@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bagKeep, giveBag, layoutPack, ownBagLabel, takeBag } from '../public/js/pack-slots.js?v=1e02af52';
 import { createDroppedItemState, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=39908513';
-import { cabinetPut, cabinetTake, normalizeContents, slotHoldsBag } from '../public/js/home-storage.js?v=b86d8ebe';
+import { cabinetPut, cabinetTake, normalizeContents, slotHoldsBag } from '../public/js/home-storage.js?v=b37877d3';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

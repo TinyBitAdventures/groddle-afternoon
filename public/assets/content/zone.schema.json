@@ -418,6 +418,7 @@
           }
         },
         "plate": { "type": "string", "maxLength": 3, "description": "Words on a deco signpost's plate (a lift's floor: L for the lobby, as the client's showNumber wrote it)." },
+        "front": { "type": "boolean", "description": "Draw the signpost in front of the street's houses (quarter end signs, W184)." },
         "quarter": {
           "description": "Feature-owned (G1186, public/js/quarter.js): a QUARTER signpost (glitch-client QuarterInfo.as), drawn as the signpost_quarter_arm board with the quarter's name and grid (SignpostView.as render 211-238); its connects are the quarter's blocks.",
           "type": "object",
@@ -767,8 +768,10 @@
             "rows": { "type": "integer", "minimum": 1, "maximum": 20 },
             "block": { "type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": { "x": { "type": "integer", "minimum": 1, "maximum": 9 }, "y": { "type": "integer", "minimum": 1, "maximum": 20 } } },
             "parent": { "$ref": "#/$defs/tsid" },
+            "kind": { "enum": ["model"], "description": "Estate / model-home quarter block (own-a-model-home, W184)." },
+            "layout": { "type": "string", "minLength": 1, "maxLength": 48, "description": "Model-home layout slug for a kind=model block (e.g. alakol-large, alakol-medium)." },
             "single": { "type": "boolean", "description": "True for single-street multi-floor apartment buildings (e.g. Froughtful Villa Apartments, #1324/#1328)." },
-            "price": { "type": "integer", "minimum": 0, "maximum": 50000, "description": "What a lot or apartment here costs in currants (2026-11-30): its quarter's closest Glitch pol type (GameServerJS inc_data_pols_prod.js), the one place the game and the site (src/Quarter.php) read it." },
+            "price": { "type": "integer", "minimum": 0, "maximum": 1000000, "description": "What a lot, apartment, or estate here costs in currants: its quarter's closest Glitch pol type (GameServerJS inc_data_pols_prod.js), the one place the game and the site (src/Quarter.php) read it." },
             "pol": { "type": "string", "pattern": "^[a-z0-9_]{1,24}$", "description": "The inc_data_pols_prod.js pol type uid the price comes from (gf01, apt01)." },
             "soon": { "const": true, "description": "A floor kept for something new (Austin 2026-12-12: Sabudana Drama Towers' floor 1, a coffee shop to come; quarter.js apartmentQuarter soon): its doors stay, none is for sale, it reads Coming soon (the game, the realtime server's data/quarters.json and the site's claim and /homes/ all read it)." },
             "lots": {

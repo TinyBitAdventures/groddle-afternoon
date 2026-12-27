@@ -240,7 +240,7 @@ describe('Giant names players read (report #102)', () => {
     const { capitalizeGiant } = await import('../public/js/secret-spots.js?v=59a37384');
     const { dieOutcome } = await import('../public/js/item-verbs-more.js?v=7d65b653');
     const { graveRecognitionText } = await import('../public/js/hell.js?v=28a3c81f');
-    const { emblemVerbCheck } = await import('../public/js/giant-icons.js?v=a3658810');
+    const { emblemVerbCheck } = await import('../public/js/giant-icons.js?v=e2e55edd');
     assert.equal(capitalizeGiant('ti'), 'Tii');
     assert.equal(dieOutcome({ mood: 100, energy: 100 }, 'ti').line, 'rolled "Tii"');
     assert.match(graveRecognitionText('mourn', 'Someone', 'ti', 5), /favor with Tii, who is pleased/);

@@ -22,9 +22,9 @@ import { join } from 'node:path';
 
 import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio } from '../public/js/house-radio.js?v=33ce3cea';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=b22467eb';
-import { createHomeDecorState } from '../public/js/home-decor.js?v=d7890953';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=9269877a';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=c48dc8bb';
+import { createHomeDecorState } from '../public/js/home-decor.js?v=403075d6';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=ef5f41bd';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=0b1ed593';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -144,8 +144,8 @@ describe('#995 visitors let into the apartment hear it', () => {
     // And the house is quiet while it stands in the apartment.
     assert.equal(visitHouseRadio(visitorHomeState({ ...view, homes: { ...view.homes, decor: { placed: [], houseRadio: owned } } }), { owner: 'Pip', ownerId: 42 }), null);
     const nb = read('public/js/features/neighbours-mp-feature.js');
-    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'apartment' \|\| room === 'treehouse' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
-    assert.match(nb, /const housePiece = room === 'interior' \|\| room === 'apartment' \|\| room === 'treehouse' \?/);
+    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'tower' \|\| room === 'apartment' \|\| room === 'treehouse' \|\| room === 'model' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
+    assert.match(nb, /const housePiece = room === 'interior' \|\| room === 'tower' \|\| room === 'apartment' \|\| room === 'treehouse' \|\| room === 'model' \?/);
   });
 
   it('the visitor hears it in the apartment, and "Hear street music instead" covers the visit', () => {

@@ -33,7 +33,7 @@ import {
 } from '../public/js/tower-mid-rooms.js?v=64a7b8cb';
 import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=ac819f6e';
 import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=3ea6196d';
-import { populationForStreet } from '../public/js/street-ecology.js?v=fe499c55';
+import { populationForStreet } from '../public/js/street-ecology.js?v=9843e357';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=9d62cc8a';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

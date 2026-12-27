@@ -44,11 +44,11 @@ globalThis.fetch = async (url) => {
 const treehouse = await import('../public/js/treehouse.js?v=0d3aa9ee');
 const road = await import('../public/js/home-quarter-road.js?v=1bb4ad44');
 const { QUARTERS, QUARTER_TEXT } = await import('../public/js/quarter.js?v=ac898876');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=cddd9547');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=a063957f');
 const { TREEHOUSE_QUARTERS, TREEHOUSE_LOTS } = treehouse;
 const { treehouseListing, listingDay, LISTING_EPOCH_MS, LISTING_DAY_MS } = await import('../public/js/treehouse-listing.js?v=fcdb4687');
 const { gazettePage } = await import('../public/js/gazette.js?v=5f772697');
-const { treehouseFeature, resetTreehouseForTests, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=8607d196');
+const { treehouseFeature, resetTreehouseForTests, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=ddcc88d8');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=d2ec8002');
 const { HAS_SERVER, serverPath, SITE_DIR, skipWithoutSite } = await import('../tools/repos.mjs');
 const { PHP, phpSkip } = await import('./php.js');
@@ -160,7 +160,7 @@ describe('a home quarter closes with its parent street project (Fairgower Lane 4
       assert.equal(p.quarter?.parentLabel, p.label);
     }
     const projectParents = road.HOME_QUARTERS.filter((q) => Object.values(jobs).some((j) => j.kind === 'street' && j.street === q.parent && !j.builtFromStart));
-    assert.deepEqual(projectParents.map((q) => q.id), ['FL', 'VB', 'ME', 'II', 'FV', 'AV', 'OV', 'CV']);
+    assert.deepEqual(projectParents.map((q) => q.id), ['FL', 'VB', 'ME', 'II', 'AM', 'FV', 'AV', 'OV', 'CV']);
   });
 
   it('one rule: the closed quarters are the ones whose parent street is closed for everyone, of either kind', () => {

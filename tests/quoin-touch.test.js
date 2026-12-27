@@ -78,7 +78,7 @@ describe('32 and 37: a quoin is taken when the avatar\'s body touches the coin',
   });
 
   it('game.js collects by the box', () => {
-    assert.match(game, /if \(quoinTouches\(q, player\.x, player\.y, \{ scale: bodyScale, quoinScale: q\.scale\?\.y \|\| 1 \}\)\) \{/);
+    assert.match(game, /if \(quoinTouches\(q, player\.x, player\.y, \{ scale: bodyScale, quoinScale: q\.scale\?\.y \|\| 1, prevX: stepPrevX, prevY: stepPrevY \}\)\) \{/);
     assert.doesNotMatch(game, /Math\.hypot\(q\.x - player\.x, q\.y - \(player\.y - 28\)\)/);
   });
 });

@@ -39,7 +39,7 @@ import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=8126
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { polCardTitle } from '../public/js/screen-fx.js?v=e8b2540f';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=cddd9547';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=a063957f';
 import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=11d419ef';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=d0650ab9';
@@ -204,8 +204,9 @@ describe('apartment quarters (data)', () => {
 describe('one of each: a Quarter lot and an apartment (judgeClaim, pols_canBuy has_other per kind, Austin 2026-11-30)', () => {
   const none = new Map();
   it('a lot, then an apartment: allowed; a second apartment: refused', () => {
-    assert.equal(judgeClaim({ lots: none, me: 7, lot: 240, mine: { street: QUARTER_TSID, lot: 1105 }, street: GT2, all: blockLots(QUARTERS[3].blocks[1]) }), null);
-    assert.equal(judgeClaim({ lots: none, me: 7, lot: 240, mine: { street: SD2, lot: 270 }, street: GT2, all: blockLots(QUARTERS[3].blocks[1]) }), 'have');
+    const gt = QUARTERS.find((q) => q.id === 'GT');
+    assert.equal(judgeClaim({ lots: none, me: 7, lot: 240, mine: { street: QUARTER_TSID, lot: 1105 }, street: GT2, all: blockLots(gt.blocks[1]) }), null);
+    assert.equal(judgeClaim({ lots: none, me: 7, lot: 240, mine: { street: SD2, lot: 270 }, street: GT2, all: blockLots(gt.blocks[1]) }), 'have');
     assert.equal(homeKind(GT2), 'apartment');
     assert.equal(homeKind(QUARTER_TSID), 'lot');
   });
@@ -414,7 +415,8 @@ describe('the realtime server checks claims on the floors', () => {
       for (const b of q.blocks) assert.deepEqual(data[b.tsid], { label: street(b.tsid).label, kind: 'apartment', lots: blockLots(b), parent: q.parent, parentLabel: q.parentLabel, quarterLabel: q.name, ...(b.soon ? { soon: true } : {}) });
     }
     for (const q of QUARTERS.filter((x) => x.style !== 'apartment')) {
-      for (const b of q.blocks) assert.equal(data[b.tsid]?.kind, 'lot', `${b.tsid} is a lot block`);
+      const want = q.kind === 'model' ? 'model' : 'lot';
+      for (const b of q.blocks) assert.equal(data[b.tsid]?.kind, want, `${b.tsid} is a ${want} block`);
     }
     execFileSync(process.execPath, ['tools/build-realtime-quarters.mjs', '--check'], { cwd: root, stdio: 'pipe' });
   });

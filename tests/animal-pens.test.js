@@ -15,10 +15,10 @@ import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4de
 import {
   ANIMAL_BODY, animalPatrolRange, animalPens, ecologyForStreet, planStreetPlacements, populationForStreet,
   setStreetEcologyCatalog, streetReservedSpots,
-} from '../public/js/street-ecology.js?v=fe499c55';
-import { createAnimalState } from '../public/js/animals.js?v=eb12100f';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=caeaaab2';
-import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=54cc8869';
+} from '../public/js/street-ecology.js?v=9843e357';
+import { createAnimalState } from '../public/js/animals.js?v=5ac3bd95';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=05022657';
+import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=d5d1df64';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 

@@ -37,7 +37,7 @@ import {
   turnInQuest,
 } from '../public/js/quest-offers.js?v=61becdd7';
 import { createMineRock } from '../public/js/mining.js?v=537631a3';
-import { rockId } from '../public/js/street-objects.js?v=9d4538da';
+import { rockId } from '../public/js/street-objects.js?v=cf0a491b';
 import { createQuestState } from '../public/js/quests.js?v=28404ee4';
 
 const here = import.meta.dirname;

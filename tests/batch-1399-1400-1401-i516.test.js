@@ -84,7 +84,7 @@ const {
 const { shouldGuardImageUploads } = await import('../public/js/textures.js?v=fd83a729');
 const { guardTickerRender, resetRenderState } = await import('../public/js/pixi-fixes.js?v=61fd7b8a');
 const { TESTER_LAB_GUIDE, TESTER_LAB_TEXT, TESTER_LAB_TSID } = await import('../public/js/tester-lab.js?v=af4cced5');
-const { closeModal, openGuideModal, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=93131570');
+const { closeModal, openGuideModal, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=494f4ad3');
 
 const findAll = (node, pred, out = []) => {
   if (!node || typeof node !== 'object') return out;

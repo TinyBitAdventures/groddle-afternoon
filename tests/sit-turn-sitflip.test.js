@@ -14,10 +14,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as sitLie from '../public/js/sit-lie.js?v=7ac262ee';
+import * as sitLie from '../public/js/sit-lie.js?v=16aded2e';
 import { DECO_SEATS, MAP_SEATS } from '../public/js/deco-seats.js?v=04999961';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=36735d8c';
-import { poseOf } from '../public/js/features/realtime-feature.js?v=bd45e86d';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=201dc27a';
+import { poseOf } from '../public/js/features/realtime-feature.js?v=14cd0c5f';
 
 const { GROUND_POSE, GROUND_SEAT_ID, SEAT_CLASSES, SIT_LIE_TEXT, groundSeat, seatCommand, seatFor } = sitLie;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

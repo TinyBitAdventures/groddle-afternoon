@@ -36,7 +36,7 @@ import {
   refusalText,
   sellBack,
 } from '../public/js/quarter.js?v=ac898876';
-import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=cddd9547';
+import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=a063957f';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -85,6 +85,14 @@ describe('the price source: each quarter at its closest Glitch pol type (inc_dat
 
   it('every block and floor carries its price and its pol type in its street JSON, and nothing else names one', () => {
     for (const q of QUARTERS) {
+      if (q.kind === 'model') {
+        for (const b of q.blocks) {
+          const s = street(b.tsid);
+          assert.equal(s.quarter.price, b.price, b.tsid);
+          for (const spot of s.quarter.lots) assert.equal(lotPrice(s, spot.lot), b.price, `${b.tsid} ${spot.lot}`);
+        }
+        continue;
+      }
       const want = q.style === 'apartment' ? APARTMENT_POL : QUARTER_POL;
       assert.equal(q.pol, want, q.id);
       for (const b of q.blocks) {
@@ -94,7 +102,7 @@ describe('the price source: each quarter at its closest Glitch pol type (inc_dat
         for (const spot of s.quarter.lots) assert.equal(lotPrice(s, spot.lot), want.price, `${b.tsid} ${spot.lot}`);
       }
     }
-    assert.equal(QUARTER_BLOCKS.length, 17);
+    assert.equal(QUARTER_BLOCKS.length, 19);
   });
 
   it('a lot\'s own price wins over the block\'s; a street with none is free', () => {

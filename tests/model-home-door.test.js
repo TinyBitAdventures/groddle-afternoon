@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { MODEL_TEXT } from '../public/js/quarter.js?v=ac898876';
-import { drawnHouse, frontOf, quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=cddd9547';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=9269877a';
+import { drawnHouse, frontOf, quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=a063957f';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=ef5f41bd';
 import { buildWaiting } from '../tools/waiting-streets.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 
@@ -20,7 +20,12 @@ const { streets } = buildWaiting();
 const LARGE = 'GQRAM1100BLOCK1';
 const MEDIUM = 'GQRAM2100BLOCK1';
 const BLOCK = 'GQRMM1100BLOCK1';
-const street = (tsid) => streets[tsid] || JSON.parse(readFileSync(join(import.meta.dirname, '..', `public/assets/streets/${tsid}.json`), 'utf8'));
+const street = (tsid) => {
+  const s = JSON.parse(JSON.stringify(streets[tsid] || JSON.parse(readFileSync(join(import.meta.dirname, '..', `public/assets/streets/${tsid}.json`), 'utf8'))));
+  // Exercise open-for-sale estate buying/selling even while Alakol Estates ships Coming Soon (W184).
+  if (s.quarter?.kind === 'model') delete s.quarter.soon;
+  return s;
+};
 const copy = (v) => JSON.parse(JSON.stringify(v));
 
 class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }

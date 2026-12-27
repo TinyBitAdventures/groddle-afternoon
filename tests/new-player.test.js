@@ -22,7 +22,7 @@ import { createQuoinState } from '../public/js/quoins.js?v=42ba405b';
 import { createShrineState } from '../public/js/shrines.js?v=335735ff';
 import { PARADISE_COURSES, PARADISE_TICKET_IDS } from '../public/js/paradise-flight.js?v=d9ddff92';
 import { imaginationFeature, STARTER_UPGRADES } from '../public/js/features/imagination-feature.js?v=9eb60785';
-import { RESOURCE_FEATURE_ID, resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=2efdd421';
+import { RESOURCE_FEATURE_ID, resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=4bf83194';
 
 const here = import.meta.dirname;
 const pub = join(here, '..', 'public');

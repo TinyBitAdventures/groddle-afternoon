@@ -16,14 +16,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AIR_FRICTION, GRAVITY, JUMP_SPEED, MAX_TICK_FRAMES, NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY, flatJump, frameSteps, jumpApex, stepAvatar, avatarGround } from '../public/js/avatar-step.js?v=3ace8bc7';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=4f99443d';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=d90d702e';
 import { buffPhysics } from '../public/js/buffs.js?v=01741580';
 import { physicsMultipliers } from '../public/js/location-events.js?v=7baa94cd';
 import { NEWXP_DEFAULT_PHYSICS, NEWXP_UPGRADES, reachFor } from '../public/js/newxp.js?v=bd423d58';
 import { NO_UPGRADE_PHYSICS_STREETS, ignoresUpgradePhysics, remakeMovementMultipliers } from '../public/js/imagination.js?v=ae8fe7ed';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier, TRIPLE_JUMP_UPGRADES } from '../public/js/movement.js?v=9e4bf130';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=9d62cc8a';
-import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=f836cd8a';
+import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=abc89e85';
 import { SOURCE_PHYSICS } from '../public/js/puzzle-triggers.js?v=7a6034de';
 import { CANOPY_PHYSICS } from '../public/js/hidden-floors.js?v=934688a5';
 

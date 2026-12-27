@@ -43,7 +43,7 @@ import { doorRooms, doorToward, routeGraph } from '../public/js/map-routes.js?v=
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import { afterStreetCard, runStreetTransition, streetCardUp } from '../public/js/screen-fx.js?v=e8b2540f';
 import { EMITTED_EVENTS } from '../public/js/quest-offers.js?v=61becdd7';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=0e8a2b4b';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=879c7c50';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { resurrect } from '../public/js/hell.js?v=28a3c81f';
 
@@ -958,15 +958,16 @@ describe('G192 the GPS arrow walks you there', () => {
         if (s.hidden) continue;
         for (const c of s.connects || []) if (!c.hidden) posts.set(c.tsid.slice(1), (posts.get(c.tsid.slice(1)) || 0) + 1);
       }
-      for (const [to, n] of posts) if (n > 1) multi.push([tsid, to]);
+      for (const [to, n] of posts) if (n > 1) multi.push([tsid, to, n]);
     }
     // #1139 (signs1139): the Doon Way Treehouses 1100, 1200 and 1300 blocks have an exit to Doon Way at each end; since 2026-12-22 the
     // one-block treehouse streets (Pasha's Place, Fairgower Lane, Vuos Bosca) and Tii Street's three blocks (#1687) have one to their street at each too.
     // Report #1203: the four Apt Tree streets have a post at each trunk to the floor above or below.
-    assert.equal(new Set(multi.map(([t]) => t)).size, 28, 'Groddle Heights, Northwest Passage, three blocks each of Doon Way and Tii Street Treehouses, the three one-block treehouse streets and the Apt Tree');
+    // 2026-12-27 (W184): every quarter block now links from both ends (Marylpole Mount, Mien Evoke, Isalan Interval, Alakol Estates).
+    assert.equal(new Set(multi.map(([t]) => t)).size, 36, 'Groddle Heights, Northwest Passage, treehouse blocks, Apt Tree, and quarter blocks with end signs');
     const oneWay = JSON.parse(read(join(PUBLIC, 'assets/content/one-way-roads.json'))).streets;
     assert.ok(multi.every(([t]) => !oneWay[t] && !oneWay[`L${t.slice(1)}`]), 'none is a one-way street');
-    for (const [tsid, to] of multi.filter(([t], i) => i % 4 === 0 || t.startsWith('GTR'))) {
+    for (const [tsid, to, n] of multi.filter(([t], i) => i % 4 === 0 || t.startsWith('GTR'))) {
       mapRoutesFeature._reset();
       mapRoutesFeature._setGraph(GRAPH_JSON);
       const engine = onStreet(tsid);
@@ -975,7 +976,7 @@ describe('G192 the GPS arrow walks you there', () => {
       mapRoutesFeature.mapRoute('set', { to: target, source: 'player' }, engine);
       mapRoutesFeature.onStreetEnter(engine.street, engine);
       assert.equal(engine.data.routeVia, 'sign', `${tsid} to ${to}`);
-      assert.equal(engine.data.routeSigns.split('+').reduce((a, b) => a + Number(b), 0), 2, `${INDEX.streets[tsid].label} to ${INDEX.streets[target].label}`);
+      assert.equal(engine.data.routeSigns.split('+').reduce((a, b) => a + Number(b), 0), n, `${INDEX.streets[tsid].label} to ${INDEX.streets[target].label}`);
     }
   });
 

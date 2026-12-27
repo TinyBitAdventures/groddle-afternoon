@@ -336,6 +336,7 @@ export const HOUSE_FURNISHINGS = Object.freeze({
   ME: Object.freeze(['bag_trophycase_treehouse', 'bag_cabinet_treehouse_3_3']),
   // Isalan Interval Quarter: Alakol's white houses came with Alakol's own (bag_trophycase_alakol, bag_cabinet_alakol_4_4).
   II: Object.freeze(['bag_trophycase_alakol', 'bag_cabinet_alakol_4_4']),
+  AM: Object.freeze(['bag_trophycase_alakol', 'bag_cabinet_alakol_4_4']),
   SD: Object.freeze(['bag_trophycase_crap', 'bag_cabinet_crap_3_3']),
   GT: Object.freeze(['bag_trophycase_crap', 'bag_cabinet_crap_3_3']),
   // Firebog Bottletree apartments (#1324, expanded 2026-12-21): Bottletree apartments came with Bottletree storage.

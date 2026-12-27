@@ -37,7 +37,7 @@ import { DECO_TWINS } from '../public/js/street-render.js?v=ebeca84a';
 import { nudgedBarnacleSpots } from '../public/js/barnacle-nudges.js?v=159f11bf';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { applyStreetFixes } from '../public/js/street-fixes.js?v=b0d20c64';
-import { resourcePlacementGroups } from '../public/js/features/resource-nodes-feature.js?v=2efdd421';
+import { resourcePlacementGroups } from '../public/js/features/resource-nodes-feature.js?v=4bf83194';
 import {
   MEASURED_NODE_COVERS,
   ecologyForStreet,
@@ -51,7 +51,7 @@ import {
   shrinePlacementRequest,
   streetReservedSpots,
   treePlacementRequest,
-} from '../public/js/street-ecology.js?v=fe499c55';
+} from '../public/js/street-ecology.js?v=9843e357';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'public/js/barnacle-wall-spots-data.js';

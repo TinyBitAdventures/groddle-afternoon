@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
-import * as D from '../public/js/home-decor.js?v=d7890953';
+import * as D from '../public/js/home-decor.js?v=403075d6';
 import * as C from '../public/js/home-cultivation.js?v=f1f2db5d';
 import { keepModelHome, modelHomeOf, modelHomePods, modelNearestRoom, modelRoomAt } from '../public/js/model-home-rooms.js?v=a8755ffc';
 import { roomPodsFor } from '../public/js/room-pods.js?v=02e58ef2';
@@ -14,7 +14,7 @@ import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { classUpgrades } from '../public/js/furniture-upgrades.js?v=6614e060';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=efc6c979';
 import { TROPHY_DECOR } from '../public/js/home-trophies.js?v=32b2753f';
-import { OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=d6c7b2bf';
+import { OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=bdab44fc';
 import { createGarden, plotGivenBack } from '../public/js/garden.js?v=127d7055';
 
 const root = join(import.meta.dirname, '..');

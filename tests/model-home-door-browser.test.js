@@ -21,6 +21,10 @@ describe('a model home of your own, from its street (solo)', { skip: !chromium &
     const { openBrowser } = await import('../tools/qa/browser.mjs');
     const { startServer } = await import('../tools/qa/serve.mjs');
     const waiting = buildWaiting();
+    // Exercise open-for-sale estate buying/selling even while Alakol Estates ships Coming Soon (W184).
+    const openEstate = JSON.parse(waiting.files[`${STREET}.json`] || (await import('node:fs')).readFileSync(join(root, `public/assets/streets/${STREET}.json`), 'utf8'));
+    delete openEstate.quarter.soon;
+    waiting.files[`${STREET}.json`] = `${JSON.stringify(openEstate)}\n`;
     const server = await startServer({ root: join(root, 'public') });
     const base = `http://127.0.0.1:${server.address().port}`;
     const errors = [];

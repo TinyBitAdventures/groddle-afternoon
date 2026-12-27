@@ -53,6 +53,7 @@ describe('the Homes page: the places come from the game\'s own street JSON (Home
     const places = php('echo json_encode($places);');
     const byId = Object.fromEntries(places.areas.map((a) => [a.id, a]));
     assert.deepEqual(places.areas.map((a) => [a.id, a.kind]), [
+      ['alakol-estates', 'model'],
       ['isalan-interval-quarter', 'quarter'], ['marylpole-mount-quarter', 'quarter'], ['mien-evoke-quarter', 'quarter'],
       ['doon-way-treehouses', 'treehouse'],
       // Lane treeq (Austin 2026-12-08): the other three treehouse quarters, Doon Way's still first.
@@ -224,7 +225,7 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
     assert.match(html, /<\/span>For sale <span class="homes-count">\d+<\/span><\/a><\/li>/, 'the key no longer says free');
     assert.doesNotMatch(html, /For sale \(free\)/);
     const places = php('echo json_encode($places);');
-    for (const a of places.areas) for (const p of a.parts) for (const l of p.lots) assert.equal(l.price, a.kind === 'tower' ? 1500 : a.kind === 'treehouse' ? 2000 : 4000, `${p.street} ${l.lot}`); // a treehouse nobody holds is for sale too (2026-12-07)
+    for (const a of places.areas) for (const p of a.parts) for (const l of p.lots) assert.equal(l.price, a.kind === 'tower' ? 1500 : a.kind === 'treehouse' ? 2000 : a.kind === 'model' ? (p.street === 'GQRAM1100BLOCK1' ? 200000 : 120000) : 4000, `${p.street} ${l.lot}`); // a treehouse nobody holds is for sale too (2026-12-07); Alakol Estates blocks carry their estate prices (2026-12-27)
   });
 
   it('#1713: the key filters the homes: a plain link each with its count, the one picked marked, any other word shows all', () => {
@@ -268,7 +269,7 @@ describe('the Homes page: Sabudana Drama Towers\' floor 1, kept for a coffee sho
   it('the place: floor 1 alone is marked soon, its eight doors still listed (its street JSON\'s quarter.soon, Quarter::soonOf)', () => {
     const places = php('echo json_encode($places);');
     const parts = places.areas.flatMap((a) => a.parts);
-    assert.deepEqual(parts.filter((p) => p.soon).map((p) => p.street), [SD1]);
+    assert.deepEqual(parts.filter((p) => p.soon).map((p) => p.street), ['GQRAM1100BLOCK1', 'GQRAM2100BLOCK1', SD1]);
     assert.deepEqual(parts.find((p) => p.street === SD1).lots.map((l) => l.lot), [110, 120, 130, 140, 160, 170, 180, 190]);
     assert.equal(php(`echo json_encode([\\Groddle\\Minn\\Quarter::soonOf(["quarter" => ["soon" => true]]), \\Groddle\\Minn\\Quarter::soonOf(["quarter" => ["soon" => 1]]), \\Groddle\\Minn\\Quarter::soonOf(["quarter" => []]), \\Groddle\\Minn\\Quarter::soonOf(null)]);`).join(), 'true,false,false,false', 'only a true soon');
   });
@@ -296,7 +297,7 @@ describe('the Homes page: Sabudana Drama Towers\' floor 1, kept for a coffee sho
     assert.match(html, /<p class="homes-floor-name">Floor 1 <span class="homes-count">0 of 8<\/span> <span class="homes-floor-price">1,500 currants each<\/span>/);
     assert.match(html, /<p class="homes-figure-n">0 <span>of 88<\/span><\/p><p class="homes-figure-label">Apartments taken/);
     assert.equal((html.match(/data-soon=""/g) || []).length, 1);
-    assert.match(html, /<li><a href="\/homes\/\?show=coming-soon#homes-key"><span class="homes-key" data-state="soon" aria-hidden="true"><\/span>Coming soon <span class="homes-count">8<\/span><\/a><\/li>/, 'the key says so');
+    assert.match(html, /<li><a href="\/homes\/\?show=coming-soon#homes-key"><span class="homes-key" data-state="soon" aria-hidden="true"><\/span>Coming soon <span class="homes-count">19<\/span><\/a><\/li>/, 'the key says so');
     assert.doesNotMatch(html, /—/);
   });
 

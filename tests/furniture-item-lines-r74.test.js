@@ -20,11 +20,11 @@ import {
   snapPlacement,
   stackSurfaceAt,
   INTERIOR,
-} from '../public/js/home-decor.js?v=d7890953';
+} from '../public/js/home-decor.js?v=403075d6';
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=c15fdb7d';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=d6c7b2bf';
+import { OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=bdab44fc';
 
 /** One piece of `classTsid` (style `u`) alone in a room, as the sweep places it. */
 function alone(classTsid, u = '') {

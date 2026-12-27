@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
+import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=7a936cb6';
 import { BAG_DEFS, PACK_CAPACITY, STARTER_FLOOR, arrangeIntoBags, isBagClass, layoutPack, packIntoBags, starterKit } from '../public/js/pack-slots.js?v=1e02af52';
 import { STACKMAX, TOOL_CLASSES } from '../public/js/pack-slots-data.js?v=2ea13a50';
 import { applyStarter, bagsFeature, starterMint, starterText } from '../public/js/features/bags-feature.js?v=431abcee';
@@ -27,7 +28,7 @@ const hasPhp = HAS_PHP;
 const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !hasPhp ? 'no php' : false;
 const TRADE = JSON.parse(readFileSync(join(root, 'public/assets/content/trade-items.json'), 'utf8')).items;
 const TRADEABLE = Object.keys(TRADE);
-const OPTS = { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };
+const OPTS = { capacity: PACK_CAPACITY, catalog: { ...ITEM_CATALOG, ...NEW_UR_ITEMS }, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };
 
 /** Runs LedgerStarter's pure rules in PHP: one call per case, all in one process. */
 function php(cases) {

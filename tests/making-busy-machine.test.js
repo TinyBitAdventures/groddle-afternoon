@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MAKING_BUSY } from '../public/js/make-tools.js?v=86877c3e';
 import { machineTank, roomMachineVerbs } from '../public/js/machine-rooms.js?v=39ed5405';
-import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=9e11da97';
+import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=8023ac2c';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
