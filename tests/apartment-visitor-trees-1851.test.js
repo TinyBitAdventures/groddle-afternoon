@@ -27,10 +27,10 @@ globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
 
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=5a5a1908');
-const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=a8cf1d9d');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=817a83e0');
+const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=64fb26bc');
 const { applyYardAct, barePlaceAnswer, normalizeYardActs, normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=2615934d');
-const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=34e52d25');
+const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=2d791104');
 const { homeLiveParts, visitSceneKey } = await import('../public/js/home-live.js?v=ec152a75');
 const { BALCONY_BED, BOG_CELLAR_BED } = await import('../public/js/home-cultivation.js?v=d725757a');
 
@@ -177,7 +177,7 @@ describe('W148 the apartment\'s scene draws each Patch once', () => {
 });
 
 describe('W148 the owner\'s game', () => {
-  it('applies a visitor\'s tree acts to the apartment\'s Patches, takes no other act there, and tells visitors when a tree changes', () => {
+  it('applies a visitor\'s tree acts to the apartment\'s Patches, takes no Patch work there, and tells visitors when a tree changes', () => {
     slots['patches:RH_HOME_APT'] = { plots: PLOTS() };
     slots['patches:RH_HOME_TREE'] = { plots: PLOTS() };
     client.me.id = 7;
@@ -191,7 +191,9 @@ describe('W148 the owner\'s game', () => {
     assert.equal(slots['patches:RH_HOME_APT'].plots['patch:0'].tree.state.fruitCount, 7, 'once');
     assert.equal(slots['patches:RH_HOME_TREE'].plots['patch:0'].tree.state.fruitCount, 12, 'the treehouse\'s tree is another');
     const row = (kind, target, verb, extra = {}) => ({ id: 'yd-00000000000000c1', kind, target, verb, at: 1, ...extra });
-    for (const bad of [row('plot', 'p:patch:0', 'dig'), row('plot', 'p:patch:0', 'tend'), row('plot', 'p:patch:0', 'plant', { what: 'bean_plain' }), row('node', 'p:node:peat_1:0', 'harvest')]) assert.deepEqual(normalizeYardActs([bad]), []);
+    for (const bad of [row('plot', 'p:patch:0', 'dig'), row('plot', 'p:patch:0', 'tend'), row('plot', 'p:patch:0', 'plant', { what: 'bean_plain' })]) assert.deepEqual(normalizeYardActs([bad]), []);
+    // #1851 (2026-12-27): its cellar's rocks and nodes are a visitor's too, as the street's are.
+    assert.deepEqual(normalizeYardActs([row('node', 'p:node:peat_1:0', 'harvest')]).map((a) => [a.kind, a.target, a.place]), [['node', 'node:peat_1:0', 'apartment']]);
     assert.deepEqual(normalizeYardActs([row('tree', 'p2:patch:0', 'water')]).map((a) => [a.target, a.place]), [['patch:0', 'apartment:2']]);
     const save = (plots, key) => homeLiveParts({ systems: { home: { owned: true }, features: {} }, world: { streets: { [key]: { features: { patches: { plots } } } } } }).yard;
     const picked = PLOTS();
@@ -219,11 +221,12 @@ describe('W148 the site: an apartment\'s trees by the treehouse\'s rules', { ski
     assert.equal(judge('tree', 'p1:patch:0', 'harvest', { bog: false }).pool, 'trant:harvest');
   });
 
-  it('a bare Patch is refused whatever is asked, and so is all else in there', () => {
+  it('a bare Patch is refused whatever is asked, and a rock or node not in there is gone', () => {
     for (const verb of ['dig', 'tend', 'plant']) assert.deepEqual(judge('plot', 'p:patch:2', verb), { why: 'owner', text: 'You can\'t do that here.' }, verb);
     assert.equal(judge('tree', 'p:patch:2', 'harvest').why, 'gone', 'no tree in it');
     for (const verb of ['poison', 'remove']) assert.equal(judge('tree', 'p:patch:0', verb).why, 'gone');
-    for (const [kind, id] of [['rock', 'p:rock:0'], ['node', 'p:node:peat_1:0'], ['tree', 'p:b:patch:0']]) assert.equal(judge(kind, id, 'pet').why, 'invalid', id);
+    for (const [kind, id] of [['rock', 'p:rock:0'], ['node', 'p:node:peat_1:0']]) assert.equal(judge(kind, id, 'pet').why, 'gone', id); // #1851: none in this cellar
+    assert.equal(judge('tree', 'p:b:patch:0', 'pet').why, 'invalid');
   });
 
   it('the view and the visit name the root cellar\'s Patches in a Bottletree apartment and the balcony\'s in a tower\'s', () => {

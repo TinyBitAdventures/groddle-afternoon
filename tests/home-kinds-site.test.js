@@ -56,7 +56,7 @@ describe('every home has its own names on the site (HomeKinds.php)', { skip }, (
 
   it('animals, trees and Patches (HomeYard): each home\'s own, an id fits the table', () => {
     const r = run(`echo json_encode(array_map(function ($h) { $p = Neighbours::placeName($h['kind'], $h['room']); $id = HomeYard::prefixOf($p) . 'patch_dark:99'; return [$p, HomeYard::tsidOf($p), HomeYard::placeOf($id), HomeYard::bare($id), HomeYard::validId('tree', $id), HomeYard::validId('animal', HomeYard::prefixOf($p) . 'a3'), HomeYard::validId('rock', HomeYard::prefixOf($p) . 'rock:1')]; }, $in));`, ROOMED);
-    for (const [place, tsid, at, bare, tree, animal, rock] of r) assert.deepEqual([at, bare, tree, animal, rock], [place, 'patch_dark:99', true, true, false], `${place} ${tsid}`);
+    for (const [place, tsid, at, bare, tree, animal, rock] of r) assert.deepEqual([at, bare, tree, animal, rock], [place, 'patch_dark:99', true, true, true], `${place} ${tsid}`); // a rock in any place since #1851
     unique(r.map((x) => x[1]), 'worlds');
     assert.deepEqual(run('echo json_encode([HomeYard::prefixOf("yard"), HomeYard::tsidOf("yard"), HomeYard::placeOf("b:a3")]);'), ['b:', 'RH_HOME_INT', 'yard']);
   });
