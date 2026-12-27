@@ -51,5 +51,5 @@ it('the visitor\'s yard draws rocks, nodes and Patches through the shifts', () =
   assert.match(src, /const shifts = yardRowShifts\(view\.cult\?\.items, yardState\(view\)\);/);
   assert.match(src, /drawPatch\(p, at\(p\.key, p\.rx\), i\)/);
   assert.match(src, /drawRock\(row, at\(row\.id, row\.rx\)\)/);
-  assert.match(src, /x: at\(`node:\$\{row\.key\}`, row\.rx\)/);
+  assert.match(src, /const nx = at\(`node:\$\{row\.key\}`, row\.rx\);/);
 });
