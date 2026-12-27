@@ -35,6 +35,9 @@
  *   source. The remake has no credits, so every visible swatch is free to apply.
  * - Your apartment's decor (`place: 'apartment'`, js/apartment-style.js) takes every house swatch and
  *   its own Apt Suite ones, kept apart from the house's (Austin 2026-12-01, #854).
+ * - A model home's decor (`place: 'model'`, own-a-model-home) has the home's rooms (js/room-pods.js,
+ *   js/model-home-rooms.js), its `layout` the home's ("alakol-large"), and no swatches: its walls and floors are
+ *   the picture. Its x and y are the home's own px, and nothing in it moves until its rooms are known.
  * - Saves from before the 150 px geometry (no `geo`) have their furniture
  *   spread onto the narrower room in proportion.
  * - Furniture upgrades (G358, js/furniture-upgrades.js): a piece keeps its
@@ -78,7 +81,9 @@ import { bulbLevel, bulbSetting, copyLightSettings, hasUnderLight, ownLightOf } 
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=a181dd48';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=a7728a7d';
-import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=1793b281';
+import { bogBuiltInShelves, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=1793b281';
+import { MODEL_PLACE, bogStyleOf, isModelDecor, modelPodX, roomPodsFor } from './room-pods.js?v=00000000';
+import { cleanModelLayout } from './model-home-rooms.js?v=00000000';
 import { decoBase, spotNearest, spotUnder, standOn, topDrop, topFaces, wallShelfFace } from './table-tops.js?v=fb1f3f88';
 
 export const SEGMENT_W = 150;
@@ -813,7 +818,7 @@ export const FRONT_STEP_CLEAR = 20;
  */
 export function furniturePlatforms(state, x0 = 0, opts = null) {
   const out = [];
-  const bog = bogStyleFor(state, opts?.bogStyle ?? null);
+  const pods = roomPodsFor(state, opts?.bogStyle ?? null);
   const defaultMinY = INTERIOR.ceilingY + FURNITURE_HEADROOM;
   for (const item of Array.isArray(state?.placed) ? state.placed : []) {
     const rows = piecePlatRows(item.classTsid, item.upgradeId);
@@ -822,7 +827,7 @@ export function furniturePlatforms(state, x0 = 0, opts = null) {
     const dir = item.facingRight === false ? -1 : 1;
     const x = x0 + finite(item.x);
     const y = finite(item.y, INTERIOR.floorY);
-    const pod = bog ? bogNearestPod(bog, item.x, item.y) : null;
+    const pod = pods ? pods.nearest(item.x, item.y) : null;
     const minY = pod ? pod.ceilingY + FURNITURE_HEADROOM : defaultMinY;
     // #1632: a front-row piece's line within a step of the walk line is walked onto, never jumped to.
     const maxY = item.fg === true ? (pod ? pod.floorY : INTERIOR.floorY) - FRONT_STEP_CLEAR : Infinity;
@@ -848,7 +853,7 @@ export function isFurnitureLine(line) {
  */
 export function furnitureBarriers(state, x0 = 0, floorY = INTERIOR.floorY, opts = null) {
   const out = [];
-  const bog = bogStyleFor(state, opts?.bogStyle ?? null);
+  const pods = roomPodsFor(state, opts?.bogStyle ?? null);
   const defaultMinY = INTERIOR.ceilingY + FURNITURE_HEADROOM;
   const baseFloor = Number.isFinite(Number(floorY)) ? Number(floorY) : INTERIOR.floorY;
   for (const item of Array.isArray(state?.placed) ? state.placed : []) {
@@ -857,7 +862,7 @@ export function furnitureBarriers(state, x0 = 0, floorY = INTERIOR.floorY, opts 
     const s = pieceScale(item.classTsid, item.upgradeId);
     const dir = item.facingRight === false ? -1 : 1;
     const x = x0 + finite(item.x);
-    const pod = bog ? bogNearestPod(bog, item.x, item.y) : null;
+    const pod = pods ? pods.nearest(item.x, item.y) : null;
     const itemFloor = pod ? pod.floorY : baseFloor;
     const minY = pod ? pod.ceilingY + FURNITURE_HEADROOM : defaultMinY;
     const y = finite(item.y, itemFloor);
@@ -1071,9 +1076,10 @@ export function toggleForegroundFurniture(state, id, next = null, opts = null) {
   if (!canForegroundFurniture(item)) {
     return { ok: false, reason: 'not_eligible', msg: 'Only floor-standing seating and small decor can move to the foreground.' };
   }
+  if (modelWaiting(state)) return { ok: false, reason: 'loading', msg: MODEL_TEXT.loading };
   const target = next == null ? item.fg !== true : Boolean(next);
-  const bog = bogStyleFor(state, opts?.bogStyle ?? null);
-  const pod = bog ? (bogPodAt(bog, item.x, item.y, state?.bogFixtures) || bogNearestPod(bog, item.x, item.y, state?.bogFixtures)) : null;
+  const pods = roomPodsFor(state, opts?.bogStyle ?? null);
+  const pod = pods ? (pods.at(item.x, item.y) || pods.nearest(item.x, item.y)) : null;
   const prevX = item.x;
   const prevY = item.y;
   const { w, h } = furnitureSize(item.classTsid, item.upgradeId, item);
@@ -1084,7 +1090,7 @@ export function toggleForegroundFurniture(state, id, next = null, opts = null) {
     item.plat = 'front';
     item.y = foregroundFrontY(item.classTsid, item.upgradeId, pod);
     item.x = pod
-      ? bogClearObstaclesX(pod, item.x, half, item.y - h, item.y, { clearLadder: true })
+      ? podClearX(pod, item.x, half, item.y - h, item.y, { clearLadder: true })
       : horizontalClamp(state, item.classTsid, item.x, item.upgradeId, 'front', item);
   } else {
     delete item.fg;
@@ -1092,11 +1098,11 @@ export function toggleForegroundFurniture(state, id, next = null, opts = null) {
     if (pod) {
       const floorDelta = pod.floorY - INTERIOR.floorY;
       const baseY = (backPlat ? restY(item.classTsid, backPlat, item.upgradeId) : INTERIOR.floorY) + floorDelta;
-      const fit = bogFloorFit(pod, item.classTsid, item.upgradeId, backPlat, baseY, h);
+      const fit = podFloorFit(pod, item.classTsid, item.upgradeId, backPlat, baseY, h);
       if (fit.set) item.plat = fit.set;
       else delete item.plat;
       item.y = fit.y;
-      item.x = bogClearObstaclesX(pod, item.x, half, item.y - h, item.y, { clearLadder: true });
+      item.x = podClearX(pod, item.x, half, item.y - h, item.y, { clearLadder: true });
     } else {
       if (backPlat) item.plat = backPlat;
       else delete item.plat;
@@ -1443,7 +1449,10 @@ export function resetBogFixtures(state, layout, key = null) {
  * exit doorway (`pod.door`) and floor-hole ladder (`pod.ladderX`, when `clearLadder`) when possible.
  * Shared by `snapPlacement` and `fitBogApartmentFurniture` so placements stay 100% idempotent. PURE.
  */
-function bogClearObstaclesX(pod, rawX, half, top, bottom, { clearLadder = false } = {}) {
+function podClearX(pod, rawX, half, top, bottom, { clearLadder = false, slot = 'floor' } = {}) {
+  // A model home's room: on its own floor or walls, off every door and stairs (js/model-home-rooms.js modelRoomX).
+  const modelX = modelPodX(pod, rawX, { half, slot, top, bottom });
+  if (modelX !== undefined) return modelX;
   // Call 182: where a pod's floor stops short of its wall (bog-apartment.js standLeft / standRight), a piece's
   // middle stays on the floor; its edges may still reach past toward the wall.
   const minX = Math.max(pod.left + half, pod.standLeft ?? -Infinity);
@@ -1509,7 +1518,7 @@ function bogClearObstaclesX(pod, rawX, half, top, bottom, { clearLadder = false 
  * plat or gentle floor shift keeps its feet on that pod's floor. Shared by `snapPlacement` and
  * `fitBogApartmentFurniture`. PURE.
  */
-function bogFloorFit(pod, classTsid, upgradeId, set, y, h) {
+function podFloorFit(pod, classTsid, upgradeId, set, y, h) {
   const floorDelta = pod.floorY - INTERIOR.floorY;
   if (y - h >= pod.ceilingY) return { set, y: Math.round(y) };
   const sets = standingSets(classTsid);
@@ -1526,6 +1535,35 @@ function bogFloorFit(pod, classTsid, upgradeId, set, y, h) {
   return { set, y: Math.round(Math.max(y, Math.min(pod.ceilingY + h, maxY))) };
 }
 
+/** A wall piece's foot in one of a home's rooms: `y` kept over the wall's foot, its art under WALL_PLAT's top and the ceiling. */
+function podWallY(pod, h, y, fallback = null) {
+  const bottom = pod.floorY - INTERIOR.wallMarginBottom;
+  const top = Math.min(bottom, Math.max(pod.floorY - WALL_PLAT.rise - WALL_PLAT.planeHeight + h, pod.ceilingY + h + 6));
+  return Math.round(Math.max(top, Math.min(bottom, finite(y, fallback ?? (top + bottom) / 2))));
+}
+
+/**
+ * What a model home's rooms ask of a piece (js/model-home-rooms.js modelNearestRoom): its half width, its slot, and
+ * its picture's top and bottom in a room when let go at `y`, or null in one too low for it.
+ */
+function podFit(classTsid, upgradeId = '', size = null, y = null) {
+  const slot = furnitureDef(classTsid)?.slot || 'floor';
+  const { w, h } = furnitureSize(classTsid, upgradeId, size);
+  const set = standingSets(classTsid)[0] || null;
+  const box = (pod) => {
+    if (slot === 'ceiling') return pod.ceilingY + h > pod.floorY ? null : { top: pod.ceilingY, bottom: pod.ceilingY + h };
+    if (slot === 'wall') {
+      const foot = podWallY(pod, h, y);
+      return foot - h < pod.ceilingY ? null : { top: foot - h, bottom: foot };
+    }
+    const delta = pod.floorY - INTERIOR.floorY;
+    const base = (set ? restY(classTsid, set, upgradeId) : INTERIOR.floorY) + delta;
+    const foot = slot === 'floor' ? podFloorFit(pod, classTsid, upgradeId, set, base, h).y : Math.round(base);
+    return foot - h < pod.ceilingY ? null : { top: foot - h, bottom: foot };
+  };
+  return { half: Math.ceil(w / 2), slot, box };
+}
+
 /**
  * #1375 / #1395 (R57): clamp and re-settle placed pieces across ALL pods of the active Froughtful
  * Villa Bog Apartment layout, preserving pieces that already fit cleanly inside ANY pod while
@@ -1535,7 +1573,33 @@ function bogFloorFit(pod, classTsid, upgradeId, set, y, h) {
  */
 export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
   if (!state || !Array.isArray(state.placed) || !state.placed.length) return 0;
-  const resolved = BOG_APARTMENT_LAYOUTS.includes(style) ? style : 'twin';
+  if (isModelDecor(state)) return fitModelHomeFurniture(state);
+  return fitPodFurniture(state, roomPodsFor(state, BOG_APARTMENT_LAYOUTS.includes(style) ? style : 'twin'));
+}
+
+/**
+ * A model home's furniture (`place: 'model'`) kept in its rooms, as a Bog apartment's: each piece on the floor, wall
+ * or ceiling of the room it is in, off the doors. 0, and nothing moves, while its rooms are not known. PURE but for `state`.
+ */
+export function fitModelHomeFurniture(state) {
+  const pods = isModelDecor(state) ? roomPodsFor(state) : null;
+  return pods ? fitPodFurniture(state, pods) : 0;
+}
+
+/**
+ * The address decides a model home's layout (its saved row only names it, for a load before the street is known): set
+ * it, and fit what stands there to its rooms. Returns { ok, layout, moved }. PURE but for `state`.
+ */
+export function setModelHomeLayout(state, layout) {
+  const name = cleanModelLayout(layout);
+  if (!isModelDecor(state) || !name) return { ok: false, reason: 'unknown' };
+  state.layout = name;
+  const moved = fitModelHomeFurniture(state);
+  return { ok: true, layout: name, moved: moved + reseatRiders(state) };
+}
+
+/** Every piece in `state` fitted to `pods` (js/room-pods.js), riders with their host. Returns how many moved. */
+function fitPodFurniture(state, pods) {
   const byId = new Map(state.placed.map((row) => [row.id, row]));
   const hosts = state.placed.filter((row) => !row.on || !byId.has(row.on));
   const moved = new Map();
@@ -1544,23 +1608,23 @@ export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
   for (const row of hosts) {
     if (isYardPiece(row)) continue;
     const before = { x: row.x, y: row.y };
-    const pod = bogPodAt(resolved, row.x, row.y, state.bogFixtures) || bogNearestPod(resolved, row.x, row.y, state.bogFixtures);
-    const floorDelta = pod.floorY - INTERIOR.floorY;
     const { w, h } = furnitureSize(row.classTsid, row.upgradeId, row);
     const half = Math.ceil(w / 2);
+    const pod = pods.kind === MODEL_PLACE
+      ? pods.nearest(row.x, row.y, podFit(row.classTsid, row.upgradeId, row, row.y)) || pods.nearest(row.x, row.y)
+      : pods.at(row.x, row.y) || pods.nearest(row.x, row.y);
+    const floorDelta = pod.floorY - INTERIOR.floorY;
 
     // 1. Vertical fit to this pod's ceiling, wall, rug, or floor height.
     if (row.slot === 'ceiling') {
       row.y = pod.ceilingY;
     } else if (row.slot === 'wall') {
-      const maxY = pod.floorY - INTERIOR.wallMarginBottom;
-      const minY = Math.min(maxY, Math.max(pod.floorY - WALL_PLAT.rise - WALL_PLAT.planeHeight + h, pod.ceilingY + h + 6));
-      row.y = Math.round(Math.max(minY, Math.min(maxY, finite(row.y, maxY))));
+      row.y = podWallY(pod, h, row.y, pod.floorY - INTERIOR.wallMarginBottom);
     } else if (row.slot === 'rug') {
       row.y = Math.round(restY(row.classTsid, 'rug', row.upgradeId) + floorDelta);
     } else if (row.slot === 'floor') {
       if (row.builtInShelf === true) {
-        const shelf = shelfNearest(bogShelvesShown(state, resolved).filter((s) => s.podId === pod.podId), row);
+        const shelf = pods.kind === 'bog' ? shelfNearest(bogShelvesShown(state, pods.style).filter((s) => s.podId === pod.podId), row) : null;
         // I450: a small decoration on it stands on its measured top (one that no longer fits there goes to the floor).
         const deco = smallDecoBase(row.classTsid, row.upgradeId);
         const spot = shelf && deco ? shelfSpot(shelf, deco, row.facingRight === false) : null;
@@ -1595,7 +1659,7 @@ export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
         const relY = finite(row.y, pod.floorY) - floorDelta;
         const set = sets.length ? (sets.includes(row.plat) ? row.plat : nearestStandSet(row.classTsid, relY, row.upgradeId)) : null;
         const baseY = (set ? restY(row.classTsid, set, row.upgradeId) + frontSink(row, set) : INTERIOR.floorY) + floorDelta;
-        const fit = bogFloorFit(pod, row.classTsid, row.upgradeId, set, baseY, h);
+        const fit = podFloorFit(pod, row.classTsid, row.upgradeId, set, baseY, h);
         if (fit.set) row.plat = fit.set;
         else delete row.plat;
         if (!frontSink(row, fit.set)) delete row.sink;
@@ -1606,7 +1670,7 @@ export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
     // 2. Horizontal clamp inside this pod's inner walls, clearing exit door and ladder hole when possible.
     const top = row.slot === 'ceiling' ? row.y : row.y - h;
     const bottom = row.slot === 'ceiling' ? row.y + h : row.y;
-    row.x = bogClearObstaclesX(pod, row.x, half, top, bottom, { clearLadder: row.slot === 'floor' });
+    row.x = podClearX(pod, row.x, half, top, bottom, { clearLadder: row.slot === 'floor', slot: row.slot });
 
     const dx = row.x - before.x;
     const dy = row.y - before.y;
@@ -1918,7 +1982,7 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
   );
   const out = {
     geo: DECOR_GEO,
-    layout: seed?.layout === 'tower' ? 'tower' : 'house',
+    layout: seed?.place === MODEL_PLACE ? cleanModelLayout(seed?.layout) : seed?.layout === 'tower' ? 'tower' : 'house',
     starterKit: seed?.starterKit === true,
     storage,
     placed,
@@ -1926,7 +1990,7 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
     wallSegments,
   };
   // #782: the House Radio's state, kept with the house's ground floor (homes-feature).
-  if (seed?.houseRadio && out.layout === 'house') out.houseRadio = normalizeHouseRadio(seed.houseRadio);
+  if (seed?.houseRadio && (out.layout === 'house' || seed?.place === MODEL_PLACE)) out.houseRadio = normalizeHouseRadio(seed.houseRadio);
   const paid = normalizePaid(seed?.paid, wallSegments);
   if (Object.keys(paid).length) out.paid = paid;
   const styles = normalizeStyles(seed?.styles, storage);
@@ -1937,7 +2001,7 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
   // Your apartment (js/apartment-style.js): its style is its own. An apartment saved before styles
   // (no `look`) carries the house's starter keys its old seed wrote, never shown: it reads as Apt Suite.
   // A Group Hall's room (js/group-hall-style.js): its own look first, a swatch among the homes' after.
-  const place = ['apartment', 'hall', 'library'].includes(seed?.place) ? seed.place : '';
+  const place = ['apartment', 'hall', 'library', MODEL_PLACE].includes(seed?.place) ? seed.place : '';
   const fresh = place === 'apartment' && Number(seed?.look) !== APT_LOOK;
   if (place) out.place = place;
   // #1533: the ground floor's yard door, kept with it so a piece by the doorway stays there on a reload.
@@ -1998,7 +2062,11 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
   const bogStyle = out.place === 'apartment' && opts?.bogStyle !== false
     ? (out.bogLayout || (BOG_APARTMENT_LAYOUTS.includes(opts?.bogStyle) ? opts.bogStyle : null))
     : null;
-  if (bogStyle) {
+  if (place === MODEL_PLACE) {
+    // Nothing moves before the home's rooms are known: the scene fits it then (setModelHomeLayout).
+    if (modelWaiting(out)) return out;
+    fitModelHomeFurniture(out);
+  } else if (bogStyle) {
     if (Number(seed?.geo) !== DECOR_GEO) fitPlacements(out, seed);
     fitBogApartmentFurniture(out, bogStyle);
   } else {
@@ -2084,11 +2152,29 @@ function fitPlacements(state, legacy) {
   return width;
 }
 
+/** A model home whose rooms are not here yet (its file is still on its way): nothing in it is placed or moved. */
+const modelWaiting = (state) => isModelDecor(state) && !roomPodsFor(state);
+
+/** A model home's words (ours): its look and size are its own. */
+export const MODEL_TEXT = Object.freeze({
+  loading: 'Your home is still opening. Try again in a moment.',
+  locked: "A model home's walls, floors and ceilings are its own. Furniture is yours to choose.",
+  size: 'A model home is the size it was built.',
+  noWall: 'No wall here is wide enough for that.',
+  noPlace: "There's no room here big enough for that.",
+});
+
+/** A model home's decor: `layout` its home's ("alakol-large"). It starts empty: what the show home stands with is not part of it. */
+export function createModelHomeDecorState(layout, seed = {}) {
+  return normalizeHomeDecorState({ ...(seed || {}), place: MODEL_PLACE, layout, starterKit: true });
+}
+
 export function createHomeDecorState(seed = {}) {
   return normalizeHomeDecorState(seed);
 }
 
 export function interiorWidth(state) {
+  if (isModelDecor(state)) return roomPodsFor(state)?.width ?? 0;
   if (state?.layout === 'tower') return TOWER_ROOM.width;
   return Math.max(HOME_LIMITS.MIN_WALL_SEGMENTS, state?.wallSegments || HOME_LIMITS.START_WALL_SEGMENTS) * SEGMENT_W;
 }
@@ -2096,6 +2182,7 @@ export function interiorWidth(state) {
 /** Inner floor span (between the side walls; the tower's left side is the elevator). */
 export function interiorBounds(state) {
   const width = interiorWidth(state);
+  if (isModelDecor(state)) return { left: 0, right: width, width };
   if (state?.layout === 'tower') return { left: TOWER_ROOM.innerLeft, right: TOWER_ROOM.innerRight, width };
   return { left: INTERIOR.endCapW, right: width - INTERIOR.endCapW, width };
 }
@@ -2170,25 +2257,18 @@ export function clearBogApartmentFields(state) {
   return removed;
 }
 
-function bogStyleFor(state, explicit = null) {
-  if (explicit === false) return null;
-  if (explicit && BOG_APARTMENT_LAYOUTS.includes(explicit)) return explicit;
-  if (state?.place === 'apartment' && BOG_APARTMENT_LAYOUTS.includes(state?.bogLayout)) return state.bogLayout;
-  return null;
-}
-
 export function placementRoom(state, bogStyle = null, at = null) {
   if (state?.layout === 'tower') {
     return { start: TOWER_ROOM.leftOffset + 32, end: TOWER_ROOM.leftOffset + TOWER_ROOM.wallSegments * SEGMENT_W };
   }
-  const bog = bogStyleFor(state, bogStyle);
-  if (bog) {
+  const pods = roomPodsFor(state, bogStyle);
+  if (pods) {
     const hasAt = at && (
       (at.x != null && Number.isFinite(Number(at.x)))
       || (at.y != null && Number.isFinite(Number(at.y)))
     );
-    const b = hasAt ? bogNearestPod(bog, at.x, at.y, state?.bogFixtures) : bogFurnitureBounds(bog, state?.bogFixtures);
-    return { start: b.left, end: b.right, ceilingY: b.ceilingY, floorY: b.floorY, podId: b.podId, bog: true, pod: b };
+    const b = hasAt ? pods.nearest(at.x, at.y) : pods.main();
+    return { start: b.left, end: b.right, ceilingY: b.ceilingY, floorY: b.floorY, podId: b.podId, [pods.kind]: true, pod: b };
   }
   return { start: SEGMENT_W, end: interiorWidth(state) - SEGMENT_W };
 }
@@ -2200,7 +2280,7 @@ export function placementRoom(state, bogStyle = null, at = null) {
 export function placementSpan(state, classTsid, set = null, bogStyle = null, at = null) {
   const room = placementRoom(state, bogStyle, at);
   // #1375 / #1395: inside a Bog Apartment pod, never apply negative insets that push furniture out into wormy earth.
-  if (room.bog) return { left: room.start, right: room.end };
+  if (room.pod) return { left: room.start, right: room.end };
   const def = furnitureDef(classTsid);
   const sets = set in PLACEMENT_INSET ? [set] : (def?.placementSet || []).filter((name) => name in PLACEMENT_INSET);
   if (!sets.length) sets.push(SLOT_PLAT[def?.slot] || 'bookshelf');
@@ -2305,6 +2385,7 @@ export function switchRoundCorner(state, row, dir) {
 const sideWallBottom = (wall, x) => Math.round(INTERIOR.floorY + PLAT_DEPTH.bookshelf + SIDE_WALL_SLOPE * (Math.abs(x - wall.corner) - 10));
 
 function horizontalClamp(state, classTsid, x, upgradeId = '', set = null, opts = null) {
+  if (modelWaiting(state)) return Math.round(finite(x));
   const { left, right } = opts?.pod
     ? { left: opts.pod.left, right: opts.pod.right }
     : placementSpan(state, classTsid, set, opts?.bogStyle ?? null, opts?.y != null || Number.isFinite(Number(x)) ? { x, y: opts?.y } : null);
@@ -2346,8 +2427,8 @@ export function surfaceUnder(state, x, excludeId = null, opts = null) {
  * @returns {{ x: number, y: number, on: number|null }}
  */
 export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPieces = true, innerShelves = true, floorBands = false, bogStyle = null, bogPod = null } = {}) {
-  const bog = bogStyleFor(state, bogStyle);
-  const pod = bogPod || (bog ? bogNearestPod(bog, x, y, state?.bogFixtures) : null);
+  const bog = bogStyleOf(state, bogStyle);
+  const pod = bogPod || roomPodsFor(state, bogStyle)?.nearest(x, y) || null;
   const room = pod ? { start: pod.left, end: pod.right } : placementRoom(state);
   const floorY = pod ? pod.floorY : INTERIOR.floorY;
   const floorX = Math.round(Math.max(room.start + 12, Math.min(room.end - 12, finite(x, room.start))));
@@ -2547,8 +2628,11 @@ export function settleStacks(state, rows, x0 = 0, y0 = 0) {
   if (!state || !Array.isArray(rows)) return 0;
   let moved = 0;
   let rank = null; // #1625: renderRank, made the first time a stack on a piece is checked
-  const bog = bogStyleFor(state);
+  const bog = bogStyleOf(state);
   const builtIn = bog ? bogShelvesShown(state, bog) : [];
+  // A model home's floors are each at a height of their own.
+  const model = isModelDecor(state) ? roomPodsFor(state) : null;
+  if (modelWaiting(state)) return 0;
   const lines = new Map();
   for (const row of state.placed || []) {
     const got = restLines(row);
@@ -2563,9 +2647,10 @@ export function settleStacks(state, rows, x0 = 0, y0 = 0) {
     if (on == null && stack.on == null) {
       // I468 / #1413: a bag, Gift Box, or explicitly banded stack stays on its floor depth band
       // instead of being adopted onto a nearby chair or table surface.
-      if (isFloorBandStack(stack, { floorY: INTERIOR.floorY + y0, x0, roomW: interiorWidth(state) })) {
+      const floorY = (model ? model.nearest(rx, y).floorY : INTERIOR.floorY) + y0;
+      if (isFloorBandStack(stack, { floorY, x0, roomW: interiorWidth(state) })) {
         if (typeof stack.band === 'string' && stack.band in PLAT_DEPTH && stack.band !== 'rug') {
-          const bandY = INTERIOR.floorY + y0 + PLAT_DEPTH[stack.band];
+          const bandY = floorY + PLAT_DEPTH[stack.band];
           if (stack.y !== bandY) {
             stack.y = bandY;
             moved += 1;
@@ -2673,15 +2758,25 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
       return room && { ...room, yardRefused: refused, msg: yardRefusalText(refused) };
     }
   }
-  const bog = bogStyleFor(state, at?.bogStyle ?? null);
-  const bogPod = bog ? bogNearestPod(bog, at?.x, at?.y, state?.bogFixtures) : null;
-  const floorDelta = bogPod ? bogPod.floorY - INTERIOR.floorY : 0;
+  const bog = bogStyleOf(state, at?.bogStyle ?? null);
   const existing = excludeId != null ? itemById(state, excludeId) : null;
-  const sizeOpts = {
+  const turned = {
     ...(existing?.angle ? { angle: existing.angle } : {}),
     ...(existing?.orientation ? { orientation: existing.orientation } : {}),
     ...(at?.angle != null ? { angle: at.angle } : {}),
     ...(at?.orientation ? { orientation: at.orientation } : {}),
+  };
+  // `bogPod`: the room within the home it goes to, a Bog apartment's or a model home's (js/room-pods.js).
+  const pods = roomPodsFor(state, at?.bogStyle ?? null);
+  if (modelWaiting(state)) return null;
+  const bogPod = pods ? pods.nearest(at?.x, at?.y, pods.kind === MODEL_PLACE ? podFit(classTsid, upgradeId, turned, at?.y) : null) : null;
+  if (pods && !bogPod) {
+    // No room of the model home has a place for it (a long shelf where every wall is short): it is not set down.
+    return { ...modelNoPlace(pods, def, at), yardRefused: 'no_place', msg: def.slot === 'wall' ? MODEL_TEXT.noWall : MODEL_TEXT.noPlace };
+  }
+  const floorDelta = bogPod ? bogPod.floorY - INTERIOR.floorY : 0;
+  const sizeOpts = {
+    ...turned,
     ...(bog ? { bogStyle: bog } : {}),
     ...(bogPod ? { pod: bogPod } : {}),
   };
@@ -2714,22 +2809,22 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
       const low = Math.min(INTERIOR.floorY - INTERIOR.wallMarginBottom, sideWallBottom(sideWall, sideWall.x));
       return { x: sideWall.x, y: Math.round(Math.max(wallTopY(h), Math.min(low, finite(at.y, (wallTopY(h) + low) / 2)))), slot: 'wall', on: null, side: sideWall.side };
     }
-    const bottom = (bogPod ? bogPod.floorY : INTERIOR.floorY) - INTERIOR.wallMarginBottom;
-    const top = bogPod
-      ? Math.min(bottom, Math.max(bogPod.floorY - WALL_PLAT.rise - WALL_PLAT.planeHeight + h, bogPod.ceilingY + h + 6))
-      : wallTopY(h);
-    const y = Math.round(Math.max(top, Math.min(bottom, finite(at.y, (top + bottom) / 2))));
-    if (bogPod) x = bogClearObstaclesX(bogPod, x, half, y - h, y, { clearLadder: false });
-    return { x, y, slot: 'wall', on: null };
+    if (bogPod) {
+      const y = podWallY(bogPod, h, at.y);
+      return { x: podClearX(bogPod, x, half, y - h, y, { slot: 'wall' }), y, slot: 'wall', on: null };
+    }
+    const bottom = INTERIOR.floorY - INTERIOR.wallMarginBottom;
+    const top = wallTopY(h);
+    return { x, y: Math.round(Math.max(top, Math.min(bottom, finite(at.y, (top + bottom) / 2)))), slot: 'wall', on: null };
   }
   if (def.slot === 'ceiling') {
     const y = bogPod ? bogPod.ceilingY : INTERIOR.ceilingY;
-    if (bogPod) x = bogClearObstaclesX(bogPod, x, half, y, y + h, { clearLadder: false });
+    if (bogPod) x = podClearX(bogPod, x, half, y, y + h, { slot: 'ceiling' });
     return { x, y, slot: 'ceiling', on: null };
   }
   if (def.slot === 'rug') {
     const y = Math.round(restY(classTsid, set || 'rug', upgradeId) + floorDelta);
-    if (bogPod) x = bogClearObstaclesX(bogPod, x, half, y - h, y, { clearLadder: false });
+    if (bogPod) x = podClearX(bogPod, x, half, y - h, y, { clearLadder: false });
     return { x, y, slot: 'rug', on: null };
   }
   if (def.tabletop) {
@@ -2743,7 +2838,7 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
       const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId, innerShelves: false, bogStyle: bog, bogPod });
       if (rest.on != null) return { x, y: rest.y, slot: 'floor', on: rest.on };
       if (bogPod && rest.builtInShelf) return { x, y: rest.y, slot: 'floor', on: null, builtInShelf: true };
-      if (bogPod) x = bogClearObstaclesX(bogPod, x, half, rest.y - h, rest.y, { clearLadder: true });
+      if (bogPod) x = podClearX(bogPod, x, half, rest.y - h, rest.y, { clearLadder: true });
       return { x, y: rest.y, slot: 'floor', on: null };
     }
     // #815: a Tabletop Decoration or Table Lamp takes the same rule (PLACED_NORMALLY): the surface under
@@ -2755,15 +2850,15 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
       if (wantFg) {
         set = 'front';
         const y = foregroundFrontY(classTsid, upgradeId, bogPod);
-        if (bogPod) x = bogClearObstaclesX(bogPod, x, half, y - h, y, { clearLadder: true });
+        if (bogPod) x = podClearX(bogPod, x, half, y - h, y, { clearLadder: true });
         return { x, y, slot: 'floor', on: null, plat: 'front' };
       }
       let y = Math.round((set ? restY(classTsid, set, upgradeId) : INTERIOR.floorY) + floorDelta);
       if (bogPod) {
-        const fit = bogFloorFit(bogPod, classTsid, upgradeId, set, y, h);
+        const fit = podFloorFit(bogPod, classTsid, upgradeId, set, y, h);
         set = fit.set;
         y = fit.y;
-        x = bogClearObstaclesX(bogPod, x, half, y - h, y, { clearLadder: true });
+        x = podClearX(bogPod, x, half, y - h, y, { clearLadder: true });
       }
       if (!set) return { x, y, slot: 'floor', on: null };
       return { x, y, slot: 'floor', on: null, plat: set };
@@ -2786,18 +2881,26 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
   if (wantFg) {
     set = 'front';
     const y = foregroundFrontY(classTsid, upgradeId, bogPod);
-    if (bogPod) x = bogClearObstaclesX(bogPod, x, half, y - h, y, { clearLadder: true });
+    if (bogPod) x = podClearX(bogPod, x, half, y - h, y, { clearLadder: true });
     return { x, y, slot: 'floor', on: null, plat: 'front' };
   }
   let y = Math.round((set ? restY(classTsid, set, upgradeId) : INTERIOR.floorY) + floorDelta);
   if (bogPod) {
-    const fit = bogFloorFit(bogPod, classTsid, upgradeId, set, y, h);
+    const fit = podFloorFit(bogPod, classTsid, upgradeId, set, y, h);
     set = fit.set;
     y = fit.y;
-    x = bogClearObstaclesX(bogPod, x, half, y - h, y, { clearLadder: true });
+    x = podClearX(bogPod, x, half, y - h, y, { clearLadder: true });
   }
   if (!set) return { x, y, slot: 'floor', on: null };
   return { x, y, slot: 'floor', on: null, plat: set };
+}
+
+/** Where a piece with no place in a model home is shown while it is held: under the pointer, in the room it is over. */
+function modelNoPlace(pods, def, at) {
+  const pod = pods.nearest(at?.x, at?.y);
+  const x = Math.round(finite(at?.x ?? NaN, (pod.standLeft + pod.standRight) / 2));
+  const y = Math.round(def.slot === 'ceiling' ? pod.ceilingY : finite(at?.y ?? NaN, pod.floorY));
+  return { x, y, slot: def.slot, on: null };
 }
 
 /** I450: a Room Decoration's measured base when it is small enough to stand on furniture (js/table-tops.js), else null. */
@@ -2862,6 +2965,7 @@ function decoTopUnder(state, classTsid, at, excludeId, upgradeId, { bog, bogPod,
  * other pieces on it go to its new top line too. What rests on those goes along. Returns how many moved.
  */
 export function reseatRiders(state, hostId = null, { all = false } = {}) {
+  if (modelWaiting(state)) return 0;
   let count = 0;
   for (const row of [...(state?.placed || [])]) {
     if (row.on == null || (hostId != null && row.on !== Number(hostId))) continue;
@@ -2973,6 +3077,7 @@ export function placeFurniture(state, inv, classTsid, at = {}, opts = {}) {
   if (!from) return { ok: false, reason: 'none', msg: `You don't have a ${def.label} to place.` };
   const style = from === 'storage' ? (styleAt != null ? styles[styleAt] : plain > 0 ? null : styles[0]) : null;
   const snapped = snapPlacement(state, classTsid, at, null, cleanUpgradeId(classTsid, style?.upgradeId));
+  if (!snapped) return { ok: false, reason: 'loading', msg: MODEL_TEXT.loading };
   // #1189: over the yard, a piece that stays indoors (or one more than the yard holds) is not set down.
   if (snapped.yardRefused) return { ok: false, reason: snapped.yardRefused, msg: snapped.msg };
   if (from === 'storage') {
@@ -3024,16 +3129,17 @@ export function moveFurniture(state, id, at = {}) {
   // #1148: an x-only move keeps the piece's chosen depth (and wall height) instead of snapping back to the wall line.
   // #1395: in a multi-pod Bog Apartment, an x-only move also keeps the piece's y so it stays in its pod.
   const target = at && typeof at === 'object' ? { ...at } : {};
-  const bog = bogStyleFor(state, target.bogStyle ?? null);
+  const pods = roomPodsFor(state, target.bogStyle ?? null);
   if (target.y == null && target.plat == null) {
     if (item.plat) target.plat = item.plat;
     if (item.slot === 'wall' && Number.isFinite(item.y)) target.y = item.y;
   }
   // I450: a decoration on a table keeps to that top on an x-only move.
   if (target.y == null && target.plat == null && item.on != null && smallDecoBase(item.classTsid, item.upgradeId)) target.y = item.y;
-  if (bog && target.y == null && Number.isFinite(item.y)) target.y = item.y;
+  if (pods && target.y == null && Number.isFinite(item.y)) target.y = item.y;
   // #1189: snapped in its own style (one out in the yard wears its yard style: indoorStyleOf).
   const snapped = snapPlacement(state, item.classTsid, target, item.id, indoorStyleOf(item));
+  if (!snapped) return { ok: false, reason: 'loading', msg: MODEL_TEXT.loading };
   // Over the yard: refused when it stays indoors or the yard is full (the yard's own allowance).
   if (snapped.yardRefused) return { ok: false, reason: snapped.yardRefused, msg: snapped.msg };
   // #1189: out to the yard only with nothing resting on it (its mantel and hearth are the room's).
@@ -3099,6 +3205,7 @@ export function angleFurniture(state, id, next = null, opts = null) {
   else item.angle = target;
   // Re-clamp horizontally to the updated foreshortened/flat width.
   item.x = horizontalClamp(state, item.classTsid, item.x, item.upgradeId || '', item.plat || null, { angle: target, y: item.y, ...(opts?.bogStyle !== undefined ? { bogStyle: opts.bogStyle } : {}) });
+  if (isModelDecor(state) && item.on == null) fitModelHomeFurniture(state);
   return { ok: true, item, angle: target, label: screenAngleLabel(target) };
 }
 
@@ -3178,6 +3285,7 @@ export function pickUpFurniture(state, id) {
  */
 export function setHomeTexture(state, kind, key, { segment = null, includeLab = false, labTier = 0 } = {}) {
   if (!TEXTURE_KINDS.includes(kind)) return { ok: false, reason: 'bad_kind' };
+  if (isModelDecor(state)) return { ok: false, reason: 'locked', msg: MODEL_TEXT.locked };
   if (!textureOk(kind, key, state?.place, { includeLab, labTier })) return { ok: false, reason: 'unknown', msg: 'That swatch is not available.' };
   const name = textureConfig(kind, key).name;
   if (kind === 'wall') {
@@ -3312,6 +3420,7 @@ export function setBogTextureEverywhere(state, kind, key, opts = {}) {
  * MAX_WALL_SEGMENTS.
  */
 export function quoteInteriorExpansion(state, inv = {}) {
+  if (isModelDecor(state)) return { ok: false, reason: 'locked', remaining: 0, items: {}, msg: MODEL_TEXT.size };
   const remaining = HOME_LIMITS.MAX_WALL_SEGMENTS - state.wallSegments;
   const items = { wall_segment: 1 };
   if (remaining <= 0) return { ok: false, reason: 'max', remaining: 0, items, msg: 'Your house is as wide as a house can be.' };
@@ -3403,6 +3512,7 @@ export const UNEXPAND_TEXT = Object.freeze({
 
 /** `floors`: the house's floors (its upper floors' shares come back too, #766). */
 export function quoteInteriorUnexpand(state, floors = 1, built = []) {
+  if (isModelDecor(state)) return { ok: false, reason: 'locked', count: 0, items: {}, msg: MODEL_TEXT.size };
   const inner = Math.max(0, Math.floor(finite(state?.wallSegments, HOME_LIMITS.START_WALL_SEGMENTS)) - 2);
   const count = state?.layout === 'tower' ? 0 : Math.max(0, inner - (HOME_LIMITS.MIN_WALL_SEGMENTS - 2));
   if (!count) return { ok: false, reason: 'min', count: 0, items: {}, msg: UNEXPAND_TEXT.min };

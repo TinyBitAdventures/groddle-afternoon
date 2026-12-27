@@ -93,6 +93,8 @@ import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from 
 import { gardenHalfWidth } from './garden-view.js?v=3b210982';
 import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=2073ab2a';
 import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=1793b281';
+import { cleanModelLayout, modelHomeOf } from './model-home-rooms.js?v=00000000';
+import { isRoomOf } from './home-kinds.js?v=e545624e';
 
 export const YARD_SEGMENT_W = 150;
 /** The house, porch and mailbox stand on a fixed lot between the yards. */
@@ -338,6 +340,154 @@ export const BOG_CELLAR_TEXT = Object.freeze({
   edge: 'Not enough root cellar floor there.',
 });
 
+/**
+ * A model home's gardens (own-a-model-home; js/model-home-rooms.js). A state with yard: 'model', its `layout` the
+ * home's ("alakol-large") and its `homeRoom` the home's number (1 and up, js/home-kinds.js): one state a home,
+ * never shared. The spots are fixed, as the apartment balcony's are, each with its own ground height: the home
+ * file's `gardens` ({ id, x, y, cols, rows, kind, tall }), in the yard and, kind 'roof', the two beds drawn on the
+ * Large's roof. Each takes one garden no bigger than its plots, or, where it is `tall`, a Patch to grow a tree in,
+ * at the usual prices (cultivationCost over what this home holds). One garden stands ready (in the file's first
+ * spot), the rest are placed with Cultivate. No expansions, no fixtures, no Tower.
+ *
+ * Until the home's file is here (modelHomeOf) its spots are not known: a saved state keeps its things as they were
+ * saved, a new one waits for its first garden (`fresh`), and nothing can be set down. The scene calls
+ * setModelYardLayout once it has the file.
+ * Ours (inventions: own-a-model-home): Glitch's model homes had no gardens (the Large's roof beds were bare earth).
+ */
+export const MODEL_YARD = 'model';
+/** How far over or under a spot's ground a pointer still means it, when two lie under each other (roof and yard). */
+const MODEL_SPOT_REACH = 60;
+
+/** A model home's garden words (ours). */
+export const MODEL_YARD_TEXT = Object.freeze({
+  full: 'Every garden spot here is taken. Remove something first.',
+  bed: 'Set it in one of the garden spots.',
+  notHere: "That won't fit in a garden spot here.",
+  tooBig: "That's too big for this spot.",
+  noTree: "A tree wouldn't have room to grow here.",
+  taken: (label) => `Your ${label} is there.`,
+  expand: 'A model home is the size it was built.',
+  loading: 'Your garden is still opening. Try again in a moment.',
+});
+
+export function isModelYard(state) {
+  return state?.yard === MODEL_YARD;
+}
+
+/** A model yard's garden spots ({ id, x, y, cols, rows, kind, tall, half }), [] until its home's file is here. */
+export function modelSpots(state) {
+  const spots = isModelYard(state) ? modelHomeOf(state.layout)?.spots : null;
+  return (spots || []).map((s) => ({ ...s, half: gardenHalfWidth({ gardenType: 'default', cols: s.cols, rows: s.rows, home: true }) }));
+}
+
+/** Whether a spot takes a cultivation: a garden with no more columns and rows than it has, or a Patch where a tree has room to grow. */
+function modelSpotTakes(spot, def) {
+  if (def?.kind === 'patch') return spot.tall;
+  return def?.kind === 'garden' && def.cols <= spot.cols && def.rows <= spot.rows;
+}
+
+/**
+ * The spot a pointer at `rx` means (`y` too where the caller has it, world px: the roof's beds lie over the yard),
+ * or null. PURE.
+ */
+export function modelSpotAt(state, rx, y = null) {
+  const x = Math.round(finite(rx, NaN));
+  const py = y == null ? NaN : finite(y, NaN);
+  let best = null;
+  for (const s of modelSpots(state)) {
+    const dx = Math.abs(x - s.x);
+    if (!(dx <= s.half)) continue;
+    const dy = Number.isFinite(py) ? Math.max(0, Math.abs(py - s.y) - MODEL_SPOT_REACH) : 0;
+    if (!best || dy < best.dy || (dy === best.dy && dx < best.dx)) best = { s, dx, dy };
+  }
+  return best?.s || null;
+}
+
+/** The spot a thing of this yard stands in, or null. */
+export function modelSpotOf(state, item) {
+  return modelSpots(state).find((s) => s.x === item?.rx) || null;
+}
+
+/** The ground y a thing of this yard stands on: its spot's, or null while the spots are not known. */
+export function modelSpotY(state, item) {
+  return (modelSpotOf(state, item) || modelSpotAt(state, item?.rx))?.y ?? null;
+}
+
+/** The bed a garden here is drawn in (garden-view.js gardenStyle): the roof's is painted in the house's own art ('none'), the yard's is the usual one (''). */
+export function modelGardenStyle(state, item) {
+  return modelSpotOf(state, item)?.kind === 'roof' ? 'none' : '';
+}
+
+/** The spots nothing stands in (but `excludeId`), those that take `protoClass` when one is named. */
+export function freeModelSpots(state, excludeId = null, protoClass = null) {
+  const def = protoClass ? cultivationDef(protoClass) : null;
+  return modelSpots(state).filter((s) => (!protoClass || modelSpotTakes(s, def)) && !(state?.items || []).some((row) => row.id !== excludeId && row.rx === s.x));
+}
+
+/** The largest crop garden a spot takes: what stands ready in the home's first. */
+function modelFirstGarden(spot) {
+  return listCultivationClasses().filter((d) => d.kind === 'garden' && d.gardenType === 'default' && modelSpotTakes(spot, d)).sort((a, b) => b.cols * b.rows - a.cols * a.rows)[0]?.protoClass || null;
+}
+
+/** Sets out what waited for the spots: a new home's first garden, and a thing whose spot the file has since moved. */
+function settleModelYard(state) {
+  const spots = modelSpots(state);
+  if (!spots.length) return state;
+  if (state.fresh) {
+    delete state.fresh;
+    const first = spots.find((s) => modelFirstGarden(s));
+    if (first && !state.items.length) state.items.push(normalizeItem({ id: state.nextId++, protoClass: modelFirstGarden(first), rx: first.x }));
+  }
+  for (const item of state.items) {
+    if (spots.some((s) => s.x === item.rx)) continue;
+    const free = freeModelSpots(state, item.id, item.protoClass).sort((a, b) => Math.abs(a.x - item.rx) - Math.abs(b.x - item.rx))[0];
+    // With no spot left for it, it stays where it was, never lost.
+    if (free) item.rx = free.x;
+  }
+  return state;
+}
+
+/**
+ * A model home's gardens: `seed` the saved state (or none, for a new home), `layout` its home's, `room` its number.
+ * The seed is copied, never kept. PURE.
+ */
+export function createModelYardState(seed = {}, { layout = seed?.layout, room = seed?.homeRoom } = {}) {
+  const saved = Array.isArray(seed?.items) ? seed.items : null;
+  const items = [];
+  const seen = new Set();
+  for (const row of saved || []) {
+    const item = ['patch', 'garden'].includes(cultivationDef(row?.protoClass)?.kind) ? normalizeItem(row) : null;
+    if (!item || seen.has(item.id) || items.some((r) => r.rx === item.rx)) continue;
+    seen.add(item.id);
+    items.push(item);
+  }
+  const gardens = {};
+  if (seed?.gardens && typeof seed.gardens === 'object' && !Array.isArray(seed.gardens)) {
+    for (const [id, g] of Object.entries(seed.gardens)) if (seen.has(Number(id)) && g && typeof g === 'object') gardens[id] = JSON.parse(JSON.stringify(g));
+  }
+  return settleModelYard({
+    yard: MODEL_YARD,
+    layout: cleanModelLayout(layout),
+    ...(isRoomOf('model', Number(room)) ? { homeRoom: Number(room) } : {}),
+    items,
+    nextId: Math.max(items.reduce((m, r) => Math.max(m, r.id), 0) + 1, Math.floor(finite(seed?.nextId, 1))),
+    yardLeft: 0,
+    yardRight: 0,
+    gardens,
+    timesRestored: Math.max(0, Math.floor(finite(seed?.timesRestored, 0))),
+    ...(!saved || (seed?.fresh === true && !items.length) ? { fresh: true } : {}),
+  });
+}
+
+/** The address decides a model home's layout: set it, and set out what waited for its spots. False for any other yard. */
+export function setModelYardLayout(state, layout) {
+  const name = cleanModelLayout(layout);
+  if (!isModelYard(state) || !name) return false;
+  state.layout = name;
+  settleModelYard(state);
+  return true;
+}
+
 /** quest.js doJobEffects: setMaxWearMultiplier(multiplier + 0.05) per restore. */
 export const LIFESPAN_STEP = 0.05;
 /** include/cultivation.js setMaxWearMultiplier: capped at 2.0. */
@@ -413,6 +563,7 @@ export function normalizeCultivationState(seed = {}) {
   if (seed?.yard === BALCONY) return normalizeBalconyState(seed);
   if (seed?.yard === TREE_YARD) return createTreeYardState(seed);
   if (seed?.yard === BOG_CELLAR) return createBogCellarState(seed);
+  if (seed?.yard === MODEL_YARD) return createModelYardState(seed);
   const back = seed?.yard === BACK_YARD;
   const items = [];
   const seen = new Set();
@@ -536,7 +687,7 @@ export function createBackYardState(seed = {}) {
 /** Yard segments on each side of the house lot (the back yard: all on the left). */
 export function yardSegments(state) {
   if (isBackYard(state)) return { left: HOME_LIMITS.START_BACKYARD_SEGMENTS + (state.yardLeft || 0), right: 0 };
-  if (isBalcony(state) || isTreeYard(state) || isBogCellar(state)) return { left: 0, right: 0 };
+  if (isBalcony(state) || isTreeYard(state) || isBogCellar(state) || isModelYard(state)) return { left: 0, right: 0 };
   return {
     left: HOME_LIMITS.START_FRONTYARD_LEFT_SEGMENTS + (state?.yardLeft || 0),
     right: HOME_LIMITS.START_FRONTYARD_RIGHT_SEGMENTS + (state?.yardRight || 0),
@@ -565,6 +716,12 @@ export function homeStreetLayout(state) {
     const minRx = Math.min(...spots.map((sp) => sp.x - sp.half));
     const maxRx = Math.max(...spots.map((sp) => sp.x + sp.half));
     return { width: maxRx, houseX: 0, lotLeft: minRx, lotRight: maxRx, minRx, maxRx };
+  }
+  if (isModelYard(state)) {
+    // A model home: rx is the world x of its own street.
+    const width = modelHomeOf(state.layout)?.width || 0;
+    const spots = modelSpots(state);
+    return { width, houseX: 0, lotLeft: 0, lotRight: width, minRx: spots.length ? Math.min(...spots.map((s) => s.x - s.half)) : 0, maxRx: spots.length ? Math.max(...spots.map((s) => s.x + s.half)) : 0 };
   }
   const seg = yardSegments(state);
   if (isBackYard(state)) {
@@ -615,9 +772,10 @@ export function cultivationCost(state, protoClass) {
 /** cultivation_get_available + level/imagination gates for the Cultivate menu. */
 export function cultivationChoices(state, pc = {}) {
   const balcony = isBalcony(state);
+  const spots = isModelYard(state) ? modelSpots(state) : null;
   // cultivation_get_available: no Tower choice once one is cultivated or built, and none off the street (38: !is_public).
-  // The balcony: only what fits its bed (BALCONY_BED.choices).
-  return listCultivationClasses().filter((def) => (balcony ? BALCONY_BED.choices.includes(def.protoClass) : def.kind !== 'tower' || (!towerItem(state) && !isBackYard(state) && !isTreeYard(state) && !isBogCellar(state)))).map((def) => {
+  // The balcony: only what fits its bed (BALCONY_BED.choices). A model home: what fits one of its spots.
+  return listCultivationClasses().filter((def) => (spots ? spots.some((s) => modelSpotTakes(s, def)) : balcony ? BALCONY_BED.choices.includes(def.protoClass) : def.kind !== 'tower' || (!towerItem(state) && !isBackYard(state) && !isTreeYard(state) && !isBogCellar(state)))).map((def) => {
     const cost = cultivationCost(state, def.protoClass);
     const level = Math.floor(finite(pc.level, 1));
     const img = Math.floor(finite(pc.imagination, 0));
@@ -625,6 +783,7 @@ export function cultivationChoices(state, pc = {}) {
     if (level < def.minLevel) reason = `Requires level ${def.minLevel}.`;
     else if (img < cost) reason = `Needs ${cost.toLocaleString()} iMG.`;
     else if (balcony && !freeBalconySpots(state).length) reason = BALCONY_TEXT.full;
+    else if (spots && !freeModelSpots(state, null, def.protoClass).length) reason = MODEL_YARD_TEXT.full;
     return {
       protoClass: def.protoClass,
       label: def.label,
@@ -703,12 +862,13 @@ export function groundFixtures(layout, state = null, { moved = true } = {}) {
  * cultivation clear only of things with a placement width, which a machine has
  * not, ContiguousPlatformLineSet.as 125).
  */
-export function placementCheck(state, protoClass, rx, excludeId = null, { dispatcher = true, machines = [], ladderX = null } = {}) {
+export function placementCheck(state, protoClass, rx, excludeId = null, { dispatcher = true, machines = [], ladderX = null, y = null } = {}) {
   const def = cultivationDef(protoClass);
   if (!def) return { ok: false, reason: 'unknown' };
   if (isBalcony(state)) return balconyCheck(state, def, rx, excludeId);
   if (isTreeYard(state)) return treeYardCheck(state, def, rx, excludeId);
   if (isBogCellar(state)) return bogCellarCheck(state, def, rx, excludeId, { ladderX });
+  if (isModelYard(state)) return modelYardCheck(state, def, rx, excludeId, y);
   const layout = homeStreetLayout(state);
   const half = footprint(protoClass);
   const x = Math.round(finite(rx, 0));
@@ -803,6 +963,19 @@ function balconyCheck(state, def, rx, excludeId) {
   return { ok: true, spotX: spot.x };
 }
 
+/** placementCheck in a model home: one of its spots, free (but `excludeId`), big enough; `spotX` its middle, `spotY` its ground. */
+function modelYardCheck(state, def, rx, excludeId, y = null) {
+  const spots = modelSpots(state);
+  if (!spots.length) return { ok: false, reason: 'loading', msg: MODEL_YARD_TEXT.loading };
+  if (!spots.some((s) => modelSpotTakes(s, def))) return { ok: false, reason: 'balcony', msg: MODEL_YARD_TEXT.notHere };
+  const spot = modelSpotAt(state, rx, y);
+  if (!spot) return { ok: false, reason: 'edge', msg: MODEL_YARD_TEXT.bed };
+  if (!modelSpotTakes(spot, def)) return { ok: false, reason: 'edge', msg: def.kind === 'patch' ? MODEL_YARD_TEXT.noTree : MODEL_YARD_TEXT.tooBig };
+  const other = (state?.items || []).find((row) => row.id !== excludeId && row.rx === spot.x);
+  if (other) return { ok: false, reason: 'overlap', msg: MODEL_YARD_TEXT.taken(cultivationDef(other.protoClass)?.label || 'garden') };
+  return { ok: true, spotX: spot.x, spotY: spot.y };
+}
+
 /**
  * A movable fixture's usual spot, x from the house's centre: the Mailbox at the house's sign
  * corner (`at.mailboxX`, it follows the house style; null without it), the Magic Rock right
@@ -847,7 +1020,7 @@ export function fixtureObstacles(state, id, { excludeId = null, at = {} } = {}) 
  * art (G796) and could land on a saved garden; an unmoved Mailbox steps aside like a moved one.
  */
 export function fixtureRx(state, id, { excludeId = null, at = {} } = {}) {
-  if (isBackYard(state) || isBalcony(state) || isTreeYard(state) || isBogCellar(state) || !MOVABLE_FIXTURES[id]) return null;
+  if (isBackYard(state) || isBalcony(state) || isTreeYard(state) || isBogCellar(state) || isModelYard(state) || !MOVABLE_FIXTURES[id]) return null;
   if (id === 'dispatcher' && dispatcherAway(state)) return null;
   if (id === 'radio' && !radioOut(state)) return null;
   const layout = homeStreetLayout(state);
@@ -873,7 +1046,7 @@ export function dispatcherRx(state, { excludeId = null, at = {} } = {}) {
  * is put out again. False when there is nothing to put away (a back yard, or already away).
  */
 export function putAwayDispatcher(state) {
-  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || dispatcherAway(state)) return false;
+  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || isModelYard(state) || dispatcherAway(state)) return false;
   state[DISPATCHER_AWAY_KEY] = true;
   return true;
 }
@@ -885,7 +1058,7 @@ export function putAwayDispatcher(state) {
  * { ok: false } when it is not away.
  */
 export function putOutDispatcher(state, { at = {} } = {}) {
-  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || !dispatcherAway(state)) return { ok: false };
+  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || isModelYard(state) || !dispatcherAway(state)) return { ok: false };
   delete state[DISPATCHER_AWAY_KEY];
   const key = MOVABLE_FIXTURES.dispatcher.key;
   const saved = savedFixtureRx(state, 'dispatcher');
@@ -903,7 +1076,7 @@ export function putOutDispatcher(state, { at = {} } = {}) {
  * out again. False when there is nothing to put away.
  */
 export function putAwayRadio(state) {
-  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || !radioOut(state)) return false;
+  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || isModelYard(state) || !radioOut(state)) return false;
   delete state[RADIO_OUT_KEY];
   return true;
 }
@@ -914,7 +1087,7 @@ export function putAwayRadio(state) {
  * { ok, kept, rx } (rx: x from the house's centre), or { ok: false } when it is already out.
  */
 export function putOutRadio(state, { at = {} } = {}) {
-  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || radioOut(state)) return { ok: false };
+  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || isModelYard(state) || radioOut(state)) return { ok: false };
   state[RADIO_OUT_KEY] = true;
   const key = MOVABLE_FIXTURES.radio.key;
   const saved = savedFixtureRx(state, 'radio');
@@ -934,7 +1107,7 @@ export function radioState(state) {
 
 /** G1245: keep a new music choice with the street (an empty one saves nothing). */
 export function setRadioState(state, next) {
-  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state)) return null;
+  if (!state || isBackYard(state) || isTreeYard(state) || isBogCellar(state) || isModelYard(state)) return null;
   const radio = normalizeRadioState(next);
   if (radio.pick || radio.on) state[RADIO_STATE_KEY] = radio;
   else delete state[RADIO_STATE_KEY];
@@ -944,6 +1117,8 @@ export function setRadioState(state, next) {
 /** The nearest free spot to `rx` (searching outward), or null. */
 export function nearestFreeRx(state, protoClass, rx, excludeId = null, opts = {}) {
   const start = Math.round(finite(rx, 0));
+  // A model home's spots are few and fixed: the nearest free one that takes it.
+  if (isModelYard(state)) return freeModelSpots(state, excludeId, protoClass).sort((a, b) => Math.abs(a.x - start) - Math.abs(b.x - start))[0]?.x ?? null;
   for (let d = 0; d < 7000; d += 10) {
     for (const x of d ? [start + d, start - d] : [start]) {
       if (placementCheck(state, protoClass, x, excludeId, opts).ok) return x;
@@ -969,7 +1144,7 @@ export function cultivate(state, pc, protoClass, rx, opts = {}) {
   }
   // Austin 2026-12-05: no count per yard (inc_cultivation.js cultivation_purchase 113-117 counts none): the ground decides (placementCheck).
   if (def.kind === 'tower' && (towerItem(state) || isBackYard(state) || isTreeYard(state) || isBogCellar(state))) return { ok: false, reason: 'full', msg: "You can't place any more of those." };
-  const fit = placementCheck(state, protoClass, rx, null, { machines: opts.machines, ladderX: opts.ladderX });
+  const fit = placementCheck(state, protoClass, rx, null, { machines: opts.machines, ladderX: opts.ladderX, y: opts.y });
   if (!fit.ok) return fit;
   // The balcony: in the middle of its spot.
   if (Number.isFinite(fit.spotX)) rx = fit.spotX;
@@ -1030,13 +1205,13 @@ export function removeCultivation(state, id) {
 }
 
 /** Nudge (move) a cultivation: cultivation_start can_nudge_cultivations needs Nudgery 1. */
-export function nudgeCultivation(state, id, rx, learnedSkills = [], { machines = [], ladderX = null } = {}) {
+export function nudgeCultivation(state, id, rx, learnedSkills = [], { machines = [], ladderX = null, y = null } = {}) {
   const item = state.items.find((row) => row.id === Number(id));
   if (!item) return { ok: false, reason: 'missing' };
   if (!learnedSkills.includes(NUDGE_SKILL)) {
     return { ok: false, reason: 'skill', msg: 'Nudging cultivated things takes the Nudgery skill.' };
   }
-  const fit = placementCheck(state, item.protoClass, rx, item.id, { machines, ladderX });
+  const fit = placementCheck(state, item.protoClass, rx, item.id, { machines, ladderX, y });
   if (!fit.ok) return fit;
   item.rx = Number.isFinite(fit.spotX) ? fit.spotX : Math.round(finite(rx, item.rx));
   return { ok: true, item };
@@ -1102,14 +1277,14 @@ export function depleteCultivation(state, id, opts = {}) {
   item.cycle = (item.cycle || 0) + 1;
   if (opts.wotd) item.wotd = true;
   delete state.gardens[item.id];
-  return { ok: true, item, label: def.label, jobId: restoreJobId(item) };
+  return { ok: true, item, label: def.label, jobId: restoreJobId(item, isModelYard(state) ? state : null) };
 }
 
 /** The proto's project id (items/proto_*.js setJobData 'proto-'+tsid); the back yard's have their own. */
 export function restoreJobId(item, state = null) {
   // R99: the gardens of a second apartment or treehouse have their room's number in it.
   const room = Number(state?.homeRoom) > 0 ? Number(state.homeRoom) : '';
-  return `home-proto-${isBackYard(state) ? 'back-' : isBalcony(state) ? `apt${room}-` : isTreeYard(state) ? `tree${room}-` : isBogCellar(state) ? `bog${room}-` : ''}${item.id}-${item.cycle || 1}`;
+  return `home-proto-${isBackYard(state) ? 'back-' : isBalcony(state) ? `apt${room}-` : isTreeYard(state) ? `tree${room}-` : isBogCellar(state) ? `bog${room}-` : isModelYard(state) ? `model${room}-` : ''}${item.id}-${item.cycle || 1}`;
 }
 
 /** Reward multiplier the restore pays (quest.js: spirit.getMaxWearMultiplier()). */
@@ -1172,6 +1347,7 @@ export function quoteYardExpansion(state, pc = {}, side = 'right') {
   if (isBalcony(state)) return { side, cost: 0, count: 0, countLeft: 0, countRight: 0, ok: false, reason: 'balcony', msg: BALCONY_TEXT.expand };
   if (isTreeYard(state)) return { side, cost: 0, count: 0, countLeft: 0, countRight: 0, ok: false, reason: 'treehouse', msg: TREE_YARD_TEXT.expand };
   if (isBogCellar(state)) return { side, cost: 0, count: 0, countLeft: 0, countRight: 0, ok: false, reason: 'bog_cellar', msg: BOG_CELLAR_TEXT.expand };
+  if (isModelYard(state)) return { side, cost: 0, count: 0, countLeft: 0, countRight: 0, ok: false, reason: 'model', msg: MODEL_YARD_TEXT.expand };
   const seg = yardSegments(state);
   if (isBackYard(state)) {
     const costs = HOME_LIMITS.BACKYARD_EXPAND_COSTS;
