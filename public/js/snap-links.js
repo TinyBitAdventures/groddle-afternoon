@@ -200,8 +200,17 @@ export function cleanCard(card) {
 /* Asking the site                                                      */
 /* ------------------------------------------------------------------ */
 
-/** The site's cards route, from the page's base (the play pages' <base> is the site root). */
-export function cardsUrl(keys, base = globalThis.document?.baseURI || globalThis.location?.href || '') {
+/**
+ * Where the site starts: the page's <base> (the play pages' is the site root), else the root of its host. A page of the
+ * site itself (/chat/) has no <base>, and its own address asked /chat/wp-json/ (Austin 2026-12-27: its cards had no picture).
+ */
+export function siteBase(doc = globalThis.document, loc = globalThis.location) {
+  if (!doc || !loc?.origin || doc.querySelector?.('base[href]')) return doc?.baseURI || loc?.href || '';
+  return `${loc.origin}/`;
+}
+
+/** The site's cards route, from where the site starts. */
+export function cardsUrl(keys, base = siteBase()) {
   const u = new URL('wp-json/groddle/v1/snaps/cards', base);
   u.searchParams.set('s', keys.join(','));
   return u.href;
@@ -369,7 +378,11 @@ export function fillSnapCard(a, entry, { doc = a.ownerDocument || globalThis.doc
     img.setAttribute('alt', '');
     img.setAttribute('loading', 'lazy');
     img.setAttribute('decoding', 'async');
-    if (img.getAttribute('src') !== c.small) img.setAttribute('src', c.small);
+    // A board post's card (appendPostSnaps) shows the whole picture, in its own shape.
+    const large = a.getAttribute('data-snap-large') != null;
+    const src = large ? c.picture : c.small;
+    if (large && c.width && c.height) img.setAttribute('style', `aspect-ratio: ${c.width} / ${c.height}`);
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
     if (!pic.children?.length) pic.append(img);
     if (caption) caption.textContent = c.caption || SNAP_TEXT.snap;
     if (meta) meta.textContent = c.name ? SNAP_TEXT.by(c.name) : '';
@@ -444,6 +457,50 @@ export function watchSnapCard(a, { doc = a.ownerDocument || globalThis.document,
   }
   io.observe(a);
   return true;
+}
+
+/**
+ * The Snaps linked in a post on the site's boards (Austin 2026-12-27; groddle-afternoon-site community/community.js): each
+ * post body under `root`, once, gets a large card for each of its Snap links (SNAP_CARDS_MAX a post, each Snap once),
+ * right after the paragraph that has it. A bare address goes, as the card stands for it, and its line with it when nothing
+ * else is on it; a link with words of its own stays. A quote or code keeps plain links. How many cards were made.
+ */
+export function appendPostSnaps(root, { doc = root?.ownerDocument || globalThis.document, hosts = snapHostsFor(), loader = snapCardLoader(), eager = true } = {}) {
+  let made = 0;
+  for (const body of root?.querySelectorAll?.('[data-post-body]:not([data-snaps-drawn])') || []) {
+    body.setAttribute('data-snaps-drawn', '');
+    const seen = new Set();
+    const after = new Map(); // block -> the last card put after it
+    for (const a of [...body.querySelectorAll('a[data-chat-link="home"]')]) {
+      const href = a.getAttribute('href');
+      const snap = readSnapLink(href, { hosts });
+      if (!snap || a.closest('blockquote, pre, code')) continue;
+      if (!seen.has(snap.key) && seen.size >= SNAP_CARDS_MAX) continue;
+      const block = [...body.children].find((x) => x.contains(a));
+      if (!block) continue;
+      if (/^(?:https?:\/\/|www\.)/i.test(a.textContent.trim()) || a.textContent.trim().startsWith('groddleafternoon.com/')) {
+        // Its line's break goes with it.
+        const alone = (n, side) => { let x = n[side]; while (x && x.nodeType === 3 && !x.textContent.trim()) x = x[side]; return x; };
+        const [before, next] = [alone(a, 'previousSibling'), alone(a, 'nextSibling')];
+        if (next?.tagName === 'BR' && (!before || before.tagName === 'BR')) next.remove();
+        else if (!next && before?.tagName === 'BR') before.remove();
+        a.remove();
+      }
+      if (!seen.has(snap.key)) {
+        seen.add(snap.key);
+        const card = snapCardElement(doc, snap, { href });
+        card.setAttribute('data-snap-large', '');
+        (after.get(block) || block).after(card);
+        after.set(block, card);
+        const known = loader.peek(snap.key);
+        if (known) fillSnapCard(card, known, { doc });
+        else watchSnapCard(card, { doc, loader, eager });
+        made += 1;
+      }
+      if (after.has(block) && !block.textContent.trim() && !block.querySelector('img, svg')) block.remove();
+    }
+  }
+  return made;
 }
 
 /**
