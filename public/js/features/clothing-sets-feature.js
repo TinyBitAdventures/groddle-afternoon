@@ -56,6 +56,7 @@ import {
 import { APPEARANCE_PRESETS } from '../character-builder.js?v=1abf3913';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { markOff } from '../ui/why-off.js?v=98613a13';
+import { wornOutfit, wearOutfit } from '../map-wardrobe.js?v=2076bc2b';
 
 export const CLOTHING_SETS_FEATURE_ID = 'clothing-sets';
 
@@ -328,6 +329,9 @@ function drawInto(engine, img, button, look) {
 function render(engine) {
   if (!mount(engine)) return;
   const base = activeVector(engine);
+  // #1946: Saved Outfits / Saved Looks thumbnails render on the player's worn look so browsing
+  // presets (e.g. Sunday best) or unsaved drafts never mutates saved portraits (I706 invariant).
+  const previewBase = engine?.wornLook || base;
   syncTakeOff(engine, base);
   ui.saveOutfitBtn.disabled = state.sets.length >= CLOTHING_SETS_MAX;
   ui.saveLookBtn.disabled = (state.looks || []).length >= FACE_LOOKS_MAX;
@@ -343,8 +347,8 @@ function render(engine) {
   opt('', FACE_LOOKS_TEXT.dressWorn);
   opt('none', FACE_LOOKS_TEXT.dressNone);
   state.sets.forEach((set, i) => opt(set.id, outfitDisplayName(set, i)));
-  renderRow(engine, 'outfits', base);
-  renderRow(engine, 'looks', base);
+  renderRow(engine, 'outfits', base, previewBase);
+  renderRow(engine, 'looks', base, previewBase);
   if (ui.pendingId) {
     const list = ui.pendingKind === 'looks' ? (state.looks || []) : state.sets;
     if (!list.some((s) => s.id === ui.pendingId)) closeConfirm(false);
@@ -352,7 +356,7 @@ function render(engine) {
   publish(engine);
 }
 
-function renderRow(engine, kind, base) {
+function renderRow(engine, kind, base, previewBase = base) {
   const isLooks = kind === 'looks';
   const T = isLooks ? FACE_LOOKS_TEXT : CLOTHING_SETS_TEXT;
   const max = isLooks ? FACE_LOOKS_MAX : CLOTHING_SETS_MAX;
@@ -372,7 +376,7 @@ function renderRow(engine, kind, base) {
     const num = i + 1;
     const wearing = (isLooks ? faceLookKey(entry.look) : clothingKey(entry.clothes)) === currentKey;
     const showing = isLooks && entry.id === shownId;
-    const previewLook = isLooks ? lookPreview(state, entry, base) : outfitPreview(state, entry, base);
+    const previewLook = isLooks ? lookPreview(state, entry, previewBase) : outfitPreview(state, entry, previewBase);
 
     const li = el('li', 'clothing-set');
     li.classList.toggle('is-wearing', wearing);
@@ -569,16 +573,26 @@ function toggleHairAt(engine, i) {
   return true;
 }
 
-/** I736: the button waits, and says why, when there is nothing to take off. */
-function syncTakeOff(engine, base = activeVector(engine)) {
-  if (ui?.takeOffBtn) markOff(ui.takeOffBtn, clothingKey(base) === clothingKey(NO_CLOTHES) ? CLOTHING_SETS_TEXT.takeOffNothing : '');
+/** #1943: true when any standard clothing slot, Lab coat / Made-for-you piece, or map outfit is worn. */
+function hasClothesOn(engine, base = activeVector(engine)) {
+  return clothingKey(base) !== clothingKey(NO_CLOTHES)
+    || Boolean(engine?.query?.('madeForYouWorn'))
+    || Boolean(wornOutfit());
 }
 
-/** I736: every piece of clothing off the builder's draft, as if each were set to None; Wear keeps it, Reset brings it back. */
+/** I736 / #1943: the button waits, and says why, when there is nothing to take off. */
+function syncTakeOff(engine, base = activeVector(engine)) {
+  if (ui?.takeOffBtn) markOff(ui.takeOffBtn, hasClothesOn(engine, base) ? '' : CLOTHING_SETS_TEXT.takeOffNothing);
+}
+
+/** I736 / #1943: every piece of clothing (including Lab coats / Made-for-you & map outfits) off the builder's draft. */
 function takeOffAll(engine) {
   if (!panelOpen() || !engine?.draftLook) return false;
-  if (clothingKey(activeVector(engine)) === clothingKey(NO_CLOTHES)) return false;
-  engine.draftLook(takeOffClothes(activeVector(engine)));
+  const base = activeVector(engine);
+  if (!hasClothesOn(engine, base)) return false;
+  if (engine.query?.('madeForYouWorn')) engine.query?.('madeForYouTakeOff', engine);
+  if (wornOutfit()) wearOutfit('');
+  engine.draftLook(takeOffClothes(base));
   last = 'takeoff';
   render(engine);
   return true;
@@ -606,10 +620,12 @@ function saveCurrent(engine, name = '', { silent = false } = {}) {
 function wearAt(engine, i, { silent = false } = {}) {
   const set = state.sets[i];
   if (!set) return { ok: false, line: '' };
-  // I706: in the builder an outfit goes on with the look shown on it (Osprey: "load that outfit with its
-  // current look into the game"); /clothing keeps your own look, as before.
+  // I706 / #1946: in the builder an outfit goes on with the look shown on it; when no saved look is
+  // picked, merge onto engine.wornLook (not an unsaved preset draft like Sunday best) so browsing presets
+  // can never accidentally save a preset's face/hair over the player's look.
   const look = panelOpen() ? shownLook(state) : null;
-  const merged = applyOutfit(look ? applyFaceLook(activeVector(engine), look.look) : activeVector(engine), set);
+  const baseLook = engine?.wornLook || activeVector(engine);
+  const merged = applyOutfit(look ? applyFaceLook(baseLook, look.look) : baseLook, set);
   engine.wearLook?.(merged);
   const label = outfitDisplayName(set, i);
   const lookIndex = look ? state.looks.indexOf(look) : -1;

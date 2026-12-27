@@ -39,7 +39,7 @@ export const TILE_FRAME = 801;
  * every clothing slot be empty (GSJS config_base.js clothing_slots, inc_avatar.js
  * avatar_set_clothing sets a slot to 0), so tops, trousers and shoes come off too.
  */
-export const NONE_TYPES = Object.freeze(['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes', 'nose', 'ears', 'lines']);
+export const NONE_TYPES = Object.freeze(['hair', 'hat', 'glasses', 'bracelet', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes', 'nose', 'ears', 'lines']);
 /** Face parts and hair are drawn bare-headed, a top without its coat. */
 const HATLESS = new Set(['hair', 'glasses', 'eyes', 'mouth', 'nose', 'ears', 'lines']);
 const COATLESS = new Set(['shirt', 'dress', 'pants', 'skirt', 'bracelet']);
@@ -503,7 +503,7 @@ export function renderPartTiles(box, { type, title, options, worn, state, onPick
       const t = tiles[Math.max(0, Math.min(tiles.length - 1, focusIndex))];
       for (const x of tiles) x.tabIndex = -1;
       t.tabIndex = 0;
-      t.focus();
+      t.focus({ preventScroll: true });
     }
   };
   const turn = (delta, focusIndex = null) => {
@@ -593,5 +593,5 @@ export function refocus(box, saved) {
     for (const x of t.parentElement.children) x.tabIndex = -1;
     t.tabIndex = 0;
   }
-  t.focus();
+  t.focus({ preventScroll: true });
 }

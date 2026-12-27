@@ -223,7 +223,7 @@ const ROOM_MODULES = {
   kids_room: () => import('../quest-rooms/kids-room.js?v=f6a8ab4c'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=6e806a84'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=5ea101b0'),
-  juju_camp: () => import('../quest-rooms/juju-camp.js?v=a7d716f9'),
+  juju_camp: () => import('../quest-rooms/juju-camp.js?v=c29e1031'),
   picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=92bc9848'),
   radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=f6c1d9a3'),
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=f54e6fab'),
@@ -2096,6 +2096,29 @@ export const questInstancesFeature = {
     if (!run || heldNow() || meta?.bypass || meta?.leavesQuestRoom) return null;
     if (run.status === 'solved' && room?.noAutoReturn) return { ok: false, msg: room.doneTravelText || room.travelText || 'You must find your own way back.' };
     return { ok: false, msg: room?.travelText || "You can't travel from here. Use Leave to go back." };
+  },
+
+  /** #1950: refuse UI Teleport Home while an active unheld quest room runs (matching /home's instance check). */
+  homeTripGate() {
+    if (!run || heldNow()) return null;
+    return room?.travelText || "You can't teleport home from here. Use Leave to go back.";
+  },
+
+  /** #1950: leaving a stray/unheld quest-instance or dead-end street for home keeps a safe Ur street as return location. */
+  placeReturnTo(engine) {
+    const here = gKey(engine?.streetTsid);
+    if (!here || engine?.homeContext?.().inHome) return null;
+    if (!instanceKind(here, engine) && !deadEndStreet(here, engine)) return null;
+    const to = questInstancesFeature.safeWayOut(engine);
+    return to?.tsid && gKey(to.tsid) !== here ? { tsid: to.tsid, x: to.x, y: to.y } : null;
+  },
+
+  /** #1950: heal any already-saved home returnLocation pointing into a quest instance or dead-end street. */
+  homeReturnTo(back, engine) {
+    const tsid = gKey(back?.tsid);
+    if (!tsid || (!instanceKind(tsid, engine) && !deadEndStreet(tsid, engine))) return null;
+    const to = questInstancesFeature.safeWayOut(engine);
+    return to?.tsid && gKey(to.tsid) !== tsid ? { tsid: to.tsid, x: to.x, y: to.y } : null;
   },
 
   /**

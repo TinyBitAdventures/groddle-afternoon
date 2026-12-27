@@ -978,6 +978,12 @@ export const room = {
       // callback_juju_dig fires on entering the box.
       if (inside && !st.inside && w.count('juju_paperweight') === 0) {
         w.activity(TEXT.digHere);
+        // #1947: remind players to use the Juju Trowel from their pack (there is no clickable ground pile).
+        if (w.count('juju_trowel') === 0) {
+          w.toast?.('Seems like a good place to dig, but you need your Juju Trowel in your pack.', 4200);
+        } else {
+          w.toast?.('Use your Juju Trowel from your pack to dig here.', 3800);
+        }
         st.armed = digRange(box);
         publishHunt(w);
       }

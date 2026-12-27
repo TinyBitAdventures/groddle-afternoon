@@ -15,7 +15,7 @@ import { MIN_PACK_HEIGHT, PHONE_CLOSEST_SHARE, VIEW_FLOOR_H, VIEW_HOLD_H, phoneS
 import { PHONE_ZOOM_DEFAULT, PHONE_ZOOM_STORAGE_KEY, ZOOM_DEFAULT, ZOOM_STORAGE_KEY, createWorldZoom, phoneZoomLabel } from '../public/js/world-zoom.js?v=eb181164';
 import { TAP_SLOP_PX, isWorldTap, pinchLevel } from '../public/js/touch-pinch.js?v=344899a2';
 import { signpostBoardAt } from '../public/js/street-render.js?v=ebeca84a';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=b03505d0';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=83ce2a8c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

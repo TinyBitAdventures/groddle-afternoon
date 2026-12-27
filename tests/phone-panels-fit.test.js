@@ -171,7 +171,8 @@ describe('#264 / #372 currants and favor on the phone bar', () => {
 
   it('they show on a phone (over the narrow-window rules), but the tour\'s hide and favor\'s own hidden still win', () => {
     assert.match(css, /:root\.touch-phone\[data-ui="modern"\] body:not\(\.nx-hide-currants\) \.top-bar \.hud-stats \.hud-cur\.currants,\n:root\.touch-phone\[data-ui="modern"\] \.top-bar \.hud-stats #favor-stat:not\(\[hidden\]\) \{ display: inline-flex; \}/);
-    assert.match(css, /\[data-ui="modern"\] \.top-bar \.hud-favor,\n  \[data-ui="modern"\] \.top-bar \.quoin-stat \{ display: none; \}/);
+    // #1805: .hud-favor stays visible on iPads (<=1100px); only .quoin-stat hides there.
+    assert.match(css, /\[data-ui="modern"\] \.top-bar \.quoin-stat \{ display: none; \}/);
     assert.match(css, /:root\.touch-phone\[data-ui="modern"\] \.more-list #menu-currants \{ display: none; \}/);
   });
 });

@@ -13,7 +13,7 @@ import { createClothingSets, isLookSaved, overwriteClothingSet, removeFaceLook, 
 import { expandCatalog } from '../public/js/avatar-looks.js?v=d38f03e5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { yourLooksFeature } from '../public/js/features/your-looks-feature.js?v=dda0d5eb';
-import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=34eb8565';
+import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=5adae8e5';
 
 const text = readFileSync(new URL('../public/assets/avatar/catalog.json', import.meta.url), 'utf8');
 const catalog = expandCatalog(JSON.parse(text));

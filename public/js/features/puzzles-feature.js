@@ -1461,6 +1461,23 @@ export const puzzlesFeature = {
     return noExitHere(engine) ? leavePuzzle(engine, opts) : null;
   },
 
+  /** #1950: teleporting home (or to an apartment/treehouse/hall) from a puzzle keeps the pre-puzzle Ur street as return location. */
+  placeReturnTo(engine) {
+    const here = key(engine?.streetTsid);
+    if (!here || engine?.homeContext?.().inHome) return null;
+    if (!noExitHere(engine) && !defFor(here)) return null;
+    const to = wayBack(engine) || wayOut(engine, here);
+    return to?.tsid && key(to.tsid) !== here ? { tsid: to.tsid, x: to.x, y: to.y } : null;
+  },
+
+  /** #1950: heal any already-saved home returnLocation pointing into a puzzle street. */
+  homeReturnTo(back, engine) {
+    const tsid = key(back?.tsid);
+    if (!tsid || (!noExit(tsid) && !defFor(tsid))) return null;
+    const to = wayOut(engine, tsid);
+    return to?.tsid && key(to.tsid) !== tsid ? { tsid: to.tsid, x: to.x, y: to.y } : null;
+  },
+
   mapCards(engine) {
     const card = buildMapCard(engine);
     return card ? [card] : [];

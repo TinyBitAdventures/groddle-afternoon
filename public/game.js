@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=99bcfa75';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2ef27730';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2e1fa9f5';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c82f2d87';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1068,7 +1068,7 @@ import {
   appearanceCacheKey,
 } from './js/character-builder.js?v=1abf3913';
 import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=e736fae9';
-import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, braceletNote, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=130b24ab';
+import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, braceletNote, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=72041135';
 import {
   loadAmbientMusicConfig,
   resolveAmbientTheme,
@@ -1318,7 +1318,7 @@ import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=1f6e5900';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=c3aee8c2';
 import { musicBusGain, musicPeak, musicRoom } from './js/music-scale.js?v=57ff56b0';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=b03505d0';
+import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=83ce2a8c';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1404,7 +1404,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=cdb02e5e';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=893ce8d6';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -3699,9 +3699,14 @@ let cameraFloorCoverCss = NaN;
  * its location viewport below the header (the HUD never covered the street), so its camera never needed to.
  */
 function cameraTopSlack() {
-  if (!TOUCH_PHONE || !modernUi() || PINNED_VIEW_H > 0 || !app?.canvas?.isConnected) return 0;
+  if (!modernUi() || PINNED_VIEW_H > 0 || !app?.canvas?.isConnected) return 0;
   const root = document.getElementById('game-root');
-  if (!root || root.clientHeight <= root.clientWidth) return 0;
+  if (!root) return 0;
+  const phoneUpright = TOUCH_PHONE && root.clientHeight > root.clientWidth;
+  // #1949: on tablets/landscape/desktop, also lift above y = 0 on streets with a high signpost
+  // whose arm board sits behind #hud-stats (e.g. Semsan Simile at y = 220).
+  const hasHighSign = !phoneUpright && (signViewsHere() || []).some((v) => v && !v.destroyed && Number(v.y) < 300);
+  if (!phoneUpright && !hasHighSign) return 0;
   const now = performance.now();
   if (now - cameraTopHudAt > 500) {
     cameraTopHudAt = now;
@@ -16270,6 +16275,9 @@ function openAvatarPanel() {
   const panel = document.getElementById('avatar-panel');
   if (!panel) return;
   panel.hidden = false;
+  // #1945: always start at the top of the card when opening Character builder.
+  const card = panel.querySelector('.avatar-card');
+  if (card) card.scrollTop = 0;
   syncAvatarTickerPause();
   renderAvatarBuilder();
   paintAvatarPreview();
@@ -16578,6 +16586,8 @@ function renderVectorPane(box) {
       }
       box.appendChild(streaked);
     }
+    // #1945: preserve scroll position on skin/hair tabs when clicking colour or greying swatches.
+    box.scrollTop = keepScroll;
     return;
   }
   const parts = VECTOR_TAB_TYPES[tab] || [];
@@ -17657,7 +17667,12 @@ const HELD_PLACES = {
       paradiseSourceLocation = null;
     },
     depart() {
-      const sprites = [...paradisePickups, ...paradiseRings, paradiseExit, ...paradiseEventQuoinEntries].map((entry) => entry?.sprite);
+      const sprites = [
+        ...paradisePickups.map((e) => e?.sprite),
+        ...paradiseRings.flatMap((e) => [e?.sprite, e?.front]),
+        paradiseExit?.sprite,
+        ...paradiseEventQuoinEntries.map((e) => e?.sprite),
+      ];
       const kept = { parked: parkWorld({ sprites, targets: [paradiseExit?.target] }), pickups: paradisePickups, rings: paradiseRings, exit: paradiseExit, stars: paradiseBackdropStars };
       // As returnFromParadise: the flight's tilt off the avatar.
       if (player) {
@@ -30332,12 +30347,37 @@ async function loadParadiseVisualAssets(course) {
   ]);
 }
 
+// #1952: shared ring centers so cloudRingPickupPoints threads quoins directly through each opening.
+const CLOUD_RING_POSITIONS = Object.freeze([
+  [670, 425],
+  [1240, 610],
+  [1850, 330],
+  [2460, 570],
+  [3040, 370],
+]);
+
 function cloudRingPickupPoints(course) {
+  const ringCount = Math.max(0, Number(course.ringCount) || CLOUD_RING_POSITIONS.length);
+  const waypoints = [
+    [260, 445],
+    ...Array.from({ length: ringCount }, (_, i) => {
+      const [rx, ry] = CLOUD_RING_POSITIONS[i] || [500 + i * 580, 450];
+      const open = cloudRingOpening(rx, ry);
+      return [open.x, open.y];
+    }),
+    [course.width - 260, 405],
+  ];
+  const segs = waypoints.length - 1;
   return Array.from({ length: course.pickupCount }, (_, index) => {
-    const progress = (index + 1) / (course.pickupCount + 1);
+    const u = ((index + 1) / (course.pickupCount + 1)) * segs;
+    const s = Math.min(segs - 1, Math.floor(u));
+    const local = u - s;
+    const ease = (1 - Math.cos(local * Math.PI)) * 0.5;
+    const [x0, y0] = waypoints[s];
+    const [x1, y1] = waypoints[s + 1];
     return {
-      x: 260 + progress * (course.width - 520),
-      y: 420 + Math.sin(progress * Math.PI * 5.2) * 185 + (index % 3) * 22,
+      x: x0 + (x1 - x0) * local,
+      y: y0 + (y1 - y0) * ease,
       radius: 18,
     };
   });
@@ -30428,36 +30468,44 @@ function spawnParadisePickup(course, point, index) {
 }
 
 function spawnCloudRing(course, index) {
-  const positions = [
-    [670, 425],
-    [1240, 610],
-    [1850, 330],
-    [2460, 570],
-    [3040, 370],
-  ];
-  const [x, y] = positions[index] || [500 + index * 580, 450];
-  // G1160: one cloud hoop picture per ring at the snaps' size, lavender until flown through
-  // (js/paradise-flight.js CLOUD_RING_ART), in place of the 32 code-drawn lobes in five colours.
-  const root = new PIXI.Container();
-  root.position.set(x, y);
-  root.zIndex = 12;
-  root._cloudPhase = index * 1.37;
+  const [x, y] = CLOUD_RING_POSITIONS[index] || [500 + index * 580, 450];
+  // G1160 / #1952: draw the cloud hoop in two layers so the player visually flies THROUGH the ring
+  // (left rim + recessed inner tunnel behind the avatar at zIndex 12; thick near-side right rim in
+  // front of the avatar at zIndex 60). Both share one texture and stay synced on breathe + gold tint.
   const texture = textureFromUrl(`assets/decos/groddle/${CLOUD_RING_ART.sprite}.png`);
-  const hoop = new PIXI.Sprite(texture);
-  hoop.anchor.set(0.5);
-  hoop.tint = CLOUD_RING_ART.tint;
-  const applySize = () => {
-    hoop.width = CLOUD_RING_ART.width;
-    hoop.height = CLOUD_RING_ART.height;
+  const makeHalf = (zIndex) => {
+    const c = new PIXI.Container();
+    c.position.set(x, y);
+    c.zIndex = zIndex;
+    c._cloudPhase = index * 1.37;
+    const hoop = new PIXI.Sprite(texture);
+    hoop.anchor.set(0.5);
+    hoop.tint = CLOUD_RING_ART.tint;
+    const applySize = () => {
+      hoop.width = CLOUD_RING_ART.width;
+      hoop.height = CLOUD_RING_ART.height;
+    };
+    if (isLoaded(texture.source)) applySize();
+    else onLoaded(texture.source, applySize, { owner: hoop });
+    c.addChild(hoop);
+    c._cloudHoop = hoop;
+    return c;
   };
-  if (isLoaded(texture.source)) applySize();
-  else onLoaded(texture.source, applySize, { owner: hoop });
-  root.addChild(hoop);
-  root._cloudHoop = hoop;
+  const root = makeHalf(12);
+  const front = makeHalf(60);
+  // Clip the front layer to the thick near-side right cloud rim (x >= -0.06 * width in local coords).
+  const frontMask = new PIXI.Graphics();
+  frontMask
+    .rect(-CLOUD_RING_ART.width * 0.06, -CLOUD_RING_ART.height * 0.55, CLOUD_RING_ART.width * 0.65, CLOUD_RING_ART.height * 1.1)
+    .fill(0xffffff);
+  front.addChild(frontMask);
+  front.mask = frontMask;
   entityLayer.addChild(root);
+  entityLayer.addChild(front);
   const entry = {
     index,
     sprite: root,
+    front,
     opening: cloudRingOpening(x, y),
     passed: false,
   };
@@ -31047,9 +31095,11 @@ function passParadiseRingEntry(entry) {
   if (!result.ok) return false;
   entry.passed = true;
   const applied = applyParadiseReward(result.reward);
-  // G1160: a ring turns gold once flown through, as the snaps show (snap 266979).
+  // G1160 / #1952: both halves of a ring turn gold once flown through, as the snaps show (snap 266979).
   if (entry.sprite._cloudHoop) entry.sprite._cloudHoop.tint = CLOUD_RING_ART.passedTint;
+  if (entry.front?._cloudHoop) entry.front._cloudHoop.tint = CLOUD_RING_ART.passedTint;
   entry.sprite.scale.set(1);
+  if (entry.front) entry.front.scale.set(1);
   playSfx('quest', { volume: 0.5, rate: 0.86 + entry.index * 0.08 });
   floatText(entry.sprite.x, entry.sprite.y - 130, applied.copy, 0xffe278);
   pushActivity(`Cloud Ring ${entry.index + 1}: ${applied.copy}.`);
@@ -31563,6 +31613,7 @@ function updateParadiseFlight(dt) {
     entry.sprite._cloudPhase += 0.022 * dt;
     const breathe = 1 + Math.sin(entry.sprite._cloudPhase) * 0.018;
     entry.sprite.scale.set(breathe);
+    if (entry.front) entry.front.scale.set(breathe);
     // The pilot's middle in the hoop's opening (CLOUD_RING_ART.opening) passes the ring.
     if (cloudRingPasses(entry.opening, player.x, player.y - 34)) passParadiseRingEntry(entry);
   }
@@ -39495,8 +39546,13 @@ function renderMakePanel() {
       const fuelAt = (qty) => (recipe.fuel ? makeFuelView({ classTsid: recipe.tool, perUnit: recipe.toolWear, qty, upgrades: pc.imaginationUpgrades || [], toolState: station?.tool === recipe.tool ? station.toolState : null }) : null);
       const fuelOne = fuelAt(1);
       const blockedLine = makeBlockedLine(recipe, check) || (fuelOne?.short ? MAKE_FUEL_TIP : '');
-      const maxMake = (() => {
-        if (!check.ok) return 0;
+      // #1944: compute maxMake live (not frozen in closure) so eating/crushing/pack changes while an input has
+      // focus on mobile never leave Max or Make stuck at a stale lower cap.
+      const calcMaxMake = () => {
+        const liveCheck = canCraft(inv, recipe, recipeOpts(recipe));
+        const liveFuel = fuelAt(1);
+        const liveBlocked = makeBlockedLine(recipe, liveCheck) || (liveFuel?.short ? MAKE_FUEL_TIP : '');
+        if (!liveCheck.ok) return { max: 0, blocked: liveBlocked };
         let m = recipeTaskLimit(recipe, pc.imaginationUpgrades);
         for (const inp of recipe.inputs || []) {
           m = Math.min(m, Math.floor(recipeInputHave(inv, inp, recipeOpts(recipe).toolState) / inp.qty));
@@ -39505,11 +39561,12 @@ function renderMakePanel() {
         // The batch needs energy strictly above its cost (inc_making.js); #951: not while a free-unit buff runs.
         m = Math.min(m, makeEnergyCap(pc.energy, energyEach, { freeBuff: freeUnitsRunning(recipe) }));
         // #675: no more than the tank pays for.
-        if (fuelOne) m = fuelOne.max(m);
+        if (liveFuel) m = liveFuel.max(m);
         // #884: no more than the tool has uses left for (the count the worn-tool refusal reads).
         if (m > 0) m = Math.min(m, toolRunsLeft(inv, recipe, craftOpts(recipe), m));
-        return Math.max(0, m);
-      })();
+        return { max: Math.max(0, m), blocked: liveBlocked };
+      };
+      const maxMake = calcMaxMake().max;
       // #894 (I330, ours): the count goes past what you can make now, up to the batch limit, so you can plan.
       const taskLimit = recipeTaskLimit(recipe, pc.imaginationUpgrades);
       const countCap = makeCountCap(taskLimit, maxMake);
@@ -39522,8 +39579,9 @@ function renderMakePanel() {
       const ingredientsHtml = () => (recipe.inputs || []).map((i) => makeIngredientRowHtml(recipe, i, recipeOpts, makeQty)).join('');
       const inputsHtml = ingredientsHtml();
       const goState = () => {
-        const fits = makeCountFits(makeQty, maxMake);
-        return { fits, why: maxMake < 1 ? blockedLine : fits ? '' : makeTooManyLine(maxMake) };
+        const { max: liveMax, blocked: liveBlocked } = calcMaxMake();
+        const fits = makeCountFits(makeQty, liveMax);
+        return { fits, liveMax, why: liveMax < 1 ? liveBlocked : fits ? '' : makeTooManyLine(liveMax) };
       };
       const go0 = goState();
       // MakingDialog.as onRecipeClick: "Making Buns for Sammiches" under the title.
@@ -39579,13 +39637,18 @@ function renderMakePanel() {
         // #981: the count held at the per-make limit says so.
         const limitLine = detail.querySelector('[data-make-limit]');
         if (limitLine) limitLine.hidden = !limitLineShown();
-        if (app?.canvas) app.canvas.dataset.makeCount = `${makeQty}/${maxMake}/${countCap}`;
+        const liveCap = makeCountCap(taskLimit, st.liveMax);
+        const inpEl = detail.querySelector('[data-mq-val]');
+        if (inpEl) inpEl.max = String(liveCap);
+        if (app?.canvas) app.canvas.dataset.makeCount = `${makeQty}/${st.liveMax}/${liveCap}`;
       };
-      const applyQty = (n) => {
+      const applyQty = (n, { syncInput = true } = {}) => {
         const before = makeQty;
-        makeQty = clampMakeCount(n, countCap);
+        const liveMax = calcMaxMake().max;
+        const liveCap = makeCountCap(taskLimit, liveMax);
+        makeQty = clampMakeCount(n, liveCap);
         const inp = detail.querySelector('[data-mq-val]');
-        if (inp) inp.value = String(makeQty);
+        if (inp && syncInput) inp.value = String(makeQty);
         const rows = detail.querySelector('[data-make-ingredients]');
         if (rows && makeQty !== before) {
           rows.innerHTML = ingredientsHtml();
@@ -39608,13 +39671,22 @@ function renderMakePanel() {
       syncGo();
       detail.querySelector('[data-mq="-"]')?.addEventListener('click', () => applyQty(makeQty - 1));
       detail.querySelector('[data-mq="+"]')?.addEventListener('click', () => applyQty(makeQty + 1));
-      // Max: the most you can make now (1 when none).
-      detail.querySelector('[data-mq="max"]')?.addEventListener('click', () => applyQty(maxMake || 1));
-      detail.querySelector('[data-mq-val]')?.addEventListener('change', (e) => {
+      // Max: the most you can make now (1 when none), always computed live (#1944).
+      detail.querySelector('[data-mq="max"]')?.addEventListener('click', () => applyQty(calcMaxMake().max || 1));
+      const qtyInput = detail.querySelector('[data-mq-val]');
+      qtyInput?.addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v >= 1) applyQty(v, { syncInput: false });
+      });
+      qtyInput?.addEventListener('change', (e) => {
         applyQty(Number(e.target.value) || 1);
       });
+      qtyInput?.addEventListener('blur', () => {
+        // #1944: flush any pack/energy change deferred while the quantity input held focus.
+        queueMicrotask(() => refreshPackPanels());
+      });
       detail.querySelector('[data-make-go]')?.addEventListener('click', () => {
-        if (!makeCountFits(makeQty, maxMake)) return;
+        if (!makeCountFits(makeQty, calcMaxMake().max)) return;
         runMakeCraft(key, makeQty);
       });
       return;

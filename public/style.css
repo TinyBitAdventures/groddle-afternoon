@@ -4667,6 +4667,13 @@ button.play-context-head:focus-visible {
 }
 /* I736: Random to Wear stay in view while a short window's wardrobe scrolls (Save look sat below the fold). */
 :root:not(.touch-phone)[data-ui="modern"] #avatar-panel .avatar-controls-col .avatar-actions { position: sticky; bottom: 0; z-index: var(--z-raised); padding: var(--sp-3) 0; background: var(--c-grey-94); }
+/* #1945: keep the Character builder title pinned at the top of the card while scrolling tall tabs like Hair. */
+:root:not(.touch-phone)[data-ui="modern"] #avatar-panel .avatar-card { padding-top: 0; }
+:root:not(.touch-phone)[data-ui="modern"] #avatar-panel .glitch-modal-head {
+  position: sticky; top: 0; z-index: calc(var(--z-raised) + 1);
+  padding: var(--sp-6) 0 var(--sp-3); margin-bottom: var(--sp-2);
+  background: var(--c-grey-94);
+}
 .avatar-hint {
   font-size: var(--fs-xs);
   opacity: 0.6;
@@ -13631,7 +13638,7 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 
 @media (max-width: 1100px) {
   [data-ui="modern"] .street-nameplate .street-name-hub { display: none; }
-  [data-ui="modern"] .top-bar .hud-favor,
+  /* #1805: keep .hud-favor visible on iPads (1080px) and narrow windows so Favor with the Giants stays reachable. */
   [data-ui="modern"] .top-bar .quoin-stat { display: none; }
 }
 /* Under the pills: the HUD that sat at the top of #game-root starts below the band

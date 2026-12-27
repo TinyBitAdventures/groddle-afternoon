@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EMBLEM_READY } from '../public/js/ui/topbar.js?v=b03505d0';
+import { EMBLEM_READY } from '../public/js/ui/topbar.js?v=83ce2a8c';
 import { createShrineState, donateToShrine, emblemCostFor, homeGiftAsk } from '../public/js/shrines.js?v=e2a60ec9';
 import { storedGoods, takeStored } from '../public/js/home-decor.js?v=2d828121';
 import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=aecc75b8';

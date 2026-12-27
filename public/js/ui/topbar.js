@@ -1266,9 +1266,11 @@ function fitTopActions(doc) {
       // #595: a phone's counts shorten with the bar's step.
       redrawHudCounts(doc);
     }
+    const tabletQuest = doc.documentElement.classList.contains('touch-tablet') && !doc.body?.classList.contains('nx-hide-actions');
     for (const [step, [id]] of Object.entries(OVERFLOW_ROWS)) {
       const row = doc.getElementById(id);
-      if (row && row.hidden !== !steps.includes(step)) row.hidden = !steps.includes(step);
+      const show = steps.includes(step) || (tabletQuest && step === 'quest');
+      if (row && row.hidden !== !show) row.hidden = !show;
     }
   };
   // Classic lays its own bar out (classic.css): nothing moves there.

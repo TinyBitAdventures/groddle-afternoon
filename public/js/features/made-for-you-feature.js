@@ -416,6 +416,18 @@ export const madeForYouFeature = {
 
   madeForYouOn: (engine) => (on(engine) ? true : null),
 
+  /** #1943: whether a Lab coat or Made-for-you piece is currently worn. */
+  madeForYouWorn: () => ownMade() || 0,
+
+  /** #1943: take off any worn Lab coat / Made-for-you piece when clicking Take everything off. */
+  madeForYouTakeOff(engine) {
+    if (!ownMade()) return false;
+    wear(0, engine);
+    if (open === COATS || giftOpen()) shown = 0;
+    redraw(engine);
+    return true;
+  },
+
   madeForYouFlag(next, engine) {
     setMadeChoice({ on: next === true });
     nextLook = 0;

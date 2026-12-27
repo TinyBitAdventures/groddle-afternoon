@@ -8,7 +8,7 @@ import {
 import { catalogItem, defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=d38f03e5';
 import { applyClothing, applyFaceLook, clothingKey, extractClothing, takeOffClothes } from '../public/js/clothing-sets.js?v=91d1c1da';
 import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=4606154a';
-import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=130b24ab';
+import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=72041135';
 import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=1abf3913';
 import { cleanLook } from '../public/js/your-looks.js?v=c91b9ed9';
 import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=15cd62f5';
