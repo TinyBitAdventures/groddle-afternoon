@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { SELECT_COPY, hillAt, spotsFor, stepTo, vectorOf } from '../public/js/character-select.js?v=439f2503';
+import { SELECT_COPY, hillAt, spotsFor, stepTo, vectorOf } from '../public/js/character-select.js?v=aa93df45';
 import { MANAGE_COPY, menuPlace, namesThem } from '../public/js/character-manage.js?v=0aac12ec';
-import { characterChoices } from '../public/js/online-boot.js?v=3254812c';
+import { characterChoices } from '../public/js/online-boot.js?v=8964332b';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

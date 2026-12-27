@@ -25,7 +25,7 @@
  */
 
 import { DEVICE_RULES, rulesFor } from './device-rules.js?v=825712a6';
-import { POSE_SHEETS, idleSheetFor } from './avatar-anims.js?v=88190182';
+import { POSE_SHEETS, idleSheetFor } from './avatar-anims.js?v=7fe9e3ff';
 
 /** Other looks that get idle sheets at once (each holds idle4, about 19 MB at 3x). */
 export const REMOTE_IDLE_LOOKS = DEVICE_RULES.computer.remoteIdles;

@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 
 import { HALL_FURNITURE_KIT, HALL_LAMP, LIBRARY_KIT } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { hallOtherRoom, hallOtherStore, hallRoomDecor, hallRoomWithout, placeFromOther } from '../public/js/group-hall-social.js?v=5551c25e';
-import { libraryRoomDecor } from '../public/js/group-hall-library.js?v=78ad9bc9';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=403075d6';
+import { hallOtherRoom, hallOtherStore, hallRoomDecor, hallRoomWithout, placeFromOther } from '../public/js/group-hall-social.js?v=9b07249f';
+import { libraryRoomDecor } from '../public/js/group-hall-library.js?v=dd11f419';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=2d828121';
 import { runBoth, skip } from './fixtures/hall-both-rooms/run.mjs';
 
 const BANNER = 'hall_furniture_banner';

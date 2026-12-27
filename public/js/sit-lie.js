@@ -41,8 +41,8 @@
  * toward the way they faced; and two may lie head to head on a bed long enough for both (bedPair),
  * each on their own half, never drawn over each other: on a shorter bed the second has no room.
  */
-import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=403075d6';
-import { POSE_STATES } from './avatar-anims.js?v=88190182';
+import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=2d828121';
+import { POSE_STATES } from './avatar-anims.js?v=7fe9e3ff';
 import { DECO_SEATS } from './deco-seats.js?v=04999961';
 
 /** The verbs each seat class offers, and the pose each takes. */
@@ -234,9 +234,9 @@ export function turnedSeat(seat) {
   return { ...seat, facing, side: facing };
 }
 
-/** True for a pose that lies along the line (lie, nap). */
+/** True for a pose that lies along the line (lie, nap, or AFK doze_lie). */
 export function lyingPose(pose) {
-  return /^(lie|nap)_/.test(String(pose || ''));
+  return /^(?:doze_)?(?:lie|nap)_/.test(String(pose || ''));
 }
 
 /**
@@ -752,7 +752,7 @@ export const REST_ENERGY_TEXT = Object.freeze({
 export function restKind(pose) {
   const p = String(pose || '');
   if (/^nap_/.test(p)) return 'nap';
-  if (/^lie_/.test(p)) return 'lie';
+  if (/^(?:doze_)?lie_/.test(p)) return 'lie';
   return '';
 }
 

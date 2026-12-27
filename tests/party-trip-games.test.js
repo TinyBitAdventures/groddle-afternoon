@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { racesFeature } from '../public/js/features/races-feature.js?v=c63ac933';
-import { crownsFeature } from '../public/js/features/crowns-feature.js?v=e48d57be';
+import { racesFeature } from '../public/js/features/races-feature.js?v=a3fbf0ac';
+import { crownsFeature } from '../public/js/features/crowns-feature.js?v=d7e36167';
 import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=ab051eb7';
 import { hogHaulMpFeature } from '../public/js/features/hog-haul-mp-feature.js?v=4cb4370a';
 

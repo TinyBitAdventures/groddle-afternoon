@@ -53,8 +53,8 @@ import { itemName } from '../item-names.js?v=02574403';
 import { playOverlay } from '../overlays.js?v=e44e759a';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=0ee68ad3';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=61becdd7';
-import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=db10085d';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=a0293f7b';
+import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=dc083b8c';
 import { listRecipesProducing } from '../making.js?v=e007760f';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=f57a918e';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
@@ -136,7 +136,7 @@ import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
-import { dressTower } from '../home-front.js?v=0aaf9d68';
+import { dressTower } from '../home-front.js?v=dde22422';
 
 /** 3x tower pieces where the screen has more than 2.25 backing pixels per world pixel. */
 function hires(engine) {
@@ -257,9 +257,10 @@ function publish(engine, force = false) {
 /* Street views                                                         */
 /* ------------------------------------------------------------------ */
 
-function chassisContainer(PIXI, style, extra, config, facingRight = true) {
+function chassisContainer(PIXI, style, extra, config, facingRight = true, smokePlace = null) {
   const box = new PIXI.Container();
-  for (const op of composeTower(style, extra, config, facingRight)) {
+  const ops = composeTower(style, extra, config, facingRight);
+  for (const op of ops) {
     const spr = new PIXI.Sprite(textureFromUrl(`${TOWER_ART_DIR}${op.file}`));
     spr.anchor.set(op.anchorX, op.anchorY);
     // Articles are 1x files (tools/tower-art); js/sprite-hires.js loads their 3x twins on dense screens.
@@ -268,7 +269,7 @@ function chassisContainer(PIXI, style, extra, config, facingRight = true) {
     spr.y = op.y;
     box.addChild(spr);
   }
-  dressTower(PIXI, box, composeTower(style, extra, config, facingRight));
+  dressTower(PIXI, box, ops, smokePlace);
   return box;
 }
 
@@ -325,10 +326,14 @@ export function setTowerRoofLines(engine, lines = []) {
 function drawExterior(engine, box) {
   const { PIXI } = engine;
   for (const child of box.removeChildren()) child.destroy({ children: true });
-  box.addChild(chassisContainer(PIXI, tower.style, extraFloors(tower), tower.config, tower.facingRight));
+  const smokePlace = engine.entityLayer ? { host: engine.entityLayer, x: box.x, y: box.y, zIndex: (Number(box.zIndex) || 0) + 0.001 } : null;
+  box.addChild(chassisContainer(PIXI, tower.style, extraFloors(tower), tower.config, tower.facingRight, smokePlace));
   setTowerRoofLines(engine, towerRoofLines(tower.style, extraFloors(tower), tower.config, tower.facingRight, box.x, box.y));
   // QA: the world y of the Tower's top (the home street must show it; cameraY is on the canvas).
   const bounds = towerBounds(composeTower(tower.style, extraFloors(tower), tower.config, tower.facingRight));
+  // #1941: pin explicit world hit dimensions to the Tower art so dynamic effects never bounce its Enter prompt.
+  box._worldHitW = Math.max(1, Math.round(bounds.r - bounds.l));
+  box._worldHitH = Math.max(1, Math.round(-bounds.t));
   engine.setData('towerTopY', Math.round(box.y + bounds.t));
   engine.setData('towerSpan', `${Math.round(box.x + bounds.l)},${Math.round(box.x + bounds.r)}`);
   if (tower.name) {
@@ -357,7 +362,11 @@ export function visitorTowerView(engine, towerState, { x, groundY, built }) {
   box.zIndex = 6;
   setTowerRoofLines(engine, []);
   if (built && towerState?.built) {
-    box.addChild(chassisContainer(PIXI, towerState.style, extraFloors(towerState), towerState.config, towerState.facingRight));
+    const smokePlace = engine.entityLayer ? { host: engine.entityLayer, x: box.x, y: box.y, zIndex: (Number(box.zIndex) || 0) + 0.001 } : null;
+    box.addChild(chassisContainer(PIXI, towerState.style, extraFloors(towerState), towerState.config, towerState.facingRight, smokePlace));
+    const bounds = towerBounds(composeTower(towerState.style, extraFloors(towerState), towerState.config, towerState.facingRight));
+    box._worldHitW = Math.max(1, Math.round(bounds.r - bounds.l));
+    box._worldHitH = Math.max(1, Math.round(-bounds.t));
     // #1009: the owner's flat Tower top holds a visitor too.
     setTowerRoofLines(engine, towerRoofLines(towerState.style, extraFloors(towerState), towerState.config, towerState.facingRight, x, groundY));
     if (towerState.name) {

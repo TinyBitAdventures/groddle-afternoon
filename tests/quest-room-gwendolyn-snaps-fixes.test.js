@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=d4318c17';
 import { GWENDOLYN_INNER_FILES } from '../public/js/quest-rooms/gwendolyn-inner-art.js?v=c2506968';
-import { CHAMBER_FADE, GWEN_HALO, INNER_FLOOR_BLEND, innerLayout } from '../public/js/quest-rooms/gwendolyn.js?v=5512a236';
+import { CHAMBER_FADE, GWEN_HALO, INNER_FLOOR_BLEND, innerLayout } from '../public/js/quest-rooms/gwendolyn.js?v=9b5d6ee1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (p) => join(root, 'public', p);

@@ -12,8 +12,8 @@
  * the site and the realtime server see to it that only a tester is seen in one.
  */
 import { drawnArticle, normalizeDrawnRecord, readOutfit } from './outfit-svg.js?v=d3925df4';
-import { registerCustomArticle } from './avatar-compositor.js?v=bf0d5537';
-import { outfitLook } from './map-wardrobe.js?v=4aa67ecf';
+import { registerCustomArticle } from './avatar-compositor.js?v=222cf0f9';
+import { outfitLook } from './map-wardrobe.js?v=2076bc2b';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { labCoat } from './lab-coats.js?v=96930e6d';
 import { outfitRefusal } from './outfit-rules.js?v=4cd223b2';

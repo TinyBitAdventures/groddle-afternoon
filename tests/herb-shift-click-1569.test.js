@@ -16,12 +16,12 @@
 import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=db10085d';
-import { PACK_BUFF_ITEMS, applyBuff, createBuffState, getBuffItemInfo, hasBuff } from '../public/js/buffs.js?v=01741580';
-import { getBuffCatalog } from '../public/js/content-catalogs.js?v=db10085d';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=dc083b8c';
+import { PACK_BUFF_ITEMS, applyBuff, createBuffState, getBuffItemInfo, hasBuff } from '../public/js/buffs.js?v=82118cc1';
+import { getBuffCatalog } from '../public/js/content-catalogs.js?v=dc083b8c';
 import { GANDLEVERY_MUNCH, gandleveryPackUse } from '../public/js/buff-triggers.js?v=161df41b';
 import { getItemUseInfo } from '../public/js/inventory.js?v=f2b875a0';
-import { FEATURES } from '../public/js/features/index.js?v=f337364c';
+import { FEATURES } from '../public/js/features/index.js?v=2ef27730';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { packRows } from './pack-rows-harness.js';
 

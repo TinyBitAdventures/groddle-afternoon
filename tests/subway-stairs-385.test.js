@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { STATIONS, STATION_BOUNDS, STATION_FLOOR, STATION_STAIRS_LINE, SUBWAY_ART, stationArrival, stationFloorY, stationScreen } from '../public/js/subway.js?v=a5efa28d';
-import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=3ace8bc7';
+import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=c8d40482';
 import { barriersScreen, platformsScreen, stuckWay } from '../public/js/street-model.js?v=4ded635c';
 import { defaultArrival } from '../public/js/street-arrival.js?v=1e6d2332';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=34f71aee';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=4f1451b4';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 const readJson = (rel) => JSON.parse(readFileSync(join(PUB, rel), 'utf8'));

@@ -94,17 +94,17 @@ globalThis.window ??= {
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6451e660');
 const { setBogApartment } = await import('../public/js/apartment.js?v=4bdacb64');
 const { BOG_APARTMENT, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=92d31b5d');
-const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=403075d6');
+const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=2d828121');
 const { isLampFurniture } = await import('../public/js/home-lights.js?v=3211e8ea');
 const { isStorageClass } = await import('../public/js/home-storage.js?v=b37877d3');
 const { isTrophyCaseClass } = await import('../public/js/old-house-storage.js?v=bdab44fc');
 const { spriteWorldHitBox } = await import('../public/js/pick.js?v=a8175a4f');
 const { pieceUrl, roomPieces } = await import('../public/js/home-wallpaper.js?v=060cf920');
 const { TOWER_CHASSIS } = await import('../public/js/home-tower.js?v=05a12416');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=ef5f41bd');
-const { homeTowerFeature, towerApi, visitorTowerView } = await import('../public/js/features/home-tower-feature.js?v=a1cdfa0c');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=aecc75b8');
+const { homeTowerFeature, towerApi, visitorTowerView } = await import('../public/js/features/home-tower-feature.js?v=cffa22a5');
 const { OPEN_HALL_STREETS, setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
-const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=45f4da78');
+const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=654fdc61');
 const { WORLD_LABEL_FLAG } = await import('../public/js/world-text.js?v=965e337a');
 
 const ROOT = join(import.meta.dirname, '..');

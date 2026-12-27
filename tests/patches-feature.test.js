@@ -12,8 +12,8 @@ import {
   soilSpawnPlan,
   treeFrameUrl,
   patchesFeature,
-} from '../public/js/features/patches-feature.js?v=806192d7';
-import { FEATURES } from '../public/js/features/index.js?v=f337364c';
+} from '../public/js/features/patches-feature.js?v=90d9fcb0';
+import { FEATURES } from '../public/js/features/index.js?v=2ef27730';
 import { soilSpritePaths } from '../public/js/patches.js?v=78225675';
 
 const ecology = JSON.parse(await readFile(new URL('../public/assets/content/street-ecology.json', import.meta.url), 'utf8'));

@@ -29,11 +29,11 @@ import {
   sweptTouch,
   touchesHole,
 } from '../public/js/random-holes.js?v=e979c4ae';
-import { randomHolesFeature } from '../public/js/features/random-holes-feature.js?v=975b0bb3';
+import { randomHolesFeature } from '../public/js/features/random-holes-feature.js?v=6a648d53';
 import { teleportWithinStreet } from '../public/js/within-street.js?v=5ce33cdf';
-import { FEATURES } from '../public/js/features/index.js?v=f337364c';
-import { createTrack, pushSample, sampleTrack, INTERP_DELAY_MS, MOVE_EVERY_MS } from '../public/js/realtime-client.js?v=29e11115';
-import { AVATAR_BODY_H, NORMAL_BUFF, stepAvatar } from '../public/js/avatar-step.js?v=3ace8bc7';
+import { FEATURES } from '../public/js/features/index.js?v=2ef27730';
+import { createTrack, pushSample, sampleTrack, INTERP_DELAY_MS, MOVE_EVERY_MS } from '../public/js/realtime-client.js?v=d9c0e4f6';
+import { AVATAR_BODY_H, NORMAL_BUFF, stepAvatar } from '../public/js/avatar-step.js?v=c8d40482';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = [join(root, '../glitch-GameServerJS'), join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS')].find((d) => existsSync(join(d, 'items/random_hole.js')));

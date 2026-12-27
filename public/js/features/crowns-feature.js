@@ -26,7 +26,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { pluralize } from '../words.js?v=274023af';
-import { crowdScaleX } from '../avatar-anims.js?v=88190182';
+import { crowdScaleX } from '../avatar-anims.js?v=7fe9e3ff';
 import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=e44e759a';
 import {
   CROWNS_ID,

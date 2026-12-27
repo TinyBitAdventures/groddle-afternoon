@@ -60,9 +60,9 @@
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=f82496ab';
 import { createMinnAccount } from '../minn-account.js?v=e97e2ee1';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=29e11115';
-import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=88190182';
-import { redrawFrame } from '../avatar-pack.js?v=71c595b7';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=d9c0e4f6';
+import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=7fe9e3ff';
+import { redrawFrame } from '../avatar-pack.js?v=7216119d';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
 import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBooted } from '../admin-console-mp.js?v=8d6c6e44';
 import { savedThrough, saveStore } from '../save-store.js?v=73050a51';
@@ -71,7 +71,7 @@ import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=5d9c4365';
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=f1178dbc';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=5551c25e';
+import { hallRoomJob } from '../group-hall-social.js?v=9b07249f';
 import { appendLinkedText } from '../chat-links.js?v=f303f66b';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
@@ -82,8 +82,8 @@ import { NAMEPLATE_STYLE } from '../world-text.js?v=965e337a';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
-import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=85d0365f';
-import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=bd7868b8';
+import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=6c322e26';
+import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=d4ccebc2';
 import { remotePatchHoodie } from '../patch-hoodie.js?v=1e60a1e9';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */

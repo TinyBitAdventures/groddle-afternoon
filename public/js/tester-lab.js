@@ -314,17 +314,6 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     tag: 'Lab Beta',
   }),
   Object.freeze({
-    id: 'key-ring',
-    name: 'Key Ring',
-    desc: 'One place for your door keys, house keys, papers and tickets. Keys and tickets hang on it and take no pack slots. Turn it off any time and everything goes back in your pack.',
-    href: '/play/online/',
-    action: 'key-ring',
-    flag: true,
-    icon: 'door_key_1',
-    how: 'Press Shift K, or the ring beside your pack.',
-    tag: 'Lab Beta',
-  }),
-  Object.freeze({
     id: 'currants-ledger',
     name: 'Currants Ledger',
     desc: 'See where your currants went and came from over the last 14 days: vendors, auctions, trades, quests, quoins and more. Only you can see it.',

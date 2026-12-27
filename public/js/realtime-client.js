@@ -30,7 +30,7 @@
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { setCopyTagSelf } from './copy-tags.js?v=4037894c';
 import { OID_RE } from './owed-book.js?v=fbbefb52';
-import { POSE_STATES } from './avatar-anims.js?v=88190182';
+import { POSE_STATES } from './avatar-anims.js?v=7fe9e3ff';
 
 export const CLOSE_REPLACED = 4001;
 export const CLOSE_TICKET = 4003;

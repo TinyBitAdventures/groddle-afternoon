@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import { streetDecoSeats } from '../public/js/deco-seats.js?v=04999961';
-import { seatFor } from '../public/js/sit-lie.js?v=16aded2e';
+import { seatFor } from '../public/js/sit-lie.js?v=618719b4';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { canTeleport, createHellState, enforceHellOnEnter, HELL_BAR, HELL_BARTENDER, isInHell, noteNarakaVisit } from '../public/js/hell.js?v=28a3c81f';
 import { HELL_BAR_FILES } from '../public/js/hell-bar-art.js?v=fc723c41';
@@ -43,8 +43,8 @@ import {
   talkStateFor,
 } from '../public/js/hell-bar.js?v=326bbba4';
 import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=aacbe1ec';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=a11c291e';
-import { FEATURES } from '../public/js/features/index.js?v=f337364c';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=c1d788e7';
+import { FEATURES } from '../public/js/features/index.js?v=2ef27730';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

@@ -12,10 +12,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import * as D from '../public/js/home-decor.js?v=403075d6';
+import * as D from '../public/js/home-decor.js?v=2d828121';
 import * as C from '../public/js/home-cultivation.js?v=f1f2db5d';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { classUpgrades } from '../public/js/furniture-upgrades.js?v=6614e060';
+import { classUpgrades } from '../public/js/furniture-upgrades.js?v=127cbab7';
 import { apartmentDecorSeed } from '../public/js/apartment.js?v=4bdacb64';
 import { treehouseDecorSeed } from '../public/js/treehouse.js?v=0d3aa9ee';
 

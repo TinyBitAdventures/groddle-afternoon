@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 
 import { readFileSync } from 'node:fs';
 import { TREE_POISON, TREE_ANTIDOTE, BOTANY_SKILL } from '../public/js/tree-poison.js?v=cdad07b2';
-import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=46143c03';
-import { greyWaitingVerbs, POUR_VERBS } from '../public/js/street-objects.js?v=cf0a491b';
+import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=eed6036d';
+import { greyWaitingVerbs, POUR_VERBS } from '../public/js/street-objects.js?v=7aa86df3';
 
 function setup() {
   const sounds = [];

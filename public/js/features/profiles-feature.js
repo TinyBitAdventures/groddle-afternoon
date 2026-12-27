@@ -80,7 +80,7 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { createMinnAccount } from '../minn-account.js?v=e97e2ee1';
-import { drawListFor, loadCatalog, paintItems, prepareLook } from '../avatar-compositor.js?v=bf0d5537';
+import { drawListFor, loadCatalog, paintItems, prepareLook } from '../avatar-compositor.js?v=222cf0f9';
 import { drawListBounds } from '../avatar-rig.js?v=c3559f28';
 import { lookKey, resolveLook } from '../avatar-looks.js?v=d38f03e5';
 import {

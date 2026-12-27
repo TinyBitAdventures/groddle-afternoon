@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=1e02af52';
 import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=d9ddff92';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { KEY_RING_TEXT, badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=3f6e3c0c';
+import { KEY_RING_TEXT, badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=caddcff1';
 
 const ring = (auto = true) => ({ takes: isRingClass, auto });
 const O = (extra = {}) => ({ capacity: 16, catalog: ITEM_CATALOG, packing: 'tight', ...extra });
@@ -158,26 +158,24 @@ test('a saved ring is cleaned', () => {
   assert.deepEqual(layoutPack({ apple: 1 }, { ring: { apple: 1 } }, ON()).ring, {}, 'only keys and tickets');
 });
 
-test('opt-in: off for everyone, on only for a tester who turned it on, or solo QA', () => {
+test('graduated: enabled for everyone (online and solo), keeping the auto-add preference', () => {
   setKeyRingChoice(cleanKeyRingSave(undefined));
   const mp = { mode: 'multiplayer', param: () => null };
   const boot = globalThis.GRODDLE_MP_BOOT;
   try {
-    globalThis.GRODDLE_MP_BOOT = { testerPoints: 40, testerLab: true };
-    assert.equal(keyRingEnabled(mp), false);
-    setKeyRingChoice({ on: true });
+    globalThis.GRODDLE_MP_BOOT = { testerPoints: 3 };
     assert.equal(keyRingEnabled(mp), true);
     assert.equal(keyRingPack(mp).auto, true);
-    globalThis.GRODDLE_MP_BOOT = { testerPoints: 3 };
-    assert.equal(keyRingEnabled(mp), false, 'not a tester');
-    assert.equal(keyRingPack(mp), null);
-    assert.equal(keyRingEnabled({ mode: 'multiplayer', param: () => '1' }), false, 'no address turns it on online');
+    setKeyRingChoice({ auto: false });
+    assert.equal(keyRingPack(mp).auto, false);
+    assert.equal(keyRingEnabled(null), false);
   } finally {
     globalThis.GRODDLE_MP_BOOT = boot;
     setKeyRingChoice(cleanKeyRingSave(undefined));
   }
-  assert.equal(keyRingEnabled({ mode: 'solo', param: (k) => (k === 'keyring' ? '1' : null) }), true);
-  assert.deepEqual(cleanKeyRingSave({ on: 'yes', auto: false }), { on: false, auto: false });
+  assert.equal(keyRingEnabled({ mode: 'solo', param: () => null }), true);
+  assert.deepEqual(cleanKeyRingSave({ on: false, auto: false }), { on: true, auto: false });
+  assert.deepEqual(cleanKeyRingSave({ on: 'yes', auto: true }), { on: true, auto: true });
 });
 
 test('what hangs on it, and the words beside each', () => {

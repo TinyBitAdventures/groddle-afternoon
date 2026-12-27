@@ -9,10 +9,10 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAnimalState } from '../public/js/animals.js?v=5ac3bd95';
-import { advanceYard, insideStickWindow } from '../public/js/animal-husbandry.js?v=dc3f4f17';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=05022657';
-import { followYardPath, yardPathTime, yardWanderAt } from '../public/js/yard-wander.js?v=c0a432f9';
+import { createAnimalState } from '../public/js/animals.js?v=d2f8ee99';
+import { advanceYard, insideStickWindow } from '../public/js/animal-husbandry.js?v=0dd5feaa';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=1a7a8b67';
+import { followYardPath, yardPathTime, yardWanderAt } from '../public/js/yard-wander.js?v=4e5a31a0';
 
 const STICK = { x: 300, w: 250 };
 

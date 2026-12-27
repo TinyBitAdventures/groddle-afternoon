@@ -60,7 +60,6 @@ export default {
         ],
       },
       list: [
-        '[Key Ring](/guide/key-ring/): your keys, papers and tickets in one place.',
         '[Currants Ledger](/guide/currants-ledger/): where your currants went.',
       ],
       tip: 'When something new arrives, the Lab asks you about it once, the next time you visit.',

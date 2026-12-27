@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RESULT_FLOAT_MAX_CHARS, resultLineRoute } from '../public/js/verb-result-route.js?v=61b4fc9d';
-import { runVerb } from '../public/content.js?v=011eb579';
+import { runVerb } from '../public/content.js?v=99bcfa75';
 import { createMineRock } from '../public/js/mining.js?v=537631a3';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 

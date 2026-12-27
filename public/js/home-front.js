@@ -160,10 +160,31 @@ export function dressHouse(PIXI, box, house, who) {
   return addFront(PIXI, { box, pieces, who });
 }
 
-/** A Tower's sprites (home-tower-feature chassisContainer, its composeTower `ops`): its chimneys. */
-export function dressTower(PIXI, box, ops) {
+/**
+ * A Tower's sprites (home-tower-feature chassisContainer, its composeTower `ops`): its chimneys.
+ * #1941: when `place.host` (entityLayer) is given, smoke mounts in a sibling container tracked via `with: box`
+ * so rising puffs never expand the Tower's target container bounds or bounce its Enter prompt.
+ */
+export function dressTower(PIXI, box, ops, place = null) {
   if (!PIXI || !box) return null;
-  return addFront(PIXI, { box, pieces: ops.map((op) => ({ name: pictureName(op.file), op })), who: null });
+  const pieces = ops.map((op) => ({ name: pictureName(op.file), op }));
+  if (place?.host && PIXI.Container) {
+    const smokeBox = new PIXI.Container();
+    smokeBox.label = 'home-front';
+    smokeBox.eventMode = 'none';
+    smokeBox.noRim = true;
+    smokeBox.x = Number(place.x) || 0;
+    smokeBox.y = Number(place.y) || 0;
+    smokeBox.zIndex = Number(place.zIndex) || 0;
+    const f = addFront(PIXI, { box: smokeBox, pieces, who: null, with: box });
+    if (!f) {
+      smokeBox.destroy();
+      return null;
+    }
+    place.host.addChild(smokeBox);
+    return f;
+  }
+  return addFront(PIXI, { box, pieces, who: null });
 }
 
 /**

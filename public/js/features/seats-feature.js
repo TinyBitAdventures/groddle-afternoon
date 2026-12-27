@@ -84,14 +84,14 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=403075d6';
-import { pieceLabel } from '../furniture-upgrades.js?v=6614e060';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=0cbb3115';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=2d828121';
+import { pieceLabel } from '../furniture-upgrades.js?v=127cbab7';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=67112da8';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=16aded2e';
-import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=88190182';
-import { homesFeature } from './homes-feature.js?v=ef5f41bd';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=618719b4';
+import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=7fe9e3ff';
+import { homesFeature } from './homes-feature.js?v=aecc75b8';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=a5efa28d';
 import { decoSeatIcon, decoSeatLabel, mapSeat, seatClassIcon, streetDecoSeats } from '../deco-seats.js?v=04999961';
@@ -295,10 +295,11 @@ function verbsFor(target, engine) {
   const facing = playerFacing(engine.player);
   const others = posesOn(e.key);
   const lying = seatsOn(e.key, engine);
+  const minePose = String(mine?.pose || '').replace(/^doze_/, '');
   const rows = seatVerbs(e.row.classTsid).map((v, i) => {
     const onIt = Boolean(mine && mine.id === e.key);
-    const here = onIt && poseFor(e.row.classTsid, v.id) === mine.pose;
-    // Lane sitflip: sitting here, Sit stays open and turns you round; #1541: lying here, Lie down (Nap) does.
+    const here = onIt && poseFor(e.row.classTsid, v.id) === minePose;
+    // Lane sitflip: sitting here, Sit stays open and turns you round; #1541 / #1942: lying here, shows Turn around.
     const turn = here && sittingPose(mine.pose);
     const lieTurn = here && lyingPose(mine.pose);
     const at = lieTurn ? turnedLie(e.row, mine, { x0: e.x0, y0: e.y0 || 0, others: lying })
@@ -308,7 +309,7 @@ function verbsFor(target, engine) {
     const taken = !here && seatTaken(e.row.classTsid, v.verb, others);
     return {
       id: v.id,
-      label: v.label,
+      label: turn || lieTurn ? 'Turn around' : v.label,
       tooltip: turn ? SIT_LIE_TEXT.turnTip : lieTurn ? SIT_LIE_TEXT.lieTurnTip : v.tooltip,
       enabled: (Boolean(at) || turn) && (!here || turn || lieTurn) && !taken,
       // W18: no room because of who is there (not the piece's size) says so.

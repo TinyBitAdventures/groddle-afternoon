@@ -85,7 +85,9 @@ const SIT_ANIMS = Object.freeze({
   // Sitting on the ground (ours, Austin 2026-12-10): legs out in front, a blink now and then.
   sit_ground: blinkLoop(9011, 9012, 9013, 120),
   lie_bed: blinkLoop(9101, 9102, 9103, 140),
+  doze_lie_bed: [9103],
   lie_sofa: blinkLoop(9104, 9105, 9106, 140),
+  doze_lie_sofa: [9106],
   nap_bed: [9201],
   // Waking from a nap: the eyes open half, then the getting up.
   nap_wake: [9202, 9202, 9202, 9202, 9202, 9202],
@@ -93,9 +95,13 @@ const SIT_ANIMS = Object.freeze({
 /** The pose states a Glitch can hold (the anim word other players see, js/realtime-client.js). */
 export const POSE_STATES = Object.freeze(Object.keys(SIT_ANIMS).filter((n) => n !== 'nap_wake'));
 
-/** #1638 / #1649: active pose for a seat (an armchair nods off only while AFK). */
+/** #1638 / #1649 / #1942: active pose for a seat (armchairs and lying poses close their eyes while AFK). */
 export function seatedPoseFor(pose, { afk = false } = {}) {
-  return pose === 'sit_armchair' && afk ? 'doze_armchair' : pose;
+  if (!afk) return pose;
+  if (pose === 'sit_armchair') return 'doze_armchair';
+  if (pose === 'lie_bed') return 'doze_lie_bed';
+  if (pose === 'lie_sofa') return 'doze_lie_sofa';
+  return pose;
 }
 
 /** Animation frame lists (AvatarAnimationDefinitions defs). */

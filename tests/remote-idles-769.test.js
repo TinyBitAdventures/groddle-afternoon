@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SHEET_FRAMES, animForState } from '../public/js/avatar-anims.js?v=88190182';
-import { fillPackAnims } from '../public/js/avatar-pack.js?v=71c595b7';
-import * as remoteIdles from '../public/js/remote-idles.js?v=85d0365f';
+import { SHEET_FRAMES, animForState } from '../public/js/avatar-anims.js?v=7fe9e3ff';
+import { fillPackAnims } from '../public/js/avatar-pack.js?v=7216119d';
+import * as remoteIdles from '../public/js/remote-idles.js?v=6c322e26';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

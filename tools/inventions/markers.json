@@ -2216,7 +2216,7 @@
     "remake-own: #1207 (Austin 2026-12-11): the classes of the remake's own that stay with whoever holds": "books-stay-with-you"
   },
   "public/js/key-ring.js": {
-    "ours: * The Key Ring (I740, Austin 2026-12-23, ours; Testers' Lab opt-in): one place for a": "key-ring"
+    "ours: (I740, Austin 2026-12-23, graduated 2026-12-27, ours): one place for a character's": "key-ring"
   },
   "public/js/key-trail.js": {
     "ours: * Ours: Glitch's reports sent no key": "report-key-line"

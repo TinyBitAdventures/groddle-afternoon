@@ -1,29 +1,16 @@
 export default {
   title: 'The Key Ring',
-  blurb: 'In testing: one place for keys, papers and tickets, off your pack.',
-  lead: 'Door keys and tickets take up a slot each. The Key Ring hangs them all in one place beside your pack, so those slots are free again. It is for testers for now, and may change.',
+  blurb: 'One place for your door keys, house keys, papers and tickets, off your pack.',
+  lead: 'Door keys and tickets take up a slot each. The Key Ring hangs them all in one place beside your pack, so those slots are free again.',
   parts: [
     {
-      id: 'turn-it-on',
-      h: 'Turn it on',
-      lab: true,
-      p: ['Go to the [Testers’ Lab](/guide/testers-lab/), press **Features** at the top, and switch **Key Ring** on. From then on it works everywhere. A little ring appears at the end of your pack.'],
-      demo: {
-        q: 'qa=testerlab&labtier=1',
-        settle: 3500,
-        setup: [{ wait: 1500 }, { click: '[data-tlab-features]' }],
-        alt: 'The Lab features window with the switch for the Key Ring.',
-        steps: [
-          { say: 'Switch **Key Ring** on.', point: '[data-tlab-flag="key-ring"]', done: { see: '[data-tlab-flag="key-ring"][aria-checked="true"]' } },
-          { say: 'Click **Done**.', point: '[data-tlab-features-done]', done: { gone: '[data-tlab-features-done]' } },
-          { say: 'There is the ring, at the end of your pack. Click it, or press `Shift K`.', point: '#key-ring-btn', done: { see: '.kring' } },
-        ],
-      },
+      id: 'open-it',
+      h: 'Open it',
+      p: ['Look for the little ring at the end of your pack bar, or press `Shift K` anywhere. Door keys and tickets hang on it automatically and take no pack slots.'],
     },
     {
       id: 'door-keys',
       h: 'Door keys',
-      lab: true,
       p: ['Every door key there is has its place on the rail. The ones hanging there are in colour, with how many. The rest are pale.'],
       demo: {
         q: 'keyring=1&doordemo=GTJ10K7P3812R8F&doorindex=0&doorkey=4',
@@ -42,7 +29,6 @@ export default {
     {
       id: 'papers-and-tickets',
       h: 'Papers and tickets',
-      lab: true,
       p: ['**Papers** shows which of your papers are in order: once a paper counts, it is there for good, whatever is in your pack. **Tickets** holds tickets for drinks, races and shows, with a button to use each one.'],
       demo: {
         q: 'keyring=1',
@@ -58,21 +44,18 @@ export default {
     {
       id: 'house-keys',
       h: 'House keys, when you play online',
-      lab: true,
       p: ['Online there is one more tab, **House keys**. On the left are your homes: choose who may come in to each, press **Give a key** to let a buddy in any time, and press the × beside a name to take that key back. On the right are the keys friends have given you, with **Visit** to go to their house.'],
     },
     {
       id: 'put-it-away',
-      h: 'Not for you?',
-      lab: true,
+      h: 'Keep new things in your pack instead',
       p: [
-        'The switch at the bottom of the window, **New keys and tickets go on the ring, not in your pack**, is the gentle way: turn it off and new things go in your pack, and what hangs there stays.',
-        'To be rid of the ring, go back to the Testers’ Lab and switch **Key Ring** off. Every key and ticket goes back in your pack. Nothing is lost.',
+        'If you prefer to manage keys and tickets in your pack yourself, turn off **New keys and tickets go on the ring, not in your pack** at the bottom of the window. New items go into your pack, and you can still move any item onto or off the ring by hand.',
       ],
     },
   ],
   more: [
-    ['The Testers’ Lab', '/guide/testers-lab/'],
     ['Your pack and bags', '/guide/pack-and-bags/'],
+    ['Homes and doors', '/guide/homes-and-doors/'],
   ],
 };

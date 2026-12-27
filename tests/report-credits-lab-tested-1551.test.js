@@ -94,8 +94,8 @@ describe('#1551 Lab tested: the rules (php, no database)', { skip: skipPhp }, ()
   });
 
   it('tells a report from the Lab by its context: the Lab streets, Lab panels and the map maker', () => {
-    for (const k of ['labSolo', 'labRealtimeOnly', 'labMp', 'climbLab', 'climbPanels', 'showroom', 'visitShowroom', 'mapDraft', 'mapPlay', 'mapMaker', 'keyRing']) assert.equal(r.labTested[k], true, k);
-    for (const k of ['plainStreet', 'home', 'wordShowroomNoColon', 'hallLibrary', 'oldKeyring', 'supportPage', 'otherLabLookalike', 'notStrings', 'empty']) assert.equal(r.labTested[k], false, k);
+    for (const k of ['labSolo', 'labRealtimeOnly', 'labMp', 'climbLab', 'climbPanels', 'showroom', 'visitShowroom', 'mapDraft', 'mapPlay', 'mapMaker']) assert.equal(r.labTested[k], true, k);
+    for (const k of ['plainStreet', 'home', 'wordShowroomNoColon', 'hallLibrary', 'oldKeyring', 'keyRing', 'supportPage', 'otherLabLookalike', 'notStrings', 'empty']) assert.equal(r.labTested[k], false, k);
   });
 
   it('adds the bonus only to a report that earned points, on top of the cap', () => {

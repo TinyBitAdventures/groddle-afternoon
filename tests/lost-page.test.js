@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
-import { ANIMS, SHEET_FRAMES } from '../public/js/avatar-anims.js?v=88190182';
+import { ANIMS, SHEET_FRAMES } from '../public/js/avatar-anims.js?v=7fe9e3ff';
 import { ROUTE_TEXT } from '../public/js/map-routes.js?v=eab08cb5';
 import { NO_MAP_TEXT } from '../public/js/ui/street-minimap.js?v=0131a217';
 import { QURAZY_SPAWN_LINE } from '../public/js/qurazy.js?v=1ef69691';

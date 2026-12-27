@@ -21,7 +21,7 @@ import {
   normalizeDiscoveryState,
 } from '../public/js/item-discovery.js?v=7ffe6596';
 import { HOME_KINDS, ROOM_KINDS } from '../public/js/home-kinds.js?v=42b72604';
-import { itemDiscoveryFeature, resetItemDiscoveryForTests, scanForDiscoveries } from '../public/js/features/item-discovery-feature.js?v=651c49ea';
+import { itemDiscoveryFeature, resetItemDiscoveryForTests, scanForDiscoveries } from '../public/js/features/item-discovery-feature.js?v=0730cf55';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(`${root}${p}`, 'utf8');

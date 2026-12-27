@@ -14,10 +14,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=9d62cc8a';
+import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=de76b462';
 import { CAVE_PIT_TELEPORTERS, LEVEL_3_WEST_TELEPORTER, LEVEL_3_WEST_TSID, cavePitTeleportersOn } from '../public/js/cave-pit.js?v=85aad63f';
-import { inTeleporter } from '../public/js/hidden-floors.js?v=934688a5';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=07c8fe28';
+import { inTeleporter } from '../public/js/hidden-floors.js?v=84f38deb';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=65c68bea';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = JSON.parse(readFileSync(join(spike, 'public/assets/streets', `${LEVEL_3_WEST_TSID}.json`), 'utf8'));

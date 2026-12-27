@@ -9,7 +9,7 @@
  * game.js draws the player with outfitLook() (its own look only) and paints again on onOutfitChange.
  */
 import { drawnArticle, normalizeDrawnRecord, readOutfit } from './outfit-svg.js?v=d3925df4';
-import { registerCustomArticle } from './avatar-compositor.js?v=bf0d5537';
+import { registerCustomArticle } from './avatar-compositor.js?v=222cf0f9';
 import { OUTFIT_ID, outfitRefusal, WARDROBE_LIMITS } from './outfit-rules.js?v=4cd223b2';
 
 const outfits = new Map();

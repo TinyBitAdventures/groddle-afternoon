@@ -40,7 +40,7 @@ import {
   suggestedPrice,
   unitPrice,
 } from '../public/js/auctions.js?v=df23b934';
-import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=cc647896';
+import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=68af7f7c';
 import { normalizeMailboxState } from '../public/js/mailbox.js?v=4d3ac590';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=8b71bb8c';
 import { auctionJson } from '../tools/build-auctions.mjs';

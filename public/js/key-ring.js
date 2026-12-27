@@ -1,16 +1,15 @@
 /**
- * The Key Ring (I740, Austin 2026-12-23, ours; Testers' Lab opt-in): one place for a character's door
+ * The Key Ring (I740, Austin 2026-12-23, graduated 2026-12-27, ours): one place for a character's door
  * keys, house keys, papers and tickets. Door keys and tickets hang on it instead of taking pack slots, and
  * so may an empty Greeter Badge (#1771, Austin 2026-12-23), whose buttons then work from the Papers tab.
  *
  * The inventory still keeps one count per class, so doors, routes, quests, sales and the site's ledger
  * see exactly what they always did: the ring only changes where the pack shows a thing
- * (js/pack-slots.js ringShare). Turning it off puts everything back in the pack.
- * The switch and its choices are the character's own, kept in the save (features/key-ring-feature.js).
+ * (js/pack-slots.js ringShare).
+ * The character's auto-add preference is kept in the save (features/key-ring-feature.js).
  *
  * Pure rules and words, and the choice the pack and the window both read. No DOM.
  */
-import { testerLabAllowed } from './tester-lab.js?v=af4cced5';
 import { RING_BAGS } from './pack-slots.js?v=1e02af52';
 import { DOOR_KEYS, doorKeyClass } from './doors.js?v=c68aff30';
 import { DOOR_KEY_OPENS } from './door-key-opens-data.js?v=538fcfff';
@@ -77,28 +76,26 @@ export const KEY_RING_TEXT = Object.freeze({
 /* The switch (this character's, in the save)                          */
 /* ------------------------------------------------------------------ */
 
-let choice = { on: false, auto: true };
+let choice = { on: true, auto: true };
 
-/** The player's choices: `on` (the Lab flag) and `auto` (new keys and tickets go on the ring). */
+/** The player's choices: `on` (always true since graduating from the Lab) and `auto` (new keys and tickets go on the ring). */
 export function keyRingChoice() {
   return { ...choice };
 }
 
 export function setKeyRingChoice(next = {}) {
-  choice = { on: (next.on ?? choice.on) === true, auto: (next.auto ?? choice.auto) !== false };
+  choice = { on: true, auto: (next.auto ?? choice.auto) !== false };
   return keyRingChoice();
 }
 
-/** The save's slice, cleaned: off for anything that is not a plain yes. */
+/** The save's slice, cleaned: Key Ring is enabled for everyone since graduating from the Lab. */
 export function cleanKeyRingSave(saved) {
-  return { on: saved?.on === true, auto: saved?.auto !== false };
+  return { on: true, auto: saved?.auto !== false };
 }
 
-/** Whether this player may turn it on, and has (or solo QA: ?keyring=1). */
+/** Key Ring graduated from the Testers' Lab (2026-12-27) and is enabled for everyone. */
 export function keyRingEnabled(engine) {
-  if (!engine) return false;
-  if (engine.mode !== 'multiplayer' && String(engine.param?.('keyring') || '') === '1') return true;
-  return choice.on && testerLabAllowed(engine);
+  return Boolean(engine);
 }
 
 /* ------------------------------------------------------------------ */

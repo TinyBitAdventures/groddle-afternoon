@@ -23,9 +23,9 @@ import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { PATCH_HOODIE, ownPatchHoodie, patchHoodieLook, remotePatchHoodie, teamPreview, withPatchHoodie } from '../public/js/patch-hoodie.js?v=1e60a1e9';
 import { expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=d38f03e5';
-import { articleBase } from '../public/js/avatar-compositor.js?v=bf0d5537';
-import { APPEARANCE_PRESETS, normalizeAppearance } from '../public/js/character-builder.js?v=77928030';
-import { bootDataFrom } from '../public/js/online-boot.js?v=3254812c';
+import { articleBase } from '../public/js/avatar-compositor.js?v=222cf0f9';
+import { APPEARANCE_PRESETS, normalizeAppearance } from '../public/js/character-builder.js?v=1abf3913';
+import { bootDataFrom } from '../public/js/online-boot.js?v=8964332b';
 import { PRINT, buildArticle, pngSize } from '../tools/patch-hoodie/build.mjs';
 
 const root = join(import.meta.dirname, '..');

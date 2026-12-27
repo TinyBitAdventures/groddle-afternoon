@@ -16,8 +16,8 @@ import { itemName } from '../item-names.js?v=02574403';
 import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
-} from '../key-ring.js?v=3f6e3c0c';
-import { placeDoorControl } from '../neighbours-mp.js?v=0cbb3115';
+} from '../key-ring.js?v=caddcff1';
+import { placeDoorControl } from '../neighbours-mp.js?v=67112da8';
 import { byHome, holdsHome, homeKind, homeName, keyPlace, receivedName, yourHome } from '../home-keys.js?v=0062d640';
 import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=d9ddff92';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -143,6 +143,7 @@ const STYLE = `
 `;
 
 let engineRef = null;
+let needInitialSweep = false;
 let shade = null;
 let panel = null;
 let button = null;
@@ -374,7 +375,7 @@ function render(engine) {
   const { auto } = keyRingChoice();
   panel.dataset.tab = tab;
   panel.replaceChildren(
-    el('header', { class: 'kring-head' }, el('i', { html: RING_SVG, style: 'display:contents' }), el('h2', { id: 'key-ring-title' }, T.title), el('kbd', { 'aria-hidden': 'true' }, 'Shift K'), el('span', { class: 'kring-lab' }, T.lab),
+    el('header', { class: 'kring-head' }, el('i', { html: RING_SVG, style: 'display:contents' }), el('h2', { id: 'key-ring-title' }, T.title), el('kbd', { 'aria-hidden': 'true' }, 'Shift K'),
       el('button', { type: 'button', class: 'kring-x', 'data-kr': 'close', 'aria-label': T.close, click: () => close(engine) }, '×')),
     strip, body,
     el('div', { class: 'kring-foot' }, el('button', { type: 'button', class: 'kring-switch', role: 'switch', 'data-kr': 'auto', 'aria-checked': String(auto), 'aria-labelledby': 'key-ring-auto', click: () => {
@@ -438,6 +439,10 @@ function build(engine) {
 /** The button, and the open window when what it shows changed. */
 function refresh(engine) {
   const on = keyRingEnabled(engine) && Boolean(engine.started);
+  if (on && needInitialSweep) {
+    needInitialSweep = false;
+    engine.query?.('packRingAll', engine);
+  }
   syncButton(on);
   if (!on) close(engine);
   else if (isOpen() && signature(engine) !== drawn) render(engine);
@@ -489,10 +494,11 @@ export const keyRingFeature = {
   },
 
   save() {
-    return { v: 1, ...keyRingChoice() };
+    return { v: 2, ...keyRingChoice() };
   },
 
   restore(saved) {
+    needInitialSweep = Boolean(saved && Number(saved.v) === 1 && saved.on !== true);
     setKeyRingChoice(cleanKeyRingSave(saved));
   },
 };

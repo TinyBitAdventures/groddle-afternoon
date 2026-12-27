@@ -8,10 +8,10 @@ import {
 import { catalogItem, defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=d38f03e5';
 import { applyClothing, applyFaceLook, clothingKey, extractClothing, takeOffClothes } from '../public/js/clothing-sets.js?v=91d1c1da';
 import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=4606154a';
-import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=5efe27b2';
-import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=77928030';
+import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=130b24ab';
+import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=1abf3913';
 import { cleanLook } from '../public/js/your-looks.js?v=c91b9ed9';
-import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=2864f780';
+import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=15cd62f5';
 import { buildReskinArticle, RESKIN_SLOTS } from '../public/js/clothing-reskin.js?v=a8b707a0';
 import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=d3925df4';
 import { withBracelets } from '../tools/bracelets/build.mjs';
