@@ -545,6 +545,9 @@ async function act(engine, work, okText) {
   try {
     const out = await work();
     applyReceipt(engine, out);
+    if (out?.status === 'settled' && out?.mode === 'cabinet') {
+      engine.query?.('hallCabinetChanged', win?.gid, Array.isArray(out.cabinet) ? out.cabinet : null, engine);
+    }
     answer(engine, out, typeof okText === 'function' ? okText(out) : okText);
   } catch (err) {
     if (win) Object.assign(win, { say: err?.message || T.offline, tone: 'bad' });

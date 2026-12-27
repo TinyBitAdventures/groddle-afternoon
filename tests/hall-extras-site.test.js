@@ -221,7 +221,19 @@ describe('hallident: the bank, the hopper and the crest (throwaway database)', {
     assert.equal(r.modeOfficer.status, 200);
     assert.equal(body('runCabinet').mode, 'cabinet');
     assert.deepEqual(r.cabinet[0], { classTsid: 'board', count: 2 });
+    assert.deepEqual(body('runCabinet').cabinet?.[0], { classTsid: 'board', count: 2 }, '#1924: cabinet-mode run returns updated cabinet contents');
+    assert.equal(body('runCabinet').job, undefined, 'internal job id is stripped from JSON response');
     assert.equal(r.viewRuns[0].mode, 'cabinet');
+  });
+
+  it('#1924: cabinet-mode hopper run notifies hall_note (kind=cabinet) and client refreshes cabinet on open', () => {
+    const php = readFileSync(join(SITE_DIR, 'src/HallExtras.php'), 'utf8');
+    assert.match(php, /post\('hall_note',\s*\['group'\s*=>\s*\$gid,\s*'job'\s*=>\s*\$job,\s*'kind'\s*=>\s*'cabinet'\]\)/);
+    const socialJs = readFileSync(join(GAME_DIR, 'public/js/features/group-hall-social-feature.js'), 'utf8');
+    assert.match(socialJs, /function openCabinet[\s\S]*?cabinetChanged\(engine,\s*\{\s*group:\s*room\.group\s*\}\)/);
+    assert.match(socialJs, /hallCabinetChanged\(gid,\s*contents,\s*engine\)/);
+    const extrasJs = readFileSync(join(GAME_DIR, 'public/js/features/hall-extras-feature.js'), 'utf8');
+    assert.match(extrasJs, /engine\.query\?\.\('hallCabinetChanged'/);
   });
 
   it('the crest: founder and officers set it from our keys, anyone sees it', () => {

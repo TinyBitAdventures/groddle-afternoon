@@ -2738,6 +2738,9 @@ function openCabinet(engine) {
   cabWin = { handle, slots };
   last = 'cabinet:open';
   publish(engine);
+  // #1924 (R71): refresh the group cabinet from the site on open so outputs from the hopper or another member
+  // appear right away even if a hall_cabinet push was missed while the window was closed.
+  void cabinetChanged(engine, { group: room.group });
   return true;
 }
 
@@ -2775,6 +2778,10 @@ function cabinetMoved(engine, msg) {
     else say(engine, text);
     last = `cabinet:refused:${msg?.why || ''}`;
     publish(engine);
+    // #1924: re-sync when a move is refused due to stale slots (e.g. hopper filled a slot while open).
+    if (room && (msg?.why === 'full' || msg?.why === 'gone' || msg?.why === 'slot')) {
+      void cabinetChanged(engine, { group: room.group });
+    }
     return;
   }
   const cls = String(msg.class || '');
@@ -3868,6 +3875,13 @@ export const groupHallSocialFeature = {
   /** #1333 / #1335 (Job 33): save a Group Hall Vault style from hall-extras-feature. */
   hallSaveVaultStyle(styleId, engine) {
     return saveHallVaultStyle(engine, styleId);
+  },
+
+  /** #1924: update the cached Group Hall cabinet immediately when the hall's hopper delivers into it. */
+  hallCabinetChanged(gid, contents, engine) {
+    if (!room || Number(gid) !== room.group) return false;
+    void cabinetChanged(engine, { group: room.group, ...(Array.isArray(contents) ? { contents } : {}) });
+    return true;
   },
 
   /** #1409: edit the active Group Hall Room or Library decor (decorators only), persisting via PUT groddle/v1/halls/{gid}/decor. */
