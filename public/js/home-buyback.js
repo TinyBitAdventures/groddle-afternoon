@@ -17,7 +17,8 @@
  *   Furniture tab (the sale put them there), each in its old place, and hands the settings back. A piece
  *   no longer in the tab is skipped, as is anything that stood on it; nothing is made. What the cabinets
  *   held stays in the Moving Box, and the balcony or yard is not put back.
- * - Buying another home of that kind, or a game day passing, drops the snapshot.
+ * - Buying another home of that kind, or a game day passing, drops the snapshot. Not a model home's: each has its own,
+ *   by its address (buybackKey), so two sold in one day both come back, whichever is bought first.
  *
  * The snapshot holds no items, only where they stood: the site's ledger (src/LedgerMath.php) counts
  * the rooms' `placed` rows, never this.
@@ -123,19 +124,41 @@ export function buybackDue(snap, home, now = Date.now()) {
   return Boolean(snap) && buybackFresh(snap, now) && sameStreet(snap.street, home?.street) && Number(snap.lot) === Number(home?.lot);
 }
 
-/** PURE: the save's `buyback` read back: one sound, fresh snapshot per kind at most (stale ones dropped). */
+/** At most this many model homes' snapshots are kept, the newest. */
+const MODELS_MAX = 8;
+
+/** PURE: where the save's `buyback` keeps a home's snapshot: its kind, or for a model home its address too ("model:QRAM1100BLOCK1:1116"). */
+export function buybackKey(kind, home) {
+  return kind === 'model' ? `model:${cleanKey(home?.street).slice(1)}:${Math.floor(finite(home?.lot, 0))}` : kind;
+}
+
+/** PURE: `all` (the save's `buyback`) with a home's snapshot in it (homeBuybackSnapshot). */
+export function buybackPut(all, kind, snap) {
+  const key = buybackKey(kind, snap);
+  const { [key]: _, ...rest } = all || {};
+  const old = kind === 'model' ? Object.keys(rest).filter((k) => k.startsWith('model:')).sort((a, b) => rest[b].at - rest[a].at).slice(MODELS_MAX - 1) : [];
+  return { ...Object.fromEntries(Object.entries(rest).filter(([k]) => !old.includes(k))), [key]: snap };
+}
+
+/** PURE: a home of `kind` bought ({ street, lot }): { snap, rest }, the snapshot that was waiting for it (or for its kind) or null, and `all` without it. */
+export function buybackTake(all, kind, home) {
+  const { [buybackKey(kind, home)]: snap = null, ...rest } = all || {};
+  return { snap, rest };
+}
+
+/** PURE: the save's `buyback` read back: one sound, fresh snapshot per kind, or per model home, at most (stale ones dropped). */
 export function normalizeBuyback(saved, now = Date.now()) {
   const out = {};
-  for (const kind of HOME_BUYBACK_KINDS) {
-    const row = saved?.[kind];
-    if (!row || typeof row !== 'object') continue;
+  for (const [key, row] of Object.entries(saved && typeof saved === 'object' ? saved : {})) {
+    const kind = key.split(':')[0];
+    if (!row || typeof row !== 'object' || !HOME_BUYBACK_KINDS.includes(kind) || buybackKey(kind, row) !== key) continue;
     const snap = homeBuybackSnapshot({ kind, street: row.street, lot: row.lot, at: row.at, settings: row.settings });
     if (!snap || !buybackFresh(snap, now)) continue;
     if (row.room && typeof row.room === 'object') {
       const room = buybackRoom({ ...row.room, placed: row.room.pieces });
       if (room) snap.room = room;
     }
-    out[kind] = snap;
+    out[key] = snap;
   }
   return out;
 }

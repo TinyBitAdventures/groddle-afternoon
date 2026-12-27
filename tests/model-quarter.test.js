@@ -22,7 +22,8 @@ import {
 import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=66db4144';
 import { homeSaleDialog, homeSaleLines, homeSaleLost, homeSaleText } from '../public/js/home-sale.js?v=6ab4c1f7';
 import { ABODE_TEXT, abodeDeedModel, abodeRows, abodeSlotsHtml } from '../public/js/ui/abode-slots.js?v=1a7e2242';
-import { homeBuybackSnapshot, buybackLine, normalizeBuyback } from '../public/js/home-buyback.js?v=15bf1209';
+import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=15bf1209';
+import { lookInsideHome } from '../public/js/housing-showroom.js?v=b99a837e';
 import { HOME_KINDS } from '../public/js/home-kinds.js?v=e545624e';
 import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=a64e8dce';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
@@ -241,6 +242,15 @@ describe('the signs lead on from street to street', () => {
     for (const b of AM.blocks) for (const p of street(b.tsid).signposts) for (const l of street(b.tsid).quarter.lots) assert.ok(Math.abs(p.x - l.x) > l.w / 2 + 60, `${p.x} stands at ${l.lot}`);
   });
 
+  it('a post with a house in reach of its arms draws in front of it, and no other post does', () => {
+    const front = Object.entries(built.streets).filter(([t]) => /^GQR/.test(t)).flatMap(([t, s]) => s.signposts.filter((p) => p.front).map((p) => [t, p.x]));
+    if (waits) assert.deepEqual(front, [['GQRMM1100BLOCK1', 2910], ['GQRME1100BLOCK1', 2910], ['GQRII1100BLOCK1', -2910], ['GQRII1100BLOCK1', 2900]]);
+    const render = readFileSync(join(root, 'public/js/street-render.js'), 'utf8');
+    assert.match(render, /if \(s\.front === true\) \{\s+g\.zIndex = FRONT_SIGN_Z;\s+front\.addChild\(g\);\s+\} else root\.addChild\(g\);/);
+    // Only these posts are named so: every street of today draws its posts where it always did.
+    if (waits) for (const f of readdirSync(streetsDir)) assert.doesNotMatch(text(f), /"front":true/, f);
+  });
+
   it('a street with no post of its own is never laid without its end signs', () => {
     assert.throws(() => buildQuarter(AM, { read, open: false }), /no way out/);
   });
@@ -335,6 +345,7 @@ describe('the rules of a model home', () => {
   it('nobody moves house into or out of one', () => {
     assert.equal(moveKind(L), 'model');
     assert.equal(homeShape(L, 1116), '');
+    assert.equal(lookInsideHome(L, 1116), null, 'never a look inside another home');
     assert.deepEqual(['lot', 'apartment', 'treehouse', 'model', 'castle'].map(canMove), [true, true, true, false, false]);
     const from = { street: L, lot: 1116, paid: 200000 };
     assert.equal(moveWhy({ from, to: { street: L, lot: 1138, price: 200000 }, currants: 1e9 }), 'model');
@@ -380,11 +391,38 @@ describe('selling one', () => {
     const at = 1_000_000;
     const room = { placed: [{ id: 3, classTsid: 'furniture_chair', x: 3000, y: 912, z: 0 }], storage: {} };
     const snap = homeBuybackSnapshot({ kind: 'model', street: LARGE.tsid, lot: 1116, at, room });
-    const kept = normalizeBuyback({ model: snap, castle: snap }, at + 1000);
-    assert.deepEqual(Object.keys(kept), ['model']);
-    assert.equal(kept.model.room.pieces.length, 1);
+    const key = 'model:QRAM1100BLOCK1:1116';
+    assert.equal(buybackKey('model', { street: `L${LARGE.tsid.slice(1)}`, lot: 1116 }), key);
+    const kept = normalizeBuyback({ [key]: snap, castle: snap, model: snap, 'model:QRAM1100BLOCK1:1138': snap }, at + 1000);
+    assert.deepEqual(Object.keys(kept), [key]);
+    assert.equal(kept[key].room.pieces.length, 1);
     assert.match(buybackLine('model', { placed: ['a'] }), /your model home is set out as you left it/);
     assert.match(buybackLine('apartment', { placed: ['a'] }), /your apartment is/);
+  });
+
+  it('two sold in one game day each keep their own, whichever is bought first; the other kinds keep one, as before', () => {
+    const at = 1_000_000;
+    const sold = (kind, street, lot, x, when = at) => homeBuybackSnapshot({ kind, street, lot, at: when, room: { placed: [{ id: 1, classTsid: 'furniture_chair', x, y: 912 }] } });
+    let all = buybackPut({}, 'model', sold('model', LARGE.tsid, 1116, 3000));
+    all = buybackPut(all, 'model', sold('model', MEDIUM.tsid, 2112, 2500));
+    all = buybackPut(all, 'apartment', sold('apartment', 'GDOBRNDMU2V2Q34', 240, 100));
+    all = normalizeBuyback(JSON.parse(JSON.stringify(all)), at + 5);
+    assert.equal(Object.keys(all).length, 3);
+    const other = buybackTake(all, 'model', { street: LARGE.tsid, lot: 1138 });
+    assert.equal(other.snap, null);
+    assert.equal(Object.keys(other.rest).length, 3, 'another model home bought uses up neither');
+    const second = buybackTake(all, 'model', { street: MEDIUM.tsid, lot: 2112 });
+    assert.equal(second.snap.room.pieces[0].x, 2500);
+    const first = buybackTake(second.rest, 'model', { street: LARGE.tsid, lot: 1116 });
+    assert.equal(first.snap.room.pieces[0].x, 3000);
+    assert.deepEqual(Object.keys(first.rest), ['apartment']);
+    // An apartment: the last one sold, and any apartment bought uses it up.
+    all = buybackPut(all, 'apartment', sold('apartment', 'GDOBRNDMU2V2Q34', 210, 700));
+    assert.equal(all.apartment.lot, 210);
+    assert.equal(buybackTake(all, 'apartment', { street: 'x', lot: 1 }).snap.lot, 210);
+    for (let i = 0; i < 12; i += 1) all = buybackPut(all, 'model', sold('model', LARGE.tsid, 1200 + i, 1, at + i));
+    assert.equal(Object.keys(all).filter((k) => k.startsWith('model:')).length, 8);
+    assert.ok(all['model:QRAM1100BLOCK1:1211'] && !all['model:QRAM1100BLOCK1:1116']);
   });
 });
 

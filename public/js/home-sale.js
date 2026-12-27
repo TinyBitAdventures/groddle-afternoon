@@ -56,7 +56,7 @@ export function homeSaleLines(kind) {
   if (kind === 'apartment') {
     return [
       'Your furniture goes back to your Furniture tab.',
-      'What your cabinets, display boxes and floor hold is packed into a Moving Box in your house.',
+      'What your cabinets, display boxes and floor hold is packed into a Moving Box in your house. So are its animals, each as its egg.',
       'Your balcony goes back to its one garden. Crops come back as seeds or a harvest in the Moving Box, and what you built there with imagination is not given back.',
       'Your walls, floor and ceiling stay as you chose them, for your next apartment.',
       `Buy this apartment back within one game day (${HOME_BUYBACK_HOURS} hours) and the furniture still in your Furniture tab goes back where it was, with your name plaque as it was. The balcony and the Moving Box stay as they are.`,
@@ -65,7 +65,7 @@ export function homeSaleLines(kind) {
   if (kind === 'treehouse') {
     return [
       'Your furniture goes back to your Furniture tab.',
-      'What your cabinets hold and what lies on the deck is packed into a Moving Box in your house.',
+      'What your cabinets hold and what lies on the deck is packed into a Moving Box in your house. So are its animals, each as its egg.',
       'Its yard goes back to bare ground. Crops come back as seeds or a harvest in the Moving Box, and what you built there with imagination is not given back.',
       'Its walls, floor, style and the name on its porch go back to the start.',
       `Buy this treehouse back within one game day (${HOME_BUYBACK_HOURS} hours) and the furniture still in your Furniture tab goes back where it was, with its walls, floor, style and name as they were. The yard and the Moving Box stay as they are.`,
@@ -87,6 +87,9 @@ export function homeSaleLines(kind) {
   ];
 }
 
+/** Said when a Piggy Feeder there holds food: it keeps how much, never which (js/animal-husbandry.js depositFeeder, as Glitch's did), so it can't be given back. */
+export const HOME_SALE_FEEDER = 'Food left in a Piggy Feeder is not returned.';
+
 /** PURE: the Sell button's words: what comes back, or Give it up for a home that was free. */
 export function homeSaleYes(back) {
   const n = Math.max(0, Math.floor(Number(back) || 0));
@@ -100,13 +103,15 @@ export const HOME_SALE_NO = 'Keep it';
  * PURE: the question's text (js/quest-text.js markup: <br> only): what comes back, then
  * what goes. `label` the home's name ("204 Gregarious Towers"), `back` the currants it brings back.
  */
-export function homeSaleText({ kind, label = '', back = 0, paid = 0 } = {}) {
+export function homeSaleText({ kind, label = '', back = 0, paid = 0, left = [] } = {}) {
   const n = Math.max(0, Math.floor(Number(back) || 0));
   // A lot's name is the player's own (#807): no markup of its own reaches the card.
   const name = String(label || 'this home').replace(/[<>]/g, '');
   const head = n > 0 ? `Sell ${name} back for ${currantsText(n)} currants?` : `Give up ${name}? You got it free, so nothing comes back.`;
-  const lines = homeSaleLines(kind).map((line) => `• ${line}`);
-  const lost = homeSaleLost(kind, { paid, back: n });
+  // `left`: what in this very home can't be packed (features/homes-feature.js homeSaleLeft), with what is lost where that has a list of its own.
+  const red = homeSaleLost(kind, { paid, back: n });
+  const lost = red.length ? [...red, ...left] : [];
+  const lines = [...homeSaleLines(kind), ...(red.length ? [] : left)].map((line) => `• ${line}`);
   if (!lost.length) return [head, '', ...lines].join('<br>');
   return [head, '', '<b>You lose, and it can\'t be undone:</b>', ...lost.map((line) => `<b>• ${line}</b>`), '', 'What you keep:', ...lines].join('<br>');
 }
@@ -115,12 +120,12 @@ export function homeSaleText({ kind, label = '', back = 0, paid = 0 } = {}) {
  * The options for engine.scriptedDialogue (game.js openScriptedQuestDialogue `danger`) that ask before
  * a home is sold; `onYes` sells it.
  */
-export function homeSaleDialog({ kind, label, back, paid = 0, title, onYes }) {
+export function homeSaleDialog({ kind, label, back, paid = 0, left = [], title, onYes }) {
   const yes = homeSaleYes(back);
   return {
     title: title || `Sell this ${kind === 'lot' ? 'lot' : homeKindRow(kind)?.noun || 'home'}?`,
     kicker: label,
-    beats: [{ text: homeSaleText({ kind, label, back, paid }), response: yes }],
+    beats: [{ text: homeSaleText({ kind, label, back, paid, left }), response: yes }],
     cancelable: true,
     primaryLabel: yes,
     cancelLabel: HOME_SALE_NO,

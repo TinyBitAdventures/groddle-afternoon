@@ -1268,6 +1268,9 @@ export const QUARTER_END_SIGN_IDS = Object.freeze({ left: 'signpost_quarter_back
 const END_POST = Object.freeze({ least: 90, most: 250 });
 /** A post this near an end stands at it, so no second one is added there. */
 const AT_END = 600;
+/** How far an end post's arms reach, and half the widest house a player's lot can show (QUARTER_LOT_STEP). */
+const ARM_REACH = 120;
+const HOUSE_HALF = 282;
 
 /**
  * Where a block's end signposts stand (`bounds`, its `lots`, the post it has at `signX`, if any): { left, right }, each
@@ -1275,7 +1278,7 @@ const AT_END = 600;
  */
 export function endPostXs({ bounds, lots, signX = null }) {
   const mine = (at) => signX != null && Math.abs(signX - at) <= AT_END;
-  const off = (room) => Math.round(Math.max(END_POST.least, Math.min(END_POST.most, room / 2)));
+  const off = (room) => Math.max(END_POST.least, Math.min(END_POST.most, Math.round(room / 20) * 10));
   const left = Math.min(...lots.map((l) => l.x - l.w / 2)) - bounds.l;
   const right = bounds.r - Math.max(...lots.map((l) => l.x + l.w / 2));
   return { left: mine(bounds.l) ? null : bounds.l + off(left), right: mine(bounds.r) ? null : bounds.r - off(right) };
@@ -1298,7 +1301,9 @@ function withEndSigns(posts, { q, block, template, lots, parentArrive, ends }) {
   const post = (id, x, connects) => {
     const y = groundYAt(template.platforms, x);
     if (y == null) throw new Error(`${template.label} has no floor under ${block.tsid}'s ${id}`);
-    return { id, x, y, w: 150, h: 200, connects };
+    // With a house in its arms' reach it draws in front of it (js/street-render.js): the lot's own, or a wider one its owner has.
+    const front = lots.some((l) => Math.abs(l.x - x) < Math.max(l.w / 2, HOUSE_HALF) + ARM_REACH);
+    return { id, x, y, w: 150, h: 200, ...(front ? { front } : {}), connects };
   };
   const own = (arms) => { // the block's post stands at this end
     for (const a of arms) if (!posts[0].connects.some((c) => c.tsid === a.tsid)) posts[0].connects.push(a);
@@ -1312,9 +1317,9 @@ function withEndSigns(posts, { q, block, template, lots, parentArrive, ends }) {
 /** A model street's words (own-a-model-home): where its art, its houses, its numbers and its price are from. */
 function modelStreetWords({ q, block, template, lots, label }) {
   const { base, houses } = block.compose;
-  const T = `${template.label}'s sky, layers, filters and decos (${base}, tinyspeck/glitch-locations locations-xml.zip, CC0)`;
+  const from = `${template.label}'s sky, layers, filters and decos (${base}, tinyspeck/glitch-locations locations-xml.zip, CC0)`;
   return {
-    source: `reconstruction: ${label} (ours; not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed as Isalan Interval Quarter's blocks are, from ${T} on one flat floor, its end cave and rock left out, with ${countWord(houses.length)} Alakol house decos (pol_ext_alakol, CC0) as the lots`,
+    source: `reconstruction: ${label} (ours; not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed as Isalan Interval Quarter's blocks are, from ${from} on one flat floor, its end cave and rock left out, with ${countWord(houses.length)} Alakol house decos (pol_ext_alakol, CC0) as the lots`,
     why: {
       street: `Ours. Glitch had no street of model homes for sale: its Alakol houses stood in quarters (${q.had}), whose street templates are lost.`,
       geometry: `${template.label} (hub ${template.hubId}, ${q.hubName}), as Isalan Interval Quarter's blocks are composed from it, on one flat floor at y ${template.composed.floorY}, ${template.bounds.r - template.bounds.l} px wide as it is.`,

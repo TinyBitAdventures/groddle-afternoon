@@ -35,7 +35,7 @@ export function homeShape(street, lot) {
     const style = treehouseLot(street, lot)?.style;
     return style ? (isGroundTreehouse(style) ? 'treehouse-ground' : 'treehouse-hanging') : '';
   }
-  if (kind === 'model') return ''; // never moved into or out of (canMove)
+  if (kind === 'model') return ''; // never moved into or out of (canMove), and no Look inside: its model stands open to walk through
   if (kind === 'apartment') return isBogApartmentStreet(street) ? 'apartment-bog' : 'apartment-tower';
   return 'lot';
 }

@@ -41,6 +41,7 @@
 
 import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
 import { HOME_TREEHOUSE_TSID } from './homes.js?v=42f864ac';
+import { currantsText, sellBack, sellBackWords } from './quarter.js?v=16fc30c2';
 
 export const TREEHOUSE_TSID = HOME_TREEHOUSE_TSID;
 
@@ -106,7 +107,7 @@ export const GLITCH_TREEHOUSE_COST = 4000;
 /**
  * The price (Austin 2026-12-06: "A price around 2,000 currants"; ours, Glitch's was 4,000), written into every
  * block's street JSON as `quarter.price`, the one place the game, the realtime server and the site read it.
- * Selling it back pays 80% of what was paid (js/quarter.js sellBack: pols_sellHouse 126-158).
+ * Selling it back pays its share of what was paid (js/home-kinds.js `sellBack`, 80%: pols_sellHouse 126-158).
  */
 export const TREEHOUSE_PRICE = 2000;
 
@@ -977,8 +978,8 @@ export const TREEHOUSE_TEXT = Object.freeze({
   hasOther: "This location is for sale. You already own a treehouse, which you'll need to sell before you can buy a new one.", // inc_houses.js:344, the kind named
   none: "You don't have a treehouse.",
   sellVerb: 'Sell this treehouse',
-  sellTip: (paid) => (paid > 0 ? `Sell it back for ${Math.floor((paid * 4) / 5).toLocaleString('en-US')} currants, 80% of the ${Math.floor(paid).toLocaleString('en-US')} you paid.` : 'It was a test one, so giving it up brings nothing back.'),
-  sellAsk: (label, paid) => (paid > 0 ? `Sell ${label} back for ${Math.floor((paid * 4) / 5).toLocaleString('en-US')} currants?` : `Give up ${label}?`),
+  sellTip: (paid) => (paid > 0 ? `Sell it back for ${currantsText(sellBack(paid, 'treehouse'))} currants, ${sellBackWords('treehouse')} of the ${currantsText(paid)} you paid.` : 'It was a test one, so giving it up brings nothing back.'),
+  sellAsk: (label, paid) => (paid > 0 ? `Sell ${label} back for ${currantsText(sellBack(paid, 'treehouse'))} currants?` : `Give up ${label}?`),
   sold: (label, back) => (back > 0 ? `You sold ${label} for ${Math.floor(back).toLocaleString('en-US')} currants.` : `You gave up ${label}.`),
   owned: (name) => `Owned by ${name}`, // doors.js doorTooltip
   // #1060: the name is on a plank under the porch (js/treehouse-name-plank.js), not the door.

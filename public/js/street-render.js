@@ -290,6 +290,9 @@ function applyLostBlur(PIXI, spr, tex, deco, fix, sizeDeco) {
   sizeDeco();
 }
 
+/** A `front` signpost's place in the street's front container: under every layer there (a layer's is its z times 10, from 1 up). */
+const FRONT_SIGN_Z = 1;
+
 function buildSignpostSprite(PIXI, signpost, pos) {
   const g = new PIXI.Container();
   g.x = pos.x;
@@ -5656,7 +5659,12 @@ export function buildStreetView(street, PIXI, opts = {}) {
     colourSignpost(g, signColour);
     if (signColour && opts.renderer) bakeSignpostWood(PIXI, opts.renderer, g, signColour, recolourCache);
     g.nav = pickConnection(s, availableStreetTsids());
-    root.addChild(g);
+    // A post beside a lot's house (js/quarter.js withEndSigns `front`; ours) stands in front of it: houses are on the entity
+    // layer, over this view, and hid its arm. Under the layers above the middleground, so their bushes still cover its foot.
+    if (s.front === true) {
+      g.zIndex = FRONT_SIGN_Z;
+      front.addChild(g);
+    } else root.addChild(g);
     signViews.push(g);
   }
 
