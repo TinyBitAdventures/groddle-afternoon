@@ -1171,6 +1171,7 @@
   "public/js/features/imagination-feature.js": {
     "glitch-had-none: reads the gates from the card data). Glitch never": "upgrade-card-badge-locks",
     "ours: * #828 (ours, Austin 2026-11-30): the cards still waiting on": "upgrade-card-badge-locks",
+    "ours: * I859 (#1906, ours): every other card you don't have yet, by what": "upgrades-not-yet",
     "ours: // #1172 (ours): newest first (the list's own order) or A to Z,": "ours-upgrades-sort",
     "remake-own: * Where a card jump under x1 counts as x1: the remake's own layouts, built for the": "ours-imagination"
   },
@@ -2152,6 +2153,7 @@
   },
   "public/js/imagination.js": {
     "ours: * #1172 (ours: Glitch's Your upgrades had no sort): the orders": "ours-upgrades-sort",
+    "ours: I859 (#1906, ours): the parts of the list of cards you don't have": "upgrades-not-yet",
     "remake-own: * Remake choices (documented in the skill doc): the tutorial is": "ours-imagination",
     "remake-own: Every card: Tiny Speck's 275, then the remake's own (js/imagination-remake-cards.js).": "quoin-focus"
   },

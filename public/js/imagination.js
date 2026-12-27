@@ -311,6 +311,71 @@ export function buildDeck(ctx = {}) {
   return deck;
 }
 
+/** A secret card nobody is ever dealt: never listed, and never named as what another card waits on. */
+const isHiddenCard = (id) => Boolean(IMAGINATION_UPGRADES[id]?.is_secret) && !DEALT_SECRET_CARDS.has(id);
+
+/** I859 (#1906, ours): the parts of the list of cards you don't have yet, in the order they are shown. */
+export const MISSING_CARD_GROUPS = Object.freeze({
+  deck: 'In the deck now',
+  skill: 'Waiting on a skill',
+  level: 'Waiting on a level',
+  card: 'Waiting on another card',
+});
+
+const NEED_ORDER = [4, 2, 3, 7];
+
+/**
+ * I859 (#1906): the once-only cards the player lacks that wait on no badge and no quest (those have
+ * lists of their own, js/upgrade-badge-locks.js), each { id, name, group, needs }. `needs` is its unmet
+ * conditions (checkCondition rows); a card with none is in the deck. A card with several goes by its
+ * skill, then its level; a bigger tank comes from Energy Tank cards, so it counts as another card.
+ * Hidden: secret cards, cards not offered here (ctx.offerable, as buildDeck asks) and tutorial cards
+ * the hand never deals. Sorted by group, then the nearest first: fewest needs, lowest level, name.
+ */
+export function missingUpgrades(ctx = {}) {
+  const order = Object.keys(MISSING_CARD_GROUPS);
+  const out = [];
+  for (const [id, u] of Object.entries(IMAGINATION_UPGRADES)) {
+    if (!u.max_uses || isHiddenCard(id)) continue;
+    if (typeof ctx.offerable === 'function' && !ctx.offerable(id)) continue;
+    const { got, reqs } = upgradeStatus(id, ctx);
+    if (got) continue;
+    // Named in one order on every row: skills, the level, cards, the tank.
+    const needs = reqs.filter((r) => !r.ok).sort((a, b) => NEED_ORDER.indexOf(a.type) - NEED_ORDER.indexOf(b.type));
+    if (needs.some((r) => r.type === 1 || r.type === 5 || r.type === 6)) continue;
+    if (needs.some((r) => r.type === 3 && isHiddenCard(r.imagination_id))) continue;
+    const has = (type) => needs.some((r) => r.type === type);
+    const group = !needs.length ? 'deck' : has(4) ? 'skill' : has(2) ? 'level' : 'card';
+    out.push({ id, name: upgradeDisplayName(id), group, needs });
+  }
+  const level = (row) => row.needs.find((r) => r.type === 2)?.need || 0;
+  return out.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group)
+    || (a.group === 'level' ? level(a) - level(b) || a.needs.length - b.needs.length : a.needs.length - b.needs.length || level(a) - level(b))
+    || a.name.localeCompare(b.name, 'en', { numeric: true }));
+}
+
+/**
+ * I859 (#1906): the cards you can take again and again, so never "missing": each { id, name, level }
+ * (the level it still waits on, or 0) and, for the two with a cap, { value, cap, full }. A card
+ * waiting on a badge is left to the badge list.
+ */
+export function repeatableUpgrades(ctx = {}) {
+  const caps = {
+    quoin_multiplier: { value: finite(ctx.quoinMultiplier, 1), cap: QUOIN_MULTIPLIER_LIMIT },
+    brain_capacity: { value: finite(ctx.brainCapacity, BRAIN_CAPACITY_DEFAULT), cap: BRAIN_CAPACITY_LIMIT },
+  };
+  const out = [];
+  for (const [id, u] of Object.entries(IMAGINATION_UPGRADES)) {
+    if (u.max_uses || isHiddenCard(id)) continue;
+    if (typeof ctx.offerable === 'function' && !ctx.offerable(id)) continue;
+    const needs = upgradeStatus(id, ctx).reqs.filter((r) => !r.ok);
+    if (needs.some((r) => r.type !== 2)) continue;
+    const cap = caps[id];
+    out.push({ id, name: upgradeDisplayName(id), level: needs[0]?.need || 0, ...(cap ? { ...cap, full: cap.value >= cap.cap } : {}) });
+  }
+  return out;
+}
+
 function shuffle(list, rng) {
   const out = list.slice();
   for (let i = out.length - 1; i > 0; i -= 1) {

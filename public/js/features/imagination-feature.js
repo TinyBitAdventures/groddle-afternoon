@@ -43,6 +43,9 @@ import {
   grantStarterUpgrades,
   grantUpgrade,
   migrateImaginationState,
+  MISSING_CARD_GROUPS,
+  missingUpgrades,
+  repeatableUpgrades,
   IMAGINATION_SAVE_VERSION,
   learnTimeReductions,
   normalizeImaginationState,
@@ -57,7 +60,7 @@ import {
   resolvePinnedSlot,
   togglePinCard,
   upgradeDisplayName,
-} from '../imagination.js?v=0ac9a0f1';
+} from '../imagination.js?v=ae8fe7ed';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=97efb054';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=0705ef3d';
@@ -65,8 +68,8 @@ import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination
 import { hellFeature } from './hell-feature.js?v=f69bdda9';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=04502e10';
-import { skillTitle } from '../skill-tree.js?v=5c47bbf6';
+import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=5abb5898';
+import { skillTitle } from '../skill-tree.js?v=c9b0c836';
 import { getSkillCatalog } from '../content-catalogs.js?v=0142cad4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
@@ -110,6 +113,9 @@ let ownedSort = 'newest';
 let locksOpen = false;
 /** #1469: whether the Cards waiting on quests list is open (kept across redraws). */
 let questLocksOpen = false;
+/** I859 (#1906): whether the list of cards you don't have yet is open, and which of its parts are (kept across redraws). */
+let missingOpen = false;
+const missingGroupsOpen = { deck: true };
 let busyAnim = false;
 let lastResult = '';
 let autoplayDone = false;
@@ -416,6 +422,11 @@ const PANEL_CSS = `
 .img-locks summary{cursor:pointer;text-align:center;font-weight:700}
 .img-locks ul{list-style:none;margin:var(--sp-3) 0 0;padding:0;display:grid;gap:var(--sp-2);text-align:left}
 .img-locks b{color:var(--text-inverse)}
+.img-locks p{margin:var(--sp-3) 0 0}
+.img-locks-none{text-align:center}
+.img-locks details{margin:var(--sp-2) 0 0}
+.img-locks details summary{padding:var(--sp-3) 0;text-align:left}
+.img-locks details ul{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:var(--sp-7);margin:0;padding-left:var(--sp-7)}
 .img-foot{position:relative;display:flex;align-items:center;justify-content:center;gap:var(--sp-7);flex-wrap:wrap}
 .img-foot button{font:inherit;font-size:var(--fs-md);font-weight:700;display:inline-flex;align-items:center;gap:7px;color:var(--text-inverse);
   background:linear-gradient(var(--c-violet-59),var(--c-violet-48b));border:1px solid color-mix(in srgb, var(--c-white) 25%, transparent);border-radius:var(--radius-pill);padding:var(--sp-3) var(--sp-7);cursor:pointer;
@@ -671,7 +682,7 @@ function onKeyDown(e) {
     const slot = Number(e.key) - 1;
     flipped = flipped === slot ? -1 : slot;
     render();
-  } else if (e.key === 'Enter' && flipped >= 0 && !busyAnim) {
+  } else if (e.key === 'Enter' && flipped >= 0 && !busyAnim && !e.target?.closest?.('summary')) { // Enter on a list opens it
     e.preventDefault();
     buySlot(flipped);
   }
@@ -774,6 +785,7 @@ function render(dealing = false) {
   if (locks) body.append(locks);
   const questLocks = questLocksBlock(ctx);
   if (questLocks) body.append(questLocks);
+  body.append(missingCardsBlock(ctx, Boolean(locks || questLocks)));
   const foot = el('div', { class: 'img-foot' });
   const free = canFreeReshuffle(state, dayKey());
   const redeal = el('button', { type: 'button', dataset: { imgRedeal: '1' }, disabled: !free });
@@ -832,6 +844,81 @@ function questLocksBlock(ctx) {
     ul.append(li);
   }
   box.append(ul);
+  return box;
+}
+
+const andWords = (list) => (list.length < 2 ? list[0] || '' : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`);
+
+/** What a card still waits on, in the badge list's words (upgrade-badge-locks.js): a level, a skill, a card, a bigger tank. */
+function needWords(r) {
+  if (r.type === 2) return `Level ${r.need}`;
+  if (r.type === 3) return `the ${upgradeDisplayName(r.imagination_id).replace(/^The /, '')} card`;
+  if (r.type === 4) return skillTitle(getSkillCatalog()[r.skill_id]) || r.skill_id.replace(/_/g, ' ');
+  if (r.type === 7) return `${r.need} max energy (Energy Tank cards add to it)`;
+  return '';
+}
+
+/** The cards that never run out and how far the two with a cap have come, as one short paragraph. */
+function repeatableLine(ctx) {
+  const list = repeatableUpgrades(ctx);
+  const tickets = (rows) => {
+    const n = rows.filter((c) => c.id.startsWith('ticket_to_paradise_')).length;
+    const names = rows.filter((c) => !c.id.startsWith('ticket_to_paradise_')).map((c) => c.name);
+    return n ? [...names, `${n} Paradise ${n === 1 ? 'ticket' : 'tickets'}`] : names;
+  };
+  const always = tickets(list.filter((c) => !c.cap && !c.level));
+  const later = list.filter((c) => !c.cap && c.level);
+  const parts = [];
+  if (always.length) parts.push(`${andWords(always)} never ${always.length === 1 && !/s$/.test(always[0]) ? 'runs' : 'run'} out.`);
+  for (const level of [...new Set(later.map((c) => c.level))]) parts.push(`From Level ${level}, so do ${andWords(tickets(later.filter((c) => c.level === level)))}.`);
+  for (const c of list.filter((row) => row.cap)) {
+    const value = String(Number(c.value.toFixed(2)));
+    parts.push(c.full ? `${c.name} is at its cap of ${c.cap}.` : `${c.name} is at ${value} and stops at ${c.cap}.`);
+  }
+  return parts.join(' ');
+}
+
+/**
+ * I859 (#1906, ours): every other card you don't have yet, by what it waits on, so you can judge what a
+ * re-deal or a Reshuffle Card can bring (imagination.js missingUpgrades). Cards waiting on a badge or a
+ * quest are in the two lists above it and not here. With none left it is one plain line.
+ */
+function missingCardsBlock(ctx, others) {
+  const list = missingUpgrades(ctx);
+  const repeat = el('p', { dataset: { imgRepeat: '1' } }, repeatableLine(ctx));
+  if (!list.length) {
+    const none = el('div', { class: 'img-locks img-locks-none', dataset: { imgMissing: '0' } });
+    none.append(el('p', {}, others ? 'You have taken every other card.' : 'You have taken every card.'), repeat);
+    return none;
+  }
+  const box = el('details', { class: 'img-locks', dataset: { imgMissing: String(list.length) } });
+  box.open = missingOpen;
+  box.addEventListener('toggle', () => { missingOpen = box.open; });
+  box.append(el('summary', {}, `${others ? 'Other cards' : 'Cards'} you don't have yet (${list.length})`));
+  const ready = list.filter((c) => c.group === 'deck').length;
+  box.append(el('p', {}, ready
+    ? `A re-deal or a Reshuffle Card can bring ${ready === 1 ? 'the card' : `any of the ${ready} cards`} in the deck now.${ready < list.length ? ' The rest join the deck once you have what they wait on.' : ''}`
+    : 'A re-deal or a Reshuffle Card cannot bring any of these yet. Each joins the deck once you have what it waits on.'));
+  const inHand = new Set(state.hand.map((c) => c?.class_tsid));
+  for (const [group, label] of Object.entries(MISSING_CARD_GROUPS)) {
+    const rows = list.filter((c) => c.group === group);
+    if (!rows.length) continue;
+    const part = el('details', { dataset: { imgMissingGroup: group } });
+    part.open = Boolean(missingGroupsOpen[group]);
+    part.addEventListener('toggle', () => { missingGroupsOpen[group] = part.open; });
+    part.append(el('summary', {}, `${label} (${rows.length})`));
+    const ul = el('ul');
+    for (const row of rows) {
+      const li = el('li', { dataset: { imgMissingCard: row.id } });
+      li.append(el('b', {}, row.name));
+      const note = row.needs.length ? `: needs ${andWords(row.needs.map(needWords))}` : inHand.has(row.id) ? ': in your hand' : '';
+      if (note) li.append(document.createTextNode(note));
+      ul.append(li);
+    }
+    part.append(ul);
+    box.append(part);
+  }
+  box.append(repeat);
   return box;
 }
 

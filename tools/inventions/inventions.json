@@ -18913,6 +18913,24 @@
    ],
    "why": "Report #1905. Glitch named the machine alone (MakingComponentUI.as getToolString 222-286), so the materials for it were a trip to its own recipe. One line under the row, only while you are short of it, with what you lack marked.",
    "ruling": "Austin 2026-12-26 (#1905): add the line"
+  },
+  {
+   "id": "upgrades-not-yet",
+   "title": "The Upgrade window lists every card you don't have yet, by what it waits on: in the deck now, a skill, a level or another card",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/imagination.js",
+     "symbol": "missingUpgrades"
+    },
+    {
+     "file": "public/js/features/imagination-feature.js",
+     "symbol": "missingCardsBlock"
+    }
+   ],
+   "why": "Report #1906. Glitch's client had no such list, so a player could not tell whether a re-deal could bring anything. Secret cards and cards not offered are never named; cards that never run out are one line.",
+   "ruling": "Austin 2026-12-26 (#1906): add the list"
   }
  ]
 }
