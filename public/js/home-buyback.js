@@ -7,8 +7,7 @@
  * that a quick rebuy put it back. Austin's promise (v0.102.0): "buy the same home back within 1 game day
  * and layout, wallpaper and settings come back (not balcony/yard builds; cabinets via the Moving Box)."
  *
- * - The sale keeps one snapshot per kind of home (apartment, treehouse, lot: a player holds one of each
- *   at most) in homes-feature's save (`buyback`): the home ({ street, lot }), when (`at`, Date.now()),
+ * - The sale keeps one snapshot per kind of home (apartment, treehouse, lot, model home: the last one sold of each) in homes-feature's save (`buyback`): the home ({ street, lot }), when (`at`, Date.now()),
  *   the room (apartment and treehouse: where each piece stood, which way it faced, its depth and what it
  *   stood on, its own style and settings; the walls, floor and ceiling; the House Radio's choice) and the
  *   home's settings, given by the feature that sold it (an apartment's door plaque; a treehouse's name and
@@ -24,6 +23,7 @@
  * the rooms' `placed` rows, never this.
  */
 import { GAME_DAY_MS } from './game-day.js?v=7985047b';
+import { homeKindRow } from './home-kinds.js?v=e545624e';
 import { cleanBogFixtures } from './bog-apartment.js?v=1793b281';
 import { placeFurniture, storedStyles } from './home-decor.js?v=220b8ed3';
 import { copyLightSettings } from './home-lights.js?v=8134734e';
@@ -33,7 +33,7 @@ import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 export const HOME_BUYBACK_MS = GAME_DAY_MS;
 
 /** The kinds of home a snapshot is kept for (one each). */
-export const HOME_BUYBACK_KINDS = Object.freeze(['apartment', 'treehouse', 'lot']);
+export const HOME_BUYBACK_KINDS = Object.freeze(['apartment', 'treehouse', 'lot', 'model']);
 
 /** At most this many pieces are kept for one room (a room holds far fewer). */
 const PIECES_MAX = 400;
@@ -218,7 +218,7 @@ export function restoreBuybackRoom(room, kept) {
  */
 export function buybackLine(kind, back = {}) {
   if (kind === 'lot') return 'Bought back within a game day: its name sign and house are as you left them.';
-  const noun = kind === 'treehouse' ? 'treehouse' : 'apartment';
+  const noun = homeKindRow(kind)?.noun || 'home';
   const placed = Array.isArray(back.placed) ? back.placed.length : 0;
   const skipped = Array.isArray(back.skipped) ? back.skipped.length : 0;
   const head = placed ? `Bought back within a game day: your ${noun} is set out as you left it.` : `Bought back within a game day: your ${noun}'s settings are as you left them.`;

@@ -279,7 +279,8 @@ describe('the next block is data, not code', () => {
     }
     if (HAS_SITE) assert.doesNotMatch(readFileSync(join(SITE_DIR, 'src/Quarter.php'), 'utf8'), /GQRMM\d/);
     // The builder lays every block in the list.
-    assert.match(read('tools/build-rebuilt-rooms.mjs'), /for \(const quarter of QUARTERS\) \{[\s\S]*for \(const block of quarter\.blocks\) \{/);
+    assert.match(read('tools/build-rebuilt-rooms.mjs'), /for \(const quarter of QUARTERS\) \{[\s\S]*buildQuarter\(quarter, \{ read \}\)/);
+    assert.match(read('tools/quarter-streets.mjs'), /const rooms = quarter\.blocks\.map\(/);
   });
 });
 

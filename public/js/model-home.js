@@ -33,12 +33,24 @@
  *                  to its first home; each front door leads on to the next, the last one's back out; each yard has a sign to
  *                  the rest; and the row is one line of the Map card
  *   style          the shell's style, in a row (tools/model-home/cottage-styles.json)
+ *   opens          what changes in the row on the day its region's homes go on sale (js/quarter.js QUARTER_ENDS_OPEN): its
+ *                  `row`, its `way` and `words`, and `onward`, the street the last front door leads on to
  *   lab            for the Testers' Lab only: such a home is in LAB_HOMES, never in MODEL_HOMES
  */
 import { COTTAGES, LAB_COTTAGES } from './cottages.js?v=26835ce9';
+import { QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID } from './quarter.js?v=16fc30c2';
 
 const home = (row) => Object.freeze({ ...row, way: Object.freeze(row.way), words: Object.freeze(row.words), openAir: Object.freeze(row.openAir), ...(row.night ? { night: Object.freeze(row.night) } : {}) });
 const TORPAN = { tsid: 'GCR241CP4Q129I1', label: 'Torpan Cleft', post: 'signpost_1' };
+/**
+ * The two Alakol homes once homes like them are for sale (own-a-model-home): Model Houses, a row, off the Alakol Model Homes
+ * sign on Torpan Cleft in place of an arm each; the last front door leads on to the street of large homes for sale.
+ */
+const FOR_SALE_ROW = {
+  row: 'Model Houses',
+  way: Object.freeze({ ...TORPAN, post: QUARTER_PARENT_SIGN_ID }),
+  onward: Object.freeze({ tsid: 'GQRAM1100BLOCK1', label: 'Alakol Model Homes, 1100 block' }),
+};
 const PITIKA = { tsid: 'GHVE9CULH652BV2', label: 'Pitika Parse', post: 'signpost_2' };
 const VAAKA = { tsid: 'GHVFUCU92TA26BJ', label: 'Vaaka Kala', post: 'signpost_4' };
 
@@ -58,7 +70,7 @@ const LADDER_ROOM = {
 const CAVE = [1987, 607, 2008, 550, 2031, 495, 2015, 450, 2065, 415, 2075, 390, 2125, 378, 2200, 390, 2250, 375, 2300, 330, 2350, 317, 2600, 322, 2700, 354, 2850, 330, 3000, 350, 3120, 375, 3400, 375, 3400, 836, 2860, 840, 2800, 882, 2400, 884, 2300, 870, 2150, 850, 2185, 770, 2140, 660, 2080, 640];
 const caveFrom = (dx) => ({ rooms: [CAVE.map((v, i) => (i % 2 ? v : v + dx))] });
 
-export const MODEL_HOMES = Object.freeze([
+const HOMES = [
   home({
     tsid: 'GHV38BSD7G32CMQ',
     source: 'LHV38BSD7G32CMQ',
@@ -72,6 +84,7 @@ export const MODEL_HOMES = Object.freeze([
       way: 'A glass house over the sea, open to everyone. Follow the sign on Torpan Cleft.',
       here: 'You are here. Nobody lives in it, so walk right through.',
     },
+    opens: { ...FOR_SALE_ROW, words: Object.freeze({ way: 'Two glass houses, open to everyone, and homes like them for sale. Follow the Alakol Model Homes sign on Torpan Cleft.', here: 'You are here. Homes just like it are for sale on the 1100 block.' }) },
     openAir: [
       [-750, -1600, 1865, 2000], // left of the house
       [1865, -1600, 3077, 495], // the roof garden, up to the top room
@@ -90,6 +103,7 @@ export const MODEL_HOMES = Object.freeze([
       way: 'One big room and a balcony over the trees. It is on the same sign.',
       here: 'You are here. Have a seat, nobody lives in it.',
     },
+    opens: { ...FOR_SALE_ROW, words: Object.freeze({ way: 'One big room and a balcony over the trees. It is on the same sign.', here: 'You are here. Homes just like it are for sale on the 2100 block.' }) },
     openAir: [
       [-750, -1600, 1896, 2000], // left of the house, and the balcony's open end
       [1896, 596, 4750, 2000], // the yard, under the main floor
@@ -193,7 +207,12 @@ export const MODEL_HOMES = Object.freeze([
     openAir: [[-750, -1600, 2450, 545]], // the yard and the terrace: everything under them is indoors
   }),
   ...COTTAGES.map(home), // the Groddle Meadow cottages (js/cottages.js)
-]);
+];
+const rowsAs = (open) => Object.freeze(HOMES.map(({ opens, ...h }) => Object.freeze(open && opens ? { ...h, ...opens } : h)));
+const ROWS = Object.freeze({ now: rowsAs(false), open: rowsAs(true) });
+/** The rows as they are today, or (`open`) as they will be once the homes for sale are open. */
+export const modelHomeRows = (open = QUARTER_ENDS_OPEN) => (open ? ROWS.open : ROWS.now);
+export const MODEL_HOMES = modelHomeRows();
 
 /**
  * The homes only the Testers' Lab leads to (Austin, 2026-12-25). Kept out of MODEL_HOMES so that nothing made from it can
@@ -205,12 +224,12 @@ const BY_TSID = new Map([...MODEL_HOMES, ...LAB_HOMES].map((h) => [h.tsid, h]));
 const g = (tsid) => String(tsid || '').replace(/^L/, 'G');
 export const isLabHome = (tsid) => Boolean(BY_TSID.get(g(tsid))?.lab);
 
-/** The homes a home stands in a row with, itself included, in the order you walk them. */
-export const homeRow = (home) => (home.row ? MODEL_HOMES.filter((h) => h.row === home.row) : [home]);
+/** The homes a home stands in a row with, itself included, in the order you walk them (`all`: the rows it is one of). */
+export const homeRow = (home, all = MODEL_HOMES) => (home.row ? all.filter((h) => h.row === home.row) : [home]);
 /** The one the row's arm on the post leads to. */
-export const leadsRow = (home) => homeRow(home)[0] === home;
-/** The next home its front door leads on to, or null: back out to its `way`. */
-export const nextHome = (home) => homeRow(home)[homeRow(home).indexOf(home) + 1] || null;
+export const leadsRow = (home, all = MODEL_HOMES) => homeRow(home, all)[0] === home;
+/** The next home its front door leads on to, or null: on to its `onward`, or back out to its `way`. */
+export const nextHome = (home, all = MODEL_HOMES) => homeRow(home, all)[homeRow(home, all).indexOf(home) + 1] || null;
 
 /** The home's row for a street id (either letter), or null. */
 export const modelHome = (tsid) => BY_TSID.get(g(tsid)) || null;

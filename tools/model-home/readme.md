@@ -86,6 +86,16 @@ New pieces: name them in `SCENE_DECOS` of `tools/deco-pipeline/recover.py` with 
 - Seats come by themselves: a furniture chair, stool, armchair, bench, sofa, loveseat or bed is sat on where the game's own furniture lines say, and the house's own seats where `SEATS` in `furniture.mjs` says. `"seat": { .. }` changes a seat, `"seat": false` takes it away. A sofa, bench or bed holds several and is lain on. A bed's line starts at its pillows.
 - A chair drawn from the side seats you the way it faces: `DECO_SEAT_FACES` in `public/js/deco-seats.js`.
 
+## A home players can buy
+
+`interior.mjs` makes the empty home behind the doors of a street of homes for sale (`public/js/quarter.js`, a quarter of `kind: 'model'`; each block names its `layout`). It is the model home's own street less its furniture, written by `build.mjs` to `public/assets/home-interiors/`. Three parts of the layout are for it:
+
+- `loose`: the pieces among `decos` that are furniture too (the sofa in the measured house), taken out with `furniture`.
+- `home`: `rooms` (one floor height each, 6 px off the walk line at most, so a sloping floor is several that touch; `walls` where a picture may hang, never over a door or glass; `ceiling` where a lamp may; `outdoors`), `gardens` (the spots, each with its own x; `y` only for a bed drawn off the walk line; `tall` where a tree has sky over it), `pen` (flat ground) and `night` where the model home's row has none.
+- `inRow`: its yard's `sign` and where you `arrive`, for when the home stands in a row (`opens` in `js/model-home.js`).
+
+`tests/model-home-interior.test.js` checks all of it. The streets that wait to open are in `WAITING_QUARTERS`; `node tools/build-rebuilt-rooms.mjs --waiting=<folder>` writes them, and everything that changes on the day they open, outside the game (`tools/waiting-streets.mjs`; its `routeWaiting(page)` plays them in Chrome). To open them: move the entry into `QUARTERS`, set `QUARTER_ENDS_OPEN` to true, run `tools/build-rebuilt-rooms.mjs`, then the builders under "After adding one" and `tools/build-realtime-quarters.mjs`. Tests that hold a quarter street to one signpost change with it.
+
 ## Look at it
 
     node tools/model-home/shots.mjs <layout> --out <folder> [--rooms] [--ends] [--seats] [--play] [--ref <picture.png>]

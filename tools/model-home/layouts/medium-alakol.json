@@ -33,6 +33,23 @@
     "mainDown": {"x": 2983.7, "b": 409.8, "w": 131.3, "h": 209.0, "sprite": "door_asset_alakol_stairs_down_1", "floor": "main", "to": "yardUp"},
     "yardUp": {"x": 2984.0, "b": 891.9, "w": 132.2, "h": 209.0, "sprite": "door_asset_alakol_stairs_up_1", "floor": "yard", "to": "mainDown"}
   },
+  "loose": ["deco_alakol_sofa", "deco_cubes_case", "placeholder_trophycase", "placeholder_storage"],
+  "inRow": {"sign": {"x": 1120, "b": 935, "w": 150, "h": 200}, "arrive": {"x": 1130, "y": 935}},
+  "home": {
+    "rooms": [
+      {"id": "balcony", "label": "Balcony", "l": 1900, "r": 2230, "ceil": 111, "floor": 469, "walls": [], "ceiling": false, "outdoors": false},
+      {"id": "living_room", "label": "Living Room", "l": 2230, "r": 2830, "ceil": 111, "floor": 465, "walls": [], "ceiling": true, "outdoors": false},
+      {"id": "back_rooms", "label": "Back Rooms", "l": 2830, "r": 3800, "ceil": 111, "floor": 459, "walls": [[2836, 2912], [3056, 3146], [3160, 3480], [3494, 3550]], "ceiling": true, "outdoors": false}
+    ],
+    "gardens": [
+      {"id": "yard_1", "x": 1660, "plots": [4, 2], "kind": "yard", "tall": false},
+      {"id": "yard_2", "x": 1275, "plots": [5, 3], "kind": "yard", "tall": true},
+      {"id": "yard_3", "x": 2110, "plots": [4, 2], "kind": "yard", "tall": false},
+      {"id": "yard_4", "x": 2560, "plots": [4, 2], "kind": "yard", "tall": false}
+    ],
+    "pen": {"l": 30, "r": 520, "y": 952},
+    "night": [[2466, 111, 4000, 111, 4000, 529, 2145, 529, 2427, 341, 2466, 341]]
+  },
   "rooms": {
     "living-room": [1740, 50, 3990, 620],
     "sofa": [2180, 120, 3080, 520],

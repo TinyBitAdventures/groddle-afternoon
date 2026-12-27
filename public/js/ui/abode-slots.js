@@ -5,19 +5,22 @@
  * A Second Key (+1, 25,000 currants, level 25) and Master of Many Doors (+2, 75,000 currants, level 35, after the
  * first). The rules and the sale are features/quarter-feature.js's and the site's (src/Quarter.php); this module
  * only draws them:
- *  - abodeRows: one row for each abode of a kind you hold two or more of (one of a kind keeps its own row, as before),
- *    each with Teleport and Sell (the sale is asked at the abode's door, so its checks are the door's own).
+ *  - abodeRows: one row for each abode of a kind you hold two or more of (one of a kind keeps its own row, as before;
+ *    a model home has its row here from the first), each with Teleport and Sell (the sale is asked at the abode's door, so its checks are the door's own).
  *  - abodeDeedModel: the base slots, what is held and the two deeds, each unlocked, ready to buy, short of
  *    currants, or locked with what it still needs.
  *  - abodeSlotsHtml: the fold under the places list.
  * Pure: no DOM, no engine.
  */
 
-export const ABODE_KINDS = Object.freeze(['lot', 'apartment', 'treehouse']);
+export const ABODE_KINDS = Object.freeze(['lot', 'apartment', 'treehouse', 'model']);
+/** The kinds that are a slot of their own: a model home stands in the Quarter lot's (js/quarter.js homeSlot). */
+export const ABODE_SLOT_KINDS = Object.freeze(['lot', 'apartment', 'treehouse']);
 
 export const ABODE_TEXT = Object.freeze({
-  kind: Object.freeze({ lot: 'Quarter lot', apartment: 'Apartment', treehouse: 'Treehouse' }),
-  kinds: Object.freeze({ lot: 'Quarter lots', apartment: 'Apartments', treehouse: 'Treehouses' }),
+  kind: Object.freeze({ lot: 'Quarter lot', apartment: 'Apartment', treehouse: 'Treehouse', model: 'Model home' }),
+  lotOrModel: 'Quarter lot or model home',
+  kinds: Object.freeze({ lot: 'Quarter lots', apartment: 'Apartments', treehouse: 'Treehouses', model: 'Model homes' }),
   extraOf: (kind, i, n) => `${ABODE_TEXT.kind[kind] || 'Abode'} ${i} of ${n}`,
   go: 'Teleport',
   goTip: (label) => `Teleport to the door of ${label}`,
@@ -54,7 +57,7 @@ export function abodeId(h) {
 }
 
 /**
- * The rows for kinds held twice or more (`holdings`: { kind, street, lot, label, paid }), in kind order and each
+ * The rows for kinds held twice or more, and for every model home (`holdings`: { kind, street, lot, label, paid }), in kind order and each
  * kind by its label, numbered "Apartment 1 of 2". `here`: the abode you stand in ({ kind, street, lot } or for a
  * treehouse { kind, street, label }, which has no lot), marked `here` and given no Teleport.
  */
@@ -63,7 +66,7 @@ export function abodeRows(holdings = [], here = null) {
   const rows = [];
   for (const kind of ABODE_KINDS) {
     const mine = list.filter((h) => h.kind === kind).sort((a, b) => String(a.label).localeCompare(String(b.label), 'en', { numeric: true }));
-    if (mine.length < 2) continue;
+    if (mine.length < (kind === 'model' ? 1 : 2)) continue;
     mine.forEach((h, i) => {
       const isHere = Boolean(here) && here.kind === kind && sameBody(here.street, h.street)
         && (here.lot ? Number(here.lot) === Number(h.lot) : !here.label || here.label === h.label);
@@ -73,7 +76,7 @@ export function abodeRows(holdings = [], here = null) {
         street: h.street,
         lot: Number(h.lot),
         label: String(h.label || ''),
-        sub: ABODE_TEXT.extraOf(kind, i + 1, mine.length),
+        sub: mine.length > 1 ? ABODE_TEXT.extraOf(kind, i + 1, mine.length) : ABODE_TEXT.kind[kind],
         paid: Math.max(0, Math.floor(Number(h.paid) || 0)),
         here: isHere,
         // R99: its own room, and so its own door setting (js/home-rooms.js placeName).
@@ -92,9 +95,10 @@ export function multiKinds(rows = []) {
 /**
  * The slot fold's model from quarter-feature getAbodeSlots (`slots`: counts, bonusUnlocked, bonusUsed,
  * bonusRemaining, totalHeld, totalCapacity, tiers [{ tier, unlocked }]) and the deeds (`deeds`: ABODE_DEED_TIERS),
- * with what the player has: `completed` quest ids, `level`, `currants`.
+ * with what the player has: `completed` quest ids, `level`, `currants`, and `models`, how many model homes stand in the
+ * Quarter lot's slot (its chip then says so).
  */
-export function abodeDeedModel(slots, deeds = [], { completed = [], level = 1, currants = 0 } = {}) {
+export function abodeDeedModel(slots, deeds = [], { completed = [], level = 1, currants = 0, models = 0 } = {}) {
   const s = slots || {};
   const counts = { lot: 0, apartment: 0, treehouse: 0, ...(s.counts || {}) };
   const unlockedTiers = new Set((s.tiers || []).filter((t) => t?.unlocked).map((t) => Number(t.tier)));
@@ -117,6 +121,7 @@ export function abodeDeedModel(slots, deeds = [], { completed = [], level = 1, c
   const totalHeld = Number(s.totalHeld) || counts.lot + counts.apartment + counts.treehouse;
   return {
     counts,
+    models: Math.max(0, Math.floor(Number(models) || 0)),
     base: { lot: 1, apartment: 1, treehouse: 1, ...(s.base || {}) },
     totalHeld,
     totalCapacity: Number(s.totalCapacity) || 3,
@@ -151,7 +156,7 @@ export function abodeSlotsHtml(m, { open = m?.open } = {}) {
     const n = m.counts[kind] || 0;
     const base = m.base[kind] || 1;
     const extra = Math.max(0, n - base);
-    return `<li class="abode-kind${n ? ' is-held' : ''}" data-abode-kind="${kind}"><span>${esc(ABODE_TEXT.kind[kind])}</span><b>${n}/${base}${extra ? ` <small>+${extra}</small>` : ''}</b></li>`;
+    return `<li class="abode-kind${n ? ' is-held' : ''}" data-abode-kind="${kind}"><span>${esc(kind === 'lot' && m.models ? ABODE_TEXT.lotOrModel : ABODE_TEXT.kind[kind])}</span><b>${n}/${base}${extra ? ` <small>+${extra}</small>` : ''}</b></li>`;
   };
   const card = (c) => {
     const action = c.state === 'ready'
@@ -167,7 +172,7 @@ export function abodeSlotsHtml(m, { open = m?.open } = {}) {
   return `<details class="abode-slots" data-abode-slots${open ? ' open' : ''}>
       <summary><span>${esc(ABODE_TEXT.fold)}</span><span class="abode-slots-count" data-abode-held>${esc(ABODE_TEXT.held(m.totalHeld, m.totalCapacity))}</span></summary>
       <div class="abode-base"><span class="abode-base-head">${esc(ABODE_TEXT.base)} <small>${esc(ABODE_TEXT.baseNote)}</small></span>
-        <ul class="abode-kinds">${ABODE_KINDS.map(kindChip).join('')}</ul></div>
+        <ul class="abode-kinds">${ABODE_SLOT_KINDS.map(kindChip).join('')}</ul></div>
       <ul class="abode-deeds">${m.cards.map(card).join('')}</ul>
       ${m.bonusUnlocked ? `<p class="abode-bonus" data-abode-bonus>${esc(ABODE_TEXT.bonus(m.bonusUsed, m.bonusRemaining))}</p>` : ''}
     </details>`;

@@ -31,7 +31,7 @@ const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
 
 describe('#1123 the words (js/home-sale.js)', () => {
   it('each kind of home names what goes with it', () => {
-    assert.deepEqual(HOME_SALE_KINDS, ['apartment', 'treehouse', 'lot']);
+    assert.deepEqual(HOME_SALE_KINDS, ['apartment', 'treehouse', 'lot', 'model']);
     const apt = homeSaleLines('apartment').join(' ');
     for (const word of ['Furniture tab', 'back within one game day', 'Moving Box', 'balcony', 'seeds', 'imagination', 'walls, floor and ceiling']) assert.ok(apt.includes(word), word);
     const tree = homeSaleLines('treehouse').join(' ');

@@ -150,14 +150,16 @@ describe('I441: the registry', () => {
   it('the thirteen cottages are three short lines of Groddle Meadow\'s card, and stay so wherever in a row you are', () => {
     const names = ['Small', 'Medium', 'Large'].map((z) => `${z} Cottage Model Homes`);
     assert.deepEqual(modelHomeCard({ hubId: '58' }).homes.map((r) => r.name), names);
-    const second = MODEL_HOMES.filter((h) => h.row)[1];
+    const second = MODEL_HOMES.filter((h) => h.row && h.hubId === '58')[1];
     const card = modelHomeCard({ hubId: '58', streetTsid: second.tsid });
     assert.deepEqual(card.homes.map((r) => [r.name, r.go]), names.map((n, i) => [n, i > 0]));
     assert.equal(card.homes[0].text, second.words.here);
   });
 
   it('Alakol has both of the ones Glitch named, the Large and the Medium', () => {
-    assert.deepEqual(modelHomeCard({ hubId: '76' }).homes.map((r) => r.tsid), ['GHV38BSD7G32CMQ', 'GHV3O6D3AG32NTH']);
+    const homes = MODEL_HOMES.filter((h) => h.hubId === '76');
+    assert.deepEqual(homes.map((h) => h.tsid), ['GHV38BSD7G32CMQ', 'GHV3O6D3AG32NTH']);
+    assert.deepEqual(modelHomeCard({ hubId: '76' }).homes.map((r) => r.tsid), homes.filter((h) => leadsRow(h)).map((h) => h.tsid));
   });
 });
 
@@ -405,16 +407,18 @@ for (const home of EVERY_HOME) {
         const row = homeRow(home);
         const next = nextHome(home);
         const out = doorDestination(doorOf(front));
-        assert.equal(out.street, next ? row[row.indexOf(home) + 1].tsid : home.way.tsid);
+        assert.equal(out.street, next ? row[row.indexOf(home) + 1].tsid : home.onward?.tsid || home.way.tsid);
         const [sign] = street.signposts;
         assert.ok(sign.connects.length <= 5, 'a post holds five arms');
         assert.deepEqual(sign.connects.map((c) => `G${c.tsid.slice(1)}`), [home.way.tsid, ...row.filter((h) => h !== home).map((h) => h.tsid)]);
         for (const { street: to, arrive } of [out, ...sign.connects.map((c) => ({ street: `G${c.tsid.slice(1)}`, arrive: c.arrive }))]) {
+          if (to === home.onward?.tsid) continue; // a street of homes for sale (tests/model-quarter.test.js)
           if (to === home.way.tsid) assert.deepEqual(arrive, (({ x, y }) => ({ x, y }))(arrivalInTarget(way, post.x, post.y)));
           else assert.deepEqual(arrive, arriveSpot(readLayout(modelHome(to))));
         }
         const at = arriveSpot(layout);
-        assert.equal(floorOf(settle(at.x, at.y)), layout.doors[front].floor);
+        const landed = floorOf(settle(at.x, at.y));
+        assert.ok(landed === layout.doors[front].floor || landed === 'yard', landed); // the stairs from any floor are checked above
         assert.ok(Math.abs(at.x - layout.sign.x) < 40, 'you come in beside the sign');
         assert.equal(doorAt(street.doors, at.x, at.y), null);
         assert.equal(post.connects.filter((c) => c.tsid === home.source).length, leadsRow(home) ? 1 : 0);
@@ -427,7 +431,7 @@ for (const home of EVERY_HOME) {
       assert.equal(arm.length, 1);
       assert.equal(arm[0].label, home.row || home.label);
       assert.ok(post.connects.length <= 5, 'a post holds five arms');
-      assert.equal(floorOf(settle(arm[0].arrive.x, arm[0].arrive.y)), layout.doors[front].floor);
+      if (!home.row) assert.equal(floorOf(settle(arm[0].arrive.x, arm[0].arrive.y)), layout.doors[front].floor);
       if (!home.row) assert.equal(doorAt(street.doors, arm[0].arrive.x, arm[0].arrive.y, DOOR_PAD)?.id, doorId(front));
       // Its road is open to everyone from the start, so nobody is shut in or out.
       const jobs = JSON.parse(readFileSync(join(dir, '../content/street-jobs.json'), 'utf8')).jobs;
@@ -435,6 +439,7 @@ for (const home of EVERY_HOME) {
       if (WAY_OPENS_WITH_ITS_ROAD.has(home.tsid)) assert.equal(read(home.way.tsid).hubId, home.hubId);
       else for (const job of Object.values(jobs).filter((j) => j.kind === 'street' && j.street === home.way.tsid)) assert.ok(exemptForEveryone(job));
       const out = doorDestination(read(homeRow(home).at(-1).tsid).doors.find((d) => d.id === doorId(front)));
+      if (home.onward) return assert.equal(out.street, home.onward.tsid);
       assert.equal(out.street, home.way.tsid);
       const at = arrivalInTarget(way, post.x, post.y);
       assert.ok(at.snapped);

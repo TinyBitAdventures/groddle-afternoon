@@ -17,8 +17,12 @@
  *   (js/ui/enter-primary.js): Keep it has the focus.
  * - #1123 part 2: the question's last line says a rebuy of the same home within one game day puts its
  *   arrangement and settings back (js/home-buyback.js), and what it does not (balcony or yard, Moving Box).
+ * - A model home (own-a-model-home; Austin 2026-12-26: no way back after a mistake, "only a clear red warning naming
+ *   what is lost") costs up to 200,000 and gives back half: its question opens with that warning (homeSaleLost), in
+ *   bold, which a danger card draws red (style.css .quest-dialogue[data-danger] .quest-dialogue-copy b).
  */
 import { GAME_DAY_MS } from './game-day.js?v=7985047b';
+import { homeKindRow } from './home-kinds.js?v=e545624e';
 
 /** #1123 part 2 (js/home-buyback.js HOME_BUYBACK_MS, one game day): a rebuy within four real hours puts the home back. */
 const HOME_BUYBACK_HOURS = GAME_DAY_MS / 3_600_000;
@@ -30,7 +34,19 @@ const currantsText = (n) => Math.max(0, Math.floor(Number(n) || 0)).toLocaleStri
 export const HOME_SALE_ARM_MS = 800;
 
 /** The kinds of home that can be sold. */
-export const HOME_SALE_KINDS = Object.freeze(['apartment', 'treehouse', 'lot']);
+export const HOME_SALE_KINDS = Object.freeze(['apartment', 'treehouse', 'lot', 'model']);
+
+/** PURE: what is gone for good when a home of `kind` is sold, for the red warning; [] where the lines say all of it. `paid` what it cost, `back` what comes back. */
+export function homeSaleLost(kind, { paid = 0, back = 0 } = {}) {
+  if (kind !== 'model') return [];
+  const lost = Math.max(0, Math.floor(Number(paid) || 0) - Math.floor(Number(back) || 0));
+  return [
+    ...(lost > 0 ? [`${currantsText(lost)} of the ${currantsText(paid)} currants you paid.`] : []),
+    'Every garden, Patch and tree you have there, and all the imagination they cost.',
+    'Every key to it that you gave out.',
+    'The home itself: anybody can buy it at once.',
+  ];
+}
 
 /**
  * PURE: what selling a home of `kind` does, one plain line each, in the order a player would worry
@@ -55,6 +71,14 @@ export function homeSaleLines(kind) {
       `Buy this treehouse back within one game day (${HOME_BUYBACK_HOURS} hours) and the furniture still in your Furniture tab goes back where it was, with its walls, floor, style and name as they were. The yard and the Moving Box stay as they are.`,
     ];
   }
+  if (kind === 'model') {
+    return [
+      'Your furniture goes back to your Furniture tab.',
+      'Your things and animals are packed into a Moving Box in your house, with your crops as seeds or a harvest.',
+      `Buy this home again at the full price within one game day (${HOME_BUYBACK_HOURS} hours) and the furniture still in your Furniture tab goes back where it was.`,
+    ];
+  }
+  if (kind !== 'lot') return [];
   return [
     'Its name sign comes down.',
     'If your house shows this lot\'s own house, it goes back to the house you had before.',
@@ -76,25 +100,27 @@ export const HOME_SALE_NO = 'Keep it';
  * PURE: the question's text (js/quest-text.js markup: <br> only): what comes back, then
  * what goes. `label` the home's name ("204 Gregarious Towers"), `back` the currants it brings back.
  */
-export function homeSaleText({ kind, label = '', back = 0 } = {}) {
+export function homeSaleText({ kind, label = '', back = 0, paid = 0 } = {}) {
   const n = Math.max(0, Math.floor(Number(back) || 0));
   // A lot's name is the player's own (#807): no markup of its own reaches the card.
   const name = String(label || 'this home').replace(/[<>]/g, '');
   const head = n > 0 ? `Sell ${name} back for ${currantsText(n)} currants?` : `Give up ${name}? You got it free, so nothing comes back.`;
   const lines = homeSaleLines(kind).map((line) => `• ${line}`);
-  return [head, '', ...lines].join('<br>');
+  const lost = homeSaleLost(kind, { paid, back: n });
+  if (!lost.length) return [head, '', ...lines].join('<br>');
+  return [head, '', '<b>You lose, and it can\'t be undone:</b>', ...lost.map((line) => `<b>• ${line}</b>`), '', 'What you keep:', ...lines].join('<br>');
 }
 
 /**
  * The options for engine.scriptedDialogue (game.js openScriptedQuestDialogue `danger`) that ask before
  * a home is sold; `onYes` sells it.
  */
-export function homeSaleDialog({ kind, label, back, title, onYes }) {
+export function homeSaleDialog({ kind, label, back, paid = 0, title, onYes }) {
   const yes = homeSaleYes(back);
   return {
-    title: title || (kind === 'apartment' ? 'Sell this apartment?' : kind === 'treehouse' ? 'Sell this treehouse?' : 'Sell this lot?'),
+    title: title || `Sell this ${kind === 'lot' ? 'lot' : homeKindRow(kind)?.noun || 'home'}?`,
     kicker: label,
-    beats: [{ text: homeSaleText({ kind, label, back }), response: yes }],
+    beats: [{ text: homeSaleText({ kind, label, back, paid }), response: yes }],
     cancelable: true,
     primaryLabel: yes,
     cancelLabel: HOME_SALE_NO,

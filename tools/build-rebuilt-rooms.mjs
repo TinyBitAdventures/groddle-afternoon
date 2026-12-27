@@ -22,7 +22,7 @@
  * 1100 block on Whipping Cross Crossing, 1200 block on Herring Bone Hatch, and the QUARTER
  * signpost on Marylpole Mount that leads to each; Mien Evoke Quarter, 1100 block, composed from
  * Mien Evoke (composeBlockBase), and the QUARTER signpost on Mien Evoke; Isalan Interval Quarter's
- * 1100, 1200 and 1300 blocks, composed from Isalan Interval, each block's signpost with an arm to each other block (block.links).
+ * 1100, 1200 and 1300 blocks, composed from Isalan Interval, each block's signpost with an arm to each other block (block.links; tools/quarter-streets.mjs).
  * Also the built Group Halls (public/js/group-hall-street.js, G1312): Archimedes Acres's (job 692,
  * laid on Fanfoot Flare) and Doon Way's (job 697, laid on Verdant Green), each with one signpost
  * back to its lot street (the lot is the way in), and each hall's Community Machine Room behind its
@@ -36,12 +36,16 @@
  *
  *   node tools/build-rebuilt-rooms.mjs          write
  *   node tools/build-rebuilt-rooms.mjs --check  exit 1 if anything is stale
+ *   node tools/build-rebuilt-rooms.mjs --waiting=<dir>  write only the streets that wait (js/quarter.js
+ *                                               WAITING_QUARTERS) and what opens with them, into a folder
+ *                                               outside the game (tools/waiting-streets.mjs)
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildModelHomes } from './model-home/build.mjs';
+import { buildQuarter } from './quarter-streets.mjs';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import {
   ABBASID_JAIL_DOOR,
@@ -134,15 +138,10 @@ import {
 } from '../public/js/practice-streets.js?v=35465121';
 import {
   QUARTERS,
-  QUARTER_PARENT_SIGN_ID,
   apartmentDoorDecos,
   apartmentQuarterField,
-  composeBlockBase,
-  groundYAt,
   quarterIndexEntry,
   quarterLotHousesFrom,
-  quarterSignpost,
-  quarterStreet,
 } from '../public/js/quarter.js?v=16fc30c2';
 import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=bd836a40';
@@ -155,6 +154,13 @@ import {
   aptTreeIndexEntry,
   aptTreeStreets,
 } from '../public/js/apt-tree.js?v=3cc15252';
+
+const waitingDir = process.argv.find((a) => a.startsWith('--waiting='))?.slice('--waiting='.length);
+if (waitingDir !== undefined) {
+  const { writeWaiting } = await import('./waiting-streets.mjs');
+  console.log(`wrote ${writeWaiting(waitingDir).join(', ')}`);
+  process.exit(0);
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -386,41 +392,11 @@ for (const [tsid, build, row] of [[EZ_COOKIN_TSID, ezCookinStreet, ezCookinIndex
 for (const quarter of QUARTERS) {
   // An apartment quarter's blocks are a tower's floors: tools/build-tower-floors.mjs writes them.
   if (quarter.style === 'apartment') continue;
-  const parent = read(`${quarter.parent}.json`);
-  // Probed just over the parent's floor there (Marylpole Mount's lies near -40, Mien Evoke's near -125).
-  const probe = (x) => (groundYAt(parent.platforms, x) ?? -36) - 4;
-  const signFoot = arrivalInTarget(parent, quarter.parentSignX, probe(quarter.parentSignX));
-  if (!signFoot?.snapped) throw new Error(`no floor under ${quarter.parentLabel}'s QUARTER signpost`);
-  // The way out lands just right of the QUARTER signpost, as a signpost arrival does.
-  const parentArrive = arrivalInTarget(parent, quarter.parentSignX + 90, probe(quarter.parentSignX + 90));
-  if (!parentArrive?.snapped) throw new Error(`no floor beside ${quarter.parentLabel}'s QUARTER signpost`);
-  const arrives = [];
-  const out = { x: parentArrive.x, y: parentArrive.y };
-  const templates = new Map(quarter.blocks.map((block) => [block.tsid, block.compose ? composeBlockBase(read(`${block.compose.base}.json`), block) : read(`${block.template}.json`)]));
-  // A block's arms to its other blocks (block.links): the way from block A lands on block B just right of
-  // B's signpost that leads back to A, as the way in from the parent street does, measured on B as first laid.
-  const first = new Map(quarter.blocks.map((block) => [block.tsid, quarterStreet(templates.get(block.tsid), { parentArrive: out, block })]));
-  const landing = (to, from) => {
-    const room = first.get(to);
-    const sign = room.signposts.find((p) => p.connects.some((c) => c.tsid.slice(1) === from.slice(1))) || room.signposts[0];
-    const at = arrivalInTarget(room, sign.x + 100, sign.y - 4);
-    if (!at?.snapped) throw new Error(`no floor beside ${room.label}'s signpost back to ${from}`);
-    return { x: at.x, y: at.y };
-  };
-  for (const block of quarter.blocks) {
-    const linkArrives = Object.fromEntries((block.links || []).map((to) => [to, landing(to, block.tsid)]));
-    const room = quarterStreet(templates.get(block.tsid), { parentArrive: out, block, linkArrives });
-    const sign = room.signposts[0];
-    const blockArrive = arrivalInTarget(room, sign.x + 100, sign.y - 4);
-    if (!blockArrive?.snapped) throw new Error(`no floor beside ${room.label}'s signpost`);
-    if (room.tsid !== block.tsid) throw new Error('quarter tsid');
+  const { rooms, parent } = buildQuarter(quarter, { read });
+  for (const room of rooms) {
     put(`${room.tsid}.json`, `${JSON.stringify(room)}\n`);
     indexRow(room.tsid, quarterIndexEntry(room));
-    arrives.push({ x: blockArrive.x, y: blockArrive.y });
   }
-  const sign = quarterSignpost({ y: signFoot.y + parent.bounds.t, arrives, quarter });
-  parent.signposts = [...parent.signposts.filter((p) => p.id !== QUARTER_PARENT_SIGN_ID), sign];
-  parent.stats.signpostCount = parent.signposts.length;
   put(`${quarter.parent}.json`, `${JSON.stringify(parent)}\n`);
 }
 

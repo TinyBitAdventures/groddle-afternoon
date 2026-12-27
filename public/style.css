@@ -19054,6 +19054,8 @@ body.is-booting .touch-controls { display: none; }
 }
 .quest-dialogue[data-danger] .quest-dialogue-actions button { margin: 0; }
 .quest-dialogue[data-danger] .quest-dialogue-copy { text-align: left; font-size: var(--fs-sm); line-height: var(--lh-snug); }
+/* What a sale loses for good (js/home-sale.js homeSaleLost): the bold of a danger card is its red warning. */
+.quest-dialogue[data-danger] .quest-dialogue-copy b { color: var(--c-red-49); }
 /* A phone: the whole question and both buttons in view, no scrolling to find Keep it. */
 @media (max-width: 560px) {
   .quest-dialogue[data-danger] .quest-dialogue-copy { font-size: var(--fs-xs); }

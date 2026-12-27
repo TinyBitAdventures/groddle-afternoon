@@ -37,6 +37,28 @@
     "mainDown": {"x": 3299.8, "b": 854.5, "w": 131.5, "h": 208.5, "sprite": "door_asset_alakol_stairs_down_1", "floor": "main", "to": "yardUp"},
     "yardUp": {"x": 3317.0, "b": 1292.5, "w": 132.0, "h": 208.5, "sprite": "door_asset_alakol_stairs_up_1", "floor": "yard", "to": "mainDown"}
   },
+  "loose": ["deco_alakol_sofa", "deco_ottoman_1", "deco_willow_1", "deco_lawn_chair_1", "deco_lawn_table_1", "deco_book_stand", "deco_splatter_diptych"],
+  "inRow": {"sign": {"x": 1190, "b": 1262, "w": 150, "h": 200}, "arrive": {"x": 1200, "y": 1259}},
+  "home": {
+    "rooms": [
+      {"id": "balcony", "label": "Balcony", "l": 2030, "r": 2214, "ceil": 558, "floor": 912, "walls": [], "ceiling": false, "outdoors": false},
+      {"id": "living_room", "label": "Living Room", "l": 2214, "r": 3160, "ceil": 558, "floor": 912, "walls": [], "ceiling": true, "outdoors": false},
+      {"id": "back_rooms", "label": "Back Rooms", "l": 3160, "r": 4380, "ceil": 558, "floor": 912, "walls": [[3166, 3228], [3374, 3476], [3490, 3814], [3830, 3890], [4038, 4100]], "ceiling": true, "outdoors": false},
+      {"id": "roof_garden", "label": "Roof Garden", "l": 2096, "r": 3100, "ceil": 0, "floor": 446, "walls": [], "ceiling": false, "outdoors": true},
+      {"id": "bedroom_corner", "label": "Bedroom", "l": 3230, "r": 3350, "ceil": 102, "floor": 420, "walls": [], "ceiling": true, "outdoors": false},
+      {"id": "bedroom_window", "label": "Bedroom", "l": 3350, "r": 3470, "ceil": 102, "floor": 413, "walls": [], "ceiling": true, "outdoors": false},
+      {"id": "bedroom", "label": "Bedroom", "l": 3470, "r": 4270, "ceil": 102, "floor": 407, "walls": [[3730, 3792], [3802, 3882], [4028, 4176]], "ceiling": true, "outdoors": false}
+    ],
+    "gardens": [
+      {"id": "yard_1", "x": 1560, "plots": [4, 2], "kind": "yard", "tall": true},
+      {"id": "yard_2", "x": 1195, "plots": [5, 3], "kind": "yard", "tall": true},
+      {"id": "yard_3", "x": 2400, "plots": [4, 2], "kind": "yard", "tall": false},
+      {"id": "yard_4", "x": 2790, "plots": [5, 3], "kind": "yard", "tall": false},
+      {"id": "roof_1", "x": 2370, "y": 408, "plots": [4, 2], "kind": "roof", "tall": true},
+      {"id": "roof_2", "x": 2898, "y": 406, "plots": [4, 2], "kind": "roof", "tall": true}
+    ],
+    "pen": {"l": 30, "r": 665, "y": 1288}
+  },
   "rooms": {
     "living-room": [1850, 540, 4500, 1050],
     "sofa": [2350, 600, 3400, 1000],

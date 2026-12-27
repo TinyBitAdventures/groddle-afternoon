@@ -69,6 +69,7 @@
  */
 
 import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
+import { homeKindRow, isRoomOf } from './home-kinds.js?v=e545624e';
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';
@@ -138,9 +139,24 @@ export const APARTMENT_POL = Object.freeze({ uid: 'apt01', label: 'Apartment 1',
 
 /** pols_sellHouse 126-158: selling back pays Math.floor(cost * 0.8); 4/5 in whole numbers, so no float rounding. */
 export const SELL_BACK = 0.8;
-export function sellBack(paid) {
+/** A Quarter lot has no row in js/home-kinds.js (it has no inside of its own), so its share stands here. */
+const LOT_SELL_BACK = Object.freeze([4, 5]);
+
+/** The share of what was paid that giving up a home of `kind` ('lot' or a kind of js/home-kinds.js) returns, [top, bottom], or null. PURE. */
+export const sellBackShare = (kind = 'lot') => (kind === 'lot' ? LOT_SELL_BACK : homeKindRow(kind)?.sellBack || null);
+
+/** What selling a home of `kind` that cost `paid` brings back; 0 for a kind nobody sells. PURE. */
+export function sellBack(paid, kind = 'lot') {
+  const share = sellBackShare(kind);
   const p = Math.max(0, Math.floor(Number(paid) || 0));
-  return Math.floor((p * 4) / 5);
+  return share ? Math.floor((p * share[0]) / share[1]) : 0;
+}
+
+/** The share in words: "80%", "half". PURE. */
+export function sellBackWords(kind = 'lot') {
+  const share = sellBackShare(kind);
+  if (!share) return '';
+  return share[0] * 2 === share[1] ? 'half' : `${Math.round((share[0] * 100) / share[1])}%`;
 }
 
 /** A price in words: "4,000". */
@@ -440,12 +456,90 @@ export const QUARTERS = Object.freeze([
   })),
 ]);
 
+/**
+ * The one switch for everything that opens on the day the Alakol Model Homes do (Austin 2026-12-26): the signposts at
+ * the ends of the older quarters' blocks (quarterEnds), the two Alakol model homes as a row (js/model-home.js) and
+ * their two arms off Torpan Cleft's signpost. While it is false every built street is as it was. To open: set it true,
+ * move the entry of WAITING_QUARTERS to the end of QUARTERS' street quarters, and run the builders
+ * (tools/model-home/readme.md, "After adding one").
+ */
+export const QUARTER_ENDS_OPEN = false;
+
+/**
+ * Quarters that are ready and not open (own-a-model-home). Nothing that lists streets reads this: no index row, sign,
+ * map, server or site data names them. Only a look-up by street or by id finds one (blockOf, quarterById), so a page given
+ * their streets (tools/waiting-streets.mjs) runs them. An entry is a QUARTERS entry, with:
+ *   kind    'model' (js/home-kinds.js): each lot is a home of its own to live in, never the front of a home street
+ *   homes   the row of model homes its sign leads to first (js/model-home.js `row`): what the arm says
+ *   blocks  each with its own `pol` and `layout` (the empty home behind its doors, assets/home-interiors/<layout>.json).
+ *           Column 1 holds the large homes and column 2 the medium ones, so a later 1200 is x 1, y 2, and goes between
+ *           the 1100 and the 2100 on the signs by itself (blockOrder)
+ *
+ * Alakol Model Homes (ours; Austin 2026-12-26: "Let's do 4X the price of Glitch"): Glitch's Alakol houses were pol types
+ * of their own (inc_data_pols_prod.js al_l1, al_l2: 50,000, template LIFE3C0NLA32547; al_m1 to al_m3: 30,000, template
+ * LIFE42L6PA32MUJ). The streets are composed as Isalan Interval Quarter's blocks are, and a lot's number is its house's
+ * place along the block in hundredths, as there. The large street has the two houses Glitch sold as Alakol Large, the
+ * medium one its three Alakol Mediums.
+ */
+const ALAKOL_FLAT = Object.freeze({
+  base: 'GCR137T2HK123RR',
+  width: 6000,
+  floorY: -100,
+  cutX: 0,
+  houseSet: 'alakol',
+  drop: Object.freeze(['penaltybox_cell_background', 'penaltybox_platform_left', 'heights_bandaid_2', 'heights_mound_3', 'heights_topper_2', 'heights_topper_stone_1', 'heights_face_rock_2', 'tree_dead_1', 'tree_dead_2']),
+  dropIn: Object.freeze({ middleplus: Object.freeze(['heights_mound_2', 'heights_mound_3', 'heights_bandaid_1', 'heights_bandaid_2', 'crosssection_heights_underside', 'groddle_shadow_spot_1']) }),
+  ground: Object.freeze([]),
+  band: Object.freeze([]),
+});
+export const WAITING_QUARTERS = Object.freeze([
+  Object.freeze({
+    id: 'AM',
+    name: 'Alakol Model Homes',
+    style: 'normal',
+    kind: 'model',
+    parent: 'GCR241CP4Q129I1',
+    parentLabel: 'Torpan Cleft',
+    hubId: '76',
+    hubName: 'Alakol',
+    had: 'Glitch sold the houses of its Alakol home templates in Alakol\'s quarters (inc_data_pols_prod.js al_l1 to al_m3)',
+    homes: 'Model Houses',
+    // On Torpan Cleft's lower floor where it is flat (y -124 to -127 from 2180 to 2440), clear of signpost_1 at 2850.
+    parentSignX: 2300,
+    blocks: Object.freeze([
+      Object.freeze({
+        tsid: 'GQRAM1100BLOCK1',
+        quarter: 'AM',
+        x: 1,
+        y: 1,
+        layout: 'alakol-large',
+        pol: Object.freeze({ uid: 'al_l1', label: 'Alakol Large 01', cost: 50000, price: 200000 }),
+        nums: Object.freeze([16, 38, 62, 84]),
+        lotXs: Object.freeze([-2050, -700, 700, 2050]),
+        compose: Object.freeze({ ...ALAKOL_FLAT, houses: Object.freeze(['door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_1', 'door_asset_alakol_4']) }),
+      }),
+      Object.freeze({
+        tsid: 'GQRAM2100BLOCK1',
+        quarter: 'AM',
+        x: 2,
+        y: 1,
+        layout: 'alakol-medium',
+        pol: Object.freeze({ uid: 'al_m1', label: 'Alakol Medium 01', cost: 30000, price: 120000 }),
+        nums: Object.freeze([12, 25, 37, 50, 63, 75, 88]),
+        lotXs: Object.freeze([-2300, -1530, -765, 0, 765, 1530, 2300]),
+        compose: Object.freeze({ ...ALAKOL_FLAT, houses: Object.freeze(['door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5', 'door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5', 'door_asset_alakol_2']) }),
+      }),
+    ]),
+  }),
+]);
+
 /** Every block of every quarter, in the list's order (the server and site name none). */
 export const QUARTER_BLOCKS = Object.freeze(QUARTERS.flatMap((q) => q.blocks));
+const WAITING_BLOCKS = Object.freeze(WAITING_QUARTERS.flatMap((q) => q.blocks));
 
-/** A quarter by its id, or null. */
+/** A quarter by its id, or null (one that waits too). */
 export function quarterById(id) {
-  return QUARTERS.find((q) => q.id === id) || null;
+  return QUARTERS.find((q) => q.id === id) || WAITING_QUARTERS.find((q) => q.id === id) || null;
 }
 
 /** The quarter a block belongs to. */
@@ -499,6 +593,7 @@ export const QUARTER_TEXT = Object.freeze({
   forSale: 'This location is for sale!', // inc_houses.js:336
   // inc_houses.js:344, the kind named: one Quarter lot and one apartment each (Austin 2026-11-30).
   hasOther: "This location is for sale. You already own a Quarter lot, which you'll need to sell before you can buy a new one.",
+  hasModel: "This location is for sale. Your model home takes the place of a Quarter lot, so you'll need to sell it before you can buy this one.", // ours
   noMoney: (price) => `This location is for sale for ${currantsText(price)} currants (more than you have right now!)`, // inc_houses.js:348
   notEnough: 'Not enough currants!', // inc_pols.js:83 (pols_buyHouse; the site's refusal)
   noHome: 'You need a home street first.', // ours (groddle-afternoon-site Neighbours TEXT_NO_HOME)
@@ -519,7 +614,7 @@ export const QUARTER_TEXT = Object.freeze({
   giveUpVerb: 'Give up this lot', // ours (a lot claimed free: nothing comes back)
   sellVerb: 'Sell this lot', // ours (Glitch's word, inc_houses.js:344)
   // What giving it up brings (pols_sellHouse, factor 0.8): ours.
-  sellTip: (paid) => (paid > 0 ? `Sell it back for ${currantsText(sellBack(paid))} currants, 80% of the ${currantsText(paid)} you paid.` : 'You got it free, so giving it up brings nothing back.'),
+  sellTip: (paid) => (paid > 0 ? `Sell it back for ${currantsText(sellBack(paid))} currants, ${sellBackWords()} of the ${currantsText(paid)} you paid.` : 'You got it free, so giving it up brings nothing back.'),
   sellAsk: (label, paid) => (paid > 0 ? `Sell ${label} back for ${currantsText(sellBack(paid))} currants?` : `Give up ${label}? You got it free, so nothing comes back.`),
   sellYes: (paid) => (paid > 0 ? 'Sell it' : 'Give it up'), // ours
   sellNo: 'Keep it', // ours
@@ -551,11 +646,47 @@ export const APARTMENT_TEXT = Object.freeze({
   friendMark: (whose) => `${whose} apartment`, // ours: #1026, the tower mark over their door, as their Tower is named
 });
 
-/** A street's kind of home (one of each per player, Austin 2026-11-30): 'apartment' on a floor, else 'lot'. */
+/** A model home's words where a lot's differ (own-a-model-home; ours). It is the home itself, bought empty, and gives back half. */
+export const MODEL_TEXT = Object.freeze({
+  taken: 'Someone else has just claimed that home.',
+  hasOther: "This location is for sale. You already own a model home, which you'll need to sell before you can buy a new one.",
+  hasLot: "This location is for sale. A model home takes the place of your Quarter lot, so you'll need to sell your lot before you can buy this one.",
+  // When it is not known which of the two is held.
+  hasEither: "This location is for sale. A model home takes the place of a Quarter lot, and you have one of the two already. You'll need to sell it before you can buy this one.",
+  none: "You don't have a model home here.",
+  claimed: (label, paid = 0) => `${label} is yours!${paid > 0 ? ` You paid ${currantsText(paid)} currants.` : ''} Its door leads inside.`,
+  claimVerb: 'Buy this home',
+  claimTip: (price) => (price > 0 ? `Purchase location for ${currantsText(price)} currants. Selling it later gives you ${sellBackWords('model')} back.` : 'This location is for sale!'),
+  buyAsk: (price) => [
+    `Buy this home for ${currantsText(price)} currants?`,
+    "It comes empty: every room and the yard are yours to fill. Its look can't be changed. It takes the place of a Quarter lot.",
+    `If you sell it, you get only ${sellBackWords('model')} back: ${currantsText(sellBack(price, 'model'))} currants.`,
+  ].join('<br><br>'),
+  giveUpVerb: 'Give up this home',
+  sellVerb: 'Sell this home',
+  sellTip: (paid) => (paid > 0 ? `Sell it back for ${currantsText(sellBack(paid, 'model'))} currants, ${sellBackWords('model')} of the ${currantsText(paid)} you paid.` : 'You got it free, so giving it up brings nothing back.'),
+  sellAsk: (label, paid) => (paid > 0 ? `Sell ${label} back for ${currantsText(sellBack(paid, 'model'))} currants?` : `Give up ${label}? You got it free, so nothing comes back.`),
+});
+
+/**
+ * The kinds the solo slice keeps one of (one of each per player, Austin 2026-11-30). homeKind: a street's kind of home,
+ * 'apartment' on a floor, 'model' on a street of model homes, else 'lot'.
+ */
 export const HOME_KINDS = Object.freeze(['lot', 'apartment']);
 export function homeKind(street) {
-  return isApartmentStreet(street) ? 'apartment' : 'lot';
+  return isApartmentStreet(street) ? 'apartment' : isModelStreet(street) ? 'model' : 'lot';
 }
+
+/** The abode slot a home of `kind` takes: a model home takes the Quarter lot's (js/home-kinds.js `slot`). '' for a kind that takes none. PURE. */
+export const homeSlot = (kind) => (kind === 'lot' ? 'lot' : homeKindRow(kind)?.slot || '');
+
+/** True on a street whose lots are model homes to live in (either tsid prefix). */
+export function isModelStreet(tsid) {
+  return quarterOfStreet(tsid)?.kind === 'model';
+}
+
+/** The empty home behind a model street's doors ('alakol-large': assets/home-interiors/<layout>.json), or ''. */
+export const modelLayoutOf = (tsid) => (isModelStreet(tsid) ? blockOf(tsid).layout : '');
 
 /** True on an apartment floor (either tsid prefix). */
 export function isApartmentStreet(tsid) {
@@ -578,6 +709,8 @@ export function apartmentQuarterAt(tsid) {
  */
 export const SOON_TEXT = Object.freeze({
   refusal: 'This floor is not for sale. Something new is coming soon.', // ours
+  // The brake on a street of lots or model homes (`soon` on its block): sales stop, and whoever lives there stays. Ours.
+  street: 'Nothing on this street is for sale right now. Come back later.',
   subtitle: 'Coming soon', // ours
   verb: 'Coming soon', // ours
   lift: 'coming soon', // ours
@@ -595,9 +728,9 @@ export function liftFloorNote(free, { soon = false } = {}) {
   return free ? `${free} for sale` : 'none for sale';
 }
 
-/** The words for a home on `street`: QUARTER_TEXT, with APARTMENT_TEXT's on an apartment floor. */
+/** The words for a home on `street`: QUARTER_TEXT, with APARTMENT_TEXT's on an apartment floor and MODEL_TEXT's on a street of model homes. */
 export function quarterTextFor(street) {
-  return isApartmentStreet(street) ? { ...QUARTER_TEXT, ...APARTMENT_TEXT } : QUARTER_TEXT;
+  return { lot: QUARTER_TEXT, apartment: { ...QUARTER_TEXT, ...APARTMENT_TEXT }, model: { ...QUARTER_TEXT, ...MODEL_TEXT } }[homeKind(street)];
 }
 
 const pad2 = (n) => String(Math.max(0, Math.floor(Number(n) || 0))).padStart(2, '0');
@@ -623,7 +756,7 @@ export const QUARTER_LOTS = Object.freeze(QUARTER_LOT_NUMBERS.map((n) => lotNumb
 /** A block's lot numbers (1205 .. 1295 for the 1200 block; 210 .. 240, 260 .. 290 for an apartment floor 2; explicit spots for single-street Bog Apartments). */
 export function blockLots(block) {
   if (Array.isArray(block?.spots)) return block.spots.map((s) => s.lot);
-  const style = QUARTERS.find((q) => q.id === block?.quarter)?.style || 'normal';
+  const style = quarterOfBlock(block)?.style || 'normal';
   return (block.nums || QUARTER_LOT_NUMBERS).map((n) => lotNumber(n, block.x, block.y, style));
 }
 
@@ -643,7 +776,8 @@ export function isQuarterLot(lot, lots = QUARTER_ALL_LOTS) {
 export function blockOf(tsid) {
   const s = String(tsid || '');
   if (s.length < 2) return null;
-  return QUARTER_BLOCKS.find((b) => b.tsid.slice(1) === s.slice(1)) || null;
+  const is = (b) => b.tsid.slice(1) === s.slice(1);
+  return QUARTER_BLOCKS.find(is) || WAITING_BLOCKS.find(is) || null;
 }
 
 /**
@@ -715,16 +849,17 @@ export function myLotsOnBlock(lots, me) {
 
 /** Base abode slots per kind (I502: 1 Quarter lot + 1 apartment + 1 treehouse). */
 export const ABODE_BASE_SLOTS = Object.freeze({ lot: 1, apartment: 1, treehouse: 1 });
-export const ABODE_ALL_KINDS = Object.freeze(['lot', 'apartment', 'treehouse']);
+export const ABODE_ALL_KINDS = Object.freeze(['lot', 'apartment', 'treehouse', 'model']);
 
 /**
  * PURE (I502): mirrors src/Quarter.php slotSummary. Base slots are 1 lot + 1 apartment + 1 treehouse;
  * every 2nd+ holding of any kind consumes 1 unlocked bonus slot.
  */
 export function abodeSlotSummary(holdings = [], bonusUnlocked = 0, unlockedTiers = null) {
+  // By slot: a model home counts as the lot whose slot it takes (homeSlot).
   const counts = { lot: 0, apartment: 0, treehouse: 0 };
   for (const h of Array.isArray(holdings) ? holdings : []) {
-    const k = typeof h === 'string' ? h : String(h?.kind || 'lot');
+    const k = homeSlot(typeof h === 'string' ? h : String(h?.kind || 'lot'));
     if (Object.hasOwn(counts, k)) counts[k] += 1;
   }
   const bonus = Math.max(0, Math.floor(Number(bonusUnlocked) || 0));
@@ -761,8 +896,11 @@ export function normalizeHoldings(rows) {
   for (const r of rows) {
     const street = typeof r?.street === 'string' ? r.street : '';
     const lot = Number(r?.lot);
-    const kind = ABODE_ALL_KINDS.includes(r?.kind) ? r.kind : homeKind(street);
-    if (!street || !Number.isInteger(lot) || lot <= 0) continue;
+    // A site from before the kinds named none; a kind this page does not know is left out, never read as another.
+    const kind = r?.kind == null ? homeKind(street) : r.kind;
+    if (!street || !Number.isInteger(lot) || lot <= 0 || !ABODE_ALL_KINDS.includes(kind)) continue;
+    // A model home's rooms are numbered from 1: one with no number is no home to go into.
+    if (kind === 'model' && !isRoomOf(kind, r.room)) continue;
     out.push({
       street,
       lot,
@@ -841,8 +979,9 @@ export function judgeClaim({ lots, me, lot, mine = 0, street = null, hasHome = t
   const mineLot = Number(mine && typeof mine === 'object' ? mine.lot : mine) || 0;
   // 1105 on Marylpole Mount Quarter is not 1105 on Mien Evoke Quarter.
   const here = !(mine && typeof mine === 'object' && mine.street && street) || sameTsid(mine.street, street);
-  // One of each kind (Austin 2026-11-30): an apartment held never refuses a Quarter lot, nor the other way round.
-  const otherKind = Boolean(mine && typeof mine === 'object' && mine.street && street) && homeKind(mine.street) !== homeKind(street);
+  // One of each kind (Austin 2026-11-30): an apartment held never refuses a Quarter lot, nor the other way round. A lot
+  // and a model home take one slot, so each refuses the other.
+  const otherKind = Boolean(mine && typeof mine === 'object' && mine.street && street) && homeSlot(homeKind(mine.street)) !== homeSlot(homeKind(street));
   if ((lotOf(lots, me) || (mineLot && !otherKind && !(here && mineLot === lot))) && Number(bonusRemaining) <= 0) return 'have';
   if (Number(currants) < Number(price)) return 'currants';
   if (tutorial) return 'newxp';
@@ -853,15 +992,19 @@ export function judgeClaim({ lots, me, lot, mine = 0, street = null, hasHome = t
 /**
  * The words for a refusal (an apartment's where they differ, on an apartment floor's `street`).
  * 'currants': the familiar's line with the price when it is known (inc_houses.js:348), else the
- * purchase's own "Not enough currants!" (inc_pols.js:83).
+ * purchase's own "Not enough currants!" (inc_pols.js:83). `held`: the kind of home that has the slot, so 'have'
+ * names it (a lot and a model home take one slot).
  */
-export function refusalText(why, street = null, { price = 0 } = {}) {
+export function refusalText(why, street = null, { price = 0, held = '' } = {}) {
   const T = quarterTextFor(street);
   // A floor kept for something new refuses with its own words (the server and site say 'closed' there too).
-  if ((why === 'closed' || why === 'soon') && isSoonFloor(street)) return SOON_TEXT.refusal;
+  if ((why === 'closed' || why === 'soon') && isSoonFloor(street)) return isApartmentStreet(street) ? SOON_TEXT.refusal : SOON_TEXT.street;
+  const have = homeKind(street) === 'model'
+    ? { model: T.hasOther, lot: T.hasLot }[held] || T.hasEither
+    : homeKind(street) === 'lot' && held === 'model' ? T.hasModel : T.hasOther;
   return {
     taken: T.taken,
-    have: T.hasOther,
+    have,
     currants: price > 0 ? T.noMoney(price) : T.notEnough,
     no_home: T.noHome,
     newxp: T.newxp,
@@ -900,9 +1043,12 @@ function normalizeHolding(row) {
 export function normalizeQuarterSlice(slice) {
   const out = { lot: normalizeHolding(null), apartment: normalizeHolding(null) };
   const top = normalizeHolding(slice);
-  if (top.lot) out[homeKind(top.street)] = top;
+  if (top.lot && homeKind(top.street) !== 'model') out[homeKind(top.street)] = top;
   const apt = normalizeHolding(slice?.apartment);
   if (apt.lot && homeKind(apt.street) === 'apartment') out.apartment = apt;
+  // A model home (own-a-model-home) under `model`, with its room's number; left out when none is held.
+  const model = normalizeHolding(slice?.model);
+  if (model.lot && homeKind(model.street) === 'model' && isRoomOf('model', model.room)) out.model = model;
   return out;
 }
 
@@ -910,9 +1056,10 @@ export function normalizeQuarterSlice(slice) {
 export function quarterSliceSave(slice) {
   const lot = slice?.lot?.lot ? slice.lot : null;
   const apt = slice?.apartment?.lot ? slice.apartment : null;
-  if (!lot && !apt) return undefined;
+  const model = slice?.model?.lot ? slice.model : null;
+  if (!lot && !apt && !model) return undefined;
   const one = (h) => ({ street: h.street, lot: h.lot, ...(h.paid > 0 ? { paid: h.paid } : {}), ...(h.room ? { room: h.room } : {}) });
-  return { ...(lot ? one(lot) : {}), ...(apt ? { apartment: one(apt) } : {}) };
+  return { ...(lot ? one(lot) : {}), ...(apt ? { apartment: one(apt) } : {}), ...(model ? { model: one(model) } : {}) };
 }
 
 /* ------------------------------------------------------------------ */
@@ -1094,14 +1241,89 @@ export function apartmentQuarterField(floorTsid) {
 }
 
 /** A block's price as its street JSON carries it: { price, pol } (the pol type cited, QUARTER_POL / APARTMENT_POL). */
-export function quarterPriceField(q) {
-  return q?.pol ? { price: q.pol.price, pol: q.pol.uid } : {};
+export function quarterPriceField(q, block = null) {
+  const pol = block?.pol || q?.pol;
+  return pol ? { price: pol.price, pol: pol.uid } : {};
 }
 
 /** QuarterInfo as a signpost carries it (style, label, cols, rows), for a quarter (Marylpole Mount's by default). */
 export function quarterInfo(q = QUARTERS[0]) {
   const g = quarterGrid(q);
   return { style: g.style, label: g.name, cols: g.cols, rows: g.rows };
+}
+
+/** A quarter's blocks in the order its end signs walk them: down column 1 (1100, 1200), then column 2 (2100, 2200). PURE. */
+export const blockOrder = (q) => [...q.blocks].sort((a, b) => a.x - b.x || a.y - b.y);
+
+/** The block before and the block after one of a quarter, in blockOrder's order (null at the row's ends). PURE. */
+export function quarterEnds(block, q = quarterOfBlock(block)) {
+  const row = blockOrder(q);
+  const i = row.findIndex((b) => b.tsid === block.tsid);
+  return { before: row[i - 1] || null, after: row[i + 1] || null };
+}
+
+/** A block's signposts at its ends where it has none of its own there (QUARTER_BLOCK_SIGN_ID is the one it always had). */
+export const QUARTER_END_SIGN_IDS = Object.freeze({ left: 'signpost_quarter_back', right: 'signpost_quarter_next' });
+/** How far from the street's end an end post stands: halfway between the last house and the end, within these. */
+const END_POST = Object.freeze({ least: 90, most: 250 });
+/** A post this near an end stands at it, so no second one is added there. */
+const AT_END = 600;
+
+/**
+ * Where a block's end signposts stand (`bounds`, its `lots`, the post it has at `signX`, if any): { left, right }, each
+ * the world x of a new post, or null where its own post already stands at that end. PURE.
+ */
+export function endPostXs({ bounds, lots, signX = null }) {
+  const mine = (at) => signX != null && Math.abs(signX - at) <= AT_END;
+  const off = (room) => Math.round(Math.max(END_POST.least, Math.min(END_POST.most, room / 2)));
+  const left = Math.min(...lots.map((l) => l.x - l.w / 2)) - bounds.l;
+  const right = bounds.r - Math.max(...lots.map((l) => l.x + l.w / 2));
+  return { left: mine(bounds.l) ? null : bounds.l + off(left), right: mine(bounds.r) ? null : bounds.r - off(right) };
+}
+
+/**
+ * The signposts that lead on from block to block (ours; Austin 2026-12-26: "streets lead on to each other at their
+ * ends"), as the treehouse blocks' (js/treehouse-quarter.js treehouseBlockSignposts): at the left end the way out and the
+ * way back (the block before; before the first, the quarter's model homes), at the right end the way on and the way out.
+ * An arm names its block by number, for you are in the quarter already. A post the block has at an end keeps its place
+ * and gains the arm it lacks. `posts`: the block's own signposts; `ends`: { homes, arrives: { <block tsid>: { x, y } } }.
+ */
+function withEndSigns(posts, { q, block, template, lots, parentArrive, ends }) {
+  const { before, after } = quarterEnds(block, q);
+  const at = endPostXs({ bounds: template.bounds, lots, signX: block.signX ?? null });
+  const out = () => ({ tsid: `L${q.parent.slice(1)}`, label: q.parentLabel, hub_id: q.hubId, arrive: { ...parentArrive } });
+  const arm = (b) => ({ tsid: `L${b.tsid.slice(1)}`, label: `${b.x}${b.y}00 block`, hub_id: q.hubId, arrive: { ...(ends.arrives?.[b.tsid] || { x: 0, y: 0 }) } });
+  const back = before ? [arm(before)] : ends.homes ? [ends.homes] : [];
+  const on = after ? [arm(after)] : [];
+  const post = (id, x, connects) => {
+    const y = groundYAt(template.platforms, x);
+    if (y == null) throw new Error(`${template.label} has no floor under ${block.tsid}'s ${id}`);
+    return { id, x, y, w: 150, h: 200, connects };
+  };
+  const own = (arms) => { // the block's post stands at this end
+    for (const a of arms) if (!posts[0].connects.some((c) => c.tsid === a.tsid)) posts[0].connects.push(a);
+    return [];
+  };
+  const left = at.left == null ? own(back) : [post(posts.length ? QUARTER_END_SIGN_IDS.left : QUARTER_BLOCK_SIGN_ID, at.left, [out(), ...back])];
+  const right = at.right == null ? own(on) : [post(QUARTER_END_SIGN_IDS.right, at.right, [...on, out()])];
+  return [...posts, ...left, ...right];
+}
+
+/** A model street's words (own-a-model-home): where its art, its houses, its numbers and its price are from. */
+function modelStreetWords({ q, block, template, lots, label }) {
+  const { base, houses } = block.compose;
+  const T = `${template.label}'s sky, layers, filters and decos (${base}, tinyspeck/glitch-locations locations-xml.zip, CC0)`;
+  return {
+    source: `reconstruction: ${label} (ours; not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed as Isalan Interval Quarter's blocks are, from ${T} on one flat floor, its end cave and rock left out, with ${countWord(houses.length)} Alakol house decos (pol_ext_alakol, CC0) as the lots`,
+    why: {
+      street: `Ours. Glitch had no street of model homes for sale: its Alakol houses stood in quarters (${q.had}), whose street templates are lost.`,
+      geometry: `${template.label} (hub ${template.hubId}, ${q.hubName}), as Isalan Interval Quarter's blocks are composed from it, on one flat floor at y ${template.composed.floorY}, ${template.bounds.r - template.bounds.l} px wide as it is.`,
+      lots: `The house decos Glitch sold as ${block.layout.endsWith('large') ? 'Alakol Large 01 and 02' : 'Alakol Medium 01 to 03'}, ${countWord(lots.length)} in a row. Numbers ## are a house's place along the block in hundredths, as Isalan Interval Quarter's are.`,
+      price: `Four times Glitch's (${block.pol.label}: ${currantsText(block.pol.cost)} currants; Austin 2026-12-26). Giving one up brings back ${sellBackWords(q.kind)}.`,
+      name: "generate_label: '<Name>, <x><y>00 block', column 1 the large homes and column 2 the medium ones (ours).",
+      wayOut: `Its left post leads back and to ${q.parentLabel}, its right one on (ours, as the treehouse blocks').`,
+    },
+  };
 }
 
 /**
@@ -1111,9 +1333,10 @@ export function quarterInfo(q = QUARTERS[0]) {
  *   street for a block.compose
  * @param {{ parentArrive: { x: number, y: number }, block?: object, linkArrives?: object }} at where the way
  *   out lands (the parent street's screen space), the block (QUARTER_BLOCKS) and, for each block its
- *   `links` name (by tsid), where that arm lands on it (its screen space; the builder measures them)
+ *   `links` name (by tsid), where that arm lands on it (its screen space; the builder measures them); `ends`
+ *   with the signposts at its ends (withEndSigns; none while QUARTER_ENDS_OPEN is false)
  */
-export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0], linkArrives = {} }) {
+export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0], linkArrives = {}, ends = null }) {
   const q = quarterOfBlock(block) || QUARTERS[0];
   const composed = Boolean(block.compose && template.composed);
   const layers = clone(template.layers);
@@ -1124,8 +1347,8 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
   const n = countWord(houses);
   const again = houses < lots.length ? ` (the first again for the ${countWord(lots.length) === 'ten' ? 'tenth' : `${lots.length}th`})` : '';
   const flat = lots.every((l) => l.y === lots[0].y);
-  const signY = groundYAt(template.platforms, block.signX);
-  if (signY == null) throw new Error(`${template.label} has no floor under the block's signpost`);
+  const signY = block.signX == null ? null : groundYAt(template.platforms, block.signX);
+  if (signY == null && block.signX != null) throw new Error(`${template.label} has no floor under the block's signpost`);
   const first = block === q.blocks[0];
   const W = template.bounds.r - template.bounds.l;
   // A block laid with the Alakol houses (Isalan Interval Quarter's) says so; the meadow blocks' words stay as they were.
@@ -1141,7 +1364,7 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
     return { tsid: `L${to.tsid.slice(1)}`, label: blockLabel(q.name, to.x, to.y), hub_id: q.hubId, arrive: { ...(linkArrives[to.tsid] || { x: 0, y: 0 }) } };
   };
   const links = block.links || [];
-  const signposts = [{
+  const own = block.signX == null ? [] : [{
     id: QUARTER_BLOCK_SIGN_ID,
     x: block.signX,
     y: signY,
@@ -1149,8 +1372,12 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
     h: 200,
     connects: [{ tsid: `L${q.parent.slice(1)}`, label: q.parentLabel, hub_id: q.hubId, arrive: { ...parentArrive } }, ...links.map(linkArm)],
   }];
+  const signposts = ends ? withEndSigns(own, { q, block, template, lots, parentArrive, ends }) : own;
+  const words = q.kind === 'model' ? modelStreetWords({ q, block, template, lots, label }) : null;
   return {
-    source: twin
+    source: words
+      ? words.source
+      : twin
       ? `reconstruction: ${label} (not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed as the ${blockLabel(q.name, q.blocks[0].x, q.blocks[0].y).slice(q.name.length + 2)} is, from ${template.label}'s sky, layers, filters and decos (${block.compose.base}, tinyspeck/glitch-locations locations-xml.zip, CC0) on one flat floor, its end cave and rock left out, ${wide}, with ${n} Alakol house decos (pol_ext_alakol, CC0) as the lots`
       : alakol
       ? `reconstruction: ${label} (not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed from ${template.label}'s sky, layers, filters and decos (${block.compose.base}, tinyspeck/glitch-locations locations-xml.zip, CC0) on one flat floor, its end cave and rock left out, ${wide}, with ${n} Alakol house decos (pol_ext_alakol, CC0) as the lots`
@@ -1168,7 +1395,7 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
     platforms,
     layers,
     signposts,
-    quarter: { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...quarterPriceField(q), lots },
+    quarter: { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...(q.kind ? { kind: q.kind, layout: block.layout } : {}), ...quarterPriceField(q, block), ...(block.soon ? { soon: true } : {}), lots },
     stats: {
       platformCount: platforms.length,
       layerCount: layers.length,
@@ -1178,7 +1405,7 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
       ladderCount: 0,
       barrierCount: 0,
     },
-    why: {
+    why: words ? words.why : {
       street: composed
         ? `groups/quarter.js and locations/quarter.js: quarter blocks were cloned from templates at run time; none was archived, and ${q.hubName}'s quarter templates (inc_data_pols_prod.js) are among the 54 of 55 lost.`
         : 'groups/quarter.js and locations/quarter.js: quarter blocks were cloned from templates at run time; none was archived, and 54 of the 55 templates are lost.',
@@ -1197,6 +1424,7 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
       name: `generate_label: '<Name> Quarter, <x><y>00 block'. ${q.had}; this is the grid's ${first ? 'first block' : `block at column ${block.x}, row ${block.y}`}.`,
       wayOut: `get_exit_position: every signpost on a block leads to the quarter exit, here ${q.parentLabel} beside its QUARTER signpost.`,
       ...(links.length ? { otherBlocks: `locations/quarter.js set_quarter_signposts 58-87: every signpost on a block was a quarter signpost, the way to the quarter's other blocks; here an arm on the block's signpost to ${links.map((t) => linkArm(t).label).join(', ')}.` } : {}),
+      ...(ends ? { ends: "Ours: a signpost at each end that had none, on to the quarter's next block and back, and out (Austin 2026-12-26), as the treehouse blocks' are." } : {}),
     },
   };
 }
@@ -1205,9 +1433,10 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
  * A quarter's QUARTER signpost on its parent street (Marylpole Mount's by default): one connect per
  * block, in the list's order (the board opens the grid of blocks, LocationSelectorDialog.as
  * showQuarters: a button per block, laid out by its column and row). `arrives[i]` is where block
- * i's arrival lands (its screen space).
+ * i's arrival lands (its screen space). `homes`: the arm to the quarter's model homes (tools/model-home/street.mjs
+ * wayArm), first on the menu; it is no block, so the menu says its whole name.
  */
-export function quarterSignpost({ y, arrives, quarter = QUARTERS[0] }) {
+export function quarterSignpost({ y, arrives, quarter = QUARTERS[0], homes = null }) {
   return {
     id: QUARTER_PARENT_SIGN_ID,
     x: quarter.parentSignX,
@@ -1215,14 +1444,14 @@ export function quarterSignpost({ y, arrives, quarter = QUARTERS[0] }) {
     w: 150,
     h: 200,
     quarter: quarterInfo(quarter),
-    connects: quarter.blocks.map((b, i) => ({ tsid: `L${b.tsid.slice(1)}`, label: blockLabel(quarter.name, b.x, b.y), hub_id: quarter.hubId, arrive: { ...arrives[i] } })),
+    connects: [...(homes ? [homes] : []), ...quarter.blocks.map((b, i) => ({ tsid: `L${b.tsid.slice(1)}`, label: blockLabel(quarter.name, b.x, b.y), hub_id: quarter.hubId, arrive: { ...arrives[i] } }))],
   };
 }
 
 /**
  * LocationSelectorDialog.as showQuarters: a block's button reads the number from its label
  * ("Marylpole Mount Quarter, 1200 block" -> "1200 block"), at the block's column and row.
- * Null for a connect that is no block.
+ * Null for a connect that is no block (a quarter's Model Houses).
  */
 export function blockChoice(connect) {
   const block = blockOf(connect?.tsid);
@@ -1246,7 +1475,7 @@ export function lotArrival(street, lot) {
  */
 export function homeArm(held) {
   const h = normalizeHeld(held);
-  if (!h || isApartmentStreet(h.street)) return null;
+  if (!h || homeKind(h.street) !== 'lot') return null;
   return { label: lotName(h.lot, h.street), tsid: h.street, lot: h.lot };
 }
 
@@ -1281,7 +1510,8 @@ export const quarterIndexEntry = (street) => ({
  */
 export function lotHouseOf(street, lot) {
   const block = blockOf(street);
-  if (!block || isApartmentStreet(block.tsid)) return '';
+  // A model home's look is the street's own, and never a house style to pick.
+  if (!block || homeKind(block.tsid) !== 'lot') return '';
   return QUARTER_LOT_HOUSES[block.tsid]?.[String(lot)] || '';
 }
 
@@ -1295,7 +1525,7 @@ export function lotHouseLabel(street, lot) {
 export function quarterLotHousesFrom(streets) {
   const out = {};
   for (const b of QUARTER_BLOCKS) {
-    if (isApartmentStreet(b.tsid)) continue;
+    if (homeKind(b.tsid) !== 'lot') continue;
     const s = streets[b.tsid];
     if (!s?.quarter?.lots) continue;
     out[b.tsid] = Object.fromEntries(s.quarter.lots.map((l) => [String(l.lot), l.sprite]));

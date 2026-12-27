@@ -13,8 +13,8 @@
  *   changes only the address (online the row in src/Quarter.php, its `move`; solo the slice).
  * - Only between homes of one kind and one shape (homeShape), where every piece stands as it stood: a tower's
  *   apartment to any tower's, a Bottletree building's to any other, a hanging treehouse to a hanging one, a
- *   Ground one to a Ground one, a Quarter lot to any Quarter lot.
- * - It costs the new price, less 80% of what the old one cost, and MOVING_FEE for the move itself (Austin 2026-12-22:
+ *   Ground one to a Ground one, a Quarter lot to any Quarter lot. Never a model home (canMove).
+ * - It costs the new price, less what selling the old one brings back (js/quarter.js sellBack: 80%), and MOVING_FEE for the move itself (Austin 2026-12-22:
  *   "increase the price to also cover moving costs", then 1,000): a little more than selling and buying, which packs everything up.
  *
  * PURE: no Pixi, no DOM. The site judges the same (Quarter::shapeOf, Quarter::move).
@@ -23,7 +23,7 @@ import { homeKind, isSoonFloor, lotHouseOf, sellBack } from './quarter.js?v=16fc
 import { isGroundTreehouse, isTreehouseBlock, treehouseLot } from './treehouse.js?v=2073ab2a';
 import { isBogApartmentStreet } from './bog-apartments.js?v=6451e660';
 
-/** The kind of the home behind a block street: 'lot' | 'apartment' | 'treehouse'. */
+/** The kind of the home behind a block street: 'lot' | 'apartment' | 'treehouse' | 'model'. */
 export function moveKind(street) {
   return isTreehouseBlock(street) ? 'treehouse' : homeKind(street);
 }
@@ -35,20 +35,25 @@ export function homeShape(street, lot) {
     const style = treehouseLot(street, lot)?.style;
     return style ? (isGroundTreehouse(style) ? 'treehouse-ground' : 'treehouse-hanging') : '';
   }
+  if (kind === 'model') return ''; // never moved into or out of (canMove)
   if (kind === 'apartment') return isBogApartmentStreet(street) ? 'apartment-bog' : 'apartment-tower';
   return 'lot';
 }
 
+/** Whether a home of `kind` can be moved from or to. Not a model home: it is sold, and another bought (own-a-model-home; Quarter.php refuses it too). */
+export const canMove = (kind) => ['lot', 'apartment', 'treehouse'].includes(kind);
+
 /** What the move itself costs, whatever the homes (ours, Austin 2026-12-22; Quarter.php MOVING_FEE is the same). */
 export const MOVING_FEE = 1000;
 
-/** What a move costs: the new home's price and MOVING_FEE, less what the old one sells for. Below 0: currants come back. */
+/** What a move costs: the new home's price and MOVING_FEE, less what the old one sells for (a kind that moves sells for a lot's share). Below 0: currants come back. */
 export function moveCost(price, paid) {
   return Math.max(0, Math.floor(Number(price) || 0)) + MOVING_FEE - sellBack(Math.max(0, Math.floor(Number(paid) || 0)));
 }
 
-/** Why `from` ({ street, lot, paid }) can't move to the free lot `to` ({ street, lot, price }), or null: 'closed' | 'shape' | 'currants'. */
+/** Why `from` ({ street, lot, paid }) can't move to the free lot `to` ({ street, lot, price }), or null: 'model' | 'closed' | 'shape' | 'currants'. */
 export function moveWhy({ from, to, currants = 0 }) {
+  if (!canMove(moveKind(to.street)) || !canMove(moveKind(from.street))) return 'model';
   if (isSoonFloor(to.street)) return 'closed';
   const shape = homeShape(to.street, to.lot);
   if (!shape || shape !== homeShape(from.street, from.lot)) return 'shape';
@@ -66,6 +71,7 @@ export const MOVE_TEXT = Object.freeze({
   yes: 'Move here',
   no: 'Stay where I am',
   shape: "The rooms there are a different shape, so your things couldn't stay where they are.", // Quarter.php TEXT_SHAPE
+  model: "You can't move into or out of a model home. Sell the one you have and buy the other.",
   currants: (cost) => `Moving here costs ${n(cost)} currants (more than you have right now!)`,
   done: (from, to, cost) => `You moved from ${from} to ${to}. Everything is just as you left it.${cost > 0 ? ` It cost ${n(cost)} currants.` : cost < 0 ? ` You got ${n(cost)} currants back.` : ''}`,
 });
