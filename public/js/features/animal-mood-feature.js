@@ -312,10 +312,10 @@ function isRooked(target, engine) {
 }
 
 function livePiggies(engine) {
-  // I378: someone else's released Piggy on a Quarter block (quarter-pets-mp-feature) is its owner's: its
-  // hunger and mood are theirs, so this page's copy never walks to food or sulks.
+  // I378 & #1909: someone else's released Piggy on a Quarter block (quarter-pets-mp-feature) or a visited
+  // home's Piggy (yard-verbs-mp-feature) belongs to its owner: never tick hunger/mood locally on a visitor.
   return (engine.interactables || []).filter((t) => t?.classId === 'npc_piggy'
-    && t.state && t.sprite && !t.sprite.destroyed && t.sprite.visible !== false && !t.featureId && !t.quarterPet);
+    && t.state && t.sprite && !t.sprite.destroyed && t.sprite.visible !== false && !t.featureId && !t.quarterPet && !t.yardVisit);
 }
 
 function recordFor(target) {
@@ -338,7 +338,7 @@ function homeOf(target) {
 }
 
 function isExtra(target) {
-  return Boolean(target?.husbandryAnimal);
+  return Boolean(target?.husbandryAnimal || target?.yardVisit);
 }
 
 /**
@@ -894,9 +894,8 @@ function crowdActive(engine) {
 
 /** countItemClass: the live animals of a class on this street (leaving ones count until they are gone). */
 function crowdAnimals(engine, classId) {
-  // I378: someone else's released animals on a Quarter block neither count toward nor feel a crowd here
-  // (ours: their owner's page keeps their mood), so a neighbour's herd never sends yours away.
-  return (engine.interactables || []).filter((t) => t?.classId === classId && !t.featureId && !t.quarterPet && t.state
+  // I378 & #1909: someone else's released animals on a Quarter block or visited home neither count toward nor feel a crowd here.
+  return (engine.interactables || []).filter((t) => t?.classId === classId && !t.featureId && !t.quarterPet && !t.yardVisit && t.state
     && t.sprite && !t.sprite.destroyed && t.sprite.visible !== false && !t._crowdGone);
 }
 

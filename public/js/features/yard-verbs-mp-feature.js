@@ -592,7 +592,7 @@ function createSession(engine, client) {
     const rock = visitorRock(row);
     const root = new PIXI.Container();
     root.x = x;
-    root.y = groundY();
+    root.y = patchY(x);
     root.zIndex = itemZ(def.classTsid, 9.5);
     root.eventMode = 'static';
     root.cursor = 'pointer';
@@ -630,7 +630,8 @@ function createSession(engine, client) {
       const cls = row.key.split(':')[0];
       slot.nodes[row.key] = visitorNode(row, view.mine, dayKey);
       population.resourceNodeClasses.push(row.classTsid);
-      (points[`resource:${cls}`] ||= []).push({ x: at(`node:${row.key}`, row.rx), y: groundY() + row.dy });
+      const nx = at(`node:${row.key}`, row.rx);
+      (points[`resource:${cls}`] ||= []).push({ x: nx, y: patchY(nx) + row.dy });
       visit.nodes.set(row.id, { id: row.id, key: row.key, cls, target: null, node: null, refresh: null, ready: null });
     }
     const shim = Object.create(engine, {
@@ -1417,11 +1418,24 @@ function createSession(engine, client) {
     dropTimer?.unref?.();
   }
 
-  /** MPVISIT: a visitor's swing or harvest on my street: off my rock or node, and one use off its cultivation. */
+  function ownCultFor(place = 'street') {
+    const hs = homesFeature._state?.();
+    if (!hs) return null;
+    if (place === 'street') return hs.cult;
+    if (place === 'yard') return hs.backCult;
+    const [kind, roomStr] = String(place).split(':', 2);
+    const room = roomStr ? Number(roomStr) || 0 : 0;
+    const parts = hs.roomParts?.(kind, room);
+    if (kind === 'apartment') return parts?.bog || parts?.cult || hs.bogCult;
+    if (kind === 'treehouse') return parts?.cult || hs.treeCult;
+    return parts?.cult || null;
+  }
+
+  /** MPVISIT & #1851: a visitor's swing or harvest in my home: off my rock or node, and one use off its cultivation. */
   function applyOwnStock(act, here) {
-    const back = act.back === true;
-    const tsid = back ? BACK_YARD_STREET : YARD_STREET;
-    const cult = back ? homesFeature._state?.().backCult : homesFeature._state?.().cult;
+    const place = act.place || (act.back === true ? 'yard' : 'street');
+    const tsid = placeStreet(place);
+    const cult = ownCultFor(place);
     const world = engine.streetWorld?.(tsid);
     const nodesSlot = engine.streetSlot?.('resource-nodes', tsid) || {};
     if (!nodesSlot.nodes || typeof nodesSlot.nodes !== 'object') nodesSlot.nodes = {};
@@ -1432,7 +1446,10 @@ function createSession(engine, client) {
     if (!changed) return;
     // G778 (#360): a home rock wears once when a swing mines it out (include/mining.js 388-389), as the
     // owner's own (homes-feature wearFromEvent); nodes wear from their harvests (wearFromNodes).
-    if (changed.kind === 'rock' && changed.minedOut && changed.wearItem != null) wearHomeCultivation(engine, changed.wearItem, 1, back ? 'back' : 'street');
+    if (changed.kind === 'rock' && changed.minedOut && changed.wearItem != null) {
+      const wearYard = place === 'yard' ? 'back' : place;
+      wearHomeCultivation(engine, changed.wearItem, 1, wearYard);
+    }
 
     const line = STOCK_TEXT.acted(act.from.name, act.verb, changed.what);
     lastLine = line;
@@ -1571,7 +1588,7 @@ function createSession(engine, client) {
         bindNodes();
         tickStock();
       }
-      const home = onMyStreet() || onMyStreet('yard');
+      const home = Boolean(engine.homeContext?.()?.inHome);
       if ((home && !wasHome) || (!ownAt && engine.started)) loadOwn();
       else if (home && now - ownAt > OWN_FETCH_MS * 4) loadOwn();
       wasHome = home;

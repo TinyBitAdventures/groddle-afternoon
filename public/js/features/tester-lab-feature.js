@@ -287,7 +287,7 @@ const STYLE = `
 .tlab-switch:focus-visible { outline: 3px solid var(--c-blue-81); outline-offset: 3px; border-radius: 10px; }
 .tlab-actions.is-stuck { position: sticky; bottom: -16px; margin: 0 -18px -16px; padding: 10px 18px 14px; background: var(--c-navy-23); }
 @media (max-width: 560px) { .tlab-hud { top: calc(var(--safe-t, 0px) + 84px); } .tlab-actions .tlab-btn { min-height: 44px; } }
-@media (max-width: 520px) { .tlab-card.tlab-feature { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px; } .tlab-feature > img { width: 36px; height: 36px; } .tlab-feature > div { display: contents; } .tlab-feature .tlab-card-row { align-self: center; } .tlab-feature .tlab-switch { grid-column: 3; grid-row: 1; } .tlab-feature p { grid-column: 1 / -1; } }
+@media (max-width: 520px) { .tlab-card.tlab-feature { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px; } .tlab-feature > img { width: 36px; height: 36px; } .tlab-feature > div { display: contents; } .tlab-feature .tlab-card-row { align-self: center; } .tlab-feature .tlab-switch { grid-column: 3; grid-row: 1; } .tlab-feature p, .tlab-feature .tlab-how { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .tlab-switch i, .tlab-switch i::after { transition: none; } }
 
 .tlab-backdrop {

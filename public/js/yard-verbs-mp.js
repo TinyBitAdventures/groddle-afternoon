@@ -454,8 +454,9 @@ export function normalizeYardActs(list) {
     // treehouse ("t:…") or the apartment ("p:…") too, with its `place`; #1820, W148: a tree in either, and its
     // Seedling's pet, too (nothing else is named in them).
     const at = placeOfId(raw.target);
-    const roomTree = raw.kind === 'tree' || (raw.kind === 'plot' && ROOM_PLOT_VERBS.includes(raw.verb));
-    if (typeof raw.target !== 'string' || (isRoomPlace(at.place) && raw.kind !== 'animal' && !roomTree)) continue;
+    const roomAllowed = raw.kind === 'animal' || raw.kind === 'tree' || raw.kind === 'rock' || raw.kind === 'node'
+      || (raw.kind === 'plot' && ROOM_PLOT_VERBS.includes(raw.verb));
+    if (typeof raw.target !== 'string' || (isRoomPlace(at.place) && !roomAllowed)) continue;
     const back = at.place === 'yard';
     const a = at.place !== 'street' ? { ...raw, target: at.id } : raw;
     const okTarget = { animal: isAnimalId, rock: isRockId, node: isNodeId }[a.kind] || isPlotKey;

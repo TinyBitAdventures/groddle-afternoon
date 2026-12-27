@@ -594,6 +594,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     drawHeld();
     // Open at the newest message's first line (a long reply reads from its start); the body is the one scroller.
     globalThis.requestAnimationFrame?.(() => {
+      if (state === 'closed' || view !== 'thread') return;
       const last = msgs.lastElementChild;
       if (!last?.getBoundingClientRect) return;
       body.scrollTop = Math.max(0, body.scrollTop + last.getBoundingClientRect().top - body.getBoundingClientRect().top - 8);
@@ -891,6 +892,8 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     listView.hidden = view !== 'list';
     threadView.hidden = view !== 'thread';
     newView.hidden = view !== 'new';
+    // #1915: body is shared by all three views; reset its scrollTop after unhiding so opening/returning to the list starts at the top.
+    body.scrollTop = 0;
     back.hidden = view === 'list';
     // G925 (#454): Write to us is the list's button; on a report's thread it squeezed the title (Back returns to it).
     newBtn.hidden = view !== 'list';

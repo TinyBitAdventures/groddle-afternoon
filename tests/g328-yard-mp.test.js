@@ -281,6 +281,17 @@ describe('the site decides (src/HomeYard.php)', { skip: skipSite }, () => {
     assert.deepEqual(judge(owner, [], {}, ['gardening_1'], 'tree', 'patch:1', 'harvest'), { pool: 'trant:harvest', took: 5, got: { cherry: 5 } }, 'no more than the tree holds');
     assert.equal(judge(owner, [], { 'harvest:patch:1': 1 }, [], 'tree', 'patch:1', 'harvest').why, 'limit');
     assert.equal(judge(owner, [], {}, [], 'tree', 'patch:1', 'poison').why, 'gone');
+    // #1909: petting + watering an empty living trant regrows fruit in plotNow so the visitor can harvest right away.
+    const emptyTree = structuredClone(owner);
+    emptyTree.world.streets.RH_HOME_EXT.features.patches.plots['patch:1'].tree.state = { maturity: 6, health: 5, fruitCount: 0, fruitCapacity: 12, petted: false, watered: false };
+    assert.equal(judge(emptyTree, [], {}, [], 'tree', 'patch:1', 'harvest').why, 'empty');
+    const tended = [
+      { id: 'yd-0000000000000010', kind: 'tree', target: 'patch:1', verb: 'pet', took: 0, at_ms: now - 2000 },
+      { id: 'yd-0000000000000011', kind: 'tree', target: 'patch:1', verb: 'water', took: 0, at_ms: now - 1000 },
+    ];
+    const harvested = judge(emptyTree, tended, {}, [], 'tree', 'patch:1', 'harvest');
+    assert.equal(harvested.pool, 'trant:harvest');
+    assert.ok(harvested.took >= 1, 'fruit regrew after waiting pet + water');
   });
   it('HOMES2: a Wood Tree harvest is mine once a day, its Planks by maturity; a Seedling takes three pets; a bean goes in a tended Patch only', () => {
     const wood = { ...owner, world: { streets: { RH_HOME_EXT: { features: { patches: { plots: {

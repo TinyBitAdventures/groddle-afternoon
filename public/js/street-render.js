@@ -4201,10 +4201,15 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
     free();
     state.key = key;
     const strips = [];
+    // #1907: some streets (e.g. Thorai Theme GHV12H937T32BDS) keep their walking-plane cliff/ground art
+    // in a street-width T_* "asset middleground" layer behind an empty `middleground`. Treating that
+    // layer as a walking 'band' layer preserves its overhanging cliff art instead of clipping it flat at W.
+    const mgHasArt = plans.some((p) => p.lc.label === 'middleground' && layerArtBoxes(PIXI, p.lc).length > 0);
     for (const p of wanted) {
       const boxes = layerArtBoxes(PIXI, p.lc);
       const lh = p.parallax ? p.lc.parallaxLayer.h : sourceH;
-      const layer = { middleground: p.lc.label === 'middleground', inFront: Boolean(p.lc.inFront), lw: p.lw, lh, boxes };
+      const walkingLayer = p.lc.label === 'middleground' || (!mgHasArt && !p.lc.inFront && p.lw >= W - 1);
+      const layer = { middleground: walkingLayer, inFront: Boolean(p.lc.inFront), lw: p.lw, lh, boxes };
       for (const side of ['left', 'right']) {
         const s = edgeMirrorLayerStrip(layer, side, p[side], { streetW: W, sourceH, bottom: p.bottom, ground });
         if (s) strips.push({ ...s, plan: p, boxes });

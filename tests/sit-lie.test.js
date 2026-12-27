@@ -191,9 +191,23 @@ describe('verbs on home furniture', () => {
     }
   });
 
-  it('a hidden test sofa with no line offers nothing', () => {
-    assert.equal(hasSeat({ classTsid: 'furniture_sofa', upgradeId: '577' }), false);
+  it('a seat with no lines offers nothing; #1881 Lab sofas 577 (including angled ends) and 406 are sittable', () => {
+    assert.equal(hasSeat({ classTsid: 'subway_bench', lines: [] }), false);
     assert.equal(hasSeat({ classTsid: 'furniture_sofa', upgradeId: '' }), true);
+    assert.equal(hasSeat({ classTsid: 'furniture_sofa', upgradeId: '406' }), true);
+    assert.equal(hasSeat({ classTsid: 'furniture_sofa', upgradeId: '577' }), true);
+    const longSofa = { classTsid: 'furniture_sofa', upgradeId: '577', x: 600, y: 620, facingRight: true };
+    const leftEnd = seatFor(longSofa, 'seat_sit', { fromX: 340, facing: 1 });
+    const mid = seatFor(longSofa, 'seat_sit', { fromX: 600, facing: 1 });
+    const rightEnd = seatFor(longSofa, 'seat_sit', { fromX: 860, facing: -1 });
+    assert.ok(leftEnd.x < 414 && leftEnd.y > mid.y, 'left angled end sits forward of flat middle');
+    assert.equal(mid.y, 620 - 73, 'flat middle cushion height');
+    assert.ok(rightEnd.x > 786 && rightEnd.y > mid.y, 'right angled end sits forward of flat middle');
+    assert.equal(leftEnd.y, rightEnd.y, 'left and right angled ends are symmetric');
+    const lie = seatFor(longSofa, 'seat_lie', { fromX: 600, facing: 1 });
+    assert.ok(lie && lie.y === 620 - 73, 'lying down on long sofa lands on the flat middle');
+    const octo = seatFor({ classTsid: 'furniture_sofa', upgradeId: '406', x: 400, y: 620, facingRight: true }, 'seat_sit', { fromX: 400, facing: 1 });
+    assert.equal(octo.y, 620 - 50, 'Octopus Sofa Base 406 is sittable');
   });
 
   it('notices the piece moving, flipping, restyling or going', () => {

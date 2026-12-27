@@ -65,9 +65,9 @@ describe('#1258 the site shows each place\'s animals to whoever stands there (Ho
     assert.deepEqual(apt.animals.map((a) => [a.id, a.homeX]), [['p:a3', 260]]);
   });
 
-  it('ids: an animal in any place, only animals in the apartment (#1820: and trees in the treehouse), one prefix', () => {
-    const got = run(`echo json_encode([Y::validId('animal', 'b:a2'), Y::validId('animal', 't:a1'), Y::validId('animal', 'p:a3'), Y::validId('plot', 't:patch:0'), Y::validId('rock', 'p:rock:0'), Y::validId('animal', 't:b:a1'), Y::validId('animal', 'p:p:a1'), Y::placeOf('t:a1'), Y::placeOf('p:a3'), Y::bare('t:a1'), Y::bare('a1')]);`);
-    assert.deepEqual(got, [true, true, true, true, false, false, false, 'treehouse', 'apartment', 'a1', 'a1']);
+  it('ids: animals, trees, rocks and nodes in room places (#1820, #1851), one prefix only', () => {
+    const got = run(`echo json_encode([Y::validId('animal', 'b:a2'), Y::validId('animal', 't:a1'), Y::validId('animal', 'p:a3'), Y::validId('plot', 't:patch:0'), Y::validId('rock', 'p:rock:0'), Y::validId('node', 'p:node:dirt_pile:0'), Y::validId('animal', 't:b:a1'), Y::validId('animal', 'p:p:a1'), Y::placeOf('t:a1'), Y::placeOf('p:a3'), Y::bare('t:a1'), Y::bare('a1')]);`);
+    assert.deepEqual(got, [true, true, true, true, true, true, false, false, 'treehouse', 'apartment', 'a1', 'a1']);
   });
 
   it('a visitor\'s squeeze in the treehouse is judged on the treehouse\'s Chicken, with the same limits and pool as the street\'s', () => {

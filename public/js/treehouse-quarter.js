@@ -317,7 +317,11 @@ export function quarterFloorLines(parent, quarter = TREEHOUSE_QUARTER) {
   const all = clone(parent.platforms);
   const up = Number(quarter?.floorOnly);
   if (!(up > 0)) return all;
+  const keepIds = new Set(quarter?.keepPlatforms || []);
+  const keepBeforeX = Number(quarter?.keepPlatformsBeforeX);
   return all.filter((p) => {
+    if (keepIds.has(p.id)) return true;
+    if (Number.isFinite(keepBeforeX) && Math.max(p.x1, p.x2) <= keepBeforeX) return true;
     const mx = (p.x1 + p.x2) / 2;
     const floor = floorYAt(all, mx);
     return floor == null || floor - (p.y1 + p.y2) / 2 <= up;

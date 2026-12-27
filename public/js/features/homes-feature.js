@@ -14901,7 +14901,18 @@ function wearItem(engine, id, n = 1, st = activeCult()) {
  */
 /** A use off one of my cultivations (yard 'back': the back yard's, G1018), as my own use wears it. */
 export function wearHomeCultivation(engine, itemId, n = 1, yard = 'street') {
-  const st = yard === 'back' ? backCult : yard === 'tree' ? treeCult : yard === 'bog_cellar' ? bogCult : cult;
+  let st = null;
+  if (yard === 'back' || yard === 'yard') st = backCult;
+  else if (yard === 'tree' || yard === 'treehouse') st = treeCult;
+  else if (yard === 'bog_cellar' || yard === 'apartment') st = bogCult;
+  else if (yard === 'street') st = cult;
+  else if (typeof yard === 'string' && yard.includes(':')) {
+    const [kind, roomStr] = yard.split(':', 2);
+    const parts = homeRoomParts(kind, Number(roomStr) || 0);
+    st = kind === 'apartment' ? (parts?.bog || parts?.cult || null) : (parts?.cult || null);
+  } else {
+    st = cult;
+  }
   if (!st) return null;
   if (!st.items.some((row) => row.id === Number(itemId) && !row.depleted)) return null;
   return wearItem(engine, Number(itemId), n, st);
@@ -15706,6 +15717,9 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
     } else if (opts.live && (p.part === 'rock' || p.part === 'node' || p.part === 'patch')) {
       // MPVISIT: the home street's rocks, nodes and Patches are yard-verbs-mp-feature's, to use on a visit.
       continue;
+    } else if (opts.liveStock && (p.part === 'rock' || p.part === 'node')) {
+      // #1851: room yards (Bog apartment cellar, treehouse yard) hand live rocks and nodes to yard-verbs-mp-feature.
+      continue;
     } else if (p.part === 'rock') {
       shown = rockStill(PIXI, item.endClass);
       shown.x = x;
@@ -16001,7 +16015,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
             const exit = bogApartmentDoorSprite(eng, deps, bogStyle, bogFixtures, { hideSign: v.apartment?.bogHideSign === true });
             eng.entityLayer.addChild(exit);
             eng.entityLayer.addChild(bogApartmentHoleForeground(eng, deps, bogStyle, bogFixtures));
-            const gardens = drawVisitorYard(eng, v.bogCellar, BOG_CELLAR_BED.groundY, 0, { drawn: opts.drawn, plots: v.aptPlots, livePatches: v.aptLive });
+            const gardens = drawVisitorYard(eng, v.bogCellar, BOG_CELLAR_BED.groundY, 0, { drawn: opts.drawn, plots: v.aptPlots, livePatches: v.aptLive, liveStock: v.aptLive });
             return { exit, gardens, pieces, roomX: spec.x0, roomY: spec.y0 };
           },
         };
@@ -16090,7 +16104,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           // Austin 2026-12-07: a visitor sees its garden and Patches and what grows in them, as a house's back yard.
           // #1820: where the site says its Patches are live (Neighbours::livePlots yardLive), they and their trees
           // are yard-verbs-mp-feature's, to tend, drawn once there; a site from before that gets stills.
-          const gardens = drawVisitorYard(eng, v.treeYard, treehouseYard().floorY, 0, { drawn: opts.drawn, plots: v.treePlots, livePatches: view?.homes?.treehouse?.yardLive === true });
+          const gardens = drawVisitorYard(eng, v.treeYard, treehouseYard().floorY, 0, { drawn: opts.drawn, plots: v.treePlots, livePatches: view?.homes?.treehouse?.yardLive === true, liveStock: view?.homes?.treehouse?.yardLive === true });
           return { exit, gate, gardens, pieces, roomX: T.x0 };
         },
       };

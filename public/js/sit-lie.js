@@ -203,7 +203,7 @@ export function verbForPose(classTsid, pose) {
   return verb ? SEAT_VERBS.find((v) => v.verb === verb)?.id || '' : '';
 }
 
-/** True when a placed piece is a seat with a line to sit on (two hidden test sofas have none). */
+/** True when a placed piece is a seat with a line to sit on. */
 export function hasSeat(row) {
   if (!SEAT_CLASSES[row?.classTsid]) return false;
   const own = ownLines(row);

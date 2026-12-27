@@ -697,15 +697,24 @@ export const FURNITURE_BARRIER_PREFIX = 'home-furniture-wall-';
 export const FURNITURE_HEADROOM = 111;
 
 /**
- * #1346: clean geometry overrides for furniture styles whose archived Glitch plats are unfinished
- * test slopes. Floor Hurdle (`furniture_roomdeco:402`, Lab Tier 1) had 3 sloped test lines (one
- * 68.4 px long with slope 9.71 that triggered `isSteepSide` only when jumping right-to-left) and
- * no solid barrier. Replace its plats with a single clean flat one-way top bar so jumping over it
- * from either direction is smooth and you can stand on the bar.
+ * #1346 & #1881: clean geometry overrides for furniture styles whose archived Glitch plats are
+ * unfinished test slopes or missing altogether.
+ * - Floor Hurdle (`furniture_roomdeco:402`, Lab Tier 1): replace sloped test lines with one flat bar.
+ * - Octopus Sofa Base (`furniture_sofa:406`, Lab Tier 1): empty plats in catalog; matches `405` shifted 2 px up.
+ * - Long Sofa Test (`furniture_sofa:577`, Lab Tier 1): empty plats in catalog; 3-segment U-shaped seat
+ *   polyline across the flat middle (`-186..+186`, `y = -73`) and both angled wings (`±186..±264`, `y = -73..-45`).
  */
 export const FURNITURE_PLAT_OVERRIDES = Object.freeze({
   'furniture_roomdeco:402': Object.freeze([
     Object.freeze([-18, -72, 58, -72, 0]),
+  ]),
+  'furniture_sofa:406': Object.freeze([
+    Object.freeze([-88, -50, 88, -50, -1]),
+  ]),
+  'furniture_sofa:577': Object.freeze([
+    Object.freeze([-264, -45, -186, -73, -1]),
+    Object.freeze([-186, -73, 186, -73, -1]),
+    Object.freeze([186, -73, 264, -45, -1]),
   ]),
 });
 

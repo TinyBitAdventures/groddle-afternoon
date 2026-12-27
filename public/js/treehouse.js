@@ -285,6 +285,10 @@ const MORE_QUARTERS = Object.freeze([
       'tree_stack_',
     ]),
     floorOnly: 120,
+    // #1912: keep the parent's left-end cave roof, ceiling and upper ledge platforms (whose rock art stays),
+    // plus the right half of the kept mid-street mound `ground_forest_terrain_plat_02`.
+    keepPlatformsBeforeX: -1700,
+    keepPlatforms: Object.freeze(['plat_1305257586086', 'plat_1305257586085']),
     // The ledges and mounds the kept walk lines run along: they stay ([name, x] in the parent's street file).
     keepDecos: Object.freeze([
       Object.freeze(['heights_mound_2', -1727]),
