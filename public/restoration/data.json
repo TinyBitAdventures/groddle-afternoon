@@ -2871,9 +2871,14 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7743,
+  "commits": 7744,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-27",
+    "kind": "improve",
+    "text": "The sign for the model homes on their way keeps its place, clear of the Wood Tree"
+   },
    {
     "date": "2026-12-27",
     "kind": "new",
@@ -2988,11 +2993,6 @@
     "date": "2026-12-26",
     "kind": "fix",
     "text": "Goods from a letter keep their wear and look, and key-holders move only plain copies"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "The Large Alakol Model Home is furnished"
    }
   ]
  },
