@@ -23,8 +23,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FEAST_BADGES } from '../public/js/pot-luck-feast.js?v=971888be';
-import { NEW_UR_BADGES } from '../public/js/new-ur-party.js?v=05952cd9';
-import { TREE_BADGES } from '../public/js/glitchmas-tree.js?v=ac718de1';
+import { NEW_UR_BADGES } from '../public/js/new-ur-party.js?v=7a936cb6';
+import { TREE_BADGES } from '../public/js/glitchmas-tree.js?v=3054c8c6';
 import { STEWARD_BADGES } from '../public/js/stewards-qualification.js?v=dab891af';
 
 /**

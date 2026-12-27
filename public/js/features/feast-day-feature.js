@@ -25,7 +25,7 @@
 
 import { itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, getItemUseInfo } from '../inventory.js?v=f2b875a0';
-import { parseSeasonDate } from '../seasons.js?v=f56d18d5';
+import { parseSeasonDate } from '../seasons.js?v=5792a38e';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
@@ -45,7 +45,7 @@ import {
   refillDue,
   servingsLeft,
   settleFeastDay,
-} from '../feast-day.js?v=8fac8ba7';
+} from '../feast-day.js?v=a5172757';
 
 export const FEAST_DAY_FEATURE_ID = 'feast-day';
 

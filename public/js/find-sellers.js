@@ -19,7 +19,7 @@
  */
 
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=34e52d25';
+import { possessive } from './neighbours-mp.js?v=2d791104';
 
 export const FIND_SELLERS_TEXT = Object.freeze({
   title: 'Find Sellers', // GetInfoDialog.as 344

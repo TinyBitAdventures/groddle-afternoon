@@ -21,13 +21,13 @@ import {
   LIBRARY_STARTER,
   libraryDoorClearX,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=e525a601';
+} from '../public/js/group-hall-library.js?v=505712c8';
 import {
   HALL_TEXT,
   hallDragSnap,
   hallPiecesAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=aeb558d2';
+} from '../public/js/group-hall-social.js?v=f12b8fe1';
 import {
   INTERIOR,
   PLACED_NORMALLY,
@@ -41,7 +41,7 @@ import {
   restLines,
   restY,
   snapPlacement,
-} from '../public/js/home-decor.js?v=67847eba';
+} from '../public/js/home-decor.js?v=b0ef5d96';
 import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=82f708c8';
 import {
   HALL_BOARD_NOTES_MAX,
@@ -54,7 +54,7 @@ import {
 } from '../public/js/hall-goals.js?v=839dbf8e';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=a4b6cd20';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=2542d52b';
 import {
   CARD_CATALOG_TEXT,
   bookBlurb,
@@ -62,11 +62,11 @@ import {
   matchSnippet,
   searchCardCatalog,
   shelfRowForIndex,
-} from '../public/js/library-card-catalog.js?v=335ed1e8';
+} from '../public/js/library-card-catalog.js?v=83ae7d58';
 import { libraryRows } from '../public/js/group-hall-books.js?v=2781a574';
 import { TESTER_LAB_GUIDE, TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=a980c390';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=c0943967';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=0c617f6c';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=96e7a70f';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=1b8ba31f';
 import { closeNoteView } from '../public/js/note-view.js?v=472c0aa4';
 import { SITE_DIR } from '../tools/repos.mjs';
 
@@ -334,7 +334,7 @@ describe('#1385: the Group Library\'s Card Catalog', () => {
   it('left the Testers\' Lab: no card, no switch, no flag, and no word of a beta', async () => {
     assert.equal(TESTER_LAB_PROTOTYPES.some((p) => /catalog/i.test(`${p.id} ${p.name}`)), false);
     assert.doesNotMatch(JSON.stringify(TESTER_LAB_GUIDE), /Card Catalog/);
-    const rules = await import('../public/js/library-card-catalog.js?v=335ed1e8');
+    const rules = await import('../public/js/library-card-catalog.js?v=83ae7d58');
     for (const name of Object.keys(rules)) assert.doesNotMatch(name, /flag|enabled/i);
     for (const f of ['public/js/library-card-catalog.js', 'public/js/features/hall-library-feature.js', 'public/js/features/tester-lab-feature.js']) {
       assert.doesNotMatch(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /cardCatalogEnabled|cardCatalogFlag|cardCatalogToggle|groddle_lab_card/, f);

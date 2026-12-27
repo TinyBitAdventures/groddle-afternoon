@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { activeSeasons } from '../public/js/seasons.js?v=f56d18d5';
+import { activeSeasons } from '../public/js/seasons.js?v=5792a38e';
 import {
   BULBS,
   BULB_REQ,
@@ -37,7 +37,7 @@ import {
   treeNotices,
   treeScale,
   treeStage,
-} from '../public/js/glitchmas-tree.js?v=ac718de1';
+} from '../public/js/glitchmas-tree.js?v=3054c8c6';
 import {
   contributeItems,
   jobStatus,
@@ -274,8 +274,8 @@ describe('the lights and the notices', () => {
 
 describe('#1405 finished Glitchmas Tree hides project sign and Help with verb', () => {
   it('hides boardSprite/labelBox, unregisters board, falls back hooks.target to look, and removes Help with at stage >= 3 (and restores on QA reset < 3)', async () => {
-    const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=ffd0f3ba');
-    const { glitchmasTreeFeature } = await import('../public/js/features/glitchmas-tree-feature.js?v=8fb4ffc5');
+    const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=25a479bd');
+    const { glitchmasTreeFeature } = await import('../public/js/features/glitchmas-tree-feature.js?v=cdf68865');
     const saved = {};
     for (const k of ['catalog', 'register', 'unregister', 'status', 'percent', 'row', 'open', 'ready']) saved[k] = projectApi[k];
     const savedDoc = globalThis.document;

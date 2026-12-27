@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, crestWarp, doorCrestSpan } from '../public/js/giant-crests.js?v=523aa755';
 import { TESTER_LAB_EXTRA_UPGRADES } from '../public/js/furniture-upgrades.js?v=238f4c2b';
-import { INTERIOR, WALL_FOOT_Y, canFlipPiece, createHomeDecorState, furnitureSize, moveFurniture, normalizeHomeDecorState, pickUpFurniture, snapPlacement, switchRoundCorner, syncSwitchSides } from '../public/js/home-decor.js?v=67847eba';
-import { GIANT_ICON_IDS, createIconState, normalizeVisitIcons, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=5b689e2b';
-import { storageHasContents } from '../public/js/home-storage.js?v=4813826d';
-import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=f9dbd3dd';
+import { INTERIOR, WALL_FOOT_Y, canFlipPiece, createHomeDecorState, furnitureSize, moveFurniture, normalizeHomeDecorState, pickUpFurniture, snapPlacement, switchRoundCorner, syncSwitchSides } from '../public/js/home-decor.js?v=b0ef5d96';
+import { GIANT_ICON_IDS, createIconState, normalizeVisitIcons, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=8f9681c9';
+import { storageHasContents } from '../public/js/home-storage.js?v=b86d8ebe';
+import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=0f20f4ad';
 
 const DECO = 'furniture_walldeco';
 const crests = TESTER_LAB_EXTRA_UPGRADES.filter((u) => /^lab_crest_/.test(u.id));

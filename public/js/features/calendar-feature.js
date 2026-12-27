@@ -50,7 +50,7 @@ import {
   realMonth,
   urLine,
   weekdayNames,
-} from '../calendar.js?v=ebf21796';
+} from '../calendar.js?v=23f5093b';
 import { FEAT_BY_ID } from '../solo-feats.js?v=37501504';
 import {
   UR_CALENDAR_TEXT,
@@ -74,9 +74,9 @@ import {
   urYearAt,
   urYearToGreet,
   urYearTurn,
-} from '../ur-calendar.js?v=3108040d';
+} from '../ur-calendar.js?v=dd030c1b';
 import { MONTH_LENGTHS, MONTH_NAMES, gameNow, newDayPending } from '../game-day.js?v=7985047b';
-import { newUrMoment } from '../new-ur.js?v=2dc4140d';
+import { newUrMoment } from '../new-ur.js?v=f5842eb7';
 import { buddyUrDaysSoon, ownerImagined, urBirthdayFacts } from '../ur-birthday.js?v=cdf22db2';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
 

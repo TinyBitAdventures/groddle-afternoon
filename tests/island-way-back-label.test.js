@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GENTLE_ISLAND, ISLAND_LEFT_RETURN, ISLAND_WAY, LINES, islandHomeReturn, islandWayBack } from '../public/js/newxp.js?v=bd423d58';
 import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=0755aa91';
-import { WAY_OUT_ISLAND, wayOutTarget } from '../public/js/features/homes-feature.js?v=5a5a1908';
+import { WAY_OUT_ISLAND, wayOutTarget } from '../public/js/features/homes-feature.js?v=817a83e0';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const ISLAND = { status: 'active', stage: 'island', island: 'go_home' };

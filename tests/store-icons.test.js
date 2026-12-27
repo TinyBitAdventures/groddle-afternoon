@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { STORE_ICON_ITEMS, storeIconItem, storeIconUrl } from '../public/js/store-icons.js?v=94487095';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=c3032d4c';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=e18fa95b';
 import { vendorFinderRows, vendorKinds } from '../public/js/vendor-finder.js?v=684a3f46';
 import { vendorIcon } from '../tools/catalog/build.mjs';
 

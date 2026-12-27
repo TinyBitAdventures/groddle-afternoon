@@ -40,7 +40,7 @@ import {
   GARDEN_FERTILIZE_MS,
   fertilizeCheck,
   fertilizePlot,
-} from './js/garden.js?v=02b4116a';
+} from './js/garden.js?v=127d7055';
 import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=0ee68ad3';
 import { miningGemHint } from './js/gem-hints.js?v=01a8d317';
 import {

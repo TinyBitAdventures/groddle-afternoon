@@ -16,7 +16,7 @@ import { applyStreetIndex, setZoneStreetsShown } from '../public/js/street-loade
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { PLACEMENT_FOOTPRINTS, ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=fe499c55';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
-import { FEAST_SPOTS, PILE_HALF, PILE_MARGIN } from '../public/js/feast-day.js?v=8fac8ba7';
+import { FEAST_SPOTS, PILE_HALF, PILE_MARGIN } from '../public/js/feast-day.js?v=a5172757';
 import { TABLE_AT, TABLE_STREET } from '../public/js/pot-luck-feast.js?v=971888be';
 import { worldArtFor } from '../public/js/world-art.js?v=a1b0f089';
 

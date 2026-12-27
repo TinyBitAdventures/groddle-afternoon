@@ -56,7 +56,7 @@ import { HOME_KINDS, HOME_KIND_ROOM_BOXES, ROOM_KINDS, isRoomOf } from './home-k
 import { priceText } from './price.js?v=35cd2331';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=4037894c';
 import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=d6c7b2bf';
-import { canBeTraded } from './tradeable.js?v=8d4b8b64';
+import { canBeTraded } from './tradeable.js?v=2e257171';
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { FRIDGE_FOOD_CLASSES } from './pack-slots-data.js?v=2ea13a50';

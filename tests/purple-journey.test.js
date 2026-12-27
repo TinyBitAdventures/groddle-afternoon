@@ -30,7 +30,7 @@ import {
   scionWords,
 } from '../public/js/purple-journey.js?v=5e078ed8';
 import { VOYAGE_FLOOR, VOYAGE_OFFSET } from '../public/js/purple-journey-scene.js?v=0aa113ce';
-import { purpleJourneyFeature } from '../public/js/features/purple-journey-feature.js?v=9dd81551';
+import { purpleJourneyFeature } from '../public/js/features/purple-journey-feature.js?v=c0e5510e';
 import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=74dc49c9';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8f4252f5';
 

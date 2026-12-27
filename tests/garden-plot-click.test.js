@@ -20,7 +20,7 @@ import {
   plotClickAction,
   sowPlot,
   wetPlot,
-} from '../public/js/garden.js?v=02b4116a';
+} from '../public/js/garden.js?v=127d7055';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

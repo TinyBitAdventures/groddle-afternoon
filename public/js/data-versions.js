@@ -119,7 +119,7 @@
       "assets/content/street-arrivals.json": "2d634ec2",
       "assets/content/street-ecology.json": "be6ac213",
       "assets/content/style-profiles.json": "f70e59c2",
-      "assets/content/trade-items.json": "801ff3ea",
+      "assets/content/trade-items.json": "94ee7fa8",
       "assets/content/zone.schema.json": "66a4e3fe",
       "assets/decos/animated/dino_001_bum_tail.json": "45c155dc",
       "assets/decos/animated/dino_001_bum_tail.webp": "870e8694",

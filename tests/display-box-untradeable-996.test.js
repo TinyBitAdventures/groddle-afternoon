@@ -11,10 +11,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=d3edf5ed'; // the item catalog (the Greeter Twig's name)
-import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=67847eba';
-import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=4813826d';
-import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=f250228c';
+import '../public/js/features/index.js?v=8ed02cd8'; // the item catalog (the Greeter Twig's name)
+import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=b0ef5d96';
+import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=b86d8ebe';
+import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=b925385e';
 import { NO_BAG_CLASSES } from '../public/js/pack-slots-data.js?v=2ea13a50';
 
 const root = join(import.meta.dirname, '..');

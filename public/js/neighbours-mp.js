@@ -24,13 +24,13 @@
  * Solo never loads any of this: solo's neighbours are js/neighbours.js.
  */
 
-import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=02b4116a';
+import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=127d7055';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=7a7c1834';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=afe0ddf1';
-import { normalizeVisitIcons } from './giant-icons.js?v=5b689e2b';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=9a18dfec';
+import { normalizeVisitIcons } from './giant-icons.js?v=8f9681c9';
 import { GIFT_WRAPPED } from './gifts.js?v=f673ef8e';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=10721120';
-import { housePlace, isHousePlace } from './home-floors.js?v=ff343155';
+import { housePlace, isHousePlace } from './home-floors.js?v=58aea474';
 import { placeName, readPlaceName, readRoomVisit, readRoomYard, roomStreet, roomVisitScene } from './home-rooms.js?v=f1178dbc';
 import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, placeOf } from './home-kinds.js?v=42b72604';
 import { blockOf, lotHouseOf } from './quarter.js?v=b654d708';

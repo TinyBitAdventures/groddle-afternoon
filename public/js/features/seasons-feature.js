@@ -39,8 +39,8 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e44d1df8';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { gameNow, getGameDayKey } from '../game-day.js?v=7985047b';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=02b4116a';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=02b4116a';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=127d7055';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=127d7055';
 import { setSeasonalRecipeCheck } from '../making.js?v=e007760f';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=0ee68ad3';
 import { cardAwaitsWords } from '../copy-tags.js?v=4037894c';
@@ -172,7 +172,7 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=f56d18d5';
+} from '../seasons.js?v=5792a38e';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { playOverlay } from '../overlays.js?v=e44e759a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';

@@ -33,7 +33,7 @@ import {
   seedAchievementNearCompletion,
 } from '../public/js/achievements.js?v=74dc49c9';
 import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=059a1b64';
-import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=a09918e8';
+import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=19a374db';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8f4252f5';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');

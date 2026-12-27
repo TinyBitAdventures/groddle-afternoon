@@ -2871,9 +2871,29 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7755,
+  "commits": 7762,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-27",
+    "kind": "improve",
+    "text": "Marylpole Mount Quarter's two blocks have signs to each other"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "new",
+    "text": "After a teleport, the route card offers a nearer vendor or Shrine"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "new",
+    "text": "Turn off your Butler's messages about visitors, from the Butler or in Settings"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "fix",
+    "text": "A hall's shop box says why it won't take something, not that the hall is out of reach"
+   },
    {
     "date": "2026-12-27",
     "kind": "improve",
@@ -2973,29 +2993,9 @@
     "date": "2026-12-26",
     "kind": "fix",
     "text": "A tap on a thing's label acts on it, and Act stays on the thing you just used (#1901, #1902)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Giving your Butler something opens on How many, its number selected (#1900)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Eleven floor lamps stand on the floor (#1903)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "improve",
-    "text": "The Bog's own yellow green sky behind its apartments (#1895)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "Brightness on an apartment's wall switch, and lanterns in place of two unseen lights (#1896)"
    }
   ]
  },
- "tests": 3003,
+ "tests": 3004,
  "generatedAt": "2026-12-27"
 }

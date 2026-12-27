@@ -31,8 +31,8 @@ import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=e007760f';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { parseSeasonDate, urDate } from '../seasons.js?v=f56d18d5';
-import { hatsOn, sparklyBatterflies } from '../new-ur.js?v=2dc4140d';
+import { parseSeasonDate, urDate } from '../seasons.js?v=5792a38e';
+import { hatsOn, sparklyBatterflies } from '../new-ur.js?v=f5842eb7';
 import {
   BUBBLY,
   BUBBLY_DRINK,
@@ -49,7 +49,7 @@ import {
   isPopper,
   keepsakeDue,
   popperColour,
-} from '../new-ur-party.js?v=05952cd9';
+} from '../new-ur-party.js?v=7a936cb6';
 
 export const NEW_UR_PARTY_FEATURE_ID = 'new-ur-party';
 /** The costume pot-luck-feature puts on a street Chicken for us (js/pot-luck.js costumeFrame). */

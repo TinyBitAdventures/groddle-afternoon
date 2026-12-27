@@ -16,9 +16,9 @@ import { MEMORY_MAX, MEMORY_PREFIX, forgetVisit, holdsNow, keepVisit, memoryKey,
 import { BOOK_COPY } from '../public/js/map-journal.js?v=461f38ba';
 import { setCommunityMap, setMapStory } from '../public/js/community-map.js?v=d452f4a4';
 import { CREATURE_LIMITS, createCreatureMind, createPathWalk, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=9683fed2';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=56d4f83b';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=75abc33c';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8f4252f5';
-import { applyBuff, buffPhysics, createBuffState, hasBuff, tickBuffs } from '../public/js/buffs.js?v=a09918e8';
+import { applyBuff, buffPhysics, createBuffState, hasBuff, tickBuffs } from '../public/js/buffs.js?v=19a374db';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=846f1a8d';
 import { floorLine, gadgetReach, normaliseGadget } from '../public/js/map-gadgets.js?v=aaeec1ae';
 import { applyOp, applyOps } from '../public/js/builder/ops.js?v=55c686c3';
@@ -31,7 +31,7 @@ import { conditionWords, parseConditions } from '../public/js/builder/editor-rou
 import { dragHandle, geoHandles } from '../public/js/builder/geometry-handles.js?v=114f11ec';
 import { parseQuestConversation } from '../public/js/quests.js?v=51c57f12';
 import { populationForStreet } from '../public/js/street-ecology.js?v=fe499c55';
-import { vendorSellValue } from '../public/js/vendor.js?v=c3032d4c';
+import { vendorSellValue } from '../public/js/vendor.js?v=e18fa95b';
 import { packZone } from '../tools/maps/export-draft.mjs';
 import { importRequests } from '../tools/maps/import-map.mjs';
 import { HAS_PHP, PHP } from './php.js';

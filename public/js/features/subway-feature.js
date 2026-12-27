@@ -101,9 +101,9 @@ import {
   ticketOffer,
   SUBWAY_RIDE,
 } from '../subway.js?v=a5efa28d';
-import { hangAdverts } from '../subway-adverts.js?v=d1ce27ed';
+import { hangAdverts } from '../subway-adverts.js?v=db099350';
 import { gameNow } from '../game-day.js?v=7985047b';
-import { parseSeasonDate } from '../seasons.js?v=f56d18d5';
+import { parseSeasonDate } from '../seasons.js?v=5792a38e';
 import { BOARD_ANSWER_MS, SUBWAY_MP_TEXT, applyTrain, riderChanges, trainOf } from '../subway-mp.js?v=ffd57d82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 
