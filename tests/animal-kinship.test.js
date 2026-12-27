@@ -348,7 +348,7 @@ describe('verb and live-client integration', () => {
     assert.match(game, /dataset\.animalKinshipResult/);
     assert.match(game, /dataset\.animalKinshipYield/);
     assert.match(game, /recentInteractionTarget = target/);
-    assert.match(game, /recentInteractionUntil = Date\.now\(\) \+ 6000/);
+    assert.match(game, /recentInteractionUntil = isGardenThing\(target\) \? now \+ 6000 : Infinity;/);
     assert.match(game, /dataset\.recentInteractionTarget/);
     assert.match(game, /spr\.playPet\(durationMs\)/);
     assert.match(game, /actionFrames\.length \/ \(60 \* \(durationMs \/ 1000\)\)/);

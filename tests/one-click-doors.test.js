@@ -53,7 +53,7 @@ describe('report 385: a click on a door goes through it, as in Glitch', () => {
     const down = game.slice(game.indexOf("app.canvas.addEventListener('pointerdown', (e) => {"), game.indexOf("app.canvas.addEventListener('contextmenu'"));
     assert.match(down, /oneClickChoice\(best, \(\) => menuVerbsFor\(best\)\)/);
     const helper = game.slice(game.indexOf('\nfunction openMenuOrDoor('), game.indexOf('\n}\n', game.indexOf('\nfunction openMenuOrDoor(')));
-    assert.match(helper, /if \(isOneClickDoor\(target\) && !currentAction\) \{/);
+    assert.match(helper, /if \(\(isOneClickDoor\(target\) \|\| isModelHomeDoor\(target\)\) && !currentAction\) \{/);
     assert.match(helper, /requestVerb\(target, one\.verb\);/);
     assert.match(helper, /openVerbMenu\(target\);/);
     const enter = game.slice(game.indexOf('\nfunction tryOpenNearestMenu('), game.indexOf('\n}\n', game.indexOf('\nfunction tryOpenNearestMenu(')));

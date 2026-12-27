@@ -68,7 +68,7 @@ describe('pods and their nodes (#512)', () => {
     assert.match(homes, /for \(const \{ item, def \} of each\('art'\)\) drawPodArt\(engine, def, cultivationWorldX\(item, st\), groundY\);/, 'own yard');
     // gy: the visited yard's ground (on a balcony, the bed's own spot; pods never stand there).
     assert.match(homes, /p\.part === 'art'\) \{\n\s+shown = drawPodArt\(engine, def, x, gy\);/, 'a visited one');
-    assert.match(homes, /const gy = isBalcony\(st\) \? balconySpotY\(item\.rx\) : groundY;/);
+    assert.match(homes, /const gy = isBalcony\(st\) \|\| isModelYard\(st\) \? itemGroundY\(st, item\) : groundY;/);
     for (const m of draws) {
       assert.equal(m[2], 'standPodArt');
       assert.equal(m[4], 'groundY');

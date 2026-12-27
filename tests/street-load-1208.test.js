@@ -106,7 +106,7 @@ describe('G1208 the street named is the street drawn', () => {
     const art = Math.max(body.indexOf('loadDecoManifest()'), body.indexOf('loadSignpostTextures(PIXI)'), body.indexOf('loadStreetExt(data)'));
     assert.ok(body.indexOf('loadDecoManifest()') > begin && removal > art, 'the old scene goes after the art awaits');
     assert.ok(removal < body.indexOf('bgLayer = buildStreetView('), 'and right before the new one');
-    assert.match(src, /async function renderHomeScene\([^)]*\) \{\n(?:\s*\/\/[^\n]*\n)*\s*streetLoads\.begin\(\);/, 'a home scene takes a turn');
+    assert.match(src, /async function renderHomeScene\([^)]*\) \{\n(?:\s*\/\/[^\n]*\n)*\s*const load = streetLoads\.begin\(\);/, 'a home scene takes a turn');
     assert.match(src, /await streetMove\.run\(\(\) => enterStreet\(startTsid, startOpts\)\);/, 'the first street is a trip');
     assert.match(src, /async function spawnShrine\(placement = null, \{ stale = \(\) => false \} = \{\}\)/);
   });

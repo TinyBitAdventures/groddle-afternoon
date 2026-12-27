@@ -343,7 +343,7 @@ describe('#1436: visitor Tower transition passes type tower and customName', () 
     const src = read('public/js/features/neighbours-mp-feature.js');
     assert.match(src, /const polType = room === 'street' \? 'exterior' : room === 'tower' \? 'tower' : 'interior';/);
     assert.match(src, /const customName = room === 'tower' \? String\(tower\?\.name \|\| ''\)\.trim\(\) : '';/);
-    assert.match(src, /pol:\s*\{\s*type:\s*polType,\s*ownerName:\s*visit\.name,\s*\.\.\.\(customName \? \{ customName \} : \{\}\)/);
+    assert.match(src, /pol:\s*Object\.assign\(cardDoor\(room, through\), \{\s*type:\s*polType,\s*ownerName:\s*visit\.name,\s*\.\.\.\(customName \? \{ customName \} : \{\}\)/);
   });
 
   it('polCardTitle renders Entering Wholly Unremarkable (flask’s Tower) and Entering flask’s Tower', () => {

@@ -222,6 +222,7 @@ describe('G1205: Set down, from a box to the floor without the pack (#384)', () 
     assert.doesNotMatch(fn, /engine\.inv/);
     // A refused drop puts them back in the box.
     assert.match(fn, /if \(!res\?\.ok\) \{\s+displayDeposit\(decor, out, id, cls, taken\.qty, \{ points: taken\.points, tags: taken\.tags \}\);/);
-    assert.match(fn, /stackSurfaceAt\(decor, b\.x \+ b\.w \+ 24, INTERIOR\.floorY\)/);
+    // On the floor the box stands on (a model home has several).
+    assert.match(fn, /const floorY = roomFloorY\(decor, box\.x, box\.y\);\s+const right = stackSurfaceAt\(decor, b\.x \+ b\.w \+ 24, floorY\);/);
   });
 });

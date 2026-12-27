@@ -31,7 +31,7 @@ function world() {
     let hoverTarget = null, currentAction = null, gardenTend = null;
     const legalizeRealTarget = () => null, handleLegalizeTarget = () => {}, playFeatureVerbSound = () => {};
     const streetMoving = () => false, enterHeldBy = () => null, setCanvasData = () => {}, toast = () => {};
-    const isOneClickDoor = () => false, oneClickChoice = () => null, startGardenTend = () => false, enterSignpost = () => {};
+    const isOneClickDoor = () => false, isModelHomeDoor = () => false, oneClickChoice = () => null, startGardenTend = () => false, enterSignpost = () => {};
     const clearHoverGlow = () => { hoverTarget = null; };
     // Online: a verb is asked first (yard-verbs-mp askYard / street-objects ask: true), and run again on the yes.
     const features = {

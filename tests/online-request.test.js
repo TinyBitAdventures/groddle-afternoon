@@ -201,6 +201,8 @@ const NOT_A_REQUEST = Object.freeze([
   'public/js/snap-links.js SNAP_BATCH_WAIT_MS',
   // #1834: how long an opening Find waits for the day's tree count over HTTP before it shows the built ones; no realtime request.
   'public/js/finder-day.js FINDER_DAY_WAIT_MS',
+  // How long a visit waits for home_pass_ok before a kept let-in counts as ended; no answer means a knock, never a retry.
+  'public/js/features/neighbours-mp-feature.js LET_IN_WAIT_MS',
   'public/game.js VECTOR_BAKE_ASKED_MS',
   // #1045 (arrive1206): how long a street's arrival waits for its own art to settle before it shows; a local load bound, no request.
   'public/game.js ARRIVE_ART_WAIT_MS',

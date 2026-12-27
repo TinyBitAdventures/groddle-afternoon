@@ -111,9 +111,9 @@ describe('Wave 2.5: idle-alloc GC cleanup, off-screen sleep, 60 Hz cap and hidde
     const shrine = read('public/js/features/group-hall-shrine-feature.js');
     const realtime = read('public/js/features/realtime-feature.js');
 
-    // Memoized homeContext & HOME_INSTANCED_TSIDS
+    // Memoized homeContext; which places are a home comes from the one table (js/home-kinds.js)
     assert.match(game, /let homeContextCache = null;/);
-    assert.match(game, /const HOME_INSTANCED_TSIDS = new Set\(\[HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID\]\);/);
+    assert.match(game, /function homeIsInstanced\(\) \{\n  return homeState\.inHome === true && isHomePlaceTsid\(currentStreetTsid\);/);
     assert.match(game, /homeContextCache = Object\.freeze\(\{/);
 
     // Memoized lotHere

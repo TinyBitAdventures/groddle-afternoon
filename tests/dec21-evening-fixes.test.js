@@ -307,10 +307,14 @@ describe('Pre-release red-team hardening: abode sale packs husbandry sticks/mach
   it('apartmentGiveBack and treehouseGiveBack pack placed Magic Sticks, Remote Herdkeeping machines, and collected output into Moving Boxes and clear the slot', () => {
     const homesSrc = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');
     assert.match(homesSrc, /function husbandryGiveBackStacks\(engine, tsid\)/);
-    assert.match(homesSrc, /const herdStacks = husbandryGiveBackStacks\(engine, placeKey\(APARTMENT_TSID\)\)/);
-    assert.match(homesSrc, /const herdStacks = husbandryGiveBackStacks\(engine, placeKey\(TREEHOUSE_TSID\)\)/);
-    assert.match(homesSrc, /clearHusbandrySlot\(engine, placeKey\(APARTMENT_TSID\)\)/);
-    assert.match(homesSrc, /clearHusbandrySlot\(engine, placeKey\(TREEHOUSE_TSID\)\)/);
+    // One packing for every kind of home, given that room's own key (run whole in tests/home-giveback-lossless.test.js).
+    assert.match(homesSrc, /function homePacking\(engine, \{ key,[\s\S]{0,900}const herd = husbandryGiveBackStacks\(engine, key\);/);
+    for (const name of ['apartmentGiveBack', 'treehouseGiveBack']) {
+      const at = homesSrc.indexOf(`export function ${name}(`);
+      const body = homesSrc.slice(at, homesSrc.indexOf('\n}\n', at));
+      assert.match(body, /homePacking\(engine, \{ key/, name);
+      assert.match(body, /clearHusbandrySlot\(engine, key\);/, name);
+    }
   });
 
   it('drops-mp-feature tracks in-flight eating set and restores stack on ground_eat_denied', () => {

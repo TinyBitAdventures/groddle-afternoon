@@ -2871,18 +2871,13 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7738,
+  "commits": 7739,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-27",
     "kind": "improve",
     "text": "Every place that names a kind of home answers for all of them, and a guest takes the stairs at once (I862)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "improve",
-    "text": "End signs stand before the houses beside them, and each model home keeps its own furniture layout for a rebuy (I862, closed)"
    },
    {
     "date": "2026-12-27",
@@ -2893,21 +2888,6 @@
     "date": "2026-12-26",
     "kind": "fix",
     "text": "A friend's dropped stack in your apartment or treehouse is a real one, and stranded ones come back once in a Moving Box"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "A model home to buy, furnish and have friends in, still closed; and selling any home loses nothing"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "The Alakol Model Homes' streets, signs, words and empty homes, closed (I862)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "Furniture and gardens know a model home's rooms (I862, closed)"
    },
    {
     "date": "2026-12-26",
@@ -2993,6 +2973,26 @@
     "date": "2026-12-26",
     "kind": "fix",
     "text": "Walk to the very ends of a Bog apartment's rooms"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Scale Lab Tii Wall Crest to match sibling Giant Wall Crests (#1893)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Goods from a letter keep their wear and look, and key-holders move only plain copies"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "new",
+    "text": "The Large Alakol Model Home is furnished"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "new",
+    "text": "A Qurazy Quoin in the light on the way to uutiif"
    }
   ]
  },

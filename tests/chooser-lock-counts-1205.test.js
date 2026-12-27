@@ -109,7 +109,8 @@ describe('CHOOSERLOCK reads the verb menu\'s own list', () => {
     assert.match(fn, /return menuVerbsFor\(t\);/);
     assert.match(game, /verbsFor: enterChoiceVerbs,/);
     const open = game.slice(game.indexOf('function openEnterChoice('), game.indexOf('function enterChoiceVerbs('));
-    assert.match(open, /const t = choice\.open \|\| choice\.target;\s*if \(t\?\.sprite && !t\.sprite\.destroyed\) openVerbMenu\(t\);/);
+    // I863: the pick is what Act stays on, then its menu.
+    assert.match(open, /const t = choice\.open \|\| choice\.target;\s*if \(!t\?\.sprite \|\| t\.sprite\.destroyed\) return;[\s\S]{0,120}rememberInteractionTarget\(t\);\s*openVerbMenu\(t\);/);
     assert.match(game, /function startGardenTend\(entity\) \{\s*if \(!gardenTendable\(entity\)\) return false;/);
   });
 
@@ -267,11 +268,18 @@ describe('CHOOSERLOCK in Chrome, 1440x900', { skip: !playwright && 'no Playwrigh
     const lines = [first, second];
     await page.keyboard.press('Escape');
     await page.waitForTimeout(150);
+    const stand = await page.evaluate(() => { const p = globalThis.groddleQA.snapshot().player; return [p.x, p.y]; });
     for (let i = 0; i < tiles.length - 1; i++) {
+      // I863: Enter stays on what was picked until you walk, so a step, then back on the same spot.
+      await page.keyboard.press('ArrowLeft', { delay: 60 });
+      await page.evaluate(([x, y]) => globalThis.groddleQA.placeAvatar(x, y), stand);
+      await page.waitForTimeout(150);
       await page.keyboard.press('Enter');
       await page.waitForFunction(() => !document.getElementById('enter-chooser')?.hidden, null, { timeout: 5000 });
       await page.waitForTimeout(150);
-      for (let k = 0; k < i; k++) await page.keyboard.press('ArrowRight');
+      // It opens with the last pick lit: go on from there.
+      const lit = await page.evaluate(() => Number(document.querySelector('#enter-chooser-grid button.is-selected')?.dataset.index) || 0);
+      for (let k = lit; k !== i; k += Math.sign(i - lit)) await page.keyboard.press(i > lit ? 'ArrowRight' : 'ArrowLeft');
       await page.waitForTimeout(80);
       const line = await lineNow(page);
       lines[i] = line;

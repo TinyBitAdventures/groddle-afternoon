@@ -186,8 +186,8 @@ describe('G663: game.js and street-render.js wiring', () => {
     // #1045: every street asks in a new generation (a computer keeps the last two streets' art).
     const at = game.indexOf('const streetAskedIn = textureUrls.nextAskGeneration();');
     assert.ok(at > 0);
-    assert.ok(at < game.indexOf('bgLayer = buildStreetView(data, PIXI, {'), 'before the view asks for its art');
-    assert.ok(game.indexOf('if (LITE_MEMORY) freeLeftStreet(streetAskedIn);\n  else freeOldStreets(streetAskedIn);') > game.indexOf('bgLayer = buildStreetView(data, PIXI, {'));
+    assert.ok(at < game.indexOf('bgLayer = buildStreetView(data, PIXI, streetViewOpts('), 'before the view asks for its art');
+    assert.ok(game.indexOf('if (LITE_MEMORY) freeLeftStreet(streetAskedIn);\n  else freeOldStreets(streetAskedIn);') > game.indexOf('bgLayer = buildStreetView(data, PIXI, streetViewOpts('));
     assert.match(game, /textureUrls\.releaseIdleImages\(\{ match: STREET_ART_URL, onGpu, askedBefore: askedIn \}\)/);
   });
   it('a phone never takes a big sharp copy for a deco drawn within its usual file', () => {

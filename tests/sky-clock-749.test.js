@@ -297,7 +297,7 @@ describe('#749: the game asks for the sky at most once a game minute and from a 
     assert.ok(apply.includes('nightTintOn() && skyFollowsClock('), 'Night tint off keeps the sky');
   });
   it('a street built applies it before its first frame', () => {
-    const at = src.indexOf('bgLayer = buildStreetView(data, PIXI, {');
+    const at = src.indexOf('bgLayer = buildStreetView(data, PIXI, streetViewOpts(');
     assert.ok(at > 0);
     assert.ok(src.slice(at, at + 3000).includes('applySkyClock();'));
   });

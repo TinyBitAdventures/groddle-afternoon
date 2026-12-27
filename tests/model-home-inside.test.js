@@ -200,7 +200,7 @@ describe('in Chrome', { skip: !chromium && 'no Playwright' }, () => {
     const { stairs } = JSON.parse(read('assets/home-interiors/alakol-large.json')).home;
     for (const s of stairs) {
       await at(s.x, s.y);
-      await page.waitForTimeout(350);
+      await page.waitForTimeout(800); // a second press at once is the same press (action-timing WAY_AGAIN_MS)
       await page.keyboard.press('Enter');
       await page.waitForFunction((id) => document.querySelector('canvas').dataset.homeModelStairs?.startsWith(id), `${s.id}>`, { timeout: 8000 });
       const p = await spot();

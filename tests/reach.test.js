@@ -194,7 +194,9 @@ describe('game.js wiring', () => {
     // ENTERSHELF: Enter measures a thing at the avatar's height across, before the floor test.
     assert.match(game, /let d = interactDistance\(t, player\.x, player\.y\);[\s\S]{0,160}if \(!t\.airborne\) d = Math\.min\(d, enterBodyDistance\(t\)\);\s*\/\/[^\n]*\n\s*if \(d < 160 && behindFloorFromPlayer\(t\)\) return Infinity;/);
     assert.match(game, /function enterBodyDistance\(t\) \{[\s\S]{0,260}return bodyReachDistance\(box, player\.x, player\.y, head\);/);
-    assert.match(game, /withinReach\(recentInteractionTarget, 160\)\s*\) \{\s*openMenuOrDoor\(recentInteractionTarget\)/);
+    // I863: recentTargetHere is the one test of what Act stays on, its reach among them.
+    assert.match(game, /function recentTargetHere\(\) \{[\s\S]{0,300}withinReach\(t, 160\) \? t : null;/);
+    assert.match(game, /if \(recentTargetHere\(\)\) \{\s*openMenuOrDoor\(recentInteractionTarget\)/);
     assert.match(game, /withinReach\(hoverTarget, 160\)\) \{\s*openMenuOrDoor\(hoverTarget\)/);
     // #669 (G1304): the hint takes the hovered thing with Enter only in reach (enterHintPick).
     assert.match(game, /const hoverInReach = Boolean\(nearHover && withinReach\(nearHover, 160\)\);/);
