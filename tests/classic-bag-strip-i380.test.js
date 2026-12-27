@@ -78,7 +78,9 @@ describe('the open bag in the Classic strip (Chrome)', { skip: !chromium && 'no 
   async function openBag(tab, name) {
     await tab.evaluate((n) => [...document.querySelectorAll('.pack-slot.pack-bag')].find((s) => new RegExp(n).test(s.getAttribute('aria-label') || '')).click(), name);
     await tab.waitForFunction(() => { const t = document.getElementById('pack-bag'); return t && !t.hidden && t.querySelector('.pack-slot'); }, null, { timeout: 5000 });
-    await tab.waitForTimeout(400); // the .3 s slide
+    // The .3 s slide, waited for by its own end: on a busy computer a fixed 400 ms read the slots half way down.
+    await tab.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
+    await tab.waitForFunction(() => document.getElementById('pack-bar').getAnimations({ subtree: true }).every((a) => !(a instanceof CSSTransition) || a.playState === 'finished'), null, { timeout: 15_000 });
   }
   const rects = (tab) => tab.evaluate(() => {
     const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
