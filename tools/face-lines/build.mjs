@@ -5,7 +5,7 @@
  * are ours: inventions entry avatar-face-lines.
  *
  * A line is a fold, not a pen stroke: a tapered dark crease, a wide soft shade it lies in, and a pale edge under it where
- * the skin turns to the light again. All of it is grey and takes the skin's own colour matrix, as the ears do, so it is a
+ * the skin turns to the light again. Each fades out at its sides and tips (rings, #1897: the first ones had a pen's hard edge). All of it is grey and takes the skin's own colour matrix, as the ears do, so it is a
  * darker tone of any skin.
  *
  * Drawn on the picture of the head standing still (frame 801, at 18 px a rig unit: research/made/face-lines), and turned
@@ -50,49 +50,68 @@ function along(pts, n = 10) {
   return out;
 }
 const path = (pts) => `${pts.map((p, i) => `${i ? 'L' : 'M'} ${head(p).join(' ')}`).join(' ')} Z`;
-/** A stroke that swells to `w` px and tapers at both ends; `peak` (0 to 1): where it is widest; `off`: moved that far to its lower side. */
-function taper(pts, w, { peak = 0.45, off = 0 } = {}) {
-  const line = along(pts); const left = []; const right = [];
+/** A line's spine: its points, the way to its lower side at each, and how far along its swell each is (0 at the tips, 1 where it is widest). */
+function spine(pts, peak) {
+  const line = along(pts, 7);
   // One side for the whole fold: the lower one, or the outer (left) one of an upright fold.
   const [p0, p1] = [line[0], line.at(-1)]; const span = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
   const mean = [-(p1[1] - p0[1]) / span, (p1[0] - p0[0]) / span];
   const side = (Math.abs(mean[1]) > 0.35 ? mean[1] < 0 : mean[0] > 0) ? -1 : 1;
-  line.forEach((p, i) => {
+  return line.map((p, i) => {
     const t = i / (line.length - 1);
     const u = t < peak ? t / peak : (1 - t) / (1 - peak);
-    const half = (w / 2) * Math.sin((Math.PI / 2) * Math.min(1, Math.max(0.04, u))) ** 0.8;
     const a = line[Math.max(0, i - 1)]; const b = line[Math.min(line.length - 1, i + 1)];
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const nx = (-(b[1] - a[1]) / len) * side; const ny = ((b[0] - a[0]) / len) * side;
-    left.push([p[0] + nx * (off + half), p[1] + ny * (off + half)]);
-    right.push([p[0] + nx * (off - half), p[1] + ny * (off - half)]);
+    return { p, n: [(-(b[1] - a[1]) / len) * side, ((b[0] - a[0]) / len) * side], swell: Math.sin((Math.PI / 2) * Math.min(1, Math.max(0.04, u))) ** 0.6 };
   });
-  return path([...left, ...right.reverse()]);
 }
-function blob([x, y], rx, ry, turn = 0) {
-  const c = Math.cos(turn); const s = Math.sin(turn);
-  return path(Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; const u = Math.cos(a) * rx; const v = Math.sin(a) * ry; return [x + u * c - v * s, y + u * s + v * c]; }));
+/** The outline `half(swell)` px either side of a spine, moved `off` px to its lower side; '' where nothing of it is left. It ends where it narrows to nothing. */
+function outline(line, half, off) {
+  const on = line.map((q) => half(q.swell)); const first = on.findIndex((h) => h > 0);
+  if (first < 0) return '';
+  const last = on.findLastIndex((h) => h > 0);
+  const kept = line.slice(Math.max(0, first - 1), last + 2).map((q, i) => ({ ...q, h: Math.max(0, on[Math.max(0, first - 1) + i]) }));
+  const edge = (k) => kept.map(({ p, n, h }) => [p[0] + n[0] * (off + k * h), p[1] + n[1] * (off + k * h)]);
+  return path([...edge(1), ...edge(-1).reverse()]);
 }
 
 // —— Paint ——
 const DARK = (a) => [28, 24, 26, r2(a)];
 const PALE = (a) => [255, 252, 246, r2(a)];
-/** A fold: its shade, its crease, the light under it. `k`: how strong (1 a full one). */
+/** How dark step `i` of `n` is, from the soft edge (0) to the heart (n - 1), as a share of the whole. */
+const rise = (i, n) => { const t = (i + 0.5) / n; return t * t * (3 - 2 * t); };
+/**
+ * Outlines one inside the other, painted as rings: each a little darker than the one round it, so the edge fades into
+ * the skin (#1897). Rings do not lie over each other, so a depth (DEPTHS) is the same share of every one of them.
+ */
+const rings = (outlines, paint, a) => outlines.map((d, i) => ({ d: `${d} ${outlines[i + 1] || ''}`.trim(), f: paint(a * rise(i, outlines.length)), r: 'evenodd' })).filter((p) => p.d && p.f[3] > 0);
+/** A soft stroke that swells to `w` px and fades at its sides and tips; `peak` (0 to 1): where it is widest; `off`: moved that far to its lower side. */
+function stroke(pts, w, paint, a, { peak = 0.45, off = 0, steps = 5 } = {}) {
+  const line = spine(pts, peak); const half = w / 2;
+  return rings(Array.from({ length: steps }, (_, i) => outline(line, (s) => half * (s - i / steps), off)).filter(Boolean), paint, a);
+}
+/** A soft patch, `rx` by `ry` px, fading from its middle. */
+function patch([x, y], rx, ry, turn, a, steps = 4) {
+  const c = Math.cos(turn); const s = Math.sin(turn);
+  const oval = (k) => path(Array.from({ length: 20 }, (_, i) => { const t = (i / 20) * Math.PI * 2; const u = Math.cos(t) * rx * k; const v = Math.sin(t) * ry * k; return [x + u * c - v * s, y + u * s + v * c]; }));
+  return rings(Array.from({ length: steps }, (_, i) => oval(1 - (i / steps) * 0.7)), DARK, a);
+}
+/** A fold: its shade, the light under it, its crease. `k`: how strong (1 a full one). */
 const fold = (pts, w, k = 1, o = {}) => [
-  { d: taper(pts, w * 3.1, { ...o, off: w * 0.5 }), f: DARK(0.13 * k) },
-  { d: taper(pts, w * 0.8, { ...o, off: w * 1.15 }), f: PALE(0.2 * k) },
-  { d: taper(pts, w * 1.12, o), f: DARK(0.86 * k) },
+  stroke(pts, w * 3.6, DARK, 0.2 * k, { ...o, off: w * 0.5, steps: 3 }),
+  stroke(pts, w * 1.5, PALE, 0.2 * k, { ...o, off: w * 1.25, steps: 3 }),
+  stroke(pts, w * 2.2, DARK, 0.82 * k, o),
 ];
-const shade = (pts, w, a) => [{ d: taper(pts, w, { peak: 0.5 }), f: DARK(a) }, { d: taper(pts, w * 0.6, { peak: 0.5 }), f: DARK(a * 0.8) }];
-const spot = (at, rx, ry, turn, a = 0.2) => [{ d: blob(at, rx, ry, turn), f: DARK(a) }, { d: blob(at, rx * 0.62, ry * 0.62, turn), f: DARK(a * 0.5) }];
+const shade = (pts, w, a) => [stroke(pts, w * 1.2, DARK, a * 1.8, { peak: 0.5 })];
+const spot = (at, rx, ry, turn, a = 0.2) => [patch(at, rx * 1.12, ry * 1.12, turn, a * 1.4)];
 
 // —— The folds, each on the part of the face it moves with ——
 const crow = (k, n = 3) => [
   [[[516, 536], [484, 506], [438, 488]], 10], [[[508, 586], [466, 578], [412, 584]], 11], [[[514, 640], [478, 660], [446, 696]], 10],
 ].filter((_, i) => n > 2 || i !== 0 || n === 1).slice(n === 1 ? 1 : 0, n === 1 ? 2 : 3).flatMap(([p, w]) => fold(p, w, k, { peak: 0.3 }));
 const crowFar = (k) => [...fold([[1034, 500], [1044, 488], [1052, 470]], 6, k), ...fold([[1038, 606], [1046, 616], [1054, 634]], 6, k)];
-/** The soft pouch under an eye: a shade over its lower half, a light on its top. */
-const pouch = (edge, k) => [{ d: path(along(edge)), f: DARK(0.09 * k) }];
+/** The soft pouch under an eye: a shade over its lower half. */
+const pouch = (edge, k) => [[{ d: path(along(edge)), f: DARK(0.09 * k) }]];
 const bag = (k, two = false) => [
   ...pouch([[530, 640], [552, 700], [620, 734], [688, 716], [718, 664], [690, 700], [622, 712], [556, 684], [530, 640]], k),
   ...fold([[536, 676], [566, 716], [620, 734], [676, 722], [712, 688]], 9, k, { peak: 0.5 }),
@@ -131,8 +150,12 @@ export const LINES = Object.freeze([
   { name: 'lines_ancient', label: 'Older than the hills', face: [...spots(0.2), ...cheek(1.1), ...jowl(1), ...brow(1), ...frown(0.85)], near: [...crow(1.05), ...bag(1, true), ...lid(0.85)], far: [...crowFar(1), ...bagFar(1), ...lidFar(0.8)], mouth: [...smile(1.1), ...droop(1), ...chin(1)] },
 ]);
 
-/** How deep they are drawn: the picker's Deep, Medium and Soft (a catalog filter's alpha). A newly picked set is Deep, so it shows. */
-export const DEPTHS = Object.freeze([{ label: 'Deep', alpha: 100 }, { label: 'Medium', alpha: 72 }, { label: 'Soft', alpha: 46 }]);
+/**
+ * How deep they are drawn, in the picker's order (a catalog filter's alpha). A newly picked set is Deep, so it shows. A look
+ * keeps the place in this list, so a new depth goes at the end; a game too old to know it draws the last one it has
+ * (js/avatar-looks.js articleColors), which is why they run from strong to weak. Faint: #1897.
+ */
+export const DEPTHS = Object.freeze([{ label: 'Deep', alpha: 100 }, { label: 'Medium', alpha: 72 }, { label: 'Soft', alpha: 46 }, { label: 'Faint', alpha: 28 }]);
 const GROUP = 'color_1';
 const variants = () => DEPTHS.map((d) => ({ label: d.label, colors: { [GROUP]: ` 0 0 0 0 ${d.alpha}` } }));
 
@@ -147,7 +170,7 @@ export function linesArticle(l) {
   const shapes = {}; const parts = {}; let n = 0;
   for (const [key, part] of Object.entries(PARTS)) {
     if (!l[key]?.length) continue;
-    const ops = l[key].map(({ d, f }) => { n += 1; shapes[n] = { b: boundsOf(d), p: [{ d, f }] }; return { s: n, m: [1, 0, 0, 1, 0, 0], g: [GROUP] }; });
+    const ops = l[key].filter((p) => p.length).map((p) => { n += 1; shapes[n] = { b: boundsOf(p.map(({ d }) => d).join(' ')), p }; return { s: n, m: [1, 0, 0, 1, 0, 0], g: [GROUP] }; });
     parts[part] = { frames: 0, variants: [ops] };
   }
   return { name: l.name, type: 'lines', source: SOURCE, parts, groups: [GROUP], shapes, bitmaps: {} };

@@ -57,6 +57,36 @@ test('a look keeps its lines and their depth; one saved before has none and is t
   for (let i = 0; i < 40; i += 1) assert.equal(randomVectorFields(cat, Math.random, { glasses: true, bracelet: true }).outfit.lines, undefined);
 });
 
+// #1897: the lightest was still too strong, and every edge was a pen's.
+test('the depths: the three a look may have saved keep their place and strength, and Faint is after them', () => {
+  assert.deepEqual(DEPTHS.map((d) => [d.label, d.alpha]), [['Deep', 100], ['Medium', 72], ['Soft', 46], ['Faint', 28]]);
+  const cat = catalog();
+  const alphaOf = (c, i) => resolveLook({ outfit: { lines: 'lines_lived' }, variant: { lines: i } }, c).outfit.lines.colors.color_1.alpha;
+  for (const item of cat.types.lines) assert.deepEqual(item.variants.map((v) => v.label), DEPTHS.map((d) => d.label));
+  assert.deepEqual([0, 1, 2, 3].map((i) => alphaOf(cat, i)), ['100', '72', '46', '28']);
+  assert.equal(normalizeVectorFields({ outfit: { lines: 'lines_lived' }, variant: { lines: 3 } }, cat).variant.lines, 3);
+  // A game from before Faint keeps the number and draws its own lightest, Soft.
+  const old = structuredClone(cat);
+  for (const item of old.types.lines) item.variants.length = 3;
+  assert.equal(normalizeVectorFields({ outfit: { lines: 'lines_lived' }, variant: { lines: 3 } }, old).variant.lines, 3);
+  assert.equal(alphaOf(old, 3), '46');
+});
+
+test('every line fades at its edge: rings one inside the other, darker to the middle, none over another', () => {
+  for (const l of LINES) {
+    const strokes = Object.values(linesArticle(l).shapes).map((s) => s.p).filter((p) => p.length > 1);
+    assert.ok(strokes.length, l.name);
+    for (const p of strokes) {
+      assert.ok(p.length >= 3 && p.every((q) => q.r === 'evenodd'), l.name);
+      assert.ok(p.every((q, i) => !i || q.f[3] >= p[i - 1].f[3]) && p[0].f[3] < p.at(-1).f[3] / 3, `${l.name} ${p.map((q) => q.f[3])}`);
+      // Each ring's hole is the next one's outline.
+      for (let i = 0; i < p.length - 1; i += 1) assert.equal(p[i].d.slice(p[i].d.indexOf('Z') + 2), p[i + 1].d.slice(0, p[i + 1].d.indexOf('Z') + 1));
+    }
+    // A single flat shape is only ever a wide, very pale one.
+    for (const s of Object.values(linesArticle(l).shapes)) if (s.p.length === 1) assert.ok(s.p[0].f[3] <= 0.1, l.name);
+  }
+});
+
 test('they are part of the face, not of an outfit, and None takes them off', () => {
   assert.ok(LOOK_TYPES.includes('lines') && OPTIONAL_TYPES.includes('lines') && NONE_TYPES.includes('lines'));
   assert.ok(FACE_LOOK_TYPES.includes('lines') && !CLOTHING_TYPES.includes('lines'));
