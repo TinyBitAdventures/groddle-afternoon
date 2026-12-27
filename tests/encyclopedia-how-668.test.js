@@ -139,13 +139,13 @@ describe('#668 How do I… facts', () => {
     }
   });
 
-  it('a fact that drifts from the game is caught (the guide says 70 minutes, the garden says 72)', { skip }, () => {
+  it('a fact that drifts from the game is caught (the guide says 70 minutes, the garden says 84)', { skip }, () => {
     const g = GUIDES[0];
     const step = g.parts[1].steps;
     const was = step[2];
-    step[2] = was.replace('72 minutes', '70 minutes');
+    step[2] = was.replace('84 minutes', '70 minutes');
     try {
-      assert.ok(checkGuides(d).some((f) => f.slug === g.slug && f.say === '72 minutes'));
+      assert.ok(checkGuides(d).some((f) => f.slug === g.slug && f.say === '84 minutes'));
     } finally { step[2] = was; }
     assert.deepEqual(checkGuides(d), []);
   });

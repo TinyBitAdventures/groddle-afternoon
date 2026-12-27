@@ -25,7 +25,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../../public/js/shared-gardens.js?v=df1563ef';
-import { GARDEN_WATER_MS, HERB_GARDEN_STREETS, SEED_CATALOG, gardenActionProfile } from '../../public/js/garden.js?v=cea5e99e';
+import { GARDEN_WATER_MS, HERB_GARDEN_STREETS, SEED_CATALOG, gardenActionProfile } from '../../public/js/garden.js?v=02b4116a';
 import { HERB_SEEDS } from '../../public/js/item-transforms.js?v=70f9f909';
 import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c696dc0a';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=dd98b77c';
@@ -35,9 +35,9 @@ import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDest
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
 import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=220b8ed3';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
-import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=0ac9a0f1';
+import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=2ddbd589';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=739a066f';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=47d613ba';
 import { esc } from './parts.mjs';
 import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=16fc30c2';
 import { HOME_STYLES } from '../../public/js/homes.js?v=42f864ac';
@@ -66,7 +66,7 @@ import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, 
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=e6d6155f';
 import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=f26efde7';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=1d343c56';
-import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=d5eda565';
+import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=9f6ac3ab';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=97efb054';
 import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=b66946d6';
 import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=eccf9fc7';
@@ -216,7 +216,7 @@ export const GUIDES = [
    * dirty; timings.water 12 hours; plant 441-446 "You need to clean that plot first"; water with a
    * watering_can 125-130, hoe a dirty plot 233-238; isPublic 1244-1247 a garden with no owner; the
    * planter's 0.0167 hours 1042-1055), GardenView.as 481-486 (LOCK_LINE). The remake: js/garden.js
-   * (GARDEN_SPEEDUP 10, so a watering is 72 minutes), js/shared-gardens.js, the server's gardens.go.
+   * (GARDEN_SPEEDUP 10, GARDEN_WATER_HOURS 14, so a watering is 84 minutes), js/shared-gardens.js, the server's gardens.go.
    */
   {
     slug: 'community-gardens',
@@ -234,7 +234,7 @@ export const GUIDES = [
       { h: 'How to grow something', steps: [
         'Bring seeds. Crop seeds are sold by the [[stores:gardening_tools]] and the [[stores:gardening]]. Herb seeds come from shucking herbs, or now and then from a [[item:dust_trap]].',
         'Plant in a clean plot. Crop seeds only go in a crop bed, and herb seeds only in an herb bed.',
-        'Water it with a [[item:watering_can]]. Seeds only grow while the plot is wet. One watering lasts 72 minutes, and a dry plot stops growing until you water it again.',
+        'Water it with a [[item:watering_can]]. Seeds only grow while the plot is wet. One watering lasts 84 minutes, and a dry plot stops growing until you water it again.',
         'Pick the crop when it is ripe. Without [[skills:croppery_1]] (or [[skills:herbalism_1]] in an herb bed) you get half the crop.',
         'Clear the picked plot with a [[item:hoe]], and it is clean for the next seeds.',
       ] },
@@ -257,7 +257,7 @@ export const GUIDES = [
       { say: 'Plant in a clean plot', ok: () => says('js/garden.js', "'Oops. You need to clean that plot first.'") },
       { say: 'Crop seeds only go in a crop bed, and herb seeds only in an herb bed', ok: () => says('js/garden.js', "'Only herb seeds go in an herb garden.'", "'Only crop seeds go in a crop garden.'") },
       { say: 'Seeds only grow while the plot is wet', ok: () => says('js/garden.js', 'Growth only advances while wet') },
-      { say: '72 minutes', ok: () => GARDEN_WATER_MS === 72 * 60_000 },
+      { say: '84 minutes', ok: () => GARDEN_WATER_MS === 84 * 60_000 },
       { say: 'you get half the crop', ok: () => gardenActionProfile('default', 'harvest', []).halfHarvest && gardenActionProfile('herb', 'harvest', []).halfHarvest
         && !gardenActionProfile('default', 'harvest', ['croppery_1']).halfHarvest && !gardenActionProfile('herb', 'harvest', ['herbalism_1']).halfHarvest },
       { say: 'Clear the picked plot with a', ok: () => says('js/garden.js', "'You need a Hoe to clear dirty plots.'") },

@@ -41,12 +41,12 @@ import {
   tickGarden,
   waterPlot,
   wetPlot,
-} from '../public/js/garden.js?v=cea5e99e';
-import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=10437171';
+} from '../public/js/garden.js?v=02b4116a';
+import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=149e5315';
 import { normalizeFeatureSlices } from '../public/js/feature-host.js?v=b970334f';
 import { applyPlot, localPlot, GARDEN_LOCK_MS } from '../public/js/shared-gardens.js?v=df1563ef';
-import { applyTendAct } from '../public/js/neighbours-mp.js?v=6ec34da2';
-import { potionTendGarden } from '../public/js/master-garden.js?v=72c68c3a';
+import { applyTendAct } from '../public/js/neighbours-mp.js?v=c35b5c41';
+import { potionTendGarden } from '../public/js/master-garden.js?v=63d57b88';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -58,13 +58,13 @@ const pc = () => ({ energy: 5000, mood: 50, imagination: 0, xp: 0 });
 const seedsInv = () => Object.fromEntries(Object.keys(SEED_CATALOG).map((id) => [id, 20]));
 
 describe('one number sets the garden\'s speed', () => {
-  it('10 times Glitch: a source hour is 6 minutes, a watering 72', () => {
+  it('10 times Glitch: a source hour is 6 minutes, a watering 84', () => {
     assert.equal(GARDEN_SPEEDUP, 10);
     assert.equal(GARDEN_HOUR_MS, 3_600_000 / GARDEN_SPEEDUP);
     assert.equal(GARDEN_HOUR_MS, 6 * MIN);
-    assert.equal(GARDEN_WATER_HOURS, 12);
+    assert.equal(GARDEN_WATER_HOURS, 14); // Glitch's 12 and two more to tend in (#1904)
     assert.equal(GARDEN_WATER_MS, GARDEN_WATER_HOURS * GARDEN_HOUR_MS);
-    assert.equal(GARDEN_WATER_MS, 72 * MIN);
+    assert.equal(GARDEN_WATER_MS, 84 * MIN);
   });
 
   it('every seed keeps the source\'s hours and grows them at that speed, with no floor', () => {
@@ -85,10 +85,10 @@ describe('one number sets the garden\'s speed', () => {
     const shortest = Math.min(...Object.values(SEED_CATALOG).flatMap((s) => [s.grow1Ms, s.grow2Ms]));
     assert.equal(shortest, 90_000);
     assert.equal(growHoursToMs(0.01), 3600, 'no floor');
-    // One watering covers the longest crop, as 12 hours covered potato's 11.5 in Glitch.
+    // One watering covers the longest crop with 15 minutes to spare (#1904; Glitch: 12 hours over potato's 11.5).
     const longest = Math.max(...Object.values(SEED_CATALOG).map((s) => s.grow1Ms + s.grow2Ms));
     assert.equal(longest, 69 * MIN);
-    assert.ok(longest < GARDEN_WATER_MS);
+    assert.equal(GARDEN_WATER_MS - longest, 15 * MIN);
   });
 
   it('the hours are the original\'s (items/seed_*.js, herb_seed_*.js classProps)', { skip: !existsSync(GSJS_ITEMS) && 'needs glitch-GameServerJS beside the game' }, () => {
@@ -137,14 +137,14 @@ describe('a crop at the new speed', () => {
     const inv = seedsInv();
     for (const key of ['1-1', '2-1']) waterPlot(garden, key, pc(), { now: T0, requireTool: false });
     plantPlot(garden, '1-1', inv, pc(), 'seed_potato', { now: T0 });
-    plantPlot(garden, '2-1', inv, pc(), 'seed_potato', { now: T0 + 10 * MIN });
+    plantPlot(garden, '2-1', inv, pc(), 'seed_potato', { now: T0 + 22 * MIN });
     tickGarden(garden, T0 + 69 * MIN);
     assert.equal(getPlot(garden, '1-1').state, 'crop');
     assert.equal(getPlot(garden, '1-1').wet, true);
-    tickGarden(garden, T0 + 72 * MIN);
+    tickGarden(garden, T0 + 84 * MIN);
     const late = getPlot(garden, '2-1');
     assert.deepEqual([late.state, late.wet, late.growthMs], ['shoots', false, 26 * MIN]);
-    assert.equal(getPlot(garden, '1-1').wet, false, 'the watering ran out at 72 minutes');
+    assert.equal(getPlot(garden, '1-1').wet, false, 'the watering ran out at 84 minutes');
     // Dry for a day: nothing grows, nothing is lost.
     assert.deepEqual(tickGarden(garden, T0 + 24 * 60 * MIN), []);
     assert.equal(late.growthMs, 26 * MIN);
@@ -189,10 +189,10 @@ describe('a crop at the new speed', () => {
     assert.deepEqual(tickGarden(garden, T0 + 11 * MIN - 1), []);
     assert.deepEqual(tickGarden(garden, T0 + 11 * MIN), ['1-1']);
     assert.equal(plot.state, 'crop');
-    // Guano still wants 80% of the watering left: within the first 14.4 of the 72 minutes.
+    // Guano still wants 80% of the watering left: within the first 16.8 of the 84 minutes.
     const wet = { state: 'seeds', seed: 'seed_potato', wet: true, wetAt: T0, wetPace: GARDEN_SPEEDUP, pace: GARDEN_SPEEDUP, stageStartedAt: T0, growthMs: 0, growModifier: 1 };
-    assert.equal(fertilizeCheck(wet, T0 + 14.4 * MIN).ok, true);
-    assert.equal(fertilizeCheck(wet, T0 + 14.4 * MIN + 1).ok, false);
+    assert.equal(fertilizeCheck(wet, T0 + 16.8 * MIN).ok, true);
+    assert.equal(fertilizeCheck(wet, T0 + 16.8 * MIN + 1).ok, false);
   });
 
   it('a Seed-Dibber pour and a key-holder\'s seed go in on the same clock', () => {
@@ -247,14 +247,14 @@ describe('what a plot says while it grows', () => {
     tickGarden({ plots: { a: plot } }, T0 + 40 * MIN);
     assert.equal(plotStatusLabel(plot, T0 + 40 * MIN), 'Potato shoots · wet · ready in 29 min');
     assert.equal(plotStatusLabel(plot, T0 + 68.5 * MIN), 'Potato shoots · wet · ready in under a minute');
-    // Planted 10 minutes into the watering: the water runs out 7 minutes before the crop.
+    // Planted 22 minutes into the watering: the water runs out 7 minutes before the crop.
     const late = { ...createGarden({ cols: 1, rows: 1, now: T0 }).plots['1-1'] };
     wetPlot(late, T0);
-    sowPlot(late, 'seed_potato', T0 + 10 * MIN);
-    assert.equal(plotWaterLeftMs(late, T0 + 10 * MIN), 62 * MIN);
-    assert.equal(plotStatusLabel(late, T0 + 10 * MIN), 'Potato seeds · wet · ready in 1 h 9 min · dries in 1 h 2 min');
-    tickGarden({ plots: { a: late } }, T0 + 80 * MIN);
-    assert.equal(plotStatusLabel(late, T0 + 80 * MIN), 'Potato shoots · needs water · 7 min of growing left');
+    sowPlot(late, 'seed_potato', T0 + 22 * MIN);
+    assert.equal(plotWaterLeftMs(late, T0 + 22 * MIN), 62 * MIN);
+    assert.equal(plotStatusLabel(late, T0 + 22 * MIN), 'Potato seeds · wet · ready in 1 h 9 min · dries in 1 h 2 min');
+    tickGarden({ plots: { a: late } }, T0 + 92 * MIN);
+    assert.equal(plotStatusLabel(late, T0 + 92 * MIN), 'Potato shoots · needs water · 7 min of growing left');
     assert.equal(plotStatusLabel({ state: 'crop', seed: 'seed_potato' }, T0), 'Potato ready to harvest!');
     assert.equal(plotStatusLabel({ state: 'clean' }, T0), 'Clean · ready to plant');
   });
@@ -313,7 +313,7 @@ describe('crops in the ground when the speed changed', () => {
     assert.equal(potato.state, 'shoots');
     tickGarden(garden, T0 + 77_000);
     assert.deepEqual([potato.state, potato.wet], ['crop', true]);
-    // The dry old spinach, watered now, needs the 3 s it had left; its water is today's 72 minutes.
+    // The dry old spinach, watered now, needs the 3 s it had left; its water is today's 84 minutes.
     waterPlot(garden, '2-1', pc(), { now: T0 + 80_000, requireTool: false });
     assert.equal(spinach.wetPace, GARDEN_SPEEDUP);
     assert.equal('pace' in spinach, false);
@@ -357,7 +357,7 @@ describe('crops in the ground when the speed changed', () => {
     const loaded = normalizeGardenSnapshot(JSON.parse(JSON.stringify(garden)));
     assert.deepEqual([loaded.plots['1-1'].pace, loaded.plots['1-1'].wetPace], [GARDEN_SPEEDUP, GARDEN_SPEEDUP]);
     // A dry plot carries no water mark.
-    tickGarden(garden, T0 + 73 * MIN);
+    tickGarden(garden, T0 + 85 * MIN);
     assert.equal('wetPace' in normalizeGardenSnapshot(JSON.parse(JSON.stringify(garden))).plots['1-1'], false);
     // A home's gardens are a feature slice, kept as written (js/feature-host.js).
     const slice = normalizeFeatureSlices({ homes: { cult: { gardens: { g1: garden } } } });
@@ -367,7 +367,7 @@ describe('crops in the ground when the speed changed', () => {
     const server = { state: 'seeds', seed: 'seed_potato', wet: true, wetAt: now, stageAt: now, mod: 1 };
     assert.equal(plotStageMs(localPlot(server, 0, now)), 48_000);
     assert.equal(plotStageMs(localPlot({ ...server, pace: 10, wetPace: 10 }, 0, now)), 36 * MIN);
-    assert.equal(plotWaterMs(localPlot({ ...server, pace: 10, wetPace: 10 }, 0, now)), 72 * MIN);
+    assert.equal(plotWaterMs(localPlot({ ...server, pace: 10, wetPace: 10 }, 0, now)), 84 * MIN);
     // A server from before the change sends no marks: the page's own planted plot drops them, and both agree.
     const mine = localPlot({ ...server, pace: 10, wetPace: 10 }, 0, now);
     applyPlot(mine, server, 0, now);

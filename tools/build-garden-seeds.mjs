@@ -6,8 +6,8 @@
  * shoots, grow2Ms shoots to a crop; seedDef: the source's time_grow1 /
  * time_grow2 hours from seed_*.js / herb_seed_*.js classProps at
  * GARDEN_SPEEDUP times Glitch's speed, "pace"), and the watering
- * (include/garden.js timings.water's 12 hours at the same speed,
- * GARDEN_WATER_MS), so the site ticks an owner's stored plots as the game
+ * (GARDEN_WATER_MS: 14 source hours at the same speed, where Glitch's
+ * include/garden.js timings.water had 12, #1904), so the site ticks an owner's stored plots as the game
  * does. l1/l2 and legacyWaterMs are the clock from before the speed changed
  * (js/garden.js LEGACY_GARDEN): a stored plot with no pace finishes on it
  * (tickGarden), before the site lets a visitor water, plant, clear or harvest.
@@ -27,7 +27,7 @@ import { requireSite, sitePath } from './repos.mjs';
 export const OUT = sitePath('data', 'garden-seeds.json');
 
 export async function gardenSeedsJson() {
-  const { SEED_CATALOG, GARDEN_HOUR_MS, GARDEN_WATER_MS, GARDEN_SPEEDUP, LEGACY_GARDEN, legacyGrowMs } = await import('../public/js/garden.js?v=cea5e99e');
+  const { SEED_CATALOG, GARDEN_HOUR_MS, GARDEN_WATER_MS, GARDEN_SPEEDUP, LEGACY_GARDEN, legacyGrowMs } = await import('../public/js/garden.js?v=02b4116a');
   const { SHARED_GARDEN_STREETS } = await import('../public/js/shared-gardens.js?v=df1563ef');
   const seeds = Object.keys(SEED_CATALOG).sort().map((id) => {
     const s = SEED_CATALOG[id];

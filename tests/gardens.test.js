@@ -57,10 +57,10 @@ import {
   GARDEN_NO_DRY_PLOTS_LINE,
   GARDEN_WATER_ALL_TIRED_LINE,
   waterAllPlan,
-} from '../public/js/garden.js?v=cea5e99e';
-import { getVerbsFor, runVerb } from '../public/content.js?v=545ca484';
+} from '../public/js/garden.js?v=02b4116a';
+import { getVerbsFor, runVerb } from '../public/content.js?v=0efe211c';
 import { plotPieces } from '../public/js/garden-view.js?v=3b210982';
-import { plotsFor } from '../public/js/master-garden.js?v=72c68c3a';
+import { plotsFor } from '../public/js/master-garden.js?v=63d57b88';
 import {
   createInventory,
   countItem,
@@ -68,7 +68,7 @@ import {
   listPackToolSlots,
   isToolItem,
 } from '../public/js/inventory.js?v=f2b875a0';
-import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=d5eda565';
+import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=9f6ac3ab';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -230,25 +230,25 @@ describe('plot lifecycle clean → plant → water → grow → harvest → clea
     assert.equal(r.baseCount, 12); // round(23 / 2)
   });
 
-  it('wetness lasts 12 garden hours, pauses growth when dry, and carries over', () => {
+  it('wetness lasts 14 garden hours, pauses growth when dry, and carries over', () => {
     const garden = createGarden({ cols: 1, rows: 1, now: 0 });
     const key = '1-1';
     const inv = createInventory({ seed_potato: 2 });
     const pc = { energy: 1000, mood: 0, imagination: 0, xp: 0 };
     plantPlot(garden, key, inv, pc, 'seed_potato', { now: 0 });
     const plot = getPlot(garden, key);
-    const H = GARDEN_WATER_MS / 12;
+    const H = GARDEN_HOUR_MS;
     plot.growModifier = (H * 20) / SEED_CATALOG.seed_potato.grow1Ms; // a 20-hour stage
     waterPlot(garden, key, pc, { now: 0, requireTool: false });
     tickGarden(garden, GARDEN_WATER_MS + 5000);
     assert.equal(plot.wet, false);
     assert.equal(plot.state, 'seeds');
     assert.equal(plot.growthMs, GARDEN_WATER_MS);
-    assert.equal(plotGrowProgress(plot, GARDEN_WATER_MS * 3), 0.6);
-    // Re-watering resumes from the banked 12 garden hours.
+    assert.equal(plotGrowProgress(plot, GARDEN_WATER_MS * 3), 0.7);
+    // Re-watering resumes from the banked 14 garden hours.
     waterPlot(garden, key, pc, { now: GARDEN_WATER_MS * 3, requireTool: false });
-    assert.deepEqual(tickGarden(garden, GARDEN_WATER_MS * 3 + H * 7), []);
-    assert.deepEqual(tickGarden(garden, GARDEN_WATER_MS * 3 + H * 8), [key]);
+    assert.deepEqual(tickGarden(garden, GARDEN_WATER_MS * 3 + H * 5), []);
+    assert.deepEqual(tickGarden(garden, GARDEN_WATER_MS * 3 + H * 6), [key]);
     assert.equal(plot.state, 'shoots');
     assert.equal(plot.wet, true);
     // Picking and hoeing keep the plot wet, so a new seed grows at once.
@@ -655,7 +655,7 @@ describe('Austin 2026-11-25: Water all shows what it will spend, not one plot\'s
 
 describe('the tick catches up across every stage the time covers (G561)', () => {
   const T0 = 1_700_000_000_000;
-  const H = GARDEN_WATER_MS / 12;
+  const H = GARDEN_HOUR_MS;
   const DRY = T0 + GARDEN_WATER_MS;
   const wetPlot = (seed, state, o = {}) => ({ state, seed, wet: true, wetAt: T0, stageStartedAt: T0, growthMs: 0, growModifier: 1, pace: GARDEN_SPEEDUP, wetPace: GARDEN_SPEEDUP, ...o });
   const tickOne = (plot, now) => {
@@ -664,23 +664,23 @@ describe('the tick catches up across every stage the time covers (G561)', () => 
     return { plot: garden.plots['1-1'], changed };
   };
 
-  // Every seed, planted into fresh water at T0, looked at once at each boundary and at 13 hours;
+  // Every seed, planted into fresh water at T0, looked at once at each boundary and at 15 hours;
   // plus the dry and banked cases. The same rows go through the site's HomeTending::tickPlot.
   const cases = [];
   for (const [id, s] of Object.entries(SEED_CATALOG)) {
-    for (const dt of [0, s.grow1Ms - 1, s.grow1Ms, s.grow1Ms + s.grow2Ms - 1, s.grow1Ms + s.grow2Ms, GARDEN_WATER_MS - 1, GARDEN_WATER_MS, 13 * H, 40 * H]) {
+    for (const dt of [0, s.grow1Ms - 1, s.grow1Ms, s.grow1Ms + s.grow2Ms - 1, s.grow1Ms + s.grow2Ms, GARDEN_WATER_MS - 1, GARDEN_WATER_MS, 15 * H, 40 * H]) {
       cases.push({ name: `${id} +${dt}`, plot: wetPlot(id, 'seeds'), now: T0 + dt });
     }
-    cases.push({ name: `${id} Growth Spurt 13h`, plot: wetPlot(id, 'seeds', { growModifier: 0.9 }), now: T0 + 13 * H });
+    cases.push({ name: `${id} Growth Spurt 15h`, plot: wetPlot(id, 'seeds', { growModifier: 0.9 }), now: T0 + 15 * H });
     cases.push({ name: `${id} Speedy 0.8 one stage`, plot: wetPlot(id, 'seeds', { growModifier: 0.8 }), now: T0 + Math.ceil(s.grow1Ms * 0.8) });
-    cases.push({ name: `${id} planted just before it dried`, plot: wetPlot(id, 'seeds', { stageStartedAt: DRY - Math.floor(s.grow1Ms / 2) }), now: T0 + 13 * H });
-    cases.push({ name: `${id} shoots when it dried`, plot: wetPlot(id, 'seeds', { stageStartedAt: DRY - s.grow1Ms - Math.floor(s.grow2Ms / 2) }), now: T0 + 13 * H });
+    cases.push({ name: `${id} planted just before it dried`, plot: wetPlot(id, 'seeds', { stageStartedAt: DRY - Math.floor(s.grow1Ms / 2) }), now: T0 + 15 * H });
+    cases.push({ name: `${id} shoots when it dried`, plot: wetPlot(id, 'seeds', { stageStartedAt: DRY - s.grow1Ms - Math.floor(s.grow2Ms / 2) }), now: T0 + 15 * H });
     cases.push({ name: `${id} banked shoots rewatered`, plot: wetPlot(id, 'shoots', { growthMs: s.grow2Ms - 1000 }), now: T0 + 999 });
-    cases.push({ name: `${id} banked shoots rewatered, done`, plot: wetPlot(id, 'shoots', { growthMs: s.grow2Ms - 1000 }), now: T0 + 13 * H });
-    cases.push({ name: `${id} dry with banked growth`, plot: { ...wetPlot(id, 'seeds', { growthMs: 1000 }), wet: false, wetAt: null }, now: T0 + 13 * H });
+    cases.push({ name: `${id} banked shoots rewatered, done`, plot: wetPlot(id, 'shoots', { growthMs: s.grow2Ms - 1000 }), now: T0 + 15 * H });
+    cases.push({ name: `${id} dry with banked growth`, plot: { ...wetPlot(id, 'seeds', { growthMs: 1000 }), wet: false, wetAt: null }, now: T0 + 15 * H });
   }
-  cases.push({ name: 'crop dries', plot: wetPlot('seed_spinach', 'crop'), now: T0 + 13 * H });
-  cases.push({ name: 'clean dries', plot: wetPlot(null, 'clean'), now: T0 + 13 * H });
+  cases.push({ name: 'crop dries', plot: wetPlot('seed_spinach', 'crop'), now: T0 + 15 * H });
+  cases.push({ name: 'clean dries', plot: wetPlot(null, 'clean'), now: T0 + 15 * H });
   cases.push({ name: 'dirty stays wet', plot: wetPlot(null, 'dirty'), now: T0 + H });
   // The same looks at plots stored before the garden's speed changed (no pace, no wetPace): the
   // old stage times and the old 12 real hours of water, on both sides.
@@ -705,9 +705,9 @@ describe('the tick catches up across every stage the time covers (G561)', () => 
   cases.push({ name: 'old crop keeps its 12 hours', plot: oldPlot('seed_spinach', 'crop'), now: T0 + GARDEN_WATER_MS * 2 });
   cases.push({ name: 'old clean dries at 12 hours', plot: oldPlot(null, 'clean'), now: T0 + 13 * OLD_H });
 
-  it('a plot watered and planted 13 hours ago is a crop, dry, its stages ended at their own times', () => {
+  it('a plot watered and planted 15 hours ago is a crop, dry, its stages ended at their own times', () => {
     const s = SEED_CATALOG.seed_spinach;
-    const { plot, changed } = tickOne(wetPlot('seed_spinach', 'seeds'), T0 + 13 * H);
+    const { plot, changed } = tickOne(wetPlot('seed_spinach', 'seeds'), T0 + 15 * H);
     assert.deepEqual(changed, ['1-1']);
     assert.equal(plot.state, 'crop');
     assert.equal(plot.wet, false);
@@ -736,9 +736,9 @@ describe('the tick catches up across every stage the time covers (G561)', () => 
 
   it('a plot that dries stops where the watering ran out, with that stage\'s growth banked', () => {
     const s = SEED_CATALOG.seed_spinach;
-    const seeds = tickOne(wetPlot('seed_spinach', 'seeds', { stageStartedAt: DRY - 2000 }), T0 + 13 * H).plot;
+    const seeds = tickOne(wetPlot('seed_spinach', 'seeds', { stageStartedAt: DRY - 2000 }), T0 + 15 * H).plot;
     assert.deepEqual([seeds.state, seeds.wet, seeds.growthMs, seeds.stageStartedAt], ['seeds', false, 2000, DRY]);
-    const shoots = tickOne(wetPlot('seed_spinach', 'seeds', { stageStartedAt: DRY - s.grow1Ms - 1500 }), T0 + 13 * H).plot;
+    const shoots = tickOne(wetPlot('seed_spinach', 'seeds', { stageStartedAt: DRY - s.grow1Ms - 1500 }), T0 + 15 * H).plot;
     assert.deepEqual([shoots.state, shoots.wet, shoots.growthMs], ['shoots', false, 1500]);
     // A dry plot never moves, however long it waits; watered again, it takes only what was left.
     const dry = { ...seeds };

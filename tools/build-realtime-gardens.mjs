@@ -13,8 +13,8 @@
  * player stands near it. The rules come from js/garden.js: each seed's garden
  * type, its two stage times (seedDef: the source's hours at GARDEN_SPEEDUP times
  * Glitch's speed, Austin 2026-11-10: about 10; "pace" is that number), its crop
- * and produces_count, the watering (GARDEN_WATER_MS: the source's 12 hours at
- * the same speed) and Guano's 80% (GARDEN_FERTILIZE_PERC); "legacy" is the clock
+ * and produces_count, the watering (GARDEN_WATER_MS: 14 source hours at the
+ * same speed, where Glitch had 12, #1904) and Guano's 80% (GARDEN_FERTILIZE_PERC); "legacy" is the clock
  * from before the speed changed (LEGACY_GARDEN, legacyGrowMs), which a plot
  * stored without a pace still finishes on; the planter's 60 seconds from
  * js/shared-gardens.js GARDEN_LOCK_MS; and each Master Gardener potion's bed-wide act and its
@@ -34,9 +34,9 @@ import { requireServer, serverPath } from './repos.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetGardenBoxBeds, streetReservedSpots } from '../public/js/street-ecology.js?v=fe499c55';
-import { GARDEN_FERTILIZE_PERC, GARDEN_SPEEDUP, GARDEN_WATER_MS, LEGACY_GARDEN, SEED_CATALOG, legacyGrowMs, seedFitsGarden, streetGardenBeds, GARDEN_HOUR_MS } from '../public/js/garden.js?v=cea5e99e';
+import { GARDEN_FERTILIZE_PERC, GARDEN_SPEEDUP, GARDEN_WATER_MS, LEGACY_GARDEN, SEED_CATALOG, legacyGrowMs, seedFitsGarden, streetGardenBeds, GARDEN_HOUR_MS } from '../public/js/garden.js?v=02b4116a';
 import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=df1563ef';
-import { GARDEN_POTIONS, POTION_USES } from '../public/js/master-garden.js?v=72c68c3a';
+import { GARDEN_POTIONS, POTION_USES } from '../public/js/master-garden.js?v=63d57b88';
 import { placementRequests } from './build-realtime-objects.mjs';
 import { HALL_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=df1563ef';
 import { hallStreetEcology } from '../public/js/group-hall-street.js?v=22ed396c';

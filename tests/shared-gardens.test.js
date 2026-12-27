@@ -10,11 +10,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=cea5e99e';
+import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=02b4116a';
 import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=df1563ef';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=9fc1c516';
-import { FEATURES } from '../public/js/features/index.js?v=b2bef262';
-import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=72c68c3a';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=ae546bae';
+import { FEATURES } from '../public/js/features/index.js?v=3f2e80d9';
+import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=63d57b88';
 // A fresh pick's save waits for the server's receipt (GRANT_SAVE_DELAY_MS): the tests wait it out.
 const settle = () => new Promise((res) => setTimeout(res, 2700));
 import { HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer } from '../tools/repos.mjs';
@@ -86,7 +86,7 @@ describe('the server\'s data and growth agree with the game', { skip: skipWithou
       assert.deepEqual(data.rules.seeds[id], [bed, s.grow1Ms, s.grow2Ms, s.cropId, s.produces], id);
       assert.deepEqual(data.rules.legacy.seeds[id], [Math.max(4000, s.grow1H * 8000), Math.max(4000, s.grow2H * 8000)], id);
     }
-    assert.deepEqual([data.rules.pace, data.rules.waterMs, data.rules.legacy.waterMs, data.rules.lockMs], [10, 72 * 60_000, 12 * 3_600_000, 60_000]);
+    assert.deepEqual([data.rules.pace, data.rules.waterMs, data.rules.legacy.waterMs, data.rules.lockMs], [10, 84 * 60_000, 12 * 3_600_000, 60_000]);
   });
 
   it('the page grows each fixture plot as the server does (testdata/garden-growth.json)', () => {
@@ -233,8 +233,8 @@ describe('the feature', () => {
   });
 
   it('Austin 2026-11-25: the shared bed\'s Water all row costs the plots it will send, not one plot\'s 2', async (t) => {
-    const { getVerbsFor } = await import('../public/content.js?v=545ca484');
-    const { gardenActionProfile } = await import('../public/js/garden.js?v=cea5e99e');
+    const { getVerbsFor } = await import('../public/content.js?v=0efe211c');
+    const { gardenActionProfile } = await import('../public/js/garden.js?v=02b4116a');
     const cost = gardenActionProfile('default', 'water', []).energy;
     t.mock.method(Math, 'random', () => 0);
     for (const [energy, dry, sentN] of [[500, 0, 0], [500, 1, 1], [500, 5, 5], [3 * cost + 1, 5, 3]]) {
@@ -382,7 +382,7 @@ describe('the one-time payout by mail (site GardenPayout.php)', { skip: !HAS_SIT
     assert.deepEqual(seeds.shared, [...SHARED_GARDEN_STREETS]);
     // 0.5 h and 0.25 h at 10 times Glitch's speed; l1, l2 the clock before it (8 s an hour, 4 s at least).
     assert.deepEqual(seeds.seeds.seed_spinach, { t: 'default', g1: 180000, g2: 90000, l1: 4000, l2: 4000, c: 'spinach', n: 12 });
-    assert.deepEqual([seeds.pace, seeds.waterMs, seeds.legacyWaterMs], [10, 4320000, 43200000]);
+    assert.deepEqual([seeds.pace, seeds.waterMs, seeds.legacyWaterMs], [10, 5040000, 43200000]);
   });
 
   it('pays the full crop for seeds, shoots and crops, on the ten streets only', () => {
@@ -505,7 +505,7 @@ function rig({ street = COMMUNITY }) {
 
 describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
   it('streetGardenBed gives two herb beds on Herb Gardens streets (herb2, herb) and crop beds everywhere else (#1500)', async () => {
-    const { HERB_GARDEN_STREETS, bedKind, streetGardenBed } = await import('../public/js/garden.js?v=cea5e99e');
+    const { HERB_GARDEN_STREETS, bedKind, streetGardenBed } = await import('../public/js/garden.js?v=02b4116a');
     assert.deepEqual([...HERB_GARDEN_STREETS].sort(), ['GA95U14319524O9', 'GA97L62229522GS', 'GA99U5PI39524GN']);
     for (const tsid of HERB_GARDEN_STREETS) {
       assert.deepEqual(streetGardenBed(tsid, 0), { bed: 'herb2', gardenType: 'herb', cols: 4 });
@@ -544,7 +544,7 @@ describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
 
 describe('#1500: Hechey Track has only its starter crop bed; herb beds exist only on the 3 Herb Gardens streets', () => {
   it('Hechey Track plans 1 crop bed (0 herb beds) and solo harvestLostBeds pays out an existing saved herb bed', async () => {
-    const { HERB_GARDEN_STREETS, harvestLostBeds, streetGardenBeds } = await import('../public/js/garden.js?v=cea5e99e');
+    const { HERB_GARDEN_STREETS, harvestLostBeds, streetGardenBeds } = await import('../public/js/garden.js?v=02b4116a');
     const { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } = await import('../public/js/street-ecology.js?v=fe499c55');
     const { platformsScreen, streetWidth } = await import('../public/js/street-model.js?v=4ded635c');
     const { placementRequests } = await import('../tools/build-realtime-objects.mjs');
@@ -602,7 +602,7 @@ describe('#1500: Hechey Track has only its starter crop bed; herb beds exist onl
   });
 
   it('server data/gardens.json gives Hechey Track 0 herb beds and puts herb beds ONLY on the 3 Herb Gardens streets', { skip: skipWithoutServer }, async () => {
-    const { HERB_GARDEN_STREETS, bedKind } = await import('../public/js/garden.js?v=cea5e99e');
+    const { HERB_GARDEN_STREETS, bedKind } = await import('../public/js/garden.js?v=02b4116a');
     const data = JSON.parse(readFileSync(serverPath('data', 'gardens.json'), 'utf8'));
     const hecheyBeds = data.streets.GLI2V0UN7RD1T2J;
     assert.equal(hecheyBeds.length, 1);

@@ -53,10 +53,15 @@ export const GARDEN_SPEEDUP = 10;
 /** One hour of the source's garden time, in real ms (6 minutes at 10 times). */
 export const GARDEN_HOUR_MS = Math.round(3_600_000 / GARDEN_SPEEDUP);
 
-/** include/garden.js 3-4 timings.water: the hours a watering lasts. */
-export const GARDEN_WATER_HOURS = 12;
+/**
+ * The source hours a watering lasts. Ours: Glitch's was 12 (include/garden.js 3-4 timings.water),
+ * and its longest crop 11.5 (potato), which left a gardener 30 real minutes to pick, hoe and plant
+ * a bed after watering it. At 10 times that was 3 minutes, too few for a bed of twelve, so a
+ * watering lasts 14 (#1904, Austin 2026-12-26): 15 minutes to tend. The growing times are Glitch's.
+ */
+export const GARDEN_WATER_HOURS = 14;
 
-/** A watering at the garden's speed (72 minutes at 10 times): about one long crop, as in Glitch. */
+/** A watering at the garden's speed (84 minutes at 10 times): one long crop, and time to plant it. */
 export const GARDEN_WATER_MS = GARDEN_WATER_HOURS * GARDEN_HOUR_MS;
 
 /**
@@ -1545,7 +1550,7 @@ export function plotNeedsWater(plot, now = Date.now()) {
   if (!plot) return false;
   if (!plot.wet) return true;
   // GardenView.as 540-543 and master_garden.js 1185-1196: a plot takes water again once it has
-  // lost garden_water_threshold (config_prod.js 41: one hour) of its 12-hour watering; never
+  // lost garden_water_threshold (config_prod.js 41: one hour) of its watering; never
   // when a new watering would leave it less than it has. #1093: the same on a shared street bed
   // (the realtime server's gardens.go water) and a neighbour's bed (the site's HomeTending.php
   // refuse), as Glitch's public gardens were: one rule, rewaterMs in both their data files.

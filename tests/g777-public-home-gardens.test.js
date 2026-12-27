@@ -20,9 +20,9 @@ import {
   homePlotHeld,
   mayTendYard,
   normalizeTendActs,
-} from '../public/js/neighbours-mp.js?v=6ec34da2';
+} from '../public/js/neighbours-mp.js?v=c35b5c41';
 import { LOCK_LINE } from '../public/js/shared-gardens.js?v=df1563ef';
-import { GARDEN_WATER_MS, createGarden, harvestPlot, plotStageMs, sowPlot, tickGarden, waterAllPlots, wetPlot } from '../public/js/garden.js?v=cea5e99e';
+import { GARDEN_WATER_MS, createGarden, harvestPlot, plotStageMs, sowPlot, tickGarden, waterAllPlots, wetPlot } from '../public/js/garden.js?v=02b4116a';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -87,7 +87,7 @@ describe('G777: the home street\'s gardens are public (game)', () => {
     wetPlot(p, ripeAt + 30_000);
     assert.equal(p.ripeAt, ripeAt);
     assert.equal(homePlotHeld(p, OWNER, OWNER, ripeAt + 60_000), false);
-    // A day later the ripe crop has dried; "Water all" and the drying 72 minutes on keep it pickable.
+    // A day later the ripe crop has dried; "Water all" and the drying 84 minutes on keep it pickable.
     let now = T + 25 * H;
     tickGarden(g, now);
     assert.equal(p.wet, false);
