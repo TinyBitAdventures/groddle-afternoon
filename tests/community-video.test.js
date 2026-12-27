@@ -57,6 +57,18 @@ describe('a YouTube link alone on its line is a video card', { skip }, () => {
   });
 });
 
+describe("a topic that opens with a video has its icon on the board's list (Austin 2026-12-26)", { skip }, () => {
+  it('is asked of the drawn post: a card counts, a plain link, a code block or another site does not', () => {
+    const url = `https://youtu.be/${ID}`;
+    assert.deepEqual(all('hasVideo', [`Hi\n\n[The hangout](${url})\n\nBye`, url, `see ${url} now`, `- ${url}`, `\`\`\`\n${url}\n\`\`\``, '<figure class="cvideo"> youtu', 'Hello']), [true, true, false, false, false, false, false]);
+  });
+  it('the row says so to a screen reader too', () => {
+    const page = readFileSync(sitePath('src/CommunityPages.php'), 'utf8');
+    assert.match(page, /class="cthread-video" role="img" aria-label="Has a video"/);
+    assert.match(readFileSync(sitePath('src/Community.php'), 'utf8'), /\$r\['has_video'\] = /);
+  });
+});
+
 describe('the pop-up (community/video-dialog.js)', { skip: skipWithoutSite }, () => {
   it('plays only a real id, from its start, on the privacy-enhanced address', async () => {
     const { playerUrl } = await import(sitePath('community/video-dialog.js'));
