@@ -28,9 +28,9 @@ import {
   formatEventCountdown,
   normalizeEventDecor,
   validateEventPlan,
-} from '../public/js/host-event.js?v=08202c6b';
+} from '../public/js/host-event.js?v=a315fc10';
 import { PLACE_HOLDS } from '../public/js/instance-holds.js?v=42271e32';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=a980c390';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=0902433a';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

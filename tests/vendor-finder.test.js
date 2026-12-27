@@ -8,14 +8,14 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=684a3f46';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=6d8397c4';
+import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=a06b608a';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=3d44365c';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=fe499c55';
 import { findRoute } from '../public/js/map-routes.js?v=eab08cb5';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 import { selectVendorProfile } from '../public/js/vendor.js?v=e18fa95b';
-import { PUBLIC_HUBS, unlistedStreet } from '../public/js/map-graph.js?v=a016d703';
+import { PUBLIC_HUBS, unlistedStreet } from '../public/js/map-graph.js?v=b2c96948';
 import { isPrivateStreet } from '../public/js/private-streets.js?v=e0a38930';
 
 const PUB = new URL('../public/', import.meta.url);

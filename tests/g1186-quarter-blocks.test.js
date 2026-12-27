@@ -18,6 +18,7 @@ import { join } from 'node:path';
 
 import {
   QUARTER,
+  QUARTERS,
   QUARTER_ALL_LOTS,
   QUARTER_BLOCKS,
   QUARTER_LOT_STEP,
@@ -35,17 +36,19 @@ import {
   quarterInfo,
   quarterOfStreet,
   quarterStreet,
-} from '../public/js/quarter.js?v=b654d708';
+} from '../public/js/quarter.js?v=337dcce1';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=389e2c38';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { addQuarterBoard } from '../public/js/street-render.js?v=b9143c09';
+import { addQuarterBoard } from '../public/js/street-render.js?v=b36e7022';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=d0650ab9';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f0a6c603';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dcc44eb7';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP } from './php.js';
+
+import { buildQuarter } from '../tools/quarter-streets.mjs';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -81,7 +84,7 @@ describe('two blocks, each its own street, lots and label', () => {
     const template = street(B1200.template);
     assert.equal(template.label, 'Herring Bone Hatch');
     assert.equal(template.hubId, '28', 'one of the archived Old Groddle Forest lot streets');
-    assert.deepEqual(quarterStreet(template, { parentArrive: block.signposts[0].connects[0].arrive, block: B1200, linkArrives: { GQRMM1100BLOCK1: block.signposts[0].connects[1].arrive } }), block);
+    assert.deepEqual(buildQuarter(QUARTERS[0], { read: (f) => JSON.parse(read(`public/assets/streets/${f}`)) }).rooms[1], block);
     assert.deepEqual(block.layers, template.layers, 'its own decos (CC0)');
     assert.deepEqual(block.platforms, template.platforms);
     assert.equal(block.doors, undefined);

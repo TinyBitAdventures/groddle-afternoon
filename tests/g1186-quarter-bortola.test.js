@@ -40,14 +40,16 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=b654d708';
+} from '../public/js/quarter.js?v=337dcce1';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { addQuarterBoard } from '../public/js/street-render.js?v=b9143c09';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f0a6c603';
+import { addQuarterBoard } from '../public/js/street-render.js?v=b36e7022';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dcc44eb7';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
+
+import { buildQuarter } from '../tools/quarter-streets.mjs';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -63,7 +65,7 @@ const sign = parent.signposts.find((p) => p.id === QUARTER_PARENT_SIGN_ID);
 
 describe('Mien Evoke Quarter: one more entry in the quarters list', () => {
   it('its parent street, hub, block and lots: Glitch\'s names, 1105 to 1195', () => {
-    assert.deepEqual(QUARTERS.filter((q) => q.style === 'normal').map((q) => q.name), ['Marylpole Mount Quarter', 'Mien Evoke Quarter', 'Isalan Interval Quarter']);
+    assert.deepEqual(QUARTERS.filter((q) => q.style === 'normal' && !q.kind).map((q) => q.name), ['Marylpole Mount Quarter', 'Mien Evoke Quarter', 'Isalan Interval Quarter']);
     assert.equal(ME.parent, MIEN_EVOKE);
     assert.equal(parent.label, 'Mien Evoke');
     assert.equal(parent.hubId, '75');
@@ -97,7 +99,7 @@ describe('the block street, composed from Mien Evoke on one flat floor (ours)', 
   const baseSprites = (name) => new Set((base.layers.find((l) => l.name === name)?.decos || []).map((d) => d.sprite));
 
   it('is what the builder writes from Mien Evoke', () => {
-    assert.deepEqual(quarterStreet(composed, { parentArrive: block.signposts[0].connects[0].arrive, block: BLOCK }), block);
+    assert.deepEqual(buildQuarter(ME, { read: (f) => JSON.parse(read(`public/assets/streets/${f}`)) }).rooms[0], block);
     assert.match(block.source, /composed from Mien Evoke's sky, layers, filters and decos \(GHVLCNLR783251B/);
     assert.match(block.why.geometry, /\(ours\)/);
   });

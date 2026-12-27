@@ -37,7 +37,7 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=b654d708';
+} from '../public/js/quarter.js?v=337dcce1';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=d6c7b2bf';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=389e2c38';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
@@ -45,10 +45,12 @@ import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462'
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=47e24943';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=934688a5';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f0a6c603';
+import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dcc44eb7';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
+
+import { buildQuarter } from '../tools/quarter-streets.mjs';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -102,9 +104,7 @@ describe('Isalan Interval Quarter: an Alakol quarter in the quarters list', () =
 describe('the block street, composed from Isalan Interval on one flat floor (ours)', () => {
   const composed = composeBlockBase(parent, BLOCK);
   it('is what the builder writes from Isalan Interval', () => {
-    // Its signpost's arm to the 1200 block (2026-12-07) lands where the builder measured it.
-    const linkArrives = { GQRII1200BLOCK1: block.signposts[0].connects[1].arrive, GQRII1300BLOCK1: block.signposts[0].connects[2].arrive };
-    assert.deepEqual(quarterStreet(composed, { parentArrive: block.signposts[0].connects[0].arrive, block: BLOCK, linkArrives }), block);
+    assert.deepEqual(buildQuarter(II, { read: (f) => JSON.parse(read(`public/assets/streets/${f}`)) }).rooms[0], block);
     assert.match(block.source, /composed from Isalan Interval's sky, layers, filters and decos \(GCR137T2HK123RR/);
     assert.match(block.source, /Alakol house decos \(pol_ext_alakol, CC0\)/);
     assert.match(block.why.geometry, /\(ours\)/);

@@ -14002,6 +14002,24 @@
       "platforms": 6,
       "decos": 41,
       "reconstructed": true
+    },
+    "GQRAM1100BLOCK1": {
+      "label": "Alakol Estates, 1100 block",
+      "file": "assets/streets/GQRAM1100BLOCK1.json",
+      "hubId": "76",
+      "hubName": "Alakol",
+      "platforms": 1,
+      "decos": 507,
+      "reconstructed": true
+    },
+    "GQRAM2100BLOCK1": {
+      "label": "Alakol Estates, 2100 block",
+      "file": "assets/streets/GQRAM2100BLOCK1.json",
+      "hubId": "76",
+      "hubName": "Alakol",
+      "platforms": 1,
+      "decos": 507,
+      "reconstructed": true
     }
   }
 }

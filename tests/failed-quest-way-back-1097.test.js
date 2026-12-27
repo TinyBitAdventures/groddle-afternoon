@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8f4252f5';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8c4c1a4a';
 import {
   ensureQuestOfferState,
   failedQuestHasNoWayBack,
@@ -26,8 +26,8 @@ import {
   releaseFailedQuest,
   releaseStuckFailedQuests,
   acceptOffer,
-} from '../public/js/quest-offers.js?v=1015ccaa';
-import { listQuestLog } from '../public/js/quests.js?v=51c57f12';
+} from '../public/js/quest-offers.js?v=8a91ee6e';
+import { listQuestLog } from '../public/js/quests.js?v=36bbb47c';
 
 const root = join(import.meta.dirname, '..');
 await loadContentCatalogsFromDir(join(root, 'public/assets/content'));

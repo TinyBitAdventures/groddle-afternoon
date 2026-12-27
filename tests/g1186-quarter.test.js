@@ -14,6 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+  QUARTERS,
   QUARTER_LOTS,
   QUARTER_LOT_STEP,
   QUARTER_PARENT_SIGN_ID,
@@ -29,15 +30,17 @@ import {
   normalizeLots,
   quarterStreet,
   refusalText,
-} from '../public/js/quarter.js?v=b654d708';
+} from '../public/js/quarter.js?v=337dcce1';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=389e2c38';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f0a6c603';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dcc44eb7';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP } from './php.js';
+
+import { buildQuarter } from '../tools/quarter-streets.mjs';
 
 const root = join(import.meta.dirname, '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');
@@ -94,7 +97,7 @@ describe('the block street (tools/build-rebuilt-rooms.mjs)', () => {
     const template = street(QUARTER_TEMPLATE_TSID);
     const signArrive = parent.signposts.find((p) => p.id === QUARTER_PARENT_SIGN_ID);
     assert.ok(signArrive, 'Marylpole Mount has the QUARTER signpost');
-    const built = quarterStreet(template, { parentArrive: block.signposts[0].connects[0].arrive, linkArrives: { GQRMM1200BLOCK1: block.signposts[0].connects[1].arrive } });
+    const built = buildQuarter(QUARTERS[0], { read: (f) => JSON.parse(read(`public/assets/streets/${f}`)) }).rooms[0];
     assert.deepEqual(built, block);
     assert.deepEqual(block.layers, template.layers, 'the archived street\'s own decos (CC0)');
     assert.equal(block.doors, undefined, 'the lots are the feature\'s, not doors');

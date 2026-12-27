@@ -16,10 +16,10 @@ import { itemName } from '../item-names.js?v=02574403';
 import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
-} from '../key-ring.js?v=edff9dee';
-import { placeDoorControl } from '../neighbours-mp.js?v=2d791104';
-import { byHome, holdsHome, homeKind, homeName, keyPlace, receivedName, yourHome } from '../home-keys.js?v=a25b132e';
-import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=b74f64ce';
+} from '../key-ring.js?v=977dd9f8';
+import { placeDoorControl } from '../neighbours-mp.js?v=f4fa30d6';
+import { byHome, holdsHome, homeKind, homeName, keyPlace, receivedName, yourHome } from '../home-keys.js?v=45b25bce';
+import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=596a75d2';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 /** How often the button and an open window look at the pack again. */

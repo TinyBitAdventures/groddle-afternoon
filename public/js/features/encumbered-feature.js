@@ -18,7 +18,7 @@
 import {
   ENCUMBERED_FEATURE_ID, ENCUMBERED_TEXT as T, dropPlan, encumberedChoice, encumberedEnabled, encumberedPhysics, rockRows,
   setEncumberedChoice, weighsDown,
-} from '../encumbered.js?v=e26ace4c';
+} from '../encumbered.js?v=d39cea94';
 import { CLIMB_LAB_TSID } from '../climb-lab.js?v=412b97ee';
 import { isInHell, isPooped } from '../hell.js?v=28a3c81f';
 import { ITEM_CATALOG, itemCount } from '../inventory.js?v=f2b875a0';
@@ -27,7 +27,7 @@ import { ROCK_PLACE, stackMaxOf } from '../pack-slots.js?v=1e02af52';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createContextMenu } from '../ui/context-menu.js?v=5de18621';
 import { hellFeature } from './hell-feature.js?v=a11c291e';
-import { inGameLocation } from './item-verbs-feature.js?v=dd328f1a';
+import { inGameLocation } from './item-verbs-feature.js?v=666f7e76';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 const LOOK_MS = 250;

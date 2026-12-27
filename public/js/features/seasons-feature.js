@@ -108,15 +108,15 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { isStandable } from '../street-model.js?v=4ded635c';
-import { indoorReason } from '../indoors.js?v=2471f53d';
+import { indoorReason } from '../indoors.js?v=43bc9996';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=55d2e1b2';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=059a1b64';
+import { emblemCostFor } from '../shrines.js?v=5b49c6ad';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=472c0aa4';
-import { payDrop } from './drops-feature.js?v=304057df';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=a71d3ce1';
+import { payDrop } from './drops-feature.js?v=824112d7';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=f311c2f9';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -179,7 +179,7 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=4d3ac590';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
-import { modelHomeSnow } from '../model-home.js?v=c8320d58';
+import { modelHomeSnow } from '../model-home.js?v=910e52f6';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';
 
 export const SEASONS_FEATURE_ID = 'seasons';

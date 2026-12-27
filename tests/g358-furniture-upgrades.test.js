@@ -23,7 +23,7 @@ import {
   saveButtonText,
   upgradeVerb,
   UPGRADE_TEXT,
-} from '../public/js/furniture-upgrades.js?v=238f4c2b';
+} from '../public/js/furniture-upgrades.js?v=ade42ebc';
 import {
   createHomeDecorState,
   furnitureSize,
@@ -33,11 +33,11 @@ import {
   pickUpFurniture,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=b0ef5d96';
+} from '../public/js/home-decor.js?v=fbbb82d8';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { IMAGINATION_UPGRADES, upgradeStatus, DEALT_SECRET_CARDS } from '../public/js/imagination.js?v=ae8fe7ed';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=817a83e0';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=4b675cbe';
 
 const spike = join(import.meta.dirname, '..');
 const pub = join(spike, 'public');
@@ -94,7 +94,7 @@ describe('upgrade data (tools/furniture-upgrades/build.mjs)', () => {
   });
 
   it('the picker never emits density srcset on @3x files (#1553: avoids WebKit CachedImage naturalWidth shrink)', async () => {
-    const { artImgAttrs } = await import('../public/js/furniture-upgrade-picker.js?v=7ede2c9c');
+    const { artImgAttrs } = await import('../public/js/furniture-upgrade-picker.js?v=165d733b');
     const path = FURNITURE_UPGRADES.furniture_chair.upgrades['1'].art.path;
     assert.deepEqual(artImgAttrs(path), { src: path });
     assert.deepEqual(artImgAttrs(path, 2), { src: path });

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=5e7a6083';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=9d62cc8a';
 import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=436447bc';
 
 import {

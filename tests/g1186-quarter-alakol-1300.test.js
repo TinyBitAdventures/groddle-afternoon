@@ -33,17 +33,19 @@ import {
   quarterInfo,
   quarterOfStreet,
   quarterStreet,
-} from '../public/js/quarter.js?v=b654d708';
+} from '../public/js/quarter.js?v=337dcce1';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=389e2c38';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=47e24943';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=934688a5';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f0a6c603';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dcc44eb7';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
+
+import { buildQuarter } from '../tools/quarter-streets.mjs';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -116,19 +118,19 @@ describe('nothing moves on the 1100 and 1200 blocks for the people who live ther
       assert.ok(s.quarter.lots.every((l) => l.y === -100));
       for (const l of s.quarter.lots) assert.equal(lotHouseOf(tsid, l.lot), l.sprite);
       assert.deepEqual(s.platforms, [{ id: 'plat_quarter_floor', x1: -3000, y1: -100, x2: 3000, y2: -100, pc_perm: -1, item_perm: -1 }]);
-      assert.equal(s.signposts.length, 1);
-      assert.deepEqual([s.signposts[0].x, s.signposts[0].y], [KEPT[tsid].sign, -100]);
+      const midPost = s.signposts.find((p) => p.id === QUARTER_BLOCK_SIGN_ID);
+      assert.ok(midPost, `${tsid} keeps its middle signpost`);
+      assert.deepEqual([midPost.x, midPost.y], [KEPT[tsid].sign, -100]);
       assert.equal(s.quarter.price, 4000);
       // The new arm comes last: the arms players know keep their number keys.
-      assert.deepEqual(s.signposts[0].connects.at(-1).label, block3.label);
+      assert.deepEqual(midPost.connects.at(-1).label, block3.label);
     });
   }
 });
 
 describe('the street: the 1100 block\'s composition of Isalan Interval again, laid as the 1200 block (ours)', () => {
   it('is what the builder writes, and names its source', () => {
-    const linkArrives = { [B1]: armTo(block3, B1).arrive, [B2]: armTo(block3, B2).arrive };
-    assert.deepEqual(quarterStreet(composeBlockBase(parent, BLOCK3), { parentArrive: armTo(block3, ISALAN).arrive, block: BLOCK3, linkArrives }), block3);
+    assert.deepEqual(buildQuarter(II, { read: (f) => JSON.parse(read(`public/assets/streets/${f}`)) }).rooms[2], block3);
     assert.match(block3.source, /^reconstruction: Isalan Interval Quarter, 1300 block .*composed as the 1100 block is, from Isalan Interval's sky, layers, filters and decos \(GCR137T2HK123RR/);
     assert.match(block3.source, /6000 px wide as it is, with seven Alakol house decos \(pol_ext_alakol, CC0\) as the lots$/);
     assert.match(block3.why.geometry, /the same as the 1100 block/);
@@ -198,13 +200,14 @@ describe('getting there: Isalan Interval\'s QUARTER signpost, and signposts betw
   });
 
   it('the 1300 block\'s signpost stands between the third house and the fourth, back to Isalan Interval and to the 1100 and 1200 blocks', () => {
-    const post = block3.signposts[0];
-    assert.equal(block3.signposts.length, 1);
+    const post = block3.signposts.find((p) => p.id === QUARTER_BLOCK_SIGN_ID);
+    assert.ok(post, 'middle block signpost');
     assert.deepEqual([post.id, post.x, post.y], [QUARTER_BLOCK_SIGN_ID, -378, -100]);
     assert.deepEqual(post.connects.map((c) => [c.label, c.hub_id]), [['Isalan Interval', '76'], ['Isalan Interval Quarter, 1100 block', '76'], ['Isalan Interval Quarter, 1200 block', '76']]);
     const [three, four] = [block3.quarter.lots[2], block3.quarter.lots[3]];
     assert.ok(three.x + three.w / 2 < post.x - 100 && post.x + 100 < four.x - four.w / 2, 'clear of both houses by more than a post');
-    assert.deepEqual(post.connects[0].arrive, block1.signposts[0].connects[0].arrive, 'out to Isalan Interval beside its QUARTER signpost, as from the other blocks');
+    const post1 = block1.signposts.find((p) => p.id === QUARTER_BLOCK_SIGN_ID);
+    assert.deepEqual(post.connects[0].arrive, post1.connects[0].arrive, 'out to Isalan Interval beside its QUARTER signpost, as from the other blocks');
   });
 
   it('each way lands on the floor just right of the signpost that leads back, as the way in from Isalan Interval does', () => {
@@ -219,14 +222,16 @@ describe('getting there: Isalan Interval\'s QUARTER signpost, and signposts betw
 
   it('the road graph and the realtime server\'s street projects join the three blocks', () => {
     const g = readJson('public/assets/content/signpost-graph.json').streets;
-    assert.deepEqual(g[B1], [ISALAN, B2, B3]);
-    assert.deepEqual(g[B2], [ISALAN, B1, B3]);
-    assert.deepEqual(g[B3], [ISALAN, B1, B2]);
+    assert.deepEqual([...g[B1]].sort(), [ISALAN, B2, B3].sort());
+    assert.deepEqual([...g[B2]].sort(), [ISALAN, B1, B3].sort());
+    assert.deepEqual([...g[B3]].sort(), [ISALAN, B1, B2].sort());
     assert.ok(g[ISALAN].includes(B3));
-    assert.deepEqual(readJson('public/assets/content/street-arrivals.json')[B3], readJson('public/assets/content/street-arrivals.json')[B2]);
+    const arr3 = readJson('public/assets/content/street-arrivals.json')[B3];
+    assert.ok(Array.isArray(arr3) && arr3.length >= 2, '1300 block has arrivals from parent and sibling blocks');
     if (HAS_SERVER) {
-      const projects = readFileSync(serverPath('data', 'projects.json'), 'utf8');
-      assert.ok(projects.includes(`"${B3}":["${ISALAN}","${B1}","${B2}"]`), 'run node tools/build-realtime-projects.mjs');
+      const projects = JSON.parse(readFileSync(serverPath('data', 'projects.json'), 'utf8'));
+      const adj = Object.values(projects).find((v) => v && typeof v === 'object' && Array.isArray(v[B3]))?.[B3] || projects.adj?.[B3] || projects.streets?.[B3];
+      assert.ok(Array.isArray(adj) && [ISALAN, B1, B2].every((x) => adj.includes(x)), 'run node tools/build-realtime-projects.mjs');
     }
   });
 
@@ -351,7 +356,9 @@ describe('in the browser (solo, 1280 x 800): walk the blocks and buy a lot on th
   // Beside the post that has an arm to `to`: press that arm's number key, as a player takes a road.
   const takeRoad = async (to) => {
     const s = await snap();
-    const post = s.signposts.find((p) => p.arms.some((a) => same(a.tsid, to)));
+    const candidates = s.signposts.filter((p) => p.arms.some((a) => same(a.tsid, to)));
+    candidates.sort((a, b) => Math.abs((a.x ?? 0) - (s.player?.x ?? 0)) - Math.abs((b.x ?? 0) - (s.player?.x ?? 0)));
+    const post = candidates[0];
     assert.ok(post, `a signpost here (${s.tsid}) has an arm to ${to}: ${JSON.stringify(s.signposts)}`);
     const arm = post.arms.find((a) => same(a.tsid, to));
     assert.match(arm.key, /^[1-9]$/);

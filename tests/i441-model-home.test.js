@@ -23,10 +23,10 @@ import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462'
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { exemptForEveryone } from '../public/js/open-roads.js?v=47e24943';
 import { populationForStreet } from '../public/js/street-ecology.js?v=fe499c55';
-import { isNonCountingStreet } from '../public/js/exploration.js?v=eceb2bb1';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=97259889';
 import { DECO_SEAT_FACES, decoSeatLabel, streetDecoSeats } from '../public/js/deco-seats.js?v=04999961';
-import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=069b7c97';
-import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome } from '../public/js/model-home.js?v=c8320d58';
+import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=8433b3b2';
+import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome } from '../public/js/model-home.js?v=910e52f6';
 import { buildModelHomes, readLayout } from '../tools/model-home/build.mjs';
 import { ENTER_REACH, arriveSpot, doorId, doorSpot, floorAt, frontDoor } from '../tools/model-home/street.mjs';
 

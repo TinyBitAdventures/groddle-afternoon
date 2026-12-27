@@ -211,6 +211,18 @@ function apartmentQuarter({ id, tower, soon = [] }) {
   });
 }
 
+const ALAKOL_FLAT = Object.freeze({
+  base: 'GCR137T2HK123RR',
+  width: 6000,
+  floorY: -100,
+  cutX: 0,
+  houseSet: 'alakol',
+  drop: Object.freeze(['penaltybox_cell_background', 'penaltybox_platform_left', 'heights_bandaid_2', 'heights_mound_3', 'heights_topper_2', 'heights_topper_stone_1', 'heights_face_rock_2', 'tree_dead_1', 'tree_dead_2']),
+  dropIn: Object.freeze({ middleplus: Object.freeze(['heights_mound_2', 'heights_mound_3', 'heights_bandaid_1', 'heights_bandaid_2', 'crosssection_heights_underside', 'groddle_shadow_spot_1']) }),
+  ground: Object.freeze([]),
+  band: Object.freeze([]),
+});
+
 /**
  * The quarters (G1186; Marylpole Mount Quarter 2026-11-23, its 1200 block 2026-11-27, Mien Evoke
  * Quarter in Bortola 2026-11-28). One entry per quarter: its id (the tsid's letters), its name and
@@ -422,6 +434,48 @@ export const QUARTERS = Object.freeze([
       }),
     ]),
   }),
+  // Alakol Estates (ours; Austin 2026-12-27: live with Coming soon on both blocks so players can walk the streets
+  // and see them on /homes/ before sales open).
+  Object.freeze({
+    id: 'AM',
+    name: 'Alakol Estates',
+    style: 'normal',
+    kind: 'model',
+    parent: 'GCR241CP4Q129I1',
+    parentLabel: 'Torpan Cleft',
+    hubId: '76',
+    hubName: 'Alakol',
+    had: 'Glitch sold the houses of its Alakol home templates in Alakol\'s quarters (inc_data_pols_prod.js al_l1 to al_m3)',
+    homes: 'Model Houses',
+    // On Torpan Cleft's lower floor (y -126), between the Wood Tree at 2285 and signpost_1 at 2850 (Austin 2026-12-27: at 2300 the tree stood in front of it).
+    parentSignX: 2475,
+    blocks: Object.freeze([
+      Object.freeze({
+        tsid: 'GQRAM1100BLOCK1',
+        quarter: 'AM',
+        x: 1,
+        y: 1,
+        layout: 'alakol-large',
+        soon: true,
+        pol: Object.freeze({ uid: 'al_l1', label: 'Alakol Large 01', cost: 50000, price: 200000 }),
+        nums: Object.freeze([16, 38, 62, 84]),
+        lotXs: Object.freeze([-2050, -700, 700, 2050]),
+        compose: Object.freeze({ ...ALAKOL_FLAT, houses: Object.freeze(['door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_1', 'door_asset_alakol_4']) }),
+      }),
+      Object.freeze({
+        tsid: 'GQRAM2100BLOCK1',
+        quarter: 'AM',
+        x: 2,
+        y: 1,
+        layout: 'alakol-medium',
+        soon: true,
+        pol: Object.freeze({ uid: 'al_m1', label: 'Alakol Medium 01', cost: 30000, price: 120000 }),
+        nums: Object.freeze([12, 25, 37, 50, 63, 75, 88]),
+        lotXs: Object.freeze([-2300, -1530, -765, 0, 765, 1530, 2300]),
+        compose: Object.freeze({ ...ALAKOL_FLAT, houses: Object.freeze(['door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5', 'door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5', 'door_asset_alakol_2']) }),
+      }),
+    ]),
+  }),
   // Apartments (Austin 2026-11-29): Sabudana Drama Towers (Aranna, four floors) and Gregarious Towers
   // (Groddle Meadow, three floors, entered from Gregarious Grange and Louise Pasture Villa). Hauki Seeks Manor, Egret Taun
   // Towers and Hakusan Heaps Towers stay abandoned.
@@ -464,7 +518,7 @@ export const QUARTERS = Object.freeze([
  * move the entry of WAITING_QUARTERS to the end of QUARTERS' street quarters, and run the builders
  * (tools/model-home/readme.md, "After adding one").
  */
-export const QUARTER_ENDS_OPEN = false;
+export const QUARTER_ENDS_OPEN = true;
 
 /**
  * Quarters that are ready and not open (own-a-model-home). Nothing that lists streets reads this: no index row, sign,
@@ -482,57 +536,7 @@ export const QUARTER_ENDS_OPEN = false;
  * place along the block in hundredths, as there. The large street has the two houses Glitch sold as Alakol Large, the
  * medium one its three Alakol Mediums.
  */
-const ALAKOL_FLAT = Object.freeze({
-  base: 'GCR137T2HK123RR',
-  width: 6000,
-  floorY: -100,
-  cutX: 0,
-  houseSet: 'alakol',
-  drop: Object.freeze(['penaltybox_cell_background', 'penaltybox_platform_left', 'heights_bandaid_2', 'heights_mound_3', 'heights_topper_2', 'heights_topper_stone_1', 'heights_face_rock_2', 'tree_dead_1', 'tree_dead_2']),
-  dropIn: Object.freeze({ middleplus: Object.freeze(['heights_mound_2', 'heights_mound_3', 'heights_bandaid_1', 'heights_bandaid_2', 'crosssection_heights_underside', 'groddle_shadow_spot_1']) }),
-  ground: Object.freeze([]),
-  band: Object.freeze([]),
-});
-export const WAITING_QUARTERS = Object.freeze([
-  Object.freeze({
-    id: 'AM',
-    name: 'Alakol Estates',
-    style: 'normal',
-    kind: 'model',
-    parent: 'GCR241CP4Q129I1',
-    parentLabel: 'Torpan Cleft',
-    hubId: '76',
-    hubName: 'Alakol',
-    had: 'Glitch sold the houses of its Alakol home templates in Alakol\'s quarters (inc_data_pols_prod.js al_l1 to al_m3)',
-    homes: 'Model Houses',
-    // On Torpan Cleft's lower floor (y -126), between the Wood Tree at 2285 and signpost_1 at 2850 (Austin 2026-12-27: at 2300 the tree stood in front of it).
-    parentSignX: 2475,
-    blocks: Object.freeze([
-      Object.freeze({
-        tsid: 'GQRAM1100BLOCK1',
-        quarter: 'AM',
-        x: 1,
-        y: 1,
-        layout: 'alakol-large',
-        pol: Object.freeze({ uid: 'al_l1', label: 'Alakol Large 01', cost: 50000, price: 200000 }),
-        nums: Object.freeze([16, 38, 62, 84]),
-        lotXs: Object.freeze([-2050, -700, 700, 2050]),
-        compose: Object.freeze({ ...ALAKOL_FLAT, houses: Object.freeze(['door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_1', 'door_asset_alakol_4']) }),
-      }),
-      Object.freeze({
-        tsid: 'GQRAM2100BLOCK1',
-        quarter: 'AM',
-        x: 2,
-        y: 1,
-        layout: 'alakol-medium',
-        pol: Object.freeze({ uid: 'al_m1', label: 'Alakol Medium 01', cost: 30000, price: 120000 }),
-        nums: Object.freeze([12, 25, 37, 50, 63, 75, 88]),
-        lotXs: Object.freeze([-2300, -1530, -765, 0, 765, 1530, 2300]),
-        compose: Object.freeze({ ...ALAKOL_FLAT, houses: Object.freeze(['door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5', 'door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5', 'door_asset_alakol_2']) }),
-      }),
-    ]),
-  }),
-]);
+export const WAITING_QUARTERS = Object.freeze([]);
 
 /** Every block of every quarter, in the list's order (the server and site name none). */
 export const QUARTER_BLOCKS = Object.freeze(QUARTERS.flatMap((q) => q.blocks));

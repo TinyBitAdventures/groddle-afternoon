@@ -41,7 +41,7 @@
  */
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
-import { applyPhysicsAdjustments, physicsMultipliers } from './location-events.js?v=bb50fc58';
+import { applyPhysicsAdjustments, physicsMultipliers } from './location-events.js?v=7baa94cd';
 
 export const PARTY_FULL_SECONDS = 60 * 60;
 export const PARTY_TASTER_SECONDS = 10 * 60;

@@ -10,7 +10,7 @@
  */
 import { HELL_BUFFS } from './hell.js?v=28a3c81f';
 import { layoutHeld, splitStacks } from './pack-slots.js?v=1e02af52';
-import { testerLabAllowed } from './tester-lab.js?v=a980c390';
+import { testerLabAllowed } from './tester-lab.js?v=0902433a';
 
 export const ENCUMBERED_FEATURE_ID = 'encumbered';
 

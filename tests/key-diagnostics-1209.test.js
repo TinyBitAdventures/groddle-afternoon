@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KEY_LINE_MAX, createKeyTrail, elementName, keyLine } from '../public/js/key-trail.js?v=09255be6';
-import { reportContext } from '../public/js/features/bug-report-feature.js?v=9468f9ff';
+import { reportContext } from '../public/js/features/bug-report-feature.js?v=a2fda036';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

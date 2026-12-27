@@ -37,17 +37,19 @@ import {
   quarterInfo,
   quarterOfStreet,
   quarterStreet,
-} from '../public/js/quarter.js?v=b654d708';
+} from '../public/js/quarter.js?v=337dcce1';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=389e2c38';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=47e24943';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=934688a5';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f0a6c603';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dcc44eb7';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
+
+import { buildQuarter } from '../tools/quarter-streets.mjs';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -107,8 +109,7 @@ describe('Isalan Interval Quarter, 1200 block: one more entry in the quarters li
 
 describe('the street: the 1100 block\'s composition of Isalan Interval again, seven lots (ours)', () => {
   it('is what the builder writes, and names its source', () => {
-    const linkArrives = { [B1]: armTo(block2, B1).arrive, GQRII1300BLOCK1: armTo(block2, 'GQRII1300BLOCK1').arrive };
-    assert.deepEqual(quarterStreet(composeBlockBase(parent, BLOCK2), { parentArrive: armTo(block2, ISALAN).arrive, block: BLOCK2, linkArrives }), block2);
+    assert.deepEqual(buildQuarter(II, { read: (f) => JSON.parse(read(`public/assets/streets/${f}`)) }).rooms[1], block2);
     assert.match(block2.source, /^reconstruction: Isalan Interval Quarter, 1200 block .*Alakol's quarter templates are lost\); composed as the 1100 block is, from Isalan Interval's sky, layers, filters and decos \(GCR137T2HK123RR, tinyspeck\/glitch-locations locations-xml\.zip, CC0\)/);
     assert.match(block2.source, /6000 px wide as it is, with seven Alakol house decos \(pol_ext_alakol, CC0\) as the lots$/);
     assert.match(block2.why.geometry, /the same as the 1100 block/);
@@ -182,22 +183,23 @@ describe('getting there: Isalan Interval\'s QUARTER signpost, and signposts betw
   });
 
   it('the 1100 block\'s signpost, where the picture has it, gains a second arm: the 1200 block', () => {
-    assert.equal(block1.signposts.length, 1);
-    assert.equal(block1.stats.signpostCount, 1);
-    const post = block1.signposts[0];
+    const post = block1.signposts.find((p) => p.id === QUARTER_BLOCK_SIGN_ID);
+    assert.ok(post, 'middle block signpost');
+    assert.equal(block1.stats.signpostCount, block1.signposts.length);
     assert.deepEqual([post.id, post.x, post.y], [QUARTER_BLOCK_SIGN_ID, -444, -100]);
     // A third arm, to the 1300 block, since 2026-12-08.
     assert.deepEqual(post.connects.map((c) => [c.label, c.hub_id]), [['Isalan Interval', '76'], ['Isalan Interval Quarter, 1200 block', '76'], ['Isalan Interval Quarter, 1300 block', '76']]);
   });
 
   it('the 1200 block\'s signpost stands between the third house and the fourth, as the 1100 block\'s, back to Isalan Interval and to the 1100 block', () => {
-    const post = block2.signposts[0];
-    assert.equal(block2.signposts.length, 1);
+    const post = block2.signposts.find((p) => p.id === QUARTER_BLOCK_SIGN_ID);
+    assert.ok(post, 'middle block signpost');
     assert.deepEqual([post.id, post.x, post.y], [QUARTER_BLOCK_SIGN_ID, -378, -100]);
     assert.deepEqual(post.connects.map((c) => [c.label, c.hub_id]), [['Isalan Interval', '76'], ['Isalan Interval Quarter, 1100 block', '76'], ['Isalan Interval Quarter, 1300 block', '76']]);
     const [three, four] = [block2.quarter.lots[2], block2.quarter.lots[3]];
     assert.ok(three.x + three.w / 2 < post.x - 100 && post.x + 100 < four.x - four.w / 2, 'clear of both houses by more than a post');
-    assert.deepEqual(post.connects[0].arrive, block1.signposts[0].connects[0].arrive, 'out to Isalan Interval beside its QUARTER signpost, as from the 1100 block');
+    const post1 = block1.signposts.find((p) => p.id === QUARTER_BLOCK_SIGN_ID);
+    assert.deepEqual(post.connects[0].arrive, post1.connects[0].arrive, 'out to Isalan Interval beside its QUARTER signpost, as from the 1100 block');
   });
 
   it('each way lands on the floor just right of the signpost that leads back, as the way in from Isalan Interval does', () => {

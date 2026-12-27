@@ -187,6 +187,8 @@
   "GQF0200000001": "not swept",
   "GQF0300000001": "not swept",
   "GQF0400000001": "not swept",
+  "GQRAM1100BLOCK1": "not swept",
+  "GQRAM2100BLOCK1": "not swept",
   "GQRII1100BLOCK1": "failed the edge sweep: austin:bare, fhd-wide:bare, qhd-original:seam, qhd-original:bare, rail:bare",
   "GQRII1200BLOCK1": "failed the edge sweep: austin:bare, fhd-wide:bare, qhd-original:seam, qhd-original:bare, rail:bare",
   "GQRII1300BLOCK1": "not swept",

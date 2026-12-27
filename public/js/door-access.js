@@ -8,7 +8,7 @@
  * and says so when it can't (features/neighbours-mp-feature.js setPlaceAccess: its words are the confirmation, and
  * a refusal leaves the old setting); this only asks.
  */
-import { NEIGHBOURS_TEXT, PLACE_ACCESS_TEXT, placeDoorControl } from './neighbours-mp.js?v=2d791104';
+import { NEIGHBOURS_TEXT, PLACE_ACCESS_TEXT, placeDoorControl } from './neighbours-mp.js?v=f4fa30d6';
 
 export const DOOR_ACCESS_VERB = 'place_access';
 

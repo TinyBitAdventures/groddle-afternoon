@@ -19,7 +19,7 @@
  * - the day's quoins as a row in the player menu (open question 9);
  * - the face's avatar, and the player's name over it online.
  */
-import { uiState, onUiModeChange } from './ui-mode.js?v=a72c8712';
+import { uiState, onUiModeChange } from './ui-mode.js?v=bd6df4e0';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 import { musicBusGain } from '../music-scale.js?v=57ff56b0';
 

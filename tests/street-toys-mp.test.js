@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { TOY_CLICK, catchUpDangles, catchUpGaare, catchUpKoulato, catchUpLotha, createToyTracker, ownJars, toyEvents, toyMessageFor, toyServerState } from '../public/js/street-toys-mp.js?v=50385a5e';
 import { STREET_TOYS } from '../public/js/street-toys.js?v=4a9fbed2';
 import { JAR_ARRIVALS, JAR_BOXES, JAR_FLIES, KOULATO_TSID } from '../public/js/koulato-jars.js?v=384a33e3';
-import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=bb50fc58';
-import { koulatoJarsFeature } from '../public/js/features/koulato-jars-feature.js?v=935dabb0';
+import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=7baa94cd';
+import { koulatoJarsFeature } from '../public/js/features/koulato-jars-feature.js?v=62e59f50';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

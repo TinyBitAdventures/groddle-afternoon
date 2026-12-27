@@ -90,7 +90,7 @@ import {
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=abdb36eb';
 import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=fd7e7ecf';
-import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=5cd1d549';
+import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=54047046';
 import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=9dc6d25a';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=a6f7dcdf';
 

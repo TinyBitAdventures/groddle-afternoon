@@ -33,9 +33,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
-import { OWNED_STREETS } from '../public/js/location-events.js?v=bb50fc58';
+import { OWNED_STREETS } from '../public/js/location-events.js?v=7baa94cd';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { LAB_HOMES } from '../public/js/model-home.js?v=c8320d58';
+import { LAB_HOMES } from '../public/js/model-home.js?v=910e52f6';
 import { isZoneRow } from '../public/js/zone-streets.js?v=b40010d5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

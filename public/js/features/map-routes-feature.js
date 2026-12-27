@@ -94,7 +94,7 @@ import { countItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { hellFeature } from './hell-feature.js?v=a11c291e';
 import { postReachY } from '../street-model.js?v=4ded635c';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
-import { offMapStreet } from '../map-graph.js?v=a016d703';
+import { offMapStreet } from '../map-graph.js?v=b2c96948';
 import {
   ROUTE_COLOR,
   ROUTE_COLOR_CSS,
@@ -144,7 +144,7 @@ import {
   upsertSavedRoute,
 } from '../map-routes.js?v=eab08cb5';
 import { ERRAND_MAX, ERRAND_TEXT, GOAL_NEAR_Y, besideGoal, errandOf, findGoal, goalElsewhere, goalOf, normalizeGoal, withErrand } from '../map-errand.js?v=cc62870c';
-import { getQuestCatalog } from '../content-catalogs.js?v=8f4252f5';
+import { getQuestCatalog } from '../content-catalogs.js?v=8c4c1a4a';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 

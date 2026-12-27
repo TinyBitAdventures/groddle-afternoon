@@ -18,14 +18,14 @@ import {
   ABODE_ALL_KINDS, MODEL_TEXT, QUARTERS, QUARTER_ALL_LOTS, QUARTER_BLOCKS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, QUARTER_TEXT, WAITING_QUARTERS,
   abodeSlotSummary, blockChoice, blockLots, blockOf, blockOfLot, blockOrder, composeBlockBase, endPostXs, homeArm, homeKind, homeSlot, isModelStreet, judgeClaim, lotHouseOf, lotName, lotPrice,
   modelLayoutOf, normalizeHoldings, normalizeQuarterSlice, quarterById, quarterEnds, quarterSliceSave, quarterStreet, quarterTextFor, refusalText, sellBack, sellBackWords,
-} from '../public/js/quarter.js?v=b654d708';
-import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=11544bfe';
+} from '../public/js/quarter.js?v=337dcce1';
+import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=50b4d6ee';
 import { homeSaleDialog, homeSaleLines, homeSaleLost, homeSaleText } from '../public/js/home-sale.js?v=5ec1fd95';
 import { ABODE_TEXT, abodeDeedModel, abodeRows, abodeSlotsHtml } from '../public/js/ui/abode-slots.js?v=84e7b944';
-import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=55e5a9e8';
-import { lookInsideHome } from '../public/js/housing-showroom.js?v=5c94dbb5';
+import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=baca39a6';
+import { lookInsideHome } from '../public/js/housing-showroom.js?v=b609e754';
 import { HOME_KINDS } from '../public/js/home-kinds.js?v=42b72604';
-import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=c8320d58';
+import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=910e52f6';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import { buildQuarter } from '../tools/quarter-streets.mjs';
@@ -115,7 +115,7 @@ describe('the two streets', () => {
     for (const [b, cost, houses] of [[LARGE, 50000, ['door_asset_alakol_1', 'door_asset_alakol_4']], [MEDIUM, 30000, ['door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5']]]) {
       const s = street(b.tsid);
       assert.deepEqual([b.pol.cost, b.pol.price], [cost, cost * 4]);
-      assert.deepEqual({ ...s.quarter, lots: 0 }, { style: 'normal', label: 'Alakol Estates', cols: 2, rows: 1, block: { x: b.x, y: 1 }, parent: AM.parent, kind: 'model', layout: b.layout, price: cost * 4, pol: b.pol.uid, lots: 0 });
+      assert.deepEqual({ ...s.quarter, lots: 0 }, { style: 'normal', label: 'Alakol Estates', cols: 2, rows: 1, block: { x: b.x, y: 1 }, parent: AM.parent, kind: 'model', layout: b.layout, price: cost * 4, pol: b.pol.uid, ...(b.soon ? { soon: true } : {}), lots: 0 });
       assert.deepEqual([...new Set(s.quarter.lots.map((l) => l.sprite))].sort(), houses);
       for (const l of s.quarter.lots) {
         assert.equal(lotPrice(s, l.lot), cost * 4);
@@ -141,7 +141,7 @@ describe('the two streets', () => {
   });
 
   it('the realtime server would read them as model homes, and an unknown kind stops the build', () => {
-    assert.deepEqual(built.quarters.streets[LARGE.tsid], { label: 'Alakol Estates, 1100 block', kind: 'model', lots: blockLots(LARGE), parent: AM.parent, parentLabel: 'Torpan Cleft', quarterLabel: 'Alakol Estates' });
+    assert.deepEqual(built.quarters.streets[LARGE.tsid], { label: 'Alakol Estates, 1100 block', kind: 'model', lots: blockLots(LARGE), parent: AM.parent, parentLabel: 'Torpan Cleft', quarterLabel: 'Alakol Estates', ...(LARGE.soon ? { soon: true } : {}) });
     assert.equal(built.quarters.streets.GQRII1100BLOCK1.kind, 'lot');
     const odd = { ...street(LARGE.tsid), quarter: { ...street(LARGE.tsid).quarter, kind: 'castle' } };
     const one = { 'index.json': { streets: { [LARGE.tsid]: { label: 'x', file: `assets/streets/${LARGE.tsid}.json` } } }, [`${LARGE.tsid}.json`]: odd };
@@ -358,7 +358,9 @@ describe('the rules of a model home', () => {
     const block = { ...LARGE, soon: true };
     const base = composeBlockBase(read(`${LARGE.compose.base}.json`), block);
     assert.equal(quarterStreet(base, { parentArrive: { x: 1, y: 1 }, block, ends: { homes: null } }).quarter.soon, true);
-    assert.ok(!('soon' in street(L).quarter));
+    const openBlock = { ...LARGE, soon: false };
+    assert.ok(!('soon' in quarterStreet(base, { parentArrive: { x: 1, y: 1 }, block: openBlock, ends: { homes: null } }).quarter));
+    assert.equal(Boolean(street(L).quarter.soon), Boolean(LARGE.soon));
   });
 });
 

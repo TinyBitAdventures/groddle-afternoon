@@ -24,11 +24,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOB, TOWER_JOBS, TOWER_MIN_LEVEL, floorJobFor, projectRequirements } from '../../public/js/home-tower.js?v=05a12416';
 import { HOME_LIMITS, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
-import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=58aea474';
-import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=d725757a';
-import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=b654d708';
+import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=cb51ff67';
+import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=4be24071';
+import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=337dcce1';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=5ec1fd95';
-import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=b912210a';
+import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=bcf4a6c8';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_LIBRARY, HALL_UPGRADES } from '../../public/js/group-hall-upgrades.js?v=39c307d6';
 import { soloNeed } from '../../public/js/street-jobs.js?v=a45bfb57';
@@ -131,8 +131,8 @@ export function hallUpgradeCosts() {
   return [...HALL_UPGRADES, HALL_LIBRARY].map((u) => ({ key: u.key, title: u.title, classTsid: u.classTsid, side: Boolean(u.side), ...hallPhase(u.classTsid) }));
 }
 
-/** Once a street of model homes is open, the guides' facts below fail until they tell of its price and its half back. */
-const modelHomesOpen = QUARTERS.some((q) => q.kind === 'model');
+/** Once a street of model homes is open for sale (not `soon`), the guides' facts below fail until they tell of its price and its half back. */
+const modelHomesOpen = QUARTERS.some((q) => q.kind === 'model' && q.blocks.some((b) => !b.soon));
 // A quarter of model homes (kind 'model') has its own price and rules: no lots to put a house on.
 const lotQuarters = QUARTERS.filter((q) => q.style !== 'apartment' && q.kind !== 'model');
 const aptQuarters = QUARTERS.filter((q) => q.style === 'apartment');

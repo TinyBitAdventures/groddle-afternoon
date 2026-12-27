@@ -13,8 +13,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
-import { OWNED_STREETS, streetOwner } from '../public/js/location-events.js?v=bb50fc58';
-import { JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=cca086ed';
+import { OWNED_STREETS, streetOwner } from '../public/js/location-events.js?v=7baa94cd';
+import { JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=7c9be5d0';
 import { WINTER_HAVEN_STREET_ID, WINTER_WALK_STREET_ID } from '../public/js/winter-walk.js?v=2d2b2bac';
 import {
   WINTER_HAVEN_BOARDWALK_Y,
@@ -45,7 +45,7 @@ import {
   winterStreetEcology,
 } from '../public/js/winter-walk-streets.js?v=bd12ea10';
 import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=d6a8957c';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=5e7a6083';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=9d62cc8a';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=3ace8bc7';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

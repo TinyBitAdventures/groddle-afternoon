@@ -28,8 +28,8 @@
     },
     {
       "id": "own-a-model-home",
-      "switch": "js/quarter.js WAITING_QUARTERS and QUARTER_ENDS_OPEN",
-      "ruling": "Austin 2026-12-26 (own-a-model-home): built for v0.127.0; closed until Austin opens the streets. Remove this row in the release that does. Fixes to today's homes in these commits are told in What's new.",
+      "switch": "js/quarter.js soon: true on GQRAM1100BLOCK1 and GQRAM2100BLOCK1 (streets are visitable as Coming Soon; sales stay closed)",
+      "ruling": "Austin 2026-12-26 (own-a-model-home): built for v0.127.0; sales closed until Austin removes soon: true on Alakol Estates. Remove this row in the release that opens sales. Fixes to today's homes in these commits are told in What's new.",
       "subjects": [
         "📦 NEW: Furniture and gardens know a model home's rooms (I862, closed)",
         "📦 NEW: The Alakol Model Homes' streets, signs, words and empty homes, closed (I862)",

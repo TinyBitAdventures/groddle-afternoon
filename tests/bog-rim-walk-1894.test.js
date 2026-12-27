@@ -19,7 +19,7 @@ import {
   bogPodFrameRow,
   bogPodRim,
   bogStyleSpec,
-} from '../public/js/bog-apartment.js?v=8cef0290';
+} from '../public/js/bog-apartment.js?v=e6aa926a';
 import { resolveGroundY } from '../public/js/street-model.js?v=4ded635c';
 
 const SHOE_HIDDEN_MAX = 12; // px a shoe's outer edge may dip behind the rim
