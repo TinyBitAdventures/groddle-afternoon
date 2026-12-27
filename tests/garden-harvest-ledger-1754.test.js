@@ -56,7 +56,7 @@ describe('#1754: what your own garden grew is yours', { skip: skipWithoutSite ||
     const [, more] = play({ [SEED]: 10 }, [[{}, 0], [{ [FLOWER]: 100 }, 3600]]);
     assert.equal(more.has[FLOWER], 90, 'nine a seed at the most');
     const [, huge] = play({ [SEED]: 5000 }, [[{}, 0], [{ [FLOWER]: 45000 }, 3600]]);
-    assert.ok(huge.lost[FLOWER] > 40000, 'a made-up field does not stand');
+    assert.ok(huge.lost[FLOWER] > 30000, 'a made-up field does not stand');
   });
 
   it("gardens leave the day's room for machines and crafting alone", () => {

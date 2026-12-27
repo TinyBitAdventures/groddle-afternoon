@@ -474,9 +474,9 @@ export async function economyTable() {
       out.cap = rolls * drops[c];
     } else if (drops[c] && out.v >= RARE_VALUE && !/^emblem_/.test(c)) {
       out.d = 1;
-      // The Gameshow Ticket a mining, harvest or squeeze table gives (#438): the site credits a donation's from the
-      // shrine record (G895), so a drop's waits within a capped class's day (dcap) and a forged pile does not.
-      if (c === 'gameshow_ticket') out.dcap = CAPPED_ROLLS * drops[c];
+      // The Gameshow Ticket a mining, harvest or squeeze table gives (#438 / #1936): active harvesters roll
+      // well past 15/day (and tickets are unsellable, sv 0), so allow up to 60/day while still blocking forged piles.
+      if (c === 'gameshow_ticket') out.dcap = Math.max(60, HARVEST_BONUS_ROLLS * drops[c]);
     }
     items[c] = out;
   }

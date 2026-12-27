@@ -111,4 +111,38 @@ describe('#1936: herb shucking, cheese transforms, and garden seed pool accounti
     assert.match(src, /Ledger::CREDITED.*LedgerMath::POOL/s);
     assert.match(src, /\$act\['act'\] === 'plant' && \$act\['seed'\] !== ''/);
   });
+
+  it('normal 3-flower harvest charges actual surplus (147), not triple-super-harvest 501', () => {
+    const [, r] = play({ [SEED]: 10 }, [[{}, 0], [{ [FLOWER]: 3 }, 60]]);
+    assert.deepEqual(r.lost, {});
+    const day = Object.fromEntries(r.rows.filter(([k]) => k === 'xfday').map(([, ref, n]) => [ref, n]));
+    assert.equal(day.garden, 3 * 59 - 30, 'normal 3-flower plot charges 147, not 501');
+  });
+
+  it('high-volume crafting (>20,000 surplus) and gameshow_ticket (>15/day) stand cleanly', () => {
+    // 100 luxury_tortellini = 39,800 surplus (previously clamped at 20,000); stands cleanly under 250,000 cap
+    const [craft] = play(
+      { cheese_very_very_stinky: 200, green: 300, plain_noodles: 200, wicked_bolognese_sauce: 100 },
+      [[{ luxury_tortellini: 100 }, 5]]
+    );
+    assert.deepEqual(craft.lost, {});
+    assert.equal(craft.has.luxury_tortellini, 100);
+    // 25 gameshow_tickets (value 1000 each) with 30,000 budget all stand under dcap=60
+    const [tix] = play({}, [[{ gameshow_ticket: 25 }, 5]], 0, 30000.0);
+    assert.deepEqual(tix.lost, {});
+    assert.equal(tix.has.gameshow_ticket, 25);
+  });
+
+  it('Confetti Popper SDB hoarders (1,000 of each colour) seed cleanly once without clamping (#1920)', () => {
+    const hoard = {
+      confetti_popper_red: 1000,
+      confetti_popper_green: 1000,
+      confetti_popper_blue: 1000,
+      confetti_popper_shiny: 1000,
+    };
+    const [r] = play({}, [[hoard, 5]], 0, 0.0);
+    assert.deepEqual(r.lost, {});
+    assert.equal(r.has.confetti_popper_red, 1000);
+    assert.equal(r.has.confetti_popper_shiny, 1000);
+  });
 });

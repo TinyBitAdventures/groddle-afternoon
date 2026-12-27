@@ -163,50 +163,50 @@ describe('C2: transform surplus daily cap, garden timing & vendor sell valuation
     assert.equal(dragon.after.items.gem_ruby, 1);
   });
 
-  it('rejects garden harvest < 15s after planting (keeping seed bucket untouched) and accepts >= 15s (double-Guano Spinach)', () => {
+  it('rejects garden harvest < 5s after planting (keeping seed bucket untouched) and accepts >= 5s (double-Guano Spinach, #1936)', () => {
     const spinCrop = ECON.transforms.find((t) => t.s === 'garden:seed_spinach').o.spinach;
     const w1 = phpLedger('check', [counts({ seed_spinach: 2 }), baseCredited(), save({}), 0, T0]);
     assert.ok(w1.rows.some(([k, ref, n]) => k === 'pool' && ref === `seed_spinach@t${T0}` && n === 2));
     const cred1 = mergeRows(baseCredited(), w1.rows);
 
-    // 5 seconds later (< 15s GARDEN_MIN_AGE): rejected, bucket stays intact
-    const tooEarly = phpLedger('check', [w1.after, cred1, save({ spinach: spinCrop }), 0, T0 + 5]);
+    // 2 seconds later (< 5s GARDEN_MIN_AGE): rejected, bucket stays intact
+    const tooEarly = phpLedger('check', [w1.after, cred1, save({ spinach: spinCrop }), 0, T0 + 2]);
     assert.deepEqual(tooEarly.reconciled.clamped, counts({ spinach: spinCrop }));
     assert.equal(tooEarly.rows.filter(([k]) => k === 'pool').length, 0, 'young seed bucket untouched');
 
-    // 15 seconds later (double-Guano Spinach): succeeds and consumes 1 seed from @t bucket
-    const ready = phpLedger('check', [w1.after, cred1, save({ spinach: spinCrop }), 0, T0 + 15]);
+    // 5 seconds later (double-Guano Spinach): succeeds and consumes 1 seed from @t bucket
+    const ready = phpLedger('check', [w1.after, cred1, save({ spinach: spinCrop }), 0, T0 + 5]);
     assert.deepEqual(ready.reconciled.clamped, counts());
     assert.equal(ready.after.items.spinach, spinCrop);
     assert.ok(ready.rows.some(([k, ref, n]) => k === 'pool' && ref === `seed_spinach@t${T0}` && n === 1));
   });
 
-  it("clamps exponential garden seed loop once the gardens' day (150,000, #1754) is exhausted", () => {
+  it("clamps exponential garden seed loop once the gardens' day (500,000, #1754 / #1936) is exhausted", () => {
     const spinCrop = ECON.transforms.find((t) => t.s === 'garden:seed_spinach').o.spinach;
-    const w1 = phpLedger('check', [counts({ seed_spinach: 10_000 }), baseCredited(), save({}), 0, T0]);
+    const w1 = phpLedger('check', [counts({ seed_spinach: 20_000 }), baseCredited(), save({}), 0, T0]);
     const cred1 = mergeRows(baseCredited(), w1.rows);
-    const w2 = phpLedger('check', [w1.after, cred1, save({ spinach: 10_000 * spinCrop }), 0, T0 + 60]);
+    const w2 = phpLedger('check', [w1.after, cred1, save({ spinach: 20_000 * spinCrop }), 0, T0 + 60]);
     assert.ok((w2.reconciled.clamped.items.spinach || 0) > 0, 'huge spinach harvest clamped by the gardens\' daily cap');
-    assert.ok(w2.after.items.spinach < 10_000 * spinCrop);
+    assert.ok(w2.after.items.spinach < 20_000 * spinCrop);
     const xfRow = w2.rows.find(([k, ref]) => k === 'xfday' && ref === 'garden');
-    assert.ok(xfRow && xfRow[2] > 149_000 && xfRow[2] <= 150_000, `xfday garden persisted: ${JSON.stringify(xfRow)}`);
+    assert.ok(xfRow && xfRow[2] > 499_000 && xfRow[2] <= 500_000, `xfday garden persisted: ${JSON.stringify(xfRow)}`);
   });
 
   it('clamps paper -> book -> 10 notes loop at daily transform surplus cap', () => {
-    // 1000 paper -> 1000 books -> 10,000 notes (surplus = 1000 * (10*4 - 2) = 38,000 > 20,000)
-    const r = phpLedger('check', [counts({ paper: 1000 }), baseCredited(), save({ note: 10_000 }), 0, T0]);
-    assert.ok((r.reconciled.clamped.items.note || 0) > 4000, 'paper->book->notes loop clamped');
-    assert.ok(r.after.items.note < 6000);
+    // 10000 paper -> 10000 books -> 100,000 notes (surplus = 10000 * (10*4 - 2) = 380,000 > 250,000)
+    const r = phpLedger('check', [counts({ paper: 10_000 }), baseCredited(), save({ note: 100_000 }), 0, T0]);
+    assert.ok((r.reconciled.clamped.items.note || 0) > 30_000, 'paper->book->notes loop clamped');
+    assert.ok(r.after.items.note < 70_000);
   });
 
   it('clamps luxury_tortellini mass-craft loop at daily transform surplus cap', () => {
-    // Each luxury_tortellini has surplus 398; 100 crafts = 39,800 surplus > 20,000 cap (allows floor(20000/398)=50 transform runs).
+    // Each luxury_tortellini has surplus 398; 1000 crafts = 398,000 surplus > 250,000 cap (allows floor(250000/398)=628 transform runs).
     // Any leftover unconsumed ingredients only fund their vendor sell value sv < v (zero net profit); excess is clamped.
-    const start = counts({ cheese_very_very_stinky: 200, green: 300, plain_noodles: 200, wicked_bolognese_sauce: 100 });
-    const r = phpLedger('check', [start, baseCredited(), save({ luxury_tortellini: 100 }), 0, T0]);
-    assert.equal(r.reconciled.runs['recipe:luxury_tortellini'], 50);
-    assert.ok((r.reconciled.clamped.items.luxury_tortellini || 0) >= 30, 'mass-craft surplus clamped');
-    assert.ok(r.after.items.luxury_tortellini < 75);
+    const start = counts({ cheese_very_very_stinky: 2000, green: 3000, plain_noodles: 2000, wicked_bolognese_sauce: 1000 });
+    const r = phpLedger('check', [start, baseCredited(), save({ luxury_tortellini: 1000 }), 0, T0]);
+    assert.equal(r.reconciled.runs['recipe:luxury_tortellini'], 628);
+    assert.ok((r.reconciled.clamped.items.luxury_tortellini || 0) >= 100, 'mass-craft surplus clamped');
+    assert.ok(r.after.items.luxury_tortellini < 900);
   });
 
   it('allows an honest chef and honest multi-plot gardener with 0 false clamps', () => {
