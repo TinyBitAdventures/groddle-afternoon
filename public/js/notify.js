@@ -282,7 +282,7 @@ export function createNotifier({
       if (plain.length > showing.text.length) {
         showing.text = plain;
         showing.html = html;
-      }
+      } else if (html && !showing.html && plain === showing.text) showing.html = html;
       showing.until = Math.max(showing.until, Math.min(t + extend, showing.at + showing.ms + extend * showing.count));
       if (!sameEvent) stats.repeats += 1;
       if (before?.entry) {

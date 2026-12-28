@@ -26,7 +26,7 @@ import { LOW_ENERGY_WARNING_PERCENT } from './hell.js?v=ef5d7ae6';
 
 export const REPAIR_TEXT = Object.freeze({
   title: 'Repair',
-  open: 'Repair tools',
+  open: 'Repair all tools',
   openTip: 'Every worn tool in your pack and bags, to repair one by one or all at once',
   close: 'Close Repair (Esc)',
   pack: 'Your pack',
@@ -52,10 +52,14 @@ export const REPAIR_TEXT = Object.freeze({
   low: 'Your energy is very low. Eat something, then go on.',
   running: (i, n) => `Repairing ${i} of ${n}. Eat if you run low.`,
   allDone: 'Everything is repaired.',
-  hud: (broken, worn) => `Repair tools: ${[broken ? `${broken} broken` : '', worn ? `${worn} worn` : ''].filter(Boolean).join(', ')}`,
 });
 
 const TINKERTOOL = 'tinkertool';
+
+/** PURE: does this line say a tool broke, or is broken (js/tools.js canUseTool, useToolCondition, and the verbs' own)? */
+export function saysToolBroke(text) {
+  return /You done broke your |has become broken, and must be repaired/.test(String(text || ''));
+}
 
 /** The options a repair of this tool takes: a Tinkertool below Tinkering III is mended by another that works (G794). */
 function repairOpts(state, cls, copy, learned) {

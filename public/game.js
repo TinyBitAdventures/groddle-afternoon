@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=0ce96aed';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c9acb7ac';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5b8f444b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c82f2d87';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -700,6 +700,7 @@ import {
   toolRepairPlan,
   repairEnergyRefusal,
   repairTip as repairTipText,
+  isWearTool,
   toolCopyInUse,
   highestTinkeringRank,
   repairingTinkertool,
@@ -722,8 +723,8 @@ import {
   migrateClassValue,
   brokenToolIcon,
 } from './js/tools.js?v=bac66cf8';
-import { REPAIR_TEXT, createRepairRunner, repairRows } from './js/tool-repairs.js?v=0c73bfbd';
-import { createRepairWindow } from './js/ui/repair-window.js?v=6c425dd3';
+import { REPAIR_TEXT, createRepairRunner, repairRows, saysToolBroke } from './js/tool-repairs.js?v=5b34caa9';
+import { createRepairWindow } from './js/ui/repair-window.js?v=715452c3';
 import { copyIcon } from './js/books.js?v=a5500ec0';
 import {
   listRecipes,
@@ -1320,14 +1321,14 @@ import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=1f6e5900';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=c3aee8c2';
 import { musicBusGain, musicPeak, musicRoom } from './js/music-scale.js?v=57ff56b0';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=f74f9f19';
+import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=cf5e38e6';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
 import { installHiresFirstDraw, installHiresSprites, upgradeSource } from './js/sprite-hires.js?v=f55ef3b3';
 import { textureBytes } from './js/onscreen-sharp.js?v=75b8a30d';
 import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
-import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=75337d31';
+import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=930c8270';
 import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=8da4ab78';
 import { BAG_LIT_MS, arrivalNote } from './js/pack-arrivals.js?v=1b996635';
 import { createMusicVoice } from './js/music-voice.js?v=a3056ed3';
@@ -1336,10 +1337,10 @@ import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=5281ff08';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
 import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=4a3abaf9';
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
-import { mountNotifyView } from './js/notify-view.js?v=7a1517b0';
+import { colorizeAmounts, mountNotifyView } from './js/notify-view.js?v=085bd721';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=10596fba';
-import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=10596fba';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=e117854b';
+import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=e117854b';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=55d887ba';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=7ef96074';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=597e5e13';
@@ -1366,7 +1367,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=b745ddf9';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=24a3f6f8';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7ffe6596';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=39b3466b';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=6f81ef7f';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=0f81a3f0';
@@ -1407,7 +1408,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=7ecd83c1';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=0d7b9886';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1423,7 +1424,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=f4fc7b50'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=dc3e99db';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=f3061168';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=12fc145e';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=170a8712';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=c6e48011';
@@ -5259,7 +5260,10 @@ let notifyModalSince = -Infinity;
 
 /** An info notice, top centre (js/notify.js notice). */
 function toast(msg, ms = 3000) {
-  notify.notice(wholeStatAmounts(bagNoted(msg)), { ms });
+  const text = wholeStatAmounts(bagNoted(msg));
+  // A line with a button in it stays long enough to press.
+  const html = brokenToolHtml(text);
+  notify.notice(text, html ? { ms: Math.max(ms, 7000), html } : { ms });
 }
 
 /**
@@ -7170,6 +7174,8 @@ function showToolRepairFx(label, durationMs, gone = 0) {
   track.className = 'tool-repair-track';
   track.appendChild(document.createElement('i'));
   fx.append(sprite, copy, track);
+  // Several to go: a click opens the window, where they can be stopped.
+  if ((repairRunner.now()?.total || 0) > 1) fx.dataset.repairOpen = '';
   document.body.appendChild(fx);
 }
 
@@ -7287,7 +7293,9 @@ let repairWindow = null;
 /** The repair the little Tinkertool shows, for when the window closes over it. */
 let toolRepairFx = null;
 
-function openRepairWindow() {
+/** `keep`: a second press never closes it (a notice's Repair, the little Tinkertool). */
+function openRepairWindow({ keep = false } = {}) {
+  if (keep && repairWindow?.isOpen()) return true;
   repairWindow ||= createRepairWindow({
     root: document.getElementById('game-root'),
     rows: wornTools,
@@ -7321,26 +7329,25 @@ function openRepairWindow() {
   return repairWindow?.open() || false;
 }
 
-/** The button by the pack (#repair-btn): there while something can be repaired and you have what it takes. */
-let repairButtonKey = '';
-function syncRepairButton() {
-  const btn = document.getElementById('repair-btn');
-  if (!btn) return;
-  const able = countItem(inv, 'tinkertool') >= 1 && Boolean(highestTinkeringRank(skillState.learned || []));
-  const rows = able ? wornTools() : [];
-  const broken = rows.filter((r) => r.broken).length;
-  const busy = Boolean(repairRunner.now());
-  const key = `${rows.length}:${broken}:${busy}`;
-  if (key === repairButtonKey) return;
-  repairButtonKey = key;
-  btn.hidden = !rows.length && !busy;
-  btn.classList.toggle('has-broken', broken > 0);
-  btn.classList.toggle('is-busy', busy);
-  const said = rows.length ? REPAIR_TEXT.hud(broken, rows.length - broken) : REPAIR_TEXT.open;
-  btn.setAttribute('aria-label', said);
-  btn.dataset.packTip = said;
-  btn.querySelector('b').textContent = broken ? String(broken) : '';
-  if (app?.canvas) app.canvas.dataset.repairButton = btn.hidden ? '' : `${broken}:${rows.length - broken}`;
+/**
+ * W207 (Austin 2026-12-28: no button of its own in the pack row): the line that says a tool broke, or is broken when
+ * you reach for it, has the way to the Repair window in it, while you could mend something. One place for every line
+ * that says so (toast). '' for any other line.
+ */
+function brokenToolHtml(msg) {
+  if (typeof msg !== 'string' || !saysToolBroke(msg)) return '';
+  if (!wornTools().some((r) => r.broken && !r.reason)) return '';
+  return `${colorizeAmounts(msg)} <button type="button" class="notice-repair" data-repair-open>${escapeHtml(REPAIR_TEXT.repair)}</button>`;
+}
+
+/** How many broken tools that can be mended lie in the bag `key` of `layout` (the red dot on its slot). */
+function brokenToolsInBag(layout, key) {
+  let n = 0;
+  (layout?.bags?.[key]?.slots || []).forEach((slot, i) => {
+    if (slot?.kind !== 'stack' || slot.held || !isWearTool(slot.cls) || TOOL_WEAR[slot.cls].repairable === false) return;
+    if (getToolCondition(toolState, slot.cls, { copy: unitRankAt(layout, slot.cls, key, i) }).broken) n += 1;
+  });
+  return n;
 }
 
 /** Original-style pack inspection card with contextual use, recipe, and sell actions. */
@@ -7676,6 +7683,8 @@ function renderPackPopover(classTsid, anchor = null) {
       tip: repairTip,
       reason: repairReason || 'Needs Tinkering, energy, and a working Tinkertool',
     });
+    // W207: the whole list, one line under, when more than this one could do with it.
+    if (classTsid !== 'tinkertool' && wornTools().length > 1) rows.push({ attrs: 'data-pack-repair-all', cls: 'pack-pop-repair', label: REPAIR_TEXT.open, sortAfter: true, next: true, tip: REPAIR_TEXT.openTip });
   }
   // #1955: the Tinkertool's own menu opens the list of everything worn.
   if (classTsid === 'tinkertool') {
@@ -8442,6 +8451,14 @@ function renderPackRow(box, slots, opts = {}) {
       // G1193 (the same Ideas thread): and a dark backdrop behind the full bag and its bar (Modern).
       slot.classList.toggle('is-bag-full', bagFull);
       if (bagFull && slot.getAttribute('aria-label')) slot.setAttribute('aria-label', `${slot.getAttribute('aria-label')}, full`);
+      // W207: a broken tool inside shows from outside.
+      if (s.bag.broken) {
+        const dot = document.createElement('span');
+        dot.className = 'pack-bag-broken';
+        dot.setAttribute('aria-hidden', 'true');
+        slot.appendChild(dot);
+        slot.setAttribute('aria-label', `${slot.getAttribute('aria-label')}, ${s.bag.broken === 1 ? 'a broken tool' : `${s.bag.broken} broken tools`} inside`);
+      }
       slot.appendChild(opener);
     } else if (!(s.isTool || opts.toolRow) || s.count > 1) {
       if (s.count < 2) slot.classList.add('is-single');
@@ -8596,7 +8613,7 @@ function packRowSignature(slots, opts) {
     slots.map((s) => {
       if (s.empty) return ['', s.index];
       const c = packCondition(s.classTsid, s.copy != null ? { copy: s.copy } : {}, s.meterUnit);
-      return [s.classTsid, s.count, s.container ?? '', s.index ?? '', s.icon || '', s.bag ? [s.bag.used, s.bag.capacity, s.bag.open, s.bag.label, s.bag.sort || ''] : 0,
+      return [s.classTsid, s.count, s.container ?? '', s.index ?? '', s.icon || '', s.bag ? [s.bag.used, s.bag.capacity, s.bag.open, s.bag.label, s.bag.sort || '', s.bag.broken || 0] : 0,
         s.inBag?.label || '', packNamed(s.classTsid, s.copy)?.label || '', c.tracked ? [c.remaining, c.broken] : 0];
     }),
   ]);
@@ -8660,7 +8677,7 @@ function packLayoutEntry(slot, container, index, layout, openKey) {
   if (slot.kind === 'bag') {
     const box = layout.bags[slot.key];
     entry.isTool = false;
-    entry.bag = { key: slot.key, used: box?.used || 0, capacity: box?.capacity || 0, open: openKey === slot.key, label: box?.label || entry.label, holds: box?.holds || 'any', sort: box?.sort || '' };
+    entry.bag = { key: slot.key, broken: brokenToolsInBag(layout, slot.key), used: box?.used || 0, capacity: box?.capacity || 0, open: openKey === slot.key, label: box?.label || entry.label, holds: box?.holds || 'any', sort: box?.sort || '' };
   }
   return entry;
 }
@@ -8984,7 +9001,6 @@ function setupPackDrops() {
  * matching stacks from the pack and from inside every bag.
  */
 function renderPackBar() {
-  syncRepairButton();
   // A stack being dragged keeps its button (a redraw would end the drag): the drop or the drag's end draws.
   if (packDrag || vendorDragTsid) {
     packBarHeld = true;
@@ -45023,7 +45039,7 @@ async function main() {
     else openSkillsPanel();
   });
   document.getElementById('skills-close')?.addEventListener('click', closeSkillsPanel);
-  document.getElementById('repair-btn')?.addEventListener('click', () => openRepairWindow());
+  document.addEventListener('click', (e) => { if (e.target?.closest?.('[data-repair-open]')) openRepairWindow({ keep: true }); });
   document.getElementById('buffs-btn')?.addEventListener('click', () => {
     if (!state.started) return;
     if (isBuffsOpen()) closeBuffsPanel();

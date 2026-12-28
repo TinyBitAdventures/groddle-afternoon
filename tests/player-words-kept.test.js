@@ -61,7 +61,7 @@ describe('a note\'s words', () => {
 describe('a notice says a player\'s words as they typed them', () => {
   it('through notify.js, which takes markup out of every line', async () => {
     const { asWritten } = await import('../public/js/html-text.js?v=4835aba1');
-    const { plainText } = await import('../public/js/notify.js?v=75337d31');
+    const { plainText } = await import('../public/js/notify.js?v=930c8270');
     const { BOARD_MP_TEXT } = await import('../public/js/boards-mp.js?v=5562deb4');
     for (const words of ['I <3 you all >:)', 'a <b>bold</b> note', 'x &lt;y&gt; & z', 'wo<i>rd']) {
       assert.equal(plainText(asWritten(words)), words);

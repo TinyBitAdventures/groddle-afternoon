@@ -94,11 +94,11 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Groddle Afternoon</title>
-    <link rel="stylesheet" href="style.css?v=b9e48870" />
+    <link rel="stylesheet" href="style.css?v=201ee57e" />
   <!-- The UI font, self-hosted (style.css @font-face; OFL in assets/fonts/nunito/): the roman latin file, before first paint. -->
   <link rel="preload" href="assets/fonts/nunito/nunito-roman-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
-  <link rel="stylesheet" href="css/classic.css?v=bdde8a82" />
+  <link rel="stylesheet" href="css/classic.css?v=16e4dc65" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
   <script src="js/data-versions.js?v=a4676750"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
@@ -1069,10 +1069,6 @@
           <button type="button" class="pack-search-btn" id="pack-search-btn" aria-label="Search pack (Shift F)" aria-keyshortcuts="Shift+F `" aria-expanded="false" aria-controls="pack-search" data-pack-tip="Search pack · Shift F">
             <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13 13 4 4" stroke-linecap="round"/></svg>
           </button>
-          <!-- #1955 (js/ui/repair-window.js): there while a tool in the pack or its bags could be repaired. -->
-          <button type="button" class="repair-btn" id="repair-btn" aria-label="Repair tools" data-pack-tip="Repair tools" hidden>
-            <img src="assets/sprites/icons/tinkertool.webp?v=41afad3f" alt="" width="26" height="26" draggable="false" /><b></b>
-          </button>
           <p class="pack-hint visually-hidden" id="pack-hint">Click for actions<br/>Shift-click to quick use</p>
         </nav>
         <div class="pack-tip" id="pack-tip" role="tooltip" hidden></div>
@@ -1146,6 +1142,6 @@
   <script type="module" src="js/no-autofill.js?v=6a1a4382"></script>
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
   <script async type="module" src="js/boot-progress.js?v=0f81a3f0"></script>
-  <script type="module" src="game.js?v=c3cab40a"></script>
+  <script type="module" src="game.js?v=201d9bca"></script>
 </body>
 </html>

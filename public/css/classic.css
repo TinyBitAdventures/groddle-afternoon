@@ -2258,8 +2258,6 @@
 :root[data-ui="classic"] #game-root #repair-panel .rp-row { padding: calc(6 * var(--cu)) 0; border: 0; border-bottom: 1px solid var(--c-classic-rule); border-radius: 0; background: none; box-shadow: none; }
 :root[data-ui="classic"] #game-root #repair-panel :is(.rp-lead, .rp-said, .rp-where, .rp-meter, .rp-go small) { color: var(--c-classic-text); font-family: var(--font-classic-body); }
 :root[data-ui="classic"] #game-root #repair-panel .rp-name { color: var(--c-classic-title); font: 700 var(--fs-classic-chat)/var(--lh-snug) var(--font-classic-title); }
-:root[data-ui="classic"] #game-root .repair-btn { width: calc(29 * var(--cu)); height: calc(29 * var(--cu)); border-radius: var(--radius-round); background: var(--c-classic-page); box-shadow: 0 0 0 1px var(--c-classic-slot-ring); }
-:root[data-ui="classic"] #game-root .repair-btn img { width: calc(22 * var(--cu)); height: calc(22 * var(--cu)); }
 /* #782: the House Radio's row in Choose music is a plain line here, as the 2012 windows had no tiles: no box, no icon. */
 :root[data-ui="classic"] #game-root #vine-radio-panel .vr-buy { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(4 * var(--cu)) calc(8 * var(--cu)); padding: calc(4 * var(--cu)) 0; border: 0; border-bottom: 1px solid var(--c-classic-rule); border-radius: 0; background: none; }
 :root[data-ui="classic"] #game-root #vine-radio-panel .vr-buy[hidden] { display: none; }

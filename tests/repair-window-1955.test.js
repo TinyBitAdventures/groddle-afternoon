@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { bindToolInventory, createToolConditionState, finishToolRepair, moveToolCopy, repairToolCondition, setToolRemaining, startToolRepair, tickToolRepair, toolCopies } from '../public/js/tools.js?v=bac66cf8';
-import { REPAIR_TEXT, createRepairRunner, repairRows, wearTone } from '../public/js/tool-repairs.js?v=0c73bfbd';
-import { repairRowView, repairSummary } from '../public/js/ui/repair-window.js?v=6c425dd3';
+import { REPAIR_TEXT, createRepairRunner, repairRows, saysToolBroke, wearTone } from '../public/js/tool-repairs.js?v=5b34caa9';
+import { repairRowView, repairSummary } from '../public/js/ui/repair-window.js?v=715452c3';
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 
@@ -242,10 +242,12 @@ describe('what the window says', () => {
 });
 
 describe('its ways in', () => {
-  it('a button by the pack and a row on the Tinkertool', () => {
-    assert.match(read('play/index.html'), /id="repair-btn"[^>]* hidden>/);
+  it('a row on worn tools and the Tinkertool, and Repair in the line that says one broke: no button in the pack row', () => {
+    assert.doesNotMatch(read('play/index.html'), /repair-btn/);
     const game = read('game.js');
-    assert.match(game, /getElementById\('repair-btn'\)\?\.addEventListener\('click', \(\) => openRepairWindow\(\)\)/);
+    assert.match(game, /closest\?\.\('\[data-repair-open\]'\)\) openRepairWindow\(\{ keep: true \}\)/);
+    for (const line of ['Ooops! You done broke your Hoe.', 'You dug up 3 Beets. Ooops! You done broke your Hoe.', 'This Pick has become broken, and must be repaired.']) assert.equal(saysToolBroke(line), true, line);
+    for (const line of ['You fixed the Hoe up just perfect.', 'Your Metalmaker is out of fuel. Refuel it with Fuel Cells.', '']) assert.equal(saysToolBroke(line), false, line);
     assert.match(game, /data-pack-repair-all/);
   });
 });

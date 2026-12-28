@@ -147,10 +147,10 @@ import {
   usePotion,
 } from '../potions.js?v=67a0c80a';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
-import { patchesFeature } from './patches-feature.js?v=5c7caa60';
-import { homesFeature } from './homes-feature.js?v=da2ebea8';
-import { streetTreeIndex } from './tree-death-feature.js?v=3d5c12d4';
-import { questRoomConverse } from './quest-instances-feature.js?v=7ecd83c1';
+import { patchesFeature } from './patches-feature.js?v=01473e5d';
+import { homesFeature } from './homes-feature.js?v=4b2c14b2';
+import { streetTreeIndex } from './tree-death-feature.js?v=1114a76b';
+import { questRoomConverse } from './quest-instances-feature.js?v=0d7b9886';
 import { doorKeyOpensShort } from '../door-key-opens.js?v=96829f78';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=75d25c81';

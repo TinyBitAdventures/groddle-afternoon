@@ -15,8 +15,8 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=10596fba';
-import { createNotifier } from '../public/js/notify.js?v=75337d31';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e117854b';
+import { createNotifier } from '../public/js/notify.js?v=930c8270';
 
 const GROUP = (id, name) => ({ id, name, description: '', mode: 'public', members: 3, role: 'member' });
 const site = {

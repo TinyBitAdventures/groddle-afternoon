@@ -160,7 +160,7 @@ describe('#1026: game.js and the stylesheet', () => {
   const classic = read('public/css/classic.css');
 
   it('toast and pushActivity name the bag the same way; the gain label too', () => {
-    assert.match(game, /function toast\(msg, ms = 3000\) \{\n  notify\.notice\(wholeStatAmounts\(bagNoted\(msg\)\), \{ ms \}\);/);
+    assert.match(game, /function toast\(msg, ms = 3000\) \{\n  const text = wholeStatAmounts\(bagNoted\(msg\)\);[\s\S]{0,140}notify\.notice\(text, html \? \{ ms: Math\.max\(ms, 7000\), html \} : \{ ms \}\);/);
     assert.match(game, /if \(typeof msg === 'string'\) msg = wholeStatAmounts\(bagNoted\(msg\)\);/);
     assert.match(game, /features\.query\('packArrivalOf', id, gainKey, engine\)/);
   });

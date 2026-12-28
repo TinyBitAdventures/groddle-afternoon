@@ -26,7 +26,7 @@ test.describe('integration playtest regressions', () => {
 
   test('toasts expire on the wall clock, not counted frames', () => {
     // NOTIFY: toast() is the notifier's notice; its clock is performance.now() (js/notify.js tick).
-    assert.match(fnBody('toast'), /notify\.notice\(wholeStatAmounts\(bagNoted\(msg\)\), \{ ms \}\)/);
+    assert.match(fnBody('toast'), /const text = wholeStatAmounts\(bagNoted\(msg\)\);[\s\S]{0,140}notify\.notice\(text, html \? \{ ms: Math\.max\(ms, 7000\), html \} : \{ ms \}\);/);
     assert.match(game, /notifyView\?\.frame\(performance\.now\(\), \{ hold, dropBefore: notifyModalSince \}\);/);
     assert.doesNotMatch(game, /state\.toastTimer/);
   });

@@ -3,13 +3,14 @@
  * its repair takes and a Repair button; Repair all does them one after another. A side sheet beside the world, as Buffs
  * is, so you can walk, and eat from the pack, while it works. The rules and the run are js/tool-repairs.js.
  *
- * Opened from the button by the pack and from the Tinkertool's own menu (game.js openRepairWindow). Closing it stops nothing.
+ * Opened from a worn tool's menu and the Tinkertool's, and from the line that says a tool broke (game.js openRepairWindow).
+ * Closing it stops nothing.
  *
  * QA: [data-repair-row="<class>:<copy>"], [data-repair-go], [data-repair-all]; canvas data repairWindow
  * ("open:<rows>", "busy:<class>:<copy>" or "").
  */
 
-import { REPAIR_TEXT as T, wearTone } from '../tool-repairs.js?v=0c73bfbd';
+import { REPAIR_TEXT as T, wearTone } from '../tool-repairs.js?v=5b34caa9';
 import { reconcileChildren } from './keyed-nodes.js?v=9ab4de5c';
 import { SIDE_SHEET_IDS } from './panel-shell.js?v=a6c63bd6';
 

@@ -15201,16 +15201,14 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 @media (max-height: 500px) and (orientation: landscape) {
   :root.touch-phone[data-ui="modern"] #game-root #repair-panel > .ui-sheet-card > .rp-foot { grid-row: 5; padding-block: var(--space-1); }
 }
-/* Its button, at the end of the pack row. */
-.repair-btn { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; cursor: pointer; }
-.repair-btn[hidden] { display: none; }
-.repair-btn img { width: 26px; height: 26px; object-fit: contain; }
-.repair-btn:hover { background: var(--surface-parchment); }
-.repair-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.repair-btn.is-busy { background: var(--accent-soft); }
-.repair-btn b { position: absolute; top: 0; right: 0; min-width: 15px; padding: 0 3px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--status-danger); color: var(--text-inverse); font: 800 var(--fs-2xs)/15px var(--font-ui); text-align: center; }
-.repair-btn b:empty { display: none; }
-:root.touch-phone #game-root #pack-bar:not([data-hb-dock]) .repair-btn { width: 30px; height: 30px; }
+/* Its ways in (W207): Repair in the line that says a tool broke, and the little Tinkertool while several are to go. */
+.notice-repair { flex: none; margin-left: var(--sp-2); padding: 0 var(--sp-5); min-height: 26px; border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-text); font: 700 var(--fs-sm)/var(--lh-tight) var(--font-ui); cursor: pointer; }
+.notice-repair:hover { background: var(--accent-hover); }
+.notice-repair:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:root.touch-phone .notice-repair { min-height: 34px; }
+.tool-repair-fx[data-repair-open] { pointer-events: auto; cursor: pointer; }
+/* A bag with a broken tool in it: a red dot in its slot's top left corner (its sort's badge has the right one). */
+.pack-bag-broken { position: absolute; top: 2px; left: 2px; z-index: var(--z-raised); width: 9px; height: 9px; border-radius: var(--radius-round); background: var(--status-danger); box-shadow: 0 0 0 1.5px var(--surface-raised); pointer-events: none; }
 /* #782 the House Radio (ours; js/house-radio.js, features/vine-radio-feature.js): its Buy row in the Vine Radio's Choose
    music (a raised tile, the top bar's currant coin, the sheet's accent button), and its own sheet (where it plays, the
    Radio on switch, Same as my street radio or Its own music). Classic draws the row as a plain line (css/classic.css). */

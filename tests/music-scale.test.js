@@ -14,7 +14,7 @@ import { MUSIC_DEFAULT, MUSIC_PEAK_ROOM, MUSIC_TOP, musicBusGain, musicLevelFrom
 import { AUDIO_LEVEL_KEYS, AUDIO_RESTORE_KEY, OLD_MUSIC_KEY, OLD_RESTORE_KEY, loadAudioLevels, loadAudioRestore, saveAudioLevel, saveAudioRestore } from '../public/js/audio-pref.js?v=90cc4e84';
 import { createAudioBuses } from '../public/js/audio-buses.js?v=c3aee8c2';
 import { musicTrackGain } from '../public/js/ambient-music.js?v=b22467eb';
-import { soundChannelToggle } from '../public/js/ui/topbar.js?v=f74f9f19';
+import { soundChannelToggle } from '../public/js/ui/topbar.js?v=cf5e38e6';
 import { volumeFrame } from '../public/js/classic/classic-topbar.js?v=cf843d7f';
 import { CUE_TRACKS } from '../tools/sound/build-music-gains.mjs';
 

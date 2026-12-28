@@ -2883,9 +2883,19 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7815,
+  "commits": 7817,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "improve",
+    "text": "A turned upgrade card no longer covers its Pin button"
+   },
+   {
+    "date": "2026-12-28",
+    "kind": "improve",
+    "text": "The Fire Egg moves on its Encyclopedia card, with a demo room to see it at night"
+   },
    {
     "date": "2026-12-28",
     "kind": "new",
@@ -2995,16 +3005,6 @@
     "date": "2026-12-27",
     "kind": "fix",
     "text": "Refresh Group Hall cabinet on open and after hopper runs (#1924)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "improve",
-    "text": "Confetti Poppers can be sold, traded, given, mailed and auctioned"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "improve",
-    "text": "Marylpole Mount Quarter's two blocks have signs to each other"
    }
   ]
  },

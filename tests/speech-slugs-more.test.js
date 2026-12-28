@@ -23,7 +23,7 @@ import { setTrantTables, createTrantState } from '../public/js/trants.js?v=b9577
 import { setMetabolicLossGate } from '../public/js/metabolics.js?v=48f784bf';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=fa5e92fe';
 import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=a317808b';
-import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=5c7caa60';
+import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=01473e5d';
 import { createKitty, petKitty } from '../public/js/heli-kitties.js?v=741e5bfd';
 import { createToolConditionState } from '../public/js/tools.js?v=bac66cf8';
 

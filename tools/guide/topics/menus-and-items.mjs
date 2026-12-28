@@ -162,7 +162,7 @@ export default {
       p: [
         'The little bar under a tool shrinks as you use it. At nothing the tool is broken, and it will not work until it is repaired.',
         'Fixing needs the skill [Tinkering](/encyclopedia/skills/tinkering_1/) and a [Tinkertool](/encyclopedia/items/tinkertool/) in your pack. Click the worn tool and choose **Repair**, or drag the Tinkertool onto it. It takes energy, and the number on the line says how much. Look before you click, for a very worn tool can take nearly all you have.',
-        'Lots of worn tools? The **Tinkertool button** at the end of your pack row lists them all, and **Repair all** mends one after another. It stops before your energy gets very low, and you can stop it any time. A tool keeps whatever was mended.',
+        'Lots of worn tools? Choose **Repair all tools** in any worn tool’s menu, or in the Tinkertool’s, for a list of them all. There **Repair all** mends one after another. It stops before your energy gets very low, and you can stop it any time. A tool keeps whatever was mended. A red dot on a bag means a broken tool is inside.',
       ],
       demo: {
         q: `tooldemo=pick&toolremaining=70&${QUIET}`,

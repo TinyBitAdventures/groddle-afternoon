@@ -78,7 +78,7 @@ import {
 } from '../patches.js?v=83f36ba5';
 import { frameTexture, keepRetrying, loadKeptTexture, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
 import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=bac66cf8';
-import { effectTokens } from '../notify.js?v=75337d31';
+import { effectTokens } from '../notify.js?v=930c8270';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { plotSignature, replayRng } from '../shared-patches.js?v=2a95b1aa';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
