@@ -607,7 +607,8 @@ describe('the site (groddle-afternoon-site)', { skip: skipWithoutSite }, () => {
     const php = src('src/AdminTickets.php');
     const routes = [...php.matchAll(/#\[Route\(Method::(\w+), '([^']+)', policy: new Policy\(([^)]*)\)\)\]/g)];
     // Reactions on a message (Austin 2026-11-18) are the eighth: no activity line, they are not a reply.
-    assert.equal(routes.length, 8);
+    // The four of a reply that waits for a release (W190, tests/console-reply-drafts.test.js) make twelve; sending one logs reply and close.
+    assert.equal(routes.length, 12);
     for (const r of routes) assert.equal(r[3], 'Access::Cap, self::ADMIN', r[2]);
     assert.match(php, /private const ADMIN = 'manage_options';/);
     for (const kind of ['reply', 'close', 'reopen', 'working', 'migrate']) assert.match(php, new RegExp(`AdminConsole::recordAction\\(\\$this->minn->db, \\$admin->id, [^,]+, '${kind}'`), kind);
@@ -636,7 +637,7 @@ describe('the site (groddle-afternoon-site)', { skip: skipWithoutSite }, () => {
 
   it('an administrator can reply without an email: a note, logged as delivery note, the player still sees it (Austin 2026-10-30)', async () => {
     const php = src('src/AdminTickets.php');
-    assert.match(php, /\$email = \(\$body\['email'\] \?\? true\) !== false;/, 'emailing stays the default');
+    assert.match(php, /\(\$body\['email'\] \?\? true\) !== false, time\(\)\)/, 'emailing stays the default');
     assert.match(php, /AdminConsole::recordAction\(\$this->minn->db, \$admin->id, \$player, 'reply', \[.*\], \$delivery, \$now\);/);
     assert.match(php, /'note' => "Note added\. \{\$name\} sees it in the game; no email went\.",/);
     // The note is a message like any reply: the same store call, so the thread and the badge show it.

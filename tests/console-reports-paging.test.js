@@ -38,7 +38,7 @@ describe('the Reports list pages (groddle-afternoon-site)', { skip: skipWithoutS
   it('TicketStore::listAll pages by offset in the same order', () => {
     const store = src('src/TicketStore.php');
     assert.match(store, /public const LIST_MAX = 200;/);
-    assert.match(store, /public function listAll\(\?string \$status, int \$offset = 0, string \$q = ''\): array/);
+    assert.match(store, /public function listAll\(\?string \$status, int \$offset = 0, string \$q = '', bool \$drafts = false\): array/);
     assert.match(store, /\$offset = max\(0, \$offset\);/);
     assert.match(store, /ORDER BY admin_unread DESC, FIELD\(status, 'open', 'working', 'answered', 'closed'\), last_message_at DESC, id DESC LIMIT " \. \(self::LIST_MAX \+ 1\) \. ' OFFSET ' \. \$offset/);
     assert.match(store, /'more' => count\(\$rows\) > self::LIST_MAX,/);
@@ -50,7 +50,7 @@ describe('the Reports list pages (groddle-afternoon-site)', { skip: skipWithoutS
     const index = php.slice(php.indexOf('public function index('), php.indexOf('public function show('));
     assert.match(index, /\$offset = \(string\) \(\$request->query\('offset'\) \?\? '0'\);/);
     assert.match(index, /if \(!ctype_digit\(\$offset\) \|\| strlen\(\$offset\) > 9\) \{\s*throw new RestError\('groddle_ticket_offset', '[^']+', 400\);/);
-    assert.match(index, /->listAll\(in_array\(\$status, TicketStore::STATUSES, true\) \? \$status : null, \(int\) \$offset, \$q\)/);
+    assert.match(index, /->listAll\(in_array\(\$status, TicketStore::STATUSES, true\) \? \$status : null, \(int\) \$offset, \$q, \$status === 'drafts'\)/);
     assert.match(index, /'more' => \$list\['more'\],\s*'total' => \$list\['total'\],/);
     assert.match(php, /admin\/tickets\?status=open\|answered\|working\|closed\|all&offset=n .*"more":bool,"total":n/);
   });
