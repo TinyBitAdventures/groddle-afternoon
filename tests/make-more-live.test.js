@@ -71,7 +71,7 @@ describe('the finished pane follows energy, the pack and tool wear (refreshPackP
   });
   it('Make more is never greyed and always goes back to its recipe (Glitch\'s make_more_bt)', () => {
     const show = fnSrc('showMakeResult');
-    assert.match(show, /<button type="button" class="btn-glitch-primary" data-mr-more>/);
+    assert.match(show, /<button type="button" class="btn-glitch-primary" data-mr-more data-enter-choice>/);
     assert.doesNotMatch(show, /canMakeMore \? '' : 'disabled'/);
     const click = show.slice(show.indexOf("querySelector('[data-mr-more]')?.addEventListener"));
     assert.match(click, /^[^]*?clearMakeFeedback\(\);\s*makeSelected = key;\s*makeQty = 1;\s*renderMakePanel\(\);/);

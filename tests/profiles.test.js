@@ -20,7 +20,7 @@ import {
   aboutCounter, aboutLength, avatarKeyOf, base64Bytes, cleanAbout, homeKeyOf, homeSizes, imageBase64, pngBase64, profileSlug, shortHash, shouldUpload, stillTransform,
 } from '../public/js/profiles.js?v=de7bfb6f';
 import { createMinnAccount } from '../public/js/minn-account.js?v=7a967366';
-import { FEATURES } from '../public/js/features/index.js?v=89e63784';
+import { FEATURES } from '../public/js/features/index.js?v=302435af';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=a4623788';
 import { skillTitle } from '../public/js/skill-tree.js?v=372e18a1';
@@ -201,7 +201,7 @@ describe('the profiles feature', () => {
     assert.match(src, /engine\.snapshotView\?\.\(\{ resolution: HOME_RESOLUTION, \.\.\.\(frame \? \{ frame \} : \{\}\) \}\)/);
     assert.match(read('public/game.js'), /snapshotView\(\{ resolution = 1, frame = null \} = \{\}\) \{\n\s*if \(!app\?\.renderer \|\| !app\.stage\) return null;/);
     // The Pixi stage only: the HUD (top bar, pack, chat) is DOM, never in the picture.
-    assert.match(read('public/game.js'), /const shot = \(w, h\) => withoutHighlights\(\(\) => stageCanvas\(w, h, resolution\)\);/);
+    assert.match(read('public/game.js'), /const shot = \(w, h\) => withSnapPhantomVisibility\(\(\) => withoutHighlights\(\(\) => stageCanvas\(w, h, resolution\)\)\);/);
   });
 
   it('writes WebP, and JPEG where the canvas cannot (Safari hands back a PNG for WebP)', () => {

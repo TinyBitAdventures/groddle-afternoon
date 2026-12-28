@@ -30,7 +30,7 @@ import {
   createTileArt,
   paintTile,
   renderPartTiles,
-} from '../public/js/avatar-tiles.js?v=e6dedcff';
+} from '../public/js/avatar-tiles.js?v=0b399b65';
 import {
   FACE_DIM_COALESCE_MS,
   renderFaceDims,
@@ -403,7 +403,7 @@ describe('#1000 game.js Wardrobe DPR caps, static Safe/Lite preview, portraits a
     const openFn = gameSrc.slice(gameSrc.indexOf('function openAvatarPanel()'), gameSrc.indexOf('function closeAvatarPanel()'));
     const closeFn = gameSrc.slice(gameSrc.indexOf('function closeAvatarPanel()'), gameSrc.indexOf('/** Vanity.as areChanges'));
     const clearFn = gameSrc.slice(gameSrc.indexOf('function clearWorldEntities('), gameSrc.indexOf('function clearWorldEntities(') + 1200);
-    assert.match(openFn, /panel\.hidden = false;\s*syncAvatarTickerPause\(\);/);
+    assert.match(openFn, /panel\.hidden = false;[\s\S]{0,200}?syncAvatarTickerPause\(\);/);
     assert.match(closeFn, /if \(panel\) panel\.hidden = true;\s*syncAvatarTickerPause\(\);/);
     assert.match(clearFn, /if \(isAvatarOpen\(\)\) closeAvatarPanel\(\);\s*else syncAvatarTickerPause\(\);/);
 

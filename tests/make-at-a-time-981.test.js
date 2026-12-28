@@ -38,7 +38,7 @@ describe('#981 the Make window says the per-make limit', () => {
   });
 
   it('the Make detail uses them: the line above the count and the line under it', () => {
-    const i = game.indexOf('const maxMake = (() => {');
+    const i = game.indexOf('const calcMaxMake = () => {');
     const detail = game.slice(i, game.indexOf("detail.querySelector('[data-make-go]')?.addEventListener('click'", i));
     assert.match(detail, /const howMany = makeHowManyLine\(maxMake, taskLimit\);/);
     assert.doesNotMatch(detail, /You can make up to \$\{maxMake\}/);

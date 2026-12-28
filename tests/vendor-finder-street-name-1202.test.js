@@ -68,7 +68,7 @@ describe('the vendor finder names a street named for its vendor once', () => {
 
   it('the Make button\'s greyed-out tip is said on the page too (phones show no tooltips)', () => {
     const game = read('game.js');
-    assert.match(game, /why: maxMake < 1 \? blockedLine : fits \? '' : makeTooManyLine\(maxMake\)/, 'the tip: blocked, or more than you can make');
+    assert.match(game, /why: liveMax < 1 \? liveBlocked : fits \? '' : makeTooManyLine\(liveMax\)/, 'the tip: blocked, or more than you can make');
     assert.match(game, /\$\{blockedLine \? `<p class="make-why" data-make-why>/, 'blocked: its own line');
     // #981: "You can make up to N." or, at the per-make limit, "You can make N at a time." (make-ingredients.js makeHowManyLine).
     assert.match(game, /const howMany = makeHowManyLine\(maxMake, taskLimit\);/);

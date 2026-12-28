@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MAKE_FUEL_TIP, jobFuel, makeFuelView, tankOf } from '../public/js/home-machines.js?v=57f479eb';
+import { MAKE_FUEL_TIP, jobFuel, makeFuelView, tankOf } from '../public/js/home-machines.js?v=f2e83ed5';
 import { machineTank } from '../public/js/machine-rooms.js?v=07f9db68';
 
 const root = join(import.meta.dirname, '..');
@@ -57,11 +57,11 @@ describe('#675 a machine recipe shows its fuel', () => {
     const detail = game.slice(at, game.indexOf("detail.querySelector('[data-make-go]')", at));
     assert.match(detail, /makeFuelView\(\{ classTsid: recipe\.tool, perUnit: recipe\.toolWear, qty, upgrades: pc\.imaginationUpgrades \|\| \[\], toolState: station\?\.tool === recipe\.tool \? station\.toolState : null \}\)/);
     assert.match(detail, /const blockedLine = makeBlockedLine\(recipe, check\) \|\| \(fuelOne\?\.short \? MAKE_FUEL_TIP : ''\);/);
-    assert.match(detail, /if \(fuelOne\) m = fuelOne\.max\(m\);/);
+    assert.match(detail, /if \(liveFuel\) m = liveFuel\.max\(m\);/);
     assert.match(detail, /data-make-fuel/);
     // #894: Make is off while the count does not fit, with the blocked line when nothing can be made.
     assert.match(detail, /data-make-go \$\{go0\.fits \? '' : go0\.why \? `aria-disabled="true" data-why-off="\$\{escapeHtml\(go0\.why\)\}" title="\$\{escapeHtml\(go0\.why\)\}"` : 'disabled'\}/);
-    assert.match(game, /why: maxMake < 1 \? blockedLine : fits \? '' : makeTooManyLine\(maxMake\)/);
+    assert.match(game, /why: liveMax < 1 \? liveBlocked : fits \? '' : makeTooManyLine\(liveMax\)/);
     assert.match(read('public/style.css'), /\.make-detail-body \.make-fuel\.is-short \{[^}]*color: var\(--text-danger\)/);
     // Both machine kinds hand the Make panel their tank.
     assert.match(read('public/js/features/home-machines-feature.js'), /toolState: tankOf\(m\),\n\s+homeMachine: m\.id,/);
