@@ -676,10 +676,6 @@ function lotView(engine, at, pre = null) {
     if (own.house) dressHouse(PIXI, art, own.house, who);
     else dressDeco(PIXI, art, { name: spot.sprite, w: spot.w, h: spot.h, mirror: lotMirrored(row) }, who);
   }
-  const plate = plateText(PIXI, spot.lot);
-  plate.x = plateX;
-  plate.y = plateY;
-  engine.entityLayer.addChild(plate);
   // The Staff plaque (js/staff-plaque.js): an administrator's lot showing its own house says Staff on its
   // plaque, where Glitch's showNumber put a number; one showing the owner's house, on that house's plaque.
   // Every other house has its lot's number there, for sale or not (Austin 2026-12-28; DoorView.as 233-235).
@@ -688,6 +684,15 @@ function lotView(engine, at, pre = null) {
   if (staff) {
     staff.zIndex = PLATE_Z;
     engine.entityLayer.addChild(staff);
+  }
+  // Dec 28 #9 (Austin 2026-12-28, Option B): houses with a plaque by the door show only the plaque;
+  // houses with no plaque keep the floating lot number above the roof.
+  const hasPlaque = Boolean(staff || art?.staffPlaque);
+  const plate = hasPlaque ? null : plateText(PIXI, spot.lot);
+  if (plate) {
+    plate.x = plateX;
+    plate.y = plateY;
+    engine.entityLayer.addChild(plate);
   }
   // #807: the name sign, for a claimed lot with words to show; #1554: at its lot's one spot (lotMailboxAt).
   const words = mailboxWords(row);

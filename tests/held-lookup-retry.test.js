@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=165b6a8e';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=328d5308';
 
 const keep = { document: globalThis.document, boot: globalThis.GRODDLE_MP_BOOT, fetch: globalThis.fetch, warn: console.warn, now: Date.now };
 const T0 = 1.8e12;

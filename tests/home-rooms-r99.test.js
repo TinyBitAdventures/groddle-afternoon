@@ -26,7 +26,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 
 const R = await import('../public/js/home-rooms.js?v=f1178dbc');
-const { quarterFeature, _resetQuarter, _quarterState, roomsGiven } = await import('../public/js/features/quarter-feature.js?v=165b6a8e');
+const { quarterFeature, _resetQuarter, _quarterState, roomsGiven } = await import('../public/js/features/quarter-feature.js?v=328d5308');
 const { homesFeature, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=91461848');
 const N = await import('../public/js/neighbours-mp.js?v=d8163086');
 const Y = await import('../public/js/yard-verbs-mp.js?v=cfd63bd3');

@@ -58,7 +58,7 @@ globalThis.fetch = async (url, init = {}) => {
 
 const { HOME_SALE_KINDS, homeSaleLines } = await import('../public/js/home-sale.js?v=57641b32');
 const { QUARTER_TSID } = await import('../public/js/quarter.js?v=ac898876');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=165b6a8e');
+const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=328d5308');
 const { homesFeature } = await import('../public/js/features/homes-feature.js?v=91461848');
 const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=0d3aa9ee');
 const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=9de5d0a5');

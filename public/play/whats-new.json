@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.128.0",
+      "date": "2026-12-28",
+      "lines": [
+        "The Key Ring is now open to everyone. Press Shift+K or click the ring by your pack for keys and tickets.",
+        "Home gardens now last twice as long and save cleanly alongside herb shucking, cheese aging and poppers.",
+        "Towers get a guestbook and Note Poles, Snap Frames can be square, and block houses show their numbers.",
+        "iPads run smoother at 30 fps in Lite mode, show Giant favor and Quests, and keep high signposts in reach.",
+        "Pin buddies to the top of your list, and try a Beach look, a bald option and an easier Character Builder."
+      ]
+    },
+    {
       "version": "v0.127.0",
       "date": "2026-12-27",
       "lines": [
@@ -209,17 +220,6 @@
         "Search earned badges on profiles, react to older chat and IM lines, and open IMs with /im.",
         "Move bags and gift boxes forward or back on house floors, and set prices right after stocking a hall box.",
         "Smoother play, cleaner clothing seams, Calendar in the menu, plus snow on roofs and Heli Kitty fixes."
-      ]
-    },
-    {
-      "version": "v0.108.0",
-      "date": "2026-12-13",
-      "lines": [
-        "Snap links in chat open as a card, and two players can pull a Glitchmas Cracker together online.",
-        "Visitors see the animals in back yards, treehouses and apartments, and a croak at home leaves a grave.",
-        "Hall shop boxes pay their takings into your purse, and officers can free a member's box.",
-        "Marble Floor is white again, the Roof Hatch sits in the ceiling, and mailboxes wobble when mail waits.",
-        "Fixes: no snow in caves, mail keeps your place after a delete, roof things stay up when a house changes."
       ]
     }
   ]

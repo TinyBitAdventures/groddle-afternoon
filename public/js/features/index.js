@@ -111,7 +111,7 @@ import { streetRewardsFeature } from './street-rewards-feature.js?v=ef13542c'; F
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=d6a8957c'; FEATURES.push(rebuiltRoomsFeature);
 // I441: the model homes, rebuilt show houses anybody may walk through (js/model-home.js).
 import { modelHomeFeature } from './model-home-feature.js?v=0b788c96'; FEATURES.push(modelHomeFeature);
-import { quarterFeature } from './quarter-feature.js?v=165b6a8e'; FEATURES.push(quarterFeature);
+import { quarterFeature } from './quarter-feature.js?v=328d5308'; FEATURES.push(quarterFeature);
 // #1536: Housing Style Showroom sandbox (inert outside ?showroom= practice copy; before treehouse-feature for treehouseHeld).
 import { housingShowroomFeature } from './housing-showroom-feature.js?v=c961fd7b'; FEATURES.push(housingShowroomFeature);
 import { treehouseFeature } from './treehouse-feature.js?v=9de5d0a5'; FEATURES.push(treehouseFeature);
@@ -200,7 +200,7 @@ import { boardsMpFeature } from './boards-mp-feature.js?v=a3a4bd87'; FEATURES.pu
 import { bugReportFeature } from './bug-report-feature.js?v=82cbc31f'; FEATURES.push(bugReportFeature);
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=5e2fbf34'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=62963e4f'; FEATURES.push(snapsFeature);
-import { homeStreetMpFeature } from './home-street-mp-feature.js?v=361b21a7'; FEATURES.push(homeStreetMpFeature);
+import { homeStreetMpFeature } from './home-street-mp-feature.js?v=67ed380d'; FEATURES.push(homeStreetMpFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=fe51d815'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=b6481928'; FEATURES.push(yardVerbsMpFeature);
 import { homeMachinesFeature } from './home-machines-feature.js?v=e3e7a985'; FEATURES.push(homeMachinesFeature);

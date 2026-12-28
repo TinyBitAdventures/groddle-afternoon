@@ -100,7 +100,7 @@
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
   <link rel="stylesheet" href="css/classic.css?v=91adb8b8" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="js/data-versions.js?v=d22c57fc"></script>
+  <script src="js/data-versions.js?v=a1527ec2"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
   <!-- ?practice=1: a solo copy that never touches the saved game (must run before the game modules). -->
   <script src="js/practice-mode.js?v=6710f72d"></script>
@@ -174,12 +174,12 @@
           <b id="boot-loader-bar" class="boot-loader-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" hidden><i></i></b>
         </div>
         <!-- whats-new:start (node tools/release/whats-new.mjs --sync writes this from play/whats-new.json) -->
-        <section class="boot-loader-news" data-news="v0.127.0">
-          <h3>New in v0.127</h3>
+        <section class="boot-loader-news" data-news="v0.128.0">
+          <h3>New in v0.128</h3>
           <ul>
-            <li>Alakol Estates streets are open to explore (coming soon), and every quarter block now links from both ends.</li>
-            <li>Water a whole garden first: a watering lasts 84 minutes now, so Potatoes ripen in time.</li>
-            <li>Put a House Radio in your Tower, sit on the Hell Bar stools, or relax on the Long Sofa.</li>
+            <li>The Key Ring is now open to everyone. Press Shift+K or click the ring by your pack for keys and tickets.</li>
+            <li>Home gardens now last twice as long and save cleanly alongside herb shucking, cheese aging and poppers.</li>
+            <li>Towers get a guestbook and Note Poles, Snap Frames can be square, and block houses show their numbers.</li>
           </ul>
           <button type="button" class="boot-loader-news-more">See all notes</button>
         </section>
@@ -1142,6 +1142,6 @@
   <script type="module" src="js/no-autofill.js?v=6a1a4382"></script>
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
   <script async type="module" src="js/boot-progress.js?v=0f81a3f0"></script>
-  <script type="module" src="game.js?v=d271102c"></script>
+  <script type="module" src="game.js?v=831748a2"></script>
 </body>
 </html>
