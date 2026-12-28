@@ -1,4 +1,4 @@
-/** Runs guests.php on a throwaway MariaDB database (tests/hall-free-box-i447.test.js, tests/hall-guestbook-i414.test.js). */
+/** Runs guests.php (or tower.php) on a throwaway MariaDB database (tests/hall-free-box-i447.test.js, tests/hall-guestbook-i414.test.js, tests/tower-guestbook.test.js). */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -30,4 +30,4 @@ export const skip = (!HAS_SITE && 'no site repo')
   || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
   || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
 
-export const runGuests = (part) => JSON.parse(execFileSync(PHP, [...args, join(GAME_DIR, 'tests/fixtures/hall-guests/guests.php'), engineDir, SITE_DIR, db.host, db.user, db.pass, part], { timeout: 90000, maxBuffer: 1 << 26, env: { ...process.env, HALL_GUESTS_INI: ini.join(' ') } }).toString());
+export const runGuests = (part, file = 'guests.php') => JSON.parse(execFileSync(PHP, [...args, join(GAME_DIR, 'tests/fixtures/hall-guests', file), engineDir, SITE_DIR, db.host, db.user, db.pass, part], { timeout: 90000, maxBuffer: 1 << 26, env: { ...process.env, HALL_GUESTS_INI: ini.join(' ') } }).toString());

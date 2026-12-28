@@ -14,8 +14,9 @@
  *   name on the post's top row pointing right, opposite Back to Ur; it takes
  *   anyone there to that block, standing at the lot (drawQuarterArm).
  * - Note Poles (items/note_pole.js): recipe 303 joins the Construction Tool
- *   in multiplayer only; place one on your home street or in your house,
- *   post a note on it, customize its pole, sign and size, pick it up.
+ *   in multiplayer only; place one on your home street, in your house or
+ *   on any finished floor of your Tower (Austin 2026-12-28), post a note on
+ *   it, customize its pole, sign and size, pick it up.
  *   I841: the pole itself wears each choice at once, on this page only, until Save, and any
  *   other way out puts the saved look back, as Glitch's dialog did (ItemstackConfigDialog.as
  *   changeConfigOnLocalItemstack 220-234, closeAndDiscard 334-341): poleDraft.
@@ -66,25 +67,25 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=ee40ae2c';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=31758055';
+import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=9b593b3c';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=62601217';
-import { pieceLabel } from '../furniture-upgrades.js?v=9129dca2';
+import { pieceLabel } from '../furniture-upgrades.js?v=5a0ec4c0';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=48bdaa98';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4080b005';
-import { addQuarterArm } from './quarter-feature.js?v=8a9e4ce0';
+import { addQuarterArm } from './quarter-feature.js?v=165b6a8e';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=ac898876';
 import { towerMark } from '../apartment-tower-look.js?v=4c83c7d6';
 import { openNotePicker, openNoteView } from '../note-view.js?v=472c0aa4';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=a12e7087';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=f92539dc';
+import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=d8163086';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=91461848';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=fcfdbe15';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=05a12416';
-import { projectApi } from './street-jobs-feature.js?v=b89fd9a0';
-import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=d92ccfc2';
+import { projectApi } from './street-jobs-feature.js?v=5289356a';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=7dbce43b';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -123,15 +124,16 @@ import {
   poleLook,
   poleNoteFrom,
   poleVerbs,
+  polesIn,
   readWireId,
   restoreWireId,
   saleHitBox,
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=c250808c';
+} from '../home-street-mp.js?v=66a5ef68';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
-import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=c0ad0a82';
+import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=6b274150';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { drawEditPencil, EDIT_PENCIL } from '../edit-pencil.js?v=a981c202';
 import { askHome } from '../home-route.js?v=c847a705';
@@ -305,6 +307,7 @@ function createSite() {
   return {
     // G1018: the house's Note Poles come to those let in with the realtime server's proof (?in=).
     street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
+    towerGuestbook: (owner, path, opts) => call(`homes/${Number(owner)}/tower/guestbook${path}`, opts),
     signpost: () => call('homes/signpost'),
     addNeighbor: (position, id) => call('homes/signpost', { method: 'PUT', body: { position, id } }),
     removeNeighbor: (position) => call(`homes/signpost/${Number(position)}`, { method: 'DELETE' }),
@@ -330,7 +333,7 @@ function createSession(engine, client) {
   const site = createSite();
   const slice = normalizeHomeStreetSlice(savedSlice);
   /** My own home: the post's arms, my pieces on sale, my piles, the restorations I sent tokens for. */
-  const own = { neighbors: null, quarter: null, listed: new Map(), piles: [], tokens: new Map(), loading: false, loadedAt: 0, towers: [] };
+  const own = { neighbors: null, quarter: null, listed: new Map(), piles: [], tokens: new Map(), loading: false, loadedAt: 0, towers: [], guestbook: null };
   // G795: how often the site was asked for my floor's token since it started (towerFloorOwn).
   const towerAsked = new Map();
   /** G778: worn-out cultivations still waiting for their token: wire id -> times asked. */
@@ -427,9 +430,11 @@ function createSession(engine, client) {
 
   function currentPoles() {
     const w = where();
-    if (w === 'street' || w === 'house') return slice.poles.filter((p) => p.room === w);
-    if (w === 'visit') return visit?.room === 'tower' || visit?.floor ? [] : (visit?.data?.poles || []).map(normalizePole).filter((p) => p && p.room === (visit.room === 'interior' ? 'house' : 'street'));
-    return [];
+    if (w === 'street' || w === 'house') return polesIn(slice.poles, w);
+    if (w === 'tower') return polesIn(slice.poles, w, ownTowerFloor());
+    if (w !== 'visit' || !visit || (visit.room === 'tower' ? visit.construction : visit.floor)) return [];
+    const poles = (visit.data?.poles || []).map(normalizePole).filter(Boolean);
+    return polesIn(poles, visit.room === 'interior' ? 'house' : visit.room, visit.floor);
   }
 
   // —— Drawing ——
@@ -610,7 +615,10 @@ function createSession(engine, client) {
     for (const pole of currentPoles()) {
       let x;
       let y;
-      if (w === 'visit') {
+      if (pole.room === 'tower') {
+        x = pole.rx;
+        y = FLOOR_Y;
+      } else if (w === 'visit') {
         x = (visit.room === 'interior' ? visit.roomX : visit.houseX) + pole.rx;
         y = visit.room === 'interior' ? FLOOR_Y : STREET_GROUND_Y;
       } else if (w === 'street') {
@@ -777,7 +785,17 @@ function createSession(engine, client) {
       drawOwnSales();
       drawPiles();
     }
+    if (w === 'tower') towerFloorShown();
     publish();
+  }
+
+  /** The Tower floor I stand on, mine or one I visit, for its guestbook (features/tower-guestbook-feature.js). */
+  function towerFloorShown() {
+    const there = where() === 'visit';
+    const at = there
+      ? { owner: visit.owner, name: visit.name, tower: visit.state?.tower, floor: visit.floor, book: visit.data?.guestbook, placed: visit.pieces.map(({ item }) => item) }
+      : { owner: me(), name: myName(), tower: towerApi.state(), floor: ownTowerFloor(), book: own.guestbook, placed: ownSaleRoom()?.decor.placed };
+    engine.query?.('towerFloorShown', { ...at, tower: visitedTowerName(at.name, at.tower), poles: currentPoles().map((p) => p.rx), groundY: FLOOR_Y }, engine);
   }
 
   function signpostX(layout) {
@@ -803,6 +821,7 @@ function createSession(engine, client) {
       own.neighbors = signpostArms(street?.signpost).filter(Boolean);
       // The quarter arm: my lot on any block (src/HomeStreet.php `quarter`), else none.
       own.quarter = normalizeHeld(street?.quarter);
+      own.guestbook = street?.guestbook || null;
       own.listed = normalizeListings(sales?.listed);
       own.piles = normalizePiles(sales?.piles);
       own.loadedAt = Date.now();
@@ -1050,6 +1069,8 @@ function createSession(engine, client) {
     if (visit.room === 'tower') {
       if (visit.construction) return;
       drawSales(visit.pieces.map(({ item, box }) => ({ uid: Number(item.id), classTsid: item.classTsid, upgradeId: item.upgradeId, x: visit.roomX + Number(item.x), y: Number(item.y), box })), visit.listed, { owner: false, tower: visit.floor });
+      drawPoles();
+      towerFloorShown();
       publish();
       return;
     }
@@ -1588,15 +1609,15 @@ function createSession(engine, client) {
     drawPoles();
   }
 
-  /** note_pole.js place: only at home; it stands where you are, looking as it did (#1861). `copy`: the pole picked in the pack. */
+  /** note_pole.js place: only at home (street, house, or a finished Tower floor); it stands where you are, looking as it did (#1861). `copy`: the pole picked in the pack. */
   function placePole(copy = null) {
     const w = where();
-    if (w !== 'street' && w !== 'house') return notice(T.placeHome, 2600);
+    if (w !== 'street' && w !== 'house' && w !== 'tower') return notice(T.placeHome, 2600);
     if (countItem(engine.inv, NOTE_POLE_CLASS) < 1) return false;
     if (slice.poles.length >= POLES_MAX) return notice('You have a lot of Note Poles out already.', 2600);
     const geo = ownGeometry();
     const x = Math.round(engine.player?.x || 0);
-    const rx = w === 'street' ? x - geo.street.houseX : x - geo.house.roomX;
+    const rx = x - (w === 'street' ? geo.street.houseX : w === 'house' ? geo.house.roomX : 0);
     let look = null;
     if (engine.toolState) {
       const at = copyForVerb(engine.toolState, NOTE_POLE_CLASS, copy);
@@ -1606,7 +1627,7 @@ function createSession(engine, client) {
     }
     removeItem(engine.inv, NOTE_POLE_CLASS, 1);
     engine.refreshPack?.();
-    slice.poles.push({ id: slice.nextPole, room: w, rx, cfg: poleConfig(look || {}), note: null });
+    slice.poles.push({ id: slice.nextPole, room: w, ...(w === 'tower' ? { floor: ownTowerFloor() } : {}), rx, cfg: poleConfig(look || {}), note: null });
     slice.nextPole += 1;
     engine.pushActivity?.('You put a Note Pole here.');
     saved('poles');
@@ -1895,6 +1916,7 @@ function createSession(engine, client) {
     visitApartment,
     onVisit,
     placePole,
+    towerGuestbook: site.towerGuestbook,
     loadOwn,
     left() {
       // I841: the street the pole stood on is gone, and the look being tried with it.
@@ -2137,6 +2159,12 @@ export const homeStreetMpFeature = {
     return ensure(engine)?.openVisitTower(info || {}) || null;
   },
 
+  /** features/tower-guestbook-feature.js: the site's guestbook routes for `owner`'s Tower, a promise. */
+  towerGuestbookCall({ owner, path = '', opts = {} } = {}, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return ensure(engine)?.towerGuestbook(owner, path, opts) || null;
+  },
+
   /** homes-feature runFurnitureAction: a piece on sale can't be picked up. */
   furnitureSaleLock(decor, id, engine) {
     if (engine?.mode !== 'multiplayer') return null;
@@ -2195,7 +2223,7 @@ export const homeStreetMpFeature = {
     if (classTsid !== NOTE_POLE_CLASS || engine?.mode !== 'multiplayer' || countItem(engine.inv, NOTE_POLE_CLASS) < 1) return [];
     const s = ensure(engine);
     const w = s?.where();
-    const ok = w === 'street' || w === 'house';
+    const ok = w === 'street' || w === 'house' || w === 'tower';
     return [{ id: 'place_note_pole', label: T.placeVerb, tooltip: T.placeTip, enabled: ok, reason: ok ? '' : T.placeHome, primary: true }];
   },
 

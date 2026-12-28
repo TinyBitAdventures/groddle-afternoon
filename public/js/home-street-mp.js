@@ -22,7 +22,7 @@
 import { asWritten } from './html-text.js?v=4835aba1';
 import { packPickupRow } from './pickup-room.js?v=e44d1df8';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=a12e7087';
+import { possessive } from './neighbours-mp.js?v=d8163086';
 import { COPY_TAG_RULES, cleanCopyTagOf } from './copy-tags.js?v=4037894c';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 
@@ -318,13 +318,26 @@ export function carriedFromPole(note, me = 0) {
   };
 }
 
-/** A pole as the save keeps it: id, room (street | house), rx (x from the house), cfg, note. */
+/**
+ * A pole as the save keeps it: id, room (street | house | tower), rx (x from the house; on a Tower floor from the
+ * room's left end), cfg, note, and on a Tower its floor (0 the ground floor). Glitch's Tower was a home as the house
+ * was (locations/tower.js tower_create is_home; note_pole.js place asks houses_is_at_home), so a pole stood on any
+ * finished floor of it.
+ */
 export function normalizePole(row, opts = {}) {
   if (!row || typeof row !== 'object') return null;
   const id = whole(row.id);
   const rx = Number(row.rx);
   if (id <= 0 || !Number.isFinite(rx)) return null;
-  return { id, room: row.room === 'house' ? 'house' : 'street', rx: Math.round(rx), cfg: poleConfig(row.cfg), note: normalizePoleNote(row.note, { own: opts?.own === true }) };
+  const room = row.room === 'house' || row.room === 'tower' ? row.room : 'street';
+  const pole = { id, room, rx: Math.round(rx), cfg: poleConfig(row.cfg), note: normalizePoleNote(row.note, { own: opts?.own === true }) };
+  if (room === 'tower') pole.floor = Math.max(0, Math.min(TOWER_SALE_FLOORS - 1, whole(row.floor)));
+  return pole;
+}
+
+/** The poles that stand in `room` ('street', 'house', or 'tower' with its floor). */
+export function polesIn(poles, room, floor = 0) {
+  return poles.filter((p) => p.room === room && (room !== 'tower' || p.floor === floor));
 }
 
 export function normalizeHomeStreetSlice(slice) {

@@ -39,13 +39,13 @@ globalThis.fetch = async (url) => {
 
 const { normalizePlayerSave } = await import('../public/js/player-save.js?v=72266022');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=5d9c4365');
-const { homesFeature, enterTreehouse } = await import('../public/js/features/homes-feature.js?v=f92539dc');
+const { homesFeature, enterTreehouse } = await import('../public/js/features/homes-feature.js?v=91461848');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=fcfdbe15');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=baec5f43');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=718a8fa0');
-const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=55c9b810');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=361b21a7');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=43e84899');
+const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=4839db59');
 const { BDAY_TSID } = await import('../public/js/birthday-party.js?v=2505079e');
-const { gnomePlaceFor } = await import('../public/js/garden-gnome.js?v=1cd605fc');
+const { gnomePlaceFor } = await import('../public/js/garden-gnome.js?v=d2cd109b');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -236,7 +236,6 @@ describe('#1064 R34: only the house scene is the house', () => {
     ['the treehouse', { room: 'interior', treehouse: true }],
     ['an interior with no mark (a Party Space, any home added later)', { room: 'interior' }],
     ['an upper floor', { room: 'interior', houseFloor: 1 }],
-    ['a Tower floor', { room: 'interior', tower: 0 }],
   ]) {
     it(`${name} is not the house`, () => {
       as(scene);
@@ -246,6 +245,16 @@ describe('#1064 R34: only the house scene is the house', () => {
       } finally { homesFeature._state = stateBefore; }
     });
   }
+  it('a Tower floor is not the house, but a home of its own: a pole may stand there (Austin 2026-12-28)', () => {
+    const scene = { room: 'interior', tower: 0 };
+    as(scene);
+    try {
+      assert.equal(poleVerbOk(eng), true);
+      assert.ok(!['house', 'street'].includes(gnomePlaceFor(scene, { inHome: true })));
+      as({ ...scene, construction: true });
+      assert.equal(poleVerbOk(eng), false, 'the floor being built');
+    } finally { homesFeature._state = stateBefore; }
+  });
   it('the birthday party room is not the house (not a home, even with the house scene left behind)', () => {
     const tsid = eng.streetTsid;
     const ctx = eng.homeContext;

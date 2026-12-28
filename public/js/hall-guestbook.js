@@ -2,11 +2,11 @@
  * I414 (ours): a Group Hall's guestbook: its words, its place in the Hall Room and what the site's answer means.
  * Glitch had no guestbook. The site keeps it and settles who may read, sign and remove
  * (groddle-afternoon-site src/HallGuestbook.php); the window and the stand are
- * js/features/hall-guestbook-feature.js. Styles: .hgb-* in style.css and classic.css.
+ * js/ui/guestbook-window.js. A Tower's guestbook (js/tower-guestbook.js) has the same words and stand. Styles: .hgb-* in style.css and classic.css.
  */
 
-import { DOOR_KEEP_CLEAR, hallBackWall, hallFixtureHalf, hallFixtureSpots, hallRoomDoors } from './group-hall-social.js?v=3aab4305';
-import { furnitureSize } from './home-decor.js?v=31758055';
+import { DOOR_KEEP_CLEAR, hallBackWall, hallFixtureHalf, hallFixtureSpots, hallRoomDoors } from './group-hall-social.js?v=95039d4b';
+import { furnitureSize } from './home-decor.js?v=9b593b3c';
 
 /** The most letters in a line (the site's HallGuestbook::MAX). */
 export const GUEST_MAX = 140;
@@ -89,20 +89,32 @@ const onFloor = (p) => p && p.on == null && !['rug', 'ceiling', 'wall'].includes
  */
 export function hallBookSpot(decor, width) {
   const w = Number(width) || 1500;
-  const half = GUEST_STAND.w / 2;
   const wall = hallBackWall(w, decor);
   const spots = hallFixtureSpots(decor, w);
   const keep = [
-    ...hallRoomDoors(w, decor).map((d) => [d.x, d.w / 2 + DOOR_KEEP_CLEAR + half]),
-    ...['vault', 'cabinet'].map((id) => [spots[id], hallFixtureHalf(id, decor) + DOOR_KEEP_CLEAR + half]),
+    ...hallRoomDoors(w, decor).map((d) => [d.x, d.w / 2]),
+    ...['vault', 'cabinet'].map((id) => [spots[id], hallFixtureHalf(id, decor)]),
   ];
-  const pieces = (decor?.placed || []).filter(onFloor).map((p) => [Number(p.x), (furnitureSize(p.classTsid, p.upgradeId).w || 0) / 2 + half]);
+  return standSpot({ l: wall.l, r: wall.r, keep, placed: decor?.placed }) || { x: Math.round(w / 2), clear: false };
+}
+
+/**
+ * PURE: the stand's place in a room whose floor is free from `l` to `r`: { x, clear }, or null when `keep` ([x, half
+ * width] of the doors and fixtures nothing may stand before) leaves none. It takes the first clear stretch of floor
+ * from the left, or `fromRight`; `placed` are the room's pieces, `also` more things standing there ([x, half width]).
+ */
+export function standSpot({ l, r, keep = [], placed = [], also = [], fromRight = false }) {
+  const half = GUEST_STAND.w / 2;
+  const pieces = [...(placed || []).filter(onFloor).map((p) => [Number(p.x), (furnitureSize(p.classTsid, p.upgradeId).w || 0) / 2]), ...also];
+  const from = Math.ceil(l + half);
+  const to = Math.floor(r - half);
   let best = null;
-  for (let x = Math.ceil(wall.l + half); x <= Math.floor(wall.r - half); x += 1) {
-    if (keep.some(([at, reach]) => Math.abs(x - at) < reach)) continue;
-    const over = pieces.reduce((sum, [at, reach]) => sum + Math.max(0, reach - Math.abs(x - at)), 0);
+  for (let i = 0; i <= to - from; i += 1) {
+    const x = fromRight ? to - i : from + i;
+    if (keep.some(([at, reach]) => Math.abs(x - at) < reach + DOOR_KEEP_CLEAR + half)) continue;
+    const over = pieces.reduce((sum, [at, reach]) => sum + Math.max(0, reach + half - Math.abs(x - at)), 0);
     if (!best || over < best.over) best = { x, over };
     if (!over) break;
   }
-  return best ? { x: best.x, clear: best.over === 0 } : { x: Math.round(w / 2), clear: false };
+  return best && { x: best.x, clear: best.over === 0 };
 }
