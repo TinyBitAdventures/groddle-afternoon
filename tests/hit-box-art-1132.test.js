@@ -22,7 +22,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readImage } from '../tools/builder/art-image.mjs';
-import { pieceArt } from '../public/js/home-decor.js?v=31758055';
+import { pieceArt } from '../public/js/home-decor.js?v=9b593b3c';
 import { deadArtSpots, pickTarget, resetPickMasks } from '../public/js/pick.js?v=a8175a4f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

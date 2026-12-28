@@ -88,9 +88,9 @@ import { ownGroundPlaces, ownGroundRows, pruneOwnGround } from '../ground-stacks
 import { HOME_KINDS } from '../home-kinds.js?v=42b72604';
 import { homeRoomNo, readRoomStreet, readRoomVisit } from '../home-rooms.js?v=f1178dbc';
 import { stackUnits } from '../whole-stack.js?v=021af262';
-import { pileMaxOf } from '../world-items.js?v=18e48502';
+import { pileMaxOf } from '../world-items.js?v=c7468581';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=bafcfc93';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=314acd61';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=a1b5e0b3';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';

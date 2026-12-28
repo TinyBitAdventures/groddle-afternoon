@@ -124,10 +124,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=48bda
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=81fc8a27';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=6a40a1f9';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=be0f2efa';
-import { butlerApi } from './butler-feature.js?v=05349f81';
+import { butlerApi } from './butler-feature.js?v=a2c7734b';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=fcfdbe15';
 import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=ccee86c9';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=f92539dc';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=91461848';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=8091c12f';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=33ce3cea';
@@ -213,10 +213,10 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=a12e7087';
+} from '../neighbours-mp.js?v=d8163086';
 import { homeKind, homeShown, keyHomes, receivedWords, yourHome } from '../home-keys.js?v=1419f064';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=239cc8a1';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=4fa03391';
 import { takeDragged } from '../drag-stack.js?v=01898e0d';
 import { worldPoint } from './world-drop-feature.js?v=411781c2';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=05a12416';

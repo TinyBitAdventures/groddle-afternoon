@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { PAINTING_ART, PAINTING_CLASS, PAINTING_DESC, PAINTING_OFFER } from '../public/js/furniture-painting.js?v=7fcee232';
-import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=c0ad0a82';
+import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=6b274150';
 import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=b0793a8f';
 import {
   createHomeDecorState,
@@ -20,7 +20,7 @@ import {
   pickUpFurniture,
   placeFurniture,
   snapPlacement,
-} from '../public/js/home-decor.js?v=31758055';
+} from '../public/js/home-decor.js?v=9b593b3c';
 import { furniturePane } from '../public/js/ui/home-builder.js?v=51e69495';
 import { layoutPack, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=1e02af52';
 import { vendorBuy } from '../public/js/vendor.js?v=d6bd4361';

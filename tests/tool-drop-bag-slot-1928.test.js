@@ -10,7 +10,7 @@ import { createInventory, addItem, countItem } from '../public/js/inventory.js?v
 import { createToolConditionState, syncToolCopies, toolCopies } from '../public/js/tools.js?v=c61f1c2c';
 import { layoutHeld, unitPlaces } from '../public/js/pack-slots.js?v=1e02af52';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=2a79d261';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=a0c03524';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=817808c8';
 
 function makeClient() {
   const listeners = new Map();

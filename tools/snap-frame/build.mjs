@@ -34,7 +34,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodePng } from '../builder/art-image.mjs';
 import { pngBufferToWebp, writeLosslessWebp } from '../webp-lossless.mjs';
-import { SNAP_FRAME_SIZES, snapFrameGeometry, snapFrameSizeArt } from '../../public/js/snap-frame.js?v=c0ad0a82';
+import { SNAP_FRAME_SIZES, snapFrameGeometry, snapFrameSizeArt } from '../../public/js/snap-frame.js?v=6b274150';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 

@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { testerLabUnlockedTier } from '../public/js/tester-lab.js?v=96228123';
-import { listUpgrades } from '../public/js/furniture-upgrades.js?v=9129dca2';
+import { listUpgrades } from '../public/js/furniture-upgrades.js?v=5a0ec4c0';
 import { SHROOM_TOUCH_H, inWallShroomContact } from '../public/js/location-events.js?v=51d98b1c';
 import * as autumn from '../public/js/quest-rooms/an-autumn-day.js?v=088329d6';
 

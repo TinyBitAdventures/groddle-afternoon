@@ -14,8 +14,8 @@ import {
   HOST_EVENT_TEXT,
   loadTakenRefreshments,
   saveTakenRefreshments,
-} from '../public/js/host-event.js?v=09062487';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=8579a263';
+} from '../public/js/host-event.js?v=38e9f677';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=4f103054';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const HOUR = 60 * 60 * 1000;

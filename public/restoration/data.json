@@ -1385,7 +1385,11 @@
   },
   {
    "name": "Streets",
-   "blurb": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it."
+   "blurb": "All 35 walk-in teleporters have been checked; 8 still have no destination because their original targets are lost in the archive."
+  },
+  {
+   "name": "Streets",
+   "blurb": "At the far ends of a few streets, such as Arkose Gabbro, Ilmenskie and Kebra Glories, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it."
   },
   {
    "name": "Sounds",
@@ -1406,6 +1410,14 @@
   {
    "name": "Homes",
    "blurb": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch."
+  },
+  {
+   "name": "Homes",
+   "blurb": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost."
+  },
+  {
+   "name": "Classic",
+   "blurb": "In the Classic look, a few small icons look soft on sharp screens, because no sharper copy of them survives."
   }
  ],
  "tally": {
@@ -2871,9 +2883,19 @@
   "deployed": "2026-12-27"
  },
  "git": {
-  "commits": 7800,
+  "commits": 7805,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "fix",
+    "text": "Testers Lab T4 auto-unlock, phone garden hover, wall-shroom contact, An Autumn Day & iPad clock (#1971 #1973 #1977 #1978 W201)"
+   },
+   {
+    "date": "2026-12-28",
+    "kind": "new",
+    "text": "Estates come with a built-in storage closet behind the yard's double doors"
+   },
    {
     "date": "2026-12-27",
     "kind": "fix",
@@ -2983,19 +3005,9 @@
     "date": "2026-12-27",
     "kind": "improve",
     "text": "Label first abode slot tile as Home (Home, Apartment, Treehouse)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "new",
-    "text": "Harden weak-connection quoin pickup (#1910) and add Potions bag sort"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "improve",
-    "text": "Simplify abode slots UI and math to 3 kinds (House, Apartment, Treehouse)"
    }
   ]
  },
- "tests": 3017,
+ "tests": 3023,
  "generatedAt": "2026-12-28"
 }

@@ -18,7 +18,7 @@ import { VENDOR_PROFILES } from '../public/js/vendor.js?v=d6bd4361';
 import { FOX_RANGER_STORE } from '../public/js/foxes.js?v=eafa2765';
 import { BUREAUCRACY_ITEMS } from '../public/js/bureaucracy.js?v=669e067a';
 import { FURNITURE_STORE, FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=c0ad0a82';
+import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=6b274150';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=650cadb0';
 
 const root = join(import.meta.dirname, '..');

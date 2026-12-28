@@ -93,7 +93,7 @@ import {
 } from '../machine-rooms.js?v=07f9db68';
 import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=84f59b60';
 import { setToolRemaining } from '../tools.js?v=c61f1c2c';
-import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=57f479eb';
+import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=f2e83ed5';
 import { RECIPE_CATALOG } from '../making.js?v=ee40ae2c';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { saveStore } from '../save-store.js?v=e8beb98c';
