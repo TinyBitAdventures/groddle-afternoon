@@ -1884,7 +1884,7 @@
       "encyclopedia/items/facts.json": "5e3df2e0",
       "encyclopedia/items/planner.json": "ed4ea292",
       "encyclopedia/map/streets.json": "da728aa6",
-      "encyclopedia/search.json": "9ca04bfd",
+      "encyclopedia/search.json": "341a866d",
       "play/whats-new-all.json": "4209cda8",
       "play/whats-new.json": "5eb4951d",
       "restoration/animations/data.json": "042056a6",

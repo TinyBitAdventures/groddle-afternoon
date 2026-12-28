@@ -2879,13 +2879,28 @@
   ]
  },
  "release": {
-  "game": "0.127.0",
-  "deployed": "2026-12-27"
+  "game": "0.128.0",
+  "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7805,
+  "commits": 7812,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "improve",
+    "text": "Hide floating roof house number when a house has a door plaque, and ship v0.128.0 What's New"
+   },
+   {
+    "date": "2026-12-28",
+    "kind": "improve",
+    "text": "Make something else, square Snap Frames, house numbers and a lean button that says what it does"
+   },
+   {
+    "date": "2026-12-28",
+    "kind": "new",
+    "text": "Note Poles stand in Towers, and every Tower has a guestbook"
+   },
    {
     "date": "2026-12-28",
     "kind": "fix",
@@ -2990,21 +3005,6 @@
     "date": "2026-12-27",
     "kind": "new",
     "text": "After a teleport, the route card offers a nearer vendor or Shrine"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "new",
-    "text": "Turn off your Butler's messages about visitors, from the Butler or in Settings"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "fix",
-    "text": "A hall's shop box says why it won't take something, not that the hall is out of reach"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "improve",
-    "text": "Label first abode slot tile as Home (Home, Apartment, Treehouse)"
    }
   ]
  },
