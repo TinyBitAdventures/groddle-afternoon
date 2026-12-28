@@ -79,22 +79,22 @@
  *     slashLine (the last line shown).
  */
 
-import { BUTLER_STRINGS } from '../butler.js?v=7a7c1834';
-import { butlerApi } from './butler-feature.js?v=f56e8a34';
-import { hellFeature } from './hell-feature.js?v=c1d788e7';
+import { BUTLER_STRINGS } from '../butler.js?v=be0f2efa';
+import { butlerApi } from './butler-feature.js?v=6ae050e8';
+import { hellFeature } from './hell-feature.js?v=8480fae0';
 import { locationEventsApi } from './location-events-feature.js?v=8adbd3a1';
-import { towerApi } from './home-tower-feature.js?v=cffa22a5';
+import { towerApi } from './home-tower-feature.js?v=c3bf8ec6';
 import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=3457a401';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { codeAllowed } from '../code-mode.js?v=16cd687b';
 import { minnUrls } from '../minn-account.js?v=7a967366';
-import { readVisitScene } from '../neighbours-mp.js?v=67112da8';
-import { saveStore } from '../save-store.js?v=73050a51';
+import { readVisitScene } from '../neighbours-mp.js?v=22e3139c';
+import { saveStore } from '../save-store.js?v=e8beb98c';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=ee439c88';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=f7826bac';
 import { createReportsApi } from '../reports.js?v=89861e61';
 import { retryFailedImages } from '../textures.js?v=fd83a729';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';

@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=7985047b';
-import { FINDER_DAY_RETRY_MS, FINDER_DAY_SETTLE_MS, FINDER_DAY_SPREAD_MS, createFinderDay, finderDayFrom, gameDayIndex } from '../public/js/finder-day.js?v=9b3e4642';
-import { FINDER_TEXT, finderCatalogWithDay, finderCatalogWithOverrides, rankFinderStreets, searchFinder } from '../public/js/finder.js?v=1868183b';
-import { finderFeature } from '../public/js/features/finder-feature.js?v=fcab7091';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=5aefb3ca';
+import { FINDER_DAY_RETRY_MS, FINDER_DAY_SETTLE_MS, FINDER_DAY_SPREAD_MS, createFinderDay, finderDayFrom, gameDayIndex } from '../public/js/finder-day.js?v=3073544a';
+import { FINDER_TEXT, finderCatalogWithDay, finderCatalogWithOverrides, rankFinderStreets, searchFinder } from '../public/js/finder.js?v=0c0cbbfe';
+import { finderFeature } from '../public/js/features/finder-feature.js?v=9b5ea03e';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

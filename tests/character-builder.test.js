@@ -22,7 +22,7 @@ import {
   RETIRED_BODY_STYLES,
   appearanceCacheKey,
   STORAGE_KEY,
-} from '../public/js/character-builder.js?v=40902ded';
+} from '../public/js/character-builder.js?v=3b1c451c';
 import { expandCatalog, lookKey, resolveLook } from '../public/js/avatar-looks.js?v=d38f03e5';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

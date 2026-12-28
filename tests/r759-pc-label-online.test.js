@@ -16,14 +16,14 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, it } from 'node:test';
 
 import { SOLO_PC_LABEL, currentPcLabel, pcLabel, setPcLabelSource } from '../public/js/pc-label.js?v=d54da634';
-import { BUTLER_INTRO } from '../public/js/butler.js?v=7a7c1834';
-import { butlerHiResponse } from '../public/js/hi-signs.js?v=65fa5e19';
+import { BUTLER_INTRO } from '../public/js/butler.js?v=be0f2efa';
+import { butlerHiResponse } from '../public/js/hi-signs.js?v=77155766';
 import { JUJU_TEXT, jujuLine } from '../public/js/juju-bandits.js?v=c350ebba';
 import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=a13566eb';
 import { RUBE_TEXT } from '../public/js/rube.js?v=a09bd964';
 import { imgBubbleText } from '../public/js/magic-rock-home.js?v=11f070be';
 import { rockTicketBeats } from '../public/js/home-ticket.js?v=a47d6935';
-import { cleanQuestMarkup } from '../public/js/quests.js?v=d1c030af';
+import { cleanQuestMarkup } from '../public/js/quests.js?v=4b7abc48';
 import { questTextPlain } from '../public/js/quest-text.js?v=3e50b508';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import vm from 'node:vm';
 
-import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=73050a51';
+import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=e8beb98c';
 import { SAVE_SAFETY_MS } from '../public/js/save-pace.js?v=7d154f78';
 
 const gameSrc = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');

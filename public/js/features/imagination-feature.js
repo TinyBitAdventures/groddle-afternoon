@@ -27,7 +27,7 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { getGameDayKey } from '../game-day.js?v=7985047b';
+import { getGameDayKey } from '../game-day.js?v=5aefb3ca';
 import { quoinDailyLimitFor } from '../quoins.js?v=42ba405b';
 import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
 import {
@@ -63,14 +63,14 @@ import {
 } from '../imagination.js?v=ae8fe7ed';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=97efb054';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
-import { rescaleStudiesForLearningModifier } from '../skills.js?v=1cc3aa31';
+import { rescaleStudiesForLearningModifier } from '../skills.js?v=1346b34c';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=da30679f';
-import { hellFeature } from './hell-feature.js?v=c1d788e7';
+import { hellFeature } from './hell-feature.js?v=8480fae0';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=2a71328a';
-import { skillTitle } from '../skill-tree.js?v=e1613326';
-import { getSkillCatalog } from '../content-catalogs.js?v=dc083b8c';
+import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=3975e749';
+import { skillTitle } from '../skill-tree.js?v=bf730460';
+import { getSkillCatalog } from '../content-catalogs.js?v=cc753cc4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
 import { statAmount, statIconSvg } from '../stat-icons.js?v=bda12122';

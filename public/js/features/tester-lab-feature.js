@@ -16,7 +16,7 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=ef8059cc';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=b587ccf3';
 import { madeChoice } from '../made-for-you.js?v=02fce29e';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
 import { MADE_TEXT } from './made-for-you-feature.js?v=9eec460b';

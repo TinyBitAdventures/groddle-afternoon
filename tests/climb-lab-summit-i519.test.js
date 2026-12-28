@@ -27,7 +27,7 @@ import {
 } from '../public/js/climb-lab.js?v=c06c8072';
 import { startClimbLab } from '../public/js/climb-lab-boot.js?v=c02d625f';
 import { climbLabStreet } from '../public/js/climb-lab-street.js?v=659027cc';
-import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=2093e97f';
+import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=7f157f33';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=c5e48df6';
 import { fakePixi, FakeEl } from './fake-scene.js';
 

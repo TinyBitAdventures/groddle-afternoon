@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { applyServerChain, createFeatState } from '../public/js/feats.js?v=ddcc8206';
-import { runFromServer } from '../public/js/feats-mp.js?v=95831364';
+import { runFromServer } from '../public/js/feats-mp.js?v=d677b2b2';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 let chromium = null;

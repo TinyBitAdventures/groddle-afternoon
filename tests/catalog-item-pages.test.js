@@ -22,7 +22,7 @@ const page = (id) => readFileSync(join(items, id, 'index.html'), 'utf8');
 const inRemake = data.items.filter((i) => i.status === 'source');
 const recipes = JSON.parse(readFileSync(join(pub, 'assets/content/recipes.json'), 'utf8'));
 const costs = await loadCosts(spike);
-const making = await import('../public/js/making.js?v=e007760f');
+const making = await import('../public/js/making.js?v=2bf703ac');
 const vendor = await import('../public/js/vendor.js?v=e18fa95b');
 const pack = await import('../public/js/pack-slots.js?v=1e02af52');
 const storage = await import('../public/js/home-storage.js?v=b37877d3');
@@ -79,7 +79,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=f2b875a0');
-    const { FEATURES } = await import('../public/js/features/index.js?v=8ab89023');
+    const { FEATURES } = await import('../public/js/features/index.js?v=b5831dc1');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {

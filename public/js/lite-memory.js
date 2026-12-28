@@ -143,6 +143,22 @@ export function lazySheet(url) {
  */
 export const STREETS_KEPT = Object.freeze({ lite: 1, computer: 2 });
 
+/**
+ * Default frame-rate caps for Pixi's ticker: 60 fps on desktop, 30 fps in Lite graphics mode
+ * (phones and tablets on Auto, or Lite On). Glitch's art is 30 fps and physics is dt-integrated, so
+ * 30 fps halves GPU/CPU work on older iPads and avoids thermal throttling and erratic 19-42 fps swings.
+ */
+export const DEFAULT_MAX_FPS = 60;
+export const LITE_MAX_FPS = 30;
+
+/** PURE: ticker maxFPS for the current lite mode and optional `?maxfps=` QA override (`0` uncaps). */
+export function targetFpsFor({ lite = false, qaRaw = null } = {}) {
+  if (qaRaw === '0') return 0;
+  const qa = qaRaw === null || qaRaw === undefined || qaRaw === '' ? NaN : Number(qaRaw);
+  if (Number.isFinite(qa) && qa > 0) return qa;
+  return lite ? LITE_MAX_FPS : DEFAULT_MAX_FPS;
+}
+
 /** PURE: the oldest street generation kept when generation `gen` is built (askedBefore). */
 export function keptFromGeneration(gen, kept = STREETS_KEPT.computer) {
   const n = Math.max(1, Math.floor(Number(kept) || 1));

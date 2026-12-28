@@ -24,7 +24,7 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
+import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import { HOME_LIVE_STACK_PLACES, HOME_LIVE_WAIT_MS, changedHomeKinds, homeLivePrints, homeRefreshFrames } from '../home-live.js?v=ec152a75';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 

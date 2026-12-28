@@ -24,8 +24,8 @@
  * QA: &todaytip=<n> picks the tip.
  */
 
-import { androidBrowser, badgeCandidates, featTile, pickNudge, pickTip, projectTile, skillTile, START_TIPS, tipText } from '../start-today.js?v=a53f790b';
-import { listQuestTracker } from '../quests.js?v=d1c030af';
+import { androidBrowser, badgeCandidates, featTile, pickNudge, pickTip, projectTile, skillTile, START_TIPS, tipText } from '../start-today.js?v=a54f7418';
+import { listQuestTracker } from '../quests.js?v=4b7abc48';
 import { skillArtFor } from '../familiar.js?v=3e8b85a8';
 import { CARD_ART_LAYERS } from '../imagination-data.js?v=97e742bd';
 

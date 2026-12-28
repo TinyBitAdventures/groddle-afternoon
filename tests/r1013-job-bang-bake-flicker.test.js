@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { createJobIndicator } from '../public/js/job-indicator.js?v=ae898b7a';
+import { createJobIndicator } from '../public/js/job-indicator.js?v=e269b361';
 import { rimArtParts } from '../public/js/enter-chooser.js?v=c82f2d87';
 
 const root = join(import.meta.dirname, '..');

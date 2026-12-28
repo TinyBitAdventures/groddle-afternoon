@@ -65,9 +65,9 @@ import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e44d1df8'
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
-import { getGameDayKey } from '../game-day.js?v=7985047b';
+import { getGameDayKey } from '../game-day.js?v=5aefb3ca';
 import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
-import { emblemCostFor } from '../shrines.js?v=e2a60ec9';
+import { emblemCostFor } from '../shrines.js?v=14224d11';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { landingY } from '../walk-surface.js?v=a5f17b4c';
 import {
@@ -115,13 +115,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=6b2c4ba4';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=67112da8';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=22e3139c';
 import { isHousePlace } from '../home-floors.js?v=34155db0';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
-import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
+import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=5d9c4365';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=9b327aa1';
-import { homesFeature } from './homes-feature.js?v=4fa5abce';
+import { homesFeature } from './homes-feature.js?v=7e6a3ae0';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

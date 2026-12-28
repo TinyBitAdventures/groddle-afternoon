@@ -22,10 +22,10 @@ import {
   capYardAnimals,
   sadnessMax,
   yardClassCap,
-} from '../public/js/animal-crowding.js?v=4ca31bd6';
-import { normalizeYardView, visitorHerdCap, yardStreetWidth } from '../public/js/yard-verbs-mp.js?v=47dcc177';
+} from '../public/js/animal-crowding.js?v=5b374f22';
+import { normalizeYardView, visitorHerdCap, yardStreetWidth } from '../public/js/yard-verbs-mp.js?v=3ebb112f';
 import { homeStreetLayout, normalizeCultivationState } from '../public/js/home-cultivation.js?v=f1f2db5d';
-import { normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=20f2511a';
+import { normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=d1a67c3a';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

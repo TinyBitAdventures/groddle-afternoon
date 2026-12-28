@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { planHtml } from '../public/encyclopedia/planner-core.js?v=56b3b2f2';
-import { STARTER_TOOL_IDS } from '../public/js/making.js?v=e007760f';
+import { STARTER_TOOL_IDS } from '../public/js/making.js?v=2bf703ac';
 import { starterGardenTools } from '../public/js/garden.js?v=127d7055';
 import { starterMiningTools } from '../public/js/mining.js?v=537631a3';
 

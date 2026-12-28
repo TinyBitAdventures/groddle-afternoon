@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { GAME_DAY_MS, GAME_YEAR_MS } from '../public/js/game-day.js?v=7985047b';
+import { GAME_DAY_MS, GAME_YEAR_MS } from '../public/js/game-day.js?v=5aefb3ca';
 import {
   ACTIVE_GAME_DAYS,
   BIRTHDAY_LINES,
@@ -21,10 +21,10 @@ import {
   buddyOnUrDay,
   urBirthdayAge,
   whenMs,
-} from '../public/js/ur-birthday.js?v=cdf22db2';
-import { BUTLER_HINTS, butlerBirthday, createButlerState, normalizeButlerState, pickHint } from '../public/js/butler.js?v=7a7c1834';
+} from '../public/js/ur-birthday.js?v=a4aeb441';
+import { BUTLER_HINTS, butlerBirthday, createButlerState, normalizeButlerState, pickHint } from '../public/js/butler.js?v=be0f2efa';
 import { normalizeList } from '../public/js/buddies.js?v=6d9aa1d6';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=cd7511f6';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=ee8ebfa1';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -108,7 +108,7 @@ describe('the Butler on an Ur-day', () => {
   });
 
   it('knows when its owner was made: the site online, the save solo', async () => {
-    const { ownerImagined } = await import('../public/js/features/butler-feature.js?v=f56e8a34');
+    const { ownerImagined } = await import('../public/js/features/butler-feature.js?v=6ae050e8');
     const saved = globalThis.GRODDLE_MP_BOOT;
     try {
       globalThis.GRODDLE_MP_BOOT = { player: { id: 7, name: 'Ada', imagined: '2026-11-29T18:00:00Z' } };

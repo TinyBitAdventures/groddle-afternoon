@@ -31,11 +31,11 @@
  * shows Ur time.
  */
 
-import { dametimeParts } from './game-day.js?v=7985047b';
+import { dametimeParts } from './game-day.js?v=5aefb3ca';
 import { PI_DAY, REAL_WINDOWS, SEASONS, SEASON_TIME_ZONE, potLuckWindow, urDate } from './seasons.js?v=5792a38e';
-import { MP_ORDER, RUN_EPOCH_MS, RUN_MS, runAt } from './feats-mp.js?v=95831364';
-import { FEAT_BY_ID } from './solo-feats.js?v=37501504';
-import { EVE as NEW_UR_EVE, NEW_UR_TEXT, newUrMidnights } from './new-ur.js?v=f5842eb7';
+import { MP_ORDER, RUN_EPOCH_MS, RUN_MS, runAt } from './feats-mp.js?v=d677b2b2';
+import { FEAT_BY_ID } from './solo-feats.js?v=4197db78';
+import { EVE as NEW_UR_EVE, NEW_UR_TEXT, newUrMidnights } from './new-ur.js?v=7bf7dac7';
 
 export const CALENDAR_TEXT = Object.freeze({
   title: 'Calendar',

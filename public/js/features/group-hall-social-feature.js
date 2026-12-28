@@ -42,7 +42,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { HALL_LAMP } from '../group-hall-furniture.js?v=efc6c979';
-import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
+import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
@@ -65,7 +65,7 @@ import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, op
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=69600f67';
-import { daylightState } from '../game-day.js?v=7985047b';
+import { daylightState } from '../game-day.js?v=5aefb3ca';
 import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import {
   hallCabinetPiece,
@@ -136,7 +136,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=27d95a6f';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=4fa5abce';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=7e6a3ae0';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=01802bd8';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';

@@ -8,7 +8,7 @@
  *
  * Pure rules and words. No DOM. features/encumbered-feature.js runs them.
  */
-import { HELL_BUFFS } from './hell.js?v=28a3c81f';
+import { HELL_BUFFS } from './hell.js?v=ef5d7ae6';
 import { layoutHeld, splitStacks } from './pack-slots.js?v=1e02af52';
 import { testerLabAllowed } from './tester-lab.js?v=50547d39';
 

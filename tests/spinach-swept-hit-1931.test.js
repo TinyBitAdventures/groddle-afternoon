@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { quoinTouches } from '../public/js/quoins.js?v=42ba405b';
-import { dustTrapHit } from '../public/js/resource-nodes.js?v=c8e39861';
+import { dustTrapHit } from '../public/js/resource-nodes.js?v=687b26a6';
 
 const SPIKE = join(import.meta.dirname, '..', 'public');
 

@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { createToolConditionState, listenForToolBreaks, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=0ee68ad3';
-import { croak, normalizeHellState, resurrect } from '../public/js/hell.js?v=28a3c81f';
+import { croak, normalizeHellState, resurrect } from '../public/js/hell.js?v=ef5d7ae6';
 import { advanceCraftybot, createBot, createCraftybotState, fetchAnswered, setCraftybotSpecs, setJobTotal } from '../public/js/craftybot.js?v=f710d0e5';
 import { syncServerClock, serverClockNow, resetServerClock } from '../public/js/server-clock.js?v=ba574e50';
 import { bootDataFrom } from '../public/js/online-boot.js?v=70a220cc';

@@ -8,8 +8,8 @@ import { join } from 'node:path';
 import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=42ba405b';
 import { MAX_XP, XP_FOR_LEVEL, reconcilePlayerProgression } from '../public/js/progression.js?v=03407362';
 import { loseMood, setMetabolicGainGate, setMoodLossNotice } from '../public/js/metabolics.js?v=48f784bf';
-import { gameDayIndex } from '../public/js/musicblocks.js?v=fcc5c313';
-import { GAME_EPOCH_MS, GAME_DAY_MS } from '../public/js/game-day.js?v=7985047b';
+import { gameDayIndex } from '../public/js/musicblocks.js?v=74a5742f';
+import { GAME_EPOCH_MS, GAME_DAY_MS } from '../public/js/game-day.js?v=5aefb3ca';
 import { levelUpStreetLine } from '../public/js/features/level-up-mp-feature.js?v=22659e6d';
 
 const pub = (...p) => readFileSync(join(import.meta.dirname, '..', 'public', ...p), 'utf8');

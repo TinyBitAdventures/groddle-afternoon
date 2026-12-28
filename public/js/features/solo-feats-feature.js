@@ -98,7 +98,7 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { communityMap } from '../community-map.js?v=d452f4a4';
 import { addItem } from '../inventory.js?v=f2b875a0';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
-import { GAME_DAY_MS, getGameDayKey } from '../game-day.js?v=7985047b';
+import { GAME_DAY_MS, getGameDayKey } from '../game-day.js?v=5aefb3ca';
 import {
   CAP_OWNERS,
   COMPLETE_BUTTON,
@@ -129,8 +129,8 @@ import {
   streakCheck,
   takeHeldNotices,
   takePending,
-} from '../solo-feats.js?v=37501504';
-import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
+} from '../solo-feats.js?v=4197db78';
+import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import {
   capHeld,
   createOwed,
@@ -145,10 +145,10 @@ import {
   owedSent,
   placeOwed,
   runKey,
-} from '../feat-owed.js?v=4c7cda2a';
+} from '../feat-owed.js?v=e5fc6750';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { GIANTS } from '../shrines.js?v=e2a60ec9';
+import { GIANTS } from '../shrines.js?v=14224d11';
 import {
   MP_DONATIONS,
   MP_TEXT,
@@ -174,7 +174,7 @@ import {
   reachLines,
   ordinal,
   showAllLine,
-} from '../feats-mp.js?v=95831364';
+} from '../feats-mp.js?v=d677b2b2';
 
 const POLL_MS = 500;
 /** How often an open panel redraws its "Opens again in" lines. */

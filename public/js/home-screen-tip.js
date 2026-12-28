@@ -25,13 +25,31 @@ export const HOME_SCREEN_TEXT = Object.freeze({
   closeLabel: 'Hide this tip',
 });
 
+/** Shown on iPhone or iPad in non-Safari browsers (Chrome CriOS, Firefox, Edge), which run inside WKWebView with less memory. */
+export const IOS_SAFARI_TIP_TEXT = Object.freeze({
+  title: 'Faster in Safari',
+  body: 'Open groddleafternoon.com in Safari for smoother play on iPad and iPhone, then tap Share and Add to Home Screen for full screen.',
+  close: 'Got it',
+  closeLabel: 'Hide this tip',
+});
+
+/** PURE: true on iPhone, iPad or iPod (an iPad desktop UA reports MacIntel with touch). */
+export function isIosDevice(nav = {}) {
+  const ua = String(nav.userAgent || '');
+  return /iPhone|iPad|iPod/.test(ua) || (nav.platform === 'MacIntel' && Number(nav.maxTouchPoints) > 1);
+}
+
 /** PURE: true in iPhone or iPad Safari (an iPad asks for the desktop site, so MacIntel with touch counts). */
 export function iosSafari(nav = {}) {
   const ua = String(nav.userAgent || '');
-  const ios = /iPhone|iPad|iPod/.test(ua) || (nav.platform === 'MacIntel' && Number(nav.maxTouchPoints) > 1);
-  if (!ios) return false;
+  if (!isIosDevice(nav)) return false;
   // Other browsers and in-app views on iOS: their own menus, or no Add to Home Screen at all.
   return /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//.test(ua);
+}
+
+/** PURE: true on iPhone or iPad in a non-Safari browser (e.g. Chrome CriOS, Firefox FxiOS, Edge EdgiOS). */
+export function iosOtherBrowser(nav = {}) {
+  return isIosDevice(nav) && !iosSafari(nav);
 }
 
 /** PURE: true when the page already runs as a Home Screen app. */
@@ -45,7 +63,21 @@ export function runsStandalone(win = globalThis.window) {
 }
 
 /**
- * PURE: whether to show the tip. qa: the ?hstip= value ('1' always, '0' never, '' by the device).
+ * PURE: which tip to show ('home-screen' for iOS Safari, 'use-safari' for iOS Chrome/other browsers, or null).
+ * @param {{ nav?: object, standalone?: boolean, dismissed?: boolean, qa?: string }} o
+ */
+export function homeScreenTipKind({ nav = {}, standalone = false, dismissed = false, qa = '' } = {}) {
+  if (qa === '0') return null;
+  if (qa === '1') return 'home-screen';
+  if (qa === 'safari') return 'use-safari';
+  if (standalone || dismissed) return null;
+  if (iosSafari(nav)) return 'home-screen';
+  if (iosOtherBrowser(nav)) return 'use-safari';
+  return null;
+}
+
+/**
+ * PURE: whether to show the Safari Add-to-Home-Screen tip. qa: the ?hstip= value ('1' always, '0' never, '' by the device).
  * @param {{ nav?: object, standalone?: boolean, dismissed?: boolean, qa?: string }} o
  */
 export function homeScreenTipDue({ nav = {}, standalone = false, dismissed = false, qa = '' } = {}) {
@@ -86,25 +118,26 @@ export function mountHomeScreenTip(doc, { host = doc?.body, floating = false, wi
   } catch {
     qa = '';
   }
-  // PHONE LAYOUT (G1194): `force` shows it when asked for (the pill's Full screen on an iPhone, where
-  // Safari has no full screen for a page), even after it was closed.
-  if (!force && !homeScreenTipDue({ nav: win?.navigator || {}, standalone: runsStandalone(win), dismissed: tipDismissed(storage), qa })) return null;
+  const kind = force ? 'home-screen' : homeScreenTipKind({ nav: win?.navigator || {}, standalone: runsStandalone(win), dismissed: tipDismissed(storage), qa });
+  if (!kind) return null;
   if (doc.getElementById?.('home-screen-tip')) return doc.getElementById('home-screen-tip');
+  const copy = kind === 'use-safari' ? IOS_SAFARI_TIP_TEXT : HOME_SCREEN_TEXT;
   const tip = doc.createElement('aside');
   tip.id = 'home-screen-tip';
   tip.className = `hs-tip${floating ? ' is-floating' : ''}`;
+  tip.dataset.tipKind = kind;
   tip.setAttribute('role', 'note');
-  tip.setAttribute('aria-label', HOME_SCREEN_TEXT.title);
+  tip.setAttribute('aria-label', copy.title);
   const words = doc.createElement('div');
   const title = doc.createElement('strong');
-  title.textContent = HOME_SCREEN_TEXT.title;
+  title.textContent = copy.title;
   const body = doc.createElement('span');
-  body.textContent = HOME_SCREEN_TEXT.body;
+  body.textContent = copy.body;
   words.append(title, body);
   const close = doc.createElement('button');
   close.type = 'button';
-  close.textContent = HOME_SCREEN_TEXT.close;
-  close.setAttribute('aria-label', HOME_SCREEN_TEXT.closeLabel);
+  close.textContent = copy.close;
+  close.setAttribute('aria-label', copy.closeLabel);
   close.dataset.homeScreenTipClose = '';
   close.addEventListener('click', () => {
     dismissTip(storage);

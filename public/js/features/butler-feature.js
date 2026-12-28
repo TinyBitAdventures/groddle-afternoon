@@ -80,14 +80,14 @@ import { asWritten } from '../html-text.js?v=4835aba1';
 import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=f1f2db5d';
-import { homesFeature } from './homes-feature.js?v=4fa5abce';
-import { towerApi } from './home-tower-feature.js?v=cffa22a5';
+import { homesFeature } from './homes-feature.js?v=7e6a3ae0';
+import { towerApi } from './home-tower-feature.js?v=c3bf8ec6';
 import { levelInfoForXp } from '../progression.js?v=03407362';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=13f35acd';
 import { BUTLER_FEET, BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig, paintPortrait, portraitUrl } from '../butler-rig.js?v=d2e40ab8';
-import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=a0293f7b';
-import { getQuestCatalog } from '../content-catalogs.js?v=dc083b8c';
+import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=2bcac49f';
+import { getQuestCatalog } from '../content-catalogs.js?v=cc753cc4';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=e9563822';
 import {
   BUTLER,
@@ -153,16 +153,16 @@ import {
   teachButler,
   visitorGiftsReport,
   visitorsReport,
-} from '../butler.js?v=7a7c1834';
-import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, ownerImagined } from '../ur-birthday.js?v=cdf22db2';
+} from '../butler.js?v=be0f2efa';
+import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, ownerImagined } from '../ur-birthday.js?v=a4aeb441';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=766766a5';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=da6df947';
 import { takeDragged } from '../drag-stack.js?v=97a79c89';
-import { worldPoint } from './world-drop-feature.js?v=8bb069ef';
+import { worldPoint } from './world-drop-feature.js?v=e4437e3d';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';

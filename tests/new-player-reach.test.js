@@ -41,7 +41,7 @@ import { verbRange } from '../public/js/walk-over.js?v=b560d9bb';
 import { jumpArc, reachStreet, streetBuff, streetWorld } from '../public/js/builder/reach-graph.js?v=de76b462';
 import { QUOIN_REACH_MOVES, measuredStreetQuoins, quoinTouches } from '../public/js/quoins.js?v=42ba405b';
 import { rockShapeSheet } from '../public/js/mining.js?v=537631a3';
-import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=c8e39861';
+import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=687b26a6';
 import {
   NEW_PLAYER_REACH_GROUPS,
   ecologyForStreet,
@@ -54,7 +54,7 @@ import {
   streetReservedSpots,
   unreachedFloorsFor,
 } from '../public/js/street-ecology.js?v=9843e357';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=38bcd673';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=57ec5995';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { placementRequests, streetEcology, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';

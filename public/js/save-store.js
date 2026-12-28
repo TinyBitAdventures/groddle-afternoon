@@ -91,6 +91,8 @@ export const SAVE_CHOICE_EVENT = 'groddle:save-choice';
 const KEEPALIVE_LIMIT = 60_000;
 /** Compress ordinary PUT /groddle/v1/save bodies at or above this byte size using gzip (~7x smaller over the wire). */
 const GZIP_MIN_BYTES = 8_192;
+/** Fall back from gzip octet-stream PUT to plain JSON after this many consecutive save timeouts (iPadOS CriOS / WebKit HTTP/2 stalls). */
+export const GZIP_TIMEOUT_FALLBACK = 2;
 
 /**
  * Compress a UTF-8 JSON string into a gzip Uint8Array using the browser's CompressionStream,
@@ -327,6 +329,7 @@ export function createSaveSync({
   let lagTimer = null;
   /** #906: writes given up because they never answered. */
   let timedOut = 0;
+  let consecutiveTimeouts = 0;
   const playing = characterId(character);
   const blocked = () => SAVE_STOPPED.includes(state) || yielding || reloading;
   const setState = (next, detail = {}) => {
@@ -614,6 +617,7 @@ export function createSaveSync({
         return state;
       }
       if (outcome === 'ok') {
+        consecutiveTimeouts = 0;
         // A superseded answer is ok too: a newer copy of this page's is in already.
         landed = Math.max(landed, number);
         takingOver = false;
@@ -637,6 +641,12 @@ export function createSaveSync({
         dirty = true;
         failures += 1;
         const isTimeout = catchErr?.why === 'timeout';
+        if (isTimeout) {
+          consecutiveTimeouts += 1;
+          if (gzipAllowed && consecutiveTimeouts >= GZIP_TIMEOUT_FALLBACK) gzipAllowed = false;
+        } else {
+          consecutiveTimeouts = 0;
+        }
         setState('offline', { failures, network, ...(timedOut ? { timedOut } : {}), ...(said?.network !== network ? { force: true } : {}) });
         if (failures === 1 || failures === 3 || (isTimeout && failures % 3 === 0)) {
           try {
@@ -647,7 +657,7 @@ export function createSaveSync({
               message: String(lastError?.message || catchErr?.message || (isTimeout ? 'Save write timed out' : network ? 'Network error while saving' : 'Server error while saving')),
               saveBytes: text.length,
               version: current.version,
-              detail: { failures, network, timedOut, seq, wireBytes: lastWireBytes },
+              detail: { failures, network, timedOut, seq, wireBytes: lastWireBytes, gzip: gzipAllowed },
             });
           } catch { /* best-effort diagnostic */ }
         }

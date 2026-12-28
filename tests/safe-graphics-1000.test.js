@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as safe from '../public/js/safe-graphics.js?v=e7912332';
 import { resolutionCap } from '../public/js/render-density.js?v=4f1e6e0a';
-import { liteMemory } from '../public/js/lite-memory.js?v=5d26e8bc';
+import { liteMemory } from '../public/js/lite-memory.js?v=f8e688e4';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

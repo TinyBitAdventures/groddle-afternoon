@@ -32,7 +32,7 @@ import {
   spiceSpotId,
   spiceSpotIndex,
   spiceStacksOn,
-} from '../spice-stacks.js?v=ff40dd56';
+} from '../spice-stacks.js?v=09f11499';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { sharedStreet } from '../shared-street.js?v=6b2c4ba4';
 import { answerWaitMs, createOnlineRequests } from '../online-request.js?v=5fa7a635';

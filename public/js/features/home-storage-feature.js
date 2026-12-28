@@ -62,9 +62,9 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, 
 import { draggedStack, takeDragged } from '../drag-stack.js?v=97a79c89';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d900b5cc';
 import { placeName } from '../home-rooms.js?v=f1178dbc';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=67112da8';
-import { homesFeature } from './homes-feature.js?v=4fa5abce';
-import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=22e3139c';
+import { homesFeature } from './homes-feature.js?v=7e6a3ae0';
+import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import {
   SDB_PRICE_MAX,
   STORAGE_TEXT as T,
@@ -134,7 +134,7 @@ import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=f673ef8e';
 import { copyIcon } from '../books.js?v=a5500ec0';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=e74331f1';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=f837fb5c';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 
 export const HOME_STORAGE_ID = 'home-storage';

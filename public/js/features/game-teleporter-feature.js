@@ -33,7 +33,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=e44e759a';
-import { crownsMpTeleport, startCrowns } from './crowns-feature.js?v=d7e36167';
+import { crownsMpTeleport, startCrowns } from './crowns-feature.js?v=b73efe51';
 
 export const GAME_TELEPORTER_FEATURE_ID = 'game-teleporter';
 export const GAME_TELEPORTER_CLASS = 'game_teleporter';

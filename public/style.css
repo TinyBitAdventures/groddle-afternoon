@@ -19245,3 +19245,14 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
 }
 
 [data-ui="modern"] #home-panel .home-door-head { border-bottom-color: var(--border-strong); color: var(--text-muted); font-size: var(--fs-s); }
+
+/* Older iPad / Lite graphics: avoid live WebGL canvas backdrop-filter blur readbacks every frame. */
+html[data-lite-memory="1"] .play-context-card,
+html.touch-tablet .play-context-card,
+html.touch-phone .play-context-card,
+html[data-lite-memory="1"] .glitch-modal,
+html[data-lite-memory="1"] .ui-sheet-center,
+html[data-lite-memory="1"] .overlay-backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

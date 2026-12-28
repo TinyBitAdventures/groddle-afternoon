@@ -161,8 +161,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=ae8fe7ed';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=d1c030af';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=a0293f7b';
+import { assignQuest, completeQuest } from '../quests.js?v=4b7abc48';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=2bcac49f';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -174,15 +174,15 @@ import {
   replaySkill,
   replayStage,
 } from '../newxp-replay.js?v=f4acac9e';
-import { getQuestCatalog } from '../content-catalogs.js?v=dc083b8c';
+import { getQuestCatalog } from '../content-catalogs.js?v=cc753cc4';
 import { locationEventsApi } from './location-events-feature.js?v=8adbd3a1';
 import * as kit from '../quest-rooms/kit.js?v=d4318c17';
-import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=fd83a729';
+import { forgetTexture, frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=fd83a729';
 import { upgradeSource } from '../sprite-hires.js?v=f55ef3b3';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=e9563822';
 import { HOME_MACHINE } from '../home-ticket.js?v=a47d6935';
-import { createAnimalState } from '../animals.js?v=d2f8ee99';
+import { createAnimalState } from '../animals.js?v=c6904d71';
 import {
   AK_ANIMALS,
   AK_BUBBLE,
@@ -868,10 +868,25 @@ const SHEETS = {
 };
 
 const sheetCache = new Map();
+function isLiteMemory(engine) {
+  return engine?.canvas?.dataset?.liteMemory === '1'
+    || (typeof document !== 'undefined' && document.documentElement?.dataset?.liteMemory === '1');
+}
 function framesFor(PIXI, file, cols, rows, count) {
   const key = `${file}`;
   if (!sheetCache.has(key)) sheetCache.set(key, kit.sheetFrames(PIXI, `${ART}${file}.webp`, cols, rows, count));
   return sheetCache.get(key);
+}
+/** Release cached NewXP sprite sheets from GPU and decoded image memory (keeps older iPads under iOS RAM caps). */
+function releaseNewxpSheets() {
+  for (const [file, sheet] of [...sheetCache]) {
+    try {
+      for (const f of sheet?.frames || []) if (f && !f.destroyed) f.destroy?.(false);
+    } catch { /* already destroyed */ }
+    try { sheet?.base?.unload?.(); } catch { /* not uploaded */ }
+    try { forgetTexture(`${ART}${file}.webp`); } catch { /* already forgotten */ }
+  }
+  sheetCache.clear();
 }
 
 function makeNpc(engine, kind, x, y, extra = {}) {
@@ -904,7 +919,9 @@ function makeNpc(engine, kind, x, y, extra = {}) {
       return { x: box.x, y: box.y - def.headY * def.scale - (npc.mode === 'hover' || npc.mode === 'fly' ? 20 : 0) };
     },
     setMode(mode) {
-      const want = mode && def.modes[mode] ? mode : mode === 'talk' && kind === 'flamingo' ? 'talk' : npc.base;
+      let want = mode && def.modes[mode] ? mode : mode === 'talk' && kind === 'flamingo' ? 'talk' : npc.base;
+      // Lite memory (older iPads/phones): reuse flamingo_talk_tall instead of decoding a second 25 MB talk sheet.
+      if (kind === 'flamingo' && want === 'short' && isLiteMemory(engine)) want = 'talk';
       if (npc.mode === want) return;
       npc.mode = want;
       const [file, c, r, n] = def.modes[want];
@@ -4033,13 +4050,17 @@ const RUNNERS = { clouds: runClouds, training1: runTraining1, training2: runTrai
 
 function clearRun(engine) {
   if (!run) return;
-  for (const npc of run.npcs) if (npc.target) engine.unregister(npc.target);
+  for (const npc of run.npcs) {
+    if (npc.target) engine.unregister(npc.target);
+    if (npc.sprite && !npc.sprite.destroyed) npc.sprite.destroy({ children: true });
+  }
   for (const row of run.pickups) if (!row.picked) engine.unregister(row.target);
   for (const q of run.quoins) if (q.spr && !q.spr.destroyed) q.spr.destroy();
   for (const f of run.fixtures) if (f && !f.destroyed) f.destroy?.({ children: true });
   for (const target of run.data.panels || []) engine.unregister(target);
   if (run.data.eggTarget) engine.unregister(run.data.eggTarget);
   run = null;
+  if (isLiteMemory(engine)) releaseNewxpSheets();
 }
 
 async function beginStage(engine, stage) {
@@ -4084,6 +4105,7 @@ async function beginStage(engine, stage) {
 function teardown(engine) {
   token += 1;
   clearRun(engine);
+  releaseNewxpSheets();
   rooted = false;
   scriptBusy = false;
   hudHidden = {};

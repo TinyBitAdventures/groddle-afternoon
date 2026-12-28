@@ -18,7 +18,7 @@ import {
   paradiseSourcePoints,
   paradiseSpawnFeet,
   radialStartPenOpens,
-} from '../public/js/paradise-flight.js?v=d9ddff92';
+} from '../public/js/paradise-flight.js?v=dd720e1d';
 import { RADIAL_FLITTERBUG_EVENTS, applyGeometryEffects, createRadialSession, radialFire } from '../public/js/radial-heights.js?v=da9385b5';
 import { platformYAt } from '../public/js/street-model.js?v=4ded635c';
 
