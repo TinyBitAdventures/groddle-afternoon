@@ -71,6 +71,37 @@ describe('a page of the site in Chrome', { skip: skipWithoutSite || (!chromium &
     assert.deepEqual(new Set(h.asked), new Set(['/wp-json/groddle/v1/snaps/cards']));
   });
 
+  it('a click on the picture opens it over the page in the game\'s viewer; Escape and Back close it, and the page stays', async () => {
+    await draw(`<p>${link(7)}</p><p>${link(8)}</p>`);
+    await h.page.evaluate(async () => {
+      const [links, v] = await Promise.all([import('/js/chat-links.js'), import('/js/features/chat-snaps-feature.js')]);
+      if (!globalThis.__wired) links.bindChatLinks(document.querySelector('main'));
+      globalThis.__wired = true;
+      v.chatSnapsFeature.init(null);
+    });
+    const at = h.page.url();
+    const pages = h.ctx.pages().length;
+    await h.page.click('[data-snap-card="ada/7"]');
+    const box = await h.page.locator('[data-chat-snap-viewer]').evaluate((n) => { const b = n.getBoundingClientRect(); const i = n.querySelector('img').getBoundingClientRect(); return { all: b.width === innerWidth && b.height === innerHeight, fits: i.width > 300 && i.right <= innerWidth && i.bottom <= innerHeight, count: n.dataset.count, pos: getComputedStyle(n).position, focus: n.contains(document.activeElement) }; });
+    assert.deepEqual(box, { all: true, fits: true, count: '2', pos: 'fixed', focus: true });
+    await h.page.keyboard.press('ArrowRight');
+    assert.equal(await h.page.locator('[data-chat-snap-viewer]').getAttribute('data-key'), 'ada/8');
+    await h.page.keyboard.press('Escape');
+    assert.equal(await h.page.locator('[data-chat-snap-viewer]').count(), 0);
+    await h.page.waitForFunction(() => !history.state?.chatSnapViewer);
+    await h.page.click('[data-snap-card="ada/8"]');
+    await h.page.goBack();
+    await h.page.waitForFunction(() => !document.querySelector('[data-chat-snap-viewer]'));
+    assert.equal(h.page.url(), at);
+    assert.equal(h.ctx.pages().length, pages, 'no new tab');
+  });
+
+  it('the site wires it: the viewer is loaded by its content key, and Back to the same address draws nothing', () => {
+    assert.match(readFileSync(sitePath('src/Extension.php'), 'utf8'), /'\/js\/features\/chat-snaps-feature\.js',/);
+    assert.match(readFileSync(sitePath('community/community.js'), 'utf8'), /import\('\/js\/features\/chat-snaps-feature\.js'\)\.then\(\(v\) => v\.chatSnapsFeature\.init\(null\)\)/);
+    assert.match(readFileSync(sitePath('community/chat-nav.js'), 'utf8'), /if \(here && to\.path \+ to\.hash === here\.path \+ here\.hash\) return;/);
+  });
+
   it('a Snap the reader may not see has no picture; quotes and code keep links; four a post, each once', async () => {
     const gone = await draw(`<p>${link(9)}</p>`);
     assert.deepEqual([gone.parts, gone.pics], [['card ada/9 gone'], []]);

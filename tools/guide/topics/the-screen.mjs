@@ -13,7 +13,7 @@ export default {
       shot: {
         file: 'the-screen-all',
         online: true,
-        q: 'streetdemo=GCRVT5V0BDO1HLF&streetx=4040',
+        q: 'streetdemo=GCRVT5V0BDO1HLF&streetx=4040&favordemo=62',
         settle: 9000,
         alt: 'A green street with a white-haired player beside a fruit tree and other players nearby, a bar of numbers and buttons along the top, a strip of chat buttons at the right and a row of things along the bottom.',
         marks: [
@@ -25,6 +25,7 @@ export default {
           { at: '#player-menu-btn', edge: 'bottom', h: 'Level', p: 'The blue ring fills as you get nearer the next level. Click it, or press `Z`, for your player card.' },
           { at: '.img-stat-link', edge: 'bottom', h: 'iMG', p: 'Short for imagination. You earn it by doing almost anything, and spend it on upgrades.' },
           { at: '#currants-stat', edge: 'bottom', h: 'Currants', p: 'Your money. Click it to find the vendors near you.' },
+          { at: '#favor-stat', edge: 'bottom', h: 'Favor with the Giants', p: 'Here once any Giant likes you. Click it for all eleven, then click one to be shown the way to their nearest shrine. See [your favor](/guide/giants-and-buffs/#favor).' },
           { at: '#quoin-stat', edge: 'bottom', h: 'Quoins today', p: 'How many of the spinning coins you have picked up today, and how much each one is multiplied.' },
           { at: '#street-nameplate', edge: 'bottom', h: 'Where you are, and the time', p: 'The street, its region and the clock. The name opens the Map and the clock opens the Calendar.' },
           { at: '#study-chip', edge: 'bottom', h: 'Skills', p: 'What you are learning, or how many skills you could start.' },
@@ -35,6 +36,7 @@ export default {
           { at: '.social-rail', edge: 'left', h: 'Activity and chat', p: 'Folded away until you want it. From the top: open it, what the game has told you, the chat on this street, the chat everyone shares, your buddies, and every other chat.' },
           { at: '#pack-items .pack-slot', edge: 'top', h: 'Your pack', p: 'What you are carrying. The numbers say how many. See [Your pack and bags](/guide/pack-and-bags/).' },
           { at: '#pack-search-btn', edge: 'top', h: 'Find a thing', p: 'Type a few letters and it tells you which bag it is in.' },
+          { at: '#key-ring-btn', edge: 'top', h: 'Your Key Ring', p: 'Keys and tickets hang here and take no room in your pack. See [The Key Ring](/guide/key-ring/).' },
         ],
       },
     },
@@ -67,7 +69,7 @@ export default {
           { say: 'Click the clock to see the Calendar.', point: '#dametime-clock', done: { see: '.ur-calendar' } },
         ],
       },
-      tip: 'Somewhere that belongs to a Giant, their picture and your favor with them join the bar. Click it to see your favor with all eleven.',
+      tip: 'Once a Giant likes you, there is a third: a small Giant with a number joins the bar. It is your favor with the Giant of this street. Click it to see all eleven, and click one of them to be shown the way to their nearest shrine. See [See your favor](/guide/giants-and-buffs/#favor).',
     },
     {
       id: 'street-map',

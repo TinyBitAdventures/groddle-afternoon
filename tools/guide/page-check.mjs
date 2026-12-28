@@ -26,6 +26,8 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('request', (r) => asked.push(r.url().replace(base, '')));
   page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
+  /** The page scrolls smoothly, and a tall demo's top can be over the window's: a click waits until it stands still. */
+  const still = async () => { for (let was = NaN, n = 0; n < 40; n += 1) { const y = await page.evaluate(() => scrollY); if (y === was) return; was = y; await page.waitForTimeout(120); } };
   for (const t of topics) {
     await page.goto(`${base}guide/${t.slug}/`);
     for (const x of t.parts.filter((p) => p.demo)) {
@@ -34,6 +36,7 @@ try {
       await demo.scrollIntoViewIfNeeded();
       await page.locator(`[data-demo="${t.slug}-${x.id}"].is-ready`).waitFor({ timeout: 20_000 });
       const frame = demo.frameLocator('.gd-frame');
+      await still();
       await page.waitForTimeout(400);
       if (await demo.locator('.gd-frame').evaluate((f) => getComputedStyle(f).opacity) !== '1') ok(`${t.slug}/${x.id}: its screen shows`, false);
       let stuck = 0;
@@ -44,6 +47,8 @@ try {
         const acts = [].concat(s.act || []);
         const typed = acts.find((a) => a.type)?.type;
         if (await ring.count() && !acts.some((a) => a.drag || a.hold)) {
+          await demo.evaluate((n) => n.scrollIntoView({ block: 'start', behavior: 'instant' }));
+          await still();
           const b = await ring.boundingBox();
           await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
           if (typed) await page.waitForTimeout(typed.length * 60 + 700);

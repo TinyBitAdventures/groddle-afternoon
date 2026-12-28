@@ -89,7 +89,7 @@ export default {
           { at: '[data-buddies-sort-mode="az"]', h: 'Order', p: 'Who is online first, or everyone from A to Z.', edge: 'right' },
           { at: '[data-buddy-where]', h: 'Where they are', p: 'The street they are on. **Here with you** means yours.', edge: 'right' },
           { at: '[data-buddy-im]', h: 'IM', p: 'Start a private chat. It works when they are offline too: they get it when they are back.', edge: 'top' },
-          { at: '[data-buddy-more="990005"]', h: 'The three dots', p: 'Everything else, such as **Visit** and **Set as Destination**.', edge: 'right' },
+          { at: '[data-buddy-more="990005"]', h: 'The three dots', p: 'Everything else, such as **Visit**, **Set as Destination** and **Pin to top**.', edge: 'right' },
           { at: '[data-buddy-add]', h: 'Add back', p: 'Someone who added you, waiting for you to do the same.', edge: 'top' },
         ],
       },
@@ -103,6 +103,7 @@ export default {
           { say: 'Click **Set as Destination**. The game shows you the way to the street they are on.', point: '[data-buddy-destination="990005"]', done: { canvas: ['buddiesDestination', '990005'] } },
         ],
       },
+      tip: 'A long list? **Pin to top**, in the three dots or in a buddy\'s own menu, keeps the ones you talk to most above everyone else. Only you can see it.',
     },
     {
       id: 'who-is-online',
