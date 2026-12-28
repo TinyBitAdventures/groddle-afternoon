@@ -67,7 +67,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=eb19ce38';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=9294ef1e';
+import { PLAT_DEPTH, floorBandOfY, furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=ced6eaac';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=62601217';
 import { pieceLabel } from '../furniture-upgrades.js?v=5a0ec4c0';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=5c5a9d3a';
@@ -76,16 +76,16 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=bf14b889';
-import { addQuarterArm } from './quarter-feature.js?v=c5daf6f7';
+import { addQuarterArm } from './quarter-feature.js?v=eb2b0b24';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=ac898876';
 import { towerMark } from '../apartment-tower-look.js?v=4c83c7d6';
 import { openNotePicker, openNoteView } from '../note-view.js?v=472c0aa4';
-import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=f11b7b8e';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=b4f4fd9f';
+import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=fb80a561';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=de531f35';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=49bc28ae';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=05a12416';
-import { projectApi } from './street-jobs-feature.js?v=bed052fc';
-import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=17d20d4e';
+import { projectApi } from './street-jobs-feature.js?v=1d7309bb';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=2c49b8d1';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -107,6 +107,8 @@ import {
   normalizeListings,
   normalizePiles,
   carriedFromPole,
+  POLE_BANDS,
+  POLE_BAND_Z,
   normalizePole,
   missingRestoreWires,
   normalizeRestores,
@@ -131,7 +133,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=8c7696c5';
+} from '../home-street-mp.js?v=3ed3eb99';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=6b274150';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -150,6 +152,10 @@ const POLE_NOTE_TAKE = Object.freeze({ cls: NOTE_CLASS, count: 1 });
 
 const CLASS_SIGNPOST = 'mp_home_signpost';
 const CLASS_POLE = 'mp_note_pole';
+/** How wide a pole is to take hold of in Decorate (its hit box and a little of its sign). */
+const POLE_GRAB = 60;
+/** How far up its picture a pole's foot is (every size: poleLayout). */
+const POLE_FOOT = 15;
 const CLASS_SALE = 'mp_furn_sale';
 const CLASS_PILE = 'mp_currant_pile';
 const CLASS_PROTO = 'mp_restore_proto';
@@ -584,6 +590,14 @@ function createSession(engine, client) {
     return { ...arm, tip: ownerName ? QUARTER_TEXT.armTip(ownerName, arm.label) : arm.label };
   }
 
+  /** #2006: a soft shadow under a pole's foot (15 px up its picture) indoors, as the furniture's art has. */
+  function poleShade() {
+    const g = new engine.PIXI.Graphics();
+    for (const [w, alpha] of [[17, 0.1], [13, 0.12], [9, 0.14]]) g.ellipse(0, -POLE_FOOT, w, w * 0.2).fill({ color: 0x1c140c, alpha });
+    g.eventMode = 'none';
+    return g;
+  }
+
   /** note_pole.as: the pole, the sign and (posted) the note, from the pole's base. */
   function poleSprite(pole) {
     const { PIXI } = engine;
@@ -606,6 +620,52 @@ function createSession(engine, client) {
     return box;
   }
 
+  /** #2006: a pole's line in the room, and its turn in the drawing (I841: in front of you while you change it). */
+  function standPole(e, trying = false) {
+    const { pole, target, y } = e;
+    const box = target.sprite;
+    box.x = Math.round(e.x0 + pole.rx);
+    // #523: the item's x,y is the walk line; poleLayout stands the stage's bottom centre on it.
+    box.y = y + (pole.band ? PLAT_DEPTH[pole.band] : 0);
+    if (pole.band === 'bookshelf') box.y += POLE_FOOT; // its foot on the floor at the wall, not on the wall
+    box.zIndex = trying ? 60 : pole.band ? POLE_BAND_Z[pole.band] : 17;
+    box.scale.x = (pole.cfg.flip ? -1 : 1) * Math.abs(box.scale.x || 1);
+  }
+
+  /**
+   * #2006 (flask): your own poles indoors, for Decorate to take hold of as it does an Icon (homes-feature placedThings):
+   * dragged along the floor and onto any of its four lines, turned round, picked up. `floorOnly`: never up on a table.
+   */
+  function polesPlaced() {
+    const w = where();
+    if (w !== 'house' && w !== 'tower') return null;
+    return [...drawn.poles.values()].filter((e) => !e.target.sprite.destroyed && slice.poles.includes(e.pole)).map((e) => {
+      const { pole, x0, y } = e;
+      const row = { x: x0 + pole.rx, y: y + (pole.band ? PLAT_DEPTH[pole.band] : 0), ...(pole.cfg.flip ? { flip: true } : {}) };
+      return {
+        featureId: HOME_STREET_MP_ID,
+        id: pole.id,
+        label: T.pole,
+        classTsid: NOTE_POLE_CLASS,
+        row,
+        target: e.target,
+        floorOnly: true,
+        canFlip: true,
+        box: () => ({ x: row.x - POLE_GRAB / 2, y: row.y - NOTE_POLE_STAGE.h, w: POLE_GRAB, h: NOTE_POLE_STAGE.h }),
+        moved: (eng) => {
+          pole.rx = Math.round(row.x - x0);
+          const band = floorBandOfY(row.y, { floorY: y });
+          if (POLE_BANDS.includes(band)) pole.band = band;
+          else delete pole.band;
+          pole.cfg = poleConfig({ ...pole.cfg, flip: row.flip === true });
+          standPole(e);
+          if (eng) saved('poles');
+        },
+        pickUp: () => pickUpPole(pole),
+      };
+    });
+  }
+
   function drawPoles() {
     for (const e of drawn.poles.values()) drop(e);
     drawn.poles = new Map();
@@ -613,35 +673,35 @@ function createSession(engine, client) {
     if (!w || !engine.PIXI) return;
     const geo = ownGeometry();
     for (const pole of currentPoles()) {
-      let x;
+      let x0;
       let y;
       if (pole.room === 'tower') {
-        x = pole.rx;
+        x0 = 0;
         y = FLOOR_Y;
       } else if (w === 'visit') {
-        x = (visit.room === 'interior' ? visit.roomX : visit.houseX) + pole.rx;
+        x0 = visit.room === 'interior' ? visit.roomX : visit.houseX;
         y = visit.room === 'interior' ? FLOOR_Y : STREET_GROUND_Y;
       } else if (w === 'street') {
-        x = geo.street.houseX + pole.rx;
+        x0 = geo.street.houseX;
         y = geo.street.groundY;
       } else {
-        x = geo.house.roomX + pole.rx;
+        x0 = geo.house.roomX;
         y = geo.house.floorY;
       }
       const trying = poleDraft?.id === pole.id && w !== 'visit';
       const box = poleSprite(trying ? { ...pole, cfg: poleDraft.cfg } : pole);
       // The profile's diorama (js/home-layout.js): a pole and whether a note is up, never its words.
       box.homeLayout = { k: 'note_pole', i: 'note_pole', n: pole.note ? 1 : 0 };
-      box.x = Math.round(x);
-      // #523: the item's x,y is the walk line; poleLayout stands the stage's bottom centre on it.
-      box.y = y;
-      // I841: in front of you while you change it (ItemstackConfigDialog.as 154 "on top!").
-      box.zIndex = trying ? 60 : 17;
+      if (pole.room !== 'street') box.addChildAt(poleShade(), 0);
       engine.entityLayer.addChild(box);
       const owner = w !== 'visit';
       const title = pole.note?.title || '';
       const target = addTarget({ classId: CLASS_POLE, label: title || T.pole, subtitle: pole.note ? (owner ? 'Your Note Pole' : `${possessive(visit.name)} Note Pole`) : T.nothingPosted, sprite: box, state: { pole: pole.id, owner } });
-      drawn.poles.set(pole.id, { target, pole });
+      const e = { target, pole, x0, y };
+      drawn.poles.set(pole.id, e);
+      // I841: in front of you while you change it (ItemstackConfigDialog.as 154 "on top!"), looking as you try it.
+      standPole(e, trying);
+      if (trying) box.scale.x = poleDraft.cfg.flip ? -1 : 1;
     }
   }
 
@@ -793,9 +853,10 @@ function createSession(engine, client) {
   function towerFloorShown() {
     const there = where() === 'visit';
     const at = there
-      ? { owner: visit.owner, name: visit.name, tower: visit.state?.tower, floor: visit.floor, book: visit.data?.guestbook, placed: visit.pieces.map(({ item }) => item), x: visit.state?.towerDecor?.[0]?.guestbook?.x }
-      : { owner: me(), name: myName(), tower: towerApi.state(), floor: ownTowerFloor(), book: own.guestbook, placed: ownSaleRoom()?.decor.placed, x: ownSaleRoom()?.decor.guestbook?.x };
-    engine.query?.('towerFloorShown', { ...at, tower: visitedTowerName(at.name, at.tower), poles: currentPoles().map((p) => p.rx), groundY: FLOOR_Y }, engine);
+      ? { owner: visit.owner, name: visit.name, tower: visit.state?.tower, floor: visit.floor, book: visit.data?.guestbook, placed: visit.pieces.map(({ item }) => item), set: visit.state?.towerDecor?.[0]?.guestbook }
+      : { owner: me(), name: myName(), tower: towerApi.state(), floor: ownTowerFloor(), book: own.guestbook, placed: ownSaleRoom()?.decor.placed, set: ownSaleRoom()?.decor.guestbook, own: true };
+    const { set, ...here } = at;
+    engine.query?.('towerFloorShown', { ...here, x: set?.x, flip: set?.flip === true, hidden: set?.hidden === true, tower: visitedTowerName(at.name, at.tower), poles: currentPoles().map((p) => p.rx), groundY: FLOOR_Y }, engine);
   }
 
   function signpostX(layout) {
@@ -1918,6 +1979,7 @@ function createSession(engine, client) {
     visitApartment,
     onVisit,
     placePole,
+    polesPlaced,
     towerGuestbook: site.towerGuestbook,
     loadOwn,
     left() {
@@ -2159,6 +2221,11 @@ export const homeStreetMpFeature = {
   towerFloorVisit(info, engine) {
     if (engine?.mode !== 'multiplayer') return null;
     return ensure(engine)?.openVisitTower(info || {}) || null;
+  },
+
+  /** #2006: your Note Poles indoors, for Decorate to move as it does an Icon (homes-feature placedThings). */
+  homePlacedThings(engine) {
+    return ensure(engine)?.polesPlaced?.() || null;
   },
 
   /** features/tower-guestbook-feature.js: the site's guestbook routes for `owner`'s Tower, a promise. */

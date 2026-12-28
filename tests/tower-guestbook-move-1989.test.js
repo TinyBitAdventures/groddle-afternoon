@@ -6,12 +6,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=46524b36';
-import { createHomeDecorState, normalizeHomeDecorState } from '../public/js/home-decor.js?v=9294ef1e';
+import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=0cc97751';
+import { createHomeDecorState, normalizeHomeDecorState } from '../public/js/home-decor.js?v=ced6eaac';
 import { homeLivePrints } from '../public/js/home-live.js?v=ec152a75';
 import { TOWER_GEO } from '../public/js/home-tower.js?v=05a12416';
-import { TOWER_BOOK_RANGE, moveTowerBook, towerBookSpot } from '../public/js/tower-guestbook.js?v=864e258c';
-import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=905e793c';
+import { TOWER_BOOK_RANGE, cleanTowerBook, moveTowerBook, setTowerBook, towerBookSpot } from '../public/js/tower-guestbook.js?v=c45e70df';
+import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=d7fbbeaa';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const HALF = GUEST_STAND.w / 2;
@@ -55,6 +55,37 @@ describe('#1989: the Tower guestbook moves along its floor', () => {
     assert.notDeepEqual(homeLivePrints(save(500)), homeLivePrints(save(600)));
   });
 
+  it('#1979, #2001: turned round and put away are kept with it; as it came keeps nothing', () => {
+    const d = tower();
+    setTowerBook(d, { flip: true });
+    moveTowerBook(d, 612);
+    assert.deepEqual(d.guestbook, { x: 612, flip: true });
+    setTowerBook(d, { ...d.guestbook, hidden: true });
+    assert.deepEqual(normalizeHomeDecorState(JSON.parse(JSON.stringify(d))).guestbook, { x: 612, flip: true, hidden: true });
+    moveTowerBook(d, null);
+    assert.deepEqual(d.guestbook, { flip: true, hidden: true }, 'its own spot, still turned and away');
+    setTowerBook(d, { flip: false, hidden: false, x: null });
+    assert.equal(d.guestbook, undefined);
+    assert.equal(cleanTowerBook({ x: 'here', flip: 1, hidden: 'yes' }), null);
+  });
+
+  it('#1979: you hear once of each batch of new lines, on any floor; a visitor never', () => {
+    const said = [];
+    const engine = { toast: (t) => said.push(t), entityLayer: null, setData() {} };
+    const at = { owner: 1, tower: 'T', placed: [], poles: [], groundY: 620, own: true };
+    towerGuestbookFeature.towerFloorShown({ ...at, floor: 3, book: { new: 2 } }, engine);
+    towerGuestbookFeature.towerFloorShown({ ...at, floor: 2, book: { new: 2 } }, engine);
+    assert.deepEqual(said, ['There are 2 new lines in your guestbook.']);
+    towerGuestbookFeature.towerFloorShown({ ...at, floor: 2, book: { new: 3 } }, engine);
+    assert.equal(said.length, 2);
+    towerGuestbookFeature.towerFloorShown({ ...at, floor: 2, book: { new: 0 } }, engine);
+    towerGuestbookFeature.towerFloorShown({ ...at, floor: 2, book: { new: 1 } }, engine);
+    assert.equal(said[2], 'Somebody wrote in your guestbook.');
+    towerGuestbookFeature.towerFloorShown({ ...at, own: false, floor: 2, book: { new: 9 } }, engine);
+    towerGuestbookFeature.towerFloorShown({ ...at, hidden: true, floor: 2, book: { new: 9 } }, engine);
+    assert.equal(said.length, 3);
+  });
+
   it('is drawn there at once, and again on the next visit', () => {
     const had = globalThis.document;
     const hadPixi = globalThis.PIXI;
@@ -70,12 +101,18 @@ describe('#1989: the Tower guestbook moves along its floor', () => {
       const at = { owner: 1, tower: "Bo's Tower", floor: 0, book: { new: 3 }, placed: [], poles: [], groundY: 620 };
       towerGuestbookFeature.towerFloorShown({ ...at, x: 500 }, engine);
       assert.equal(towerGuestbookFeature.towerBook().x, 500);
-      towerGuestbookFeature.towerBookMoved(700, engine);
+      towerGuestbookFeature.towerBookMoved({ x: 700 }, engine);
       assert.equal(engine.interactables.length, 1);
       assert.equal(engine.interactables[0].sprite.x, 700);
       assert.match(towerGuestbookFeature.verbsFor(engine.interactables[0])[0].label, /3 new/);
       towerGuestbookFeature.towerBookMoved(null, engine);
       assert.equal(towerGuestbookFeature.towerBook().x, towerBookSpot().x);
+      towerGuestbookFeature.towerBookMoved({ hidden: true }, engine);
+      assert.equal(engine.interactables.length, 0, 'put away: nothing to click');
+      assert.deepEqual(towerGuestbookFeature.towerBook(), { hidden: true });
+      towerGuestbookFeature.towerBookMoved({ x: 700, flip: true }, engine);
+      assert.equal(engine.interactables.length, 1);
+      assert.ok(engine.interactables[0].sprite.scale.x < 0, 'turned round');
       towerGuestbookFeature.onStreetClear(engine);
       assert.equal(towerGuestbookFeature.towerBook(), null);
     } finally {

@@ -17,7 +17,7 @@ import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
 } from '../key-ring.js?v=caddcff1';
-import { placeDoorControl } from '../neighbours-mp.js?v=f11b7b8e';
+import { placeDoorControl } from '../neighbours-mp.js?v=fb80a561';
 import { byHome, holdsHome, homeKind, homeName, keyPlace, receivedName, yourHome } from '../home-keys.js?v=1419f064';
 import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=a9be1820';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -36,7 +36,8 @@ const STYLE = `
 .kring-btn { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; cursor: pointer; }
 .kring-btn:hover { background: var(--surface-parchment); }
 .kring-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.kring-btn svg { width: 30px; height: 30px; }
+/* The magnifier's and the cloud's size, beside it (Austin 2026-12-28). */
+.kring-btn svg { width: 20px; height: 20px; }
 [data-ui="classic"] .kring-btn { margin-right: var(--sp-3); }
 .kring-shade { position: fixed; inset: 0; z-index: var(--z-screen); display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: calc(var(--sp-8) + var(--safe-t, 0px)) calc(var(--sp-8) + var(--safe-r, 0px)) calc(var(--sp-8) + var(--safe-b, 0px)) calc(var(--sp-8) + var(--safe-l, 0px)); background: color-mix(in srgb, var(--c-sage-23) 45%, transparent); }
 .kring-shade[hidden] { display: none; }
@@ -183,7 +184,7 @@ function say(text, how = 'good') {
   tone = how;
 }
 
-/* —— The ring at the end of the pack row —— */
+/* —— The ring on the pack row —— */
 
 /** No count on it (Austin 2026-12-24: "That info isn't very useful"). */
 function syncButton(on) {
@@ -197,7 +198,11 @@ function syncButton(on) {
   if (!button) {
     button = el('button', { type: 'button', class: 'kring-btn', id: 'key-ring-btn', 'aria-haspopup': 'dialog', 'aria-keyshortcuts': 'Shift+K', 'data-pack-tip': T.buttonTip, 'aria-label': T.button, html: RING_SVG, click: () => toggle(engineRef) });
   }
-  if (button.parentElement !== row) row.append(button);
+  // Beside the slots, before the magnifier and the save cloud (Austin 2026-12-28): it holds things, they are the row's tools.
+  const search = document.getElementById('pack-search');
+  if (button.parentElement === row) return;
+  if (search?.parentElement === row) row.insertBefore(button, search);
+  else row.append(button);
 }
 
 /* —— The tabs —— */

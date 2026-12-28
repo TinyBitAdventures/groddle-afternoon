@@ -8,13 +8,14 @@
  * along: Nudgery II nudges it left and right and lines it up with the grid and guides as it is dragged;
  * Nudgery III picks several (Shift-click, or a box), moves them together, spaces them evenly and lines
  * them up on one surface. Where a thing may rest never changes: every spot comes from the room's own
- * rule (`restAt(x, y)`: the room's stackSpotAt, world px, returning { x, y, on } or null). A nudge or a
+ * rule (`restAt(x, y, thing)`: the room's stackSpotAt, world px, returning { x, y, on } or null; a Note Pole stands
+ * on the floor's four lines only). A nudge or a
  * group's arranging keeps each thing on the surface it stands on; all of them move or none does.
  *
  * Things here are { key, x, y, on, w } in world px (x the centre, y the line it rests on, w its width).
  */
 
-import { STEWARD_TOOLS_TEXT } from './home-steward.js?v=595d3e72';
+import { STEWARD_TOOLS_TEXT } from './home-steward.js?v=be378510';
 
 /** A thing set down this far above its own line comes back to rest on it (the room rule takes a point above). */
 export const REST_PROBE = 1;
@@ -31,7 +32,7 @@ const sameOn = (a, b) => (a ?? null) === (b ?? null);
 
 /** Where `t` would rest with its centre at `x`, on its own line (or the first one under it). */
 function restFor(t, x, restAt) {
-  const r = restAt(x, t.y - REST_PROBE);
+  const r = restAt(x, t.y - REST_PROBE, t);
   return r ? { x: Math.round(r.x), y: Math.round(r.y), on: r.on ?? null } : null;
 }
 
@@ -91,7 +92,7 @@ export function dropThingsBy(things, dx, dy, restAt) {
   if (!list.length) return { ok: false, reason: 'none' };
   const moves = [];
   for (const t of list) {
-    const r = restAt(Math.round(t.x) + ddx, Math.round(t.y) + ddy - REST_PROBE);
+    const r = restAt(Math.round(t.x) + ddx, Math.round(t.y) + ddy - REST_PROBE, t);
     if (!r) return { ok: false, reason: 'blocked', msg: STEWARD_TOOLS_TEXT.blocked };
     moves.push({ key: t.key, x: Math.round(r.x), y: Math.round(r.y), on: r.on ?? null, dx: Math.round(r.x) - Math.round(t.x) });
   }
@@ -148,7 +149,7 @@ export function lineUpThings(things, anchorKey, restAt) {
   const moves = [];
   for (const t of list) {
     if (t === anchor || (Math.round(t.y) === y && sameOn(t.on, anchor.on))) continue;
-    const r = restAt(Math.round(t.x), y - REST_PROBE);
+    const r = restAt(Math.round(t.x), y - REST_PROBE, t);
     if (!r || Math.round(r.x) !== Math.round(t.x) || Math.round(r.y) !== y) return { ok: false, reason: 'blocked', msg: THINGS_TEXT.lineNone };
     moves.push({ key: t.key, x: Math.round(r.x), y: Math.round(r.y), on: r.on ?? null, dx: 0 });
   }

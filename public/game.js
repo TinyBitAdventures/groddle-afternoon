@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=50733375';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=572ea5fc';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=90d5ab5b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c82f2d87';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -668,7 +668,7 @@ import { houseThumb } from './js/ui/house-picker.js?v=12ac3ed2';
 import { towerThumb } from './js/apartment-tower-look.js?v=4c83c7d6';
 import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v=84e7b944';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=f11b7b8e';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=fb80a561';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -778,7 +778,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=eb19ce38';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=da251319';
-import { MAKE_FUEL_TIP, isHomeMachineClass, jobFuel, makeFuelView } from './js/home-machines.js?v=37ee9980';
+import { MAKE_FUEL_TIP, isHomeMachineClass, jobFuel, makeFuelView } from './js/home-machines.js?v=11b141c0';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, ingredientSources, machineNeeds, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName, sourceName } from './js/make-ingredients.js?v=bcbf4899';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=150f4112';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -861,7 +861,7 @@ import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=f
 import { takeGateReturn } from './js/map-gates.js?v=062d4ccd';
 import { WORLD_MAP } from './js/map-views-data.js?v=07734585';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=ef8a5769';
-import { bootHouseFile } from './js/house-file-loader.js?v=34605c74';
+import { bootHouseFile } from './js/house-file-loader.js?v=c76e4ac2';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -884,7 +884,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=1e6d2332';
 import { tripStartSpot } from './js/trip-save.js?v=e9ecff07';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=69600f67';
-import { hallDemo } from './js/hall-demo.js?v=ec5b72c6';
+import { hallDemo } from './js/hall-demo.js?v=1d79f3f5';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -1038,10 +1038,10 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=ecb8ebc0';
+import { turnedSeat } from './js/sit-lie.js?v=82e2b5eb';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor, seatedPoseFor, STAND_ANIM } from './js/avatar-anims.js?v=7fe9e3ff';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=a5f17b4c';
-import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=9294ef1e';
+import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=ced6eaac';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { NUDGERY_FLOAT_MAX_PER_ROOM, NUDGERY_FLOAT_TEXT, canFloatDrop, countFloatedStacks, hasSteward } from './js/nudgery.js?v=798062b6';
 import { groundStacks } from './js/ground-stacks.js?v=22792362';
@@ -1368,7 +1368,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=b745ddf9';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=24a3f6f8';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7ffe6596';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=c8fecf59';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=a58d3041';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=0f81a3f0';
@@ -1385,7 +1385,7 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=d1379fcd';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=862de4dc';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=43f59760';
 import * as textureUrls from './js/textures.js?v=fd83a729';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=fd83a729';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a1b0f089';
@@ -1409,7 +1409,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=dab8be7e';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=bdaa5d9d';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -4533,6 +4533,8 @@ let shrineQty = 1;
 let shrineFavorSpent = false;
 /** #565: whether the shrine's Learn Faster? box is unfolded, while the window is open (js/shrines.js learnFasterOpen). */
 let shrineLearnOpen = false;
+/** Austin 2026-12-28 (montuos, Bunny): the unused furniture in your home storage is offered only once you ask for it. */
+let shrineHomeOn = false;
 /** #1525: 'check_favor' shows the favor summary + Learn Faster? + Donate items button; 'donate' shows the donation picker. */
 let shrineMode = 'donate';
 /** One transient owner-only prize wheel created by a Gameshow Ticket. */
@@ -40330,8 +40332,11 @@ function sayShrineEmblem(target) {
 }
 
 /** What a shrine may be given: the pack, and the plain furniture in your own home storage (js/shrines.js shrineStock). */
-const shrineHomeGoods = () => features.query('homeStoredFurniture', engine) || null;
+const shrineHomeOffered = () => features.query('homeStoredFurniture', engine) || null;
+const shrineHomeGoods = () => (shrineHomeOn ? shrineHomeOffered() : null);
 const shrineGoods = () => shrineStock(inv, shrineHomeGoods());
+
+const SHRINE_HOME_TOGGLE = (n) => `Include unused home furniture (${n})`;
 
 function favorGiantHere() {
   return favorDisplayGiant(shrineState, currentStreet, {
@@ -40347,6 +40352,7 @@ function isShrineOpen() {
 function closeShrinePanel() {
   const panel = document.getElementById('shrine-panel');
   if (panel) panel.hidden = true;
+  shrineHomeOn = false;
   shrineFavorSpent = false;
   shrineMode = 'donate';
   shrineSelected = null;
@@ -40412,6 +40418,8 @@ function openShrinePanel(target, { item = '', copy = null, via = '' } = {}) {
   closePackTray();
   activeShrineTarget = target;
   // renderShrinePanel falls back to the first donatable stack when this one isn't.
+  // Asked for by name and only in your storage: that part is open.
+  if (item && !(inv[item] > 0) && shrineHomeOffered()?.[item]?.plain > 0) shrineHomeOn = true;
   shrineSelected = item && (shrineGoods()[item] || 0) > 0 ? item : null;
   // #515: a tool dragged onto the shrine is the one donated (its place among the class's copies).
   shrineDragCopy = shrineSelected && TOOL_WEAR[item] && Number.isInteger(copy) && copy >= 0 ? { classTsid: item, copy } : null;
@@ -40566,6 +40574,7 @@ function renderShrinePanel() {
       tile.className = `shrine-tile${row.classTsid === shrineSelected ? ' active' : ''}`;
       tile.setAttribute('role', 'listitem');
       const atHome = Math.max(0, row.have - (inv[row.classTsid] || 0));
+      if (atHome === row.have) tile.dataset.fromHome = '1';
       tile.setAttribute('aria-label', `${row.label}, have ${row.have}${atHome ? `, ${atHome} in home storage` : ''}, one gives ${row.xp} iMG and ${row.favor} favor`);
       tile.innerHTML = `
         <span class="count">${row.have}</span>
@@ -40579,6 +40588,29 @@ function renderShrinePanel() {
         renderShrinePanel();
       });
       list.appendChild(tile);
+    }
+  }
+
+  if (list) {
+    // The pack's own goods are the list; your stored furniture folds away under one row.
+    const more = Object.keys(shrineHomeOffered() || {}).filter((cls) => quoteShrineDonation(shrineState, giantId, shrineStock({}, shrineHomeOffered()), cls, 1).ok).length;
+    if (app?.canvas) app.canvas.dataset.shrineHome = `${shrineHomeOn ? 'on' : 'off'}:${more}`;
+    if (more) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'shrine-home-toggle';
+      row.dataset.shrineMore = '1';
+      row.setAttribute('aria-expanded', String(shrineHomeOn));
+      row.textContent = SHRINE_HOME_TOGGLE(more);
+      row.addEventListener('click', () => {
+        shrineHomeOn = !shrineHomeOn;
+        renderShrinePanel();
+        const again = document.querySelector('[data-shrine-more]');
+        again?.focus({ preventScroll: true });
+        // What it opened comes into sight under it.
+        if (shrineHomeOn) again?.scrollIntoView({ block: 'start' });
+      });
+      list.append(row, ...list.querySelectorAll('.shrine-tile[data-from-home]'));
     }
   }
 
@@ -40739,7 +40771,7 @@ function performShrineDonation() {
     });
   };
   const backToShrine = () => {
-    if (activeShrineTarget !== target || (shrineGoods()[classTsid] || 0) <= 0) return;
+    if (activeShrineTarget !== target || (shrineStock(inv, shrineHomeOffered())[classTsid] || 0) <= 0) return;
     openShrinePanel(target, { item: classTsid, copy: drag?.classTsid === classTsid ? drag.copy : null });
     shrineQty = qty;
     renderShrinePanel();
@@ -40793,7 +40825,8 @@ function doShrineDonation(target, classTsid, qty, fromHome = 0) {
   shrineDragCopy = null;
   const toolCopy = TOOL_WEAR[classTsid] ? leavingToolCopy(classTsid, dragged) : null;
   const toolWorth = toolCopy != null ? leavingToolBaseCost(classTsid, toolCopy) : null;
-  const homeGoods = shrineHomeGoods();
+  // Your storage gives only what you said yes to (the question above closed the window, and its fold with it).
+  const homeGoods = fromHome > 0 ? shrineHomeOffered() : null;
   const result = donateToShrine(shrineState, giantId, inv, pc, classTsid, qty, {
     ...shrinePowderOpts(),
     // The pack's own go first, then plain pieces out of your home storage.

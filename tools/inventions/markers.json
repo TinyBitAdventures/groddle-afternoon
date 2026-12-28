@@ -2126,6 +2126,7 @@
   },
   "public/js/home-street-mp.js": {
     "ours: // #1861 (ours): Edit and Take, only while a note is": "note-pole-owner",
+    "ours: // #2006 (ours): how far into the room it stands, as furniture": "note-pole-owner",
     "ours: // G795 (ours): the Workbench while the floor's shared project": "ours-home-street",
     "ours: // Ours (Austin 2026-12-05): cancelling a shared floor": "tower-floor-cancel",
     "ours: // Ours: the verbs and the dialog's plain": "ours-home-street",

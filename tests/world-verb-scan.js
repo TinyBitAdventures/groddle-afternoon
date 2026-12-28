@@ -11,7 +11,7 @@ import { parse } from 'acorn';
 
 const ENTRY = new Set(['verbsFor', 'extraVerbs', 'decorateVerbs', 'verbOverride']);
 /** What a picker's, a tab's or a list's entries carry and a menu's rows never do. */
-const NOT_A_ROW = ['tip', 'count', 'current', 'attrs', 'title', 'x', 'sprite', 'items', 'off', 'at', 'body', 'credits', 'kind'];
+const NOT_A_ROW = ['tip', 'count', 'current', 'attrs', 'title', 'x', 'sprite', 'items', 'off', 'at', 'body', 'credits', 'kind', 'floorOnly'];
 const isFn = (n) => /Function/.test(n?.type || '');
 /** Another feature's own menu is its own entry; a pack row runs at once (game.js runPackCardVerb). */
 const NOT_WORLD = new Set([...ENTRY, 'packVerbs', 'packVerbsFor', 'runPackVerb', 'runVerb', 'runVerbOverride']);

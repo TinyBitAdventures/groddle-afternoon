@@ -32,7 +32,7 @@ import {
   startBlockedReason,
   tryAgainBlockedTip,
 } from '../public/js/features/quest-offers-feature.js?v=3e57c8be';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=9ca362cd';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=5a7578fe';
 import { PARTY_SPACES, PARTY_TEXT } from '../public/js/party-spaces.js?v=d3bbc51d';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');

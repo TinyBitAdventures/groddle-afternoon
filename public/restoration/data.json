@@ -2883,9 +2883,14 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7821,
+  "commits": 7822,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "fix",
+    "text": "Hall, Library and Apartment walls fit a Tower floor"
+   },
    {
     "date": "2026-12-28",
     "kind": "new",
@@ -3000,14 +3005,9 @@
     "date": "2026-12-27",
     "kind": "new",
     "text": "Open Alakol Estates streets as Coming Soon with end-of-street quarter signs"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "new",
-    "text": "Allow placing and playing a House Radio in your Tower (#1923)"
    }
   ]
  },
- "tests": 3033,
+ "tests": 3034,
  "generatedAt": "2026-12-28"
 }

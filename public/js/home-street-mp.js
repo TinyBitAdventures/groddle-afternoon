@@ -22,7 +22,7 @@
 import { asWritten } from './html-text.js?v=4835aba1';
 import { packPickupRow } from './pickup-room.js?v=e44d1df8';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=f11b7b8e';
+import { possessive } from './neighbours-mp.js?v=fb80a561';
 import { COPY_TAG_RULES, cleanCopyTagOf } from './copy-tags.js?v=4037894c';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 
@@ -331,9 +331,16 @@ export function normalizePole(row, opts = {}) {
   if (id <= 0 || !Number.isFinite(rx)) return null;
   const room = row.room === 'house' || row.room === 'tower' ? row.room : 'street';
   const pole = { id, room, rx: Math.round(rx), cfg: poleConfig(row.cfg), note: normalizePoleNote(row.note, { own: opts?.own === true }) };
+  // #2006 (ours): how far into the room it stands, as furniture does (home-decor.js PLAT_DEPTH); none on the walk line.
+  if (room !== 'street' && POLE_BANDS.includes(row.band)) pole.band = row.band;
   if (room === 'tower') pole.floor = Math.max(0, Math.min(TOWER_SALE_FLOORS - 1, whole(row.floor)));
   return pole;
 }
+
+/** #2006: the lines off the walk line a pole may stand on indoors: against the wall, behind you, and in the foreground. */
+export const POLE_BANDS = Object.freeze(['bookshelf', 'chair', 'front']);
+/** Each one's order in the room: behind the furniture at the wall, among it, and in front of you. */
+export const POLE_BAND_Z = Object.freeze({ bookshelf: 11, chair: 15, front: 90 });
 
 /** The poles that stand in `room` ('street', 'house', or 'tower' with its floor). */
 export function polesIn(poles, room, floor = 0) {

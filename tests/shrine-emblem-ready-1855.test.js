@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EMBLEM_READY } from '../public/js/ui/topbar.js?v=24c82235';
 import { createShrineState, donateToShrine, emblemCostFor, homeGiftAsk } from '../public/js/shrines.js?v=a2ee75e6';
-import { storedGoods, takeStored } from '../public/js/home-decor.js?v=9294ef1e';
-import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=b4f4fd9f';
+import { storedGoods, takeStored } from '../public/js/home-decor.js?v=ced6eaac';
+import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=de531f35';
 
 
 const root = join(import.meta.dirname, '..');
@@ -114,10 +114,24 @@ describe('at a shrine', { skip: !chromium && 'no Playwright' }, () => {
       const pick = async () => {
         await page.evaluate((BENCH) => globalThis.qaShrine.openShrinePanel(globalThis.qaShrine.shrine, { item: BENCH }), BENCH);
         const one = page.locator('[data-shrine-qty]');
-        await one.fill('1');
+        // One in the pack, storage folded away: there is no count to choose.
+        if (await one.isVisible()) await one.fill('1');
         await page.click('[data-shrine-donate]');
         await page.waitForTimeout(400);
       };
+      // Stored furniture folds away under one row until asked for (montuos, Bunny).
+      await page.evaluate(() => globalThis.qaShrine.openShrinePanel(globalThis.qaShrine.shrine, {}));
+      await page.waitForTimeout(300);
+      const fold = () => page.evaluate(() => ({ text: document.querySelector('[data-shrine-more]')?.textContent, open: document.querySelector('[data-shrine-more]')?.getAttribute('aria-expanded'), tiles: document.querySelectorAll('.shrine-tile[data-from-home]').length }));
+      const shut = await fold();
+      assert.match(shut.text, /^Include unused home furniture \(\d+\)$/);
+      assert.deepEqual([shut.open, shut.tiles], ['false', 0]);
+      await shot('1b-folded');
+      await page.click('[data-shrine-more]');
+      const opened = await fold();
+      assert.equal(opened.open, 'true');
+      assert.equal(opened.tiles, Number(/\d+/.exec(opened.text)[0]), 'the number is what it shows');
+      await shot('1c-open');
       const s0 = await state();
       await pick();
       const s1 = await state();

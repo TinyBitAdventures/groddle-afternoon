@@ -19269,6 +19269,28 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
   font-size: var(--fs-2xs);
   line-height: var(--lh-tight);
 }
+/* Folded away until asked for: the furniture in your storage. */
+.shrine-home-toggle {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 40px;
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--c-gold-83);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.shrine-home-toggle::before { content: ''; flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: -45deg; }
+.shrine-home-toggle[aria-expanded="true"]::before { rotate: 45deg; }
+.shrine-home-toggle:hover { background: var(--surface-parchment); }
+.shrine-home-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .shrine-home-note {
   grid-column: 1 / -1;
   margin: 0;

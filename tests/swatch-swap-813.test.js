@@ -21,7 +21,7 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { roomRedraw } = await import('../public/js/features/homes-feature.js?v=b4f4fd9f');
+const { roomRedraw } = await import('../public/js/features/homes-feature.js?v=de531f35');
 
 /** Textures that load when told to. */
 function pieces(names) {

@@ -3,8 +3,8 @@
  * Tower): where its stand goes. The words, the art and the rule for finding a free spot are js/hall-guestbook.js.
  */
 
-import { GUEST_STAND, standSpot } from './hall-guestbook.js?v=46524b36';
-import { DOOR_KEEP_CLEAR } from './group-hall-social.js?v=c0445f9b';
+import { GUEST_STAND, standSpot } from './hall-guestbook.js?v=0cc97751';
+import { DOOR_KEEP_CLEAR } from './group-hall-social.js?v=0ef9949e';
 import { TOWER_GEO } from './home-tower.js?v=05a12416';
 
 /** Half the elevator's width as drawn, from the room's left end (home-tower-feature drawTowerElevator: 180 px at x 90). */
@@ -30,6 +30,13 @@ export const TOWER_BOOK_TEXT = Object.freeze({
   hint: 'Drag it along the floor to another spot.',
   back: 'Let it find its own spot by the door.',
   backOff: 'It is already in its own spot.',
+  flip: 'Turn it the other way.',
+  away: 'Put away',
+  awayTip: 'Take the guestbook off the floor. What visitors wrote is kept, and nobody can sign it until you put it back.',
+  show: 'Show guestbook',
+  showTip: 'Put the guestbook back on the floor, with everything in it.',
+  fresh: (n) => `${n} new`,
+  freshToast: (n) => (n === 1 ? 'Somebody wrote in your guestbook.' : `There are ${n} new lines in your guestbook.`),
 });
 
 /** PURE: the x the stand takes when let go at `x`. */
@@ -46,9 +53,26 @@ export function moveTowerBook(decor, x) {
   const was = decor.guestbook?.x ?? null;
   const to = x == null ? null : towerBookClampX(x);
   if (to === was) return { ok: false, reason: 'same' };
-  if (to == null) delete decor.guestbook;
-  else decor.guestbook = { x: to };
+  setTowerBook(decor, { ...decor.guestbook, x: to });
   return { ok: true, x: to };
+}
+
+/** PURE: how the owner has the book, as kept: any of { x, flip: true, hidden: true }, or null when it is as it came (#1979, #2001). */
+export function cleanTowerBook(raw) {
+  const out = {};
+  if (Number.isFinite(raw?.x)) out.x = Math.round(Math.max(0, Math.min(TOWER_GEO.width, raw.x)));
+  if (raw?.flip === true) out.flip = true;
+  if (raw?.hidden === true) out.hidden = true;
+  return Object.keys(out).length ? out : null;
+}
+
+/** Keep the book of this Tower floor as `next`; nothing kept while it is as it came. */
+export function setTowerBook(decor, next) {
+  if (!decor || decor.layout !== 'tower') return { ok: false, reason: 'not_tower' };
+  const book = cleanTowerBook(next);
+  if (book) decor.guestbook = book;
+  else delete decor.guestbook;
+  return { ok: true };
 }
 
 /**

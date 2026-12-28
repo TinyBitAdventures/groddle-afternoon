@@ -20,8 +20,8 @@ import { cabinetTake } from '../home-storage.js?v=62601217';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import { setMakingLarder } from '../making.js?v=eb19ce38';
 import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=11688a8e';
-import { homesFeature } from './homes-feature.js?v=b4f4fd9f';
-import { takeStoredOnline } from './craftybot-feature.js?v=914499be';
+import { homesFeature } from './homes-feature.js?v=de531f35';
+import { takeStoredOnline } from './craftybot-feature.js?v=1e060b89';
 
 export const MAKING_LARDER_FEATURE_ID = 'making-larder';
 

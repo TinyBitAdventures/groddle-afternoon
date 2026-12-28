@@ -6,8 +6,8 @@
  */
 
 import { openBookReport } from '../book-view.js?v=5b98712b';
-import { hallCabinetFeetY } from '../group-hall-social.js?v=c0445f9b';
-import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, normalizeGuestbook } from '../hall-guestbook.js?v=46524b36';
+import { hallCabinetFeetY } from '../group-hall-social.js?v=0ef9949e';
+import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, normalizeGuestbook } from '../hall-guestbook.js?v=0cc97751';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { openListDialog } from './storage-windows.js?v=3b8650fe';
@@ -26,13 +26,14 @@ export function guestbookVerb(fresh, id = VERB) {
  * The stand in a room, its foot on the line the hall's cabinet and vault stand on. `spot` is where
  * ({ x, clear }, js/hall-guestbook.js standSpot). Returns its sprite.
  */
-export function drawGuestbookStand(engine, { spot, groundY, label }) {
+export function drawGuestbookStand(engine, { spot, groundY, label, flip = false }) {
   const spr = new engine.PIXI.Sprite(textureFromUrl(GUEST_STAND.art));
   anchorBottomCentre(spr, 'deco');
   const size = () => {
     if (spr.destroyed) return;
     spr.width = GUEST_STAND.w;
     spr.height = GUEST_STAND.h;
+    if (flip) spr.scale.x = -Math.abs(spr.scale.x);
   };
   size();
   if (spr.texture?.source && !isLoaded(spr.texture.source)) onLoaded(spr.texture.source, size);
@@ -42,6 +43,14 @@ export function drawGuestbookStand(engine, { spot, groundY, label }) {
   spr.label = label;
   spr._worldHitW = GUEST_STAND.w;
   spr._worldHitH = GUEST_STAND.h;
+  // #2001: a soft shadow on the floor, as the furniture's art has; it goes with the stand.
+  const shade = new engine.PIXI.Graphics();
+  for (const [w, alpha] of [[0.4, 0.1], [0.34, 0.12], [0.27, 0.14]]) shade.ellipse(0, 0, GUEST_STAND.w * w, GUEST_STAND.w * w * 0.17).fill({ color: 0x1c140c, alpha });
+  shade.position?.set?.(spr.x, spr.y - 2);
+  shade.zIndex = spr.zIndex - 0.5;
+  shade.eventMode = 'none';
+  engine.entityLayer.addChild(shade);
+  spr.on?.('destroyed', () => { if (!shade.destroyed) shade.destroy(); });
   engine.entityLayer.addChild(spr);
   return spr;
 }

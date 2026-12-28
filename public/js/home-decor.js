@@ -2056,7 +2056,15 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
     }
   }
   // #1989: where the owner stood the Tower's guestbook (js/tower-guestbook.js); none: it finds its own spot.
-  if (out.layout === 'tower' && Number.isFinite(seed?.guestbook?.x)) out.guestbook = { x: Math.round(Math.max(0, Math.min(TOWER_ROOM.width, seed.guestbook.x))) };
+  // #1979, #2001: turned round (`flip`), or put away (`hidden`).
+  const book = out.layout === 'tower' && seed?.guestbook && typeof seed.guestbook === 'object' ? seed.guestbook : {};
+  if (Number.isFinite(book.x) || book.flip === true || book.hidden === true) {
+    out.guestbook = {
+      ...(Number.isFinite(book.x) ? { x: Math.round(Math.max(0, Math.min(TOWER_ROOM.width, book.x))) } : {}),
+      ...(book.flip === true ? { flip: true } : {}),
+      ...(book.hidden === true ? { hidden: true } : {}),
+    };
+  }
   // #1356 (I500): "Quiet finished decor" hides hover highlights & accidental prompts on purely decorative pieces outside Decorate mode.
   if (seed?.quietDecor === true) out.quietDecor = true;
   if (!place && out.layout === 'house' && (seed?.frameStyle === 'andra' || seed?.frameStyle === 'firebog')) {

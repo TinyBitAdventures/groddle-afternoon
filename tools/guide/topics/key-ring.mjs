@@ -6,7 +6,7 @@ export default {
     {
       id: 'open-it',
       h: 'Open it',
-      p: ['Look for the little ring at the end of your pack bar, or press `Shift K` anywhere. Door keys and tickets hang on it automatically and take no pack slots.'],
+      p: ['Look for the little ring in your pack bar, beside the magnifier, or press `Shift K` anywhere. Door keys and tickets hang on it automatically and take no pack slots.'],
     },
     {
       id: 'door-keys',
