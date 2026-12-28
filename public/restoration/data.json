@@ -2871,9 +2871,19 @@
   "deployed": "2026-12-27"
  },
  "git": {
-  "commits": 7787,
+  "commits": 7791,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-27",
+    "kind": "fix",
+    "text": "Return players to /creations/ when leaving a community map"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "fix",
+    "text": "Play original Glitch default ambient in unmapped Party Spaces (#1959)"
+   },
    {
     "date": "2026-12-27",
     "kind": "new",
@@ -2983,19 +2993,9 @@
     "date": "2026-12-27",
     "kind": "improve",
     "text": "Your places counts your home street among your homes"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "fix",
-    "text": "Furniture you buy is in the Decorate tray at once, without leaving the tab"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "new",
-    "text": "A Snap linked on the website's boards and in its chat shows its picture"
    }
   ]
  },
- "tests": 3011,
+ "tests": 3012,
  "generatedAt": "2026-12-27"
 }

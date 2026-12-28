@@ -103,6 +103,7 @@
       "assets/boot/trees/spice-9.webp": "e7b7fd8e",
       "assets/boot/wordmark.webp": "c2f16cdf",
       "assets/content/achievements.json": "2369cde5",
+      "assets/content/ambient-music.json": "abcaca57",
       "assets/content/buffs.json": "def7badc",
       "assets/content/craftybot-specs.json": "7a0ad60d",
       "assets/content/deco-catalog.json": "521e0ab2",
