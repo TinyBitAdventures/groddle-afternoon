@@ -12,9 +12,9 @@
   "floors": {
     "yard": [[0, 1288], [665, 1288], [1065, 1262], [1633, 1247], [1950, 1278], [2118, 1296], [2276, 1310], [2700, 1314], [3390, 1314], [3900, 1330], [4233, 1345], [4500, 1345]],
     "main": [[2018, 912], [4460, 912]],
-    "top": [[2084, 446], [3105, 446], [3230, 424], [3500, 407], [4280, 407]]
+    "top": [[1986, 446], [3105, 446], [3230, 424], [3500, 407], [4280, 407]]
   },
-  "drawn": {"yard": [0, 4500], "main": [1979, 4484], "top": [2055, 4304]},
+  "drawn": {"yard": [0, 4500], "main": [1979, 4484], "top": [1962, 4304]},
   "ledges": {
     "handrail": [[1870, 883], [2198, 714], [2404, 714]],
     "balcony": [[1868, 975], [2156, 810]],
@@ -27,7 +27,6 @@
     {"id": "balcony", "x": 2018, "y": 891, "h": 21, "jump": "yard"},
     {"id": "balcony_glass", "x": 1880, "y": 881, "h": 87},
     {"id": "main_cliff", "x": 4460, "y": 500, "h": 412},
-    {"id": "roof_garden", "x": 2084, "y": 406, "h": 40, "jump": "yard"},
     {"id": "top_cliff", "x": 4280, "y": 0, "h": 407}
   ],
   "doors": {
@@ -94,7 +93,7 @@
   "why": {
     "street": "inc_data_maps_prod.js:16577 (hub 76 Alakol) and locations/location.js:2840 (a model home, shown as a location though no map draws it); its location file was never published.",
     "bounds": "The whole-street pictures are 4500 x 1400 and hold the house pieces at their own size, so one picture px is one world px. Where 0,0 stood is unknown.",
-    "floors": "Where feet and dropped things stand in players' Snaps of the place (feet at 1288 in the pen, 912 in the living room and on the balcony, 446 in the roof garden, about 406 on the top floor). The balcony and the roof are drawn in perspective: `drawn` is where each floor ends at the walk line's own depth (inside the balcony's glass, on the roof's stones, at the foot of the cliff), and a wall stands there.",
+    "floors": "Where feet and dropped things stand in players' Snaps of the place (feet at 1288 in the pen, 912 in the living room and on the balcony, 446 in the roof garden, about 406 on the top floor). The balcony and the roof are drawn in perspective: `drawn` is where each floor ends at the walk line's own depth (inside the balcony's glass, on the roof's stones, at the foot of the cliff), and a wall stands there. The roof has no rail: its floor runs out to the painted outer edge, where it meets the rim, and you walk off (Austin 2026-12-28).",
     "stairs": "The four stairs doors carry Tiny Speck's own up and down arrows; each leads to the one it must meet.",
     "wayOut": "The glass front doors in the cliff, to Torpan Cleft (ours). Navran Dissent's file lists this street (LCR8F1FLBI12F2H.xml geometry sources), so that was the way once, but its road is shut until a street project opens it; Torpan Cleft has the subway and is open to everyone.",
     "guessed": "Where x 0 stood; that the front doors were the way out; the exact slopes between the spots feet were seen at; the ground under the grass where the pictures' own pieces could not be told apart. Empty of plots, trees, animals and quoins on purpose (Austin, I441)."

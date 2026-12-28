@@ -281,12 +281,14 @@ for (const home of EVERY_HOME) {
         const beside = Object.keys(layout.floors).filter((f) => layout.floors[f][0][0] > x1 && layout.floors[f][0][0] < x2);
         const [from] = beside.sort((a, c) => Math.abs(layout.floors[a][0][1] - pts[0][1]) - Math.abs(layout.floors[c][0][1] - pts[0][1]));
         assert.ok(from, 'no floor beside it');
-        const x = layout.floors[from][0][0] + 30;
+        // A floor that runs out to its rim (the Large roofs, 2026-12-28) meets it there: further in, the rim stands clear of it.
+        const start = layout.floors[from][0];
+        const x = start[0] + (Math.abs(floorAt(pts, start[0]) - start[1]) < 2 ? 150 : 30);
         const on = drive(x, floorAt(layout.floors[from], x), (_, i) => ({ dir: 0, jump: i === 0 }), 300, (b) => b.onGround);
         assert.equal(floorOf(on), id, `came down at ${on.x}, ${on.y}`);
         // Down to the outer corner, and a step past it is a fall to the ground, never air to stand on.
         const seen = [];
-        const off = drive(on.x, on.y, () => ({ dir: -1 }), 900, (b) => { if (floorOf(b) === id) seen.push(b.x); return Boolean(layout.floors[floorOf(b)]); });
+        const off = drive(on.x, on.y, () => ({ dir: -1 }), 900, (b) => { if (floorOf(b) === id) seen.push(b.x); return Boolean(layout.floors[floorOf(b)]) && floorOf(b) !== from; });
         assert.ok(off.done && Math.min(...seen) < x1 + 12, `walked it only to ${Math.min(...seen)}`);
         assert.ok(off.y > pts[0][1] + 100, `came down at ${off.x}, ${off.y}`);
         // And up to the back, where it ends over the floor.
@@ -524,15 +526,34 @@ for (const home of EVERY_HOME) {
   });
 }
 
-describe('I441: the Alakol balconies and the Large one\'s roof garden stop at the drawn edge', () => {
+describe('I441: the Alakol balconies stop at the drawn edge, and the Large one\'s roof garden is walked off', () => {
   it('not at the slab\'s front corner, where you stood on air (Austin 2026-12-25)', () => {
-    for (const [tsid, floor, corner, edge] of [['GHV38BSD7G32CMQ', 'main', 1866, 1979], ['GHV38BSD7G32CMQ', 'top', 1968, 2055], ['GHV3O6D3AG32NTH', 'main', 1750, 1852]]) {
+    for (const [tsid, floor, corner, edge] of [['GHV38BSD7G32CMQ', 'main', 1866, 1979], ['GHV3O6D3AG32NTH', 'main', 1750, 1852]]) {
       const home = modelHome(tsid);
       const layout = readLayout(home);
       const pts = layout.floors[floor];
       const x = pts[0][0] + 200;
       const w = walker(read(tsid), layout).walk(x, floorAt(pts, x), -1);
       assert.ok(w.x > edge + FOOT && w.x < edge + 60 && w.x > corner + 80, `${home.label} ${floor}: stopped at ${w.x}`);
+    }
+  });
+
+  it('the roof garden: walk on, over the painted rim and down to the yard, no jump and never on air (Austin 2026-12-28)', () => {
+    for (const tsid of ['GHV38BSD7G32CMQ', 'GHV3O6D3AG32NTH', 'GIF1737DK0526F5', 'GIFCH1JF8K42GUU']) {
+      const layout = readLayout(modelHome(tsid));
+      if (!layout.ledges?.roof_rim) continue;
+      const street = read(tsid);
+      const rim = layout.ledges.roof_rim;
+      const top = layout.floors.top;
+      assert.ok(Math.abs(floorAt(rim, top[0][0]) - top[0][1]) < 1, 'the floor ends where it meets the rim');
+      const step = walker(street, layout);
+      const seen = [];
+      const off = step.drive(top[0][0] + 200, top[0][1], () => ({ dir: -1 }), 900, (b) => { seen.push([b.x, b.y, step.floorOf(b), b.onGround]); return step.floorOf(b) === 'yard'; });
+      assert.ok(off.done, `stopped at ${off.x}, ${off.y}`);
+      for (const [x, y, on, ground] of seen) if (ground && on !== 'yard') assert.ok(x >= rim[0][0] - LEDGE_END - 1, `stood on air at ${x}, ${y}`);
+      assert.ok(seen.some(([, , on]) => on === 'ledge roof_rim'), 'over the rim');
+      const back = step.drive(rim[0][0] + 20, floorAt(rim, rim[0][0] + 20), () => ({ dir: 1 }), 900, (b) => b.x > top[0][0] + 250);
+      assert.ok(back.done, `could not walk back in: ${back.x}, ${back.y}`);
     }
   });
 });
