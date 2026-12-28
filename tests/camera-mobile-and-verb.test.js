@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import { SNAP_COPY, snapEmptyCopy } from '../public/js/snaps.js?v=6b6ed85c';
+import { SNAP_COPY, snapEmptyCopy } from '../public/js/snaps.js?v=13123904';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=mobile-cam-verb';
 import {
   CAMERA_MENU_ID,

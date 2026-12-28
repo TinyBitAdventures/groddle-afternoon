@@ -140,8 +140,8 @@ import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, giveLove, loveWindow, nextW
 import { createRookWavesView } from '../rook-waves-view.js?v=c3df96a3';
 import { EMOTIONAL_BEAR_ITEM_ID, emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=7cee7c47';
-import { migrateClassValue } from '../tools.js?v=c61f1c2c';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=75d25c81';
+import { migrateClassValue } from '../tools.js?v=bac66cf8';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=2406809c';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';

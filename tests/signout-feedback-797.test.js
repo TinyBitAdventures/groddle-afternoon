@@ -17,7 +17,7 @@ import {
   SWITCH_COPY,
   settleWithin,
   showLeavingCard,
-} from '../public/js/features/account-backup-feature.js?v=4df80073';
+} from '../public/js/features/account-backup-feature.js?v=860e5b04';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');

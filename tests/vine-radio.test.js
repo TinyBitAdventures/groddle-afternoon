@@ -52,7 +52,7 @@ import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437d
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
 import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b5537ae4';
 import { createQuestState } from '../public/js/quests.js?v=f0cd0122';
-import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=8aac5cbe';
+import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=6e557e6f';
 import {
   createCultivationState,
   fixtureRx,
@@ -63,11 +63,11 @@ import {
   putOutRadio,
   radioState,
   setRadioState,
-} from '../public/js/home-cultivation.js?v=48bdaa98';
+} from '../public/js/home-cultivation.js?v=5c5a9d3a';
 import { MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, RADIO_USUAL_DX, fixtureFits, fixtureText, radioOut } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=7d659214';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=26dc6d4a';
-import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=a44aa122';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=df26c8e7';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=a274bc5b';
+import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=a6c63bd6';
 import { page } from './social-fake-dom.js';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=b0793a8f';
 
@@ -441,8 +441,8 @@ describe('9. Choose music opens, a 2012 window in Classic', () => {
 
   it('Classic dresses it as its windows; it is a side sheet beside the world (walking still works)', () => {
     const classic = read('public/css/classic.css');
-    assert.match(classic, /#projects-panel, #vine-radio-panel\) > \.side-card/);
-    assert.match(classic, /#projects-panel, #vine-radio-panel, #map-panel, #make-panel\) :is\(\.side-head, \.map-head, \.ui-sheet-head\) \.verb-menu-x \{/);
+    assert.match(classic, /#projects-panel, #vine-radio-panel, #repair-panel\) > \.side-card/);
+    assert.match(classic, /#projects-panel, #vine-radio-panel, #repair-panel, #map-panel, #make-panel\) :is\(\.side-head, \.map-head, \.ui-sheet-head\) \.verb-menu-x \{/);
     assert.ok(SIDE_SHEET_IDS.includes(RADIO_PANEL_ID));
   });
 });

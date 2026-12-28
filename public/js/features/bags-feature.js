@@ -153,7 +153,7 @@ import {
   ringPutOn,
   ringTakeOut,
 } from '../pack-slots.js?v=1e02af52';
-import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=c61f1c2c';
+import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=bac66cf8';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=7b298e6d';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';

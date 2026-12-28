@@ -32,20 +32,20 @@ import {
   toolCopies,
   toolWornBaseCost,
   useToolCondition,
-} from '../public/js/tools.js?v=c61f1c2c';
+} from '../public/js/tools.js?v=bac66cf8';
 import { ITEM_CATALOG, addItem, createInventory, ensureItem, isToolItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=3d915b3f';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=6ecdd46d';
 import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=1e02af52';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=1a3ed400';
-import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=d6bd4361';
-import { ensureResourceItems } from '../public/js/resource-nodes.js?v=ef94f5e9';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=808cdb37';
+import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=2d60a012';
+import { ensureResourceItems } from '../public/js/resource-nodes.js?v=fa5e92fe';
 import {
   fireflyJarCounts,
   fireflyJarInUse,
   resourceNodesFeature,
   setFireflyJar,
-} from '../public/js/features/resource-nodes-feature.js?v=b9950aaa';
-import { toolBreakEvents } from '../public/js/quest-offers.js?v=8aac5cbe';
+} from '../public/js/features/resource-nodes-feature.js?v=a317808b';
+import { toolBreakEvents } from '../public/js/quest-offers.js?v=6e557e6f';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');
@@ -322,6 +322,6 @@ describe('a repair refused for energy says why, with the numbers', () => {
     assert.equal(repairToolCondition(tools, 'fancy_pick', pc, { learned: ['tinkering_1'], hasTinkertool: true }).msg, 'You need a Tinkertool to repair this.');
     const game = read('game.js');
     assert.match(game, /\? repairEnergyRefusal\(repairQuote, pc\)/);
-    assert.match(game, /toast\(repairEnergyRefusal\(quote, pc\), 4200\);/);
+    assert.match(game, /toast\(out\.msg \|\| \{[\s\S]{0,400}out\.reason === 'energy' \? 4200 : undefined\);/);
   });
 });

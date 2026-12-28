@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { ACTION_DURATION_MS, DEFAULT_ACTION_MS, DEFAULT_VERBS, INSTANT_VERBS, WAY_AGAIN_MS, WAY_VERBS, actionDurationFor, isWayVerb, wayMustWait } from '../public/js/action-timing.js?v=5c229d53';
+import { ACTION_DURATION_MS, DEFAULT_ACTION_MS, DEFAULT_VERBS, INSTANT_VERBS, WAY_AGAIN_MS, WAY_VERBS, actionDurationFor, isWayVerb, wayMustWait } from '../public/js/action-timing.js?v=e186831a';
 import { worldVerbs } from './world-verb-scan.js';
 
 const PUB = join(import.meta.dirname, '../public');
@@ -36,7 +36,8 @@ const ELSEWHERE = new Map(Object.entries({
 }));
 /** Rows whose id is another row's (`id: verb.id`): that row is in the scan by its own name. */
 // js/model-home-rooms.js: a room's id and label, no verb.
-const COPIED = new Set(['content.js', 'js/model-home-rooms.js', 'js/features/patches-feature.js', 'js/features/feast-day-feature.js']);
+// animal-husbandry-feature.js (#1986): a ground baby's own verb, named in BABY_ANIMALS as its pack row is.
+const COPIED = new Set(['content.js', 'js/features/animal-husbandry-feature.js', 'js/model-home-rooms.js', 'js/features/patches-feature.js', 'js/features/feast-day-feature.js']);
 
 const STORAGE = new Set(['js/home-storage.js', 'js/features/home-storage-feature.js']);
 const listed = (id) => {

@@ -23,7 +23,7 @@
  * Plops are not told apart: what a Plop holds is not known until it is examined (plop.js 219-240),
  * so the picker never shows it; Give still sends the Plop's seeds along as a drop does (G605).
  */
-import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leavingToolWear, pickToolCopies, receiveToolCopy, takeToolCopy, toolCopies } from './tools.js?v=c61f1c2c';
+import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leavingToolWear, pickToolCopies, receiveToolCopy, takeToolCopy, toolCopies } from './tools.js?v=bac66cf8';
 import { scriptFromTag, scriptLabel } from './teleportation.js?v=d900b5cc';
 import { favorGiantName } from './potions.js?v=67a0c80a';
 import { noteTitleOf, poleLookText } from './copy-tags.js?v=4037894c';

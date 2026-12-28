@@ -4095,7 +4095,7 @@ button.play-context-head:focus-visible {
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--c-orange-69), var(--c-lime-68));
-  animation: tool-repair-progress var(--tool-repair-ms) linear forwards;
+  animation: tool-repair-progress var(--tool-repair-ms) linear var(--tool-repair-gone, 0ms) forwards;
 }
 @keyframes tool-repair-progress {
   from { width: 0; }
@@ -15167,6 +15167,50 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 :root.touch-phone #vine-radio-panel .vr-foot { flex-wrap: nowrap; }
 :root.touch-phone #vine-radio-panel .vr-foot button { min-height: 3rem; }
 :root.touch-phone #vine-radio-panel .vr-foot .vr-play { flex: 1 1 auto; }
+/* #1955 the Repair window (ours; js/ui/repair-window.js): the worn tools, a side sheet as Buffs is (a sheet up from the
+   foot on a phone, a 2012 window in Classic: css/classic.css). */
+#repair-panel .rp-lead { margin: 0 0 var(--space-2); color: var(--text-muted); font-size: var(--fs-s); }
+#repair-panel .rp-list { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+#repair-panel .rp-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface-raised); }
+#repair-panel .rp-row[data-mode="going"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+#repair-panel .rp-row > img { width: 40px; height: 40px; object-fit: contain; }
+#repair-panel .rp-text { min-width: 0; }
+#repair-panel .rp-line { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+#repair-panel .rp-name { flex: 0 0 auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-m); font-weight: var(--fw-heavy); }
+#repair-panel .rp-where { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--fs-s); }
+#repair-panel .rp-where.is-broken { color: var(--status-danger); font-weight: var(--fw-heavy); }
+#repair-panel .rp-wear { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
+#repair-panel .rp-bar { flex: 1 1 auto; height: 7px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+#repair-panel .rp-bar i { display: block; height: 100%; min-width: 3px; border-radius: inherit; background: var(--rp-tone, var(--status-good)); }
+#repair-panel .rp-row[data-tone="mid"] { --rp-tone: var(--c-gold-73b); }
+#repair-panel .rp-row[data-tone="low"] { --rp-tone: var(--c-gold-77c); }
+#repair-panel .rp-row[data-tone="bad"] { --rp-tone: var(--status-danger); }
+#repair-panel .rp-meter { flex: none; min-width: 3.4em; text-align: right; color: var(--text-muted); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+#repair-panel .rp-go { display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; min-width: 84px; min-height: 40px; padding: var(--space-1) var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--text); font: var(--fw-heavy) var(--fs-s)/var(--lh-tight) var(--font-ui); cursor: pointer; }
+#repair-panel .rp-go small { color: var(--text-muted); font-size: var(--fs-xs); font-weight: var(--fw-regular); white-space: nowrap; }
+#repair-panel .rp-go small:empty { display: none; }
+#repair-panel .rp-go:hover:not([aria-disabled="true"]) { background: var(--surface-parchment); }
+#repair-panel .rp-go[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+#repair-panel .rp-foot { flex: none; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); }
+#repair-panel .rp-foot[hidden] { display: none; }
+#repair-panel .rp-said { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--text-muted); font-size: var(--fs-s); line-height: var(--lh-snug); }
+#repair-panel .rp-all { flex: none; min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-text); font: var(--fw-heavy) var(--fs-s)/var(--lh-tight) var(--font-ui); cursor: pointer; }
+#repair-panel .rp-all[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+#repair-panel :is(.rp-go, .rp-all):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:root.touch-phone #repair-panel :is(.rp-go, .rp-all) { min-height: 44px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  :root.touch-phone[data-ui="modern"] #game-root #repair-panel > .ui-sheet-card > .rp-foot { grid-row: 5; padding-block: var(--space-1); }
+}
+/* Its button, at the end of the pack row. */
+.repair-btn { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; cursor: pointer; }
+.repair-btn[hidden] { display: none; }
+.repair-btn img { width: 26px; height: 26px; object-fit: contain; }
+.repair-btn:hover { background: var(--surface-parchment); }
+.repair-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.repair-btn.is-busy { background: var(--accent-soft); }
+.repair-btn b { position: absolute; top: 0; right: 0; min-width: 15px; padding: 0 3px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--status-danger); color: var(--text-inverse); font: 800 var(--fs-2xs)/15px var(--font-ui); text-align: center; }
+.repair-btn b:empty { display: none; }
+:root.touch-phone #game-root #pack-bar:not([data-hb-dock]) .repair-btn { width: 30px; height: 30px; }
 /* #782 the House Radio (ours; js/house-radio.js, features/vine-radio-feature.js): its Buy row in the Vine Radio's Choose
    music (a raised tile, the top bar's currant coin, the sheet's accent button), and its own sheet (where it plays, the
    Radio on switch, Same as my street radio or Its own music). Classic draws the row as a plain line (css/classic.css). */

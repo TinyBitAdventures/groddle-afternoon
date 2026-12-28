@@ -16,9 +16,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { DROP_THROUGH, dropPoint, dropTargetIds, registerDropTarget, resolveDrop, currentDrag, beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=ce058a0e';
 import { dropPage, fakeSlot, touchDrop, mouseDrop } from './drop-fake.js';
-import { worldDropFeature } from '../public/js/features/world-drop-feature.js?v=19937b2c';
-import { gardenGuanoFeature } from '../public/js/features/garden-guano-feature.js?v=61893583';
-import { createGarden } from '../public/js/garden.js?v=81fc8a27';
+import { worldDropFeature } from '../public/js/features/world-drop-feature.js?v=3dc32cb8';
+import { gardenGuanoFeature } from '../public/js/features/garden-guano-feature.js?v=314483ee';
+import { createGarden } from '../public/js/garden.js?v=c5695bb1';
 
 const root = join(import.meta.dirname, '..', 'public');
 const read = (f) => readFileSync(join(root, f), 'utf8');
@@ -50,6 +50,7 @@ describe('one registry (R9, G967)', () => {
     const bad = [];
     for (const f of sources()) {
       if (f === 'js/drop-targets.js' || f.startsWith('guide/')) continue; // the Guide's recorded screens (its own pages, no pack)
+      if (f === 'js/held-keys.js') continue; // #1983: lets go of the held keys when any drag starts; it takes no stack
       const src = read(f);
       const lines = src.split('\n');
       lines.forEach((line, i) => {

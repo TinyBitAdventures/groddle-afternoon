@@ -24,12 +24,12 @@ import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b5537ae4';
 import { worldVerbAchievementCounters } from '../public/js/achievements.js?v=61a92f75';
-import { createAnimalState, resetAnimalDay } from '../public/js/animals.js?v=7cae9057';
+import { createAnimalState, resetAnimalDay } from '../public/js/animals.js?v=f97a53a0';
 import { createQuestState } from '../public/js/quests.js?v=f0cd0122';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=8aac5cbe';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=6e557e6f';
 import { applyBuff, createBuffState } from '../public/js/buffs.js?v=4bcfed55';
 import { BUFF_ICONS, QUEST_TIMER_BUFFS } from '../public/js/buff-triggers.js?v=161df41b';
-import { EMERGENCY_RETRY_MS } from '../public/js/features/quest-offers-feature.js?v=ead83f59';
+import { EMERGENCY_RETRY_MS } from '../public/js/features/quest-offers-feature.js?v=54d66455';
 import { QUOIN_CLASSES, quoinClassAmount, quoinRespawnMs } from '../public/js/quoins.js?v=42ba405b';
 import { COIN_BACK_MS, COIN_CLASS, COIN_TYPE, room as rainbowRoom } from '../public/js/quest-rooms/rainbow-run.js?v=d4e462b8';
 

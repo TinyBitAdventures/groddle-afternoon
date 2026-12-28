@@ -34,7 +34,7 @@
  * all room lights, no halos, no flicker.
  */
 
-import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from './home-night-lights-data.js?v=1d43bfd4';
+import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from './home-night-lights-data.js?v=51ab084f';
 import { isLoaded, textureFromUrl } from './textures.js?v=fd83a729';
 
 export const HOME_NIGHT_STORAGE_KEY = 'groddle.homeNight';
@@ -256,6 +256,7 @@ const CLASS_RADIUS = Object.freeze({
   furniture_tablelamp: 215,
   library_furniture_lamp: 245,
   furniture_tabledeco: 165,
+  furniture_roomdeco: 165, // the Lab's Fire Egg, as big as the Firebog Fire Bowl
 });
 /** How far below its source a light's pool sits, as a share of its radius (lamps light down). */
 const CLASS_DROP = Object.freeze({ furniture_ceilinglamp: 0.3, furniture_walllamp: 0.12, furniture_largewindow: 0.35, furniture_smallwindow: 0.35 });

@@ -72,11 +72,11 @@
  * treeGuilt, treeDeaths, treePoisonAutoplay.
  */
 
-import { copyFromLedger, keepsCopies } from '../copy-charges.js?v=7cee7c47';
-import { migrateClassValue } from '../tools.js?v=c61f1c2c';
+import { copyFromLedger, keepsCopies } from '../copy-charges.js?v=75d25c81';
+import { migrateClassValue } from '../tools.js?v=bac66cf8';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=f2b875a0';
 import { moodMax, topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { plantChoices } from '../patches.js?v=b88eef1d';
+import { plantChoices } from '../patches.js?v=83f36ba5';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=2406809c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03d26d11';
@@ -105,8 +105,8 @@ import {
   quoteAntidoteVerb,
   quotePoisonVerb,
   treeDeathOutcome,
-} from '../tree-poison.js?v=8dee2f4a';
-import { patchesFeature } from './patches-feature.js?v=46e89e26';
+} from '../tree-poison.js?v=14b552e1';
+import { patchesFeature } from './patches-feature.js?v=5c7caa60';
 
 export const TREE_DEATH_FEATURE_ID = 'tree-death';
 const VERB_PREFIX = 'treepoison:';

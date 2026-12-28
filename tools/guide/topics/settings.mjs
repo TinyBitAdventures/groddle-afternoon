@@ -110,7 +110,7 @@ export default {
       p: ['When you play online there is a fourth tab, **Account**.'],
       list: [
         '**Appear offline**: nobody sees you on any online list, buddies included. Players on the same street still see you.',
-        '**Email, password and name**: change any of them.',
+        '**Profile bio, name, email and password**: write what other players read on your profile page, or change any of the rest.',
         '**Switch character** saves, then lets you pick another of yours.',
         '**Sign out** saves, then takes you back to the sign-in page.',
       ],

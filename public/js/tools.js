@@ -1039,6 +1039,41 @@ function repairDurationMs(seconds) {
 }
 
 /**
+ * One second of a repair (tinkertool.js onTick 405-455), on plain numbers: `s` holds the energy `e`, the two-tick
+ * `cost`, the tool's points `have` of `cap`, the rank's `perTick`, the points left in the Tinkertool doing it
+ * (`tink`; `self`: the tool is that Tinkertool) and what the repair has come to (`t`, `ticks`, `spent`, `broke`).
+ * Returns { used (the Tinkertool wore a point), paid (energy), end }.
+ */
+function repairTick(s) {
+  let missing = null;
+  let used = false;
+  let paid = 0;
+  s.t += 1;
+  if (s.e > s.cost) {
+    s.have = Math.min(s.cap, s.have + s.perTick);
+    missing = s.cap - s.have;
+    // this.use(): one point, if the Tinkertool has one (tool_base use 583-600).
+    if (s.self && s.have >= 1) {
+      s.have -= 1;
+      used = true;
+      if (s.have <= 0) s.broke = true;
+    } else if (!s.self && s.tink >= 1) {
+      s.tink -= 1;
+      used = true;
+      if (s.tink <= 0) s.broke = true;
+    }
+    if (used) s.ticks += 1;
+  }
+  if (s.t % 2 === 1) {
+    if (s.e <= s.cost) return { used, paid, end: true };
+    s.e -= s.cost;
+    s.spent += s.cost;
+    paid = s.cost;
+  }
+  return { used, paid, end: missing === 0 || s.e <= s.cost || (s.self ? s.have : s.tink) < 1 };
+}
+
+/**
  * PURE: how far a repair gets (tinkertool.js onTick 405-455). Each one-second tick, while energy is
  * above the two-tick cost, repairs the rank's points and wears the Tinkertool doing it one point
  * (this.use()); every other tick pays that cost; the repair ends when energy is at or under it,
@@ -1053,46 +1088,25 @@ function repairDurationMs(seconds) {
 export function toolRepairPlan(quote, energy, opts = {}) {
   if (!quote?.ok) return { ok: false, reason: quote?.reason || 'quote', points: 0, energy: 0, ticks: 0, full: false };
   const cost = Math.max(1, Number(quote.energyPerTwoTicks) || 1);
-  let e = Math.max(0, Number(energy) || 0);
+  const e = Math.max(0, Number(energy) || 0);
   if (e <= cost + 1) return { ok: false, reason: 'energy', points: 0, energy: 0, ticks: 0, full: false };
-  const perTick = quote.tinkering.repairPerSecond;
   const cap = Number(quote.condition.capacity) || 0;
   const start = Math.max(0, Number(quote.condition.remaining) || 0);
-  const self = opts.self === true;
-  let tink = Number.isFinite(Number(opts.tinkertool)) ? Math.max(0, Number(opts.tinkertool)) : Infinity;
-  let have = start;
-  let spent = 0;
-  let ticks = 0;
-  let broke = false;
-  for (let t = 1; t <= 10000; t += 1) {
-    let missing = null;
-    if (e > cost) {
-      have = Math.min(cap, have + perTick);
-      missing = cap - have;
-      // this.use(): one point, if the Tinkertool has one (tool_base use 583-600).
-      if (self) {
-        if (have >= 1) {
-          have -= 1;
-          ticks += 1;
-          if (have <= 0) broke = true;
-        }
-      } else if (tink >= 1) {
-        tink -= 1;
-        ticks += 1;
-        if (tink <= 0) broke = true;
-      }
-    }
-    if (t % 2 === 1) {
-      if (e <= cost) break;
-      e -= cost;
-      spent += cost;
-    }
-    if (missing === 0) break;
-    if (e <= cost) break;
-    if ((self ? have : tink) < 1) break;
-  }
-  const points = have - start;
-  return { ok: true, points, energy: spent, ticks, full: have >= cap, broke, durationMs: repairDurationMs(ticks) };
+  const s = {
+    e,
+    cost,
+    cap,
+    have: start,
+    perTick: quote.tinkering.repairPerSecond,
+    self: opts.self === true,
+    tink: Number.isFinite(Number(opts.tinkertool)) ? Math.max(0, Number(opts.tinkertool)) : Infinity,
+    t: 0,
+    ticks: 0,
+    spent: 0,
+    broke: false,
+  };
+  while (s.t < 10000 && !repairTick(s).end);
+  return { ok: true, points: s.have - start, energy: s.spent, ticks: s.ticks, full: s.have >= cap, broke: s.broke, durationMs: repairDurationMs(s.ticks) };
 }
 
 /**
@@ -1131,10 +1145,12 @@ export function mostWornToolCopy(state, classTsid) {
 }
 
 /**
- * Commit a repair (tinkertool.js startRepair, onTick, endRepair), as far as the energy and the
- * Tinkertool doing it go. Inventory presence is supplied by the caller (opts.hasTinkertool).
+ * Start a repair (tinkertool.js startRepair): { ok, quote, plan, run }, or refused with why. Nothing is spent yet:
+ * tickToolRepair does one second of it and finishToolRepair says how it ended, so it can be stopped between any
+ * two ticks and keeps what it fixed, as Glitch's did (onTick 405-455). Inventory presence is supplied by the
+ * caller (opts.hasTinkertool).
  */
-export function repairToolCondition(state, classTsid, pc, opts = {}) {
+export function startToolRepair(state, classTsid, pc, opts = {}) {
   const quote = quoteToolRepair(state, classTsid, opts.learned || [], opts);
   if (!quote.ok) return quote;
   const self = classTsid === 'tinkertool' && !repairsOther(classTsid, quote.condition.copy, opts);
@@ -1148,52 +1164,124 @@ export function repairToolCondition(state, classTsid, pc, opts = {}) {
   if (!plan.ok) {
     return { ok: false, reason: 'energy', quote, msg: repairEnergyRefusal(quote, pc) };
   }
-  const target = ensureToolCondition(state, classTsid);
+  const run = {
+    classTsid,
+    quote,
+    plan,
+    self,
+    tool: { copy: quote.condition.copy, points: quote.condition.remaining, held: toolCopies(state, classTsid).length },
+    tinker: self ? null : { copy: tinker.copy, points: tinker.points, held: toolCopies(state, 'tinkertool').length },
+    mood: repairGivesMood(opts.upgrades || pc?.imaginationUpgrades),
+    s: {
+      e: 0,
+      cost: Math.max(1, Number(quote.energyPerTwoTicks) || 1),
+      cap: quote.condition.capacity,
+      have: quote.condition.remaining,
+      perTick: quote.tinkering.repairPerSecond,
+      self,
+      tink: self ? 0 : tinker.points,
+      t: 0,
+      ticks: 0,
+      spent: 0,
+      broke: false,
+    },
+    energyUsed: 0,
+    moodGained: 0,
+    tinkertoolUse: null,
+    done: false,
+  };
+  return { ok: true, quote, plan, run };
+}
+
+/**
+ * The copy a repair works on, wherever the pack has it now: its slot may change place while the repair runs. Two of a
+ * class with the same wear are the same to us; one that wore meanwhile keeps its place. -1: it left the pack.
+ */
+export function findRepairCopy(copies, at) {
+  if (copies[at.copy] === at.points) return at.copy;
+  const i = copies.indexOf(at.points);
+  if (i >= 0) return i;
+  return copies.length === at.held && at.copy < copies.length ? at.copy : -1;
+}
+
+/** One second of a started repair (tinkertool.js onTick): the wear, the energy and the mood as they are now. False once it is over. */
+export function tickToolRepair(state, run, pc) {
+  if (!run || run.done) return false;
+  const row = ensureToolCondition(state, run.classTsid);
+  const at = findRepairCopy(row.copies, run.tool);
+  let by = -1;
+  if (run.tinker) {
+    const copies = ensureToolCondition(state, 'tinkertool').copies;
+    by = findRepairCopy(copies, run.tinker);
+    if (by >= 0 && copies[by] < 1) by = -1;
+    if (by >= 0) run.s.tink = copies[by];
+  }
+  if (at < 0 || (run.tinker && by < 0)) {
+    run.done = true;
+    return false;
+  }
+  run.s.e = Math.max(0, Number(pc?.energy) || 0);
+  run.s.have = row.copies[at];
+  const { used, paid, end } = repairTick(run.s);
+  row.copies[at] = run.s.have;
+  run.tool = { copy: at, points: run.s.have, held: row.copies.length };
   // tinkertool.js 435: each tick is metabolics_lose_energy; 368 reports what was used.
-  const energyUsed = loseEnergy(pc, plan.energy);
+  if (paid) run.energyUsed += loseEnergy(pc, paid);
+  if (used && run.self) {
+    // Its own wear is in `have` already (it rose and wore in the same tick).
+    row.uses = (row.uses || 0) + 1;
+    state.totalUses = (state.totalUses || 0) + 1;
+    if (run.s.broke) state.totalBreaks = (state.totalBreaks || 0) + 1;
+    run.tinkertoolUse = { ok: true, classTsid: run.classTsid, copy: at, wear: run.s.ticks, remaining: run.s.have, broke: run.s.broke, msg: run.s.broke ? 'Ooops! You done broke your Tinkertool.' : '' };
+  }
+  settleRow(row, TOOL_CONDITION_CATALOG[run.classTsid]);
+  if (used && !run.self) {
+    run.tinkertoolUse = { ...useToolCondition(state, 'tinkertool', 1, { copy: by }), wear: run.s.ticks };
+    run.tinker = { copy: by, points: run.tinkertoolUse.remaining, held: ensureToolCondition(state, 'tinkertool').copies.length };
+  }
+  // Tink Happy Thoughts (tinkertool.js:419): each repair tick adds mood equal to that tick's Tinkertool wear.
+  // metabolics_add_mood: nothing while dead (inc_metabolics.js 79-86).
+  if (used && run.mood && pc) run.moodGained += gainMetabolic(pc, 'mood', 1);
+  run.done = end;
+  return !end;
+}
+
+/** A repair over, whole or stopped part way (tinkertool.js endRepair): its counters, and what to say. */
+export function finishToolRepair(state, run) {
+  run.done = true;
+  const { quote, s } = run;
   const capacity = quote.condition.capacity;
-  const after = Math.max(0, Math.min(capacity, quote.condition.remaining + plan.points));
-  target.copies[quote.condition.copy] = after;
-  const full = after >= capacity;
+  const full = s.have >= capacity;
+  const row = ensureToolCondition(state, run.classTsid);
   // tinkertool.js endRepair 346-364: the badge and quest counters count a finished repair only.
   if (full) {
-    target.repairs = (target.repairs || 0) + 1;
+    row.repairs = (row.repairs || 0) + 1;
     state.totalRepairs = (state.totalRepairs || 0) + 1;
-  }
-  settleRow(target, TOOL_CONDITION_CATALOG[classTsid]);
-  let tinkertoolUse = null;
-  if (self) {
-    // Its own wear is in `after` already (it rose and wore in each tick).
-    target.uses = (target.uses || 0) + plan.ticks;
-    state.totalUses = (state.totalUses || 0) + plan.ticks;
-    if (plan.broke) state.totalBreaks = (state.totalBreaks || 0) + 1;
-    tinkertoolUse = { ok: true, classTsid, copy: quote.condition.copy, wear: plan.ticks, remaining: after, broke: plan.broke, msg: plan.broke ? 'Ooops! You done broke your Tinkertool.' : '' };
-  } else if (plan.ticks > 0) {
-    tinkertoolUse = useToolCondition(state, 'tinkertool', plan.ticks, { copy: tinker.copy });
-  }
-  // Tink Happy Thoughts (tinkertool.js:419): each repair tick adds mood equal
-  // to that tick's Tinkertool wear, so the whole repair adds the full wear.
-  let moodGained = 0;
-  // metabolics_add_mood: nothing while dead (inc_metabolics.js 79-86).
-  if (repairGivesMood(opts.upgrades || pc?.imaginationUpgrades) && pc && plan.ticks > 0) {
-    moodGained = gainMetabolic(pc, 'mood', plan.ticks);
   }
   // endRepair 337-348: a tool short of full says how far it got.
   const said = full
     ? `You fixed the ${quote.condition.label} up just perfect.`
-    : `You repaired the ${quote.condition.label} to ${Math.floor((after / capacity) * 100)} percent.`;
+    : `You repaired the ${quote.condition.label} to ${Math.floor((s.have / capacity) * 100)} percent.`;
   // tool_base doBreak: the Tinkertool that broke doing it.
-  const broke = tinkertoolUse?.broke ? ` ${tinkertoolUse.msg}` : '';
+  const broke = run.tinkertoolUse?.broke ? ` ${run.tinkertoolUse.msg}` : '';
   return {
     ok: true,
     full,
     quote,
-    plan,
-    remaining: after,
-    tinkertoolUse,
-    moodGained,
-    msg: `${said} You spent ${energyUsed} energy.${broke}`,
+    plan: { ...run.plan, points: s.have - quote.condition.remaining, energy: s.spent, ticks: s.ticks, full, broke: s.broke },
+    remaining: s.have,
+    tinkertoolUse: run.tinkertoolUse,
+    moodGained: run.moodGained,
+    msg: `${said} You spent ${run.energyUsed} energy.${broke}`,
   };
+}
+
+/** A whole repair at once (tinkertool.js startRepair, onTick, endRepair), as far as the energy and the Tinkertool doing it go. */
+export function repairToolCondition(state, classTsid, pc, opts = {}) {
+  const started = startToolRepair(state, classTsid, pc, opts);
+  if (!started.ok) return started;
+  for (let i = 0; i < 10000 && tickToolRepair(state, started.run, pc); i += 1);
+  return finishToolRepair(state, started.run);
 }
 
 /**

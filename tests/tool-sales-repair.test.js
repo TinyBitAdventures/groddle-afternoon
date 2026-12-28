@@ -18,9 +18,9 @@ import {
   takeToolCopy,
   toolRepairPlan,
   toolWornBaseCost,
-} from '../public/js/tools.js?v=c61f1c2c';
+} from '../public/js/tools.js?v=bac66cf8';
 import { addItem, countItem, createInventory, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
-import { VENDOR_TOOL_ONE, createVendorSellQuote, listSellOffers, vendorSell, vendorSellLine } from '../public/js/vendor.js?v=d6bd4361';
+import { VENDOR_TOOL_ONE, createVendorSellQuote, listSellOffers, vendorSell, vendorSellLine } from '../public/js/vendor.js?v=2d60a012';
 import { createShrineState, donateToShrine, listShrineDonationOptions, quoteShrineDonation } from '../public/js/shrines.js?v=207a38c2';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -121,7 +121,7 @@ describe('repairing as far as the energy goes (tinkertool.js onTick)', () => {
   it('the game counts badges and quests on a finished repair only, and the 15-second flag on any', () => {
     const game = read('game.js');
     assert.match(game, /if \(result\.full\) emitGameEvent\(`tool_repaired:\$\{classTsid\}`\);/);
-    assert.match(game, /const plan = toolRepairPlan\(quote, pc\.energy, \{ self: tinker\.self, tinkertool: tinker\.points \}\);/);
+    assert.match(read('js/tools.js'), /const plan = toolRepairPlan\(quote, pc\?\.energy, \{ self, tinkertool: tinker\.points \}\);/);
   });
 });
 

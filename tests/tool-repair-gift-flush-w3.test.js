@@ -1,6 +1,6 @@
 /**
  * W3 client-side half (Hoe repair / tracked tool Give stale saveStore flush):
- * - Completing a tool repair in `game.js` (`beginToolRepair`) now immediately persists
+ * - Completing (or stopping, #1955) a tool repair in `game.js` (`finishRepair`) now immediately persists
  *   (`savePlayerState()`) and flushes `saveStore` (`saveStore.flush?.()`) instead of waiting
  *   for the 5 s debounce.
  * - Sending a `gift_give` for a tracked-wear tool (or bag/box containing one) in
@@ -29,17 +29,18 @@ globalThis.fetch = async (url) => {
 };
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 
-const { giftsFeature } = await import('../public/js/features/gifts-feature.js?v=3d3379ba');
+const { giftsFeature } = await import('../public/js/features/gifts-feature.js?v=9eba9e2f');
 
 describe('W3: tool repair and tracked-tool gift_give flush saveStore', () => {
-  it('game.js beginToolRepair calls savePlayerState() and saveStore.flush?.() upon repair completion', () => {
-    const start = game.indexOf('function beginToolRepair(');
+  it('game.js finishRepair calls savePlayerState() and saveStore.flush?.() upon repair completion', () => {
+    const start = game.indexOf('function finishRepair(');
     assert.ok(start >= 0);
     const fn = game.slice(start, game.indexOf('function leavingMenuBag(', start));
-    const repairIdx = fn.indexOf('const result = repairToolCondition(');
+    const repairIdx = fn.indexOf('result.plan.ticks');
+    assert.match(game, /ended: \(result, run, \{ stopped \}\) => finishRepair\(run\.classTsid, result, stopped\)/);
     const saveIdx = fn.indexOf('savePlayerState();', repairIdx);
     const flushIdx = fn.indexOf('saveStore.flush?.()', saveIdx);
-    assert.ok(repairIdx >= 0 && saveIdx > repairIdx && flushIdx > saveIdx, 'saves and flushes right after repairToolCondition');
+    assert.ok(repairIdx >= 0 && saveIdx > repairIdx && flushIdx > saveIdx, 'saves and flushes once the repair is over');
   });
 
   it('gifts-feature.js flushes saveStore before sending gift_give for tracked tools without hanging offline', async () => {

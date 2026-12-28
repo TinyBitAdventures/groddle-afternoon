@@ -35,9 +35,9 @@ import {
   writeMemory,
 } from '../public/js/groups.js?v=23d42d02';
 import { createMinnAccount } from '../public/js/minn-account.js?v=7a967366';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=113d5b72';
-import { FEATURES } from '../public/js/features/index.js?v=5db11214';
-import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=8f11ea73';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=ae266678';
+import { FEATURES } from '../public/js/features/index.js?v=788d96ac';
+import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=f74f9f19';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

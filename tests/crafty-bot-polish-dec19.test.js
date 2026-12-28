@@ -24,7 +24,7 @@ import {
 // The hashed URLs the quest modules share their catalog through (as tests/vine-radio.test.js imports them).
 import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b5537ae4';
 import { createQuestState } from '../public/js/quests.js?v=f0cd0122';
-import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=8aac5cbe';
+import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=6e557e6f';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

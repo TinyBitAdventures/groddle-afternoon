@@ -97,6 +97,7 @@ export const HOME_NIGHT_LIGHTS = Object.freeze({
   "furniture_fireplace/721": Object.freeze(["fire", "art", 0.5, 0.74, 0xffc999]),
   "furniture_tabledeco/708": Object.freeze(["fire", "art", 0.5, 0.719, 0xffcaa4]),
   "furniture_tabledeco/358": Object.freeze(["fire", "art", 0.5, 0.486, 0xffbb56]),
+  "furniture_roomdeco/9324": Object.freeze(["fire", "art", 0.5, 0.509, 0xffa93b]),
   "furniture_tabledeco/138": Object.freeze(["fire", "art", 0.5, 0.243, 0xff9648]),
   "furniture_tabledeco/283": Object.freeze(["fire", "art", 0.5, 0.644, 0xff9648]),
   "furniture_tabledeco/423": Object.freeze(["glow", "art", 0.5, 0.375, 0xc8ff7a]),

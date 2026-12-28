@@ -29,8 +29,8 @@ import {
   statusLine,
 } from '../public/js/projects-tracker.js?v=3475891c';
 import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=9537fecb';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=8f11ea73';
-import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=a44aa122';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=f74f9f19';
+import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=a6c63bd6';
 import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=f6366a13';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -463,8 +463,8 @@ describe('Projects panel wiring', () => {
   });
 
   it('Classic draws it as a 2012 window like the Quest Log; Modern styles the cards from tokens', () => {
-    assert.match(classic, /:is\(#skills-panel, #buffs-panel, #achieve-panel, #quest-panel, #projects-panel, #vine-radio-panel, #map-panel, #make-panel\):not\(\[hidden\]\)/);
-    assert.match(classic, /:is\(#skills-panel, #buffs-panel, #achieve-panel, #quest-panel, #projects-panel, #vine-radio-panel\) > \.side-card,/);
+    assert.match(classic, /:is\(#skills-panel, #buffs-panel, #achieve-panel, #quest-panel, #projects-panel, #vine-radio-panel, #repair-panel, #map-panel, #make-panel\):not\(\[hidden\]\)/);
+    assert.match(classic, /:is\(#skills-panel, #buffs-panel, #achieve-panel, #quest-panel, #projects-panel, #vine-radio-panel, #repair-panel\) > \.side-card,/);
     assert.match(classic, /:is\(#quest-panel, #projects-panel, #make-panel\) \.ui-sheet-body/);
     assert.match(classic, /#projects-list \.pj-card \{/);
     assert.match(style, /\[data-ui="modern"\] #projects-list \.pj-card \{/);

@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NOTICE_MIN_W, noRoomBeside } from '../public/js/notify-view.js?v=7a1517b0';
-import { mountPanelShell } from '../public/js/ui/panel-shell.js?v=a44aa122';
+import { mountPanelShell } from '../public/js/ui/panel-shell.js?v=a6c63bd6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const view = readFileSync(join(root, 'public/js/notify-view.js'), 'utf8');

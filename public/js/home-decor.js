@@ -52,7 +52,7 @@
 import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=32b2753f';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=33ce3cea';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, SIDE_WALL_KEEP, SIDE_WALL_SLOPE, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=8aed2009';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, SIDE_WALL_KEEP, SIDE_WALL_SLOPE, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=5d11f865';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=efc6c979';
 import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';
@@ -68,7 +68,7 @@ import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=62601217';
-import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=c61f1c2c';
+import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=bac66cf8';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=2ea13a50';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=650cadb0';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_DECOR } from './refrigerator.js?v=80989f10';
@@ -77,12 +77,12 @@ import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=7b298e6d';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=ad0b5d60';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=6ccc40d5';
 import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, nextFrameOrientation, snapFrameGeometry } from './snap-frame.js?v=6b274150';
-import { bulbLevel, bulbSetting, copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=3211e8ea';
+import { bulbLevel, bulbSetting, copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=54591cab';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=a66888d7';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=a7728a7d';
-import { bogBuiltInShelves, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=92d31b5d';
-import { MODEL_PLACE, bogStyleOf, isModelDecor, modelPodX, roomPodsFor } from './room-pods.js?v=157ff50e';
+import { bogBuiltInShelves, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=7f3a8f71';
+import { MODEL_PLACE, bogStyleOf, isModelDecor, modelPodX, roomPodsFor } from './room-pods.js?v=ec8d30d1';
 import { ESTATE_CLOSET_CLASS, ESTATE_CLOSET_DECOR, ESTATE_CLOSET_TEXT, isEstateCloset, keepEstateCloset } from './estate-closet.js?v=40b5418f';
 import { cleanModelLayout, modelHomeOf } from './model-home-rooms.js?v=7623dd93';
 import { decoBase, spotNearest, spotUnder, standOn, topDrop, topFaces, wallShelfFace } from './table-tops.js?v=fb1f3f88';
@@ -1793,6 +1793,7 @@ export function normalizeLayouts(raw) {
       const tilt = cleanTilt(v.tilt);
       if (tilt) row.tilt = tilt;
       if (v.fg === true) row.fg = true;
+      if (cleanOver(v.over)) row.over = v.over;
       rows[id] = row;
     }
     out.push({ name: cleanLayoutName(slot.name) || `Layout ${i + 1}`, rows });
@@ -1818,6 +1819,8 @@ function normalizePlaced(row) {
   if (row?.builtInShelf === true && out.slot === 'floor' && !out.on) out.builtInShelf = true;
   // G1136: the plat a floor piece stands on (fitPlacements puts it there, or on the nearest plat).
   if (out.slot === 'floor' && !out.on && !out.builtInShelf && standingSets(classTsid).includes(row?.plat)) out.plat = row.plat;
+  // #1984: a wall piece drawn over the floor furniture it hangs across (restackFurniture).
+  if (out.slot === 'wall' && cleanOver(row?.over)) out.over = row.over;
   // Nudgery III (ours, js/home-steward.js): a small decoration's lean.
   const tilt = cleanTilt(row?.tilt);
   if (tilt) out.tilt = tilt;
@@ -2052,6 +2055,8 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
       if (fixtures) out.bogFixtures = fixtures;
     }
   }
+  // #1989: where the owner stood the Tower's guestbook (js/tower-guestbook.js); none: it finds its own spot.
+  if (out.layout === 'tower' && Number.isFinite(seed?.guestbook?.x)) out.guestbook = { x: Math.round(Math.max(0, Math.min(TOWER_ROOM.width, seed.guestbook.x))) };
   // #1356 (I500): "Quiet finished decor" hides hover highlights & accidental prompts on purely decorative pieces outside Decorate mode.
   if (seed?.quietDecor === true) out.quietDecor = true;
   if (!place && out.layout === 'house' && (seed?.frameStyle === 'andra' || seed?.frameStyle === 'firebog')) {
@@ -3246,11 +3251,57 @@ export function toggleSnapFrameOrientation(state, id, next = null, opts = null) 
   return { ok: true, item, orientation: target };
 }
 
-/** Bring a piece in front of everything else (or behind, with `back`). */
+/**
+ * #1984 (ours): the holders a wall piece may draw in instead of its own (`over` on the row), so In front
+ * puts a wall lamp over the cabinet it hangs across. Glitch drew every wall piece in WALL_FURN, under all
+ * the floor furniture, whatever its z. Never `front`: it stays behind the players.
+ */
+export const WALL_OVER_HOLDERS = Object.freeze(['rug', 'bookshelf', 'chair']);
+
+/** A row's `over`, or '' for none. */
+export function cleanOver(value) {
+  return WALL_OVER_HOLDERS.includes(value) ? value : '';
+}
+
+/** PURE (#1984): the nearest holder of a piece that wall piece `item` hangs across, or '' when it crosses none. */
+function wallOverFor(state, item) {
+  const byId = new Map(state.placed.map((row) => [row.id, row]));
+  const hostOf = (row) => {
+    let cur = row;
+    for (let n = 0; cur?.on && byId.has(cur.on) && n < 32; n += 1) cur = byId.get(cur.on);
+    return cur;
+  };
+  const box = (row) => {
+    const { w, h } = furnitureSize(row.classTsid, row.upgradeId, row);
+    return { l: row.x - w / 2, r: row.x + w / 2, t: row.y - h, b: row.y };
+  };
+  const a = box(item);
+  let best = -1;
+  for (const row of state.placed) {
+    if (row.id === item.id || isYardPiece(row)) continue;
+    const host = hostOf(row);
+    if (host.slot === 'wall') continue;
+    const at = WALL_OVER_HOLDERS.indexOf(furnitureHolderOf(host));
+    if (at <= best) continue;
+    const b = box(row);
+    if (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) best = at;
+  }
+  return best >= 0 ? WALL_OVER_HOLDERS[best] : '';
+}
+
+/**
+ * Bring a piece in front of everything else (or behind, with `back`). #1984: a wall piece brought in
+ * front draws over the floor pieces it hangs across too (`over`); Behind puts it back on the wall.
+ */
 export function restackFurniture(state, id, back = false) {
   const item = itemById(state, id);
   if (!item) return { ok: false, reason: 'missing' };
   if (isEstateCloset(item)) return { ok: false, reason: 'built_in', msg: ESTATE_CLOSET_TEXT.fixed };
+  if (item.slot === 'wall') {
+    const over = back ? '' : wallOverFor(state, item);
+    if (over) item.over = over;
+    else delete item.over;
+  }
   const zs = state.placed.map((row) => row.z);
   item.z = back ? Math.min(...zs) - 1 : Math.max(...zs) + 1;
   return { ok: true, item };
@@ -3725,7 +3776,7 @@ export const FURNITURE_HOLDERS = Object.freeze(['chassis', 'wall', 'rug', 'books
 export function furnitureHolderOf(item) {
   if (!item) return 'chair';
   if (item.slot === 'ceiling') return 'front';
-  if (item.slot === 'wall') return 'wall';
+  if (item.slot === 'wall') return cleanOver(item.over) || 'wall';
   if (item.slot === 'rug') return 'rug';
   if (item.classTsid === 'furniture_door') return 'chassis';
   if (item.fg === true && canForegroundFurniture(item)) return 'front';

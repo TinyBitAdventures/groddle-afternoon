@@ -10,10 +10,10 @@ import './js/qa-roofs.js?v=88ff3300';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=ee5132e9';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d17e72fb';
+import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=0ce96aed';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5db11214';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=788d96ac';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c82f2d87';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -35,7 +35,7 @@ import {
   wayMustWait,
   advanceTimedAction,
   cancelTimedAction,
-} from './js/action-timing.js?v=5c229d53';
+} from './js/action-timing.js?v=e186831a';
 import { createWordProgressView, wordAnchor, heldActionDelta, MAX_PUSH_DOWN } from './js/word-progress.js?v=2f5a0bea';
 // G374/G375/G378: Tiny Speck's quoin-limit and super-harvest rainbows and the musicblock notes.
 import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=f50a9623';
@@ -55,10 +55,10 @@ import {
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=3e50b508';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=62333e03';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=8aac5cbe';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=e170de13';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=6e557e6f';
 import { REFRIGERATOR_QUEST_ID } from './js/refrigerator.js?v=80989f10';
-import { repairLostChainOffers } from './js/chain-offers.js?v=af1ab990';
+import { repairLostChainOffers } from './js/chain-offers.js?v=ea12fe7a';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=71c1b6d2';
 import { keptLine, tradeRefusal } from './js/tradeable.js?v=2e257171';
 import {
@@ -280,7 +280,7 @@ import {
   recordCrusherHit,
   rookEggStateForProgress,
   rookWoodsObjective,
-} from './js/rook-woods.js?v=7d9c839f';
+} from './js/rook-woods.js?v=7809723d';
 import {
   ROOK_HALL_QUEST_ID,
   ROOK_HALL_START_QUEST_ID,
@@ -610,8 +610,8 @@ import { hasPouch } from './js/elemental-pouch.js?v=7634f49a';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { WATER_ALL_CHIP_KEEP_MS, WATER_ALL_CHIP_MIN, bedAtHand, mountWaterAllButton, mountWaterAllChip, waterAllChipPlace } from './js/ui/water-all-button.js?v=4f082f4c';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=9b6b2ef9';
-import { listAnimalFeedOptions, piggyFeedTip, piggySnackFood } from './js/animals.js?v=7cae9057';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=7cae9057';
+import { listAnimalFeedOptions, piggyFeedTip, piggySnackFood } from './js/animals.js?v=f97a53a0';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=f97a53a0';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -626,14 +626,14 @@ import {
   placeWholeStack,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=c7468581';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=c407c3ee';
+} from './js/world-items.js?v=d76f8a31';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=0040ee41';
 import {
   createPlayerSave,
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=3d915b3f';
+} from './js/player-save.js?v=6ecdd46d';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -659,7 +659,7 @@ import {
   homeHouseTry,
   setHomeLotHouse,
 } from './js/homes.js?v=5d9c4365';
-import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=48b016e6';
+import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=3a1a176f';
 import { moveKind } from './js/home-move.js?v=04df41e5';
 import { homeRoomNo, homeRoomOfKey, placeKey, placeName, readRoomVisit } from './js/home-rooms.js?v=f1178dbc';
 import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=e8b441f3';
@@ -668,7 +668,7 @@ import { houseThumb } from './js/ui/house-picker.js?v=12ac3ed2';
 import { towerThumb } from './js/apartment-tower-look.js?v=4c83c7d6';
 import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v=84e7b944';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=90acf9f7';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=01641107';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -697,11 +697,11 @@ import {
   useToolCondition,
   listenForToolBreaks,
   quoteToolRepair,
-  repairToolCondition,
   toolRepairPlan,
   repairEnergyRefusal,
   repairTip as repairTipText,
-  tinkertoolRefusal,
+  toolCopyInUse,
+  highestTinkeringRank,
   repairingTinkertool,
   dropRepair,
   TINKERTOOL_DROP_TIP,
@@ -721,7 +721,9 @@ import {
   setCopyTag,
   migrateClassValue,
   brokenToolIcon,
-} from './js/tools.js?v=c61f1c2c';
+} from './js/tools.js?v=bac66cf8';
+import { REPAIR_TEXT, createRepairRunner, repairRows } from './js/tool-repairs.js?v=0c73bfbd';
+import { createRepairWindow } from './js/ui/repair-window.js?v=6c425dd3';
 import { copyIcon } from './js/books.js?v=a5500ec0';
 import {
   listRecipes,
@@ -773,15 +775,15 @@ import {
   toolRunsLeft,
   recipeToolChosen,
   pluralizeItem,
-} from './js/making.js?v=ee40ae2c';
+} from './js/making.js?v=0fc1731f';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=da251319';
-import { MAKE_FUEL_TIP, isHomeMachineClass, jobFuel, makeFuelView } from './js/home-machines.js?v=c7f6e723';
+import { MAKE_FUEL_TIP, isHomeMachineClass, jobFuel, makeFuelView } from './js/home-machines.js?v=0c7a97f1';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, ingredientSources, machineNeeds, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName, sourceName } from './js/make-ingredients.js?v=bcbf4899';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=150f4112';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=1a036545';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=e5dcdf8b';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=4edf253a';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=da862cfb';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=c65d7f33';
 import {
@@ -817,11 +819,11 @@ import {
   plantSeedChoices,
   PLANT_PICK_TITLE,
   plotNeedsWater,
-} from './js/garden.js?v=81fc8a27';
-import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=9f47ccd0';
+} from './js/garden.js?v=c5695bb1';
+import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=6079859e';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenHitBoxes, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=3b210982';
 import { nearestPlotIndex } from './js/garden-view.js?v=3b210982';
-import { wanders, workReady } from './js/pick-work.js?v=c4d2eaa5';
+import { wanders, workReady } from './js/pick-work.js?v=c0e28f9e';
 import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=a8175a4f';
 import {
   ROCK_CATALOG,
@@ -839,7 +841,7 @@ import {
   STARTER_MINING_SKILLS,
   findWorkingPick,
   miningToolWear,
-} from './js/mining.js?v=c4ed4f4a';
+} from './js/mining.js?v=aee9b769';
 import { PICK_SHEETS, mineStandX, nodeToolOverlay } from './js/node-tools.js?v=47a93d54';
 import {
   loadStreetData,
@@ -849,7 +851,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=d2ec8002';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=2e81f285';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=12c0230d';
 import { versionGone } from './js/map-versions.js?v=f079bbb6';
 import { startClimbLab } from './js/climb-lab-boot.js?v=c02d625f';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
@@ -858,7 +860,7 @@ import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=f
 import { takeGateReturn } from './js/map-gates.js?v=062d4ccd';
 import { WORLD_MAP } from './js/map-views-data.js?v=07734585';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=ef8a5769';
-import { bootHouseFile } from './js/house-file-loader.js?v=3b5d964f';
+import { bootHouseFile } from './js/house-file-loader.js?v=6163a920';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -881,7 +883,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=1e6d2332';
 import { tripStartSpot } from './js/trip-save.js?v=e9ecff07';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=69600f67';
-import { hallDemo } from './js/hall-demo.js?v=225947ea';
+import { hallDemo } from './js/hall-demo.js?v=c10e8bcd';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -897,7 +899,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=4080b005';
+} from './js/street-render.js?v=b877a3a8';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -993,7 +995,7 @@ import {
 } from './js/trants.js?v=b9577da7';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=b066e7f1';
 import { CUBIMAL_QUEST, cubimalGiftProgress } from './js/features/quest-verbs-feature.js?v=4fe9a025';
-import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, PATCH_WORKING_HINT, PATCH_WORKING_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=b88eef1d';
+import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, PATCH_WORKING_HINT, PATCH_WORKING_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=83f36ba5';
 import {
   cardTip,
   runStreetTransition,
@@ -1014,7 +1016,7 @@ import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zo
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=f9f7e5f2';
 import { SIDE_PANELS_DARK, sidePanels } from './js/side-panels.js?v=dd3595cb';
-import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=5122cdd8';
+import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=3d70d161';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=1cff67cf';
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=bdd778c2';
 import { indoorReason } from './js/indoors.js?v=5f098f91';
@@ -1035,10 +1037,10 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=32e0b747';
+import { turnedSeat } from './js/sit-lie.js?v=8a7f7ea4';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor, seatedPoseFor, STAND_ANIM } from './js/avatar-anims.js?v=7fe9e3ff';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=a5f17b4c';
-import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=39e596e7';
+import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=b847030b';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { NUDGERY_FLOAT_MAX_PER_ROOM, NUDGERY_FLOAT_TEXT, canFloatDrop, countFloatedStacks, hasSteward } from './js/nudgery.js?v=798062b6';
 import { groundStacks } from './js/ground-stacks.js?v=22792362';
@@ -1108,20 +1110,20 @@ import {
   VENDOR_MAX_BUY,
   vendorBuyMax,
   vendorBuyLimit,
-} from './js/vendor.js?v=d6bd4361';
-import { buyBack, closeBuyback, drawBuyback, watchSale } from './js/vendor-buyback.js?v=f3bb51bd';
+} from './js/vendor.js?v=2d60a012';
+import { buyBack, closeBuyback, drawBuyback, watchSale } from './js/vendor-buyback.js?v=52f7025b';
 import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=7cae9057';
+} from './js/animals.js?v=f97a53a0';
 import {
   ensureWoodTreeState,
   pickWoodTool,
   resetWoodTreeDay,
   woodToolLabel,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=c4d36972';
+} from './js/woodcutting.js?v=e520d1c7';
 import {
   GIANTS,
   createShrineState,
@@ -1174,7 +1176,7 @@ import {
 } from './js/shrines.js?v=207a38c2';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=cd18eefc';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
-import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=375a2c97';
+import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=fb8d527f';
 import {
   GAMESHOW_TICKET_ID,
   applySpinningWheelReward,
@@ -1310,7 +1312,7 @@ import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=f658ae16';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=8b71bb8c';
-import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=07f9db68';
+import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=641506dd';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=70f9f909';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=29d697b6';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=90cc4e84';
@@ -1318,7 +1320,7 @@ import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=1f6e5900';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=c3aee8c2';
 import { musicBusGain, musicPeak, musicRoom } from './js/music-scale.js?v=57ff56b0';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=8f11ea73';
+import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=f74f9f19';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1343,7 +1345,7 @@ import { mountPhoneHi } from './js/ui/phone-hi.js?v=7ef96074';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=597e5e13';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=da4855c4';
 import { playerNameColour } from './js/name-colours.js?v=9819bb8a';
-import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=a44aa122';
+import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=a6c63bd6';
 import { mountSheetBuffs } from './js/ui/sheet-buffs.js?v=4503ea91';
 import { clearsPackFor, runQuickBuff } from './js/ui/quick-buff.js?v=31f38054';
 import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=1d343c56';
@@ -1364,7 +1366,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=b745ddf9';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=24a3f6f8';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7ffe6596';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=87998327';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=d357cd0c';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=0f81a3f0';
@@ -1381,7 +1383,7 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=d1379fcd';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=8470ec65';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=3461ff68';
 import * as textureUrls from './js/textures.js?v=fd83a729';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=fd83a729';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a1b0f089';
@@ -1405,7 +1407,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=d48bf536';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=5e5a4231';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1425,7 +1427,7 @@ import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=dc3e99
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=12fc145e';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=170a8712';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=c6e48011';
-import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=a93514d1';
+import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=cbe17a86';
 import { createInstanceTripHold, holdKeepsBusy, leavePlaceHold } from './js/instance-holds.js?v=42271e32';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
 import { TripHeld, enterResult, tripFailedLine, tripSound, tripWithRetry } from './js/street-trip.js?v=4ec34cee';
@@ -4364,7 +4366,6 @@ let makeListScroll = 0;
 /** @type {null|{ timer: object, key: string, recipe: object, qty: number, made: number, opts: object }} */
 let activeCraftSession = null;
 /** @type {null|{ classTsid:string, timer:number, finishesAt:number }} */
-let activeToolRepair = null;
 /** @type {string|null} selected bottom-pack stack for its action card */
 let packSelected = null;
 /** Pack action-card drop quantity state. */
@@ -7148,12 +7149,15 @@ function packEatCapNote(many, qty) {
   return many.cap.cappedBy ? `Your ${many.cap.cappedBy} is full after ${many.max}, so ${rest} in your pack.` : '';
 }
 
-function showToolRepairFx(label, durationMs) {
+/** The little Tinkertool at work over the pack; `gone` ms of it have passed already. Not while the Repair window shows it. */
+function showToolRepairFx(label, durationMs, gone = 0) {
   document.getElementById('tool-repair-fx')?.remove();
+  if (repairWindow?.isOpen()) return;
   const fx = document.createElement('div');
   fx.id = 'tool-repair-fx';
   fx.className = 'tool-repair-fx';
   fx.style.setProperty('--tool-repair-ms', `${durationMs}ms`);
+  fx.style.setProperty('--tool-repair-gone', `${-gone}ms`);
   fx.setAttribute('role', 'status');
   fx.setAttribute('aria-label', `Repairing ${label}`);
   const sprite = document.createElement('span');
@@ -7173,64 +7177,64 @@ function hideToolRepairFx() {
   document.getElementById('tool-repair-fx')?.remove();
 }
 
-/**
- * A repair is a verb on one tool (pick.js repair 120-240): `copy` is which (its place in pack order),
- * else the first that needs one. opts.by: the Tinkertool a drop named (G794, tools.js dropRepair).
- */
-function beginToolRepair(classTsid, copy = null, opts = {}) {
-  playerActed('repair', { classTsid });
-  if (activeToolRepair) {
-    toast('Finish the current repair first.');
-    return false;
-  }
-  const which = { ...(Number.isInteger(copy) && copy >= 0 ? { copy } : {}), ...(Number.isInteger(opts.by) && opts.by >= 0 ? { by: opts.by } : {}) };
-  const quote = quoteToolRepair(toolState, classTsid, skillState.learned || [], which);
-  if (!quote.ok) {
-    // pick.js repair conditions 181-185: the source's words.
-    const msg = quote.reason === 'skill'
-      ? 'You need to know Tinkering I to repair this.'
-      : quote.reason === 'self_skill'
-        ? 'You need to know Tinkering III to repair this.'
-        : quote.reason === 'not_repairable'
-          ? "This can't be repaired."
-          : 'That tool does not need repairing.';
-    toast(msg);
-    return false;
-  }
-  // A Tinkertool repairs itself (Tinkering III); any other tool takes the first working one
-  // (pick.js repair handler 296-306, tools.js repairingTinkertool).
-  const tinker = countItem(inv, 'tinkertool') >= 1 ? repairingTinkertool(toolState, classTsid, quote, which) : null;
-  if (!tinker) {
-    toast(tinkertoolRefusal());
-    return false;
-  }
-  // tinkertool.js onTick: the repair goes as far as the energy and the Tinkertool do (tools.js toolRepairPlan).
-  const plan = toolRepairPlan(quote, pc.energy, { self: tinker.self, tinkertool: tinker.points });
-  if (!plan.ok) {
-    toast(repairEnergyRefusal(quote, pc), 4200);
-    return false;
-  }
+/** The worn tools in the pack and its bags, as they lie there now (what the Magic Rock keeps is out of reach). */
+function wornTools() {
+  const layout = features.query('packLayout', engine);
+  const stacks = packFinderEntries().stacks.filter((e) => TOOL_WEAR[e.classTsid]).map((e) => ({
+    classTsid: e.classTsid,
+    copy: Number.isInteger(e.copy) ? e.copy : 0,
+    label: e.label,
+    icon: e.icon,
+    where: layout?.bags?.[e.container]?.label || '',
+  }));
+  return repairRows(toolState, stacks, { learned: skillState.learned || [], pc });
+}
 
-  closePackPopover();
-  const finishesAt = Date.now() + plan.durationMs;
-  const timer = window.setTimeout(() => {
-    if (!activeToolRepair || activeToolRepair.classTsid !== classTsid) return;
-    activeToolRepair = null;
-    hideToolRepairFx();
-    const result = repairToolCondition(toolState, classTsid, pc, {
-      copy: quote.condition.copy,
-      ...(which.by != null ? { by: tinker.copy } : {}),
-      learned: skillState.learned || [],
-      hasTinkertool: countItem(inv, 'tinkertool') >= 1,
-    });
-    if (!result.ok) {
-      toast(result.msg || 'The repair could not be finished.');
-      updateHud();
-      return;
+/** #1955 (js/tool-repairs.js): the repairs under way, from a tool's own menu, a drop or the Repair window. */
+const repairRunner = createRepairRunner({
+  state: () => toolState,
+  pc: () => pc,
+  learned: () => skillState.learned || [],
+  hasTinkertool: () => countItem(inv, 'tinkertool') >= 1,
+  rows: wornTools,
+  started({ quote, plan }) {
+    const label = quote.condition.label;
+    toolRepairFx = { label, ms: plan.durationMs, at: Date.now() };
+    showToolRepairFx(label, plan.durationMs);
+    // G923 (tinkertool.js 489): everyone else sees the Tinkertool at work in a bubble over you.
+    features.query('itemBubbleStarted', 'tinkertool', plan.durationMs, engine);
+    const reach = plan.full
+      ? ''
+      : ` · your energy takes it to ${Math.floor(((quote.condition.remaining + plan.points) / quote.condition.capacity) * 100)}%`;
+    if (!repairWindow?.isOpen()) toast(`Repairing ${label} · ${plan.energy} energy · ${plan.ticks}s of tinkering${reach}`, plan.durationMs + 500);
+    playSound('TINKERTOOL', { volume: 0.6 });
+    repairWindow?.render();
+  },
+  ticked() {
+    updateHud();
+    repairWindow?.render();
+  },
+  ended: (result, run, { stopped }) => finishRepair(run.classTsid, result, stopped),
+  idle({ all, done, why }) {
+    if (all && !why && done > 1) toast(REPAIR_TEXT.allDone, 2600);
+    else if (why) toast(why, 4200);
+    repairWindow?.render(why);
+  },
+});
+
+/** A repair over: what it says, counts and saves. */
+function finishRepair(classTsid, result, stopped) {
+  toolRepairFx = null;
+  hideToolRepairFx();
+  if (stopped) features.query('itemBubbleStopped', engine);
+  if (result.plan.ticks > 0) {
+    // The window shows how each one went: Activity alone keeps the line then.
+    if (repairWindow?.isOpen()) logMoment(result.msg);
+    else {
+      toast(result.msg, 3600);
+      pushActivity(result.msg);
     }
-    toast(result.msg, 3600);
-    pushActivity(result.msg);
-    playSound('CRAFT_DONE', { volume: 0.5 });
+    if (!stopped) playSound('CRAFT_DONE', { volume: 0.5 });
     // #860, tinkertool.js onTick 423 and endRepair 362-365: the Tinkertool badges count each tick's
     // repair (tool_units_repaired) and a cooking tool brought back to full from half or less.
     for (const row of toolRepairAchievementCounters(classTsid, {
@@ -7244,24 +7248,99 @@ function beginToolRepair(classTsid, copy = null, opts = {}) {
     if (result.full) emitGameEvent(`tool_repaired:${classTsid}`);
     // tinkertool.js 370-371: a repair of 15 or more one-second ticks sets tinkertool_15s_repair.
     if (result.plan.ticks >= 15) emitGameEvent(`tool_repaired_long:${classTsid}`);
-    updateHud();
-    // W3: persist and flush repaired tool condition right away so a quick Give sees the repaired wear.
-    savePlayerState();
-    Promise.resolve(saveStore.flush?.()).catch(() => {});
-  }, plan.durationMs);
-  activeToolRepair = { classTsid, timer, finishesAt };
-  showToolRepairFx(quote.condition.label, plan.durationMs);
-  // G923 (tinkertool.js 489): everyone else sees the Tinkertool at work in a bubble over you.
-  features.query('itemBubbleStarted', 'tinkertool', plan.durationMs, engine);
-  const reach = plan.full
-    ? ''
-    : ` · your energy takes it to ${Math.floor(((quote.condition.remaining + plan.points) / quote.condition.capacity) * 100)}%`;
-  toast(
-    `Repairing ${quote.condition.label} · ${plan.energy} energy · ${plan.ticks}s of tinkering${reach}`,
-    plan.durationMs + 500
-  );
-  playSound('TINKERTOOL', { volume: 0.6 });
+  }
+  updateHud();
+  repairWindow?.render();
+  // W3: persist and flush repaired tool condition right away so a quick Give sees the repaired wear.
+  savePlayerState();
+  Promise.resolve(saveStore.flush?.()).catch(() => {});
+}
+
+/**
+ * A repair is a verb on one tool (pick.js repair 120-240): `copy` is which (its place in pack order),
+ * else the first that needs one. opts.by: the Tinkertool a drop named (G794, tools.js dropRepair). While another
+ * repair runs it waits its turn.
+ */
+function beginToolRepair(classTsid, copy = null, opts = {}) {
+  playerActed('repair', { classTsid });
+  const which = { ...(Number.isInteger(copy) && copy >= 0 ? { copy } : {}), ...(Number.isInteger(opts.by) && opts.by >= 0 ? { by: opts.by } : {}) };
+  // The copy meant now: one named by no place is the first that needs it (quoteToolRepair), before any other changes.
+  const quote = quoteToolRepair(toolState, classTsid, skillState.learned || [], which);
+  const out = repairRunner.repair(classTsid, quote.condition?.copy ?? 0, { by: which.by ?? null });
+  if (!out.ok) {
+    // pick.js repair conditions 181-185: the source's words.
+    toast(out.msg || {
+      skill: 'You need to know Tinkering I to repair this.',
+      self_skill: 'You need to know Tinkering III to repair this.',
+      not_repairable: "This can't be repaired.",
+      busy: 'That one is being repaired already.',
+    }[out.reason] || 'That tool does not need repairing.', out.reason === 'energy' ? 4200 : undefined);
+    return false;
+  }
+  if (out.waiting) toast(`${quote.condition.label} is next in line for the Tinkertool.`, 2400);
+  closePackPopover();
   return true;
+}
+
+/** The Repair window (js/ui/repair-window.js), made the first time it is asked for. */
+let repairWindow = null;
+/** The repair the little Tinkertool shows, for when the window closes over it. */
+let toolRepairFx = null;
+
+function openRepairWindow() {
+  repairWindow ||= createRepairWindow({
+    root: document.getElementById('game-root'),
+    rows: wornTools,
+    tinkertool: () => {
+      const at = toolCopyInUse(toolState, 'tinkertool');
+      return countItem(inv, 'tinkertool') >= 1 && at >= 0 ? getToolCondition(toolState, 'tinkertool', { copy: at }) : null;
+    },
+    canTinker: () => Boolean(highestTinkeringRank(skillState.learned || [])),
+    energy: () => Math.floor(pc.energy),
+    runner: repairRunner,
+    wearOf: (cls, copy) => {
+      const c = getToolCondition(toolState, cls, { copy });
+      return c.tracked && c.copy === copy ? c : null;
+    },
+    repair: (cls, copy) => beginToolRepair(cls, copy),
+    repairAll: () => {
+      playerActed('repair', { classTsid: 'all' });
+      return repairRunner.repairAll();
+    },
+    onOpen: () => {
+      closePackPopover();
+      hideToolRepairFx();
+    },
+    onClose: () => {
+      if (toolRepairFx) showToolRepairFx(toolRepairFx.label, toolRepairFx.ms, Date.now() - toolRepairFx.at);
+    },
+    setData: (key, value) => { if (app?.canvas) app.canvas.dataset[key] = value; },
+    addSheet: (sheet) => panelShell?.add?.(sheet),
+    hasShell: () => Boolean(panelShell),
+  });
+  return repairWindow?.open() || false;
+}
+
+/** The button by the pack (#repair-btn): there while something can be repaired and you have what it takes. */
+let repairButtonKey = '';
+function syncRepairButton() {
+  const btn = document.getElementById('repair-btn');
+  if (!btn) return;
+  const able = countItem(inv, 'tinkertool') >= 1 && Boolean(highestTinkeringRank(skillState.learned || []));
+  const rows = able ? wornTools() : [];
+  const broken = rows.filter((r) => r.broken).length;
+  const busy = Boolean(repairRunner.now());
+  const key = `${rows.length}:${broken}:${busy}`;
+  if (key === repairButtonKey) return;
+  repairButtonKey = key;
+  btn.hidden = !rows.length && !busy;
+  btn.classList.toggle('has-broken', broken > 0);
+  btn.classList.toggle('is-busy', busy);
+  const said = rows.length ? REPAIR_TEXT.hud(broken, rows.length - broken) : REPAIR_TEXT.open;
+  btn.setAttribute('aria-label', said);
+  btn.dataset.packTip = said;
+  btn.querySelector('b').textContent = broken ? String(broken) : '';
+  if (app?.canvas) app.canvas.dataset.repairButton = btn.hidden ? '' : `${broken}:${rows.length - broken}`;
 }
 
 /** Original-style pack inspection card with contextual use, recipe, and sell actions. */
@@ -7453,8 +7532,7 @@ function renderPackPopover(classTsid, anchor = null) {
   const canRepair = Boolean(
     repairQuote?.ok &&
     hasRepairTool &&
-    repairPlan?.ok &&
-    !activeToolRepair
+    repairPlan?.ok
   );
   // The source's own words for why not (tinkertool.js repair conditions 63-90).
   const repairReason = !repairQuote?.ok
@@ -7467,9 +7545,7 @@ function renderPackPopover(classTsid, anchor = null) {
       ? 'You need a Tinkertool to repair this.'
       : !repairPlan?.ok
         ? repairEnergyRefusal(repairQuote, pc)
-        : activeToolRepair
-          ? 'Finish the current repair first.'
-          : '';
+        : '';
   const repairTip = repairTipText(repairQuote, repairPlan, pc);
   // The kind line under the name: the tool's wear, the food's fullness today, the bear's state.
   // A Firefly Jar's line is what it holds (firefly_jar.js getLabel 337-338: "Firefly Jar (3/7)").
@@ -7600,6 +7676,11 @@ function renderPackPopover(classTsid, anchor = null) {
       tip: repairTip,
       reason: repairReason || 'Needs Tinkering, energy, and a working Tinkertool',
     });
+  }
+  // #1955: the Tinkertool's own menu opens the list of everything worn.
+  if (classTsid === 'tinkertool') {
+    const worn = wornTools().length;
+    rows.push({ attrs: 'data-pack-repair-all', cls: 'pack-pop-repair', label: REPAIR_TEXT.open, sortVerb: 'repair', next: true, disabled: !worn, tip: REPAIR_TEXT.openTip, reason: worn ? '' : REPAIR_TEXT.none });
   }
   if (emblemSpend) {
     rows.push({ attrs: 'data-pack-emblem-spend', cls: 'pack-bear-action', label: 'Spend', disabled: !emblemSpend.enabled, tip: emblemSpend.tooltip, reason: emblemSpend.reason });
@@ -7982,6 +8063,7 @@ function renderPackPopover(classTsid, anchor = null) {
     closePackPopover();
     playPackMusicblock(classTsid);
   });
+  pop.querySelector('[data-pack-repair-all]')?.addEventListener('click', () => openRepairWindow());
   pop.querySelector('[data-pack-repair]')?.addEventListener('click', () => {
     beginToolRepair(classTsid, getToolCondition(toolState, classTsid, packSelectedCopy != null ? { copy: packSelectedCopy } : {}).copy);
   });
@@ -8902,6 +8984,7 @@ function setupPackDrops() {
  * matching stacks from the pack and from inside every bag.
  */
 function renderPackBar() {
+  syncRepairButton();
   // A stack being dragged keeps its button (a redraw would end the drag): the drop or the drag's end draws.
   if (packDrag || vendorDragTsid) {
     packBarHeld = true;
@@ -36835,6 +36918,7 @@ const PANEL_CLOSERS = Object.freeze({
   'skills-panel': () => closeSkillsPanel(),
   'buffs-panel': () => closeBuffsPanel(),
   'projects-panel': () => closeProjectsPanel(),
+  'repair-panel': () => repairWindow?.close(),
   'people-shade': () => panelShell?.escapeOpen(),
   'make-panel': () => closeMakePanel(),
   'garden-panel': () => closeGardenPanel(),
@@ -44460,6 +44544,7 @@ async function main() {
         || document.getElementById('skills-panel') && !document.getElementById('skills-panel').hidden
         || document.getElementById('buffs-panel') && !document.getElementById('buffs-panel').hidden
         || document.getElementById('projects-panel') && !document.getElementById('projects-panel').hidden
+        || repairWindow?.isOpen()
         || document.getElementById('garden-panel') && !document.getElementById('garden-panel').hidden
         || document.getElementById('shrine-panel') && !document.getElementById('shrine-panel').hidden
         || panelShell?.hasOpen?.()
@@ -44938,6 +45023,7 @@ async function main() {
     else openSkillsPanel();
   });
   document.getElementById('skills-close')?.addEventListener('click', closeSkillsPanel);
+  document.getElementById('repair-btn')?.addEventListener('click', () => openRepairWindow());
   document.getElementById('buffs-btn')?.addEventListener('click', () => {
     if (!state.started) return;
     if (isBuffsOpen()) closeBuffsPanel();
@@ -46356,7 +46442,7 @@ async function main() {
   }
   // Garden talkback QA (js/garden-talk-qa.js): ?gardentalkdemo=herb|crop.
   if (qaSearchParams().has('gardentalkdemo')) {
-    import('./js/garden-talk-qa.js?v=0a9cbb1c').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: qaSearchParams() }));
+    import('./js/garden-talk-qa.js?v=625b3f2f').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: qaSearchParams() }));
   }
   // MEMQA (ticket 21, Safari's memory reload in Naraka): ?memqa=1 lets a probe walk streets through the
   // real street trip (tools/qa/street-memory.mjs). Solo pages only: online pages drop their params.
@@ -46370,7 +46456,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=02716bf4').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=92ee03d9').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

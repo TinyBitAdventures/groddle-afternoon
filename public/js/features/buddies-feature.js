@@ -92,12 +92,12 @@ import {
   sortBuddies,
 } from '../buddies.js?v=6d9aa1d6';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, pinVerbs } from '../buddy-pins.js?v=c29bd31b';
-import { AUCTION_TEXT } from '../auctions.js?v=f5978d5c';
+import { AUCTION_TEXT } from '../auctions.js?v=593c36d2';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=ae564271';
 import { openReportView } from '../note-view.js?v=472c0aa4';
 import { createBuddyFaces } from '../ui/buddy-face.js?v=cb11f179';
-import { peopleWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=ea256416';
+import { peopleWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
 
 export const BUDDIES_FEATURE_ID = 'buddies';
 const VERB_IDS = new Set([...Object.values(BUDDY_VERBS), ...Object.values(BUDDY_PIN_VERBS), BUDDY_DESTINATION_VERB]);

@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EMBLEM_READY } from '../public/js/ui/topbar.js?v=8f11ea73';
+import { EMBLEM_READY } from '../public/js/ui/topbar.js?v=f74f9f19';
 import { createShrineState, donateToShrine, emblemCostFor, homeGiftAsk } from '../public/js/shrines.js?v=207a38c2';
-import { storedGoods, takeStored } from '../public/js/home-decor.js?v=39e596e7';
-import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=7d659214';
+import { storedGoods, takeStored } from '../public/js/home-decor.js?v=b847030b';
+import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=df26c8e7';
 
 
 const root = join(import.meta.dirname, '..');

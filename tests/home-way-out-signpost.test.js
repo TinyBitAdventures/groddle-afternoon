@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor } from '../public/content.js?v=d17e72fb';
-import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=4080b005';
-import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=7d659214';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=1df5e233';
+import { getVerbsFor } from '../public/content.js?v=0ce96aed';
+import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=b877a3a8';
+import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=df26c8e7';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=1278835e';
 import {
   SIGNPOST_POST_HALF,
   createCultivationState,
@@ -28,7 +28,7 @@ import {
   homeStreetLayout,
   normalizeCultivationState,
   placementCheck,
-} from '../public/js/home-cultivation.js?v=48bdaa98';
+} from '../public/js/home-cultivation.js?v=5c5a9d3a';
 import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=db14c1f3';
 import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=ce54d7b9';
 import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=0be6dc60';
@@ -234,7 +234,7 @@ describe('online: a visitor\'s way out and the owner\'s', () => {
     const own = read('js/features/home-street-mp-feature.js');
     // The owner's quarter lot rides along for the top row's other arm (tests/quarter-home-arm.test.js).
     assert.match(own, /if \(own\.neighbors\) drawSignpost\(signpostX\(layout\), STREET_GROUND_Y, own\.neighbors, \{ owner: true, held: own\.quarter, ownerName: myName\(\) \}\);/);
-    assert.match(own, /drawSignpost\(signpostX\(layout\), STREET_GROUND_Y, signpostArms\(visit\.data\.signpost\)\.filter\(Boolean\), \{ owner: false, held: normalizeHeld\(visit\.data\.quarter\), ownerName: visit\.name \|\| '' \}\);/);
+    assert.match(own, /drawSignpost\(signpostX\(layout\), STREET_GROUND_Y, signpostArms\(visit\.data\.signpost\)\.filter\(Boolean\), \{ owner: false, held, ownerName: visit\.name \|\| '' \}\);/);
     assert.match(read('js/features/homes-feature.js'), /classId: 'home_return_marker',/);
   });
 });

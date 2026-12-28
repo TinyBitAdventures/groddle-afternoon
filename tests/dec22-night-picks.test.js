@@ -5,13 +5,13 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { buildCraftBatchResult, craftRecipe, loadRecipeCatalogFromFile, RECIPE_CATALOG } from '../public/js/making.js?v=ee40ae2c';
+import { buildCraftBatchResult, craftRecipe, loadRecipeCatalogFromFile, RECIPE_CATALOG } from '../public/js/making.js?v=0fc1731f';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { MAKING_BONUS_IMAGINATION } from '../public/js/imagination-effects.js?v=97efb054';
 import { CLOTHING_TYPES, NO_CLOTHES, clothingKey, takeOffClothes } from '../public/js/clothing-sets.js?v=47ab1724';
 import { resolveLook } from '../public/js/avatar-looks.js?v=5375d90f';
-import { LOOK_INSIDE_TEXT, lookInsideHome, lookInsideHref, seedShowroomSandbox, showroomParams } from '../public/js/housing-showroom.js?v=88217bec';
-import { housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=c961fd7b';
+import { LOOK_INSIDE_TEXT, lookInsideHome, lookInsideHref, seedShowroomSandbox, showroomParams } from '../public/js/housing-showroom.js?v=2d80e1dc';
+import { housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=e0a5c233';
 import { isApartmentStreet } from '../public/js/quarter.js?v=ac898876';
 
 const read = (p) => readFileSync(fileURLToPath(new URL(`../${p}`, import.meta.url)), 'utf8');

@@ -23,12 +23,12 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { Display, chain, fakePixi } from './fake-scene.js';
 import { HALL_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { hallRoomDecor, hallRoomTsid } from '../public/js/group-hall-social.js?v=cc898ac8';
-import { createHomeDecorState, furnitureDepthFront, furniturePlatforms, hasDynamicFurnitureDepth, moveFurniture, placeFurniture, restY } from '../public/js/home-decor.js?v=39e596e7';
+import { hallRoomDecor, hallRoomTsid } from '../public/js/group-hall-social.js?v=5ecd8b35';
+import { createHomeDecorState, furnitureDepthFront, furniturePlatforms, hasDynamicFurnitureDepth, moveFurniture, placeFurniture, restY } from '../public/js/home-decor.js?v=b847030b';
 import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=5a0ec4c0';
-import { isTableClass, seatFor, tableInFrontOfSeat, tablesInFrontOfSeat } from '../public/js/sit-lie.js?v=32e0b747';
-import { hallRoomScene } from '../public/js/features/homes-feature.js?v=7d659214';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=87a29650';
+import { isTableClass, seatFor, tableInFrontOfSeat, tablesInFrontOfSeat } from '../public/js/sit-lie.js?v=8a7f7ea4';
+import { hallRoomScene } from '../public/js/features/homes-feature.js?v=df26c8e7';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=62cbe12b';
 
 describe('#1377 pure: table-in-front-of-seat detection (js/sit-lie.js)', () => {
   it('recognizes Hall Table, Reading Table, and standard floor tables (not tabletop items)', () => {

@@ -38,8 +38,8 @@ import {
 } from '../public/js/hall-goals.js?v=e05b1521';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=225947ea';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=45702d98';
+import { setHallDemo } from '../public/js/hall-demo.js?v=c10e8bcd';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=c630c750';
 import { closeNoteView } from '../public/js/note-view.js?v=472c0aa4';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

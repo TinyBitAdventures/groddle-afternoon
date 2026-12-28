@@ -174,6 +174,10 @@ export const SNAP_COPY = Object.freeze({
   copyFailed: 'Copy the link from here:',
   makePublic: 'Make public',
   makePrivate: 'Make private',
+  // #1991: the same choice where people looked for it, in Edit and on the album's cards.
+  publicBox: 'Public',
+  publicBoxHelp: 'Shows it on your profile, on the website\'s Snaps page for signed-in players, and on other players\' Cameras',
+  cancel: 'Cancel',
   publicBadge: 'Public',
   publicNote: 'Public: on your profile page, and other players\' Cameras may show it.',
   // I471: Make public also puts it on the website's Snaps page, so the words beside the button say where it goes.

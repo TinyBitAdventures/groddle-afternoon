@@ -20,11 +20,11 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { INTERIOR, createHomeDecorState, dropSurfaceAt, placeFurniture, stackSurfaceAt, surfaceHeight } from '../public/js/home-decor.js?v=39e596e7';
+import { INTERIOR, createHomeDecorState, dropSurfaceAt, placeFurniture, stackSurfaceAt, surfaceHeight } from '../public/js/home-decor.js?v=b847030b';
 import { OLD_CABINETS, OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=650cadb0';
 import { TREEHOUSE, treehouseDecorSeed } from '../public/js/treehouse.js?v=0d3aa9ee';
 import { APARTMENT, apartmentDecorSeed } from '../public/js/apartment.js?v=4bdacb64';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=7d659214';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=df26c8e7';
 
 const ROOT = join(import.meta.dirname, '..');
 const CABINETS = Object.keys(OLD_CABINETS);
@@ -91,7 +91,8 @@ describe('#1161 every cabinet style has a top', () => {
     assert.match(fn, /ownHomeRoom\(\) \? features\.query\('homeDropSurface', x, feet, hit \? hit\.y : null, engine\)/);
     assert.match(fn, /if \(top\) return \{ x, y: top\.y, on: top\.on \};/);
     const homes = readFileSync(join(ROOT, 'public/js/features/homes-feature.js'), 'utf8');
-    assert.match(homes, /homeDropSurface\(x, y, lineY, engine\) \{\n\s+return decor \? dropSurfaceAt\(decor, Number\(x\) - roomX0\(\), y, lineY\) : null;/);
+    // #1988: a Bog apartment's floors are its own rooms' (y0 off the room, its style passed on).
+    assert.match(homes, /homeDropSurface\(x, y, lineY, engine\) \{\n\s+if \(!decor\) return null;[\s\S]{0,300}dropSurfaceAt\(decor, Number\(x\) - roomX0\(\), Number\(y\) - y0, ly, bogStyle \? \{ bogStyle \} : null\);/);
   });
 
   it('the tops are registered as ours (inventions cabinet-tops)', () => {

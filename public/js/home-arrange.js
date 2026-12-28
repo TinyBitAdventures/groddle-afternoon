@@ -22,11 +22,11 @@
  * keys (inventions entry nudgery-2-fine-touch).
  */
 
-import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom, standingSets } from './home-decor.js?v=39e596e7';
-import { balconySpotAt, cultivationDef, footprint, isBalcony, isModelYard, modelSpotAt, placementCheck } from './home-cultivation.js?v=48bdaa98';
+import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom, standingSets } from './home-decor.js?v=b847030b';
+import { balconySpotAt, cultivationDef, footprint, isBalcony, isModelYard, modelSpotAt, placementCheck } from './home-cultivation.js?v=5c5a9d3a';
 import { isYardPiece } from './home-campfire.js?v=a66888d7';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=798062b6';
-import { hallClearPiece } from './group-hall-social.js?v=cc898ac8';
+import { hallClearPiece } from './group-hall-social.js?v=5ecd8b35';
 
 /** How many moves undo remembers. */
 export const ARRANGE_HISTORY_LIMIT = 20;
@@ -43,7 +43,7 @@ export const GUIDE_SNAP = 6;
 /** The preferences' localStorage key; js/synced-prefs.js copies it into the character save. */
 export const ARRANGE_PREFS_KEY = 'groddle.arrange';
 /** Fields of a placed piece a move, flip, layer change, foreground toggle, or (Nudgery III) tilt may touch (`builtInShelf`: on a Fen apartment's own shelf). */
-export const FURNITURE_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'yard', 'facingRight', 'z', 'sink', 'tilt', 'fg', 'builtInShelf', 'plate']);
+export const FURNITURE_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'yard', 'facingRight', 'z', 'sink', 'tilt', 'fg', 'over', 'builtInShelf', 'plate']);
 /** Fields of a cultivation a nudge or swap touches. */
 export const CULTIVATION_FIELDS = Object.freeze(['rx']);
 /** Fields of a stack resting in a room that a moved piece carries. */

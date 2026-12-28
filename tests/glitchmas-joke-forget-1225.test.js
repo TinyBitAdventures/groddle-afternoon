@@ -5,9 +5,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { CRACKER_FORGET } from '../public/js/seasons.js?v=5792a38e';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=cb17f1f3';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=182d5bb6';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=c61f1c2c';
+import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=bac66cf8';
 
 function makeEngine() {
   const inv = createInventory();

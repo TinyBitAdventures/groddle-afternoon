@@ -6,38 +6,38 @@
 
 import { questFlagsFeature } from './quest-flags-feature.js?v=17c6ef48';
 import { hellFeature } from './hell-feature.js?v=d8b9bbd5';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=b9950aaa';
-import { questOffersFeature } from './quest-offers-feature.js?v=ead83f59';
-import { meditationFeature } from './meditation-feature.js?v=6d1b1d58';
-import { teleportationFeature } from './teleportation-feature.js?v=a1cd9f59';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=a317808b';
+import { questOffersFeature } from './quest-offers-feature.js?v=54d66455';
+import { meditationFeature } from './meditation-feature.js?v=87bc92b5';
+import { teleportationFeature } from './teleportation-feature.js?v=cd4b3208';
 import { racesFeature } from './races-feature.js?v=988d257a';
 import { mayhemFeature } from './mayhem-feature.js?v=6583805e';
 import { crownsFeature } from './crowns-feature.js?v=2cfe14c6';
-import { patchesFeature } from './patches-feature.js?v=46e89e26';
-import { foxesFeature } from './foxes-feature.js?v=b1cca473';
+import { patchesFeature } from './patches-feature.js?v=5c7caa60';
+import { foxesFeature } from './foxes-feature.js?v=012d453e';
 import { heliKittiesFeature } from './heli-kitties-feature.js?v=5e59970d';
-import { homesFeature } from './homes-feature.js?v=7d659214';
-import { rookAttackFeature } from './rook-attack-feature.js?v=e2f9628a';
-import { streetFurnitureFeature } from './street-furniture-feature.js?v=4ffa7391';
-import { doorsFeature } from './doors-feature.js?v=63268732';
+import { homesFeature } from './homes-feature.js?v=df26c8e7';
+import { rookAttackFeature } from './rook-attack-feature.js?v=14602a1f';
+import { streetFurnitureFeature } from './street-furniture-feature.js?v=77c62ada';
+import { doorsFeature } from './doors-feature.js?v=6a9e1e35';
 import { locationEventsFeature } from './location-events-feature.js?v=18d45e4d';
 import { puzzlesFeature } from './puzzles-feature.js?v=1980e935';
 import { puzzleScenesFeature } from './puzzle-scenes-feature.js?v=42d16db0';
-import { streetJobsFeature } from './street-jobs-feature.js?v=ceecfe46';
+import { streetJobsFeature } from './street-jobs-feature.js?v=a7d07e27';
 import { imaginationFeature } from './imagination-feature.js?v=6e10f151';
-import { supplyFeature } from './supply-feature.js?v=1bac06ae';
-import { giantIconsFeature } from './giant-icons-feature.js?v=76aa2eaf';
+import { supplyFeature } from './supply-feature.js?v=01a0b001';
+import { giantIconsFeature } from './giant-icons-feature.js?v=a007b39b';
 import { rubeFeature } from './rube-feature.js?v=d509b1f1';
 import { unlearningFeature } from './unlearning-feature.js?v=7b51c85b';
 import { dropsFeature } from './drops-feature.js?v=c15defac';
-import { masterGardenFeature } from './master-garden-feature.js?v=abd0d6b4';
-import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=6db2f837';
-import { questInstancesFeature } from './quest-instances-feature.js?v=d48bf536';
-import { partySpacesFeature } from './party-spaces-feature.js?v=3877f4fb';
-import { seasonsFeature } from './seasons-feature.js?v=cb17f1f3';
+import { masterGardenFeature } from './master-garden-feature.js?v=84b42969';
+import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=63e248bf';
+import { questInstancesFeature } from './quest-instances-feature.js?v=5e5a4231';
+import { partySpacesFeature } from './party-spaces-feature.js?v=939192d6';
+import { seasonsFeature } from './seasons-feature.js?v=182d5bb6';
 import { cameraModeFeature } from './camera-mode-feature.js?v=dbb573fe';
-import { newxpFeature } from './newxp-feature.js?v=8716e378';
-import { streetMinimapFeature } from './street-minimap-feature.js?v=938ccb4b';
+import { newxpFeature } from './newxp-feature.js?v=35d9fb97';
+import { streetMinimapFeature } from './street-minimap-feature.js?v=582c0f52';
 
 export { questFlagsFeature };
 
@@ -77,26 +77,26 @@ export const FEATURES = [
   newxpFeature,
   streetMinimapFeature,
 ];
-import { smugglingFeature } from './smuggling-feature.js?v=581a8fb4'; FEATURES.push(smugglingFeature);
-import { homeTowerFeature } from './home-tower-feature.js?v=54297c2a'; FEATURES.push(homeTowerFeature);
+import { smugglingFeature } from './smuggling-feature.js?v=7f3dffcc'; FEATURES.push(smugglingFeature);
+import { homeTowerFeature } from './home-tower-feature.js?v=1cd9e699'; FEATURES.push(homeTowerFeature);
 import { secretSpotsFeature } from './secret-spots-feature.js?v=27ed18e0'; FEATURES.push(secretSpotsFeature);
 import { musicblocksFeature } from './musicblocks-feature.js?v=1a12047b'; FEATURES.push(musicblocksFeature);
-import { shrineHintFeature } from './shrine-hint-feature.js?v=f27224a1'; FEATURES.push(shrineHintFeature);
+import { shrineHintFeature } from './shrine-hint-feature.js?v=596bca9b'; FEATURES.push(shrineHintFeature);
 import { towerRoomsFeature } from './tower-rooms-feature.js?v=816265f2'; FEATURES.push(towerRoomsFeature);
 import { midTowerFeature } from './mid-tower-feature.js?v=d248a2b4'; FEATURES.push(midTowerFeature);
-import { treeDeathFeature } from './tree-death-feature.js?v=8630342a'; FEATURES.push(treeDeathFeature);
-import { enchantedForestFeature } from './enchanted-forest-feature.js?v=44916d08'; FEATURES.push(enchantedForestFeature);
-import { jujuBanditsFeature } from './juju-bandits-feature.js?v=93160da0'; FEATURES.push(jujuBanditsFeature);
-import { craftybotFeature } from './craftybot-feature.js?v=fd6595ae'; FEATURES.push(craftybotFeature);
-import { moodDecayFeature } from './mood-decay-feature.js?v=c2506b92'; FEATURES.push(moodDecayFeature);
-import { animalMoodFeature } from './animal-mood-feature.js?v=9c075cae'; FEATURES.push(animalMoodFeature);
-import { butlerFeature } from './butler-feature.js?v=6e85ac9d'; FEATURES.push(butlerFeature);
-import { mailCourierFeature } from './mail-courier-feature.js?v=6ec9f1a7'; FEATURES.push(mailCourierFeature);
-import { pouchFeature } from './elemental-pouch-feature.js?v=ac1a3bc3'; FEATURES.push(pouchFeature);
-import { bagsFeature } from './bags-feature.js?v=1a3ed400'; FEATURES.push(bagsFeature);
-import { hiSignsFeature } from './hi-signs-feature.js?v=e49584f6'; FEATURES.push(hiSignsFeature);
-import { gwendolynRoom23Feature } from './gwendolyn-room-23-feature.js?v=e81cf497'; FEATURES.push(gwendolynRoom23Feature);
-import { cubimalRaceFeature } from './cubimal-race-feature.js?v=bdb0e196'; FEATURES.push(cubimalRaceFeature);
+import { treeDeathFeature } from './tree-death-feature.js?v=3d5c12d4'; FEATURES.push(treeDeathFeature);
+import { enchantedForestFeature } from './enchanted-forest-feature.js?v=66127c2c'; FEATURES.push(enchantedForestFeature);
+import { jujuBanditsFeature } from './juju-bandits-feature.js?v=3cf21a65'; FEATURES.push(jujuBanditsFeature);
+import { craftybotFeature } from './craftybot-feature.js?v=c86630d3'; FEATURES.push(craftybotFeature);
+import { moodDecayFeature } from './mood-decay-feature.js?v=35f4b59f'; FEATURES.push(moodDecayFeature);
+import { animalMoodFeature } from './animal-mood-feature.js?v=46399eca'; FEATURES.push(animalMoodFeature);
+import { butlerFeature } from './butler-feature.js?v=9596d5f6'; FEATURES.push(butlerFeature);
+import { mailCourierFeature } from './mail-courier-feature.js?v=4cb81a75'; FEATURES.push(mailCourierFeature);
+import { pouchFeature } from './elemental-pouch-feature.js?v=7b0c2345'; FEATURES.push(pouchFeature);
+import { bagsFeature } from './bags-feature.js?v=808cdb37'; FEATURES.push(bagsFeature);
+import { hiSignsFeature } from './hi-signs-feature.js?v=f8461f56'; FEATURES.push(hiSignsFeature);
+import { gwendolynRoom23Feature } from './gwendolyn-room-23-feature.js?v=bc5ede64'; FEATURES.push(gwendolynRoom23Feature);
+import { cubimalRaceFeature } from './cubimal-race-feature.js?v=994e4314'; FEATURES.push(cubimalRaceFeature);
 import { symphoniousMaximusFeature } from './symphonious-maximus-feature.js?v=515c02ad'; FEATURES.push(symphoniousMaximusFeature);
 import { hiddenFloorsFeature } from './hidden-floors-feature.js?v=493ee81b'; FEATURES.push(hiddenFloorsFeature);
 // Glitch's Random Hole (items/random_hole.js): touch one and pop out of another on the same street.
@@ -110,13 +110,13 @@ import { koulatoJarsFeature } from './koulato-jars-feature.js?v=6fcf28da'; FEATU
 import { streetRewardsFeature } from './street-rewards-feature.js?v=39a2fd9f'; FEATURES.push(streetRewardsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=d6a8957c'; FEATURES.push(rebuiltRoomsFeature);
 // I441: the model homes, rebuilt show houses anybody may walk through (js/model-home.js).
-import { modelHomeFeature } from './model-home-feature.js?v=0b788c96'; FEATURES.push(modelHomeFeature);
-import { quarterFeature } from './quarter-feature.js?v=478d5387'; FEATURES.push(quarterFeature);
+import { modelHomeFeature } from './model-home-feature.js?v=23a4d5f0'; FEATURES.push(modelHomeFeature);
+import { quarterFeature } from './quarter-feature.js?v=95a72db4'; FEATURES.push(quarterFeature);
 // #1536: Housing Style Showroom sandbox (inert outside ?showroom= practice copy; before treehouse-feature for treehouseHeld).
-import { housingShowroomFeature } from './housing-showroom-feature.js?v=c961fd7b'; FEATURES.push(housingShowroomFeature);
-import { treehouseFeature } from './treehouse-feature.js?v=5afb0a7e'; FEATURES.push(treehouseFeature);
+import { housingShowroomFeature } from './housing-showroom-feature.js?v=e0a5c233'; FEATURES.push(housingShowroomFeature);
+import { treehouseFeature } from './treehouse-feature.js?v=bc7bdbd2'; FEATURES.push(treehouseFeature);
 // Lane treehome1206: the Groddle Gazette, today's copy on one street, needed to buy a treehouse.
-import { gazetteFeature } from './gazette-feature.js?v=11d1bbe9'; FEATURES.push(gazetteFeature);
+import { gazetteFeature } from './gazette-feature.js?v=8642a365'; FEATURES.push(gazetteFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=de43e50d'; FEATURES.push(deadEndsFeature);
 import { interrogationRoomFeature } from './interrogation-room-feature.js?v=5a73596a'; FEATURES.push(interrogationRoomFeature);
 import { birthdayPartyFeature } from './birthday-party-feature.js?v=29f342da'; FEATURES.push(birthdayPartyFeature);
@@ -125,169 +125,169 @@ import { birthdayPartyFeature } from './birthday-party-feature.js?v=29f342da'; F
 // I838 (ours): one piece of clothing made for a tester (js/made-for-you.js).
 import { madeForYouFeature } from './made-for-you-feature.js?v=0a464cd4'; FEATURES.push(madeForYouFeature);
 import { currantsLedgerFeature } from './currants-ledger-feature.js?v=b1763212'; FEATURES.push(currantsLedgerFeature);
-import { keyRingFeature } from './key-ring-feature.js?v=2334d3a8'; FEATURES.push(keyRingFeature);
+import { keyRingFeature } from './key-ring-feature.js?v=8f00a558'; FEATURES.push(keyRingFeature);
 // I780 (ours, Austin 2026-12-24): what the magic rock holds for a full pack slows you; a Lab opt-in.
-import { encumberedFeature } from './encumbered-feature.js?v=d94d5c63'; FEATURES.push(encumberedFeature);
-import { testerLabFeature } from './tester-lab-feature.js?v=e35e3720'; FEATURES.push(testerLabFeature);
+import { encumberedFeature } from './encumbered-feature.js?v=52c74105'; FEATURES.push(encumberedFeature);
+import { testerLabFeature } from './tester-lab-feature.js?v=92a18f6d'; FEATURES.push(testerLabFeature);
 import { hostEventFeature } from './host-event-feature.js?v=4f103054'; FEATURES.push(hostEventFeature);
 import { finderFeature } from './finder-feature.js?v=2457457d'; FEATURES.push(finderFeature);
-import { towerFloorsFeature } from './tower-floors-feature.js?v=11d419ef'; FEATURES.push(towerFloorsFeature);
-import { subwayFeature } from './subway-feature.js?v=208a8bee'; FEATURES.push(subwayFeature);
-import { vendorNpcsFeature } from './vendor-npcs-feature.js?v=c63b368a'; FEATURES.push(vendorNpcsFeature);
-import { powdersFeature } from './powders-feature.js?v=f22ab930'; FEATURES.push(powdersFeature);
-import { itemVerbsFeature } from './item-verbs-feature.js?v=cce4190f'; FEATURES.push(itemVerbsFeature);
-import { artifactsFeature } from './artifacts-feature.js?v=61f593e5'; FEATURES.push(artifactsFeature);
-import { doorDrinkFeature } from './door-drink-feature.js?v=c5f9210c'; FEATURES.push(doorDrinkFeature);
-import { buffTriggersFeature } from './buff-triggers-feature.js?v=d60c378a'; FEATURES.push(buffTriggersFeature);
-import { snoConesFeature } from './sno-cones-feature.js?v=89ade042'; FEATURES.push(snoConesFeature);
-import { bureaucraticHallsFeature } from './bureaucratic-halls-feature.js?v=ceaeaffa'; FEATURES.push(bureaucraticHallsFeature);
-import { potionsFeature } from './potions-feature.js?v=f2344bb7'; FEATURES.push(potionsFeature);
-import { purpleJourneyFeature } from './purple-journey-feature.js?v=570f1c4c'; FEATURES.push(purpleJourneyFeature);
-import { smallItemsFeature } from './small-items-feature.js?v=b948c564'; FEATURES.push(smallItemsFeature);
-import { crabsFeature } from './crabs-feature.js?v=ede8881f'; FEATURES.push(crabsFeature);
+import { towerFloorsFeature } from './tower-floors-feature.js?v=3466d722'; FEATURES.push(towerFloorsFeature);
+import { subwayFeature } from './subway-feature.js?v=1b0d6895'; FEATURES.push(subwayFeature);
+import { vendorNpcsFeature } from './vendor-npcs-feature.js?v=1e06f28e'; FEATURES.push(vendorNpcsFeature);
+import { powdersFeature } from './powders-feature.js?v=8b8e2a73'; FEATURES.push(powdersFeature);
+import { itemVerbsFeature } from './item-verbs-feature.js?v=1e320862'; FEATURES.push(itemVerbsFeature);
+import { artifactsFeature } from './artifacts-feature.js?v=5c17ce37'; FEATURES.push(artifactsFeature);
+import { doorDrinkFeature } from './door-drink-feature.js?v=5c6bc3a5'; FEATURES.push(doorDrinkFeature);
+import { buffTriggersFeature } from './buff-triggers-feature.js?v=72122530'; FEATURES.push(buffTriggersFeature);
+import { snoConesFeature } from './sno-cones-feature.js?v=7eca9177'; FEATURES.push(snoConesFeature);
+import { bureaucraticHallsFeature } from './bureaucratic-halls-feature.js?v=4bdd7b4f'; FEATURES.push(bureaucraticHallsFeature);
+import { potionsFeature } from './potions-feature.js?v=1cd175c2'; FEATURES.push(potionsFeature);
+import { purpleJourneyFeature } from './purple-journey-feature.js?v=854bbc60'; FEATURES.push(purpleJourneyFeature);
+import { smallItemsFeature } from './small-items-feature.js?v=b284f927'; FEATURES.push(smallItemsFeature);
+import { crabsFeature } from './crabs-feature.js?v=ccabbab5'; FEATURES.push(crabsFeature);
 // G1245 (#661, ours): the Vine Radio on a home street, its Choose music sheet and its music.
-import { radioFeature } from './vine-radio-feature.js?v=26dc6d4a'; FEATURES.push(radioFeature);
+import { radioFeature } from './vine-radio-feature.js?v=a274bc5b'; FEATURES.push(radioFeature);
 import { fireDragonFeature } from './fire-dragon-feature.js?v=c7a6f61b'; FEATURES.push(fireDragonFeature);
 import { hellBarFeature } from './hell-bar-feature.js?v=c50e8413'; FEATURES.push(hellBarFeature);
-import { machineRoomsFeature } from './machine-rooms-feature.js?v=d2171281'; FEATURES.push(machineRoomsFeature);
-import { gardenGuanoFeature } from './garden-guano-feature.js?v=61893583'; FEATURES.push(gardenGuanoFeature);
-import { worldDropFeature } from './world-drop-feature.js?v=19937b2c'; FEATURES.push(worldDropFeature);
-import { gardenNoticesFeature } from './garden-notices-feature.js?v=94b9cfc9'; FEATURES.push(gardenNoticesFeature);
+import { machineRoomsFeature } from './machine-rooms-feature.js?v=015ad62b'; FEATURES.push(machineRoomsFeature);
+import { gardenGuanoFeature } from './garden-guano-feature.js?v=314483ee'; FEATURES.push(gardenGuanoFeature);
+import { worldDropFeature } from './world-drop-feature.js?v=3dc32cb8'; FEATURES.push(worldDropFeature);
+import { gardenNoticesFeature } from './garden-notices-feature.js?v=5c384bdd'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=9e72f9ed'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=fc3e0fea'; FEATURES.push(slashCommandsFeature);
-import { hellTicketsFeature } from './hell-tickets-feature.js?v=07497efa'; FEATURES.push(hellTicketsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=262549d0'; FEATURES.push(slashCommandsFeature);
+import { hellTicketsFeature } from './hell-tickets-feature.js?v=61353c5b'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=23f7ddb8'; FEATURES.push(narakaDrinksFeature);
-import { packTreeVerbsFeature } from './pack-tree-verbs-feature.js?v=f4173711'; FEATURES.push(packTreeVerbsFeature);
-import { packToolVerbsFeature } from './pack-tool-verbs-feature.js?v=2131c7b2'; FEATURES.push(packToolVerbsFeature);
-import { streetSpiritsFeature } from './street-spirits-feature.js?v=f5db5a5f'; FEATURES.push(streetSpiritsFeature);
+import { packTreeVerbsFeature } from './pack-tree-verbs-feature.js?v=ec85499c'; FEATURES.push(packTreeVerbsFeature);
+import { packToolVerbsFeature } from './pack-tool-verbs-feature.js?v=4e29cec5'; FEATURES.push(packToolVerbsFeature);
+import { streetSpiritsFeature } from './street-spirits-feature.js?v=138c5f2b'; FEATURES.push(streetSpiritsFeature);
 import { mapRoutesFeature } from './map-routes-feature.js?v=aad3a69f'; FEATURES.push(mapRoutesFeature);
 import { swfFeature } from './swf-feature.js?v=6fc9b084'; FEATURES.push(swfFeature);
-import { machineArtFeature } from './machine-art-feature.js?v=1089c8e2'; FEATURES.push(machineArtFeature);
-import { conversationsFeature } from './conversations-feature.js?v=3b745c37'; FEATURES.push(conversationsFeature);
+import { machineArtFeature } from './machine-art-feature.js?v=bb0cc6d4'; FEATURES.push(machineArtFeature);
+import { conversationsFeature } from './conversations-feature.js?v=10c5b664'; FEATURES.push(conversationsFeature);
 import { quoinShardsFeature } from './quoin-shards-feature.js?v=50ec155f'; FEATURES.push(quoinShardsFeature);
-import { helpMineFeature } from './help-mine-feature.js?v=04884c78'; FEATURES.push(helpMineFeature);
+import { helpMineFeature } from './help-mine-feature.js?v=d36c3c06'; FEATURES.push(helpMineFeature);
 import { familiarDialogFeature } from './familiar-dialog-feature.js?v=12472ae5'; FEATURES.push(familiarDialogFeature);
 import { spiritLonelinessFeature } from './spirit-loneliness-feature.js?v=42f5c774'; FEATURES.push(spiritLonelinessFeature);
 import { funpickleFeature } from './funpickle-feature.js?v=6c078ef4'; FEATURES.push(funpickleFeature);
 import { qurazyFeature } from './qurazy-feature.js?v=241a073b'; FEATURES.push(qurazyFeature);
-import { energyDecayFeature } from './energy-decay-feature.js?v=aa86076e'; FEATURES.push(energyDecayFeature);
+import { energyDecayFeature } from './energy-decay-feature.js?v=ce4d5325'; FEATURES.push(energyDecayFeature);
 import { partyFeature } from './party-feature.js?v=43e93a4b'; FEATURES.push(partyFeature);
 import { sharedQuoinsFeature } from './shared-quoins-feature.js?v=fb8611bb'; FEATURES.push(sharedQuoinsFeature);
 // #1710 (ours, idea I722): the Quoin Focus upgrade card: ignored kinds of quoin turn grey and stay on the street.
-import { quoinFocusFeature } from './quoin-focus-feature.js?v=e2f7f6b4'; FEATURES.push(quoinFocusFeature);
-import { tradeFeature } from './trade-feature.js?v=d98ca7f3'; FEATURES.push(tradeFeature);
+import { quoinFocusFeature } from './quoin-focus-feature.js?v=740bdccb'; FEATURES.push(quoinFocusFeature);
+import { tradeFeature } from './trade-feature.js?v=30cea0eb'; FEATURES.push(tradeFeature);
 import { ledgerFeature } from './ledger-feature.js?v=d411e492'; FEATURES.push(ledgerFeature);
 import { vendorFinderFeature } from './vendor-finder-feature.js?v=dbb1c9e5'; FEATURES.push(vendorFinderFeature);
-import { buddiesFeature } from './buddies-feature.js?v=73da7da6'; FEATURES.push(buddiesFeature);
-import { profilesFeature } from './profiles-feature.js?v=5de0ca9d'; FEATURES.push(profilesFeature);
-import { neighboursMpFeature } from './neighbours-mp-feature.js?v=2f94046d'; FEATURES.push(neighboursMpFeature);
-import { questsMpFeature } from './quests-mp-feature.js?v=d1f781c2'; FEATURES.push(questsMpFeature);
-import { peatQuestMpFeature } from './peat-quest-mp-feature.js?v=5abddc4c'; FEATURES.push(peatQuestMpFeature);
-import { groupsFeature } from './groups-feature.js?v=113d5b72'; FEATURES.push(groupsFeature);
-import { giftsFeature } from './gifts-feature.js?v=3d3379ba'; FEATURES.push(giftsFeature);
-import { auctionsFeature } from './auctions-feature.js?v=cb46adbb'; FEATURES.push(auctionsFeature);
-import { playerMailFeature } from './player-mail-feature.js?v=7e8e9571'; FEATURES.push(playerMailFeature);
+import { buddiesFeature } from './buddies-feature.js?v=e114c4fb'; FEATURES.push(buddiesFeature);
+import { profilesFeature } from './profiles-feature.js?v=9175f926'; FEATURES.push(profilesFeature);
+import { neighboursMpFeature } from './neighbours-mp-feature.js?v=856e9685'; FEATURES.push(neighboursMpFeature);
+import { questsMpFeature } from './quests-mp-feature.js?v=1501a127'; FEATURES.push(questsMpFeature);
+import { peatQuestMpFeature } from './peat-quest-mp-feature.js?v=91601c60'; FEATURES.push(peatQuestMpFeature);
+import { groupsFeature } from './groups-feature.js?v=ae266678'; FEATURES.push(groupsFeature);
+import { giftsFeature } from './gifts-feature.js?v=9eba9e2f'; FEATURES.push(giftsFeature);
+import { auctionsFeature } from './auctions-feature.js?v=ac36a715'; FEATURES.push(auctionsFeature);
+import { playerMailFeature } from './player-mail-feature.js?v=96edf370'; FEATURES.push(playerMailFeature);
 import { followMpFeature } from './follow-mp-feature.js?v=fc393122'; FEATURES.push(followMpFeature);
-import { summonMpFeature } from './summon-mp-feature.js?v=72a8df85'; FEATURES.push(summonMpFeature);
-import { greetersFeature } from './greeters-feature.js?v=32a81193'; FEATURES.push(greetersFeature);
+import { summonMpFeature } from './summon-mp-feature.js?v=dcd07bfc'; FEATURES.push(summonMpFeature);
+import { greetersFeature } from './greeters-feature.js?v=63f3b059'; FEATURES.push(greetersFeature);
 import { hogHaulMpFeature } from './hog-haul-mp-feature.js?v=9c7c1dbe'; FEATURES.push(hogHaulMpFeature);
-import { dropsMpFeature } from './drops-mp-feature.js?v=f462cd19'; FEATURES.push(dropsMpFeature);
-import { gravesMpFeature } from './graves-mp-feature.js?v=232b95ee'; FEATURES.push(gravesMpFeature);
+import { dropsMpFeature } from './drops-mp-feature.js?v=d2a0c61f'; FEATURES.push(dropsMpFeature);
+import { gravesMpFeature } from './graves-mp-feature.js?v=2499c066'; FEATURES.push(gravesMpFeature);
 import { doorKeysFeature } from './door-keys-feature.js?v=9f50de97'; FEATURES.push(doorKeysFeature);
 import { spiceStacksFeature } from './spice-stacks-feature.js?v=066779bf'; FEATURES.push(spiceStacksFeature);
-import { boardsMpFeature } from './boards-mp-feature.js?v=d4982875'; FEATURES.push(boardsMpFeature);
+import { boardsMpFeature } from './boards-mp-feature.js?v=430a5f17'; FEATURES.push(boardsMpFeature);
 import { bugReportFeature } from './bug-report-feature.js?v=82cbc31f'; FEATURES.push(bugReportFeature);
-import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=4bd9dd98'; FEATURES.push(playerVerbsMpFeature);
-import { snapsFeature } from './snaps-feature.js?v=62963e4f'; FEATURES.push(snapsFeature);
-import { homeStreetMpFeature } from './home-street-mp-feature.js?v=1df5e233'; FEATURES.push(homeStreetMpFeature);
+import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=bde7d736'; FEATURES.push(playerVerbsMpFeature);
+import { snapsFeature } from './snaps-feature.js?v=d7a4cfd9'; FEATURES.push(snapsFeature);
+import { homeStreetMpFeature } from './home-street-mp-feature.js?v=1278835e'; FEATURES.push(homeStreetMpFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=fe51d815'; FEATURES.push(homePoolMpFeature);
-import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=a1be7385'; FEATURES.push(yardVerbsMpFeature);
-import { homeMachinesFeature } from './home-machines-feature.js?v=9a45b38a'; FEATURES.push(homeMachinesFeature);
-import { homeStorageFeature } from './home-storage-feature.js?v=9f0c7da7'; FEATURES.push(homeStorageFeature);
+import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=aeece996'; FEATURES.push(yardVerbsMpFeature);
+import { homeMachinesFeature } from './home-machines-feature.js?v=87b461e6'; FEATURES.push(homeMachinesFeature);
+import { homeStorageFeature } from './home-storage-feature.js?v=8f67c07e'; FEATURES.push(homeStorageFeature);
 // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 3): the Magic Rock's Make It Yours quest.
-import { makeItYoursFeature } from './make-it-yours-feature.js?v=e5827cc6'; FEATURES.push(makeItYoursFeature);
+import { makeItYoursFeature } from './make-it-yours-feature.js?v=ecefa9ec'; FEATURES.push(makeItYoursFeature);
 // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 1): the Magic Rock's Finding Your Way quest.
-import { findingYourWayFeature } from './finding-your-way-feature.js?v=a78d35a5'; FEATURES.push(findingYourWayFeature);
+import { findingYourWayFeature } from './finding-your-way-feature.js?v=2b58ce52'; FEATURES.push(findingYourWayFeature);
 // Ours (ideas I353, I241): sit, lie down and nap on home furniture.
 // Ours (I345): one search over the pack, its bags and everything kept at home.
-import { itemFinderFeature } from './item-finder-feature.js?v=eafec4b0'; FEATURES.push(itemFinderFeature);
-import { seatsFeature } from './seats-feature.js?v=87a29650'; FEATURES.push(seatsFeature);
-import { codeModeFeature } from './code-mode-feature.js?v=67d0f8e1'; FEATURES.push(codeModeFeature);
-import { snapFrameFeature } from './snap-frame-feature.js?v=ba55b32a'; FEATURES.push(snapFrameFeature);
-import { trophyInfoFeature } from './trophy-info-feature.js?v=87998327'; FEATURES.push(trophyInfoFeature);
+import { itemFinderFeature } from './item-finder-feature.js?v=2914525b'; FEATURES.push(itemFinderFeature);
+import { seatsFeature } from './seats-feature.js?v=62cbe12b'; FEATURES.push(seatsFeature);
+import { codeModeFeature } from './code-mode-feature.js?v=bd4cc39a'; FEATURES.push(codeModeFeature);
+import { snapFrameFeature } from './snap-frame-feature.js?v=b55d724b'; FEATURES.push(snapFrameFeature);
+import { trophyInfoFeature } from './trophy-info-feature.js?v=d357cd0c'; FEATURES.push(trophyInfoFeature);
 import { homeLiveFeature } from './home-live-feature.js?v=c02e119c'; FEATURES.push(homeLiveFeature);
-import { findSellersFeature } from './find-sellers-feature.js?v=46ef87bb'; FEATURES.push(findSellersFeature);
+import { findSellersFeature } from './find-sellers-feature.js?v=10bcdd0c'; FEATURES.push(findSellersFeature);
 import { questVerbsFeature } from './quest-verbs-feature.js?v=4fe9a025'; FEATURES.push(questVerbsFeature);
-import { itemVerbsMoreFeature } from './item-verbs-more-feature.js?v=04c23418'; FEATURES.push(itemVerbsMoreFeature);
+import { itemVerbsMoreFeature } from './item-verbs-more-feature.js?v=065afd97'; FEATURES.push(itemVerbsMoreFeature);
 import { yourLooksFeature } from './your-looks-feature.js?v=bd47dfb2'; FEATURES.push(yourLooksFeature);
 import { clothingSetsFeature } from './clothing-sets-feature.js?v=bb55290d'; FEATURES.push(clothingSetsFeature);
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.push(questPinsFeature);
 // Settings that follow the character (Austin 2026-12-19): Settings' switches, Decorate's grid, list sorts.
 import { syncedPrefsFeature } from '../synced-prefs.js?v=8a80caab'; FEATURES.push(syncedPrefsFeature);
 // A community map's own items, badges, recipes and quests in the game's systems: before the features that ask them.
-import { mapRealFeature } from './map-real-feature.js?v=6f73fcbe'; FEATURES.push(mapRealFeature);
+import { mapRealFeature } from './map-real-feature.js?v=c86d4338'; FEATURES.push(mapRealFeature);
 import { zoneEffectsFeature } from './zone-effects-feature.js?v=918b919e'; FEATURES.push(zoneEffectsFeature);
-import { mapCreaturesFeature } from './map-creatures-feature.js?v=a8915485'; FEATURES.push(mapCreaturesFeature);
+import { mapCreaturesFeature } from './map-creatures-feature.js?v=2c7e00e3'; FEATURES.push(mapCreaturesFeature);
 import { mapGadgetsFeature } from './map-gadgets-feature.js?v=c0aabe75'; FEATURES.push(mapGadgetsFeature);
 import { updateReadyFeature } from './update-ready-feature.js?v=95de07b1'; FEATURES.push(updateReadyFeature);
-import { butlerImFeature } from './butler-im-feature.js?v=12bbc1ea'; FEATURES.push(butlerImFeature);
+import { butlerImFeature } from './butler-im-feature.js?v=99d9f106'; FEATURES.push(butlerImFeature);
 import { playerImFeature } from './player-im-feature.js?v=7fa7e7a3'; FEATURES.push(playerImFeature);
 import { chatReactionsFeature } from './chat-reactions-feature.js?v=e80233f8'; FEATURES.push(chatReactionsFeature);
 import { chatThreadsFeature } from './chat-threads-feature.js?v=f7aa819f'; FEATURES.push(chatThreadsFeature);
 import { presenceMpFeature } from './presence-mp-feature.js?v=c7f04f9b'; FEATURES.push(presenceMpFeature);
 import { communityMpFeature } from './community-mp-feature.js?v=03acbe6b'; FEATURES.push(communityMpFeature);
 import { questPlateFeature } from './quest-plate-feature.js?v=8082b7d5'; FEATURES.push(questPlateFeature);
-import { aggressiveHoeingFeature } from './aggressive-hoeing-feature.js?v=f96344b3'; FEATURES.push(aggressiveHoeingFeature);
-import { partyScrapingFeature } from './party-scraping-feature.js?v=9d0f0fcc'; FEATURES.push(partyScrapingFeature);
-import { gardenGnomeFeature } from './garden-gnome-feature.js?v=95115e9f'; FEATURES.push(gardenGnomeFeature);
+import { aggressiveHoeingFeature } from './aggressive-hoeing-feature.js?v=b842d77d'; FEATURES.push(aggressiveHoeingFeature);
+import { partyScrapingFeature } from './party-scraping-feature.js?v=88b1d4da'; FEATURES.push(partyScrapingFeature);
+import { gardenGnomeFeature } from './garden-gnome-feature.js?v=044ec7d5'; FEATURES.push(gardenGnomeFeature);
 // The staff pet cat (ours, Austin 2026-12-06): an administrator's Heli Kitty on their home street, online only.
 import { petCatFeature } from './pet-cat-feature.js?v=1b293f25'; FEATURES.push(petCatFeature);
 import { collectionTrophiesFeature } from './collection-trophies-feature.js?v=c6b68a8a'; FEATURES.push(collectionTrophiesFeature);
-import { recipeMemoryFeature } from './recipe-memory-feature.js?v=4a2835e4'; FEATURES.push(recipeMemoryFeature);
-import { compoundDiscoveryFeature } from './compound-discovery-feature.js?v=74bf7118'; FEATURES.push(compoundDiscoveryFeature);
-import { sharedGardensFeature } from './shared-gardens-feature.js?v=c3228147'; FEATURES.push(sharedGardensFeature);
-import { sharedPatchesFeature } from './shared-patches-feature.js?v=59706fbc'; FEATURES.push(sharedPatchesFeature);
-import { cubimalBattleFeature } from './cubimal-battle-feature.js?v=9bb924a5'; FEATURES.push(cubimalBattleFeature);
+import { recipeMemoryFeature } from './recipe-memory-feature.js?v=e2a8f409'; FEATURES.push(recipeMemoryFeature);
+import { compoundDiscoveryFeature } from './compound-discovery-feature.js?v=6f336c39'; FEATURES.push(compoundDiscoveryFeature);
+import { sharedGardensFeature } from './shared-gardens-feature.js?v=58c85096'; FEATURES.push(sharedGardensFeature);
+import { sharedPatchesFeature } from './shared-patches-feature.js?v=a39f9b58'; FEATURES.push(sharedPatchesFeature);
+import { cubimalBattleFeature } from './cubimal-battle-feature.js?v=b2936906'; FEATURES.push(cubimalBattleFeature);
 import { chatPurgeFeature } from './chat-purge-feature.js?v=cb6c250d'; FEATURES.push(chatPurgeFeature);
 import { streetFixesFeature } from './street-fixes-feature.js?v=f0acce22'; FEATURES.push(streetFixesFeature);
 // Lane apttower (Austin 2026-12-12, ours): a restored apartment tower's street and lobby (its street project is street-jobs').
 import { apartmentTowerRestoreFeature } from './apartment-tower-restore-feature.js?v=45b48730'; FEATURES.push(apartmentTowerRestoreFeature);
 // Lane upkeep (js/upkeep.js): the running cleanup's dirt, laid after the tower look above has put the tower in place.
-import { upkeepFeature } from './upkeep-feature.js?v=333472d8'; FEATURES.push(upkeepFeature);
-import { skillBubblesFeature } from './skill-bubbles-feature.js?v=62acf516'; FEATURES.push(skillBubblesFeature);
+import { upkeepFeature } from './upkeep-feature.js?v=0d4e9530'; FEATURES.push(upkeepFeature);
+import { skillBubblesFeature } from './skill-bubbles-feature.js?v=896c2955'; FEATURES.push(skillBubblesFeature);
 // G947 (M3): crews on a home street (help mine, help dig); answers help-mine-feature's queries there.
-import { homeCrewMpFeature } from './home-crew-mp-feature.js?v=fc3b4e54'; FEATURES.push(homeCrewMpFeature);
+import { homeCrewMpFeature } from './home-crew-mp-feature.js?v=230537b1'; FEATURES.push(homeCrewMpFeature);
 // TODAYCARD: the start card's Today panel and nudge for a returning player (asks solo-feats for startCardFeat).
 import { startTodayFeature } from './start-today-feature.js?v=ad2dcaae'; FEATURES.push(startTodayFeature);
 // G1312: a finished Group Hall's street, members only, entered from its lot (street-jobs-feature).
-import { groupHallStreetFeature } from './group-hall-street-feature.js?v=ae2e5519'; FEATURES.push(groupHallStreetFeature);
+import { groupHallStreetFeature } from './group-hall-street-feature.js?v=e5875b7d'; FEATURES.push(groupHallStreetFeature);
 // Austin 2026-12-02: the hall work stays off for players until released (js/group-hall-lot.js HALL_FEATURES).
 import { hallGatedFeature } from '../group-hall-lot.js?v=69600f67';
 // Lane hallsocial1203: a group hall's room to decorate together, its cabinet, its members' shop, the open house and Go to my hall (ours).
-import { groupHallSocialFeature } from './group-hall-social-feature.js?v=f6013b7a'; FEATURES.push(hallGatedFeature(groupHallSocialFeature));
+import { groupHallSocialFeature } from './group-hall-social-feature.js?v=ad27e6b9'; FEATURES.push(hallGatedFeature(groupHallSocialFeature));
 // Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's Bookcase and charter wall.
-import { hallBooksFeature } from './hall-books-feature.js?v=2bedac54'; FEATURES.push(hallGatedFeature(hallBooksFeature));
+import { hallBooksFeature } from './hall-books-feature.js?v=e6a818d3'; FEATURES.push(hallGatedFeature(hallBooksFeature));
 // Lane library408 (ours, I408): a Group Hall's Library: its Annex (or build stage) on the hall street and its reading room's bays.
-import { hallLibraryFeature } from './hall-library-feature.js?v=6df38c44'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
+import { hallLibraryFeature } from './hall-library-feature.js?v=43146e26'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
 // Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
-import { hallGoalsFeature } from './hall-goals-feature.js?v=45702d98'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
+import { hallGoalsFeature } from './hall-goals-feature.js?v=c630c750'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 2): the Magic Rock's Group Hall tour.
-import { hallTourFeature } from './hall-tour-feature.js?v=9e0ed115'; FEATURES.push(hallGatedFeature(hallTourFeature));
+import { hallTourFeature } from './hall-tour-feature.js?v=4c4078b5'; FEATURES.push(hallGatedFeature(hallTourFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).
-import { hallExtrasFeature } from './hall-extras-feature.js?v=7e0e8725'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
+import { hallExtrasFeature } from './hall-extras-feature.js?v=643f5add'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
 // I414 (ours): the hall's guestbook on its stand in the Hall Room, and at the hall's front.
-import { hallGuestbookFeature } from './hall-guestbook-feature.js?v=58e8b557'; FEATURES.push(hallGatedFeature(hallGuestbookFeature));
+import { hallGuestbookFeature } from './hall-guestbook-feature.js?v=2bbeb72a'; FEATURES.push(hallGatedFeature(hallGuestbookFeature));
 // The same guestbook on the ground floor of a player's Tower (Austin 2026-12-28).
-import { towerGuestbookFeature } from './tower-guestbook-feature.js?v=0b4fca49'; FEATURES.push(towerGuestbookFeature);
+import { towerGuestbookFeature } from './tower-guestbook-feature.js?v=dd54ee73'; FEATURES.push(towerGuestbookFeature);
 // Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members vote for, group favor and its perks.
-import { groupHallShrineFeature } from './group-hall-shrine-feature.js?v=feb697bd'; FEATURES.push(hallGatedFeature(groupHallShrineFeature));
+import { groupHallShrineFeature } from './group-hall-shrine-feature.js?v=56ea8d05'; FEATURES.push(hallGatedFeature(groupHallShrineFeature));
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.
 import { communityMapFeature } from './community-map-feature.js?v=64b33924'; FEATURES.push(communityMapFeature);
 // COMMUNITY MAPS: a map's entrance on a street of Ur, and the way out on the map (js/map-gates.js).
 import { mapGateFeature } from './map-gate-feature.js?v=3338334b'; FEATURES.push(mapGateFeature);
 // G683: the Moving Box (ready: nothing packs one yet), shown and unpacked in your house.
-import { movingBoxFeature } from './moving-box-feature.js?v=9511b590'; FEATURES.push(movingBoxFeature);
+import { movingBoxFeature } from './moving-box-feature.js?v=e71b02e3'; FEATURES.push(movingBoxFeature);
 // Links to items and places in chat (Create Link for Chat: the pack card, the Map's street menu).
 import { chatGameLinksFeature } from './chat-game-links-feature.js?v=67789e36'; FEATURES.push(chatGameLinksFeature);
 // Snap cards in chat (ours, Austin 2026-12-13): a click on one opens the Snap over the game (js/snap-links.js).
@@ -297,7 +297,7 @@ import { gutBurpFeature } from './gut-burp-feature.js?v=468f0a76'; FEATURES.push
 // The New Day screen's look back at yesterday (inc_daily_history.js): the day's record, kept in the save.
 import { dailyHistoryFeature } from './daily-history-feature.js?v=a2970dc1'; FEATURES.push(dailyHistoryFeature);
 // Tend-verb bubbles (AIVManager.as): Feed, Pet, Water... over the animal or tree the mouse is on.
-import { tendBubblesFeature } from './tend-bubbles-feature.js?v=37416906'; FEATURES.push(tendBubblesFeature);
+import { tendBubblesFeature } from './tend-bubbles-feature.js?v=3a2623f1'; FEATURES.push(tendBubblesFeature);
 // #854: Jump off the balcony of an apartment, onto its tower's street (ours).
 import { balconyJumpFeature } from './balcony-jump-feature.js?v=6c1fb6dd'; FEATURES.push(balconyJumpFeature);
 // R64: Glitch's pickup rules for notes on a greeting street, the Cup of Water, the Faded Heart and the Conch.
@@ -305,51 +305,51 @@ import { groundRulesFeature } from './ground-rules-feature.js?v=6b33f765'; FEATU
 // #861: "You discover a useful new item!": the first of a class in the pack (items_added 602-629).
 import { itemDiscoveryFeature } from './item-discovery-feature.js?v=35075aaf'; FEATURES.push(itemDiscoveryFeature);
 // I378 (#1043): released animals on the Quarter's lot blocks, the same for everyone online (realtime server home_pets.go).
-import { quarterPetsMpFeature } from './quarter-pets-mp-feature.js?v=766c3748'; FEATURES.push(quarterPetsMpFeature);
+import { quarterPetsMpFeature } from './quarter-pets-mp-feature.js?v=160d2e09'; FEATURES.push(quarterPetsMpFeature);
 // #1257: Glitchmas Crackers pulled between players online, settled by the realtime server (cracker.go).
 import { crackerMpFeature } from './cracker-mp-feature.js?v=f6a9ed1e'; FEATURES.push(crackerMpFeature);
 // The screen rooks of a Rook attack: rooks scratch and peck the screen, the damage heals (RookManager.as; asks rook-attack for rookScreenState).
 import { rookScratchFeature } from './rook-scratch-feature.js?v=5921ace3'; FEATURES.push(rookScratchFeature);
-import { chickenScareFeature } from './chicken-scare-feature.js?v=473aa5a1'; FEATURES.push(chickenScareFeature);
+import { chickenScareFeature } from './chicken-scare-feature.js?v=784b0780'; FEATURES.push(chickenScareFeature);
 import { gameTeleporterFeature } from './game-teleporter-feature.js?v=3329ed1d'; FEATURES.push(gameTeleporterFeature);
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).
 import { potLuckFeature } from './pot-luck-feature.js?v=6085a335'; FEATURES.push(potLuckFeature);
-import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=8a0a494c'; FEATURES.push(potLuckFeastFeature);
+import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=123165dd'; FEATURES.push(potLuckFeastFeature);
 // G1009 Thanksgiving Day's feast: eat-in-place piles of the week's table food (asks pot-luck-feast for its counts).
 import { feastDayFeature } from './feast-day-feature.js?v=75e9026a'; FEATURES.push(feastDayFeature);
 // G1375 Light the Glitchmas Tree: the town tree project on Groddle Forest Junction (runs through street-jobs' projectApi).
-import { glitchmasTreeFeature } from './glitchmas-tree-feature.js?v=e98d514b'; FEATURES.push(glitchmasTreeFeature);
+import { glitchmasTreeFeature } from './glitchmas-tree-feature.js?v=70fbcd30'; FEATURES.push(glitchmasTreeFeature);
 // G1375 slice 2: the Glitchmas Tree keepsake in a home (Light up / Lights out, its lights over the night).
-import { glitchmasKeepsakeFeature } from './glitchmas-keepsake-feature.js?v=3bcc577a'; FEATURES.push(glitchmasKeepsakeFeature);
+import { glitchmasKeepsakeFeature } from './glitchmas-keepsake-feature.js?v=1ebe4135'; FEATURES.push(glitchmasKeepsakeFeature);
 // #1173 (ours): Light the fire / Put out the fire on a Fireplace in your own home (js/home-fireplace.js).
-import { fireplaceFeature } from './fireplace-feature.js?v=c31e651c'; FEATURES.push(fireplaceFeature);
+import { fireplaceFeature } from './fireplace-feature.js?v=69fb865b'; FEATURES.push(fireplaceFeature);
 import { calendarFeature } from './calendar-feature.js?v=ffec9333'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
 import { newUrFeature } from './new-ur-feature.js?v=a44b0cdc'; FEATURES.push(newUrFeature);
-import { newUrPartyFeature } from './new-ur-party-feature.js?v=d79c154b'; FEATURES.push(newUrPartyFeature);
+import { newUrPartyFeature } from './new-ur-party-feature.js?v=cb2dfd5b'; FEATURES.push(newUrPartyFeature);
 // Meteor showers and lone shooting stars in the night sky (ours): started from the console, synced by the server.
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=5a979b04'; FEATURES.push(meteorShowerFeature);
 import { rooftopFeature } from './rooftop-feature.js?v=a00eaa67'; FEATURES.push(rooftopFeature);
 // SKY ORB (ours, Austin 2026-12-12): a sun and moon crossing the sky with the clock, for everyone (Settings turns it off).
 import { skyOrbFeature } from './sky-orb-feature.js?v=bc873d09'; FEATURES.push(skyOrbFeature);
 // #949: the Extremely Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's word.
-import { rareVendorFeature } from './rare-vendor-feature.js?v=5a8360f0'; FEATURES.push(rareVendorFeature);
+import { rareVendorFeature } from './rare-vendor-feature.js?v=0f3eaf84'; FEATURES.push(rareVendorFeature);
 // I829: online, everybody on the street sees the Rube, Juju Bandit, mail Frog or Smuggler who came to somebody else.
-import { streetVisitorsFeature } from './street-visitors-feature.js?v=adb6f55c'; FEATURES.push(streetVisitorsFeature);
+import { streetVisitorsFeature } from './street-visitors-feature.js?v=9eb693bf'; FEATURES.push(streetVisitorsFeature);
 // Austin 2026-12-09: the rare vendor's counted rows (99 Imitation Grichmas Yetis): solo per save, online the world's.
 import { rareStockFeature } from './rare-stock-feature.js?v=0bc43e18'; FEATURES.push(rareStockFeature);
 // Lane climblab (ours): the climb lab's wall, rope and panel, only on the lab street (?climblab=).
 import { climbLabFeature } from './climb-lab-feature.js?v=0f355511'; FEATURES.push(climbLabFeature);
 // I699 (ours): the Big Toolbox and its quest, Every Tool in the Box (js/big-toolbox.js).
-import { bigToolboxFeature } from './big-toolbox-feature.js?v=8428864b'; FEATURES.push(bigToolboxFeature);
+import { bigToolboxFeature } from './big-toolbox-feature.js?v=0c862033'; FEATURES.push(bigToolboxFeature);
 // A Day's Work: Tiny Speck's unfinished quest of four things in one game day (js/days-work-quest.js).
-import { daysWorkFeature } from './days-work-feature.js?v=88769899'; FEATURES.push(daysWorkFeature);
+import { daysWorkFeature } from './days-work-feature.js?v=e60f9b63'; FEATURES.push(daysWorkFeature);
 // I465, I574 (ours): break a compound down, and cook with what is in the Refrigerator (js/making.js).
-import { makingBreakdownFeature } from './making-breakdown-feature.js?v=9f4a6bc7'; FEATURES.push(makingBreakdownFeature);
-import { makingLarderFeature } from './making-larder-feature.js?v=0e90ab4e'; FEATURES.push(makingLarderFeature);
+import { makingBreakdownFeature } from './making-breakdown-feature.js?v=c108303d'; FEATURES.push(makingBreakdownFeature);
+import { makingLarderFeature } from './making-larder-feature.js?v=3270e8b8'; FEATURES.push(makingLarderFeature);
 // I779 (ours): what was just sold to a vendor can be bought back (js/vendor-buyback.js).
-import { vendorBuybackFeature } from '../vendor-buyback.js?v=f3bb51bd'; FEATURES.push(vendorBuybackFeature);
-import { streetObjectsFeature } from './street-objects-feature.js?v=92ff59d8'; FEATURES.push(streetObjectsFeature);
-import { realtimeFeature } from './realtime-feature.js?v=0c384f0a'; FEATURES.push(realtimeFeature);
-import { accountBackupFeature } from './account-backup-feature.js?v=4df80073'; FEATURES.push(accountBackupFeature);
+import { vendorBuybackFeature } from '../vendor-buyback.js?v=52f7025b'; FEATURES.push(vendorBuybackFeature);
+import { streetObjectsFeature } from './street-objects-feature.js?v=46b98677'; FEATURES.push(streetObjectsFeature);
+import { realtimeFeature } from './realtime-feature.js?v=f72dc3d2'; FEATURES.push(realtimeFeature);
+import { accountBackupFeature } from './account-backup-feature.js?v=860e5b04'; FEATURES.push(accountBackupFeature);

@@ -32,8 +32,8 @@ import {
   lightFor,
   lightInk,
   glassFor,
-} from '../public/js/home-night.js?v=5122cdd8';
-import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from '../public/js/home-night-lights-data.js?v=1d43bfd4';
+} from '../public/js/home-night.js?v=3d70d161';
+import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from '../public/js/home-night-lights-data.js?v=51ab084f';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 
 const ROOT = join(import.meta.dirname, '..');

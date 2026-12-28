@@ -129,9 +129,9 @@ describe('Wave 2.5: idle-alloc GC cleanup, off-screen sleep, 60 Hz cap and hidde
     assert.match(game, /if \(q\.culled\) continue;/);
 
     // Default 60 Hz cap (30 Hz in Lite graphics, W188) & hidden-tab pause/resume
-    assert.match(game, /const DEFAULT_MAX_FPS = 60;|function defaultMaxFps\(\)/);
-    assert.match(game, /app\.ticker\.maxFPS = targetMaxFps;/);
-    assert.match(game, /if \(PIXI\.Ticker\?\.shared\) PIXI\.Ticker\.shared\.maxFPS = targetMaxFps;/);
+    assert.match(game, /const fps = targetFpsFor\(\{ lite: LITE_MEMORY, qaRaw: qaParam\('maxfps'\) \}\);/);
+    assert.match(game, /app\.ticker\.maxFPS = fps;/);
+    assert.match(game, /if \(PIXI\.Ticker\?\.shared\) PIXI\.Ticker\.shared\.maxFPS = fps;/);
     assert.match(game, /document\.addEventListener\('visibilitychange', syncVisibilityTicker\);/);
     assert.match(game, /if \(document\.hidden\) \{\n\s+if \(app\.ticker\.started\) \{\n\s+app\.ticker\.stop\(\);/);
   });

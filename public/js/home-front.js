@@ -22,10 +22,10 @@
  */
 
 import { CHIMNEYS, chimneySmoke, pictureName, WISP } from './chimney-smoke.js?v=e20fb410';
-import { furnitureAnimAllowed } from './furniture-anim-core.js?v=45b69bc4';
+import { furnitureAnimAllowed } from './furniture-anim-core.js?v=940ad4a7';
 import { daylightState } from './game-day.js?v=5aefb3ca';
 import { composeHouse } from './home-house.js?v=389e2c38';
-import { homeNightLevel } from './home-night.js?v=5122cdd8';
+import { homeNightLevel } from './home-night.js?v=3d70d161';
 import { groundLight, windowLight } from './house-windows.js?v=d997dde9';
 import { nightTintOn } from './night-tint.js?v=f9f7e5f2';
 

@@ -79,7 +79,7 @@ export const SETTINGS_HINTS = Object.freeze({
   background: 'When you switch to another tab or app.',
   otherMusic: "The game's music stays off; its effects still play.",
   mute: 'Every sound in the game, at once.',
-  account: 'Signed in as a multiplayer character.',
+  account: 'Write the bio on your profile page here.',
   switchCharacter: 'Saves first.',
   signOut: 'Saves, then back to sign-in.',
   multiplayer: 'A separate character, saved on the site.',
@@ -98,7 +98,7 @@ export function settingsTabs({ account = false } = {}) {
 export function accountRows(present = {}) {
   const rows = [];
   if (present['switch-character-btn'] || present['signout-btn']) {
-    if (present['account-btn']) rows.push({ title: 'Email, password and name', hint: SETTINGS_HINTS.account, press: 'account-btn', button: 'Change', icon: 'account' });
+    if (present['account-btn']) rows.push({ title: 'Profile bio, name, email and password', hint: SETTINGS_HINTS.account, press: 'account-btn', button: 'Change', icon: 'account' });
     if (present['switch-character-btn']) rows.push({ title: 'Switch character', hint: SETTINGS_HINTS.switchCharacter, press: 'switch-character-btn', button: 'Switch', icon: 'switch' });
     if (present['signout-btn']) rows.push({ title: 'Sign out', hint: SETTINGS_HINTS.signOut, press: 'signout-btn', button: 'Sign out', icon: 'signout' });
     return rows;

@@ -102,8 +102,8 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=37245534';
-import { furnitureSize } from '../home-decor.js?v=39e596e7';
+} from '../giant-icons.js?v=416ef0ce';
+import { furnitureSize } from '../home-decor.js?v=b847030b';
 import { pieceLabel } from '../furniture-upgrades.js?v=5a0ec4c0';
 import { CREST_TEXT, crestGiant } from '../giant-crests.js?v=9d3df0cc';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
@@ -115,13 +115,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=6b2c4ba4';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=90acf9f7';
-import { isHousePlace } from '../home-floors.js?v=29c76ef4';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=01641107';
+import { isHousePlace } from '../home-floors.js?v=70c4b233';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=5d9c4365';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=e9259b16';
-import { homesFeature } from './homes-feature.js?v=7d659214';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=8c05b807';
+import { homesFeature } from './homes-feature.js?v=df26c8e7';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

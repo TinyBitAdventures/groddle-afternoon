@@ -6,6 +6,7 @@
  */
 
 import { FURNITURE_ANIM } from './furniture-anim-data.js?v=bdb23c9e';
+import { FURNITURE_ANIM_MADE } from './furniture-anim-made.js?v=f0681c48';
 
 /** A plain piece's loop (no upgrade) is keyed "<class>/base" (tools/furniture-anim/render.py BASE_ID). */
 export const BASE_ANIM_ID = 'base';
@@ -17,7 +18,8 @@ export const BASE_ANIM_ID = 'base';
 export function furnitureAnim(classTsid, upgradeId) {
   if (!classTsid) return null;
   const id = upgradeId == null || upgradeId === '' ? BASE_ANIM_ID : upgradeId;
-  return FURNITURE_ANIM[`${classTsid}/${id}`] || null;
+  const key = `${classTsid}/${id}`;
+  return FURNITURE_ANIM[key] || FURNITURE_ANIM_MADE[key] || null;
 }
 
 /** The loop frame (an index into row.seq) the shared clock shows at `now` ms. */
@@ -105,8 +107,8 @@ export function furnitureAnimAllowed() {
   return !liteOn && !reducedMotion();
 }
 
-/** #1898 (Austin 2026-12-26, "fires only"): the fires beside every Fireplace's: the Tabletop Fire (in most hearths too) and the Firebog Fire Bowl. */
-const FIRE_ANIMS = Object.freeze(['furniture_tabledeco/708', 'furniture_tabledeco/358']);
+/** #1898 (Austin 2026-12-26, "fires only"): the fires beside every Fireplace's: the Tabletop Fire (in most hearths too), the Firebog Fire Bowl and the Lab's Fire Egg. */
+const FIRE_ANIMS = Object.freeze(['furniture_tabledeco/708', 'furniture_tabledeco/358', 'furniture_roomdeco/9324']);
 /** How many times a second a fire changes in lite graphics. */
 export const LITE_FIRE_FPS = 8;
 

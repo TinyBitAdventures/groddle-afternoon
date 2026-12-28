@@ -11,12 +11,12 @@ import assert from 'node:assert/strict';
 
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { addItem, countItem, createInventory, removeItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=c61f1c2c';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=bac66cf8';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
 import { putBack, unitPlaces } from '../public/js/pack-slots.js?v=1e02af52';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=1a3ed400';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=bdb0e196';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=9bb924a5';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=808cdb37';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=994e4314';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=b2936906';
 import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=6c078ef4';
 
 ensureCubimalItems();

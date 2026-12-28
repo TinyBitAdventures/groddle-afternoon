@@ -22,8 +22,8 @@ import {
   HIDDEN_LOCATION,
   SNAP_COPY,
   snapLocationLabel,
-} from '../public/js/snaps.js?v=6b6ed85c';
-import { darkroomChange } from '../public/js/snap-darkroom.js?v=f13e7a29';
+} from '../public/js/snaps.js?v=13123904';
+import { darkroomChange } from '../public/js/snap-darkroom.js?v=e0f5dd0b';
 import { snapFrameChoices } from '../public/js/snap-frame.js?v=6b274150';
 import { fillSnapCard, snapCardElement } from '../public/js/snap-links.js?v=c4348ddc';
 import { chatSnapMeta } from '../public/js/ui/chat-snap-viewer.js?v=e8ccb48a';
@@ -140,6 +140,7 @@ class FakeEl {
   get isConnected() { let n = this; while (n.parent) n = n.parent; return n.tag === 'body'; }
   append(...kids) { for (const k of kids) { if (k && typeof k === 'object') { k.parent = this; this.children.push(k); } } }
   insertBefore(k) { this.append(k); }
+  after(k) { this.parent.append(k); }
   replaceChildren(...kids) { this.children = []; this.append(...kids); }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this); this.parent = null; }
   addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
@@ -390,6 +391,81 @@ describe('#1496 Camera Mode save dialog, album, viewer and Darkroom wiring', () 
     } finally {
       page.done();
     }
+  });
+});
+
+describe('#1991 Make public in Edit and on the album card (bandits, Bunny: Edit had Hide location and no Make public)', () => {
+  const snap = (id, over = {}) => ({
+    id, url: `/players/960/snaps/${id}/picture`, small: `/players/960/snaps/${id}/small`, download: `/players/960/snaps/${id}/download`,
+    street: '', x: 0, y: 0, caption: `Snap ${id}`, width: 640, height: 360, at: '2026-12-18T02:00:00Z', public: false, page: null, hidden: false,
+    original: `/players/960/snaps/${id}/picture`, recipe: { c: null, f: '', a: 1 }, ...over,
+  });
+  /** An album the site keeps: the public and edit routes change it. Returns what was sent, in order. */
+  async function album(rows, run) {
+    let snaps = rows;
+    const calls = [];
+    const page = fakePage((path, method, body) => {
+      const [, id, what] = /^snaps\/(\d+)\/(public|edit)$/.exec(path) || [];
+      if (id) {
+        const { page: _, public: on, ...rest } = body;
+        snaps = snaps.map((x) => (x.id === Number(id) ? { ...x, ...(what === 'public' ? { public: on, snapsPage: on } : rest) } : x));
+        return { status: 200, body: { snap: snaps.find((x) => x.id === Number(id)), snaps, max: 60 } };
+      }
+      return path === 'snaps' ? { status: 200, body: { snaps, max: 60 } } : null;
+    }, calls);
+    try {
+      const { engine } = fakeEngine();
+      snapsFeature.init(engine);
+      globalThis.groddleSnaps.openAlbum();
+      await wait(30);
+      const card = (id) => page.body.querySelector('[data-snaps-window]').querySelector(`[data-snap-id="${id}"]`);
+      await run({ page, card });
+    } finally {
+      page.done();
+    }
+    return calls.filter((c) => c.method === 'POST').map((c) => [c.url.split('/v1/')[1], c.body]);
+  }
+
+  it('Edit has a Public box; on saves it public, off makes it private before anything else changes', async () => {
+    const edit = async (id, page, on, caption = null) => {
+      globalThis.groddleSnaps.openDarkroom(id);
+      await wait(30);
+      const room = page.body.querySelector('[data-snap-darkroom]');
+      const box = room.querySelector('[data-snap-darkroom-public]');
+      assert.equal(box.checked, !on);
+      box.checked = on;
+      if (caption) room.querySelector('[data-snap-darkroom-caption]').value = caption;
+      room.querySelector('[data-snap-darkroom-save]').click();
+      await wait(40);
+      assert.equal(page.body.querySelector('[data-snap-darkroom]'), null, 'saved and closed');
+    };
+    const sent = await album([snap(1), snap(2, { public: true, page: '/players/zz-ada/snaps/2/' })], async ({ page }) => {
+      await edit(0, page, true, 'Hello');
+      await edit(1, page, false, 'Mine');
+    });
+    assert.deepEqual(sent, [
+      ['snaps/1/edit', { caption: 'Hello' }], ['snaps/1/public', { public: true, page: true }],
+      ['snaps/2/public', { public: false }], ['snaps/2/edit', { caption: 'Mine' }],
+    ]);
+  });
+
+  it('a private card has Make public, which says where it goes and asks once; a public or hidden one has View', async () => {
+    const sent = await album([snap(1), snap(2, { public: true }), snap(3, { hidden: true })], async ({ page, card }) => {
+      assert.equal(card(1).querySelector('[data-snap-card-view]'), null);
+      assert.equal(card(2).querySelector('[data-snap-card-public]'), null);
+      assert.equal(card(3).querySelector('[data-snap-card-public]'), null);
+      card(1).querySelector('[data-snap-card-public]').click();
+      assert.match(card(1).querySelector('[data-snap-card-ask]').querySelector('p').textContent, /profile.*Snaps page.*Cameras/);
+      card(1).querySelector('[data-snap-card-no]').click();
+      assert.equal(card(1).querySelector('[data-snap-card-ask]'), null);
+      card(1).querySelector('[data-snap-card-public]').click();
+      card(1).querySelector('[data-snap-card-yes]').click();
+      await wait(30);
+      assert.ok(card(1).querySelector('[data-snap-public]'), 'the Public badge');
+      card(1).querySelector('[data-snap-card-view]').click();
+      assert.ok(page.body.querySelector('[data-snap-viewer]'));
+    });
+    assert.deepEqual(sent, [['snaps/1/public', { public: true, page: true }]]);
   });
 });
 

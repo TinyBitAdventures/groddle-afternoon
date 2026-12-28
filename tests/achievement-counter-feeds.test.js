@@ -34,7 +34,7 @@ import {
   cultivate,
   depleteCultivation,
   restoreCultivation,
-} from '../public/js/home-cultivation.js?v=48bdaa98';
+} from '../public/js/home-cultivation.js?v=5c5a9d3a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const apply = (state, rows, pc = { level: 10 }) => rows.flatMap((r) => applyAchievementProgress(state, r.counter, r.amount, pc));
@@ -128,9 +128,9 @@ describe('#860 Tinkertool badges: tinkertool.js onTick 423 and endRepair 362-365
     assert.equal(progressOf(state, 'tinker_trainee_kitchen_division'), 1);
   });
 
-  it('the game counts them where a repair finishes (game.js beginToolRepair)', () => {
+  it('the game counts them where a repair finishes (game.js finishRepair)', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    const fn = game.slice(game.indexOf('function beginToolRepair'), game.indexOf('function leavingMenuBag'));
+    const fn = game.slice(game.indexOf('function finishRepair'), game.indexOf('function beginToolRepair'));
     assert.match(fn, /toolRepairAchievementCounters\(classTsid, \{[\s\S]*?ticks: result\.plan\.ticks/);
   });
 });

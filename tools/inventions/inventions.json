@@ -10609,6 +10609,50 @@
    "rows": []
   },
   {
+   "id": "repair-window",
+   "title": "The Repair window: every worn tool in one list, with Repair all",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/repair-window.js",
+     "symbol": "createRepairWindow, repairRowView, repairSummary"
+    },
+    {
+     "file": "public/js/tool-repairs.js",
+     "symbol": "repairRows, createRepairRunner, REPAIR_TEXT"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "openRepairWindow, syncRepairButton"
+    },
+    {
+     "file": "public/style.css",
+     "symbol": "#repair-panel, .repair-btn"
+    }
+   ],
+   "why": "Glitch repaired a tool from its own menu, one at a time, wherever it lay in your bags. Ours: a button by the pack and a row on the Tinkertool open the whole list, and Repair all goes through it. Each repair is Glitch's own, at its cost and its wear, and can be stopped between two seconds as Glitch's could. Repair all stops short of the energy at which you are warned you are about to croak.",
+   "ruling": "Austin 2026-12-28 (#1955, I872): build it, with Repair all.",
+   "noCompare": "A window of ours; Glitch had none to show beside it.",
+   "rows": []
+  },
+  {
+   "id": "wall-piece-over",
+   "title": "A wall piece brought in front of the furniture it hangs across",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "WALL_OVER_HOLDERS, wallOverFor, restackFurniture"
+    }
+   ],
+   "why": "Glitch drew everything on a wall under all the floor furniture, so In front did nothing for a lamp across a cabinet. Ours: In front draws it over the pieces it crosses, still behind the players; Behind puts it back on the wall.",
+   "ruling": "Austin 2026-12-28 (#1984, assigned to build).",
+   "noCompare": "The order two pieces are drawn in, set by the player.",
+   "rows": []
+  },
+  {
    "id": "project-ask-make",
    "title": "A Make button on each item a street project's window asks for",
    "kind": "UI",
@@ -15100,6 +15144,26 @@
    ]
   },
   {
+   "id": "fire-egg-flicker",
+   "title": "The Fire Egg burns: its flames move and it gives light at night",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/furniture-anim-made.js",
+     "symbol": "FURNITURE_ANIM_MADE"
+    },
+    {
+     "file": "tools/furniture-anim/fire-egg.py",
+     "symbol": "frame"
+    }
+   ],
+   "why": "The Fire Egg is Tiny Speck's own unused Room Decoration style (CC0), given in the Testers' Lab. Its SWF holds one frame, where its sister the Firebog Fire Bowl burns over 15, so it stood still and dark beside every other fire. Its flicker is made from its own still: the flames lean and lick, the bowl stays. Its light is the Fire Bowl's size, in its own colour.",
+   "ruling": "Austin 2026-12-28: \"is that suppose to be a fire? If so it's currently not animated or producing light.\"",
+   "noCompare": "Tiny Speck's own picture, moving; the still beside it would look the same.",
+   "rows": []
+  },
+  {
    "id": "campfire-yard",
    "title": "Furniture out in the yard: in Decoration Mode your house's back yard and your treehouse's garden yard take furniture like a floor (from the Furniture tray or dragged out of the room; Carry out to the yard / Bring inside on its menu), only the styles that look right outdoors (a list by style: log and mushroom benches, stumps, plants, mushroom and tree lamps, the Camp Fire Pit; never storage, wall, ceiling or rug pieces), up to 6 pieces of the yard's own; a Fireplace becomes its Camp Fire Pit out there and takes its own style back inside; lights glow over the yard at night",
    "kind": "placement",
@@ -17876,10 +17940,14 @@
     },
     {
      "file": "public/js/tower-guestbook.js",
-     "symbol": "towerBookSpot"
+     "symbol": "towerBookSpot, moveTowerBook"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "guestbook"
     }
    ],
-   "why": "A Tower is open to visitors and kept no trace of them. The Group Hall's guestbook, its rules and look unchanged, with the Tower's owner in the managers' part.",
+   "why": "A Tower is open to visitors and kept no trace of them. The Group Hall's guestbook, its rules and look unchanged, with the Tower's owner in the managers' part. #1989: its owner drags it along the floor in Decorate.",
    "ruling": "Austin 2026-12-28 (approved to build).",
    "noCompare": "An addition of ours, not a change to something Glitch drew.",
    "rows": []

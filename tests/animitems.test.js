@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { readImage, resize } from '../tools/builder/art-image.mjs';
 import { FURNITURE_ANIM } from '../public/js/furniture-anim-data.js?v=bdb23c9e';
-import { BASE_ANIM_ID, furnitureAnim } from '../public/js/furniture-anim-core.js?v=45b69bc4';
+import { BASE_ANIM_ID, furnitureAnim } from '../public/js/furniture-anim-core.js?v=940ad4a7';
 import { ITEM_ANIM } from '../public/js/item-anim-data.js?v=3e298536';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
 
@@ -148,7 +148,7 @@ describe('animitems: the Hyperspacetime Portal Door turns its rays while shut', 
     };
     T = await import('../public/js/textures.js?v=fd83a729');
     I = await import(`../public/js/item-anim.js?v=${ITEM_ANIM_KEY}`);
-    C = await import('../public/js/furniture-anim-core.js?v=45b69bc4');
+    C = await import('../public/js/furniture-anim-core.js?v=940ad4a7');
   });
   const wait = () => new Promise((r) => setTimeout(r, 5));
   const SCREEN = { width: 1000, height: 600 };

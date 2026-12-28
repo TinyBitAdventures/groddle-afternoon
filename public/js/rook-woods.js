@@ -20,7 +20,7 @@
  * route, the Crusher spots and the nest's spot are ours.
  */
 
-import { canUseTool } from './tools.js?v=c61f1c2c';
+import { canUseTool } from './tools.js?v=bac66cf8';
 import { ROOK_ART } from './rook-art.js?v=3d9cd2ae';
 
 export const ROOK_QUEST_ID = 'rook_egg_smash';

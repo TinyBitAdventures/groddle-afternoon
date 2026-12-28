@@ -6,10 +6,10 @@ import { fileURLToPath } from 'node:url';
 import {
   createHomeDecorState, flipFurniture, furnitureSize, holdsSmallDeco, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture,
   renderOrder, reseatRiders, restY, setBogApartmentLayout, smallDecoBase, snapPlacement, surfaceHeight,
-} from '../public/js/home-decor.js?v=39e596e7';
-import { swapFurniture } from '../public/js/home-arrange.js?v=7d7d1f2d';
-import { moveGroup, saveLayout, useLayout } from '../public/js/home-steward.js?v=d8b0c1f9';
-import { bogBuiltInShelves } from '../public/js/bog-apartment.js?v=92d31b5d';
+} from '../public/js/home-decor.js?v=b847030b';
+import { swapFurniture } from '../public/js/home-arrange.js?v=6a94a6ba';
+import { moveGroup, saveLayout, useLayout } from '../public/js/home-steward.js?v=69a6298e';
+import { bogBuiltInShelves } from '../public/js/bog-apartment.js?v=7f3a8f71';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades.js?v=5a0ec4c0';
 import { DECO_BASES, TOP_FACES } from '../public/js/table-tops-data.js?v=ff7d1b5a';
 import { DEPTH_GIVE, artKey, decoBase, standOn, topFaces } from '../public/js/table-tops.js?v=fb1f3f88';

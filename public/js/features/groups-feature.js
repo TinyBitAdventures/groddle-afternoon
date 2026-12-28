@@ -138,7 +138,7 @@ function hallGuideLink() {
   p.append(a);
   return p;
 }
-import { SW_ICON, peopleWindow, swBtn, swChip, swEmpty, swIcon, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=ea256416';
+import { SW_ICON, peopleWindow, swBtn, swChip, swEmpty, swIcon, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
 
 export const GROUPS_FEATURE_ID = 'groups';
 

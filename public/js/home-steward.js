@@ -23,9 +23,9 @@
  */
 
 import { isEstateCloset } from './estate-closet.js?v=40b5418f';
-import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, canForegroundFurniture, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=39e596e7';
+import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, canForegroundFurniture, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=b847030b';
 import { isYardPiece } from './home-campfire.js?v=a66888d7';
-import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from './home-arrange.js?v=7d7d1f2d';
+import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from './home-arrange.js?v=6a94a6ba';
 import { STEWARD_TEACHES } from './nudgery.js?v=798062b6';
 
 export { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, cleanTilt, normalizeLayouts };
@@ -33,7 +33,7 @@ export { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, cleanTilt, normaliz
 /** The biggest piece (px, its longer side) that tilts. */
 export const TILT_MAX_SIZE = 160;
 /** What a saved layout keeps of each piece. */
-export const LAYOUT_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'facingRight', 'z', 'tilt', 'fg']);
+export const LAYOUT_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'facingRight', 'z', 'tilt', 'fg', 'over']);
 /** The fields a group move may change and puts back when it is refused. */
 const ROW_FIELDS = FURNITURE_FIELDS;
 
@@ -369,6 +369,8 @@ export function useLayout(state, i, opts = {}) {
     else delete row.tilt;
     if (want.fg === true && canForegroundFurniture(row)) row.fg = true;
     else delete row.fg;
+    if (want.over && row.slot === 'wall') row.over = want.over;
+    else delete row.over;
     if (row.x !== was.x || row.y !== was.y) moved.push({ id, dx: row.x - was.x, dy: row.y - was.y });
   }
   return { ok: true, name: slot.name, moved, missed };
@@ -377,7 +379,7 @@ export function useLayout(state, i, opts = {}) {
 /* ------------------------------------------------------------------ arranging others' places */
 
 /** What arranging may change on a piece (the site's HallSocial::ARRANGE_FIELDS). */
-export const ARRANGE_ONLY_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'sink', 'facingRight', 'z', 'tilt', 'light']);
+export const ARRANGE_ONLY_FIELDS = Object.freeze(['x', 'y', 'on', 'plat', 'sink', 'facingRight', 'z', 'tilt', 'light', 'over']);
 
 const canon = (v) => {
   if (Array.isArray(v)) return v.map(canon);

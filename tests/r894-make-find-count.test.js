@@ -14,7 +14,7 @@ import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9843e357';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=bcbf4899';
-import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=ee40ae2c';
+import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=0fc1731f';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');
@@ -147,13 +147,13 @@ describe('#894: the Make window (game.js)', () => {
     assert.match(detail, /const taskLimit = recipeTaskLimit\(recipe, pc\.imaginationUpgrades\);\n\s*const countCap = makeCountCap\(taskLimit, maxMake\);/);
     assert.match(detail, /makeQty = clampMakeCount\(makeQty, countCap\);/);
     assert.match(detail, /max="\$\{countCap\}"/);
-    assert.match(detail, /makeQty = clampMakeCount\(n, countCap\);/);
+    assert.match(detail, /makeQty = clampMakeCount\(n, liveCap\);/);
     assert.doesNotMatch(detail, /Math\.min\(maxMake \|\| 1, n\)/, 'the old clamp to what you can make');
   });
   it('Make greys out while the count is too high, and Make refuses it', () => {
     assert.match(detail, /data-make-go \$\{go0\.fits \? '' : go0\.why \? `aria-disabled="true" data-why-off="\$\{escapeHtml\(go0\.why\)\}" title="\$\{escapeHtml\(go0\.why\)\}"` : 'disabled'\}/);
     assert.match(detail, /go\.disabled = !st\.fits && !st\.why;\n\s*markOff\(go, st\.fits \? '' : st\.why\);/);
-    assert.match(detail, /if \(!makeCountFits\(makeQty, (?:maxMake|liveMax)\)\) return;\n\s*runMakeCraft\(key, makeQty\);/);
+    assert.match(detail, /if \(!makeCountFits\(makeQty, calcMaxMake\(\)\.max\)\) return;\n\s*runMakeCraft\(key, makeQty\);/);
   });
   it('the ingredient rows follow the count', () => {
     assert.match(detail, /makeIngredientRowHtml\(recipe, i, recipeOpts, makeQty\)/);

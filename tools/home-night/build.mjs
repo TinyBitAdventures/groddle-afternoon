@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { FURNITURE_UPGRADES } from '../../public/js/furniture-upgrades-data.js?v=73f8e49c';
-import { pieceArt } from '../../public/js/home-decor.js?v=39e596e7';
+import { pieceArt } from '../../public/js/home-decor.js?v=b847030b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUBLIC = join(ROOT, 'public');
@@ -29,6 +29,7 @@ export const OTHER_LIGHTS = Object.freeze({
   furniture_fireplace: 'fire',
   'furniture_tabledeco/708': 'fire', // Fire
   'furniture_tabledeco/358': 'fire', // Firebog Fire Bowl
+  'furniture_roomdeco/9324': 'fire', // Fire Egg (the Testers' Lab)
   'furniture_tabledeco/138': 'fire', // Creepy Candlestick
   'furniture_tabledeco/283': 'fire', // Glass Candles Centerpiece
   'furniture_tabledeco/423': 'glow', // Firefly Jar

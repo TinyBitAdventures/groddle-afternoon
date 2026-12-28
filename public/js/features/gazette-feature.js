@@ -23,7 +23,7 @@
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e44d1df8';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=c61f1c2c';
+import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=bac66cf8';
 import { openNoteView } from '../note-view.js?v=472c0aa4';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';

@@ -18,10 +18,10 @@ import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { itemCount } from '../item-names.js?v=02574403';
 import { cabinetTake } from '../home-storage.js?v=62601217';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
-import { setMakingLarder } from '../making.js?v=ee40ae2c';
+import { setMakingLarder } from '../making.js?v=0fc1731f';
 import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=11688a8e';
-import { homesFeature } from './homes-feature.js?v=7d659214';
-import { takeStoredOnline } from './craftybot-feature.js?v=fd6595ae';
+import { homesFeature } from './homes-feature.js?v=df26c8e7';
+import { takeStoredOnline } from './craftybot-feature.js?v=c86630d3';
 
 export const MAKING_LARDER_FEATURE_ID = 'making-larder';
 

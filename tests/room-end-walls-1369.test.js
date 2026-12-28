@@ -25,8 +25,8 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { hallRoomScene, houseBarriers, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=7d659214');
-const { INTERIOR, TOWER_ROOM, createHomeDecorState, defaultTexture } = await import('../public/js/home-decor.js?v=39e596e7');
+const { hallRoomScene, houseBarriers, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=df26c8e7');
+const { INTERIOR, TOWER_ROOM, createHomeDecorState, defaultTexture } = await import('../public/js/home-decor.js?v=b847030b');
 const { HALL_SIDE_WALL, HALL_STYLE, LIBRARY_STYLE } = await import('../public/js/group-hall-style.js?v=d0fdbcb9');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=a8bbd053');
 const { barriersScreen } = await import('../public/js/street-model.js?v=4ded635c');
@@ -51,6 +51,8 @@ function walkRoom(scene, startX, dir, frames = 260, y = INTERIOR.floorY) {
   return body;
 }
 
+/** #1983: a closed end wall stands where the room's own clamp stops you, this far inside it (homes-feature.js houseBarriers). */
+const WALL_IN = 12;
 const HALL_INSET = Math.ceil(HALL_SIDE_WALL.floorAtEnd / HALL_SIDE_WALL.slope) + 12;
 
 describe('#1369 (R89): closed end-wall barriers in Group Hall Room, Library, and visited homes/towers', () => {
@@ -84,7 +86,7 @@ describe('#1369 (R89): closed end-wall barriers in Group Hall Room, Library, and
     const leftWall = scene.background.barriers.find((b) => b.id === 'home-left-wall');
     const rightWall = scene.background.barriers.find((b) => b.id === 'home-right-wall');
     assert.equal(leftWall.x, HALL_INSET);
-    assert.equal(rightWall.x, scene.background.room.innerRight);
+    assert.equal(rightWall.x, scene.background.room.innerRight - WALL_IN);
   });
 
   it('Group Hall Library emits left & right end-wall barriers matching HALL_SIDE_WALL and stops avatars inside both ends', () => {
@@ -130,8 +132,8 @@ describe('#1369 (R89): closed end-wall barriers in Group Hall Room, Library, and
     const uLeft = upper.background.barriers.find((b) => b.id === 'home-left-wall');
     const uRight = upper.background.barriers.find((b) => b.id === 'home-right-wall');
     assert.ok(uLeft && uRight, 'visited upper floor has both closed end walls');
-    assert.equal(uLeft.x, upper.background.room.innerLeft);
-    assert.equal(uRight.x, upper.background.room.innerRight);
+    assert.equal(uLeft.x, upper.background.room.innerLeft + WALL_IN);
+    assert.equal(uRight.x, upper.background.room.innerRight - WALL_IN);
     assert.ok(walkRoom(upper, 300, -1).x >= upper.background.room.innerLeft);
     assert.ok(walkRoom(upper, upper.width - 300, 1).x <= upper.background.room.innerRight);
 
@@ -139,8 +141,8 @@ describe('#1369 (R89): closed end-wall barriers in Group Hall Room, Library, and
     const tLeft = tower.background.barriers.find((b) => b.id === 'home-left-wall');
     const tRight = tower.background.barriers.find((b) => b.id === 'home-right-wall');
     assert.ok(tLeft && tRight, 'visited Tower floor has both closed end walls');
-    assert.equal(tLeft.x, TOWER_ROOM.innerLeft);
-    assert.equal(tRight.x, TOWER_ROOM.innerRight);
+    assert.equal(tLeft.x, TOWER_ROOM.innerLeft + WALL_IN);
+    assert.equal(tRight.x, TOWER_ROOM.innerRight - WALL_IN);
     assert.ok(walkRoom(tower, 400, -1).x >= TOWER_ROOM.innerLeft);
     assert.ok(walkRoom(tower, tower.width - 300, 1).x <= TOWER_ROOM.innerRight);
   });

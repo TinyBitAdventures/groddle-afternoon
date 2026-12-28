@@ -87,7 +87,7 @@ export default {
         'A new snap is **private**: only you can see it.',
         '**Make public** puts it on your profile, on the website’s [Snaps page](/snaps/) for signed in players, and on other players’ Cameras. **Make private** takes it back.',
         '**Hide location**, on the card before you save, shows “Somewhere in Ur” instead of the street.',
-        '**Edit** opens the Darkroom, to change the caption, the crop or the filter later.',
+        '**Edit** opens the Darkroom, to change the caption, the crop or the filter later, or make the snap public.',
         '**Send to…** gives it to a buddy in a private message. Only a public snap can be sent, so a private one asks you first.',
       ],
     },

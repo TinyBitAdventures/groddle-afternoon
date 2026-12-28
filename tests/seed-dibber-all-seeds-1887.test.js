@@ -6,8 +6,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { SEED_CATALOG, createGarden, listPlantableSeeds } from '../public/js/garden.js?v=81fc8a27';
-import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=abd0d6b4';
+import { SEED_CATALOG, createGarden, listPlantableSeeds } from '../public/js/garden.js?v=c5695bb1';
+import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=84b42969';
 
 for (const type of ['herb', 'default']) {
   test(`every ${type} seed in the pack has its Pour row`, () => {

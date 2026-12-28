@@ -66,26 +66,26 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=ee40ae2c';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=39e596e7';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=0fc1731f';
+import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=b847030b';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=62601217';
 import { pieceLabel } from '../furniture-upgrades.js?v=5a0ec4c0';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=48bdaa98';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=5c5a9d3a';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4080b005';
-import { addQuarterArm } from './quarter-feature.js?v=478d5387';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=b877a3a8';
+import { addQuarterArm } from './quarter-feature.js?v=95a72db4';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=ac898876';
 import { towerMark } from '../apartment-tower-look.js?v=4c83c7d6';
 import { openNotePicker, openNoteView } from '../note-view.js?v=472c0aa4';
-import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=90acf9f7';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=7d659214';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=54297c2a';
+import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=01641107';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=df26c8e7';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=1cd9e699';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=05a12416';
-import { projectApi } from './street-jobs-feature.js?v=ceecfe46';
-import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=4ffa7391';
+import { projectApi } from './street-jobs-feature.js?v=a7d07e27';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=77c62ada';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -131,14 +131,14 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=2eca6fbe';
+} from '../home-street-mp.js?v=62e499da';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=6b274150';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { drawEditPencil, EDIT_PENCIL } from '../edit-pencil.js?v=a981c202';
 import { askHome } from '../home-route.js?v=c847a705';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
-import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=c61f1c2c';
+import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=bac66cf8';
 import { poleLookText } from '../copy-tags.js?v=4037894c';
 
 export { HOME_STREET_MP_ID };
@@ -793,8 +793,8 @@ function createSession(engine, client) {
   function towerFloorShown() {
     const there = where() === 'visit';
     const at = there
-      ? { owner: visit.owner, name: visit.name, tower: visit.state?.tower, floor: visit.floor, book: visit.data?.guestbook, placed: visit.pieces.map(({ item }) => item) }
-      : { owner: me(), name: myName(), tower: towerApi.state(), floor: ownTowerFloor(), book: own.guestbook, placed: ownSaleRoom()?.decor.placed };
+      ? { owner: visit.owner, name: visit.name, tower: visit.state?.tower, floor: visit.floor, book: visit.data?.guestbook, placed: visit.pieces.map(({ item }) => item), x: visit.state?.towerDecor?.[0]?.guestbook?.x }
+      : { owner: me(), name: myName(), tower: towerApi.state(), floor: ownTowerFloor(), book: own.guestbook, placed: ownSaleRoom()?.decor.placed, x: ownSaleRoom()?.decor.guestbook?.x };
     engine.query?.('towerFloorShown', { ...at, tower: visitedTowerName(at.name, at.tower), poles: currentPoles().map((p) => p.rx), groundY: FLOOR_Y }, engine);
   }
 

@@ -7,7 +7,7 @@
  * - The Map: a card in the region's Shortcuts naming its model homes, with the way to each (ours; no map drew them).
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
-import { lightFor, markHomeLight } from '../home-night.js?v=5122cdd8';
+import { lightFor, markHomeLight } from '../home-night.js?v=3d70d161';
 import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight } from '../model-home.js?v=b78e19cc';
 import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=40b5418f';
 import { worldToScreen } from '../street-model.js?v=4ded635c';

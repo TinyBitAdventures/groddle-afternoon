@@ -146,13 +146,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <title>Groddle Afternoon · Multiplayer</title>
-    <link rel="stylesheet" href="style.css?v=c7b6baae" />
+    <link rel="stylesheet" href="style.css?v=26f7398e" />
   <!-- The UI font, self-hosted (style.css @font-face; OFL in assets/fonts/nunito/): the roman latin file, before first paint. -->
   <link rel="preload" href="assets/fonts/nunito/nunito-roman-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
-  <link rel="stylesheet" href="css/classic.css?v=91adb8b8" />
+  <link rel="stylesheet" href="css/classic.css?v=bdde8a82" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="js/data-versions.js?v=28354d80"></script>
+  <script src="js/data-versions.js?v=a4676750"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
   <!-- defer: the loading screen shows without waiting for it; it still runs ahead of game.js. -->
   <script defer src="vendor/pixi/pixi-8.23.0.min.js"></script>
@@ -1270,6 +1270,10 @@
           <button type="button" class="pack-search-btn" id="pack-search-btn" aria-label="Search pack (Shift F)" aria-keyshortcuts="Shift+F `" aria-expanded="false" aria-controls="pack-search" data-pack-tip="Search pack · Shift F">
             <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13 13 4 4" stroke-linecap="round"/></svg>
           </button>
+          <!-- #1955 (js/ui/repair-window.js): there while a tool in the pack or its bags could be repaired. -->
+          <button type="button" class="repair-btn" id="repair-btn" aria-label="Repair tools" data-pack-tip="Repair tools" hidden>
+            <img src="assets/sprites/icons/tinkertool.webp?v=41afad3f" alt="" width="26" height="26" draggable="false" /><b></b>
+          </button>
           <p class="pack-hint visually-hidden" id="pack-hint">Click for actions<br/>Shift-click to quick use</p>
         </nav>
         <div class="pack-tip" id="pack-tip" role="tooltip" hidden></div>
@@ -1344,6 +1348,6 @@
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
   <script async type="module" src="js/boot-progress.js?v=0f81a3f0"></script>
   <!-- game.js loads once the multiplayer save is in memory (js/online-boot.js). -->
-  <script type="module" id="online-boot" src="js/online-boot.js?v=5c59d58d" data-game="game.js?v=c3ba1a43"></script>
+  <script type="module" id="online-boot" src="js/online-boot.js?v=5c59d58d" data-game="game.js?v=c8650769"></script>
 </body>
 </html>

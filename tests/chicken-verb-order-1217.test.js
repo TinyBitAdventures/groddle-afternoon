@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { animalStatusLabel, createAnimalState, resetAnimalDay } from '../public/js/animals.js?v=7cae9057';
-import { getVerbsFor } from '../public/content.js?v=d17e72fb';
+import { animalStatusLabel, createAnimalState, resetAnimalDay } from '../public/js/animals.js?v=f97a53a0';
+import { getVerbsFor } from '../public/content.js?v=0ce96aed';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = [join(ROOT, '..', 'glitch-GameServerJS', 'items'), join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS/items')].find((p) => existsSync(p));

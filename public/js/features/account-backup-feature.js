@@ -538,7 +538,7 @@ function installSignOut(engine) {
   const list = document.getElementById('more-list');
   if (!list) return;
   const panel = createMultiplayerPanel(engine, account);
-  const acct = el('button', { id: 'account-btn', type: 'button', class: 'chrome-btn', title: 'Your email, password and name' }, 'Account');
+  const acct = el('button', { id: 'account-btn', type: 'button', class: 'chrome-btn', title: 'Your profile bio, name, email and password' }, 'Account');
   acct.addEventListener('click', () => { panel.open(); });
   const swap = el('button', { id: 'switch-character-btn', type: 'button', class: 'chrome-btn', title: SWITCH_COPY.title }, SWITCH_COPY.button);
   swap.addEventListener('click', () => switchCharacter(engine, account, swap));
