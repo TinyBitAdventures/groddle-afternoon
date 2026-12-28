@@ -60,6 +60,7 @@ import { canBeTraded } from './tradeable.js?v=2e257171';
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { FRIDGE_FOOD_CLASSES } from './pack-slots-data.js?v=2ea13a50';
+import { ESTATE_CLOSET_CLASS, ESTATE_CLOSET_SLOTS } from './estate-closet.js?v=40b5418f';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_SLOTS } from './refrigerator.js?v=80989f10';
 
 /**
@@ -74,6 +75,8 @@ export const CABINETS = Object.freeze({
   bag_furniture_largecabinet: Object.freeze({ cols: 2, rows: 3, rowsDisplay: 3 }),
   [REFRIGERATOR_CLASS]: REFRIGERATOR_SLOTS,
   ...OLD_CABINET_DEFS,
+  // An estate's built-in closet (js/estate-closet.js), as Glitch's cabinet behind the same doors.
+  [ESTATE_CLOSET_CLASS]: ESTATE_CLOSET_SLOTS,
 });
 
 export const SDB_CLASS = 'bag_furniture_sdb';

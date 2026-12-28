@@ -741,6 +741,11 @@
     "ours: * CHOOSERLOCK (Austin 2026-12-05, ours: Glitch's disambiguator showed no verbs, only": "chooser-lock-counts",
     "ours: // #1055 (ours): the copies' own words after it, the first": "sdb-copy-words"
   },
+  "public/js/estate-closet.js": {
+    "invented: 'items/bag_cabinet_alakol_4_4.js (built in: inventions": "estate-closet",
+    "invented: * Ours (inventions: estate-closet): it is a class of its own rather": "estate-closet",
+    "ours: * Ours (inventions: estate-closet): it is a class of": "estate-closet"
+  },
   "public/js/feast-day.js": {
     "glitch-had-none: * Ours (inventions register: feast-day-piles): Glitch never ran a Thanksgiving event. It leans": "feast-day-piles",
     "invented: * Ours (inventions register: feast-day-piles): Glitch never ran a": "feast-day-piles",
@@ -1270,6 +1275,7 @@
   },
   "public/js/features/model-home-feature.js": {
     "ours: a player's own rooms' light (js/home-night.js; ours).": "homes-at-night",
+    "ours: an estate's own closet (js/estate-closet.js; ours).": "estate-closet",
     "ours: naming its model homes, with the way to each (ours; no map drew": "model-home-way"
   },
   "public/js/features/musicblocks-feature.js": {

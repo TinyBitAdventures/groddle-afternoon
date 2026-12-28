@@ -18942,6 +18942,24 @@
    "ruling": "Austin 2026-12-26 (own-a-model-home): same rooms and yard, empty; four times the price; Alakol first; the style locked; 2026-12-27: \"ship them closed. Maybe says 'coming soon'\""
   },
   {
+   "id": "estate-closet",
+   "title": "An estate's storage closet is built in: 32 slots behind the yard's double doors, never an item",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/estate-closet.js"
+    },
+    {
+     "file": "public/js/features/model-home-feature.js",
+     "symbol": "modelHomeCloset"
+    }
+   ],
+   "why": "Glitch's Alakol houses had this very cabinet at those doors (items/bag_cabinet_alakol_4_4.js, 32 slots; the art names the spot placeholder_storage), and a house's cabinet could not be deleted (locations/inc_upgrades.js 397, 645). Ours: it is a piece of the house and not a cabinet you could carry off, and the doors in the model homes say what they are.",
+   "ruling": "Austin 2026-12-28: \"Maybe we should turn it into a built-in storage closet?\", then yes to building it in on both sizes",
+   "noCompare": "Glitch's own art at Glitch's own spot; only the rules are ours."
+  },
+  {
    "id": "home-kinds-table",
    "title": "One table names every kind of home, and an unknown kind is refused",
    "kind": "data",

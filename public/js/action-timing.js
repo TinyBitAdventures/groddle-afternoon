@@ -22,7 +22,7 @@ export const INSTANT_VERBS = new Set([
   'get_visitors', 'house_keys', 'name', 'pole_customize', 'purchase', 'rename', 'report', 'restore', 'set_free', 'sign_edit',
   'stop_random_visitors', 'teach', 'visit',
   // Something said.
-  'creature_hello', 'play', 'reminisce', 'talk',
+  'creature_hello', 'play', 'reminisce', 'talk', 'closet_look',
 ]);
 
 /**

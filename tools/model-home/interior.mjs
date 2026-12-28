@@ -16,6 +16,7 @@
  *              the front door, the way in and out. A garden's `y` is the walk line under it unless the layout gives one (a bed
  *              drawn on the roof), and `tall` says whether a tree has open sky over it there
  *   doors      the art of the stairs and the front door, as a street's `doors` have it but with nowhere to lead
+ *   closet     { x, y }: the foot of the double doors of the show home's storage, Glitch's own there (js/estate-closet.js)
  *   night      { rooms }: the outlines the lamps' light keeps inside (js/model-home.js `night`)
  *   openAir    where snow falls, [[x1, y1, x2, y2], ..] (js/model-home.js `openAir`)
  */
@@ -30,6 +31,13 @@ export function emptied(layout) {
   const loose = new Set(layout.loose);
   for (const n of loose) if (!layout.decos.some((d) => d.n === n)) throw new Error(`no ${n} in the home to take out`);
   return { ...layout, furniture: [], seats: [], decos: layout.decos.filter((d) => !loose.has(d.n)) };
+}
+
+/** Where the show home's storage doors stand: the cabinet among its `furniture`, or the drawn house's own piece of them. */
+function closetOf(layout) {
+  const at = layout.furniture.find((d) => d.n === 'bag_cabinet_alakol_4_4') || layout.decos.find((d) => d.n === 'placeholder_storage');
+  if (!at) throw new Error('no storage doors in the home');
+  return { x: Math.round(at.x), y: Math.round(at.b) };
 }
 
 /** @param {string} name the interior's (INTERIORS); @param {object} home the model home's row; @param {object} layout its layout */
@@ -69,6 +77,7 @@ export function homeInterior(name, home, layout) {
       doors: doors.map(({ connect, ...art }) => art),
       gardens: H.gardens.map(({ y, ...g }) => ({ ...g, y: y ?? Math.round(floorAt(layout.floors.yard, g.x)) })),
       pen: { ...H.pen },
+      closet: closetOf(layout),
       night: { rooms: (H.night || home.night?.rooms).map((p) => [...p]) },
       openAir: home.openAir.map((r) => [...r]),
     },

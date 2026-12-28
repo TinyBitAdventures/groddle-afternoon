@@ -67,7 +67,7 @@ import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './g
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=b5f09105';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=2b5a011d';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=0ee68ad3';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=2ea13a50';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=f7a6e627';
@@ -82,8 +82,9 @@ import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=a66888d7';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=a7728a7d';
 import { bogBuiltInShelves, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=92d31b5d';
-import { MODEL_PLACE, bogStyleOf, isModelDecor, modelPodX, roomPodsFor } from './room-pods.js?v=02e58ef2';
-import { cleanModelLayout } from './model-home-rooms.js?v=a8755ffc';
+import { MODEL_PLACE, bogStyleOf, isModelDecor, modelPodX, roomPodsFor } from './room-pods.js?v=157ff50e';
+import { ESTATE_CLOSET_CLASS, ESTATE_CLOSET_DECOR, ESTATE_CLOSET_TEXT, isEstateCloset, keepEstateCloset } from './estate-closet.js?v=40b5418f';
+import { cleanModelLayout, modelHomeOf } from './model-home-rooms.js?v=7623dd93';
 import { decoBase, spotNearest, spotUnder, standOn, topDrop, topFaces, wallShelfFace } from './table-tops.js?v=fb1f3f88';
 
 export const SEGMENT_W = 150;
@@ -319,6 +320,7 @@ export function furnitureDef(classTsid) {
   if (classTsid === HOUSE_RADIO_CLASS) return HOUSE_RADIO_DECOR;
   if (classTsid === LIGHT_SWITCH_CLASS) return LIGHT_SWITCH_DECOR; // #1539: the Light Switch (js/home-light-switch.js)
   if (classTsid === KEEPSAKE_CLASS) return KEEPSAKE_DECOR; // G1375: the Glitchmas Tree keepsake (js/glitchmas-keepsake.js)
+  if (classTsid === ESTATE_CLOSET_CLASS) return ESTATE_CLOSET_DECOR; // an estate's built-in closet (js/estate-closet.js)
   if (classTsid === REFRIGERATOR_CLASS) return REFRIGERATOR_DECOR; // #1329 / I489: Refrigerator (js/refrigerator.js)
   if (HALL_FURNITURE_DECOR[classTsid]) return HALL_FURNITURE_DECOR[classTsid]; // the Group Hall's own pieces (js/group-hall-furniture.js)
   if (LIBRARY_FURNITURE_DECOR[classTsid]) return LIBRARY_FURNITURE_DECOR[classTsid]; // the Library's (lane library408)
@@ -1588,11 +1590,13 @@ export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
 
 /**
  * A model home's furniture (`place: 'model'`) kept in its rooms, as a Bog apartment's: each piece on the floor, wall
- * or ceiling of the room it is in, off the doors. 0, and nothing moves, while its rooms are not known. PURE but for `state`.
+ * or ceiling of the room it is in, off the doors, and its built-in closet (js/estate-closet.js) in its place. 0, and nothing moves, while its rooms are not known. PURE but for `state`.
  */
 export function fitModelHomeFurniture(state) {
   const pods = isModelDecor(state) ? roomPodsFor(state) : null;
-  return pods ? fitPodFurniture(state, pods) : 0;
+  if (!pods) return 0;
+  keepEstateCloset(state, modelHomeOf(state.layout)?.closet);
+  return fitPodFurniture(state, pods);
 }
 
 /**
@@ -1615,7 +1619,7 @@ function fitPodFurniture(state, pods) {
   let count = 0;
 
   for (const row of hosts) {
-    if (isYardPiece(row)) continue;
+    if (isYardPiece(row) || isEstateCloset(row)) continue;
     const before = { x: row.x, y: row.y };
     const { w, h } = furnitureSize(row.classTsid, row.upgradeId, row);
     const half = Math.ceil(w / 2);
@@ -1973,7 +1977,7 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
   for (const [cls, n] of Object.entries(seed?.storage || {})) {
     const key = cleanKey(cls);
     const count = Math.max(0, Math.min(MAX_STORAGE_STACK, Math.floor(finite(n, 0))));
-    if (isFurniture(key) && count > 0) storage[key] = count;
+    if (isFurniture(key) && count > 0 && !isEstateCloset(key)) storage[key] = count;
   }
   const placed = [];
   const seen = new Set();
@@ -3135,6 +3139,7 @@ export function riders(state, id) {
 export function moveFurniture(state, id, at = {}) {
   const item = itemById(state, id);
   if (!item) return { ok: false, reason: 'missing' };
+  if (isEstateCloset(item)) return { ok: false, reason: 'built_in', msg: ESTATE_CLOSET_TEXT.fixed };
   // #1148: an x-only move keeps the piece's chosen depth (and wall height) instead of snapping back to the wall line.
   // #1395: in a multi-pod Bog Apartment, an x-only move also keeps the piece's y so it stays in its pod.
   const target = at && typeof at === 'object' ? { ...at } : {};
@@ -3188,6 +3193,7 @@ export function canFlipPiece(item) {
 export function flipFurniture(state, id) {
   const item = itemById(state, id);
   if (!item) return { ok: false, reason: 'missing' };
+  if (isEstateCloset(item)) return { ok: false, reason: 'built_in', msg: ESTATE_CLOSET_TEXT.fixed };
   if (!canFlipPiece(item)) {
     return { ok: false, reason: 'cannot_flip', msg: `A ${furnitureDef(item.classTsid).label} only faces one way.` };
   }
@@ -3244,6 +3250,7 @@ export function toggleSnapFrameOrientation(state, id, next = null, opts = null) 
 export function restackFurniture(state, id, back = false) {
   const item = itemById(state, id);
   if (!item) return { ok: false, reason: 'missing' };
+  if (isEstateCloset(item)) return { ok: false, reason: 'built_in', msg: ESTATE_CLOSET_TEXT.fixed };
   const zs = state.placed.map((row) => row.z);
   item.z = back ? Math.min(...zs) - 1 : Math.max(...zs) + 1;
   return { ok: true, item };
@@ -3256,6 +3263,7 @@ export function restackFurniture(state, id, back = false) {
 export function pickUpFurniture(state, id) {
   const item = itemById(state, id);
   if (!item) return { ok: false, reason: 'missing' };
+  if (isEstateCloset(item)) return { ok: false, reason: 'built_in', msg: ESTATE_CLOSET_TEXT.fixed };
   const lifted = [item, ...riders(state, item.id)];
   // canPickup (bag_furniture_cabinet.js 446-450, bag_furniture_sdb.js 878-883): storage must be empty first.
   // #1881: and a Giant's crest without its Icon.

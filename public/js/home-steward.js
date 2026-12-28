@@ -22,9 +22,10 @@
  * or knocked off the line it stands on, nothing moves.
  */
 
-import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, canForegroundFurniture, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=b6359856';
+import { isEstateCloset } from './estate-closet.js?v=40b5418f';
+import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, canForegroundFurniture, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=3293f0a8';
 import { isYardPiece } from './home-campfire.js?v=a66888d7';
-import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from './home-arrange.js?v=eb3203bc';
+import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from './home-arrange.js?v=7e5a4aae';
 import { STEWARD_TEACHES } from './nudgery.js?v=798062b6';
 
 export { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, cleanTilt, normalizeLayouts };
@@ -101,9 +102,9 @@ export function tiltFurniture(state, id, dir, opts = {}) {
 
 /* ------------------------------------------------------------------ picking several */
 
-/** A piece that may be picked with others: placed, not a Door, not out in the yard. */
+/** A piece that may be picked with others: placed, not a Door, not out in the yard, not an estate's built-in closet. */
 export function pickable(row, { doorClass = 'furniture_door' } = {}) {
-  return Boolean(row && furnitureDef(row.classTsid) && row.classTsid !== doorClass && !isYardPiece(row));
+  return Boolean(row && furnitureDef(row.classTsid) && row.classTsid !== doorClass && !isYardPiece(row) && !isEstateCloset(row));
 }
 
 /** A placed piece's box (room px): { l, r, t, b }. */

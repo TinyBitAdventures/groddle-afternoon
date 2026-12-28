@@ -96,13 +96,15 @@ describe('where you are in one', () => {
 });
 
 describe('kept in the save', () => {
+  /** What its owner set out: all but the closet the house came with (js/estate-closet.js). */
+  const own = (placed) => placed.filter((p) => p.classTsid !== 'bag_cabinet_estate');
   const chair = (id, x, y) => ({ id, classTsid: 'furniture_chair', slot: 'floor', x, y, upgradeId: '', plat: 'chair' });
   const slice = () => ({ modelRooms: { 1: { layout: 'alakol-large', placed: [chair(4, 3700, 400)], nextId: 5 }, 2: { layout: 'alakol-medium', placed: [chair(9, 2500, 460)], nextId: 10 } } });
 
   it('each home by its number with its layout and garden, loaded and saved again the same; two share nothing', () => {
     homesFeature.restore(slice(), engineOf());
     const saved = homesFeature.save();
-    assert.deepEqual(Object.entries(saved.modelRooms).map(([n, r]) => [n, r.layout, r.placed.map((p) => p.id), r.yard.homeRoom]), [['1', 'alakol-large', [4], 1], ['2', 'alakol-medium', [9], 2]]);
+    assert.deepEqual(Object.entries(saved.modelRooms).map(([n, r]) => [n, r.layout, own(r.placed).map((p) => p.id), r.yard.homeRoom]), [['1', 'alakol-large', [4], 1], ['2', 'alakol-medium', [9], 2]]);
     assert.equal(saved.modelRooms[1].storage, undefined, 'the Furniture tab is the house\'s');
     homesFeature.restore(JSON.parse(JSON.stringify(saved)), engineOf());
     const again = homesFeature.save();
@@ -110,7 +112,7 @@ describe('kept in the save', () => {
     const [a, b] = [1, 2].map((n) => homesFeature._state().roomParts('model', n));
     assert.notEqual(a.cult, b.cult);
     a.decor.placed.length = 0;
-    assert.equal(b.decor.placed.length, 1);
+    assert.equal(own(b.decor.placed).length, 1);
     assert.equal(a.decor.storage, b.decor.storage, 'the Furniture tab is one for every home');
   });
 
@@ -144,15 +146,15 @@ describe('kept in the save', () => {
     await S.loadModelHome('alakol-large');
     homesFeature.restore(slice(), e);
     const spot = { street: AT.street, lot: AT.lot };
-    const was = homesFeature._state().roomParts('model', 1).decor.placed.map(({ x, y, classTsid }) => ({ x, y, classTsid }));
+    const was = own(homesFeature._state().roomParts('model', 1).decor.placed).map(({ x, y, classTsid }) => ({ x, y, classTsid }));
     assert.equal(homesFeature.homeModelGiveBack(e, { room: 1, keep: { ...spot, settings: { showName: false } } }).ok, true);
     assert.equal(homesFeature._state().houseDecor.storage.furniture_chair, 1);
     assert.equal(homesFeature.homeBuybackRestore(e, { kind: 'model', ...spot, lot: 1138, room: 1 }), null, 'another home is not that one');
     homesFeature.restore(slice(), e);
     homesFeature.homeModelGiveBack(e, { room: 1, keep: { ...spot, settings: { showName: false } } });
     assert.deepEqual(homesFeature.homeBuybackRestore(e, { kind: 'model', ...spot, room: 1 }).settings, { showName: false });
-    for (let i = 0; i < 100 && !homesFeature._state().roomParts('model', 1)?.decor.placed.length; i += 1) await new Promise((r) => setTimeout(r, 10));
-    assert.deepEqual(homesFeature._state().roomParts('model', 1).decor.placed.map(({ x, y, classTsid }) => ({ x, y, classTsid })), was);
+    for (let i = 0; i < 100 && !own(homesFeature._state().roomParts('model', 1)?.decor.placed || []).length; i += 1) await new Promise((r) => setTimeout(r, 10));
+    assert.deepEqual(own(homesFeature._state().roomParts('model', 1).decor.placed).map(({ x, y, classTsid }) => ({ x, y, classTsid })), was);
     assert.ok(!homesFeature._state().houseDecor.storage.furniture_chair, 'taken from the tab, none made');
   });
 });

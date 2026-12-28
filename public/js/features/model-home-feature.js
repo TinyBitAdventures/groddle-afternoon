@@ -3,11 +3,13 @@
  *
  * - Ecology: their location files are lost, so none has an archived row; each is kept empty here.
  * - Night: a home's lamps light its rooms, with a player's own rooms' light (js/home-night.js; ours).
+ * - The storage doors of the glass houses say what is behind them: an estate's own closet (js/estate-closet.js; ours).
  * - The Map: a card in the region's Shortcuts naming its model homes, with the way to each (ours; no map drew them).
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
 import { lightFor, markHomeLight } from '../home-night.js?v=5122cdd8';
 import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight } from '../model-home.js?v=b78e19cc';
+import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=40b5418f';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 
 export const MODEL_HOME_FEATURE_ID = 'model-home';
@@ -84,6 +86,45 @@ function putOutLamps() {
   night = null;
 }
 
+// ~~ The storage doors ~~
+
+const CLASS_CLOSET = 'model_home_closet';
+/** Glitch's storage as a glass house draws it: the house's own piece, or the cabinet that stands for it. */
+const CLOSET_ART = new Set(['placeholder_storage', 'bag_cabinet_alakol_4_4']);
+let closet = null;
+
+/** PURE: the double doors of the model home `street`, { x, y (their foot), w, h } in the street's px, or null. */
+export function modelHomeCloset(street) {
+  if (!isModelHome(street?.tsid)) return null;
+  const d = ((street.layers || []).find((l) => l.id === 'middleground')?.decos || []).find((o) => CLOSET_ART.has(o.sprite));
+  return d ? { ...worldToScreen(street, d.x, d.y), w: d.w, h: d.h } : null;
+}
+
+/** A see-through box over the doors, to look at them: nothing is kept in a show home. */
+function hangCloset(street, engine) {
+  dropCloset();
+  const at = modelHomeCloset(street);
+  const { PIXI, entityLayer } = engine;
+  if (!at || !PIXI || !entityLayer || !engine.register) return;
+  const sprite = new PIXI.Container();
+  sprite.position.set(Math.round(at.x), Math.round(at.y));
+  sprite.zIndex = 13;
+  const g = new PIXI.Graphics();
+  g.rect(-at.w / 2, -at.h, at.w, at.h).fill({ color: 0xffffff, alpha: 0.001 });
+  sprite.addChild(g);
+  sprite._worldHitW = at.w;
+  sprite._worldHitH = at.h;
+  entityLayer.addChild(sprite);
+  closet = { sprite, engine, target: engine.register({ featureId: MODEL_HOME_FEATURE_ID, classId: CLASS_CLOSET, label: ESTATE_CLOSET_TEXT.label, subtitle: '', sprite, state: {} }) };
+}
+
+function dropCloset() {
+  if (!closet) return;
+  closet.engine.unregister?.(closet.target);
+  if (!closet.sprite.destroyed) closet.sprite.destroy({ children: true });
+  closet = null;
+}
+
 export const modelHomeFeature = {
   id: MODEL_HOME_FEATURE_ID,
 
@@ -94,10 +135,23 @@ export const modelHomeFeature = {
   onStreetEnter(street, engine) {
     engine.setData?.('modelHome', isModelHome(street?.tsid) ? '1' : '');
     lightLamps(street, engine);
+    hangCloset(street, engine);
   },
 
   onStreetClear() {
     putOutLamps();
+    dropCloset();
+  },
+
+  verbsFor(target) {
+    if (target?.classId !== CLASS_CLOSET) return null;
+    return [{ id: 'closet_look', label: ESTATE_CLOSET_TEXT.look, tooltip: ESTATE_CLOSET_TEXT.lookTip, enabled: true, reason: '', primary: true }];
+  },
+
+  runVerb(target, verbId, engine) {
+    if (target?.classId !== CLASS_CLOSET || verbId !== 'closet_look') return false;
+    engine.toast?.(ESTATE_CLOSET_TEXT.show, 4200);
+    return true;
   },
 
   /** Its rooms' own dark (game.js tickHomeNight), null anywhere else. */

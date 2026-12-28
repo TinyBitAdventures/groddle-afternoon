@@ -12,6 +12,7 @@
  *   gardens  [{ id, x, y, plots: [cols, rows], kind, tall }]: the fixed garden spots (home-cultivation.js MODEL_YARD),
  *            the first of them the one whose garden stands ready
  *   pen      { l, r, y }: the animals'
+ *   closet   { x, y }: the foot of the built-in storage closet's doors (js/estate-closet.js), out in the yard
  *
  * The file is fetched, so each layout's block is handed over once (keepModelHome) and then asked for by the
  * layout's name, which the home's own saved row carries ("alakol-large"). There is no "home shown now" here: two
@@ -107,11 +108,11 @@ export function keepModelHome(layout, file) {
   const spots = (Array.isArray(home.gardens) ? home.gardens : []).map((g) => Object.freeze({
     id: String(g.id), x: Math.round(Number(g.x)), y: Math.round(Number(g.y)), cols: Math.floor(Number(g.plots?.[0]) || 0), rows: Math.floor(Number(g.plots?.[1]) || 0), kind: String(g.kind || ''), tall: g.tall === true,
   })).filter((g) => Number.isFinite(g.x) && Number.isFinite(g.y));
-  homes.set(name, Object.freeze({ layout: name, width, main, pods: Object.freeze(pods), pen: home.pen ? Object.freeze({ ...home.pen }) : null, spots: Object.freeze(spots) }));
+  homes.set(name, Object.freeze({ layout: name, width, main, pods: Object.freeze(pods), pen: home.pen ? Object.freeze({ ...home.pen }) : null, closet: num(home.closet?.x) != null && num(home.closet?.y) != null ? Object.freeze({ x: Math.round(home.closet.x), y: Math.round(home.closet.y) }) : null, spots: Object.freeze(spots) }));
   return true;
 }
 
-/** What keepModelHome kept for a layout ({ layout, width, main, pods, pen, spots }), or null: unknown, or not here yet. */
+/** What keepModelHome kept for a layout ({ layout, width, main, pods, pen, closet, spots }), or null: unknown, or not here yet. */
 export function modelHomeOf(layout) {
   return homes.get(cleanModelLayout(layout)) || null;
 }

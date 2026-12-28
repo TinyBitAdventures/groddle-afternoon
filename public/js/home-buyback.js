@@ -23,10 +23,11 @@
  * The snapshot holds no items, only where they stood: the site's ledger (src/LedgerMath.php) counts
  * the rooms' `placed` rows, never this.
  */
+import { isEstateCloset } from './estate-closet.js?v=40b5418f';
 import { GAME_DAY_MS } from './game-day.js?v=5aefb3ca';
 import { homeKindRow } from './home-kinds.js?v=42b72604';
 import { cleanBogFixtures } from './bog-apartment.js?v=92d31b5d';
-import { placeFurniture, storedStyles } from './home-decor.js?v=b6359856';
+import { placeFurniture, storedStyles } from './home-decor.js?v=3293f0a8';
 import { copyLightSettings } from './home-lights.js?v=3211e8ea';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 
@@ -48,7 +49,7 @@ const sameStreet = (a, b) => Boolean(a && b) && String(a).slice(1) === String(b)
 function keptPiece(row) {
   const classTsid = cleanKey(row?.classTsid);
   const id = Math.floor(finite(row?.id, 0));
-  if (!classTsid || !(id > 0)) return null;
+  if (!classTsid || !(id > 0) || isEstateCloset(classTsid)) return null; // the closet is the home's own: there again by itself
   const out = {
     id,
     classTsid,
