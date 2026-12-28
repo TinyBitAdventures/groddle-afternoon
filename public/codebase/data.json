@@ -284,37 +284,37 @@
    "id": "site",
    "name": "groddle-afternoon-site",
    "url": "https://github.com/TinyBitAdventures/groddle-afternoon-site",
-   "ref": "v0.103.0",
-   "commit": "fd8d0b4e",
+   "ref": "v0.104.0",
+   "commit": "daa4be14",
    "licence": "MIT",
    "history": {
-    "commits": 894,
+    "commits": 895,
     "first": "2026-10-24",
     "latest": "2026-12-27"
    },
    "code": {
-    "files": 318,
-    "lines": 117756,
-    "bytes": 6281692
+    "files": 319,
+    "lines": 118182,
+    "bytes": 6307671
    },
    "languages": [
     {
      "id": "php",
      "label": "PHP",
-     "files": 250,
-     "lines": 98001
+     "files": 251,
+     "lines": 98263
     },
     {
      "id": "javascript",
      "label": "JavaScript",
      "files": 44,
-     "lines": 14954
+     "lines": 15105
     },
     {
      "id": "css",
      "label": "CSS",
      "files": 16,
-     "lines": 4624
+     "lines": 4637
     },
     {
      "id": "html",
@@ -328,8 +328,8 @@
      "id": "pages",
      "label": "Pages, blocks and menu",
      "path": "the rest of src/",
-     "files": 272,
-     "lines": 96825
+     "files": 273,
+     "lines": 97238
     },
     {
      "id": "ledger",
@@ -343,7 +343,7 @@
      "label": "Styles",
      "path": "style.css",
      "files": 16,
-     "lines": 4624
+     "lines": 4637
     },
     {
      "id": "templates",
@@ -360,7 +360,7 @@
     },
     {
      "path": "console/console.js",
-     "lines": 2875
+     "lines": 3026
     },
     {
      "path": "src/HallSocial.php",
@@ -386,7 +386,7 @@
      "id": "data",
      "label": "Data (JSON)",
      "files": 56,
-     "bytes": 464703
+     "bytes": 465236
     },
     {
      "id": "docs",
@@ -395,7 +395,7 @@
      "bytes": 17677
     }
    ],
-   "totalFiles": 436,
+   "totalFiles": 437,
    "tests": {
     "files": 427,
     "cases": 6056,
