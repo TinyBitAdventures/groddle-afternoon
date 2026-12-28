@@ -14,9 +14,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyOps } from '../public/js/builder/ops.js?v=55c686c3';
+import { applyOps } from '../public/js/builder/ops.js?v=6fbceb1c';
 import { forkOps, forkStreet, forkGapList } from '../public/js/builder/zone.js?v=bb61c8d6';
-import { validateZone } from '../public/js/builder/validate.js?v=c7acff1c';
+import { validateZone } from '../public/js/builder/validate.js?v=71bbc595';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
 
 const root = join(import.meta.dirname, '..');

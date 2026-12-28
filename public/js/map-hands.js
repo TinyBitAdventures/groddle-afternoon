@@ -5,7 +5,7 @@
  */
 import { anchorBottomCentre } from './sprite-feet.js?v=c6e48011';
 import { frameTexture, holdTexture, isLoaded, onLoaded, releaseTexture } from './textures.js?v=fd83a729';
-import { ROUTINE_COPY } from './map-routines.js?v=6804c889';
+import { ROUTINE_COPY } from './map-routines.js?v=10922ab7';
 
 const DECOS = 'assets/decos/groddle/';
 

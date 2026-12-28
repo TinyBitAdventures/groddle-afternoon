@@ -34,7 +34,7 @@ import {
 import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=37967698';
 import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=816265f2';
 import { populationForStreet } from '../public/js/street-ecology.js?v=9843e357';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=de76b462';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=3ebbc684';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

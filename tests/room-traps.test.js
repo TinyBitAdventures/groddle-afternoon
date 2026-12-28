@@ -28,7 +28,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=de76b462';
+import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=3ebbc684';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY } from '../public/js/avatar-step.js?v=c8d40482';
 import * as kit from '../public/js/quest-rooms/kit.js?v=d4318c17';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';

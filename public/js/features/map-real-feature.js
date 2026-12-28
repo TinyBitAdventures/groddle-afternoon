@@ -36,13 +36,13 @@ import { loseEnergy, shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { dropInventoryStack } from '../world-items.js?v=39908513';
 import { holdTexture, isLoaded, onLoaded, releaseTexture } from '../textures.js?v=fd83a729';
-import { badgeClass, badgeDef, buffClass, buffDefOf, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=32b49ea1';
-import { setVisitWorld, visitNow } from '../map-memory.js?v=7f66c4d5';
+import { badgeClass, badgeDef, buffClass, buffDefOf, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=e8af1fe8';
+import { setVisitWorld, visitNow } from '../map-memory.js?v=7ad2381f';
 import { levelInfoForXp } from '../progression.js?v=03407362';
 import { mapVisit } from '../map-visit.js?v=e2d4aee8';
 import { mapStory } from '../community-map.js?v=d452f4a4';
 import { wornOutfit } from '../map-wardrobe.js?v=7ce97709';
-import { peckCost } from '../map-swoop.js?v=ef22f8d8';
+import { peckCost } from '../map-swoop.js?v=6d79f4f5';
 
 export const MAP_REAL_FEATURE_ID = 'map-real';
 const DECOS = 'assets/decos/groddle/';

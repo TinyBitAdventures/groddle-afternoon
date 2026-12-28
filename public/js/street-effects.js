@@ -33,7 +33,7 @@
  * (createStreetEffects) by the game (js/features/zone-effects-feature.js), the editor and the
  * render page (/builder-render/).
  */
-import { MAP_CONDITION } from './map-routines.js?v=6804c889';
+import { MAP_CONDITION } from './map-routines.js?v=10922ab7';
 import { worldToScreen } from './street-model.js?v=4ded635c';
 import { frameTexture, textureFromUrl, isLoaded, isFailed, onLoaded } from './textures.js?v=fd83a729';
 

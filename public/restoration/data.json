@@ -2871,9 +2871,29 @@
   "deployed": "2026-12-27"
  },
  "git": {
-  "commits": 7781,
+  "commits": 7787,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-27",
+    "kind": "new",
+    "text": "Map maker: what you wear against a swoop can wear out, break and be mended (W189)"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "improve",
+    "text": "Older iPad memory, 30 fps Lite pacing, blur relief, and save fallback"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "new",
+    "text": "A Beach look, and plain words find flip flops and sandals (#1954)"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "new",
+    "text": "Pin the buddies you talk to most (#1926)"
+   },
    {
     "date": "2026-12-27",
     "kind": "fix",
@@ -2973,29 +2993,9 @@
     "date": "2026-12-27",
     "kind": "new",
     "text": "A Snap linked on the website's boards and in its chat shows its picture"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "improve",
-    "text": "The sign for the model homes on their way keeps its place, clear of the Wood Tree"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "new",
-    "text": "A Coming soon sign on Torpan Cleft for the model homes on their way"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "improve",
-    "text": "Every place that names a kind of home answers for all of them, and a guest takes the stairs at once (I862)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "fix",
-    "text": "An old let-in never opens a home locked since, a late sale packs its home once, and a visit's loading card names the right kind of home (I862)"
    }
   ]
  },
- "tests": 3010,
+ "tests": 3011,
  "generatedAt": "2026-12-27"
 }

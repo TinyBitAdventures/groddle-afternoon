@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DECO_SEATS, decoSeatLabel, mapSeat, streetDecoSeats } from '../public/js/deco-seats.js?v=04999961';
 import { SEAT_CLASSES, hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=618719b4';
-import { DECO_FIELDS } from '../public/js/builder/ops.js?v=55c686c3';
+import { DECO_FIELDS } from '../public/js/builder/ops.js?v=6fbceb1c';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
 const deco = (over = {}) => ({ id: 'd_1', sprite: 'gz_u1_stool', x: 0, y: -100, w: 40, h: 80, z: 5, r: 0, seat: { kind: 'chair', y: 0.5, w: 0.5, label: 'Bar stool' }, ...over });
