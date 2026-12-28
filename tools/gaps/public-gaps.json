@@ -75,7 +75,8 @@
   {
    "id": "G681",
    "area": "Streets",
-   "text": "Teleporters that work by walking into them have not all been checked yet."
+   "text": "All 35 walk-in teleporters have been checked; 8 still have no destination because their original targets are lost in the archive.",
+   "show": "lost"
   },
   {
    "id": "G680",
@@ -155,12 +156,12 @@
   {
    "id": "G412",
    "area": "Items",
-   "text": "Rare items from the Penalty Box shop are not numbered and do not stay tied to their first owner yet."
+   "text": "Rare items from the Penalty Box shop are not given serial numbers yet."
   },
   {
    "id": "G223",
    "area": "Homes",
-   "text": "Some house styles are still to come, including more interior and back yard styles."
+   "text": "One house interior and back yard style (More Door) is still to come; the other 36 styles are built."
   },
   {
    "id": "G48",
@@ -287,7 +288,7 @@
    "id": "F24",
    "area": "Trees and gardens",
    "show": "fixing",
-   "text": "Street fruit trees never grow bigger, and a tiny Wood Tree does not warn that harvesting will clear it."
+   "text": "Online, street fruit trees do not grow to higher stages on their own without Fertilidust."
   },
   {
    "id": "F25",
@@ -410,7 +411,11 @@
   {
    "id": "G641",
    "area": "Multiplayer",
-   "text": "A note left on the ground stays private to you. In Glitch anyone could read it."
+   "text": "A note left on the ground stays private to you. In Glitch anyone could read it.",
+   "commits": [
+    "game:0f67bb0a7a9a",
+    "server:5821897"
+   ]
   },
   {
    "id": "F35",
@@ -438,7 +443,7 @@
   {
    "id": "G663",
    "area": "Phones",
-   "text": "On some phones, big streets can still use too much memory and close the game. A lighter mode for phones is planned."
+   "text": "On some older phones and tablets, big streets can still use a lot of memory even in Lite graphics mode."
   },
   {
    "id": "G673",
@@ -1874,13 +1879,13 @@
    "id": "G45",
    "area": "Trees and gardens",
    "show": "purpose",
-   "text": "Fruit trees take one pet and one water a game day and never die of neglect. Glitch wanted care about every hour, which would wilt every tree overnight here."
+   "text": "Fruit trees never die of neglect. Solo and yard trees take one pet and one water a game day, while online street trees reopen on Glitch's tending timer."
   },
   {
    "id": "G639",
    "area": "Trees and gardens",
    "show": "purpose",
-   "text": "Crops and herbs grow about ten times faster than in Glitch, and mining and rock regrowth are sped up to match."
+   "text": "Crops and herbs grow about ten times faster than in Glitch, and mining swings and rock regrowth run about three times faster."
   },
   {
    "id": "G983",
@@ -1898,7 +1903,7 @@
    "id": "P1",
    "area": "Street projects",
    "show": "purpose",
-   "text": "Street projects ask for a fiftieth of Glitch's amounts and pay a fiftieth of its rewards, in solo and online."
+   "text": "Street projects ask for a fiftieth of Glitch's amounts and pay a fiftieth of its rewards online; solo play scales from a five-hundredth near the start down to a fiftieth farther out."
   },
   {
    "id": "P2",
@@ -1929,13 +1934,6 @@
    "area": "Food, buffs and making",
    "show": "purpose",
    "text": "Machines burn fuel from their own tank instead of taking Fuel Cells from your pack."
-  },
-  {
-   "id": "P5",
-   "area": "Food, buffs and making",
-   "show": "purpose",
-   "text": "A Plain Crystal takes one Firefly Jar and a little energy, not the seven jars Glitch's recipe asked for.",
-   "report": 219
   },
   {
    "id": "P6",
@@ -2001,7 +1999,7 @@
   {
    "id": "G683",
    "area": "Items",
-   "text": "More items nothing gave out: cabinets, trophy cases, a Beachball, a Paper Plane, party packs and more."
+   "text": "More items nothing gave out in Glitch: a Beachball, a Paper Plane, dolls, extra party packs, permits and more."
   },
   {
    "id": "G684",
@@ -2021,7 +2019,7 @@
   {
    "id": "G360",
    "area": "Wardrobe",
-   "text": "Two bracelets that exist in the art but that nobody could ever wear."
+   "text": "Two fuzzy bracelets existed in the art but could not be worn in Glitch."
   },
   {
    "id": "G400",
@@ -3476,7 +3474,11 @@
    "area": "Multiplayer",
    "show": "fixing",
    "text": "Several players froze in place in a Party Space while the rest of the screen kept working.",
-   "report": 513
+   "report": 513,
+   "commits": [
+    "game:257d826b1b41",
+    "game:7d40a36ab2c7"
+   ]
   },
   {
    "id": "F114",
@@ -3505,7 +3507,7 @@
    "id": "F116",
    "area": "Multiplayer",
    "show": "fixing",
-   "text": "A Gameshow Ticket did not work inside a Party Space for one player. We could not make it happen yet."
+   "text": "A Gameshow Ticket once failed to open inside a Party Space; we have not been able to reproduce it after later wheel fixes."
   },
   {
    "id": "F117",
@@ -7181,7 +7183,8 @@
   {
    "id": "G1343",
    "area": "Homes",
-   "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost."
+   "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
+   "show": "lost"
   },
   {
    "id": "G1344",
@@ -8605,7 +8608,8 @@
   {
    "id": "G1350",
    "area": "Classic",
-   "text": "In the Classic look, a few small icons look soft on sharp screens, because no sharper copy of them survives."
+   "text": "In the Classic look, a few small icons look soft on sharp screens, because no sharper copy of them survives.",
+   "show": "lost"
   },
   {
    "id": "G1351",
@@ -8634,7 +8638,7 @@
   {
    "id": "G1360",
    "area": "Streets",
-   "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,363 streets now carry on in their own art; 59 more need work by hand before they do, and 65 have nothing of their own to carry on."
+   "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,370 streets now carry on in their own art, 53 still fail the sweep, and 28 are held back by hand because the copy looked wrong."
   },
   {
    "id": "G1361",
@@ -10236,7 +10240,7 @@
    "id": "F525",
    "area": "Streets",
    "show": "lost",
-   "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it."
+   "text": "At the far ends of a few streets, such as Arkose Gabbro, Ilmenskie and Kebra Glories, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it."
   },
   {
    "id": "F526",
@@ -10277,13 +10281,6 @@
    "commits": [
     "game:41b7e454301"
    ]
-  },
-  {
-   "id": "F530",
-   "area": "Quoins",
-   "show": "fixing",
-   "text": "Online, a quoin on Palguna Muna could stay in place and could not be collected.",
-   "report": 1126
   },
   {
    "id": "F531",
@@ -11007,7 +11004,7 @@
   {
    "id": "G1379",
    "area": "Streets",
-   "text": "Six more street ends, such as Puckell Peck and Somewhat Sump, may still show art cut straight past the end while the Social panel is folded to its rail. Their repairs are not checked yet."
+   "text": "Six street ends, such as Puckell Peck and Somewhat Sump, pass standard screens but have not yet been verified with the Social panel folded to its rail."
   },
   {
    "id": "G1380",
@@ -11169,7 +11166,7 @@
    "id": "F618",
    "area": "Streets",
    "show": "fixing",
-   "text": "Not every street end flagged by the latest sweep is reviewed yet, so some may still show a flat or bare strip past the end while the Social panel is folded to its rail. Organish Chute shows a black gap and a block past its end, and Abbasid Walkway shows its plain edge until it is swept again."
+   "text": "Six street ends from the latest sweep are not checked by hand yet, so a few may still show a bare strip past the end while the Social panel is folded to its rail."
   },
   {
    "id": "G38",
@@ -11326,14 +11323,21 @@
    "id": "F630",
    "area": "Seasons",
    "show": "fixing",
-   "text": "A String of Lights can only be wound round the little Glitchmas Tree from the tree's own menu, not from the Lights in your pack."
+   "text": "A String of Lights can only be wound round the little Glitchmas Tree from the tree's own menu, not from the Lights in your pack.",
+   "commits": [
+    "game:ee36eab91c71"
+   ]
   },
   {
    "id": "F631",
    "area": "Groups",
    "show": "fixing",
    "text": "A group hall's Decorate and Open house options can show when you are away from the hall.",
-   "report": 1233
+   "report": 1233,
+   "commits": [
+    "game:c4ea51b2b6f4",
+    "game:90469fcf9f60"
+   ]
   },
   {
    "id": "F632",
@@ -11344,13 +11348,6 @@
    "commits": [
     "game:4567f93ef1c"
    ]
-  },
-  {
-   "id": "F633",
-   "area": "Homes",
-   "show": "fixing",
-   "text": "A Storage Display Case went missing during an upgrade.",
-   "report": 1236
   },
   {
    "id": "F634",
@@ -11527,7 +11524,10 @@
    "id": "F652",
    "area": "Groups",
    "show": "fixing",
-   "text": "On Archimedes Acres the Community Garden's bed overlaps the shrine's base a little."
+   "text": "On Archimedes Acres the Community Garden's bed overlaps the shrine's base a little.",
+   "commits": [
+    "game:99eeb911ea33"
+   ]
   },
   {
    "id": "F653",
@@ -12661,7 +12661,7 @@
    "id": "F764",
    "area": "Groups",
    "show": "fixing",
-   "text": "In a group hall's Decorate, the arrow keys do not move the cabinet or the vault yet."
+   "text": "In a group hall's Decorate, Left and Right arrows nudge the cabinet and vault, but Up and Down depth moves are not supported yet."
   },
   {
    "id": "F765",
@@ -12673,7 +12673,10 @@
    "id": "F766",
    "area": "Homes",
    "show": "fixing",
-   "text": "The Light Switch still uses a plate drawn at an angle for apartment walls, so on a flat wall it looks turned. A front-facing one is on the way."
+   "text": "The Light Switch still uses a plate drawn at an angle for apartment walls, so on a flat wall it looks turned. A front-facing one is on the way.",
+   "commits": [
+    "game:51ac7aa767fc"
+   ]
   },
   {
    "id": "F767",

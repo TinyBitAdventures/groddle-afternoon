@@ -14,7 +14,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { STATES, citedHashes, contentProblems, curatedProblems } from '../tools/gaps/build-data.mjs';
+import { STATES, citedHashes, contentProblems, curatedProblems, parseRegisterState } from '../tools/gaps/build-data.mjs';
 import { LINK, PATH, gapsContent, withLink } from '../tools/gaps/to-minn.mjs';
 import { restorationContent } from '../tools/restoration/to-minn.mjs';
 import { GAME_DIR, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
@@ -101,6 +101,14 @@ describe('Known gaps data (tools/gaps/build-data.mjs)', () => {
 
   it('takes commit hashes, not numbers or ids, from a register row', () => {
     assert.deepEqual(citedHashes('done game a0d80a8da1 landed; server 7fab6a9; blog 57203525070; tsid LIFII3UBRFB3KBE; v0.30.0'), ['a0d80a8da1', '7fab6a9']);
+  });
+
+  it('parses annotated register states like done (...) and open; ...', () => {
+    assert.equal(parseRegisterState('done'), 'done');
+    assert.equal(parseRegisterState('done (local 2026-11-25, lane streetk 155e2bac120b)'), 'done');
+    assert.equal(parseRegisterState('open; Austin 2026-11-28: ship as is'), 'known');
+    assert.equal(parseRegisterState('later'), 'known');
+    assert.equal(parseRegisterState('idea'), 'idea');
   });
 });
 

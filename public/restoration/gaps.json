@@ -39,13 +39,13 @@
     }
   },
   "counts": {
-    "fixing": 20,
-    "known": 30,
+    "fixing": 13,
+    "known": 22,
     "unreleased": 0,
-    "fixed": 1286,
-    "lost": 7,
-    "purpose": 18,
-    "idea": 10
+    "fixed": 1297,
+    "lost": 10,
+    "purpose": 17,
+    "idea": 9
   },
   "areas": [
     {
@@ -630,7 +630,7 @@
       "items": [
         {
           "id": "F618",
-          "text": "Not every street end flagged by the latest sweep is reviewed yet, so some may still show a flat or bare strip past the end while the Social panel is folded to its rail. Organish Chute shows a black gap and a block past its end, and Abbasid Walkway shows its plain edge until it is swept again.",
+          "text": "Six street ends from the latest sweep are not checked by hand yet, so a few may still show a bare strip past the end while the Social panel is folded to its rail.",
           "state": "fixing"
         },
         {
@@ -649,33 +649,18 @@
           "state": "known"
         },
         {
-          "id": "G681",
-          "text": "Teleporters that work by walking into them have not all been checked yet.",
-          "state": "known"
-        },
-        {
-          "id": "G1173",
-          "text": "On Groddle Ladder the crack in the sky shows white instead of the starry night behind it.",
-          "state": "known"
-        },
-        {
-          "id": "G1174",
-          "text": "In the Egret Taun Towers basement a hard black band shows under the ceiling where a soft shadow belongs.",
-          "state": "known"
-        },
-        {
           "id": "G1346",
           "text": "Taking the signpost from Shim Shiri to Yellow Yawning sets you down under a ledge.",
           "state": "known"
         },
         {
           "id": "G1360",
-          "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,363 streets now carry on in their own art; 59 more need work by hand before they do, and 65 have nothing of their own to carry on.",
+          "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,370 streets now carry on in their own art, 53 still fail the sweep, and 28 are held back by hand because the copy looked wrong.",
           "state": "known"
         },
         {
           "id": "G1379",
-          "text": "Six more street ends, such as Puckell Peck and Somewhat Sump, may still show art cut straight past the end while the Social panel is folded to its rail. Their repairs are not checked yet.",
+          "text": "Six street ends, such as Puckell Peck and Somewhat Sump, pass standard screens but have not yet been verified with the Social panel folded to its rail.",
           "state": "known"
         },
         {
@@ -915,6 +900,18 @@
           "text": "Bonelington Hole's Dirt Pile was far from the cave where it stood, and two streets showed one Peat Bog too few.",
           "state": "fixed",
           "version": "v0.58.2"
+        },
+        {
+          "id": "G1173",
+          "text": "On Groddle Ladder the crack in the sky shows white instead of the starry night behind it.",
+          "state": "fixed",
+          "version": "v0.70.0"
+        },
+        {
+          "id": "G1174",
+          "text": "In the Egret Taun Towers basement a hard black band shows under the ceiling where a soft shadow belongs.",
+          "state": "fixed",
+          "version": "v0.70.0"
         },
         {
           "id": "G1208",
@@ -1408,8 +1405,13 @@
           "version": "v0.126.0"
         },
         {
+          "id": "G681",
+          "text": "All 35 walk-in teleporters have been checked; 8 still have no destination because their original targets are lost in the archive.",
+          "state": "lost"
+        },
+        {
           "id": "F525",
-          "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
+          "text": "At the far ends of a few streets, such as Arkose Gabbro, Ilmenskie and Kebra Glories, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
           "state": "lost"
         }
       ]
@@ -1903,12 +1905,6 @@
       "name": "Quoins",
       "items": [
         {
-          "id": "F530",
-          "text": "Online, a quoin on Palguna Muna could stay in place and could not be collected.",
-          "report": 1126,
-          "state": "fixing"
-        },
-        {
           "id": "G647",
           "text": "Quoins in races, puzzle rooms, the Purple journey and the winter motes still pop with a short float instead of Glitch's full burst.",
           "report": 181,
@@ -1958,7 +1954,7 @@
       "items": [
         {
           "id": "G412",
-          "text": "Rare items from the Penalty Box shop are not numbered and do not stay tied to their first owner yet.",
+          "text": "Rare items from the Penalty Box shop are not given serial numbers yet.",
           "state": "known"
         },
         {
@@ -2232,19 +2228,8 @@
           "state": "fixing"
         },
         {
-          "id": "F633",
-          "text": "A Storage Display Case went missing during an upgrade.",
-          "report": 1236,
-          "state": "fixing"
-        },
-        {
           "id": "F765",
           "text": "Hiding the built-in lights one room at a time works only in Bog apartments so far.",
-          "state": "fixing"
-        },
-        {
-          "id": "F766",
-          "text": "The Light Switch still uses a plate drawn at an angle for apartment walls, so on a flat wall it looks turned. A front-facing one is on the way.",
           "state": "fixing"
         },
         {
@@ -2259,17 +2244,7 @@
         },
         {
           "id": "G223",
-          "text": "Some house styles are still to come, including more interior and back yard styles.",
-          "state": "known"
-        },
-        {
-          "id": "G1338",
-          "text": "Online, a Craftybot set down in a house only fetches from the floor its owner is on, and only while they are online.",
-          "state": "known"
-        },
-        {
-          "id": "G1343",
-          "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
+          "text": "One house interior and back yard style (More Door) is still to come; the other 36 styles are built.",
           "state": "known"
         },
         {
@@ -2716,6 +2691,12 @@
           "text": "Online, a Craftybot set down in a house can't use things lying on the floor; carried in the pack it works.",
           "state": "fixed",
           "version": "v0.80.0"
+        },
+        {
+          "id": "G1338",
+          "text": "Online, a Craftybot set down in a house only fetches from the floor its owner is on, and only while they are online.",
+          "state": "fixed",
+          "version": "v0.124.0"
         },
         {
           "id": "F197",
@@ -3520,6 +3501,12 @@
           "version": "v0.116.0"
         },
         {
+          "id": "F766",
+          "text": "The Light Switch still uses a plate drawn at an angle for apartment walls, so on a flat wall it looks turned. A front-facing one is on the way.",
+          "state": "fixed",
+          "version": "v0.118.0"
+        },
+        {
           "id": "F1383",
           "text": "In a tower or a house with floors, an item picked up on one floor could still be drawn there when seen from another floor.",
           "state": "fixed",
@@ -3603,6 +3590,11 @@
         {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
+          "state": "lost"
+        },
+        {
+          "id": "G1343",
+          "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
           "state": "lost"
         }
       ]
@@ -3903,7 +3895,7 @@
       "items": [
         {
           "id": "F24",
-          "text": "Street fruit trees never grow bigger, and a tiny Wood Tree does not warn that harvesting will clear it.",
+          "text": "Online, street fruit trees do not grow to higher stages on their own without Fertilidust.",
           "state": "fixing"
         },
         {
@@ -4450,25 +4442,20 @@
       "name": "Multiplayer",
       "items": [
         {
-          "id": "F113",
-          "text": "Several players froze in place in a Party Space while the rest of the screen kept working.",
-          "report": 513,
-          "state": "fixing"
-        },
-        {
           "id": "F116",
-          "text": "A Gameshow Ticket did not work inside a Party Space for one player. We could not make it happen yet.",
+          "text": "A Gameshow Ticket once failed to open inside a Party Space; we have not been able to reproduce it after later wheel fixes.",
           "state": "fixing"
-        },
-        {
-          "id": "G641",
-          "text": "A note left on the ground stays private to you. In Glitch anyone could read it.",
-          "state": "known"
         },
         {
           "id": "G1351",
           "text": "On 14 shared objects, the line you walk on runs over a part of the picture that is missing.",
           "state": "known"
+        },
+        {
+          "id": "G641",
+          "text": "A note left on the ground stays private to you. In Glitch anyone could read it.",
+          "state": "fixed",
+          "version": "v0.90.0"
         },
         {
           "id": "F35",
@@ -4547,6 +4534,13 @@
           "text": "If a Party Space ended while you were away, you came back on an unbuilt street in Baqala instead of where you entered the party.",
           "state": "fixed",
           "version": "v0.50.1"
+        },
+        {
+          "id": "F113",
+          "text": "Several players froze in place in a Party Space while the rest of the screen kept working.",
+          "report": 513,
+          "state": "fixed",
+          "version": "v0.54.1"
         },
         {
           "id": "F115",
@@ -4816,7 +4810,7 @@
         },
         {
           "id": "G663",
-          "text": "On some phones, big streets can still use too much memory and close the game. A lighter mode for phones is planned.",
+          "text": "On some older phones and tablets, big streets can still use a lot of memory even in Lite graphics mode.",
           "state": "known"
         },
         {
@@ -5596,11 +5590,6 @@
           "state": "known"
         },
         {
-          "id": "G1350",
-          "text": "In the Classic look, a few small icons look soft on sharp screens, because no sharper copy of them survives.",
-          "state": "known"
-        },
-        {
           "id": "F67",
           "text": "In Classic, buff and cooldown chips sat on the energy arc.",
           "report": 286,
@@ -5626,6 +5615,11 @@
           "text": "In the Classic look, the X menu could open over an award screen, so closing what it opened took two presses of Esc.",
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "G1350",
+          "text": "In the Classic look, a few small icons look soft on sharp screens, because no sharper copy of them survives.",
+          "state": "lost"
         }
       ]
     },
@@ -5635,7 +5629,8 @@
         {
           "id": "G686",
           "text": "You cannot rename your own character yet. An administrator can do it for you.",
-          "state": "known"
+          "state": "fixed",
+          "version": "v0.60.0"
         },
         {
           "id": "F38",
@@ -6937,6 +6932,30 @@
       ]
     },
     {
+      "name": "Wardrobe",
+      "items": [
+        {
+          "id": "G360",
+          "text": "Two fuzzy bracelets existed in the art but could not be worn in Glitch.",
+          "state": "fixed",
+          "version": "v0.124.0"
+        },
+        {
+          "id": "G1365",
+          "text": "The Tracy Turnblad hair's front lock draws as a grey panel over the face.",
+          "state": "fixed",
+          "version": "v0.91.0"
+        },
+        {
+          "id": "F724",
+          "text": "A top and trousers could not be worn under a dress, as they could in Glitch.",
+          "report": 1562,
+          "state": "fixed",
+          "version": "v0.115.0"
+        }
+      ]
+    },
+    {
       "name": "Badges",
       "items": [
         {
@@ -8078,11 +8097,6 @@
       "name": "Seasons",
       "items": [
         {
-          "id": "F630",
-          "text": "A String of Lights can only be wound round the little Glitchmas Tree from the tree's own menu, not from the Lights in your pack.",
-          "state": "fixing"
-        },
-        {
           "id": "G1130",
           "text": "Pumpkin Seeds would not plant on Pot Luck Day, and out of season the Plant menu left them out without saying why. Online they also would not go in a shared herb bed.",
           "state": "fixed",
@@ -8133,6 +8147,12 @@
         {
           "id": "F620",
           "text": "Glitchmas snow fell indoors, in Your Treehouse, the apartment and other rooms, and inside the Enchanted Forest hollows.",
+          "state": "fixed",
+          "version": "v0.106.0"
+        },
+        {
+          "id": "F630",
+          "text": "A String of Lights can only be wound round the little Glitchmas Tree from the tree's own menu, not from the Lights in your pack.",
           "state": "fixed",
           "version": "v0.106.0"
         },
@@ -8710,19 +8730,8 @@
       "name": "Groups",
       "items": [
         {
-          "id": "F631",
-          "text": "A group hall's Decorate and Open house options can show when you are away from the hall.",
-          "report": 1233,
-          "state": "fixing"
-        },
-        {
-          "id": "F652",
-          "text": "On Archimedes Acres the Community Garden's bed overlaps the shrine's base a little.",
-          "state": "fixing"
-        },
-        {
           "id": "F764",
-          "text": "In a group hall's Decorate, the arrow keys do not move the cabinet or the vault yet.",
+          "text": "In a group hall's Decorate, Left and Right arrows nudge the cabinet and vault, but Up and Down depth moves are not supported yet.",
           "state": "fixing"
         },
         {
@@ -8805,6 +8814,13 @@
           "version": "v0.106.0"
         },
         {
+          "id": "F631",
+          "text": "A group hall's Decorate and Open house options can show when you are away from the hall.",
+          "report": 1233,
+          "state": "fixed",
+          "version": "v0.106.0"
+        },
+        {
           "id": "F643",
           "text": "A group hall shop's sign could hide behind trees and animals, and the lot did not leave room for it.",
           "report": 1223,
@@ -8828,6 +8844,12 @@
           "text": "Joining a group from an invitation did not say which group it was, where its chat is, or how to leave.",
           "state": "fixed",
           "version": "v0.107.0"
+        },
+        {
+          "id": "F652",
+          "text": "On Archimedes Acres the Community Garden's bed overlaps the shrine's base a little.",
+          "state": "fixed",
+          "version": "v0.113.0"
         },
         {
           "id": "F665",
@@ -9040,24 +9062,6 @@
       ]
     },
     {
-      "name": "Wardrobe",
-      "items": [
-        {
-          "id": "G1365",
-          "text": "The Tracy Turnblad hair's front lock draws as a grey panel over the face.",
-          "state": "fixed",
-          "version": "v0.91.0"
-        },
-        {
-          "id": "F724",
-          "text": "A top and trousers could not be worn under a dress, as they could in Glitch.",
-          "report": 1562,
-          "state": "fixed",
-          "version": "v0.115.0"
-        }
-      ]
-    },
-    {
       "name": "Trading",
       "items": [
         {
@@ -9072,12 +9076,12 @@
   "purpose": [
     {
       "id": "G45",
-      "text": "Fruit trees take one pet and one water a game day and never die of neglect. Glitch wanted care about every hour, which would wilt every tree overnight here.",
+      "text": "Fruit trees never die of neglect. Solo and yard trees take one pet and one water a game day, while online street trees reopen on Glitch's tending timer.",
       "area": "Trees and gardens"
     },
     {
       "id": "G639",
-      "text": "Crops and herbs grow about ten times faster than in Glitch, and mining and rock regrowth are sped up to match.",
+      "text": "Crops and herbs grow about ten times faster than in Glitch, and mining swings and rock regrowth run about three times faster.",
       "area": "Trees and gardens"
     },
     {
@@ -9092,7 +9096,7 @@
     },
     {
       "id": "P1",
-      "text": "Street projects ask for a fiftieth of Glitch's amounts and pay a fiftieth of its rewards, in solo and online.",
+      "text": "Street projects ask for a fiftieth of Glitch's amounts and pay a fiftieth of its rewards online; solo play scales from a five-hundredth near the start down to a fiftieth farther out.",
       "area": "Street projects"
     },
     {
@@ -9118,12 +9122,6 @@
     {
       "id": "P4",
       "text": "Machines burn fuel from their own tank instead of taking Fuel Cells from your pack.",
-      "area": "Food, buffs and making"
-    },
-    {
-      "id": "P5",
-      "text": "A Plain Crystal takes one Firefly Jar and a little energy, not the seven jars Glitch's recipe asked for.",
-      "report": 219,
       "area": "Food, buffs and making"
     },
     {
@@ -9190,7 +9188,7 @@
     },
     {
       "id": "G683",
-      "text": "More items nothing gave out: cabinets, trophy cases, a Beachball, a Paper Plane, party packs and more.",
+      "text": "More items nothing gave out in Glitch: a Beachball, a Paper Plane, dolls, extra party packs, permits and more.",
       "area": "Items"
     },
     {
@@ -9207,11 +9205,6 @@
       "id": "G146",
       "text": "Garden upgrades that were written but never switched on.",
       "area": "Homes"
-    },
-    {
-      "id": "G360",
-      "text": "Two bracelets that exist in the art but that nobody could ever wear.",
-      "area": "Wardrobe"
     }
   ]
 }

@@ -47,7 +47,16 @@ export const STATES = {
   idea: { label: 'Never built in Glitch', tone: 'sand', desc: 'Tiny Speck planned it but never finished or switched it on.' },
 };
 const LISTED = ['fixing', 'known', 'unreleased', 'fixed', 'lost'];
-const REGISTER_STATES = { open: 'known', hunt: 'known', decision: 'known', blocked: 'known', sniff: 'known', idea: 'idea', done: 'done' };
+const REGISTER_STATES = { open: 'known', hunt: 'known', decision: 'known', blocked: 'known', sniff: 'known', later: 'known', idea: 'idea', done: 'done' };
+
+/** Maps a register State cell (bare word or annotated like "done (local ...)" / "open; ...") to a builder state. */
+export function parseRegisterState(raw) {
+  const s = String(raw || '').trim();
+  if (REGISTER_STATES[s]) return REGISTER_STATES[s];
+  const m = /^([a-z]+)/i.exec(s);
+  if (m && REGISTER_STATES[m[1].toLowerCase()]) return REGISTER_STATES[m[1].toLowerCase()];
+  return 'known';
+}
 
 const hash = (word) => createHash('sha256').update(word).digest('hex').slice(0, 16);
 
@@ -184,8 +193,8 @@ export class Releases {
   }
 }
 
-/** The hex hashes a register row's text cites (7 to 12 digits, at least one letter, so numbers and ids are not taken for commits). */
-export const citedHashes = (text) => [...new Set(text.match(/\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,12}\b/g) || [])];
+/** The hex hashes a register row's text cites (7 to 40 digits, at least one letter and one digit, so numbers and ids are not taken for commits). */
+export const citedHashes = (text) => [...new Set(text.match(/\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}\b/g) || [])];
 
 /** The newest release tag the branch holds (or --release). */
 function currentRelease(release) {
@@ -222,7 +231,7 @@ export function build(curated, { register, releases, release = null, previous = 
     } else {
       const row = /^G\d/.test(g.id) ? register.get(g.id) : null;
       if (/^G\d/.test(g.id) && !row) missing.push(g.id);
-      const regState = row ? REGISTER_STATES[row.state] || 'known' : null;
+      const regState = row ? parseRegisterState(row.state) : null;
       const hashes = g.commits || (regState === 'done' ? citedHashes(row.text) : []);
       const shipped = hashes.length ? releases.shipped(hashes) : undefined;
       const fixed = regState === 'done' || (g.commits && shipped !== undefined);
