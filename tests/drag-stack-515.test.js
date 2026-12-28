@@ -21,12 +21,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addItem, createInventory, removeItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=dfda6f8f';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=7774800e';
 import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=0ee68ad3';
 import { draggedCount, draggedHere, draggedStack, markDragged, takeDragged } from '../public/js/drag-stack.js?v=97a79c89';
-import { runDrop } from '../public/js/features/world-drop-feature.js?v=e4437e3d';
-import { registerButlerDrop } from '../public/js/butler-drop.js?v=da6df947';
-import { beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=1d3855c2';
+import { runDrop } from '../public/js/features/world-drop-feature.js?v=81e39e3b';
+import { registerButlerDrop } from '../public/js/butler-drop.js?v=3c7b6c2e';
+import { beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=ce058a0e';
 
 const root = join(import.meta.dirname, '..', 'public');
 const read = (f) => readFileSync(join(root, f), 'utf8');

@@ -31,9 +31,9 @@
 import {
   YOUR_LOOKS_KEEP_MS, YOUR_LOOKS_TEXT, cleanLook, createYourLooks, mergeDoubles, normalizeYourLooks, noteWear, pastLooks,
   recordLook, removeLook, totalLine, wearLook, wornKey,
-} from '../your-looks.js?v=c91b9ed9';
-import { loadCatalog } from '../avatar-compositor.js?v=b53b2c84';
-import { APPEARANCE_PRESETS } from '../character-builder.js?v=3b1c451c';
+} from '../your-looks.js?v=fe779fc3';
+import { loadCatalog } from '../avatar-compositor.js?v=d7f41dd5';
+import { APPEARANCE_PRESETS } from '../character-builder.js?v=29b2cb6f';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 
 export const YOUR_LOOKS_FEATURE_ID = 'your-looks';

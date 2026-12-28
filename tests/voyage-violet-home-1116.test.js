@@ -15,10 +15,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fakePixi, FakeEl } from './fake-scene.js';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cc753cc4';
-import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=158a20f7';
+import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=344f359d';
 import { JOURNEY_BUFF, PURPLED_OUT_BUFF, purpleTimeline } from '../public/js/purple-journey.js?v=5e078ed8';
-import { sharedHomeStreet } from '../public/js/neighbours-mp.js?v=22e3139c';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=aba791dd';
+import { sharedHomeStreet } from '../public/js/neighbours-mp.js?v=ca7a5319';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=d1a6ed7c';
 
 const SPIKE = join(import.meta.dirname, '..');
 const GSJS = join(SPIKE, '..', 'glitch-GameServerJS');

@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as compositor from '../public/js/avatar-compositor.js?v=b53b2c84';
+import * as compositor from '../public/js/avatar-compositor.js?v=d7f41dd5';
 import { colorMatrixFor } from '../public/js/avatar-rig.js?v=c3559f28';
 import { avatarKeyOf, shortHash, shouldUpload } from '../public/js/profiles.js?v=de7bfb6f';
 

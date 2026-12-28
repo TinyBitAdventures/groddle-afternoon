@@ -13,8 +13,8 @@
  * reads next). This must never import js/save-store.js, nor anything that does (online-boot.js says why).
  */
 import { ANIMS } from './avatar-anims.js?v=7fe9e3ff';
-import { loadCatalog, paintPreview, prepareIdle, prepareLook } from './avatar-compositor.js?v=b53b2c84';
-import { normalizeVectorFields, resolveLook } from './avatar-looks.js?v=d38f03e5';
+import { loadCatalog, paintPreview, prepareIdle, prepareLook } from './avatar-compositor.js?v=d7f41dd5';
+import { normalizeVectorFields, resolveLook } from './avatar-looks.js?v=5375d90f';
 import { MANAGE_COPY, askDelete, askRestore, openCharacterMenu } from './character-manage.js?v=0aac12ec';
 
 export const SELECT_COPY = Object.freeze({
@@ -297,7 +297,7 @@ export function showCharacterSelect({ rows, canCreate = false, freshNote = '', l
         let look = resolveLook(normalizeVectorFields(row ? vectorOf(row.look) : {}, catalog), catalog);
         // A piece made for this character and nobody else (js/made-for-you.js); its code comes only when somebody wears one.
         if (row?.made && loadMade) {
-          const m = await import('./made-for-you.js?v=02fce29e');
+          const m = await import('./made-for-you.js?v=252637e0');
           m.bindMade({ fetchPiece: loadMade });
           await m.askMade(row.made);
           look = m.madeLook(look, m.madeFor(row.made, row.id));

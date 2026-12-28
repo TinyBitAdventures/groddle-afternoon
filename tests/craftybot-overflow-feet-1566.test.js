@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = join(ROOT, 'public/assets/content/craftybot-specs.json');
 
-const { craftybotFeature, overflowToFeet } = await import('../public/js/features/craftybot-feature.js?v=a94e5d84');
+const { craftybotFeature, overflowToFeet } = await import('../public/js/features/craftybot-feature.js?v=4dece8d4');
 const cbMod = await import('../public/js/craftybot.js?v=b6c0ba8b');
 
 /** A pack with `room[cls]` free units of each class (bags-feature packRoom), recording what it was asked. */

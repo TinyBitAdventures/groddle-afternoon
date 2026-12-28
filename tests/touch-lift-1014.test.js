@@ -20,7 +20,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, touchLift, MOUSE_DRAG_SILENT_MS } from '../public/js/drop-targets.js?v=1d3855c2';
+import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, touchLift, MOUSE_DRAG_SILENT_MS } from '../public/js/drop-targets.js?v=ce058a0e';
 import { fakeDoc, fakeRow } from './drop-fake.js';
 
 const root = join(import.meta.dirname, '..');

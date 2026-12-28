@@ -24,7 +24,7 @@ import {
 } from '../public/js/garden.js?v=127d7055';
 import { SHARED_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=df1563ef';
 import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=e8f1542c';
-import { DROP_SNAP_PX, dropPlot } from '../public/js/features/garden-guano-feature.js?v=87df1050';
+import { DROP_SNAP_PX, dropPlot } from '../public/js/features/garden-guano-feature.js?v=13a730c8';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const CHAKRA = 'GA95U14319524O9';

@@ -49,7 +49,7 @@ import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=c7f6f301';
 import { focusBack } from './focus-return.js?v=da190597';
 import { BUTLER_VISITOR_SETTING } from '../butler-im.js?v=10b453f2';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=d0d19980';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=a2fd9230';
 
 export const SETTINGS_TITLE = 'Settings';
 

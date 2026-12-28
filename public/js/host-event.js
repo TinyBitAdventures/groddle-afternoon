@@ -9,7 +9,7 @@
 
 import { untag } from './html-text.js?v=4835aba1';
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
-import { PARTY_SPACES } from './party-spaces.js?v=a08bb63c';
+import { PARTY_SPACES } from './party-spaces.js?v=5f8caef1';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 
 export const HOST_EVENT_FEATURE_ID = 'host-event';

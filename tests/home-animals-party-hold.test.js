@@ -22,8 +22,8 @@ import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { startParty, PARTY_SPACES } from '../public/js/party-spaces.js?v=a08bb63c';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=11bacaf4';
+import { startParty, PARTY_SPACES } from '../public/js/party-spaces.js?v=5f8caef1';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=11d92cb3';
 import { animalMoodFeature, animalPlaceIsDepressing } from '../public/js/features/animal-mood-feature.js?v=8a72b994';
 import { createAnimalState } from '../public/js/animals.js?v=c6904d71';
 

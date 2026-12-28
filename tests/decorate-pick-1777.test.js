@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { nextBehind, solidFrontFirst } from '../public/js/pick.js?v=a8175a4f';
-import { createIconState, normalizeVisitIcons } from '../public/js/giant-icons.js?v=461eb8d5';
+import { createIconState, normalizeVisitIcons } from '../public/js/giant-icons.js?v=7c2a1bb0';
 
 const root = join(import.meta.dirname, '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');

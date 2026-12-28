@@ -25,8 +25,8 @@ import {
 } from '../public/js/party-held-places.js?v=23e86d0b';
 import { GREEDY_ACTS, createGreedyStreetSpiritState, pressGreedyAct } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { createWinterWalkState } from '../public/js/winter-walk.js?v=2d2b2bac';
-import { normalizePartyRecord } from '../public/js/party-spaces.js?v=a08bb63c';
-import { partyTeleporterSpot } from '../public/js/features/party-spaces-feature.js?v=11bacaf4';
+import { normalizePartyRecord } from '../public/js/party-spaces.js?v=5f8caef1';
+import { partyTeleporterSpot } from '../public/js/features/party-spaces-feature.js?v=11d92cb3';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');
@@ -141,7 +141,7 @@ describe('game.js answers the teleporter for its own places', () => {
     const table = slice(game, 'const HELD_PLACES = {', '\n};\n');
     const entry = (kind) => slice(table, `${kind.includes('-') ? `'${kind}'` : kind}: {`, '\n  },\n');
     assert.match(entry('four-letter'), /parkWorld\(\{ targets: \[\.\.\.fourLetterTargets, fourLetterMrBlock\] \}\)/);
-    assert.match(entry('paradise'), /\[\.\.\.paradisePickups, \.\.\.paradiseRings, paradiseExit, \.\.\.paradiseEventQuoinEntries\]/);
+    assert.match(entry('paradise'), /\.\.\.paradisePickups\.map\([\s\S]*\.\.\.paradiseRings\.flatMap\(\(e\) => \[e\?\.sprite, e\?\.front\]\),\s*paradiseExit\?\.sprite,\s*\.\.\.paradiseEventQuoinEntries\.map\(/);
     assert.match(entry('summers-day'), /if \(!held\.kept\.parked\) return setupSummersDayMain\(held\.at\);/);
     assert.match(entry('de-embiggenify'), /setupDeEmbiggenifyInstance\(held\.at\)/);
     assert.match(entry('storyland'), /setupGreedyStreetInstance\(\);[\s\S]*greedyReplayEvents\(greedyStreetState\.actSteps, GREEDY_ACTS\)[\s\S]*standAtHeldSpot\(held\.at\)/);

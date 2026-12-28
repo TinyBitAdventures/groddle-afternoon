@@ -81,7 +81,7 @@ import {
   goodsWithHeldTags,
 } from '../trade.js?v=eccf9fc7';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { beginDrag, registerDropTarget } from '../drop-targets.js?v=1d3855c2';
+import { beginDrag, registerDropTarget } from '../drop-targets.js?v=ce058a0e';
 import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=97a79c89';
 import { copyIcon } from '../books.js?v=a5500ec0';
 

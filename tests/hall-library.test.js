@@ -58,13 +58,13 @@ import {
   librarySkyAt,
   libraryTsid,
   mayNameBays,
-} from '../public/js/group-hall-library.js?v=dd11f419';
+} from '../public/js/group-hall-library.js?v=cc4b8e1b';
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=2d828121';
+import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=b6359856';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=a4dc2ad8';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=597e4329';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=e94f53ba';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=41c652a4';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=96fe8d41';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=bb16f606';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).

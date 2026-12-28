@@ -9,7 +9,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=d0d19980';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a2fd9230';
 import { createNotifier } from '../public/js/notify.js?v=75337d31';
 import { MORE_KEYS_LABEL } from '../public/js/ui/context-menu.js?v=5de18621';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=e6c4a4ed';

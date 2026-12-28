@@ -19,7 +19,7 @@ import { FOX_RANGER_STORE } from '../public/js/foxes.js?v=a13566eb';
 import { BUREAUCRACY_ITEMS } from '../public/js/bureaucracy.js?v=669e067a';
 import { FURNITURE_STORE, FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=c0ad0a82';
-import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=bdab44fc';
+import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=f7a6e627';
 
 const root = join(import.meta.dirname, '..');
 const catalog = JSON.parse(readFileSync(join(root, 'public/encyclopedia/items/data.json'), 'utf8'));

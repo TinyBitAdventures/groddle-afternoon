@@ -14,10 +14,10 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { DROP_THROUGH, dropPoint, dropTargetIds, registerDropTarget, resolveDrop, currentDrag, beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=1d3855c2';
+import { DROP_THROUGH, dropPoint, dropTargetIds, registerDropTarget, resolveDrop, currentDrag, beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=ce058a0e';
 import { dropPage, fakeSlot, touchDrop, mouseDrop } from './drop-fake.js';
-import { worldDropFeature } from '../public/js/features/world-drop-feature.js?v=e4437e3d';
-import { gardenGuanoFeature } from '../public/js/features/garden-guano-feature.js?v=87df1050';
+import { worldDropFeature } from '../public/js/features/world-drop-feature.js?v=81e39e3b';
+import { gardenGuanoFeature } from '../public/js/features/garden-guano-feature.js?v=13a730c8';
 import { createGarden } from '../public/js/garden.js?v=127d7055';
 
 const root = join(import.meta.dirname, '..', 'public');

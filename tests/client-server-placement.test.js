@@ -24,9 +24,9 @@ import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsSho
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { ecologyForStreet, estimatedAnimalRequests, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=9843e357';
 import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=8b035a00';
-import { FEATURES } from '../public/js/features/index.js?v=7caf956b';
+import { FEATURES } from '../public/js/features/index.js?v=76209327';
 import { streetGardenBeds } from '../public/js/garden.js?v=127d7055';
-import { partySpaceForStreet } from '../public/js/party-spaces.js?v=a08bb63c';
+import { partySpaceForStreet } from '../public/js/party-spaces.js?v=5f8caef1';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=640bb12a';
 import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=1e6d2332';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';

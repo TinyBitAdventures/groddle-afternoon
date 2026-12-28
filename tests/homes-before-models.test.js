@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import * as D from '../public/js/home-decor.js?v=2d828121';
+import * as D from '../public/js/home-decor.js?v=b6359856';
 import * as C from '../public/js/home-cultivation.js?v=f1f2db5d';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { classUpgrades } from '../public/js/furniture-upgrades.js?v=127cbab7';

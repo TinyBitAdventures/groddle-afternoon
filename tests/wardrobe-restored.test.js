@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=d38f03e5';
+import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=5375d90f';
 import { SLOT_PARTS } from '../public/js/avatar-rig.js?v=c3559f28';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

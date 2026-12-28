@@ -32,12 +32,12 @@
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=e44d1df8';
-import { readVisitScene } from '../neighbours-mp.js?v=22e3139c';
+import { readVisitScene } from '../neighbours-mp.js?v=ca7a5319';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=5d9c4365';
-import { homesFeature } from './homes-feature.js?v=28f2e88b';
+import { homesFeature } from './homes-feature.js?v=c663e27f';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
@@ -60,7 +60,7 @@ import {
   shiftGnomes,
   teachMenu,
   tickGnome,
-} from '../garden-gnome.js?v=9b327aa1';
+} from '../garden-gnome.js?v=d23eb771';
 import {
   DOOR_GNOME_TEXT as D,
   doorGnomeSpot,
@@ -71,7 +71,7 @@ import {
   inDoorway,
   nearestGnome,
   readDoorPlace,
-} from '../door-gnome.js?v=4bfe9961';
+} from '../door-gnome.js?v=ed52ffa7';
 import { openReportView } from '../note-view.js?v=472c0aa4';
 
 export const GARDEN_GNOME_ID = 'garden-gnome';

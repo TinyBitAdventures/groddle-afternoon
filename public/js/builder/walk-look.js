@@ -16,8 +16,8 @@
  *   readWalkLook({ look, storage }) -> { from: 'online' | 'solo' | 'default', fields }
  *   bakeWalkLook(PIXI, pick, { scale }) -> { from, textures: { base, jump, climb }, defs } | null (the default)
  */
-import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avatar-compositor.js?v=b53b2c84';
-import { lookKey, resolveLook } from '../avatar-looks.js?v=d38f03e5';
+import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avatar-compositor.js?v=d7f41dd5';
+import { lookKey, resolveLook } from '../avatar-looks.js?v=5375d90f';
 
 /** The solo save's look (js/save-store.js SAVE_KEYS.appearance; that module loads only when a walk reads it). */
 export const SOLO_LOOK_KEY = 'groddle.avatar.appearance.v1';

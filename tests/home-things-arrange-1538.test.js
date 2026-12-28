@@ -3,8 +3,8 @@ import test, { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../public/js/home-things-arrange.js?v=fb94d7bb';
-import { STEWARD_TOOLS_TEXT } from '../public/js/home-steward.js?v=aa8e2b24';
+import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../public/js/home-things-arrange.js?v=656131c8';
+import { STEWARD_TOOLS_TEXT } from '../public/js/home-steward.js?v=a0ddb79e';
 
 // A room: the floor at y 600 from x 100 to 1100; a shelf at y 400 from x 300 to 500 (piece 7).
 const FLOOR = { y: 600, l: 100, r: 1100 };

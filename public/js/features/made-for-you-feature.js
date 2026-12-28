@@ -17,7 +17,7 @@
  * The site is asked when the game starts, when the tab opens and every LOOK_MS after; a new version says so once.
  * QA: canvas data madeForYou (off / none / waiting / ready / kept / declined).
  */
-import { MADE_TEXT_MAX, MADE_TEXT_MIN, askMade, bindMade, madeChoice, madeId, normalizeMade, ownMade, setMadeChoice } from '../made-for-you.js?v=02fce29e';
+import { MADE_TEXT_MAX, MADE_TEXT_MIN, askMade, bindMade, madeChoice, madeId, normalizeMade, ownMade, setMadeChoice } from '../made-for-you.js?v=252637e0';
 import { LAB_COATS, labCoat } from '../lab-coats.js?v=96930e6d';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { testerLabAllowed } from '../tester-lab.js?v=50547d39';

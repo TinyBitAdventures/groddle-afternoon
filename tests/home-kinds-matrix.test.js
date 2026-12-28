@@ -14,11 +14,11 @@ import { describe, it } from 'node:test';
 
 import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=42b72604';
 import * as R from '../public/js/home-rooms.js?v=f1178dbc';
-import * as K from '../public/js/home-keys.js?v=0062d640';
-import * as N from '../public/js/neighbours-mp.js?v=22e3139c';
+import * as K from '../public/js/home-keys.js?v=1419f064';
+import * as N from '../public/js/neighbours-mp.js?v=ca7a5319';
 import * as Y from '../public/js/yard-verbs-mp.js?v=3ebb112f';
 import * as L from '../public/js/home-live.js?v=ec152a75';
-import * as S from '../public/js/home-storage.js?v=b37877d3';
+import * as S from '../public/js/home-storage.js?v=b5f09105';
 import * as H from '../public/js/homes.js?v=5d9c4365';
 import { joinableStreet, publicStreet } from '../public/js/shared-street.js?v=6b2c4ba4';
 import { indoorReason } from '../public/js/indoors.js?v=5f098f91';

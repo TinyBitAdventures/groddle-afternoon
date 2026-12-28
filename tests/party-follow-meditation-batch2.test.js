@@ -16,7 +16,7 @@ import {
   PARTY_KEY_SPAWNER_INTERVAL_MS,
   partyStackGroups,
   stackAvailable,
-} from '../public/js/party-spaces.js?v=a08bb63c';
+} from '../public/js/party-spaces.js?v=5f8caef1';
 import {
   bestFocusGain,
   finishMeditation,

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PARTY_TEXT } from '../public/js/party-spaces.js?v=a08bb63c';
+import { PARTY_TEXT } from '../public/js/party-spaces.js?v=5f8caef1';
 import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=bf730460';
 import { SETTINGS_COPY } from '../public/js/account-forms.js?v=9c510949';
 import { machineCrowdWarning } from '../public/js/animal-husbandry.js?v=d79cdc0a';

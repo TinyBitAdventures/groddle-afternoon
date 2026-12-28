@@ -80,9 +80,9 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
-import { drawListFor, loadCatalog, paintItems, prepareLook } from '../avatar-compositor.js?v=b53b2c84';
+import { drawListFor, loadCatalog, paintItems, prepareLook } from '../avatar-compositor.js?v=d7f41dd5';
 import { drawListBounds } from '../avatar-rig.js?v=c3559f28';
-import { lookKey, resolveLook } from '../avatar-looks.js?v=d38f03e5';
+import { lookKey, resolveLook } from '../avatar-looks.js?v=5375d90f';
 import {
   AVATAR_FRAME, AVATAR_STILL, AVATAR_TILE, FAILURE_BACKOFF_MS, HOME_BACKDROP, HOME_MAX_BYTES, HOME_QUALITY, HOME_RESOLUTION, HOME_SETTLE_MS, HOME_TYPES,
   PICTURE_RESOLUTION, PROFILE_COPY, PROFILE_PAGE_VERB,

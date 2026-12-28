@@ -27,7 +27,7 @@
 
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneButton, keepCountCaret, openCountField } from './count-chooser.js?v=2c09f704';
 import { bindContextTrigger } from './context-menu.js?v=5de18621';
-import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=1d3855c2';
+import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=ce058a0e';
 
 const CSS = `
 .hst-win { position: fixed; z-index: calc(var(--z-panel) - 1); left: 50%; top: calc(max(64px, 9vh) + var(--safe-t, 0px)); transform: translateX(-50%);
