@@ -78,10 +78,10 @@
 
 import { itemCount } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=f2b875a0';
-import { setToolRemaining, toolCopies } from '../tools.js?v=0ee68ad3';
+import { setToolRemaining, toolCopies } from '../tools.js?v=c61f1c2c';
 import { isItemFloor, platformYAt } from '../street-model.js?v=4ded635c';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=f55ef3b3';
-import { rollResourceNodeDrop } from './drops-feature.js?v=33ce105a';
+import { rollResourceNodeDrop } from './drops-feature.js?v=ee12f382';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=a6c50890';
@@ -92,7 +92,7 @@ import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { DEMO_SLOTH, SLOTH_GRIP, SLOTH_REACH, slothGeometry } from '../sloth-geometry.js?v=c1b4e6f3';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=1cb48301';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
-import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=84b574e6';
+import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=99014c5f';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -126,9 +126,9 @@ import {
   tickResourceNode,
   springDustTrapsOnArrival,
   dustTrapHit,
-} from '../resource-nodes.js?v=687b26a6';
+} from '../resource-nodes.js?v=ef94f5e9';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=589f2e2e';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=28aef12a';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=f50a9623';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=03d26d11';
 import { playItemOverlay } from '../item-overlay.js?v=3a3ba279';

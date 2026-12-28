@@ -20,8 +20,8 @@ import {
   recipeBlockedLine,
   recipeToolChosen,
   setRecipeCatalog,
-} from '../public/js/making.js?v=2bf703ac';
-import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=0ee68ad3';
+} from '../public/js/making.js?v=ee40ae2c';
+import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=c61f1c2c';
 
 const root = join(import.meta.dirname, '..');
 setRecipeCatalog(JSON.parse(readFileSync(join(root, 'public/assets/content/recipes.json'), 'utf8')));

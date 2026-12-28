@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=3d2994d1';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=b89fd9a0';
 import { backToLabel } from '../public/js/make-ingredients.js?v=bcbf4899';
-import { createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
+import { createToolConditionState } from '../public/js/tools.js?v=c61f1c2c';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -123,7 +123,7 @@ describe('#833: the Make window side (game.js)', () => {
     // Reconciled with Make more (Austin 2026-12-01): opened from a project, the finished pane keeps Make more
     // (never greyed, back to the recipe) and Back to <project> is its way back, the button Enter presses.
     const result = game.slice(game.indexOf('function showMakeResult('), game.indexOf('function makeBlockedLine('));
-    assert.match(result, /data-mr-more>\s*Make more \$\{escapeHtml\(result\.recipeName\)\}\s*<\/button>\s*\$\{makeReturn[\s\S]*?data-mr-return data-enter-primary>\$\{escapeHtml\(backToLabel\(makeReturn\.label\)\)\}<\/button>/);
+    assert.match(result, /data-mr-more(?:\s+[^>]*)?>\s*Make more \$\{escapeHtml\(result\.recipeName\)\}\s*<\/button>\s*\$\{makeReturn[\s\S]*?data-mr-return data-enter-primary>\$\{escapeHtml\(backToLabel\(makeReturn\.label\)\)\}<\/button>/);
     assert.match(game, /const forLine = makeStack\.length \? makingForLine\(recipeOutputPlural\(key\), recipeOutputPlural\(makeStack\[makeStack\.length - 1\]\.key\)\) : makeReturn \? makingForLine\(recipeOutputPlural\(key\), makeReturn\.label\) : '';/);
     // Any other way into Make forgets the project (resetMakeStack clears both).
     assert.match(game, /function resetMakeStack\(\) \{\n\s+makeStack = \[\];\n\s+makeReturn = null;/);

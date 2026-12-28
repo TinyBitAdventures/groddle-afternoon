@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=4c14cf75';
+import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import {
   GRODDLE_FRAME,
@@ -29,7 +29,7 @@ import {
   normalizeHomeDecorState,
   setHomeTexture,
   wallSlots,
-} from '../public/js/home-decor.js?v=afdaaa43';
+} from '../public/js/home-decor.js?v=31758055';
 import { TOWER_GEO } from '../public/js/home-tower.js?v=05a12416';
 
 const root = join(import.meta.dirname, '..');

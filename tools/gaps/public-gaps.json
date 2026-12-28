@@ -287,7 +287,7 @@
   {
    "id": "F24",
    "area": "Trees and gardens",
-   "show": "fixing",
+   "show": "known",
    "text": "Online, street fruit trees do not grow to higher stages on their own without Fertilidust."
   },
   {
@@ -3506,7 +3506,7 @@
   {
    "id": "F116",
    "area": "Multiplayer",
-   "show": "fixing",
+   "show": "known",
    "text": "A Gameshow Ticket once failed to open inside a Party Space; we have not been able to reproduce it after later wheel fixes."
   },
   {
@@ -11165,7 +11165,7 @@
   {
    "id": "F618",
    "area": "Streets",
-   "show": "fixing",
+   "show": "known",
    "text": "Six street ends from the latest sweep are not checked by hand yet, so a few may still show a bare strip past the end while the Social panel is folded to its rail."
   },
   {
@@ -11316,7 +11316,7 @@
   {
    "id": "F629",
    "area": "Homes",
-   "show": "fixing",
+   "show": "known",
    "text": "Nudgery III lets a group member arrange a hall's rooms, but you cannot yet let a friend arrange your home."
   },
   {
@@ -11511,13 +11511,13 @@
   {
    "id": "F650",
    "area": "Gardens",
-   "show": "fixing",
+   "show": "known",
    "text": "A treehouse yard garden's name is hard to see at night."
   },
   {
    "id": "F651",
    "area": "Phones",
-   "show": "fixing",
+   "show": "known",
    "text": "On some tall phones a dark strip can show below the bottom of a street."
   },
   {
@@ -12660,13 +12660,13 @@
   {
    "id": "F764",
    "area": "Groups",
-   "show": "fixing",
+   "show": "known",
    "text": "In a group hall's Decorate, Left and Right arrows nudge the cabinet and vault, but Up and Down depth moves are not supported yet."
   },
   {
    "id": "F765",
    "area": "Homes",
-   "show": "fixing",
+   "show": "known",
    "text": "Hiding the built-in lights one room at a time works only in Bog apartments so far."
   },
   {
@@ -12681,7 +12681,7 @@
   {
    "id": "F767",
    "area": "Graphics",
-   "show": "fixing",
+   "show": "known",
    "text": "With the Social drawer open, about ten streets show plain sky at their right end where Glitch had a tree or a hill."
   },
   {
@@ -13105,6 +13105,36 @@
    "commits": [
     "game:b24b4df7e96a"
    ]
+  },
+  {
+   "id": "G688",
+   "area": "Multiplayer",
+   "text": "A Still dropped on a shared street works only for its owner. In Glitch anyone could distill with it."
+  },
+  {
+   "id": "G1385",
+   "area": "Multiplayer",
+   "text": "Tending a friend's garden and walking away before the server answers can show the act on the plot without taking the seed or giving the harvest."
+  },
+  {
+   "id": "G1386",
+   "area": "Multiplayer",
+   "text": "Visitors inside an owner's house or Tower are not updated about others' outdoor garden tending until they step back outside."
+  },
+  {
+   "id": "G1388",
+   "area": "Items",
+   "text": "When a mail, auction, drop or give syncs late, the pack removes the last tool of that kind rather than the exact copy sent."
+  },
+  {
+   "id": "G1168",
+   "area": "Streets",
+   "text": "Two original street triggers have no handler yet: the camera pan to the street spirit on Progress Way, and the familiar hint on Intate Treats."
+  },
+  {
+   "id": "G854",
+   "area": "Streets",
+   "text": "A small set of street pickups and quoins from the spawn audit sit out of reach or need a triple jump, and a few peats and trees sit slightly off the ground."
   }
  ]
 }

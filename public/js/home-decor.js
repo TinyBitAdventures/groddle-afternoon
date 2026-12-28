@@ -61,20 +61,20 @@ import {
   FURNITURE_STARTER_KIT,
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
-} from './homes-catalog.js?v=4c14cf75';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f5aca83b';
-import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=c054770f';
+} from './homes-catalog.js?v=b0793a8f';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=9129dca2';
+import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=b2fe7a3e';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=2b5a011d';
-import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=0ee68ad3';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=62601217';
+import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=c61f1c2c';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=2ea13a50';
-import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=f7a6e627';
+import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=650cadb0';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_DECOR } from './refrigerator.js?v=80989f10';
 import { isBagClass, stackMaxOf } from './pack-slots.js?v=1e02af52';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=7b298e6d';
-import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e005f10d';
+import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=ad0b5d60';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=6ccc40d5';
 import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, snapFrameGeometry } from './snap-frame.js?v=c0ad0a82';
 import { bulbLevel, bulbSetting, copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=3211e8ea';

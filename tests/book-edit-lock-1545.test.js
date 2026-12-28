@@ -23,9 +23,9 @@ import { join } from 'node:path';
 
 import { BOOK_CLASS, BOOK_TEXT, bindBook, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb } from '../public/js/books.js?v=a5500ec0';
 import { NOTE_TEXT } from '../public/js/street-furniture.js?v=dd98b77c';
-import { bindToolInventory, copyTags, createToolConditionState, getToolCondition, setCopyTag } from '../public/js/tools.js?v=0ee68ad3';
+import { bindToolInventory, copyTags, createToolConditionState, getToolCondition, setCopyTag } from '../public/js/tools.js?v=c61f1c2c';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { hallBooksFeature as feature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=ae4e20c0';
+import { hallBooksFeature as feature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=4cfa1e43';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

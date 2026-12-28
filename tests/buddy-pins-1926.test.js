@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeList, sortBuddies } from '../public/js/buddies.js?v=6d9aa1d6';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, isPinned, pinVerbs } from '../public/js/buddy-pins.js?v=c29bd31b';
-import { playerMenuRows } from '../public/js/ui/player-menu.js?v=859c9e5d';
+import { playerMenuRows } from '../public/js/ui/player-menu.js?v=a218e4f3';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -18,8 +18,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createAchievementState, applyAchievementProgress, unlockAchievement, achievementConditionParts, achievementPartsNote,
-} from '../public/js/achievements.js?v=81857c68';
-import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=cc753cc4';
+} from '../public/js/achievements.js?v=87173b46';
+import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=a4623788';
 import { applyStreetVisit, availableHubStreets, countsTowardHub, isNonCountingStreet, topUpCompletists } from '../public/js/exploration.js?v=2412a8f3';
 import { HIDDEN_FLOOR_TSIDS } from '../public/js/hidden-floors.js?v=84f38deb';
 import { ACHIEVEMENT_CONDITION_OVERRIDES } from '../tools/achievement-overrides.mjs';

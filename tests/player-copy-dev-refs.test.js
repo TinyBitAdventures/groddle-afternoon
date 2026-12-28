@@ -23,20 +23,20 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DENY, denied, gameModules, pageText, pagesUnder, pub, rel, scanModule, stripTags } from './player-copy-dev-refs.js';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=e18fa95b';
-import { ensureMakingItems } from '../public/js/making.js?v=2bf703ac';
-import { ensureMiningItems } from '../public/js/mining.js?v=537631a3';
-import { ensureGardenItems } from '../public/js/garden.js?v=127d7055';
+import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=d6bd4361';
+import { ensureMakingItems } from '../public/js/making.js?v=ee40ae2c';
+import { ensureMiningItems } from '../public/js/mining.js?v=c4ed4f4a';
+import { ensureGardenItems } from '../public/js/garden.js?v=81fc8a27';
 import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=74a5742f';
 import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=6c31a272';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
 import { ensureHellItems } from '../public/js/hell.js?v=ef5d7ae6';
-import { ensureFoxItems } from '../public/js/foxes.js?v=a13566eb';
+import { ensureFoxItems } from '../public/js/foxes.js?v=eafa2765';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
-import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=c49dddb9';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=bf730460';
+import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=f6366a13';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=372e18a1';
 
 /**
  * Strings the AST scan finds that no player reads, each with why. Keep this

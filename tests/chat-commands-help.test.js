@@ -23,12 +23,12 @@ import {
   misplacedCommand,
   slashPlan,
   strayLetterCommand,
-} from '../public/js/slash-commands.js?v=3457a401';
-import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=c49dddb9';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=838eb0c7';
-import { FEATURES } from '../public/js/features/index.js?v=3868a791';
+} from '../public/js/slash-commands.js?v=3e0f62dc';
+import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=f6366a13';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=81aed473';
+import { FEATURES } from '../public/js/features/index.js?v=89e63784';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=34e3e76a';
+import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=23d42d02';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
@@ -82,7 +82,7 @@ describe('the chat command list (js/slash-commands.js COMMAND_HELP)', () => {
     assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd).sort(), want);
     assert.deepEqual(Object.keys(COMMAND_HELP_LEFT_OUT).sort(), ['/beans', '/makegod', '/xyzzy']);
     for (const c of Object.keys(COMMAND_HELP_LEFT_OUT)) assert.ok(PLAYER_COMMANDS.includes(c), `${c} is a player command, only unlisted`);
-    assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd), ['/home', '/house', '/tower', '/apartment', '/treehouse', '/leave', '/stuck', '/who', '/butler', '/hall', '/sit', '/lie', '/nap', '/stand', '/clothing']);
+    assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd), ['/home', '/house', '/tower', '/apartment', '/treehouse', '/leave', '/stuck', '/who', '/butler', '/hall', '/sit', '/lie', '/nap', '/stand', '/afk', '/clothing']);
   });
 
   it('lists only commands the game answers, one plain line each', () => {

@@ -10,9 +10,9 @@ import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { readFileSync } from 'node:fs';
-import { TREE_POISON, TREE_ANTIDOTE, BOTANY_SKILL } from '../public/js/tree-poison.js?v=cdad07b2';
-import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=30bcd609';
-import { greyWaitingVerbs, POUR_VERBS } from '../public/js/street-objects.js?v=bba56d8d';
+import { TREE_POISON, TREE_ANTIDOTE, BOTANY_SKILL } from '../public/js/tree-poison.js?v=8dee2f4a';
+import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=ab8d0db8';
+import { greyWaitingVerbs, POUR_VERBS } from '../public/js/street-objects.js?v=daf40128';
 
 function setup() {
   const sounds = [];

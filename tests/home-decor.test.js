@@ -8,7 +8,7 @@ import {
   FURNITURE_STORE,
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
-} from '../public/js/homes-catalog.js?v=4c14cf75';
+} from '../public/js/homes-catalog.js?v=b0793a8f';
 import {
   INTERIOR,
   SEGMENT_W,
@@ -32,7 +32,7 @@ import {
   restackFurniture,
   setHomeTexture,
   snapPlacement,
-} from '../public/js/home-decor.js?v=afdaaa43';
+} from '../public/js/home-decor.js?v=31758055';
 
 const root = join(import.meta.dirname, '..', 'public');
 

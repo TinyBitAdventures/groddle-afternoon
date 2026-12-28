@@ -21,6 +21,7 @@ export const FINDER_KIND_ORDER = Object.freeze([
   'Gardens',
   'Shrines',
   'Vendors',
+  'Mailboxes',
 ]);
 
 export const FINDER_HARVESTABLE_KINDS = Object.freeze([

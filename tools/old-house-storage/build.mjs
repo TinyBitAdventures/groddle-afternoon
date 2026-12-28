@@ -46,7 +46,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadItem } from '../../build-recipes.mjs';
-import { FURNITURE_CATALOG } from '../../public/js/homes-catalog.js?v=4c14cf75';
+import { FURNITURE_CATALOG } from '../../public/js/homes-catalog.js?v=b0793a8f';
 import { encodeLosslessWebp } from '../webp-lossless.mjs';
 import { cabinetTop, readAlpha } from '../furniture-upgrades/tops.mjs';
 

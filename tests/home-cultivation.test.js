@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { CULTIVATION_CLASSES, HOME_LIMITS } from '../public/js/homes-catalog.js?v=4c14cf75';
+import { CULTIVATION_CLASSES, HOME_LIMITS } from '../public/js/homes-catalog.js?v=b0793a8f';
 import {
   FIREFLY_HIVE,
   HOUSE_LOT_W,
@@ -23,8 +23,8 @@ import {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} from '../public/js/home-cultivation.js?v=8036330e';
-import { cultivationIcon } from '../public/js/features/homes-feature.js?v=f3931218';
+} from '../public/js/home-cultivation.js?v=48bdaa98';
+import { cultivationIcon } from '../public/js/features/homes-feature.js?v=f92539dc';
 
 const root = join(import.meta.dirname, '..', 'public');
 const rich = () => ({ level: 60, imagination: 1_000_000 });
@@ -42,7 +42,12 @@ describe('cultivation catalog', () => {
     assert.deepEqual(CULTIVATION_CLASSES.proto_metal_rock.endItems, ['rock_metal_1', 'rock_metal_2', 'rock_metal_3']);
     assert.equal(CULTIVATION_CLASSES.proto_crop_garden_large.cols, 5);
     assert.equal(CULTIVATION_CLASSES.proto_crop_garden_large.rows, 3);
-    assert.equal(CULTIVATION_CLASSES.proto_crop_garden_large.maxWear, 300);
+    assert.equal(CULTIVATION_CLASSES.proto_crop_garden_small.maxWear, 120);
+    assert.equal(CULTIVATION_CLASSES.proto_crop_garden_medium.maxWear, 320);
+    assert.equal(CULTIVATION_CLASSES.proto_crop_garden_large.maxWear, 600);
+    assert.equal(CULTIVATION_CLASSES.proto_herb_garden_small.maxWear, 120);
+    assert.equal(CULTIVATION_CLASSES.proto_herb_garden_medium.maxWear, 320);
+    assert.equal(CULTIVATION_CLASSES.proto_herb_garden_large.maxWear, 600);
     assert.equal(CULTIVATION_CLASSES.proto_metal_rock.maxWear, 40);
     assert.equal(CULTIVATION_CLASSES.proto_peat.maxWear, 100);
     for (const cls of ['barnacle_pod', 'firefly_hive', 'jellisac_mound']) {

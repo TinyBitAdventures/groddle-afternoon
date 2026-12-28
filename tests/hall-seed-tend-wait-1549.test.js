@@ -21,8 +21,8 @@ import { join } from 'node:path';
 
 import { gameWeek, setHallGoals } from '../public/js/hall-goals.js?v=e05b1521';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=5f04b470';
-import { hallGoalsFeature as feature } from '../public/js/features/hall-goals-feature.js?v=e715518c';
+import { setHallDemo } from '../public/js/hall-demo.js?v=77897add';
+import { hallGoalsFeature as feature } from '../public/js/features/hall-goals-feature.js?v=72260668';
 import { fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;

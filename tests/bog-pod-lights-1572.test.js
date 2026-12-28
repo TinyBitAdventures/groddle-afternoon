@@ -56,10 +56,10 @@ const {
   normalizeHomeDecorState,
   toggleBogPodLights,
   toggleBogStockFixture,
-} = await import('../public/js/home-decor.js?v=afdaaa43');
+} = await import('../public/js/home-decor.js?v=31758055');
 const { lightPickerRows, onlyThisWouldChange, roomLightState } = await import('../public/js/home-lights.js?v=3211e8ea');
 const { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_TEXT, flipSwitch, switchIsOn, switchWorks } = await import('../public/js/home-light-switch.js?v=8aed2009');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f3931218');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f92539dc');
 
 after(() => {
   setBogApartment(false);

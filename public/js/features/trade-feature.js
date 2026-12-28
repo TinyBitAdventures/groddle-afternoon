@@ -49,7 +49,7 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=0ee68ad3';
+import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=c61f1c2c';
 import { noteTitleOf } from '../copy-tags.js?v=4037894c';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d900b5cc';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
@@ -79,10 +79,10 @@ import {
   tradeCommand,
   untradeableReason,
   goodsWithHeldTags,
-} from '../trade.js?v=eccf9fc7';
+} from '../trade.js?v=5dad4a16';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=ce058a0e';
-import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=97a79c89';
+import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=01898e0d';
 import { copyIcon } from '../books.js?v=a5500ec0';
 
 export const TRADE_FEATURE_ID = 'trade';

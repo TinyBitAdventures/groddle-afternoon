@@ -30,7 +30,7 @@ import {
   rankFinderStreets,
   recordFinderHarvest,
   searchFinder,
-} from '../finder.js?v=0c0cbbfe';
+} from '../finder.js?v=a45d199a';
 
 let catalog = null;
 let catalogPromise = null;

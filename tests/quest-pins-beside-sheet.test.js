@@ -20,9 +20,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cc753cc4';
-import { getQuestProgress } from '../public/js/quests.js?v=4b7abc48';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=589f2e2e';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a4623788';
+import { getQuestProgress } from '../public/js/quests.js?v=3ec7eb1d';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=28aef12a';
 import { questStep } from '../public/js/ui/quest-sheet.js?v=1d343c56';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');

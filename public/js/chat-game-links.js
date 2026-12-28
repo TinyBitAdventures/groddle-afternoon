@@ -30,7 +30,7 @@
  */
 
 export const GAME_LINK_WRAP = '!##TS##!';
-export const GAME_LINK_KINDS = Object.freeze(['item', 'location']);
+export const GAME_LINK_KINDS = Object.freeze(['item', 'location', 'race_accept']);
 /** The longest label a link carries (an item's name, or a street and its region). */
 export const GAME_LINK_LABEL_MAX = 80;
 
@@ -45,6 +45,7 @@ export const GAME_LINK_TEXT = Object.freeze({
 
 const ITEM_ID = /^[a-z0-9_]{1,64}$/;
 const PLACE_ID = /^(\d{1,4})#([GL][A-Z0-9]{8,20})$/;
+const RACE_ACCEPT_ID = /^\d{1,12}$/;
 const WRAPPED = /!##TS##!([^!]{0,200}?)!##TS##!/g;
 
 /** A label as a link carries it: one line, no bar or wrap, at most GAME_LINK_LABEL_MAX characters. */
@@ -63,6 +64,7 @@ export function readGameLink(kind, id) {
   const k = String(kind || '');
   const v = String(id || '');
   if (k === 'item' && ITEM_ID.test(v)) return { kind: 'item', id: v };
+  if (k === 'race_accept' && RACE_ACCEPT_ID.test(v)) return { kind: 'race_accept', id: v };
   const m = k === 'location' ? PLACE_ID.exec(v) : null;
   if (m) return { kind: 'location', id: `${m[1]}#G${m[2].slice(1)}`, hubId: m[1], tsid: `G${m[2].slice(1)}` };
   return null;
@@ -74,6 +76,11 @@ export function gameLinkMarkup(kind, id, label) {
   const words = cleanLinkLabel(label);
   if (!link || !words) return '';
   return `${GAME_LINK_WRAP}${link.kind}|${link.id}|${words}${GAME_LINK_WRAP}`;
+}
+
+/** PURE: wire markup for a clickable Local Chat race challenge Accept? link. */
+export function raceAcceptChatLink(fromId, label = 'Accept?') {
+  return gameLinkMarkup('race_accept', String(fromId || ''), label);
 }
 
 /**

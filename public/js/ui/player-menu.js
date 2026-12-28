@@ -30,11 +30,11 @@
  */
 
 import { PROFILE_PAGE_VERB } from '../profiles.js?v=de7bfb6f';
-import { IM_VERB_ID } from '../player-im.js?v=e6c4a4ed';
+import { IM_VERB_ID } from '../player-im.js?v=fc95ce89';
 import { BUDDY_VERBS } from '../buddies.js?v=6d9aa1d6';
 import { BUDDY_PIN_VERBS } from '../buddy-pins.js?v=c29bd31b';
 import { BUDDY_DESTINATION_VERB } from '../buddy-list.js?v=b418f3f2';
-import { VISIT_VERB } from '../neighbours-mp.js?v=9ef94a93';
+import { VISIT_VERB } from '../neighbours-mp.js?v=a12e7087';
 import { FOLLOW_STOP_VERB } from '../follow-mp.js?v=4cf42400';
 import { SUMMON_VERB } from '../summon-mp.js?v=7f607935';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';

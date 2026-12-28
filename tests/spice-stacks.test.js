@@ -22,9 +22,9 @@ import {
 } from '../public/js/spice-stacks.js?v=09f11499';
 import { resetSpiceStacksForTest, sharedSpiceStacks, spiceStacksFeature } from '../public/js/features/spice-stacks-feature.js?v=066779bf';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=5aefb3ca';
-import { PARTY_SPACES } from '../public/js/party-spaces.js?v=670cb8f7';
+import { PARTY_SPACES } from '../public/js/party-spaces.js?v=9edb526c';
 import { SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=2ea13a50';
-import { createDroppedItemState, dropInventoryStack, listDroppedStacks, pickupDroppedStack } from '../public/js/world-items.js?v=39908513';
+import { createDroppedItemState, dropInventoryStack, listDroppedStacks, pickupDroppedStack } from '../public/js/world-items.js?v=18e48502';
 import { isStandable, platformYAt, platformsScreen, streetWidth, streetHeight } from '../public/js/street-model.js?v=4ded635c';
 import { spiceStacksData } from '../tools/build-realtime-spice-stacks.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

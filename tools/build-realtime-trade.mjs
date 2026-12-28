@@ -64,7 +64,7 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { buildItemFloats } from './build-item-floats.mjs';
-import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=0ee68ad3';
+import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=c61f1c2c';
 import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=d79cdc0a';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=4037894c';
@@ -76,7 +76,7 @@ import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=a464d24e';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=80989f10';
 import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=a5500ec0';
-import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=18442e38';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=375a2c97';
 import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM } from '../public/js/big-toolbox.js?v=80559ef9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

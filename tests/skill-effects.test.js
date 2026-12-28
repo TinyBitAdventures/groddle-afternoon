@@ -9,7 +9,7 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cc753cc4';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a4623788';
 import {
   SKILL_PACKAGES,
   skillPackageDetails,
@@ -20,7 +20,7 @@ import {
   mineRock,
   createMineRock,
   crushOre,
-} from '../public/js/mining.js?v=537631a3';
+} from '../public/js/mining.js?v=c4ed4f4a';
 import {
   createGarden,
   gardenActionProfile,
@@ -30,7 +30,7 @@ import {
   clearPlot,
   SEED_CATALOG,
   GARDEN_HARVEST_FAILED_LINES,
-} from '../public/js/garden.js?v=127d7055';
+} from '../public/js/garden.js?v=81fc8a27';
 import {
   loadRecipeCatalogFromFile,
   ensureMakingItems,
@@ -44,9 +44,9 @@ import {
   craftRecipeBatch,
   craftUnitDurations,
   MACHINE_EXTRA_WAIT_MS,
-} from '../public/js/making.js?v=2bf703ac';
+} from '../public/js/making.js?v=ee40ae2c';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=0ee68ad3';
+import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=c61f1c2c';
 
 const root = join(import.meta.dirname, '..', 'public');
 

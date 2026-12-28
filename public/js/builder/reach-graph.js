@@ -37,7 +37,7 @@ import { normaliseCreature } from '../map-creatures.js?v=298b7de2';
 import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW, avatarHeadReach } from '../street-model.js?v=4ded635c';
 import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=c8d40482';
 import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=0b8651a4';
-import { physicsMultipliers } from '../location-events.js?v=60aaf6c4';
+import { physicsMultipliers } from '../location-events.js?v=51d98b1c';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { GUT_AVATAR_HEIGHT, GRAVITY_FLIP_GAP_MS, ceilingYAt, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=a4f3939b';
 

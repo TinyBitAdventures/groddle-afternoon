@@ -418,7 +418,7 @@ export function dotColor(colorGroup) {
  */
 export function dotLook(mark) {
   if (mark?.kind === 'you') return { fill: YOU_DOT.fill, stroke: YOU_DOT.stroke, r: YOU_DOT.r, ring: YOU_DOT.ring, glow: YOU_DOT.glow, size: 2 * (YOU_DOT.r + YOU_DOT.ring / 2), text: '' };
-  if (mark?.kind === 'item') return { fill: ITEM_DOT.fill, stroke: ITEM_DOT.stroke, r: ITEM_DOT.r, ring: ITEM_DOT.ring, glow: null, size: 2 * (ITEM_DOT.r + ITEM_DOT.ring / 2), text: '' };
+  if (mark?.kind === 'item') return { fill: mark.colorGroup ? dotColor(mark.colorGroup) : ITEM_DOT.fill, stroke: ITEM_DOT.stroke, r: ITEM_DOT.r, ring: ITEM_DOT.ring, glow: null, size: 2 * (ITEM_DOT.r + ITEM_DOT.ring / 2), text: '' };
   const fill = mark?.colorGroup ? dotColor(mark.colorGroup) : OTHER_DOT.fill;
   const text = String(mark?.gameText || '');
   const r = text ? OTHER_DOT.r + 2 : OTHER_DOT.r;

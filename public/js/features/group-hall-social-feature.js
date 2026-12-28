@@ -47,19 +47,20 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
-import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=b8714067';
+import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=500e8387';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=afdaaa43';
-import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=f5aca83b';
-import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=3a369ee3';
+import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=31758055';
+import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=9129dca2';
+import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=d717811f';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
 import { pickFront } from '../pick.js?v=a8175a4f';
-import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, plainCopiesLast, syncToolCopies, takeFullChargeCopies } from '../tools.js?v=0ee68ad3';
+import { TOOL_CONDITION_CATALOG, fullChargeCopyTags, keepsOnlyLook, plainCopies, plainCopiesLast, receiveToolCopies, syncToolCopies, takeFullChargeCopies } from '../tools.js?v=c61f1c2c';
+import { copyNote } from '../copy-picks.js?v=a93514d1';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
-import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=2b5a011d';
-import { isTrophyCaseClass } from '../old-house-storage.js?v=f7a6e627';
+import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=62601217';
+import { isTrophyCaseClass } from '../old-house-storage.js?v=650cadb0';
 import { stackMaxOf } from '../pack-slots.js?v=1e02af52';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=3b8650fe';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -132,23 +133,23 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=4233c345';
+} from '../group-hall-social.js?v=3aab4305';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=5f04b470';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=f3931218';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=77897add';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=f92539dc';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=98438825';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=e605cdd9';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { platformsScreen } from '../street-model.js?v=4ded635c';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=fc4c4bbd';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=27ddc94a';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=2781a574';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=45ee8fe7';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=d7a7c4f9';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=a9ad8e3e';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=de6041af';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=798062b6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=32f06e08';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=e1918a42';
 import { isHomePlaceTsid } from '../homes.js?v=5d9c4365';
-import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=37062268';
+import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=96228123';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=3211e8ea';
 import { createContextMenu } from '../ui/context-menu.js?v=5de18621';
 
@@ -353,7 +354,7 @@ function ownerOf(engine, job) {
 }
 
 /** Bring a scene's ledger receipt in once: what you gave leaves the pack, what you got comes in. */
-function applyReceipt(engine, op, gave = {}, got = {}, currants = 0) {
+function applyReceipt(engine, op, gave = {}, got = {}, currants = 0, gotTags = null) {
   if (engine.query?.('ledgerReceipt', String(op || ''), engine) === false) return false;
   for (const [cls, n] of Object.entries(gave || {})) {
     plainCopiesLast(engine.toolState, cls, n);
@@ -363,7 +364,13 @@ function applyReceipt(engine, op, gave = {}, got = {}, currants = 0) {
   for (const [cls, n] of Object.entries(got || {})) {
     ensureItem(cls);
     addItem(engine.inv, cls, Number(n) || 0);
-    if (engine.toolState && TOOL_CONDITION_CATALOG[cls]) syncToolCopies(engine.toolState, cls);
+    if (engine.toolState && TOOL_CONDITION_CATALOG[cls]) {
+      syncToolCopies(engine.toolState, cls);
+      const tags = Array.isArray(gotTags?.[cls]) ? gotTags[cls] : null;
+      if (tags && tags.some((t) => t != null)) {
+        receiveToolCopies(engine.toolState, cls, tags.map((t) => ({ r: null, t })));
+      }
+    }
   }
   if (currants) {
     engine.pc.currants = Math.max(0, (Number(engine.pc.currants) || 0) + currants);
@@ -2893,7 +2900,11 @@ function drawShop(engine) {
     box._worldHitH = art.h || 80;
     engine.entityLayer.addChild(box);
     const whose = shopBoxLine(b);
-    const subtitle = b.free ? `${labelOf(b.cls)} · ${FREE_TEXT.line(b.free)}${whose ? ` · ${whose}` : ''}` : b.selling ? `${labelOf(b.cls)} · ${HALL_TEXT.buyTip(b.price)}${whose ? ` · ${whose}` : ''}` : b.cls ? `${labelOf(b.cls)} × ${b.stock}${whose ? ` · ${whose}` : ''}` : whose;
+    const taggedNames = b.cls && Array.isArray(b.tags) && b.tags.length
+      ? [...new Set(b.tags.map((t) => copyNote(b.cls, null, t)).filter(Boolean))]
+      : [];
+    const itemTitle = taggedNames.length === 1 ? `${labelOf(b.cls)} (${taggedNames[0]})` : labelOf(b.cls);
+    const subtitle = b.free ? `${itemTitle} · ${FREE_TEXT.line(b.free)}${whose ? ` · ${whose}` : ''}` : b.selling ? `${itemTitle} · ${HALL_TEXT.buyTip(b.price)}${whose ? ` · ${whose}` : ''}` : b.cls ? `${itemTitle} × ${b.stock}${whose ? ` · ${whose}` : ''}` : whose;
     // #1665 (The Catface): one heading, the shop's own name ("Zebra Club's shop", not "Hall Shop" over it), and
     // an empty box's card says who stocks the boxes (#1223's words, moved here off the sign over the row).
     const card = subtitle && b.cls ? subtitle : [HALL_TEXT.shopSignSub, subtitle].filter(Boolean).join(' · ');
@@ -2927,9 +2938,12 @@ function buyFrom(engine, uid) {
   // hallux re-walk: the window keeps its "N for sale" with the box's stock after each buy (sdbBought).
   const win = { uid: b.uid, handle: null };
   storeWin = win;
+  const copies = Array.isArray(b.tags) && b.tags.length
+    ? b.tags.slice(0, b.stock).map((t) => copyNote(b.cls, null, t) || labelOf(b.cls))
+    : null;
   win.handle = openStoreDialog({
     title: HALL_TEXT.shopSign(shop.name),
-    item: { label: labelOf(b.cls), plural: pluralOf(b.cls), icon: iconOf(b.cls), cost: b.price, count: b.stock },
+    item: { label: labelOf(b.cls), plural: pluralOf(b.cls), icon: iconOf(b.cls), cost: b.price, count: b.stock, ...(copies ? { copies } : {}) },
     have: () => countItem(engine.inv, b.cls),
     max: () => Math.max(0, Math.min(b.stock, Math.floor((Number(engine.pc?.currants) || 0) / Math.max(1, b.price)))),
     text: STORAGE_TEXT,
@@ -2979,19 +2993,22 @@ function sdbBought(engine, msg) {
   const cls = String(msg.class || '');
   const n = Math.max(0, Math.floor(Number(msg.n) || 0));
   const total = Math.max(0, Math.floor(Number(msg.total) || 0));
-  if (cls && n) applyReceipt(engine, op, {}, { [cls]: n }, -total);
+  const gotTags = cls && Array.isArray(msg.tags) && msg.tags.length ? { [cls]: msg.tags } : null;
+  if (cls && n) applyReceipt(engine, op, {}, { [cls]: n }, -total, gotTags);
   const what = n === 1 ? labelOf(cls) : pluralOf(cls);
   say(engine, msg.free === true ? FREE_TEXT.took(n, what) : HALL_TEXT.bought(n, what, total), 4200);
   const b = shopBox(msg.uid);
   if (b) {
     b.stock = Math.max(0, Number(msg.stock) || 0);
+    if (Array.isArray(b.tags)) b.tags = b.stock ? b.tags.slice(n) : undefined;
     b.selling = Boolean(b.stock && b.price);
     if (msg.free === true) {
       if (b.stock) b.today = Math.max(0, Number(msg.today) || 0);
       else Object.assign(b, { free: 0, today: 0 });
     }
     drawShop(engine);
-    if (storeWin && storeWin.uid === b.uid) storeWin.handle?.update?.({ count: b.stock });
+    const copies = Array.isArray(b.tags) && b.tags.length ? b.tags.slice(0, b.stock).map((t) => copyNote(b.cls, null, t) || labelOf(b.cls)) : null;
+    if (storeWin && storeWin.uid === b.uid) storeWin.handle?.update?.({ count: b.stock, ...(copies ? { copies } : { copies: null }) });
   }
   last = `buy:${cls}:${n}`;
   publish(engine);
@@ -3059,7 +3076,8 @@ async function shopAct(engine, uid, verb) {
         const op = newOpId('hb');
         let stocked = false;
         try {
-          const a = await siteApi().stock(gid, uid, { op, class: cls, n });
+          const tags = isShopBoxPotion(cls) && engine.toolState ? fullChargeCopyTags(engine.toolState, cls, n) : null;
+          const a = await siteApi().stock(gid, uid, { op, class: cls, n, ...(tags ? { tags } : {}) });
           const moved = Number(a?.n) || n;
           if (isShopBoxPotion(cls) && engine.toolState) takeFullChargeCopies(engine.toolState, cls, moved);
           applyReceipt(engine, op, { [cls]: moved }, {});
@@ -3117,7 +3135,8 @@ async function shopAct(engine, uid, verb) {
           const a = await siteApi().take(gid, uid, { op, n });
           // #1256: taking the last one out pays the takings waiting in the box (the site's take).
           const paid = Math.max(0, Math.floor(Number(a?.currants) || 0));
-          applyReceipt(engine, op, {}, { [b.cls]: Number(a?.n) || n }, paid);
+          const gotTags = Array.isArray(a?.tags) && a.tags.length ? { [b.cls]: a.tags } : null;
+          applyReceipt(engine, op, {}, { [b.cls]: Number(a?.n) || n }, paid, gotTags);
           if (paid) say(engine, HALL_TEXT.collected(paid));
           last = `take:${uid}:${a?.n}${paid ? `:${paid}` : ''}`;
         } catch (err) {

@@ -39,9 +39,9 @@
  */
 import { HIRES_SPRITES, SPLIT_SPRITES } from './sprite-hires.js?v=f55ef3b3';
 import { HIRES_ICONS } from './icon-hires.js?v=f658ae16';
-import { CULTIVATION_CLASSES } from './homes-catalog.js?v=4c14cf75';
+import { CULTIVATION_CLASSES } from './homes-catalog.js?v=b0793a8f';
 import { TOWER_CHASSIS, TOWER_PROTO } from './home-tower.js?v=05a12416';
-import { GROWN_TREE_LABELS } from './patches.js?v=addd15f3';
+import { GROWN_TREE_LABELS } from './patches.js?v=b88eef1d';
 import { shortHash } from './profiles.js?v=de7bfb6f';
 import { MIN_PACK_HEIGHT, VIEW_CEIL_H, VIEW_MAX_W, stageFor } from './location-view.js?v=930c969b';
 

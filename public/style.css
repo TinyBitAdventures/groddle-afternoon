@@ -16995,6 +16995,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   box-shadow: 0 0 calc(3.5px * var(--mm-u)) calc(1.5px * var(--mm-u)) var(--minimap-glow);
 }
 .street-minimap .smm-item { background: var(--minimap-item); }
+.street-minimap .smm-item[style*="--dot"] { background: var(--dot, var(--minimap-item)); }
 /* MAPWALK: where the walk you started is heading, a hollow ring that never takes a click. */
 .street-minimap .smm-dest {
   position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: none;

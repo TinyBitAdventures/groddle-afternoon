@@ -19,14 +19,14 @@
  *   add &questdate=2027-02-02 while the schedule holds it back.
  * Canvas data: bigToolbox ("offer-open", "active:<tools>/20", "done", or "").
  */
-import { acceptOffer } from '../quest-offers.js?v=589f2e2e';
-import { parseQuestConversation } from '../quests.js?v=4b7abc48';
+import { acceptOffer } from '../quest-offers.js?v=28aef12a';
+import { parseQuestConversation } from '../quests.js?v=3ec7eb1d';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=a464d24e';
 import { ensureItem } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { gameNow, msUntilNewDay } from '../game-day.js?v=5aefb3ca';
-import { listenForTools } from '../tools.js?v=0ee68ad3';
+import { listenForTools } from '../tools.js?v=c61f1c2c';
 import {
   BIG_TOOLBOX,
   BIG_TOOLBOX_ITEM,

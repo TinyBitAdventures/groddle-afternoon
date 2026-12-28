@@ -63,9 +63,9 @@ import {
   recoverableToggles,
   runLocationEvent,
   streetOwner,
-} from '../location-events.js?v=60aaf6c4';
+} from '../location-events.js?v=51d98b1c';
 import { JUMP_SPEED } from '../avatar-step.js?v=c8d40482';
-import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=a1aa0e82';
+import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=795c3f81';
 
 export const LOCATION_EVENTS_FEATURE_ID = 'location-events';
 const DATA_MS = 250;
@@ -343,13 +343,16 @@ function stepBoxes(engine, now) {
   if (!current.boxes.length || !p) return;
   if (now - current.since < ARRIVAL_SETTLE_MS && current.runtime.timers.some((t) => t.at <= current.since + ARRIVAL_SETTLE_MS)) return;
   for (const box of current.boxes) {
-    const inside = box.source === 'wall-shroom'
-      ? inWallShroomContact(box, p.x, p.y, p.vy)
-      : inEventBox(box, p.x, p.y);
+    const isShroom = box.source === 'wall-shroom';
+    const touchingShroom = isShroom ? inWallShroomContact(box, p.x, p.y, p.vy) : false;
+    const inside = isShroom ? touchingShroom : inEventBox(box, p.x, p.y);
     const was = current.inside.has(box.id);
     if (inside === was) continue;
     if (inside) current.inside.add(box.id);
     else current.inside.delete(box.id);
+    // #1977: holding Down while landing on a wall-shroom settles onto the cap without firing bounce
+    // (marking inside prevents a surprise bounce when releasing Down while standing on the cap).
+    if (isShroom && inside && engine.holdingDown) continue;
     for (const name of (inside ? box.onEnter : box.onExit) || []) fire(engine, name, true, now, true);
   }
 }

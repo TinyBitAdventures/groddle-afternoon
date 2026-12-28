@@ -37,13 +37,13 @@ import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed39
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=bd836a40';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=69600f67';
 import { HALL_FURNITURE_KIT, LIBRARY_KIT } from './group-hall-furniture.js?v=efc6c979';
-import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=fc4c4bbd';
+import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=27ddc94a';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=afdaaa43';
-import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=f5aca83b';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=31758055';
+import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=9129dca2';
 import { footOf } from './sprite-feet.js?v=c6e48011';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
-import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, toolCopies } from './tools.js?v=0ee68ad3';
+import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, toolCopies } from './tools.js?v=c61f1c2c';
 import { freeOf, freeVerb } from './hall-free-box.js?v=311d32ab';
 import { isTrophyDecor } from './home-trophies.js?v=32b2753f';
 import { tradeRefusal } from './tradeable.js?v=2e257171';
@@ -1014,7 +1014,11 @@ export function normalizeBox(b) {
   const id = Math.floor(Number(b?.stocker?.id) || 0);
   const stocker = id > 0 ? { id, name: String(b?.stocker?.name || '').slice(0, 40) } : null;
   // Stage 3 (js/hall-extras.js): where the box's takings go, its stocker's choice.
-  return { uid, cls, stock, price, selling: Boolean(cls && stock > 0 && price > 0), income: Math.max(0, Math.floor(Number(b?.income) || 0)), stocker, mine: b?.mine === true, pays: b?.pays === 'bank' ? 'bank' : 'stocker', ...freeOf({ cls, stock, price, free: b?.free, today: b?.today }) };
+  // #1957: giant-tagged potions (potion_favor) carry per-copy tags FIFO alongside stock.
+  const tags = cls && stock > 0 && Array.isArray(b?.tags)
+    ? b.tags.slice(0, stock).map((t) => (typeof t === 'string' && t ? t : null))
+    : null;
+  return { uid, cls, stock, price, selling: Boolean(cls && stock > 0 && price > 0), income: Math.max(0, Math.floor(Number(b?.income) || 0)), stocker, mine: b?.mine === true, pays: b?.pays === 'bank' ? 'bank' : 'stocker', ...(tags && tags.some(Boolean) ? { tags } : {}), ...freeOf({ cls, stock, price, free: b?.free, today: b?.today }) };
 }
 
 /**
@@ -1071,15 +1075,16 @@ export function shopRefuses(cls) {
 }
 
 /**
- * #1864 (Austin 2026-12-26): untagged multi-use potions (Amorous Philtre, Rook Balm,
- * Garden potions, etc.) may be stocked in Group Hall Shop Boxes when full-charge; tagged
- * potions (Draught of Giant Amicability / potion_favor), powders, and regular tools stay out.
+ * #1864 / #1957 (Austin 2026-12-26, 2026-12-28): multi-use potions (Amorous Philtre, Rook Balm,
+ * Garden potions, Draught of Giant Amicability / potion_favor, etc.) may be stocked in Group Hall
+ * Shop Boxes when full-charge; `potion_favor` preserves its Giant tag per bottle FIFO. Powders and
+ * regular tools stay out.
  */
 export function isShopBoxPotion(cls) {
   const c = String(cls || '');
   if (!c.startsWith('potion_')) return false;
   const def = TOOL_CONDITION_CATALOG[c];
-  return Boolean(def && def.charges && !def.tags);
+  return Boolean(def && def.charges && (!def.tags || def.tag === 'giant'));
 }
 
 /**

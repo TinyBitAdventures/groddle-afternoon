@@ -26,7 +26,7 @@
  * draws a line; bindChatLinks(root) answers clicks on the links under root.
  */
 
-import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=de87fe7b';
+import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=da4855c4';
 import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=e9d8b19a';
 import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=c4348ddc';
 export { appendPostSnaps } from './snap-links.js?v=c4348ddc'; // the site's board posts
@@ -278,13 +278,13 @@ function gameLinkElement(doc, seg, gameLabel) {
   a.setAttribute('class', 'chat-link chat-game-link');
   a.setAttribute('data-game-link', seg.link.kind);
   a.setAttribute('data-game-id', seg.link.id);
-  a.setAttribute('title', seg.link.kind === 'item' ? GAME_LINK_TIPS.item : GAME_LINK_TIPS.location);
+  a.setAttribute('title', GAME_LINK_TIPS[seg.link.kind] || '');
   a.textContent = gameLabel(seg.link, seg.text);
   return a;
 }
 
 /** The tips on links to items and places (ours: what a click does). */
-export const GAME_LINK_TIPS = Object.freeze({ item: 'Get info', location: 'Show on the map' });
+export const GAME_LINK_TIPS = Object.freeze({ item: 'Get info', location: 'Show on the map', race_accept: 'Accept race challenge' });
 
 /**
  * Makes the addresses in `root`'s text links, in place (an Activity entry that repeats what someone

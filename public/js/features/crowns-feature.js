@@ -1513,6 +1513,24 @@ export const crownsFeature = {
     engineRef = engine;
   },
 
+  /** Publish live gold crown-holder dot on the Game of Crowns street minimap (solo and multiplayer). */
+  minimapItems(engine) {
+    if (engine?.streetTsid !== CROWNS_STREET || mayhemHoldsArena()) return null;
+    if (mp && mp.status === 'running' && mp.state?.it) {
+      const pos = crownHolderPos(mp.state.it, mp.myId, engine.player, mpClient?.players);
+      if (!pos) return null;
+      const label = mp.state.it === mp.myId ? 'Crown (You)' : `${mpName(mp.state.it)} (Crown)`;
+      return [{ id: 'crown-holder', label, x: pos.x, y: pos.y, colorGroup: '#ffd616' }];
+    }
+    if (game && game.status === 'running' && game.itId) {
+      const pos = posOf(game.itId, engine);
+      if (!pos) return null;
+      const label = game.itId === 'you' ? 'Crown (You)' : `${game.players?.[game.itId]?.name || 'Rival'} (Crown)`;
+      return [{ id: 'crown-holder', label, x: pos.x, y: pos.y, colorGroup: '#ffd616' }];
+    }
+    return null;
+  },
+
   save() {
     // Multiplayer: the crown_reward ids this save applied (solo saves never carry them).
     return mpAppliedIds.length ? { ...record, applied: mpAppliedIds } : record;

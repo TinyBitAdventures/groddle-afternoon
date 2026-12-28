@@ -39,8 +39,8 @@
     }
   },
   "counts": {
-    "fixing": 13,
-    "known": 22,
+    "fixing": 4,
+    "known": 37,
     "unreleased": 0,
     "fixed": 1297,
     "lost": 10,
@@ -629,11 +629,6 @@
       "name": "Streets",
       "items": [
         {
-          "id": "F618",
-          "text": "Six street ends from the latest sweep are not checked by hand yet, so a few may still show a bare strip past the end while the Social panel is folded to its rail.",
-          "state": "fixing"
-        },
-        {
           "id": "F1390",
           "text": "The Enchanted Forest hollows have a narrow strip outside their side walls; a player set down there can't walk back in.",
           "state": "fixing"
@@ -661,6 +656,21 @@
         {
           "id": "G1379",
           "text": "Six street ends, such as Puckell Peck and Somewhat Sump, pass standard screens but have not yet been verified with the Social panel folded to its rail.",
+          "state": "known"
+        },
+        {
+          "id": "F618",
+          "text": "Six street ends from the latest sweep are not checked by hand yet, so a few may still show a bare strip past the end while the Social panel is folded to its rail.",
+          "state": "known"
+        },
+        {
+          "id": "G1168",
+          "text": "Two original street triggers have no handler yet: the camera pan to the street spirit on Progress Way, and the familiar hint on Intate Treats.",
+          "state": "known"
+        },
+        {
+          "id": "G854",
+          "text": "A small set of street pickups and quoins from the spawn audit sit out of reach or need a triple jump, and a few peats and trees sit slightly off the ground.",
           "state": "known"
         },
         {
@@ -1958,6 +1968,11 @@
           "state": "known"
         },
         {
+          "id": "G1388",
+          "text": "When a mail, auction, drop or give syncs late, the pack removes the last tool of that kind rather than the exact copy sent.",
+          "state": "known"
+        },
+        {
           "id": "F83",
           "text": "The top line over a picked-up Musicblock vanished too fast to read.",
           "report": 311,
@@ -2223,16 +2238,6 @@
       "name": "Homes",
       "items": [
         {
-          "id": "F629",
-          "text": "Nudgery III lets a group member arrange a hall's rooms, but you cannot yet let a friend arrange your home.",
-          "state": "fixing"
-        },
-        {
-          "id": "F765",
-          "text": "Hiding the built-in lights one room at a time works only in Bog apartments so far.",
-          "state": "fixing"
-        },
-        {
           "id": "F1389",
           "text": "The Firebog Fireplace is tall enough to poke through the floor above in Bog apartment cellars.",
           "state": "fixing"
@@ -2245,6 +2250,16 @@
         {
           "id": "G223",
           "text": "One house interior and back yard style (More Door) is still to come; the other 36 styles are built.",
+          "state": "known"
+        },
+        {
+          "id": "F629",
+          "text": "Nudgery III lets a group member arrange a hall's rooms, but you cannot yet let a friend arrange your home.",
+          "state": "known"
+        },
+        {
+          "id": "F765",
+          "text": "Hiding the built-in lights one room at a time works only in Bog apartments so far.",
           "state": "known"
         },
         {
@@ -3896,7 +3911,7 @@
         {
           "id": "F24",
           "text": "Online, street fruit trees do not grow to higher stages on their own without Fertilidust.",
-          "state": "fixing"
+          "state": "known"
         },
         {
           "id": "F23",
@@ -4444,11 +4459,26 @@
         {
           "id": "F116",
           "text": "A Gameshow Ticket once failed to open inside a Party Space; we have not been able to reproduce it after later wheel fixes.",
-          "state": "fixing"
+          "state": "known"
         },
         {
           "id": "G1351",
           "text": "On 14 shared objects, the line you walk on runs over a part of the picture that is missing.",
+          "state": "known"
+        },
+        {
+          "id": "G688",
+          "text": "A Still dropped on a shared street works only for its owner. In Glitch anyone could distill with it.",
+          "state": "known"
+        },
+        {
+          "id": "G1385",
+          "text": "Tending a friend's garden and walking away before the server answers can show the act on the plot without taking the seed or giving the harvest.",
+          "state": "known"
+        },
+        {
+          "id": "G1386",
+          "text": "Visitors inside an owner's house or Tower are not updated about others' outdoor garden tending until they step back outside.",
           "state": "known"
         },
         {
@@ -4799,11 +4829,6 @@
       "name": "Phones",
       "items": [
         {
-          "id": "F651",
-          "text": "On some tall phones a dark strip can show below the bottom of a street.",
-          "state": "fixing"
-        },
-        {
           "id": "F1406",
           "text": "On a phone, a vendor's full-pack line can show twice on the Buy card.",
           "state": "fixing"
@@ -4821,6 +4846,11 @@
         {
           "id": "G1345",
           "text": "We have not yet measured how much memory the game uses on a real iPhone over a long session, so Safari may still close it.",
+          "state": "known"
+        },
+        {
+          "id": "F651",
+          "text": "On some tall phones a dark strip can show below the bottom of a street.",
           "state": "known"
         },
         {
@@ -6113,7 +6143,7 @@
         {
           "id": "F650",
           "text": "A treehouse yard garden's name is hard to see at night.",
-          "state": "fixing"
+          "state": "known"
         },
         {
           "id": "F93",
@@ -8259,7 +8289,7 @@
         {
           "id": "F767",
           "text": "With the Social drawer open, about ten streets show plain sky at their right end where Glitch had a tree or a hill.",
-          "state": "fixing"
+          "state": "known"
         },
         {
           "id": "G1166",
@@ -8732,7 +8762,7 @@
         {
           "id": "F764",
           "text": "In a group hall's Decorate, Left and Right arrows nudge the cabinet and vault, but Up and Down depth moves are not supported yet.",
-          "state": "fixing"
+          "state": "known"
         },
         {
           "id": "G1300",

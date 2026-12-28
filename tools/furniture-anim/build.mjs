@@ -24,7 +24,7 @@ const OUT = join(root, 'public/js/furniture-anim-data.js');
 const DIR = 'assets/sprites/furniture/anim';
 /** A plain piece's loop is keyed "<class>/base" (render.py BASE_ID); its still is the catalog's art. */
 const BASE_ID = 'base';
-const { FURNITURE_CATALOG } = await import('../../public/js/homes-catalog.js?v=4c14cf75');
+const { FURNITURE_CATALOG } = await import('../../public/js/homes-catalog.js?v=b0793a8f');
 
 export function build() {
   const anim = JSON.parse(readFileSync(ANIM, 'utf8'));

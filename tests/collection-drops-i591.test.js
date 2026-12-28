@@ -22,11 +22,11 @@ import {
 import { DROP_TABLES, rollDropTable, rollPackageDrop } from '../public/js/drop-tables.js?v=e2bd83de';
 import { GEM_SMALL_DROPS, rollGemSmall } from '../public/js/imagination-effects.js?v=97efb054';
 import { CUBIMAL_SERIES, openCubimalPackage, selectCubimal } from '../public/js/cubimals.js?v=82649e36';
-import { rollSoilDropTable } from '../public/js/patches.js?v=addd15f3';
+import { rollSoilDropTable } from '../public/js/patches.js?v=b88eef1d';
 import { selectSpinningWheelReward, startSpinningWheel, createSpinningWheelState } from '../public/js/spinning-wheel.js?v=6c31a272';
 import { rollDropTable as rollStreetJobDropTable } from '../public/js/street-jobs.js?v=a45bfb57';
 import { applyKinshipDrop } from '../public/js/animal-husbandry.js?v=d79cdc0a';
-import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=0a32adf0';
+import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=61f593e5';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STREET_JOBS_JSON = JSON.parse(readFileSync(join(ROOT, 'public/assets/content/street-jobs.json'), 'utf8'));

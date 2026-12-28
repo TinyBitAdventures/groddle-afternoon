@@ -65,9 +65,9 @@ describe('Lite graphics: one switch, Off / On / Auto', () => {
   it('it touches memory only: game.js reads LITE_MEMORY at sheet loads, street trips, the wake and the music cache', () => {
     const game = read('public/game.js');
     const uses = (game.match(/\bLITE_MEMORY\b/g) || []).length;
-    // Declaration, its two sets, the canvas line twice, setLazySheets twice, the wake twice, music keep,
-    // lazy sheets, the street's ask, liteScale, freeLeftStreet and the QA stats: nothing in play.
-    assert.ok(uses <= 24, `${uses} uses`);
+    // Declaration, its sets, the canvas line, setLazySheets, the wake, music keep,
+    // lazy sheets, the street's ask, liteScale, freeLeftStreet, iPad render caps and QA stats: nothing in play.
+    assert.ok(uses <= 30, `${uses} uses`);
     for (const line of game.split('\n').filter((l) => /\bLITE_MEMORY\b/.test(l))) {
       assert.doesNotMatch(line, /energy|mood|currants|xp|quoin|verb|quest|reward|speed|jump/i, line.trim());
     }

@@ -168,6 +168,7 @@ export const REMAKE_COMMANDS = Object.freeze({
   '/lie': 'Lie down on the nearest sofa or bed in reach.',
   '/nap': 'Nap on the nearest bed in reach.',
   '/stand': 'Get up.',
+  '/afk': 'Doze off (AFK), or wake up again.',
   '/clothing': 'Switch to a saved clothing set without changing your face, hair, or skin (/clothing 1, /clothing save [name], or /clothing to list; /outfit also works).',
 });
 
@@ -218,6 +219,7 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/lie', 'Lie down on a sofa or bed near you']),
   Object.freeze(['/nap', 'Take a nap on a bed near you']),
   Object.freeze(['/stand', 'Get up again']),
+  Object.freeze(['/afk', 'Go AFK (doze off), or wake up again']),
   Object.freeze(['/clothing', 'Switch saved outfits (/clothing <number>, or /clothing to list)']),
 ]);
 
@@ -465,6 +467,11 @@ export function slashPlan(text, ctx = {}) {
       if (ctx.dead) return { command, say: SLASH_TEXT.dead };
       if (ctx.busy && command !== '/stand') return { command, say: SLASH_TEXT.busy };
       return { command, seat: SEAT_COMMANDS[command] };
+    }
+    case '/afk': {
+      if (ctx.dead) return { command, say: SLASH_TEXT.dead };
+      if (ctx.busy) return { command, say: SLASH_TEXT.busy };
+      return { command, afk: true };
     }
     case '/code': {
       // The team only (TEAM_COMMANDS, the site's word in ctx.team): anyone else gets "Unknown command", as for staff commands.

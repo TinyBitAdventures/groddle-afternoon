@@ -70,6 +70,9 @@ const NATURAL_DEFS = [
   // community_garden so saved Finder marks still match it.
   { id: 'community_garden', kind: 'Gardens', name: 'Crop Garden', plural: 'Crop Gardens', unit: 'garden', units: 'gardens', verb: 'Plant & tend', words: 'garden crop crops community plot vegetables seeds', icon: firstIcon('assets/sprites/icons/proto_crop_garden_medium@3x.webp', 'assets/sprites/icons/earth@3x.webp'), gives: [] },
   { id: 'herb_garden', kind: 'Gardens', name: 'Herb Garden', plural: 'Herb Gardens', unit: 'garden', units: 'gardens', verb: 'Plant & tend', words: 'garden herb herbs community plot', icon: firstIcon('assets/sprites/icons/proto_herb_garden_medium@3x.webp', 'assets/sprites/icons/garden_herb@3x.webp', 'assets/sprites/icons/earth@3x.webp'), gives: [] },
+
+  // Mailboxes (street furniture)
+  { id: 'npc_mailbox', kind: 'Mailboxes', name: 'Mailbox', plural: 'Mailboxes', unit: 'mailbox', units: 'mailboxes', verb: 'Check mail', words: 'mailbox mail post postbox letter parcel send receive inbox', icon: firstIcon('assets/sprites/encyclopedia/npc_mailbox@3x.webp', 'assets/sprites/icons/proto_mailbox@3x.webp'), gives: [] },
 ];
 
 const GIANTS = [
@@ -98,6 +101,9 @@ const addSpot = (id, tsid, n) => {
 for (const [tsid, meta] of Object.entries(streetIndex.streets || {})) {
   const hubId = String(meta?.hubId || '');
   if (meta?.unlisted || !PUBLIC_HUBS.has(hubId) || unlistedStreet(tsid, hubId) || isPrivateStreet(tsid)) continue;
+  const furn = ecology.furniture?.[tsid] || ecology.furniture?.[`L${tsid.slice(1)}`];
+  const mailboxes = Number(furn?.npc_mailbox || 0);
+  if (mailboxes > 0) addSpot('npc_mailbox', tsid, mailboxes);
   const entry = ecology.streets?.[tsid];
   if (!entry) continue;
   const pop = populationForStreet(tsid, entry);

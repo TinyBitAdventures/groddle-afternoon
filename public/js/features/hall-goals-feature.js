@@ -36,11 +36,11 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { mountNoteView, closeNoteView } from '../note-view.js?v=472c0aa4';
 import { SNAP_TEXT, appendSnapRichText } from '../snap-links.js?v=c4348ddc';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { greyWaitingVerbs } from '../street-objects.js?v=bba56d8d';
+import { greyWaitingVerbs } from '../street-objects.js?v=daf40128';
 import { answerWaitMs } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=5f04b470';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=77897add';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_BOARD_NOTES_MAX,

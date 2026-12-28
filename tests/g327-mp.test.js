@@ -31,11 +31,11 @@ import {
   yourSignLine,
 } from '../public/js/hi-signs-mp.js?v=58e02d8e';
 import { HI_VARIANTS, HI_VARIANT_COLORS, HI_VARIANT_NAMES, hiDay } from '../public/js/hi-signs.js?v=77155766';
-import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=cc2f0956';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=080e5b0c';
+import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=915b1bd7';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=0e805cef';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=81857c68';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cc753cc4';
+import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=87173b46';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a4623788';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

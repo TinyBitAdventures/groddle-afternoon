@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=e18fa95b';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=d6bd4361';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -82,7 +82,7 @@ describe('G978: the party booster is an invisible box', () => {
     assert.doesNotMatch(feature, /Overlay|bulbs|confetti/);
     assert.match(fn(feature, 'spawnBooster'), /booster = \{ x: point\.x, y: point\.y, w: 70, h: 40, cooldownUntil: 0 \};/);
     assert.doesNotMatch(fn(feature, 'spawnBooster'), /PIXI|Graphics/);
-    const { PARTY_SPACES } = await import('../public/js/party-spaces.js?v=670cb8f7');
+    const { PARTY_SPACES } = await import('../public/js/party-spaces.js?v=9edb526c');
     for (const s of Object.values(PARTY_SPACES)) assert.ok(!('ambience' in s) && !('palette' in s), s.id);
   });
 });

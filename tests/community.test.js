@@ -18,11 +18,11 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { reactionsFile, reactionsJson } from '../tools/build-reactions.mjs';
-import { linkSegments } from '../public/js/chat-links.js?v=f303f66b';
+import { linkSegments } from '../public/js/chat-links.js?v=597e5e13';
 import { NAMES_SHOWN, PICKER_COLUMNS, REACTIONS, pickerMove } from '../public/js/chat-reactions.js?v=e2534d9c';
 import { NOTICE_MAX, communityNoticeHtml, communityNoticesFrom, normalCommunityNotice } from '../public/js/community-notices.js?v=f676c372';
-import { EARLIER_MAX, WEB_TAG, chatLine, historyKey, mergeEarlier, oldestLid, shownName } from '../public/js/groups.js?v=34e3e76a';
-import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=e6c4a4ed';
+import { EARLIER_MAX, WEB_TAG, chatLine, historyKey, mergeEarlier, oldestLid, shownName } from '../public/js/groups.js?v=23d42d02';
+import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=fc95ce89';
 import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=03acbe6b';
 import { HAS_PHP, PHP } from './php.js';
 

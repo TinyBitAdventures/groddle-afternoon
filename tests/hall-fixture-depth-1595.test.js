@@ -41,18 +41,18 @@ import {
   hallVaultY,
   moveHallFixture,
   stepHallFixture,
-} from '../public/js/group-hall-social.js?v=4233c345';
-import { DOOR_KEEP_CLEAR } from '../public/js/group-hall-social.js?v=4233c345';
-import { PLAT_DEPTH } from '../public/js/home-decor.js?v=afdaaa43';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=32f06e08';
-import { createHallArrange, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=45ee8fe7';
+} from '../public/js/group-hall-social.js?v=3aab4305';
+import { DOOR_KEEP_CLEAR } from '../public/js/group-hall-social.js?v=3aab4305';
+import { PLAT_DEPTH } from '../public/js/home-decor.js?v=31758055';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=e1918a42';
+import { createHallArrange, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=a9ad8e3e';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { setHallDemo } from '../public/js/hall-demo.js?v=5f04b470';
-import { setHallExtras } from '../public/js/hall-extras.js?v=ef591492';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=88b4de8a';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=98438825';
-import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=20c27c8e';
+import { setHallDemo } from '../public/js/hall-demo.js?v=77897add';
+import { setHallExtras } from '../public/js/hall-extras.js?v=74db906f';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=9cd4abc5';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=e605cdd9';
+import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=0ff73555';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';

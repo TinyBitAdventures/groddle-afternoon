@@ -8,12 +8,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { homeName } from '../public/js/home-keys.js?v=1419f064';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=88b4de8a';
-import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=98438825';
-import { DOOR_TEXT } from '../public/js/home-floors.js?v=422da8e7';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=9cd4abc5';
+import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=e605cdd9';
+import { DOOR_TEXT } from '../public/js/home-floors.js?v=4296c0b5';
 import { iPadLike, touchLift } from '../public/js/drop-targets.js?v=ce058a0e';
 import { DOOR_GNOME, DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf } from '../public/js/door-gnome.js?v=ed52ffa7';
-import { PARTY_TEXT } from '../public/js/party-spaces.js?v=670cb8f7';
+import { PARTY_TEXT } from '../public/js/party-spaces.js?v=9edb526c';
 
 const root = join(import.meta.dirname, '..');
 const src = (p) => readFileSync(join(root, 'public', p), 'utf8');

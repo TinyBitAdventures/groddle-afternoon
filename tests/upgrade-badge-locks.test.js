@@ -8,11 +8,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cc753cc4';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a4623788';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
-import { createSkillState } from '../public/js/skills.js?v=1346b34c';
-import { prerequisiteRows } from '../public/js/skill-tree.js?v=bf730460';
-import { badgeGatedCards, cardBadgeGates, cardBadgeLine, cardBadgeLock, lockedBadgeCards, upgradeCardName } from '../public/js/upgrade-badge-locks.js?v=3975e749';
+import { createSkillState } from '../public/js/skills.js?v=38ab6512';
+import { prerequisiteRows } from '../public/js/skill-tree.js?v=372e18a1';
+import { badgeGatedCards, cardBadgeGates, cardBadgeLine, cardBadgeLock, lockedBadgeCards, upgradeCardName } from '../public/js/upgrade-badge-locks.js?v=fb46e9f8';
 
 const pub = join(import.meta.dirname, '..', 'public');
 

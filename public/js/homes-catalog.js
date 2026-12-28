@@ -2378,7 +2378,7 @@ export const CULTIVATION_CLASSES = Object.freeze({
     "endItems": [
       "garden_new"
     ],
-    "maxWear": 60,
+    "maxWear": 120,
     "kind": "garden",
     "gardenType": "default",
     "cols": 2,
@@ -2394,7 +2394,7 @@ export const CULTIVATION_CLASSES = Object.freeze({
     "endItems": [
       "garden_new"
     ],
-    "maxWear": 160,
+    "maxWear": 320,
     "kind": "garden",
     "gardenType": "default",
     "cols": 4,
@@ -2410,7 +2410,7 @@ export const CULTIVATION_CLASSES = Object.freeze({
     "endItems": [
       "garden_new"
     ],
-    "maxWear": 300,
+    "maxWear": 600,
     "kind": "garden",
     "gardenType": "default",
     "cols": 5,
@@ -2426,7 +2426,7 @@ export const CULTIVATION_CLASSES = Object.freeze({
     "endItems": [
       "garden_new"
     ],
-    "maxWear": 60,
+    "maxWear": 120,
     "kind": "garden",
     "gardenType": "herb",
     "cols": 2,
@@ -2442,7 +2442,7 @@ export const CULTIVATION_CLASSES = Object.freeze({
     "endItems": [
       "garden_new"
     ],
-    "maxWear": 160,
+    "maxWear": 320,
     "kind": "garden",
     "gardenType": "herb",
     "cols": 4,
@@ -2458,7 +2458,7 @@ export const CULTIVATION_CLASSES = Object.freeze({
     "endItems": [
       "garden_new"
     ],
-    "maxWear": 300,
+    "maxWear": 600,
     "kind": "garden",
     "gardenType": "herb",
     "cols": 5,

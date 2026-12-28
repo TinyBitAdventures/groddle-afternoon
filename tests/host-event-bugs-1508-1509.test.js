@@ -29,13 +29,13 @@ import {
   bindChatLinks,
   homeHostsFor,
   readEventLink,
-} from '../public/js/chat-links.js?v=f303f66b';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=1889268c';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=1bbe13d1';
+} from '../public/js/chat-links.js?v=597e5e13';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=8579a263';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=8283d23d';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=b22467eb';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=977e78df';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=d85e0630';
-import { EVENT_HALL_TSID, EVENT_STAFF_TSID } from '../public/js/host-event.js?v=e7485595';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=5411d554';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=113d5b72';
+import { EVENT_HALL_TSID, EVENT_STAFF_TSID } from '../public/js/host-event.js?v=09062487';
 import { FakeEl, page } from './social-fake-dom.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';

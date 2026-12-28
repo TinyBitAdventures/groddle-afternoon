@@ -38,8 +38,8 @@ import {
   placeFurniture,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=afdaaa43';
-import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
+} from '../public/js/home-decor.js?v=31758055';
+import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

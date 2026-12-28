@@ -22,7 +22,7 @@ import {
   linkifyTextNodes,
   readLink,
   trimTrailing,
-} from '../public/js/chat-links.js?v=f303f66b';
+} from '../public/js/chat-links.js?v=597e5e13';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

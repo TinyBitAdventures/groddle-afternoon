@@ -43,14 +43,14 @@ import {
   shopBoxVerbs,
   shopBoxXs,
   shopStockMax,
-} from '../public/js/group-hall-social.js?v=4233c345';
-import { bindToolInventory, createToolConditionState, syncToolCopies, takeFullChargeCopies, toolCopies } from '../public/js/tools.js?v=0ee68ad3';
+} from '../public/js/group-hall-social.js?v=3aab4305';
+import { bindToolInventory, copyTags, createToolConditionState, fullChargeCopyTags, receiveToolCopies, syncToolCopies, takeFullChargeCopies, toolCopies } from '../public/js/tools.js?v=c61f1c2c';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=88b4de8a';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=98438825';
-import { normalizeGroup } from '../public/js/groups.js?v=34e3e76a';
-import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=3457a401';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=9cd4abc5';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=e605cdd9';
+import { normalizeGroup } from '../public/js/groups.js?v=23d42d02';
+import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=3e0f62dc';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 // The group hall work is on since stage 1 (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-07).
@@ -336,14 +336,15 @@ describe("the hall room's way out (Austin 2026-12-07: \"This door looks funky.\"
   });
 });
 
-describe('#1864: full-charge potions in Group Hall Shop Boxes', () => {
-  it('allows untagged multi-use potions while keeping tools, powders, and tagged items out', () => {
+describe('#1864 / #1957: full-charge potions (including Draught of Giant Amicability) in Group Hall Shop Boxes', () => {
+  it('allows multi-use potions and giant-tagged potion_favor while keeping tools, powders, cubimals, and notes out', () => {
     assert.equal(isShopBoxPotion('potion_amorous_philtre'), true);
     assert.equal(isShopBoxPotion('potion_rook_balm'), true);
     assert.equal(isShopBoxPotion('potion_garden_water'), true);
     assert.equal(isShopBoxPotion('potion_animal_youth'), true);
-    // Tagged potion (Draught of Giant Amicability), regular tools, powders, cubimals, and notes stay out.
-    assert.equal(isShopBoxPotion('potion_favor'), false);
+    // #1957: Draught of Giant Amicability is allowed and preserves its Giant tag per bottle FIFO.
+    assert.equal(isShopBoxPotion('potion_favor'), true);
+    // Regular tools, powders, cubimals, and notes stay out.
     assert.equal(isShopBoxPotion('pick'), false);
     assert.equal(isShopBoxPotion('hoe'), false);
     assert.equal(isShopBoxPotion('sneezing_powder'), false);
@@ -352,17 +353,18 @@ describe('#1864: full-charge potions in Group Hall Shop Boxes', () => {
     assert.doesNotMatch(HALL_TEXT.shopUsedPotion, /[—–]/);
   });
 
-  it('counts only untouched full-charge bottles and removes full bottles without refilling partially-used ones', () => {
+  it('counts only untouched full-charge bottles and preserves Giant tags in lockstep when stocking/receiving potion_favor', () => {
     const inv = {
       potion_amorous_philtre: 3,
       potion_rainbow_juice: 2,
-      potion_favor: 1,
+      potion_favor: 3,
       pick: 2,
       apple: 5,
     };
     const toolState = createToolConditionState({
       condition: {
         potion_amorous_philtre: { copies: [5, 2, 5], remaining: 2, broken: false, uses: 3, repairs: 0 },
+        potion_favor: { copies: [11, 6, 11], tags: ['alph', 'cosma', 'mab'], remaining: 6, broken: false, uses: 5, repairs: 0 },
       },
     });
     bindToolInventory(toolState, inv);
@@ -370,26 +372,47 @@ describe('#1864: full-charge potions in Group Hall Shop Boxes', () => {
     assert.equal(shopStockMax('apple', inv, toolState), 5);
     assert.equal(shopStockMax('potion_rainbow_juice', inv, toolState), 2, '1-use potions stay stockable');
     assert.equal(shopStockMax('potion_amorous_philtre', inv, toolState), 2, 'only the 2 full 5/5 bottles count');
-    assert.equal(shopStockMax('potion_favor', inv, toolState), 0, 'tagged potion stays out');
+    assert.equal(shopStockMax('potion_favor', inv, toolState), 2, 'only the 2 full 11/11 Draughts count');
     assert.equal(shopStockMax('pick', inv, toolState), 0, 'regular tools stay out');
 
-    // Stock both full bottles: the partially-used 2/5 bottle must remain untouched in the player pack.
+    // Stock both full untagged bottles: the partially-used 2/5 bottle must remain untouched in the player pack.
     assert.equal(takeFullChargeCopies(toolState, 'potion_amorous_philtre', 2), 2);
     inv.potion_amorous_philtre -= 2;
     syncToolCopies(toolState, 'potion_amorous_philtre');
     assert.deepEqual(toolCopies(toolState, 'potion_amorous_philtre').map((c) => c.remaining), [2]);
     assert.equal(shopStockMax('potion_amorous_philtre', inv, toolState), 0, 'only used bottle left');
 
-    // Buying or taking back a bottle from the shop box grants a fresh full-charge bottle alongside the used one.
+    // #1957: stocking 1 full potion_favor picks the first full bottle (Alph) and keeps Cosma (6/11) and Mab (11/11).
+    assert.deepEqual(fullChargeCopyTags(toolState, 'potion_favor', 1), ['alph']);
+    assert.deepEqual(fullChargeCopyTags(toolState, 'potion_favor', 2), ['alph', 'mab']);
+    assert.equal(takeFullChargeCopies(toolState, 'potion_favor', 1), 1);
+    inv.potion_favor -= 1;
+    syncToolCopies(toolState, 'potion_favor');
+    assert.deepEqual(toolCopies(toolState, 'potion_favor').map((c) => c.remaining), [6, 11]);
+    assert.deepEqual(copyTags(toolState, 'potion_favor'), ['cosma', 'mab']);
+
+    // Receiving a bought/returned potion_favor preserves its Giant tag.
+    inv.potion_favor += 1;
+    syncToolCopies(toolState, 'potion_favor');
+    receiveToolCopies(toolState, 'potion_favor', [{ r: null, t: 'alph' }]);
+    assert.deepEqual(copyTags(toolState, 'potion_favor'), ['cosma', 'mab', 'alph']);
+    assert.equal(toolCopies(toolState, 'potion_favor')[2].remaining, 11);
+
+    // normalizeBox preserves per-copy Giant tags.
+    const box = normalizeBox({ uid: 1, class: 'potion_favor', stock: 2, price: 500, tags: ['alph', 'mab'] });
+    assert.deepEqual(box.tags, ['alph', 'mab']);
+
+    // Buying or taking back an untagged bottle grants a fresh full-charge bottle alongside the used one.
     inv.potion_amorous_philtre += 1;
     syncToolCopies(toolState, 'potion_amorous_philtre');
     assert.deepEqual(toolCopies(toolState, 'potion_amorous_philtre').map((c) => c.remaining), [2, 5]);
     assert.equal(shopStockMax('potion_amorous_philtre', inv, toolState), 1);
   });
 
-  it('wires shopStockMax, takeFullChargeCopies, and shopUsedPotion into group-hall-social-feature.js', () => {
+  it('wires shopStockMax, fullChargeCopyTags, takeFullChargeCopies, and shopUsedPotion into group-hall-social-feature.js', () => {
     const feature = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
     assert.match(feature, /shopStockMax\(cls, engine\.inv, engine\.toolState\)/);
+    assert.match(feature, /fullChargeCopyTags\(engine\.toolState, cls, n\)/);
     assert.match(feature, /takeFullChargeCopies\(engine\.toolState, cls, moved\)/);
     assert.match(feature, /HALL_TEXT\.shopUsedPotion/);
   });

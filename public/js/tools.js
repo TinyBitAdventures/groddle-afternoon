@@ -672,27 +672,55 @@ export function takeToolCopy(state, classTsid, { copy, take = true } = {}) {
 }
 
 /**
- * #1864: move up to `n` untouched (full-charge) copies to the end of `row.copies` so the next
+ * #1864 / #1957: return the per-copy tags (e.g. Giant for Draught of Giant Amicability) of the
+ * first `n` untouched (full-charge) copies that `takeFullChargeCopies` will move out. Returns
+ * `null` for untagged potions or when no copy carries a tag.
+ */
+export function fullChargeCopyTags(state, classTsid, n = 1) {
+  const def = TOOL_CONDITION_CATALOG[classTsid];
+  if (!def || !def.charges || def.tag !== 'giant' || !state) return null;
+  const row = ensureToolCondition(state, classTsid);
+  const want = Math.max(0, Math.floor(Number(n) || 0));
+  if (!row || !row.copies.length || want <= 0) return null;
+  alignTags(row, def);
+  const tags = [];
+  for (let i = 0; i < row.copies.length && tags.length < want; i += 1) {
+    if (row.copies[i] >= def.capacity) tags.push(row.tags[i] ?? null);
+  }
+  return tags.length && tags.some((t) => t != null) ? tags : null;
+}
+
+/**
+ * #1864 / #1957: move up to `n` untouched (full-charge) copies to the end of `row.copies` so the next
  * inventory removal drops full bottles instead of partially-used ones (preventing a free refill
  * when stocking full potions in a Group Hall Shop Box while holding a partially-used bottle).
+ * Moves parallel `row.tags` in lockstep for giant-tagged potions (`potion_favor`).
+ * Scans oldest-first so any prefix `0..moved` matches `fullChargeCopyTags(state, classTsid, n)`.
  * Returns how many full copies were queued to leave.
  */
 export function takeFullChargeCopies(state, classTsid, n = 1) {
   const def = TOOL_CONDITION_CATALOG[classTsid];
-  if (!def || !def.charges || def.tags || !state) return 0;
+  if (!def || !def.charges || (def.tags && def.tag !== 'giant') || !state) return 0;
   const row = ensureToolCondition(state, classTsid);
   const want = Math.max(0, Math.floor(Number(n) || 0));
   if (!row || !row.copies.length || want <= 0) return 0;
+  if (def.tags) alignTags(row, def);
   const kept = [];
   const leaving = [];
-  for (let i = row.copies.length - 1; i >= 0; i -= 1) {
-    if (leaving.length < want && row.copies[i] >= def.capacity) leaving.push(row.copies[i]);
-    else kept.push(row.copies[i]);
+  const keptTags = [];
+  const leavingTags = [];
+  for (let i = 0; i < row.copies.length; i += 1) {
+    if (leaving.length < want && row.copies[i] >= def.capacity) {
+      leaving.push(row.copies[i]);
+      if (def.tags) leavingTags.push(row.tags[i] ?? null);
+    } else {
+      kept.push(row.copies[i]);
+      if (def.tags) keptTags.push(row.tags[i] ?? null);
+    }
   }
   if (!leaving.length) return 0;
-  kept.reverse();
-  leaving.reverse();
   row.copies = [...kept, ...leaving];
+  if (def.tags) row.tags = [...keptTags, ...leavingTags];
   settleRow(row, def);
   return leaving.length;
 }

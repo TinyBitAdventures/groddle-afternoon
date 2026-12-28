@@ -16,7 +16,7 @@ import { QURAZY_DAILY_MAX, createQurazyState, eventQurazy, qurazyDayIndex, quraz
 import { quoinTouches } from '../public/js/quoins.js?v=42ba405b';
 import { qurazyFeature, qurazyFeatureState, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=97540bca';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=5aefb3ca';
-import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=4c7cc71a';
+import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=5624b0d4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = JSON.parse(readFileSync(join(root, 'public/assets/streets/GHVECS766MC3LHP.json'), 'utf8'));

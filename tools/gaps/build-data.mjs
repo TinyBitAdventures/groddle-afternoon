@@ -226,7 +226,7 @@ export function build(curated, { register, releases, release = null, previous = 
     if (g.show === 'purpose') state = 'purpose';
     else if (!register) {
       const was = before.get(g.id);
-      state = was?.state ?? (g.show === 'fixing' ? 'fixing' : 'known');
+      state = was?.state ?? (g.show === 'fixing' ? 'fixing' : g.show === 'lost' ? 'lost' : 'known');
       version = was?.version ?? null;
     } else {
       const row = /^G\d/.test(g.id) ? register.get(g.id) : null;
@@ -276,7 +276,7 @@ export function curatedProblems(curated) {
     if (seen.has(g.id)) problems.push(`${g.id}: listed twice`);
     seen.add(g.id);
     if (!/^(G\d+[a-z]?|F\d+|P\d+)$/.test(g.id)) problems.push(`${g.id}: ids are register rows (G...) or F... and P...`);
-    if (g.show && !['lost', 'purpose', 'fixing'].includes(g.show)) problems.push(`${g.id}: show is lost, purpose or fixing`);
+    if (g.show && !['lost', 'purpose', 'fixing', 'known'].includes(g.show)) problems.push(`${g.id}: show is lost, purpose, fixing or known`);
     if (/^[FP]/.test(g.id) && !g.show) problems.push(`${g.id}: an item with no register row needs a show`);
     if (!g.area || !g.text) problems.push(`${g.id}: needs an area and a text`);
     if (g.report !== undefined && !Number.isInteger(g.report)) problems.push(`${g.id}: report is a report number`);

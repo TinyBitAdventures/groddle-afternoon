@@ -7,9 +7,9 @@
 import assert from 'node:assert/strict';
 import { describe, it, afterEach } from 'node:test';
 
-import { SHOWROOM_TEXT } from '../public/js/housing-showroom.js?v=04f7855f';
-import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=55a41c74';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=37062268';
+import { SHOWROOM_TEXT } from '../public/js/housing-showroom.js?v=88217bec';
+import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=c961fd7b';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=96228123';
 
 function fakeDom() {
   const byId = new Map();

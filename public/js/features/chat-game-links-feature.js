@@ -19,7 +19,7 @@
  */
 
 import { ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
-import { IM_PREFIX } from '../player-im.js?v=e6c4a4ed';
+import { IM_PREFIX } from '../player-im.js?v=fc95ce89';
 import {
   GAME_LINK_TEXT,
   expandChatLinks,
@@ -29,9 +29,9 @@ import {
   pendingChatLinks,
   readGameLink,
   rememberChatLink,
-} from '../chat-game-links.js?v=de87fe7b';
-import { CHAT_MAX_CHARS } from '../ui/chat-input.js?v=f82496ab';
-import { GAME_LINK_EVENT } from '../chat-links.js?v=f303f66b';
+} from '../chat-game-links.js?v=da4855c4';
+import { CHAT_MAX_CHARS } from '../ui/chat-input.js?v=ba3f1496';
+import { GAME_LINK_EVENT } from '../chat-links.js?v=597e5e13';
 
 export const CHAT_GAME_LINKS_FEATURE_ID = 'chat-game-links';
 const VERB_ID = 'chat_link';
@@ -113,6 +113,9 @@ export function followChatLink(engine, detail) {
     const name = ITEM_CATALOG[link.id]?.label || String(detail?.label || link.id);
     engine.openEncyclopedia?.({ id: link.id, name });
     return true;
+  }
+  if (link.kind === 'race_accept') {
+    return Boolean(engine.query?.('acceptRaceChallenge', Number(link.id), engine));
   }
   return Boolean(engine.openLocationLink?.(`location|${link.id}`));
 }

@@ -427,7 +427,8 @@ function buildCultivation() {
     const target = CULTIVATION_TARGET[protoClass];
     if (!proto || !target) throw new Error(`cultivation class ${protoClass} has no proto or target`);
     const endItems = String(proto.classProps.item_class || '').split(',').map((s) => s.trim()).filter(Boolean);
-    const gardenWear = { small: 60, medium: 160, large: 300 }; // garden_new.js onCultivated
+    // #1956/#1962 (Austin 2026-12-28): double home garden longevity vs Glitch's 60/160/300 (garden_new.js onCultivated).
+    const gardenWear = { small: 120, medium: 320, large: 600 };
     const size = protoClass.match(/_(small|medium|large)$/)?.[1];
     out[protoClass] = {
       protoClass,

@@ -25,14 +25,14 @@ import {
   enterVerb,
   groupHallStreetFeature as S,
   resetGroupHallStreet,
-} from '../public/js/features/group-hall-street-feature.js?v=98438825';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=3d2994d1';
+} from '../public/js/features/group-hall-street-feature.js?v=e605cdd9';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=b89fd9a0';
 import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_TEXT, gazetteDay, gazetteSpot } from '../public/js/gazette.js?v=5f772697';
-import { GAZETTE_SPOT_CLASS, gazetteFeature, resetGazetteForTests } from '../public/js/features/gazette-feature.js?v=3f5efa30';
+import { GAZETTE_SPOT_CLASS, gazetteFeature, resetGazetteForTests } from '../public/js/features/gazette-feature.js?v=11d1bbe9';
 import { LISTING_SEEDS } from '../public/js/treehouse-listing.js?v=fcdb4687';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=0d3aa9ee';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=0ee68ad3';
+import { bindToolInventory, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=c61f1c2c';
 
 const root = join(import.meta.dirname, '..');
 const readPub = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

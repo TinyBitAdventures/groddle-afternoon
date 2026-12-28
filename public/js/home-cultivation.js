@@ -18,7 +18,7 @@
  *                                 when the same player restored it before
  * - items/<end item>.js           max wear (rocks 40, peat 100, dirt 300,
  *                                 jellisac / barnacle 240, firefly hive 210,
- *                                 patch 2000, gardens 60 / 160 / 300)
+ *                                 patch 2000, gardens 120 / 320 / 600 [2x Glitch, #1956/#1962])
  * - locations/inc_homes.js        home_get_yard_expansion_costs / home_add_expansion
  *                                 (2663-2796), home_get_yard_size (2648)
  * - config_base.js                START/MAX_FRONTYARD_LEFT/RIGHT_SEGMENTS,
@@ -63,7 +63,7 @@
  *   `radio` (normalizeRadioState), kept when it is put away.
  */
 
-import { CULTIVATION_CLASSES, HOME_LIMITS } from './homes-catalog.js?v=4c14cf75';
+import { CULTIVATION_CLASSES, HOME_LIMITS } from './homes-catalog.js?v=b0793a8f';
 import {
   TOWER_CHASSIS,
   TOWER_IMG_COST,

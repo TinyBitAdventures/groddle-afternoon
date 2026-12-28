@@ -22,9 +22,9 @@ import {
   paradiseTicketCost,
   paradiseTicketPlace,
   quoteParadiseTicket,
-} from '../public/js/paradise-flight.js?v=5d4703f6';
+} from '../public/js/paradise-flight.js?v=7d718dd7';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { puzzleScenesFeature } from '../public/js/features/puzzle-scenes-feature.js?v=5bf3f930';
+import { puzzleScenesFeature } from '../public/js/features/puzzle-scenes-feature.js?v=038d02f4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TICKET = 'paradise_ticket_beam_me_down';

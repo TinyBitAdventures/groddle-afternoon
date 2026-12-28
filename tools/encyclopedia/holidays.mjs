@@ -19,7 +19,7 @@ import {
   CANDY_CLASSES, CARVED_CLASSES, EGG_CLASSES, EGG_HUNT, LIT_CLASSES,
   SEASONS, SEASONAL_STOCK, SEASON_FOOD_BUFFS, YETI_DOLLS,
 } from '../../public/js/seasons.js?v=5792a38e';
-import { SEASONAL_SEEDS } from '../../public/js/garden.js?v=127d7055';
+import { SEASONAL_SEEDS } from '../../public/js/garden.js?v=81fc8a27';
 import { COSTUME_CLASSES, FANCY_FEATHER, POT_LUCK_ITEMS } from '../../public/js/pot-luck.js?v=e704c060';
 import {
   KEEPSAKE as POT_LUCK_KEEPSAKE, KEEPSAKE_ITEM as POT_LUCK_KEEPSAKE_ITEM,
@@ -32,7 +32,7 @@ import {
   KEEPSAKE_CLASS as GLITCHMAS_TREE, KEEPSAKE_ITEM as GLITCHMAS_TREE_ITEM,
   STRING_CLASS as GLITCHMAS_STRING, STRING_ITEM as GLITCHMAS_STRING_ITEM,
 } from '../../public/js/glitchmas-keepsake.js?v=d540a171';
-import { VENDOR_PROFILES } from '../../public/js/vendor.js?v=e18fa95b';
+import { VENDOR_PROFILES } from '../../public/js/vendor.js?v=d6bd4361';
 import { esc } from './parts.mjs';
 
 const ACHIEVEMENTS_JSON = join(import.meta.dirname, '..', '..', 'public', 'assets', 'content', 'achievements.json');

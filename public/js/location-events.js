@@ -534,9 +534,9 @@ export const SHROOM_CAP_BOX_UP = 0.25;
 /** #1977: max contact height (px) above a wall-shroom cap floor that triggers a bounce when descending (no 46 px invisible mid-air cushion). */
 export const SHROOM_TOUCH_H = 18;
 
-/** PURE (#1977): whether a player at (x, y, vy) is touching a wall-shroom cap while descending/standing. */
-export function inWallShroomContact(box, x, y, vy = 0) {
-  if (!box || Number(vy) < 0) return false;
+/** PURE (#1977): whether a player at (x, y, vy) is touching a wall-shroom cap while descending/standing (skipped when holding Down). */
+export function inWallShroomContact(box, x, y, vy = 0, { holdingDown = false } = {}) {
+  if (!box || holdingDown || Number(vy) < 0) return false;
   const h = Math.min(Number(box.h) || 0, SHROOM_TOUCH_H);
   return inEventBox({ ...box, h }, x, y);
 }

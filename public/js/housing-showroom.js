@@ -6,7 +6,7 @@
  * Open: /play/?showroom=house|street|apartment|bog|treehouse[&as=online]
  */
 
-import { FURNITURE_CATALOG } from './homes-catalog.js?v=4c14cf75';
+import { FURNITURE_CATALOG } from './homes-catalog.js?v=b0793a8f';
 import { SNAPSHOTTERY } from './snaps.js?v=6b6ed85c';
 import { homeShape } from './home-move.js?v=04df41e5';
 import { isSoonFloor, lotName } from './quarter.js?v=ac898876';

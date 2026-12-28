@@ -14,7 +14,7 @@
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
 import { LAB_HOMES } from './model-home.js?v=b78e19cc';
-import { physicsMultipliers } from './location-events.js?v=60aaf6c4';
+import { physicsMultipliers } from './location-events.js?v=51d98b1c';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';
 export const TESTER_LAB_SOURCE_TSID = 'LIFTESTERSLAB01';

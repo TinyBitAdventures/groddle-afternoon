@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { canBeTraded, tradeRefusal } from '../public/js/tradeable.js?v=2e257171';
-import { shopRefuses } from '../public/js/group-hall-social.js?v=4233c345';
+import { shopRefuses } from '../public/js/group-hall-social.js?v=3aab4305';
 import { BUBBLY, KEEPSAKE, POPPERS } from '../public/js/new-ur-party.js?v=7a936cb6';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -50,19 +50,16 @@ describe('the site', { skip: skip && 'needs the site repo and php' }, () => {
     for (const c of [KEEPSAKE, BUBBLY]) assert.equal(economy.items[c], undefined, c);
   });
 
-  it('a full stack of each held before is counted in once, with nothing in the budget', () => {
+  it('does not credit untrusted incoming poppers in LedgerMath::earned (#1953 follow-up: seeded from stored save in Ledger::write)', () => {
     const inv = Object.fromEntries(POPPERS.map((c) => [c, 20]));
     const first = check({ items: {}, currants: 0 }, START, inv, 0);
     for (const c of POPPERS) {
-      assert.equal(count(first.after.items, c), 20, c);
-      assert.ok(first.rows.some((r) => r[0] === 'mark' && r[1] === `seed:${c}` && r[2] === 1), c);
+      assert.equal(count(first.after.items, c), 0, `${c} must not be minted from untrusted PUT`);
+      assert.equal(count(first.reconciled.clamped.items, c), 20, `${c} clamped with 0 budget`);
     }
-    assert.deepEqual(Object.keys(first.reconciled.clamped.items), [], 'none taken back');
-    // The mark is kept: a second pile out of nowhere is not.
-    const marked = { ...START, mark: Object.fromEntries(POPPERS.map((c) => [`seed:${c}`, 1])) };
-    const again = check({ items: { confetti_popper: 20 }, currants: 0 }, marked, { confetti_popper: 40 }, 0);
-    assert.equal(count(again.reconciled.clamped.items, 'confetti_popper'), 20);
-    assert.equal(count(again.after.items, 'confetti_popper'), 20);
+    const ledgerSrc = readFileSync(join(SITE_DIR, 'src', 'Ledger.php'), 'utf8');
+    assert.match(ledgerSrc, /LedgerMath::POPPER_CLASSES/);
+    assert.match(ledgerSrc, /LedgerMath::holdings\(\$prev, \$this->economy\)/);
   });
 
   it('one rolled from its Paper, Sparkly and Element stands with no budget', () => {

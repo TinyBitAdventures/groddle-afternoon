@@ -91,7 +91,7 @@ import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { GROUND_RULE_TEXT } from '../ground-rules.js?v=a1b5e0b3';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=4e3bc4be';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=195c6a4d';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=2cfe14c6';
 import { startHogHaulMp } from './hog-haul-mp-feature.js?v=9c7c1dbe';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=42ba405b';
@@ -112,6 +112,7 @@ import {
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=63d6cd37';
+import { raceAcceptChatLink } from '../chat-game-links.js?v=da4855c4';
 
 const RACE_ICON_DIR = 'assets/sprites/races/';
 /**
@@ -1323,6 +1324,30 @@ function mpChallenge(classTsid, raceId, engine) {
   return true;
 }
 
+function mpAcceptChallenge(engine, from, { fromPrompt = false } = {}) {
+  const id = Number(from) || 0;
+  if (!id || !mpInvites.has(id)) {
+    engine.toast('That race challenge is no longer open.', 2600);
+    return false;
+  }
+  const uid = mpInvites.get(id);
+  mpInvites.delete(id);
+  if (!fromPrompt && uid) engine.removePrompt?.(uid);
+  if (run || starting) {
+    engine.toast('You are already racing!', 2400);
+    return false;
+  }
+  mpAccepting = true;
+  starting = true;
+  if (!mpClient?.send('race_accept', { from: id })) {
+    mpAccepting = false;
+    starting = false;
+    return false;
+  }
+  publish(engine);
+  return true;
+}
+
 function mpAttach(engine) {
   if (mpClient) return mpClient;
   const c = engine.query?.('realtimeClient');
@@ -1342,23 +1367,26 @@ function mpAttach(engine) {
       timeout: Math.max(1, Math.min(60, Number(msg.timeout) || 60)),
       iconButtons: true,
       onChoice: (v) => {
-        mpInvites.delete(from);
-        if (v !== 'accept') return;
-        if (run || starting) {
-          engine.toast('You are already racing!', 2400);
+        if (v !== 'accept') {
+          mpInvites.delete(from);
           return;
         }
-        mpAccepting = true;
-        starting = true;
-        if (!c.send('race_accept', { from })) {
-          mpAccepting = false;
-          starting = false;
-        }
-        publish(engine);
+        mpAcceptChallenge(engine, from, { fromPrompt: true });
       },
       onTimeout: () => mpInvites.delete(from),
     });
     mpInvites.set(from, uid || '');
+    if (!msg.update) {
+      const challenger = String(msg.from?.name || 'Someone');
+      const title = String(msg.title || raceTitle(msg.course) || 'a race');
+      const link = raceAcceptChatLink(from);
+      if (link) {
+        engine.social?.push?.('local', {
+          note: true,
+          text: `${challenger} is looking for a challenger on the quest ${title}. ${link}`,
+        });
+      }
+    }
     mpNote(engine, `challenged:${from}`);
   });
   c.on('msg:race_unchallenged', (msg) => {
@@ -2056,6 +2084,11 @@ export const racesFeature = {
   labelFor(tsid) {
     if (!/^RACE_[0-9A-F]{16}$/.test(String(tsid || ''))) return null;
     return { street: mp?.street === tsid ? RACES[mp.course]?.title || 'A race' : 'A race', hub: '', hubId: 'scene' };
+  },
+
+  /** Local Chat `Accept?` link (chat-game-links-feature): accept an open race challenge by challenger id. */
+  acceptRaceChallenge(fromId, engine) {
+    return mpAcceptChallenge(engine, fromId);
   },
 
   /** QA / tests. */

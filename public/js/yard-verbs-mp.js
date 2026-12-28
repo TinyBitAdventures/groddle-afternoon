@@ -40,21 +40,21 @@
 import { homeRoomKey, homeRoomNo, placeName, readPlaceName } from './home-rooms.js?v=f1178dbc';
 import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=42b72604';
 import { withArticle } from './words.js?v=274023af';
-import { createAnimalState } from './animals.js?v=c6904d71';
+import { createAnimalState } from './animals.js?v=8e78ec82';
 import { ANIMAL_LIFE_COST, ensureAnimalLife } from './animal-husbandry.js?v=d79cdc0a';
 import { petPiggy } from './animal-mood.js?v=c8cc8797';
-import { trantFruitCycle } from './trant-care.js?v=f55d7f0f';
+import { trantFruitCycle } from './trant-care.js?v=8efc5a48';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=b9577da7';
-import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=8bd71c3d';
-import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=addd15f3';
+import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=c4d36972';
+import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=b88eef1d';
 import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from './game-day.js?v=5aefb3ca';
 import { SING_TO, singUsesToday } from './animal-flattery.js?v=00eec4db';
-import { isNodeId, isRockId } from './yard-stock-mp.js?v=100e478b';
+import { isNodeId, isRockId } from './yard-stock-mp.js?v=25984e0c';
 import { STICK_ANIMAL } from './yard-wander.js?v=ce240f63';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=5b374f22';
-import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=8036330e';
-import { HOME_LIMITS } from './homes-catalog.js?v=4c14cf75';
+import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=48bdaa98';
+import { HOME_LIMITS } from './homes-catalog.js?v=b0793a8f';
 
 export const YARD_VERBS_MP_ID = 'yard-verbs-mp';
 /** js/features/homes-feature.js HOME_STREET_TSID: where an owner's save keeps the home street. */

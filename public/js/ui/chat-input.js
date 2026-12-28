@@ -30,7 +30,7 @@
  * heldAtFocus, editKey) are tested in tests/chat-input.test.js.
  */
 
-import { plainGameLinks } from '../chat-game-links.js?v=de87fe7b';
+import { plainGameLinks } from '../chat-game-links.js?v=da4855c4';
 
 export const MAX_ROWS = 5;
 /**

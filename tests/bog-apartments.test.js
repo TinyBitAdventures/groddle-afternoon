@@ -33,7 +33,7 @@ import { APARTMENT_TOWER_LOOKS, towerLook } from '../public/js/apartment-tower-l
 import { blockMapStreet, offMapStreet } from '../public/js/map-graph.js?v=451a4da4';
 import { DOOR_PLATES, doorPlateDigits } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
-import { furnishingsFor } from '../public/js/old-house-storage.js?v=f7a6e627';
+import { furnishingsFor } from '../public/js/old-house-storage.js?v=650cadb0';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
