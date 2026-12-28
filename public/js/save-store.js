@@ -288,6 +288,7 @@ export function createSaveSync({
   onLag = () => {},
   onVersion = () => {},
   onError = () => {},
+  requirePlayerState = false,
   compress = true,
   writeTimeoutMs = SAVE_WRITE_TIMEOUT_MS,
   slowAfterMs = SAVE_SLOW_AFTER_MS,
@@ -332,6 +333,13 @@ export function createSaveSync({
   let consecutiveTimeouts = 0;
   const playing = characterId(character);
   const blocked = () => SAVE_STOPPED.includes(state) || yielding || reloading;
+  /** Never write a brand-new version=0 save before playerState exists (prevents empty location-only stub lockouts). */
+  const missingInitialPlayerState = () => {
+    if (!requirePlayerState || current.version !== 0) return false;
+    const p = payload();
+    const ps = p?.entries?.playerState;
+    return typeof ps !== 'string' || !ps.trim();
+  };
   const setState = (next, detail = {}) => {
     if (next === state && !detail.force) return;
     state = next;
@@ -530,7 +538,7 @@ export function createSaveSync({
         if (typeof beforeFlush === 'function') {
           try { beforeFlush(); } catch { /* the store writes what it has */ }
         }
-        if (dirty) {
+        if (dirty && !missingInitialPlayerState()) {
           // The page is going away mid-write: always leave the newest copy in the tab handoff so a
           // reload delivers it, and send at most one bounded keepalive copy beside the slow write
           // when it fits under KEEPALIVE_LIMIT (never stack duplicate non-keepalive uploads on top of
@@ -565,6 +573,7 @@ export function createSaveSync({
       try { beforeFlush(); } catch { /* the store writes what it has */ }
     }
     if (!dirty && !takingOver) return Promise.resolve(state);
+    if (missingInitialPlayerState()) return Promise.resolve(state);
     clear();
     dirty = false;
     firstDirtyAt = 0;
@@ -911,6 +920,7 @@ export function createMultiplayerSaveStore(opts = {}) {
     confirmedAt: typeof boot.updatedAt === 'string' ? boot.updatedAt : null,
     payload: () => ({ kind: MULTIPLAYER_SAVE_KIND, format: SAVE_FORMAT, ...(build ? { build } : {}), entries: Object.fromEntries(entries) }),
     beforeFlush: settle,
+    requirePlayerState: true,
     fetch: opts.fetch ?? scope?.fetch?.bind(scope),
     timers,
     now: opts.now,
