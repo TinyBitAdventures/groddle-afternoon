@@ -61,6 +61,8 @@ export const PARTY_SPAWNER_INTERVAL_MS = 10 * 1000;
 export const PARTY_KEY_SPAWNER_INTERVAL_MS = 60 * 1000;
 
 export const PARTY_TEXT = Object.freeze({
+  /** Ours (#1963). */
+  rejoinFrom: 'The party goes on. You can go back in from Party chat.',
   activateTooltip: 'Start party. GOOD NEWS: permit requirements temporarily lifted for parties',
   alreadyGoing: 'Your party already has a Party Space going.',
   instructionsTitle: 'PARTY SPACE ASSEMBLY INSTRUCTIONS',

@@ -66,7 +66,7 @@
  */
 
 import { HOME_LIMITS } from './homes-catalog.js?v=4c14cf75';
-import { floorRestY, moveFurniture, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior, expandInterior, recordExpansionPaid, wallSlots } from './home-decor.js?v=2d828121';
+import { floorRestY, moveFurniture, normalizeHomeDecorState, quoteInteriorUnexpand, unexpandInterior, expandInterior, recordExpansionPaid, wallSlots } from './home-decor.js?v=b6359856';
 import { FLOOR_PRICE_GLITCH, FLOOR_PRICE_PLANKS, floorBuildCost, floorPrices, wallExpandItems } from './home-costs.js?v=e005f10d';
 
 export { FLOOR_PRICE_GLITCH, FLOOR_PRICE_PLANKS, floorBuildCost, wallExpandItems };
@@ -139,6 +139,9 @@ export function nextFloorCost(fs, ground) {
 }
 
 export const DOOR_TEXT = Object.freeze({
+  /** Ours: said before one is carried to a home it does nothing in (apartments, treehouses and model homes are as big as they get). */
+  fullSize: 'A Door adds a floor to your house. This home is already its full size.',
+  tip: 'It adds a floor to your house, up to three floors',
   cantPickUp: "You can't pick up placed doors.",
   createLabel: 'Add a floor',
   createTooltip: 'Add a floor',

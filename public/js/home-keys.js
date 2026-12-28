@@ -79,8 +79,10 @@ export function homeName(keys, place) {
   const address = homeAddress((keys?.homes || []).find((h) => h.place === keyPlace(place)));
   if (address) return { label: address, sub: KIND[at.kind] };
   if (at.kind === 'house') return { label: HOME_KEYS_TEXT.yourHouse, sub: '' };
-  const nth = at.room - HOME_KINDS[at.kind].firstRoom;
-  return { label: nth ? `${KIND[at.kind]} ${nth + 1}` : KIND[at.kind], sub: '' };
+  // Numbered as you hold them, not by the room the site keeps them in: your only apartment is no "Apartment 2" (flask, 2026-12-27).
+  const held = (keys?.homes || []).map((h) => homeAt(h.place)).filter((h) => h?.kind === at.kind).map((h) => h.room).sort((a, b) => a - b);
+  const nth = held.includes(at.room) ? held.indexOf(at.room) : at.room - HOME_KINDS[at.kind].firstRoom;
+  return { label: nth || held.length > 1 ? `${KIND[at.kind]} ${nth + 1}` : KIND[at.kind], sub: '' };
 }
 
 /** One of your homes inside a sentence: "your apartment at 240 Gregarious Towers", "your house". PURE. */

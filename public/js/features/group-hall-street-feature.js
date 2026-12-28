@@ -47,16 +47,16 @@
  */
 
 import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallOwnerOf, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=bd836a40';
+import { HALL_ROOM_LABEL, hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=bd836a40';
 import { hallFeatures, hallStreetName, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=69600f67';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=9b07249f';
-import { libraryJob } from '../group-hall-library.js?v=dd11f419';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=d67506f3';
+import { libraryJob } from '../group-hall-library.js?v=cc4b8e1b';
 import { hallHutAsHall, hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=39c307d6';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=39c307d6';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=27d95a6f';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=3429995f';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -367,6 +367,15 @@ export const groupHallStreetFeature = {
     planned = { tsid: street.tsid, level };
     // Stage 2A: the group's shrine to its Giant (features/group-hall-shrine-feature.js), once it has one.
     return hallStreetEcology(street.tsid, hallUpgradeCounts(level), engine?.query?.('hallShrinePlace', job, street, engine) || null);
+  },
+
+  /** The hall's street and its machine room by name where others are listed, as the Library is (group-hall-social-feature.js). */
+  labelFor(tsid, engine) {
+    const street = hallStreetJob(tsid);
+    const job = street || hallRoomJob(tsid);
+    if (!job) return null;
+    const hall = hallLabel(groupName(engine, job) || engine?.query?.('hallOpenName', job) || '');
+    return { street: street ? hall : `${hall}: ${HALL_ROOM_LABEL}`, hub: HALL_STREET_JOBS[job]?.hubName || '', hubId: HALL_STREET_JOBS[job]?.hubId || '' };
   },
 
   /** The hall's name from its group (the server's row); "A Group Hall" until it is known. */

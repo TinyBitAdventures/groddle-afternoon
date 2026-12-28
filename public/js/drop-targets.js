@@ -233,14 +233,22 @@ export function endTouchLifts() {
   return n;
 }
 
+/** An iPad (it says MacIntel, with touch) or an iPhone. PURE. */
+export const iPadLike = (nav) => /iPhone|iPad|iPod/.test(String(nav?.userAgent || '')) || (nav?.platform === 'MacIntel' && Number(nav?.maxTouchPoints) > 1);
+
 /**
  * Touch (report 37): a stack held still for a moment lifts, follows the finger and drops where it
  * is let go, as a mouse drag does; a finger that moves first scrolls as before. `box` holds the
  * slots; `selector` finds the slot under the finger; `stackOf(slot)` is the stack (null: it does not
  * lift); `onLift(slot)` and `onEnd(slot, lifted)` let the source dress the slot. Returns an uninstall.
  */
-export function touchLift(box, { selector, stackOf, onLift, onEnd, holdMs = 350, doc = globalThis.document } = {}) {
+export function touchLift(box, { selector, stackOf, onLift, onEnd, holdMs = 350, doc = globalThis.document, nav = globalThis.navigator } = {}) {
   if (!box || !doc) return () => {};
+  /**
+   * An iPad's mouse or trackpad (2026-12-27): Safari there starts the browser's own drag only after a long press, if at
+   * all, so a plain press and pull carried nothing. The same lift does it, with no hold: the first few px pick it up.
+   */
+  const padMouse = (event) => event.pointerType === 'mouse' && iPadLike(nav);
   let touch = null;
   /** #1014: when a finger last came down on the box (a native drag soon after is that finger's). */
   let fingerAt = -Infinity;
@@ -257,16 +265,17 @@ export function touchLift(box, { selector, stackOf, onLift, onEnd, holdMs = 350,
   lifts.add(lift);
   const atPoint = (x, y) => dropPoint(doc, x, y, doc.elementFromPoint?.(x, y) || null);
   const down = (event) => {
-    if (event.pointerType !== 'touch') return;
+    const mouse = padMouse(event);
+    if (event.pointerType !== 'touch' && !(mouse && event.button === 0 && !event.ctrlKey)) return;
     fingerAt = Date.now();
     // #1014: a lift whose finger never came up (its pointerup taken by the browser's own drag) no longer
     // holds every later touch: a new finger ends it first, ghost and drag with it (Cursor.as startDragWith).
     if (touch) end();
     const slot = event.target?.closest?.(selector);
     if (!slot || !box.contains(slot)) return;
-    const t = { slot, id: event.pointerId, x: event.clientX, y: event.clientY, on: false, ghost: null };
+    const t = { slot, id: event.pointerId, x: event.clientX, y: event.clientY, on: false, ghost: null, mouse };
     touch = t;
-    t.timer = setTimeout(() => {
+    const raise = () => {
       if (touch !== t) return;
       const stack = stackOf(slot);
       // #1014: the browser's own drag took the finger: no lift.
@@ -286,10 +295,18 @@ export function touchLift(box, { selector, stackOf, onLift, onEnd, holdMs = 350,
         doc.body.appendChild(ghost);
         t.ghost = ghost;
       }
-    }, holdMs);
+    };
+    if (mouse) t.raise = raise; else t.timer = setTimeout(raise, holdMs);
   };
   const move = (event) => {
     if (!touch || event.pointerId !== touch.id) return;
+    if (!touch.on && touch.mouse) {
+      if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < 5) return;
+      // A finger's moves come to the slot it pressed; a mouse's go where it is, so the box holds on to them.
+      try { box.setPointerCapture?.(event.pointerId); } catch { /* let go already */ }
+      touch.raise();
+      if (!touch?.on) return;
+    }
     if (!touch.on) {
       if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) > 10) end();
       return;

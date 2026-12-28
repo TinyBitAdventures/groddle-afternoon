@@ -57,7 +57,10 @@ export function arrangeMapCards(panel) {
   card.querySelectorAll(':scope > .map-extras').forEach((el) => el.remove());
   const extras = [...card.children].filter((el) =>
     (el.classList.contains('map-home-card') || el.classList.contains('map-feature-card')) &&
-    !el.matches('[data-map-route], .nx-map-card'));
+    !el.matches('[data-map-route], .nx-map-card, [data-party-card]'));
+  // #1963: a live Party Space's card stands over the map in the open, not folded under Shortcuts: its clock is running.
+  const party = card.querySelector(':scope > [data-party-card]');
+  if (party) card.insertBefore(party, canvas);
   const route = card.querySelector(':scope > [data-map-route]');
   const bar = document.createElement('div');
   bar.className = 'map-bar';

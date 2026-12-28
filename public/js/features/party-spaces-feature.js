@@ -88,13 +88,13 @@ import {
   stackAvailable,
   startParty,
   teleporterPhase,
-} from '../party-spaces.js?v=a08bb63c';
+} from '../party-spaces.js?v=5f8caef1';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { readVisitScene } from '../neighbours-mp.js?v=22e3139c';
+import { readVisitScene } from '../neighbours-mp.js?v=ca7a5319';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=1e436398';
+import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=2c591c6b';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -271,9 +271,14 @@ function buildChrome(engine) {
     <img alt="" data-party-icon />
     <b data-party-name></b>
     <span data-party-clock title="${PARTY_LEFT_TEXT.tip}"></span>
-    <button type="button" data-party-leave>Leave party</button>`);
+    <button type="button" data-party-leave>Leave Party Space</button>`);
   host.appendChild(bar);
-  bar.querySelector('[data-party-leave]').addEventListener('click', () => leaveParty(engine));
+  bar.querySelector('[data-party-leave]').addEventListener('click', () => {
+    // #1963: the party goes on without you, and Party chat takes you back while it lasts.
+    const on = partyAlive(party());
+    leaveParty(engine);
+    if (on) engine.toast?.(PARTY_TEXT.rejoinFrom, 4200);
+  });
   hud = { bar };
 }
 
@@ -361,6 +366,19 @@ function closeModal(engine) {
   modal.kind = '';
   modal.cancel = null;
   engine?.setData('partyModal', 'closed');
+}
+
+/** The way into your party's space from outside it: { label, line, off (why not, or '') }, or null inside or with none. */
+function wayIn(engine) {
+  const p = party();
+  if (!p || !space() || !partyAlive(p) || insideLiveParty(engine)) return null;
+  const open = Boolean(p.teleporter && teleporterPhase(p.teleporter) !== 'gone');
+  return {
+    open,
+    label: open ? 'Teleporter open' : 'Join Party Space',
+    line: open ? 'your teleporter is open' : `a teleporter costs ${rejoinCost(engine)} energy`,
+    off: open ? 'Your party teleporter is open: step into it.' : teleporterSpot(engine) ? '' : "You can't make a party teleporter from here.",
+  };
 }
 
 function buildMapCard(engine) {
@@ -1678,6 +1696,21 @@ export const partySpacesFeature = {
     if (!p || !space() || !partyAlive(p, now)) return null;
     const ms = partyRemainingMs(p, now);
     return { label: space().label, ms, line: partySpaceLeftLine(space().label, ms) };
+  },
+
+  /** #1963: Party chat's way back into the space (features/party-feature.js), as the map's card has it. */
+  partySpaceWayIn(engine) {
+    return wayIn(engine);
+  },
+
+  partySpaceJoin(engine) {
+    const way = wayIn(engine);
+    if (!way) return false;
+    if (way.off) {
+      engine.toast?.(way.off, 3600);
+      return false;
+    }
+    return rejoin(engine) !== false;
   },
 
   mapCards(engine) {

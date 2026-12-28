@@ -50,9 +50,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=2d828121';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=b6359856';
 import { copyNote } from '../copy-picks.js?v=d5424868';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=a607dfc5';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=51d2b2c3';
 import { pieceLabel } from '../furniture-upgrades.js?v=127cbab7';
 import { animateStyleImg } from '../furniture-anim-img.js?v=d8734b79';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
@@ -62,8 +62,8 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, 
 import { draggedStack, takeDragged } from '../drag-stack.js?v=97a79c89';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d900b5cc';
 import { placeName } from '../home-rooms.js?v=f1178dbc';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=22e3139c';
-import { homesFeature } from './homes-feature.js?v=28f2e88b';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=ca7a5319';
+import { homesFeature } from './homes-feature.js?v=c663e27f';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import {
   SDB_PRICE_MAX,
@@ -102,7 +102,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=b37877d3';
+} from '../home-storage.js?v=b5f09105';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -114,7 +114,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=bdab44fc';
+} from '../old-house-storage.js?v=f7a6e627';
 import {
   closeStorageWindow,
   openCabinetWindow,
@@ -125,7 +125,7 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=522a06cf';
+} from '../ui/storage-windows.js?v=3b8650fe';
 import { sdbHoverLabel } from '../enter-chooser.js?v=c82f2d87';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
@@ -1789,6 +1789,11 @@ export const homeStorageFeature = {
     if (win?.kind === 'trophycase' && win.uid === row.id) win.handle.update({ display: normalizeCaseTrophies(row.classTsid, row.trophies), stored: privateTrophies(ownState().decor) });
     publish(engine);
     return res;
+  },
+
+  /** Decorate's Arrange trophies (homes-feature furniturePop): the case's own window, as its Open shows it. */
+  homeCaseOpen(uid, engine) {
+    return openTrophyCase(engine, uid);
   },
 
   verbsFor(target, engine) {

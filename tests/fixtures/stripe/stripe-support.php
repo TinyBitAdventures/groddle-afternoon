@@ -632,6 +632,13 @@ try {
     $out['modes']['chooserTest'] = $page(0, Method::Get, DonatePages::BASE);
     $out['modes']['removeLiveAfter'] = $admin(Method::Delete, '/keys', null, ['mode' => 'live']);
     $out['modes']['testKeysKept'] = StripeKeys::fromSite($site)->ready('test');
+    // The Contribute page's own count (Austin 2026-12-27): people who give every month now, one person once, never a Checkout left open or a stopped one.
+    $db->execute('DELETE FROM ' . $db->table(Supports::TABLE));
+    foreach ([['month', 500, 'active', 'cus_a', 1, 1], ['month', 300, 'active', 'cus_a', 1, 2], ['month', 1000, 'past_due', 'cus_b', 1, 3], ['month', 700, 'open', 'cus_c', 1, 0], ['month', 900, 'canceled', 'cus_d', 1, 4], ['once', 5000, 'paid', 'cus_e', 1, 1], ['month', 2500, 'active', 'cus_t', 0, 1]] as [$kind, $cents, $status, $who, $live, $paid]) {
+        $db->execute('INSERT INTO ' . $db->table(Supports::TABLE) . ' (kind, cents, status, customer_id, livemode, payments, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())', [$kind, $cents, $status, $who, $live, $paid]);
+    }
+    $admin(Method::Put, '/mode', ['mode' => 'live']);
+    $out['monthlyNow'] = ['test' => (new Supports($db, $site, $http))->counts(false), 'count' => (new Supports($db, $site, $http))->monthly()];
     $out['network'] = array_values(array_unique(array_map(static fn (Outbound $o): string => (string) parse_url($o->url, PHP_URL_HOST), $fake->sent())));
 } finally {
     $root2 = connect($host, $user, $pass);

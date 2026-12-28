@@ -71,6 +71,12 @@ const STYLE = `
 .party-box button:disabled { cursor: default; opacity: 0.55; }
 .party-roster { list-style: none; margin: 0.3rem 0 0; padding: 0; }
 .party-roster li { display: flex; gap: var(--sp-3); align-items: baseline; margin: var(--sp-1) 0; }
+.party-box .party-roster .party-who.party-who { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
+.party-join-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); margin: var(--sp-3) 0 0; }
+.party-join-row[hidden] { display: none; }
+.party-box .party-join-row .party-join.party-join { border: 0; border-radius: var(--radius-pill); padding: var(--sp-3) var(--sp-6); font-weight: 800; cursor: pointer; color: var(--on-violet, #fff); background: var(--c-violet-50); }
+.party-box .party-join-row .party-join[aria-disabled="true"] { opacity: .55; }
+.party-join-line { color: var(--text-muted); }
 .party-roster li .party-where { color: var(--c-lime-51); }
 .party-roster li[data-online="false"] { color: var(--text-subtle); }
 .party-roster li .party-lead { color: var(--c-gold-57); font-size: var(--fs-2xs); }
@@ -131,12 +137,20 @@ function createSession(engine, client) {
   // G806: the Party Space's time left, while the party has one (features/party-spaces-feature.js partySpaceLeft).
   const spaceLine = el('p', { class: 'party-space-left', 'data-party-space-left': '', hidden: true });
   let spaceText = '';
+  let joinText = '';
   let spaceAt = 0;
+  // #1963: the way back into the space stands here while there is one and you are outside it (inc_party.js 505, the
+  // prompt that opens a teleporter; Glitch asked it once and had no button for later).
+  const joinBtn = el('button', { type: 'button', class: 'party-join', 'data-party-join': '', hidden: true });
+  const joinLine = el('span', { class: 'party-join-line' });
+  const joinRow = el('p', { class: 'party-join-row', hidden: true });
+  joinRow.append(joinBtn, joinLine);
+  joinBtn.addEventListener('click', () => { engine.query?.('partySpaceJoin', engine); renderSpaceLeft(); });
   const roster = el('ul', { class: 'party-roster', 'data-party-roster': '' });
   const inviteRow = el('div', { class: 'party-invites', 'data-party-invites': '' });
   const logList = el('ol', { class: 'party-log', 'aria-live': 'polite', 'data-party-log': '' });
   const hint = el('p', { class: 'party-hint' }, 'Type /p and a message to talk to your party.');
-  box.append(head, spaceLine, roster, inviteRow, logList, hint);
+  box.append(head, spaceLine, joinRow, roster, inviteRow, logList, hint);
   const social = engine.social || null;
   if (social) {
     // The drawer's Party chat holds the box (shown whenever the tab is): no pill.
@@ -176,7 +190,15 @@ function createSession(engine, client) {
     count.textContent = party ? partiersLine(party, me()) : 'Not in a party.';
     roster.replaceChildren(...(party?.members || []).map((m) => {
       const li = el('li', { 'data-party-member': String(m.id), 'data-online': String(m.online) });
-      li.append(el('b', {}, m.id === me() ? `${m.name} (you)` : m.name));
+      // #1963: a name opens that player's menu, as in the buddy list (Summon, Follow, Invite and the rest).
+      if (m.id === me() || !engine.openPlayerMenu) li.append(el('b', {}, m.id === me() ? `${m.name} (you)` : m.name));
+      else {
+        const who = el('button', { type: 'button', class: 'party-who', 'data-party-who': String(m.id), 'aria-haspopup': 'menu' }, m.name);
+        const open = (e, keys) => { e.preventDefault(); engine.openPlayerMenu({ id: m.id, name: m.name, at: keys ? null : { x: e.clientX, y: e.clientY }, keys, anchor: who, opener: who, findOpener: () => roster.querySelector(`[data-party-who="${m.id}"]`), layer: 'screen' }); };
+        who.addEventListener('click', (e) => open(e, e.detail === 0));
+        who.addEventListener('contextmenu', (e) => open(e, false));
+        li.append(who);
+      }
       if (m.leader) li.append(el('span', { class: 'party-lead' }, 'leader'));
       li.append(el('span', { class: 'party-where' }, memberWhere(m, (t) => streetLabel(engine, t))));
       return li;
@@ -207,6 +229,17 @@ function createSession(engine, client) {
 
   /** G806: "Party Space: Toxic Moon · 23:14 left" under the head, redrawn only when the words change. */
   function renderSpaceLeft() {
+    const way = party ? engine.query?.('partySpaceWayIn', engine) : null;
+    const now = way ? `${way.label}|${way.line}|${way.off}` : '';
+    if (now !== joinText) {
+      joinText = now;
+      joinRow.hidden = !way;
+      joinBtn.hidden = !way;
+      joinBtn.textContent = way?.label || '';
+      joinBtn.setAttribute('aria-disabled', String(Boolean(way?.off)));
+      joinBtn.title = way?.off || '';
+      joinLine.textContent = way?.line || '';
+    }
     const left = party ? engine.query?.('partySpaceLeft', Date.now()) : null;
     const text = left?.line || '';
     if (text === spaceText) return;

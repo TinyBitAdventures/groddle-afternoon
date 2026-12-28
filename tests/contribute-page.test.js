@@ -191,14 +191,26 @@ describe('the site draws the ledger and the shrine (groddle-afternoon-site src/C
     }
   });
 
+  it('the first supporter, and support that covers it all, have words of their own', { skip: skipPhp }, () => {
+    const out = runPhp(data, "echo Contribute::tiles(['people' => 0, 'cents' => 0], 12600, 1000), '\n---\n', Contribute::tiles(['people' => 30, 'cents' => 15000], 12600, 0);").split('---');
+    assert.match(out[0], /You could be the first/);
+    assert.match(out[0], /aria-valuenow="0"><\/div>/);
+    assert.match(out[0], /a month, and \$10 a year/);
+    assert.match(out[1], /Monthly support covers what the game costs each month\. Thank you!/);
+    assert.match(out[1], /width:100%/);
+  });
+
   it('draws the ledger for a fixed day: totals, each cost, nothing in yet, then the first gift', { skip: skipPhp }, () => {
     // Nothing in: the ledger as it stood before its first gift.
-    const html = runPhp({ ...data, in: [] }, `echo Contribute::ledger($d, '2027-03-15', 'Updated automatically each month. Money in is added by hand when it arrives.');`);
+    const html = runPhp({ ...data, in: [] }, `echo Contribute::ledger($d, '2027-03-15', 'Updated automatically each month. Money in is added by hand when it arrives.', ['people' => 4, 'cents' => 2000]);`);
     const num = (label) => html.match(new RegExp(`<p class="tile-label">${label}</p><div class="tile-num">([^<]+)</div>`))?.[1];
-    assert.equal(num('Money in, all time'), '$0');
-    assert.equal(num('Money out, all time'), '$590');
-    assert.equal(num('Difference'), '\u2212$590');
-    assert.equal(num('Months counted'), '5');
+    // Austin 2026-12-27: it opens with who gives every month and what that comes to, never with what is left over.
+    assert.equal(num('Monthly supporters'), '4');
+    assert.equal(num('Monthly support'), '$20');
+    assert.equal(num('What it costs'), '$126');
+    assert.match(html, /Monthly support covers \$20 of the \$126 the game costs each month\./);
+    assert.match(html, /role="meter"[^>]*aria-valuenow="15"><span style="width:15%">/);
+    assert.doesNotMatch(html, /Difference|More in than out|More out than in|all time<\/p>|Months counted/);
     // Each cost's name opens on its charges, without a script: one line a charge, then their total.
     assert.match(html, /<th scope="row"><details class="ct-hist"><summary><span class="ct-name">Domain \(groddleafternoon\.com\)<\/span><span class="ct-every">Every year, on 1 November<\/span><\/summary><div class="ct-hist-body"><ul class="ct-charges" aria-label="Charges for Domain \(groddleafternoon\.com\)"><li><time datetime="2026-11-01">Nov 2026<\/time> <span class="ct-num">\$10<\/span><\/li><\/ul><p class="ct-hist-total">Total so far <span class="ct-num">\$10<\/span><\/p><\/div><\/details><\/th><td class="ct-when">Every year, on 1 November<\/td><td class="ct-num ct-each">\$10<\/td><td class="ct-num ct-times">1<\/td><td class="ct-num">\$10<\/td>/);
     const aiLines = ['Nov 2026', '$50', 'Dec 2026', '$100', 'Jan 2027', '$100', 'Feb 2027', '$100', 'Mar 2027', '$100'];
@@ -218,10 +230,11 @@ describe('the site draws the ledger and the shrine (groddle-afternoon-site src/C
     assert.match(html, /As of 15 March 2027\. Updated automatically each month\. Money in is added by hand when it arrives\./);
     const real = runPhp(data, `echo Contribute::ledger($d, '2026-11-14', '');`);
     assert.match(real, /<td class="ct-date"><time datetime="2026-11-14">14 Nov 2026<\/time><\/td><td>GitHub Sponsors<\/td><td class="ct-num">\$5<\/td>/);
-    assert.match(real, /<p class="tile-label">Money in, all time<\/p><div class="tile-num">\$5<\/div><p class="tile-note">From 1 payment<\/p>/);
+    assert.match(real, /<tfoot><tr><th scope="row" colspan="2">Money in<\/th><td class="ct-num">\$5<\/td>/, 'what came in stays, in its own table');
+    assert.doesNotMatch(real, /Monthly supporters|ct-cover/, 'the count cannot be read: no number is made up');
     const gifts = runPhp(EDGES, `echo Contribute::ledger($d, '2026-03-10', '');`);
     assert.match(gifts, /<td class="ct-date"><time datetime="2026-03-10">10 Mar 2026<\/time><\/td><td>GitHub Sponsors<\/td><td class="ct-num">\$25\.50<\/td>/);
-    assert.match(gifts, /<p class="tile-label">Money in, all time<\/p><div class="tile-num">\$30\.50<\/div><p class="tile-note">From 2 payments<\/p>/);
+    assert.match(gifts, /<tfoot><tr><th scope="row" colspan="2">Money in<\/th><td class="ct-num">\$30\.50<\/td>/);
     const edgeGiftsBody = gifts.match(/<table class="ct-table ct-gifts"[^>]*>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1] || '';
     const edgeGiftDates = [...edgeGiftsBody.matchAll(/datetime="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(edgeGiftDates.length, 2);

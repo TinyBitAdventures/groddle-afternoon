@@ -63,24 +63,24 @@ import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=7c8e1d0e';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
-import { hallDoorsOf } from '../door-gnome.js?v=4bfe9961';
+import { hallDoorsOf } from '../door-gnome.js?v=ed52ffa7';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=1bb4ad44';
 import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=42b72604';
 import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=f1178dbc';
-import { doorAccessVerb } from '../door-access.js?v=e7905e70';
+import { doorAccessVerb } from '../door-access.js?v=d869a09a';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=5d9c4365';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=389e2c38';
 import { dressDeco, dressHouse } from '../home-front.js?v=7cabaf5d';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=28f2e88b';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=c663e27f';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=024168ce';
 import { homeStreetLayout } from '../home-cultivation.js?v=f1f2db5d';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=bdab44fc';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=f7a6e627';
 import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=4bdacb64';
 import { aptPieceUrl } from '../apartment-style.js?v=6ccc40d5';
 import { wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
@@ -161,7 +161,7 @@ import { towerApi } from './home-tower-feature.js?v=ec4bae07';
 import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=0d3aa9ee';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=84e7b944';
 import { homeSaleDialog } from '../home-sale.js?v=57641b32';
-import { buybackLine } from '../home-buyback.js?v=17d6fd19';
+import { buybackLine } from '../home-buyback.js?v=f0263de8';
 import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=04df41e5';
 
 export const QUARTER_FEATURE_ID = 'quarter';
@@ -1163,13 +1163,13 @@ function hallGnomes(engine) {
   return { street, mine: myLotsOnBlock(lots, me), others };
 }
 
-/** The apartments you hold ({ street, lot }), or null while the site has not said. */
+/** The homes you hold whose door may have a gnome by it, apartments and treehouses ({ street, lot }), or null while the site has not said. */
 function apartmentsHeld(engine) {
   if (multiplayer(engine) && !heldKnown) {
     askHeld(engine);
     return null;
   }
-  return holdingsOfKind(engine, 'apartment').map((h) => ({ street: h.street, lot: h.lot }));
+  return ['apartment', 'treehouse'].flatMap((kind) => holdingsOfKind(engine, kind)).map((h) => ({ street: h.street, lot: h.lot }));
 }
 
 /** Your gnome by a door here changed: once the site has the save, everyone in the hallway reads its doors again. */
@@ -1181,7 +1181,7 @@ function tellHall(engine) {
     gnomeTold = null;
     // engine.gnomeSaveStore: a test's store, never set by the game.
     const ok = await savedThrough(engine.gnomeSaveStore || saveStore).catch(() => false);
-    if (ok && onBlock(engine)) online?.client?.emote?.(QUARTER_LOT_WORD);
+    if (ok && (onBlock(engine) || isTreehouseBlock(engine.street?.tsid))) online?.client?.emote?.(QUARTER_LOT_WORD);
   }, GNOME_TELL_MS);
 }
 

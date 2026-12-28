@@ -12642,6 +12642,8 @@ button.social-buddy-what { margin: 0; padding: 0; border: 0; background: none; c
 /* What features hand the drawer for a tab's head: the party's roster, a channel's buttons, the emotes */
 .social-view-head .party-box { margin: 0; padding: 0; background: none; box-shadow: none; font: inherit; }
 .social-view-head .party-log, .social-view-head .party-hint { display: none; }
+/* #1963: with a Party Space open the way back in stands over the names, so the head may take more of the chat. */
+.social-view-head:has(.party-join-row:not([hidden])) { max-height: 60%; }
 .social-view-head .party-box button, .social-view-head .mp-emotes button, .social-chan-head button {
   min-height: 28px;
   padding: 0 var(--sp-5);

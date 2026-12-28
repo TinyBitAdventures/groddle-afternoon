@@ -1616,7 +1616,8 @@ export function mountSocialDrawer({
     const buddies = on ? on.length : null;
     const parts = [];
     if (buddies !== null) parts.push(`${buddies} ${buddies === 1 ? 'buddy' : 'buddies'} online`);
-    parts.push(`${here} here`);
+    // You are here too: the list this opens says "People here (11)" with you in it (js/whos-here.js).
+    parts.push(`${here + 1} here`);
     // Who's around (features/presence-mp-feature.js): everyone online you would see on the website's panel.
     if (onlineCount !== null) parts.push(`${onlineCount} online`);
     return { buddies, here, names, label: parts.join(' · '), title: parts.join(', ') };

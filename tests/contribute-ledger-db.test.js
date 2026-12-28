@@ -73,7 +73,7 @@ describe('the ledger tables, routes and console tab are declared (minn.json, Ext
   it('every route is administrators only (manage_options) and registered', () => {
     const src = site('src/AdminContribute.php');
     const routes = [...src.matchAll(/#\[Route\(Method::(\w+), self::BASE( \. '[^']+')?, policy: new Policy\(Access::Cap, self::ADMIN\)\)\]/g)].map((m) => `${m[1]} ${m[2] ? m[2].slice(4, -1) : ''}`);
-    assert.deepEqual(routes, ['Get ', 'Post /import', 'Post /gifts', 'Put /gifts/{id:\\d+}', 'Delete /gifts/{id:\\d+}', 'Post /costs', 'Post /costs/{id:\\d+}/price', 'Post /costs/{id:\\d+}/end']);
+    assert.deepEqual(routes, ['Get ', 'Post /import', 'Post /gifts', 'Put /gifts/{id:\\d+}', 'Delete /gifts/{id:\\d+}', 'Post /costs', 'Post /costs/{id:\\d+}/price', 'Post /costs/{id:\\d+}/end', 'Put /monthly']);
     assert.equal((src.match(/#\[Route\(/g) || []).length, routes.length, 'no route without the capability');
     assert.match(src, /private const ADMIN = 'manage_options';/);
     assert.match(src, /private const BASE = '\/groddle\/v1\/admin\/contribute';/);
@@ -209,7 +209,7 @@ describe('the ledger on a throwaway database (ContributeLedger, AdminContribute,
     assert.match(r.page, /Every month, on the 1st, until /, 'the server runs until its end');
     assert.match(r.page, /Every month, on the 1st, from /, 'backups start next month');
     assert.match(r.pageLater, /Every month, on the 1st; ended /);
-    assert.match(r.pageLater, /<p class="tile-label">Money out, all time<\/p>/);
+    assert.match(r.pageLater, /<p class="tile-label">What it costs<\/p><div class="tile-num">\$131<\/div>/);
   });
 
   it('each change is one line in the activity log (kind contribute, player 0, the administrator)', () => {

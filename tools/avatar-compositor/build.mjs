@@ -41,6 +41,7 @@ import { buildRig, flattenPart, morphOfShapeId, nodeContent, shapeIds } from './
 import { mergeContainers, readAvatarFla, validateAgainstSwf } from './xfl.mjs';
 import { loadGsjsAvatarData, loadHatHairMap } from './gsjs.mjs';
 import { ARTICLE_LABELS } from './labels.mjs';
+import { addSeen } from './slot-share.mjs';
 import { addGlasses } from '../glasses/build.mjs';
 import { addLines } from '../face-lines/build.mjs';
 import { addBracelets } from '../bracelets/build.mjs';
@@ -49,7 +50,7 @@ import { CORE_FRAMES, IDLE_FRAMES } from '../../public/js/avatar-anims.js?v=7fe9
 
 /** The pose sheets (ours) have no Glitch reference sheet to score against. */
 const POSE_SCORE_KIND = 'ours: posed from the rig (js/avatar-poses.js), no reference';
-import { COLOR_FIELDS, expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=d38f03e5';
+import { COLOR_FIELDS, expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=5375d90f';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -452,7 +453,7 @@ function buildData({ only = null } = {}) {
       .map(([id, c]) => ({ id: Number(id), color: String(c.color).toLowerCase(), colors: packColors(c.colors) }));
   }
   catalog.defaults = gs.defaults;
-  const bytes = writeJson(join(OUT, 'catalog.json'), addLines(addBracelets(addGlasses(catalog, OUT), OUT), OUT));
+  const bytes = writeJson(join(OUT, 'catalog.json'), addSeen(addLines(addBracelets(addGlasses(catalog, OUT), OUT), OUT)));
   console.log(`articles: ${(total / 1024).toFixed(0)} KB (idle files ${(idleTotal / 1024).toFixed(0)} KB); catalog.json ${(bytes / 1024).toFixed(0)} KB`);
 }
 

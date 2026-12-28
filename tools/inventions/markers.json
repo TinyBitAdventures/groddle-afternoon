@@ -1313,6 +1313,7 @@
   },
   "public/js/features/party-spaces-feature.js": {
     "ours: /** #1241 (ours): the line under Glitch's on a failed quest's": "party-try-again-hint",
+    "stand-in: // playing the Marching Band stand-in.": "ours-party-spaces",
     "stand-in: player is sent home and out of the party. No stand-in dancers:": "solo-stand-ins",
     "stand-in: the party is the real players, so no stand-in": "solo-stand-ins"
   },
@@ -1985,6 +1986,7 @@
   },
   "public/js/home-floors.js": {
     "ours: (building), 'up', 'down', or null (not one of ours).": "not-an-invention",
+    "ours: /** Ours: said before one is carried to a home it does": "ours-home-floors",
     "ours: // Ours (houses_extend": "ours-home-floors",
     "ours: // Ours (the client's ghost simply would not drop": "ours-home-floors",
     "ours: cannot be added while building) are short and ours.": "ours-home-floors"
@@ -2623,6 +2625,7 @@
   },
   "public/js/party-spaces.js": {
     "not-source: friends who came to the party (remake ambience, not in the source).": "ours-party-spaces",
+    "ours: /** Ours (#1963).": "ours-party-spaces",
     "ours: // #1241, ours (Austin 2026-12-12): the line under Glitch's": "party-try-again-hint",
     "ours: 505 pointed at the Party Chat pane's join; ours is the Map's Join party": "ours-party-spaces"
   },

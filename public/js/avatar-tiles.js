@@ -22,9 +22,9 @@
  * from memory. While a tile's look changes (a new hair colour), it keeps its
  * last picture until the new one is ready.
  */
-import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=b53b2c84';
+import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=d7f41dd5';
 import { drawListBounds, sleeveHidesBracelet } from './avatar-rig.js?v=c3559f28';
-import { lookKey, resolveLook } from './avatar-looks.js?v=d38f03e5';
+import { lookKey, resolveLook } from './avatar-looks.js?v=5375d90f';
 
 /** Tiles on a page (six across, two down in Classic; six across, two down in a wide Modern panel, four across and three down on a phone; #1582). */
 export const TILE_PAGE = 12;
@@ -106,6 +106,14 @@ export const SEARCH_ALIASES = Object.freeze({
   elven_boy_top: Object.freeze(['elf', 'santa', 'glitchmas', 'christmas', 'xmas', 'holiday']),
   deer: Object.freeze(['reindeer', 'antlers', 'glitchmas', 'christmas']),
   yeti: Object.freeze(['glitchmas', 'grichmas', 'christmas', 'winter']),
+  // #1954: what people look for them by.
+  mens_laceup_shoes: Object.freeze(['bowling shoes', 'sneakers', 'trainers']),
+  glitter_pants: Object.freeze(['disco', 'dance', 'party', 'sparkle', 'sequin']),
+  glitter_jacket: Object.freeze(['disco', 'dance', 'party', 'sparkle', 'sequin']),
+  catwoman_pants: Object.freeze(['lady cat', 'cat tail']),
+  catwoman_mask: Object.freeze(['lady cat']),
+  catwoman_shirt: Object.freeze(['lady cat']),
+  catwoman_shoes: Object.freeze(['lady cat']),
   striped_tuque: Object.freeze(['beanie', 'toque', 'winter', 'knit']),
   beanies_guy_hat: Object.freeze(['tuque', 'toque', 'winter', 'knit']),
   xmas_sweater: Object.freeze(['glitchmas', 'christmas', 'holiday', 'winter']),

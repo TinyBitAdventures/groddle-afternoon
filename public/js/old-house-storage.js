@@ -148,7 +148,7 @@ export const CASE_DROP_TEXT = Object.freeze({
   // While a trophy is held over a case it can go in.
   dropTip: 'Drop to put it on show',
   // `decorating`: the case's Open is not offered in Decoration Mode (home-storage-feature draw).
-  full: (decorating = false) => (decorating ? 'This trophy case is full. Leave Decorate and open it to take one down.' : 'This trophy case is full. Open it to take one down.'),
+  full: (decorating = false) => (decorating ? 'This trophy case is full. Click it and pick Arrange trophies to take one down.' : 'This trophy case is full. Open it to take one down.'),
   put: (trophy, caseName) => `You put the ${trophy} on show in your ${caseName}.`,
 });
 

@@ -1068,6 +1068,11 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(s.find((x) => !x.signedIn).name, '', 'a visitor has no name');
   });
 
+  it('the Contribute page counts who gives every month now: one person once, no open or stopped support', () => {
+    // The site is in test mode here, so its one test support counts too; on the live site only real money does (Supports::counts).
+    assert.deepEqual(r.monthlyNow, { test: true, count: { people: 3, cents: 4300 } });
+  });
+
   it('live mode: refused without its three keys (naming them), a key of the other mode refused, never a secret back', () => {
     const m = r.modes;
     assert.equal(m.start.body.mode, 'test', 'test by default');

@@ -9,7 +9,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=d0d19980';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a2fd9230';
 import { createNotifier } from '../public/js/notify.js?v=75337d31';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../public/js/whos-here.js?v=82e3aca7';
 
@@ -103,11 +103,11 @@ describe('the Social drawer\'s Who\'s here (online)', () => {
     assert.equal(data.socialWhoNames, '');
   });
 
-  it('the presence line counts the others here without anyone you block', () => {
+  it('the presence line counts who is here with you in it, as the list does, without anyone you block', () => {
     const label = t.dock.querySelector('.social-presence-label').textContent;
-    assert.match(label, /^2 here$/);
+    assert.match(label, /^3 here$/);
     drawer.setOnline(8);
-    assert.match(t.dock.querySelector('.social-presence-label').textContent, /2 here · 8 online/);
+    assert.match(t.dock.querySelector('.social-presence-label').textContent, /3 here · 8 online/);
   });
 
   it('the button opens the list: People here (N), you first, the street in order, no blocked player, the online count', () => {

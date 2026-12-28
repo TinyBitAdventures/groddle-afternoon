@@ -7,12 +7,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FROM_LIST_VERBS, PLAYER_TARGET_FEATURE, listPlayerTarget, opensPlayerMenu, playerMenuRows } from '../public/js/ui/player-menu.js?v=55bccefa';
+import { FROM_LIST_VERBS, PLAYER_TARGET_FEATURE, listPlayerTarget, opensPlayerMenu, playerMenuRows } from '../public/js/ui/player-menu.js?v=bf398243';
 import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=de7bfb6f';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=e6c4a4ed';
 import { BUDDY_VERBS } from '../public/js/buddies.js?v=6d9aa1d6';
-import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=22e3139c';
-import { PARTY_FEATURE_ID } from '../public/js/features/party-feature.js?v=fc85864f';
+import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=ca7a5319';
+import { PARTY_FEATURE_ID } from '../public/js/features/party-feature.js?v=fd1211a4';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const glue = game.slice(game.indexOf('let playerCtxMenu = null;'), game.indexOf('function openPlayerListMenu('));
@@ -53,7 +53,7 @@ describe('the player from a list (js/ui/player-menu.js)', () => {
   it('away from you: only the rows that work at a distance, in the world menu\'s order', () => {
     assert.deepEqual(playerMenuRows(WORLD).map((r) => r.label), ['Open Profile Page', 'Invite to Party', 'IM', 'Visit Home Street', 'Add to Friends', 'Block']);
     // Summon <name> (Teleportation V) was the server's row, so Glitch's list menu kept it (main.js 3661-3715).
-    assert.deepEqual([...FROM_LIST_VERBS].sort(), [PROFILE_PAGE_VERB, 'party_invite', IM_VERB_ID, VISIT_VERB.id, 'buddy_destination', 'mp_summon', ...Object.values(BUDDY_VERBS)].sort());
+    assert.deepEqual([...FROM_LIST_VERBS].sort(), [PROFILE_PAGE_VERB, 'party_invite', IM_VERB_ID, VISIT_VERB.id, 'buddy_destination', 'mp_summon', ...Object.values(BUDDY_VERBS), 'buddy_pin', 'buddy_unpin'].sort(), '#1926: Pin to top is a list\'s own row');
   });
 
   it('on your street: every row of the world menu (Give, Trade, Follow too)', () => {

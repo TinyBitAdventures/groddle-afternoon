@@ -17771,7 +17771,7 @@
   },
   {
    "id": "door-gnome",
-   "title": "A Garden Gnome by an apartment door",
+   "title": "A Garden Gnome by an apartment or treehouse door",
    "kind": "feature",
    "status": "kept",
    "where": [
@@ -17780,7 +17780,7 @@
      "symbol": "door gnomes"
     }
    ],
-   "why": "Glitch let one stand near an entrance to its owner's house; an apartment door is that here. One a door, only the nearest talks, and its greeting can be reported.",
+   "why": "Glitch let one stand near an entrance to its owner's house; an apartment door, and since 2026-12-28 a treehouse's porch, is that here. One a door, only the nearest talks, and its greeting can be reported.",
    "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
    "noCompare": "An addition of ours, not a change to something Glitch drew.",
    "rows": []

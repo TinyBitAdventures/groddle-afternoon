@@ -47,9 +47,9 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
-import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=8186fdeb';
+import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=797d102d';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=2d828121';
+import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=b6359856';
 import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=127cbab7';
 import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=326bb537';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
@@ -58,10 +58,10 @@ import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
 import { pickFront } from '../pick.js?v=a8175a4f';
 import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, plainCopiesLast, syncToolCopies, takeFullChargeCopies } from '../tools.js?v=0ee68ad3';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
-import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=b37877d3';
-import { isTrophyCaseClass } from '../old-house-storage.js?v=bdab44fc';
+import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=b5f09105';
+import { isTrophyCaseClass } from '../old-house-storage.js?v=f7a6e627';
 import { stackMaxOf } from '../pack-slots.js?v=1e02af52';
-import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=522a06cf';
+import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=3b8650fe';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=69600f67';
@@ -132,21 +132,21 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=9b07249f';
+} from '../group-hall-social.js?v=d67506f3';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=27d95a6f';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=28f2e88b';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=3429995f';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=c663e27f';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=01802bd8';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=fc0c00cc';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { platformsScreen } from '../street-model.js?v=4ded635c';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=dd11f419';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=cc4b8e1b';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=2781a574';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=517c2822';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=0f2b5b55';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=04f8082e';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=eb3203bc';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=798062b6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=aa8e2b24';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=a0ddb79e';
 import { isHomePlaceTsid } from '../homes.js?v=5d9c4365';
 import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=50547d39';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=3211e8ea';
@@ -3782,6 +3782,15 @@ export const groupHallSocialFeature = {
     if (typeof document === 'undefined' || !document.querySelectorAll) return null;
     // R58: no opinion is null, never a plain false.
     return [...document.querySelectorAll('.hx-win, .hx-strip, .hall-deco, .hall-card, .hst-win')].some((n) => n.getClientRects().length > 0) || null;
+  },
+
+  /** A hall's rooms by name where others are listed (buddies, party, summons): never their ids ("HALLLIB_697", 2026-12-27). */
+  labelFor(tsid, engine) {
+    const job = hallRoomJob(tsid);
+    if (!job) return null;
+    const name = ownerOf(engine, job)?.name || '';
+    const street = libraryJob(tsid) ? (name ? LIBRARY_TEXT.roomName(name) : 'A Group Hall Library') : name ? HALL_TEXT.roomName(name) : 'A Group Hall Room';
+    return { street, hub: HALL_STREET_JOBS[job]?.hubName || '', hubId: HALL_STREET_JOBS[job]?.hubId || '' };
   },
 
   /** hallux: the name of the group whose hall `job` is open to everyone now ('' when it is not). */

@@ -419,68 +419,73 @@ function slotGap(a, b) {
   return colourDistance(a, b);
 }
 
+/** A colour that covers this much of an article is worth a corner of its chip. */
+export const SWATCH_WORTH = 18;
+
 /**
- * #611 (G1144): the chips for an article's colourways, one per variant: { main, extra } (hex;
- * extra the corner colours, see below). Swatches had been coloured from color_1 alone, so 112 of
- * 343 multi-colourway articles showed near-identical chips (the Rook headpiece's black colourway
- * 707 read pale khaki: its color_1 is the skull). The main colour is the slot, shown in every
- * colourway, that tells the most pairs of them apart; then up to two more, in the chip's corner,
- * each the slot that tells apart the most pairs still alike (none when the main one tells them all
- * apart). Each slot shows its filter as the rig draws it, not the bare tint colour.
+ * The chips for an article's colourways, one per variant: { main, extra } (hex; extra the corner colours).
+ * #611 (G1144): they had been coloured from color_1 alone; then from the slot that tells the colourways apart best, which
+ * was the belt for the Bellbottoms and a hidden layer for the Lace-up shoes (#1954, 2026-12-28: 143 of 357 articles showed
+ * a trim). Now a chip shows what you see: each colourway's slots are added up by the colour they show, weighed by how much
+ * of the article they cover (`seen`, tools/avatar-compositor/slot-share.mjs), so the black Rook headpiece is black, not the
+ * cream of its skull. The colour that covers the most is the chip, and up to two more that cover SWATCH_WORTH or more its
+ * corners. Where the most of it is the same in
+ * every colourway, what changes comes first. Two colourways that still look alike and are not get, in the corner, the slot
+ * that sets them apart.
  */
 export function colourwaySwatches(item) {
-  // { main, extra: [hex | null] } per colourway: extra holds the corner slots' colours, null where that colourway hides the slot.
   const variants = item?.variants || [];
   if (!variants.length) return [];
   const slots = [...new Set(variants.flatMap((v) => Object.keys(v.colors || {})))]
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
-  if (!slots.length) return variants.map(() => ({ main: hexOf(SLOT_BASE.slice(0, 3)), extra: [] }));
-  const colours = Object.fromEntries(slots.map((k) => [k, variants.map((v) => slotColour(v.colors?.[k]))]));
-  const pairs = [];
-  for (let i = 0; i < variants.length; i++) for (let j = i + 1; j < variants.length; j++) pairs.push([i, j]);
-  const gaps = Object.fromEntries(slots.map((k) => [k, pairs.map(([i, j]) => slotGap(colours[k][i], colours[k][j]))]));
-  const apart = (list) => list.filter((d) => d >= SWATCH_NEAR).length;
-  const spread = (list) => list.reduce((n, d) => n + Math.min(d, 128), 0);
-  const shown = (k) => colours[k].filter(Boolean).length;
-  // The main slot: shown in the most colourways, then telling the most pairs apart; ties keep the lower slot (color_1 first).
-  let main = slots[0];
-  for (const k of slots) {
-    const key = [shown(k), apart(gaps[k]), spread(gaps[k])];
-    const was = [shown(main), apart(gaps[main]), spread(gaps[main])];
-    if (key[0] > was[0] || (key[0] === was[0] && (key[1] > was[1] || (key[1] === was[1] && key[2] > was[2] + 0.5)))) main = k;
-  }
-  // Then up to two more slots, each the one that tells apart the most pairs still alike, judged as
-  // the chip draws them: a colourway that hides a slot shows its main colour in that corner.
   const neutral = SLOT_BASE.slice(0, 3);
-  const mainOf = colours[main].map((c) => c || neutral);
-  const drawn = (k) => colours[k].map((c, i) => c || mainOf[i]);
-  const drawnGaps = (k) => pairs.map(([i, j]) => colourDistance(drawn(k)[i], drawn(k)[j]));
-  const picked = [main];
-  let best = pairs.map(([i, j]) => colourDistance(mainOf[i], mainOf[j]));
-  while (picked.length < SWATCH_SLOTS) {
-    let next = null;
-    let nextKey = null;
-    let nextGaps = null;
-    for (const k of slots) {
-      if (picked.includes(k)) continue;
-      const g = drawnGaps(k);
-      const both = best.map((d, p) => Math.max(d, g[p]));
-      if (apart(both) <= apart(best)) continue;
-      const key = [apart(both), apart(g), spread(g)];
-      if (!nextKey || key[0] > nextKey[0] || (key[0] === nextKey[0] && (key[1] > nextKey[1] || (key[1] === nextKey[1] && key[2] > nextKey[2] + 0.5)))) {
-        next = k;
-        nextKey = key;
-        nextGaps = g;
+  if (!slots.length) return variants.map(() => ({ main: hexOf(neutral), extra: [] }));
+  const seen = Object.fromEntries(slots.map((k, i) => [k, item.seen?.length === slots.length ? item.seen[i] : 100 / slots.length]));
+  const colours = variants.map((v) => Object.fromEntries(slots.map((k) => [k, slotColour(v.colors?.[k])])));
+  /** Whether a slot looks about the same in every colourway. */
+  const stays = (k) => Boolean(k) && colours.every((c) => slotGap(colours[0][k], c[k]) < SWATCH_NEAR * 2);
+  const picks = colours.map((c) => {
+    const groups = [];
+    for (const k of slots.filter((s) => c[s]).sort((a, b) => seen[b] - seen[a])) {
+      const same = groups.find((g) => colourDistance(g.colour, c[k]) < SWATCH_NEAR);
+      if (same) same.weight += seen[k]; else groups.push({ colour: c[k], weight: seen[k], slot: k });
+    }
+    groups.sort((a, b) => b.weight - a.weight);
+    // Part of it is the same in every colourway (the Rook's skull): what changes goes first, when it covers nearly as much.
+    const other = stays(groups[0]?.slot) ? groups.findIndex((g) => !stays(g.slot) && g.weight >= groups[0].weight * 0.6) : -1;
+    if (other > 0) groups.unshift(...groups.splice(other, 1));
+    const all = groups.reduce((n, g) => n + g.weight, 0) || 1;
+    return groups.length ? groups.slice(0, SWATCH_SLOTS).filter((g, i) => !i || (g.weight / all) * 100 >= SWATCH_WORTH).map((g) => g.colour) : [neutral];
+  });
+  // Alike as drawn, but not alike: the slot they differ in that covers the most goes in the corner of both.
+  const alike = (a, b) => bandGap(picks[a], picks[b]) < SWATCH_NEAR;
+  for (let i = 0; i < variants.length; i++) {
+    for (let j = i + 1; j < variants.length; j++) {
+      if (!alike(i, j)) continue;
+      const apart = slots.filter((s) => slotGap(colours[i][s], colours[j][s]) >= SWATCH_NEAR)
+        .sort((a, b) => (Boolean(colours[i][b] && colours[j][b]) - Boolean(colours[i][a] && colours[j][a])) || seen[b] - seen[a]);
+      const was = [picks[i], picks[j]];
+      for (const k of apart) {
+        [i, j].forEach((n, at) => {
+          const c = colours[n][k];
+          picks[n] = c && !was[at].some((p) => colourDistance(p, c) < 1) ? [...was[at].slice(0, SWATCH_SLOTS - 1), c] : was[at];
+        });
+        if (!alike(i, j)) break;
       }
     }
-    if (!next) break;
-    picked.push(next);
-    best = best.map((d, p) => Math.max(d, nextGaps[p]));
   }
-  return variants.map((v, i) => {
-    const [m, ...rest] = picked.map((k) => colours[k][i]);
-    return { main: hexOf(m || neutral), extra: rest.map((c) => (c ? hexOf(c) : null)) };
-  });
+  return picks.map(([m, ...rest]) => ({ main: hexOf(m), extra: rest.map(hexOf) }));
+}
+
+/** How far apart two chips look where they differ the most, drawn over each other ([r, g, b] lists, the main colour first). */
+function bandGap(a, b) {
+  const bands = (list) => chipBands({ main: hexOf(list[0]), extra: list.slice(1).map(hexOf) });
+  const [A, B] = [bands(a), bands(b)];
+  const at = (list, p) => list.find(([, from, to]) => p >= from && p <= to)[0];
+  const rgb = (hex) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  let most = 0;
+  for (let p = 0; p <= 100; p += 2) most = Math.max(most, colourDistance(rgb(at(A, p)), rgb(at(B, p))));
+  return most;
 }
 
 /** A chip's colours at most: its main colour and two corners. */

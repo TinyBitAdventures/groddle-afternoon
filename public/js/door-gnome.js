@@ -1,9 +1,10 @@
 /**
- * I704: a Garden Gnome outside your apartment door. Pure rules; features/garden-gnome-feature.js draws it.
+ * I704: a Garden Gnome outside your apartment door, or on your treehouse's porch (2026-12-28). Pure rules; features/garden-gnome-feature.js draws it.
  *
  * Glitch let a gnome stand on any street within 300 px of an entrance to your house
  * (items/npc_garden_gnome.js place conditions 124-134, houses_get_entrances). An apartment door in a
- * hallway is the entrance we have like that, so those 300 px are its few steps here.
+ * hallway is the entrance we have like that, so those 300 px are its few steps here. A treehouse's porch is the same: its
+ * boards run some way each side of the door, and the vine up to it is kept clear.
  *
  * Ours: one gnome a door, clear of every door, ladder and lift, and only the one nearest you speaks.
  * Two doors with a narrow gap between them can't both use it, so it is the right-hand door's; every
@@ -30,12 +31,12 @@ export const DOOR_GNOME = Object.freeze({
 });
 
 export const DOOR_GNOME_TEXT = Object.freeze({
-  placeOnly: 'The Gnome can only be placed in your house, yard, on your home street or by your apartment door.',
-  closer: 'Stand a few steps from your apartment door to place it.',
+  placeOnly: 'The Gnome can only be placed in your house, yard, on your home street or by your apartment or treehouse door.',
+  closer: 'Stand a few steps from your own door to place it.',
   taken: 'A Garden Gnome is already standing by your door.',
   checking: 'Checking which door is yours. Try again in a moment.',
-  home: 'Your Garden Gnome came back from your old apartment door.',
-  waiting: 'Your Garden Gnome is waiting to come back from your old apartment door. Make room in your pack.',
+  home: 'Your Garden Gnome came back from your old door.',
+  waiting: 'Your Garden Gnome is waiting to come back from your old door. Make room in your pack.',
   neighbor: 'a neighbor', // whose it is, when they hide their name
   report: 'Report',
   reportTip: 'Report what this Garden Gnome says',
@@ -62,13 +63,17 @@ export function readDoorPlace(place) {
 
 const originOf = (street) => ({ l: num(street?.bounds?.l), t: num(street?.bounds?.t) });
 
-/** The apartment doors of a street in world px, left to right: { lot, x, w, ground }. None on any other street. */
+/** A treehouse door's width (its lots say only where it stands): the drawn doors are 50 to 64 px across. */
+export const TREE_DOOR_W = 64;
+
+/** The apartment or treehouse doors of a street in world px, left to right: { lot, x, w, ground }. None on any other street. */
 export function hallDoorsOf(street) {
-  if (street?.quarter?.style !== 'apartment') return [];
+  const tree = street?.quarter?.style === 'treehouse';
+  if (!tree && street?.quarter?.style !== 'apartment') return [];
   const o = originOf(street);
   return (street.quarter.lots || [])
     .filter((d) => Number.isInteger(d?.lot))
-    .map((d) => ({ lot: d.lot, x: num(d.x) - o.l, w: num(d.w), ground: num(d.ground ?? d.y) - o.t }))
+    .map((d) => ({ lot: d.lot, x: num(d.x) - o.l, w: num(d.w) || (tree ? TREE_DOOR_W : 0), ground: num(d.ground ?? d.y) - o.t }))
     .sort((a, b) => a.x - b.x);
 }
 
@@ -109,16 +114,17 @@ export function doorGnomeSpot(street, lot, nearX) {
   const row = doors.filter((d) => Math.abs(d.ground - door.ground) <= D.sameFloor);
   const near = (y) => Math.abs(num(y) - door.ground) <= D.sameFloor + 20;
   const blocks = row.map((d) => [d.x, d.w / 2 + D.doorClear]);
-  // The JSON's doors and ladders are in world px, its lots, signposts and platforms in the street's own.
+  // The JSON's doors are in world px, its lots, ladders, signposts and platforms in the street's own.
   for (const d of street.doors || []) if (near(d.y)) blocks.push([num(d.x), num(d.w) / 2 + D.signClear]);
   for (const s of street.signposts || []) if (near(num(s.y) - o.t)) blocks.push([num(s.x) - o.l, num(s.w) / 2 + D.signClear]);
   // Never past a ladder from its door.
   let lo = door.x - DOOR_REACH;
   let hi = door.x + DOOR_REACH;
   for (const l of street.ladders || []) {
-    if (door.ground < num(l.y) - num(l.h) - 40 || door.ground > num(l.y) + 40) continue;
-    if (num(l.x) > door.x) hi = Math.min(hi, num(l.x) - num(l.w) / 2 - D.ladderClear);
-    else lo = Math.max(lo, num(l.x) + num(l.w) / 2 + D.ladderClear);
+    const [lx, ly] = [num(l.x) - o.l, num(l.y) - o.t];
+    if (door.ground < ly - num(l.h) - 40 || door.ground > ly + 40) continue;
+    if (lx > door.x) hi = Math.min(hi, lx - num(l.w) / 2 - D.ladderClear);
+    else lo = Math.max(lo, lx + num(l.w) / 2 + D.ladderClear);
   }
   const lines = (street.platforms || []).map((p) => (p.x1 <= p.x2 ? [p.x1 - o.l, p.y1 - o.t, p.x2 - o.l, p.y2 - o.t] : [p.x2 - o.l, p.y2 - o.t, p.x1 - o.l, p.y1 - o.t]));
   const at = (x) => {

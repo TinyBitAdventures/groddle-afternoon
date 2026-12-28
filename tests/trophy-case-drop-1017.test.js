@@ -18,8 +18,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { createHomeDecorState, furnitureSize, placeFurniture } from '../public/js/home-decor.js?v=2d828121';
-import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, OLD_TROPHY_CASES, caseDropBox, caseDropPlan, caseDropRise, trophyCaseAtDrop, trophyCaseUnderDrop } from '../public/js/old-house-storage.js?v=bdab44fc';
+import { createHomeDecorState, furnitureSize, placeFurniture } from '../public/js/home-decor.js?v=b6359856';
+import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, OLD_TROPHY_CASES, caseDropBox, caseDropPlan, caseDropRise, trophyCaseAtDrop, trophyCaseUnderDrop } from '../public/js/old-house-storage.js?v=f7a6e627';
 import { MADE_CASE } from '../public/js/trophy-case-styles.js?v=e411193a';
 
 const root = join(import.meta.dirname, '..');
@@ -70,7 +70,7 @@ describe('#1017: the catch over a trophy case', () => {
     cs.trophies = ['trophy_gem', null, 'trophy_fruit'];
     assert.deepEqual(caseDropPlan(cs, 'trophy_gas'), { ok: true, slot: 1 });
     cs.trophies = ['trophy_gem', 'trophy_gas', 'trophy_fruit', 'trophy_spice', 'trophy_bubble'];
-    assert.deepEqual(caseDropPlan(cs, 'trophy_cubimal', { decorating: true }), { ok: false, reason: 'full', msg: 'This trophy case is full. Leave Decorate and open it to take one down.' });
+    assert.deepEqual(caseDropPlan(cs, 'trophy_cubimal', { decorating: true }), { ok: false, reason: 'full', msg: 'This trophy case is full. Click it and pick Arrange trophies to take one down.' });
     assert.equal(caseDropPlan(cs, 'trophy_cubimal').msg, 'This trophy case is full. Open it to take one down.');
     assert.deepEqual(caseDropPlan(cs, 'furniture_walldeco'), { ok: false, reason: 'not_trophy', msg: OLD_STORAGE_TEXT.onlyTrophies });
     assert.equal(OLD_STORAGE_TEXT.onlyTrophies, 'Only trophies go in a trophy case.');
@@ -172,7 +172,7 @@ describe('#1017 in the browser: drop a trophy on the case', { skip: !chromium &&
           });
           assert.equal(lit, `${caseId}:full`, 'lit red while held over the full case');
           assert.equal(await data('homeCaseDrop'), `refused:${caseId}:full`);
-          assert.match(await notices(), /This trophy case is full\. Leave Decorate and open it to take one down\./);
+          assert.match(await notices(), /This trophy case is full\. Click it and pick Arrange trophies to take one down\./);
           assert.equal(await P('stored', 'trophy_gas'), 1, 'still in storage');
 
           // 5. A Wall Decoration over the case lands as before, with the line.

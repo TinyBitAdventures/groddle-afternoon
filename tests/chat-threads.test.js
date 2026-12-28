@@ -20,7 +20,7 @@ import {
   summaryText,
   threadTarget,
 } from '../public/js/chat-threads.js?v=aabb3252';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=d0d19980';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a2fd9230';
 import { createNotifier } from '../public/js/notify.js?v=75337d31';
 import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=ef7043ce';
 import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=c7f04f9b';
@@ -397,7 +397,7 @@ describe('who\'s around: the drawer\'s count, and Appear offline', () => {
     assert.equal(r.t.data.presenceCount, '12');
     assert.equal(r.t.data.socialOnline, '12');
     const pill = r.t.dock.querySelector('[data-social-presence]');
-    assert.match(pill.textContent, /1 here · 12 online/);
+    assert.match(pill.textContent, /2 here · 12 online/);
     client.emit('hello', { id: 7, name: 'Ada', off: true });
     assert.equal(client.sent.filter((f) => f.t === 'presence_watch').length, 2, 'again on a new socket');
     assert.equal(r.t.data.presenceOff, '1');

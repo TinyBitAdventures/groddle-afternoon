@@ -2,17 +2,18 @@
  * #611 (G1144): the wardrobe's colourway chips were coloured from color_1 alone (avatar-looks.js
  * variantSwatch), so 112 of 343 multi-colourway articles showed near-identical chips: the Rook
  * headpiece's all-black colourway 707 read pale khaki beside cream and pink, because its color_1 is
- * the skull. Each chip now shows the slots that tell the article's colourways apart, as the rig
+ * the skull. Each chip now shows the colours that cover the most of it (#1954), as the rig
  * draws them (colourwaySwatches, chipBands).
  * Run: node --test tests/avatar-colourway-swatches.test.js
  */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { SWATCH_NEAR, chipBands, colourDistance, colourwaySwatches, expandCatalog, slotColour, swatchBackground } from '../public/js/avatar-looks.js?v=d38f03e5';
+import { SWATCH_NEAR, chipBands, colourDistance, colourwaySwatches, expandCatalog, slotColour, swatchBackground } from '../public/js/avatar-looks.js?v=5375d90f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = expandCatalog(JSON.parse(readFileSync(join(root, 'public/assets/avatar/catalog.json'), 'utf8')));
@@ -50,6 +51,22 @@ describe('wardrobe colourway chips (#611)', () => {
     assert.ok(Math.max(...black) < 40, `707 reads dark (${chips[2].main})`);
     assert.ok(Math.min(...rgb(chips[0].main)) > 180, `612 reads cream (${chips[0].main})`);
     for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) assert.ok(chipGap(chips[i], chips[j]) >= SWATCH_NEAR * 3, `${i} and ${j} far apart`);
+  });
+
+  it('#1954: a chip shows what the garment shows, not its belt or a layer it hides', () => {
+    const chip = (type, name, id) => { const item = catalog.types[type].find((i) => i.name === name); return colourwaySwatches(item)[item.variants.findIndex((v) => v.id === id)]; };
+    const near = (hex, want, why) => assert.ok(colourDistance(rgb(hex), rgb(want)) < SWATCH_NEAR, `${why}: ${hex}, not ${want}`);
+    near(chip('pants', 'bellbottom_pants', 222).main, 'ffff18', 'yellow trousers with a red belt');
+    near(chip('pants', 'bellbottom_pants', 117).main, '65785f', 'grey green trousers with a brown belt');
+    const shoe = chip('shoes', 'mens_laceup_shoes', 776);
+    near(shoe.main, '782a35', 'maroon'); near(shoe.extra[0], '38444f', 'and navy');
+    const bells = catalog.types.pants.find((i) => i.name === 'bellbottom_pants');
+    assert.ok(bells.seen[0] > 90 && bells.seen[1] < 10, String(bells.seen));
+  });
+
+  it('every article with a choice of colours knows what each colour covers (tools/avatar-compositor/slot-share.mjs)', () => {
+    execFileSync(process.execPath, [join(root, 'tools/avatar-compositor/slot-share.mjs'), '--check'], { encoding: 'utf8' });
+    for (const { item } of articles) if (item.seen) assert.ok(item.seen.every((n) => Number.isInteger(n) && n >= 0 && n <= 100) && Math.max(...item.seen) > 0, item.name);
   });
 
   it('a slot shows its filter as the rig draws it; a hidden slot shows nothing', () => {

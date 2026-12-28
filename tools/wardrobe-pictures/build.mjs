@@ -110,7 +110,9 @@ const fileSha = (abs) => (existsSync(abs) ? sha(readFileSync(abs)) : '-');
 /** What a sheet is drawn from: changes when the picture would. */
 export function sourceKey(type, article, catalog) {
   const art = join(AVATAR, 'articles', type, `${article.name}.json`);
-  return sha(JSON.stringify([DRAWING, CELL, COLS, VIEWS[VIEW_OF[type]], article, catalog.defaultLook, catalog.hatHair?.[article.name] || null,
+  // What each colour slot covers (tools/avatar-compositor/slot-share.mjs) is for the builder's chips: it draws nothing here.
+  const { seen: _seen, ...drawn } = article;
+  return sha(JSON.stringify([DRAWING, CELL, COLS, VIEWS[VIEW_OF[type]], drawn, catalog.defaultLook, catalog.hatHair?.[article.name] || null,
     fileSha(art), fileSha(join(AVATAR, 'base.json')), plainFields(type, article.name)]));
 }
 

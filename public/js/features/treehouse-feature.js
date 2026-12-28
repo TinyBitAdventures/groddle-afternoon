@@ -45,7 +45,7 @@ import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=1563b278';
 import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=1bb4ad44';
 import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=f1178dbc';
-import { doorAccessVerb } from '../door-access.js?v=e7905e70';
+import { doorAccessVerb } from '../door-access.js?v=d869a09a';
 import { HOME_TREEHOUSE_TSID } from '../homes.js?v=5d9c4365';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=5458b3fe';
@@ -70,10 +70,11 @@ import {
   treehouseSliceSave,
 } from '../treehouse.js?v=0d3aa9ee';
 import { abodeDeedHint } from '../ui/abode-slots.js?v=84e7b944';
+import { hallDoorsOf } from '../door-gnome.js?v=ed52ffa7';
 import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=7cabaf5d';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=275129a0';
 import { homeSaleDialog } from '../home-sale.js?v=57641b32';
-import { buybackLine } from '../home-buyback.js?v=17d6fd19';
+import { buybackLine } from '../home-buyback.js?v=f0263de8';
 import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=04df41e5';
 import { GAZETTE_TEXT } from '../gazette.js?v=5f772697';
 import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=fcdb4687';
@@ -422,7 +423,7 @@ function takeAnswer(engine, answer, tsid) {
       const lot = Number(row?.lot);
       const id = Number(row?.owner?.id);
       if (!Number.isInteger(lot) || !(id > 0)) continue;
-      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true, showName: row.showName !== false, treeStyle: isTreehousePick(row.treeStyle) ? row.treeStyle : '', banner: plankBanner(row.banner), room: cleanRoomNo(row.room), lampOn: row.lampOn === true });
+      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true, showName: row.showName !== false, treeStyle: isTreehousePick(row.treeStyle) ? row.treeStyle : '', banner: plankBanner(row.banner), room: cleanRoomNo(row.room), lampOn: row.lampOn === true, gnome: row.gnome || null });
     }
     ownersFor = body(tsid);
   }
@@ -1109,6 +1110,19 @@ export const treehouseFeature = {
     if (multiplayer(engine) && slice.held?.qa) slice = { ...slice, held: null };
     if (slice.held) blockStreet(slice.held.street);
     publish(engine);
+  },
+
+  /** I704 on a porch (features/garden-gnome-feature.js): this block's doors, yours, and the gnomes by others', as an apartment floor's (quarter-feature hallGnomes). */
+  hallGnomes(engine) {
+    const street = engine.street;
+    if (!treehouseBlockOf(street?.tsid) || !hallDoorsOf(street).length) return null;
+    if (multiplayer(engine) && ownersFor !== body(street.tsid)) return { street, mine: null, others: [] };
+    const rows = hallDoorsOf(street).map((d) => [d.lot, ownerOf(engine, street, d.lot)]);
+    return {
+      street,
+      mine: rows.filter(([, who]) => who === 'mine').map(([lot]) => lot),
+      others: rows.filter(([, who]) => who && who !== 'mine' && who.gnome).map(([lot, who]) => ({ lot, owner: who.id, name: who.hidden || !who.showName ? '' : who.name, gnome: who.gnome })),
+    };
   },
 
   /** A reload saved on round 2's one street: its lots are the 1100 block's. */
