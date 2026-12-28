@@ -2871,9 +2871,14 @@
   "deployed": "2026-12-27"
  },
  "git": {
-  "commits": 7795,
+  "commits": 7797,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-27",
+    "kind": "improve",
+    "text": "Color swatches show the garment, a way back into a Party Space, and seven smaller fixes (#1954 #1963)"
+   },
    {
     "date": "2026-12-27",
     "kind": "fix",
@@ -2988,11 +2993,6 @@
     "date": "2026-12-27",
     "kind": "fix",
     "text": "Seven Dec 27 bugs (#1851 #1881 #1907 #1909 #1912 #1914 #1915)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "improve",
-    "text": "The homes on their way are called estates"
    }
   ]
  },
