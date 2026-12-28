@@ -33,9 +33,11 @@
  * - An invitation (the server's group_invited, told by the site as it stores
  *   it): the list comes again at once, with a toast, an Activity line, and a
  *   count on the Menu button (and on its Groups row) while invitations wait.
+ * - A group by request (I804; Glitch's public_apply): Ask to join in place of Join, Take back while it waits; its
+ *   administrator and officers find who asks at the top of the tab, and on a card as it comes (the server's group_request).
  * - Menu, Groups: the People window's Groups tab (SOCIALUI, Austin 2026-11-30,
  *   js/ui/social-window.js; Buddies is its other tab): Find Groups as the search box at the top
- *   (public ones by name) with Make a group beside it (name, description, public or private, as a
+ *   (those anyone can join or ask to join, by name) with Make a group beside it (name, description, who can join, as a
  *   card at the top), then the chat channels (Open / Close; Live Help and the Trade Channel show
  *   the original's first-time dialog), your groups (Chat filled, Invite quiet; Members, Edit for
  *   the group's administrator, its name and description, group.js:494-499 admin_edit, and Leave
@@ -73,8 +75,8 @@
 
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fadaf5ec';
-import { createMinnAccount } from '../minn-account.js?v=7a967366';
+import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fc87e4ae';
+import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
 import { saveStore } from '../save-store.js?v=c5aa5326';
 import {
   CHANNELS,
@@ -115,7 +117,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=23d42d02';
+} from '../groups.js?v=b2529fef';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { appendLinkedText } from '../chat-links.js?v=597e5e13';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
@@ -606,8 +608,10 @@ function createSession(engine, client) {
     engine.setData?.('groupsOpen', [...chats.keys()].filter((c) => allowed?.open.has(c)).join(','));
     engine.setData?.('groupsUnread', [...chats.entries()].filter(([, c]) => c.unread).map(([k, c]) => `${k}:${c.unread}`).join(','));
     engine.setData?.('groupsLastSaid', lastSaid);
-    const invites = list?.invites.length || 0;
-    const invitesNote = invites ? GROUP_TEXT.invitesWaiting(invites) : '';
+    // I804: people asking to join your groups count with the invitations: both wait for you.
+    const asks = (list?.groups || []).reduce((n, g) => n + g.requests.length, 0);
+    const invites = (list?.invites.length || 0) + asks;
+    const invitesNote = invites ? GROUP_TEXT.invitesWaiting(invites - asks, asks) : '';
     if (menuBtn && menuCount) {
       menuCount.hidden = !invites;
       menuCount.textContent = invites ? String(Math.min(invites, 99)) : '';
@@ -1068,6 +1072,33 @@ function createSession(engine, client) {
     });
   }
 
+  /** I804: asks to join a group that is by request; invited already, or public by now, it joins. */
+  function askToJoin(id) {
+    const name = nameOf(id);
+    return act(() => account.askToJoinGroup(id), (answer) => {
+      const text = answer?.joined ? GROUP_TEXT.joined(name) : GROUP_TEXT.askedToast(name);
+      say0(text);
+      engine.toast?.(text, JOINED_MS);
+      engine.setData?.('groupsAsked', String(id));
+    });
+  }
+
+  function takeBack(id) {
+    const name = nameOf(id);
+    return act(() => account.takeBackGroupAsk(id), () => say0(GROUP_TEXT.tookBack(name)));
+  }
+
+  /** I804: the administrator or an officer answers somebody asking to join. */
+  function answerAsk(group, who, yes) {
+    return act(() => account.answerGroupAsk(group.id, who.id, yes), () => {
+      const text = yes ? GROUP_TEXT.accepted(who.name, group.name) : GROUP_TEXT.turnedDown(who.name, group.name);
+      people.delete(group.id);
+      say0(text);
+      engine.toast?.(text, 3200);
+      engine.setData?.('groupsAnswered', `${group.id}:${who.id}:${yes ? 'yes' : 'no'}`);
+    });
+  }
+
   function leave(group) {
     return act(() => account.leaveGroup(group.id), () => {
       const ch = groupChannel(group.id);
@@ -1133,9 +1164,9 @@ function createSession(engine, client) {
     return changed;
   }
 
-  /** The edit form's Save: a private group going public asks first (I461), since new members read the chat's recent lines. */
+  /** The edit form's Save: a group going public from private or by request asks first (I461), since new members read the chat's recent lines. */
   function saveEdit(group, fields) {
-    if (group.mode !== 'private' || fields.mode !== 'public') return edit(group, fields);
+    if (group.mode === 'public' || fields.mode !== 'public') return edit(group, fields);
     engine.setData?.('groupsPublicAsked', String(group.id));
     if (!engine.prompt) return Promise.resolve(false);
     engine.prompt({
@@ -1216,7 +1247,7 @@ function createSession(engine, client) {
     const whoBox = el('div', { class: 'sw-field grp-who' }, PRIVACY_TEXT.who);
     const line = el('p', { class: 'grp-who-line', role: 'status', 'data-group-edit-mode-line': String(g.id) });
     const say = () => {
-      line.textContent = editing.mode === g.mode ? '' : privacyLine(g, editing.mode);
+      line.textContent = editing.mode === g.mode ? GROUP_MODES.find((m) => m.id === g.mode)?.line || '' : privacyLine(g, editing.mode);
       line.hidden = !line.textContent;
     };
     const seg = swSeg(GROUP_MODES.map((m) => ({ ...m, on: m.id === editing.mode })), {
@@ -1417,7 +1448,7 @@ function createSession(engine, client) {
     descLabel.append(descIn);
     const modes = el('div', { class: 'sw-radios', role: 'radiogroup', 'aria-label': 'Who can join' });
     const radios = {};
-    for (const [mode, label] of [['public', 'Public: anyone can join'], ['private', 'Private: by invitation']]) {
+    for (const { id: mode, make: label } of GROUP_MODES) {
       const l = el('label', {});
       const r = el('input', { type: 'radio', name: 'grp-mode', value: mode, 'data-groups-mode': mode });
       if (mode === draft.mode) r.checked = true;
@@ -1436,7 +1467,7 @@ function createSession(engine, client) {
     make.append(row);
     make.addEventListener('submit', (e) => {
       e.preventDefault?.();
-      create({ name: String(nameIn.value || ''), description: String(descIn.value || ''), mode: radios.private.checked ? 'private' : 'public' }).then((ok) => { if (ok) toggleMake(false); });
+      create({ name: String(nameIn.value || ''), description: String(descIn.value || ''), mode: Object.keys(radios).find((m) => radios[m].checked) || 'public' }).then((ok) => { if (ok) toggleMake(false); });
     });
     return make;
   }
@@ -1545,7 +1576,7 @@ function createSession(engine, client) {
     const extras = engine.query?.('groupExtrasSection', { group: g, rerender: render }, engine) || null;
     // #1634 (Yen): the hall's request this week, on the row itself; it was only under Members.
     const request = g.hall ? engine.query?.('groupHallRequest', { group: g }, engine) || null : null;
-    return groupRow(g, actions, { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], extra: [request, editing?.id === g.id ? editForm(g) : null, extras, expandFor(g)] });
+    return groupRow(g, actions, { chips: [swChip(GROUP_TEXT[g.mode])], extra: [request, editing?.id === g.id ? editForm(g) : null, extras, expandFor(g)] });
   }
 
   /** What has the focus in the tab, by its data hook: a function that gives it back after a redraw, or null. */
@@ -1594,9 +1625,26 @@ function createSession(engine, client) {
       nodes.push(...sectionOf('invites', GROUP_TEXT.invitations, list.invites.length, list.invites.map((g) => groupRow(g, [
         button('Join', { 'data-group-accept': String(g.id) }, () => join(g.id), { primary: true }),
         button('Decline', { 'data-group-decline': String(g.id) }, () => decline(g)),
-      ], { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], describe: true })), { 'data-groups-invites': '' }));
+      ], { chips: [swChip(GROUP_TEXT[g.mode])], describe: true })), { 'data-groups-invites': '' }));
     }
-    // Find Groups: what the search box at the top found (public groups by name), under the box and any invitation (W151:
+    // I804: who is asking to join your groups by request, for you to answer.
+    const asking = (list?.groups || []).flatMap((g) => g.requests.map((r) => ({ g, r })));
+    if (asking.length) {
+      nodes.push(...sectionOf('asking', GROUP_TEXT.requests, asking.length, asking.map(({ g, r }) => {
+        const a = avatarOf(r.name);
+        return swRow({
+          pic: el('span', { class: 'sw-tile social-av', 'data-hue': String(a.hue), 'aria-hidden': 'true' }, a.initial),
+          name: r.name,
+          meta: GROUP_TEXT.asksFor(g.name),
+          actions: [
+            button(GROUP_TEXT.accept, { 'data-group-ask-yes': `${g.id}:${r.id}` }, () => answerAsk(g, r, true), { primary: true }),
+            button(GROUP_TEXT.declineVerb, { 'data-group-ask-no': `${g.id}:${r.id}` }, () => answerAsk(g, r, false)),
+          ],
+          attrs: { 'data-group-ask': `${g.id}:${r.id}` },
+        });
+      }), { 'data-groups-asking': '' }));
+    }
+    // Find Groups: what the search box at the top found (groups anyone can join or ask to join, by name), under the box and any invitation (W151:
     // last in the list, they were below the window's edge and the search looked as if it did nothing).
     if (list && search.busy && !search.groups) nodes.push(swEmpty('search', 'Looking…', ''));
     else if (list && search.groups) {
@@ -1606,9 +1654,12 @@ function createSession(engine, client) {
       } else {
         nodes.push(...sectionOf('found', GROUP_TEXT.publicGroups, search.groups.length, search.groups.map((g) => {
           const mine = list.groups.some((m) => m.id === g.id) || g.member;
+          const asked = !mine && g.mode === 'request' && list.asking.includes(g.id);
           return groupRow(g, [mine
             ? button('Chat', { 'data-group-chat': String(g.id) }, () => { openChat(groupChannel(g.id)); closePanel(); })
-            : button('Join', { 'data-group-join': String(g.id) }, () => join(g.id), { primary: true })], { chips: [mine ? swChip(GROUP_TEXT.youAreIn, 'on') : null], meta: [g.description, sizeOf(g)].filter(Boolean).join(' · ') });
+            : asked ? button(GROUP_TEXT.takeBack, { 'data-group-take-back': String(g.id) }, () => takeBack(g.id))
+            : g.mode === 'request' ? button(GROUP_TEXT.ask, { 'data-group-ask-join': String(g.id) }, () => askToJoin(g.id), { primary: true })
+            : button('Join', { 'data-group-join': String(g.id) }, () => join(g.id), { primary: true })], { chips: [mine ? swChip(GROUP_TEXT.youAreIn, 'on') : asked ? swChip(GROUP_TEXT.asked, 'acc') : g.mode === 'request' ? swChip(GROUP_TEXT.request) : null], meta: [g.description, sizeOf(g)].filter(Boolean).join(' · ') });
         }), { 'data-groups-found': '' }));
       }
     }
@@ -1836,7 +1887,7 @@ function createSession(engine, client) {
   client.on('msg:group_mode', (msg) => {
     const id = Math.floor(Number(msg.group));
     if (!(id > 0) || typeof msg.private !== 'boolean') return;
-    const mode = msg.private ? 'private' : 'public';
+    const mode = msg.private ? 'private' : msg.request === true ? 'request' : 'public';
     if (!modeChanged(id, mode)) return;
     engine.setData?.('groupsMode', `${id}:${mode}`);
     if (shown()) render();
@@ -1872,6 +1923,38 @@ function createSession(engine, client) {
         timeout: 30,
         timeoutValue: false,
         onChoice: (v) => { if (v === true) openPanel(); },
+      });
+    });
+  });
+  // I804: somebody asks to join a group you may answer for, or a group let you in (group_request.go).
+  client.on('msg:group_request', (msg) => {
+    const id = Math.floor(Number(msg.group));
+    const name = String(msg.name ?? '').slice(0, 32).trim();
+    if (!(id > 0) || !name) return;
+    const by = String(msg.by ?? '').slice(0, 32).trim() || UNNAMED_PLAYER;
+    const listed = Promise.resolve(loading).then(() => refresh());
+    engine.setData?.('groupsRequest', `${msg.what}:${id}`);
+    if (msg.what === 'accepted') {
+      const text = GROUP_TEXT.letIn(name);
+      engine.toast?.(text, JOINED_MS);
+      engine.pushActivity?.(text);
+      return;
+    }
+    const text = GROUP_TEXT.asksYou(by, name);
+    engine.pushActivity?.(text);
+    if (!engine.prompt) return engine.toast?.(text, 5000);
+    listed.then(() => {
+      const g = list?.groups.find((x) => x.id === id);
+      const r = g?.requests.findLast((x) => x.name === by);
+      // Answered or taken back meanwhile: nothing to ask.
+      if (!r) return;
+      engine.prompt({
+        text,
+        parts: [{ b: by }, ' asks to join ', { b: name }, '.'],
+        choices: [{ label: GROUP_TEXT.declineVerb, value: 'no' }, { label: GROUP_TEXT.accept, value: 'yes' }],
+        timeout: 60,
+        timeoutValue: null,
+        onChoice: (v) => { if (v === 'yes' || v === 'no') answerAsk(g, r, v === 'yes'); },
       });
     });
   });

@@ -12,11 +12,11 @@ import { join } from 'node:path';
 import { readZip } from '../tools/avatar-compositor/xfl.mjs';
 
 import { createRealtimeClient, CORE_KINDS } from '../public/js/realtime-client.js?v=13d01e36';
-import { TYPING_EVERY_MS, TYPING_MS, TYPING_OVERLAY, typingCounts } from '../public/js/features/realtime-feature.js?v=7513cd05';
+import { TYPING_EVERY_MS, TYPING_MS, TYPING_OVERLAY, typingCounts } from '../public/js/features/realtime-feature.js?v=c50c0f5a';
 import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, commandHelp, imDelayMs, imLine, imText, normalizeImPrefs, parseButlerIm } from '../public/js/butler-im.js?v=10b453f2';
-import { butlerImFeature, BUTLER_TAB } from '../public/js/features/butler-im-feature.js?v=233222aa';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=707897f4';
-import { FEATURES } from '../public/js/features/index.js?v=6ca2ec92';
+import { butlerImFeature, BUTLER_TAB } from '../public/js/features/butler-im-feature.js?v=658ba73e';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=e4c8009f';
+import { FEATURES } from '../public/js/features/index.js?v=1125d396';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -199,7 +199,7 @@ describe('G367 the Butler IM: the feature', () => {
     // tick(1000) this used to take on the real clock, and one Jeeves line was missing.
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
     t.mock.method(Math, 'random', () => 0.999);
-    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=c6c5347d');
+    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=a41b4494');
     t.mock.method(butlerApi, 'owned', () => true);
     t.mock.method(butlerApi, 'label', () => 'Jeeves');
     const streetSaid = [];
@@ -275,7 +275,7 @@ describe('G367 the Butler IM: the feature', () => {
     // The delays are spaced by Date.now while the timers keep their own clock: under load the two
     // drift apart, and a slow first IM once showed after a quick second one (full suite 2026-11-04).
     t.mock.timers.enable({ apis: ['setTimeout'] });
-    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=c6c5347d');
+    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=a41b4494');
     t.mock.method(butlerApi, 'owned', () => true);
     t.mock.method(butlerApi, 'label', () => 'Jeeves');
     let clock = 1_000_000;

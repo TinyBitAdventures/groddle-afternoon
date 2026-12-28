@@ -40,7 +40,7 @@ const skipDb = (!HAS_SITE && 'no site repo')
   || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
   || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
 
-import { privacyLine, publicAsk, PRIVACY_TEXT } from '../public/js/group-privacy.js?v=fadaf5ec';
+import { privacyLine, publicAsk, PRIVACY_TEXT } from '../public/js/group-privacy.js?v=fc87e4ae';
 
 const SECRET = 'A Private Group';
 
@@ -56,7 +56,7 @@ describe('I461: who can join a group, on a throwaway database', { skip: skipDb }
   it('only the administrator changes it, to public or private; a refusal changes and tells nothing', () => {
     assert.equal(r.refused.member.status, 403);
     assert.equal(r.refused.outsider.status, 403);
-    for (const k of ['bad', 'list']) assert.equal(r.refused[k].message, 'A group is public or private.', k);
+    for (const k of ['bad', 'list']) assert.equal(r.refused[k].message, 'A group is public, by request or private.', k);
     assert.equal(r.refused.same.status, 400, 'already so');
     assert.deepEqual([r.refused.mode, r.refused.calls], ['public', 0]);
   });
@@ -93,7 +93,7 @@ describe('I461: who can join a group, on a throwaway database', { skip: skipDb }
 
   it('the Manage page: the administrator only, with what will happen, and never a form the page script takes for Leave', () => {
     assert.match(r.web.admin, /^Who can join Private: by invitation\. If you make it public: anyone can find the group and join it\./);
-    assert.match(r.web.adminPublic, /^Who can join Public: anyone can join\. If you make it private: your 3 members stay\. Your hall's sign will read "A Private Group" to everyone else/);
+    assert.match(r.web.adminPublic, /^Who can join Public: anyone can join\. If you make it by request: anyone can find the group and ask to join\. .* Make it by request If you make it private: your 3 members stay\. Your hall's sign will read "A Private Group" to everyone else/);
     assert.equal(r.web.member, null);
     assert.equal(r.web.memberAsk, false);
     assert.equal(r.web.askTaken, false);
@@ -109,10 +109,42 @@ describe('I461: who can join a group, on a throwaway database', { skip: skipDb }
     assert.ok(!r.down.left);
   });
 
+  it('by request (I804): anyone finds it, nobody walks in, and asking tells its administrator once', () => {
+    const q = r.requests;
+    assert.deepEqual([q.mode.status, q.mode.mode], [200, 'request']);
+    assert.deepEqual(q.modeCalls, [{ call: 'group_mode', body: { group: r.group, name: 'Sunday Zebras', private: false, request: true, by: 'Zz Ada' } }]);
+    assert.deepEqual([q.found, q.show, q.joins.status, q.joins.code], [['request'], 200, 403, 'groddle_group_by_request']);
+    assert.deepEqual([q.ask, q.asking, q.askAgain], [201, [r.group], 201]);
+    assert.deepEqual(q.askCalls, [{ call: 'group_request', body: { what: 'asked', players: [920], group: r.group, name: 'Sunday Zebras', by: 'Zz Cy' } }], 'asked twice, told once');
+  });
+
+  it('its administrator sees who asks, a member does not, and only administrators and officers answer', () => {
+    const q = r.requests;
+    assert.deepEqual([q.adaSees, q.beaSees, q.officerSees], [['Zz Cy'], null, ['Zz Cy']]);
+    assert.deepEqual([q.memberAnswers, q.selfAnswers], [403, 403]);
+    assert.deepEqual([q.webAda, q.webBea], [true, false], 'on the Manage page too');
+  });
+
+  it('declined, they are not told, and may ask again after two weeks; one that nobody answered runs out too', () => {
+    const q = r.requests;
+    assert.deepEqual([q.declined, q.declinedCalls, q.afterDecline], [200, 0, []]);
+    assert.deepEqual([q.tooSoon.status, q.tooSoon.code], [409, 'groddle_group_declined']);
+    assert.match(q.tooSoon.message, /^That group said no for now\. You can ask again after [A-Z][a-z]+ \d+\.$/);
+    assert.deepEqual([q.takeBackKeepsNo, q.later, q.ranOut], [409, 201, null]);
+  });
+
+  it('accepted, they are in and hear it; a second answer finds nothing; blocks and public groups', () => {
+    const q = r.requests;
+    assert.deepEqual([q.accepted.status, q.accepted.who, q.isMember, q.acceptAgain], [200, 'Zz Cy', true, 404]);
+    assert.deepEqual(q.acceptCalls, [{ call: 'group_request', body: { what: 'accepted', players: [922], group: r.group, name: 'Sunday Zebras', by: 'Zz Ada' } }]);
+    assert.deepEqual([q.blocked, q.privateAsk], [403, 404], 'a private group is still missing');
+    assert.deepEqual([q.web.yes, q.webMember], [`/chat/groups/${r.group}/?said=accepted-923`, true]);
+  });
+
   it('the game and the website say the same words', () => {
     assert.equal(r.text.ask, publicAsk('Sunday Club'));
     assert.equal(r.text.yes, PRIVACY_TEXT.yes);
-    assert.deepEqual(r.text.lines, [privacyLine({ members: 14, hall: {} }, 'private'), privacyLine({ members: 1 }, 'private'), privacyLine({ hall: {} }, 'public'), privacyLine({}, 'public')]);
+    assert.deepEqual(r.text.lines, [privacyLine({ members: 14, hall: {} }, 'private'), privacyLine({ members: 1 }, 'private'), privacyLine({ hall: {} }, 'public'), privacyLine({}, 'public'), privacyLine({ hall: {} }, 'request'), privacyLine({}, 'request')]);
     for (const t of [r.text.ask, ...r.text.lines]) assert.doesNotMatch(t, /[\u2013\u2014]/);
   });
 });

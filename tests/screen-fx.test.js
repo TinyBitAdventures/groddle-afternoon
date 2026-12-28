@@ -391,6 +391,40 @@ describe('#478 the loading card holds its Home to: list (G993, invention loading
     };
     const key = (k, repeat = false) => Object.assign(new Event('keydown'), { key: k, repeat });
 
+    /** The home card (LoadingLocationPOLView): only its Features: line matters here. */
+    const homeCard = () => {
+      const el = card();
+      const line = { innerHTML: '', hidden: true };
+      const root = Object.assign(new EventTarget(), { hidden: true, style: { setProperty() {} }, dataset: {}, querySelector: () => null, setAttribute() {} });
+      el.querySelector = (sel) => (sel === '[data-st-pol-features]' ? line : sel.startsWith('[data-st-pol]') ? root : null);
+      el.line = line;
+      return el;
+    };
+
+    it('a home card holds its Features: line when it is new, and not when you saw it last time', async () => {
+      setUp();
+      try {
+        const run = async (early, features) => {
+          const el = homeCard();
+          let atLoad = '';
+          await runStreetTransition(el, { pol: { type: 'exterior' }, early: () => ({ features: early }), onMid: async () => { atLoad = el.line.innerHTML; }, details: () => ({ features }) });
+          return { atLoad, hold: Number(el.dataset.stHoldMs), line: el.line.innerHTML };
+        };
+        const fresh = await run([], ['17 Piggies']);
+        assert.equal(fresh.line, 'Features: 17 Piggies');
+        assert.ok(fresh.hold >= 900, `new line: ${fresh.hold}`);
+        const same = await run(['17 Piggies'], ['17 Piggies']);
+        assert.equal(same.atLoad, 'Features: 17 Piggies', 'up before the home loads');
+        assert.equal(same.hold, LOAD_HOLD_MS);
+        const more = await run(['17 Piggies'], ['18 Piggies']);
+        assert.equal(more.line, 'Features: 18 Piggies');
+        assert.ok(more.hold >= 900, `changed line: ${more.hold}`);
+        assert.equal((await run([], [])).hold, LOAD_HOLD_MS);
+      } finally {
+        tearDown();
+      }
+    });
+
     it('shows the list from the street data as the card fades in, and counts that time (fails before 2026-11-19)', async () => {
       setUp();
       try {

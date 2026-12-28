@@ -58,11 +58,11 @@ import {
   toppedUpText,
   twigVerbs,
 } from '../greeters.js?v=4e79254e';
-import { createMinnAccount } from '../minn-account.js?v=7a967366';
+import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { readHomeStreet } from '../neighbours-mp.js?v=607f2cbc';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=fa39151f';
+import { giveCarriedNote } from './street-furniture-feature.js?v=46998c64';
 import { peopleWindow, swBtn, swIcon, swRow } from '../ui/social-window.js?v=71429057';
 
 export const GREETERS_FEATURE_ID = 'greeters';

@@ -33,10 +33,10 @@ import {
   tabCommand,
   tabOrder,
   writeMemory,
-} from '../public/js/groups.js?v=23d42d02';
-import { createMinnAccount } from '../public/js/minn-account.js?v=7a967366';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=dae1af6e';
-import { FEATURES } from '../public/js/features/index.js?v=6ca2ec92';
+} from '../public/js/groups.js?v=b2529fef';
+import { createMinnAccount } from '../public/js/minn-account.js?v=2dcac0ab';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=a65baa37';
+import { FEATURES } from '../public/js/features/index.js?v=1125d396';
 import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=ce1dc44c';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
@@ -751,9 +751,10 @@ describe('groups across the repos', () => {
     assert.ok(manifest.tables.groddle_groups.includes('UNIQUE KEY name_key (name_key)'));
     assert.ok(manifest.tables.groddle_group_members.includes('PRIMARY KEY  (group_id,user_id)'));
     assert.ok(manifest.tables.groddle_group_invites.includes('PRIMARY KEY  (group_id,user_id)'));
+    assert.ok(manifest.tables.groddle_group_requests.includes('PRIMARY KEY  (group_id,user_id)'));
     const php = readFileSync(sitePath('src/Groups.php'), 'utf8');
     for (const route of ["'/groddle/v1/groups'", "'/groddle/v1/groups/search'", "'/groddle/v1/groups/{id:\\d+}'", "'/groddle/v1/groups/{id:\\d+}/members'", "'/groddle/v1/groups/{id:\\d+}/invites'"]) assert.ok(php.includes(route), route);
-    assert.equal((php.match(/Access::SignedIn/g) || []).length, 12, 'every route is signed-in only (setMember, hallsocial1203, the eleventh; hallux skills, the twelfth)');
+    assert.equal((php.match(/Access::SignedIn/g) || []).length, 16, 'every route is signed-in only (setMember, hallsocial1203, the eleventh; hallux skills, the twelfth; I804, asking to join and answering, four more)');
     assert.match(php, /#\[Route\(Method::Put, '\/groddle\/v1\/groups\/chats'/, 'the chats a character keeps open (Austin 2026-12-02)');
     assert.match(php, /->post\('group_invite', \['player' => \$who, 'group' => \$gid/, 'an invitation is told to the realtime server');
     assert.match(php, /#\[Route\(Method::Put, '\/groddle\/v1\/groups\/\{id:\\d\+\}'/, '#698: the administrator\'s edit');

@@ -70,7 +70,7 @@ import {
   signedByMe,
 } from '../glitchmas-cards.js?v=2517f35d';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
-import { createMinnAccount } from '../minn-account.js?v=7a967366';
+import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 
 /*

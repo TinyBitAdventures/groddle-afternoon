@@ -14,6 +14,7 @@ import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=bbb92ee0';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=ba3f1496';
 import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=69600f67';
+import { groupMode } from './group-privacy.js?v=fc87e4ae';
 
 /** config_prod.js:39 max_groups. */
 export const GROUPS_MAX = 20;
@@ -93,6 +94,21 @@ export const GROUP_TEXT = Object.freeze({
   member: 'Member', // group.js:53
   public: 'Public',
   private: 'Private',
+  request: 'By request',
+  // I804: asking to join a group by request, and answering.
+  ask: 'Ask to join',
+  asked: 'Asked to join',
+  takeBack: 'Take back',
+  askedToast: (name) => `You asked to join ${name}. Its administrator or an officer will answer.`,
+  tookBack: (name) => `You no longer ask to join ${name}.`,
+  requests: 'Asking to join',
+  asksFor: (group) => `Asks to join ${group}`,
+  asksYou: (who, group) => `${who} asks to join ${group}.`,
+  accept: 'Accept',
+  declineVerb: 'Decline',
+  accepted: (who, group) => `${who} is in ${group} now.`,
+  turnedDown: (who, group) => `You declined ${who} for ${group}.`,
+  letIn: (group) => `You're in ${group} now. Its group chat is in your Chats.`,
   notFound: 'Group not found', // inc_groups.js:329
   notIn: 'You\'re not in that group', // group.js:1058
   needsTrade: 'The Trade Channel needs the Trade Channelling upgrade.', // player.js:3404 canJoinTradeChat
@@ -113,7 +129,7 @@ export const GROUP_TEXT = Object.freeze({
   invitedCard: (who, group, info = null) => inviteCardParts(who, group, info).map((p) => (typeof p === 'string' ? p : p.b)).join(''),
   seeInvite: 'See invitation',
   inviteLater: 'Later',
-  invitesWaiting: (n) => `${n} group ${n === 1 ? 'invitation' : 'invitations'} waiting`,
+  invitesWaiting: (n, asks = 0) => [n || !asks ? `${n} group ${n === 1 ? 'invitation' : 'invitations'} waiting` : '', asks ? `${asks} ${asks === 1 ? 'person asks' : 'people ask'} to join your groups` : ''].filter(Boolean).join(', '),
   // Mute (Austin 2026-12-02): a muted chat stays open and keeps its lines, without counting on the Chats button.
   mute: 'Mute',
   unmute: 'Unmute',
@@ -140,13 +156,13 @@ export const GROUP_TEXT = Object.freeze({
   reconnecting: 'Reconnecting',
   notJoined: 'This chat is still reconnecting, so nobody heard that. Try again in a moment.',
   emptyMine: 'You are not in any groups yet. Find one below, or make your own.',
-  emptySearch: 'No public groups match that.',
+  emptySearch: 'No groups match that.',
   // SOCIALUI (Austin 2026-11-30): the People window's Groups tab (js/ui/social-window.js).
   channels: 'Chat channels',
   yours: 'Your groups',
   invitations: 'Invitations',
-  publicGroups: 'Public groups',
-  findPlaceholder: 'Find public groups',
+  publicGroups: 'Groups to join',
+  findPlaceholder: 'Find groups',
   make: 'Make a group',
   makeGo: 'Make the group',
   neverMind: 'Never mind',
@@ -174,7 +190,7 @@ export const GROUP_TEXT = Object.freeze({
   makeAdmin: 'Make administrator',
   handOverAsk: (name, officers = true) => `Make ${name} the group's administrator? You'll become ${officers ? 'an officer.' : 'a member.'}`,
   handedOver: (name) => `${name} is the group's administrator now.`,
-  officerLine: "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, release a member's shop box, and choose who decorates. Only the administrator renames the group and names officers.",
+  officerLine: "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, release a member's shop box, answer people who ask to join, and choose who decorates. Only the administrator renames the group and names officers.",
   manage: 'Manage',
   manageTip: 'Members, roles and settings in Menu, Groups',
   manageWeb: 'Manage on the website',
@@ -194,7 +210,7 @@ export const INVITE_CARD_DESCRIPTION_MAX = 140;
 export function inviteCardParts(who, group, info = null) {
   const parts = [`${who} invited you to join `, { b: group }];
   if (!info) return [...parts, '.'];
-  const kind = `, a ${info.mode === 'private' ? 'private' : 'public'} group`;
+  const kind = info.mode === 'request' ? ', a group by request' : `, a ${info.mode === 'private' ? 'private' : 'public'} group`;
   let desc = String(info.description ?? '').replace(/\s+/g, ' ').trim();
   if (!desc) return [...parts, `${kind}.`];
   if (desc.length > INVITE_CARD_DESCRIPTION_MAX) desc = `${desc.slice(0, INVITE_CARD_DESCRIPTION_MAX - 1).trimEnd()}\u2026`;
@@ -213,7 +229,9 @@ export function normalizeGroup(g) {
     id: n0(g?.id),
     name: str(g?.name, 32) || 'A group',
     description: str(g?.description),
-    mode: g?.mode === 'private' ? 'private' : 'public',
+    mode: groupMode(g?.mode),
+    // I804: who is asking to join (the site sends them to a group's administrator and officers only).
+    requests: (Array.isArray(g?.requests) ? g.requests : []).map((r) => ({ id: n0(r?.id), name: str(r?.name, 32) || UNNAMED_PLAYER })).filter((r) => r.id),
     members: n0(g?.members),
     // Glitch's Administrator and Member (group.js:46-50) and an Officer between (ours, lane hallsocial1203).
     role: g?.role === 'admin' || g?.role === 'officer' ? g.role : 'member',
@@ -250,6 +268,8 @@ export function normalizeGroups(answer) {
     max: n0(answer?.max) || GROUPS_MAX,
     groups,
     invites,
+    // I804: the groups you are asking to join.
+    asking: (Array.isArray(answer?.asking) ? answer.asking : []).map(n0).filter(Boolean),
     channels: {
       global: ch.global !== false,
       help: ch.help === 'help' ? 'help' : 'newbie',

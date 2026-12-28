@@ -78,7 +78,7 @@ import { denseSprite } from '../sprite-dense.js?v=c985ae8e';
 import { rainbowSound, showRainbow } from '../overlays.js?v=f50a9623';
 import { moodScaledXp } from '../mood-xp.js?v=ef83f02b';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c7f6f301';
-import { createMinnAccount } from '../minn-account.js?v=7a967366';
+import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
 import { getSkillPackageOverride } from '../skill-packages.js?v=bfb87281';
 import {
   RADIANCE_TEXT,

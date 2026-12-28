@@ -24,7 +24,7 @@ import { join } from 'node:path';
 import { createHomeDecorState, furnitureSize, listPlaceable, snapPlacement } from '../public/js/home-decor.js?v=1617ac4c';
 import { casePut, caseTake, grantFurnishings, privateTrophies } from '../public/js/old-house-storage.js?v=6520b224';
 import { apartmentDecorSeed } from '../public/js/apartment.js?v=4bdacb64';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=cd322255';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9afbc66f';
 import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=473bc00c';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=7630aef5';

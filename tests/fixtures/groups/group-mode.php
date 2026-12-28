@@ -170,7 +170,7 @@ try {
         'back' => $post(ADA, ['mode' => 'private']), 'backMode' => $mode(), 'twice' => $post(ADA, ['mode' => 'private'])['location'],
         'said' => str_contains($page(ADA, ['said' => 'private'])['html'], GroupPages::COPY['nowPrivate']),
     ];
-    $out['text'] = ['ask' => Groups::publicAsk('Sunday Club'), 'yes' => Groups::PUBLIC_YES, 'lines' => [Groups::privacyLine('private', 14, true), Groups::privacyLine('private', 1, false), Groups::privacyLine('public', 3, true), Groups::privacyLine('public', 3, false)]];
+    $out['text'] = ['ask' => Groups::publicAsk('Sunday Club'), 'yes' => Groups::PUBLIC_YES, 'lines' => [Groups::privacyLine('private', 14, true), Groups::privacyLine('private', 1, false), Groups::privacyLine('public', 3, true), Groups::privacyLine('public', 3, false), Groups::privacyLine('request', 3, true), Groups::privacyLine('request', 3, false)]];
 
     // The realtime server is down as the group goes public and takes a new name: kept, and told again quietly later.
     $server = new Fake([]);
@@ -185,6 +185,72 @@ try {
     $out['down']['calls'] = count($calls());
     $out['down']['left'] = $site->option(Groups::UNSENT_OPTION);
     $out['group'] = $pub;
+
+    // == I804: by request. Cy is outside, Bea a member, Di leaves to ask through the website ==
+    $q = [];
+    $req = $db->table(Groups::REQUESTS);
+    $route = static fn (int $who, Method $m, string $tail, string $fn, array $args = []): array => $rest($who, $m, "groups/{$pub}/requests{$tail}", static fn (Seams $s, Request $r): Response => (new Groups($s))->{$fn}($r, (string) $pub, ...$args));
+    $names = static function (int $who) use ($mine, $pub): ?array {
+        foreach ($mine($who)['body']['groups'] ?? [] as $g) {
+            if ($g['id'] === $pub) {
+                return isset($g['requests']) ? array_column($g['requests'], 'name') : null;
+            }
+        }
+        return null;
+    };
+    $server = new Fake(['*' => ['status' => 'ok']]);
+    $m = $edit(ADA, ['mode' => 'request']);
+    $q['mode'] = ['status' => $m['status'], 'mode' => $m['body']['mode'] ?? null];
+    $q['modeCalls'] = $calls();
+    $q['found'] = array_column($rest(CY, Method::Get, 'groups/search', static fn (Seams $s, Request $r): Response => (new Groups($s))->search($r), [], ['q' => 'zebras'])['body']['groups'] ?? [], 'mode');
+    $q['show'] = $meets(CY)['show']['status'];
+    $q['joins'] = $join(CY);
+    $server = new Fake(['*' => ['status' => 'ok']]);
+    $ask = static fn (int $who): array => $route($who, Method::Post, '', 'askToJoin');
+    $q['ask'] = $ask(CY)['status'];
+    $q['asking'] = $mine(CY)['body']['asking'] ?? null;
+    $q['askAgain'] = $ask(CY)['status'];
+    $q['askCalls'] = $calls();
+    $q['adaSees'] = $names(ADA);
+    $q['beaSees'] = $names(BEA);
+    $db->execute("UPDATE {$members} SET role = 'officer' WHERE group_id = ? AND user_id = ?", [$pub, BEA]);
+    $q['officerSees'] = $names(BEA);
+    $db->execute("UPDATE {$members} SET role = 'member' WHERE group_id = ? AND user_id = ?", [$pub, BEA]);
+    $q['memberAnswers'] = $route(BEA, Method::Post, '/' . CY, 'accept', [(string) CY])['status'];
+    $q['selfAnswers'] = $route(CY, Method::Post, '/' . CY, 'accept', [(string) CY])['status'];
+    $q['webAda'] = str_contains($page(ADA)['html'], 'data-gm-asking-player="' . CY . '"');
+    $q['webBea'] = str_contains($page(BEA)['html'], 'data-gm-asking-player');
+    $server = new Fake(['*' => ['status' => 'ok']]);
+    $q['declined'] = $route(ADA, Method::Delete, '/' . CY, 'turnDown', [(string) CY])['status'];
+    $q['declinedCalls'] = count($calls());
+    $q['afterDecline'] = $mine(CY)['body']['asking'] ?? null;
+    $q['tooSoon'] = array_diff_key($ask(CY), ['body' => 1]);
+    $route(CY, Method::Delete, '', 'takeBack');
+    $q['takeBackKeepsNo'] = $ask(CY)['status'];
+    $old = $at($now - (Groups::REQUEST_DAYS + 1) * 86400);
+    $db->execute("UPDATE {$req} SET asked_at = ?, declined_at = ? WHERE user_id = ?", [$old, $old, CY]);
+    $q['later'] = $ask(CY)['status'];
+    $db->execute("UPDATE {$req} SET asked_at = ? WHERE user_id = ?", [$old, CY]);
+    $q['ranOut'] = $names(ADA);
+    $ask(CY);
+    $server = new Fake(['*' => ['status' => 'ok']]);
+    $a = $route(ADA, Method::Post, '/' . CY, 'accept', [(string) CY]);
+    $q['accepted'] = ['status' => $a['status'], 'who' => $a['body']['accepted']['name'] ?? null];
+    $q['acceptCalls'] = $calls();
+    $q['isMember'] = Groups::memberOf($db, $pub, CY) !== null;
+    $q['acceptAgain'] = $route(ADA, Method::Post, '/' . CY, 'accept', [(string) CY])['status'];
+    // Di: blocked by the administrator, then let in from the Manage page.
+    $db->execute("DELETE FROM {$members} WHERE group_id = ? AND user_id = ?", [$pub, DI]);
+    $ignores = $db->table(\Groddle\Minn\Buddies::IGNORES);
+    $db->execute("INSERT INTO {$ignores} (user_id, ignored_id, added_at) VALUES (?, ?, ?)", [ADA, DI, $at($now)]);
+    $q['blocked'] = $ask(DI)['status'];
+    $db->execute("DELETE FROM {$ignores}");
+    $ask(DI);
+    $q['web'] = ['yes' => $as(ADA, Method::Post, "/chat/groups/{$pub}/requests/" . DI . '/', [], ['answer' => 'yes', '_wpnonce' => Nonce::create(ADA, 'token-' . ADA)], true, static fn (Seams $s, Request $r): Response => (new GroupPages($s))->answer($r, (string) $pub, (string) DI))['location'] ?? null];
+    $q['webMember'] = Groups::memberOf($db, $pub, DI) !== null;
+    $db->execute("DELETE FROM {$members} WHERE group_id = ? AND user_id = ?", [$priv, CY]);
+    $q['privateAsk'] = $rest(CY, Method::Post, "groups/{$priv}/requests", static fn (Seams $s, Request $r): Response => (new Groups($s))->askToJoin($r, (string) $priv))['status'];
+    $out['requests'] = $q;
 } finally {
     $root->query("DROP DATABASE IF EXISTS `{$name}`");
 }

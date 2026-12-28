@@ -7,7 +7,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../public/js/group-privacy.js?v=fadaf5ec';
+import { PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../public/js/group-privacy.js?v=fc87e4ae';
 import { fakeSite, openMore, openPeoplePage, openTab, root } from './people-browser.js';
 
 let playwright = null;

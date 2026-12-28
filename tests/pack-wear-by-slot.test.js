@@ -15,7 +15,7 @@ import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTag, createToolCondition
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
 import { unitPlaces } from '../public/js/pack-slots.js?v=72edcf38';
 import { createDroppedItemState, placeDroppedBag, takeDroppedRecord } from '../public/js/world-items.js?v=a9c6024b';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=935dc30d';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=3e5028be';
 
 ensureCubimalItems();
 const CHICK = 'npc_cubimal_chick';

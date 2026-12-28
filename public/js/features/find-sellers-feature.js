@@ -26,7 +26,7 @@
 
 import { itemName } from '../item-names.js?v=02574403';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { createMinnAccount } from '../minn-account.js?v=7a967366';
+import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { displayRefusal, isFurniture } from '../home-decor.js?v=1617ac4c';
 import { isBagClass } from '../pack-slots.js?v=72edcf38';

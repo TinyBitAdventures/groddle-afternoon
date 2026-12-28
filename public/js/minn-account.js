@@ -151,7 +151,7 @@ export function createMinnAccount(opts = {}) {
       const body = {};
       if (name !== undefined) body.name = String(name ?? '');
       if (description !== undefined) body.description = String(description ?? '');
-      if (mode !== undefined) body.mode = mode === 'private' ? 'private' : 'public';
+      if (mode !== undefined) body.mode = mode === 'private' || mode === 'request' ? mode : 'public';
       if (confirm === true) body.confirm = true;
       return buddyCall('Saving the group', `groups/${Number(id)}`, { method: 'PUT', body });
     },
@@ -163,6 +163,19 @@ export function createMinnAccount(opts = {}) {
 
     async joinGroup(id) {
       return buddyCall('Joining the group', `groups/${Number(id)}/members`, { method: 'POST' });
+    },
+
+    /** I804: asks to join a group by request; takes it back; and, for its administrator and officers, answers `playerId`. */
+    async askToJoinGroup(id) {
+      return buddyCall('Asking to join', `groups/${Number(id)}/requests`, { method: 'POST' });
+    },
+
+    async takeBackGroupAsk(id) {
+      return buddyCall('Taking it back', `groups/${Number(id)}/requests`, { method: 'DELETE' });
+    },
+
+    async answerGroupAsk(id, playerId, yes) {
+      return buddyCall('Answering', `groups/${Number(id)}/requests/${Number(playerId)}`, { method: yes ? 'POST' : 'DELETE' });
     },
 
     async leaveGroup(id) {

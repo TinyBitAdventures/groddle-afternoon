@@ -387,9 +387,9 @@
 
     ['GET', /^groups$/, groupsAnswer],
     ['PUT', /^groups\/chats$/, (m, b) => { chats = { channels: b.channels || [], muted: b.muted || [], closed: b.closed || [], quiet: b.quiet || [] }; return { chats }; }],
-    ['GET', /^groups\/search$/, (m, b, q) => ({ q: q.get('q') || '', groups: groups.filter((g) => g.mode === 'public' && g.name.toLowerCase().includes(String(q.get('q') || '').toLowerCase())).map((g) => ({ ...groupCard(g), member: Boolean(memberOf(g)) })) })],
+    ['GET', /^groups\/search$/, (m, b, q) => ({ q: q.get('q') || '', groups: groups.filter((g) => g.mode !== 'private' && g.name.toLowerCase().includes(String(q.get('q') || '').toLowerCase())).map((g) => ({ ...groupCard(g), member: Boolean(memberOf(g)) })) })],
     ['POST', /^groups$/, (m, b) => {
-      const g = { id: 9950 + groups.length, name: String(b.name), description: String(b.description || ''), mode: b.mode === 'private' ? 'private' : 'public', people: [{ id: me.id, role: 'admin', decorate: true, joinedAt: iso(Date.now()) }] };
+      const g = { id: 9950 + groups.length, name: String(b.name), description: String(b.description || ''), mode: ['private', 'request'].includes(b.mode) ? b.mode : 'public', people: [{ id: me.id, role: 'admin', decorate: true, joinedAt: iso(Date.now()) }] };
       groups.push(g);
       return [201, { ...groupsAnswer(), created: g.id }];
     }],

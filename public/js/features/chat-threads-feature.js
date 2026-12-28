@@ -27,10 +27,10 @@
  */
 import { applyLineEdit } from '../chat-edit.js?v=102504a5';
 import { THREAD_TEXT, replyFrame, siteKey, threadTarget } from '../chat-threads.js?v=aabb3252';
-import { chatLine, shownName } from '../groups.js?v=23d42d02';
+import { chatLine, shownName } from '../groups.js?v=b2529fef';
 import { drawerLine, normalLine } from '../player-im.js?v=fc95ce89';
 import { imKey, lineKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
-import { createMinnAccount } from '../minn-account.js?v=7a967366';
+import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
 
 export const CHAT_THREADS_FEATURE_ID = 'chat-threads';
 
