@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isOneClick, ONE_CLICK_VERBS, signpostArmRows, worldContextAction } from '../public/js/world-context-menu.js?v=d0650ab9';
+import { isOneClick, ONE_CLICK_VERBS, signpostArmRows, worldContextAction } from '../public/js/world-context-menu.js?v=d1379fcd';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=c49dddb9';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');

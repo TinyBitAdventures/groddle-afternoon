@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, setSwitchPlate } from '../public/js/home-light-switch.js?v=8aed2009';
-import { canFlipPiece, flipFurniture, furnitureDef, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=b6359856';
+import { canFlipPiece, flipFurniture, furnitureDef, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=3293f0a8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -73,12 +73,12 @@ const {
   snapPlacement,
   stackSurfaceAt,
   toggleBogStockFixture,
-} = await import('../public/js/home-decor.js?v=b6359856');
+} = await import('../public/js/home-decor.js?v=3293f0a8');
 const {
   BOG_CELLAR_BED,
   createBogCellarState,
   placementCheck,
-} = await import('../public/js/home-cultivation.js?v=f1f2db5d');
+} = await import('../public/js/home-cultivation.js?v=8036330e');
 const { spriteWorldHitBox } = await import('../public/js/pick.js?v=a8175a4f');
 const { avatarHitBox, boxesTouch } = await import('../public/js/reach.js?v=1cb48301');
 const { findClimbWallNear } = await import('../public/js/street-model.js?v=4ded635c');
@@ -86,7 +86,7 @@ const {
   homesFeature,
   settleStacksOntoFloor,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=c663e27f');
+} = await import('../public/js/features/homes-feature.js?v=4c437f72');
 
 const ROOT = join(import.meta.dirname, '..');
 

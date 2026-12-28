@@ -25,11 +25,11 @@ import {
   parseHouseFileText,
   resolveHouseFileUrl,
   validateHouseFile,
-} from '../public/js/house-file.js?v=dfaabb0d';
-import { applyHouse, bootHouseFile, houseFileRequest } from '../public/js/house-file-loader.js?v=5655ac3f';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=c663e27f';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=2abf9b69';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=4dece8d4';
+} from '../public/js/house-file.js?v=ab21f2dc';
+import { applyHouse, bootHouseFile, houseFileRequest } from '../public/js/house-file-loader.js?v=b0b77fb5';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=4c437f72';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=a48dc87f';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=0d8b6022';
 import { createHomeState, imagineHome } from '../public/js/homes.js?v=5d9c4365';
 import { normalizeDroppedItemState, setDownStack } from '../public/js/world-items.js?v=39908513';
 

@@ -93,7 +93,7 @@ import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from 
 import { gardenHalfWidth } from './garden-view.js?v=3b210982';
 import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=0d3aa9ee';
 import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=92d31b5d';
-import { cleanModelLayout, modelHomeOf } from './model-home-rooms.js?v=a8755ffc';
+import { cleanModelLayout, modelHomeOf } from './model-home-rooms.js?v=7623dd93';
 import { isRoomOf } from './home-kinds.js?v=42b72604';
 
 export const YARD_SEGMENT_W = 150;

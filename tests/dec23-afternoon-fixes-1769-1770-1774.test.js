@@ -17,8 +17,8 @@ import {
 } from '../public/js/item-transforms.js?v=70f9f909';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { advanceCubimalRacer, cubimalRacePlanks, ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=5b692431';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=4db2d3fc';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=7f9a5051';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=98d613e8';
 
 ensureCubimalItems();
 

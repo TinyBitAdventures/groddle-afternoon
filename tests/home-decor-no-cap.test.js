@@ -13,10 +13,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { createHomeDecorState, interiorWidth, normalizeHomeDecorState, placeFurniture, renderOrder } from '../public/js/home-decor.js?v=b6359856';
-import { createFloorsState } from '../public/js/home-floors.js?v=5fe4663e';
-import { normalizeOwnerStacks } from '../public/js/neighbours-mp.js?v=ca7a5319';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=c663e27f';
+import { createHomeDecorState, interiorWidth, normalizeHomeDecorState, placeFurniture, renderOrder } from '../public/js/home-decor.js?v=3293f0a8';
+import { createFloorsState } from '../public/js/home-floors.js?v=1b1328f6';
+import { normalizeOwnerStacks } from '../public/js/neighbours-mp.js?v=6929e994';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=4c437f72';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -19,12 +19,12 @@ import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
   CREATURE_LIMITS, HELLO_VERB, clipFrame, clipReach, createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, frameBox, normaliseCreature, sheetFrames,
 } from '../public/js/map-creatures.js?v=298b7de2';
-import { oneClickChoice } from '../public/js/world-context-menu.js?v=d0650ab9';
+import { oneClickChoice } from '../public/js/world-context-menu.js?v=d1379fcd';
 import { wayFrom, closedArm } from '../public/js/map-real.js?v=e8af1fe8';
 import { registerDraftStreets } from '../public/js/street-loader.js?v=d2ec8002';
 import { CONDITION, MAP_CONDITION, createVisit, inRound, plainWorld } from '../public/js/map-routines.js?v=10922ab7';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=882a5eec';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=7e755a85';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=47d85243';
 import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=434332fa';
 import { playerRefusal } from '../public/js/builder/player-mode.js?v=68a4b5de';
 import { HAS_PHP, PHP } from './php.js';

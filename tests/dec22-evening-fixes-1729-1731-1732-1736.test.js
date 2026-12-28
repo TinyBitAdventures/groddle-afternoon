@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { oneClickVerbId } from '../public/js/world-context-menu.js?v=d0650ab9';
+import { oneClickVerbId } from '../public/js/world-context-menu.js?v=d1379fcd';
 import { ABODE_TEXT, abodeDeedHint, abodeDeedModel } from '../public/js/ui/abode-slots.js?v=84e7b944';
 import { ABODE_DEED_TIERS, REAL_ESTATE_DEED_1_DEF, REAL_ESTATE_DEED_2_DEF } from '../public/js/abode-deed-quests.js?v=7de118f0';
 import { abodeSlotSummary } from '../public/js/quarter.js?v=ac898876';

@@ -8,7 +8,7 @@
  * bogAllPodBounds gives. Every x and y is room px.
  */
 import { BOG_APARTMENT_STYLES, bogAllPodBounds, bogFurnitureBounds, bogNearestPod, bogPodAt } from './bog-apartment.js?v=92d31b5d';
-import { modelHomeOf, modelNearestRoom, modelRoomAt, modelRoomX } from './model-home-rooms.js?v=a8755ffc';
+import { modelHomeOf, modelNearestRoom, modelRoomAt, modelRoomX } from './model-home-rooms.js?v=7623dd93';
 
 /** A model home's decor (home-decor.js normalizeHomeDecorState): `place: 'model'`, its `layout` the home's. */
 export const MODEL_PLACE = 'model';

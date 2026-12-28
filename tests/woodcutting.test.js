@@ -21,7 +21,7 @@ import {
   setToolRemaining,
 } from '../public/js/tools.js?v=0ee68ad3';
 import { getVerbsFor, runVerb } from '../public/content.js?v=7aaee048';
-import { actionDurationFor } from '../public/js/action-timing.js?v=f6b6a7a4';
+import { actionDurationFor } from '../public/js/action-timing.js?v=2306a835';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
