@@ -22,7 +22,7 @@ import {
   RETIRED_BODY_STYLES,
   appearanceCacheKey,
   STORAGE_KEY,
-} from '../public/js/character-builder.js?v=e6d09a3d';
+} from '../public/js/character-builder.js?v=40902ded';
 import { expandCatalog, lookKey, resolveLook } from '../public/js/avatar-looks.js?v=d38f03e5';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -162,6 +162,16 @@ describe('vector presets', () => {
     h *= 60;
     return { h: h < 0 ? h + 360 : h, l: (mx + Math.min(r, g, b)) / 2 };
   };
+  it('has a Beach look: sun hat, shades, Hawaiian shirt, shorts and flip flops, all pieces the wardrobe has (#1954)', () => {
+    const v = APPEARANCE_PRESETS.beach.appearance.vector;
+    assert.equal(v.outfit.shoes, 'havaianas');
+    for (const type of ['hat', 'glasses', 'shirt', 'pants', 'shoes']) {
+      const it = catalog.types[type].find((i) => i.name === v.outfit[type]);
+      assert.ok(it, type);
+      assert.ok((v.variant?.[type] ?? 0) < it.variants.length, `${type} colourway`);
+    }
+  });
+
   // Each colour theme the classic portrait used to recolour: its hair hue range (degrees).
   const THEMES = { blueberry: [190, 250], autumn: [10, 40], midnight: [220, 300], candy: [300, 350], forest: [80, 160] };
 
@@ -229,6 +239,6 @@ describe('vector presets', () => {
       assert.ok(!keys.has(key), `${p.id} looks like ${keys.get(key)}`);
       keys.set(key, p.id);
     }
-    assert.equal(keys.size, 28);
+    assert.equal(keys.size, 29);
   });
 });

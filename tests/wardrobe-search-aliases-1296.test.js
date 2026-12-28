@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SEARCH_ALIASES, filterOptions } from '../public/js/avatar-tiles.js?v=382ecb1c';
+import { SEARCH_ALIASES, filterOptions } from '../public/js/avatar-tiles.js?v=061c6899';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = JSON.parse(readFileSync(join(root, 'public/assets/avatar/catalog.json'), 'utf8'));
@@ -33,6 +33,18 @@ describe('#1296: Wardrobe search aliases', () => {
     for (const cls of ['xmas_sweater', 'Candy_Cane_Sweater', 'Xmas_Tree_Sweater', 'Xmas_Yeti_Sweater', 'Xmas_RainPiggy_Sweater']) {
       assert.ok(hits.includes(cls), `expected ${cls} in glitchmas shirt search`);
     }
+  });
+
+  it('plain words find the flip flops and the sandals, and "beach" finds something to wear in every part (#1954)', () => {
+    const of = (type) => [{ name: 'none', label: 'None' }, ...catalog.types[type].map((a) => ({ name: a.name, label: a.label }))];
+    const hits = (type, q) => filterOptions(of(type), q).map((o) => o.name);
+    for (const q of ['flip', 'flip flop', 'Flip Flops', 'flip-flop', 'flipflop', 'havaianas', 'sandal']) assert.ok(hits('shoes', q).includes('havaianas'), q);
+    assert.ok(hits('shoes', 'sandals').length >= 7);
+    for (const type of ['hat', 'glasses', 'shirt', 'pants', 'dress', 'skirt', 'shoes']) assert.ok(hits(type, 'beach').length >= 1, type);
+    for (const s of hits('shoes', 'sandals').filter((n) => n.endsWith('sandals'))) assert.ok(hits('shoes', 'beach').includes(s), s);
+    // Every word is on a piece the wardrobe has.
+    const all = new Set(Object.values(catalog.types).flat().map((a) => a.name));
+    for (const name of Object.keys(SEARCH_ALIASES)) assert.ok(all.has(name), name);
   });
 
   it('does not return None or break normal label/name matching', () => {

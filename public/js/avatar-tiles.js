@@ -137,6 +137,26 @@ export const SEARCH_ALIASES = Object.freeze({
   // What players remember them by (#1562): the skull buckle and tail are drawn by the dress art.
   rook_dress: Object.freeze(['skull', 'tail', 'rook', 'navy', 'tattered']),
   nose_20101109E: Object.freeze(['cat nose', 'animal nose', 'small dark nose']),
+  // #1954: plain words for things with a brand's or a maker's name, and everything for the beach under "beach".
+  havaianas: Object.freeze(['flip flops', 'flip-flops', 'flipflops', 'sandals', 'beach', 'summer']),
+  cross_strap_sandals: Object.freeze(['beach', 'summer']),
+  nike_strap_sandals: Object.freeze(['beach', 'summer']),
+  rose_sandals: Object.freeze(['beach', 'summer']),
+  sandals_with_heels: Object.freeze(['beach', 'summer']),
+  wide_strap_sandals: Object.freeze(['slides', 'beach', 'summer']),
+  crocs_with_socks: Object.freeze(['clogs', 'sandals']),
+  geta: Object.freeze(['sandals']),
+  Hawaii_long: Object.freeze(['hawaiian', 'tropical', 'beach', 'summer']),
+  polka_dot_bikini_top: Object.freeze(['swimsuit', 'swimming', 'bathing suit', 'beach', 'summer']),
+  polka_dot_bikini_bottom: Object.freeze(['swimsuit', 'swimming', 'bathing suit', 'beach', 'summer']),
+  mask_and_snorkel: Object.freeze(['swimming', 'diving', 'goggles', 'beach', 'summer']),
+  hawaiian_shirt: Object.freeze(['aloha', 'tropical', 'beach', 'summer']),
+  girl_straw_hat: Object.freeze(['sun hat', 'beach', 'summer']),
+  man_straw_hat: Object.freeze(['straw hat', 'sun hat', 'beach', 'summer']),
+  floral_print_sundress: Object.freeze(['sun dress', 'beach', 'summer']),
+  cargo_shorts: Object.freeze(['beach', 'summer']),
+  lightweight_shorts: Object.freeze(['swim trunks', 'swimming', 'beach', 'summer']),
+  glasses_sunglasses: Object.freeze(['shades', 'beach', 'summer']),
 });
 
 /** Options matching a search (label, article name, or alias), None kept only with no search. */

@@ -210,6 +210,17 @@ export const APPEARANCE_PRESETS = {
       hairColor: 111,
     }),
   },
+  // #1954 (a player's request): dressed for the beach, flip flops and all.
+  beach: {
+    id: 'beach',
+    label: 'Beach',
+    appearance: vectorPreset({
+      outfit: { hair: 'hair_12', hat: 'man_straw_hat', eyes: 'eyes_02', mouth: 'mouth_10', nose: 'nose_0006', ears: 'ears_0001', shirt: 'hawaiian_shirt', pants: 'lightweight_shorts', shoes: 'havaianas', glasses: 'glasses_sunglasses' },
+      variant: { hat: 0, shirt: 1, pants: 0, shoes: 0, glasses: 0 },
+      skinColor: 33,
+      hairColor: 74,
+    }),
+  },
   dapper: {
     id: 'dapper',
     label: 'Dapper',
