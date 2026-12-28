@@ -376,7 +376,7 @@ export async function buildEncyclopedia(data = null) {
   {
     const p = '../../../../';
     const P = makeParts(p, info, d.nameOf);
-    for (const l of lists) put(`${OUT}/streets/with/${l.slug}/index.html`, shell({ p, title: `${l.title} · Groddle Encyclopedia`, description: `${l.title}: ${l.rows.length} streets of the Groddle Afternoon remake, by region.`, body: listPage(l, { info, P, entrySearch, how: howLinks(`list:${l.slug}`, d, p) }), css: 'encyclopedia/streets.css' }));
+    for (const l of lists) put(`${OUT}/streets/with/${l.slug}/index.html`, shell({ p, title: `${l.title} · Groddle Encyclopedia`, description: `${l.title}: ${l.rows.length} streets of the Groddle Afternoon remake, by region.`, body: listPage(l, { info, P, entrySearch, how: howLinks(`list:${l.slug}`, d, p) }), css: 'encyclopedia/streets.css', module: l.live ? 'encyclopedia/street-live.js' : null }));
     const p3 = '../../../';
     put(`${OUT}/streets/with/index.html`, shell({ p: p3, title: 'Streets with… · Groddle Encyclopedia', description: 'Every street with a community garden, a shrine, a vendor, a subway station, or a rock, tree, animal or thing to harvest, by region.', body: listsIndex(lists, { P: makeParts(p3, info, d.nameOf), entrySearch, how: howLinks(`page:${LISTS_PATH}`, d, p3) }), css: 'encyclopedia/streets.css' }));
   }

@@ -269,15 +269,15 @@ describe('every page that runs scripts loads the map and the hook first', () => 
     assert.match(theme, /const URL = '\/wp-json\/groddle\/v1\/hit';/);
   });
 
-  it('encyclopedia/street-live.js fetches nothing but the site\'s streets/live route, imports nothing', () => {
+  it('encyclopedia/street-live.js fetches nothing but the site\'s street counts, imports nothing', () => {
     const live = read('public/encyclopedia/street-live.js');
-    assert.deepEqual([...live.matchAll(/\bfetch(?:Fn)?\s*\(([^,)]+)/g)].map((m) => m[1].trim()), ['url']);
+    assert.deepEqual([...live.matchAll(/\bfetch(?:Fn)?\s*\(([^,)]+)/g)].map((m) => m[1].trim()), ['url', 'url']);
     assert.match(live, /const url = new URL\(el\.dataset\.liveUrl, document\.baseURI\);/);
     assert.doesNotMatch(live, /^\s*import\b|\bimport\s*\(|\.src\s*=|new Image\b/m);
     // The page names the route: the site's REST address, never a game data file.
     for (const page of git(root, 'ls-files', 'public/encyclopedia/streets').split('\n').filter((f) => f.endsWith('.html'))) {
       const url = /data-live-url="([^"]+)"/.exec(read(page))?.[1];
-      if (url) assert.match(url, /^(\.\.\/)+wp-json\/groddle\/v1\/streets\/live$/, page);
+      if (url) assert.match(url, /^(\.\.\/)+wp-json\/groddle\/v1\/streets\/(live|today)$/, page);
     }
   });
 

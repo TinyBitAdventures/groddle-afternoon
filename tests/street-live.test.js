@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { LIVE_NOTE } from '../tools/encyclopedia/streets.mjs';
-import { agoText, fill, liveLines, load } from '../public/encyclopedia/street-live.js?v=1df27e44';
+import { agoText, fill, listWords, liveLines, load } from '../public/encyclopedia/street-live.js?v=17241eb4';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -40,6 +40,31 @@ function block(names = NAMES) {
     list,
   };
 }
+
+describe('a tree\'s own list of streets says how many stand today (I781)', () => {
+  const taken = 1798492151;
+  const now = (taken + 7200) * 1000;
+  const streets = { GA1: { wood_tree: 2 }, GA2: { wood_tree: 0, trant_bean: 1 }, GA3: { trant_bean: 1 } };
+  it('from the count of the day, a street with none said so', () => {
+    const w = listWords({ taken, streets }, 'wood_tree', ['GA1', 'GA2', 'GA3', 'GA4'], now);
+    assert.deepEqual(w.notes, { GA1: ['2 standing', false], GA2: ['none standing now', true] }, 'a street the count does not know keeps its number');
+    assert.equal(w.line, 'On 1 of these 2 streets now (checked 2 hours ago, once every game day).');
+    assert.match(listWords({ taken, streets }, 'wood_tree', ['GA1'], now).line, /^On all 1 /);
+    assert.match(listWords({ taken, streets }, 'wood_tree', ['GA2'], now).line, /^On none of these streets now/);
+  });
+  it('with no count, or one older than a day, the page is left as it is', () => {
+    assert.equal(listWords({ day: null }, 'wood_tree', ['GA1'], now), null);
+    assert.equal(listWords({ taken, streets }, 'wood_tree', ['GA1'], now + 86400e3), null);
+    assert.equal(listWords({ taken, streets }, 'npc_x', ['GA1'], now), null);
+  });
+  it('the built lists: every tree\'s names its streets, others load nothing', () => {
+    const list = (slug) => readFileSync(join(root, 'public/encyclopedia/streets/with', slug, 'index.html'), 'utf8');
+    const wood = list('wood-tree');
+    assert.match(wood, /data-live-list="wood_tree" data-live-url="(\.\.\/){4}wp-json\/groddle\/v1\/streets\/today" aria-live="polite" hidden/);
+    assert.ok(wood.includes(`<li data-street="${THICKET}">`) && wood.includes('encyclopedia/street-live.js'));
+    assert.doesNotMatch(list('metal-rock'), /data-street=|street-live/);
+  });
+});
 
 describe('street-live.js: the line a street page shows', () => {
   it('says how long ago the count was taken', () => {

@@ -2883,9 +2883,14 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7824,
+  "commits": 7825,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "new",
+    "text": "Keep this, and a note on a Teleportation Script"
+   },
    {
     "date": "2026-12-28",
     "kind": "new",
@@ -3000,11 +3005,6 @@
     "date": "2026-12-27",
     "kind": "fix",
     "text": "Fix iPad HUD/signposts, Character Builder, Make live max, Puzzle return, and Cloud Rings (#1805, #1943-#1950, #1952)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "new",
-    "text": "Make the three Hell Bar stools sittable (#1925)"
    }
   ]
  },

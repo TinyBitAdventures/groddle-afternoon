@@ -1875,7 +1875,7 @@
       "encyclopedia/facts/achievements.json": "167a2b64",
       "encyclopedia/facts/animals.json": "50a85661",
       "encyclopedia/facts/holidays.json": "18f62c88",
-      "encyclopedia/facts/how.json": "1460edbf",
+      "encyclopedia/facts/how.json": "851aee1f",
       "encyclopedia/facts/imagination.json": "f27b1fd4",
       "encyclopedia/facts/people.json": "fdaf67ef",
       "encyclopedia/facts/quests.json": "70f866e4",

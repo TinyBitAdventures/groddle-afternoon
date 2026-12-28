@@ -45,7 +45,7 @@ export function streetLists(d, info) {
   // A list by its address; a street is on it once (a vendor's store and the vendor standing there are one list).
   const list = (id, make) => {
     const l = lists.get(id) || lists.set(id, { ...make(), rows: [] }).get(id);
-    return { rows: { push: (r) => { if (!l.rows.some((x) => x.key === r.key)) l.rows.push(r); } } };
+    return { list: l, rows: { push: (r) => { if (!l.rows.some((x) => x.key === r.key)) l.rows.push(r); } } };
   };
   const streets = [...d.entries.values()].filter((e) => e.section === 'streets');
   for (const e of streets) {
@@ -78,8 +78,10 @@ export function streetLists(d, info) {
       const kind = cls.startsWith('npc_') && !k.startsWith('animals:') ? 'Other things' : cls === 'barnacle' ? 'Things to harvest' : kindOf(cls);
       const plural = (k.startsWith('item:') ? d.items.get(k.slice(5))?.plural : d.entries.get(k)?.creature?.plural) || '';
       const id = slug(it.name);
-      list(id, () => ({ kind, title: plural && plural !== it.name ? `Streets with ${plural}` : `Streets with ${article(it.name)} ${it.name}`, short: it.name, words: `${it.name} ${plural}`, icon: it.icon || null, about: k }))
-        .rows.push(row({ n, note: n > 1 ? `${fmt(n)}` : '' }));
+      const made = list(id, () => ({ kind, title: plural && plural !== it.name ? `Streets with ${plural}` : `Streets with ${article(it.name)} ${it.name}`, short: it.name, words: `${it.name} ${plural}`, icon: it.icon || null, about: k }));
+      made.rows.push(row({ n, note: n > 1 ? `${fmt(n)}` : '', tsid: st.tsid }));
+      // I781: a tree's list says how many stand today, from the site's count of the day (street-live.js fillList).
+      if (st.live && Object.hasOwn(st.live, cls)) made.list.live = cls;
     }
   }
   const out = [...lists].map(([id, l]) => ({ slug: id, ...l, words: `${l.words} ${KIND_WORDS[l.kind] || ''}`.trim() }))
@@ -103,10 +105,10 @@ export function listPage(l, { info, P, kit, entrySearch, how = '' }) {
   const groups = places.map((pk) => {
     const rows = byPlace.get(pk).sort((a, b) => nameOf(a.key).localeCompare(nameOf(b.key), 'en', { sensitivity: 'base' }));
     const region = info(pk) ? `<a href="${P.href(pk)}">${esc(nameOf(pk))}</a>` : esc(nameOf(pk));
-    return `<section class="ency-group" aria-label="${esc(nameOf(pk))}"><h2>${region} <span class="count">${fmt(rows.length)}</span></h2><ul class="snd-names">${rows.map((r) => `<li><a href="${P.href(r.key)}">${esc(nameOf(r.key))}</a>${r.note ? ` <span class="st-list-note">${esc(r.note)}</span>` : ''}</li>`).join('')}</ul></section>`;
+    return `<section class="ency-group" aria-label="${esc(nameOf(pk))}"><h2>${region} <span class="count">${fmt(rows.length)}</span></h2><ul class="snd-names">${rows.map((r) => `<li${l.live ? ` data-street="${esc(r.tsid)}"` : ''}><a href="${P.href(r.key)}">${esc(nameOf(r.key))}</a>${r.note ? ` <span class="st-list-note">${esc(r.note)}</span>` : ''}</li>`).join('')}</ul></section>`;
   }).join('\n      ');
   const about = l.about && info(l.about) ? ` More about it: <a href="${P.href(l.about)}">${esc(nameOf(l.about))}</a>.` : '';
-  const counted = l.rows.some((r) => r.n > 1) && l.kind !== 'Subway' ? ' A number after a street is how many it has.' : '';
+  const counted = l.rows.some((r) => r.n > 1) && l.kind !== 'Subway' ? `<span${l.live ? ' data-live-start' : ''}> ${l.live ? 'A number after a street is how many it starts with.' : 'A number after a street is how many it has.'}</span>` : '';
   return `
   <header class="masthead note-head cat-head">
     <div class="wrap">
@@ -115,7 +117,8 @@ export function listPage(l, { info, P, kit, entrySearch, how = '' }) {
       ${entrySearch('../../../')}
       </div>
       <h1>${esc(l.title)}</h1>
-      <p class="lead">${esc(many(l.rows.length, 'street'))} in ${esc(many(places.length, 'region'))}, as the remake builds them.${about}${counted}</p>
+      <p class="lead">${esc(many(l.rows.length, 'street'))} in ${esc(many(places.length, 'region'))}, as the remake builds them.${about}${counted}</p>${l.live ? `
+      <p class="st-live-day" data-live-list="${esc(l.live)}" data-live-url="../../../../wp-json/groddle/v1/streets/today" aria-live="polite" hidden></p>` : ''}
     </div>
   </header>
 

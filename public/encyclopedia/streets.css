@@ -23,6 +23,8 @@
 .st-lists .ency-chips { margin: 0 0 8px; }
 .st-lists-here { margin: 0 0 10px; }
 /* G1277 (#686): what stands on the street now, from the cached count (street-live.js). */
+.st-live-day { margin-top: 6px; font-weight: 700; }
+li.is-none a { color: var(--muted); }
 .st-live-when { font-weight: normal; font-size: 0.8em; color: var(--muted); }
 .st-live-list { margin-top: 4px; }
 .st-live-note { color: var(--muted); }

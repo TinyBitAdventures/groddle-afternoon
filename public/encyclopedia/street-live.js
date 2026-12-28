@@ -83,7 +83,71 @@ export async function load(el, fetchFn = fetch, now = Date.now) {
   }
 }
 
+/**
+ * I781 (report #1834: sent to a street whose Wood Trees were all felled): a tree's own list of streets says how many
+ * stand on each, from the site's count of the day, the one Find on the Map uses (groddle/v1/streets/today: { taken,
+ * streets: { tsid: { class: n } } }, those grown in Patches with them). Streets with none go last in their region. A
+ * street the count does not know, or no count younger than a day, keeps the starting number.
+ */
+const DAY = 86400;
+
+/** The list's words for `el`'s tree, or null: { line, notes: { tsid: [words, none] } }. */
+export function listWords(answer, cls, streets, nowMs) {
+  const age = nowMs / 1000 - Number(answer?.taken);
+  if (!answer?.streets || !(age > -DAY && age < DAY)) return null;
+  const notes = {};
+  let known = 0;
+  let standing = 0;
+  for (const tsid of streets) {
+    const n = answer.streets[tsid]?.[cls];
+    if (!Number.isInteger(n) || n < 0) continue;
+    known += 1;
+    if (n) standing += 1;
+    notes[tsid] = n ? [`${n} standing`, false] : ['none standing now', true];
+  }
+  if (!known) return null;
+  const line = standing === known ? `On all ${known} of these streets now` : standing ? `On ${standing} of these ${known} streets now` : 'On none of these streets now';
+  return { line: `${line} (${agoText(age)}, once every game day).`, notes };
+}
+
+export function fillList(el, answer, nowMs, doc = document) {
+  const rows = [...doc.querySelectorAll('li[data-street]')];
+  const words = listWords(answer, el.dataset.liveList, rows.map((li) => li.dataset.street), nowMs);
+  if (!words) return false;
+  for (const li of rows) {
+    const [note, none] = words.notes[li.dataset.street] || [];
+    if (!note) continue;
+    let span = li.querySelector('.st-list-note');
+    if (!span) {
+      span = doc.createElement('span');
+      span.className = 'st-list-note';
+      li.append(' ', span);
+    }
+    span.textContent = note;
+    li.classList.toggle('is-none', none);
+    if (none) li.parentElement.append(li);
+  }
+  for (const start of doc.querySelectorAll('[data-live-start]')) start.hidden = true;
+  el.textContent = words.line;
+  el.hidden = false;
+  return true;
+}
+
+/** The day's number keys the browser's cache, as Find's ask does (js/game-day.js: a day is 4 hours from this moment). */
+export async function loadList(el, fetchFn = fetch, now = Date.now) {
+  try {
+    const url = new URL(el.dataset.liveUrl, document.baseURI);
+    url.searchParams.set('day', String(Math.floor((now() / 1000 - 1238562000) / 14400)));
+    const r = await fetchFn(url, { credentials: 'omit', headers: { Accept: 'application/json' } });
+    return r.ok ? fillList(el, await r.json(), now()) : false;
+  } catch {
+    return false;
+  }
+}
+
 if (typeof document !== 'undefined') {
   const el = document.querySelector('[data-live-street]');
   if (el) load(el);
+  const list = document.querySelector('[data-live-list]');
+  if (list) loadList(list);
 }

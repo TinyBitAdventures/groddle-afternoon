@@ -589,7 +589,7 @@ export const GUIDES = [
     parts: [
       { h: 'Step by step', steps: [
         'Type its name in the [[page:encyclopedia/|Encyclopedia search]], for example [[search:salmon|salmon]] or [[search:metal rock|metal rock]]. Plurals work, and one typo is fine.',
-        'Open its Streets with… list, such as the [[list:salmon|salmon list]] or the [[list:metal-rock|Metal Rock list]]: every street that has it, by region, with how many when a street has more than one.',
+        'Open its Streets with… list, such as the [[list:salmon|salmon list]] or the [[list:metal-rock|Metal Rock list]]: every street that has it, by region, with how many when a street has more than one. A tree’s list says how many stand on each today.',
         'Pick a street near you. Each street page shows what lives and grows there, and the other lists it is on.',
       ] },
       { h: 'Other ways in', list: [
@@ -603,6 +603,7 @@ export const GUIDES = [
       { say: 'Plurals work, and one typo is fine', ok: () => says('encyclopedia/search-core.js', 'so a plural finds the singular and back', 'One typo (a letter missing, extra, changed or two swapped) is allowed') },
       { say: 'the Streets with… list for it comes first', ok: () => says('encyclopedia/search-core.js', 'ties put the "Streets with…" lists first') },
       { say: 'with how many when a street has more than one', ok: () => says('../tools/encyclopedia/street-lists.mjs', "A number after a street is how many it has.") },
+      { say: 'A tree’s list says how many stand on each today', ok: () => says('../public/encyclopedia/street-live.js', '`${n} standing`') },
       { say: 'the other lists it is on', ok: () => says('../tools/encyclopedia/streets.mjs', "sub('Other streets with these'") },
     ],
   },
