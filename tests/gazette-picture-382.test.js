@@ -32,7 +32,7 @@ const { LISTING_SEEDS } = await import('../public/js/treehouse-listing.js?v=fcdb
 const { TREEHOUSE_BLOCKS, TREEHOUSE_QUARTERS } = await import('../public/js/treehouse.js?v=0d3aa9ee');
 const { addItem } = await import('../public/js/inventory.js?v=f2b875a0');
 const { bindToolInventory, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=7a614886');
-const fx = await import('../public/js/screen-fx.js?v=e8b2540f');
+const fx = await import('../public/js/screen-fx.js?v=ae65046d');
 const { createIndex, addFacts, search } = await import('../public/encyclopedia/search-core.js?v=ec214beb');
 
 function engine() {

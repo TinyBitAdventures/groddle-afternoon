@@ -45,7 +45,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=9843e357';
+} from '../public/js/street-ecology.js?v=1497b6aa';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=95895eac';
 import { parallaxLayerOffset } from '../public/js/street-render.js?v=9c80e437';

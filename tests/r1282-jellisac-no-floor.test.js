@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PLANNED_NODE_CAPS, measuredNodeSpots } from '../public/js/street-ecology.js?v=9843e357';
+import { PLANNED_NODE_CAPS, measuredNodeSpots } from '../public/js/street-ecology.js?v=1497b6aa';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs?v=00000000';
 
 const root = join(import.meta.dirname, '..');

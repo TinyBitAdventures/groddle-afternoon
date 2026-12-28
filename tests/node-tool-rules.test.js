@@ -16,9 +16,9 @@ import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopi
 import { WORLD_DROP_RULES, dropFor } from '../public/js/world-drop.js?v=97e65ea4';
 import { CHOICE_MS, chooseTool, clearToolChoice, peekToolChoice, takeToolChoice } from '../public/js/tool-choice.js?v=e0dcb60e';
 import { PACK_TOOL_TEXT, nodesFor, packToolButtons, packToolCondition, planPackToolVerb } from '../public/js/pack-tool-verbs.js?v=479afbd9';
-import { packToolOrder } from '../public/js/features/resource-nodes-feature.js?v=f893a94d';
+import { packToolOrder } from '../public/js/features/resource-nodes-feature.js?v=36b8060d';
 import { CREW_NODES, CREW_VERBS, HELP_SCRAPE_LABEL, helpScrapeMessage } from '../public/js/help-dig.js?v=7a854b00';
-import { nodePerks } from '../public/js/street-objects.js?v=5d881094';
+import { nodePerks } from '../public/js/street-objects.js?v=6bd0bc45';
 
 const NOW = 1_700_000_000_000;
 const ctx = (extra = {}) => ({ now: NOW, dayKey: 'd1', rng: () => 0.5, ...extra });

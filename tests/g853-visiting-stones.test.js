@@ -19,7 +19,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=9843e357';
+} from '../public/js/street-ecology.js?v=1497b6aa';
 import {
   FURNITURE_GROUPS,
   STONE_DEAD_END_PX,

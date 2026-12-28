@@ -18,7 +18,7 @@ import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/conten
 import { createQuestState } from '../public/js/quests.js?v=e2ee7d25';
 import { pendingQuestOffers } from '../public/js/quest-offers.js?v=b82cfbb6';
 import { MP_RACE_QUESTS, MULTIPLAYER_QUESTS, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=8b71bb8c';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=19bb6dd6';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=69ff822a';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { HELL_LOCATION } from '../public/js/hell.js?v=44eda31e';
 import { HOG_MP_COURSE } from '../public/js/hog-haul-mp.js?v=67f873fe';
@@ -170,7 +170,7 @@ describe('the dead do not race', () => {
   });
 
   it('a race_match that reaches a dead page is left at once (races-feature)', async () => {
-    const { racesFeature } = await import('../public/js/features/races-feature.js?v=5c81b0f0');
+    const { racesFeature } = await import('../public/js/features/races-feature.js?v=a679f06d');
     const client = fakeClient(7);
     const toasts = [];
     const engine = {

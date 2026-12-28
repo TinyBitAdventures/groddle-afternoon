@@ -53,8 +53,8 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   unreachedFloorsFor,
-} from '../public/js/street-ecology.js?v=9843e357';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=f893a94d';
+} from '../public/js/street-ecology.js?v=1497b6aa';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=36b8060d';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { placementRequests, streetEcology, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';

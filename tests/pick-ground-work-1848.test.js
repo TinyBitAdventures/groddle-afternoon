@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import { pickTarget, resetPickMasks } from '../public/js/pick.js?v=c2025d1b';
-import { isGroundWork, wanders, workReady } from '../public/js/pick-work.js?v=923b95b9';
+import { isGroundWork, wanders, workReady } from '../public/js/pick-work.js?v=4385a6df';
 import { buildEnterChoices } from '../public/js/enter-chooser.js?v=2a3aa376';
 import { nearestPlotIndex } from '../public/js/garden-view.js?v=3b210982';
 

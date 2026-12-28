@@ -25,7 +25,7 @@ import { CUBIMAL_SERIES, openCubimalPackage, selectCubimal } from '../public/js/
 import { rollSoilDropTable } from '../public/js/patches.js?v=2d832f1a';
 import { selectSpinningWheelReward, startSpinningWheel, createSpinningWheelState } from '../public/js/spinning-wheel.js?v=b7964d88';
 import { rollDropTable as rollStreetJobDropTable } from '../public/js/street-jobs.js?v=a45bfb57';
-import { applyKinshipDrop } from '../public/js/animal-husbandry.js?v=6b46ad22';
+import { applyKinshipDrop } from '../public/js/animal-husbandry.js?v=f1c8b6b8';
 import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=0031cdf1';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

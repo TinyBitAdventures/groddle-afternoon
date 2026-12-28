@@ -29,7 +29,7 @@ globalThis.Image ??= class { set src(_) {} };
 const { TOWER_CHASSIS, TOWER_GEO, towerRoofLines, extraFloors } = await import('../public/js/home-tower.js?v=05a12416');
 const { towerHatchX, towerNeedsHatch, towerRoofEntryFloor, towerRoofEntryX } = await import('../public/js/roof-hatch.js?v=ccee86c9');
 const { homeTowerFeature, standsOnTowerRoof, towerApi, towerRoofSpot } = await import('../public/js/features/home-tower-feature.js?v=461c22dd');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=9afbc66f');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c0dd3b0f');
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const TOWER_X = 1000;

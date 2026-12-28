@@ -24,7 +24,7 @@ import { GARDEN_SPEEDUP,
   gardenActionProfile,
   gardenTalkbackKey,
 } from '../public/js/garden.js?v=77cc715d';
-import { getVerbsFor, runVerb } from '../public/content.js?v=9be6ffea';
+import { getVerbsFor, runVerb } from '../public/content.js?v=3ac76947';
 import { actionDurationFor, actionLabelFor } from '../public/js/action-timing.js?v=ea2e6a73';
 import { gardenPlotEvents } from '../public/js/quest-offers.js?v=b82cfbb6';
 import { applyTendAct, normalizeTendActs, plotsSnapshot, tendAct, tendedText } from '../public/js/neighbours-mp.js?v=607f2cbc';

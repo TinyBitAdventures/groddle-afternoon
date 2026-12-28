@@ -28,7 +28,7 @@ import { getAchievementCatalog, getBuffCatalog, getQuestCatalog, isContentReady 
 import { RECIPE_CATALOG, TOOL_CATALOG } from '../making.js?v=3c09c9d5';
 import { assignQuest } from '../quests.js?v=e2ee7d25';
 import { acceptOffer, declineOffer, ensureQuestOfferState, questOfferCard } from '../quest-offers.js?v=b82cfbb6';
-import { acceptCard } from './quest-offers-feature.js?v=19bb6dd6';
+import { acceptCard } from './quest-offers-feature.js?v=69ff822a';
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1';
 import { withQuestMarkup } from '../quest-text.js?v=3e50b508';
 import { daylightState, getGameDayKey, msUntilNewDay } from '../game-day.js?v=6a011ead';

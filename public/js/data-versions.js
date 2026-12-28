@@ -118,7 +118,7 @@
       "assets/content/signpost-graph.json": "15bd1f16",
       "assets/content/sound-keys.json": "fdcdf75d",
       "assets/content/street-arrivals.json": "cffa31c3",
-      "assets/content/street-ecology.json": "be6ac213",
+      "assets/content/street-ecology.json": "3cb4b4c1",
       "assets/content/style-profiles.json": "51807ec2",
       "assets/content/trade-items.json": "774aa4e0",
       "assets/content/zone.schema.json": "036b643a",

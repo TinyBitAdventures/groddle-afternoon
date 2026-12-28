@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { NONE_TYPES } from '../public/js/avatar-tiles.js?v=0b399b65';
 import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=e82e94d6';
 import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=1980e935';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=f35a65c3';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=7a209fc3';
 import { COLOUR_LEVEL_STREETS } from '../public/js/puzzle-triggers.js?v=7a6034de';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

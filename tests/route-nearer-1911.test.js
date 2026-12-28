@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ERRAND_TEXT, goalElsewhere, normalizeGoal } from '../public/js/map-errand.js?v=cc62870c';
 import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=685bef7b';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=dbb1c9e5';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9843e357';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=5b021cd8';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=1497b6aa';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 
 const json = (rel) => JSON.parse(readFileSync(new URL(`../public/${rel}`, import.meta.url), 'utf8'));

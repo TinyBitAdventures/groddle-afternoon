@@ -8,7 +8,7 @@ import { SOUND_CATEGORIES } from '../public/js/sound-keys.js?v=c5e48df6';
 import { SOUND_GROUP_LISTS, soundGroupOf } from '../public/js/sound-groups.js?v=1f6e5900';
 import { loadAudioLevels, saveAudioLevel } from '../public/js/audio-pref.js?v=90cc4e84';
 import { createAudioBuses } from '../public/js/audio-buses.js?v=c3aee8c2';
-import { createSoundBoard } from '../public/js/sound-board.js?v=9e9a738b';
+import { createSoundBoard } from '../public/js/sound-board.js?v=5709b5da';
 
 function fakeCtx() {
   const node = () => ({ gain: { value: 1, cancelScheduledValues() {}, setValueAtTime(v) { this.value = v; }, linearRampToValueAtTime() {} }, out: [], connect(n) { this.out.push(n); }, disconnect() {} });

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { decorateButtonTab, aptStyleTabFor } from '../public/js/features/homes-feature.js?v=9afbc66f';
+import { decorateButtonTab, aptStyleTabFor } from '../public/js/features/homes-feature.js?v=c0dd3b0f';
 
 // #1681 (Osprey): in an apartment Decorate and Change Style opened the same tab, because Decorate kept
 // the Walls/Layout tab Change Style had left. Decorate opens on Furniture there; Change Style on its own.
