@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { createMultiplayerSaveStore } from '../public/js/save-store.js';
+import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=c5aa5326';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

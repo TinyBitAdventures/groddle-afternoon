@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fakePixi, FakeEl } from './fake-scene.js';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b5537ae4';
-import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=b8848960';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=2c07aaa5';
+import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=f16f5bdf';
 import { JOURNEY_BUFF, purpleTimeline } from '../public/js/purple-journey.js?v=5e078ed8';
 import * as homes from '../public/js/homes.js?v=5d9c4365';
 

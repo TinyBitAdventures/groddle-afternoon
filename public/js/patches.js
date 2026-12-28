@@ -37,10 +37,10 @@ import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { createTrantState, fruitCapacityAt, resetTrantDay } from './trants.js?v=b9577da7';
 import { WOOD_TREE_MATURITY_MAP, adoptPlotWoodCounts, ensureWoodTreeState, resetWoodTreeDay } from './woodcutting.js?v=3c4cb5b5';
 import { canUseTool, useToolCondition } from './tools.js?v=53dee6d2';
-import { musicblockItemMeta } from './musicblocks.js?v=74a5742f';
+import { musicblockItemMeta } from './musicblocks.js?v=9dea88c2';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { loseEnergy, shiftMetabolic } from './metabolics.js?v=48f784bf';
-import { getGameDayStartMs } from './game-day.js?v=5aefb3ca';
+import { getGameDayStartMs } from './game-day.js?v=6a011ead';
 import { collectionDropGroup, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';
 
 export const PATCH_SOURCE = 'tinyspeck/glitch-GameServerJS CC0';

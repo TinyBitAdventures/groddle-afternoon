@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { RUN_MS } from '../public/js/feats-mp.js?v=d677b2b2';
-import { pendingNote, soloFeatsFeature, worldPendingNote } from '../public/js/features/solo-feats-feature.js?v=9e72f9ed';
+import { RUN_MS } from '../public/js/feats-mp.js?v=ef62e147';
+import { pendingNote, soloFeatsFeature, worldPendingNote } from '../public/js/features/solo-feats-feature.js?v=d65e2642';
 
 const root = join(import.meta.dirname, '..');
 

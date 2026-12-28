@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 
-import { createPlot, performPlotVerb } from '../public/js/patches.js?v=dd2c6c8c';
+import { createPlot, performPlotVerb } from '../public/js/patches.js?v=88f4bda8';
 import {
   BUSY_LINE,
   COPY,
@@ -33,10 +33,10 @@ import {
   sharedPatchesOn,
   soilRolls,
   stripSharedPlots,
-} from '../public/js/shared-patches.js?v=a7872a9e';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=14b7b946';
-import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=122d0d5c';
-import { FEATURES } from '../public/js/features/index.js?v=1fcc9f7b';
+} from '../public/js/shared-patches.js?v=f53bb01e';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=bd420030';
+import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=cf1ef6ae';
+import { FEATURES } from '../public/js/features/index.js?v=572ea5fc';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9843e357';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

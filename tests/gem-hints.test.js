@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor, runVerb } from '../public/content.js?v=3298166e';
+import { getVerbsFor, runVerb } from '../public/content.js?v=50733375';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { createMineRock, miningProfile } from '../public/js/mining.js?v=4c852b35';
 import { createToolConditionState } from '../public/js/tools.js?v=53dee6d2';

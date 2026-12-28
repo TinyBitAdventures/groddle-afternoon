@@ -12,10 +12,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as st from '../public/js/avatar-step.js?v=a8bbd053';
 import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { QURAZY_DAILY_MAX, createQurazyState, eventQurazy, qurazyDayIndex, qurazyFoundToday } from '../public/js/qurazy.js?v=8f598e0a';
+import { QURAZY_DAILY_MAX, createQurazyState, eventQurazy, qurazyDayIndex, qurazyFoundToday } from '../public/js/qurazy.js?v=74ec3fdb';
 import { quoinTouches } from '../public/js/quoins.js?v=42ba405b';
-import { qurazyFeature, qurazyFeatureState, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=241a073b';
-import { GAME_DAY_MS } from '../public/js/game-day.js?v=5aefb3ca';
+import { qurazyFeature, qurazyFeatureState, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=d288b80b';
+import { GAME_DAY_MS } from '../public/js/game-day.js?v=6a011ead';
 import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=18d45e4d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

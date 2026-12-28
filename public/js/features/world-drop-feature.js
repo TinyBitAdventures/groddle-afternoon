@@ -21,7 +21,7 @@
 
 import { ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { listAnimalFeedOptions } from '../animals.js?v=c62550c7';
+import { listAnimalFeedOptions } from '../animals.js?v=5527d2b8';
 import { isBagClass } from '../pack-slots.js?v=1e02af52';
 import { dropFor, dropTip } from '../world-drop.js?v=97e65ea4';
 import { canUseTool } from '../tools.js?v=53dee6d2';

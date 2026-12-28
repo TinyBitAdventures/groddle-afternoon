@@ -2883,9 +2883,14 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7819,
+  "commits": 7821,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "new",
+    "text": "Play by keyboard: Tab for the chats, Shift+B for the pack, and a Guide page"
+   },
    {
     "date": "2026-12-28",
     "kind": "improve",
@@ -3000,14 +3005,9 @@
     "date": "2026-12-27",
     "kind": "new",
     "text": "Allow placing and playing a House Radio in your Tower (#1923)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "fix",
-    "text": "Purplysa last-drop gravity duration, icicle tip hitboxes, and Shaft-1 checkpoint (#1921)"
    }
   ]
  },
- "tests": 3031,
+ "tests": 3033,
  "generatedAt": "2026-12-28"
 }

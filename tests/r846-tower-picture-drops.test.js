@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { ledgerFloorOf } from '../public/js/drops-mp.js?v=3787af00';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=r846drops';
 import { shotGroundStacks } from '../public/js/features/homes-feature.js?fresh=r846drops';
-import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=3408091c';
+import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=9294ef1e';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

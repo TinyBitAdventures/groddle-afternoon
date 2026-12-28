@@ -24,9 +24,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { STACK_SINK_PX, underFloorRestY } from '../public/js/walk-surface.js?v=a5f17b4c';
-import { BACK_YARD_GROUND_Y, housePlatforms, settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=9fd38bbc';
-import { createHomeDecorState, INTERIOR, interiorWidth } from '../public/js/home-decor.js?v=3408091c';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
+import { BACK_YARD_GROUND_Y, housePlatforms, settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=b4f4fd9f';
+import { createHomeDecorState, INTERIOR, interiorWidth } from '../public/js/home-decor.js?v=9294ef1e';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=607fff4f';
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=1cb48301';
 
 const root = join(import.meta.dirname, '..');

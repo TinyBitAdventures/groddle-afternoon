@@ -49,7 +49,7 @@ import {
   cubimalTagWith,
 } from '../cubimal-battle.js?v=4679d820';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
-import { readVisitScene } from '../neighbours-mp.js?v=93adbf2d';
+import { readVisitScene } from '../neighbours-mp.js?v=f11b7b8e';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';
 const SOLO_ID = 'solo';

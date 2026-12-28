@@ -6,7 +6,7 @@
   "drop/C-furniture.png": "8ef73f133c0cefb0ba5958ebac96dc9b65878ff7ad56cd4d2dcce1f081728afd",
   "drop/D-name-sign.png": "0d6dedbccaf953b5195ce09f0495446d71589af3f39ae6ac7dda2f43d1a78497",
   "drop/E-plaque.png": "fb03bdb8c9b5592685a9a8071f6cdba0eaefcf8c95873f0cb601b95a69bb276a",
-  "tool": "ee15664473b63de2f0a4c63b13ab34754bdb9585ed3d4e72fcaddcbd71001be8"
+  "tool": "89682e85a7574aedb2cfced04d8d9b5c1fb7dce1f4bd83818a6e39415b447fbb"
  },
  "files": {
   "assets/homes/hall/hall_room_ceiling_0@2x.webp": {
@@ -168,7 +168,7 @@
     300,
     916
    ],
-   "sha256": "f7d4595ec6001a95cf7273ee4e362e4a1aa9f65b9c8501f534db6cc67d4fb141"
+   "sha256": "55871d545f364008e5f2b24425a86fb2b4d11df3d91385713ebed151d5aaecff"
   },
   "assets/homes/hall/hall_room_wall_1@2x.webp": {
    "size": [
@@ -231,7 +231,7 @@
     300,
     916
    ],
-   "sha256": "91a9c76690cb2251640b07609e686a417ed9b354a45b96da51eea45a26450996"
+   "sha256": "7c64c9213df33584454aaa5dc58e627720890e963ca718082d1cfec943576a6f"
   },
   "assets/homes/hall/hall_room_wall_swatch@2x.webp": {
    "size": [

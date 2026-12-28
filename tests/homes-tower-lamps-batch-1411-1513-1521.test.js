@@ -94,17 +94,17 @@ globalThis.window ??= {
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6451e660');
 const { setBogApartment } = await import('../public/js/apartment.js?v=4bdacb64');
 const { BOG_APARTMENT, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=7f3a8f71');
-const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=3408091c');
+const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=9294ef1e');
 const { isLampFurniture } = await import('../public/js/home-lights.js?v=54591cab');
 const { isStorageClass } = await import('../public/js/home-storage.js?v=62601217');
 const { isTrophyCaseClass } = await import('../public/js/old-house-storage.js?v=650cadb0');
 const { spriteWorldHitBox } = await import('../public/js/pick.js?v=a8175a4f');
-const { pieceUrl, roomPieces } = await import('../public/js/home-wallpaper.js?v=060cf920');
+const { pieceUrl, roomPieces } = await import('../public/js/home-wallpaper.js?v=607fff4f');
 const { TOWER_CHASSIS } = await import('../public/js/home-tower.js?v=05a12416');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=9fd38bbc');
-const { homeTowerFeature, towerApi, visitorTowerView } = await import('../public/js/features/home-tower-feature.js?v=3e5f7da1');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=b4f4fd9f');
+const { homeTowerFeature, towerApi, visitorTowerView } = await import('../public/js/features/home-tower-feature.js?v=49bc28ae');
 const { OPEN_HALL_STREETS, setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
-const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=91f857fa');
+const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=d426f110');
 const { WORLD_LABEL_FLAG } = await import('../public/js/world-text.js?v=965e337a');
 
 const ROOT = join(import.meta.dirname, '..');
@@ -456,7 +456,8 @@ describe('#1519: Tower floors render Apartment, Group Hall, and Library cross-pl
         const idx = Number(m[1]);
         if (p.segment === 6) {
           assert.equal(idx, c.rightWallIdx, `right end wall uses right-end cut _wall_${c.rightWallIdx}`);
-          assert.equal(p.h, 458);
+          // #2005: Apartment Plaster's is cut from a taller room, so it stands taller to meet the back wall's corners.
+          assert.equal(p.h, c.prefix === 'apt_suite' ? 480 : 458);
         } else {
           assert.ok(idx >= 1 && idx <= c.maxMidWallIdx, `back wall seg ${p.segment} uses middle back-wall cut 1..${c.maxMidWallIdx} (never left end 0), got ${idx}`);
           assert.equal(p.h, 300);

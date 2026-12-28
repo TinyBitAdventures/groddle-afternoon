@@ -30,9 +30,9 @@ import { cameraModeFeature } from '../public/js/features/camera-mode-feature.js?
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=g1286';
 import { SNAP_COPY, snapFileName } from '../public/js/snaps.js?v=13123904';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=da30679f';
-import { HOUSE_FILE_SNAP_NOTE, grantPracticeSnapshottery, showHouseFileReport } from '../public/js/house-file-loader.js?v=00045659';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
-import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=3408091c';
+import { HOUSE_FILE_SNAP_NOTE, grantPracticeSnapshottery, showHouseFileReport } from '../public/js/house-file-loader.js?v=34605c74';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=607fff4f';
+import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=9294ef1e';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (f) => readFileSync(join(here, '..', f), 'utf8');

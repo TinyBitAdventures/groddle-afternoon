@@ -30,8 +30,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
-import { FEAT_BY_ID, SOLO_FEATS } from '../public/js/solo-feats.js?v=4197db78';
-import { GAME_DAY_MS } from '../public/js/game-day.js?v=5aefb3ca';
+import { FEAT_BY_ID, SOLO_FEATS } from '../public/js/solo-feats.js?v=8c2989d0';
+import { GAME_DAY_MS } from '../public/js/game-day.js?v=6a011ead';
 import {
   CIGAR_PLACES,
   LARGE_PLACES,
@@ -51,7 +51,7 @@ import {
   epicSizes,
   mpGoals,
   mpShare,
-} from '../public/js/feats-mp.js?v=d677b2b2';
+} from '../public/js/feats-mp.js?v=ef62e147';
 
 export const OUT_SERVER = serverPath('data', 'feats.json');
 

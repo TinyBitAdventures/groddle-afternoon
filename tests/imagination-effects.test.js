@@ -19,18 +19,18 @@ import {
 } from '../public/js/imagination-effects.js?v=97efb054';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=ae8fe7ed';
 import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
-import { applyRewards } from '../public/js/quests.js?v=f0cd0122';
+import { applyRewards } from '../public/js/quests.js?v=c0e0ac72';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=4c852b35';
-import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=77309c29';
+import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=eb19ce38';
 import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=53dee6d2';
 import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=3c4cb5b5';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=cabd1c3c';
 import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=ca884f07';
 import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=44f9dfcd';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=f54ee355';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b5537ae4';
-import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=50a8102e';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=9d38ca8e';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=2c07aaa5';
+import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=7a8bf854';
 
 const root = join(import.meta.dirname, '..', 'public');
 const ALL_AK = ['animalkinship_1', 'animalkinship_2', 'animalkinship_3', 'animalkinship_4', 'animalkinship_5', 'animalkinship_6', 'animalkinship_7'];

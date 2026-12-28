@@ -29,12 +29,12 @@ import { createMineRock, mineRock, MINING_COSTS } from '../public/js/mining.js?v
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=44f9dfcd';
 import { harvestWoodTree } from '../public/js/woodcutting.js?v=3c4cb5b5';
 import { createGarden, plantPlot, waterPlot } from '../public/js/garden.js?v=ca884f07';
-import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=f54ee355';
+import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=9d38ca8e';
 import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=9278b120';
 import { layoutPack, unitPlaces, unitRankAt } from '../public/js/pack-slots.js?v=1e02af52';
-import { toolBreakEvents } from '../public/js/quest-offers.js?v=614c0d25';
+import { toolBreakEvents } from '../public/js/quest-offers.js?v=1f494e01';
 import { performAnimalKinship } from '../public/js/animal-kinship.js?v=cabd1c3c';
-import { createAnimalState } from '../public/js/animals.js?v=c62550c7';
+import { createAnimalState } from '../public/js/animals.js?v=5527d2b8';
 
 const remaining = (tools, cls) => toolCopies(tools, cls).map((c) => c.remaining);
 

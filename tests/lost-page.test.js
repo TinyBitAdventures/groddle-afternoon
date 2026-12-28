@@ -18,7 +18,7 @@ import { PHP } from './php.js';
 import { ANIMS, SHEET_FRAMES } from '../public/js/avatar-anims.js?v=7fe9e3ff';
 import { ROUTE_TEXT } from '../public/js/map-routes.js?v=eab08cb5';
 import { NO_MAP_TEXT } from '../public/js/ui/street-minimap.js?v=ce54d7b9';
-import { QURAZY_SPAWN_LINE } from '../public/js/qurazy.js?v=8f598e0a';
+import { QURAZY_SPAWN_LINE } from '../public/js/qurazy.js?v=74ec3fdb';
 
 const root = join(import.meta.dirname, '..');
 let php = true;

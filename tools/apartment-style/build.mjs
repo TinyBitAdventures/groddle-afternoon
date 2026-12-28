@@ -21,7 +21,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APT_PIECE_DIR, APT_ROOM, aptPieceCrops, aptStrips } from '../../public/js/apartment-style.js?v=6ccc40d5';
+import { APT_PIECE_DIR, APT_ROOM, aptPieceCrops, aptStrips } from '../../public/js/apartment-style.js?v=a0807719';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLAN = join(root, 'tools/apartment-style/plan.json');
@@ -34,6 +34,8 @@ const MASKS = {
   2: 'public/assets/homes/wallpaper/white_stucco_left@2x.webp',
   3: 'public/assets/homes/wallpaper/white_stucco_left@3x.webp',
 };
+/** The right end wall between its beams' outer edges, measured on the art (world px from the piece's corner). */
+const RIGHT_WALL = [[0, 70], [150, 6], [150, 566], [133, 553], [118, 538], [43, 475], [0, 431]];
 const sha16 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 16);
 
 function sourceShas() {
@@ -94,7 +96,12 @@ function build() {
         const geo = `${Math.round(crop.w * s)}x${Math.round(crop.h * s)}+${Math.round(crop.x * s)}+${Math.round((crop.y - APT_ROOM.artTop) * s)}`;
         const args = [join(root, SOURCES[s]), '-crop', geo, '+repage'];
         if (crop.mask) {
-          const mask = crop.mask === 'right' ? ['(', masks[s], '-flop', ')'] : [masks[s]];
+          // #2005: the right wall stops at its own beams: a house wall's shape is wider there, and a sliver of the
+          // art's flagstones and ceiling came with it onto another floor.
+          const beams = RIGHT_WALL.map(([x, y]) => `${x * s},${y * s}`).join(' ');
+          const mask = crop.mask === 'right'
+            ? ['(', masks[s], '-flop', '(', '-size', `${150 * s}x${Math.round(crop.h * s)}`, 'xc:black', '-fill', 'white', '-draw', `polygon ${beams}`, ')', '-compose', 'Multiply', '-composite', ')']
+            : [masks[s]];
           args.push('-alpha', 'off', ...mask, '-resize', `${Math.round(crop.w * s)}x${Math.round(crop.h * s)}!`, '-compose', 'CopyOpacity', '-composite');
         }
         run('magick', [...args, png]);

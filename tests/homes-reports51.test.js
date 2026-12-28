@@ -6,12 +6,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
+import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=607fff4f';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=0c62ffae';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=51e69495';
-import { listTextures } from '../public/js/home-decor.js?v=3408091c';
-import { salePlacementKey } from '../public/js/home-street-mp.js?v=ab8e1e76';
+import { listTextures } from '../public/js/home-decor.js?v=9294ef1e';
+import { salePlacementKey } from '../public/js/home-street-mp.js?v=8c7696c5';
 import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=5d9c4365';
 
 const root = join(import.meta.dirname, '..');

@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_MAX_FPS, LITE_MAX_FPS, targetFpsFor } from '../public/js/lite-memory.js?v=f8e688e4';
-import { GZIP_TIMEOUT_FALLBACK, createSaveSync } from '../public/js/save-store.js?v=e8beb98c';
+import { GZIP_TIMEOUT_FALLBACK, createSaveSync } from '../public/js/save-store.js?v=c5aa5326';
 import {
   HOME_SCREEN_TEXT,
   IOS_SAFARI_TIP_TEXT,

@@ -5,7 +5,7 @@
 // Every photo opens full size in the viewer (landing/viewer.js); the street at the top is landing/street.js.
 import { mountViewer } from './viewer.js?v=9fc5033e';
 import { landingStats, landingBars } from './stats.js?v=401edd86';
-import { mountStreet } from './street.js?v=47c5f3be';
+import { mountStreet } from './street.js?v=6f573d07';
 
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 

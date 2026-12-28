@@ -22,10 +22,10 @@ import {
 import { DROP_TABLES, rollDropTable, rollPackageDrop } from '../public/js/drop-tables.js?v=e2bd83de';
 import { GEM_SMALL_DROPS, rollGemSmall } from '../public/js/imagination-effects.js?v=97efb054';
 import { CUBIMAL_SERIES, openCubimalPackage, selectCubimal } from '../public/js/cubimals.js?v=82649e36';
-import { rollSoilDropTable } from '../public/js/patches.js?v=dd2c6c8c';
-import { selectSpinningWheelReward, startSpinningWheel, createSpinningWheelState } from '../public/js/spinning-wheel.js?v=6c31a272';
+import { rollSoilDropTable } from '../public/js/patches.js?v=88f4bda8';
+import { selectSpinningWheelReward, startSpinningWheel, createSpinningWheelState } from '../public/js/spinning-wheel.js?v=b7964d88';
 import { rollDropTable as rollStreetJobDropTable } from '../public/js/street-jobs.js?v=a45bfb57';
-import { applyKinshipDrop } from '../public/js/animal-husbandry.js?v=c81c0872';
+import { applyKinshipDrop } from '../public/js/animal-husbandry.js?v=6b46ad22';
 import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=a3a0bf64';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

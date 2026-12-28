@@ -39,7 +39,7 @@ import {
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=3408091c';
+} from '../public/js/home-decor.js?v=9294ef1e';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -216,15 +216,15 @@ describe('Refrigerator (I489 / #1329)', () => {
       REFRIGERATOR_QUEST_ID,
       REFRIGERATOR_QUEST,
     } = await import('../public/js/refrigerator.js?v=80989f10');
-    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=b5537ae4');
-    const { createQuestState } = await import('../public/js/quests.js?v=f0cd0122');
+    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=2c07aaa5');
+    const { createQuestState } = await import('../public/js/quests.js?v=c0e0ac72');
     const {
       acceptOffer,
       pendingQuestOffers,
       routeQuestEvent,
       syncItemRequirements,
       turnInQuest,
-    } = await import('../public/js/quest-offers.js?v=614c0d25');
+    } = await import('../public/js/quest-offers.js?v=1f494e01');
 
     resetContentCatalogs();
     await loadContentCatalogsFromDir(join(PUB, 'assets/content'));

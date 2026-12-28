@@ -7,8 +7,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import * as crabs from '../public/js/crabs.js?v=b07faa4f';
-import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=74a5742f';
+import * as crabs from '../public/js/crabs.js?v=e64bdd29';
+import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=9dea88c2';
 import { countItem, createInventory, addItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 
 const src = readFileSync(new URL('../public/js/features/crabs-feature.js', import.meta.url), 'utf8');

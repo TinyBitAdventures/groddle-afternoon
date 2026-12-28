@@ -14,13 +14,13 @@ import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=b5537ae4';
-import { createQuestState } from '../public/js/quests.js?v=f0cd0122';
-import { pendingQuestOffers } from '../public/js/quest-offers.js?v=614c0d25';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=2c07aaa5';
+import { createQuestState } from '../public/js/quests.js?v=c0e0ac72';
+import { pendingQuestOffers } from '../public/js/quest-offers.js?v=1f494e01';
 import { MP_RACE_QUESTS, MULTIPLAYER_QUESTS, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=8b71bb8c';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=ea31e69e';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=3e57c8be';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
-import { HELL_LOCATION } from '../public/js/hell.js?v=ef5d7ae6';
+import { HELL_LOCATION } from '../public/js/hell.js?v=44eda31e';
 import { HOG_MP_COURSE } from '../public/js/hog-haul-mp.js?v=67f873fe';
 import { CROWNS_TICKET } from '../public/js/game-of-crowns.js?v=44ed32e6';
 import { economyCredits } from '../tools/build-economy.mjs';
@@ -170,7 +170,7 @@ describe('the dead do not race', () => {
   });
 
   it('a race_match that reaches a dead page is left at once (races-feature)', async () => {
-    const { racesFeature } = await import('../public/js/features/races-feature.js?v=988d257a');
+    const { racesFeature } = await import('../public/js/features/races-feature.js?v=5c81b0f0');
     const client = fakeClient(7);
     const toasts = [];
     const engine = {
@@ -262,7 +262,7 @@ describe('a Game of Crowns reload asks the server, and the dead stay out (crowns
   });
 
   it('solo still gives a ticket back on a street change', async () => {
-    const { crownsFeature } = await import('../public/js/features/crowns-feature.js?v=2cfe14c6');
+    const { crownsFeature } = await import('../public/js/features/crowns-feature.js?v=a5eb484e');
     const engine = { mode: 'solo', inv: {}, query: () => null, toast() {}, updateHud() {}, param: () => null, instanceHold: null, setData() {} };
     crownsFeature.restore({ pendingTicket: CROWNS_TICKET }, engine);
     crownsFeature.onStreetEnter({ tsid: 'GA5' }, engine);

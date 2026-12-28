@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=9fd38bbc';
+import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=b4f4fd9f';
 import { FOX_LICENSE, foxRangerStoreProfile } from '../public/js/foxes.js?v=0309b513';
 import { RACE_DISPENSER_STREETS, RACE_STORE_ITEMS, RACE_TICKET_PRICE, RACE_TICKET_STACK } from '../public/js/races.js?v=ab22a079';
 import { HALL_STORE, hallItems } from '../public/js/bureaucratic-hall.js?v=ba77b1c8';
-import { rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=2011fb2e';
-import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=9db156f5';
+import { rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=dc15a58d';
+import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=f8ed6044';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const enc = join(pub, 'encyclopedia');

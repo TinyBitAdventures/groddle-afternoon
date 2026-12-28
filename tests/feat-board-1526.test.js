@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLACE_BANDS, bandFor, boardFromServer, reachLines } from '../public/js/feats-mp.js?v=d677b2b2';
+import { PLACE_BANDS, bandFor, boardFromServer, reachLines } from '../public/js/feats-mp.js?v=ef62e147';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

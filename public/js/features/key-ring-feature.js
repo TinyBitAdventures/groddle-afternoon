@@ -17,9 +17,9 @@ import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
 } from '../key-ring.js?v=caddcff1';
-import { placeDoorControl } from '../neighbours-mp.js?v=93adbf2d';
+import { placeDoorControl } from '../neighbours-mp.js?v=f11b7b8e';
 import { byHome, holdsHome, homeKind, homeName, keyPlace, receivedName, yourHome } from '../home-keys.js?v=1419f064';
-import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=7d718dd7';
+import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=a9be1820';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 /** How often the button and an open window look at the pack again. */

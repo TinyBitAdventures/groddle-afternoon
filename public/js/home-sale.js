@@ -21,7 +21,7 @@
  *   what is lost") costs up to 200,000 and gives back half: its question opens with that warning (homeSaleLost), in
  *   bold, which a danger card draws red (style.css .quest-dialogue[data-danger] .quest-dialogue-copy b).
  */
-import { GAME_DAY_MS } from './game-day.js?v=5aefb3ca';
+import { GAME_DAY_MS } from './game-day.js?v=6a011ead';
 import { homeKindRow } from './home-kinds.js?v=42b72604';
 
 /** #1123 part 2 (js/home-buyback.js HOME_BUYBACK_MS, one game day): a rebuy within four real hours puts the home back. */

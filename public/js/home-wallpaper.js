@@ -82,6 +82,36 @@ const crossPlaceLook = (kind, key) => {
   }
   return null;
 };
+/**
+ * #2002, #2003, #2005 (flask): these looks are one picture cut into segments, so a room of another length than the picture's
+ * has to join two cuts that were not neighbours, and the right wall is always the picture's last cut. In a Tower's eight
+ * segments that join fell through a bookcase, a wall panel and the boards. TOWER_CUTS: the cuts a Tower room shows, joined
+ * where the picture matches itself (measured edge to edge). A house keeps its order: what hangs on its walls stays put.
+ */
+const TOWER_CUTS = Object.freeze({
+  hall_room: Object.freeze([0, 1, 2, 3, 4, 5, 8, 9]),
+  library_room: Object.freeze([0, 1, 2, 3, 4, 7, 8, 9]),
+  // Its beams: one over the wide bookcase, where the wall's own join would show two.
+  library_room_ceiling: Object.freeze([0, 1, 2, 3, 4, 5, 8, 9]),
+  apt_suite: Object.freeze([0, 1, 2, 2, 3, 4, 5, 6]),
+});
+/** PURE: which cut of a look's picture segment `i` of `n` shows. */
+export function lookCut(look, kind, i, n, { tower = false } = {}) {
+  if (tower && n === 8 && i > 0 && i < n - 1) return (TOWER_CUTS[`${look.prefix}_${kind}`] || TOWER_CUTS[look.prefix])[i];
+  return look.apt ? aptPieceIndex(i, n) : hallPieceIndex(i, n);
+}
+/**
+ * Apartment Plaster's end wall is cut from a taller room (a ceiling, wall and floor of 71, 360 and 145 px against a house
+ * room's 50, 300 and 108), so drawn at a house wall's height its corners missed the back wall's by 7 px at the top and at
+ * the foot. This much taller and higher, they meet (what runs past the frame is behind it), and it reaches END_SEAM under
+ * the wall beside it and under the frame.
+ */
+const APT_END = Object.freeze({ h: 480, drop: 13 });
+function addLookEnd(out, look, k, x, bottom, segment) {
+  const piece = `${look.prefix}_wall_${k}`;
+  if (look.apt) add(out, 'wall', piece, x - END_SEAM, bottom + APT_END.drop, SEG + 2 * END_SEAM, APT_END.h, { segment });
+  else add(out, 'wall', piece, x, bottom, SEG, 458, { segment });
+}
 /** inc_data_homes.js homes_interior_frames.groddle (every production interior uses it). */
 export const GRODDLE_FRAME = Object.freeze({
   frameHeight: 17,
@@ -272,10 +302,13 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null, roof
   const floorLook = crossPlaceLook('floor', state.floor);
   const ceilLook = crossPlaceLook('ceiling', state.ceiling);
   // base: floor and ceiling pieces, then their shadows
+  const lookEnd = Boolean(crossPlaceLook('wall', walls[0])) && !leftOpen;
   for (let i = 0; i < n; i += 1) {
-    const fk = floorLook ? (floorLook.apt ? aptPieceIndex(i, n) : hallPieceIndex(i, n)) : 0;
-    const ck = ceilLook ? (ceilLook.apt ? aptPieceIndex(i, n) : hallPieceIndex(i, n)) : 0;
-    add(out, 'base', floorLook ? `${floorLook.prefix}_floor_${fk}` : split(floorSprite(i, floorHash)).piece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
+    const fk = floorLook ? lookCut(floorLook, 'floor', i, n) : 0;
+    const ck = ceilLook ? lookCut(ceilLook, 'ceiling', i, n) : 0;
+    // A floor's left piece leaves the corner a house wall covers; a hall's corner is nearer the end, so its floor goes on under it.
+    const wholeFloor = i === 0 && lookEnd;
+    add(out, 'base', floorLook ? `${floorLook.prefix}_floor_${fk}` : split(wholeFloor ? floorHash[multiSeg(floorHash, 'main', 0)] : floorSprite(i, floorHash)).piece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
     add(out, 'base', ceilLook ? `${ceilLook.prefix}_ceiling_${ck}` : split(ceilingSprite(i, ceilHash)).piece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
   }
   if (!ceilLook) {
@@ -283,7 +316,8 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null, roof
     add(out, 'base', 'ceiling_shadow_left', width - 300, ceilBottom, 300, 50, { flip: true });
   }
   if (!floorLook) {
-    add(out, 'base', 'floor_shadow_left_open', 0, floorBottom, 300, 108);
+    if (lookEnd) add(out, 'base', 'floor_shadow_right', 0, floorBottom, 300, 108, { flip: true });
+    else add(out, 'base', 'floor_shadow_left_open', 0, floorBottom, 300, 108);
     add(out, 'base', 'floor_shadow_right', width - 300, floorBottom, 300, 108);
   }
   // wall: wallpaper and end caps; shadow: their shadows; frame_v: the end frames
@@ -293,9 +327,9 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null, roof
     const field = houseWallField(walls, i);
     const look = crossPlaceLook('wall', walls[i]);
     if (look) {
-      const k = look.apt ? aptPieceIndex(i, n) : hallPieceIndex(i, n);
+      const k = lookCut(look, 'wall', i, n);
       if (field === 'left' || field === 'right') {
-        add(out, 'wall', `${look.prefix}_wall_${k}`, x, floorBottom, SEG, 458, { segment: i });
+        addLookEnd(out, look, k, x, floorBottom, i);
         wallTargets.push({ segment: i, x, y: floorBottom - 458, w: SEG, h: 458 });
         if (customFrame) {
           add(out, 'frame_v', customFrame.end, field === 'left' ? 0 : width - customFrame.endW, floorBottom + customFrame.frameHeight, customFrame.endW, customFrame.endH, { flip: field === 'left' });
@@ -480,16 +514,18 @@ function towerPieces(state, W, construction, above = null, cap = false) {
       // #508 (G1028), ours: the tower's tile 0 is the floor's main piece, not its left one. The left
       // pieces' last pixel column is part transparent (woodpanel_1_floor_left 57% at 2x), a hairline at
       // x 150 the elevator does not hide; the elevator stands over that end, so the left edge never shows.
-      const fk = floorLook ? (floorLook.apt ? aptPieceIndex(i, n) : hallPieceIndex(i, n)) : 0;
-      const ck = ceilLook ? (ceilLook.apt ? aptPieceIndex(i, n) : hallPieceIndex(i, n)) : 0;
+      const fk = floorLook ? lookCut(floorLook, 'floor', i, n, { tower: true }) : 0;
+      const ck = ceilLook ? lookCut(ceilLook, 'ceiling', i, n, { tower: true }) : 0;
+      // Such a floor or ceiling lines up with its own walls, which start at the wall's offset, not the room's edge.
+      const lookX = SEG * (i - 1) + T.leftOffset;
       const floorPiece = floorLook
         ? `${floorLook.prefix}_floor_${fk}`
         : split(i === 0 ? floorHash[multiSeg(floorHash, 'main', 0)] : floorSprite(i, floorHash)).piece;
       const ceilPiece = ceilLook
         ? `${ceilLook.prefix}_ceiling_${ck}`
         : split(ceilingSprite(i, ceilHash)).piece;
-      add(out, 'base', floorPiece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
-      add(out, 'base', ceilPiece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
+      add(out, 'base', floorPiece, floorLook ? lookX : SEG * i, floorBottom, SEG, 108, { target: 'floor' });
+      add(out, 'base', ceilPiece, ceilLook ? lookX : SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
     }
     if (!ceilLook) add(out, 'base', 'ceiling_shadow_left', width + 17 - 300, ceilBottom, 300, 50, { flip: true });
     if (!floorLook) add(out, 'base', 'floor_shadow_right', width + 17 - 300, floorBottom, 300, 108);
@@ -497,9 +533,9 @@ function towerPieces(state, W, construction, above = null, cap = false) {
       const x = T.leftOffset + i * SEG;
       const look = crossPlaceLook('wall', walls[i]);
       if (look) {
-        const k = look.apt ? aptPieceIndex(i + 1, n) : hallPieceIndex(i + 1, n);
+        const k = lookCut(look, 'wall', i + 1, n, { tower: true });
         if (i === T.wallSegments) {
-          add(out, 'wall', `${look.prefix}_wall_${k}`, x, floorBottom, SEG, 458, { segment: i });
+          addLookEnd(out, look, k, x, floorBottom, i);
           wallTargets.push({ segment: i, x, y: floorBottom - 458, w: SEG, h: 458 });
         } else {
           add(out, 'wall', `${look.prefix}_wall_${k}`, x, wallBottom, SEG, 300, { segment: i });

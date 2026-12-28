@@ -56,15 +56,15 @@ import {
   hallRoomDoors,
   hallRoomSpawnX,
   hallRoomTsid,
-} from '../public/js/group-hall-social.js?v=3529c121';
+} from '../public/js/group-hall-social.js?v=c0445f9b';
 import { HALL_TEXT as LOT_WORDS } from '../public/js/street-jobs-mp.js?v=0ca1646d';
 import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js/group-hall-room.js?v=bd836a40';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { furnitureSize, normalizeHomeDecorState, pieceArt, placeFurniture, platLineY, restY, standingSets } from '../public/js/home-decor.js?v=3408091c';
-import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=31e1be5d';
-import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=91f857fa';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=1235377a';
+import { furnitureSize, normalizeHomeDecorState, pieceArt, placeFurniture, platLineY, restY, standingSets } from '../public/js/home-decor.js?v=9294ef1e';
+import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=ec5b72c6';
+import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=d426f110';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=17ccf84e';
 import { HALL_END_DOOR_SPEC, HALL_SIDE_WALL, HOUSE_END_DOOR_ART, hallEndDoorAt, hallEndWalls, hallSideWallFloorDy } from '../public/js/group-hall-style.js?v=d0fdbcb9';
 import { HALL_HUT_ART, hallHutAsHall, hallOwnBuildings } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { doorSubtitle, doorTooltip } from '../public/js/doors.js?v=c68aff30';
@@ -610,8 +610,8 @@ describe('hallenddoors: the end doors stand in their side walls', () => {
 
   it('the side wall and the door art are the ones measured (re-measure HALL_SIDE_WALL if the art is cut again)', () => {
     const sha = (p) => createHash('sha256').update(readFileSync(new URL(`../public/${p}`, import.meta.url))).digest('hex');
-    assert.equal(sha('assets/homes/hall/hall_room_wall_0@2x.webp'), 'f7d4595ec6001a95cf7273ee4e362e4a1aa9f65b9c8501f534db6cc67d4fb141');
-    assert.equal(sha('assets/homes/hall/hall_room_wall_9@2x.webp'), '91a9c76690cb2251640b07609e686a417ed9b354a45b96da51eea45a26450996');
+    assert.equal(sha('assets/homes/hall/hall_room_wall_0@2x.webp'), '55871d545f364008e5f2b24425a86fb2b4d11df3d91385713ebed151d5aaecff');
+    assert.equal(sha('assets/homes/hall/hall_room_wall_9@2x.webp'), '7c64c9213df33584454aaa5dc58e627720890e963ca718082d1cfec943576a6f');
     assert.equal(sha('assets/homes/wallpaper/door_asset_entry_basic@2x.webp'), '99672545b5372bbfe28e982dbdb8523b94d34e0b99e0c10ba5d6687ad8deb4d3');
     // The side wall turns in over 83 px (a house's over 133), from 32 px under the walk line at the end to 57 over it at the corner post.
     assert.deepEqual({ ...HALL_SIDE_WALL }, { frame: 17, corner: 83, floorAtEnd: 32, slope: 1.03 });

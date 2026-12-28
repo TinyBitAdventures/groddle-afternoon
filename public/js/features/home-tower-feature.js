@@ -53,9 +53,9 @@ import { itemName } from '../item-names.js?v=02574403';
 import { playOverlay } from '../overlays.js?v=f50a9623';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=53dee6d2';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=614c0d25';
-import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=b5537ae4';
-import { listRecipesProducing } from '../making.js?v=77309c29';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=1f494e01';
+import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=2c07aaa5';
+import { listRecipesProducing } from '../making.js?v=eb19ce38';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=f57a918e';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
@@ -127,7 +127,7 @@ import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '.
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=ccee86c9';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { denseSprite } from '../sprite-dense.js?v=c985ae8e';
-import { pieceUrl } from '../home-wallpaper.js?v=060cf920';
+import { pieceUrl } from '../home-wallpaper.js?v=607fff4f';
 import { wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=2c09f704';
@@ -136,7 +136,7 @@ import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
-import { dressTower } from '../home-front.js?v=c2a658d6';
+import { dressTower } from '../home-front.js?v=d0729773';
 
 /** 3x tower pieces where the screen has more than 2.25 backing pixels per world pixel. */
 function hires(engine) {

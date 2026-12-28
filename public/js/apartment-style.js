@@ -28,7 +28,7 @@
  *   offered here; Apt Suite's three are the apartment's only.
  */
 
-import { END_SEAM, SEG, ceilingSprite, floorSprite, houseWallField, textureHash } from './home-wallpaper.js?v=060cf920';
+import { END_SEAM, SEG, ceilingSprite, floorSprite, houseWallField, textureHash } from './home-wallpaper.js?v=607fff4f';
 import { WALLPAPER_PIECES } from './home-wallpaper-art.js?v=a8b5d165';
 
 /** The apartment's own swatches: the art's plaster walls, stone floor and plaster ceiling. */

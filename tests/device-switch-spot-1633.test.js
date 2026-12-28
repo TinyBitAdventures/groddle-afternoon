@@ -15,7 +15,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=e8beb98c';
+import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=c5aa5326';
 import { SPOT_KEY, leaveSpot, newerSpot } from '../public/js/save-claim.js?v=079df520';
 
 const spot = (tsid, x, savedAt, extra = {}) => JSON.stringify({ tsid, x, y: -100, ...extra, savedAt });

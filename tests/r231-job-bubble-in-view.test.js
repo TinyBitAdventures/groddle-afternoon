@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { jobIndicatorTip } from '../public/js/job-indicator.js?v=e269b361';
-import { topClearOver } from '../public/js/features/street-jobs-feature.js?v=701299be';
+import { jobIndicatorTip } from '../public/js/job-indicator.js?v=a1a69fb5';
+import { topClearOver } from '../public/js/features/street-jobs-feature.js?v=bed052fc';
 
 const src = readFileSync(join(import.meta.dirname, '..', 'public', 'js', 'features', 'street-jobs-feature.js'), 'utf8');
 

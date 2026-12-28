@@ -29,7 +29,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -204,6 +204,28 @@ PIECE_SCALE = 2                                     # the pieces ship at @2x
 SWATCH = 50                                         # the swatch tile, 1x px
 
 
+# The corner post in an end piece, from the back wall's side (1x px): its near edge and where the side wall starts.
+END_POST, END_CORNER = 44, 65
+
+
+def end_shape(img, i, foot):
+    """An end wall's shape (#2002, #2003, flask): the strip of back wall, the corner post and the side wall, with the
+    floor and the ceiling the backdrop has round them cut away, as every house paper's end piece is. The room's own floor
+    and ceiling show there: before, a hall end stamped a square of the hall's boards over whatever floor was laid.
+    `foot`: where the side wall meets the floor at the corner post and at the picture's edge (1x px)."""
+    s, k = 4, PIECE_SCALE
+    w, h = img.size
+    pts = [(0, 50), (END_CORNER - 2, 50), (END_CORNER - 2, 35), (150, -6), (150, foot[1]), (END_CORNER, foot[0]),
+           (END_CORNER, 357), (END_POST, 357), (END_POST, 350), (0, 350)]
+    if i == 0:
+        pts = [(150 - x, y) for x, y in pts]
+    mask = Image.new('L', (w * s, h * s))
+    ImageDraw.Draw(mask).polygon([(x * k * s, y * k * s) for x, y in pts], fill=255)
+    a = np.array(img)
+    a[:, :, 3] = np.asarray(mask.resize((w, h), Image.LANCZOS))
+    a[a[:, :, 3] == 0] = 0
+    return Image.fromarray(a)
+
 def room_pieces(img, origin):
     a = np.asarray(img)
     h, w = a.shape[:2]
@@ -235,7 +257,7 @@ def room_pieces(img, origin):
     for i in range(ROOM_SEGMENTS):
         x0, x1 = int(round(i * seg)), int(round((i + 1) * seg))
         end = i in (0, ROOM_SEGMENTS - 1)
-        wall = strip(x0, x1, 205, 663, pw) if end else strip(x0, x1, 255, 555, pw)
+        wall = end_shape(strip(x0, x1, 205, 663, pw), i, (355, 447)) if end else strip(x0, x1, 255, 555, pw)
         pieces[f'hall_room_wall_{i}'] = ({PIECE_SCALE: wall}, PIECE_SCALE, {'segment': i, 'end': end})
         pieces[f'hall_room_floor_{i}'] = ({PIECE_SCALE: strip(x0, x1, 555, 663, pw)}, PIECE_SCALE, {'segment': i})
         pieces[f'hall_room_ceiling_{i}'] = ({PIECE_SCALE: strip(x0, x1, 192, 255, pw)}, PIECE_SCALE, {'segment': i})
