@@ -1063,6 +1063,7 @@
 {"s":"items","id":"zillene","n":"Zillene","st":"source","ic":"assets/sprites/icons/zillene.webp","h":"encyclopedia/items/zillene/"},
 {"s":"items","id":"zucchini","n":"Zucchini","st":"source","ic":"assets/sprites/icons/zucchini.webp","h":"encyclopedia/items/zucchini/"},
 {"s":"items","id":"bag_toolbox_big","n":"Big Toolbox","g":"large toolbox bigger toolbox bag tools storage","st":"new_remake","ic":"assets/sprites/icons/bag_toolbox_big.webp","h":"encyclopedia/items/bag_toolbox_big/"},
+{"s":"items","id":"bog_sac_powder","n":"Bog Sac Powder","g":"barnacle jellisac fertilidust powder bog sac","st":"new_remake","ic":"assets/sprites/icons/bog_sac_powder.webp","h":"encyclopedia/items/bog_sac_powder/"},
 {"s":"items","id":"fancy_feather","n":"Fancy Feather","st":"new_remake","ic":"assets/sprites/icons/fancy_feather.webp","h":"encyclopedia/items/fancy_feather/"},
 {"s":"items","id":"glitchmas_tree","n":"Glitchmas Tree","g":"glitchmas holiday christmas tree keepsake lights decoration","st":"new_remake","ic":"assets/sprites/made/glitchmas/glitchmas_tree_icon@3x.webp","h":"encyclopedia/items/glitchmas_tree/"},
 {"s":"items","id":"groddle_gazette","n":"Groddle Gazette","g":"newspaper paper news treehouse listing","st":"new_remake","ic":"assets/sprites/icons/note_hint.webp","h":"encyclopedia/items/groddle_gazette/"},

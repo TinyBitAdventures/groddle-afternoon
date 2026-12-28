@@ -17090,8 +17090,46 @@
      "file": "tools/build-realtime-trade.mjs"
     }
    ],
-   "why": "Idea I554 (W11): players wanted a Fertilidust-style boost for Mortar Barnacles and Jellisacs. Crafted in a Beaker with Intermediate Admixing I or bought at the Alchemical Goods Vendor; server-enforced once per street per UTC day with a 15-minute 3x harvest window. Its time left stands in the buff strip while the street has it (#1751).",
-   "ruling": "Austin 2026-12-20 (I554, Option A + art pack): ship Bog Sac Powder with 3x yield for 15 minutes, once per street per day, and create an art pack.",
+   "why": "Idea I554 (W11, #1990): players wanted a Fertilidust-style boost for Mortar Barnacles and Jellisacs. Crafted in a Beaker with Intermediate Admixing I (5/5 charges like other Beaker powders); server-enforced once per street per UTC day with a 15-minute 3x harvest window. Its time left stands in the buff strip while the street has it (#1751).",
+   "ruling": "Austin 2026-12-20 (I554, Option A + art pack): ship Bog Sac Powder with 3x yield for 15 minutes, once per street per day, and create an art pack. Austin 2026-12-28 (#1990, Option A): 5/5 charges like other Beaker powders.",
+   "items": [
+    {
+     "id": "bog_sac_powder",
+     "def": "public/js/powders.js#BOG_SAC_ITEM",
+     "recipe": "public/js/powders.js#BOG_SAC_RECIPE",
+     "use": [
+      "Disperse on a street with Mortar Barnacles or Jellisacs to triple their harvest yields for 15 minutes (once per street per UTC day; 5 charges per jar)."
+     ],
+     "search": "barnacle jellisac fertilidust powder bog sac"
+    }
+   ],
+   "rows": []
+  },
+  {
+   "id": "afk-decay-pause",
+   "title": "/afk and auto-snooze pause periodic energy and mood decay",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/energy-decay.js",
+     "symbol": "energyLossSkip"
+    },
+    {
+     "file": "public/js/features/energy-decay-feature.js",
+     "symbol": "energyDecayContext"
+    },
+    {
+     "file": "public/js/mood-decay.js",
+     "symbol": "moodDecaySkip"
+    },
+    {
+     "file": "public/js/features/mood-decay-feature.js",
+     "symbol": "moodDecayContext"
+    }
+   ],
+   "why": "Report #1980 (Osprey, Rascalmom): typing /afk or auto-snoozing after 2 minutes idle on a visible tab pauses periodic energy and mood loss until the player moves or wakes up.",
+   "ruling": "Austin 2026-12-28 (dec-28-afternoon-check #2, Option A): yes, pause both energy and mood decay while /afk or auto-snoozed.",
    "rows": []
   },
   {

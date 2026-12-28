@@ -71,7 +71,7 @@ import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=5d9c4365';
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=f1178dbc';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=5ecd8b35';
+import { hallRoomJob } from '../group-hall-social.js?v=3529c121';
 import { appendLinkedText } from '../chat-links.js?v=597e5e13';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
@@ -925,6 +925,9 @@ function createSession(engine) {
   // #689: pagehide stops the socket; a page the back/forward cache brings back connects again.
   bindPageLifecycle(client, window, document);
 
+  // #2017: track grounded->jumping edge so even brief hops flush a 'lift' move immediately on take-off.
+  let wasGrounded = true;
+
   const session = {
     client,
     remotes,
@@ -976,7 +979,15 @@ function createSession(engine) {
             }
           }
         }
-        client.move(poseOf(player));
+        const rising = Boolean(player && !player.onGround && !player.climbing && Number(player.vy) < -1);
+        if (wasGrounded && rising) {
+          const pose = poseOf(player);
+          pose.anim = player.tripleJumping === true ? 'liftTriple' : 'lift';
+          client.move(pose, { force: true });
+        } else {
+          client.move(poseOf(player));
+        }
+        wasGrounded = Boolean(player?.onGround);
       }
       drawRemotes(t);
     },

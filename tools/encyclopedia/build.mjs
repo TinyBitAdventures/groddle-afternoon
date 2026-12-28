@@ -339,13 +339,13 @@ export async function buildEncyclopedia(data = null) {
   }
 
   // Players in Global (12-08, 12-09): every recipe A to Z by what it makes, and "What do I need?" (recipes-all.mjs).
-  const recipeList = await recipeRows(d);
+  const recipeList = await recipeRows(d, info);
   {
     const p = '../../../';
     const P = makeParts(p, info, d.nameOf);
     const css = `encyclopedia/planner.css?v=${moduleKeyOf('encyclopedia/planner.css', root)}`;
-    put(`${ALL_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: 'Every recipe, A to Z · Groddle Encyclopedia', description: `All ${recipeList.length} recipes in the Groddle Afternoon remake by what they make, with the tool, skill, energy and time of each.`, body: allPage(recipeList, d, P, p), css, module: 'encyclopedia/planner.js', hook: true }));
-    put(`${PLANNER_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: 'What do I need? · Groddle Encyclopedia', description: 'Plan any recipe in the Groddle Afternoon remake: every step, the tools and skills, and a shopping list of what to buy and where.', body: plannerPage(recipeList, d, P, p), css, module: 'encyclopedia/planner.js', hook: true }));
+    put(`${ALL_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: 'Every recipe, A to Z · Groddle Encyclopedia', description: `All ${recipeList.length} recipes in the Groddle Afternoon remake by what they make, with the tool, skill, energy and time of each.`, body: allPage(recipeList, d, P, p, info), css, module: 'encyclopedia/planner.js', hook: true }));
+    put(`${PLANNER_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: 'What do I need? · Groddle Encyclopedia', description: 'Plan any recipe in the Groddle Afternoon remake: every step, the tools and skills, and a shopping list of what to buy and where.', body: plannerPage(recipeList, d, P, p, info), css, module: 'encyclopedia/planner.js', hook: true }));
   }
 
   // I431 (report #1184): every piece of furniture and all its styles, with how to get each (furniture.mjs).
@@ -423,7 +423,7 @@ export async function buildEncyclopedia(data = null) {
     // A section's own search words (e.searchWords: the Wardrobe's aliases and class names) join its group's.
     ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: [e.group, e.searchWords].filter(Boolean).join(' '), st: e.status, ic: e.icon?.src || '', ...(e.icon?.crop ? { cr: cropOf(e.icon) } : {}), h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}), ...(e.board?.length ? { b: e.board.join('\n') } : {}) })),
     // Every recipe by what it makes ("lemburger recipe"), opening the result's page at the recipe (recipes-all.mjs).
-    ...recipeSearch(recipeList, d),
+    ...recipeSearch(recipeList, d, info),
     // I431: the furniture styles page, found by its words and every piece's name (furniture.mjs).
     furnitureSearch(furnitureIcon),
     // I607: foods ordered by energy (foods.mjs).

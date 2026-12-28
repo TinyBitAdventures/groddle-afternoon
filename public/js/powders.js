@@ -20,7 +20,7 @@
  * - krazy_salts.js verbs.push.
  */
 
-import { trantFruitCycle } from './trant-care.js?v=60c4c175';
+import { trantFruitCycle } from './trant-care.js?v=dbefd0a9';
 
 /** One powder: its single verb, charges, sound and the verb's own tooltip. */
 const powder = (verb, label, tooltip, sound, extra = {}) => Object.freeze({ verb, label, tooltip, sound, maxCharges: 5, ...extra });
@@ -37,8 +37,8 @@ export const POWDERS = Object.freeze({
   extremely_hallowed_shrine_powder: powder('sprinkle', 'Sprinkle', 'Scatter near a shrine for triple rewards', 'EXTREMELY_HALLOWED_SHRINE_POWDER', { buffId: 'extremely_hallowed' }),
   // krazy_salts.js: its own push verb (no doVerb, so no charge and no use_sound).
   krazy_salts: powder('push', 'Push', 'Push it real good', '', { maxCharges: 0, keeps: true }),
-  // ours (I554): Bog Sac Powder triples Mortar Barnacle and Jellisac yields on a street for 15 minutes (once per street per day).
-  bog_sac_powder: powder('disperse', 'Disperse', 'Triple Mortar Barnacle and Jellisac yields on this street for 15 minutes (once per street per day)', 'FERTILIDUST', { maxCharges: 0 }),
+  // ours (I554, #1990, inventions bog-sac-powder): Bog Sac Powder triples Mortar Barnacle and Jellisac yields on a street for 15 minutes (once per street per day), 5/5 charges like other Beaker powders.
+  bog_sac_powder: powder('disperse', 'Disperse', 'Triple Mortar Barnacle and Jellisac yields on this street for 15 minutes (once per street per day)', 'FERTILIDUST'),
 });
 
 export const POWDER_TEXT = Object.freeze({

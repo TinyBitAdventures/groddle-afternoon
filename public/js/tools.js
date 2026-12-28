@@ -137,6 +137,7 @@ function chargeClasses() {
     powder('fairly_hallowed_shrine_powder', 'Fairly Hallowed Shrine Powder'),
     powder('extremely_hallowed_shrine_powder', 'Extremely Hallowed Shrine Powder'),
     powder('juju_shoo_shoo_powder', 'Juju Shoo-Shoo Powder'),
+    powder('bog_sac_powder', 'Bog Sac Powder'),
   ]);
 }
 

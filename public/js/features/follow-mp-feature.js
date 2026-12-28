@@ -54,6 +54,7 @@ import {
   STALKER_ACHIEVEMENT_ID,
   FOLLOW_OFFSCREEN_MS,
   FOLLOW_PLACE_DISTANCE,
+  FOLLOW_TAKEOFF_FLOOR,
   FOLLOW_TAKEOFF_STEADY,
   FOLLOW_TRAIL_DISTANCE,
   clearTakeoffLog,
@@ -73,7 +74,7 @@ import {
   teleportCounters,
   teleportKindOf,
   trailingX,
-} from '../follow-mp.js?v=b33d19a3';
+} from '../follow-mp.js?v=b31a0856';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { sharedStreet } from '../shared-street.js?v=6b2c4ba4';
 
@@ -448,14 +449,21 @@ function createSession(engine, client) {
       publish();
       return { vx: 0, jump: false, triple: false, place: { x: leader.x - dir * FOLLOW_TRAIL_DISTANCE, y: leader.y, leaderX: leader.x, leaderY: leader.y } };
     }
-    pruneTakeoffs(takeoffs, player.x, now);
+    pruneTakeoffs(takeoffs, player.x, now, player.y);
     const next = nextTakeoff(takeoffs);
     const gap = Math.abs(leader.x - player.x);
-    let target = trailingX(player.x, leader.x);
-    // The leader stopped just past where they took off: walk on to it, so the jump still comes.
-    if (next && (leader.x - next.x) * next.dir > 0 && (target - next.x) * next.dir < 24) target = next.x + next.dir * 24;
+    // #2017: while airborne, steer toward the leader's actual x instead of trailingX (72 px behind,
+    // which often hangs over empty air off a small ledge and brakes the follower mid-air).
+    let target = player.onGround ? trailingX(player.x, leader.x) : leader.x;
+    // #2017: when a take-off is queued on/near our floor, always steer toward it at full run-up speed
+    // even if the leader jumped straight up, stopped right past it, or turned back on an upper ledge.
+    const nextNearFloor = Boolean(next && Math.abs(player.y - next.y) <= FOLLOW_TAKEOFF_FLOOR + 24);
+    if (nextNearFloor) {
+      const passedSide = (player.x - next.x) * next.dir > 0;
+      target = passedSide ? next.x : next.x + next.dir * 80;
+    }
     // No catch-up in the air or just before a take-off: the jump starts at the leader's walk.
-    const steady = !player.onGround || (next && (next.x - player.x) * next.dir >= 0 && Math.abs(next.x - player.x) < FOLLOW_TAKEOFF_STEADY);
+    const steady = !player.onGround || (nextNearFloor && (next.x - player.x) * next.dir >= 0 && Math.abs(next.x - player.x) < FOLLOW_TAKEOFF_STEADY);
     const limit = steady ? max : followSpeedLimit(gap, max);
     const vx = followSteerVelocity(player.x, target, player.vx, limit);
     if (next && takeoffDue(next, { x: player.x, y: player.y, vx, onGround: player.onGround })) {

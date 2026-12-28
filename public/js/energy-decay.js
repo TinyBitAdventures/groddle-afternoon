@@ -26,7 +26,7 @@
  * Property.dec stops at the bottom (eleven-server src/model/Property.js).
  */
 
-import { createMoodDecayClock } from './mood-decay.js?v=49175993';
+import { createMoodDecayClock } from './mood-decay.js?v=008bc3c6';
 
 export const ENERGY_LOSS_TICK_MS = 90 * 1000;
 export const ENERGY_LOSS_RATE = 0.008;
@@ -37,12 +37,14 @@ export const ENERGY_LOSS_INTRO_FLOOR_PERCENT = 50;
  * Why this tick is skipped, or null. Checked in source order: deco mode,
  * Paradise, then transcendental meditation.
  */
-export function energyLossSkip({ decoMode = false, paradise = false, transcendental = false, resting = false } = {}) {
+export function energyLossSkip({ decoMode = false, paradise = false, transcendental = false, resting = false, afk = false } = {}) {
   if (decoMode) return 'deco';
   if (paradise) return 'paradise';
   if (transcendental) return 'meditation';
   // Ours (Austin 2026-12-10, inventions nap-mood): lying down or napping on furniture, no loss.
   if (resting) return 'resting';
+  // Ours (#1980, Austin 2026-12-28, inventions afk-decay-pause): /afk or auto-snooze pauses periodic energy loss.
+  if (afk) return 'afk';
   return null;
 }
 

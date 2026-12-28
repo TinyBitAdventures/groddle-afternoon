@@ -734,7 +734,9 @@
     "ours: * Encumbered (I780, Austin 2026-12-24, ours; a Testers' Lab opt-in, off unless a tester": "encumbered"
   },
   "public/js/energy-decay.js": {
+    "invented: // Ours (#1980, Austin 2026-12-28, inventions afk-decay-pause): /afk or auto-snooze pauses": "afk-decay-pause",
     "invented: // Ours (Austin 2026-12-10, inventions nap-mood): lying down or napping on furniture,": "nap-mood",
+    "ours: // Ours (#1980, Austin 2026-12-28, inventions": "afk-decay-pause",
     "ours: // Ours (Austin 2026-12-10, inventions nap-mood): lying": "nap-mood"
   },
   "public/js/enter-chooser.js": {
@@ -912,7 +914,9 @@
     "ours: * Encumbered (I780, Austin 2026-12-24, ours; a Testers' Lab opt-in). The rules and words are": "encumbered"
   },
   "public/js/features/energy-decay-feature.js": {
+    "invented: // Ours (#1980, Austin 2026-12-28, inventions afk-decay-pause): /afk or auto-snooze pauses": "afk-decay-pause",
     "ours: * resting ours (Austin 2026-12-10): lying down or napping on a": "nap-mood",
+    "ours: // Ours (#1980, Austin 2026-12-28, inventions": "afk-decay-pause",
     "ours: // Ours: lying down or napping": "nap-mood"
   },
   "public/js/features/familiar-dialog-feature.js": {
@@ -1279,6 +1283,10 @@
     "ours: a player's own rooms' light (js/home-night.js; ours).": "homes-at-night",
     "ours: an estate's own closet (js/estate-closet.js; ours).": "estate-closet",
     "ours: naming its model homes, with the way to each (ours; no map drew": "model-home-way"
+  },
+  "public/js/features/mood-decay-feature.js": {
+    "invented: // Ours (#1980, Austin 2026-12-28, inventions afk-decay-pause): /afk or auto-snooze pauses": "afk-decay-pause",
+    "ours: // Ours (#1980, Austin 2026-12-28, inventions": "afk-decay-pause"
   },
   "public/js/features/musicblocks-feature.js": {
     "invented: * kept by Austin 2026-11-18 (G1001; invention": "collection-count-on-arrival",
@@ -2420,6 +2428,10 @@
     "ours: The Map card's own words (ours: Glitch's map never named the places, or put": "model-home-way",
     "ours: and Glitch's own (the same with an L); an id of ours says so in its layout's": "model-home-way"
   },
+  "public/js/mood-decay.js": {
+    "invented: // Ours (#1980, Austin 2026-12-28, inventions afk-decay-pause): /afk or auto-snooze pauses": "afk-decay-pause",
+    "ours: // Ours (#1980, Austin 2026-12-28, inventions": "afk-decay-pause"
+  },
   "public/js/moon-wallpaper.js": {
     "ours: Dark Uralia Wallpaper glows at night (idea I604, ours, a player's ask; Austin 2026-12-24:": "moon-wallpaper-glow"
   },
@@ -2730,7 +2742,8 @@
     "ours: // Bog Sac Powder (ours, I554) reuses Fertilidust's shaker sheet until": "bog-sac-powder"
   },
   "public/js/powders.js": {
-    "ours: // ours (I554): Bog Sac Powder triples Mortar Barnacle": "bog-sac-powder",
+    "invented: // ours (I554, #1990, inventions bog-sac-powder): Bog Sac Powder triples Mortar": "bog-sac-powder",
+    "ours: // ours (I554, #1990, inventions bog-sac-powder): Bog": "bog-sac-powder",
     "ours: Beaker recipe (ours, I554): craft-only Intermediate Admixing I": "bog-sac-powder",
     "ours: Bog Sac Powder (ours, idea": "bog-sac-powder"
   },

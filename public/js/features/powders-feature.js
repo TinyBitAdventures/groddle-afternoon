@@ -118,13 +118,13 @@ import {
   sprinkleHallowed,
   usePowderCharge,
   utcDayKey,
-} from '../powders.js?v=fb8d527f';
+} from '../powders.js?v=7904c077';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=75d25c81';
-import { migrateClassValue } from '../tools.js?v=bac66cf8';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=0f414fa4';
+import { migrateClassValue } from '../tools.js?v=53dee6d2';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
-import { DEAD_TRANT_CLASSES } from '../patches.js?v=83f36ba5';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=2a95b1aa';
+import { DEAD_TRANT_CLASSES } from '../patches.js?v=dd2c6c8c';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=a7872a9e';
 import { hellFeature } from './hell-feature.js?v=d8b9bbd5';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=03d26d11';
@@ -578,7 +578,8 @@ const RUNNERS = {
         say(engine, POWDER_TEXT.bogSacNone, false);
         return 'no-targets';
       }
-      if (engine.query?.('sharedBogSacDust', targets, engine, classTsid) === true) return 'asked';
+      const copy = keepsCopies(engine, classTsid) ? verbCopy(engine, classTsid, activeCopy) : null;
+      if (engine.query?.('sharedBogSacDust', targets, engine, classTsid, copy) === true) return 'asked';
     }
     const key = streetKey(engine);
     const out = bogSacDustOutcome({

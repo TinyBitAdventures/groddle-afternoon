@@ -90,7 +90,7 @@ import {
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=e0f5dd0b';
 import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=fd7e7ecf';
-import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=6f4a3cec';
+import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=432a599e';
 import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=e073ed80';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=a6f7dcdf';
 
@@ -1988,13 +1988,13 @@ export const snapsFeature = {
     if (countItem(engine.inv, CAMERA_CLASS) < 1) return [];
     if (engine.transientInstance?.()) {
       return [
-        { id: CAMERA_MODE_VERB, label: T.cameraModeVerbLabel, enabled: true, reason: '', tooltip: T.cameraModeVerbTip, primary: true },
+        { id: CAMERA_MODE_VERB, label: T.cameraModeVerbLabel, enabled: true, reason: '', tooltip: T.cameraModeVerbTip, primary: true, sortOn: 54 },
       ];
     }
     const st = takePictureState({ recharging: Boolean(engine.hasBuff?.(RECHARGE_BUFF)), dead: dead(engine) });
     return [
-      { id: VERB, label: T.verbLabel, enabled: st.enabled, reason: st.reason, tooltip: T.verbTip, primary: true },
-      { id: CAMERA_MODE_VERB, label: T.cameraModeVerbLabel, enabled: true, reason: '', tooltip: T.cameraModeVerbTip },
+      { id: VERB, label: T.verbLabel, enabled: st.enabled, reason: st.reason, tooltip: T.verbTip, primary: true, sortVerb: 'take a picture with' },
+      { id: CAMERA_MODE_VERB, label: T.cameraModeVerbLabel, enabled: true, reason: '', tooltip: T.cameraModeVerbTip, sortOn: 54 },
     ];
   },
 

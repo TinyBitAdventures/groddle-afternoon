@@ -30,12 +30,12 @@ import {
   moodDecaySkip,
   moodWarningFor,
   periodicMoodLoss,
-} from '../mood-decay.js?v=49175993';
+} from '../mood-decay.js?v=008bc3c6';
 import { forceMetabolic, loseMood, moodMax } from '../metabolics.js?v=48f784bf';
 import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=58af14e1';
-import { homesFeature } from './homes-feature.js?v=4b2c14b2';
-import { newxpFeature } from './newxp-feature.js?v=35d9fb97';
-import { meditationFeature } from './meditation-feature.js?v=87bc92b5';
+import { homesFeature } from './homes-feature.js?v=866c1449';
+import { newxpFeature } from './newxp-feature.js?v=16b31546';
+import { meditationFeature } from './meditation-feature.js?v=595e64bb';
 
 export const MOOD_DECAY_FEATURE_ID = 'mood-decay';
 const BEAM_ME_DOWN_TSID = 'PUZZLESCENE_BEAM_ME_DOWN';
@@ -61,6 +61,8 @@ export function moodDecayContext(engine) {
     paradise: tsid.startsWith('PARADISE_') || tsid === BEAM_ME_DOWN_TSID,
     transcendental: meditationFeature._session?.()?.kind === 'transcendental',
     newxpLocation: isNewxpSceneTsid(tsid) || GENTLE_ISLAND_TSIDS.includes(tsid) || (inHome && introActive()),
+    // Ours (#1980, Austin 2026-12-28, inventions afk-decay-pause): /afk or auto-snooze pauses periodic mood loss.
+    afk: engine.playerAfk === true,
   };
 }
 

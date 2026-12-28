@@ -177,15 +177,15 @@ import {
   treeSkill,
   usedToday,
   waitingIds,
-} from '../street-objects.js?v=2f2b49e1';
+} from '../street-objects.js?v=62759efc';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
-import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=aee9b769';
+import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=4c852b35';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
-import { quoteWoodTreeHarvest } from '../woodcutting.js?v=e520d1c7';
-import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=60c4c175';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=f97a53a0';
-import { applyKinshipUses, highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=6262c7a7';
+import { quoteWoodTreeHarvest } from '../woodcutting.js?v=3c4cb5b5';
+import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=dbefd0a9';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=c62550c7';
+import { applyKinshipUses, highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=cabd1c3c';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
 import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=9843e357';
 import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=c81c0872';
@@ -365,7 +365,7 @@ function bind(engine) {
     pending.delete(msg.req);
     lastAnswer = `bog_sac:used:${msg.use ? 'ledger' : 'local'}`;
     publish(engine);
-    engine.query?.('powderUseGranted', p.classTsid, msg.use || null, engine, null, { bogSac: { day: msg.day, left: msg.left } });
+    engine.query?.('powderUseGranted', p.classTsid, msg.use || null, engine, p.copy ?? null, { bogSac: { day: msg.day, left: msg.left } });
   });
   // I554: another player dispersed Bog Sac Powder on this street (objects_bogsac.go).
   c.on('msg:obj_bog_sac', (msg) => {
@@ -1824,7 +1824,7 @@ export const streetObjectsFeature = {
    * I554 Bog Sac Powder: ask the server to enforce the street's once-per-day limit and consume 1
    * Bog Sac Powder through the ledger before activating the 15-minute 3x yield window for everyone.
    */
-  sharedBogSacDust(targets, engine, classTsid = 'bog_sac_powder') {
+  sharedBogSacDust(targets, engine, classTsid = 'bog_sac_powder', copy = null) {
     if (!engine || engine.mode !== 'multiplayer') return null;
     const c = bind(engine);
     if (!shared(engine) && offlineHere(engine, c)) {
@@ -1840,7 +1840,8 @@ export const streetObjectsFeature = {
     }
     reqSeq += 1;
     const req = reqSeq;
-    if (!sendOut(req, { id: 'bog_sac', target: null, verbId: 'bog_sac', classTsid }, () => c.send('obj_bog_sac', { req }))) return null;
+    const body = copy != null && copy >= 0 ? { req, k: copy } : { req };
+    if (!sendOut(req, { id: 'bog_sac', target: null, verbId: 'bog_sac', classTsid, copy }, () => c.send('obj_bog_sac', body))) return null;
     return true;
   },
 

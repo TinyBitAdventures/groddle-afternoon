@@ -66,11 +66,13 @@ export function moodDecayBand(percent) {
  * Why this minute is skipped, or null. Checked in source order:
  * deco mode, Paradise, transcendental meditation, then new-player locations.
  */
-export function moodDecaySkip({ decoMode = false, paradise = false, transcendental = false, newxpLocation = false } = {}) {
+export function moodDecaySkip({ decoMode = false, paradise = false, transcendental = false, newxpLocation = false, afk = false } = {}) {
   if (decoMode) return 'deco';
   if (paradise) return 'paradise';
   if (transcendental) return 'meditation';
   if (newxpLocation) return 'newxp';
+  // Ours (#1980, Austin 2026-12-28, inventions afk-decay-pause): /afk or auto-snooze pauses periodic mood loss.
+  if (afk) return 'afk';
   return null;
 }
 

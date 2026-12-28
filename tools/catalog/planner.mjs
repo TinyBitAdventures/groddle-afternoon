@@ -11,7 +11,7 @@
  * each recipe's skills, energy and time, and the Stores section's streets
  * (tools/encyclopedia/stores.mjs storeNear).
  */
-import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=0fc1731f';
+import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=77309c29';
 import { convWords } from '../encyclopedia/made-from.mjs';
 import { pathOf, plainText } from '../encyclopedia/parts.mjs';
 import { sources } from '../page-art/index.mjs';
@@ -35,7 +35,7 @@ function iconRow(icon) {
   return sharper.length ? [icon.src, icon.w, icon.h, sharper] : [icon.src, icon.w, icon.h];
 }
 
-export function plannerData({ recipes, entries, names, pageOf, remake, costs, ency }) {
+export function plannerData({ recipes, entries, names, pageOf, remake, costs, ency, newItems = new Map() }) {
   const ways = new Map(entries.map((e) => [e.it.id, e.ways]));
   const used = new Set();
   for (const r of Object.values(recipes)) {
@@ -43,8 +43,9 @@ export function plannerData({ recipes, entries, names, pageOf, remake, costs, en
     if (r.tool) used.add(r.tool);
   }
   const plain = (html) => plainText(html);
-  const nameOf = (id) => names.get(id)?.name || remake.uses[id]?.label || id;
-  const conv = (c) => plain(convWords(c, { link: (id, label = nameOf(id)) => label, pluralOf: (id) => names.get(id)?.plural || nameOf(id), tool: (id) => `the ${nameOf(id)}` }));
+  const nameOf = (id) => names.get(id)?.name || newItems.get(id)?.name || remake.uses[id]?.label || id;
+  const pluralOf = (id) => names.get(id)?.plural || newItems.get(id)?.plural || nameOf(id);
+  const conv = (c) => plain(convWords(c, { link: (id, label = nameOf(id)) => label, pluralOf, tool: (id) => `the ${nameOf(id)}` }));
   const harvest = (h) => {
     const tools = (h.tools || []).filter((t) => names.has(t));
     const text = h.text.replace(/\.$/, '');
@@ -73,10 +74,10 @@ export function plannerData({ recipes, entries, names, pageOf, remake, costs, en
     // Made by default, unless the only recipes change one thing into another and it can be had another way
     // (a Cherry is picked, not changed out of Grapes).
     const mk = r.some((k) => !transmog(recipes[k])) || (r.length > 0 && !sold.length && !w.some((x) => x.harvest || x.conv));
-    const icon = ency.items.get(id)?.icon;
+    const icon = ency.items.get(id)?.icon || newItems.get(id)?.icon;
     const page = pageOf(id);
     items[id] = {
-      n: nameOf(id), pl: names.get(id)?.plural || nameOf(id),
+      n: nameOf(id), pl: pluralOf(id),
       ...(icon ? { ic: iconRow(icon) } : {}),
       ...(page ? { h: pathOf(`item:${page}`) } : {}),
       ...(sold.length ? { s: sold } : {}),

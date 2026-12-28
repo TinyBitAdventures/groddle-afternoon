@@ -15,7 +15,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=0fc1731f';
+import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=77309c29';
 import { withRemakeQuests } from './unshipped-quests.mjs';
 import { loadCosts } from '../catalog/costs.mjs';
 import { esc, fmt, pathOf } from './parts.mjs';
@@ -45,10 +45,11 @@ export function kindOf(r, uses) {
 }
 
 /** Every recipe as a row: { key, r, out, name, kind, costs }, A to Z by what it makes. */
-export async function recipeRows(d) {
+export async function recipeRows(d, info = null) {
   const costs = await loadCosts(ROOT);
   const uses = content('making-items.json').items;
-  const nameOf = (id) => d.items.get(id)?.name || uses[id]?.label || id;
+  const itemOf = (id) => d.items.get(id) || info?.(`item:${id}`) || null;
+  const nameOf = (id) => itemOf(id)?.name || uses[id]?.label || id;
   return Object.entries(d.recipes).map(([key, r]) => {
     const out = r.outputs?.[0]?.classTsid || '';
     return { key, r, out, name: nameOf(out) || r.name, kind: kindOf(r, uses), costs: costs.recipeCosts(r), nameOf };
@@ -56,45 +57,47 @@ export async function recipeRows(d) {
 }
 
 /** Where a recipe's search entry and the A to Z list's name open: the result's page at the recipe, else the list. */
-export const recipeHref = (row, d) => (d.items.has(row.out) ? `${pathOf(`item:${row.out}`)}#recipe-${row.key}` : `${ALL_PATH}#${row.key}`);
+export const recipeHref = (row, d, info = null) => ((d.items.has(row.out) || info?.(`item:${row.out}`)) ? `${pathOf(`item:${row.out}`)}#recipe-${row.key}` : `${ALL_PATH}#${row.key}`);
 
 const article = (name) => (/^[aeiou]/i.test(name) ? 'an' : 'a');
 const skillName = (d, s) => d.entries.get(`skills:${s}`)?.name || s;
 
 /** The search entries: "Lemburger recipe", with its tool and skills as its group words. */
-export function recipeSearch(rows, d) {
+export function recipeSearch(rows, d, info = null) {
+  const itemOf = (id) => d.items.get(id) || info?.(`item:${id}`) || null;
   // #505: two recipes for one thing (Red Element from Beryl or from Dullite) are named by their own names.
   const twice = new Set(rows.map((x) => x.name).filter((n, i, a) => a.indexOf(n) !== i));
   // ...or, when the recipes share that name too (Thread on a Spindle or a Splendid Spindle), by their tools.
-  const qualifier = (row) => (rows.some((x) => x !== row && x.name === row.name && x.r.name === row.r.name) ? d.items.get(row.r.tool)?.name || row.r.tool : row.r.name);
+  const qualifier = (row) => (rows.some((x) => x !== row && x.name === row.name && x.r.name === row.r.name) ? itemOf(row.r.tool)?.name || row.r.tool : row.r.name);
   return rows.map((row) => {
-    const tool = row.r.tool ? d.items.get(row.r.tool)?.name || row.r.tool : '';
+    const tool = row.r.tool ? itemOf(row.r.tool)?.name || row.r.tool : '';
     return {
       s: 'recipe', id: row.key, n: twice.has(row.name) ? `${row.name} recipe (${qualifier(row)})` : `${row.name} recipe`, g: [tool, ...row.costs.skills.map((s) => skillName(d, s)), row.r.name !== row.name ? row.r.name : ''].filter(Boolean).join(' '),
-      st: 'source', ic: d.items.get(row.out)?.icon?.src || '', h: recipeHref(row, d),
+      st: 'source', ic: itemOf(row.out)?.icon?.src || '', h: recipeHref(row, d, info),
     };
   });
 }
 
 /** The A to Z page's body (p: the path to the site root; P: the page's parts; kit: entryHead, band). */
-export function allPage(rows, d, P, p) {
-  const tools = [...new Set(rows.map((x) => x.r.tool).filter(Boolean))].map((t) => [t, d.items.get(t)?.name || t]).sort((a, b) => a[1].localeCompare(b[1]));
+export function allPage(rows, d, P, p, info = null) {
+  const itemOf = (id) => d.items.get(id) || info?.(`item:${id}`) || null;
+  const tools = [...new Set(rows.map((x) => x.r.tool).filter(Boolean))].map((t) => [t, itemOf(t)?.name || t]).sort((a, b) => a[1].localeCompare(b[1]));
   const skills = [...new Set(rows.flatMap((x) => x.costs.skills))].map((s) => [s, skillName(d, s)]).sort((a, b) => a[1].localeCompare(b[1]));
-  const link = (id, label) => (d.items.has(id) ? `<a href="${P.href(`item:${id}`)}">${esc(label)}</a>` : esc(label));
+  const link = (id, label) => (itemOf(id) ? `<a href="${P.href(`item:${id}`)}">${esc(label)}</a>` : esc(label));
   const li = rows.map((row) => {
     const { r, costs: c } = row;
     const ins = (r.inputs || []).map((i) => `${fmt(i.qty)} ${link(i.classTsid, row.nameOf(i.classTsid))}`).join(' + ');
     const makes = (r.outputs || []).filter((o) => o.qty > 1 || o.classTsid !== row.out).map((o) => `${fmt(o.qty)} ${row.nameOf(o.classTsid)}`);
-    const tool = r.tool ? d.items.get(r.tool)?.name || r.tool : '';
+    const tool = r.tool ? itemOf(r.tool)?.name || r.tool : '';
     const meta = [
-      tool ? P.chip(`with ${esc(article(tool))} ${esc(tool)}`, { pic: d.items.get(r.tool)?.icon, link: d.entries.has(`recipes:${r.tool}`) ? P.href(`recipes:${r.tool}`) : null }) : P.chip('by hand'),
+      tool ? P.chip(`with ${esc(article(tool))} ${esc(tool)}`, { pic: itemOf(r.tool)?.icon, link: d.entries.has(`recipes:${r.tool}`) ? P.href(`recipes:${r.tool}`) : null }) : P.chip('by hand'),
       ...c.skills.map((s) => P.chip(`needs ${esc(skillName(d, s))}`, { link: d.entries.has(`skills:${s}`) ? P.href(`skills:${s}`) : null })),
       P.chip(c.energy ? `${fmt(c.energy)} energy` : 'no energy'),
       P.chip(esc(c.time)),
     ];
     const text = [row.name, r.name, tool, ...(r.inputs || []).map((i) => row.nameOf(i.classTsid)), ...c.skills.map((s) => skillName(d, s))].join(' ').toLowerCase();
-    const icon = d.items.get(row.out)?.icon;
-    const name = d.items.has(row.out) ? `<a href="${P.href(`item:${row.out}`)}#recipe-${esc(row.key)}">${esc(row.name)}</a>` : esc(row.name);
+    const icon = itemOf(row.out)?.icon;
+    const name = itemOf(row.out) ? `<a href="${P.href(`item:${row.out}`)}#recipe-${esc(row.key)}">${esc(row.name)}</a>` : esc(row.name);
     return `<li class="rz-row" id="${esc(row.key)}" data-text="${esc(text)}" data-tool="${esc(r.tool || '')}" data-skills="${esc(c.skills.join(' '))}" data-kind="${row.kind}">
           <span class="rz-pic">${icon ? P.img(icon, 'rz-ic', 44) : '<span class="ency-ic cat-ph" aria-hidden="true"></span>'}</span>
           <p class="rz-name">${name}${r.name !== row.name ? ` <span class="ency-sep">(</span><span class="pl-from">${esc(r.name)}</span><span class="ency-sep">)</span>` : ''}</p>
@@ -143,10 +146,11 @@ export function makeQuests(d) {
 export const planHref = (make) => (make.length === 1 ? `?make=${make[0].id}&amp;n=${make[0].n}` : `?make=${make.map((m) => `${m.id}:${m.n}`).join(',')}`);
 
 /** The planner page's body: the form, the plan the script draws, and the learning quests' lists. */
-export function plannerPage(rows, d, P, p) {
-  const craftable = [...new Map(rows.filter((x) => d.items.has(x.out)).map((x) => [x.out, x.name])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'en', { sensitivity: 'base' }));
+export function plannerPage(rows, d, P, p, info = null) {
+  const itemOf = (id) => d.items.get(id) || info?.(`item:${id}`) || null;
+  const craftable = [...new Map(rows.filter((x) => itemOf(x.out)).map((x) => [x.out, x.name])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'en', { sensitivity: 'base' }));
   const quests = makeQuests(d).filter((q) => d.entries.get(`quests:${q.id}`)).sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }));
-  const questRows = quests.map((q) => `<li><a href="${planHref(q.make)}">${esc(q.title)}</a> <span class="pl-from">${esc(q.make.map((m) => `${fmt(m.n)} ${m.n === 1 ? d.items.get(m.id).name : d.items.get(m.id).plural || d.items.get(m.id).name}`).join(', '))}</span></li>`);
+  const questRows = quests.map((q) => `<li><a href="${planHref(q.make)}">${esc(q.title)}</a> <span class="pl-from">${esc(q.make.map((m) => `${fmt(m.n)} ${m.n === 1 ? itemOf(m.id).name : itemOf(m.id).plural || itemOf(m.id).name}`).join(', '))}</span></li>`);
   return `
   <header class="masthead note-head cat-head">
     <div class="wrap">

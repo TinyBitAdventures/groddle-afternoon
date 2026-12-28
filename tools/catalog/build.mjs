@@ -968,8 +968,9 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   files[`${OUT}/index.html`] = indexPage(data, vendorIcons, newItems.length);
   for (const e of entries) e.hero = heroFor(e.it.id, e.icon);
   // "What do I need?": the recipe planner's data (tools/catalog/planner.mjs), for the item pages and the planner page.
-  const pageOfItem = (id) => (inCatalog.has(id) ? id : inCatalog.has(folds.get(id)) ? folds.get(id) : null);
-  const planner = plannerData({ recipes: content('recipes.json'), entries, names, pageOf: pageOfItem, remake, costs, ency });
+  const newMap = new Map(newItems.map((n) => [n.id, { ...n, icon: n.icon ? picture(n.icon) : iconOf(n.id, iconFiles) }]));
+  const pageOfItem = (id) => (inCatalog.has(id) ? id : inCatalog.has(folds.get(id)) ? folds.get(id) : newMap.has(id) ? id : null);
+  const planner = plannerData({ recipes: content('recipes.json'), entries, names, pageOf: pageOfItem, remake, costs, ency, newItems: newMap });
   files[`${OUT}/planner.json`] = plannerJson(planner);
   entries.forEach((e, i) => {
     files[`${OUT}/${e.it.id}/index.html`] = itemPage(e, {

@@ -167,9 +167,9 @@ export const FOLLOW_CATCHUP_SPEED = 1.3;
 export const FOLLOW_PLACE_DISTANCE = 1000;
 /** The leader off screen this long also puts the follower at the trailing spot. */
 export const FOLLOW_OFFSCREEN_MS = 1200;
-/** How near a take-off point the follower jumps, and how long a point is kept. */
-export const FOLLOW_TAKEOFF_REACH = 12;
-export const FOLLOW_TAKEOFF_MAX_AGE_MS = 5000;
+/** How near a take-off point the follower jumps, and how long a point is kept (#2017: wider reach & window for multi-tier climbs). */
+export const FOLLOW_TAKEOFF_REACH = 18;
+export const FOLLOW_TAKEOFF_MAX_AGE_MS = 8000;
 /** No catch-up this close before a take-off point, so the jump starts at walking speed like the leader's. */
 export const FOLLOW_TAKEOFF_STEADY = 200;
 /** A take-off point's floor and the follower's must be this close. */
@@ -252,12 +252,19 @@ export function noteLeaderSample(log, sample) {
   };
   const prev = log.last;
   log.last = s;
-  if (!prev || s.anim !== 'lift' || prev.anim === 'lift' || CLIMB_STATES.has(prev.anim)) return null;
+  if (!prev || CLIMB_STATES.has(prev.anim) || CLIMB_STATES.has(s.anim)) return null;
+  const liftStart = s.anim === 'lift' && prev.anim !== 'lift';
+  // #2017: on small hops, a leader can rise and start falling/landing between 100 ms samples so 'lift'
+  // never lands on the wire; catch sharp upward hops (>= 24 px) when not already mid-jump.
+  const missedHop = !liftStart && prev.anim !== 'lift' && prev.anim !== 'fall' && prev.y - s.y >= 24;
+  if (!liftStart && !missedHop) return null;
   const air = prev.anim === 'fall';
   const frames = Math.max(1, (s.t - prev.t) / FRAME_MS);
   const dx = s.x - prev.x;
   let k = 0;
-  if (!air) {
+  if (missedHop) {
+    k = 0;
+  } else if (!air) {
     const v0 = -JUMP_SPEED * (s.triple ? 1.4 : 1);
     const rise = Math.max(0, prev.y - s.y);
     const disc = v0 * v0 - 2 * GRAVITY * rise;
@@ -278,10 +285,23 @@ export function noteLeaderSample(log, sample) {
   return point;
 }
 
-/** Drops take-off points the follower at `playerX` has passed, and those older than FOLLOW_TAKEOFF_MAX_AGE_MS. */
-export function pruneTakeoffs(log, playerX, now) {
+/**
+ * Drops expired take-off points across the queue and passed take-off points from the head (#2017:
+ * checking only the head preserves future zigzag jumps in the opposite direction until the follower
+ * reaches them, and checking playerY avoids pruning a point on a floor the follower hasn't reached).
+ */
+export function pruneTakeoffs(log, playerX, now, playerY = null) {
   const x = Number(playerX) || 0;
-  log.points = log.points.filter((p) => now - p.t <= FOLLOW_TAKEOFF_MAX_AGE_MS && (x - p.x) * p.dir <= FOLLOW_TAKEOFF_REACH);
+  log.points = log.points.filter((p) => now - p.t <= FOLLOW_TAKEOFF_MAX_AGE_MS);
+  while (log.points.length) {
+    const head = log.points[0];
+    const onOrAbove = playerY == null || Number(playerY) <= head.y + FOLLOW_TAKEOFF_FLOOR;
+    if (onOrAbove && (x - head.x) * head.dir > FOLLOW_TAKEOFF_REACH) {
+      log.points.shift();
+    } else {
+      break;
+    }
+  }
   return log.points;
 }
 

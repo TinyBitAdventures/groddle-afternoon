@@ -26,10 +26,10 @@ import { signWords } from './deco-sign.js?v=9fc97969';
 import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 import { buildDoorSprite } from './door-view.js?v=e7a18630';
 import { visibleDoors } from './doors.js?v=c68aff30';
-import { machineRoomLayout } from './machine-rooms.js?v=641506dd';
+import { machineRoomLayout } from './machine-rooms.js?v=20ee5236';
 import { MACHINE_ART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';
 import { BOARD_ART, BOARD_CAPACITY, BOARD_CLASS, boardPinSeeds } from './street-furniture.js?v=dd98b77c';
-import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=e90c2ae3';
+import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=0ec5dea2';
 import { hallRoomJob } from './group-hall-room.js?v=bd836a40';
 import { nearestSurfaceY } from './walk-surface.js?v=a5f17b4c';
 import { itemZ } from './item-bands.js?v=ef8603a4';
@@ -2393,8 +2393,12 @@ export function parallaxLayerOffset(layer, camX, camY, vpW, vpH, streetW, street
   const maxY = streetH - vpH;
   const endY = parallaxSlideEndY(maxY, lowestY);
   const slide = parallaxSlideWidth(layer, camX, vpW, streetW, reach);
+  // #2008: a front parallax layer wider than the street (lw > streetW) slides faster than middleground;
+  // when the Modern drawer pushes camX past maxX, clamp its horizontal slide at maxX (matching #483's
+  // vertical clamp) so its right edge stays at streetW instead of sliding back inside the walkable street.
+  const xCam = !layer.far && layer.w > streetW && maxX > 0 ? Math.min(maxX, Math.max(0, camX)) : camX;
   return {
-    x: maxX > 0 ? camX + (camX / slide) * (vpW - layer.w) : parallaxRestX(layer.w, streetW),
+    x: maxX > 0 ? xCam + (xCam / slide) * (vpW - layer.w) : parallaxRestX(layer.w, streetW),
     y: maxY > 0 ? (endY < maxY ? parallaxSlideToY(camY, endY, streetH, layer.h) : parallaxSlideY(camY, maxY, vpH, layer.h)) : parallaxRestY(layer.h, streetH),
   };
 }
