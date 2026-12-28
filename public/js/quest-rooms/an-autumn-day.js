@@ -61,7 +61,7 @@ export const REPEAT_QUEST_ID = 'an_autumn_day_part2';
  * #1221 (Austin 2026-12-12): the hint stays on screen (the pill's caption, held) while the sentence is
  * wrong, and goes once it reads "This feeling of ...".
  */
-export const AUTUMN_SENTENCE_HINT = 'Jump into the words to put the feeling back together.';
+export const AUTUMN_SENTENCE_HINT = 'Jump into the words to spell "This feeling of …"';
 /**
  * source: quests/an_autumn_day.js onStarted 95 (and _part2 104): questInstanceLocation(..., 5*60, ...). That exit delay is the "Are you stuck?" prompt
  * (players/inc_instances.js 317-357), not a clock: the room stays open until you leave.
@@ -190,8 +190,8 @@ export function sentenceSlots() {
   return Array.from({ length: SLOT_COUNT }, (_, i) => ({ i, x: 3300 + i * 150, y: F - 140, w: 132, h: 34 }));
 }
 
-/** Where the bird waits in the clearing, and where it lands once the sentence is right. */
-export const CLEARING = Object.freeze({ x1: 3120, perch: { x: 4135, y: MAIN.FLOOR - 74 }, land: { x: 3175, y: MAIN.FLOOR - 2 } });
+/** Where the bird hovers over the scrambled sentence, and where it lands once the sentence is right. */
+export const CLEARING = Object.freeze({ x1: 3120, perch: { x: 3525, y: MAIN.FLOOR - 225 }, land: { x: 3210, y: MAIN.FLOOR - 2 } });
 
 /** Feeling rooms: the bench, the exit at the left edge, the Qurazy spot. */
 export function feelingLayout(feeling) {
@@ -848,11 +848,14 @@ function nextWord(ctx) {
   return mainWords().find((w) => !ctx.data.remembered[w.id]) || null;
 }
 
+const CLIMB_END_WORDS = new Set(['this', 'feeling', 'of']);
+
 function remember(ctx, word) {
   if (ctx.data.remembered[word.id]) return;
   ctx.data.remembered[word.id] = Date.now();
-  const n = remembered(ctx);
-  ctx.sound(`LITTLE_STAR_${Math.min(19, 2 + n * 2)}`, { volume: 0.35 });
+  // #1978: in original Glitch (OuO_TtcfAyI.mp4 0:30-1:00) individual climbing words were silent,
+  // with FLITTERBUG_COLLISION playing at the top of each climb when meeting the crow.
+  if (CLIMB_END_WORDS.has(word.id)) ctx.sound('FLITTERBUG_COLLISION', { volume: 0.35 });
   ctx.flag(`word_${word.id}`);
 }
 
@@ -884,11 +887,12 @@ export function touchSlot(ctx, i) {
   const before = sentenceReady(d.sentence);
   setSlotWord(ctx, i, cycleWord(i, d.sentence[i]));
   d.touches = (d.touches || 0) + 1;
-  ctx.sound(i === SENTENCE.length ? 'LITTLE_STAR_9' : `LITTLE_STAR_${3 + i}`, { volume: 0.32 });
+  // #1978: original Glitch used a subtle dry knock per word bump and FLITTERBUG_COLLISION on solve, not chimes.
+  ctx.sound('CLICK_SUCCESS', { volume: 0.22 });
   const ready = sentenceReady(d.sentence);
   if (ready && !before) {
     ctx.flag('sentence');
-    ctx.sound('REVEAL_1', { volume: 0.4 });
+    ctx.sound('FLITTERBUG_COLLISION', { volume: 0.4 });
   }
   return true;
 }
@@ -896,7 +900,7 @@ export function touchSlot(ctx, i) {
 function guideTarget(ctx) {
   const d = ctx.data;
   const p = ctx.player;
-  if (d.sentenceShown) return sentenceReady(d.sentence) ? { ...CLEARING.land, perched: true } : { ...CLEARING.perch, perched: true };
+  if (d.sentenceShown) return sentenceReady(d.sentence) ? { ...CLEARING.land, perched: true } : { ...CLEARING.perch, perched: false };
   if (!d.birdLeft) return { x: 640, y: MAIN.FLOOR - 70, perched: true };
   const w = nextWord(ctx);
   if (!w) return { x: Math.max(p.x + 160, CLEARING.x1 + 120), y: MAIN.FLOOR - 230 };
@@ -937,7 +941,7 @@ async function chooseFeeling(ctx) {
   d.feeling = feeling;
   ctx.flag(`chose_${feeling}`);
   ctx.activity(feelingCaption(feeling));
-  ctx.sound('TELEPORT_AWAY', { volume: 0.35 });
+  ctx.sound('FLITTERBUG_COLLISION', { volume: 0.4 });
   d.fadeSentence = Date.now();
   await ctx.wait(ctx.fx() ? 1300 : 200);
   if (!ctx.run) return;
@@ -990,7 +994,7 @@ function tickMain(ctx, dt, t) {
       if (hit && !d.inSlot[s.i]) touchSlot(ctx, s.i);
       d.inSlot[s.i] = hit;
     }
-    if (sentenceReady(d.sentence) && Math.hypot(p.x - d.birdPos.x, p.y - CLEARING.land.y) < 56 && Math.abs(d.birdPos.x - CLEARING.land.x) < 12) {
+    if (sentenceReady(d.sentence) && Math.hypot(p.x - d.birdPos.x, p.y - CLEARING.land.y) < 72 && Math.abs(d.birdPos.x - CLEARING.land.x) < 20) {
       chooseFeeling(ctx);
     }
   }
@@ -1148,6 +1152,11 @@ export const room = {
     const glow = ctx.kit.glow(ctx.PIXI, bird.x, bird.y, 0xffb35c, 46);
     glow.alpha = 0;
     d.birdGlow = ctx.add(glow, 34);
+    bird.eventMode = 'static';
+    bird.cursor = 'pointer';
+    bird.on('pointerdown', () => {
+      if (d.sentenceShown && sentenceReady(d.sentence) && !d.choosing) chooseFeeling(ctx);
+    });
     d.bird = ctx.add(bird, 36);
     if (d.sentenceShown) styleSlots(ctx);
     d.fadeSentence = 0;
@@ -1172,11 +1181,12 @@ export const room = {
       if (d.qurazyAmount) stats.push(['iMG', `+${d.qurazyAmount}`]);
       return { text: d.leaving ? 'Back to Ur…' : `${feelingCaption(d.feeling)} Walk to the exit when you are ready.`, stats };
     }
-    if (d.choosing) return { text: feelingCaption(d.feeling), stats: [['words', words]] };
+    if (d.choosing) return { text: feelingCaption(d.feeling), stats: [['sentence', `${SLOT_COUNT}/${SLOT_COUNT}`]] };
     if (d.sentenceShown) {
+      const right = d.sentence.filter((w, i) => slotCorrect(i, w)).length;
       return sentenceReady(d.sentence)
-        ? { text: `${d.sentence.join(' ')} Go to the bird, or jump to change the last word.`, stats: [['words', words]] }
-        : { text: AUTUMN_SENTENCE_HINT, stats: [['words', words]], hold: true };
+        ? { text: `${d.sentence.join(' ')} Go to or click the bird, or jump to change the last word.`, stats: [['sentence', `${SLOT_COUNT}/${SLOT_COUNT}`]] }
+        : { text: AUTUMN_SENTENCE_HINT, stats: [['sentence', `${right}/${SLOT_COUNT}`]], hold: true };
     }
     if (!d.birdLeft) return { text: CAPTION, stats: [['words', words]] };
     return { text: 'Follow the bird and climb the drifting words.', stats: [['words', words]] };

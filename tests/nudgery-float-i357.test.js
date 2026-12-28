@@ -33,10 +33,10 @@ import {
   setDownStack,
 } from '../public/js/world-items.js?v=39908513';
 import { restingStackYAt } from '../public/js/walk-surface.js?v=a5f17b4c';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=4c437f72';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=f3931218';
 import { DROP_TEXT, dropRefusalText, likeSharedStack, normalizeGroundStack } from '../public/js/drops-mp.js?v=10721120';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=i357';
-import { ownerStacksFor } from '../public/js/neighbours-mp.js?v=6929e994';
+import { ownerStacksFor } from '../public/js/neighbours-mp.js?v=9ef94a93';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

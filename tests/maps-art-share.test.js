@@ -26,7 +26,7 @@ import {
   partRefusal, playerArtName, maxUploadBytes, playerArtProblems, playerArtUrl, shownArtName, uploadBody, uploadRefusal,
 } from '../public/js/builder/player-art.js?v=51affbe7';
 import { playerRefusal } from '../public/js/builder/player-mode.js?v=68a4b5de';
-import { validateZone } from '../public/js/builder/validate.js?v=71bbc595';
+import { validateZone } from '../public/js/builder/validate.js?v=f452d7e8';
 import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=9b6a7ce7';
 import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=3e6eb835';
 import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=0b8429f6';

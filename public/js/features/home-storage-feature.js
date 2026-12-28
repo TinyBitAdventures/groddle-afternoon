@@ -50,10 +50,10 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=3293f0a8';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=afdaaa43';
 import { copyNote } from '../copy-picks.js?v=d5424868';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=5ed304f3';
-import { pieceLabel } from '../furniture-upgrades.js?v=127cbab7';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=479c36a6';
+import { pieceLabel } from '../furniture-upgrades.js?v=f5aca83b';
 import { animateStyleImg } from '../furniture-anim-img.js?v=d8734b79';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=1e02af52';
@@ -62,8 +62,8 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, 
 import { draggedStack, takeDragged } from '../drag-stack.js?v=97a79c89';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d900b5cc';
 import { placeName } from '../home-rooms.js?v=f1178dbc';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=6929e994';
-import { homesFeature } from './homes-feature.js?v=4c437f72';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=9ef94a93';
+import { homesFeature } from './homes-feature.js?v=f3931218';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import {
   SDB_PRICE_MAX,

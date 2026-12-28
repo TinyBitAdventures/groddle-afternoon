@@ -60,33 +60,33 @@ const {
   piecePlatRows,
   placeFurniture,
   platLineY,
-} = await import('../public/js/home-decor.js?v=3293f0a8');
+} = await import('../public/js/home-decor.js?v=afdaaa43');
 const {
   houseBarriers,
   housePlatforms,
   refreshFurnitureBarriers,
   refreshFurnitureLines,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=4c437f72');
+} = await import('../public/js/features/homes-feature.js?v=f3931218');
 const { barriersScreen, isSteepSide } = await import('../public/js/street-model.js?v=4ded635c');
 const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=c8d40482');
-const { physicsMultipliers } = await import('../public/js/location-events.js?v=7baa94cd');
+const { physicsMultipliers } = await import('../public/js/location-events.js?v=60aaf6c4');
 const {
   TESTER_LAB_LOW_GRAVITY_MS,
   TESTER_LAB_LOW_GRAVITY_PHYSICS,
   TESTER_LAB_LOW_GRAVITY_SETTING,
   TESTER_LAB_TEXT,
   TESTER_LAB_TSID,
-} = await import('../public/js/tester-lab.js?v=50547d39');
-const { enterWeirdRoom, leaveTesterLab, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=0ee6c63a');
-const { itemVerbsMoreFeature, runMoreVerb } = await import('../public/js/features/item-verbs-more-feature.js?v=43e9d848');
+} = await import('../public/js/tester-lab.js?v=37062268');
+const { enterWeirdRoom, leaveTesterLab, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=cc2c3545');
+const { itemVerbsMoreFeature, runMoreVerb } = await import('../public/js/features/item-verbs-more-feature.js?v=b081475c');
 const {
   FURNITURE_UPGRADES,
   UPGRADE_TEXT,
   applyUpgrade,
   listUpgrades,
   saveButtonText,
-} = await import('../public/js/furniture-upgrades.js?v=127cbab7');
+} = await import('../public/js/furniture-upgrades.js?v=f5aca83b');
 
 const root = join(import.meta.dirname, '..');
 const FLOOR = INTERIOR.floorY;

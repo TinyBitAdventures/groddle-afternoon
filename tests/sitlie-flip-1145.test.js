@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { seatFor, seatLines, seatRun } from '../public/js/sit-lie.js?v=9e3f526b';
+import { seatFor, seatLines, seatRun } from '../public/js/sit-lie.js?v=76327b75';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 
 describe('#1145 flipped sofa and loveseat follow flip when lying down, like beds', () => {

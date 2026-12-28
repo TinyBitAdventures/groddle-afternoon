@@ -531,6 +531,15 @@ export function inferEventBoxes(street, events, ctebCount = 0) {
 export const SHROOM_CAP_BAND = Object.freeze({ low: 0.3, high: 0.9 });
 /** #572: how far over the cap's lowest point its box reaches (a share of the picture's height): the cap and a jump's feet. */
 export const SHROOM_CAP_BOX_UP = 0.25;
+/** #1977: max contact height (px) above a wall-shroom cap floor that triggers a bounce when descending (no 46 px invisible mid-air cushion). */
+export const SHROOM_TOUCH_H = 18;
+
+/** PURE (#1977): whether a player at (x, y, vy) is touching a wall-shroom cap while descending/standing. */
+export function inWallShroomContact(box, x, y, vy = 0) {
+  if (!box || Number(vy) < 0) return false;
+  const h = Math.min(Number(box.h) || 0, SHROOM_TOUCH_H);
+  return inEventBox({ ...box, h }, x, y);
+}
 /**
  * #572: the art's cap for a shroom with no floor run (tree_int_wall_sroom_1, 374 x 282: the red top
  * from row 64 to row 170, at most 1 to 373 wide), as shares of the picture: half its width each

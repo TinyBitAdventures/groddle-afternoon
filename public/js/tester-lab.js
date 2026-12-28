@@ -14,7 +14,7 @@
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
 import { LAB_HOMES } from './model-home.js?v=b78e19cc';
-import { physicsMultipliers } from './location-events.js?v=7baa94cd';
+import { physicsMultipliers } from './location-events.js?v=60aaf6c4';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';
 export const TESTER_LAB_SOURCE_TSID = 'LIFTESTERSLAB01';
@@ -664,15 +664,15 @@ export function testerLabAllowed(engine, boot = globalThis.GRODDLE_MP_BOOT, opts
 
 /** Effective unlocked Lab decoration tier (0..5), migrating legacy stylesUnlocked: true -> tier >= 1. */
 export function testerLabUnlockedTier(engine, boot = globalThis.GRODDLE_MP_BOOT) {
+  // M7 + #1971: in multiplayer, the server-authenticated tier is authoritative — it both prevents a forged
+  // save from unlocking higher tiers and ensures earned Tier 2-5 upgrades appear automatically without re-clicking Unlock.
+  if (engine?.mode === 'multiplayer') {
+    return testerLabTier(engine, boot);
+  }
   const st = engine?.testerLabState || engine?.pc?.testerLab || null;
   if (!st || typeof st !== 'object') return 0;
   const raw = Math.max(0, Math.min(5, Math.floor(Number(st.unlockedTier) || 0)));
-  const savedTier = st.stylesUnlocked === true ? Math.max(1, raw) : raw;
-  // M7: in multiplayer, clamp saved unlockedTier to the server-authenticated tier so a forged save cannot unlock higher tiers.
-  if (engine?.mode === 'multiplayer') {
-    return Math.min(savedTier, testerLabTier(engine, boot));
-  }
-  return savedTier;
+  return st.stylesUnlocked === true ? Math.max(1, raw) : raw;
 }
 
 /** Whether this player has unlocked at least Tier 1 hidden furniture styles & Test Greenhouse Ceiling. */

@@ -25,7 +25,7 @@
  * applies the choice.
  */
 
-import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=127cbab7';
+import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=f5aca83b';
 import { animateStyleImg } from './furniture-anim-img.js?v=d8734b79';
 import { hiresSpriteUrl } from './sprite-hires.js?v=f55ef3b3';
 

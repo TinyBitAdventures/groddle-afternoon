@@ -21,8 +21,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PARTY_SPACES, startParty } from '../public/js/party-spaces.js?v=5f8caef1';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=55993f04';
+import { PARTY_SPACES, startParty } from '../public/js/party-spaces.js?v=670cb8f7';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=617831d8';
 import { racesFeature } from '../public/js/features/races-feature.js?v=c97dfddd';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

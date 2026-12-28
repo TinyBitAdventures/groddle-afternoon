@@ -13,9 +13,9 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
-import { PARTY_SPACES } from '../party-spaces.js?v=5f8caef1';
+import { PARTY_SPACES } from '../party-spaces.js?v=670cb8f7';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=50547d39';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=37062268';
 import { EVENT_LINK_EVENT } from '../chat-links.js?v=f303f66b';
 import {
   EVENT_ATM_OPTIONS,
@@ -64,7 +64,7 @@ import {
   refreshmentRecordOver,
   saveTakenRefreshments,
   validateEventPlan,
-} from '../host-event.js?v=ec71e9ad';
+} from '../host-event.js?v=e7485595';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';

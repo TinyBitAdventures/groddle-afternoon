@@ -12,7 +12,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, it } from 'node:test';
-import { parseEventCode } from '../public/js/location-events.js?v=7baa94cd';
+import { parseEventCode } from '../public/js/location-events.js?v=60aaf6c4';
 
 const PUB = join(import.meta.dirname, '../public');
 const json = (rel) => JSON.parse(readFileSync(join(PUB, rel), 'utf8'));

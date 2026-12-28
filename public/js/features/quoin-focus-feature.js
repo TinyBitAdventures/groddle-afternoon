@@ -14,7 +14,7 @@
  */
 import { flashColorMatrixFilter } from '../street-render.js?v=024168ce';
 import { QUOIN_TOUCH } from '../quoins.js?v=42ba405b';
-import { isPartyStreet } from '../party-spaces.js?v=5f8caef1';
+import { isPartyStreet } from '../party-spaces.js?v=670cb8f7';
 import {
   GREY_ALPHA, GREY_MATRIX, QUOIN_FOCUS_CARD, QUOIN_FOCUS_TEXT, TOUCH_PAD, applyQuoinRow, collectEveryKind, focusOn, focusWorksHere, kindLabel, normalizeQuoinFocus, quoinIgnored, quoinMenuRows, setIgnored,
 } from '../quoin-focus.js?v=859da46f';

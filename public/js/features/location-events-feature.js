@@ -57,14 +57,15 @@ import {
   echoLight,
   eventPhysicsAdjustments,
   inEventBox,
+  inWallShroomContact,
   physicsMultipliers,
   eventPlatformIds,
   recoverableToggles,
   runLocationEvent,
   streetOwner,
-} from '../location-events.js?v=7baa94cd';
+} from '../location-events.js?v=60aaf6c4';
 import { JUMP_SPEED } from '../avatar-step.js?v=c8d40482';
-import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=7eb896c9';
+import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=a1aa0e82';
 
 export const LOCATION_EVENTS_FEATURE_ID = 'location-events';
 const DATA_MS = 250;
@@ -342,7 +343,9 @@ function stepBoxes(engine, now) {
   if (!current.boxes.length || !p) return;
   if (now - current.since < ARRIVAL_SETTLE_MS && current.runtime.timers.some((t) => t.at <= current.since + ARRIVAL_SETTLE_MS)) return;
   for (const box of current.boxes) {
-    const inside = inEventBox(box, p.x, p.y);
+    const inside = box.source === 'wall-shroom'
+      ? inWallShroomContact(box, p.x, p.y, p.vy)
+      : inEventBox(box, p.x, p.y);
     const was = current.inside.has(box.id);
     if (inside === was) continue;
     if (inside) current.inside.add(box.id);

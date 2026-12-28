@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizePuzzleData, stepTriggers } from '../public/js/puzzle-triggers.js?v=7a6034de';
-import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=7baa94cd';
+import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=60aaf6c4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const raw = JSON.parse(readFileSync(join(root, 'public/assets/content/puzzle-triggers.json'), 'utf8'));

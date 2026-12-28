@@ -28,11 +28,11 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=3ebbc684';
+import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=7b97a9e3';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY } from '../public/js/avatar-step.js?v=c8d40482';
 import * as kit from '../public/js/quest-rooms/kit.js?v=d4318c17';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=f54e6fab';
+import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=088329d6';
 import { STAGE as FALLING_STAGE } from '../public/js/quest-rooms/falling-room.js?v=01358d49';
 import { FLOOR as FALL_FLOOR, TELEPORTER as FALL_TELEPORTER, sx as fallX } from '../public/js/quest-rooms/falling-room-scene.js?v=361323f2';
 import * as esquibeth from '../public/js/quest-rooms/esquibeth.js?v=34fc2a47';

@@ -13,7 +13,7 @@
 // Run from the spike root after build-street-events.mjs:
 //   node tools/build-puzzle-vents.mjs
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
-import { streetOwner } from '../public/js/location-events.js?v=7baa94cd';
+import { streetOwner } from '../public/js/location-events.js?v=60aaf6c4';
 
 const root = new URL('../public/', import.meta.url);
 const dataUrl = new URL('assets/content/puzzle-triggers.json', root);

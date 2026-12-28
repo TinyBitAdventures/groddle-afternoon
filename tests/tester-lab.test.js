@@ -48,7 +48,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   testerTierForPoints,
-} from '../public/js/tester-lab.js?v=50547d39';
+} from '../public/js/tester-lab.js?v=37062268';
 import {
   claimKeepsake,
   enterWeirdRoom,
@@ -57,7 +57,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=0ee6c63a';
+} from '../public/js/features/tester-lab-feature.js?v=cc2c3545';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -65,7 +65,7 @@ import {
   applyUpgrade,
   cleanUpgradeId,
   listUpgrades,
-} from '../public/js/furniture-upgrades.js?v=127cbab7';
+} from '../public/js/furniture-upgrades.js?v=f5aca83b';
 import { FURNITURE_UPGRADE_COUNTS } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 import {
   createHomeDecorState,
@@ -73,15 +73,15 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=3293f0a8';
+} from '../public/js/home-decor.js?v=afdaaa43';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=389e2c38';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=5d9c4365';
-import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=3138a95c';
-import { codeAllowed } from '../public/js/code-mode.js?v=3819d856';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=c379b976';
+import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=481c8e8c';
+import { codeAllowed } from '../public/js/code-mode.js?v=3ffe3824';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=396399f5';
 import { bootDataFrom } from '../public/js/online-boot.js?v=5c59d58d';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=43e9d848';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=b081475c';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=6b2c4ba4';
 
@@ -231,9 +231,9 @@ describe("The Testers' Lab: 5-Tier Ladder & gate helpers", () => {
     assert.equal(testerLabUnlockedTier(forgedHigher, { testerTier: 2, testerPoints: 120 }), 2);
     assert.equal(testerLabStylesUnlocked(forgedHigher, { testerTier: 2, testerPoints: 120 }), true);
 
-    // Legit Tier 4 tester who only unlocked Tier 2 keeps 2 (min of saved and server tier)
+    // #1971: Legit Tier 4 tester whose save still says unlockedTier: 2 auto-advances to server tier 4
     const legitLower = { mode: 'multiplayer', testerLabState: { unlockedTier: 2, stylesUnlocked: true } };
-    assert.equal(testerLabUnlockedTier(legitLower, { testerTier: 4, testerPoints: 600 }), 2);
+    assert.equal(testerLabUnlockedTier(legitLower, { testerTier: 4, testerPoints: 600 }), 4);
 
     // Admin keeps full Tier 5 when unlocked
     assert.equal(testerLabUnlockedTier(forgedZero, { admin: true }), 5);

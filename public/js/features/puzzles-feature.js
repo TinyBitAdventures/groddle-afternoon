@@ -73,7 +73,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { locationEventsApi } from './location-events-feature.js?v=8adbd3a1';
+import { locationEventsApi } from './location-events-feature.js?v=4c7cc71a';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=42ba405b';
 import {
@@ -101,7 +101,7 @@ import {
 } from '../puzzle-triggers.js?v=7a6034de';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { partySpaceForStreet } from '../party-spaces.js?v=5f8caef1';
+import { partySpaceForStreet } from '../party-spaces.js?v=670cb8f7';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=a4f3939b';

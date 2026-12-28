@@ -13632,6 +13632,8 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 /* #1812: keep Decorate / Cultivate / Change Style clear of the safe-area top inset and of a nameplate dropped under the top bar (e.g. iPad standalone with a skill-study pill). */
 [data-ui="modern"] #game-root .homes-modes { top: calc(92px + var(--safe-t)); }
 [data-ui="modern"] #game-root:has(.street-nameplate.is-placed.is-under) .homes-modes { top: calc(2 * var(--hud-h) + var(--space-2) + var(--space-3) + var(--safe-t)); }
+/* W201: step the street minimap down whenever the nameplate drops under the top bar (e.g. 1112px iPad) so the clock is never covered. */
+[data-ui="modern"] #game-root:has(.street-nameplate.is-placed.is-under) .street-minimap { top: calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t)); }
 [data-ui="modern"] .street-nameplate #street-name { flex: 0 1 auto; min-width: 2em; overflow: hidden; text-overflow: ellipsis; }
 [data-ui="modern"] .street-nameplate .street-name-street { font-weight: var(--fw-heavy); }
 [data-ui="modern"] .street-nameplate .street-time-divider { flex: none; margin: 0; color: var(--text-muted); }

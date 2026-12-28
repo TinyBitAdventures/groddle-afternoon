@@ -13,7 +13,7 @@ import { STACK_DEPTH } from '../public/js/stack-depth-data.js?v=6dcab07b';
 import { WORLD_ART } from '../public/js/world-art-list.js?v=31328d91';
 import { worldArtFor } from '../public/js/world-art.js?v=a1b0f089';
 import { topDrop, topFaces } from '../public/js/table-tops.js?v=fb1f3f88';
-import { pieceArt, stackTopDrop, surfaceHeight } from '../public/js/home-decor.js?v=3293f0a8';
+import { pieceArt, stackTopDrop, surfaceHeight } from '../public/js/home-decor.js?v=afdaaa43';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 
 const root = fileURLToPath(new URL('..', import.meta.url));

@@ -43,7 +43,7 @@ import {
   sentenceSlots,
   slotCorrect,
   touchesToSolve,
-} from '../public/js/quest-rooms/an-autumn-day.js?v=f54e6fab';
+} from '../public/js/quest-rooms/an-autumn-day.js?v=088329d6';
 import {
   setAmbientMusicConfig,
   resolveAmbientTheme,
@@ -263,7 +263,7 @@ describe('An Autumn Day: the look of the Snaps (G75)', () => {
     const { fileURLToPath } = await import('node:url');
     const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
     const { AN_AUTUMN_DAY_FILES } = await import('../public/js/an-autumn-day-art.js?v=d8c8d046');
-    const mod = await import('../public/js/quest-rooms/an-autumn-day.js?v=f54e6fab');
+    const mod = await import('../public/js/quest-rooms/an-autumn-day.js?v=088329d6');
     const plan = JSON.parse(readFileSync(join(spike, 'tools/room-art/an_autumn_day.json'), 'utf8'));
     assert.match(plan.source, /glitch-locations limbo1\.swf \(CC0\)/);
     assert.deepEqual(Object.keys(plan.pieces).sort(), Object.keys(AN_AUTUMN_DAY_FILES).sort());

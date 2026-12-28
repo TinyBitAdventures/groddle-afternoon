@@ -57,7 +57,7 @@ import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=295eaf04';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=94c3bd26';
 import { noteDropWire } from '../ground-notes.js?v=1393e1f7';
 import {
   BOX_KEEP,
@@ -926,7 +926,7 @@ function createSession(engine, client) {
       for (const row of Array.isArray(data?.gifts) ? data.gifts : []) {
         const waiting = sending.get(String(row.ref || ''));
         if (waiting && Date.now() - waiting.at < 20000) continue;
-        apply(row, row.side === 'gave' ? 'gave' : 'got', null, waiting || null);
+        apply(row, row.side === 'gave' ? 'gave' : 'got', Number(row.level) || null, waiting || null);
       }
     } catch (err) {
       console.warn('[gifts]', err?.message || err);
