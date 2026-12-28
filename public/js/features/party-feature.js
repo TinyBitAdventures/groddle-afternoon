@@ -74,7 +74,7 @@ const STYLE = `
 .party-box .party-roster .party-who.party-who { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; }
 .party-join-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); margin: var(--sp-3) 0 0; }
 .party-join-row[hidden] { display: none; }
-.party-box .party-join-row .party-join.party-join { border: 0; border-radius: var(--radius-pill); padding: var(--sp-3) var(--sp-6); font-weight: 800; cursor: pointer; color: var(--on-violet, #fff); background: var(--c-violet-50); }
+.party-box .party-join-row .party-join.party-join { border: 0; border-radius: var(--radius-pill); padding: var(--sp-3) var(--sp-6); font-weight: 800; cursor: pointer; color: var(--c-white); background: var(--c-violet-50); }
 .party-box .party-join-row .party-join[aria-disabled="true"] { opacity: .55; }
 .party-join-line { color: var(--text-muted); }
 .party-roster li .party-where { color: var(--c-lime-51); }

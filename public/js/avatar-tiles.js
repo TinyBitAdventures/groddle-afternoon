@@ -50,11 +50,18 @@ const COATLESS = new Set(['shirt', 'dress', 'pants', 'skirt', 'bracelet']);
 export const TILE_MIN_SPAN = Object.freeze({ eyes: 30, mouth: 30, nose: 28, ears: 36, hair: 48, hat: 44, shoes: 30, bracelet: 22 });
 
 /**
+ * The colourway an article is shown in and starts in when it is not its first (an index into its variants). Set on the
+ * look as a pick would, so a look saved without one keeps the first. #1954 (Austin 2026-12-28): glitter pants in black,
+ * whose glitter shows; their first is pale and hides it.
+ */
+export const START_COLOURWAY = Object.freeze({ 'pants/glitter_pants': 2 });
+
+/**
  * Wear `name` as the look's `type`, dropping what it cannot be worn with
  * (a skirt replaces trousers; AvatarSwf: skirt excludes dress). A top and
  * trousers stay on under a dress, as in Glitch (AvatarSwf adds pants, shirt,
  * then the dress; inc_avatar.js saves each slot on its own; #1562).
- * A new article starts in its first colourway.
+ * A new article starts in its first colourway, or its START_COLOURWAY.
  * Mutates and returns `v` (saved vector fields).
  */
 export function pickPart(v, type, name) {
@@ -63,6 +70,8 @@ export function pickPart(v, type, name) {
   // Another set of lines (I767) keeps the depth picked.
   if (v.variant && !(type === 'lines' && name !== 'none')) delete v.variant[type];
   if (v.tint) delete v.tint[type];
+  const start = START_COLOURWAY[`${type}/${name}`];
+  if (start) (v.variant ||= {})[type] = start;
   if (type === 'dress' && name !== 'none') v.outfit.skirt = 'none';
   if (type === 'skirt' && name !== 'none') { v.outfit.pants = 'none'; v.outfit.dress = 'none'; }
   if (type === 'pants' && name !== 'none') v.outfit.skirt = 'none';
@@ -110,10 +119,10 @@ export const SEARCH_ALIASES = Object.freeze({
   mens_laceup_shoes: Object.freeze(['bowling shoes', 'sneakers', 'trainers']),
   glitter_pants: Object.freeze(['disco', 'dance', 'party', 'sparkle', 'sequin']),
   glitter_jacket: Object.freeze(['disco', 'dance', 'party', 'sparkle', 'sequin']),
-  catwoman_pants: Object.freeze(['lady cat', 'cat tail']),
-  catwoman_mask: Object.freeze(['lady cat']),
-  catwoman_shirt: Object.freeze(['lady cat']),
-  catwoman_shoes: Object.freeze(['lady cat']),
+  catwoman_pants: Object.freeze(['ladycat', 'lady cat', 'cat burglar', 'cat tail']),
+  catwoman_mask: Object.freeze(['ladycat', 'lady cat', 'cat burglar']),
+  catwoman_shirt: Object.freeze(['ladycat', 'lady cat', 'cat burglar']),
+  catwoman_shoes: Object.freeze(['ladycat', 'lady cat', 'cat burglar']),
   striped_tuque: Object.freeze(['beanie', 'toque', 'winter', 'knit']),
   beanies_guy_hat: Object.freeze(['tuque', 'toque', 'winter', 'knit']),
   xmas_sweater: Object.freeze(['glitchmas', 'christmas', 'holiday', 'winter']),

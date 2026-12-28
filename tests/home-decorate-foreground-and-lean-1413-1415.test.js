@@ -28,19 +28,19 @@ import {
   renderOrder,
   settleStacks,
   toggleForegroundFurniture,
-} from '../public/js/home-decor.js?v=31758055';
+} from '../public/js/home-decor.js?v=9b593b3c';
 import {
   FURNITURE_FIELDS,
   applySnapshot,
   createArrangeHistory,
   diffSnapshots,
   snapshotRows,
-} from '../public/js/home-arrange.js?v=de6041af';
+} from '../public/js/home-arrange.js?v=80f49db8';
 import {
   LAYOUT_FIELDS,
   saveLayout,
   useLayout,
-} from '../public/js/home-steward.js?v=e1918a42';
+} from '../public/js/home-steward.js?v=946cf3a9';
 import {
   STACK_ROTATION_PRESETS,
   cleanStackBand,
@@ -53,10 +53,10 @@ import {
   normalizeDroppedItemState,
   setDownStack,
   stackRotationLabel,
-} from '../public/js/world-items.js?v=18e48502';
+} from '../public/js/world-items.js?v=c7468581';
 import { changedHomeKinds, homeLiveParts, homeLivePrints } from '../public/js/home-live.js?v=ec152a75';
-import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=a12e7087';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=f92539dc';
+import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=d8163086';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=91461848';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=lean1413';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -302,10 +302,10 @@ describe('#1413 (I333): Rotate / Lean Dropped Playable Items & Back/Wall Depth i
     }
     assert.deepEqual(seq, [0, -18, 18, -90, 90, 0]);
     assert.equal(stackRotationLabel(0), 'Upright');
-    assert.equal(stackRotationLabel(-18), 'Lean Left');
-    assert.equal(stackRotationLabel(18), 'Lean Right');
-    assert.equal(stackRotationLabel(-90), 'Flat Left');
-    assert.equal(stackRotationLabel(90), 'Flat Right');
+    assert.equal(stackRotationLabel(-18), 'Leaning left');
+    assert.equal(stackRotationLabel(18), 'Leaning right');
+    assert.equal(stackRotationLabel(-90), 'Flat, to the left');
+    assert.equal(stackRotationLabel(90), 'Flat, to the right');
     for (const deg of STACK_ROTATION_PRESETS) {
       assert.doesNotMatch(stackRotationLabel(deg), /[—–-]/);
     }
@@ -402,7 +402,7 @@ describe('#1413 (I333): Rotate / Lean Dropped Playable Items & Back/Wall Depth i
     assert.match(pop, /'data-home-stack': 'rotate'/);
     assert.match(pop, /'data-home-stack': 'flip'/);
     assert.match(pop, /'data-home-stack': 'depth'/);
-    assert.match(pop, /Lean: \$\{stackRotationLabel\(rot\)\}/);
+    assert.match(pop, /label: stackTurnVerb\(rot, stackTurnOpts\(row\)\)/);
     assert.match(pop, /band === 'bookshelf' \? 'Depth: Back' : 'Depth: Walk'/);
     assert.match(pop, /:\$\{rot\}:\$\{flip \? 1 : 0\}:\$\{band\}:/);
 

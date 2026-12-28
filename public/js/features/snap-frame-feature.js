@@ -35,9 +35,9 @@
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { isSnapUrl } from '../snaps.js?v=6b6ed85c';
-import { furnitureDef, furnitureSize } from '../home-decor.js?v=31758055';
+import { furnitureDef, furnitureSize } from '../home-decor.js?v=9b593b3c';
 import { openReportView } from '../note-view.js?v=472c0aa4';
-import { homesFeature } from './homes-feature.js?v=f92539dc';
+import { homesFeature } from './homes-feature.js?v=91461848';
 import {
   SNAP_FRAME_CLASS,
   SNAP_FRAME_TEXT as T,
@@ -61,7 +61,7 @@ import {
   snapFrameGeometry,
   snapFramedIn,
   zoomFit,
-} from '../snap-frame.js?v=c0ad0a82';
+} from '../snap-frame.js?v=6b274150';
 
 export const SNAP_FRAME_ID = 'snap-frame';
 export const CLASS_SNAP_FRAME_TARGET = 'snap_frame';
@@ -560,7 +560,7 @@ function openFit(engine, uid, shown) {
   const body = el('div', { class: 'snap-frame-body' });
   const stage = el('div', { class: 'snap-fit-stage', tabindex: '0', role: 'img', 'aria-label': T.fitPicture, 'data-snap-fit-stage': '' });
   stage.style.aspectRatio = `${geo.snapW} / ${geo.snapH}`;
-  if (geo.orientation === 'portrait') {
+  if (geo.orientation) {
     stage.style.maxWidth = '280px';
     stage.style.margin = '0 auto';
   }

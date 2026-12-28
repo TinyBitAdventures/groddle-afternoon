@@ -22,6 +22,8 @@
  *   administrator, on the home street and on a Quarter lot showing the owner's house.
  * - Small houses' wooden boards (door_asset_house_small_*): the digits' dark brown hardly reads on the brown
  *   wood at the word's size, so the word there is light with a dark edge (ours).
+ * - The number (Austin 2026-12-28): any other house on a block has its lot's number there (`number`), as Glitch's did.
+ *   A house with no plaque of its own shows none (#1020, Austin 2026-12-05: "Staff houses only").
  * - The look: the world font (Nunito bold, js/world-text.js, the same in Modern and Classic), its capitals as
  *   tall as the digits were, with a light edge under it as the digits' raised highlight, shrunk to fit.
  */
@@ -37,6 +39,8 @@ export const STAFF_PLAQUE = Object.freeze({
   capHeight: 0.705,
   /** The share of the row's width the word may take (clear of the plaque's screws at its ends). */
   room: 0.8,
+  /** A number's share: its wide figures stay clear of the oval plaque's screws. */
+  numberRoom: 0.7,
   /** The raised edge: a light copy under the ink, as the digits' white highlight. */
   edge: 0xfff6dc,
   edgeAlpha: 0.55,
@@ -196,12 +200,14 @@ export function hasStaffPlaque(sprite) {
 /**
  * The word on a plaque (Pixi): a container at `at` (staffPlaqueAt, foot-relative: the caller adds the foot)
  * with the light edge and the ink, shrunk to its room. `staffPlaque` and `words` mark it for QA and tests.
+ * `number`: the lot's number instead (DoorView.as 233-235 showNumber), marked `numberPlaque`.
  */
-export function staffPlaqueView(PIXI, at, { architect = false } = {}) {
+export function staffPlaqueView(PIXI, at, { architect = false, number = 0 } = {}) {
   const box = new PIXI.Container();
   const isArch = architect === true;
-  const word = isArch ? ARCHITECT_PLAQUE.word : STAFF_PLAQUE.word;
+  const word = isArch ? ARCHITECT_PLAQUE.word : number ? String(number) : STAFF_PLAQUE.word;
   if (isArch) box.architectPlaque = true;
+  else if (number) box.numberPlaque = true;
   else box.staffPlaque = true;
   box.words = word;
   box.eventMode = 'none';
@@ -224,7 +230,7 @@ export function staffPlaqueView(PIXI, at, { architect = false } = {}) {
   const edge = text(edgeColor);
   edge.alpha = edgeAlpha;
   const ink = text(inkColor);
-  const room = at.w * (isArch ? 0.9 : STAFF_PLAQUE.room);
+  const room = at.w * (isArch ? 0.9 : number ? STAFF_PLAQUE.numberRoom : STAFF_PLAQUE.room);
   const tw = Number(ink.width) || 0;
   const k = tw > room && tw > 0 ? room / tw : 1;
   for (const t of [edge, ink]) t.scale?.set?.(k);

@@ -59,6 +59,7 @@
     "glitch-had-none: // draws no pins (Glitch had none), so its cards have no Pin button, no menu row": "ours-game-js-questsheet",
     "glitch-had-none: —— Sitting, lying down and napping (ours: Glitch had none; ideas I353, I241)": "sit-lie-nap-on-furniture",
     "guess: // without turning the hidden-object beat into guesswork.": "not-an-invention",
+    "invented: #1976 (I871, ours, inventions make-something-else): the finished card's way to": "make-something-else",
     "invented: * #833 follow-up (ours, inventions project-ask-make): Make opened on a recipe from": "project-ask-make",
     "invented: * #833 follow-up (ours, inventions project-ask-make): the Make window's ingredient": "project-ask-make",
     "invented: * #833 follow-up (ours, inventions project-ask-make): where a recipe opened from": "project-ask-make",
@@ -69,6 +70,7 @@
     "no-source: // G258: jumping costs no energy (no source; players/player.js onPeriodicEnergyLoss is the": "jump-no-energy",
     "no-source: 16973-16978, 679); the old hub label had no source.": "not-an-invention",
     "no-source: perms (paradiseSourceGeometry). A course with no source street gets": "not-an-invention",
+    "ours: #1976 (I871, ours, inventions make-something-else): the finished": "make-something-else",
     "ours: * #1891 (ours): a group of things set on a piece is drawn with": "group-depth-on-tops",
     "ours: * #749 on the card (js/loading-sky.js, ours): the destination's strip painted with the sky": "day-night-skies",
     "ours: * #833 follow-up (ours, inventions project-ask-make): Make opened on a": "project-ask-make",
@@ -1482,6 +1484,7 @@
     "ours: * - #722 (ours): the Map's home card has Home, House and Tower": "map-home-shortcuts",
     "ours: * - /sit, /lie, /nap, /stand (ours, Austin 2026-12-10): sit, lie down or nap on the": "sit-lie-nap-on-furniture",
     "ours: * I403 (ours; Glitch's group hall ferry never left its test": "map-hall-button",
+    "ours: // Ours: /afk toggles Doze/AFK (same as hotkey 4 and the": "away-button",
     "ours: // Ours: /sit, /lie, /nap, /stand": "sit-lie-nap-on-furniture",
     "remake-own: * - /stuck (the remake's own; js/slash-commands.js STUCK_TEXT,": "stuck-command"
   },
@@ -1584,6 +1587,9 @@
   },
   "public/js/features/tester-lab-feature.js": {
     "ours: * The Testers' Lab (ours): permanent gated dark-room hangout for testers": "tester-lab"
+  },
+  "public/js/features/tower-guestbook-feature.js": {
+    "ours: * The guestbook in a player's Tower (ours, Austin 2026-12-28): the Group Hall's (I414),": "tower-guestbook"
   },
   "public/js/features/trade-feature.js": {
     "ours: * - Furniture in home storage (ours): plain pieces are offered under the pack, by": "stored-furniture-offers"
@@ -3437,6 +3443,9 @@
   },
   "public/js/tower-challenge-rooms.js": {
     "no-source: size: 'Remake: 2600 wide, 2100 above y 0 (no source bounds survive); the archived arrival y -1701": "ours-tower-challenge-rooms"
+  },
+  "public/js/tower-guestbook.js": {
+    "ours: * The guestbook on a Tower's ground floor (ours, Austin 2026-12-28: the Group Hall's guestbook,": "tower-guestbook"
   },
   "public/js/tower-rooms.js": {
     "ours: * floor platforms follow this edge; so do ours.": "ours-tower-rooms"

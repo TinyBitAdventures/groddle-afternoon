@@ -73,7 +73,7 @@ const {
   fitLayout,
   frameOrientation,
   snapFrameGeometry,
-} = await import('../public/js/snap-frame.js?v=c0ad0a82');
+} = await import('../public/js/snap-frame.js?v=6b274150');
 const {
   APT_ELECTRICAL_WORK_COST,
   ROOM_DIVIDER_SCREEN_UPGRADES,
@@ -95,14 +95,14 @@ const {
   snapPlacement,
   toggleApartmentBareBulb,
   toggleSnapFrameOrientation,
-} = await import('../public/js/home-decor.js?v=31758055');
+} = await import('../public/js/home-decor.js?v=9b593b3c');
 const { findClimbWallNear } = await import('../public/js/street-model.js?v=4ded635c');
 const {
   greenhouseSkyPalette,
   homesFeature,
   isGreenhouseCeiling,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=f92539dc');
+} = await import('../public/js/features/homes-feature.js?v=91461848');
 
 after(() => {
   setBogApartment(false);
@@ -455,7 +455,7 @@ describe('4. #1380 (I507) Diagonal Room Divider Screens in Decoration Mode', () 
 
 describe('5. I510 Vertical / Portrait Snap Photo Frames', () => {
   it('computes crisp portrait geometry, toggles & persists orientation, and center-crops photos cleanly', () => {
-    assert.deepEqual(SNAP_FRAME_ORIENTATIONS, ['landscape', 'portrait']);
+    assert.deepEqual(SNAP_FRAME_ORIENTATIONS, ['landscape', 'portrait', 'square']);
     assert.equal(cleanFrameOrientation('portrait'), 'portrait');
     assert.equal(cleanFrameOrientation('landscape'), 'landscape');
     assert.equal(cleanFrameOrientation('bogus'), 'landscape');
@@ -489,6 +489,16 @@ describe('5. I510 Vertical / Portrait Snap Photo Frames', () => {
 
     const rt = normalizeHomeDecorState(JSON.parse(JSON.stringify(state)));
     assert.equal(rt.placed[0].orientation, 'portrait');
+
+    // #1969: then square, kept in the save, as wide as it is tall at every size.
+    assert.equal(toggleSnapFrameOrientation(state, frame.id).orientation, 'square');
+    assert.equal(normalizeHomeDecorState(JSON.parse(JSON.stringify(state))).placed[0].orientation, 'square');
+    for (const id of ['', '9201', '9202']) {
+      const box = snapFrameGeometry(id, 'square');
+      const size = furnitureSize(SNAP_FRAME_CLASS, id, frame);
+      assert.equal(box.snapW, box.snapH);
+      assert.deepEqual([size.w, size.h], [box.artW, box.artH]);
+    }
 
     // Toggle back to landscape.
     const back = toggleSnapFrameOrientation(state, frame.id);

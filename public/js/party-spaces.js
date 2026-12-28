@@ -531,6 +531,15 @@ export function formatPartyClock(ms) {
   return h ? `${h}:${mm}:${String(s).padStart(2, '0')}` : `${mm}:${String(s).padStart(2, '0')}`;
 }
 
+/** The Party ATM's sign: the middle of its dark glass, in the 122 x 138 art (party_atm.webp). */
+export const PARTY_ATM_SIGN = Object.freeze({ x: 56.5, y: 10, artW: 122, artH: 138 });
+
+/** The sign's clock, always 00:44:34 (StringUtil.as formatSecsAsDigitalClock, 159-167). */
+export function partySignClock(ms) {
+  const total = Math.max(0, Math.ceil((Number(ms) || 0) / 1000));
+  return [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60].map((n) => String(n).padStart(2, '0')).join(':');
+}
+
 /**
  * G806 (players running back-to-back parties could not tell when the Party Space ends): the remake's
  * readout of its time left. Glitch only said "Our Party Space will expire in 5 minutes." (groups/party.js

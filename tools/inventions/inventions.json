@@ -1724,7 +1724,6 @@
     "G35",
     "G151",
     "P4",
-    "P5",
     "P6",
     "P7",
     "G63",
@@ -10594,6 +10593,22 @@
    ]
   },
   {
+   "id": "make-something-else",
+   "title": "Make something else, on a finished batch",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "MAKE_OTHER_LABEL, makeSomethingElse, showMakeResult"
+    }
+   ],
+   "why": "Glitch's finished pane had Make more and Done (MakingDialog.as 105-113, 355), and the tool had to be opened again for another recipe. Ours: a third button between them goes straight to the same tool's recipes. Enter is still Done.",
+   "ruling": "Austin 2026-12-28 (#1976): \"Go ahead and build 1976.\"",
+   "noCompare": "A button in a window; Glitch's pane had nothing like it to show.",
+   "rows": []
+  },
+  {
    "id": "project-ask-make",
    "title": "A Make button on each item a street project's window asks for",
    "kind": "UI",
@@ -17846,6 +17861,26 @@
    ],
    "why": "Halls had visitors and no trace of them. Level 3 and up, word-filtered, with Report; a private group's book stays private.",
    "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "tower-guestbook",
+   "title": "A guestbook on the ground floor of every Tower",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/tower-guestbook-feature.js",
+     "symbol": "guestbook"
+    },
+    {
+     "file": "public/js/tower-guestbook.js",
+     "symbol": "towerBookSpot"
+    }
+   ],
+   "why": "A Tower is open to visitors and kept no trace of them. The Group Hall's guestbook, its rules and look unchanged, with the Tower's owner in the managers' part.",
+   "ruling": "Austin 2026-12-28 (approved to build).",
    "noCompare": "An addition of ours, not a change to something Glitch drew.",
    "rows": []
   },

@@ -62,8 +62,8 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=b0793a8f';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=9129dca2';
-import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=b2fe7a3e';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=5a0ec4c0';
+import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=9d3df0cc';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
@@ -76,7 +76,7 @@ import { isBagClass, stackMaxOf } from './pack-slots.js?v=1e02af52';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=7b298e6d';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=ad0b5d60';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=6ccc40d5';
-import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, snapFrameGeometry } from './snap-frame.js?v=c0ad0a82';
+import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, nextFrameOrientation, snapFrameGeometry } from './snap-frame.js?v=6b274150';
 import { bulbLevel, bulbSetting, copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=3211e8ea';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=a66888d7';
@@ -373,8 +373,8 @@ export function screenAngleLabel(angle) {
 export function furnitureSize(classTsid, upgradeId = '', opts = null) {
   const def = furnitureDef(classTsid);
   if (!def) return { w: 0, h: 0 };
-  if (classTsid === SNAP_FRAME_CLASS && opts && frameOrientation(opts) === 'portrait') {
-    const geo = snapFrameGeometry(upgradeId, 'portrait');
+  if (classTsid === SNAP_FRAME_CLASS && opts && frameOrientation(opts) !== 'landscape') {
+    const geo = snapFrameGeometry(upgradeId, frameOrientation(opts));
     return { w: geo.artW, h: geo.artH };
   }
   const art = upgradeArt(classTsid, upgradeId);
@@ -1852,8 +1852,9 @@ function normalizePlaced(row) {
     // I342: which part of the Snap it shows (Fit in the frame), kept with the house so visitors see the same.
     const fit = cleanFit(row?.fit);
     if (fit) out.fit = fit;
-    // I510: vertical Portrait Snap Photo Frame orientation ('landscape' default, 'portrait' persisted).
-    if (cleanFrameOrientation(row?.orientation) === 'portrait') out.orientation = 'portrait';
+    // I510, #1969: a Snap Frame's shape ('landscape' is the default and keeps nothing; 'portrait' and 'square' are kept).
+    const shape = cleanFrameOrientation(row?.orientation);
+    if (shape !== 'landscape') out.orientation = shape;
   }
   // #1380 (I507): diagonal angle (-1 Angled Left, 1 Angled Right) on placed room divider screens.
   const screenAngle = cleanScreenAngle(row?.angle);
@@ -3225,18 +3226,17 @@ export function angleFurniture(state, id, next = null, opts = null) {
 }
 
 /**
- * I510: toggle or set Landscape / Portrait orientation on a placed Snap Photo Frame.
- * Clamps wall height cleanly so taller Portrait frames stay inside the room's ceiling/floor bounds. PURE.
+ * I510: step to the next shape (Landscape, Portrait, Square: #1969) or set one on a placed Snap Photo Frame.
+ * Clamps wall height cleanly so taller frames stay inside the room's ceiling/floor bounds. PURE.
  */
 export function toggleSnapFrameOrientation(state, id, next = null, opts = null) {
   const item = itemById(state, id);
   if (!item) return { ok: false, reason: 'missing' };
   if (item.classTsid !== SNAP_FRAME_CLASS) {
-    return { ok: false, reason: 'not_snap_frame', msg: 'Only Snap Frames can switch between Landscape and Portrait.' };
+    return { ok: false, reason: 'not_snap_frame', msg: 'Only Snap Frames can change shape.' };
   }
-  const cur = frameOrientation(item);
-  const target = next == null ? (cur === 'portrait' ? 'landscape' : 'portrait') : cleanFrameOrientation(next);
-  if (target === 'portrait') item.orientation = 'portrait';
+  const target = next == null ? nextFrameOrientation(item.orientation) : cleanFrameOrientation(next);
+  if (target !== 'landscape') item.orientation = target;
   else delete item.orientation;
   const snapped = snapPlacement(state, item.classTsid, { x: item.x, y: item.y, orientation: target, ...(opts?.bogStyle !== undefined ? { bogStyle: opts.bogStyle } : {}) }, item.id, item.upgradeId || '');
   if (snapped) {

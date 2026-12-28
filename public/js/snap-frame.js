@@ -64,8 +64,8 @@ export const SNAP_FRAME_SIZES = Object.freeze([
   Object.freeze({ id: '9202', key: 'large', name: 'Large Snap Frame', snapW: 216, snapH: 105 }),
 ]);
 
-/** Valid Snap Frame orientations (I510: landscape default, portrait 3:4 vertical frame). */
-export const SNAP_FRAME_ORIENTATIONS = Object.freeze(['landscape', 'portrait']);
+/** Valid Snap Frame orientations, in the button's order (I510: landscape default, portrait 3:4; #1969: square). */
+export const SNAP_FRAME_ORIENTATIONS = Object.freeze(['landscape', 'portrait', 'square']);
 
 /** Portrait photo box dimensions (3:4 vertical aspect) paired with Small / Medium / Large Snap Frames. */
 export const SNAP_FRAME_PORTRAIT_SIZES = Object.freeze({
@@ -74,12 +74,29 @@ export const SNAP_FRAME_PORTRAIT_SIZES = Object.freeze({
   large: Object.freeze({ snapW: 120, snapH: 160 }),
 });
 
-/** Normalize a Snap Frame orientation to 'landscape' or 'portrait'. PURE. */
+/** #1969: the square photo box of each size, about as big on the wall as the size's other two. */
+export const SNAP_FRAME_SQUARE_SIZES = Object.freeze({
+  small: Object.freeze({ snapW: 54, snapH: 54 }),
+  medium: Object.freeze({ snapW: 96, snapH: 96 }),
+  large: Object.freeze({ snapW: 140, snapH: 140 }),
+});
+
+/** The photo boxes of the shapes the client draws itself (landscape is the SWF's own art, one file a size). */
+const DRAWN_SHAPES = Object.freeze({ portrait: SNAP_FRAME_PORTRAIT_SIZES, square: SNAP_FRAME_SQUARE_SIZES });
+
+/** Normalize a Snap Frame orientation to one of SNAP_FRAME_ORIENTATIONS ('landscape' for anything else). PURE. */
 export function cleanFrameOrientation(value) {
-  return String(value || '').trim().toLowerCase() === 'portrait' ? 'portrait' : 'landscape';
+  const v = String(value || '').trim().toLowerCase();
+  return SNAP_FRAME_ORIENTATIONS.includes(v) ? v : 'landscape';
 }
 
-/** Orientation of a placed Snap Frame row ('landscape' | 'portrait'). PURE. */
+/** The orientation the button turns a frame to next. PURE. */
+export function nextFrameOrientation(value) {
+  const at = SNAP_FRAME_ORIENTATIONS.indexOf(cleanFrameOrientation(value));
+  return SNAP_FRAME_ORIENTATIONS[(at + 1) % SNAP_FRAME_ORIENTATIONS.length];
+}
+
+/** Orientation of a placed Snap Frame row. PURE. */
 export function frameOrientation(row) {
   return cleanFrameOrientation(row?.orientation);
 }
@@ -108,8 +125,9 @@ export function snapFrameSize(upgradeId = '') {
 export function snapFrameGeometry(upgradeId = '', orientation = 'landscape') {
   const s = snapFrameSize(upgradeId);
   const border = SNAP_FRAME.border;
-  const portrait = cleanFrameOrientation(orientation) === 'portrait';
-  const dim = portrait ? (SNAP_FRAME_PORTRAIT_SIZES[s.key] || SNAP_FRAME_PORTRAIT_SIZES.medium) : s;
+  const shape = cleanFrameOrientation(orientation);
+  const drawn = DRAWN_SHAPES[shape];
+  const dim = drawn ? (drawn[s.key] || drawn.medium) : s;
   const out = {
     key: s.key,
     snapW: dim.snapW,
@@ -121,7 +139,7 @@ export function snapFrameGeometry(upgradeId = '', orientation = 'landscape') {
     shadowAlpha: SNAP_FRAME.shadowAlpha,
     shadowPx: SNAP_FRAME.shadowPx,
   };
-  if (portrait) out.orientation = 'portrait';
+  if (drawn) out.orientation = shape;
   return Object.freeze(out);
 }
 
@@ -257,7 +275,9 @@ export const SNAP_FRAME_TEXT = Object.freeze({
   sizeTip: 'Small, Medium or Large.',
   orientationLandscape: 'Landscape',
   orientationPortrait: 'Portrait',
+  orientationSquare: 'Square',
   orientationToPortraitTip: 'Switch this Snap Frame to Portrait orientation',
+  orientationToSquareTip: 'Make this Snap Frame square',
   orientationToLandscapeTip: 'Switch this Snap Frame to Landscape orientation',
   // Hidden by moderators (the site's SnapModeration): the owner is told why the frame is empty.
   hidden: 'Hidden by moderators',

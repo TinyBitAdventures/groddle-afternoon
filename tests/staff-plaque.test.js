@@ -27,15 +27,15 @@ import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
 import { HOME_PLAQUE, HOUSE_PLAQUES } from '../public/js/house-plaque-art.js?v=7610fb65';
-import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=8b1d5e19';
+import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=0f6dd961';
 import { QUARTER_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=7c8e1d0e';
 import { normalizeLots } from '../public/js/quarter.js?v=ac898876';
-import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=f3012e22';
-import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=a12e7087';
+import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=99b818d6';
+import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=d8163086';
 import { bootDataFrom } from '../public/js/online-boot.js?v=5c59d58d';
 import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=389e2c38';
-import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=f92539dc';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=8a9e4ce0';
+import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=91461848';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=165b6a8e';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'GQRMM1200BLOCK1'; // Marylpole Mount Quarter, 1200 block (Austin's lot 1205: door_asset_house_large_01)
@@ -201,7 +201,7 @@ describe('the site\'s word reaches the drawing', () => {
 });
 
 describe('online on the block: an administrator\'s house says Staff, a player\'s never', () => {
-  it('an admin\'s lot house (their picked style) says Staff on its plaque; a player\'s lot house next door stays blank', async () => {
+  it('an admin\'s lot house (their picked style) says Staff on its plaque; a player\'s lot house next door has its number', async () => {
     const engine = await visitBlock([
       { lot: 1205, owner: { id: 1, name: 'Austin', staff: true }, house: HOMINID, style: 'meadow', homeHouse: true, showName: true, name: '' },
       { lot: 1215, owner: { id: 9, name: 'Bo' }, house: HOMINID, style: 'meadow', homeHouse: true, showName: true, name: '' },
@@ -219,6 +219,9 @@ describe('online on the block: an administrator\'s house says Staff, a player\'s
     assert.equal(ink.style.fill, 0x2c2520);
     assert.equal(edge.style.fill, STAFF_PLAQUE.edge);
     assert.equal(ink.style.fontFamily.split(',')[0], 'Nunito');
+    // Austin 2026-12-28, as Glitch (DoorView.as 233-235): every other lot house has its number on its plaque, never Staff.
+    const numbers = engine.entityLayer.children.filter((c) => c.numberPlaque === true).map((c) => c.words);
+    assert.ok(numbers.includes('1215') && !numbers.includes('1205'), numbers.join());
     // The mailbox keeps its words: the plaque says it already.
     assert.equal(signWords(engine, 1205), 'Austin');
   });
@@ -228,10 +231,11 @@ describe('online on the block: an administrator\'s house says Staff, a player\'s
     assert.equal(engine.log.data.quarterStaff, '1205:plaque');
   });
 
-  it('turned off (the site sends no mark): the plaque is blank again', async () => {
+  it('turned off (the site sends no mark): the plaque has the number again', async () => {
     const engine = await visitBlock([{ lot: 1205, owner: { id: 1, name: 'Austin' }, house: HOMINID, style: 'meadow', homeHouse: true, showName: true, name: '' }]);
     assert.equal(engine.log.data.quarterStaff, '');
     assert.equal(staffViews(engine).length, 0);
+    assert.ok(engine.entityLayer.children.some((c) => c.numberPlaque === true && c.words === '1205'));
   });
 
   it('a lot showing its owner\'s chassis house says it on that house\'s plaque by the door; the mailbox keeps the name', async () => {

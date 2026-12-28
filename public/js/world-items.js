@@ -34,23 +34,54 @@ export function cleanStackBand(band) {
   return STACK_DEPTH_BANDS.includes(band) ? band : '';
 }
 
-/** Cycle a dropped stack's rotation preset: 0 -> -18 -> 18 -> -90 -> 90 -> 0. */
-export function nextStackRotation(rot) {
-  const cur = cleanStackRotation(rot);
-  const idx = STACK_ROTATION_PRESETS.indexOf(cur);
-  return STACK_ROTATION_PRESETS[(idx + 1) % STACK_ROTATION_PRESETS.length];
+/**
+ * #1968: long, low art (a pick, a shovel, a plank) is drawn lying down, so unturned it lies flat and a quarter turn
+ * stands it up. It leans from standing, 18 degrees off, and never from flat.
+ */
+export const WIDE_STACK_ROTATION_PRESETS = Object.freeze([0, -72, 72, -90, 90]);
+
+/** Whether an item's art lies down when it is not turned: at least 1.8 times as wide as it is tall. */
+export function liesFlat(w, h) {
+  return Number(w) > 0 && Number(h) > 0 && Number(w) >= Number(h) * 1.8;
 }
 
-/** Player-facing label for a dropped stack's lean/rotation angle (no dashes). */
-export function stackRotationLabel(rot) {
+/** A dropped stack's next pose: upright, lean left, lean right, flat left, flat right; or for art that lies down (`wide`) its own five. */
+export function nextStackRotation(rot, { wide = false } = {}) {
+  const presets = wide ? WIDE_STACK_ROTATION_PRESETS : STACK_ROTATION_PRESETS;
+  return presets[(presets.indexOf(cleanStackRotation(rot)) + 1) % presets.length];
+}
+
+/**
+ * Player-facing name of how a dropped stack stands now (no dashes). `wide`: its art lies down unturned (liesFlat).
+ * `flip`: mirrored, so the other quarter turn has its head up (tool art has its head on the right).
+ */
+export function stackRotationLabel(rot, { wide = false, flip = false } = {}) {
   const r = cleanStackRotation(rot);
-  if (r === -18) return 'Lean Left';
-  if (r === 18) return 'Lean Right';
-  if (r === -90) return 'Flat Left';
-  if (r === 90) return 'Flat Right';
-  if (r < 0) return r <= -45 ? 'Flat Left' : 'Lean Left';
-  if (r > 0) return r >= 45 ? 'Flat Right' : 'Lean Right';
-  return 'Upright';
+  if (wide) {
+    if (r === 0) return 'Flat';
+    if (Math.abs(r) === 90) return (r < 0) !== flip ? 'Upright' : 'Upside down';
+    if (Math.abs(r) < 45) return 'Tilted';
+    return r < 0 ? 'Leaning right' : 'Leaning left';
+  }
+  if (r === 0) return 'Upright';
+  if (Math.abs(r) >= 45) return r < 0 ? 'Flat, to the left' : 'Flat, to the right';
+  return r < 0 ? 'Leaning left' : 'Leaning right';
+}
+
+const STACK_POSE_VERBS = Object.freeze({
+  Flat: 'Lay flat',
+  Upright: 'Stand upright',
+  'Upside down': 'Turn upside down',
+  Tilted: 'Tilt',
+  'Leaning left': 'Lean left',
+  'Leaning right': 'Lean right',
+  'Flat, to the left': 'Lay flat left',
+  'Flat, to the right': 'Lay flat right',
+});
+
+/** #1968: what the button's next click does, in words: "Lean right" leans it right. */
+export function stackTurnVerb(rot, opts = {}) {
+  return STACK_POSE_VERBS[stackRotationLabel(nextStackRotation(rot, opts), opts)];
 }
 
 function sameStackPose(a, b) {

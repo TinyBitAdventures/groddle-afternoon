@@ -69,12 +69,12 @@ import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=1bb4ad44';
 import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=42b72604';
 import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=f1178dbc';
-import { doorAccessVerb } from '../door-access.js?v=caff6c6a';
+import { doorAccessVerb } from '../door-access.js?v=ae0de474';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=5d9c4365';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=389e2c38';
 import { dressDeco, dressHouse } from '../home-front.js?v=7cabaf5d';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=f92539dc';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=91461848';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4080b005';
 import { homeStreetLayout } from '../home-cultivation.js?v=48bdaa98';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -85,8 +85,8 @@ import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=4bdacb64';
 import { aptPieceUrl } from '../apartment-style.js?v=6ccc40d5';
 import { wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
 import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=6451e660';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=f3012e22';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8b1d5e19';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=99b818d6';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=0f6dd961';
 import { walkFloorAt } from '../group-hall-lot.js?v=69600f67';
 import { refreshHousePicker } from '../ui/house-picker.js?v=12ac3ed2';
 import {
@@ -161,7 +161,7 @@ import { towerApi } from './home-tower-feature.js?v=fcfdbe15';
 import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=0d3aa9ee';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=84e7b944';
 import { homeSaleDialog } from '../home-sale.js?v=57641b32';
-import { buybackLine } from '../home-buyback.js?v=b3b9c41b';
+import { buybackLine } from '../home-buyback.js?v=5cdaf08f';
 import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=04df41e5';
 
 export const QUARTER_FEATURE_ID = 'quarter';
@@ -625,7 +625,7 @@ function lotView(engine, at, pre = null) {
   let plateY = null;
   if (own.house) {
     // The owner's house, its plaque saying Staff for an administrator (js/staff-plaque.js).
-    art = houseContainer(PIXI, own.house, { staff: ownerIsStaff(row) });
+    art = houseContainer(PIXI, own.house, { staff: ownerIsStaff(row), number: spot.lot });
     const hl = pre?.hl || houseLot(own.house.chassis, own.house.config, own.house.facingRight);
     const b = hl.bounds;
     top = Math.round(-b.t);
@@ -682,8 +682,9 @@ function lotView(engine, at, pre = null) {
   engine.entityLayer.addChild(plate);
   // The Staff plaque (js/staff-plaque.js): an administrator's lot showing its own house says Staff on its
   // plaque, where Glitch's showNumber put a number; one showing the owner's house, on that house's plaque.
-  const staffAt = ownerIsStaff(row) && !own.house ? staffPlaqueAt(spot.sprite, spot.w, spot.h, lotMirrored(row)) : null;
-  const staff = staffAt ? staffPlaqueView(PIXI, { ...staffAt, x: spot.x + staffAt.x, y: spot.y + staffAt.y }) : null;
+  // Every other house has its lot's number there, for sale or not (Austin 2026-12-28; DoorView.as 233-235).
+  const staffAt = !own.house ? staffPlaqueAt(spot.sprite, spot.w, spot.h, lotMirrored(row)) : null;
+  const staff = staffAt ? staffPlaqueView(PIXI, { ...staffAt, x: spot.x + staffAt.x, y: spot.y + staffAt.y }, { number: ownerIsStaff(row) ? 0 : spot.lot }) : null;
   if (staff) {
     staff.zIndex = PLATE_Z;
     engine.entityLayer.addChild(staff);
@@ -692,7 +693,7 @@ function lotView(engine, at, pre = null) {
   const words = mailboxWords(row);
   const sign = words.length ? lotSign(PIXI, spot, words, engine.platforms) : null;
   if (sign) engine.entityLayer.addChild(sign);
-  const view = { spot: at, row, art, plate, sign, staff, staffWhere: staff || art?.staffPlaque?.staffPlaque === true ? 'plaque' : '', target: null };
+  const view = { spot: at, row, art, plate, sign, staff, staffWhere: staff?.staffPlaque === true || art?.staffPlaque?.staffPlaque === true ? 'plaque' : '', target: null };
   const lotWords = row ? normalizeLotLook(row).name : '';
   view.target = engine.register({
     classId: 'quarter_lot',

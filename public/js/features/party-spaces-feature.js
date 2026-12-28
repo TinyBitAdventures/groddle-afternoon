@@ -68,6 +68,8 @@ import {
   createPartyTeleporter,
   extendParty,
   formatPartyClock,
+  PARTY_ATM_SIGN,
+  partySignClock,
   PARTY_LEFT_TEXT,
   partySpaceLeftLine,
   isPartyPack,
@@ -88,13 +90,13 @@ import {
   stackAvailable,
   startParty,
   teleporterPhase,
-} from '../party-spaces.js?v=9edb526c';
+} from '../party-spaces.js?v=d3bbc51d';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { readVisitScene } from '../neighbours-mp.js?v=a12e7087';
+import { readVisitScene } from '../neighbours-mp.js?v=d8163086';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=02c812cf';
+import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=81f808c6';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -845,9 +847,10 @@ function spawnAtm(engine, point) {
   const art = new PIXI.Sprite(textureFromUrl(`${ART}party_atm.webp`));
   standOnFeet(art);
   art.scale.set(0.9);
-  const screen = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0x8dff8d } });
+  // The clock on the sign: LocationItemstackView.as time_left_tf (929-972) drew the config's time_left over the
+  // art as 00:44:34, pale on the dark glass (seen in play, 2012). Placed on the glass in the art's own pixels.
+  const screen = new PIXI.Text({ text: '', resolution: 4, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 11, fontWeight: '800', fill: 0xe6f7dc } });
   screen.anchor.set(0.5, 0.5);
-  screen.y = -112;
   sprite.addChild(art, screen);
   sprite.x = point.x;
   sprite.y = point.y + 2;
@@ -862,7 +865,17 @@ function spawnAtm(engine, point) {
     subtitle: PARTY_TEXT.atmDesc,
     sprite,
   });
-  atm = { target, sprite, screen };
+  atm = { target, sprite, art, screen };
+}
+
+/** The sign's clock ticks, on the glass wherever the art's own foot put it (its anchor is set once it loads). */
+function tickAtm(now) {
+  if (!atm) return;
+  const { art, screen } = atm;
+  screen.x = (PARTY_ATM_SIGN.x - art.anchor.x * PARTY_ATM_SIGN.artW) * art.scale.x;
+  screen.y = (PARTY_ATM_SIGN.y - art.anchor.y * PARTY_ATM_SIGN.artH) * art.scale.y;
+  const text = partySignClock(partyRemainingMs(party(), now));
+  if (screen.text !== text) screen.text = text;
 }
 
 function spawnStack(engine, group, point) {
@@ -1621,7 +1634,7 @@ export const partySpacesFeature = {
     tickTeleporter(engine, now);
     if (insideLiveParty(engine)) {
       for (const row of stacks) refreshStack(row, now);
-      if (atm) atm.screen.text = formatPartyClock(partyRemainingMs(party(), now));
+      tickAtm(now);
       tickGuests(engine, dtMs, now);
       tickBooster(engine);
     }
