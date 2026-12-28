@@ -70,7 +70,7 @@ describe('the pack menu draws a feature verb\'s second level (game.js renderPack
     assert.match(fnSource('closePackPopover'), /packSubLevel = '';/);
     assert.match(fnSource('openPackStackMenu'), /packSubLevel = '';/);
     assert.match(fnSource('openPackBagOptions'), /packSubLevel = '';\n\s+packCountVerb = '';\n\s+renderPackPopover\(s\.classTsid, slot\);/);
-    assert.match(game, /if \(isPackPopoverOpen\(\)\) \{\n\s+\/\/ A second level[^\n]*\n\s+const back = packSubLevel\n\s+\? document\.querySelector\('#pack-popover \[data-pack-sub-cancel\]'\)\n\s+: packCountVerb \? document\.querySelector\('#pack-popover \[data-pack-count-cancel\]'\) : null;\n\s+if \(back\) back\.click\(\);\n\s+else closePackPopover\(\);/);
+    assert.match(game, /if \(isPackPopoverOpen\(\)\) \{\n\s+\/\/ A second level[^\n]*\n\s+const back = packSubLevel\n\s+\? document\.querySelector\('#pack-popover \[data-pack-sub-cancel\]'\)\n\s+: packCountVerb \? document\.querySelector\('#pack-popover \[data-pack-count-cancel\]'\) : null;\n\s+if \(back\) back\.click\(\);\n\s+else \{[\s\S]{0,400}?closePackPopover\(\);/);
   });
 
   it('cites the original and names the level a remake choice', () => {

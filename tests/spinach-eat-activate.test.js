@@ -12,7 +12,7 @@ import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b
 import { itemVerbsFeature } from '../public/js/features/item-verbs-feature.js?fresh=spinach';
 import { consumeTakesCount } from '../public/js/eat-many.js?v=13508320';
 import { getItemUseInfo, registerItemUse, useItem } from '../public/js/inventory.js?v=f2b875a0';
-import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=7809723d';
+import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=48baa314';
 import { stockUseVerb } from '../public/js/stock-use.js?v=82ec90ab';
 import { VERB_SORT_CLASS } from '../public/js/verb-sort-data.js?fresh=spinach';
 

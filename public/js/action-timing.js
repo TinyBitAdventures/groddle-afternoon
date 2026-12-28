@@ -3,7 +3,7 @@
  * Pure state helpers keep timing deterministic for tests and the Pixi ticker.
  */
 
-import { MINING_COSTS } from './mining.js?v=aee9b769';
+import { MINING_COSTS } from './mining.js?v=4c852b35';
 
 /**
  * Verbs that only open a window, ask a question or show or say something: no wait, as in Glitch (the

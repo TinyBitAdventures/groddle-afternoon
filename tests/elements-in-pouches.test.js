@@ -10,8 +10,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layoutPack, moveStack, packAccepts, packKeeps, roomFor, stackUp, isElementClass } from '../public/js/pack-slots.js?v=1e02af52';
 import { smashTrophy } from '../public/js/item-verbs-more.js?v=7d65b653';
-import { canCraft, grindsElements, grinderResultLine, NEED_POUCH_LINE, recipeBlockedLine, isGrinderRecipe } from '../public/js/making.js?v=0fc1731f';
-import { getVerbsFor } from '../public/content.js?v=0ce96aed';
+import { canCraft, grindsElements, grinderResultLine, NEED_POUCH_LINE, recipeBlockedLine, isGrinderRecipe } from '../public/js/making.js?v=77309c29';
+import { getVerbsFor } from '../public/content.js?v=3298166e';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b5537ae4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

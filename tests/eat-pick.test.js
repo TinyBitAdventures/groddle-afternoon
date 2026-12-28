@@ -131,7 +131,7 @@ describe('ticket 62: F, / and R in game.js', () => {
   it('the hotkey sheet lists F, / and (online) R; the start card lists F and /', () => {
     const rows = (o) => hotkeySections(o).flatMap((s) => s.rows.map(([label, alts]) => `${label}: ${hotkeyText(alts)}`));
     assert.ok(rows().includes('Eat: F'));
-    assert.ok(rows().includes('Chat: /'));
+    assert.ok(rows().includes('Chat: Tab or /'));
     assert.ok(!rows().some((r) => r.startsWith('Report a Bug')), 'solo has no Reports');
     assert.ok(rows({ reports: true }).includes('Report a Bug: R'));
     assert.match(game, /reports: \(\) => Boolean\(document\.getElementById\('bug-btn'\)\)/);

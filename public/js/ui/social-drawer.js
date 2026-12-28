@@ -34,6 +34,9 @@
  *   With a tab focused (Tab to it) the arrow keys move along the row, with a ring round it; in the
  *   Chats list Up and Down move between rows and Enter opens one; Escape in a conversation goes
  *   back to the list, and Escape again (or on the row) gives the keys back to the game.
+ * - Tab (#2014, restored: RightSideView.as focusCycle 134-168) goes from the game to the chat in front, then to the other
+ *   one, then back to the game (chatCycle). Anywhere else (a window, a button, a menu) it is the browser's own Tab, and
+ *   Shift+Tab from the game reaches the buttons, from the chat box the drawer's.
  * - The world canvas is not resized: the drawer sits over the world. inset() says how
  *   much of the right edge it covers, so the notices (js/notify-view.js) centre in what
  *   is left.
@@ -117,6 +120,7 @@ import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=597e5e13'
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
 import { bindChatInput, putSlash } from './chat-input.js?v=ba3f1496';
 import { bindCommandList } from './command-list.js?v=cba10a44';
+import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { sameWords } from '../chat-reactions.js?v=e2534d9c';
@@ -613,6 +617,8 @@ export function mountSocialDrawer({
   notifier,
   mode = 'solo',
   canChat = () => true,
+  // #2014: false while Tab from the game is somebody else's (Decoration Mode's tray).
+  tabToChat = () => true,
   streetName = () => '',
   setData = () => {},
   storage = storageOf(),
@@ -633,6 +639,8 @@ export function mountSocialDrawer({
   /** id -> { id, kind, label, order, lines, unread, header, prefix, placeholder, inputLabel, compose, empty, section, note, initial, live, since } */
   const tabs = new Map();
   let tab = 'activity';
+  /** #2014: the last chat you had in front beside Local, for Tab. */
+  let otherChat = 'global';
   let choice = readChoice(storage);
   let open = startsOpen(width(), height(), choice);
   const listeners = new Set();
@@ -1991,6 +1999,7 @@ export function mountSocialDrawer({
       thread = null;
     }
     tab = id;
+    if (id !== 'local' && typable(id)) otherChat = id;
     log.dataset.jump = '1';
     render();
     if (focus) tablist.querySelector(`[data-social-tab="${CSS.escape(rowTab())}"]`)?.focus({ preventScroll: true });
@@ -2322,6 +2331,7 @@ export function mountSocialDrawer({
   // except Escape, which the game's own handlers see: in a conversation opened from Chats,
   // Escape first goes back to the list (the keyboard on its row), and from there gives the keys back.
   dock.addEventListener('keydown', (e) => {
+    if ((e.target === input || (round && e.target === log)) && chatTabKey(e)) return;
     if (e.key === 'Escape') {
       if (tablist.contains?.(e.target)) return;
       if (thread && panel.contains?.(e.target)) {
@@ -2483,11 +2493,110 @@ export function mountSocialDrawer({
     return true;
   }
 
+  /** Where Tab's round is: { stops, at, opened } (`opened`: Tab opened the drawer, so going back to the game closes it), or null. */
+  let round = null;
+
+  /** A chat with a box to type in now. */
+  function typable(id) {
+    const t = tabs.get(id);
+    return Boolean(t) && t.kind === 'chat' && t.compose !== false && t.live !== false;
+  }
+
+  /**
+   * The chats Tab goes through, first to last: the one in front, then the other: Local, or from Local the last one you
+   * had open (Glitch showed the two at once and went Local, then the open chat). A skin with a Local field of its own under
+   * another chat (Classic) goes as Glitch did. Solo has the one box.
+   */
+  function chatStops() {
+    if (!online) return ['box'];
+    const front = typable(tab) ? tab : '';
+    if (slashField()) return ['local-field', ...(front ? [front] : [])];
+    if (front && front !== 'local') return [front, 'local'];
+    // Global waits to be joined until it is picked: it is still a stop (goToStop waits for its box).
+    const other = typable(otherChat) ? otherChat : tabs.has('global') ? 'global' : '';
+    return ['local', ...(other ? [other] : [])];
+  }
+
+  function goToStop(id) {
+    let box = id === 'local-field' ? slashField() : null;
+    if (!box) {
+      if (online && tab !== id) select(tabs.has(id) ? id : 'local');
+      if (!open) setOpen(true);
+      box = input;
+      if (id === 'global' && !typable(id)) {
+        log.focus?.({ preventScroll: true });
+        joinThenType(id, 30);
+        return true;
+      }
+    }
+    if (!box || box.disabled) return false;
+    box.focus?.({ preventScroll: true });
+    return true;
+  }
+
+  /** Picking Global joins it, a moment away: the box takes the keyboard once it can be typed in, if you are still there. */
+  function joinThenType(id, tries) {
+    if (!round || tab !== id || !dock.contains?.(document.activeElement)) return;
+    if (typable(id) && !input.disabled) input.focus?.({ preventScroll: true });
+    else if (tries > 0) setTimeout(() => joinThenType(id, tries - 1), 100);
+  }
+
+  /**
+   * #2014: Tab's round, from the game (`from` 'world') or from a chat box ('box'): true when it moved the keyboard.
+   * A box clicked into is the first stop of its own round.
+   */
+  function chatCycle(from) {
+    if (!form || !canChat()) return false;
+    if (from === 'world') {
+      round = { stops: chatStops(), at: 0, opened: !open };
+      return goToStop(round.stops[0]);
+    }
+    if (!round) round = { stops: chatStops(), at: 0, opened: false };
+    round.at += 1;
+    while (round.at < round.stops.length) {
+      if (goToStop(round.stops[round.at])) return true;
+      round.at += 1;
+    }
+    const { opened } = round;
+    round = null;
+    if (opened) setOpen(false);
+    document.activeElement?.blur?.();
+    document.querySelector?.(WORLD_SELECTOR)?.focus?.({ preventScroll: true });
+    return true;
+  }
+
+  /** A plain Tab, not one a menu or a word list took. */
+  const isTabKey = (e) => e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented && !e.isComposing;
+
+  /** Tab in a chat box (the drawer's, or a skin's own Local field): true when it was taken. */
+  function chatTabKey(e) {
+    if (!isTabKey(e) || !chatCycle('box')) return false;
+    e.preventDefault();
+    e.stopPropagation?.();
+    return true;
+  }
+
+  /** The game has the keyboard: nothing focused, or its canvas, and no window over it that keeps the keys. */
+  function worldHasKeys(target) {
+    if (target && target !== document.body && !target.matches?.(WORLD_SELECTOR)) return false;
+    return ![...(document.querySelectorAll?.('[aria-modal="true"], dialog[open]') || [])].some((w) => !w.hidden && w.getClientRects?.().length);
+  }
+
+  globalThis.addEventListener?.('keydown', (e) => {
+    if (!isTabKey(e) || !tabToChat() || !worldHasKeys(e.target) || !chatCycle('world')) return;
+    e.preventDefault();
+  });
+
   globalThis.addEventListener?.('keydown', (e) => {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     if (e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) return;
     if (!slashKey()) return;
     e.preventDefault();
+  });
+
+  // Clicked away, Esc, a window opened: the next Tab starts a round of its own.
+  dock.addEventListener('focusout', () => {
+    if (round) setTimeout(() => { if (round && !dock.contains?.(document.activeElement)) round = null; }, 0);
   });
 
   // Until the player chooses, the window's width decides.
@@ -2620,6 +2729,8 @@ export function mountSocialDrawer({
     focusInput,
     /** #1197: what the / key does (Local, the box focused, the slash typed). */
     slashKey,
+    /** #2014: Tab in a skin's own Local field (Classic's lower pane): the drawer's round goes on from it. */
+    chatTabKey,
     /** A skin's own Local field for the / key while it shows one (Classic under another chat): fn() -> field or null. */
     setSlashField: (fn) => { slashField = typeof fn === 'function' ? fn : () => null; },
     /** Opens the drawer on a tab with the input (the Feat panel's Gather fills it in), without keeping that as the player's choice. */

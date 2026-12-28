@@ -29,10 +29,10 @@ import {
   POWDER_TEXT,
   bogSacDustOutcome,
   bogSacMultiplierFor,
-} from '../public/js/powders.js?v=fb8d527f';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=8b8e2a73';
+} from '../public/js/powders.js?v=7904c077';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=3264321e';
 import { powderShakerSheet } from '../public/js/powder-shakers.js?v=eb433855';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=fa5e92fe';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=e63e9b08';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b5537ae4';
 import { imageSize } from '../tools/image-size.mjs';
 

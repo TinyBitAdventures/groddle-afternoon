@@ -20,7 +20,7 @@ import {
   tinkertoolRefusal,
   toolCopies,
   toolRepairPlan,
-} from './tools.js?v=bac66cf8';
+} from './tools.js?v=53dee6d2';
 import { energyMax } from './metabolics.js?v=48f784bf';
 import { LOW_ENERGY_WARNING_PERCENT } from './hell.js?v=ef5d7ae6';
 

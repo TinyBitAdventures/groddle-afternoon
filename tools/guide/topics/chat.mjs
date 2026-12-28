@@ -25,7 +25,7 @@ export default {
           { say: 'Now click the speech bubble. It opens the drawer at **Local**, where your street talks.', point: RAIL('local'), done: { see: `${TAB('local')}[aria-selected="true"]` } },
         ],
       },
-      keys: [['/', 'Open the drawer at Local, ready for a command'], ['Esc', 'Leave the chat box, so your keys walk again']],
+      keys: [['Tab', 'Go to your chat, then your other chat, then back to the street'], ['/', 'Open the drawer at Local, ready for a command'], ['Esc', 'Leave the chat box, so your keys walk again']],
     },
     {
       id: 'say-something',

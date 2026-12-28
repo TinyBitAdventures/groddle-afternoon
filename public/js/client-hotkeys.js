@@ -62,6 +62,8 @@ export function clientKeyAction(e) {
     return null;
   }
   if (k === 'l') return 'looks';
+  // bKeyHandler 857-868: into the pack and out of it. Its key was B, which is Badges here (js/ui/pack-keys.js).
+  if (k === 'b') return 'pack';
   if (k === 'm') return 'street-map';
   if (k === 'k') return 'keyring';
   if (k === 'd') return 'decorate';
@@ -132,11 +134,12 @@ export function hotkeySections({ keyring = false, hub = false, reports = false }
         ['Street Map', [['Shift', 'M']]],
         ['Teleport', [['Shift', 'T']]],
         ...(keyring ? [['Key Ring', [['Shift', 'K']]]] : []),
+        ['Pack', [['Shift', 'B']], '(In and out; ← → along it, ↑ into a bag, ↓ out, Enter for a menu)'],
         ['Inventory Search', [['Shift', 'F'], ['`']]],
         // Ticket 62: F is the remake's own eat key (the client had none); it opens Eat what?.
         ['Eat', [['F']], '(Eat what? with the best food chosen)'],
-        // KeyBeacon.as 31-32: / put the keyboard in the chat box.
-        ['Chat', [['/']]],
+        // KeyBeacon.as 31-32: / put the keyboard in the chat box. RightSideView.as 107-168 (#2014): Tab went to the chats and back.
+        ['Chat', [['Tab'], ['/']], '(Tab: your chat, your other chat, the game; / starts a command)'],
         // Ticket 62: Report a bug had no key in the client (GameHeaderUI.as 47-69 was a button); R is free here.
         ...(reports ? [['Report a Bug', [['R']]]] : []),
         // G791 (#216, #281): a picture of the game now, for the next report or reply (features/bug-report-feature.js).

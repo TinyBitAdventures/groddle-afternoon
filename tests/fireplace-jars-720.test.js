@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { RECIPE_CATALOG, craftRecipe, craftRecipeBatch, ensureMakingItems, loadRecipeCatalogFromFile, recipeInputHave } from '../public/js/making.js?v=0fc1731f';
-import { TOOL_CONDITION_CATALOG, bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=bac66cf8';
+import { RECIPE_CATALOG, craftRecipe, craftRecipeBatch, ensureMakingItems, loadRecipeCatalogFromFile, recipeInputHave } from '../public/js/making.js?v=77309c29';
+import { TOOL_CONDITION_CATALOG, bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=53dee6d2';
 
 const root = join(import.meta.dirname, '..');
 const OPTS = { learned: ['furnituremaking_1', 'furnituremaking_2'], requireSkill: true, requireTool: true, upgrades: [] };

@@ -101,7 +101,7 @@ import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM, withRefrigeratorQuest } from '../public/js/refrigerator.js?v=80989f10';
 import { NEW_UR_ITEMS, NEW_UR_RECIPES } from '../public/js/new-ur-party.js?v=7a936cb6';
-import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=fb8d527f';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=7904c077';
 import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM, EVERY_TOOL_QUEST, withEveryToolQuest } from '../public/js/big-toolbox.js?v=80559ef9';
 import { withDaysWorkQuest } from '../public/js/days-work-quest.js?v=81795a51';
 import { ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from '../public/js/store-catalog.js?v=0f856000';
@@ -113,9 +113,9 @@ import { CUBIMAL_PACKAGE_IDS, CUBIMAL_SERIES } from '../public/js/cubimals.js?v=
 import { ARTIFACT_MAP, ARTIFACT_NECKLACES } from '../public/js/artifacts.js?v=d42f7c62';
 import { XP_FOR_LEVEL, currantRewardForLevel } from '../public/js/progression.js?v=03407362';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
-import { SPINDLE_TOOLS } from '../public/js/making.js?v=0fc1731f';
-import { MACHINE_IDS } from '../public/js/machines.js?v=d3bd7a21';
-import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=c5695bb1';
+import { SPINDLE_TOOLS } from '../public/js/making.js?v=77309c29';
+import { MACHINE_IDS } from '../public/js/machines.js?v=c2924a06';
+import { GARDEN_SKILL_PACKAGES, SEED_CATALOG } from '../public/js/garden.js?v=ca884f07';
 import { HERB_SEEDS, ITEM_TRANSFORMS } from '../public/js/item-transforms.js?v=70f9f909';
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=8b71bb8c';
@@ -126,20 +126,20 @@ import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=97bddf05';
 import { GREEDY_STREET_SPIRIT_QUEST_ID, GREEDY_STREET_SPIRIT_REPEAT_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID } from '../public/js/winter-walk.js?v=2d2b2bac';
 import { SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID } from '../public/js/summers-day.js?v=232a6188';
-import { ROOK_QUEST_ID } from '../public/js/rook-woods.js?v=7809723d';
+import { ROOK_QUEST_ID } from '../public/js/rook-woods.js?v=48baa314';
 import { ROOK_HALL_QUEST_ID, ROOK_HALL_START_QUEST_ID } from '../public/js/rook-museum.js?v=cc091e1c';
 import { DE_EMBIGGENIFY_QUEST_ID, DE_EMBIGGENIFY_PART2_QUEST_ID } from '../public/js/de-embiggenify.js?v=e4e87b16';
 import { PHANTOM_QUEST_ID, REMEMBER_QUEST_ID } from '../public/js/ghost-quest.js?v=d29a8e5a';
 import { HOG_HAUL_QUEST_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
-import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=6e557e6f';
+import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=614c0d25';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=13123904';
-import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=78399865';
+import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=875e7fc2';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=6faef3af';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=3787af00';
 import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=a5500ec0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

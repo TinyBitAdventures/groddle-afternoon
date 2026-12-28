@@ -123,7 +123,9 @@ export default {
         ['Shift F / `', 'Find anything you own, by typing a few letters'],
         ['Shift M', 'Show or hide the street map'],
         ['C', 'Camera Mode, for looking along the street and taking pictures'],
-        ['/', 'Start typing in chat'],
+        ['Tab', 'Go to your chat. Again for your other chat, and once more to walk.'],
+        ['/', 'Start a command in Local chat'],
+        ['Shift B', 'Go into your pack, and out again'],
         ['Esc', 'Close the window on top, or stop what you are doing'],
       ],
     },
@@ -179,5 +181,5 @@ export default {
       },
     },
   ],
-  more: [['Everything on your screen', '/guide/the-screen/'], ['Phones and tablets', '/guide/phones-and-tablets/'], ['What chat commands can I use?', '/encyclopedia/how/chat-commands/']],
+  more: [['Playing with just the keyboard', '/guide/keyboard/'], ['Everything on your screen', '/guide/the-screen/'], ['Phones and tablets', '/guide/phones-and-tablets/'], ['What chat commands can I use?', '/encyclopedia/how/chat-commands/']],
 };

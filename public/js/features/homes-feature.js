@@ -14532,8 +14532,6 @@ function bindPointer(engine) {
     // ARRANGE: undo and redo (everyone), the grid's Shift+G and the arrows' nudges (Nudgery II).
     if (!typing(e.target) && !engine.questDialogueOpen?.() && arrangeKey(engine, e)) return;
     if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey || engine.questDialogueOpen?.()) return;
-    // How many's buttons keep the keys (js/ui/count-chooser.js): the arrows step its count, not the camera.
-    if (e.target?.closest?.('.count-pop')) return;
     // Tab from the room goes to the tray's own tabs, not round the top bar first (Tab is the chats' on the street, #2014).
     if (e.key === 'Tab' && !e.shiftKey && (e.target === document.body || e.target?.tagName === 'CANVAS')) {
       const tray = [...document.querySelectorAll('#homes-bar [role="tab"][aria-selected="true"], #homes-bar .hb-strip button')].find((n) => n.getClientRects().length);
@@ -14544,6 +14542,8 @@ function bindPointer(engine) {
       }
       return;
     }
+    // How many's buttons keep the keys (js/ui/count-chooser.js): the arrows step its count, not the camera.
+    if (e.target?.closest?.('.count-pop')) return;
     const dir = panKey(e.key);
     if (mode === 'cultivate') {
       // CultManager: what you carry rides at your feet while you walk.

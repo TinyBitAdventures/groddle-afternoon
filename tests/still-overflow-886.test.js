@@ -15,9 +15,9 @@ import { join } from 'node:path';
 
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { PACK_COPY } from '../public/js/pack-slots.js?v=1e02af52';
-import { STILL, createStillState, distillInStill, collectHooch } from '../public/js/machines.js?v=d3bd7a21';
-import { ensureMakingItems, setMakingItemMeta } from '../public/js/making.js?v=0fc1731f';
-import { bagsFeature, ROCK_NOTICE_MS } from '../public/js/features/bags-feature.js?v=808cdb37';
+import { STILL, createStillState, distillInStill, collectHooch } from '../public/js/machines.js?v=c2924a06';
+import { ensureMakingItems, setMakingItemMeta } from '../public/js/making.js?v=77309c29';
+import { bagsFeature, ROCK_NOTICE_MS } from '../public/js/features/bags-feature.js?v=cf714730';
 
 const root = join(import.meta.dirname, '..');
 setMakingItemMeta(JSON.parse(readFileSync(join(root, 'public/assets/content/making-items.json'), 'utf8')));

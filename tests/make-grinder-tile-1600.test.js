@@ -11,9 +11,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { RECIPE_CATALOG, TOOL_CATALOG, hasTool, listMakingTools, makePanelIcon, recipeToolChosen, setRecipeCatalog } from '../public/js/making.js?v=0fc1731f';
+import { RECIPE_CATALOG, TOOL_CATALOG, hasTool, listMakingTools, makePanelIcon, recipeToolChosen, setRecipeCatalog } from '../public/js/making.js?v=77309c29';
 import { groupMakingTools } from '../public/js/make-tools.js?v=86877c3e';
-import { createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=bac66cf8';
+import { createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=53dee6d2';
 
 const root = join(import.meta.dirname, '..');
 setRecipeCatalog(JSON.parse(readFileSync(join(root, 'public/assets/content/recipes.json'), 'utf8')));

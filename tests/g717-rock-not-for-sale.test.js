@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { layoutPack, stackMaxOf } from '../public/js/pack-slots.js?v=1e02af52';
-import { createVendorSellQuote, listSellOffers, vendorSell } from '../public/js/vendor.js?v=2d60a012';
-import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=808cdb37';
+import { createVendorSellQuote, listSellOffers, vendorSell } from '../public/js/vendor.js?v=44f9dfcd';
+import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=cf714730';
 
 const root = join(import.meta.dirname, '..');
 const singles = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`zz_single_${i}`, 1]));

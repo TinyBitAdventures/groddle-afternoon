@@ -197,8 +197,8 @@ test('the windows that give focus back on close all go through focusBack', () =>
   assert.match(read('public/js/classic/classic-prefs.js'), /focusBack\(back, \{ doc \}\)/);
   assert.match(read('public/js/features/street-minimap-feature.js'), /focusBack\(view\.showBtn, \{ doc: document, byOpener: false \}\)/);
   const game = read('public/game.js');
-  // The Menu, the player card and the energy and mood pills on Esc.
-  assert.equal((game.match(/focusBack\(btn\);/g) || []).length, 2);
+  // The Menu, the player card (on Esc, and Z again) and the energy and mood pills on Esc.
+  assert.equal((game.match(/focusBack\(btn\);/g) || []).length, 3);
   assert.match(game, /if \(back && vitalsMenuPill\) focusBack\(vitalsMenuPill\);/);
   assert.doesNotMatch(game, /setOpen\(false\);\n\s+btn\.focus\(\);/);
   // The clock (the hi sign board) lets a click go too.

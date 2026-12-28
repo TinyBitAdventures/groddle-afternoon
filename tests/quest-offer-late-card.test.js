@@ -12,7 +12,7 @@ import { MAKE_IT_YOURS_DEF, MAKE_IT_YOURS_QUEST } from '../public/js/make-it-you
 import { questOpensAt } from '../public/js/quest-schedule.js?v=91b002a5';
 import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b5537ae4';
 import { createQuestState } from '../public/js/quests.js?v=f0cd0122';
-import { makeItYoursFeature } from '../public/js/features/make-it-yours-feature.js?v=ecefa9ec';
+import { makeItYoursFeature } from '../public/js/features/make-it-yours-feature.js?v=6402e094';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

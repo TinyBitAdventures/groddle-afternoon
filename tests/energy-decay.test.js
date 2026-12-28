@@ -15,10 +15,10 @@ import {
   createEnergyLossClock,
   energyLossSkip,
   periodicEnergyLoss,
-} from '../public/js/energy-decay.js?v=9ce2c052';
+} from '../public/js/energy-decay.js?v=99298048';
 // The feature imports these with their browser cache tags; load the same module instances.
-import { energyDecayContext, energyDecayFeature, runEnergyLossTick } from '../public/js/features/energy-decay-feature.js?v=71acb0f8';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=35d9fb97';
+import { energyDecayContext, energyDecayFeature, runEnergyLossTick } from '../public/js/features/energy-decay-feature.js?v=22ca0bdc';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=16b31546';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=d8b9bbd5';
 import { HELL_TEXT } from '../public/js/hell.js?v=ef5d7ae6';
 import { SCENE_TSIDS } from '../public/js/newxp.js?v=58af14e1';

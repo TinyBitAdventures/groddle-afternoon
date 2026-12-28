@@ -2883,9 +2883,14 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7817,
+  "commits": 7819,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "improve",
+    "text": "Repair all tools opens from the tools themselves, not a pack row button"
+   },
    {
     "date": "2026-12-28",
     "kind": "improve",
@@ -3000,14 +3005,9 @@
     "date": "2026-12-27",
     "kind": "fix",
     "text": "Purplysa last-drop gravity duration, icicle tip hitboxes, and Shaft-1 checkpoint (#1921)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "fix",
-    "text": "Refresh Group Hall cabinet on open and after hopper runs (#1924)"
    }
   ]
  },
- "tests": 3028,
+ "tests": 3031,
  "generatedAt": "2026-12-28"
 }

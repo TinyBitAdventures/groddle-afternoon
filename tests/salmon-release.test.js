@@ -19,9 +19,9 @@ import {
   salmonReleaseConditions,
   swimmingSalmonCount,
   tickResourceNode,
-} from '../public/js/resource-nodes.js?v=fa5e92fe';
+} from '../public/js/resource-nodes.js?v=e63e9b08';
 import { MOOD_XP_SOURCES } from '../public/js/mood-xp.js?v=ef83f02b';
-import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=a317808b';
+import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=11808267';
 import { eventIncrements } from '../public/js/solo-feats.js?v=4197db78';
 
 const ROOT = join(import.meta.dirname, '..');

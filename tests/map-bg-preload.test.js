@@ -476,7 +476,7 @@ describe('the Subway view\'s paper is fetched ahead too (2026-11-13)', () => {
     const game = read('public/game.js');
     assert.match(game, /function warmSubwayPaper\(\) \{\n  return mapBgLoader\.warm\(subwayPaperFile\(\{ dpr: globalThis\.devicePixelRatio, fitScale: mapFitScale \}\)\);/);
     // After the fit, which picks the size: the region path and the other views.
-    assert.match(game, /fitMapCanvas\(panel\);\n  if \(find\) showFoundStreet\(canvas, find, view\);\n  else if \(focus\) focusMapOn\(canvas, focus\);\n  warmSubwayPaper\(\);\n  \/\/ G663: [^\n]*\n  if \(DEVICE\.warmMaps\) warmWorldCharts\(\);\n\}/);
+    assert.match(game, /fitMapCanvas\(panel\);\n  if \(find\) showFoundStreet\(canvas, find, view\);\n  else if \(focus\) focusMapOn\(canvas, focus\);\n  warmSubwayPaper\(\);\n  \/\/ G663: [^\n]*\n  if \(DEVICE\.warmMaps\) warmWorldCharts\(\);\n  if \(!find\) keepMapKeys\(panel, keysWere\);\n\}/);
     assert.match(game, /if \(which === 'world'\) mapBgLoader\.preload\(spot\.hubId\);\n  warmSubwayPaper\(\);\n  \/\/ G663: [^\n]*\n  if \(DEVICE\.warmMaps\) warmWorldCharts\(\);\n\}/);
     assert.match(game, /closest\?\.\('\[data-map-view="subway"\]'\)\) warmSubwayPaper\(\);/);
     assert.match(game, /bar\.addEventListener\('pointerover', warmOn\);\n    bar\.addEventListener\('focusin', warmOn\);/);

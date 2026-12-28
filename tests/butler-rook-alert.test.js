@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BUTLER, ROOK_ALERTS_KEPT, createButlerState, normalizeButlerState, rookAlert, rookAlertLine } from '../public/js/butler.js?v=be0f2efa';
 import { attacksFromServer } from '../public/js/rook-mp.js?v=e6d6155f';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=14602a1f';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=2be4d0b5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');

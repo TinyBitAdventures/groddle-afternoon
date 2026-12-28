@@ -89,10 +89,10 @@ import {
   surfaceHeight,
   textureConfig,
   wallSlots,
-} from './home-decor.js?v=b847030b';
+} from './home-decor.js?v=3408091c';
 import { cleanUpgradeId } from './furniture-upgrades.js?v=5a0ec4c0';
 import { CABINETS, SDB_CLASS, SDB_COUNT_MAX, isCabinetClass, normalizeContents } from './home-storage.js?v=62601217';
-import { MACHINE_LABELS } from './machine-rooms.js?v=641506dd';
+import { MACHINE_LABELS } from './machine-rooms.js?v=20ee5236';
 import { stackMaxOf } from './pack-slots.js?v=1e02af52';
 import { caseCapRefusal } from './trophy-case-styles.js?v=e411193a';
 

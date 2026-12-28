@@ -23,9 +23,9 @@
  */
 
 import { isEstateCloset } from './estate-closet.js?v=40b5418f';
-import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, canForegroundFurniture, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=b847030b';
+import { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, canForegroundFurniture, cleanLayoutName, cleanTilt, furnitureDef, furnitureSize, moveFurniture, normalizeLayouts, placedItem, snapPlacement } from './home-decor.js?v=3408091c';
 import { isYardPiece } from './home-campfire.js?v=a66888d7';
-import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from './home-arrange.js?v=6a94a6ba';
+import { FURNITURE_FIELDS, applySnapshot, snapshotRows } from './home-arrange.js?v=7c4084ad';
 import { STEWARD_TEACHES } from './nudgery.js?v=798062b6';
 
 export { LAYOUT_NAME_MAX, LAYOUT_SLOTS, TILT_MAX, TILT_STEP, cleanTilt, normalizeLayouts };

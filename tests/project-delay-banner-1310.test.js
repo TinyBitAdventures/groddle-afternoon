@@ -25,8 +25,8 @@ import {
   phaseRequirements,
   sharePercent,
 } from '../public/js/street-jobs.js?v=a45bfb57';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=a7d07e27';
-import { createToolConditionState } from '../public/js/tools.js?v=bac66cf8';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=701299be';
+import { createToolConditionState } from '../public/js/tools.js?v=53dee6d2';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

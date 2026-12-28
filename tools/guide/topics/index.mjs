@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 
 export const GROUPS = Object.freeze([
-  { id: 'screen', title: 'Your screen', lead: 'What everything on the screen is, and how to set it up your way.', topics: ['the-screen', 'controls', 'phones-and-tablets', 'settings', 'classic-interface'] },
+  { id: 'screen', title: 'Your screen', lead: 'What everything on the screen is, and how to set it up your way.', topics: ['the-screen', 'controls', 'keyboard', 'phones-and-tablets', 'settings', 'classic-interface'] },
   { id: 'things', title: 'Your things', lead: 'The pack, bags, tools, and what you can do with an item.', topics: ['pack-and-bags', 'key-ring', 'menus-and-items', 'find-anything', 'making-things'] },
   { id: 'world', title: 'Getting around', lead: 'The Map, routes, and faster ways to travel.', topics: ['the-map', 'routes-and-travel'] },
   { id: 'growing', title: 'Growing', lead: 'Quests, skills, imagination, badges and favor.', topics: ['quests', 'skills-and-imagination', 'badges-and-feats', 'giants-and-buffs', 'calendar-and-projects'] },

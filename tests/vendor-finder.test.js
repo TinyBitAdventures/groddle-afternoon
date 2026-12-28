@@ -14,7 +14,7 @@ import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9843e3
 import { findRoute } from '../public/js/map-routes.js?v=eab08cb5';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
-import { selectVendorProfile } from '../public/js/vendor.js?v=2d60a012';
+import { selectVendorProfile } from '../public/js/vendor.js?v=44f9dfcd';
 import { PUBLIC_HUBS, unlistedStreet } from '../public/js/map-graph.js?v=451a4da4';
 import { isPrivateStreet } from '../public/js/private-streets.js?v=e0a38930';
 

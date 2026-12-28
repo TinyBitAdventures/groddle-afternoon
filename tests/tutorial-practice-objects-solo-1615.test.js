@@ -25,8 +25,8 @@ import { EZ_COOKIN_TSID, SOIL_TSID } from '../public/js/practice-streets.js?v=35
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9843e357';
 import { createTrantState } from '../public/js/trants.js?v=b9577da7';
-import { getVerbsFor } from '../public/content.js?v=0ce96aed';
-import { newxpFeature } from '../public/js/features/newxp-feature.js?v=35d9fb97';
+import { getVerbsFor } from '../public/content.js?v=3298166e';
+import { newxpFeature } from '../public/js/features/newxp-feature.js?v=16b31546';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?fresh=t1615';
 
 const root = join(import.meta.dirname, '..');

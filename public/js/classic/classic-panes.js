@@ -28,7 +28,7 @@ import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js
 import { classicArtUrl } from './classic-art.js?v=37201593';
 import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=ba3f1496';
 import { bindCommandList } from '../ui/command-list.js?v=cba10a44';
-import { handleChatHoverFocus } from '../ui/social-drawer.js?v=e117854b';
+import { handleChatHoverFocus } from '../ui/social-drawer.js?v=d0884abd';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */
@@ -140,6 +140,7 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
     lowerInput.focus({ preventScroll: true });
   });
   lowerInput.addEventListener('keydown', (e) => {
+    if (d.chatTabKey?.(e)) return; // #2014
     e.stopPropagation();
     if (e.key === 'Escape') lowerInput.blur();
   });
