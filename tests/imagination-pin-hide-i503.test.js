@@ -218,3 +218,16 @@ describe('N1 Imagination Upgrade Cards: Hide option removed', () => {
     for (const s of uiStrings) assert.ok(!/[—–]/.test(s), `unexpected dash in UI string: ${s}`);
   });
 });
+
+describe('W206: a turned card stays off its Pin button', () => {
+  it('grows from its foot, and its focus ring is nearer than the button', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../public/js/features/imagination-feature.js', import.meta.url), 'utf8');
+    const card = /\n\.img-card\{[^}]*\}/.exec(src)[0];
+    assert.match(card, /transform-origin:50% 100%/);
+    assert.match(card, /outline-offset:2px/);
+    assert.match(src, /\.img-slot\{[^}]*gap:var\(--sp-4\)\}/);
+    const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+    assert.match(css, /#imagination-panel \.img-card:focus-visible \{[^}]*outline-offset: 2px; \}/);
+  });
+});

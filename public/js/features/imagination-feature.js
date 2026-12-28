@@ -374,7 +374,10 @@ const PANEL_CSS = `
 .img-tabs button[aria-selected="true"]{background:var(--surface-bright);color:var(--c-violet-30)}
 .img-hand{position:relative;display:flex;justify-content:center;gap:var(--sp-9);padding:var(--sp-8) 0 var(--sp-3);perspective:1100px;flex-wrap:wrap}
 .img-card{--w:207px;--h:279px;position:relative;width:var(--w);height:var(--h);border:0;padding:0;background:none;cursor:pointer;
-  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1);border-radius:var(--radius-md);outline-offset:4px}
+  transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1);border-radius:var(--radius-md);outline-offset:2px;
+  /* W206: a turned card grows from its foot, up into the hand's own room, never down over its Pin. */
+  transform-origin:50% 100%}
+.img-card.bought,.img-card.dealing:not(.flipped){transform-origin:50% 50%}
 .img-card.dealing{animation:img-deal .55s cubic-bezier(.2,.8,.25,1) both}
 .img-card.dealing:nth-child(2){animation-delay:.09s}.img-card.dealing:nth-child(3){animation-delay:.18s}
 @keyframes img-deal{from{transform:translateY(-90px) rotate(-8deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
@@ -470,7 +473,7 @@ const PANEL_CSS = `
   .img-back .img-buy:disabled{box-shadow:0 2px 0 var(--c-slate-74b)}
   .img-back .img-back-cost{margin-top:var(--sp-1);font-size:var(--fs-xs)}}
 /* I503: Pin 1 card controls. */
-.img-slot{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
+.img-slot{display:flex;flex-direction:column;align-items:center;gap:var(--sp-4)}
 .img-card.pinned .img-face{box-shadow:0 0 0 2.5px var(--c-gold-89),0 8px 20px color-mix(in srgb, var(--c-black) 48%, transparent)}
 .img-front .img-pin-badge{position:absolute;top:9px;left:10px;padding:2px var(--sp-3);border-radius:var(--radius-pill);background:var(--c-gold-89);color:var(--c-umber-30);
   font-weight:800;font-size:var(--fs-2xs);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 1px 4px color-mix(in srgb, var(--c-black) 35%, transparent)}

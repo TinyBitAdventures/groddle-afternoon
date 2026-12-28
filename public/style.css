@@ -16018,7 +16018,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 @media (max-width: 480px) {
   [data-ui="modern"] #imagination-panel .img-hand { gap: var(--sp-3); padding: var(--space-3) var(--space-2); }
 }
-[data-ui="modern"] #imagination-panel .img-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+[data-ui="modern"] #imagination-panel .img-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 [data-ui="modern"] #imagination-panel .img-card.pinned .img-face { box-shadow: 0 0 0 2.5px var(--accent), var(--shadow-2); }
 [data-ui="modern"] #imagination-panel .img-card-action { border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text); font-size: var(--fs-xs); font-weight: var(--fw-heavy); }
 [data-ui="modern"] #imagination-panel .img-card-action:hover { border-color: var(--accent); background: var(--surface-hover); color: var(--text); }
@@ -17752,6 +17752,8 @@ body.is-booting .touch-controls { display: none; }
   /* The card: as tall as the room under the row and over the footer (the window's 44 px top gap, the
      row, the hand's padding, the footer), never taller than its own 279 px. */
   :root.touch-phone[data-ui="modern"] #game-root #imagination-panel .img-card { --h: clamp(120px, 100dvh - var(--hud-h) - 112px, 279px); --w: calc(var(--h) * 207 / 279); max-width: none; aspect-ratio: auto; }
+  /* W206: no room above the hand here for a turned card to grow into. */
+  :root.touch-phone[data-ui="modern"] #game-root #imagination-panel .img-card.flipped { transform: rotateY(180deg); }
   :root.touch-phone[data-ui="modern"] #game-root #imagination-panel .img-front .img-title { left: 3px; right: 3px; bottom: 3px; padding: var(--sp-3) var(--sp-2); font-size: var(--fs-xs); }
   :root.touch-phone[data-ui="modern"] #game-root #imagination-panel .img-front .img-cost { top: var(--sp-3); right: var(--sp-4); font-size: var(--fs-sm); }
   :root.touch-phone[data-ui="modern"] #game-root #imagination-panel .img-front.keepable .img-title { bottom: var(--sp-10); }
