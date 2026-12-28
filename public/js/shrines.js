@@ -715,9 +715,10 @@ export function giantSymbolUrl(giantId) {
 /**
  * The top bar's favor panel (report #170, js/ui/topbar.js): every Giant in name order with the
  * favor held, what the next emblem needs (emblemCostFor) and whether that emblem is ready to
- * claim (canClaimEmblem). `hereId` marks the Giant the favor display reads here (favorDisplayGiant). Reads only.
+ * claim (canClaimEmblem). `spent` (Giant id -> { spent, skill }, js/skill-tree.js): whether its Emblem has been used for
+ * its skill (I789). `hereId` marks the Giant the favor display reads here (favorDisplayGiant). Reads only.
  */
-export function favorPanelRows(state, hereId = null) {
+export function favorPanelRows(state, hereId = null, spent = null) {
   return Object.values(GIANTS).map((giant) => {
     const points = whole(state?.favor?.[giant.id]);
     const target = emblemCostFor(state, giant.id);
@@ -729,6 +730,7 @@ export function favorPanelRows(state, hereId = null) {
       share: target > 0 ? Math.min(1, points / target) : 0,
       ready: canClaimEmblem(state, giant.id),
       here: giant.id === hereId,
+      ...(spent?.(giant.id) || {}),
       icon: giantSymbolUrl(giant.id),
     };
   });

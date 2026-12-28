@@ -24,9 +24,9 @@ import {
   vitalRing,
   volumeLevel,
   soundChannelToggle,
-} from '../public/js/ui/topbar.js?v=24c82235';
+} from '../public/js/ui/topbar.js?v=e466a812';
 
-import { GIANTS, canClaimEmblem, createShrineState, emblemCostFor, favorDisplayGiant, favorPanelRows, giantForStreet } from '../public/js/shrines.js?v=a2ee75e6';
+import { GIANTS, canClaimEmblem, createShrineState, emblemCostFor, favorDisplayGiant, favorPanelRows, giantForStreet } from '../public/js/shrines.js?v=e2a9e8d6';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (f) => readFileSync(join(pub, f), 'utf8');
@@ -298,7 +298,7 @@ describe('the favor panel (report #170): all eleven Giants from the favor displa
     assert.doesNotMatch(body, /<button/);
     assert.match(topbar, /favorPanel = installFavor\(doc, opts\.favor\);/);
     assert.match(topbar, /favorPanel\?\.sync\(\);/);
-    assert.match(game, /favor: \{ rows: \(\) => favorPanelRows\(shrineState, favorGiantHere\(\)\?\.id \|\| null\), find: \(giant\) => findNearestShrine\(giant\) \},/);
+    assert.match(game, /favor: \{ rows: \(\) => favorPanelRows\(shrineState, favorGiantHere\(\)\?\.id \|\| null, emblemSkillOf\), find: \(giant\) => findNearestShrine\(giant\) \},/);
     // The display still shows the street's Giant (favorChip), and the tooltip hides while the panel is open.
     assert.match(game, /favor: favorGiant \? \{\n\s+name: favorGiant\.name,/);
     assert.match(read('style.css'), /\[data-ui="modern"\] \.favor-pop \{\n  width: 300px;/);
@@ -361,7 +361,7 @@ describe('the favor display shows whenever any Giant has favor (report #170, G63
     // The game asks it for the display and for the panel's "here" row.
     assert.match(game, /const favorGiant = favorGiantHere\(\);/);
     assert.match(game, /function favorGiantHere\(\) \{\n\s+return favorDisplayGiant\(shrineState, currentStreet, \{\n\s+shrineHere: interactables\.some\(\(target\) => String\(target\?\.classId \|\| ''\)\.startsWith\('npc_shrine_'\)\),/);
-    assert.match(game, /favor: \{ rows: \(\) => favorPanelRows\(shrineState, favorGiantHere\(\)\?\.id \|\| null\), find: \(giant\) => findNearestShrine\(giant\) \},/);
+    assert.match(game, /favor: \{ rows: \(\) => favorPanelRows\(shrineState, favorGiantHere\(\)\?\.id \|\| null, emblemSkillOf\), find: \(giant\) => findNearestShrine\(giant\) \},/);
   });
 
   it('quoin-stat still hidden under 1,100 px wide (hud-favor stays visible on iPads, #1805) and in Classic', () => {

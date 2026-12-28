@@ -21,7 +21,7 @@ import {
 } from '../public/js/tools.js?v=53dee6d2';
 import { addItem, countItem, createInventory, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
 import { VENDOR_TOOL_ONE, createVendorSellQuote, listSellOffers, vendorSell, vendorSellLine } from '../public/js/vendor.js?v=44f9dfcd';
-import { createShrineState, donateToShrine, listShrineDonationOptions, quoteShrineDonation } from '../public/js/shrines.js?v=a2ee75e6';
+import { createShrineState, donateToShrine, listShrineDonationOptions, quoteShrineDonation } from '../public/js/shrines.js?v=e2a9e8d6';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, 'public', p), 'utf8');

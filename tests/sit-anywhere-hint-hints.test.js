@@ -21,7 +21,7 @@ describe('/sit with nothing to sit on', () => {
 });
 
 describe('the first Sit you click names /sit (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=74f7cd39');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=c9bf3f9b');
 
   function fakeEngine() {
     class Node { constructor() { this.children = []; this.destroyed = false; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }

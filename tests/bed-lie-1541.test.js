@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { SEAT_CLASSES, SIT_HALF, SIT_LIE_TEXT, pillowFor, seatCommand, seatFor, seatSpan, seatTaken, seatVerbs, spanClear, turnedLie, verbForPose } from '../public/js/sit-lie.js?v=82e2b5eb';
 import { poseOf } from '../public/js/features/realtime-feature.js?v=6f29b9f2';
 
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=74f7cd39');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=c9bf3f9b');
 
 const STILL = Object.freeze({ onGround: true, climbing: false, water: false, moving: false, acting: false });
 const bed = { id: 3, classTsid: 'furniture_bed', upgradeId: '', x: 400, y: 600, facingRight: true };

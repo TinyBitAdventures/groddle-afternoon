@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { shrineStreetsFor } from '../public/js/street-ecology.js?v=9843e357';
-import { GIANTS } from '../public/js/shrines.js?v=a2ee75e6';
+import { GIANTS } from '../public/js/shrines.js?v=e2a9e8d6';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const ecology = JSON.parse(readFileSync(join(pub, 'assets/content/street-ecology.json'), 'utf8'));
@@ -27,10 +27,10 @@ describe('report #258: the closest Shrine to a Giant', () => {
 
   it('a row click asks for the route to all of them, so the nearest by road wins', () => {
     const game = readFileSync(join(pub, 'game.js'), 'utf8');
-    assert.match(game, /favor: \{ rows: \(\) => favorPanelRows\(shrineState, favorGiantHere\(\)\?\.id \|\| null\), find: \(giant\) => findNearestShrine\(giant\) \}/);
+    assert.match(game, /favor: \{ rows: \(\) => favorPanelRows\(shrineState, favorGiantHere\(\)\?\.id \|\| null, emblemSkillOf\), find: \(giant\) => findNearestShrine\(giant\) \}/);
     assert.match(game, /engine\.query\('mapRoute', 'set', \{ to: streets, source: 'player', goalAt \}, engine\)/);
     assert.match(game, /The nearest \$\{shrine\} is right here in your location!/);
     const topbar = readFileSync(join(pub, 'js/ui/topbar.js'), 'utf8');
-    assert.match(topbar, /title="\$\{esc\(`Find the closest Shrine to \$\{r\.name\}`\)\}"/);
+    assert.match(topbar, /Find the closest Shrine to \$\{r\.name\}`\)\}"/);
   });
 });

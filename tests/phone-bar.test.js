@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MENU_GROUPS, MENU_ROWS, PHONE_MENU_GROUP, menuGroupOrder, menuRowFor, phoneBar, studyRowDetail } from '../public/js/ui/topbar.js?v=24c82235';
+import { MENU_GROUPS, MENU_ROWS, PHONE_MENU_GROUP, menuGroupOrder, menuRowFor, phoneBar, studyRowDetail } from '../public/js/ui/topbar.js?v=e466a812';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');
@@ -113,6 +113,7 @@ describe('G856 (#405): the low-energy pill stays off the upright phone bar', () 
   it('the energy ring opens what the pill opened, and the pill keeps its words elsewhere', () => {
     assert.match(src, /getElementById\('low-energy-btn'\)\?\.addEventListener\('click', \(e\) => \{\s*e\.stopPropagation\(\);\s*doc\.querySelector\('\.top-bar \.meta-pill\.energy'\)\?\.click\(\);/);
     const outside = css.replace(portrait, '');
-    assert.doesNotMatch(outside, /\.hud-lowpill \{ display: none; \}/);
+    // I892: elsewhere it only steps aside for the one by the pack.
+    assert.doesNotMatch(outside.replace(/:root\[data-low-energy\][^\n]*/g, ''), /\.hud-lowpill \{ display: none; \}/);
   });
 });

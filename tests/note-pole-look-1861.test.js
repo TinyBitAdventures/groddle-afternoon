@@ -18,7 +18,7 @@ import { bindToolInventory, copyTags, createToolConditionState, isWearTool, leav
 import { COPY_TAG_RULES, poleLookText } from '../public/js/copy-tags.js?v=4037894c';
 import { copyPicks, copyWire, takeCopies } from '../public/js/copy-picks.js?v=2a761463';
 import { arrivedCopies, leavingStack, ownCopiesBack } from '../public/js/box-copies.js?v=49c41864';
-import { NOTE_POLE_ITEM, POLE_DEFAULT, poleConfig, poleLook } from '../public/js/home-street-mp.js?v=3ed3eb99';
+import { NOTE_POLE_ITEM, POLE_DEFAULT, poleConfig, poleLook } from '../public/js/home-street-mp.js?v=c4b1d5ac';
 import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=62601217';
 import { normalizeItem } from '../public/js/drops-mp.js?v=3787af00';
 import { normalizeGift } from '../public/js/gifts.js?v=875e7fc2';

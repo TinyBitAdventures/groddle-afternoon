@@ -13084,6 +13084,8 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
   background: var(--status-warn-soft); color: var(--c-brown-44c); /* 7.2:1 */
 }
 [data-ui="modern"] .top-bar .hud-lowpill svg { width: 12px; height: 12px; }
+/* While the one by the pack shows (js/ui/low-energy.js), this one would say it twice. */
+:root[data-low-energy][data-ui="modern"] .top-bar .hud-lowpill { display: none; }
 [data-ui="modern"] .hud-stats[data-energy="critical"] .hud-lowpill { background: var(--danger); color: var(--c-white); /* 5.7:1 */ }
 
 /* iMG, currants, favor and quoins: an icon and the number. */
@@ -13445,6 +13447,8 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] .favor-row[data-here] { background: var(--surface-sunken); }
 /* #563: each Giant's symbol as carved on its shrine (js/shrines.js giantSymbolUrl), in a 20 px box: Tii's domino is wide. */
 [data-ui="modern"] .favor-row img { width: 20px; height: 20px; object-fit: contain; justify-self: center; }
+/* I789: gold once its Emblem has unlocked its skill (the row's words say which); the symbols are one dark colour. */
+[data-ui="modern"] .favor-row[data-spent] img { filter: brightness(0) invert(47%) sepia(83%) saturate(747%) hue-rotate(8deg) brightness(96%); }
 /* Report #258: a Giant's row finds its closest Shrine. */
 [data-ui="modern"] .favor-row[role="button"] { cursor: pointer; }
 [data-ui="modern"] .favor-row[role="button"]:hover, [data-ui="modern"] .favor-row[role="button"]:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
@@ -19262,6 +19266,32 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
   50% { box-shadow: 0 0 0 1px var(--c-gold-57), 0 0 13px 4px color-mix(in srgb, var(--c-gold-88b) 85%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) { [data-ui="modern"] #favor-stat[data-ready]:not([hidden]) { animation: none; } }
+
+/* Low energy where you are looking (js/ui/low-energy.js): the edges under the HUD, the button over the pack. */
+.low-energy-edges {
+  position: absolute; inset: 0; z-index: calc(var(--z-hud) - 1); pointer-events: none;
+  background: radial-gradient(ellipse 64% 68% at 50% 50%, transparent 66%, color-mix(in srgb, var(--danger-fill) 24%, transparent) 86%, color-mix(in srgb, var(--danger-fill) 52%, transparent) 100%);
+  animation: low-energy-breathe 3.2s var(--ease-in-out, ease-in-out) infinite alternate;
+}
+@keyframes low-energy-breathe { from { opacity: 0.45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .low-energy-edges { animation: none; opacity: 0.75; } }
+.low-energy-pill {
+  position: absolute; z-index: calc(var(--z-panel) + 9); display: flex; align-items: center; gap: var(--sp-2);
+  height: 34px; padding: 0 var(--sp-1) 0 var(--sp-4); border-radius: 999px;
+  background: var(--status-warn-soft); color: var(--c-brown-44c); box-shadow: var(--shadow-2);
+  font-size: var(--fs-md); font-weight: 800; white-space: nowrap;
+}
+.low-energy-pill[data-level="critical"] { background: var(--danger); color: var(--c-white); }
+.low-energy-pill[hidden], .low-energy-edges[hidden] { display: none; }
+.low-energy-pill button { border: 0; border-radius: 999px; font: inherit; cursor: pointer; }
+.low-energy-eat { display: inline-flex; align-items: center; gap: var(--sp-2); height: 26px; padding: 0 var(--sp-3); background: var(--surface-card); color: var(--text); }
+.low-energy-eat:hover { background: var(--surface-parchment); }
+.low-energy-eat kbd { padding: 0 5px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-parchment); font: inherit; font-size: var(--fs-2xs); }
+.low-energy-away { width: 24px; height: 26px; padding: 0; background: transparent; color: inherit; font-size: var(--fs-md) !important; }
+.low-energy-pill button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+:root.touch-phone .low-energy-pill { height: 44px; }
+:root.touch-phone .low-energy-pill button { min-height: 36px; min-width: 36px; }
+:root.touch-phone .low-energy-pill :is(kbd, .low-energy-away) { display: none; } /* between the stick and Jump there is room for the words and Eat */
 
 /* Furniture from your own home storage in the shrine's donate list. */
 .shrine-tile-home {

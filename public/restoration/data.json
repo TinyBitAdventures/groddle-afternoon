@@ -2883,9 +2883,14 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7822,
+  "commits": 7823,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "new",
+    "text": "Note Poles move like furniture, the guestbook flips and puts away, and a tidier shrine"
+   },
    {
     "date": "2026-12-28",
     "kind": "fix",
@@ -3000,14 +3005,9 @@
     "date": "2026-12-27",
     "kind": "fix",
     "text": "Drop dragged tool from its exact bag slot (#1928) and sweep Spinach quoin/trap hits (#1931)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "new",
-    "text": "Open Alakol Estates streets as Coming Soon with end-of-street quarter signs"
    }
   ]
  },
- "tests": 3034,
+ "tests": 3035,
  "generatedAt": "2026-12-28"
 }

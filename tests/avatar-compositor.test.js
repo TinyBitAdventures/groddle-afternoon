@@ -470,6 +470,14 @@ describe('baking a look in slices', () => {
   });
 });
 
+describe('the Party Hat keeps your hair (I807)', () => {
+  it('shows every hairstyle under it but Tied hive', () => {
+    const catalog = JSON.parse(readFileSync(join(pub, 'assets/avatar/catalog.json'), 'utf8'));
+    const hidden = catalog.types.hair.map((h) => h.name).filter((n) => !catalog.hatHair.party_hat.includes(n));
+    assert.deepEqual(hidden.filter((n) => n !== 'none'), ['tiedHive']);
+  });
+});
+
 describe('game wiring', () => {
   it('game.js loads the default sheets and bakes custom looks', () => {
     const game = readFileSync(join(pub, 'game.js'), 'utf8');

@@ -434,6 +434,9 @@ function buildData({ only = null } = {}) {
       if (type === 'hat' && hatHair[name]) catalog.hatHair[name] = hatHair[name];
     }
   }
+  // I807 (ours, Austin 2026-12-28): Glitch hid all hair under a Party Hat. Its cone stands on top of the head, so every style
+  // shows but Tied hive, which is tall enough to swallow it (all 46 looked at under it).
+  catalog.hatHair.party_hat = catalog.types.hair.map((h) => h.name).filter((n) => n !== 'tiedHive');
   if (pending.size) throw new Error(`--only: not in the manifest: ${[...pending].join(', ')}`);
   const unused = [...ARTICLE_LABELS.keys()].filter((k) => !labelled.has(k));
   if (unused.length) throw new Error(`labels.mjs: not in the manifest: ${unused.join(', ')}`);

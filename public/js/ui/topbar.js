@@ -599,13 +599,17 @@ function popover(doc, btn, pop, { onOpen, clear = false } = {}) {
 /** The installed favor panel (installFavor), for renderTopBar: { sync() } or null. */
 let favorPanel = null;
 
+/** I789 (Austin 2026-12-28: "just change the color of the icon already there with some hover info"): what its Emblem did. */
+export const favorEmblemText = (row) => (row.spent ? `Emblem used to unlock ${row.skill}` : `Its Emblem unlocks ${row.skill}. Not used yet`);
+
 /** One row of the favor panel: the Giant, a meter, favor of what the next emblem needs, and the ready mark. */
 export function favorRowText(row) {
   const count = `${fmt(row.points)} / ${fmt(row.target)}`;
   return {
     count,
     mark: row.ready ? EMBLEM_READY : '',
-    label: `${row.name}: ${fmt(row.points)} of ${fmt(row.target)} favor${row.ready ? `. ${EMBLEM_READY}` : ''}${row.here ? '. The Giant of this street' : ''}`,
+    label: `${row.name}: ${fmt(row.points)} of ${fmt(row.target)} favor${row.ready ? `. ${EMBLEM_READY}` : ''}${row.here ? '. The Giant of this street' : ''}${row.skill ? `. ${favorEmblemText(row)}` : ''}`,
+    ...(row.skill ? { tip: favorEmblemText(row) } : {}),
   };
 }
 
@@ -651,15 +655,15 @@ function installFavor(doc, favor) {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const draw = () => {
     const rows = favor.rows() || [];
-    const key = rows.map((r) => `${r.id}:${r.points}/${r.target}${r.ready ? '!' : ''}${r.here ? '@' : ''}`).join(',');
+    const key = rows.map((r) => `${r.id}:${r.points}/${r.target}${r.ready ? '!' : ''}${r.here ? '@' : ''}${r.spent ? '*' : ''}`).join(',');
     if (pop.dataset.key === key) return;
     pop.dataset.key = key;
     pop.dataset.ready = String(rows.filter((r) => r.ready).length);
     pop.innerHTML = `<h3 class="hud-pop-title">Favor with the Giants</h3><ul class="favor-list">${rows.map((r) => {
       const t = favorRowText(r);
       // Report #258: each Giant finds its closest Shrine (FavorProgressUI.as 129: the button's tip).
-      const find = favor.find ? ` role="button" tabindex="0" title="${esc(`Find the closest Shrine to ${r.name}`)}"` : '';
-      return `<li class="favor-row" data-giant="${esc(r.id)}"${r.ready ? ' data-ready' : ''}${r.here ? ' data-here' : ''}${find} aria-label="${esc(t.label)}">`
+      const find = favor.find ? ` role="button" tabindex="0" title="${esc(`${t.tip ? `${t.tip}\n` : ''}Find the closest Shrine to ${r.name}`)}"` : t.tip ? ` title="${esc(t.tip)}"` : '';
+      return `<li class="favor-row" data-giant="${esc(r.id)}"${r.ready ? ' data-ready' : ''}${r.here ? ' data-here' : ''}${r.spent ? ' data-spent' : ''}${find} aria-label="${esc(t.label)}">`
         + `<img src="${esc(r.icon)}" alt="" width="18" height="24" />`
         + `<span class="favor-name">${esc(r.name)}</span>`
         + `<span class="favor-meter" aria-hidden="true"><i style="width: ${Math.round(r.share * 100)}%"></i></span>`

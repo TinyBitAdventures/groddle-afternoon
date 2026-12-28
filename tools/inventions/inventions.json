@@ -19245,6 +19245,38 @@
    "ruling": "Austin 2026-12-27 (Explainer dec-27-check-calls call 496): build the sort now.",
    "noCompare": "One more row in a menu; its icon is the item's own.",
    "rows": []
+  },
+  {
+   "id": "low-energy-by-pack",
+   "title": "Low energy said by the pack, with red edges when it is very low",
+   "kind": "UI",
+   "where": [
+    {
+     "file": "public/js/ui/low-energy.js",
+     "symbol": "lowEnergyState mountLowEnergy"
+    }
+   ],
+   "why": "Ideas I892 and I397: players croaked while sorting their bags. Glitch had only a line of chat a minute under 10%, which stays.",
+   "noCompare": "Words, a button and a tint, nothing drawn.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-28: marked \"build\" on the idea sheet.",
+   "rows": []
+  },
+  {
+   "id": "party-hat-hair",
+   "title": "The Party Hat keeps your hair",
+   "kind": "visual",
+   "where": [
+    {
+     "file": "tools/avatar-compositor/build.mjs",
+     "symbol": "hatHair.party_hat"
+    }
+   ],
+   "why": "Idea I807: Glitch hid all hair under a Party Hat. Its cone stands on the top of the head, so every style but Tied hive shows with it.",
+   "noCompare": "Which hair shows under Tiny Speck's own hat; no picture is new.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-28: marked \"build\" on the idea sheet.",
+   "rows": []
   }
  ]
 }

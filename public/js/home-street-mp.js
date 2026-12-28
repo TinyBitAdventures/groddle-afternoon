@@ -334,17 +334,22 @@ export function normalizePole(row, opts = {}) {
   // #2006 (ours): how far into the room it stands, as furniture does (home-decor.js PLAT_DEPTH); none on the walk line.
   if (room !== 'street' && POLE_BANDS.includes(row.band)) pole.band = row.band;
   if (room === 'tower') pole.floor = Math.max(0, Math.min(TOWER_SALE_FLOORS - 1, whole(row.floor)));
+  // I880 (Austin 2026-12-28): a house's upper floors too; nothing kept for the ground floor.
+  else if (room === 'house' && whole(row.floor) > 0) pole.floor = Math.min(HOUSE_POLE_FLOORS - 1, whole(row.floor));
   return pole;
 }
+
+/** Floors a house can have (homes-catalog.js MAX_FLOORS). */
+const HOUSE_POLE_FLOORS = 3;
 
 /** #2006: the lines off the walk line a pole may stand on indoors: against the wall, behind you, and in the foreground. */
 export const POLE_BANDS = Object.freeze(['bookshelf', 'chair', 'front']);
 /** Each one's order in the room: behind the furniture at the wall, among it, and in front of you. */
 export const POLE_BAND_Z = Object.freeze({ bookshelf: 11, chair: 15, front: 90 });
 
-/** The poles that stand in `room` ('street', 'house', or 'tower' with its floor). */
+/** The poles that stand in `room` ('street', or 'house' and 'tower' with a floor; none is the ground floor). */
 export function polesIn(poles, room, floor = 0) {
-  return poles.filter((p) => p.room === room && (room !== 'tower' || p.floor === floor));
+  return poles.filter((p) => p.room === room && (room === 'street' || (p.floor || 0) === (Number(floor) || 0)));
 }
 
 export function normalizeHomeStreetSlice(slice) {

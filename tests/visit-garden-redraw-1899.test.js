@@ -39,10 +39,10 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=fd296982');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=ef9ed099');
 const { normalizeCultivationState, createBackYardState } = await import('../public/js/home-cultivation.js?v=5c5a9d3a');
 const { clearPlot, createGarden, fertilizePlot, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } = await import('../public/js/garden.js?v=ca884f07');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=de531f35');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=9dc8a818');
 const { normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=fb80a561');
 const { addItem } = await import('../public/js/inventory.js?v=f2b875a0');
 

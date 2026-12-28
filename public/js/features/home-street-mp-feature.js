@@ -76,16 +76,16 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=bf14b889';
-import { addQuarterArm } from './quarter-feature.js?v=eb2b0b24';
+import { addQuarterArm } from './quarter-feature.js?v=54a9cc11';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=ac898876';
 import { towerMark } from '../apartment-tower-look.js?v=4c83c7d6';
 import { openNotePicker, openNoteView } from '../note-view.js?v=472c0aa4';
 import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=fb80a561';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=de531f35';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=9dc8a818';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=49bc28ae';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=05a12416';
-import { projectApi } from './street-jobs-feature.js?v=1d7309bb';
-import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=2c49b8d1';
+import { projectApi } from './street-jobs-feature.js?v=8c66b47c';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=6c869133';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -133,7 +133,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=3ed3eb99';
+} from '../home-street-mp.js?v=c4b1d5ac';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=6b274150';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -386,7 +386,7 @@ function createSession(engine, client) {
 
   // —— Where am I ——
 
-  /** 'visit' (someone's home), 'street' / 'house' / 'tower' (my own home street, my house's ground floor, a built Tower floor), or ''. */
+  /** 'visit' (someone's home), 'street' / 'house' / 'tower' (my own home street, my house's ground floor, a built Tower floor), 'upper' (another floor of my house: Note Poles only, I880), or ''. */
   function where() {
     // #851: an apartment (js/apartment.js), yours or a friend's, is a place of its own (Glitch's apt01,
     // template LCR13BOJ0PK1E46): none of the house's poles, sale hit boxes or piles are in it. A model home is one too.
@@ -403,6 +403,7 @@ function createSession(engine, client) {
     // 'house'), never "an interior that is not a Tower floor, an upper floor or the apartment": the
     // treehouse slipped through that list, and so would any home added after it.
     if (scene.room === 'interior' && scene.place === 'house') return 'house';
+    if (scene.room === 'interior' && scene.tower == null && Number(scene.houseFloor) > 0) return 'upper';
     // I422 (locations/tower.js is_home): a built floor of your own Tower has furniture sales and piles too.
     if (scene.room === 'interior' && !scene.construction && Number.isInteger(scene.tower) && scene.tower >= 0) return 'tower';
     return '';
@@ -412,6 +413,9 @@ function createSession(engine, client) {
     const sc = homesFeature._state?.()?.scene;
     return sc?.room === 'interior' && !sc.construction && Number.isInteger(sc.tower) && sc.tower >= 0 ? sc.tower : null;
   }
+
+  /** I880: the floor of my house I stand on over the ground one, or 0. */
+  const ownUpperFloor = () => (where() === 'upper' ? Number(homesFeature._state?.()?.scene?.houseFloor) || 0 : 0);
 
   function ownSaleRoom() {
     const w = where();
@@ -438,7 +442,8 @@ function createSession(engine, client) {
     const w = where();
     if (w === 'street' || w === 'house') return polesIn(slice.poles, w);
     if (w === 'tower') return polesIn(slice.poles, w, ownTowerFloor());
-    if (w !== 'visit' || !visit || (visit.room === 'tower' ? visit.construction : visit.floor)) return [];
+    if (w === 'upper') return polesIn(slice.poles, 'house', ownUpperFloor());
+    if (w !== 'visit' || !visit || (visit.room === 'tower' && visit.construction)) return [];
     const poles = (visit.data?.poles || []).map(normalizePole).filter(Boolean);
     return polesIn(poles, visit.room === 'interior' ? 'house' : visit.room, visit.floor);
   }
@@ -638,7 +643,7 @@ function createSession(engine, client) {
    */
   function polesPlaced() {
     const w = where();
-    if (w !== 'house' && w !== 'tower') return null;
+    if (w !== 'house' && w !== 'tower' && w !== 'upper') return null;
     return [...drawn.poles.values()].filter((e) => !e.target.sprite.destroyed && slice.poles.includes(e.pole)).map((e) => {
       const { pole, x0, y } = e;
       const row = { x: x0 + pole.rx, y: y + (pole.band ? PLAT_DEPTH[pole.band] : 0), ...(pole.cfg.flip ? { flip: true } : {}) };
@@ -675,7 +680,8 @@ function createSession(engine, client) {
     for (const pole of currentPoles()) {
       let x0;
       let y;
-      if (pole.room === 'tower') {
+      // A Tower's floors and a house's upper ones keep x from the room's own left end.
+      if (pole.room === 'tower' || pole.floor > 0) {
         x0 = 0;
         y = FLOOR_Y;
       } else if (w === 'visit') {
@@ -900,7 +906,7 @@ function createSession(engine, client) {
       own.loading = false;
     }
     const w = where();
-    if (w === 'street' || w === 'house' || w === 'tower') drawOwn();
+    if (w && w !== 'visit') drawOwn();
   }
 
   /**
@@ -1135,7 +1141,11 @@ function createSession(engine, client) {
       publish();
       return;
     }
-    if (visit.floor > 0) return;
+    if (visit.floor > 0) {
+      drawPoles(); // I880
+      publish();
+      return;
+    }
     for (const e of drawn.protos.values()) drop(e);
     drawn.protos = new Map();
     if (visit.room === 'street') {
@@ -1675,7 +1685,7 @@ function createSession(engine, client) {
   /** note_pole.js place: only at home (street, house, or a finished Tower floor); it stands where you are, looking as it did (#1861). `copy`: the pole picked in the pack. */
   function placePole(copy = null) {
     const w = where();
-    if (w !== 'street' && w !== 'house' && w !== 'tower') return notice(T.placeHome, 2600);
+    if (w !== 'street' && w !== 'house' && w !== 'tower' && w !== 'upper') return notice(T.placeHome, 2600);
     if (countItem(engine.inv, NOTE_POLE_CLASS) < 1) return false;
     if (slice.poles.length >= POLES_MAX) return notice('You have a lot of Note Poles out already.', 2600);
     const geo = ownGeometry();
@@ -1690,7 +1700,7 @@ function createSession(engine, client) {
     }
     removeItem(engine.inv, NOTE_POLE_CLASS, 1);
     engine.refreshPack?.();
-    slice.poles.push({ id: slice.nextPole, room: w, ...(w === 'tower' ? { floor: ownTowerFloor() } : {}), rx, cfg: poleConfig(look || {}), note: null });
+    slice.poles.push({ id: slice.nextPole, room: w === 'upper' ? 'house' : w, ...(w === 'tower' ? { floor: ownTowerFloor() } : w === 'upper' ? { floor: ownUpperFloor() } : {}), rx, cfg: poleConfig(look || {}), note: null });
     slice.nextPole += 1;
     engine.pushActivity?.('You put a Note Pole here.');
     saved('poles');
@@ -1936,7 +1946,7 @@ function createSession(engine, client) {
 
   savedSlice = null;
   const initWhere = where();
-  if (initWhere === 'street' || initWhere === 'house' || initWhere === 'tower') loadOwn({ force: true });
+  if (initWhere === 'street' || initWhere === 'house' || initWhere === 'tower' || initWhere === 'upper') loadOwn({ force: true });
 
   return {
     client,
@@ -2048,8 +2058,8 @@ function createSession(engine, client) {
       coverSales();
       const w = where();
       const st = homesFeature._state?.();
-      const key = w === 'visit' ? '' : `${w}:${w === 'tower' ? ownTowerFloor() : ''}:${engine.streetTsid}`;
-      if ((w === 'street' || w === 'house' || w === 'tower') && (st?.scene !== drawnScene || key !== lastSceneKey)) {
+      const key = w === 'visit' ? '' : `${w}:${w === 'tower' ? ownTowerFloor() : ownUpperFloor() || ''}:${engine.streetTsid}`;
+      if ((w === 'street' || w === 'house' || w === 'tower' || w === 'upper') && (st?.scene !== drawnScene || key !== lastSceneKey)) {
         lastSceneKey = key;
         drawnScene = st?.scene || null;
         drawOwn();
@@ -2292,7 +2302,7 @@ export const homeStreetMpFeature = {
     if (classTsid !== NOTE_POLE_CLASS || engine?.mode !== 'multiplayer' || countItem(engine.inv, NOTE_POLE_CLASS) < 1) return [];
     const s = ensure(engine);
     const w = s?.where();
-    const ok = w === 'street' || w === 'house' || w === 'tower';
+    const ok = w === 'street' || w === 'house' || w === 'tower' || w === 'upper';
     return [{ id: 'place_note_pole', label: T.placeVerb, tooltip: T.placeTip, enabled: ok, reason: ok ? '' : T.placeHome, primary: true }];
   },
 

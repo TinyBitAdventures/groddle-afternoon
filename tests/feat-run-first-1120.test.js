@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=2c07aaa5';
 import { createQuestState, assignQuest, completeQuest } from '../public/js/quests.js?v=c0e0ac72';
 import { acceptOffer, turnInQuest } from '../public/js/quest-offers.js?v=1f494e01';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=d65e2642';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=e35945b5';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 

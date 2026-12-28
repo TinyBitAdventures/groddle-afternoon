@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=50733375';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=90d5ab5b';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=85cd7309';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c82f2d87';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -545,7 +545,8 @@ import {
   canLearnSkill,
   listLearnedSkills,
 } from './js/skills.js?v=7a8bf854';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=cc7b2d72';
+import {
+  emblemUnlockSkillFor, skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=cc7b2d72';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=97e742bd';
 import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=ce03a9fa';
 import {
@@ -633,7 +634,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=9d38ca8e';
+} from './js/player-save.js?v=ff7ec5ae';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -1174,7 +1175,7 @@ import {
   EMBLEM_FIRST_REASON,
   EMBLEM_PACK_FULL_LINE,
   EMBLEM_PACK_FULL_MS,
-} from './js/shrines.js?v=a2ee75e6';
+} from './js/shrines.js?v=e2a9e8d6';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=cd18eefc';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=7904c077';
@@ -1321,9 +1322,10 @@ import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=1f6e5900';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=c3aee8c2';
 import { musicBusGain, musicPeak, musicRoom } from './js/music-scale.js?v=57ff56b0';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=24c82235';
+import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=e466a812';
 import { focusBack, focusWorld, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { bindPackKeys } from './js/ui/pack-keys.js?v=7b756018';
+import { mountLowEnergy } from './js/ui/low-energy.js?v=56f745d9';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
 import { installHiresFirstDraw, installHiresSprites, upgradeSource } from './js/sprite-hires.js?v=f55ef3b3';
@@ -1368,7 +1370,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=b745ddf9';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=24a3f6f8';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7ffe6596';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=a58d3041';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=76c270b4';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=0f81a3f0';
@@ -1409,7 +1411,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=bdaa5d9d';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=78a0e1c4';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -9785,6 +9787,13 @@ function updateHud() {
   // the favor star alone (js/shrines.js favorDisplayGiant).
   const favorGiant = favorGiantHere();
   const favorAny = Object.values(shrineState.favor || {}).some((points) => Number(points) > 0);
+  lowEnergy ||= mountLowEnergy({
+    root: document.getElementById('game-root'),
+    eat: () => openEatPicker(),
+    busy: lowEnergyBusy,
+    mark: (text) => setCanvasData('lowEnergy', text),
+  });
+  lowEnergy?.sync(pc.energy, energyCap());
   renderTopBar(document, {
     energy: [pc.energy, energyCap()],
     mood: [pc.mood, moodMax(pc)],
@@ -23879,6 +23888,15 @@ function physics(dt) {
  * Eat (usePackItem: Naraka's gate, fullness, food memory, quests); Esc or F again closes it.
  */
 const EAT_PICK_CLASS = 'eat-picker';
+/** I892, I397 (js/ui/low-energy.js): the warning by the pack and the red edges, mounted at the first HUD update. */
+let lowEnergy = null;
+/** No eating now, so no word of it: before the game starts, in Hell, decorating, in Camera Mode, or where the tutorial hides energy or the pack. */
+function lowEnergyBusy() {
+  const body = document.body.classList;
+  return !state.started || Boolean(features.query('homeEditMode', engine)) || app?.canvas?.dataset.cameraMode === '1'
+    || body.contains('nx-hide-energy') || body.contains('nx-hide-pack') || !features.metabolicGate('energy', 'gain', engine).ok;
+}
+
 function openEatPicker() {
   playerActed('eat');
   if (!state.started || currentAction || !player || player.destroyed) return false;
@@ -40338,6 +40356,12 @@ const shrineGoods = () => shrineStock(inv, shrineHomeGoods());
 
 const SHRINE_HOME_TOGGLE = (n) => `Include unused home furniture (${n})`;
 
+/** I789: a Giant's skill and whether its Emblem has unlocked it, for the favor panel. */
+function emblemSkillOf(giantId) {
+  const u = emblemUnlockSkillFor(giantId);
+  return u ? { skill: skillTitle(u.def), spent: achieveState.unlocked.includes(u.achievement) } : null;
+}
+
 function favorGiantHere() {
   return favorDisplayGiant(shrineState, currentStreet, {
     shrineHere: interactables.some((target) => String(target?.classId || '').startsWith('npc_shrine_')),
@@ -46669,7 +46693,7 @@ async function main() {
     // ZOOM KEYS SWITCH and BAG PACKING (Austin 2026-11-29): two more rows in the Menu's Settings group.
     zoomKeys: zoomKeys,
     bagPacking: bagPacking,
-    favor: { rows: () => favorPanelRows(shrineState, favorGiantHere()?.id || null), find: (giant) => findNearestShrine(giant) },
+    favor: { rows: () => favorPanelRows(shrineState, favorGiantHere()?.id || null, emblemSkillOf), find: (giant) => findNearestShrine(giant) },
     // G774 (#351): the currants open the vendor finder (features/vendor-finder-feature.js).
     currants: { rows: () => features.query('vendorFinderRows', engine) || [], find: (key) => features.query('vendorFinderFind', key, engine), ledger: { words: () => features.query('currantsLedgerRow', engine) || '', open: () => features.query('currantsLedgerToggle', engine), close: () => features.query('currantsLedgerClose', engine) } },
     onImagination: () => (modernUi() && imaginationHub ? imaginationHub.toggle() : document.getElementById('img-btn')?.click()),

@@ -3592,6 +3592,9 @@
   "public/js/ui/item-info-window.js": {
     "ours: #861) is a new item's card. #950 (Austin 12-03, ours): every new item's card keeps": "discovery-new-line-every-card"
   },
+  "public/js/ui/low-energy.js": {
+    "ours: where you are looking (ideas I892 and I397, ours; Austin 2026-12-28): two players croaked while": "low-energy-by-pack"
+  },
   "public/js/ui/map-icon-tips.js": {
     "ours: for a key, or -1 when the key is not one of ours": "not-an-invention"
   },
@@ -3850,6 +3853,7 @@
   },
   "tools/avatar-compositor/build.mjs": {
     "invented: // designed ones (`colourways`). Row G52: invented pairings, so": "avatar-reimagined-wardrobe",
+    "ours: // I807 (ours, Austin 2026-12-28): Glitch hid all hair under a": "party-hat-hair",
     "ours: // Ours (sit, lie, nap): no Glitch sheet to score": "sit-lie-pose-sheets",
     "ours: The pose sheets (ours) have no Glitch reference sheet to score": "sit-lie-pose-sheets",
     "ours: and list the new ones for 3x. The pose sheets (ours,": "sit-lie-pose-sheets",

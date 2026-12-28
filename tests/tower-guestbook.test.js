@@ -16,12 +16,12 @@ import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=53dee6d2';
 import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=0cc97751';
 import { furnitureSize } from '../public/js/home-decor.js?v=ced6eaac';
-import { normalizeHomeStreetSlice, normalizePole, polesIn } from '../public/js/home-street-mp.js?v=3ed3eb99';
+import { normalizeHomeStreetSlice, normalizePole, polesIn } from '../public/js/home-street-mp.js?v=c4b1d5ac';
 import { TOWER_GEO } from '../public/js/home-tower.js?v=05a12416';
 import { towerBookSpot } from '../public/js/tower-guestbook.js?v=c45e70df';
-import { giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=2c49b8d1';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=567b8086';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=de531f35';
+import { giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=6c869133';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=ae45896d';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9dc8a818';
 import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=d7fbbeaa';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=fb80a561';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -31,11 +31,11 @@ const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const HALF = GUEST_STAND.w / 2;
 
 describe('the pole rules', () => {
-  it('a Tower pole keeps its floor through a save; the others have none', () => {
+  it('a Tower pole and one upstairs keep their floor through a save (I880); the street has none', () => {
     const poles = [{ id: 1, room: 'street', rx: 1 }, { id: 2, room: 'house', rx: 2, floor: 3 }, { id: 3, room: 'tower', rx: 3, floor: 2 }, { id: 4, room: 'tower', rx: 4 }];
     const slice = normalizeHomeStreetSlice(JSON.parse(JSON.stringify(normalizeHomeStreetSlice({ poles }))));
-    assert.deepEqual(slice.poles.map((p) => [p.id, p.room, p.floor]), [[1, 'street', undefined], [2, 'house', undefined], [3, 'tower', 2], [4, 'tower', 0]]);
-    assert.deepEqual([polesIn(slice.poles, 'tower', 2), polesIn(slice.poles, 'tower', 0), polesIn(slice.poles, 'tower', 1), polesIn(slice.poles, 'house')].map((l) => l.map((p) => p.id)), [[3], [4], [], [2]]);
+    assert.deepEqual(slice.poles.map((p) => [p.id, p.room, p.floor]), [[1, 'street', undefined], [2, 'house', 2], [3, 'tower', 2], [4, 'tower', 0]]);
+    assert.deepEqual([polesIn(slice.poles, 'tower', 2), polesIn(slice.poles, 'tower', 0), polesIn(slice.poles, 'tower', 1), polesIn(slice.poles, 'house', 2), polesIn(slice.poles, 'house')].map((l) => l.map((p) => p.id)), [[3], [4], [], [2], []]);
     assert.equal(normalizePole({ id: 1, room: 'tower', rx: 0, floor: 99 }).floor, 8);
   });
 });
