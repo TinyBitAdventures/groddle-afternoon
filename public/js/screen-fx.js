@@ -1227,7 +1227,19 @@ async function streetTransition(el, opts) {
     else if (!listShownAt) listShownAt = now();
   };
   let built = false;
+  let polEarly = '';
   el.dataset.stHomeToEarly = '';
+  // The home card's Features: line, as it was last time (opts.early), from the fade-in too.
+  if (polLayout && typeof opts.early === 'function') {
+    Promise.resolve()
+      .then(opts.early)
+      .then((info) => {
+        if (built || !info?.features?.length) return;
+        setPolDetails(el, opts.pol, info.features);
+        polEarly = el.dataset.stPolFeatures || '';
+      })
+      .catch(() => {});
+  }
   // #478: Glitch's card had the list from the start (NetController.as 1388-1395).
   if (!polLayout && typeof opts.early === 'function') {
     Promise.resolve()
@@ -1254,6 +1266,12 @@ async function streetTransition(el, opts) {
     if (info && polLayout) {
       // LoadingLocationPOLView.setDetails: the box keeps its own words; Features: is the first street feature.
       setPolDetails(el, opts.pol, Array.isArray(info.features) ? info.features : []);
+      // A line that is new, or not what it was last time, stays up to be read (#478's hold); one seen before goes as fast as ever.
+      const line = el.dataset.stPolFeatures || '';
+      if (line && line !== polEarly) {
+        listText = line;
+        listShownAt = now();
+      }
     } else if (info) {
       applyDetails(info);
     }

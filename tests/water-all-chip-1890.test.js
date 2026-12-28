@@ -14,6 +14,14 @@ const PUB = join(import.meta.dirname, '../public');
 const game = readFileSync(join(PUB, 'game.js'), 'utf8');
 
 describe('#1890: the button over a bed\'s name', () => {
+  it('goes while you choose a thing or a food, and the chooser lies over the hover label too', () => {
+    const wanted = game.slice(game.indexOf('function waterAllChipWanted('), game.indexOf('function syncWaterAllChip('));
+    assert.match(wanted, /enterChooser\?\.isOpen\(\) \|\| isFeedPickerOpen\(\)/);
+    const css = readFileSync(join(PUB, 'style.css'), 'utf8');
+    assert.match(css, /\n\.enter-chooser \{\s*z-index: var\(--z-overlay\);/);
+    assert.match(css, /--z-world-tip: calc\(var\(--z-overlay\) - 1\)/);
+  });
+
   const size = { w: 116, h: 34 };
   const room = { w: 1528, top: 52, left: 8, right: 316 };
   it('centred over the name, clear of the Social drawer, the top bar and the street map', () => {

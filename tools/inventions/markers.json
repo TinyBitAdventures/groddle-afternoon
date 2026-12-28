@@ -3233,6 +3233,9 @@
     "not-source: vog_text, url, epic_id, game_day). Goals are not in GSJS:": "ours-solo-feats",
     "remake-own: * solo adaptation. A game week is the remake's own calendar": "ours-solo-feats"
   },
+  "public/js/sound-board.js": {
+    "ours: * and began again. OURS: a run of super harvests lets the first finish": "rainbow-sounds-once"
+  },
   "public/js/sound-groups.js": {
     "ours: windows, award cards, the Daily Game Card). Ours: Glitch": "sound-buttons-and-fanfares"
   },

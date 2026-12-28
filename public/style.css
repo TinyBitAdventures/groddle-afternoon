@@ -2282,9 +2282,10 @@ footer a { color: inherit; }
 }
 
 /* G217: the Enter chooser sits over the local chat dock (z 26), which covered
-   its hint line on a 390 px phone; the shade dims the dock while you choose. */
+   its hint line on a 390 px phone; the shade dims the dock while you choose.
+   And over the world's hover label and the Water all button (--z-world-tip), which drew across its title. */
 .enter-chooser {
-  z-index: calc(var(--z-hud) + 15);
+  z-index: var(--z-overlay);
 }
 
 .feed-picker-card {

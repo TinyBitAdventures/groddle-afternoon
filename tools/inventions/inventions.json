@@ -19297,6 +19297,22 @@
    "status": "kept",
    "ruling": "Austin 2026-12-28: marked \"build\" on the idea sheet.",
    "rows": []
+  },
+  {
+   "id": "rainbow-sounds-once",
+   "title": "A rainbow's sound plays once and the next ones stay quiet until it ends",
+   "kind": "behaviour",
+   "where": [
+    {
+     "file": "public/js/sound-board.js",
+     "symbol": "ONE_AT_A_TIME"
+    }
+   ],
+   "why": "Idea I816: a run of super harvests was too loud. Glitch never let the sound overlap itself either (is_exclusive, players/player.js 3038-3065), but each new one cut the last off and began again (SoundManager.as 238-251). The rainbow picture still shows every time.",
+   "noCompare": "A sound rule; nothing to see.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-28: yes to fixing it, as the idea's card had it (play it once, the next few silent until it ends).",
+   "rows": []
   }
  ]
 }

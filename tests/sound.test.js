@@ -388,6 +388,36 @@ describe('sound board', () => {
     loop.stop();
   });
 
+  test('a rainbow\'s sound never plays over itself, warm or cold; other sounds still may (idea I816)', async () => {
+    const h = host();
+    let clock = 0;
+    const played = [];
+    const make = () => createSoundBoard({
+      getContext: () => h.ctx,
+      getDestination: () => h.ctx.createGain(),
+      now: () => (clock += 40),
+      onPlayed: (last) => played.push(last),
+      fetchImpl: async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }),
+    });
+    const board = make();
+    await board.preload(['RAINBOW_SUPERHARVEST', 'PET_PIGGY']);
+    const first = board.play('RAINBOW_SUPERHARVEST');
+    assert.equal(first.kind, 'file');
+    assert.equal(board.play('RAINBOW_SUPERHARVEST'), null, 'the second super harvest is quiet');
+    assert.ok(board.play('PET_PIGGY') && board.play('PET_PIGGY'), 'petting two Piggies is two sounds');
+    first.stop();
+    assert.equal(board.play('RAINBOW_SUPERHARVEST').kind, 'file', 'heard again once the first is over');
+    board.stopAll();
+    // Two that wait on the same file start one copy.
+    played.length = 0;
+    const cold = make();
+    cold.play('RAINBOW_SUPERHARVEST');
+    cold.play('RAINBOW_SUPERHARVEST');
+    await new Promise((r) => setTimeout(r, 20));
+    assert.deepEqual(played, ['RAINBOW_SUPERHARVEST:file']);
+    cold.stopAll();
+  });
+
   test('a key with a gain of its own plays its file that much louder, on top of the caller\'s volume', async () => {
     const h = host();
     const gains = [];

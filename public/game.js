@@ -4123,7 +4123,7 @@ function waterAllChipWanted(now) {
     waterAllPointed = bed || waterAllPointed;
     waterAllPointedAt = now;
   } else if (now - waterAllPointedAt > WATER_ALL_CHIP_KEEP_MS) waterAllPointed = null;
-  if (PROMPT_OFF || !player || !state.started || menuTarget || streetMoving() || hasTouchControls(window) || panelOnScreen()
+  if (PROMPT_OFF || !player || !state.started || menuTarget || enterChooser?.isOpen() || isFeedPickerOpen() || streetMoving() || hasTouchControls(window) || panelOnScreen()
     || features.query('homeEditMode', engine)) return null;
   for (const target of [waterAllPointed, gardenBedAtHand()]) {
     const at = target?.sprite && !target.sprite.destroyed && gardens.includes(target) ? waterAllOf(target) : null;
@@ -14396,7 +14396,9 @@ function runVerbFinish(target, verbId) {
     if (result.animalChanged && target.state) {
       target.subtitle = animalStatusLabel(target.classId, target.state);
     }
-    playSound(soundForVerb(target.classId, verbId, result), { volume: 0.7, jitter: 0.06 });
+    // An animal's super harvest has the rainbow's own sound (showSuperHarvestFx): as loud as a plant's, and at its own pitch.
+    const verbSound = soundForVerb(target.classId, verbId, result);
+    playSound(verbSound, verbSound === 'RAINBOW_SUPERHARVEST' ? { volume: 0.5 } : { volume: 0.7, jitter: 0.06 });
 
     // Refresh trant subtitle after tend/harvest
     if (TRANT_META[target.classId] && target.state) {
@@ -33494,13 +33496,16 @@ function homeLoadingCard(pol) {
   const tower = pol.type === 'tower';
   // Each further home counts its own visits (features/homes-feature.js homeVisitPlace), never the house's.
   const place = pol.type === 'interior' ? features.query('homeVisitPlace', engine) : null;
-  if (place) return { ...pol, visit: countHomeVisit(engine.streetSlot(STREET_VISITS_SLOT, place.key), { shared: place.usedFirst ? engine.streetSlot(STREET_VISITS_SLOT, HOME_INTERIOR_TSID).visits : 0 }), ownerImg: ownerPortraitUrl };
+  if (place) return { ...pol, homeKey: place.key, visit: countHomeVisit(engine.streetSlot(STREET_VISITS_SLOT, place.key), { shared: place.usedFirst ? engine.streetSlot(STREET_VISITS_SLOT, HOME_INTERIOR_TSID).visits : 0 }), ownerImg: ownerPortraitUrl };
   const slot = engine.streetSlot(tower ? `${STREET_VISITS_SLOT}:tower` : STREET_VISITS_SLOT, pol.type === 'exterior' ? HOME_STREET_TSID : HOME_INTERIOR_TSID);
   const known = Math.max(0, Number(pol.knownVisits ?? (pol.type === 'exterior' ? homeState.visits - 1 : tower ? 0 : features.query('houseVisits'))) || 0);
   const visit = streetLoadingVisit(slot, { knownVisits: known });
   recordStreetEntry(slot, Date.now(), known);
-  return { ...pol, visit, ownerImg: ownerPortraitUrl };
+  return { ...pol, homeKey: pol.type, visit, ownerImg: ownerPortraitUrl };
 }
+
+/** Each home place's Features: list as its card last had it, for the card's early line (homeToSeen is the streets'). */
+const homeFeaturesSeen = new Map();
 
 async function showLocationTransition({
   fromLabel = '',
@@ -33521,7 +33526,12 @@ async function showLocationTransition({
     toHub,
     pol: card,
     // G270: targets still loading their art (patches-feature) count too, as location.js counts items.
-    details: card ? () => loadingCardDetails({ targets: [...interactables, ...features.collect('pendingTargets', engine)], quoinTypes: quoins.map((q) => q.typeId), visit: card.visit }) : undefined,
+    early: card ? () => ({ features: homeFeaturesSeen.get(card.homeKey) || [] }) : undefined,
+    details: card ? () => {
+      const info = loadingCardDetails({ targets: [...interactables, ...features.collect('pendingTargets', engine)], quoinTypes: quoins.map((q) => q.typeId), visit: card.visit });
+      homeFeaturesSeen.set(card.homeKey, info.features);
+      return info;
+    } : undefined,
     onMid: async () => {
       result = await load?.();
     },

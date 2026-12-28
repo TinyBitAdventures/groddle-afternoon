@@ -25,6 +25,16 @@ const LATE_FILE_MS = 350;
 const VOICE_LATE_MS = 6000;
 const MIN_REPEAT_MS = 35;
 const MAX_VOICES = 14;
+/**
+ * The rainbows' sounds never play over themselves (idea I816). Glitch sent each one as is_exclusive (players/player.js
+ * 3038-3065, inc_announcements.js 6-14) and its SoundManager.as 238-251 kept one copy: a new one cut the old one off
+ * and began again. OURS: a run of super harvests lets the first finish and the others stay quiet, since the sound is
+ * almost five seconds long and a restart at every harvest is what players found too much.
+ */
+export const ONE_AT_A_TIME = Object.freeze(new Set([
+  'RAINBOW_100COINSTODAY', 'RAINBOW_GOODJOB', 'RAINBOW_MAXRELAX', 'RAINBOW_RANDOMKINDNESS', 'RAINBOW_SPINDOCTOR',
+  'RAINBOW_SUPERHARVEST', 'RAINBOW_WINNER', 'RAINBOW_YOUDIDIT', 'RAINBOW_SECRETSPOT',
+]));
 
 /**
  * Resolve a key (or legacy id) to what would play.
@@ -137,7 +147,15 @@ export function createSoundBoard(host) {
     };
   }
 
+  /** ONE_AT_A_TIME: a copy of this sound is still to be heard. Asked again as it starts, since two can wait on one file. */
+  function alreadyOn(key) {
+    if (!ONE_AT_A_TIME.has(key)) return false;
+    for (const v of voices) if (v.key === key) return true;
+    return false;
+  }
+
   function playBuffer(resolved, buffer, opts) {
+    if (alreadyOn(resolved.key)) return null;
     const ctx = host.getContext();
     const gain = voiceGain(ctx, resolved.key, opts.volume ?? 0.8, resolved.gainDb);
     if (!gain) return null;
@@ -168,7 +186,7 @@ export function createSoundBoard(host) {
 
   function playRecipe(resolved, opts) {
     const ctx = host.getContext();
-    if (!resolved.recipe) return null;
+    if (!resolved.recipe || alreadyOn(resolved.key)) return null;
     const gain = voiceGain(ctx, resolved.key, 1);
     if (!gain) return null;
     const seconds = playSynthRecipe(ctx, gain, resolved.recipe, {
@@ -201,6 +219,7 @@ export function createSoundBoard(host) {
     }
     const t = now();
     if (!opts.allowMultiple && lastPlayed.has(resolved.key) && t - lastPlayed.get(resolved.key) < MIN_REPEAT_MS) return null;
+    if (alreadyOn(resolved.key)) return null;
     if (voices.size >= MAX_VOICES) {
       stats.skipped += 1;
       return null;

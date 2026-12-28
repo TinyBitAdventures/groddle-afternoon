@@ -45,6 +45,7 @@ const INTERIORS = {
   GCR18H2DTFS17FB: ['POL template', 0], // SM Apartment 01
   GDOOSA8V29J24I3: ['The forgotten floor', 0],
   GDOC74759ST2IG1: ['Autumn Lodge', 7],
+  GNV1T7PCUM53T25: ['Institute of Ocular Testing', 0], // Glitchmas snow fell inside it (2026-12-28)
 };
 
 /** Outdoor streets beside them that must keep their archived population. */

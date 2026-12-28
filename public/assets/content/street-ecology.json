@@ -14619,7 +14619,8 @@
       "label": "Institute of Ocular Testing",
       "sourceTsid": "LNV1T7PCUM53T25",
       "counts": {},
-      "exact": true,
+      "interior": true,
+      "interiorWhy": "Institute of Ocular Testing: one lit room between walls (bldg_int_bhall, bldg_int_apt and pol_int_alakol art) with subway and Abbasid pieces mixed in, reached in the Vision Quest and by the Weird Door",
       "quoins": 0
     },
     "GNV37JHLS1I2BF2": {

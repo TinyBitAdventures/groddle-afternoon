@@ -90,6 +90,7 @@ export const INTERIOR_ART_SETS = Object.freeze({
 export const INTERIOR_STREETS = Object.freeze({
   GDOOSA8V29J24I3: 'The forgotten floor: an apartment hall (apartment_hall_wall, sign_apartment_groddle, bldg_int_apt art) reached only by teleporter; archived items are notes, a cherry, cubimals and teleporters',
   GDOC74759ST2IG1: 'Autumn Lodge: inside a hollow log (layers "log top", "log back", "log bottom"; 97 apartment_hall_floor pieces); its two spawners hold the two archived Fried Eggs, not animals',
+  GNV1T7PCUM53T25: 'Institute of Ocular Testing: one lit room between walls (bldg_int_bhall, bldg_int_apt and pol_int_alakol art) with subway and Abbasid pieces mixed in, reached in the Vision Quest and by the Weird Door',
 });
 
 function isInteriorArtSet(swf) {
