@@ -4823,7 +4823,12 @@ function publishHouse(engine) {
  * Table, a Fish Tank, a Disco Ball, a Cyanosphere LCD, a Spaceship Cabinet and a plain Fireplace. Add
  * &furnanimreduced=1 for reduced motion. `groddleFurnitureAnim()` (and canvas data furnAnim) says
  * what plays: pieces, playing, sheets held, loads, frees and each piece's frame.
+ * &homeanimdemo=fireegg: the Testers' Lab's Fire Egg on a wall shelf, every lamp off (&timedemo=night shows its light).
  */
+const FIRE_EGG_DEMO = Object.freeze([
+  ['furniture_shelf', '99', 890, 440],
+  ['furniture_roomdeco', '9324', 890, 420],
+]);
 export const ANIM_DEMO = Object.freeze([
   ['furniture_tablelamp', '188'],
   ['furniture_floorlamp', '355'],
@@ -4898,14 +4903,25 @@ function furnishAnimDemo(engine) {
   const reduced = engine.param?.('furnanimreduced');
   if (reduced != null) setFurnitureAnimReducedMotion(reduced === '1');
   globalThis.groddleFurnitureAnim = furnitureAnimState;
+  const egg = engine.param?.('homeanimdemo') === 'fireegg';
+  if (egg) {
+    // The wall clear behind the shelf, and nothing else alight.
+    decor.placed = decor.placed.filter((row) => row.slot !== 'wall' && row.slot !== 'ceiling');
+    setRoomLights(decor.placed, false);
+  }
   if (!decor.placed.some((row) => FURNITURE_ANIM[`${row.classTsid}/${row.upgradeId}`])) {
-    for (const [classTsid, upgradeId, x, y] of ANIM_DEMO) {
+    for (const [classTsid, upgradeId, x, y] of egg ? FIRE_EGG_DEMO : ANIM_DEMO) {
       let row = x == null ? decor.placed.find((r) => r.classTsid === classTsid && !r.upgradeId) : null;
       if (!row) {
         decor.storage[classTsid] = (decor.storage[classTsid] || 0) + 1;
         row = placeFurniture(decor, engine.inv, classTsid, y == null ? { x } : { x, y }, { from: 'storage' }).item;
       }
       if (row) row.upgradeId = upgradeId;
+      if (egg && row && classTsid !== 'furniture_shelf') {
+        const shelf = decor.placed.find((r) => r.classTsid === 'furniture_shelf' && r.upgradeId === '99');
+        Object.assign(row, { on: shelf.id, x: shelf.x + 3, y: shelf.y - 18 });
+        delete row.plat;
+      }
       // #1173: the plain Fireplace's hearth flickers only while its fire is lit.
       if (row && isFireplace(row)) setFireplaceLit(row, true);
     }

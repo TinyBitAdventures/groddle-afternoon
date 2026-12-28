@@ -103,12 +103,12 @@ const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-ar
 const { drawArrangeGuides } = await import('../public/js/home-arrange-ui.js?v=8d82e666');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=650cadb0');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=4ded635c');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=df26c8e7');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=856e9685');
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=62cbe12b');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=8f67c07e');
-const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=b55d724b');
-const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=69fb865b');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=da2ebea8');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=29541ece');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=9c6d6364');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=81054ea2');
+const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=4bdfd568');
+const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=b5d95f2f');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';

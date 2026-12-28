@@ -2883,9 +2883,14 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7814,
+  "commits": 7815,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "new",
+    "text": "A Repair window for every worn tool, and four fixes for homes and Snaps"
+   },
    {
     "date": "2026-12-28",
     "kind": "improve",
@@ -3000,11 +3005,6 @@
     "date": "2026-12-27",
     "kind": "improve",
     "text": "Marylpole Mount Quarter's two blocks have signs to each other"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "new",
-    "text": "After a teleport, the route card offers a nearer vendor or Shrine"
    }
   ]
  },

@@ -6,12 +6,16 @@
  * Prices are styleCurrants: a style's credits_cost at CURRANTS_PER_CREDIT (G358, lane FURNSELL).
  */
 import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=5a0ec4c0';
-import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
+import { FURNITURE_ANIM as SWF_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
+import { FURNITURE_ANIM_MADE } from '../../public/js/furniture-anim-made.js?v=f0681c48';
 import { MADE_CASE, TROPHY_CASE_CLASSES } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { OLD_CABINET_CLASSES } from '../../public/js/cabinet-styles.js?v=48f7c71c';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+/** Every style that moves: Tiny Speck's loops, and ours for a style they left still. */
+const FURNITURE_ANIM = { ...FURNITURE_ANIM_MADE, ...SWF_ANIM };
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
 

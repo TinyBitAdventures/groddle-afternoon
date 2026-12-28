@@ -20,7 +20,7 @@ import {
   pourConfirmText,
 } from '../public/js/wine-pour.js?v=6daa23a7';
 import { homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=1cd9e699';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=df26c8e7';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=da2ebea8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');
