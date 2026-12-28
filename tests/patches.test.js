@@ -22,9 +22,9 @@ import {
   soilSpawnClasses,
   tickPlot,
   archivedSeedlingTrant,
-} from '../public/js/patches.js?v=88f4bda8';
-import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=53dee6d2';
-import { harvestWoodTree, noteWoodCare } from '../public/js/woodcutting.js?v=3c4cb5b5';
+} from '../public/js/patches.js?v=2d832f1a';
+import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=7a614886';
+import { harvestWoodTree, noteWoodCare } from '../public/js/woodcutting.js?v=3cac0f0b';
 
 const seq = (...values) => {
   let i = 0;
@@ -365,8 +365,8 @@ describe('persistence and presentation', () => {
 
 describe('soil badge counters reach their group_sum badges', async () => {
   const { readFile } = await import('node:fs/promises');
-  const { setContentCatalogs } = await import('../public/js/content-catalogs.js?v=2c07aaa5');
-  const { applyAchievementProgress, createAchievementState } = await import('../public/js/achievements.js?v=edc030fb');
+  const { setContentCatalogs } = await import('../public/js/content-catalogs.js?v=11094ba6');
+  const { applyAchievementProgress, createAchievementState } = await import('../public/js/achievements.js?v=7630aef5');
   const achievements = JSON.parse(await readFile(new URL('../public/assets/content/achievements.json', import.meta.url), 'utf8'));
 
   it('VERB:tend:patch counts toward Mulcher and VERB:plant:patch toward Whiz-Bang Plantifier', () => {

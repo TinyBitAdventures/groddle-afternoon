@@ -14,12 +14,12 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=2c07aaa5';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
 import { HERB_SEEDS } from '../public/js/item-transforms.js?v=70f9f909';
-import { FEATURES } from '../public/js/features/index.js?v=85cd7309';
+import { FEATURES } from '../public/js/features/index.js?v=6ca2ec92';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { sortPackRows } from '../public/js/pack-verb-order.js?v=69f9afe8';
-import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=c875a6fa';
+import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=7f8eb76a';
 import { packRows } from './pack-rows-harness.js';
 
 const ROOT = join(import.meta.dirname, '..');

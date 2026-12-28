@@ -25,15 +25,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=2c07aaa5';
-import { createQuestState } from '../public/js/quests.js?v=c0e0ac72';
-import { COUNTER_ROUTES, acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=1f494e01';
-import { applyBuff, createBuffState } from '../public/js/buffs.js?v=3af417af';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=11094ba6';
+import { createQuestState } from '../public/js/quests.js?v=e2ee7d25';
+import { COUNTER_ROUTES, acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=b82cfbb6';
+import { applyBuff, createBuffState } from '../public/js/buffs.js?v=1773a955';
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=161df41b';
 import { FEAT_BY_ID, UNWIRED_FEATS, WIRED_FEATS, featsInEpic } from '../public/js/solo-feats.js?v=8c2989d0';
 import { MP_ACTS, MP_ORDER, MP_PACE, mpGoals, reportFor } from '../public/js/feats-mp.js?v=ef62e147';
 import { featTable } from '../tools/build-realtime-feats.mjs';
-import { endComedian } from '../public/js/features/funpickle-feature.js?v=6c078ef4';
+import { endComedian } from '../public/js/features/funpickle-feature.js?v=2386b416';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

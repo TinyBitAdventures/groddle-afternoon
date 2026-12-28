@@ -21,13 +21,13 @@
 
 import { ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { listAnimalFeedOptions } from '../animals.js?v=5527d2b8';
-import { isBagClass } from '../pack-slots.js?v=1e02af52';
+import { listAnimalFeedOptions } from '../animals.js?v=43820167';
+import { isBagClass } from '../pack-slots.js?v=72edcf38';
 import { dropFor, dropTip } from '../world-drop.js?v=97e65ea4';
-import { canUseTool } from '../tools.js?v=53dee6d2';
+import { canUseTool } from '../tools.js?v=7a614886';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
 import { registerDropTarget } from '../drop-targets.js?v=ce058a0e';
-import { draggedStack, markDragged } from '../drag-stack.js?v=120c98fd';
+import { draggedStack, markDragged } from '../drag-stack.js?v=2ba2a9c6';
 
 export const WORLD_DROP_FEATURE_ID = 'world-drop';
 

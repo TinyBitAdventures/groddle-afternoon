@@ -19,14 +19,14 @@ import {
   snoConeMelted,
   snoConeVerbLine,
 } from '../public/js/sno-cones.js?v=926481c9';
-import { BEMOAN_VERB, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=ca5a1a83';
+import { BEMOAN_VERB, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=65a89191';
 import {
   applyAchievementProgress,
   createAchievementState,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=edc030fb';
+} from '../public/js/achievements.js?v=7630aef5';
 import { getGameDayKey } from '../public/js/game-day.js?v=6a011ead';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=2c07aaa5';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '../glitch-GameServerJS/items');

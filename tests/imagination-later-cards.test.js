@@ -23,7 +23,7 @@ import {
   taskLimitMultiplier,
 } from '../public/js/imagination-effects.js?v=97efb054';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=53dee6d2';
+import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=7a614886';
 import {
   DEFAULT_TASK_LIMIT,
   RECIPE_CATALOG,
@@ -32,7 +32,7 @@ import {
   loadRecipeCatalogFromFile,
   makingSkillAdjustments,
   recipeTaskLimit,
-} from '../public/js/making.js?v=eb19ce38';
+} from '../public/js/making.js?v=3c09c9d5';
 import {
   assemblyCheck,
   assemblyEnergy,
@@ -43,7 +43,7 @@ import {
   finishMachineWork,
   startAssembly,
   startDisassembly,
-} from '../public/js/machines.js?v=c2924a06';
+} from '../public/js/machines.js?v=f2210d2d';
 import {
   finishMeditation,
   levitationMinEnergy,
@@ -54,12 +54,12 @@ import {
 } from '../public/js/meditation.js?v=760e6c36';
 import { skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { strikeDamageFor } from '../public/js/rook-attack.js?v=c522e5ba';
-import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v=4c852b35';
+import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v=779ffa44';
 import { ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
 import { runTransform, shuckDetails } from '../public/js/item-transforms.js?v=70f9f909';
-import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=0309b513';
+import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=86203361';
 import { soundForMakingTool } from '../public/js/sound-moments.js?v=b83975f8';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=91db0492';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=a7ad7d64';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const seq = (...values) => {

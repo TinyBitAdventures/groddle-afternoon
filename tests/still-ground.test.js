@@ -12,11 +12,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { copyForVerb, copyTags, createToolConditionState, keepsOwnStack, setCopyTag } from '../public/js/tools.js?v=53dee6d2';
-import { STILL, STILL_TEXT, createStillState, distillInStill, stillCollectCheck, stillDistillCheck } from '../public/js/machines.js?v=c2924a06';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=91db0492';
-import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=9278b120';
-import { shareReason } from '../public/js/drops-mp.js?v=3787af00';
+import { copyForVerb, copyTags, createToolConditionState, keepsOwnStack, setCopyTag } from '../public/js/tools.js?v=7a614886';
+import { STILL, STILL_TEXT, createStillState, distillInStill, stillCollectCheck, stillDistillCheck } from '../public/js/machines.js?v=f2210d2d';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=a7ad7d64';
+import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=a9c6024b';
+import { shareReason } from '../public/js/drops-mp.js?v=2f80dd9e';
 import { dropFor } from '../public/js/world-drop.js?v=97e65ea4';
 import { STILL_ART, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../public/js/still-art.js?v=2eeb65ff';
 

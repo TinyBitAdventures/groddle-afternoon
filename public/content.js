@@ -17,7 +17,7 @@ import {
 import {
   quoteTrantCare,
   performTrantCare,
-} from './js/trant-care.js?v=dbefd0a9';
+} from './js/trant-care.js?v=bd4439a9';
 import {
   listPlantableSeeds,
   plantSeedChoices,
@@ -40,8 +40,8 @@ import {
   GARDEN_FERTILIZE_MS,
   fertilizeCheck,
   fertilizePlot,
-} from './js/garden.js?v=ca884f07';
-import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=53dee6d2';
+} from './js/garden.js?v=77cc715d';
+import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=7a614886';
 import { miningGemHint } from './js/gem-hints.js?v=01a8d317';
 import {
   ROCK_CATALOG,
@@ -55,20 +55,20 @@ import {
   noPickLine,
   rockStatusLabel,
   ensureMiningItems,
-} from './js/mining.js?v=4c852b35';
+} from './js/mining.js?v=779ffa44';
 import { takeToolChoice } from './js/tool-choice.js?v=e0dcb60e';
 import {
   ANIMAL_CLASS_IDS,
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=5527d2b8';
+} from './js/animals.js?v=43820167';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
-} from './js/animal-kinship.js?v=cabd1c3c';
+} from './js/animal-kinship.js?v=e1a7439d';
 import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=9dea88c2';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
@@ -76,8 +76,8 @@ import {
   quoteWoodTreeHarvest,
   harvestWoodTree,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=3c4cb5b5';
-import { findWorkingRookTool } from './js/rook-woods.js?v=48baa314';
+} from './js/woodcutting.js?v=3cac0f0b';
+import { findWorkingRookTool } from './js/rook-woods.js?v=644c1f49';
 import {
   HERDKEEPING,
   INCUBATION,
@@ -93,7 +93,7 @@ import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';
 import { levelInfoForXp } from './js/progression.js?v=03407362';
 import { getGameDayKey } from './js/game-day.js?v=6a011ead';
-import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=1e02af52';
+import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=72edcf38';
 import { hasPouch } from './js/elemental-pouch.js?v=7634f49a';
 import { ITEM_CATALOG, countItem } from './js/inventory.js?v=f2b875a0';
 import { slugsFromEffects } from './js/speech-slugs.js?v=2fb98575';

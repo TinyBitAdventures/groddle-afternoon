@@ -107,7 +107,7 @@
 
 import { itemCount, itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=caddcff1';
+import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=3fb869db';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import {
   BAG_DEFS,
@@ -152,16 +152,17 @@ import {
   vendorRockAllowance,
   ringPutOn,
   ringTakeOut,
-} from '../pack-slots.js?v=1e02af52';
-import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=53dee6d2';
+} from '../pack-slots.js?v=72edcf38';
+import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=7a614886';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=7b298e6d';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
+import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptReason, normalizeKept, pruneKept, setKeeper } from '../kept-items.js?v=2c76e80b';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=3b8650fe';
+import { openListDialog } from '../ui/storage-windows.js?v=19f4923a';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
@@ -187,7 +188,7 @@ export const BAG_DEMO_FILL = Object.freeze([
 ]);
 export const BAG_DEMO_DROP = Object.freeze({ classTsid: 'plum', count: 5, dx: 70 });
 
-const fresh = () => ({ v: 1, prefs: normalizePrefs(null), rock: {}, open: '', migrated: false, starter: '' });
+const fresh = () => ({ v: 1, prefs: normalizePrefs(null), rock: {}, open: '', migrated: false, starter: '', kept: normalizeKept(null) });
 let slice = fresh();
 let lastLayout = null;
 /** The stack the open menu is about ({ cls, container, index }: its place in the arrangement), or null. */
@@ -266,7 +267,7 @@ let starterAsked = false;
 function opts() {
   // #1045: no labels copy (layoutPack reads a label from the catalog itself, the same words) and the
   // catalog's order is one kept list: the pack lays itself out on every HUD beat.
-  return { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, lastFirst: hasCopies, order: itemCatalogClasses(), sortitude: hasCard(engineRef, SORT_CARDS.sortitude), packing: bagPacking.get(), ring: keyRingPack(engineRef), bagsLeave: leavingNow().filter((m) => !m.drop).map((m) => m.key), bagsWait: leaving.filter((m) => m.drop).map((m) => m.key) };
+  return { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, lastFirst: hasCopies, order: itemCatalogClasses(), sortitude: hasCard(engineRef, SORT_CARDS.sortitude), packing: bagPacking.get(), ring: keyRingPack(engineRef), bagsLeave: leavingNow().filter((m) => !m.drop).map((m) => m.key), bagsWait: leaving.filter((m) => m.drop).map((m) => m.key), keptBags: Object.keys(slice.kept.bags) };
 }
 
 /**
@@ -281,6 +282,20 @@ bagPacking.onChange((mode, why) => {
   engine.setData?.('packPacking', mode);
   engine.save?.();
   engine.updateHud?.();
+});
+
+/** Keep this (js/kept-items.js): the row on every item's and bag's menu, a switch that leaves the menu open. */
+export const KEEP_VERB = 'bags_keep';
+const keepVerb = (on, bag) => ({ id: KEEP_VERB, label: bag ? KEPT_TEXT.bag : KEPT_TEXT.keep, enabled: true, reason: '', on, sortTail: true, tooltip: bag ? (on ? KEPT_TEXT.tipBagOn : KEPT_TEXT.tipBagOff) : on ? KEPT_TEXT.tipOn : KEPT_TEXT.tipOff });
+const anyKept = () => slice.kept.cls.length > 0 || Object.keys(slice.kept.bags).length > 0;
+setKeeper({
+  why: (cls, what) => (anyKept() && engineRef?.inv ? keptReason(slice.kept, layoutPack(engineRef.inv, slice.prefs, opts()), engineRef.inv, cls, { ...what, hasCopies }) : ''),
+  free: (cls, what) => (anyKept() && engineRef?.inv ? keptFree(slice.kept, layoutPack(engineRef.inv, slice.prefs, opts()), engineRef.inv, cls, { ...what, hasCopies }) : Infinity),
+  gives: (inv, copies) => {
+    if (!anyKept()) return inv;
+    const layout = layoutPack(inv, slice.prefs, opts());
+    return Object.fromEntries(Object.keys(inv).map((cls) => [cls, keptFree(slice.kept, layout, inv, cls, { copy: copies[cls] ?? null, hasCopies })]));
+  },
 });
 
 function nameOf(cls, n) {
@@ -761,6 +776,7 @@ function reconcileNow(engine) {
       say(engine, PACK_COPY.rockGiven(listText(changes.given.map((r) => countOf(r.cls, r.n)))));
     }
     slice.prefs = layout.prefs;
+    slice.kept = pruneKept(slice.kept, layout.prefs.bags);
     slice.rock = { ...layout.rock };
     // Packed tightly a stack can move along when one before it goes: the open menu and the takes follow it.
     if (layout.moved) {
@@ -1307,6 +1323,11 @@ export const bagsFeature = {
     return layoutPack(engine.inv, slice.prefs, opts()).slotted[cls] || 0;
   },
 
+  /** Whether the pack draws its ribbon on a slot: a kept item, or a kept bag by its key (js/kept-items.js). */
+  packKept(classTsid, key = '') {
+    return key ? isKeptBag(slice.kept, key) : isKept(slice.kept, classTsid);
+  },
+
   packRoom(classTsid, count, engine) {
     return roomFor(engine?.inv || {}, slice.prefs, String(classTsid || ''), count, opts());
   },
@@ -1763,13 +1784,15 @@ export const bagsFeature = {
         const box = Object.values(layoutPack(engine.inv, slice.prefs, opts()).bags).find((b) => b.cls === cls);
         if (box) out.push({ id: 'bags_ring', label: KEY_RING_TEXT.putAway, enabled: !box.used, reason: box.used ? KEY_RING_TEXT.badgeFull : '', tooltip: KEY_RING_TEXT.putAwayTip });
       }
+      const mine = bagKeyFor(layoutPack(engine.inv, slice.prefs, opts()), cls);
+      if (mine) out.push(keepVerb(isKeptBag(slice.kept, mine), true));
       return out.length ? out : null;
     }
     if (!cls || isBagClass(cls) || !engine?.inv) return null;
     const layout = layoutPack(engine.inv, slice.prefs, opts());
     const places = focusedPlaces(layout, cls);
     if (!places.length) return null;
-    const out = [];
+    const out = [keepVerb(isKept(slice.kept, cls), false)];
     const inPack = places.some((p) => p.container === 'pack');
     // The Key Ring takes a door key or a ticket out of its slot (js/key-ring.js).
     if (keyRingPack(engine)?.takes(cls)) out.push({ id: 'bags_ring', label: KEY_RING_TEXT.putAway, enabled: true, reason: '', tooltip: KEY_RING_TEXT.putAwayTip });
@@ -1807,6 +1830,21 @@ export const bagsFeature = {
       askBagName(box.name || (box.sortNamed ? sortName(box.sort) : ''), (value) => applyBagName(engine, key, value));
       return true;
     }
+    if (verbId === KEEP_VERB) {
+      const cls = String(classTsid || '');
+      const key = isBagClass(cls) ? bagKeyFor(layoutPack(engine.inv, slice.prefs, opts()), cls) : '';
+      if (isBagClass(cls) && !key) return true;
+      const on = key ? !isKeptBag(slice.kept, key) : !isKept(slice.kept, cls);
+      const bags = { ...slice.kept.bags };
+      if (key && on) bags[key] = cls;
+      else if (key) delete bags[key];
+      slice.kept = normalizeKept({ cls: key ? slice.kept.cls : on ? [...slice.kept.cls, cls] : slice.kept.cls.filter((c) => c !== cls), bags });
+      engine.setData?.('packKept', [...slice.kept.cls, ...Object.keys(slice.kept.bags)].join(','));
+      engine.playSound?.('CLICK_SUCCESS', { volume: 0.45 });
+      engine.save?.();
+      engine.updateHud?.();
+      return true;
+    }
     if (verbId === 'bags_ring') {
       const cls = String(classTsid || '');
       const place = isBagClass(cls) ? null : focusedPlaces(layoutPack(engine.inv, slice.prefs, opts()), cls)[0];
@@ -1832,7 +1870,7 @@ export const bagsFeature = {
   },
 
   save() {
-    return { v: 1, prefs: slice.prefs, rock: slice.rock, open: slice.open, migrated: slice.migrated, ...(slice.starter ? { starter: slice.starter } : {}), ...(homes.length ? { out: homes.map(({ by, cls, container, slot }) => ({ by, cls, container, slot })) } : {}), ...(bagPacking.get() === BAG_PACKING_FIXED ? { packing: BAG_PACKING_FIXED } : {}) };
+    return { v: 1, prefs: slice.prefs, rock: slice.rock, open: slice.open, migrated: slice.migrated, ...(slice.kept.cls.length || Object.keys(slice.kept.bags).length ? { kept: slice.kept } : {}), ...(slice.starter ? { starter: slice.starter } : {}), ...(homes.length ? { out: homes.map(({ by, cls, container, slot }) => ({ by, cls, container, slot })) } : {}), ...(bagPacking.get() === BAG_PACKING_FIXED ? { packing: BAG_PACKING_FIXED } : {}) };
   },
 
   restore(saved) {
@@ -1852,6 +1890,7 @@ export const bagsFeature = {
     if (!saved || typeof saved !== 'object') return;
     slice.prefs = normalizePrefs(saved.prefs);
     slice.rock = cleanRock(saved.rock);
+    slice.kept = normalizeKept(saved.kept);
     homes = cleanHomes(saved.out);
     slice.open = typeof saved.open === 'string' ? saved.open.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 40) : '';
     slice.migrated = saved.migrated === true;

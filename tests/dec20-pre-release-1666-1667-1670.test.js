@@ -55,10 +55,10 @@ describe('#1666: defaultArrival never spawns below the walk line', () => {
 });
 
 describe('#1667: Teleportation Script Read copy checks Teleportation I skill', () => {
-  it('shows Read aloud guidance when the player knows teleportation_1 and the warning only without it', () => {
+  it('says how to use it when the player knows teleportation_1 and the warning only without it', () => {
     const src = read('public/js/features/teleportation-feature.js');
     assert.match(src, /const hasTp1 = learned\(engine\)\.includes\('teleportation_1'\);/);
-    assert.match(src, /Choose Read aloud to teleport there\./);
+    assert.match(src, /Choose Teleport in its menu to go there\./);
     assert.match(src, /Without Teleportation I you can't read the incantation aloud\./);
   });
 });

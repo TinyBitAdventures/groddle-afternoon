@@ -25,7 +25,8 @@
  *  - script: a Teleportation Script's { tsid, x, y, label, hubId, hubName, imbued }
  *    (teleportation_script.js 298-319 destination, is_imbued): tsid and hubId letters, digits, _ and
  *    -, at most `id`; x and y whole numbers within `coord` (null when not known); label and hubName as
- *    one phrase of `len`; imbued true or false. No tsid is no words.
+ *    one phrase of `len`; imbued true or false; note (I803), the writer's words, one phrase of `note`
+ *    characters, left out when there are none. No tsid is no words.
  *  - plop: a Piggy Plop's seeds { seed, n } (plop.js instanceProps seed_class, seed_count; npc_animal
  *    doPlop 1315-1350): seed one of the crop seed classes (`seeds`, js/animal-husbandry.js
  *    PIGGY_CROP_SEEDS), n a whole number from 1 to `max` (doPlop's randInt(2, 7)). G605: a shared
@@ -94,7 +95,8 @@ export const COPY_TAG_RULES = Object.freeze({
   phrases: Object.freeze({ max: 3, len: 150 }),
   giant: Object.freeze({ giants: Object.freeze(['alph', 'cosma', 'friendly', 'grendaline', 'humbaba', 'lem', 'mab', 'pot', 'spriggan', 'ti', 'zille']) }),
   still: Object.freeze({ hopper: 600, hooch: 50 }),
-  script: Object.freeze({ id: 32, len: 80, coord: 1000000 }),
+  // note: TeleportationScriptDialog.as 42 NOTE_MAX_CHARS.
+  script: Object.freeze({ id: 32, len: 80, coord: 1000000, note: 180 }),
   // note.js 246-247 (js/street-furniture.js NOTE_LIMITS); name: the writer's name as it arrives.
   note: Object.freeze({ title: 150, body: 1000, name: 64 }),
   // A Book between players: its site key and cover colour (see `book` above; the covers are BOOK_COVERS).
@@ -269,6 +271,8 @@ function cleanScript(value, rules) {
     hubId: scriptId(value.hubId, rules.id),
     hubName: cleanPhrase(value.hubName, rules.len),
     imbued: value.imbued === true,
+    // I803: what its writer put on it, one line of words like the others; none, no key.
+    ...(cleanPhrase(value.note, rules.note) ? { note: cleanPhrase(value.note, rules.note) } : {}),
   };
 }
 

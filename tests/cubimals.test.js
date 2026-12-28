@@ -31,8 +31,8 @@ import {
   applyAchievementProgress,
   createAchievementState,
   getAchievementProgress,
-} from '../public/js/achievements.js?v=edc030fb';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=2c07aaa5';
+} from '../public/js/achievements.js?v=7630aef5';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

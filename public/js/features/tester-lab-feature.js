@@ -16,7 +16,7 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=8313d425';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=91717e97';
 import { madeChoice } from '../made-for-you.js?v=252637e0';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
 import { MADE_TEXT } from './made-for-you-feature.js?v=0a464cd4';
@@ -42,8 +42,8 @@ import { lotHouseArt } from '../lot-houses.js?v=7c8e1d0e';
 import { ownStaffPlaque } from '../staff-plaque.js?v=0f6dd961';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=4f103054';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=0ef9949e';
-import { libraryJob } from '../group-hall-library.js?v=1020513c';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=b7605601';
+import { libraryJob } from '../group-hall-library.js?v=5f77a041';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,

@@ -10,7 +10,7 @@
  *
  * The site checks the same sums on every save (groddle-afternoon-site src/LedgerMath.php breakdowns, from the same recipes).
  */
-import { RECIPE_CATALOG, ensureMakingItems } from './making.js?v=eb19ce38';
+import { RECIPE_CATALOG, ensureMakingItems } from './making.js?v=3c09c9d5';
 
 export const BREAKDOWN_TOOL = 'test_tube';
 /** Of every ten, nine come back. */

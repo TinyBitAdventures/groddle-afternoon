@@ -26,7 +26,7 @@
  * Masks: one per texture, built the first time a pick needs it (never per frame), one bit per
  * pixel, at most MASK_MAX px a side.
  */
-import { rimArtParts } from './enter-chooser.js?v=c82f2d87';
+import { rimArtParts } from './enter-chooser.js?v=2a3aa376';
 
 /** Glitch's minimum_alpha for furniture under the mouse with another stack (LocationRenderer.as 1887-1888). */
 export const SOLID_ALPHA = 200;

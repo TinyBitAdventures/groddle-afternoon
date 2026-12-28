@@ -19277,6 +19277,26 @@
    "status": "kept",
    "ruling": "Austin 2026-12-28: marked \"build\" on the idea sheet.",
    "rows": []
+  },
+  {
+   "id": "keep-this",
+   "title": "Keep this: a mark that stops an item or a bag leaving the pack by mistake",
+   "kind": "feature",
+   "where": [
+    {
+     "file": "public/js/kept-items.js",
+     "symbol": "keptReason keptFree normalizeKept"
+    },
+    {
+     "file": "public/js/features/bags-feature.js",
+     "symbol": "KEEP_VERB keepVerb"
+    }
+   ],
+   "why": "Idea I881: Glitch sold, donated or dropped whatever you clicked. On December 28 a Musicblock had to be given back by hand after it went to a shrine.",
+   "noCompare": "A row in a menu and a small ribbon drawn in CSS.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-28: marked \"build\" on the idea sheet.",
+   "rows": []
   }
  ]
 }

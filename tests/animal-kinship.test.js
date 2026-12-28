@@ -15,10 +15,10 @@ import {
   quoteAnimalKinship,
   performAnimalKinship,
   resetAnimalKinshipDay,
-} from '../public/js/animal-kinship.js?v=cabd1c3c';
-import { createAnimalState, animalStatusLabel } from '../public/js/animals.js?v=5527d2b8';
-import { getVerbsFor, runVerb } from '../public/content.js?v=50733375';
-import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=53dee6d2';
+} from '../public/js/animal-kinship.js?v=e1a7439d';
+import { createAnimalState, animalStatusLabel } from '../public/js/animals.js?v=43820167';
+import { getVerbsFor, runVerb } from '../public/content.js?v=9be6ffea';
+import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=7a614886';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');

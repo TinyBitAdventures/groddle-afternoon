@@ -49,9 +49,10 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=53dee6d2';
-import { noteTitleOf } from '../copy-tags.js?v=4037894c';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d900b5cc';
+import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
+import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=7a614886';
+import { noteTitleOf } from '../copy-tags.js?v=615eefb8';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d77a51e6';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import { playOverlay } from '../overlays.js?v=f50a9623';
 import {
@@ -79,11 +80,11 @@ import {
   tradeCommand,
   untradeableReason,
   goodsWithHeldTags,
-} from '../trade.js?v=da30d21c';
+} from '../trade.js?v=a1b71fb0';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=ce058a0e';
-import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=120c98fd';
-import { copyIcon } from '../books.js?v=a5500ec0';
+import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=2ba2a9c6';
+import { copyIcon } from '../books.js?v=149b8268';
 
 export const TRADE_FEATURE_ID = 'trade';
 export const TRADE_VERB = 'trade_start';
@@ -446,9 +447,10 @@ function createSession(engine, client) {
     const rows = listPackSlots(engine.inv || {});
     const buttons = [];
     for (const row of rows) {
+      const kept = keptWhy(row.classTsid);
       const left = leftOf(row.classTsid).pack;
       if (left <= 0) continue;
-      const reason = table ? untradeableReason(row.classTsid, table) : '';
+      const reason = (table ? untradeableReason(row.classTsid, table) : '') || kept;
       // Each Teleportation Script goes by its street, and you offer the one you choose.
       if (copyTagKind(row.classTsid) === 'script' && engine.toolState) {
         for (const tag of freeScripts(row.classTsid)) {
@@ -803,7 +805,13 @@ function createSession(engine, client) {
       return;
     }
     // Added from the storage list, or from the pack: each gives its own (home storage's plain pieces only).
-    const left = home ? leftOf(c).home : leftOf(c).pack;
+    const pending = Math.max(0, (countsOf(open.draft)[c] || 0) - (saved.hold?.trade === open.id ? n0(saved.hold.items[c]) : 0));
+    const kept = home ? '' : keptWhy(c, { n: pending + 1, copy: ds?.pick?.copy ?? null, container: ds?.place?.container || '' });
+    if (kept) {
+      line(kept, 'error');
+      return;
+    }
+    const left = home ? leftOf(c).home : Math.min(leftOf(c).pack, keptLeaves(c, { copy: ds?.pick?.copy ?? null }) - pending);
     if (left <= 0) {
       line(TRADE_TEXT.notEnough, 'error');
       return;

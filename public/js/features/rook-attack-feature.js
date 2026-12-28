@@ -69,7 +69,7 @@ import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inv
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=2c09f704';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { donationValueFor } from '../shrines.js?v=e2a9e8d6';
+import { donationValueFor } from '../shrines.js?v=f96bcd17';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import {
@@ -140,8 +140,8 @@ import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, giveLove, loveWindow, nextW
 import { createRookWavesView } from '../rook-waves-view.js?v=c3df96a3';
 import { EMOTIONAL_BEAR_ITEM_ID, emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=0f414fa4';
-import { migrateClassValue } from '../tools.js?v=53dee6d2';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=50d0b3a0';
+import { migrateClassValue } from '../tools.js?v=7a614886';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=2406809c';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';

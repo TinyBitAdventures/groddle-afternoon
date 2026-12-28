@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildEnterChoices, enterPromptLabel, planEnter } from '../public/js/enter-chooser.js?v=c82f2d87';
+import { buildEnterChoices, enterPromptLabel, planEnter } from '../public/js/enter-chooser.js?v=2a3aa376';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

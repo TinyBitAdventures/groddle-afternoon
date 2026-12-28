@@ -113,7 +113,7 @@
  * news, chats:n the Chats total); window.groddleSocial.
  */
 import { colorizeAmounts } from '../notify-view.js?v=085bd721';
-import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=5de18621';
+import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=37ce9f9e';
 import { IM_VERB_ID } from '../player-im.js?v=fc95ce89';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=597e5e13';

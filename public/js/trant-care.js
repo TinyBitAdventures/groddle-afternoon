@@ -11,12 +11,12 @@
  *   js/woodcutting.js noteWoodCare)
  */
 
-import { TOOL_CONDITION_CATALOG, WATERING_CAN_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=53dee6d2';
+import { TOOL_CONDITION_CATALOG, WATERING_CAN_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=7a614886';
 import { fruitCapacityAt, fruitProductionAt } from './trants.js?v=b9577da7';
 import { scaledToolWear, toolWearMultiplier } from './imagination-effects.js?v=97efb054';
 import { loseEnergy, loseMood, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { noteWoodCare, stampWoodCare, woodCareWait } from './woodcutting.js?v=3c4cb5b5';
+import { noteWoodCare, stampWoodCare, woodCareWait } from './woodcutting.js?v=3cac0f0b';
 
 const freezeRanks = (ranks) => Object.freeze(
   Object.fromEntries(Object.entries(ranks).map(([id, row]) => [id, Object.freeze(row)]))

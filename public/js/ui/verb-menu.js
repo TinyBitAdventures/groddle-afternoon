@@ -147,8 +147,8 @@ export function plainWords(s) {
 /**
  * A row's inner markup: the key cap, the words and what sits on the right.
  * @param {{ key?: string, label: string, cost?: number, gain?: string, count?: string,
- *   next?: boolean, back?: boolean, disabled?: boolean, current?: boolean, icon?: string, brokenIcon?: string }} row
- *   (brokenIcon: the picture of the worn-out tool the row waits on, in the lock's place, I730)
+ *   next?: boolean, back?: boolean, disabled?: boolean, current?: boolean, on?: boolean, icon?: string, brokenIcon?: string }} row
+ *   (on: a switch, true or false; brokenIcon: the picture of the worn-out tool the row waits on, in the lock's place, I730)
  */
 export function verbRowInner(row) {
   const key = row.key ? `<span class="vm-key kcap" aria-hidden="true">${escapeText(row.key)}</span>` : '<span class="vm-key vm-key-none" aria-hidden="true"></span>';
@@ -157,7 +157,8 @@ export function verbRowInner(row) {
   const pic = typeof row.icon !== 'string' ? '' : row.icon ? `<img class="vm-icon" src="${escapeText(row.icon)}" alt="" />` : '<span class="vm-icon" aria-hidden="true"></span>';
   const label = `${pic}<span class="vm-label">${escapeText(row.label)}</span>`;
   let end = '';
-  if (row.current) end = CHECK_ICON;
+  if (typeof row.on === 'boolean') end = `<span class="vm-switch${row.on ? ' is-on' : ''}" aria-hidden="true"></span>`;
+  else if (row.current) end = CHECK_ICON;
   else if (row.disabled && row.brokenIcon) end = `<img class="vm-icon vm-broken" src="${escapeText(row.brokenIcon)}" alt="Broken" />`;
   else if (row.disabled) end = LOCK_ICON;
   else if (Number(row.cost) > 0) end = `<span class="vm-cost" aria-label="${Number(row.cost)} energy">${BOLT_ICON}${Number(row.cost)}</span>`;
@@ -168,10 +169,10 @@ export function verbRowInner(row) {
 }
 
 /** The row's attributes as markup (for menus drawn as one string, like the pack's). */
-export function verbRowAttrs({ tip = '', reason = '', disabled = false, back = false, current, wait = false } = {}) {
+export function verbRowAttrs({ tip = '', reason = '', disabled = false, back = false, current, on, wait = false } = {}) {
   return [
     // A level of choices (a bag's sorts: `current` true or false on each) is a radio group.
-    typeof current === 'boolean' ? `role="menuitemradio" aria-checked="${current}"` : 'role="menuitem"',
+    typeof current === 'boolean' ? `role="menuitemradio" aria-checked="${current}"` : typeof on === 'boolean' ? `role="menuitemcheckbox" aria-checked="${on}"` : 'role="menuitem"',
     disabled ? 'aria-disabled="true"' : '',
     tip ? `data-vm-tip="${escapeText(plainWords(tip))}"` : '',
     disabled && reason ? `data-vm-reason="${escapeText(plainWords(reason))}"` : '',

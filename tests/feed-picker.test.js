@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getVerbsFor, runVerb } from '../public/content.js?v=50733375';
-import { createAnimalState, listAnimalFeedOptions } from '../public/js/animals.js?v=5527d2b8';
-import { centerVerbMenu, fitPickGridCols, makePickTile, menuRowsCap, pickGridCols, pickGridStep, placeVerbMenu } from '../public/js/ui/verb-menu.js?v=c875a6fa';
+import { getVerbsFor, runVerb } from '../public/content.js?v=9be6ffea';
+import { createAnimalState, listAnimalFeedOptions } from '../public/js/animals.js?v=43820167';
+import { centerVerbMenu, fitPickGridCols, makePickTile, menuRowsCap, pickGridCols, pickGridStep, placeVerbMenu } from '../public/js/ui/verb-menu.js?v=7f8eb76a';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');

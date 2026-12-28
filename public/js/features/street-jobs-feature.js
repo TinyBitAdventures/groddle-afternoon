@@ -56,18 +56,19 @@ import { ensureStreetIndex } from '../street-loader.js?v=d2ec8002';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=f2b875a0';
-import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=53dee6d2';
+import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
+import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=7a614886';
 import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=9843e357';
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=2d437c8f';
 import { floorRun } from '../street-spirits.js?v=868f66ba';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
-import { signArmWidth } from '../street-render.js?v=bf14b889';
+import { signArmWidth } from '../street-render.js?v=9c80e437';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { getSkillCatalog } from '../content-catalogs.js?v=2c07aaa5';
-import { listRecipesProducing } from '../making.js?v=eb19ce38';
-import { GIANTS } from '../shrines.js?v=e2a9e8d6';
+import { getSkillCatalog } from '../content-catalogs.js?v=11094ba6';
+import { listRecipesProducing } from '../making.js?v=3c09c9d5';
+import { GIANTS } from '../shrines.js?v=f96bcd17';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=e79fb14e';
+import { teleportationFeature } from './teleportation-feature.js?v=efd4cec5';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -132,12 +133,12 @@ import {
 import { gateTerms } from '../subway.js?v=a5efa28d';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=44fd1d55';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=d888887e';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { doorKeysHeld } from '../doors.js?v=c68aff30';
 import { openWorld } from '../open-roads.js?v=47e24943';
 import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=7a936cb6';
-import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=2c07aaa5';
+import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=11094ba6';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import {
   HALL_CLAIM_TEXT,
@@ -179,10 +180,10 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=a1a69fb5';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_SIGNPOST, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotSignpostDestinations, lotSignpostHitArm, lotSignpostKey, lotSignpostLayout, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=39c307d6';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=1d79f3f5';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=e1331b35';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=22ed396c';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=d21bca09';
-import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=2fc37262';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=8fed7763';
+import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=d5050d05';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=dbb563b7';
@@ -206,7 +207,7 @@ import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=f0ef2589';
 import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=0bee8d4e';
-import { readWireId } from '../home-street-mp.js?v=c4b1d5ac';
+import { readWireId } from '../home-street-mp.js?v=f399b34b';
 import { readTowerFloorWire, towerFloorClass, towerFloorProject } from '../home-tower.js?v=05a12416';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
@@ -2697,10 +2698,10 @@ function renderPanel(engine) {
     // #904 (R60): a step you can't give to (nothing to give, or it opens later) says why on a tap,
     // in the row (a live region), where before only a mouse's hover tooltip told it.
     const check = open && r.open && r.type === 'work' && !(work && work.jobId === jobId && work.rid === r.id) ? workCheck(state, catalog, jobId, r.id, ctx) : null;
-    const have = r.type === 'item' ? countItem(engine.inv, r.classId) : r.type === 'currants' ? n0(engine.pc.currants) : 0;
+    const have = r.type === 'item' ? Math.min(countItem(engine.inv, r.classId), keptLeaves(r.classId)) : r.type === 'currants' ? n0(engine.pc.currants) : 0;
     const why = capFull
       ? capHint
-      : askOffReason(r, { open, unclaimed, have, left: rawLeft, busy: Boolean(mp?.giving), work: check, plural: itemLabel(r.classId, 2), lockedText, delayReason: delayBanner?.reason || '' });
+      : (r.type === 'item' && have < 1 && keptWhy(r.classId)) || askOffReason(r, { open, unclaimed, have, left: rawLeft, busy: Boolean(mp?.giving), work: check, plural: itemLabel(r.classId, 2), lockedText, delayReason: delayBanner?.reason || '' });
     if (why) {
       li.setAttribute(WHY_HOST, '');
       markWhyRow(li, why);
@@ -3022,6 +3023,8 @@ function loadHallGroups(engine) {
 
 /** #290: `rid` is the row the player chose (street-jobs.js contributionReq); '' means the first open one. */
 function doGive(engine, jobId, classId, n, rid = '') {
+  const kept = keptWhy(classId, { n });
+  if (kept) return engine.toast(kept), false;
   if (shared(jobId)) return mpGive(engine, jobId, { classId, n, rid });
   const res = contributeItems(state, catalog, jobId, classId, n, engine.inv, Date.now(), rid, opts());
   if (!res.ok) return engine.toast(res.msg), false;

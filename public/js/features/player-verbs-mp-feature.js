@@ -53,14 +53,14 @@ import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { ensureQuestOfferState } from '../quest-offers.js?v=1f494e01';
-import { getQuestCatalog } from '../content-catalogs.js?v=2c07aaa5';
+import { ensureQuestOfferState } from '../quest-offers.js?v=b82cfbb6';
+import { getQuestCatalog } from '../content-catalogs.js?v=11094ba6';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=9dea88c2';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=6a011ead';
 import { playSheetOverlay } from '../overlay-art.js?v=03d26d11';
 import { showRainbow, rainbowSound } from '../overlays.js?v=f50a9623';
-import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=0f414fa4';
+import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=50d0b3a0';
 import {
   BEAR,
   CHARADES_BUFF,

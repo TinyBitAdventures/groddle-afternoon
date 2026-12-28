@@ -2,8 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isWholeArtifact, MUSEUM_COPY } from '../public/js/artifacts.js?v=d42f7c62';
-import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=a3a0bf64';
-import { bookFromSite, notesFromBook } from '../public/js/books.js?v=a5500ec0';
+import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=0031cdf1';
+import { bookFromSite, notesFromBook } from '../public/js/books.js?v=149b8268';
 import { noteWriteVerb } from '../public/js/street-furniture.js?v=dd98b77c';
 import { HARVEST_BONUS_ROLLS, economyTable } from '../tools/build-economy.mjs';
 

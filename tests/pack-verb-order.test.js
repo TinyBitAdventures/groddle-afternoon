@@ -11,12 +11,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=2c07aaa5';
-import { FEATURES } from '../public/js/features/index.js?v=85cd7309';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
+import { FEATURES } from '../public/js/features/index.js?v=6ca2ec92';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { packRowSortOn, sortPackRows, verbSortName, verbSortOn } from '../public/js/pack-verb-order.js?v=69f9afe8';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=53dee6d2';
-import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=c875a6fa';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=7a614886';
+import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=7f8eb76a';
 import { VERB_SORT_BY_NAME } from '../public/js/verb-sort-data.js?v=c2adc1a3';
 import { packRows, packRowsUnsorted } from './pack-rows-harness.js';
 
@@ -32,6 +32,7 @@ const REMAKE_VERBS = new Set([
   'Place here', // animal-husbandry: a Milker, Feeder or Meat Collector set down
   'Copy', // street-furniture: copy a note
   'Bind into a book', // hall-books
+  'Keep this', // bags: the mark that stops it leaving by mistake (I881, js/kept-items.js)
   'Put on the Key Ring', // key-ring (graduated W185)
 ]);
 /** And by pattern: bags-feature's "Put in <bag> (4/16)" (the remake's bag moves; 2012 moved stacks by drag). */

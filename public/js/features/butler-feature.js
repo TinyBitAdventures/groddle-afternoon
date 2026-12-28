@@ -79,15 +79,16 @@
 import { asWritten } from '../html-text.js?v=4835aba1';
 import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
+import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=5c5a9d3a';
-import { homesFeature } from './homes-feature.js?v=9dc8a818';
-import { towerApi } from './home-tower-feature.js?v=49bc28ae';
+import { homesFeature } from './homes-feature.js?v=cd322255';
+import { towerApi } from './home-tower-feature.js?v=461c22dd';
 import { levelInfoForXp } from '../progression.js?v=03407362';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=13f35acd';
 import { BUTLER_FEET, BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig, paintPortrait, portraitUrl } from '../butler-rig.js?v=6a40a1f9';
-import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=1f494e01';
-import { getQuestCatalog } from '../content-catalogs.js?v=2c07aaa5';
+import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=b82cfbb6';
+import { getQuestCatalog } from '../content-catalogs.js?v=11094ba6';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03d26d11';
 import {
   BUTLER,
@@ -160,13 +161,13 @@ import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=13d11a12';
-import { takeDragged } from '../drag-stack.js?v=120c98fd';
-import { worldPoint } from './world-drop-feature.js?v=b79af0b7';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=acc3b22f';
+import { takeDragged } from '../drag-stack.js?v=2ba2a9c6';
+import { worldPoint } from './world-drop-feature.js?v=d8131d4c';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=2a761463';
+import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=c2396389';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
 
 export const BUTLER_FEATURE_ID = 'butler';
@@ -1815,9 +1816,11 @@ function zombie(engine) {
  * that leaves (bag_butler.js give took the itemstack chosen).
  */
 function giveMenu(engine, pre = null) {
-  const slots = listPackItemSlots(engine.inv).filter((s) => giftable(s.classTsid));
+  const kept = pre ? keptWhy(pre.cls, { n: pre.count || 1, copy: pre.copy ?? null }) : '';
+  if (kept) return engine.toast?.(kept);
+  const slots = listPackItemSlots(engine.inv).filter((s) => giftable(s.classTsid) && (!keptWhy(s.classTsid) || s.classTsid === pre?.cls));
   if (!slots.length) return line(engine, 'give:none', BUTLER_STRINGS.visitorGiftNoPrevious.trim(), 'Oh, ok.');
-  const items = packPicks(engine.toolState, slots.map((s) => ({ c: s.classTsid, label: s.label, count: s.count, icon: s.icon || itemIcon(s.classTsid), max: Math.max(1, countItem(engine.inv, s.classTsid)), attrs: { 'data-butler-item': s.classTsid } })))
+  const items = packPicks(engine.toolState, slots.map((s) => ({ c: s.classTsid, label: s.label, count: s.count, icon: s.icon || itemIcon(s.classTsid), max: Math.max(1, Math.min(countItem(engine.inv, s.classTsid), s.classTsid === pre?.cls ? Infinity : keptLeaves(s.classTsid))), attrs: { 'data-butler-item': s.classTsid } })))
     .map((it) => (Number.isInteger(it.copy) ? { ...it, attrs: { ...it.attrs, 'data-butler-copy': it.copy } } : it));
   const droppedAt = pre ? items.filter((it) => it.c === pre.cls) : [];
   const dropped = droppedAt.find((it) => Number.isInteger(pre?.copy) && it.copies?.includes(pre.copy)) || droppedAt[0];

@@ -17,7 +17,7 @@ import { FINDER_KIND_ORDER, searchFinder } from '../public/js/finder.js?v=aecb30
 import { COMMAND_HELP, REMAKE_COMMANDS, slashPlan } from '../public/js/slash-commands.js?v=3e0f62dc';
 import { gameLinkSegments, raceAcceptChatLink } from '../public/js/chat-game-links.js?v=da4855c4';
 import { GAME_LINK_TIPS } from '../public/js/chat-links.js?v=597e5e13';
-import { dotLook } from '../public/js/ui/street-minimap.js?v=ce54d7b9';
+import { dotLook } from '../public/js/ui/street-minimap.js?v=aafb50a1';
 
 const ROOT = join(import.meta.dirname, '..');
 

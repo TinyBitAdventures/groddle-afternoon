@@ -80,25 +80,25 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=c3a1013e';
-import { butlerApi } from './butler-feature.js?v=8f8038d5';
+import { butlerApi } from './butler-feature.js?v=c6c5347d';
 import { hellFeature } from './hell-feature.js?v=a3a01ee6';
 import { locationEventsApi } from './location-events-feature.js?v=18d45e4d';
-import { towerApi } from './home-tower-feature.js?v=49bc28ae';
+import { towerApi } from './home-tower-feature.js?v=461c22dd';
 import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=3e0f62dc';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { codeAllowed } from '../code-mode.js?v=2db6b602';
+import { codeAllowed } from '../code-mode.js?v=9a42ca66';
 import { minnUrls } from '../minn-account.js?v=7a967366';
-import { readVisitScene } from '../neighbours-mp.js?v=fb80a561';
+import { readVisitScene } from '../neighbours-mp.js?v=607f2cbc';
 import { saveStore } from '../save-store.js?v=c5aa5326';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=9ab62d65';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=c337fbe8';
 import { createReportsApi } from '../reports.js?v=89861e61';
 import { retryFailedImages } from '../textures.js?v=fd83a729';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { openPickDialog } from '../ui/storage-windows.js?v=3b8650fe';
+import { openPickDialog } from '../ui/storage-windows.js?v=19f4923a';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 

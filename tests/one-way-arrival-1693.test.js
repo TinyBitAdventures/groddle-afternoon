@@ -14,7 +14,7 @@ import * as arrival from '../public/js/street-arrival.js?v=1e6d2332';
 import { tripStartSpot } from '../public/js/trip-save.js?v=e9ecff07';
 import { oneWayRoads, startCut } from '../public/js/map-routes.js?v=eab08cb5';
 import { platformYAt, platformsScreen, isStandable, screenToWorld, streetWidth, stuckWay } from '../public/js/street-model.js?v=4ded635c';
-import { mapTeleport, normalizeTeleportState } from '../public/js/teleportation.js?v=d900b5cc';
+import { mapTeleport, normalizeTeleportState } from '../public/js/teleportation.js?v=d77a51e6';
 
 const { arrivalsFor, defaultArrival, groundAt } = arrival;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

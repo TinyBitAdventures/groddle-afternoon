@@ -17,7 +17,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { rimArtParts, spriteHasRimArt } from '../public/js/enter-chooser.js?v=c82f2d87';
+import { rimArtParts, spriteHasRimArt } from '../public/js/enter-chooser.js?v=2a3aa376';
 
 const ROOT = join(import.meta.dirname, '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');

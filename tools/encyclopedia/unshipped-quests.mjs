@@ -43,7 +43,7 @@ import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=b312
 import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=88ef7cd2';
 import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=23f35141';
 import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=bfd9c025';
-import { withEveryToolQuest } from '../../public/js/big-toolbox.js?v=a076280d';
+import { withEveryToolQuest } from '../../public/js/big-toolbox.js?v=387f7a71';
 import { withAbodeDeedQuests } from '../../public/js/abode-deed-quests.js?v=7de118f0';
 import { withDaysWorkQuest } from '../../public/js/days-work-quest.js?v=81795a51';
 

@@ -119,15 +119,16 @@ import { waitForSceneTextures } from '../start-backdrop.js?v=e69844d6';
 import { isFailed, isLoaded, whenLoaded } from '../textures.js?v=fd83a729';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=2a761463';
+import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
+import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=c2396389';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=5c5a9d3a';
-import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=ca884f07';
+import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=77cc715d';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=6a40a1f9';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=c3a1013e';
-import { butlerApi } from './butler-feature.js?v=8f8038d5';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=49bc28ae';
+import { butlerApi } from './butler-feature.js?v=c6c5347d';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=461c22dd';
 import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=ccee86c9';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=9dc8a818';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=cd322255';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=8091c12f';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=33ce3cea';
@@ -135,7 +136,7 @@ import { homeMusicFile } from '../homes.js?v=5d9c4365';
 import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=4bdacb64';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=6451e660';
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseLotName } from '../treehouse.js?v=0d3aa9ee';
-import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=48f24c08';
+import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=a59f69cc';
 import { modelLayoutOf } from '../quarter.js?v=ac898876';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=1563b278';
 import { streetStyleFor } from '../home-styles.js?v=7a8a172f';
@@ -213,17 +214,17 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=fb80a561';
+} from '../neighbours-mp.js?v=607f2cbc';
 import { homeKind, homeShown, keyHomes, receivedWords, yourHome } from '../home-keys.js?v=1419f064';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=13d11a12';
-import { takeDragged } from '../drag-stack.js?v=120c98fd';
-import { worldPoint } from './world-drop-feature.js?v=b79af0b7';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=acc3b22f';
+import { takeDragged } from '../drag-stack.js?v=2ba2a9c6';
+import { worldPoint } from './world-drop-feature.js?v=d8131d4c';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=05a12416';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
-import { copyIcon } from '../books.js?v=a5500ec0';
+import { copyIcon } from '../books.js?v=149b8268';
 
 export const NEIGHBOURS_MP_FEATURE_ID = 'neighbours-mp';
 const OWN_VERBS = new Set([VISIT_VERB.id, KEY_VERB.id, 'neighbour_noop']);
@@ -1536,7 +1537,7 @@ function createSession(engine, client) {
       const cls = slot.classTsid;
       // G972: the one rule for the menu and a drag onto the Butler (js/butler-drop.js butlerCarries).
       if (!cls || cls === GIFT_WRAPPED_CLASS || !butlerCarries(cls)) continue;
-      if (!seen.has(cls)) seen.set(cls, countItem(engine.inv, cls));
+      if (!seen.has(cls)) seen.set(cls, Math.min(countItem(engine.inv, cls), keptLeaves(cls)));
     }
     // R18 (G974): a class whose copies differ is one choice per copy (js/copy-picks.js), its note in the label.
     const out = [];
@@ -1548,7 +1549,7 @@ function createSession(engine, client) {
     }
     // G332, bag_butler.js:1013 and 1059: a wrapped Gift Box goes though it is no_trade; each box is its own choice.
     for (const b of engine.query?.('giftBoxList', engine) || []) {
-      if (countItem(engine.inv, GIFT_WRAPPED_CLASS) < 1) break;
+      if (countItem(engine.inv, GIFT_WRAPPED_CLASS) < 1 || keptWhy(GIFT_WRAPPED_CLASS)) break;
       out.push({ c: GIFT_WRAPPED_CLASS, n: 1, box: b });
     }
     return out;

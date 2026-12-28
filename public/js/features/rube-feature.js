@@ -23,6 +23,7 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=f2b875a0';
+import { keptGives } from '../kept-items.js?v=2c76e80b';
 import { saveStore } from '../save-store.js?v=c5aa5326';
 import { getGameDayKey } from '../game-day.js?v=6a011ead';
 import { hellFeature } from './hell-feature.js?v=a3a01ee6';
@@ -220,7 +221,7 @@ export function streetPlayersOnEntry(engine, { waitMs = ROSTER_WAIT_MS, pollMs =
 }
 
 function offerCtx(engine) {
-  return { inv: engine.inv, catalog: catalog || {}, level: Number(engine.pc?.level) || 1, upgrades: engine.pc?.imaginationUpgrades || [] };
+  return { inv: keptGives(engine.inv), catalog: catalog || {}, level: Number(engine.pc?.level) || 1, upgrades: engine.pc?.imaginationUpgrades || [] };
 }
 
 /* ------------------------------------------------------------ spawn */

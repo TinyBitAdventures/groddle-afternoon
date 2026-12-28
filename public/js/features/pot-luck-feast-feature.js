@@ -30,17 +30,18 @@
 
 import { itemName } from '../item-names.js?v=02574403';
 import { addItem, countItem, ensureItem, itemIcon, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
+import { keptWhy } from '../kept-items.js?v=2c76e80b';
 import { giveTrophy } from '../home-trophies.js?v=32b2753f';
 import { getGameDayKey } from '../game-day.js?v=6a011ead';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=eb19ce38';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=3c09c9d5';
 import { activeSeasons, parseSeasonDate, potLuckWindow, seasonYearKey } from '../seasons.js?v=5792a38e';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { SEED_CATALOG } from '../garden.js?v=ca884f07';
-import { openListDialog } from '../ui/storage-windows.js?v=3b8650fe';
+import { SEED_CATALOG } from '../garden.js?v=77cc715d';
+import { openListDialog } from '../ui/storage-windows.js?v=19f4923a';
 import { feastDayKey, servingsText } from '../feast-day.js?v=a5172757';
 import {
   DISHES_NEEDED,
@@ -408,7 +409,7 @@ function kindOf(cls) {
 function choices(engine) {
   const out = [];
   for (const [cls, n] of Object.entries(engine.inv || {})) {
-    if (!(Number(n) > 0) || !kindOf(cls)) continue;
+    if (!(Number(n) > 0) || !kindOf(cls) || keptWhy(cls)) continue;
     out.push({ classTsid: cls, label: label(cls), have: Number(n) });
   }
   return out.sort((a, b) => (HARVEST_DISHES.includes(b.classTsid) - HARVEST_DISHES.includes(a.classTsid)) || a.label.localeCompare(b.label));
@@ -423,6 +424,8 @@ function lay(engine, cls) {
     say(engine, check.msg, false);
     return false;
   }
+  const kept = keptWhy(c);
+  if (kept) return say(engine, kept, false), false;
   const live = shared(engine);
   if (live) {
     if (pending && Date.now() - pending.at < 8000) return say(engine, TABLE_LINES.slow, false), false;

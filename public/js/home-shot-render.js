@@ -30,7 +30,7 @@
 import { readbackCanvas } from './render-probe.js?v=a3ce655a';
 import { isLoaded, whenLoaded } from './textures.js?v=fd83a729';
 import { homeShotBands, homeShotRows, homeShotScale, homeShotSize } from './home-shot.js?v=fd7e7ecf';
-import { homeFrameFor } from './home-layout-scene.js?v=7532ea15';
+import { homeFrameFor } from './home-layout-scene.js?v=698b67c2';
 import { withPublicView } from './public-picture.js?v=1a0b03fa';
 import { withoutWorldLabels } from './world-text.js?v=965e337a';
 

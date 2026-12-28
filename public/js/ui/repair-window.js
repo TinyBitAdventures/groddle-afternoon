@@ -10,7 +10,7 @@
  * ("open:<rows>", "busy:<class>:<copy>" or "").
  */
 
-import { REPAIR_TEXT as T, wearTone } from '../tool-repairs.js?v=44b03acc';
+import { REPAIR_TEXT as T, wearTone } from '../tool-repairs.js?v=de430105';
 import { reconcileChildren } from './keyed-nodes.js?v=9ab4de5c';
 import { SIDE_SHEET_IDS } from './panel-shell.js?v=a6c63bd6';
 

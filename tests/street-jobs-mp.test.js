@@ -252,7 +252,7 @@ describe('the feature keeps solo as it was', () => {
   it('gates every shared path on multiplayer', () => {
     assert.match(feature, /const shared = \(jobId\) => mpMode && Boolean\(catalog\) && isSharedJob\(catalog, jobId\);/);
     assert.match(feature, /mpMode = engine\?\.mode === 'multiplayer';/);
-    assert.match(feature, /function doGive\(engine, jobId, classId, n, rid = ''\) \{\n  if \(shared\(jobId\)\) return mpGive/);
+    assert.match(feature, /function doGive\(engine, jobId, classId, n, rid = ''\) \{\n(?:  .*kept.*\n)*  if \(shared\(jobId\)\) return mpGive/);
     assert.match(feature, /function doHire\(engine, jobId, rid\) \{\n  if \(shared\(jobId\)\) return false;/);
     assert.match(feature, /if \(check\.canHire && !shared\(jobId\)\)/);
     assert.match(feature, /if \(shared\(jobId\)\) return;\n  if \(!phaseIsComplete/);

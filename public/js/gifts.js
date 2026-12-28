@@ -37,12 +37,12 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
-import { cleanCopyTag } from './tools.js?v=53dee6d2';
-import { noteArrivedWords } from './copy-tags.js?v=4037894c';
+import { cleanCopyTag } from './tools.js?v=7a614886';
+import { noteArrivedWords } from './copy-tags.js?v=615eefb8';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { keepsakeReason } from './keepsakes.js?v=71c1b6d2';
-import { BIGGEST_BAG, bagCapacity } from './pack-slots.js?v=1e02af52';
+import { BIGGEST_BAG, bagCapacity } from './pack-slots.js?v=72edcf38';
 
 export const GIFT_BOX = 'bag_gift_box';
 export const GIFT_WRAPPED = 'bag_gift_box_wrapped';

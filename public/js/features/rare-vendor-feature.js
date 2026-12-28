@@ -28,7 +28,7 @@ import {
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { timestampForGameHour } from '../game-day.js?v=6a011ead';
 import { animated } from '../quest-rooms/kit.js?v=d4318c17';
-import { ensureRareItems, rareStoreProfile, VENDOR_Z } from '../quest-rooms/penalty.js?v=dc15a58d';
+import { ensureRareItems, rareStoreProfile, VENDOR_Z } from '../quest-rooms/penalty.js?v=73985242';
 import { landingY } from '../walk-surface.js?v=a5f17b4c';
 
 export const RARE_VENDOR_FEATURE_ID = 'rare-vendor';

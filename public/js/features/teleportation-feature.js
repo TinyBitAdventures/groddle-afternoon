@@ -57,7 +57,7 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=6a011ead';
-import { canUseTool, copyForVerb, copyTag, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=53dee6d2';
+import { canUseTool, copyForVerb, copyTag, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=7a614886';
 import {
   PAPER_CLASS,
   QUILL_CLASS,
@@ -87,10 +87,12 @@ import {
   teleportRank,
   teleportToPoint,
   useScript,
-} from '../teleportation.js?v=d900b5cc';
+} from '../teleportation.js?v=d77a51e6';
 import { energyMax, forceMetabolic, loseEnergy, topUpMetabolic } from '../metabolics.js?v=48f784bf';
+import { COPY_TAG_RULES } from '../copy-tags.js?v=615eefb8';
+import { openNoteView } from '../note-view.js?v=8406cba4';
 import { HOME_STREET_TSID } from '../homes.js?v=5d9c4365';
-import { readVisitScene } from '../neighbours-mp.js?v=fb80a561';
+import { readVisitScene } from '../neighbours-mp.js?v=607f2cbc';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 export const TELEPORT_FEATURE_ID = 'teleportation';
@@ -383,28 +385,81 @@ function setPoint(engine, id, note = undefined) {
 function readScript(engine, copy = null) {
   const script = scriptAt(engine, scriptCopy(engine, copy));
   const hasTp1 = learned(engine).includes('teleportation_1');
+  // TeleportationScriptDialog.as buildBase: the note stands under where it goes, on the script's own paper (I803).
+  if (script?.note) {
+    const report = engine.mode === 'multiplayer' && globalThis.groddleBugReport?.open;
+    const shown = openNoteView({
+      kicker: scriptLabel({ imbued: script.imbued }),
+      title: script.title,
+      body: script.note,
+      byline: scriptRule(script, hasTp1),
+      extra: report ? [{ label: SCRIPT_NOTE.report, title: SCRIPT_NOTE.reportTip, onClick: () => globalThis.groddleBugReport.open('new') }] : [],
+    });
+    if (shown) return;
+  }
   engine.prompt({
     kicker: 'Teleportation Script',
     title: script ? script.title : 'Where does it go?',
     text: !script
       ? 'The ink on this one is too smudged to read.'
-      : script.imbued
-        ? 'One way, one use. Someone already paid for this ride: no energy, and no skill needed.'
-        : hasTp1
-          ? 'One way, one use. Choose Read aloud to teleport there.'
-          : "One way, one use. Without Teleportation I you can't read the incantation aloud.",
+      : scriptRule(script, hasTp1),
   });
 }
 
-function writeScript(engine) {
-  const ctx = {
+function scriptRule(script, hasTp1) {
+  if (script.imbued) return 'One way, one use. Someone already paid for this ride: no energy, and no skill needed.';
+  return hasTp1
+    ? 'One way, one use. Choose Teleport in its menu to go there.'
+    : "One way, one use. Without Teleportation I you can't read the incantation aloud.";
+}
+
+/** The words of the paper that asks for a script's note (I803). */
+export const SCRIPT_NOTE = Object.freeze({
+  where: 'Where it goes',
+  label: 'Add a note, if you like',
+  hint: "Whoever reads the script sees it. It can't be changed later.",
+  create: 'Create Script', // TeleportationScriptDialog.as create_bt
+  report: 'Report',
+  reportTip: 'Tell the team about this note',
+});
+
+/**
+ * paper.js create_script opened the client's TeleportationScriptDialog on where you stood, with room for a note of 180
+ * characters before Create Script (TeleportationScriptDialog.as 41-42, onCreateClick). Nothing is spent until then.
+ */
+function askScript(engine) {
+  const place = here(engine);
+  const check = canCreateScript(state, scriptCtx(engine));
+  if (!check.ok) return engine.toast(check.error || 'You cannot write a script here.'), false;
+  const paper = openNoteView({
+    kicker: 'Teleportation Script',
+    startEdit: true,
+    about: { label: SCRIPT_NOTE.where, text: [place.label || place.tsid, place.hubName].filter(Boolean).join(', ') },
+    bodyLabel: SCRIPT_NOTE.label,
+    hint: SCRIPT_NOTE.hint,
+    saveLabel: SCRIPT_NOTE.create,
+    maxBody: COPY_TAG_RULES.script.note,
+    onSave: (title, note) => {
+      writeScript(engine, { place, note });
+      return true;
+    },
+  });
+  // No page (tests): written straight away, as with an empty note.
+  return paper ? true : writeScript(engine);
+}
+
+function scriptCtx(engine) {
+  return {
     learned: learned(engine),
     paper: countItem(engine.inv, PAPER_CLASS),
     quillWorking: quillWorking(engine),
     unsavable: unsavable(engine, { script: true }),
     now: Date.now(),
   };
-  const out = createScript(state, here(engine), ctx);
+}
+
+function writeScript(engine, { place = here(engine), note = '' } = {}) {
+  const out = createScript(state, place, { ...scriptCtx(engine), note });
   if (!out.ok) return engine.toast(out.error || 'You cannot write a script here.'), false;
   removeItem(engine.inv, PAPER_CLASS, out.costs.paper);
   const wear = useToolCondition(engine.toolState, QUILL_CLASS, out.costs.quillWear);
@@ -1059,7 +1114,7 @@ export const teleportationFeature = {
       return true;
     }
     if (classTsid === PAPER_CLASS && verbId === 'create_script') {
-      writeScript(engine);
+      askScript(engine);
       return true;
     }
     return false;

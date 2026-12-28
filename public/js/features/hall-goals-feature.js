@@ -28,19 +28,20 @@
  */
 
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
+import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { floorYAt } from '../group-hall-lot.js?v=69600f67';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { mountNoteView, closeNoteView } from '../note-view.js?v=472c0aa4';
+import { mountNoteView, closeNoteView } from '../note-view.js?v=8406cba4';
 import { SNAP_TEXT, appendSnapRichText } from '../snap-links.js?v=c4348ddc';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { greyWaitingVerbs } from '../street-objects.js?v=1bade743';
+import { greyWaitingVerbs } from '../street-objects.js?v=5d881094';
 import { answerWaitMs } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=1d79f3f5';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=e1331b35';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_BOARD_NOTES_MAX,
@@ -1418,7 +1419,7 @@ export function openBoard(engine, initialTab = 'bulletin') {
     } else bulletinPanel.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.nobody));
     bulletinPanel.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-fulfilled': '' }, HALL_GOALS_TEXT.fulfilled(g.fulfilled)));
     if (r.def.give && !r.done) {
-      const have = demo ? 99 : countItem(engine.inv, r.def.give.cls);
+      const have = demo ? 99 : Math.min(countItem(engine.inv, r.def.give.cls), keptLeaves(r.def.give.cls));
       const form = el('form', { className: 'hall-goal-give' });
       form.appendChild(el('label', { for: 'hall-goal-n' }, HALL_GOALS_TEXT.giveHow));
       const range = giveRange(r, have);
@@ -1511,6 +1512,11 @@ async function give(engine, n) {
   if (!def?.give || !client) return false;
   const want = Math.max(1, Math.min(500, Math.floor(Number(n) || 0)));
   const have = demo ? 99 : countItem(engine.inv, def.give.cls);
+  const kept = demo ? '' : keptWhy(def.give.cls, { n: want });
+  if (kept) {
+    tell(engine, kept);
+    return false;
+  }
   if (have < want) {
     tell(engine, have ? HALL_GOALS_TEXT.giveNone(def.give.many) : HALL_GOALS_TEXT.giveNone(def.give.many));
     return false;

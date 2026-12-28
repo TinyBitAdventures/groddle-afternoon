@@ -50,20 +50,21 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=ced6eaac';
-import { copyNote } from '../copy-picks.js?v=2a761463';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=49c41864';
+import { keptWhy } from '../kept-items.js?v=2c76e80b';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=1617ac4c';
+import { copyNote } from '../copy-picks.js?v=c2396389';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=55af3466';
 import { pieceLabel } from '../furniture-upgrades.js?v=5a0ec4c0';
 import { animateStyleImg } from '../furniture-anim-img.js?v=119062cd';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
-import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=1e02af52';
+import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=72edcf38';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=2ea13a50';
-import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, keepsOnlyLook, pickToolCopies, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=53dee6d2';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=120c98fd';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d900b5cc';
+import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, keepsOnlyLook, pickToolCopies, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=7a614886';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=2ba2a9c6';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d77a51e6';
 import { placeName } from '../home-rooms.js?v=f1178dbc';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=fb80a561';
-import { homesFeature } from './homes-feature.js?v=9dc8a818';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=607f2cbc';
+import { homesFeature } from './homes-feature.js?v=cd322255';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import {
   SDB_PRICE_MAX,
@@ -102,7 +103,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=62601217';
+} from '../home-storage.js?v=288c03d1';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -114,7 +115,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=650cadb0';
+} from '../old-house-storage.js?v=6520b224';
 import { ESTATE_CLOSET_TEXT, isEstateCloset } from '../estate-closet.js?v=40b5418f';
 import {
   closeStorageWindow,
@@ -126,16 +127,16 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=3b8650fe';
-import { sdbHoverLabel } from '../enter-chooser.js?v=c82f2d87';
+} from '../ui/storage-windows.js?v=19f4923a';
+import { sdbHoverLabel } from '../enter-chooser.js?v=2a3aa376';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
-import { GIFT_WRAPPED } from '../gifts.js?v=875e7fc2';
-import { copyIcon } from '../books.js?v=a5500ec0';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=dc15a58d';
+import { GIFT_WRAPPED } from '../gifts.js?v=7d63abfd';
+import { copyIcon } from '../books.js?v=149b8268';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=73985242';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 
 export const HOME_STORAGE_ID = 'home-storage';
@@ -932,6 +933,12 @@ function cabinetPutFromPack(engine, cls, count, { slot = null, copy = null, bag 
   const why = accepts(cls);
   if (why) {
     win.handle.note(why, true);
+    return 0;
+  }
+  // I881: into another player's cabinet it is given away; into your own it is only put away.
+  const kept = win.owner ? keptWhy(cls, { n: count, copy, bag }) : '';
+  if (kept) {
+    win.handle.note(kept, true);
     return 0;
   }
   // #108: a bag goes in whole, with what it holds (the owner's own cabinet); a key-holder moves empty bags only.

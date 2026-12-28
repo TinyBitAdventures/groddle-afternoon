@@ -13,10 +13,10 @@ import { FakeEl, fakePixi } from './fake-scene.js';
 import { HALL_GOALS_TEXT, setHallGoals } from '../public/js/hall-goals.js?v=49f4ded3';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=1d79f3f5';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=dffedab8';
-import { closeNoteView } from '../public/js/note-view.js?v=472c0aa4';
-import { ensureMakingItems, loadRecipeCatalogFromFile, searchRecipes } from '../public/js/making.js?v=eb19ce38';
+import { setHallDemo } from '../public/js/hall-demo.js?v=e1331b35';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=5f44b13b';
+import { closeNoteView } from '../public/js/note-view.js?v=8406cba4';
+import { ensureMakingItems, loadRecipeCatalogFromFile, searchRecipes } from '../public/js/making.js?v=3c09c9d5';
 
 const ROOT = join(import.meta.dirname, '..');
 const wait = (ms = 15) => new Promise((r) => setTimeout(r, ms));

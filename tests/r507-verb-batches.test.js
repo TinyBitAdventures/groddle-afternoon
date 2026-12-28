@@ -21,9 +21,9 @@ import {
   recipeTaskLimit,
   setRecipeCatalog,
   verbBatchWornLine,
-} from '../public/js/making.js?v=eb19ce38';
-import { getToolCondition, createToolConditionState } from '../public/js/tools.js?v=53dee6d2';
-import { makingOutputAchievementCounters } from '../public/js/achievements.js?v=edc030fb';
+} from '../public/js/making.js?v=3c09c9d5';
+import { getToolCondition, createToolConditionState } from '../public/js/tools.js?v=7a614886';
+import { makingOutputAchievementCounters } from '../public/js/achievements.js?v=7630aef5';
 
 const root = join(import.meta.dirname, '..');
 const recipes = JSON.parse(readFileSync(join(root, 'public/assets/content/recipes.json'), 'utf8'));

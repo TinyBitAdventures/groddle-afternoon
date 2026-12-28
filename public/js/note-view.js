@@ -187,7 +187,8 @@ export function closeNoteView({ silent = false } = {}) {
 
 /**
  * Read a note, or write on it.
- * opts: { kicker, title, body, byline, reason, editable, startEdit,
+ * opts: { kicker, title, body, byline, reason, editable, startEdit, about: { label, text } (in the title's place: only the
+ *         body is written), bodyLabel, hint, saveLabel,
  *         maxTitle, maxBody, onSave(title, body) -> string|true, extra: [{ label, onClick, primary, disabled, title }], onClose }
  */
 export function openNoteView(opts = {}) {
@@ -216,16 +217,20 @@ export function openNoteView(opts = {}) {
       return;
     }
     const form = el('form');
-    form.appendChild(el('label', { for: 'note-view-title' }, 'Title'));
+    // I803: a Teleportation Script's note has no title: where it goes stands there.
+    if (opts.about) {
+      form.appendChild(el('div', { className: 'note-hint' }, opts.about.label));
+      form.appendChild(el('h2', {}, opts.about.text));
+    } else form.appendChild(el('label', { for: 'note-view-title' }, 'Title'));
     const title = el('input', { id: 'note-view-title', type: 'text', maxlength: String(opts.maxTitle || 150), autocomplete: 'off', spellcheck: 'true' });
     title.value = opts.editTitle ?? (opts.title === 'A note!' ? '' : opts.title || '');
-    form.appendChild(title);
-    form.appendChild(el('label', { for: 'note-view-body' }, 'What it says'));
+    if (!opts.about) form.appendChild(title);
+    form.appendChild(el('label', { for: 'note-view-body' }, opts.bodyLabel || 'What it says'));
     const body = el('textarea', { id: 'note-view-body', maxlength: String(opts.maxBody || 1000), spellcheck: 'true' });
     body.value = opts.editBody ?? opts.body ?? '';
     form.appendChild(body);
     const foot = el('div', { className: 'note-edit-foot' });
-    foot.appendChild(el('div', { className: 'note-hint', 'data-snap-embed-hint': '' }, SNAP_TEXT.embedHint));
+    foot.appendChild(el('div', opts.hint ? { className: 'note-hint' } : { className: 'note-hint', 'data-snap-embed-hint': '' }, opts.hint || SNAP_TEXT.embedHint));
     const count = el('div', { className: 'note-count' });
     const updateCount = () => { count.textContent = `${body.value.length} / ${opts.maxBody || 1000}`; };
     body.addEventListener('input', updateCount);
@@ -236,7 +241,7 @@ export function openNoteView(opts = {}) {
     form.appendChild(error);
     const actions = el('div', { className: 'note-actions' });
     actions.appendChild(button('Cancel', () => (opts.startEdit ? closeNoteView() : render(false))));
-    const save = el('button', { type: 'submit', className: 'is-primary' }, 'Save');
+    const save = el('button', { type: 'submit', className: 'is-primary' }, opts.saveLabel || 'Save');
     actions.appendChild(save);
     form.appendChild(actions);
     form.addEventListener('submit', (event) => {
@@ -249,7 +254,7 @@ export function openNoteView(opts = {}) {
       closeNoteView();
     });
     card.appendChild(form);
-    requestAnimationFrame(() => (opts.startEdit && !title.value ? title : body).focus());
+    requestAnimationFrame(() => (opts.startEdit && !opts.about && !title.value ? title : body).focus());
   };
   mount(card, { label: opts.title || 'Note', onClose: opts.onClose });
   render(Boolean(opts.startEdit));

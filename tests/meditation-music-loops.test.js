@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { createToolConditionState } from '../public/js/tools.js?v=53dee6d2';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=a31ec5b3';
+import { createToolConditionState } from '../public/js/tools.js?v=7a614886';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=0b57b4d6';
 
 
 const feature = readFileSync(new URL('../public/js/features/meditation-feature.js', import.meta.url), 'utf8');

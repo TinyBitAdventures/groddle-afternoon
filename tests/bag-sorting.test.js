@@ -29,11 +29,11 @@ import {
   specializeBag,
   stackUp,
   unitOrder,
-} from '../public/js/pack-slots.js?v=1e02af52';
+} from '../public/js/pack-slots.js?v=72edcf38';
 import { SORT_TAG_CLASSES } from '../public/js/pack-slots-data.js?v=2ea13a50';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=cf714730';
-import { createToolConditionState } from '../public/js/tools.js?v=53dee6d2';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=935dc30d';
+import { createToolConditionState } from '../public/js/tools.js?v=7a614886';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=da30679f';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -287,27 +287,27 @@ describe('the bag menu (features/bags-feature.js)', () => {
     bagsFeature.init(none);
     bagsFeature.restore({ v: 1, prefs, migrated: true }, none);
     bagsFeature.packBagMenu('b1');
-    assert.deepEqual(bagsFeature.packVerbs('bag_bigger', none).map((v) => v.id), ['bags_rename']);
+    assert.deepEqual(bagsFeature.packVerbs('bag_bigger', none).map((v) => v.id), ['bags_rename', 'bags_keep']);
     const all = engineWith({ ...inv }, ['pack_internal_sortitude', 'pack_magic_sort', 'pack_stack_up_bags']);
     bagsFeature.init(all);
     bagsFeature.restore({ v: 1, prefs, migrated: true }, all);
     bagsFeature.packBagMenu('b1');
     const verbs = bagsFeature.packVerbs('bag_bigger', all);
     // One Sort row (its sorts on a second level: the next test), then Magic sort, Stack up, Rename.
-    assert.deepEqual(verbs.map((v) => v.label), ['Sort', 'Magic sort', 'Stack up', 'Rename']);
-    assert.deepEqual(verbs.map((v) => v.id), ['bags_sort', 'bags_magic_sort', 'bags_stack_up', 'bags_rename']);
+    assert.deepEqual(verbs.map((v) => v.label), ['Sort', 'Magic sort', 'Stack up', 'Rename', 'Keep this bag']);
+    assert.deepEqual(verbs.map((v) => v.id), ['bags_sort', 'bags_magic_sort', 'bags_stack_up', 'bags_rename', 'bags_keep']);
     assert.equal(verbs.find((v) => v.id === 'bags_magic_sort').enabled, false);
     // Stack Up alone: Stack up and Rename, no Sort row.
     const stackOnly = engineWith({ ...inv }, ['pack_stack_up_bags']);
     bagsFeature.init(stackOnly);
     bagsFeature.restore({ v: 1, prefs, migrated: true }, stackOnly);
     bagsFeature.packBagMenu('b1');
-    assert.deepEqual(bagsFeature.packVerbs('bag_bigger', stackOnly).map((v) => v.id), ['bags_stack_up', 'bags_rename']);
+    assert.deepEqual(bagsFeature.packVerbs('bag_bigger', stackOnly).map((v) => v.id), ['bags_stack_up', 'bags_rename', 'bags_keep']);
     bagsFeature.init(all);
     bagsFeature.restore({ v: 1, prefs, migrated: true }, all);
     // A toolbox: no Sort: verbs, but Magic sort (custom categories) and Stack up.
     bagsFeature.packBagMenu('b3');
-    assert.deepEqual(bagsFeature.packVerbs('bag_toolbox_red', all).map((v) => v.id), ['bags_magic_sort', 'bags_stack_up', 'bags_rename']);
+    assert.deepEqual(bagsFeature.packVerbs('bag_toolbox_red', all).map((v) => v.id), ['bags_magic_sort', 'bags_stack_up', 'bags_rename', 'bags_keep']);
   });
 
   it('the Sort row\'s second level: All, then the sorts in sort_on order by their plain names, the current one checked', () => {

@@ -58,14 +58,15 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d900b5cc';
-import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=53dee6d2';
+import { keptLeaves } from '../kept-items.js?v=2c76e80b';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d77a51e6';
+import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=7a614886';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=2a761463';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=c2396389';
 import {
   AUCTION_TEXT as T,
   DEFAULT_RULES,
@@ -95,14 +96,14 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=0f89fb32';
+} from '../auctions.js?v=6e947a7f';
 import { receiptCopy } from '../player-mail.js?v=8b152ad6';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=1393e1f7';
-import { openReportView } from '../note-view.js?v=472c0aa4';
-import { readNoteWords } from './street-furniture-feature.js?v=6c869133';
+import { openReportView } from '../note-view.js?v=8406cba4';
+import { readNoteWords } from './street-furniture-feature.js?v=fa39151f';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
-import { copyIcon } from '../books.js?v=a5500ec0';
+import { copyIcon } from '../books.js?v=149b8268';
 
 /** The currants ledger's words for a move that names no item: l listed, b bought, p a sale paid. */
 const AUCTION_NOTES = { l: 'Listing fees', b: 'Bought', p: 'Sold' };
@@ -799,7 +800,7 @@ function createSession(engine) {
     const out = [];
     for (const row of listPackSlots(engine.inv || {})) {
       const c = row.classTsid;
-      const have = countItem(engine.inv, c);
+      const have = Math.min(countItem(engine.inv, c), keptLeaves(c));
       if (have <= 0 || out.some((x) => x.c === c)) continue;
       const site = mine.listable[c];
       if (haveMine && !site) continue;

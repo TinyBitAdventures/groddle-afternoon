@@ -66,7 +66,7 @@
  */
 
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
-import { bindContextTrigger } from '../ui/context-menu.js?v=5de18621';
+import { bindContextTrigger } from '../ui/context-menu.js?v=37ce9f9e';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import {
@@ -92,10 +92,10 @@ import {
   sortBuddies,
 } from '../buddies.js?v=6d9aa1d6';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, pinVerbs } from '../buddy-pins.js?v=c29bd31b';
-import { AUCTION_TEXT } from '../auctions.js?v=0f89fb32';
+import { AUCTION_TEXT } from '../auctions.js?v=6e947a7f';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=ae564271';
-import { openReportView } from '../note-view.js?v=472c0aa4';
+import { openReportView } from '../note-view.js?v=8406cba4';
 import { createBuddyFaces } from '../ui/buddy-face.js?v=cb11f179';
 import { peopleWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
 

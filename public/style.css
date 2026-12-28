@@ -3456,6 +3456,12 @@ button.play-context-head:focus-visible {
   background: var(--status-good);
   transition: width 180ms ease;
 }
+/* I881: the ribbon on what the player is keeping (js/kept-items.js); beside the dot of a bag with a broken tool in it. */
+.pack-slot .pack-kept {
+  position: absolute; top: -2px; left: 4px; z-index: var(--z-raised); width: 9px; height: 14px; pointer-events: none;
+  background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+}
+.pack-slot:has(.pack-bag-broken) .pack-kept { left: 14px; }
 .pack-slots .pack-slot.is-broken {
   filter: saturate(0.35);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--status-danger) 72%, transparent);
@@ -14703,6 +14709,13 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] .vm-row .vm-backicon { flex: none; color: var(--text-muted); }
 [data-ui="modern"] .vm-row .vm-check { flex: none; color: var(--good); }
 /* G1246: a choice's picture before its words (a bag's sorts, each with the icon its badge shows). */
+/* I881: a row that is a switch (Keep this). */
+.vm-row .vm-switch { position: relative; flex: none; width: 30px; height: 17px; margin-left: auto; border-radius: var(--radius-pill); background: var(--border-strong); transition: background 140ms ease; }
+.vm-row .vm-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--c-white); transition: transform 140ms ease; }
+[data-ui="classic"] .vm-row .vm-switch { margin-left: var(--sp-3); }
+.vm-row .vm-switch.is-on { background: var(--status-good); }
+.vm-row .vm-switch.is-on::after { transform: translateX(13px); }
+@media (prefers-reduced-motion: reduce) { .vm-row .vm-switch, .vm-row .vm-switch::after { transition: none; } }
 .vm-row .vm-icon { flex: none; width: 18px; height: 18px; object-fit: contain; }
 [data-ui="modern"] .vm-row.vm-back .vm-label { color: var(--text-muted); }
 /* A verb's picture level (Feed what?, Incubate what?, Deposit what?; makePickTile): the stacks as

@@ -5,7 +5,7 @@
  * go to the group's members only (groddle-afternoon-site HallLibrary.php memberHall), and so does the room.
  */
 
-import { LIBRARY_ROW_SHARES, LIBRARY_TEXT, bookBay } from './group-hall-library.js?v=1020513c';
+import { LIBRARY_ROW_SHARES, LIBRARY_TEXT, bookBay } from './group-hall-library.js?v=5f77a041';
 
 export const CARD_CATALOG_BLURB_MAX = 120;
 

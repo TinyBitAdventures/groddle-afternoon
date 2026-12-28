@@ -27,7 +27,7 @@
  * duplicate them.
  */
 
-import { cleanCopyTagOf } from './copy-tags.js?v=4037894c';
+import { cleanCopyTagOf } from './copy-tags.js?v=615eefb8';
 import { cleanErrand } from './map-errand.js?v=cc62870c';
 
 export const TELEPORT_SKILLS = Object.freeze([
@@ -448,7 +448,7 @@ export function canCreateScript(state, ctx = {}) {
 export function createScript(state, location, ctx = {}) {
   const gate = canCreateScript(state, ctx);
   if (!gate.ok) return gate;
-  const tag = scriptTag({ destination: cleanLocation(location), imbued: false });
+  const tag = scriptTag({ destination: cleanLocation(location), imbued: false, note: ctx.note });
   if (!tag) return { ok: false, error: TELEPORT_TEXT.cantSave };
   return {
     ok: true,
@@ -505,14 +505,15 @@ export function scriptTag(script) {
     hubId: d.hubId || '',
     hubName: d.hubName || '',
     imbued: script.imbued === true,
+    ...(script.note ? { note: script.note } : {}),
   });
 }
 
-/** What a copy's words say: { destination, imbued, title }, or null for a copy with none. */
+/** What a copy's words say: { destination, imbued, title, note? }, or null for a copy with none. */
 export function scriptFromTag(tag) {
   if (!tag || typeof tag !== 'object' || !tag.tsid) return null;
   const destination = cleanLocation(tag);
-  return { destination, imbued: tag.imbued === true, title: scriptTitle(destination) };
+  return { destination, imbued: tag.imbued === true, title: scriptTitle(destination), ...(tag.note ? { note: tag.note } : {}) };
 }
 
 /**

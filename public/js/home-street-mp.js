@@ -20,10 +20,10 @@
  */
 
 import { asWritten } from './html-text.js?v=4835aba1';
-import { packPickupRow } from './pickup-room.js?v=e44d1df8';
+import { packPickupRow } from './pickup-room.js?v=a34d82e0';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=fb80a561';
-import { COPY_TAG_RULES, cleanCopyTagOf } from './copy-tags.js?v=4037894c';
+import { possessive } from './neighbours-mp.js?v=607f2cbc';
+import { COPY_TAG_RULES, cleanCopyTagOf } from './copy-tags.js?v=615eefb8';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 
 export const HOME_STREET_MP_ID = 'home-street-mp';

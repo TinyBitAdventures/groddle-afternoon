@@ -20,23 +20,24 @@ import {
   CLOTH_COLOURS, CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, HOPPER_ART, HOPPER_WORLD_X, POOL_RULE,
   crestHex, crestSvg, crestSymbolLabel, crestSymbolUrl, crestToSend, crestUrls, drawCrest, dyeCloth, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=0ec5dea2';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=1d79f3f5';
+} from '../hall-extras.js?v=8b9a951a';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=e1331b35';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=65cbb3e0';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=cb3b5beb';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { RECIPE_CATALOG } from '../making.js?v=eb19ce38';
+import { keptLeaves } from '../kept-items.js?v=2c76e80b';
+import { RECIPE_CATALOG } from '../making.js?v=3c09c9d5';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=0ef9949e';
+import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=b7605601';
 import { BANNER_CREST, HALL_FURNITURE_DECOR } from '../group-hall-furniture.js?v=efc6c979';
-import { setChatAvatarHook } from '../ui/social-drawer.js?v=d0884abd';
-import { markStreetEntity } from '../street-render.js?v=bf14b889';
+import { setChatAvatarHook } from '../ui/social-drawer.js?v=66ed5938';
+import { markStreetEntity } from '../street-render.js?v=9c80e437';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 
@@ -644,12 +645,12 @@ function hopperNodes(engine, v) {
   out.push(ul);
   // Put in from your pack.
   const recipes = hopperRecipes(RECIPE_CATALOG);
-  const fit = hopperClasses(recipes).filter((c) => countItem(engine.inv || {}, c) > 0);
+  const fit = hopperClasses(recipes).filter((c) => Math.min(countItem(engine.inv || {}, c), keptLeaves(c)) > 0);
   out.push(el('h3', {}, 'Put in from your pack'));
   if (!fit.length) out.push(el('p', { class: 'hx-note' }, 'Nothing in your pack goes in the hopper.'));
   const putList = el('ul', { 'data-hx-puts': '' });
   for (const cls of fit) {
-    const have = countItem(engine.inv, cls);
+    const have = Math.min(countItem(engine.inv, cls), keptLeaves(cls));
     const li = el('li', { 'data-hx-put-row': cls });
     const n = el('input', { type: 'number', min: '1', max: String(have), step: '1', value: String(have), 'aria-label': `How many ${plural(cls, 2)}` });
     li.append(el('img', { src: itemIcon(cls), alt: '' }), el('span', { class: 'hx-grow' }, `${labelOf(cls)} (${have})`), n, btn(T.put, { 'data-hx-put': cls }, () => {

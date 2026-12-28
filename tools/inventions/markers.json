@@ -2236,6 +2236,9 @@
     "ours: * (inventions ours-keepsake-words).": "ours-keepsake-words",
     "ours: its quests may still want it, when it says why (ours:": "cabinet-quest-item-hold"
   },
+  "public/js/kept-items.js": {
+    "ours: * Keep this (idea I881, ours, Austin 2026-12-28): a mark that stops a": "keep-this"
+  },
   "public/js/kept-with-you.js": {
     "glitch-had-none: * picked up again. Glitch had no Gazette; the rule and the words are": "books-stay-with-you",
     "ours: Ours (2026-12-12): what a path says for a Book that": "books-stay-with-you",

@@ -14,11 +14,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=2c07aaa5';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
 import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
 import { ROOM_ITEMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { keepsakeReason } from '../public/js/keepsakes.js?v=71c1b6d2';
-import { PACK_COPY, isElementClass } from '../public/js/pack-slots.js?v=1e02af52';
+import { PACK_COPY, isElementClass } from '../public/js/pack-slots.js?v=72edcf38';
 import { tradeRefusal } from '../public/js/tradeable.js?v=2e257171';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM } from '../public/js/glitchmas-keepsake.js?v=d540a171';
 import { CONTRABAND as CONTRABAND_CLASS, CONTRABAND_ITEM } from '../public/js/smuggling.js?v=0c9a3870';
@@ -27,6 +27,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');
 const slice = (start, end) => game.slice(game.indexOf(start), game.indexOf(end, game.indexOf(start)));
 const src = [
+  // I881: nothing is kept here (js/kept-items.js has its own tests).
+  "const keptWhy = () => ''; const packSelected = null;",
   slice('function packDropBlockReason(', '\n}\n') + '\n}\n',
   slice('const PACK_BAG_LOCKED', '\nfunction dropPackBag('),
 ].join('\n');

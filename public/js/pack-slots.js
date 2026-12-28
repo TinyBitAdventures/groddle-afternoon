@@ -738,13 +738,15 @@ const rowHolds = (prefs, key) => (prefs.place[key] || []).some(Boolean);
  * held, in the pack, other bags or the rock). A bag that holds something leaves the pack by its key
  * (takeBag), never by a count. Returns the rows kept, in saved order.
  */
-export function bagsKept(rows, n, prefs, leave = [], wait = []) {
+export function bagsKept(rows, n, prefs, leave = [], wait = [], keptBags = []) {
   const list = Array.isArray(rows) ? rows : [];
   const want = Math.max(0, Math.floor(Number(n) || 0));
   if (list.length <= want) return list.slice();
   const chosen = new Set((Array.isArray(leave) ? leave : []).map(String));
   const waits = new Set((Array.isArray(wait) ? wait : []).map(String));
   const tier = (row) => {
+    // A bag the player is keeping (js/kept-items.js) is the last to go.
+    if (keptBags.includes(row.key)) return 5;
     if (rowHolds(prefs, row.key)) return 4;
     if (chosen.has(row.key)) return 0;
     if (waits.has(row.key)) return 3;
@@ -798,6 +800,7 @@ export function layoutPack(inv, prefs = null, opts = {}) {
   // R76 (#1086): a class with fewer bags than saved rows loses the bags chosen to leave, else the empty plain ones (bagsKept).
   const leave = Array.isArray(opts.bagsLeave) ? opts.bagsLeave.map(String) : [];
   const wait = Array.isArray(opts.bagsWait) ? opts.bagsWait.map(String) : [];
+  const keptBags = Array.isArray(opts.keptBags) ? opts.keptBags.map(String) : [];
   const gone = [];
   const savedByCls = new Map();
   for (const row of saved.bags) {
@@ -811,7 +814,7 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     const hung = isRingBag(cls) ? ringShare(cls, inv[cls], saved, opts) : 0;
     if (hung > 0) ring[cls] = hung;
     const n = Math.max(0, Math.floor(Number(inv[cls]) || 0)) - hung;
-    const rows = bagsKept(savedByCls.get(cls) || [], n, saved, leave, wait);
+    const rows = bagsKept(savedByCls.get(cls) || [], n, saved, leave, wait, keptBags);
     for (const row of savedByCls.get(cls) || []) if (!rows.includes(row)) gone.push(row.key);
     for (const row of rows) instances.push({ key: row.key, cls, placed: false, name: row.name || '', sort: row.sort || '', sortNamed: Boolean(row.sortNamed) });
     for (let i = rows.length; i < n; i += 1) {
@@ -966,6 +969,8 @@ export function layoutPack(inv, prefs = null, opts = {}) {
       // Fireflies) gives its last unit first: the copy js/tools.js lets go when no verb chose one,
       // so the slot that empties is always the one whose wear left (2026-11-04).
       if (opts.lastFirst?.(cls)) firstFirst.reverse();
+      // What is in a bag the player is keeping goes last (js/kept-items.js); a class of copies goes by its copy.
+      else if (keptBags.length) firstFirst.sort((a, b) => Number(keptBags.includes(a.container.key)) - Number(keptBags.includes(b.container.key)));
       // The stack a verb was used on gives first (takeFirst), then the rest in slot order.
       const first = [];
       for (const p of Array.isArray(opts.takeFirst) ? opts.takeFirst : []) {

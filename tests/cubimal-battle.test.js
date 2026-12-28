@@ -34,14 +34,14 @@ import {
 } from '../public/js/cubimal-battle.js?v=4679d820';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=53dee6d2';
-import { cleanCopyTagOf } from '../public/js/copy-tags.js?v=4037894c';
-import { FEATURES } from '../public/js/features/index.js?v=85cd7309';
-import { cubimalBattleFeature, CUBIMAL_BATTLE_FEATURE_ID } from '../public/js/features/cubimal-battle-feature.js?v=919b48a6';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=a2e28ce8';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=7a614886';
+import { cleanCopyTagOf } from '../public/js/copy-tags.js?v=615eefb8';
+import { FEATURES } from '../public/js/features/index.js?v=6ca2ec92';
+import { cubimalBattleFeature, CUBIMAL_BATTLE_FEATURE_ID } from '../public/js/features/cubimal-battle-feature.js?v=eb7a2383';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=63dcfde0';
 import { holdKeepsBusy } from '../public/js/instance-holds.js?v=42271e32';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=2c07aaa5';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=edc030fb';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=7630aef5';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

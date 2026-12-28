@@ -55,7 +55,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=e44d1df8';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=a34d82e0';
 import { itemName } from '../item-names.js?v=02574403';
 import {
   BAGS_NEEDED,
@@ -161,8 +161,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=ae8fe7ed';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=c0e0ac72';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=1f494e01';
+import { assignQuest, completeQuest } from '../quests.js?v=e2ee7d25';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=b82cfbb6';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -174,7 +174,7 @@ import {
   replaySkill,
   replayStage,
 } from '../newxp-replay.js?v=09888987';
-import { getQuestCatalog } from '../content-catalogs.js?v=2c07aaa5';
+import { getQuestCatalog } from '../content-catalogs.js?v=11094ba6';
 import { locationEventsApi } from './location-events-feature.js?v=18d45e4d';
 import * as kit from '../quest-rooms/kit.js?v=d4318c17';
 import { forgetTexture, frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=fd83a729';
@@ -182,7 +182,7 @@ import { upgradeSource } from '../sprite-hires.js?v=f55ef3b3';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=03d26d11';
 import { HOME_MACHINE } from '../home-ticket.js?v=e8b441f3';
-import { createAnimalState } from '../animals.js?v=5527d2b8';
+import { createAnimalState } from '../animals.js?v=43820167';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

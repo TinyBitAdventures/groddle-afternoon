@@ -28,11 +28,11 @@ import {
   streetWidth,
 } from '../public/js/animal-crowding.js?v=3ccd0194';
 import { SAD_PIGGY_LINES, ensurePiggyMood } from '../public/js/animal-mood.js?v=c8cc8797';
-import { createAnimalState } from '../public/js/animals.js?v=5527d2b8';
+import { createAnimalState } from '../public/js/animals.js?v=43820167';
 import { GAME_DAY_MS, getGameDayStartMs } from '../public/js/game-day.js?v=6a011ead';
 import { advanceYard, capturePiggy, createMachine, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=6b46ad22';
-import { getVerbsFor } from '../public/content.js?v=50733375';
-import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=6962e926';
+import { getVerbsFor } from '../public/content.js?v=9be6ffea';
+import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=4457226d';
 
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
 const fixed = (v) => () => v;

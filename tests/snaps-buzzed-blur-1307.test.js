@@ -22,7 +22,7 @@ import {
 } from '../public/js/snap-filters.js?v=5723b041';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=1307';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=607fff4f';
-import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=ced6eaac';
+import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=1617ac4c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CAMERA_MAN = join(root, '..', 'glitch-client', 'com', 'tinyspeck', 'engine', 'view', 'gameoverlay', 'CameraMan.as');

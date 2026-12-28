@@ -108,10 +108,10 @@ const {
   ARRANGE_TEXT,
   cultivationUnder,
   swapCultivations,
-} = await import('../public/js/home-arrange.js?v=58ae58e2');
+} = await import('../public/js/home-arrange.js?v=e6c5d87c');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=4bdacb64');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=9dc8a818');
-const { createGarden } = await import('../public/js/garden.js?v=ca884f07');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=cd322255');
+const { createGarden } = await import('../public/js/garden.js?v=77cc715d');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

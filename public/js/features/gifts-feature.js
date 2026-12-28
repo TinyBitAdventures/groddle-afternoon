@@ -49,15 +49,16 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=53dee6d2';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d900b5cc';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=2a761463';
-import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=1e02af52';
+import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=7a614886';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d77a51e6';
+import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=c2396389';
+import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=72edcf38';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=6c869133';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=fa39151f';
 import { noteDropWire } from '../ground-notes.js?v=1393e1f7';
 import {
   BOX_KEEP,
@@ -87,14 +88,14 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=875e7fc2';
+} from '../gifts.js?v=7d63abfd';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=ce058a0e';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=120c98fd';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=2ba2a9c6';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
-import { copyIcon } from '../books.js?v=a5500ec0';
+import { copyIcon } from '../books.js?v=149b8268';
 
 export const GIFTS_FEATURE_ID = 'gifts';
 export const GIFT_VERB = 'gift_give';
@@ -448,7 +449,7 @@ function createSession(engine, client) {
       const inside = bagWire(found.layout, box);
       const k = inside.length;
       const note = k ? `${k} ${k === 1 ? 'stack' : 'stacks'} inside` : 'empty';
-      out.push({ kind: 'bag', c, n: 1, max: 1, bagKey: box.key, label: box.label || itemLabel(c, 1), note, have: 1, reason: bagReason(inside, c) });
+      out.push({ kind: 'bag', c, n: 1, max: 1, bagKey: box.key, label: box.label || itemLabel(c, 1), note, have: 1, reason: bagReason(inside, c) || keptWhy(c, { bag: box.key }) });
     }
     // A bag of the class with no slot of its own (the magic rock holds it) goes by its count, as before.
     const loose = have - found.bags.length;
@@ -477,10 +478,10 @@ function createSession(engine, client) {
       if (c === GIFT_NOTE) {
         const written = writtenCarriedNotes(engine);
         for (const n of written) {
-          if (!busyNotes.has(n.id)) out.push({ kind: 'note', c, n: 1, noteId: n.id, label: n.title || 'Note', reason: '' });
+          if (!busyNotes.has(n.id)) out.push({ kind: 'note', c, n: 1, noteId: n.id, label: n.title || 'Note', reason: keptWhy(c) });
         }
         const blank = have - written.length;
-        if (blank > 0) out.push({ kind: 'stack', c, n: 1, max: 1, label: 'A blank Note', reason: '' });
+        if (blank > 0) out.push({ kind: 'stack', c, n: 1, max: 1, label: 'A blank Note', reason: keptWhy(c) });
         continue;
       }
       const reason = table ? giveReason(c, table, ITEM_CATALOG[c]?.tags, engine.questState) : '';
@@ -492,7 +493,7 @@ function createSession(engine, client) {
       const picks = engine.toolState ? copyPicks(engine.toolState, c) : null;
       if (picks && give?.from?.cls !== c) {
         for (const p of picks) {
-          out.push({ kind: 'stack', c, n: 1, max: Math.min(p.count, stackMax(c, table)), copy: p.copy, copies: p.copies, r: p.r, t: p.t, label: itemLabel(c, p.count), note: p.note, title: p.title || '', have: p.count, reason });
+          out.push({ kind: 'stack', c, n: 1, max: Math.min(p.count, stackMax(c, table)), copy: p.copy, copies: p.copies, r: p.r, t: p.t, label: itemLabel(c, p.count), note: p.note, title: p.title || '', have: p.count, reason: reason || keptWhy(c, { copies: p.copies, n: p.count }) });
         }
         continue;
       }
@@ -501,11 +502,11 @@ function createSession(engine, client) {
       const rank = from ? unitRankAt(from, c, give.from.container, give.from.index) : -1;
       const mine = rank >= 0 ? picks.find((p) => p.copies.includes(rank)) : null;
       const fromScript = mine && copyTagKind(c) === 'script' ? scriptFromTag(copyTag(engine.toolState, c, rank)) : null;
-      out.push({ kind: 'stack', c, n: 1, max: Math.min(have, stackMax(c, table), own), label: itemLabel(c, mine && own === 1 ? 1 : have), ...(mine ? { note: mine.note, title: fromScript ? scriptLabel(fromScript) : '' } : {}), have: fromScript ? 1 : have, reason });
+      out.push({ kind: 'stack', c, n: 1, max: Math.max(1, Math.min(have, stackMax(c, table), own, give?.from?.cls === c ? Infinity : keptLeaves(c))), label: itemLabel(c, mine && own === 1 ? 1 : have), ...(mine ? { note: mine.note, title: fromScript ? scriptLabel(fromScript) : '' } : {}), have: fromScript ? 1 : have, reason: reason || keptWhy(c, { copy: rank >= 0 ? rank : null, container: give?.from?.cls === c ? give.from.container : '' }) });
     }
     heldBoxes(engine).forEach((b) => {
       if (busyBoxes.has(b.id)) return;
-      out.push({ kind: 'box', c: GIFT_WRAPPED, n: 1, boxId: b.id, label: b.from ? `Gift Box from ${b.from.name}` : 'Gift Box', reason: '' });
+      out.push({ kind: 'box', c: GIFT_WRAPPED, n: 1, boxId: b.id, label: b.from ? `Gift Box from ${b.from.name}` : 'Gift Box', reason: keptWhy(GIFT_WRAPPED) });
     });
     return out;
   }
@@ -967,7 +968,7 @@ function createSession(engine, client) {
     const items = packPicks(engine.toolState, rows.map((r) => {
       const c = r.classTsid;
       const have = countItem(engine.inv, c);
-      return { c, label: itemLabel(c, have), count: have, icon: iconFor(c), reason: table ? boxReason(c, table, ITEM_CATALOG[c]?.tags) : '', attrs: { 'data-gift-wrap-item': c } };
+      return { c, label: itemLabel(c, have), count: have, icon: iconFor(c), reason: (table ? boxReason(c, table, ITEM_CATALOG[c]?.tags) : '') || keptWhy(c), attrs: { 'data-gift-wrap-item': c } };
     }));
     picker.update({
       items: items.map((it) => ({ ...it, label: Number.isInteger(it.copy) ? itemLabel(it.c, it.count) : it.label, max: 1, disabled: wrap.picks.some((p) => p.c === it.c), attrs: { ...it.attrs, 'data-gift-copy': Number.isInteger(it.copy) ? it.copy : null } })),
