@@ -47,23 +47,23 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=de76b462';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=3ebbc684';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=4ded635c';
 import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=9843e357';
 import { jumpApex } from '../avatar-step.js?v=c8d40482';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { normaliseGadget } from '../map-gadgets.js?v=aaeec1ae';
-import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=32b49ea1';
+import { normaliseGadget } from '../map-gadgets.js?v=eedace5d';
+import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=e8af1fe8';
 import { longPictures } from '../map-long.js?v=dbdf1f02';
-import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=6804c889';
-import { normaliseCreature } from '../map-creatures.js?v=9683fed2';
-import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=0a16680e';
+import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=10922ab7';
+import { normaliseCreature } from '../map-creatures.js?v=298b7de2';
+import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=aeb40207';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=3e6eb835';
 import { originalOf } from '../street-changes.js?v=13cfb06f';
 import { rideInsides, rideProblems } from '../map-rides.js?v=8b6caac6';
-import { postOffFloor, offFloorWords } from './posts.js?v=14caf037';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=a1f13fd8';
+import { postOffFloor, offFloorWords } from './posts.js?v=a8098da4';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=87657910';
 import { PLAYER_LIMITS } from './limits.js?v=05ead113';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=51affbe7';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';
@@ -662,7 +662,8 @@ export function validateZone(zone, ctx = {}) {
         const them = c.swoop?.at ? (s.creatures || []).find((o) => o?.id === c.swoop.at) : null;
         if (c.swoop?.at && (!them || them === c)) f('CRT-003', c.id, `${who} swoops at ${c.swoop.at}, which is ${them ? 'itself' : 'not on this street'}.`, null, { at: c.swoop.at }, 'Name another creature of this street.');
         else if (them && c.swoop.hit && !them.clips?.[c.swoop.hit]) f('CRT-003', c.id, `${who} makes ${them.name || them.id} play ${c.swoop.hit}, which is not one of its clips.`, null, { missing: [c.swoop.hit] }, 'Name a clip it has, or add the clip.');
-        const said = [...(c.swoop?.says || []), ...(c.swoop?.foiled?.says || []), c.name, c.about, ...(c.says || []), ...(c.verbs || []).flatMap((v) => [v?.label, v?.says, v?.tip, v?.why, v?.refuse?.says, ...aftersOf(v).map((a) => a.says)]), ...thingsOf(c).flatMap((t) => [t.thing.name, t.thing.about]), ...(Array.isArray(c.moods) ? c.moods.flatMap((m) => [m?.about, ...(m?.says || [])]) : []), ...(c.near?.says || []), ...(Array.isArray(c.hearts?.at) ? c.hearts.at.map((h) => h?.says) : [])].filter((t) => typeof t === 'string');
+        if (c.swoop?.foiled?.lasts && !(c.swoop.foiled.when || []).some((w) => /^wearing:/.test(w))) f('CRT-003', c.id, `${who} wears something out (foiled lasts), but its when names nothing worn.`, null, {}, 'Put wearing:<outfit> in its when, or take lasts away.');
+        const said = [...(c.swoop?.says || []), ...(c.swoop?.foiled?.says || []), ...(c.swoop?.foiled?.breaks?.says || []), c.name, c.about, ...(c.says || []), ...(c.verbs || []).flatMap((v) => [v?.label, v?.says, v?.tip, v?.why, v?.refuse?.says, ...aftersOf(v).map((a) => a.says)]), ...thingsOf(c).flatMap((t) => [t.thing.name, t.thing.about]), ...(Array.isArray(c.moods) ? c.moods.flatMap((m) => [m?.about, ...(m?.says || [])]) : []), ...(c.near?.says || []), ...(Array.isArray(c.hearts?.at) ? c.hearts.at.map((h) => h?.says) : [])].filter((t) => typeof t === 'string');
         for (const t of said) {
           const bad = badWords(t);
           if (bad.length) f('TXT-001', c.id, `${who} says "${t}", which uses ${bad.join(' and ')}.`, null, { words: bad }, 'Reword it.');

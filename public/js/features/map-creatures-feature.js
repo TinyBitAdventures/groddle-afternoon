@@ -21,19 +21,19 @@
  * (the thing you hold), mapFriends, mapHearts (all of them).
  */
 import { SCREEN_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=27f4d8ca';
-import { SWOOP_REACH, swoopAim } from '../map-swoop.js?v=ef22f8d8';
-import { tossPath } from '../map-gadgets.js?v=aaeec1ae';
+import { SWOOP_REACH, swoopAim } from '../map-swoop.js?v=6d79f4f5';
+import { tossPath } from '../map-gadgets.js?v=eedace5d';
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=7ce97709';
-import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=9683fed2';
+import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=298b7de2';
 import { groundSeat, groundSitBlock } from '../sit-lie.js?v=618719b4';
 import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
 import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
-import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=7f66c4d5';
-import { wayFrom } from '../map-real.js?v=32b49ea1';
+import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=7ad2381f';
+import { wayFrom } from '../map-real.js?v=e8af1fe8';
 import { createMapBook } from '../map-journal.js?v=461f38ba';
-import { layItems, offerMapQuest, openMapShop, openStation, pay, peck, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=cb0b250b';
-import { ROUTINE_COPY } from '../map-routines.js?v=6804c889';
-import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=ee4bd6d7';
+import { layItems, offerMapQuest, openMapShop, openStation, pay, peck, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=aab865c6';
+import { ROUTINE_COPY } from '../map-routines.js?v=10922ab7';
+import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=93e5316c';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=3c344dd8';
 
@@ -408,9 +408,25 @@ function land(engine, c, d) {
   pecks[foiled ? 'foiled' : 'hit'] += 1;
   if (sound) engine.playSound?.(sound);
   if (lines.length) { if (target) engine.say?.(target, lines[(c.pecked = (c.pecked || 0) + 1) % lines.length], 2200); else engine.floatText?.(p.x, p.y - 130, lines[0], 0xfff4d6); }
-  if (foiled) return;
+  if (foiled) { knock(engine, c); return; }
   visit.pecked(c.n, keyOf(c));
   peck(engine, s, { base: `${c.n.name || 'Something'} swooped at you`, from: c.sprite });
+}
+
+/** What it bounced off has taken a knock, and one too many breaks it: off it comes, until it is mended and put on again. */
+function knock(engine, c) {
+  const was = wornOutfit()?.name || '';
+  const k = visit.knocked(c.n, keyOf(c));
+  if (!k) return;
+  if (!k.broke) { showWorn(k.left); return; }
+  const { says, sound } = c.n.swoop.foiled.breaks;
+  wearOutfit('');
+  showWorn();
+  engine.playSound?.(sound || 'TOOL_BREAKS');
+  engine.floatText?.(engine.player.x, engine.player.y - 150, 'Broken!', 0xffc9a8);
+  engine.toast?.(says.length ? says[Math.floor(Math.random() * says.length)] : `Your ${was} has broken. It needs mending.`, 5200);
+  comeAndGo();
+  setMoods(engine);
 }
 
 /** How far over your feet a beak comes in. */
@@ -531,8 +547,8 @@ function meet(engine, c) {
   }
 }
 
-/** What you borrowed, on the visit's banner, with the way to take it off wherever you are. */
-function showWorn() {
+/** What you borrowed, on the visit's banner, with the way to take it off wherever you are. `left`: how many knocks it can still take. */
+function showWorn(left = 0) {
   const doc = globalThis.document;
   const banner = doc?.getElementById?.('draft-banner');
   let b = doc?.getElementById?.('map-worn');
@@ -546,7 +562,7 @@ function showWorn() {
     b.addEventListener('click', () => { wearOutfit(''); showWorn(); b.blur(); });
     banner.append(b);
   }
-  b.textContent = `Take off ${on.name}`;
+  b.textContent = left ? `Take off ${on.name} (${left} knock${left === 1 ? '' : 's'} left)` : `Take off ${on.name}`;
 }
 
 function publish(engine) {

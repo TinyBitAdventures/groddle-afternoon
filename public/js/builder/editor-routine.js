@@ -13,10 +13,10 @@
  *           3 hearts, doing quest warm, badge fire starter, knows stew, level 5, at night  →  ["hearts:3", "quest:warm:now", ...]
  *   sets    fed, no longer hungry, map bell rung               →  ["fed", "-hungry", "map:bell_rung"]
  */
-import { SWOOP_RANGES, SWOOP_SAYS } from '../map-swoop.js?v=ef22f8d8';
-import { CREATURE_LIMITS } from '../map-creatures.js?v=9683fed2';
-import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=6804c889';
-import { asWritten, itemRows } from './editor-items.js?v=a3fde9aa';
+import { SWOOP_RANGES, SWOOP_SAYS } from '../map-swoop.js?v=6d79f4f5';
+import { CREATURE_LIMITS } from '../map-creatures.js?v=298b7de2';
+import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=10922ab7';
+import { asWritten, itemRows } from './editor-items.js?v=0fc604b0';
 
 const plain = (flag) => flag.replace(/_/g, ' ');
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
@@ -274,6 +274,9 @@ export function manners(ctx, ui) {
       flagField(ctx, ui, 'swoop-when', 'Only when', swoop.when, conditionWords, parseConditions, (when) => put('swoop', with_(swoop, { when })), 'not map cured'),
       flagField(ctx, ui, 'swoop-foiled', 'Bounces off while', swoop.foiled?.when, conditionWords, parseConditions, (when) => put('swoop', with_(swoop, { foiled: when ? { ...(swoop.foiled || {}), when } : null })), 'buff helmet'),
       swoop.foiled ? area('swoop-foiled-says', 'And then says', (swoop.foiled.says || []).join('\n'), 2, (v) => put('swoop', with_(swoop, { foiled: with_(swoop.foiled, { says: lines(v, SWOOP_SAYS) }) }))) : null,
+      swoop.foiled?.when?.some((c) => c.startsWith('wearing:')) ? num('swoop-lasts', 'What they wear breaks after (knocks; 0: never)', swoop.foiled.lasts ?? 0, (v) => { const { lasts, breaks, ...rest } = swoop.foiled; put('swoop', { ...swoop, foiled: v >= 1 ? { ...rest, lasts: Math.round(clamp(v, SWOOP_RANGES.lasts)), breaks: breaks || {} } : rest }); }) : null,
+      swoop.foiled?.lasts ? area('swoop-breaks-says', 'Said as it breaks (a line each, any of them)', (swoop.foiled.breaks?.says || []).join('\n'), 2, (v) => put('swoop', { ...swoop, foiled: { ...swoop.foiled, breaks: with_(swoop.foiled.breaks || {}, { says: lines(v, SWOOP_SAYS) }) } })) : null,
+      swoop.foiled?.lasts ? flagField(ctx, ui, 'swoop-breaks-sets', 'And then set', swoop.foiled.breaks?.sets, settingWords, parseSettings, (sets) => put('swoop', { ...swoop, foiled: { ...swoop.foiled, breaks: with_(swoop.foiled.breaks || {}, { sets }) } }), 'map broken') : null,
       text('swoop-at', 'Goes for this one too (its id)', swoop.at || '', 20, (v) => put('swoop', with_(swoop, { at: v || null })), 'creature_3'),
       swoop.at ? text('swoop-hit', 'Which then plays its clip', swoop.hit || '', 24, (v) => put('swoop', with_(swoop, { hit: v || null })), 'duck') : null,
       check('swoop-sitting', swoop.sitting, 'Even when they are sitting or lying down', (on) => put('swoop', with_(swoop, { sitting: on || null }))),

@@ -21,8 +21,8 @@
  * pure (no Pixi, no DOM): the shapes, the game's own definitions made from them, and the maker's checks.
  * features/map-real-feature.js puts them into the game; js/map-memory.js remembers them in the browser.
  */
-import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=6804c889';
-import { normaliseCreature } from './map-creatures.js?v=9683fed2';
+import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=10922ab7';
+import { normaliseCreature } from './map-creatures.js?v=298b7de2';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 import { ITEM_BASE_COSTS } from './store-catalog.js?v=0f856000';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
@@ -393,7 +393,7 @@ export function mapCan(zone, { gameBadge = null } = {}) {
   const people = listOf(zone?.streets).flatMap((r) => listOf(r?.street?.creatures).filter(isObj).map(normaliseCreature)).filter((n) => !n.hidden);
   const things = new Set(people.filter((n) => n.name).flatMap((n) => n.verbs.flatMap((v) => [v, ...aftersOf(v)].flatMap(givesOf))).filter((g) => g.thing).map((g) => g.thing.id));
   const mapFlags = new Set();
-  const sets = [...people.flatMap((n) => [...n.verbs.flatMap((v) => [v, ...aftersOf(v)].flatMap((x) => x.sets || [])), ...(n.near?.sets || []), ...(n.swoop?.sets || []), ...Object.values(n.long?.ways || {}).flatMap((w) => w.sets), ...(n.hearts?.at || []).flatMap((h) => h.sets)]), ...[...lists.quests.values()].flatMap((q) => q.done.sets)];
+  const sets = [...people.flatMap((n) => [...n.verbs.flatMap((v) => [v, ...aftersOf(v)].flatMap((x) => x.sets || [])), ...(n.near?.sets || []), ...(n.swoop?.sets || []), ...(n.swoop?.foiled?.breaks?.sets || []), ...Object.values(n.long?.ways || {}).flatMap((w) => w.sets), ...(n.hearts?.at || []).flatMap((h) => h.sets)]), ...[...lists.quests.values()].flatMap((q) => q.done.sets)];
   for (const s of sets) if (s.startsWith('map:')) mapFlags.add(s.slice(4));
   const got = new Set([...people.filter((n) => n.name).flatMap((n) => itemRefsOf(n).filter((x) => x.how === 'gives').map((x) => x.id)), ...[...lists.recipes.values()].map((r) => r.gives.id), ...[...lists.quests.values()].flatMap((q) => q.rewards.items.map((g) => g.id)), ...[...lists.shops.values()].flatMap((s) => s.sells.map((g) => g.id))]);
   return {

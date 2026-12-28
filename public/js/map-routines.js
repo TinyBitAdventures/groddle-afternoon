@@ -59,7 +59,7 @@
  * All of this file is pure (no Pixi, no DOM); features/map-creatures-feature.js draws it.
  */
 import { longPictures } from './map-long.js?v=dbdf1f02';
-import { normaliseSwoop } from './map-swoop.js?v=ef22f8d8';
+import { foilWorn, normaliseSwoop } from './map-swoop.js?v=6d79f4f5';
 
 const WORD = '[a-z][a-z0-9_]{0,23}';
 export const FLAG = new RegExp(`^${WORD}$`);
@@ -337,6 +337,8 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
   const spots = new Map();
   const names = new Map();
   const senses = new Map();
+  /** outfit -> how many knocks it has taken since it was last whole. */
+  const knocks = new Map();
   const friends = new Set();
   const met = new Set();
   let waiting = [];
@@ -493,6 +495,20 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
     pecked(n, key) {
       set(key, n.swoop?.sets);
     },
+
+    /** Its swoop has bounced off what you wear. Answers { left (knocks it can still take), broke } or null for what never wears out. */
+    knocked(n, key) {
+      const f = n.swoop?.foiled;
+      if (!f?.lasts) return null;
+      const id = foilWorn(f.when);
+      const left = Math.max(0, f.lasts - (knocks.get(id) || 0) - 1);
+      if (left) { knocks.set(id, f.lasts - left); return { left, broke: '' }; }
+      knocks.delete(id); // mended, it is as good as new
+      set(key, f.breaks.sets);
+      return { left: 0, broke: id };
+    },
+    /** How many knocks an outfit has taken. */
+    worn: (id) => knocks.get(id) || 0,
 
     /** Whether it is away: something with `gone` was done to it, and cannot be done again yet. */
     away(n, key, now) {
@@ -657,6 +673,7 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
         waiting: waiting.map((w) => [w.key, w.verb, w.stage, Math.round(w.due)]),
         met: [...met],
         friends: [...friends],
+        ...(knocks.size ? { knocks: [...knocks] } : {}),
       };
     },
 
@@ -685,6 +702,7 @@ export function createVisit({ world = plainWorld(), inline = new Set(), things =
         if (max && n > 0) hearts.set(key, { n: Math.min(max, Math.floor(n)), day: String(day || '').slice(0, 40), told: told.filter((x) => x >= 1 && x <= max).slice(0, 5) });
       }
       for (const key of arr(data.near, SAVE.creatures)) if (here(key)) sense(key).done = true;
+      for (const row of arr(data.knocks, 12)) if (Array.isArray(row) && /^[a-z][a-z0-9-]{0,31}$/.test(String(row[0])) && row[1] > 0) knocks.set(row[0], Math.min(99, Math.floor(row[1])));
       hands = things.get(String(data.hands || '')) || null;
       for (const [tsid, l] of rows(data.ground, SAVE.streets)) {
         if (!streets?.has(tsid)) continue;
@@ -719,7 +737,7 @@ export function routineProblems(streets, normalise, more = {}) {
   const given = new Set(more.things || []);
   const mapSet = new Set(more.flags || []);
   const mapOff = new Set();
-  const setsOf = (n) => [...n.verbs.flatMap((v) => [...(v.sets || []), ...aftersOf(v).flatMap((a) => a.sets)]), ...(n.near?.sets || []), ...(n.swoop?.sets || []), ...Object.values(n.long?.ways || {}).flatMap((w) => w.sets)];
+  const setsOf = (n) => [...n.verbs.flatMap((v) => [...(v.sets || []), ...aftersOf(v).flatMap((a) => a.sets)]), ...(n.near?.sets || []), ...(n.swoop?.sets || []), ...(n.swoop?.foiled?.breaks?.sets || []), ...Object.values(n.long?.ways || {}).flatMap((w) => w.sets)];
   for (const { n } of people) {
     if (n.name) for (const v of n.verbs) for (const x of [v, ...aftersOf(v)]) for (const { thing } of givesOf(x)) if (thing) given.add(thing.id);
     for (const s of setsOf(n)) if (s.startsWith('map:')) mapSet.add(s.slice(4)); else if (s.startsWith('-map:')) mapOff.add(s.slice(5));

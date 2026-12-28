@@ -4,9 +4,9 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { SWOOP_MERCY, divePoint, diveSecs, peckCost, swoopAim } from '../public/js/map-swoop.js?v=ef22f8d8';
-import { createCreatureMind, normaliseCreature } from '../public/js/map-creatures.js?v=9683fed2';
-import { MAP_CONDITION, createVisit, plainWorld, routineProblems } from '../public/js/map-routines.js?v=6804c889';
+import { SWOOP_MERCY, divePoint, diveSecs, peckCost, swoopAim } from '../public/js/map-swoop.js?v=6d79f4f5';
+import { createCreatureMind, normaliseCreature } from '../public/js/map-creatures.js?v=298b7de2';
+import { MAP_CONDITION, createVisit, plainWorld, routineProblems } from '../public/js/map-routines.js?v=10922ab7';
 
 const bird = (more = {}, swoop = {}) => ({ id: 'creature_1', sprite: 'gz_u1_x', name: 'Buzzard', x: 100, y: -400, w: 80, h: 70, clips: { idle: { from: 0, count: 1 }, dive: { from: 0, count: 1 } }, swoop: { range: 700, clip: 'dive', mood: -3, ...swoop }, ...more });
 const run = (mind, secs, each = () => {}) => { for (let t = 0; t < secs; t += 0.05) each({ ...mind.step(0.05) }); };
@@ -70,10 +70,35 @@ describe('a swoop', () => {
     assert.deepEqual(['wearing:saucepan', '!wearing:saucepan', 'wearing:leaf-hat'].map((c) => v.has('', c)), [true, false, false]);
     assert.match('wearing:leaf-hat', MAP_CONDITION);
   });
+  it('what you wear breaks after so many knocks, from anybody, and is whole again once mended', () => {
+    const foiled = { when: ['wearing:saucepan'], says: ['BONG.'], lasts: 3, breaks: { says: ['CRUNCH.'], sets: ['map:flat'] } };
+    const n = normaliseCreature(bird({}, { foiled }));
+    assert.deepEqual([n.swoop.foiled.lasts, n.swoop.foiled.breaks], [3, { says: ['CRUNCH.'], sound: '', sets: ['map:flat'] }]);
+    assert.equal(normaliseCreature(bird({}, { foiled: { ...foiled, when: ['buff:helmet'] } })).swoop.foiled.lasts, undefined, 'only something worn wears out');
+    assert.equal(normaliseCreature(bird({}, { foiled: { ...foiled, lasts: 9e9 } })).swoop.foiled.lasts, 99);
+    const make = () => { const v = createVisit(); v.know('S/creature_1', n); v.know('S/creature_2', n); return v; };
+    const v = make();
+    assert.deepEqual(v.knocked(n, 'S/creature_1'), { left: 2, broke: '' });
+    assert.deepEqual(v.knocked(n, 'S/creature_2'), { left: 1, broke: '' });
+    assert.equal(v.has('', 'map:flat'), false);
+    // A reload does not mend it.
+    const again = make();
+    again.load(JSON.parse(JSON.stringify(v.save())), Date.now());
+    assert.deepEqual(again.knocked(n, 'S/creature_1'), { left: 0, broke: 'saucepan' });
+    assert.equal(again.has('', 'map:flat'), true);
+    assert.deepEqual([again.worn('saucepan'), again.knocked(n, 'S/creature_1').left], [0, 2]);
+    assert.equal(v.knocked(normaliseCreature(bird({}, { foiled: { when: ['wearing:saucepan'] } })), 'S/creature_1'), null, 'without lasts it never does');
+    // Nonsense in a kept visit is left out.
+    const odd = make();
+    odd.load({ v: 2, knocks: [['saucepan', -4], ['../x', 3], 'no', ['saucepan', 1e9]] }, Date.now());
+    assert.deepEqual([odd.worn('../x'), odd.worn('saucepan')], [0, 99]);
+    assert.equal(odd.knocked(n, 'S/creature_1').broke, 'saucepan');
+  });
   it('the checks know what it waits for and what it sets', () => {
     const say = (swoop) => routineProblems([{ key: 'a', creatures: [bird({ verbs: [{ label: 'Tell it off', needs: ['pecked'] }] }, swoop)] }], normaliseCreature).map((p) => p.words).join(' ');
     assert.match(say({}), /needs "pecked"/);
     assert.equal(say({ sets: ['pecked'] }), '');
+    assert.equal(say({ foiled: { when: ['wearing:saucepan'], lasts: 2, breaks: { sets: ['pecked'] } } }), '');
     assert.match(say({ sets: ['pecked'], when: ['map:never'] }), /swooping needs "map:never"/);
   });
 });
