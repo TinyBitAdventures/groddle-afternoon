@@ -145,7 +145,7 @@ import {
   owedSent,
   placeOwed,
   runKey,
-} from '../feat-owed.js?v=e5fc6750';
+} from '../feat-owed.js?v=88997574';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { GIANTS } from '../shrines.js?v=14224d11';
@@ -1495,6 +1495,11 @@ export const soloFeatsFeature = {
     if (pending) {
       const counted = increment(engine, 'pet_only', pending);
       if (counted && !last.includes('complete')) engine.pushActivity?.(`${counted} more toward "… And Ask Nothing in Return".`);
+    }
+    // W196: persist any newly queued streak/pet_only reports added after poll() so a reload doesn't drop them.
+    if (mpMode && owedDirty) {
+      owedDirty = false;
+      engine.save?.();
     }
     publish(engine);
   },

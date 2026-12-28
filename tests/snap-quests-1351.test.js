@@ -28,7 +28,7 @@ import {
   pendingQuestOffers,
   routeQuestEvent,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=2bcac49f';
+} from '../public/js/quest-offers.js?v=589f2e2e';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=snap1351';
 import { mailCourierFeature } from '../public/js/features/mail-courier-feature.js?fresh=snap1351';
 

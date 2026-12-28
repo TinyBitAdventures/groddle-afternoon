@@ -29,7 +29,7 @@
  * engine.mode === 'multiplayer' and the realtime client first.
  */
 
-import { TRANSCENDENTAL_RADIATION_PACKAGE, tankMultiplier } from './meditation.js?v=424ebee6';
+import { TRANSCENDENTAL_RADIATION_PACKAGE, tankMultiplier } from './meditation.js?v=760e6c36';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 
 export const RADIATE_COOLDOWN_SECONDS = 120; // focusing_orb.js:1305

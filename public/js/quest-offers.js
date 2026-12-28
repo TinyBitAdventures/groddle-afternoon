@@ -698,12 +698,17 @@ export function pendingQuestOffers(questState, pc = null, ctx = {}) {
     if (!trigger) continue;
     rows.push({ classTsid: def.classTsid, def, trigger, emergency: !!def.isEmergency, queued: queueIndex.has(def.classTsid) });
   }
+  const effectiveRank = (row) => (
+    (row.trigger.type === 'prerequisites' || row.trigger.type === 'inferred') && row.def?.prereqQuests?.length > 0
+      ? 0
+      : (TRIGGER_RANK[row.trigger.type] ?? 9)
+  );
   return rows.sort((a, b) =>
     Number(b.emergency) - Number(a.emergency) ||
     Number(!!b.def.offerFirst) - Number(!!a.def.offerFirst) ||
     Number(b.queued) - Number(a.queued) ||
     (queueIndex.get(a.classTsid) ?? 0) - (queueIndex.get(b.classTsid) ?? 0) ||
-    (TRIGGER_RANK[a.trigger.type] ?? 9) - (TRIGGER_RANK[b.trigger.type] ?? 9) ||
+    effectiveRank(a) - effectiveRank(b) ||
     (Number(a.trigger.level ?? a.trigger.xp) || 0) - (Number(b.trigger.level ?? b.trigger.xp) || 0)
   );
 }

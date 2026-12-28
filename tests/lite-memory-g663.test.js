@@ -190,9 +190,9 @@ describe('G663: game.js and street-render.js wiring', () => {
     assert.ok(game.indexOf('if (LITE_MEMORY) freeLeftStreet(streetAskedIn);\n  else freeOldStreets(streetAskedIn);') > game.indexOf('bgLayer = buildStreetView(data, PIXI, streetViewOpts('));
     assert.match(game, /textureUrls\.releaseIdleImages\(\{ match: STREET_ART_URL, onGpu, askedBefore: askedIn \}\)/);
   });
-  it('a phone never takes a big sharp copy for a deco drawn within its usual file', () => {
+  it('a phone or Lite tablet skips oversized sharp deco copies (WebP and SVG)', () => {
     assert.match(game, /\.\.\.\(LITE_MEMORY \? \{ liteScale: \(\) => app\?\.renderer\?\.resolution \|\| 1 \} : \{\}\),/);
-    assert.match(render, /const liteSharp = \(pick, deco, scale = liteScale\) => \(pick && scale > 0 && pick\.kind === 'webp' && !pick\.width && Math\.abs\(Number\(deco\?\.w\) \|\| 0\) \* scale <= \(Number\(pick\.w\) \|\| 0\) \? null : pick\);/);
+    assert.match(render, /const liteSharp = \(pick, deco, scale = liteScale\) => \(pick && scale > 0 \? null : pick\);/);
     assert.match(render, /pick = liteSharp\(pick, deco\);\n\s+let tex = pick \? sharpTexture\(pick\)/);
     assert.match(render, /if \(liteScale > 0\) pick = liteSharp\(pick, view\.deco, Number\(renderer\?\.resolution\) \|\| liteScale\);/);
   });

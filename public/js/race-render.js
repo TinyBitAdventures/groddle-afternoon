@@ -10,7 +10,7 @@
  */
 
 import { textureFromUrl } from './textures.js?v=fd83a729';
-import { playSheetOverlay } from './overlay-art.js?v=e9563822';
+import { playSheetOverlay } from './overlay-art.js?v=03d26d11';
 import { anchorBottomCentre } from './sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 

@@ -30,8 +30,8 @@ import {
   ensureQuestOfferState,
   routeQuestEvent,
   routesCounter,
-} from '../public/js/quest-offers.js?v=2bcac49f';
-import { racesFeature } from '../public/js/features/races-feature.js?v=85d447fb';
+} from '../public/js/quest-offers.js?v=589f2e2e';
+import { racesFeature } from '../public/js/features/races-feature.js?v=c97dfddd';
 import { raceSceneTsid } from '../public/js/races.js?v=ab22a079';
 import { HOG_HAUL_STREET_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { CROWNS_STREET } from '../public/js/game-of-crowns.js?v=44ed32e6';

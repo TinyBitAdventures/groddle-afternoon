@@ -57,6 +57,8 @@ export const PARTY_TELEPORTER_PORTAL_MS = 500;
 export const PARTY_TELEPORTER_OFFSET_X = 100;
 export const PARTY_REJOIN_ENERGY_FRACTION = 0.4;
 export const PARTY_SPAWNER_INTERVAL_MS = 10 * 1000;
+/** #1964: Party Space keys (Mazza'la Gala Purple-Red Square Key) respawn so multiple guests can pick them up. */
+export const PARTY_KEY_SPAWNER_INTERVAL_MS = 60 * 1000;
 
 export const PARTY_TEXT = Object.freeze({
   activateTooltip: 'Start party. GOOD NEWS: permit requirements temporarily lifted for parties',
@@ -420,22 +422,31 @@ export function partyGuestLine(index) {
 
 /**
  * One world stack per goods/tools/keys class: `max` units (the archived
- * spawner references), goods come back one at a time after the spawner
- * interval; tools and keys are taken for good.
+ * spawner references); goods and keys come back one at a time after their
+ * spawner interval, tools are taken for good.
  */
 export function partyStackGroups(template) {
   const space = PARTY_SPACES[template];
   if (!space) return [];
   const rows = [];
   for (const kind of ['goods', 'tools', 'keys']) {
-    for (const { classTsid, count } of space[kind] || []) rows.push({ classTsid, kind, max: count, respawns: kind === 'goods' });
+    for (const { classTsid, count } of space[kind] || []) {
+      rows.push({
+        classTsid,
+        kind,
+        max: count,
+        respawns: kind === 'goods' || kind === 'keys',
+        ...(kind === 'keys' ? { intervalMs: PARTY_KEY_SPAWNER_INTERVAL_MS } : {}),
+      });
+    }
   }
   return rows;
 }
 
 /** Units of a stack group on the floor now (taken = respawn times or counts). */
 export function stackAvailable(group, takenAt = [], now = Date.now(), takenForGood = 0) {
-  const waiting = group.respawns ? (takenAt || []).filter((t) => now - t < PARTY_SPAWNER_INTERVAL_MS).length : 0;
+  const interval = group.intervalMs || PARTY_SPAWNER_INTERVAL_MS;
+  const waiting = group.respawns ? (takenAt || []).filter((t) => now - t < interval).length : 0;
   return Math.max(0, group.max - waiting - (group.respawns ? 0 : takenForGood));
 }
 

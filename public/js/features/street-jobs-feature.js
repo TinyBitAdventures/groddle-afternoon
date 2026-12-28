@@ -61,7 +61,7 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=2d437c8f';
 import { floorRun } from '../street-spirits.js?v=868f66ba';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
-import { signArmWidth } from '../street-render.js?v=ebeca84a';
+import { signArmWidth } from '../street-render.js?v=024168ce';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=cc753cc4';
 import { listRecipesProducing } from '../making.js?v=2bf703ac';
@@ -132,7 +132,7 @@ import {
 import { gateTerms } from '../subway.js?v=a5efa28d';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=c8436f6c';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=90c31f1f';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { doorKeysHeld } from '../doors.js?v=c68aff30';
 import { openWorld } from '../open-roads.js?v=47e24943';
@@ -185,7 +185,7 @@ import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=5d68d4
 import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=01802bd8';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
 import { signWords } from '../deco-sign.js?v=9fc97969';
-import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=308a4843';
+import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=dbb563b7';
 import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 import { SIGN_ARMS } from '../map-routes.js?v=eab08cb5';
 import { TELEPORTERS } from '../hidden-floors.js?v=84f38deb';

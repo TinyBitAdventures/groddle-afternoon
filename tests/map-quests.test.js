@@ -16,10 +16,10 @@ import { MEMORY_MAX, MEMORY_PREFIX, forgetVisit, holdsNow, keepVisit, memoryKey,
 import { BOOK_COPY } from '../public/js/map-journal.js?v=461f38ba';
 import { setCommunityMap, setMapStory } from '../public/js/community-map.js?v=d452f4a4';
 import { CREATURE_LIMITS, createCreatureMind, createPathWalk, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=298b7de2';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=5a4ec73b';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=1a073d8e';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cc753cc4';
 import { applyBuff, buffPhysics, createBuffState, hasBuff, tickBuffs } from '../public/js/buffs.js?v=0a95ef54';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=e17851e1';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=7a22bb73';
 import { floorLine, gadgetReach, normaliseGadget } from '../public/js/map-gadgets.js?v=eedace5d';
 import { applyOp, applyOps } from '../public/js/builder/ops.js?v=6fbceb1c';
 import { playerRefusal } from '../public/js/builder/player-mode.js?v=68a4b5de';

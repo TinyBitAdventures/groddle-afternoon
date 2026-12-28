@@ -24,10 +24,10 @@ import { join } from 'node:path';
 
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cc753cc4';
 import { createQuestState } from '../public/js/quests.js?v=4b7abc48';
-import { markOffered, waitingOffers } from '../public/js/quest-offers.js?v=2bcac49f';
-import { questOffersFeature, EMERGENCY_SNOOZE_MS } from '../public/js/features/quest-offers-feature.js?v=0ef8928d';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=79d1028f';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=8480fae0';
+import { markOffered, waitingOffers } from '../public/js/quest-offers.js?v=589f2e2e';
+import { questOffersFeature, EMERGENCY_SNOOZE_MS } from '../public/js/features/quest-offers-feature.js?v=7e354fce';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=2e2b8252';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=a575f398';
 import { HELL_LOCATION, createHellState, croak } from '../public/js/hell.js?v=ef5d7ae6';
 
 const root = join(import.meta.dirname, '..');

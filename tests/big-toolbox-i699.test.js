@@ -23,7 +23,7 @@ import { ITEM_BASE_COSTS, STORE_CATALOG } from '../public/js/store-catalog.js?v=
 import { QUEST_SCHEDULE, questOpensAt } from '../public/js/quest-schedule.js?v=91b002a5';
 import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cc753cc4';
 import { createQuestState } from '../public/js/quests.js?v=4b7abc48';
-import { acceptOffer, normalizeQuestOfferState, routeQuestEvent } from '../public/js/quest-offers.js?v=2bcac49f';
+import { acceptOffer, normalizeQuestOfferState, routeQuestEvent } from '../public/js/quest-offers.js?v=589f2e2e';
 import { MAKING_TOOL_SKILLS } from '../public/js/making.js?v=2bf703ac';
 import { bindToolInventory, createToolConditionState, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=0ee68ad3';
 import { parseDroppedItemState, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=39908513';
@@ -53,7 +53,7 @@ import {
   withBigToolbox,
   withEveryToolQuest,
 } from '../public/js/big-toolbox.js?v=80559ef9';
-import { bigToolboxFeature as feature, resetBigToolbox } from '../public/js/features/big-toolbox-feature.js?v=3830cecf';
+import { bigToolboxFeature as feature, resetBigToolbox } from '../public/js/features/big-toolbox-feature.js?v=5414bca9';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = [...TOOL_CLASSES].filter((c) => countsAsTool(c));

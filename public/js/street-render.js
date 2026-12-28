@@ -4857,13 +4857,16 @@ export function buildStreetView(street, PIXI, opts = {}) {
   // when the renderer's resolution changes (refreshSharpDecos); a blurred layer keeps the copy
   // its bake was made from.
   const renderer = opts.renderer;
-  // #1000 safe graphics mode: skip oversized SVG/sharp deco copies, vector clip tessellation,
-  // and offscreen GPU blur-tile bakes to minimise GPU memory and driver resets.
+  // G663 (lite mode, game.js LITE_MEMORY): the renderer resolution a phone/tablet builds this street at
+  // (liteSharp below), or 0 off Lite mode.
+  const liteScale = typeof opts.liteScale === 'function' ? Number(opts.liteScale()) || 0 : 0;
+  // #1000 safe graphics mode & #1960 Lite mode: skip oversized SVG/sharp deco copies and vector clip
+  // tessellation to keep older tablets and low-RAM browsers out of WebKit OOM / driver resets.
   const safeMode = Boolean(opts.safeMode);
   const bigTextures = () => (maxTextureSizeOf(renderer) || 4096) >= 8192;
   /** The far copies' slack this street affords at the renderer's resolution now (farSharp). */
   let farSlack = FAR_SLACKS[0];
-  const sharpPick = (url, far = false, blur = 0, slack = farSlack) => (renderer && !safeMode
+  const sharpPick = (url, far = false, blur = 0, slack = farSlack) => (renderer && !safeMode && !(liteScale > 0)
     ? sharpDeco(url, streetBakeResolution(renderer, recolourCache.resolutionCap), {
       bigTextures: bigTextures(),
       far,
@@ -4877,7 +4880,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
   const animViews = [];
   // Playing decos a street draws past their strip play from their vector timeline (js/deco-vector.js).
   // QA: ?vectordecos=0 plays their strips instead (before/after shots, fps).
-  const vectorOff = safeMode || (typeof location !== 'undefined' && /[?&]vectordecos=0(&|$)/.test(String(location.search || '')));
+  const vectorOff = safeMode || liteScale > 0 || (typeof location !== 'undefined' && /[?&]vectordecos=0(&|$)/.test(String(location.search || '')));
   const vectorClips = vectorRenderer(renderer) && !vectorOff
     ? createVectorClips(PIXI, renderer, {
       clock: animClock,
@@ -4916,15 +4919,11 @@ export function buildStreetView(street, PIXI, opts = {}) {
     return admitted;
   };
   let farAdmitted = farSharp();
-  // G663 (lite mode, game.js LITE_MEMORY): the renderer resolution a phone builds this street at
-  // (liteSharp below), or 0 off a phone.
-  const liteScale = typeof opts.liteScale === 'function' ? Number(opts.liteScale()) || 0 : 0;
   /**
-   * G663: a sharp WebP is picked for the deco's biggest placement on any street (the @6x to @8x
-   * files); a phone that draws this placement within the usual file's texels takes that file. The
-   * Other Drop's cave patches drew from 20 MB copies at a fifteenth of their texels.
+   * G663 / #1960: Lite mode skips oversized sharp WebPs and unbounded sharp SVGs (the base 1x WebP
+   * keeps older tablets and phones well within WebKit RAM budgets instead of blowing +50 MB on one room).
    */
-  const liteSharp = (pick, deco, scale = liteScale) => (pick && scale > 0 && pick.kind === 'webp' && !pick.width && Math.abs(Number(deco?.w) || 0) * scale <= (Number(pick.w) || 0) ? null : pick);
+  const liteSharp = (pick, deco, scale = liteScale) => (pick && scale > 0 ? null : pick);
   // An SVG, or a far WebP downscaled to its need, draws at width x height; other WebPs as they are.
   const sharpTexture = (pick) => textureFromUrl(pick.url, pick.width
     ? { raw: true, width: pick.width, height: pick.height, resolution: pick.resolution }

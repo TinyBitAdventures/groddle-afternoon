@@ -1269,7 +1269,17 @@ function activeRow(bot) {
 function craftResume(bot, world) {
   if (isCrafting(bot)) return;
   const row = activeRow(bot);
-  if (row) craftStep(bot, world, row.activeSeq);
+  if (row) {
+    if (row.activeSeq != null) craftStep(bot, world, row.activeSeq);
+    else {
+      // W194: a job stalled by a broken tool cleared activeSeq without setting halted; rebuild and restart it.
+      rebuildAll(bot, world);
+      queueSetActive(bot, world, bot.active);
+    }
+  } else if (bot.queue.length) {
+    rebuildAll(bot, world);
+    queueSetActive(bot, world, 0);
+  }
 }
 
 function craftStepIterate(bot) {

@@ -115,8 +115,8 @@ import {
 import { shrinePrimeBonus } from '../imagination-effects.js?v=97efb054';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=e9563822';
-import { OVERLAY_USES, playOverlay, primeMoreOverlayFrames } from '../overlays.js?v=e44e759a';
+import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=03d26d11';
+import { OVERLAY_USES, playOverlay, primeMoreOverlayFrames } from '../overlays.js?v=f50a9623';
 import { touchSources, uploadStats } from '../upload-pump.js?v=93c3c2ff';
 import {
   MP_ROOK,
@@ -142,7 +142,7 @@ import { EMOTIONAL_BEAR_ITEM_ID, emotionalBearAnimationUrl } from '../emotional-
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=23f44d45';
 import { migrateClassValue } from '../tools.js?v=0ee68ad3';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=a17bc8a2';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=2406809c';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';

@@ -63,7 +63,7 @@ describe('#1429: harvest wear hits only the exact harvested garden', () => {
         return { ok: false, status: 404, json: async () => null, text: async () => '' };
       }
     };
-    ({ homesFeature, gardenItemFor } = await import('../public/js/features/homes-feature.js?v=7e6a3ae0'));
+    ({ homesFeature, gardenItemFor } = await import('../public/js/features/homes-feature.js?v=28f2e88b'));
     ({ createGarden } = await import('../public/js/garden.js?v=127d7055'));
   });
 

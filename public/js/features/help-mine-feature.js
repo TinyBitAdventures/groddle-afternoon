@@ -58,7 +58,7 @@ import { addItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { MEGA_ROCK_CHUNKS } from '../imagination-effects.js?v=97efb054';
 import { crowdScaleX } from '../avatar-anims.js?v=7fe9e3ff';
 import { frameTexture, loadTexture } from '../textures.js?v=fd83a729';
-import { acceptOffer } from '../quest-offers.js?v=2bcac49f';
+import { acceptOffer } from '../quest-offers.js?v=589f2e2e';
 import { CREW_NODES, CREW_VERBS, HELP_DIG_COUNTER, HELP_DIG_LABEL, HELP_SCRAPE_LABEL, digHelpFrom, helpDigMessage, helpScrapeMessage, othersDigging } from '../help-dig.js?v=7a854b00';
 import {
   COMPANION_MINE_RULES,
@@ -464,20 +464,26 @@ const RELABEL_MS = 250;
 let relabelAt = 0;
 export function relabelOpenDig(engine, doc = globalThis.document) {
   const target = engine?.interactionTarget?.();
-  if (target?.classId !== 'dirt_pile' || engine.mode !== 'multiplayer' || !doc) return null;
+  if (!target || engine.mode !== 'multiplayer' || !doc) return null;
   const menu = doc.getElementById?.('verb-menu');
   if (!menu || menu.hidden) return null;
-  const row = menu.querySelector('.vm-row[data-verb="dig"]');
+  const rock = isRock(target);
+  const verbKey = rock ? 'mine' : target.classId === 'dirt_pile' ? 'dig' : target.classId === 'ice_knob' ? 'scrape' : '';
+  if (!verbKey) return null;
+  const helpLabel = rock ? 'help mine' : verbKey === 'dig' ? HELP_DIG_LABEL : HELP_SCRAPE_LABEL;
+  const baseDefault = rock ? 'Mine' : verbKey === 'dig' ? 'Dig' : 'Scrape';
+  const row = menu.querySelector(`.vm-row[data-verb="${verbKey}"]`);
   const text = row?.querySelector('.vm-label');
-  const crew = sharedDigCrew(engine, target);
+  const crew = rock ? sharedCrew(engine, target) : sharedDigCrew(engine, target);
   if (!text || !crew) return null;
-  if (!row.dataset.vmDigLabel) row.dataset.vmDigLabel = text.textContent === HELP_DIG_LABEL ? 'Dig' : text.textContent;
-  const label = crew.others.length ? HELP_DIG_LABEL : row.dataset.vmDigLabel;
+  if (!row.dataset.vmDigLabel) row.dataset.vmDigLabel = text.textContent === helpLabel ? baseDefault : text.textContent;
+  const label = crew.others.length ? helpLabel : row.dataset.vmDigLabel;
   if (text.textContent !== label) {
     text.textContent = label;
     const said = String(row.getAttribute('aria-label') || '').split(', ').slice(1);
     row.setAttribute('aria-label', [label, ...said].join(', '));
-    engine.setData?.('helpDigLabel', crew.others.length ? label : '');
+    const dataKey = rock ? 'helpMineLabel' : verbKey === 'dig' ? 'helpDigLabel' : 'helpScrapeLabel';
+    engine.setData?.(dataKey, crew.others.length ? label : '');
   }
   return label;
 }

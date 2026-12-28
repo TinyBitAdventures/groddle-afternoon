@@ -1065,6 +1065,13 @@ export function densePath(url) {
   return at < 0 ? path.replace(/^\\.?\\//, '') : path.slice(at);
 }
 
+let denseOff = false;
+
+/** #1960: skip @4x/@5x dense sprite sheets in Lite mode to stay within older tablet/phone RAM budgets. */
+export function setDenseSpritesOff(off) {
+  denseOff = Boolean(off);
+}
+
 /**
  * The dense render of a 1x sheet when it is drawn at 1.5 or more device
  * pixels per 1x pixel, else null (the 1x sheet stays: below that a dense
@@ -1073,6 +1080,7 @@ export function densePath(url) {
  * @param {number} pxPerTexel device pixels per 1x pixel where it is drawn
  */
 export function denseSprite(url, pxPerTexel) {
+  if (denseOff) return null;
   const hit = DENSE_SPRITES.get(densePath(url));
   return hit && pxPerTexel >= 1.5 ? hit : null;
 }

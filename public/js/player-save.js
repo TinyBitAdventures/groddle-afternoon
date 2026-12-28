@@ -12,7 +12,7 @@ import { normalizeHomeState } from './homes.js?v=5d9c4365';
 import { normalizeMailboxState } from './mailbox.js?v=4d3ac590';
 import { normalizeTesterLabState } from './tester-lab.js?v=50547d39';
 import { normalizeFeatureSlices } from './feature-host.js?v=b970334f';
-import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=2bcac49f';
+import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=589f2e2e';
 import { cleanBuild } from './save-build.js?v=588eae75';
 
 export const PLAYER_SAVE_VERSION = 7;

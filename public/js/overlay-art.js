@@ -365,6 +365,33 @@ export const VECTOR_OVER_SHEET = 1.2;
 export const VECTOR_MAX_SIDE = 3072;
 
 let overlayResolution = () => 1;
+let vectorOverlaysOff = false;
+
+/** #1960 / W192: disable SVG vector pre-decode in Lite/Safe mode (use WebP sheets directly). */
+export function setVectorOverlaysOff(off) {
+  vectorOverlaysOff = Boolean(off);
+}
+
+/** Whether SVG vector overlays are suppressed (Lite/Safe mode). */
+export function vectorOverlaysDisabled() {
+  return vectorOverlaysOff;
+}
+
+/** Max total decoded RGBA bytes for a window overlay that pre-decodes all SVG frames at once (96 MB). */
+export const WINDOW_VECTOR_BUDGET_BYTES = 96 * 1024 * 1024;
+
+/**
+ * PURE: whether pre-decoding all SVG frames of `meta` at `density` stays within `budgetBytes`.
+ * Prevents full-screen multi-frame overlays like overlay_sparkle_powder (79 x 1028x699) from spiking
+ * 0.5-2.0 GB of decoded bitmap RAM and forcing Safari/iOS Jetsam reloads.
+ */
+export function vectorFitsWindowBudget(meta, density, budgetBytes = WINDOW_VECTOR_BUDGET_BYTES) {
+  if (!meta?.vector || !(density > 0)) return false;
+  const frames = Math.max(1, Number(meta.vector.frames) || 1);
+  const bw = Math.max(1, Math.round((meta.box?.[2] || 1) * density));
+  const bh = Math.max(1, Math.round((meta.box?.[3] || 1) * density));
+  return frames * bw * bh * 4 <= budgetBytes;
+}
 
 /**
  * G448: the resolution (device px per world px) a street overlay uses when
@@ -397,7 +424,7 @@ export function overlayDensity(meta, { wh = 0, resolution = 1, layerScale = 1 } 
  * sheet is sharp enough there (or there are no SVG frames).
  */
 export function vectorDensity(meta, density) {
-  if (!meta?.vector || !(density > (meta.scale || 1) * VECTOR_OVER_SHEET)) return 0;
+  if (vectorOverlaysOff || !meta?.vector || !(density > (meta.scale || 1) * VECTOR_OVER_SHEET)) return 0;
   const [, , bw, bh] = meta.box;
   return Math.max(0.25, Math.min(Math.ceil(density * 4), Math.floor((VECTOR_MAX_SIDE / Math.max(bw, bh)) * 4)) / 4);
 }

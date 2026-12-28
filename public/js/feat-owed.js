@@ -81,7 +81,7 @@ function unpaced(e) {
 /** Reports owed with this cap key that the server has not accepted yet. */
 export function capHeld(q, key) {
   let n = 0;
-  for (const e of q.list) if (e.cap?.key === key && !e.capSpent) n += 1;
+  for (const e of q.list) if (e.cap?.key === key && !e.capSpent) n += Math.max(1, e.n - (e.done || 0));
   return n;
 }
 
@@ -102,6 +102,13 @@ export function oweReport(q, rep, run, now = Date.now(), rng = Math.random) {
   if (rep.cap?.key) e.cap = { key: String(rep.cap.key).slice(0, 120), max: Math.max(1, whole(rep.cap.max) || 1) };
   if (plain(e)) {
     const into = q.list.find((o) => o.feat === feat && o.run === key && plain(o) && !o.asked && o.id !== q.flight?.id);
+    if (into) {
+      into.n = Math.min(into.n + n, MAX_N);
+      return into;
+    }
+  } else if (!e.act && !e.op && e.cap?.key) {
+    // W196: merge unasked capped reports (e.g. animal_love feeds) sharing a cap key so bursts don't evict at OWED_MAX.
+    const into = q.list.find((o) => o.feat === feat && o.run === key && !o.act && !o.op && o.cap?.key === e.cap.key && !o.asked && !o.capSpent && o.id !== q.flight?.id);
     if (into) {
       into.n = Math.min(into.n + n, MAX_N);
       return into;

@@ -53,12 +53,13 @@ import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { ensureQuestOfferState } from '../quest-offers.js?v=2bcac49f';
+import { ensureQuestOfferState } from '../quest-offers.js?v=589f2e2e';
+import { getQuestCatalog } from '../content-catalogs.js?v=cc753cc4';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=74a5742f';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=5aefb3ca';
-import { playSheetOverlay } from '../overlay-art.js?v=e9563822';
-import { showRainbow, rainbowSound } from '../overlays.js?v=e44e759a';
+import { playSheetOverlay } from '../overlay-art.js?v=03d26d11';
+import { showRainbow, rainbowSound } from '../overlays.js?v=f50a9623';
 import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=23f44d45';
 import {
   BEAR,
@@ -284,8 +285,22 @@ function createSession(engine, client) {
 
   function countOnce(quest, counter, label, perTarget) {
     const qs = engine.questState;
-    if (!qs?.active?.[quest]) return false;
+    const run = qs?.active?.[quest];
+    if (!run) return false;
     const offers = ensureQuestOfferState(qs);
+    // Chat #2: never burn targets when a timed quest (e.g. play_musicblocks) has already expired/failed.
+    if (offers.failed?.[quest]) return false;
+    if (perTarget) {
+      // Only count and consume this target when `counter` is a valid, uncompleted requirement on this quest
+      // (avoids burning a fresh player with a non-series block or a block already checked off).
+      const reqs = getQuestCatalog()?.[quest]?.requirements || [];
+      if (reqs.length) {
+        const req = reqs.find((r) => r.event === counter || r.id === counter);
+        if (!req) return false;
+        const done = Number(run.progress?.[req.id] || 0);
+        if (done >= (Number(req.num) || 1)) return false;
+      }
+    }
     const key = perTarget ? 'played_for' : counter; // musicblock canPlayFor: each player once in the whole quest
     const seenList = ((offers.distinct[quest] ||= {})[key] ||= []);
     if (seenList.includes(label)) return false;
@@ -565,6 +580,23 @@ function createSession(engine, client) {
 
   client.on('msg:verb_done', onDone);
   client.on('msg:verb_got', onGot);
+  // W195 (Glitch random_kindness.js:314): giver and bystanders see the rainbow on the target's remote avatar.
+  client.on('msg:verb_fx', (m) => {
+    if (m?.verb !== 'bestow') return;
+    const tid = Number(m.target) || 0;
+    const root = tid ? globalThis.groddleRealtime?.remotes?.get?.(tid)?.root : null;
+    if (!root || root.destroyed) return;
+    const layer = engine.fxLayer || engine.entityLayer;
+    if (engine.PIXI && layer) {
+      showRainbow(engine.PIXI, 'rainbow_randomkindness', {
+        layer,
+        anchor: root,
+        yOffset: -Math.round((root.height || 96) / 2),
+        resolution: engine.resolution,
+      });
+    }
+    engine.playSound?.(rainbowSound('rainbow_randomkindness'), { volume: 0.65 });
+  });
   client.on('msg:verb_landed', onLanded);
   client.on('msg:charades_started', onStarted);
   client.on('msg:charades_end', onEnd);

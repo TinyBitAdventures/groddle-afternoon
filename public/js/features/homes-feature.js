@@ -391,21 +391,21 @@ import { HALL_FURNITURE_CLASSES, LIBRARY_FURNITURE_CLASSES, hallFurnitureItem } 
 import { HALL_SIDE_WALL, hallEndDoorAt, hallEndWalls, hallSwatchUrl, isHallPiece, lookPiecePrefix } from '../group-hall-style.js?v=d0fdbcb9';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=33ce3cea';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
-import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=e9563822';
+import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=03d26d11';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=4544b4ef';
-import { fadeInNewNear } from '../poof-fade.js?v=0294b2c4';
-import { projectApi } from './street-jobs-feature.js?v=5ed535ec';
+import { fadeInNewNear } from '../poof-fade.js?v=f11170a3';
+import { projectApi } from './street-jobs-feature.js?v=5cfb80f6';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=05a12416';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=ccee86c9';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=c3bf8ec6';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=ec4bae07';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=060cf920';
 import { renderHomeLocation } from '../home-shot-render.js?v=227bcd8b';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=599e55c7';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=c77e5876';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=57ec5995';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=8b035a00';
 import { patchesFeature, plotStill } from './patches-feature.js?v=eb8f0496';
 import { BAND_Z, depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=addd15f3';
@@ -449,7 +449,7 @@ import { anyLampOn } from '../house-lamps.js?v=caa90a3e';
 import { lightMoon } from '../moon-wallpaper.js?v=c2aa30f2';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a1b0f089';
-import { oneArmSignpost } from '../street-render.js?v=ebeca84a';
+import { oneArmSignpost } from '../street-render.js?v=024168ce';
 import { ROCK_CATALOG } from '../mining.js?v=537631a3';
 import { itemBaseCost } from '../vendor.js?v=e18fa95b';
 import {
@@ -524,7 +524,7 @@ import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker 
 import { YARD_WALL_DX } from '../yard-wander.js?v=ce240f63';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=9fa6ca79';
 import { MAGIC_STICKS, REMOTE_MACHINES } from '../animal-husbandry.js?v=d79cdc0a';
-import { CRAFTYBOT } from '../craftybot.js?v=f710d0e5';
+import { CRAFTYBOT } from '../craftybot.js?v=b6c0ba8b';
 import { pickRanks } from '../copy-picks.js?v=d5424868';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=6dc6a0c8';
 import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
@@ -534,8 +534,9 @@ import { HOME_ROOM_MAX, cleanRoomNo, homeRoomKey, homeRoomNo, homeRoomOfKey, pla
 import { HOME_SALE_FEEDER } from '../home-sale.js?v=57641b32';
 import { HOME_KINDS, isRoomOf } from '../home-kinds.js?v=42b72604';
 import { modelLayoutOf } from '../quarter.js?v=ac898876';
+import { modelHome } from '../model-home.js?v=b78e19cc';
 import { cleanModelLayout, modelHomeOf, modelNearestRoom, modelRoomAt } from '../model-home-rooms.js?v=a8755ffc';
-import { MODEL_DOOR_CLASS, MODEL_SCENE_TEXT, modelShotFrame, modelStand, MODEL_STAIRS_CLASS, loadModelHome, modelHomeFile, modelHomeScene, modelHomeVerbs, normalizeModelAt, takeModelStairs, visitorModelHomeScene } from '../model-home-scene.js?v=c8037a77';
+import { MODEL_DOOR_CLASS, MODEL_SCENE_TEXT, modelShotFrame, modelStand, MODEL_STAIRS_CLASS, loadModelHome, modelHomeFile, modelHomeScene, modelHomeVerbs, normalizeModelAt, takeModelStairs, visitorModelHomeScene } from '../model-home-scene.js?v=ef78bab6';
 import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, isBogApartmentHere, normalizeApartmentAt, setBogApartment, skyBands } from '../apartment.js?v=4bdacb64';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
 import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=6451e660';
@@ -19624,11 +19625,17 @@ async function decorateHouseRadio(engine) {
  * - Apartment (`RH_HOME_APT` / `MPH_<id>_APT`): balcony 200..608 at y=650 (keeps animals off open air left of 200
  *   and outside the apartment doorway wall).
  */
+const SHOWCASE_MODEL_PENS = Object.freeze({
+  // Large Alakol Model Home (tools/model-home/layouts/large-alakol.json:60 pen): keeps released animals off the top floor.
+  GHV38BSD7G32CMQ: Object.freeze({ l: 30, r: 665, y: 1288 }),
+});
+
 export function homeAnimalBoundsFor(tsid, { modelLayout = '', houseX0 = 0, inHouseGround = false, groundTreehouse = treehouseGroundHere(), bogApartment = isBogApartmentHere() } = {}) {
-  const model = homeRoomOfKey(tsid)?.kind === 'model' || readVisitScene(tsid)?.room === 'model';
+  const showcase = modelHome(tsid);
+  const model = homeRoomOfKey(tsid)?.kind === 'model' || readVisitScene(tsid)?.room === 'model' || Boolean(showcase);
   if (model) {
     // Wherever in the home one is set free, it goes to the pen: the one flat stretch of its yard.
-    const pen = modelHomeOf(modelLayout)?.pen;
+    const pen = modelHomeOf(modelLayout || showcase?.layout || '')?.pen || SHOWCASE_MODEL_PENS[tsid] || null;
     return pen ? { left: pen.l, wall: pen.r, yardFloorY: pen.y, pen: true } : null;
   }
   if (tsid === HOME_INTERIOR_TSID) {

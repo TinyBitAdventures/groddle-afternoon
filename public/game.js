@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=7aaee048';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=95d4fbc3';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7caf956b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c82f2d87';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -27,7 +27,7 @@ import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, enterCardSummary, installEnt
 import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=57641b32';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
-import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=bd0fdf89';
+import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=4e3bc4be';
 import {
   actionDurationFor,
   createTimedAction,
@@ -38,7 +38,7 @@ import {
 } from './js/action-timing.js?v=f6b6a7a4';
 import { createWordProgressView, wordAnchor, heldActionDelta, MAX_PUSH_DOWN } from './js/word-progress.js?v=2f5a0bea';
 // G374/G375/G378: Tiny Speck's quoin-limit and super-harvest rainbows and the musicblock notes.
-import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=e44e759a';
+import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=f50a9623';
 import {
   createQuestState,
   assignQuest,
@@ -55,10 +55,10 @@ import {
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=3e50b508';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=fff227d9';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=2bcac49f';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=c471595e';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=589f2e2e';
 import { REFRIGERATOR_QUEST_ID } from './js/refrigerator.js?v=80989f10';
-import { repairLostChainOffers } from './js/chain-offers.js?v=f0657ae5';
+import { repairLostChainOffers } from './js/chain-offers.js?v=8b65f59c';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=71c1b6d2';
 import { keptLine, tradeRefusal } from './js/tradeable.js?v=2e257171';
 import {
@@ -633,7 +633,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=ee8ebfa1';
+} from './js/player-save.js?v=c379b976';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -659,7 +659,7 @@ import {
   homeHouseTry,
   setHomeLotHouse,
 } from './js/homes.js?v=5d9c4365';
-import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=c8037a77';
+import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=ef78bab6';
 import { moveKind } from './js/home-move.js?v=04df41e5';
 import { homeRoomNo, homeRoomOfKey, placeKey, placeName, readRoomVisit } from './js/home-rooms.js?v=f1178dbc';
 import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=a47d6935';
@@ -849,7 +849,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=d2ec8002';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=c60076d1';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=0a21a638';
 import { versionGone } from './js/map-versions.js?v=f079bbb6';
 import { startClimbLab } from './js/climb-lab-boot.js?v=c02d625f';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
@@ -897,7 +897,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=ebeca84a';
+} from './js/street-render.js?v=024168ce';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -992,7 +992,7 @@ import {
   fruitCapacityAt,
 } from './js/trants.js?v=b9577da7';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=b066e7f1';
-import { CUBIMAL_QUEST, cubimalGiftProgress } from './js/features/quest-verbs-feature.js?v=89059c3e';
+import { CUBIMAL_QUEST, cubimalGiftProgress } from './js/features/quest-verbs-feature.js?v=4fe9a025';
 import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, PATCH_WORKING_HINT, PATCH_WORKING_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=addd15f3';
 import {
   cardTip,
@@ -1228,7 +1228,7 @@ import {
   creditMetabolicReward,
   streetQuoinPoints,
 } from './js/quoins.js?v=42ba405b';
-import { isPartyStreet } from './js/party-spaces.js?v=34c0c525'; // G869: a Party Space's quoins are the party classes
+import { isPartyStreet } from './js/party-spaces.js?v=a08bb63c'; // G869: a Party Space's quoins are the party classes
 import { greedyReplayEvents, heldPlaceHold, heldPlaceKind, shiftHeldClock } from './js/party-held-places.js?v=23e86d0b'; // G911
 import {
   buildHubMapView,
@@ -1287,7 +1287,7 @@ import {
 import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=400f108b';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=ab7d60b3';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
-import { itemOverlayStats } from './js/item-overlay.js?v=68ed6c0c';
+import { itemOverlayStats } from './js/item-overlay.js?v=3a3ba279';
 import { isCrowdSad } from './js/animal-crowding.js?v=5b374f22';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=9e9a738b';
 import {
@@ -1364,7 +1364,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=b745ddf9';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=24a3f6f8';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7ffe6596';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=0a0c4fa5';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b40271c8';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=0f81a3f0';
@@ -1388,7 +1388,8 @@ import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=34aa6132';
 import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=add08906';
 import { revealStartCard, waitForSceneTextures, whenSceneDrawn } from './js/start-backdrop.js?v=e69844d6';
-import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=e9563822';
+import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution, setVectorOverlaysOff } from './js/overlay-art.js?v=03d26d11';
+import { setDenseSpritesOff } from './js/sprite-dense.js?v=c985ae8e';
 import { setLazySheets } from './js/sprite-sheets.js?v=c04c67dd';
 import { HOME_MAIL_SOUND, createMailboxSprite, homeMailboxClip, homeMailSoundWanted, showMailboxClip } from './js/mailbox-art.js?v=4544b4ef';
 import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT, targetFpsFor } from './js/lite-memory.js?v=f8e688e4';
@@ -1404,7 +1405,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=9b28c869';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=48bfb467';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -2743,6 +2744,8 @@ const liteParam = new URLSearchParams(location.search).get('lite');
 let LITE_MEMORY = liteMemory({ phone: DEVICE.lite, param: liteParam, pref: liteGraphicsChoice(), safe: SAFE_GRAPHICS || CANVAS_CHOSEN });
 setLazySheets(LITE_MEMORY);
 const syncLiteMemoryDom = () => {
+  setDenseSpritesOff(LITE_MEMORY);
+  setVectorOverlaysOff(LITE_MEMORY || SAFE_GRAPHICS || CANVAS_CHOSEN);
   if (typeof document !== 'undefined' && document.documentElement) {
     document.documentElement.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
   }
@@ -4570,6 +4573,8 @@ function startUserWalk(goal) {
   const path = createUserPath(goal, { fromX: player.x, tsid: currentStreetTsid, worldW: WORLD_W, worldL: sceneWorldLeft() });
   if (!path) return false;
   if (climb.active) stopClimb();
+  // #1961: walking by click/tap/minimap cancels MP follow just like arrow keys do.
+  features.query('stopMpFollow', engine);
   // Ours: a click elsewhere gets a sitter up (js/sit-lie.js).
   if (seat.active) standFromSeat('walk');
   // A new walk drops a walk-over still on its way (AvatarController.beginPath replaces the path).
@@ -16919,6 +16924,8 @@ function seatPlayer(at) {
   if (!player || !at || !POSE_STATES.includes(at.pose) || !state.started) return false;
   if (climb.active) stopClimb();
   if (avatarWalk?.user) endUserWalk('seated');
+  // #1961: explicitly sitting down cancels active MP follow.
+  features.query('stopMpFollow', engine);
   heldKeys.releaseAll('seated');
   clearJumpQueue(jumpState);
   Object.assign(seat, {
@@ -19316,7 +19323,10 @@ const engine = {
   /** G228: a location event's VOG ({ lines, onComplete }): js/vog-overlay.js, not the quest card. */
   vog: (opts) => openLocationVog(opts),
   vogOpen: () => isVogOpen(),
-  stopFollowing: () => stopCompanionFollowForInstance(),
+  stopFollowing: () => {
+    stopCompanionFollowForInstance();
+    features.query('stopMpFollow', engine);
+  },
   /** G182: walk the avatar to world x, then face 'left' | 'right' (player.js moveAvatar). */
   moveAvatar: (x, face) => startAvatarWalk(x, face),
   get avatarWalking() {
@@ -22974,6 +22984,10 @@ function handleInput(dt = 1) {
     else if (steer > 0) right = true;
   }
   const jumpRequested = hasQueuedJump(jumpState, now);
+  // #1961: any movement input (touch stick, jump, tap-to-walk, keys) cancels MP follow so releasing doesn't snap back.
+  if (left || right || up || down || jumpRequested || avatarWalk?.user) {
+    features.query('stopMpFollow', engine);
+  }
   // Ours: seated (js/sit-lie.js), Jump hops straight out and a walking key stands you by the piece;
   // otherwise the pose holds.
   // I720: knocked down by the Rook (rook-attack-feature avatarHeld, 10 s at most), nothing gets you up.
@@ -22988,7 +23002,7 @@ function handleInput(dt = 1) {
     if (jumpRequested) {
       standFromSeat('jump');
       noteGrounded(jumpState, true, now);
-    } else if (left || right || up || down || avatarWalk) standFromSeat('walk');
+    } else if (left || right || up || down || avatarWalk || features.query('followActive', engine) === true) standFromSeat('walk');
     else {
       player.vx = 0;
       setPlayerAnim('idle');
@@ -46287,7 +46301,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=b4d32b74').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=cad5a43b').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

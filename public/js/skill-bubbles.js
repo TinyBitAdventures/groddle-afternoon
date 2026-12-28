@@ -35,11 +35,11 @@
  * items' art is Tiny Speck's own tool_animation sheets, already shipped for the actor.
  */
 
-import { OVERLAY_BUBBLE_URL, loadMoreOverlays, overlayBubbleBox, playOverlay } from './overlays.js?v=e44e759a';
+import { OVERLAY_BUBBLE_URL, loadMoreOverlays, overlayBubbleBox, playOverlay } from './overlays.js?v=f50a9623';
 import { loadTexture, textureFromUrl } from './textures.js?v=fd83a729';
 import { SPEECH_BUBBLE_Z } from './fx-z.js?v=913488da';
-import { playItemOverlay } from './item-overlay.js?v=68ed6c0c';
-import { jobWorkToolSheet } from './job-work-fx.js?v=308a4843';
+import { playItemOverlay } from './item-overlay.js?v=3a3ba279';
+import { jobWorkToolSheet } from './job-work-fx.js?v=dbb563b7';
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
 import { ROCK_CATALOG } from './mining.js?v=537631a3';
 import { PICK_SHEETS, nodeToolSheet } from './node-tools.js?v=47a93d54';

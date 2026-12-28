@@ -50,10 +50,10 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
-import { playOverlay } from '../overlays.js?v=e44e759a';
+import { playOverlay } from '../overlays.js?v=f50a9623';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=0ee68ad3';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=2bcac49f';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=589f2e2e';
 import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=cc753cc4';
 import { listRecipesProducing } from '../making.js?v=2bf703ac';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=f57a918e';
@@ -126,7 +126,7 @@ import {
 import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=ccee86c9';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { denseSprite } from '../sprite-dense.js?v=67101472';
+import { denseSprite } from '../sprite-dense.js?v=c985ae8e';
 import { pieceUrl } from '../home-wallpaper.js?v=060cf920';
 import { wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';

@@ -27,7 +27,7 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { pluralize } from '../words.js?v=274023af';
 import { crowdScaleX } from '../avatar-anims.js?v=7fe9e3ff';
-import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=e44e759a';
+import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=f50a9623';
 import {
   CROWNS_ID,
   CROWNS_LADDERS,
@@ -61,13 +61,13 @@ import {
   tickCrowns,
 } from '../game-of-crowns.js?v=44ed32e6';
 import { RACE_RIVALS } from '../races.js?v=ab22a079';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=f7578123';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=6583805e';
 import { wallsScreen } from '../street-model.js?v=4ded635c';
 import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { CROWNS_SPLASH, splashFor } from '../game-splash.js?v=bd0fdf89';
+import { CROWNS_SPLASH, splashFor } from '../game-splash.js?v=4e3bc4be';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import {
   CROWNS_MP_TEXT,

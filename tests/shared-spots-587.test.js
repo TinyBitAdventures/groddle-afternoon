@@ -26,13 +26,13 @@ import { join } from 'node:path';
 
 import { createStreetCopy, snapshotPlace, takeObjs } from '../public/js/street-objects.js?v=bba56d8d';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=4757060b';
-import { moveEntity, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=57ec5995';
+import { moveEntity, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=8b035a00';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=687b26a6';
 import { createMineRock } from '../public/js/mining.js?v=537631a3';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { ecologyForStreet, planStreetPlacements, populationForStreet, rockSpawnPlan, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=9843e357';
-import { FEATURES } from '../public/js/features/index.js?v=95d4fbc3';
+import { FEATURES } from '../public/js/features/index.js?v=7caf956b';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=640bb12a';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';

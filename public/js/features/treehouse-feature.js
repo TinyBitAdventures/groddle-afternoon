@@ -36,7 +36,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { loadDecoManifest } from '../street-render.js?v=ebeca84a';
+import { loadDecoManifest } from '../street-render.js?v=024168ce';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=e7a18630';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';

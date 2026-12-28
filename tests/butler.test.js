@@ -73,14 +73,14 @@ import {
 } from '../public/js/butler.js?v=be0f2efa';
 import { canOptIn, stoneVog, STONE_TEXT } from '../public/js/street-furniture.js?v=dd98b77c';
 import { NEIGHBOURS, neighbourById, normalizeNeighbourState, visitorLetter } from '../public/js/neighbours.js?v=13f35acd';
-import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=6ae050e8';
+import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=a520fa9f';
 // The URL clubhouse.js imports, so these share its Butler.
-import { butlerApi as clubButler, butlerFeature as clubButlerFeature } from '../public/js/features/butler-feature.js?v=6ae050e8';
-import { PART_1 as JOIN_CLUB, REMINISCE as JOIN_CLUB_REMINISCE, room as clubRoom } from '../public/js/quest-rooms/clubhouse.js?v=27d21a20';
+import { butlerApi as clubButler, butlerFeature as clubButlerFeature } from '../public/js/features/butler-feature.js?v=a520fa9f';
+import { PART_1 as JOIN_CLUB, REMINISCE as JOIN_CLUB_REMINISCE, room as clubRoom } from '../public/js/quest-rooms/clubhouse.js?v=ca3e0f26';
 import { BUTLER_FEET, ButlerPainter, clipRange, drawList } from '../public/js/butler-rig.js?v=d2e40ab8';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cc753cc4';
-import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=2bcac49f';
+import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=589f2e2e';
 import { createQuestState } from '../public/js/quests.js?v=4b7abc48';
 import { LONG_READ_MAX_MS, READ_MAX_MS, bubbleMs, longReadMs } from '../public/js/read-time.js?v=3151fb1a';
 

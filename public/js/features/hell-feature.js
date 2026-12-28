@@ -68,7 +68,7 @@ import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf'
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
-import { vpSequence } from '../quest-rooms/vp-overlay.js?v=dae52834';
+import { vpSequence } from '../quest-rooms/vp-overlay.js?v=71604af5';
 import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=a464d24e';
 import { sharedStreet } from '../shared-street.js?v=6b2c4ba4';
 
@@ -230,10 +230,13 @@ function croakContext(engine) {
   const home = engine.homeContext();
   const street = engine.street;
   const towerFloor = home.inHome && home.room === 'interior' ? engine.query?.('towerFloorIndex', engine) : null;
+  const partyRes = engine.query?.('partyResurrectContext', engine) || null;
   return {
-    // A shared instance does not outlive the stay (source: resurrect_location is the instance; the
-    // remake's instances end with the visit), so its croak resurrects at the default location.
-    ...(sharedInstanceHere(engine) ? { transient: true } : {}),
+    // #1964: croaking inside a live Party Space resurrects back into it if still alive (doResurrect),
+    // falling back to party.returnTo (instanceExit) if the party ended while in Hell.
+    ...(partyRes?.returnTo
+      ? { instanceExit: partyRes.returnTo }
+      : sharedInstanceHere(engine) ? { transient: true } : {}),
     streetTsid: engine.streetTsid,
     x: engine.player.x,
     y: engine.player.y,
@@ -278,6 +281,12 @@ function doResurrect(engine, { activity = 'You squished your way out of Naraka. 
   if (activity) engine.pushActivity?.(activity);
   engine.save();
   const to = teleportFrom(result.effects);
+  // #1964 (Glitch player.js:1359-1365): if the player croaked inside a Party Space that is still live,
+  // resurrect straight back into the Party Space rather than stranding them outside.
+  if (engine.query?.('reenterLiveParty', engine) === true) {
+    publish(engine);
+    return true;
+  }
   if (to) {
     const onTower = to.tsid === 'RH_HOME_INT' && Number.isInteger(to.towerFloor) && to.towerFloor >= 0;
     if (onTower) engine.query?.('towerRestoreFloor', to.towerFloor, engine);

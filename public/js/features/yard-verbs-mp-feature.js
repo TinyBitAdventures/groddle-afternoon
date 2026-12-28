@@ -122,8 +122,8 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createModelYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, isModelYard, modelSpotY, normalizeCultivationState } from '../home-cultivation.js?v=f1f2db5d';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=22e3139c';
 import { savedThrough, saveStore } from '../save-store.js?v=e8beb98c';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=7e6a3ae0';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=d1a67c3a';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=28f2e88b';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=e15b9e41';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=eb8f0496';
 import {
   BACK_YARD_STREET,
@@ -167,7 +167,7 @@ import { quoteTrantCare } from '../trant-care.js?v=f55d7f0f';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=f3c1b67b';
 import { singToVerbState } from '../animal-flattery.js?v=00eec4db';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=57ec5995';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=8b035a00';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -720,7 +720,21 @@ function createSession(engine, client) {
       }
     }
     req += 1;
-    sent.set(req, { owner: visit.owner, kind: v.kind, id: v.id, verb, stock: true, target, verbId, at: Date.now() });
+    // #1958: ready jellisac scoops (0 ms with Amazing Scooper) land optimistically like street harvests
+    // instead of stalling 300-1000 ms on the PHP HomeYard round-trip; rolled back cleanly if refused.
+    const optimistic = v.kind === 'node' && verb === 'scoop';
+    let gained = 0;
+    if (optimistic) {
+      const before = countItem(engine.inv, 'jellisac_clump');
+      grant = { target, verbId };
+      try {
+        engine.executeVerb?.(target, verbId, { animated: true });
+      } finally {
+        grant = null;
+      }
+      gained = Math.max(0, countItem(engine.inv, 'jellisac_clump') - before);
+    }
+    sent.set(req, { owner: visit.owner, kind: v.kind, id: v.id, verb, stock: true, target, verbId, optimistic, gained, at: Date.now() });
     client.send('home_yard', { req, owner: visit.owner, kind: v.kind, id: wireId(v.id), verb });
     last = `sent:${v.kind}:${v.id}:${verb}`;
     publish();
@@ -1227,10 +1241,19 @@ function createSession(engine, client) {
       if (msg.status === 'settled') {
         sentOk += 1;
         last = `ok:${ask.kind}:${ask.id}:${ask.verb}:${Number(msg.added) || 0}:${Number(msg.act?.took) || 0}`;
-        runGranted(ask, msg);
+        if (ask.optimistic) {
+          setLeft(ask.kind, ask.id, msg.act?.left, Number(msg.act?.at) || Date.now());
+        } else {
+          runGranted(ask, msg);
+        }
         if (Number(msg.added) > 0 && ask.target?.sprite) engine.floatText?.(ask.target.sprite.x, ask.target.sprite.y - 130, T.pool(Number(msg.added)), 0xb388ff);
       } else {
         last = `no:${ask.kind}:${ask.id}:${ask.verb}:${msg.why || ''}`;
+        if (ask.optimistic && ask.gained > 0) {
+          removeItem(engine.inv, 'jellisac_clump', ask.gained);
+          engine.refreshPack?.();
+          engine.save?.();
+        }
         notice(msg.text || T.failed);
         engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
         refreshVisit();

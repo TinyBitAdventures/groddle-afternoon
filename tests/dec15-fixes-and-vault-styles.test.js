@@ -18,7 +18,7 @@ import { TOOLS as PENALTY_TOOLS } from '../public/js/quest-rooms/penalty.js?v=f8
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { recipeToolChosen } from '../public/js/making.js?v=2bf703ac';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=687b26a6';
-import { SKILL_TOOL_PACKAGES } from '../public/js/skill-bubbles.js?v=7d759c2e';
+import { SKILL_TOOL_PACKAGES } from '../public/js/skill-bubbles.js?v=fec812f2';
 import { HALL_TEXT, HALL_VAULT_STYLES, cleanHallVaultStyle, hallRoomDecor, hallVaultArt, hallVaultStyle, setHallVaultStyle } from '../public/js/group-hall-social.js?v=9b07249f';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 

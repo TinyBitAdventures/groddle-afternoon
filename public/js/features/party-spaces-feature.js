@@ -88,13 +88,13 @@ import {
   stackAvailable,
   startParty,
   teleporterPhase,
-} from '../party-spaces.js?v=34c0c525';
+} from '../party-spaces.js?v=a08bb63c';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { readVisitScene } from '../neighbours-mp.js?v=22e3139c';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=9945061d';
+import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=1e436398';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -788,7 +788,10 @@ function setupSpace(street, engine) {
     const far = points.length > 3 ? points.splice(Math.floor(points.length / 3), 1)[0] : take();
     spawnBooster(far);
   }
-  for (const group of partyStackGroups(p.template)) spawnStack(engine, group, take());
+  // #1964: Mazza'la Gala's Purple-Red Square Key spawns on the upper-right closet shelf above the door
+  // (plat_1318377062736, x: 4072..4300, y: 362) instead of a generic floor spot.
+  const keySpot = (group) => (p.template === 'mazzala' && group.classTsid === 'door_key_11' ? { x: 4186, y: 362 } : take());
+  for (const group of partyStackGroups(p.template)) spawnStack(engine, group, keySpot(group));
   // Multiplayer: the party is the real players, so no stand-in dancers.
   if (!p.mp) PARTY_GUESTS.forEach((g, i) => spawnGuest(engine, g, guestPoints[i], i));
   engine.playSound('LONELINESS_FIREWORKS', { volume: 0.45 });
@@ -1797,6 +1800,26 @@ export const partySpacesFeature = {
         note(engine, `kick:${id}`);
       },
     });
+    return true;
+  },
+
+  /** #1964: while croaking inside a live Party Space, record party.returnTo as fallback if it ends in Hell. */
+  partyResurrectContext(engine) {
+    if (!insideLiveParty(engine)) return null;
+    const p = party();
+    if (p) p.croakedInside = true;
+    return { returnTo: wayBack(p) };
+  },
+
+  /** #1964: resurrecting from Hell returns straight into the Party Space if it is still alive. */
+  reenterLiveParty(engine) {
+    const p = party();
+    if (!p?.croakedInside || !partyAlive(p) || !space()) {
+      if (p) p.croakedInside = false;
+      return null;
+    }
+    p.croakedInside = false;
+    enterParty(engine);
     return true;
   },
 

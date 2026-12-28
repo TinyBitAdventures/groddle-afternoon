@@ -250,6 +250,8 @@ function createSession(engine, client) {
     streets = Math.max(1, Number(msg?.streets) || 1);
     clearTakeoffLog(takeoffs, String(engine.streetTsid || ''));
     offscreenSince = 0;
+    // Chat #4: a sitting player starts following right away instead of staying pinned to their seat.
+    engine.standPlayer?.('walk');
     line(FOLLOW_TEXT.started(following.name), 2800);
   });
   client.on('msg:follow_list', (msg) => {
@@ -486,6 +488,13 @@ export const followMpFeature = {
   followActive(engine) {
     if (engine?.mode !== 'multiplayer' || !session) return null;
     return session.active ? true : null;
+  },
+
+  /** #1961: any movement input (touch stick, tap-to-walk, jump, sitting) or engine.stopFollowing() cancels MP follow. */
+  stopMpFollow(engine) {
+    if (engine?.mode !== 'multiplayer' || !session?.following || session.following.stopping) return null;
+    session.stop();
+    return true;
   },
 
   /** Ticket 71: the follow's walk, jump and placing for game.js handleInput (follow-mp.js followSteer). */

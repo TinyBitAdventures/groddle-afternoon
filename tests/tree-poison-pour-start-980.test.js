@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 
 import { readFileSync } from 'node:fs';
 import { TREE_POISON, TREE_ANTIDOTE, BOTANY_SKILL } from '../public/js/tree-poison.js?v=cdad07b2';
-import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=a1cf0c45';
+import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=30bcd609';
 import { greyWaitingVerbs, POUR_VERBS } from '../public/js/street-objects.js?v=bba56d8d';
 
 function setup() {

@@ -30,7 +30,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=2bcac49f';
+import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=589f2e2e';
 import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import * as kit from '../quest-rooms/kit.js?v=d4318c17';

@@ -35,7 +35,7 @@ import {
   refuelFromCells,
   setCraftybotSpecs,
   setJobTotal,
-} from '../public/js/craftybot.js?v=f710d0e5';
+} from '../public/js/craftybot.js?v=b6c0ba8b';
 import { getToolCondition } from '../public/js/tools.js?v=0ee68ad3';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -338,9 +338,9 @@ describe('#1143 full catalog audit: all 319 Crafty Bot specs', () => {
 
 describe('#1143 Crafty Bot sees placed home machines (home-machines-feature)', () => {
   it('finds an assembled Woodworker standing in the house, ignores a loose stand, and crafts Wall Segment', async () => {
-    const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=2888e77e');
-    const { homesFeature } = await import('../public/js/features/homes-feature.js?v=7e6a3ae0');
-    const { homeMachinesFeature } = await import('../public/js/features/home-machines-feature.js?v=5fdb3f26');
+    const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=a94e5d84');
+    const { homesFeature } = await import('../public/js/features/homes-feature.js?v=28f2e88b');
+    const { homeMachinesFeature } = await import('../public/js/features/home-machines-feature.js?v=f141fd22');
 
     homesFeature.restore({ decor: { starterKit: true, placed: [] } });
     homeMachinesFeature._reset();

@@ -37,7 +37,7 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { formatPartyClock } from '../party-spaces.js?v=34c0c525';
+import { formatPartyClock } from '../party-spaces.js?v=a08bb63c';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=b22467eb';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 import {

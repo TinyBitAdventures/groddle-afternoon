@@ -433,7 +433,10 @@ export function finishMeditation(state, session, ctx = {}) {
   const seconds = Math.ceil(elapsed / 1000);
   const actualMs = seconds * 1000;
   const full = session.durationMs <= actualMs;
-  const maxRelax = session.durationMaxMs === actualMs;
+  // Chat #21: Clear Mind / Clearer Mind can produce fractional-second durationMaxMs (e.g. 37500 ms) while
+  // startMeditation rolls whole seconds (37000 ms). Compare against whole-second floor so Double Max Relax triggers!
+  const maxWholeMs = Math.floor(session.durationMaxMs / 1000) * 1000;
+  const maxRelax = maxWholeMs > 0 && actualMs >= maxWholeMs;
   const zen = hasZen(s, ctx.dayKey, tank);
 
   let energy = 0;
@@ -587,7 +590,7 @@ export function bestFocusGain({ learned = [], upgrades = [], tank = DEFAULT_TANK
   const seconds = Math.ceil(lo + Math.floor(hi - lo));
   let gain = perSecondGain('focused', learned, tank) * seconds;
   gain += (pkg.bonusAmount / 100) * gain;
-  if (seconds * 1000 === pkg.durationMax && meditationCards(upgrades).maxRelaxDouble) gain *= 2;
+  if (seconds * 1000 >= Math.floor(pkg.durationMax / 1000) * 1000 && meditationCards(upgrades).maxRelaxDouble) gain *= 2;
   return Math.round(gain);
 }
 

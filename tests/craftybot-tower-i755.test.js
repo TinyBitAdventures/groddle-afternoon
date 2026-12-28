@@ -8,10 +8,10 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as C from '../public/js/craftybot.js?v=f710d0e5';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=2888e77e';
-import { homesFeature, towerDropTsid } from '../public/js/features/homes-feature.js?v=7e6a3ae0';
-import { homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=c3bf8ec6';
+import * as C from '../public/js/craftybot.js?v=b6c0ba8b';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=a94e5d84';
+import { homesFeature, towerDropTsid } from '../public/js/features/homes-feature.js?v=28f2e88b';
+import { homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=ec4bae07';
 import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=2bf703ac';
 
 const PUB = join(import.meta.dirname, '..', 'public');

@@ -265,7 +265,8 @@ function createSession(engine, client) {
     }
     const why = summonRefusal({
       dead: engine.query?.('isDead') === true,
-      busy: Boolean(engine.transientInstance?.()) || Boolean(engine.homeContext?.().inHome),
+      // #1963: Glitch inc_teleportation.js:754 allows summoning players who are at home (only blocks transient/locked instances).
+      busy: Boolean(engine.transientInstance?.()),
       contraband: Boolean(engine.hasBuff?.('dont_get_caught')),
     });
     if (why) {

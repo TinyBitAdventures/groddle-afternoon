@@ -68,14 +68,14 @@ import {
   rollMeditationDay,
   startLevitation,
   startMeditation,
-} from '../meditation.js?v=424ebee6';
+} from '../meditation.js?v=760e6c36';
 
 import { energyMax, forceMetabolic, gainMetabolic, loseEnergy, loseMood, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { levitationCards } from '../imagination-effects.js?v=97efb054';
 import { applyPhysicsAdjustments, physicsMultipliers } from '../location-events.js?v=7baa94cd';
 import { sourceFromUrl } from '../textures.js?v=fd83a729';
-import { denseSprite } from '../sprite-dense.js?v=67101472';
-import { rainbowSound, showRainbow } from '../overlays.js?v=e44e759a';
+import { denseSprite } from '../sprite-dense.js?v=c985ae8e';
+import { rainbowSound, showRainbow } from '../overlays.js?v=f50a9623';
 import { moodScaledXp } from '../mood-xp.js?v=ef83f02b';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
@@ -97,7 +97,7 @@ import {
   radiationRank,
   radiatorEnd,
   radiatorLine,
-} from '../radiance-mp.js?v=4dfacb91';
+} from '../radiance-mp.js?v=3dd1c284';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { MEDITATE_TOGETHER_QUEST, MP_QUEST_COUNTERS, meditateTogetherSign } from '../quests-mp.js?v=8b71bb8c';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';

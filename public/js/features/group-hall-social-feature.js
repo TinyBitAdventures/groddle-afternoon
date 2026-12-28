@@ -136,7 +136,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=27d95a6f';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=7e6a3ae0';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=28f2e88b';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=01802bd8';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
@@ -166,8 +166,8 @@ const CLASS_HALL_LAMP = 'hall_lamp';
 const VERB_HALL_LAMP_TOGGLE = 'hall_lamp_toggle';
 const VERB_HALL_LAMP_BRIGHTNESS = 'hall_lamp_brightness';
 
-/** #1443: side-trips into the Tester Lab or Weird Room preserve hallReturnTo so returning to the hall keeps Back to world. */
-const preservesHallReturn = (tsid) => isTesterLabTsid(tsid) || isWeirdRoomTsid(tsid);
+/** #1443 + W196: side-trips into Lab/Weird Room (or reloading onto the hall's own lot) preserve hallReturnTo. */
+const preservesHallReturn = (tsid) => isTesterLabTsid(tsid) || isWeirdRoomTsid(tsid) || Boolean(hallReturnTo && HALL_STREET_JOBS[hallReturnTo.job]?.lot === tsid);
 /** Guard against onSceneEnter firing synchronously inside our own showLibrary/showRoom enterScene before streetTsid updates. */
 let enteringOwnScene = false;
 
@@ -3695,11 +3695,26 @@ export const groupHallSocialFeature = {
   },
 
   save() {
-    return { openings: [...openings] };
+    return {
+      openings: [...openings],
+      ...(hallReturnTo ? { returnTo: { ...hallReturnTo } } : {}),
+    };
   },
 
   restore(slice) {
     openings = new Set(cleanOpenings(slice?.openings));
+    const r = slice?.returnTo;
+    hallReturnTo = r && typeof r === 'object' && r.job && r.tsid && HALL_STREET_JOBS[String(r.job)]
+      ? {
+        job: String(r.job),
+        tsid: String(r.tsid),
+        label: String(r.label || ''),
+        hubName: String(r.hubName || ''),
+        x: Number(r.x) || 0,
+        y: Number(r.y) || 0,
+        entered: Boolean(r.entered),
+      }
+      : null;
   },
 
   /** The hall demo's group list (js/hall-demo.js): groups-feature answers only online. */

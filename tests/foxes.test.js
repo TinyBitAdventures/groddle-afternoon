@@ -37,10 +37,10 @@ import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/
 import {
   isPreserveRow,
   preserveEcologyEntry,
-} from '../public/js/features/foxes-feature.js?v=63b35c43';
+} from '../public/js/features/foxes-feature.js?v=dfb07bbf';
 import { wildlifeFor } from '../public/js/wildlife.js?v=640bb12a';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=63b35c43';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=dfb07bbf';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url)));
@@ -455,7 +455,7 @@ describe('#1398 Fox Ranger clears foreground trees across all 51 preserves', () 
     const { isStandable, platformsScreen, streetWidth } = await import('../public/js/street-model.js?v=4ded635c');
     const { frontArtShare, frontDecoCovers } = await import('../public/js/street-ecology.js?v=9843e357');
     const { followFloorY, nearestSurfaceY } = await import('../public/js/walk-surface.js?v=a5f17b4c');
-    const { entranceScreenX, entranceScreenY } = await import('../public/js/features/foxes-feature.js?v=63b35c43');
+    const { entranceScreenX, entranceScreenY } = await import('../public/js/features/foxes-feature.js?v=dfb07bbf');
     const { RANGER_BOX, RANGER_CLEAR_SHARE, insideSign } = await import('../public/js/foxes.js?v=a13566eb');
 
     setZoneStreetsShown(false);

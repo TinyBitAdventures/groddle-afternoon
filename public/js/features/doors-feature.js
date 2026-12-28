@@ -35,7 +35,7 @@
 import { KEY_RING_TEXT, ringDoorLine } from '../key-ring.js?v=caddcff1';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=5aefb3ca';
-import { loadDecoManifest } from '../street-render.js?v=ebeca84a';
+import { loadDecoManifest } from '../street-render.js?v=024168ce';
 import {
   DOOR_KEYS,
   DOOR_KEY_BASE_COST,
@@ -200,6 +200,8 @@ function enterDoor(engine, target) {
     engine.refreshPack();
     engine.save();
   }
+  // Chat #15: stand a seated player up before stepping through a door (especially same-street doors).
+  engine.standPlayer?.('travel');
   engine.setData('doorLast', check.consumeKey ? 'unlocked' : 'open');
   // The client plays the door art's unlock() and waits a second before a locked move.
   pending = { at: Date.now() + (check.consumeKey ? UNLOCK_MS : 120), door, dest, target, key: check.consumeKey || '' };
@@ -221,6 +223,7 @@ async function finishEnter(engine) {
   let entered = true;
   try {
     if (dest.street === engine.streetTsid) {
+      engine.standPlayer?.('travel');
       if (arrive && engine.player) {
         engine.player.x = arrive.x;
         engine.player.y = arrive.y;

@@ -48,9 +48,11 @@ import {
   vectorArtStats,
   vectorCellsOf,
   vectorDensity,
+  vectorFitsWindowBudget,
   vectorFrameSvgs,
+  vectorOverlaysDisabled,
   vectorTextStats,
-} from './overlay-art.js?v=e9563822';
+} from './overlay-art.js?v=03d26d11';
 
 // G446: the SVG-frame helpers live in overlay-art.js (playSheetOverlay draws its rainbows the same way).
 // G448: an overlay holds its decoded frames only while it plays (holdVectorTexture).
@@ -421,11 +423,12 @@ export function playWindowOverlay(key, { host = null, rect = null, place = null,
     const r = rect || (host ? { left: 0, top: 0, width: host.clientWidth, height: host.clientHeight, scale: locationRect(doc)?.scale || 1 } : locationRect(doc));
     if (!r) return false;
     const at = place ? place(meta, r) : windowPlacement(meta, r, { wh, x, y, topY });
-    const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+    const dpr = Math.min(vectorOverlaysDisabled() ? 1 : 2, globalThis.devicePixelRatio || 1);
     const cw = Math.max(1, Math.round(at.width * dpr));
     const ch = Math.max(1, Math.round(at.height * dpr));
-    // G448: a row with SVG frames draws them when the canvas asks for more than the sheet has.
-    const density = typeof Image === 'function' ? vectorDensity(meta, cw / Math.max(1, meta.box[2])) : 0;
+    // G448 + W192: draw SVG frames only when sharper than the sheet AND within the window pre-decode RAM budget.
+    const rawDensity = typeof Image === 'function' ? vectorDensity(meta, cw / Math.max(1, meta.box[2])) : 0;
+    const density = rawDensity > 0 && vectorFitsWindowBudget(meta, rawDensity) ? rawDensity : 0;
     let vector = null;
     if (density > 0) {
       const hold = holdVectorArt(key, meta, density);

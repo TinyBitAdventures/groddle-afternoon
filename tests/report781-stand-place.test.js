@@ -24,10 +24,10 @@ import { execFileSync } from 'node:child_process';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=cc753cc4';
 import { createQuestState } from '../public/js/quests.js?v=4b7abc48';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=2bcac49f';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=589f2e2e';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=54c84a4b';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=5fdb3f26';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=7e6a3ae0';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=f141fd22';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=28f2e88b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { HOME_MACHINE_TEXT, MACHINE_ROOM_PLACES, isPlaceableClass, normalizeMachine, placeCheck, placedMachineVerbs } from '../public/js/home-machines.js?v=9fa6ca79';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';

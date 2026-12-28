@@ -24,7 +24,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectSheets, gameSheetTable } from './sheet-sources.js';
 import { HIRES_SPRITES, SPLIT_SPRITES } from '../public/js/sprite-hires.js?v=f55ef3b3';
-import { DENSE_SPRITES } from '../public/js/sprite-dense.js?v=67101472';
+import { DENSE_SPRITES } from '../public/js/sprite-dense.js?v=c985ae8e';
 import { ONSCREEN_SPRITES } from '../public/js/sprite-onscreen.js?v=cdeffc77';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=f658ae16';
 import { NPC_GLITCH_SHEETS } from '../public/js/npc-glitch-sheets.js?v=3efdb3d0';

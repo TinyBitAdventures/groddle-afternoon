@@ -60,8 +60,8 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=0ee68ad3';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=2bf703ac';
 import { listDroppedStacks } from '../world-items.js?v=39908513';
-import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=7e6a3ae0';
-import { towerApi } from './home-tower-feature.js?v=c3bf8ec6';
+import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=28f2e88b';
+import { towerApi } from './home-tower-feature.js?v=ec4bae07';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=b37877d3';
 import {
   CRAFTYBOT,
@@ -107,10 +107,10 @@ import {
   setLocked,
   setPaused,
   sortByCanMake,
-} from '../craftybot.js?v=f710d0e5';
+} from '../craftybot.js?v=b6c0ba8b';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=e9563822';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03d26d11';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e44d1df8';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=2c09f704';
@@ -118,7 +118,7 @@ import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=b3122661';
-import { acceptOffer } from '../quest-offers.js?v=2bcac49f';
+import { acceptOffer } from '../quest-offers.js?v=589f2e2e';
 import { parseQuestConversation } from '../quests.js?v=4b7abc48';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=24a3f6f8';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
@@ -525,7 +525,7 @@ function locationRows(engine, where) {
           id: it.id,
           cls: it.cls,
           count: it.count,
-          x: it.x + here,
+          x: it.x - x0 + here,
           sdb: false,
           tsid,
           shared: true,
@@ -1072,10 +1072,10 @@ function makeWorld(engine) {
       lastMsg = line;
       engine.pushActivity?.(line);
     },
-    // sendBubble: only seen when you are next to the bot.
+    // sendBubble: only seen when you are next to the bot (never during offline catch-up).
     say(text, ms = 4000) {
       lastMsg = text;
-      if (view?.target && view.room === where) engine.say(view.target, text, ms);
+      if (!catchingUp && view?.target && view.room === where) engine.say(view.target, text, ms);
     },
     // sendCraftyMessage from the pack: a "From Crafty-bot" prompt; prompts_add_simple: a passing notice.
     prompt(text, title) {
@@ -1087,11 +1087,13 @@ function makeWorld(engine) {
       }
     },
     sound(key) {
-      if (botInView() || !inLocation) engine.playSound?.(key, { volume: 0.6 });
+      if (catchingUp) return;
+      if (!inLocation) engine.playSound?.(key, { volume: 0.6 });
+      else if (botInView() && Math.abs((bot.x ?? 0) - (engine.player?.x ?? 0)) < 900) engine.playSound?.(key, { volume: 0.6 });
     },
     stopSound() {},
     overlay(cls) {
-      if (botInView()) showOverlay(engine, cls);
+      if (!catchingUp && botInView()) showOverlay(engine, cls);
     },
     crafted(cls, n) {
       engine.achievement?.(`craftybot_crafted:${cls}`, n);
@@ -1339,8 +1341,22 @@ function emptyRemoteHouse(engine, row, cls, full, n) {
 function sourceCounts(engine) {
   const out = {};
   for (const [k, v] of Object.entries(engine.inv || {})) if (v > 0 && k !== BOT) out[k] = v;
+  // W194: include usable tool durability points so repairing a broken tool (whose raw count stays 1)
+  // triggers noticeSourceChange and resumes a tool-stalled queue.
+  for (const [k, ts] of Object.entries(engine.toolState || {})) {
+    const pts = Array.isArray(ts?.copies)
+      ? ts.copies.reduce((s, c) => s + Math.max(0, Number(c?.points) || 0), 0)
+      : Math.max(0, Number(ts?.points) || 0);
+    if (pts > 0) out[`__wear:${k}`] = pts;
+  }
   const houseAt = bot.where !== 'pack' ? bot.where : readsRoom(engine);
-  if (houseAt) for (const r of locationRows(engine, houseAt)) out[r.cls] = (out[r.cls] || 0) + r.count;
+  if (houseAt) {
+    for (const r of locationRows(engine, houseAt)) {
+      out[r.cls] = (out[r.cls] || 0) + r.count;
+      const w = Number(r.wear?.points ?? r.wear);
+      if (w > 0) out[`__wear:${r.cls}`] = (out[`__wear:${r.cls}`] || 0) + w;
+    }
+  }
   return out;
 }
 
@@ -1380,6 +1396,8 @@ function now(engine) {
   return simNow;
 }
 
+let catchingUp = false;
+
 /** Run the bot to `t` against the current source, then persist what it moved. */
 function step(engine, t = now(engine)) {
   if (!bot.owned || !specsReady) return;
@@ -1389,7 +1407,13 @@ function step(engine, t = now(engine)) {
     needsInitialRebuild = false;
     rebuildAll(bot, world);
   }
-  const fired = advanceCraftybot(bot, t, world);
+  let fired = 0;
+  catchingUp = Number.isFinite(bot.clock) && t - bot.clock > 2000;
+  try {
+    fired = advanceCraftybot(bot, t, world);
+  } finally {
+    catchingUp = false;
+  }
   world.flush();
   // Keep the bot's progress saved with what it took from the floor or the pack.
   if (fired > 0 && performance.now() - lastSaveAt > 1000) {

@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=cc753cc4';
 import { createQuestState } from '../public/js/quests.js?v=4b7abc48';
-import { acceptOffer, markOffered, questStatus, tickQuestTimers } from '../public/js/quest-offers.js?v=2bcac49f';
+import { acceptOffer, markOffered, questStatus, tickQuestTimers } from '../public/js/quest-offers.js?v=589f2e2e';
 import {
   ALREADY_DOING_TIP,
   NO_STARTING_QUESTS_TIP,
@@ -31,9 +31,9 @@ import {
   showWaitingOffer,
   startBlockedReason,
   tryAgainBlockedTip,
-} from '../public/js/features/quest-offers-feature.js?v=0ef8928d';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=c49ef605';
-import { PARTY_SPACES, PARTY_TEXT } from '../public/js/party-spaces.js?v=34c0c525';
+} from '../public/js/features/quest-offers-feature.js?v=7e354fce';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=11bacaf4';
+import { PARTY_SPACES, PARTY_TEXT } from '../public/js/party-spaces.js?v=a08bb63c';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

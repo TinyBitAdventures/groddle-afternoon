@@ -125,12 +125,12 @@ import { migrateClassValue } from '../tools.js?v=0ee68ad3';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { DEAD_TRANT_CLASSES } from '../patches.js?v=addd15f3';
 import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=7a40c351';
-import { hellFeature } from './hell-feature.js?v=8480fae0';
+import { hellFeature } from './hell-feature.js?v=a575f398';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=e9563822';
-import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=68ed6c0c';
+import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=03d26d11';
+import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=3a3ba279';
 import { POWDER_SHAKE, powderShakerSheet } from '../powder-shakers.js?v=eb433855';
-import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=e44e759a';
+import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=f50a9623';
 import {
   POWDER_MP,
   POWDER_MP_TEXT,
@@ -681,14 +681,23 @@ function remoteAt(id) {
   return r && !r.destroyed ? { x: r.x, y: r.y } : null;
 }
 
+let activeSparkle = null;
+
 /** G379 sparkle_powder.js 330-337: the sparkle over the whole window, 6 s, 3 s after the sprinkle. */
 function sparkleWindow(engine) {
   const use = OVERLAY_USES.overlay_sparkle_powder;
   later(use.delayMs, () => {
     const root = globalThis.document?.getElementById?.('game-root');
     if (!root) return;
+    if (activeSparkle) {
+      activeSparkle.stop();
+      activeSparkle.canvas?.remove?.();
+      activeSparkle = null;
+    }
     const { rect, wh } = windowOverlayFit(root.clientWidth, root.clientHeight, use.size);
-    playWindowOverlay('overlay_sparkle_powder', { rect, wh, durationMs: use.durationMs, loop: use.loop });
+    const h = playWindowOverlay('overlay_sparkle_powder', { rect, wh, durationMs: use.durationMs, loop: use.loop });
+    activeSparkle = h;
+    h?.done?.finally?.(() => { if (activeSparkle === h) activeSparkle = null; });
     engine.setData?.('powderSparkle', 'overlay_sparkle_powder');
   });
 }

@@ -51,7 +51,7 @@ import {
   sessionPackage,
   startLevitation,
   startMeditation,
-} from '../public/js/meditation.js?v=424ebee6';
+} from '../public/js/meditation.js?v=760e6c36';
 import { skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { strikeDamageFor } from '../public/js/rook-attack.js?v=c522e5ba';
 import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v=537631a3';
