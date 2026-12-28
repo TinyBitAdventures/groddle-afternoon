@@ -19,7 +19,7 @@
  */
 import { MADE_TEXT_MAX, MADE_TEXT_MIN, askMade, bindMade, madeChoice, madeId, normalizeMade, ownMade, setMadeChoice } from '../made-for-you.js?v=02fce29e';
 import { LAB_COATS, labCoat } from '../lab-coats.js?v=96930e6d';
-import { createMinnAccount } from '../minn-account.js?v=e31371e2';
+import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { testerLabAllowed } from '../tester-lab.js?v=50547d39';
 
 export const MADE_FOR_YOU_FEATURE_ID = 'made-for-you';

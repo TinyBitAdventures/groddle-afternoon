@@ -17,7 +17,7 @@ import {
   periodicEnergyLoss,
 } from '../public/js/energy-decay.js?v=9ce2c052';
 // The feature imports these with their browser cache tags; load the same module instances.
-import { energyDecayContext, energyDecayFeature, runEnergyLossTick } from '../public/js/features/energy-decay-feature.js?v=e8302c19';
+import { energyDecayContext, energyDecayFeature, runEnergyLossTick } from '../public/js/features/energy-decay-feature.js?v=cdffb3d9';
 import { __newxpTest } from '../public/js/features/newxp-feature.js?v=efb39aa0';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=c1d788e7';
 import { HELL_TEXT } from '../public/js/hell.js?v=28a3c81f';

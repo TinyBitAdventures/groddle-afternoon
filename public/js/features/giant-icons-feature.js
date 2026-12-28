@@ -117,11 +117,11 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=6b2c4ba4';
 import { insideProof, readVisitScene } from '../neighbours-mp.js?v=67112da8';
 import { isHousePlace } from '../home-floors.js?v=34155db0';
-import { createMinnAccount } from '../minn-account.js?v=e31371e2';
+import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=5d9c4365';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=9b327aa1';
-import { homesFeature } from './homes-feature.js?v=cfa6190d';
+import { homesFeature } from './homes-feature.js?v=4fa5abce';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

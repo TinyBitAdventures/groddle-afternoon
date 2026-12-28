@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=e31371e2';
+import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=7a967366';
 import { bootDataFrom } from '../public/js/online-boot.js?v=70a220cc';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=73050a51';
 import { joinableStreet, publicStreet, sharedStreet } from '../public/js/shared-street.js?v=6b2c4ba4';

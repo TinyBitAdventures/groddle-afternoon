@@ -19,7 +19,7 @@ import { resolveTokens } from './css-tokens.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { quietSession } from '../public/js/online-boot.js?v=70a220cc';
-import { createMinnAccount } from '../public/js/minn-account.js?v=e31371e2';
+import { createMinnAccount } from '../public/js/minn-account.js?v=7a967366';
 import { buildOnlinePage, ONLINE_BOOT_SRC } from '../tools/play-online/build.mjs';
 
 const root = join(import.meta.dirname, '..');

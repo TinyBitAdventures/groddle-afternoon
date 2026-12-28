@@ -173,7 +173,7 @@ describe('I469: online, the server keeps the switches', () => {
       try { return { ok: true, status: 200, json: async () => JSON.parse(read(join('public', String(url).split('?')[0]))) }; } catch { return { ok: false, status: 404, json: async () => null }; }
     };
     try {
-      const { projectApi, streetJobsFeature } = await import('../public/js/features/street-jobs-feature.js?v=97e91a3c');
+      const { projectApi, streetJobsFeature } = await import('../public/js/features/street-jobs-feature.js?v=32d78018');
       const on = {};
       const owed = {};
       const client = {

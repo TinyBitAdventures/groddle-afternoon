@@ -19,7 +19,7 @@ import {
   setGift,
   visitorGiftsReport,
 } from '../public/js/butler.js?v=7a7c1834';
-import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=33598990';
+import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=f56e8a34';
 import { applyButlerStock } from '../public/js/neighbours-mp.js?v=67112da8';
 
 const root = join(import.meta.dirname, '..');
