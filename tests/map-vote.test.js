@@ -14,7 +14,7 @@ import { afterEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VOTE_COPY, createMapVoteApi, voteButton, voteButtonState, voteOffer } from '../public/js/map-vote.js?v=5969c0ea';
-import { showDraftBanner, startDraftPlay } from '../public/js/builder/draft-play.js?v=4ebaf9f2';
+import { showDraftBanner, startDraftPlay } from '../public/js/builder/draft-play.js?v=c60076d1';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9843e357';
@@ -146,7 +146,7 @@ describe('the banner of a map play (js/builder/draft-play.js)', () => {
     const note = showDraftBanner(doc, info, { voteApi: { vote: async (id) => { calls.push(id); return { votes: 4, mine: { voted: true } }; }, unvote: async () => ({ votes: 3, mine: { voted: false } }) } });
     const button = note.children.at(-1);
     assert.equal(button.tag, 'button');
-    assert.equal(note.children.map((c) => c.textContent).join(' '), 'Mossy Hollow by Zz Ada · Back to shared maps Vote for this map');
+    assert.equal(note.children.map((c) => c.textContent).join(' '), 'Mossy Hollow by Zz Ada · Back to creations Vote for this map');
     assert.match(note.style.cssText, /flex-wrap:wrap/, 'the line wraps at phone width');
     assert.match(note.style.cssText, /max-width:calc\(100vw - 24px\)/);
     await button.click();

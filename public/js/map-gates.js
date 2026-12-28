@@ -25,7 +25,7 @@ export const GATE_TEXT = Object.freeze({
   notSaved: 'Your game could not be saved just now, so the way in is shut. Try again in a moment.',
   wayOut: 'Way out',
   leave: 'Leave',
-  leaveTip: (label) => (label ? `Back to ${label}` : 'Back to the maps'),
+  leaveTip: (label) => (label ? `Back to ${label}` : 'Back to creations'),
 });
 
 const size = (v) => Math.round(Number(v) || 0);

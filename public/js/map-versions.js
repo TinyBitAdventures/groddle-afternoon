@@ -12,7 +12,7 @@ export const VERSION_COPY = Object.freeze({
   gone: 'That version of this map is not here',
   goneWhy: 'Its maker may have taken it down. You can still play the map as it is now.',
   main: 'Play the map',
-  maps: 'Community maps',
+  maps: 'Community creations',
   open: (n) => `Version ${n}. Try another version of this map`,
   title: 'Versions of this map',
   here: 'You are here',
@@ -141,7 +141,7 @@ export function versionGone(doc, { href = doc?.location?.href } = {}) {
   const play = el('a', 'padding:8px 14px;border-radius:999px;background:#3c6b35;color:#fbfaf2;font-weight:700;text-decoration:none', VERSION_COPY.main);
   play.href = versionHref(href);
   const maps = el('a', 'color:#3c6b35;font-weight:700', VERSION_COPY.maps);
-  maps.href = '/maps/';
+  maps.href = '/creations/';
   row.append(play, maps);
   box.append(title, el('p', 'margin:0 0 16px', VERSION_COPY.goneWhy), row);
   card.append(box);

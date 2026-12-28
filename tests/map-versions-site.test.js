@@ -18,8 +18,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
-import { VERSION_NAME } from '../public/js/map-versions.js?v=98a098c9';
-import { NOTE_MAX } from '../public/js/builder/editor-versions.js?v=ccdb2b6e';
+import { VERSION_NAME } from '../public/js/map-versions.js?v=f079bbb6';
+import { NOTE_MAX } from '../public/js/builder/editor-versions.js?v=e6e27476';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const site = (f) => readFileSync(join(SITE_DIR, f), 'utf8');

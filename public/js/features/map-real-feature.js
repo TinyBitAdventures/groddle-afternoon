@@ -39,7 +39,7 @@ import { holdTexture, isLoaded, onLoaded, releaseTexture } from '../textures.js?
 import { badgeClass, badgeDef, buffClass, buffDefOf, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=e8af1fe8';
 import { setVisitWorld, visitNow } from '../map-memory.js?v=7ad2381f';
 import { levelInfoForXp } from '../progression.js?v=03407362';
-import { mapVisit } from '../map-visit.js?v=e2d4aee8';
+import { mapVisit } from '../map-visit.js?v=04852f66';
 import { mapStory } from '../community-map.js?v=d452f4a4';
 import { wornOutfit } from '../map-wardrobe.js?v=7ce97709';
 import { peckCost } from '../map-swoop.js?v=6d79f4f5';

@@ -49,7 +49,7 @@ import { ensureStreetIndex, loadStreetData, STREET_INDEX, resolveIndexTsid } fro
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=9843e357';
 import { createBuilderApi, createMapsApi } from './api.js?v=86da755c';
 import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=68a4b5de';
-import { mountPlayerMode } from './editor-player.js?v=62527398';
+import { mountPlayerMode } from './editor-player.js?v=e459d116';
 import { mountPlayerArt } from './editor-player-art.js?v=a28bee2b';
 import { mountAgentAccess } from './editor-agent-access.js?v=90292261';
 import { playerArtUrl, shownArtName } from './player-art.js?v=51affbe7';

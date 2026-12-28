@@ -24,7 +24,7 @@
  * The banner (js/builder/draft-play.js showDraftBanner) says "You're visiting as <name>. Nothing
  * here is saved to your character."
  */
-import { gateWayBack } from './map-gates.js?v=729cdf1c';
+import { gateWayBack } from './map-gates.js?v=062d4ccd';
 import { SAVE_ENTRY_NAMES, createBrowserSaveStore } from './save-store.js?v=e8beb98c';
 
 /** The words a visit shows (plain words, no em dashes). */
@@ -213,18 +213,18 @@ export function showVisitRefusal(doc, { why, freshHref, backHref = '', signInHre
   return card;
 }
 
-/** PURE: the /maps/ page the player came from (the referrer, same site only: the list or the map maker), else ''. */
+/** PURE: the /creations/ or /maps/ page the player came from (the referrer, same site only: the list or the map maker), else ''. */
 export function cameFromMaps(referrer, origin) {
   try {
     const url = new URL(String(referrer || ''));
-    if (url.origin === origin && url.pathname.startsWith('/maps/')) return `${url.pathname}${url.search}`;
+    if (url.origin === origin && (url.pathname === '/creations' || url.pathname.startsWith('/creations/') || url.pathname.startsWith('/maps/'))) return `${url.pathname}${url.search}`;
   } catch { /* no referrer */ }
   return '';
 }
 
-/** PURE: where a refused visit's Back goes: the /maps/ page the player came from, else the community maps list. */
+/** PURE: where a refused visit's Back goes: the creations or maps page the player came from, else /creations/. */
 export function visitBackHref(referrer, origin) {
-  return cameFromMaps(referrer, origin) || '/maps/';
+  return cameFromMaps(referrer, origin) || '/creations/';
 }
 
 /**

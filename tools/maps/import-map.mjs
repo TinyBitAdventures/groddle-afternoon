@@ -35,7 +35,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { VERSION_NAME } from '../../public/js/map-versions.js?v=98a098c9';
+import { VERSION_NAME } from '../../public/js/map-versions.js?v=f079bbb6';
 import { PACK_FORMAT, packProblems } from './export-draft.mjs';
 
 class UsageError extends Error {}

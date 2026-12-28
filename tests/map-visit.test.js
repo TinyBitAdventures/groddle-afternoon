@@ -17,9 +17,9 @@ import {
   seedVisit,
   visitBackHref,
   visitEntries,
-} from '../public/js/map-visit.js?v=e2d4aee8';
+} from '../public/js/map-visit.js?v=04852f66';
 import { SAVE_KEYS, createBrowserSaveStore } from '../public/js/save-store.js?v=e8beb98c';
-import { mapBannerWords } from '../public/js/builder/draft-play.js?v=4ebaf9f2';
+import { mapBannerWords } from '../public/js/builder/draft-play.js?v=c60076d1';
 import { mapPlayUrl } from '../public/js/builder/player-mode.js?v=68a4b5de';
 import { sharedPlayUrl } from '../public/js/builder/shared-maps.js?v=55c66404';
 
@@ -86,12 +86,16 @@ describe('map visit: the address', () => {
     assert.equal(sharedPlayUrl('m7-a1b2c3'), '/play/?mapdraft=m7-a1b2c3');
   });
 
-  it('goes back to the /maps/ page the player came from, same site only', () => {
+  it('goes back to the /creations/ or /maps/ page the player came from, same site only', () => {
+    assert.equal(cameFromMaps('https://groddle.localhost/creations/', 'https://groddle.localhost'), '/creations/');
+    assert.equal(cameFromMaps('https://groddle.localhost/creations/?sort=top', 'https://groddle.localhost'), '/creations/?sort=top');
     assert.equal(cameFromMaps('https://groddle.localhost/maps/?tab=new', 'https://groddle.localhost'), '/maps/?tab=new');
     assert.equal(cameFromMaps('https://groddle.localhost/maps/make/?draft=m7-a1b2c3', 'https://groddle.localhost'), '/maps/make/?draft=m7-a1b2c3');
+    assert.equal(cameFromMaps('https://elsewhere.example/creations/', 'https://groddle.localhost'), '');
     assert.equal(cameFromMaps('https://elsewhere.example/maps/', 'https://groddle.localhost'), '');
     assert.equal(cameFromMaps('', 'https://groddle.localhost'), '');
-    assert.equal(visitBackHref('', 'https://groddle.localhost'), '/maps/');
+    assert.equal(visitBackHref('https://groddle.localhost/creations/?sort=top', 'https://groddle.localhost'), '/creations/?sort=top');
+    assert.equal(visitBackHref('', 'https://groddle.localhost'), '/creations/');
   });
 });
 

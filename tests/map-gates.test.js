@@ -5,10 +5,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { gateHref, gatesFrom, gateWayBack, loadMapGates, markGateReturn, takeGateReturn, wayOutsFrom, _forgetMapGates } from '../public/js/map-gates.js?v=729cdf1c';
-import { mapGateFeature, MAP_GATE_CLASS, MAP_WAY_OUT_CLASS } from '../public/js/features/map-gate-feature.js?v=517594de';
+import { gateHref, gatesFrom, gateWayBack, loadMapGates, markGateReturn, takeGateReturn, wayOutsFrom, _forgetMapGates } from '../public/js/map-gates.js?v=062d4ccd';
+import { mapGateFeature, MAP_GATE_CLASS, MAP_WAY_OUT_CLASS } from '../public/js/features/map-gate-feature.js?v=3338334b';
 import { entranceArt, groundAt } from '../public/js/builder/editor-entrance.js?v=f257135a';
-import { mapVisitParams } from '../public/js/map-visit.js?v=e2d4aee8';
+import { mapVisitParams } from '../public/js/map-visit.js?v=04852f66';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -67,6 +67,11 @@ describe('the feature', () => {
     try {
       const [leave] = mapGateFeature.verbsFor({ classId: MAP_WAY_OUT_CLASS });
       assert.deepEqual([leave.label, leave.tooltip], ['Leave', 'Back to Middle Valley Clearing']);
+    } finally { setCommunityMap(null); }
+    setCommunityMap({ kind: 'mapdraft', id: 'm7-abc123', tsids: ['GZA'], back: '/creations/' });
+    try {
+      const [leave] = mapGateFeature.verbsFor({ classId: MAP_WAY_OUT_CLASS });
+      assert.deepEqual([leave.label, leave.tooltip], ['Leave', 'Back to creations']);
     } finally { setCommunityMap(null); }
     assert.deepEqual(mapGateFeature.verbsFor({ classId: 'npc_piggy' }), []);
   });

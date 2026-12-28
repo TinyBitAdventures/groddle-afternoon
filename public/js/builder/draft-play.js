@@ -65,11 +65,11 @@ import { fieldGuide } from '../map-creatures.js?v=298b7de2';
 import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=e8af1fe8';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=51affbe7';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
-import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=e2d4aee8';
+import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=04852f66';
 import { setMapWardrobe } from '../map-wardrobe.js?v=7ce97709';
-import { gateWayBack, markGateReturn, wayOutsFrom } from '../map-gates.js?v=729cdf1c';
+import { gateWayBack, markGateReturn, wayOutsFrom } from '../map-gates.js?v=062d4ccd';
 import { voteButton, voteOffer } from '../map-vote.js?v=5969c0ea';
-import { VERSION_COPY, versionParam, versionSwitch, versionsFrom } from '../map-versions.js?v=98a098c9';
+import { VERSION_COPY, versionParam, versionSwitch, versionsFrom } from '../map-versions.js?v=f079bbb6';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
 export const MAP_REFUSED = 'That map is not available.';
@@ -102,7 +102,9 @@ export function createMapPlayApi(opts) {
   return { play: (id, v = '') => api.call(`maps/drafts/${encodeURIComponent(id)}/play${v ? `?v=${encodeURIComponent(v)}` : ''}`) };
 }
 
-/** The map maker's own page (the way back from a shared map). */
+/** The community creations list (the default way back from a shared map). */
+export const CREATIONS_LIST = '/creations/';
+/** The map maker's own page (still used when returning to a player's own draft or when launched from /maps/make/). */
 export const MAPS_MAKER = '/maps/make/';
 
 /**
@@ -226,14 +228,14 @@ export async function startDraftPlay(search, { mode = 'solo', api = null } = {})
     if (region) addVisitRoads(region.roads);
   }
   if (!map) return info;
-  // Another tester's shared map: its author, and the way back is the map maker's list.
+  // Another player's shared map: its author, and the way back is the page they came from or /creations/.
   const author = sharedAuthor(bundle.draft);
   const from = cameFromMaps(globalThis.document?.referrer, globalThis.location?.origin);
   // In by an entrance on a street of Ur (js/map-gates.js): the way back is that street.
   const door = gateWayBack(search);
   const street = door ? STREET_INDEX.streets?.[resolveIndexTsid(door.tsid)] : null;
   const gate = street ? { ...door, label: String(street.label || ''), hubId: String(street.hubId || '') } : null;
-  const back = gate?.href || from || (author ? MAPS_MAKER : mapMakerUrl(info.id));
+  const back = gate?.href || from || (author ? CREATIONS_LIST : mapMakerUrl(info.id));
   setCommunityMap({ kind: 'mapdraft', id: info.id, rev: info.rev, ...(version ? { version } : {}), title: info.title, tsids, back, wayOuts: wayOutsFrom(bundle), ...(gate ? { gate } : {}) });
   const visit = mapVisit();
   // The site recorded this play when the bundle loaded; the banner offers the vote it allows (js/map-vote.js).
@@ -308,8 +310,15 @@ export function showDraftBanner(doc, info, { voteApi = null } = {}) {
       note.append(dot);
     }
     const back = doc.createElement('a');
-    back.href = map ? (info.back || (info.author ? MAPS_MAKER : mapMakerUrl(info.id))) : builderUrl(info.id, info.key);
-    back.textContent = map ? (info.backTo ? `Back to ${info.backTo}` : info.back === '/maps/' || /^\/maps\/\?/.test(info.back || '') ? 'Back to community maps' : info.author ? 'Back to shared maps' : 'Back to the map maker') : 'Back to the builder';
+    back.href = map ? (info.back || (info.author ? CREATIONS_LIST : mapMakerUrl(info.id))) : builderUrl(info.id, info.key);
+    back.textContent = map ? (
+      info.backTo ? `Back to ${info.backTo}`
+        : /^\/creations(?:\/|$|\?)/.test(back.href) ? 'Back to creations'
+        : /^\/maps\/make(?:\/|$|\?)/.test(back.href) ? (info.author ? 'Back to shared maps' : 'Back to the map maker')
+        : /^\/maps\//.test(back.href) ? 'Back to community maps'
+        : info.author ? 'Back to creations'
+        : 'Back to the map maker'
+    ) : 'Back to the builder';
     back.style.cssText = 'color:#ffe7a0;text-decoration:underline';
     if (map && info.backTo) back.addEventListener('click', () => markGateReturn());
     note.append(back);

@@ -11,7 +11,7 @@
  * QA: canvas data mapGates ("<map>@<x>,<y>" for each drawn, or "wayout@<x>,<y>").
  */
 import { communityMap } from '../community-map.js?v=d452f4a4';
-import { GATE_TEXT, gateHref, loadMapGates, markGateReturn } from '../map-gates.js?v=729cdf1c';
+import { GATE_TEXT, gateHref, loadMapGates, markGateReturn } from '../map-gates.js?v=062d4ccd';
 import { ownBuild, saveThenReload } from '../update-check.js?v=64b2f702';
 import { loadTexture } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
@@ -92,7 +92,7 @@ function leave(engine) {
   leaving = true;
   engine.playSound?.('DOOR_OPEN');
   if (communityMap()?.gate) markGateReturn();
-  globalThis.location.assign(communityMap()?.back || '/maps/');
+  globalThis.location.assign(communityMap()?.back || '/creations/');
 }
 
 export const mapGateFeature = {

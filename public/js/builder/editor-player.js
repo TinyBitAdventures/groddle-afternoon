@@ -33,7 +33,7 @@
  */
 import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=68a4b5de';
 import { sharedMapRows, sharedPlayUrl } from './shared-maps.js?v=55c66404';
-import { versionsDialog } from './editor-versions.js?v=ccdb2b6e';
+import { versionsDialog } from './editor-versions.js?v=e6e27476';
 
 /** PURE: the quota bar's fill, 0 to 1. */
 export function quotaShare(me) {

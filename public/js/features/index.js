@@ -154,7 +154,7 @@ import { gardenGuanoFeature } from './garden-guano-feature.js?v=87df1050'; FEATU
 import { worldDropFeature } from './world-drop-feature.js?v=e4437e3d'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=ec2378c7'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=e17851e1'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=dd772958'; FEATURES.push(slashCommandsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=80c44d27'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=79d1028f'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=23f7ddb8'; FEATURES.push(narakaDrinksFeature);
@@ -197,7 +197,7 @@ import { gravesMpFeature } from './graves-mp-feature.js?v=eaf3a67e'; FEATURES.pu
 import { doorKeysFeature } from './door-keys-feature.js?v=9f50de97'; FEATURES.push(doorKeysFeature);
 import { spiceStacksFeature } from './spice-stacks-feature.js?v=066779bf'; FEATURES.push(spiceStacksFeature);
 import { boardsMpFeature } from './boards-mp-feature.js?v=21942c67'; FEATURES.push(boardsMpFeature);
-import { bugReportFeature } from './bug-report-feature.js?v=f7826bac'; FEATURES.push(bugReportFeature);
+import { bugReportFeature } from './bug-report-feature.js?v=47b2f426'; FEATURES.push(bugReportFeature);
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=afe17905'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=977e78df'; FEATURES.push(snapsFeature);
 import { homeStreetMpFeature } from './home-street-mp-feature.js?v=460c684c'; FEATURES.push(homeStreetMpFeature);
@@ -226,9 +226,9 @@ import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.
 // Settings that follow the character (Austin 2026-12-19): Settings' switches, Decorate's grid, list sorts.
 import { syncedPrefsFeature } from '../synced-prefs.js?v=8a80caab'; FEATURES.push(syncedPrefsFeature);
 // A community map's own items, badges, recipes and quests in the game's systems: before the features that ask them.
-import { mapRealFeature } from './map-real-feature.js?v=aab865c6'; FEATURES.push(mapRealFeature);
+import { mapRealFeature } from './map-real-feature.js?v=5c193a7e'; FEATURES.push(mapRealFeature);
 import { zoneEffectsFeature } from './zone-effects-feature.js?v=918b919e'; FEATURES.push(zoneEffectsFeature);
-import { mapCreaturesFeature } from './map-creatures-feature.js?v=9bc040ed'; FEATURES.push(mapCreaturesFeature);
+import { mapCreaturesFeature } from './map-creatures-feature.js?v=b47bc9ac'; FEATURES.push(mapCreaturesFeature);
 import { mapGadgetsFeature } from './map-gadgets-feature.js?v=c0aabe75'; FEATURES.push(mapGadgetsFeature);
 import { updateReadyFeature } from './update-ready-feature.js?v=95de07b1'; FEATURES.push(updateReadyFeature);
 import { butlerImFeature } from './butler-im-feature.js?v=2ebb2163'; FEATURES.push(butlerImFeature);
@@ -283,7 +283,7 @@ import { groupHallShrineFeature } from './group-hall-shrine-feature.js?v=43a8758
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.
 import { communityMapFeature } from './community-map-feature.js?v=64b33924'; FEATURES.push(communityMapFeature);
 // COMMUNITY MAPS: a map's entrance on a street of Ur, and the way out on the map (js/map-gates.js).
-import { mapGateFeature } from './map-gate-feature.js?v=517594de'; FEATURES.push(mapGateFeature);
+import { mapGateFeature } from './map-gate-feature.js?v=3338334b'; FEATURES.push(mapGateFeature);
 // G683: the Moving Box (ready: nothing packs one yet), shown and unpacked in your house.
 import { movingBoxFeature } from './moving-box-feature.js?v=a1ef62e3'; FEATURES.push(movingBoxFeature);
 // Links to items and places in chat (Create Link for Chat: the pack card, the Map's street menu).
@@ -338,7 +338,7 @@ import { streetVisitorsFeature } from './street-visitors-feature.js?v=6a5a001c';
 // Austin 2026-12-09: the rare vendor's counted rows (99 Imitation Grichmas Yetis): solo per save, online the world's.
 import { rareStockFeature } from './rare-stock-feature.js?v=0bc43e18'; FEATURES.push(rareStockFeature);
 // Lane climblab (ours): the climb lab's wall, rope and panel, only on the lab street (?climblab=).
-import { climbLabFeature } from './climb-lab-feature.js?v=7f157f33'; FEATURES.push(climbLabFeature);
+import { climbLabFeature } from './climb-lab-feature.js?v=0f355511'; FEATURES.push(climbLabFeature);
 // I699 (ours): the Big Toolbox and its quest, Every Tool in the Box (js/big-toolbox.js).
 import { bigToolboxFeature } from './big-toolbox-feature.js?v=3830cecf'; FEATURES.push(bigToolboxFeature);
 // A Day's Work: Tiny Speck's unfinished quest of four things in one game day (js/days-work-quest.js).

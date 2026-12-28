@@ -293,8 +293,8 @@ describe('community maps phase A+: upload, place, play, and another tester plays
       assert.ok(seen[`list_${tag}`].fits, JSON.stringify(seen[`list_${tag}`]));
       for (const ui of ['modern', 'classic']) {
         const banner = seen[`banner_${tag}_${ui}`];
-        assert.equal(banner.text, 'Mossy Hollow by Zz Ada·Back to shared maps', `${tag} ${ui}`);
-        assert.equal(banner.href, '/maps/make/');
+        assert.equal(banner.text, 'Mossy Hollow by Zz Ada·Back to creations', `${tag} ${ui}`);
+        assert.equal(banner.href, '/creations/');
         // Classic needs a window its layout fits (classic-layout.js classicAllowed): a phone shows Modern.
         assert.equal(banner.ui, tag === 'phone' ? 'modern' : ui);
         assert.ok(banner.inside, `${tag} ${ui} banner inside the window`);

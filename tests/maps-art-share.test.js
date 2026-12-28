@@ -29,7 +29,7 @@ import { playerRefusal } from '../public/js/builder/player-mode.js?v=68a4b5de';
 import { validateZone } from '../public/js/builder/validate.js?v=71bbc595';
 import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=9b6a7ce7';
 import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=3e6eb835';
-import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=4ebaf9f2';
+import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=c60076d1';
 import { sharedMapRows, sharedPlayUrl, sharedByline } from '../public/js/builder/shared-maps.js?v=55c66404';
 import { reportLines, ownerOfDraft } from '../public/js/builder/editor-player-art.js?v=a28bee2b';
 import { packZone, packArt, packProblems, ownerArtName } from '../tools/maps/export-draft.mjs';
@@ -261,7 +261,16 @@ describe('the editor and the play-test draw a map\'s own art from /maps-art/', (
     const doc = { body: { append: (n) => nodes.push(n) }, getElementById: () => null, createElement: (t) => ({ tag: t, style: {}, children: [], setAttribute() {}, append(...k) { this.children.push(...k); } }) };
     showDraftBanner(doc, info);
     const link = nodes[0].children.find((c) => c.tag === 'a');
-    assert.deepEqual([link.href, link.textContent], ['/maps/make/', 'Back to shared maps']);
+    assert.deepEqual([link.href, link.textContent], ['/creations/', 'Back to creations']);
+    // Launched from /maps/make/ still returns to shared maps in the maker; /creations/?sort=top returns there.
+    nodes.length = 0;
+    showDraftBanner(doc, { ...info, back: '/maps/make/' });
+    const makerLink = nodes[0].children.find((c) => c.tag === 'a');
+    assert.deepEqual([makerLink.href, makerLink.textContent], ['/maps/make/', 'Back to shared maps']);
+    nodes.length = 0;
+    showDraftBanner(doc, { ...info, back: '/creations/?sort=top' });
+    const creationsLink = nodes[0].children.find((c) => c.tag === 'a');
+    assert.deepEqual([creationsLink.href, creationsLink.textContent], ['/creations/?sort=top', 'Back to creations']);
   });
 });
 

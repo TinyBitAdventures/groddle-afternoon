@@ -4,7 +4,7 @@
  * kept, each to play, note, make the main one, carry on from or remove. While a map has none, players get the
  * map as it stands; once it has one, only kept versions.
  */
-import { VERSION_NAME, versionName, versionTag } from '../map-versions.js?v=98a098c9';
+import { VERSION_NAME, versionName, versionTag } from '../map-versions.js?v=f079bbb6';
 
 /** A note's longest (site MapVersions::NOTE_MAX). */
 export const NOTE_MAX = 120;
