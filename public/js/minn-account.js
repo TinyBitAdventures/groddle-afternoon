@@ -101,6 +101,11 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Removing a buddy', `buddies/${Number(id)}`, { method: 'DELETE' });
     },
 
+    /** #1926: pins a buddy to the top of the list, or lets go of the pin. */
+    async pinBuddy(id, on) {
+      return buddyCall('Pinning a buddy', `buddies/${Number(id)}/pin`, { method: 'PUT', body: { on: on === true } });
+    },
+
     async ignorePlayer(id) {
       return buddyCall('Blocking', 'buddies/ignores', { method: 'POST', body: { id: Number(id) } });
     },

@@ -67,7 +67,7 @@ function entry(e, extra = {}) {
 
 /**
  * The site's answer (groddle/v1/buddies) in the shape the feature keeps:
- * { limit, buddies: [{ id, name, addedAt, mutual, imagined, seen }], reverse: [{ id, name,
+ * { limit, buddies: [{ id, name, addedAt, mutual, pinned, imagined, seen }], reverse: [{ id, name,
  * addedAt, isNew }], ignoring: [{ id, name }], token, expiresIn, told }.
  */
 export function normalizeList(answer) {
@@ -76,7 +76,7 @@ export function normalizeList(answer) {
   return {
     limit: n0(a.limit) || BUDDY_LIMIT,
     // imagined / seen (the Butler's Ur-day hints, js/ur-birthday.js): when the buddy's character was made and last saved.
-    buddies: list(a.buddies, (e) => entry(e, { addedAt: String(e?.addedAt || ''), mutual: e?.mutual === true, imagined: String(e?.imagined || ''), seen: String(e?.seen || '') })),
+    buddies: list(a.buddies, (e) => entry(e, { addedAt: String(e?.addedAt || ''), mutual: e?.mutual === true, pinned: e?.pinned === true, imagined: String(e?.imagined || ''), seen: String(e?.seen || '') })),
     reverse: list(a.reverse, (e) => entry(e, { addedAt: String(e?.addedAt || ''), isNew: e?.new === true })),
     ignoring: list(a.ignoring, (e) => entry(e)),
     token: typeof a.watch?.token === 'string' ? a.watch.token : '',
@@ -201,11 +201,12 @@ export function normalizeBuddySort(v) {
 
 const byName = (a, b) => String(a?.name || '').localeCompare(String(b?.name || ''), undefined, { sensitivity: 'base' }) || (Number(a?.id) || 0) - (Number(b?.id) || 0);
 
-/** PURE: the buddies in `mode`'s order (`online`: a Set or Map of online ids). */
+/** PURE: the buddies in `mode`'s order (`online`: a Set or Map of online ids), the pinned ones first in either (#1926). */
 export function sortBuddies(buddies = [], online = new Set(), mode = 'online') {
   const on = (b) => Number(Boolean(online?.has?.(b.id)));
   const list = [...(buddies || [])];
-  return normalizeBuddySort(mode) === 'az' ? list.sort(byName) : list.sort((a, b) => on(b) - on(a) || byName(a, b));
+  const pin = (b) => Number(b?.pinned === true);
+  return normalizeBuddySort(mode) === 'az' ? list.sort((a, b) => pin(b) - pin(a) || byName(a, b)) : list.sort((a, b) => pin(b) - pin(a) || on(b) - on(a) || byName(a, b));
 }
 
 /** The chosen order from storage (a blocked or missing storage: Glitch's). */

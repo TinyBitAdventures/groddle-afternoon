@@ -28,13 +28,13 @@ import {
   buddyWhere,
   freshReverse,
   normalizeList,
-} from '../public/js/buddies.js?v=cb26ad03';
-import { createMinnAccount } from '../public/js/minn-account.js?v=e31371e2';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=fbfa9fdf';
+} from '../public/js/buddies.js?v=6d9aa1d6';
+import { createMinnAccount } from '../public/js/minn-account.js?v=7a967366';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=20191221';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl, createFaceMemory } from '../public/js/buddy-list.js?v=b418f3f2';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=d2ec8002';
-import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=6be5c1a8';
-import { FEATURES } from '../public/js/features/index.js?v=d62afec1';
+import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=59da92b7';
+import { FEATURES } from '../public/js/features/index.js?v=8ab89023';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -373,7 +373,7 @@ describe('buddies feature (js/features/buddies-feature.js)', () => {
 
   it('adds its entries to another player\'s menu, after the others', () => {
     const verbs = buddiesFeature.verbOverride({ classId: 'pc_remote', playerId: 2, label: 'Bo' }, engine);
-    assert.deepEqual(verbs.map((v) => v.label), ['Invite to Party', 'Offer to Trade', 'Remove from Friends', 'Block', 'Report']);
+    assert.deepEqual(verbs.map((v) => v.label), ['Invite to Party', 'Offer to Trade', 'Pin to top', 'Remove from Friends', 'Block', 'Report']);
     assert.equal(buddiesFeature.verbOverride({ classId: 'npc_piggy' }, engine), null);
   });
 
@@ -655,7 +655,9 @@ describe('buddies across the repos', () => {
     assert.ok(manifest.tables.groddle_ignores.includes('PRIMARY KEY  (user_id,ignored_id)'));
     const php = readFileSync(sitePath('src/Buddies.php'), 'utf8');
     for (const route of ["'/groddle/v1/buddies'", "'/groddle/v1/buddies/{id:\\d+}'", "'/groddle/v1/buddies/ignores'", "'/groddle/v1/buddies/ignores/{id:\\d+}'"]) assert.ok(php.includes(route), route);
-    assert.equal((php.match(/Access::SignedIn/g) || []).length, 5, 'every route is signed-in only');
+    assert.ok(php.includes("'/groddle/v1/buddies/{id:\\d+}/pin'"), 'the pin (#1926)');
+    assert.equal((php.match(/#\[Route\(/g) || []).length, 6);
+    assert.equal((php.match(/Access::SignedIn/g) || []).length, 6, 'every route is signed-in only');
     assert.ok(!/\$request->json\(\)\[['"](user|sub|user_id)/.test(php), 'the user never comes from the request');
     assert.match(readFileSync(sitePath('src/Extension.php'), 'utf8'), /new Buddies\(\$minn\)/);
     assert.ok(php.includes(`BUDDY_LIMIT = ${BUDDY_LIMIT}`));

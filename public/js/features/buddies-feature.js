@@ -65,7 +65,7 @@
  * buddiesLast (the last notice); window.groddleBuddies.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=e31371e2';
+import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { bindContextTrigger } from '../ui/context-menu.js?v=5de18621';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
@@ -90,7 +90,8 @@ import {
   normalizeList,
   saveBuddySort,
   sortBuddies,
-} from '../buddies.js?v=cb26ad03';
+} from '../buddies.js?v=6d9aa1d6';
+import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, pinVerbs } from '../buddy-pins.js?v=c29bd31b';
 import { AUCTION_TEXT } from '../auctions.js?v=df23b934';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=ae564271';
@@ -99,7 +100,7 @@ import { createBuddyFaces } from '../ui/buddy-face.js?v=cb11f179';
 import { peopleWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=ea256416';
 
 export const BUDDIES_FEATURE_ID = 'buddies';
-const VERB_IDS = new Set([...Object.values(BUDDY_VERBS), BUDDY_DESTINATION_VERB]);
+const VERB_IDS = new Set([...Object.values(BUDDY_VERBS), ...Object.values(BUDDY_PIN_VERBS), BUDDY_DESTINATION_VERB]);
 
 // SOCIALUI: the People window's look is js/ui/social-window.js (SW_STYLE); Classic's, css/classic.css.
 
@@ -377,6 +378,7 @@ function createSession(engine, client) {
       canVisit() ? { label: 'Visit', sub: PEOPLE_TEXT.visitSub, phone: true, attrs: { 'data-buddy-visit-more': String(b.id) }, run: () => visit(b) } : null,
       street ? { label: BUDDY_DESTINATION_TEXT.verb, sub: PEOPLE_TEXT.destinationSub(streetLabel(engine, street)), attrs: { 'data-buddy-destination': String(b.id) }, run: () => { close(); setDestination(b); } } : null,
       canViewAuctions() ? { label: AUCTION_TEXT.viewAuctions, sub: PEOPLE_TEXT.viewAuctionsSub, attrs: { 'data-buddy-auctions': String(b.id) }, run: () => viewAuctions(b) } : null,
+      { label: b.pinned ? BUDDY_PIN_TEXT.unpinVerb : BUDDY_PIN_TEXT.pinVerb, sub: b.pinned ? BUDDY_PIN_TEXT.unpinSub : BUDDY_PIN_TEXT.pinSub, attrs: { 'data-buddy-pin': String(b.id) }, run: () => pin(b, !b.pinned), disabled: busy },
       ...dangerItems(b),
     ].filter(Boolean);
     const actions = [
@@ -427,12 +429,16 @@ function createSession(engine, client) {
     const sorted = sortBuddies(list.buddies, online, sortMode);
     const back = addedYouOnly(list);
     if (!sorted.length && !back.length && !list.ignoring.length) return [swEmpty('people', PEOPLE_TEXT.emptyTitle, PEOPLE_TEXT.emptyLine, null, { 'data-buddies-empty': '' })];
-    const mine = sorted.filter(hit);
+    const found = sorted.filter(hit);
+    // #1926: the pinned ones have a section of their own over the rest, in either order.
+    const pins = found.filter((b) => b.pinned);
+    const mine = found.filter((b) => !b.pinned);
     const asked = back.filter(hit);
     const blocked = list.ignoring.filter(hit);
-    if (query && !mine.length && !asked.length && !blocked.length) return [swEmpty('search', PEOPLE_TEXT.noMatch, PEOPLE_TEXT.noMatchLine)];
+    if (query && !found.length && !asked.length && !blocked.length) return [swEmpty('search', PEOPLE_TEXT.noMatch, PEOPLE_TEXT.noMatchLine)];
     const nodes = [];
     const S = PEOPLE_TEXT.sections;
+    if (pins.length) nodes.push(...section('pinned', BUDDY_PIN_TEXT.section, pins.map(buddyRow), { 'data-buddies-pinned': '' }));
     if (sortMode === 'az') {
       // A to Z: one list, so no row moves when people come and go.
       if (mine.length) nodes.push(...section('all', S.all, mine.map(buddyRow), { 'data-buddies-list': '' }));
@@ -603,6 +609,15 @@ function createSession(engine, client) {
     });
   }
 
+  /** #1926: to the top of the list, or back in order. The site keeps it, so it holds on every device. */
+  function pin(player, on) {
+    return act(() => account.pinBuddy(player.id, on), () => {
+      const words = (on ? BUDDY_PIN_TEXT.pinned : BUDDY_PIN_TEXT.unpinned)(player.name);
+      say(words);
+      engine.toast?.(words, 3200);
+    });
+  }
+
   function ignore(player) {
     return act(() => account.ignorePlayer(player.id), () => {
       online.delete(player.id);
@@ -703,6 +718,7 @@ function createSession(engine, client) {
     refresh,
     add,
     remove,
+    pin,
     ignore,
     unignore,
     open,
@@ -732,7 +748,7 @@ function createSession(engine, client) {
             ...(canVisit ? [{ label: 'Visit', run: () => engine.query?.('visitHome', b.id, b.name, engine) }] : []),
           ];
           // Report #178: the buddy's own look (the site's tile picture; the circle when there is none).
-          return { id: b.id, name: b.name, online: on, where, actions, face: buddyFaceUrl(b.id) };
+          return { id: b.id, name: b.name, online: on, where, actions, face: buddyFaceUrl(b.id), pinned: b.pinned };
         });
       const back = addedYouOnly(list);
       return {
@@ -747,7 +763,7 @@ function createSession(engine, client) {
       };
     },
     verbs(target) {
-      const out = buddyVerbs(list, { id: target.playerId, name: target.label || target.name });
+      const out = [...pinVerbs(list, { id: target.playerId }), ...buddyVerbs(list, { id: target.playerId, name: target.label || target.name })];
       // Report #178: a buddy online on a public street (never a private place): the Map's directions there.
       const street = destinationOf(Number(target.playerId) || 0);
       if (street) out.unshift({ id: BUDDY_DESTINATION_VERB, label: BUDDY_DESTINATION_TEXT.verb, tooltip: BUDDY_DESTINATION_TEXT.tip(streetLabel(engine, street)), enabled: true, reason: '', durationMs: 0, sort: 3 });
@@ -763,6 +779,8 @@ function createSession(engine, client) {
       if (verbId === BUDDY_DESTINATION_VERB) setDestination(p);
       else if (verbId === BUDDY_VERBS.add) add(p);
       else if (verbId === BUDDY_VERBS.remove) confirmRemove(p);
+      else if (verbId === BUDDY_PIN_VERBS.pin) pin(p, true);
+      else if (verbId === BUDDY_PIN_VERBS.unpin) pin(p, false);
       else if (verbId === BUDDY_VERBS.ignore) confirmIgnore(p);
       else if (verbId === BUDDY_VERBS.unignore) confirmUnignore(p);
       else if (verbId === BUDDY_VERBS.report) report(p);

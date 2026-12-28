@@ -182,6 +182,7 @@
   };
 
   const buddies = new Set(state.buddies || [...cast.values()].filter((p) => p.buddy).map((p) => p.id));
+  const pinned = new Set();
   const reverse = new Map([...cast.values()].filter((p) => p.addedYou || (p.mutual && buddies.has(p.id))).map((p) => [p.id, false]));
   const ignoring = new Set();
 
@@ -248,7 +249,7 @@
   const buddyAnswer = () => {
     const out = {
       limit: 1000, group: 'Buddies', watch: watch(), told: 'pretend',
-      buddies: [...buddies].filter((id) => !ignoring.has(id)).map((id) => ({ ...who(id), addedAt: iso(ago(60 * 24 * 30)), mutual: reverse.has(id), imagined: iso(ago(60 * 24 * 200)), seen: iso(ago(cast.get(id)?.online ? 3 : 60 * 9)) })),
+      buddies: [...buddies].filter((id) => !ignoring.has(id)).map((id) => ({ ...who(id), addedAt: iso(ago(60 * 24 * 30)), mutual: reverse.has(id), pinned: pinned.has(id), imagined: iso(ago(60 * 24 * 200)), seen: iso(ago(cast.get(id)?.online ? 3 : 60 * 9)) })),
       reverse: [...reverse].filter(([id]) => !ignoring.has(id)).map(([id, isNew]) => ({ ...who(id), addedAt: iso(ago(60 * 5)), new: isNew })),
       ignoring: [...ignoring].map(who),
     };
@@ -374,6 +375,7 @@
       return buddyAnswer();
     }],
     ['DELETE', /^buddies\/(\d+)$/, (m) => { buddies.delete(Number(m[1])); return buddyAnswer(); }],
+    ['PUT', /^buddies\/(\d+)\/pin$/, (m, b) => { if (b.on === true) pinned.add(Number(m[1])); else pinned.delete(Number(m[1])); return buddyAnswer(); }],
     ['POST', /^buddies\/ignores$/, (m, b) => { ignoring.add(Number(b.id)); buddies.delete(Number(b.id)); return buddyAnswer(); }],
     ['DELETE', /^buddies\/ignores\/(\d+)$/, (m) => { ignoring.delete(Number(m[1])); return buddyAnswer(); }],
     ['GET', /^players\/(\d+)\/page$/, (m) => ({ listed: true, url: `/players/${nameOf(m[1]).toLowerCase().replace(/[^a-z0-9]+/g, '-')}/` })],

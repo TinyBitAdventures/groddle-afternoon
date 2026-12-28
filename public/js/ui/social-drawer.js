@@ -127,7 +127,7 @@ import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
 import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=7deab936';
 import { htmlToText } from '../html-text.js?v=4835aba1';
-import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=cb26ad03';
+import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=6d9aa1d6';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
@@ -1736,7 +1736,7 @@ export function mountSocialDrawer({
     for (const r of data.rows) {
       // RIGHTCLICK: the row opens the buddy's menu (a click, a right-click, a long press; Enter or
       // Shift+F10 on the name), as Glitch's contact rows did (ContactElement.as 267-271); the chips act.
-      const li = el('li', { 'data-social-buddy': String(r.id), 'data-online': String(Boolean(r.online)), 'data-ctx': playerMenu ? 'player' : false, 'data-name': r.name });
+      const li = el('li', { 'data-social-buddy': String(r.id), 'data-online': String(Boolean(r.online)), 'data-pinned': r.pinned ? 'true' : false, 'data-ctx': playerMenu ? 'player' : false, 'data-name': r.name });
       // Report #178: the buddy's own look over the lettered circle, which stays when there is no
       // picture or it does not load (and is not asked for again for a while).
       const av = buddyFaces.avatar(r);
@@ -1744,7 +1744,10 @@ export function mountSocialDrawer({
       const what = playerMenu
         ? el('button', { type: 'button', class: 'social-buddy-what', 'data-social-buddy-who': String(r.id), 'aria-haspopup': 'menu', 'aria-keyshortcuts': 'Shift+F10' })
         : el('span', { class: 'social-buddy-what' });
-      what.append(el('span', { class: 'social-buddy-name' }, r.name), el('small', {}, r.where));
+      const name = el('span', { class: 'social-buddy-name' }, r.name);
+      // #1926: the pinned ones, first in the list, wear a small pin.
+      if (r.pinned) name.append(el('span', { class: 'social-buddy-pin', role: 'img', 'aria-label': 'Pinned', title: 'Pinned' }));
+      what.append(name, el('small', {}, r.where));
       li.append(av, what);
       for (const act of r.actions || []) {
         const b = el('button', { type: 'button', class: 'social-chip', 'aria-label': `${act.label} ${r.name}` }, act.label);
