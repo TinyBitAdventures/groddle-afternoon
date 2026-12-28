@@ -15,9 +15,9 @@
  * QA: canvas data towerGuestbook ('x:<px>' on the floor, 'open:<lines>', 'closed').
  */
 
-import { GUEST_TEXT as T } from '../hall-guestbook.js?v=3d80d3a2';
-import { towerBookSpot } from '../tower-guestbook.js?v=e3ccc0ac';
-import { closeGuestbook, drawGuestbookStand, guestbookVerb, openGuestbook } from '../ui/guestbook-window.js?v=a06bbad0';
+import { GUEST_TEXT as T } from '../hall-guestbook.js?v=d92d625c';
+import { towerBookSpot } from '../tower-guestbook.js?v=0a87fedc';
+import { closeGuestbook, drawGuestbookStand, guestbookVerb, openGuestbook } from '../ui/guestbook-window.js?v=78a7f29b';
 
 export const TOWER_GUESTBOOK_FEATURE_ID = 'tower-guestbook';
 const CLASS_STAND = 'home_tower_guestbook';

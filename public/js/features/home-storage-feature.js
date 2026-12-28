@@ -50,9 +50,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=9b593b3c';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=39e596e7';
 import { copyNote } from '../copy-picks.js?v=a93514d1';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=34742488';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=62e10dfb';
 import { pieceLabel } from '../furniture-upgrades.js?v=5a0ec4c0';
 import { animateStyleImg } from '../furniture-anim-img.js?v=d8734b79';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
@@ -62,8 +62,8 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, 
 import { draggedStack, takeDragged } from '../drag-stack.js?v=01898e0d';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d900b5cc';
 import { placeName } from '../home-rooms.js?v=f1178dbc';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=d8163086';
-import { homesFeature } from './homes-feature.js?v=91461848';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=90acf9f7';
+import { homesFeature } from './homes-feature.js?v=7d659214';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import {
   SDB_PRICE_MAX,
@@ -135,7 +135,7 @@ import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=db45b393';
 import { copyIcon } from '../books.js?v=a5500ec0';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=de8e906b';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=abf927c1';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 
 export const HOME_STORAGE_ID = 'home-storage';

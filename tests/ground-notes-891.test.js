@@ -24,7 +24,7 @@ import { join } from 'node:path';
 
 import { GROUND_NOTE_TEXT, cleanGroundNote, groundNoteReportable, noteCopyWords, noteDropWire } from '../public/js/ground-notes.js?v=1393e1f7';
 import { KEPT_OWN, groundFrom, normalizeGroundStack, normalizeItem, shareReason } from '../public/js/drops-mp.js?v=314acd61';
-import { NOTE_PICKUP_CLASSES, isGreetingStreet } from '../public/js/ground-rules.js?v=a1b5e0b3';
+import { NOTE_PICKUP_CLASSES, isGreetingStreet } from '../public/js/ground-rules.js?v=c8f854aa';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=c61f1c2c';
 import { noteFromWords, noteReadVerb, noteWords, noteWriteVerb } from '../public/js/street-furniture.js?v=dd98b77c';

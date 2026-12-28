@@ -5,8 +5,8 @@
  * js/ui/guestbook-window.js. A Tower's guestbook (js/tower-guestbook.js) has the same words and stand. Styles: .hgb-* in style.css and classic.css.
  */
 
-import { DOOR_KEEP_CLEAR, hallBackWall, hallFixtureHalf, hallFixtureSpots, hallRoomDoors } from './group-hall-social.js?v=95039d4b';
-import { furnitureSize } from './home-decor.js?v=9b593b3c';
+import { DOOR_KEEP_CLEAR, hallBackWall, hallFixtureHalf, hallFixtureSpots, hallRoomDoors } from './group-hall-social.js?v=cc898ac8';
+import { furnitureSize } from './home-decor.js?v=39e596e7';
 
 /** The most letters in a line (the site's HallGuestbook::MAX). */
 export const GUEST_MAX = 140;

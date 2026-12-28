@@ -736,7 +736,11 @@ function reconcileNow(engine) {
   takes = takes.filter((t) => t.until > now);
   const came = engine?.started ? settleBack(engine) : null;
   const prefsBefore = takes.length ? slice.prefs : null;
-  const layout = layoutPack(inv, slice.prefs, takes.length ? { ...opts(), takeFirst: takes } : opts());
+  const heldNow = engine?.started ? engine.query?.('packHeld', engine) : null;
+  // #1985: while a bag is open and drops are still settling with the server, keep emptied slots in place so tight packing does not shift another item under the pointer mid-click.
+  const deferTight = Boolean(slice.open && heldNow && Object.values(heldNow).some((n) => Number(n) > 0));
+  const baseOpts = deferTight ? { ...opts(), packing: 'free' } : opts();
+  const layout = layoutPack(inv, slice.prefs, takes.length ? { ...baseOpts, takeFirst: takes } : baseOpts);
   // A bag chosen to leave that has left (its row gone) is done.
   if (leaving.length) {
     const kept = new Set(layout.prefs.bags.map((b) => b.key));

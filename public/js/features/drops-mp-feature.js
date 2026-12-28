@@ -91,7 +91,7 @@ import { stackUnits } from '../whole-stack.js?v=021af262';
 import { pileMaxOf } from '../world-items.js?v=c7468581';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
 import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=314acd61';
-import { greyPickup, rarePickupRule } from '../ground-rules.js?v=a1b5e0b3';
+import { greyPickup, rarePickupRule } from '../ground-rules.js?v=c8f854aa';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
 const TABLE_URL = 'assets/content/trade-items.json';
@@ -177,6 +177,7 @@ function createSession(engine, client) {
   let writing = null;
   /** #1023: the Sno Cone Bemoan the server is weighing: { id, at }. */
   let bemoaning = null;
+  let feedingBaby = null;
   /** #964: the Crafty Bot's wears the server is weighing, by stack: { was, shown }. */
   const wearing = new Map();
   let lastLine = '';
@@ -568,6 +569,7 @@ function createSession(engine, client) {
       ...(claim.band ? { band: claim.band } : {}),
       ...(it.r != null ? { points: Array(it.n).fill(it.r) } : {}),
       ...(it.t != null && it.n === 1 ? { tags: [it.t] } : {}),
+      ...(Number(it.fed) > 0 ? { fed: Math.floor(Number(it.fed)) } : {}),
     });
     if (!res?.ok) return false;
     if (!sounded) engine.playSound?.('ITEM_DROP', { volume: 0.45 });
@@ -952,6 +954,7 @@ function createSession(engine, client) {
       // #1086: a late drop's answer comes through the site's list too (its bag goes back to the pack below).
       lateDrops.clear();
       bemoaning = null;
+      feedingBaby = null;
       // A claim under way: its answer comes through the site's list, and still sets it on the shelf.
       if (picking?.claim) lateClaims.set(picking.id, { claim: picking.claim });
       // The bot's take: its answer comes through the site's list, to the pack; the bot looks again.
@@ -1061,6 +1064,55 @@ function createSession(engine, client) {
     const op = String(msg.op || '');
     if (!op.startsWith(`${id}-b`) || engine.query?.('ledgerReceipt', op, engine) !== true) return;
     engine.query?.('snoConeBemoaned', { classTsid: String(msg.c || ''), count: Math.floor(Number(msg.n) || 0) }, engine);
+    publish();
+  });
+
+  /** #1986: Feed a baby critter lying on the shared ground; the server tracks feeds and atomically grows it. */
+  function feedBaby(id, food) {
+    const sid = String(id || '');
+    const s = stacks.get(sid);
+    if (!DROP_OP.test(sid) || !s) {
+      engine.toast?.(DROP_TEXT.gone, 2400);
+      return false;
+    }
+    if (client.state !== 'online') {
+      engine.toast?.(offlineLine(client), 2400);
+      return false;
+    }
+    if (feedingBaby && Date.now() - feedingBaby.at < WAIT_MS) {
+      engine.toast?.(DROP_TEXT.busy, 2400);
+      return false;
+    }
+    if (!bucketTake(rate, Date.now()).ok) {
+      engine.toast?.(DROP_TEXT.slow, 2400);
+      return false;
+    }
+    feedingBaby = { id: sid, food: String(food || ''), at: Date.now() };
+    const ox = here()?.ox || 0;
+    return client.send('ground_feed_baby', { id: sid, food: String(food || ''), ...(ox ? { ox } : {}) });
+  }
+
+  client.on('msg:ground_baby_fed', (msg) => {
+    const id = String(msg.id || '');
+    if (feedingBaby?.id === id) feedingBaby = null;
+    if (msg.status !== 'settled') {
+      tell(String(msg.text || DROP_TEXT.gone));
+      return;
+    }
+    if (msg.grew) {
+      const op = String(msg.op || '');
+      if (op && engine.query?.('ledgerReceipt', op, engine) !== true) return;
+    }
+    engine.query?.('groundBabyFed', {
+      id,
+      classTsid: String(msg.c || ''),
+      food: String(msg.food || ''),
+      fed: Math.floor(Number(msg.fed) || 0),
+      need: Math.floor(Number(msg.need) || 1),
+      grew: msg.grew === true,
+      x: Number(msg.x) || 0,
+      y: Number(msg.y) || 0,
+    }, engine);
     publish();
   });
 
@@ -1220,7 +1272,11 @@ function createSession(engine, client) {
     dropping = null;
     if (!d) return;
     lateDrops.set(d.ref, { ...d, lateAt: Date.now() });
-    if (!d.pend?.bag) endPending(d.pend, { quiet: true });
+    if (!d.pend?.bag) {
+      endPending(d.pend, { quiet: true });
+      // #1985: explain when a slow connection returns an unconfirmed drop to the pack instead of silently snapping back.
+      engine.toast?.('That drop timed out waiting on the server, so it stayed in your pack.', 2800);
+    }
     pendingChanged();
   }
 
@@ -1304,6 +1360,8 @@ function createSession(engine, client) {
     // The ledger must have seen what the drop takes: write the save first.
     persist(engine).then(() => {
       if (dropping?.ref !== ref) return;
+      // #1985: start the server wait timer when the frame actually goes on the wire (after save persist finishes).
+      dropping.at = Date.now();
       // On a home street the server keeps the stack's x from the house: ox is the house's x as drawn here.
       // On a house floor: the like stack it was set on, or merge false (set beside one): drops.go "Merging".
       // I357: explicit opt-in Nudgery III mid-air placement sends float: true.
@@ -1745,6 +1803,7 @@ function createSession(engine, client) {
     writeNote,
     reportNote,
     bemoan,
+    feedBaby,
     melted,
     get bemoaning() { return bemoaning; },
     get pending() { return pending.filter((q) => !q.done).map((q) => ({ ...q })); },
@@ -2087,6 +2146,12 @@ export const dropsMpFeature = {
   sharedSnoConeBemoan(id, engine) {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
     return session.bemoan(id);
+  },
+
+  /** #1986 (animal-husbandry-feature): Feed a baby critter lying on the shared ground; true when sent, false when refused here. */
+  sharedGroundFeedBaby(id, food, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.feedBaby(id, food);
   },
 
   /** #1023 (sno-cones-feature meltSnoCones): a shared cone past its melt is drawn no more; true when it was drawn. */

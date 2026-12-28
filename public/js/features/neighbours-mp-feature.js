@@ -124,10 +124,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=48bda
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=81fc8a27';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=6a40a1f9';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=be0f2efa';
-import { butlerApi } from './butler-feature.js?v=a2c7734b';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=fcfdbe15';
+import { butlerApi } from './butler-feature.js?v=6e85ac9d';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=54297c2a';
 import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=ccee86c9';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=91461848';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=7d659214';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=8091c12f';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=33ce3cea';
@@ -213,12 +213,12 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=d8163086';
+} from '../neighbours-mp.js?v=90acf9f7';
 import { homeKind, homeShown, keyHomes, receivedWords, yourHome } from '../home-keys.js?v=1419f064';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=4fa03391';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=694e1eea';
 import { takeDragged } from '../drag-stack.js?v=01898e0d';
-import { worldPoint } from './world-drop-feature.js?v=411781c2';
+import { worldPoint } from './world-drop-feature.js?v=19937b2c';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=05a12416';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
@@ -553,7 +553,7 @@ function createSession(engine, client) {
    * G668: a summons there (`summoned`) lands in its room (`room`, `floor`) beside the summoner (`at`),
    * or (`door`) at the house's front door outside, where walking out of it leaves you (goOutside).
    */
-  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, resume = false, door = false, through = '', tower = null, via = '' } = {}) {
+  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, resume = false, door = false, through = '', tower = null, via = '', fromLot = null } = {}) {
     const block = visitBlock();
     if (block) {
       notice(block, 2600);
@@ -590,7 +590,8 @@ function createSession(engine, client) {
     const returnTo = returnPoint();
     // Austin 2026-12-01: through a Quarter lot whose owner hides their name, the site sends none: the visit never names them.
     const hidden = view.owner.hidden === true;
-    visit = { owner: view.owner.id, name: hidden ? HIDDEN_OWNER.name : view.owner.name || name, hideName: hidden, via: String(via || ''), view, room: 'street', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    const cleanFromLot = via === 'lot' && fromLot?.street && Number(fromLot?.lot) > 0 ? { street: String(fromLot.street), lot: Number(fromLot.lot) } : null;
+    visit = { owner: view.owner.id, name: hidden ? HIDDEN_OWNER.name : view.owner.name || name, hideName: hidden, via: String(via || ''), fromLot: cleanFromLot, view, room: 'street', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
     passes.start(visit.owner, view);
     sendPass();
     // #821: `resume`, a reload during a visit asked for it again (visitReloadPlan): placed as a summons is.
@@ -724,7 +725,7 @@ function createSession(engine, client) {
       // Report on the Snap Frames here (features/snap-frame-feature.js), in every room of the visit.
       engine.query?.('snapFrameVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, spots }, engine);
       // HOMES3 (features/home-street-mp-feature.js): the signpost, Note Poles, furniture for sale and restorations here.
-      if (room === 'street' || room === 'interior') engine.query?.('homeStreetVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, key: visit.key, view: visit.view, built, spots }, engine);
+      if (room === 'street' || room === 'interior') engine.query?.('homeStreetVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, key: visit.key, via: visit.via || '', fromLot: visit.fromLot || null, view: visit.view, built, spots }, engine);
       // Find Sellers (Austin 2026-11-29): a Tower floor's Storage Display Boxes sell to every visitor.
       else if (room === 'tower') engine.query?.('homeStorageVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, construction: visit.construction, key: visit.key, spots }, engine);
       // Apartment keys: the apartment's cabinets open to its key-holders (features/home-storage-feature.js).
@@ -3688,9 +3689,9 @@ export const neighboursMpFeature = {
     return session.modelHomeDoorVerbs(id, String(name || ''), cleanRoomNo(roomNo));
   },
 
-  visitHome(id, name, engine, { door = '', tower = null, via = '' } = {}) {
+  visitHome(id, name, engine, { door = '', tower = null, via = '', fromLot = null } = {}) {
     if (!session || engine?.mode !== 'multiplayer') return null;
-    session.visitHome(id, { name: String(name || ''), through: String(door || ''), tower: Number.isInteger(tower) ? tower : null, via: String(via || '') });
+    session.visitHome(id, { name: String(name || ''), through: String(door || ''), tower: Number.isInteger(tower) ? tower : null, via: String(via || ''), fromLot });
     return true;
   },
 

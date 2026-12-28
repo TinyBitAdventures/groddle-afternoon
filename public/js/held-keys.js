@@ -146,6 +146,8 @@ export function installHeldKeyGuard(keys, { win = globalThis.window, doc = globa
     });
     // A context menu takes the next keyup (Safari's, the report's right click).
     doc.addEventListener('contextmenu', () => held.releaseAll('contextmenu'), true);
+    // #1983: HTML5 dragstart (e.g. dragging a pack slot) can swallow keyup on Windows without firing blur.
+    doc.addEventListener('dragstart', () => held.releaseAll('dragstart'), true);
     doc.addEventListener('fullscreenchange', () => held.releaseAll('fullscreen'));
     doc.addEventListener('webkitfullscreenchange', () => held.releaseAll('fullscreen'));
     doc.addEventListener('focusin', (e) => {

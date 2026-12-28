@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CHEAP_BAG_PRICE, cheapBagPrice } from '../public/js/newxp.js?v=a464d24e';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=27fbef73';
+import { CHEAP_BAG_PRICE, cheapBagPrice } from '../public/js/newxp.js?v=58af14e1';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=8716e378';
 import { vendorBuy, vendorSell, vendorSellValue } from '../public/js/vendor.js?v=d6bd4361';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 

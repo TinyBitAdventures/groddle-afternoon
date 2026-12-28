@@ -24,8 +24,8 @@
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { registerDropTarget } from './drop-targets.js?v=ce058a0e';
 import { draggedStack } from './drag-stack.js?v=01898e0d';
-import { showWorldDropTip } from './features/world-drop-feature.js?v=411781c2';
-import { VISITOR_BUTLER_TEXT } from './neighbours-mp.js?v=d8163086';
+import { showWorldDropTip } from './features/world-drop-feature.js?v=19937b2c';
+import { VISITOR_BUTLER_TEXT } from './neighbours-mp.js?v=90acf9f7';
 
 /** leave_package's drop_tip (bag_butler.js 1003). */
 export const BUTLER_DROP_TIP = 'Leave a package with the Butler';

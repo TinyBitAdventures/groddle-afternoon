@@ -69,12 +69,12 @@ import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=1bb4ad44';
 import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=42b72604';
 import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=f1178dbc';
-import { doorAccessVerb } from '../door-access.js?v=ae0de474';
+import { doorAccessVerb } from '../door-access.js?v=f4949272';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=5d9c4365';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=389e2c38';
 import { dressDeco, dressHouse } from '../home-front.js?v=7cabaf5d';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=91461848';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=7d659214';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4080b005';
 import { homeStreetLayout } from '../home-cultivation.js?v=48bdaa98';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -155,13 +155,13 @@ import {
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
 } from '../abode-deed-quests.js?v=7de118f0';
-import { acceptOffer } from '../quest-offers.js?v=28aef12a';
-import { parseQuestConversation } from '../quests.js?v=3ec7eb1d';
-import { towerApi } from './home-tower-feature.js?v=fcfdbe15';
+import { acceptOffer } from '../quest-offers.js?v=8aac5cbe';
+import { parseQuestConversation } from '../quests.js?v=f0cd0122';
+import { towerApi } from './home-tower-feature.js?v=54297c2a';
 import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=0d3aa9ee';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=84e7b944';
 import { homeSaleDialog } from '../home-sale.js?v=57641b32';
-import { buybackLine } from '../home-buyback.js?v=5cdaf08f';
+import { buybackLine } from '../home-buyback.js?v=aad24e0a';
 import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=04df41e5';
 
 export const QUARTER_FEATURE_ID = 'quarter';
@@ -1896,8 +1896,10 @@ function visit(engine, row, lot = 0) {
     return true;
   }
   // Austin 2026-12-01: a hidden name stays hidden through the visit the lot leads to.
+  // #1918: keep the lot the visitor walked in from so the home street's signpost always leads back to that Quarter block.
   const name = shownOwner(engine, row);
-  if (engine.query?.('visitHome', row.owner.id, name, engine, { door, via: 'lot' }) == null) tell(engine, QUARTER_TEXT.off);
+  const fromLot = lot && engine.street?.tsid ? { street: engine.street.tsid, lot } : null;
+  if (engine.query?.('visitHome', row.owner.id, name, engine, { door, via: 'lot', fromLot }) == null) tell(engine, QUARTER_TEXT.off);
   return true;
 }
 

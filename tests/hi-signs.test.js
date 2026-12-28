@@ -47,8 +47,8 @@ import {
   stepMissile,
 } from '../public/js/hi-signs.js?v=77155766';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=5aefb3ca';
-import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=1360c809';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a4623788';
+import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=e49584f6';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b5537ae4';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

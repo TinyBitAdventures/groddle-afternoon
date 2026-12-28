@@ -47,7 +47,7 @@ import {
   walkRotation,
   wallLeanDeg,
 } from '../public/js/climb-lab.js?v=c06c8072';
-import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX } from '../public/js/avatar-step.js?v=c8d40482';
+import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX } from '../public/js/avatar-step.js?v=a8bbd053';
 import { ANIM_FPS, ANIMS } from '../public/js/avatar-anims.js?v=7fe9e3ff';
 import { climbLabBounds, climbLabLandmarks, climbLabPlatforms, climbLabSpawn, climbLabStreet } from '../public/js/climb-lab-street.js?v=659027cc';
 import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=4ded635c';

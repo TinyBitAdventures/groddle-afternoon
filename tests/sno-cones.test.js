@@ -24,9 +24,9 @@ import {
   applyAchievementProgress,
   createAchievementState,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=87173b46';
+} from '../public/js/achievements.js?v=61a92f75';
 import { getGameDayKey } from '../public/js/game-day.js?v=5aefb3ca';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a4623788';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b5537ae4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '../glitch-GameServerJS/items');

@@ -436,7 +436,12 @@ export function stepAvatar(body, ctx) {
   body.x += body.vx * dt;
   body.y += body.vy * dt;
   // `worldL`: a scene reaching left of 0 (#854, an apartment's open air past its balcony); 0 elsewhere.
-  body.x = clamp(body.x, (Number(worldL) || 0) + EDGE_MARGIN, worldW - EDGE_MARGIN);
+  const minX = (Number(worldL) || 0) + EDGE_MARGIN;
+  const maxX = worldW - EDGE_MARGIN;
+  const rawX = body.x;
+  body.x = clamp(rawX, minX, maxX);
+  // #1983: stop horizontal momentum when clamped at a street edge so airborne coastX cannot keep pressing into it.
+  if ((body.x === minX && rawX < minX && body.vx < 0) || (body.x === maxX && rawX > maxX && body.vx > 0)) body.vx = 0;
   // A rising head stops under an underside or ceiling (platform pc_perm 1 or null)
   // at the client's head circle, 111 px over the feet at scale 1 (avatarHeadReach).
   const head = avatarHeadReach(bodyScale);

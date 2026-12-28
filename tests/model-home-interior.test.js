@@ -14,7 +14,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { MODEL_HOMES } from '../public/js/model-home.js?v=b78e19cc';
 import { QUARTERS, WAITING_QUARTERS } from '../public/js/quarter.js?v=ac898876';
-import { avatarGround } from '../public/js/avatar-step.js?v=c8d40482';
+import { avatarGround } from '../public/js/avatar-step.js?v=a8bbd053';
 import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { streetDecoSeats } from '../public/js/deco-seats.js?v=04999961';
 import { buildInteriors, readLayout } from '../tools/model-home/build.mjs';

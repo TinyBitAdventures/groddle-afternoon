@@ -19,7 +19,7 @@ import {
   rockTicketBeats,
   ticketCount,
   useHomeTicket,
-} from '../public/js/home-ticket.js?v=a47d6935';
+} from '../public/js/home-ticket.js?v=e8b441f3';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { createHomeState } from '../public/js/homes.js?v=5d9c4365';
 

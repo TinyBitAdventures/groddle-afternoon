@@ -20,13 +20,13 @@ import { join } from 'node:path';
 
 import { PRACTICE_STREET_TSIDS, plannedStreet, setCreatureEcology, sharedObjectsStreet, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
-import { FIRST_SKILLS, GENTLE_ISLAND, LGT_PRACTICE_TSID } from '../public/js/newxp.js?v=a464d24e';
+import { FIRST_SKILLS, GENTLE_ISLAND, LGT_PRACTICE_TSID } from '../public/js/newxp.js?v=58af14e1';
 import { EZ_COOKIN_TSID, SOIL_TSID } from '../public/js/practice-streets.js?v=35465121';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=9843e357';
 import { createTrantState } from '../public/js/trants.js?v=b9577da7';
-import { getVerbsFor } from '../public/content.js?v=0967022d';
-import { newxpFeature } from '../public/js/features/newxp-feature.js?v=27fbef73';
+import { getVerbsFor } from '../public/content.js?v=d17e72fb';
+import { newxpFeature } from '../public/js/features/newxp-feature.js?v=8716e378';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?fresh=t1615';
 
 const root = join(import.meta.dirname, '..');

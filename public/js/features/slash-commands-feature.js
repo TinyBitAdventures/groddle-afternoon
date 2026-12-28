@@ -80,16 +80,16 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=be0f2efa';
-import { butlerApi } from './butler-feature.js?v=a2c7734b';
-import { hellFeature } from './hell-feature.js?v=a575f398';
-import { locationEventsApi } from './location-events-feature.js?v=5624b0d4';
-import { towerApi } from './home-tower-feature.js?v=fcfdbe15';
+import { butlerApi } from './butler-feature.js?v=6e85ac9d';
+import { hellFeature } from './hell-feature.js?v=d8b9bbd5';
+import { locationEventsApi } from './location-events-feature.js?v=18d45e4d';
+import { towerApi } from './home-tower-feature.js?v=54297c2a';
 import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=3e0f62dc';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { codeAllowed } from '../code-mode.js?v=ccde2c35';
+import { codeAllowed } from '../code-mode.js?v=942379ed';
 import { minnUrls } from '../minn-account.js?v=7a967366';
-import { readVisitScene } from '../neighbours-mp.js?v=d8163086';
+import { readVisitScene } from '../neighbours-mp.js?v=90acf9f7';
 import { saveStore } from '../save-store.js?v=e8beb98c';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { hasTouchControls } from '../touch-controls.js?v=c7f6f301';
@@ -348,7 +348,10 @@ async function stuck(engine, plan) {
     return;
   }
   if (plan.stuck === 'tower-door') result = await towerApi.goToFloor(engine, towerApi.currentFloor?.() ?? 0, 'door');
-  else if (plan.stuck === 'home-door') result = await engine.refreshHomeScene?.({ arrive: 'door', spawnX: undefined });
+  else if (plan.stuck === 'home-door') {
+    engine.standPlayer?.('travel');
+    result = await engine.refreshHomeScene?.({ arrive: 'door', spawnX: undefined });
+  }
   else result = engine.stuckReturn?.();
   if (result === false || result?.ok === false || result == null) {
     last = `/stuck:failed:${result?.reason || 'blocked'}`;
@@ -370,7 +373,7 @@ async function runStep(engine, step, { towerFloor = 0 } = {}) {
   if (step === 'teleport-tower') return towerApi.teleportToFloor(engine, towerFloor, towerFloor > 0 ? 'elevator' : 'door');
   if (step === 'house-from-tower') {
     towerApi.clearFloor();
-    return engine.refreshHomeScene?.({ arrive: 'door' });
+    return engine.refreshHomeScene?.({ arrive: 'door', inPlace: false });
   }
   if (step === 'teleport-inside') towerApi.clearFloor();
   return engine.homeTravel?.(step);

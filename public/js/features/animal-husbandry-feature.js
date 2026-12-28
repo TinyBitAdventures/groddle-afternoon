@@ -84,7 +84,7 @@ import { isItemSolid } from '../street-model.js?v=4ded635c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03d26d11';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=5aefb3ca';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=8e78ec82';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=7cae9057';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -154,17 +154,17 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=d79cdc0a';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=400f108b';
+} from '../animal-husbandry.js?v=c81c0872';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=958487c2';
 import { flightGroundFor } from '../street-ecology.js?v=9843e357';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=57d773ac';
+import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=9c075cae';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=30eb9cca';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=ce240f63';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=006b6ce3';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=ab7d60b3';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -1548,7 +1548,11 @@ function herdGroundKeys(engine, herd) {
  */
 function yardFood(engine, herd = YARD_TSID) {
   const stacks = herdGroundKeys(engine, herd).flatMap((k) => ownGroundRows(engine, k));
-  const plots = herd === TOWER_HERD ? {} : engine.streetSlot?.('patches', herd)?.plots || {};
+  let plots = herd === TOWER_HERD ? {} : engine.streetSlot?.('patches', herd)?.plots || {};
+  // #1987: extra apartments/treehouses key their herds as RH_HOME_APT_<n>/RH_HOME_TREE_<n> while yardTsid stores patches on the base room key.
+  if (herd !== TOWER_HERD && !Object.keys(plots).length && /^RH_HOME_(APT|TREE)_\d+$/.test(herd)) {
+    plots = engine.streetSlot?.('patches', herd.replace(/_\d+$/, ''))?.plots || {};
+  }
   const trees = Object.values(plots)
     .filter((p) => p?.stage === 'tree' && p.tree?.classId && p.tree.classId !== 'wood_tree' && p.tree.state)
     .map((p) => p.tree.state);
@@ -1909,6 +1913,99 @@ function feedPackBaby(engine, babyClass, foodClass) {
   engine.updateHud();
   engine.save();
   publish(engine, true);
+}
+
+// —— Ground-side babies (#1986: piglet/chick/caterpillar ok_states includes in_location) ——
+
+function groundBabyClass(target) {
+  if (!target || target.classId !== 'dropped_item') return '';
+  const cls = String(target.state?.classTsid || '');
+  if (!BABY_ANIMALS[cls]) return '';
+  return Number(target.state?.count || 1) === 1 ? cls : '';
+}
+
+function groundBabyFedCount(target) {
+  return Math.max(0, Math.floor(Number(target?.state?.fed) || 0));
+}
+
+function applyGroundBabyFeed(engine, babyClass, foodClass, fed, need, grew, x) {
+  const baby = BABY_ANIMALS[babyClass];
+  if (!baby) return;
+  if (foodClass && (engine.inv?.[foodClass] || 0) > 0) {
+    engine.inv[foodClass] -= 1;
+    if (engine.inv[foodClass] <= 0) delete engine.inv[foodClass];
+  }
+  const xp = gainXp(engine, baby.xpPerFeed || 2);
+  emit(engine, `${babyClass}:feed`);
+  if (grew) {
+    const atX = Number.isFinite(Number(x)) ? Number(x) : (engine.player?.x || 200) + 50;
+    const grown = addExtraAnimal(engine, baby.growsInto, atX);
+    animalCrowdChanged(engine, baby.growsInto, { exclude: extras.find((e) => e.row === grown)?.target });
+    emit(engine, `animals_grown:${babyClass}`);
+    const growMsg = baby.growMsg || `The ${itemLabel(babyClass)} grew up!`;
+    engine.pushActivity({ base: `You fed the ${itemLabel(babyClass)}`, effects: { xp } });
+    engine.pushActivity(growMsg);
+    engine.toast(growMsg, 2600);
+    lastAction = `grew:${baby.growsInto}`;
+  } else {
+    const feedMsg = (baby.feedMsg || `You fed the ${itemLabel(babyClass)}`).replace(/\.$/, '');
+    engine.pushActivity({ base: `${feedMsg} (${fed}/${need})`, effects: { xp } });
+    lastAction = `fed:${babyClass}:${fed}/${need}`;
+  }
+  engine.updateHud();
+  engine.save();
+  publish(engine, true);
+}
+
+function runGroundBabyVerb(target, babyClass, verbId, engine) {
+  const baby = BABY_ANIMALS[babyClass];
+  if (!baby) return null;
+  const sad = isSadIn(babyClass, animalPlaceIsDepressing(engine));
+  if (baby.extraVerb && verbId === baby.extraVerb.id) {
+    const v = sad && SAD_BABY[babyClass]?.extraVerb ? { ...baby.extraVerb, ...SAD_BABY[babyClass].extraVerb } : baby.extraVerb;
+    const mood = shiftMetabolic(engine.pc, 'mood', v.mood);
+    const energy = shiftMetabolic(engine.pc, 'energy', v.energy);
+    engine.pushActivity({ base: v.msg, effects: { energy, mood } });
+    emit(engine, `${babyClass}:${v.id}`);
+    engine.updateHud();
+    return true;
+  }
+  if (verbId === 'feed') {
+    if (sad) {
+      engine.toast(SAD_BABY[babyClass].feedReason, 2600);
+      return true;
+    }
+    engine.openPicker(target, { id: 'feed', emptyMsg: baby.emptyMsg });
+    return true;
+  }
+  if (typeof verbId === 'string' && verbId.startsWith('feed:')) {
+    if (sad) {
+      engine.toast(SAD_BABY[babyClass].feedReason, 2600);
+      return true;
+    }
+    const foodClass = verbId.split(':')[1] || '';
+    const valid = babyFoodOptions(babyClass, engine.inv || {}).some((o) => o.classTsid === foodClass);
+    if (!valid || (engine.inv?.[foodClass] || 0) < 1) {
+      engine.toast(baby.emptyMsg, 2400);
+      return true;
+    }
+    if (target.state?.shared) {
+      const sent = engine.query?.('sharedGroundFeedBaby', target.state.id, foodClass, engine);
+      if (sent != null) return true;
+    }
+    const need = baby.feedsToGrow || 1;
+    const fed = groundBabyFedCount(target) + 1;
+    const grew = fed >= need;
+    const x = Number(target.sprite?.x ?? target.state?.x ?? engine.player?.x ?? 200);
+    if (grew) {
+      engine.takeDroppedStack?.(target.state?.id);
+    } else if (target.state) {
+      target.state.fed = fed;
+    }
+    applyGroundBabyFeed(engine, babyClass, foodClass, fed, need, grew, x);
+    return true;
+  }
+  return null;
 }
 
 // —— Incubation watch ————————————————————————————————————————————————————
@@ -2867,9 +2964,37 @@ export const animalHusbandryFeature = {
     return true;
   },
 
-  /** W147: nothing more is asked of one that is leaving (the source would have paid its 50 again). */
-  decorateVerbs(target, verbs) {
-    return target?._ascending ? verbs.map((v) => ({ ...v, enabled: false, reason: ASCEND.goneLine })) : null;
+  /** W147: nothing more is asked of one that is leaving (the source would have paid its 50 again). #1986: babies on the ground get Feed and hum_to/smile_at. */
+  decorateVerbs(target, verbs, engine) {
+    if (target?._ascending) return verbs.map((v) => ({ ...v, enabled: false, reason: ASCEND.goneLine }));
+    const cls = groundBabyClass(target);
+    if (!cls) return null;
+    const baby = BABY_ANIMALS[cls];
+    const fed = groundBabyFedCount(target);
+    const need = baby.feedsToGrow || 1;
+    const foods = babyFoodOptions(cls, engine?.inv || {});
+    const sad = isSadIn(cls, animalPlaceIsDepressing(engine));
+    const extra = [];
+    if (baby.extraVerb) {
+      extra.push({
+        id: baby.extraVerb.id,
+        label: baby.extraVerb.label.replace(/^\w/, (c) => c.toUpperCase()),
+        enabled: true,
+        tooltip: baby.extraVerb.tooltip,
+        sort: 52,
+      });
+    }
+    extra.push({
+      id: 'feed',
+      label: `Feed (${fed}/${need})`,
+      picker: 'feed',
+      emptyMsg: baby.emptyMsg,
+      enabled: !sad && foods.length > 0 && !engine?.transientInstance?.(),
+      reason: sad ? SAD_BABY[cls].feedReason : foods.length ? '' : baby.emptyMsg,
+      tooltip: baby.tooltip,
+      sort: 53,
+    });
+    return [...verbs, ...extra];
   },
 
   verbRefusedNow(target) {
@@ -2986,6 +3111,8 @@ export const animalHusbandryFeature = {
 
   runVerbOverride(target, verbId, engine) {
     if (!target || target.featureId) return null;
+    const babyCls = groundBabyClass(target);
+    if (babyCls) return runGroundBabyVerb(target, babyCls, verbId, engine);
     if (!ANIMAL_CLASSES.has(target.classId)) return null;
     if (verbId === 'name' || verbId === 'rename') {
       if (!canNameAnimal(target.state || {}, namingCtx(engine))) return null;
@@ -3014,15 +3141,30 @@ export const animalHusbandryFeature = {
     return Math.min(Math.max(0, engine?.inv?.[classTsid] || 0), feederRoom(row));
   },
 
-  /** #903: a full feeder offers nothing to choose: "It's full!" comes first (valid_items 125-131). */
-  pickerChoices(target, verbId) {
+  /** #903: a full feeder offers nothing to choose: "It's full!" comes first (valid_items 125-131). #1986: ground baby feed options. */
+  pickerChoices(target, verbId, engine) {
+    const babyCls = groundBabyClass(target);
+    if (verbId === 'feed' && babyCls) return babyFoodOptions(babyCls, engine?.inv || {});
     const row = feederRow(target);
     return verbId === 'deposit' && row && feederRoom(row) <= 0 ? [] : null;
   },
 
+  pickerTakesCount(target, verbId) {
+    return verbId === 'feed' && groundBabyClass(target) ? false : null;
+  },
+
   pickerEmptyLine(target, verbId) {
+    const babyCls = groundBabyClass(target);
+    if (verbId === 'feed' && babyCls) return BABY_ANIMALS[babyCls]?.emptyMsg || null;
     const row = feederRow(target);
     return verbId === 'deposit' && row && feederRoom(row) <= 0 ? FEEDER_FULL_LINE : null;
+  },
+
+  /** #1986 (drops-mp-feature): server confirmed feeding/growing a shared baby critter lying on the ground. */
+  groundBabyFed(info, engine) {
+    if (!info || !BABY_ANIMALS[info.classTsid]) return null;
+    applyGroundBabyFeed(engine, info.classTsid, info.food, info.fed, info.need, info.grew, info.x);
+    return true;
   },
 
   packVerbs(classTsid, engine) {

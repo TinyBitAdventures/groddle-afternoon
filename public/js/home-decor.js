@@ -2531,10 +2531,10 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
  * cabinet's top has no line (its plats hold players only, or it has none), so without this a stack let
  * go over one fell past it to the floor. { y, on } (on: the piece's id).
  */
-export function dropSurfaceAt(state, rx, y, lineY = null) {
+export function dropSurfaceAt(state, rx, y, lineY = null, opts = null) {
   if (!state || !Number.isFinite(Number(rx)) || !Number.isFinite(Number(y))) return null;
-  if (rx < 0 || rx > interiorWidth(state)) return null;
-  const hit = stackSurfaceAt(state, rx, y, { give: DROP_SURFACE_GIVE });
+  if (!opts?.bogStyle && (rx < 0 || rx > interiorWidth(state))) return null;
+  const hit = stackSurfaceAt(state, rx, y, { give: DROP_SURFACE_GIVE, ...(opts?.bogStyle ? { bogStyle: opts.bogStyle } : {}) });
   if (hit.on == null) return null;
   if (lineY != null && Number.isFinite(Number(lineY)) && hit.y >= Number(lineY)) return null;
   return { y: hit.y, on: hit.on };

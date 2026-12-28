@@ -21,9 +21,9 @@
 
 import { ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { listAnimalFeedOptions } from '../animals.js?v=8e78ec82';
+import { listAnimalFeedOptions } from '../animals.js?v=7cae9057';
 import { isBagClass } from '../pack-slots.js?v=1e02af52';
-import { dropFor, dropTip } from '../world-drop.js?v=1e5a6cfc';
+import { dropFor, dropTip } from '../world-drop.js?v=97e65ea4';
 import { canUseTool } from '../tools.js?v=c61f1c2c';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
 import { registerDropTarget } from '../drop-targets.js?v=ce058a0e';
@@ -73,7 +73,10 @@ function ctxFor(engine, target, copy = null) {
   return {
     // drop_ok_code's stack.isWorking(): the dragged unit itself (its place in pack order).
     working: (cls) => !engine.toolState || canUseTool(engine.toolState, cls, 1, Number.isInteger(copy) ? { copy } : {}).ok,
-    feedable: (cls) => listAnimalFeedOptions(target?.classId, inv).some((o) => o.classTsid === cls),
+    feedable: (cls) => {
+      const targetCls = target?.classId === 'dropped_item' ? target.state?.classTsid : target?.classId;
+      return listAnimalFeedOptions(targetCls, inv).some((o) => o.classTsid === cls);
+    },
     isBag: (cls) => isBagClass(cls) || /^bag_/.test(cls),
     hasTag: (cls, tag) => (ITEM_CATALOG[cls]?.tags || []).includes(tag),
     // #285: a Still on the ground takes what its hopper has room for (features/supply-feature.js).

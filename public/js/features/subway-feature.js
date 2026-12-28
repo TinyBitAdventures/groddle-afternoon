@@ -42,7 +42,7 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { KEY_RING_TEXT } from '../key-ring.js?v=caddcff1';
 import { countItem } from '../inventory.js?v=f2b875a0';
-import { isEditableTarget } from '../held-keys.js?v=737aa80a';
+import { isEditableTarget } from '../held-keys.js?v=2adae7f6';
 import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=27f4d8ca';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=f50a9623';
 import { doorsFeature } from './doors-feature.js?v=63268732';

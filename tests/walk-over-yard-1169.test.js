@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYardWalls, treehouseBackGate } from '../public/js/treehouse.js?v=0d3aa9ee';
 import { walkOverGoals, DEFAULT_VERB_RANGE } from '../public/js/walk-over.js?v=b560d9bb';
-import { createUserPath, stepUserPath } from '../public/js/user-path.js?v=80f3aeff';
-import { NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=c8d40482';
+import { createUserPath, stepUserPath } from '../public/js/user-path.js?v=fd8d03b8';
+import { NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=a8bbd053';
 import { barriersScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const DECK = 620;

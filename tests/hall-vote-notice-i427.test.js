@@ -24,9 +24,9 @@ import {
   HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, HALL_VOTE_NOTICE_KEEP, cleanVoteNoticeOff, plinthVerbs, shrineView, voteNoticeDue, voteNoticeKey, voteNoticeOff,
 } from '../public/js/group-hall-shrine.js?v=67b64d35';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=91f8ffef';
-import { resetHallShrineDemo } from '../public/js/hall-shrine-demo.js?v=1d2eb6bf';
-import { groupHallShrineFeature as feature } from '../public/js/features/group-hall-shrine-feature.js?v=0f803dc5';
+import { setHallDemo } from '../public/js/hall-demo.js?v=225947ea';
+import { resetHallShrineDemo } from '../public/js/hall-shrine-demo.js?v=984bffce';
+import { groupHallShrineFeature as feature } from '../public/js/features/group-hall-shrine-feature.js?v=feb697bd';
 import { storageWindowKind, closeStorageWindow } from '../public/js/ui/storage-windows.js?v=3b8650fe';
 import { SERVER_DIR } from '../tools/repos.mjs';
 

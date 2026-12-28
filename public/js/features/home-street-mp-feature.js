@@ -67,7 +67,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=ee40ae2c';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=9b593b3c';
+import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=39e596e7';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=62601217';
 import { pieceLabel } from '../furniture-upgrades.js?v=5a0ec4c0';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=48bdaa98';
@@ -76,16 +76,16 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4080b005';
-import { addQuarterArm } from './quarter-feature.js?v=328d5308';
+import { addQuarterArm } from './quarter-feature.js?v=478d5387';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=ac898876';
 import { towerMark } from '../apartment-tower-look.js?v=4c83c7d6';
 import { openNotePicker, openNoteView } from '../note-view.js?v=472c0aa4';
-import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=d8163086';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=91461848';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=fcfdbe15';
+import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=90acf9f7';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=7d659214';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=54297c2a';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=05a12416';
-import { projectApi } from './street-jobs-feature.js?v=5289356a';
-import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=7dbce43b';
+import { projectApi } from './street-jobs-feature.js?v=ceecfe46';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=4ffa7391';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -131,7 +131,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=66a5ef68';
+} from '../home-street-mp.js?v=2eca6fbe';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=6b274150';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -1040,7 +1040,7 @@ function createSession(engine, client) {
     // R5 (G1313): an upper floor of the house (floor 1 or 2) is the house too, its x its own; its Note
     // Poles, sales and restorations are the ground floor's and the yard's, so none show up there.
     // I422: a built Tower floor (room === 'tower', !construction) shows its furniture for sale.
-    visit = { owner: info.owner, name: info.name, room: info.room, floor: info.room === 'interior' || info.room === 'tower' ? Number(info.floor) || 0 : 0, construction: info.room === 'tower' && info.construction === true, key: info.key === true, view: info.view, data: null, listed: new Map(),
+    visit = { owner: info.owner, name: info.name, room: info.room, floor: info.room === 'interior' || info.room === 'tower' ? Number(info.floor) || 0 : 0, construction: info.room === 'tower' && info.construction === true, key: info.key === true, via: String(info.via || ''), fromLot: info.fromLot || null, view: info.view, data: null, listed: new Map(),
       pieces: info.spots?.pieces || [], roomX: Number(info.spots?.roomX) || 0, houseX: 0, door: info.room === 'street' ? info.spots?.door || null : null };
     const v = visitorHomeState(info.view);
     visit.houseX = homeStreetLayout(v.cult).houseX;
@@ -1079,7 +1079,9 @@ function createSession(engine, client) {
     drawn.protos = new Map();
     if (visit.room === 'street') {
       const layout = homeStreetLayout(visit.state.cult);
-      drawSignpost(signpostX(layout), STREET_GROUND_Y, signpostArms(visit.data.signpost).filter(Boolean), { owner: false, held: normalizeHeld(visit.data.quarter), ownerName: visit.name || '' });
+      // #1918: when visiting a hidden-name Quarter house directly from its lot, still draw the return arm back to that Quarter block.
+      const held = normalizeHeld(visit.data.quarter) || (visit.via === 'lot' ? normalizeHeld(visit.fromLot) : null);
+      drawSignpost(signpostX(layout), STREET_GROUND_Y, signpostArms(visit.data.signpost).filter(Boolean), { owner: false, held, ownerName: visit.name || '' });
       drawApartmentMark();
     }
     drawPoles();

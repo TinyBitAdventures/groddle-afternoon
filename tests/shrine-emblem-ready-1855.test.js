@@ -12,9 +12,9 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EMBLEM_READY } from '../public/js/ui/topbar.js?v=8f11ea73';
-import { createShrineState, donateToShrine, emblemCostFor, homeGiftAsk } from '../public/js/shrines.js?v=261b4c1b';
-import { storedGoods, takeStored } from '../public/js/home-decor.js?v=9b593b3c';
-import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=91461848';
+import { createShrineState, donateToShrine, emblemCostFor, homeGiftAsk } from '../public/js/shrines.js?v=207a38c2';
+import { storedGoods, takeStored } from '../public/js/home-decor.js?v=39e596e7';
+import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=7d659214';
 
 
 const root = join(import.meta.dirname, '..');

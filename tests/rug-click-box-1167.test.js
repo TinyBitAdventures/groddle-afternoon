@@ -9,11 +9,11 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a4623788';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=9b82cc51';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=91461848';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b5537ae4';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=f2344bb7';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=7d659214';
 import { APARTMENT } from '../public/js/apartment.js?v=4bdacb64';
-import { furnitureSize } from '../public/js/home-decor.js?v=9b593b3c';
+import { furnitureSize } from '../public/js/home-decor.js?v=39e596e7';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=0d3aa9ee';
 import { pickTarget } from '../public/js/pick.js?v=a8175a4f';
 

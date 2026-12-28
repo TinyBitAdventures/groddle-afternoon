@@ -16,7 +16,7 @@
  * vectors. Nothing here reads or copies recording pixels.
  */
 
-import { heldDirection } from './held-keys.js?v=737aa80a';
+import { heldDirection } from './held-keys.js?v=2adae7f6';
 import { ARBOR_TRUNK_WIDTH, arborBranchArt, stepParadiseBody, usesParadiseBody } from './paradise-courses.js?v=7cf720fa';
 import { SKY_PLUNGE_FILES } from './sky-plunge-art.js?v=47e01e53';
 import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=fd83a729';

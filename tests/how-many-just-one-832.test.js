@@ -19,7 +19,7 @@ import vm from 'node:vm';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const chooser = await import('../public/js/ui/count-chooser.js?v=2c09f704');
-const { pickerMaxCount, piggySnackFood } = await import('../public/js/animals.js?v=8e78ec82');
+const { pickerMaxCount, piggySnackFood } = await import('../public/js/animals.js?v=7cae9057');
 
 /** Every JS file the game ships (public/, not vendor), as [path, text]. */
 function sources() {

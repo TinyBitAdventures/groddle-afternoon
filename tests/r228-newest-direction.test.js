@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { createHeldKeys, heldDirection } from '../public/js/held-keys.js?v=737aa80a';
+import { createHeldKeys, heldDirection } from '../public/js/held-keys.js?v=2adae7f6';
 
 const root = join(import.meta.dirname, '..', 'public');
 const game = readFileSync(join(root, 'game.js'), 'utf8');

@@ -37,6 +37,12 @@ export const WORLD_DROP_RULES = Object.freeze([
     src: 'npc_piggy.js verbs.feed (drop_ok_code isFood); npc_batterfly.js verbs.feed',
   },
   {
+    // #1986: baby critters lying on the ground accept dragged food just like in original Glitch.
+    id: 'feed_baby', classes: (c) => c === 'ground:piglet' || c === 'ground:chick' || c === 'ground:caterpillar', verbs: ['feed'], use: 'pick',
+    accepts: (s, ctx) => Boolean(ctx?.feedable?.(s)), tip: 'Feed {$count} {$stack_name} to {$item_name}',
+    src: 'piglet.js 151-168; chick.js 131-148; caterpillar.js 82-99',
+  },
+  {
     // G1005 (R9): a Piggy Feeder took food dragged onto it (is_drop_target, drop_many: how many follows);
     // the same foods its Deposit offers (animals.js listAnimalFeedOptions('piggy_feeder'): any food).
     id: 'deposit', classes: (c) => c === 'piggy_feeder', verbs: ['deposit'], use: 'pick',

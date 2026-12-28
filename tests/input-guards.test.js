@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHeldKeys, installHeldKeyGuard, isMacPlatform, isEditableTarget } from '../public/js/held-keys.js?v=737aa80a';
+import { createHeldKeys, installHeldKeyGuard, isMacPlatform, isEditableTarget } from '../public/js/held-keys.js?v=2adae7f6';
 
 const game = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../public/game.js'), 'utf8');
 

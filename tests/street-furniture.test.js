@@ -49,8 +49,8 @@ import {
   writePaperNote,
 } from '../public/js/street-furniture.js?v=dd98b77c';
 import { REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, normalizeNote as normalizeNoteRow } from '../public/js/street-furniture.js?v=dd98b77c';
-import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=7dbce43b';
-import { FEATURES } from '../public/js/features/index.js?v=5aa5f19b';
+import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=4ffa7391';
+import { FEATURES } from '../public/js/features/index.js?v=5db11214';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=640bb12a';
 

@@ -17,7 +17,7 @@ import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { withBetterLearning } from './better-learning.js?v=044ff9ff';
 import { withNudgery } from './nudgery.js?v=798062b6';
 import { withOursQuests } from './vine-radio.js?v=73986513';
-import { withReplayQuest } from './newxp-replay.js?v=f4acac9e';
+import { withReplayQuest } from './newxp-replay.js?v=09888987';
 import { withRefrigeratorQuest } from './refrigerator.js?v=80989f10';
 // Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 3): the Crafty Bot's two quests.
 import { withCraftyBotQuests } from './crafty-bot-quests.js?v=b3122661';

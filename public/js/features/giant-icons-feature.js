@@ -67,7 +67,7 @@ import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 import { getGameDayKey } from '../game-day.js?v=5aefb3ca';
 import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
-import { emblemCostFor } from '../shrines.js?v=261b4c1b';
+import { emblemCostFor } from '../shrines.js?v=207a38c2';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { landingY } from '../walk-surface.js?v=a5f17b4c';
 import {
@@ -102,8 +102,8 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=79fe93de';
-import { furnitureSize } from '../home-decor.js?v=9b593b3c';
+} from '../giant-icons.js?v=37245534';
+import { furnitureSize } from '../home-decor.js?v=39e596e7';
 import { pieceLabel } from '../furniture-upgrades.js?v=5a0ec4c0';
 import { CREST_TEXT, crestGiant } from '../giant-crests.js?v=9d3df0cc';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
@@ -115,13 +115,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=6b2c4ba4';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=d8163086';
-import { isHousePlace } from '../home-floors.js?v=8fa3616d';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=90acf9f7';
+import { isHousePlace } from '../home-floors.js?v=29c76ef4';
 import { createMinnAccount } from '../minn-account.js?v=7a967366';
 import { saveStore, savedThrough } from '../save-store.js?v=e8beb98c';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=5d9c4365';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=d2cd109b';
-import { homesFeature } from './homes-feature.js?v=91461848';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=e9259b16';
+import { homesFeature } from './homes-feature.js?v=7d659214';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

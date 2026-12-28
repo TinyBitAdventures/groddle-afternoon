@@ -18,7 +18,7 @@ import { streetWithEdits, editsOn, linkEdit, streetStats } from '../public/js/bu
 import { applyZoneEdits } from '../public/js/builder/draft-play.js?v=2e81f285';
 import { applyOps } from '../public/js/builder/ops.js?v=6fbceb1c';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
-import { validateZone, placementRequests } from '../public/js/builder/validate.js?v=0a9b8f2d';
+import { validateZone, placementRequests } from '../public/js/builder/validate.js?v=63fc3919';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../public/js/street-ecology.js?v=9843e357';
 import { arriveFor } from '../public/js/builder/geometry-handles.js?v=a210174a';

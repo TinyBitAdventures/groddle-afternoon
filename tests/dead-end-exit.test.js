@@ -16,16 +16,16 @@ import { DEAD_END_EXIT_CLASS, deadEndActive, deadEndsFeature as de } from '../pu
 import { loadStreetIndexObject } from '../public/js/street-loader.js?v=d2ec8002';
 import { STRAY_FALLBACK_TSID, streetsReachingUr } from '../public/js/quest-instance.js?v=f074548e';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { FIRST_SKILLS } from '../public/js/newxp.js?v=a464d24e';
+import { FIRST_SKILLS } from '../public/js/newxp.js?v=58af14e1';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../public/js/puzzle-triggers.js?v=7a6034de';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=2cf741c2';
-import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=e8144cf7';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=43b22e23';
-import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=02ac7b83';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=a575f398';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=950c1cfa';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=493ee81b';
+import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=d248a2b4';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=d48bf536';
+import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=1980e935';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=d8b9bbd5';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=208a8bee';
 import { interrogationRoomFeature } from '../public/js/features/interrogation-room-feature.js?v=5a73596a';
-import { newxpFeature } from '../public/js/features/newxp-feature.js?v=27fbef73';
+import { newxpFeature } from '../public/js/features/newxp-feature.js?v=8716e378';
 import { Display, fakePixi } from './fake-scene.js';
 
 /** fake-scene's Pixi, with a texture source js/textures.js can wait on (the image never loads in Node). */

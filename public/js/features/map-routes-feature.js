@@ -91,7 +91,7 @@ import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=a45bfb57';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=a5efa28d';
 import { countItem, itemIcon } from '../inventory.js?v=f2b875a0';
-import { hellFeature } from './hell-feature.js?v=a575f398';
+import { hellFeature } from './hell-feature.js?v=d8b9bbd5';
 import { postReachY } from '../street-model.js?v=4ded635c';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
 import { offMapStreet } from '../map-graph.js?v=451a4da4';
@@ -144,7 +144,7 @@ import {
   upsertSavedRoute,
 } from '../map-routes.js?v=eab08cb5';
 import { ERRAND_MAX, ERRAND_TEXT, GOAL_NEAR_Y, besideGoal, errandOf, findGoal, goalElsewhere, goalOf, normalizeGoal, withErrand } from '../map-errand.js?v=cc62870c';
-import { getQuestCatalog } from '../content-catalogs.js?v=a4623788';
+import { getQuestCatalog } from '../content-catalogs.js?v=b5537ae4';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 

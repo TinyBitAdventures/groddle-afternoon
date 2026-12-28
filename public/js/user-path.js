@@ -61,14 +61,17 @@ export function createUserPath(goal, { fromX, tsid = '', worldW = Infinity, worl
   const gx = pathGoalX(goal, fromX);
   if (gx == null) return null;
   const left = Number.isFinite(Number(worldL)) ? Math.min(0, Number(worldL)) : 0;
+  const clampedX = Math.max(left, Math.min(worldW, gx));
+  const startX = Number(fromX) || 0;
   return {
     user: true,
-    x: Math.max(left, Math.min(worldW, gx)),
+    x: clampedX,
     kind: String(goal.kind || 'point'),
     id: goal.id == null ? '' : String(goal.id),
     y: Number.isFinite(Number(goal.y)) ? Number(goal.y) : null,
     tsid,
-    lastX: Number(fromX) || 0,
+    lastX: startX,
+    bestDist: Math.abs(clampedX - startX),
     stall: 0,
   };
 }
@@ -87,10 +90,14 @@ export function stepUserPath(path, { x, moving = false, jump = false, tsid = '',
   if (moving) return { dir: 0, end: 'key' };
   if (jump) return { dir: 0, end: 'jump' };
   const dx = path.x - x;
-  if (Math.abs(dx) < PATH_END_ALLOWANCE) return { dir: 0, end: 'arrived' };
-  if (Math.abs(x - path.lastX) >= PATH_STALL_PX) {
+  const dist = Math.abs(dx);
+  if (dist < PATH_END_ALLOWANCE) return { dir: 0, end: 'arrived' };
+  // #1983: measure monotonic progress toward the goal so oscillating against a wall/clamp stalls cleanly.
+  if (!Number.isFinite(path.bestDist)) path.bestDist = Math.abs(path.x - path.lastX);
+  if (dist <= path.bestDist - PATH_STALL_PX) {
     path.stall = 0;
     path.lastX = x;
+    path.bestDist = dist;
   } else path.stall += dt;
   if (path.stall >= PATH_STALL_FRAMES) return { dir: 0, end: 'wall' };
   return { dir: dx < 0 ? -1 : 1, end: null };

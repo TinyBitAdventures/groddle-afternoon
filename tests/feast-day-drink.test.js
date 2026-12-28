@@ -42,7 +42,7 @@ const { FEAST_PILE_CLASS } = await import('../public/js/feast-day.js?v=a5172757'
 const { TABLE_STREET } = await import('../public/js/pot-luck-feast.js?v=971888be');
 const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=75e9026a');
 const inventory = await import('../public/js/inventory.js?v=f2b875a0');
-const { stockUseVerb } = await import('../public/js/stock-use.js?v=7ea7b4f6');
+const { stockUseVerb } = await import('../public/js/stock-use.js?v=82ec90ab');
 
 describe('#723 a drink pile at the feast offers Drink, and drinking it works', () => {
   const targets = [];
