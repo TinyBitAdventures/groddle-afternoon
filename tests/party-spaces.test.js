@@ -240,8 +240,8 @@ describe('party lifecycle (groups/party.js, party_atm.js)', () => {
 });
 
 describe('party spaces feature wiring', async () => {
-  const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=36107569');
-  const { FEATURES } = await import('../public/js/features/index.js?v=5eb2eb97');
+  const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=c49ef605');
+  const { FEATURES } = await import('../public/js/features/index.js?v=d5f1bf23');
 
   it('is registered with the feature host', () => {
     assert.ok(FEATURES.some((f) => f.id === partySpacesFeature.id));
@@ -266,8 +266,11 @@ describe('party spaces feature wiring', async () => {
     assert.equal(data.musicFile, 'TOXIC_MOON');
     const rainbow = street('GDOGBH4BG1E2BM0');
     partySpacesFeature.prepareStreet(rainbow);
-    assert.equal(rainbow.musicFile, 'PARTY_LIVELY');
+    assert.equal(rainbow.musicFile || '', '');
     assert.deepEqual(rainbow.signposts, []);
+    const mazzala = street('GDOE67MFL6E2FBR');
+    partySpacesFeature.prepareStreet(mazzala);
+    assert.equal(mazzala.musicFile || '', '');
     // A reload inside the live party stays; any other party street goes home.
     assert.equal(partySpacesFeature.reloadLocation({ tsid: 'GDOBUP8IR8E2IPH', x: 1, y: 1 }), null);
     assert.deepEqual(partySpacesFeature.reloadLocation({ tsid: 'GDOGBH4BG1E2BM0', x: 1, y: 1 }), { tsid: 'GA5101HF7F429V5', x: 10, y: 20 });

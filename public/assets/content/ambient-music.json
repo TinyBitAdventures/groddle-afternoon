@@ -303,7 +303,7 @@
     "party_lively": {
       "label": "Party: lively stand-in",
       "gsjsKeys": [],
-      "note": "Party spaces with no geometry.music_file fell back to hub 108's unmapped (forest) ambient; the remake plays a lively public track instead.",
+      "note": "#1959 (2026-12-27): no party space plays this set. Spaces with no geometry.music_file (Mazza'la Gala, Double Rainbow, Pitchen Lilliputt, Nylon Phool) fall back to hub 108's unmapped default (forest) set, as in original Glitch.",
       "tracks": [
         "assets/audio/ambient/marching_band_1344997302.mp3",
         "assets/audio/ambient/Rainbow-Run_1291879159.mp3",

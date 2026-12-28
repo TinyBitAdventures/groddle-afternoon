@@ -18,10 +18,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PLACE_HOLDS, leavePlaceHold } from '../public/js/instance-holds.js?v=42271e32';
-import { FEATURES } from '../public/js/features/index.js?v=5eb2eb97';
+import { FEATURES } from '../public/js/features/index.js?v=d5f1bf23';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { startParty } from '../public/js/party-spaces.js?v=34c0c525';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=36107569';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=c49ef605';
 import { birthdayPartyFeature } from '../public/js/features/birthday-party-feature.js?v=5bcd96dd';
 import { CROWNS_ID } from '../public/js/game-of-crowns.js?v=44ed32e6';
 import { MAYHEM_ID } from '../public/js/math-mayhem.js?v=9c703611';

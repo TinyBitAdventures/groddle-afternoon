@@ -110,7 +110,6 @@ const PORTAL_H = 303;
 const PORTAL_SCALE = 0.62;
 const GUEST_SCALE = 1.35 * 0.4;
 const DATA_MS = 250;
-const LIVELY_MUSIC = 'PARTY_LIVELY';
 /**
  * The fresh start (Hechey Track, the street index default: Austin 2026-11-19), at its own arrival
  * spot: no x/y, so the street places you as a new arrival would be.
@@ -1493,8 +1492,10 @@ export const partySpacesFeature = {
     if (!s) return;
     street.hubName = ''; // G363: an instance, no hub line (location.js 3311); hub 108 stays for colours
     street.hubId = street.hubId || '108';
-    // Spaces with no music_file fell back to the hub's unmapped ambient.
-    if (!street.musicFile) street.musicFile = LIVELY_MUSIC;
+    // #1959 (Austin pick A, 2026-12-27): spaces with no geometry.music_file (Mazza'la Gala,
+    // Double Rainbow, Pitchen Lilliputt, Nylon Phool) sit in unmapped hub 108 and fall back
+    // to Glitch's default ambient set (FOREST_AMBIENT1-4), matching original Glitch instead of
+    // playing the Marching Band stand-in.
     const p = party();
     const exit = p && p.template === s.id ? partyExitSignpost(s.id, p.returnTo) : null;
     street.signposts = exit ? [exit] : [];
