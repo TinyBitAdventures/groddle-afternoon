@@ -200,6 +200,6 @@ describe('#1147 directional sitting preserves current facing', () => {
 
   it('Left/Right still stands the Glitch up in game.js', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.match(game, /else if \(left \|\| right \|\| up \|\| down \|\| avatarWalk\) standFromSeat\('walk'\);/);
+    assert.match(game, /else if \(left \|\| right \|\| up \|\| down \|\| avatarWalk(?:\s*\|\|\s*features\.query\('followActive', engine\) === true)?\) standFromSeat\('walk'\);/);
   });
 });

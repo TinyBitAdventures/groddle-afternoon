@@ -202,7 +202,7 @@ describe('pack row: game.js wiring', () => {
   });
 
   it('the tray closes with Escape or its close, never on a click elsewhere (#287); a stack\'s card sits over the tray', () => {
-    assert.match(game, /if \(closePackTray\(\{ focusBag: Boolean\(document\.activeElement\?\.closest\?\.\('#pack-bar'\)\) \}\)\) return;/);
+    assert.match(game, /if \((?:focusInPack && )?closePackTray\(\{ focusBag: Boolean\(document\.activeElement\?\.closest\?\.\('#pack-bar'\)\) \}\)\) return;/);
     // #287: the client kept a bag open until it was clicked again (PackDisplayManager.as toggleContainer).
     assert.doesNotMatch(game, /features\.query\('packOpenBag'\) && !e\.target\?\.closest\?\.\([^)]*\)\) closePackTray\(\);/);
     const down = game.slice(game.indexOf("document.addEventListener('pointerdown', (e) => {\n    // #287"), game.indexOf('closePackPopover();\n  });', game.indexOf('// #287: a click outside the pack')));

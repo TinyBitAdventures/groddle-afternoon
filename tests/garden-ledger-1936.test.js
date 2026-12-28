@@ -133,7 +133,7 @@ describe('#1936: herb shucking, cheese transforms, and garden seed pool accounti
     assert.equal(tix.has.gameshow_ticket, 25);
   });
 
-  it('Confetti Popper SDB hoarders (1,000 of each colour) seed cleanly once without clamping (#1920)', () => {
+  it('Confetti Popper hoarders are seeded server-side in Ledger::write (not untrusted PUTs in LedgerMath::earned, #1953)', () => {
     const hoard = {
       confetti_popper_red: 1000,
       confetti_popper_green: 1000,
@@ -141,8 +141,11 @@ describe('#1936: herb shucking, cheese transforms, and garden seed pool accounti
       confetti_popper_shiny: 1000,
     };
     const [r] = play({}, [[hoard, 5]], 0, 0.0);
-    assert.deepEqual(r.lost, {});
-    assert.equal(r.has.confetti_popper_red, 1000);
-    assert.equal(r.has.confetti_popper_shiny, 1000);
+    assert.deepEqual(r.lost, hoard);
+    // Pre-seeded ledger holdings stand cleanly with 0 budget.
+    const [seeded] = play(hoard, [[hoard, 5]], 0, 0.0);
+    assert.deepEqual(seeded.lost, {});
+    assert.equal(seeded.has.confetti_popper_red, 1000);
+    assert.equal(seeded.has.confetti_popper_shiny, 1000);
   });
 });

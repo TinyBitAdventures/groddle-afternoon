@@ -142,7 +142,7 @@ describe('#894 I330: the count goes past what you can make now (js/make-ingredie
 });
 
 describe('#894: the Make window (game.js)', () => {
-  const detail = game.slice(game.indexOf('const maxMake = (() => {'), game.indexOf("list.hidden = false;\n  list.innerHTML = '';"));
+  const detail = game.slice(game.indexOf('const calcMaxMake = () => {'), game.indexOf("list.hidden = false;\n  list.innerHTML = '';"));
   it('the count row goes to the batch limit, not to what you can make', () => {
     assert.match(detail, /const taskLimit = recipeTaskLimit\(recipe, pc\.imaginationUpgrades\);\n\s*const countCap = makeCountCap\(taskLimit, maxMake\);/);
     assert.match(detail, /makeQty = clampMakeCount\(makeQty, countCap\);/);
@@ -153,7 +153,7 @@ describe('#894: the Make window (game.js)', () => {
   it('Make greys out while the count is too high, and Make refuses it', () => {
     assert.match(detail, /data-make-go \$\{go0\.fits \? '' : go0\.why \? `aria-disabled="true" data-why-off="\$\{escapeHtml\(go0\.why\)\}" title="\$\{escapeHtml\(go0\.why\)\}"` : 'disabled'\}/);
     assert.match(detail, /go\.disabled = !st\.fits && !st\.why;\n\s*markOff\(go, st\.fits \? '' : st\.why\);/);
-    assert.match(detail, /if \(!makeCountFits\(makeQty, maxMake\)\) return;\n\s*runMakeCraft\(key, makeQty\);/);
+    assert.match(detail, /if \(!makeCountFits\(makeQty, (?:maxMake|liveMax)\)\) return;\n\s*runMakeCraft\(key, makeQty\);/);
   });
   it('the ingredient rows follow the count', () => {
     assert.match(detail, /makeIngredientRowHtml\(recipe, i, recipeOpts, makeQty\)/);

@@ -45,7 +45,8 @@ describe('#884 Max stops at the tool\'s uses left', () => {
 
   it('game.js maxMake reads the same count', () => {
     const src = readFileSync(join(root, 'public/game.js'), 'utf8');
-    const block = src.slice(src.indexOf('const maxMake = (() => {'), src.indexOf('makeQty = Math.max(1, Math.min(makeQty, Math.max(1, maxMake || 1)));'));
+    const start = src.indexOf('const calcMaxMake = () => {');
+    const block = src.slice(start, src.indexOf('const countCap = makeCountCap(', start));
     assert.match(block, /toolRunsLeft\(inv, recipe, craftOpts\(recipe\), m\)/);
   });
 

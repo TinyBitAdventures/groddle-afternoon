@@ -778,7 +778,7 @@ function owedAnswered(engine, msg) {
   const cap = ans.entry.cap;
   if (ans.accepted && cap && !ans.entry.capSpent) {
     ans.entry.capSpent = true;
-    state.caps[cap.key] = (state.caps[cap.key] || 0) + 1;
+    state.caps[cap.key] = (state.caps[cap.key] || 0) + Math.max(1, Number(ans.entry.n) || 1);
   }
   owedDirty = true;
   flushOwed(engine);

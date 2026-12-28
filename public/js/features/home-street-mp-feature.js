@@ -307,7 +307,7 @@ function createSite() {
   return {
     // G1018: the house's Note Poles come to those let in with the realtime server's proof (?in=).
     street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
-    towerGuestbook: (owner, path, opts) => call(`homes/${Number(owner)}/tower/guestbook${path}`, opts),
+    towerGuestbook: (owner, path, opts) => askHome(owner, (id) => call(`homes/${id}/tower/guestbook${path}`, opts)),
     signpost: () => call('homes/signpost'),
     addNeighbor: (position, id) => call('homes/signpost', { method: 'PUT', body: { position, id } }),
     removeNeighbor: (position) => call(`homes/signpost/${Number(position)}`, { method: 'DELETE' }),

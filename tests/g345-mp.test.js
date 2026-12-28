@@ -42,7 +42,7 @@ import {
 } from '../public/js/feats-mp.js?v=d677b2b2';
 import { FEAT_BY_ID, WIRED_FEATS, vogTextFor } from '../public/js/solo-feats.js?v=4197db78';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=5aefb3ca';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=0729db97';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=617a68de';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -267,22 +267,22 @@ describe('the Feat feature in multiplayer (features/solo-feats-feature.js)', () 
     // The two made while the first was on its way went as one report.
     assert.deepEqual(adds().slice(1).map(bare), [{ feat: 'animal_love', n: 2 }]);
     answer(client, adds()[1], { total: 3, mine: 3, place: 1 });
-    // Feeds keep the source's three-per-animal cap on the client too (owed ones hold their place).
+    // Feeds keep the source's three-per-animal cap on the client too (owed ones hold their place; W196 merges unasked capped reports).
     for (let i = 0; i < 5; i += 1) soloFeatsFeature.onEvent('npc_piggy:feed:cherry', 1, engine, { animal: 'GA5:npc_piggy:0' });
-    assert.equal(soloFeatsFeature.save().owed.length, 3);
-    for (let i = 0; i < 3; i += 1) answer(client, adds().at(-1));
-    assert.equal(adds().length, 5);
+    assert.equal(soloFeatsFeature.save().owed.reduce((s, e) => s + e.n, 0), 3);
+    while (soloFeatsFeature.save().owed.length) answer(client, adds().at(-1));
+    assert.equal(adds().length, 4);
     // The cap was spent as the server accepted each one (G968).
     assert.deepEqual(Object.values(soloFeatsFeature.save().caps), [3]);
     // featsIncrement call sites (crabs) keep their cap.
     soloFeatsFeature.featsIncrement('animal_love', 1, { cap: { key: 'crab:GA5:hug', max: 1 } }, engine);
     soloFeatsFeature.featsIncrement('animal_love', 1, { cap: { key: 'crab:GA5:hug', max: 1 } }, engine);
-    assert.equal(adds().length, 6);
+    assert.equal(adds().length, 5);
     const save = soloFeatsFeature.save();
     assert.deepEqual(save.progress, {});
     assert.equal(save.mpRun, 'animal_love:5348');
     // The answer: down_to_the_wire on a counted contribution (inc_feats.js 104-106).
-    answer(client, adds()[5], { run: 5348, total: 7, mine: 7, place: 1 });
+    answer(client, adds()[4], { run: 5348, total: 7, mine: 7, place: 1 });
     assert.deepEqual([...new Set(engine.calls.grant)], ['down_to_the_wire']);
     assert.equal(engine.calls.data.mpFeat, 'animal_love:7/150:7:1');
     assert.equal(soloFeatsFeature.save().owed.length, 0);

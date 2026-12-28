@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a4623788';
-import { FEATURES } from '../public/js/features/index.js?v=289fde66';
+import { FEATURES } from '../public/js/features/index.js?v=5aa5f19b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { packRowSortOn, sortPackRows, verbSortName, verbSortOn } from '../public/js/pack-verb-order.js?v=69f9afe8';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=c61f1c2c';
@@ -32,6 +32,7 @@ const REMAKE_VERBS = new Set([
   'Place here', // animal-husbandry: a Milker, Feeder or Meat Collector set down
   'Copy', // street-furniture: copy a note
   'Bind into a book', // hall-books
+  'Put on the Key Ring', // key-ring (graduated W185)
 ]);
 /** And by pattern: bags-feature's "Put in <bag> (4/16)" (the remake's bag moves; 2012 moved stacks by drag). */
 const REMAKE_VERB_LIKE = [/^Put in /];

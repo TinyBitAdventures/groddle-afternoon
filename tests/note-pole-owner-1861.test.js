@@ -17,7 +17,7 @@ import { PACK_CAPACITY } from '../public/js/pack-slots.js?v=1e02af52';
 import { NOTE_POLE_STAGE, POLE_SIGNS, POLE_SIZES, POLE_STYLES, besidePole, carriedFromPole, normalizeHomeStreetSlice, normalizePole, poleConfig, poleLayout, poleNoteFrom, poleVerbs } from '../public/js/home-street-mp.js?v=66a5ef68';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../public/js/note-pole-art.js?v=2689e40e';
 import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=7dbce43b';
-import { POLE_ART_W, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=67ed380d';
+import { POLE_ART_W, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=1dd3919e';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=91461848';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=d8163086';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';

@@ -167,8 +167,8 @@ const CLASS_HALL_LAMP = 'hall_lamp';
 const VERB_HALL_LAMP_TOGGLE = 'hall_lamp_toggle';
 const VERB_HALL_LAMP_BRIGHTNESS = 'hall_lamp_brightness';
 
-/** #1443 + W196: side-trips into Lab/Weird Room (or reloading onto the hall's own lot) preserve hallReturnTo. */
-const preservesHallReturn = (tsid) => isTesterLabTsid(tsid) || isWeirdRoomTsid(tsid) || Boolean(hallReturnTo && HALL_STREET_JOBS[hallReturnTo.job]?.lot === tsid);
+/** #1443 + W196: side-trips into Lab/Weird Room (or reloading onto the hall's own lot before re-entry) preserve hallReturnTo. */
+const preservesHallReturn = (tsid) => isTesterLabTsid(tsid) || isWeirdRoomTsid(tsid) || Boolean(hallReturnTo && !hallReturnTo.entered && HALL_STREET_JOBS[hallReturnTo.job]?.lot === tsid);
 /** Guard against onSceneEnter firing synchronously inside our own showLibrary/showRoom enterScene before streetTsid updates. */
 let enteringOwnScene = false;
 
@@ -3731,7 +3731,7 @@ export const groupHallSocialFeature = {
         hubName: String(r.hubName || ''),
         x: Number(r.x) || 0,
         y: Number(r.y) || 0,
-        entered: Boolean(r.entered),
+        entered: false,
       }
       : null;
   },

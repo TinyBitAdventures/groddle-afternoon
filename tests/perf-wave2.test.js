@@ -128,8 +128,8 @@ describe('Wave 2.5: idle-alloc GC cleanup, off-screen sleep, 60 Hz cap and hidde
     assert.match(game, /node\._cullSleptAnim = true;\n\s+node\.autoUpdate = false;/);
     assert.match(game, /if \(q\.culled\) continue;/);
 
-    // Default 60 Hz cap & hidden-tab pause/resume
-    assert.match(game, /const DEFAULT_MAX_FPS = 60;/);
+    // Default 60 Hz cap (30 Hz in Lite graphics, W188) & hidden-tab pause/resume
+    assert.match(game, /const DEFAULT_MAX_FPS = 60;|function defaultMaxFps\(\)/);
     assert.match(game, /app\.ticker\.maxFPS = targetMaxFps;/);
     assert.match(game, /if \(PIXI\.Ticker\?\.shared\) PIXI\.Ticker\.shared\.maxFPS = targetMaxFps;/);
     assert.match(game, /document\.addEventListener\('visibilitychange', syncVisibilityTicker\);/);

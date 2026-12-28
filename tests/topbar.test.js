@@ -364,9 +364,9 @@ describe('the favor display shows whenever any Giant has favor (report #170, G63
     assert.match(game, /favor: \{ rows: \(\) => favorPanelRows\(shrineState, favorGiantHere\(\)\?\.id \|\| null\), find: \(giant\) => findNearestShrine\(giant\) \},/);
   });
 
-  it('still hidden under 1,100 px wide and in Classic', () => {
+  it('quoin-stat still hidden under 1,100 px wide (hud-favor stays visible on iPads, #1805) and in Classic', () => {
     const css = read('style.css');
-    assert.match(css, /@media \(max-width: 1100px\) \{[^}]*\}\s*\[data-ui="modern"\] \.top-bar \.hud-favor,\s*\[data-ui="modern"\] \.top-bar \.quoin-stat \{ display: none; \}/);
+    assert.match(css, /@media \(max-width: 1100px\) \{[^}]*\}[\s\S]{0,200}\[data-ui="modern"\] \.top-bar \.quoin-stat \{ display: none; \}/);
     assert.match(read('css/classic.css'), /:root\[data-ui="classic"\] \.top-bar #favor-stat,/);
   });
 });

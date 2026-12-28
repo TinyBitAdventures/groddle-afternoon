@@ -20,7 +20,7 @@ import { normalizeHomeStreetSlice, normalizePole, polesIn } from '../public/js/h
 import { TOWER_GEO } from '../public/js/home-tower.js?v=05a12416';
 import { towerBookSpot } from '../public/js/tower-guestbook.js?v=e3ccc0ac';
 import { giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=7dbce43b';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=67ed380d';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=1dd3919e';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=91461848';
 import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=cc56df1a';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=d8163086';

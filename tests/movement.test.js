@@ -321,6 +321,6 @@ test('cameraTargetY: a top slack lets the camera rise above the street top by th
   assert.match(game, /const topLimit = cameraTopLimit\(\);\n[\s\S]{0,1400}?_cameraPinOpts\.topSlack = topLimit;[\s\S]{0,300}?targetY = cameraPinnedY\(_cameraPinOpts\);\n\s*\} else \{\n\s*targetY = cameraTargetY\(\(holdStill \? cameraHoldY : player\.y\) \+ cameraLook\.y, streetH, LOCATION_VIEW_H, anchor, topLimit\);/);
   assert.match(game, /function cameraTopLimit\(\) \{[^}]*return cameraTopSlack\(\) \+ /);
   const slack = game.slice(game.indexOf('function cameraTopSlack()'), game.indexOf('function measureTopHudCss()'));
-  assert.match(slack, /if \(!TOUCH_PHONE \|\| !modernUi\(\) \|\| PINNED_VIEW_H > 0/, 'a phone in Modern only');
-  assert.match(slack, /root\.clientHeight <= root\.clientWidth\) return 0/, 'upright only');
+  assert.match(slack, /if \(!modernUi\(\) \|\| PINNED_VIEW_H > 0/, 'Modern UI only');
+  assert.match(slack, /const phoneUpright = TOUCH_PHONE && root\.clientHeight > root\.clientWidth;/, 'upright phone or high signpost (#1949)');
 });

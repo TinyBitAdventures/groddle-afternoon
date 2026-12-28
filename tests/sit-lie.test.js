@@ -245,7 +245,7 @@ describe('getting up (game.js)', () => {
     assert.match(game, /if \(how === 'jump'\) \{\s*player\.x = seat\.standX;\s*player\.y = seat\.jumpY;/);
   });
   it('walking keys, a click walk, travel and a door stand you up', () => {
-    assert.match(game, /else if \(left \|\| right \|\| up \|\| down \|\| avatarWalk\) standFromSeat\('walk'\);/);
+    assert.match(game, /else if \(left \|\| right \|\| up \|\| down \|\| avatarWalk(?:\s*\|\|\s*features\.query\('followActive', engine\) === true)?\) standFromSeat\('walk'\);/);
     assert.match(game, /if \(seat\.active\) standFromSeat\('walk'\);/);
     assert.match(game, /if \(!keepWindows\) standFromSeat\('travel'\);/);
   });

@@ -197,7 +197,7 @@ describe('game.js wiring', () => {
     // I863: recentTargetHere is the one test of what Act stays on, its reach among them.
     assert.match(game, /function recentTargetHere\(\) \{[\s\S]{0,300}withinReach\(t, 160\) \? t : null;/);
     assert.match(game, /if \(recentTargetHere\(\)\) \{\s*openMenuOrDoor\(recentInteractionTarget\)/);
-    assert.match(game, /withinReach\(hoverTarget, 160\)\) \{\s*openMenuOrDoor\(hoverTarget\)/);
+    assert.match(game, /withinReach\(hoverTarget, 160\)\) \{[\s\S]{0,600}openMenuOrDoor\(hoverTarget\)/);
     // #669 (G1304): the hint takes the hovered thing with Enter only in reach (enterHintPick).
     assert.match(game, /const hoverInReach = Boolean\(nearHover && withinReach\(nearHover, 160\)\);/);
   });

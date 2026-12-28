@@ -56,6 +56,6 @@ describe('#1256 a stocked box with no price', () => {
     const src = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
     assert.match(src, /const idle = shopBoxIdle\(b\);/);
     assert.match(src, /reason: idle, tooltip: idle/);
-    assert.match(src, /: b\.cls \? `\$\{labelOf\(b\.cls\)\} × \$\{b\.stock\}[^\n]*: whose;/);
+    assert.match(src, /: b\.cls \? `\$\{(?:labelOf\(b\.cls\)|itemTitle)\} × \$\{b\.stock\}[^\n]*: whose;/);
   });
 });

@@ -29,7 +29,7 @@ describe('#1256 boxpay: emptying your box pays its takings and frees it', () => 
     const src = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
     const take = src.slice(src.indexOf("if (verb === 'hall_take')"), src.indexOf("if (verb === 'hall_collect')"));
     assert.match(take, /const paid = Math\.max\(0, Math\.floor\(Number\(a\?\.currants\) \|\| 0\)\);/);
-    assert.match(take, /applyReceipt\(engine, op, \{\}, \{ \[b\.cls\]: Number\(a\?\.n\) \|\| n \}, paid\);/);
+    assert.match(take, /applyReceipt\(engine, op, \{\}, \{ \[b\.cls\]: Number\(a\?\.n\) \|\| n \}, paid(?:, gotTags)?\);/);
     assert.match(take, /if \(paid\) say\(engine, HALL_TEXT\.collected\(paid\)\);/);
   });
 });
