@@ -251,8 +251,9 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
       const off = data.rows.filter((r) => !r.online);
       const ul = el(doc, 'ul', { class: 'classic-contacts-list' });
       for (const r of on) {
-        const li = el(doc, 'li', { class: 'is-online', title: r.where });
-        const b = el(doc, 'button', { type: 'button' }, r.name.length > 15 ? `${r.name.slice(0, 15)}...` : r.name);
+        const li = el(doc, 'li', { class: r.afk ? 'is-online is-afk' : 'is-online', title: r.where });
+        const label = r.name.length > 15 ? `${r.name.slice(0, 15)}...` : r.name;
+        const b = el(doc, 'button', { type: 'button' }, r.afk ? `${label} (AFK)` : label);
         b.addEventListener('click', () => d.select('buddies'));
         li.append(b);
         ul.append(li);

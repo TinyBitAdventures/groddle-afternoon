@@ -116,7 +116,7 @@ import { shrinePrimeBonus } from '../imagination-effects.js?v=97efb054';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=8e144d04';
-import { OVERLAY_USES, playOverlay, primeMoreOverlayFrames } from '../overlays.js?v=8558eaae';
+import { OVERLAY_USES, playOverlay, playWindowOverlay, primeMoreOverlayFrames } from '../overlays.js?v=8558eaae';
 import { touchSources, uploadStats } from '../upload-pump.js?v=93c3c2ff';
 import {
   MP_ROOK,
@@ -1486,6 +1486,12 @@ function onWingBeat(engine, a) {
   const hit = rookStreet(engine, Math.random, false, chance);
   if (Math.random() < chance) makeDizzy(engine);
   waveLines(engine, hit.length, a, { energy: -energy, mood: -mood });
+  if (!engine.liteMemory) {
+    const sb = OVERLAY_USES.sonic_boom;
+    const fam = OVERLAY_USES.rook_familiar;
+    if (sb) playWindowOverlay('sonic_boom', { wh: sb.wh, x: sb.x, y: sb.y, state: sb.state, durationMs: sb.durationMs, loop: false });
+    if (fam) playWindowOverlay('rook_familiar', { wh: fam.wh, x: fam.x, topY: fam.topY, state: 'mocking', durationMs: fam.durationMs, loop: true });
+  }
   engine.playSound('ROOK_CAW', { volume: 0.5, rate: 0.8, allowMultiple: true });
   lastAction = `wing_beat:${hit.length}`;
 }
@@ -1495,6 +1501,10 @@ function onDefeat(engine, a) {
   setHeadClip('killShot', { once: true, lockMs: 1300 });
   const r = ui?.rook;
   if (r && !r.destroyed) departing = { at: now(), ms: 2600, x: r.x, y: r.y, scale: r.scale.x };
+  if (!engine.liteMemory) {
+    const fu = OVERLAY_USES.rook_fly_up;
+    if (fu) playWindowOverlay('rook_fly_up', { wh: fu.wh, x: fu.x, y: fu.y, durationMs: fu.durationMs, loop: false });
+  }
   const xp = grant(engine, { xp: defeatXpFor(a) });
   engine.pushActivity({ base: a.damageDealt > 0 ? ROOK_TEXT.defeatHelp(xp) : ROOK_TEXT.defeatWitness(xp), effects: { xp } });
   // #2020: on Lite devices, release the 14+ pinned Rook fight sheets before rainbow_youdidit (+73 MB) decodes.
@@ -2724,6 +2734,21 @@ function onLoveGiven(engine, ev, mine) {
 function showBearFx(kind, target) {
   dropBearFx();
   if (typeof document === 'undefined' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  if (kind === 'hug' && engineRef?.PIXI && target?.sprite && !target.sprite.destroyed) {
+    const layer = engineRef.fxLayer || engineRef.entityLayer;
+    const use = OVERLAY_USES.emo_bear_hug;
+    if (layer && use) {
+      playOverlay(engineRef.PIXI, 'emo_bear_hug', {
+        layer,
+        at: () => ({ x: target.sprite.x + use.dx, y: target.sprite.y + use.dy }),
+        wh: use.wh,
+        durationMs: use.durationMs,
+        loop: false,
+        alive: () => !target.sprite.destroyed,
+        resolution: engineRef.resolution || 1,
+      });
+    }
+  }
   const root = document.getElementById('game-root');
   if (!root) return;
   const img = document.createElement('img');
@@ -3151,6 +3176,10 @@ function mpDefeatFx(engine) {
   setHeadClip('killShot', { once: true, lockMs: 1300 });
   const r = ui?.rook;
   if (r && !r.destroyed) departing = { at: now(), ms: 2600, x: r.x, y: r.y, scale: r.scale.x };
+  if (!engine.liteMemory) {
+    const fu = OVERLAY_USES.rook_fly_up;
+    if (fu) playWindowOverlay('rook_fly_up', { wh: fu.wh, x: fu.x, y: fu.y, durationMs: fu.durationMs, loop: false });
+  }
   youDidItRainbow(engine);
   engine.playSound('RAINBOW_YOUDIDIT', { volume: 0.7 });
   for (const by of [...mp.arts.keys()]) mpDropArt(by);

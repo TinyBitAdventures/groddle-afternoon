@@ -60,6 +60,7 @@
  */
 
 import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=a34d82e0';
+import { playMachineOutputOverlay } from '../overlays.js?v=8558eaae';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import {
   HOME_MACHINES_ID,
@@ -1225,6 +1226,8 @@ function createSession(engine, client) {
       const ms = machineJobMs(extra.recipe.waitMs, extra.qty, 1);
       row.job = { user: ME_SOLO, key: extra.key, recipeId: String(extra.recipe.id ?? ''), name: extra.recipe.name || extra.key, qty: extra.qty, held, need: extra.need, startedAt: t, readyAt: t + ms };
       slice.jobs[row.id] = { key: extra.key, qty: extra.qty, classTsid: row.classTsid, readyAt: t + ms, held, owner: 0, machine: row.id, place: row.place };
+      const live = placed.get(row.id);
+      if (live) playMachineOutputOverlay(engine, live.sprite || live.target?.sprite, row.classTsid, extra.key || extra.recipe?.id);
       engine.toast?.(`${machineLabel(row.classTsid)}: making ${row.job.name} (x${extra.qty}), ${secondsToString(Math.round(ms / 1000))} to go.`, 2800);
       engine.refreshPack?.();
       last = `start:${row.id}:${extra.key}x${extra.qty}`;
@@ -1463,6 +1466,8 @@ function createSession(engine, client) {
       receipt(msg.receipt, -1);
       if (m.job && isMachineOp(msg.op)) {
         slice.jobs[msg.op] = { key: ask?.extra?.key || '', qty: m.job.qty, classTsid: m.classTsid, readyAt: m.job.readyAt, held: heldOf(msg.receipt), owner: Number(msg.owner), machine: m.id, place: m.place };
+        const live = placed.get(m.id);
+        if (live) playMachineOutputOverlay(engine, live.sprite || live.target?.sprite, m.classTsid, ask?.extra?.key || m.job.recipeId);
         engine.toast?.(`${machineLabel(m.classTsid)}: making ${m.job.name} (x${m.job.qty}), ${secondsToString(Math.round((m.job.readyAt - Date.now()) / 1000))} to go.`, 2800);
       }
       if (here) setMachine(m);

@@ -2208,7 +2208,21 @@ function catchFirefly(engine, entity) {
   engine.achievement?.('firefly_jar:fireflies_caught', 1);
   const p = engine.player;
   // #1330: match Glitch's firefly_jar.js announce_counter (delta_x 85, delta_y -125) replacing in place instead of stacking upward off-screen.
-  if (p) engine.floatText?.(p.x + 85, p.y - 125, String(whistle.session.flies), 0xfff4a8, { replaceKey: 'firefly-counter' });
+  if (p) {
+    engine.floatText?.(p.x + 85, p.y - 125, String(whistle.session.flies), 0xfff4a8, { replaceKey: 'firefly-counter' });
+    const layer = engine.fxLayer || engine.entityLayer;
+    const use = OVERLAY_USES.firefly_jar_plus_one;
+    if (engine.PIXI && layer && use) {
+      playOverlay(engine.PIXI, 'firefly_jar_plus_one', {
+        layer,
+        at: () => ({ x: p.x + use.dx, y: p.y + use.dy }),
+        wh: use.wh,
+        durationMs: use.durationMs,
+        loop: false,
+        resolution: engine.resolution || 1,
+      });
+    }
+  }
   // HOMES2: a Firefly at someone's hive is the site's to take (features/yard-verbs-mp-feature.js).
   if (entity.target) engine.query?.('yardNodeTaken', entity.target, 'open', engine);
   entity.node.totalHarvests = (Number(entity.node.totalHarvests) || 0) + 1;

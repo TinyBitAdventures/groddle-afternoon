@@ -79,6 +79,22 @@ export const OVERLAY_USES = Object.freeze({
   rainbow_spindoctor: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, sound: 'RAINBOW_SPINDOCTOR', src: 'items/npc_spinning_wheel.js 263, 270' },
   rainbow_superdonation: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, src: 'items/include/shrines.js 460-461' },
   rainbow_randomkindness: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, sound: 'RAINBOW_RANDOMKINDNESS', src: 'items/random_kindness.js 314, players/player.js 3047-3048' },
+  // W265: Rainbow Run completion celebration (players/player.js 3041, inc_quests.js).
+  rainbow_goodjob: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, sound: 'RAINBOW_GOODJOB', src: 'players/player.js 3041' },
+  // W265: Emotional Bear hug overlay (inc_data_overlays.js 36, items/emotional_bear.js 54).
+  emo_bear_hug: { type: 'pc', wh: 200, durationMs: 3000, dx: 0, dy: -20, loop: false, sound: 'EMO_BEAR_HUG', src: 'inc_data_overlays.js 36, items/emotional_bear.js 54' },
+  // W265: Firefly Jar +1 catch pop (inc_data_overlays.js 43, items/firefly_jar.js 258).
+  firefly_jar_plus_one: { type: 'pc', wh: 0, durationMs: 900, dx: 85, dy: -125, loop: false, src: 'inc_data_overlays.js 43, items/firefly_jar.js 258' },
+  // W265: Rook flight/wingbeat/familiar overlays (inc_data_overlays.js 30, 33, 77, main.js 633).
+  rook_fly_up: { type: 'vp', wh: 500, durationMs: 2600, x: 0.5, y: 0.45, loop: false, src: 'inc_data_overlays.js 30, main.js 633' },
+  sonic_boom: { type: 'vp', wh: 480, durationMs: 1200, x: 0.5, y: 0.42, state: 'attack', loop: false, src: 'inc_data_overlays.js 33, main.js 633' },
+  rook_familiar: { type: 'vp', wh: 100, durationMs: 2500, x: 0.5, topY: 0.14, state: 'mocking', loop: true, src: 'inc_data_overlays.js 77, main.js 633' },
+  // W265: Machine output pop-outs (items/blockmaker.js 866-889, items/fuelmaker.js 870-889).
+  blockmaker_brick: { type: 'itemstack', wh: 0, durationMs: 800, dx: 0, dy: 60, delayMs: 500, loop: false, src: 'items/blockmaker.js 866-889' },
+  blockmaker_earth_a_block: { type: 'itemstack', wh: 0, durationMs: 800, dx: 0, dy: 60, delayMs: 500, loop: false, src: 'items/blockmaker.js 866-889' },
+  blockmaker_earth_aa_block: { type: 'itemstack', wh: 0, durationMs: 800, dx: 0, dy: 60, delayMs: 500, loop: false, src: 'items/blockmaker.js 866-889' },
+  blockmaker_earth_aaa_block: { type: 'itemstack', wh: 0, durationMs: 800, dx: 0, dy: 60, delayMs: 500, loop: false, src: 'items/blockmaker.js 866-889' },
+  fuelmaker_fuel_cell: { type: 'itemstack', wh: 0, durationMs: 800, dx: 0, dy: 40, delayMs: 500, loop: false, src: 'items/fuelmaker.js 870-889' },
   // G373 items/catalog_buffs.js 412-419 (show_rainbow) and items/fox_bait.js 127-138.
   charades_gameover: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, src: 'items/catalog_buffs.js 419' },
   fox_bait_ignite: { type: 'pc', wh: 150, durationMs: 4000, dx: 60, dy: -80, faceDx: true, loop: false, locking: true, src: 'items/fox_bait.js 127-138' },
@@ -338,6 +354,43 @@ export function showRainbow(PIXI, key, { layer, at, delayMs = null, holdMs = nul
 /** The sound a rainbow plays (players/player.js 3038-3065), or null. */
 export function rainbowSound(key) {
   return OVERLAY_USES[key]?.sound || null;
+}
+
+/**
+ * W265: Tiny Speck's machine output pop-out overlay key (items/blockmaker.js 866-889,
+ * items/fuelmaker.js 870-889), from the machine class and recipe key or numeric id.
+ */
+export function machineOutputOverlayKey(classTsid, recipeKeyOrId) {
+  const k = String(recipeKeyOrId || '').trim().toLowerCase();
+  if (classTsid === 'blockmaker') {
+    if (k === '193' || k === 'brick' || k === 'earth_brick') return 'blockmaker_brick';
+    if (k === '189' || k === 'grade_a_earth_block') return 'blockmaker_earth_a_block';
+    if (k === '190' || k === 'grade_aa_earth_block') return 'blockmaker_earth_aa_block';
+    if (k === '191' || k === 'grade_aaa_earth_block') return 'blockmaker_earth_aaa_block';
+  }
+  if (classTsid === 'fuelmaker') {
+    if (k === '192' || k === 'fuel_cell') return 'fuelmaker_fuel_cell';
+  }
+  return null;
+}
+
+/** Play a machine's CC0 output pop-out overlay at its sprite (blockmaker.js:881, fuelmaker.js:876). */
+export function playMachineOutputOverlay(engine, sprite, classTsid, recipeKeyOrId) {
+  const key = machineOutputOverlayKey(classTsid, recipeKeyOrId);
+  if (!key || !engine?.PIXI || !sprite || sprite.destroyed) return null;
+  const layer = engine.fxLayer || engine.entityLayer;
+  if (!layer) return null;
+  const use = OVERLAY_USES[key];
+  return playOverlay(engine.PIXI, key, {
+    layer,
+    at: () => ({ x: sprite.x + (use?.dx || 0), y: sprite.y + (use?.dy || 0) }),
+    wh: use?.wh ?? 0,
+    durationMs: use?.durationMs ?? 800,
+    delayMs: use?.delayMs ?? 500,
+    loop: false,
+    alive: () => !sprite.destroyed,
+    resolution: engine.resolution || 1,
+  });
 }
 
 /** The location viewport inside #game-root in CSS px ({ left, top, width, height, scale } scale = CSS px per game px). */

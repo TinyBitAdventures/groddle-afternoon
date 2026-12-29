@@ -55,6 +55,8 @@ export const BUDDY_TEXT = Object.freeze({
   yes: 'Yes',
   no: 'Never mind.',
   offlineWhere: 'Offline',
+  afk: 'AFK',
+  afkTip: 'Away from keyboard',
   empty: 'No buddies yet. Click another player to add them.',
   failed: 'That didn\'t work. Try again in a moment.',
 });
@@ -160,11 +162,11 @@ export function applyPresence(online, msg) {
   const quiet = msg.quiet === true;
   switch (msg.t) {
     case 'buddy_online':
-      online.set(id, { name, street: String(msg.street || '') });
-      return { id, name, kind: 'online', quiet };
+      online.set(id, { name, street: String(msg.street || ''), ...(msg.afk === true ? { afk: true } : {}) });
+      return { id, name, kind: 'online', quiet, ...(msg.afk === true ? { afk: true } : {}) };
     case 'buddy_moved':
-      online.set(id, { name, street: String(msg.street || '') });
-      return { id, name, kind: 'moved', quiet };
+      online.set(id, { name, street: String(msg.street || ''), ...(msg.afk === true ? { afk: true } : {}) });
+      return { id, name, kind: 'moved', quiet, ...(msg.afk === true ? { afk: true } : {}) };
     case 'buddy_offline':
       online.delete(id);
       return { id, name, kind: 'offline', quiet };
@@ -178,7 +180,7 @@ export function applyStatus(online, msg) {
   online.clear();
   for (const p of Array.isArray(msg?.online) ? msg.online : []) {
     const id = n0(p?.id);
-    if (id) online.set(id, { name: String(p.name || UNNAMED_PLAYER), street: String(p.street || '') });
+    if (id) online.set(id, { name: String(p.name || UNNAMED_PLAYER), street: String(p.street || ''), ...(p.afk === true ? { afk: true } : {}) });
   }
   return online;
 }

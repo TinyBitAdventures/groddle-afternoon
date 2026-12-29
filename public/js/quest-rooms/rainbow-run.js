@@ -17,6 +17,7 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
+import { rainbowSound, showRainbow } from '../overlays.js?v=8558eaae';
 import { FLOOR, H, W, buildRainbowScene, rainbowCoins, rainbowPlatforms } from './rainbow-run-scene.js?v=4a299ee1';
 import { touchesQuoin } from './kit.js?v=d94a8919';
 
@@ -223,9 +224,14 @@ async function finish(ctx) {
   const won = ctx.data.got >= COINS_NEEDED;
   if (won) {
     ctx.solve();
-    // inc_quests.js rainbow run: show_rainbow + playEmotionAnimation('happy').
+    // inc_quests.js rainbow run + players/player.js 3041: show_rainbow('rainbow_goodjob') + playEmotionAnimation('happy').
+    const p = ctx.player;
+    const layer = ctx.engine?.fxLayer || ctx.engine?.entityLayer;
+    if (p && ctx.PIXI && layer) {
+      showRainbow(ctx.PIXI, 'rainbow_goodjob', { layer, at: () => ({ x: p.x, y: p.y }), resolution: ctx.engine?.resolution || 1 });
+    }
     ctx.engine.playEmotion?.('happy');
-    ctx.sound('ACHIEVEMENT_UNLOCKED', { volume: 0.5 });
+    ctx.sound(rainbowSound('rainbow_goodjob') || 'ACHIEVEMENT_UNLOCKED', { volume: 0.55 });
     await ctx.wait(1200);
   }
   await ctx.card(won

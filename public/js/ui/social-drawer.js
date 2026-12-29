@@ -1750,17 +1750,18 @@ export function mountSocialDrawer({
     for (const r of data.rows) {
       // RIGHTCLICK: the row opens the buddy's menu (a click, a right-click, a long press; Enter or
       // Shift+F10 on the name), as Glitch's contact rows did (ContactElement.as 267-271); the chips act.
-      const li = el('li', { 'data-social-buddy': String(r.id), 'data-online': String(Boolean(r.online)), 'data-pinned': r.pinned ? 'true' : false, 'data-ctx': playerMenu ? 'player' : false, 'data-name': r.name });
+      const li = el('li', { 'data-social-buddy': String(r.id), 'data-online': String(Boolean(r.online)), 'data-afk': r.online && r.afk ? 'true' : false, 'data-pinned': r.pinned ? 'true' : false, 'data-ctx': playerMenu ? 'player' : false, 'data-name': r.name });
       // Report #178: the buddy's own look over the lettered circle, which stays when there is no
       // picture or it does not load (and is not asked for again for a while).
       const av = buddyFaces.avatar(r);
-      if (r.online) av.append(el('span', { class: 'social-dot' }));
+      if (r.online) av.append(el('span', { class: r.afk ? 'social-dot is-afk' : 'social-dot', title: r.afk ? 'Away from keyboard' : false }));
       const what = playerMenu
         ? el('button', { type: 'button', class: 'social-buddy-what', 'data-social-buddy-who': String(r.id), 'aria-haspopup': 'menu', 'aria-keyshortcuts': 'Shift+F10' })
         : el('span', { class: 'social-buddy-what' });
       const name = el('span', { class: 'social-buddy-name' }, r.name);
       // #1926: the pinned ones, first in the list, wear a small pin.
       if (r.pinned) name.append(el('span', { class: 'social-buddy-pin', role: 'img', 'aria-label': 'Pinned', title: 'Pinned' }));
+      if (r.online && r.afk) name.append(el('span', { class: 'social-buddy-afk', title: 'Away from keyboard' }, 'AFK'));
       what.append(name, el('small', {}, r.where));
       li.append(av, what);
       for (const act of r.actions || []) {

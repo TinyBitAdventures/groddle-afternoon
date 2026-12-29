@@ -95,6 +95,7 @@ import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '.
 import { setToolRemaining } from '../tools.js?v=7a614886';
 import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=7256a666';
 import { RECIPE_CATALOG } from '../making.js?v=3c09c9d5';
+import { playMachineOutputOverlay } from '../overlays.js?v=8558eaae';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { saveStore } from '../save-store.js?v=c5aa5326';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
@@ -433,6 +434,8 @@ function onMpDone(msg) {
         readyAt: rm.job.readyAt,
       };
       engine.toast?.(`${MACHINE_LABELS[rm.classTsid] || rm.classTsid}: making ${rm.job.name} (x${rm.job.qty}), ${secondsToString(Math.round((rm.job.readyAt - now()) / 1000))} to go.`, 2800);
+      const liveM = machines.find((p) => p.def.id === rm.id || p.def.wireId === rm.wireId);
+      if (liveM) playMachineOutputOverlay(engine, liveM.sprite || liveM.target?.sprite, rm.classTsid, key || recipe?.id);
     }
     applyRemoteMachine(engine, rm);
     last = `start:${rm.id}:${ask.extra?.key || ''}x${rm.job?.qty || ask.extra?.qty || 1}`;
@@ -878,6 +881,7 @@ function startJob(engine, m, { key, recipe, qty, waitMultiplier }) {
     user: SOLO_USER,
   };
   last = `start:${id}:${key}x${qty}`;
+  playMachineOutputOverlay(engine, m.sprite || m.target?.sprite, m.def.classTsid, key || recipe?.id);
   engine.toast?.(`${MACHINE_LABELS[m.def.classTsid]}: making ${recipe.name} (x${qty}), ${secondsToString(Math.round(ms / 1000))} to go.`, 2800);
   m.target.subtitle = subtitle(m, t, engine);
   syncSounds(engine);

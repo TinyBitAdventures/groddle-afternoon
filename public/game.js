@@ -19950,6 +19950,16 @@ const engine = {
     updateHud();
     return result;
   },
+  /** Update a dropped stack's tags in place and persist (e.g. W265 public-street spinnable letter_block). */
+  setDroppedStackTags(id, tags) {
+    if (!currentStreetTsid || !Array.isArray(tags)) return false;
+    const rows = droppedItemState.streets?.[droppedStacksTsid()];
+    const row = Array.isArray(rows) ? rows.find((r) => r?.id === id) : null;
+    if (!row) return false;
+    row.tags = [...tags];
+    saveDroppedItems();
+    return true;
+  },
   /**
    * The player's own dropped stack here taken off the ground whole, to nowhere (an element's Disperse on
    * the ground, element_red.js 93-141, apiDelete). Returns { ok, classTsid, count }; shared stacks are not here.

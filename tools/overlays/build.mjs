@@ -83,7 +83,19 @@ export const OVERLAYS = Object.freeze({
   rainbow_spindoctor: rainbow('rainbow_spindoctor'),
   rainbow_superdonation: rainbow('rainbow_superdonation'),
   rainbow_randomkindness: rainbow('rainbow_randomkindness'),
+  rainbow_goodjob: rainbow('rainbow_goodjob'),
   charades_gameover: rainbow('charades_gameover'),
+  // W265: unwired Tiny Speck CC0 overlays (emo_bear_hug, firefly_jar_plus_one, rook_fly_up, sonic_boom, rook_familiar, machine pop-outs).
+  emo_bear_hug: { fla: fla('emo_bear_hug'), scale: 1.5, step: 1, webp: 0.85, vector: true },
+  firefly_jar_plus_one: small('firefly_jar_plus_one', { vector: true }),
+  rook_fly_up: { fla: fla('rook_fly_up'), scale: 0.5, step: 2, webp: 0.8, pages: true },
+  sonic_boom: { fla: fla('sonic_boom'), scale: 0.5, step: 1, webp: 0.85, states: { symbol: 'wingBeatAttack', labels: ['empty', 'attack'] }, vector: true },
+  rook_familiar: { fla: fla('rook_familiar'), scale: 1.5, step: 1, webp: 0.85, states: { symbol: 'head', labels: ['idle', 'hit', 'mocking', 'stunned', 'dead'] }, vector: true },
+  blockmaker_brick: { fla: fla('blockmakerBrick__2'), scale: 1.5, step: 1, webp: 0.85 },
+  blockmaker_earth_a_block: { fla: fla('blockmakerEarthBlockA'), scale: 1.5, step: 1, webp: 0.85 },
+  blockmaker_earth_aa_block: { fla: fla('blockmakerEarthBlockAA'), scale: 1.5, step: 1, webp: 0.85 },
+  blockmaker_earth_aaa_block: { fla: fla('blockmakerEarthBlockAAA'), scale: 1.5, step: 1, webp: 0.85 },
+  fuelmaker_fuel_cell: { fla: fla('fuelmakerFuelCell__2'), scale: 1.5, step: 1, webp: 0.85 },
   // G394: 350 px over the 362 x 199 stage; the one main frame holds the 106-frame 321go clip (stop()).
   '321_countdown': { fla: fla('321_countdown'), scale: 1.5, step: 1, webp: 0.85, vector: true },
   // G373 fox_bait.js 127-138: 150 x 150.
@@ -343,8 +355,8 @@ window.pack = (cols, quality, pageRows = 0) => {
 
 async function launch() {
   const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright');
-  const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-  return chromium.launch({ headless: true, executablePath: existsSync(chrome) ? chrome : undefined, args: ['--force-color-profile=srgb', '--disable-features=MacAppCodeSignClone'] });
+  const chrome = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome-stable', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => existsSync(p));
+  return chromium.launch({ headless: true, executablePath: chrome || undefined, args: ['--force-color-profile=srgb', '--disable-features=MacAppCodeSignClone'] });
 }
 
 /** One overlay to a WebP sheet: its manifest row (overlays.json's sheet shape plus bytes and sha256). */

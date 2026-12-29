@@ -12054,6 +12054,7 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .social-sep { width: 22px; height: 1px; margin: 3px 0; background: var(--border-strong); }
 .social-who { display: grid; place-items: center; gap: var(--sp-1); padding: var(--sp-2) 0 var(--sp-1); font-size: var(--fs-xs); font-weight: 800; color: var(--text-muted); }
 .social-dot { display: inline-block; width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--status-good); box-shadow: 0 0 0 2px var(--surface-bright); }
+.social-dot.is-afk { background: var(--warn, #d89b2b); }
 .sd-badge {
   display: inline-grid;
   place-items: center;
@@ -12692,6 +12693,7 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .social-buddy-pin { display: inline-block; width: 0.8em; height: 0.8em; margin-inline-start: var(--sp-2); vertical-align: -0.05em; background: currentColor; opacity: 0.6;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 1h6v1.6L10 4v3.4l2.6 2.4V11H8.8v3.4L8 16l-.8-1.6V11H3.4V9.8L6 7.4V4L5 2.6z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 1h6v1.6L10 4v3.4l2.6 2.4V11H8.8v3.4L8 16l-.8-1.6V11H3.4V9.8L6 7.4V4L5 2.6z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.social-buddy-afk { display: inline-block; margin-inline-start: var(--sp-2); padding: 0 5px; border-radius: var(--radius-pill); background: rgba(216, 155, 43, 0.22); color: #8c5a00; font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: 16px; letter-spacing: 0.03em; vertical-align: 1px; }
 /* RIGHTCLICK (js/ui/player-menu.js): a row opens the buddy's menu; its name is the button for the keys. */
 .social-buddies li[data-ctx] { cursor: pointer; }
 .social-buddies li[data-ctx]:hover { background: var(--accent-soft); }

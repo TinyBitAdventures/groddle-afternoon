@@ -62,6 +62,70 @@
    "sha256": "7a20e1485f451f3ed0245568ff29c6f82bfad699f2b9275abb2f34174d559054"
   }
  },
+ "blockmaker_brick": {
+  "kind": "sheet",
+  "src": "glitch-overlays/blockmakerBrick__2.fla",
+  "fla": "50f7e7cb17fadcfbe63185375a325ef0f06e43cd",
+  "fps": 30,
+  "frames": 21,
+  "stage": [180, 100],
+  "box": [-1, -1, 182, 102],
+  "file": "blockmaker_brick@1.5x.webp",
+  "scale": 1.5,
+  "cell": [273, 153],
+  "cols": 15,
+  "order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+  "bytes": 177916,
+  "sha256": "a9fa232afb4344da5b728295a00c1d12ba648b3dbbbbf34478bcbd2b43d4c89d"
+ },
+ "blockmaker_earth_a_block": {
+  "kind": "sheet",
+  "src": "glitch-overlays/blockmakerEarthBlockA.fla",
+  "fla": "72b728137d39656e74622436cfe4acd481becb59",
+  "fps": 30,
+  "frames": 21,
+  "stage": [180, 100],
+  "box": [-1, -1, 182, 102],
+  "file": "blockmaker_earth_a_block@1.5x.webp",
+  "scale": 1.5,
+  "cell": [273, 153],
+  "cols": 15,
+  "order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 0],
+  "bytes": 137196,
+  "sha256": "bb807b05fff7fec1342b68bbed50162f73cb012f02d1275eb4d38d6acdca6545"
+ },
+ "blockmaker_earth_aa_block": {
+  "kind": "sheet",
+  "src": "glitch-overlays/blockmakerEarthBlockAA.fla",
+  "fla": "8ae0a1090086ae7ad48b8ea0d9d4d0358477b5b8",
+  "fps": 30,
+  "frames": 21,
+  "stage": [180, 100],
+  "box": [2, 0, 179, 101],
+  "file": "blockmaker_earth_aa_block@1.5x.webp",
+  "scale": 1.5,
+  "cell": [269, 152],
+  "cols": 15,
+  "order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 0],
+  "bytes": 137250,
+  "sha256": "0ce33108f4148a1f1a08fb2b6c9501c2918d1197bd503725921f914f48fda4f3"
+ },
+ "blockmaker_earth_aaa_block": {
+  "kind": "sheet",
+  "src": "glitch-overlays/blockmakerEarthBlockAAA.fla",
+  "fla": "deb02e86d247a42b4f3a538a739b8e5cb7955eb7",
+  "fps": 30,
+  "frames": 21,
+  "stage": [180, 100],
+  "box": [-1, 0, 181, 101],
+  "file": "blockmaker_earth_aaa_block@1.5x.webp",
+  "scale": 1.5,
+  "cell": [272, 152],
+  "cols": 15,
+  "order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 0],
+  "bytes": 163200,
+  "sha256": "954e29a1acb1aad1ba719ea4ce0a6782ebac450f12e9c2a77829fa8af22e332d"
+ },
  "butterfly_massage": {
   "kind": "sheet",
   "src": "glitch-overlays/butterfly_massage.fla",
@@ -367,6 +431,29 @@
    "sha256": "a93fc34c00a0be1591ccba2288bca72cfd37a0cb0275f888e40453382ef547e7"
   }
  },
+ "emo_bear_hug": {
+  "kind": "sheet",
+  "src": "glitch-overlays/emo_bear_hug.fla",
+  "fla": "86969820f683dd2b1db8fc01d56052562d3a7520",
+  "fps": 30,
+  "frames": 40,
+  "stage": [171.6, 201.85],
+  "box": [-14, -11, 203, 214],
+  "file": "emo_bear_hug@1.5x.webp",
+  "scale": 1.5,
+  "cell": [305, 321],
+  "cols": 13,
+  "order": [0, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 21, 21, 21, 21, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33],
+  "bytes": 382618,
+  "sha256": "a2945e8a26debbaa481ecdf5056d7f5e0f01af3dcec4e39ba66c0113942e625b",
+  "vector": {
+   "file": "emo_bear_hug.frames.json",
+   "frames": 34,
+   "order": [0, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 21, 21, 21, 21, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33],
+   "bytes": 458752,
+   "sha256": "c739696b3919e260ce8801697dcb203bffbfb70bf39db40a39956eb6c26299fd"
+  }
+ },
  "endoplasmic_reticulum": {
   "kind": "sheet",
   "src": "glitch-overlays/endoplasmic_reticulum.fla",
@@ -406,6 +493,29 @@
    "sha256": "baaf68dcc1e425040c984f54fc0cd8af028e36ae30bd60923971df62333bfa97"
   }
  },
+ "firefly_jar_plus_one": {
+  "kind": "sheet",
+  "src": "glitch-overlays/firefly_jar_plus_one.fla",
+  "fla": "9bd305f8c890a52ffdf44261817e312f555cb5e4",
+  "fps": 24,
+  "frames": 22,
+  "stage": [35, 35],
+  "box": [-18, -22, 71, 76],
+  "file": "firefly_jar_plus_one@2x.webp",
+  "scale": 2,
+  "cell": [142, 152],
+  "cols": 22,
+  "order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+  "bytes": 114516,
+  "sha256": "9c42a8a5508de8941198c5d87d238cfd0d2d25fec97da7c7cb7b5519e8a4f81a",
+  "vector": {
+   "file": "firefly_jar_plus_one.frames.json",
+   "frames": 22,
+   "order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+   "bytes": 32448,
+   "sha256": "5b2525000209b4d5ae651c5d4ab73687f223bc31d30a1dba17b173f460acf346"
+  }
+ },
  "fox_bait_ignite": {
   "kind": "sheet",
   "src": "glitch-overlays/fox_bait_ignite.fla",
@@ -428,6 +538,22 @@
    "bytes": 1867305,
    "sha256": "ea4c386854fbbf0a9173db115528c55f283231fe9b41daf2a2528efc2d0f40a5"
   }
+ },
+ "fuelmaker_fuel_cell": {
+  "kind": "sheet",
+  "src": "glitch-overlays/fuelmakerFuelCell__2.fla",
+  "fla": "8f4143fc3109b90e403b67ddb2c50fce8c02b0e4",
+  "fps": 30,
+  "frames": 21,
+  "stage": [180, 100],
+  "box": [-1, -1, 181, 101],
+  "file": "fuelmaker_fuel_cell@1.5x.webp",
+  "scale": 1.5,
+  "cell": [272, 152],
+  "cols": 15,
+  "order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 0],
+  "bytes": 141594,
+  "sha256": "d13cf65abd68b10dbdf43dbd6f2c1b109732dfbb9b3a4675fd0a969d70b9fd8f"
  },
  "game_of_crowns_logo": {
   "kind": "sheet",
@@ -1286,6 +1412,29 @@
    "sha256": "05abd952c928dce88f86fe08093e2f17512348b34f5297ff7ae51f85c71a419d"
   }
  },
+ "rainbow_goodjob": {
+  "kind": "sheet",
+  "src": "glitch-overlays/rainbow_goodjob.fla",
+  "fla": "527f49e5feb5de40551310cdca552c269baca692",
+  "fps": 30,
+  "frames": 115,
+  "stage": [330, 200],
+  "box": [7, -4, 302, 201],
+  "file": "rainbow_goodjob@1.25x.webp",
+  "scale": 1.25,
+  "cell": [378, 252],
+  "cols": 10,
+  "order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 0],
+  "bytes": 1586870,
+  "sha256": "dfb72b59cbc9d178cd90a9927e31961ee1b86a216812a5b1d34bf4dc8f533831",
+  "vector": {
+   "file": "rainbow_goodjob.frames.json",
+   "frames": 105,
+   "order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 92, 92, 92, 92, 92, 92, 92, 92, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 0],
+   "bytes": 769545,
+   "sha256": "289b322c538fda1e4dd88521b74c6d88fd5f457e2f33c4ed2c42cf47f9c578d3"
+  }
+ },
  "rainbow_maxrelax": {
   "kind": "sheet",
   "src": "glitch-overlays/rainbow_maxrelax.fla",
@@ -1424,6 +1573,56 @@
    "sha256": "ac2252d6234b280574b9438312e49499784318c2059739f408dbe42635f527ba"
   }
  },
+ "rook_familiar": {
+  "kind": "sheet",
+  "src": "glitch-overlays/rook_familiar.fla",
+  "fla": "135bddc9db07970d19b80b926df77dfb964a1645",
+  "fps": 30,
+  "frames": 86,
+  "stage": [100, 100],
+  "box": [15, 19, 66, 67],
+  "states": {
+   "idle": {
+    "from": 0,
+    "frames": 9,
+    "loop": true
+   },
+   "hit": {
+    "from": 9,
+    "frames": 50,
+    "loop": true
+   },
+   "mocking": {
+    "from": 59,
+    "frames": 9,
+    "loop": true
+   },
+   "stunned": {
+    "from": 68,
+    "frames": 9,
+    "loop": true
+   },
+   "dead": {
+    "from": 77,
+    "frames": 9,
+    "loop": true
+   }
+  },
+  "file": "rook_familiar@1.5x.webp",
+  "scale": 1.5,
+  "cell": [99, 101],
+  "cols": 3,
+  "order": [0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2],
+  "bytes": 7944,
+  "sha256": "ff9dc6679c24d817146e4fb2bf5dcb7f4506bb4761d083797ecb7bbfd828d2a4",
+  "vector": {
+   "file": "rook_familiar.frames.json",
+   "frames": 3,
+   "order": [0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1, 1, 2, 2],
+   "bytes": 60723,
+   "sha256": "1bb589aeca8f1cf69afe87ada10b2e0649d8eadcd7a4545d000807c8bb4e6a7d"
+  }
+ },
  "rook_feathers_falling": {
   "kind": "sheet",
   "src": "glitch-overlays/rook_feathers_falling.fla",
@@ -1446,6 +1645,35 @@
    "bytes": 589508,
    "sha256": "6b959722f5a17f11b8ee4bd64a5d8d631023e26943d4bdea189be292d81af93f"
   }
+ },
+ "rook_fly_up": {
+  "kind": "sheet",
+  "src": "glitch-overlays/rook_fly_up.fla",
+  "fla": "689ed5e738e98179f48f1eb701221ab05eee070f",
+  "fps": 12,
+  "frames": 83,
+  "stage": [800, 600],
+  "box": [-120, -147, 1221, 1048],
+  "file": "rook_fly_up-1@0.5x.webp",
+  "scale": 0.5,
+  "cell": [611, 524],
+  "cols": 6,
+  "order": [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 0],
+  "bytes": 328096,
+  "sha256": "e6906d543ea7a9b8be206861b028b9692c0d08682639678ff3c02fe1ca6f3687",
+  "pageRows": 7,
+  "pages": [
+   {
+    "file": "rook_fly_up-1@0.5x.webp",
+    "bytes": 328096,
+    "sha256": "e6906d543ea7a9b8be206861b028b9692c0d08682639678ff3c02fe1ca6f3687"
+   },
+   {
+    "file": "rook_fly_up-2@0.5x.webp",
+    "bytes": 422592,
+    "sha256": "d5767ee8352e49792164069ec65838ab186a8554344b17cca9c85d130872ce41"
+   }
+  ]
  },
  "rooked_revive": {
   "kind": "sheet",
@@ -1507,6 +1735,41 @@
    "order": [0, 1, 0, 0, 0, 2, 0, 0, 3, 0, 0, 0, 4, 0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 0, 57, 0, 58, 0, 0, 0, 59, 0, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 0, 57, 0, 58, 0, 0, 0, 59, 0, 0, 1, 0, 0, 0, 2, 0, 0, 3, 0, 0, 0, 4, 0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 53, 54, 55, 56, 0, 57, 0, 58, 0, 0, 0, 59, 0, 0, 1, 0, 0, 0, 2, 0, 0, 3, 0, 0, 0, 4, 0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52],
    "bytes": 290683,
    "sha256": "743fd9500b45952befbcb622f53e16334efd368df6f211e807702c7553dfee01"
+  }
+ },
+ "sonic_boom": {
+  "kind": "sheet",
+  "src": "glitch-overlays/sonic_boom.fla",
+  "fla": "752c11042a17ef4b49f3b10a44f92f861b2ceb7d",
+  "fps": 30,
+  "frames": 30,
+  "stage": [500, 500],
+  "box": [-301, -301, 1102, 1102],
+  "states": {
+   "empty": {
+    "from": 0,
+    "frames": 15,
+    "loop": true
+   },
+   "attack": {
+    "from": 15,
+    "frames": 15,
+    "loop": true
+   }
+  },
+  "file": "sonic_boom@0.5x.webp",
+  "scale": 0.5,
+  "cell": [551, 551],
+  "cols": 7,
+  "order": [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 0],
+  "bytes": 761424,
+  "sha256": "10ada1c4e7b4acb373fbcb4489fe3ebcbfa8bf616b7049113e7c9a752ad7b189",
+  "vector": {
+   "file": "sonic_boom.frames.json",
+   "frames": 13,
+   "order": [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 0],
+   "bytes": 16827,
+   "sha256": "a7a1ec3587f803b25264ba36042c131d473fdae6322d793821c14a9b74fca82f"
   }
  },
  "subway_window": {

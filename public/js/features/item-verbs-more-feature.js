@@ -40,7 +40,7 @@
 
 import { displayTopOf } from '../overlay-art.js?v=8e144d04';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=8558eaae';
-import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=6a011ead';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=03407362';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
@@ -51,7 +51,16 @@ import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_C
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=50d0b3a0';
 import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=cb269c97';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
-import { sourceFromUrl, frameTexture } from '../textures.js?v=fd83a729';
+import { sourceFromUrl, frameTexture, isLoaded, onLoaded } from '../textures.js?v=fd83a729';
+import {
+  LETTER_BLOCK_CLASS,
+  LETTER_BLOCK_FRAME,
+  blockLetterFromTags,
+  groundSpinVerb,
+  letterBlockSheetUrl,
+  nextBlockLetter,
+  withBlockLetterTag,
+} from '../letter-block.js';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=76abded5';
 import { overlayOrStandIn } from '../overlay-stand-in.js?v=5c1acbed';
 import {
@@ -455,6 +464,93 @@ function chosenStackCount(engine, classTsid) {
 function groundElements(target) {
   const s = target?.state;
   return target?.classId === 'dropped_item' && s && !s.shared && !s.contents?.length && ELEMENT_CLASSES.includes(s.classTsid) ? s : null;
+}
+
+/* ---- W265 / I322 Public-street spinnable Letter Block (items/letter_block.js) ---- */
+
+const spinningBlocks = new Map(); // worldItemId -> { sprite, startedAt, baseScale }
+const blockTexCache = new Map();
+
+function groundLetterBlock(target) {
+  const s = target?.state;
+  return target?.classId === 'dropped_item' && s && s.classTsid === LETTER_BLOCK_CLASS ? s : null;
+}
+
+function letterBlockTexture(PIXI, letter) {
+  const url = letterBlockSheetUrl(letter);
+  if (blockTexCache.has(url)) return blockTexCache.get(url);
+  const src = sourceFromUrl(url);
+  if (!isLoaded(src)) return null;
+  const tex = frameTexture(src, new PIXI.Rectangle(0, 0, LETTER_BLOCK_FRAME.w, LETTER_BLOCK_FRAME.h));
+  blockTexCache.set(url, tex);
+  return tex;
+}
+
+function applyLetterBlockSprite(PIXI, sprite, letter) {
+  if (!PIXI || !sprite || sprite.destroyed) return;
+  sprite._letterBlockFace = letter;
+  const apply = (tex) => {
+    if (sprite.destroyed || sprite._letterBlockFace !== letter) return;
+    sprite.texture = tex;
+    sprite.anchor?.set?.(0.5, 1);
+    sprite.scale?.set?.(LETTER_BLOCK_FRAME.scale);
+  };
+  const tex = letterBlockTexture(PIXI, letter);
+  if (tex) {
+    apply(tex);
+  } else {
+    const src = sourceFromUrl(letterBlockSheetUrl(letter));
+    onLoaded(src, () => {
+      const ready = letterBlockTexture(PIXI, letter);
+      if (ready) apply(ready);
+    }, { owner: sprite });
+  }
+}
+
+/** Spin a dropped Letter Block on any street, cycling A -> B -> E -> M -> S -> T. */
+export function spinGroundLetterBlock(engine, target) {
+  const s = groundLetterBlock(target);
+  if (!s) return null;
+  const cur = blockLetterFromTags(s.tags);
+  const next = nextBlockLetter(cur);
+  const nextTags = withBlockLetterTag(s.tags, next);
+  s.tags = nextTags;
+  engine.setDroppedStackTags?.(s.id, nextTags);
+  const label = `Letter Block (${next})`;
+  s.label = label;
+  target.label = label;
+  target.subtitle = `Shows ${next} · click Spin to cycle A, B, E, M, S, T`;
+  if (target.sprite && !target.sprite.destroyed) {
+    applyLetterBlockSprite(engine.PIXI, target.sprite, next);
+    spinningBlocks.set(s.id, { sprite: target.sprite, startedAt: now(), baseScale: LETTER_BLOCK_FRAME.scale });
+  }
+  engine.playSound?.('CLICK_SUCCESS', { volume: 0.4 });
+  if (target.sprite) engine.floatText?.(target.sprite.x, target.sprite.y - 115, next, 0xffe066);
+  say(engine, `Letter Block spun to ${next}.`, true);
+  last = `letter_block:spin:${next}`;
+  publish(engine);
+  return next;
+}
+
+function tickSpinningBlocks(t) {
+  if (!spinningBlocks.size) return;
+  for (const [id, b] of [...spinningBlocks]) {
+    if (!b.sprite || b.sprite.destroyed) {
+      spinningBlocks.delete(id);
+      continue;
+    }
+    const p = (t - b.startedAt) / 320;
+    if (p >= 1) {
+      b.sprite.scale.x = b.baseScale;
+      b.sprite.scale.y = b.baseScale;
+      spinningBlocks.delete(id);
+    } else {
+      const squeeze = Math.max(0.08, Math.abs(Math.cos(p * Math.PI)));
+      const hop = Math.sin(p * Math.PI) * 0.08;
+      b.sprite.scale.x = b.baseScale * squeeze;
+      b.sprite.scale.y = b.baseScale * (1 + hop);
+    }
+  }
 }
 
 /** The ground menu's Disperse row, after Pick up (sort_on 53, as the pack's). */
@@ -1014,6 +1110,24 @@ export const itemVerbsMoreFeature = {
 
   onTick(dtMs, t, engine) {
     if (!engine?.started && engine?.started !== undefined) return;
+    if (engine.param?.('letterblockdemo') === '1' && !engine._letterBlockDemoDone && engine.player && engine.dropWorldStack) {
+      engine._letterBlockDemoDone = true;
+      ensureItem(LETTER_BLOCK_CLASS);
+      const letter = engine.param?.('letterblockface') || 'M';
+      engine.dropWorldStack(LETTER_BLOCK_CLASS, 1, engine.player.x + 115, engine.player.y, undefined, withBlockLetterTag([], letter));
+    }
+    if (engine.param?.('w265overlaydemo') === '1' && !engine._w265OverlayDemoDone && engine.player && engine.PIXI) {
+      engine._w265OverlayDemoDone = true;
+      const p = engine.player;
+      const layer = engine.fxLayer || engine.entityLayer;
+      if (layer) {
+        playOverlay(engine.PIXI, 'rainbow_goodjob', { layer, at: () => ({ x: p.x, y: p.y }), wh: 400, durationMs: 12000, holdMs: 2200, loop: false });
+        playOverlay(engine.PIXI, 'emo_bear_hug', { layer, at: () => ({ x: p.x - 190, y: p.y - 10 }), wh: 180, durationMs: 12000, holdMs: 650, loop: false });
+        playOverlay(engine.PIXI, 'firefly_jar_plus_one', { layer, at: () => ({ x: p.x + 85, y: p.y - 125 }), wh: 0, durationMs: 12000, holdMs: 360, loop: false });
+        playOverlay(engine.PIXI, 'blockmaker_brick', { layer, at: () => ({ x: p.x + 210, y: p.y - 10 }), wh: 0, durationMs: 12000, holdMs: 320, loop: false });
+      }
+    }
+    tickSpinningBlocks(t);
     tickPair(engine, t);
     tickTwelve(engine, t);
     tickJoys(engine, t, dtMs);
@@ -1041,13 +1155,35 @@ export const itemVerbsMoreFeature = {
     return null;
   },
 
-  /** #139: Disperse on an element stack lying on the ground (element_red.js 93-141, ok_states in_location). */
+  /** W265 / I322: dress a dropped letter_block on any street with its CC0 wooden face sprite. */
+  dressDroppedStack(spr, stack, engine) {
+    if (stack?.classTsid !== LETTER_BLOCK_CLASS) return null;
+    const letter = blockLetterFromTags(stack.tags);
+    applyLetterBlockSprite(engine?.PIXI, spr, letter);
+    return true;
+  },
+
+  /** W265 / I322: show the active face letter on a dropped letter_block's label. */
+  itemDisplayName(classTsid, _copy, _engine, tag) {
+    if (classTsid !== LETTER_BLOCK_CLASS) return null;
+    const letter = blockLetterFromTags(tag ? [tag] : []);
+    return { label: `Letter Block (${letter})`, kind: 'Letter Block' };
+  },
+
+  /** #139: Disperse on an element stack lying on the ground; W265: Spin on a dropped letter_block. */
   decorateVerbs(target, verbs) {
+    if (groundLetterBlock(target) && !verbs.some((v) => v.id === 'spin')) {
+      return [groundSpinVerb(), ...verbs];
+    }
     if (!groundElements(target) || verbs.some((v) => v.id === 'disperse')) return null;
     return [...verbs, groundDisperseVerb()];
   },
 
   runVerbOverride(target, verbId, engine) {
+    if (verbId === 'spin' && groundLetterBlock(target)) {
+      spinGroundLetterBlock(engine, target);
+      return true;
+    }
     if (verbId !== 'disperse' || !groundElements(target)) return null;
     disperseGroundElements(engine, target);
     return true;

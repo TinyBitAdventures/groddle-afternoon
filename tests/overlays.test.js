@@ -72,6 +72,8 @@ const G379_VECTOR = ['overlay_sparkle_powder'];
 const ART_NOV8_VECTOR = ['eyeballing', 'game_teleporter_overlay'];
 // G892: the 25 x 7 typing dots, drawn about 5 device px per stage px on a phone.
 const G892_VECTOR = ['typing_in_location_overlay'];
+// W265: newly wired Tiny Speck CC0 overlays with crisp vector frames.
+const W265_VECTOR = ['emo_bear_hug', 'firefly_jar_plus_one', 'sonic_boom', 'rook_familiar'];
 /** G448: the overlays.json rows that do. */
 const G448_ART = ['overlay_sneezing_powder', 'focusing_orb_laser_beam', 'shrine_laser_beam_1', 'shrine_laser_beam_2', 'shrine_laser_beam_3', 'smoke_puff', 'proto_puff', 'secret_location_marker', 'icon_giant_love', 'race_winner', 'grabemgood_winner', 'thegreathoghaul_winner', 'game_of_crowns_winner', 'focusing_orb_attack'];
 /** The sharpness audit's first batch (2026-11-02, tests/sharp-rook-hi-overlays.test.js): the rest of the sheets the game shows. */
@@ -117,7 +119,8 @@ describe('tools/overlays/build.mjs', () => {
     // shown). Lane art 2026-11-08 added 1.8 MB: the slather splatter, click_to_prime, eyeballing, the teleporter, the subway window.
     // G678 added 0.5 MB: the 27 one-frame letter indicators (about 18 KB each).
     // G892 added 0.24 MB: the nine skill-package words other players see in a bubble (16-64 KB each).
-    assert.ok(total < 18_950_000, `${total} bytes in all`);
+    // W265 added ~4.2 MB: rainbow_goodjob, emo_bear_hug, firefly_jar_plus_one, rook_fly_up, sonic_boom, rook_familiar, and 5 machine pop-outs.
+    assert.ok(total < 24_000_000, `${total} bytes in all`);
   });
 
   it('is not one of the overlay-art keys (two manifests, no overlap)', () => {
@@ -327,7 +330,7 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
     // 0.82 MB as built (about 100 KB gzipped), under the 1.3 MB sheet.
     assert.ok(readFileSync(vfile).length < 1_000_000);
     // G446: every 400 px rainbow (and the charades arc); G448: the other FLA overlays the audit found soft.
-    for (const [key, m] of Object.entries(manifest)) assert.equal(Boolean(m.vector), /^rainbow_|^charades_gameover$/.test(key) || G448_MORE.includes(key) || G397_VECTOR.includes(key) || SHARP1_MORE.includes(key) || SHARP2_VECTOR.includes(key) || G379_VECTOR.includes(key) || ART_NOV8_VECTOR.includes(key) || G892_VECTOR.includes(key), key);
+    for (const [key, m] of Object.entries(manifest)) assert.equal(Boolean(m.vector), /^rainbow_|^charades_gameover$/.test(key) || G448_MORE.includes(key) || G397_VECTOR.includes(key) || SHARP1_MORE.includes(key) || SHARP2_VECTOR.includes(key) || G379_VECTOR.includes(key) || ART_NOV8_VECTOR.includes(key) || G892_VECTOR.includes(key) || W265_VECTOR.includes(key), key);
   });
 
   it('vectorDensity: the sheet on a 1x screen, the SVG frames from 1.5 device px per stage px, capped', async () => {

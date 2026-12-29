@@ -126,6 +126,8 @@ const PEOPLE_TEXT = Object.freeze({
 const STYLE = `
 .buddies-panel .sw-row .buddy-what { cursor: pointer; }
 .buddies-panel .sw-row[data-online="false"] .buddy-av { opacity: 0.55; }
+.buddies-panel .sw-row[data-afk="true"] .social-dot { background: var(--warn, #d89b2b); }
+.buddies-panel .sw-chip.is-afk { background: rgba(216, 155, 43, 0.2); color: #8c5a00; }
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -349,10 +351,10 @@ function createSession(engine, client) {
     ].filter(Boolean);
   }
 
-  /** The picture: the drawer's round head, the green dot when online (dimmed offline by CSS). */
-  function face(entry, on) {
+  /** The picture: the drawer's round head, the green dot when online (amber when AFK, dimmed offline by CSS). */
+  function face(entry, on, afk = false) {
     const av = faces.avatar({ id: entry.id, name: entry.name, face: buddyFaceUrl(entry.id) }, { className: 'buddy-av' });
-    if (on) av.append(el('span', { class: 'social-dot' }));
+    if (on) av.append(el('span', { class: afk ? 'social-dot is-afk' : 'social-dot', title: afk ? BUDDY_TEXT.afkTip : false }));
     return av;
   }
 
@@ -363,14 +365,16 @@ function createSession(engine, client) {
       : { class: 'buddy-what' };
   }
 
-  function rowAttrs(entry, on) {
-    return { 'data-buddy': String(entry.id), 'data-online': String(on), 'data-ctx': engine.openPlayerMenu ? 'player' : false, 'data-name': entry.name };
+  function rowAttrs(entry, on, afk = false) {
+    return { 'data-buddy': String(entry.id), 'data-online': String(on), 'data-afk': afk ? 'true' : false, 'data-ctx': engine.openPlayerMenu ? 'player' : false, 'data-name': entry.name };
   }
 
   /** A buddy: online, a full row (IM filled, Visit quiet); offline, one 42 px line (both quiet). */
   function buddyRow(b) {
-    const on = online.has(b.id);
-    const here = on && online.get(b.id)?.street && online.get(b.id).street === String(engine.streetTsid || '');
+    const p = online.get(b.id);
+    const on = Boolean(p);
+    const afk = Boolean(p?.afk);
+    const here = on && p.street && p.street === String(engine.streetTsid || '');
     const meta = on ? (here ? el('span', { class: 'sw-here' }, PEOPLE_TEXT.here) : where(b.id)) : null;
     const street = on ? destinationOf(b.id) : '';
     const items = () => [
@@ -386,7 +390,8 @@ function createSession(engine, client) {
       canVisit() ? rowBtn('Visit', 'visit', b, () => visit(b), { sec: true }) : null,
       moreFor(b, items),
     ];
-    return swRow({ pic: face(b, on), name: b.name, meta, actions, one: !on, attrs: rowAttrs(b, on), whatTag: engine.openPlayerMenu ? 'button' : 'div', whatAttrs: whoAttrs(b), metaAttrs: { 'data-buddy-where': '' } });
+    const chips = afk ? [swChip(BUDDY_TEXT.afk, 'afk', { class: 'sw-chip is-afk buddy-afk', title: BUDDY_TEXT.afkTip })] : [];
+    return swRow({ pic: face(b, on, afk), name: b.name, chips, meta, actions, one: !on, attrs: rowAttrs(b, on, afk), whatTag: engine.openPlayerMenu ? 'button' : 'div', whatAttrs: whoAttrs(b), metaAttrs: { 'data-buddy-where': '' } });
   }
 
   function addedRow(r) {
@@ -742,13 +747,14 @@ function createSession(engine, client) {
         .map((b) => {
           const p = online.get(b.id);
           const on = Boolean(p);
+          const afk = Boolean(p?.afk);
           const where = !on ? BUDDY_TEXT.offlineWhere : p.street && p.street === here && onStreet.has(Number(b.id)) ? `Here on ${streetLabel(engine, here)}` : `Online: ${buddyWhere(p, (t) => streetLabel(engine, t))}`;
           const actions = [
             ...(canIm ? [{ label: 'IM', run: () => engine.query?.('imOpen', b.id, b.name, engine) }] : []),
             ...(canVisit ? [{ label: 'Visit', run: () => engine.query?.('visitHome', b.id, b.name, engine) }] : []),
           ];
           // Report #178: the buddy's own look (the site's tile picture; the circle when there is none).
-          return { id: b.id, name: b.name, online: on, where, actions, face: buddyFaceUrl(b.id), pinned: b.pinned };
+          return { id: b.id, name: b.name, online: on, afk, where, actions, face: buddyFaceUrl(b.id), pinned: b.pinned };
         });
       const back = addedYouOnly(list);
       return {

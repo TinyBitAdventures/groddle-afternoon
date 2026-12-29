@@ -59,7 +59,7 @@ import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=c
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=6a011ead';
 import { playSheetOverlay } from '../overlay-art.js?v=8e144d04';
-import { showRainbow, rainbowSound } from '../overlays.js?v=8558eaae';
+import { OVERLAY_USES, playOverlay, showRainbow, rainbowSound } from '../overlays.js?v=8558eaae';
 import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=50d0b3a0';
 import {
   BEAR,
@@ -418,6 +418,20 @@ function createSession(engine, client) {
     } else {
       if (side.sound) engine.playSound?.(side.sound, { volume: 0.7 });
       showFx(side.overlay, side.text);
+      if (verbId === 'hug' && engine.PIXI && engine.player) {
+        const layer = engine.fxLayer || engine.entityLayer;
+        const use = OVERLAY_USES.emo_bear_hug;
+        if (layer && use) {
+          playOverlay(engine.PIXI, 'emo_bear_hug', {
+            layer,
+            at: () => ({ x: engine.player.x + use.dx, y: engine.player.y + use.dy }),
+            wh: use.wh,
+            durationMs: use.durationMs,
+            loop: false,
+            resolution: engine.resolution || 1,
+          });
+        }
+      }
       sayBoth(side.text);
       if (verbId === 'kiss' && from.id) engine.achievement?.(`been_kissed:${from.id}`, 1);
     }
