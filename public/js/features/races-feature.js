@@ -745,7 +745,7 @@ function spawnRaceEntities(engine) {
   if (course.finish) {
     // Tiny Speck's finish gate: the far post and the bar behind the racers, the near post in front
     // of them (the avatar's body is zIndex 50, game.js makePlayer).
-    const gate = drawFinishGate(PIXI, course.finish);
+    const gate = drawFinishGate(PIXI, course);
     finishSprite = gate.back;
     finishSprite.zIndex = 9;
     finishFront = gate.front;

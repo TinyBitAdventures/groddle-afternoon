@@ -998,24 +998,33 @@ export function tickComingPlatforms(view, now) {
 }
 
 /**
- * The finish gate (race_end_position) in Tiny Speck's own pieces: groddle1.swf
- * groddle_finishline_bar_back, _middle and _close (arbito1.swf's arbito_finishline_bar_* and
- * quest02.swf's copies are the same bytes), drawn at their stage size. Their names place them: the
- * far post behind the racers, the near post in front, the red and white bar from one post top to the
- * other. The race streets are lost, so the spacing is ours, read off the bar: its ends are 60 px apart
- * and its right end 20 px lower, so the posts stand 60 px apart and the near one 18 px lower (nearer).
+ * The finish gate (race_end_position) in Tiny Speck's own pieces: groddle1.swf groddle_finishline_bar_back, _middle and
+ * _close (arbito1.swf's arbito_finishline_bar_* and quest02.swf's copies are the same bytes): the far post behind the
+ * racers, the near post in front of them, the red and white bar between them at mid height. Players' whole-street pictures
+ * show two gates (measured from Lava Leap, Canyon Run and The Amazing Race; Space Race, Crystal Climb, Star Sprint and Time
+ * Warp): on the rock courses the far post is on the left and both are smaller than their stage; on the glass and Arbito
+ * courses the gate is mirrored and full size. dx, dy from the finish, which is midway between the two feet.
  */
-export const FINISH_GATE = Object.freeze({
-  scale: 0.5, // the decos' files are twice their stage size
-  back: Object.freeze({ name: 'groddle_finishline_bar_back', dx: -26, dy: -9 }),
-  bar: Object.freeze({ name: 'groddle_finishline_bar_middle', dx: -31, dy: -157 }),
-  close: Object.freeze({ name: 'groddle_finishline_bar_close', dx: 33, dy: 9 }),
+export const FINISH_GATES = Object.freeze({
+  rock: Object.freeze({
+    back: Object.freeze({ name: 'groddle_finishline_bar_back', dx: -31, dy: -13, scale: 0.356 }),
+    bar: Object.freeze({ name: 'groddle_finishline_bar_middle', dx: -31, dy: -76, scale: 0.5 }),
+    close: Object.freeze({ name: 'groddle_finishline_bar_close', dx: 31, dy: 13, scale: 0.391 }),
+  }),
+  arbito: Object.freeze({
+    back: Object.freeze({ name: 'groddle_finishline_bar_back', dx: 28, dy: -14, scale: 0.5 }),
+    bar: Object.freeze({ name: 'groddle_finishline_bar_middle', dx: 30, dy: -68, scale: 0.5, flip: true }),
+    close: Object.freeze({ name: 'groddle_finishline_bar_close', dx: -28, dy: 14, scale: 0.5 }),
+  }),
 });
+const ARBITO_THEMES = new Set(['space', 'star', 'warp', 'crystal']);
+/** Which gate a course has. */
+export const gateOf = (course) => FINISH_GATES[course?.gate] || FINISH_GATES[ARBITO_THEMES.has(course?.theme) ? 'arbito' : 'rock'];
 
 function gatePiece(PIXI, piece, finish, anchor) {
   const sprite = new PIXI.Sprite(textureFromUrl(`${DECO_DIR}${piece.name}.png`));
   sprite.anchor.set(...anchor);
-  sprite.scale.set(FINISH_GATE.scale);
+  sprite.scale.set(piece.flip ? -piece.scale : piece.scale, piece.scale);
   sprite.x = finish.x + piece.dx;
   sprite.y = finish.y + piece.dy;
   return sprite;
@@ -1025,11 +1034,13 @@ function gatePiece(PIXI, piece, finish, anchor) {
  * The gate's two halves: `back` (far post and bar) to draw under the racers, `front` (near post) over
  * them. Each is positioned in world space.
  */
-export function drawFinishGate(PIXI, finish) {
+export function drawFinishGate(PIXI, course) {
+  const { finish } = course;
+  const gate = gateOf(course);
   const back = new PIXI.Container();
-  back.addChild(gatePiece(PIXI, FINISH_GATE.back, finish, [0.5, 1]));
-  back.addChild(gatePiece(PIXI, FINISH_GATE.bar, finish, [0, 0]));
-  const front = gatePiece(PIXI, FINISH_GATE.close, finish, [0.5, 1]);
+  back.addChild(gatePiece(PIXI, gate.back, finish, [0.5, 1]));
+  back.addChild(gatePiece(PIXI, gate.bar, finish, [0, 0]));
+  const front = gatePiece(PIXI, gate.close, finish, [0.5, 1]);
   return { back, front };
 }
 

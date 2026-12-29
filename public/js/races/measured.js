@@ -4,6 +4,7 @@
  *
  *   {
  *     id, layout, gravity (1: Glitch's own 1190 px/s2 and its 142 px jump; .6 floaty), speed, rivalPace, source, theme (its loading card colours, race-render.js RACE_THEME_LOADING),
+ *     gate: 'rock' | 'arbito'                the finish posts it has (race-render.js FINISH_GATES; by its theme when left out)
  *     lines:   { name: [[x, y], ..] }        walk lines, left to right; a line may slope
  *     moving:  { name: { axis, amp, speed, phase, art: 'deco id' } }   a line that moves, and the piece that moves with it
  *     comes:   { name: { anim, from, to } }  a line that is there only while its animated piece shows (frames of its own loop)
@@ -44,6 +45,7 @@ export function measuredCourse(def) {
     width,
     height,
     theme: def.theme,
+    gate: def.gate,
     rivalPace: def.rivalPace ?? 0.72,
     source: def.source,
     ...(def.floor ? { floor: def.floor } : { floor: { y: height, kind: 'ground' } }),
