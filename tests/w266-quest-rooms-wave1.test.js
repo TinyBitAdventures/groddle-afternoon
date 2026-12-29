@@ -45,16 +45,16 @@ describe('W266 Wave 1: Color Unblocking 14x11 felt grid', () => {
 });
 
 describe('W266 Wave 1: Operation Grow 4-stalk tunnel puzzle', () => {
-  it('matches Operation Grow BEFORE/AFTER snaps: 3 blue + 1 green stalk, carved diagram [2,1,1,2], retractable pillar', () => {
-    assert.equal(og.PATCHES, 4);
-    assert.deepEqual([...og.STALK_KINDS], ['blue', 'blue', 'blue', 'green']);
-    assert.deepEqual([...og.START_HEIGHTS], [0, 2, 0, 0]);
-    assert.deepEqual([...og.TARGET_HEIGHTS], [2, 1, 1, 2]);
-    assert.ok(og.growBarriers(false).some((b) => b.id === 'og_pillar'));
-    assert.ok(!og.growBarriers(true).some((b) => b.id === 'og_pillar'));
+  // Room pieces 2026-12-29: measured again from the AFTER and BEFORE pictures (mackenzie): the carving is 4, 2, 2 and 3
+  // segments, the dark room's stalks 1, 3, 1 and 1 (tests/quest-room-operation-grow.test.js has the rest).
+  it('matches Operation Grow BEFORE/AFTER pictures: 3 blue + 1 green stalk, carved diagram [4,2,2,3], retractable trunk', () => {
     const sceneSrc = readFileSync(join(root, 'public/js/operation-grow-scene.js'), 'utf8');
-    assert.match(sceneSrc, /drawCarved/);
-    assert.match(sceneSrc, /root\.pillar = pillar/);
+    assert.equal((sceneSrc.match(/colour: 'blue'/g) || []).length, 3);
+    assert.equal((sceneSrc.match(/colour: 'green'/g) || []).length, 1);
+    assert.deepEqual([...og.START_HEIGHTS, og.GREEN.start], [1, 3, 1, 1]);
+    assert.deepEqual([...og.TARGET_HEIGHTS, og.GREEN.grown], [4, 2, 2, 3]);
+    assert.ok(og.growBarriers(false).some((b) => b.id === 'og_trunk'));
+    assert.ok(!og.growBarriers(true).some((b) => b.id === 'og_trunk'));
   });
 });
 

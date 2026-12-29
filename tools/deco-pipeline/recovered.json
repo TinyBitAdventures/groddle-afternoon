@@ -2183,6 +2183,26 @@
    ],
    "png_sha": "9e39f7c695f1242d"
   },
+  "door_asset_bottletree_interior_side": {
+   "swf": "bundle:firebog.swf#door_asset_bottletree_interior_side",
+   "swf_sha": "9893f2eebb1af36f",
+   "stage": [
+    121.3,
+    186.05
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Operation: Grow (the narrow door by the EXIT)",
+   "png": [
+    243,
+    373
+   ],
+   "png_sha": "6eda091c4f04086d"
+  },
   "door_asset_caveentrance": {
    "swf": "bundle:zutto1.swf#door_asset_caveentrance",
    "swf_sha": "910abb7875b6e9f8",

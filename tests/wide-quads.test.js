@@ -58,13 +58,13 @@ describe('wide quads (the bottom-right flicker on Switchback)', () => {
     assert.ok(calls.every((c, i) => (i % 2 ? c[0] === 'fill' && c[1] === 0x5c9a2a : c[0] === 'rect' && c[2] === 10 && c[4] === 4)));
   });
 
-  it('draws the long thin strips of the yard and Operation Grow in pieces', () => {
-    for (const rel of ['public/js/rube-yard-scene.js', 'public/js/operation-grow-scene.js']) {
+  // Operation Grow left this list on 2026-12-29: its room is measured from Tiny Speck's pieces now and its scene draws no strips.
+  it('draws the long thin strips of the yard in pieces', () => {
+    for (const rel of ['public/js/rube-yard-scene.js']) {
       const src = read(rel);
       assert.ok(!/\.rect\(-200, /.test(src), `${rel}: no street-wide plain rect`);
       assert.match(src, /import \{ wideRect \} from '\.\/wide-quads\.js/);
     }
     assert.equal((read('public/js/rube-yard-scene.js').match(/wideRect\(g, -200, /g) || []).length, 7);
-    assert.equal((read('public/js/operation-grow-scene.js').match(/wideRect\(slab, -200, /g) || []).length, 3);
   });
 });

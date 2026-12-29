@@ -1,163 +1,85 @@
 /**
- * Operation: Grow (quests/where_the_blue_grew.js).
+ * Operation: Grow (quests/where_the_blue_grew.js, template LIFI8QG9A093USI).
  *
- * W266 rebuild from eleven-snaps/Quest Locations/mackenzie/Operation Grow BEFORE_mackenzie.png
- * and Operation Grow AFTER_mackenzie.png:
- * - Four stalks on the bog surface: 3 glowing blue stalks (with 3 hanging teal pots below
- *   them in the root tunnel) and 1 glowing green stalk on the right standing directly over a
- *   solid wooden trunk pillar blocking the tunnel to the EXIT door.
- * - Carved wall diagram on the lower-left underground wall shows the exact solution heights:
- *   [tall (curve right), medium, medium, tall (curve left)] = [2, 1, 1, 2].
- * - Starts in deep gloom with heights [0, 2, 0, 0] (short, tall, short, short) and the
- *   tunnel blocked by the trunk pillar. Matching [2, 1, 1, 2] lifts the darkness to reveal
- *   the dusky Firebog sky and retracts the trunk pillar, opening the tunnel to EXIT.
+ * The street file was never released. Players' pictures of it were kept (reference only), and every piece in them is
+ * Tiny Speck's own CC0 art, so the room stands in the pictures' px, 2600 x 1500, with each piece where they have it
+ * (operation-grow-art.js, js/operation-grow-scene.js). What they show of the puzzle:
+ *
+ *  - You are down in the tunnel, never up on the field: the quest starts you at -957, -138, which is in front of the
+ *    carving on the left wall, and every Snap has its player on the tunnel floor.
+ *  - Three pots hang through the tunnel's ceiling, one under each blue stalk, a shadow on the floor under each. A jump
+ *    reaches them, and two Snaps have a pot pushed 33 px up into the ceiling. Each has its own stalk over it.
+ *  - Stalks grow a segment at a time, one to at least five, and each leans its own way as it grows. They start at 1, 3
+ *    and 1. The green one stands on the great trunk that shuts the tunnel, has no pot, and starts at 1.
+ *  - The carving has them at 4, 2, 2 and 3 ("Look at the side walls", said players who asked). Then the dark goes, the
+ *    trunk is gone and the green stalk is 3 tall. A later Snap of the lit room has the stalks at 3, 5 and 3: the pots
+ *    still work and the room stays lit.
+ *
+ * Ours, for want of a source (the script that ran the pots is not in what Tiny Speck released): that a stalk of five goes
+ * back to one, that the green one follows the other three, how the trunk goes (up into the ceiling), that each stalk set
+ * right thins the dark a little, and the walk lines between the places players stand on in the pictures.
  */
 
-import { JUMP_GAP, JUMP_RISE } from './puzzle-kit.js?v=65ac0bb5';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { buildGrowBackground, makeStalk } from '../operation-grow-scene.js?v=e837fecf';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
+import { buildGrowView, showStalk } from '../operation-grow-scene.js?v=e837fecf';
 
-export const W = 2500;
-export const H = 960;
-/** The surface field. */
-export const FLOOR = 590;
-/** The root tunnel under it: ceiling (the slab's underside) and floor. */
-export const CEILING = 650;
-export const TUNNEL = 880;
-export const TUNNEL_X1 = 220;
-export const TUNNEL_X2 = 2360;
+export const W = 2600;
+export const H = 1500;
+/** source: where_the_blue_grew.js onStarted, questInstanceLocation(..., 5*60): "Are you stuck?" after 5 minutes. */
 export const EXIT_PROMPT_MS = 5 * 60 * 1000;
-/** Four stalks matching Operation Grow BEFORE/AFTER_mackenzie.png (3 blue + 1 green). */
-export const PATCHES = 4;
-export const STALK_KINDS = Object.freeze(['blue', 'blue', 'blue', 'green']);
-export const HEIGHT_LABELS = Object.freeze(['Short', 'Medium', 'Tall']);
-export const PATCH_X0 = 760;
-export const PATCH_DX = 280;
-/** Initial stalk heights matching Operation Grow BEFORE_mackenzie.png: [short, tall, short, short]. */
-export const START_HEIGHTS = Object.freeze([0, 2, 0, 0]);
-/** Target heights carved into the lower-left wall diagram and Operation Grow AFTER_mackenzie.png. */
-export const TARGET_HEIGHTS = Object.freeze([2, 1, 1, 2]);
-export const SPAWN = { x: 460, y: FLOOR };
-/** Ladder down into the root tunnel on the left side. */
-export const LADDER = Object.freeze({ x: 320, top: FLOOR - 24, bottom: TUNNEL });
-export const HUT_X = 2080;
-export const HINT = { x: 2310, y: FLOOR };
-export const EXIT = { x: 2310, y: TUNNEL };
-/** Exact shortest tend sequence from START_HEIGHTS [0,2,0,0] to TARGET_HEIGHTS [2,1,1,2]. */
-export const HINT_PATCHES = Object.freeze([0, 0, 1, 1, 2, 3, 3]);
-export const HINT_TEXT = 'Look at the carved stalks on the lower-left tunnel wall: '
-  + 'make the four bog stalks Tall, Medium, Medium, Tall, and the root pillar below the green stalk will clear the way to EXIT. '
-  + 'Mab';
+/** Where feet stand: under the pots (cleops' picture), and past the trunk (two Snaps). */
+export const FLOOR = 1370;
+export const FAR_FLOOR = 1407;
+export const WALK = Object.freeze([[0, FLOOR], [1350, FLOOR], [1480, FAR_FLOOR], [2140, FAR_FLOOR], [2250, 1390], [W, 1390]]);
+/** source: questInstanceLocation(pc, 'operation_grow', -957, -138): 957 left of the middle, 138 up. */
+export const SPAWN = Object.freeze({ x: 343, y: FLOOR });
+export const EXIT = Object.freeze({ x: 2255, y: 1390 });
+/** The word EXIT on the wall: its middle, in the pictures 2315 to 2377 across, 1262 to 1287 down. */
+export const EXIT_WORD = Object.freeze({ x: 2346, y: 1275 });
+/** The trunk's near side: as far as you get until it is gone. */
+export const TRUNK = Object.freeze({ x: 1500, top: 1050 });
+/** The pots: the middle of each, the rim you knock with your head, and how far a knock sends it up. */
+export const POTS = Object.freeze([780, 1038, 1301].map((x) => Object.freeze({ x, rim: 1165 })));
+export const POT_RISE = 33;
+const POT_REACH = 58;
+const POT_UP_MS = 550;
+/** Feet this far off the floor and a head is in the rim: Glitch's jump rises 142. */
+export const KNOCK_RISE = 92;
 
-export const patchX = (i) => PATCH_X0 + i * PATCH_DX;
-export const PATCH_XS = Object.freeze(Array.from({ length: PATCHES }, (_, i) => patchX(i)));
-/** Tunnel pillar stands directly below stalk 3 (the green stalk). */
-export const PILLAR_X = patchX(3);
-
-/** Tend stalk i: cycles its height Short (0) -> Medium (1) -> Tall (2) -> Short (0). */
-export function tend(state, i) {
-  const next = [...state];
-  if (i >= 0 && i < next.length) next[i] = (Number(next[i] || 0) + 1) % 3;
-  return next;
-}
+export const HEIGHTS = 5;
+export const START_HEIGHTS = Object.freeze([1, 3, 1]);
+/** The carving on the left wall. */
+export const TARGET_HEIGHTS = Object.freeze([4, 2, 2]);
+export const GREEN = Object.freeze({ start: 1, grown: 3 });
+/** How far out the view stands (js/location-view.js computerStage): the tallest stalk and the tunnel floor in one view. */
+export const FIT_VIEW_H = 940;
 
 export const startState = () => [...START_HEIGHTS];
-export const solved = (state) => Array.isArray(state) && state.length === PATCHES && state.every((v, i) => v === TARGET_HEIGHTS[i]);
-export const bloomFraction = (state) => {
-  if (!Array.isArray(state) || !state.length) return 0;
-  let match = 0;
-  for (let i = 0; i < PATCHES; i++) if (state[i] === TARGET_HEIGHTS[i]) match += 1;
-  return match / PATCHES;
-};
-
-/** Fewest tends from `state` to TARGET_HEIGHTS. */
-export function fewestTends(state = startState()) {
-  const picks = [];
-  for (let i = 0; i < PATCHES; i++) {
-    const diff = (TARGET_HEIGHTS[i] - (Number(state[i] || 0) % 3) + 3) % 3;
-    for (let k = 0; k < diff; k++) picks.push(i);
-  }
-  return picks;
+/** Pot i knocked: its stalk is a segment taller, and after the last is one segment again. */
+export function knock(state, i) {
+  return state.map((v, k) => (k === i ? (v % HEIGHTS) + 1 : v));
+}
+export const matched = (state) => (state || []).filter((v, i) => v === TARGET_HEIGHTS[i]).length;
+export const solved = (state) => matched(state) === TARGET_HEIGHTS.length;
+/** The fewest knocks from `state` to the carving. */
+export function fewestKnocks(state = startState()) {
+  return state.flatMap((v, i) => Array((TARGET_HEIGHTS[i] - v + HEIGHTS) % HEIGHTS).fill(i));
 }
 
-export function growPlatforms() {
-  return [
-    { id: 'og_floor', x1: 0, y1: FLOOR, x2: W, y2: FLOOR, style: 'invisible' },
-    { id: 'og_tunnel', x1: TUNNEL_X1, y1: TUNNEL, x2: TUNNEL_X2, y2: TUNNEL, style: 'invisible' },
-  ];
+/** The floor under x. */
+export function floorAt(x) {
+  const k = Math.max(1, WALK.findIndex(([wx]) => x <= wx));
+  const [[x1, y1], [x2, y2]] = [WALK[k - 1], WALK[k]];
+  return y1 + ((x - x1) / (x2 - x1)) * (y2 - y1);
 }
+export const growPlatforms = () => WALK.slice(1).map(([x2, y2], i) => ({ id: `og_floor_${i}`, x1: WALK[i][0], y1: WALK[i][1], x2, y2, style: 'invisible' }));
+const TRUNK_WALL = Object.freeze({ id: 'og_trunk', x: TRUNK.x, y: TRUNK.top, h: H - TRUNK.top, pc_perm: null });
+export const growBarriers = (isSolved = false) => (isSolved ? [] : [{ ...TRUNK_WALL }]);
 
-export function growWalls() {
-  return [{ x: LADDER.x, yTop: LADDER.top, yBot: LADDER.bottom }];
-}
-
-/** Tunnel end walls plus the blocking trunk pillar under stalk 4 while unsolved. */
-export function growBarriers(isSolved = false) {
-  const list = [
-    { id: 'og_tunnel_l', x: TUNNEL_X1, y: CEILING, h: TUNNEL - CEILING, pc_perm: null },
-    { id: 'og_tunnel_r', x: TUNNEL_X2, y: CEILING, h: TUNNEL - CEILING, pc_perm: null },
-  ];
-  if (!isSolved) {
-    list.push({ id: 'og_pillar', x: PILLAR_X - 46, y: CEILING, h: TUNNEL - CEILING, pc_perm: null });
-  }
-  return list;
-}
-
-function syncBarriers(ctx, isSolved) {
-  const list = ctx.engine?.barriers;
-  if (!Array.isArray(list)) return;
-  const keep = list.filter((b) => b.id !== 'og_pillar');
-  list.length = 0;
-  list.push(...keep);
-  if (!isSolved) list.push({ id: 'og_pillar', x: PILLAR_X - 46, y: CEILING, h: TUNNEL - CEILING, pc_perm: null });
-}
-
-/** Mab's sign by the big hut showing the four target heights. */
-function drawHint(PIXI, kit) {
-  const c = new PIXI.Container();
-  const post = new PIXI.Graphics();
-  post.rect(-5, -70, 10, 70).fill(0x5a3d22);
-  c.addChild(post);
-  c.addChild(kit.deco(PIXI, 'firebog_sign_blank_plank', 0, -56, { scale: 0.4 }));
-  const bars = new PIXI.Graphics();
-  for (let i = 0; i < PATCHES; i++) {
-    const h = TARGET_HEIGHTS[i] === 2 ? 24 : 13;
-    const col = i === 3 ? 0x67d89c : 0x62e5f5;
-    bars.roundRect(-36 + i * 22, -76 - h, 8, h, 3).fill(col);
-  }
-  c.addChild(bars);
-  const mab = new PIXI.Sprite(textureFromUrl('assets/sprites/icons/icon_mab@3x.webp'));
-  anchorBottomCentre(mab, 'held');
-  mab.scale.set(0.42);
-  mab.x = -60;
-  mab.y = -112;
-  c.addChild(mab);
-  c.x = HINT.x;
-  c.y = HINT.y;
-  return c;
-}
-
-function stalkLabel(i, level) {
-  const color = STALK_KINDS[i] === 'green' ? 'Green' : 'Blue';
-  return `${color} Stalk ${i + 1} (${HEIGHT_LABELS[level] || 'Short'})`;
-}
-
-function makePatch(ctx, i) {
-  const { PIXI, kit } = ctx;
-  const stalk = makeStalk(PIXI, kit, i, { kind: STALK_KINDS[i] });
-  const c = stalk.container;
-  c.x = patchX(i);
-  c.y = FLOOR;
-  const target = ctx.register({
-    classId: 'bog_patch',
-    label: stalkLabel(i, START_HEIGHTS[i]),
-    subtitle: 'Tend to adjust height',
-    sprite: c,
-    ogPatch: i,
-  });
-  return { i, target, stalk, shown: START_HEIGHTS[i] };
+/** The pot a head is in, for feet at (x, y); -1 for none. */
+export function potAt(x, y) {
+  if (floorAt(x) - y < KNOCK_RISE) return -1;
+  return POTS.findIndex((p) => Math.abs(p.x - x) <= POT_REACH);
 }
 
 export const room = {
@@ -166,159 +88,102 @@ export const room = {
   kicker: 'Brighten the bog fields',
   icon: 'assets/sprites/icons/icon_mab@3x.webp',
   theme: 'dark',
+  clientJump: true,
   hubName: 'The forgotten bog fields',
   durationMs: 0,
   exitPromptMs: EXIT_PROMPT_MS,
   leaveText: 'Leave the bog fields still gloomy? The quest will fail.',
-  travelText: 'Match the four stalks to the carved tunnel diagram, then walk through the tunnel to EXIT.',
+  travelText: 'Mab must have left a hint somewhere.',
 
   build(ctx) {
-    const { PIXI, kit } = ctx;
-    ctx.data.state = startState();
-    const root = buildGrowBackground(PIXI, kit, {
-      W, H, FLOOR, CEILING, TUNNEL, TUNNEL_X1, TUNNEL_X2, LADDER, EXIT, HUT_X, HINT, PATCH_XS,
-    });
-    ctx.data.exitBeam = root.exitBeam;
-    ctx.data.pots = root.pots;
-    ctx.data.pillar = root.pillar;
-    // Deep gloom sky cover matching Operation Grow BEFORE_mackenzie.png; lifts completely when solved!
-    const gloom = new PIXI.Graphics();
-    gloom.rect(-200, -200, W + 400, FLOOR + 210).fill(0x060708);
-    gloom.alpha = 0.88;
-    gloom.zIndex = 4;
-    root.addChild(gloom);
-    ctx.data.gloom = gloom;
-    ctx.data.fireflies = [];
-    const flies = root.layer(1, 5);
-    for (let i = 0; i < 18; i++) {
-      const f = kit.glow(PIXI, 560 + i * 105 + (i % 3) * 23, FLOOR - 90 - ((i * 37) % 150), 0x9ff6ff, 5);
-      f.alpha = 0;
-      flies.addChild(f);
-      ctx.data.fireflies.push(f);
-    }
-    return {
-      label: 'Operation: Grow',
-      width: W,
-      height: H,
-      background: root,
-      platforms: growPlatforms(),
-      walls: growWalls(),
-      barriers: growBarriers(false),
-      spawn: SPAWN,
-    };
+    const { view, parts } = buildGrowView(ctx.engine);
+    view.fitViewH = FIT_VIEW_H;
+    Object.assign(ctx.data, { view, parts, state: startState(), green: GREEN.start, shown: [...START_HEIGHTS, GREEN.start], phase: 'play', up: [0, 0, 0], lift: [0, 0, 0], knocks: [], trunk: 0, dark: 1, armed: true });
+    parts.stalks.forEach((s, i) => showStalk(s, ctx.data.shown[i]));
+    return { label: 'Operation: Grow', width: W, height: H, background: view, platforms: growPlatforms(), barriers: growBarriers(false), spawn: { ...SPAWN } };
   },
 
   enter(ctx) {
-    ctx.data.patches = Array.from({ length: PATCHES }, (_, i) => makePatch(ctx, i));
-    ctx.add(drawHint(ctx.PIXI, ctx.kit), 12);
-    const hint = new ctx.PIXI.Graphics();
-    hint.rect(-70, -150, 140, 150).fill({ color: 0xffffff, alpha: 0.001 });
-    hint.x = HINT.x;
-    hint.y = HINT.y;
-    ctx.data.hint = ctx.register({ classId: 'mab_hint', label: "Mab's Note", subtitle: 'Read it', sprite: hint });
-    const exitHit = new ctx.PIXI.Graphics();
-    exitHit.rect(-60, -180, 120, 180).fill({ color: 0xffffff, alpha: 0.001 });
-    exitHit.x = EXIT.x;
-    exitHit.y = EXIT.y;
-    ctx.data.exit = ctx.register({ classId: 'bog_way_back', label: 'Exit', subtitle: 'Complete the journey', sprite: exitHit });
-    ctx.data.tends = [];
-    ctx.data.phase = 'play';
-    ctx.data.pillarLift = 0;
-    const qs = String(ctx.engine.param?.('growstate') || '');
-    if (/^[012]{4}$/.test(qs)) {
-      ctx.data.state = [...qs].map((ch) => Number(ch));
-      if (solved(ctx.data.state)) {
-        ctx.data.phase = 'solved';
-        ctx.data.pillarLift = 1;
-        syncBarriers(ctx, true);
-      }
-      for (const p of ctx.data.patches) {
-        p.shown = ctx.data.state[p.i];
-        p.target.label = stalkLabel(p.i, ctx.data.state[p.i]);
-      }
+    const { PIXI } = ctx;
+    const hit = new PIXI.Graphics().rect(-46, -190, 92, 190).fill({ color: 0xffffff, alpha: 0.001 });
+    hit.position.set(EXIT.x, EXIT.y);
+    ctx.data.exit = ctx.register({ classId: 'bog_way_back', label: 'Exit', subtitle: 'Complete the journey', sprite: hit });
+    // The word painted on the wall right of the door, as the pictures have it (no piece carries it).
+    ctx.data.view?.addChild?.(ctx.kit.label(ctx.PIXI, 'EXIT', EXIT_WORD.x, EXIT_WORD.y, { size: 33, weight: '800', fill: 0x3d3d3d }));
+    // QA: &growstate=422 sets the three stalks, &growx=900 stands there.
+    const want = String(ctx.engine.param?.('growstate') || '');
+    if (/^[1-5]{3}$/.test(want)) {
+      ctx.data.state = [...want].map(Number);
+      if (solved(ctx.data.state)) open(ctx);
     }
-    const qx = Number(ctx.engine.param?.('growx'));
-    const tunnel = ctx.engine.param?.('growtier') === 'tunnel';
-    if (qx > 0) {
-      const x = tunnel ? Math.max(TUNNEL_X1 + 30, Math.min(TUNNEL_X2 - 30, qx)) : Math.min(W - 40, qx);
-      setTimeout(() => ctx.place(x, tunnel ? TUNNEL : FLOOR), 400);
-    }
+    const x = Number(ctx.engine.param?.('growx'));
+    if (x > 0) setTimeout(() => ctx.place(Math.min(W - 40, x), floorAt(Math.min(W - 40, x))), 400);
   },
 
   tick(ctx, dtMs = 16) {
-    const frac = bloomFraction(ctx.data.state || []);
-    const isSolved = ctx.data.phase === 'solved';
-    const k = Math.min(1, (dtMs || 16) / 180);
-    if (ctx.data.gloom && !ctx.data.gloom.destroyed) {
-      const want = isSolved ? 0 : 0.88 - frac * 0.22;
-      ctx.data.gloom.alpha += (want - ctx.data.gloom.alpha) * k;
+    const d = ctx.data;
+    const p = ctx.player;
+    if (!p || !d.parts || d.parts.dark[0]?.destroyed) return;
+    const dt = Math.min(100, dtMs || 16);
+    // One pot a jump: the next waits for your feet to be down.
+    const over = floorAt(p.x) - p.y;
+    if (over < 24) d.armed = true;
+    const pot = d.armed ? potAt(p.x, p.y) : -1;
+    if (pot >= 0 && d.up[pot] <= 0) {
+      d.armed = false;
+      knockPot(ctx, pot);
     }
-    const t = Date.now() / 1000;
-    for (const f of ctx.data.fireflies || []) {
-      if (f.destroyed) continue;
-      f.alpha += ((isSolved ? 0.9 : frac * 0.35) - f.alpha) * k;
-      f.y += Math.sin(t * 1.3 + f.x / 90) * 0.25;
+    const to = (v, want, ms) => (v < want ? Math.min(want, v + dt / ms) : Math.max(want, v - dt / ms));
+    d.parts.pots.forEach((pieces, i) => {
+      d.up[i] = Math.max(0, d.up[i] - dt);
+      const lift = to(d.lift[i], d.up[i] > 0 ? 1 : 0, d.up[i] > 0 ? 70 : 260);
+      if (lift === d.lift[i]) return;
+      d.lift[i] = lift;
+      for (const q of pieces) q.spr.y = q.y - lift * POT_RISE;
+    });
+    [...d.state, d.green].forEach((want, i) => {
+      const next = to(d.shown[i], want, want < d.shown[i] ? 90 : 260);
+      if (next === d.shown[i]) return;
+      d.shown[i] = next;
+      showStalk(d.parts.stalks[i], next);
+    });
+    const open_ = d.phase === 'solved';
+    const trunk = to(d.trunk, open_ ? 1 : 0, 1100);
+    if (trunk !== d.trunk) {
+      d.trunk = trunk;
+      for (const q of d.parts.pillar) {
+        q.spr.y = q.y - trunk * trunk * 120;
+        q.spr.alpha = 1 - trunk;
+        q.spr.visible = trunk < 1;
+      }
     }
-    if (ctx.data.exitBeam && !ctx.data.exitBeam.destroyed) {
-      ctx.data.exitBeam.alpha += ((isSolved ? 0.78 : 0.1) - ctx.data.exitBeam.alpha) * k;
-    }
-    if (ctx.data.pillar && !ctx.data.pillar.destroyed) {
-      const wantLift = isSolved ? 1 : 0;
-      ctx.data.pillarLift = (ctx.data.pillarLift || 0) + (wantLift - (ctx.data.pillarLift || 0)) * Math.min(1, k * 0.9);
-      ctx.data.pillar.alpha = Math.max(0, 1 - ctx.data.pillarLift);
-      ctx.data.pillar.scale.y = Math.max(0.02, 1 - ctx.data.pillarLift);
-      ctx.data.pillar.visible = ctx.data.pillar.alpha > 0.02;
-    }
-    for (const p of ctx.data.patches || []) {
-      const want = Number(ctx.data.state[p.i] || 0);
-      p.shown += (want - p.shown) * Math.min(1, k * 1.6);
-      p.stalk.setHeight(p.shown, t);
-      const pot = ctx.data.pots?.[p.i];
-      if (pot && !pot.sprite.destroyed) pot.setBloom(isSolved ? 1 : 0.4 + want * 0.25, t);
+    // The one shade over the whole room.
+    const dark = to(d.dark, open_ ? 0 : 1 - matched(d.state) * 0.07, 1600);
+    if (dark !== d.dark) {
+      d.dark = dark;
+      for (const spr of d.parts.dark) {
+        spr.alpha = dark;
+        spr.visible = dark > 0;
+      }
     }
   },
 
   verbs(ctx, target) {
-    if (target.ogPatch != null) {
-      const locked = ctx.data.phase === 'solved';
-      const cur = ctx.data.state?.[target.ogPatch] ?? 0;
-      const next = (cur + 1) % 3;
-      return [{
-        id: 'tend',
-        label: `Tend (${HEIGHT_LABELS[next]})`,
-        enabled: !locked,
-        reason: locked ? 'The bog is blooming and the tunnel is open.' : '',
-        tooltip: 'Adjust this stalk height to match the carved wall diagram',
-      }];
-    }
-    if (target === ctx.data.hint) return [{ id: 'read', label: 'Read', enabled: true, tooltip: "Read Mab's note" }];
     if (target === ctx.data.exit) return [{ id: 'leave', label: 'Leave', enabled: true, tooltip: 'Out through the EXIT, back to Ur' }];
     return [];
   },
 
   runVerb(ctx, target, verbId) {
-    if (target.ogPatch != null && verbId === 'tend') {
-      tendPatch(ctx, target.ogPatch);
-      return true;
-    }
-    if (target === ctx.data.hint && verbId === 'read') {
-      ctx.data.readHint = true;
-      ctx.converse({ title: "Mab's Note", kicker: 'Tucked behind a plank', text: HINT_TEXT, choices: [{ label: 'Got it', value: 'ok' }] });
-      return true;
-    }
-    if (target === ctx.data.exit && verbId === 'leave') {
-      wayBack(ctx);
-      return true;
-    }
-    return false;
+    if (target !== ctx.data.exit || verbId !== 'leave') return false;
+    wayBack(ctx);
+    return true;
   },
 
   objective(ctx) {
-    const matched = (ctx.data.state || []).filter((v, i) => v === TARGET_HEIGHTS[i]).length;
     const text = ctx.data.phase === 'solved'
-      ? 'The bog is bright and the tunnel pillar cleared! Head down the ladder to EXIT.'
-      : 'Match the four stalks to the carved diagram on the lower-left wall (Tall, Medium, Medium, Tall).';
-    return { text, stats: [['matched', `${matched}/${PATCHES}`], ['tended', ctx.data.tends?.length || 0]] };
+      ? 'The bog fields are bright and the tunnel is open. The way out is at its far end.'
+      : 'Jump up into the hanging pots and see what grows. Mab must have left a hint on a wall.';
+    return { text, stats: [] };
   },
 
   onLeave() {
@@ -328,70 +193,61 @@ export const room = {
   publish(ctx) {
     ctx.setData('ogState', (ctx.data.state || []).join(''));
     ctx.setData('ogPhase', ctx.data.phase || '');
-    ctx.setData('ogTends', (ctx.data.tends || []).join(','));
-    ctx.setData('ogHint', ctx.data.readHint ? '1' : '0');
+    ctx.setData('ogKnocks', (ctx.data.knocks || []).join(''));
   },
 
   autoplaySteps(ctx, mode) {
-    if (mode === 'hint') return ['hint'];
-    const tends = Array((mode === 'wrong' ? [1, 2] : HINT_PATCHES).length).fill('tend');
-    if (mode === 'wrong') return ['hint', ...tends];
-    return mode === 'solved' ? ['hint', ...tends, 'bloom'] : ['hint', ...tends, 'bloom', 'exit'];
+    const knocks = (mode === 'wrong' ? [1, 2] : fewestKnocks()).map(() => 'knock');
+    if (mode === 'wrong') return knocks;
+    return mode === 'solved' ? [...knocks, 'lit'] : [...knocks, 'lit', 'exit'];
   },
 
   async autoplay(ctx, mode) {
     const run = ctx.run;
-    const go = async (x, y = FLOOR) => {
-      ctx.place(x, y);
-      await ctx.wait(300);
-    };
-    await ctx.wait(450);
-    await go(HINT.x - 30, HINT.y);
-    room.runVerb(ctx, ctx.data.hint, 'read');
-    await ctx.wait(350);
-    ctx.step('hint', ctx.data.readHint === true);
-    ctx.advanceDialog();
-    if (mode === 'hint') return 'hint';
-    const order = mode === 'wrong' ? [1, 2] : HINT_PATCHES;
-    for (const i of order) {
-      await go(patchX(i) - 40);
-      const before = ctx.data.tends.length;
-      room.runVerb(ctx, ctx.data.patches[i].target, 'tend');
-      ctx.step('tend', ctx.data.tends.length === before + 1);
-      await ctx.wait(280);
+    await ctx.wait(700);
+    for (const i of mode === 'wrong' ? [1, 2] : fewestKnocks()) {
+      const before = ctx.data.knocks.length;
+      ctx.place(POTS[i].x, FLOOR);
+      await ctx.wait(120);
+      ctx.place(POTS[i].x, FLOOR - 100);
+      for (let k = 0; k < 30 && ctx.data.knocks.length === before; k++) await ctx.wait(20);
+      ctx.step('knock', ctx.data.knocks.length === before + 1);
+      await ctx.wait(POT_UP_MS + 200);
     }
     if (mode === 'wrong') return ctx.data.phase;
-    if (!ctx.step('bloom', ctx.data.phase === 'solved')) return 'stuck:bloom';
+    if (!ctx.step('lit', ctx.data.phase === 'solved')) return 'stuck:lit';
     if (mode === 'solved') return ctx.data.phase;
     await ctx.wait(800);
-    await go(EXIT.x - 20, TUNNEL);
+    ctx.place(EXIT.x - 30, floorAt(EXIT.x - 30));
     room.runVerb(ctx, ctx.data.exit, 'leave');
     for (let i = 0; i < 20 && runOutcome(run) !== 'complete'; i++) await ctx.wait(200);
     return ctx.step('exit', runOutcome(run) === 'complete') ? 'left' : 'stuck';
   },
 };
 
-function tendPatch(ctx, i) {
-  if (ctx.data.phase === 'solved') return;
-  if (!ctx.near(patchX(i), FLOOR, 160)) {
-    ctx.toast('Walk up to the stalk first.', 1600);
-    return;
+/** The carving is matched: the dark goes, the green stalk grows and the trunk under it is gone. */
+function open(ctx) {
+  ctx.data.phase = 'solved';
+  ctx.data.green = GREEN.grown;
+  // The room's walls are the street's (quest-instances enterScene: engine.street.barriers).
+  for (const walls of [ctx.engine?.street?.barriers, ctx.engine?.barriers]) {
+    if (Array.isArray(walls)) walls.splice(0, walls.length, ...walls.filter((b) => b.id !== TRUNK_WALL.id));
   }
-  ctx.data.state = tend(ctx.data.state, i);
-  ctx.data.tends.push(i);
-  const p = ctx.data.patches[i];
-  if (p) p.target.label = stalkLabel(i, ctx.data.state[i]);
+}
+
+function knockPot(ctx, i) {
+  const d = ctx.data;
+  d.state = knock(d.state, i);
+  d.knocks.push(i);
+  d.up[i] = POT_UP_MS;
   ctx.sound('CLICK_SUCCESS', { volume: 0.42 });
-  if (solved(ctx.data.state)) {
-    ctx.data.phase = 'solved';
-    syncBarriers(ctx, true);
-    ctx.progress('solved_puzzle');
-    ctx.solve();
-    ctx.engine.playEmotion?.('happy');
-    ctx.sound('ROCKS_DISAPPEAR', { volume: 0.5 });
-    ctx.sound('ACHIEVEMENT_UNLOCKED', { volume: 0.5 });
-    ctx.floatText(patchX(1) + 140, FLOOR - 170, 'The bog brightens and the tunnel opens!', '#bfeaff');
-  }
+  if (d.phase === 'solved' || !solved(d.state)) return;
+  open(ctx);
+  ctx.progress('solved_puzzle');
+  ctx.solve();
+  ctx.engine.playEmotion?.('happy');
+  ctx.sound('ROCKS_DISAPPEAR', { volume: 0.5 });
+  ctx.sound('ACHIEVEMENT_UNLOCKED', { volume: 0.5 });
 }
 
 async function wayBack(ctx) {
@@ -410,5 +266,3 @@ async function wayBack(ctx) {
   }
   ctx.leave({ transition: ctx.fx() });
 }
-
-export const GROW_FACTS = Object.freeze({ W, H, FLOOR, CEILING, TUNNEL, JUMP_RISE, JUMP_GAP });

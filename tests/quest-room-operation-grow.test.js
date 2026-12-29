@@ -1,7 +1,6 @@
 /**
- * Operation: Grow (quests/where_the_blue_grew.js): public/js/quest-rooms/operation-grow.js.
- * Source constants, the lights-out row (Mab's hint is the unique shortest
- * answer) and the two-tier layout from the Snaps (G109).
+ * Operation: Grow (quests/where_the_blue_grew.js): public/js/quest-rooms/operation-grow.js, measured from the players'
+ * pictures (operation-grow-art.js). Run: node --test tests/quest-room-operation-grow.test.js
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,9 +9,13 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as mod from '../public/js/quest-rooms/operation-grow.js?v=389f2949';
+import * as scene from '../public/js/operation-grow-scene.js?v=e837fecf';
+import { LAYOUT } from '../public/js/quest-rooms/operation-grow-art.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');
+const src = (f) => readFileSync(join(root, 'public/js', f), 'utf8');
+const pieces = (layout) => layout.layers.flatMap((l) => l.decos);
 
 describe('Operation: Grow source facts', () => {
   it('keeps the 5-minute exit prompt and the leave flag', () => {
@@ -23,119 +26,144 @@ describe('Operation: Grow source facts', () => {
     assert.deepEqual(mod.room.onLeave(), { leaveFlag: 'leave' });
     const file = join(GS, 'quests/where_the_blue_grew.js');
     if (existsSync(file)) {
-      const src = readFileSync(file, 'utf8');
-      assert.match(src, /questInstanceLocation\(pc, 'operation_grow', -957, -138, 5\*60/);
-      assert.match(src, /"name"\t\t: "solved_puzzle"/);
-      assert.match(src, /this\.set_flag\(pc, 'leave'\)/);
+      const quest = readFileSync(file, 'utf8');
+      assert.match(quest, /questInstanceLocation\(pc, 'operation_grow', -957, -138, 5\*60/);
+      assert.match(quest, /"name"\t\t: "solved_puzzle"/);
+      assert.match(quest, /this\.set_flag\(pc, 'leave'\)/);
     }
+  });
+
+  it('starts you where the quest does: 957 left of the middle, in front of the carving, on the tunnel floor', () => {
+    assert.equal(mod.SPAWN.x, mod.W / 2 - 957);
+    assert.ok(Math.abs(mod.H - 138 - mod.SPAWN.y) < 12, 'the drop from 138 up to the floor');
+    assert.equal(mod.floorAt(mod.SPAWN.x), mod.SPAWN.y);
   });
 });
 
 describe('Operation: Grow puzzle', () => {
-  it('tends a stalk through Short (0) -> Medium (1) -> Tall (2) -> Short (0)', () => {
-    assert.deepEqual(mod.startState(), [0, 2, 0, 0]);
-    assert.deepEqual(mod.tend(mod.startState(), 0), [1, 2, 0, 0]);
-    assert.deepEqual(mod.tend(mod.startState(), 1), [0, 0, 0, 0]);
-    assert.deepEqual(mod.tend(mod.tend(mod.tend(mod.startState(), 3), 3), 3), mod.startState());
+  it('a knock adds a segment, and a stalk of five goes back to one', () => {
+    assert.deepEqual(mod.startState(), [1, 3, 1]);
+    assert.deepEqual(mod.knock([1, 3, 1], 0), [2, 3, 1]);
+    assert.deepEqual(mod.knock([1, 5, 1], 1), [1, 1, 1]);
+    let s = mod.startState();
+    for (let k = 0; k < mod.HEIGHTS; k++) s = mod.knock(s, 2);
+    assert.deepEqual(s, mod.startState(), 'no way to lock yourself out');
   });
 
-  it('starts in gloom [0,2,0,0] and HINT_PATCHES reaches the carved diagram [2,1,1,2]', () => {
-    const s0 = mod.startState();
-    assert.equal(mod.PATCHES, 4);
-    assert.deepEqual([...mod.STALK_KINDS], ['blue', 'blue', 'blue', 'green']);
-    assert.equal(mod.solved(s0), false);
-    assert.equal(mod.bloomFraction(s0), 0);
-    assert.deepEqual(mod.fewestTends(s0), [...mod.HINT_PATCHES]);
-    let s = s0;
-    for (const i of mod.HINT_PATCHES) s = mod.tend(s, i);
-    assert.deepEqual(s, [...mod.TARGET_HEIGHTS]);
+  it('opens on the carving, 4, 2 and 2, with the green stalk grown to 3', () => {
+    assert.deepEqual([...mod.TARGET_HEIGHTS], [4, 2, 2]);
+    assert.equal(mod.solved(mod.startState()), false);
+    assert.equal(mod.matched(mod.startState()), 0);
+    let s = mod.startState();
+    for (const i of mod.fewestKnocks()) {
+      assert.equal(mod.solved(s), false);
+      s = mod.knock(s, i);
+    }
     assert.ok(mod.solved(s));
-    assert.match(mod.HINT_TEXT, /Tall.*Medium.*Medium.*Tall/);
+    assert.deepEqual(mod.GREEN, { start: 1, grown: 3 });
+  });
+
+  it('the carving on the wall is those stalks: as many plants2 as the answer has segments', () => {
+    const carved = pieces(LAYOUT).filter(([n, x, y]) => n === scene.SEGMENT.sprite && x < 480 && y > 1080);
+    assert.equal(carved.length, 4 + 2 + 2 + 3);
   });
 });
 
-describe('Operation: Grow geometry (G109: two tiers from the Snaps)', () => {
-  const F = mod.GROW_FACTS;
-
-  it('lays the field over a root tunnel, joined by a ladder', () => {
-    const plats = mod.growPlatforms();
-    const field = plats.find((p) => p.id === 'og_floor');
-    const tunnel = plats.find((p) => p.id === 'og_tunnel');
-    assert.ok(field && field.x1 === 0 && field.x2 === F.W && field.y1 === F.FLOOR);
-    assert.ok(tunnel && tunnel.x1 === mod.TUNNEL_X1 && tunnel.x2 === mod.TUNNEL_X2 && tunnel.y1 === F.TUNNEL);
-    // The slab between them, then a tunnel tall enough to walk in, and the floor over the room's bottom.
-    assert.ok(F.FLOOR < F.CEILING && F.CEILING < F.TUNNEL && F.TUNNEL <= F.H - 80);
-    assert.ok(F.TUNNEL - F.CEILING >= 200, 'tunnel headroom');
-    // Too far apart to jump: the ladder is the way down and back up.
-    assert.ok(F.TUNNEL - F.FLOOR > F.JUMP_RISE * 2);
-    const [wall] = mod.growWalls();
-    assert.equal(wall.x, mod.LADDER.x);
-    assert.ok(wall.yTop < F.FLOOR && F.FLOOR - wall.yTop <= 48, 'ladder top just over the field');
-    assert.equal(wall.yBot, F.TUNNEL);
-    assert.ok(wall.x > mod.TUNNEL_X1 + 30 && wall.x < mod.SPAWN.x, 'ladder inside the tunnel, left of the start');
-    // Tunnel end walls plus the blocking trunk pillar beneath stalk 4 while unsolved (gone once solved).
-    const unsolvedWalls = mod.growBarriers(false);
-    assert.deepEqual(unsolvedWalls.map((w) => w.id), ['og_tunnel_l', 'og_tunnel_r', 'og_pillar']);
-    const solvedWalls = mod.growBarriers(true);
-    assert.deepEqual(solvedWalls.map((w) => w.x), [mod.TUNNEL_X1, mod.TUNNEL_X2]);
-    for (const w of unsolvedWalls) assert.ok(w.y === F.CEILING && w.y + w.h === F.TUNNEL && w.y > F.FLOOR);
+describe('Operation: Grow geometry', () => {
+  it('one walk line from wall to wall, with no gap and no step', () => {
+    const p = mod.growPlatforms();
+    assert.equal(p[0].x1, 0);
+    assert.equal(p.at(-1).x2, mod.W);
+    for (let i = 1; i < p.length; i++) assert.deepEqual([p[i].x1, p[i].y1], [p[i - 1].x2, p[i - 1].y2]);
+    for (const { x1, y1, x2, y2 } of p) assert.ok(Math.abs(y2 - y1) / (x2 - x1) < 0.35, 'walkable');
   });
 
-  it('puts the patches on the field, Mab\'s sign by the big hut and the way out in the tunnel', () => {
-    assert.equal(mod.SPAWN.y, F.FLOOR);
-    for (let i = 0; i < mod.PATCHES; i++) {
-      const x = mod.patchX(i);
-      assert.ok(x > mod.SPAWN.x && x < mod.HUT_X - 200, `patch ${i} at ${x}`);
-    }
-    assert.deepEqual([...mod.PATCH_XS], Array.from({ length: mod.PATCHES }, (_, i) => mod.patchX(i)));
-    assert.ok(mod.HINT.y === F.FLOOR && mod.HINT.x > mod.HUT_X && mod.HINT.x < F.W - 60);
-    // The door at the tunnel's right end (the Snaps' EXIT), out of reach from the field.
-    assert.equal(mod.EXIT.y, F.TUNNEL);
-    assert.ok(mod.EXIT.x < mod.TUNNEL_X2 && mod.TUNNEL_X2 - mod.EXIT.x < 100);
-    assert.ok(mod.EXIT.y - F.FLOOR > 150, 'the exit cannot be used from the field');
-    // A patch cannot be tended from the tunnel under it (tendPatch's 140 px reach).
-    assert.ok(F.TUNNEL - F.FLOOR > 140);
+  it('a jump under a pot knocks it, walking under it or jumping beside it does not', () => {
+    assert.equal(mod.room.clientJump, true, "Glitch's own jump, 142 px");
+    mod.POTS.forEach((pot, i) => {
+      const floor = mod.floorAt(pot.x);
+      assert.equal(mod.potAt(pot.x, floor - 125), i);
+      assert.equal(mod.potAt(pot.x, floor), -1);
+      assert.equal(mod.potAt(pot.x - 120, floor - 142), -1);
+      // The head of an avatar 112 px tall is in the pot when it counts.
+      assert.ok(floor - mod.KNOCK_RISE - 112 <= pot.rim + 2);
+      // Straight under its own stalk.
+      assert.ok(Math.abs(pot.x - scene.STALKS[i].x) < 12);
+    });
   });
 
-  it('ships its art: the Snaps\' Firebog stalks, huts, pots, roots, earth, door and ladder', async () => {
-    const { OPERATION_GROW_FILES } = await import('../public/js/operation-grow-art.js?v=3cbe7663');
-    const scene = await import('../public/js/operation-grow-scene.js?v=e837fecf');
-    const plan = JSON.parse(readFileSync(join(root, 'tools/room-art/operation_grow.json'), 'utf8'));
-    assert.deepEqual(Object.keys(plan.pieces).sort(), Object.keys(OPERATION_GROW_FILES).sort());
-    const expect = {
-      plants1: 'plants1', plants1_blue: 'plants1', bottletree_silhouette_blue: 'background_bottletree_silhouette',
-      hut_dusk: 'bottletree_burb_wndw_1', hut_crown_dusk: 'treetop_noflowers_3', hut_far_blue: 'background_bottletree_hut',
-      tuft_white: 'grass_transparent_4', pot_teal: 'pod2', roots_back_grey: 'legs_back_set2',
-      roots_back3_grey: 'legs_back_set3', roots_front_grey: 'legs_front_set3', earth_strata: 'underground_background',
-      exit_door_dusk: 'door_asset_bottletree_interior_side', ladder_dusk: 'firebog_ladder', basket_sticks_grey: 'decor_plants5',
+  it('on foot from the start to the way out once the trunk is gone, no jump asked', () => {
+    assert.ok(mod.SPAWN.x < mod.TRUNK.x && mod.EXIT.x > mod.TRUNK.x);
+    assert.equal(mod.floorAt(mod.EXIT.x), mod.EXIT.y);
+    assert.deepEqual(mod.growBarriers(true), []);
+    for (let x = 0; x < mod.W - 10; x += 10) assert.ok(Math.abs(mod.floorAt(x + 10) - mod.floorAt(x)) <= 4, `a step at ${x}`);
+  });
+
+  it('matching the carving takes the trunk out of the walls the avatar steps against (the street\'s)', () => {
+    class Graphics { constructor() { this.position = { set() {} }; } rect() { return this; } fill() { return this; } }
+    const walls = mod.growBarriers(false);
+    const ctx = {
+      PIXI: { Graphics }, kit: { label: () => ({}) }, register: () => ({}), data: {},
+      engine: { street: { barriers: walls }, param: (k) => (k === 'growstate' ? '422' : null) },
     };
-    // Recoloured Tiny Speck decos (firebog.swf), not new art.
-    for (const [name, deco] of Object.entries(expect)) {
-      assert.equal(plan.pieces[name]?.swf, `bundle:firebog.swf#${deco}`, name);
-      if (name !== 'plants1') assert.ok(plan.pieces[name].ramp.length >= 2, `${name} ramp`);
-    }
-    assert.equal(plan.pieces.magic_mushroom_light_blue.swf, 'bundle:lighting1.swf#magic_mushroom_light_blue');
-    for (const [file] of Object.values(OPERATION_GROW_FILES)) {
-      assert.ok(existsSync(join(root, 'public', scene.GROW_ART_DIR, file)), file);
-    }
-    // 15 orbs, all inside the stalk's 78 x 232 world box.
-    assert.equal(scene.STALK_ORBS.length, 15);
-    const [, w, h] = OPERATION_GROW_FILES.plants1;
-    for (const [dx, dy] of scene.STALK_ORBS) assert.ok(Math.abs(dx) <= w / 2 && dy < 0 && -dy <= h, `${dx},${dy}`);
-    // The ladder art spans the climb.
-    assert.ok(OPERATION_GROW_FILES.ladder_dusk[2] >= 0.9 * (mod.LADDER.bottom - mod.LADDER.top));
-    for (const f of [
-      'assets/decos/groddle/gravel_1.webp', 'assets/decos/groddle/backhill3_blue.webp',
-      'assets/decos/groddle/ground_spots_dark_1.webp', 'assets/decos/groddle/firebog_sign_blank_plank.webp',
-      'assets/decos/groddle/jar1.webp', 'assets/decos/groddle/light_shafts_blue.webp',
-      mod.room.icon,
-    ]) assert.ok(existsSync(join(root, 'public', f)), f);
+    mod.room.enter(ctx);
+    assert.deepEqual(walls, []);
+    assert.equal(ctx.data.phase, 'solved');
   });
 
-  it('paints the Snaps\' EXIT beside the door, citing them', () => {
-    const src = readFileSync(join(root, 'public/js/operation-grow-scene.js'), 'utf8');
-    assert.match(src, /label\(PIXI, 'EXIT'/);
-    assert.match(src, /PHFEBGS0MAD2KGT_202464/);
-    assert.match(src, /PUVJ77PGD9F21JM_110491/);
+  it('the trunk under the green stalk shuts the tunnel until the carving is matched', () => {
+    const [wall] = mod.growBarriers(false);
+    assert.equal(wall.id, 'og_trunk');
+    assert.ok(wall.x > mod.POTS[2].x + 60 && wall.x < scene.STALKS[3].x && mod.EXIT.x > wall.x);
+    assert.ok(wall.y < mod.FLOOR - 142 - 112 && wall.y + wall.h > mod.FAR_FLOOR);
+    assert.deepEqual(mod.growBarriers(true), []);
+  });
+});
+
+describe('Operation: Grow is built of Tiny Speck\'s own pieces', () => {
+  it('every piece is shipped art, and nothing is drawn', () => {
+    const all = pieces(scene.growLayout());
+    assert.ok(all.length > 100, `${all.length} pieces`);
+    for (const [name] of all) assert.ok(existsSync(join(root, 'public/assets/decos/groddle', `${name}.webp`)), name);
+    assert.doesNotMatch(src('operation-grow-scene.js'), /new PIXI|Graphics|kit\./);
+    assert.deepEqual(LAYOUT.size, [mod.W, mod.H]);
+  });
+
+  it('dark is one shade before everything but the stalks', () => {
+    const { layers } = scene.growLayout();
+    const dark = layers.findIndex((l) => l.decos.some((d) => String(d[7]).startsWith('dark')));
+    assert.ok(dark > 0 && layers[dark].front);
+    // BEFORE against AFTER: solid black over the field, then thinning to about a quarter at the room's foot.
+    assert.deepEqual(layers[dark].decos.map((d) => [d[0], d[7]]), [['sky_square_black', 'dark_0'], ['top_gradient_et1', 'dark_1']]);
+    assert.ok(layers[dark].decos.every((d) => d[1] === mod.W / 2 && d[3] >= mod.W));
+    assert.equal(layers.length, dark + 3);
+    for (const l of layers.slice(dark + 1)) for (const d of l.decos) assert.match(d[7], /^stalk_\d_\d$/);
+  });
+
+  it('each stalk is one piece stacked, foot on tip', () => {
+    for (const s of scene.STALKS) {
+      const seg = scene.segmentsOf(s);
+      assert.equal(seg.length, mod.HEIGHTS);
+      assert.deepEqual(seg[0].slice(0, 2), [s.x, s.y]);
+      for (let i = 1; i < seg.length; i++) assert.ok(Math.abs(Math.hypot(seg[i][0] - seg[i - 1][0], seg[i][1] - seg[i - 1][1]) - scene.SEGMENT.step) < 0.01);
+    }
+  });
+
+  it('the trunk is three pieces standing between the pots and the way out, behind the tunnel roof', () => {
+    const all = pieces(LAYOUT);
+    const at = (id) => all.findIndex((d) => d[7] === id);
+    const trunk = all.filter((d) => String(d[7]).startsWith('pillar'));
+    assert.equal(trunk.length, 3);
+    for (const d of trunk) assert.ok(d[1] > mod.POTS[2].x + 60 && d[1] < mod.EXIT.x, d[0]);
+    // The roof's lumps and the roots are before and behind it as in the dark picture: its top is hidden.
+    const roof = all.findIndex((d, i) => i > at('pillar_1') && d[2] > 1000 && d[2] < 1130 && d[1] > 1400 && d[1] < 1800);
+    assert.ok(roof > at('pillar_1'), 'a roof piece in front of the trunk');
+    assert.ok(all.findLastIndex((d) => d[0].startsWith('treetop_noflowers') && d[2] > 1300) < at('pillar_2'), 'roots behind the trunk');
+  });
+
+  it('names the pieces the room moves', () => {
+    const ids = pieces(LAYOUT).map((d) => d[7]).filter(Boolean);
+    for (const want of ['dark', 'pot_0', 'pot_1', 'pot_2', 'pillar']) assert.ok(ids.some((id) => id.startsWith(want)), want);
+    assert.equal(new Set(ids).size, ids.length);
   });
 });

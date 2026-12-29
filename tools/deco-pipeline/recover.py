@@ -327,6 +327,7 @@ SCENE_DECOS.update({
 
 # Rooms and races measured from players' pictures (tools/room-pieces, 2026-12-29): their streets are lost, their pieces are not.
 SCENE_DECOS.update({
+    'door_asset_bottletree_interior_side': 'measured in Operation: Grow (the narrow door by the EXIT)',
     'treehouselight_round_on_limbo1': 'measured in light (Walk Toward the Light)',
     'treehouselight_lantern_on_limbo1': 'measured in light',
     'treehouselight_lantern_off_limbo1': 'measured in light',
