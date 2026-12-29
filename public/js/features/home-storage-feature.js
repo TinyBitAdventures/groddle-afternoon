@@ -1804,6 +1804,27 @@ export const homeStorageFeature = {
     return openTrophyCase(engine, uid);
   },
 
+  /** I919: whether a display box in the room you stand in is for sale (what it holds, or the box itself), so a make leaves it alone. */
+  displayBoxForSale(row, engine) {
+    if (!isSdbClass(row?.classTsid)) return false;
+    if (forSale(engine, row) || boxShown(engine, row, true)?.selling) return true;
+    // Online until the site has named the box: the word on its own row.
+    return mp(engine) && !ownBoxes.has(ownUid(row.id)) && sdbSelling(row);
+  },
+
+  /** I919: a make took from display boxes here: the save, the room and the visitors' view follow, as after Remove. */
+  displayBoxesUsed(engine) {
+    if (mp(engine) && ownState().shared) flush(engine).then(() => client?.send?.('home_refresh', { what: 'boxes' }));
+    changed(engine, { scene: true });
+    return true;
+  },
+
+  /** I919: the site said a box here is not as this page has it: ask for the sales this game has not heard of. */
+  displayBoxesAsk(engine) {
+    if (mp(engine) && ownState().shared) loadOwn(engine, { force: true });
+    return true;
+  },
+
   verbsFor(target, engine) {
     return target?.classId === CLASS_STORAGE ? verbsFor(target, engine) : null;
   },

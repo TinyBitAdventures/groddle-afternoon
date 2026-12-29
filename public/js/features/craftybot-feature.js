@@ -283,17 +283,20 @@ const sitePlace = (room) => (room === 'tower' ? 'tower' : 'house');
 
 /**
  * I574: one stack out of storage on a floor of your own house or Tower, through the site's owner take (the one the
- * bot uses), into the stored pack. { ok, taken } or { ok: false, why }: 'offline' when there was no answer.
+ * bot uses), into the stored pack. { ok, taken } or { ok: false, why, available }: 'offline' when there was no
+ * answer; `available` how many the site says are there, null when it did not say. I919: kind 'sdb' is a display box
+ * (no slot), refused while it is for sale.
  */
 export async function takeStoredOnline({ kind = 'cab', place = 'house', floor = 0, pid, slot, cls, n, expectedCount }) {
+  const box = kind === 'sdb';
   const room = place === 'tower' ? 'tower' : 'interior';
   const res = await craftySiteCall('homes/crafty/take', {
     method: 'POST',
-    body: { op: newCraftyOp(), kind, id: `${kind}:${pid}:${slot}${floorTag(floor, room)}`, cls, n, floor, expectedCount, pid, slot, ...(room === 'tower' ? { place } : {}) },
+    body: { op: newCraftyOp(), kind, id: `${kind}:${pid}${box ? '' : `:${slot}`}${floorTag(floor, room)}`, cls, n, floor, expectedCount, pid, ...(box ? { unsold: true } : { slot }), ...(room === 'tower' ? { place } : {}) },
   });
   const taken = Math.floor(Number(res.data?.taken) || 0);
   if (res.ok && res.data?.status === 'settled' && taken > 0) return { ok: true, taken };
-  return { ok: false, why: res.status ? String(res.data?.why || 'refused') : 'offline' };
+  return { ok: false, why: res.status ? String(res.data?.why || 'refused') : 'offline', available: Number.isInteger(res.data?.available) ? res.data.available : null };
 }
 
 /**

@@ -1,5 +1,7 @@
 /**
  * I574 (ours): cook from your own Refrigerator on the floor you stand on (rules: js/making-larder.js).
+ * I919 (ours): and make from your own Storage Display Boxes there, after the Refrigerator. A box that is for sale is
+ * left alone, by this page's word and again by the site's (homes/crafty/take "unsold").
  *
  * The Make window counts the pack and the Refrigerator together (js/making.js setMakingLarder). When Make is
  * pressed, what the pack is short of comes out of the Refrigerator into the pack first, for the whole batch, and
@@ -16,7 +18,7 @@
  */
 import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { itemCount } from '../item-names.js?v=02574403';
-import { cabinetTake } from '../home-storage.js?v=288c03d1';
+import { cabinetTake, sdbCheckEmpty, sdbSelling, takeDisplayStack } from '../home-storage.js?v=288c03d1';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import { setMakingLarder } from '../making.js?v=e937d571';
 import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=11688a8e';
@@ -26,16 +28,29 @@ import { takeStoredOnline } from './craftybot-feature.js?v=36e604fa';
 export const MAKING_LARDER_FEATURE_ID = 'making-larder';
 
 export const LARDER_TEXT = Object.freeze({
-  took: (list) => `You took ${list} out of the Refrigerator.`,
-  noRoom: 'Your pack needs room for what comes out of the Refrigerator.',
-  changed: 'The Refrigerator changed while you were cooking. Have another look.',
-  offline: "The Refrigerator can't be reached right now. Try again in a moment.",
-  taking: 'Taking food out of the Refrigerator.',
+  fridge: 'the Refrigerator',
+  boxes: 'your display boxes',
+  took: (list, from) => `You took ${list} out of ${from}.`,
+  noRoom: (from) => `Your pack needs room for what comes out of ${from}.`,
+  changed: {
+    fridge: 'The Refrigerator changed while you were cooking. Have another look.',
+    boxes: 'A display box changed just now. Have another look.',
+  },
+  offline: "What you keep at home can't be reached right now. Try again in a moment.",
+  taking: (from) => `Taking what you need out of ${from}.`,
 });
+
+/** "the Refrigerator", "your display boxes" or both, for the stacks named. */
+function fromWords(steps) {
+  const has = (kind) => steps.some((s) => s.kind === kind);
+  return listed([has('cab') ? LARDER_TEXT.fridge : '', has('sdb') ? LARDER_TEXT.boxes : ''].filter(Boolean));
+}
 
 let engineRef = null;
 let pulling = false;
 let cache = { at: 0, counts: null };
+/** I919: a box the site said holds fewer than its row shows: 'place:floor:pid' -> { row, site }, good while the row keeps that count. */
+const told = new Map();
 /** The site call and the wait for the save; tests put their own here. */
 let siteTake = takeStoredOnline;
 const saveStored = () => savedThrough(saveStore);
@@ -62,17 +77,35 @@ export function larderPlace(engine) {
   return decor && decor === st.decor ? at : null;
 }
 
+const toldKey = (at, pid) => `${at.place}:${at.floor}:${pid}`;
+
+/** How the rules read this floor's boxes: which are for sale, and what the site last said one holds. */
+function reading(engine, at) {
+  return {
+    forSale: (piece) => engine.query?.('displayBoxForSale', piece, engine) ?? sdbSelling(piece),
+    held: (piece) => {
+      const t = at && told.get(toldKey(at, piece.id));
+      return t && t.row === piece.display?.count ? t.site : null;
+    },
+  };
+}
+
 function countsNow(engine) {
   const t = Date.now();
   if (cache.counts && t - cache.at < 60 && t >= cache.at) return cache.counts;
-  cache = { at: t, counts: larderCounts(decorOf(larderPlace(engine))) };
+  const at = larderPlace(engine);
+  cache = { at: t, counts: larderCounts(decorOf(at), reading(engine, at)) };
   return cache.counts;
 }
 const forget = () => { cache = { at: 0, counts: null }; };
 
-/** How many of a class the Refrigerator here holds, for the player's own pack only. */
+/** { fridge, boxes }: how many of a class are within reach here, for the player's own pack only. */
+function nearby(inv, classTsid) {
+  return (engineRef && inv === engineRef.inv && countsNow(engineRef)[classTsid]) || { fridge: 0, boxes: 0 };
+}
 function larderFor(inv, classTsid) {
-  return engineRef && inv === engineRef.inv ? countsNow(engineRef)[classTsid] || 0 : 0;
+  const n = nearby(inv, classTsid);
+  return n.fridge + n.boxes;
 }
 
 /** Whether the pack can carry all of it, each class after the one before. */
@@ -92,42 +125,60 @@ function say(engine, text, how) {
 }
 
 /**
- * One slot's food out of the game's own Refrigerator and into the pack; how many. Only what the slot really held
+ * One stack out of the game's own Refrigerator or display box and into the pack; how many. Only what the slot really held
  * moves: when it was taken out by hand while the site was asked, it is in the pack already and must not come twice.
  */
 function moveHere(engine, at, step, n) {
   const piece = decorOf(at)?.placed?.find((p) => String(p.id) === String(step.pid));
-  const got = piece?.contents ? cabinetTake(piece.contents, step.cls, n, { slot: step.slot }).taken : 0;
+  let got = 0;
+  if (step.kind === 'sdb') {
+    if (piece?.display?.classTsid === step.cls) {
+      got = Math.min(n, Math.floor(Number(piece.display.count) || 0));
+      takeDisplayStack(piece.display, got);
+      piece.display.count -= got;
+      sdbCheckEmpty(piece);
+    }
+  } else if (piece?.contents) got = cabinetTake(piece.contents, step.cls, n, { slot: step.slot }).taken;
   ensureItem(step.cls);
   if (got > 0) addItem(engine.inv, step.cls, got);
   return got;
 }
 
-function finish(engine, moved) {
+function finish(engine, moved, steps) {
   forget();
   const parts = Object.entries(moved).filter(([, n]) => n > 0).map(([cls, n]) => itemCount(cls, n));
   if (!parts.length) return;
-  engine.pushActivity?.(LARDER_TEXT.took(listed(parts)));
+  engine.pushActivity?.(LARDER_TEXT.took(listed(parts), fromWords(steps)));
   engine.setData?.('larderLast', `moved:${Object.values(moved).reduce((a, b) => a + b, 0)}`);
   engine.playSound?.('ITEM_PICKUP', { volume: 0.4 });
   engine.refreshPack?.();
   engine.updateHud?.();
+  if (steps.some((s) => s.kind === 'sdb')) engine.query?.('displayBoxesUsed', engine);
   engine.save?.();
 }
 
 async function pullOnline(engine, at, plan, again) {
   const moved = {};
+  const done = [];
   let why = '';
+  let where = 'fridge';
   try {
-    // What was just put in the Refrigerator has to be in the stored save the site takes from.
+    // What was just put away has to be in the stored save the site takes from.
     engine.save?.();
     if (!(await stored())) why = 'offline';
     for (const step of why ? [] : plan) {
-      const res = await siteTake({ kind: 'cab', place: at.place, floor: at.floor, pid: step.pid, slot: step.slot, cls: step.cls, n: step.n, expectedCount: step.count });
+      const res = await siteTake({ kind: step.kind, place: at.place, floor: at.floor, pid: step.pid, slot: step.slot, cls: step.cls, n: step.n, expectedCount: step.count });
       if (!res.ok) {
         why = res.why === 'offline' ? 'offline' : 'changed';
+        if (step.kind === 'sdb') {
+          where = 'boxes';
+          const row = decorOf(at)?.placed?.find((p) => String(p.id) === String(step.pid))?.display?.count;
+          if (Number.isInteger(res.available) && row > res.available) told.set(toldKey(at, step.pid), { row, site: res.available });
+          if (why === 'changed') engine.query?.('displayBoxesAsk', engine);
+        }
         break;
       }
+      done.push(step);
       moved[step.cls] = (moved[step.cls] || 0) + moveHere(engine, at, step, res.taken);
     }
   } catch {
@@ -135,8 +186,8 @@ async function pullOnline(engine, at, plan, again) {
   } finally {
     pulling = false;
   }
-  finish(engine, moved);
-  if (why) say(engine, LARDER_TEXT[why], `refused:${why}`);
+  finish(engine, moved, done);
+  if (why) say(engine, why === 'changed' ? LARDER_TEXT.changed[where] : LARDER_TEXT.offline, `refused:${why}`);
   else again();
 }
 
@@ -161,15 +212,15 @@ export const makingLarderFeature = {
     if (!at) return null;
     const short = larderShort(recipe, qty, (cls) => countItem(engine.inv, cls));
     if (!Object.keys(short).length) return null;
-    const plan = larderPlan(decorOf(at), short);
+    const plan = larderPlan(decorOf(at), short, reading(engine, at));
     if (!plan) return null; // short of it anyway: the make's own refusal says of what
     if (!packHolds(engine, short)) {
-      say(engine, LARDER_TEXT.noRoom, 'refused:room');
+      say(engine, LARDER_TEXT.noRoom(fromWords(plan)), 'refused:room');
       return true;
     }
     if (engine.mode === 'multiplayer') {
       pulling = true;
-      engine.toast?.(LARDER_TEXT.taking, 1500);
+      engine.toast?.(LARDER_TEXT.taking(fromWords(plan)), 1500);
       pullOnline(engine, at, plan, again);
       return true;
     }
@@ -177,16 +228,16 @@ export const makingLarderFeature = {
     for (const step of plan) {
       moved[step.cls] = (moved[step.cls] || 0) + moveHere(engine, at, step, step.n);
     }
-    finish(engine, moved);
+    finish(engine, moved, plan);
     return null;
   },
 
-  /** An ingredient row's line when the Refrigerator here holds some: { here, there, short }, else null. */
+  /** An ingredient row's line when the Refrigerator or a display box here holds some: { here, there, short }, else null. */
   makingLarderLine(classTsid, need, engine) {
-    return larderLine(countItem(engine.inv, classTsid), larderFor(engine.inv, classTsid), need);
+    return larderLine(countItem(engine.inv, classTsid), nearby(engine.inv, classTsid), need);
   },
 
   _setSiteTake(fn, saved) { siteTake = fn || takeStoredOnline; stored = saved || saveStored; },
   _place: larderPlace,
-  _reset() { pulling = false; forget(); },
+  _reset() { pulling = false; told.clear(); forget(); },
 };

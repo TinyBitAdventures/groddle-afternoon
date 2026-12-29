@@ -5,8 +5,12 @@
  * remake's own (js/refrigerator.js, I489). The pack is used first and the Refrigerator fills what is missing.
  * Only Refrigerators, not cabinets (the default Austin was offered), and only food as it lies in its slot: a
  * slot with copies of its own (points, words) or a bag is left alone.
+ *
+ * I919 (ours): then your Storage Display Boxes on that floor, after the Refrigerator. Glitch's Crafty Bot looked in
+ * them (items/npc_crafty_bot.js findItem 1885-1932); its Make did not. A box that is for sale is left alone.
  */
 import { REFRIGERATOR_CLASS } from './refrigerator.js?v=80989f10';
+import { SDB_CLASS, sdbSelling } from './home-storage.js?v=288c03d1';
 
 const whole = (n) => Math.max(0, Math.floor(Number(n) || 0));
 
@@ -15,23 +19,36 @@ function plainSlot(slot) {
     && !(Array.isArray(slot.points) && slot.points.some((p) => p != null)) && !(Array.isArray(slot.tags) && slot.tags.some((t) => t != null));
 }
 
-/** Every plain stack in the Refrigerators placed in a room: [{ pid, slot, cls, count }], the last slots first (as Take out). */
-export function larderStacks(decor) {
-  const out = [];
+/**
+ * Every plain stack within reach in a room, in the order it is used: the Refrigerators' (the last slots first, as
+ * Take out), then the display boxes'. [{ kind: 'cab'|'sdb', pid, slot, cls, count }], a box's slot null.
+ * `forSale(piece)`: a box to leave alone (its own row's word unless given). `held(piece)`: how many the site last
+ * said a box has, when that is fewer than its row shows, else null.
+ */
+export function larderStacks(decor, { forSale = sdbSelling, held = () => null } = {}) {
+  const fridge = [];
+  const boxes = [];
   for (const p of decor?.placed || []) {
-    if (p?.classTsid !== REFRIGERATOR_CLASS || !Array.isArray(p.contents)) continue;
-    for (let i = p.contents.length - 1; i >= 0; i -= 1) {
-      const s = p.contents[i];
-      if (plainSlot(s)) out.push({ pid: p.id, slot: i, cls: s.classTsid, count: whole(s.count) });
+    if (p?.classTsid === REFRIGERATOR_CLASS && Array.isArray(p.contents)) {
+      for (let i = p.contents.length - 1; i >= 0; i -= 1) {
+        const s = p.contents[i];
+        if (plainSlot(s)) fridge.push({ kind: 'cab', pid: p.id, slot: i, cls: s.classTsid, count: whole(s.count) });
+      }
+    } else if (p?.classTsid === SDB_CLASS && plainSlot(p.display) && !forSale(p)) {
+      const count = Math.min(whole(p.display.count), held(p) ?? Infinity);
+      if (count > 0) boxes.push({ kind: 'sdb', pid: p.id, slot: null, cls: p.display.classTsid, count });
     }
   }
-  return out;
+  return [...fridge, ...boxes];
 }
 
-/** { [class]: how many the Refrigerators hold }. */
-export function larderCounts(decor) {
+/** { [class]: { fridge, boxes } }: how many of each the room holds, and where. */
+export function larderCounts(decor, opts) {
   const out = {};
-  for (const s of larderStacks(decor)) out[s.cls] = (out[s.cls] || 0) + s.count;
+  for (const s of larderStacks(decor, opts)) {
+    const row = (out[s.cls] ||= { fridge: 0, boxes: 0 });
+    row[s.kind === 'sdb' ? 'boxes' : 'fridge'] += s.count;
+  }
   return out;
 }
 
@@ -47,10 +64,10 @@ export function larderShort(recipe, qty, packCount) {
   return out;
 }
 
-/** Which slots give it: [{ pid, slot, cls, n, count }], or null when the Refrigerators do not hold enough. */
-export function larderPlan(decor, short) {
+/** Which stacks give it: larderStacks' rows with `n`, or null when they do not hold enough between them. */
+export function larderPlan(decor, short, opts) {
   const plan = [];
-  const stacks = larderStacks(decor);
+  const stacks = larderStacks(decor, opts);
   for (const [cls, want] of Object.entries(short)) {
     let left = want;
     for (const s of stacks) {
@@ -65,10 +82,12 @@ export function larderPlan(decor, short) {
   return plan;
 }
 
-/** The ingredient row's line: "You have 1 here, 5 in the Refrigerator". `have` counts both. */
-export function larderLine(pack, fridge, need) {
+/** The ingredient row's line: "You have 1 here, 5 in the Refrigerator, 6 in your display boxes". null: the pack alone. */
+export function larderLine(pack, { fridge = 0, boxes = 0 } = {}, need = 0) {
   const p = whole(pack);
   const f = whole(fridge);
-  if (!f) return null;
-  return { here: p ? `You have ${p} here, ` : 'None here, ', there: `${f} in the Refrigerator`, short: p + f < need };
+  const b = whole(boxes);
+  if (!f && !b) return null;
+  const there = [f ? `${f} in the Refrigerator` : '', b ? `${b} in your display boxes` : ''].filter(Boolean).join(', ');
+  return { here: p ? `You have ${p} here, ` : 'None here, ', there, short: p + f + b < need };
 }

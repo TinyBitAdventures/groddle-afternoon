@@ -38,7 +38,7 @@ function engineWith(inv, extra = {}) {
   larder.init(e);
   return e;
 }
-const total = (e, cls) => (e.inv[cls] || 0) + (larderCounts(st.houseDecor)[cls] || 0);
+const total = (e, cls) => (e.inv[cls] || 0) + (larderCounts(st.houseDecor)[cls]?.fridge || 0);
 
 before(async () => {
   await loadRecipeCatalogFromFile(join(PUB, 'assets/content/recipes.json'));
@@ -48,13 +48,12 @@ beforeEach(() => stand());
 after(() => { homesFeature._state = real; larder._setSiteTake(null); });
 
 describe('I574 rules', () => {
-  it('counts Refrigerators only, plain stacks only', () => {
+  it('counts plain stacks only, and no cabinet', () => {
     const decor = { placed: [
       fridge(1, [s('onion', 3), null, s('onion', 2), s('cheese', 1, { points: [4] }), s('pickle', 2, { contents: [s('onion', 9)] })]),
       { id: 2, classTsid: 'bag_furniture_cabinet', contents: [s('onion', 40)] },
-      { id: 3, classTsid: 'bag_furniture_sdb', display: s('onion', 40) },
     ] };
-    assert.deepEqual(larderCounts(decor), { onion: 5 });
+    assert.deepEqual(larderCounts(decor), { onion: { fridge: 5, boxes: 0 } });
   });
 
   it('takes only what the pack is short of, or nothing at all when it is not enough', () => {
@@ -69,9 +68,9 @@ describe('I574 rules', () => {
   });
 
   it('says both places in the row', () => {
-    assert.deepEqual(larderLine(1, 5, 3), { here: 'You have 1 here, ', there: '5 in the Refrigerator', short: false });
-    assert.deepEqual(larderLine(0, 2, 3), { here: 'None here, ', there: '2 in the Refrigerator', short: true });
-    assert.equal(larderLine(4, 0, 3), null);
+    assert.deepEqual(larderLine(1, { fridge: 5 }, 3), { here: 'You have 1 here, ', there: '5 in the Refrigerator', short: false });
+    assert.deepEqual(larderLine(0, { fridge: 2 }, 3), { here: 'None here, ', there: '2 in the Refrigerator', short: true });
+    assert.equal(larderLine(4, {}, 3), null);
   });
 });
 
@@ -125,7 +124,7 @@ describe('I574 making', () => {
     const seen = [];
     e = engineWith({}, { query: (h, cls, n, o) => { if (h !== 'packRoom') return null; seen.push([cls, n, { ...o.inv }]); return cls === 'cheese' ? 0 : n; } });
     assert.equal(larder.makingLarderPull(RECIPE, 1, null, e), true);
-    assert.deepEqual([e.said, e.inv.onion || 0], [[LARDER_TEXT.noRoom], 0]);
+    assert.deepEqual([e.said, e.inv.onion || 0], [[LARDER_TEXT.noRoom('the Refrigerator')], 0]);
     assert.deepEqual(seen, [['onion', 2, {}], ['cheese', 1, { onion: 2 }]], 'the second asked with the first in');
   });
 });
@@ -154,7 +153,7 @@ describe('I574 online', () => {
     larder._setSiteTake(async () => ({ ok: false, why: 'stale' }));
     larder.makingLarderPull(RECIPE, 1, () => assert.fail('not made'), e);
     await settle();
-    assert.deepEqual([total(e, 'onion'), e.inv.onion || 0, e.said.at(-1)], [5, 0, LARDER_TEXT.changed]);
+    assert.deepEqual([total(e, 'onion'), e.inv.onion || 0, e.said.at(-1)], [5, 0, LARDER_TEXT.changed.fridge]);
   });
 
   it('no answer half way: what came out is in the pack, the rest where it was', async () => {
