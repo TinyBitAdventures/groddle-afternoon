@@ -2879,13 +2879,33 @@
   ]
  },
  "release": {
-  "game": "0.128.0",
-  "deployed": "2026-12-28"
+  "game": "0.129.0",
+  "deployed": "2026-12-29"
  },
  "git": {
-  "commits": 7871,
+  "commits": 7879,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-29",
+    "kind": "fix",
+    "text": "Red-team security hardening (Door Drink shop box, attic/store ground babies, food ledger receipt) and Tier 1 gate fixes"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "fix",
+    "text": "Phone Levitation bag-close (#2058), Steward's Qualification encyclopedia page (#2059), and W259 unit-test/bug fixes"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "fix",
+    "text": "A used Bog Sac Powder keeps its charges when it changes hands (#1990)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "fix",
+    "text": "The rebuilt pages, keys and links for tonight's ideas"
+   },
    {
     "date": "2026-12-29",
     "kind": "fix",
@@ -2985,26 +3005,6 @@
     "date": "2026-12-29",
     "kind": "new",
     "text": "One-tap Help mine on phones (I909)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "improve",
-    "text": "Never more than a minute between meditations (I869)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "Make uses what is in your display boxes (I919)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "fix",
-    "text": "Dragging works on an iPad again, and its taps are no longer lost (#2050 #2051)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "fix",
-    "text": "Stand up cleanly when playing emotes while seated (#2047)"
    }
   ]
  },
