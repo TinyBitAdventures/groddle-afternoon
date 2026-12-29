@@ -18157,7 +18157,7 @@
      "symbol": "makingLarderFeature"
     }
    ],
-   "why": "Idea I919, after cook-from-refrigerator: the pack first, the Refrigerator, then your display boxes on the floor you stand on. A box for sale is left alone. Online the site takes from the box itself (src/CraftyStorage.php) and refuses when its count changed.",
+   "why": "Idea I919, after cook-from-refrigerator: the pack first, the Refrigerator, then your display boxes on the floor you stand on. In an apartment, a treehouse and a model home the boxes only. A box for sale is left alone. Online the site takes from the box itself (src/CraftyStorage.php) and refuses when its count changed.",
    "ruling": "Austin 2026-12-29 (I919): build it, without cabinets for now",
    "noCompare": "An addition of ours, not a change to something Glitch drew.",
    "rows": []

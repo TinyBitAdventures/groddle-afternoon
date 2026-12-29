@@ -13,7 +13,9 @@
  * food in the stored pack in the same write, so a reload in between finds it there. The same request twice settles
  * once (its op id). When the site can't be reached nothing moves and Make says so.
  *
- * Your own house's floors and your own Tower's, not a home you visit, not the apartment or the treehouse.
+ * Your own house's floors and your own Tower's, never a home you visit. In your other homes (js/home-kinds.js
+ * ROOM_KINDS, each its own room) your display boxes only: `place` is then that very home's name (js/home-rooms.js
+ * placeName), and the site takes from that home alone. A Quarter lot leads to your house, so it is the house.
  * Canvas: larderLast ("moved:<n>" | "refused:<why>").
  */
 import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
@@ -21,6 +23,8 @@ import { itemCount } from '../item-names.js?v=02574403';
 import { cabinetTake, sdbCheckEmpty, sdbSelling, takeDisplayStack } from '../home-storage.js?v=288c03d1';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import { setMakingLarder } from '../making.js?v=e937d571';
+import { homeRoomNo, placeName, readPlaceName } from '../home-rooms.js?v=f1178dbc';
+import { ROOM_KINDS } from '../home-kinds.js?v=42b72604';
 import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=11688a8e';
 import { homesFeature } from './homes-feature.js?v=eebd7972';
 import { takeStoredOnline } from './craftybot-feature.js?v=36e604fa';
@@ -62,26 +66,30 @@ function decorOf(at) {
   const st = homesFeature._state?.();
   if (!at) return null;
   if (at.place === 'tower') return st?.towerDecor?.[at.floor] || null;
+  const home = readPlaceName(at.place);
+  if (home) return st?.roomParts?.(home.kind, home.room)?.decor || null;
   return at.floor > 0 ? st?.floors?.upper?.[at.floor - 1] || null : st?.houseDecor || null;
 }
 
-/** The floor of your own house or Tower you stand on: { place, floor }, or null anywhere else. */
+/** The room of yours you stand in: { place: 'house' | 'tower', floor }, or { place: 'model:1', floor: 0 } in another home; null anywhere else. */
 export function larderPlace(engine) {
   if (!engine?.homeContext?.()?.inHome) return null;
   const st = homesFeature._state?.();
   const scene = st?.scene;
-  if (scene?.room !== 'interior' || scene.construction || scene.apartment || scene.treehouse) return null;
-  const at = scene.tower != null ? { place: 'tower', floor: Number(scene.tower) } : { place: 'house', floor: Math.max(0, Math.floor(Number(scene.houseFloor) || 0)) };
-  // The room on show is that floor's own (never a visit's, an apartment's or a treehouse's).
+  if (scene?.room !== 'interior' || scene.construction) return null;
+  const kind = ROOM_KINDS.find((k) => scene[k]);
+  const at = kind ? { place: placeName(kind, homeRoomNo(kind)), floor: 0 } : scene.tower != null ? { place: 'tower', floor: Number(scene.tower) } : { place: 'house', floor: Math.max(0, Math.floor(Number(scene.houseFloor) || 0)) };
+  // The room on show is that floor's (or that home's) own, never a visit's.
   const decor = decorOf(at);
   return decor && decor === st.decor ? at : null;
 }
 
 const toldKey = (at, pid) => `${at.place}:${at.floor}:${pid}`;
 
-/** How the rules read this floor's boxes: which are for sale, and what the site last said one holds. */
+/** How the rules read this room: the Refrigerators in the house and Tower only, which boxes are for sale, and what the site last said one holds. */
 function reading(engine, at) {
   return {
+    fridges: !readPlaceName(at?.place),
     forSale: (piece) => engine.query?.('displayBoxForSale', piece, engine) ?? sdbSelling(piece),
     held: (piece) => {
       const t = at && told.get(toldKey(at, piece.id));
@@ -169,11 +177,11 @@ async function pullOnline(engine, at, plan, again) {
     for (const step of why ? [] : plan) {
       const res = await siteTake({ kind: step.kind, place: at.place, floor: at.floor, pid: step.pid, slot: step.slot, cls: step.cls, n: step.n, expectedCount: step.count });
       if (!res.ok) {
-        why = res.why === 'offline' ? 'offline' : 'changed';
+        why = res.why === 'offline' || res.why === 'unknown' ? 'offline' : 'changed';
         if (step.kind === 'sdb') {
           where = 'boxes';
           const row = decorOf(at)?.placed?.find((p) => String(p.id) === String(step.pid))?.display?.count;
-          if (Number.isInteger(res.available) && row > res.available) told.set(toldKey(at, step.pid), { row, site: res.available });
+          if (res.why !== 'for_sale' && Number.isInteger(res.available) && row > res.available) told.set(toldKey(at, step.pid), { row, site: res.available });
           if (why === 'changed') engine.query?.('displayBoxesAsk', engine);
         }
         break;

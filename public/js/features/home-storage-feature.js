@@ -1129,9 +1129,8 @@ function ownBoxInfo(engine, row) {
 
 /** Furniture listing of the box itself (home-street-mp-feature): canVend is false while it is for sale. */
 function forSale(engine, row) {
-  // The furniture sales are the house's (home-street-mp-feature); a Tower piece's id is its floor's own.
-  if (ownState().tower != null) return false;
-  const verbs = engine.query?.('furnitureSaleLock', homesFeature._state?.()?.houseDecor, row.id, engine);
+  // Asked of the room you stand in: a piece's id is its own room's (home-street-mp-feature saleLock knows which rooms sell).
+  const verbs = engine.query?.('furnitureSaleLock', ownState().decor, row.id, engine);
   return typeof verbs === 'string' && Boolean(verbs);
 }
 

@@ -17,7 +17,6 @@
   "game:public/js/features/housing-showroom-feature.js": {"old":7,"model":0,"how":"reason","why":"Showroom and Testers' Lab try-outs: a model home's can wait (plan C)."},
   "game:public/js/features/item-finder-feature.js": {"old":10,"model":4,"how":"model"},
   "game:public/js/features/key-ring-feature.js": {"old":3,"model":1,"how":"model"},
-  "game:public/js/features/making-larder-feature.js": {"old":2,"model":0,"how":"reason","why":"The Crafting Larder reaches the house's and the Tower's rooms alone (CraftyStorage.php's rule)."},
   "game:public/js/features/neighbours-mp-feature.js": {"old":79,"model":39,"how":"model"},
   "game:public/js/features/quarter-feature.js": {"old":63,"model":63,"how":"model"},
   "game:public/js/features/realtime-feature.js": {"old":7,"model":1,"how":"table"},

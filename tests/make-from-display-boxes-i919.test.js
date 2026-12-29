@@ -1,7 +1,7 @@
 /**
  * I919: Make uses what is in your own Storage Display Boxes on the floor you stand on, after the pack and the
  * Refrigerator (js/making-larder.js, js/features/making-larder-feature.js). A box that is for sale is left alone, by
- * the page and by the site (site src/CraftyStorage.php "unsold"). Nothing is made twice and nothing is lost.
+ * the page and by the site (site src/CraftyStorage.php "unsold"). In every other home of yours too, each its own room. Nothing is made twice and nothing is lost.
  * Run: node --test tests/make-from-display-boxes-i919.test.js
  */
 import { after, before, beforeEach, describe, it } from 'node:test';
@@ -13,6 +13,8 @@ import { larderCounts, larderLine, larderPlan } from '../public/js/making-larder
 import { LARDER_TEXT, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=fe5a239b';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=eebd7972';
 import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=be21f54d';
+import { ROOM_KINDS } from '../public/js/home-kinds.js?v=42b72604';
+import { homeRoomNo, placeName, setHomeRoomNo } from '../public/js/home-rooms.js?v=f1178dbc';
 import { HAS_SITE, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP } from './php.js';
 import { runPhpHarness } from './crafty-storage-harness.js';
@@ -151,7 +153,88 @@ describe('I919 online', () => {
   });
 });
 
+describe('I919 in your other homes', () => {
+  /** You stand in home `n` of `kind`; the house and the other homes of the kind have boxes with the same number. */
+  function standIn(kind, n, placed) {
+    const rooms = { [placeName(kind, n)]: { decor: { placed } }, [placeName(kind, n + 1)]: { decor: { placed: [box(1, s('cheese', 40))] } } };
+    setHomeRoomNo(kind, n);
+    st = { houseDecor: { placed: [box(1, s('cheese', 50))] }, floors: { upper: [] }, towerDecor: [], scene: { room: 'interior', [kind]: true }, roomParts: (k, r) => rooms[placeName(k, r)] || null, decor: rooms[placeName(kind, n)].decor };
+    larder._reset();
+    return st.decor.placed;
+  }
+
+  for (const kind of ROOM_KINDS) {
+    for (const n of [1, 2]) {
+      it(`${kind} ${n}: that home's own boxes and no others, on your own and online`, async () => {
+        const mine = standIn(kind, n, [box(1, s('cheese', 6)), box(2, s('cheese', 9), { selling: true, price: 5 }), fridge(3, [s('cheese', 8)])]);
+        const solo = engineWith({});
+        assert.equal(larder.makingLarderLine('cheese', 3, solo).there, '6 in your display boxes');
+        assert.equal(larder.makingLarderPull(RECIPE, 1, null, solo), null);
+        assert.deepEqual([solo.inv.cheese, mine.map((p) => p.display?.count)], [3, [3, 9, undefined]]);
+        const e = engineWith({}, { mode: 'multiplayer' });
+        const asked = [];
+        larder._setSiteTake(async (q) => { asked.push(q); return { ok: true, taken: q.n }; }, async () => true);
+        larder.makingLarderPull(RECIPE, 1, () => {}, e);
+        await settle();
+        assert.deepEqual(asked.map((q) => [q.kind, q.place, q.floor, q.pid, q.n, q.expectedCount]), [['sdb', placeName(kind, n), 0, 1, 3, 3]]);
+        assert.deepEqual([e.inv.cheese, mine[0].display, st.houseDecor.placed[0].display.count], [3, undefined, 50]);
+      });
+    }
+  }
+
+  it('you walk to another home of the kind while the site is asked: the box asked for is the one emptied', async () => {
+    const kind = ROOM_KINDS[0];
+    const mine = standIn(kind, 1, [box(1, s('cheese', 6))]);
+    const e = engineWith({}, { mode: 'multiplayer' });
+    larder._setSiteTake(async (q) => { setHomeRoomNo(kind, 2); return { ok: true, taken: q.n }; }, async () => true);
+    larder.makingLarderPull(RECIPE, 1, () => {}, e);
+    await settle();
+    assert.equal(homeRoomNo(kind), 2);
+    assert.deepEqual([mine[0].display.count, st.roomParts(kind, 2).decor.placed[0].display.count], [3, 40]);
+  });
+
+  it('a home you visit, or one whose room is not the one on show: nothing', () => {
+    standIn(ROOM_KINDS[0], 1, [box(1, s('cheese', 6))]);
+    const away = engineWith({}, { homeContext: () => ({ inHome: false }) });
+    assert.equal(larder.makingLarderLine('cheese', 3, away), null);
+    st.decor = { placed: [box(1, s('cheese', 6))] };
+    larder._reset();
+    assert.equal(larder._place(engineWith({})), null);
+  });
+
+  it('refused as for sale: the count is not remembered against the box', async () => {
+    standIn(ROOM_KINDS[0], 1, [box(1, s('cheese', 6))]);
+    const e = engineWith({}, { mode: 'multiplayer' });
+    larder._setSiteTake(async () => ({ ok: false, why: 'for_sale', available: 0 }), async () => true);
+    larder.makingLarderPull(RECIPE, 1, () => assert.fail('not made'), e);
+    await settle();
+    assert.equal(e.said.at(-1), LARDER_TEXT.changed.boxes);
+    larder.onSceneEnter();
+    assert.equal(larder.makingLarderLine('cheese', 3, e).there, '6 in your display boxes');
+  });
+
+  it('a site from before knows no such place: it says so as when it can not be reached', async () => {
+    standIn(ROOM_KINDS[0], 1, [box(1, s('cheese', 6))]);
+    const e = engineWith({}, { mode: 'multiplayer' });
+    larder._setSiteTake(async () => ({ ok: false, why: 'unknown', available: null }), async () => true);
+    larder.makingLarderPull(RECIPE, 1, () => assert.fail('not made'), e);
+    await settle();
+    assert.equal(e.said.at(-1), LARDER_TEXT.offline);
+  });
+});
+
 describe('I919 at the site', () => {
+  it('every other home of the owner: its own box, once; not one for sale, changed, given up or a cabinet', (t) => {
+    if (!HAS_SITE || !HAS_PHP) return t.skip('no site checkout or php');
+    const r = runPhpHarness('make_from_rooms');
+    assert.deepEqual(Object.entries(r.took).map(([k, v]) => [k, v.status, v.taken, v.remaining]), [['apartment', 'settled', 2, 6], ['apartment:1', 'settled', 2, 5], ['treehouse', 'settled', 2, 4], ['model:1', 'settled', 2, 2]]);
+    assert.deepEqual([r.again.again, r.again.taken], [true, 2]);
+    assert.deepEqual([r.stale.why, r.stale.available], ['stale', 6]);
+    assert.deepEqual([r.selling.why, r.notHeld.why, r.neverUsed.why, r.empty.why], ['for_sale', 'place', 'place', 'place']);
+    assert.deepEqual(r.bad, { cabinet: null, bot: null, upstairs: null, wrongId: null, noSuchHome: null, hall: null, other: { error: 'forbidden' } });
+    assert.deepEqual([r.pack.grain, r.left, r.houseBox], [9, [50, 6, 5, 4, 5, 2, 3], 1], 'nothing made, nothing lost, and the house untouched');
+  });
+
   it('refuses a selling box, a changed count and another player\'s box; takes the rest once', (t) => {
     if (!HAS_SITE || !HAS_PHP) return t.skip('no site checkout or php');
     const r = runPhpHarness('make_from_boxes');

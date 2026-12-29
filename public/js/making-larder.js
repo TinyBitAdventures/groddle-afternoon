@@ -8,6 +8,7 @@
  *
  * I919 (ours): then your Storage Display Boxes on that floor, after the Refrigerator. Glitch's Crafty Bot looked in
  * them (items/npc_crafty_bot.js findItem 1885-1932); its Make did not. A box that is for sale is left alone.
+ * In an apartment, a treehouse and a model home the boxes only (`fridges` false).
  */
 import { REFRIGERATOR_CLASS } from './refrigerator.js?v=80989f10';
 import { SDB_CLASS, sdbSelling } from './home-storage.js?v=288c03d1';
@@ -23,13 +24,13 @@ function plainSlot(slot) {
  * Every plain stack within reach in a room, in the order it is used: the Refrigerators' (the last slots first, as
  * Take out), then the display boxes'. [{ kind: 'cab'|'sdb', pid, slot, cls, count }], a box's slot null.
  * `forSale(piece)`: a box to leave alone (its own row's word unless given). `held(piece)`: how many the site last
- * said a box has, when that is fewer than its row shows, else null.
+ * said a box has, when that is fewer than its row shows, else null. `fridges` false: the display boxes alone.
  */
-export function larderStacks(decor, { forSale = sdbSelling, held = () => null } = {}) {
+export function larderStacks(decor, { forSale = sdbSelling, held = () => null, fridges = true } = {}) {
   const fridge = [];
   const boxes = [];
   for (const p of decor?.placed || []) {
-    if (p?.classTsid === REFRIGERATOR_CLASS && Array.isArray(p.contents)) {
+    if (p?.classTsid === REFRIGERATOR_CLASS && fridges && Array.isArray(p.contents)) {
       for (let i = p.contents.length - 1; i >= 0; i -= 1) {
         const s = p.contents[i];
         if (plainSlot(s)) fridge.push({ kind: 'cab', pid: p.id, slot: i, cls: s.classTsid, count: whole(s.count) });

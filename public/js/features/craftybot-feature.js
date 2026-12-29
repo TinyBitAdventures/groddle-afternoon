@@ -61,6 +61,7 @@ import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../t
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=e937d571';
 import { listDroppedStacks } from '../world-items.js?v=d0461f2e';
 import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=eebd7972';
+import { readPlaceName } from '../home-rooms.js?v=f1178dbc';
 import { towerApi } from './home-tower-feature.js?v=e0f66087';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=288c03d1';
 import {
@@ -285,15 +286,18 @@ const sitePlace = (room) => (room === 'tower' ? 'tower' : 'house');
  * I574: one stack out of storage on a floor of your own house or Tower, through the site's owner take (the one the
  * bot uses), into the stored pack. { ok, taken } or { ok: false, why, available }: 'offline' when there was no
  * answer; `available` how many the site says are there, null when it did not say. I919: kind 'sdb' is a display box
- * (no slot), refused while it is for sale.
+ * (no slot), refused while it is for sale; its `place` may also be another home of yours ('apartment', 'model:1').
+ * 'unknown': a site from before that has no such place.
  */
 export async function takeStoredOnline({ kind = 'cab', place = 'house', floor = 0, pid, slot, cls, n, expectedCount }) {
   const box = kind === 'sdb';
   const room = place === 'tower' ? 'tower' : 'interior';
+  const home = readPlaceName(place);
   const res = await craftySiteCall('homes/crafty/take', {
     method: 'POST',
-    body: { op: newCraftyOp(), kind, id: `${kind}:${pid}${box ? '' : `:${slot}`}${floorTag(floor, room)}`, cls, n, floor, expectedCount, pid, ...(box ? { unsold: true } : { slot }), ...(room === 'tower' ? { place } : {}) },
+    body: { op: newCraftyOp(), kind, id: `${kind}:${pid}${box ? '' : `:${slot}`}${home ? `@${place}` : floorTag(floor, room)}`, cls, n, floor, expectedCount, pid, ...(box ? { unsold: true } : { slot }), ...(home || room === 'tower' ? { place } : {}) },
   });
+  if (home && res.status === 400) return { ok: false, why: 'unknown', available: null };
   const taken = Math.floor(Number(res.data?.taken) || 0);
   if (res.ok && res.data?.status === 'settled' && taken > 0) return { ok: true, taken };
   return { ok: false, why: res.status ? String(res.data?.why || 'refused') : 'offline', available: Number.isInteger(res.data?.available) ? res.data.available : null };
