@@ -74,7 +74,7 @@ import { nearWords } from '../encyclopedia/stores.mjs';
 import { plannerData, plannerJson } from './planner.mjs';
 import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=56b3b2f2';
 import { howLinks } from '../encyclopedia/guides.mjs';
-import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=868f66ba';
+import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=7646fd5c';
 import { BALL_NANDU_NOTE, BALL_NANDU_OURS } from '../../public/js/small-items.js?v=55744f88';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -1615,12 +1615,14 @@ function newItemPage(n, ctx) {
   const vendorCards = n.sold.map((s) => P.vendorCard(ency.stores.get(s.store) || `vendor:${s.store}`, { label: `${s.label}, during ${s.season}`, price: s.price }));
   const recipe = n.recipe ? (() => {
     const c = costs.recipeCosts({ key: n.recipe.id, ...n.recipe });
+    // The A to Z of recipes links by the recipe list's key, which is not always its id (the Refrigerator's).
+    const recipeKey = Object.entries(content('recipes.json')).find(([, r]) => r.id === n.recipe.id)?.[0] || n.recipe.id;
     const chips = [
       P.chip(c.energy ? `${fmt(c.energy)} energy each` : 'no energy'),
       P.chip(esc(c.time)),
       ...(n.recipeSeason ? [P.chip(`only during ${esc(n.recipeSeason)}`)] : []),
     ];
-    return P.recipeRow({ ...n.recipe, name: '' }, { id: `recipe-${n.recipe.id}`, skills: c.skills, chips });
+    return P.recipeRow({ ...n.recipe, name: '' }, { id: `recipe-${recipeKey}`, skills: c.skills, chips });
   })() : '';
   const questLink = n.quest?.classTsid && ency.entries.has(`quests:${n.quest.classTsid}`)
     ? `<a href="${P.href(`quests:${n.quest.classTsid}`)}">${esc(n.quest.title)}</a>`

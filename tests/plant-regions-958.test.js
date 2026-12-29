@@ -5,13 +5,13 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
-import { createQuestState } from '../public/js/quests.js?v=ae5a639b';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=1494dd55';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17d2782c';
+import { createQuestState } from '../public/js/quests.js?v=700154f1';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=6bc8a82d';
 import {
   BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, CAN_PLANT_MAPPINGS, beanRegionsDoneLine, createPlot, performPlotVerb,
-} from '../public/js/patches.js?v=e9614ef0';
-import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from '../public/js/street-spirits.js?v=868f66ba';
+} from '../public/js/patches.js?v=bf9fc809';
+import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from '../public/js/street-spirits.js?v=7646fd5c';
 
 const pub = (p) => fileURLToPath(new URL(`../public/${p}`, import.meta.url));
 const game = readFileSync(pub('game.js'), 'utf8');

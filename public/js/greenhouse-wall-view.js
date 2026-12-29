@@ -4,7 +4,7 @@
  * drawn and again only when the clock has changed the sky (greenhouseViewKey): nothing moves between.
  */
 
-import { greenhouseSkyAt, greenhouseSkyPatches, greenhouseViewKey, greenhouseViewLight } from './greenhouse-wall.js?v=00000000';
+import { greenhouseSkyAt, greenhouseSkyPatches, greenhouseViewKey, greenhouseViewLight } from './greenhouse-wall.js?v=085af5c9';
 
 const BANDS = 48;
 

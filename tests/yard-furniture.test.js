@@ -26,7 +26,7 @@ import {
 import {
   fitYardPieces, furnitureDef, furnitureSize, listPlaceable, moveFurniture, normalizeHomeDecorState, pickUpFurniture, placeFurniture,
   snapPlacement, yardAround, yardRestY,
-} from '../public/js/home-decor.js?v=e8f1b5df';
+} from '../public/js/home-decor.js?v=e87c5ac7';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 import { isStorageClass } from '../public/js/home-storage.js?v=288c03d1';
 import { isTrophyCaseClass } from '../public/js/old-house-storage.js?v=6520b224';

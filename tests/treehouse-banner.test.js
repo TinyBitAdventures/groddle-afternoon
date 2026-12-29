@@ -56,9 +56,9 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=678efb4a');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=71cb0417');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS } = await import('../public/js/treehouse-listing.js?v=f850a19e');
+const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=64dcf42a');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=f85cb4e8');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS } = await import('../public/js/treehouse-listing.js?v=f20d0539');
 
 const BLOCK = TREEHOUSE_BLOCKS[0].tsid;
 const QUARTER = JSON.parse(readFileSync(join(root, 'public/assets/streets', `${BLOCK}.json`), 'utf8'));

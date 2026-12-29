@@ -14,10 +14,10 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fakePixi, FakeEl } from './fake-scene.js';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
-import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=9998803a';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17d2782c';
+import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=d94bfb64';
 import { JOURNEY_BUFF, purpleTimeline } from '../public/js/purple-journey.js?v=5e078ed8';
-import * as homes from '../public/js/homes.js?v=a1f21bec';
+import * as homes from '../public/js/homes.js?v=4c152b3c';
 
 const SPIKE = join(import.meta.dirname, '..');
 const { HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID, homeEnterTransition } = homes;

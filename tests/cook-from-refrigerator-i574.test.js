@@ -8,11 +8,11 @@
 import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { canCraft, craftRecipe, listRecipes, loadRecipeCatalogFromFile, recipeInputHave } from '../public/js/making.js?v=e937d571';
+import { canCraft, craftRecipe, listRecipes, loadRecipeCatalogFromFile, recipeInputHave } from '../public/js/making.js?v=3c09c9d5';
 import { REFRIGERATOR_CLASS } from '../public/js/refrigerator.js?v=80989f10';
-import { larderCounts, larderLine, larderPlan, larderShort } from '../public/js/making-larder.js?v=11688a8e';
-import { LARDER_TEXT, larderPlace, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=fe5a239b';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=eebd7972';
+import { larderCounts, larderLine, larderPlan, larderShort } from '../public/js/making-larder.js?v=6a18cab5';
+import { LARDER_TEXT, larderPlace, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=6bc259b6';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=cfdd4f2a';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 const fridge = (id, contents) => ({ id, classTsid: REFRIGERATOR_CLASS, x: 300, y: 560, contents });

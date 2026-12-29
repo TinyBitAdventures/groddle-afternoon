@@ -46,7 +46,7 @@ import {
   normalizeParty,
   partiersLine,
   partyCommand,
-} from '../party.js?v=7615aab8';
+} from '../party.js?v=f187adbc';
 import { appendLinkedText } from '../chat-links.js?v=597e5e13';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';

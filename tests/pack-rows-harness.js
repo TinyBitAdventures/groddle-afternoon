@@ -5,10 +5,10 @@
  * at level 60 who knows every skill holds five of the item; anything else a feature asks the engine
  * for answers undefined. game.js's own use rows for Cubimal boxes, the Stoot doll and tickets are not modelled.
  */
-import { getBuffItemInfo } from '../public/js/buffs.js?v=0fd2f2b5';
+import { getBuffItemInfo } from '../public/js/buffs.js?v=bcf84ea1';
 import { getItemUseInfo } from '../public/js/inventory.js?v=f2b875a0';
-import { listSkills } from '../public/js/skills.js?v=648cb5b7';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=c4367706';
+import { listSkills } from '../public/js/skills.js?v=00c267a4';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=7a614886';
 import { sortPackRows } from '../public/js/pack-verb-order.js?v=69f9afe8';
 
 const SKILLS = listSkills().map((s) => s.classTsid || s.id || s);

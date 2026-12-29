@@ -19,7 +19,7 @@
 
 import { hallPieceIndex, hallPieceUrl, isHallPiece, lookPiecePrefix } from './group-hall-style.js?v=d0fdbcb9';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from './home-wallpaper-art.js?v=a8b5d165';
-import { GREENHOUSE_WALL, GREENHOUSE_WALL_MAP, greenhousePieceUrl, greenhouseRows, isGreenhousePiece } from './greenhouse-wall.js?v=00000000';
+import { GREENHOUSE_WALL, GREENHOUSE_WALL_MAP, greenhousePieceUrl, greenhouseRows, isGreenhousePiece } from './greenhouse-wall.js?v=085af5c9';
 import { ROOF_TOP, isRoofTopPiece, roofTopRows, roofTopUrl } from './house-roof-top.js?v=f4dee98d';
 
 export const PIECE_DIR = 'assets/homes/wallpaper/';

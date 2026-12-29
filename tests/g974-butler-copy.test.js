@@ -16,11 +16,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { giftOffer, giveGiftTo, nextHandover, normalizeButlerState, normalizeParcelBox, setGift, stackCopy } from '../public/js/butler.js?v=c3a1013e';
-import { applyButlerStock, mergeParcels, normalizeButlerStock, normalizeGiftAnswer, normalizeParcels } from '../public/js/neighbours-mp.js?v=8180a9f3';
-import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=f34307ae';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=c4367706';
+import { applyButlerStock, mergeParcels, normalizeButlerStock, normalizeGiftAnswer, normalizeParcels } from '../public/js/neighbours-mp.js?v=22b7f94e';
+import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=c2396389';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=7a614886';
 import { addItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { createMinnAccount } from '../public/js/minn-account.js?v=2dcac0ab';
+import { createMinnAccount } from '../public/js/minn-account.js?v=913b5387';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

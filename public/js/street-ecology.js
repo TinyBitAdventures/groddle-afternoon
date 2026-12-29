@@ -6,8 +6,8 @@
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=4ded635c';
 import { behindFloor } from './reach.js?v=1cb48301';
-import { animalStretch, itemWalls } from './item-walls.js?v=30eb9cca';
-import { followFloorY, walkSurfaceY } from './walk-surface.js?v=a5f17b4c';
+import { animalStretch, itemWalls } from './item-walls.js?v=d20f70c1';
+import { followFloorY, walkSurfaceY } from './walk-surface.js?v=76abded5';
 import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=dd98b77c';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=f23a39a6';
 import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=5f570c49';
@@ -37,7 +37,7 @@ import { slothGeometry } from './sloth-geometry.js?v=c1b4e6f3';
 import { SLOTH_KNOCKER_ART } from './sloth-art.js?v=01556b75';
 import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=f7bfc5f2';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
-import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=868f66ba';
+import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=7646fd5c';
 import { STREET_INDEX } from './street-loader.js?v=d2ec8002';
 import { PUZZLE_TRIGGER_BOXES } from './puzzle-trigger-boxes-data.js?v=7baa3c5e';
 

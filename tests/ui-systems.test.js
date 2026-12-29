@@ -20,7 +20,7 @@ import {
   isToolItem,
   getItemUseInfo,
 } from '../public/js/inventory.js?v=f2b875a0';
-import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=e937d571';
+import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=3c09c9d5';
 import {
   createQuestState,
   assignQuest,
@@ -28,8 +28,8 @@ import {
   getQuestProgress,
   listQuestTracker,
   QUEST_CATALOG,
-} from '../public/js/quests.js?v=ae5a639b';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
+} from '../public/js/quests.js?v=700154f1';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17d2782c';
 
 const __dirnameUi = dirname(fileURLToPath(import.meta.url));
 before(async () => {
@@ -42,7 +42,7 @@ import {
   listBuyOffers,
   listSellOffers,
   createVendorSellQuote,
-} from '../public/js/vendor.js?v=ffeff14c';
+} from '../public/js/vendor.js?v=722dc6a9';
 import {
   buildMapGraph,
   buildHubMapView,
@@ -52,7 +52,7 @@ import {
   segmentMid,
   listHubsFromIndex,
   resolveHubId,
-} from '../public/js/map-graph.js?v=e1cd6f6f';
+} from '../public/js/map-graph.js?v=de4797b3';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=d2ec8002';
 import { listMapDestinations } from '../public/js/travel.js?v=7fd6e363';
 import { readFileSync } from 'node:fs';

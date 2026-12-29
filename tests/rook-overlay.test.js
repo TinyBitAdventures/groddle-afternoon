@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOK_SCRATCH_SETTINGS, blockedAt, createRookScratch, onscreenPoint, peckStand, perchPoint } from '../public/js/rook-scratch.js?v=351cd812';
-import { overlayAllowed, seededRng } from '../public/js/features/rook-scratch-feature.js?v=5921ace3';
-import { clampRect, createRookOverlay, cutOut, readPage } from '../public/js/ui/rook-overlay.js?v=00000000';
+import { ROOK_SCRATCH_SETTINGS, blockedAt, createRookScratch, onscreenPoint, peckStand, perchPoint } from '../public/js/rook-scratch.js?v=844007cc';
+import { overlayAllowed, seededRng } from '../public/js/features/rook-scratch-feature.js?v=24d7a06e';
+import { clampRect, createRookOverlay, cutOut, readPage } from '../public/js/ui/rook-overlay.js?v=74e4ea4f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const S = ROOK_SCRATCH_SETTINGS;

@@ -39,10 +39,10 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a34d82e0';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { gameNow, getGameDayKey } from '../game-day.js?v=6a011ead';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=7eec2b69';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=7eec2b69';
-import { setSeasonalRecipeCheck } from '../making.js?v=e937d571';
-import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=c4367706';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=49cc118d';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=49cc118d';
+import { setSeasonalRecipeCheck } from '../making.js?v=3c09c9d5';
+import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=7a614886';
 import { cardAwaitsWords } from '../copy-tags.js?v=615eefb8';
 import {
   CARD_CLASS,
@@ -70,7 +70,7 @@ import {
   signedByMe,
 } from '../glitchmas-cards.js?v=2517f35d';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
-import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
+import { createMinnAccount } from '../minn-account.js?v=913b5387';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 
 /*
@@ -106,17 +106,17 @@ function takePumpkin(engine, cls, copy) {
   engine.query?.('packTakeUnit', cls, at, 1, engine);
   takeToolCopy(engine.toolState, cls, { copy: at });
 }
-import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
+import { landingY, nearestSurfaceY } from '../walk-surface.js?v=76abded5';
 import { isStandable } from '../street-model.js?v=4ded635c';
-import { indoorReason } from '../indoors.js?v=17c9a285';
+import { indoorReason } from '../indoors.js?v=3dc0f457';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=223df590';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=c484655a';
+import { emblemCostFor } from '../shrines.js?v=463a6e4d';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=8406cba4';
-import { payDrop } from './drops-feature.js?v=db6f9a92';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=353be782';
+import { payDrop } from './drops-feature.js?v=4037abf1';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=5b0fb5dd';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -179,7 +179,7 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=4d3ac590';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
-import { modelHomeSnow } from '../model-home.js?v=c1446dfc';
+import { modelHomeSnow } from '../model-home.js?v=336d0cff';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';
 
 export const SEASONS_FEATURE_ID = 'seasons';

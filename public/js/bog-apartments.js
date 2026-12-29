@@ -19,7 +19,7 @@
  * PURE (no Pixi, no DOM); tools/build-rebuilt-rooms.mjs writes each building's street JSON and updates its parent.
  */
 
-import { isBogQuarterStreet } from './bog-quarters.js?v=00000000';
+import { isBogQuarterStreet } from './bog-quarters.js?v=8857e634';
 
 export const FROUGHTFUL_VILLA_TSID = 'GQF0100000001';
 export const FROUGHTFUL_VILLA_TEMPLATE_TSID = 'GCR18H2DTFS17FB';

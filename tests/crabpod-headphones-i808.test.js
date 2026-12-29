@@ -6,9 +6,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { HEADPHONES, headphonesArticle, withHeadphones } from '../tools/headphones/build.mjs';
-import { SLOT_PARTS, expandRig, frameDrawList, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js';
-import { normalizeVectorFields, randomVectorFields } from '../public/js/avatar-looks.js';
-import { filterOptions } from '../public/js/avatar-tiles.js';
+import { SLOT_PARTS, expandRig, frameDrawList, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=c3559f28';
+import { normalizeVectorFields, randomVectorFields } from '../public/js/avatar-looks.js?v=5375d90f';
+import { filterOptions } from '../public/js/avatar-tiles.js?v=67e8df67';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../public/assets/avatar/${f}`, import.meta.url), 'utf8'));
 const catalog = read('catalog.json');

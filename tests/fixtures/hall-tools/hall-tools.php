@@ -71,10 +71,11 @@ try {
         $save = json_encode(['kind' => 'groddle-multiplayer', 'format' => 1, 'entries' => ['playerState' => json_encode($state)]]);
         $db->execute("INSERT INTO {$saves} (user_id, data, version, updated_at) VALUES (?, ?, 1, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)", [$id, $save, $at]);
     };
-    $inv = ['class_axe' => 4, 'pick' => 1, 'hoe' => 1, 'firefly_jar' => 1, 'emotional_bear' => 1, 'still' => 1, 'random_kindness' => 1, 'potion_rook_balm' => 2, 'apple' => 3];
+    $inv = ['class_axe' => 4, 'pick' => 1, 'hatchet' => 1, 'hoe' => 1, 'firefly_jar' => 1, 'emotional_bear' => 1, 'still' => 1, 'random_kindness' => 1, 'potion_rook_balm' => 2, 'apple' => 3];
     $condition = [
         'class_axe' => ['copies' => [300, 40, 300, 0], 'remaining' => 300, 'broken' => false],
         'pick' => ['remaining' => 60, 'broken' => false], // an older save's one value
+        'hatchet' => ['copies' => [20], 'remaining' => 20, 'broken' => false],
         'potion_rook_balm' => ['copies' => [2, 5], 'remaining' => 2, 'broken' => false],
         'firefly_jar' => ['copies' => [7], 'remaining' => 7, 'broken' => false],
     ];
@@ -109,6 +110,12 @@ try {
         $out['refused'][$k] = $stock(1, $c, $n);
     }
     $out['afterRefusals'] = $ledger->peek(ADA)['items'];
+    // One worn hatchet in the pack and another in a cabinet at home, which the ledger counts and the pack does not.
+    Ledger::atomically($db, static function () use ($db, $ledger, $now): void {
+        $l = $ledger->lock(ADA, $now);
+        \Groddle\Minn\LedgerBoxes::move($db, ADA, $l['currants'], ['hatchet' => 2] + $l['items'], $l['items'], $now);
+    });
+    $out['oneAtHome'] = $stock(4, 'hatchet', 1) + ['held' => $ledger->peek(ADA)['items']->hatchet ?? 0];
     $out['neverSaved'] = $stock(4, 'hoe', 1); // no wear in the save: as it was made
     $id = $op('hb');
     $out['stock'] = $stock(1, 'class_axe', 2, $id);

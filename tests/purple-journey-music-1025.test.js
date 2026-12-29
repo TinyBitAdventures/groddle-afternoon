@@ -13,8 +13,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { fakePixi, FakeEl } from './fake-scene.js';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
-import * as feature from '../public/js/features/purple-journey-feature.js?v=9998803a';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17d2782c';
+import * as feature from '../public/js/features/purple-journey-feature.js?v=d94bfb64';
 import * as ambient from '../public/js/ambient-music.js?v=b22467eb';
 
 const SPIKE = join(import.meta.dirname, '..');

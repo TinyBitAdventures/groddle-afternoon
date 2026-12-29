@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HUD_COUNT_STEP, HUD_SHORT_OVER, drawHudCount, hudCount, hudCountStep, pickPhoneOverflow, renderTopBar } from '../public/js/ui/topbar.js?v=c0b9be0c';
+import { HUD_COUNT_STEP, HUD_SHORT_OVER, drawHudCount, hudCount, hudCountStep, pickPhoneOverflow, renderTopBar } from '../public/js/ui/topbar.js?v=869f56ff';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 

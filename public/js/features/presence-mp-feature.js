@@ -18,7 +18,7 @@
  *
  * QA: canvas data presenceCount, presenceOff; window.groddlePresence.
  */
-import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
+import { createMinnAccount } from '../minn-account.js?v=913b5387';
 
 export const PRESENCE_MP_FEATURE_ID = 'presence-mp';
 

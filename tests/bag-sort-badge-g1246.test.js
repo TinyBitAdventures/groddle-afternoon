@@ -28,7 +28,7 @@ import {
   sortWords,
 } from '../public/js/pack-slots.js?v=72edcf38';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=4b209882';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=2924cfb8';
 import { packSlotTip } from '../public/js/ui/pack-row.js?v=9b6b2ef9';
 import { CHECK_ICON, verbRowInner } from '../public/js/ui/verb-menu.js?v=bdf97565';
 

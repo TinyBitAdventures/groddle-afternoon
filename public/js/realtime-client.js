@@ -28,7 +28,7 @@
  * 'stopped' (stop() was called).
  */
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { chatLines } from './chat-lines.js?v=00000000';
+import { chatLines } from './chat-lines.js?v=c06d4351';
 import { setCopyTagSelf } from './copy-tags.js?v=615eefb8';
 import { OID_RE } from './owed-book.js?v=fbbefb52';
 import { POSE_STATES } from './avatar-anims.js?v=7fe9e3ff';

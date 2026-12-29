@@ -5,10 +5,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { cleanHomeNames, homeNameKey, homeNameOf, HOME_NAMES_TEXT, moveHomeName, readHomeName, withHomeName } from '../public/js/home-names.js?v=00000000';
-import { homeName, keyHomes, namedHome, receivedName, yourHome } from '../public/js/home-keys.js?v=48ac070b';
-import { finderWhere } from '../public/js/item-finder.js';
-import { homeNamesFeature as F } from '../public/js/features/home-names-feature.js?v=00000000';
+import { cleanHomeNames, homeNameKey, homeNameOf, HOME_NAMES_TEXT, moveHomeName, readHomeName, withHomeName } from '../public/js/home-names.js?v=fd71df8e';
+import { homeName, keyHomes, namedHome, receivedName, yourHome } from '../public/js/home-keys.js?v=c48c06c7';
+import { finderWhere } from '../public/js/item-finder.js?v=0a60a3cc';
+import { homeNamesFeature as F } from '../public/js/features/home-names-feature.js?v=4c0132e9';
 
 const APT = { kind: 'apartment', street: 'GDOBRNDMU2V2Q34', lot: 240 };
 const BOG = { kind: 'apartment', street: 'GQF0100000001', lot: 303 };

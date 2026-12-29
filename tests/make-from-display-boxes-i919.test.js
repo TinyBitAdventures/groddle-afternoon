@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REFRIGERATOR_CLASS } from '../public/js/refrigerator.js?v=80989f10';
 import { SDB_CLASS } from '../public/js/home-storage.js?v=288c03d1';
-import { larderCounts, larderLine, larderPlan } from '../public/js/making-larder.js?v=11688a8e';
-import { LARDER_TEXT, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=fe5a239b';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=eebd7972';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=be21f54d';
+import { larderCounts, larderLine, larderPlan } from '../public/js/making-larder.js?v=6a18cab5';
+import { LARDER_TEXT, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=6bc259b6';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=cfdd4f2a';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=1bb3c204';
 import { ROOM_KINDS } from '../public/js/home-kinds.js?v=42b72604';
 import { homeRoomNo, placeName, setHomeRoomNo } from '../public/js/home-rooms.js?v=f1178dbc';
 import { HAS_SITE, sitePath } from '../tools/repos.mjs';
@@ -211,6 +211,20 @@ describe('I919 in your other homes', () => {
     assert.equal(e.said.at(-1), LARDER_TEXT.changed.boxes);
     larder.onSceneEnter();
     assert.equal(larder.makingLarderLine('cheese', 3, e).there, '6 in your display boxes');
+  });
+
+  it('a count remembered from a refusal goes when the box was filled again since', async () => {
+    standIn(ROOM_KINDS[0], 1, [box(1, s('cheese', 10))]);
+    const e = engineWith({}, { mode: 'multiplayer' });
+    let site = 5; // a sale this page has not heard of
+    const asked = [];
+    larder._setSiteTake(async (q) => { asked.push(q.expectedCount); return { ok: false, why: 'stale', available: site }; }, async () => true);
+    const press = async () => { larder.onSceneEnter(); larder.makingLarderPull(RECIPE, 1, () => assert.fail('not made'), e); await settle(); };
+    await press();
+    site = 10; // heard of now, and the owner filled the box to 10 again
+    await press();
+    await press();
+    assert.deepEqual(asked, [10, 5, 10]);
   });
 
   it('a site from before knows no such place: it says so as when it can not be reached', async () => {

@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { clockWhen, opensWhen, waitShort } from '../public/js/opens-when.js?v=be99d655';
 import { needEntry, projectEntry, statusLine, waitLine } from '../public/js/projects-tracker.js?v=3475891c';
-import { needsSummary } from '../public/js/ui/projects-sheet.js?v=0fcd53b7';
-import { featuredPillText, featuredStatus } from '../public/js/featured-project.js?v=519fc2df';
+import { needsSummary } from '../public/js/ui/projects-sheet.js?v=77fe9e8a';
+import { featuredPillText, featuredStatus } from '../public/js/featured-project.js?v=796bd30c';
 import { mergePersonalRow, rowFromServer } from '../public/js/street-jobs-mp.js?v=0ca1646d';
 import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 

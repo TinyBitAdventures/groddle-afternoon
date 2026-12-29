@@ -11,12 +11,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=32d4fe72';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=36e604fa';
+import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=21a0638e';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=57e185b3';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
-import { INTERIOR, createHomeDecorState } from '../public/js/home-decor.js?v=e8f1b5df';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=607fff4f';
-import { renderHomeLocation } from '../public/js/home-shot-render.js?v=dfd13080';
+import { INTERIOR, createHomeDecorState } from '../public/js/home-decor.js?v=e87c5ac7';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=2b6ae97e';
+import { renderHomeLocation } from '../public/js/home-shot-render.js?v=6084de92';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 class Obj {

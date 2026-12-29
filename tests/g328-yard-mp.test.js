@@ -25,9 +25,9 @@ import {
   treeSnapshot,
   visitorAnimalState,
   visitorTreeState,
-} from '../public/js/yard-verbs-mp.js?v=4522ce37';
-import { FIREFLY_JAR_FULL, STOCK_NODE_VERBS, applyStockAct, homeNodes } from '../public/js/yard-stock-mp.js?v=01fcbbf0';
-import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=a92847ed';
+} from '../public/js/yard-verbs-mp.js?v=cd107e98';
+import { FIREFLY_JAR_FULL, STOCK_NODE_VERBS, applyStockAct, homeNodes } from '../public/js/yard-stock-mp.js?v=96fa95f4';
+import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=8f472e09';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

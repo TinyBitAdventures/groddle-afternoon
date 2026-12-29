@@ -74,7 +74,7 @@ describe('what a player is owed waits for them', { skip: skipDb }, () => {
 
   it('sixty at once: the page is told every id, for what the realtime server still tells of', async () => {
     assert.deepEqual([r.many.currants, r.many.applied, r.many.slice.stamp.length], [1060, 24, 60]);
-    const { tradeFeature } = await import('../public/js/features/trade-feature.js?v=a6925515');
+    const { tradeFeature } = await import('../public/js/features/trade-feature.js?v=9f12302b');
     tradeFeature.restore(r.many.slice, { mode: 'multiplayer' });
     for (const id of r.many.slice.stamp) assert.equal(tradeFeature.ledgerReceipt(id, { mode: 'multiplayer' }), false, id);
     assert.equal(tradeFeature.save().applied.length, 60, 'and lists them all until a write lands');

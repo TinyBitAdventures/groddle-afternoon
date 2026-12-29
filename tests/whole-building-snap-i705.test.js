@@ -11,9 +11,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { HOME_SHOT_COPY, buildingShotState } from '../public/js/home-shot.js?v=fd7e7ecf';
-import { renderHomeShot } from '../public/js/home-shot-render.js?v=dfd13080';
-import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=6451e660';
+import { HOME_SHOT_COPY, buildingShotState } from '../public/js/home-shot.js?v=3cfbb3e8';
+import { renderHomeShot } from '../public/js/home-shot-render.js?v=6084de92';
+import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=1f5b2a60';
 import { WHOLE_SNAP } from '../public/js/snaps.js?v=13123904';
 
 const here = dirname(fileURLToPath(import.meta.url));

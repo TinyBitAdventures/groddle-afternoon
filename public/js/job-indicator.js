@@ -26,7 +26,7 @@
  * second line smaller and lighter.
  */
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
-import { FEATURED_TEXT, featuredWaitMins } from './featured-project.js?v=519fc2df';
+import { FEATURED_TEXT, featuredWaitMins } from './featured-project.js?v=796bd30c';
 import { repaintOnRestore } from './canvas-restore.js?v=8da7a52e';
 
 export const JOB_INDICATOR_TEXT = Object.freeze({

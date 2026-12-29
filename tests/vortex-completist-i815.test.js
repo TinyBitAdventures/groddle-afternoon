@@ -9,11 +9,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { achievementConditionParts, achievementPartsNote, applyAchievementProgress, completistHubOf, createAchievementState, getAchievementProgress, unlockAchievement } from '../public/js/achievements.js?v=4320cfbb';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
-import { applyStreetVisit, availableHubStreets, topUpCompletists } from '../public/js/exploration.js?v=abf5ab72';
+import { achievementConditionParts, achievementPartsNote, applyAchievementProgress, completistHubOf, createAchievementState, getAchievementProgress, unlockAchievement } from '../public/js/achievements.js?v=59ea6593';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17d2782c';
+import { applyStreetVisit, availableHubStreets, topUpCompletists } from '../public/js/exploration.js?v=ccf76895';
 import { imageSize } from '../tools/image-size.mjs';
-import { VORTEX_BADGES, VORTEX_COMPLETIST, VORTEX_HUB } from '../public/js/vortex-completist.js?v=00000000';
+import { VORTEX_BADGES, VORTEX_COMPLETIST, VORTEX_HUB } from '../public/js/vortex-completist.js?v=af6dfa3b';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const INDEX = JSON.parse(readFileSync(join(pub, 'assets/streets/index.json'), 'utf8')).streets;

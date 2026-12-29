@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { walkerFloorY, WALKER_REACH_PX } from '../public/js/walk-surface.js?v=a5f17b4c';
+import { walkerFloorY, WALKER_REACH_PX } from '../public/js/walk-surface.js?v=76abded5';
 import { platformYAt } from '../public/js/street-model.js?v=4ded635c';
 
 const root = join(import.meta.dirname, '..');

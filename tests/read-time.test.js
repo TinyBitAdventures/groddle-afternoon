@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { READ_MAX_MS, READ_MIN_MS, READ_PER_WORD_MS, bubbleMs, holdMs, readMs, wordCount } from '../public/js/read-time.js?v=3151fb1a';
-import { NOTICE_KEEP_MS, createNotifier } from '../public/js/notify.js?v=930c8270';
-import { MEDITATION_TEXT } from '../public/js/meditation.js?v=760e6c36';
+import { NOTICE_KEEP_MS, createNotifier } from '../public/js/notify.js?v=93a427f6';
+import { MEDITATION_TEXT } from '../public/js/meditation.js?v=161f415a';
 import { BUTLER_STRINGS, ownerGreeting } from '../public/js/butler.js?v=c3a1013e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -29,12 +29,12 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const style = await import('../public/js/apartment-style.js?v=a0807719');
+const style = await import('../public/js/apartment-style.js?v=02f379f2');
 const { APT_STYLE, APT_LOOK, APT_PIECE_DIR, APT_DOOR, aptPieceCrops, aptStrips, aptY, apartmentRoom, aptSwatchUrl, isAptTexture } = style;
-const { APARTMENT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=3a8b3621');
-const { createHomeDecorState, listTextures, normalizeHomeDecorState, setHomeTexture, textureConfig } = await import('../public/js/home-decor.js?v=e8f1b5df');
-const { surfaceAt, wallTargetAt } = await import('../public/js/home-wallpaper.js?v=607fff4f');
-const { homesFeature, visitorHomeScene, decorTabsFor } = await import('../public/js/features/homes-feature.js?v=eebd7972');
+const { APARTMENT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=64e257dd');
+const { createHomeDecorState, listTextures, normalizeHomeDecorState, setHomeTexture, textureConfig } = await import('../public/js/home-decor.js?v=e87c5ac7');
+const { surfaceAt, wallTargetAt } = await import('../public/js/home-wallpaper.js?v=2b6ae97e');
+const { homesFeature, visitorHomeScene, decorTabsFor } = await import('../public/js/features/homes-feature.js?v=cfdd4f2a');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';

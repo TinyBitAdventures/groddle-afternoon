@@ -23,12 +23,12 @@ import {
   scareChance,
   stepKitty,
 } from '../public/js/heli-kitties.js?v=741e5bfd';
-import { KITTY_SHEETS, heliKittiesFeature, kittyPlacementGroups, sharedKittyFloorY } from '../public/js/features/heli-kitties-feature.js?v=81f84f72';
+import { KITTY_SHEETS, heliKittiesFeature, kittyPlacementGroups, sharedKittyFloorY } from '../public/js/features/heli-kitties-feature.js?v=1676990a';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { walkSurfaceY } from '../public/js/walk-surface.js?v=a5f17b4c';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=9116d9cb';
+import { walkSurfaceY } from '../public/js/walk-surface.js?v=76abded5';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=0447c443';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=32093665';
+import { setWildlifeCatalog } from '../public/js/wildlife.js?v=d8c4ae5c';
 import { readFileSync } from 'node:fs';
 
 const flat = (y = 300) => ({ geo: { l: 0, r: 3000 }, groundY: y, surfaceY: () => y, landY: () => y });

@@ -10,17 +10,17 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { BOG_QUARTERS, isBogQuarterStreet } from '../public/js/bog-quarters.js?v=00000000';
+import { BOG_QUARTERS, isBogQuarterStreet } from '../public/js/bog-quarters.js?v=8857e634';
 import {
   BOTTLETREE_HOME_POL, QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, apartmentQuarterAt, blockLots, blockOf, homeKind, isOutdoorHomes, isQuarterTsid, judgeClaim, lotArrival, lotName, normalizeHeld, quarterById, sellBack, soonSignAt,
-} from '../public/js/quarter.js?v=ad1837d4';
-import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=6451e660';
-import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=914ade45';
-import { homeShape } from '../public/js/home-move.js';
-import { arrivalInside, arrivalLine } from '../public/js/arrival-line.js';
-import { indoorReason } from '../public/js/indoors.js';
-import { buildingShotState } from '../public/js/home-shot.js';
-import { doorGnomeSpot } from '../public/js/door-gnome.js';
+} from '../public/js/quarter.js?v=175c47e3';
+import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=1f5b2a60';
+import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=a53bf910';
+import { homeShape } from '../public/js/home-move.js?v=f7f228d8';
+import { arrivalInside, arrivalLine } from '../public/js/arrival-line.js?v=8650ceaa';
+import { indoorReason } from '../public/js/indoors.js?v=3dc0f457';
+import { buildingShotState } from '../public/js/home-shot.js?v=3cfbb3e8';
+import { doorGnomeSpot } from '../public/js/door-gnome.js?v=ed52ffa7';
 import { isStandable, ladderTopDeck, platformYAt, platformsScreen, signpostReachY, wallsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { buildBogQuarter } from '../tools/bog-quarter.mjs';
 import { buildWaiting, openLocally, realtimeWaiting, versionsWith } from '../tools/waiting-streets.mjs';

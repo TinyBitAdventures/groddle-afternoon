@@ -7,8 +7,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { crowdChance, sadnessMax } from '../public/js/animal-crowding.js?v=3ccd0194';
-import { CROWDED_SHARE, HOME_ANIMALS, HOME_ANIMALS_TEXT, homeAnimalsView } from '../public/js/home-animals.js?v=00000000';
-import { homeAnimalsFeature } from '../public/js/features/home-animals-feature.js?v=00000000';
+import { CROWDED_SHARE, HOME_ANIMALS, HOME_ANIMALS_TEXT, homeAnimalsView } from '../public/js/home-animals.js?v=b651de7c';
+import { homeAnimalsFeature } from '../public/js/features/home-animals-feature.js?v=1bacfc5e';
 
 const PUB = new URL('../public/', import.meta.url);
 const at = (n, max = 18, classId = 'npc_piggy') => homeAnimalsView([{ classId, count: n, max }]).rows[0];

@@ -25,35 +25,35 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../../public/js/shared-gardens.js?v=df1563ef';
-import { GARDEN_WATER_MS, HERB_GARDEN_STREETS, SEED_CATALOG, gardenActionProfile } from '../../public/js/garden.js?v=7eec2b69';
+import { GARDEN_WATER_MS, HERB_GARDEN_STREETS, SEED_CATALOG, gardenActionProfile } from '../../public/js/garden.js?v=49cc118d';
 import { HERB_SEEDS } from '../../public/js/item-transforms.js?v=70f9f909';
 import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c696dc0a';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=dd98b77c';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=aeecb92b';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=44eda31e';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=956ca875';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=ad17a01e';
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=b0793a8f';
-import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=e8f1b5df';
+import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=e87c5ac7';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=ae8fe7ed';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=c484655a';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=463a6e4d';
 import { esc } from './parts.mjs';
-import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=ad1837d4';
-import { HOME_STYLES } from '../../public/js/homes.js?v=a1f21bec';
-import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=e484e99f';
+import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=175c47e3';
+import { HOME_STYLES } from '../../public/js/homes.js?v=4c152b3c';
+import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=350dba33';
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=7a8a172f';
 import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=389e2c38';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=05a12416';
-import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=4e6306d9';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=c9d003be';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=6520b224';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=6ba4fbf3';
 import { ABODE_DEED_TIERS } from '../../public/js/abode-deed-quests.js?v=0d391900';
-import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=2ac231d7';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=678efb4a';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=f850a19e';
-import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=67701f21';
-import { MACHINE_ROOM_LAYOUTS, MACHINE_SKILLS, altarBonusTable } from '../../public/js/machine-rooms.js?v=604437d7';
+import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=f7f228d8';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=64dcf42a';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=f20d0539';
+import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=4234d9de';
+import { MACHINE_ROOM_LAYOUTS, MACHINE_SKILLS, altarBonusTable } from '../../public/js/machine-rooms.js?v=016ec9e7';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=a45bfb57';
 import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=60465b24';
@@ -64,19 +64,19 @@ import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../publi
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=eab08cb5';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=c522e5ba';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=e6d6155f';
-import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=1494dd55';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=6bc8a82d';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=af3e57e9';
-import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=ffeff14c';
+import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=722dc6a9';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=97efb054';
-import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=ad0bf60c';
-import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=3926a650';
+import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=6e947a7f';
+import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=a1b71fb0';
 import { PLAYER_MAIL_RULES, playerMailCost } from '../../public/js/player-mail.js?v=8b152ad6';
 import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=4d3ac590';
-import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=81b61a24';
+import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=7d63abfd';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=f8ed6044';
 import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=54591cab';
 import { CABINETS } from '../../public/js/home-storage.js?v=288c03d1';
-import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=18b2d1e3';
+import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=3ad5b85d';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
 import { homeCostsGuide, towerCostsGuide } from './cost-guides.mjs';
@@ -722,6 +722,8 @@ export const GUIDES = [
         const am = QUARTERS.find((q) => q.id === 'AM');
         return am?.blocks.find((b) => b.tsid === 'GQRAM1100BLOCK1')?.pol?.price === 200000 && am?.blocks.find((b) => b.tsid === 'GQRAM2100BLOCK1')?.pol?.price === 120000;
       } },
+      { say: '(50% for an estate)', ok: () => sellBack(200000, 'model') === 100000 },
+      { say: 'half of what you paid (50%)', ok: () => sellBack(200000, 'model') === 100000 && sellBack(120000, 'model') === 60000 },
       { say: 'choose Sell', ok: () => [QUARTER_TEXT.sellVerb, APARTMENT_TEXT.sellVerb].every((v) => v.startsWith('Sell ')) },
       { say: 'one you got free brings nothing back', ok: () => QUARTER_TEXT.sellTip(0).includes('brings nothing back') },
       { say: 'is packed into a', ok: () => says('js/home-sale.js', 'What your cabinets, display boxes and floor hold is packed into a Moving Box in your house.') },

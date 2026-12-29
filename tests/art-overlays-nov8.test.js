@@ -10,10 +10,10 @@ import { fileURLToPath } from 'node:url';
 import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox } from '../public/js/overlays.js?v=3006b6ef';
 import { OVERLAYS, expandMotionObjects } from '../tools/overlays/build.mjs';
 import { loadFla } from '../tools/overlay-art/xfl-svg.mjs';
-import { SHRINE_SHEETS, shrineClassFor, shrineRegionForHub, shrineSheet, shrineVariantFor } from '../public/js/shrine-variants.js?v=cd18eefc';
+import { SHRINE_SHEETS, shrineClassFor, shrineRegionForHub, shrineSheet, shrineVariantFor } from '../public/js/shrine-variants.js?v=ccf7c9d2';
 import { checkVariants, variantFiles } from '../tools/shrine-variants/build.mjs';
 import { SLATHER_VERB, SPLATTER_STAGE_SIDE, splatterDy, slatherVerb } from '../public/js/features/quest-verbs-feature.js?v=f0476db5';
-import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=9f1c3b66';
+import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=21fa64c3';
 import {
   GAME_TELEPORTER_DECO,
   GAME_TELEPORTER_PRICE,

@@ -14,7 +14,7 @@ import { isStandable, platformYAt, platformsScreen, resolveGround } from '../pub
 import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=a8bbd053';
 import { convertLocationXml } from '../public/js/location-xml.js?v=cf8168ae';
 import { avatarAnimState } from '../public/js/avatar-anims.js?v=7fe9e3ff';
-import { landingY } from '../public/js/walk-surface.js?v=a5f17b4c';
+import { landingY } from '../public/js/walk-surface.js?v=76abded5';
 
 const root = join(import.meta.dirname, '..');
 const babySteppes = JSON.parse(readFileSync(join(root, 'public/assets/streets/GM416LNIKVLM1.json'), 'utf8'));

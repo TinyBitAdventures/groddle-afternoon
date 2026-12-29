@@ -19,12 +19,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FEATURES } from '../public/js/features/index.js?v=3a350cfd';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=6d30fa60';
-import { SHARED_NODE_CLASSES, applyNodeState, createStreetCopy, freshenNode, stateFor, takeObjs } from '../public/js/street-objects.js?v=713aa0ae';
-import { createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=48ff4183';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=0fd2f2b5';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
+import { FEATURES } from '../public/js/features/index.js?v=04942e5c';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=68bf7a31';
+import { SHARED_NODE_CLASSES, applyNodeState, createStreetCopy, freshenNode, stateFor, takeObjs } from '../public/js/street-objects.js?v=16134d14';
+import { createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=9a9b9903';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=bcf84ea1';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17d2782c';
 import { NOSTALGIA_BOOT_STREETS } from '../public/js/ancestral-nostalgia-data.js?v=0adb9184';
 import { ruleTables } from '../tools/build-realtime-objects.mjs';
 

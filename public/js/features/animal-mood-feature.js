@@ -106,19 +106,19 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
-import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
+import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=76abded5';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=67a58196';
 import { isInHell } from '../hell.js?v=44eda31e';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
-import { animalStatusLabel } from '../animals.js?v=ef40e409';
+import { animalStatusLabel } from '../animals.js?v=ffc10731';
 import { LOCAL_STATES } from '../shared-quoins.js?v=8c82ddbf';
 import { publicStreet } from '../shared-street.js?v=6b2c4ba4';
-import { quoteAnimalKinship } from '../animal-kinship.js?v=f5c7f5e8';
+import { quoteAnimalKinship } from '../animal-kinship.js?v=e1a7439d';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=53e93b4b';
-import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey, namedAnimalLabel } from '../animal-husbandry.js?v=7b796cdb';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=9786cba1';
-import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=6b40e065';
+import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey, namedAnimalLabel } from '../animal-husbandry.js?v=81b0c222';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=b4cad4c7';
+import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=4d09978b';
 import {
   CHECK_ON_REMOVE,
   CROWD_CLASSES,
@@ -139,7 +139,7 @@ import {
   sadnessStart,
   streetWidth,
 } from '../animal-crowding.js?v=3ccd0194';
-import { HOME_ANIMALS } from '../home-animals.js?v=00000000';
+import { HOME_ANIMALS } from '../home-animals.js?v=b651de7c';
 import { GAME_DAY_MS, setLastNewDayTs } from '../game-day.js?v=6a011ead';
 import {
   CROAK_INTERVAL_MS,
@@ -165,8 +165,8 @@ import {
   satePiggy,
 } from '../animal-mood.js?v=c8cc8797';
 import { groundKey, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { wallBetween } from '../yard-wander.js?v=c65c8a51';
-import { animalStretch, insideStretch, itemWalls, onStretch } from '../item-walls.js?v=30eb9cca';
+import { wallBetween } from '../yard-wander.js?v=75dc426c';
+import { animalStretch, insideStretch, itemWalls, onStretch } from '../item-walls.js?v=d20f70c1';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';
 const YARD_TSID = 'RH_HOME_EXT';

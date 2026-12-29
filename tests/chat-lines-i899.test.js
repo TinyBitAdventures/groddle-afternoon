@@ -8,11 +8,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHAT_MAX_LINES, chatLines, commandLine, lineCount, oneLine } from '../public/js/chat-lines.js';
-import { bindChatInput, chatBubbleText, newLineButton, roomForLine, rowsThatFit } from '../public/js/ui/chat-input.js';
-import { cleanEditText } from '../public/js/chat-edit.js';
-import { createNotifier } from '../public/js/notify.js';
-import { partyCommand } from '../public/js/party.js';
+import { CHAT_MAX_LINES, chatLines, commandLine, lineCount, oneLine } from '../public/js/chat-lines.js?v=c06d4351';
+import { bindChatInput, chatBubbleText, newLineButton, roomForLine, rowsThatFit } from '../public/js/ui/chat-input.js?v=9395be7e';
+import { cleanEditText } from '../public/js/chat-edit.js?v=d99443d2';
+import { createNotifier } from '../public/js/notify.js?v=93a427f6';
+import { partyCommand } from '../public/js/party.js?v=f187adbc';
 import { FakeEl } from './social-fake-dom.js';
 import { SERVER_DIR, SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 

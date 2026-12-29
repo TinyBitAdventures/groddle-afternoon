@@ -6,8 +6,8 @@
  */
 
 import { openBookReport } from '../book-view.js?v=b08d372f';
-import { hallCabinetFeetY } from '../group-hall-social.js?v=26e7ee67';
-import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, normalizeGuestbook } from '../hall-guestbook.js?v=64a33132';
+import { hallCabinetFeetY } from '../group-hall-social.js?v=0e5539bd';
+import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, normalizeGuestbook } from '../hall-guestbook.js?v=b8dad0e3';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { openListDialog } from './storage-windows.js?v=0ba66575';

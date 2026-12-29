@@ -28,9 +28,9 @@
  *   offered here; Apt Suite's three are the apartment's only.
  */
 
-import { END_SEAM, SEG, ceilingSprite, floorSprite, houseWallField, textureHash } from './home-wallpaper.js?v=607fff4f';
+import { END_SEAM, SEG, ceilingSprite, floorSprite, houseWallField, textureHash } from './home-wallpaper.js?v=2b6ae97e';
 import { WALLPAPER_PIECES } from './home-wallpaper-art.js?v=a8b5d165';
-import { GREENHOUSE_PIECES, greenhouseRows } from './greenhouse-wall.js?v=00000000';
+import { GREENHOUSE_PIECES, greenhouseRows } from './greenhouse-wall.js?v=085af5c9';
 
 /** The apartment's own swatches: the art's plaster walls, stone floor and plaster ceiling. */
 export const APT_STYLE = Object.freeze({ wall: 'apt_suite', floor: 'apt_suite_floor', ceiling: 'apt_suite_ceiling' });

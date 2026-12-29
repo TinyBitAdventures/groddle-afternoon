@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderHubMapSvg } from '../public/js/map-graph.js?v=e1cd6f6f';
+import { renderHubMapSvg } from '../public/js/map-graph.js?v=de4797b3';
 import { hubMapSubtitle } from '../public/js/panel-copy.js?v=2c6a8507';
 
 const root = join(import.meta.dirname, '..');

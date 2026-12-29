@@ -6,7 +6,7 @@
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import {
   QUARTER_BLOCK_SIGN_ID, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, apartmentDoorDecos, blockLabel, blockLots, groundYAt, quarterEnds, quarterInfo, quarterPriceField, quarterSignpost,
-} from '../public/js/quarter.js?v=ad1837d4';
+} from '../public/js/quarter.js?v=175c47e3';
 
 const DECK = { sprite: 'walkway_2', aspect: 119 / 669 };
 const LADDER = { sprite: 'ladder_interior_4steps', w: 72, h: 196, rung: 49 };

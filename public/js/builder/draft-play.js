@@ -52,10 +52,10 @@
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { streetWithEdits, editsOn } from './zone.js?v=bb61c8d6';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=6b40e065';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=4d09978b';
 import { createBuilderApi } from './api.js?v=86da755c';
 import { installNewArt } from './new-art.js?v=3e6eb835';
-import { loadDecoManifest } from '../street-render.js?v=bd908546';
+import { loadDecoManifest } from '../street-render.js?v=b5431059';
 import * as textureUrls from '../textures.js?v=fd83a729';
 import { foldForPhone } from '../map-banner-phone.js?v=4ca4efb6';
 import { setCommunityMap, setMapGuide, setMapStory, setPlayRegion } from '../community-map.js?v=d452f4a4';

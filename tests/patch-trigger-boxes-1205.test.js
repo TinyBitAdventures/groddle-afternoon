@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { PUZZLE_TRIGGER_BOXES } from '../public/js/puzzle-trigger-boxes-data.js?v=7baa3c5e';
-import { streetReservedSpots, triggerBoxCovers } from '../public/js/street-ecology.js?v=6b40e065';
+import { streetReservedSpots, triggerBoxCovers } from '../public/js/street-ecology.js?v=4d09978b';
 import { OUT, render, triggerBoxes } from '../tools/build-puzzle-trigger-boxes.mjs';
 import { GAME_DIR, HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

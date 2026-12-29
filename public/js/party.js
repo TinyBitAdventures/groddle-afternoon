@@ -7,7 +7,7 @@
  * RightSideManager.as, InteractionMenuController.as).
  */
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { chatLines, oneLine } from './chat-lines.js?v=00000000';
+import { chatLines, oneLine } from './chat-lines.js?v=c06d4351';
 
 /** config_prod.js:40 max_party_size. */
 export const PARTY_MAX_SIZE = 71;

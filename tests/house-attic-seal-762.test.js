@@ -34,15 +34,15 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { atticDropSpot, housePlatforms, houseBarriers, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=eebd7972');
-const { INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, furniturePlatforms, placeFurniture } = await import('../public/js/home-decor.js?v=e8f1b5df');
-const { roomPieces } = await import('../public/js/home-wallpaper.js?v=607fff4f');
+const { atticDropSpot, housePlatforms, houseBarriers, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cfdd4f2a');
+const { INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, furniturePlatforms, placeFurniture } = await import('../public/js/home-decor.js?v=e87c5ac7');
+const { roomPieces } = await import('../public/js/home-wallpaper.js?v=2b6ae97e');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=a8bbd053');
 const { avatarHeadReach, barriersScreen } = await import('../public/js/street-model.js?v=4ded635c');
 const { behindFloor } = await import('../public/js/reach.js?v=1cb48301');
 const { decorLook } = await import('../public/js/ui/home-builder.js?v=51e69495');
 const { cutFloorLines } = await import('../public/js/home-floor-holes.js?v=8091c12f');
-const { restingStackYAt } = await import('../public/js/walk-surface.js?v=a5f17b4c');
+const { restingStackYAt } = await import('../public/js/walk-surface.js?v=76abded5');
 
 const root = join(import.meta.dirname, '..');
 const GSJS = join(root, '../glitch-GameServerJS');

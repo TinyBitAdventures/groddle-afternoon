@@ -20,11 +20,11 @@ import {
   summaryText,
   threadTarget,
 } from '../public/js/chat-threads.js?v=aabb3252';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=761f1a31';
-import { createNotifier } from '../public/js/notify.js?v=930c8270';
-import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=d7e0d233';
-import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=ddc25a4d';
-import { channelOpts, normalLine } from '../public/js/player-im.js?v=fc95ce89';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=858b398e';
+import { createNotifier } from '../public/js/notify.js?v=93a427f6';
+import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=83755657';
+import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=7df8c9b7';
+import { channelOpts, normalLine } from '../public/js/player-im.js?v=4ca5799d';
 import { SETTINGS_COPY, mountPresenceSetting } from '../public/js/account-forms.js?v=9c510949';
 import { memoryStore, page } from './social-fake-dom.js';
 

@@ -10,9 +10,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BOG_APARTMENT_BUILDINGS, bogBoardWords } from '../public/js/bog-apartments.js?v=6451e660';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=678efb4a';
-import { floorYAt } from '../public/js/treehouse-quarter.js?v=bd984d82';
+import { BOG_APARTMENT_BUILDINGS, bogBoardWords } from '../public/js/bog-apartments.js?v=1f5b2a60';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=64dcf42a';
+import { floorYAt } from '../public/js/treehouse-quarter.js?v=3210f202';
 
 const street = (tsid) => JSON.parse(readFileSync(join(import.meta.dirname, '../public/assets/streets', `${tsid}.json`), 'utf8'));
 const VB = TREEHOUSE_QUARTERS.find((q) => q.id === 'VB');

@@ -24,10 +24,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   BONUS_CARDS, BONUS_UPGRADE_CHANCE, BONUS_UPGRADE_MAX_CREDITS, FURNITURE_UPGRADES, UPGRADE_TEXT, styleCurrants,
-} from '../../public/js/furniture-upgrades.js?v=18b2d1e3';
+} from '../../public/js/furniture-upgrades.js?v=3ad5b85d';
 import { MADE_CASE, TROPHY_CASE_CLASSES, TROPHY_CASE_STYLES } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { OLD_CABINET_CLASSES } from '../../public/js/cabinet-styles.js?v=48f7c71c';
-import { furnitureDef } from '../../public/js/home-decor.js?v=e8f1b5df';
+import { furnitureDef } from '../../public/js/home-decor.js?v=e87c5ac7';
 import { styleLabBadge, stylePrice, stylesOf } from '../catalog/styles.mjs';
 import { loadCosts } from '../catalog/costs.mjs';
 import { andList, esc, fmt, inRemake, orList, statusLabel } from './parts.mjs';
@@ -142,9 +142,8 @@ function pieceHow(x, P, info, d) {
     const toolLink = info(`recipes:${r.tool}`) ? `<a href="${P.href(`recipes:${r.tool}`)}">${esc(tool)}</a>` : link(`item:${r.tool}`, tool);
     const ins = andList((r.inputs || []).map((i) => `${fmt(i.qty)} ${esc(i.qty === 1 ? info(`item:${i.classTsid}`)?.name || i.classTsid : info(`item:${i.classTsid}`)?.plural || info(`item:${i.classTsid}`)?.name || i.classTsid)}`));
     const need = skills.map((s) => link(`skills:${s}`, info(`skills:${s}`)?.name || s));
-    // The recipe's row on the item page: by its key, or on a page of an item made for Groddle by its id (tools/catalog/build.mjs newItemPage).
-    const anchor = d.items.has(x.id) ? key : r.id;
-    lines.push(`<a href="${P.href(`item:${x.id}`)}#recipe-${esc(anchor)}">Made</a> with a ${toolLink} from ${ins}${need.length ? `, with ${andList(need)}` : ''}.`);
+    // The recipe's row on the item page: by its key (tools/catalog/build.mjs, newItemPage too).
+    lines.push(`<a href="${P.href(`item:${x.id}`)}#recipe-${esc(key)}">Made</a> with a ${toolLink} from ${ins}${need.length ? `, with ${andList(need)}` : ''}.`);
   }
   for (const s of x.sold) lines.push(`Sold by the ${link(s.key, s.name)} for ${fmt(s.price)} currants.`);
   if (!lines.length && x.how && x.here) lines.push(esc(x.how));

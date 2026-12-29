@@ -94,7 +94,7 @@
  * owed lists (qurazyOwed, questOwed) of older saves are read into it once.
  */
 
-import { BUTLER_ROUNDS_TEXT } from '../butler-rounds.js?v=00000000';
+import { BUTLER_ROUNDS_TEXT } from '../butler-rounds.js?v=cf36217e';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { communityMap } from '../community-map.js?v=d452f4a4';
 import { addItem } from '../inventory.js?v=f2b875a0';
@@ -149,7 +149,7 @@ import {
 } from '../feat-owed.js?v=c50c5731';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { GIANTS } from '../shrines.js?v=c484655a';
+import { GIANTS } from '../shrines.js?v=463a6e4d';
 import {
   MP_DONATIONS,
   MP_TEXT,

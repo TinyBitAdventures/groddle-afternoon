@@ -30,11 +30,11 @@
  */
 
 import { ROOK_SCRATCH_ART } from '../rook-scratch-art.js?v=cba8ad5a';
-import { ROOK_SCRATCH_SETTINGS, allowedRooks, createRookScratch, peckStage, screenAttackWindow, sequenceFrame, tearSpan } from '../rook-scratch.js?v=351cd812';
+import { ROOK_SCRATCH_SETTINGS, allowedRooks, createRookScratch, peckStage, screenAttackWindow, sequenceFrame, tearSpan } from '../rook-scratch.js?v=844007cc';
 import { frameTexture, loadHeldTexture, releaseTexture } from '../textures.js?v=fd83a729';
 import { deviceKind } from '../device-rules.js?v=825712a6';
 import { liteGraphicsChoice } from '../lite-memory.js?v=f8e688e4';
-import { createRookOverlay, cutOut, readPage } from '../ui/rook-overlay.js?v=00000000';
+import { createRookOverlay, cutOut, readPage } from '../ui/rook-overlay.js?v=74e4ea4f';
 
 export const ROOK_SCRATCH_FEATURE_ID = 'rook-scratch';
 /** How long the art is kept after the attack and the damage are both gone. */

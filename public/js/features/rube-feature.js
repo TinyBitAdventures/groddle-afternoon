@@ -27,7 +27,7 @@ import { keptGives } from '../kept-items.js?v=2c76e80b';
 import { saveStore } from '../save-store.js?v=c5aa5326';
 import { getGameDayKey } from '../game-day.js?v=6a011ead';
 import { hellFeature } from './hell-feature.js?v=73913695';
-import { RUBE_OFFER_RANGE_PX, RUBE_PACE, rubeBeside, rubeNav, rubePath, rubeSpawnSpot } from '../rube-path.js?v=160eab31';
+import { RUBE_OFFER_RANGE_PX, RUBE_PACE, rubeBeside, rubeNav, rubePath, rubeSpawnSpot } from '../rube-path.js?v=75f114ac';
 import { navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { wallsScreen } from '../street-model.js?v=4ded635c';
 import {

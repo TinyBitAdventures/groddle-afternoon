@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { collectLine } from '../public/js/machine-rooms.js?v=604437d7';
-import { setMakingItemMeta } from '../public/js/making.js?v=e937d571';
+import { collectLine } from '../public/js/machine-rooms.js?v=016ec9e7';
+import { setMakingItemMeta } from '../public/js/making.js?v=3c09c9d5';
 
 const root = join(import.meta.dirname, '..');
 // The game loads the item names from making-items.json at boot (making.js loadRecipeCatalog).

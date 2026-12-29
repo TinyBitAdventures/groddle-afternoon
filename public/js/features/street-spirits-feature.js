@@ -70,7 +70,7 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
-import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
+import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=76abded5';
 import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=0371ea0c';
 import {
   GRODDLE_PACE,
@@ -100,7 +100,7 @@ import {
   leanMs,
   mixPose,
   poseOffset,
-} from '../street-spirits.js?v=868f66ba';
+} from '../street-spirits.js?v=7646fd5c';
 import {
   TALK_CLASSES,
   TALK_ORDER,
@@ -126,11 +126,11 @@ import {
   setCurrentState,
 } from '../conversations.js?v=8b5536cc';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=1494dd55';
-import { getQuestCatalog } from '../content-catalogs.js?v=256d50bb';
-import { questRoomConverse } from './quest-instances-feature.js?v=4fb49ce3';
-import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=fde55989';
-import { questDoneAt } from '../quests.js?v=ae5a639b';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=6bc8a82d';
+import { getQuestCatalog } from '../content-catalogs.js?v=17d2782c';
+import { questRoomConverse } from './quest-instances-feature.js?v=4b8a9c29';
+import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=d829d84e';
+import { questDoneAt } from '../quests.js?v=700154f1';
 
 export const STREET_SPIRITS_FEATURE_ID = 'street-spirits';
 const TALK_MS = 5000; // the remake's talk bubble; the source talks until the conversation ends

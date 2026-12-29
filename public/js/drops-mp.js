@@ -75,16 +75,16 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
-import { cleanCopyTag } from './tools.js?v=c4367706';
-import { pileMaxOf } from './world-items.js?v=d0461f2e';
+import { cleanCopyTag } from './tools.js?v=7a614886';
+import { pileMaxOf } from './world-items.js?v=a9c6024b';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
-import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=81b61a24';
+import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=7d63abfd';
 import { HOME_KINDS } from './home-kinds.js?v=42b72604';
 import { readRoomStreet, readRoomVisit } from './home-rooms.js?v=f1178dbc';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=1393e1f7';
-import { inTreehouseStore } from './treehouse-store.js?v=00000000';
+import { inTreehouseStore } from './treehouse-store.js?v=f6203f08';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */
 export const DROP_OP = /^drop-[0-9a-f]{16}$/;

@@ -35,8 +35,8 @@
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { createTrantState, fruitCapacityAt, resetTrantDay } from './trants.js?v=b9577da7';
-import { WOOD_TREE_MATURITY_MAP, adoptPlotWoodCounts, ensureWoodTreeState, resetWoodTreeDay } from './woodcutting.js?v=011b6f98';
-import { canUseTool, useToolCondition } from './tools.js?v=c4367706';
+import { WOOD_TREE_MATURITY_MAP, adoptPlotWoodCounts, ensureWoodTreeState, resetWoodTreeDay } from './woodcutting.js?v=3cac0f0b';
+import { canUseTool, useToolCondition } from './tools.js?v=7a614886';
 import { musicblockItemMeta } from './musicblocks.js?v=ceb82139';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { loseEnergy, shiftMetabolic } from './metabolics.js?v=48f784bf';

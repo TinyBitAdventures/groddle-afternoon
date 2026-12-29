@@ -6,7 +6,7 @@
  * The names come from the lists the Subway, the halls and the apartments already keep. PURE.
  */
 import { SUBWAY_LINE } from './subway-line.js?v=d74b3ee0';
-import { BOG_APARTMENT_BUILDINGS } from './bog-apartments.js?v=6451e660';
+import { BOG_APARTMENT_BUILDINGS } from './bog-apartments.js?v=1f5b2a60';
 import { TOWER_RESTORES } from './apartment-tower-restore.js?v=f0ef2589';
 
 /** A street's G and L names are one street. */

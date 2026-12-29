@@ -28,10 +28,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deletableChannel, deleteConfirmRows, lineLidOf, mayDelete } from '../public/js/chat-delete.js?v=c13de035';
-import { createMinnAccount } from '../public/js/minn-account.js?v=2dcac0ab';
+import { createMinnAccount } from '../public/js/minn-account.js?v=913b5387';
 import { bootDataFrom } from '../public/js/online-boot.js?v=5c59d58d';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=761f1a31';
-import { createNotifier } from '../public/js/notify.js?v=930c8270';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=858b398e';
+import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

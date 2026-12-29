@@ -12,11 +12,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { copyForVerb, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=c4367706';
+import { copyForVerb, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=7a614886';
 import { resolveSound } from '../public/js/sound-board.js?v=8d01e2ee';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=7389059b';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=806bc61e';
-import { STILL, advanceStill, createStillState, stillStopsAt } from '../public/js/machines.js?v=6fda8efe';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=a7ad7d64';
+import { STILL, advanceStill, createStillState, stillStopsAt } from '../public/js/machines.js?v=f2210d2d';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = join(ROOT, 'public');

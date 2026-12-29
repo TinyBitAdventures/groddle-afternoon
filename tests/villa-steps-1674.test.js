@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VILLA_STEPS } from '../public/js/bog-apartments.js?v=6451e660';
+import { VILLA_STEPS } from '../public/js/bog-apartments.js?v=1f5b2a60';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=a8bbd053';
 import { walk } from './jump-sweep.js';
 

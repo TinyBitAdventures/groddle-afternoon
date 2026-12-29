@@ -74,7 +74,7 @@ import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox, playOverlay } from 
 import { SPEECH_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
-import { HOME_SHOT_COPY } from '../home-shot.js?v=fd7e7ecf';
+import { HOME_SHOT_COPY } from '../home-shot.js?v=3cfbb3e8';
 import { holdAllowsCamera } from '../instance-holds.js?v=42271e32';
 
 export const CAMERA_FEATURE_ID = 'camera-mode';

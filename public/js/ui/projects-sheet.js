@@ -40,7 +40,7 @@
 
 import { PROJECTS_TEXT as T, shareLine, statusLine, waitLine } from '../projects-tracker.js?v=3475891c';
 import { bellRow, nextNeeds } from './project-bell.js?v=ce2381c9';
-import { featuredTag } from './featured-project.js?v=ff333a36';
+import { featuredTag } from './featured-project.js?v=f5b097ba';
 import { markOff } from './why-off.js?v=98613a13';
 
 export const PROJECTS_PANEL_ID = 'projects-panel';

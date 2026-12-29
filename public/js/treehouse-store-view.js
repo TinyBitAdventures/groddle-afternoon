@@ -4,7 +4,7 @@
  * (hatch_hole_back, hatch_hole_middleplus_frame) and the ladder (groddle_ladder_tile_*_basicWood) are Tiny Speck's
  * decos (CC0). `deco` draws one: homes-feature.js decoSprite. For your treehouse and one you visit alike.
  */
-import { TREEHOUSE_STORE, TREEHOUSE_STORE_CLASS, TREEHOUSE_STORE_TEXT, treehouseStoreHollow } from './treehouse-store.js?v=00000000';
+import { TREEHOUSE_STORE, TREEHOUSE_STORE_CLASS, TREEHOUSE_STORE_TEXT, treehouseStoreHollow } from './treehouse-store.js?v=f6203f08';
 
 const RUNG = Object.freeze({ s: 'groddle_ladder_tile_center_00_basicWood', w: 56, h: 45, scale: 1 });
 const FOOT = Object.freeze({ s: 'groddle_ladder_tile_cap_1_basicWood', w: 56, h: 45, scale: 1 });

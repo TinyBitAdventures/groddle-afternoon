@@ -22,12 +22,12 @@ import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { itemCount } from '../item-names.js?v=02574403';
 import { cabinetTake, sdbCheckEmpty, sdbSelling, takeDisplayStack } from '../home-storage.js?v=288c03d1';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
-import { setMakingLarder } from '../making.js?v=e937d571';
+import { setMakingLarder } from '../making.js?v=3c09c9d5';
 import { homeRoomNo, placeName, readPlaceName } from '../home-rooms.js?v=f1178dbc';
 import { ROOM_KINDS } from '../home-kinds.js?v=42b72604';
-import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=11688a8e';
-import { homesFeature } from './homes-feature.js?v=eebd7972';
-import { takeStoredOnline } from './craftybot-feature.js?v=36e604fa';
+import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=6a18cab5';
+import { homesFeature } from './homes-feature.js?v=cfdd4f2a';
+import { takeStoredOnline } from './craftybot-feature.js?v=57e185b3';
 
 export const MAKING_LARDER_FEATURE_ID = 'making-larder';
 
@@ -181,6 +181,8 @@ async function pullOnline(engine, at, plan, again) {
         if (step.kind === 'sdb') {
           where = 'boxes';
           const row = decorOf(at)?.placed?.find((p) => String(p.id) === String(step.pid))?.display?.count;
+          // What was remembered may be what was refused: the box may have been filled again since.
+          told.delete(toldKey(at, step.pid));
           if (res.why !== 'for_sale' && Number.isInteger(res.available) && row > res.available) told.set(toldKey(at, step.pid), { row, site: res.available });
           if (why === 'changed') engine.query?.('displayBoxesAsk', engine);
         }

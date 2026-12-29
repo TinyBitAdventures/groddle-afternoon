@@ -74,12 +74,12 @@ import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';
 import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=7c8e1d0e';
-import { BOG_QUARTERS } from './bog-quarters.js?v=00000000';
+import { BOG_QUARTERS } from './bog-quarters.js?v=8857e634';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=04c70932';
 import {
   BOG_APARTMENT_BUILDINGS,
   BOTTLETREE_APARTMENT_DOOR,
-} from './bog-apartments.js?v=6451e660';
+} from './bog-apartments.js?v=1f5b2a60';
 
 /**
  * Apartments (Austin 2026-11-29, his four picks): two of the five abandoned towers (js/tower-floors.js,

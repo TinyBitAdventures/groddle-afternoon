@@ -17,10 +17,10 @@
  * QA: canvas data peatQuest (the last step: asked, started, refused, emptied, not_emptied).
  */
 
-import { ensureQuestOfferState } from '../quest-offers.js?v=1494dd55';
-import { nodeId } from '../street-objects.js?v=713aa0ae';
+import { ensureQuestOfferState } from '../quest-offers.js?v=6bc8a82d';
+import { nodeId } from '../street-objects.js?v=16134d14';
 import { PEAT_ANSWER_GRACE_MS, PEAT_EVENT, PEAT_QUEST, PEAT_TEXT, fullBogNear, peatHelperRow, peatHelperRun } from '../peat-quest.js?v=654cdb1b';
-import { getBuffCatalog } from '../content-catalogs.js?v=256d50bb';
+import { getBuffCatalog } from '../content-catalogs.js?v=17d2782c';
 import { BUFF_ICONS } from '../buff-triggers.js?v=161df41b';
 
 export const PEAT_QUEST_FEATURE_ID = 'peat-quest-mp';

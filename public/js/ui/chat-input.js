@@ -30,7 +30,7 @@
  */
 
 import { plainGameLinks } from '../chat-game-links.js?v=da4855c4';
-import { CHAT_MAX_LINES, chatLines, firstLines, lineCount } from '../chat-lines.js?v=00000000';
+import { CHAT_MAX_LINES, chatLines, firstLines, lineCount } from '../chat-lines.js?v=c06d4351';
 
 /** The box grows to a whole message's lines (it was five before a message could have eight). */
 export const MAX_ROWS = CHAT_MAX_LINES;

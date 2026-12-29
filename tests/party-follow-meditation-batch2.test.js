@@ -21,7 +21,7 @@ import {
   bestFocusGain,
   finishMeditation,
   startMeditation,
-} from '../public/js/meditation.js?v=760e6c36';
+} from '../public/js/meditation.js?v=161f415a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

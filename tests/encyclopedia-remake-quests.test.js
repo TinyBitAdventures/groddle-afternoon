@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=256d50bb';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=17d2782c';
 import { REMAKE_QUESTS, withRemakeQuests } from '../tools/encyclopedia/unshipped-quests.mjs';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

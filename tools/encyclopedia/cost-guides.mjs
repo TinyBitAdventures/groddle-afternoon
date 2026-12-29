@@ -24,11 +24,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOB, TOWER_JOBS, TOWER_MIN_LEVEL, floorJobFor, projectRequirements } from '../../public/js/home-tower.js?v=05a12416';
 import { HOME_LIMITS, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=b0793a8f';
-import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=956ca875';
-import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=7460cb68';
-import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=ad1837d4';
+import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=ad17a01e';
+import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=c59c5322';
+import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=175c47e3';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=6ba4fbf3';
-import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=678efb4a';
+import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=64dcf42a';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_LIBRARY, HALL_UPGRADES } from '../../public/js/group-hall-upgrades.js?v=39c307d6';
 import { soloNeed } from '../../public/js/street-jobs.js?v=a45bfb57';
@@ -486,6 +486,7 @@ export function homeCostsGuide() {
       { say: 'The price goes by how many you have bought there already, on either side', ok: () => quoteYardExpansion({ yardLeft: 2, yardRight: 1 }, { imagination: 1e9 }, 'left').cost === quoteYardExpansion({ yardLeft: 0, yardRight: 3 }, { imagination: 1e9 }, 'left').cost },
       { say: 'A treehouse yard and an apartment balcony stay the size they are', ok: () => says('js/home-cultivation.js', "reason: 'balcony'", "reason: 'treehouse'") && says('js/features/homes-feature.js', 'The balcony, treehouse yard, and bog root cellar have no Expand') },
       { say: `brings ${Math.round(SELL_BACK * 100)}% of what you paid`, ok: () => SELL_BACK === 0.8 && sellBack(LOT_PRICE) === LOT_PRICE * 0.8 },
+      { say: 'selling an estate brings back half (50%)', ok: () => sellBack(200000, 'model') === 100000 && sellBack(120000, 'model') === 60000 },
       { say: 'Your home street and your Tower are yours for good', ok: () => HOME_SALE_KINDS.filter((k) => k !== 'model').join() === 'apartment,treehouse,lot' && modelHomesOpen && sellBack(200000, 'model') === 100000 && sellBack(120000, 'model') === 60000 && (says('js/home-cultivation.js', 'Your Tower is built; it stays.') || says('js/features/homes-feature.js', 'Your Tower is built; it stays.')) },
       { say: `for ${n0(hallClaim)} currants`, ok: () => hallClaim === soloNeed(10_000) },
       { say: "The amounts are the remake's, a fiftieth of Glitch's, online", ok: () => soloNeed(500) === 10 && says('js/street-jobs.js', 'export const SOLO_DIVISOR = 50;') },

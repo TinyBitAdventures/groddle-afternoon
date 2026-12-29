@@ -10,15 +10,15 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { animalStretch, insideStretch, itemWalls, onStretch, wallMeets } from '../public/js/item-walls.js?v=30eb9cca';
+import { animalStretch, insideStretch, itemWalls, onStretch, wallMeets } from '../public/js/item-walls.js?v=d20f70c1';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import {
   ANIMAL_BODY, animalPatrolRange, animalPens, ecologyForStreet, planStreetPlacements, populationForStreet,
   setStreetEcologyCatalog, streetReservedSpots,
-} from '../public/js/street-ecology.js?v=6b40e065';
-import { createAnimalState } from '../public/js/animals.js?v=ef40e409';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=876224cb';
-import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=56d39bc2';
+} from '../public/js/street-ecology.js?v=4d09978b';
+import { createAnimalState } from '../public/js/animals.js?v=ffc10731';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=11d11078';
+import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=a50658b0';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 

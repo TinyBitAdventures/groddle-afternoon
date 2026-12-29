@@ -21,11 +21,11 @@ import {
   imVerb,
   normalState,
   refusalText,
-} from '../public/js/player-im.js?v=fc95ce89';
-import { playerImFeature } from '../public/js/features/player-im-feature.js?v=ee4b3359';
-import { FEATURES } from '../public/js/features/index.js?v=3a350cfd';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=761f1a31';
-import { createNotifier } from '../public/js/notify.js?v=930c8270';
+} from '../public/js/player-im.js?v=4ca5799d';
+import { playerImFeature } from '../public/js/features/player-im-feature.js?v=0ec05d81';
+import { FEATURES } from '../public/js/features/index.js?v=04942e5c';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=858b398e';
+import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { memoryStore, page } from './social-fake-dom.js';
 import { serverPath, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
@@ -106,7 +106,7 @@ describe('IMs: wiring', () => {
   });
 
   it('a meditation breaks on an IM from someone else, unless Tune Out The Chatter (player.js 1851-1858)', async () => {
-    const { imInterrupts, chatInterrupts } = await import('../public/js/radiance-mp.js?v=3dd1c284');
+    const { imInterrupts, chatInterrupts } = await import('../public/js/radiance-mp.js?v=0650533a');
     assert.equal(imInterrupts([]), true);
     assert.equal(imInterrupts(['meditative_arts_less_distraction']), false);
     assert.equal(chatInterrupts(['meditative_arts_less_distraction']), true);

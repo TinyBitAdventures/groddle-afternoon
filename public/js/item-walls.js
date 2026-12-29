@@ -14,7 +14,7 @@
  */
 
 import { worldToScreen } from './street-model.js?v=4ded635c';
-import { walkSurfaceY } from './walk-surface.js?v=a5f17b4c';
+import { walkSurfaceY } from './walk-surface.js?v=76abded5';
 
 /** The part of an animal over its feet that a wall stops (px): a wall ending over its back or at its feet does not. */
 export const ANIMAL_WALL_BODY = Object.freeze({ feet: 4, back: 40 });

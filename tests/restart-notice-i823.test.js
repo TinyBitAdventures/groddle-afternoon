@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GIVE_UP_MS, RESTART_TEXT, countText, createRestartNotice, noticeLine } from '../public/js/features/restart-notice-feature.js';
+import { GIVE_UP_MS, RESTART_TEXT, countText, createRestartNotice, noticeLine } from '../public/js/features/restart-notice-feature.js?v=2b4c2d8a';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 
 const pub = (...p) => readFileSync(join(import.meta.dirname, '..', 'public', ...p), 'utf8');

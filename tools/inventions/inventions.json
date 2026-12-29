@@ -19114,7 +19114,7 @@
    ],
    "why": "Glitch's wait was the Energy Tank divided by 50 (40 when focused) with no top, so the players with the biggest tanks waited over three minutes and could not try a group meditation again with the others.",
    "ruling": "Austin 2026-12-29 (I869)",
-   "noCompare": "A number."
+   "noCompare": "A shorter wait looks the same."
   },
   {
    "id": "water-all-button",
@@ -19602,7 +19602,7 @@
    "where": [
     {
      "file": "public/js/hall-goals.js",
-     "symbol": "multi voters"
+     "symbol": "motion.multi"
     }
    ],
    "why": "Idea I886. Group Halls and their votes are ours.",
@@ -19622,7 +19622,7 @@
     },
     {
      "file": "public/js/butler-tick.js",
-     "symbol": "butlerTick"
+     "symbol": "ButlerTick"
     }
    ],
    "why": "Idea I861. Glitch showed only your points for the Feat.",

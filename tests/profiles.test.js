@@ -19,11 +19,11 @@ import {
   PROFILE_ABOUT_MAX, PROFILE_COPY, RETRY_MS,
   aboutCounter, aboutLength, avatarKeyOf, base64Bytes, cleanAbout, homeKeyOf, homeSizes, imageBase64, pngBase64, profileSlug, shortHash, shouldUpload, stillTransform,
 } from '../public/js/profiles.js?v=de7bfb6f';
-import { createMinnAccount } from '../public/js/minn-account.js?v=2dcac0ab';
-import { FEATURES } from '../public/js/features/index.js?v=3a350cfd';
+import { createMinnAccount } from '../public/js/minn-account.js?v=913b5387';
+import { FEATURES } from '../public/js/features/index.js?v=04942e5c';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=256d50bb';
-import { skillTitle } from '../public/js/skill-tree.js?v=5bd337f3';
+import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=17d2782c';
+import { skillTitle } from '../public/js/skill-tree.js?v=9470b2c0';
 import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';
 import { CARD_ART_LAYERS } from '../public/js/imagination-data.js?v=97e742bd';
 import { PHP } from './php.js';

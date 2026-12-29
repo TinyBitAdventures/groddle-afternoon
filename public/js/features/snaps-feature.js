@@ -72,7 +72,7 @@
  * snapCropShape, snapDarkroom ('closed', 'open:<id>:<mode>', 'saving', 'saved').
  */
 
-import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
+import { createMinnAccount } from '../minn-account.js?v=913b5387';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createKeptCache } from '../late-art.js?v=4b9015ba';
 import { worldCanvasFont } from '../world-text.js?v=965e337a';
@@ -89,9 +89,9 @@ import {
   CROP_KEY_STEP, CROP_SHAPES, CROP_TEXT as CT, DARKROOM_TEXT as D,
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=e0f5dd0b';
-import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=fd7e7ecf';
-import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=dfd13080';
-import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=e073ed80';
+import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=3cfbb3e8';
+import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=6084de92';
+import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=80d00fd4';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=a6f7dcdf';
 
 export const SNAPS_FEATURE_ID = 'snaps';

@@ -10,7 +10,7 @@
  */
 import { EDIT_PENCIL } from '../edit-pencil.js?v=a981c202';
 import { OBJECT_NAME_NEEDS_MSG, strippedNameNotice } from '../object-names.js?v=7bf96d88';
-import { cleanHomeNames, HOME_NAME_MAX, HOME_NAMES_TEXT as T, homeNameKey, homeNameOf, moveHomeName, readHomeName, withHomeName } from '../home-names.js?v=00000000';
+import { cleanHomeNames, HOME_NAME_MAX, HOME_NAMES_TEXT as T, homeNameKey, homeNameOf, moveHomeName, readHomeName, withHomeName } from '../home-names.js?v=fd71df8e';
 
 export const HOME_NAMES_FEATURE_ID = 'home-names';
 

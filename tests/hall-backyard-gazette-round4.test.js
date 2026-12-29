@@ -25,14 +25,14 @@ import {
   enterVerb,
   groupHallStreetFeature as S,
   resetGroupHallStreet,
-} from '../public/js/features/group-hall-street-feature.js?v=3da85499';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=04199055';
-import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_TEXT, gazetteDay, gazetteSpot } from '../public/js/gazette.js?v=67701f21';
-import { GAZETTE_SPOT_CLASS, gazetteFeature, resetGazetteForTests } from '../public/js/features/gazette-feature.js?v=6544c791';
-import { LISTING_SEEDS } from '../public/js/treehouse-listing.js?v=f850a19e';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=678efb4a';
+} from '../public/js/features/group-hall-street-feature.js?v=63d10a3a';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=f0ae1602';
+import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_TEXT, gazetteDay, gazetteSpot } from '../public/js/gazette.js?v=4234d9de';
+import { GAZETTE_SPOT_CLASS, gazetteFeature, resetGazetteForTests } from '../public/js/features/gazette-feature.js?v=78ca7ae2';
+import { LISTING_SEEDS } from '../public/js/treehouse-listing.js?v=f20d0539';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=64dcf42a';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=c4367706';
+import { bindToolInventory, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=7a614886';
 
 const root = join(import.meta.dirname, '..');
 const readPub = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

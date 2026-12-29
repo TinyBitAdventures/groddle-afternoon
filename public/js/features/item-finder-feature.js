@@ -25,17 +25,17 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { createFinderWindow } from '../ui/finder-window.js?v=4fb7df85';
+import { createFinderWindow } from '../ui/finder-window.js?v=fe05c1dd';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=72edcf38';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { bagLookView } from '../bag-look.js?v=933fec04';
-import { pieceArt } from '../home-decor.js?v=e8f1b5df';
+import { pieceArt } from '../home-decor.js?v=e87c5ac7';
 import { homeRoomKey as homeRoomStoreKey } from '../home-rooms.js?v=f1178dbc';
-import { pieceLabel } from '../furniture-upgrades.js?v=18b2d1e3';
+import { pieceLabel } from '../furniture-upgrades.js?v=3ad5b85d';
 import { openListDialog } from '../ui/storage-windows.js?v=0ba66575';
-import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=0529b225';
+import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=0a60a3cc';
 
 export const ITEM_FINDER_ID = 'item-finder';
 /** How long after setting off the piece you were after still opens as you reach it. */

@@ -2379,9 +2379,9 @@
   ]
  },
  "badges": {
-  "total": 671,
+  "total": 672,
   "officialArt": 661,
-  "reimaginedArt": 10
+  "reimaginedArt": 11
  },
  "skills": {
   "total": 112,
@@ -2883,131 +2883,131 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7845,
+  "commits": 7871,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-29",
     "kind": "fix",
+    "text": "Chat box and badge link styles, and badge news, back in their own places (I899, I820)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Make uses your display boxes in every home you have (I919)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "improve",
+    "text": "The home name window takes its colors and sizes from the tokens (I893)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "A mark on Butlers you have given to this Feat (I861)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Hall votes where members can pick more than one (I886)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "A Greenhouse Wall to go with the greenhouse ceiling (I887)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "improve",
+    "text": "Enter at a treehouse's door still means the door (I883)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "fix",
+    "text": "The New line button looks like Send and goes with a sent message (I899)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Hearts for your favorite streets on the Map (I870)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Keep things under the Treehouse deck (I883)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Attacking rooks climb over the pack and the top row (I904)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Your own names for your homes (I893)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "A notice counts down to a server restart (I823)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Everyone on the street hears who got a badge (I820)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Chat messages keep their line breaks (I899)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "A Completist badge for the Vortex of Random (I815)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "CrabPod Headphones to wear (I808)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Count the animals on your home street (I847)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Unused tools can be sold or given away from a hall's shop boxes (I915)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "One-tap Help mine on phones (I909)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "improve",
+    "text": "Never more than a minute between meditations (I869)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Make uses what is in your display boxes (I919)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "fix",
+    "text": "Dragging works on an iPad again, and its taps are no longer lost (#2050 #2051)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "fix",
     "text": "Stand up cleanly when playing emotes while seated (#2047)"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "fix",
-    "text": "Blocks That Rock quest (#2049), Hall room cubimal/meditation (#2045), garden menu (#1973), yard/patch double-tap guard (#2055)"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "new",
-    "text": "Open Alakol Estates sales and add 5 new Quarter and Treehouse blocks"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "new",
-    "text": "Shrine banners in the group's colour, and a Group Hall guestbook that moves (#2035 #1989)"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "new",
-    "text": "Abode quest gating, Guano confirm menu, Feed order, Crafty Bot recipes, Open House Library, Hall table drops (#2040 #2036 #2027 #2033 #2037)"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "fix",
-    "text": "The route card stays clear of the minimap on an iPad, and Take a cutting on the Vine Radio"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "fix",
-    "text": "The phone's Act button chooses again while the thing chooser is open"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "improve",
-    "text": "One Put in… row on an item's menu"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "improve",
-    "text": "Groups by request and old names, finished"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "fix",
-    "text": "Rainbow sounds one at a time, no snow in the Institute, and two small UI fixes"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "new",
-    "text": "Groups by request"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "new",
-    "text": "A tree's list of streets says how many stand today"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "new",
-    "text": "Keep this, and a note on a Teleportation Script"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "new",
-    "text": "Low energy said by the pack, spent Emblems, hair under a Party Hat, Note Poles upstairs"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "new",
-    "text": "Note Poles move like furniture, the guestbook flips and puts away, and a tidier shrine"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "fix",
-    "text": "Hall, Library and Apartment walls fit a Tower floor"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "new",
-    "text": "Play by keyboard: Tab for the chats, Shift+B for the pack, and a Guide page"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "improve",
-    "text": "Repair all tools opens from the tools themselves, not a pack row button"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "improve",
-    "text": "A turned upgrade card no longer covers its Pin button"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "improve",
-    "text": "The Fire Egg moves on its Encyclopedia card, with a demo room to see it at night"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "new",
-    "text": "A Repair window for every worn tool, and four fixes for homes and Snaps"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "improve",
-    "text": "Hide floating roof house number when a house has a door plaque, and ship v0.128.0 What's New"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "improve",
-    "text": "Make something else, square Snap Frames, house numbers and a lean button that says what it does"
-   },
-   {
-    "date": "2026-12-28",
-    "kind": "new",
-    "text": "Note Poles stand in Towers, and every Tower has a guestbook"
    }
   ]
  },
- "tests": 3041,
+ "tests": 3058,
  "generatedAt": "2026-12-29"
 }

@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { animalFloorY } from '../public/js/walk-surface.js?v=a5f17b4c';
-import { followYardPath } from '../public/js/yard-wander.js?v=c65c8a51';
+import { animalFloorY } from '../public/js/walk-surface.js?v=76abded5';
+import { followYardPath } from '../public/js/yard-wander.js?v=75dc426c';
 
 const FLOOR = 600;
 const line = (id, x1, x2, y) => ({ id, x1, x2, y1: y, y2: y, pc_perm: -1, item_perm: -1 });

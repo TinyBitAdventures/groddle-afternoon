@@ -15,8 +15,8 @@ import { join } from 'node:path';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { HALL_TEXT, shopBoxVerbs, shopToolCopies } from '../public/js/group-hall-social.js?v=26e7ee67';
-import { bindToolInventory, createToolConditionState, pickToolCopies, syncToolCopies, toolCopies } from '../public/js/tools.js?v=c4367706';
+import { HALL_TEXT, shopBoxVerbs, shopToolCopies } from '../public/js/group-hall-social.js?v=0e5539bd';
+import { bindToolInventory, createToolConditionState, pickToolCopies, syncToolCopies, toolCopies } from '../public/js/tools.js?v=7a614886';
 
 function mysql() {
   const env = String(process.env.GRODDLE_TEST_MYSQL || '').trim();
@@ -56,6 +56,10 @@ describe('I915 site: only an unused tool goes in, and it comes out as it went', 
     assert.equal(r.refused.emptiedBottle.text, "Only full, unused potions can go in a hall's shop boxes.");
     assert.equal(r.afterRefusals.class_axe, 4);
     assert.equal(r.afterRefusals.pick, 1);
+  });
+
+  it('a worn one in the pack is not stocked as new because another is in a cabinet at home', () => {
+    assert.deepEqual([r.oneAtHome.status, r.oneAtHome.text, r.oneAtHome.held], ['refused', ONLY_UNUSED, 2]);
   });
 
   it('unused ones go in once, and the save that takes it in keeps the worn and broken ones', () => {
