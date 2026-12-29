@@ -118,9 +118,10 @@ test('G962: the passage is portal_wintry and the way home has no light (recordin
   for (const f of ['groddle/portal_wintry.webp', 'animated/portal_wintry.json', 'animated/portal_wintry.webp']) {
     assert.ok(fs.existsSync(path.join(publicDir, 'assets', 'decos', f)), f);
   }
-  // About 0.7 x 1.1 of a 125-unit player in the recording: 96 x 125 from the 200 x 260 file.
+  // The visible oval as mackenzie's Winter Walk picture has it, 56 x 95 (Austin 2026-12-29): 92 x 120 from the
+  // 200 x 260 file, whose feathered oval is 127 x 206 of it.
   const scale = Number(game.match(/const WINTER_PASSAGE_SCALE = ([\d.]+)/)[1]);
-  assert.ok(Math.abs(260 * scale - 125) < 10 && Math.abs(200 * scale - 90) < 12);
+  assert.ok(Math.abs(206 * scale - 95) <= 3 && Math.abs(127 * scale - 56) <= 4, `oval ${127 * scale} x ${206 * scale}`);
   // The homeward fade resets when the walk's atmosphere clears.
   assert.match(game, /function clearWinterAtmosphere\(\) \{\n  if \(winterWalkFaded && player\) player\.alpha = 1;/);
 });

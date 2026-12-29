@@ -339,8 +339,8 @@ describe('G962: the passage to Winter Haven is the oval past the big block (reco
 
   it('hangs in the air where every picture has its oval (x 4670, y 30-135), right of the block\'s ledge', () => {
     assert.ok(Math.abs(WINTER_WALK_PASSAGE.x - walk.bounds.l - 4670) <= 12);
-    // game.js draws the oval 96 x 125 with its bottom 16 over the point (root 2 under it): its middle.
-    const mid = WINTER_WALK_PASSAGE.y + 2 - 16 - 62.5 - walk.bounds.t;
+    // game.js draws the oval 92 x 120 with its bottom 16 over the point (root 2 under it): its middle.
+    const mid = WINTER_WALK_PASSAGE.y + 2 - 16 - 60 - walk.bounds.t;
     assert.ok(mid > 30 && mid < 135 && Math.abs(mid - 82) <= 20, `the oval's middle at ${mid}`);
     assert.ok(WINTER_WALK_PASSAGE.x > ledge.x2 && WINTER_WALK_PASSAGE.x - ledge.x2 < 150);
     for (const q of walk.platforms) {

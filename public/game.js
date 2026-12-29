@@ -27144,9 +27144,10 @@ function spawnWinterMotes(stage) {
   return winterWalkMotes;
 }
 
-/** G962: the passage to Winter Haven (portal_wintry, 200 x 260 file: 96 x 125 units, bottom 16 over the line). */
+/** G962: the passage to Winter Haven (portal_wintry, 200 x 260 file: 92 x 120 units, bottom 16 over the line). Its visible
+ * oval is 58 x 95, as in mackenzie's Winter Walk picture (56 x 95; Austin 2026-12-29, Explainer dec-29-restoration-calls). */
 const WINTER_PASSAGE_DECO = 'portal_wintry';
-const WINTER_PASSAGE_SCALE = 0.48;
+const WINTER_PASSAGE_SCALE = 0.46;
 const WINTER_PASSAGE_LIFT = 16;
 const WINTER_PASSAGE_TINT = 0xd2daf3;
 /** The way home: the avatar fades from this far left of the exit spot to its trigger (62). */
