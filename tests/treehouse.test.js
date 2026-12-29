@@ -74,23 +74,23 @@ const {
   treehouseWayThere,
   TREEHOUSE_GROUND_YARD,
   setTreehouseGround,
-} = await import('../public/js/treehouse.js?v=0d3aa9ee');
-const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=5d9c4365');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=6424a2c6');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=6ab3d912');
+} = await import('../public/js/treehouse.js?v=678efb4a');
+const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=a1f21bec');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=71cb0417');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=c102d0ac');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=ee5132e9');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=ba2d9a15');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=e8f1b5df');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');
-const { groundYAt } = await import('../public/js/quarter.js?v=ac898876');
+const { groundYAt } = await import('../public/js/quarter.js?v=ad1837d4');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=275129a0');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=bd984d82');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=fcdb4687');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=f850a19e');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=4ded635c');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=6c1fb6dd');
-const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=8c74eb5b');
-const { QUARTERS } = await import('../public/js/quarter.js?v=ac898876');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=43352307');
+const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=d79881bb');
+const { QUARTERS } = await import('../public/js/quarter.js?v=ad1837d4');
 
 const DOON = JSON.parse(readFileSync(join(root, 'public/assets/streets/GLIF37ASJFE1AVQ.json'), 'utf8'));
 const QUARTER = JSON.parse(readFileSync(join(root, 'public/assets/streets', `${TREEHOUSE_BLOCKS[0].tsid}.json`), 'utf8'));
@@ -277,7 +277,7 @@ describe('Doon Way Treehouses: three blocks of seven lots in a row, streets of t
     assert.deepEqual(TREEHOUSE_QUARTER.blocks.map((b) => [b.tsid, b.x, b.y, b.lots.length]), [['GTRDW1100BLOCK1', 1, 1, 7], ['GTRDW1200BLOCK1', 1, 2, 7], ['GTRDW1300BLOCK1', 1, 3, 7]]);
     // Lane treeq: Doon Way's three blocks first, then Pasha's Place's, Fairgower Lane's, Tii Street's three (#1687) and Vuos Bosca's.
     assert.deepEqual(TREEHOUSE_BLOCKS.slice(0, 3), TREEHOUSE_QUARTER.blocks);
-    assert.equal(TREEHOUSE_LOTS.length, 21 + 21 + 3 * 7);
+    assert.equal(TREEHOUSE_LOTS.length, 21 + 21 + 14 + 14 + 7);
     assert.equal(BLOCK, 'GTRDW1100BLOCK1');
     const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8'));
     for (const b of TREEHOUSE_BLOCKS) assert.equal(index.streets[b.tsid].file, `assets/streets/${b.tsid}.json`);

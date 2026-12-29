@@ -4,8 +4,8 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FURNITURE_UPGRADES, pieceLabel } from '../public/js/furniture-upgrades.js?v=5a0ec4c0';
-import { furnitureDef, pieceArt } from '../public/js/home-decor.js?v=ba2d9a15';
+import { FURNITURE_UPGRADES, pieceLabel } from '../public/js/furniture-upgrades.js?v=18b2d1e3';
+import { furnitureDef, pieceArt } from '../public/js/home-decor.js?v=e8f1b5df';
 
 const src = readFileSync(join(import.meta.dirname, '../public/js/features/home-storage-feature.js'), 'utf8');
 

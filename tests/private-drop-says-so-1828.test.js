@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'node:test';
 import { DROP_TEXT, isPublicStreet } from '../public/js/drops-mp.js?v=b4ad10a7';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=0affc629';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=eba6d04b';
 
 const game = readFileSync(join(import.meta.dirname, '..', 'public/game.js'), 'utf8');
 const feature = readFileSync(join(import.meta.dirname, '..', 'public/js/features/drops-mp-feature.js'), 'utf8');

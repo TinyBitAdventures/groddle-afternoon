@@ -18,18 +18,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=403371d4';
-import { createQuestState } from '../public/js/quests.js?v=fee96d73';
-import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=6dc07ed5';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=256d50bb';
+import { createQuestState } from '../public/js/quests.js?v=ae5a639b';
+import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=1494dd55';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=0ca1646d';
 import { routeGraph } from '../public/js/map-routes.js?v=eab08cb5';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=4897818e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=a935e40d';
+import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=b2a319f8';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=23d6a1e6';
-import { MODEL_HOMES } from '../public/js/model-home.js?v=b78e19cc';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=04199055';
+import { MODEL_HOMES } from '../public/js/model-home.js?v=c1446dfc';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');
@@ -82,7 +82,7 @@ describe('which quests wait for a road on a fresh world', () => {
     // The two Aranna homes wait for Vaaka Kala's road, a street project's, as all of Aranna does (built long since on the live server).
     const open = MODEL_HOMES.filter((h) => h.hubId !== '101');
     assert.equal(MODEL_HOMES.length - open.length, 2);
-    assert.equal(w.reach.size, 253 + open.length);
+    assert.equal(w.reach.size, 255 + open.length);
     for (const h of MODEL_HOMES) assert.equal(w.reach.has(h.tsid), open.includes(h), `${h.label}, by ${h.way.label}'s sign`);
     // Lane treeq (2026-12-08): Pasha's Place and Tii Street Treehouses by their streets' signposts; Fairgower Lane's waits
     // with Fairgower Lane, a street project's street that stays closed on a fresh world.

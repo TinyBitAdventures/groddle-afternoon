@@ -6,8 +6,8 @@
 import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir, resetContentCatalogs, getSkillCatalog } from '../public/js/content-catalogs.js?v=403371d4';
-import { createSkillState, startSkillStudy } from '../public/js/skills.js?v=29e4a09f';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getSkillCatalog } from '../public/js/content-catalogs.js?v=256d50bb';
+import { createSkillState, startSkillStudy } from '../public/js/skills.js?v=648cb5b7';
 import {
   SKILL_QUEST_MAP,
   canUnlearnSkill,
@@ -19,7 +19,7 @@ import {
   unlearnCheck,
   unlearnSeconds,
   unlearnStatus,
-} from '../public/js/unlearning.js?v=47913503';
+} from '../public/js/unlearning.js?v=1750f5f8';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 
 const root = join(import.meta.dirname, '..', 'public');

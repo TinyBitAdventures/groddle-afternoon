@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=403371d4';
-import { createQuestState, parseQuestConversation } from '../public/js/quests.js?v=fee96d73';
-import { acceptOffer, normalizeQuestOfferState, pendingQuestOffers, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=6dc07ed5';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
+import { createQuestState, parseQuestConversation } from '../public/js/quests.js?v=ae5a639b';
+import { acceptOffer, normalizeQuestOfferState, pendingQuestOffers, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=1494dd55';
 import { QUEST_SCHEDULE, questOpensAt, questScheduledOpen } from '../public/js/quest-schedule.js?v=91b002a5';
 import { GAME_DAY_MS, getGameDayKey } from '../public/js/game-day.js?v=6a011ead';
 import { collectQuoin, createQuoinState, resetQuoinDay } from '../public/js/quoins.js?v=42ba405b';
@@ -34,7 +34,7 @@ import {
   takenToday,
   withDaysWorkQuest,
 } from '../public/js/days-work-quest.js?v=81795a51';
-import { daysWorkFeature as feature, resetDaysWork } from '../public/js/features/days-work-feature.js?v=c9deac4e';
+import { daysWorkFeature as feature, resetDaysWork } from '../public/js/features/days-work-feature.js?v=74acf1f7';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(ROOT, 'public/assets/content');

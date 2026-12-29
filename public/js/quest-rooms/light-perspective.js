@@ -52,9 +52,9 @@
  * EXIT sign; the sign texts already matched.
  */
 
-import { BODY_H, JUMP_GAP, JUMP_RISE, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=73f60bb6';
+import { BODY_H, JUMP_GAP, JUMP_RISE, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=65ac0bb5';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { bulbSprite as rigBulb, dishSprite, exitDoorSprite, knobSprite, ledgeStrip, poleSprite, shadeSprite } from './light-rig-art.js?v=194a5b9c';
+import { bulbSprite as rigBulb, dishSprite, exitDoorSprite, knobSprite, ledgeStrip, poleSprite, shadeSprite } from './light-rig-art.js?v=68864066';
 
 const W = 7600;
 const H = 1100;

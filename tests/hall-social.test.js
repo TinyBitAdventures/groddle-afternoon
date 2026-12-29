@@ -43,12 +43,12 @@ import {
   shopBoxVerbs,
   shopBoxXs,
   shopStockMax,
-} from '../public/js/group-hall-social.js?v=cad85904';
+} from '../public/js/group-hall-social.js?v=26e7ee67';
 import { bindToolInventory, copyTags, createToolConditionState, fullChargeCopyTags, receiveToolCopies, syncToolCopies, takeFullChargeCopies, toolCopies } from '../public/js/tools.js?v=c4367706';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=e493ed4c';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=0be84da8';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=d33ce679';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=3da85499';
 import { normalizeGroup } from '../public/js/groups.js?v=b2529fef';
 import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=3e0f62dc';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';

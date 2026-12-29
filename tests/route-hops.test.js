@@ -17,11 +17,11 @@ import { SIGN_ARMS, createRouteState, doorToward, findRoute, isRide, planRoute, 
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { stationByTsid } from '../public/js/subway.js?v=a5efa28d';
 import { reachRoutes, reachStreet, streetTargets } from '../public/js/builder/reach-graph.js?v=2f772aad';
-import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=49fad9ba';
+import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=702051e4';
 import { postReachY } from '../public/js/street-model.js?v=4ded635c';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=0ca1646d';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { SIGN_MAX_ARMS } from '../public/js/street-render.js?v=adbdebbc';
+import { SIGN_MAX_ARMS } from '../public/js/street-render.js?v=bd908546';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -264,14 +264,14 @@ describe('#516: two posts to one neighbour, the GPS walks to the one on your flo
     return ids.map((id) => targets.find((g) => g.id === id));
   };
 
-  it('52 such pairs on 36 streets', () => {
+  it('61 such pairs on 41 streets', () => {
     // #1139 (signs1139): the Doon Way Treehouses 1100, 1200 and 1300 blocks have an exit to Doon Way at each end; since 2026-12-22 the four
     // one-block treehouse streets have one to their street at each too.
     // #1203 (apttree1203): Apt Tree's two trunks each carry a post up and a post down, so the Lobby, Floor 1,
     // Floor 2 and the Basement have six pairs between them.
-    // 2026-12-27 (W184): quarter blocks now link from both ends (Marylpole Mount, Mien Evoke, Isalan Interval, Alakol Estates).
-    assert.equal(pairs.length, 52);
-    assert.equal(new Set(pairs.map((p) => p.t)).size, 36);
+    // 2026-12-27 (W184): quarter blocks now link from both ends (Marylpole Mount, Mien Evoke, Isalan Interval, Alakol Estates); +5 blocks on 2026-12-28.
+    assert.equal(pairs.length, 61);
+    assert.equal(new Set(pairs.map((p) => p.t)).size, 41);
   });
 
   it('standing by either post, the GPS picks that post', () => {

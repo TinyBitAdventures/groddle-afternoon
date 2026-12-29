@@ -19,9 +19,9 @@ import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=c15fdb7d
 import { houseLines } from '../public/js/home-house.js?v=389e2c38';
 import { landingY, restingStackYAt, settleStackY, stackRestY } from '../public/js/walk-surface.js?v=a5f17b4c';
 import { normalizeGroundStack } from '../public/js/drops-mp.js?v=b4ad10a7';
-import { QUARTER_TSID } from '../public/js/quarter.js?v=ac898876';
+import { QUARTER_TSID } from '../public/js/quarter.js?v=ad1837d4';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=237ea01e';
+import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=94583c0d';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

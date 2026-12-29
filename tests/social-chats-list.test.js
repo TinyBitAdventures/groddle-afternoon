@@ -23,7 +23,7 @@ import {
   tabRow,
 } from '../public/js/ui/social-drawer.js?v=66ed5938';
 import { createNotifier } from '../public/js/notify.js?v=930c8270';
-import { paneLayout } from '../public/js/classic/classic-panes.js?v=c23c09d8';
+import { paneLayout } from '../public/js/classic/classic-panes.js?v=f6174b13';
 import { memoryStore, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

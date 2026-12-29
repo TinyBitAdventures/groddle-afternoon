@@ -28,9 +28,9 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=4bdacb64');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=6ab3d912');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=adda2d31');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=3a8b3621');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=c102d0ac');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=7f5b85e8');
 const { normalizeMovingBox, unpackSpots } = await import('../public/js/old-house-storage.js?v=6520b224');
 const { createDroppedItemState, placeDroppedBag } = await import('../public/js/world-items.js?v=d0461f2e');
 

@@ -24,8 +24,8 @@ import { join, relative } from 'node:path';
 
 import * as T from '../public/js/textures.js?v=fd83a729';
 import { createKeptCache, KEPT_ART_WAITS_MS } from '../public/js/late-art.js?v=4b9015ba';
-import { CODE_ART, CODE_FX } from '../public/js/code-mode.js?v=41f92c65';
-import { codeModeFeature, _resetCodeMode } from '../public/js/features/code-mode-feature.js?v=5e9aea37';
+import { CODE_ART, CODE_FX } from '../public/js/code-mode.js?v=3c204275';
+import { codeModeFeature, _resetCodeMode } from '../public/js/features/code-mode-feature.js?v=6c6552eb';
 import { towerMark } from '../public/js/apartment-tower-look.js?v=4c83c7d6';
 import { attachAnim } from '../public/js/deco-anim.js?v=add08906';
 import { Display, fakePixi } from './fake-scene.js';

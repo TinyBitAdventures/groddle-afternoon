@@ -25,20 +25,6 @@
         "📦 NEW: The two arcade cottages, in the Testers' Lab only (I441)",
         "📦 NEW: The fifteen Groddle Meadow cottages' art, from Tiny Speck's own files (I441)"
       ]
-    },
-    {
-      "id": "own-a-model-home",
-      "switch": "js/quarter.js soon: true on GQRAM1100BLOCK1 and GQRAM2100BLOCK1 (streets are visitable as Coming Soon; sales stay closed)",
-      "ruling": "Austin 2026-12-26 (own-a-model-home): built for v0.127.0; sales closed until Austin removes soon: true on Alakol Estates. Remove this row in the release that opens sales. Fixes to today's homes in these commits are told in What's new.",
-      "subjects": [
-        "📦 NEW: Furniture and gardens know a model home's rooms (I862, closed)",
-        "📦 NEW: The Alakol Model Homes' streets, signs, words and empty homes, closed (I862)",
-        "📦 NEW: A model home to buy, furnish and have friends in, still closed; and selling any home loses nothing",
-        "👌 IMPROVE: End signs stand before the houses beside them, and each model home keeps its own furniture layout for a rebuy (I862, closed)",
-        "📦 NEW: Every home stands on its own, and model homes can be held; nothing of one home goes on to the next",
-        "📦 NEW: Every kind of home from one table, with model homes among them; three faults in today's homes",
-        "📦 NEW: A deleted character's model home can be bought once the site has put it back on sale"
-      ]
     }
   ]
 }

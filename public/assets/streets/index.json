@@ -14020,6 +14020,51 @@
       "platforms": 1,
       "decos": 507,
       "reconstructed": true
+    },
+    "GQRMM1300BLOCK1": {
+      "label": "Marylpole Mount Quarter, 1300 block",
+      "file": "assets/streets/GQRMM1300BLOCK1.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 1,
+      "decos": 300,
+      "reconstructed": true
+    },
+    "GQRME1200BLOCK1": {
+      "label": "Mien Evoke Quarter, 1200 block",
+      "file": "assets/streets/GQRME1200BLOCK1.json",
+      "hubId": "75",
+      "hubName": "Bortola",
+      "platforms": 1,
+      "decos": 339,
+      "reconstructed": true
+    },
+    "GQRII1400BLOCK1": {
+      "label": "Isalan Interval Quarter, 1400 block",
+      "file": "assets/streets/GQRII1400BLOCK1.json",
+      "hubId": "76",
+      "hubName": "Alakol",
+      "platforms": 1,
+      "decos": 507,
+      "reconstructed": true
+    },
+    "GTRPP1200BLOCK1": {
+      "label": "Pasha's Place Treehouses, 1200 block",
+      "file": "assets/streets/GTRPP1200BLOCK1.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 87,
+      "decos": 203,
+      "reconstructed": true
+    },
+    "GTRVB1200BLOCK1": {
+      "label": "Vuos Bosca Treehouses, 1200 block",
+      "file": "assets/streets/GTRVB1200BLOCK1.json",
+      "hubId": "75",
+      "hubName": "Bortola",
+      "platforms": 114,
+      "decos": 286,
+      "reconstructed": true
     }
   }
 }

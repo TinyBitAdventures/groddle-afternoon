@@ -9,7 +9,7 @@
  */
 
 import { onLoaded, isLoaded, textureFromUrl } from './textures.js?v=fd83a729';
-import { crestWarp } from './giant-crests.js?v=9d3df0cc';
+import { crestWarp } from './giant-crests.js?v=5e6b35b8';
 
 /** Pictures kept: eleven crests at the few heights one is tried at. */
 const KEEP = 24;

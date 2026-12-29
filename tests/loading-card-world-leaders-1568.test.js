@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyWorld, leadFromServer, rowFromServer, upgradeLeadersOf } from '../public/js/street-jobs-mp.js?v=0ca1646d';
 import { jobDivisor, normalizeStreetJobState, phaseClass } from '../public/js/street-jobs.js?v=a45bfb57';
-import { loadingCardDetails } from '../public/js/exploration.js?v=2412a8f3';
+import { loadingCardDetails } from '../public/js/exploration.js?v=abf5ab72';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

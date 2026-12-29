@@ -14,8 +14,8 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=403371d4';
-import { createQuestState, listQuestLog, listQuestLogNewestFirst, listQuests } from '../public/js/quests.js?v=fee96d73';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
+import { createQuestState, listQuestLog, listQuestLogNewestFirst, listQuests } from '../public/js/quests.js?v=ae5a639b';
 import { createQuestSheet } from '../public/js/ui/quest-sheet.js?v=35d03179';
 import { FakeEl, matches } from './social-fake-dom.js';
 

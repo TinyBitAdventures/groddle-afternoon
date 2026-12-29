@@ -16,10 +16,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FEATURES } from '../public/js/features/index.js?v=abc690ac';
+import { FEATURES } from '../public/js/features/index.js?v=8fbf55e5';
 import { ANCESTRAL_CLOCK, ANCESTRAL_SLEEP_GAP_MS, ANCESTRAL_WAKE_GRACE, ancestralWake } from '../public/js/juju-bandits.js?v=c350ebba';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=d08a630b';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=403371d4';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=0fd2f2b5';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
 import { NOSTALGIA_BOOT_STREETS } from '../public/js/ancestral-nostalgia-data.js?v=0adb9184';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

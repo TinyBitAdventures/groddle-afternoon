@@ -43,15 +43,15 @@ globalThis.fetch = async (url) => {
 const {
   TREEHOUSE_QUARTERS, TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_PICKS, TREEHOUSE_GROUND_PICKS,
   isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseBlockOf, treehouseLotName, treehouseQuarterOf, treehouseQuarterFrom, treehouseWayThere,
-} = await import('../public/js/treehouse.js?v=0d3aa9ee');
-const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=275129a0');
+} = await import('../public/js/treehouse.js?v=678efb4a');
+const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=bd984d82');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=6424a2c6');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=fcdb4687');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=71cb0417');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=f850a19e');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=d2ec8002');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=4ded635c');
-const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=451a4da4');
-const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=5458b3fe');
+const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=e1cd6f6f');
+const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=41352af2');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { execFileSync } = await import('node:child_process');
 
@@ -129,19 +129,20 @@ async function blockPage(tsid, { mode = 'solo', answer = null, query = null, cur
 const doors = (e) => [...e.targets].filter((t) => t.classId === 'treehouse_door');
 
 describe('three more quarters, one block of seven lots each (Doon Way first, its three blocks as they were)', () => {
-  it('Doon Way, then Pasha\'s Place, Fairgower Lane, Tii Street and Vuos Bosca: one 1100 block each, seven lots 1105 .. 1165, and Tii Street two more (#1687)', () => {
+  it('Doon Way, then Pasha\'s Place, Fairgower Lane, Tii Street and Vuos Bosca: seven lots each across their blocks', () => {
+    const blocksOf = { TS: [1100, 1200, 1300], PP: [1100, 1200], VB: [1100, 1200], FL: [1100] };
     assert.deepEqual(TREEHOUSE_QUARTERS.map((q) => [q.id, q.label, q.parent, q.blocks.length, q.layout]), [
       ['DW', 'Doon Way Treehouses', 'GLIF37ASJFE1AVQ', 3, 'hanging'],
-      ...NEW.map(([id, label, parent, , layout]) => [id, label, parent, id === 'TS' ? 3 : 1, layout]),
+      ...NEW.map(([id, label, parent, , layout]) => [id, label, parent, blocksOf[id].length, layout]),
     ]);
     for (const [id, label, , , , hubId] of NEW) {
       const q = quarterOf(id);
       assert.equal(q.hubId, hubId);
       const block = (n) => [`GTR${id}${n}BLOCK1`, `${label}, ${n} block`, [5, 15, 25, 35, 45, 55, 65].map((d) => n + d).join(' ')];
-      assert.deepEqual(q.blocks.map((b) => [b.tsid, b.label, b.lots.map((l) => l.lot).join(' ')]), (id === 'TS' ? [1100, 1200, 1300] : [1100]).map(block));
+      assert.deepEqual(q.blocks.map((b) => [b.tsid, b.label, b.lots.map((l) => l.lot).join(' ')]), blocksOf[id].map(block));
     }
-    assert.equal(TREEHOUSE_BLOCKS.length, 9);
-    assert.equal(TREEHOUSE_LOTS.length, 63, "Doon Way's 21, Tii Street's 21 and seven in each other quarter");
+    assert.equal(TREEHOUSE_BLOCKS.length, 11);
+    assert.equal(TREEHOUSE_LOTS.length, 77, "Doon Way's 21, Tii Street's 21, Pasha's Place's 14, Vuos Bosca's 14 and Fairgower Lane's 7");
   });
 
   it('the built streets are current (tools/build-treehouse-quarter.mjs), in the index under their hub, and load', async () => {

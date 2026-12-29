@@ -40,8 +40,8 @@
  */
 
 import { cleanRoomNo } from './home-rooms.js?v=f1178dbc';
-import { HOME_TREEHOUSE_TSID } from './homes.js?v=5d9c4365';
-import { currantsText, sellBack, sellBackWords } from './quarter.js?v=ac898876';
+import { HOME_TREEHOUSE_TSID } from './homes.js?v=a1f21bec';
+import { currantsText, sellBack, sellBackWords } from './quarter.js?v=ad1837d4';
 
 export const TREEHOUSE_TSID = HOME_TREEHOUSE_TSID;
 
@@ -226,6 +226,8 @@ const MORE_QUARTERS = Object.freeze([
     parent: 'GLI2HVHUM4F16B0',
     parentLabel: "Pasha's Place",
     parentSignX: -800,
+    // Austin 2026-12-28: 1100 block full (7/7), open 1200 block.
+    rows: 2,
     styleStart: 1,
     dropSprites: Object.freeze(['trunk_ladder_', 'platform_branch_', 'tree_stack_']),
     floorOnly: 280,
@@ -270,6 +272,8 @@ const MORE_QUARTERS = Object.freeze([
     hubId: '75',
     hubName: 'Bortola',
     parentSignX: 500,
+    // Austin 2026-12-28: 1100 block full (7/7), open 1200 block.
+    rows: 2,
     signX: -1690,
     nextSignX: 2425,
     styleStart: 2,

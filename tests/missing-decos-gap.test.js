@@ -139,7 +139,7 @@ async function build(tsid) {
       setTimeout(() => this.onload?.(), 0);
     }
   };
-  const { buildStreetView } = await import('../public/js/street-render.js?v=adbdebbc');
+  const { buildStreetView } = await import('../public/js/street-render.js?v=bd908546');
   // Colour and blur filters need a GPU; what is drawn where does not depend on them.
   const raw = street(tsid);
   const s = { ...raw, gradient: null, signposts: [], layers: raw.layers.map(({ filters, ...layer }) => layer) };
@@ -213,7 +213,7 @@ describe('forking a street leaves the known-missing decos out (builder/zone.js)'
       assert.equal(left.length, placed.length - gap.length, tsid);
       assert.ok(!left.some((d) => knownMissing.includes(d.sprite)), tsid);
     }
-    assert.equal(streets, 28); // + Tii Street Treehouses' 1200 and 1300 blocks (2026-12-23) + its 1100 block (treeq 2026-12-09) + Event Room & Party Hall (door_int_home)
+    assert.equal(streets, 29); // + Pasha's Place Treehouses' 1200 block (2026-12-28) + Tii Street Treehouses' 1200 and 1300 blocks (2026-12-23) + its 1100 block (treeq 2026-12-09) + Event Room & Party Hall (door_int_home)
   });
 
   it('a newly placed sprite with no art is still a fatal AST-001, gap-list names included', () => {

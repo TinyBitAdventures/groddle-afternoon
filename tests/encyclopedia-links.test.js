@@ -25,10 +25,10 @@ import {
   encyclopediaSearchHref,
   isEncyclopediaKey,
 } from '../public/js/encyclopedia-links.js?v=dd527830';
-import { GIANTS } from '../public/js/shrines.js?v=43bd3f56';
+import { GIANTS } from '../public/js/shrines.js?v=c484655a';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=ffeff14c';
 import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=3bad0300';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=9834bc9f';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=5eb6b422';
 import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=35d03179';
 import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=58af14e1';
 import { REMAKE_QUESTS } from '../tools/encyclopedia/unshipped-quests.mjs';

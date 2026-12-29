@@ -36,13 +36,13 @@ import {
   quarterInfo,
   quarterOfStreet,
   quarterStreet,
-} from '../public/js/quarter.js?v=ac898876';
+} from '../public/js/quarter.js?v=ad1837d4';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=389e2c38';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { addQuarterBoard } from '../public/js/street-render.js?v=adbdebbc';
+import { addQuarterBoard } from '../public/js/street-render.js?v=bd908546';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=d1379fcd';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=237ea01e';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=94583c0d';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -61,11 +61,11 @@ const B1200 = QUARTER_BLOCKS[1];
 
 describe('two blocks, each its own street, lots and label', () => {
   it('the 1100 and 1200 blocks: Glitch\'s names, lots 1105-1195 and 1205-1295', () => {
-    assert.deepEqual(MM_BLOCKS.map((b) => [b.tsid, b.x, b.y]), [['GQRMM1100BLOCK1', 1, 1], ['GQRMM1200BLOCK1', 1, 2]]);
+    assert.deepEqual(MM_BLOCKS.map((b) => [b.tsid, b.x, b.y]), [['GQRMM1100BLOCK1', 1, 1], ['GQRMM1200BLOCK1', 1, 2], ['GQRMM1300BLOCK1', 1, 3]]);
     assert.equal(blockLabel(QUARTER.name, 1, 2), 'Marylpole Mount Quarter, 1200 block');
     assert.deepEqual(blockLots(B1200), [1205, 1215, 1225, 1235, 1245, 1255, 1265, 1275, 1285, 1295]);
     assert.equal(lotLabel(1205), '1205 Marylpole Mount Quarter');
-    assert.equal(new Set(MM_BLOCKS.flatMap(blockLots)).size, 20, 'no lot number on two blocks of one quarter (the site keys a lot by street and lot)');
+    assert.equal(new Set(MM_BLOCKS.flatMap(blockLots)).size, 30, 'no lot number on two blocks of one quarter (the site keys a lot by street and lot)');
     assert.ok(MM_BLOCKS.flatMap(blockLots).every((lot) => QUARTER_ALL_LOTS.includes(lot)));
     const index = JSON.parse(read('public/assets/streets/index.json')).streets;
     for (const b of MM_BLOCKS) {
@@ -74,7 +74,7 @@ describe('two blocks, each its own street, lots and label', () => {
       assert.equal(index[b.tsid].label, s.label);
       assert.deepEqual(s.quarter.lots.map((l) => l.lot), blockLots(b));
       assert.deepEqual(s.quarter.block, { x: b.x, y: b.y });
-      assert.deepEqual({ cols: s.quarter.cols, rows: s.quarter.rows }, { cols: 1, rows: 2 }, 'the grid holds both');
+      assert.deepEqual({ cols: s.quarter.cols, rows: s.quarter.rows }, { cols: 1, rows: 3 }, 'the grid holds all three');
       assert.equal(blockOf(`L${b.tsid.slice(1)}`), b);
     }
   });
@@ -132,22 +132,24 @@ describe('two blocks, each its own street, lots and label', () => {
 describe('the QUARTER signpost on Marylpole Mount offers both blocks', () => {
   const sign = parent.signposts.find((p) => p.id === QUARTER_PARENT_SIGN_ID);
 
-  it('its grid is one column of two rows, a connect per block; each block\'s signpost leads back beside it', () => {
-    assert.deepEqual(sign.quarter, { style: 'normal', label: 'Marylpole Mount Quarter', cols: 1, rows: 2 });
+  it('its grid is one column of three rows, a connect per block; each block\'s signpost leads back beside it', () => {
+    assert.deepEqual(sign.quarter, { style: 'normal', label: 'Marylpole Mount Quarter', cols: 1, rows: 3 });
     assert.deepEqual(quarterInfo(), sign.quarter);
-    assert.deepEqual(sign.connects.map((c) => c.label), ['Marylpole Mount Quarter, 1100 block', 'Marylpole Mount Quarter, 1200 block']);
+    assert.deepEqual(sign.connects.map((c) => c.label), ['Marylpole Mount Quarter, 1100 block', 'Marylpole Mount Quarter, 1200 block', 'Marylpole Mount Quarter, 1300 block']);
     sign.connects.forEach((c, i) => {
-      const block = street(QUARTER_BLOCKS[i].tsid);
+      const block = street(MM_BLOCKS[i].tsid);
       assert.equal(c.tsid.slice(1), block.tsid.slice(1));
       assert.ok(arrivalInTarget(block, c.arrive.x + block.bounds.l, c.arrive.y + block.bounds.t - 4)?.snapped, `${block.label}: the arrival is on its floor`);
       assert.ok(Math.abs(c.arrive.x + block.bounds.l - block.signposts[0].x) < 120, 'beside the block\'s own signpost');
       const back = block.signposts[0].connects;
-      assert.equal(back.length, 2, 'the way out, Marylpole Mount (get_exit_position), and the other block (#1917, set_quarter_signposts)');
-      const other = street(QUARTER_BLOCKS[1 - i].tsid);
-      assert.equal(back[1].tsid.slice(1), other.tsid.slice(1));
-      assert.equal(back[1].label, other.label);
-      assert.ok(arrivalInTarget(other, back[1].arrive.x + other.bounds.l, back[1].arrive.y + other.bounds.t - 4)?.snapped, 'and lands on its floor');
-      assert.ok(Math.abs(back[1].arrive.x + other.bounds.l - other.signposts[0].x) < 120, 'beside its signpost');
+      assert.equal(back.length, 3, 'the way out, Marylpole Mount (get_exit_position), and the other blocks (#1917, set_quarter_signposts)');
+      const others = MM_BLOCKS.filter((_, j) => j !== i).map((b) => street(b.tsid));
+      others.forEach((other, k) => {
+        assert.equal(back[k + 1].tsid.slice(1), other.tsid.slice(1));
+        assert.equal(back[k + 1].label, other.label);
+        assert.ok(arrivalInTarget(other, back[k + 1].arrive.x + other.bounds.l, back[k + 1].arrive.y + other.bounds.t - 4)?.snapped, 'and lands on its floor');
+        assert.ok(Math.abs(back[k + 1].arrive.x + other.bounds.l - other.signposts[0].x) < 120, 'beside its signpost');
+      });
       assert.equal(back[0].tsid.slice(1), QUARTER_PARENT_TSID.slice(1));
       assert.ok(Math.abs(back[0].arrive.x + parent.bounds.l - QUARTER_PARENT_SIGN_X) < 120, 'lands beside the QUARTER signpost');
     });
@@ -155,6 +157,7 @@ describe('the QUARTER signpost on Marylpole Mount offers both blocks', () => {
     assert.deepEqual(sign.connects.map(blockChoice), [
       { tsid: 'GQRMM1100BLOCK1', label: '1100 block', col: 1, row: 1 },
       { tsid: 'GQRMM1200BLOCK1', label: '1200 block', col: 1, row: 2 },
+      { tsid: 'GQRMM1300BLOCK1', label: '1300 block', col: 1, row: 3 },
     ]);
   });
 
@@ -164,15 +167,16 @@ describe('the QUARTER signpost on Marylpole Mount offers both blocks', () => {
     g.signHoverParts = { arms: [], labels: [], baseLabelFills: [] };
     const holder = new fakePixi.Container();
     addQuarterBoard(fakePixi, g, holder, sign, 246, {});
-    assert.equal(g.signQuarter.blocks, 2);
+    assert.equal(g.signQuarter.blocks, 3);
     assert.equal(g.signQuarter.label, 'Marylpole Mount Quarter');
     assert.deepEqual(g.signBoards.map((b) => [b.key, b.connection.label, b.menuLabel]), [
       ['1', 'Marylpole Mount Quarter, 1100 block', '1100 block'],
       ['2', 'Marylpole Mount Quarter, 1200 block', '1200 block'],
+      ['3', 'Marylpole Mount Quarter, 1300 block', '1300 block'],
     ]);
     assert.equal(g.signBoards[0].arm, g.signBoards[1].arm, 'both are the one board');
     const rows = signpostArmRows(g.signBoards.map((board) => ({ board })), { label: (b) => b.menuLabel, tip: (b) => `Go to ${b.connection.label}` });
-    assert.deepEqual(rows.map((r) => [r.label, r.tip]), [['1100 block', 'Go to Marylpole Mount Quarter, 1100 block'], ['1200 block', 'Go to Marylpole Mount Quarter, 1200 block']]);
+    assert.deepEqual(rows.map((r) => [r.label, r.tip]), [['1100 block', 'Go to Marylpole Mount Quarter, 1100 block'], ['1200 block', 'Go to Marylpole Mount Quarter, 1200 block'], ['1300 block', 'Go to Marylpole Mount Quarter, 1300 block']]);
     // game.js: a click, Enter or a right-click on it opens the blocks (as a lift's floors), titled with the quarter's name.
     const game = read('public/game.js');
     assert.match(game, /function signMenuView\(view\) \{\n\s+return Boolean\(view\?\.signDeco \|\| view\?\.signQuarter\?\.blocks > 1\);/);
@@ -279,7 +283,7 @@ describe('the next block is data, not code', () => {
     const data = quartersData();
     // + Doon Way Treehouses' blocks (js/treehouse.js, 2026-12-06, the 1200 and 1300 2026-12-07: kind treehouse, not one of QUARTERS)
     // and the other four treehouse quarters' (lane treeq, 2026-12-08; Vuos Bosca's 2026-12-21; Tii Street's three, #1687).
-    assert.deepEqual(Object.keys(data.streets), [...QUARTER_BLOCKS.map((b) => b.tsid), 'GTRDW1100BLOCK1', 'GTRDW1200BLOCK1', 'GTRDW1300BLOCK1', 'GTRFL1100BLOCK1', 'GTRPP1100BLOCK1', 'GTRTS1100BLOCK1', 'GTRTS1200BLOCK1', 'GTRTS1300BLOCK1', 'GTRVB1100BLOCK1'].sort());
+    assert.deepEqual(Object.keys(data.streets), [...QUARTER_BLOCKS.map((b) => b.tsid), 'GTRDW1100BLOCK1', 'GTRDW1200BLOCK1', 'GTRDW1300BLOCK1', 'GTRFL1100BLOCK1', 'GTRPP1100BLOCK1', 'GTRPP1200BLOCK1', 'GTRTS1100BLOCK1', 'GTRTS1200BLOCK1', 'GTRTS1300BLOCK1', 'GTRVB1100BLOCK1', 'GTRVB1200BLOCK1'].sort());
     assert.deepEqual(data.streets[B1200.tsid], { label: 'Marylpole Mount Quarter, 1200 block', kind: 'lot', lots: blockLots(B1200), parent: 'GLI32HBOUTD1GQV', parentLabel: 'Marylpole Mount', quarterLabel: 'Marylpole Mount Quarter' });
     if (HAS_SERVER) {
       assert.equal(readFileSync(serverPath('data', 'quarters.json'), 'utf8'), `${JSON.stringify(data)}\n`, 'run node tools/build-realtime-quarters.mjs');

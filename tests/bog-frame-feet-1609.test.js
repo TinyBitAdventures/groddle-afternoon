@@ -22,7 +22,7 @@ import {
   bogFrameSeals,
   bogPodFrameRow,
   bogStyleSpec,
-} from '../public/js/bog-apartment.js?v=7f3a8f71';
+} from '../public/js/bog-apartment.js?v=914ade45';
 
 function inPoly(points, x, y) {
   let inside = false;

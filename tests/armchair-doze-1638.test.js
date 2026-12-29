@@ -24,7 +24,7 @@ import {
   seatedPoseFor,
 } from '../public/js/avatar-anims.js?v=7fe9e3ff';
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=9f1c3b66';
-import { SEAT_CLASSES, seatFor, seatedAvatarZ } from '../public/js/sit-lie.js?v=208074d5';
+import { SEAT_CLASSES, seatFor, seatedAvatarZ } from '../public/js/sit-lie.js?v=f2b71e31';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

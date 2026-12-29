@@ -13,8 +13,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
-const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, treehouseFloorLines, treehouseLedge, treehouseLedgeY } = await import('../public/js/treehouse.js?v=0d3aa9ee');
-const { PORCH_DOOR_FOOT, PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, quarterLotLayouts } = await import('../public/js/treehouse-quarter.js?v=275129a0');
+const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, treehouseFloorLines, treehouseLedge, treehouseLedgeY } = await import('../public/js/treehouse.js?v=678efb4a');
+const { PORCH_DOOR_FOOT, PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, quarterLotLayouts } = await import('../public/js/treehouse-quarter.js?v=bd984d82');
 const { TREEHOUSE_PLANK, plankAt } = await import('../public/js/treehouse-name-plank.js?v=98c7e1ef');
 const { LOCATION_XML, measureAll, measureLocation } = await import('../tools/build-treehouse-porch-line.mjs');
 

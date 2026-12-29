@@ -74,7 +74,7 @@ import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';
 import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=7c8e1d0e';
-import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=61c9a363';
+import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=04c70932';
 import {
   BOG_APARTMENT_BUILDINGS,
   BOTTLETREE_APARTMENT_DOOR,
@@ -287,9 +287,11 @@ export const QUARTERS = Object.freeze([
     // On Marylpole Mount's flat left end, clear of signpost_2 at -2865.
     parentSignX: -2300,
     blocks: Object.freeze([
-      // Each block's signpost has an arm to the other (#1917), as the Isalan blocks' do (set_quarter_signposts).
-      Object.freeze({ tsid: 'GQRMM1100BLOCK1', quarter: 'MM', x: 1, y: 1, template: 'GLI11TJJ7871GF3', lotX0: -2400, signX: -2750, links: Object.freeze(['GQRMM1200BLOCK1']) }),
-      Object.freeze({ tsid: 'GQRMM1200BLOCK1', quarter: 'MM', x: 1, y: 2, template: 'GLI12LNGM871KU0', lotX0: -2970, signX: -3680, links: Object.freeze(['GQRMM1100BLOCK1']) }),
+      // Each block's signpost has an arm to the others (#1917), as the Isalan blocks' do (set_quarter_signposts).
+      Object.freeze({ tsid: 'GQRMM1100BLOCK1', quarter: 'MM', x: 1, y: 1, template: 'GLI11TJJ7871GF3', lotX0: -2400, signX: -2750, links: Object.freeze(['GQRMM1200BLOCK1', 'GQRMM1300BLOCK1']) }),
+      Object.freeze({ tsid: 'GQRMM1200BLOCK1', quarter: 'MM', x: 1, y: 2, template: 'GLI12LNGM871KU0', lotX0: -2970, signX: -3680, links: Object.freeze(['GQRMM1100BLOCK1', 'GQRMM1300BLOCK1']) }),
+      // 1300 block (Austin 2026-12-28): ten more starter lots on Whipping Cross Crossing's flat template.
+      Object.freeze({ tsid: 'GQRMM1300BLOCK1', quarter: 'MM', x: 1, y: 3, template: 'GLI11TJJ7871GF3', lotX0: -2400, signX: -2750, links: Object.freeze(['GQRMM1100BLOCK1', 'GQRMM1200BLOCK1']) }),
     ]),
   }),
   Object.freeze({
@@ -328,6 +330,27 @@ export const QUARTERS = Object.freeze([
         }),
         lotX0: -2400,
         signX: -2750,
+        links: Object.freeze(['GQRME1200BLOCK1']),
+      }),
+      // 1200 block (Austin 2026-12-28): ten more Bortola lots, composed like 1100 in a fresh meadow house order.
+      Object.freeze({
+        tsid: 'GQRME1200BLOCK1',
+        quarter: 'ME',
+        x: 1,
+        y: 2,
+        compose: Object.freeze({
+          base: 'GHVLCNLR783251B',
+          width: 6000,
+          floorY: -120,
+          cutX: 1600,
+          drop: Object.freeze(['mound_dirt_3', 'mound_dirt_4', 'ground_forest_terrain_plat_01', 'ground_forest_terrain_plat_02', 'ground_forest_terrain_plattop_02', 'heights_mound_3']),
+          ground: Object.freeze([['dirt_horizon', 15, 7], ['dirt_platform_long', 91, 8], ['dirt_platform_long', 39, 9], ['dirt_crosssection_long', 188, 54], ['dirt_crosssection_long_curvy', 188, 55]]),
+          band: Object.freeze(['dirt_horizon', 'dirt_platform_long', 'dirt_mound_1', 'dirt_crosssection_long', 'dirt_crosssection_long_curvy', 'dirt_crosssection_short_1', 'dirt_crosssection_short_3']),
+          houses: Object.freeze(['door_asset_house_small_03', 'door_asset_house_large_01', 'door_asset_house_medium_02', 'door_asset_house_small_01', 'door_asset_house_large_04', 'door_asset_house_medium_05', 'door_asset_house_small_05', 'door_asset_house_medium_04', 'door_asset_house_large_02', 'door_asset_house_small_02']),
+        }),
+        lotX0: -2400,
+        signX: -2750,
+        links: Object.freeze(['GQRME1100BLOCK1']),
       }),
     ]),
   }),
@@ -372,8 +395,8 @@ export const QUARTERS = Object.freeze([
         }),
         // The picture's signpost, between the third house and the fourth (43 hundredths along).
         signX: -444,
-        // An arm on it to the 1200 block (2026-12-07) and the 1300 block (2026-12-08).
-        links: Object.freeze(['GQRII1200BLOCK1', 'GQRII1300BLOCK1']),
+        // An arm on it to the 1200 block (2026-12-07), 1300 block (2026-12-08) and 1400 block (2026-12-28).
+        links: Object.freeze(['GQRII1200BLOCK1', 'GQRII1300BLOCK1', 'GQRII1400BLOCK1']),
       }),
       Object.freeze({
         tsid: 'GQRII1200BLOCK1',
@@ -402,7 +425,7 @@ export const QUARTERS = Object.freeze([
         // Its signpost between the third house and the fourth, as the 1100 block's: back to Isalan Interval,
         // and an arm to the 1100 block (and since 2026-12-08 the 1300 block).
         signX: -378,
-        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1300BLOCK1']),
+        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1300BLOCK1', 'GQRII1400BLOCK1']),
       }),
       Object.freeze({
         tsid: 'GQRII1300BLOCK1',
@@ -428,14 +451,28 @@ export const QUARTERS = Object.freeze([
           houses: Object.freeze(['door_asset_alakol_2', 'door_asset_alakol_5', 'door_asset_alakol_1', 'door_asset_alakol_3', 'door_asset_alakol_4', 'door_asset_alakol_1', 'door_asset_alakol_3']),
         }),
         // Its signpost between the third house and the fourth, as the other blocks': back to Isalan Interval,
-        // and an arm to each of the 1100 and 1200 blocks.
+        // and an arm to each of the other Isalan blocks.
         signX: -378,
-        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1200BLOCK1']),
+        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1200BLOCK1', 'GQRII1400BLOCK1']),
+      }),
+      Object.freeze({
+        tsid: 'GQRII1400BLOCK1',
+        quarter: 'II',
+        x: 1,
+        y: 4,
+        // Seven more Alakol lots (Austin 2026-12-28), laid as the 1200 and 1300 blocks are.
+        nums: Object.freeze([10, 23, 35, 52, 65, 77, 90]),
+        lotXs: Object.freeze([-2394, -1638, -882, 126, 882, 1638, 2394]),
+        compose: Object.freeze({
+          ...ALAKOL_FLAT,
+          houses: Object.freeze(['door_asset_alakol_4', 'door_asset_alakol_2', 'door_asset_alakol_1', 'door_asset_alakol_5', 'door_asset_alakol_3', 'door_asset_alakol_2', 'door_asset_alakol_1']),
+        }),
+        signX: -378,
+        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1200BLOCK1', 'GQRII1300BLOCK1']),
       }),
     ]),
   }),
-  // Alakol Estates (Austin 2026-12-27: live with Coming soon on both blocks so players can walk the streets
-  // and see them on /homes/ before sales open).
+  // Alakol Estates (Austin 2026-12-28: open for sale on both blocks, 4 large at 200,000 and 7 medium at 120,000).
   Object.freeze({
     id: 'AM',
     name: 'Alakol Estates',
@@ -456,7 +493,6 @@ export const QUARTERS = Object.freeze([
         x: 1,
         y: 1,
         layout: 'alakol-large',
-        soon: true,
         pol: Object.freeze({ uid: 'al_l1', label: 'Alakol Large 01', cost: 50000, price: 200000 }),
         nums: Object.freeze([16, 38, 62, 84]),
         lotXs: Object.freeze([-2050, -700, 700, 2050]),
@@ -468,7 +504,6 @@ export const QUARTERS = Object.freeze([
         x: 2,
         y: 1,
         layout: 'alakol-medium',
-        soon: true,
         pol: Object.freeze({ uid: 'al_m1', label: 'Alakol Medium 01', cost: 30000, price: 120000 }),
         nums: Object.freeze([12, 25, 37, 50, 63, 75, 88]),
         lotXs: Object.freeze([-2300, -1530, -765, 0, 765, 1530, 2300]),

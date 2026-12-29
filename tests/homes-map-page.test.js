@@ -62,13 +62,14 @@ describe('the Homes page: the places come from the game\'s own street JSON (Home
       ['vuos-bosca-treehouses', 'treehouse'],
       ['amerran-villa-apartments', 'tower'], ['coci-villa-apartments', 'tower'], ['froughtful-villa-apartments', 'tower'], ['gregarious-towers', 'tower'], ['oulanka-villa-apartments', 'tower'], ['sabudana-drama-towers', 'tower'],
     ], 'quarters first, then the treehouse quarters (Austin 2026-12-06, 2026-12-08), then towers, by name');
-    for (const id of ['fairgower-lane-treehouses', 'pasha-s-place-treehouses', 'vuos-bosca-treehouses']) assert.deepEqual(byId[id].parts.map((p) => [p.label, p.lots.length]), [['1100 block', 7]], `${id}: one block of seven`);
+    assert.deepEqual(byId['fairgower-lane-treehouses'].parts.map((p) => [p.label, p.lots.length]), [['1100 block', 7]], 'fairgower-lane-treehouses: one block of seven');
+    for (const id of ['pasha-s-place-treehouses', 'vuos-bosca-treehouses']) assert.deepEqual(byId[id].parts.map((p) => [p.label, p.lots.length]), [['1100 block', 7], ['1200 block', 7]], `${id}: two blocks of seven`);
     assert.deepEqual(byId['tii-street-treehouses'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GTRTS1100BLOCK1', '1100 block', 7], ['GTRTS1200BLOCK1', '1200 block', 7], ['GTRTS1300BLOCK1', '1300 block', 7]], '#1687: three blocks of seven');
     assert.deepEqual(byId['tii-street-treehouses'].parts[0].lots.map((l) => l.sprite.slice(-2)), ['07', '08', '09', '07', '08', '09', '07'], "Tii Street's Ground treehouses");
     // Austin 2026-12-07: two more blocks of seven, in a row after the 1100 (unchanged).
     assert.deepEqual(byId['doon-way-treehouses'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GTRDW1100BLOCK1', '1100 block', 7], ['GTRDW1200BLOCK1', '1200 block', 7], ['GTRDW1300BLOCK1', '1300 block', 7]], 'three blocks of seven');
     assert.deepEqual(byId['doon-way-treehouses'].parts[0].lots.map((l) => [l.lot, l.sprite]), [[1105, 'door_asset_treehouse_01'], [1115, 'door_asset_treehouse_04'], [1125, 'door_asset_treehouse_02'], [1135, 'door_asset_treehouse_05'], [1145, 'door_asset_treehouse_03'], [1155, 'door_asset_treehouse_06'], [1165, 'door_asset_treehouse_01']], 'the 1100 block as it was');
-    assert.deepEqual(byId['marylpole-mount-quarter'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GQRMM1100BLOCK1', '1100 block', 10], ['GQRMM1200BLOCK1', '1200 block', 10]]);
+    assert.deepEqual(byId['marylpole-mount-quarter'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GQRMM1100BLOCK1', '1100 block', 10], ['GQRMM1200BLOCK1', '1200 block', 10], ['GQRMM1300BLOCK1', '1300 block', 10]]);
     assert.deepEqual(byId['marylpole-mount-quarter'].parts[0].lots.map((l) => l.lot), [1105, 1115, 1125, 1135, 1145, 1155, 1165, 1175, 1185, 1195], 'left to right along the street');
     assert.equal(byId['marylpole-mount-quarter'].parts[0].lots[0].sprite, 'door_asset_house_medium_03', 'the lot\'s own house art');
     assert.deepEqual(byId['sabudana-drama-towers'].parts.map((p) => p.label), ['Floor 1', 'Floor 2', 'Floor 3', 'Floor 4']);
@@ -76,9 +77,9 @@ describe('the Homes page: the places come from the game\'s own street JSON (Home
     const doors = places.areas.filter((a) => a.kind === 'tower').flatMap((a) => a.parts).reduce((n, p) => n + p.lots.length, 0);
     const lots = places.areas.filter((a) => a.kind === 'quarter').flatMap((a) => a.parts).reduce((n, p) => n + p.lots.length, 0);
     assert.equal(doors, 96, '7 floors x 8 doors + 10 doors in each of the four Bottletree buildings');
-    assert.equal(lots, 51);
-    // Isalan Interval Quarter (Alakol, 2026-12-04): its seven lots, each the lot's own Alakol house; its 1200 block's seven (2026-12-07); its 1300 block's seven (2026-12-08).
-    assert.deepEqual(byId['isalan-interval-quarter'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GQRII1100BLOCK1', '1100 block', 7], ['GQRII1200BLOCK1', '1200 block', 7], ['GQRII1300BLOCK1', '1300 block', 7]]);
+    assert.equal(lots, 78);
+    // Isalan Interval Quarter (Alakol): 1100-1400 blocks, seven lots each.
+    assert.deepEqual(byId['isalan-interval-quarter'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GQRII1100BLOCK1', '1100 block', 7], ['GQRII1200BLOCK1', '1200 block', 7], ['GQRII1300BLOCK1', '1300 block', 7], ['GQRII1400BLOCK1', '1400 block', 7]]);
     assert.deepEqual(byId['isalan-interval-quarter'].parts[0].lots.map((l) => l.sprite), ['door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_3', 'door_asset_alakol_2', 'door_asset_alakol_5', 'door_asset_alakol_1', 'door_asset_alakol_5']);
   });
 
@@ -104,7 +105,7 @@ describe('the Homes page: the places come from the game\'s own street JSON (Home
 describe('the Homes page: counts and privacy (HomesMap::build)', { skip }, () => {
   it('counts each part, area and kind; for sale is a null claim', () => {
     const snap = build([row('GQRMM1100BLOCK1', 1105), row('GQRMM1200BLOCK1', 1205), row('GDOBRLULU2V24DS', 110), row('GDOBRLULU2V24DS', 120)]);
-    assert.deepEqual(snap.lots, { claimed: 2, total: 51 });
+    assert.deepEqual(snap.lots, { claimed: 2, total: 78 });
     assert.deepEqual(snap.apartments, { claimed: 2, total: 88 }, '96 doors less floor 1 of Sabudana Drama Towers, kept for something new (Austin 2026-12-12)');
     const greg = snap.areas.find((a) => a.id === 'gregarious-towers');
     assert.deepEqual([greg.claimed, greg.total, greg.parts[0].claimed, greg.parts[0].total], [2, 24, 2, 8]);
@@ -179,7 +180,7 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
   it('public: totals, strips of lots with their boundaries and houses, floors with "N of 8", no administrators\' part', () => {
     const html = draw('false');
     assert.match(html, /<h1>Homes<\/h1>/);
-    assert.match(html, /<p class="homes-figure-n">2 <span>of 51<\/span><\/p><p class="homes-figure-label">Quarter lots claimed/);
+    assert.match(html, /<p class="homes-figure-n">2 <span>of 78<\/span><\/p><p class="homes-figure-label">Quarter lots claimed/);
     assert.match(html, /<p class="homes-figure-n">9 <span>of 88<\/span><\/p><p class="homes-figure-label">Apartments taken/);
     assert.match(html, /<li class="homes-lot" data-state="claimed"><span class="homes-lot-no">1105<\/span><img class="homes-house" src="\/assets\/decos\/groddle\/door_asset_house_medium_03\.webp"/, 'the lot\'s own house as the owner\'s style draws it');
     assert.match(html, /<span class="homes-lot-no">1115<\/span><img class="homes-house" src="\/assets\/decos\/groddle\/door_asset_house_[a-z0-9_]+\.webp"[^>]*\/><span class="homes-lot-who">Claimed<\/span>(?:(?!<\/li>).)*, the lot's house</, 'their own style, name hidden: the lot\'s own house, never theirs');
@@ -269,7 +270,7 @@ describe('the Homes page: Sabudana Drama Towers\' floor 1, kept for a coffee sho
   it('the place: floor 1 alone is marked soon, its eight doors still listed (its street JSON\'s quarter.soon, Quarter::soonOf)', () => {
     const places = php('echo json_encode($places);');
     const parts = places.areas.flatMap((a) => a.parts);
-    assert.deepEqual(parts.filter((p) => p.soon).map((p) => p.street), ['GQRAM1100BLOCK1', 'GQRAM2100BLOCK1', SD1]);
+    assert.deepEqual(parts.filter((p) => p.soon).map((p) => p.street), [SD1]);
     assert.deepEqual(parts.find((p) => p.street === SD1).lots.map((l) => l.lot), [110, 120, 130, 140, 160, 170, 180, 190]);
     assert.equal(php(`echo json_encode([\\Groddle\\Minn\\Quarter::soonOf(["quarter" => ["soon" => true]]), \\Groddle\\Minn\\Quarter::soonOf(["quarter" => ["soon" => 1]]), \\Groddle\\Minn\\Quarter::soonOf(["quarter" => []]), \\Groddle\\Minn\\Quarter::soonOf(null)]);`).join(), 'true,false,false,false', 'only a true soon');
   });
@@ -297,7 +298,7 @@ describe('the Homes page: Sabudana Drama Towers\' floor 1, kept for a coffee sho
     assert.match(html, /<p class="homes-floor-name">Floor 1 <span class="homes-count">0 of 8<\/span> <span class="homes-floor-price">1,500 currants each<\/span>/);
     assert.match(html, /<p class="homes-figure-n">0 <span>of 88<\/span><\/p><p class="homes-figure-label">Apartments taken/);
     assert.equal((html.match(/data-soon=""/g) || []).length, 1);
-    assert.match(html, /<li><a href="\/homes\/\?show=coming-soon#homes-key"><span class="homes-key" data-state="soon" aria-hidden="true"><\/span>Coming soon <span class="homes-count">19<\/span><\/a><\/li>/, 'the key says so');
+    assert.match(html, /<li><a href="\/homes\/\?show=coming-soon#homes-key"><span class="homes-key" data-state="soon" aria-hidden="true"><\/span>Coming soon <span class="homes-count">8<\/span><\/a><\/li>/, 'the key says so');
     assert.doesNotMatch(html, /—/);
   });
 

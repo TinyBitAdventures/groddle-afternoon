@@ -33,14 +33,14 @@ import {
   quarterInfo,
   quarterOfStreet,
   quarterStreet,
-} from '../public/js/quarter.js?v=ac898876';
+} from '../public/js/quarter.js?v=ad1837d4';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=389e2c38';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=47e24943';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=4897818e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=237ea01e';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=94583c0d';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -84,7 +84,7 @@ describe('Isalan Interval Quarter, 1300 block: one more entry in the quarters li
   it('its tsid, grid cell, Glitch\'s name and seven lots numbered by their place along the block', () => {
     assert.ok(BLOCK3, 'QUARTERS has the 1300 block');
     assert.deepEqual([BLOCK3.quarter, BLOCK3.x, BLOCK3.y], ['II', 1, 3]);
-    assert.deepEqual(II.blocks.map((b) => b.tsid), [B1, B2, B3]);
+    assert.deepEqual(II.blocks.map((b) => b.tsid), [B1, B2, B3, 'GQRII1400BLOCK1']);
     assert.ok(QUARTER_BLOCKS.includes(BLOCK3));
     assert.equal(block3.label, 'Isalan Interval Quarter, 1300 block');
     assert.equal(blockLabel(II.name, 1, 3), block3.label);
@@ -97,7 +97,7 @@ describe('Isalan Interval Quarter, 1300 block: one more entry in the quarters li
     assert.deepEqual([block3.hubId, block3.hubName], ['76', 'Alakol']);
     assert.equal(quarterOfStreet(`L${B3.slice(1)}`), II);
     assert.equal(lotName(1335, B3), '1335 Isalan Interval Quarter');
-    assert.deepEqual(quarterInfo(II), { style: 'normal', label: 'Isalan Interval Quarter', cols: 1, rows: 3 });
+    assert.deepEqual(quarterInfo(II), { style: 'normal', label: 'Isalan Interval Quarter', cols: 1, rows: 4 });
     assert.deepEqual(block3.quarter.block, { x: 1, y: 3 });
     const index = readJson('public/assets/streets/index.json').streets;
     assert.deepEqual([index[B3].label, index[B3].hubId, index[B3].file], [block3.label, '76', `assets/streets/${B3}.json`]);
@@ -122,8 +122,9 @@ describe('nothing moves on the 1100 and 1200 blocks for the people who live ther
       assert.ok(midPost, `${tsid} keeps its middle signpost`);
       assert.deepEqual([midPost.x, midPost.y], [KEPT[tsid].sign, -100]);
       assert.equal(s.quarter.price, 4000);
-      // The new arm comes last: the arms players know keep their number keys.
-      assert.deepEqual(midPost.connects.at(-1).label, block3.label);
+      // The new arms come last: the arms players know keep their number keys.
+      assert.deepEqual(midPost.connects[2].label, block3.label);
+      assert.deepEqual(midPost.connects.at(-1).label, 'Isalan Interval Quarter, 1400 block');
     });
   }
 });
@@ -191,7 +192,7 @@ describe('getting there: Isalan Interval\'s QUARTER signpost, and signposts betw
   };
 
   it('the QUARTER signpost on Isalan Interval offers all three blocks; the 1300 block\'s button is row 3', () => {
-    assert.deepEqual(sign.connects.map((c) => c.label), ['Isalan Interval Quarter, 1100 block', 'Isalan Interval Quarter, 1200 block', 'Isalan Interval Quarter, 1300 block']);
+    assert.deepEqual(sign.connects.map((c) => c.label), ['Isalan Interval Quarter, 1100 block', 'Isalan Interval Quarter, 1200 block', 'Isalan Interval Quarter, 1300 block', 'Isalan Interval Quarter, 1400 block']);
     assert.deepEqual(sign.quarter, quarterInfo(II));
     const c = sign.connects[2];
     assert.equal(c.tsid, `L${B3.slice(1)}`);
@@ -203,7 +204,7 @@ describe('getting there: Isalan Interval\'s QUARTER signpost, and signposts betw
     const post = block3.signposts.find((p) => p.id === QUARTER_BLOCK_SIGN_ID);
     assert.ok(post, 'middle block signpost');
     assert.deepEqual([post.id, post.x, post.y], [QUARTER_BLOCK_SIGN_ID, -378, -100]);
-    assert.deepEqual(post.connects.map((c) => [c.label, c.hub_id]), [['Isalan Interval', '76'], ['Isalan Interval Quarter, 1100 block', '76'], ['Isalan Interval Quarter, 1200 block', '76']]);
+    assert.deepEqual(post.connects.map((c) => [c.label, c.hub_id]), [['Isalan Interval', '76'], ['Isalan Interval Quarter, 1100 block', '76'], ['Isalan Interval Quarter, 1200 block', '76'], ['Isalan Interval Quarter, 1400 block', '76']]);
     const [three, four] = [block3.quarter.lots[2], block3.quarter.lots[3]];
     assert.ok(three.x + three.w / 2 < post.x - 100 && post.x + 100 < four.x - four.w / 2, 'clear of both houses by more than a post');
     const post1 = block1.signposts.find((p) => p.id === QUARTER_BLOCK_SIGN_ID);
@@ -222,9 +223,9 @@ describe('getting there: Isalan Interval\'s QUARTER signpost, and signposts betw
 
   it('the road graph and the realtime server\'s street projects join the three blocks', () => {
     const g = readJson('public/assets/content/signpost-graph.json').streets;
-    assert.deepEqual([...g[B1]].sort(), [ISALAN, B2, B3].sort());
-    assert.deepEqual([...g[B2]].sort(), [ISALAN, B1, B3].sort());
-    assert.deepEqual([...g[B3]].sort(), [ISALAN, B1, B2].sort());
+    assert.deepEqual([...g[B1]].sort(), [ISALAN, B2, B3, 'GQRII1400BLOCK1'].sort());
+    assert.deepEqual([...g[B2]].sort(), [ISALAN, B1, B3, 'GQRII1400BLOCK1'].sort());
+    assert.deepEqual([...g[B3]].sort(), [ISALAN, B1, B2, 'GQRII1400BLOCK1'].sort());
     assert.ok(g[ISALAN].includes(B3));
     const arr3 = readJson('public/assets/content/street-arrivals.json')[B3];
     assert.ok(Array.isArray(arr3) && arr3.length >= 2, '1300 block has arrivals from parent and sibling blocks');

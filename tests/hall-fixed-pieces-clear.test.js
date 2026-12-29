@@ -24,7 +24,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HALL_STREET_JOBS, hallUpgradePins } from '../public/js/group-hall-street.js?v=22ed396c';
 import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=20e78a9e';
-import { bookcaseStands, libraryAnnexFor, libraryAnnexX } from '../public/js/group-hall-library.js?v=b537515f';
+import { bookcaseStands, libraryAnnexFor, libraryAnnexX } from '../public/js/group-hall-library.js?v=b898806f';
 import { GOAL_PLACES_BY_HAND, SEED_KIND_IDS, SEED_PLOT_ART, SEED_READY, boardArt, goalPlacesFrom, seedArt } from '../public/js/hall-goals.js?v=49f4ded3';
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=67b64d35';
 import { HALL_UPGRADES, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=39c307d6';

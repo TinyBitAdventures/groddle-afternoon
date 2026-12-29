@@ -12,8 +12,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { populationForStreet, setStreetEcologyCatalog } from '../../public/js/street-ecology.js?v=6b40e065';
 import { STORE_CATALOG } from '../../public/js/store-catalog.js?v=0f856000';
-import { vendorKinds } from '../../public/js/vendor-finder.js?v=150f4112';
-import { PUBLIC_HUBS, unlistedStreet } from '../../public/js/map-graph.js?v=451a4da4';
+import { vendorKinds } from '../../public/js/vendor-finder.js?v=c81dc356';
+import { PUBLIC_HUBS, unlistedStreet } from '../../public/js/map-graph.js?v=e1cd6f6f';
 import { isPrivateStreet } from '../../public/js/private-streets.js?v=e0a38930';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

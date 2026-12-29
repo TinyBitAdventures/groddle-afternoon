@@ -19,8 +19,8 @@
  *
  * PURE: no Pixi, no DOM. The site judges the same (Quarter::shapeOf, Quarter::move).
  */
-import { homeKind, isSoonFloor, lotHouseOf, sellBack } from './quarter.js?v=ac898876';
-import { isGroundTreehouse, isTreehouseBlock, treehouseLot } from './treehouse.js?v=0d3aa9ee';
+import { homeKind, isSoonFloor, lotHouseOf, sellBack } from './quarter.js?v=ad1837d4';
+import { isGroundTreehouse, isTreehouseBlock, treehouseLot } from './treehouse.js?v=678efb4a';
 import { isBogApartmentStreet } from './bog-apartments.js?v=6451e660';
 
 /** The kind of the home behind a block street: 'lot' | 'apartment' | 'treehouse' | 'model'. */

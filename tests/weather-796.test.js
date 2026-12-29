@@ -34,9 +34,9 @@ import {
   weatherPlace,
   weatherPreset,
   weatherRegionOf,
-} from '../public/js/weather.js?v=b5da1bd3';
+} from '../public/js/weather.js?v=83cfef9a';
 import { GAME_EPOCH_MS, GAME_HOUR_MS } from '../public/js/game-day.js?v=6a011ead';
-import { startWeather, WEATHER_SOUNDS } from '../public/js/weather-view.js?v=fe62fced';
+import { startWeather, WEATHER_SOUNDS } from '../public/js/weather-view.js?v=8f8d0b15';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

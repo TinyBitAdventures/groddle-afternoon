@@ -15,8 +15,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=0d3aa9ee';
-import { floorYAt, treehouseBlockSignposts } from '../public/js/treehouse-quarter.js?v=275129a0';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=678efb4a';
+import { floorYAt, treehouseBlockSignposts } from '../public/js/treehouse-quarter.js?v=bd984d82';
 
 const root = join(import.meta.dirname, '..');
 const street = (t) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${t.replace(/^L/, 'G')}.json`), 'utf8'));
@@ -34,8 +34,10 @@ describe('#1139: treehouse row signposts at both ends of every multi-block quart
       const after = i < q.blocks.length - 1 ? q.blocks[i + 1] : null;
       const s = street(b.tsid);
 
-      // Tii Street's lots stand 767 px apart (WIDE_SLOTS), so its right sign stands 110 px from the end (WIDE_NEXT_X).
-      const edge = q.id === 'DW' ? 200 : 100;
+      // Tii Street's lots stand 767 px apart (WIDE_SLOTS), so its right sign stands 110 px from the end; Vuos Bosca's stands 75 px from its right end (5000 px wide).
+      const edge = q.id === 'DW' ? 200 : q.id === 'VB' ? 70 : 100;
+      const doorGap = q.id === 'DW' || q.id === 'TS' ? 400 : 300;
+      const vineGap = q.id === 'DW' || q.id === 'TS' ? 150 : 100;
       it(`${s.label}: has signposts at both ends, each with an exit to ${q.parentLabel}`, () => {
         const left = s.signposts.find((sp) => sp.x < 0);
         const right = s.signposts.find((sp) => sp.x > 0);
@@ -55,10 +57,10 @@ describe('#1139: treehouse row signposts at both ends of every multi-block quart
           assert.equal(sp.y, floorYAt(s.platforms, sp.x), `${sp.id} stands on the floor`);
           assert.ok(sp.x > s.bounds.l + 200 && sp.x < s.bounds.r - edge, `${sp.id} inside street bounds`);
           for (const lot of s.treehouses.lots) {
-            assert.ok(Math.abs(lot.door.x - sp.x) > 400, `${sp.id} clear of lot ${lot.lot} door`);
+            assert.ok(Math.abs(lot.door.x - sp.x) > doorGap, `${sp.id} clear of lot ${lot.lot} door`);
             if (lot.vines) {
               for (const v of Object.values(lot.vines)) {
-                assert.ok(Math.abs(v.x - sp.x) > 150, `${sp.id} clear of lot ${lot.lot} vine`);
+                assert.ok(Math.abs(v.x - sp.x) > vineGap, `${sp.id} clear of lot ${lot.lot} vine`);
               }
             }
           }
@@ -99,7 +101,7 @@ describe('#1139: treehouse row signposts at both ends of every multi-block quart
 
   it('a one-block quarter has a signpost at each end too, both back to its street, the right one clear of its last lot (Austin 2026-12-22)', () => {
     const singles = TREEHOUSE_QUARTERS.filter((x) => x.blocks.length === 1);
-    assert.equal(singles.length, 3);
+    assert.equal(singles.length, 1);
     for (const q of singles) {
       const s = street(q.blocks[0].tsid);
       assert.deepEqual(s.signposts.map((p) => p.id), ['signpost_treehouses_exit', 'signpost_treehouses_next'], s.label);

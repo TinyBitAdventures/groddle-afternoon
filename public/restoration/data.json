@@ -2883,9 +2883,14 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7838,
+  "commits": 7841,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "new",
+    "text": "Shrine banners in the group's colour, and a Group Hall guestbook that moves (#2035 #1989)"
+   },
    {
     "date": "2026-12-28",
     "kind": "new",
@@ -3000,11 +3005,6 @@
     "date": "2026-12-27",
     "kind": "fix",
     "text": "The Large glass homes' roof garden is walked off, with no hidden wall"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "improve",
-    "text": "Color swatches show the garment, a way back into a Party Space, and seven smaller fixes (#1954 #1963)"
    }
   ]
  },

@@ -9,8 +9,8 @@
  * Quarter lot, else it is "Your house". Where a friend hides their name at a home, its key comes with `hidden` and no
  * address. Pure: no DOM, no engine.
  */
-import { lotName } from './quarter.js?v=ac898876';
-import { treehouseLotName } from './treehouse.js?v=0d3aa9ee';
+import { lotName } from './quarter.js?v=ad1837d4';
+import { treehouseLotName } from './treehouse.js?v=678efb4a';
 import { placeName, readPlaceName } from './home-rooms.js?v=f1178dbc';
 import { HOME_KINDS, HOME_KIND_NAMES, homeKindRow } from './home-kinds.js?v=42b72604';
 

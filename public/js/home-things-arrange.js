@@ -15,7 +15,7 @@
  * Things here are { key, x, y, on, w } in world px (x the centre, y the line it rests on, w its width).
  */
 
-import { STEWARD_TOOLS_TEXT } from './home-steward.js?v=85f6c1cd';
+import { STEWARD_TOOLS_TEXT } from './home-steward.js?v=248e16c5';
 
 /** A thing set down this far above its own line comes back to rest on it (the room rule takes a point above). */
 export const REST_PROBE = 1;

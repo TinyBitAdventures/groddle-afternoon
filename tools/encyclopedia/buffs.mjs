@@ -21,7 +21,7 @@
  * follows, drawn back on that buff's page as "What comes after".
  */
 import { BUFF_ICONS, BUFF_END_MESSAGES, BUFF_TICK_MESSAGES, CONSUME_BUFFS, GANDLEVERY_MUNCH, KUKUBEE_WINTER_TSIDS, QUEST_TIMER_BUFFS } from '../../public/js/buff-triggers.js?v=161df41b';
-import { BUFF_ITEM_CATALOG } from '../../public/js/buffs.js?v=d08a630b';
+import { BUFF_ITEM_CATALOG } from '../../public/js/buffs.js?v=0fd2f2b5';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { esc, fmt, orList, tsHtml } from './parts.mjs';

@@ -24,11 +24,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOB, TOWER_JOBS, TOWER_MIN_LEVEL, floorJobFor, projectRequirements } from '../../public/js/home-tower.js?v=05a12416';
 import { HOME_LIMITS, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=b0793a8f';
-import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=0843dec7';
-import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=5c5a9d3a';
-import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=ac898876';
+import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=956ca875';
+import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=7460cb68';
+import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=ad1837d4';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=6ba4fbf3';
-import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=0d3aa9ee';
+import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=678efb4a';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_LIBRARY, HALL_UPGRADES } from '../../public/js/group-hall-upgrades.js?v=39c307d6';
 import { soloNeed } from '../../public/js/street-jobs.js?v=a45bfb57';
@@ -349,10 +349,15 @@ function yardTable() {
 function homesTable(ctx) {
   const K = kit(ctx);
   const how = (slug, words) => `<a href="${ctx.p}encyclopedia/how/${slug}/">${esc(words)}</a>`;
-  const sell = (price) => `${fmt(sellBack(price))} currants`;
+  const sell = (price, kind = 'lot') => `${fmt(sellBack(price, kind))} currants`;
+  const am = QUARTERS.find((q) => q.id === 'AM');
+  const medPrice = am?.blocks.find((b) => b.layout === 'alakol-medium')?.pol?.price ?? 120000;
+  const largePrice = am?.blocks.find((b) => b.layout === 'alakol-large')?.pol?.price ?? 200000;
   const rows = [
     `<tr><th scope="row">Your home street</th><td>Free: a ${K.itemLink('homestreet_ticket', 1)} from the ${K.pageLink('people:magic_rock')}</td><td>Cannot be sold</td><td>${how('get-a-home', 'Getting a home')}</td></tr>`,
     `<tr><th scope="row">A Quarter lot</th><td>${fmt(LOT_PRICE)} currants</td><td>${sell(LOT_PRICE)}</td><td>${how('get-a-home', 'Getting a home')}</td></tr>`,
+    `<tr><th scope="row">A medium estate</th><td>${fmt(medPrice)} currants</td><td>${sell(medPrice, 'model')}</td><td>${how('get-a-home', 'Getting a home')}</td></tr>`,
+    `<tr><th scope="row">A large estate</th><td>${fmt(largePrice)} currants</td><td>${sell(largePrice, 'model')}</td><td>${how('get-a-home', 'Getting a home')}</td></tr>`,
     `<tr><th scope="row">An apartment</th><td>${fmt(APT_PRICE)} currants</td><td>${sell(APT_PRICE)}</td><td>${how('get-a-home', 'Getting a home')}</td></tr>`,
     `<tr><th scope="row">A treehouse</th><td>${fmt(TREEHOUSE_PRICE)} currants and a ${K.itemLink('groddle_gazette', 1)}</td><td>${sell(TREEHOUSE_PRICE)}</td><td>${how('get-a-treehouse', 'Getting a treehouse')}</td></tr>`,
     `<tr><th scope="row">A Tower</th><td>Level ${fmt(TOWER_MIN_LEVEL)} and ${fmt(TOWER_IMG_COST)} iMG for its plan, then the things its projects ask for</td><td>Cannot be sold</td><td>${how('tower-costs', 'Tower costs')}</td></tr>`,
@@ -443,7 +448,7 @@ export function homeCostsGuide() {
     queries: ['home costs', 'expansion cost', 'widen house', 'yard expansion', 'wall segment calculator'],
     css: CSS,
     parts: [
-      { h: 'Homes you can buy', p: [`Selling a lot, an apartment or a treehouse back from its door brings ${Math.round(SELL_BACK * 100)}% of what you paid. Your home street and your Tower are yours for good.`], table: { html: homesTable, uses: ['[[item:homestreet_ticket]]', '[[people:magic_rock]]', '[[item:groddle_gazette]]'] } },
+      { h: 'Homes you can buy', p: [`Selling a lot, an apartment or a treehouse back from its door brings ${Math.round(SELL_BACK * 100)}% of what you paid, and selling an estate brings back half (50%). Your home street and your Tower are yours for good.`], table: { html: homesTable, uses: ['[[item:homestreet_ticket]]', '[[people:magic_rock]]', '[[item:groddle_gazette]]'] } },
       { h: 'Making your house wider', p: [
         `A new house is ${shown(HOUSE_START)} wall segments wide, its end walls counted, and grows to ${shown(HOUSE_MAX)}. In your house, open Decorate mode and choose Expand. Each widening grows every floor at once, so it costs more the more floors you have.`,
       ], table: { html: widenTable, uses: ['[[item:wall_segment]]', '[[item:grade_aa_earth_block]]', '[[item:girder]]'] } },
@@ -481,7 +486,7 @@ export function homeCostsGuide() {
       { say: 'The price goes by how many you have bought there already, on either side', ok: () => quoteYardExpansion({ yardLeft: 2, yardRight: 1 }, { imagination: 1e9 }, 'left').cost === quoteYardExpansion({ yardLeft: 0, yardRight: 3 }, { imagination: 1e9 }, 'left').cost },
       { say: 'A treehouse yard and an apartment balcony stay the size they are', ok: () => says('js/home-cultivation.js', "reason: 'balcony'", "reason: 'treehouse'") && says('js/features/homes-feature.js', 'The balcony, treehouse yard, and bog root cellar have no Expand') },
       { say: `brings ${Math.round(SELL_BACK * 100)}% of what you paid`, ok: () => SELL_BACK === 0.8 && sellBack(LOT_PRICE) === LOT_PRICE * 0.8 },
-      { say: 'Your home street and your Tower are yours for good', ok: () => HOME_SALE_KINDS.filter((k) => k !== 'model').join() === 'apartment,treehouse,lot' && !modelHomesOpen && (says('js/home-cultivation.js', 'Your Tower is built; it stays.') || says('js/features/homes-feature.js', 'Your Tower is built; it stays.')) },
+      { say: 'Your home street and your Tower are yours for good', ok: () => HOME_SALE_KINDS.filter((k) => k !== 'model').join() === 'apartment,treehouse,lot' && modelHomesOpen && sellBack(200000, 'model') === 100000 && sellBack(120000, 'model') === 60000 && (says('js/home-cultivation.js', 'Your Tower is built; it stays.') || says('js/features/homes-feature.js', 'Your Tower is built; it stays.')) },
       { say: `for ${n0(hallClaim)} currants`, ok: () => hallClaim === soloNeed(10_000) },
       { say: "The amounts are the remake's, a fiftieth of Glitch's, online", ok: () => soloNeed(500) === 10 && says('js/street-jobs.js', 'export const SOLO_DIVISOR = 50;') },
       { say: "the group's founder or an officer can start its upgrades: the Community Garden first, then the Mining Area. The Library can be built at any time.", ok: () => HALL_UPGRADES.map((u) => u.key).join() === 'garden,mining' && HALL_LIBRARY.side === true },
