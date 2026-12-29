@@ -39,7 +39,7 @@ import {
   napPlatforms,
   room,
   watching,
-} from '../public/js/quest-rooms/being-watched.js?v=1728bba2';
+} from '../public/js/quest-rooms/being-watched.js?v=7d75c6a5';
 import { CLIFF_PIECES, PIECE_SIZE } from '../public/js/quest-rooms/being-watched-art.js?v=94421bbb';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
@@ -162,6 +162,23 @@ describe('Being Watched, as the pictures have it (W267)', () => {
     ctx.player.x = 4300;
     room.tick(ctx, 16, 0);
     assert.equal(ctx.player.x, 4300);
+  });
+});
+
+describe('Being Watched has no half lit places (Austin 2026-12-29)', () => {
+  const at = (x, data = {}) => {
+    const spr = () => ({ alpha: 1, visible: true });
+    const scene = { hall: spr(), skyCliff: spr(), caption: spr(), subway: { lit: spr(), out: { alpha: 0 } }, subwayBtn: spr(), blackout: { alpha: 0 } };
+    const ctx = { data: { sets: [], scene, cliff: true, ...data }, engine: { nudgeCamera() {} }, player: { x, y: FLOOR, vx: 0 }, sound() {} };
+    for (let i = 0; i < 400; i += 1) room.tick(ctx, 16, i * 16);
+    return { cliff: scene.skyCliff.alpha, car: scene.subway.lit.alpha * (1 - scene.subway.out.alpha) };
+  };
+  it('lights the place you stand in and no other, going back too', () => {
+    assert.deepEqual(at(2400), { cliff: 1, car: 0 });
+    assert.deepEqual(at(3300), { cliff: 0, car: 1 });
+    assert.deepEqual(at(3300, { subwayOut: true }), { cliff: 0, car: 0 }, 'the whole car is out');
+    assert.deepEqual(at(2400, { subwayOut: true }), { cliff: 1, car: 0 });
+    assert.deepEqual(at(4300, { subwayOut: true }), { cliff: 0, car: 0 });
   });
 });
 

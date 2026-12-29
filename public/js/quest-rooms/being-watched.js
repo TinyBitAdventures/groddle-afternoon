@@ -7,10 +7,11 @@
  *
  *  - x 0 to 2212, the Bureaucratic Hall (bureaucratic_hall_bg mirrored, under the layer's own dimming). It is black
  *    but for the TV and a red button until you walk in, then its lights come up. The table is a ledge; the button is over it.
+ *    Each place is dark but for that while you are in another.
  *  - The button turns the hall into a cliff over a sea of cloud (x 0 to 2866). The table is a hill, the button is on its
  *    sign, and a cave leads on.
  *  - x 2868 to 4068, a subway car (subway_interior_1). Only its windows and one bulb show until you are in it.
- *    Its red button puts it out and lets you through.
+ *    Its red button puts it all out and lets you through.
  *  - x 4300 on, the hall's waiting area. Then everything goes black and the Bureaucrat has seven lines, word for
  *    word as frames 9 to 16 show them, in talk bubbles.
  *
@@ -81,7 +82,7 @@ export const SPAWN = Object.freeze({ x: 110, y: FLOOR });
 export const ZONES = Object.freeze({
   hall: Object.freeze({ x1: 0, x2: 2212, lightsX: 300 }),
   cliff: Object.freeze({ x1: 0, x2: 2866 }),
-  subway: Object.freeze({ x1: 2868, x2: 4068, darkFrom: 3342 }),
+  subway: Object.freeze({ x1: 2868, x2: 4068 }),
   waiting: Object.freeze({ x1: 4460, x2: W, bureaucratX: 5410, blackoutX: 5640 }),
 });
 
@@ -222,7 +223,7 @@ function drawSkyCliff(ctx) {
     }
     c.addChild(piece(ctx, row));
   }
-  c.addChild(fade(PIXI, x2, x2 - 130, 275, H));
+  c.addChild(fade(PIXI, x2, x2 - 130, 275, H + 400));
   c.addChild(new PIXI.Graphics().rect(x2, -400, 1200, H + 800).fill(0x000000));
   c.alpha = 0;
   return c;
@@ -245,8 +246,9 @@ function drawSubwayCar(ctx) {
   c.addChild(windows);
   const glow = kit.deco(PIXI, 'light_spot', x1 - 18 + 697, 712, { ay: 0.5, scale: 520 / 848, alpha: 0.6, tint: 0xfff6e0 });
   lit.addChild(glow);
-  // The left of the car stays lit behind you (frame 8); the rest goes out with the button.
-  const out = black(PIXI, ZONES.subway.darkFrom, x2 + 2);
+  // The button puts the whole car out. Frame 8 still shows its left end only because the picture was stitched together as
+  // the visitor walked on: nobody saw a car half lit (Austin's playtest, 2026-12-29).
+  const out = black(PIXI, x1 - 2, x2 + 2);
   out.alpha = 0;
   const bulb = kit.deco(PIXI, 'hanging_lightbulb', x1 - 18 + 700, 560, { scale: 0.5 });
   c.addChild(bulb, out);
@@ -278,10 +280,7 @@ function drawDark(ctx) {
   const hall = drawHall(ctx, -2, 299);
   hall.alpha = 0;
   const skyCliff = drawSkyCliff(ctx);
-  // Once you are in the car the cave behind you is gone (frame 6).
-  const caveGone = black(PIXI, ZONES.hall.x2, ZONES.subway.x1);
-  caveGone.alpha = 0;
-  world.addChild(waitingArea, hall, skyCliff, caveGone, subway.c);
+  world.addChild(waitingArea, hall, skyCliff, subway.c);
 
   // The screen's light on the hall floor (frame 3).
   hall.addChild(kit.deco(PIXI, 'groddle_light_pool', 570, 868, { scale: 170 / 638, tint: 0xffffff }));
@@ -302,11 +301,11 @@ function drawDark(ctx) {
     return { ...m, c, tv, post, dir: 1, turn: 1, phase: kit.hash01(`tv${i}`) * 6 };
   });
 
-  const blackout = black(PIXI, ZONES.subway.darkFrom, W + 800);
+  const blackout = black(PIXI, -800, W + 800);
   blackout.alpha = 0;
   world.addChild(blackout);
 
-  return { root, sets, hall, skyCliff, caveGone, subway, waitingArea, hallBtn, subwayBtn, caption, blackout };
+  return { root, sets, hall, skyCliff, subway, waitingArea, hallBtn, subwayBtn, caption, blackout };
 }
 
 /** Dim pool of light round the avatar (fades gently when in the bright sky-cliff). */
@@ -483,6 +482,8 @@ export const room = {
     }
     if (p.x >= ZONES.hall.lightsX) d.hallLit = true;
     if (p.x >= ZONES.subway.x1) d.inCar = true;
+    // Each place is lit while you are in it, all of it, whichever way you walked in (the cave behind the car is gone in frame 6).
+    const here = p.x < ZONES.subway.x1 ? 'cliff' : p.x <= ZONES.subway.x2 ? 'subway' : 'waiting';
     if (!d.peeking && !d.peeked && p.x >= ZONES.waiting.blackoutX) interrogate(ctx);
 
     if (scene) {
@@ -492,12 +493,11 @@ export const room = {
         o.visible = o.alpha > 0;
       };
       ease(scene.hall, d.hallLit && !d.cliff ? 1 : 0, 0.05);
-      ease(scene.skyCliff, d.cliff ? 1 : 0);
+      ease(scene.skyCliff, d.cliff && here === 'cliff' ? 1 : 0);
       ease(scene.caption, d.hallLit ? 0 : 1);
-      ease(scene.caveGone, d.inCar ? 1 : 0, 0.05);
-      ease(scene.subway.lit, d.inCar ? 1 : 0, 0.05);
+      ease(scene.subway.lit, here === 'subway' ? 1 : 0, 0.05);
       ease(scene.subway.out, d.subwayOut ? 1 : 0, 0.12);
-      ease(scene.subwayBtn, d.subwayOut ? 0 : d.inCar ? 1 : 0.35, 0.12);
+      ease(scene.subwayBtn, d.subwayOut ? 0 : here === 'subway' ? 1 : 0.35, 0.12);
       ease(scene.blackout, d.lightsOut ? 1 : 0, 0.12);
     }
 
