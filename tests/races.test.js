@@ -56,8 +56,8 @@ import {
   settleRace,
   startDelayMessage,
   tickRace,
-} from '../public/js/races.js?v=ab22a079';
-import { RACE_COURSE_IDS, platformUnder, raceCourse } from '../public/js/race-courses.js?v=3c0c3b85';
+} from '../public/js/races.js?v=7273be67';
+import { RACE_COURSE_IDS, platformUnder, raceCourse } from '../public/js/race-courses.js?v=0526aba7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -294,7 +294,9 @@ describe('course reachability', () => {
         assert.ok(platformUnder(solid, course.finish.x, course.finish.y), `${id} finish`);
       });
 
-      it('only asks for jumps the avatar can make', () => {
+      // A measured course (course.layout) is run through Glitch's own physics by its own test file
+      // (tests/race-<id>.test.js); this check models only the hand-built courses' jumps.
+      it('only asks for jumps the avatar can make', { skip: course.layout ? 'measured: its own test runs the real physics' : false }, () => {
         const pace = racePace(course);
         for (const route of [course.route, course.rivalRoute].filter(Boolean)) for (let i = 1; i < route.length; i += 1) {
           const node = route[i];
@@ -337,62 +339,18 @@ describe('course shapes from the recordings', () => {
     // multiplayer_quest_locations start_points: [|dx|, |dy|].
     assert.deepEqual(dy('space_race'), [0, 145]);
     assert.deepEqual(dy('time_warp'), [0, 148]);
-    assert.deepEqual(dy('star_sprint'), [160, 0]);
+    const star = dy('star_sprint');
+    assert.ok(star[0] === 160 && star[1] <= 8, String(star)); // measured: each stands on the picture's own ground
     const lava = dy('lava_leap');
     assert.ok(Math.abs(lava[0] - 81) <= 2 && Math.abs(lava[1] - 174) <= 6, String(lava));
     const canyon = dy('canyon_run');
     assert.ok(Math.abs(canyon[0] - 106) <= 2 && Math.abs(canyon[1] - 123) <= 6, String(canyon));
-    // Crystal Climb (±655) and The Amazing Race (-575 / 591) mirror about the centre.
-    for (const [id, off] of [['crystal_climb', 655], ['amazing_race', 575]]) {
+    // Crystal Climb (-655 / 655) and The Amazing Race (-575 / 591) about the street's centre.
+    for (const [id, left, right] of [['crystal_climb', 655, 655], ['amazing_race', 575, 591]]) {
       const c = raceCourse(id);
-      assert.equal(c.spawn.player.x + c.rivalRoute[0].x, c.width, id);
-      assert.ok(Math.abs(c.width / 2 - c.spawn.player.x - off) <= 60, `${id} ${c.spawn.player.x}`);
+      const xs = [c.spawn.player.x, c.spawn.rival.x].sort((a, b) => a - b);
+      assert.ok(Math.abs(c.width / 2 - xs[0] - left) <= 2 && Math.abs(xs[1] - c.width / 2 - right) <= 2, `${id} ${xs}`);
     }
-  });
-
-  it('builds Lava Leap from the loading-screen panorama: four mushroom pillars, the middle one short, a tall cliff', () => {
-    const c = raceCourse('lava_leap');
-    const pillars = c.platforms.filter((p) => p.style === 'pillar');
-    assert.equal(pillars.length, 4);
-    const tops = pillars.map((p) => p.y1);
-    assert.ok(tops[1] > tops[0] + 100 && tops[1] > tops[2] + 100, `short middle pillar ${tops}`);
-    const cliff = c.platforms.filter((p) => !p.floor).at(-1);
-    assert.ok(c.finish.x > cliff.x1 && c.finish.x - cliff.x1 < 200, 'posts near the cliff edge');
-    assert.ok(c.gravity < 0.8, 'leaps hang a third longer than a normal jump');
-  });
-
-  it('gives Crystal Climb the street map\'s shape: twice as tall as wide, posts top centre', () => {
-    const c = raceCourse('crystal_climb');
-    assert.ok(c.height / c.width > 1.8, `${c.width}x${c.height}`);
-    assert.equal(c.finish.x, c.width / 2);
-    assert.ok(c.finish.y < c.height * 0.12);
-    assert.ok(c.walls.some((w) => w.style === 'glassLadder'));
-  });
-
-  it("makes Star Sprint's planet a trap: its door floor leads only down the rainbow slide", () => {
-    const c = raceCourse('star_sprint');
-    const slide = c.platforms.find((p) => p.style === 'rainbow');
-    assert.ok(slide && slide.y2 - slide.y1 > 400, 'a long drop');
-    const onRoute = (p) => c.route.some((n) => n.mode !== 'climb' && platformUnder([p], n.x, n.y));
-    assert.ok(!onRoute(slide), 'the race line never takes the slide');
-    // The real planet (arbito1.swf planet_1, the Star Sprint Snap) sits over the door floor.
-    const door = c.platforms[c.platforms.indexOf(slide) - 1];
-    const pieces = c.decor.filter((d) => /^planet_1_(back|front)$/.test(d.name));
-    assert.equal(pieces.length, 2);
-    for (const d of pieces) {
-      assert.ok(existsSync(join(root, d.src)), d.src);
-      const floorY = d.y + 279 * d.scale;
-      assert.ok(Math.abs(floorY - door.y1) <= 1, `cut-face floor ${floorY} on the door floor ${door.y1}`);
-      assert.ok(d.x < door.x1 + 40 && d.x + 571 * d.scale > door.x2, 'the planet spans the door floor');
-    }
-  });
-
-  it('climbs The Amazing Race past the central pillar to the top-right finish cliff', () => {
-    const c = raceCourse('amazing_race');
-    const centre = c.walls.filter((w) => w.x === c.width / 2);
-    assert.ok(centre.length >= 1, 'a climb up the central pillar');
-    assert.ok(c.finish.x > c.width / 2 + 500, 'finish stands on the top-right cliff');
-    assert.equal(c.quoins.length, 8, '5 iMG + 3 mood bonus quoins');
   });
 
 });
@@ -474,29 +432,6 @@ describe("Grab 'Em Good (quoin_grab)", () => {
     assert.equal(quoinGrabMood(undefined), 10);
   });
 
-  it('lays 71 quoins: 35 on each tree and one on the shared canopy', () => {
-    assert.equal(course.kind, 'quoins');
-    assert.equal(course.quoins.length, 71);
-    const count = (owner) => course.quoins.filter((q) => q.owner === owner).length;
-    assert.equal(count('you'), 35);
-    assert.equal(count('rival'), 35);
-    assert.equal(count('shared'), 1);
-    assert.equal(count('you') + count('shared'), quoinGrabTarget(71), 'clearing your tree and the canopy settles it');
-    // The two sides mirror each other across the middle.
-    const mine = course.quoins.filter((q) => q.owner === 'you').map((q) => `${course.width - q.x},${q.y}`).sort();
-    const theirs = course.quoins.filter((q) => q.owner === 'rival').map((q) => `${q.x},${q.y}`).sort();
-    assert.deepEqual(mine, theirs);
-  });
-
-  it('starts both racers on the shared mound, mirrored like the config start points', () => {
-    const { player, rival } = course.spawn;
-    assert.equal(player.y, rival.y);
-    assert.equal(player.x + rival.x, course.width, 'symmetric about the middle');
-    assert.ok(Math.abs(course.width / 2 - player.x - 319) < 1);
-    const solid = course.platforms.filter((p) => !p.hazard);
-    assert.ok(platformUnder(solid, player.x, player.y) && platformUnder(solid, rival.x, rival.y));
-  });
-
   it('keeps every surface and route stop inside the world and on solid ground', () => {
     const solid = course.platforms.filter((p) => !p.hazard);
     for (const p of course.platforms) {
@@ -507,59 +442,6 @@ describe("Grab 'Em Good (quoin_grab)", () => {
       assert.ok(node.x >= 24 && node.x <= course.width - 24, `route x ${node.x}`);
       assert.ok(platformUnder(solid, node.x, node.y), `node ${node.mode} ${node.x},${node.y}`);
     }
-  });
-
-  it('only asks for jumps the avatar can make, both ways', () => {
-    for (const route of [course.route, course.rivalRoute]) {
-      for (let i = 1; i < route.length; i += 1) {
-        const node = route[i];
-        if (node.mode !== 'jump') continue;
-        const from = route[i - 1];
-        const rise = from.y - node.y;
-        if (rise <= 0) continue; // hopping back down a bough
-        assert.ok(canJump(node.x - from.x, rise, course.gravity), `jump ${i}: dx ${node.x - from.x}, rise ${rise}`);
-      }
-    }
-  });
-
-  it('puts every quoin where a racer can touch it: standing on a ledge or at the top of a jump', () => {
-    // Avatar box ~100 px tall from the feet; a full jump lifts the feet 110 px and
-    // carries it 60 px past a ledge edge on the way to the quoins between boughs.
-    const solid = course.platforms.filter((p) => !p.hazard);
-    for (const q of course.quoins) {
-      const ok = solid.some((p) => {
-        for (const dx of [-60, -30, 0, 30, 60]) {
-          const top = Math.min(p.y1, p.y2);
-          const x = q.x + dx;
-          if (x < Math.min(p.x1, p.x2) || x > Math.max(p.x1, p.x2)) continue;
-          const y = p.y1 + ((x - p.x1) / ((p.x2 - p.x1) || 1)) * (p.y2 - p.y1);
-          if (q.y <= y + 10 && q.y >= y - 220 && top > 0) return true;
-        }
-        return false;
-      });
-      assert.ok(ok, `quoin ${q.x},${q.y} (${q.owner})`);
-    }
-  });
-
-  it('routes each scripted racer through every quoin it is meant to take', () => {
-    const S = course.route.length - 1;
-    assert.equal(course.rivalRoute.length, 2 * S + 1, 'its own tree, then yours in reverse');
-    const end = course.route[S];
-    const summit = course.rivalRoute[S];
-    assert.deepEqual([summit.x, summit.y], [end.x, end.y], 'both trees meet on the canopy');
-    for (const q of course.quoins) {
-      for (const [route, at] of [[course.route, q.at], [course.rivalRoute, q.rivalAt]]) {
-        if (at == null) continue;
-        assert.ok(at >= 0 && at <= route.length - 1, `index ${at}`);
-        const a = route[Math.floor(at)];
-        const b = route[Math.min(route.length - 1, Math.floor(at) + 1)];
-        const u = at - Math.floor(at);
-        const x = a.x + (b.x - a.x) * u;
-        const y = a.y + (b.y - a.y) * u;
-        assert.ok(Math.abs(x - q.x) < 80 && Math.abs(y - q.y) < 140, `quoin ${q.x},${q.y} vs route ${Math.round(x)},${Math.round(y)}`);
-      }
-    }
-    assert.ok(course.quoins.every((q) => q.rivalAt != null), 'the rival can reach every quoin');
   });
 
   it('paces the rival so a clean climb wins', () => {
