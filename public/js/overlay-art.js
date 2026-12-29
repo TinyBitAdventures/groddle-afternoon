@@ -43,7 +43,7 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { frameTexture, sourceFromUrl } from './textures.js?v=fd83a729';
+import { frameTexture, holdSource, releaseTexture, sourceFromUrl } from './textures.js?v=fd83a729';
 import { queueUpload, uploadSource } from './upload-pump.js?v=93c3c2ff';
 
 export const OVERLAY_BASE = 'assets/sprites/overlays/';
@@ -338,6 +338,54 @@ export async function playVectorOverlay(root, key, { rect, x = 0.5, y = 0.5, top
 const sheetFrames = new Map(); // `${key}:${cell}` -> Texture
 
 /** The Texture of one sheet cell (cut once per overlay and cell). */
+/** #2020: ref-count sheet overlay GPU sources per key so big Rook sheets are released when done instead of leaking forever on iPad. */
+const sheetUses = new Map();
+const sheetUrls = new Map();
+const sheetTimers = new Map();
+
+function holdSheetOverlay(key, meta) {
+  const prevTimer = sheetTimers.get(key);
+  if (prevTimer) {
+    clearTimeout(prevTimer);
+    sheetTimers.delete(key);
+  }
+  const count = (sheetUses.get(key) || 0) + 1;
+  sheetUses.set(key, count);
+  if (count === 1 && meta) {
+    const files = new Set([meta.file, ...(meta.pages || []).map((p) => p?.file)].filter(Boolean));
+    const held = [];
+    for (const file of files) {
+      const url = `${OVERLAY_BASE}${file}?v=${meta.fla.slice(0, 8)}`;
+      held.push(holdSource(url));
+    }
+    sheetUrls.set(key, held);
+  }
+}
+
+function releaseSheetOverlay(key) {
+  const next = Math.max(0, (sheetUses.get(key) || 1) - 1);
+  if (next > 0) {
+    sheetUses.set(key, next);
+    return;
+  }
+  sheetUses.delete(key);
+  const drop = () => {
+    sheetTimers.delete(key);
+    if ((sheetUses.get(key) || 0) > 0) return;
+    const held = sheetUrls.get(key) || [];
+    sheetUrls.delete(key);
+    for (const [id, tex] of sheetFrames) {
+      if (id.startsWith(`${key}:`)) {
+        if (!tex.destroyed) tex.destroy(false);
+        sheetFrames.delete(id);
+      }
+    }
+    for (const src of held) releaseTexture(src);
+  };
+  if (vectorOverlaysOff) drop();
+  else sheetTimers.set(key, setTimeout(drop, 4000));
+}
+
 export function sheetTexture(PIXI, key, meta, cell) {
   const id = `${key}:${cell}`;
   let t = sheetFrames.get(id);
@@ -890,6 +938,7 @@ export function playSheetOverlay(PIXI, key, { layer, at, wh = 0, zoomAt = null, 
       return;
     }
     handle.art = vector ? 'vector' : 'sheet';
+    if (!vector) holdSheetOverlay(key, meta);
     // The SVG frames are numbered on their own (identical frames kept once, meta.vector.order).
     const cellOf = (frame) => (vector ? meta.vector.order : meta.order)[Math.min(meta.order.length - 1, frame)];
     const sprite = new PIXI.Sprite(vector ? vector.frame(cellOf(0)) : sheetTexture(PIXI, key, meta, meta.order[0]));
@@ -903,7 +952,8 @@ export function playSheetOverlay(PIXI, key, { layer, at, wh = 0, zoomAt = null, 
     const life = overlayLifeMs(durationMs);
     const finish = (ok) => {
       if (!sprite.destroyed) sprite.destroy();
-      vector?.destroy();
+      if (vector) vector.destroy();
+      else releaseSheetOverlay(key);
       resolve(ok);
     };
     const step = () => {

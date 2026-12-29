@@ -15,8 +15,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=c5e48df6';
-import { resolveSound } from '../public/js/sound-board.js?v=5709b5da';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=7389059b';
+import { resolveSound } from '../public/js/sound-board.js?v=8d01e2ee';
 import { soundForVerb } from '../public/js/sound-moments.js?v=b83975f8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

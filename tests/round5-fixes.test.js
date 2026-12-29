@@ -24,19 +24,19 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=1497b6aa';
+} from '../public/js/street-ecology.js?v=6b40e065';
 import {
   furnitureFor,
   stoneSpotRow,
   streetFurnitureSpots,
 } from '../public/js/street-furniture.js?v=dd98b77c';
-import { groundAt } from '../public/js/street-arrival.js?v=eee8e105';
+import { groundAt } from '../public/js/street-arrival.js?v=4d619159';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
 import { indoorReason } from '../public/js/indoors.js?v=5f098f91';
 import { GAME_HOUR_MS } from '../public/js/game-day.js?v=6a011ead';
 import { snowRegionKey, snowSpellAt } from '../public/js/snow-spells.js?v=223df590';
-import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=3c829e5d';
+import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=c6a7acc8';
 import { homePlaceAt } from '../public/js/sky-clock.js?v=1cff67cf';
 
 import { TREE_BADGE, TREE_BADGE_COUNTER } from '../public/js/glitchmas-tree.js?v=1f8e8e76';
@@ -48,7 +48,7 @@ import {
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
 import {
   maybeAwardTreeLighter,
-} from '../public/js/features/glitchmas-keepsake-feature.js?v=9f772b0f';
+} from '../public/js/features/glitchmas-keepsake-feature.js?v=a2e19123';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

@@ -11,7 +11,7 @@ import { canRenameBag, cleanBagName } from './bag-names.js?v=7b298e6d';
 import { BIGGEST_BAG, bagKeep, stackMaxOf } from './pack-slots.js?v=72edcf38';
 import { joinBigBags, splitBigBags } from './big-bag-save.js?v=c1b45967';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
-import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=7a614886';
+import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=c4367706';
 import { isWholeBag, wholeStack } from './whole-stack.js?v=b89722ca';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=615eefb8';
 

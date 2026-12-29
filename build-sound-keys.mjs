@@ -166,6 +166,7 @@ Object.assign(DOWNLOADS, {
   MEDITATIVE_ARTS_02: { file: 'assets/audio/ambient/meditation1_1344997850.mp3', name: 'meditation1_1344997850.mp3', fit: 'Meditation (AC30), nearest to music_map meditation_ac15' },
   ELEVATOR_MUSIC: { file: 'assets/audio/ambient/elevator_music_1344997334.mp3', name: 'elevator_music_1344997334.mp3', fit: 'Elevator Music' },
   WAITING_MUZAK: { file: 'assets/audio/ambient/waiting_muzak_1344997267.mp3', name: 'waiting_muzak_1344997267.mp3', fit: 'Waiting Muzak' },
+  FUTURE_SWING_30: { file: 'assets/audio/ambient/Rainbow-Run_1291879159.mp3', name: 'Rainbow-Run_1291879159.mp3', fit: 'Rainbow Run (music_map FUTURE_SWING_30)' },
   // RUBE_APPEARS left this table for the server's own 1317492698-X_yappi_youpi.mp3 (sounds-zip-map.json, audit M158).
 });
 

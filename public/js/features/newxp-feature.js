@@ -162,7 +162,7 @@ import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=ae8fe7ed';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
 import { assignQuest, completeQuest } from '../quests.js?v=e2ee7d25';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=b82cfbb6';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=b1164f30';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -180,9 +180,9 @@ import * as kit from '../quest-rooms/kit.js?v=d4318c17';
 import { forgetTexture, frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=fd83a729';
 import { upgradeSource } from '../sprite-hires.js?v=f55ef3b3';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=03d26d11';
+import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=67a58196';
 import { HOME_MACHINE } from '../home-ticket.js?v=e8b441f3';
-import { createAnimalState } from '../animals.js?v=7f1982af';
+import { createAnimalState } from '../animals.js?v=d998b0e1';
 import {
   AK_ANIMALS,
   AK_BUBBLE,
@@ -3404,6 +3404,8 @@ async function finishTutorial(engine, t) {
     save.stage = 'done';
     save.doneAt = Date.now();
     engine.save();
+    // #2012 (Austin 2026-12-28 Option A): join Global Chat once the player graduates from Gentle Island.
+    engine.query?.('groupsOpenChat', 'global', engine);
     teardown(engine);
     replayDone(engine);
   } catch (err) {
@@ -3486,6 +3488,8 @@ async function finishLeaveQuest(engine) {
     save.status = 'done';
     save.stage = 'done';
     save.doneAt = Date.now();
+    // #2012: auto-join Global Chat when graduating off the island.
+    engine.query?.('groupsOpenChat', 'global', engine);
     teardown(engine);
     replayDone(engine);
   }
@@ -4137,6 +4141,7 @@ async function skipTutorial(engine) {
   save.status = 'skipped';
   grantSkipCards(engine);
   engine.save();
+  engine.query?.('groupsOpenChat', 'global', engine);
   const inScene = engine.inScene() && isNewxpSceneTsid(engine.streetTsid);
   teardown(engine);
   if (inScene || GENTLE_ISLAND_TSIDS.includes(engine.streetTsid)) {
@@ -4798,6 +4803,11 @@ export const newxpFeature = {
   tutorialHold(tsid, engine) {
     if (!active()) return null;
     return tutorialHoldRule(save, { from: engine?.streetTsid, to: tsid });
+  },
+
+  /** #2012: true while the player is still inside the tutorial (groups-feature holds auto-joining Global until graduation). */
+  inTutorial() {
+    return active() && save.stage !== 'done' ? true : null;
   },
 
   /** G1319: Back to world from home leads back to Gentle Island while the island stage runs (islandHomeReturn). */

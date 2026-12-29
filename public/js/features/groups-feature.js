@@ -998,7 +998,11 @@ function createSession(engine, client) {
         // chats closed but joined (quiet): no chat shows until a member says something, then it shows with its
         // count, and opening it clears the count and keeps it open. A group chat this browser already had open
         // stays open; the list goes up with the rest quiet. Global and the other channels as this browser had them.
-        if (list.kept === null) for (const g of list.groups) if (!chats.has(groupChannel(g.id)) && !kept.closed.has(g.id)) kept.quiet.add(g.id);
+        if (list.kept === null) {
+          for (const g of list.groups) if (!chats.has(groupChannel(g.id)) && !kept.closed.has(g.id)) kept.quiet.add(g.id);
+          // #2012 (Austin 2026-12-28 Option A): a new character past the tutorial joins Global Chat by default.
+          if (!chats.has('global') && engine.query?.('inTutorial', engine) !== true) chatOf('global');
+        }
         dirty = true;
         pushKept();
       } else takeKept(list.kept);

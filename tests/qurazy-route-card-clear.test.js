@@ -12,7 +12,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { QURAZY_OVERLAY, qurazyBannerShift, qurazyBannerTopY } from '../public/js/features/qurazy-feature.js?v=d288b80b';
+import { QURAZY_OVERLAY, qurazyBannerShift, qurazyBannerTopY } from '../public/js/features/qurazy-feature.js?v=132ce976';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 

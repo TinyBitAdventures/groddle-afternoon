@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
 import { createQuestState, getQuestProgress, listQuestLogNewestFirst, listQuests } from '../public/js/quests.js?v=e2ee7d25';
 import { createQuestSheet, questLogNeedsSwap, questProgress, questStep, visibleRowCount, styledOutRowCount, QUEST_STYLED_OUT_TEXT } from '../public/js/ui/quest-sheet.js?v=35d03179';
-import { questLogDetail } from '../public/js/features/bug-report-feature.js?v=c337fbe8';
+import { questLogDetail } from '../public/js/features/bug-report-feature.js?v=36e83cc4';
 import { FakeEl, matches } from './social-fake-dom.js';
 
 const pub = join(import.meta.dirname, '../public');

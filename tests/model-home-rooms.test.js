@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
-import * as D from '../public/js/home-decor.js?v=1617ac4c';
+import * as D from '../public/js/home-decor.js?v=010472bc';
 import * as C from '../public/js/home-cultivation.js?v=5c5a9d3a';
 import { keepModelHome, modelHomeOf, modelHomePods, modelNearestRoom, modelRoomAt } from '../public/js/model-home-rooms.js?v=7623dd93';
 import { roomPodsFor } from '../public/js/room-pods.js?v=ec8d30d1';
@@ -15,7 +15,7 @@ import { classUpgrades } from '../public/js/furniture-upgrades.js?v=5a0ec4c0';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=efc6c979';
 import { TROPHY_DECOR } from '../public/js/home-trophies.js?v=32b2753f';
 import { OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=6520b224';
-import { createGarden, plotGivenBack } from '../public/js/garden.js?v=77cc715d';
+import { createGarden, plotGivenBack } from '../public/js/garden.js?v=78856ba5';
 
 const root = join(import.meta.dirname, '..');
 const SEED = 'seed_potato';

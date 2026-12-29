@@ -59,8 +59,8 @@ import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, rec
 import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
 import { FOODS_PATH, FOODS_TEXT, foodRows, foodsPage, foodsSearch } from './foods.mjs';
 import { herdLinesHtml } from './herd-lines.mjs';
-import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=4fe9a025';
-import { CRAB_MAX_BLOCKS, MAKE_A_CRAB_HAPPY } from '../../public/js/crabs.js?v=e64bdd29';
+import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=f0476db5';
+import { CRAB_MAX_BLOCKS, MAKE_A_CRAB_HAPPY } from '../../public/js/crabs.js?v=b169a290';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';

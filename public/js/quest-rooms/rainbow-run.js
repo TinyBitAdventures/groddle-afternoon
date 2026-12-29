@@ -36,6 +36,26 @@ export const SPAWN_X = 110;
 export const COIN_CLASS = 'rainbow run';
 export const COIN_TYPE = 'mood';
 export const COIN_BACK_MS = 15_000;
+const RUN_MUSIC_URL = 'assets/audio/ambient/Rainbow-Run_1291879159.mp3';
+
+function startMusic(ctx) {
+  stopMusic(ctx);
+  const token = (ctx.data.musicToken = (ctx.data.musicToken || 0) + 1);
+  if (typeof ctx.engine?.playCue === 'function') {
+    Promise.resolve(ctx.engine.playCue(RUN_MUSIC_URL, { volume: 0.55 })).then((stop) => {
+      if (ctx.data.musicToken !== token) stop?.();
+      else ctx.data.stopMusic = stop;
+    }).catch(() => {});
+  } else {
+    ctx.sound('FUTURE_SWING_30', { volume: 0.6 });
+  }
+}
+
+function stopMusic(ctx) {
+  ctx.data.musicToken = (ctx.data.musicToken || 0) + 1;
+  ctx.data.stopMusic?.();
+  ctx.data.stopMusic = null;
+}
 
 export const room = {
   id: 'rainbow_run',
@@ -124,12 +144,16 @@ export const room = {
   },
 
   onLeave(ctx, outcome) {
-    ctx.data.stopMusic?.();
+    stopMusic(ctx);
     if (outcome !== 'complete') {
       // locations/location.js 386: the retry is the quest log's Try again.
       ctx.activity('My Grandma has more Hustle than that. Open your quest log if you want to try again.');
     }
     return { leaveFlag: 'left_rainbow_run' };
+  },
+
+  clear(ctx) {
+    stopMusic(ctx);
   },
 
   publish(ctx) {
@@ -189,12 +213,13 @@ async function ready(ctx) {
   await ctx.countdown(['3', '2', '1', 'GO!'], 850);
   ctx.data.phase = 'running';
   ctx.data.endsAt = Date.now() + RUN_MS;
-  ctx.sound('FUTURE_SWING_30', { volume: 0.6 });
+  startMusic(ctx);
 }
 
 async function finish(ctx) {
   if (ctx.data.phase !== 'running') return;
   ctx.data.phase = 'done';
+  stopMusic(ctx);
   const won = ctx.data.got >= COINS_NEEDED;
   if (won) {
     ctx.solve();

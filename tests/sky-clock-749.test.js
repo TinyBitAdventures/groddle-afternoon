@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildStreetView } from '../public/js/street-render.js?v=9c80e437';
+import { buildStreetView } from '../public/js/street-render.js?v=e0ad104a';
 import {
   NO_SKY_HUBS,
   farLayerTint,
@@ -23,7 +23,7 @@ import {
   skyPhaseWeights,
   starField,
 } from '../public/js/sky-clock.js?v=1cff67cf';
-import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=1497b6aa';
+import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=6b40e065';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

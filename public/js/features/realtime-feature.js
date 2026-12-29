@@ -60,7 +60,7 @@
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=ba3f1496';
 import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=13d01e36';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=9f1c3b66';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=7fe9e3ff';
 import { redrawFrame } from '../avatar-pack.js?v=7216119d';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
@@ -71,11 +71,11 @@ import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=5d9c4365';
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=f1178dbc';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=b7605601';
+import { hallRoomJob } from '../group-hall-social.js?v=1fa2b532';
 import { appendLinkedText } from '../chat-links.js?v=597e5e13';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
-import { playOverlay } from '../overlays.js?v=f50a9623';
+import { playOverlay } from '../overlays.js?v=3006b6ef';
 import { sharedStreet } from '../shared-street.js?v=6b2c4ba4';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=965e337a';
@@ -582,8 +582,18 @@ function createSession(engine) {
     remotes.delete(r.id);
   }
 
+  const REMOTE_PACK_CAP_LITE = 6;
   function holdPacks() {
-    engine.holdGlitchPacks?.([...remotes.values()].map((r) => r.pack));
+    let list = [...remotes.values()];
+    // #2020: on Lite tablets/phones, cap pinned remote custom-look vectorBakes to the 6 nearest players
+    // so a crowded 20-player Rook street never pins 200-350 MB of remote avatar sheets into WebKit Jetsam.
+    if (engine.liteMemory && list.length > REMOTE_PACK_CAP_LITE && engine.player) {
+      const px = Number(engine.player.x) || 0;
+      const py = Number(engine.player.y) || 0;
+      list.sort((a, b) => Math.hypot((a.root?.x || 0) - px, (a.root?.y || 0) - py) - Math.hypot((b.root?.x || 0) - px, (b.root?.y || 0) - py));
+      list = list.slice(0, REMOTE_PACK_CAP_LITE);
+    }
+    engine.holdGlitchPacks?.(list.map((r) => r.pack));
   }
 
   function syncRoster() {

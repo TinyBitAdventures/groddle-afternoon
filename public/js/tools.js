@@ -727,6 +727,29 @@ export function takeFullChargeCopies(state, classTsid, n = 1) {
 }
 
 /**
+ * #2015 (Austin 2026-12-28 Option A): move up to `n` brand-new (full-condition) copies of a wear
+ * tool to the end of `row.copies` so the next inventory removal drops unused tools into a Group
+ * Hall Shop Box while keeping worn copies in the player's pack.
+ */
+export function takeFullWearCopies(state, classTsid, n = 1) {
+  const def = TOOL_CONDITION_CATALOG[classTsid];
+  if (!def || def.charges || def.contents || def.tags || !state) return 0;
+  const row = ensureToolCondition(state, classTsid);
+  const want = Math.max(0, Math.floor(Number(n) || 0));
+  if (!row || !row.copies.length || want <= 0) return 0;
+  const kept = [];
+  const leaving = [];
+  for (let i = 0; i < row.copies.length; i += 1) {
+    if (leaving.length < want && row.copies[i] >= def.capacity) leaving.push(row.copies[i]);
+    else kept.push(row.copies[i]);
+  }
+  if (!leaving.length) return 0;
+  row.copies = [...kept, ...leaving];
+  settleRow(row, def);
+  return leaving.length;
+}
+
+/**
  * The wear a hand-over of `n` tools carries (a gift, a trade, an auction: one
  * value per class on the wire): the most worn of the `n` that will leave (the
  * last ones), so a tool passed between characters is never mended by it.

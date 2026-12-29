@@ -11,13 +11,13 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BUYBACK_KEEP, buyBack, buybackList, buybackOffered, closeBuyback, vendorBuybackFeature, watchSale } from '../public/js/vendor-buyback.js?v=4adaf529';
+import { BUYBACK_KEEP, buyBack, buybackList, buybackOffered, closeBuyback, vendorBuybackFeature, watchSale } from '../public/js/vendor-buyback.js?v=b1518525';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, takeToolCopy, toolCopies, toolWornBaseCost } from '../public/js/tools.js?v=7a614886';
-import { vendorSell } from '../public/js/vendor.js?v=e213dbd9';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, takeToolCopy, toolCopies, toolWornBaseCost } from '../public/js/tools.js?v=c4367706';
+import { vendorSell } from '../public/js/vendor.js?v=6dc1e562';
 import { bindCurrants, currantsRows, restoreCurrantsLedger, syncCurrants } from '../public/js/currants-ledger.js?v=e2f78e52';
 import { noteCurrants } from '../public/js/currants-note.js?v=413baa0a';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=69ff822a';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=0f407b98';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -401,7 +401,7 @@ describe('I779: the site takes a sale back once, at the price it banked', { skip
     assert.match(src, new RegExp(`BUYBACK_SLICE = '${vendorBuybackFeature.id}'`));
     assert.match(readFileSync(join(SITE_DIR, 'src/Ledger.php'), 'utf8'), /kind IN \(\?, \?\) AND n = 0', \[\$user, LedgerMath::POOL, LedgerMath::BUYBACK\]/);
     const { ITEM_BASE_COSTS } = await import('../public/js/store-catalog.js?v=0f856000');
-    const { storeHides, vendorSellValue } = await import('../public/js/vendor.js?v=e213dbd9');
+    const { storeHides, vendorSellValue } = await import('../public/js/vendor.js?v=6dc1e562');
     const missing = Object.keys(ITEM_BASE_COSTS).filter((c) => !storeHides(c) && vendorSellValue(c, 1, { buyMultiplier: 0.75 }).unit > 0 && buybackOffered(c) && !economy[c]);
     assert.deepEqual(missing, []);
     // A real sale is banked at any vendor and with any card; where it is not (a few currants' worth, the

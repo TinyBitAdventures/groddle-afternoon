@@ -20,7 +20,7 @@
  * (inventions ours-room-chain-offers).
  */
 import { getQuestCatalog } from './content-catalogs.js?v=11094ba6';
-import { ensureQuestOfferState, offerCanWait, putOffOffer, questStatus } from './quest-offers.js?v=b82cfbb6';
+import { ensureQuestOfferState, offerCanWait, putOffOffer, questStatus } from './quest-offers.js?v=b1164f30';
 
 /**
  * The chains whose next part is offered only inside a room: `after` done, `next` offered there.

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=c5e48df6';
+import { SOUND_ALIASES, SOUND_FILES, SOUND_GAINS, SOUND_KEY_COUNTS } from '../public/js/sound-keys.js?v=7389059b';
 import {
   SYNTH_KEY_RECIPES,
   SYNTH_RECIPE_NAMES,
@@ -12,7 +12,7 @@ import {
   playSynthRecipe,
   recipeForKey,
 } from '../public/js/synth-sfx.js?v=9244e180';
-import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=5709b5da';
+import { createSoundBoard, resolveSound } from '../public/js/sound-board.js?v=8d01e2ee';
 import {
   LEGACY_SFX_KEYS,
   actionLoopFor,
@@ -303,7 +303,7 @@ describe('sound moments', () => {
     assert.equal(resolveSound('READY').gainDb, 20);
     assert.equal(resolveSound('HEARTBEAT').gainDb, 2.8);
     // The builder's bus check assumes the board's default ceiling.
-    const { DEFAULT_SFX_VOLUME } = await import('../public/js/sound-board.js?v=5709b5da');
+    const { DEFAULT_SFX_VOLUME } = await import('../public/js/sound-board.js?v=8d01e2ee');
     assert.equal(DEFAULT_SFX_VOLUME, 0.7);
     assert.match(fs.readFileSync(new URL('../build-sound-keys.mjs', import.meta.url), 'utf8'), /const BOARD_CEILING_DB = 20 \* Math\.log10\(0\.7\);/);
     for (const key of ['STILL_READY', 'CHASSIS1', 'COLLECT', 'GAME_GO', 'NOT_A_KEY']) assert.equal(resolveSound(key).gainDb, 0, key);

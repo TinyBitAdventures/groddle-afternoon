@@ -22,7 +22,7 @@
  * The pure helpers below are tested without a DOM (tests/topbar.test.js).
  */
 import { energyGaugeStep, moodGauge, vitalLevel, vitalTitle } from '../vitals.js?v=5efac5f3';
-import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=1f6e5900';
+import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=2af890d5';
 import { AUDIO_DEFAULTS, loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=90cc4e84';
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=4a3abaf9';
@@ -33,7 +33,7 @@ import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=aafb50a
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
 import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=150f4112';
-import { createSettingsWindow } from './settings-window.js?v=8c262068';
+import { createSettingsWindow } from './settings-window.js?v=e1567287';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([

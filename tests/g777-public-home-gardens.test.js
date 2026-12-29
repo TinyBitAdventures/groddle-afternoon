@@ -20,9 +20,9 @@ import {
   homePlotHeld,
   mayTendYard,
   normalizeTendActs,
-} from '../public/js/neighbours-mp.js?v=607f2cbc';
+} from '../public/js/neighbours-mp.js?v=f968daae';
 import { LOCK_LINE } from '../public/js/shared-gardens.js?v=df1563ef';
-import { GARDEN_WATER_MS, createGarden, harvestPlot, plotStageMs, sowPlot, tickGarden, waterAllPlots, wetPlot } from '../public/js/garden.js?v=77cc715d';
+import { GARDEN_WATER_MS, createGarden, harvestPlot, plotStageMs, sowPlot, tickGarden, waterAllPlots, wetPlot } from '../public/js/garden.js?v=78856ba5';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -50,7 +50,7 @@ describe('G777: the home street\'s gardens are public (game)', () => {
     assert.equal(HOME_PLANTER_HOLD_MS, 60_000);
     assert.equal(homePlotHeld(plot, 9, 7, ripe + 1000), false, 'the planter picks at once');
     assert.equal(homePlotHeld(plot, 12, 7, ripe + 1000), true, 'another visitor waits');
-    assert.equal(homePlotHeld(plot, 7, 7, ripe + 59_999), true, 'the owner waits too, as in Glitch');
+    assert.equal(homePlotHeld(plot, 7, 7, ripe + 59_999), false, '#2010: the home-street owner is exempt from the planter hold');
     assert.equal(homePlotHeld(plot, 12, 7, ripe + 60_000), false, 'after the minute anyone picks');
     // No planter: the owner's own planting, held for the owner.
     const own = { state: 'crop', seed: 'seed_spinach', ripeAt: ripe };
@@ -78,7 +78,9 @@ describe('G777: the home street\'s gardens are public (game)', () => {
     tickGarden(g, T + 1000 + need + 10);
     assert.equal(p.state, 'crop');
     assert.equal(p.ripeAt, T + 1000 + need);
-    assert.equal(homePlotHeld(p, OWNER, OWNER, p.ripeAt + 30_000), true, 'the owner waits the planter\'s minute');
+    const OTHER = 12;
+    assert.equal(homePlotHeld(p, OWNER, OWNER, p.ripeAt + 30_000), false, '#2010: the owner may harvest their own garden at once');
+    assert.equal(homePlotHeld(p, OTHER, OWNER, p.ripeAt + 30_000), true, 'another visitor still waits the planter\'s minute');
     assert.equal(homePlotHeld(p, VISITOR, OWNER, p.ripeAt + 30_000), false, 'the planter picks at once');
     // The owner waters in that minute: the minute still ends when it would have.
     const ripeAt = p.ripeAt;
@@ -86,23 +88,23 @@ describe('G777: the home street\'s gardens are public (game)', () => {
     p.wet = false;
     wetPlot(p, ripeAt + 30_000);
     assert.equal(p.ripeAt, ripeAt);
-    assert.equal(homePlotHeld(p, OWNER, OWNER, ripeAt + 60_000), false);
+    assert.equal(homePlotHeld(p, OTHER, OWNER, ripeAt + 60_000), false);
     // A day later the ripe crop has dried; "Water all" and the drying 84 minutes on keep it pickable.
     let now = T + 25 * H;
     tickGarden(g, now);
     assert.equal(p.wet, false);
-    assert.equal(homePlotHeld(p, OWNER, OWNER, now), false, 'ripe a day ago: anyone picks');
+    assert.equal(homePlotHeld(p, OTHER, OWNER, now), false, 'ripe a day ago: anyone picks');
     waterAllPlots(g, { energy: 500, mood: 100 }, { now, requireTool: false, maxLuck: true, rng: () => 0 });
     assert.equal(p.wet, true, 'the owner watered the ripe crop');
-    assert.equal(homePlotHeld(p, OWNER, OWNER, now), false, 'watering a ripe crop does not hold it again');
+    assert.equal(homePlotHeld(p, OTHER, OWNER, now), false, 'watering a ripe crop does not hold it again');
     now = p.wetAt + GARDEN_WATER_MS + 5_000;
     tickGarden(g, now);
     assert.equal(p.wet, false);
-    assert.equal(homePlotHeld(p, OWNER, OWNER, now), false, 'nor does that watering drying');
+    assert.equal(homePlotHeld(p, OTHER, OWNER, now), false, 'nor does that watering drying');
     // A visitor's water act arriving late, applied at its own time.
     now += 3 * H;
     applyTendAct(g, { yard: 'street', plot: '1-1', act: 'water', seed: '', at: now - 2000, from: { id: VISITOR } }, tickGarden);
-    assert.equal(homePlotHeld(p, OWNER, OWNER, now), false);
+    assert.equal(homePlotHeld(p, OTHER, OWNER, now), false);
     assert.equal(p.ripeAt, ripeAt, 'the crop keeps the time it ripened');
     // The pick ends it; a new sowing ripens with its own time.
     applyTendAct(g, { yard: 'street', plot: '1-1', act: 'harvest', seed: '', at: now, from: { id: OWNER } });
@@ -189,17 +191,18 @@ describe('G777: the site takes a visitor\'s tending on the home street', { skip:
       $need = HomeTending::stageMs($p, 'seeds', $seeds) + HomeTending::stageMs($p, 'shoots', $seeds);
       HomeTending::tickPlot($p, $T + 1000 + $need + 10, $seeds);
       $ripeAt = $p->ripeAt ?? null;
-      $fresh = HomeTending::held($p, 598, 598, $ripeAt + 30000);
+      $ownerFresh = HomeTending::held($p, 598, 598, $ripeAt + 30000);
+      $fresh = HomeTending::held($p, 12, 598, $ripeAt + 30000);
       $now = $T + 25 * $H;
       HomeTending::tickPlot($p, $now, $seeds);
       $dry = ($p->wet ?? false) === true;
       HomeTending::applyAct($p, 'water', '', $now, $seeds);
-      $watered = HomeTending::held($p, 598, 598, $now + 1);
+      $watered = HomeTending::held($p, 12, 598, $now + 1);
       $now = $now + HomeTending::waterMs($p, $seeds) + 5000;
       HomeTending::tickPlot($p, $now, $seeds);
-      $dried = HomeTending::held($p, 598, 598, $now);
+      $dried = HomeTending::held($p, 12, 598, $now);
       $refuse = HomeTending::refuse($p, ['act' => 'harvest', 'seed' => ''], 'default', $now, $seeds, ['me' => 598, 'owner' => 598]);
-      echo json_encode([$ripeAt === $T + 1000 + $need, $fresh, $dry, $watered, $dried, $refuse, $p->ripeAt === $ripeAt]);`);
-    assert.deepEqual(out, [true, true, false, false, false, null, true]);
+      echo json_encode([$ripeAt === $T + 1000 + $need, $ownerFresh, $fresh, $dry, $watered, $dried, $refuse, $p->ripeAt === $ripeAt]);`);
+    assert.deepEqual(out, [true, false, true, false, false, false, null, true]);
   });
 });

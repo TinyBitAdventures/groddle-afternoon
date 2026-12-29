@@ -32,10 +32,10 @@ import {
   quoteHouseUnexpand,
   unexpandHouseFloors,
   wallExpandItems,
-} from '../public/js/home-floors.js?v=c5873bae';
-import { createHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=1617ac4c';
+} from '../public/js/home-floors.js?v=fb99d84c';
+import { createHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=010472bc';
 import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=c0dd3b0f';
+import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=cdc9d660';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
@@ -198,7 +198,7 @@ describe('expanding a house with floors (homes_get_expand_costs, homes_extend)',
 
 describe('homes-feature keeps the floors', () => {
   it('saves and restores floors, links and the floor you are on; each upper floor keeps its own stacks', async () => {
-    const { homesFeature } = await import('../public/js/features/homes-feature.js?v=c0dd3b0f');
+    const { homesFeature } = await import('../public/js/features/homes-feature.js?v=cdc9d660');
     const engine = { param: () => null, setData() {} };
     const { ground, door } = houseWithDoor(600);
     const fs = createFloorsState();

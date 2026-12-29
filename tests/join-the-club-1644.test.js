@@ -8,7 +8,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import * as kit from '../public/js/quest-rooms/kit.js?v=d4318c17';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=f339ab06';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=b564af37';
 import {
   JUMP_SPEED,
   NORMAL_BUFF,

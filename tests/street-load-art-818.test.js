@@ -16,9 +16,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadStreetArrivals } from '../public/js/street-arrival.js?v=eee8e105';
+import { loadStreetArrivals } from '../public/js/street-arrival.js?v=4d619159';
 import { LoadTimeout } from '../public/js/load-retry.js?v=477aa7a7';
-import { loadStreetExt, resetStreetExtIndex, STREET_EXT_WAIT_MS } from '../public/js/street-ext.js?v=fcaea409';
+import { loadStreetExt, resetStreetExtIndex, STREET_EXT_WAIT_MS } from '../public/js/street-ext.js?v=476c74c3';
 import { artWhenItArrives, settledWithin } from '../public/js/late-art.js?v=4b9015ba';
 
 const root = join(import.meta.dirname, '..');

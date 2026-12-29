@@ -43,8 +43,8 @@ import {
 } from '../public/js/quarter.js?v=ac898876';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { addQuarterBoard } from '../public/js/street-render.js?v=9c80e437';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9f9c0d87';
+import { addQuarterBoard } from '../public/js/street-render.js?v=e0ad104a';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=0a9338b5';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';

@@ -17,7 +17,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { MUSICBLOCK_CATALOG, MUSICBLOCK_SERIES, MUSICBLOCK_MONTH_MS, MUSICBLOCK_REPLAY_MS, createMusicblockState, playMusicblock } from '../../public/js/musicblocks.js?v=9dea88c2';
+import { MUSICBLOCK_CATALOG, MUSICBLOCK_SERIES, MUSICBLOCK_MONTH_MS, MUSICBLOCK_REPLAY_MS, createMusicblockState, playMusicblock } from '../../public/js/musicblocks.js?v=ceb82139';
 import { GAME_DAY_MS } from '../../public/js/game-day.js?v=6a011ead';
 import { ITEM_BASE_COSTS } from '../../public/js/store-catalog.js?v=0f856000';
 

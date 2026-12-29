@@ -17,7 +17,7 @@
  *   add &questdate=2027-01-12 while the schedule holds it back, and &icondemo=1 for an Icon and the level.
  * Canvas data: daysWork ("offer-open", "active:<steps done today>", "done", or "").
  */
-import { acceptOffer } from '../quest-offers.js?v=b82cfbb6';
+import { acceptOffer } from '../quest-offers.js?v=b1164f30';
 import { getQuestCatalog } from '../content-catalogs.js?v=11094ba6';
 import { parseQuestConversation } from '../quests.js?v=e2ee7d25';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';

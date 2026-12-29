@@ -11,11 +11,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { addItem, countItem, createInventory, removeItem } from '../public/js/inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTag, createToolConditionState, setCopyTag, toolCopies } from '../public/js/tools.js?v=7a614886';
+import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTag, createToolConditionState, setCopyTag, toolCopies } from '../public/js/tools.js?v=c4367706';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
 import { unitPlaces } from '../public/js/pack-slots.js?v=72edcf38';
-import { createDroppedItemState, placeDroppedBag, takeDroppedRecord } from '../public/js/world-items.js?v=a9c6024b';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=7bba40c0';
+import { createDroppedItemState, placeDroppedBag, takeDroppedRecord } from '../public/js/world-items.js?v=d0461f2e';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=070acc9b';
 
 ensureCubimalItems();
 const CHICK = 'npc_cubimal_chick';

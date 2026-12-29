@@ -53,7 +53,7 @@
  */
 
 import { addItem, removeItem, countItem } from '../inventory.js?v=f2b875a0';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=b82cfbb6';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=b1164f30';
 import { groundBeneath, isItemSolid, platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
 import { sheetFrames } from '../quest-rooms/kit.js?v=d4318c17';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -241,6 +241,9 @@ function syncNostalgiaBuff(engine, now, { quiet = true } = {}) {
   if (!buffOn(engine, NOSTALGIA_BUFF)) engine.applyBuff('ancestral_nostalgia', { quiet });
   const row = engine.buffRow?.(NOSTALGIA_BUFF);
   if (!row) return;
+  // #2024: heal any save whose appliedAt was previously shifted past now by an away resume.
+  if (Number.isFinite(row.appliedAt) && row.appliedAt > now) row.appliedAt = now;
+  row.activated = true;
   row.expiresAt = now + Math.max(1000, Math.round(left * 1000));
   row.heldBy = HELD_BY;
   row.iconUrl = NOSTALGIA_ICON;

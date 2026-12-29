@@ -47,18 +47,18 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
-import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=4dd03c56';
+import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=407bc5ba';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
-import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=1617ac4c';
+import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=010472bc';
 import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=5a0ec4c0';
 import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=0c62ffae';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
 import { pickFront } from '../pick.js?v=c2025d1b';
-import { TOOL_CONDITION_CATALOG, fullChargeCopyTags, keepsOnlyLook, plainCopies, plainCopiesLast, receiveToolCopies, syncToolCopies, takeFullChargeCopies } from '../tools.js?v=7a614886';
-import { copyNote } from '../copy-picks.js?v=c2396389';
+import { TOOL_CONDITION_CATALOG, fullChargeCopyTags, keepsOnlyLook, plainCopies, plainCopiesLast, receiveToolCopies, syncToolCopies, takeFullChargeCopies, takeFullWearCopies } from '../tools.js?v=c4367706';
+import { copyNote } from '../copy-picks.js?v=f34307ae';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=288c03d1';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=6520b224';
@@ -117,6 +117,7 @@ import {
   hallSocialJob,
   hallStore,
   isShopBoxPotion,
+  isShopBoxTool,
   lotStreetJob,
   mayDecorate,
   mayEnterHall,
@@ -134,21 +135,21 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=b7605601';
+} from '../group-hall-social.js?v=1fa2b532';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=e1331b35';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=c0dd3b0f';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=561a09eb';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=cdc9d660';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=d5050d05';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=83dc96b8';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { platformsScreen } from '../street-model.js?v=4ded635c';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=5f77a041';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=43bf5f8c';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=20e78a9e';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=aab445b2';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=e6c5d87c';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=7136cfd8';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=75d5e01c';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=798062b6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=2fe0c3f7';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=6aeb29de';
 import { isHomePlaceTsid } from '../homes.js?v=5d9c4365';
 import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=96228123';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=54591cab';
@@ -3076,8 +3077,11 @@ async function shopAct(engine, uid, verb) {
       const hasUsedPotion = Object.entries(engine.inv || {}).some(
         ([cls, n]) => n > 0 && ITEM_CATALOG[cls] && isShopBoxPotion(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls),
       );
+      const hasUsedTool = Object.entries(engine.inv || {}).some(
+        ([cls, n]) => n > 0 && ITEM_CATALOG[cls] && isShopBoxTool(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls),
+      );
       const hasLook = Object.keys(engine.inv || {}).some((cls) => keepsOnlyLook(cls) && countItem(engine.inv, cls) > 0 && (!b.cls || cls === b.cls));
-      say(engine, hasUsedPotion ? HALL_TEXT.shopUsedPotion : hasLook ? HALL_TEXT.lookStays : HALL_TEXT.shopNothing);
+      say(engine, hasUsedPotion ? HALL_TEXT.shopUsedPotion : hasUsedTool ? HALL_TEXT.shopUsedTool : hasLook ? HALL_TEXT.lookStays : HALL_TEXT.shopNothing);
       return false;
     }
     const beforeBox = { cls: b.cls, stock: b.stock, price: b.price };
@@ -3091,6 +3095,7 @@ async function shopAct(engine, uid, verb) {
           const a = await siteApi().stock(gid, uid, { op, class: cls, n, ...(tags ? { tags } : {}) });
           const moved = Number(a?.n) || n;
           if (isShopBoxPotion(cls) && engine.toolState) takeFullChargeCopies(engine.toolState, cls, moved);
+          else if (isShopBoxTool(cls) && engine.toolState) takeFullWearCopies(engine.toolState, cls, moved);
           applyReceipt(engine, op, { [cls]: moved }, {});
           last = `stock:${uid}:${cls}:${a?.n}`;
           stocked = true;

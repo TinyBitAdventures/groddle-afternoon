@@ -37,13 +37,13 @@ import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed39
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=bd836a40';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=69600f67';
 import { HALL_FURNITURE_KIT, LIBRARY_KIT } from './group-hall-furniture.js?v=efc6c979';
-import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=5f77a041';
+import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=43bf5f8c';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=1617ac4c';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=010472bc';
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=5a0ec4c0';
 import { footOf } from './sprite-feet.js?v=c6e48011';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
-import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, toolCopies } from './tools.js?v=7a614886';
+import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, toolCopies } from './tools.js?v=c4367706';
 import { freeOf, freeVerb } from './hall-free-box.js?v=311d32ab';
 import { isTrophyDecor } from './home-trophies.js?v=32b2753f';
 import { tradeRefusal } from './tradeable.js?v=2e257171';
@@ -1088,18 +1088,30 @@ export function isShopBoxPotion(cls) {
 }
 
 /**
- * #1864: how many copies of `cls` may be stocked in a Group Hall Shop Box.
+ * #2015 (Austin 2026-12-28 Option A): brand-new, full-condition wear tools (Class Axe, Hatchet,
+ * Pick, Hoe, Tinkertool, etc.) may be stocked in Group Hall Shop Boxes; worn tools, powders,
+ * jars/contents items and tagged items stay out.
+ */
+export function isShopBoxTool(cls) {
+  const c = String(cls || '');
+  const def = TOOL_CONDITION_CATALOG[c];
+  return Boolean(def && !def.charges && !def.contents && !def.tags);
+}
+
+/**
+ * #1864 / #2015: how many copies of `cls` may be stocked in a Group Hall Shop Box.
  * Normal stackable items (and 1-use potions): full pack count.
- * Untagged multi-use potions: only untouched (full-charge) bottles.
+ * Untagged or giant-tagged multi-use potions: only untouched (full-charge) bottles.
+ * Wear tools (#2015): only brand-new, full-condition copies.
  * A Note Pole: only plain ones, the box keeps a count alone and a look would be lost (#1861, ours).
- * Regular tools, powders, and tagged items (potion_favor, Cubimals, Notes): 0.
+ * Powders, jars/contents tools, and other tagged items (Cubimals, Notes): 0.
  */
 export function shopStockMax(cls, inv, toolState = null) {
   const n = Math.max(0, Math.floor(Number(inv?.[cls]) || 0));
   if (n <= 0) return 0;
   if (!TOOL_CONDITION_CATALOG[cls]) return n;
   if (keepsOnlyLook(cls)) return toolState ? Math.min(n, plainCopies(toolState, cls)) : n;
-  if (!isShopBoxPotion(cls)) return 0;
+  if (!isShopBoxPotion(cls) && !isShopBoxTool(cls)) return 0;
   if (!toolState) return n;
   return Math.min(n, toolCopies(toolState, cls).filter((c) => c.remaining >= c.capacity).length);
 }
@@ -1285,10 +1297,11 @@ export const HALL_TEXT = Object.freeze({
   shopEmptyVerb: 'Nothing for sale yet',
   shopNoTrophy: "Trophies can't be sold, so they stay out of the shop.",
   shopNoSale: "That can't be sold, so it stays out of the shop.",
-  shopNothing: 'Nothing in your pack can go in this box. Tools, furniture, trophies and things that can\'t be sold stay out.',
+  shopNothing: 'Nothing in your pack can go in this box. Worn tools, furniture, trophies and things that can\'t be sold stay out.',
   // #1861 (ours): the group cabinet and the shop boxes keep counts alone.
   lookStays: 'Only a plain Note Pole can go in there. This one would lose its look.',
   shopUsedPotion: "Only full, unused potions can go in a hall's shop boxes.",
+  shopUsedTool: "Only brand-new, unused tools can go in a hall's shop boxes.",
   // hallux: the sign by the shop boxes, tying them to the hall.
   shopSign: (group) => `${String(group || '').trim() || 'The group'}'s shop`,
   // #1223 (Austin 2026-12-12): who stocks them is who decorates.

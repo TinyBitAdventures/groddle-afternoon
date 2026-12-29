@@ -75,12 +75,12 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a34d82e0';
-import { ensureQuestOfferState } from '../quest-offers.js?v=b82cfbb6';
+import { ensureQuestOfferState } from '../quest-offers.js?v=b1164f30';
 import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=760e6c36';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03d26d11';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=67a58196';
 import { GWENDOLYN_INNER_FILES } from './gwendolyn-inner-art.js?v=c2506968';
 import { GWENDOLYN_OUTER_FILES } from './gwendolyn-outer-art.js?v=9acd1e7f';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
@@ -1621,6 +1621,8 @@ async function gwendolynTalk(ctx, epoch) {
       if (!live(ctx, epoch)) return;
       d.gwenDone = true;
       ctx.solve();
+      // #2019: Chamber floor is pitch black with no exit glow; give a brief pointer so players know to walk left.
+      tip(ctx, 'Walk left to leave the chamber.', 4000);
       // G318: no activity line: the turn-in's completion text is the last word, and she does
       // not fade (npc_gwendolyn.js onPlayerCollision 216-236 only offers; resumeIdling after 3 s).
     }
@@ -1653,7 +1655,8 @@ function tickChamber(ctx, dtMs, now) {
     gwendolynTalk(ctx, d.epoch);
     return;
   }
-  if (ctx.run?.status === 'solved' && p.x <= L.exit.x + 30) leaveChamber(ctx);
+  // #2019: widen exit trigger (x <= 260, just left of spawn at 300) so players do not have to walk past the leftmost tree in darkness.
+  if (ctx.run?.status === 'solved' && p.x <= L.exit.x + 150) leaveChamber(ctx);
 }
 
 /* ------------------------------------------------------------------ */

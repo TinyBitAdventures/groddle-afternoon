@@ -15,9 +15,9 @@
  * wherever the key is played, the sound test included, and ships untouched.
  */
 
-import { SOUND_ALIASES, SOUND_CATEGORIES, SOUND_FILES, SOUND_GAINS } from './sound-keys.js?v=c5e48df6';
+import { SOUND_ALIASES, SOUND_CATEGORIES, SOUND_FILES, SOUND_GAINS } from './sound-keys.js?v=7389059b';
 import { playSynthRecipe, recipeForKey } from './synth-sfx.js?v=9244e180';
-import { WORLD_SOUNDS, soundGroupOf } from './sound-groups.js?v=1f6e5900';
+import { WORLD_SOUNDS, soundGroupOf } from './sound-groups.js?v=2af890d5';
 import { legacySoundKey } from './sound-moments.js?v=b83975f8';
 
 export const DEFAULT_SFX_VOLUME = 0.7;

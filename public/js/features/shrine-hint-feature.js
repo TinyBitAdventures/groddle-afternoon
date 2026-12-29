@@ -28,10 +28,10 @@
  *   wrong-shrine:<giant>), giantLoveScreen (open | ready | closed),
  *   giantLoveLine, giantLoveSound, giantLoveArt, giantLoveLayout.
  */
-import { questStatus } from '../quest-offers.js?v=b82cfbb6';
+import { questStatus } from '../quest-offers.js?v=b1164f30';
 import { GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, giantCutArt, giantLoveResponse, giantScreenLayout, giantScreenScale } from '../giant-love.js?v=abed6d7d';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { GIANTS, inEmblemHitbox } from '../shrines.js?v=f96bcd17';
+import { GIANTS, inEmblemHitbox } from '../shrines.js?v=1859e32c';
 import { vogPages } from '../newxp.js?v=58af14e1';
 import { screenInput } from '../screen-fx.js?v=ae65046d';
 
@@ -64,7 +64,7 @@ function shrineTarget(engine) {
 function ensureUi() {
   if (ui) return ui;
   const style = document.createElement('style');
-  style.textContent = `.shrine-vog{position:fixed;z-index:calc(var(--z-notice) + 11);display:flex;align-items:center;justify-content:center;text-align:center;
+  style.textContent = `.shrine-vog{position:fixed;z-index:calc(var(--z-modal) + 19);display:flex;align-items:center;justify-content:center;text-align:center;
   background:color-mix(in srgb, var(--c-black) 45%, transparent);cursor:pointer;color:var(--text-inverse);font:800 var(--fs-3xl)/var(--lh-snug) var(--font-round);
   text-shadow:0 2px 4px color-mix(in srgb, var(--c-black) 50%, transparent);padding:var(--sp-10);box-sizing:border-box;opacity:0;transition:opacity .4s}
 .shrine-vog.on{opacity:1}

@@ -25,8 +25,8 @@
  *    would leave the other slot showing the dragged one's state.
  * A stack that is gone (used up, moved away) marks nothing: the class's usual order decides.
  */
-import { TOOL_CONDITION_CATALOG, copyTags, takeToolCopy, toolCopies } from './tools.js?v=7a614886';
-import { markLeaving, takeCopies } from './copy-picks.js?v=c2396389';
+import { TOOL_CONDITION_CATALOG, copyTags, takeToolCopy, toolCopies } from './tools.js?v=c4367706';
+import { markLeaving, takeCopies } from './copy-picks.js?v=f34307ae';
 import { unitRankAt } from './pack-slots.js?v=72edcf38';
 import { answerWaitMs } from './online-request.js?v=5fa7a635';
 

@@ -20,7 +20,7 @@ import {
   mineRock,
   createMineRock,
   crushOre,
-} from '../public/js/mining.js?v=779ffa44';
+} from '../public/js/mining.js?v=25057d27';
 import {
   createGarden,
   gardenActionProfile,
@@ -30,7 +30,7 @@ import {
   clearPlot,
   SEED_CATALOG,
   GARDEN_HARVEST_FAILED_LINES,
-} from '../public/js/garden.js?v=77cc715d';
+} from '../public/js/garden.js?v=78856ba5';
 import {
   loadRecipeCatalogFromFile,
   ensureMakingItems,
@@ -44,9 +44,9 @@ import {
   craftRecipeBatch,
   craftUnitDurations,
   MACHINE_EXTRA_WAIT_MS,
-} from '../public/js/making.js?v=3c09c9d5';
+} from '../public/js/making.js?v=e937d571';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=7a614886';
+import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=c4367706';
 
 const root = join(import.meta.dirname, '..', 'public');
 

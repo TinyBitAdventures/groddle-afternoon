@@ -13,8 +13,8 @@ import {
   ITEM_CATALOG,
   ensureItem,
 } from './inventory.js?v=f2b875a0';
-import { gardenVendorOffers } from './garden.js?v=77cc715d';
-import { miningVendorOffers } from './mining.js?v=779ffa44';
+import { gardenVendorOffers } from './garden.js?v=78856ba5';
+import { miningVendorOffers } from './mining.js?v=25057d27';
 
 import { STORE_CATALOG, ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';

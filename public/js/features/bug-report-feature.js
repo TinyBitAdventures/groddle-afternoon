@@ -316,7 +316,16 @@ export function realtimeLine(engine) {
   if (!client) return 'rt off';
   const on = String(client.street || '') || 'none';
   const asked = String(client.wanted || '') || 'none';
-  return `rt ${on}${asked !== on ? ` (asked ${asked})` : ''}`;
+  // #2029: when not on a street, carry the socket state / last close or ticket error so report context explains why.
+  let diag = '';
+  if (on === 'none') {
+    const parts = [];
+    if (client.state && client.state !== 'online') parts.push(String(client.state));
+    if (client.lastError) parts.push(String(client.lastError));
+    else if (client.closeCode) parts.push(`close:${client.closeCode}`);
+    if (parts.length) diag = ` [${parts.join(' ')}]`;
+  }
+  return `rt ${on}${asked !== on ? ` (asked ${asked})` : ''}${diag}`;
 }
 
 /**

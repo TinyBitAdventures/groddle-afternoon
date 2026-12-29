@@ -29,7 +29,7 @@
  * secretCount, secretOverlay, secretGrowl, secretDemo, secretBox.
  */
 
-import { emblemCostFor } from '../shrines.js?v=f96bcd17';
+import { emblemCostFor } from '../shrines.js?v=1859e32c';
 import {
   ELEVEN_BADGE,
   SECRET_MARKER_SIZE,
@@ -49,7 +49,7 @@ import {
   streetKeyFor,
   triggerSecretSpot,
 } from '../secret-spots.js?v=59a37384';
-import { playSheetOverlay } from '../overlay-art.js?v=03d26d11';
+import { playSheetOverlay } from '../overlay-art.js?v=67a58196';
 
 export const SECRET_SPOTS_FEATURE_ID = 'secret-spots';
 const MARKER_Z = 4;
@@ -92,6 +92,25 @@ function maybeStart(engine, opts = {}) {
   }
   publish(engine);
   return began;
+}
+
+/**
+ * Reconcile any found secret spots whose overlay was interrupted by a reload before
+ * `announce()` ran `engine.achievement(secretCounter(id), 1)` (Lovenlife soft-lock).
+ */
+function reconcileFound(engine) {
+  if (running || !state.found.length || hasBadge(engine)) return 0;
+  if (typeof engine.achievementGroupLabels !== 'function') return 0;
+  const group = secretCounter('').split(':')[0];
+  const recorded = new Set(engine.achievementGroupLabels(group) || []);
+  let repaired = 0;
+  for (const id of state.found) {
+    if (recorded.has(id)) continue;
+    engine.achievement(secretCounter(id), 1);
+    repaired += 1;
+  }
+  if (repaired) engine.save();
+  return repaired;
 }
 
 /* ------------------------------------------------------------------ */
@@ -204,7 +223,7 @@ function clearRainbow() {
 /* ------------------------------------------------------------------ */
 
 const CSS = `
-#secret-spots-panel{position:fixed;z-index:calc(var(--z-notice) + 12);display:flex;justify-content:center;align-items:flex-start;pointer-events:auto;background:color-mix(in srgb, var(--surface-navy) 18%, transparent)}
+#secret-spots-panel{position:fixed;z-index:calc(var(--z-modal) + 20);display:flex;justify-content:center;align-items:flex-start;pointer-events:auto;background:color-mix(in srgb, var(--surface-navy) 18%, transparent)}
 #secret-spots-panel[hidden]{display:none!important}
 #secret-spots-panel .ss-card{margin-top:var(--ss-top,15%);width:min(500px,92%);box-sizing:border-box;padding:var(--sp-9) 22px var(--sp-7);border-radius:var(--radius-2xl);
   background:color-mix(in srgb, var(--c-navy-26) 88%, transparent);color:var(--text-inverse);text-align:center;box-shadow:0 6px 22px color-mix(in srgb, var(--c-black) 35%, transparent);cursor:pointer;
@@ -244,12 +263,21 @@ function showPages(engine, pages, { showHint = false } = {}) {
   ensureUi();
   return new Promise((resolve) => {
     let i = 0;
+    const onKey = (ev) => {
+      if (!ui || ui.panel.hidden || !ui.advance) return;
+      if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Escape') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ui.advance();
+      }
+    };
     const show = () => {
       ui.text.textContent = pages[i];
       ui.hint.textContent = showHint ? 'Click to continue' : '';
       ui.button.textContent = i < pages.length - 1 ? 'Next' : 'OK';
       ui.panel.hidden = false;
       placeUi();
+      try { ui.button.focus({ preventScroll: true }); } catch {}
       engine.setData('secretOverlay', `${i + 1}/${pages.length}:${pages[i].slice(0, 60)}`);
     };
     ui.advance = () => {
@@ -260,9 +288,11 @@ function showPages(engine, pages, { showHint = false } = {}) {
       }
       ui.advance = null;
       ui.panel.hidden = true;
+      window.removeEventListener('keydown', onKey, true);
       engine.setData('secretOverlay', '');
       resolve();
     };
+    window.addEventListener('keydown', onKey, true);
     show();
   });
 }
@@ -473,7 +503,10 @@ export const secretSpotsFeature = {
 
   onStreetEnter(street, engine) {
     inside = new Set();
-    if (!demo.stage || demo.stage === 'done' || demo.stage === 'idle') maybeStart(engine);
+    if (!demo.stage || demo.stage === 'done' || demo.stage === 'idle') {
+      maybeStart(engine);
+      reconcileFound(engine);
+    }
     buildMarkers(engine);
     publish(engine);
     if (demo.stage === 'away' && demo.target && street?.tsid && street.tsid.slice(1) === demo.target.tsid.slice(1)) {

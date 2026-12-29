@@ -33,7 +33,7 @@ import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { applyRewards } from '../quests.js?v=e2ee7d25';
 import { ITEM_CATALOG, isToolItem } from '../inventory.js?v=f2b875a0';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=fd83a729';
-import { playPoofIn } from '../overlay-art.js?v=03d26d11';
+import { playPoofIn } from '../overlay-art.js?v=67a58196';
 import { KIDS_ROOM_FLOOR, KIDS_ROOM_H, KIDS_ROOM_W, buildKidsRoomScene } from '../kids-room-scene.js?v=e5860fc0';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 

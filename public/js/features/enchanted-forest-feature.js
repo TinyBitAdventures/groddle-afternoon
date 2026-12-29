@@ -34,7 +34,7 @@
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { frameTexture, textureFromUrl } from '../textures.js?v=fd83a729';
-import { ensureWoodTreeState, resetWoodTreeDay, woodTreeStatusLabel } from '../woodcutting.js?v=3cac0f0b';
+import { ensureWoodTreeState, resetWoodTreeDay, woodTreeStatusLabel } from '../woodcutting.js?v=011b6f98';
 import {
   ENCHANTED_FORESTS,
   ENCHANTED_WOOD_TREE,

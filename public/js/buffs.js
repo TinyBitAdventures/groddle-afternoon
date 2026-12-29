@@ -14,7 +14,7 @@ import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from '
 import { ITEM_VERBS } from './item-verbs.js?v=d503a7dd';
 import { SEASON_FOOD_BUFFS } from './seasons.js?v=5792a38e';
 import { REMAKE_BUFFS } from './brillah-color.js?v=f0af2810';
-import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=e64bdd29';
+import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=b169a290';
 
 const SECOND = 1000;
 
@@ -364,6 +364,9 @@ export function applyBuff(state, classTsid, pc = null, now = Date.now(), opts = 
   // gift_of_gab on_apply: buffs_remove('silvertongue').
   if (classTsid === 'gift_of_gab') delete state.active.silvertongue;
   state.active[classTsid] = row;
+  // #2024: stamp seenAt when a buff is applied so a reload before the next tickBuffs never treats
+  // an hours-old seenAt as the logout time and shifts this newly applied buff into the future.
+  state.seenAt = now;
   state.totalActivated = Math.max(0, Number(state.totalActivated) || 0) + 1;
   const effects = row.activated ? applyStartEffects(classTsid, pc) : {};
   syncPcBuffFlags(state, pc, now);
@@ -598,7 +601,10 @@ export function resumeBuffsAfterAway(state, pc, now = Date.now()) {
     const tickMs = (Number(def.tickDuration) || 0) * SECOND;
     if (!def.isOffline) {
       if (!away) continue;
-      for (const key of ['appliedAt', 'expiresAt', 'nextTickAt']) {
+      // #2024: only shift appliedAt while a delayed buff has not activated yet; an already-active
+      // buff must never have its start timestamp pushed into the future past now.
+      const keys = row.activated === false ? ['appliedAt', 'expiresAt', 'nextTickAt'] : ['expiresAt', 'nextTickAt'];
+      for (const key of keys) {
         if (Number.isFinite(row[key]) && row[key] > seenAt) row[key] += away;
       }
     } else if (row.expiresAt == null && tickMs > 0 && row.nextTickAt != null && row.nextTickAt < now - tickMs) {

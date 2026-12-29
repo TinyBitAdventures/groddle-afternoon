@@ -39,7 +39,13 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
     tornDown = true;
     clearRetries();
     silence();
-    try { voice.looper?.stop(); } catch { /* ended */ }
+    try {
+      if (voice.looper) {
+        voice.looper.onended = null;
+        voice.looper.stop();
+        voice.looper.buffer = null;
+      }
+    } catch { /* ended */ }
     try { gain.disconnect(); } catch { /* */ }
     try { voice.onTeardown?.(); } catch { /* */ }
   }
@@ -88,17 +94,25 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
      * #504: the buffer takes over at the element's point and the element goes for good. False when
      * the voice is stopped or already handed over (nothing changes).
      */
-    handOver(buffer) {
+    handOver(buffer, { loop = true, onEnded = null } = {}) {
       if (voice.stopped || voice.looper || !buffer) return false;
       clearRetries();
       const src = ctx.createBufferSource();
       src.buffer = buffer;
-      src.loop = true;
+      src.loop = Boolean(loop);
       src.connect(gain);
-      const offset = (el.currentTime || 0) % buffer.duration;
+      const rawOffset = Math.max(0, el.currentTime || 0);
+      const offset = src.loop ? rawOffset % buffer.duration : Math.min(rawOffset, Math.max(0, buffer.duration - 0.05));
+      if (!src.loop && typeof onEnded === 'function') {
+        src.onended = () => {
+          src.onended = null;
+          src.buffer = null;
+          if (!voice.stopped) onEnded();
+        };
+      }
       src.start(0, offset);
       voice.looper = src;
-      voice.loopFrom = { at: ctx.currentTime, offset };
+      voice.loopFrom = { at: ctx.currentTime, offset, loop: src.loop };
       silence();
       return true;
     },
@@ -107,7 +121,7 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
       if (voice.looper && voice.loopFrom) {
         const d = voice.looper.buffer?.duration || 0;
         const t = voice.loopFrom.offset + Math.max(0, ctx.currentTime - voice.loopFrom.at);
-        return d > 0 ? t % d : t;
+        return voice.loopFrom.loop && d > 0 ? t % d : (d > 0 ? Math.min(t, d) : t);
       }
       return el.currentTime || 0;
     },

@@ -81,15 +81,15 @@ import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=5c5a9d3a';
-import { homesFeature } from './homes-feature.js?v=c0dd3b0f';
-import { towerApi } from './home-tower-feature.js?v=461c22dd';
+import { homesFeature } from './homes-feature.js?v=cdc9d660';
+import { towerApi } from './home-tower-feature.js?v=98b0f50c';
 import { levelInfoForXp } from '../progression.js?v=03407362';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=13f35acd';
 import { BUTLER_FEET, BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig, paintPortrait, portraitUrl } from '../butler-rig.js?v=6a40a1f9';
-import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=b82cfbb6';
+import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=b1164f30';
 import { getQuestCatalog } from '../content-catalogs.js?v=11094ba6';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=03d26d11';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=67a58196';
 import {
   BUTLER,
   butlerPostRx,
@@ -161,13 +161,13 @@ import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=e608e480';
-import { takeDragged } from '../drag-stack.js?v=2ba2a9c6';
-import { worldPoint } from './world-drop-feature.js?v=4987a328';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=34310db7';
+import { takeDragged } from '../drag-stack.js?v=b27fa961';
+import { worldPoint } from './world-drop-feature.js?v=2f40bbf7';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=c2396389';
+import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=f34307ae';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
 
 export const BUTLER_FEATURE_ID = 'butler';

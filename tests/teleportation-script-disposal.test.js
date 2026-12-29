@@ -11,8 +11,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addItem, createInventory, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
 import { SCRIPT_CLASS, SCRIPT_ITEM } from '../public/js/teleportation.js?v=d77a51e6';
-import { vendorSellValue } from '../public/js/vendor.js?v=e213dbd9';
-import { createShrineState, quoteShrineDonation } from '../public/js/shrines.js?v=f96bcd17';
+import { vendorSellValue } from '../public/js/vendor.js?v=6dc1e562';
+import { createShrineState, quoteShrineDonation } from '../public/js/shrines.js?v=1859e32c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS', 'items', 'teleportation_script.js');

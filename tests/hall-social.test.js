@@ -43,12 +43,12 @@ import {
   shopBoxVerbs,
   shopBoxXs,
   shopStockMax,
-} from '../public/js/group-hall-social.js?v=b7605601';
-import { bindToolInventory, copyTags, createToolConditionState, fullChargeCopyTags, receiveToolCopies, syncToolCopies, takeFullChargeCopies, toolCopies } from '../public/js/tools.js?v=7a614886';
+} from '../public/js/group-hall-social.js?v=1fa2b532';
+import { bindToolInventory, copyTags, createToolConditionState, fullChargeCopyTags, receiveToolCopies, syncToolCopies, takeFullChargeCopies, toolCopies } from '../public/js/tools.js?v=c4367706';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=0fba4e61';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=d5050d05';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=4ffdc406';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=83dc96b8';
 import { normalizeGroup } from '../public/js/groups.js?v=b2529fef';
 import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=3e0f62dc';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
@@ -373,7 +373,8 @@ describe('#1864 / #1957: full-charge potions (including Draught of Giant Amicabi
     assert.equal(shopStockMax('potion_rainbow_juice', inv, toolState), 2, '1-use potions stay stockable');
     assert.equal(shopStockMax('potion_amorous_philtre', inv, toolState), 2, 'only the 2 full 5/5 bottles count');
     assert.equal(shopStockMax('potion_favor', inv, toolState), 2, 'only the 2 full 11/11 Draughts count');
-    assert.equal(shopStockMax('pick', inv, toolState), 0, 'regular tools stay out');
+    assert.equal(shopStockMax('pick', inv, toolState), 2, '#2015: brand-new wear tools may be stocked');
+    assert.equal(shopStockMax('firefly_jar', { firefly_jar: 1 }, toolState), 0, 'contents tools stay out');
 
     // Stock both full untagged bottles: the partially-used 2/5 bottle must remain untouched in the player pack.
     assert.equal(takeFullChargeCopies(toolState, 'potion_amorous_philtre', 2), 2);

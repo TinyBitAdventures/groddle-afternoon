@@ -20,7 +20,7 @@ import {
   syncObjs,
 } from '../public/js/rook-mp.js?v=e6d6155f';
 import { rookClockS, canStrike, canStun, rookPresent } from '../public/js/rook-attack.js?v=c522e5ba';
-import { orbGlowIds } from '../public/js/features/rook-attack-feature.js?v=5585a2fb';
+import { orbGlowIds } from '../public/js/features/rook-attack-feature.js?v=11d3e676';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -203,7 +203,7 @@ describe('rook-mp: wiring', () => {
 
   it('the server prices every offering the browser can make, so none reads as too small (ticket 38)', { skip: skipWithoutServer }, async () => {
     const data = JSON.parse(fs.readFileSync(serverPath('data/rook.json'), 'utf8'));
-    const { MUSICBLOCK_CATALOG } = await import('../public/js/musicblocks.js?v=9dea88c2');
+    const { MUSICBLOCK_CATALOG } = await import('../public/js/musicblocks.js?v=ceb82139');
     const { ITEM_BASE_COSTS } = await import('../public/js/store-catalog.js?v=0f856000');
     // Registered at run time in the browser, so a catalog-only build left them at the server's floor of 1.
     for (const [id, def] of Object.entries(MUSICBLOCK_CATALOG)) assert.equal(data.values[id], def.baseCost, id);

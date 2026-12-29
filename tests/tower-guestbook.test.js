@@ -13,17 +13,17 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=7a614886';
-import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=35e4b362';
-import { furnitureSize } from '../public/js/home-decor.js?v=1617ac4c';
-import { normalizeHomeStreetSlice, normalizePole, polesIn } from '../public/js/home-street-mp.js?v=f399b34b';
+import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=c4367706';
+import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=05ad27fa';
+import { furnitureSize } from '../public/js/home-decor.js?v=010472bc';
+import { normalizeHomeStreetSlice, normalizePole, polesIn } from '../public/js/home-street-mp.js?v=471296c7';
 import { TOWER_GEO } from '../public/js/home-tower.js?v=05a12416';
-import { towerBookSpot } from '../public/js/tower-guestbook.js?v=e815625b';
-import { giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=647eff2f';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=ae84c333';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=c0dd3b0f';
-import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=14efcccd';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=607f2cbc';
+import { towerBookSpot } from '../public/js/tower-guestbook.js?v=cf0fd902';
+import { giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a06ad955';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=db02cfce';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=cdc9d660';
+import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=d1725d5e';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=f968daae';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 

@@ -7,9 +7,9 @@ import { after, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ERRAND_TEXT, goalElsewhere, normalizeGoal } from '../public/js/map-errand.js?v=cc62870c';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=685bef7b';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=5b021cd8';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=1497b6aa';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=824e5a59';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=abf679b7';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=6b40e065';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 
 const json = (rel) => JSON.parse(readFileSync(new URL(`../public/${rel}`, import.meta.url), 'utf8'));

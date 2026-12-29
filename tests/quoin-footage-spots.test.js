@@ -13,7 +13,7 @@ import { before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=1497b6aa';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=6b40e065';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { measuredStreetQuoins } from '../public/js/quoins.js?v=42ba405b';
 import { FOOTAGE_QUOIN_SPOTS, footageQuoinRow } from '../public/js/quoin-footage-spots.js?v=9a678742';

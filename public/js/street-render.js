@@ -26,16 +26,16 @@ import { signWords } from './deco-sign.js?v=9fc97969';
 import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 import { buildDoorSprite } from './door-view.js?v=e7a18630';
 import { visibleDoors } from './doors.js?v=c68aff30';
-import { machineRoomLayout } from './machine-rooms.js?v=15c8830c';
+import { machineRoomLayout } from './machine-rooms.js?v=30a87c78';
 import { MACHINE_ART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';
 import { BOARD_ART, BOARD_CAPACITY, BOARD_CLASS, boardPinSeeds } from './street-furniture.js?v=dd98b77c';
-import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=8b9a951a';
+import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=9c0af808';
 import { hallRoomJob } from './group-hall-room.js?v=bd836a40';
 import { nearestSurfaceY } from './walk-surface.js?v=a5f17b4c';
 import { itemZ } from './item-bands.js?v=ef8603a4';
 import { farLayerTint, gradientColourAt, starField, starFieldOffsetX, starFieldWidth } from './sky-clock.js?v=1cff67cf';
 import { ORB_DEPTH, ORB_SKY_H, streetSkyHorizon } from './sky-orb.js?v=e576c424';
-import { extCutsLayer, extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=fcaea409';
+import { extCutsLayer, extDecosFor, extFadeSpan, isStraddlingExtLightDeco, STREET_EXT_W } from './street-ext.js?v=476c74c3';
 import { edgeReachCap } from './edge-reach-caps.js?v=8088107e';
 import { repaintOnRestore } from './canvas-restore.js?v=8da7a52e';
 
@@ -1318,6 +1318,9 @@ export const BLUR_TILE = 512;
 export const BLUR_TILE_KEEP_BYTES = 96 * 1024 * 1024;
 /** Most memory one street may hold in baked blur tiles: past it, culled tiles go at once. */
 export const BLUR_TILE_BUDGET_BYTES = 160 * 1024 * 1024;
+/** #2019: tighter blur-tile VRAM caps on Lite phones/tablets (Jal has 7 blurred layers at 2400 px tall). */
+export const BLUR_TILE_KEEP_BYTES_LITE = 16 * 1024 * 1024;
+export const BLUR_TILE_BUDGET_BYTES_LITE = 32 * 1024 * 1024;
 
 /** Layer pixels of clear margin a tile bake needs around its tile for a box `size` wide. */
 export function blurTilePad(size) {
@@ -1563,26 +1566,33 @@ function bakeBlurredLayer(lc, size, colour, state) {
       }
     });
     if (live.length) {
-      const liveFilters = [...(colour ? [colourFilter(PIXI, colour.glitchFilters)] : []), flashBoxBlurFilter(PIXI, size, true), flashBoxBlurFilter(PIXI, size, false)];
+      // #2019: on Lite phones/tablets, skip live 2-pass WebGL blur filters on animated decos
+      // (e.g. Jal's waterTest) that otherwise run every frame while standing idle.
+      const liveFilters = state.lite
+        ? (colour ? [colourFilter(PIXI, colour.glitchFilters)] : [])
+        : [...(colour ? [colourFilter(PIXI, colour.glitchFilters)] : []), flashBoxBlurFilter(PIXI, size, true), flashBoxBlurFilter(PIXI, size, false)];
       for (const filter of liveFilters) filter.resolution = res;
       layer.liveFilters = liveFilters;
       layer.live = live;
       live.forEach((child, k) => {
         child.zIndex = 2 * k + 1;
-        child.filters = liveFilters;
+        if (liveFilters.length) child.filters = liveFilters;
         lc.addChild(child);
       });
     }
     lc.addChild(parked);
     lc.filters = null;
     lc.blurLayer = layer;
-    // Upload the decos' art now, while the street loads, as the old whole-layer bake did: a
-    // first upload in a tile bake mid-walk cost a 100 ms frame on Dasas Terrace.
-    const sources = new Set(decos.filter((child) => !child.decoAnim).map((child) => child.texture?.source).filter((source) => source && isLoaded(source)));
-    for (const source of sources) {
-      try {
-        renderer.texture?.initSource?.(source);
-      } catch { /* a lost context uploads on first draw instead */ }
+    // Upload the decos' art now on desktop so a first tile bake mid-walk never stalls;
+    // #2019: on Lite phones/tablets, defer uploads to on-screen tile bakes so 7 blurred layers
+    // on Jal do not upload every offscreen deco texture to VRAM simultaneously on arrival.
+    if (!state.lite) {
+      const sources = new Set(decos.filter((child) => !child.decoAnim).map((child) => child.texture?.source).filter((source) => source && isLoaded(source)));
+      for (const source of sources) {
+        try {
+          renderer.texture?.initSource?.(source);
+        } catch { /* a lost context uploads on first draw instead */ }
+      }
     }
     state.layers.push(layer);
     upgradeBlurLayerArt(layer, state);
@@ -1645,7 +1655,7 @@ function bakeBlurTile(tile, state) {
   state.peakBytes = Math.max(state.peakBytes, state.bytes);
   state.bakes += 1;
   state.bakeMs += performance.now() - t0;
-  if (state.bytes > BLUR_TILE_BUDGET_BYTES) evictBlurTiles(state, tile.seen, true);
+  if (state.bytes > (state.budgetBytes ?? BLUR_TILE_BUDGET_BYTES)) evictBlurTiles(state, tile.seen, true);
 }
 
 /** What a tile's bake depends on beyond its decos' places: their visibility, alpha and tint. */
@@ -1871,7 +1881,13 @@ function evictBlurTiles(state, now, squeeze = false) {
   for (const layer of state.layers) {
     for (const tile of layer.tiles) tiles.push({ tile, texture: tile.texture, culled: tile.sprite.culled, seen: tile.seen, bytes: tile.bytes });
   }
-  for (const pick of pickBlurTilesToFree(tiles, { now, bytes: state.bytes, squeeze })) {
+  for (const pick of pickBlurTilesToFree(tiles, {
+    now,
+    bytes: state.bytes,
+    keep: state.keepBytes ?? BLUR_TILE_KEEP_BYTES,
+    budget: state.budgetBytes ?? BLUR_TILE_BUDGET_BYTES,
+    squeeze,
+  })) {
     freeBlurTile(pick.tile, state);
     state.evictions += 1;
   }
@@ -1884,6 +1900,8 @@ function evictBlurTiles(state, now, squeeze = false) {
  * back to a live filter.
  */
 export const RECOLOUR_BUDGET_BYTES = 192 * 1024 * 1024;
+/** #2019: tighter recolour texture budget on Lite phones/tablets. */
+export const RECOLOUR_BUDGET_BYTES_LITE = 40 * 1024 * 1024;
 
 /**
  * Budget bytes for a deco texture: its logical size, whatever resolution its file has, or its
@@ -2093,7 +2111,7 @@ function bakeLayerColour(PIXI, renderer, lc, colour, cache) {
       fresh.add(base);
       bytes += recolourBudgetBytes(base);
     }
-    if (cache.bytes + bytes > RECOLOUR_BUDGET_BYTES) return;
+    if (cache.bytes + bytes > (cache.budgetBytes ?? RECOLOUR_BUDGET_BYTES)) return;
     cache.bytes += bytes;
     const now = performance.now();
     for (const spr of decos) {
@@ -2152,7 +2170,7 @@ function recolourAnim(PIXI, renderer, cache, spr, lc) {
   const base = spr.decoAnim.original.source;
   if (!cache.textures.has(`${rc.key}|${base.uid}`)) {
     const bytes = recolourBudgetBytes(base);
-    if (cache.bytes + bytes > RECOLOUR_BUDGET_BYTES) {
+    if (cache.bytes + bytes > (cache.budgetBytes ?? RECOLOUR_BUDGET_BYTES)) {
       spr.decoAnim.ready = false;
       return true;
     }
@@ -4742,8 +4760,18 @@ export function buildStreetView(street, PIXI, opts = {}) {
   const available = opts.available || decoManifest || new Set();
   const root = new PIXI.Container();
   root.sortableChildren = true;
+  // G663 (lite mode, game.js LITE_MEMORY): the renderer resolution a phone/tablet builds this street at
+  // (liteSharp below), or 0 off Lite mode.
+  const liteScale = typeof opts.liteScale === 'function' ? Number(opts.liteScale()) || 0 : 0;
+  // #1000 safe graphics mode & #1960/#2019 Lite mode: tighter VRAM budgets and no oversized sharp copies.
+  const safeMode = Boolean(opts.safeMode);
+  const liteMode = liteScale > 0 || safeMode;
   // #284: recoloured copies bake at most at the device's render cap (recolourBakeResolution).
-  const recolourCache = { PIXI, textures: new Map(), entries: new Map(), signs: new Map(), bytes: 0, evictions: 0, rebakes: 0, lastEvict: 0, resolutionCap: Number(opts.bakeResolutionCap) || Infinity };
+  const recolourCache = {
+    PIXI, textures: new Map(), entries: new Map(), signs: new Map(), bytes: 0,
+    budgetBytes: liteMode ? RECOLOUR_BUDGET_BYTES_LITE : RECOLOUR_BUDGET_BYTES,
+    evictions: 0, rebakes: 0, lastEvict: 0, resolutionCap: Number(opts.bakeResolutionCap) || Infinity,
+  };
   root.recolourCache = recolourCache;
   /** QA (game.js groddleQA.recolourStats, #284): recoloured deco copies, how many are baked now and their GPU MB. */
   root.recolourStats = () => recolourStats(recolourCache);
@@ -4753,10 +4781,14 @@ export function buildStreetView(street, PIXI, opts = {}) {
   root.ladderTiles = 0;
   /** Blurred layers' tiles (bakeBlurredLayer): counts for QA in root.blurStats. */
   const blurState = {
-    PIXI, renderer: opts.renderer, cap: recolourCache.resolutionCap, layers: [], tiles: 0, bytes: 0, peakBytes: 0,
+    PIXI, renderer: opts.renderer, cap: recolourCache.resolutionCap, lite: liteMode,
+    keepBytes: liteMode ? BLUR_TILE_KEEP_BYTES_LITE : BLUR_TILE_KEEP_BYTES,
+    budgetBytes: liteMode ? BLUR_TILE_BUDGET_BYTES_LITE : BLUR_TILE_BUDGET_BYTES,
+    layers: [], tiles: 0, bytes: 0, peakBytes: 0,
     bakes: 0, bakeMs: 0, planMs: 0, evictions: 0, redraws: 0, rebakes: 0, eager: 0, culled: false, dirty: false,
     // A blurred deco's 3x file (blurArtUpgrades), or null when it has none.
     hiresUrl: (url) => {
+      if (liteMode) return null;
       const hires = decoUrl(url, { hires: true, bigTextures: (maxTextureSizeOf(opts.renderer) || 4096) >= 8192 });
       return /@1\.5x\.webp/.test(hires || '') ? hires : null;
     },
@@ -4861,12 +4893,6 @@ export function buildStreetView(street, PIXI, opts = {}) {
   // when the renderer's resolution changes (refreshSharpDecos); a blurred layer keeps the copy
   // its bake was made from.
   const renderer = opts.renderer;
-  // G663 (lite mode, game.js LITE_MEMORY): the renderer resolution a phone/tablet builds this street at
-  // (liteSharp below), or 0 off Lite mode.
-  const liteScale = typeof opts.liteScale === 'function' ? Number(opts.liteScale()) || 0 : 0;
-  // #1000 safe graphics mode & #1960 Lite mode: skip oversized SVG/sharp deco copies and vector clip
-  // tessellation to keep older tablets and low-RAM browsers out of WebKit OOM / driver resets.
-  const safeMode = Boolean(opts.safeMode);
   const bigTextures = () => (maxTextureSizeOf(renderer) || 4096) >= 8192;
   /** The far copies' slack this street affords at the renderer's resolution now (farSharp). */
   let farSlack = FAR_SLACKS[0];
@@ -5097,6 +5123,10 @@ export function buildStreetView(street, PIXI, opts = {}) {
     // Its copies join at the end itself. EXT_END_CLIP: only while the end is on screen. Every other
     // layer and street draws as before (an overhang that covers its end cleanly stays: v0.94 review).
     if (extList.length) {
+      const lw = parallax ? layer.w : W;
+      const extLocal = parallax || /^T_/.test(String(layer.id || ''));
+      const keptExt = extList.filter((deco) => !isStraddlingExtLightDeco(deco, lw, street.bounds?.l, extLocal));
+      if (!keptExt.length) continue;
       const ext = new PIXI.Container();
       ext.sortableChildren = true;
       ext.zIndex = lc.zIndex - 0.5;
@@ -5107,11 +5137,10 @@ export function buildStreetView(street, PIXI, opts = {}) {
       if (parallax) ext.isRenderGroup = true;
       const extColour = colourFilter(PIXI, layer.filters);
       if (extColour) ext.filters = [extColour];
-      for (const deco of extList) placeDeco(deco, ext);
+      for (const deco of keptExt) placeDeco(deco, ext);
       if (!safeMode && blur > 0 && opts.renderer) bakeBlurredLayer(ext, blur, extColour, blurState);
       else if (extColour && opts.renderer) bakeLayerColour(PIXI, opts.renderer, ext, extColour, recolourCache);
       ext.inFront = lc.inFront;
-      const lw = parallax ? layer.w : W;
       const holder = new PIXI.Container();
       holder.label = `street-ext-${layer.id}`;
       holder.zIndex = ext.zIndex;
@@ -5525,6 +5554,9 @@ export function buildStreetView(street, PIXI, opts = {}) {
    * it again on its next pass). Returns the function that frees the tiles baked only for it.
    */
   root.bakeForSnapshot = () => {
+    // #2019: on Lite phones/tablets, skip synchronously baking every offscreen blur tile for the
+    // minimap snapshot (Jal's 7 blurred layers spike mobile VRAM into an immediate GPU crash).
+    if (blurState.lite) return () => {};
     for (const entry of recolourCache.entries.values()) {
       if (entry.texture) continue;
       const user = [...entry.users].find((u) => !u.destroyed);

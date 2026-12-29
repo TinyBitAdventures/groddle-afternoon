@@ -52,7 +52,7 @@ import {
   vectorFrameSvgs,
   vectorOverlaysDisabled,
   vectorTextStats,
-} from './overlay-art.js?v=03d26d11';
+} from './overlay-art.js?v=67a58196';
 
 // G446: the SVG-frame helpers live in overlay-art.js (playSheetOverlay draws its rainbows the same way).
 // G448: an overlay holds its decoded frames only while it plays (holdVectorTexture).

@@ -8,13 +8,13 @@
   "remake": 33,
   "recoveredWayback": 38,
   "mirrored": 1,
-  "downloadsBestFit": 26,
+  "downloadsBestFit": 27,
   "archiveorgSfx": 213,
   "soundsZip": 233,
   "overlayFla": 3,
-  "withFile": 514,
+  "withFile": 515,
   "aliases": 87,
-  "playable": 601,
+  "playable": 602,
   "dead": 3,
   "live": 663
  },
@@ -4686,7 +4686,10 @@
    "sources": [
     "gsjs:inc_data_sounds.js (music_map)"
    ],
-   "url": "http://c2.glitch.bz/sounds/2010-05/1274905292-Future_Swing_30_sec.mp3"
+   "url": "http://c2.glitch.bz/sounds/2010-05/1274905292-Future_Swing_30_sec.mp3",
+   "file": "assets/audio/ambient/Rainbow-Run_1291879159.mp3",
+   "origin": "downloads-best-fit",
+   "fit": "Rainbow Run (music_map FUTURE_SWING_30)"
   },
   "GAME_GO": {
    "category": "remake",

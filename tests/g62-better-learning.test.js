@@ -20,7 +20,7 @@ import { canLearnSkill, createSkillState, grantSkill, startSkillStudy, tickSkill
 import { skillTimeFactor } from '../public/js/imagination-effects.js?v=97efb054';
 import { learnTimeReductions } from '../public/js/imagination.js?v=ae8fe7ed';
 import { emblemUnlockSkillFor, skillRemakeNote, skillTitle, skillTreeEntry, spendEmblemForSkill } from '../public/js/skill-tree.js?v=cb32c95a';
-import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=b82cfbb6';
+import { acceptOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=b1164f30';
 import { createQuestState } from '../public/js/quests.js?v=e2ee7d25';
 import { normalizeStreetJobState, phaseRequirements, workCheck } from '../public/js/street-jobs.js?v=a45bfb57';
 import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';

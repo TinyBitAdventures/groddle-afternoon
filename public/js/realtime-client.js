@@ -282,6 +282,7 @@ export function createRealtimeClient({
   let lastMoveAt = -Infinity;
   let pendingMove = null;
   let closeCode = 0;
+  let lastError = '';
   /** #676: a probe's timer while its ping is out, whether a frame came since, and whether this page has been online. */
   let probeTimer = null;
   let probeHeard = false;
@@ -384,6 +385,7 @@ export function createRealtimeClient({
       t = await ticket();
     } catch (err) {
       if (gen !== generation) return;
+      lastError = err?.status ? `ticket:${err.status}${err.code ? `:${err.code}` : ''}` : `ticket:${err?.name || 'error'}`;
       if (err?.status === 401) return stopFor('signed-out');
       if (err?.status === 503) return stopFor('off');
       if (err?.status === 403 && err?.code === 'groddle_suspended') return stopFor('suspended');
@@ -394,13 +396,15 @@ export function createRealtimeClient({
     let socket;
     try {
       socket = new WS(socketUrl(t?.url || t?.path, baseUri));
-    } catch {
+    } catch (err) {
+      lastError = `ws:${err?.name || 'error'}`;
       return retryLater();
     }
     ws = socket;
     closeCode = 0;
     socket.onopen = () => {
       if (ws !== socket) return;
+      lastError = '';
       lastFrameAt = now();
       socket.send(JSON.stringify({ t: 'auth', ticket: t.ticket }));
     };
@@ -422,6 +426,7 @@ export function createRealtimeClient({
 
   function closed(code, { now: soon = false } = {}) {
     closeCode = code;
+    if (code) lastError = `close:${code}`;
     if (pingTimer != null) cancel?.(pingTimer);
     if (moveTimer != null) cancel?.(moveTimer);
     pingTimer = moveTimer = null;
@@ -727,6 +732,8 @@ export function createRealtimeClient({
     /** How many are on this street counting you (0 when not on one). */
     get here() { return street ? players.size + 1 : 0; },
     get closeCode() { return closeCode; },
+    /** #2029: last ticket/socket failure reason (cleared once a socket opens). */
+    get lastError() { return lastError; },
     /** Failed connects in a row (0 once online). */
     get attempt() { return attempt; },
     /** #676: connecting again after this page was online (the words say "Reconnecting..."). */

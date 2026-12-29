@@ -93,6 +93,22 @@ export function extDecosFor(ext, layerId) {
   return Array.isArray(list) ? list : [];
 }
 
+/**
+ * #2031: semi-transparent atmospheric light/glow decos that sit straddling the sharp `extClip` line
+ * at `x = lw` get sliced vertically into a glowing bar (Chilling Light `light_shafts_blue_bottom`,
+ * plus 126 sibling shafts/pools/spots whose peak alpha is under build.mjs's 128 solid threshold).
+ */
+export const EXT_LIGHT_DECO = /^(?:light_shafts|light_spot|.*_light_pool|.*shaft_light|.*_light_blur)/i;
+
+/** PURE (#2031): true when an extension deco is a soft light/glow overlay sliced by the layer clip at `lw`. */
+export function isStraddlingExtLightDeco(deco, lw, boundsL = 0, localLayer = true) {
+  if (!deco || !EXT_LIGHT_DECO.test(String(deco.sprite || ''))) return false;
+  const w = Math.abs(Number(deco.w) || 0);
+  if (!(w > 0) || !(lw > 0)) return false;
+  const cx = localLayer ? Number(deco.x) || 0 : (Number(deco.x) || 0) - (Number(boundsL) || 0);
+  return cx - w / 2 < lw - 2 && cx + w / 2 > lw;
+}
+
 /** PURE: the fade's span in street x: from the extension's far end less its fade, to its far end. */
 export function extFadeSpan(ext, streetW) {
   const W = Number(streetW) || 0;

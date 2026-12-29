@@ -44,7 +44,7 @@ import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=58af14e1';
-import { OVERLAY_BASE, cellRect, loadOverlayManifest, overlayAlpha, overlayFrameAt, standPlacement, trackOverlay } from '../overlay-art.js?v=03d26d11';
+import { OVERLAY_BASE, cellRect, loadOverlayManifest, overlayAlpha, overlayFrameAt, standPlacement, trackOverlay } from '../overlay-art.js?v=67a58196';
 import {
   AWARD_ITEM,
   AWARD_LINE,

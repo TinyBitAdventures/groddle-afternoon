@@ -19,7 +19,7 @@
  * no:<code>, toy, note), crackerMpShown (others' crackers drawn), crackerMpHelpSent (the owner a click went to).
  */
 
-import { playOverlay } from '../overlays.js?v=f50a9623';
+import { playOverlay } from '../overlays.js?v=3006b6ef';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';

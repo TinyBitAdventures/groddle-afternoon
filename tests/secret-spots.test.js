@@ -44,7 +44,7 @@ import {
 } from '../public/js/secret-spots.js?v=59a37384';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=7630aef5';
-import { SOUND_CATEGORIES } from '../public/js/sound-keys.js?v=c5e48df6';
+import { SOUND_CATEGORIES } from '../public/js/sound-keys.js?v=7389059b';
 import { SYNTH_RECIPES, recipeForKey } from '../public/js/synth-sfx.js?v=9244e180';
 
 const here = dirname(fileURLToPath(import.meta.url));

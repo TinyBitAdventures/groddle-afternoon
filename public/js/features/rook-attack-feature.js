@@ -69,7 +69,7 @@ import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inv
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=2c09f704';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { donationValueFor } from '../shrines.js?v=f96bcd17';
+import { donationValueFor } from '../shrines.js?v=1859e32c';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import {
@@ -115,8 +115,8 @@ import {
 import { shrinePrimeBonus } from '../imagination-effects.js?v=97efb054';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=03d26d11';
-import { OVERLAY_USES, playOverlay, primeMoreOverlayFrames } from '../overlays.js?v=f50a9623';
+import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=67a58196';
+import { OVERLAY_USES, playOverlay, primeMoreOverlayFrames } from '../overlays.js?v=3006b6ef';
 import { touchSources, uploadStats } from '../upload-pump.js?v=93c3c2ff';
 import {
   MP_ROOK,
@@ -140,9 +140,9 @@ import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, giveLove, loveWindow, nextW
 import { createRookWavesView } from '../rook-waves-view.js?v=c3df96a3';
 import { EMOTIONAL_BEAR_ITEM_ID, emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=50d0b3a0';
-import { migrateClassValue } from '../tools.js?v=7a614886';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=2406809c';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=abbc6611';
+import { migrateClassValue } from '../tools.js?v=c4367706';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=d679c3d1';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
@@ -733,7 +733,8 @@ function endRookPreload() {
 
 /** Each tick: preload while an attack is on this street (herald, fight or aftermath), keep it on the GPU, let go after. */
 function stepRookPreload(engine, a, t) {
-  const on = Boolean(a && a.phase !== 'departed');
+  // #2020: on Lite devices, unpin Rook fight sheets once aftermath begins instead of holding them 20 s.
+  const on = Boolean(a && a.phase !== 'departed' && !(engine.liteMemory && a.phase === 'aftermath'));
   if (!on) {
     if (preload) {
       endRookPreload();
@@ -1496,6 +1497,8 @@ function onDefeat(engine, a) {
   if (r && !r.destroyed) departing = { at: now(), ms: 2600, x: r.x, y: r.y, scale: r.scale.x };
   const xp = grant(engine, { xp: defeatXpFor(a) });
   engine.pushActivity({ base: a.damageDealt > 0 ? ROOK_TEXT.defeatHelp(xp) : ROOK_TEXT.defeatWitness(xp), effects: { xp } });
+  // #2020: on Lite devices, release the 14+ pinned Rook fight sheets before rainbow_youdidit (+73 MB) decodes.
+  if (engine.liteMemory) endRookPreload();
   youDidItRainbow(engine);
   engine.playSound('RAINBOW_YOUDIDIT', { volume: 0.7 });
   if (armored()) engine.achievement('essence_of_rookswort:defeated_rook', 1);

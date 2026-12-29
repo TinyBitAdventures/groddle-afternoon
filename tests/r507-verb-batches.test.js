@@ -21,8 +21,8 @@ import {
   recipeTaskLimit,
   setRecipeCatalog,
   verbBatchWornLine,
-} from '../public/js/making.js?v=3c09c9d5';
-import { getToolCondition, createToolConditionState } from '../public/js/tools.js?v=7a614886';
+} from '../public/js/making.js?v=e937d571';
+import { getToolCondition, createToolConditionState } from '../public/js/tools.js?v=c4367706';
 import { makingOutputAchievementCounters } from '../public/js/achievements.js?v=7630aef5';
 
 const root = join(import.meta.dirname, '..');

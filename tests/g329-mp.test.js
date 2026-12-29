@@ -17,7 +17,7 @@ import {
   ensureQuestOfferState,
   pendingQuestOffers,
   routeQuestEvent,
-} from '../public/js/quest-offers.js?v=b82cfbb6';
+} from '../public/js/quest-offers.js?v=b1164f30';
 import {
   MP_FACTS,
   MP_RACE_QUESTS,
@@ -30,8 +30,8 @@ import {
   offerableMultiplayerQuest,
   tradeHoochCount,
 } from '../public/js/quests-mp.js?v=8b71bb8c';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=69ff822a';
-import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=38f433c1';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=0f407b98';
+import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=1c36b0b4';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 

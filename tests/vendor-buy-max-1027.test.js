@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VENDOR_MAX_BUY, vendorBuyMax } from '../public/js/vendor.js?v=e213dbd9';
+import { VENDOR_MAX_BUY, vendorBuyMax } from '../public/js/vendor.js?v=6dc1e562';
 import { roomFor, slotsFilled, stackMaxOf } from '../public/js/pack-slots.js?v=72edcf38';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=7bba40c0';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=070acc9b';
 import { priceText } from '../public/js/price.js?v=35cd2331';
 
 const game = readFileSync(join(import.meta.dirname, '..', 'public/game.js'), 'utf8');

@@ -16,7 +16,7 @@ import {
   vectorDensity,
   vectorFitsWindowBudget,
   vectorOverlaysDisabled,
-} from '../public/js/overlay-art.js?v=03d26d11';
+} from '../public/js/overlay-art.js?v=67a58196';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const more = JSON.parse(readFileSync(join(root, 'public/assets/sprites/overlays/overlays-more.json'), 'utf8'));

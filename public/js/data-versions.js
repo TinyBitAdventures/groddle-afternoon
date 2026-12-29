@@ -116,7 +116,7 @@
       "assets/content/quoin-spots.json": "69c228f1",
       "assets/content/recipes.json": "7e93168c",
       "assets/content/signpost-graph.json": "15bd1f16",
-      "assets/content/sound-keys.json": "fdcdf75d",
+      "assets/content/sound-keys.json": "98ac0fd9",
       "assets/content/street-arrivals.json": "cffa31c3",
       "assets/content/street-ecology.json": "3cb4b4c1",
       "assets/content/style-profiles.json": "51807ec2",

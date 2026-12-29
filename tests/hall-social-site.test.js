@@ -271,7 +271,8 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
 
   it('a decorator stocks a free box and it is theirs: only they add more, price, take back and collect', () => {
     assert.equal(r.stockMember.body.status, 'settled');
-    assert.equal(r.stockTool.body.why, 'tool');
+    // #2015: brand-new wear tools (pick) are allowed in shop boxes (box 1 belongs to CY -> 'theirs'; cabinet still refuses tools below).
+    assert.equal(r.stockTool.body.why, 'theirs');
     assert.equal(r.stockFurniture.body.why, 'cant');
     assert.equal(r.stockEmblem.body.why, 'no_sale', 'GSJS sells no no_vendor class (inc_stores.js:497)');
     assert.equal(r.stockShort.body.why, 'short');

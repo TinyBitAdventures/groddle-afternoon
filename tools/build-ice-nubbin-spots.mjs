@@ -23,8 +23,9 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { iceMaskSprites, iceNubbinReach, iceNubbinWallSpots } from '../public/js/ice-nubbin-walls.js?v=3501888a';
-import { DECO_TWINS } from '../public/js/street-render.js?v=9c80e437';
-import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=1497b6aa';
+import { DECO_TWINS, SIGN_ARM_H, SIGN_POST_H, SIGN_SCALE } from '../public/js/street-render.js?v=e0ad104a';
+import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=6b40e065';
+import { worldToScreen } from '../public/js/street-model.js?v=4ded635c';
 import { fixedPictureBoxes } from './build-barnacle-wall-spots.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,9 +87,44 @@ export function measureMasks() {
  * feeds) and the front art boxes (the rule reads the street-sized front art by its masks; a sliding
  * foreground moves over a wall as the camera does, as it did over Glitch's nubbins).
  */
+/**
+ * #2032: rendered signpost arm bounding boxes in screen px. streetReservedSpots only reserves the
+ * 100px signpost post, letting rule-generated Ice Nubbins sit directly over signpost arms (e.g.
+ * "Icicle Dangles" on Chilling Light + 7 sibling spots across Drifa).
+ */
+export function signpostArmBoxes(street) {
+  const out = [];
+  const bounds = street?.bounds;
+  const toScreen = (x, y) => (bounds ? worldToScreen(street, x, y) : { x, y });
+  const postH = SIGN_POST_H;
+  const armHalfH = (SIGN_ARM_H / 2) * SIGN_SCALE;
+  for (let si = 0; si < (street?.signposts || []).length; si++) {
+    const signpost = street.signposts[si];
+    if (!signpost || signpost.quarter || !Number.isFinite(signpost.x) || !Number.isFinite(signpost.y)) continue;
+    const pt = toScreen(signpost.x, signpost.y);
+    const connects = (signpost.connects || []).filter((c) => c && (c.label || c.tsid)).slice(0, 9);
+    connects.forEach((conn, i) => {
+      const leftSide = Boolean(i % 2);
+      const label = String(conn.label || conn.tsid || 'Somewhere');
+      // 14px bold Nunito + 16px arm padding + key cap room, scaled by SIGN_SCALE (0.8).
+      const armW = Math.max(84, Math.ceil(label.length * 9.5 + 20)) * SIGN_SCALE;
+      const tiltDrop = Math.ceil(Math.sin((5.5 * Math.PI) / 180) * armW);
+      const cy = pt.y + (-postH + i * 28 + 32) * SIGN_SCALE;
+      const anchorX = pt.x + (leftSide ? -2 : 2) * SIGN_SCALE;
+      const l = leftSide ? anchorX - armW : anchorX;
+      const r = leftSide ? anchorX : anchorX + armW;
+      const t = cy - armHalfH - tiltDrop;
+      const b = cy + armHalfH + tiltDrop;
+      out.push({ x: (l + r) / 2, y: b, key: `signpost-arm:${si}:${i}`, block: { l, r, t, b } });
+    });
+  }
+  return out;
+}
+
 export function nubbinReserved(tsid, street) {
   return [
     ...streetReservedSpots(street).filter((r) => !r.pen && !r.front && !String(r.key || '').startsWith('node:ice_knob:')),
+    ...signpostArmBoxes(street),
     ...fixedPictureBoxes(populationForStreet(tsid, ecologyForStreet(tsid))),
   ];
 }

@@ -26,7 +26,7 @@ import {
   releaseFailedQuest,
   releaseStuckFailedQuests,
   acceptOffer,
-} from '../public/js/quest-offers.js?v=b82cfbb6';
+} from '../public/js/quest-offers.js?v=b1164f30';
 import { listQuestLog } from '../public/js/quests.js?v=e2ee7d25';
 
 const root = join(import.meta.dirname, '..');

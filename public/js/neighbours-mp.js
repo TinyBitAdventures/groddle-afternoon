@@ -24,18 +24,18 @@
  * Solo never loads any of this: solo's neighbours are js/neighbours.js.
  */
 
-import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=77cc715d';
+import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=78856ba5';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=c3a1013e';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=3548e83a';
-import { normalizeVisitIcons } from './giant-icons.js?v=20c40597';
-import { GIFT_WRAPPED } from './gifts.js?v=7d63abfd';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=2f80dd9e';
-import { housePlace, isHousePlace } from './home-floors.js?v=c5873bae';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=e6554f41';
+import { normalizeVisitIcons } from './giant-icons.js?v=c5a2fa0e';
+import { GIFT_WRAPPED } from './gifts.js?v=81b61a24';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=eb0ab354';
+import { housePlace, isHousePlace } from './home-floors.js?v=fb99d84c';
 import { placeName, readPlaceName, readRoomVisit, readRoomYard, roomStreet, roomVisitScene } from './home-rooms.js?v=f1178dbc';
 import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, placeOf } from './home-kinds.js?v=42b72604';
 import { blockOf, lotHouseOf } from './quarter.js?v=ac898876';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
-import { cleanCopyTag } from './tools.js?v=7a614886';
+import { cleanCopyTag } from './tools.js?v=c4367706';
 import { cleanHome, homeKind, homeNoun, keyPlace } from './home-keys.js?v=1419f064';
 
 export { keyPlace };
@@ -202,6 +202,9 @@ export const HOME_PLANTER_HOLD_LINE = 'Another player planted those seeds, give 
  */
 export function homePlotHeld(plot, me, owner, now = Date.now()) {
   if (plot?.state !== 'crop') return false;
+  // #2010 (Austin 2026-12-28 Option A): the home-street owner is exempt from the 60 s planter hold
+  // on their own street's gardens; other visitors still wait for the planter's minute.
+  if (Number(me) > 0 && Number(me) === Number(owner)) return false;
   const ripe = Number(plot.ripeAt) || 0;
   if (ripe <= 0) return false;
   const planter = Number(plot.planter) > 0 ? Number(plot.planter) : Number(owner) || 0;

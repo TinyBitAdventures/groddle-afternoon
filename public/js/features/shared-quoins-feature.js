@@ -149,7 +149,8 @@ function applySync(engine) {
     for (const q of naturalQuoins(engine)) q.visible = true;
     return;
   }
-  for (const q of naturalQuoins(engine)) engine.takeQuoin(q);
+  if (typeof engine.clearNaturalQuoins === 'function') engine.clearNaturalQuoins();
+  else for (const q of naturalQuoins(engine)) engine.takeQuoin(q);
   // Only the spots this street has here (a feature may give it fewer).
   const count = streetQuoinCount(engine, spots.size);
   for (const spot of spots.values()) {
@@ -394,6 +395,7 @@ export const sharedQuoinsFeature = {
   /** game.js tickQuoinRespawns: the server brings this street's quoins back. */
   quoinsShared(engine) {
     if (!multiplayer(engine) || !client) return null;
+    if (!LOCAL_STATES.has(client.state) && sharedStreet(engine) && !entered) return true;
     const m = currentMode(engine);
     return m === 'shared' || m === 'pending' ? true : null;
   },
