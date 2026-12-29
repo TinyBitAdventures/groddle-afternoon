@@ -32,6 +32,12 @@ describe('the Clothes tab', { skip: skipWithoutSite }, () => {
     assert.equal(wroteSince(lines, { at: '3' }), true);
     assert.equal(wroteSince(lines, { at: '5' }), false);
   });
+  it('says what a player already has: the newest of each name', async () => {
+    const { heldOf } = await import(pathToFileURL(join(SITE_DIR, 'explainer/clothes.js')));
+    const piece = (name, at) => ({ ...line('piece', at), name });
+    assert.deepEqual(heldOf([line('ask', '0'), piece('Wrap', '1'), piece('Gown', '2'), piece('Wrap', '3')]).map((v) => [v.name, v.n]), [['Wrap', 3], ['Gown', 2]]);
+    assert.deepEqual(heldOf([line('ask', '0')]), []);
+  });
   it('knows where a request stands', { skip: phpSkip() }, () => {
     const code = `namespace Groddle\\Minn; $s = file_get_contents('${join(SITE_DIR, 'src/AdminClothes.php')}'); preg_match('/public static function stage\\(.*?\\n    \\}\\n/s', $s, $m); eval('namespace Groddle\\Minn; class T { ' . $m[0] . ' }');
       echo json_encode([T::stage('waiting', []), T::stage('waiting', ['send', 'new']), T::stage('ready', []), T::stage('ready', ['change', 'send']), T::stage('waiting', ['send']), T::stage('kept', []), T::stage('declined', [])]);`;
