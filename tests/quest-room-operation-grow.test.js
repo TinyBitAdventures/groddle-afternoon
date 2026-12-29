@@ -32,33 +32,25 @@ describe('Operation: Grow source facts', () => {
 });
 
 describe('Operation: Grow puzzle', () => {
-  it('tends a patch and its two neighbours', () => {
-    assert.deepEqual(mod.tend(mod.startState(), 0), [true, true, false, false, false, false, false]);
-    assert.deepEqual(mod.tend(mod.startState(), 3), [false, false, true, true, true, false, false]);
-    assert.deepEqual(mod.tend(mod.tend(mod.startState(), 5), 5), mod.startState());
+  it('tends a stalk through Short (0) -> Medium (1) -> Tall (2) -> Short (0)', () => {
+    assert.deepEqual(mod.startState(), [0, 2, 0, 0]);
+    assert.deepEqual(mod.tend(mod.startState(), 0), [1, 2, 0, 0]);
+    assert.deepEqual(mod.tend(mod.startState(), 1), [0, 0, 0, 0]);
+    assert.deepEqual(mod.tend(mod.tend(mod.tend(mod.startState(), 3), 3), 3), mod.startState());
   });
 
-  it("starts all gloom and Mab's three patches are the one shortest answer", () => {
+  it('starts in gloom [0,2,0,0] and HINT_PATCHES reaches the carved diagram [2,1,1,2]', () => {
     const s0 = mod.startState();
+    assert.equal(mod.PATCHES, 4);
+    assert.deepEqual([...mod.STALK_KINDS], ['blue', 'blue', 'blue', 'green']);
     assert.equal(mod.solved(s0), false);
     assert.equal(mod.bloomFraction(s0), 0);
     assert.deepEqual(mod.fewestTends(s0), [...mod.HINT_PATCHES]);
     let s = s0;
     for (const i of mod.HINT_PATCHES) s = mod.tend(s, i);
+    assert.deepEqual(s, [...mod.TARGET_HEIGHTS]);
     assert.ok(mod.solved(s));
-    // Order does not matter.
-    s = s0;
-    for (const i of [...mod.HINT_PATCHES].reverse()) s = mod.tend(s, i);
-    assert.ok(mod.solved(s));
-    // Exactly one press set of the 128 solves it.
-    let answers = 0;
-    for (let m = 0; m < 128; m++) {
-      let t = s0;
-      for (let i = 0; i < 7; i++) if (m & (1 << i)) t = mod.tend(t, i);
-      if (mod.solved(t)) answers += 1;
-    }
-    assert.equal(answers, 1);
-    assert.match(mod.HINT_TEXT, /first.*middle.*last/);
+    assert.match(mod.HINT_TEXT, /Tall.*Medium.*Medium.*Tall/);
   });
 });
 
@@ -81,10 +73,12 @@ describe('Operation: Grow geometry (G109: two tiers from the Snaps)', () => {
     assert.ok(wall.yTop < F.FLOOR && F.FLOOR - wall.yTop <= 48, 'ladder top just over the field');
     assert.equal(wall.yBot, F.TUNNEL);
     assert.ok(wall.x > mod.TUNNEL_X1 + 30 && wall.x < mod.SPAWN.x, 'ladder inside the tunnel, left of the start');
-    // The tunnel's end walls block only the tunnel tier.
-    const walls = mod.growBarriers();
-    assert.deepEqual(walls.map((w) => w.x), [mod.TUNNEL_X1, mod.TUNNEL_X2]);
-    for (const w of walls) assert.ok(w.y === F.CEILING && w.y + w.h === F.TUNNEL && w.y > F.FLOOR);
+    // Tunnel end walls plus the blocking trunk pillar beneath stalk 4 while unsolved (gone once solved).
+    const unsolvedWalls = mod.growBarriers(false);
+    assert.deepEqual(unsolvedWalls.map((w) => w.id), ['og_tunnel_l', 'og_tunnel_r', 'og_pillar']);
+    const solvedWalls = mod.growBarriers(true);
+    assert.deepEqual(solvedWalls.map((w) => w.x), [mod.TUNNEL_X1, mod.TUNNEL_X2]);
+    for (const w of unsolvedWalls) assert.ok(w.y === F.CEILING && w.y + w.h === F.TUNNEL && w.y > F.FLOOR);
   });
 
   it('puts the patches on the field, Mab\'s sign by the big hut and the way out in the tunnel', () => {

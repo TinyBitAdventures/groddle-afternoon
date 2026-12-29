@@ -264,6 +264,8 @@ function walkSkyDecos(w) {
     const s = 0.9 + rnd(i + 5) * 0.7;
     out.push(deco(sprite, 150 + i * (w / 9) + rnd(i + 1) * 200, 230 + rnd(i + 11) * 240, sw * s, sh * s, i, i % 3 ? {} : { flip: true }));
   }
+  // W266: Pale luminous moon/orb right of the basalt rock arch (Winter Walk_mackenzie.png).
+  out.push(deco('k03_background_snowhill_01', w * 0.74, 290, 96, 96, 20, { id: 'walk_moon' }));
   return out;
 }
 
@@ -420,7 +422,13 @@ function walkCurlDecos(z0) {
 function walkMiddleDecos() {
   const out = [];
   let z = 10;
-  // Trees first (behind everything else on the walk line).
+  // W266: Massive pale snowy basalt rock arch legs framing WINTER_WALK_OVERHANG (Winter Walk_mackenzie.png).
+  // Placed behind the bare trees using pale Alakol basalt cliffs so they match the overhang and frame an open arch.
+  out.push(deco('snow_cliffface_01a_al1', 940, WF + 16, 460, 560, z++, { id: 'walk_arch_leg_l' }));
+  out.push(deco('snow_cliffface_01b_al1', 1050, WF + 16, 360, 320, z++, { id: 'walk_arch_cap_l' }));
+  out.push(deco('snow_cliffface_01a_al1', 2360, WF + 16, 460, 560, z++, { id: 'walk_arch_leg_r', flip: true }));
+  out.push(deco('snow_cliffface_01b_al1', 2250, WF + 16, 360, 320, z++, { id: 'walk_arch_cap_r', flip: true }));
+  // Trees next (in front of the distant arch legs, behind the walk line scrub and icicles).
   for (const [sprite, x, s, flip] of WINTER_WALK_TREES) {
     const [sw, sh] = TREE_DIMS[sprite];
     out.push(deco(sprite, x, WF + 12, sw * s, sh * s, z++, flip ? { flip: true } : {}));
@@ -631,7 +639,8 @@ export const WINTER_HAVEN_GROUND_BREAKS = Object.freeze([-1300, -1000, -650, -30
 /** A rubble step up to the boardwalk at its left end. */
 export const WINTER_HAVEN_STEP = Object.freeze({ x1: -980, x2: -840, y: -160 });
 export const WINTER_HAVEN_BOARDWALK_Y = -250;
-export const WINTER_HAVEN_BOARDWALK_BREAKS = Object.freeze([-900, -500, -100, 300, 700, 1100, 1300]);
+/** W266: Continuous boardwalk spanning the entire cavern width (Winter Haven_mackenzie.png). */
+export const WINTER_HAVEN_BOARDWALK_BREAKS = Object.freeze([-1300, -900, -500, -100, 300, 700, 1100, 1300]);
 /** Drum clusters stand this tall on the boardwalk (8417913246). */
 export const WINTER_HAVEN_DRUM_H = 34;
 /**
@@ -676,7 +685,7 @@ function havenWallDecos(w, h) {
   return out;
 }
 
-/** Icicles hanging from the top, and dark cave corners. */
+/** Icicles hanging from the top, snow-rimmed ceiling exhaust pipes, and dark cave corners (Winter Haven_mackenzie.png). */
 function havenCeilingDecos(w) {
   const out = [];
   let z = 0;
@@ -684,6 +693,14 @@ function havenCeilingDecos(w) {
     const s = 0.22 + rnd(i + 211) * 0.3;
     out.push(deco('icicle_1a_al1', x, 842 * s - 20, 318 * s, 842 * s, z++, i % 2 ? { flip: true } : {}));
   }
+  // W266: Two dark vertical ceiling exhaust pipes with snow caps between the icicles (Winter Haven_mackenzie.png).
+  for (const [idx, px] of [Math.round(w * 0.44), Math.round(w * 0.59)].entries()) {
+    out.push(deco('ground_rootpipe2', px, 290, 96, 320, z++, { id: `haven_ceil_pipe_${idx + 1}` }));
+    out.push(deco('snow_cap_01b_al1', px, 118, 138, 96, z++, { id: `haven_ceil_snow_${idx + 1}` }));
+  }
+  // Dark basalt cave ceiling overhangs framing top-left and top-right corners.
+  out.push(deco('cliffside_1c_al1', 260, 210, 560, 340, z++, { id: 'haven_corner_l', r: 180 }));
+  out.push(deco('cliffside_1c_al1', w - 260, 210, 560, 340, z++, { id: 'haven_corner_r', r: 180, flip: true }));
   return out;
 }
 
@@ -716,8 +733,8 @@ function havenTreeDecos() {
 function havenMiddleDecos() {
   const out = [];
   let z = 10;
-  // Trestle posts from the rubble up to the boardwalk.
-  for (let x = -880; x <= 1280; x += 200) out.push(deco('wood_cover_middleplus', x, HG + 6, 60, HG + 6 - HW - 10, z++));
+  // Trestle posts from the rubble up to the continuous boardwalk.
+  for (let x = -1240; x <= 1280; x += 200) out.push(deco('wood_cover_middleplus', x, HG + 6, 60, HG + 6 - HW - 10, z++));
   // The rubble step at the boardwalk's left end.
   const S = WINTER_HAVEN_STEP;
   out.push(deco('rock_rubble_01a_al1', (S.x1 + S.x2) / 2, HG + 8, 230, HG + 8 - S.y + 14, z++, { id: 'haven_step' }));
@@ -760,7 +777,7 @@ function havenBoardDecos() {
   let z = 0;
   const ox = -HB.l;
   const oy = -HB.t;
-  for (let x = -940; x < 1320; x += 190) out.push(deco('wood_platform', x + ox, HW + 44 + oy, 230, 72, z++, (x / 190) % 2 ? { flip: true } : {}));
+  for (let x = -1320; x < 1320; x += 190) out.push(deco('wood_platform', x + ox, HW + 44 + oy, 230, 72, z++, (x / 190) % 2 ? { flip: true } : {}));
   // The landing at the top right: planks with snow on them.
   for (let x = WINTER_HAVEN_LANDING.x1 + 20; x < WINTER_HAVEN_LANDING.x2; x += 110) out.push(deco('wood_platform', x + ox, WINTER_HAVEN_LANDING.y + 40 + oy, 150, 60, z++));
   out.push(deco('snow_cap_01d_al1', (WINTER_HAVEN_LANDING.x1 + WINTER_HAVEN_LANDING.x2) / 2 + ox, WINTER_HAVEN_LANDING.y + 14 + oy, 270, 46, z++));

@@ -1,0 +1,85 @@
+// W266 (Call #7): Quest Room Overhaul Wave 1 — Color Unblocking 14x11 felt grid, Operation Grow 4-stalk tunnel puzzle,
+// Esquibeth Eastern & Western Grotto underwater lower half, and Winter Haven/Winter Walk panorama parity.
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import * as cu from '../public/js/quest-rooms/color-unblocking.js';
+import * as og from '../public/js/quest-rooms/operation-grow.js';
+import * as esq from '../public/js/quest-rooms/esquibeth.js';
+import * as ww from '../public/js/winter-walk-streets.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+describe('W266 Wave 1: Color Unblocking 14x11 felt grid', () => {
+  it('transcribes the authentic 14x11 grid with top-left spawn and bottom-right exit alcove', () => {
+    assert.equal(cu.GRID_COLS, 14);
+    assert.equal(cu.GRID_ROWS, 11);
+    assert.equal(cu.COLOR_GRID.length, 11);
+    for (const row of cu.COLOR_GRID) assert.equal(row.length, 14);
+    // Top-left spawn pocket open, bottom-right door alcove open.
+    assert.equal(cu.COLOR_GRID[0].slice(0, 3), '...');
+    assert.equal(cu.COLOR_GRID[10].slice(12), '..');
+  });
+
+  it('pops connected colored groups while keeping solid charcoal walls intact', () => {
+    const g0 = cu.initialGrid();
+    const before = cu.remainingClearable(g0);
+    // Solid charcoal K cannot be popped.
+    const kRes = cu.clearGroup(g0, 2, 0);
+    assert.equal(kRes.cleared.length, 0);
+    // Connected red cluster at (0, 4..6) pops together.
+    const rRes = cu.clearGroup(g0, 0, 4);
+    assert.ok(rRes.cleared.length >= 3, `popped ${rRes.cleared.length} red cells`);
+    assert.equal(rRes.color, 'red');
+    assert.equal(cu.remainingClearable(rRes.grid), before - rRes.cleared.length);
+  });
+});
+
+describe('W266 Wave 1: Operation Grow 4-stalk tunnel puzzle', () => {
+  it('matches Operation Grow BEFORE/AFTER snaps: 3 blue + 1 green stalk, carved diagram [2,1,1,2], retractable pillar', () => {
+    assert.equal(og.PATCHES, 4);
+    assert.deepEqual([...og.STALK_KINDS], ['blue', 'blue', 'blue', 'green']);
+    assert.deepEqual([...og.START_HEIGHTS], [0, 2, 0, 0]);
+    assert.deepEqual([...og.TARGET_HEIGHTS], [2, 1, 1, 2]);
+    assert.ok(og.growBarriers(false).some((b) => b.id === 'og_pillar'));
+    assert.ok(!og.growBarriers(true).some((b) => b.id === 'og_pillar'));
+    const sceneSrc = readFileSync(join(root, 'public/js/operation-grow-scene.js'), 'utf8');
+    assert.match(sceneSrc, /drawCarved/);
+    assert.match(sceneSrc, /root\.pillar = pillar/);
+  });
+});
+
+describe('W266 Wave 1: Esquibeth underwater Eastern & Western Grottos', () => {
+  it('sets underwater surface on waterfall_01 & waterfall_02 with buoyant swim physics below waterline', () => {
+    const east = esq.stageLayout('waterfall_01');
+    const west = esq.stageLayout('waterfall_02');
+    const climb = esq.stageLayout('waterfall_03');
+    assert.equal(east.waterY, esq.WATER_SURFACE_Y);
+    assert.equal(west.waterY, esq.WATER_SURFACE_Y);
+    assert.equal(climb.waterY, undefined);
+    // Above water: default physics (null); below water: buoyant low-gravity swim physics.
+    const dry = esq.room.physics({ data: { layout: east }, player: { y: east.waterY - 50 } });
+    const wet = esq.room.physics({ data: { layout: east }, player: { y: east.waterY + 80 } });
+    assert.equal(dry, null);
+    assert.ok(wet && wet.gravity < 0.5 && wet.jump > 1);
+  });
+});
+
+describe('W266 Wave 1: Winter Walk basalt arch & Winter Haven ceiling pipes + continuous boardwalk', () => {
+  it('builds basalt rock arch legs + moon on Winter Walk and ceiling pipes + full-width boardwalk on Winter Haven', () => {
+    const walk = ww.winterWalkStreet();
+    const mid = walk.layers.find((l) => l.id === 'middleground').decos;
+    assert.ok(mid.some((d) => d.id === 'walk_arch_leg_l'));
+    assert.ok(mid.some((d) => d.id === 'walk_arch_leg_r'));
+    assert.ok(walk.layers.find((l) => l.id === 'T_ww_sky').decos.some((d) => d.id === 'walk_moon'));
+
+    const haven = ww.winterHavenStreet();
+    assert.equal(ww.WINTER_HAVEN_BOARDWALK_BREAKS[0], -1300);
+    const ceil = haven.layers.find((l) => l.id === 'T_wh_icicles').decos;
+    assert.ok(ceil.some((d) => d.id === 'haven_ceil_pipe_1'));
+    assert.ok(ceil.some((d) => d.id === 'haven_ceil_pipe_2'));
+  });
+});

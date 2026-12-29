@@ -211,8 +211,9 @@ export function buildGrowBackground(PIXI, kit, geo) {
   const beam = kit.deco(PIXI, 'light_shafts_blue', EXIT.x, TUNNEL + 10, { scale: 0.18, alpha: 0.12 });
   tunnel.addChild(beam);
   root.exitBeam = beam;
-  // One pot under each patch, hung from the ceiling.
-  root.pots = PATCH_XS.map((x, i) => {
+  // One hanging teal pot under each of the 3 blue stalks (snaps: 3 blue stalks have pots; 4th green stalk stands over the blocking trunk pillar).
+  const potXs = PATCH_XS.slice(0, 3);
+  root.pots = potXs.map((x, i) => {
     const c = new PIXI.Container();
     c.x = x;
     c.y = CEILING - 6;
@@ -220,22 +221,61 @@ export function buildGrowBackground(PIXI, kit, geo) {
     const pot = growArt(PIXI, 'pot_teal', 0, 0, { sy: -1 });
     const glow = growArt(PIXI, 'magic_mushroom_light_blue', 0, 32, { ay: 0.5, scale: 1.1 });
     glow.blendMode = 'add';
-    glow.alpha = 0;
+    glow.alpha = 0.4;
     c.addChild(pot, glow);
     tunnel.addChild(c);
-    const dark = C.potDark;
     return {
       sprite: c,
       setBloom(k, t = 0) {
-        const mix = (a, b) => Math.round(a + (b - a) * k);
-        const r = mix((dark >> 16) & 255, 255);
-        const gg = mix((dark >> 8) & 255, 255);
-        const b = mix(dark & 255, 255);
-        pot.tint = (r << 16) | (gg << 8) | b;
-        glow.alpha = k * (0.35 + 0.15 * Math.sin(t * 1.7 + i));
+        pot.tint = 0xffffff;
+        glow.alpha = 0.28 + k * (0.35 + 0.15 * Math.sin(t * 1.7 + i));
       },
     };
   });
+  // W266: Solid wooden trunk pillar beneath the 4th (green) stalk blocking the tunnel to EXIT until solved (Operation Grow BEFORE vs AFTER_mackenzie.png).
+  const pillarX = PATCH_XS[3] ?? (TUNNEL_X2 - 420);
+  const pillar = new PIXI.Container();
+  pillar.x = pillarX;
+  pillar.y = CEILING - 4;
+  const pBody = new PIXI.Graphics();
+  const pH = TUNNEL - CEILING + 20;
+  pBody.rect(-58, 0, 116, pH).fill(0x282522);
+  pBody.rect(-46, 0, 14, pH).fill(0x36322d);
+  pBody.rect(-12, 0, 18, pH).fill(0x322e2a);
+  pBody.rect(24, 0, 16, pH).fill(0x36322d);
+  pBody.rect(-58, 0, 8, pH).fill({ color: 0x000000, alpha: 0.45 });
+  pBody.rect(50, 0, 8, pH).fill({ color: 0x000000, alpha: 0.45 });
+  pillar.addChild(pBody);
+  tunnel.addChild(pillar);
+  root.pillar = pillar;
+
+  // W266: Carved 4-stalk height diagram etched into the lower-left underground earth wall
+  // (Operation Grow BEFORE_mackenzie.png: [tall-right, medium, medium, tall-left]).
+  const diagram = new PIXI.Container();
+  diagram.x = Math.max(40, TUNNEL_X1 - 115);
+  diagram.y = TUNNEL - 24;
+  const drawCarved = (ox, height, tilt) => {
+    const dg = new PIXI.Graphics();
+    const hPx = height === 2 ? 96 : 54;
+    const tipX = tilt * 16;
+    dg.moveTo(ox, 0).quadraticCurveTo(ox + tipX * 0.4, -hPx * 0.55, ox + tipX, -hPx)
+      .stroke({ width: 3, color: 0xb5b3ac, alpha: 0.72 });
+    const steps = height === 2 ? 6 : 4;
+    for (let s = 1; s <= steps; s++) {
+      const f = s / (steps + 0.5);
+      const bx = ox + tipX * f * f;
+      const by = -hPx * f;
+      dg.circle(bx - 7, by, 2.4).fill({ color: 0xd0cec6, alpha: 0.78 });
+      dg.circle(bx + 7, by, 2.4).fill({ color: 0xd0cec6, alpha: 0.78 });
+    }
+    dg.circle(ox + tipX, -hPx - 4, 2.8).fill({ color: 0xd0cec6, alpha: 0.85 });
+    diagram.addChild(dg);
+  };
+  drawCarved(-46, 2, 1);
+  drawCarved(-16, 1, 0);
+  drawCarved(16, 1, 0);
+  drawCarved(46, 2, -1);
+  field.addChild(diagram);
   // The way down: a hole through the slab with the Firebog ladder in it.
   const shaft = new PIXI.Graphics();
   shaft.roundRect(LADDER.x - 46, FLOOR + 4, 92, CEILING - FLOOR + 10, 10).fill(0x121212);
@@ -271,35 +311,46 @@ export function buildGrowBackground(PIXI, kit, geo) {
 }
 
 /**
- * One patch's stalk: the gravel ring, the green (gloom) and blue (bloom) plants1, and a cyan glow
- * on each orb. setBloom(k) cross-fades 0..1; glow(t) breathes the lit orbs.
+ * One patch's stalk: the gravel ring, blue (stalks 0-2) or green (stalk 3) plants1, and glowing orbs.
+ * setHeight(level 0..2, t) smoothly scales short/medium/tall and applies the slight outward lean
+ * on tall outer stalks (Operation Grow BEFORE/AFTER_mackenzie.png).
  */
-export function makeStalk(PIXI, kit, i) {
+export function makeStalk(PIXI, kit, i, { kind = i === 3 ? 'green' : 'blue' } = {}) {
   const c = new PIXI.Container();
-  const h = 0.76 + ((i * 37) % 5) * 0.02;
+  const baseH = 0.78;
   const bed = new PIXI.Graphics();
   bed.ellipse(0, 3, 46, 9).fill({ color: 0x4c4c4a, alpha: 0.9 });
   bed.ellipse(0, 1, 36, 6).fill({ color: 0x6f6f6c, alpha: 0.8 });
   c.addChild(bed);
   c.addChild(kit.deco(PIXI, 'gravel_1', 0, 9, { scale: 0.18 }));
-  const green = growArt(PIXI, 'plants1', 0, 0, { scale: h, sx: STALK_STRETCH_X });
-  const blue = growArt(PIXI, 'plants1_blue', 0, 0, { scale: h, sx: STALK_STRETCH_X });
-  blue.alpha = 0;
-  c.addChild(green, blue);
+  const stemWrap = new PIXI.Container();
+  const green = growArt(PIXI, 'plants1', 0, 0, { scale: baseH, sx: STALK_STRETCH_X });
+  const blue = growArt(PIXI, 'plants1_blue', 0, 0, { scale: baseH, sx: STALK_STRETCH_X });
+  const isBlue = kind === 'blue';
+  green.alpha = isBlue ? 0 : 1;
+  blue.alpha = isBlue ? 1 : 0;
+  stemWrap.addChild(green, blue);
   const glows = [];
   for (const [dx, dy] of STALK_ORBS) {
-    const o = growArt(PIXI, 'magic_mushroom_light_blue', dx * h * STALK_STRETCH_X, dy * h, { ay: 0.5, scale: 0.36 });
+    const o = growArt(PIXI, 'magic_mushroom_light_blue', dx * baseH * STALK_STRETCH_X, dy * baseH, { ay: 0.5, scale: 0.36 });
     o.blendMode = 'add';
-    o.alpha = 0;
-    c.addChild(o);
+    if (!isBlue) o.tint = 0x7dffb2;
+    o.alpha = 0.45;
+    stemWrap.addChild(o);
     glows.push(o);
   }
+  c.addChild(stemWrap);
   return {
     container: c,
+    setHeight(level = 0, t = 0) {
+      const sy = level <= 1 ? 0.58 + level * 0.28 : 0.86 + (level - 1) * 0.4;
+      stemWrap.scale.set(1, sy);
+      const lean = Math.max(0, level - 1) * (i === 0 ? 0.14 : i === 3 ? -0.14 : 0);
+      stemWrap.rotation = lean;
+      glows.forEach((o, j) => { o.alpha = (0.45 + 0.12 * level) * (0.65 + 0.25 * Math.sin(t * 2 + i + j * 0.7)); });
+    },
     setBloom(k, t = 0) {
-      blue.alpha = k;
-      green.alpha = 1 - k * 0.999;
-      glows.forEach((o, j) => { o.alpha = k * (0.6 + 0.3 * Math.sin(t * 2 + i + j * 0.7)); });
+      this.setHeight(k * 2, t);
     },
   };
 }

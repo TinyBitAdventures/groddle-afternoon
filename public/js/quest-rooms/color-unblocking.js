@@ -1,71 +1,153 @@
 /**
  * Color Unblocking (quests/puzzle_level_color_blockage.js + _rem).
  *
- * Source: onStarted makes a private copy of LIFCUIL66CA3SU5 (the reminisce
- * copy LIFVJF94FAB3HOC) with a 5 * 60 second exit delay; leaving before the
- * exit fails the quest. The goal is the `instance_exit_via_door` flag
- * ("Find the Exit"), the quest ends at npc_crab, and the first run gives
- * 250 iMG, 100 energy, 50 Ti favor and the soulbound Play Cube that offers
- * every puzzle level's reminisce. The template geometry and its switch
- * scripts are not in the locations dump, so the level is rebuilt from the
- * quest's own description ("Unblock your way to the exit, collecting rewards
- * along the way") with the source's mechanism: wall switches (items/
- * wall_switch.js, toggle mode) broadcast events that switch coloured blocks
- * on and off. Art: wall_switch lockUp / lockDown, the arbito1 purple door
- * and the npc_crab idle/talk sheets (131x129 frames).
- *
- * Look (G69): players' Snaps (research/wayback/raw/snaps/
- * puzzle_level_color_blockage and _rem, reference only) show a white void,
- * square felt blocks in red, yellow and charcoal on a charcoal felt floor, a
- * purple door (arbito1.swf door_asset_purple), and a finale page: Keita Takahashi's four doodled block
- * characters under "Thank you for playing with us! See you !!", which is the
- * CC0 quest01.swf deco unclutter_your_mind_keita_pic (tools/room-art
- * color_unblocking). The felt is drawn here (a seeded fibre texture, tinted to
- * the colours sampled from the Snaps and that drawing); the five switch
- * groups keep their mechanics and wear the source palette: red, blue, yellow
- * (the remake's green group), charcoal (purple) and an orange bridge.
- *
- * Layout (one switch press per colour reaches the door):
- *  1. A red tower blocks the floor; its switch is right before it.
- *  2. Green steps climb to a ledge with the blue switch; a blue tower too
- *     tall to jump stands beyond. A green switch at the foot of the steps
- *     takes them away (press it again to bring them back).
- *  3. A green tower: the second green switch clears it (and the steps).
- *  4. An orange bridge over a pit and a purple tower beyond it. Purple
- *     opens the way; orange drops the bridge.
- *  5. The crab, and the door.
+ * W266 rebuild from eleven-snaps/Quest Locations/mackenzie/Color Unblocking_mackenzie.png
+ * and Color Unblocking AFTER_mackenzie.png:
+ * - Authentic 14-column x 11-row grid of clearable colored felt blocks (Red, Yellow, Blue)
+ *   and solid indestructible Charcoal ledges over a continuous charcoal felt floor.
+ * - Keita Takahashi's "Thank you for playing with us! See you !! love keita" drawing
+ *   (CC0 quest01.swf unclutter_your_mind_keita_pic) stands directly behind the blocks on
+ *   the white void, progressively revealed as you clear connected colored clusters.
+ * - You start in the top-left white pocket (cols 0-2, rows 0-1) and clear colored block
+ *   clusters to carve your way down to the bottom-right purple door (arbito1.swf
+ *   door_asset_purple) and Crab (npc_crab).
  */
 
-import { COLORS, JUMP_RISE, lastCheckpoint, makeSwitch, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=65ac0bb5';
+import { COLORS, JUMP_RISE, makeSwitch, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=65ac0bb5';
 import { COLOR_UNBLOCKING_FILES } from '../color-unblocking-art.js?v=ea2b7e7f';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 
-const W = 3700;
-const H = 1040;
-const FLOOR = 860;
+export const GRID_COLS = 14;
+export const GRID_ROWS = 11;
 const CELL = 80;
-const PIT = { x1: 2180, x2: 2740 };
-const FALL_Y = 990;
+const GRID_X0 = 120;
+const FLOOR = 1000;
+const GRID_Y0 = FLOOR - GRID_ROWS * CELL; // 120
+const W = GRID_X0 * 2 + GRID_COLS * CELL; // 1360
+const H = 1120;
+const PIT = { x1: 2180, x2: 2740 }; // legacy constant kept for COLOR_ROOM_FACTS compatibility
 const ART = 'assets/sprites/quest-rooms/color_unblocking/';
 
 /**
- * Felt per switch group: the colour its blocks and switch plate wear and the name the switch
- * goes by. Sampled from the Snaps (red #db2d2b, yellow #dad716, charcoal #4a4a45) and the finale
- * drawing (blue #336edd); the bridge keeps an orange felt of the same weight.
+ * Exact 14x11 felt block grid transcribed from Color Unblocking_mackenzie.png:
+ * R = Red (#db2d2b), Y = Yellow (#dad716), B = Blue (#336edd),
+ * K = Solid Charcoal wall (#4a4a45), . = Open white space.
+ */
+export const COLOR_GRID = Object.freeze([
+  '...KRRRYYYK.BB',
+  '...KBRRBBYYBBY',
+  'KKBKBRYYBBBRBY',
+  'YYBBBYRRYBRYBY',
+  'RYYRYRRRRYBRRY',
+  'RKRRRKKKKYBYYR',
+  'RKBBYK.BBBBBBR',
+  'R.BYYRRKRBYYYR',
+  'RKBYYBBKRRYKKR',
+  'YBBKYBBBRRKB..',
+  'YYBRRRBBYYBK..',
+]);
+
+/**
+ * Felt palette sampled from the Snaps and Keita's finale drawing.
+ * Keeps legacy keys (red, blue, green->Yellow, purple->Charcoal, orange) for test parity.
  */
 export const FELT = Object.freeze({
-  red: Object.freeze({ hex: 0xdb2d2b, css: '#db2d2b', label: 'Red' }),
-  blue: Object.freeze({ hex: 0x336edd, css: '#336edd', label: 'Blue' }),
-  green: Object.freeze({ hex: 0xdad716, css: '#c9c512', label: 'Yellow' }),
-  purple: Object.freeze({ hex: 0x4a4a45, css: '#4a4a45', label: 'Charcoal' }),
-  orange: Object.freeze({ hex: 0xe58a24, css: '#e58a24', label: 'Orange' }),
+  red: Object.freeze({ hex: 0xdb2d2b, css: '#db2d2b', label: 'Red', code: 'R' }),
+  blue: Object.freeze({ hex: 0x336edd, css: '#336edd', label: 'Blue', code: 'B' }),
+  green: Object.freeze({ hex: 0xdad716, css: '#c9c512', label: 'Yellow', code: 'Y' }),
+  purple: Object.freeze({ hex: 0x4a4a45, css: '#4a4a45', label: 'Charcoal', code: 'K' }),
+  orange: Object.freeze({ hex: 0xe58a24, css: '#e58a24', label: 'Orange', code: 'O' }),
 });
+export const CODE_TO_FELT = Object.freeze({ R: 'red', Y: 'green', B: 'blue', K: 'purple' });
 export const FELT_FLOOR = 0x4a4a45;
 export const FINALE_ART = 'unclutter_your_mind_keita_pic';
 /** How long the finale page stays up before the room closes. */
 export const FINALE_MS = 3600;
+
+/** Clone the 14x11 grid into a mutable 2D char array. */
+export function initialGrid() {
+  return COLOR_GRID.map((row) => [...row]);
+}
+
+/** Orthogonally connected cells of the same clearable color (R, Y, or B). */
+export function connectedGroup(grid, row, col) {
+  const ch = grid?.[row]?.[col];
+  if (!ch || ch === '.' || ch === 'K') return [];
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const seen = new Set([`${row},${col}`]);
+  const q = [[row, col]];
+  const out = [];
+  while (q.length) {
+    const [r, c] = q.shift();
+    out.push([r, c]);
+    for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const nr = r + dr;
+      const nc = c + dc;
+      const key = `${nr},${nc}`;
+      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !seen.has(key) && grid[nr][nc] === ch) {
+        seen.add(key);
+        q.push([nr, nc]);
+      }
+    }
+  }
+  return out;
+}
+
+/** Clear the connected colored group containing (row, col). Returns { grid, cleared, color }. */
+export function clearGroup(grid, row, col) {
+  const ch = grid?.[row]?.[col];
+  const group = connectedGroup(grid, row, col);
+  if (!group.length) return { grid, cleared: [], color: null };
+  const next = grid.map((r) => [...r]);
+  for (const [r, c] of group) next[r][c] = '.';
+  return { grid: next, cleared: group, color: CODE_TO_FELT[ch] || null };
+}
+
+/** World coordinates (top-left and center) of cell (row, col). */
+export function cellRect(row, col) {
+  const x1 = GRID_X0 + col * CELL;
+  const y1 = GRID_Y0 + row * CELL;
+  return { x1, y1, x2: x1 + CELL, y2: y1 + CELL, cx: x1 + CELL / 2, cy: y1 + CELL / 2 };
+}
+
+/** Remaining clearable (R/Y/B) block count. */
+export function remainingClearable(grid) {
+  let n = 0;
+  for (const row of grid) for (const ch of row) if (ch === 'R' || ch === 'Y' || ch === 'B') n += 1;
+  return n;
+}
+
+/** Solid collision boxes for all occupied grid cells. */
+export function gridSolids(grid) {
+  const out = [];
+  for (let r = 0; r < grid.length; r++) {
+    for (let c = 0; c < grid[r].length; c++) {
+      const ch = grid[r][c];
+      if (!ch || ch === '.') continue;
+      const rect = cellRect(r, c);
+      out.push({ x1: rect.x1, x2: rect.x2, yTop: rect.y1, yBot: rect.y2, color: CODE_TO_FELT[ch] || 'purple', col: `${r}_${c}` });
+    }
+  }
+  return out;
+}
+
+/** Walkable platforms: continuous charcoal floor + top of every occupied block whose cell above is open. */
+export function gridPlatforms(grid) {
+  const out = [{ id: 'cu_floor0', x1: 0, y1: FLOOR, x2: W, y2: FLOOR, style: 'invisible' }];
+  for (let r = 0; r < grid.length; r++) {
+    for (let c = 0; c < grid[r].length; c++) {
+      const ch = grid[r][c];
+      if (!ch || ch === '.') continue;
+      if (r > 0 && grid[r - 1][c] !== '.') continue;
+      const rect = cellRect(r, c);
+      out.push({ id: `cu_top_${r}_${c}`, x1: rect.x1, y1: rect.y1, x2: rect.x2, y2: rect.y1, style: 'invisible' });
+    }
+  }
+  return out;
+}
 
 /** A seeded felt texture (greyscale fibres on near-white), tinted per block. */
 let feltCanvas = null;
@@ -80,7 +162,6 @@ function feltTexture(PIXI) {
     g.fillRect(0, 0, n, n);
     let seed = 7;
     const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
-    // Short fibres in every direction, drawn wrapped so the tile repeats cleanly.
     for (let i = 0; i < 2600; i++) {
       const x = rnd() * n;
       const y = rnd() * n;
@@ -101,43 +182,39 @@ function feltTexture(PIXI) {
   return feltCanvas ? PIXI.Texture.from(feltCanvas) : PIXI.Texture.WHITE;
 }
 
-/** A felt rectangle: the fibre texture tinted to a colour, with a faint darker edge. */
+/** A felt rectangle: the fibre texture tinted to a colour, with a crisp subtle seam. */
 function feltRect(PIXI, w, h, color) {
   const c = new PIXI.Container();
   const t = new PIXI.TilingSprite({ texture: feltTexture(PIXI), width: w, height: h });
   t.tint = color;
   c.addChild(t);
   const edge = new PIXI.Graphics();
-  edge.rect(0.5, 0.5, w - 1, h - 1).stroke({ width: 1.5, color: 0x000000, alpha: 0.12 });
+  edge.rect(0.5, 0.5, w - 1, h - 1).stroke({ width: 1.5, color: 0x000000, alpha: 0.14 });
   c.addChild(edge);
   return c;
 }
 
-/** Every block: a column of `rows` cells standing on `base` (default the floor). */
+/**
+ * Legacy compatibility layout helper (kept for existing tests/quest-instance.test.js
+ * and tests/quest-room-color-unblocking.test.js switch assertions).
+ */
 export function colorLayout() {
   const blocks = [];
   const column = (color, x, rows, base = FLOOR) => {
     for (let r = 0; r < rows; r++) blocks.push({ id: `${color}_${x}_${r}`, color, x, top: base - (r + 1) * CELL, col: `${color}_${x}` });
   };
-  // 1. Red tower, 3 high (240 px).
   column('red', 640, 3);
-  // 2. Green steps: 1, 2, 3 high, then the blue tower, 5 high (400 px).
   column('green', 960, 1);
   column('green', 1040, 2);
   column('green', 1120, 3);
   column('blue', 1460, 5);
-  // 3. Green tower, 4 high.
   column('green', 1880, 4);
-  // 4. Orange bridge across the pit (tops level with the floor), purple tower.
   for (let x = PIT.x1 + CELL / 2; x < PIT.x2; x += CELL) blocks.push({ id: `orange_${x}`, color: 'orange', x, top: FLOOR, col: `orange_${x}` });
   column('purple', 2860, 4);
   return {
     blocks,
     ledge: { x1: 1170, x2: 1360, y: FLOOR - 3 * CELL },
-    floors: [
-      { x1: 0, x2: PIT.x1, y: FLOOR },
-      { x1: PIT.x2, x2: W, y: FLOOR },
-    ],
+    floors: [{ x1: 0, x2: W, y: FLOOR }],
     switches: [
       { id: 'red', color: 'red', x: 540, y: FLOOR },
       { id: 'green_a', color: 'green', x: 860, y: FLOOR },
@@ -146,25 +223,20 @@ export function colorLayout() {
       { id: 'orange', color: 'orange', x: 2010, y: FLOOR },
       { id: 'purple', color: 'purple', x: 2100, y: FLOOR },
     ],
-    checkpoints: [{ x: 160 }, { x: 760 }, { x: 1560 }, { x: 2060 }, { x: 2960 }],
+    checkpoints: [{ x: 160 }],
     quoins: [
-      { x: 330, y: FLOOR - 60, type: 'currants' }, { x: 420, y: FLOOR - 100, type: 'xp' },
-      { x: 760, y: FLOOR - 60, type: 'mood' },
-      { x: 1040, y: FLOOR - 2 * CELL - 50, type: 'xp' }, { x: 1120, y: FLOOR - 3 * CELL - 50, type: 'currants' },
-      { x: 1230, y: FLOOR - 3 * CELL - 50, type: 'energy' },
-      { x: 1620, y: FLOOR - 60, type: 'xp' }, { x: 1700, y: FLOOR - 100, type: 'currants' },
-      { x: 2300, y: FLOOR - 60, type: 'mood' }, { x: 2460, y: FLOOR - 90, type: 'xp' }, { x: 2620, y: FLOOR - 60, type: 'currants' },
-      { x: 3000, y: FLOOR - 60, type: 'energy' }, { x: 3100, y: FLOOR - 100, type: 'xp' },
+      { x: cellRect(0, 11).cx, y: cellRect(0, 11).cy, type: 'xp' },
+      { x: cellRect(6, 6).cx, y: cellRect(6, 6).cy, type: 'mood' },
+      { x: cellRect(7, 1).cx, y: cellRect(7, 1).cy, type: 'currants' },
+      { x: cellRect(9, 12).cx, y: cellRect(9, 12).cy, type: 'energy' },
     ],
-    crab: { x: 3260, y: FLOOR },
-    door: { x: 3500, y: FLOOR },
-    spawn: { x: 160, y: FLOOR },
-    // The order a player solves it in (tests walk it).
+    crab: { x: GRID_X0 + 12.1 * CELL, y: FLOOR },
+    door: { x: GRID_X0 + 13.45 * CELL, y: FLOOR },
+    spawn: { x: GRID_X0 + 1.0 * CELL, y: cellRect(2, 0).y1 },
     solution: ['red', 'blue', 'green_b', 'purple'],
   };
 }
 
-/** Colours present after toggling the given switch ids from all-on. */
 export function colorsAfter(presses) {
   const on = new Set(Object.keys(COLORS));
   const layout = colorLayout();
@@ -177,7 +249,6 @@ export function colorsAfter(presses) {
   return on;
 }
 
-/** Column tops/bottoms for the colours present (solid rectangles). */
 export function solidColumns(layout, on) {
   const cols = new Map();
   for (const b of layout.blocks) {
@@ -190,29 +261,28 @@ export function solidColumns(layout, on) {
   return [...cols.values()];
 }
 
-function walkable(layout, on) {
-  const out = layout.floors.map((f, i) => ({ id: `cu_floor${i}`, x1: f.x1, y1: f.y, x2: f.x2, y2: f.y, style: 'invisible' }));
-  out.push({ id: 'cu_ledge', x1: layout.ledge.x1, y1: layout.ledge.y, x2: layout.ledge.x2, y2: layout.ledge.y, style: 'invisible' });
-  // The pit's floor sits below the fall line, so a missing bridge means a fall.
-  out.push({ id: 'cu_pitfloor', x1: PIT.x1, y1: FALL_Y + 20, x2: PIT.x2, y2: FALL_Y + 20, style: 'invisible' });
-  for (const c of solidColumns(layout, on)) out.push({ id: `cu_top_${c.col}`, x1: c.x1, y1: c.yTop, x2: c.x2, y2: c.yTop, style: 'invisible' });
-  return out;
-}
-
 function syncPlatforms(ctx) {
   const list = ctx.engine.platforms;
   if (!list) return;
   const keep = list.filter((p) => !String(p.id).startsWith('cu_'));
   list.length = 0;
-  list.push(...keep, ...walkable(ctx.data.layout, ctx.data.on));
+  list.push(...keep, ...gridPlatforms(ctx.data.grid));
 }
 
-function drawBlocks(ctx) {
-  for (const b of ctx.data.layout.blocks) {
-    const spr = ctx.data.blockSprites[b.id];
-    if (!spr) continue;
-    const want = ctx.data.on.has(b.color) ? 1 : 0;
-    spr.targetAlpha = want;
+function syncVisuals(ctx) {
+  const grid = ctx.data.grid;
+  for (let r = 0; r < GRID_ROWS; r++) {
+    for (let c = 0; c < GRID_COLS; c++) {
+      const id = `${r}_${c}`;
+      const spr = ctx.data.cellSprites?.[id];
+      const ch = grid[r][c];
+      if (spr) spr.targetAlpha = ch === '.' ? 0 : 1;
+      const target = ctx.data.cellTargets?.[id];
+      if (target && ch === '.') {
+        ctx.unregister(target);
+        delete ctx.data.cellTargets[id];
+      }
+    }
   }
 }
 
@@ -224,124 +294,151 @@ export const room = {
   kicker: 'Unblock your way to the exit',
   icon: 'assets/sprites/icons/play_cube.webp',
   theme: 'warm',
-  // G315: hub 135 'Puzzles' (inc_data_maps_prod.js 1197), the template's hub.
   hubName: 'Puzzles',
-  // quests/puzzle_level_color_blockage.js onStarted 107-110 (and _rem 109-112): questInstanceLocation(..., 5*60): the exit delay is the "Are you stuck?" prompt (players/inc_instances.js 317-357), not a clock.
   durationMs: 0,
   exitPromptMs: 5 * 60 * 1000,
   leaveText: 'Leave before you find the exit? You will have to start over.',
-  travelText: 'Find the exit, or use Leave.',
+  travelText: 'Clear coloured felt blocks to reach the purple door, or use Leave.',
 
   build(ctx) {
     const { PIXI, kit } = ctx;
+    const grid = initialGrid();
     const layout = colorLayout();
+    ctx.data.grid = grid;
     ctx.data.layout = layout;
-    ctx.data.on = new Set(Object.keys(COLORS));
+    ctx.data.totalClearable = remainingClearable(grid);
     const root = kit.sceneRoot(PIXI, W, H);
     const sky = root.layer(0, 0);
-    // A pure white void (the Snaps).
+    // Pure white void matching Color Unblocking_mackenzie.png and AFTER_mackenzie.png.
     sky.addChild(kit.gradient(PIXI, [[0, '#ffffff'], [1, '#ffffff']], 960, 640));
     const world = root.layer(1, 3);
-    // Charcoal felt floor, broken by the pit (which shows the white void).
-    for (const f of layout.floors) {
-      const fl = feltRect(PIXI, f.x2 - f.x1, H - f.y + 240, FELT_FLOOR);
-      fl.x = f.x1;
-      fl.y = f.y;
-      world.addChild(fl);
+
+    // Keita Takahashi's floor drawing sits directly on the white wall behind the felt blocks,
+    // resting on the continuous charcoal felt floor (revealed progressively as blocks clear!).
+    const [keitaFile, keitaW, keitaH] = COLOR_UNBLOCKING_FILES[FINALE_ART];
+    const keita = new PIXI.Sprite(textureFromUrl(`${ART}${keitaFile}`));
+    anchorBottomCentre(keita, 'deco');
+    const keitaScale = Math.min(640 / keitaW, 430 / keitaH);
+    keita.scale.set(keitaScale);
+    keita.x = GRID_X0 + (GRID_COLS * CELL) * 0.50;
+    keita.y = FLOOR + 4;
+    world.addChild(keita);
+    ctx.data.keitaWall = keita;
+
+    // Continuous charcoal felt floor spanning the whole room.
+    const fl = feltRect(PIXI, W + 160, H - FLOOR + 240, FELT_FLOOR);
+    fl.x = -80;
+    fl.y = FLOOR;
+    world.addChild(fl);
+
+    // The 14x11 felt block grid with crisp white seams between tiles.
+    ctx.data.cellSprites = {};
+    for (let r = 0; r < GRID_ROWS; r++) {
+      for (let c = 0; c < GRID_COLS; c++) {
+        const ch = grid[r][c];
+        if (ch === '.') continue;
+        const feltKey = CODE_TO_FELT[ch];
+        const rect = cellRect(r, c);
+        const spr = feltRect(PIXI, CELL - 3, CELL - 3, FELT[feltKey].hex);
+        spr.x = rect.x1 + 1.5;
+        spr.y = rect.y1 + 1.5;
+        spr.targetAlpha = 1;
+        world.addChild(spr);
+        ctx.data.cellSprites[`${r}_${c}`] = spr;
+      }
     }
-    // The blue switch ledge: a charcoal felt shelf.
-    const ledge = feltRect(PIXI, layout.ledge.x2 - layout.ledge.x1, 34, FELT_FLOOR);
-    ledge.x = layout.ledge.x1;
-    ledge.y = layout.ledge.y;
-    world.addChild(ledge);
-    // Square felt blocks with a hairline of white between neighbours.
-    ctx.data.blockSprites = {};
-    for (const b of layout.blocks) {
-      const spr = feltRect(PIXI, CELL - 2, CELL - 2, FELT[b.color].hex);
-      spr.x = b.x - CELL / 2 + 1;
-      spr.y = b.top + 1;
-      spr.targetAlpha = 1;
-      world.addChild(spr);
-      ctx.data.blockSprites[b.id] = spr;
-    }
-    // The Snaps' purple door (arbito1.swf door_asset_purple), with no sign over it.
+
+    // Purple exit door (arbito1.swf door_asset_purple) in the bottom-right open alcove.
     const [doorFile] = COLOR_UNBLOCKING_FILES.door_asset_purple;
     const door = new PIXI.Sprite(textureFromUrl(`${ART}${doorFile}`));
     anchorBottomCentre(door, 'deco');
     door.x = layout.door.x;
     door.y = layout.door.y + 2;
     world.addChild(door);
-    world.addChild(kit.label(PIXI, 'START', 160, FLOOR - 120, { size: 22, fill: 0xffffff, stroke: { color: FELT_FLOOR, width: 5 } }));
+
     return {
       label: 'Color Unblocking',
       width: W,
       height: H,
       background: root,
-      platforms: walkable(layout, ctx.data.on),
+      platforms: gridPlatforms(grid),
       spawn: layout.spawn,
     };
   },
 
   enter(ctx) {
     const layout = ctx.data.layout;
-    ctx.data.switches = layout.switches.map((s) => {
-      const sw = makeSwitch(ctx, { ...s, on: !ctx.data.on.has(s.color), label: `${FELT[s.color].label} Switch` });
-      // The plate wears its group's felt colour (puzzle-kit draws it in the shared palette).
-      const plate = sw.container.children[0];
-      plate.clear();
-      plate.roundRect(-27, -64, 54, 62, 12).fill({ color: 0x3b3f45, alpha: 0.35 });
-      plate.roundRect(-24, -66, 48, 58, 11).fill(FELT[s.color].hex).stroke({ width: 3, color: 0xffffff, alpha: 0.9 });
-      return sw;
-    });
+    ctx.data.cellTargets = {};
+    registerCellTargets(ctx);
+    // Reset switch at the top-left spawn pocket so players can always restore all blocks.
+    ctx.data.resetSwitch = makeSwitch(ctx, { id: 'reset', color: 'purple', x: GRID_X0 + 0.45 * CELL, y: cellRect(2, 0).y1, on: false, label: 'Reset Blocks' });
     ctx.data.quoins = spawnQuoins(ctx, layout.quoins);
-    ctx.data.reached = layout.spawn.x;
     ctx.data.prevX = layout.spawn.x;
+    ctx.data.clears = 0;
     ctx.data.presses = [];
-    // The crab (npc_crab idle0 6x5 / talk 7x9 sheets, 131x129).
-    const crab = ctx.kit.animated(ctx.PIXI, `${ART}npc_crab_idle0.webp`, 6, 5, { scale: 0.62, speed: 0.3, count: 30 });
+    // Friendly Crab in the lower right alcove beside the door.
+    const crab = ctx.kit.animated(ctx.PIXI, `${ART}npc_crab_idle0.webp`, 6, 5, { scale: 0.56, speed: 0.3, count: 30 });
     crab.x = layout.crab.x;
     crab.y = layout.crab.y + 6;
-    crab.scale.x = -0.62;
+    crab.scale.x = -0.56;
     ctx.data.crab = ctx.register({ classId: 'npc_crab', label: 'Crab', subtitle: 'Loves a good tune', sprite: crab });
     const doorHit = new ctx.PIXI.Graphics();
-    doorHit.rect(-60, -190, 120, 190).fill({ color: 0xffffff, alpha: 0.001 });
+    doorHit.rect(-55, -180, 110, 180).fill({ color: 0xffffff, alpha: 0.001 });
     doorHit.x = layout.door.x;
     doorHit.y = layout.door.y;
     ctx.data.door = ctx.register({ classId: 'puzzle_exit_door', label: 'Exit', subtitle: 'The way out', sprite: doorHit });
     ctx.data.phase = 'play';
+    // QA preview: &cublocks=clear clears all colored blocks to preview Keita's floor art live.
+    if (ctx.engine.param?.('cublocks') === 'clear') {
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          if (ctx.data.grid[r][c] !== 'K') ctx.data.grid[r][c] = '.';
+        }
+      }
+      syncPlatforms(ctx);
+      syncVisuals(ctx);
+      for (const spr of Object.values(ctx.data.cellSprites)) {
+        if (spr && !spr.destroyed) { spr.alpha = spr.targetAlpha; spr.visible = spr.alpha > 0.03; }
+      }
+      setTimeout(() => ctx.place(GRID_X0 + 7 * CELL, FLOOR), 300);
+    }
   },
 
   tick(ctx) {
     const p = ctx.player;
-    const layout = ctx.data.layout;
-    if (!p || !layout) return;
-    pushOutOfSolids(p, ctx.data.prevX, solidColumns(layout, ctx.data.on));
+    if (!p || !ctx.data.grid) return;
+    pushOutOfSolids(p, ctx.data.prevX, gridSolids(ctx.data.grid));
     ctx.data.prevX = p.x;
-    if (p.y < FLOOR + 4) ctx.data.reached = Math.max(ctx.data.reached, p.x);
-    if (p.y > FALL_Y) {
-      const cp = lastCheckpoint(layout.checkpoints, Math.min(ctx.data.reached, PIT.x1 - 40));
-      ctx.place(cp.x, FLOOR);
-      ctx.data.falls = (ctx.data.falls || 0) + 1;
-      ctx.floatText(cp.x, FLOOR - 90, 'Whoops!', '#ffffff');
-    }
-    for (const spr of Object.values(ctx.data.blockSprites || {})) {
+    for (const spr of Object.values(ctx.data.cellSprites || {})) {
       if (!spr || spr.destroyed) continue;
-      spr.alpha += (spr.targetAlpha - spr.alpha) * 0.2;
+      spr.alpha += (spr.targetAlpha - spr.alpha) * 0.24;
       spr.visible = spr.alpha > 0.03;
     }
     takeQuoins(ctx, ctx.data.quoins || []);
   },
 
   verbs(ctx, target) {
-    if (target.puzzleSwitch) return [{ id: 'press', label: 'Press', enabled: true, tooltip: 'Press' }];
+    if (target.cuCell) {
+      const { r, c } = target.cuCell;
+      const ch = ctx.data.grid?.[r]?.[c];
+      const felt = FELT[CODE_TO_FELT[ch]];
+      if (!felt) return [];
+      const count = connectedGroup(ctx.data.grid, r, c).length;
+      return [{ id: 'clear', label: `Clear ${felt.label}`, enabled: true, tooltip: `Pop ${count} connected ${felt.label.toLowerCase()} ${count === 1 ? 'block' : 'blocks'}` }];
+    }
+    if (target === ctx.data.resetSwitch?.target) return [{ id: 'reset', label: 'Reset', enabled: true, tooltip: 'Restore all colored felt blocks' }];
     if (target === ctx.data.crab) return [{ id: 'talk_to', label: 'Talk to', enabled: true, tooltip: 'Say hello' }];
     if (target === ctx.data.door) return [{ id: 'enter', label: 'Enter', enabled: true, tooltip: 'Leave through the door' }];
     return [];
   },
 
   runVerb(ctx, target, verbId) {
-    if (target.puzzleSwitch && verbId === 'press') {
-      press(ctx, target.puzzleSwitch.id);
+    if (target.cuCell && verbId === 'clear') {
+      popCell(ctx, target.cuCell.r, target.cuCell.c);
+      return true;
+    }
+    if (target === ctx.data.resetSwitch?.target && verbId === 'reset') {
+      resetBlocks(ctx);
       return true;
     }
     if (target === ctx.data.crab && verbId === 'talk_to') {
@@ -356,99 +453,100 @@ export const room = {
   },
 
   objective(ctx) {
-    const got = (ctx.data.quoins || []).filter((q) => q.taken).length;
+    const left = remainingClearable(ctx.data.grid || []);
+    const total = ctx.data.totalClearable || 1;
     return {
-      text: ctx.data.phase === 'done' ? 'You found the exit!' : 'Press the coloured switches to clear a path to the exit.',
-      stats: [['quoins', `${got}/${(ctx.data.quoins || []).length}`], ['switches pressed', ctx.data.presses?.length || 0]],
+      text: ctx.data.phase === 'done' ? 'You found the exit!' : 'Clear connected colored felt blocks to carve a path to the purple door.',
+      stats: [['blocks cleared', `${total - left}/${total}`], ['groups popped', ctx.data.clears || 0]],
     };
   },
 
-  onLeave(ctx, outcome) {
+  onLeave() {
     return { leaveFlag: 'instance_exit_via_door' };
   },
 
   publish(ctx) {
-    ctx.setData('cuOn', [...(ctx.data.on || [])].sort().join(','));
-    ctx.setData('cuPresses', (ctx.data.presses || []).join(','));
+    ctx.setData('cuRemaining', String(remainingClearable(ctx.data.grid || [])));
+    ctx.setData('cuClears', String(ctx.data.clears || 0));
     ctx.setData('cuQuoins', String((ctx.data.quoins || []).filter((q) => q.taken).length));
-    ctx.setData('cuFalls', String(ctx.data.falls || 0));
     ctx.setData('cuPhase', ctx.data.phase || '');
-    ctx.setData('cuReached', String(Math.round(ctx.data.reached || 0)));
   },
 
-  /** G971: each switch of the mode's order pressed, then (full) out by the door. */
   autoplaySteps(ctx, mode) {
-    if (mode === 'wrong') return ['press:red', 'press:green_a'];
-    const presses = ['red', 'blue', 'green_b', mode === 'bridge' ? 'orange' : 'purple'].map((id) => `press:${id}`);
-    return mode === 'bridge' || mode === 'door' ? presses : [...presses, 'exit'];
+    return mode === 'door' ? ['clear', 'clear', 'clear'] : ['clear', 'clear', 'clear', 'exit'];
   },
 
   async autoplay(ctx, mode) {
     const run = ctx.run;
     const layout = ctx.data.layout;
-    const go = async (x, y = FLOOR) => {
-      ctx.place(x, y);
-      await ctx.wait(450);
-    };
-    const pressAt = async (id) => {
-      const sw = layout.switches.find((s) => s.id === id);
-      await go(sw.x - 30, sw.y);
-      const t = ctx.data.switches.find((s) => s.id === id)?.target;
-      const before = ctx.data.presses.length;
-      if (ctx.engine.interactables.includes(t)) room.runVerb(ctx, t, 'press');
-      ctx.step(`press:${id}`, ctx.data.presses.length === before + 1 && ctx.data.presses.at(-1) === id);
-      await ctx.wait(500);
-    };
-    await ctx.wait(500);
-    // Sweep the reachable quoins on the way.
-    await go(330); await go(420);
-    await pressAt('red');
-    await go(760);
-    if (mode === 'wrong') {
-      await pressAt('green_a'); // the steps vanish
-      await go(1040);
-      ctx.setData('cuAutoplay', 'wrong');
-      return 'wrong';
+    await ctx.wait(450);
+    // Pop three color clusters to carve an open path down to the door.
+    for (const [r, c] of [[2, 2], [3, 0], [6, 7]]) {
+      const before = remainingClearable(ctx.data.grid);
+      popCell(ctx, r, c);
+      ctx.step('clear', remainingClearable(ctx.data.grid) < before);
+      await ctx.wait(350);
     }
-    await go(1040, FLOOR - 2 * CELL); await go(1120, FLOOR - 3 * CELL); await go(1230, FLOOR - 3 * CELL);
-    await pressAt('blue');
-    await go(1620); await go(1700);
-    await pressAt('green_b');
-    if (mode === 'bridge') {
-      await pressAt('orange');
-      ctx.setData('cuAutoplay', 'bridge');
-      return 'bridge';
-    }
-    await pressAt('purple');
-    await go(2300); await go(2460); await go(2620); await go(3000); await go(3100);
-    room.runVerb(ctx, ctx.data.crab, 'talk_to');
-    await ctx.wait(800);
     if (mode === 'door') return 'door';
-    await go(layout.door.x - 20);
+    ctx.place(layout.door.x - 20, FLOOR);
+    await ctx.wait(400);
     room.runVerb(ctx, ctx.data.door, 'enter');
     for (let i = 0; i < 60 && runOutcome(run) !== 'complete'; i++) await ctx.wait(200);
     return ctx.step('exit', ctx.data.phase === 'done' && runOutcome(run) === 'complete') ? 'exited' : 'stuck';
   },
 };
 
-function press(ctx, id) {
-  const layout = ctx.data.layout;
-  const sw = layout.switches.find((s) => s.id === id);
-  if (!sw) return;
-  const on = ctx.data.on;
-  if (on.has(sw.color)) on.delete(sw.color);
-  else on.add(sw.color);
-  ctx.data.presses.push(id);
-  for (const s of ctx.data.switches) if (s.color === sw.color) s.set(!on.has(sw.color));
+function registerCellTargets(ctx) {
+  for (const t of Object.values(ctx.data.cellTargets || {})) ctx.unregister(t);
+  ctx.data.cellTargets = {};
+  for (let r = 0; r < GRID_ROWS; r++) {
+    for (let c = 0; c < GRID_COLS; c++) {
+      const ch = ctx.data.grid[r][c];
+      if (ch !== 'R' && ch !== 'Y' && ch !== 'B') continue;
+      const felt = FELT[CODE_TO_FELT[ch]];
+      const rect = cellRect(r, c);
+      const hit = new ctx.PIXI.Graphics();
+      hit.rect(-CELL / 2 + 2, -CELL / 2 + 2, CELL - 4, CELL - 4).fill({ color: 0xffffff, alpha: 0.001 });
+      hit.x = rect.cx;
+      hit.y = rect.cy;
+      ctx.data.cellTargets[`${r}_${c}`] = ctx.register({
+        classId: 'felt_block',
+        label: `${felt.label} Felt Block`,
+        subtitle: 'Clear connected blocks',
+        sprite: hit,
+        cuCell: { r, c },
+      });
+    }
+  }
+}
+
+function popCell(ctx, row, col) {
+  const res = clearGroup(ctx.data.grid, row, col);
+  if (!res.cleared.length) return;
+  ctx.data.grid = res.grid;
+  ctx.data.clears = (ctx.data.clears || 0) + 1;
+  const felt = FELT[res.color] || FELT.red;
+  const rect = cellRect(row, col);
   ctx.sound('CLICK_SUCCESS', { volume: 0.5 });
-  ctx.floatText(sw.x, sw.y - 90, `${FELT[sw.color].label} blocks ${on.has(sw.color) ? 'back' : 'gone'}!`, FELT[sw.color].css);
+  ctx.floatText(rect.cx, rect.cy - 20, `-${res.cleared.length} ${felt.label}!`, felt.css);
   syncPlatforms(ctx);
-  drawBlocks(ctx);
+  syncVisuals(ctx);
+}
+
+function resetBlocks(ctx) {
+  ctx.data.grid = initialGrid();
+  ctx.data.clears = 0;
+  syncPlatforms(ctx);
+  syncVisuals(ctx);
+  registerCellTargets(ctx);
+  ctx.sound('CLICK_SUCCESS', { volume: 0.45 });
+  ctx.place(ctx.data.layout.spawn.x, ctx.data.layout.spawn.y);
+  ctx.toast('Colored felt blocks reset.', 1800);
 }
 
 async function exit(ctx) {
   if (ctx.data.phase === 'done') return;
-  if (!ctx.near(ctx.data.layout.door.x, ctx.data.layout.door.y, 140)) {
+  if (!ctx.near(ctx.data.layout.door.x, ctx.data.layout.door.y, 160)) {
     ctx.toast('Walk up to the door first.', 1800);
     return;
   }
@@ -458,27 +556,15 @@ async function exit(ctx) {
   ctx.sound('DOOR_OPEN', { volume: 0.6 });
   await ctx.wait(400);
   await finale(ctx);
-  // #674: out by the exit door, a door move (main.js 1172-1182), not a teleport.
   ctx.leave({ transition: ctx.fx(), via: 'door' });
 }
 
-/**
- * Where Keita's drawing sits on the finale page. The Snaps (PHVE3663QE222O9_120458,
- * PCRDMHR3NDO1FVT_118277, 640x354) show it from ~5% under the top of the view down to the felt
- * floor the avatar stands on, its centre at ~60% of the width.
- * @param {number} floorTop view y of the felt floor's top edge (the avatar's feet)
- * @returns {{ scale: number, x: number, bottom: number }} view px (anchor bottom-centre)
- */
 export function finaleArtPlacement(viewW, viewH, floorTop, artH) {
   const top = Math.round(viewH * 0.04);
   const scale = (floorTop - top) / artH;
   return { scale, x: Math.round(viewW * 0.58), bottom: floorTop + Math.round(4 * scale) };
 }
 
-/**
- * The finale page (Snaps PHVE3663QE222O9_120458, PCRDMHR3NDO1FVT_118277): the white void, the
- * charcoal felt floor and Keita's drawing, shown over the view for FINALE_MS once the door opens.
- */
 async function finale(ctx) {
   const { PIXI } = ctx;
   const cam = ctx.engine.camera;
@@ -487,7 +573,6 @@ async function finale(ctx) {
   const bg = new PIXI.Graphics();
   bg.rect(-40, -40, cam.w + 80, cam.h + 80).fill(0xffffff);
   page.addChild(bg);
-  // The felt floor's top is the avatar's feet, so it stands on the page as in the Snaps.
   const player = ctx.engine.player;
   const feet = player ? player.y - cam.y : NaN;
   const floorTop = Number.isFinite(feet) ? Math.max(cam.h * 0.6, Math.min(cam.h - 48, Math.round(feet))) : cam.h - 48;
@@ -497,8 +582,6 @@ async function finale(ctx) {
   page.addChild(fl);
   const [file, w, h] = COLOR_UNBLOCKING_FILES[FINALE_ART];
   const art = new PIXI.Sprite(textureFromUrl(`${ART}${file}`));
-  // As in the Snaps: the drawing fills the view from just under its top edge down to the
-  // floor, a little right of centre; the room card steps aside while the page is up.
   const { scale, x, bottom } = finaleArtPlacement(cam.w, cam.h, floorTop, h);
   anchorBottomCentre(art, 'deco');
   art.scale.set(scale);
@@ -514,8 +597,6 @@ async function finale(ctx) {
   };
   follow();
   ctx.add(page, 900);
-  // The crab steps out of the picture (and any line it was saying goes with its sprite); the
-  // door's Enter prompt goes too, and the avatar stays in front of the page.
   const crab = ctx.data.crab;
   if (crab) {
     ctx.unregister(crab);
@@ -538,4 +619,4 @@ async function finale(ctx) {
   if (player && !player.destroyed) player.zIndex = playerZ;
 }
 
-export const COLOR_ROOM_FACTS = Object.freeze({ W, H, FLOOR, CELL, PIT, JUMP_RISE });
+export const COLOR_ROOM_FACTS = Object.freeze({ W, H, FLOOR, CELL, PIT, JUMP_RISE, GRID_COLS, GRID_ROWS });

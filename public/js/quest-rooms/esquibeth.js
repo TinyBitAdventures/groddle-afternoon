@@ -217,12 +217,16 @@ export function nextStage(stage) {
 /** Basalt blocks [x1, x2, top] from the left edge to the right. */
 const blocks = (rows) => rows.map(([x1, x2, top]) => ({ x1, x2, top }));
 
+/** W266: Waterline separating dry upper basalt islands from the underwater lower half in Eastern & Western Grottos (Eastern/Western Grotto_mackenzie.png). */
+export const WATER_SURFACE_Y = 755;
+
 export function stageLayout(stage) {
   if (stage === 'waterfall_01') {
     return {
       stage,
       width: 3200,
       height: 1120,
+      waterY: WATER_SURFACE_Y,
       sky: 'dusk',
       blocks: blocks([
         [0, 560, 1000], [560, 700, 930], [700, 1280, 1000], [1280, 1500, 930], [1500, 1760, 860],
@@ -245,6 +249,7 @@ export function stageLayout(stage) {
       stage,
       width: 3200,
       height: 1120,
+      waterY: WATER_SURFACE_Y,
       sky: 'gold',
       blocks: blocks([
         [0, 900, 1000], [900, 1080, 930], [1080, 1260, 850], [1260, 1440, 770], [1440, 1900, 700],
@@ -739,6 +744,34 @@ function buildGrotto(ctx, stage) {
   const place = glyphPlacement(stage);
   world.addChild(artSprite(PIXI, place.glyph));
   world.addChild(artSprite(PIXI, place.staff));
+
+  // W266: Underwater lower half for Eastern & Western Grottos (Eastern/Western Grotto_mackenzie.png).
+  // Deep purple-indigo translucent water volume + crisp luminous waterline shimmer + soft light shafts.
+  let waterSurface = null;
+  if (Number.isFinite(L.waterY)) {
+    const waterH = L.height - L.waterY + 180;
+    const waterLayer = root.layer(1, 7);
+    const body = kit.gradient(PIXI, [
+      [0, 'rgba(34, 18, 56, 0.50)'],
+      [0.35, 'rgba(38, 22, 62, 0.44)'],
+      [1, 'rgba(22, 14, 38, 0.62)'],
+    ], L.width + 80, waterH);
+    body.x = -40;
+    body.y = L.waterY;
+    waterLayer.addChild(body);
+    // Crisp glowing waterline shimmer cutting across the middle of the grotto.
+    waterSurface = new PIXI.Graphics();
+    waterSurface.rect(-40, L.waterY - 2, L.width + 80, 4).fill({ color: 0xe6d4ff, alpha: 0.48 });
+    waterSurface.rect(-40, L.waterY + 2, L.width + 80, 10).fill({ color: 0x1e0e32, alpha: 0.32 });
+    waterLayer.addChild(waterSurface);
+    // Soft underwater caustic light columns descending from the surface.
+    for (const cx of [520, 1180, 1840, 2480]) {
+      const ray = radial(PIXI, 'rgba(210,190,255,0.22)', 'rgba(120,90,180,0)', 280, waterH * 0.9);
+      ray.x = cx;
+      ray.y = L.waterY + waterH * 0.38;
+      waterLayer.addChild(ray);
+    }
+  }
   return {
     label: STAGE_LABELS[stage],
     hubName: 'The Last Pilgrimage of Esquibeth',
@@ -749,6 +782,7 @@ function buildGrotto(ctx, stage) {
     barriers: stageBarriers(stage),
     spawn: { ...L.spawn },
     exitGlow,
+    waterSurface,
   };
 }
 
@@ -1634,11 +1668,49 @@ export const room = {
     return false;
   },
 
+  physics(ctx) {
+    const L = ctx.data?.layout;
+    const p = ctx.player;
+    if (!L || !Number.isFinite(L.waterY) || !p) return null;
+    // W266: Buoyant underwater swim physics whenever submerged below the grotto waterline.
+    if (p.y > L.waterY) return { gravity: 0.36, jump: 1.18, speed: 0.8 };
+    return null;
+  },
+
   tick(ctx) {
     const d = ctx.data;
     const p = ctx.player;
     if (!p || d.moving) return;
     const t = Date.now() / 1000;
+    if (d.layout && Number.isFinite(d.layout.waterY)) {
+      const submerged = p.y > d.layout.waterY;
+      d.submerged = submerged;
+      if (submerged && p.vy > 4.2) p.vy = 4.2;
+      if (d.scene?.waterSurface && !d.scene.waterSurface.destroyed) {
+        d.scene.waterSurface.alpha = 0.82 + 0.18 * Math.sin(t * 2.4);
+      }
+      // Rising air bubbles when swimming underwater.
+      if (!d.bubbles) d.bubbles = [];
+      if (submerged && (!d.nextBubbleAt || Date.now() >= d.nextBubbleAt) && ctx.PIXI) {
+        d.nextBubbleAt = Date.now() + 340;
+        const b = new ctx.PIXI.Graphics();
+        b.circle(0, 0, 3 + (d.bubbles.length % 3)).stroke({ width: 1.5, color: 0xe8dcff, alpha: 0.72 }).fill({ color: 0xffffff, alpha: 0.25 });
+        b.x = p.x + (Math.sin(t * 7) * 14);
+        b.y = p.y - 68;
+        ctx.add(b, 55);
+        d.bubbles.push({ g: b, vy: 1.2 + (d.bubbles.length % 3) * 0.35, phase: t * 3 });
+      }
+      for (let i = d.bubbles.length - 1; i >= 0; i -= 1) {
+        const b = d.bubbles[i];
+        if (!b.g || b.g.destroyed) { d.bubbles.splice(i, 1); continue; }
+        b.g.y -= b.vy;
+        b.g.x += Math.sin(t * 4 + b.phase) * 0.45;
+        if (b.g.y <= d.layout.waterY + 4) {
+          b.g.destroy();
+          d.bubbles.splice(i, 1);
+        }
+      }
+    }
     if (d.musicFile && Date.now() - d.musicAt > 110_000) startMusic(ctx, d.musicFile);
     if (ctx.stage === 'waterfall_04_wider') {
       // Look up into the light while Grendaline shows herself.

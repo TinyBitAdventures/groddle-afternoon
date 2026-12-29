@@ -55,7 +55,7 @@ import {
   icicleSummary,
   stepIcicles,
 } from '../winter-icicles.js?v=5d9616ef';
-import { WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology } from '../winter-walk-streets.js?v=bd12ea10';
+import { WINTER_HAVEN_TSID, WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology } from '../winter-walk-streets.js?v=bd12ea10';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
@@ -314,6 +314,24 @@ function drawCaption(engine) {
   engine.setData('winterCaption', '1');
 }
 
+let havenVentBaseY = new Map();
+
+/** W266: Winter Haven's three snow-cap drum vents gently rise and fall (Winter Haven_mackenzie.png). */
+function tickHavenVents(engine, now) {
+  const layer = engine.worldLayers?.find?.((l) => l.id === 'T_wh_pillars');
+  const decos = layer?.container?.children || layer?.decos || [];
+  if (!decos.length) return;
+  const t = now / 1000;
+  for (let i = 0; i < 3; i += 1) {
+    const id = `haven_pillar_${i + 1}`;
+    const view = decos.find((d) => d?.decoId === id || d?.label === id);
+    if (!view || view.destroyed) continue;
+    if (!havenVentBaseY.has(id)) havenVentBaseY.set(id, view.y);
+    const base = havenVentBaseY.get(id);
+    view.y = base + Math.sin(t * 1.4 + i * 2.1) * 14;
+  }
+}
+
 export const rebuiltRoomsFeature = {
   id: REBUILT_ROOMS_FEATURE_ID,
 
@@ -327,10 +345,12 @@ export const rebuiltRoomsFeature = {
     clearCaption(engine);
     if (street?.tsid === WINTER_WALK_TSID) drawCaption(engine);
     clearTaps(engine);
+    havenVentBaseY = new Map();
     icicles = null;
     engine.setData('winterIcicles', '');
     if (street?.tsid === WINTER_WALK_TSID) startIcicles(engine);
     clearExitWord(engine);
+    havenVentBaseY = new Map();
     if (isPracticeStreetTsid(street?.tsid)) drawExitWord(engine, street);
   },
 
@@ -339,6 +359,7 @@ export const rebuiltRoomsFeature = {
     clearCaption(engine);
     clearExitWord(engine);
     clearTaps(engine);
+    havenVentBaseY = new Map();
     icicles = null;
     engine.setData('winterIcicles', '');
   },
@@ -360,6 +381,10 @@ export const rebuiltRoomsFeature = {
     if (isPracticeStreetTsid(engine.streetTsid) && (!exitWord || exitWord.destroyed || !exitWord.parent)) {
       clearExitWord(engine);
       drawExitWord(engine, engine.street);
+    }
+    if (engine.streetTsid === WINTER_HAVEN_TSID) {
+      tickHavenVents(engine, now);
+      return;
     }
     if (engine.streetTsid !== WINTER_WALK_TSID) return;
     tickIcicles(engine, now);
