@@ -83,7 +83,7 @@ describe('a bag on touch', () => {
     // #1177: only a soulbound content keeps the bag (takeable.js 122-130), not a quest item or no_drop keepsake.
     assert.match(fnSource('packBagDropBlockReason'), /tradeRefusal\(s\.cls\) === 'soulbound'/);
     assert.doesNotMatch(fnSource('packBagDropBlockReason'), /packDropBlockReason\(s\.cls/);
-    assert.match(game, /packDropBlocked\(classTsid, stack = null\) \{\s*return packDropBlockReason\(classTsid\) \|\| \(stack\?\.bag \? packBagDropBlockReason\(classTsid, stack\.bag\) : ''\);/);
+    assert.match(game, /packDropBlocked\(classTsid, stack = null\) \{\s*return packDropBlockReason\(classTsid, stack \? \{[^}]*bag: stack\.bag \|\| '' \} : null\) \|\| \(stack\?\.bag \? packBagDropBlockReason\(classTsid, stack\.bag\) : ''\);/);
     // Drop from the menu keeps the same rule, in the same words.
     assert.match(fnSource('dropPackBag'), /const locked = packBagDropBlockReason\(classTsid, bagKey\);/);
     assert.match(game, /PACK_BAG_LOCKED = "This contains items locked to you and can't be dropped\."/);

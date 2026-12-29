@@ -128,7 +128,7 @@ describe('the row, the tip and the tray (game.js, js/ui/pack-row.js)', () => {
     assert.match(game, /const sortIcon = bagSortIcon\(s\.bag\.sort\);\n\s+if \(sortIcon\) \{[\s\S]{0,400}badge\.className = 'pack-bag-sort';/);
     assert.match(game, /\$\{sortWords \? `, sorted for \$\{sortWords\}` : ''\}, \$\{s\.bag\.used\} of \$\{s\.bag\.capacity\} slots used/);
     // A changed sort redraws the row.
-    assert.match(game, /s\.bag \? \[s\.bag\.used, s\.bag\.capacity, s\.bag\.open, s\.bag\.label, s\.bag\.sort \|\| ''\] : 0/);
+    assert.match(game, /s\.bag \? \[s\.bag\.used, s\.bag\.capacity, s\.bag\.open, s\.bag\.label, s\.bag\.sort \|\| '', s\.bag\.broken \|\| 0\] : 0/);
   });
 
   it('the tip: the name, then "Sorted for food" with its icon, then the slots line', () => {
