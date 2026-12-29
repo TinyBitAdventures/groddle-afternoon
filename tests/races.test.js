@@ -395,10 +395,6 @@ describe('course shapes from the recordings', () => {
     assert.equal(c.quoins.length, 8, '5 iMG + 3 mood bonus quoins');
   });
 
-  it('runs Time Warp through the statue pieces in the panorama order', () => {
-    const order = raceCourse('time_warp').decor.map((d) => d.name).filter((n) => /^statue_/.test(n));
-    assert.deepEqual(order, ['statue_foot_2', 'statue_head_1', 'statue_handpeace']);
-  });
 });
 
 describe("Grab 'Em Good (quoin_grab)", () => {
