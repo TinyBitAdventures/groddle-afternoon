@@ -37,7 +37,7 @@ const PUB = join(GAME_DIR, 'public');
 const skip = skipWithoutSite || phpSkip();
 
 /** Runs PHP with the site's classes loaded; the body echoes JSON. */
-const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["WordFilter", "Quarter", "HouseArt", "HomesMap", "HomesPages"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomesMap; use Groddle\\Minn\\HomesPages; use Groddle\\Minn\\HouseArt;
+const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["WordFilter", "Quarter", "HouseArt", "HomesMap", "HomesScenes", "HomesPages"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomesMap; use Groddle\\Minn\\HomesPages; use Groddle\\Minn\\HomesScenes; use Groddle\\Minn\\HouseArt;
   $pub = ${JSON.stringify(PUB)};
   $places = HomesMap::placesFrom(json_decode(file_get_contents("$pub/assets/streets/index.json"), true)["streets"], fn ($f) => json_decode((string) @file_get_contents("$pub/$f"), true));
   ${body}`], { maxBuffer: 1 << 26 }).toString());
@@ -46,6 +46,7 @@ const NOW = Date.UTC(2026, 10, 29, 12) / 1000;
 const day = (ago) => new Date((NOW - ago * 86400) * 1000).toISOString().slice(0, 19).replace('T', ' ');
 const row = (street, lot, o = {}) => ({ street, lot, claimed_at: day(o.ago ?? 0), home_house: o.lotHouse ? 1 : 0, show_name: o.show ?? 1, lot_name: o.lotName ?? '', name: o.name ?? 'Ada', listed: o.listed ?? 1, barred: o.barred ?? 0, slug: o.slug ?? 'ada', house: o.house ?? null, style: o.style ?? 'meadow' });
 const build = (rows) => php(`echo json_encode(HomesMap::build($places, json_decode(${JSON.stringify(JSON.stringify(rows))}, true), ${NOW}));`);
+const cardOf = (html, kind) => html.split('</section>')[0].split('<li class="homes-kind" ').find((c) => c.startsWith(`data-kind="${kind}"`));
 const lotOf = (snap, street, lot) => snap.areas.flatMap((a) => a.parts).find((p) => p.street === street).lots.find((l) => l.lot === lot);
 
 describe('the Homes page: the places come from the game\'s own street JSON (HomesMap::placesFrom)', { skip }, () => {
@@ -180,8 +181,9 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
   it('public: totals, strips of lots with their boundaries and houses, floors with "N of 8", no administrators\' part', () => {
     const html = draw('false');
     assert.match(html, /<h1>Homes<\/h1>/);
-    assert.match(html, /<p class="homes-figure-n">2 <span>of 78<\/span><\/p><p class="homes-figure-label">Quarter lots claimed/);
-    assert.match(html, /<p class="homes-figure-n">9 <span>of 88<\/span><\/p><p class="homes-figure-label">Apartments taken/);
+    assert.match(cardOf(html, 'quarters'), /<strong>76<\/strong> for sale[\s\S]*2 of 78 taken<\/p>/);
+    assert.match(cardOf(html, 'towers'), /<strong>39<\/strong> for sale[\s\S]*9 of 48 taken<\/p>/);
+    assert.match(cardOf(html, 'bogs'), /0 of 40 taken<\/p>/);
     assert.match(html, /<li class="homes-lot" data-state="claimed"><span class="homes-lot-no">1105<\/span><img class="homes-house" src="\/assets\/decos\/groddle\/door_asset_house_medium_03\.webp"/, 'the lot\'s own house as the owner\'s style draws it');
     assert.match(html, /<span class="homes-lot-no">1115<\/span><img class="homes-house" src="\/assets\/decos\/groddle\/door_asset_house_[a-z0-9_]+\.webp"[^>]*\/><span class="homes-lot-who">Claimed<\/span>(?:(?!<\/li>).)*, the lot's house</, 'their own style, name hidden: the lot\'s own house, never theirs');
     assert.doesNotMatch(html, /furniture_chassis/, 'no stand-in house mark');
@@ -247,6 +249,32 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
     for (const s of ['claimed', 'free', 'soon']) assert.ok(css.includes(`.homes-list[data-show="${s}"] :is(.homes-lot, .homes-door):not([data-state="${s}"])`), s);
   });
 
+  it('2026-12-28: the top is a card for each kind of home: its scene, what is left and from what price, its streets as links', () => {
+    const html = draw('false');
+    assert.match(html, /<p class="homes-all"><strong>11<\/strong> of <strong>254<\/strong> homes are taken\. <strong>243<\/strong> are for sale\.<\/p>/);
+    assert.deepEqual([...html.matchAll(/<li class="homes-kind" data-kind="(\w+)">/g)].map((m) => m[1]), ['estates', 'quarters', 'towers', 'treehouses', 'bogs']);
+    assert.deepEqual([...html.matchAll(/<div class="homes-group" data-kind="(\w+)">/g)].map((m) => m[1]), ['estates', 'quarters', 'towers', 'treehouses', 'bogs'], 'the page below in the same order');
+    const ids = new Set([...html.matchAll(/<section class="homes-area[^"]*" id="([^"]+)"/g)].map((m) => m[1]));
+    const links = [...html.slice(0, html.indexOf('homes-key')).matchAll(/<a href="#([^"]+)">/g)].map((m) => m[1]);
+    assert.deepEqual(new Set(links), ids, 'every street and building is on a card, and every link has its place');
+    assert.match(cardOf(html, 'estates'), /From 120,000 currants\.[\s\S]*Large homes, 1100 block<\/a> <span class="homes-count">4 for sale[\s\S]*Medium homes, 2100 block<\/a> <span class="homes-count">7 for sale/);
+    assert.match(cardOf(html, 'treehouses'), /2,000 currants each\.[\s\S]*>Doon Way<\/a> <span class="homes-count">21 for sale/);
+    // The scenes: hidden from screen readers, their houses the game's own files, a sign only with something for sale.
+    for (const k of ['estates', 'quarters', 'towers', 'treehouses', 'bogs']) {
+      const svg = cardOf(html, k).match(/<svg class="homes-scene"[\s\S]*?<\/svg>/)[0];
+      assert.match(svg, /aria-hidden="true"/);
+      assert.match(svg, /class="hs-sign"/);
+      const files = [...svg.matchAll(/<image href="\/(assets\/decos\/groddle\/[a-z0-9_]+\.webp)"/g)].map((m) => m[1]);
+      assert.ok(files.length >= 2, k);
+      for (const f of files) assert.ok(existsSync(join(PUB, f)), f);
+      assert.doesNotMatch(svg, /#[0-9a-f]{6}/i, 'coloured by art.css, day and night');
+    }
+    assert.doesNotMatch(php("echo json_encode(HomesScenes::draw('estates', '/', false));"), /hs-sign/);
+    const full = php(`echo json_encode(HomesPages::summary(['areas' => [['id' => 'a-quarter', 'kind' => 'quarter', 'name' => 'A Quarter', 'claimed' => 1, 'total' => 1, 'parts' => [['label' => '1100 block', 'claimed' => 1, 'total' => 1, 'lots' => [['lot' => 1105, 'price' => 4000, 'claim' => ['name' => '']]]]]]]]));`);
+    assert.match(full, /None are for sale right now\.[\s\S]*homes-kind-left">All taken<[\s\S]*<li data-full=""><a href="#a-quarter">A<\/a> <span class="homes-count">All taken/);
+    assert.doesNotMatch(full, /hs-sign|currants/);
+  });
+
   it('administrators: each area\'s share marked from 80%, claims a day, the note, the closed towers', () => {
     const html = draw('true');
     assert.match(html, /<h2 id="homes-admin-h">For administrators<\/h2>/);
@@ -296,7 +324,7 @@ describe('the Homes page: Sabudana Drama Towers\' floor 1, kept for a coffee sho
     }
     // Gregarious Towers' floor 1 sells as before; Sabudana's floor 2 too.
     assert.match(html, /<p class="homes-floor-name">Floor 1 <span class="homes-count">0 of 8<\/span> <span class="homes-floor-price">1,500 currants each<\/span>/);
-    assert.match(html, /<p class="homes-figure-n">0 <span>of 88<\/span><\/p><p class="homes-figure-label">Apartments taken/);
+    assert.match(cardOf(html, 'towers'), /0 of 48 taken<\/p>/, 'the coffee shop floor counts nowhere');
     assert.equal((html.match(/data-soon=""/g) || []).length, 1);
     assert.match(html, /<li><a href="\/homes\/\?show=coming-soon#homes-key"><span class="homes-key" data-state="soon" aria-hidden="true"><\/span>Coming soon <span class="homes-count">8<\/span><\/a><\/li>/, 'the key says so');
     assert.doesNotMatch(html, /—/);
@@ -459,8 +487,11 @@ describe('the Homes page: routes, query and stylesheet (site repo)', { skip: ski
     const css = site('homes/homes.css');
     assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, 'no raw colours');
     for (const t of css.match(/var\(--[a-z-]+/g)) {
-      assert.ok(['--bg', '--surface', '--fg', '--muted', '--border', '--accent', '--lead', '--track', '--moss', '--sun', '--sand', '--radius', '--radius-lg', '--font-title', '--font-body', '--font-mono', '--lots', '--h', '--hh', '--ar'].includes(t.slice(4)), t);
+      assert.ok(['--bg', '--surface', '--fg', '--muted', '--border', '--accent', '--lead', '--track', '--moss', '--sun', '--sand', '--radius', '--radius-lg', '--font-title', '--font-body', '--font-mono', '--lots', '--h', '--hh', '--ar', '--round'].includes(t.slice(4)) || t.startsWith('var(--art-'), t);
     }
+    // The drawing colours (the scenes, the hollow Bottletrees) are art.css's, every one of them there.
+    const art = site('homes/art.css');
+    for (const t of new Set(css.match(/var\(--art-[a-z-]+/g))) assert.ok(art.includes(`${t.slice(4)}:`), t);
     assert.match(css, /@media \(min-width: 641px\)/);
     assert.doesNotMatch(css, /max-width: \d+px\)/, 'no desktop-first queries');
   });

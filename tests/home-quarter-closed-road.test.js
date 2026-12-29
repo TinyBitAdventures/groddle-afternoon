@@ -309,7 +309,7 @@ describe('a home quarter closes with its parent street project (Fairgower Lane 4
 
   it("the site's Homes page says nothing of a road: the site has no world state (job 43 is built on live)", { skip: skipWithoutSite || phpSkip() }, () => {
     const pub = join(root, 'public');
-    const out = JSON.parse(execFileSync(PHP, ['-r', `foreach (["WordFilter", "Quarter", "HouseArt", "HomesMap", "HomesPages"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomesMap; use Groddle\\Minn\\HomesPages;
+    const out = JSON.parse(execFileSync(PHP, ['-r', `foreach (["WordFilter", "Quarter", "HouseArt", "HomesMap", "HomesScenes", "HomesPages"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomesMap; use Groddle\\Minn\\HomesPages;
       $pub = ${JSON.stringify(pub)};
       $places = HomesMap::placesFrom(json_decode(file_get_contents("$pub/assets/streets/index.json"), true)["streets"], fn ($f) => json_decode((string) @file_get_contents("$pub/$f"), true));
       $snap = HomesMap::build($places, [], 1764417600);

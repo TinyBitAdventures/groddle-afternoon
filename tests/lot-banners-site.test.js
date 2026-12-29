@@ -22,7 +22,7 @@ import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const skipSite = (!HAS_SITE && 'no groddle-afternoon-site checkout') || phpSkip();
 const PUB = join(GAME_DIR, 'public');
-const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["WordFilter", "Quarter", "HouseArt", "HomesMap", "HomesPages", "LotBanners"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomesMap; use Groddle\\Minn\\HomesPages; use Groddle\\Minn\\LotBanners;
+const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["WordFilter", "Quarter", "HouseArt", "HomesMap", "HomesScenes", "HomesPages", "LotBanners"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomesMap; use Groddle\\Minn\\HomesPages; use Groddle\\Minn\\LotBanners;
   $pub = ${JSON.stringify(PUB)};
   $places = HomesMap::placesFrom(json_decode(file_get_contents("$pub/assets/streets/index.json"), true)["streets"], fn ($f) => json_decode((string) @file_get_contents("$pub/$f"), true));
   ${body}`], { maxBuffer: 1 << 26 }).toString());

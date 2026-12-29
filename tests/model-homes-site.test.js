@@ -141,7 +141,7 @@ describe('the pages (HomesMap.php, HomesPages.php, PlayerHomes.php)', { skip: sk
     assert.deepEqual(r.b.areas[0].parts[0].lots[0].claim, { lotHouse: false, name: 'Zz Ada', slug: 'zz-ada', lotName: '', house: null });
     assert.match(r.html, /1 of 2 estates claimed/);
     assert.match(r.html, /200,000/);
-    assert.match(r.html, /Estates claimed/);
+    assert.match(r.html, /data-kind="estates">[\s\S]*1 of 2 taken<\/p>/);
     assert.doesNotMatch(page(model, [{ ...row, show_name: 0 }]).html, /Zz Ada|zz-ada/);
     assert.doesNotMatch(r.html, DASH);
   });

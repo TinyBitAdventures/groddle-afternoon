@@ -123,7 +123,7 @@ describe('Froughtful Villa Apartments (Shimla Mirch Bog Apartments)', () => {
 
   it('appears on /homes/ as a 3-floor Bottletree building with Bottletree door art and no lift', { skip: !HAS_SITE || !HAS_PHP }, () => {
     const out = JSON.parse(execFileSync(PHP, ['-r', `
-      foreach (["Quarter", "HomesMap", "HomesPages"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php";
+      foreach (["Quarter", "HomesMap", "HomesScenes", "HomesPages"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php";
       use Groddle\\Minn\\HomesMap;
       use Groddle\\Minn\\HomesPages;
       $places = HomesMap::placesAt(${JSON.stringify(join(root, 'public'))});
@@ -140,7 +140,11 @@ describe('Froughtful Villa Apartments (Shimla Mirch Bog Apartments)', () => {
     assert.deepEqual(out.area.parts.map((p) => [p.label, p.total]), [['Floor 1', 4], ['Floor 2', 1], ['Floor 3', 5]]);
     assert.ok(out.html.includes('door_asset_bottletree_apartment.webp'));
     assert.ok(!out.html.includes('homes-lift'));
-    assert.ok(out.html.includes('Bottletree entrance'));
+    // Austin 2026-12-28: the rooms as the building has them, with no empty cells: the great room on top, 201 beside the way in, 101 apart from 102 to 104.
+    const rooms = [...out.html.matchAll(/<div class="homes-room"[\s\S]*?<\/ol>/g)].map((m) => [...m[0].matchAll(/homes-door-no">(\d+)/g)].map((d) => Number(d[1])));
+    assert.deepEqual(rooms, [[301, 302, 303, 304, 305], [201], [101], [102, 103, 104]]);
+    assert.match(out.html, /homes-door-no">201<[\s\S]*?<p class="homes-way"><img src="\/assets\/decos\/groddle\/door_asset_bottletree_exit\.webp"[^>]*\/>Way in from Froughtful Fen<\/p>/);
+    assert.equal((out.html.match(/homes-way/g) || []).length, 1);
   });
 });
 
@@ -239,7 +243,7 @@ describe('Non-Shimla Firebog Bottletree Apartments (Chakra Phool, Jethimadh, Kal
 
   it('all four Bog apartment buildings appear on /homes/ as 3-floor Bottletree buildings', { skip: !HAS_SITE || !HAS_PHP }, () => {
     const out = JSON.parse(execFileSync(PHP, ['-r', `
-      foreach (["Quarter", "HomesMap", "HomesPages"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php";
+      foreach (["Quarter", "HomesMap", "HomesScenes", "HomesPages"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php";
       use Groddle\\Minn\\HomesMap;
       $places = HomesMap::placesAt(${JSON.stringify(join(root, 'public'))});
       $snap = HomesMap::build($places, [], time());

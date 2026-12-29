@@ -592,7 +592,7 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
     assert.match(lis[1105], /<img class="homes-house" src="\/assets\/decos\/groddle\/door_asset_treehouse_01\.webp"/);
     assert.match(lis[1105], /<span class="homes-lot-who"><a href="\/players\/zz-ada\/">Zz Ada<\/a><\/span>/, 'shown by default, with the Players page link');
     assert.match(lis[1115], /<a href="\/players\/zz-bo\/">Zz Bo<\/a>/);
-    assert.match(html, /<p class="homes-figure-n">2 <span>of 7<\/span><\/p><p class="homes-figure-label">Treehouses held/);
+    assert.match(html, /data-kind="treehouses">[\s\S]*2 of 7 taken<\/p>/);
     assert.doesNotMatch(html, /Treehouse nobody holds|data-state="open"/, 'no third key: a free treehouse is for sale (2026-12-07)');
     assert.match(html, /Every treehouse nobody holds is for sale: buy one in the game with a Groddle Gazette\./);
   });
