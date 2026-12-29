@@ -81,7 +81,7 @@ import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=c59c5322';
-import { homesFeature } from './homes-feature.js?v=f1eec282';
+import { homesFeature } from './homes-feature.js?v=a8ae20c3';
 import { towerApi } from './home-tower-feature.js?v=90d29f7a';
 import { levelInfoForXp } from '../progression.js?v=03407362';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
@@ -154,16 +154,16 @@ import {
   teachButler,
   visitorGiftsReport,
   visitorsReport,
-} from '../butler.js?v=c3a1013e';
+} from '../butler.js?v=7640df72';
 import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, ownerImagined } from '../ur-birthday.js?v=7a821ca3';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=afb4eda0';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=cb09ddb4';
 import { takeDragged } from '../drag-stack.js?v=2ba2a9c6';
-import { worldPoint } from './world-drop-feature.js?v=c1556b76';
+import { worldPoint } from './world-drop-feature.js?v=405c1cea';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -1273,7 +1273,7 @@ function greetOwner(engine) {
   if (!view?.butler || !st.owned) return;
   const t = now();
   rt.greeting = {
-    greeting: ownerGreeting(st, t),
+    greeting: ownerGreeting(st, t, { zilloween: Boolean(engine.query?.('seasonActive', 'zilloween')) }),
     after: afterGreetingForOwner(st, t),
     mail: packagesAndMessagesForOwner(st, { mail: (engine.mailUnread?.() || 0) > 0, now: t }),
   };

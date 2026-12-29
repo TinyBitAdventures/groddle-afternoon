@@ -57,19 +57,22 @@ export const FOREST_MACHINE_ROOM_SOURCE =
   'reconstruction: Forest Community Machine Room (LIF16EM56A12FSB, not in tinyspeck/glitch-locations); geometry copied from the Meadow Community Machine Room (GCR101Q98A12EHH, tinyspeck/glitch-locations locations-xml.zip, CC0), the template every community machine room shares';
 
 /**
- * What the room held (placed by js/machine-rooms.js, G169). Read off the 2012-05-21
- * street render (reference only): a Fuelmaker on the first floor cross, the
- * Blockmaker on the third, a Fuelmaker by the way out, and a Notice Board with
- * one note pinned on the right wall. The archived rooms, for comparison
- * (L*.xml objrefs, 2013-03): Meadow a Woodworker, two Blockmakers, a
+ * What the room held (placed by js/machine-rooms.js, G169). Read off the final
+ * Glitch full-street snap (Forest Community Machine Room_cleops.png, reference
+ * only) and the 2012-05-21 street render: five machines across the floor
+ * (Fuelmaker, Metal Machine, Blockmaker, Woodworker, Fuelmaker) and a Notice
+ * Board with one note pinned on the right wall. The archived rooms, for
+ * comparison (L*.xml objrefs, 2013-03): Meadow a Woodworker, two Blockmakers, a
  * Fuelmaker, a Metal Machine, a Note and a Notice Board; Besara a Blockmaker,
  * a Metal Machine, a Fuelmaker, a Woodworker and a Notice Board.
  */
 export const FOREST_MACHINE_ROOM_HELD = Object.freeze({
   machines: Object.freeze([
-    Object.freeze({ classTsid: 'fuelmaker', x: -486, why: 'street render 2012-05-21 (~110 of 720 px): on the first floor cross' }),
-    Object.freeze({ classTsid: 'blockmaker', x: -29, why: 'street render 2012-05-21 (~345 px): on the third floor cross' }),
-    Object.freeze({ classTsid: 'fuelmaker', x: 496, why: 'street render 2012-05-21 (~615 px): right of the fourth cross, by the way out' }),
+    Object.freeze({ classTsid: 'fuelmaker', x: -486, why: 'final Glitch snap & 2012-05-21 render (~110 of 720 px): first floor cross' }),
+    Object.freeze({ classTsid: 'metalmaker', x: -247, why: 'final Glitch snap (~233 of 720 px): second floor cross' }),
+    Object.freeze({ classTsid: 'blockmaker', x: -29, why: 'final Glitch snap & 2012-05-21 render (~345 px): third floor cross' }),
+    Object.freeze({ classTsid: 'woodworker', x: 185, why: 'final Glitch snap (~455 of 720 px): fourth floor cross' }),
+    Object.freeze({ classTsid: 'fuelmaker', x: 496, why: 'final Glitch snap & 2012-05-21 render (~615 px): right of the fourth cross, by the way out' }),
   ]),
   furniture: Object.freeze({ bag_notice_board: 1 }),
 });

@@ -241,6 +241,10 @@ export function hellBarArt() {
     ...Array.from({ length: 12 }, (_, i) => fill(0x020000, R - 120 + i * 20, R - 100 + i * 20, FLOOR_Y - 6, B + 40, -55.5, Math.round(((i + 1) / 13) * 0.92 * 100) / 100)),
     fill(0x020000, R + 120, R + HELL_BAR_DARK_RUN, FLOOR_Y - 6, B + 40, -55.5, 0.92),
     piece('counter', COUNTER.x, COUNTER.bottom, -52, { w: COUNTER.w, h: COUNTER.h, why: counterWhy }),
+    // G164 / W262: the two Wine of the Dead bottles resting on the counter in Hell Bar_mackenzie.png:
+    // one tilted on the raised left lip, and one upright on the far right counter top.
+    piece('wine_of_the_dead_01b_k1', 578, COUNTER_TOP_Y - 12, -51, { r: -42, why: 'G164: tilted Wine of the Dead bottle on the raised left bar lip (Hell Bar_mackenzie.png).' }),
+    piece('wine_of_the_dead_01a_k1', 1222, COUNTER_TOP_Y + 4, -51, { why: 'G164: upright Wine of the Dead bottle on the far right counter top (Hell Bar_mackenzie.png).' }),
     piece('skull_decal', 940, FLOOR_Y - 8, -51, { why: "kukubee k01_fossil_01 (a skull and its bones on felt) in the decal's orange: the counter front's emblem (Snaps, video t115)." }),
     ...STOOLS.map((x) => piece('stool', x, STOOL_BOTTOM, -50, { why: 'firebog chair, the round three-legged stool before the counter (Snaps, video).' })),
   ];

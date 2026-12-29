@@ -88,6 +88,48 @@ export const NARAKA_DRINKS = Object.freeze([
     footage: Object.freeze([]),
     report: 1267,
   }),
+  // W262 (2026-12-29): Mada Tamaha floor blood-puddle Tomatoes shown in GlitchAddict footage
+  // (P0RI-eDCBBA frames 7-11), sitting along the lower central cavern floor platforms.
+  Object.freeze({
+    id: 'mada-tamaha-tomato-1',
+    street: 'GA524M0OMOE2OGT',
+    classTsid: 'tomato',
+    x: -740,
+    platform: 'plat_1318974673731',
+    footage: Object.freeze(['P0RI-eDCBBA@7']),
+  }),
+  Object.freeze({
+    id: 'mada-tamaha-tomato-2',
+    street: 'GA524M0OMOE2OGT',
+    classTsid: 'tomato',
+    x: -395,
+    platform: 'plat_1318974673793',
+    footage: Object.freeze(['P0RI-eDCBBA@8']),
+  }),
+  Object.freeze({
+    id: 'mada-tamaha-tomato-3',
+    street: 'GA524M0OMOE2OGT',
+    classTsid: 'tomato',
+    x: -55,
+    platform: 'plat_1318974673797',
+    footage: Object.freeze(['P0RI-eDCBBA@9']),
+  }),
+  Object.freeze({
+    id: 'mada-tamaha-tomato-4',
+    street: 'GA524M0OMOE2OGT',
+    classTsid: 'tomato',
+    x: 155,
+    platform: 'plat_1318991020498',
+    footage: Object.freeze(['P0RI-eDCBBA@10']),
+  }),
+  Object.freeze({
+    id: 'mada-tamaha-tomato-5',
+    street: 'GA524M0OMOE2OGT',
+    classTsid: 'tomato',
+    x: 340,
+    platform: 'plat_1318991020499',
+    footage: Object.freeze(['P0RI-eDCBBA@11']),
+  }),
 ]);
 
 const NARAKA_DRINK_STREETS = new Set(NARAKA_DRINKS.map((d) => d.street));

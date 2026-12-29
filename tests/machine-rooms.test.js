@@ -39,8 +39,8 @@ import {
   renderX,
   roomMachineVerbs,
   tankFuel,
-} from '../public/js/machine-rooms.js?v=016ec9e7';
-import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from '../public/js/forest-machine-room.js?v=5f7e4589';
+} from '../public/js/machine-rooms.js?v=b1e95442';
+import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from '../public/js/forest-machine-room.js?v=61f0117b';
 import { FRESH_FUEL, MAX_FUEL, refuelMachine } from '../public/js/machines.js?v=f2210d2d';
 import { DROP_TABLES, applyDropResult, rollDropTable } from '../public/js/drop-tables.js?v=e2bd83de';
 import { countItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
@@ -50,7 +50,7 @@ import { fixedFurniturePoints, furniturePlacementGroups } from '../public/js/str
 import { worldToScreen } from '../public/js/street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=76abded5';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=5db1f62a';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=4b22cc5b';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(spike, '../glitch-GameServerJS');
@@ -460,7 +460,7 @@ describe('the feature in a room', () => {
       machineRoomsFeature.onStreetEnter(engine.street, engine);
       assert.equal(engine.data.machineRoom, 'GCR101Q98A12EHH');
       assert.equal(engine.data.machineRoomMachines, '5');
-      assert.deepEqual(machineRoomsFeature._state().machines.map((m) => m.classTsid), ['blockmaker', 'blockmaker', 'fuelmaker', 'woodworker', 'metalmaker']);
+      assert.deepEqual(machineRoomsFeature._state().machines.map((m) => m.classTsid), ['blockmaker', 'woodworker', 'metalmaker', 'fuelmaker', 'blockmaker']);
       const fm = shared.registered.find((t) => t.classId === 'fuelmaker');
       assert.deepEqual(machineRoomsFeature.verbsFor(fm, engine).map((v) => v.id), ['use', 'refuel']);
       assert.equal(machineRoomsFeature.runVerb(fm, 'use', engine), true);
@@ -476,7 +476,7 @@ describe('the feature in a room', () => {
       assert.equal(busy[0].reason, 'The machine is still running. 42 seconds remaining.');
       assert.equal(engine.station.startJob({ key: 'fuel_cell', recipe: RECIPE_CATALOG.fuel_cell, qty: 1 }), false, 'one job at a time');
       tick(engine, 10_000);
-      assert.match(machineRoomsFeature._state().machines[2].subtitle, /^Working · 32 seconds left$/);
+      assert.match(machineRoomsFeature._state().machines[3].subtitle, /^Working · 32 seconds left$/);
       // Leave; the job finishes while you are elsewhere (finishMakingKnown is on the player's timer).
       machineRoomsFeature.onStreetClear(engine);
       assert.ok(engine.sounds.includes('stop ACTIVE'));

@@ -326,7 +326,7 @@ function useReshuffleCard(engine = engineRef) {
 function afterRedeal(engine, message) {
   flipped = -1;
   lastResult = 'redeal';
-  play('CLICK_SUCCESS');
+  play('HAND_SWIPE', { volume: 0.72 });
   engine.pushActivity(message);
   engine.refreshPack?.();
   engine.save();
@@ -697,11 +697,12 @@ function openPanel(opts = {}) {
   // #333: warm the purchase sound with the panel. A cold file that takes longer than the sound
   // board's 350 ms falls back to its synth (sound-board.js LATE_FILE_MS), and the 90 KB
   // imagination_upgrade.mp3 was fetched only at the moment of buying.
-  engineRef.preloadSounds?.([PURCHASE_SOUND]);
+  engineRef.preloadSounds?.([PURCHASE_SOUND, 'HAND_PULL_DOWN', 'HAND_SWIPE']);
   if (opts.view) view = opts.view;
   refillHand(engineRef);
   panel.hidden = false;
   flipped = -1;
+  if (view === 'hand') play('HAND_PULL_DOWN', { volume: 0.65 });
   render(true);
   publish(engineRef);
 }

@@ -155,6 +155,8 @@ export const BUTLER_ITEM = Object.freeze({
 /** items/include/butler_strings.js strTable, the lines the solo Butler can say (verbatim). */
 export const BUTLER_STRINGS = Object.freeze({
   ownerGreeting: 'Welcome home.',
+  /** butler_data.js:612 / bag_butler.js:3628: seasonal Zilloween greeting. */
+  zilloweenGreeting: 'Happy Zilloween!',
   ownerAwayTime: " You haven't been home for $time_away days.",
   ownerAwayTimeLong: ' I must admit I feel slightly neglected.',
   ownerNumVisitors: ' $visitors people have stopped by today.',
@@ -708,8 +710,8 @@ export function daysAway(state, now = Date.now()) {
 }
 
 /** greetPlayer, owner branch (bag_butler.js 2816-2820 + getGreetingForOwner): bow and say this. */
-export function ownerGreeting(state, now = Date.now()) {
-  let greeting = BUTLER_STRINGS.ownerGreeting;
+export function ownerGreeting(state, now = Date.now(), { zilloween = false } = {}) {
+  let greeting = zilloween ? BUTLER_STRINGS.zilloweenGreeting : BUTLER_STRINGS.ownerGreeting;
   if (state.ownerGreeting) greeting += ` ${state.ownerGreeting}`;
   const days = daysAway(state, now);
   const timeAway = days.toFixed(2);

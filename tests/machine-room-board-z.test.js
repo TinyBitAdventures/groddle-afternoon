@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { itemZ } from '../public/js/item-bands.js?v=ef8603a4';
-import { MACHINE_ROOM_BOARD, MACHINE_ROOM_LAYOUTS, hallRoomLayout } from '../public/js/machine-rooms.js?v=016ec9e7';
+import { MACHINE_ROOM_BOARD, MACHINE_ROOM_LAYOUTS, hallRoomLayout } from '../public/js/machine-rooms.js?v=b1e95442';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = fs.readFileSync(path.join(root, 'public/js/features/machine-rooms-feature.js'), 'utf8');
@@ -26,8 +26,8 @@ test('#970 room machines take their own item band, never a fixed number', () => 
 
 test('#970 every room machine draws over the Notice Board (Meadow, Besara, Forest, Group Hall rooms)', () => {
   const layouts = [...Object.values(MACHINE_ROOM_LAYOUTS), hallRoomLayout('1')];
-  const meadowMetal = MACHINE_ROOM_LAYOUTS.GCR101Q98A12EHH.machines.find((m) => m.classTsid === 'metalmaker');
-  assert.ok(Math.abs(meadowMetal.x - MACHINE_ROOM_BOARD.x) < 106 + 60, 'the Metal Machine stands under the board');
+  const meadowByBoard = MACHINE_ROOM_LAYOUTS.GCR101Q98A12EHH.machines.find((m) => Math.abs(m.x - MACHINE_ROOM_BOARD.x) < 106 + 60);
+  assert.ok(meadowByBoard, 'a Meadow machine stands under the board');
   for (const layout of layouts) {
     for (const m of layout.machines) {
       assert.ok(itemZ(m.classTsid) > boardZ, `${layout.label} ${m.classTsid}`);

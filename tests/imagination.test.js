@@ -409,9 +409,9 @@ describe('report 135: search and a kind filter on Your upgrades', () => {
 
 describe('#333 (G751): buying an upgrade card plays YOU_WIN', () => {
   it('ImaginationPurchaseUpgradeUI.as 226: the purchase plays YOU_WIN, warmed when the panel opens', async () => {
-    const { PURCHASE_SOUND } = await import('../public/js/features/imagination-feature.js?v=43f92387');
+    const { PURCHASE_SOUND } = await import('../public/js/features/imagination-feature.js?v=89166562');
     assert.equal(PURCHASE_SOUND, 'YOU_WIN');
-    const { resolveSound } = await import('../public/js/sound-board.js?v=8d01e2ee');
+    const { resolveSound } = await import('../public/js/sound-board.js?v=8c375b98');
     const sound = resolveSound(PURCHASE_SOUND);
     assert.equal(sound.file, 'assets/audio/sfx/YOU_WIN.mp3');
     assert.ok(existsSync(join(publicRoot, sound.file)), sound.file);
@@ -420,6 +420,6 @@ describe('#333 (G751): buying an upgrade card plays YOU_WIN', () => {
     assert.match(buy, /play\(PURCHASE_SOUND, \{ volume: 0\.7 \}\);/);
     assert.doesNotMatch(buy, /IMAGINATION_PURCHASE/);
     const open = src.slice(src.indexOf('function openPanel('), src.indexOf('function closePanel('));
-    assert.match(open, /engineRef\.preloadSounds\?\.\(\[PURCHASE_SOUND\]\);/);
+    assert.match(open, /engineRef\.preloadSounds\?\.\(\[PURCHASE_SOUND\b/);
   });
 });

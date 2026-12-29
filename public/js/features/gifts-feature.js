@@ -58,7 +58,7 @@ import { createMinnAccount } from '../minn-account.js?v=913b5387';
 import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=bd01ebfa';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=8dbbeff5';
 import { noteDropWire } from '../ground-notes.js?v=1393e1f7';
 import {
   BOX_KEEP,
@@ -810,6 +810,15 @@ function createSession(engine, client) {
     if (fx.takeBag) takeGivenBag(fx.takeBag, sent?.bagKey || fx.takeBag.key);
     if (fx.giveBag) giveGivenBag(fx.giveBag);
     for (const row of fx.counters) engine.achievement?.(row.counter, row.amount, row.detail);
+    if (gift.item?.c) {
+      engine.query?.('zilloweenCandyGifted', {
+        side: gift.side,
+        otherId: gift.otherId ?? gift.other ?? '',
+        otherName: gift.otherName ?? '',
+        cls: gift.item.c,
+        count: gift.item.n || 1,
+      }, engine);
+    }
     lastLine = fx.line;
     engine.pushActivity?.(fx.line);
     engine.toast?.(fx.line, 3200);

@@ -53,7 +53,7 @@
  */
 
 import { itemCount } from './item-names.js?v=02574403';
-import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from './forest-machine-room.js?v=5f7e4589';
+import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from './forest-machine-room.js?v=61f0117b';
 import { MACHINE_ROOMS } from './exploration.js?v=ccf76895';
 import { FRESH_FUEL, FUEL_PER_CELL, MAX_FUEL } from './machines.js?v=f2210d2d';
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
@@ -142,23 +142,23 @@ export const MACHINE_ROOM_LAYOUTS = Object.freeze({
     label: 'Meadow Community Machine Room',
     sourceTsid: 'LCR101Q98A12EHH',
     machines: Object.freeze([
-      machine('IA56S8OHNQ52CNI', 'blockmaker', renderX(106), '2011-09-30 render, first Blockmaker'),
-      machine('IDOM9CJS0UJ2SQ6', 'blockmaker', renderX(233), '2011-09-30 render, second Blockmaker'),
-      machine('IDOOVGC4SRJ2PBN', 'fuelmaker', renderX(340), '2011-09-30 render, first Fuelmaker'),
-      machine('IA5RL1JTRQS2J4J', 'woodworker', renderX(447), 'judgement: the render\'s second Fuelmaker spot (2013 lists one Fuelmaker and a Woodworker)'),
-      machine('IA5A0MC9AHV27GT', 'metalmaker', renderX(615), 'judgement: not in the 2011 render; the by-the-door spot the Forest render uses'),
+      machine('IA56S8OHNQ52CNI', 'blockmaker', renderX(106), 'final Glitch snap (Meadow Community Machine Room_cleops.png): first Blockmaker'),
+      machine('IA5RL1JTRQS2J4J', 'woodworker', renderX(233), 'final Glitch snap: Woodworker on the second floor cross'),
+      machine('IA5A0MC9AHV27GT', 'metalmaker', renderX(340), 'final Glitch snap: Metal Machine on the third floor cross'),
+      machine('IDOOVGC4SRJ2PBN', 'fuelmaker', renderX(447), 'final Glitch snap: Fuelmaker on the fourth floor cross'),
+      machine('IDOM9CJS0UJ2SQ6', 'blockmaker', renderX(615), 'final Glitch snap: second Blockmaker by the door'),
     ]),
     board: MACHINE_ROOM_BOARD,
-    boardWhy: 'no render shows Meadow\'s board; hung where Besara\'s and Forest\'s hang',
+    boardWhy: 'final Glitch snap: hung on the right wall where Besara\'s and Forest\'s hang',
   }),
   GA9MU59GB792T80: Object.freeze({
     label: 'Besara Community Machine Room',
     sourceTsid: 'LA9MU59GB792T80',
     machines: Object.freeze([
-      machine('IHV17TANAHV25N4', 'fuelmaker', renderX(108), '2012-05-16 render'),
-      machine('IA9LA103LQA2J8U', 'blockmaker', renderX(232), '2012-05-16 render'),
-      machine('IHV10AAIAHV2S0H', 'metalmaker', renderX(345), 'judgement: the render\'s first X mark (which of the two later machines went where is not recorded)'),
-      machine('IHV13PMKAHV2IEG', 'woodworker', renderX(460), 'judgement: the render\'s second X mark'),
+      machine('IHV17TANAHV25N4', 'fuelmaker', renderX(108), 'final Glitch snap & 2012-05-16 render'),
+      machine('IA9LA103LQA2J8U', 'blockmaker', renderX(232), 'final Glitch snap & 2012-05-16 render'),
+      machine('IHV13PMKAHV2IEG', 'woodworker', renderX(345), 'final Glitch snap (Besara Community Machine Room_cleops.png): Woodworker on the third cross'),
+      machine('IHV10AAIAHV2S0H', 'metalmaker', renderX(460), 'final Glitch snap (Besara Community Machine Room_cleops.png): Metal Machine on the fourth cross'),
     ]),
     board: MACHINE_ROOM_BOARD,
     boardWhy: '2012-05-16 render',

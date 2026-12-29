@@ -112,12 +112,13 @@ import { indoorReason } from '../indoors.js?v=3dc0f457';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=223df590';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=463a6e4d';
+import { emblemCostFor } from '../shrines.js?v=b9042822';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=8406cba4';
-import { payDrop } from './drops-feature.js?v=4037abf1';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=83102eef';
+import { payDrop } from './drops-feature.js?v=53dd9564';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=fc890bad';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
+import { partySpaceForStreet } from '../party-spaces.js?v=d3bbc51d';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
   CANDY_CLASSES,
@@ -468,6 +469,15 @@ function rotPumpkins(engine) {
     removeItem(inv, cls, n);
     for (const [id, qty] of smashOutcome(cls).items) addItem(inv, id, qty * n);
     any = true;
+  }
+  // W262: also rot carved/lit pumpkins stored in Home Cabinets (and bags inside them) or SDBs.
+  const storedRotted = engine.query?.('rotStoredItems', PUMPKIN_CLASSES, engine);
+  if (storedRotted && typeof storedRotted === 'object') {
+    for (const [cls, n] of Object.entries(storedRotted)) {
+      if (!n || !PUMPKIN_CLASSES.includes(cls)) continue;
+      for (const [id, qty] of smashOutcome(cls).items) addItem(inv, id, qty * n);
+      any = true;
+    }
   }
   for (const row of state.placed) {
     for (const [id, qty] of smashOutcome(row.cls).items) addItem(inv, id, qty);
@@ -1162,7 +1172,10 @@ function smashPumpkin(engine, cls, copy = null) {
 
 function placePumpkin(engine, cls, copy = null) {
   const ctx = engine.homeContext?.() || {};
-  const check = placeCheck({ inHome: ctx.inHome || HOME_TSIDS.has(engine.streetTsid), partySpace: false });
+  const check = placeCheck({
+    inHome: ctx.inHome || HOME_TSIDS.has(engine.streetTsid),
+    partySpace: Boolean(partySpaceForStreet(engine.streetTsid)),
+  });
   if (!check.ok) return say(engine, check.msg, false), true;
   if (countItem(engine.inv, cls) < 1) return true;
   const p = engine.player;
@@ -2392,6 +2405,36 @@ export const seasonsFeature = {
     cardTravel.busy = false;
     cardTravel.at = 0;
     cardTravel.later.clear();
+  },
+
+  /** Active seasonal event check (e.g. butler Zilloween greeting). */
+  seasonActive(id) {
+    return isOn(id);
+  },
+
+  /**
+   * W262 (online Zilloween candy giving): settled player-to-player candy gifts count for
+   * Tricksy-Treater (`zilloween_candy_given`) and award the 30 s +20 mood boost (zilloweenBoostCheck).
+   */
+  zilloweenCandyGifted(info, engine) {
+    if (!info || !CANDY_CLASSES.includes(info.cls)) return false;
+    if (!isOn('zilloween')) return false;
+    if (info.side === 'gave') {
+      const key = `pc:${String(info.otherId || info.otherName || 'player')}`;
+      const res = recordCandyGiven(state, key);
+      if (res.fresh) engine.achievement?.(`zilloween_candy_given:${key}`, 1);
+      for (const id of res.badges) engine.grantAchievement?.(id);
+      pendingBoosts.push({
+        at: Date.now() + 2500,
+        candy: info.cls,
+        recipient: null,
+        name: info.otherName || 'a Glitch',
+      });
+      engine.save?.();
+      publish(engine);
+      return true;
+    }
+    return false;
   },
 
   /** QA / tests. */

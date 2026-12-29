@@ -40,9 +40,9 @@
   },
   "counts": {
     "fixing": 4,
-    "known": 37,
+    "known": 36,
     "unreleased": 0,
-    "fixed": 1297,
+    "fixed": 1298,
     "lost": 10,
     "purpose": 17,
     "idea": 9
@@ -661,11 +661,6 @@
         {
           "id": "F618",
           "text": "Six street ends from the latest sweep are not checked by hand yet, so a few may still show a bare strip past the end while the Social panel is folded to its rail.",
-          "state": "known"
-        },
-        {
-          "id": "G1168",
-          "text": "Two original street triggers have no handler yet: the camera pan to the street spirit on Progress Way, and the familiar hint on Intate Treats.",
           "state": "known"
         },
         {
@@ -1415,6 +1410,12 @@
           "version": "v0.126.0"
         },
         {
+          "id": "G1168",
+          "text": "Two original street triggers have no handler yet: the camera pan to the street spirit on Progress Way, and the familiar hint on Intate Treats.",
+          "state": "fixed",
+          "version": "v0.76.0"
+        },
+        {
           "id": "G681",
           "text": "All 35 walk-in teleporters have been checked; 8 still have no destination because their original targets are lost in the archive.",
           "state": "lost"
@@ -1431,7 +1432,7 @@
       "items": [
         {
           "id": "G164",
-          "text": "The small dark figure on the Hell Bar's counter, and the bar's own music, are still unidentified.",
+          "text": "The Hell Bar's own music (and a tiny dark figure on the counter in two early 2012 snaps) is still unidentified.",
           "state": "known"
         },
         {

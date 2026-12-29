@@ -260,6 +260,7 @@ export const PARADISE_EXIT_ART = Object.freeze({
     sprite: 'door_asset_apartment_hall_right',
     w: 50,
     h: 138,
+    plank: 'EXIT',
   }),
   slip_n_slide: SLIP_N_SLIDE_IGLOO,
 });
@@ -275,10 +276,43 @@ export const STARLIT_NIGHT_CLOUDS = Object.freeze([
   Object.freeze({ x: 1569, y: 587, w: 434, h: 77, r: -49, z: 2 }),
   Object.freeze({ x: 1516, y: 743, w: 256, h: 61, r: 0, z: 3 }),
   Object.freeze({ x: 1305, y: 892, w: 803, h: 103, r: 0, z: 1 }),
-  Object.freeze({ x: -49, y: 751, w: 475, h: 55, r: 0, z: 4, flip: true }),
+  Object.freeze({ x: -49, y: 751, w: 475, h: 55, r: 0, z: 4, flip: true, startCloud: true }),
   Object.freeze({ x: 769, y: 899, w: 803, h: 103, r: -1, z: 0 }),
 ]);
 export const STARLIT_NIGHT_CLOUD_SPRITE = 'cloud_blueShade3';
+
+/**
+ * W262: Starlit Night's three corey_sign_blank deco signs from GHFCVOD2GN631RJ.json
+ * (screen space: source x + 750, source y + 900). The start sign fades out with the
+ * left start cloud on takeoff; the two completion signs fade in once all stars are lit
+ * (Starlit Night_zoi.png, Starlit Night Completed_zoi.png).
+ */
+export const STARLIT_NIGHT_SIGNS = Object.freeze({
+  start: Object.freeze({
+    id: 'corey_sign_blank_1339456562973',
+    text: 'Spacebar to Fly',
+    x: 92,
+    y: 629,
+    w: 156,
+    h: 45,
+  }),
+  congrats: Object.freeze({
+    id: 'corey_sign_blank_1340398529211',
+    text: 'Congratulations! You helped light up the night sky!',
+    x: 786,
+    y: 390,
+    w: 360,
+    h: 48,
+  }),
+  stay: Object.freeze({
+    id: 'corey_sign_blank_1340932887540',
+    text: 'Feel free to stay a while.',
+    x: 788,
+    y: 448,
+    w: 320,
+    h: 34,
+  }),
+});
 
 export const STARLIT_NIGHT_MOON_FADE_MS = 1500;
 export const STARLIT_NIGHT_STAR_FADE_MS = 1000;

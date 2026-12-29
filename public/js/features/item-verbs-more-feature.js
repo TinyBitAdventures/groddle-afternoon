@@ -49,7 +49,7 @@ import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=58af14e1';
 import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=7a614886';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=50d0b3a0';
-import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=81b0c222';
+import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=cb269c97';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=fd83a729';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=76abded5';
@@ -696,28 +696,56 @@ function tickAttracted(engine) {
 
 /* ---- Dusty Stick and the Bundle of Joy ------------------------------- */
 
-const JOY_SHEET = Object.freeze({ url: 'assets/sprites/newxp/dustbunny_walk_right.webp', fw: 104, fh: 59, frames: 9 });
+/**
+ * W262: npc_bundle_of_joy.swf is byte-for-byte identical to npc_dustbunny.swf (all four
+ * states ship as @3x sheets under assets/sprites/newxp/dustbunny_*.webp). Play the
+ * authentic idle_stand, talk, walk (left), and walk_right clips instead of looping walk_right.
+ */
+const JOY_SHEETS = Object.freeze({
+  idle: Object.freeze({ url: 'assets/sprites/newxp/dustbunny_idle.webp', fw: 104, fh: 59, cols: 9, frames: 172, speed: 0.45 }),
+  talk: Object.freeze({ url: 'assets/sprites/newxp/dustbunny_talk.webp', fw: 104, fh: 59, cols: 9, frames: 50, speed: 0.45 }),
+  walk: Object.freeze({ url: 'assets/sprites/newxp/dustbunny_walk.webp', fw: 104, fh: 59, cols: 8, frames: 8, speed: 0.4 }),
+  walkRight: Object.freeze({ url: 'assets/sprites/newxp/dustbunny_walk_right.webp', fw: 104, fh: 59, cols: 9, frames: 9, speed: 0.4 }),
+});
 
-function joyFrames(engine) {
+function joyFrames(engine, mode = 'walkRight') {
   const { PIXI } = engine;
   if (!PIXI?.Rectangle) return [];
-  joyFrames.cache ||= null;
-  if (joyFrames.cache) return joyFrames.cache;
-  const base = sourceFromUrl(JOY_SHEET.url);
-  joyFrames.cache = Array.from({ length: JOY_SHEET.frames }, (_, i) => frameTexture(base, new PIXI.Rectangle(i * JOY_SHEET.fw, 0, JOY_SHEET.fw, JOY_SHEET.fh)));
-  return joyFrames.cache;
+  const spec = JOY_SHEETS[mode] || JOY_SHEETS.walkRight;
+  joyFrames.cache ||= {};
+  if (joyFrames.cache[mode]) return joyFrames.cache[mode];
+  const base = sourceFromUrl(spec.url);
+  joyFrames.cache[mode] = Array.from({ length: spec.frames }, (_, i) => {
+    const col = i % spec.cols;
+    const row = Math.floor(i / spec.cols);
+    return frameTexture(base, new PIXI.Rectangle(col * spec.fw, row * spec.fh, spec.fw, spec.fh));
+  });
+  return joyFrames.cache[mode];
+}
+
+function setJoyAnim(engine, joy, mode) {
+  const s = joy.view;
+  if (!s || s.destroyed || joy.anim === mode) return;
+  const frames = joyFrames(engine, mode);
+  if (!frames.length) return;
+  joy.anim = mode;
+  s.textures = frames;
+  s.animationSpeed = (JOY_SHEETS[mode] || JOY_SHEETS.walkRight).speed;
+  standOnFeet(s);
+  s.gotoAndPlay(0);
 }
 
 function drawJoy(engine, joy) {
   const { PIXI } = engine;
   if (!PIXI?.AnimatedSprite || !engine.entityLayer || joy.view) return;
-  const frames = joyFrames(engine);
+  const mode = joy.phase === 'walk' ? (joy.dir === 'left' ? 'walk' : 'walkRight') : 'idle';
+  const frames = joyFrames(engine, mode);
   if (!frames.length) return;
   const spr = new PIXI.AnimatedSprite(frames);
   standOnFeet(spr);
   spr.baseScale = 0.9;
   spr.scale.set(0.9);
-  spr.animationSpeed = 0.4;
+  spr.animationSpeed = (JOY_SHEETS[mode] || JOY_SHEETS.walkRight).speed;
   spr.zIndex = itemZ('npc_bundle_of_joy', 4);
   spr.eventMode = 'none';
   spr.label = 'bundle-of-joy';
@@ -726,6 +754,7 @@ function drawJoy(engine, joy) {
   spr.play();
   engine.entityLayer.addChild(spr);
   joy.view = spr;
+  joy.anim = mode;
   joy.target = { sprite: spr, label: 'Bundle of Joy', classId: 'npc_bundle_of_joy' };
 }
 
@@ -769,7 +798,7 @@ function tickJoys(engine, t, dtMs) {
     if (joy.phase !== 'gone' && joy.phase !== 'dying' && age >= BUNDLE_OF_JOY.dieAtMs) {
       // onDie: stop, "Oh no! My existen ...", gone 3 s later.
       joy.phase = 'dying';
-      joy.view?.stop?.();
+      setJoyAnim(engine, joy, 'talk');
       if (here && joy.target) engine.say?.(joy.target, BUNDLE_OF_JOY.dyingBubble, BUNDLE_OF_JOY.dyingBubbleMs);
     }
     if (joy.phase === 'dying' && age >= BUNDLE_OF_JOY.dieAtMs + BUNDLE_OF_JOY.goneAfterMs) {
@@ -789,10 +818,14 @@ function tickJoys(engine, t, dtMs) {
     if (due > joy.excited) {
       joy.excited = due;
       if (due <= BUNDLE_OF_JOY.excitements && here && joy.target) {
+        joy.talkUntil = t + BUNDLE_OF_JOY.bubbleMs;
         engine.say?.(joy.target, joyExclamation(Math.floor(rng() * 4), playerName(engine)), BUNDLE_OF_JOY.bubbleMs);
       }
     }
-    if (age < BUNDLE_OF_JOY.firstMoveMs) continue;
+    if (age < BUNDLE_OF_JOY.firstMoveMs) {
+      setJoyAnim(engine, joy, t < (joy.talkUntil || 0) ? 'talk' : 'idle');
+      continue;
+    }
     if (joy.phase === 'born') joy.phase = 'walk';
     if (joy.toX == null) {
       const leg = joyNextLeg(joy, streetEdges(engine));
@@ -810,11 +843,12 @@ function tickJoys(engine, t, dtMs) {
     } else joy.x += Math.sign(dx) * step;
     // npc_can_fall false: it keeps to the walkable surface under it (the source paths along platforms).
     if (engine.platforms) joy.y = landingY(engine.platforms, joy.x, joy.y - 4) ?? walkSurfaceY(engine.platforms, joy.x, joy.y, { up: 60, down: 60 }) ?? joy.y;
+    setJoyAnim(engine, joy, joy.dir === 'left' ? 'walk' : 'walkRight');
     const s = joy.view;
     if (s && !s.destroyed) {
       s.x = joy.x;
       s.y = joy.y;
-      s.scale.x = (joy.dir === 'left' ? -1 : 1) * s.baseScale;
+      s.scale.x = s.baseScale;
     }
   }
   const gone = joys.some((j) => j.phase === 'gone');

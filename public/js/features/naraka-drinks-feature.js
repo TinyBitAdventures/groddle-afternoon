@@ -31,7 +31,7 @@ import {
   noteNarakaArrival,
   normalizeNarakaDrinks,
   takeNarakaDrink,
-} from '../naraka-drinks.js?v=256271e6';
+} from '../naraka-drinks.js?v=33ce44b0';
 import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a1b0f089';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
@@ -41,7 +41,7 @@ export const NARAKA_DRINKS_FEATURE_ID = 'naraka-drinks';
 export const NARAKA_DRINK_CLASS = 'naraka_ledge_drink';
 
 /** The labels if the catalog has not got them yet (spicy_grog.js / earthshaker.js `label`). */
-const LABELS = Object.freeze({ spicy_grog: 'Spicy Grog', earthshaker: 'Earthshaker', potion_ancestral_spirits: 'Ancestral Spirits', cauldron: 'Cauldron' });
+const LABELS = Object.freeze({ spicy_grog: 'Spicy Grog', earthshaker: 'Earthshaker', potion_ancestral_spirits: 'Ancestral Spirits', cauldron: 'Cauldron', tomato: 'Tomato' });
 /** verbs.pickup tooltip (spicy_grog.js 41, earthshaker.js, potion_ancestral_spirits.js 61, cauldron.js 57). */
 const PICKUP_TIP = 'Put it in your pack';
 
