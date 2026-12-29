@@ -140,10 +140,10 @@ describe('calls1203: group chats start closed for a character with no saved list
     await boot(A, memoryStore({ 'groddle-chats:1': JSON.stringify({ open: ['help', 'group:14'], tab: 'street', intro: { help: true } }) }));
     await wait();
     assert.deepEqual(site.puts, [{ channels: ['help'], muted: [], closed: [], quiet: [12] }], 'seeded once, Zebra Club quiet');
-    assert.deepEqual([...A.g.chats.keys()].sort(), ['group:12', 'group:14', 'help'], 'Zebra Club is joined, so its lines come');
+    assert.deepEqual([...A.g.chats.keys()].sort(), ['global', 'group:12', 'group:14', 'help'], 'Zebra Club is joined, so its lines come; and Global (#2012)');
     assert.deepEqual(rows(A).map((r) => r.id).sort(), ['group:14', 'help'], 'but its chat did not pop open');
     A.client.msg(status());
-    assert.deepEqual(A.client.take('channel_join').map((m) => m.channel).sort(), ['group:12', 'group:14', 'help']);
+    assert.deepEqual(A.client.take('channel_join').map((m) => m.channel).sort(), ['global', 'group:12', 'group:14', 'help']);
     for (const ch of ['group:12', 'group:14', 'help']) A.client.msg({ t: 'channel_joined', channel: ch, history: [] });
     assert.ok(!rows(A).some((r) => r.id === 'group:12'), 'still out of sight with nothing new');
   });

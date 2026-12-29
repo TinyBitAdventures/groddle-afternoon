@@ -121,7 +121,7 @@ describe('I554: Bog Sac Powder gameplay rules (solo & harvest multiplier)', () =
     assert.ok(calls.toasts.includes(POWDER_TEXT.bogSacNone));
   });
 
-  it('activates 15-minute 3x yield on mortar_barnacle and jellisac, consumes 1 powder, and blocks same-day reuse', () => {
+  it('activates 15-minute 3x yield on mortar_barnacle and jellisac, uses one of its five charges, and blocks same-day reuse', () => {
     const { engine, calls } = fakeEngine({
       interactables: [
         { classId: 'mortar_barnacle', sprite: sprite(420) },
@@ -131,7 +131,7 @@ describe('I554: Bog Sac Powder gameplay rules (solo & harvest multiplier)', () =
     engine.inv[BOG_SAC_POWDER] = 3;
 
     powdersFeature.runPackVerb(BOG_SAC_POWDER, 'disperse', engine);
-    assert.equal(engine.inv[BOG_SAC_POWDER], 2, 'consumes exactly 1 Bog Sac Powder');
+    assert.equal(engine.inv[BOG_SAC_POWDER], 3, 'the jar has five charges (#1990): one is used, no jar is gone');
     assert.ok(calls.toasts.includes(POWDER_TEXT.bogSacUsed));
 
     const now = Date.now();
@@ -163,7 +163,7 @@ describe('I554: Bog Sac Powder gameplay rules (solo & harvest multiplier)', () =
 
     // Second use on the same street on the same UTC day is refused without consuming powder
     powdersFeature.runPackVerb(BOG_SAC_POWDER, 'disperse', engine);
-    assert.equal(engine.inv[BOG_SAC_POWDER], 2, 'second use must not consume powder');
+    assert.equal(engine.inv[BOG_SAC_POWDER], 3, 'second use must not consume powder');
     assert.ok(calls.toasts.includes(POWDER_TEXT.bogSacAlreadyToday));
 
     // After 15 minutes expire, multiplier returns to 1x

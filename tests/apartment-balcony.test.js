@@ -329,6 +329,7 @@ describe('the Cultivate shelf on the balcony', () => {
 });
 
 describe('removing a balcony Patch with something growing in it', () => {
+  const LIVE = ' Removing it while still live returns no materials (pour Wine of the Dead first to wear it out and salvage materials).';
   it('the prompt says the seedling or tree will be lost; a bare Patch asks as before', () => {
     const eng = homeEngine();
     const said = [];
@@ -341,13 +342,13 @@ describe('removing a balcony Patch with something growing in it', () => {
     const slot = eng.streetSlot('patches', APARTMENT_TSID);
     slot.plots = {};
     homesFeature.confirmRemoveCultivation(patch.id, eng);
-    assert.equal(said.at(-1), 'Are you really sure you want to remove this Patch?', 'bare: proto_patch.js remove, as written');
+    assert.equal(said.at(-1), `Are you really sure you want to remove this Patch?${LIVE}`, 'bare: proto_patch.js remove, and what a live one gives back');
     slot.plots[key] = { stage: 'seedling', seedling: { trantClass: 'trant_bean' } };
     homesFeature.confirmRemoveCultivation(patch.id, eng);
-    assert.equal(said.at(-1), 'Are you really sure you want to remove this Patch? The seedling growing in it will be lost.');
+    assert.equal(said.at(-1), `Are you really sure you want to remove this Patch? The seedling growing in it will be lost.${LIVE}`);
     slot.plots[key] = { stage: 'tree', tree: { classId: 'trant_bean' } };
     homesFeature.confirmRemoveCultivation(patch.id, eng);
-    assert.equal(said.at(-1), `Are you really sure you want to remove this Patch? ${REMOVE_TEXT.treeLost('Bean Tree')}`);
+    assert.equal(said.at(-1), `Are you really sure you want to remove this Patch? ${REMOVE_TEXT.treeLost('Bean Tree')}${LIVE}`);
   });
 });
 
