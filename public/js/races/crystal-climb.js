@@ -1,2 +1,143 @@
-/** crystal_climb from its measured picture (tools/room-pieces). null: not measured yet, the older course in race-courses.js runs. */
-export const COURSE = null;
+/**
+ * Crystal Climb (config_prod.js LHV1BEMOK14268R): Glitch's own maze, measured from the players' whole-street pictures.
+ *
+ * What the sources give: every piece's place and size (research/eleven-snaps/Races, five pictures, 2000 x 4000 street px),
+ * both start points (x 655 either side of the middle), where feet stand (a racer in the cleops picture), the posts, the
+ * ladders, the Favor quoin, and the way up on either side (recordings 8SaHD6H4-0w and E41OOKMklLU). The eight cyan slabs
+ * are arbito1.swf's platform_3_ani and platform_3b_ani and their _ani2 twins: they come and go with their own animation.
+ * What no source gives, so it is ours: the lines' ends, a slab that holds you only while it shows, the slabs' size (no picture
+ * catches one whole: each is drawn to its line, as Space Race's are), the checkpoints and the stand ins' ways.
+ * Every cyan slab is a short cut; nobody has to use one. Nothing here hurts: a fall lands lower on the climb.
+ */
+import { LAYOUT } from './crystal-climb-art.js?v=5363d469';
+import { GLITCH_RUN } from './measured.js?v=f3cf137f';
+
+export const COURSE = {
+  id: 'crystal_climb',
+  layout: LAYOUT,
+  theme: 'crystal',
+  gravity: 1,
+  speed: GLITCH_RUN,
+  rivalPace: 0.76,
+  source: 'Measured from players\' pictures of the street (Crystal Climb_zoi.png, _cleops.png, _mackenzie.png) with recordings 8SaHD6H4-0w and E41OOKMklLU (production street LHV1BEMOK14268R is not archived).',
+  lines: {
+    ground: [[0, 3857], [2000, 3857]],
+    // The left side, floor to the long row.
+    l1: [[0, 3700], [208, 3741]],
+    l2: [[280, 3612], [412, 3590]],
+    l3: [[0, 3444], [212, 3487]],
+    l4: [[324, 3362], [548, 3362]],
+    l_blocks: [[548, 3284], [680, 3284]],
+    l5: [[184, 3215], [288, 3243]],
+    l6: [[0, 3092], [105, 3120]],
+    l7: [[237, 3017], [364, 2987]],
+    l8: [[0, 2872], [118, 2904]],
+    l9: [[0, 2756], [478, 2756]],
+    l_small: [[231, 2635], [339, 2635]],
+    l_stairs: [[478, 2756], [700, 2996]],
+    // The right side.
+    r1: [[1797, 3739], [2000, 3690]],
+    r2: [[1598, 3590], [1731, 3612]],
+    r3: [[1797, 3486], [2000, 3437]],
+    r4: [[1455, 3362], [1680, 3362]],
+    r_blocks: [[1323, 3284], [1455, 3284]],
+    r5: [[1730, 3240], [1835, 3212]],
+    r6: [[1902, 3107], [2000, 3080]],
+    r7: [[1645, 2972], [1772, 3006]],
+    r8: [[1887, 2892], [2000, 2859]],
+    r9: [[1512, 2752], [2000, 2752]],
+    r_small: [[1659, 2631], [1767, 2631]],
+    r_stairs: [[1290, 2995], [1512, 2752]],
+    // The middle.
+    row_1: [[541, 3496], [1462, 3496]],
+    mid_1: [[918, 3371], [1078, 3371]],
+    mid_2: [[809, 3105], [881, 3105]],
+    mid_3: [[1109, 3105], [1181, 3105]],
+    row_2: [[769, 2826], [1207, 2826]],
+    row_3: [[592, 2498], [1390, 2498]],
+    blocks_l: [[591, 2374], [720, 2374]],
+    blocks_r: [[1264, 2373], [1391, 2373]],
+    // Up the left.
+    l10: [[320, 2251], [478, 2251]],
+    l11: [[337, 1953], [454, 1953]],
+    l_stairs_2: [[105, 1720], [337, 1953]],
+    l12: [[0, 1685], [98, 1685]],
+    l_stairs_1: [[98, 1685], [345, 1400]],
+    l13: [[345, 1400], [797, 1400]],
+    l14: [[258, 1228], [412, 1286]],
+    l15: [[0, 1110], [256, 1110]],
+    block_1: [[148, 585], [297, 585]],
+    block_2: [[411, 465], [518, 465]],
+    // Up the right.
+    r10: [[1480, 2248], [1659, 2248]],
+    r11: [[1754, 2123], [2000, 2123]],
+    r12: [[1667, 1998], [1799, 1998]],
+    r_stairs_2: [[1382, 1654], [1667, 1998]],
+    r13: [[1222, 1654], [1382, 1654]],
+    row_4: [[446, 1529], [1250, 1529]],
+    r_stairs_1: [[1056, 1406], [1216, 1246]],
+    r14: [[1216, 1246], [1455, 1246]],
+    r15: [[1560, 1135], [1716, 1094]],
+    r16: [[1868, 971], [2000, 937]],
+    r17: [[1612, 826], [1764, 880]],
+    r18: [[1845, 732], [2000, 690]],
+    block_3: [[1646, 596], [1755, 596]],
+    block_4: [[1432, 471], [1541, 471]],
+    favor: [[1565, 1408], [1737, 1408]],
+    r_stairs_3: [[1737, 1408], [1880, 1233]],
+    r19: [[1880, 1233], [2000, 1233]],
+    // The middle, under the posts.
+    top_1: [[900, 979], [1024, 979]],
+    top_2: [[854, 853], [954, 853]],
+    block_5: [[993, 600], [1078, 600]],
+    block_6: [[1134, 473], [1219, 473]],
+    summit: [[626, 354], [1343, 354]],
+    // The slabs that come and go.
+    slab_1: [[872, 3727], [924, 3727]],
+    slab_2: [[1070, 3727], [1122, 3727]],
+    slab_3: [[950, 3625], [1040, 3625]],
+    slab_4: [[927, 3227], [1068, 3227]],
+    slab_5: [[362, 1686], [490, 1686]],
+    slab_6: [[970, 1110], [1124, 1110]],
+    slab_7: [[798, 713], [921, 713]],
+    slab_8: [[918, 714], [1031, 714]],
+  },
+  comes: {
+    slab_1: { anim: 'platform_3_ani', from: 12, to: 50 },
+    slab_2: { anim: 'platform_3_ani', from: 12, to: 50 },
+    slab_3: { anim: 'platform_3_ani', from: 12, to: 50 },
+    slab_4: { anim: 'platform_3_ani2', from: 67, to: 105 },
+    slab_5: { anim: 'platform_3b_ani2', from: 69, to: 106 },
+    slab_6: { anim: 'platform_3_ani2', from: 67, to: 105 },
+    slab_7: { anim: 'platform_3_ani', from: 12, to: 50 },
+    slab_8: { anim: 'platform_3b_ani', from: 12, to: 52 },
+  },
+  walls: [
+    { x: 990, yTop: 2498, yBot: 2826 },
+    { x: 398, yTop: 1953, yBot: 2251 },
+    { x: 66, yTop: 521, yBot: 1110 },
+  ],
+  spawn: { player: [345, 3857], rival: [1655, 3857] },
+  route: [
+    [345, 3857, 'start'], [300, 3857], [190, 3738, 'jump'], [180, 3736], [286, 3611, 'jump'], [300, 3609], [200, 3485, 'jump'],
+    [210, 3487], [335, 3362, 'jump'], [345, 3362], [270, 3238, 'jump'], [200, 3219], [95, 3117, 'jump'], [98, 3118], [262, 3011, 'jump'],
+    [330, 2995], [250, 3014], [110, 2902, 'jump'], [30, 2880], [140, 2756, 'jump'], [478, 2756], [590, 2877], [800, 2826, 'jump'], [990, 2826],
+    [990, 2498, 'climb'], [800, 2498], [690, 2374, 'jump'], [610, 2374], [470, 2251, 'jump'], [398, 2251], [398, 1953, 'climb'], [337, 1953],
+    [105, 1720], [60, 1685, 'jump'], [100, 1685], [345, 1400], [480, 1400], [400, 1281, 'jump'], [262, 1230], [170, 1110, 'jump'], [66, 1110], [66, 525, 'climb'],
+    [160, 585, 'fall'], [290, 585], [420, 465, 'jump'], [510, 465], [640, 354, 'jump'], [956, 354],
+  ],
+  rivalRoute: [
+    [1655, 3857, 'start'], [1700, 3857], [1810, 3736, 'jump'], [1820, 3733], [1712, 3609, 'jump'], [1700, 3607], [1810, 3483, 'jump'],
+    [1800, 3485], [1670, 3362, 'jump'], [1662, 3362], [1738, 3238, 'jump'], [1820, 3216], [1910, 3105, 'jump'], [1915, 3103], [1738, 2997, 'jump'],
+    [1670, 2979], [1750, 3000], [1895, 2890, 'jump'], [1966, 2867], [1940, 2877], [1860, 2752, 'jump'], [1512, 2752], [1400, 2875], [1190, 2826, 'jump'], [990, 2826],
+    [990, 2498, 'climb'], [1200, 2498], [1300, 2373, 'jump'], [1380, 2373], [1500, 2248, 'jump'], [1650, 2248], [1770, 2123, 'jump'], [1880, 2123],
+    [1790, 1998, 'jump'], [1667, 1998], [1382, 1654], [1240, 1654], [1130, 1529, 'jump'], [980, 1529], [1058, 1404, 'jump'], [1216, 1246], [1440, 1246],
+    [1570, 1132, 'jump'], [1712, 1095], [1872, 970, 'jump'], [1930, 955], [1890, 965], [1755, 877, 'jump'], [1660, 843], [1690, 854],
+    [1850, 731, 'jump'], [1950, 704], [1900, 717],
+    [1745, 596, 'jump'], [1655, 596], [1530, 471, 'jump'], [1440, 471], [1330, 354, 'jump'], [956, 354],
+  ],
+  checkpoints: [[330, 2756], [660, 2374], [380, 1953], [230, 585]],
+  rivalCheckpoints: [[1700, 2752], [1330, 2373], [1740, 1998], [1700, 596]],
+  finish: [956, 354],
+  quoins: [{ x: 1647, y: 1365, type: 'favor', giantId: 'friendly', shared: true, at: 0 }],
+};
