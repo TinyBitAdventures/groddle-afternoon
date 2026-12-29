@@ -9,8 +9,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { before, describe, it } from 'node:test';
 
-import { DOOR_KEEP_CLEAR, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, hallRoomDoors } from '../public/js/group-hall-social.js?v=47999e6a';
-import { GUEST_MAX, GUEST_STAND, guestDay, hallBookSpot, normalizeGuestbook } from '../public/js/hall-guestbook.js?v=f0232fb6';
+import { applyHallSide, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=1fdd3431';
+import { DOOR_KEEP_CLEAR, HALL_TEXT, decorForSite, flipHallFixture, hallFixtureDy, hallFixtureHalf, hallFixtureSpots, hallFixtureZ, hallRoomDecor, hallRoomDoors, moveHallFixture } from '../public/js/group-hall-social.js?v=cad85904';
+import { GUEST_MAX, GUEST_STAND, guestDay, hallBookSpot, normalizeGuestbook } from '../public/js/hall-guestbook.js?v=b8007b1a';
 import { furnitureSize, interiorWidth } from '../public/js/home-decor.js?v=ba2d9a15';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 
@@ -42,6 +43,58 @@ describe('I414: the stand keeps its place', () => {
     const full = room(Array.from({ length: 28 }, (_, i) => ({ id: i + 1, classTsid: 'furniture_bookcase', x: 100 + i * 50, y: 620, plat: 'bookshelf' })), { geo: 2 });
     clearOfAll(full);
     assert.equal(hallBookSpot(full, 1500).clear, false);
+  });
+
+  it('#1989: once anything is moved it has a place of its own: the vault moves without it', () => {
+    const d = room();
+    const was = hallBookSpot(d, 1500).x;
+    moveHallFixture(d, 'vault', 1000, 'front');
+    assert.equal(hallBookSpot(d, 1500).x, was);
+    moveHallFixture(d, 'vault', 300, 'bookshelf');
+    assert.equal(hallBookSpot(d, 1500).x, was);
+  });
+
+  it('#1989: it stands where it is let go, at any depth, off the doors; a vault or cabinet at its own depth is stepped round', () => {
+    const d = room();
+    const half = GUEST_STAND.w / 2;
+    const { vault, cabinet } = hallFixtureSpots(d);
+    assert.deepEqual(moveHallFixture(d, 'guestbook', 1000), { ok: true, x: 1000, plat: 'bookshelf' });
+    moveHallFixture(d, 'guestbook', cabinet);
+    assert.ok(Math.abs(d.fixtures.guestbook - cabinet) >= hallFixtureHalf('cabinet', d) + half);
+    assert.equal(moveHallFixture(d, 'guestbook', cabinet, 'front').x, cabinet, 'in front of the cabinet');
+    assert.deepEqual([d.fixtures.vault, d.fixtures.cabinet], [vault, cabinet], 'they stay put');
+    assert.deepEqual([hallBookSpot(d, 1500).dy, hallBookSpot(d, 1500).z], [hallFixtureDy('front'), hallFixtureZ('guestbook', 'front')]);
+    const mid = hallRoomDoors(1500, d)[1];
+    moveHallFixture(d, 'guestbook', mid.x);
+    assert.ok(Math.abs(d.fixtures.guestbook - mid.x) >= mid.w / 2 + DOOR_KEEP_CLEAR + half);
+    // The vault set down on it at its depth: it steps aside while the vault is there, and goes back.
+    const e = room();
+    moveHallFixture(e, 'guestbook', 1000);
+    moveHallFixture(e, 'vault', 1000);
+    assert.equal(e.fixtures.vault, 1000);
+    assert.notEqual(hallBookSpot(e, 1500).x, 1000);
+    moveHallFixture(e, 'vault', 300);
+    assert.equal(hallBookSpot(e, 1500).x, 1000);
+  });
+
+  it('#1989: it turns the other way, kept with the room, undone as a move is; the vault does not turn', () => {
+    const d = room();
+    const before = hallSnapshot(d);
+    assert.deepEqual(flipHallFixture(d, 'guestbook'), { ok: true, flip: true });
+    assert.equal(hallBookSpot(d, 1500).flip, true);
+    assert.equal(hallRoomDecor(decorForSite(d)).fixtures.guestbookFlip, true);
+    moveHallFixture(d, 'cabinet', 900);
+    assert.equal(d.fixtures.guestbookFlip, true, 'kept when another moves');
+    const parts = hallDiff(before, hallSnapshot(d), ['fx:guestbook']);
+    assert.equal(applyHallSide(d, parts, 'before').ok, true);
+    assert.equal(hallBookSpot(d, 1500).flip, false);
+    assert.equal(applyHallSide(d, parts, 'after').ok, true);
+    assert.equal(hallBookSpot(d, 1500).flip, true);
+    assert.equal(flipHallFixture(d, 'vault').ok, false);
+  });
+
+  it('#1989: Decorate says it moves', () => {
+    assert.equal(HALL_TEXT.decorateFixturesHint(true, true), 'The vault, the cabinet and the guestbook move too: drag them along the room, to the back, middle or front.');
   });
 
   it('its picture is there at both sizes', () => {

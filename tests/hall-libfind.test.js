@@ -26,13 +26,13 @@ import { HALL_LIBRARY, HALL_UPGRADE_TEXT, hallStreetAt, hallUpgradeCounts, hallU
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=20e78a9e';
 import { LIBRARY_ANNEX } from '../public/js/group-hall-library.js?v=b537515f';
 import { walkY } from '../public/js/group-hall-template.js?v=b27cd498';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=47999e6a';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=cad85904';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { PLACEMENT_FOOTPRINTS, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=6b40e065';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=81a5e10c';
-import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=e45c897c';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=23d6a1e6';
+import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0be84da8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 setHallFeatures(true);

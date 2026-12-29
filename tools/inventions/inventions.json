@@ -17998,10 +17998,10 @@
    "where": [
     {
      "file": "public/js/group-hall-social.js",
-     "symbol": "I660, I703, I406"
+     "symbol": "I660, I703, I406, #2035"
     }
    ],
-   "why": "Glitch's halls had no Library or banner of ours to furnish. The shrine's own pennants stay white.",
+   "why": "Glitch's halls had no Library or banner of ours to furnish. The two pennants on the shrine's arch take the banner's colour too (#2035).",
    "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
    "noCompare": "An addition of ours, not a change to something Glitch drew.",
    "rows": []

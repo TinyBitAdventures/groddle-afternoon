@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { CLOTH_COLOURS, CREST_COLOURS, DEFAULT_CREST, EXTRAS_TEXT, crestSvg, crestToSend, dyeCloth, normalizeCrest } from '../public/js/hall-extras.js?v=9c0af808';
+import { CLOTH_BOXES, CLOTH_COLOURS, CREST_COLOURS, DEFAULT_CREST, EXTRAS_TEXT, crestSvg, crestToSend, dyeCloth, normalizeCrest } from '../public/js/hall-extras.js?v=c8eba842';
 
 const FOUR = { shape: 'heater', symbol: 'leaf', field: 'blue', charge: 'gold' };
 
@@ -72,9 +72,30 @@ describe('I406: the dye', () => {
     assert.deepEqual(dyeCloth(art(), W, ''), art());
   });
 
-  it('the shrine\'s pennants are not touched, and the Library\'s banners wear the crest too (I660)', () => {
+  it('#2035: the shrine arch\'s two pennants take it to the edge of their outline; its rod, posts, medallion and candles do not', () => {
+    const w = 954;
+    const at2 = (x, y) => (y * w + x) * 4;
+    const d = new Uint8ClampedArray(w * 1380 * 4);
+    const put = (x, y, ...c) => d.set([...c, 255], at2(x, y));
+    const cream = [230, 215, 190];
+    const tan = [165, 145, 100];
+    const wood = [122, 72, 36];
+    for (const x of [125, 828]) put(x, 600, ...cream);
+    put(83, 700, ...tan); // the outline, more coloured than the grey test takes
+    put(105, 445, ...cream); // a loop
+    put(130, 445, ...wood); // the rod
+    put(180, 600, ...cream); // past the pennant, on the post
+    put(477, 115, ...cream); // the medallion
+    put(162, 1170, ...cream); // a candle
+    dyeCloth(d, w, '#3c6fb4', CLOTH_BOXES.arch);
+    const blue = (x, y) => d[at2(x, y) + 2] > d[at2(x, y)] + 20;
+    assert.deepEqual([blue(125, 600), blue(828, 600), blue(83, 700), blue(105, 445)], [true, true, true, true]);
+    for (const [x, y, c] of [[130, 445, wood], [180, 600, cream], [477, 115, cream], [162, 1170, cream]]) assert.deepEqual([...d.slice(at2(x, y), at2(x, y) + 3)], c, `${x},${y}`);
+  });
+
+  it('the shrine asks for it for the arch and the empty dais, and the Library\'s banners wear the crest too (I660)', () => {
     const read = (p) => readFileSync(new URL(`../public/js/${p}`, import.meta.url), 'utf8');
-    for (const p of ['group-hall-shrine.js', 'features/group-hall-shrine-feature.js']) assert.doesNotMatch(read(p), /dyeCloth|cloth:/);
+    assert.equal(read('features/group-hall-shrine-feature.js').match(/askCloth\(engine, /g).length, 5, 'the four calls and itself');
     const src = read('features/hall-extras-feature.js');
     const shown = src.slice(src.indexOf('hallRoomShown({'));
     assert.ok(shown.indexOf('bannerCrests(engine, gid, pieces)') < shown.indexOf('if (library) return null'));

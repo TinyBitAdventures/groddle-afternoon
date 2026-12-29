@@ -5,7 +5,7 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=f26882e8';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=3d8a588b';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=6ab3d912';
 
 const answer = (house) => ({ owner: { id: 7, name: 'Owner' }, home: { owned: true, style: 'uralia', house }, homes: {}, key: false, pass: { token: 't' } });
 

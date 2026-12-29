@@ -42,15 +42,15 @@ import {
   hallRoomDoors,
   hallVaultY,
   moveHallFixture,
-} from '../public/js/group-hall-social.js?v=47999e6a';
+} from '../public/js/group-hall-social.js?v=cad85904';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { createHomeDecorState, furnitureSize, interiorWidth, pieceArt } from '../public/js/home-decor.js?v=ba2d9a15';
-import { setHallDemo } from '../public/js/hall-demo.js?v=7b3ab226';
-import { setHallExtras } from '../public/js/hall-extras.js?v=9c0af808';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=cc7a8a8f';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=e45c897c';
-import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=46104da5';
+import { setHallDemo } from '../public/js/hall-demo.js?v=626aff05';
+import { setHallExtras } from '../public/js/hall-extras.js?v=c8eba842';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=e493ed4c';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0be84da8';
+import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=3da08b70';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';
@@ -116,7 +116,9 @@ describe('hallfixtures: their default spots (pure)', () => {
           assert.ok(clearOfDoors(b, w, d), `${tag}: off the doors`);
         }
         assert.ok(v.r + HALL_FIXTURE_GAP.keep <= c.l || c.r + HALL_FIXTURE_GAP.keep <= v.l, `${tag}: apart`);
-        assert.deepEqual(hallFixtureSpots(d, w), at, `${tag}: a hall with none stored stands them there`);
+        const { guestbook, ...spots } = hallFixtureSpots(d, w);
+        assert.ok(guestbook > 0);
+        assert.deepEqual(spots, at, `${tag}: a hall with none stored stands them there`);
       }
     }
   });
@@ -163,7 +165,7 @@ describe('hallfixtures: the drag\'s clamps (pure)', () => {
     assert.equal(d.fixtures.vault, hallBackWall(W, d).r - hallFixtureHalf('vault'));
     assert.ok(clearOfDoors(span('vault', d.fixtures.vault), W, d));
     // Its height is the wall's line whatever its x: nothing but x is stored.
-    assert.deepEqual(Object.keys(d.fixtures).sort(), ['cabinet', 'vault']);
+    assert.deepEqual(Object.keys(d.fixtures).sort(), ['cabinet', 'guestbook', 'vault']);
     assert.equal(hallFixtureBounds('vault', 300, GROUND_Y).y, hallFixtureBounds('vault', 1200, GROUND_Y).y);
   });
 
@@ -179,13 +181,14 @@ describe('hallfixtures: the drag\'s clamps (pure)', () => {
 
   it('clear of each other: dropped on the other, it stands beside it, the nearer side, the other unmoved', () => {
     const d = fresh();
-    const { cabinet } = hallFixtureSpots(d);
+    const { cabinet, guestbook } = hallFixtureSpots(d);
     const reach = hallFixtureHalf('vault') + HALL_FIXTURE_GAP.keep + hallFixtureHalf('cabinet');
     moveHallFixture(d, 'vault', cabinet + 10);
-    assert.deepEqual(d.fixtures, { vault: cabinet + reach, cabinet });
+    assert.deepEqual(d.fixtures, { vault: cabinet + reach, cabinet, guestbook });
     moveHallFixture(d, 'cabinet', d.fixtures.vault - 3);
     assert.equal(d.fixtures.cabinet, d.fixtures.vault - reach, 'the cabinet the other side of it');
-    assert.deepEqual(hallFixtureSpots(d), d.fixtures, 'read back where they were dropped');
+    const back = hallFixtureSpots(d);
+    assert.deepEqual([back.vault, back.cabinet], [d.fixtures.vault, d.fixtures.cabinet], 'read back where they were dropped');
   });
 
   it('a drop where it stands is no change; a bad id or x is refused', () => {

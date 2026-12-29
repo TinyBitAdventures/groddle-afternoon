@@ -5,14 +5,11 @@
  * js/ui/guestbook-window.js. A Tower's guestbook (js/tower-guestbook.js) has the same words and stand. Styles: .hgb-* in style.css and classic.css.
  */
 
-import { DOOR_KEEP_CLEAR, hallBackWall, hallFixtureHalf, hallFixtureSpots, hallRoomDoors } from './group-hall-social.js?v=47999e6a';
-import { furnitureSize } from './home-decor.js?v=ba2d9a15';
+/** The stand and its place in the room are with the hall's other fixtures (Decorate moves all three). */
+export { GUEST_STAND, hallBookSpot, standSpot } from './group-hall-social.js?v=cad85904';
 
 /** The most letters in a line (the site's HallGuestbook::MAX). */
 export const GUEST_MAX = 140;
-
-/** The book on its stand (tools/hall-art2/guestbook.py: the Hall Lectern without its gavel, under the Library sign's open book), px as drawn. */
-export const GUEST_STAND = Object.freeze({ art: 'assets/sprites/made/group-hall/hall_guestbook@3x.webp', w: 80, h: 100, z: 8, front: 45 });
 
 /** The window's picture: the closed book of the Hall's bookcase. */
 export const GUEST_ICON = 'assets/sprites/books/book-forest@3x.webp';
@@ -77,44 +74,4 @@ export function guestDay(at, now = Date.now()) {
   if (ago <= 0) return GUEST_TEXT.today;
   if (ago === 1) return GUEST_TEXT.yesterday;
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === t.getFullYear() ? {} : { year: 'numeric' }) });
-}
-
-/** What stands on the floor: not a rug, nothing hung on a wall or the ceiling, nothing riding on another piece. */
-const onFloor = (p) => p && p.on == null && !['rug', 'ceiling', 'wall'].includes(p.slot);
-
-/**
- * PURE: where the stand goes in a Hall Room `width` px wide furnished as `decor`: { x, clear }. It keeps off the
- * three doors, the vault and the cabinet, whatever stands there, and takes the clear stretch of floor nearest the
- * door visitors come in by. A room too full for one gets the spot that covers least (`clear` false: drawn in front).
- */
-export function hallBookSpot(decor, width) {
-  const w = Number(width) || 1500;
-  const wall = hallBackWall(w, decor);
-  const spots = hallFixtureSpots(decor, w);
-  const keep = [
-    ...hallRoomDoors(w, decor).map((d) => [d.x, d.w / 2]),
-    ...['vault', 'cabinet'].map((id) => [spots[id], hallFixtureHalf(id, decor)]),
-  ];
-  return standSpot({ l: wall.l, r: wall.r, keep, placed: decor?.placed }) || { x: Math.round(w / 2), clear: false };
-}
-
-/**
- * PURE: the stand's place in a room whose floor is free from `l` to `r`: { x, clear }, or null when `keep` ([x, half
- * width] of the doors and fixtures nothing may stand before) leaves none. It takes the first clear stretch of floor
- * from the left, or `fromRight`; `placed` are the room's pieces, `also` more things standing there ([x, half width]).
- */
-export function standSpot({ l, r, keep = [], placed = [], also = [], fromRight = false }) {
-  const half = GUEST_STAND.w / 2;
-  const pieces = [...(placed || []).filter(onFloor).map((p) => [Number(p.x), (furnitureSize(p.classTsid, p.upgradeId).w || 0) / 2]), ...also];
-  const from = Math.ceil(l + half);
-  const to = Math.floor(r - half);
-  let best = null;
-  for (let i = 0; i <= to - from; i += 1) {
-    const x = fromRight ? to - i : from + i;
-    if (keep.some(([at, reach]) => Math.abs(x - at) < reach + DOOR_KEEP_CLEAR + half)) continue;
-    const over = pieces.reduce((sum, [at, reach]) => sum + Math.max(0, reach + half - Math.abs(x - at)), 0);
-    if (!best || over < best.over) best = { x, over };
-    if (!over) break;
-  }
-  return best && { x: best.x, clear: best.over === 0 };
 }

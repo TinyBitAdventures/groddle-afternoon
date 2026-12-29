@@ -42,7 +42,7 @@ import { lotHouseArt } from '../lot-houses.js?v=7c8e1d0e';
 import { ownStaffPlaque } from '../staff-plaque.js?v=0f6dd961';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=6cb2cef3';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=47999e6a';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=cad85904';
 import { libraryJob } from '../group-hall-library.js?v=b537515f';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {

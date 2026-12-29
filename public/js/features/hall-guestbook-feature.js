@@ -2,8 +2,8 @@
  * I414 (ours): a Group Hall's guestbook. Its words and place are js/hall-guestbook.js, its window and stand
  * js/ui/guestbook-window.js (a Tower's too); the site keeps it (groddle-afternoon-site src/HallGuestbook.php).
  *
- * - In the Hall Room the open book lies on a stand by the back wall, off the doors, the vault and the cabinet.
- *   Everyone in the room reads and signs there.
+ * - In the Hall Room the open book lies on a stand: by the back wall, off the doors, the vault and the cabinet, or where
+ *   Decorate stood it (#1989, js/group-hall-social.js hallBookSpot). Everyone in the room reads and signs there.
  * - At the hall's front, on its public street, the lot's verbs have the guestbook too (a private group's only
  *   while it is open, or for its members, as the site says).
  * - A member sees how many lines are new since they last looked, on both.
@@ -17,8 +17,8 @@
  */
 
 import { LOT_CLASS } from '../group-hall-lot.js?v=69600f67';
-import { GUEST_TEXT as T, hallBookSpot } from '../hall-guestbook.js?v=f0232fb6';
-import { closeGuestbook, drawGuestbookStand, guestbookVerb, openGuestbook } from '../ui/guestbook-window.js?v=7efb2c51';
+import { GUEST_TEXT as T, hallBookSpot } from '../hall-guestbook.js?v=b8007b1a';
+import { closeGuestbook, drawGuestbookStand, guestbookVerb, openGuestbook } from '../ui/guestbook-window.js?v=7b0b66a0';
 
 export const HALL_GUESTBOOK_FEATURE_ID = 'hall-guestbook';
 const CLASS_STAND = 'group_hall_guestbook';
@@ -32,12 +32,15 @@ const call = (engine, gid, path, opts) => Promise.resolve(engine.query?.('hallGu
 
 const verbRow = (row) => guestbookVerb(row.new, VERB);
 
-/** The stand in the Hall Room. */
+/** The stand in the Hall Room, while you are there. */
+let stand = null;
+
 function spawnStand(engine, { groundY, width, decor, job }) {
   const row = here(engine);
   if (!row || row.job !== String(job)) return;
   const spot = hallBookSpot(decor, width);
-  const spr = drawGuestbookStand(engine, { spot, groundY, label: 'group-hall-guestbook' });
+  const spr = drawGuestbookStand(engine, { spot, groundY, label: 'group-hall-guestbook', flip: spot.flip });
+  stand = spr;
   engine.register?.({ classId: CLASS_STAND, featureId: HALL_GUESTBOOK_FEATURE_ID, label: T.title, subtitle: T.sub(row.name), sprite: spr, state: { job: String(job) } });
   engine.setData?.('hallGuestbook', `x:${spot.x}`);
 }
@@ -59,6 +62,12 @@ export const hallGuestbookFeature = {
 
   onStreetClear() {
     closeGuestbook();
+    stand = null;
+  },
+
+  /** #1989: the stand's sprite in the Hall Room, for Decorate's drag (group-hall-social-feature), or null. */
+  hallGuestbookView() {
+    return stand && !stand.destroyed ? stand : null;
   },
 
   hallRoomShown(args = {}, engine) {

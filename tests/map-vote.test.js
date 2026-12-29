@@ -14,7 +14,7 @@ import { afterEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VOTE_COPY, createMapVoteApi, voteButton, voteButtonState, voteOffer } from '../public/js/map-vote.js?v=5969c0ea';
-import { showDraftBanner, startDraftPlay } from '../public/js/builder/draft-play.js?v=08f15f4e';
+import { showDraftBanner, startDraftPlay } from '../public/js/builder/draft-play.js?v=cdc6cd14';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=6b40e065';

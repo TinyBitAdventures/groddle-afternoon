@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 
 import { HALL_FURNITURE_KIT, HALL_LAMP, LIBRARY_KIT } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { hallOtherRoom, hallOtherStore, hallRoomDecor, hallRoomWithout, placeFromOther } from '../public/js/group-hall-social.js?v=47999e6a';
+import { hallOtherRoom, hallOtherStore, hallRoomDecor, hallRoomWithout, placeFromOther } from '../public/js/group-hall-social.js?v=cad85904';
 import { libraryRoomDecor } from '../public/js/group-hall-library.js?v=b537515f';
 import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=ba2d9a15';
 import { runBoth, skip } from './fixtures/hall-both-rooms/run.mjs';

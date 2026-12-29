@@ -1023,6 +1023,7 @@
   },
   "public/js/features/hall-extras-feature.js": {
     "invented: * The vault (ours, inventions group-hall-bank: Grok Bot's job 14 B, CC0 1.0,": "group-hall-bank",
+    "ours: * #2035 (ours): the two pennants on a Group Hall's shrine arch": "hall-shared-furniture-lamp-cloth",
     "ours: * I406 (ours): the banner's cloth in the colour the group": "hall-shared-furniture-lamp-cloth",
     "ours: * The vault (ours, inventions group-hall-bank: Grok Bot's job 14": "group-hall-bank"
   },

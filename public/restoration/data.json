@@ -2883,9 +2883,19 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7835,
+  "commits": 7838,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "new",
+    "text": "Abode quest gating, Guano confirm menu, Feed order, Crafty Bot recipes, Open House Library, Hall table drops (#2040 #2036 #2027 #2033 #2037)"
+   },
+   {
+    "date": "2026-12-28",
+    "kind": "fix",
+    "text": "The route card stays clear of the minimap on an iPad, and Take a cutting on the Vine Radio"
+   },
    {
     "date": "2026-12-28",
     "kind": "fix",
@@ -2995,19 +3005,9 @@
     "date": "2026-12-27",
     "kind": "improve",
     "text": "Color swatches show the garment, a way back into a Party Space, and seven smaller fixes (#1954 #1963)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "fix",
-    "text": "Lite VRAM & Sparkle OOM, Party/Follow/Meditation/Craftybot/Hall/Yard fixes (#1958 #1960 #1961 #1963 #1964)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "fix",
-    "text": "Return players to /creations/ when leaving a community map"
    }
   ]
  },
- "tests": 3039,
+ "tests": 3041,
  "generatedAt": "2026-12-28"
 }

@@ -41,18 +41,18 @@ import {
   hallVaultY,
   moveHallFixture,
   stepHallFixture,
-} from '../public/js/group-hall-social.js?v=47999e6a';
-import { DOOR_KEEP_CLEAR } from '../public/js/group-hall-social.js?v=47999e6a';
+} from '../public/js/group-hall-social.js?v=cad85904';
+import { DOOR_KEEP_CLEAR } from '../public/js/group-hall-social.js?v=cad85904';
 import { PLAT_DEPTH } from '../public/js/home-decor.js?v=ba2d9a15';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=9b78d7f6';
-import { createHallArrange, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=678779b4';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=85f6c1cd';
+import { createHallArrange, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=1fdd3431';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { setHallDemo } from '../public/js/hall-demo.js?v=7b3ab226';
-import { setHallExtras } from '../public/js/hall-extras.js?v=9c0af808';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=cc7a8a8f';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=e45c897c';
-import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=46104da5';
+import { setHallDemo } from '../public/js/hall-demo.js?v=626aff05';
+import { setHallExtras } from '../public/js/hall-extras.js?v=c8eba842';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=e493ed4c';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0be84da8';
+import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=3da08b70';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';
@@ -104,7 +104,7 @@ describe('#1595 the fixtures\' depths (pure)', () => {
     stepHallFixture(d, 'cabinet', -1);
     stepHallFixture(d, 'cabinet', -1);
     assert.equal('cabinetPlat' in d.fixtures, false);
-    assert.deepEqual(hallFixtureSpots(d), { vault: d.fixtures.vault, cabinet: d.fixtures.cabinet }, 'the x read as before');
+    assert.deepEqual(hallFixtureSpots(d), { vault: d.fixtures.vault, cabinet: d.fixtures.cabinet, guestbook: d.fixtures.guestbook }, 'the x read as before');
   });
 
   it('a drop picks x and depth together; a bad depth is refused; a drop where it stands at its depth is no change', () => {
@@ -217,7 +217,10 @@ describe('#1595 the site keeps and checks a fixture\'s depth (HallSocial::cleanD
   it('keeps chair and front, drops the back wall (none), refuses any other depth or fixture', () => {
     assert.deepEqual(clean({ vault: 900, vaultPlat: 'front', cabinet: 372, cabinetPlat: 'chair' }), { ok: true, fixtures: { vault: 900, vaultPlat: 'front', cabinet: 372, cabinetPlat: 'chair' } });
     assert.deepEqual(clean({ vault: 900, vaultPlat: 'bookshelf' }), { ok: true, fixtures: { vault: 900 } });
-    for (const bad of [{ vaultPlat: 'roof' }, { cabinetPlat: 2 }, { shelfPlat: 'front' }, { vault: 3001 }]) assert.deepEqual(clean(bad), { ok: false, status: 400 }, JSON.stringify(bad));
+    // #1989: the guestbook too, turned either way.
+    assert.deepEqual(clean({ guestbook: 800, guestbookPlat: 'chair', guestbookFlip: true }), { ok: true, fixtures: { guestbook: 800, guestbookPlat: 'chair', guestbookFlip: true } });
+    assert.deepEqual(clean({ guestbook: 800, guestbookFlip: false }), { ok: true, fixtures: { guestbook: 800 } });
+    for (const bad of [{ vaultPlat: 'roof' }, { cabinetPlat: 2 }, { shelfPlat: 'front' }, { vault: 3001 }, { guestbookFlip: 1 }, { vaultFlip: true }]) assert.deepEqual(clean(bad), { ok: false, status: 400 }, JSON.stringify(bad));
   });
 });
 

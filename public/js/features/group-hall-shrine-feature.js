@@ -35,8 +35,8 @@
  */
 
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, cleanVoteNoticeOff, daisPlacement, emblemIcon, giantName, hasPerk, plinthVerbs, shrineRows, shrineSub, shrineView, voteNoticeDue, voteNoticeKey, voteNoticeOff } from '../group-hall-shrine.js?v=67b64d35';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=fea9b229';
-import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=7b3ab226';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=132fc34b';
+import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=626aff05';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=69600f67';
@@ -334,6 +334,7 @@ function dressDais(engine) {
   if (shrine._hallDais) {
     // The crest in the medallion, once stage 3 answers (it may come on after the dais is drawn).
     if (!shrine._hallDaisCrest && !shrine._hallDais.destroyed) shrine._hallDaisCrest = askCrest(engine, job, shrine._hallDais, shrine._hallDaisAt);
+    if (!shrine._hallDaisCloth && !shrine._hallDais.destroyed) shrine._hallDaisCloth = askCloth(engine, job, shrine._hallDais);
     return;
   }
   const k = Math.abs(Number(shrine.scale?.y) || 1);
@@ -358,6 +359,7 @@ function dressDais(engine) {
   // choice as a Group Hall Shrine perk.
   shrine.y = at.shrineY;
   shrine._hallDaisCrest = askCrest(engine, job, dais, at);
+  shrine._hallDaisCloth = askCloth(engine, job, dais);
   engine.setData?.('hallShrineDais', `on:${Math.round(at.medallion.x)}:${Math.round(at.y + at.h - at.shrineY)}`);
 }
 
@@ -365,6 +367,11 @@ function dressDais(engine) {
 function askCrest(engine, job, dais, at) {
   const m = at.medallion;
   return engine.query?.('hallSignShown', { job, x: m.x, y: m.y + m.size * 0.42, at: 'over', size: Math.round(m.size * 0.84), z: dais.zIndex + 0.005 }, engine) === true;
+}
+
+/** #2035: the arch's pennants in the group's banner cloth (stage 3 on): true once its group is known. */
+function askCloth(engine, job, spr) {
+  return engine.query?.('hallArchShown', { job, spr }, engine) === true;
 }
 
 function publish(engine) {
@@ -655,6 +662,7 @@ function plinthWanted(engine) {
 function dressPlinth(engine) {
   const job = plinthWanted(engine);
   if (plinth && plinth.job !== job) clearPlinth(engine);
+  if (plinth && !plinth.cloth) plinth.cloth = askCloth(engine, plinth.job, plinth.art);
   if (!job || plinth || !engine.PIXI || !engine.entityLayer) return;
   const spot = HALL_SHRINE_SPOTS[job];
   const B = streetHere?.bounds || { l: -3000, t: -1000 };
@@ -676,7 +684,7 @@ function dressPlinth(engine) {
   root._worldHitH = A.h * PLINTH_SCALE;
   engine.entityLayer.addChild(root);
   const target = engine.register?.({ featureId: GROUP_HALL_SHRINE_FEATURE_ID, classId: PLINTH_CLASS, label: HALL_SHRINE_TEXT.plinth, subtitle: HALL_SHRINE_TEXT.plinthSub, sprite: root, hallPlinth: job }) || null;
-  plinth = { job, root, target, x, y: floor };
+  plinth = { job, root, art, target, x, y: floor, cloth: askCloth(engine, job, art) };
   engine.setData?.('hallShrinePlinth', `on:${Math.round(x)}:${Math.round(floor)}`);
 }
 

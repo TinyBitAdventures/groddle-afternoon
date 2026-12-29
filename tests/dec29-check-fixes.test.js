@@ -20,7 +20,7 @@ import { describe, it } from 'node:test';
 import { applyBuff, createBuffState, listActiveBuffs, resumeBuffsAfterAway } from '../public/js/buffs.js?v=d08a630b';
 import { setContentCatalogs } from '../public/js/content-catalogs.js?v=403371d4';
 import { realtimeLine } from '../public/js/features/bug-report-feature.js?v=36e83cc4';
-import { isShopBoxTool, shopStockMax } from '../public/js/group-hall-social.js?v=47999e6a';
+import { isShopBoxTool, shopStockMax } from '../public/js/group-hall-social.js?v=cad85904';
 import { ICE_NUBBIN_SPOTS } from '../public/js/ice-nubbin-spots-data.js?v=f7bfc5f2';
 import { createMusicVoice } from '../public/js/music-voice.js?v=3218d24e';
 import { isStraddlingExtLightDeco } from '../public/js/street-ext.js?v=476c74c3';
@@ -31,7 +31,7 @@ import {
   BLUR_TILE_KEEP_BYTES_LITE,
   RECOLOUR_BUDGET_BYTES,
   RECOLOUR_BUDGET_BYTES_LITE,
-} from '../public/js/street-render.js?v=e0ad104a';
+} from '../public/js/street-render.js?v=adbdebbc';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=7389059b';
 import { bindToolInventory, createToolConditionState, syncToolCopies, takeFullWearCopies, toolCopies, useToolCondition } from '../public/js/tools.js?v=c4367706';
 import { signpostArmBoxes } from '../tools/build-ice-nubbin-spots.mjs';

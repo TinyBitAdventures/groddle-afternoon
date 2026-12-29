@@ -200,25 +200,33 @@ export function normalizeCrest(c) {
 /** What a save sends: the crest with its cloth always said (none said leaves it as it was, for a game from before it). */
 export const crestToSend = (c) => ({ shape: c.shape, symbol: c.symbol, field: c.field, charge: c.charge, cloth: isCloth(c.cloth) ? c.cloth : '' });
 
+/** Where the cloth hangs in each art, as parts of its size: [left, right, top, bottom], and true where nothing but cloth is. */
+export const CLOTH_BOXES = Object.freeze({
+  // The Hall Banner: between the pole's knobs and down to the cloth's points.
+  banner: Object.freeze([Object.freeze([0.126, 0.86, 0.073, 0.737])]),
+  // #2035: the shrine's arch, its two pennants with their loops (js/group-hall-shrine.js HALL_SHRINE_DAIS_ART).
+  // Their loops go round the rod, clear of its knobs; under it is only cloth, dyed to the last speck of its outline.
+  arch: Object.freeze([[0.096, 0.181, 0.305, 0.337], [0.08, 0.181, 0.337, 0.625, true], [0.817, 0.904, 0.305, 0.337], [0.817, 0.918, 0.337, 0.625, true]].map(Object.freeze)),
+});
+
 /**
- * PURE: dyes the Hall Banner's cloth in its art's pixels (`data`: RGBA bytes, `width` across, changed in place).
- * The cloth is the art's only pale grey (its wood is far more coloured), so each pixel is dyed by how grey it is:
+ * PURE: dyes the cloth in an art's pixels (`data`: RGBA bytes, `width` across, changed in place), inside `boxes`.
+ * The cloth is the only pale grey in most of them (the wood is far more coloured), so each pixel is dyed by how grey it is:
  * the folds and the outline stay, darker, and the pole, its knobs and the foot stay wood.
  */
-export function dyeCloth(data, width, hex) {
+export function dyeCloth(data, width, hex, boxes = CLOTH_BOXES.banner) {
   const dye = [1, 3, 5].map((i) => parseInt(String(hex).slice(i, i + 2), 16));
   if (dye.some((v) => !Number.isFinite(v))) return data;
   const height = data.length / 4 / width;
-  // Between the pole's knobs and down to the cloth's points, as parts of the art's size.
-  const box = { l: 0.126 * width, r: 0.86 * width, t: 0.073 * height, b: 0.737 * height };
   for (let i = 0; i < data.length; i += 4) {
     const x = (i / 4) % width;
     const y = Math.floor(i / 4 / width);
-    if (!data[i + 3] || x < box.l || x > box.r || y < box.t || y > box.b) continue;
+    const box = data[i + 3] && boxes.find(([l, r, t, b]) => x >= l * width && x <= r * width && y >= t * height && y <= b * height);
+    if (!box) continue;
     const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
     const top = Math.max(r, g, b);
     const colour = (top - Math.min(r, g, b)) / Math.max(1, top);
-    const cloth = Math.max(0, Math.min(1, (0.36 - colour) / 0.1));
+    const cloth = box[4] ? 1 : Math.max(0, Math.min(1, (0.36 - colour) / 0.1));
     if (!cloth) continue;
     const light = Math.min(1.1, (0.299 * r + 0.587 * g + 0.114 * b) / 218);
     for (let k = 0; k < 3; k += 1) data[i + k] = Math.round(data[i + k] * (1 - cloth) + Math.min(255, dye[k] * light) * cloth);

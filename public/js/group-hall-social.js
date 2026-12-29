@@ -483,7 +483,11 @@ export function hallVaultY(groundY) {
  * - HALL_FIXTURE_GAP: the defaults' gaps, `wall` from the left end's back wall corner (past its door) and
  *   `apart` between the vault and the cabinet; `keep`, the least a drag leaves between the two.
  */
-export const HALL_FIXTURE_IDS = Object.freeze(['vault', 'cabinet']);
+/** The book on its stand (tools/hall-art2/guestbook.py: the Hall Lectern without its gavel, under the Library sign's open book), px as drawn. */
+export const GUEST_STAND = Object.freeze({ art: 'assets/sprites/made/group-hall/hall_guestbook@3x.webp', w: 80, h: 100, z: 8, front: 45 });
+
+/** What Decorate moves of the room's own; #1989: the guestbook (I414) too. */
+export const HALL_FIXTURE_IDS = Object.freeze(['vault', 'cabinet', 'guestbook']);
 export const HALL_BACK_WALL = Object.freeze({ hall: 105, house: 133 });
 export const HALL_FIXTURE_GAP = Object.freeze({ wall: 36, apart: 20, keep: 12 });
 /** The most a stored x may be: a room of twenty segments (home-decor.js MAX_WALL_SEGMENTS x SEGMENT_W). */
@@ -505,6 +509,12 @@ export const HALL_FIXTURE_PLATS = Object.freeze(['bookshelf', 'chair', 'front'])
  */
 export const HALL_FIXTURE_Z = Object.freeze({ chair: 13, front: 89 });
 const fixturePlatKey = (id) => `${id}Plat`;
+/** #1989: the fixtures that turn the other way, kept as `guestbookFlip: true` (the other two's art faces the room). */
+export const HALL_FIXTURE_FLIPS = Object.freeze(['guestbook']);
+const fixtureFlipKey = (id) => `${id}Flip`;
+
+/** PURE: is fixture `id` turned the other way in hall `decor`? */
+export const hallFixtureFlip = (decor, id) => HALL_FIXTURE_FLIPS.includes(id) && decor?.fixtures?.[fixtureFlipKey(id)] === true;
 
 /** PURE: the depth fixture `id` stands at in hall `decor` (HALL_FIXTURE_PLATS; the back wall when none is kept). */
 export function hallFixturePlat(decor, id) {
@@ -516,7 +526,10 @@ export function hallFixturePlat(decor, id) {
 export const hallFixtureDy = (plat) => (PLAT_DEPTH[HALL_FIXTURE_PLATS.includes(plat) ? plat : 'bookshelf'] - PLAT_DEPTH.bookshelf);
 
 /** PURE: fixture `id`'s zIndex at depth `plat` (HALL_FIXTURE_Z). */
-export const hallFixtureZ = (id, plat) => HALL_FIXTURE_Z[plat] ?? (id === 'vault' ? HALL_VAULT.z : HALL_CABINET.z);
+export const hallFixtureZ = (id, plat) => (id === 'guestbook'
+  // Half a step over the other two, which it may stand before.
+  ? (HALL_FIXTURE_Z[plat] ? HALL_FIXTURE_Z[plat] + 0.5 : GUEST_STAND.z)
+  : HALL_FIXTURE_Z[plat] ?? (id === 'vault' ? HALL_VAULT.z : HALL_CABINET.z));
 
 /** PURE: the depth nearest feet `dy` px forward of the back wall's line (a drag's drop; the back one on a tie). */
 export function hallFixturePlatNear(dy) {
@@ -533,6 +546,7 @@ export function hallFixtureDepthTarget(decor, id, step) {
 
 /** PURE: half a fixture's drawn width (whole px). */
 export function hallFixtureHalf(id, decor = null) {
+  if (id === 'guestbook') return GUEST_STAND.w / 2;
   return Math.ceil((id === 'vault' ? HALL_VAULT.w : furnitureSize(HALL_CABINET.cls, hallCabinetStyle(decor)).w || 0) / 2);
 }
 
@@ -545,8 +559,8 @@ export function hallBackWall(width, decor = null) {
 }
 
 /**
- * PURE: a decor's stored fixture spots, cleaned: { vault?, cabinet? } whole px, 0 to HALL_FIXTURE_X_MAX, and
- * #1595's { vaultPlat?, cabinetPlat? } ('chair' or 'front'; the back wall is kept as none).
+ * PURE: a decor's stored fixture spots, cleaned: { vault?, cabinet?, guestbook? } whole px, 0 to HALL_FIXTURE_X_MAX,
+ * #1595's { vaultPlat?, ... } ('chair' or 'front'; the back wall is kept as none) and #1989's { guestbookFlip?: true }.
  */
 export function cleanHallFixtures(raw) {
   const out = {};
@@ -557,6 +571,7 @@ export function cleanHallFixtures(raw) {
     // #1595: its depth, when not the back wall's.
     const plat = raw[fixturePlatKey(id)];
     if (plat !== 'bookshelf' && HALL_FIXTURE_PLATS.includes(plat)) out[fixturePlatKey(id)] = plat;
+    if (HALL_FIXTURE_FLIPS.includes(id) && raw[fixtureFlipKey(id)] === true) out[fixtureFlipKey(id)] = true;
   }
   return out;
 }
@@ -580,7 +595,7 @@ export function hallFixtureDefaults(width, decor = null) {
 /**
  * PURE: the legal spot for fixture `id` nearest `x` in a Hall Room `width` px wide: its box on the back wall
  * (hallBackWall), each door's frame and DOOR_KEEP_CLEAR clear of it (hallRoomDoors), and `other` ({ id, x },
- * the other fixture) HALL_FIXTURE_GAP.keep clear of it. A drag drops there; a stored spot that no longer
+ * another fixture, or a list of them) HALL_FIXTURE_GAP.keep clear of it. A drag drops there; a stored spot that no longer
  * fits (a wallpaper changed the end walls) is read there.
  */
 export function hallFixtureClampX(id, x, { width, decor = null, other = null, want: fallback = true } = {}) {
@@ -589,9 +604,10 @@ export function hallFixtureClampX(id, x, { width, decor = null, other = null, wa
   const wall = hallBackWall(w, decor);
   const want = Number.isFinite(Number(x)) ? Number(x) : fallback ? hallFixtureDefaults(w, decor)[id] : wall.l + half;
   const blocks = hallRoomDoors(w, decor).map((d) => [d.x - d.w / 2 - DOOR_KEEP_CLEAR - half, d.x + d.w / 2 + DOOR_KEEP_CLEAR + half]);
-  if (other && Number.isFinite(Number(other.x))) {
-    const reach = hallFixtureHalf(other.id, decor) + HALL_FIXTURE_GAP.keep + half;
-    blocks.push([Number(other.x) - reach, Number(other.x) + reach]);
+  for (const o of [other].flat()) {
+    if (!o || !Number.isFinite(Number(o.x))) continue;
+    const reach = hallFixtureHalf(o.id, decor) + HALL_FIXTURE_GAP.keep + half;
+    blocks.push([Number(o.x) - reach, Number(o.x) + reach]);
   }
   // The free stretches: the wall less each block (a block's own edge is free), in whole px.
   let free = [[Math.ceil(wall.l + half), Math.floor(wall.r - half)]];
@@ -615,9 +631,17 @@ export function hallFixtureClampX(id, x, { width, decor = null, other = null, wa
 }
 
 /**
- * PURE: where the vault and the cabinet stand in hall `decor` (a Hall Room `width` px wide, else the decor's
+ * PURE: which fixtures `id` keeps clear of at depth `plat`, as hallFixtureClampX's `other`. The vault and the cabinet keep
+ * clear of each other at every depth and never of the book; the book (#1989) of those at its own depth only.
+ */
+function fixturesInTheWay(decor, id, spots, plat) {
+  return ['vault', 'cabinet'].filter((o) => o !== id && (id !== 'guestbook' || hallFixturePlat(decor, o) === plat)).map((o) => ({ id: o, x: spots[o] }));
+}
+
+/**
+ * PURE: where the vault, the cabinet and the guestbook stand in hall `decor` (a Hall Room `width` px wide, else the decor's
  * own): each its stored spot (`decor.fixtures`) or its default, kept legal (hallFixtureClampX): the cabinet
- * first, then the vault clear of it. Every member and visitor reads the same decor, so sees the same spots.
+ * first, then the vault clear of it, then the book (its default is bookOwnSpot's). Every member and visitor reads the same decor, so sees the same spots.
  */
 export function hallFixtureSpots(decor = null, width = null) {
   const w = Number(width) || (decor ? interiorWidth(decor) : 1500);
@@ -625,7 +649,61 @@ export function hallFixtureSpots(decor = null, width = null) {
   const stored = cleanHallFixtures(decor?.fixtures);
   const cabinet = hallFixtureClampX('cabinet', stored.cabinet ?? want.cabinet, { width: w, decor });
   const vault = hallFixtureClampX('vault', stored.vault ?? want.vault, { width: w, decor, other: { id: 'cabinet', x: cabinet } });
-  return { vault, cabinet };
+  const guestbook = stored.guestbook == null
+    ? bookOwnSpot(decor, w, { vault, cabinet }).x
+    : hallFixtureClampX('guestbook', stored.guestbook, { width: w, decor, other: fixturesInTheWay(decor, 'guestbook', { vault, cabinet }, hallFixturePlat(decor, 'guestbook')) });
+  return { vault, cabinet, guestbook };
+}
+
+/** What stands on the floor: not a rug, nothing hung on a wall or the ceiling, nothing riding on another piece. */
+const onFloor = (p) => p && p.on == null && !['rug', 'ceiling', 'wall'].includes(p.slot);
+
+/**
+ * PURE: the stand's place in a room whose floor is free from `l` to `r`: { x, clear }, or null when `keep` ([x, half
+ * width] of the doors and fixtures nothing may stand before) leaves none. It takes the first clear stretch of floor
+ * from the left, or `fromRight`; `placed` are the room's pieces, `also` more things standing there ([x, half width]).
+ */
+export function standSpot({ l, r, keep = [], placed = [], also = [], fromRight = false }) {
+  const half = GUEST_STAND.w / 2;
+  const pieces = [...(placed || []).filter(onFloor).map((p) => [Number(p.x), (furnitureSize(p.classTsid, p.upgradeId).w || 0) / 2]), ...also];
+  const from = Math.ceil(l + half);
+  const to = Math.floor(r - half);
+  let best = null;
+  for (let i = 0; i <= to - from; i += 1) {
+    const x = fromRight ? to - i : from + i;
+    if (keep.some(([at, reach]) => Math.abs(x - at) < reach + DOOR_KEEP_CLEAR + half)) continue;
+    const over = pieces.reduce((sum, [at, reach]) => sum + Math.max(0, reach + half - Math.abs(x - at)), 0);
+    if (!best || over < best.over) best = { x, over };
+    if (!over) break;
+  }
+  return best && { x: best.x, clear: best.over === 0 };
+}
+
+/** PURE: where the book finds its own place, until someone moves something: the clear floor nearest the way in. */
+function bookOwnSpot(decor, w, spots) {
+  const wall = hallBackWall(w, decor);
+  const keep = [
+    ...hallRoomDoors(w, decor).map((d) => [d.x, d.w / 2]),
+    ...['vault', 'cabinet'].map((id) => [spots[id], hallFixtureHalf(id, decor)]),
+  ];
+  return standSpot({ l: wall.l, r: wall.r, keep, placed: decor?.placed }) || { x: Math.round(w / 2), clear: false };
+}
+
+/**
+ * PURE: where the guestbook stands in a Hall Room `width` px wide furnished as `decor`: { x, clear, dy, z, flip }. Until
+ * a fixture is moved it finds its own spot: off the three doors, the vault and the cabinet, past whatever stands there, the
+ * clear floor nearest the door visitors come in by (a room too full gets the spot that covers least). #1989: once
+ * one is moved it has a place of its own (moveHallFixture), at
+ * any of the three depths and turned either way. On the back wall's line it is drawn in front of what it overlaps
+ * (`clear` false), as a Tower's is.
+ */
+export function hallBookSpot(decor, width) {
+  const w = Number(width) || 1500;
+  const x = hallFixtureSpots(decor, w).guestbook;
+  const { clear } = standSpot({ l: x - GUEST_STAND.w / 2, r: x + GUEST_STAND.w / 2, placed: decor?.placed }) || { clear: false };
+  const plat = hallFixturePlat(decor, 'guestbook');
+  const z = plat === 'bookshelf' ? (clear ? GUEST_STAND.z : GUEST_STAND.front) : hallFixtureZ('guestbook', plat);
+  return { x, clear, dy: hallFixtureDy(plat), z, flip: hallFixtureFlip(decor, 'guestbook') };
 }
 
 /** PURE: the vault's x in a Hall Room `width` px wide (`decor`: its end walls and stored spots): hallFixtureSpots. */
@@ -640,6 +718,7 @@ export const hallCabinetX = (width, decor = null) => hallFixtureSpots(decor, wid
 export function hallFixtureBounds(id, x, groundY, decor = null) {
   // #1595: at its depth (hallFixturePlat), that much forward of the back wall's line.
   const dy = hallFixtureDy(hallFixturePlat(decor, id));
+  if (id === 'guestbook') return { x: x - GUEST_STAND.w / 2, y: Math.round(hallCabinetFeetY(groundY)) + dy - GUEST_STAND.h, w: GUEST_STAND.w, h: GUEST_STAND.h };
   if (id === 'vault') return { x: x - HALL_VAULT.w / 2, y: hallVaultY(groundY) + dy - HALL_VAULT.h, w: HALL_VAULT.w, h: HALL_VAULT.h };
   const style = hallCabinetStyle(decor);
   const { w, h } = furnitureSize(HALL_CABINET.cls, style);
@@ -647,9 +726,18 @@ export function hallFixtureBounds(id, x, groundY, decor = null) {
 }
 
 /**
+ * PURE: what is stored once anything of `decor`'s fixtures changes: all of them where they stand (`spots`), so the
+ * others stay put, even one that stood aside for this one before; each keeps its depth and the way it faces. A book
+ * already stored keeps its own x, so it goes back there when what it stepped aside for is moved on.
+ */
+function fixturesKept(decor, spots) {
+  return { ...spots, ...cleanHallFixtures(decor.fixtures), vault: spots.vault, cabinet: spots.cabinet };
+}
+
+/**
  * PURE, the Decorate drag's rule (homes' moveFurniture's shape: changes `decor`, answers { ok, msg }): fixture
- * `id` dropped at `x` stands at the legal spot nearest it (hallFixtureClampX, clear of the other where it
- * stands), stored in `decor.fixtures`; #1595: at depth `plat` (HALL_FIXTURE_PLATS; left out, where it stands
+ * `id` dropped at `x` stands at the legal spot nearest it (hallFixtureClampX, clear of the others where they
+ * stand, fixturesInTheWay), stored in `decor.fixtures`; #1595: at depth `plat` (HALL_FIXTURE_PLATS; left out, where it stands
  * now). Not ok when nothing moves.
  */
 export function moveHallFixture(decor, id, x, plat = null) {
@@ -659,17 +747,24 @@ export function moveHallFixture(decor, id, x, plat = null) {
   if (!to) return { ok: false };
   const w = interiorWidth(decor);
   const spots = hallFixtureSpots(decor, w);
-  const otherId = id === 'vault' ? 'cabinet' : 'vault';
-  const at = hallFixtureClampX(id, x, { width: w, decor, other: { id: otherId, x: spots[otherId] } });
+  const at = hallFixtureClampX(id, x, { width: w, decor, other: fixturesInTheWay(decor, id, spots, to) });
   if (at === spots[id] && to === was) return { ok: false };
-  // Both stored: the other stays where it stands, even where it stood aside for this one before; both keep their depths.
-  const kept = cleanHallFixtures(decor.fixtures);
-  const fixtures = { ...spots, [id]: at };
-  for (const f of HALL_FIXTURE_IDS) if (kept[fixturePlatKey(f)]) fixtures[fixturePlatKey(f)] = kept[fixturePlatKey(f)];
+  const fixtures = { ...fixturesKept(decor, spots), [id]: at };
   if (to === 'bookshelf') delete fixtures[fixturePlatKey(id)];
   else fixtures[fixturePlatKey(id)] = to;
   decor.fixtures = fixtures;
   return { ok: true, x: at, plat: to };
+}
+
+/** PURE (#1989): turn the guestbook the other way where it stands. Not ok for the vault and the cabinet. */
+export function flipHallFixture(decor, id) {
+  if (!decor || !HALL_FIXTURE_FLIPS.includes(id)) return { ok: false };
+  const flip = !hallFixtureFlip(decor, id);
+  const fixtures = fixturesKept(decor, hallFixtureSpots(decor));
+  if (flip) fixtures[fixtureFlipKey(id)] = true;
+  else delete fixtures[fixtureFlipKey(id)];
+  decor.fixtures = fixtures;
+  return { ok: true, flip };
 }
 
 /**
@@ -1199,8 +1294,13 @@ export const HALL_TEXT = Object.freeze({
   decorateDragHint: 'Drag furniture in the room to move it, to the back, middle or front.',
   // Lane hallfixtures (Austin 2026-12-11: "How's decorate mode work? Can we do drag and drop to move these around?").
   // #1595: and to the back, middle or front, as the furniture (their rows below).
-  decorateFixturesHint: (vault) => `The ${vault ? 'vault and the cabinet move' : 'cabinet moves'} too: drag ${vault ? 'them' : 'it'} along the room, to the back, middle or front.`,
+  decorateFixturesHint: (vault, book = false) => {
+    const names = [vault && 'the vault', 'the cabinet', book && 'the guestbook'].filter(Boolean);
+    const said = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)} move too: drag them` : `${names[0]} moves too: drag it`;
+    return `${said[0].toUpperCase()}${said.slice(1)} along the room, to the back, middle or front.`;
+  },
   fixtureVault: 'Group Vault',
+  fixtureGuestbook: 'Guestbook',
   decorateNot: 'The group\'s administrator and officers choose who decorates the hall.',
   decoratePlace: 'Place here',
   decoratePack: 'Furniture in your pack',

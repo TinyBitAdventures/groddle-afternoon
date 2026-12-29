@@ -18,12 +18,12 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import {
   CLOTH_COLOURS, CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, HOPPER_ART, HOPPER_WORLD_X, POOL_RULE,
-  crestHex, crestSvg, crestSymbolLabel, crestSymbolUrl, crestToSend, crestUrls, drawCrest, dyeCloth, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
+  CLOTH_BOXES, crestHex, crestSvg, crestSymbolLabel, crestSymbolUrl, crestToSend, crestUrls, drawCrest, dyeCloth, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=9c0af808';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=7b3ab226';
+} from '../hall-extras.js?v=c8eba842';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=626aff05';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=103b9012';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=b3e2c9d6';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
@@ -34,10 +34,11 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=47999e6a';
+import { HALL_SHRINE_DAIS_ART } from '../group-hall-shrine.js?v=67b64d35';
+import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=cad85904';
 import { BANNER_CREST, HALL_FURNITURE_DECOR } from '../group-hall-furniture.js?v=efc6c979';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=66ed5938';
-import { markStreetEntity } from '../street-render.js?v=e0ad104a';
+import { markStreetEntity } from '../street-render.js?v=adbdebbc';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 
@@ -982,7 +983,12 @@ function bannerCrests(engine, gid, pieces = []) {
   return banners.length;
 }
 
-/** I406: colour key -> the banner's art with its cloth dyed (a canvas), or a promise of it. */
+/** The art a cloth is dyed in, by its CLOTH_BOXES name. */
+const CLOTH_ART = Object.freeze({
+  banner: HALL_FURNITURE_DECOR[BANNER_CREST.classTsid].art.path,
+  arch: HALL_SHRINE_DAIS_ART.url,
+});
+/** I406: '<art>:<colour key>' -> that art with its cloth dyed (a canvas), or a promise of it. */
 const dyed = new Map();
 
 function hasOpaquePixels(data) {
@@ -990,7 +996,7 @@ function hasOpaquePixels(data) {
   return false;
 }
 
-function dyeImageToCanvas(source, cloth) {
+function dyeImageToCanvas(source, cloth, name) {
   const w = Number(source?.naturalWidth || source?.width || 0);
   const h = Number(source?.naturalHeight || source?.height || 0);
   if (!(w > 0 && h > 0)) return null;
@@ -1002,22 +1008,25 @@ function dyeImageToCanvas(source, cloth) {
   g.drawImage(source, 0, 0);
   const px = g.getImageData(0, 0, w, h);
   if (!hasOpaquePixels(px.data)) return null;
-  dyeCloth(px.data, w, crestHex(cloth));
+  dyeCloth(px.data, w, crestHex(cloth), CLOTH_BOXES[name]);
   g.putImageData(px, 0, 0);
   return canvas;
 }
 
-function dyedBanner(cloth, art = null) {
-  const have = dyed.get(cloth);
+function dyedArt(name, cloth, art = null) {
+  const key = `${name}:${cloth}`;
+  const have = dyed.get(key);
   if (have) return have;
-  // #2038: prefer the banner art's already-decoded texture source when available so we never race an
+  // The arch is a big picture and a street has one: only the colour in use is kept.
+  if (name === 'arch') for (const k of [...dyed.keys()]) if (k.startsWith('arch:')) dyed.delete(k);
+  // #2038: prefer the art's already-decoded texture source when available so we never race an
   // unguarded raw Image load or cache a blank canvas when switching fabric colour.
   const loadedRes = art?.texture?.source?.resource;
   if (loadedRes) {
     try {
-      const immediate = dyeImageToCanvas(loadedRes, cloth);
+      const immediate = dyeImageToCanvas(loadedRes, cloth, name);
       if (immediate) {
-        dyed.set(cloth, immediate);
+        dyed.set(key, immediate);
         return immediate;
       }
     } catch { /* fall through to fresh image load */ }
@@ -1026,25 +1035,25 @@ function dyedBanner(cloth, art = null) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     const fail = () => {
-      if (dyed.get(cloth) === p) dyed.delete(cloth);
+      if (dyed.get(key) === p) dyed.delete(key);
       resolve(null);
     };
     img.addEventListener('load', async () => {
       try {
         if (typeof img.decode === 'function') await img.decode().catch(() => {});
-        const canvas = dyeImageToCanvas(img, cloth);
+        const canvas = dyeImageToCanvas(img, cloth, name);
         if (!canvas) return fail();
-        dyed.set(cloth, canvas);
+        if (dyed.get(key) === p) dyed.set(key, canvas);
         resolve(canvas);
       } catch {
         fail();
       }
     }, { once: true });
     img.addEventListener('error', fail, { once: true });
-    const rawPath = HALL_FURNITURE_DECOR[BANNER_CREST.classTsid].art.path;
+    const rawPath = CLOTH_ART[name];
     img.src = typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(rawPath) : rawPath;
   });
-  dyed.set(cloth, p);
+  dyed.set(key, p);
   return p;
 }
 
@@ -1074,7 +1083,7 @@ async function drawCloth(engine, spot) {
     if (art.drawnBy === 'hall-banner-cloth') art.drawnBy = '';
   }
   if (!cloth || !art) return;
-  const canvas = await dyedBanner(cloth, art);
+  const canvas = await dyedArt('banner', cloth, art);
   if (!canvas || spot.want !== cloth || spot.dyed || !spot.box || spot.box.destroyed || art.destroyed || !engine.PIXI) return;
   const { w } = HALL_FURNITURE_DECOR[BANNER_CREST.classTsid].art;
   const res = canvas.width > 0 && w > 0 ? canvas.width / w : 1;
@@ -1113,6 +1122,43 @@ function drawBanner(engine, spot) {
   });
 }
 
+/** #2035: the shrine's arches on the street you are in: { gid, spr, plain, want, tex } (`plain` its art as it is). */
+const arches = [];
+
+/**
+ * #2035 (ours): the two pennants on a Group Hall's shrine arch in the group's banner cloth, dyed in the arch's own art. White: the art as it is.
+ */
+async function drawArch(engine, spot) {
+  const { spr } = spot;
+  const cloth = crests.get(spot.gid)?.cloth || '';
+  if (!spr || spr.destroyed || spot.want === cloth) return;
+  spot.want = cloth;
+  const canvas = cloth ? await dyedArt('arch', cloth, { texture: spot.plain }) : null;
+  if (spr.destroyed || spot.want !== cloth || !engine.PIXI) return;
+  // Not dyed (its picture did not load): asked again at the next word of the crest.
+  if (cloth && !canvas) spot.want = null;
+  const old = spot.tex;
+  // As big as the art itself, so the sprite's own scale still holds.
+  spot.tex = canvas ? makeCanvasTexture(engine.PIXI, canvas, canvas.width / HALL_SHRINE_DAIS_ART.w) : null;
+  spr.texture = spot.tex || spot.plain;
+  old?.destroy?.(true);
+}
+
+/** The arch `spr` of hall `job`'s shrine: true once its group is known (its cloth follows the crest from then on). */
+function archCloth(engine, { job, spr } = {}) {
+  const gid = groupOfJob(engine, job);
+  if (!gid || !spr || spr.destroyed || typeof document === 'undefined') return false;
+  const spot = { gid, spr, plain: spr.texture, want: '', tex: null };
+  arches.push(spot);
+  spr.on?.('destroyed', () => {
+    spot.tex?.destroy?.(true);
+    spot.tex = null;
+  });
+  if (crests.has(gid)) drawArch(engine, spot);
+  else wantCrests(engine, [gid], () => drawArch(engine, spot));
+  return true;
+}
+
 function refreshBanners(engine) {
   for (const b of banners) drawBanner(engine, b);
 }
@@ -1120,6 +1166,7 @@ function refreshBanners(engine) {
 function refreshSigns(engine) {
   for (const s of signs) if (!s.sprite || !s.sprite.destroyed) drawSign(engine, s);
   refreshBanners(engine);
+  for (const a of arches) drawArch(engine, a);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1191,6 +1238,7 @@ export const hallExtrasFeature = {
     hopper = null;
     signs.length = 0;
     banners.length = 0;
+    arches.length = 0;
   },
 
   onTick(dtMs, now, engine) {
@@ -1292,6 +1340,11 @@ export const hallExtrasFeature = {
     return extrasOn(engine) && signCrest(engine, args) ? true : null;
   },
 
+  /** #2035: the shrine's arch is drawn (group-hall-shrine-feature): its pennants in the group's cloth; null as hallSignShown's. */
+  hallArchShown(args = {}, engine) {
+    return extrasOn(engine) && archCloth(engine, args) ? true : null;
+  },
+
   /** The Groups window's row picture: the group's crest when it has one. */
   groupPic(g, engine) {
     if (!extrasOn(engine) || typeof document === 'undefined') return null;
@@ -1371,5 +1424,5 @@ export const hallExtrasQA = Object.freeze({
   close: (engine) => closeWin(engine),
   view: (gid) => views.get(Number(gid)) || null,
   crest: (gid) => crests.get(Number(gid)) ?? null,
-  state: () => ({ open: Boolean(win), tab: win?.tab || '', say: win?.say || '', vault: Boolean(vault), hopper: Boolean(hopper), signs: signs.map((s) => ({ gid: s.gid, drawn: Boolean(s.sprite) })), banners: banners.map((b) => ({ gid: b.gid, drawn: Boolean(b.sprite && !b.sprite.destroyed), ...(b.dyed && !b.dyed.destroyed ? { cloth: b.want } : {}) })) }),
+  state: () => ({ open: Boolean(win), tab: win?.tab || '', say: win?.say || '', vault: Boolean(vault), hopper: Boolean(hopper), signs: signs.map((s) => ({ gid: s.gid, drawn: Boolean(s.sprite) })), banners: banners.map((b) => ({ gid: b.gid, drawn: Boolean(b.sprite && !b.sprite.destroyed), ...(b.dyed && !b.dyed.destroyed ? { cloth: b.want } : {}) })), arches: arches.map((a) => ({ gid: a.gid, cloth: a.tex ? a.want : '' })) }),
 });

@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { NOTE_POLE_ITEM } from '../public/js/home-street-mp.js?v=7b2ed8c5';
 import { applyOwnerOp } from '../public/js/home-storage.js?v=288c03d1';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=91ff9498';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=f1349341';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=f26882e8';
 import { chain, fakePixi } from './fake-scene.js';
 

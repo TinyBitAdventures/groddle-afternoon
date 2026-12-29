@@ -13,25 +13,25 @@
  * The pure parts take the decor; createHallArrange holds the list and the target and asks the feature
  * to save through `edit`.
  */
-import { ARRANGE_HISTORY_LIMIT, ARRANGE_TEXT, FURNITURE_FIELDS, createArrangeHistory, diffSnapshots, nudgeDistance, nudgeFurniture, snapshotRows } from './home-arrange.js?v=02a0e891';
+import { ARRANGE_HISTORY_LIMIT, ARRANGE_TEXT, FURNITURE_FIELDS, createArrangeHistory, diffSnapshots, nudgeDistance, nudgeFurniture, snapshotRows } from './home-arrange.js?v=c0e356c9';
 import { moveFurniture, placedItem } from './home-decor.js?v=ba2d9a15';
-import { HALL_FIXTURE_IDS, hallFixturePlat, hallFixtureSpots, moveHallFixture } from './group-hall-social.js?v=47999e6a';
+import { HALL_FIXTURE_IDS, flipHallFixture, hallFixtureFlip, hallFixturePlat, hallFixtureSpots, moveHallFixture } from './group-hall-social.js?v=cad85904';
 import { hasFineTouch } from './nudgery.js?v=798062b6';
 
 export const HALL_ARRANGE_TEXT = Object.freeze({
-  fixtureClear: 'The vault and the cabinet keep clear of the doors and of each other.',
-  fixtureAlong: 'The vault and the cabinet move along the back wall only.',
+  fixtureClear: 'The vault, the cabinet and the guestbook keep clear of the doors and of each other.',
+  fixtureAlong: 'The arrows move the vault, the cabinet and the guestbook left and right only.',
   pickFirst: 'Press a piece first, then the arrows nudge it.',
   nudgeHint: (name) => `The arrow keys nudge the ${name} (Shift: 10 px).`,
 });
 
-/** 'fx:vault' / 'fx:cabinet' for a fixture, else a piece's number. */
+/** 'fx:vault', 'fx:cabinet' or 'fx:guestbook' for a fixture, else a piece's number. */
 export const FIXTURE_TARGET = 'fx:';
 export const fixtureOfTarget = (t) => (typeof t === 'string' && t.startsWith(FIXTURE_TARGET) && HALL_FIXTURE_IDS.includes(t.slice(FIXTURE_TARGET.length)) ? t.slice(FIXTURE_TARGET.length) : '');
 
 /**
- * PURE: what undo can put back in a hall room's decor: the pieces' fields, and the fixtures' spots and (#1595)
- * depths (not in the Library).
+ * PURE: what undo can put back in a hall room's decor: the pieces' fields, and the fixtures' spots, (#1595)
+ * depths and (#1989) which way they face (not in the Library).
  */
 export function hallSnapshot(decor, { lib = false, width = null } = {}) {
   const none = lib || !decor;
@@ -39,6 +39,7 @@ export function hallSnapshot(decor, { lib = false, width = null } = {}) {
     furniture: snapshotRows(decor?.placed || [], FURNITURE_FIELDS),
     fixtures: none ? {} : hallFixtureSpots(decor, width),
     fixturePlats: none ? {} : Object.fromEntries(HALL_FIXTURE_IDS.map((fx) => [fx, hallFixturePlat(decor, fx)])),
+    fixtureFlips: none ? {} : Object.fromEntries(HALL_FIXTURE_IDS.map((fx) => [fx, hallFixtureFlip(decor, fx)])),
   };
 }
 
@@ -58,21 +59,30 @@ export function hallDiff(before, after, targets) {
   const fa = {};
   const pb = {};
   const pa = {};
+  const tb = {};
+  const ta = {};
   for (const fx of fxs) {
     if (before.fixtures?.[fx] == null || after.fixtures?.[fx] == null) continue;
     // #1595: a depth step changes its depth and not its x.
     const platWas = before.fixturePlats?.[fx] || 'bookshelf';
     const platNow = after.fixturePlats?.[fx] || 'bookshelf';
-    if (before.fixtures[fx] === after.fixtures[fx] && platWas === platNow) continue;
+    const flipWas = before.fixtureFlips?.[fx] === true;
+    const flipNow = after.fixtureFlips?.[fx] === true;
+    if (before.fixtures[fx] === after.fixtures[fx] && platWas === platNow && flipWas === flipNow) continue;
     fb[fx] = before.fixtures[fx];
     fa[fx] = after.fixtures[fx];
     if (platWas !== platNow) {
       pb[fx] = platWas;
       pa[fx] = platNow;
     }
+    if (flipWas !== flipNow) {
+      tb[fx] = flipWas;
+      ta[fx] = flipNow;
+    }
   }
   if (Object.keys(fb).length) parts.fixtures = { before: fb, after: fa };
   if (Object.keys(pb).length) parts.fixturePlats = { before: pb, after: pa };
+  if (Object.keys(tb).length) parts.fixtureFlips = { before: tb, after: ta };
   return parts;
 }
 
@@ -96,6 +106,8 @@ export function applyHallSide(decor, parts, side) {
     }
   }
   for (const [fx, x] of Object.entries(parts.fixtures?.[side] || {})) {
+    const flip = parts.fixtureFlips?.[side]?.[fx];
+    if (flip != null && hallFixtureFlip(decor, fx) !== flip) flipHallFixture(decor, fx);
     // #1595: and its depth, when the move changed it.
     const plat = parts.fixturePlats?.[side]?.[fx] ?? null;
     if (hallFixtureSpots(decor)[fx] === x && (plat == null || hallFixturePlat(decor, fx) === plat)) continue;

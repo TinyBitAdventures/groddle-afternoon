@@ -77,6 +77,10 @@ import {
   hallCabinetPiece,
   hallCabinetStyle,
   hallCabinetY,
+  GUEST_STAND,
+  HALL_FIXTURE_FLIPS,
+  HALL_FIXTURE_IDS,
+  flipHallFixture,
   hallFixtureBounds,
   hallFixtureDepthTarget,
   hallFixtureDy,
@@ -139,21 +143,21 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=47999e6a';
+} from '../group-hall-social.js?v=cad85904';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=7b3ab226';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=3d8a588b';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=626aff05';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=6ab3d912';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=e45c897c';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=0be84da8';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { platformsScreen } from '../street-model.js?v=4ded635c';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=b537515f';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=20e78a9e';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=678779b4';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=02a0e891';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=1fdd3431';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=c0e356c9';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=798062b6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=9b78d7f6';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=85f6c1cd';
 import { isHomePlaceTsid } from '../homes.js?v=5d9c4365';
 import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=96228123';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=54591cab';
@@ -1590,19 +1594,18 @@ function hallPieceBox(id) {
 const FIXTURE_PREFIX = 'fx:';
 const fixtureOf = (id) => (typeof id === 'string' && id.startsWith(FIXTURE_PREFIX) ? id.slice(FIXTURE_PREFIX.length) : '');
 
-/** The sprite fixture `fx` is drawn as: the cabinet's (this feature's), the vault's (hall-extras-feature's), or null. */
+/** The sprite fixture `fx` is drawn as: the cabinet's (this feature's), the vault's (hall-extras-feature's), the book's (hall-guestbook-feature's), or null. */
 function hallFixtureView(engine, fx) {
-  const spr = fx === 'cabinet' ? room?.targets?.cabinet?.sprite : fx === 'vault' ? engine?.query?.('hallVaultView') : null;
+  const spr = fx === 'cabinet' ? room?.targets?.cabinet?.sprite : fx === 'vault' ? engine?.query?.('hallVaultView') : fx === 'guestbook' ? engine?.query?.('hallGuestbookView') : null;
   return spr && !spr.destroyed ? spr : null;
 }
 
-/** The fixture under `point` (room px): 'vault', 'cabinet' or ''; #1595: the one drawn in front first (hallFixtureZ). */
+/** The fixture under `point` (room px): one of HALL_FIXTURE_IDS or ''; #1595: the one drawn in front first. */
 function hallFixtureHit(engine, point) {
   if (!room || room.lib || !point || !Number.isFinite(room.groundY)) return '';
   const spots = hallFixtureSpots(room.decor, room.width);
-  const z = (fx) => hallFixtureZ(fx, hallFixturePlat(room.decor, fx));
-  for (const fx of ['vault', 'cabinet'].sort((a, b) => z(b) - z(a))) {
-    if (!hallFixtureView(engine, fx)) continue;
+  const z = (fx) => hallFixtureView(engine, fx).zIndex;
+  for (const fx of HALL_FIXTURE_IDS.filter((id) => hallFixtureView(engine, id)).sort((a, b) => z(b) - z(a))) {
     const b = hallFixtureBounds(fx, spots[fx], room.groundY, room.decor);
     if (point.x >= b.x && point.x <= b.x + b.w && point.y >= b.y && point.y <= b.y + b.h) return fx;
   }
@@ -1611,15 +1614,16 @@ function hallFixtureHit(engine, point) {
 
 /**
  * What a press or a hover over `point` takes: { id, item } for a piece, { id: 'fx:<name>', fx } for a fixture, or
- * null. A fixture at the back is behind every piece (asked when no piece is); #1595: one stood forward is taken
- * before the pieces it draws over (in the middle: the back holder's; at the front: those too, HALL_FIXTURE_Z).
+ * null. A fixture at the back is behind every piece (asked when no piece is); #1595: one drawn further forward (the
+ * middle, the front, a guestbook over what it overlaps) is taken before the pieces it draws over.
  */
 function hallGrabAt(engine, point) {
   const item = hallHit(engine, point);
   const fx = hallFixtureHit(engine, point);
   if (fx && item && room) {
-    const plat = hallFixturePlat(room.decor, fx);
-    if (plat === 'front' || (plat === 'chair' && !furnitureDrawsInFront(item))) return { id: `${FIXTURE_PREFIX}${fx}`, fx };
+    // The pieces' two holders draw at 12 (back) and 90 (front).
+    const z = hallFixtureView(engine, fx)?.zIndex || 0;
+    if (z > 50 || (z > 12 && !furnitureDrawsInFront(item))) return { id: `${FIXTURE_PREFIX}${fx}`, fx };
   }
   if (item) return { id: item.id, item };
   return fx ? { id: `${FIXTURE_PREFIX}${fx}`, fx } : null;
@@ -2155,9 +2159,14 @@ function bindArrangeKeys(engine) {
       return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey || hallDrag || hallPress) return;
-    if ((k === 'f' || k === 'F') && arr.target != null && !fixtureOfTarget(arr.target)) {
+    if ((k === 'f' || k === 'F') && arr.target != null) {
       e.preventDefault();
       e.stopImmediatePropagation();
+      const fx = fixtureOfTarget(arr.target);
+      if (fx) {
+        if (HALL_FIXTURE_FLIPS.includes(fx)) arr.tracked((s) => flipHallFixture(s, fx), [arr.target]);
+        return;
+      }
       const pid = Number(arr.target);
       if (placedItem(hallRoomNorm(), pid)) arr.tracked((s) => flipFurniture(s, pid), [pid]);
       return;
@@ -2345,7 +2354,7 @@ function renderDecorate(engine) {
   const nodes = [el('h2', {}, HALL_TEXT.decorateTitle), el('p', { class: 'hall-hint' }, HALL_TEXT.decorateDragHint)];
   // Lane hallfixtures: the Hall Room's vault and cabinet move too (the Library's reading room has neither).
   if (!room.lib) {
-    nodes.push(el('p', { class: 'hall-hint', 'data-hall-fixtures-hint': '' }, HALL_TEXT.decorateFixturesHint(Boolean(hallFixtureView(engine, 'vault')))));
+    nodes.push(el('p', { class: 'hall-hint', 'data-hall-fixtures-hint': '' }, HALL_TEXT.decorateFixturesHint(Boolean(hallFixtureView(engine, 'vault')), Boolean(hallFixtureView(engine, 'guestbook')))));
     if (room.decorate) {
       nodes.push(button(HALL_TEXT.cabinetStyleVerb, { 'data-hall-cabinet-style': '' }, () => openHallCabinetStyle(engine)));
       if (hallFixtureView(engine, 'vault')) {
@@ -2418,10 +2427,10 @@ function renderDecorate(engine) {
     }
     nodes.push(el('h3', { 'data-hall-other-store': room.other.room }, HALL_TEXT.decorateStoreOther(room.other.room)), ul);
   }
-  // In the room: nearest first. #1595: the vault and the cabinet among them (Move here and their depths).
+  // In the room: nearest first. #1595: the hall's own fixtures among them (Move here and their depths).
   nodes.push(el('h3', {}, HALL_TEXT.decorateRoom));
   const px = Number(engine.player?.x) || 0;
-  const fixtures = room.lib ? [] : ['vault', 'cabinet'].filter((fx) => hallFixtureView(engine, fx));
+  const fixtures = room.lib ? [] : HALL_FIXTURE_IDS.filter((fx) => hallFixtureView(engine, fx));
   const spots = fixtures.length ? hallFixtureSpots(room.decor, room.width) : {};
   const placed = [...(hallRoomNorm()?.placed || []).map((row) => ({ row, x: row.x })), ...fixtures.map((fx) => ({ fx, x: spots[fx] }))]
     .sort((a, b) => Math.abs(a.x - px) - Math.abs(b.x - px));
@@ -2476,16 +2485,16 @@ function renderDecorate(engine) {
 }
 
 /**
- * #1595: the vault's or the cabinet's row in the room's list: Move here (where you stand, the nearest legal spot on
+ * #1595: the vault's, the cabinet's or (#1989) the guestbook's row in the room's list: Move here (where you stand, the nearest legal spot on
  * the back wall's span, moveHallFixture) and Toward the wall / Toward you (stepHallFixture), each off at the last
- * depth that way. They stay the hall's: no Put away, no Flip (their art faces the room).
+ * depth that way. They stay the hall's: no Put away. Only the guestbook has Flip (the others' art faces the room).
  */
 function fixtureRow(engine, fx) {
   const id = `${FIXTURE_PREFIX}${fx}`;
   const li = el('li', { 'data-hall-fixture': fx });
   const style = fx === 'cabinet' ? hallCabinetStyle(room.decor) : '';
-  const icon = fx === 'cabinet' ? iconOf(CABINET_CLASS) : hallVaultArt(hallVaultStyle(room.decor)).art;
-  const name = fx === 'vault' ? HALL_TEXT.fixtureVault : style ? pieceLabel({ classTsid: CABINET_CLASS, upgradeId: style }, HALL_TEXT.cabinet) : HALL_TEXT.cabinet;
+  const icon = fx === 'guestbook' ? GUEST_STAND.art : fx === 'cabinet' ? iconOf(CABINET_CLASS) : hallVaultArt(hallVaultStyle(room.decor)).art;
+  const name = fx === 'guestbook' ? HALL_TEXT.fixtureGuestbook : fx === 'vault' ? HALL_TEXT.fixtureVault : style ? pieceLabel({ classTsid: CABINET_CLASS, upgradeId: style }, HALL_TEXT.cabinet) : HALL_TEXT.cabinet;
   const step = (dir) => () => arrangeFor(engine).tracked((s) => stepHallFixture(s, fx, dir), [id]);
   const wall = button(HALL_TEXT.towardWall, { 'data-hall-depth': `wall:${id}`, title: HALL_TEXT.towardWallTip }, step(-1));
   const near = button(HALL_TEXT.towardYou, { 'data-hall-depth': `near:${id}`, title: HALL_TEXT.towardYouTip }, step(1));
@@ -2493,6 +2502,7 @@ function fixtureRow(engine, fx) {
   if (!hallFixtureDepthTarget(room.decor, fx, 1)) near.disabled = true;
   li.append(Object.assign(el('img', { alt: '' }), { src: icon }), el('span', {}, name),
     button(HALL_TEXT.moveHere, { 'data-hall-move': id }, () => arrangeFor(engine).tracked((s) => moveHallFixture(s, fx, Number(engine.player?.x) || hallFixtureSpots(s)[fx]), [id])),
+    ...(HALL_FIXTURE_FLIPS.includes(fx) ? [button(HALL_TEXT.flip, { 'data-hall-flip': id }, () => arrangeFor(engine).tracked((s) => flipHallFixture(s, fx), [id]))] : []),
     wall, near);
   return li;
 }

@@ -21,8 +21,8 @@ import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
 import { DOOR_GNOME, DOOR_GNOME_TEXT as D, DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf, nearestGnome, readDoorPlace } from '../public/js/door-gnome.js?v=ed52ffa7';
 import { GNOME_CLASS, GNOME_TEXT, normalizeGnomeSlice, normalizePlaced } from '../public/js/garden-gnome.js?v=1b9efef4';
-import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=87a3f6be';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=d84c571a';
+import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=e8c805ac';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=237ea01e';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'public/assets/streets');
