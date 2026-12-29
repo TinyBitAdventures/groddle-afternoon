@@ -293,6 +293,7 @@ def turn():
 
 
 def main():
+    os.environ.setdefault('WORKERS', '3')
     if CMD in ('find', 'colours'):
         held = turn()  # noqa: F841 (kept open until the end)
     if CMD == 'find':
@@ -302,7 +303,7 @@ def main():
         lib = library(opt('--more', ''))
         names = opt('--only').split(',') if opt('--only') else sorted(lib)
         picture()
-        with Pool(int(os.environ.get('WORKERS', '4')), initializer=picture) as p:
+        with Pool(int(os.environ.get('WORKERS', '3')), initializer=picture) as p:
             found = [d for r in p.imap_unordered(one, [(n, lib[n]) for n in names if n in lib], chunksize=6) for d in r]
             found = merge([], found)
             found = p.map(colour, [(d, lib[d['n']]) for d in found], chunksize=2)
@@ -324,7 +325,7 @@ def main():
     elif CMD == 'colours':
         lib, hits = library(opt('--more', '')), json.load(open(P('hits.json')))
         picture()
-        with Pool(int(os.environ.get('WORKERS', '4')), initializer=picture) as p:
+        with Pool(int(os.environ.get('WORKERS', '3')), initializer=picture) as p:
             hits = p.map(colour, [(d, lib[d['n']]) for d in hits], chunksize=2)
             sure = [l['c'] for l in layers([d for d in hits if d['c'] and d['right'] > .45 and d.get('px', 0) > 400])]
             hits = [d if d['c'] and d['right'] > .6 else q for d, q in zip(hits, p.map(colour, [(dict(d, **{'try': sure}), lib[d['n']]) for d in hits], chunksize=2))] if sure else hits

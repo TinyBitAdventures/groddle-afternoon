@@ -403,7 +403,7 @@ def main():
     elif cmd == 'find':
         rots = [int(v) for v in opt('--rots').split(',')] if opt('--rots') else [0, -4, 4, -8, 8, -12, 12, -18, 18, -25, 25] if '--rot' in a else [0]
         out = []
-        with Pool(6) as p:
+        with Pool(int(os.environ.get('WORKERS', '6'))) as p:
             for v in p.imap_unordered(find_one, [(n, a[0], region, rots, float(opt('--max', '4'))) for n in a[2].split(',')]):
                 out += v
         out.sort(key=lambda q: -q['edge'])
@@ -413,7 +413,7 @@ def main():
     elif cmd == 'solve':
         ds, thr = pieces(a[0]), float(opt('--gain', '600')) * SC * SC
         hy = [h for f in a[2].split(',') for h in pieces(f)]
-        with Pool(6) as p:
+        with Pool(int(os.environ.get('WORKERS', '6'))) as p:
             gs = p.map(_gain, [(ds, h) for h in hy], chunksize=4)
         heap = [(-g, k) for k, g in enumerate(gs) if g > thr]
         heapq.heapify(heap)
@@ -430,7 +430,7 @@ def main():
         save(prune(ds, thr * .7), a[1])
     elif cmd == 'place':
         ds = pieces(a[0])
-        with Pool(6) as p:
+        with Pool(int(os.environ.get('WORKERS', '6'))) as p:
             for d in pieces(a[2]):
                 ways = [dict(d, flip=f) for f in ((0, 1) if d.get('either') else (d['flip'],))]
                 g, i, e = max(p.map(_settle, [(ds, w, STEPS[int(d.get('from', 1)):], not d.get('fixed')) for w in ways]), key=lambda r: r[0])
@@ -443,7 +443,7 @@ def main():
         ds, kit, end = pieces(a[0]), json.load(open(path(a[2]))), time.time() + float(a[3])
         thr = float(opt('--gain', '600')) * SC * SC
         rng = np.random.default_rng(int(opt('--seed', '3')))
-        with Pool(6) as p:
+        with Pool(int(os.environ.get('WORKERS', '6'))) as p:
             while time.time() < end:
                 D = cv2.GaussianBlur(loss(render(ds)), (0, 0), 5)
                 D[D < 3] = 0
