@@ -271,7 +271,7 @@ import { hallBooksFeature } from './hall-books-feature.js?v=2421a44b'; FEATURES.
 // Lane library408 (ours, I408): a Group Hall's Library: its Annex (or build stage) on the hall street and its reading room's bays.
 import { hallLibraryFeature } from './hall-library-feature.js?v=eb4446c0'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
 // Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
-import { hallGoalsFeature } from './hall-goals-feature.js?v=d3aa8062'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
+import { hallGoalsFeature } from './hall-goals-feature.js?v=90f0e24d'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 2): the Magic Rock's Group Hall tour.
 import { hallTourFeature } from './hall-tour-feature.js?v=93a9e3d7'; FEATURES.push(hallGatedFeature(hallTourFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).

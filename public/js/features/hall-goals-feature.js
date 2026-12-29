@@ -1165,7 +1165,8 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
                 await before;
                 return m.multi ? api.voteHallBoardMotion(groupId, m.id, choiceIdx, on) : api.voteHallBoardMotion(groupId, m.id, choiceIdx);
               })();
-              motionCalls.set(container, call.catch(() => {}));
+              const settled = call.catch(() => {}).finally(() => { if (motionCalls.get(container) === settled) motionCalls.delete(container); });
+              motionCalls.set(container, settled);
               const res = await call;
               const next = normalizeHallMotions(res);
               boardMotionsCache.set(groupId, next);

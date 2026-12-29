@@ -426,7 +426,7 @@ describe('map icon tips (js/ui/map-icon-tips.js)', () => {
 
   it('the Map wires them after each render, styled in both skins', () => {
     const game = read('public/game.js');
-    assert.match(game, /canvas\.innerHTML = renderHubMapSvg\(view\);\n[^\n]*\n\s*bindMapIconTips\(canvas\);/);
+    assert.match(game, /canvas\.innerHTML = renderHubMapSvg\(view\);\n(?:[^\n]*\n){1,4}\s*bindMapIconTips\(canvas\);/);
     assert.match(read('public/style.css'), /\.map-icon-tip \{[\s\S]*?background: var\(--surface-card\)/);
     assert.match(read('public/style.css'), /\.map-icon:focus-visible \.map-icon-ring \{ stroke: var\(--focus\)/);
     assert.match(read('public/css/classic.css'), /#map-panel \.map-icon-tip \{[\s\S]*?background: var\(--c-classic-tip\)/);

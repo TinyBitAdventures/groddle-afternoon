@@ -134,6 +134,6 @@ describe('a store that keeps a count alone (group cabinet, hall shop box) takes 
         \\Groddle\\Minn\\CopyTags::json($e, 'note_pole', 1, ['size' => 'Short', 'x' => '<b>']), \\Groddle\\Minn\\CopyTags::json($e, 'note_pole', 2, ['size' => 'Short'])]);`;
     assert.deepEqual(JSON.parse(execFileSync(PHP, ['-r', code], { encoding: 'utf8' })), [[true, true, false, false, false], '{"size":"Short","pole":"1","sign":"1"}', null]);
     const hall = readFileSync(`${SITE_DIR}/src/HallSocial.php`, 'utf8');
-    assert.equal(hall.match(/!CopyTags::countable\(\$economy, \$class\)/g).length, 2);
+    assert.equal(hall.match(/!CopyTags::countable\(\$economy, \$class\)/g).length, 3, 'stocking, its unused tools (I915) and the free box');
   });
 });

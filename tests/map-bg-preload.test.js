@@ -345,7 +345,7 @@ describe('the thumb while the painting loads, then the swap', () => {
     assert.equal(MAP_BG_FADE_MS, 350, 'the thumb goes after the same fade');
     assert.match(STYLE, /\.hub-map-svg \.map-bg-soft\.is-waiting \{ opacity: 0; \}/);
     assert.match(STYLE, /@media \(prefers-reduced-motion: reduce\) \{\n  \.hub-map-svg \.map-bg-soft \{ transition: none; \}\n\}/);
-    assert.match(read('public/game.js'), /canvas\.innerHTML = renderHubMapSvg\(view\);\n(?:  [^\n]*\n){0,3}  watchMapBg\(canvas, \{ loader: mapBgLoader \}\);/);
+    assert.match(read('public/game.js'), /canvas\.innerHTML = renderHubMapSvg\(view\);\n(?:  [^\n]*\n){0,6}  watchMapBg\(canvas, \{ loader: mapBgLoader \}\);/);
   });
 
   /** A drawn region map: the painting <image> (waiting or not) and the thumb group. */

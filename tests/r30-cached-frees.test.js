@@ -47,6 +47,7 @@ const ALLOW = {
   'js/features/birthday-party-feature.js': [1, "only views marked _ownTexture: the party room's darkness, a canvas the feature painted (cached art is destroyed without its source)"],
   'js/features/tester-lab-feature.js': [1, "only views marked _ownTexture: the lab's darkness sprite, a canvas the feature painted (cached art is destroyed without its source)"],
   'js/features/neighbours-mp-feature.js': [1, "a box drawn on a canvas of the feature's own"],
+  'js/features/hall-extras-feature.js': [1, "only cloth marked _ownedClothTex: the group banner's dyed canvas, made by the feature (#2038)"],
   'js/home-night.js': [1, "homes at night: the room's light map, a canvas the module painted, freed when the room's size changes"],
   'js/features/spirit-loneliness-feature.js': [1, 'a canvas texture the feature painted'],
   'js/features/glitchmas-tree-feature.js': [1, "the Glitchmas Tree's night layer: canvas textures the feature painted (G1375)"],

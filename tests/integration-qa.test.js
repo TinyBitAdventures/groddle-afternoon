@@ -112,7 +112,7 @@ test.describe('integration playtest regressions', () => {
     const versions = new Set();
     for (const file of files) {
       const text = fs.readFileSync(path.join(root, file), 'utf8');
-      for (const m of text.matchAll(/animals\.js\?v=([\w-]+)/g)) versions.add(m[1]);
+      for (const m of text.matchAll(/\/animals\.js\?v=([\w-]+)/g)) versions.add(m[1]);
     }
     assert.equal(versions.size, 1, [...versions].join(', '));
     // butterfly-care-1 was cached by browsers before pickerMaxCount existed.

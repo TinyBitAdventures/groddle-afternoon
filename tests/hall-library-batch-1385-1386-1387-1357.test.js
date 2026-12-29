@@ -54,7 +54,7 @@ import {
 } from '../public/js/hall-goals.js?v=fd080aa0';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=d3aa8062';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=90f0e24d';
 import {
   CARD_CATALOG_TEXT,
   bookBlurb,

@@ -253,7 +253,7 @@ describe('Call 5 Part B (#1333 part 2): Treehouse yard 330 px porch area & yard 
     assert.match(src, /const treeYard = inTreehouse\(\) && \(mode === 'decorate' \|\| mode === 'cultivate' \|\| yardTrayDrag\(\) \|\| Boolean\(placeDrag\) \|\| fire \|\| upgradePickerOpen\(\)\);/);
     assert.match(src, /if \(treeYard\) return \{ left: treehouseCameraLeft\(\), right: span\.right \};/);
     assert.match(src, /function decorVerticalRange\(engine\)/);
-    assert.match(src, /if \(inTreehouse\(\) && !treehouseYard\(\)\.floorLevel\)/);
+    assert.match(src, /const ground = treehouseYard\(\)\.floorLevel === true;/);
   });
 });
 

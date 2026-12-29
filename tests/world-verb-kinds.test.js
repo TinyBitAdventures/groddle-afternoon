@@ -37,7 +37,8 @@ const ELSEWHERE = new Map(Object.entries({
 /** Rows whose id is another row's (`id: verb.id`): that row is in the scan by its own name. */
 // js/model-home-rooms.js: a room's id and label, no verb.
 // animal-husbandry-feature.js (#1986): a ground baby's own verb, named in BABY_ANIMALS as its pack row is.
-const COPIED = new Set(['content.js', 'js/features/animal-husbandry-feature.js', 'js/model-home-rooms.js', 'js/features/patches-feature.js', 'js/features/feast-day-feature.js']);
+// butler-rounds.js (I861): a list row's player id, no verb.
+const COPIED = new Set(['content.js', 'js/butler-rounds.js', 'js/features/animal-husbandry-feature.js', 'js/model-home-rooms.js', 'js/features/patches-feature.js', 'js/features/feast-day-feature.js']);
 
 const STORAGE = new Set(['js/home-storage.js', 'js/features/home-storage-feature.js']);
 const listed = (id) => {
