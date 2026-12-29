@@ -111,6 +111,9 @@ SCENE_ANIMATED = {
     # Being Watched (js/quest-rooms/being-watched.js): the Bureaucratic Hall's TV with its screen lit
     # and flickering (nested clips of 17, 9 and 8 frames: the 17-frame loop, as for any deco).
     'bureaucratic_hall_tv_1_animated': ('bldg_int_bhall.swf', 'a ceiling TV, its pale screen glowing and flickering'),
+    # Space Race and Crystal Climb (js/races/): the pale blue glass slabs that come and go, two halves of one turn.
+    'platform_3_ani': ('arbito1.swf', 'a glass slab wiping in with sparkles, staying, wiping out (110 frames)'),
+    'platform_3_ani2': ('arbito1.swf', 'the same slab, the other half of the turn (110 frames)'),
 }
 
 CONTROL = {1, 4, 5, 12, 15, 18, 19, 26, 28, 43, 45, 70, 89}  # tags that belong to a timeline

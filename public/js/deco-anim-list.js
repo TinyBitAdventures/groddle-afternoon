@@ -47,6 +47,8 @@ export const ANIM_DECOS = new Map([
   ["miniparty_piggy", [600, 0, 0]],
   ["miniparty_talkers_1", [560, 0, 0]],
   ["newxp_gentleislandexit_arrow", [110, 0, 0]],
+  ["platform_3_ani", [110, 0, 1]],
+  ["platform_3_ani2", [110, 0, 1]],
   ["portal_wintry", [115, 0, 0]],
   ["pulseDot", [30, 0, 0]],
   ["security_orb", [60, 0, 0]],

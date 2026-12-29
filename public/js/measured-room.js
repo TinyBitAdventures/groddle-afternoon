@@ -3,11 +3,15 @@
  * them (tools/room-pieces/readme.md). The street renderer draws them, so a layer's colours, sharp copies and phone budgets
  * are a street's. A layout is in the picture's px, 0, 0 its top left:
  *
- *   { size: [w, h], sky: [top, bottom], layers: [{ front?, filters, decos: [[piece, x centre, foot, w, h, degrees, mirrored, id?], ..] }] }
+ *   { size: [w, h], sky: [top, bottom], layers: [{ front?, size?, filters, decos: [[piece, x centre, foot, w, h, degrees, mirrored, id?], ..] }] }
  *
- * layers back to front; `front` ones stand before players. `filters` as a street file's (brightness, contrast, saturation,
+ * layers back to front; `front` ones stand before players. A far layer has its own `size` (its decos in that size's px): the
+ * pictures stretched it to the street, and the renderer slides it as you walk, as Glitch did. Pieces Tiny Speck animated
+ * (js/deco-anim-list.js) play. `filters` as a street file's (brightness, contrast, saturation,
  * tintColor, tintAmount).
  */
+
+import { ANIM_DECOS } from './deco-anim-list.js?v=e5f4d34a';
 
 /** PURE: the street JSON the renderer takes. */
 export function measuredStreet(layout, { tsid = 'measured', label = '' } = {}) {
@@ -18,9 +22,9 @@ export function measuredStreet(layout, { tsid = 'measured', label = '' } = {}) {
     id: `T_measured_${i}`,
     name: `measured ${i}`,
     z: l.front ? (front += 1) : (back += 1),
-    w,
-    h,
-    decos: l.decos.map(([sprite, x, y, dw, dh, r = 0, flip = 0, id], k) => ({ sprite, x, y, w: dw, h: dh, z: k + 1, r, ...(flip ? { flip: true } : {}), ...(id ? { id } : {}) })),
+    w: l.size?.[0] ?? w,
+    h: l.size?.[1] ?? h,
+    decos: l.decos.map(([sprite, x, y, dw, dh, r = 0, flip = 0, id], k) => ({ sprite, x, y, w: dw, h: dh, z: k + 1, r, ...(flip ? { flip: true } : {}), ...(ANIM_DECOS.has(sprite) ? { animated: true } : {}), ...(id ? { id } : {}) })),
     filters: { ...l.filters },
   }));
   layers.push({ id: 'middleground', name: 'middleground', z: 0, w, h, decos: [], filters: {} });
