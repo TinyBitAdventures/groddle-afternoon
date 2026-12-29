@@ -10,8 +10,8 @@
  * Spinach, Rainbow Juice and Alphabet Sauce refuse inside it: "I'd say, doing
  * that would give you an unfair advantage."
  *
- * Neither template is in the locations dump, so the level is rebuilt from a
- * full run recorded by its designer (reference video Et0RkY43A5Q): a dark
+ * Neither template is in the locations dump. The puzzle is the one a full run
+ * recorded by its designer shows (reference video Et0RkY43A5Q): a dark
  * room where hanging bulbs, ceiling spotlights and mixing lamps reveal cloud
  * platforms of their own colour. Each lesson is the designer's own sign text:
  *  1. "What would the world be without light?" / "Light up your path to find
@@ -29,37 +29,52 @@
  *     yellow clouds feed one double-bulb lamp: red + blue makes purple, the
  *     way across (yellow + blue makes green, the way back up).
  *  6. Two stacked red/yellow/blue switches: red with yellow makes orange.
- *  7. Always-on yellow and blue spotlights, two more red walls and a blue
- *     orb, then "Astounding! You truly are a Champ!", three quoins and the
- *     EXIT door on the floor below.
+ *  7. An always-on yellow spotlight, two blue ones its orbs light, two more
+ *     red walls, then "Astounding! You truly are a Champ!", three quoins and
+ *     the EXIT door on the floor below.
  * Falls land on the dark floor; each section has a ladder back to its start
- * (slab pillars keep you from walking past a section underneath). Timings
- * are read off the footage (bulbs ~6-10 s); the floor's red light stays on.
+ * (the first a step you jump), and a pillar under each ledge keeps you from
+ * walking past a section underneath until you have stood on that ledge (the
+ * pictures have each go then). Timings are read off the footage (bulbs ~6-10 s);
+ * the floor's red light stays on.
  *
- * Art: the CC0 hanging_lightbulb (bulbs), floatingplatform_blue_small_01a_newxpblack
- * (the dish platforms, recoloured per light), door_asset_striped_01a_newxpblack
- * (the EXIT door, as Radiant Glare's) and firebog_sign_blank_plank (the EXIT
- * plank), all in light-rig-art.js where shared. The lamp shades, striped
- * poles, stone ledges, switch bulbs and pipe knobs are made for Groddle
- * (light-rig-art.js, tools/provenance/made-decos.json): no CC0 piece matches
- * them. The light cones, wires and pipes are vectors.
+ * The place is the pictures' (light-perspective-art.js, by tools/room-pieces): mackenzie's whole-street picture and
+ * 22 of cleops' (research/eleven-snaps/Quest Locations, reference only) at 1:1, 8000 x 800. The quest puts you at
+ * -3445, -159 of an 8000 wide street, 555, 641 here: on the start ledge. Every piece is Tiny Speck's own: the stone
+ * ledges, floor and pillars (ground_rail_1, ground_rail_filler), the ladders, hanging_lightbulb bulbs, the lamp
+ * shades (bling_mushroom_tree_2), the light cones (rookhall_spotlight), the striped red walls
+ * (arbito_finishline_bar_close), the orbs and their glow (treehouselight_round_on_limbo1, light_spot), the switch
+ * lanterns (treehouselight_lantern_off_limbo1) on their pipes (puzzletube_off_*), the cloud dishes, the door and the
+ * EXIT plank. Each lit thing is a piece the code shows or hides by its id; cleops' pictures show each lit.
  *
- * Look (G78): five players' Snaps (research/wayback/raw/snaps/
- * puzzle_level_light_perspective and _rem, reference only) show ceiling lamp
- * shades (grey domes, dotted crowns) throwing soft cones, bare bulbs on long
- * wires from the ceiling, platforms that are shallow wooden dishes tinted by
- * the light they stand in, tall red-and-pink striped poles and a dark plank
- * EXIT sign; the sign texts already matched.
+ * Ours, for want of a source: which orb lights which light (the pictures show the orbs beside the lights they
+ * match), the timings, the green and purple clouds of the first mixing lamp and the green and purple of the second
+ * (no picture shows those mixes), the third blue spot's cloud and what lights it, a lit switch's look
+ * (treehouselight_lantern_on_limbo1 in its colour), the last red wall standing only under the high ledge (the one
+ * by the door), the words' places after the first sign, the quoins, and the walk lines, which run along the middle
+ * of each ledge's and cloud's lit top. Clouds hold you on the middle four fifths of the dish.
  */
 
-import { BODY_H, JUMP_GAP, JUMP_RISE, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=65ac0bb5';
+import { BODY_H, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=eaf898ad';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { bulbSprite as rigBulb, dishSprite, exitDoorSprite, knobSprite, ledgeStrip, poleSprite, shadeSprite } from './light-rig-art.js?v=68864066';
+import { measuredView } from '../measured-room.js?v=a07d7042';
+import { LAYOUT } from './light-perspective-art.js';
 
-const W = 7600;
-const H = 1100;
-export const LOW = 1000;
+const W = 8000;
+const H = 800;
+/** Where feet stand on the floor (the stone's lit top, 720 to 730 in the pictures). */
+export const LOW = 726;
 const FALL_Y = H - 30;
+
+/**
+ * Glitch's own jump (room.clientJump; GSJS config_base.js `normal`): 570 px/s up, gravity 1190, 142 px high, 335 px/s
+ * across. How far across a jump carries you to land `rise` px higher (a drop is a negative rise).
+ */
+export const JUMP = Object.freeze({ rise: 142, vy: 570, g: 1190, vx: 335 });
+export function jumpAcross(rise) {
+  if (rise > JUMP.rise) return 0;
+  return JUMP.vx * (JUMP.vy / JUMP.g + Math.sqrt((2 * (JUMP.rise - rise)) / JUMP.g));
+}
 
 /**
  * source: quests/puzzle_level_light_perspective.js onStarted 93 (and _rem 114): questInstanceLocation(..., 5*60, ...). That exit delay is the "Are you stuck?" prompt
@@ -97,137 +112,135 @@ export function mixColor(picks) {
 /* Layout                                                               */
 /* ------------------------------------------------------------------ */
 
+/** A cloud dish in the pictures (centre, foot, width, height): it holds you on its lit top, the middle four fifths. */
+const dish = (id, light, color, x, b, w, h) => ({ id, light, color, x1: Math.round(x - w * 0.4), x2: Math.round(x + w * 0.4), y: Math.round(b - h + 8) });
+
 /**
- * The whole level in world pixels (y down; a surface y is where feet stand).
- * slabs: rock ledges, `pillar` blocks the floor beneath their left end.
- * lights: bulb / dish (fixed colour, `base` on or off) and double (a mixing
- * lamp fed by `panels`). clouds show (and hold you) while their light shines
- * their colour; walls stand while their light is on.
+ * The whole level in the pictures' px (y down; a surface y is where feet stand).
+ * slabs: stone ledges; a `pillar` under one blocks the floor until you have stood on it. lights: bulb (a hanging
+ * bulb), spot (a shaded spotlight), pole (a shaded red light that paints a striped wall) and double (a mixing lamp
+ * fed by `panels`). clouds show (and hold you) while their light shines their colour; walls stand while their light
+ * is on.
  */
 export function lightLayout() {
   const slabs = [
-    { id: 'a', x1: 0, x2: 560, y: 800 },
-    { id: 'b', x1: 860, x2: 1500, y: 760, pillar: true },
-    { id: 'c1', x1: 1880, x2: 2150, y: 760, pillar: true },
-    { id: 'c2', x1: 2150, x2: 2500, y: 700, step: 760 }, // step: its riser is solid
-    { id: 'd', x1: 3320, x2: 3820, y: 700, pillar: true },
-    { id: 'e', x1: 4620, x2: 5200, y: 700, pillar: true },
-    { id: 'e2', x1: 4820, x2: 5200, y: 590, thin: true },
-    { id: 'f', x1: 5930, x2: 6080, y: 700, pillar: true },
-    { id: 'g', x1: 6840, x2: 7200, y: 700, pillar: true },
+    { id: 'a', x1: 0, x2: 668, y: 641 },
+    { id: 'b', x1: 1032, x2: 1670, y: 461, pillar: { x1: 1052, x2: 1150 } },
+    { id: 'c1', x1: 2206, x2: 2400, y: 461, pillar: { x1: 2236, x2: 2330 } },
+    { id: 'c2', x1: 2400, x2: 2846, y: 394, step: 461 }, // step: its riser is solid
+    { id: 'd', x1: 3890, x2: 4528, y: 394, pillar: { x1: 3922, x2: 4010 } },
+    { id: 'e', x1: 5178, x2: 5814, y: 396, pillar: { x1: 5212, x2: 5306 } },
+    { id: 'e2', x1: 5398, x2: 5916, y: 590, thin: true },
+    { id: 'g', x1: 7624, x2: W, y: 430 },
   ];
+  // Each from the floor to its ledge's top (e's passes its shelf, e2).
   const ladders = [
-    { id: 'a', x: 500, top: 800 },
-    { id: 'b', x: 1440, top: 760 },
-    { id: 'c', x: 2440, top: 700 },
-    { id: 'd', x: 3770, top: 700 },
-    { id: 'e', x: 5160, top: 700 },
-    { id: 'e2', x: 4860, top: 590, bottom: 700 },
-    { id: 'f', x: 6060, top: 700 },
+    { id: 'b', x: 1372, top: 461 },
+    { id: 'c', x: 2570, top: 394 },
+    { id: 'd', x: 4170, top: 394 },
+    { id: 'e', x: 5432, top: 396 },
   ];
   const lights = [
-    { id: 'l1', kind: 'bulb', color: 'yellow', base: 'off', x: 700, y: 470, cone: [300, 360] },
-    { id: 'l2', kind: 'bulb', color: 'blue', base: 'off', x: 1700, y: 440, cone: [300, 370] },
-    { id: 'w1', kind: 'dish', color: 'red', base: 'on', x: 1565, y: 480, cone: [120, 390] },
-    { id: 'w2', kind: 'dish', color: 'red', base: 'on', x: 2300, y: 440, cone: [120, 270] },
-    { id: 'l4y', kind: 'bulb', color: 'yellow', base: 'off', x: 2660, y: 400, cone: [260, 350] },
-    { id: 'l4r', kind: 'bulb', color: 'red', base: 'off', x: 2910, y: 400, cone: [260, 350] },
-    { id: 'l4b', kind: 'bulb', color: 'blue', base: 'off', x: 3160, y: 400, cone: [260, 350] },
-    { id: 'm1', kind: 'double', panels: ['pa', 'pb'], x: 4200, y: 390, cone: [720, 520] },
-    { id: 'm2', kind: 'double', panels: ['pc', 'pd'], x: 5570, y: 330, cone: [700, 560] },
-    { id: 'd1', kind: 'dish', color: 'yellow', base: 'on', x: 6210, y: 420, cone: [220, 330] },
-    { id: 'w3', kind: 'dish', color: 'red', base: 'on', x: 6305, y: 430, cone: [120, 420] },
-    { id: 'd2', kind: 'dish', color: 'blue', base: 'on', x: 6430, y: 420, cone: [220, 350] },
-    { id: 'd3', kind: 'dish', color: 'blue', base: 'off', x: 6640, y: 420, cone: [220, 350] },
-    { id: 'w4', kind: 'dish', color: 'red', base: 'on', x: 6765, y: 430, cone: [120, 420] },
+    { id: 'l1', kind: 'bulb', color: 'yellow', base: 'off', x: 854 },
+    { id: 'w1', kind: 'pole', color: 'red', base: 'on', x: 1762 },
+    { id: 'l2', kind: 'bulb', color: 'blue', base: 'off', x: 1967 },
+    { id: 'w2', kind: 'pole', color: 'red', base: 'on', x: 2428 },
+    { id: 'l4y', kind: 'bulb', color: 'yellow', base: 'off', x: 3038 },
+    { id: 'l4r', kind: 'bulb', color: 'red', base: 'off', x: 3380 },
+    { id: 'l4b', kind: 'bulb', color: 'blue', base: 'off', x: 3705 },
+    { id: 'm1', kind: 'double', panels: ['pa', 'pb'], x: 4818 },
+    { id: 'm2', kind: 'double', panels: ['pc', 'pd'], x: 6125 },
+    { id: 'w3', kind: 'pole', color: 'red', base: 'on', x: 6496 },
+    { id: 'd1', kind: 'spot', color: 'yellow', base: 'on', x: 6698 },
+    { id: 'd2', kind: 'spot', color: 'blue', base: 'off', x: 6991 },
+    { id: 'w4', kind: 'pole', color: 'red', base: 'on', x: 7207 },
+    { id: 'd3', kind: 'spot', color: 'blue', base: 'off', x: 7414 },
+    { id: 'w5', kind: 'pole', color: 'red', base: 'on', x: 7647 },
   ];
-  const cloud = (id, light, color, x1, x2, y) => ({ id, light, color, x1, x2, y });
   const clouds = [
-    cloud('y1', 'l1', 'yellow', 640, 760, 790),
-    cloud('b2', 'l2', 'blue', 1620, 1780, 770),
-    cloud('c4y', 'l4y', 'yellow', 2600, 2720, 690),
-    cloud('c4r', 'l4r', 'red', 2850, 2970, 690),
-    cloud('c4b', 'l4b', 'blue', 3100, 3220, 690),
+    dish('y1', 'l1', 'yellow', 855.6, 598, 189.2, 65),
+    dish('b2', 'l2', 'blue', 1960.2, 509.1, 218.2, 65.1),
+    dish('c4y', 'l4y', 'yellow', 3045.8, 444.2, 181.7, 56.2),
+    dish('c4r', 'l4r', 'red', 3372, 442, 183, 56),
+    dish('c4b', 'l4b', 'blue', 3699.1, 440, 184.3, 55),
     // Mixing lamp 1: yellow down to the blue switch, green back up, purple across.
-    cloud('m1y1', 'm1', 'yellow', 3900, 4060, 740),
-    cloud('m1y2', 'm1', 'yellow', 4130, 4230, 810),
-    cloud('m1g1', 'm1', 'green', 4130, 4230, 810),
-    cloud('m1g2', 'm1', 'green', 3960, 4060, 760),
-    cloud('m1g3', 'm1', 'green', 4310, 4410, 740),
-    cloud('m1p1', 'm1', 'purple', 3920, 4040, 690),
-    cloud('m1p2', 'm1', 'purple', 4160, 4280, 690),
-    cloud('m1p3', 'm1', 'purple', 4400, 4520, 690),
-    cloud('m1r1', 'm1', 'red', 3940, 4060, 610),
-    // Mixing lamp 2: only orange reaches the far ledge.
-    cloud('m2o1', 'm2', 'orange', 5290, 5420, 680),
-    cloud('m2o2', 'm2', 'orange', 5510, 5640, 650),
-    cloud('m2o3', 'm2', 'orange', 5730, 5870, 680),
-    cloud('m2r1', 'm2', 'red', 5300, 5410, 610),
-    cloud('m2y1', 'm2', 'yellow', 5300, 5410, 760),
-    cloud('m2y2', 'm2', 'yellow', 5520, 5620, 820),
-    cloud('m2b1', 'm2', 'blue', 5310, 5420, 700),
-    cloud('m2b2', 'm2', 'blue', 5530, 5640, 760),
-    cloud('m2g1', 'm2', 'green', 5300, 5410, 640),
-    cloud('m2g2', 'm2', 'green', 5500, 5600, 580),
-    cloud('m2p1', 'm2', 'purple', 5300, 5420, 690),
-    cloud('m2p2', 'm2', 'purple', 5530, 5640, 690),
+    dish('m1y1', 'm1', 'yellow', 4681, 531.2, 184, 56.1),
+    dish('m1y2', 'm1', 'yellow', 4554.6, 595.9, 183, 55.8),
+    dish('m1g1', 'm1', 'green', 4554.6, 595.9, 183, 55.8),
+    dish('m1g2', 'm1', 'green', 4690, 527, 183, 56),
+    dish('m1p1', 'm1', 'purple', 4682.4, 366, 182.2, 55.9),
+    dish('m1p2', 'm1', 'purple', 4996.1, 369.1, 180.9, 57),
+    dish('m1r1', 'm1', 'red', 4682.6, 368, 178.4, 58.2),
+    // Mixing lamp 2: only orange reaches the spotlights.
+    dish('m2o1', 'm2', 'orange', 5938.2, 367.6, 120.7, 40.6),
+    dish('m2o2', 'm2', 'orange', 6128.5, 321.6, 120, 40.6),
+    dish('m2o3', 'm2', 'orange', 6329.1, 289.6, 120.2, 40.5),
+    dish('m2r1', 'm2', 'red', 5939.3, 369.7, 120.6, 43.4),
+    dish('m2r2', 'm2', 'red', 6327.1, 291.7, 119.1, 43.3),
+    dish('m2y1', 'm2', 'yellow', 6129.1, 322.7, 120.3, 41.8),
+    dish('m2b1', 'm2', 'blue', 5939.4, 511.9, 122.6, 42.8),
+    dish('m2g1', 'm2', 'green', 5939, 440, 120, 42),
+    dish('m2p1', 'm2', 'purple', 6230, 400, 120, 42),
     // The spotlight run.
-    cloud('f1', 'd1', 'yellow', 6150, 6270, 700),
-    cloud('f2', 'd2', 'blue', 6370, 6490, 720),
-    cloud('f3', 'd3', 'blue', 6580, 6700, 720),
+    dish('f1', 'd1', 'yellow', 6707, 426.6, 200.7, 51),
+    dish('f2', 'd2', 'blue', 6998.3, 339.5, 188, 50.7),
+    dish('f2b', 'd2', 'blue', 6961.8, 491.2, 315.2, 58.3),
+    dish('f3', 'd3', 'blue', 7414, 491.2, 315.2, 58.3),
   ];
-  const walls = [
-    { id: 'w1', light: 'w1', x1: 1545, x2: 1585, yTop: 500, yBot: 860 },
-    { id: 'w2', light: 'w2', x1: 2280, x2: 2320, yTop: 460, yBot: 700 },
-    { id: 'w3', light: 'w3', x1: 6285, x2: 6325, yTop: 450, yBot: 840 },
-    { id: 'w4', light: 'w4', x1: 6745, x2: 6785, yTop: 450, yBot: 840 },
-  ];
+  // The striped poles as walls (about 40 px of each 45 px pole). The last stands only under the high ledge.
+  const wall = (id, x, yTop, yBot) => ({ id, light: id, x1: x - 20, x2: x + 20, yTop, yBot });
+  const walls = [wall('w1', 1762, 144, 454), wall('w2', 2429, 114, 378), wall('w3', 6496, 76, 440), wall('w4', 7207, 109, 454), wall('w5', 7647, 509, LOW)];
   const orb = (id, color, x, y, light, ms) => ({ id, color, x, y, light, ms });
   const orbs = [
-    orb('o1', 'yellow', 470, 700, 'l1', ORB_MS.short),
-    orb('o2', 'blue', 1360, 660, 'l2', ORB_MS.wall),
-    orb('o3', 'red', 1420, 660, 'w1', ORB_MS.wall),
-    orb('o4', 'red', 2210, 600, 'w2', ORB_MS.short),
-    orb('o5', 'yellow', 2370, 600, 'l4y', ORB_MS.pair),
-    orb('o6', 'blue', 2430, 600, 'l4b', ORB_MS.pair),
-    orb('o7', 'red', 2900, LOW - 50, 'l4r', null),
-    orb('o8', 'red', 6220, 600, 'w3', ORB_MS.wall),
-    orb('o9', 'blue', 6450, 620, 'd3', ORB_MS.wall),
-    orb('o10', 'red', 6660, 620, 'w4', ORB_MS.wall),
+    orb('o1', 'yellow', 561, 489, 'l1', ORB_MS.short),
+    orb('o2', 'blue', 1536, 314, 'l2', ORB_MS.wall),
+    orb('o3', 'red', 1606, 314, 'w1', ORB_MS.wall),
+    orb('o4', 'red', 2287, 301, 'w2', ORB_MS.short),
+    orb('o5', 'yellow', 2690, 256, 'l4y', ORB_MS.pair),
+    orb('o6', 'blue', 2774, 254, 'l4b', ORB_MS.pair),
+    orb('o7', 'red', 3219, 683, 'l4r', null),
+    orb('o8', 'red', 6331, 109, 'w3', ORB_MS.wall),
+    orb('o11', 'blue', 6704, 247, 'd2', ORB_MS.pair),
+    orb('o10', 'red', 7043, 246, 'w4', ORB_MS.wall),
+    orb('o9', 'blue', 7044, 407, 'd3', ORB_MS.wall),
+    orb('o12', 'red', 7743, 286, 'w5', null),
+    orb('o13', 'red', 7743, 601, 'w5', null),
   ];
-  // Switch panels: a pick lights one of their bulbs (or none).
+  // Switch panels (a lantern each colour): a pick lights one of them (or none). bulbY: the lanterns' middle;
+  // stand: where a player presses them from.
   const panels = [
-    { id: 'pa', colors: ['red', 'yellow'], x: 3740, surface: 700, bulbY: 615 },
-    { id: 'pb', colors: ['blue'], x: 4265, surface: 810, bulbY: 735, hanging: true },
-    { id: 'pc', colors: ['red', 'yellow', 'blue'], x: 5090, surface: 700, bulbY: 650 },
-    { id: 'pd', colors: ['red', 'yellow', 'blue'], x: 5090, surface: 590, bulbY: 520 },
+    { id: 'pa', colors: ['red', 'yellow'], xs: [4353, 4451], bulbY: 259, stand: { x: 4400, y: 394 } },
+    { id: 'pb', colors: ['blue'], xs: [4407], bulbY: 519, stand: { x: 4490, y: 548 }, hanging: true },
+    { id: 'pc', colors: ['red', 'yellow', 'blue'], xs: [5660, 5704, 5750], bulbY: 459, stand: { x: 5705, y: 590 } },
+    { id: 'pd', colors: ['red', 'yellow', 'blue'], xs: [5662, 5705, 5749], bulbY: 265, stand: { x: 5705, y: 396 } },
   ];
   // G318: the designer's sign texts, read off footage Et0RkY43A5Q and matched in five players'
   // Snaps (reference only). No GSJS or client text: neither template is in the locations dump.
   // Longer than the sign-words rule allows: Austin 2026-10-28: one-off approval (footage Et0RkY43A5Q).
+  // The first stands where mackenzie's picture has it; the rest are ours, over their lessons.
   const signs = [
-    { text: 'What would the world be without light?', x: 240, y: 680 },
-    { text: 'Light up your path to find the way.', x: 680, y: 665 },
-    { text: 'But remember, not all lights stay on forever.', x: 1010, y: 640 },
-    { text: 'Sometimes you encounter a wall, but it is only a wall if you see it as one.', x: 1250, y: 580 },
-    { text: 'Other times, you need to fall', x: 2560, y: 560, dots: true },
-    { text: 'to find something you couldn’t see before', x: 2740, y: 880 },
-    { text: 'In some cases, you’ll need to mix colors to reveal the correct path.', x: 3520, y: 570 },
-    { text: 'Astounding! You truly are a Champ!', x: 7020, y: 560, big: true }, // the end sign, footage Et0RkY43A5Q
+    { text: 'What would the world be without light?', x: 233, y: 378 },
+    { text: 'Light up your path to find the way.', x: 420, y: 250 },
+    { text: 'But remember, not all lights stay on forever.', x: 1000, y: 330 },
+    { text: 'Sometimes you encounter a wall, but it is only a wall if you see it as one.', x: 1330, y: 200 },
+    { text: 'Other times, you need to fall', x: 2980, y: 220, dots: true },
+    { text: 'to find something you couldn’t see before', x: 3420, y: 600 },
+    { text: 'In some cases, you’ll need to mix colors to reveal the correct path.', x: 4120, y: 190 },
+    { text: 'Astounding! You truly are a Champ!', x: 7880, y: 200, big: true }, // the end sign, footage Et0RkY43A5Q
   ];
   const q = (x, y, type = 'xp') => ({ x, y, type });
   const quoins = [
-    q(700, 735), q(1100, 700, 'currants'), q(1700, 715), q(2420, 650, 'mood'), q(2910, 635),
-    q(4000, 555, 'currants'), q(4360, 685, 'energy'), q(4220, 635), q(5355, 585, 'mood'),
-    q(5575, 595), q(6430, 665, 'currants'),
-    q(6960, 640), q(7020, 625), q(7080, 640),
+    q(856, 490), q(1250, 410, 'currants'), q(1960, 400), q(2640, 340, 'mood'), q(3372, 340),
+    q(4250, 340, 'currants'), q(4555, 495, 'energy'), q(4996, 265), q(5560, 540, 'mood'),
+    q(6128, 235), q(6707, 330, 'currants'),
+    q(7800, 380), q(7860, 370), q(7920, 380),
   ];
   return {
     slabs, ladders, lights, clouds, walls, orbs, panels, signs, quoins,
-    door: { x: 7450, y: LOW },
-    spawn: { x: 150, y: 800 },
+    door: { x: 7853, y: LOW },
+    spawn: { x: 555, y: 641 },
     // Ladder tops a player climbs back to after a fall, by floor section.
-    checkpoints: [{ x: 150, y: 800 }, { x: 1000, y: 760 }, { x: 2380, y: 700 }, { x: 3600, y: 700 }, { x: 4700, y: 700 }, { x: 6000, y: 700 }],
+    checkpoints: [{ x: 555, y: 641 }, { x: 1372, y: 461 }, { x: 2570, y: 394 }, { x: 4170, y: 394 }, { x: 5432, y: 396 }],
   };
 }
 
@@ -235,11 +248,11 @@ export function lightLayout() {
 /* Light state (pure)                                                    */
 /* ------------------------------------------------------------------ */
 
-/** { timers: lightId -> until (ms, Infinity = for good), picks: panelId -> colour|null } */
+/** { timers: lightId -> until (ms, Infinity = for good), picks: panelId -> colour|null, reached: slabId -> true } */
 export function initialLightState(layout = lightLayout()) {
   const picks = {};
   for (const p of layout.panels) picks[p.id] = null;
-  return { timers: {}, picks };
+  return { timers: {}, picks, reached: {} };
 }
 
 const lightById = (layout, id) => layout.lights.find((l) => l.id === id) || null;
@@ -278,6 +291,13 @@ export function pressBulb(layout, state, panelId, color) {
   return true;
 }
 
+/** Standing on a ledge takes its pillar away (the pictures have each go once you are up). */
+export function reachSlab(state, slabId) {
+  if (state.reached[slabId]) return false;
+  state.reached[slabId] = true;
+  return true;
+}
+
 /** Drop finished timers; returns true when any light changed. */
 export function expireLights(state, now) {
   let changed = false;
@@ -304,12 +324,12 @@ export function standingWalls(layout, state, now = 0) {
   return layout.walls.filter((w) => lightColor(layout, state, w.light, now) != null);
 }
 
-/** Solid rectangles: slab pillars, the step and every lit wall. */
+/** Solid rectangles: the pillars still standing, the step and every lit wall. */
 export function solidRects(layout, state, now = 0) {
   const out = [];
   for (const s of layout.slabs) {
-    if (s.pillar) out.push({ id: `pillar_${s.id}`, x1: s.x1, x2: s.x1 + 60, yTop: s.y, yBot: LOW });
-    if (s.step) out.push({ id: `step_${s.id}`, x1: s.x1, x2: s.x1 + 40, yTop: s.y, yBot: s.step });
+    if (s.pillar && !state.reached?.[s.id]) out.push({ id: `pillar_${s.id}`, x1: s.pillar.x1, x2: s.pillar.x2, yTop: s.y, yBot: LOW });
+    if (s.step) out.push({ id: `step_${s.id}`, x1: s.x1, x2: s.x1 + 20, yTop: s.y, yBot: s.step });
   }
   for (const w of standingWalls(layout, state, now)) out.push({ id: `wall_${w.id}`, x1: w.x1, x2: w.x2, yTop: w.yTop, yBot: w.yBot });
   return out;
@@ -323,16 +343,51 @@ export function surfaces(layout, state, now = 0) {
   return out;
 }
 
-/** Can a player standing at feet (px, py) reach a panel bulb? */
-export function bulbInReach(panel, px, py, bulbX = panel.x) {
+/** Can a player standing at feet (px, py) reach a panel bulb? A jump's reach up, a long arm's across. */
+export function bulbInReach(panel, px, py, bulbX = bulbXs(panel)[0]) {
   const up = py - panel.bulbY;
-  return Math.abs(px - bulbX) <= 80 && up >= 30 && up <= 140;
+  return Math.abs(px - bulbX) <= 120 && up >= 20 && up <= 150;
 }
 
-/** Bulb x positions on a panel (centred on panel.x, 40 px apart). */
+/** Bulb x positions on a panel (the lanterns where the pictures have them). */
 export function bulbXs(panel) {
-  const n = panel.colors.length;
-  return panel.colors.map((_, i) => panel.x + (i - (n - 1) / 2) * 40);
+  return [...panel.xs];
+}
+
+/**
+ * Which pieces of light-perspective-art.js show now, by id: the lit ones while their light shines, a pillar until its
+ * ledge is reached, an orb bright while its light shines and dull while it is out, a lantern lit while picked.
+ * `flick` puts a running-out light's cone out for the moment (it flickers as it goes).
+ */
+export function pieceStates(layout, state, now = 0, flick = false) {
+  const out = new Map();
+  const shining = (id) => lightColor(layout, state, id, now);
+  const dying = (id) => {
+    const left = lightRemaining(state, id, now);
+    return flick && left > 0 && left !== Infinity && left < FLICKER_MS;
+  };
+  for (const s of layout.slabs) if (s.pillar) out.set(`pillar_${s.id}`, !state.reached?.[s.id]);
+  for (const l of layout.lights) {
+    const c = shining(l.id);
+    if (l.kind === 'double') {
+      for (const col of Object.keys(LIGHT_COLORS)) out.set(`cone_${l.id}_${col}`, c === col);
+    } else if (l.kind === 'pole') {
+      out.set(`pole_${l.id}`, Boolean(c));
+      out.set(`polecone_${l.id}`, Boolean(c) !== dying(l.id));
+    } else {
+      out.set(`cone_${l.id}`, Boolean(c) !== dying(l.id));
+    }
+  }
+  const lit = new Set(litClouds(layout, state, now).map((c) => c.id));
+  for (const c of layout.clouds) out.set(`cloud_${c.id}`, lit.has(c.id));
+  for (const o of layout.orbs) {
+    const on = Boolean(shining(o.light));
+    out.set(`orb_${o.id}`, on);
+    out.set(`glow_${o.id}`, on);
+    out.set(`dull_${o.id}`, !on);
+  }
+  for (const p of layout.panels) for (const col of p.colors) out.set(`lanton_${p.id}_${col[0]}`, state.picks[p.id] === col);
+  return out;
 }
 
 /**
@@ -341,17 +396,18 @@ export function bulbXs(panel) {
  * surfaces lit at that moment.
  */
 export const SOLUTION = Object.freeze([
-  { orb: 'o1' }, { to: 'y1', x: 700 }, { to: 'b', x: 1000 },
-  { orb: 'o2' }, { orb: 'o3' }, { to: 'b2', x: 1700 }, { to: 'c1', x: 2000 }, { to: 'c2', x: 2200 },
-  { orb: 'o4' }, { orb: 'o5' }, { orb: 'o6' },
-  { fall: true, x: 2900 }, { orb: 'o7' }, { ladder: 'c' },
-  { orb: 'o5' }, { orb: 'o6' }, { to: 'c4y', x: 2660 }, { to: 'c4r', x: 2910 }, { to: 'c4b', x: 3160 }, { to: 'd', x: 3500 },
-  { bulb: ['pa', 'yellow'] }, { to: 'm1y1', x: 3970 }, { to: 'm1y2', x: 4180 }, { bulb: ['pb', 'blue'] },
-  { to: 'm1g2', x: 4010 }, { to: 'd', x: 3740 }, { bulb: ['pa', 'red'] },
-  { to: 'm1p1', x: 3980 }, { to: 'm1p2', x: 4220 }, { to: 'm1p3', x: 4460 }, { to: 'e', x: 4900 },
-  { bulb: ['pc', 'red'] }, { ladder: 'e2' }, { bulb: ['pd', 'yellow'] },
-  { to: 'e', x: 5150 }, { to: 'm2o1', x: 5355 }, { to: 'm2o2', x: 5575 }, { to: 'm2o3', x: 5790 }, { to: 'f', x: 6000 },
-  { to: 'f1', x: 6200 }, { orb: 'o8' }, { to: 'f2', x: 6430 }, { orb: 'o9' }, { to: 'f3', x: 6620 }, { orb: 'o10' }, { to: 'g', x: 7000 },
+  { orb: 'o1' }, { to: 'y1', x: 856 }, { to: 'b', x: 1100 },
+  { orb: 'o2' }, { orb: 'o3' }, { to: 'b2', x: 1960 }, { to: 'c1', x: 2300 },
+  { orb: 'o4' }, { to: 'c2', x: 2600 }, { orb: 'o5' }, { orb: 'o6' },
+  { fall: true, x: 3219 }, { orb: 'o7' }, { ladder: 'c' },
+  { orb: 'o5' }, { orb: 'o6' }, { to: 'c4y', x: 3046 }, { to: 'c4r', x: 3372 }, { to: 'c4b', x: 3699 }, { to: 'd', x: 4000 },
+  { bulb: ['pa', 'yellow'] }, { to: 'm1y1', x: 4681 }, { to: 'm1y2', x: 4500 }, { bulb: ['pb', 'blue'] },
+  { to: 'm1g2', x: 4690 }, { to: 'd', x: 4400 }, { bulb: ['pa', 'red'] },
+  { to: 'm1p1', x: 4682 }, { to: 'm1p2', x: 4996 }, { to: 'e', x: 5300 },
+  { bulb: ['pd', 'yellow'] }, { to: 'e2', x: 5705 }, { bulb: ['pc', 'red'] }, { ladder: 'e' },
+  { to: 'm2o1', x: 5938 }, { to: 'm2o2', x: 6128 }, { to: 'm2o3', x: 6329 }, { orb: 'o8' },
+  { to: 'f1', x: 6704 }, { orb: 'o11' }, { to: 'f2', x: 6998 }, { orb: 'o10' }, { to: 'f2b', x: 7044 }, { orb: 'o9' },
+  { to: 'f3', x: 7414 }, { to: 'g', x: 7743 }, { orb: 'o12' },
 ]);
 
 /** Horizontal gap between two spans (0 when they overlap). */
@@ -361,113 +417,12 @@ export function spanGap(a, b) {
   return 0;
 }
 
-export const LIGHT_ROOM_FACTS = Object.freeze({ W, H, LOW, JUMP_RISE, JUMP_GAP, BODY_H });
+export const LIGHT_ROOM_FACTS = Object.freeze({ W, H, LOW, JUMP_RISE: JUMP.rise, BODY_H });
 
 /* ------------------------------------------------------------------ */
-/* Drawing                                                              */
+/* Drawing: the pictures' pieces (light-perspective-art.js); the code   */
+/* only shows and hides them, and writes the words.                     */
 /* ------------------------------------------------------------------ */
-
-let coneTexture = null;
-function coneTex(PIXI) {
-  if (coneTexture && !coneTexture.source?.destroyed) return coneTexture;
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 320;
-  const g = c.getContext('2d');
-  g.filter = 'blur(14px)';
-  const grad = g.createLinearGradient(0, 0, 0, 320);
-  grad.addColorStop(0, 'rgba(255,255,255,0.75)');
-  grad.addColorStop(0.55, 'rgba(255,255,255,0.45)');
-  grad.addColorStop(1, 'rgba(255,255,255,0.18)');
-  g.fillStyle = grad;
-  g.beginPath();
-  g.ellipse(128, 300, 100, 290, 0, Math.PI, 0);
-  g.lineTo(228, 302);
-  g.lineTo(28, 302);
-  g.closePath();
-  g.fill();
-  coneTexture = PIXI.Texture.from(c);
-  return coneTexture;
-}
-
-/** Pole tint: the Snaps' red-and-pink striped columns (the grey segment's dark band reads red, its light band pink). */
-export const POLE_TINT = 0xff6a5e;
-
-/** A stone ledge (made art) over its pillar and step (vectors, the dark block under it). */
-function drawSlab(PIXI, s) {
-  const c = new PIXI.Container();
-  const depth = s.thin ? 26 : 42;
-  const g = new PIXI.Graphics();
-  if (s.pillar) {
-    g.rect(s.x1, s.y + depth - 2, 60, LOW - s.y - depth + 2).fill(0x232229);
-    g.moveTo(s.x1 + 58, s.y + depth);
-    g.lineTo(s.x1 + 58, LOW);
-    g.stroke({ width: 2, color: 0x34333b, alpha: 1 });
-  }
-  if (s.step) g.rect(s.x1, s.y, 40, s.step - s.y + depth - 8).fill(0x1f1e24);
-  c.addChild(g);
-  c.addChild(ledgeStrip(PIXI, s.x1, s.x2, s.y, { h: s.thin ? 30 : 48 }));
-  return c;
-}
-
-/**
- * The bottom floor (LOW to the room's foot) drawn as the ledges are (ledgeStrip, made art in
- * light-rig-art.js), run the room's full width with no end caps, over the strip's own dark body.
- */
-function drawFloor(PIXI) {
-  const c = new PIXI.Container();
-  const g = new PIXI.Graphics();
-  g.rect(0, LOW + 30, W, H - LOW - 30).fill(0x1c1b21);
-  c.addChild(g);
-  c.addChild(ledgeStrip(PIXI, 0, W, LOW, { h: 48, left: false, right: false }));
-  return c;
-}
-
-/**
- * A dish platform: Tiny Speck's floating dish (light-rig-art.js dishSprite; the blue one is the
- * dish in PHVC70RF0C52KLS_261935), recoloured by the light it appears in, over a soft glow.
- * Austin 2026-12-19, Explainer dec-19-rooms-vs-glitch call 3.
- */
-function drawCloud(PIXI, c) {
-  const col = LIGHT_COLORS[c.color];
-  const w = c.x2 - c.x1;
-  const box = new PIXI.Container();
-  const g = new PIXI.Graphics();
-  g.ellipse(0, 10, w / 2 + 18, 22).fill({ color: col.hex, alpha: 0.18 });
-  box.addChild(g);
-  box.addChild(dishSprite(PIXI, w, col.hex));
-  box.x = (c.x1 + c.x2) / 2;
-  box.y = c.y;
-  return box;
-}
-
-function drawWall(PIXI, w) {
-  const g = new PIXI.Graphics();
-  const h = w.yBot - w.yTop;
-  const width = w.x2 - w.x1;
-  g.roundRect(-width, 0, width * 2, h, width).fill({ color: LIGHT_COLORS.red.hex, alpha: 0.16 });
-  const c = new PIXI.Container();
-  c.addChild(g, poleSprite(PIXI, width - 6, h, POLE_TINT));
-  c.x = (w.x1 + w.x2) / 2;
-  c.y = w.yTop;
-  return c;
-}
-
-/** A ceiling lamp shade (made art) on its wire, its lit bulb under the rim (the Snaps' dark dotted shades). */
-function drawShade(PIXI, x, y, color) {
-  const c = new PIXI.Container();
-  const g = new PIXI.Graphics();
-  g.moveTo(0, -y);
-  g.lineTo(0, -20);
-  g.stroke({ width: 2, color: 0x111114, alpha: 1 });
-  g.ellipse(0, -1, 12, 6).fill({ color: LIGHT_COLORS[color]?.hex ?? 0xfff2c8, alpha: 0.9 });
-  g.ellipse(0, -1, 6, 3).fill({ color: 0xffffff, alpha: 0.9 });
-  c.addChild(g);
-  c.addChild(shadeSprite(PIXI, 96));
-  c.x = x;
-  c.y = y;
-  return c;
-}
 
 function drawSign(PIXI, kit, s) {
   const c = new PIXI.Container();
@@ -489,24 +444,8 @@ function drawSign(PIXI, kit, s) {
   return c;
 }
 
-/** A panel bulb (made art): a caged bulb in its colour, pale until picked, then lit with a glow. */
-function bulbSprite(PIXI, color) {
-  const c = new PIXI.Container();
-  const col = LIGHT_COLORS[color];
-  const glow = new PIXI.Graphics();
-  glow.circle(0, -16, 24).fill({ color: col.hex, alpha: 0.35 });
-  glow.blendMode = 'add';
-  c.addChild(glow);
-  const body = rigBulb(PIXI, col.hex, 34);
-  c.addChild(body);
-  // Generous invisible hit area for clicks.
-  const hit = new PIXI.Graphics();
-  hit.rect(-18, -38, 36, 42).fill({ color: 0xffffff, alpha: 0.001 });
-  c.addChild(hit);
-  c.glow = glow;
-  c.body = body;
-  return c;
-}
+/** The EXIT plank over the door (firebog_sign_blank_plank in the art, 4.9 degrees): its word. */
+const EXIT_WORD = Object.freeze({ x: 7849, y: 582, rotation: 0.0855 });
 
 /* ------------------------------------------------------------------ */
 /* Room                                                                 */
@@ -520,12 +459,6 @@ function syncPlatforms(ctx) {
   list.push(...keep, ...surfaces(ctx.data.layout, ctx.data.state, Date.now()));
 }
 
-function setAlpha(obj, want, rate = 0.2) {
-  if (!obj || obj.destroyed) return;
-  obj.alpha += (want - obj.alpha) * rate;
-  obj.visible = obj.alpha > 0.02;
-}
-
 export const room = {
   id: 'light_perspective',
   title: 'Walk Toward the Light',
@@ -534,6 +467,8 @@ export const room = {
   theme: 'dark',
   // G315: hub 135 'Puzzles' (inc_data_maps_prod.js 1197), the template's hub.
   hubName: 'Puzzles',
+  // Glitch's own jump (142 px up): the pictures' ledges and clouds are spaced for it.
+  clientJump: true,
   /**
    * Avatars draw in grey here: the designer's run-through (Et0RkY43A5Q) and every player's Snap
    * (round3-levels-2026-10-29 LIFV3KVHV583MC6, reference only) show each Glitch in grey while the HUD
@@ -551,121 +486,25 @@ export const room = {
     const layout = lightLayout();
     ctx.data.layout = layout;
     ctx.data.state = initialLightState(layout);
-    const root = kit.sceneRoot(PIXI, W, H);
-    const sky = root.layer(0, 0);
-    sky.addChild(kit.gradient(PIXI, [[0, '#221f29'], [0.45, '#35303d'], [1, '#4a4452']], 960, 640));
-    const world = root.layer(1, 3);
-    // Light cones first so everything else sits in them.
-    const cones = new PIXI.Container();
-    world.addChild(cones);
-    ctx.data.cones = {};
-    for (const l of layout.lights) {
-      const spr = new PIXI.Sprite(coneTex(PIXI));
-      spr.anchor.set(0.5, 0);
-      spr.x = l.x;
-      spr.y = l.y - (l.kind === 'dish' ? 4 : 0);
-      spr.width = l.cone[0];
-      spr.height = l.cone[1];
-      spr.blendMode = 'add';
-      spr.alpha = 0;
-      spr.visible = false;
-      cones.addChild(spr);
-      ctx.data.cones[l.id] = spr;
-    }
-    // The dark floor everything falls to: the same stone block with a pale top edge as the ledges
-    // (drawFloor). Austin 2026-12-19, quick fixes after #1576: players' Snaps
-    // (research/wayback/raw/snaps/puzzle_level_light_perspective/PHVC70RF0C52KLS_261941-d38c71e237_o.png)
-    // show it so; it was a plain dark rectangle with a thin line.
-    world.addChild(drawFloor(PIXI));
-    for (const s of layout.slabs) world.addChild(drawSlab(PIXI, s));
-    const lg = new PIXI.Graphics();
-    for (const l of layout.ladders) kit.drawLadder(lg, kit.ladder(l.x, l.top - 2, l.bottom ?? LOW), { rail: 0x3c3b44, rung: 0x55535e, half: 14 });
-    world.addChild(lg);
-    // Panel pipes (behind the bulbs, which are registered targets).
-    const pipes = new PIXI.Graphics();
-    for (const p of layout.panels) {
-      const xs = bulbXs(p);
-      const knobY = p.bulbY + 34;
-      for (const bx of xs) {
-        pipes.moveTo(bx, p.bulbY + 2);
-        pipes.lineTo(bx, p.bulbY + 14);
-      }
-      pipes.moveTo(xs[0], p.bulbY + 14);
-      pipes.lineTo(xs[xs.length - 1], p.bulbY + 14);
-      pipes.moveTo(p.x, p.bulbY + 14);
-      pipes.lineTo(p.x, knobY);
-      // Wire off towards the lamp.
-      pipes.stroke({ width: 3, color: 0x8e8d96, alpha: 0.9 });
-      const lamp = layout.lights.find((l) => l.panels?.includes(p.id));
-      pipes.moveTo(p.x, knobY);
-      pipes.lineTo(p.x + 70, knobY);
-      pipes.lineTo(p.x + 70, p.hanging ? LOW : p.surface + 60);
-      if (lamp && !p.hanging) pipes.lineTo(Math.min(lamp.x - 120, p.x + 260), p.surface + 60);
-      pipes.stroke({ width: 2, color: 0x8e8d96, alpha: 0.6 });
-    }
-    world.addChild(pipes);
-    for (const p of layout.panels) world.addChild(knobSprite(PIXI, p.x, p.bulbY + 34, 24));
-    // Fixtures: hanging bulbs, double bulbs, spotlight dishes.
-    ctx.data.fixtures = {};
-    for (const l of layout.lights) {
-      const c = new PIXI.Container();
-      if (l.kind === 'dish') {
-        c.addChild(drawShade(PIXI, l.x, l.y, l.color));
-      } else {
-        const offs = l.kind === 'double' ? [-14, 14] : [0];
-        // Bare bulbs hang on long wires from the ceiling.
-        const wire = new PIXI.Graphics();
-        for (const dx of offs) {
-          wire.moveTo(l.x + dx, 0);
-          wire.lineTo(l.x + dx, l.y - 80);
-        }
-        wire.stroke({ width: 1.5, color: 0x111114, alpha: 0.9 });
-        c.addChild(wire);
-        for (const dx of offs) {
-          const b = kit.deco(PIXI, 'hanging_lightbulb', l.x + dx, l.y + 40, { ay: 1, scale: 0.85 });
-          c.addChild(b);
-        }
-        // A bright core that tints with the light (hidden when dark).
-        const core = new PIXI.Graphics();
-        for (const dx of offs) {
-          core.circle(l.x + dx, l.y + 26, 8).fill({ color: 0xffffff, alpha: 0.9 });
-        }
-        core.blendMode = 'add';
-        core.visible = false;
-        c.addChild(core);
-        c.core = core;
-      }
-      world.addChild(c);
-      ctx.data.fixtures[l.id] = c;
-    }
-    ctx.data.cloudSprites = {};
-    for (const c of layout.clouds) {
-      const spr = drawCloud(PIXI, c);
-      spr.alpha = 0;
-      spr.visible = false;
-      world.addChild(spr);
-      ctx.data.cloudSprites[c.id] = spr;
-    }
-    ctx.data.wallSprites = {};
-    for (const w of layout.walls) {
-      const spr = drawWall(PIXI, w);
-      world.addChild(spr);
-      ctx.data.wallSprites[w.id] = spr;
-    }
-    for (const s of layout.signs) world.addChild(drawSign(PIXI, kit, s));
-    // The striped EXIT door, greyed, as Radiant Glare draws it (light-rig-art.js exitDoorSprite). Austin
-    // 2026-12-19, Explainer dec-19-rooms-vs-glitch call 5: it replaces door_asset_gray. The click box (doorHit) is unchanged.
-    world.addChild(exitDoorSprite(PIXI, layout.door.x, layout.door.y));
-    // The Snaps' dark plank EXIT sign, tilted, on the floor beside the door.
-    world.addChild(kit.deco(PIXI, 'firebog_sign_blank_plank', layout.door.x - 96, layout.door.y - 26, { ay: 0.5, scale: 0.24, rotation: -0.08, tint: 0x4a474e }));
-    const exitText = kit.label(PIXI, 'EXIT', layout.door.x - 96, layout.door.y - 27, { size: 15, fill: 0xf4f1ea, stroke: { color: 0x1d1b22, width: 2 }, weight: '800' });
-    exitText.rotation = -0.08;
-    world.addChild(exitText);
+    // The level as the pictures show it (light-perspective-art.js). Kept from Austin's calls, and the pictures agree:
+    // - 2026-12-19, Explainer dec-19-rooms-vs-glitch call 3: the clouds are Tiny Speck's floatingplatform_blue_small_01a_newxpblack,
+    //   coloured by their light, underside included.
+    // - 2026-12-19, quick fixes after #1576: the floor is stone with a pale top edge, as the ledges (ground_rail_1).
+    // - 2026-12-19, call 5: the EXIT is the striped door, greyed (door_asset_striped_01a_newxpblack at saturation -100).
+    const view = measuredView(ctx.engine, LAYOUT, { tsid: 'light_perspective', label: 'Walk Toward the Light' });
+    // A scene built without the street renderer (the trap sweep's stand-in engine) has no named pieces.
+    ctx.data.pieces = view.decoViews instanceof Map ? view.decoViews : new Map();
+    ctx.data.shown = new Map();
+    for (const s of layout.signs) view.addChild(drawSign(PIXI, kit, s));
+    const exitText = kit.label(PIXI, 'EXIT', EXIT_WORD.x, EXIT_WORD.y, { size: 15, fill: 0xf4f1ea, stroke: { color: 0x1d1b22, width: 2 }, weight: '800' });
+    exitText.rotation = EXIT_WORD.rotation;
+    view.addChild(exitText);
+    showPieces(ctx, Date.now());
     return {
       label: 'Walk Toward the Light',
       width: W,
       height: H,
-      background: root,
+      background: view,
       platforms: surfaces(layout, ctx.data.state, Date.now()),
       walls: layout.ladders.map((l) => kit.ladder(l.x, l.top - 24, l.bottom ?? LOW)),
       spawn: layout.spawn,
@@ -673,28 +512,25 @@ export const room = {
   },
 
   enter(ctx) {
-    const { PIXI, kit } = ctx;
+    const { PIXI } = ctx;
     const layout = ctx.data.layout;
-    ctx.data.orbs = layout.orbs.map((o) => {
-      const spr = kit.glow(PIXI, o.x, o.y, LIGHT_COLORS[o.color].hex, 15);
-      ctx.add(spr, 25);
-      return { ...o, spr, inside: false };
-    });
+    ctx.data.orbs = layout.orbs.map((o) => ({ ...o, inside: false }));
     ctx.data.bulbs = [];
     for (const p of layout.panels) {
-      const xs = bulbXs(p);
       p.colors.forEach((color, i) => {
-        const spr = bulbSprite(PIXI, color);
-        spr.x = xs[i];
-        spr.y = p.bulbY + 4;
+        // The lantern in the art is what you see; this is its click box.
+        const hit = new PIXI.Graphics();
+        hit.rect(-24, -28, 48, 54).fill({ color: 0xffffff, alpha: 0.001 });
+        hit.x = p.xs[i];
+        hit.y = p.bulbY;
         const target = ctx.register({
           classId: 'light_switch',
           label: `${LIGHT_COLORS[color].label} Light`,
           subtitle: 'Switch',
-          sprite: spr,
-          lightBulb: { panel: p.id, color, x: xs[i] },
+          sprite: hit,
+          lightBulb: { panel: p.id, color, x: p.xs[i] },
         });
-        ctx.data.bulbs.push({ panel: p.id, color, spr, target });
+        ctx.data.bulbs.push({ panel: p.id, color, spr: hit, target });
       });
     }
     const doorHit = new PIXI.Graphics();
@@ -709,7 +545,6 @@ export const room = {
     ctx.data.falls = 0;
     ctx.data.phase = 'play';
     syncPlatforms(ctx);
-    refreshBulbs(ctx);
   },
 
   tick(ctx) {
@@ -724,10 +559,6 @@ export const room = {
       const inside = Math.abs(p.x - o.x) < 26 && p.y - BODY_H < o.y + 14 && p.y + 4 > o.y - 14;
       if (inside && !o.inside) touch(ctx, o.id);
       o.inside = inside;
-      if (o.spr && !o.spr.destroyed) {
-        const pulse = 1 + Math.sin(now / 260 + o.x / 50) * 0.08;
-        o.spr.scale.set(pulse);
-      }
     }
     pushOutOfSolids(p, ctx.data.prevX, solidRects(layout, state, now));
     // A slow frame (dt up to 2.5) can carry a falling avatar past the
@@ -745,6 +576,9 @@ export const room = {
         }
       }
     }
+    // Standing on a ledge takes its pillar away.
+    const on = layout.slabs.find((s) => s.pillar && Math.abs(p.y - s.y) < 3 && p.x >= s.x1 && p.x <= s.x2);
+    if (on) reachSlab(state, on.id);
     ctx.data.prevY = p.y;
     ctx.data.prevX = p.x;
     // A fall below the floor (should not happen) returns to the section start.
@@ -756,7 +590,7 @@ export const room = {
     const onLow = p.y >= LOW - 2 && p.x < layout.door.x - 400;
     if (onLow && !ctx.data.wasLow) ctx.data.falls += 1;
     ctx.data.wasLow = onLow;
-    renderLights(ctx, now);
+    showPieces(ctx, now);
     takeQuoins(ctx, ctx.data.quoins || []);
   },
 
@@ -796,9 +630,9 @@ export const room = {
     const none = !(ctx.data.touches || []).length && ctx.data.phase !== 'done';
     let text = none ? 'Jump up into a floating light to light your path.' : 'Touch the floating lights to light up your path.';
     if (ctx.data.phase === 'done') text = 'Colorific!';
-    else if (x > 6800) text = 'Find the exit.';
-    else if (x > 3300 && x < 5950) text = 'Mix the switch colours to reveal the correct path.';
-    else if (x > 5950) text = 'Walk toward the light.';
+    else if (x > 7560) text = 'Find the exit.';
+    else if (x > 3880 && x < 6420) text = 'Mix the switch colours to reveal the correct path.';
+    else if (x >= 6420) text = 'Walk toward the light.';
     return { text, ...(none ? { hold: true } : {}), stats: [['quoins', `${got}/${(ctx.data.quoins || []).length}`], ['falls', ctx.data.falls || 0]] };
   },
 
@@ -835,7 +669,7 @@ export const room = {
       else if (step.bulb) out.push(`bulb:${step.bulb.join(':')}`);
       else if (step.to) out.push(`on:${step.to}`);
       if (mode.startsWith('step') && k + 1 >= Number(mode.slice(4))) return out;
-      if ((mode === 'mix' && step.bulb?.[0] === 'pb') || (mode === 'final' && step.to === 'f')) return out;
+      if ((mode === 'mix' && step.bulb?.[0] === 'pb') || (mode === 'final' && step.to === 'f1')) return out;
     }
     if (mode === 'champ') return out;
     return mode === 'door' ? [...out, 'door'] : [...out, 'door', 'exit'];
@@ -858,8 +692,7 @@ export const room = {
       } else if (step.bulb) {
         const [panel, color] = step.bulb;
         const def = ctx.data.layout.panels.find((p) => p.id === panel);
-        const bx = bulbXs(def)[def.colors.indexOf(color)];
-        await go(bx - 60, def.surface);
+        await go(def.stand.x, def.stand.y);
         const b = ctx.data.bulbs.find((it) => it.panel === panel && it.color === color);
         room.runVerb(ctx, b.target, 'switch');
         ctx.step(`bulb:${panel}:${color}`, ctx.data.state.picks[panel] === color);
@@ -872,7 +705,7 @@ export const room = {
         await go(step.x, LOW);
       } else if (step.ladder) {
         const l = ctx.data.layout.ladders.find((it) => it.id === step.ladder);
-        await go(l.x - 40, l.top);
+        await go(l.x + 40, l.top);
       }
       ctx.data.autoStep = (ctx.data.autoStep || 0) + 1;
       if (mode.startsWith('step') && ctx.data.autoStep >= Number(mode.slice(4))) {
@@ -883,12 +716,12 @@ export const room = {
         ctx.setData('ltAutoplay', 'mix');
         return 'mix';
       }
-      if (mode === 'final' && step.to === 'f') {
+      if (mode === 'final' && step.to === 'f1') {
         ctx.setData('ltAutoplay', 'final');
         return 'final';
       }
     }
-    for (const qx of [6960, 7020, 7080]) await go(qx, 700);
+    for (const qx of [7800, 7860, 7920]) await go(qx, 430);
     if (mode === 'champ') return 'champ';
     await go(ctx.data.layout.door.x - 30, LOW);
     ctx.step('door', ctx.near(ctx.data.layout.door.x, ctx.data.layout.door.y, 140));
@@ -904,6 +737,19 @@ function surfaceById(layout, id) {
   return s ? { ...s, y: s.y } : null;
 }
 
+/** Show the pieces the state lights, touching only those that changed. */
+function showPieces(ctx, now) {
+  const { layout, state, pieces, shown } = ctx.data;
+  if (!pieces?.size) return;
+  const flick = Math.floor(now / 120) % 2 === 0;
+  for (const [id, want] of pieceStates(layout, state, now, flick)) {
+    if (shown.get(id) === want) continue;
+    shown.set(id, want);
+    const spr = pieces.get(id);
+    if (spr && !spr.destroyed) spr.visible = want;
+  }
+}
+
 function touch(ctx, orbId) {
   const layout = ctx.data.layout;
   const o = layout.orbs.find((it) => it.id === orbId);
@@ -913,6 +759,7 @@ function touch(ctx, orbId) {
   ctx.data.touches.push(orbId);
   ctx.sound('GLOWING_ORB_COLLIDE', { volume: fresh ? 0.55 : 0.3 });
   syncPlatforms(ctx);
+  showPieces(ctx, now);
 }
 
 function press(ctx, panel, color) {
@@ -924,45 +771,9 @@ function press(ctx, panel, color) {
   const now = Date.now();
   const mixed = lamp ? lightColor(layout, ctx.data.state, lamp.id, now) : null;
   const def = layout.panels.find((p) => p.id === panel);
-  ctx.floatText(def.x, def.bulbY - 40, mixed ? `${LIGHT_COLORS[mixed].label} light` : 'Lights out', mixed ? LIGHT_COLORS[mixed].css : '#cfcbd6');
-  refreshBulbs(ctx);
+  ctx.floatText(def.xs[Math.floor(def.xs.length / 2)], def.bulbY - 40, mixed ? `${LIGHT_COLORS[mixed].label} light` : 'Lights out', mixed ? LIGHT_COLORS[mixed].css : '#cfcbd6');
   syncPlatforms(ctx);
-}
-
-function refreshBulbs(ctx) {
-  for (const b of ctx.data.bulbs || []) {
-    const on = ctx.data.state.picks[b.panel] === b.color;
-    if (!b.spr || b.spr.destroyed) continue;
-    b.spr.glow.visible = on;
-    b.spr.body.set(on);
-  }
-}
-
-function renderLights(ctx, now) {
-  const { layout, state } = ctx.data;
-  for (const l of layout.lights) {
-    const color = lightColor(layout, state, l.id, now);
-    // Timed lights flicker as they run out.
-    const left = lightRemaining(state, l.id, now);
-    const timedOn = l.base === 'off' && color && left !== Infinity && left < FLICKER_MS;
-    const timedOff = l.base === 'on' && !color && lightRemaining(state, l.id, now) < FLICKER_MS && left > 0;
-    const flick = (timedOn || timedOff) && Math.floor(now / 120) % 2 === 0;
-    const cone = ctx.data.cones[l.id];
-    if (cone && !cone.destroyed) {
-      if (color) cone.tint = LIGHT_COLORS[color].hex;
-      const want = color ? (flick ? 0.2 : l.kind === 'dish' ? 0.46 : 0.44) : timedOff && flick ? 0.12 : 0;
-      setAlpha(cone, want, 0.25);
-    }
-    const fx = ctx.data.fixtures[l.id];
-    if (fx?.core) {
-      fx.core.visible = Boolean(color) && !flick;
-      if (color) fx.core.tint = LIGHT_COLORS[color].hex;
-    }
-  }
-  const lit = new Set(litClouds(layout, state, now).map((c) => c.id));
-  for (const c of layout.clouds) setAlpha(ctx.data.cloudSprites[c.id], lit.has(c.id) ? 1 : 0, 0.3);
-  const up = new Set(standingWalls(layout, state, now).map((w) => w.id));
-  for (const w of layout.walls) setAlpha(ctx.data.wallSprites[w.id], up.has(w.id) ? 1 : 0, 0.3);
+  showPieces(ctx, now);
 }
 
 async function exit(ctx) {

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as tree from '../public/js/quest-rooms/top-of-tree.js?v=fd372114';
-import * as glare from '../public/js/quest-rooms/radiant-glare.js?v=350fc908';
+import * as glare from '../public/js/quest-rooms/radiant-glare.js?v=b72a4718';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, 'public/js/quest-rooms', f), 'utf8');
@@ -36,13 +36,12 @@ test('Radiant Glare: the EXIT is the striped door under the grey plank, not the 
   assert.ok(fs.existsSync(deco(glare.EXIT_DOOR.name)));
   assert.equal(glare.EXIT_DOOR.name, 'door_asset_striped_01a_newxpblack');
   assert.doesNotMatch(src, /kit\.deco\(PIXI, 'sign_exit_starter_01a'/);
-  // The plank and its lettering match light-perspective.js's.
+  // The plank and its lettering match light-perspective.js's (whose plank is now the pictures' own, in light-perspective-art.js).
   const plank = "'firebog_sign_blank_plank'";
-  assert.ok(src.includes(plank) && lp.includes(plank));
-  for (const bit of ['scale: 0.24, rotation: -0.08', "{ size: 15, fill: 0xf4f1ea, stroke: { color: 0x1d1b22, width: 2 }, weight: '800' }"]) {
-    assert.ok(src.includes(bit), bit);
-    assert.ok(lp.includes(bit), bit);
-  }
+  assert.ok(src.includes(plank) && read('light-perspective-art.js').includes(plank));
+  assert.ok(src.includes('scale: 0.24, rotation: -0.08'));
+  const lettering = "{ size: 15, fill: 0xf4f1ea, stroke: { color: 0x1d1b22, width: 2 }, weight: '800' }";
+  assert.ok(src.includes(lettering) && lp.includes(lettering));
   // Radiant Glare's Snaps show the plank mid grey (Walk Toward the Light's are dark): desaturated and lifted, no dark tint.
   assert.ok(glare.PLANK_BRIGHTNESS > 1);
   assert.match(src, /grey\.brightness\(PLANK_BRIGHTNESS, true\)/);
@@ -52,8 +51,12 @@ test('Radiant Glare: the EXIT is the striped door under the grey plank, not the 
 });
 
 test('Walk Toward the Light: the bottom floor is the ledge stone, not a flat rectangle and line', () => {
+  // Since 2026-12-29 the pictures' own: Tiny Speck's ground_rail_1, the ledges' stone with its pale top, the room's width.
   const src = read('light-perspective.js');
-  assert.match(src, /world\.addChild\(drawFloor\(PIXI\)\);/);
-  assert.match(src, /ledgeStrip\(PIXI, 0, W, LOW, \{ h: 48, left: false, right: false \}\)/);
+  const art = read('light-perspective-art.js');
+  assert.match(src, /measuredView\(ctx\.engine, LAYOUT,/);
+  const floor = [...art.matchAll(/\['ground_rail_1', ([\d.]+), (8[34]\d(?:\.\d)?), ([\d.]+),/g)].map((m) => [Number(m[1]) - Number(m[3]) / 2, Number(m[1]) + Number(m[3]) / 2]);
+  assert.ok(floor.length >= 9);
+  assert.ok(Math.min(...floor.map((f) => f[0])) <= 0 && Math.max(...floor.map((f) => f[1])) >= 8000);
   assert.doesNotMatch(src, /g\.lineTo\(W, LOW \+ 1\)/);
 });
