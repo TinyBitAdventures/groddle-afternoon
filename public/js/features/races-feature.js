@@ -77,6 +77,7 @@ import {
   settleRace,
   startDelayMessage,
   tickRace,
+  RACE_PHYSICS,
 } from '../races.js?v=ab22a079';
 import { platformUnder, raceCourse, RACE_COURSE_IDS } from '../race-courses.js?v=3c0c3b85';
 import {
@@ -596,7 +597,7 @@ async function startRace(raceId, engine, opts = {}) {
   // Multiplayer: the race QA params stay solo's (a real opponent, no stand-in).
   const params = opts.mp ? new URLSearchParams() : new URLSearchParams(location.search);
   const rivalSeconds = Number(params.get('racerivalseconds'));
-  rivalOpts = { pace: course.rivalPace, gravity: course.gravity };
+  rivalOpts = { pace: course.rivalPace, ...paceOpts() };
   rivalTimeline = routeTimeline(rivalRoute(), rivalOpts);
   routeLens = routeLengths(myRoute());
   // Grab 'Em Good times the rival on its own tree (it then works down yours).
@@ -621,7 +622,7 @@ async function startRace(raceId, engine, opts = {}) {
   rivalFrozen = course.kind === 'quoins' && params.get('raceassist') === '1';
   rivalClose = course.kind === 'quoins' && params.get('racerival') === 'close';
   rivalCloseDir = 1;
-  autoTimeline = routeTimeline(course.route, { pace: 1.25, gravity: course.gravity });
+  autoTimeline = routeTimeline(course.route, { pace: 1.25, ...paceOpts() });
   resultApplied = false;
   progressHint = 0;
   lastSafe = null;
@@ -814,10 +815,15 @@ function myRoute() {
 }
 
 /** The checkpoints on my side (a twin-path climb mirrors them for slot 1). */
+/** The gravity and the run the scripted racers keep: the course's own, as yours. */
+function paceOpts() {
+  return { gravity: course.gravity, runSpeed: RACE_PHYSICS.runSpeed * (course.speed || 1) };
+}
+
 function myCheckpoint(index) {
   const cp = course.checkpoints[index];
   if (!cp || !(mp && mp.slot % 2 === 1 && course.rivalRoute)) return cp || null;
-  return { ...cp, x: course.width - cp.x };
+  return course.rivalCheckpoints?.[index] || { ...cp, x: course.width - cp.x };
 }
 
 function placeRival(x, y, mode, facing) {
@@ -970,7 +976,7 @@ function raceTick(engine, now) {
   }
 
   if (!mp && engine.param('raceautoplay') === '1') {
-    const auto = routePoseAt(course.route, (now - autoplayStartAt) * 1.0, { pace: 1.25, gravity: course.gravity });
+    const auto = routePoseAt(course.route, (now - autoplayStartAt) * 1.0, { pace: 1.25, ...paceOpts() });
     player.x = auto.x;
     player.y = auto.y;
     player.vx = 0;
@@ -1093,7 +1099,7 @@ function quoinTick(engine, now) {
   }
   const auto = engine.param('raceautoplay') === '1';
   if (auto) {
-    const pose = routePoseAt(course.route, now - autoplayStartAt, { pace: 1.25, gravity: course.gravity }, autoTimeline);
+    const pose = routePoseAt(course.route, now - autoplayStartAt, { pace: 1.25, ...paceOpts() }, autoTimeline);
     player.x = pose.x;
     player.y = pose.y;
     player.vx = 0;
@@ -2079,7 +2085,7 @@ export const racesFeature = {
     if (run.status === 'staging' || run.status === 'countdown' || run.status === 'won' || run.status === 'lost' || run.status === 'forfeit') {
       return { speed: 0, jump: 0, gravity: course.gravity };
     }
-    return { gravity: course.gravity };
+    return { gravity: course.gravity, ...(course.speed && course.speed !== 1 ? { speed: course.speed } : {}) };
   },
 
   onTick(dtMs, now, engine) {

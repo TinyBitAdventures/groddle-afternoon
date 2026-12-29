@@ -3,17 +3,20 @@
  * ground is read off it, so nothing here draws. Everything is in the picture's px, y down, y the walking surface.
  *
  *   {
- *     id, layout, gravity, rivalPace, source, theme (its loading card colours, race-render.js RACE_THEME_LOADING),
+ *     id, layout, gravity, speed, rivalPace, source, theme (its loading card colours, race-render.js RACE_THEME_LOADING),
  *     lines:   { name: [[x, y], ..] }        walk lines, left to right; a line may slope
  *     moving:  { name: { axis, amp, speed, phase, art: 'deco id' } }   a line that moves, and the piece that moves with it
  *     walls:   [{ x, yTop, yBot }]           what can be climbed
  *     spawn:   { player: [x, y], rival: [x, y] }
  *     route:   [[x, y, mode], ..]            how the stand in racer goes: start, walk, jump, climb, fall
  *     rivalRoute                             its own, on a course with two ways up
- *     checkpoints: [[x, y], ..], finish: [x, y], quoins: [{ x, y, type, at, giantId? }]
+ *     checkpoints: [[x, y], ..] (rivalCheckpoints: slot 1's own, when the course is not a mirror of itself), finish: [x, y], quoins: [{ x, y, type, at, giantId? }]
  *     floor:   { y, kind }                   only where the picture has one under everything (ground, lava, void, pit)
  *   }
  */
+/** Everybody ran at 335 px/s when the courses were cut (GSJS config_base.js physics normal vx_max); the remake's walk is 264. */
+export const GLITCH_RUN = 335 / 264;
+
 let nextId = 0;
 
 const at = ([x, y]) => ({ x: Math.round(x), y: Math.round(y) });
@@ -41,11 +44,13 @@ export function measuredCourse(def) {
     source: def.source,
     ...(def.floor ? { floor: def.floor } : { floor: { y: height, kind: 'ground' } }),
     gravity: def.gravity ?? 1,
+    speed: def.speed ?? 1, // GLITCH_RUN: leaps cut for Glitch's 335 px/s
     platforms,
     walls: (def.walls || []).map((w) => ({ id: `mw${(nextId += 1)}`, x: Math.round(w.x), yTop: Math.round(w.yTop), yBot: Math.round(w.yBot), style: 'measured' })),
     route: def.route.map(node),
     rivalRoute: def.rivalRoute ? def.rivalRoute.map(node) : null,
     checkpoints: (def.checkpoints || []).map((p, index) => ({ index, ...at(p) })),
+    rivalCheckpoints: def.rivalCheckpoints ? def.rivalCheckpoints.map((p, index) => ({ index, ...at(p) })) : null,
     finish: at(def.finish),
     spawn: { player: at(def.spawn.player), rival: at(def.spawn.rival) },
     decor: [],
