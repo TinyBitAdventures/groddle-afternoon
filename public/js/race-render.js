@@ -9,6 +9,7 @@
  * updateParallax(camX, camY) for the far layers.
  */
 
+import { measuredView } from './measured-room.js?v=1c107c8c';
 import { textureFromUrl } from './textures.js?v=fd83a729';
 import { playSheetOverlay } from './overlay-art.js?v=8e144d04';
 import { anchorBottomCentre } from './sprite-feet.js?v=c6e48011';
@@ -29,6 +30,7 @@ export const RACE_THEME_LOADING = Object.freeze({
 });
 
 export function raceLoadingColors(course) {
+  if (course?.layout) return course.layout.sky.map((c) => `#${c}`);
   return RACE_THEME_LOADING[course?.theme] || ['#14141c', '#2a2433'];
 }
 
@@ -956,6 +958,26 @@ export function renderRaceCourse(PIXI, course) {
     }
   };
   return root;
+}
+
+/**
+ * A measured course (js/races/<id>.js): its layout drawn by the street renderer, and each line that moves with the piece
+ * that moves on it (`moving.art`, a deco id in the layout).
+ */
+export function measuredRaceView(engine, course) {
+  const view = measuredView(engine, course.layout, { tsid: `RACE_${course.id}` });
+  const byId = new Map();
+  const walk = (node) => {
+    if (node?.glitchDecoId) byId.set(node.glitchDecoId, node);
+    for (const c of node?.children || []) walk(c);
+  };
+  walk(view);
+  view.movingPlatforms = course.platforms.filter((p) => p.moving && byId.has(p.moving.art)).map((platform) => {
+    const sprite = byId.get(platform.moving.art);
+    // The lines are set from the piece's own spot, which is where the picture caught it.
+    return { platform, sprite, dx: sprite.x - platform.x1, dy: sprite.y - platform.y1, baseX1: platform.x1, baseX2: platform.x2, baseY1: platform.y1, baseY2: platform.y2 };
+  });
+  return view;
 }
 
 /**

@@ -26,6 +26,8 @@ SRC = os.path.join(HERE, '..', '..', 'assets-src', 'decos', 'groddle')
 WORK = sys.argv[1]
 CFG = json.load(open(os.path.join(WORK, 'fit.json')))
 LAYERS = CFG.get('layers', ['L2', 'L1', 'mg', 'mp'])  # back to front
+# `flat` (tools/room-pieces): a layer is only a colour, and any piece may stand before or behind any other.
+rank = lambda g: 0 if CFG.get('flat') else LAYERS.index(g)
 SC = float(os.environ.get('SC', '1'))  # work at a share of the size: quicker, coarser
 CAP = float(os.environ.get('CAP', '36'))  # one px can be this wrong and no more
 cv2.setNumThreads(1)
@@ -56,6 +58,9 @@ def cm(f):
     m, o = k * np.eye(3), np.full(3, 128 * (1 - k))
     sat = 1 + s / 100
     sm = sat * np.eye(3) + (1 - sat) * np.outer(np.ones(3), lum)
+    if len(f) > 3:  # a tint (r, g, b, amount 0-1), laid on first (street-render.js glitchLayerMatrix)
+        t, a = np.array(f[3:6]), f[6]
+        m = m @ ((1 - a) * np.eye(3) + a * np.outer(t, lum))
     return sm @ m, sm @ o + b
 
 
@@ -160,9 +165,9 @@ def tryadd(ds, d):
     bb = bbox(d)
     if bb is None:
         return 0, None
-    gi = LAYERS.index(d['g'])
+    gi = rank(d['g'])
     loc = [(i, c) for i, c in ((i, crop(q, *bb)) for i, q in enumerate(ds)) if c]
-    of = lambda i: LAYERS.index(ds[i]['g'])
+    of = lambda i: rank(ds[i]['g'])
     lo = max([k + 1 for k, (i, _) in enumerate(loc) if of(i) < gi], default=0)
     hi = min([k for k, (i, _) in enumerate(loc) if of(i) > gi], default=len(loc))
     under = SKY[bb[1]:bb[3], bb[0]:bb[2]].copy()
@@ -192,8 +197,8 @@ def tryadd(ds, d):
             over(under, loc[k][1])
     if best[1] is None:
         return best
-    first = max([i + 1 for i, q in enumerate(ds) if LAYERS.index(q['g']) < gi], default=0)
-    last = min([i for i, q in enumerate(ds) if LAYERS.index(q['g']) > gi], default=len(ds))
+    first = max([i + 1 for i, q in enumerate(ds) if rank(q['g']) < gi], default=0)
+    last = min([i for i, q in enumerate(ds) if rank(q['g']) > gi], default=len(ds))
     return best[0], min(max(best[1], first), last)
 
 

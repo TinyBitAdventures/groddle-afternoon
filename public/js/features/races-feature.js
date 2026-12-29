@@ -78,18 +78,19 @@ import {
   startDelayMessage,
   tickRace,
 } from '../races.js?v=ab22a079';
-import { platformUnder, raceCourse, RACE_COURSE_IDS } from '../race-courses.js?v=15e9197a';
+import { platformUnder, raceCourse, RACE_COURSE_IDS } from '../race-courses.js?v=3c0c3b85';
 import {
   drawCheckpointFlag,
   drawFinishGate,
   raceLoadingColors,
+  measuredRaceView,
   renderRaceCourse,
-} from '../race-render.js?v=918dcf81';
+} from '../race-render.js?v=f7f9b090';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { runStreetTransition } from '../screen-fx.js?v=f86acb97';
+import { runStreetTransition } from '../screen-fx.js?v=cc1b0147';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { GROUND_RULE_TEXT } from '../ground-rules.js?v=626e8097';
+import { GROUND_RULE_TEXT } from '../ground-rules.js?v=ca0f2143';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=73f7476c';
 import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=13e884b0';
 import { startHogHaulMp } from './hog-haul-mp-feature.js?v=f1f257b8';
@@ -625,7 +626,7 @@ async function startRace(raceId, engine, opts = {}) {
   progressHint = 0;
   lastSafe = null;
   const race = RACES[raceId];
-  const background = renderRaceCourse(engine.PIXI, course);
+  const background = course.layout ? measuredRaceView(engine, course) : renderRaceCourse(engine.PIXI, course);
   movingPlatforms = background.movingPlatforms || [];
   const scene = {
     tsid: raceSceneTsid(raceId),
@@ -1010,8 +1011,8 @@ function raceTick(engine, now) {
         m.platform.y2 = m.baseY2 + offset;
       }
       if (m.sprite && !m.sprite.destroyed) {
-        m.sprite.x = m.platform.x1;
-        m.sprite.y = m.platform.y1;
+        m.sprite.x = m.platform.x1 + (m.dx || 0);
+        m.sprite.y = m.platform.y1 + (m.dy || 0);
       }
       if (under?.platform === m.platform) {
         player.x += m.platform.x1 - oldX1;
