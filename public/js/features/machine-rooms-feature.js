@@ -1125,6 +1125,16 @@ function setupDemo(engine) {
 export const machineRoomsFeature = {
   id: MACHINE_ROOMS_FEATURE_ID,
 
+  /**
+   * W278 (Austin 2026-12-29): the whole room, brick band over the ceiling included, as players'
+   * pictures show it. bldg_int_machine draws that band in its room art's top 70 px, which the
+   * camera's usual 1280 x 800 view cut off; the room asks for its height (game.js `streetFitViewH`).
+   */
+  streetFitViewH(street) {
+    if (!machineRoomLayout(street?.tsid) || !street?.bounds) return null;
+    return street.bounds.b - street.bounds.t;
+  },
+
   ecologyOverride(street) {
     return isForestMachineRoomTsid(street?.tsid) ? forestMachineRoomEcology() : null;
   },

@@ -34410,6 +34410,10 @@ async function enterStreet(tsid, opts = {}) {
   // #1045: a computer's too (freeOldStreets).
   const streetAskedIn = textureUrls.nextAskGeneration();
   bgLayer = buildStreetView(data, PIXI, streetViewOpts(data, { available, streetExt }));
+  // ROOM FIT (W278): a feature may ask for the view height a street's room needs whole (the
+  // machine rooms' brick band over the ceiling), as a home street asks for its house (stageFor `fitViewH`).
+  const roomFitH = features.query('streetFitViewH', data, engine);
+  if (roomFitH > 0) bgLayer.fitViewH = roomFitH;
   if (LITE_MEMORY) freeLeftStreet(streetAskedIn);
   else freeOldStreets(streetAskedIn);
   // #1045: decos this street shares with the one left behind go back to the GPU under the card.
