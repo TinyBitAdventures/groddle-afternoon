@@ -1207,8 +1207,10 @@ export const seatsFeature = {
     clearSeatCopies();
     clearDrawn(engine);
     drawnKey = '';
-    if (!opts?.inPlace) sitting = null;
-    remoteSeats.clear();
+    if (!opts?.inPlace) {
+      sitting = null;
+      remoteSeats.clear();
+    }
   },
 
   onStreetEnter() {

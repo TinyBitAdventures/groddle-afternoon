@@ -49,7 +49,7 @@ const { buildEnterChoices } = await import('../public/js/enter-chooser.js?v=2a3a
 const { homesFeature } = await import('../public/js/features/homes-feature.js?v=796e3042');
 const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=15198311');
 const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=485efca1');
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=40c8c602');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=3563ff40');
 const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=9efcc4ee');
 
 after(() => {

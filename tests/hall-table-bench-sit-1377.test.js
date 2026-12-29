@@ -28,7 +28,7 @@ import { createHomeDecorState, furnitureDepthFront, furniturePlatforms, hasDynam
 import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=5a0ec4c0';
 import { isTableClass, seatFor, tableInFrontOfSeat, tablesInFrontOfSeat } from '../public/js/sit-lie.js?v=208074d5';
 import { hallRoomScene } from '../public/js/features/homes-feature.js?v=796e3042';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=40c8c602';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=3563ff40';
 
 describe('#1377 pure: table-in-front-of-seat detection (js/sit-lie.js)', () => {
   it('recognizes Hall Table, Reading Table, and standard floor tables (not tabletop items)', () => {

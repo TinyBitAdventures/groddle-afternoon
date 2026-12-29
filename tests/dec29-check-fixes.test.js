@@ -203,3 +203,23 @@ describe('#2012: MultiplayerSave::isTutorialGraduation fires once on graduation'
     assert.deepEqual(out, [true, true, false, false, false, false]);
   });
 });
+
+describe('#2038, #2043, and Open House Library annex door tooltip', () => {
+  it('#2038: hall-extras-feature validates opaque pixels and builds CanvasSource before hiding banner art', () => {
+    const src = read('public/js/features/hall-extras-feature.js');
+    assert.match(src, /function hasOpaquePixels/);
+    assert.match(src, /new PIXI\.CanvasSource\(/);
+    assert.match(src, /art\.drawnBy = 'hall-banner-cloth'/);
+  });
+
+  it('#2043: seats-feature preserves remoteSeats across in-place room decor rebuilds', () => {
+    const src = read('public/js/features/seats-feature.js');
+    assert.match(src, /if \(!opts\?\.inPlace\)\s*\{\s*sitting = null;\s*remoteSeats\.clear\(\);/);
+  });
+
+  it('Mogen chat: hall-library-feature disables annex door verb with members-only reason for outsiders', () => {
+    const src = read('public/js/features/hall-library-feature.js');
+    assert.match(src, /const outsider = Boolean\(owner\?\.group\?\.id && Array\.isArray\(mine\)/);
+    assert.match(src, /enabled: false/);
+  });
+});

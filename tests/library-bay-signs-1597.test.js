@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import { Display, fakePixi } from './fake-scene.js';
 import { LIBRARY_BAY_LABEL, LIBRARY_BAY_NUMBER, LIBRARY_ROOM, LIBRARY_TEXT, libraryBayPlaque, libraryBaySign, libraryBays } from '../public/js/group-hall-library.js?v=b537515f';
 import { demoAccount } from '../public/js/features/hall-books-feature.js?v=dc56600a';
-import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=fb0b6bd0';
+import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=6a5b07fe';
 
 globalThis.PIXI = fakePixi;
 const wait = (ms = 10) => new Promise((r) => setTimeout(r, ms));

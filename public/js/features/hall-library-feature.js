@@ -853,9 +853,19 @@ export const hallLibraryFeature = {
     return true;
   },
 
-  verbsFor(target, _engine) {
+  verbsFor(target, engine) {
     if (target?.featureId !== HALL_LIBRARY_FEATURE_ID) return null;
-    if (target.classId === CLASS_ANNEX_DOOR) return [{ id: 'hall_library_enter', label: LIBRARY_TEXT.enterVerb, tooltip: LIBRARY_TEXT.enterTip, enabled: true, durationMs: 0, primary: true }];
+    if (target.classId === CLASS_ANNEX_DOOR) {
+      // Mogen chat 2026-12-29: show the Annex door locked with the members-only reason for non-member Open House visitors.
+      const owner = hallOwnerOf(engine, target.state?.job);
+      const mine = engine?.query?.('myGroupIds', engine);
+      const outsider = Boolean(owner?.group?.id && Array.isArray(mine) && !mine.some((g) => Number(g) === Number(owner.group.id)));
+      if (outsider) {
+        const why = LIBRARY_TEXT.members(owner.group.name);
+        return [{ id: 'hall_library_enter', label: LIBRARY_TEXT.enterVerb, tooltip: why, reason: why, enabled: false, durationMs: 0, primary: true }];
+      }
+      return [{ id: 'hall_library_enter', label: LIBRARY_TEXT.enterVerb, tooltip: LIBRARY_TEXT.enterTip, enabled: true, durationMs: 0, primary: true }];
+    }
     if (target.classId === CLASS_BAY) return [{ id: 'hall_library_browse', label: LIBRARY_TEXT.browse, tooltip: LIBRARY_TEXT.browseTip, enabled: true, durationMs: 0, primary: true }];
     if (target.classId === CLASS_CARD_CATALOG) {
       if (lib?.decorating?.()) return null;

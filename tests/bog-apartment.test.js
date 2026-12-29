@@ -105,7 +105,7 @@ const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('..
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=4ded635c');
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=796e3042');
 const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=c86bf014');
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=40c8c602');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=3563ff40');
 const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=485efca1');
 const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=82eb9612');
 const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=9efcc4ee');

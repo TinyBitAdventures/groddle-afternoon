@@ -985,28 +985,75 @@ function bannerCrests(engine, gid, pieces = []) {
 /** I406: colour key -> the banner's art with its cloth dyed (a canvas), or a promise of it. */
 const dyed = new Map();
 
-function dyedBanner(cloth) {
+function hasOpaquePixels(data) {
+  for (let i = 3; i < data.length; i += 4) if (data[i] > 0) return true;
+  return false;
+}
+
+function dyeImageToCanvas(source, cloth) {
+  const w = Number(source?.naturalWidth || source?.width || 0);
+  const h = Number(source?.naturalHeight || source?.height || 0);
+  if (!(w > 0 && h > 0)) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const g = canvas.getContext('2d', { willReadFrequently: true });
+  if (!g) return null;
+  g.drawImage(source, 0, 0);
+  const px = g.getImageData(0, 0, w, h);
+  if (!hasOpaquePixels(px.data)) return null;
+  dyeCloth(px.data, w, crestHex(cloth));
+  g.putImageData(px, 0, 0);
+  return canvas;
+}
+
+function dyedBanner(cloth, art = null) {
   const have = dyed.get(cloth);
   if (have) return have;
+  // #2038: prefer the banner art's already-decoded texture source when available so we never race an
+  // unguarded raw Image load or cache a blank canvas when switching fabric colour.
+  const loadedRes = art?.texture?.source?.resource;
+  if (loadedRes) {
+    try {
+      const immediate = dyeImageToCanvas(loadedRes, cloth);
+      if (immediate) {
+        dyed.set(cloth, immediate);
+        return immediate;
+      }
+    } catch { /* fall through to fresh image load */ }
+  }
   const p = new Promise((resolve) => {
     const img = new Image();
-    img.addEventListener('load', () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const g = canvas.getContext('2d', { willReadFrequently: true });
-      g.drawImage(img, 0, 0);
-      const px = g.getImageData(0, 0, canvas.width, canvas.height);
-      dyeCloth(px.data, canvas.width, crestHex(cloth));
-      g.putImageData(px, 0, 0);
-      dyed.set(cloth, canvas);
-      resolve(canvas);
+    img.crossOrigin = 'anonymous';
+    const fail = () => {
+      if (dyed.get(cloth) === p) dyed.delete(cloth);
+      resolve(null);
+    };
+    img.addEventListener('load', async () => {
+      try {
+        if (typeof img.decode === 'function') await img.decode().catch(() => {});
+        const canvas = dyeImageToCanvas(img, cloth);
+        if (!canvas) return fail();
+        dyed.set(cloth, canvas);
+        resolve(canvas);
+      } catch {
+        fail();
+      }
     }, { once: true });
-    img.addEventListener('error', () => { dyed.delete(cloth); resolve(null); }, { once: true });
-    img.src = HALL_FURNITURE_DECOR[BANNER_CREST.classTsid].art.path;
+    img.addEventListener('error', fail, { once: true });
+    const rawPath = HALL_FURNITURE_DECOR[BANNER_CREST.classTsid].art.path;
+    img.src = typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(rawPath) : rawPath;
   });
   dyed.set(cloth, p);
   return p;
+}
+
+function makeCanvasTexture(PIXI, canvas, resolution = 1) {
+  if (typeof PIXI?.CanvasSource === 'function' && typeof PIXI?.Texture === 'function') {
+    const source = new PIXI.CanvasSource({ resource: canvas, resolution, scaleMode: 'linear', autoGarbageCollect: true });
+    return new PIXI.Texture({ source });
+  }
+  return PIXI.Texture.from(canvas);
 }
 
 /**
@@ -1016,22 +1063,34 @@ function dyedBanner(cloth) {
 async function drawCloth(engine, spot) {
   const cloth = crests.get(spot.gid)?.cloth || '';
   spot.want = cloth;
-  spot.dyed?.destroy?.();
-  spot.dyed = null;
+  if (spot.dyed) {
+    const owned = spot.dyed._ownedClothTex === true;
+    spot.dyed.destroy?.(owned ? { texture: true, textureSource: true } : undefined);
+    spot.dyed = null;
+  }
   const art = spot.box?.art;
-  if (art) art.renderable = true;
+  if (art) {
+    art.renderable = true;
+    if (art.drawnBy === 'hall-banner-cloth') art.drawnBy = '';
+  }
   if (!cloth || !art) return;
-  const canvas = await dyedBanner(cloth);
+  const canvas = await dyedBanner(cloth, art);
   if (!canvas || spot.want !== cloth || spot.dyed || !spot.box || spot.box.destroyed || art.destroyed || !engine.PIXI) return;
-  const spr = new engine.PIXI.Sprite(engine.PIXI.Texture.from(canvas));
   const { w } = HALL_FURNITURE_DECOR[BANNER_CREST.classTsid].art;
+  const res = canvas.width > 0 && w > 0 ? canvas.width / w : 1;
+  const owned = typeof engine.PIXI?.CanvasSource === 'function';
+  const tex = makeCanvasTexture(engine.PIXI, canvas, res);
+  const spr = new engine.PIXI.Sprite(tex);
+  spr._ownedClothTex = owned;
   spr.label = 'hall-banner-cloth';
   spr.anchor?.set?.(0.5, 1);
-  spr.scale.set((art.scale.x * w) / canvas.width, (art.scale.y * w) / canvas.width);
+  if (owned) spr.scale.set(art.scale.x, art.scale.y);
+  else spr.scale.set((art.scale.x * w) / canvas.width, (art.scale.y * w) / canvas.width);
   spr.x = art.x;
   spr.y = art.y;
   spot.box.addChildAt(spr, spot.box.getChildIndex(art) + 1);
   art.renderable = false;
+  art.drawnBy = 'hall-banner-cloth';
   spot.dyed = spr;
 }
 

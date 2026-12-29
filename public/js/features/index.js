@@ -212,7 +212,7 @@ import { findingYourWayFeature } from './finding-your-way-feature.js?v=b9509d91'
 // Ours (ideas I353, I241): sit, lie down and nap on home furniture.
 // Ours (I345): one search over the pack, its bags and everything kept at home.
 import { itemFinderFeature } from './item-finder-feature.js?v=48e8b11b'; FEATURES.push(itemFinderFeature);
-import { seatsFeature } from './seats-feature.js?v=40c8c602'; FEATURES.push(seatsFeature);
+import { seatsFeature } from './seats-feature.js?v=3563ff40'; FEATURES.push(seatsFeature);
 import { codeModeFeature } from './code-mode-feature.js?v=5e9aea37'; FEATURES.push(codeModeFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=82eb9612'; FEATURES.push(snapFrameFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=edf458cc'; FEATURES.push(trophyInfoFeature);
@@ -269,13 +269,13 @@ import { groupHallSocialFeature } from './group-hall-social-feature.js?v=d00d224
 // Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's Bookcase and charter wall.
 import { hallBooksFeature } from './hall-books-feature.js?v=dc56600a'; FEATURES.push(hallGatedFeature(hallBooksFeature));
 // Lane library408 (ours, I408): a Group Hall's Library: its Annex (or build stage) on the hall street and its reading room's bays.
-import { hallLibraryFeature } from './hall-library-feature.js?v=fb0b6bd0'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
+import { hallLibraryFeature } from './hall-library-feature.js?v=6a5b07fe'; FEATURES.push(hallGatedFeature(hallLibraryFeature));
 // Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
 import { hallGoalsFeature } from './hall-goals-feature.js?v=12bd8186'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Austin 2026-12-19 (Explainer dec-19-quests-for-finished-features call 2): the Magic Rock's Group Hall tour.
 import { hallTourFeature } from './hall-tour-feature.js?v=ed608d32'; FEATURES.push(hallGatedFeature(hallTourFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).
-import { hallExtrasFeature } from './hall-extras-feature.js?v=a8e189b8'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
+import { hallExtrasFeature } from './hall-extras-feature.js?v=46104da5'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
 // I414 (ours): the hall's guestbook on its stand in the Hall Room, and at the hall's front.
 import { hallGuestbookFeature } from './hall-guestbook-feature.js?v=4be0dbcf'; FEATURES.push(hallGatedFeature(hallGuestbookFeature));
 // The same guestbook on the ground floor of a player's Tower (Austin 2026-12-28).

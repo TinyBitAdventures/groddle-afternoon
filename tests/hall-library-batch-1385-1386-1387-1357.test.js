@@ -65,7 +65,7 @@ import {
 } from '../public/js/library-card-catalog.js?v=75c6525f';
 import { libraryRows } from '../public/js/group-hall-books.js?v=20e78a9e';
 import { TESTER_LAB_GUIDE, TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=96228123';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=fb0b6bd0';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=6a5b07fe';
 import { demoAccount } from '../public/js/features/hall-books-feature.js?v=dc56600a';
 import { closeNoteView } from '../public/js/note-view.js?v=8406cba4';
 import { SITE_DIR } from '../tools/repos.mjs';

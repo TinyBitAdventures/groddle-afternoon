@@ -33,7 +33,7 @@ import { setHallDemo } from '../public/js/hall-demo.js?v=7b3ab226';
 import { setHallExtras } from '../public/js/hall-extras.js?v=9c0af808';
 import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=d00d2240';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=e45c897c';
-import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=a8e189b8';
+import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=46104da5';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';
