@@ -121,6 +121,7 @@ export function homeRoomKey(room) {
   if (room?.zone === 'treehouse') return floor ? `RH_HOME_TREE_${floor}` : 'RH_HOME_TREE';
   // And which model home, from 1.
   if (room?.zone === 'model') return homeRoomStoreKey('model', floor);
+  if (room?.zone === 'lot') return homeRoomStoreKey('lot', floor);
   return '';
 }
 
@@ -297,7 +298,7 @@ function pickThing(engine, thing, place) {
     return;
   }
   const inHouse = engine.homeContext?.()?.inHome === true && engine.homeContext?.()?.room === 'interior';
-  const reach = place.zone === 'apartment' ? engine.query?.('apartmentShortcut', engine) : place.zone === 'treehouse' ? engine.query?.('treehouseShortcut', engine) : place.zone === 'model' ? (engine.query?.('modelHomeHeld', engine) || []).some((h) => Number(h?.room) === place.floor) : true;
+  const reach = place.zone === 'apartment' ? engine.query?.('apartmentShortcut', engine) : place.zone === 'treehouse' ? engine.query?.('treehouseShortcut', engine) : place.zone === 'model' ? (engine.query?.('modelHomeHeld', engine) || []).some((h) => Number(h?.room) === place.floor) : place.zone === 'lot' ? (engine.query?.('abodeHoldings', engine) || []).some((h) => h?.kind === 'lot' && Number(h?.room) === place.floor) : true;
   const to = { ...place, key: `home:${thing.key}` };
   dialog.showWay({
     icon: thing.icon,
@@ -328,7 +329,7 @@ function pick(engine, { item = null, hit = null, thing = null, place }, { keys }
   if (place.here && showHere(engine, place, cls, slot)) return;
   const canLook = finderCanLook(engine.learnedSkills);
   // A trip the site has not named yet (online, your apartment before its lot is known) is not offered.
-  const reach = place.zone === 'apartment' ? engine.query?.('apartmentShortcut', engine) : place.zone === 'treehouse' ? engine.query?.('treehouseShortcut', engine) : place.zone === 'model' ? (engine.query?.('modelHomeHeld', engine) || []).some((h) => Number(h?.room) === place.floor) : true;
+  const reach = place.zone === 'apartment' ? engine.query?.('apartmentShortcut', engine) : place.zone === 'treehouse' ? engine.query?.('treehouseShortcut', engine) : place.zone === 'model' ? (engine.query?.('modelHomeHeld', engine) || []).some((h) => Number(h?.room) === place.floor) : place.zone === 'lot' ? (engine.query?.('abodeHoldings', engine) || []).some((h) => h?.kind === 'lot' && Number(h?.room) === place.floor) : true;
   const groundThing = place.kind === 'ground_bag' ? { kind: 'stack', ids: [place.stackId], label: place.label } : null;
   dialog.showWay({
     icon: place.icon,

@@ -341,6 +341,9 @@ export const HOME_PLACE_TEXT = Object.freeze({
   /** Ours (own-a-model-home): a model home of yours, left the same way. */
   model: 'You are in your estate.',
   leaveModel: 'Use the door to leave your estate, or teleport home.',
+  /** #2071: an extra Quarter lot house of yours (room 1..99), left by its door or a trip home. */
+  lot: 'You are in your house.',
+  leaveLot: 'Use the door to leave your house, or teleport home.',
   /** Lane treehome1206 (three homes): the Home window in and about your treehouse. */
   yourTreehouse: 'Your treehouse',
   leaveTreehouseVerb: 'Leave treehouse',

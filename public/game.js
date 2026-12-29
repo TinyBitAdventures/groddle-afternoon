@@ -32560,7 +32560,8 @@ function renderHomePanel() {
   const inApartment = place === 'apartment';
   const inTreehouse = place === 'treehouse';
   const inModel = place === 'model' ? features.query('modelHomeHere', engine) : null;
-  if (homeMeta) homeMeta.textContent = atHome ? 'You are home' : inApartment ? 'Your apartment' : inTreehouse ? HOME_PLACE_TEXT.yourTreehouse : inModel ? 'Your estate' : 'One thought away';
+  const inLot = place === 'lot' ? features.query('lotHomeHere', engine) : null;
+  if (homeMeta) homeMeta.textContent = atHome ? 'You are home' : inApartment ? 'Your apartment' : inTreehouse ? HOME_PLACE_TEXT.yourTreehouse : inModel ? 'Your estate' : inLot ? 'Your house' : 'One thought away';
   const unread = unreadMailCount(mailboxState, Date.now());
   // Ours (apartment-shortcut, Austin 2026-11-30; home-places-and-apartment-command): your apartment's floor at its door (features/quarter-feature.js),
   // only while you hold one, from anywhere (at home too).
@@ -32591,21 +32592,24 @@ function renderHomePanel() {
       here: inTreehouse, action: 'treehouse', go: 'Teleport', tip: treehouse?.tip || '',
     });
   }
-  // A model home of yours has its row among the abodes from the first; the one you stand in has one whatever they say.
+  // A model home or extra Quarter lot has its row among the abodes; the one you stand in has one whatever they say.
   if (inModel && !abodes.some((r) => r.here)) {
     places.push({ id: placeName('model', inModel.room), pic: 'model', name: inModel.label, sub: inModel.hall, here: true, action: '', go: '', tip: '' });
+  }
+  if (inLot && !abodes.some((r) => r.here)) {
+    places.push({ id: placeName('lot', inLot.room), pic: 'house', lotRoom: inLot.room, name: inLot.label, sub: inLot.hall || 'Quarter lot', here: true, action: '', go: '', tip: '' });
   }
   // I893: a home of yours goes by your own name for it, its address under that; the pencil beside it gives one.
   places[0].own = { kind: 'house' };
   for (const p of places.slice(1)) {
-    const at = p.id === 'apartment' ? (inApartment && hereApartment) || apartment : p.id === 'treehouse' ? treehouse : p.pic === 'model' ? inModel : null;
-    if (at?.street && at.lot) p.own = { kind: p.pic === 'tower' ? 'apartment' : p.pic, street: at.street, lot: at.lot };
+    const at = p.id === 'apartment' ? (inApartment && hereApartment) || apartment : p.id === 'treehouse' ? treehouse : p.pic === 'model' ? inModel : p.lotRoom ? inLot : null;
+    if (at?.street && at.lot) p.own = { kind: p.pic === 'tower' ? 'apartment' : p.lotRoom ? 'lot' : p.pic, street: at.street, lot: at.lot };
   }
   abodes.forEach((r, i) => {
-    // R99: each apartment's and treehouse's door (Open, Knock, Locked) is its own.
-    const door = r.kind === 'lot' ? '' : placeName(r.kind, r.room);
+    // R99 / #2071: each apartment's, treehouse's, estate's, and extra Quarter lot's door (Open, Knock, Locked) is its own.
+    const door = r.kind === 'lot' && !(Number(r.room) > 0) ? '' : placeName(r.kind, r.room);
     places.push({
-      id: `abode-${i}`, abode: r.id, kind: r.kind, door, tower: r.tower || '', sprite: r.sprite || '',
+      id: `abode-${i}`, abode: r.id, kind: r.kind, door, lotRoom: r.kind === 'lot' && Number(r.room) > 0 ? Number(r.room) : 0, tower: r.tower || '', sprite: r.sprite || '',
       pic: { apartment: 'tower', treehouse: 'treehouse', model: 'model' }[r.kind] || 'house',
       name: r.label, sub: r.sub, here: r.here, action: 'abode', go: 'Teleport', tip: ABODE_TEXT.goTip(r.label), sell: ABODE_TEXT.sellTip(r.label), own: { kind: r.kind, street: r.street, lot: r.lot },
     });
@@ -32672,7 +32676,7 @@ function renderHomePanel() {
   // The row you are in says where you are and holds that place's actions.
   const placeRow = (p, i) => {
     const sub = !p.here ? p.sub : (!p.ownName && HOME_PLACE_TEXT[place]) || [p.sub, HOME_PLACE_TEXT.here].filter(Boolean).join(' · ');
-    const inner = `<span class="home-place-pic" data-home-place-pic="${p.pic}"${p.tower ? ` data-pic-tower="${escapeHtml(p.tower)}"` : ''}${p.sprite ? ` data-pic-sprite="${escapeHtml(p.sprite)}"` : ''}></span>
+    const inner = `<span class="home-place-pic" data-home-place-pic="${p.pic}"${p.tower ? ` data-pic-tower="${escapeHtml(p.tower)}"` : ''}${p.sprite ? ` data-pic-sprite="${escapeHtml(p.sprite)}"` : ''}${p.lotRoom ? ` data-lot-room="${p.lotRoom}"` : ''}></span>
         <span class="home-place-words"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(sub)}</small></span>
         ${p.here ? '' : `<span class="home-place-go">${escapeHtml(p.go)}</span>`}${picker && !p.here ? `<span class="kcap home-place-key" aria-hidden="true">${i + 1}</span>` : ''}`;
     const card = p.here
@@ -32758,7 +32762,12 @@ function renderHomePanel() {
       slot.append(img);
       return;
     }
-    slot.append(slot.dataset.homePlacePic === 'tower' ? towerThumb(slot.dataset.picTower || apartment?.tower, { w: 72, h: 52, restored: features.query('apartmentTowerRestored', slot.dataset.picTower || apartment?.tower) === true }) : houseThumb(shownHouse(homeState.house, homeState.lotHouse, homeState.style), { w: 72, h: 52 }));
+    const extraLotNo = Number(slot.dataset.lotRoom) || 0;
+    const lotHouseLook = extraLotNo > 0 ? features.query('lotRoomHouse', extraLotNo, engine) : null;
+    const shownThumbHouse = lotHouseLook
+      ? shownHouse(lotHouseLook.house || homeState.house, lotHouseLook.lotHouse, lotHouseLook.style || homeState.style)
+      : shownHouse(homeState.house, homeState.lotHouse, homeState.style);
+    slot.append(slot.dataset.homePlacePic === 'tower' ? towerThumb(slot.dataset.picTower || apartment?.tower, { w: 72, h: 52, restored: features.query('apartmentTowerRestored', slot.dataset.picTower || apartment?.tower) === true }) : houseThumb(shownThumbHouse, { w: 72, h: 52 }));
   });
   // With the pictures in: the rows are their full height, so the same scroll is there to go back to.
   if (bodyTop) body.scrollTop = bodyTop;
@@ -33838,9 +33847,10 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false, o
   // Your treehouse (js/treehouse.js, solo test) is a place of its own too, but never a way back: the trip
   // home leaves by its door, the street there its way back (homeState.returnLocation, set going in).
   const fromTreehouse = homePlaceHere() === 'treehouse' && homeState.returnLocation?.tsid;
-  // A model home of yours (own-a-model-home) the same: its front door's street is the way back.
+  // A model home or extra Quarter lot of yours the same: its front door's street is the way back.
   const fromModel = homePlaceHere() === 'model' && homeState.returnLocation?.tsid;
-  if (!fromTreehouse && !fromModel && !fromApartmentShortcut && homeIsInstanced()) return { ok: false, reason: 'already_home' };
+  const fromLot = homePlaceHere() === 'lot' && homeState.returnLocation?.tsid;
+  if (!fromTreehouse && !fromModel && !fromLot && !fromApartmentShortcut && homeIsInstanced()) return { ok: false, reason: 'already_home' };
   const blocked = homeTripBlock();
   if (blocked) {
     toast(blocked.msg);
@@ -33854,6 +33864,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false, o
   if (throughDoor && !engine.inScene() && !homeIsInstanced()) Object.assign(source, streetSpotHere());
   if (fromTreehouse) features.query('leaveTreehouseForHome', engine);
   if (fromModel) features.query('leaveModelForHome', engine);
+  if (fromLot) features.query('leaveLotForHome', engine);
   if (fromApartmentShortcut) features.query('leaveApartmentForHome', engine);
   // Ticket 57: a stay at home a scene left behind (it leads back home) is over once you teleport.
   if (homeState.inHome) homeState.inHome = false;
@@ -33872,7 +33883,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false, o
     fromHub: source.hubName,
     toLabel: homeRoomLabel(homeState.room),
     pol: tripPol || { type: homeState.room === 'interior' ? 'interior' : 'exterior', ...(door ? { door } : {}), ...(throughDoor ? { place: moveKind(source.tsid) } : {}) },
-    toHub: (homeState.room === 'interior' && features.query('modelHomeHere', engine, { going: true })?.hall) || `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
+    toHub: (homeState.room === 'interior' && (features.query('modelHomeHere', engine, { going: true })?.hall || features.query('lotHomeHere', engine, { going: true })?.hall)) || `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
     load: () => renderHomeScene(homeState.room),
   });
   // Your apartment's door (homes-feature): in through it, no trip home and no mailbox there.

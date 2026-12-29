@@ -86,7 +86,7 @@ import { createMinnAccount } from '../minn-account.js?v=ae6da735';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { HOME_KINDS } from '../home-kinds.js?v=c82a73fb';
-import { homeRoomNo, readRoomStreet, readRoomVisit } from '../home-rooms.js?v=6bb87bd6';
+import { homeRoomKey, homeRoomNo, readRoomStreet, readRoomVisit } from '../home-rooms.js?v=6bb87bd6';
 import { stackUnits } from '../whole-stack.js?v=b89722ca';
 import { pileMaxOf } from '../world-items.js?v=a9c6024b';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
@@ -497,13 +497,20 @@ function createSession(engine, client) {
     if (isPublicStreet(s)) return s === scene ? { street: s, key: s, ox: 0, ownHome: false } : null;
     // #2037 (Austin Option A): Group Hall Rooms (HALLCLUB_<job>) share drops for members and Open House visitors.
     if (isHallClubStreet(s)) return s === scene ? { street: s, key: String(engine.dropTsid || scene), ox: 0, ownHome: false } : null;
-    // An apartment, a treehouse or a model home (js/home-rooms.js): that very room, its owner's own scene or a visit's.
+    // An apartment, a treehouse, a model home, or an extra Quarter lot (js/home-rooms.js): that very room, its owner's own scene or a visit's.
     const room = readRoomStreet(s);
     if (room) {
       const visit = readRoomVisit(scene);
-      const own = !visit && scene === HOME_KINDS[room.kind].scene && homeRoomNo(room.kind) === room.room && room.owner === me().id;
+      const own = !visit && (scene === HOME_KINDS[room.kind].scene || scene === homeRoomKey(room.kind, room.room)) && homeRoomNo(room.kind) === room.room && room.owner === me().id;
       if (!own && !(visit && visit.owner === room.owner && visit.kind === room.kind && visit.room === room.room)) return null;
-      return { street: s, key: String(engine.dropTsid || scene), ox: 0, ownHome: own };
+      let ox = 0;
+      if (room.kind === 'lot') {
+        const o = engine.query?.('homeDropOrigin', engine);
+        ox = Number(o?.houseX);
+        if (!Number.isFinite(ox)) return null;
+        ox = Math.round(ox);
+      }
+      return { street: s, key: String(engine.dropTsid || scene), ox, ownHome: own };
     }
     const place = homePlaceOf(s);
     if (!place) return null;

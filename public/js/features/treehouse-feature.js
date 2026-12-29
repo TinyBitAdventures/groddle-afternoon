@@ -534,7 +534,12 @@ function styleLot(engine, l, s, B) {
  */
 function lotLook(engine, street, l) {
   const who = ownerOf(engine, street, l.lot);
-  return lotStyled(l, who === 'mine' ? slice.held?.style : who ? who.treeStyle : '');
+  if (who === 'mine') {
+    const mine = treeAtDoor(engine, l.lot) || (sameHome(slice.held, { street: street.tsid, lot: l.lot }) ? slice.held : null);
+    const style = mine?.treeStyle || mine?.style || owners.get(l.lot)?.treeStyle || '';
+    return lotStyled(l, style);
+  }
+  return lotStyled(l, who ? who.treeStyle : '');
 }
 
 /**
@@ -860,6 +865,7 @@ async function setNameShown(engine, show) {
     }
   }
   slice = { ...slice, held: normalizeTreehouseHeld({ ...slice.held, showName: show }) };
+  treeHoldings = treeHoldings.map((x) => (sameHome(x, slice.held) ? { ...x, showName: show } : x));
   engine.save?.();
   if (multiplayer(engine)) {
     const row = owners.get(slice.held.lot);
@@ -909,6 +915,7 @@ async function setTreeStyle(engine, style) {
   }
   if (!slice.held || slice.held.lot !== h.lot) return false;
   slice = { ...slice, held: normalizeTreehouseHeld({ ...slice.held, treeStyle: want }) };
+  treeHoldings = treeHoldings.map((x) => (sameHome(x, slice.held) ? { ...x, treeStyle: want, style: slice.held.style } : x));
   engine.save?.();
   engine.homeShortcutsChanged?.();
   if (multiplayer(engine)) {
@@ -962,7 +969,8 @@ function enterTreehouse(engine, lot = 0) {
   if (!v) return false;
   const h = useDoor(engine, v.lot);
   engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
-  return engine.query?.('enterTreehouse', { street: h?.street || engine.street?.tsid, x: v.door.x, label: (treehouseQuarterOf(h?.street || engine.street?.tsid) || TREEHOUSE_QUARTER).label, room: h?.room || cleanRoomNo(owners.get(v.lot)?.room) }, engine);
+  const street = h?.street || engine.street?.tsid;
+  return engine.query?.('enterTreehouse', { street, lot: v.lot, x: v.door.x, label: treehouseLotName(v.lot, street), room: h?.room || cleanRoomNo(owners.get(v.lot)?.room) }, engine);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1364,7 +1372,7 @@ export const treehouseFeature = {
    */
   travelGate(tsid, engine, meta = {}) {
     if (!treehouseBlockOf(tsid)) return null;
-    return closedQuarterGate(tsid, worldLocked(engine), { via: meta?.via, own: (t) => Boolean(slice.held && sameStreet(slice.held.street, t)) });
+    return closedQuarterGate(tsid, worldLocked(engine), { via: meta?.via, own: (t) => Boolean((slice.held && sameStreet(slice.held.street, t)) || treeHoldings.some((x) => sameStreet(x.street, t))) });
   },
 
   /**
@@ -1380,7 +1388,7 @@ export const treehouseFeature = {
   treehouseDoorSpot() {
     if (!slice.held?.street) return null;
     const q = treehouseQuarterOf(slice.held.street) || TREEHOUSE_QUARTER;
-    return { street: slice.held.street, x: Math.round(Number(slice.held.x) || 520), label: q.label };
+    return { street: slice.held.street, lot: slice.held.lot, room: slice.held.room || 0, x: Math.round(Number(slice.held.x) || 520), label: treehouseLotName(slice.held.lot, slice.held.street) || q.label };
   },
 
   /** features/gazette-feature.js: ask the realtime server for today's listing (online; it answers treehouse_listing). */

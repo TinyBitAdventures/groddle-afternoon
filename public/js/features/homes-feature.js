@@ -990,13 +990,47 @@ let lastModelAt = null;
 /** It has been on screen since the game loaded (as aptLive). */
 let modelLive = false;
 
-/** Every room of the home: the house's floors, the Tower's, the apartment's and the treehouse's (#960 counts cases across them). */
-function homeRooms() {
-  return [houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : []), ...(treeDecor ? [treeDecor] : []), ...otherRoomDecors(), ...modelDecors()];
+/**
+ * #2071: Your extra Quarter lots (rooms 1..99), each by its number: { decor, cult, house, lotHouse, yardStyle }.
+ * Room 0 stays on the starter house (`houseDecor`, `backCult`, `systems.home.house`). There is no mutable room swap
+ * among extra Quarter lots: `scene.lotRoom` says which one is shown, so two Quarter lots can never bleed into each other.
+ */
+const lotRooms = new Map();
+let lotRoomsKnown = false;
+let lotAt = null;
+let lastLotAt = null;
+let lotLive = false;
+let lotEngine = null;
+
+function normalizeLotAt(at) {
+  if (!at || typeof at !== 'object') return null;
+  const street = typeof at.street === 'string' && /^[A-Z0-9]{1,24}$/.test(at.street) ? at.street : '';
+  const lot = Math.floor(Number(at.lot));
+  const room = cleanRoomNo(at.room);
+  if (!street || !Number.isInteger(lot) || lot <= 0 || lot > 99999 || !isRoomOf('lot', room)) return null;
+  const x = Number.isFinite(Number(at.x)) ? Math.round(Number(at.x)) : null;
+  const y = Number.isFinite(Number(at.y)) ? Math.round(Number(at.y)) : null;
+  return {
+    street,
+    lot,
+    room,
+    label: String(at.label || `${lot}`).trim().slice(0, 120) || String(lot),
+    hall: String(at.hall || '').trim().slice(0, 120),
+    ...(x != null && y != null ? { x, y } : {}),
+  };
 }
 
-// I417: whether a lamp is on in your house, and in a treehouse of yours, for the windows seen from outside.
-setOwnLamps({ house: () => anyLampOn([houseDecor, ...(floors.upper || [])]), tree: (room) => anyLampOn([homeRoomParts('treehouse', room)?.decor]) });
+/** Every room of the home: the house's floors, the Tower's, the apartment's, the treehouse's, model homes, and extra Quarter lots (#960 counts cases across them). */
+function homeRooms() {
+  return [houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : []), ...(treeDecor ? [treeDecor] : []), ...otherRoomDecors(), ...modelDecors(), ...lotDecors()];
+}
+
+// I417: whether a lamp is on in your house, a treehouse, or an extra Quarter lot of yours, for the windows seen from outside.
+setOwnLamps({
+  house: () => anyLampOn([houseDecor, ...(floors.upper || [])]),
+  tree: (room) => anyLampOn([homeRoomParts('treehouse', room)?.decor]),
+  lot: (room) => anyLampOn([lotRooms.get(cleanRoomNo(room))?.decor]),
+});
 
 /**
  * R99 (#1746, #1747, Austin 2026-12-23: "Give every home its own room"): aptDecor, aptCult and bogCult (treeDecor
@@ -1111,9 +1145,88 @@ export function useHomeRoom(kind, n) {
   return next;
 }
 
+/** The furniture of every extra Quarter lot of yours, sharing the house's furniture storage as each room does. */
+function lotDecors() {
+  const out = [...lotRooms.values()].map((r) => r.decor).filter(Boolean);
+  for (const d of out) {
+    d.storage = houseDecor.storage;
+    d.styles = houseDecor.styles ||= {};
+  }
+  return out;
+}
+
+/** The back yards of every extra Quarter lot of yours. */
+const lotCults = () => [...lotRooms.values()].map((r) => r.cult).filter(Boolean);
+
+/** Extra Quarter lot `n` ({ decor, cult, house, lotHouse, yardStyle }), made on demand; null for room 0 or invalid numbers. */
+function lotRoomFor(n) {
+  const room = cleanRoomNo(n);
+  if (!isRoomOf('lot', room)) return null;
+  let row = lotRooms.get(room);
+  if (!row) {
+    row = {
+      decor: normalizeHomeDecorState({ yardDoor: true, starterKit: true }),
+      cult: createBackYardState({}, { room }),
+      house: null,
+      lotHouse: null,
+      yardStyle: null,
+    };
+    lotRooms.set(room, row);
+    lotRoomsKnown = true;
+  }
+  row.decor ||= normalizeHomeDecorState({ yardDoor: true, starterKit: true });
+  row.cult ||= createBackYardState({}, { room });
+  row.cult.homeRoom = room;
+  lotDecors();
+  return row;
+}
+
+/** Every extra Quarter lot as the save keeps it, by number: furniture, radio choice, back yard, exterior house style, and yard style. */
+function lotRoomsSaved() {
+  const out = {};
+  for (const [n, row] of [...lotRooms].sort((a, b) => a[0] - b[0])) {
+    const { storage, styles, houseRadio, yard, house, lotHouse, yardStyle: ys, ...rest } = row.decor || {};
+    out[n] = {
+      ...rest,
+      ...(houseRadioState().owned ? { houseRadio: roomRadioState(row.decor) } : {}),
+      yard: row.cult,
+      ...(row.house ? { house: row.house } : {}),
+      ...(row.lotHouse ? { lotHouse: row.lotHouse } : {}),
+      ...(row.yardStyle ? { yardStyle: row.yardStyle } : {}),
+    };
+  }
+  return out;
+}
+
+/** Restores extra Quarter lots from a save. */
+function restoreLotRooms(slice) {
+  lotRooms.clear();
+  const rows = slice?.lotRooms;
+  lotRoomsKnown = Boolean(rows && typeof rows === 'object');
+  for (const [k, row] of Object.entries(rows && typeof rows === 'object' && !Array.isArray(rows) ? rows : {})) {
+    const room = cleanRoomNo(k);
+    if (!row || typeof row !== 'object' || Array.isArray(row) || !isRoomOf('lot', room)) continue;
+    const { yard, house, lotHouse, yardStyle: ys, ...rest } = row;
+    lotRooms.set(room, {
+      decor: normalizeHomeDecorState({ ...rest, yardDoor: true, starterKit: true }),
+      cult: createBackYardState(yard && typeof yard === 'object' ? yard : {}, { room }),
+      house: house && typeof house === 'object' && typeof house.chassis === 'string' ? houseOf(house) : null,
+      lotHouse: lotHouse && typeof lotHouse === 'object' && typeof lotHouse.sprite === 'string' ? { ...lotHouse } : null,
+      yardStyle: YARD_STYLE_BY_KEY[ys]?.built ? ys : null,
+    });
+  }
+  lotDecors();
+}
+
+function lotAtSaved() {
+  const p = inLotHome() ? lotEngine?.player : null;
+  return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { ...lotAt, x: Math.round(p.x), y: Math.round(p.y) } : lotAt;
+}
+
 /** Room `n` of `kind`, shown or not: { decor, cult, bog }, or null for one never used. */
 function homeRoomParts(kind, n) {
   if (kind === 'model') return modelRooms.get(cleanRoomNo(n)) || null;
+  if (kind === 'lot') return lotRooms.get(cleanRoomNo(n)) || null;
   if (cleanRoomNo(n) !== homeRoomNo(kind)) return otherRooms[kind]?.get(cleanRoomNo(n)) || null;
   return kind === 'apartment' ? { decor: aptDecor, cult: aptCult, bog: bogCult } : { decor: treeDecor, cult: treeCult, bog: null };
 }
@@ -1309,6 +1422,16 @@ function inModelHome() {
   return scene?.room === 'interior' && scene.model === true;
 }
 
+/** #2071: An extra Quarter lot house of yours (room 1..99), shown now. */
+function inLotHome() {
+  return scene?.room === 'interior' && scene.lot === true && Number(scene.lotRoom) > 0;
+}
+
+/** Either your starter house ground floor or an extra Quarter lot house (both have a customizable interior + back yard). */
+function inHouseOrLot() {
+  return inHouse() || inLotHome();
+}
+
 /** A home as big as its art is, its walls and floors the picture's: no Expand, no swatches of its size, no Door to a new floor. Not said of a Tower floor or the house. */
 function builtToSize() {
   return inApartment() || inTreehouse() || inModelHome();
@@ -1350,24 +1473,27 @@ function yardMachinesFor(engine, state = activeCult()) {
   return Array.isArray(rows) ? rows : [];
 }
 
-/** Where Cultivate works: the home street, the house (its back yard), your apartment (its balcony), your treehouse or a model home of yours (its yard, its roof beds). */
+/** Where Cultivate works: the home street, the house (its back yard), an extra Quarter lot house, your apartment (its balcony), your treehouse or a model home of yours (its yard, its roof beds). */
 function inYard() {
-  return scene?.room === 'street' || inHouse() || inApartment() || inTreehouse() || inModelHome();
+  return scene?.room === 'street' || inHouse() || inLotHome() || inApartment() || inTreehouse() || inModelHome();
 }
 
-/** The yard Cultivate works on here: the back yard in the house, the root cellar in Froughtful Villa, the balcony in a tower apartment, else the home street. */
+/** The yard Cultivate works on here: the back yard in the house or extra Quarter lot, the root cellar in Froughtful Villa, the balcony in a tower apartment, else the home street. */
 function activeCult() {
   if (inBogApartment()) return bogCellarCult();
   if (inApartment()) return balconyCult();
   if (inTreehouse()) return treeYardCult();
   if (inModelHome()) return modelRoomFor(scene.modelRoom, scene.layout).cult;
+  if (inLotHome()) return lotRoomFor(scene.lotRoom).cult;
   return inHouse() ? backCult : cult;
 }
 
 function yardTsid(state = activeCult()) {
-  if (isBalcony(state) || isBogCellar(state)) return APARTMENT_TSID;
-  if (isTreeYard(state)) return TREEHOUSE_TSID;
+  // Part 1 isolation fix: always key room 0 explicitly with _0 (placeKey resolves RH_HOME_APT_0 -> RH_HOME_APT) so an unshown room never overwrites the swapped-in room.
+  if (isBalcony(state) || isBogCellar(state)) return Number(state?.homeRoom) > 0 ? homeRoomKey('apartment', state.homeRoom) : `${APARTMENT_TSID}_0`;
+  if (isTreeYard(state)) return Number(state?.homeRoom) > 0 ? homeRoomKey('treehouse', state.homeRoom) : `${TREEHOUSE_TSID}_0`;
   if (isModelYard(state)) return homeRoomKey('model', state.homeRoom);
+  if (isBackYard(state) && Number(state?.homeRoom) > 0) return homeRoomKey('lot', state.homeRoom);
   return isBackYard(state) ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
 }
 
@@ -1398,8 +1524,9 @@ function yardGroundY(state = activeCult()) {
 }
 
 /** The house's left end in interior world x: the back yard's width (home_get_yard_size). */
-function houseX0() {
-  return homeStreetLayout(backCult).houseX;
+function houseX0(yardState = null) {
+  const st = yardState || (inLotHome() ? lotRoomFor(scene.lotRoom).cult : backCult);
+  return homeStreetLayout(st).houseX;
 }
 
 /** Where the room starts in this scene's world x (0 on Tower floors and the street). */
@@ -1447,9 +1574,9 @@ function furnitureYard() {
     const topY = Number.isFinite(spec?.cellarTopY) ? spec.cellarTopY : C.topY;
     return yardSpan({ left: C.left, right: C.right, y: C.floorY - y0, splitX: -1000, splitY: topY - y0, spans: yardCultSpans(bogCellarCult()) }, roomX0());
   }
-  if (inHouse() && roomX0() > 0) {
+  if (inHouseOrLot() && roomX0() > 0) {
     const ground = { left: 0, right: roomX0() - YARD_DROP_EDGE, y: BACK_YARD_GROUND_Y };
-    return yardSpan({ ...ground, spans: [...yardCultSpans(backCult), ...yardThingSpans(ground)] }, roomX0());
+    return yardSpan({ ...ground, spans: [...yardCultSpans(activeCult()), ...yardThingSpans(ground)] }, roomX0());
   }
   return null;
 }
@@ -2467,7 +2594,8 @@ export function shotGroundStacks(stacks, { decor = null, room = null, x0 = 0, dx
  */
 function interiorBackground(engine, opts = {}) {
   const { PIXI } = engine;
-  const x0 = opts.yard ? houseX0() : 0;
+  const yardCult = opts.yardCult || (inLotHome() ? lotRoomFor(scene.lotRoom).cult : backCult);
+  const x0 = opts.yard ? houseX0(yardCult) : 0;
   const width = x0 + interiorWidth(decor);
   const root = new PIXI.Container();
   const house = new PIXI.Container();
@@ -2481,8 +2609,9 @@ function interiorBackground(engine, opts = {}) {
     root.sortableChildren = true;
     house.zIndex = 0;
     // YARDBUSH: the front fringe steps aside from the back yard's cultivations as the street's does.
-    const moveNear = fringeMover(cultivationSpans(backCult, cultivationArtHalf), { minX: 0, maxX: x0, blocked: (x) => x > x0 - 90 });
-    land = drawLandscape(engine, root, yardLook(shownYardStyle(engine)), `yard:${shownYardStyle(engine)}`, {
+    const moveNear = fringeMover(cultivationSpans(yardCult, cultivationArtHalf), { minX: 0, maxX: x0, blocked: (x) => x > x0 - 90 });
+    const yStyle = opts.yardStyle || shownYardStyle(engine);
+    land = drawLandscape(engine, root, yardLook(yStyle), `yard:${yStyle}`, {
       width,
       groundY: BACK_YARD_GROUND_Y,
       lift: YARD_LIFT,
@@ -3544,7 +3673,8 @@ function currentStreetStyle(engine) {
 
 /** G263: the yard style: the one you chose, else the purchase look's (magic_rock.js 594-605). */
 function currentYardStyle(engine) {
-  return yardStyleFor(yardStyle, engine?.homeContext?.().style || 'meadow');
+  const active = inLotHome() ? lotRoomFor(scene.lotRoom)?.yardStyle : yardStyle;
+  return yardStyleFor(active, engine?.homeContext?.().style || 'meadow');
 }
 
 function hash01(seed) {
@@ -4702,53 +4832,93 @@ export function openHouseCustomize(engine, { away = null } = {}) {
   }
   if (mode) setMode(engine, null);
   if (housePickerOpen()) closeHousePicker();
+  const lotRoomNo = cleanRoomNo(away?.lotRoom);
+  const isExtraLot = isRoomOf('lot', lotRoomNo);
   const changed = () => houseAway?.onChange?.();
   // Lane roofkeep: the stacks lie against the house as it stands before the window opens.
-  layHomeStacks(engine);
-  const was = ownHouse(engine);
+  if (!isExtraLot) layHomeStacks(engine);
+  const readHouse = () => {
+    if (!isExtraLot) return ownHouse(engine);
+    const row = lotRoomFor(lotRoomNo);
+    const ctx = engine.homeContext?.() || {};
+    return houseOf(row?.house || ctx.style || 'meadow');
+  };
+  const was = readHouse();
+  let extraDraft = isExtraLot ? was : null;
   const ok = openHousePicker({
-    getHouse: () => ownHouse(engine),
+    getHouse: () => (isExtraLot ? extraDraft : ownHouse(engine)),
     apply: (next, what) => {
+      if (isExtraLot) {
+        const ctx = engine.homeContext?.() || {};
+        extraDraft = houseOf(next || ctx.style || 'meadow');
+        const row = lotRoomFor(lotRoomNo);
+        if (row) row.house = extraDraft;
+        houseTries += 1;
+        engine.setData?.('homeHouseTries', String(houseTries));
+        refreshHousePicker();
+        changed();
+        return { ok: true, house: extraDraft };
+      }
       const result = applyHouse(engine, next, what);
       if (result?.ok) changed();
       return result;
     },
-    changed: () => !sameHouse(ownHouse(engine), was),
+    changed: () => !sameHouse(isExtraLot ? extraDraft : ownHouse(engine), was),
     // Austin 2026-12-04: your Quarter lot's own house as a style (quarter-feature quarterHouseCard), only while
     // you hold the lot. Austin 2026-12-05: whichever you pick shows on your home street and on your lot alike.
-    lotCard: () => engine.query?.('quarterHouseCard', engine) || null,
-    setLotHouse: (show) => Promise.resolve(engine.query?.('quarterHouseShown', show, engine)).then(() => {
-      publishHouse(engine);
-      lookAtHouse(engine);
+    lotCard: () => engine.query?.('quarterHouseCard', engine, isExtraLot ? { street: away.street, lot: away.lot, room: lotRoomNo } : undefined) || null,
+    setLotHouse: (show) => Promise.resolve(engine.query?.('quarterHouseShown', show, engine, isExtraLot ? { street: away.street, lot: away.lot, room: lotRoomNo } : undefined)).then(() => {
+      if (!isExtraLot) {
+        publishHouse(engine);
+        lookAtHouse(engine);
+        homePictureStale(engine, 'house');
+      }
       refreshHousePicker();
-      homePictureStale(engine, 'house');
       changed();
     }),
     // Tier 5 Architect of Ur: select Quarter / POL house exteriors without needing a Quarter lot.
     labLotCards: () => {
       if (!labQuarterHouseAllowed(testerLabUnlockedTier(engine))) return [];
-      const cur = engine.homeContext?.()?.lotHouse;
+      const cur = isExtraLot ? lotRoomFor(lotRoomNo)?.lotHouse : engine.homeContext?.()?.lotHouse;
       const curSprite = cur?.lab === true ? cur.sprite : '';
       return labQuarterHouseChoices().map((c) => ({ ...c, on: curSprite === c.sprite }));
     },
     setLabLotHouse: (sprite) => {
       if (sprite && !labQuarterHouseAllowed(testerLabUnlockedTier(engine))) return false;
-      engine.setHomeLotHouse?.(sprite ? { lab: true, sprite } : null);
-      publishHouse(engine);
-      lookAtHouse(engine);
+      if (isExtraLot) {
+        const row = lotRoomFor(lotRoomNo);
+        if (row) row.lotHouse = sprite ? { lab: true, sprite, picked: true } : null;
+        engine.save?.();
+      } else {
+        engine.setHomeLotHouse?.(sprite ? { lab: true, sprite } : null);
+        publishHouse(engine);
+        lookAtHouse(engine);
+        homePictureStale(engine, 'house');
+      }
       refreshHousePicker();
-      homePictureStale(engine, 'house');
       changed();
       return true;
     },
     onClose: ({ discard = false } = {}) => {
-      const away = houseAway;
-      endHouseTry(engine, was, { keep: !discard });
-      if (discard) away?.onChange?.();
+      const awayNow = houseAway;
+      if (isExtraLot) {
+        const row = lotRoomFor(lotRoomNo);
+        if (row) {
+          if (discard) row.house = was;
+          else if (!sameHouse(extraDraft, was)) {
+            row.house = extraDraft;
+            engine.save?.();
+          }
+        }
+        if (discard) awayNow?.onChange?.();
+      } else {
+        endHouseTry(engine, was, { keep: !discard });
+        if (discard) awayNow?.onChange?.();
+      }
       releaseHouseLook();
       houseAway = null;
       engine.setData?.('homeHousePicker', '0');
-      if (!away) stageAgain();
+      if (!awayNow) stageAgain();
     },
     // G1178 (#625): on a phone the window docks (a sheet at the bottom upright, a column at the
     // left sideways) and the street zooms out to fit the house in the room left, as ChassisManager
@@ -6830,7 +7000,7 @@ function shownYardStyle(engine) {
 
 /** Change Style here: the yard's inside the house, the street's outside. */
 function styleRoom() {
-  return inHouse() ? 'yard' : 'street';
+  return inHouseOrLot() ? 'yard' : 'street';
 }
 
 function currentStyleHere(engine) {
@@ -6950,7 +7120,7 @@ function ensureStylesUi(engine) {
 
 function openStyleDialog(engine) {
   const ctx = engine.homeContext?.() || {};
-  if (!ctx.inHome || (scene?.room !== 'street' && !inHouse()) || scene.construction) {
+  if (!ctx.inHome || (scene?.room !== 'street' && !inHouseOrLot()) || scene.construction) {
     engine.toast(STYLE_TEXT.notAtHome, 2200);
     return false;
   }
@@ -7012,13 +7182,14 @@ function confirmStyle(engine, key) {
 function applyYardStyle(engine, key) {
   const ctx = engine.homeContext?.() || {};
   const state = { yardStyle: currentYardStyle(engine), ownedYardStyles };
-  const result = switchYardStyle(state, engine.pc, key, { atHome: Boolean(ctx.inHome && inHouse()) });
+  const result = switchYardStyle(state, engine.pc, key, { atHome: Boolean(ctx.inHome && inHouseOrLot()) });
   if (!result.ok) {
     engine.toast(result.msg, 2400);
     renderStyleDialog(engine);
     return result;
   }
-  yardStyle = key;
+  if (inLotHome()) lotRoomFor(scene.lotRoom).yardStyle = key;
+  else yardStyle = key;
   ownedYardStyles = result.ownedYardStyles;
   yardPreview = null;
   if (ui?.styles) ui.styles.hidden = true;
@@ -7167,8 +7338,8 @@ function renderModes(engine) {
     ...(scene.room === 'interior'
       ? [
         el('button', { type: 'button', id: 'homes-decorate-btn', text: 'Decorate', onclick: () => { tab = decorateButtonTab(inApartment(), tab); setMode(engine, 'decorate'); } }),
-        // The house's back yard: cultivate it and change its style from inside (not on Tower floors).
-        ...(inHouse() ? yardButtons : []),
+        // The house's back yard (and any extra Quarter lot's back yard): cultivate it and change its style from inside (not on Tower floors).
+        ...(inHouseOrLot() ? yardButtons : []),
         // Your apartment: Cultivate its balcony's bed, and Change Style its room (Austin 2026-12-01, #854):
         // Decorate on the Walls tab, the house's swatches and its own (js/apartment-style.js).
         // #1572 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 7): a Bog apartment's opens on
@@ -12475,7 +12646,7 @@ function packDropTarget(engine, e, what = packDrag || placeDrag) {
   // Over the back yard that is the yard's ground (home-machines.js machineGroundY).
   // A model home: on the floor of the room under the pointer (home-machines-feature refuses it there today, as in an apartment).
   if (what?.machine && inModelHome()) return { x: p.x, y: roomFloorY(decor, p.x, p.y), on: null };
-  if (what?.machine && inHouse() && p.x < 0) return { x: p.x, y: BACK_YARD_GROUND_Y, on: null };
+  if (what?.machine && inHouseOrLot() && p.x < 0) return { x: p.x, y: BACK_YARD_GROUND_Y, on: null };
   if (what?.machine) return { x: p.x, y: INTERIOR.floorY, on: null };
   // A thing that stands itself up at the pointer's x (standsItself) is drawn on the ground it will stand on.
   if (what?.stands) return { x: p.x, y: standsAtY(engine, what.classTsid, p.x + roomX0()), on: null };
@@ -12497,7 +12668,7 @@ function standsItself(engine, cls) {
 
 /** The ground such a thing stands on at world `x`, as its own feature reads it. */
 function standsAtY(engine, cls, x) {
-  if (cls === CRAFTYBOT.CLASS) return inHouse() && x < roomX0() ? BACK_YARD_GROUND_Y : engine.groundY;
+  if (cls === CRAFTYBOT.CLASS) return inHouseOrLot() && x < roomX0() ? BACK_YARD_GROUND_Y : engine.groundY;
   const y = engine.player?.y ?? engine.groundY;
   return nearestSurfaceY(engine.platforms, x, y) ?? y;
 }
@@ -12519,7 +12690,7 @@ function landsHow(engine, st) {
 function stackSpotAt(p, { classTsid = '', band = '' } = {}) {
   const floorBands = mode === 'decorate' && isFloorDepthBag(classTsid);
   const bogStyle = inBogApartment() ? (scene?.bogStyle || activeBogStyleNow()) : null;
-  const spot = (inHouse() ? yardDropSpot(p.x, roomX0()) : null) ||
+  const spot = (inHouseOrLot() ? yardDropSpot(p.x, roomX0()) : null) ||
     (inTreehouse() ? treehouseYardDropSpot(p) || treehouseStoreSpot(p) : null) ||
     (bogStyle ? bogCellarDropSpot(p, bogStyle) : null) ||
     (inApartment() && !bogStyle ? apartmentBalconyDropSpot(p) : null) ||
@@ -13093,7 +13264,7 @@ function stackFloorY(row) {
 /** #1413 (I333): whether a selected stack sits on the indoor floor and may toggle Back/Walk depth. */
 function canStackDepth(row) {
   if (!row || row.on != null || row.builtInShelf || row.attic) return false;
-  if (inHouse() && Number(row.x) < roomX0()) return false;
+  if (inHouseOrLot() && Number(row.x) < roomX0()) return false;
   if (inTreehouse()) {
     const Y = treehouseYard();
     const midY = Math.round((INTERIOR.floorY + Y.floorY) / 2);
@@ -14837,7 +15008,7 @@ function tickDecorPan(engine, range, dtMs) {
 
 /** A Cultivate tray tile being dragged in the house or treehouse (over its yard). */
 function yardTrayDrag() {
-  return mode === 'cultivate' && (inHouse() || inTreehouse()) && drag?.source === 'tray' && placing?.kind === 'cultivation';
+  return mode === 'cultivate' && (inHouseOrLot() || inTreehouse()) && drag?.source === 'tray' && placing?.kind === 'cultivation';
 }
 
 /** The back yard's ground, a little under it: what Decoration Mode keeps over its tray while the yard is in view. */
@@ -14848,7 +15019,7 @@ export const YARD_FLOOR_FRONT = BACK_YARD_GROUND_Y + 12;
  * (60 px under the floor) while any of the yard is in view, so its stacks can be pressed (review 2026-11-27).
  */
 function decorFloorFront(engine) {
-  if (!inHouse() || !(roomX0() > 0)) return INTERIOR.floorFront;
+  if (!inHouseOrLot() || !(roomX0() > 0)) return INTERIOR.floorFront;
   const w = engine?.camera?.w || 960;
   const left = (decorCamX ?? engine?.player?.x ?? 0) - w / 2;
   return left < roomX0() ? Math.max(INTERIOR.floorFront, YARD_FLOOR_FRONT) : INTERIOR.floorFront;
@@ -14916,7 +15087,7 @@ function panSpan() {
   const span = roomSpan();
   // #1189 / #1333: a piece that may stand outdoors, carried in a room with a yard, reaches the yard too (outside Decorate as well).
   const fire = placing?.kind === 'furniture' && goesOutdoors(placing.classTsid, placing.upgradeId) && Boolean(furnitureYard());
-  const yard = inHouse() && roomX0() > 0 && (mode === 'decorate' || yardTrayDrag() || Boolean(placeDrag) || fire || upgradePickerOpen());
+  const yard = inHouseOrLot() && roomX0() > 0 && (mode === 'decorate' || yardTrayDrag() || Boolean(placeDrag) || fire || upgradePickerOpen());
   if (yard) return { left: 0, right: span.right };
   // #1333: your treehouse's full yard (both hanging and Ground treehouses) is reachable when decorating, cultivating,
   // dragging a stack, carrying an outdoor piece, or styling a piece in the yard.
@@ -15188,9 +15359,11 @@ function wearItem(engine, id, n = 1, st = activeCult()) {
 export function wearHomeCultivation(engine, itemId, n = 1, yard = 'street') {
   let st = null;
   if (yard === 'back' || yard === 'yard') st = backCult;
-  else if (yard === 'tree' || yard === 'treehouse') st = treeCult;
-  else if (yard === 'bog_cellar' || yard === 'apartment') st = bogCult;
-  else if (yard === 'street') st = cult;
+  else if (yard === 'tree' || yard === 'treehouse') st = homeRoomParts('treehouse', 0)?.cult || null;
+  else if (yard === 'bog_cellar' || yard === 'apartment') {
+    const p = homeRoomParts('apartment', 0);
+    st = p?.bog || p?.cult || null;
+  } else if (yard === 'street') st = cult;
   else if (typeof yard === 'string' && yard.includes(':')) {
     const [kind, roomStr] = yard.split(':', 2);
     const parts = homeRoomParts(kind, Number(roomStr) || 0);
@@ -15898,13 +16071,18 @@ export function visitorHomeState(view = {}, opts = {}) {
     treePlots: visitorPlots(slice.treehouse?.plots),
     // The owner's model home the visit is at (js/neighbours-mp.js homeAnswerAt: homes.model), as its own room: its address names the layout.
     ...visitorModelRoom(slice.model, view, opts),
+    // #2071: an extra Quarter lot house the visit is at (homes.lot from homeAnswerAt): its own room + back yard + yard style.
+    lot: slice.lot && typeof slice.lot === 'object' ? normalizeHomeDecorState({ ...slice.lot, yardDoor: true }) : null,
+    lotYard: slice.lot && typeof slice.lot === 'object' ? createBackYardState(slice.lot.yard && typeof slice.lot.yard === 'object' ? slice.lot.yard : {}, { room: opts?.lotRoom || 1 }) : null,
+    lotYardStyle: slice.lot && YARD_STYLE_BY_KEY[slice.lot.yardStyle]?.built ? slice.lot.yardStyle : null,
+    lotLive: slice.lot?.yardLive === true,
     cult: normalizeCultivationState(slice.cult || {}),
     backCult: createBackYardState(slice.backYard || {}),
     streetStyle: STREET_STYLE_BY_KEY[slice.streetStyle]?.built ? slice.streetStyle : null,
     yardStyle: YARD_STYLE_BY_KEY[slice.yardStyle]?.built ? slice.yardStyle : null,
   };
   // #897: a Snap Frame here shows its owner's Snap (the site checks it is theirs and still public).
-  stampFrameOwner([v.decor, ...(v.floors?.upper || []), v.apartment, v.treehouse, ...(v.model ? [v.model] : []), ...v.towerDecor], view?.owner?.id);
+  stampFrameOwner([v.decor, ...(v.floors?.upper || []), v.apartment, v.treehouse, ...(v.model ? [v.model] : []), ...(v.lot ? [v.lot] : []), ...v.towerDecor], view?.owner?.id);
   return v;
 }
 
@@ -16439,6 +16617,54 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           // #1009: the top floor's roof hatch, when the owner's flat top is out of a jump's reach.
           const hatch = drawTowerHatch(eng, { tower: v.tower, floor, construction, width, groundY: GROUND_Y, ceiling: floorDecorNow?.ceiling || '' });
           return { elevator, exit, workbench, hatch, gardens: [], pieces, roomX: 0 };
+        },
+      };
+    });
+  }
+  if (room === 'lot') {
+    // #2071: The owner's extra Quarter lot house (room >= 1): its own house interior + back yard, front door back to its Quarter block.
+    const lotDecor = v.lot || normalizeHomeDecorState({ yardDoor: true });
+    const lotYard = v.lotYard || createBackYardState({}, { room: opts?.lotRoom || 1 });
+    const lotYStyle = v.lotYardStyle || v.yardStyle;
+    return withOwnersHome({ ...v, decor: lotDecor, backCult: lotYard, yardStyle: lotYStyle, floors: createFloorsState({}, lotDecor) }, () => {
+      const background = interiorBackground(shim, { yard: true, yardCult: lotYard, yardStyle: yardStyleFor(lotYStyle, v.style), upstairs: 'visit', owner: v.owner || 0 });
+      const x0 = background.houseX;
+      const roomW = interiorWidth(lotDecor);
+      const width = x0 + roomW;
+      const doorX = x0 + interiorDoorX();
+      const furniture = renderOrder(lotDecor).map((item) => ({ ...item }));
+      return {
+        width,
+        height: background.worldH,
+        groundY: GROUND_Y,
+        background,
+        platforms: background.platformsScreen,
+        spawnX: doorX - 80,
+        doorX,
+        floor: 0,
+        holes: [],
+        populate(eng) {
+          const { PIXI } = eng;
+          const layers = addFurnitureLayers(eng, x0);
+          setBandSlots(layers, furniture);
+          const pieces = [];
+          furniture.forEach((item, i) => {
+            const box = furnitureView(PIXI, item);
+            box.zIndex = i;
+            furnitureHolder(layers, item).addChild(box);
+            pieces.push({ item, box });
+          });
+          const spec = background.room?.door || { piece: 'door_asset_entry_basic', x: interiorDoorX(), y: GROUND_Y + 18, w: 75, h: 236 };
+          const exit = new PIXI.Sprite(textureFromUrl(pieceUrl(spec.piece, wantsHiresPieces(eng))));
+          anchorBottomCentre(exit, 'deco');
+          exit.width = spec.w;
+          exit.height = spec.h;
+          exit.x = x0 + spec.x;
+          exit.y = spec.y;
+          exit.zIndex = 8;
+          eng.entityLayer.addChild(exit);
+          const gardens = drawVisitorYard(eng, lotYard, BACK_YARD_GROUND_Y, homeStreetLayout(lotYard).houseX, { live: v.lotLive === true || view.insideLot === true, drawn: opts.drawn });
+          return { exit, gardens, pieces, roomX: x0 };
         },
       };
     });
@@ -17702,13 +17928,22 @@ function clearHusbandrySlot(engine, tsid) {
 
 export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = wholeStacks, keep = null, room = 0, street = '' } = {}) {
   const out = { pieces: 0, items: 0, plantings: 0 };
-  // R99: the room of the apartment being given up, whichever was shown last.
-  if (cleanRoomNo(room) !== homeRoomNo('apartment')) {
+  // R99 + Part 1 isolation fix: remember the active room so dryRun or a refusal never mutates the shown room or clears aptAt.
+  const prevRoom = homeRoomNo('apartment');
+  const prevAptAt = aptAt;
+  const prevLastAptAt = lastAptAt;
+  const switched = cleanRoomNo(room) !== prevRoom;
+  if (switched) {
     if (inApartment()) return { ...out, ok: false, refused: true, short: [], msg: APARTMENT_ROOM_TEXT.packRefused };
     useHomeRoom('apartment', room);
-    aptAt = null;
-    lastAptAt = null;
   }
+  const restoreSwitched = () => {
+    if (switched) {
+      useHomeRoom('apartment', prevRoom);
+      aptAt = prevAptAt;
+      lastAptAt = prevLastAptAt;
+    }
+  };
   // Its balcony and its root cellar: one number may have had both (a tower's apartment sold, a Bottletree's bought).
   const cults = [aptCult, bogCult].filter(Boolean);
   // #873 guard: the whole give-up is tried first on a copy of the place (homePacking). Anything missing or extra and
@@ -17717,11 +17952,15 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
   const pack = homePacking(engine, { key, decor: aptDecor ? apartmentDecor() : null, cults, copy, where });
   out.plantings = pack.plantings;
   if (pack.short.length) {
+    restoreSwitched();
     engine.setData?.('homeApartmentGiveBack', `refused:${shortWords(pack.short)}`);
     return { ...out, ok: false, refused: true, short: pack.short, msg: APARTMENT_ROOM_TEXT.packRefused };
   }
   const { stacks, rows } = pack;
-  if (dryRun) return { ...out, ok: true, pieces: pack.pieces, items: stacks.length };
+  if (dryRun) {
+    restoreSwitched();
+    return { ...out, ok: true, pieces: pack.pieces, items: stacks.length };
+  }
   // #1123 part 2: how it was set out, before anything moves (a rebuy within a game day puts it back).
   if (keep) keepBuyback(engine, 'apartment', keep, aptDecor ? apartmentDecor() : null);
   // It all fits: now for real, the same steps on the place itself.
@@ -17739,8 +17978,14 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
   clearHomeFloor(engine, key, rows);
   out.items = stacks.length;
   if (stacks.length) engine.query?.('movingBoxPack', { where, stacks }, engine);
-  aptAt = null;
-  lastAptAt = null;
+  if (switched) {
+    useHomeRoom('apartment', prevRoom);
+    aptAt = cleanRoomNo(prevAptAt?.room) === cleanRoomNo(room) ? null : prevAptAt;
+    lastAptAt = cleanRoomNo(prevLastAptAt?.room) === cleanRoomNo(room) ? null : prevLastAptAt;
+  } else {
+    aptAt = null;
+    lastAptAt = null;
+  }
   engine.setData?.('homeApartmentGiveBack', `${out.pieces}:${out.items}`);
   if (out.pieces || out.items || out.plantings) engine.save?.();
   return { ...out, ok: true };
@@ -17824,9 +18069,10 @@ function liftApartmentDecor(state, copy = wholeStacks) {
 export async function enterApartment(engine, at) {
   const spot = normalizeApartmentAt(at);
   if (!spot || typeof engine?.homeTravel !== 'function') return false;
-  const was = aptAt;
+  const was = { aptAt, lastAptAt, room: homeRoomNo('apartment'), lotAt };
   aptAt = spot;
   lastAptAt = spot;
+  lotAt = null;
   useHomeRoom('apartment', spot.room);
   let res = null;
   try {
@@ -17835,7 +18081,12 @@ export async function enterApartment(engine, at) {
     console.warn('[homes] apartment', err?.message || err);
   }
   const ok = res === true || res?.ok === true;
-  if (!ok) aptAt = was;
+  if (!ok) {
+    aptAt = was.aptAt;
+    lastAptAt = was.lastAptAt;
+    lotAt = was.lotAt;
+    useHomeRoom('apartment', was.room);
+  }
   engine.setData?.('homeApartmentLast', ok ? `in:${spot.lot}` : `refused:${res?.reason || 'no'}`);
   return ok;
 }
@@ -18566,11 +18817,12 @@ export async function enterModelHome(engine, at) {
     engine.setData?.('homeModelLast', 'refused:file');
     return false;
   }
-  const was = { modelAt, aptAt, treeAt };
+  const was = { modelAt, aptAt, treeAt, lotAt };
   modelAt = spot;
   lastModelAt = spot;
   aptAt = null;
   treeAt = null;
+  lotAt = null;
   let res = null;
   try {
     res = await engine.homeTravel('teleport-inside', { door: spot.label, throughDoor: true });
@@ -18578,7 +18830,7 @@ export async function enterModelHome(engine, at) {
     console.warn('[homes] model home', err?.message || err);
   }
   const ok = res === true || res?.ok === true;
-  if (!ok) ({ modelAt, aptAt, treeAt } = was);
+  if (!ok) ({ modelAt, aptAt, treeAt, lotAt } = was);
   engine.setData?.('homeModelLast', ok ? `in:${spot.room}` : `refused:${res?.reason || 'no'}`);
   return ok;
 }
@@ -18664,6 +18916,130 @@ export function modelGiveBack(engine, { room = 0, where = '', dryRun = false, co
 }
 
 /**
+ * #2071: Your extra Quarter lot house (room 1..99): its own customizable house interior + back yard,
+ * with its front door leading back out to that Quarter block.
+ */
+function ownLotScene(engine) {
+  const at = lotAt;
+  const row = lotRoomFor(at.room);
+  setHomeRoomNo('lot', at.room);
+  decor = row.decor;
+  lotEngine = engine;
+  const yardCult = row.cult;
+  const yStyle = yardStyleFor(yardPreview || row.yardStyle, engine?.homeContext?.().style || 'meadow');
+  const background = interiorBackground(engine, { yard: true, yardCult, yardStyle: yStyle, upstairs: 'none' });
+  const x0 = background.houseX;
+  const roomW = interiorWidth(decor);
+  const width = x0 + roomW;
+  const tsid = homeRoomKey('lot', at.room);
+  return {
+    tsid,
+    width,
+    groundY: GROUND_Y,
+    background,
+    spawnFor(opts = {}) {
+      if (opts.arrive === 'exact' && Number.isFinite(opts.spawnX)) {
+        return Math.max(60, Math.min(width - 80, opts.spawnX + (opts.shift || 0)));
+      }
+      if (opts.arrive !== 'door' && Number.isFinite(at.x)) return Math.max(60, Math.min(width - 80, at.x));
+      return x0 + interiorDoorX() - 80;
+    },
+    spawnTargets() {
+      scene = { room: 'interior', place: 'lot', lot: true, lotRoom: at.room, background, furnitureLayer: null, furnitureFrontLayer: null, ghost: null, markers: null };
+      lastWallX = null;
+      lotLive = true;
+      const { PIXI } = engine;
+      const spec = background.room?.door || { piece: 'door_asset_entry_basic', x: interiorDoorX(), y: GROUND_Y + 18, w: 75, h: 236 };
+      const door = new PIXI.Sprite(textureFromUrl(pieceUrl(spec.piece, wantsHiresPieces(engine))));
+      anchorBottomCentre(door, 'deco');
+      door.width = spec.w;
+      door.height = spec.h;
+      door.x = x0 + spec.x;
+      door.y = spec.y;
+      door.zIndex = 8;
+      engine.entityLayer.addChild(door);
+      const target = engine.register({
+        classId: 'lot_home_door',
+        featureId: HOMES_FEATURE_ID,
+        label: 'Front Door',
+        subtitle: at.hall ? `Back out to ${at.hall}` : `Back out to ${at.label}`,
+        sprite: door,
+        state: { room: 'lot', lotRoom: at.room },
+      });
+      rockTarget = null;
+      yardEngine = engine;
+      return { door: target };
+    },
+    enter() {
+      const layers = addFurnitureLayers(engine, x0);
+      scene.furnitureLayer = layers.back;
+      scene.furnitureFrontLayer = layers.front;
+      renderFurniture(engine);
+      spawnCultivations(engine, yardCult);
+      afterEnter(engine);
+    },
+  };
+}
+
+/** #2071: Enter an extra Quarter lot house (room 1..99) through its door on the Quarter block. */
+export async function enterLotHome(engine, at) {
+  const { x, y, ...spot } = normalizeLotAt(at) || {};
+  if (!spot.street || typeof engine?.homeTravel !== 'function') return false;
+  const was = { lotAt, lastLotAt, aptAt, treeAt, modelAt };
+  lotAt = spot;
+  lastLotAt = spot;
+  aptAt = null;
+  treeAt = null;
+  modelAt = null;
+  let res = null;
+  try {
+    res = await engine.homeTravel('teleport-inside', { door: spot.label, throughDoor: true });
+  } catch (err) {
+    console.warn('[homes] extra lot', err?.message || err);
+  }
+  const ok = res === true || res?.ok === true;
+  if (!ok) ({ lotAt, lastLotAt, aptAt, treeAt, modelAt } = was);
+  engine.setData?.('homeLotLast', ok ? `in:${spot.room}` : `refused:${res?.reason || 'no'}`);
+  return ok;
+}
+
+/** #2071: Pack up and clear an extra Quarter lot house (room 1..99) on sell-back; never touches room 0 (starter house). */
+export function lotGiveBack(engine, { room = 0, where = '', dryRun = false, copy = wholeStacks, keep = null } = {}) {
+  const out = { pieces: 0, items: 0, plantings: 0 };
+  const n = cleanRoomNo(room);
+  const key = homeRoomKey('lot', n);
+  if (!key) return { ...out, ok: false, refused: true, short: [], msg: 'Could not pack up this house right now.' };
+  if (inLotHome() && scene.lotRoom === n) return { ...out, ok: false, refused: true, short: [], msg: 'Step outside before selling this house.' };
+  lotDecors();
+  const row = lotRooms.get(n) || null;
+  const label = where || 'your Quarter lot';
+  const pack = homePacking(engine, { key, decor: row?.decor || null, cults: [row?.cult], copy, where: label });
+  out.plantings = pack.plantings;
+  if (pack.short.length) {
+    engine.setData?.('homeLotGiveBack', `refused:${n}:${shortWords(pack.short)}`);
+    return { ...out, ok: false, refused: true, short: pack.short, msg: 'Could not pack everything up safely. Nothing was moved.' };
+  }
+  const { stacks, rows } = pack;
+  if (dryRun) return { ...out, ok: true, pieces: pack.pieces, items: stacks.length };
+  if (keep) keepBuyback(engine, 'lot', keep, row?.decor || null);
+  if (row?.cult) for (const item of row.cult.items) if (item.depleted) projectApi.unregister?.(restoreJobId(item, row.cult), { dropRow: true });
+  if (row?.decor) out.pieces = liftApartmentDecor(row.decor, copy).pieces;
+  out.items = stacks.length;
+  clearHomePatches(engine, key);
+  clearHomeFloor(engine, key, rows);
+  clearHusbandrySlot(engine, key);
+  clearHomeVisits(engine, key);
+  engine.forgetHomeRoom?.(key);
+  if (stacks.length) engine.query?.('movingBoxPack', { where: label, stacks }, engine);
+  lotRooms.delete(n);
+  if (lotAt?.room === n) lotAt = null;
+  if (lastLotAt?.room === n) lastLotAt = null;
+  engine.setData?.('homeLotGiveBack', `${n}:${out.pieces}:${out.items}`);
+  engine.save?.();
+  return { ...out, ok: true };
+}
+
+/**
  * E7 (ours): online the site settles a sale first and the page packs after. If the page closed in between (or the home was
  * sold on another device), what was in it waits in the save under a number no longer held, out of reach. As soon as it is
  * known which homes you hold (features/quarter-feature.js homeRoomsHeld: null in solo, until the site says, and while a
@@ -18673,10 +19049,11 @@ export function modelGiveBack(engine, { room = 0, where = '', dryRun = false, co
 const leftRefused = new Set();
 let leftAt = 0;
 function packLeftRooms(engine) {
-  if (modelPreviewed || showroomActive || aptAt || treeAt || modelAt || scene?.room === 'interior') return 0;
+  if (modelPreviewed || showroomActive || aptAt || treeAt || modelAt || lotAt || scene?.room === 'interior') return 0;
   const rooms = [
     ...['apartment', 'treehouse'].flatMap((kind) => [homeRoomNo(kind), ...otherRooms[kind].keys()].map((n) => ({ kind, n }))),
     ...[...modelRooms.keys()].map((n) => ({ kind: 'model', n })),
+    ...[...lotRooms.keys()].map((n) => ({ kind: 'lot', n })),
   ].filter(({ kind, n }) => !leftRefused.has(placeName(kind, n)) && roomHasThings(engine, kind, n));
   if (!rooms.length) return 0;
   const held = engine.query?.('homeRoomsHeld', engine);
@@ -18713,6 +19090,7 @@ function roomHasThings(engine, kind, n) {
 /** One room packed as its sale packs it, the room last shown and the way back into it left as they were. */
 function giveBackRoom(engine, kind, n) {
   if (kind === 'model') return modelGiveBack(engine, { room: n });
+  if (kind === 'lot') return lotGiveBack(engine, { room: n });
   const shown = homeRoomNo(kind);
   const last = [lastAptAt, lastTreeAt];
   const res = kind === 'apartment' ? apartmentGiveBack(engine, { room: n, where: 'your apartment' }) : treehouseGiveBack(engine, { room: n });
@@ -18725,9 +19103,10 @@ function giveBackRoom(engine, kind, n) {
 export async function enterTreehouse(engine, at) {
   const spot = normalizeTreehouseAt(at);
   if (!spot || typeof engine?.homeTravel !== 'function') return false;
-  const was = treeAt;
+  const was = { treeAt, lastTreeAt, room: homeRoomNo('treehouse'), lotAt };
   treeAt = spot;
   lastTreeAt = spot;
+  lotAt = null;
   useHomeRoom('treehouse', spot.room);
   let res = null;
   try {
@@ -18736,8 +19115,12 @@ export async function enterTreehouse(engine, at) {
     console.warn('[homes] treehouse', err?.message || err);
   }
   const ok = res === true || res?.ok === true;
-  if (!ok) treeAt = was;
-  else {
+  if (!ok) {
+    treeAt = was.treeAt;
+    lastTreeAt = was.lastTreeAt;
+    lotAt = was.lotAt;
+    useHomeRoom('treehouse', was.room);
+  } else {
     // #1749: a treehouse bought before each came with its own set gets it the next time you go in.
     const homes = Number(engine.query?.('treehouseCount', engine)) || 1;
     if (homes > 1 && treehouseFurnish(engine, { homes }).length) engine.toast?.(TREEHOUSE_TEXT.furnished, 4200);
@@ -18785,21 +19168,34 @@ function treehouseFurnish(engine, { place = false, homes = 1 } = {}) {
  */
 export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks, keep = null, room = 0 } = {}) {
   const out = { pieces: 0, items: 0 };
-  if (cleanRoomNo(room) !== homeRoomNo('treehouse')) {
+  const prevRoom = homeRoomNo('treehouse');
+  const prevTreeAt = treeAt;
+  const prevLastTreeAt = lastTreeAt;
+  const switched = cleanRoomNo(room) !== prevRoom;
+  if (switched) {
     if (inTreehouse()) return { ...out, ok: false, refused: true, short: [], msg: TREEHOUSE_TEXT.clearRefused };
     useHomeRoom('treehouse', room);
-    treeAt = null;
-    lastTreeAt = null;
   }
+  const restoreSwitched = () => {
+    if (switched) {
+      useHomeRoom('treehouse', prevRoom);
+      treeAt = prevTreeAt;
+      lastTreeAt = prevLastTreeAt;
+    }
+  };
   // Lane treeyard: what grows in its yard's garden comes back as the balcony's does (homePacking).
   const key = placeKey(TREEHOUSE_TSID);
   const pack = homePacking(engine, { key, decor: treeDecor ? treehouseDecor() : null, cults: [treeCult], copy, where: TREEHOUSE_TEXT.label });
   if (pack.short.length) {
+    restoreSwitched();
     engine.setData?.('homeTreehouseGiveBack', `refused:${shortWords(pack.short)}`);
     return { ...out, ok: false, refused: true, short: pack.short, msg: TREEHOUSE_TEXT.clearRefused };
   }
   const { stacks, rows } = pack;
-  if (dryRun) return { ...out, ok: true, pieces: pack.pieces, items: stacks.length };
+  if (dryRun) {
+    restoreSwitched();
+    return { ...out, ok: true, pieces: pack.pieces, items: stacks.length };
+  }
   // #1123 part 2: how it was set out and its walls, floor and ceiling, before anything moves.
   if (keep) keepBuyback(engine, 'treehouse', keep, treeDecor ? treehouseDecor() : null);
   if (treeDecor) out.pieces = liftApartmentDecor(treehouseDecor(), copy).pieces;
@@ -18812,9 +19208,15 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks, 
   out.items = stacks.length;
   if (stacks.length) engine.query?.('movingBoxPack', { where: TREEHOUSE_TEXT.label, stacks }, engine);
   treeDecor = null;
-  treeAt = null;
-  lastTreeAt = null;
-  treeLive = false;
+  if (switched) {
+    useHomeRoom('treehouse', prevRoom);
+    treeAt = cleanRoomNo(prevTreeAt?.room) === cleanRoomNo(room) ? null : prevTreeAt;
+    lastTreeAt = cleanRoomNo(prevLastTreeAt?.room) === cleanRoomNo(room) ? null : prevLastTreeAt;
+  } else {
+    treeAt = null;
+    lastTreeAt = null;
+    treeLive = false;
+  }
   engine.setData?.('homeTreehouseGiveBack', `${out.pieces}:${out.items}`);
   engine.save?.();
   return { ...out, ok: true };
@@ -18852,19 +19254,26 @@ function restoreBuyback(engine, kind, home) {
   }
   let res = { placed: [], skipped: [] };
   const kept = snap.room;
-  if (kept && (kind === 'apartment' || kind === 'treehouse')) {
-    useHomeRoom(kind, home?.room);
-    const room = kind === 'apartment' ? apartmentDecor() : treehouseDecor();
-    // Its looks, each checked as a swatch for that room (setHomeTexture refuses one it doesn't have).
-    for (const k of ['floor', 'ceiling']) if (kept[k]) setHomeTexture(room, k, kept[k]);
-    if (kept.wall) setHomeTexture(room, 'wall', kept.wall);
-    (kept.walls || []).forEach((key, segment) => {
-      if (key && room.walls?.[segment] !== key) setHomeTexture(room, 'wall', key, { segment });
-    });
-    if (kept.houseRadio) room.houseRadio = normalizeHouseRadio(kept.houseRadio);
-    // #1715: the way out and the built-ins first, so a piece kept where the door once stood fits there again.
-    if (kind === 'apartment' && kept.bogFixtures) room.bogFixtures = kept.bogFixtures;
-    res = restoreBuybackRoom(room, kept);
+  if (kept && (kind === 'apartment' || kind === 'treehouse' || (kind === 'lot' && cleanRoomNo(home?.room) > 0))) {
+    let room;
+    if (kind === 'lot') {
+      room = lotRoomFor(home.room)?.decor;
+    } else {
+      useHomeRoom(kind, home?.room);
+      room = kind === 'apartment' ? apartmentDecor() : treehouseDecor();
+    }
+    if (room) {
+      // Its looks, each checked as a swatch for that room (setHomeTexture refuses one it doesn't have).
+      for (const k of ['floor', 'ceiling']) if (kept[k]) setHomeTexture(room, k, kept[k]);
+      if (kept.wall) setHomeTexture(room, 'wall', kept.wall);
+      (kept.walls || []).forEach((key, segment) => {
+        if (key && room.walls?.[segment] !== key) setHomeTexture(room, 'wall', key, { segment });
+      });
+      if (kept.houseRadio) room.houseRadio = normalizeHouseRadio(kept.houseRadio);
+      // #1715: the way out and the built-ins first, so a piece kept where the door once stood fits there again.
+      if (kind === 'apartment' && kept.bogFixtures) room.bogFixtures = kept.bogFixtures;
+      res = restoreBuybackRoom(room, kept);
+    }
   }
   engine?.setData?.('homeBuybackLast', `${kind}:${res.placed.length}:${res.skipped.length}`);
   engine?.save?.();
@@ -19305,6 +19714,8 @@ function homeScene(room, engine) {
     treeLive = false;
     modelAt = null;
     modelLive = false;
+    lotAt = null;
+    lotLive = false;
   }
   // QA &homeapt=1 (with &homedemo=interior): inside an apartment (240 Gregarious Towers) once, its
   // balcony's bed included; &homeapt=balcony (or =herb) also seeds a Patch (an herb garden) in its free
@@ -19370,6 +19781,13 @@ function homeScene(room, engine) {
     floorArrivalX = null;
     return ownModelScene(engine);
   }
+  if (room === 'interior' && lotAt) {
+    setBogApartment(false);
+    towerApi.clearFloor();
+    floors.at = 0;
+    floorArrivalX = null;
+    return ownLotScene(engine);
+  }
   setBogApartment(false);
   const floor = room === 'interior' ? towerApi.currentFloor() : null;
   countHouseVisit(engine, floor != null ? 'tower' : room === 'interior' ? 'house' : 'street');
@@ -19383,6 +19801,54 @@ function homeScene(room, engine) {
     towerApi.clearFloor();
     floors.at = 0;
     floorArrivalX = null;
+  }
+  if (room === 'lot') {
+    // #2071: The owner's extra Quarter lot house (room >= 1): its own house interior + back yard, front door back to its Quarter block.
+    const lotDecor = v.lot || normalizeHomeDecorState({ yardDoor: true });
+    const lotYard = v.lotYard || createBackYardState({}, { room: opts?.lotRoom || 1 });
+    const lotYStyle = v.lotYardStyle || v.yardStyle;
+    return withOwnersHome({ ...v, decor: lotDecor, backCult: lotYard, yardStyle: lotYStyle, floors: createFloorsState({}, lotDecor) }, () => {
+      const background = interiorBackground(shim, { yard: true, yardCult: lotYard, yardStyle: yardStyleFor(lotYStyle, v.style), upstairs: 'visit', owner: v.owner || 0 });
+      const x0 = background.houseX;
+      const roomW = interiorWidth(lotDecor);
+      const width = x0 + roomW;
+      const doorX = x0 + interiorDoorX();
+      const furniture = renderOrder(lotDecor).map((item) => ({ ...item }));
+      return {
+        width,
+        height: background.worldH,
+        groundY: GROUND_Y,
+        background,
+        platforms: background.platformsScreen,
+        spawnX: doorX - 80,
+        doorX,
+        floor: 0,
+        holes: [],
+        populate(eng) {
+          const { PIXI } = eng;
+          const layers = addFurnitureLayers(eng, x0);
+          setBandSlots(layers, furniture);
+          const pieces = [];
+          furniture.forEach((item, i) => {
+            const box = furnitureView(PIXI, item);
+            box.zIndex = i;
+            furnitureHolder(layers, item).addChild(box);
+            pieces.push({ item, box });
+          });
+          const spec = background.room?.door || { piece: 'door_asset_entry_basic', x: interiorDoorX(), y: GROUND_Y + 18, w: 75, h: 236 };
+          const exit = new PIXI.Sprite(textureFromUrl(pieceUrl(spec.piece, wantsHiresPieces(eng))));
+          anchorBottomCentre(exit, 'deco');
+          exit.width = spec.w;
+          exit.height = spec.h;
+          exit.x = x0 + spec.x;
+          exit.y = spec.y;
+          exit.zIndex = 8;
+          eng.entityLayer.addChild(exit);
+          const gardens = drawVisitorYard(eng, lotYard, BACK_YARD_GROUND_Y, homeStreetLayout(lotYard).houseX, { live: v.lotLive === true || view.insideLot === true, drawn: opts.drawn });
+          return { exit, gardens, pieces, roomX: x0 };
+        },
+      };
+    });
   }
   if (room === 'interior') {
     if (floors.at > 0 && houseFloorDecor(floors.at)) return houseFloorScene(engine, floors.at);
@@ -19713,7 +20179,7 @@ function floorBand(index, state, opts = {}) {
  * going up while a new one is built); the street: the whole home street.
  */
 export function homeShotSource(engine, kind = null) {
-  const here = !scene ? null : scene.room === 'street' ? 'street' : scene.tower != null ? 'tower' : inTreehouse() ? 'treehouse' : inApartment() ? 'apartment' : inModelHome() ? 'model' : 'house';
+  const here = !scene ? null : scene.room === 'street' ? 'street' : scene.tower != null ? 'tower' : inTreehouse() ? 'treehouse' : inApartment() ? 'apartment' : inModelHome() ? 'model' : inLotHome() ? 'lot' : 'house';
   const want = kind || here;
   if (!want || !engine?.PIXI) return null;
   if (want === 'street') return here === 'street' ? { kind: 'street' } : null;
@@ -19722,6 +20188,11 @@ export function homeShotSource(engine, kind = null) {
   if (want === 'treehouse') return here === 'treehouse' ? { kind: 'treehouse', frame: treehouseShotFrame() } : null;
   if (want === 'apartment') return here === 'apartment' ? { kind: 'apartment', frame: inBogApartment() ? bogApartmentShotFrame() : apartmentShotFrame() } : null;
   if (want === 'model') return here === 'model' ? { kind: 'model', frame: modelShotFrame(modelHomeFile(scene.layout)?.home) } : null;
+  if (want === 'lot') {
+    if (here !== 'lot') return null;
+    const room = roomPieces(decor, { floorY: INTERIOR.floorY, leftOpen: true, above: false });
+    return { kind: 'lot', frame: { x: houseX0(), y: room.frameTop, w: room.width, h: room.bound - room.frameTop } };
+  }
   if (want === 'tower') {
     const t = towerApi.state?.();
     if (!t?.built) return null;
@@ -19795,6 +20266,12 @@ function modelRoomOfTsid(tsid) {
   return at?.kind === 'model' ? modelRooms.get(at.room) || null : null;
 }
 
+/** Your extra Quarter lot house whose scene `tsid` is ({ decor, cult, house, ... }), or null. */
+function lotRoomOfTsid(tsid) {
+  const at = homeRoomOfKey(tsid);
+  return at?.kind === 'lot' ? lotRooms.get(at.room) || null : null;
+}
+
 /** #995: your apartment's House Radio choice. */
 const aptRadioState = () => roomRadioState(aptDecor);
 
@@ -19813,9 +20290,10 @@ function houseRadioPlaces() {
     { place: 'apartment', here: inApartment(), standing: houseRadioInApartment() },
     { place: 'treehouse', here: inTreehouse(), standing: houseRadioInTreehouse() },
     { place: 'tower', here: inTower(), standing: houseRadioInTower() },
-    { place: 'house', here: !builtToSize() && !inTower(), standing: houseRadioInHouse() },
-    // Each model home of yours is a place of its own.
+    { place: 'house', here: !builtToSize() && !inTower() && !inLotHome(), standing: houseRadioInHouse() },
+    // Each model home and extra Quarter lot of yours is a place of its own.
     ...[...modelRooms].map(([n, m]) => ({ place: 'model', here: inModelHome() && scene.modelRoom === n, standing: houseRadioPlaced([m.decor]) })),
+    ...[...lotRooms].map(([n, l]) => ({ place: 'lot', here: inLotHome() && scene.lotRoom === n, standing: houseRadioPlaced([l.decor]) })),
     // R99: each of your other apartments and treehouses is a place of its own.
     ...otherRoomList().filter((r) => r.decor).map((r) => ({ place: r.kind, here: false, standing: houseRadioPlaced([r.decor]) })),
   ];
@@ -19855,7 +20333,7 @@ function houseRadioInTreehouse() {
 
 /** Does it stand anywhere it plays (house, Tower, apartment, treehouse, or estate), not in storage? */
 function houseRadioStands() {
-  return houseRadioInHouse() || houseRadioInTower() || houseRadioInApartment() || houseRadioInTreehouse() || houseRadioPlaced([...otherRoomDecors(), ...modelDecors()]);
+  return houseRadioInHouse() || houseRadioInTower() || houseRadioInApartment() || houseRadioInTreehouse() || houseRadioPlaced([...otherRoomDecors(), ...modelDecors(), ...lotDecors()]);
 }
 
 /** The House Radio standing on the floor shown now: { item, view, x (world), y }, or null. */
@@ -19935,7 +20413,7 @@ export function homeAnimalBoundsFor(tsid, { modelLayout = '', houseX0 = 0, inHou
     const pen = modelHomeOf(modelLayout || showcase?.layout || '')?.pen || SHOWCASE_MODEL_PENS[tsid] || null;
     return pen ? { left: pen.l, wall: pen.r, yardFloorY: pen.y, pen: true } : null;
   }
-  if (tsid === HOME_INTERIOR_TSID) {
+  if (tsid === HOME_INTERIOR_TSID || homeRoomOfKey(tsid)?.kind === 'lot') {
     if (!inHouseGround || !(houseX0 > 0)) return null;
     return { left: 0, wall: houseX0 + YARD_WALL_DX, yardFloorY: BACK_YARD_GROUND_Y };
   }
@@ -19969,7 +20447,7 @@ export function homeAnimalBoundsFor(tsid, { modelLayout = '', houseX0 = 0, inHou
       ? { left: BOG_APARTMENT.cellar.left, wall: BOG_APARTMENT.cellar.right, yardFloorY: BOG_APARTMENT.cellar.floorY }
       : { left: APARTMENT.walkLeft, wall: APARTMENT.x0 + YARD_WALL_DX, yardFloorY: APARTMENT.balcony.y };
   }
-  if (visit.room === 'interior' && visit.floor === 0 && houseX0 > 0) {
+  if (((visit.room === 'interior' && visit.floor === 0) || visit.room === 'lot') && houseX0 > 0) {
     return { left: 0, wall: houseX0 + YARD_WALL_DX, yardFloorY: BACK_YARD_GROUND_Y };
   }
   return null;
@@ -19983,13 +20461,13 @@ export function homeAnimalWallFor(tsid, opts = {}) {
 function homeAnimalBoundsFrom(engine) {
   if (!engine) return null;
   const tsid = engine.streetTsid;
-  const houseX0 = tsid === HOME_INTERIOR_TSID
+  const houseX0 = tsid === HOME_INTERIOR_TSID || homeRoomOfKey(tsid)?.kind === 'lot'
     ? roomX0()
     : Number(engine.query?.('homeVisitHere', engine)?.roomX) || 0;
   return homeAnimalBoundsFor(tsid, {
     modelLayout: inModelHome() ? scene.layout : String(engine.query?.('homeVisitHere', engine)?.layout || ''),
     houseX0,
-    inHouseGround: inHouse(),
+    inHouseGround: inHouseOrLot(),
     groundTreehouse: treehouseGroundHere(),
     bogApartment: isBogApartmentHere(),
   });
@@ -20108,6 +20586,9 @@ export const homesFeature = {
       // Your model homes (own-a-model-home), each by its number with its layout, and where you are in one.
       ...(modelRoomsKnown ? { modelRooms: modelRoomsSaved() } : {}),
       ...(modelAt ? { modelAt: modelAtSaved() } : {}),
+      // #2071: Your extra Quarter lot houses (rooms 1..99), each independent of the starter house.
+      ...(lotRoomsKnown ? { lotRooms: lotRoomsSaved() } : {}),
+      ...(lotAt ? { lotAt: lotAtSaved() } : {}),
       // #1123 part 2: the last sale of each kind, for a rebuy within a game day (a stale one is not saved).
       ...((() => {
         const live = normalizeBuyback(buyback, Date.now());
@@ -20191,6 +20672,10 @@ export const homesFeature = {
     modelAt = normalizeModelAt(slice?.modelAt);
     lastModelAt = modelAt;
     modelLive = false;
+    restoreLotRooms(slice);
+    lotAt = normalizeLotAt(slice?.lotAt);
+    lastLotAt = lotAt;
+    lotLive = false;
     // #1123 part 2: a sale's snapshot, while its game day lasts.
     buyback = normalizeBuyback(slice?.buyback, Date.now());
     towerDecor = (Array.isArray(slice?.towerDecor) ? slice.towerDecor : [])
@@ -20253,6 +20738,23 @@ export const homesFeature = {
       setBogApartment(false);
       treeAt = null;
       treeLive = false;
+      lotAt = null;
+      lotLive = false;
+      towerApi.clearFloor();
+      floors.at = 0;
+      return true;
+    }
+    if (model?.kind === 'lot') {
+      const spot = [lotAt, lastLotAt].find((at) => at?.room === model.room);
+      if (!spot) return false;
+      lotAt = spot;
+      aptAt = null;
+      aptLive = false;
+      setBogApartment(false);
+      treeAt = null;
+      treeLive = false;
+      modelAt = null;
+      modelLive = false;
       towerApi.clearFloor();
       floors.at = 0;
       return true;
@@ -20265,6 +20767,8 @@ export const homesFeature = {
         treeLive = false;
         modelAt = null;
         modelLive = false;
+        lotAt = null;
+        lotLive = false;
         floors.at = 0;
         return towerApi.restoreFloor(opts.towerFloor);
       }
@@ -20275,6 +20779,8 @@ export const homesFeature = {
         treeLive = false;
         modelAt = null;
         modelLive = false;
+        lotAt = null;
+        lotLive = false;
         towerApi.clearFloor();
         floors.at = opts.homeFloor > 0 && houseFloorDecor(opts.homeFloor) ? opts.homeFloor : 0;
         return true;
@@ -20286,6 +20792,8 @@ export const homesFeature = {
         treeLive = false;
         modelAt = null;
         modelLive = false;
+        lotAt = null;
+        lotLive = false;
         towerApi.clearFloor();
         floors.at = 0;
         return true;
@@ -20294,10 +20802,11 @@ export const homesFeature = {
     return true;
   },
 
-  /** game.js homeRoomLabel: the loading card's name for your apartment ("240 Gregarious Towers"), treehouse or model home, else null. */
+  /** game.js homeRoomLabel: the loading card's name for your apartment ("240 Gregarious Towers"), treehouse, model home, or extra Quarter lot, else null. */
   homeRoomLabel(room) {
     if (room === 'interior' && aptAt) return aptAt.label || APARTMENT_ROOM_TEXT.fallbackLabel;
     if (room === 'interior' && !treeAt && modelAt) return modelAt.label || MODEL_SCENE_TEXT.fallbackLabel;
+    if (room === 'interior' && !treeAt && !modelAt && lotAt) return lotAt.label || 'Your House';
     return room === 'interior' && treeAt ? TREEHOUSE_TEXT.label : null;
   },
 
@@ -20306,7 +20815,7 @@ export const homesFeature = {
    * kind and lived in before }), or null for the house.
    */
   homeVisitPlace() {
-    const [kind, at] = aptAt ? ['apartment', aptAt] : treeAt ? ['treehouse', treeAt] : modelAt ? ['model', modelAt] : ['', null];
+    const [kind, at] = aptAt ? ['apartment', aptAt] : treeAt ? ['treehouse', treeAt] : modelAt ? ['model', modelAt] : lotAt ? ['lot', lotAt] : ['', null];
     if (!at) return null;
     const room = cleanRoomNo(at.room);
     return { key: room ? homeRoomKey(kind, room) : `${homeRoomKey(kind, 0)}_0`, usedFirst: room === 0 && Boolean(homeRoomParts(kind, 0)?.decor) };
@@ -20365,6 +20874,53 @@ export const homesFeature = {
   /** features/quarter-feature.js: model home `room` is no longer yours: everything in it comes home (modelGiveBack). */
   homeModelGiveBack(engine, opts = {}) {
     return modelGiveBack(engine, opts);
+  },
+
+  /** #2071: through the front door of an extra Quarter lot house (room 1..99). */
+  enterLotHome(at, engine) {
+    return enterLotHome(engine, at);
+  },
+
+  /** #2071: the extra Quarter lot house you stand in (or are going into), else null. */
+  lotHomeHere(engine, { going = false } = {}) {
+    if (!lotAt || !(inLotHome() || going)) return null;
+    const { x, y, ...at } = lotAt;
+    return at;
+  },
+
+  /** #2071: game.js teleportHome from an extra Quarter lot house: 'interior' is the starter house again. */
+  leaveLotForHome() {
+    lotAt = null;
+    lotLive = false;
+    return true;
+  },
+
+  /** #2071: whether a lamp is on in extra Quarter lot `room`. */
+  lotHomeLamp(room) {
+    const d = lotRooms.get(cleanRoomNo(room))?.decor;
+    return d ? anyLampOn([d]) : null;
+  },
+
+  /** #2071: pack up an extra Quarter lot house (room >= 1) on sell-back. */
+  homeLotGiveBack(engine, opts = {}) {
+    return lotGiveBack(engine, opts);
+  },
+
+  /** #2071: exterior house style of an extra Quarter lot (room >= 1), or null if using default. */
+  lotRoomHouse(room, engine) {
+    const row = lotRooms.get(cleanRoomNo(room));
+    if (!row) return null;
+    const ctx = engine?.homeContext?.() || {};
+    return { house: row.house, lotHouse: row.lotHouse, style: ctx.style || 'meadow' };
+  },
+
+  /** #2071: set/clear whether extra Quarter lot `room` shows its own lot house sprite. */
+  setLotRoomLotHouse(room, lotHouse, engine) {
+    const row = lotRoomFor(room);
+    if (!row) return false;
+    row.lotHouse = lotHouse ? { ...lotHouse, picked: true } : null;
+    engine?.save?.();
+    return true;
   },
 
   /** game.js renderHomeScene: a model home's picture is a file, here before its scene is built: a promise (null: it can't be had). Nothing for any other home. */
@@ -20726,7 +21282,7 @@ export const homesFeature = {
       syncStreetRock(engine);
       wearFromNodes(engine, now);
     } else {
-      if (inHouse()) wearFromNodes(engine, now);
+      if (inHouseOrLot()) wearFromNodes(engine, now);
       keepInsideWalls(engine);
       stepHoleFall(engine, now);
       stepRoofFall(engine);
@@ -20779,6 +21335,9 @@ export const homesFeature = {
   verbsFor(target, engine) {
     if (target?.classId === 'apartment_door') {
       return [{ id: 'apartment_leave', label: APARTMENT_ROOM_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
+    }
+    if (target?.classId === 'lot_home_door') {
+      return [{ id: 'lot_leave', label: 'Leave house', tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
     }
     if (target?.classId === 'apartment_switch') {
       if (!inBogApartment() && aptDecor?.bareBulbHidden === true) return [];
@@ -20865,8 +21424,8 @@ export const homesFeature = {
       return true;
     }
     if (target?.classId === MODEL_STAIRS_CLASS && verbId === 'model_stairs') return takeModelStairs(engine, scene?.layout, target.state?.stairs);
-    if (target?.classId === 'apartment_door' && verbId === 'apartment_leave' || target?.classId === MODEL_DOOR_CLASS && verbId === 'model_leave') {
-      // The home's way back is the hall at your door (teleportHome's source).
+    if (target?.classId === 'apartment_door' && verbId === 'apartment_leave' || target?.classId === MODEL_DOOR_CLASS && verbId === 'model_leave' || target?.classId === 'lot_home_door' && verbId === 'lot_leave') {
+      // The home's way back is the street/hall at your door (teleportHome's source).
       engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
       engine.homeTravel?.('return');
       return true;
@@ -21047,6 +21606,7 @@ export const homesFeature = {
       for (const [n, d] of all) add(kind, n, engine.query?.('abodeRoomName', kind, n, engine) || '', d);
     }
     for (const [n, m] of [...modelRooms].sort((a, b) => a[0] - b[0])) add('model', n, engine.query?.('abodeRoomName', 'model', n, engine) || '', m.decor);
+    for (const [n, l] of [...lotRooms].sort((a, b) => a[0] - b[0])) add('lot', n, engine.query?.('abodeRoomName', 'lot', n, engine) || '', l.decor);
     return { rooms, storage: houseDecor.storage, styles: houseDecor.styles };
   },
 
@@ -21057,7 +21617,7 @@ export const homesFeature = {
    * (the apartment and treehouse: once under way, to their door).
    */
   async homeFinderGo({ zone, floor = 0, x = 0 } = {}, engine) {
-    if (zone === 'model') return (await engine.query?.('abodeRoomGo', zone, floor, engine)) === true;
+    if (zone === 'model' || zone === 'lot') return (await engine.query?.('abodeRoomGo', zone, floor, engine)) === true;
     if (zone === 'apartment' || zone === 'treehouse') {
       const went = await engine.query?.('abodeRoomGo', zone, floor, engine);
       if (went != null) return went === true;
@@ -21191,11 +21751,12 @@ export const homesFeature = {
     const apartment = engine.streetTsid === APARTMENT_TSID;
     const treehouse = engine.streetTsid === TREEHOUSE_TSID;
     const model = modelRoomOfTsid(engine.streetTsid);
-    const here = engine.streetTsid === HOME_INTERIOR_TSID || apartment || treehouse || Boolean(model);
-    const placed = tower ? houseRadioInTower() : model ? houseRadioPlaced([model.decor]) : apartment ? houseRadioInApartment() : treehouse ? houseRadioInTreehouse() : houseRadioInHouse();
+    const lotRoom = lotRoomOfTsid(engine.streetTsid);
+    const here = engine.streetTsid === HOME_INTERIOR_TSID || apartment || treehouse || Boolean(model) || Boolean(lotRoom);
+    const placed = tower ? houseRadioInTower() : model ? houseRadioPlaced([model.decor]) : lotRoom ? houseRadioPlaced([lotRoom.decor]) : apartment ? houseRadioInApartment() : treehouse ? houseRadioInTreehouse() : houseRadioInHouse();
     // #995 / #1923: each place's own choice (the Tower's on towerDecor[0], apartment's with apartment, treehouse's with treehouse).
-    const state = tower ? towerRadioState() : model ? roomRadioState(model.decor) : apartment ? aptRadioState() : treehouse ? treeRadioState() : houseRadioState();
-    return { state, owned: state.owned, placed, here, tower, apartment, treehouse, ...(model ? { model: true } : {}), street: radioState(cult), streetOut: radioOut(cult), piece: here ? houseRadioPieceHere() : null };
+    const state = tower ? towerRadioState() : model ? roomRadioState(model.decor) : lotRoom ? roomRadioState(lotRoom.decor) : apartment ? aptRadioState() : treehouse ? treeRadioState() : houseRadioState();
+    return { state, owned: state.owned, placed, here, tower, apartment, treehouse, ...(model ? { model: true } : {}), ...(lotRoom ? { lot: true } : {}), street: radioState(cult), streetOut: radioOut(cult), piece: here ? houseRadioPieceHere() : null };
   },
 
   /**
@@ -21210,13 +21771,15 @@ export const homesFeature = {
     const house = houseRadioInHouse() && follows(houseRadioState());
     const towerRadio = houseRadioInTower() && follows(towerRadioState());
     // Every home of yours, whichever was shown last: each keeps its own choice.
-    const further = [aptDecor, treeDecor, ...otherRoomDecors(), ...modelDecors()].some((d) => d && houseRadioPlaced([d]) && follows(roomRadioState(d)));
+    const further = [aptDecor, treeDecor, ...otherRoomDecors(), ...modelDecors(), ...lotDecors()].some((d) => d && houseRadioPlaced([d]) && follows(roomRadioState(d)));
     return vine || house || towerRadio || further ? true : null;
   },
 
   /** #782: the House Radio's state anywhere (the Vine Radio's sheet asks while you are on the street); #995/#1923 `where` it stands. */
   homeHouseRadioState() {
-    return { state: houseRadioState(), placed: houseRadioStands(), where: houseRadioInHouse() ? 'house' : houseRadioInTower() ? 'tower' : houseRadioInApartment() ? 'apartment' : houseRadioInTreehouse() ? 'treehouse' : modelDecors().some((d) => houseRadioPlaced([d])) ? 'model' : '', ...houseRadioCounts() };
+    const inAnyApt = houseRadioInApartment() || houseRadioPlaced(otherRoomDecors('apartment'));
+    const inAnyTree = houseRadioInTreehouse() || houseRadioPlaced(otherRoomDecors('treehouse'));
+    return { state: houseRadioState(), placed: houseRadioStands(), where: houseRadioInHouse() ? 'house' : houseRadioInTower() ? 'tower' : inAnyApt ? 'apartment' : inAnyTree ? 'treehouse' : modelDecors().some((d) => houseRadioPlaced([d])) ? 'model' : lotDecors().some((d) => houseRadioPlaced([d])) ? 'lot' : '', ...houseRadioCounts() };
   },
 
   /**
@@ -21257,6 +21820,14 @@ export const homesFeature = {
       engine?.save?.();
       publish(engine);
       return roomRadioState(model.decor);
+    }
+    const lotRoom = lotRoomOfTsid(engine?.streetTsid);
+    if (lotRoom) {
+      const { count, ...own } = normalizeHouseRadio({ ...roomRadioState(lotRoom.decor), ...next, owned: true });
+      lotRoom.decor.houseRadio = own;
+      engine?.save?.();
+      publish(engine);
+      return roomRadioState(lotRoom.decor);
     }
     houseDecor.houseRadio = normalizeHouseRadio({ ...st, ...next, owned: true });
     engine?.save?.();
@@ -21448,7 +22019,7 @@ export const homesFeature = {
 
   /** QA / tests. */
   _state() {
-    return { modelRooms, modelAt, rooms: homeRooms(), roomParts: homeRoomParts, buyback, decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, bogCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
+    return { modelRooms, modelAt, lotRooms, lotAt, rooms: homeRooms(), roomParts: homeRoomParts, buyback, decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, bogCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
   },
   _runFurnitureAction(engine, action, arg) {
     return runFurnitureAction(engine, action, arg);
@@ -21697,6 +22268,7 @@ export const homesFeature = {
     }
     modelRooms.clear();
     modelRowsKept.clear();
+    lotRooms.clear();
     publish(engine);
     return { ok: true, floors: floorCount(floors) };
   },

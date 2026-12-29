@@ -240,8 +240,9 @@ describe('#1123 part 2: an apartment bought back within a game day', () => {
     assert.equal(homesFeature.save().buyback?.apartment, undefined);
   });
 
-  it('a different apartment is bought: nothing is set out, and the snapshot goes (not for a later rebuy either)', () => {
+  it('a different apartment is bought: it starts bare, and the first apartment keeps its own per-address snapshot', () => {
     const page = aptPage();
+    const before = arrangement(homesFeature._state().aptDecor);
     sellApt(page);
     buyApt(page, 230);
     assert.equal(_quarterState().slice.apartment.lot, 230);
@@ -249,7 +250,7 @@ describe('#1123 part 2: an apartment bought back within a game day', () => {
     assert.notEqual(quarterFeature.save().apartment.showName, false);
     sellApt(page);
     buyApt(page, 240);
-    assert.equal(homesFeature._state().aptDecor.placed.length, 0, 'the first snapshot went with the other purchase');
+    assert.deepEqual(arrangement(homesFeature._state().aptDecor), before, 'per-address buyback still restores 240 within one game day');
   });
 
   it('furniture no longer in the Furniture tab is skipped, never made again; what stood on it stays in the tab', () => {
@@ -405,7 +406,8 @@ describe('#1123 part 2 online (/play/online/): the same save, the site keeps the
     mine = false;
     client.emit('msg:quarter_released', { t: 'quarter_released', op: 'q-1', lot: 240, status: 'settled', currants: 1200 });
     assert.equal(homesFeature._state().aptDecor.placed.length, 0, 'the sale lifts the room');
-    assert.deepEqual(homesFeature.save().buyback?.apartment?.settings, { showName: false }, 'the snapshot rides in the save (the same save object online)');
+    const bbKey = `apartment:${GT2.slice(1)}:240`;
+    assert.deepEqual(homesFeature.save().buyback?.[bbKey]?.settings, { showName: false }, 'the snapshot rides in the save (the same save object online)');
     await new Promise((r) => setTimeout(r, 20));
     quarterFeature.runVerb(lotTarget(page, 240), 'quarter_claim', page);
     assert.deepEqual(client.sent.at(-1), { t: 'quarter_claim', lot: 240 });

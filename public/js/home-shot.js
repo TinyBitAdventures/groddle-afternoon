@@ -35,6 +35,7 @@ export const HOME_SHOT_COPY = Object.freeze({
   treehouse: 'Snap the whole treehouse',
   apartment: 'Snap the whole apartment',
   model: 'Snap the whole home',
+  lot: 'Snap the whole house',
   street: 'Snap the whole street',
   building: 'Snap the whole building',
   keyHint: 'Shift+Enter',
@@ -50,10 +51,10 @@ export const HOME_SHOT_COPY = Object.freeze({
  * treehouse (its room, landing, steps and yard), the apartment (its room and balcony) and a model home of yours
  * (every room and the yard: one picture already), each one live frame.
  */
-export const HOME_SHOT_KINDS = Object.freeze(['house', 'tower', 'street', 'treehouse', 'apartment', 'model']);
+export const HOME_SHOT_KINDS = Object.freeze(['house', 'tower', 'street', 'treehouse', 'apartment', 'model', 'lot']);
 
 /** #1240: the home places drawn as one frame of the live scene (homeShotSource gives `frame`), not stacked floors. */
-export const HOME_SHOT_FRAME_KINDS = Object.freeze(['street', 'treehouse', 'apartment', 'model']);
+export const HOME_SHOT_FRAME_KINDS = Object.freeze(['street', 'treehouse', 'apartment', 'model', 'lot']);
 
 /**
  * PURE: what the whole-place option does here. `ctx` is engine.homeContext() ({ inHome, owned,

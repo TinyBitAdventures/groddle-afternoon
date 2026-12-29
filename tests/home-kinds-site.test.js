@@ -32,7 +32,7 @@ describe('every home has its own names on the site (HomeKinds.php)', { skip }, (
     assert.deepEqual(r[0], JSON.parse(JSON.stringify(HOME_KINDS)));
     assert.equal(r[1], HOME_KIND_ROOM_MAX);
     assert.deepEqual(r[2], ROOM_KINDS);
-    assert.deepEqual(r[3], { apartment: 'apartmentRooms', treehouse: 'treehouseRooms', model: 'modelRooms' });
+    assert.deepEqual(r[3], { apartment: 'apartmentRooms', treehouse: 'treehouseRooms', model: 'modelRooms', lot: 'lotRooms' });
   });
 
   it('place names: the game\'s, one a home, and back', () => {
@@ -69,7 +69,7 @@ describe('every home has its own names on the site (HomeKinds.php)', { skip }, (
     unique(r.map((x) => x[0]), 'kept yards');
     for (const [kept] of r) assert.ok(kept.length <= 8, kept);
     const place = Object.fromEntries(yards.map((y, i) => [y, r[i][2]]));
-    assert.deepEqual([place.back, place.balcony, place['balcony:1'], place['bog_cellar:2'], place['tree:99'], place['model:1'], place['model:99']], ['house', 'apartment', 'apartment:1', 'apartment:2', 'treehouse:99', 'model:1', 'model:99']);
+    assert.deepEqual([place.back, place.balcony, place['balcony:1'], place['bog_cellar:2'], place['tree:99'], place['model:1'], place['model:99'], place['lot:1'], place['lot:99']], ['house', 'apartment', 'apartment:1', 'apartment:2', 'treehouse:99', 'model:1', 'model:99', 'lot:1', 'lot:99']);
   });
 
   it('cabinets (LedgerBoxes): each home\'s numbers apart, opened with that very home\'s key', () => {
@@ -96,7 +96,7 @@ describe('every home has its own names on the site (HomeKinds.php)', { skip }, (
     for (const p of ['model', 'model:0', 'model:01', 'model:100', 'model:1\n', 'castle', 'castle:1', 'house:1', 'lot', '', null, 7, ['model:1']]) {
       assert.equal(run('echo json_encode(Neighbours::placeParts($in));', p), null, JSON.stringify(p));
     }
-    assert.deepEqual(run('echo json_encode(array_map(fn ($u) => [K::readBox($u)["kind"], LedgerBoxes::keyPlace($u), LedgerBoxes::cabinetRow(json_decode(\'{"systems":{"features":{"homes":{"treehouse":{"placed":[{"id":5}]},"treehouseRooms":{"99":{"placed":[{"id":5}]}}}}}}\'), $u), LedgerBoxes::boxRow(null, $u)], $in));', [300000005, 400000005, 401000005]), Array(3).fill(['', '', null, null]), 'nor a number past every home\'s');
+    assert.deepEqual(run('echo json_encode(array_map(fn ($u) => [K::readBox($u)["kind"], LedgerBoxes::keyPlace($u), LedgerBoxes::cabinetRow(json_decode(\'{"systems":{"features":{"homes":{"treehouse":{"placed":[{"id":5}]},"treehouseRooms":{"99":{"placed":[{"id":5}]}}}}}}\'), $u), LedgerBoxes::boxRow(null, $u)], $in));', [300000005, 400000005, 500000005]), Array(3).fill(['', '', null, null]), 'nor a number past every home\'s');
     assert.deepEqual(run('echo json_encode(array_map(fn ($y) => [HomeTending::act(["yard" => $y, "garden" => "g1", "plot" => "1-1", "act" => "water"]), Neighbours::yardPlace($y), HomeTending::mayTend($y, true, true)], $in));', ['castle', 'castle:1', 'attic:2']), Array(3).fill([null, '', false]));
     assert.deepEqual(run('echo json_encode(array_map(fn ($y) => HomeTending::act(["yard" => $y, "garden" => "g1", "plot" => "1-1", "act" => "water"]), $in));', ['model', 'model:0', 'model:100', 7]), [null, null, null, null]);
     assert.equal(run('echo json_encode(HomeTending::act(["garden" => "g1", "plot" => "1-1", "act" => "water"])["yard"]);'), 'street', 'none named is the street, as ever');
@@ -114,6 +114,6 @@ describe('every home has its own names on the site (HomeKinds.php)', { skip }, (
       assert.equal(count(h.room ? { [r.savedRooms]: { [h.room]: { placed: [chair] } } } : { [r.saved]: { placed: [chair] } }), one, placeOf(h.kind, h.room));
     }
     const all = { decor: { placed: [chair] }, apartment: { placed: [chair] }, treehouse: { placed: [chair] }, ...Object.fromEntries(ROOM_KINDS.map((k) => [HOME_KINDS[k].savedRooms, { 1: { placed: [chair] }, 2: { placed: [chair] } }])) };
-    assert.equal(count(all), 9 * one);
+    assert.equal(count(all), 11 * one);
   });
 });

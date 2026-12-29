@@ -566,7 +566,7 @@ const POL_DOORS = Object.freeze({
 });
 
 /** A home that is no house, on the card's last line. */
-const POL_KINDS = Object.freeze({ apartment: 'Apartment', treehouse: 'Treehouse', model: 'Estate' });
+const POL_KINDS = Object.freeze({ apartment: 'Apartment', treehouse: 'Treehouse', model: 'Estate', lot: 'House' });
 
 export function isPolType(type) {
   return POL_TYPES.includes(type);

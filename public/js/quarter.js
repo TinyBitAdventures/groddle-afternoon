@@ -681,7 +681,7 @@ export const QUARTER_TEXT = Object.freeze({
   none: "You don't have a lot in the Quarter.", // ours
   off: 'The Quarter can not be reached right now.', // ours
   busy: 'Wait a moment, the Quarter is still answering.', // ours
-  claimed: (label, paid = 0) => `${label} is yours!${paid > 0 ? ` You paid ${currantsText(paid)} currants.` : ''} Its front leads to your home street.`, // ours
+  claimed: (label, paid = 0, { room = 0 } = {}) => `${label} is yours!${paid > 0 ? ` You paid ${currantsText(paid)} currants.` : ''} ${room > 0 ? 'Go in at its door to furnish your new house.' : 'Its front leads to your home street.'}`, // ours
   released: (label, back = 0) => (back > 0 ? `You sold ${label} for ${currantsText(back)} currants. It is for sale again.` : `You gave up ${label}. It is for sale again.`), // ours
   owned: (name) => `Owned by ${name}`, // doors.js doorTooltip: "Owned by <owner_label>"
   claimVerb: 'Buy this lot', // ours (the familiar's choice was "Purchase location for N currants")
@@ -941,22 +941,25 @@ export const ABODE_ALL_KINDS = Object.freeze(['lot', 'apartment', 'treehouse', '
  * (`model`) and each additional Quarter lot past the first adds another house and consumes 1 extra abode slot.
  */
 export function abodeSlotSummary(holdings = [], bonusUnlocked = 0, unlockedTiers = null) {
-  let lotRows = 0;
+  let room0Lots = 0;
+  let extraLotRows = 0;
   let modelRows = 0;
   const counts = { lot: 0, apartment: 0, treehouse: 0 };
   for (const h of Array.isArray(holdings) ? holdings : []) {
     const kind = typeof h === 'string' ? h : String(h?.kind || 'lot');
-    if (kind === 'lot') lotRows += 1;
-    else if (kind === 'model') modelRows += 1;
+    if (kind === 'lot') {
+      if (typeof h === 'object' && h !== null && cleanRoomNo(h.room) > 0) extraLotRows += 1;
+      else room0Lots += 1;
+    } else if (kind === 'model') modelRows += 1;
     else if (kind === 'apartment' || kind === 'treehouse') counts[kind] += 1;
   }
-  counts.lot = Math.max(1, lotRows) + modelRows;
+  counts.lot = Math.max(1, room0Lots) + extraLotRows + modelRows;
   const bonus = Math.max(0, Math.floor(Number(bonusUnlocked) || 0));
   let bonusUsed = 0;
   for (const c of Object.values(counts)) if (c > 1) bonusUsed += c - 1;
   const bonusRemaining = Math.max(0, bonus - bonusUsed);
   const canClaim = {
-    lot: lotRows === 0 || bonusRemaining > 0,
+    lot: room0Lots === 0 || bonusRemaining > 0,
     apartment: counts.apartment === 0 || bonusRemaining > 0,
     treehouse: counts.treehouse === 0 || bonusRemaining > 0,
     model: bonusRemaining > 0,
@@ -1000,8 +1003,8 @@ export function normalizeHoldings(rows) {
       showName: r?.showName !== false,
       name: typeof r?.name === 'string' ? r.name : '',
       treeStyle: kind === 'treehouse' && typeof r?.treeStyle === 'string' ? r.treeStyle : '',
-      // R99: which of your rooms of that kind is behind its door (js/homes.js); left out for the first (0).
-      ...(kind !== 'lot' && cleanRoomNo(r?.room) ? { room: cleanRoomNo(r.room) } : {}),
+      // R99 / #2071: which of your rooms of that kind is behind its door (js/homes.js); left out for the first (0).
+      ...(cleanRoomNo(r?.room) ? { room: cleanRoomNo(r.room) } : {}),
     });
   }
   return out;

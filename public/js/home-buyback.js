@@ -125,41 +125,55 @@ export function buybackDue(snap, home, now = Date.now()) {
   return Boolean(snap) && buybackFresh(snap, now) && sameStreet(snap.street, home?.street) && Number(snap.lot) === Number(home?.lot);
 }
 
-/** At most this many model homes' snapshots are kept, the newest. */
-const MODELS_MAX = 8;
+/** At most this many per-address snapshots of one kind are kept, the newest. */
+const SNAPSHOTS_MAX = 8;
 
-/** PURE: where the save's `buyback` keeps a home's snapshot: its kind, or for a model home its address too ("model:QRAM1100BLOCK1:1116"). */
+/** PURE: where the save's `buyback` keeps a home's snapshot: keyed by kind and address so selling two homes of the same kind in one day keeps both. */
 export function buybackKey(kind, home) {
-  return kind === 'model' ? `model:${cleanKey(home?.street).slice(1)}:${Math.floor(finite(home?.lot, 0))}` : kind;
+  const street = cleanKey(home?.street).slice(1);
+  const lot = Math.floor(finite(home?.lot, 0));
+  return street && lot > 0 ? `${kind}:${street}:${lot}` : kind;
 }
 
 /** PURE: `all` (the save's `buyback`) with a home's snapshot in it (homeBuybackSnapshot). */
 export function buybackPut(all, kind, snap) {
   const key = buybackKey(kind, snap);
   const { [key]: _, ...rest } = all || {};
-  const old = kind === 'model' ? Object.keys(rest).filter((k) => k.startsWith('model:')).sort((a, b) => rest[b].at - rest[a].at).slice(MODELS_MAX - 1) : [];
+  const prefix = `${kind}:`;
+  const old = Object.keys(rest).filter((k) => k.startsWith(prefix)).sort((a, b) => rest[b].at - rest[a].at).slice(SNAPSHOTS_MAX - 1);
   return { ...Object.fromEntries(Object.entries(rest).filter(([k]) => !old.includes(k))), [key]: snap };
 }
 
-/** PURE: a home of `kind` bought ({ street, lot }): { snap, rest }, the snapshot that was waiting for it (or for its kind) or null, and `all` without it. */
+/** PURE: a home of `kind` bought ({ street, lot }): { snap, rest }, the snapshot that was waiting for it (address-keyed or legacy bare kind) or null, and `all` without it. */
 export function buybackTake(all, kind, home) {
-  const { [buybackKey(kind, home)]: snap = null, ...rest } = all || {};
-  return { snap, rest };
+  const src = all || {};
+  const key = buybackKey(kind, home);
+  if (Object.hasOwn(src, key)) {
+    const { [key]: snap = null, ...rest } = src;
+    return { snap, rest };
+  }
+  if (key !== kind && Object.hasOwn(src, kind)) {
+    const { [kind]: snap = null, ...rest } = src;
+    return { snap, rest };
+  }
+  return { snap: null, rest: { ...src } };
 }
 
-/** PURE: the save's `buyback` read back: one sound, fresh snapshot per kind, or per model home, at most (stale ones dropped). */
+/** PURE: the save's `buyback` read back: sound, fresh snapshots per address (plus legacy bare-kind rows migrated forward). */
 export function normalizeBuyback(saved, now = Date.now()) {
   const out = {};
   for (const [key, row] of Object.entries(saved && typeof saved === 'object' ? saved : {})) {
     const kind = key.split(':')[0];
-    if (!row || typeof row !== 'object' || !HOME_BUYBACK_KINDS.includes(kind) || buybackKey(kind, row) !== key) continue;
+    if (!row || typeof row !== 'object' || !HOME_BUYBACK_KINDS.includes(kind)) continue;
+    const canon = buybackKey(kind, row);
+    if (key !== canon && key !== kind) continue;
     const snap = homeBuybackSnapshot({ kind, street: row.street, lot: row.lot, at: row.at, settings: row.settings });
     if (!snap || !buybackFresh(snap, now)) continue;
     if (row.room && typeof row.room === 'object') {
       const room = buybackRoom({ ...row.room, placed: row.room.pieces });
       if (room) snap.room = room;
     }
-    out[key] = snap;
+    if (!out[canon] || snap.at >= out[canon].at) out[canon] = snap;
   }
   return out;
 }
@@ -241,10 +255,10 @@ export function restoreBuybackRoom(room, kept) {
  * Plain words, no I or we (it is the game speaking).
  */
 export function buybackLine(kind, back = {}) {
-  if (kind === 'lot') return 'Bought back within a game day: its name sign and house are as you left them.';
-  const noun = homeKindRow(kind)?.noun || 'home';
   const placed = Array.isArray(back.placed) ? back.placed.length : 0;
   const skipped = Array.isArray(back.skipped) ? back.skipped.length : 0;
+  if (kind === 'lot' && !placed && !skipped) return 'Bought back within a game day: its name sign and house are as you left them.';
+  const noun = kind === 'lot' ? 'house' : homeKindRow(kind)?.noun || 'home';
   const head = placed ? `Bought back within a game day: your ${noun} is set out as you left it.` : `Bought back within a game day: your ${noun}'s settings are as you left them.`;
   if (!skipped) return head;
   return `${head} ${skipped === 1 ? 'One piece no longer in your Furniture tab was' : `${skipped} pieces no longer in your Furniture tab were`} left out.`;

@@ -220,9 +220,10 @@ export function isRoomPlace(place) {
   return Boolean(readPlaceName(place));
 }
 
-/** The verbs a visitor may use on a Patch of that place's ('street', 'yard', 'treehouse', ...). */
+/** The verbs a visitor may use on a Patch of that place's ('street', 'yard', 'lot:1', 'treehouse', ...). */
 export function placePlotVerbs(place) {
-  return isRoomPlace(place) ? ROOM_PLOT_VERBS : PLOT_VERBS;
+  const at = readPlaceName(place);
+  return at && at.kind !== 'lot' ? ROOM_PLOT_VERBS : PLOT_VERBS;
 }
 
 /** The start of the game day a time falls on (js/game-day.js; the site's HomePool::dayOf). */
@@ -455,7 +456,7 @@ export function normalizeYardActs(list) {
     // Seedling's pet, too (nothing else is named in them).
     const at = placeOfId(raw.target);
     const roomAllowed = raw.kind === 'animal' || raw.kind === 'tree' || raw.kind === 'rock' || raw.kind === 'node'
-      || (raw.kind === 'plot' && ROOM_PLOT_VERBS.includes(raw.verb));
+      || (raw.kind === 'plot' && placePlotVerbs(at.place).includes(raw.verb));
     if (typeof raw.target !== 'string' || (isRoomPlace(at.place) && !roomAllowed)) continue;
     const back = at.place === 'yard';
     const a = at.place !== 'street' ? { ...raw, target: at.id } : raw;

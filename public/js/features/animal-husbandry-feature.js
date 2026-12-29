@@ -1548,11 +1548,7 @@ function herdGroundKeys(engine, herd) {
  */
 function yardFood(engine, herd = YARD_TSID) {
   const stacks = herdGroundKeys(engine, herd).flatMap((k) => ownGroundRows(engine, k));
-  let plots = herd === TOWER_HERD ? {} : engine.streetSlot?.('patches', herd)?.plots || {};
-  // #1987: extra apartments/treehouses key their herds as RH_HOME_APT_<n>/RH_HOME_TREE_<n> while yardTsid stores patches on the base room key.
-  if (herd !== TOWER_HERD && !Object.keys(plots).length && /^RH_HOME_(APT|TREE)_\d+$/.test(herd)) {
-    plots = engine.streetSlot?.('patches', herd.replace(/_\d+$/, ''))?.plots || {};
-  }
+  const plots = herd === TOWER_HERD ? {} : engine.streetSlot?.('patches', herd)?.plots || {};
   const trees = Object.values(plots)
     .filter((p) => p?.stage === 'tree' && p.tree?.classId && p.tree.classId !== 'wood_tree' && p.tree.state)
     .map((p) => p.tree.state);

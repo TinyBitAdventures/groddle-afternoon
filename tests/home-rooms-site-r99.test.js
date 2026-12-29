@@ -29,7 +29,7 @@ const php = (value, obj = false) => `json_decode(base64_decode('${Buffer.from(JS
 describe('room numbers (Quarter.php)', { skip: skipSite }, () => {
   const row = (user_id, kind, street, lot, claimed_at, room = 0) => ({ user_id, kind, street, lot, claimed_at, room });
 
-  it('homes held before are numbered per player and kind in the order they were bought; lots stay 0', () => {
+  it('homes held before are numbered per player and kind in the order they were bought; extra lots get 1, 2...', () => {
     const rows = [
       row(7, 'apartment', 'GB', 10, '2026-12-02 00:00:00'), row(7, 'apartment', 'GA', 20, '2026-12-01 00:00:00'),
       row(7, 'apartment', 'GA', 15, '2026-12-02 00:00:00'), row(7, 'treehouse', 'GT', 5, '2026-12-03 00:00:00'),
@@ -37,7 +37,7 @@ describe('room numbers (Quarter.php)', { skip: skipSite }, () => {
       row(8, 'treehouse', 'GT', 6, '2026-12-01 00:00:00'), row(8, 'treehouse', 'GT', 7, '2026-12-01 00:00:00'),
     ];
     const plan = run(`echo json_encode(Quarter::roomPlan(${php(rows)}));`);
-    assert.deepEqual(plan, [{ street: 'GA', lot: 15, room: 1 }, { street: 'GB', lot: 10, room: 2 }, { street: 'GT', lot: 7, room: 1 }]);
+    assert.deepEqual(plan, [{ street: 'GA', lot: 15, room: 1 }, { street: 'GB', lot: 10, room: 2 }, { street: 'GQ', lot: 2, room: 1 }, { street: 'GT', lot: 7, room: 1 }]);
     const after = rows.map((r) => ({ ...r, room: plan.find((p) => p.street === r.street && p.lot === r.lot)?.room ?? r.room }));
     assert.deepEqual(run(`echo json_encode(Quarter::roomPlan(${php(after)}));`), [], 'a second run changes nothing');
     const gap = [row(7, 'apartment', 'GA', 1, '2026-12-05 00:00:00', 0), row(7, 'apartment', 'GA', 2, '2026-12-01 00:00:00', 2)];
@@ -46,7 +46,7 @@ describe('room numbers (Quarter.php)', { skip: skipSite }, () => {
 
   it('a claim takes the smallest number free of its kind', () => {
     const rows = [{ kind: 'apartment', room: 0 }, { kind: 'apartment', room: 2 }, { kind: 'treehouse', room: 1 }, { kind: 'lot', room: 0 }];
-    assert.deepEqual(run(`$r = ${php(rows)}; echo json_encode([Quarter::roomFor($r, 'apartment'), Quarter::roomFor($r, 'treehouse'), Quarter::roomFor($r, 'lot'), Quarter::roomFor([], 'apartment')]);`), [1, 0, 0, 0]);
+    assert.deepEqual(run(`$r = ${php(rows)}; echo json_encode([Quarter::roomFor($r, 'apartment'), Quarter::roomFor($r, 'treehouse'), Quarter::roomFor($r, 'lot'), Quarter::roomFor([], 'apartment')]);`), [1, 0, 1, 0]);
     assert.equal(run(`echo json_encode(Quarter::roomFor(array_map(fn ($n) => ['kind' => 'treehouse', 'room' => $n], range(0, 99)), 'treehouse'));`), null);
   });
 });

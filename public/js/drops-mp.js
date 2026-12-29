@@ -177,7 +177,7 @@ export function bucketTake(b, now, { burst = DROP_RATE.burst, everyMs = DROP_RAT
  */
 export function fullPlaceName(street) {
   const home = homePlaceOf(street);
-  if (home?.room === 'interior') return 'house';
+  if (home?.room === 'interior' || homeFloorOf(street)?.room === 'lot') return 'house';
   if (home?.room === 'tower') return 'Tower floor';
   if (isHallClubStreet(street)) return 'hall room';
   return 'street';
@@ -271,9 +271,10 @@ export function homePlaceOf(street) {
  * with dashes), as homePlaceOf answers: { owner, room: 'interior' | 'tower', floor }, or null.
  */
 export function ledgerFloorOf(street) {
-  const m = /^HOUSE-([1-9][0-9]{0,17})(?:-([12]))?$|^TOWER-([1-9][0-9]{0,17})-([0-9])$/.exec(String(street || ''));
+  const m = /^HOUSE-([1-9][0-9]{0,17})(?:-([12]))?$|^TOWER-([1-9][0-9]{0,17})-([0-9])$|^LOT-([1-9][0-9]{0,17})-([1-9]\d?)$/.exec(String(street || ''));
   if (!m) return null;
   if (m[3]) return { owner: Number(m[3]), room: 'tower', floor: Number(m[4]) };
+  if (m[5]) return { owner: Number(m[5]), room: 'lot', floor: Number(m[6]) };
   return { owner: Number(m[1]), room: 'interior', floor: Number(m[2] || 0) };
 }
 
@@ -374,7 +375,7 @@ export const ATTIC_BAND = Object.freeze({ top: 0, bottom: 188 });
  */
 export function isHouseAtticStack(street, x, y) {
   const place = homePlaceOf(street);
-  if (place?.room !== 'interior') return false;
+  if (place?.room !== 'interior' && homeFloorOf(street)?.room !== 'lot') return false;
   const rx = Number(x);
   const ry = Number(y);
   return Number.isFinite(rx) && Number.isFinite(ry) && rx >= 0 && ry >= ATTIC_BAND.top && ry < ATTIC_BAND.bottom;

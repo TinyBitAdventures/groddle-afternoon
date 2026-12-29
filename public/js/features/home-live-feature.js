@@ -26,7 +26,7 @@
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import { HOME_LIVE_STACK_PLACES, HOME_LIVE_WAIT_MS, changedHomeKinds, homeLivePrints, homeRefreshFrames } from '../home-live.js?v=8230bc61';
-import { ownGroundRows } from '../ground-stacks.js?v=22792362';
+import { ownGroundPlaces, ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 export const HOME_LIVE_FEATURE_ID = 'home-live';
 
@@ -91,8 +91,9 @@ export function createHomeLive({ store = saveStore, now = () => Date.now(), time
 
   return {
     saved(save, engine) {
-      // R50: the owner's own stacks in the house and Tower, as the site shows them to visitors.
-      const stacks = engine ? Object.fromEntries(HOME_LIVE_STACK_PLACES.map((k) => [k, ownGroundRows(engine, k)])) : null;
+      // R50 / #2071: the owner's own stacks in the house, Tower, and extra Quarter lots, as the site shows them to visitors.
+      const lotStackKeys = engine ? Object.keys(ownGroundPlaces(engine)).filter((k) => /^RH_HOME_LOT_[1-9]\d?$/.test(k)) : [];
+      const stacks = engine ? Object.fromEntries([...HOME_LIVE_STACK_PLACES, ...lotStackKeys].map((k) => [k, ownGroundRows(engine, k)])) : null;
       const prints = homeLivePrints(save, stacks);
       if (!prints.yard) {
         published = null;

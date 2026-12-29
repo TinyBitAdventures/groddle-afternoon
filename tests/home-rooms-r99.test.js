@@ -260,7 +260,7 @@ describe('the doors (solo)', () => {
   const held = { street: '', lot: 0, apartment: { street: GT2, lot: 240, paid: 1500 }, extra: [{ street: GT2, lot: 210, kind: 'apartment', paid: 1500 }], bonusUnlocked: 1 };
 
   it('a save from before gives the later homes the next numbers', () => {
-    assert.deepEqual(roomsGiven([{ kind: 'apartment', lot: 1 }, { kind: 'lot', lot: 2 }, { kind: 'apartment', lot: 3 }], { lot: 9 }).map((e) => e.room), [1, undefined, 2]);
+    assert.deepEqual(roomsGiven([{ kind: 'apartment', lot: 1 }, { kind: 'lot', lot: 2 }, { kind: 'apartment', lot: 3 }], { lot: 9 }).map((e) => e.room), [1, 1, 2]);
     assert.deepEqual(roomsGiven([{ kind: 'apartment', lot: 1, room: 0 }], { lot: 9, room: 2 }).map((e) => e.room || 0), [0]);
   });
 

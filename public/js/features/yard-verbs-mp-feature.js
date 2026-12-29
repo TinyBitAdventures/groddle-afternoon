@@ -384,8 +384,8 @@ function createSession(engine, client) {
   }
 
   function houseX(view) {
-    // A treehouse yard's things, and an apartment's, stand at their own world x (homes-feature drawVisitorYard).
-    if (isRoomPlace(view.place)) return 0;
+    // A treehouse yard's things, and an apartment's/model home's, stand at their own world x; an extra Quarter lot has a house back yard.
+    if (isRoomPlace(view.place) && !String(view.place).startsWith('lot:')) return 0;
     return homeStreetLayout(yardState(view)).houseX;
   }
 
@@ -491,7 +491,7 @@ function createSession(engine, client) {
     sprite.y = patchY(x) + 2;
     sprite.zIndex = patchZ(sprite.zIndex, x);
     engine.entityLayer.addChild(sprite);
-    const target = engine.register({ classId: CLASS_PLOT, featureId: YARD_VERBS_MP_ID, label: plotLabel(plot), subtitle: plotStatusLabel(plot, Date.now()), sprite, yardVisit: { kind: 'plot', id: p.key }, ...(isRoomPlace(visit.place) ? { emptyMenuGrowl: T.notYours(visit.name) } : {}) });
+    const target = engine.register({ classId: CLASS_PLOT, featureId: YARD_VERBS_MP_ID, label: plotLabel(plot), subtitle: plotStatusLabel(plot, Date.now()), sprite, yardVisit: { kind: 'plot', id: p.key }, ...(isRoomPlace(visit.place) && !String(visit.place).startsWith('lot:') ? { emptyMenuGrowl: T.notYours(visit.name) } : {}) });
     visit.plots.set(p.key, { key: p.key, x, i, plot, sprite, target });
   }
 
@@ -564,7 +564,7 @@ function createSession(engine, client) {
   function draw(view, tsid, name) {
     clearVisit();
     const place = placePrefix(view.place) ? view.place : 'street';
-    const back = place === 'yard';
+    const back = place === 'yard' || String(place).startsWith('lot:');
     // G1225 / #1321: in split home scenes (house back yard, treehouse yard, apartment balcony), animals keep to their side of the wall.
     const queriedBounds = engine.query?.('homeAnimalBounds', engine) ?? null;
     const roomX = back ? Number(engine.query?.('homeVisitHere', engine)?.roomX) || 0 : 0;
@@ -1469,8 +1469,7 @@ function createSession(engine, client) {
     const [kind, roomStr] = String(place).split(':', 2);
     const room = roomStr ? Number(roomStr) || 0 : 0;
     const parts = hs.roomParts?.(kind, room);
-    if (kind === 'apartment') return parts?.bog || parts?.cult || hs.bogCult;
-    if (kind === 'treehouse') return parts?.cult || hs.treeCult;
+    if (kind === 'apartment') return parts?.bog || parts?.cult || null;
     return parts?.cult || null;
   }
 

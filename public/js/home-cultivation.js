@@ -577,8 +577,10 @@ export function normalizeCultivationState(seed = {}) {
     ? HOME_LIMITS.MAX_BACKYARD_SEGMENTS - HOME_LIMITS.START_BACKYARD_SEGMENTS
     : HOME_LIMITS.MAX_FRONTYARD_LEFT_SEGMENTS - HOME_LIMITS.START_FRONTYARD_LEFT_SEGMENTS;
   const maxRight = back ? 0 : HOME_LIMITS.MAX_FRONTYARD_RIGHT_SEGMENTS - HOME_LIMITS.START_FRONTYARD_RIGHT_SEGMENTS;
+  const homeRoom = back && Number.isInteger(Number(seed?.homeRoom)) && Number(seed.homeRoom) > 0 ? Number(seed.homeRoom) : 0;
   const state = {
     ...(back ? { yard: BACK_YARD } : {}),
+    ...(homeRoom ? { homeRoom } : {}),
     items,
     nextId: Math.max(items.reduce((m, r) => Math.max(m, r.id), 0) + 1, Math.floor(finite(seed?.nextId, 1))),
     yardLeft: Math.max(0, Math.min(maxLeft, Math.floor(finite(seed?.yardLeft, 0)))),
@@ -680,8 +682,9 @@ export function createCultivationState(seed = {}) {
 }
 
 /** A house's back yard (homes_init_config: yard_expansions = START_BACKYARD_SEGMENTS). */
-export function createBackYardState(seed = {}) {
-  return normalizeCultivationState({ ...(seed || {}), yard: BACK_YARD });
+export function createBackYardState(seed = {}, opts = {}) {
+  const room = Number(opts?.room ?? opts?.homeRoom ?? seed?.homeRoom) || 0;
+  return normalizeCultivationState({ ...(seed || {}), yard: BACK_YARD, ...(room > 0 ? { homeRoom: room } : {}) });
 }
 
 /** Yard segments on each side of the house lot (the back yard: all on the left). */
@@ -1277,14 +1280,14 @@ export function depleteCultivation(state, id, opts = {}) {
   item.cycle = (item.cycle || 0) + 1;
   if (opts.wotd) item.wotd = true;
   delete state.gardens[item.id];
-  return { ok: true, item, label: def.label, jobId: restoreJobId(item, isModelYard(state) ? state : null) };
+  return { ok: true, item, label: def.label, jobId: restoreJobId(item, state) };
 }
 
 /** The proto's project id (items/proto_*.js setJobData 'proto-'+tsid); the back yard's have their own. */
 export function restoreJobId(item, state = null) {
-  // R99: the gardens of a second apartment or treehouse have their room's number in it.
+  // R99 / #2071: the gardens of a second apartment, treehouse, or extra Quarter lot have their room's number in it.
   const room = Number(state?.homeRoom) > 0 ? Number(state.homeRoom) : '';
-  return `home-proto-${isBackYard(state) ? 'back-' : isBalcony(state) ? `apt${room}-` : isTreeYard(state) ? `tree${room}-` : isBogCellar(state) ? `bog${room}-` : isModelYard(state) ? `model${room}-` : ''}${item.id}-${item.cycle || 1}`;
+  return `home-proto-${isBackYard(state) ? (room ? `lot${room}-` : 'back-') : isBalcony(state) ? `apt${room}-` : isTreeYard(state) ? `tree${room}-` : isBogCellar(state) ? `bog${room}-` : isModelYard(state) ? `model${room}-` : ''}${item.id}-${item.cycle || 1}`;
 }
 
 /** Reward multiplier the restore pays (quest.js: spirit.getMaxWearMultiplier()). */

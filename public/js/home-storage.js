@@ -965,10 +965,10 @@ export const TREEHOUSE_BOX_UID_BASE = HOME_KINDS.treehouse.boxes;
  * owner's further homes (js/home-kinds.js boxes). That home is `place`, its name ('model:1'), or the older
  * `apartment` / `treehouse` with `room`. 0 for no box, and for a home there is not.
  */
-export function boxSiteUid(id, tower = null, { apartment = false, treehouse = false, room = 0, place = '' } = {}) {
+export function boxSiteUid(id, tower = null, { apartment = false, treehouse = false, lot = false, room = 0, place = '' } = {}) {
   const n = whole(id);
   if (!(n > 0) || n >= TOWER_BOX_UID_BASE) return 0;
-  const named = place || (treehouse ? placeName('treehouse', room) : apartment ? placeName('apartment', room) : '');
+  const named = place || (treehouse ? placeName('treehouse', room) : apartment ? placeName('apartment', room) : lot ? placeName('lot', room) : '');
   if (named && named !== 'house') {
     const at = readPlaceName(named);
     // R99: a second apartment's or treehouse's (room 1) are a million on, as the next Tower floor's.
@@ -993,8 +993,9 @@ export function boxPlaceOf(uid) {
   if (kind) {
     const rest = n - HOME_KINDS[kind].boxes;
     const room = Math.floor(rest / HOME_KIND_ROOM_BOXES);
-    if (!isRoomOf(kind, room)) return { tower: null, apartment: false, treehouse: false, id: -1 };
-    return { tower: null, apartment: kind === 'apartment', treehouse: kind === 'treehouse', ...(kind === 'model' ? { model: true } : {}), id: rest % HOME_KIND_ROOM_BOXES, ...(room ? { room } : {}) };
+    const id = rest % HOME_KIND_ROOM_BOXES;
+    if (!isRoomOf(kind, room) || id <= 0) return { tower: null, apartment: false, treehouse: false, id: -1 };
+    return { tower: null, apartment: kind === 'apartment', treehouse: kind === 'treehouse', ...(kind === 'model' ? { model: true } : {}), ...(kind === 'lot' ? { lot: true } : {}), id, ...(room ? { room } : {}) };
   }
   if (n < TOWER_BOX_UID_BASE) return { tower: null, apartment: false, treehouse: false, id: n };
   return { tower: Math.floor(n / TOWER_BOX_UID_BASE) - 1, apartment: false, treehouse: false, id: n % TOWER_BOX_UID_BASE };

@@ -94,6 +94,7 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   roommateApartment: 'Roommate alert! Your friend will have access to everything in your apartment, including your crops and cabinet.',
   roommateTreehouse: 'Roommate alert! Your friend will have access to everything in your treehouse, including your crops and cabinet.',
   roommateModel: 'Roommate alert! Your friend will have access to everything in your estate, including your crops and cabinet.',
+  roommateLot: 'Roommate alert! Your friend will have access to everything in your Quarter lot, including your crops and cabinet.',
   keyPlaceLabel: 'Which key?',
   success: 'Success!',
   // ACLKeyGivenElementUI.as 34, 48-49, 64-65; ACLKeyReceivedElementUI.as 40, 69, 78.
@@ -131,6 +132,7 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   /** Ours (own-a-model-home): the same two at a model home's door. */
   letYouInModel: (name) => `${name || 'The owner'} has let you into their estate.`,
   modelLocked: 'That estate is locked.',
+  lotLocked: 'That Quarter lot is locked.',
   // Ours: the source sent the keyring's update alone.
   keyTaken: (name, place = 'house') => `${name} took back the key to their ${homeNoun(place)}.`,
   /** inc_houses.js 452-457: a blocked visitor at the door. */
@@ -479,9 +481,15 @@ export function insideProofUntil(owner) {
   return untils.length ? Math.min(...untils) : 0;
 }
 
-/** Forgets owner's let-in proofs, every place (walked out, or the owner went offline). */
-export function forgetInside(owner) {
+/** Forgets owner's let-in proof for `place` (or every place when `place` is empty, e.g. owner went offline). */
+export function forgetInside(owner, place = '') {
   const id = positiveId(owner);
+  if (!id) return;
+  if (place) {
+    const p = insidePlace(place);
+    if (p) insideProofs.delete(`${id}:${p}`);
+    return;
+  }
   for (const k of proofKeys(id)) insideProofs.delete(k);
 }
 
@@ -707,6 +715,9 @@ export function normalizeHomeView(raw, place = '') {
     // The model home the visit is at (place 'model:1'): its room (homes.model) and where it stands.
     insideModel: answer.insideModel === true,
     model: visitHomeLot(answer.model),
+    // #2071: an extra Quarter lot house the visit is at (place 'lot:1'): its room (homes.lot) and where it stands.
+    insideLot: answer.insideLot === true,
+    lot: visitHomeLot(answer.lot),
     // Which of the owner's further homes this answer was read for ('model:1'), '' for none.
     at: placeName(readPlaceName(place)?.kind, readPlaceName(place)?.room),
     // Place doors (ours, 2026-12-13): each place's door setting (PlaceAccess), 'knock' where none came.
@@ -900,7 +911,7 @@ export function visitKeyFlag(msg, visit) {
 }
 
 /** Glitch's roommate warning under a give, by the kind of home. */
-export const roommateText = (place) => ({ house: NEIGHBOURS_TEXT.roommate, apartment: NEIGHBOURS_TEXT.roommateApartment, treehouse: NEIGHBOURS_TEXT.roommateTreehouse, model: NEIGHBOURS_TEXT.roommateModel }[homeKind(place)] || '');
+export const roommateText = (place) => ({ house: NEIGHBOURS_TEXT.roommate, apartment: NEIGHBOURS_TEXT.roommateApartment, treehouse: NEIGHBOURS_TEXT.roommateTreehouse, model: NEIGHBOURS_TEXT.roommateModel, lot: NEIGHBOURS_TEXT.roommateLot }[homeKind(place)] || '');
 
 /** The keys I gave to one home, newest first. */
 export function keysGivenTo(keys, place = 'house') {
@@ -1527,7 +1538,7 @@ export function placeDoorControl(place, state) {
 
 /** PURE: the locked line a visitor reads at a place's door (homes.go homeLockedText); '' for no home. */
 export function placeLockedText(place) {
-  return { house: NEIGHBOURS_TEXT.houseLocked, apartment: NEIGHBOURS_TEXT.aptLocked, treehouse: NEIGHBOURS_TEXT.treeLocked, model: NEIGHBOURS_TEXT.modelLocked }[homeKind(place)] || '';
+  return { house: NEIGHBOURS_TEXT.houseLocked, apartment: NEIGHBOURS_TEXT.aptLocked, treehouse: NEIGHBOURS_TEXT.treeLocked, model: NEIGHBOURS_TEXT.modelLocked, lot: NEIGHBOURS_TEXT.lotLocked }[homeKind(place)] || '';
 }
 
 const escapeAttr = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

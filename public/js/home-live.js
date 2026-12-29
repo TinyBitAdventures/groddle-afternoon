@@ -131,7 +131,11 @@ function stackLook(places) {
   const p = obj(places);
   if (!p) return null;
   const out = {};
-  for (const key of HOME_LIVE_STACK_PLACES) {
+  const lotKeys = Object.keys(p).filter((k) => {
+    const at = homeRoomOfKey(k);
+    return at?.kind === 'lot' && at.room > 0 && homeRoomKey('lot', at.room) === k;
+  }).sort();
+  for (const key of [...HOME_LIVE_STACK_PLACES, ...lotKeys]) {
     const rows = Array.isArray(p[key]) ? p[key] : [];
     if (rows.length) {
       out[key] = rows.filter(obj).map((r) => {
@@ -310,6 +314,8 @@ export function visitSceneKey(view) {
       ...(obj(homes.treehouseRooms) ? { treehouseRooms: stripRooms(homes.treehouseRooms, stripTree) } : {}),
       ...(obj(homes.model) ? { model: stripTree(homes.model) } : {}),
       ...(obj(homes.modelRooms) ? { modelRooms: stripRooms(homes.modelRooms, stripTree) } : {}),
+      ...(obj(homes.lot) ? { lot: stripTree(homes.lot) } : {}),
+      ...(obj(homes.lotRooms) ? { lotRooms: stripRooms(homes.lotRooms, stripTree) } : {}),
     },
     butler: view?.butler || null,
     gnomes: view?.gnomes || null,
@@ -317,13 +323,13 @@ export function visitSceneKey(view) {
   });
 }
 
-/** Where a room's row keeps the garden of each yard: homes.apartment.balcony, .bogCellar, homes.treehouse.yard, modelRooms[n].yard. */
-const YARD_FIELD = Object.freeze({ balcony: 'balcony', bog_cellar: 'bogCellar', tree: 'yard', model: 'yard' });
+/** Where a room's row keeps the garden of each yard: homes.apartment.balcony, .bogCellar, homes.treehouse.yard, modelRooms[n].yard, lotRooms[n].yard. */
+const YARD_FIELD = Object.freeze({ balcony: 'balcony', bog_cellar: 'bogCellar', tree: 'yard', model: 'yard', lot: 'yard' });
 
 /**
  * The plots of a garden in a home view, by its id: yard 'street' (cult), 'back' (backYard), 'balcony' / 'bog_cellar'
- * (apartment, or apartmentRooms[n]), 'tree' (treehouse, or treehouseRooms[n]) or 'model:n' (modelRooms[n], or the view's
- * `model` when it is of that home: neighbours-mp.js homeAnswerAt); null for a yard there is not.
+ * (apartment, or apartmentRooms[n]), 'tree' (treehouse, or treehouseRooms[n]), 'model:n' (modelRooms[n]) or 'lot:n'
+ * (lotRooms[n]); null for a yard there is not.
  */
 export function visitGardenPlots(view, yard, id) {
   const homes = obj(view?.homes) || {};
@@ -331,7 +337,7 @@ export function visitGardenPlots(view, yard, id) {
   let st = null;
   if (at) {
     const { saved, savedRooms } = HOME_KINDS[at.kind];
-    const shown = at.kind === 'model' && view?.at === placeName(at.kind, at.room) ? homes.model : null;
+    const shown = (at.kind === 'model' || at.kind === 'lot') && view?.at === placeName(at.kind, at.room) ? homes[at.kind] : null;
     st = obj(obj(at.room ? obj(homes[savedRooms])?.[at.room] ?? shown : homes[saved])?.[YARD_FIELD[at.yard]]);
   } else if (yard === 'back') {
     st = obj(homes.backYard);

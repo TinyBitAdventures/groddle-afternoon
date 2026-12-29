@@ -391,7 +391,7 @@ function createSession(engine, client) {
     // #851: an apartment (js/apartment.js), yours or a friend's, is a place of its own (Glitch's apt01,
     // template LCR13BOJ0PK1E46): none of the house's poles, sale hit boxes or piles are in it. A model home is one too.
     const seen = readVisitScene(engine.streetTsid);
-    if (seen?.room === 'apartment' || seen?.room === 'model') return '';
+    if (seen?.room === 'apartment' || seen?.room === 'model' || seen?.room === 'lot') return '';
     if (visit && seen?.owner === visit.owner) return 'visit';
     const home = engine.homeContext?.() || {};
     if (!home.inHome) return '';
@@ -2029,16 +2029,18 @@ function createSession(engine, client) {
       if (w === 'house') return { owner: me(), room: 'interior', floor: 0, houseX: ownGeometry().house.roomX, own: true };
       const seen = readVisitScene(engine.streetTsid);
       if (seen?.room === 'tower') return { owner: seen.owner, room: 'tower', floor: seen.floor, houseX: 0, own: false };
+      if (seen?.room === 'lot') return { owner: seen.owner, room: 'lot', floor: seen.floor, houseX: Number(engine.query?.('homeVisitHere', engine)?.roomX) || 0, own: false };
       if (w === 'visit') {
         if (visit.room === 'street' && seen?.room === 'street') return { owner: visit.owner, room: 'street', floor: 0, houseX: visit.houseX, own: false };
         if (visit.room === 'interior' && seen?.room === 'interior' && seen.floor === (visit.floor || 0)) return { owner: visit.owner, room: 'interior', floor: seen.floor, houseX: seen.floor ? 0 : visit.roomX, own: false };
         return null;
       }
-      // My own Tower floor or upper house floor (the homes feature's scene: a room with a tower floor, or houseFloor).
+      // My own Tower floor, upper house floor, or extra Quarter lot house.
       const home = engine.homeContext?.() || {};
       const scene = homesFeature._state?.()?.scene;
       if (home.inHome && scene?.room === 'interior' && Number.isInteger(scene.tower) && scene.tower >= 0) return { owner: me(), room: 'tower', floor: scene.tower, houseX: 0, own: true };
       if (home.inHome && scene?.room === 'interior' && scene.tower == null && Number(scene.houseFloor) > 0) return { owner: me(), room: 'interior', floor: Number(scene.houseFloor), houseX: 0, own: true };
+      if (home.inHome && scene?.room === 'interior' && scene.lot === true && Number(scene.lotRoom) > 0) return { owner: me(), room: 'lot', floor: Number(scene.lotRoom), houseX: Number(scene.background?.houseX) || 0, own: true };
       return null;
     },
     saleLock(decor, id) {

@@ -247,11 +247,12 @@ function where(engine) {
   // home_boxes.go); Find Sellers (Austin 2026-11-29): and a Tower floor's boxes, open to everyone.
   const vs = visit ? readVisitScene(engine.streetTsid) : null;
   // Apartment keys (2026-11-30): and the owner's apartment, whose cabinets its key-holders open.
-  if (visit?.apartment) return vs?.owner === visit.owner && vs.room === 'apartment' ? 'visit' : '';
-  // Treehouses online (2026-12-06): and the owner's treehouse, whose cabinets the house's key-holders open.
-  // And a model home of theirs, that one by its number, whose cabinets its own key-holders open.
+  if (visit?.apartment) return vs?.owner === visit.owner && vs.room === 'apartment' && (vs.floor || 0) === (visit.roomNo || 0) ? 'visit' : '';
+  // Treehouses online (2026-12-06): and the owner's treehouse, whose cabinets its key-holders open.
+  // And a model home or extra Quarter lot of theirs, that one by its number, whose cabinets its own key-holders open.
   if (visit?.model) return vs?.owner === visit.owner && vs.room === 'model' && vs.floor === visit.roomNo ? 'visit' : '';
-  if (visit?.treehouse) return vs?.owner === visit.owner && vs.room === 'treehouse' ? 'visit' : '';
+  if (visit?.lot) return vs?.owner === visit.owner && vs.room === 'lot' && vs.floor === visit.roomNo ? 'visit' : '';
+  if (visit?.treehouse) return vs?.owner === visit.owner && vs.room === 'treehouse' && (vs.floor || 0) === (visit.roomNo || 0) ? 'visit' : '';
   if (visit && vs?.owner === visit.owner && ((visit.tower == null && vs.room === 'interior' && !vs.floor) || (visit.tower != null && vs.room === 'tower' && vs.floor === visit.tower))) return 'visit';
   if (!engine.homeContext?.()?.inHome) return '';
   const st = homesFeature._state?.();
@@ -263,6 +264,7 @@ function where(engine) {
 function visitPlace(info) {
   if (info?.room === 'apartment' || info?.room === 'treehouse') return true;
   if (info?.room === 'model') return placeName('model', info.roomNo) !== '';
+  if (info?.room === 'lot') return placeName('lot', info.roomNo) !== '';
   if (info?.room === 'interior') return !(Number(info.floor) > 0);
   return info?.room === 'tower' && info.construction !== true && Number.isInteger(Number(info.floor)) && Number(info.floor) >= 0;
 }
@@ -280,11 +282,11 @@ function ownState() {
 const ownUid = (id) => boxSiteUid(id, ownState().tower);
 /** A visited box's uid at the site and the server, and back from theirs to the piece here (-1: not this room's). */
 const visitUid = (id) => boxSiteUid(id, visit?.tower ?? null, { apartment: visit?.apartment === true, treehouse: visit?.treehouse === true, room: visit?.roomNo || 0, place: visitHome() });
-/** The visited model home's place name ('model:1'), '' in any other home. */
-const visitHome = () => (visit?.model ? placeName('model', visit.roomNo) : '');
+/** The visited model home or extra Quarter lot's place name ('model:1', 'lot:1'), '' in any other home. */
+const visitHome = () => (visit?.model ? placeName('model', visit.roomNo) : visit?.lot ? placeName('lot', visit.roomNo) : '');
 function visitLocal(uid) {
   const p = boxPlaceOf(uid);
-  return p.tower === (visit?.tower ?? null) && p.apartment === (visit?.apartment === true) && p.treehouse === (visit?.treehouse === true) && (p.model === true) === (visit?.model === true) && (p.room || 0) === (visit?.roomNo || 0) ? p.id : -1;
+  return p.tower === (visit?.tower ?? null) && p.apartment === (visit?.apartment === true) && p.treehouse === (visit?.treehouse === true) && (p.model === true) === (visit?.model === true) && (p.lot === true) === (visit?.lot === true) && (p.room || 0) === (visit?.roomNo || 0) ? p.id : -1;
 }
 
 function ownRow(uid) {
@@ -1775,7 +1777,7 @@ export const homeStorageFeature = {
     }
     const tower = info.room === 'tower';
     // Apartment keys: in the apartment `key` is its key (neighbours-mp-feature passes visit.aptKey).
-    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, tower: tower ? Number(info.floor) : null, apartment: info.room === 'apartment', treehouse: info.room === 'treehouse', model: info.room === 'model', roomNo: Number(info.roomNo) || 0, roomX: Number(info.spots?.roomX) || 0, roomY: Number(info.spots?.roomY) || 0, pieces: info.spots?.pieces || [], data: null };
+    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, tower: tower ? Number(info.floor) : null, apartment: info.room === 'apartment', treehouse: info.room === 'treehouse', model: info.room === 'model', lot: info.room === 'lot', roomNo: Number(info.roomNo) || 0, roomX: Number(info.spots?.roomX) || 0, roomY: Number(info.spots?.roomY) || 0, pieces: info.spots?.pieces || [], data: null };
     drawnKey = '';
     refreshVisit(engine);
     return null;

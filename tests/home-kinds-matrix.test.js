@@ -37,8 +37,8 @@ const HOMES = HOME_KIND_NAMES.flatMap((kind) => [...new Set([HOME_KINDS[kind].fi
   .filter((room) => isRoomOf(kind, room)).map((room) => ({ kind, room, place: placeOf(kind, room) })));
 const ROOMS = HOMES.filter((h) => HOME_KINDS[h.kind].rooms);
 /** Places that are no home, and kinds: a bare 'model' among them. */
-const NO_PLACES = ['model', 'model:0', 'model:100', 'apartment:0', 'apartment:100', 'house:1', 'shed', 'shed:1', 'constructor', '__proto__'];
-const NO_KINDS = ['shed', 'lot', 'tower', 'constructor', '__proto__'];
+const NO_PLACES = ['model', 'model:0', 'model:100', 'lot', 'lot:0', 'lot:100', 'apartment:0', 'apartment:100', 'house:1', 'shed', 'shed:1', 'constructor', '__proto__'];
+const NO_KINDS = ['shed', 'tower', 'constructor', '__proto__'];
 const say = (h) => h.place;
 
 /** One name a home from `make`, none shared; `read` gives each back as `{ kind, room }` or its place. */
@@ -60,7 +60,7 @@ function ownNames(homes, make, read) {
 
 describe('every home has names of its own, in the game', () => {
   it('there is something to test: a first, a second and a last home of every kind with rooms', () => {
-    assert.deepEqual(HOMES.map(say), ['house', 'apartment', 'apartment:1', 'apartment:2', 'apartment:99', 'treehouse', 'treehouse:1', 'treehouse:2', 'treehouse:99', 'model:1', 'model:2', 'model:99']);
+    assert.deepEqual(HOMES.map(say), ['house', 'apartment', 'apartment:1', 'apartment:2', 'apartment:99', 'treehouse', 'treehouse:1', 'treehouse:2', 'treehouse:99', 'model:1', 'model:2', 'model:99', 'lot:1', 'lot:2', 'lot:99']);
   });
 
   it('1, 7, 14: the save\'s key for its floor, herd and Patches, whichever room is shown', () => {
@@ -86,9 +86,10 @@ describe('every home has names of its own, in the game', () => {
   });
 
   it('2: a new home\'s room number is the first free one its kind has', () => {
-    assert.deepEqual(ROOM_KINDS.map((k) => R.freeRoomNo([], k)), [0, 0, 1]);
-    assert.deepEqual(ROOM_KINDS.map((k) => R.freeRoomNo([0, 1], k)), [2, 2, 2]);
+    assert.deepEqual(ROOM_KINDS.map((k) => R.freeRoomNo([], k)), [0, 0, 1, 1]);
+    assert.deepEqual(ROOM_KINDS.map((k) => R.freeRoomNo([0, 1], k)), [2, 2, 2, 2]);
     assert.equal(R.freeRoomNo([2], 'model'), 1);
+    assert.equal(R.freeRoomNo([2], 'lot'), 1);
     for (const kind of [...NO_KINDS, 'house']) assert.equal(R.freeRoomNo([], kind), null, kind);
   });
 
@@ -211,7 +212,7 @@ describe('every home has names of its own, in the game', () => {
   it('31: where you are, and the way back', () => {
     const at = (tsid) => H.homePlaceOf({ owned: true, inHome: true }, { tsid });
     for (const kind of HOME_KIND_NAMES) {
-      const tsid = kind === 'model' ? 'RH_HOME_MODEL_2' : HOME_KINDS[kind].scene;
+      const tsid = kind === 'model' ? 'RH_HOME_MODEL_2' : kind === 'lot' ? 'RH_HOME_LOT_2' : HOME_KINDS[kind].scene;
       assert.equal(at(tsid), kind);
       assert.equal(H.isHomePlaceTsid(tsid), true, tsid);
       assert.ok(H.HOME_PLACE_TEXT[kind], `${kind} has words`);
@@ -258,7 +259,11 @@ describe('every home has names of its own, in the game', () => {
       const prefix = Y.placePrefix(h.place);
       assert.deepEqual(Y.placeOfId(`${prefix}patch:0`), { place: h.place, id: 'patch:0' });
       const act = (over) => ({ id: 'yd-0123456789abcdef', kind: 'animal', target: `${prefix}a3`, verb: 'pet', from: { id: 9 }, at: 1, ...over });
-      assert.deepEqual(Y.normalizeYardActs([act(), act({ kind: 'plot', target: `${prefix}patch:0`, verb: 'dig' })]).map((a) => [a.place, a.target]), [[h.place, 'a3']], 'digging a Patch there is the owner\'s');
+      assert.deepEqual(
+        Y.normalizeYardActs([act(), act({ kind: 'plot', target: `${prefix}patch:0`, verb: 'dig' })]).map((a) => [a.place, a.target]),
+        h.kind === 'lot' ? [[h.place, 'a3'], [h.place, 'patch:0']] : [[h.place, 'a3']],
+        'digging a Patch in an apt/treehouse/model is the owner\'s; a Quarter lot back yard allows full patch verbs',
+      );
       assert.equal(Y.barePlaceAnswer({ place: h.place, animals: [{ id: `${prefix}a3` }, { id: 'a4' }, { id: 'x1:a5' }] }).animals.length, 1);
     }
     ownNames(ROOMS, (h) => Y.placeStreet(h.place));
@@ -276,8 +281,8 @@ describe('every home has names of its own, in the game', () => {
     for (const h of ROOMS) assert.deepEqual([S.boxPlaceOf(S.boxSiteUid(5, null, { place: h.place })).id, S.boxPlaceOf(S.boxSiteUid(5, null, { place: h.place })).room || 0], [5, h.room]);
     // The older way of saying it is the same number.
     for (const h of ROOMS.filter((r) => r.kind !== 'model')) assert.equal(S.boxSiteUid(5, null, { [h.kind]: true, room: h.room }), S.boxSiteUid(5, null, { place: h.place }));
-    // Between two kinds' last and first rooms, and past them all, there is no home; nor is a model home's 0.
-    for (const uid of [200000000 - 5, 300000000 - 5, 300000005, 400000005, 99e9]) assert.deepEqual([S.boxHomeName(uid), S.boxPlaceOf(uid).id], uid === 200000000 - 5 || uid === 300000000 - 5 ? [uid < 200000000 ? 'apartment:99' : 'treehouse:99', 999995] : ['', -1], String(uid));
+    // Between two kinds' last and first rooms, and past them all, there is no home; nor is a model home's or lot's 0.
+    for (const uid of [200000000 - 5, 300000000 - 5, 300000005, 400000005, 500000005, 99e9]) assert.deepEqual([S.boxHomeName(uid), S.boxPlaceOf(uid).id], uid === 200000000 - 5 || uid === 300000000 - 5 ? [uid < 200000000 ? 'apartment:99' : 'treehouse:99', 999995] : ['', -1], String(uid));
     for (const p of NO_PLACES) assert.equal(S.boxSiteUid(5, null, { place: p }), 0, p);
     // A Tower floor's stay the Tower's.
     for (let f = 0; f < S.TOWER_BOX_FLOORS; f += 1) assert.deepEqual([S.boxPlaceOf(S.boxSiteUid(5, f)).tower, S.boxHomeName(S.boxSiteUid(5, f))], [f, 'house']);

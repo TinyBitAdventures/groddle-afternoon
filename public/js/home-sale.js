@@ -52,7 +52,7 @@ export function homeSaleLost(kind, { paid = 0, back = 0 } = {}) {
  * PURE: what selling a home of `kind` does, one plain line each, in the order a player would worry
  * about them. Each line is what the sale code does (tests/home-sale-1123.test.js checks them against it).
  */
-export function homeSaleLines(kind) {
+export function homeSaleLines(kind, { room = 0 } = {}) {
   if (kind === 'apartment') {
     return [
       'Your furniture goes back to your Furniture tab.',
@@ -79,6 +79,15 @@ export function homeSaleLines(kind) {
     ];
   }
   if (kind !== 'lot') return [];
+  if (Number(room) > 0) {
+    return [
+      'Your furniture in this house goes back to your Furniture tab.',
+      'What its cabinets, display boxes and floor hold is packed into a Moving Box in your house. So are its animals, each as its egg.',
+      'Its back yard goes back to bare ground. Crops come back as seeds or a harvest in the Moving Box, and what you built there with imagination is not given back.',
+      'Its name sign comes down. Your home street and your other homes are not touched.',
+      `Buy this lot back within one game day (${HOME_BUYBACK_HOURS} hours) and the furniture still in your Furniture tab goes back where it was, with its name sign and house style as they were. The back yard and the Moving Box stay as they are.`,
+    ];
+  }
   return [
     'Its name sign comes down.',
     'If your house shows this lot\'s own house, it goes back to the house you had before.',
@@ -103,7 +112,7 @@ export const HOME_SALE_NO = 'Keep it';
  * PURE: the question's text (js/quest-text.js markup: <br> only): what comes back, then
  * what goes. `label` the home's name ("204 Gregarious Towers"), `back` the currants it brings back.
  */
-export function homeSaleText({ kind, label = '', back = 0, paid = 0, left = [] } = {}) {
+export function homeSaleText({ kind, label = '', back = 0, paid = 0, left = [], room = 0 } = {}) {
   const n = Math.max(0, Math.floor(Number(back) || 0));
   // A lot's name is the player's own (#807): no markup of its own reaches the card.
   const name = String(label || 'this home').replace(/[<>]/g, '');
@@ -111,7 +120,7 @@ export function homeSaleText({ kind, label = '', back = 0, paid = 0, left = [] }
   // `left`: what in this very home can't be packed (features/homes-feature.js homeSaleLeft), with what is lost where that has a list of its own.
   const red = homeSaleLost(kind, { paid, back: n });
   const lost = red.length ? [...red, ...left] : [];
-  const lines = [...homeSaleLines(kind), ...(red.length ? [] : left)].map((line) => `• ${line}`);
+  const lines = [...homeSaleLines(kind, { room }), ...(red.length ? [] : left)].map((line) => `• ${line}`);
   if (!lost.length) return [head, '', ...lines].join('<br>');
   return [head, '', '<b>You lose, and it can\'t be undone:</b>', ...lost.map((line) => `<b>• ${line}</b>`), '', 'What you keep:', ...lines].join('<br>');
 }
@@ -120,12 +129,12 @@ export function homeSaleText({ kind, label = '', back = 0, paid = 0, left = [] }
  * The options for engine.scriptedDialogue (game.js openScriptedQuestDialogue `danger`) that ask before
  * a home is sold; `onYes` sells it.
  */
-export function homeSaleDialog({ kind, label, back, paid = 0, left = [], title, onYes }) {
+export function homeSaleDialog({ kind, label, back, paid = 0, left = [], room = 0, title, onYes }) {
   const yes = homeSaleYes(back);
   return {
     title: title || `Sell this ${kind === 'lot' ? 'lot' : homeKindRow(kind)?.noun || 'home'}?`,
     kicker: label,
-    beats: [{ text: homeSaleText({ kind, label, back, paid, left }), response: yes }],
+    beats: [{ text: homeSaleText({ kind, label, back, paid, left, room }), response: yes }],
     cancelable: true,
     primaryLabel: yes,
     cancelLabel: HOME_SALE_NO,

@@ -404,7 +404,7 @@ describe('selling one', () => {
     assert.match(buybackLine('apartment', { placed: ['a'] }), /your apartment is/);
   });
 
-  it('two sold in one game day each keep their own, whichever is bought first; the other kinds keep one, as before', () => {
+  it('two sold in one game day each keep their own, whichever is bought first (for every multi-room kind)', () => {
     const at = 1_000_000;
     const sold = (kind, street, lot, x, when = at) => homeBuybackSnapshot({ kind, street, lot, at: when, room: { placed: [{ id: 1, classTsid: 'furniture_chair', x, y: 912 }] } });
     let all = buybackPut({}, 'model', sold('model', LARGE.tsid, 1116, 3000));
@@ -419,11 +419,14 @@ describe('selling one', () => {
     assert.equal(second.snap.room.pieces[0].x, 2500);
     const first = buybackTake(second.rest, 'model', { street: LARGE.tsid, lot: 1116 });
     assert.equal(first.snap.room.pieces[0].x, 3000);
-    assert.deepEqual(Object.keys(first.rest), ['apartment']);
-    // An apartment: the last one sold, and any apartment bought uses it up.
+    assert.deepEqual(Object.keys(first.rest), ['apartment:DOBRNDMU2V2Q34:240']);
+    // Two apartments sold in one day each keep their own per-address snapshot; buying another does not wipe either.
     all = buybackPut(all, 'apartment', sold('apartment', 'GDOBRNDMU2V2Q34', 210, 700));
-    assert.equal(all.apartment.lot, 210);
-    assert.equal(buybackTake(all, 'apartment', { street: 'x', lot: 1 }).snap.lot, 210);
+    assert.equal(all['apartment:DOBRNDMU2V2Q34:240'].lot, 240);
+    assert.equal(all['apartment:DOBRNDMU2V2Q34:210'].lot, 210);
+    assert.equal(buybackTake(all, 'apartment', { street: 'x', lot: 1 }).snap, null);
+    assert.equal(buybackTake(all, 'apartment', { street: 'GDOBRNDMU2V2Q34', lot: 240 }).snap.lot, 240);
+    assert.equal(buybackTake(all, 'apartment', { street: 'GDOBRNDMU2V2Q34', lot: 210 }).snap.lot, 210);
     for (let i = 0; i < 12; i += 1) all = buybackPut(all, 'model', sold('model', LARGE.tsid, 1200 + i, 1, at + i));
     assert.equal(Object.keys(all).filter((k) => k.startsWith('model:')).length, 8);
     assert.ok(all['model:QRAM1100BLOCK1:1211'] && !all['model:QRAM1100BLOCK1:1116']);
