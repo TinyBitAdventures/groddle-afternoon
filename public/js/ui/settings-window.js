@@ -14,7 +14,7 @@
  * Built on first open. Keys pressed in it stay in it (the game's movement keys never fire under it);
  * Esc, `,` and Done close it and focus goes back where it was. Its look is style.css's SETTINGS block.
  */
-import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=2af890d5';
+import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=7aa67f71';
 import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=c741b233';
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=6a8fa1bb';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
@@ -49,7 +49,7 @@ import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=c7f6f301';
 import { focusBack } from './focus-return.js?v=da190597';
 import { BUTLER_VISITOR_SETTING } from '../butler-im.js?v=10b453f2';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=858b398e';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=ee744f52';
 
 export const SETTINGS_TITLE = 'Settings';
 

@@ -79,9 +79,9 @@ import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../p
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=4c152b3c';
 import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=3da4f0ab';
 import { codeAllowed } from '../public/js/code-mode.js?v=4732087f';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=653da7d7';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=f44392ad';
 import { bootDataFrom } from '../public/js/online-boot.js?v=5c59d58d';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=d91391af';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=18d57c3b';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=6b2c4ba4';
 

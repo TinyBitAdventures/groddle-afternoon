@@ -58,7 +58,7 @@ import {
   nextStarIndex,
   normalizeSceneSave,
   sceneTsid,
-} from '../puzzle-scenes.js?v=ad2657a6';
+} from '../puzzle-scenes.js?v=306892eb';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { createStuckAsker } from '../stuck-prompt.js?v=c1082459';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';

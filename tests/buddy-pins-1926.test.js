@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeList, sortBuddies } from '../public/js/buddies.js?v=6d9aa1d6';
+import { normalizeList, sortBuddies } from '../public/js/buddies.js?v=3f9c3eec';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, isPinned, pinVerbs } from '../public/js/buddy-pins.js?v=c29bd31b';
-import { playerMenuRows } from '../public/js/ui/player-menu.js?v=3cc05b9f';
+import { playerMenuRows } from '../public/js/ui/player-menu.js?v=db099233';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

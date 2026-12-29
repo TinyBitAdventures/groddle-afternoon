@@ -69,7 +69,7 @@ import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inv
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=2c09f704';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=76abded5';
-import { donationValueFor } from '../shrines.js?v=463a6e4d';
+import { donationValueFor } from '../shrines.js?v=b9042822';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import {
@@ -116,7 +116,7 @@ import { shrinePrimeBonus } from '../imagination-effects.js?v=97efb054';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=8e144d04';
-import { OVERLAY_USES, playOverlay, playWindowOverlay, primeMoreOverlayFrames } from '../overlays.js?v=8558eaae';
+import { OVERLAY_USES, playOverlay, playWindowOverlay, primeMoreOverlayFrames } from '../overlays.js?v=e70fb683';
 import { touchSources, uploadStats } from '../upload-pump.js?v=93c3c2ff';
 import {
   MP_ROOK,

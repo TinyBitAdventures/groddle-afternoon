@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EXTRA_PARADISE_COURSES, stepParadiseBody } from '../public/js/paradise-courses.js?v=7cf720fa';
-import { BEAM_ME_DOWN, beamPhysics } from '../public/js/puzzle-scenes.js?v=ad2657a6';
+import { BEAM_ME_DOWN, beamPhysics } from '../public/js/puzzle-scenes.js?v=306892eb';
 import { NORMAL_BUFF, airFriction, avatarFall, frameSteps, steerBody } from '../public/js/avatar-step.js?v=a8bbd053';
 
 const root = join(import.meta.dirname, '..');

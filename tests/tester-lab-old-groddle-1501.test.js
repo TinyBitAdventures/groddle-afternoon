@@ -44,7 +44,7 @@ import {
   testerLabFeature,
 } from '../public/js/features/tester-lab-feature.js?v=7b6eacb3';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=0238934f';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=c9e54590';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';

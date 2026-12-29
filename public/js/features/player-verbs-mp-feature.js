@@ -55,11 +55,11 @@ import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { ensureQuestOfferState } from '../quest-offers.js?v=6bc8a82d';
 import { getQuestCatalog } from '../content-catalogs.js?v=17d2782c';
-import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=ceb82139';
+import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=ca6a78b8';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=6a011ead';
 import { playSheetOverlay } from '../overlay-art.js?v=8e144d04';
-import { OVERLAY_USES, playOverlay, showRainbow, rainbowSound } from '../overlays.js?v=8558eaae';
+import { OVERLAY_USES, playOverlay, showRainbow, rainbowSound } from '../overlays.js?v=e70fb683';
 import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=50d0b3a0';
 import {
   BEAR,

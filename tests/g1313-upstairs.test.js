@@ -36,9 +36,9 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=f1eec282');
+const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=f0f9d846');
 const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=ad17a01e');
-const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=22b7f94e');
+const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=839b0744');
 const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=951b421c');
 const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=c145facc');
 

@@ -20,7 +20,7 @@ import {
   SILENT_THEME,
 } from '../public/js/ambient-music.js?v=b22467eb';
 
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=7389059b';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=71dadd69';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const GSJS_MAIN = join(__dirname, '../../glitch-GameServerJS/main.js');

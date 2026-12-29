@@ -24,7 +24,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as step from '../public/js/avatar-step.js?v=a8bbd053';
-import { BEAM_ME_DOWN as S, beamAt, beamPhysics } from '../public/js/puzzle-scenes.js?v=ad2657a6';
+import { BEAM_ME_DOWN as S, beamAt, beamPhysics } from '../public/js/puzzle-scenes.js?v=306892eb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { NORMAL_BUFF, WALK_MAX, frameSteps, stepAvatar } = step;

@@ -22,7 +22,7 @@ import { apartmentFloorLines } from '../public/js/apartment.js?v=64e257dd';
 import { BALCONY_BED } from '../public/js/home-cultivation.js?v=c59c5322';
 import { gardenHitBoxes, gardenLayout } from '../public/js/garden-view.js?v=3b210982';
 import { visitGardenPlots, visitSceneKey } from '../public/js/home-live.js?v=ec152a75';
-import { mayTendYard, tendGardensFor } from '../public/js/neighbours-mp.js?v=22b7f94e';
+import { mayTendYard, tendGardensFor } from '../public/js/neighbours-mp.js?v=839b0744';
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=1cb48301';
 import { avatarHeadReach } from '../public/js/street-model.js?v=4ded635c';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';

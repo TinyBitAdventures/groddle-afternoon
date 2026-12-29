@@ -17,7 +17,7 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { rainbowSound, showRainbow } from '../overlays.js?v=8558eaae';
+import { rainbowSound, showRainbow } from '../overlays.js?v=e70fb683';
 import { FLOOR, H, W, buildRainbowScene, rainbowCoins, rainbowPlatforms } from './rainbow-run-scene.js?v=4a299ee1';
 import { touchesQuoin } from './kit.js?v=d94a8919';
 

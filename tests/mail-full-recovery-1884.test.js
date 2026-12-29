@@ -17,9 +17,9 @@ import { after, before, describe, it } from 'node:test';
 import { page as fakePage } from './social-fake-dom.js';
 import { runMailFixture, skipDb } from './fixtures/mail-inbox/run.mjs';
 import { MAILBOX_KEEP, createMailboxState, deliverMail, listMailboxMessages, mailHolds, recordSentMail, unreadMailCount } from '../public/js/mailbox.js?v=4d3ac590';
-import { createPlayerSave, restorePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=653da7d7';
+import { createPlayerSave, restorePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=f44392ad';
 import { letterWaits } from '../public/js/player-mail.js?v=8b152ad6';
-import { takenMailIds } from '../public/js/phone/companion-data.js?v=ce660f76';
+import { takenMailIds } from '../public/js/phone/companion-data.js?v=18d39c74';
 
 const HOUR = 3_600_000;
 const now = Date.now();

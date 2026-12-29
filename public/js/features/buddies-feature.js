@@ -90,7 +90,7 @@ import {
   normalizeList,
   saveBuddySort,
   sortBuddies,
-} from '../buddies.js?v=6d9aa1d6';
+} from '../buddies.js?v=3f9c3eec';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, pinVerbs } from '../buddy-pins.js?v=c29bd31b';
 import { AUCTION_TEXT } from '../auctions.js?v=6e947a7f';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';

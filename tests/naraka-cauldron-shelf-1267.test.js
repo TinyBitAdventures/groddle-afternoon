@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NARAKA_DRINKS, NARAKA_DRINK_REACH, narakaDrinkPoint } from '../public/js/naraka-drinks.js?v=256271e6';
+import { NARAKA_DRINKS, NARAKA_DRINK_REACH, narakaDrinkPoint } from '../public/js/naraka-drinks.js?v=33ce44b0';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PANKA = 'GA5RPAFK9OE28GN';

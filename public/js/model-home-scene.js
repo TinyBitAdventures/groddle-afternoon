@@ -16,7 +16,7 @@ import { cleanRoomNo, homeRoomKey } from './home-rooms.js?v=f1178dbc';
 import { isRoomOf } from './home-kinds.js?v=42b72604';
 import { cleanModelLayout, keepModelHome, modelHomeOf, modelRoomAt } from './model-home-rooms.js?v=7623dd93';
 import { buildDoorSprite } from './door-view.js?v=e7a18630';
-import { loadDecoManifest } from './street-render.js?v=b5431059';
+import { loadDecoManifest } from './street-render.js?v=1cca5d13';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { blockLabel, blockOf, modelLayoutOf, quarterOfStreet } from './quarter.js?v=175c47e3';
 

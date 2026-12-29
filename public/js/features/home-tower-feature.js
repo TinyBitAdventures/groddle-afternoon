@@ -50,7 +50,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
-import { playOverlay } from '../overlays.js?v=8558eaae';
+import { playOverlay } from '../overlays.js?v=e70fb683';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=7a614886';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=6bc8a82d';

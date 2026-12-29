@@ -39,11 +39,11 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=46f98489');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=07e1aafd');
 const { normalizeCultivationState, createBackYardState } = await import('../public/js/home-cultivation.js?v=c59c5322');
 const { clearPlot, createGarden, fertilizePlot, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } = await import('../public/js/garden.js?v=49cc118d');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=f1eec282');
-const { normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=22b7f94e');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=f0f9d846');
+const { normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=839b0744');
 const { addItem } = await import('../public/js/inventory.js?v=f2b875a0');
 
 const realRandom = Math.random;

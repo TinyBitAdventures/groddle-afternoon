@@ -10,9 +10,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { ANIMAL_LIFE, ANIMAL_LIFE_COST, ASCEND, advanceYard, ascendLine, ensureAnimalLife, useAnimalLife } from '../public/js/animal-husbandry.js?v=81b0c222';
-import { applyYardAct, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=cd107e98';
-import { applyCreatureState } from '../public/js/street-creatures.js?v=3a2065fe';
+import { ANIMAL_LIFE, ANIMAL_LIFE_COST, ASCEND, advanceYard, ascendLine, ensureAnimalLife, useAnimalLife } from '../public/js/animal-husbandry.js?v=cb269c97';
+import { applyYardAct, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=0444ab52';
+import { applyCreatureState } from '../public/js/street-creatures.js?v=0f10c0fe';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

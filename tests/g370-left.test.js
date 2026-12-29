@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=17d2782c';
 import { createQuestState } from '../public/js/quests.js?v=700154f1';
 import { COUNTER_ROUTES, acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=6bc8a82d';
-import { applyBuff, createBuffState } from '../public/js/buffs.js?v=bcf84ea1';
+import { applyBuff, createBuffState } from '../public/js/buffs.js?v=477974af';
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=161df41b';
 import { FEAT_BY_ID, UNWIRED_FEATS, WIRED_FEATS, featsInEpic } from '../public/js/solo-feats.js?v=8c2989d0';
 import { MP_ACTS, MP_ORDER, MP_PACE, mpGoals, reportFor } from '../public/js/feats-mp.js?v=ef62e147';

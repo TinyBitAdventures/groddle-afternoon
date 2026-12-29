@@ -14,7 +14,7 @@
  */
 
 import { playSheetOverlay } from './overlay-art.js?v=8e144d04';
-import { playOverlay } from './overlays.js?v=8558eaae';
+import { playOverlay } from './overlays.js?v=e70fb683';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 
 const STYLE = Object.freeze({ fill: 0xfffaf0, line: 0x6b5a48, text: 0x3b3128 });

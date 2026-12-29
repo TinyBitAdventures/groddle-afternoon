@@ -10,8 +10,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quarterFeature } from '../public/js/features/quarter-feature.js?v=79a9fb8b';
-import { crabCanPlayTune, crabVerbs, ignoreToday, playToday } from '../public/js/crabs.js?v=b169a290';
+import { quarterFeature } from '../public/js/features/quarter-feature.js?v=2ee8ef5e';
+import { crabCanPlayTune, crabVerbs, ignoreToday, playToday } from '../public/js/crabs.js?v=70c1f2bf';
 import { applyStreetFixes, streetFixFor } from '../public/js/street-fixes.js?v=b0d20c64';
 import { requestCapMax, requestCapPercent } from '../public/js/hall-goals.js?v=fd080aa0';
 

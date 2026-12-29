@@ -116,7 +116,7 @@ import { emblemCostFor } from '../shrines.js?v=b9042822';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=8406cba4';
 import { payDrop } from './drops-feature.js?v=53dd9564';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=fc890bad';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=b808d352';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { partySpaceForStreet } from '../party-spaces.js?v=d3bbc51d';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -175,7 +175,7 @@ import {
   yetiQuote,
 } from '../seasons.js?v=5792a38e';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { playOverlay } from '../overlays.js?v=8558eaae';
+import { playOverlay } from '../overlays.js?v=e70fb683';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=4d3ac590';
 import { filterText } from '../word-filter.js?v=bbb92ee0';

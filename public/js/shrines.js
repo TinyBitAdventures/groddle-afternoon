@@ -23,7 +23,7 @@ import {
 import {
   GAMESHOW_TICKET_ID,
   gameshowTicketChance,
-} from './spinning-wheel.js?v=b2b54070';
+} from './spinning-wheel.js?v=f882966a';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { getSkillCatalog } from './content-catalogs.js?v=17d2782c';

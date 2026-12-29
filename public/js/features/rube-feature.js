@@ -55,7 +55,7 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { SOUND_FILES } from '../sound-keys.js?v=7389059b';
+import { SOUND_FILES } from '../sound-keys.js?v=71dadd69';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight } from '../ui/enter-primary.js?v=b2611162';
 
 export const RUBE_FEATURE_ID = 'rube';

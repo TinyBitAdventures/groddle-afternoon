@@ -30,7 +30,7 @@ import {
   COLD_COMFORT_LEAVE_TEXT,
 } from '../public/js/quest-offers.js?v=6bc8a82d';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=9a9b9903';
-import { createPlot, performPlotVerb } from '../public/js/patches.js?v=bf9fc809';
+import { createPlot, performPlotVerb } from '../public/js/patches.js?v=5e9d4565';
 import { createToolConditionState } from '../public/js/tools.js?v=7a614886';
 import { performEmotionalBearAction, createEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
 import {
@@ -38,14 +38,14 @@ import {
   slatherVerb,
   SLATHER_VERB,
   SLATHER_COPY,
-} from '../public/js/features/quest-verbs-feature.js?v=ff901cd8';
+} from '../public/js/features/quest-verbs-feature.js?v=b2e50c7e';
 import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=d68fe004';
 import {
   cubimalFor,
   giveCubimalVerb,
   GIVE_CUBIMAL_VERB,
   CUBIMAL_GIFT_RESPONSES,
-} from '../public/js/features/quest-verbs-feature.js?v=ff901cd8';
+} from '../public/js/features/quest-verbs-feature.js?v=b2e50c7e';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const here = dirname(fileURLToPath(import.meta.url));

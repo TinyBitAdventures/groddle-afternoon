@@ -23,7 +23,7 @@ import {
   TEMPLATE_TSID,
   forestMachineRoomIndexEntry,
   forestMachineRoomStreet,
-} from '../public/js/forest-machine-room.js?v=5f7e4589';
+} from '../public/js/forest-machine-room.js?v=61f0117b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

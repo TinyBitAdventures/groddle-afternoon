@@ -14,7 +14,7 @@ import { createGreenhouseViews } from '../public/js/greenhouse-wall-view.js?v=ca
 import { hasPiece, pieceUrl, roomPieces, swatchPiece, textureHash } from '../public/js/home-wallpaper.js?v=2b6ae97e';
 import { apartmentRoom } from '../public/js/apartment-style.js?v=02f379f2';
 import { createHomeDecorState, listTextures, setHomeTexture, textureConfig } from '../public/js/home-decor.js?v=e87c5ac7';
-import { greenhouseSkyPalette } from '../public/js/features/homes-feature.js?v=f1eec282';
+import { greenhouseSkyPalette } from '../public/js/features/homes-feature.js?v=f0f9d846';
 import { APARTMENT } from '../public/js/apartment.js?v=64e257dd';
 import { fakePixi } from './fake-scene.js';
 

@@ -44,12 +44,12 @@ const {
   resolveAnimalBounds,
   yardWanderAt,
   yardWindow,
-} = await import('../public/js/yard-wander.js?v=75dc426c');
-const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=f1eec282');
-const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=2c0a54b4');
+} = await import('../public/js/yard-wander.js?v=bc70f8a1');
+const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=f0f9d846');
+const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=216678ca');
 const { setLazySheets } = await import('../public/js/sprite-sheets.js?v=c04c67dd');
-const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=d65e84f2');
-const { normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=cd107e98');
+const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=9c934d4a');
+const { normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=0444ab52');
 
 const read = (rel) => readFileSync(join(GAME_DIR, rel), 'utf8');
 const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !HAS_PHP ? 'no php' : false;

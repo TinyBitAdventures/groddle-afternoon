@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import * as kit from '../public/js/quest-rooms/kit.js?v=d94a8919';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const mod = await import('../public/js/quest-rooms/esquibeth.js?v=44bd75f7');
+const mod = await import('../public/js/quest-rooms/esquibeth.js?v=97164006');
 
 // Avatar reach (game.js physics): jump 9.6 px/frame against 0.42 gravity peaks near 110 px
 // and carries about 200 px at run speed 4.4; keep margins.
@@ -209,7 +209,7 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
   });
 
   it("plays the playback overlay's own melody take for the ghost", async () => {
-    const { SOUND_FILES, SOUND_CATEGORIES } = await import('../public/js/sound-keys.js?v=7389059b');
+    const { SOUND_FILES, SOUND_CATEGORIES } = await import('../public/js/sound-keys.js?v=71dadd69');
     const catalog = JSON.parse(readFileSync(join(root, 'public/assets/content/sound-keys.json'), 'utf8')).keys;
     // DOMSoundItem externalFileSize in glitch-overlays/npc_esquibeth_playback*.fla.
     const takes = {

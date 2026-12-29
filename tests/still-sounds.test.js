@@ -13,8 +13,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { copyForVerb, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=7a614886';
-import { resolveSound } from '../public/js/sound-board.js?v=8d01e2ee';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=7389059b';
+import { resolveSound } from '../public/js/sound-board.js?v=8c375b98';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=71dadd69';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=a7ad7d64';
 import { STILL, advanceStill, createStillState, stillStopsAt } from '../public/js/machines.js?v=f2210d2d';
 

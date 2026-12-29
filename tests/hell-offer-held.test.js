@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=c78f0efd';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=b3795764';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=f2be7e2d';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=17d2782c';
 

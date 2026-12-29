@@ -53,7 +53,7 @@ import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getToolCondition } from '../tools.js?v=7a614886';
 import { isStandable, worldToScreen } from '../street-model.js?v=4ded635c';
 import { frontDecoCovers } from '../street-ecology.js?v=4d09978b';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=8558eaae';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=e70fb683';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
 import { followFloorY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=76abded5';
 import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=d8c4ae5c';
@@ -91,7 +91,7 @@ import {
   stepFox,
 } from '../foxes.js?v=39037d7f';
 import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=cc815c7b';
-import { clockOffset } from '../street-creatures.js?v=3a2065fe';
+import { clockOffset } from '../street-creatures.js?v=0f10c0fe';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';

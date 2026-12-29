@@ -44,7 +44,7 @@ import { indoorReason } from '../public/js/indoors.js?v=3dc0f457';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=1cff67cf';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=85bf37d6';
 import { clockSkyView, farOrbLayer, homeSkyHorizon } from '../public/js/sky-clock-view.js?v=6dc6a0c8';
-import { parallaxLayerOffset, skyGradientLayerIndex } from '../public/js/street-render.js?v=b5431059';
+import { parallaxLayerOffset, skyGradientLayerIndex } from '../public/js/street-render.js?v=1cca5d13';
 import {
   CLEAR_SUN_ATMOSPHERE,
   HUB_SUN_ATMOSPHERE,

@@ -41,10 +41,10 @@ import {
   isHellBarTsid,
   pickBartenderLine,
   talkStateFor,
-} from '../public/js/hell-bar.js?v=35319c31';
-import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=aa3974a8';
+} from '../public/js/hell-bar.js?v=8c3b26c4';
+import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=213d1f69';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=f2be7e2d';
-import { FEATURES } from '../public/js/features/index.js?v=c87ab203';
+import { FEATURES } from '../public/js/features/index.js?v=4934d33a';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

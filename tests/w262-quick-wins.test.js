@@ -9,7 +9,7 @@ import { MACHINE_ROOM_LAYOUTS } from '../public/js/machine-rooms.js?v=b1e95442';
 import { NARAKA_DRINKS, narakaDrinkPoint, narakaDrinksOn } from '../public/js/naraka-drinks.js?v=33ce44b0';
 import { hellBarArt } from '../public/js/hell-bar.js?v=8c3b26c4';
 import { ownerGreeting } from '../public/js/butler.js?v=7640df72';
-import { PARADISE_EXIT_ART, STARLIT_NIGHT_CLOUDS, STARLIT_NIGHT_SIGNS } from '../public/js/paradise-flight.js?v=352987b8';
+import { PARADISE_EXIT_ART, STARLIT_NIGHT_CLOUDS, STARLIT_NIGHT_SIGNS } from '../public/js/paradise-flight.js?v=0386afce';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=71dadd69';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

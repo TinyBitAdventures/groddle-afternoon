@@ -26,7 +26,7 @@
 
 import { normalizeButlerRounds } from './butler-rounds.js?v=cf36217e';
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=49cc118d';
-import { normalizeParcelBox, stackCopy } from './butler.js?v=c3a1013e';
+import { normalizeParcelBox, stackCopy } from './butler.js?v=7640df72';
 import { normalizeVisitGnomes } from './garden-gnome.js?v=c145facc';
 import { normalizeVisitIcons } from './giant-icons.js?v=224580cb';
 import { GIFT_WRAPPED } from './gifts.js?v=7d63abfd';

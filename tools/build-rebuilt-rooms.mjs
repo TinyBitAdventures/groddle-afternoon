@@ -83,7 +83,7 @@ import {
   winterHavenStreet,
   winterWalkIndexEntry,
   winterWalkStreet,
-} from '../public/js/winter-walk-streets.js?v=bd12ea10';
+} from '../public/js/winter-walk-streets.js?v=ef04693a';
 import {
   HOUSE_GROUND_ART,
   LOUISE_PASTURE_DOOR,

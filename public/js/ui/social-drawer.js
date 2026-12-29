@@ -131,7 +131,7 @@ import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
 import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=d99443d2';
 import { htmlToText } from '../html-text.js?v=4835aba1';
-import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=6d9aa1d6';
+import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=3f9c3eec';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';

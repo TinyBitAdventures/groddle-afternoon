@@ -16,7 +16,7 @@
 import { JUMP_GAP, JUMP_RISE } from './puzzle-kit.js?v=65ac0bb5';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { buildGrowBackground, makeStalk } from '../operation-grow-scene.js?v=533a9cdb';
+import { buildGrowBackground, makeStalk } from '../operation-grow-scene.js?v=e837fecf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 
 export const W = 2500;
