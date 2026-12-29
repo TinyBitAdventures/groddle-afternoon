@@ -313,6 +313,7 @@ import { rookScratchFeature } from './rook-scratch-feature.js?v=5921ace3'; FEATU
 import { chickenScareFeature } from './chicken-scare-feature.js?v=56d39bc2'; FEATURES.push(chickenScareFeature);
 import { gameTeleporterFeature } from './game-teleporter-feature.js?v=4c995bea'; FEATURES.push(gameTeleporterFeature);
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
+import { badgeNewsMpFeature } from './badge-news-mp-feature.js?v=00000000'; FEATURES.push(badgeNewsMpFeature); // I820
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).
 import { potLuckFeature } from './pot-luck-feature.js?v=f0325ab2'; FEATURES.push(potLuckFeature);
 import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=37795e8a'; FEATURES.push(potLuckFeastFeature);

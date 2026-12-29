@@ -19227,6 +19227,12 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
 .hgb-acts button:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 1px; }
 .hgb-empty { color: var(--text-muted); }
 @media (pointer: coarse) {
+/* I820: a badge's name in "<name> just got the <badge> badge!" (js/features/badge-news-mp-feature.js), a link in the
+   notice and the Activity list, in both looks. */
+.badge-news { display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 800; text-align: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.badge-news:hover { text-decoration-thickness: 2px; }
+.badge-news:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: var(--radius-sm); }
+
   .hgb-acts button { min-height: 40px; padding: 0 var(--sp-3); }
   .hfb-seg button { min-height: 42px; }
 }

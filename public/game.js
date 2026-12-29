@@ -5891,6 +5891,9 @@ function sceneTransitionBusy() {
 function announceAchievementUpdates(updates = []) {
   for (const update of updates) {
     if (!update.unlocked || !update.def) continue;
+  // I820: online the street hears of them too (badge-news-mp-feature).
+  const earned = updates.filter((u) => u.unlocked && u.def).map((u) => u.classTsid || u.def.classTsid);
+  if (earned.length) features.query('badgesEarned', earned, engine);
     const rewards = update.rewards || update.def.rewards || {};
     const rewardBits = [];
     if (rewards.xp) rewardBits.push(`+${Number(rewards.xp).toLocaleString()} iMG`);
@@ -18638,6 +18641,8 @@ const engine = {
   openEncyclopedia: (subject) => openEncyclopedia(subject),
   /** A place link ("location|<hub>#<street>") opens the Map on it, as a quest's does (chat-game-links-feature). */
   openLocationLink: (link) => openLocationLink(link),
+  /** I820: a badge's card in the Badges window. */
+  openBadge: (classTsid) => openAchievementCard(classTsid),
   encyclopediaLoad: () => encyclopedia.load(),
   get encyclopediaReady() {
     return encyclopedia.ready;
