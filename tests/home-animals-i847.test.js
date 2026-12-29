@@ -1,0 +1,58 @@
+/**
+ * I847: who lives on your home street and how many fit (js/home-animals.js), by the crowding's own numbers
+ * (js/animal-crowding.js, as Glitch's animal_sadness.js getSadnessMax and onSadnessCheck).
+ * Run: node --test tests/home-animals-i847.test.js
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { crowdChance, sadnessMax } from '../public/js/animal-crowding.js?v=3ccd0194';
+import { CROWDED_SHARE, HOME_ANIMALS, HOME_ANIMALS_TEXT, homeAnimalsView } from '../public/js/home-animals.js?v=00000000';
+import { homeAnimalsFeature } from '../public/js/features/home-animals-feature.js?v=00000000';
+
+const PUB = new URL('../public/', import.meta.url);
+const at = (n, max = 18, classId = 'npc_piggy') => homeAnimalsView([{ classId, count: n, max }]).rows[0];
+
+describe('I847 the list', () => {
+  it('amber exactly where the sulking starts, and says so where some leave', () => {
+    const max = sadnessMax('npc_piggy', { width: 2400, pol: true });
+    assert.equal(max, 18);
+    for (let n = 0; n <= max + 2; n += 1) assert.equal(at(n, max).state !== '', crowdChance(n, max) > 0, `${n} of ${max}`);
+    assert.equal(CROWDED_SHARE, 0.7);
+    assert.deepEqual([at(12).state, at(13).state, at(16).state, at(17).state, at(30).share], ['', 'crowded', 'crowded', 'leaving', 1]);
+  });
+
+  it('the three with a limit always, the rest only when one is here, with no limit shown', () => {
+    const v = homeAnimalsView([
+      { classId: 'npc_piggy', count: 17, max: 18 }, { classId: 'npc_chicken', count: 1, max: 8 }, { classId: 'npc_butterfly', count: 0, max: 8 },
+      { classId: 'npc_batterfly', count: 2, max: 9999 }, { classId: 'chick', count: 0, max: 9999 },
+    ]);
+    assert.equal(v.total, 20);
+    assert.deepEqual(v.rows.map((r) => [r.name, r.count, r.max]), [['Piggies', 17, 18], ['Chicken', 1, 8], ['Butterflies', 0, 8], ['Batterflies', 2, null]]);
+    assert.deepEqual(v.notes, [HOME_ANIMALS_TEXT.full('Piggies')]);
+  });
+
+  it('one line for each worry, a kind word for none', () => {
+    const say = (p, c) => homeAnimalsView([{ classId: 'npc_piggy', count: p, max: 18 }, { classId: 'npc_chicken', count: c, max: 6 }]).notes;
+    assert.deepEqual(say(0, 0), [HOME_ANIMALS_TEXT.none]);
+    assert.deepEqual(say(3, 0), [HOME_ANIMALS_TEXT.happy]);
+    assert.deepEqual(say(13, 5), [HOME_ANIMALS_TEXT.crowded('Piggies and Chickens')]);
+    assert.deepEqual(say(18, 5), [HOME_ANIMALS_TEXT.full('Piggies'), HOME_ANIMALS_TEXT.crowded('Chickens')]);
+    assert.doesNotMatch(JSON.stringify([say(18, 5), say(0, 0), say(3, 0)]), /[–—]|Glitch/);
+  });
+
+  it('every picture is there', () => {
+    for (const a of HOME_ANIMALS) assert.ok(existsSync(new URL(a.icon, PUB)), a.icon);
+  });
+});
+
+describe('I847 where', () => {
+  it('only your own home street: not inside, not a visit', () => {
+    for (const ctx of [{ inHome: false, room: 'street' }, { inHome: true, room: 'interior' }]) assert.equal(homeAnimalsFeature.homeModesExtra({ homeContext: () => ctx }), null);
+  });
+
+  it('stands in the row the home buttons stand in, on the street alone', () => {
+    const src = readFileSync(new URL('js/features/homes-feature.js', PUB), 'utf8');
+    assert.match(src, /: \[\.\.\.yardButtons, \.\.\.\(engine\.query\?\.\('homeModesExtra', engine\) \|\| \[\]\)/);
+  });
+});

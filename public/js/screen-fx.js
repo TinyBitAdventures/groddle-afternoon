@@ -1237,6 +1237,9 @@ async function streetTransition(el, opts) {
         if (built || !info?.features?.length) return;
         setPolDetails(el, opts.pol, info.features);
         polEarly = el.dataset.stPolFeatures || '';
+        // I847: read from here, as a street's Home to: list is (#478).
+        listText = polEarly;
+        listShownAt = polEarly ? now() : 0;
       })
       .catch(() => {});
   }
@@ -1266,12 +1269,11 @@ async function streetTransition(el, opts) {
     if (info && polLayout) {
       // LoadingLocationPOLView.setDetails: the box keeps its own words; Features: is the first street feature.
       setPolDetails(el, opts.pol, Array.isArray(info.features) ? info.features : []);
-      // A line that is new, or not what it was last time, stays up to be read (#478's hold); one seen before goes as fast as ever.
+      // The line stays up to be read as long as a street's list (#478, I847): from the fade-in when it was there then, from now when it is new.
       const line = el.dataset.stPolFeatures || '';
-      if (line && line !== polEarly) {
-        listText = line;
-        listShownAt = now();
-      }
+      listText = line;
+      if (!line) listShownAt = 0;
+      else if (line !== polEarly) listShownAt = now();
     } else if (info) {
       applyDetails(info);
     }

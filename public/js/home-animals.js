@@ -1,0 +1,61 @@
+/**
+ * Who lives on your home street (idea I847, ours; Glitch's loading card for a home named its animals, and nothing counted
+ * them once you were there). Rules and words only: no DOM. The limits are Glitch's own crowding numbers
+ * (js/animal-crowding.js sadnessMax: items/include/animal_sadness.js getSadnessMax, config_prod.js population_controls):
+ * from seven tenths of one some sulk, from nine tenths a sulking one may leave, and at it they go at once.
+ */
+import { CROWD_BANDS, CROWD_TIMING, NO_LIMIT } from './animal-crowding.js?v=3ccd0194';
+
+const art = (name) => `assets/sprites/${name}.webp`;
+
+/** The three with a limit first, always listed; the rest only when one is here. */
+export const HOME_ANIMALS = Object.freeze([
+  Object.freeze({ id: 'npc_piggy', one: 'Piggy', many: 'Piggies', icon: art('encyclopedia/npc_piggy@3x') }),
+  Object.freeze({ id: 'npc_chicken', one: 'Chicken', many: 'Chickens', icon: art('encyclopedia/npc_chicken@3x') }),
+  Object.freeze({ id: 'npc_butterfly', one: 'Butterfly', many: 'Butterflies', icon: art('butterfly_rest_single') }),
+  Object.freeze({ id: 'npc_batterfly', one: 'Batterfly', many: 'Batterflies', icon: art('icons/npc_batterfly') }),
+  Object.freeze({ id: 'piglet', one: 'Piglet', many: 'Piglets', icon: art('icons/piglet') }),
+  Object.freeze({ id: 'chick', one: 'Chick', many: 'Chicks', icon: art('icons/chick') }),
+  Object.freeze({ id: 'caterpillar', one: 'Caterpillar', many: 'Caterpillars', icon: art('icons/caterpillar') }),
+]);
+
+export const HOME_ANIMALS_TEXT = Object.freeze({
+  title: 'Living here',
+  button: (n) => `Animals ${n}`,
+  buttonLabel: (n) => `Animals on your street: ${n}`,
+  of: (n, max) => `${n} of ${max}`,
+  none: 'No animals live here yet.',
+  happy: 'They all have room.',
+  crowded: (who) => `The ${who} are getting crowded, so some may sulk.`,
+  full: (who) => `The ${who} are crowded. Some may sulk, and some may leave.`,
+});
+
+/** Where the sulking starts (seven tenths), and where the leaving does (nine). */
+export const CROWDED_SHARE = CROWD_BANDS.at(-1).share;
+export const LEAVING_SHARE = CROWD_TIMING.leaveBandShare;
+
+const listed = (parts) => (parts.length < 3 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`);
+
+/**
+ * PURE: the list, from [{ classId, count, max }]. { total, rows: [{ id, name, icon, count, max, share, state }], notes }.
+ * `max` null for one Glitch never limited; `state` '' (happy), 'crowded' or 'leaving'.
+ */
+export function homeAnimalsView(counts) {
+  const by = new Map((counts || []).map((c) => [c.classId, c]));
+  const rows = [];
+  let total = 0;
+  for (const a of HOME_ANIMALS) {
+    const c = by.get(a.id);
+    const count = Math.max(0, Math.floor(Number(c?.count) || 0));
+    const max = c && c.max > 0 && c.max < NO_LIMIT ? c.max : null;
+    total += count;
+    if (!count && max == null) continue;
+    const share = max ? count / max : 0;
+    const state = max && count >= max * LEAVING_SHARE ? 'leaving' : max && count >= max * CROWDED_SHARE ? 'crowded' : '';
+    rows.push({ id: a.id, name: count === 1 ? a.one : a.many, many: a.many, icon: a.icon, count, max, share: Math.min(1, share), state });
+  }
+  const who = (state) => listed(rows.filter((r) => r.state === state).map((r) => r.many));
+  const notes = [who('leaving') && HOME_ANIMALS_TEXT.full(who('leaving')), who('crowded') && HOME_ANIMALS_TEXT.crowded(who('crowded'))].filter(Boolean);
+  if (!notes.length) notes.push(total ? HOME_ANIMALS_TEXT.happy : HOME_ANIMALS_TEXT.none);
+  return { total, rows, notes };
+}

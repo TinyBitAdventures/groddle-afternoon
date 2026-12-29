@@ -401,7 +401,7 @@ describe('#478 the loading card holds its Home to: list (G993, invention loading
       return el;
     };
 
-    it('a home card holds its Features: line when it is new, and not when you saw it last time', async () => {
+    it('a home card holds its Features: line to be read, counting from when it showed (I847)', async () => {
       setUp();
       try {
         const run = async (early, features) => {
@@ -415,7 +415,8 @@ describe('#478 the loading card holds its Home to: list (G993, invention loading
         assert.ok(fresh.hold >= 900, `new line: ${fresh.hold}`);
         const same = await run(['17 Piggies'], ['17 Piggies']);
         assert.equal(same.atLoad, 'Features: 17 Piggies', 'up before the home loads');
-        assert.equal(same.hold, LOAD_HOLD_MS);
+        // One seen before is up from the fade-in, and that time counts, as a street's list (#478).
+        assert.ok(same.hold > LOAD_HOLD_MS && same.hold < fresh.hold, `seen before: ${same.hold}`);
         const more = await run(['17 Piggies'], ['18 Piggies']);
         assert.equal(more.line, 'Features: 18 Piggies');
         assert.ok(more.hold >= 900, `changed line: ${more.hold}`);

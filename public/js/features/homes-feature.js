@@ -7157,7 +7157,7 @@ function renderModes(engine) {
         ...(inTreehouse() || inModelHome() ? [yardButtons[0]] : []),
         ...(inApartment() ? [yardButtons[0], el('button', { type: 'button', id: 'homes-apt-style-btn', text: STYLE_TEXT.button, title: inBogApartment() ? BOG_APARTMENT_TEXT.styleTip : APARTMENT_ROOM_TEXT.styleTip, onclick: () => { tab = aptStyleTab(); setMode(engine, 'decorate'); } })] : []),
       ]
-      : [...yardButtons, ...(nudged ? [el('p', { class: 'homes-nudge', id: 'homes-cultivate-nudge', role: 'status', text: cultivateNudge.text })] : [])])
+      : [...yardButtons, ...(engine.query?.('homeModesExtra', engine) || []), ...(nudged ? [el('p', { class: 'homes-nudge', id: 'homes-cultivate-nudge', role: 'status', text: cultivateNudge.text })] : [])])
   );
 }
 

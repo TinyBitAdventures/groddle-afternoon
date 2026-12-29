@@ -139,6 +139,7 @@ import {
   sadnessStart,
   streetWidth,
 } from '../animal-crowding.js?v=3ccd0194';
+import { HOME_ANIMALS } from '../home-animals.js?v=00000000';
 import { GAME_DAY_MS, setLastNewDayTs } from '../game-day.js?v=6a011ead';
 import {
   CROAK_INTERVAL_MS,
@@ -1583,6 +1584,11 @@ function resetStreet(engine) {
 
 export const animalMoodFeature = {
   id: ANIMAL_MOOD_FEATURE_ID,
+
+  /** I847: who lives here and how many fit, by the counts and the limits the crowding goes by: [{ classId, count, max }]. */
+  homeAnimalCounts(engine) {
+    return HOME_ANIMALS.map(({ id }) => ({ classId: id, count: crowdAnimals(engine, id).length, max: crowdLimit(engine, id) }));
+  },
 
   init(engine) {
     loader = createSheetLoader(engine.PIXI);
