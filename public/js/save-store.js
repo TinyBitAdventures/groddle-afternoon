@@ -385,13 +385,14 @@ export function createSaveSync({
       try { onFinal(text); } catch { /* the page is going */ }
     }
     const headers = { 'Content-Type': 'application/json', 'X-WP-Nonce': current.nonce, ...characterHeaders(playing) };
+    const useKeepalive = Boolean(keepalive) && text.length <= KEEPALIVE_LIMIT;
     const send = (wireBody, extraHeaders = null) => {
       lastWireBytes = typeof wireBody === 'string' ? wireBody.length : wireBody.byteLength;
       return fetchFn(url, {
         method: 'PUT',
         credentials: 'same-origin',
         cache: 'no-store',
-        keepalive: Boolean(keepalive) && text.length <= KEEPALIVE_LIMIT,
+        keepalive: useKeepalive,
         headers: extraHeaders ? { ...headers, ...extraHeaders } : headers,
         body: wireBody,
         ...(signal ? { signal } : {}),
@@ -627,6 +628,7 @@ export function createSaveSync({
       }
       if (outcome === 'ok') {
         consecutiveTimeouts = 0;
+        gzipAllowed = true;
         // A superseded answer is ok too: a newer copy of this page's is in already.
         landed = Math.max(landed, number);
         takingOver = false;
@@ -650,6 +652,7 @@ export function createSaveSync({
         dirty = true;
         failures += 1;
         const isTimeout = catchErr?.why === 'timeout';
+        const usedGzip = gzipAllowed;
         if (isTimeout) {
           consecutiveTimeouts += 1;
           if (gzipAllowed && consecutiveTimeouts >= GZIP_TIMEOUT_FALLBACK) gzipAllowed = false;
@@ -666,7 +669,7 @@ export function createSaveSync({
               message: String(lastError?.message || catchErr?.message || (isTimeout ? 'Save write timed out' : network ? 'Network error while saving' : 'Server error while saving')),
               saveBytes: text.length,
               version: current.version,
-              detail: { failures, network, timedOut, seq, wireBytes: lastWireBytes, gzip: gzipAllowed },
+              detail: { failures, network, timedOut, seq, wireBytes: lastWireBytes, gzip: usedGzip },
             });
           } catch { /* best-effort diagnostic */ }
         }

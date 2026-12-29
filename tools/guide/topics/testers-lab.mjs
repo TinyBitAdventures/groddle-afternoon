@@ -82,6 +82,6 @@ export default {
     },
   ],
   more: [
-    ['Players and their report points', '/players/'],
+    ['Players and their report points', '/contribute/#thanks'],
   ],
 };

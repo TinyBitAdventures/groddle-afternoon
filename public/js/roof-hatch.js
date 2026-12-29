@@ -54,7 +54,9 @@ export function roofHatchUrl(ceiling = '', hires = false) {
 export const ROOF_HATCH_TEXT = Object.freeze({
   label: 'Roof Hatch',
   verb: 'Climb out onto the roof',
+  backVerb: 'Climb back inside',
   house: 'Out onto the roof',
+  backHouse: 'Back down into the house',
   tower: 'Out onto the top of the Tower',
 });
 
@@ -153,9 +155,22 @@ export function interiorRoofExit(lines, hatchX) {
 }
 
 /**
+ * PURE (#2089): true while a player at `y` is standing on the room's own interior roof line
+ * (`roof: true` in `lines`). Used so clicking the hatch from the roof offers "Climb back inside".
+ */
+export function onInteriorRoof(lines, y) {
+  if (!Number.isFinite(Number(y))) return false;
+  const roofs = (lines || []).filter((l) => l?.roof === true);
+  if (!roofs.length) return false;
+  const maxRoofY = Math.max(...roofs.map((l) => Math.max(Number(l.y1) || 0, Number(l.y2) || 0)));
+  return Number(y) <= maxRoofY + 8;
+}
+
+/**
  * PURE: the hatch's x in a house room `width` px wide (room px), or null: in every house (#1081, I745: any style,
  * any number of floors), only on the top floor (`floor` === `floors` - 1: a one-floor house's ground floor),
  * nearest the room's middle, `clear` px from everything in `avoidX` (its Doors, its front door, its ceiling pieces) and `endGap` from the ends.
+ * #2093: if ceiling pieces saturate the full span, fall back to the spot maximizing distance from avoidX instead of hiding the hatch.
  */
 export function houseHatchX({ floor = 0, floors = 1, width = 1050, avoidX = [] } = {}) {
   if (floor !== floors - 1) return null;
@@ -163,13 +178,27 @@ export function houseHatchX({ floor = 0, floors = 1, width = 1050, avoidX = [] }
   const hi = width - ROOF_HATCH.endGap;
   if (hi < lo) return null;
   const mid = Math.round(width / 2);
-  const clear = (x) => (avoidX || []).every((a) => !Number.isFinite(a) || Math.abs(x - a) >= ROOF_HATCH.clear);
+  const avoid = (avoidX || []).filter(Number.isFinite);
+  const clear = (x) => avoid.every((a) => Math.abs(x - a) >= ROOF_HATCH.clear);
   for (let step = 0; step <= width; step += 20) {
     for (const x of step ? [mid + step, mid - step] : [mid]) {
       if (x >= lo && x <= hi && clear(x)) return x;
     }
   }
-  return null;
+  // Crowded ceiling fallback (#2093): pick the spot furthest from all avoidX (ties broken toward mid).
+  let bestX = mid;
+  let bestGap = -1;
+  let bestMid = Infinity;
+  for (let x = lo; x <= hi; x += 20) {
+    const gap = avoid.length ? Math.min(...avoid.map((a) => Math.abs(x - a))) : Infinity;
+    const dMid = Math.abs(x - mid);
+    if (gap > bestGap || (gap === bestGap && dMid < bestMid)) {
+      bestX = x;
+      bestGap = gap;
+      bestMid = dMid;
+    }
+  }
+  return bestX;
 }
 
 /**

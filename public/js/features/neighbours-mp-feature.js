@@ -129,8 +129,8 @@ import { butlerApi } from './butler-feature.js?v=da3f78a5';
 import { BUTLER_FEAT, BUTLER_ROUNDS_TEXT, addGiven, butlerRoundRows, butlerRoundsFor, noteButler } from '../butler-rounds.js?v=cf36217e';
 import { ButlerTick } from '../butler-tick.js?v=f60379f2';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=19f6d07b';
-import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=ccee86c9';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=539a2047';
+import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, onInteriorRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=ccee86c9';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=539a2047';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=8091c12f';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=5a0a31db';
@@ -3414,7 +3414,12 @@ function createSession(engine, client) {
       if (target.classId === CLASS_LOT_EXIT) return [{ id: 'go_back', label: 'Leave house', tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_MODEL_STAIRS) return [{ id: 'model_stairs', label: target.state?.verb || MODEL_SCENE_TEXT.goUp, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_TOWER_HATCH) return [{ id: 'tower_roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.tower, enabled: true, reason: '', primary: true }];
-      if (target.classId === CLASS_HOUSE_HATCH) return [{ id: 'house_roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.house, enabled: true, reason: '', primary: true }];
+      if (target.classId === CLASS_HOUSE_HATCH) {
+        if (onInteriorRoof(engine?.platforms, engine?.player?.y)) {
+          return [{ id: 'house_roof_in', label: ROOF_HATCH_TEXT.backVerb, tooltip: ROOF_HATCH_TEXT.backHouse, enabled: true, reason: '', primary: true }];
+        }
+        return [{ id: 'house_roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.house, enabled: true, reason: '', primary: true }];
+      }
       if (target.classId === CLASS_TOWER_EXIT) return [{ id: 'leave_tower', label: 'leave tower', tooltip: `Back to ${homeStreetName(visit.name)}`, enabled: true, reason: '' }];
       // G795: tower_expander construct, "Construct a new floor" (anyone; the owner alone starts one).
       if (target.classId === CLASS_BENCH) return [{ id: 'construct', label: 'construct', tooltip: 'Construct a new floor', enabled: true, reason: '', primary: true }];
@@ -3428,6 +3433,7 @@ function createSession(engine, client) {
       else if (verbId === 'leave_tower') leaveTower();
       else if (verbId === 'tower_roof') roofOut('tower');
       // #1081, I745: a house's hatch climbs onto its own roof, in this room; else onto its roof on the street.
+      else if (verbId === 'house_roof_in') climbDownHouseHatch(engine, Number(target.sprite?.x), engine?.groundY ?? 620);
       else if (verbId === 'house_roof') {
         // A flat lot house's hatch keeps its street roof (as on live).
         const vh = visitorHomeState(visit?.view);

@@ -169,9 +169,9 @@ export function scheduleStuckPrompt(run, ms, now = Date.now()) {
   return run.stuckAt;
 }
 
-/** The stuck prompt is due: a live run, scheduled, not already asking. */
+/** The stuck prompt is due: a live active run, scheduled, not already asking (#2067: stop asking once solved). */
 export function stuckPromptDue(run, now = Date.now()) {
-  if (!run || (run.status !== 'active' && run.status !== 'solved')) return false;
+  if (!run || run.status !== 'active') return false;
   return Boolean(run.stuckAt) && !run.stuckAsking && now >= run.stuckAt;
 }
 

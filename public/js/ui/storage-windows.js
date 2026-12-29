@@ -517,7 +517,7 @@ export function openCabinetWindow(opts) {
       }
       const i = Number(b.dataset.hstSlot);
       const fromPack = d.stack.from === 'pack';
-      const { ok, why } = fromPack ? packFits(d.stack, i) : { ok: i !== d.stack.index, why: '' };
+      const { ok, why } = fromPack ? packFits(d.stack, i) : { ok: typeof opts.move === 'function' && opts.canMove !== false && i !== d.stack.index, why: '' };
       showOver(b, ok, why, at.x, at.y, fromPack);
       return { ok };
     },

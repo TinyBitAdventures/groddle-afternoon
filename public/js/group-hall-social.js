@@ -1186,8 +1186,20 @@ export function isShopBoxPotion(cls) {
 }
 
 /**
+ * #2078: unused multi-use powders (Fertilidust, Fertilidust Lite, Shrine Powders, Sneezing Powder,
+ * Sparkle Powder, Fecundity Powders, Bog Sac Powder) may be stocked in Group Hall Shop Boxes when
+ * full-charge; partially used powders stay out.
+ */
+export function isShopBoxPowder(cls) {
+  const c = String(cls || '');
+  if (c.startsWith('potion_') || c === 'random_kindness') return false;
+  const def = TOOL_CONDITION_CATALOG[c];
+  return Boolean(def && def.charges && !def.tags);
+}
+
+/**
  * #2015 (Austin 2026-12-28 Option A): brand-new, full-condition wear tools (Class Axe, Hatchet,
- * Pick, Hoe, Tinkertool, etc.) may be stocked in Group Hall Shop Boxes; worn tools, powders,
+ * Pick, Hoe, Tinkertool, etc.) may be stocked in Group Hall Shop Boxes; worn tools,
  * jars/contents items and tagged items stay out.
  */
 export function isShopBoxTool(cls) {
@@ -1197,19 +1209,19 @@ export function isShopBoxTool(cls) {
 }
 
 /**
- * #1864 / #2015: how many copies of `cls` may be stocked in a Group Hall Shop Box.
- * Normal stackable items (and 1-use potions): full pack count.
- * Untagged or giant-tagged multi-use potions: only untouched (full-charge) bottles.
+ * #1864 / #2015 / #2078: how many copies of `cls` may be stocked in a Group Hall Shop Box.
+ * Normal stackable items (and 1-use potions/powders): full pack count.
+ * Untagged or giant-tagged multi-use potions and multi-use powders: only untouched (full-charge) copies.
  * Wear tools (#2015): only brand-new, full-condition copies.
  * A Note Pole: only plain ones, the box keeps a count alone and a look would be lost (#1861, ours).
- * Powders, jars/contents tools, and other tagged items (Cubimals, Notes): 0.
+ * Jars/contents tools and other tagged items (Cubimals, Notes): 0.
  */
 export function shopStockMax(cls, inv, toolState = null) {
   const n = Math.max(0, Math.floor(Number(inv?.[cls]) || 0));
   if (n <= 0 || cls === 'potion_chris') return 0;
   if (!TOOL_CONDITION_CATALOG[cls]) return n;
   if (keepsOnlyLook(cls)) return toolState ? Math.min(n, plainCopies(toolState, cls)) : n;
-  if (!isShopBoxPotion(cls) && !isShopBoxTool(cls)) return 0;
+  if (!isShopBoxPotion(cls) && !isShopBoxPowder(cls) && !isShopBoxTool(cls)) return 0;
   if (!toolState) return n;
   return Math.min(n, toolCopies(toolState, cls).filter((c) => c.remaining >= c.capacity).length);
 }
@@ -1413,6 +1425,7 @@ export const HALL_TEXT = Object.freeze({
   // #1861 (ours): the group cabinet and the shop boxes keep counts alone.
   lookStays: 'Only a plain Note Pole can go in there. This one would lose its look.',
   shopUsedPotion: "Only full, unused potions can go in a hall's shop boxes.",
+  shopUsedPowder: "Only full, unused powders can go in a hall's shop boxes.",
   shopUsedTool: "Only unused tools can go in a hall's shop boxes.",
   /** I915: under the price (or Free) of a tool: a box takes only unused ones. */
   shopNewTool: 'Never used, so it has all its wear left.',

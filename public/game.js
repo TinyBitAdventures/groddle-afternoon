@@ -14657,9 +14657,9 @@ function openEnterChoice(choice) {
   if (choice.target?.classId === 'garden_new' && startGardenTend(choice.target)) return;
   const t = choice.open || choice.target;
   if (!t?.sprite || t.sprite.destroyed) return;
-  // I863: the pick itself is what Act stays on, before any verb.
+  // I863 / #1544: the pick itself is what Act stays on, and one-click doors (including the Tower elevator) run directly.
   rememberInteractionTarget(t);
-  openVerbMenu(t);
+  openMenuOrDoor(t);
 }
 
 /**

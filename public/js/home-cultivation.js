@@ -386,6 +386,9 @@ function modelSpotTakes(spot, def) {
   return def?.kind === 'garden' && def.cols <= spot.cols && def.rows <= spot.rows;
 }
 
+/** #2064: never snap a pointer across storeys (e.g. an estate's roof garden down to its basement 850+ px below). */
+const MODEL_SPOT_MAX_DY = 260;
+
 /**
  * The spot a pointer at `rx` means (`y` too where the caller has it, world px: the roof's beds lie over the yard),
  * or null. PURE.
@@ -397,6 +400,7 @@ export function modelSpotAt(state, rx, y = null) {
   for (const s of modelSpots(state)) {
     const dx = Math.abs(x - s.x);
     if (!(dx <= s.half)) continue;
+    if (Number.isFinite(py) && Math.abs(py - s.y) > MODEL_SPOT_MAX_DY) continue;
     const dy = Number.isFinite(py) ? Math.max(0, Math.abs(py - s.y) - MODEL_SPOT_REACH) : 0;
     if (!best || dy < best.dy || (dy === best.dy && dx < best.dx)) best = { s, dx, dy };
   }

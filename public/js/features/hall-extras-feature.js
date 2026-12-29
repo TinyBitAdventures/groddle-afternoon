@@ -639,7 +639,12 @@ function hopperNodes(engine, v) {
     const back = h.class === FUEL ? Math.floor(h.mine / FUEL_PER_CELL) : h.mine;
     if (back > 0) {
       const cls = h.class === FUEL ? FUEL_CELL : h.class;
-      li.append(btn(T.takeBack, { 'data-hx-take': h.class }, () => act(engine, () => siteOf(engine).take(gid, { op: extrasOp('hpl'), class: cls, n: back }), `${back} ${plural(cls, back)} back in your pack.`), { disabled: win.busy }));
+      const n = el('input', { type: 'number', min: '1', max: String(back), step: '1', value: String(back), 'data-hx-take-num': h.class, 'aria-label': `How many ${plural(cls, 2)} to take back` });
+      li.append(n, btn(T.takeBack, { 'data-hx-take': h.class }, () => {
+        const k = parseAmount(n.value, back);
+        if (!k) return answer(engine, { status: 'refused', text: 'Only what you put in, and is still there, can come back to you.' });
+        act(engine, () => siteOf(engine).take(gid, { op: extrasOp('hpl'), class: cls, n: k }), `${k} ${plural(cls, k)} back in your pack.`);
+      }, { disabled: win.busy }));
     }
     ul.append(li);
   }

@@ -417,7 +417,7 @@ export function drawRoofHatch(engine, { x, groundY, ceiling = '' }) {
   hatch.height = ROOF_HATCH.h;
   hatch.x = x;
   hatch.y = ROOF_HATCH.y;
-  hatch.zIndex = 4;
+  hatch.zIndex = 13;
   // The reach box (js/pick.js spriteWorldHitBox): from the hatch's top down to reachTo over the floor.
   hatch._worldHitW = ROOF_HATCH.w;
   hatch._worldHitH = groundY - ROOF_HATCH.reachTo - (ROOF_HATCH.y - ROOF_HATCH.h);

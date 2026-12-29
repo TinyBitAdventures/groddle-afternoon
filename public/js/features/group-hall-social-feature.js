@@ -125,6 +125,7 @@ import {
   hallSocialJob,
   hallStore,
   isShopBoxPotion,
+  isShopBoxPowder,
   isShopBoxTool,
   lotStreetJob,
   mayDecorate,
@@ -2903,6 +2904,7 @@ function openCabinet(engine) {
     accepts: (cls) => {
       if (keepsOnlyLook(cls)) return plainCopies(engine.toolState, cls) ? null : HALL_TEXT.lookStays;
       if (isTool(cls)) return 'Tools stay out of the group cabinet.';
+      if (TOOL_CONDITION_CATALOG[cls]) return "Things with uses can't go in the group cabinet.";
       if (isFurniture(cls)) return STORAGE_TEXT.cantGoIn;
       const empty = engine.query?.('packSaleBags', cls, engine);
       if (empty != null && empty < 1) return 'Empty a bag before putting it in the group cabinet.';
@@ -2914,7 +2916,7 @@ function openCabinet(engine) {
       const s = cabWin?.slots?.[slot];
       return s ? cabinetMove(engine, 'take', s.classTsid, n, slot) : 0;
     },
-    move: () => false,
+    move: (from, to) => cabinetRearrange(engine, from, to),
     onClose: () => { cabWin = null; },
   });
   cabWin = { handle, slots };
@@ -2958,6 +2960,19 @@ function cabinetMove(engine, kind, cls, n, slot = null) {
   return count;
 }
 
+function cabinetRearrange(engine, from, to) {
+  const c = clientOf(engine);
+  if (!room || !c || c.state !== 'online') {
+    cabWin?.handle?.note?.(HALL_TEXT.offline, true);
+    return false;
+  }
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from === to) return false;
+  if (!cabWin?.slots?.[from]) return false;
+  c.send('hall_cabinet_move', { group: room.group, op: newOpId('hcab'), kind: 'move', slot: from, to });
+  cabWin?.handle?.note?.('…');
+  return true;
+}
+
 function cabinetMoved(engine, msg) {
   if (msg?.status !== 'settled') {
     const text = String(msg?.text || HALL_TEXT.offline);
@@ -2973,7 +2988,9 @@ function cabinetMoved(engine, msg) {
   }
   const cls = String(msg.class || '');
   const n = Math.max(0, Math.floor(Number(msg.n) || 0));
-  if (cls && n) applyReceipt(engine, msg.op, msg.kind === 'put' ? { [cls]: n } : {}, msg.kind === 'take' ? { [cls]: n } : {});
+  if (cls && n && (msg.kind === 'put' || msg.kind === 'take')) {
+    applyReceipt(engine, msg.op, msg.kind === 'put' ? { [cls]: n } : {}, msg.kind === 'take' ? { [cls]: n } : {});
+  }
   if (room && Array.isArray(msg.contents)) room.cabinet = msg.contents;
   if (cabWin && Array.isArray(msg.contents)) {
     cabWin.slots = normalizeContents(CABINET_CLASS, msg.contents, stackmax);
@@ -3255,11 +3272,14 @@ async function shopAct(engine, uid, verb) {
       const hasUsedPotion = Object.entries(engine.inv || {}).some(
         ([cls, n]) => n > 0 && ITEM_CATALOG[cls] && isShopBoxPotion(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls),
       );
+      const hasUsedPowder = Object.entries(engine.inv || {}).some(
+        ([cls, n]) => n > 0 && ITEM_CATALOG[cls] && isShopBoxPowder(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls),
+      );
       const hasUsedTool = Object.entries(engine.inv || {}).some(
         ([cls, n]) => n > 0 && ITEM_CATALOG[cls] && isShopBoxTool(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls),
       );
       const hasLook = Object.keys(engine.inv || {}).some((cls) => keepsOnlyLook(cls) && countItem(engine.inv, cls) > 0 && (!b.cls || cls === b.cls));
-      say(engine, hasUsedPotion ? HALL_TEXT.shopUsedPotion : hasUsedTool ? HALL_TEXT.shopUsedTool : hasLook ? HALL_TEXT.lookStays : HALL_TEXT.shopNothing);
+      say(engine, hasUsedPotion ? HALL_TEXT.shopUsedPotion : hasUsedPowder ? HALL_TEXT.shopUsedPowder : hasUsedTool ? HALL_TEXT.shopUsedTool : hasLook ? HALL_TEXT.lookStays : HALL_TEXT.shopNothing);
       return false;
     }
     const beforeBox = { cls: b.cls, stock: b.stock, price: b.price };
@@ -3274,7 +3294,7 @@ async function shopAct(engine, uid, verb) {
           const tags = isShopBoxPotion(cls) && engine.toolState ? fullChargeCopyTags(engine.toolState, cls, n) : null;
           const a = await siteApi().stock(gid, uid, { op, class: cls, n, ...(tags ? { tags } : {}) });
           const moved = Number(a?.n) || n;
-          if (isShopBoxPotion(cls) && engine.toolState) takeFullChargeCopies(engine.toolState, cls, moved);
+          if ((isShopBoxPotion(cls) || isShopBoxPowder(cls)) && engine.toolState) takeFullChargeCopies(engine.toolState, cls, moved);
           else if (isShopBoxTool(cls) && engine.toolState) pickToolCopies(engine.toolState, cls, shopToolCopies(cls, engine.toolState, keptWhy).slice(-moved));
           applyReceipt(engine, op, { [cls]: moved }, {});
           last = `stock:${uid}:${cls}:${a?.n}`;

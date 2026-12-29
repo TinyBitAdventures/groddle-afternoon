@@ -401,7 +401,7 @@ import { fadeInNewNear } from '../poof-fade.js?v=bef56e25';
 import { projectApi } from './street-jobs-feature.js?v=ee849655';
 import { TOWER_BOOK_TEXT, moveTowerBook, setTowerBook, towerBookClampX } from '../tower-guestbook.js?v=88cded5b';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=05a12416';
-import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=ccee86c9';
+import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, onInteriorRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=ccee86c9';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=19f6d07b';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=2b6ae97e';
 import { createGreenhouseViews } from '../greenhouse-wall-view.js?v=ca6224e6';
@@ -2835,8 +2835,22 @@ const STACK_WALL_MARGIN = 36;
 function keepStacksInHouse(engine) {
   const rows = ownGroundRows(engine, HOME_INTERIOR_TSID);
   if (!rows.length) return 0;
-  const hi = houseX0() + interiorWidth(houseDecor) - INTERIOR.endCapW - STACK_WALL_MARGIN;
-  const moved = clampRowsX(rows, STACK_WALL_MARGIN, hi);
+  const x0 = houseX0();
+  const w = interiorWidth(houseDecor);
+  const floorHi = x0 + w - INTERIOR.endCapW - STACK_WALL_MARGIN;
+  const atticHi = x0 + w - INTERIOR.endCapW;
+  const roofHi = x0 + w - ROOF_DROP_EDGE;
+  // #2092: attic, roof, floated and posed stacks are already clamped to their own drop bounds on placement
+  // (atticDropSpot -> w - endCapW, roofDropSpot -> w - ROOF_DROP_EDGE); do not shove them 36-88 px left on re-entry.
+  let moved = 0;
+  for (const row of rows) {
+    const ry = Number(row?.y);
+    const isRoof = Number.isFinite(ry) && ry < ATTIC_BAND.top;
+    const isDecorPlaced = isRoof || (Number.isFinite(ry) && ry < ATTIC_BAND.bottom) || row?.float === true || row?.decor === true || row?.on != null;
+    const lo = isRoof ? ROOF_DROP_EDGE : STACK_WALL_MARGIN;
+    const hi = isRoof ? roofHi : isDecorPlaced ? atticHi : floorHi;
+    moved += clampRowsX([row], lo, hi);
+  }
   if (moved) engine.save?.();
   return moved;
 }
@@ -11677,25 +11691,103 @@ function nudgeThings(engine, dir, dist) {
 }
 
 /**
- * #1777: a dropped item of your own nudges along what it stands on, as an Icon does. One on the floor
- * everyone may take from is the server's (R50): it moves by a drag only.
+ * #2084: walkable/room bounds for dragging or nudging a Nudgery III floated item in mid-air (2D).
+ * Keeps the stack inside the room's screen bounds and out of the house attic band (drops.go houseAtticStack).
  */
+function floatWorldBounds(engine) {
+  const b = engine?.street?.bounds;
+  const w = Number(b?.r) - Number(b?.l);
+  const h = Number(b?.b) - Number(b?.t);
+  const span = roomSpan();
+  const left = Number.isFinite(w) && w > 120 ? 40 : span.left;
+  const right = Number.isFinite(w) && w > 120 ? Math.max(left, w - 40) : span.right;
+  const top = Number.isFinite(h) && h > 120 ? 60 : 60;
+  const bottom = Number.isFinite(h) && h > 120 ? Math.max(top, h - 24) : (INTERIOR.floorY + 60);
+  return { left, right, top, bottom };
+}
+
+function clampFloatWorld(engine, worldX, worldY) {
+  const { left, right, top, bottom } = floatWorldBounds(engine);
+  const x = Math.round(Math.max(left, Math.min(right, Number(worldX) || 0)));
+  let minY = top;
+  // On a house/lot floor, keep floated items below the attic band so drops.go never refuses houseAtticStack.
+  if (inHouseOrLot() && x - roomX0() >= 0) minY = Math.max(minY, ATTIC_BAND.bottom);
+  const y = Math.round(Math.max(minY, Math.min(bottom, Number(worldY) || 0)));
+  return { x, y };
+}
+
+function floatSpotAt(p, engine) {
+  const x0 = roomX0();
+  const y0 = roomY0();
+  const clamped = clampFloatWorld(engine, (Number(p?.x) || 0) + x0, (Number(p?.y) || 0) + y0);
+  return { x: clamped.x - x0, y: clamped.y, on: null, float: true };
+}
+
+/**
+ * #1777 / #2084: a dropped item of your own nudges along what it stands on, as an Icon does.
+ * Nudgery III floated items (both local and online shared) nudge freely in 2D (X and Y).
+ * Ordinary shared floor stacks move by drag only (R50).
+ */
+let sharedFloatNudge = null;
 function nudgeStack(engine, dir, dist) {
   const row = stackRow(engine, selected.id);
   if (!row) return { ok: false, reason: 'gone' };
-  if (row.shared) return { ok: false, reason: 'shared', msg: THINGS_TEXT.shared };
-  if (dir[1]) return { ok: false, reason: 'axis', msg: THINGS_TEXT.axis };
+  const isFloat = row.float === true;
+  if (row.shared && !isFloat) return { ok: false, reason: 'shared', msg: THINGS_TEXT.shared };
+  if (dir[1] && !isFloat) return { ok: false, reason: 'axis', msg: THINGS_TEXT.axis };
+  if (isFloat) {
+    const curX = row.shared && sharedFloatNudge?.id === row.id ? sharedFloatNudge.x : Number(row.x) || 0;
+    const curY = row.shared && sharedFloatNudge?.id === row.id ? sharedFloatNudge.y : Number(row.y) || 0;
+    const next = clampFloatWorld(engine, curX + dir[0] * dist, curY + dir[1] * dist);
+    if (next.x === curX && next.y === curY) return { ok: false, reason: 'edge', msg: THINGS_TEXT.edge };
+    if (row.shared) {
+      const spr = stackSprite(engine, row.id);
+      if (spr) {
+        spr.x = next.x;
+        spr.y = next.y;
+      }
+      row.x = next.x;
+      row.y = next.y;
+      sharedFloatNudge = { id: row.id, x: next.x, y: next.y };
+      drawStackSelection(engine);
+      clearTimeout(stackNudgeTimer);
+      stackNudgeTimer = setTimeout(() => {
+        stackNudgeTimer = 0;
+        const pending = sharedFloatNudge;
+        sharedFloatNudge = null;
+        if (!pending) return;
+        const res = engine.query?.('moveSharedStack', pending.id, { x: pending.x, y: pending.y, into: null }, engine);
+        if (!res?.ok && res?.msg) engine.toast(res.msg);
+      }, 220);
+      return { ok: true, moves: [{ key: row.id, x: next.x, y: next.y }] };
+    }
+    const live = roomStackRows(engine).find((r) => r.id === row.id);
+    if (!live) return { ok: false, reason: 'gone' };
+    const start = captureArrange(engine, 'furniture');
+    live.x = next.x;
+    live.y = next.y;
+    const spr = stackSprite(engine, live.id);
+    if (spr) {
+      spr.x = live.x;
+      spr.y = live.y;
+    }
+    commitArrange(engine, start, { key: `nudge:s:${live.id}` });
+    drawStackSelection(engine);
+    clearTimeout(stackNudgeTimer);
+    stackNudgeTimer = setTimeout(() => {
+      stackNudgeTimer = 0;
+      engine.droppedItemsChanged?.();
+    }, 350);
+    return { ok: true, moves: [{ key: live.id, x: live.x, y: live.y }] };
+  }
   const live = roomStackRows(engine).find((r) => r.id === row.id);
   if (!live) return { ok: false, reason: 'gone' };
   const x0 = roomX0();
   const y0 = roomY0();
-  const span = roomSpan();
-  const rest = live.float === true
-    ? (x) => ({ x: Math.max(span.left, Math.min(span.right, x)), y: live.y, on: live.on ?? null })
-    : (x, y) => {
-      const t = stackSpotAt({ x: x - x0, y: y - y0 }, { classTsid: live.classTsid, band: cleanStackBand(live.band) });
-      return t ? { x: t.x + x0, y: t.y, on: t.on ?? null } : null;
-    };
+  const rest = (x, y) => {
+    const t = stackSpotAt({ x: x - x0, y: y - y0 }, { classTsid: live.classTsid, band: cleanStackBand(live.band) });
+    return t ? { x: t.x + x0, y: t.y, on: t.on ?? null } : null;
+  };
   const start = captureArrange(engine, 'furniture');
   const res = fitThingsDelta([{ key: live.id, x: live.x, y: live.y, on: live.on ?? null, w: 0 }], dir[0] * dist, rest);
   if (!res.ok || !res.moves.length) return res.ok ? { ok: false, reason: 'edge', msg: THINGS_TEXT.edge } : res;
@@ -13666,15 +13758,17 @@ function moveStack(engine, id, p) {
   const row = stackRow(engine, id);
   if (!row) return { ok: false, reason: 'gone' };
   closeStackCount(engine);
-  // I468 / #1413: an x-only move keeps a floor-band bag, Gift Box, or banded item's chosen depth band (matching #1148).
+  // I468 / #1413 / #2084: floated items move freely in 2D without snapping down to floor/shelf surfaces.
   const keepBandY = p?.y == null && isFloorBandStack(row, { floorY: roomFloorY(decor, Number(row.x) - roomX0(), Number(row.y) - roomY0()) + roomY0(), x0: roomX0(), roomW: interiorWidth(decor) }) ? row.y : p?.y;
-  const target = stackSpotAt(keepBandY != null ? { ...p, y: keepBandY } : p, { classTsid: row.classTsid, band: cleanStackBand(row.band) });
-  const into = moveJoins(engine, row, target);
+  const target = row.float === true
+    ? floatSpotAt(p, engine)
+    : stackSpotAt(keepBandY != null ? { ...p, y: keepBandY } : p, { classTsid: row.classTsid, band: cleanStackBand(row.band) });
+  const into = row.float === true ? null : moveJoins(engine, row, target);
   if (row.shared) return claimShared(engine, row, target, into);
-  // Floor stacks share unless on furniture, attic (#1136), built-in shelf (#1411), or posed/banded (#1413).
+  // Floor stacks share unless on furniture, attic (#1136), built-in shelf (#1411), posed/banded (#1413), or floated (#2084).
   const nextBand = movedStackBand(target, row);
   const posed = isPosedStack(row) || Boolean(nextBand);
-  const locked = target.on != null || Boolean(target.attic) || Boolean(target.builtInShelf) || posed;
+  const locked = target.on != null || Boolean(target.attic) || Boolean(target.builtInShelf) || posed || row.float === true;
   if (!locked) {
     const shared = shareOwnStack(engine, row, target, sharedLikeAt(engine, row, target));
     if (shared) return shared;
@@ -13756,6 +13850,7 @@ function claimShared(engine, row, target, into, pose = null) {
     y: target.y,
     on: target.on ?? null,
     into: into?.id ?? null,
+    ...(row.float === true ? { float: true } : {}),
     ...(rot ? { rot } : {}),
     ...(flip ? { flip: true } : {}),
     ...(band ? { band } : {}),
@@ -14007,7 +14102,7 @@ function stackPop(engine) {
       }] : []),
       pickup,
     ],
-    extra: row.shared ? [] : arrangePopParts(engine, { vertical: false }),
+    extra: row.shared && !row.float ? [] : arrangePopParts(engine, { vertical: Boolean(row.float) }),
   };
 }
 
@@ -14031,9 +14126,11 @@ function moveStackDrag(engine, e) {
   const hit = drag.over === 'room' && row ? displayDropAt(engine, toRoom(rawP), row.classTsid) : null;
   drawDisplayTarget(engine, hit);
   const p = toRoom(grabbedPoint(rawP, drag ? { dx: drag.grabDx, dy: drag.grabDy } : null));
-  const target = drag.over === 'room' && row && !hit ? stackSpotAt(p, { classTsid: row.classTsid, band: cleanStackBand(row.band) }) : null;
+  const target = drag.over === 'room' && row && !hit
+    ? (row.float === true ? floatSpotAt(p, engine) : stackSpotAt(p, { classTsid: row.classTsid, band: cleanStackBand(row.band) }))
+    : null;
   // Over a like stack it joins (#593): the marker sits on that stack.
-  const join = moveJoins(engine, row, target);
+  const join = row?.float === true ? null : moveJoins(engine, row, target);
   drawPackMarker(engine, join ? { x: join.x - roomX0(), y: join.y } : target, row);
   syncFloating(engine);
   engine.setData('homeDrag', `stack:${row?.classTsid || ''}:${drag.over || ''}`);
@@ -20018,6 +20115,16 @@ function houseRoofHatch(engine) {
  * is under its left end; online the place is the same, so everyone in the house sees you up there). False when
  * the room stands no roof. Shared with the visitor's hatch (neighbours-mp-feature.js).
  */
+export function climbDownHouseHatch(engine, hatchX, groundY = GROUND_Y) {
+  const p = engine?.player;
+  if (!p) return false;
+  const x = Number.isFinite(Number(hatchX)) ? Math.round(Number(hatchX)) : Math.round(Number(p.x) || 0);
+  Object.assign(p, { x, y: groundY, vx: 0, vy: 0, onGround: true });
+  engine.playSound?.('DOOR_OPEN', { volume: 0.45 });
+  engine.setData?.('homeRoof', 'in');
+  return true;
+}
+
 export function climbOntoHouseRoof(engine, hatchX) {
   const at = interiorRoofExit(engine.platforms, hatchX);
   const p = engine.player;
@@ -21394,7 +21501,12 @@ export const homesFeature = {
     if (modelVerbs) return modelVerbs;
     if (target?.classId === 'magic_rock') return magicRockVerbs(target, engine);
     if (target?.classId === DOOR_CLASS) return doorVerbs(target, engine);
-    if (target?.classId === HOUSE_HATCH_CLASS) return [{ id: 'roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.house, enabled: true, reason: '', primary: true, durationMs: 0 }];
+    if (target?.classId === HOUSE_HATCH_CLASS) {
+      if (onInteriorRoof(engine?.platforms, engine?.player?.y)) {
+        return [{ id: 'roof_in', label: ROOF_HATCH_TEXT.backVerb, tooltip: ROOF_HATCH_TEXT.backHouse, enabled: true, reason: '', primary: true, durationMs: 0 }];
+      }
+      return [{ id: 'roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.house, enabled: true, reason: '', primary: true, durationMs: 0 }];
+    }
     const id = target?.state?.cultivationId;
     const item = id != null ? activeCult().items.find((row) => row.id === id) : null;
     if (!item?.depleted) return [];
@@ -21453,6 +21565,9 @@ export const homesFeature = {
       return false;
     }
     if (target?.classId === DOOR_CLASS) return runDoorVerb(target, verbId, engine);
+    if (target?.classId === HOUSE_HATCH_CLASS && verbId === 'roof_in') {
+      return climbDownHouseHatch(engine, Number(target.sprite?.x));
+    }
     if (target?.classId === HOUSE_HATCH_CLASS && verbId === 'roof') {
       // #1081, I745: the house's own roof; a flat lot house's hatch keeps its street roof (as on live).
       const inside = houseHatchLeadsInside(shownOwnHouse(engine));
