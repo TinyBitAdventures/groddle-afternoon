@@ -14,8 +14,8 @@
  *   and where feet stand in the tunnel.
  */
 
-import { measuredView } from './measured-room.js?v=1c107c8c';
-import { LAYOUT } from './quest-rooms/operation-grow-art.js';
+import { measuredView } from './measured-room.js?v=a07d7042';
+import { LAYOUT } from './quest-rooms/operation-grow-art.js?v=5ff97f90';
 
 /** A stalk is one piece, plants2, stacked: every segment as large, foot on the last one's tip. */
 export const SEGMENT = Object.freeze({ sprite: 'plants2', w: 84, h: 96, step: 82 });
@@ -62,7 +62,7 @@ export const STALK_FILTERS = Object.freeze({
 /** The room's view: `dark` (the shade), `pots`, `pillar` and `stalks` are its moving pieces. */
 export function buildGrowView(engine) {
   const view = measuredView(engine, growLayout(), { tsid: 'operation_grow', label: 'Operation: Grow' });
-  // A scene built without the street renderer (the trap sweep's stand-in engine) has no named pieces.
+  // A scene built without the street renderer (the trap sweep's test engine) has no named pieces.
   const ids = view.decoViews instanceof Map ? view.decoViews : new Map();
   const all = [...ids];
   const named = (p) => all.filter(([id]) => id.startsWith(p)).map(([, spr]) => spr);

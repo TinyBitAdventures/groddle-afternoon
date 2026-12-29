@@ -492,7 +492,7 @@ export const room = {
     // - 2026-12-19, quick fixes after #1576: the floor is stone with a pale top edge, as the ledges (ground_rail_1).
     // - 2026-12-19, call 5: the EXIT is the striped door, greyed (door_asset_striped_01a_newxpblack at saturation -100).
     const view = measuredView(ctx.engine, LAYOUT, { tsid: 'light_perspective', label: 'Walk Toward the Light' });
-    // A scene built without the street renderer (the trap sweep's stand-in engine) has no named pieces.
+    // A scene built without the street renderer (the trap sweep's test engine) has no named pieces.
     ctx.data.pieces = view.decoViews instanceof Map ? view.decoViews : new Map();
     ctx.data.shown = new Map();
     for (const s of layout.signs) view.addChild(drawSign(PIXI, kit, s));

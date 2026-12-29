@@ -1452,6 +1452,7 @@
   },
   "public/js/features/rebuilt-rooms-feature.js": {
     "invented: * G1203 (an invention, Austin 2026-11-23): a click or a tap on a": "winter-walk-icicle-chime",
+    "ours: picture's ladder and plank stand there already (ours:": "ours-measured-rooms",
     "ours: the dark letters readable where a trunk passes (ours: the snaps": "ours-rebuilt-rooms"
   },
   "public/js/features/resource-nodes-feature.js": {
@@ -2612,9 +2613,6 @@
   "public/js/opens-when.js": {
     "ours: in words a player can plan by (report #1776, ours 2026-12-23: \"opens in 348 min\" at": "project-opens-when"
   },
-  "public/js/operation-grow-scene.js": {
-    "remake-own: * The remake's own reading: there is no known way between the tiers": "ours-operation-grow"
-  },
   "public/js/outfit-svg.js": {
     "ours: // Ours (#1741): over the eyes and nose, under the hair,": "avatar-glasses"
   },
@@ -2843,7 +2841,7 @@
     "ours: * takes (ours: no Bortola quarter template": "bortola-quarter-block",
     "ours: // The home street's quarter arm (ours): its verb and tip, the arm's words being the": "home-quarter-arm",
     "ours: : ''} Its door leads to your apartment.`, // ours": "tower-apartments",
-    "ours: : ''} Its front leads to your home street.`, // ours": "housing-prices",
+    "ours: : 'Its front leads to your home street.'}`, // ours": "not-an-invention",
     "ours: => (paid > 0 ? 'Sell it' : 'Give it up'), // ours": "housing-prices",
     "ours: The lift's note on a floor (ours): \"3 for sale\", \"none for sale\", \"coming soon\"": "tower-apartments",
     "ours: The signposts that lead on from block to block (ours; Austin 2026-12-26: \"streets lead on to each": "own-a-model-home",
@@ -2906,11 +2904,9 @@
   "public/js/quest-rooms/being-watched.js": {
     "ours: * Ours, for want of a picture: the walk lines between": "ours-quest-room-being-watched"
   },
-  "public/js/quest-rooms/color-unblocking.js": {
-    "ours: /** Ours: a plain jump rises 106 px and a block is 135,": "color-unblocking-jump"
-  },
   "public/js/quest-rooms/esquibeth.js": {
     "glitch-had-none: (turn_up_sound_overlay, LINES.soundBanner). Glitch had no button on": "esquibeth-sound-button",
+    "ours: * Ours, for want of a source: the walk lines (along the": "ours-measured-rooms",
     "ours: * only the words; ours adds \"Turn sound on\" while sound is off, above": "esquibeth-sound-button",
     "remake-own: * the narration is the remake's own (G310): only the beats (when a": "ours-quest-room-esquibeth"
   },
@@ -2923,20 +2919,37 @@
   "public/js/quest-rooms/gwendolyn.js": {
     "ours: // G318: remake objective lines, ours: the chain's quests have no requirements to": "ours-quest-room-gwendolyn"
   },
+  "public/js/quest-rooms/light-perspective.js": {
+    "ours: * Ours, for want of a source: which orb lights which": "ours-measured-rooms",
+    "ours: where mackenzie's picture has it; the rest are ours, over their": "ours-measured-rooms"
+  },
   "public/js/quest-rooms/mental-block.js": {
     "ours: * #1100 Climb out (ours; Austin 2026-12-08). In the footage a station's": "mental-block-climb-out",
     "ours: * Ours (#1100, Austin 2026-12-08, \"Add Climb out\"): the": "mental-block-climb-out",
-    "ours: // next block lands) is ours, so the target reads on a light-blue block": "mental-block-landing-ring",
-    "ours: stays over the pack, down to a 720 px window. Ours:": "mental-block-framing"
+    "ours: * Ours: the tube's stops under the Limit count (#1577),": "ours-measured-rooms",
+    "ours: // #1577 (ours): the tube's stops, a row under the count, the": "ours-measured-rooms",
+    "ours: // (where the next block lands) is ours, so the target reads on a light-blue block": "ours-measured-rooms"
+  },
+  "public/js/quest-rooms/operation-grow.js": {
+    "ours: * Ours, for want of a source (the script that ran the": "ours-measured-rooms"
   },
   "public/js/quest-rooms/penalty.js": {
     "ours: cost }): the night vendor on Haqiq Cedony adds ours": "stoot-doll-rare-vendor"
+  },
+  "public/js/quest-rooms/picto-pattern.js": {
+    "ours: * Ours, for want of a picture: the walk lines (the": "ours-measured-rooms"
   },
   "public/js/quest-rooms/rube-yard.js": {
     "ours: * points the way in our own words; \"Help a Rube out, will ya?\" stays his": "remake-copy"
   },
   "public/js/quest-rooms/soil-appreciation.js": {
     "ours: * tools' spots (ours, near the": "ours-quest-room-soil-appreciation"
+  },
+  "public/js/quest-rooms/tile-puzzle.js": {
+    "ours: * Also ours: the voice over the speakers reads the quest's": "ours-measured-rooms",
+    "ours: * and both Snaps). Ours, where they stop: each button swaps its tile": "ours-measured-rooms",
+    "ours: // Ours: the room by the door, one on the floor and one": "ours-measured-rooms",
+    "ours: Shut until the voice at the end box is done (ours): the lip of the end ledge, over the room by the": "ours-measured-rooms"
   },
   "public/js/quest-schedule.js": {
     "ours: at once. May pace them out 1 or 2 per week?\"). Ours: Glitch added quests with its": "quest-schedule"
@@ -2977,11 +2990,43 @@
     "ours: * one a visit. Ours: one a game day for each player, and it counts": "distant-end-boxes"
   },
   "public/js/race-render.js": {
-    "ours: The race streets are lost, so the spacing is ours, read off the bar: its ends are 60 px": "ours-race-render",
     "stand-in: cancels it (G309, cancelAllOverlaysWeCan): no stand-in arc then": "ours-race-render"
   },
   "public/js/races.js": {
     "stand-in: Solo stand-in rivals (js/local-companions.js) with their": "ours-races"
+  },
+  "public/js/races/amazing-race.js": {
+    "no-source: * What no source gives, so it is ours: the lines themselves (read": "ours-measured-races",
+    "ours: * What no source gives, so it is ours: the lines themselves (read off the ledges' lit": "ours-measured-races"
+  },
+  "public/js/races/canyon-run.js": {
+    "ours: * Ours, for want of a street file: the walk lines,": "ours-measured-races"
+  },
+  "public/js/races/crystal-climb.js": {
+    "no-source: * What no source gives, so it is ours: the lines' ends, a slab": "ours-measured-races",
+    "ours: * What no source gives, so it is ours: the lines' ends, a slab that holds you only": "ours-measured-races"
+  },
+  "public/js/races/grab-em-good.js": {
+    "no-source: * What no source gives, so it is ours: the walk lines' ends (each": "ours-measured-races",
+    "ours: * What no source gives, so it is ours: the walk lines' ends (each the top of its": "ours-measured-races"
+  },
+  "public/js/races/lava-leap.js": {
+    "ours: * checkpoints (one after every leap or two) are ours, and the lines, read off the ledges' lit tops": "ours-measured-races",
+    "ours: * ours, so there is none (the coordinator's call,": "ours-measured-races",
+    "ours: * script says what it did to anybody. Ours: the lava sends you back to the last checkpoint,": "ours-measured-races",
+    "ours: the bottom), as Operation Grow does for its sky. Ours.": "ours-measured-races",
+    "ours: the ledge, the rival down the slope above it (ours,": "ours-measured-races"
+  },
+  "public/js/races/space-race.js": {
+    "no-source: * What no source gives, so it is ours: the lines' ends, a slab": "ours-measured-races",
+    "ours: * What no source gives, so it is ours: the lines' ends, a slab that holds you only": "ours-measured-races"
+  },
+  "public/js/races/star-sprint.js": {
+    "no-source: * What no source gives, so it is ours: the lines' ends, the line": "ours-measured-races",
+    "ours: * What no source gives, so it is ours: the lines' ends, the line over the rock piles,": "ours-measured-races"
+  },
+  "public/js/races/time-warp.js": {
+    "ours: * Ours, for want of a street file: the walk lines,": "ours-measured-races"
   },
   "public/js/rare-vendor.js": {
     "invented: night beyond store 25 (Austin 2026-12-08, ours; inventions": "stoot-doll-rare-vendor",
@@ -3821,10 +3866,11 @@
     "ours: * Ours: the trigger box's size (the recording shows one": "ours-winter-icicles"
   },
   "public/js/winter-walk-streets.js": {
-    "no-source: bounds: 'No source size: 2600 x 1300, room for the boardwalk, the": "ours-winter-walk",
-    "reimagined: * (gz_ai_wh_*, WINTER_HAVEN_TREES), reimagined from Tiny Speck's own": "ours-winter-walk",
-    "reimagined: 1.0 (tools/provenance/made-decos.json). They are reimagined, not exact edits of the CC0": "ours-winter-walk",
-    "stand-in: * and stand-ins were not wanted (Austin": "ours-winter-walk"
+    "no-source: * Ours (no source shows them): the walk lines. The boardwalk's": "ours-measured-rooms",
+    "no-source: * Ours (no source shows them): the walk lines. The floor's on": "ours-measured-rooms",
+    "ours: * Ours (no source shows them): the walk lines. The": "ours-measured-rooms",
+    "ours: * Ours (no source shows them): the walk lines. The #2": "ours-measured-rooms",
+    "ours: pictures show them hanging on the way out; ours.": "ours-measured-rooms"
   },
   "public/js/wintry-portal.js": {
     "not-source: * Inferred, not in source: the box is the cage, met by the avatar's body": "ours-wintry-portal"

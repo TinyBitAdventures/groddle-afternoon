@@ -661,7 +661,7 @@ export const room = {
     // mental-block-2-art.js, measured by tools/room-pieces). The street renderer draws them; the code moves the tube and
     // shows its stops, and draws the blocks, the buttons and the words.
     const view = measuredView(ctx.engine, geo.stage === 'mb2' ? MB2_LAYOUT : MB1_LAYOUT, { tsid: ROOM_ID, label: geo.title });
-    // A scene built without the street renderer (the trap sweep's stand-in engine) has no named pieces.
+    // A scene built without the street renderer (the trap sweep's test engine) has no named pieces.
     const ids = view.decoViews instanceof Map ? view.decoViews : new Map();
     ctx.data.piece = (id) => ids.get(id) || new PIXI.Container();
     // #1598: a view that holds the whole level's height (FIT_VIEW_H), and a camera that holds still in it

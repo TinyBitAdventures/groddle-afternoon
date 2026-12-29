@@ -272,7 +272,7 @@ export const room = {
     ctx.data.layout = layout;
     ctx.data.solved = layout.sections.map(() => false);
     const view = measuredView(ctx.engine, LAYOUT, { tsid: ROOM_ID, label: 'Picto Pattern' });
-    // A scene built without the street renderer (the trap sweep's stand-in engine) has no named pieces.
+    // A scene built without the street renderer (the trap sweep's test engine) has no named pieces.
     const ids = view.decoViews instanceof Map ? view.decoViews : new Map();
     const piece = (id) => ids.get(id) || new PIXI.Container();
     // The names on the two planks, tilted with them: the location's, inc_data_maps_prod.js 18092, and the way out's.
