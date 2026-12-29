@@ -15,7 +15,7 @@ import {
   CAMERA_REFUSED,
   CAMERA_SNAP_COPY,
   isTouchCameraDevice,
-} from '../public/js/features/camera-mode-feature.js?v=8741546a';
+} from '../public/js/features/camera-mode-feature.js?v=34ccb17f';
 
 class FakeEl {
   constructor(tag) {

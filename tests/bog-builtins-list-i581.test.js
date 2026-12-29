@@ -49,7 +49,7 @@ const { setBogApartment } = await import('../public/js/apartment.js?v=64e257dd')
 const { FIXTURE_TEXT, fixtureBoxes } = await import('../public/js/apartment-fixtures.js?v=a7728a7d');
 const { BOG_APARTMENT, BOG_APARTMENT_STYLES, bogBuiltInShelves, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=a53bf910');
 const { bogShelvesShown, clearBogApartmentFields, normalizeHomeDecorState, settleStacks, snapPlacement, toggleBogStockFixture } = await import('../public/js/home-decor.js?v=e87c5ac7');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cfdd4f2a');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cd4ff4f8');
 
 after(() => {
   setBogApartment(false);

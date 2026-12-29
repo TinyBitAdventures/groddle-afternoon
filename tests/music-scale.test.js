@@ -149,7 +149,7 @@ describe('the top of the slider', () => {
   it('every recording a cue plays by name is measured', () => {
     const files = ['public/js/quest-rooms', 'public/js/features'].flatMap((d) => readdirSync(join(root, d)).filter((f) => f.endsWith('.js')).map((f) => join(root, d, f)));
     const callers = files.filter((f) => /\bplayCue\?*\.?\(/.test(readFileSync(f, 'utf8'))).map((f) => f.split('/').pop()).sort();
-    assert.deepEqual(callers, ['esquibeth.js', 'gwendolyn.js', 'location-events-feature.js', 'meditation-feature.js', 'player-verbs-mp-feature.js', 'rook-attack-feature.js', 'rube-feature.js'],
+    assert.deepEqual(callers, ['esquibeth.js', 'gwendolyn.js', 'location-events-feature.js', 'meditation-feature.js', 'player-verbs-mp-feature.js', 'rainbow-run.js', 'rook-attack-feature.js', 'rube-feature.js'],
       'a new cue: list its recording in tools/sound/build-music-gains.mjs CUE_TRACKS');
   });
 });

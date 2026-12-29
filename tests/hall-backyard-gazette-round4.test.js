@@ -26,7 +26,7 @@ import {
   groupHallStreetFeature as S,
   resetGroupHallStreet,
 } from '../public/js/features/group-hall-street-feature.js?v=63d10a3a';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=f0ae1602';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=5153e056';
 import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_TEXT, gazetteDay, gazetteSpot } from '../public/js/gazette.js?v=4234d9de';
 import { GAZETTE_SPOT_CLASS, gazetteFeature, resetGazetteForTests } from '../public/js/features/gazette-feature.js?v=78ca7ae2';
 import { LISTING_SEEDS } from '../public/js/treehouse-listing.js?v=f20d0539';
@@ -253,7 +253,7 @@ describe('Call 7 (#1336, I493): Group Hall lot destinations and backyard entranc
     assert.deepEqual(trips, []);
   });
 
-  it('open-house visitor sees Enter Hall and Enter Backyard enabled (never Enter Library) and can enter the backyard directly', () => {
+  it('open-house visitor sees Enter Hall, Enter Backyard, and Enter Library enabled and can enter the backyard directly', () => {
     groups = [99];
     openMinutes = 25;
     openName = 'Zebra Club';
@@ -262,6 +262,7 @@ describe('Call 7 (#1336, I493): Group Hall lot destinations and backyard entranc
     assert.deepEqual(verbs.map((v) => [v.id, v.label, v.enabled]), [
       ['enter', 'Enter Hall', true],
       ['enter_backyard', 'Enter Backyard', true],
+      ['enter_library', 'Enter Library', true],
     ]);
     for (const v of verbs) assert.match(v.tooltip, /Open house: anyone can go in for 25 more minutes/);
 

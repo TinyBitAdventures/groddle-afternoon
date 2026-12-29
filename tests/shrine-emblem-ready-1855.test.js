@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { EMBLEM_READY } from '../public/js/ui/topbar.js?v=869f56ff';
 import { createShrineState, donateToShrine, emblemCostFor, homeGiftAsk } from '../public/js/shrines.js?v=463a6e4d';
 import { storedGoods, takeStored } from '../public/js/home-decor.js?v=e87c5ac7';
-import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=cfdd4f2a';
+import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=cd4ff4f8';
 
 
 const root = join(import.meta.dirname, '..');

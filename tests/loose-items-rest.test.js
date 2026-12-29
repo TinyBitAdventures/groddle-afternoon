@@ -88,7 +88,7 @@ describe('the game draws loose street things at rest', () => {
     // stack on a piece of furniture keeps its height (R57, #728: tests/r728-floor-moves.test.js).
     assert.match(rest, /restingStackYAt\(streetPlatforms, x, y, \{ place: homeStackPlace\(\), on: stack\?\.on \?\? null, floats: floatsWhereDropped\(stack\?\.classTsid\) \|\| stack\?\.float === true \}\)/);
     const spawn = fnText(src, 'spawnDroppedItemStack');
-    assert.match(spawn, /spr\.baseY = restingStackY\(stack\.x, stack\.y, stack\);\n\s+spr\.y = spr\.baseY;/, 'drawn at rest (shared stacks too)');
+    assert.match(spawn, /spr\.baseY = restingStackY\(stack\.x, stack\.y, placedStack\);\n\s+spr\.y = spr\.baseY;/, 'drawn at rest (shared stacks too)');
     assert.match(src, /dropWorldStack\(classTsid, count, x, y, points = undefined, tags = undefined, \{ merge = false, float = false \} = \{\}\) \{[\s\S]{0,260}const isFloat = float === true;\n\s+y = isFloat \? Math\.round\(Number\(y\) \|\| 0\) : restingStackY\(x, y\);/, 'created stacks fall to the line unless floated');
     // #764 & #1140: the drop point (packDropPoint) lands at the feet (pc.x, pc.y - 20); obey_physics false stays in mid-air.
     assert.match(fnText(src, 'dropPackItem'), /const \{ x, y, on \} = packDropPoint\(classTsid\);/);

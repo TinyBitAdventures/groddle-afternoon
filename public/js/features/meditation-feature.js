@@ -75,7 +75,7 @@ import { levitationCards } from '../imagination-effects.js?v=97efb054';
 import { applyPhysicsAdjustments, physicsMultipliers } from '../location-events.js?v=51d98b1c';
 import { sourceFromUrl } from '../textures.js?v=fd83a729';
 import { denseSprite } from '../sprite-dense.js?v=c985ae8e';
-import { rainbowSound, showRainbow } from '../overlays.js?v=3006b6ef';
+import { rainbowSound, showRainbow } from '../overlays.js?v=8558eaae';
 import { moodScaledXp } from '../mood-xp.js?v=ef83f02b';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { createMinnAccount } from '../minn-account.js?v=913b5387';
@@ -475,6 +475,8 @@ function levitate(engine) {
     return false;
   }
   state = out.state;
+  // #2058: on a phone, close an open bag tray / Buffs window right away so Jump controls are clear, as Spinach does (#1867).
+  engine.clearStreetForBuff?.();
   // G289: metabolics_lose_energy, nothing lost while dead (inc_metabolics.js 108-122).
   loseEnergy(engine.pc, out.energyCost);
   engine.pushActivity(out.message);

@@ -80,7 +80,7 @@ import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=161f415a';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=67a58196';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=8e144d04';
 import { GWENDOLYN_INNER_FILES } from './gwendolyn-inner-art.js?v=c2506968';
 import { GWENDOLYN_OUTER_FILES } from './gwendolyn-outer-art.js?v=9acd1e7f';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
@@ -482,7 +482,7 @@ function stopLoopFlash() {
 
 /** vp_overlay nuxp_vog_smaller: a short line under the room card. */
 function tip(ctx, text, ms = 1500) {
-  ctx.setData('gwenTip', text);
+  ctx.setData?.('gwenTip', text);
   if (typeof document === 'undefined') return;
   if (!tipEl) {
     tipEl = document.createElement('div');

@@ -36,7 +36,7 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=cfdd4f2a');
+const { visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=cd4ff4f8');
 const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=ad17a01e');
 const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=22b7f94e');
 const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=951b421c');
@@ -225,7 +225,7 @@ describe('the realtime server: every floor of the house is the house (homes.go)'
     // homeRoomStreets is every kind with rooms in the table: apartments, treehouses, model homes.
     assert.match(readFileSync(serverPath('home_kinds.go'), 'utf8'), /func homeRoomStreets\(h \*Hub, owner int64\) \[\]string \{\n\tout := \[\]string\{\}\n\tfor _, k := range roomKinds \{/);
     const drops = readFileSync(serverPath('drops.go'), 'utf8');
-    assert.match(drops, /if home := strings\.ReplaceAll\(street, "-", "_"\); home != street && dropHomeOwner\(home\) > 0/);
+    assert.match(drops, /if home := strings\.ReplaceAll\(street, "-", "_"\); home != street && \(dropHomeOwner\(home\) > 0 \|\| dropHallClub\(home\)\)/);
     // The Go tests: TestEveryFloorOfTheHouseIsTheHouse, TestLetInAndSummonedVisitorsGoUpstairs,
     // TestWalkOutsReachEveryFloor, TestAnUpperHouseFloorsDropsAreShared.
     const tests = readFileSync(serverPath('homes_test.go'), 'utf8');

@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=ec17c8c2';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0afbb2ed';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2cf4e9a2';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=7646fd5c';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=a5ebb708';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -27,7 +27,7 @@ import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, enterCardSummary, installEnt
 import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=6ba4fbf3';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
-import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=66f8890f';
+import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=73f7476c';
 import {
   actionDurationFor,
   createTimedAction,
@@ -38,7 +38,7 @@ import {
 } from './js/action-timing.js?v=ea2e6a73';
 import { createWordProgressView, wordAnchor, heldActionDelta, MAX_PUSH_DOWN } from './js/word-progress.js?v=2f5a0bea';
 // G374/G375/G378: Tiny Speck's quoin-limit and super-harvest rainbows and the musicblock notes.
-import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=3006b6ef';
+import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=8558eaae';
 import {
   createQuestState,
   assignQuest,
@@ -999,7 +999,7 @@ import {
   fruitCapacityAt,
 } from './js/trants.js?v=b9577da7';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=b066e7f1';
-import { CUBIMAL_QUEST, cubimalGiftProgress } from './js/features/quest-verbs-feature.js?v=f0476db5';
+import { CUBIMAL_QUEST, cubimalGiftProgress } from './js/features/quest-verbs-feature.js?v=ff901cd8';
 import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, PATCH_WORKING_HINT, PATCH_WORKING_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=bf9fc809';
 import {
   cardTip,
@@ -1295,7 +1295,7 @@ import {
 import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=3a2065fe';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=ab7d60b3';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
-import { itemOverlayStats } from './js/item-overlay.js?v=6577d3f8';
+import { itemOverlayStats } from './js/item-overlay.js?v=5cf49ac2';
 import { isCrowdSad } from './js/animal-crowding.js?v=3ccd0194';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=8d01e2ee';
 import {
@@ -1375,7 +1375,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=f89f3a5c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=9beadec2';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7ffe6596';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=e91efedc';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=cf208062';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=0f81a3f0';
@@ -1399,7 +1399,7 @@ import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=34aa6132';
 import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=add08906';
 import { revealStartCard, waitForSceneTextures, whenSceneDrawn } from './js/start-backdrop.js?v=e69844d6';
-import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution, setVectorOverlaysOff } from './js/overlay-art.js?v=67a58196';
+import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution, setVectorOverlaysOff } from './js/overlay-art.js?v=8e144d04';
 import { setDenseSpritesOff } from './js/sprite-dense.js?v=c985ae8e';
 import { setLazySheets } from './js/sprite-sheets.js?v=c04c67dd';
 import { HOME_MAIL_SOUND, createMailboxSprite, homeMailboxClip, homeMailSoundWanted, showMailboxClip } from './js/mailbox-art.js?v=4544b4ef';
@@ -1416,7 +1416,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=4b8a9c29';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=f4dd2f2a';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -18885,6 +18885,8 @@ const engine = {
   frontAt: (x, y) => pickInteractableAt(x, y, { front: true }),
   /** G972: a window a dragged stack opens closes the bag tray it came from (report #168, as the shrine). */
   closePackTray: () => closePackTray(),
+  /** #1867 / #2058: on a phone, clear open bag tray / Buffs window when a short movement buff (Spinach, Levitation) starts. */
+  clearStreetForBuff: () => { if (TOUCH_PHONE) clearStreetForBuff(); },
   closeVerbMenu: () => closeVerbMenu(),
   /** The menu's way into a verb: walks into reach first (a drop on a thing, features/garden-guano-feature.js). */
   requestVerb: (target, verb, opts) => requestVerb(target, verb, opts),

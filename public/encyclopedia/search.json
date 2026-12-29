@@ -2092,6 +2092,8 @@
 {"s":"achievements","id":"you_have_papers","n":"You Have Papers!","g":"Player","st":"source","ic":"assets/badges/you_have_papers.webp","h":"encyclopedia/achievements/you_have_papers/"},
 {"s":"achievements","id":"zhambu_completist","n":"Zhambu Completist","g":"Exploring","st":"source","ic":"assets/badges/zhambu_completist.webp","h":"encyclopedia/achievements/zhambu_completist/"},
 {"s":"achievements","id":"zombie","n":"Zombie","g":"Player","st":"source","ic":"assets/badges/zombie.webp","h":"encyclopedia/achievements/zombie/"},
+{"s":"achievements","id":"stewards_qualification","n":"Steward's Qualification","g":"Player","st":"new_remake","ic":"assets/badges/stewards_qualification.webp","h":"encyclopedia/achievements/stewards_qualification/"},
+{"s":"achievements","id":"vortex_completist","n":"Vortex of Random Completist","g":"Exploring","st":"new_remake","ic":"assets/badges/vortex_completist.webp","h":"encyclopedia/achievements/vortex_completist/"},
 {"s":"animals","id":"npc_batterfly","n":"Batterfly","g":"Animals","st":"source","ic":"assets/sprites/icons/npc_batterfly.webp","h":"encyclopedia/animals/npc_batterfly/"},
 {"s":"animals","id":"npc_blimp","n":"Blimp","g":"Creatures","st":"unbuilt_original","ic":"assets/sprites/encyclopedia/npc_blimp.webp","h":"encyclopedia/animals/npc_blimp/"},
 {"s":"people","id":"npc_bureaucrat","n":"Bureaucrat","g":"Vendors and stores","st":"source","ic":"assets/sprites/encyclopedia/npc_bureaucrat.webp","h":"encyclopedia/people/npc_bureaucrat/"},

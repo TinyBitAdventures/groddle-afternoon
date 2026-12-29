@@ -51,6 +51,9 @@ const js = (name) => join(PUB, 'js', name);
 /** The sections built so far (docs/encyclopedia.md "Order of work"). */
 export const BUILT_SECTIONS = ['quests', 'animals', 'people', 'skills', 'places', 'achievements', 'sounds', 'streets', 'stores', ...MORE_SECTIONS.map((s) => s.key)];
 
+/** Permanent New-in-Groddle badges (not in Tiny Speck's inventory) that earn their own Encyclopedia pages (#2059). */
+export const REMAKE_ACHIEVEMENTS = Object.freeze(['stewards_qualification', 'vortex_completist']);
+
 const ALL_SECTIONS = [
   { key: 'quests', label: 'Quests', one: 'quest', blurb: 'How to get each quest, every step, what it needs and what it gives.' },
   { key: 'animals', label: 'Animals and creatures', one: 'creature', blurb: 'Where they live, what you can do with them and what they give.' },
@@ -314,8 +317,12 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
     add('skills', id, { name: skillName(s, skills), status: r.status, register: r.register, skill: s, icon: skillArt(id), group: SKILL_CATEGORIES[s.categoryId] || 'Other' });
   }
 
-  /* Achievements. */
-  for (const [id, r] of live('achievement')) {
+  /* Achievements (Tiny Speck's from the coverage register + New-in-Groddle permanent badges). */
+  const achRows = new Map(live('achievement'));
+  for (const id of REMAKE_ACHIEVEMENTS) {
+    if (!achRows.has(id) && achievements[id]) achRows.set(id, { status: 'new_remake', register: null });
+  }
+  for (const [id, r] of achRows) {
     const a = achievements[id];
     if (!a) continue;
     add('achievements', id, { name: a.name, status: r.status, register: r.register, ach: a, icon: picture(`assets/badges/${id}.webp`), group: a.category ? a.category[0].toUpperCase() + a.category.slice(1) : 'Other', cantEarn: cantEarnYet(a) });

@@ -25,7 +25,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as walk from '../public/js/walk-surface.js?v=76abded5';
-import * as homes from '../public/js/features/homes-feature.js?v=cfdd4f2a';
+import * as homes from '../public/js/features/homes-feature.js?v=cd4ff4f8';
 import { createHomeDecorState, INTERIOR, interiorWidth, surfaceHeight } from '../public/js/home-decor.js?v=e87c5ac7';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=2b6ae97e';
 import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=22b7f94e';
@@ -195,7 +195,7 @@ describe('R57: the game settles on load and draws through the one rule', () => {
 
   it('restingStackY draws every dropped stack through restingStackYAt, with its piece', () => {
     assert.match(fn(game, 'restingStackY'), /restingStackYAt\(streetPlatforms, x, y, \{ place: homeStackPlace\(\), on: stack\?\.on \?\? null, floats: floatsWhereDropped\(stack\?\.classTsid\) \|\| stack\?\.float === true \}\)/);
-    assert.match(fn(game, 'spawnDroppedItemStack'), /spr\.baseY = restingStackY\(stack\.x, stack\.y, stack\);/);
+    assert.match(fn(game, 'spawnDroppedItemStack'), /spr\.baseY = restingStackY\(stack\.x, stack\.y, placedStack\);/);
   });
 
   it('homeStackPlace: your house and Tower floors and a visit\'s are rooms; your home street and a visit\'s are the home street', () => {

@@ -15,7 +15,7 @@ import {
   reqCapInfo,
   rowFromServer,
 } from '../public/js/street-jobs-mp.js?v=0ca1646d';
-import { REFRESH_MS, projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=f0ae1602';
+import { REFRESH_MS, projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=5153e056';
 import { createToolConditionState } from '../public/js/tools.js?v=7a614886';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

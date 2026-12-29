@@ -18,7 +18,7 @@
  */
 
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
-import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from './overlays.js?v=3006b6ef';
+import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from './overlays.js?v=8558eaae';
 import { anchorBottomCentre } from './sprite-feet.js?v=c6e48011';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from './textures.js?v=fd83a729';
 import { ORB_TOOL_SHEET } from './meditation.js?v=161f415a';

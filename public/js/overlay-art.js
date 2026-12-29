@@ -376,7 +376,7 @@ function releaseSheetOverlay(key) {
     sheetUrls.delete(key);
     for (const [id, tex] of sheetFrames) {
       if (id.startsWith(`${key}:`)) {
-        if (!tex.destroyed) tex.destroy(false);
+        if (!tex?.destroyed) tex?.destroy?.(false);
         sheetFrames.delete(id);
       }
     }

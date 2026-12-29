@@ -180,7 +180,7 @@ import * as kit from '../quest-rooms/kit.js?v=d94a8919';
 import { forgetTexture, frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=fd83a729';
 import { upgradeSource } from '../sprite-hires.js?v=f55ef3b3';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=67a58196';
+import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=8e144d04';
 import { HOME_MACHINE } from '../home-ticket.js?v=350dba33';
 import { createAnimalState } from '../animals.js?v=ffc10731';
 import {

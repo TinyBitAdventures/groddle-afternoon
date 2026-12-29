@@ -145,8 +145,8 @@ describe('#1011: game.js plays the set through it', () => {
     assert.match(game, /voice\.el\.addEventListener\('timeupdate', \(\) => \{[\s\S]*?streetMusicNext\.tick\(\{ list: ambientPlaylistState, duration: voice\.el\.duration, time: voice\.el\.currentTime, allowed: streetMusicAllowed\(\) && !audioHushed\(\) \}\);/);
   });
   it('the ended track is released and kept (or let go), the next one still starts', () => {
-    assert.match(game, /const released = voice\.release\(\);\n    streetMusicNext\.keep\(released\);/);
-    assert.match(game, /audio\.music !== voice \|\| \(voice\.stopped && !released\)\) return;/);
+    assert.match(game, /const released = voice\.release\(\);\n\s*if \(released\) streetMusicNext\.keep\(released\);/);
+    assert.match(game, /\(audio\.music !== null && audio\.music !== voice\)\) return;/);
   });
   it('none kept on a phone; the music going off clears them', () => {
     assert.match(game, /keep: TOUCH_PHONE \|\| LITE_MEMORY \? 0 : MUSIC_KEEP_MAX,/);

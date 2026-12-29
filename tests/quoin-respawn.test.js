@@ -159,7 +159,7 @@ describe('street quoin classes', () => {
   it('game.js notes the respawn on a grab, releases due ones on arrival and while you stay', () => {
     assert.match(game, /const respawnMs = quoinRespawnMs\(q\.quoinClass\);\s*noteQuoinRespawn\(streetWorldState\(\), q\.naturalQuoinIndex, respawnMs, Date\.now\(\)\);/);
     assert.match(game, /releaseQuoinRespawns\(world, Date\.now\(\)\);\s*const collected = new Set\(world\.collectedQuoins\);/);
-    assert.match(game, /\/\/ quoin auto collect\s*tickQuoinRespawns\(\);/);
+    assert.match(game, /\/\/ quoin auto collect\s*if \(!streetArriving\) \{\s*tickQuoinRespawns\(\);/);
     // G227: the day turn keeps timed spots (resetStreetQuoinsForNewDay, tests/quoin-class-benefit.test.js).
     assert.match(game, /n \+= resetStreetQuoinsForNewDay\(street\);/);
   });

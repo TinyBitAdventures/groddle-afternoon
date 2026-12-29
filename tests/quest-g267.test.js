@@ -31,7 +31,7 @@ import {
   routeQuestEvent,
   routesCounter,
 } from '../public/js/quest-offers.js?v=6bc8a82d';
-import { racesFeature } from '../public/js/features/races-feature.js?v=a00cd886';
+import { racesFeature } from '../public/js/features/races-feature.js?v=e2715d18';
 import { raceSceneTsid } from '../public/js/races.js?v=ab22a079';
 import { HOG_HAUL_STREET_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { CROWNS_STREET } from '../public/js/game-of-crowns.js?v=44ed32e6';
@@ -58,7 +58,7 @@ describe('home confirms have two buttons and are not quest offers', () => {
     // (proto_crop_garden_large.js 66-79: "Please Confirm!", Yes / Nevermind).
     assert.equal((src.match(/^\s+confirmDialog\(engine, \{/gm) || []).length, 5);
     // A Patch with a seedling or tree adds that it will be lost (REMOVE_TEXT.treeLost, ours).
-    assert.match(src, /title: 'Please Confirm!',[\s\S]{0,80}text: `Are you really sure you want to remove this \$\{label\}\?\$\{lost\}`, response: 'Yes' \}\],\n\s+yes: 'Yes',\n\s+no: 'Nevermind',/);
+    assert.match(src, /title: 'Please Confirm!',[\s\S]{0,80}text: `Are you really sure you want to remove this \$\{label\}\?\$\{lost\}\$\{liveNote\}`, response: 'Yes' \}\],\n\s+yes: 'Yes',\n\s+no: 'Nevermind',/);
     assert.match(src, /onClick: \(\) => confirmRemove\(engine\),/);
     // A carried cultivation or piece goes down on the main button only (CultCarryUI.as 38, 49-50).
     assert.match(src, /if \(\(placing \|\| stamping\) && e\.pointerType === 'mouse' && \(e\.button !== 0 \|\| e\.ctrlKey\)\) return;/);

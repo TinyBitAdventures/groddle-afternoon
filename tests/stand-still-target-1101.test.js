@@ -23,7 +23,7 @@ const body = (name) => {
 
 it('one helper remembers a target while you stand by it (I863; a garden 6 s), only while its sprite stands', () => {
   const helper = body('rememberInteractionTarget');
-  assert.match(helper, /if \(!target\?\.sprite \|\| target\.sprite\.destroyed\) return;/);
+  assert.match(helper, /if \(!target\?\.sprite \|\| target\.sprite\.destroyed \|\| target\.classId === 'garden_plot'\) return;/);
   assert.match(helper, /recentInteractionUntil = isGardenThing\(target\) \? now \+ 6000 : Infinity;/);
 });
 

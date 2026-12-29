@@ -45,6 +45,7 @@ export const CUE_TRACKS = Object.freeze([
   'assets/audio/ambient/meditation1_1344997850.mp3', // js/meditation.js MEDITATION_MUSIC, and Gwendolyn's room
   'assets/audio/ambient/meditation2_1344997844.mp3',
   'assets/audio/ambient/meditation3_1344997842.mp3',
+  'assets/audio/ambient/Rainbow-Run_1291879159.mp3', // Rainbow Run cue (quest-rooms/rainbow-run.js)
   'assets/audio/sfx/AMBIENT_WATERFALL.mp3', // Esquibeth's room
   'assets/audio/sfx/AMBIENT_WATERFALL_LEVEL3.mp3',
   'assets/audio/sfx/CONCH.mp3',

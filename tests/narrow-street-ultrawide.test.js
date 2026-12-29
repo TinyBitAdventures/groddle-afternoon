@@ -96,7 +96,9 @@ describe('report #209: the sliding case is unchanged', () => {
             const at = parallaxLayerOffset(layer, camX, camY, vpW, vpH, sw, sh);
             const old = before(layer, camX, camY, vpW, vpH, sw, sh);
             const label = `${sw}x${sh} view ${vpW}x${vpH} layer ${lw}x${lh} f ${f}`;
-            assert.equal(at.x, old.x, label);
+            // #2008: a front parallax layer wider than the street holds its right edge at the street end when camX > sw - vpW.
+            if (lw > sw && camX > sw - vpW) assert.equal(at.x, sw - lw, label);
+            else assert.equal(at.x, old.x, label);
             // #483: past the street's bottom a layer holds still with its bottom on the street's.
             if (camY > sh - vpH) assert.equal(at.y, sh - lh, label);
             else assert.equal(at.y, old.y, label);

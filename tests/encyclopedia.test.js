@@ -58,8 +58,12 @@ describe('encyclopedia', () => {
       // Every kept row with Tiny Speck's data behind it (quests.json, skills.json, achievements.json) is listed.
       assert.ok(built.length >= kept.length - 12, `${sec}: ${built.length} of ${kept.length}`);
       for (const e of built) {
-        // Quests Tiny Speck never shipped carry the encyclopedia's own status (unshipped-quests.mjs).
-        assert.equal(e.status, kind === 'quest' ? questStatusOf(e.id, inv[kind].get(e.id)?.status) : inv[kind].get(e.id).status, e.key);
+        // Quests Tiny Speck never shipped carry the encyclopedia's own status (unshipped-quests.mjs);
+        // permanent New-in-Groddle badges (data.mjs REMAKE_ACHIEVEMENTS) carry 'new_remake'.
+        const expectedStatus = kind === 'quest'
+          ? questStatusOf(e.id, inv[kind].get(e.id)?.status)
+          : (kind === 'achievement' && !inv[kind].has(e.id) && e.status === 'new_remake' ? 'new_remake' : inv[kind].get(e.id).status);
+        assert.equal(e.status, expectedStatus, e.key);
         // calls1203: a badge nobody can earn yet (data.mjs cantEarnYet) is marked so, in the not-yet colour.
         assert.match(read(pageOf(e.key)), new RegExp(e.cantEarn ? '<span class="pill st-missing">Can’t be earned yet</span>' : `<span class="pill st-${e.status}">`), e.key);
       }

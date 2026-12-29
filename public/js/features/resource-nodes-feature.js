@@ -129,11 +129,11 @@ import {
 } from '../resource-nodes.js?v=9a9b9903';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=6bc8a82d';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=3006b6ef';
-import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=67a58196';
-import { playItemOverlay } from '../item-overlay.js?v=6577d3f8';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=8558eaae';
+import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=8e144d04';
+import { playItemOverlay } from '../item-overlay.js?v=5cf49ac2';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
-import { vpSequence } from '../quest-rooms/vp-overlay.js?v=81e941b7';
+import { vpSequence } from '../quest-rooms/vp-overlay.js?v=ec66faf8';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { salmonSwimAt } from '../street-creatures.js?v=3a2065fe';
 import { GAME_EPOCH_MS } from '../game-day.js?v=6a011ead';

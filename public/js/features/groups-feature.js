@@ -1000,8 +1000,8 @@ function createSession(engine, client) {
         // stays open; the list goes up with the rest quiet. Global and the other channels as this browser had them.
         if (list.kept === null) {
           for (const g of list.groups) if (!chats.has(groupChannel(g.id)) && !kept.closed.has(g.id)) kept.quiet.add(g.id);
-          // #2012 (Austin 2026-12-28 Option A): a new character past the tutorial joins Global Chat by default.
-          if (!chats.has('global') && engine.query?.('inTutorial', engine) !== true) chatOf('global');
+          // #2012 (Austin 2026-12-28 Option A): a new character past the tutorial (with no saved chats yet) joins Global Chat by default.
+          if (chats.size === 0 && engine.query?.('inTutorial', engine) !== true) chatOf('global');
         }
         dirty = true;
         pushKept();

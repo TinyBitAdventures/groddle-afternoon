@@ -61,11 +61,11 @@ function run(view, key) {
 }
 
 describe('#888: the QUARTER board\'s number key opens its blocks', () => {
-  it('Marylpole Mount\'s board is one board of two blocks, its key cap 1', () => {
+  it('Marylpole Mount\'s board is one board of three blocks, its key cap 1', () => {
     const view = quarterPost();
-    assert.equal(view.signQuarter.blocks, 2);
-    assert.deepEqual(view.signBoards.map((b) => b.key), ['1', '2']);
-    assert.ok(view.signBoards[0].keyCap && !view.signBoards[1].keyCap, 'the one key cap the player sees is 1');
+    assert.equal(view.signQuarter.blocks, 3);
+    assert.deepEqual(view.signBoards.map((b) => b.key), ['1', '2', '3']);
+    assert.ok(view.signBoards[0].keyCap && !view.signBoards[1].keyCap && !view.signBoards[2].keyCap, 'the one key cap the player sees is 1');
   });
 
   it('1 opens the blocks as a menu (keys on), never the 1100 block at once', () => {

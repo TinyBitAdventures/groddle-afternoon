@@ -50,7 +50,7 @@ import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES, quoinTouches } from '../quoins.js?v=42ba405b';
 import { frameTexture, holdSource, releaseTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { createOnscreenSharp, ktx2Loader, maxTextureSizeOf, rendererCompressedFormats, sharpAllowed, textureBytes } from '../onscreen-sharp.js?v=75b8a30d';
-import { playPoofIn } from '../overlay-art.js?v=67a58196';
+import { playPoofIn } from '../overlay-art.js?v=8e144d04';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { getAchievementCatalog } from '../content-catalogs.js?v=17d2782c';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
@@ -74,7 +74,7 @@ import {
   scionWords,
 } from '../purple-journey.js?v=5e078ed8';
 import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../purple-journey-scene.js?v=7422234b';
-import { homesFeature } from './homes-feature.js?v=cfdd4f2a';
+import { homesFeature } from './homes-feature.js?v=cd4ff4f8';
 
 export const PURPLE_FEATURE_ID = 'purple-journey';
 /** The scene's own TSID (the template is LNVV4OTMAUG2PQV). */

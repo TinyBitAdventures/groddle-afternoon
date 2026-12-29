@@ -5,10 +5,10 @@ import { join } from 'node:path';
 
 import { GAME_DIR } from '../tools/repos.mjs';
 import { loadContentCatalogsFromDir, getQuestCatalog, resetContentCatalogs } from '../public/js/content-catalogs.js?v=17d2782c';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=e421532c';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=c3930e08';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=f2e87dc1';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=a19e173e';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=6e1d6d91';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=158620af';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=640a9d3b';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=46c6c786';
 
 const PUB = join(GAME_DIR, 'public');
 const read = (rel) => readFileSync(join(PUB, rel), 'utf8');
@@ -145,5 +145,14 @@ describe('#2047: playing an emote while seated stands up cleanly and flushes the
       rt,
       /function emote\(e\) \{[\s\S]{0,220}const wasSeated = Boolean\(engine\.playerSeat\?\.\(\)\);[\s\S]{0,120}engine\.playEmotion\?\.\(e\);[\s\S]{0,220}client\.move\(poseOf\(engine\.player\), \{ force: true \}\);[\s\S]{0,80}client\.emote\(e\);/
     );
+  });
+});
+
+describe('#2058: Levitation closes open phone bag tray / Buffs window like Spinach jump', () => {
+  it('exposes engine.clearStreetForBuff and calls it on successful levitation', () => {
+    const g = read('game.js');
+    assert.match(g, /clearStreetForBuff: \(\) => \{ if \(TOUCH_PHONE\) clearStreetForBuff\(\); \},/);
+    const med = read('js/features/meditation-feature.js');
+    assert.match(med, /function levitate\(engine\) \{[\s\S]{0,240}state = out\.state;[\s\S]{0,160}engine\.clearStreetForBuff\?\.\(\);/);
   });
 });

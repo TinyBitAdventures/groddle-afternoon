@@ -38,8 +38,8 @@
  *   packVerbNet, packVerbDefect.
  */
 
-import { displayTopOf } from '../overlay-art.js?v=67a58196';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=3006b6ef';
+import { displayTopOf } from '../overlay-art.js?v=8e144d04';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=8558eaae';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=6a011ead';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=03407362';
@@ -53,7 +53,7 @@ import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husba
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=fd83a729';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=76abded5';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=2f1cc823';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=5c1acbed';
 import {
   BUNDLE_OF_JOY,
   BUTTERFLY_NET,

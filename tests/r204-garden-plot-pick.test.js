@@ -124,7 +124,7 @@ describe('report #204: the plot under the pointer', () => {
     assert.match(game, /cell\._gardenBaseH = plotPos\._gardenBaseH;/);
     const view = readFileSync(new URL('../public/js/garden-view.js', import.meta.url), 'utf8');
     assert.match(view, /_gardenBaseH: layout\.plotH,/);
-    assert.match(game, /const hit = pickInteractableAt\(wx, wy\);\s*\n\s*if \(hit\) setHoverTarget\(hit, \{ pointer: true \}\);/, 'hover');
+    assert.match(game, /const hit = pickInteractableAt\(wx, wy\);\s*\n\s*if \(hit && !\(e\?\.pointerType === 'touch' && isGardenThing\(hit\)\)\) setHoverTarget\(hit, \{ pointer: true \}\);/, 'hover');
     assert.match(game, /const best = pickInteractableAt\(sx, sy\);/, 'click');
     const guano = readFileSync(new URL('../public/js/features/garden-guano-feature.js', import.meta.url), 'utf8');
     assert.match(guano, /return dropPlot\(engine\.interactables, p\.x, p\.y\);/);

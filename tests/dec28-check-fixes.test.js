@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createUserPath, stepUserPath, PATH_STALL_FRAMES } from '../public/js/user-path.js?v=fd8d03b8';
 import { stepAvatar } from '../public/js/avatar-step.js?v=a8bbd053';
 import { WORLD_DROP_RULES, dropFor } from '../public/js/world-drop.js?v=97e65ea4';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=9a6bfddc';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=4504039a';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -46,7 +46,7 @@ describe('Dec 28 /groddle-check bug fixes (#1918 #1982 #1983 #1985 #1986 #1987 #
     const game = read('public/game.js');
     assert.match(game, /if \(opts\.arrive === 'door' && seat\.active\) standFromSeat\('travel'\)/);
     const seats = read('public/js/features/seats-feature.js');
-    assert.match(seats, /if \(!opts\?\.inPlace\) sitting = null/);
+    assert.match(seats, /if \(!opts\?\.inPlace\) \{\s*sitting = null;\s*remoteSeats\.clear\(\);\s*\}/);
     assert.match(seats, /\^\[shvg\]:/);
   });
 
