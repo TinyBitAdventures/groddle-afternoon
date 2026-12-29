@@ -88,6 +88,12 @@ describe('the box', () => {
     assert.equal(rowsThatFit({ room: 20, extra: 16 }), 3);
   });
 
+  it('the New line button goes when the box is emptied from code (a sent message), not only by typing', () => {
+    const src = readFileSync(join(root, 'public/js/ui/chat-input.js'), 'utf8');
+    assert.match(src, /function fit\(\) \{\n    onFit\.get\(field\)\?\.\(\);/);
+    assert.match(src, /onFit\.set\(field, sync\)/);
+  });
+
   it('a computer gets no New line button', () => {
     const { f, form } = field();
     assert.equal(newLineButton(f, { before: form.children[0], win: { matchMedia: () => ({ matches: false }) } }), null);

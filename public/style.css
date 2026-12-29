@@ -12787,6 +12787,10 @@ html.touch-phone .command-row { padding-block: 10px; }
 }
 .social-drawer #local-chat-form .social-send:hover { background: var(--surface-parchment); }
 .social-drawer #local-chat-form .social-send svg { width: 18px; height: 18px; }
+/* I899: a touch keyboard's new line (js/ui/chat-input.js newLineButton), beside Send or Save. */
+.social-drawer .chat-new-line, .social-drawer #local-chat-form .chat-new-line { display: grid; flex: none; place-items: center; width: 34px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--text-muted); cursor: pointer; }
+.social-drawer .chat-new-line[hidden], .social-drawer #local-chat-form .chat-new-line[hidden] { display: none; }
+.social-drawer .chat-new-line svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* The notices centre in the width the drawer leaves (js/notify-view.js sets the two numbers). */
 .notify-notices {
   left: calc(50% + var(--notify-shift, 0px));
@@ -12823,10 +12827,6 @@ html.touch-phone .command-row { padding-block: 10px; }
 #local-chat-dock .social-who-list:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
 #local-chat-dock .social-who-list .social-who-rows { flex: 0 1 auto; min-height: calc(var(--hit) + var(--sp-2)); overflow-y: auto; overscroll-behavior: contain; }
 #local-chat-dock .social-who-list > :not(.social-who-rows) { flex: none; }
-/* I899: a touch keyboard's new line (js/ui/chat-input.js newLineButton), beside Send or Save. */
-.social-drawer .chat-new-line { display: grid; flex: none; place-items: center; width: 34px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--text-muted); cursor: pointer; }
-.social-drawer .chat-new-line[hidden] { display: none; }
-.social-drawer .chat-new-line svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .social-who-head { margin: 0 0 var(--sp-1); font-weight: 800; }
 .social-who-list .social-empty, .social-who-list .social-note { margin: var(--sp-1) 0 0; }
 .social-who-rows li[data-ctx] { cursor: pointer; }

@@ -206,6 +206,7 @@ export function bindChatInput(field, { form = field?.form || null, onHistory = n
   let rows = 1;
   let lineH = 18;
   function fit() {
+    onFit.get(field)?.();
     if (fitting || typeof win.getComputedStyle !== 'function') return;
     fitting = true;
     try {
@@ -396,6 +397,9 @@ const TOUCH_KEYS = '(hover: none) and (pointer: coarse)';
 
 const NEW_LINE_ICON = 'M19 6v5a3 3 0 0 1-3 3H6m4-4-4 4 4 4';
 
+/** The box's New line button, told when the words change, by typing or from code (bindChatInput's fit). */
+const onFit = new WeakMap();
+
 /**
  * I899: Enter sends on a touch keyboard as everywhere, so its new line is a button before Send, there while
  * the message has words and room for a line. The keyboard stays up. Null where there is a real keyboard.
@@ -427,9 +431,8 @@ export function newLineButton(field, { before = null, win = globalThis } = {}) {
     field.dispatchEvent(new win.Event('input', { bubbles: true }));
   });
   const sync = () => { btn.hidden = !roomForLine(field.value); };
+  onFit.set(field, sync);
   field.addEventListener('input', sync);
-  field.form?.addEventListener('submit', () => win.setTimeout(sync, 0));
-  field.addEventListener('focus', sync);
   sync();
   before.parentNode.insertBefore(btn, before);
   return btn;
