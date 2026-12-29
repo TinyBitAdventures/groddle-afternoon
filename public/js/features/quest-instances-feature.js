@@ -218,7 +218,7 @@ let urLoading = null;
 const ROOM_MODULES = {
   rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=e4abb81d'),
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=fd372114'),
-  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=0a359b30'),
+  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=4fd2c8ec'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=467a9221'),
   kids_room: () => import('../quest-rooms/kids-room.js?v=f5d367f9'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=6e806a84'),

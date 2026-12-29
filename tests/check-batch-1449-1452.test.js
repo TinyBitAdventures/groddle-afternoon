@@ -395,7 +395,7 @@ describe('#1452: Mail Dispatcher pickup frog, cubimalFor aliases, and Encycloped
     globalThis.document = { baseURI: 'http://groddle.test/', createElement: () => ({ getContext() {} }) };
 
     try {
-      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=2a38a561');
+      const { mailCourierFeature } = await import('../public/js/features/mail-courier-feature.js?v=6e5cfe5d');
       questVerbsFeature.restore({});
       mailCourierFeature.restore({});
 
