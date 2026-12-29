@@ -350,7 +350,9 @@ import { daysWorkFeature } from './days-work-feature.js?v=74acf1f7'; FEATURES.pu
 // I465, I574 (ours): break a compound down, and cook with what is in the Refrigerator (js/making.js).
 import { makingBreakdownFeature } from './making-breakdown-feature.js?v=0777edff'; FEATURES.push(makingBreakdownFeature);
 import { makingLarderFeature } from './making-larder-feature.js?v=fe5a239b'; FEATURES.push(makingLarderFeature);
-// I847 (ours): how many animals live on your home street, and how many fit (js/home-animals.js).
+// I893: your own private names for your homes (js/home-names.js).
+import { homeNamesFeature } from './home-names-feature.js?v=00000000'; FEATURES.push(homeNamesFeature);
+// I847: how many animals live on your home street, and how many fit (js/home-animals.js).
 import { homeAnimalsFeature } from './home-animals-feature.js?v=00000000'; FEATURES.push(homeAnimalsFeature);
 // I779 (ours): what was just sold to a vendor can be bought back (js/vendor-buyback.js).
 import { vendorBuybackFeature } from '../vendor-buyback.js?v=3930d537'; FEATURES.push(vendorBuybackFeature);

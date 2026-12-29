@@ -13,6 +13,7 @@ import { lotName } from './quarter.js?v=ad1837d4';
 import { treehouseLotName } from './treehouse.js?v=678efb4a';
 import { placeName, readPlaceName } from './home-rooms.js?v=f1178dbc';
 import { HOME_KINDS, HOME_KIND_NAMES, homeKindRow } from './home-kinds.js?v=42b72604';
+import { homeNameOf } from './home-names.js?v=00000000';
 
 /** What a home of each kind is called, as a label: 'House', 'Apartment', 'Treehouse', 'Model home'. */
 const KIND = Object.freeze(Object.fromEntries(HOME_KIND_NAMES.map((k) => [k, HOME_KINDS[k].noun[0].toUpperCase() + HOME_KINDS[k].noun.slice(1)])));
@@ -61,19 +62,36 @@ export function byHome(a, b) {
 
 /**
  * Your homes with keys of their own, in order: [{ place, kind, label, sub }]: the address with its kind under it, or
- * "Your house". `keys`: neighbours-mp.js normalizeKeys. A site from before each home had keys names no homes: then
+ * "Your house"; your own name for one (I893, `names`: js/home-names.js) with the address under it. `keys`: neighbours-mp.js normalizeKeys. A site from before each home had keys names no homes: then
  * the house and the apartment. PURE.
  */
-export function keyHomes(keys) {
+export function keyHomes(keys, names = null) {
   if (!keys) return [];
   const homes = keys.exact
     ? keys.homes
     : [keys.hasHouse && { place: 'house' }, keys.hasApartment && { place: 'apartment' }].filter(Boolean);
-  return homes.filter((h) => homeKind(h.place)).sort((a, b) => byHome(a.place, b.place)).map((h) => ({ place: h.place, kind: homeKind(h.place), ...homeName(keys, h.place) }));
+  return homes.filter((h) => homeKind(h.place)).sort((a, b) => byHome(a.place, b.place)).map((h) => ({ place: h.place, kind: homeKind(h.place), ...homeName(keys, h.place, names) }));
 }
 
-/** One of your homes by its place: { label, sub }: its address and kind; with none known "Your house", "Apartment 2"; '' for no home. PURE. */
-export function homeName(keys, place) {
+/** One of your homes by its place as your names are kept: { kind, street, lot }; null for one whose address is not known. PURE. */
+export function namedHome(keys, place) {
+  const kind = homeKind(place);
+  if (kind === 'house') return { kind };
+  const h = kind ? (keys?.homes || []).find((x) => x.place === keyPlace(place)) : null;
+  return h?.street && h.lot ? { kind, street: h.street, lot: h.lot } : null;
+}
+
+/**
+ * One of your homes by its place: { label, sub }: its address and kind; with none known "Your house", "Apartment 2"; '' for
+ * no home. With a name of your own (`names`), that, and what it would have been called under it. PURE.
+ */
+export function homeName(keys, place, names = null) {
+  const own = names ? homeNameOf(names, namedHome(keys, place)) : '';
+  const called = addressName(keys, place);
+  return own ? { label: own, sub: called.label } : called;
+}
+
+function addressName(keys, place) {
   const at = homeAt(place);
   if (!at) return { label: '', sub: '' };
   const address = homeAddress((keys?.homes || []).find((h) => h.place === keyPlace(place)));

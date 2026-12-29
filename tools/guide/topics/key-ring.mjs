@@ -44,7 +44,7 @@ export default {
     {
       id: 'house-keys',
       h: 'House keys, when you play online',
-      p: ['Online there is one more tab, **House keys**. On the left are your homes: choose who may come in to each, press **Give a key** to let a buddy in any time, and press the × beside a name to take that key back. On the right are the keys friends have given you, with **Visit** to go to their house.'],
+      p: ['Online there is one more tab, **House keys**. On the left are your homes: choose who may come in to each, press **Give a key** to let a buddy in any time, and press the × beside a name to take that key back. On the right are the keys friends have given you, with **Visit** to go to their house.', 'The pencil beside a home gives it a name of your own, such as Snail Room. You see it here, in Your places, in Find and on the Map. Your friends still see the address.'],
     },
     {
       id: 'put-it-away',

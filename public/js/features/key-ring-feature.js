@@ -18,7 +18,9 @@ import {
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
 } from '../key-ring.js?v=3fb869db';
 import { placeDoorControl } from '../neighbours-mp.js?v=8180a9f3';
-import { byHome, holdsHome, homeKind, homeName, keyPlace, receivedName, yourHome } from '../home-keys.js?v=48ac070b';
+import { byHome, holdsHome, homeKind, homeName, keyPlace, namedHome, receivedName, yourHome } from '../home-keys.js?v=48ac070b';
+import { HOME_NAMES_TEXT } from '../home-names.js?v=00000000';
+import { PENCIL_SVG } from './home-names-feature.js?v=00000000';
 import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=a9be1820';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
@@ -92,6 +94,8 @@ const STYLE = `
 .kring-homes h3 { font-size: var(--fs-md); font-weight: 800; }
 .kring-place { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface-raised); }
 .kring-place > div:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.kring-place-name { flex: 1 1 150px; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.kring-place-name strong { min-width: 0; overflow-wrap: anywhere; }
 .kring-place strong small { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--text-muted); }
 .kring-seg { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
 .kring-seg button { min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; font-weight: 800; }
@@ -244,17 +248,27 @@ function doorTab(engine) {
     el('div', { class: 'kring-acts' }, moveButtons(engine, cur))));
 }
 
+/** I893: the pencil beside a home of yours, for a name only you see (features/home-names-feature.js). */
+function pencil(engine, d, place) {
+  const home = namedHome(d.keys, place);
+  if (!home) return null;
+  const own = engine.query?.('homeNameOf', home, engine);
+  const address = homeName(d.keys, place).label;
+  const words = own ? HOME_NAMES_TEXT.rename(own) : HOME_NAMES_TEXT.edit(address);
+  return el('button', { type: 'button', class: 'home-pencil', 'data-kr': `name:${place}`, 'aria-label': words, title: words, html: PENCIL_SVG, click: () => engine.query?.('homeNameEdit', home, { address, done: () => refresh(engine) }, engine) });
+}
+
 function placeCard(engine, d, place) {
   const control = placeDoorControl(place, d.access);
   if (!control) return null;
-  // #1797: the home's address, as the Your places window names it (js/home-keys.js).
-  const name = homeName(d.keys, place);
+  // #1797: the home's address, as the Your places window names it (js/home-keys.js); I893: under your own name for it.
+  const name = homeName(d.keys, place, engine.query?.('homeNames', engine));
   const now = control.options.find((o) => o.on);
   const seg = el('div', { class: 'kring-seg', role: 'group', 'aria-label': control.label }, control.options.map((o) => el('button', {
     type: 'button', 'data-kr': `access:${place}:${o.value}`, 'aria-pressed': String(o.on), title: o.tip,
     click: async () => { if (o.on) return; await d.setAccess(place, o.value); refresh(engine); },
   }, o.label)));
-  const card = el('div', { class: 'kring-place', 'data-place': place, role: 'group', 'aria-label': name.label, 'aria-busy': d.busy ? 'true' : null }, el('div', {}, el('strong', {}, name.label, name.sub && el('small', {}, name.sub)), seg),
+  const card = el('div', { class: 'kring-place', 'data-place': place, role: 'group', 'aria-label': name.label, 'aria-busy': d.busy ? 'true' : null }, el('div', {}, el('div', { class: 'kring-place-name' }, el('strong', {}, name.label, name.sub && el('small', {}, name.sub)), pencil(engine, d, place)), seg),
     el('p', { class: 'kring-muted' }, now?.tip || ''));
   // I772: each home has keys of its own. (A site from before that lists only the house and the apartment.)
   if (!holdsHome(d.keys, place)) return card;
@@ -355,7 +369,7 @@ function firstSentence(text) {
 function signature(engine) {
   const d = tab === 'house' ? desk(engine) : null;
   return JSON.stringify([tab, picked, giving, note, tone, keyRingChoice(), ringOf(engine), doorKeyRows(engine.inv, {}).map((r) => r.pack), ticketRows(engine.inv), tab === 'papers' ? [badgeRow(engine.inv, ringOf(engine)), badgeRow(engine.inv) && badgeUses(engine, 'bag_greeter_badge').map((v) => [v.id, v.enabled])] : 0, tab === 'papers' ? paperRows(engine.unlockedAchievements, engine.inv) : 0,
-    tab === 'tickets' ? ticketRows(engine.inv).map((r) => ticketUses(engine, r.cls).map((u) => u.id + u.off)) : 0, d ? [d.keys, d.access, d.busy, d.visiting] : 0]);
+    tab === 'tickets' ? ticketRows(engine.inv).map((r) => ticketUses(engine, r.cls).map((u) => u.id + u.off)) : 0, d ? [d.keys, d.access, d.busy, d.visiting, engine.query?.('homeNames', engine)] : 0]);
 }
 
 function render(engine) {

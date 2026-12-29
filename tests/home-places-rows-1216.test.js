@@ -37,7 +37,7 @@ it('renderHomePanel draws one row a place, the actions in the row you are in, an
   const panel = game.slice(game.indexOf('function renderHomePanel() {'), game.indexOf('\n}\n', game.indexOf('function renderHomePanel() {')));
   assert.match(panel, /<div class="home-place-row\$\{p\.here \? ' is-here' : ''\}\$\{p\.abode \? ' is-abode' : ''\}" role="listitem">/);
   // I502 (W13): an abode row's door (its kind's, on the first row only) and Sell, after the card.
-  assert.match(panel, /\$\{card\}\$\{door\}\$\{sell\}\$\{p\.here \? actionsBox : ''\}<\/div>/);
+  assert.match(panel, /\$\{card\}\$\{pencil\}\$\{door\}\$\{sell\}\$\{p\.here \? actionsBox : ''\}<\/div>/);
   assert.doesNotMatch(panel, /home-owned-hero/);
 });
 
@@ -88,13 +88,18 @@ describe('six places in the Home window', { skip: !chromium && 'no Playwright' }
               const door = r.querySelector('.home-place-door');
               return door && [...r.querySelectorAll('.home-place-words > *, .home-place-go, .home-owned-actions button')].some((e) => hit(box(door), textBox(e)));
             }).map((r) => r.textContent.trim().slice(0, 40)),
+            // I893: the pencil that names a home, clear of its words, its door and Teleport.
+            pencilOver: rows.filter((r) => {
+              const pencil = r.querySelector('.home-pencil');
+              return pencil && [...r.querySelectorAll('.home-place-words > *, .home-place-go, .home-door-opt, .home-owned-actions button')].some((e) => hit(box(pencil), textBox(e)));
+            }).map((r) => r.textContent.trim().slice(0, 40)),
             doors: rows.map((r) => r.querySelectorAll('.home-door-opt').length),
             widths: new Set(rows.map((r) => Math.round(box(r).width))).size,
             actionsIn: document.querySelector('.home-owned-actions')?.closest('.home-place-row')?.querySelector('[data-home-place]')?.dataset.homePlace,
             goRight: new Set([...bodyEl.querySelectorAll('.home-place-go')].map((e) => Math.round(textBox(e).right))).size,
           };
         });
-        assert.deepEqual(got, { wide: false, cut: [], over: [], doors: [3, 3, 3, 0, 0, 0], widths: 1, actionsIn: 'home', goRight: 1 });
+        assert.deepEqual(got, { wide: false, cut: [], over: [], pencilOver: [], doors: [3, 3, 3, 0, 0, 0], widths: 1, actionsIn: 'home', goRight: 1 });
         assert.deepEqual(errors, []);
       } finally { await ctx.close(); }
     });

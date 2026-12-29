@@ -204,7 +204,7 @@ describe('where it shows', () => {
     assert.match(homes, /abodes\.filter\(\(r\) => !r\.here\)\.map\(mapAbodeButton\)/);
     assert.match(part(src, 'function mapAbodeButton(row) {', '\n}\n'), /closeMap\(\);\s+features\.query\('abodePlaceGo', row\.id, engine\);/);
     const button = part(src, 'function mapApartmentButton(apartment) {', '\n}\n');
-    assert.match(button, /textContent = apartment\.label;/);
+    assert.match(button, /mapHomeName\(button, \{ kind: 'apartment', street: apartment\.street, lot: apartment\.lot \}, apartment\.label\);/);
     assert.match(button, /dataset\.mapHomeApartment/);
     assert.match(button, /closeMap\(\);\s+features\.query\('apartmentShortcutGo', engine\);/);
     assert.ok(card.indexOf("'mapHomeShortcuts'") < card.indexOf('mapAbodeButtons('), 'after House and Tower');

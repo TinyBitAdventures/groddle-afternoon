@@ -105,6 +105,9 @@ export function finderData(engine) {
       if (plain > 0) stacks.push({ ...s, count: plain, place: 'store', slot: -1 });
     }
   }
+  // I893: your own name for your house, on every place and thing in it.
+  const homeName = engine.query?.('homeNameOf', { kind: 'house' }, engine);
+  if (homeName) for (const p of [...places, ...things]) if (p.zone === 'house') p.homeName = homeName;
   return { places, stacks, home: named(engine, things) };
 }
 

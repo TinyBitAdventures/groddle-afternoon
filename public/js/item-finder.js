@@ -84,7 +84,8 @@ export function finderRank(name, query) {
 /** PURE: where a place is, in words: "On you", "House, second floor", "Tower, Workshop", "Apartment". */
 export function finderWhere(place) {
   const zone = ZONE_LABEL[place?.zone] || '';
-  return place?.zone !== 'you' && place?.floorLabel ? `${zone}, ${place.floorLabel}` : zone;
+  // I893: your own name for your house (`homeName`), whose floors have the labels; another home's comes with its address.
+  return place?.zone !== 'you' ? [zone, place?.homeName, place?.floorLabel].filter(Boolean).join(', ') : zone;
 }
 
 /** PURE: nearest first: on you, the room you stand in, then house, Tower, apartment, treehouse, model home, floor by floor. */
@@ -140,7 +141,7 @@ export function finderPlaces(places, query, { zone = '' } = {}) {
     .filter((p) => p.kind !== 'pack' && p.kind !== 'rock' && p.kind !== 'store' && (!zone || p.zone === zone))
     .filter((p) => {
       if (!q) return true;
-      const rank = finderRank([p.label, p.alias, ZONE_LABEL[p.zone], p.floorLabel].filter(Boolean).join(' '), q);
+      const rank = finderRank([p.label, p.alias, ZONE_LABEL[p.zone], p.homeName, p.floorLabel].filter(Boolean).join(' '), q);
       return rank === 0 || rank === 1;
     })
     .sort(finderNear);
@@ -175,7 +176,7 @@ export function finderHomeItems(things, query, { zone = '' } = {}) {
     if (row) {
       row.count += count;
       if (id != null) row.ids.push(id);
-    } else rows.set(key, { key, cls: t.cls, label: t.label, icon: t.icon || '', count, kind: t.kind || '', ids: id != null ? [id] : [], rank: Math.min(...ranks), place: { zone: t.zone, floor: t.floor || 0, floorLabel: t.floorLabel || '', here: Boolean(t.here), x: Number(t.x) || 0 } });
+    } else rows.set(key, { key, cls: t.cls, label: t.label, icon: t.icon || '', count, kind: t.kind || '', ids: id != null ? [id] : [], rank: Math.min(...ranks), place: { zone: t.zone, floor: t.floor || 0, floorLabel: t.floorLabel || '', ...(t.homeName ? { homeName: t.homeName } : {}), here: Boolean(t.here), x: Number(t.x) || 0 } });
   }
   return [...rows.values()]
     .sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label) || finderNear(a.place, b.place))

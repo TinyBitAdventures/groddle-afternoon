@@ -1517,6 +1517,7 @@ function settleMove(engine, from, to, cost) {
     holdings = holdings.map((h) => (h.kind === kind && was(h) ? { ...h, ...at } : h));
   }
   homesFeature.homeMoved?.(engine, { kind });
+  engine.query?.('homeNameMoved', kind, from, to, engine);
   syncLotHouse(engine);
   tell(engine, MOVE_TEXT.done(lotName(from.lot, from.street), lotName(to.lot, to.street), cost), 6000);
 }
@@ -2182,6 +2183,8 @@ function abodePlaces(engine) {
   if (multiplayer(engine)) askHeld(engine);
   return abodeRows(abodeHoldingsLabelled(engine), abodeHere(engine)).map((r) => ({
     ...r,
+    // I893: your own name for it, '' with none; the rows keep the order of their addresses.
+    name: engine.query?.('homeNameOf', r, engine) || '',
     // Its picture: an apartment's tower (js/tower-floors.js), a treehouse's own house (Tiny Speck's door_asset_treehouse_0N).
     tower: r.kind === 'apartment' ? quarterOfStreet(blockOf(r.street)?.tsid || r.street)?.tower || '' : '',
     // A model home's: its own house on its street.
@@ -2625,9 +2628,12 @@ export const quarterFeature = {
     return abodeSlotCards(engine);
   },
 
-  /** R99: the Finder's name for room `n` of `kind`: its address when you hold more than one (a model home's always), else ''. */
+  /** R99: the Finder's name for room `n` of `kind`: its address when you hold more than one (a model home's always), else ''; I893: your own name for it first. */
   abodeRoomName(kind, n, engine) {
     const mine = abodeHoldingsLabelled(engine).filter((h) => h.kind === kind);
+    const at = mine.find((h) => (h.room || 0) === n);
+    const own = at && engine.query?.('homeNameOf', at, engine);
+    if (own) return `${own}, ${at.label}`;
     return mine.length > 1 || kind === 'model' ? mine.find((h) => (h.room || 0) === n)?.label || '' : '';
   },
 

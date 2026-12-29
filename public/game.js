@@ -669,6 +669,8 @@ import { houseLabel, shownHouse } from './js/home-house.js?v=389e2c38';
 import { houseThumb } from './js/ui/house-picker.js?v=12ac3ed2';
 import { towerThumb } from './js/apartment-tower-look.js?v=4c83c7d6';
 import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v=84e7b944';
+import { HOME_NAMES_TEXT } from './js/home-names.js?v=00000000';
+import { PENCIL_SVG } from './js/features/home-names-feature.js?v=00000000';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
 import { placeDoorMarkup } from './js/neighbours-mp.js?v=8180a9f3';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
@@ -32499,15 +32501,27 @@ function renderHomePanel() {
   if (inModel && !abodes.some((r) => r.here)) {
     places.push({ id: placeName('model', inModel.room), pic: 'model', name: inModel.label, sub: inModel.hall, here: true, action: '', go: '', tip: '' });
   }
+  // I893: a home of yours goes by your own name for it, its address under that; the pencil beside it gives one.
+  places[0].own = { kind: 'house' };
+  for (const p of places.slice(1)) {
+    const at = p.id === 'apartment' ? (inApartment && hereApartment) || apartment : p.id === 'treehouse' ? treehouse : p.pic === 'model' ? inModel : null;
+    if (at?.street && at.lot) p.own = { kind: p.pic === 'tower' ? 'apartment' : p.pic, street: at.street, lot: at.lot };
+  }
   abodes.forEach((r, i) => {
     // R99: each apartment's and treehouse's door (Open, Knock, Locked) is its own.
     const door = r.kind === 'lot' ? '' : placeName(r.kind, r.room);
     places.push({
       id: `abode-${i}`, abode: r.id, kind: r.kind, door, tower: r.tower || '', sprite: r.sprite || '',
       pic: { apartment: 'tower', treehouse: 'treehouse', model: 'model' }[r.kind] || 'house',
-      name: r.label, sub: r.sub, here: r.here, action: 'abode', go: 'Teleport', tip: ABODE_TEXT.goTip(r.label), sell: ABODE_TEXT.sellTip(r.label),
+      name: r.label, sub: r.sub, here: r.here, action: 'abode', go: 'Teleport', tip: ABODE_TEXT.goTip(r.label), sell: ABODE_TEXT.sellTip(r.label), own: { kind: r.kind, street: r.street, lot: r.lot },
     });
   });
+  for (const p of places) {
+    if (!p.own) continue;
+    p.address = p.name;
+    p.ownName = features.query('homeNameOf', p.own, engine) || '';
+    if (p.ownName) Object.assign(p, { name: p.ownName, sub: p.address });
+  }
   // Lane hallsocial1203 (inventions group-hall-social): Go to my hall, your groups' halls online (Teleport home's rules).
   const halls = features.query('hallPlaces', engine);
   for (const h of Array.isArray(halls) ? halls : []) {
@@ -32563,7 +32577,7 @@ function renderHomePanel() {
   // Austin 2026-12-16: one row a place, the width of the window: its picture, its name, its door, Teleport.
   // The row you are in says where you are and holds that place's actions.
   const placeRow = (p, i) => {
-    const sub = !p.here ? p.sub : HOME_PLACE_TEXT[place] || [p.sub, HOME_PLACE_TEXT.here].filter(Boolean).join(' · ');
+    const sub = !p.here ? p.sub : (!p.ownName && HOME_PLACE_TEXT[place]) || [p.sub, HOME_PLACE_TEXT.here].filter(Boolean).join(' · ');
     const inner = `<span class="home-place-pic" data-home-place-pic="${p.pic}"${p.tower ? ` data-pic-tower="${escapeHtml(p.tower)}"` : ''}${p.sprite ? ` data-pic-sprite="${escapeHtml(p.sprite)}"` : ''}></span>
         <span class="home-place-words"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(sub)}</small></span>
         ${p.here ? '' : `<span class="home-place-go">${escapeHtml(p.go)}</span>`}${picker && !p.here ? `<span class="kcap home-place-key" aria-hidden="true">${i + 1}</span>` : ''}`;
@@ -32572,7 +32586,9 @@ function renderHomePanel() {
       : `<button type="button" class="home-place" data-home-place="${p.id}" data-home-action="${p.action}"${p.job ? ` data-home-hall="${escapeHtml(p.job)}"` : ''}${p.abode ? ` data-home-abode="${escapeHtml(p.abode)}"` : ''} title="${escapeHtml(p.tip)}"${picker ? ` aria-keyshortcuts="${i + 1}"` : ''}>${inner}</button>`;
     const door = p.abode ? (p.door ? placeDoorMarkup(p.door, doors) : '') : placeDoorMarkup(p.id === 'home' ? 'house' : p.id, doors);
     const sell = p.abode ? `<button type="button" class="home-place-sell" data-abode-sell="${escapeHtml(p.abode)}" title="${escapeHtml(p.sell)}">${escapeHtml(ABODE_TEXT.sell)}</button>` : '';
-    return `<div class="home-place-row${p.here ? ' is-here' : ''}${p.abode ? ' is-abode' : ''}" role="listitem">${card}${door}${sell}${p.here ? actionsBox : ''}</div>`;
+    const pencilTip = escapeHtml(p.ownName ? HOME_NAMES_TEXT.rename(p.ownName) : HOME_NAMES_TEXT.edit(p.address || ''));
+    const pencil = p.own ? `<button type="button" class="home-pencil" data-home-name="${i}" aria-label="${pencilTip}" title="${pencilTip}">${PENCIL_SVG}</button>` : '';
+    return `<div class="home-place-row${p.here ? ' is-here' : ''}${p.abode ? ' is-abode' : ''}" role="listitem">${card}${pencil}${door}${sell}${p.here ? actionsBox : ''}</div>`;
   };
   // I502 (W13): the slot fold (base 1+1+1, the +1 and +2 deeds), once you hold an abode or a deed.
   const slotCards = features.query('abodeSlotCards', engine);
@@ -32584,6 +32600,11 @@ function renderHomePanel() {
     <div class="home-places" role="list" aria-label="Your places" data-places="${places.length}" style="--home-accent:${style.accent}">${places.map(placeRow).join('')}</div>
     ${slotFold}
   `;
+  body.querySelectorAll('[data-home-name]').forEach((button) => {
+    const p = places[Number(button.dataset.homeName)];
+    // The window draws again with the new name (homeShortcutsChanged), and the keyboard is back on this pencil.
+    button.addEventListener('click', () => features.query('homeNameEdit', p.own, { address: p.address, done: () => body.querySelector(`[data-home-name="${button.dataset.homeName}"]`)?.focus({ preventScroll: true }) }, engine));
+  });
   body.querySelectorAll('[data-abode-sell]').forEach((button) => {
     button.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -35407,10 +35428,14 @@ function renderHomeMapCallout(panel) {
     detail.textContent = `Return to Ur takes you back to ${shortcutWay.label}, or teleport home.`;
   } else if (homeState.owned) {
     const style = HOME_STYLES[homeState.style] || HOME_STYLES.meadow;
-    title.textContent = `Your ${style.label} home`;
-    detail.textContent = unread
-      ? `${unread} unread mail · remembers where to return`
-      : 'Your mailbox is quiet · remembers where to return';
+    // I893: your own name for it, with what it is called under it.
+    const own = features.query('homeNameOf', { kind: 'house' }, engine);
+    title.textContent = own || `Your ${style.label} home`;
+    detail.textContent = own
+      ? `Your ${style.label} home · ${unread ? `${unread} unread mail` : 'your mailbox is quiet'}`
+      : unread
+        ? `${unread} unread mail · remembers where to return`
+        : 'Your mailbox is quiet · remembers where to return';
   } else {
     title.textContent = 'A place of your own';
     detail.textContent = 'Free, with a Home Street Ticket from your Magic Rock';
@@ -35493,12 +35518,23 @@ function mapAbodeButtons(place) {
   ];
 }
 
+/** I893: a home's button on the Map says your own name for it, its address under that. */
+function mapHomeName(button, home, address) {
+  const own = features.query('homeNameOf', home, engine);
+  button.textContent = own || address;
+  if (!own) return;
+  const small = document.createElement('small');
+  small.textContent = address;
+  button.classList.add('map-home-named');
+  button.append(small);
+}
+
 /** One of several homes of a kind: its own Teleport, to its door. */
 function mapAbodeButton(row) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'content-action-btn';
-  button.textContent = row.label;
+  mapHomeName(button, row, row.label);
   button.title = ABODE_TEXT.goTip(row.label);
   button.dataset.mapHomeAbode = row.id;
   button.addEventListener('click', () => {
@@ -35513,7 +35549,7 @@ function mapApartmentButton(apartment) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'content-action-btn';
-  button.textContent = apartment.label;
+  mapHomeName(button, { kind: 'apartment', street: apartment.street, lot: apartment.lot }, apartment.label);
   button.title = apartment.tip;
   button.dataset.mapHomeApartment = '1';
   button.addEventListener('click', () => {
@@ -35528,7 +35564,7 @@ function mapTreehouseButton(treehouse) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'content-action-btn';
-  button.textContent = treehouse.label;
+  mapHomeName(button, { kind: 'treehouse', street: treehouse.street, lot: treehouse.lot }, treehouse.label);
   button.title = treehouse.tip;
   button.dataset.mapHomeTreehouse = '1';
   button.addEventListener('click', () => {

@@ -765,6 +765,7 @@ function settleMove(engine, from, to, cost) {
   }
   treeHoldings = treeHoldings.map((x) => (sameHome(x, from) ? { ...x, street: to.street, lot: to.lot, treeStyle: movedTreeStyle(from, to, x.treeStyle || '') } : x));
   engine.query?.('homeMoved', engine, { kind: 'treehouse' });
+  engine.query?.('homeNameMoved', 'treehouse', from, to, engine);
   tell(engine, MOVE_TEXT.done(treehouseLotName(from.lot, from.street), treehouseLotName(to.lot, to.street), cost), 6000);
 }
 
@@ -1228,7 +1229,7 @@ export const treehouseFeature = {
     const h = slice.held;
     if (!h || engine?.homeContext?.()?.owned !== true) return null;
     const st = TREEHOUSE_STYLES[h.style] || TREEHOUSE_STYLES.gf02;
-    return { label: treehouseLotName(h.lot, h.street), sub: TREEHOUSE_TEXT.yourTreehouse, style: st.id, sprite: st.sprite, tip: TREEHOUSE_TEXT.shortcutTip(treehouseLotName(h.lot, h.street)) };
+    return { street: h.street, lot: h.lot, label: treehouseLotName(h.lot, h.street), sub: TREEHOUSE_TEXT.yourTreehouse, style: st.id, sprite: st.sprite, tip: TREEHOUSE_TEXT.shortcutTip(treehouseLotName(h.lot, h.street)) };
   },
 
   /**

@@ -10642,6 +10642,36 @@ header.top-bar + .sub { display: none; }
   padding-right: calc(var(--home-place-door) + var(--home-place-go) + 2 * var(--home-place-gap));
 }
 
+/* I893: the pencil that names a home of yours, by its door (or by Teleport, with no door in the row). */
+.home-place-row > .home-pencil {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: center;
+  justify-self: end;
+  margin-right: calc(var(--home-place-go) + var(--home-place-gap) + var(--sp-6));
+}
+
+/* The place you are in has no Teleport to stand clear of. */
+.home-place-row.is-here > .home-pencil {
+  margin-right: var(--sp-6);
+}
+
+.home-place-row > .home-pencil:has(~ .home-place-door) {
+  margin-right: calc(var(--home-place-door) + var(--home-place-go) + 2 * var(--home-place-gap) + var(--sp-6));
+}
+
+.home-place-row:has(> .home-pencil) .home-place-words {
+  padding-right: calc(32px + var(--home-place-gap));
+}
+
+.home-place-row:has(> .home-pencil):has(> .home-place-door) .home-place-words {
+  padding-right: calc(32px + var(--home-place-door) + 2 * var(--home-place-gap));
+}
+
+.home-place-row:has(> .home-pencil):has(> .home-place-door) .home-place.is-here .home-place-words {
+  padding-right: calc(32px + var(--home-place-door) + var(--home-place-go) + 3 * var(--home-place-gap));
+}
+
 /* The place you are in: its actions under its name. */
 .home-place-row > .home-owned-actions {
   grid-row: 3;
@@ -10825,6 +10855,21 @@ header.top-bar + .sub { display: none; }
   .home-place-row:has(> .home-place-door) .home-place .home-place-words,
   .home-place-row:has(> .home-place-door) .home-place.is-here .home-place-words {
     padding-right: 0;
+  }
+
+  .home-place-row > .home-pencil,
+  .home-place-row > .home-pencil:has(~ .home-place-door) {
+    margin-right: calc(var(--home-place-go) + var(--home-place-gap) + var(--sp-6));
+  }
+
+  .home-place-row.is-here > .home-pencil,
+  .home-place-row.is-here > .home-pencil:has(~ .home-place-door) {
+    margin-right: var(--sp-6);
+  }
+
+  .home-place-row:has(> .home-pencil):has(> .home-place-door) .home-place .home-place-words,
+  .home-place-row:has(> .home-pencil):has(> .home-place-door) .home-place.is-here .home-place-words {
+    padding-right: calc(32px + var(--home-place-gap));
   }
 
   .home-place-row > .home-owned-actions {
@@ -16206,7 +16251,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   border-radius: var(--radius-xs);
 }
 /* The buttons inside: the shell's pills (primary in the accent, the rest raised). */
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt):not(.home-place-sell) {
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-pencil):not(.home-place):not(.home-door-opt):not(.home-place-sell) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -16224,7 +16269,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   cursor: pointer;
 }
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt) { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
-[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt):not(.home-place-sell):hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-hover); }
+[data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-pencil):not(.home-place):not(.home-door-opt):not(.home-place-sell):hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-hover); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-body, .mail-reader, .mail-head-actions) button.btn-glitch-primary:not(.verb-menu-x):not(.mail-row):not(.combo-toggle):not(.home-style):not(.home-place):not(.home-door-opt):hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-hover); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 [data-ui="modern"] :is(#home-panel, #mail-panel) button:is(:disabled, [aria-disabled="true"]) { border-color: var(--border); background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }

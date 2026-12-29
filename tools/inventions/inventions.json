@@ -18071,6 +18071,66 @@
    "rows": []
   },
   {
+   "id": "make-from-display-boxes",
+   "title": "Make uses what is in your own Storage Display Boxes on that floor",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/making-larder.js",
+     "symbol": "larderStacks, larderPlan"
+    },
+    {
+     "file": "public/js/features/making-larder-feature.js",
+     "symbol": "makingLarderFeature"
+    }
+   ],
+   "why": "Idea I919, after cook-from-refrigerator: the pack first, the Refrigerator, then your display boxes on the floor you stand on. A box for sale is left alone. Online the site takes from the box itself (src/CraftyStorage.php) and refuses when its count changed.",
+   "ruling": "Austin 2026-12-29 (I919): build it, without cabinets for now",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "home-street-animals",
+   "title": "An Animals button on your own home street: who lives there and how many fit",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-animals.js",
+     "symbol": "HOME_ANIMALS, homeAnimalsView"
+    },
+    {
+     "file": "public/js/features/home-animals-feature.js",
+     "symbol": "homeAnimalsFeature"
+    }
+   ],
+   "why": "Idea I847. Glitch's home loading card named the animals and nothing counted them once you were there. The limits are Glitch's own (animal_sadness.js getSadnessMax, config_prod.js population_controls); amber where some start to sulk (seven tenths). The home card's Features: line is held to be read as a street's list is (loading-card-min-hold).",
+   "ruling": "Austin 2026-12-29 (I847): build it",
+   "noCompare": "No original to show: Glitch had no such button.",
+   "rows": []
+  },
+  {
+   "id": "private-home-names",
+   "title": "Your own names for your homes, which only you see",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-names.js",
+     "symbol": "homeNameKey, moveHomeName"
+    },
+    {
+     "file": "public/js/features/home-names-feature.js",
+     "symbol": "homeNamesFeature"
+    }
+   ],
+   "why": "Idea I893. Glitch let you name your Tower and its floors; a house went by its owner's name. A name of up to 25 letters stands over the address in the Key Ring, Your places, Find and on the Map. It is kept in your save by the home's address, so it never passes to another home, and nobody else is sent it.",
+   "ruling": "Austin 2026-12-29 (I893): the private version; friends with a key see the address",
+   "noCompare": "No original to show: Glitch had no names for homes but the owner's.",
+   "rows": []
+  },
+  {
    "id": "craftybot-tower",
    "title": "Crafty Bot works inside your Tower",
    "kind": "behaviour",

@@ -2540,7 +2540,7 @@ function createSession(engine, client) {
     } else {
       // Which home's key (I772, Austin 2026-12-24), each by its address (#1797), shown only to one with more than
       // one home (ours: Glitch's keyring gave the one location's keys).
-      const homes = keyHomes(keys);
+      const homes = keyHomes(keys, engine.query?.('homeNames', engine)); // I893: by your own names
       const shown = homeShown(keys, keyPlaceTab);
       if (homes.length > 1) {
         const pick = el('div', { class: 'keys-place', role: 'group', 'aria-label': T.keyPlaceLabel, 'data-keys-place': shown });
