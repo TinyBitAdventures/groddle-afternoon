@@ -27,8 +27,11 @@ export const TREEHOUSE_STORE = Object.freeze({
   top: 690,
   /** The plank's front goes down to here. */
   foot: 857,
-  /** The hatch and the ladder under it: past the furniture's middle, clear of where you arrive (1180) and the door (1262). */
-  hatchX: 1080,
+  /**
+   * The hatch and the ladder under it: past the furniture's middle, and out of Enter's reach (100 px past its 96 px
+   * hit box, game.js enterChoicesHere) from where you arrive (1180), so Enter there still means the door alone.
+   */
+  hatchX: 1026,
 });
 
 /**

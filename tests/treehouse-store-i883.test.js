@@ -99,12 +99,18 @@ describe('its hatch, its ladder and the place a thing lands', () => {
   });
 
   it('at home both verbs are handled: features/homes-feature.js moves you and says so (else the game logs "No handler for")', () => {
-    const player = { x: 1080, y: 620 };
+    const player = { x: S.hatchX, y: 620 };
     const engine = { player };
     assert.equal(homesFeature.runVerb({ classId: TREEHOUSE_STORE_CLASS.hatch }, 'store_down', engine), true);
     assert.deepEqual([player.x, player.y, player.onGround], [S.hatchX, S.y, true]);
     assert.equal(homesFeature.runVerb({ classId: TREEHOUSE_STORE_CLASS.ladder }, 'store_up', engine), true);
     assert.deepEqual([player.x, player.y], [S.hatchX, 620]);
+  });
+
+  it('is out of the Enter key\'s reach where you arrive, so Enter there still means the door alone', () => {
+    const view = readFileSync(join(import.meta.dirname, '../public/js/treehouse-store-view.js'), 'utf8');
+    const w = Number(/treehouse-store-hatch', _worldHitW: (\d+)/.exec(view)[1]);
+    assert.ok(TREEHOUSE.arriveX - (S.hatchX + w / 2) >= 100, `${TREEHOUSE.arriveX} to ${S.hatchX + w / 2}`);
   });
 
   it('let go under the deck a stack lands on the plank, whole on it; over the deck and in the yard it does not', () => {
