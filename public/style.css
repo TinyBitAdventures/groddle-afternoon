@@ -12597,6 +12597,8 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
   background: var(--surface);
   color: var(--text);
   font: inherit;
+  overflow-wrap: break-word;
+  resize: none;
 }
 .line-edit-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .line-edit-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
@@ -12633,8 +12635,6 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
   gap: var(--sp-1);
   padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);
   border-left: 3px solid var(--border-strong);
-  overflow-wrap: break-word;
-  resize: none;
   border-radius: var(--radius-sm);
   background: var(--surface-bright);
   overflow-wrap: anywhere;
@@ -19236,6 +19236,12 @@ body:has(#map-panel:not([hidden])) :is(#draft-banner, #map-view) { visibility: h
 .notify-card .pj-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 html.touch-phone .notify-card .pj-open { min-height: 36px; }
 
+/* I820: a badge's name in "<name> just got the <badge> badge!" (js/features/badge-news-mp-feature.js), a link in the
+   notice and the Activity list, in both looks. */
+.badge-news { display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 800; text-align: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.badge-news:hover { text-decoration-thickness: 2px; }
+.badge-news:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: var(--radius-sm); }
+
 /* I447 (ours): the price window's "Sell it | Give it away" (js/hall-free-box.js). */
 .hfb-seg { display: flex; gap: 2px; margin: 0 0 var(--sp-5); padding: 3px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
 .hfb-seg button { flex: 1 1 0; min-width: 0; min-height: 34px; padding: 0 var(--sp-5); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); font: inherit; font-weight: 800; cursor: pointer; }
@@ -19272,12 +19278,6 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
 .hgb-acts button:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 1px; }
 .hgb-empty { color: var(--text-muted); }
 @media (pointer: coarse) {
-/* I820: a badge's name in "<name> just got the <badge> badge!" (js/features/badge-news-mp-feature.js), a link in the
-   notice and the Activity list, in both looks. */
-.badge-news { display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 800; text-align: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.badge-news:hover { text-decoration-thickness: 2px; }
-.badge-news:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: var(--radius-sm); }
-
   .hgb-acts button { min-height: 40px; padding: 0 var(--sp-3); }
   .hfb-seg button { min-height: 42px; }
 }

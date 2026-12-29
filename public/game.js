@@ -1014,9 +1014,9 @@ import {
 } from './js/screen-fx.js?v=49943da2';
 import { momentMoreText } from './js/ui/moment-card.js?v=b7cabd35';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=ba3f1496';
+import { chatLines, commandLine, oneLine } from './js/chat-lines.js?v=00000000';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
 import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=c741b233';
-import { chatLines, commandLine, oneLine } from './js/chat-lines.js?v=00000000';
 // ZOOM: the world zoom (a device preference) and Classic's frame scale under it; both load before main().
 import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zoomKeyToast, zoomFixed, setZoomFixed, onZoomFixedChange, houseZoomPast, setHouseZoom, streetZoom, phoneZoom, zoomKeys, zoomKeysOn } from './js/world-zoom.js?v=eb181164';
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
@@ -5891,11 +5891,11 @@ function sceneTransitionBusy() {
 
 /** Show every newly unlocked badge from a counter update. */
 function announceAchievementUpdates(updates = []) {
-  for (const update of updates) {
-    if (!update.unlocked || !update.def) continue;
   // I820: online the street hears of them too (badge-news-mp-feature).
   const earned = updates.filter((u) => u.unlocked && u.def).map((u) => u.classTsid || u.def.classTsid);
   if (earned.length) features.query('badgesEarned', earned, engine);
+  for (const update of updates) {
+    if (!update.unlocked || !update.def) continue;
     const rewards = update.rewards || update.def.rewards || {};
     const rewardBits = [];
     if (rewards.xp) rewardBits.push(`+${Number(rewards.xp).toLocaleString()} iMG`);
@@ -18641,10 +18641,10 @@ const engine = {
   encyclopediaLink: (subject, className = '') => encyclopedia.link(document, subject, className),
   /** ENCYC: open the Encyclopedia on a subject ({ id, name }, null: its home page); a chat link to an item (chat-game-links-feature). */
   openEncyclopedia: (subject) => openEncyclopedia(subject),
-  /** A place link ("location|<hub>#<street>") opens the Map on it, as a quest's does (chat-game-links-feature). */
-  openLocationLink: (link) => openLocationLink(link),
   /** I820: a badge's card in the Badges window. */
   openBadge: (classTsid) => openAchievementCard(classTsid),
+  /** A place link ("location|<hub>#<street>") opens the Map on it, as a quest's does (chat-game-links-feature). */
+  openLocationLink: (link) => openLocationLink(link),
   encyclopediaLoad: () => encyclopedia.load(),
   get encyclopediaReady() {
     return encyclopedia.ready;
