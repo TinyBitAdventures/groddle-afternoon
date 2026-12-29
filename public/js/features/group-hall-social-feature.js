@@ -61,7 +61,7 @@ import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
 import { pickFront } from '../pick.js?v=ff7d9773';
-import { TOOL_CONDITION_CATALOG, fullChargeCopyTags, keepsOnlyLook, plainCopies, plainCopiesLast, receiveToolCopies, syncToolCopies, takeFullChargeCopies, takeFullWearCopies } from '../tools.js?v=c4367706';
+import { TOOL_CONDITION_CATALOG, fullChargeCopyTags, keepsOnlyLook, plainCopies, pickToolCopies, plainCopiesLast, receiveToolCopies, syncToolCopies, takeFullChargeCopies } from '../tools.js?v=c4367706';
 import { copyNote } from '../copy-picks.js?v=f34307ae';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=288c03d1';
@@ -140,6 +140,7 @@ import {
   shopBoxXs,
   shopRefuses,
   shopStockMax,
+  shopToolCopies,
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
@@ -3235,12 +3236,22 @@ async function shopAct(engine, uid, verb) {
   if (verb === 'hall_buy') return buyFrom(engine, uid);
   if (verb === 'hall_free') return takeFree(engine, uid);
   if (verb === 'hall_stock') {
+    // I915: of a tool only unused copies go, none of them out of a bag you are keeping.
+    const most = (cls) => (isShopBoxTool(cls) && engine.toolState
+      ? shopToolCopies(cls, engine.toolState, keptWhy).length
+      : Math.min(shopStockMax(cls, engine.inv, engine.toolState), keptLeaves(cls)));
     const items = Object.entries(engine.inv || {})
-      .map(([cls]) => ({ cls, count: Math.min(shopStockMax(cls, engine.inv, engine.toolState), keptLeaves(cls)) }))
+      .map(([cls, n]) => ({ cls, count: n > 0 ? most(cls) : 0 }))
       .filter(({ cls, count }) => count > 0 && ITEM_CATALOG[cls] && !isFurniture(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls))
       .map(({ cls, count }) => ({ cls, label: labelOf(cls), icon: iconOf(cls), count }))
       .sort((p, q) => p.label.localeCompare(q.label));
     if (!items.length) {
+      // Something here could go in, but for Keep this.
+      const kept = Object.keys(engine.inv || {}).find((cls) => ITEM_CATALOG[cls] && !isFurniture(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls) && shopStockMax(cls, engine.inv, engine.toolState) > 0 && keptWhy(cls));
+      if (kept) {
+        say(engine, keptWhy(kept));
+        return false;
+      }
       const hasUsedPotion = Object.entries(engine.inv || {}).some(
         ([cls, n]) => n > 0 && ITEM_CATALOG[cls] && isShopBoxPotion(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls),
       );
@@ -3253,16 +3264,18 @@ async function shopAct(engine, uid, verb) {
     }
     const beforeBox = { cls: b.cls, stock: b.stock, price: b.price };
     const stock = (cls) => openCountDialog({
-      title: `How many ${pluralOf(cls)}?`, icon: iconOf(cls), label: labelOf(cls), max: Math.min(shopStockMax(cls, engine.inv, engine.toolState), keptLeaves(cls)), kind: 'storageDeposit', verb: HALL_TEXT.stock,
+      title: `How many ${pluralOf(cls)}?`, icon: iconOf(cls), label: labelOf(cls), max: most(cls), kind: 'storageDeposit', verb: HALL_TEXT.stock,
       onOk: async (n) => {
         const op = newOpId('hb');
         let stocked = false;
         try {
+          // I915: the site says by the save which are unused, so what you just mended or used is in it first.
+          if (TOOL_CONDITION_CATALOG[cls] && !hallDemo()) await savedThrough(saveStore);
           const tags = isShopBoxPotion(cls) && engine.toolState ? fullChargeCopyTags(engine.toolState, cls, n) : null;
           const a = await siteApi().stock(gid, uid, { op, class: cls, n, ...(tags ? { tags } : {}) });
           const moved = Number(a?.n) || n;
           if (isShopBoxPotion(cls) && engine.toolState) takeFullChargeCopies(engine.toolState, cls, moved);
-          else if (isShopBoxTool(cls) && engine.toolState) takeFullWearCopies(engine.toolState, cls, moved);
+          else if (isShopBoxTool(cls) && engine.toolState) pickToolCopies(engine.toolState, cls, shopToolCopies(cls, engine.toolState, keptWhy).slice(-moved));
           applyReceipt(engine, op, { [cls]: moved }, {});
           last = `stock:${uid}:${cls}:${a?.n}`;
           stocked = true;

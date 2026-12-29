@@ -1129,10 +1129,11 @@ export function shopBoxVerbs(box, { decorate = false, member = false, online = t
   const b = normalizeBox(box);
   const verbs = [];
   const off = (v) => ({ ...v, enabled: online, reason: online ? '' : HALL_TEXT.offline });
-  if (b.selling) verbs.push({ ...off({ id: 'hall_buy', label: HALL_TEXT.buy }), tooltip: HALL_TEXT.buyTip(b.price) });
+  const asNew = isShopBoxTool(b.cls) ? HALL_TEXT.shopNewTool : '';
+  if (b.selling) verbs.push({ ...off({ id: 'hall_buy', label: HALL_TEXT.buy }), tooltip: asNew ? `${HALL_TEXT.buyTip(b.price)}. ${asNew}` : HALL_TEXT.buyTip(b.price) });
   // I447: a box that gives its things away (js/hall-free-box.js).
   const take = freeVerb(b, { online, offline: HALL_TEXT.offline });
-  if (take) verbs.push(take);
+  if (take) verbs.push(asNew && take.enabled ? { ...take, tooltip: `${take.tooltip} ${asNew}` } : take);
   const free = !b.stocker && !b.cls;
   if (decorate && (free || b.mine)) verbs.push({ ...off({ id: 'hall_stock', label: HALL_TEXT.stock }), tooltip: b.cls ? HALL_TEXT.stockMoreTip : HALL_TEXT.stockTip });
   // #1223: a member who may not decorate sees Stock locked on an empty box, and who can stock it.
@@ -1209,6 +1210,15 @@ export function shopStockMax(cls, inv, toolState = null) {
   if (!isShopBoxPotion(cls) && !isShopBoxTool(cls)) return 0;
   if (!toolState) return n;
   return Math.min(n, toolCopies(toolState, cls).filter((c) => c.remaining >= c.capacity).length);
+}
+
+/**
+ * I915: which copies of an unused tool may go in a box (their places in pack order): as good as new, and not
+ * in a bag you are keeping. `keptWhy(cls, { copy })`: js/kept-items.js, '' when that copy may leave the pack.
+ */
+export function shopToolCopies(cls, toolState, why = () => '') {
+  if (!toolState || !isShopBoxTool(cls)) return [];
+  return toolCopies(toolState, cls).flatMap((c, i) => (c.remaining >= c.capacity && !why(cls, { copy: i }) ? [i] : []));
 }
 
 /**
@@ -1401,7 +1411,9 @@ export const HALL_TEXT = Object.freeze({
   // #1861 (ours): the group cabinet and the shop boxes keep counts alone.
   lookStays: 'Only a plain Note Pole can go in there. This one would lose its look.',
   shopUsedPotion: "Only full, unused potions can go in a hall's shop boxes.",
-  shopUsedTool: "Only brand-new, unused tools can go in a hall's shop boxes.",
+  shopUsedTool: "Only unused tools can go in a hall's shop boxes.",
+  /** I915: under the price (or Free) of a tool: a box takes only unused ones. */
+  shopNewTool: 'Never used, so it has all its wear left.',
   // hallux: the sign by the shop boxes, tying them to the hall.
   shopSign: (group) => `${String(group || '').trim() || 'The group'}'s shop`,
   // #1223 (Austin 2026-12-12): who stocks them is who decorates.
