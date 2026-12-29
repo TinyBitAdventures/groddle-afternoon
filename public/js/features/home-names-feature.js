@@ -24,13 +24,13 @@ const CSS = `
 .home-pencil::after{content:'';position:absolute;inset:-6px}
 .home-pencil:hover{background:var(--surface-hover);border-color:var(--accent)}
 .home-name-ask{box-sizing:border-box;width:min(360px,calc(100vw - 24px));padding:var(--sp-7);border:1px solid var(--border-strong);border-radius:var(--radius-2xl);background:var(--surface-card);color:var(--text);font-family:var(--font-ui);font-size:var(--fs-base);text-align:left}
-.home-name-ask::backdrop{background:rgb(0 0 0 / .45)}
+.home-name-ask::backdrop{background:color-mix(in srgb,var(--c-black) 45%,transparent)}
 .home-name-ask form{display:grid;gap:var(--sp-4)}
 .home-name-ask h2,.home-name-ask p{margin:0}
 .home-name-ask h2{font-size:var(--fs-lg)}
 .home-name-ask p{color:var(--text-muted);line-height:1.35;overflow-wrap:anywhere}
 .home-name-ask label{font-weight:800}
-.home-name-ask input{box-sizing:border-box;width:100%;min-height:44px;padding:0 var(--sp-5);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-raised);color:var(--text);font:inherit;font-size:16px}
+.home-name-ask input{box-sizing:border-box;width:100%;min-height:44px;padding:0 var(--sp-5);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-raised);color:var(--text);font:inherit;font-size:var(--fs-lg)}
 .home-name-ask [role="alert"]{color:var(--text-danger);font-weight:700}
 .home-name-ask [role="alert"]:empty{display:none}
 .home-name-ask .hn-acts{display:flex;justify-content:flex-end;gap:var(--sp-4)}
