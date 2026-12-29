@@ -28,6 +28,7 @@
  * 'stopped' (stop() was called).
  */
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
+import { chatLines } from './chat-lines.js?v=00000000';
 import { setCopyTagSelf } from './copy-tags.js?v=615eefb8';
 import { OID_RE } from './owed-book.js?v=fbbefb52';
 import { POSE_STATES } from './avatar-anims.js?v=7fe9e3ff';
@@ -900,7 +901,7 @@ export function createRealtimeClient({
     },
 
     chat(text) {
-      const line = String(text || '').replace(/\s+/g, ' ').trim().slice(0, MAX_CHAT);
+      const line = chatLines(text).slice(0, MAX_CHAT); // I899: its line breaks go too
       if (!line || !want || !street) return false;
       return send({ t: 'chat', text: line });
     },

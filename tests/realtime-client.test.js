@@ -399,14 +399,14 @@ describe('realtime-client: moves, chat, emotes', () => {
     assert.ok(sent >= 9 && sent <= 11, `sent ${sent}`);
   });
 
-  it('chat is one trimmed line of at most 1,000 characters, sent only on a street', async () => {
+  it('chat is trimmed lines (I899) of at most 1,000 characters, sent only on a street', async () => {
     const ctx = setup();
     const ws = await online(ctx);
     assert.equal(ctx.client.chat('hi'), false, 'no street yet');
     ctx.client.join({ street: 'S1' });
     ws.receive({ t: 'street', street: 'S1', players: [] });
-    assert.equal(ctx.client.chat('  hello\n  there  '), true);
-    assert.deepEqual(ws.sent.at(-1), { t: 'chat', text: 'hello there' });
+    assert.equal(ctx.client.chat('  hello\n\n  there  '), true);
+    assert.deepEqual(ws.sent.at(-1), { t: 'chat', text: 'hello\nthere' });
     ctx.client.chat('x'.repeat(MAX_CHAT + 300));
     assert.equal(ws.sent.at(-1).text.length, MAX_CHAT);
     assert.equal(MAX_CHAT, 1000);

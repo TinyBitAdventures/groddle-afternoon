@@ -118,7 +118,7 @@ import { IM_VERB_ID } from '../player-im.js?v=fc95ce89';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=597e5e13';
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
-import { bindChatInput, putSlash } from './chat-input.js?v=ba3f1496';
+import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=ba3f1496';
 import { bindCommandList } from './command-list.js?v=cba10a44';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
@@ -817,7 +817,9 @@ export function mountSocialDrawer({
     if (row.querySelector?.('[data-line-edit-form]')) return true;
     const { chatId, line } = p;
     const formEl = el('form', { class: 'line-edit-form', 'data-line-edit-form': String(line.rk) });
-    const field = el('input', { class: 'line-edit-input', type: 'text', maxlength: '1000', value: String(line.text || ''), 'aria-label': EDIT_TEXT.inputLabel });
+    // The words in a box that grows as the chat's own does (I899): Enter saves, Shift+Enter is a new line.
+    const field = el('textarea', { class: 'line-edit-input', rows: '1', maxlength: '1000', 'aria-label': EDIT_TEXT.inputLabel });
+    field.value = String(line.text || '');
     const acts = el('div', { class: 'line-edit-acts' });
     const saveBtn = el('button', { type: 'submit', class: 'social-chip line-edit-save' }, EDIT_TEXT.save);
     const cancelBtn = el('button', { type: 'button', class: 'social-chip line-edit-cancel' }, EDIT_TEXT.cancel);
@@ -870,6 +872,8 @@ export function mountSocialDrawer({
     formEl.append(field, acts);
     row.classList.add('is-editing');
     row.append(formEl);
+    bindChatInput(field, { form: formEl });
+    newLineButton(field, { before: saveBtn });
     field.focus?.();
     field.setSelectionRange?.(field.value.length, field.value.length);
     return true;
@@ -1518,7 +1522,8 @@ export function mountSocialDrawer({
     const who = el('b', yours ? {} : { 'data-name-colour': String(playerNameSlot(line.playerId, line.name || 'Someone')) });
     if (online && playerMenu && !line.mine && line.playerId > 0) who.append(nameButton(line));
     else who.textContent = line.mine ? 'You' : line.name || 'Someone';
-    p.append(who, document.createTextNode(' '));
+    // I899: a message of several lines starts under the name, so its lines stand together.
+    p.append(who, document.createTextNode(String(line.text ?? '').includes('\n') ? '\n' : ' '));
     // LINKS (js/chat-links.js): the addresses in what was said are links (text nodes only).
     appendLinkedText(p, String(line.text ?? ''), { doc: document });
     if (line.edited > 0 && line.rk) {
@@ -2394,13 +2399,15 @@ export function mountSocialDrawer({
     globalThis.requestAnimationFrame?.(keepLogEnd);
   });
 
-  // The box wraps and grows up to five lines (js/ui/chat-input.js); Enter sends. Up and Down walk
+  // The box wraps and grows up to eight lines, or two fifths of the drawer (js/ui/chat-input.js); Enter
+  // sends, Shift+Enter (a button on a touch keyboard) starts a new line. Up and Down walk
   // back through what you said from its first or last line, never over words you have not sent.
   if (input) {
     // I449: the commands over the box as you type "/" (its keys are asked before the box's own).
     bindCommandList(input, { form });
     bindChatInput(input, {
       form,
+      room: () => (dock.clientHeight || 0) * 0.4,
       onHistory(key) {
         if (!history.may(input.value)) return false;
         if (key === 'ArrowUp') {
@@ -2416,6 +2423,7 @@ export function mountSocialDrawer({
         return true;
       },
     });
+    newLineButton(input, { before: sendBtn });
     // After bindChatInput's own input listener, which has fitted the box (and so the log) by now.
     input.addEventListener('input', keepLogEnd);
   }

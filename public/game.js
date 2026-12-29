@@ -1014,6 +1014,7 @@ import { momentMoreText } from './js/ui/moment-card.js?v=b7cabd35';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=ba3f1496';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
 import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=c741b233';
+import { chatLines, commandLine, oneLine } from './js/chat-lines.js?v=00000000';
 // ZOOM: the world zoom (a device preference) and Classic's frame scale under it; both load before main().
 import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zoomKeyToast, zoomFixed, setZoomFixed, onZoomFixedChange, houseZoomPast, setHouseZoom, streetZoom, phoneZoom, zoomKeys, zoomKeysOn } from './js/world-zoom.js?v=eb181164';
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
@@ -37551,13 +37552,13 @@ function heardServerChain(msg, mine) {
 }
 
 function sayLocalChat(message, participant = 'Ur', { quietActivity = false } = {}) {
-  const typed = String(message || '').trim().slice(0, CHAT_MAX_CHARS);
+  const typed = chatLines(message).slice(0, CHAT_MAX_CHARS); // I899: its line breaks stay
   if (!typed) return { ok: false, reason: 'empty' };
   // main.js doLocalChat 1708-1710: under the cone of silence the line goes nowhere, not even a bubble of your own (G480).
   if (participant === 'Ur' && features.query('localChatRefused', engine)) return { ok: false, reason: 'suspended' };
   // The word filter (the remake's own addition, js/word-filter.js): the line is shown with a bad word as a grawlix.
   const text = filterText(typed);
-  const result = runIncantation(text, participant);
+  const result = runIncantation(oneLine(text), participant);
   // G656: your own repeat line is ignored as in Glitch; say why once.
   if (result.ignored && participant === 'Ur') featRepeatHint();
   // Multiplayer: the player's line also goes to the street, under their own name (realtime-feature);
@@ -37600,7 +37601,7 @@ function sayLocalChat(message, participant = 'Ur', { quietActivity = false } = {
 function hearLocalChat(speaker, text, { playerId = 0, rk = '' } = {}) {
   // 'Ur' is this player in the chain (feats.js); another player of that name keeps their own seat.
   const participant = speaker === 'Ur' ? 'Ur (player)' : speaker;
-  const result = speaker ? runIncantation(text, participant) : { ok: false, matched: false, broken: false };
+  const result = speaker ? runIncantation(oneLine(text), participant) : { ok: false, matched: false, broken: false };
   showLocalChatBubble(speaker, text, { feat: result.matched || result.broken, playerId: Number(playerId) || 0, rk: String(rk || '') });
   if (result.ok || result.broken) handleFeatResult(result, participant);
   // main.js doLocalChat 1718-1720 ran for every speaker: their "KFC" scares the Chickens near them (chicken-scare-feature).
@@ -45345,7 +45346,8 @@ async function main() {
     const text = input?.value || '';
     // main.js doChatCommand: a feature may answer a player slash command (e.g. /beans);
     // a line no feature knows gets the source's "Unknown command" (slash-commands-feature).
-    if (text.trim().startsWith('/') && (features.query('chatCommand', text.trim(), engine) || features.query('unknownChatCommand', text.trim(), engine))) {
+    const command = text.trim().startsWith('/') ? commandLine(text) : '';
+    if (command && (features.query('chatCommand', command, engine) || features.query('unknownChatCommand', command, engine))) {
       if (input) input.value = '';
       return;
     }

@@ -5823,6 +5823,7 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
   background: color-mix(in srgb, var(--surface-card) 94%, transparent);
   box-shadow: var(--shadow-2);
   font-size: var(--fs-sm);
+  white-space: pre-line;
   animation: local-chat-in 160ms ease-out both;
 }
 .local-chat-bubble b { color: var(--c-violet-50); }
@@ -12191,7 +12192,8 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 }
 .social-log:focus-visible { outline-offset: -2px; }
 .social-time { align-self: center; padding: var(--sp-1) 0; font-size: var(--fs-sm); font-weight: 700; color: var(--text-muted); }
-.social-msg { margin: 0; overflow-wrap: anywhere; }
+/* I899: a message keeps its line breaks. */
+.social-msg { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .social-msg b { font-weight: 800; color: var(--text); }
 .social-msg.is-mine b { color: var(--accent); }
 /* NAMES (#709, js/name-colours.js): another player's name wears their own colour, fixed by their id. */
@@ -12579,13 +12581,15 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .line-rev-item { padding-left: var(--sp-2); border-left: 2px solid var(--border-strong); }
 .line-rev-item.is-current { border-left-color: var(--accent); }
 .line-rev-meta { font-size: 0.9em; color: var(--text-muted); }
-.line-rev-text { color: var(--text); overflow-wrap: anywhere; }
+.line-rev-text { color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
 .line-revisions-note { color: var(--text-muted); font-style: italic; }
 .social-act {
   display: grid;
   gap: var(--sp-1);
   padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);
   border-left: 3px solid var(--border-strong);
+  overflow-wrap: break-word;
+  resize: none;
   border-radius: var(--radius-sm);
   background: var(--surface-bright);
   overflow-wrap: anywhere;
@@ -12688,7 +12692,7 @@ button.social-buddy-what { margin: 0; padding: 0; border: 0; background: none; c
 .command-row[aria-selected="true"] { background: var(--surface-moss); }
 .command-row[aria-selected="true"] span { color: var(--text); }
 html.touch-phone .command-row { padding-block: 10px; }
-/* The box wraps and grows with what you type, one line to five, then scrolls (js/ui/chat-input.js
+/* The box wraps and grows with what you type, one line to eight, then scrolls (js/ui/chat-input.js
    sets its height); a long message stays in view. */
 .social-drawer #local-chat-input {
   flex: 1 1 auto;
@@ -12774,6 +12778,10 @@ html.touch-phone .command-row { padding-block: 10px; }
 #local-chat-dock .social-who-list:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
 #local-chat-dock .social-who-list .social-who-rows { flex: 0 1 auto; min-height: calc(var(--hit) + var(--sp-2)); overflow-y: auto; overscroll-behavior: contain; }
 #local-chat-dock .social-who-list > :not(.social-who-rows) { flex: none; }
+/* I899: a touch keyboard's new line (js/ui/chat-input.js newLineButton), beside Send or Save. */
+.social-drawer .chat-new-line { display: grid; flex: none; place-items: center; width: 34px; height: 34px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--text-muted); cursor: pointer; }
+.social-drawer .chat-new-line[hidden] { display: none; }
+.social-drawer .chat-new-line svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .social-who-head { margin: 0 0 var(--sp-1); font-weight: 800; }
 .social-who-list .social-empty, .social-who-list .social-note { margin: var(--sp-1) 0 0; }
 .social-who-rows li[data-ctx] { cursor: pointer; }

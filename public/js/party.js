@@ -7,6 +7,7 @@
  * RightSideManager.as, InteractionMenuController.as).
  */
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
+import { chatLines, oneLine } from './chat-lines.js?v=00000000';
 
 /** config_prod.js:40 max_party_size. */
 export const PARTY_MAX_SIZE = 71;
@@ -94,10 +95,11 @@ export function partyCommand(line) {
   const m = /^\/(p|party|invite|leaveparty)(?:\s+([\s\S]*))?$/i.exec(text);
   if (!m) return null;
   const word = m[1].toLowerCase();
-  const rest = String(m[2] || '').replace(/\s+/g, ' ').trim();
+  const words = chatLines(m[2]);
+  const rest = oneLine(words);
   if (word === 'leaveparty') return rest ? null : { kind: 'leave' };
   if (word === 'invite') return rest ? { kind: 'invite', name: rest.slice(0, 64) } : { kind: 'usage', text: 'Who? Try /invite and their name.' };
-  return rest ? { kind: 'chat', text: rest } : { kind: 'usage', text: 'Say something after /p to talk to your party.' };
+  return rest ? { kind: 'chat', text: words } : { kind: 'usage', text: 'Say something after /p to talk to your party.' };
 }
 
 /**

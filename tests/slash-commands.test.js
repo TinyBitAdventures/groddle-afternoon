@@ -170,7 +170,7 @@ describe('slash-commands feature', () => {
     assert.deepEqual(engine.toasts, ['Unknown command: /max']);
     assert.equal(engine.data.slashLast, 'unknown');
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.ok(game.includes("features.query('chatCommand', text.trim(), engine) || features.query('unknownChatCommand', text.trim(), engine)"));
+    assert.ok(game.includes("features.query('chatCommand', command, engine) || features.query('unknownChatCommand', command, engine)"));
   });
 
   it('says the source lines into the activity log', () => {

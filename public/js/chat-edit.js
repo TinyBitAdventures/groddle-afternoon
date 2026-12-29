@@ -17,6 +17,7 @@
  */
 import { lineLidOf } from './chat-delete.js?v=c13de035';
 import { parseKey } from './chat-reactions.js?v=e2534d9c';
+import { chatLines } from './chat-lines.js?v=00000000';
 import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=ba3f1496';
 
 /** Plain copy (no em-dashes or en-dashes). */
@@ -94,9 +95,9 @@ export function answeredByOthers(thread, me) {
   return last > 0 && last !== Number(me);
 }
 
-/** PURE: normalizes edited chat text the same way the server's cleanChat does. */
+/** PURE: normalizes edited chat text the same way the server's cleanChatLines does (its line breaks stay, I899). */
 export function cleanEditText(raw) {
-  return String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX_CHARS);
+  return chatLines(raw).slice(0, CHAT_MAX_CHARS).trim();
 }
 
 /**

@@ -50,6 +50,7 @@ import {
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { EARLIER_TEXT } from '../groups.js?v=b2529fef';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
+import { chatLines } from '../chat-lines.js?v=00000000';
 import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=102504a5';
 import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
 import { openReportView } from '../note-view.js?v=8406cba4';
@@ -415,7 +416,7 @@ function createSession(engine, client) {
   }
 
   function send(id, text) {
-    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    const t = chatLines(text);
     if (!t || !(id > 0)) return false;
     const c = conv(id);
     if (client.state !== 'online' || !client.send('im_send', { to: id, text: t })) {

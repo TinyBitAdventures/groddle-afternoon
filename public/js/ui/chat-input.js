@@ -3,12 +3,11 @@
  * chat inputs (#local-chat-input in the Social drawer, the Classic skin's Local Chat / Activity field)
  * are text areas that grow with what you type, from one line up to MAX_ROWS, then scroll.
  *
- * A message is still one line: Enter sends it (as the one-line box did; Glitch's chat field was one
- * line, InputField.as), Shift+Enter adds no new line, and a pasted line break becomes a space. The
- * server makes every chat line one line anyway (groddle-afternoon-server hub.go cleanChat: all
- * whitespace runs are one space), so a new line typed here could never reach anyone, and one shown
- * only to you would look like two messages. Up and Down still walk back through what you said while
- * the caret is on the box's first (Up) or last (Down) line; elsewhere they move the caret.
+ * I899 (Austin 2026-12-29): a message keeps its line breaks (js/chat-lines.js: eight lines at most, no
+ * empty ones). Enter sends, Shift+Enter starts a new line, and a pasted poem keeps its lines; a paste
+ * past the eighth line is put right in the box, so you see what will go. A touch keyboard has no
+ * Shift+Enter: newLineButton is its key, beside Send. Up and Down still walk back through what you said
+ * while the caret is on the box's first (Up) or last (Down) line; elsewhere they move the caret.
  *
  * G563: a walking key that is down when the box takes the keyboard (D held, then / or a click on the
  * box) must not type into it. The window's keys are watched in the capture phase (keyWatch); when the
@@ -26,13 +25,15 @@
  * way up), so its repeats looked stray and were dropped. Backspace and Delete never walk the avatar,
  * so neither rule touches them (editKey): a held one deletes on, as in any text box.
  *
- * bindChatInput(field, { form }) wires one; the pure parts (oneLine, fitHeight, historyKey, strayRepeat,
+ * bindChatInput(field, { form }) wires one; the pure parts (rowsThatFit, fitHeight, historyKey, strayRepeat,
  * heldAtFocus, editKey) are tested in tests/chat-input.test.js.
  */
 
 import { plainGameLinks } from '../chat-game-links.js?v=da4855c4';
+import { CHAT_MAX_LINES, chatLines, firstLines, lineCount } from '../chat-lines.js?v=00000000';
 
-export const MAX_ROWS = 5;
+/** The box grows to a whole message's lines (it was five before a message could have eight). */
+export const MAX_ROWS = CHAT_MAX_LINES;
 /**
  * The most a chat line holds, as the original's chat box did (InputField.as 32 MAX_CHARS 1000). The
  * realtime server cuts a line at the same length (hub.go maxChat, js/realtime-client.js MAX_CHAT) and
@@ -48,20 +49,15 @@ export const CHAT_MAX_CHARS = 1000;
  */
 export const CHAT_BUBBLE_CHARS = 240;
 
-/** PURE: a chat line as its bubble shows it: whole when short, else cut at a word with "…". */
+/** PURE: a chat line as its bubble shows it: whole when short, else its first lines, cut at a word with "…". */
 export function chatBubbleText(text, max = CHAT_BUBBLE_CHARS) {
   // A link to an item or a place shows its name (AvaChatBubbleManager.as 120 parseClientLink; js/chat-game-links.js).
-  const line = plainGameLinks(String(text || '')).trim();
-  if (line.length <= max) return line;
+  const { text: line, more } = firstLines(plainGameLinks(String(text || '')).trim());
+  if (line.length <= max) return more ? `${line.replace(/[\s,;:.!?-]+$/, '')}…` : line;
   const head = line.slice(0, max);
-  const cut = head.lastIndexOf(' ');
+  const cut = Math.max(head.lastIndexOf(' '), head.lastIndexOf('\n'));
   // A word break in the last third keeps whole words; one long word is cut where it stands.
   return `${(cut > max * 0.66 ? head.slice(0, cut) : head).replace(/[\s,;:.!?-]+$/, '')}…`;
-}
-
-/** PURE: the words as one line: each line break (and the spaces round it) is one space. */
-export function oneLine(text) {
-  return String(text ?? '').replace(/[ \t]*[\r\n\u2028\u2029]+[ \t]*/g, ' ');
 }
 
 /**
@@ -90,6 +86,12 @@ export function fitHeight({ scrollHeight = 0, lineHeight = 18, extra = 0, border
   const max = Math.ceil(lh * maxRows + extra);
   const want = Math.ceil((Number(scrollHeight) || 0) + border);
   return { height: Math.max(min, Math.min(max, want)), scroll: want > max + 1 };
+}
+
+/** PURE: how many lines the box may grow to with `room` px for it (0: no limit but maxRows), never under three. */
+export function rowsThatFit({ room = 0, lineHeight = 18, extra = 0, maxRows = MAX_ROWS } = {}) {
+  if (!(room > 0)) return maxRows;
+  return Math.max(Math.min(3, maxRows), Math.min(maxRows, Math.floor((room - extra) / Math.max(1, lineHeight))));
 }
 
 /**
@@ -192,13 +194,13 @@ function metrics(field, win) {
 }
 
 /**
- * Makes `field` (a textarea) the chat box: it grows with its words up to MAX_ROWS, Enter submits
- * `form`, line breaks become spaces, and the history keys are left to `onHistory(key)` (true when it
+ * Makes `field` (a textarea) the chat box: it grows with its words up to `maxRows` lines or the `room()`
+ * px there is for it, Enter submits `form`, Shift+Enter starts a new line, and the history keys are left to `onHistory(key)` (true when it
  * took the key) only where historyKey allows them. Setting field.value or field.placeholder from code
  * fits it again; an empty box is as tall as its placeholder.
  * Returns { fit } (fits the height now).
  */
-export function bindChatInput(field, { form = field?.form || null, onHistory = null, maxRows = MAX_ROWS, win = globalThis } = {}) {
+export function bindChatInput(field, { form = field?.form || null, onHistory = null, maxRows = MAX_ROWS, room = null, win = globalThis } = {}) {
   if (!field?.addEventListener) return { fit() {} };
   let fitting = false;
   let rows = 1;
@@ -215,13 +217,14 @@ export function bindChatInput(field, { form = field?.form || null, onHistory = n
       const extra = bb ? m.pad + m.border : 0;
       field.style.height = 'auto';
       const sh = Math.max(field.scrollHeight || 0, placeholderHeight());
-      const fitted = fitHeight({ scrollHeight: sh, lineHeight: m.lineHeight, extra, border, maxRows });
+      const most = rowsThatFit({ room: Number(room?.()) || 0, lineHeight: m.lineHeight, extra: m.pad + m.border, maxRows });
+      const fitted = fitHeight({ scrollHeight: sh, lineHeight: m.lineHeight, extra, border, maxRows: most });
       const scroll = fitted.scroll;
       const height = Math.max(fitted.height, m.minHeight);
       field.style.height = `${height}px`;
       field.style.overflowY = scroll ? 'auto' : 'hidden';
       rows = Math.max(1, Math.round((sh - m.pad) / Math.max(1, m.lineHeight)));
-      field.dataset.chatRows = String(Math.min(rows, maxRows));
+      field.dataset.chatRows = String(Math.min(rows, most));
     } finally {
       fitting = false;
     }
@@ -296,13 +299,13 @@ export function bindChatInput(field, { form = field?.form || null, onHistory = n
   // The game's font arriving changes where the words wrap.
   win.document?.fonts?.addEventListener?.('loadingdone', () => fit());
 
+  field.setAttribute?.('enterkeyhint', 'send');
   field.addEventListener('input', () => {
-    const v = field.value;
-    const one = oneLine(v);
-    if (one !== v) {
-      const at = field.selectionStart ?? one.length;
-      field.value = one;
-      const pos = Math.min(one.length, at);
+    // A paste past the last line a message has: shown as it will go. (Typing stops at that line, below.)
+    if (lineCount(field.value) > CHAT_MAX_LINES) {
+      const after = field.value.length - (field.selectionStart ?? field.value.length);
+      field.value = chatLines(field.value);
+      const pos = Math.max(0, field.value.length - after);
       field.setSelectionRange?.(pos, pos);
     }
     fit();
@@ -323,8 +326,9 @@ export function bindChatInput(field, { form = field?.form || null, onHistory = n
     swallowing = false;
     if (!e.repeat) pressedHere.add(keyOf(e));
     if (e.key === 'Enter') {
-      // No new lines: Enter sends, Shift+Enter (and the rest) adds nothing.
       if (e.isComposing || e.keyCode === 229) return;
+      // Shift+Enter is the browser's own new line (its undo keeps working), while the message has room for one.
+      if (e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && roomForLine(field.value)) return;
       e.preventDefault();
       if (sendKey(e) && form) {
         if (typeof form.requestSubmit === 'function') form.requestSubmit();
@@ -379,4 +383,54 @@ export function bindChatInput(field, { form = field?.form || null, onHistory = n
   }
   fit();
   return { fit };
+}
+
+/** PURE: whether a message may start another line: it has words, and not its last line yet. */
+export function roomForLine(text) {
+  const n = lineCount(text);
+  return n > 0 && n < CHAT_MAX_LINES;
+}
+
+/** A phone's or a tablet's keyboard, which has no Shift+Enter (the site's community.js TOUCH_KEYS). */
+const TOUCH_KEYS = '(hover: none) and (pointer: coarse)';
+
+const NEW_LINE_ICON = 'M19 6v5a3 3 0 0 1-3 3H6m4-4-4 4 4 4';
+
+/**
+ * I899: Enter sends on a touch keyboard as everywhere, so its new line is a button before Send, there while
+ * the message has words and room for a line. The keyboard stays up. Null where there is a real keyboard.
+ */
+export function newLineButton(field, { before = null, win = globalThis } = {}) {
+  let touch = false;
+  try { touch = Boolean(win.matchMedia?.(TOUCH_KEYS).matches); } catch { /* no media queries */ }
+  const doc = field?.ownerDocument;
+  if (!touch || !before?.parentNode || !doc?.createElementNS) return null;
+  const btn = doc.createElement('button');
+  btn.type = 'button';
+  btn.className = 'chat-new-line';
+  btn.setAttribute('aria-label', 'New line');
+  btn.title = 'New line';
+  const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', NEW_LINE_ICON);
+  svg.append(path);
+  btn.append(svg);
+  // Pressing it never takes the keyboard from the box.
+  btn.addEventListener('pointerdown', (e) => e.preventDefault());
+  btn.addEventListener('mousedown', (e) => e.preventDefault());
+  btn.addEventListener('click', () => {
+    if (!roomForLine(field.value)) return;
+    field.focus({ preventScroll: true });
+    field.setRangeText('\n', field.selectionStart ?? field.value.length, field.selectionEnd ?? field.value.length, 'end');
+    field.dispatchEvent(new win.Event('input', { bubbles: true }));
+  });
+  const sync = () => { btn.hidden = !roomForLine(field.value); };
+  field.addEventListener('input', sync);
+  field.form?.addEventListener('submit', () => win.setTimeout(sync, 0));
+  field.addEventListener('focus', sync);
+  sync();
+  before.parentNode.insertBefore(btn, before);
+  return btn;
 }

@@ -356,7 +356,7 @@ const STYLE = `
 .mp-log { list-style: none; margin: 0 0 0.3rem; padding: var(--sp-3) var(--sp-4); max-height: 9.5rem; overflow-y: auto; pointer-events: auto; border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--surface-card) 95%, transparent); box-shadow: var(--shadow-2); color: var(--text); font: var(--fs-sm)/var(--lh-normal) var(--font-system); }
 .mp-log[hidden] { display: none; }
-.mp-log li { margin: var(--sp-1) 0; overflow-wrap: anywhere; }
+.mp-log li { margin: var(--sp-1) 0; overflow-wrap: anywhere; white-space: pre-line; }
 .mp-log li b { color: var(--c-violet-50); }
 .mp-log li.is-note { color: var(--text-muted); font-style: italic; }
 .mp-log .mp-emotes { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-top: var(--sp-3); }

@@ -43,6 +43,7 @@ export default {
         ],
       },
       list: [
+        '`Shift Enter` starts a new line, up to eight, for a poem or a list. On a phone or tablet, press the arrow beside **Send**.',
         '`Up` and `Down` in the box bring back things you said before.',
         'Three small dots over a player mean they are typing.',
         '**Away** dozes your character off, so people know you have stepped out. Walk to wake up.',

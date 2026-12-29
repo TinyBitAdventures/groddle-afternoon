@@ -1,14 +1,14 @@
 /**
  * The chat box that wraps (js/ui/chat-input.js, Austin 2026-11-04): a text area that grows from one
- * line to five and then scrolls, Enter sends, no new lines (the server makes every chat line one line:
- * hub.go cleanChat), Up and Down walk the history from the first or last line. Both skins' boxes.
+ * line to eight and then scrolls, Enter sends, Shift+Enter starts a new line (I899; its own rules are in
+ * tests/chat-lines-i899.test.js), Up and Down walk the history from the first or last line. Both skins' boxes.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHAT_BUBBLE_CHARS, CHAT_MAX_CHARS, MAX_ROWS, bindChatInput, chatBubbleText, fitHeight, heldAtFocus, historyKey, keyWatch, oneLine, sendKey, strayRepeat } from '../public/js/ui/chat-input.js?v=ba3f1496';
+import { CHAT_BUBBLE_CHARS, CHAT_MAX_CHARS, MAX_ROWS, bindChatInput, chatBubbleText, fitHeight, heldAtFocus, historyKey, keyWatch, sendKey, strayRepeat } from '../public/js/ui/chat-input.js?v=ba3f1496';
 import { FakeEl } from './social-fake-dom.js';
 import { MAX_CHAT } from '../public/js/realtime-client.js?v=9f1c3b66';
 import { SERVER_DIR, SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
@@ -17,23 +17,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
 describe('the chat box: rules', () => {
-  it('a message is one line: line breaks become one space', () => {
-    assert.equal(oneLine('hello\nthere'), 'hello there');
-    assert.equal(oneLine('a \r\n\r\n  b'), 'a b');
-    assert.equal(oneLine('a b c'), 'a b c');
-    assert.equal(oneLine('no breaks  here'), 'no breaks  here');
-    assert.equal(oneLine(null), '');
-  });
-
-  it('grows from one line to five, then scrolls', () => {
-    assert.equal(MAX_ROWS, 5);
+  it('grows from one line to eight, then scrolls', () => {
+    assert.equal(MAX_ROWS, 8);
     // The Modern box: 18 px lines, 14 px of padding and 2 of border (border-box).
     const box = (sh) => fitHeight({ scrollHeight: sh, lineHeight: 18, extra: 16, border: 2 });
     assert.deepEqual(box(32), { height: 34, scroll: false }, 'one line is the old 34 px box');
     assert.deepEqual(box(0), { height: 34, scroll: false }, 'never shorter than one line');
     assert.deepEqual(box(50), { height: 52, scroll: false });
-    assert.deepEqual(box(18 * 5 + 14), { height: 106, scroll: false }, 'five lines');
-    assert.deepEqual(box(18 * 9 + 14), { height: 106, scroll: true }, 'more than five scroll');
+    assert.deepEqual(box(18 * 8 + 14), { height: 160, scroll: false }, 'eight lines');
+    assert.deepEqual(box(18 * 9 + 14), { height: 160, scroll: true }, 'more than eight scroll');
   });
 
   it('Enter sends; Shift+Enter, modified Enter and an input method\'s Enter do not', () => {
@@ -70,7 +62,7 @@ describe('the chat box: wired', () => {
     return { f, form };
   }
 
-  it('Enter submits the form and adds no new line; Shift+Enter adds nothing', () => {
+  it('Enter submits the form and adds no new line; Shift+Enter in an empty box adds nothing', () => {
     const { f, form } = field();
     bindChatInput(f, { form, win: {} });
     const enter = f.dispatch('keydown', { key: 'Enter' });
@@ -82,15 +74,6 @@ describe('the chat box: wired', () => {
     const ime = f.dispatch('keydown', { key: 'Enter', isComposing: true });
     assert.equal(ime.defaultPrevented, false, 'an input method keeps its Enter');
     assert.equal(form.submits, 1);
-  });
-
-  it('a pasted line break becomes a space', () => {
-    const { f, form } = field();
-    bindChatInput(f, { form, win: {} });
-    f.value = 'one\ntwo\r\nthree';
-    f.selectionStart = f.value.length;
-    f.dispatch('input');
-    assert.equal(f.value, 'one two three');
   });
 
   it('Up and Down give the history only where historyKey allows', () => {
@@ -223,7 +206,7 @@ describe('the chat box: wired', () => {
     assert.equal(CHAT_MAX_CHARS, 1000);
     assert.equal(MAX_CHAT, CHAT_MAX_CHARS, 'what the client sends');
     const game = read('public/game.js');
-    assert.match(game, /const typed = String\(message \|\| ''\)\.trim\(\)\.slice\(0, CHAT_MAX_CHARS\);/, 'what a solo player says');
+    assert.match(game, /const typed = chatLines\(message\)\.slice\(0, CHAT_MAX_CHARS\);/, 'what a solo player says');
     assert.doesNotMatch(game, /slice\(0, 180\);\n  if \(!typed\)/);
   });
 
@@ -285,15 +268,13 @@ describe('the chat box: wired', () => {
     }
     const panes = read('public/js/classic/classic-panes.js');
     assert.match(panes, /el\(doc, 'textarea', \{ class: 'classic-lower-input', rows: '1', maxlength: String\(CHAT_MAX_CHARS\)/);
-    assert.match(panes, /bindChatInput\(lowerInput, \{ form: lowerForm, win \}\)/);
+    assert.match(panes, /bindChatInput\(lowerInput, \{ form: lowerForm, win, room: /);
     const drawer = read('public/js/ui/social-drawer.js');
-    assert.match(drawer, /bindChatInput\(input, \{\n\s+form,\n\s+onHistory\(key\) \{/);
+    assert.match(drawer, /bindChatInput\(input, \{\n\s+form,\n\s+room: .*\n\s+onHistory\(key\) \{/);
     const css = read('public/style.css');
     assert.match(css, /\.social-drawer #local-chat-input \{[^}]*resize: none;[^}]*\}/);
     assert.match(css, /\.social-drawer #local-chat-input \{[^}]*white-space: pre-wrap;[^}]*\}/);
     assert.match(css, /\.social-drawer #local-chat-form \{ display: flex; align-items: flex-end;/);
     assert.match(read('public/css/classic.css'), /:is\(#local-chat-input, \.classic-lower-input\) \{[^}]*resize: none;/);
-    // The server makes each line one line (groddle-afternoon-server hub.go cleanChat), so the box never sends a new line.
-    assert.match(read('public/js/ui/chat-input.js'), /cleanChat/);
   });
 });

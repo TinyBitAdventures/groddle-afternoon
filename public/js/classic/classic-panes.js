@@ -126,7 +126,7 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
   const lowerInput = el(doc, 'textarea', { class: 'classic-lower-input', rows: '1', maxlength: String(CHAT_MAX_CHARS), 'aria-label': 'Local chat', placeholder: 'Local chat', autocomplete: 'off', 'data-1p-ignore': '', 'data-lpignore': 'true', 'data-bwignore': '', 'data-form-type': 'other' });
   lowerForm.append(lowerInput);
   bindCommandList(lowerInput, { form: lowerForm, win });
-  bindChatInput(lowerInput, { form: lowerForm, win });
+  bindChatInput(lowerInput, { form: lowerForm, win, room: () => (lower.clientHeight || 0) * 0.5 });
   // Words said here go to Local through the drawer's own field and form (the game's submit handler).
   lowerForm.addEventListener('submit', (e) => {
     e.preventDefault();

@@ -252,7 +252,8 @@ export function createNotifier({
 
   /** Writes a line to the log (no notice). */
   function log(text, { kind = 'info', html = null, mine = false } = {}) {
-    const plain = plainText(text);
+    // I899: a chat line keeps its line breaks.
+    const plain = kind === 'chat' ? String(text ?? '').split('\n').map(plainText).filter(Boolean).join('\n') : plainText(text);
     if (!plain) return null;
     const entry = pushEntry({ id: ++seq, kind, text: plain, html, count: 1, at: clock(), ...(mine ? { mine: true } : {}) });
     changed('log');
