@@ -8,9 +8,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/operation-grow.js?v=389f2949';
-import * as scene from '../public/js/operation-grow-scene.js?v=e837fecf';
-import { LAYOUT } from '../public/js/quest-rooms/operation-grow-art.js';
+import * as mod from '../public/js/quest-rooms/operation-grow.js?v=855d325e';
+import * as scene from '../public/js/operation-grow-scene.js?v=1581f622';
+import { LAYOUT } from '../public/js/quest-rooms/operation-grow-art.js?v=5ff97f90';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');
@@ -159,6 +159,38 @@ describe('Operation: Grow is built of Tiny Speck\'s own pieces', () => {
     const roof = all.findIndex((d, i) => i > at('pillar_1') && d[2] > 1000 && d[2] < 1130 && d[1] > 1400 && d[1] < 1800);
     assert.ok(roof > at('pillar_1'), 'a roof piece in front of the trunk');
     assert.ok(all.findLastIndex((d) => d[0].startsWith('treetop_noflowers') && d[2] > 1300) < at('pillar_2'), 'roots behind the trunk');
+  });
+
+  it('the sky and its clouds are far layers of their own size, behind everything, covering their layer', () => {
+    const far = LAYOUT.layers.slice(0, 3);
+    assert.deepEqual(far.map((l) => l.decos.map((d) => d[0]).join()), ['mask_white', 'object_floor_fade', 'clouds9,clouds3']);
+    const [lw, lh] = far[0].size;
+    assert.ok(far.every((l) => l.size[0] === lw && l.size[1] === lh) && lw < mod.W && lh < mod.H);
+    // Past the sky only the far bottletrees, the hive and the far trees have a size: the picture stretched them across alone.
+    const FAR = new Set(['background_bottletree_silhouette', 'backhill3_blue', 'bg2_tree1', 'bg2_tree2']);
+    for (const l of LAYOUT.layers.slice(3).filter((q) => q.size)) {
+      assert.ok(l.decos.every((d) => FAR.has(d[0])) && l.size[1] === mod.H && l.size[0] < mod.W && l.size[0] > 2400, String(l.size));
+    }
+    for (const d of [far[0].decos[0], far[1].decos[0]]) {
+      assert.ok(d[1] - d[3] / 2 <= 0 && d[1] + d[3] / 2 >= lw, 'full width');
+      assert.ok(d[2] - d[4] <= 0 && d[2] >= lh, 'full height');
+    }
+  });
+
+  it('from the tunnel the upper cloud streak shows just above the far hills', () => {
+    // The player never leaves the tunnel, so the camera stays at its lowest, where street-render puts a far layer's foot on the
+    // room's (parallaxSlideToY): at 1280 x 800 only the band just above the far hills (the ridge's top near y 759) shows sky.
+    const [, lh] = LAYOUT.layers[0].size;
+    const streak = LAYOUT.layers[2].decos.find((d) => d[0] === 'clouds3');
+    const foot = mod.H - lh + streak[2];
+    assert.ok(foot > 725 && foot <= 759, `foot ${foot}`);
+    assert.ok(foot - streak[4] < 700, 'its body above the hills');
+  });
+
+  it('each stalk stands in its planting patch, as in the pictures', () => {
+    const patches = pieces(LAYOUT).filter((d) => d[0] === 'patch');
+    assert.equal(patches.length, scene.STALKS.length);
+    scene.STALKS.forEach((s) => assert.ok(patches.some((d) => Math.abs(d[1] - s.x) < 8 && d[2] > s.y && d[2] - d[4] < s.y), `patch under ${s.x}`));
   });
 
   it('names the pieces the room moves', () => {

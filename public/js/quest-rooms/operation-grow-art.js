@@ -1,13 +1,25 @@
 /**
  * Operation: Grow (template LIFI8QG9A093USI, quests/where_the_blue_grew.js): the bog fields over the root tunnel, lit, with the trunk and the dark shade the code moves.
  *
- * Measured from a players' whole-street picture (reference only) by tools/room-pieces: 144 of Tiny Speck's own CC0 pieces.
+ * Measured from a players' whole-street picture (reference only) by tools/room-pieces: 172 of Tiny Speck's own CC0 pieces.
+ * The layers with a size of their own are the far ones (the sky and its clouds, the far bottletrees and hive, the far trees): the picture drew them
+ * stretched to the room, and this undoes it.
  * Written by pack.mjs; the format is in js/measured-room.js.
  */
 export const LAYOUT = Object.freeze({
   size: [2600, 1500],
   sky: ['1F5059', 'B8D1FE'],
   layers: [
+    { size: [2200, 850], filters: {tintColor: 2052185, tintAmount: 100}, decos: [
+      ['mask_white', 1100, 850, 2200, 850, 0, 0, 'sky_0'],
+    ] },
+    { size: [2200, 850], filters: {tintColor: 12112382, tintAmount: 100}, decos: [
+      ['object_floor_fade', 1100, 1097.1, 2200, 1119.7, 0, 0, 'sky_1'],
+    ] },
+    { size: [2200, 850], filters: {tintColor: 5212838, tintAmount: 100}, decos: [
+      ['clouds9', 894, 187.3, 1104.2, 45.1, 0, 0, 'cloud_clouds9'],
+      ['clouds3', 1120.7, 104.6, 1161.8, 61.8, 0, 0, 'cloud_clouds3'],
+    ] },
     { filters: {brightness: 3.6, contrast: -1.4, saturation: -84.8}, decos: [
       ['ground_generic_3', 2099.8, 1434, 915.6, 315.4, -5, 1],
       ['grass_solid_5', 2566.7, 990.2, 124.8, 127.2, -3, 0],
@@ -74,19 +86,61 @@ export const LAYOUT = Object.freeze({
     { filters: {tintColor: 9953279, tintAmount: 100}, decos: [
       ['background_horizon_bottletrees_2', 1050.5, 840, 879, 119, 0, 0],
     ] },
+    { size: [2453, 1500], filters: {brightness: 24.5, contrast: -17.6, saturation: -14.2, tintColor: 5886207, tintAmount: 100}, decos: [
+      ['backhill3_blue', 1350.2, 814.1, 343.9, 245.6, 0, 0],
+    ] },
     { filters: {brightness: 23.6, contrast: -30.2, tintColor: 2864617, tintAmount: 100}, decos: [
       ['midground', 1443.5, 873.5, 2600, 115, 0, 1],
     ] },
+    { filters: {brightness: 16.8, contrast: -21.5, tintColor: 10407383, tintAmount: 100}, decos: [
+      ['midground', 1300, 950, 2600, 115, 0, 0],
+    ] },
+    { filters: {brightness: 31.2, contrast: -15.9, saturation: 5.2, tintColor: 5490943, tintAmount: 91.4}, decos: [
+      ['plants2', 1126.8, 792.4, 21, 24, -6, 0],
+      ['plants2', 1352.3, 828.7, 28, 32, -12, 0],
+      ['plants2', 1378, 828, 28, 32, 0, 0],
+      ['plants2', 1379, 807, 28, 32, 0, 0],
+      ['plants2', 1641, 815.8, 33.1, 37.8, -6, 0],
+      ['plants2', 1647, 846.8, 33.1, 37.8, -6, 0],
+      ['plants2', 936.3, 807.3, 33.1, 37.8, 24, 0],
+      ['plants2', 1457.3, 835.3, 33.1, 37.8, 24, 0],
+      ['plants2', 926.2, 836, 33.1, 37.8, 18, 0],
+      ['plants2', 1709.1, 783.7, 33.1, 37.8, -48, 1],
+      ['plants2', 1167.3, 844.7, 35, 40, -36, 1],
+      ['plants2', 1662.7, 803.7, 38.2, 43.6, 6, 0],
+    ] },
+    { filters: {brightness: 13, contrast: -13, saturation: 0.8, tintColor: 9757436, tintAmount: 82.2}, decos: [
+      ['plants2', 663.3, 811.2, 49, 56, -48, 0],
+      ['plants2', 1200.4, 883.3, 49, 56, -6, 0],
+      ['plants2', 1684.8, 886.1, 49, 56, 18, 0],
+      ['plants2', 1966.2, 849.1, 49, 56, -18, 0],
+      ['plants2', 1379.5, 889.1, 50.3, 57.5, 6, 0],
+      ['plants2', 1699.1, 845.4, 50.3, 57.5, 30, 0],
+      ['plants2', 676.4, 859.8, 50.3, 57.5, -18, 0],
+      ['plants2', 1193.4, 836.8, 50.3, 57.5, -18, 0],
+      ['plants2', 1947.4, 807.8, 50.3, 57.5, -18, 0],
+      ['plants2', 949.6, 869.8, 50.3, 57.5, 18, 0],
+      ['plants2', 1253.4, 863.7, 50.3, 57.5, -36, 1],
+      ['plants2', 707.7, 899.4, 59.2, 67.6, 24, 0],
+      ['plants2', 1449.5, 876.2, 61.1, 69.8, -36, 1],
+    ] },
     { filters: {brightness: 3.6, contrast: -1.4, saturation: -84.8}, decos: [
-      ['ground_generic_3_spotless', 998.5, 996.5, 1400, 150, 0, 0],
+      ['ground_generic_3_spotless', 998.5, 1053, 1400, 150, 0, 0],
       ['front_ground_set_3', 221.5, 1179, 309, 191, 0, 0],
       ['wavy_wall', 335, 1210, 308, 191, 0, 1],
     ] },
-    { filters: {brightness: 34.9, contrast: -14.6, saturation: -0.3, tintColor: 4505855, tintAmount: 87.8}, decos: [
-      ['background_bottletree_silhouette', 701.6, 799, 100.9, 129.8, 0, 0],
+    { filters: {brightness: 4.9, contrast: -0.4, saturation: -100}, decos: [
+      ['patch', 774, 1018, 128, 65, 0, 0],
+      ['patch', 1031, 1010, 128, 65, 0, 0],
+      ['patch', 1297, 1021, 128, 65, 0, 0],
+      ['patch', 1583, 1021, 128, 65, 0, 0],
     ] },
-    { filters: {brightness: -4.6, contrast: -30.7, saturation: -100}, decos: [
-      ['bg2_tree1', 562.5, 943.4, 389, 499.7, 0, 1],
+    { size: [2453, 1500], filters: {brightness: 34.9, contrast: -14.6, saturation: -0.3, tintColor: 4505855, tintAmount: 87.8}, decos: [
+      ['background_bottletree_silhouette', 661.9, 799, 95.2, 129.8, 0, 0],
+      ['background_bottletree_silhouette', 1393.8, 806.2, 87.5, 118.8, 0, 1],
+    ] },
+    { size: [2545, 1500], filters: {brightness: -4.6, contrast: -30.7, saturation: -100}, decos: [
+      ['bg2_tree1', 550.7, 943.4, 380.8, 499.7, 0, 1],
     ] },
     { filters: {brightness: -25.3, contrast: -26.7, saturation: -83.2}, decos: [
       ['background_wallpaper_test', -61.3, 1564.8, 1216.8, 547.8, 0, 1],
@@ -132,12 +186,11 @@ export const LAYOUT = Object.freeze({
     { filters: {brightness: -15.8, contrast: -10.7, saturation: -100}, decos: [
       ['background_wallpaper_dirt_01', 2893.4, 1560.4, 1218.2, 547.1, 0, 1],
     ] },
-    { filters: {brightness: 24.5, contrast: -17.6, saturation: -14.2, tintColor: 5886207, tintAmount: 100}, decos: [
-      ['background_bottletree_silhouette', 1742.3, 817.1, 151.9, 193.5, 0, 0],
-      ['backhill3_blue', 1431.2, 814.1, 364.5, 245.6, 0, 0],
+    { size: [2453, 1500], filters: {brightness: 24.5, contrast: -17.6, saturation: -14.2, tintColor: 5886207, tintAmount: 100}, decos: [
+      ['background_bottletree_silhouette', 1643.7, 817.1, 143.3, 193.5, 0, 0],
     ] },
-    { filters: {brightness: -4.6, contrast: -30.7, saturation: -100}, decos: [
-      ['bg2_tree2', 1861.6, 935.8, 409.2, 504.8, 0, 0],
+    { size: [2545, 1500], filters: {brightness: -4.6, contrast: -30.7, saturation: -100}, decos: [
+      ['bg2_tree2', 1822.4, 935.8, 400.6, 504.8, 0, 0],
     ] },
     { filters: {brightness: 3.6, contrast: -1.4, saturation: -84.8}, decos: [
       ['grass_solid', 2020, 940, 62, 53, 0, 1],
@@ -145,19 +198,13 @@ export const LAYOUT = Object.freeze({
       ['ground_generic_3', 1460.5, 1069, 703, 114, 0, 0],
       ['ground_generic_3', 1490.5, 1073, 703, 114, 0, 0],
       ['ground_generic_3', 1512.5, 1075, 703, 114, 0, 0],
+      ['stone_moss_group_4', 1489.7, 930.1, 226.4, 100.7, 0, 0],
     ] },
     { filters: {brightness: 20.2, contrast: -10.4, saturation: -22, tintColor: 6475773, tintAmount: 67.5}, decos: [
       ['sprout', 1742, 960.3, 244.9, 254.4, 19.7, 0],
-      ['stone_moss_group_4', 1489.7, 930.1, 226.4, 100.7, 0, 0],
     ] },
     { filters: {brightness: 3.6, contrast: -1.4, saturation: -84.8}, decos: [
       ['bottletree_burb_wndw_1', 2214, 930, 631.5, 370, -0.4, 0],
-    ] },
-    { filters: {tintColor: 5212838, tintAmount: 100}, decos: [
-      ['clouds9', 1056.5, 330.5, 1305, 79.5, 0, 0],
-      ['clouds3', 1324.5, 184.5, 1373, 109, 0, 0],
-    ] },
-    { filters: {brightness: 3.6, contrast: -1.4, saturation: -84.8}, decos: [
       ['treetop_noflowers_2', 2141.6, 654.1, 912.2, 443.8, 0, 0],
       ['ground_generic_1', 1740, 1025, 250, 111, 0, 1],
       ['front_ground_top', 1317, 1103, 310, 135, 0, 1],
@@ -232,9 +279,6 @@ export const LAYOUT = Object.freeze({
       ['ground_spots_dark_2', 88, 1405, 148, 31, 0, 1],
       ['front_ground_top', 1686.3, 1110.6, 253.7, 103.9, 0, 1],
     ] },
-    { filters: {brightness: 34.9, contrast: -14.6, saturation: -0.3, tintColor: 4505855, tintAmount: 87.8}, decos: [
-      ['background_bottletree_silhouette', 1477.4, 806.2, 92.7, 118.8, 0, 1],
-    ] },
     { filters: {brightness: 4.9, contrast: -0.4, saturation: -100}, decos: [
       ['plants2', 165.3, 1191.7, 38.5, 41.5, 52, 0],
       ['plants2', 146.8, 1224.5, 38.5, 38.5, 27, 0],
@@ -252,7 +296,7 @@ export const LAYOUT = Object.freeze({
       ['grass_solid_5', 1362, 1530.4, 184.8, 134.8, -5, 0],
       ['grass_solid_5_1', 2555.4, 1564, 178.7, 149.6, -3, 1],
     ] },
-    { front: true, filters: {}, decos: [
+    { front: true, filters: {brightness: 5}, decos: [
       ['sky_square_black', 1300, 815, 2600, 817, 0, 0, 'dark_0'],
       ['top_gradient_et1', 1300, 1754, 2600, 941, 0, 0, 'dark_1'],
     ] },

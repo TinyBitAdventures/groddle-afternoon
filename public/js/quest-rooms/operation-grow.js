@@ -21,7 +21,7 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { buildGrowView, showStalk } from '../operation-grow-scene.js?v=e837fecf';
+import { buildGrowView, showStalk } from '../operation-grow-scene.js?v=1581f622';
 
 export const W = 2600;
 export const H = 1500;
