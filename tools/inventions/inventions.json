@@ -19562,6 +19562,90 @@
    "status": "kept",
    "ruling": "Austin 2026-12-29: marked \"build\" on the idea sheet.",
    "rows": []
+  },
+  {
+   "id": "chat-line-breaks",
+   "title": "Line breaks in chat: Shift+Enter or a phone's New line button, up to eight lines, a box that grows with them, six lines in a speech bubble",
+   "kind": "behaviour",
+   "where": [
+    {
+     "file": "public/js/chat-lines.js",
+     "symbol": "chatLines firstLines CHAT_MAX_LINES"
+    }
+   ],
+   "why": "Idea I899. Glitch's chat box was one line (InputField.as).",
+   "noCompare": "A chat box of one line has nothing to compare.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-29: marked \"build\" on the idea sheet.",
+   "rows": []
+  },
+  {
+   "id": "restart-notice",
+   "title": "A 30 second count before the realtime server restarts for an update, and a line when it is back; no new trade, race or table game starts during it",
+   "kind": "feature",
+   "where": [
+    {
+     "file": "public/js/features/restart-notice-feature.js",
+     "symbol": "restartNoticeFeature"
+    }
+   ],
+   "why": "Idea I823. Glitch warned of a restart with a line in chat; the count at the top of the screen, its length and what waits are ours.",
+   "noCompare": "A notice of ours.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-29: marked \"build\" on the idea sheet.",
+   "rows": []
+  },
+  {
+   "id": "hall-vote-many",
+   "title": "Hall votes where members can pick more than one: a switch when the vote is started, shares of the members who voted",
+   "kind": "feature",
+   "where": [
+    {
+     "file": "public/js/hall-goals.js",
+     "symbol": "multi voters"
+    }
+   ],
+   "why": "Idea I886. Group Halls and their votes are ours.",
+   "noCompare": "Glitch had no hall votes.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-29: marked \"build\" on the idea sheet.",
+   "rows": []
+  },
+  {
+   "id": "butler-feat-marks",
+   "title": "During The Good Neighbor, a Given tick over a Butler you have left a package with, and a list of Butlers on the Feat's card",
+   "kind": "feature",
+   "where": [
+    {
+     "file": "public/js/butler-rounds.js",
+     "symbol": "butlerRoundRows"
+    },
+    {
+     "file": "public/js/butler-tick.js",
+     "symbol": "butlerTick"
+    }
+   ],
+   "why": "Idea I861. Glitch showed only your points for the Feat.",
+   "noCompare": "A mark of ours.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-29: marked \"build\" on the idea sheet.",
+   "rows": []
+  },
+  {
+   "id": "bog-quarter",
+   "title": "Mucid Memes Quarter: a street of seven homes in legged Bottletrees, off until it is opened",
+   "kind": "content",
+   "where": [
+    {
+     "file": "public/js/bog-quarters.js",
+     "symbol": "BOG_QUARTERS"
+    }
+   ],
+   "why": "Idea I875. Glitch had Bog apartments in one tower street and no quarter in the Firebog. Built from the Firebog's own art.",
+   "noCompare": "Glitch had no such street.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-29: marked \"build\" on the idea sheet.",
+   "rows": []
   }
  ]
 }

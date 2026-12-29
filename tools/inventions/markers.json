@@ -491,6 +491,9 @@
   "public/js/chat-delete.js": {
     "remake-own: * remake's own: Glitch's channels had no": "chat-moderation"
   },
+  "public/js/chat-lines.js": {
+    "ours: * Line breaks in chat (I899, Austin 2026-12-29; ours: Glitch's chat box was one line,": "chat-line-breaks"
+  },
   "public/js/chat-links.js": {
     "ours: The tips on links to items and places (ours: what a click does).": "chat-game-links-rules",
     "ours: home, and anything that is not a chat link of ours, the browser": "not-an-invention"
