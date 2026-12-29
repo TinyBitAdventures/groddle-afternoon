@@ -144,21 +144,21 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=0e5539bd';
+} from '../group-hall-social.js?v=938c2837';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=f57e69f7';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=cd4ff4f8';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=674800f5';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=f1eec282';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=63d10a3a';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=47dfb86b';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { platformsScreen } from '../street-model.js?v=4ded635c';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=ec21ee0b';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=20e78a9e';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=c869cf0f';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=a12e6ecc';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=1694b09d';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=caee8248';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=798062b6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=e475bde3';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=9f3f6220';
 import { isHomePlaceTsid } from '../homes.js?v=4c152b3c';
 import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=d411ad18';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=54591cab';

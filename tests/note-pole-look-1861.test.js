@@ -23,7 +23,7 @@ import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-st
 import { normalizeItem } from '../public/js/drops-mp.js?v=951b421c';
 import { normalizeGift } from '../public/js/gifts.js?v=7d63abfd';
 import { normalizeListing } from '../public/js/auctions.js?v=6e947a7f';
-import { shopStockMax } from '../public/js/group-hall-social.js?v=0e5539bd';
+import { shopStockMax } from '../public/js/group-hall-social.js?v=938c2837';
 import { vendorSellUnitPrice } from '../public/js/vendor.js?v=722dc6a9';
 
 const C = 'note_pole';

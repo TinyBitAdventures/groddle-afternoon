@@ -26,8 +26,8 @@ import { setMakingLarder } from '../making.js?v=3c09c9d5';
 import { homeRoomNo, placeName, readPlaceName } from '../home-rooms.js?v=f1178dbc';
 import { ROOM_KINDS } from '../home-kinds.js?v=42b72604';
 import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=6a18cab5';
-import { homesFeature } from './homes-feature.js?v=cd4ff4f8';
-import { takeStoredOnline } from './craftybot-feature.js?v=2b62371c';
+import { homesFeature } from './homes-feature.js?v=f1eec282';
+import { takeStoredOnline } from './craftybot-feature.js?v=ed3b2762';
 
 export const MAKING_LARDER_FEATURE_ID = 'making-larder';
 

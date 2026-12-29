@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { before, describe, it } from 'node:test';
 
-import { applyHallSide, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=c869cf0f';
-import { DOOR_KEEP_CLEAR, HALL_TEXT, decorForSite, flipHallFixture, hallFixtureDy, hallFixtureHalf, hallFixtureSpots, hallFixtureZ, hallRoomDecor, hallRoomDoors, moveHallFixture } from '../public/js/group-hall-social.js?v=0e5539bd';
-import { GUEST_MAX, GUEST_STAND, guestDay, hallBookSpot, normalizeGuestbook } from '../public/js/hall-guestbook.js?v=b8dad0e3';
+import { applyHallSide, hallDiff, hallSnapshot } from '../public/js/hall-arrange.js?v=1694b09d';
+import { DOOR_KEEP_CLEAR, HALL_TEXT, decorForSite, flipHallFixture, hallFixtureDy, hallFixtureHalf, hallFixtureSpots, hallFixtureZ, hallRoomDecor, hallRoomDoors, moveHallFixture } from '../public/js/group-hall-social.js?v=938c2837';
+import { GUEST_MAX, GUEST_STAND, guestDay, hallBookSpot, normalizeGuestbook } from '../public/js/hall-guestbook.js?v=9120dbf7';
 import { furnitureSize, interiorWidth } from '../public/js/home-decor.js?v=e87c5ac7';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 

@@ -1919,6 +1919,7 @@ function feedPackBaby(engine, babyClass, foodClass) {
 
 function groundBabyClass(target) {
   if (!target || target.classId !== 'dropped_item') return '';
+  if (target.state?.atticLocked) return '';
   const cls = String(target.state?.classTsid || '');
   if (!BABY_ANIMALS[cls]) return '';
   return Number(target.state?.count || 1) === 1 ? cls : '';

@@ -17,10 +17,10 @@ import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { HALL_GOALS_TEXT, hallMotionResultSummary, normalizeHallMotions, setHallGoals } from '../public/js/hall-goals.js?v=fd080aa0';
 import { createMinnAccount } from '../public/js/minn-account.js?v=913b5387';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=90f0e24d';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=44d2285e';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=f57e69f7';
+import { setHallDemo } from '../public/js/hall-demo.js?v=674800f5';
 import { closeNoteView } from '../public/js/note-view.js?v=8406cba4';
 
 function mysql() {

@@ -1167,6 +1167,8 @@ export function shopRefuses(cls) {
   if (NO_VENDOR_ITEMS.has(c)) return HALL_TEXT.shopNoSale;
   // #1920: what may never go to another player (js/tradeable.js) is not offered, as the site refuses it (HallSocial.php stock).
   if (tradeRefusal(c)) return HALL_TEXT.shopNoSale;
+  // Door Drink tracks charges in door-drink.bottleUses rather than economy.json points; keep out of shop boxes.
+  if (c === 'potion_chris') return HALL_TEXT.shopNoSale;
   return '';
 }
 
@@ -1204,7 +1206,7 @@ export function isShopBoxTool(cls) {
  */
 export function shopStockMax(cls, inv, toolState = null) {
   const n = Math.max(0, Math.floor(Number(inv?.[cls]) || 0));
-  if (n <= 0) return 0;
+  if (n <= 0 || cls === 'potion_chris') return 0;
   if (!TOOL_CONDITION_CATALOG[cls]) return n;
   if (keepsOnlyLook(cls)) return toolState ? Math.min(n, plainCopies(toolState, cls)) : n;
   if (!isShopBoxPotion(cls) && !isShopBoxTool(cls)) return 0;

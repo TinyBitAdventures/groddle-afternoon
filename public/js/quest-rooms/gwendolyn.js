@@ -441,6 +441,7 @@ let tipTimer = 0;
 let vogEl = null;
 
 function hudHost() {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return null;
   return document.getElementById('rook-woods-hud')?.parentElement || document.getElementById('game-root') || document.body;
 }
 
@@ -484,10 +485,14 @@ function stopLoopFlash() {
 function tip(ctx, text, ms = 1500) {
   ctx.setData?.('gwenTip', text);
   if (typeof document === 'undefined') return;
+  const host = hudHost();
+  if (!host?.appendChild) return;
   if (!tipEl) {
-    tipEl = document.createElement('div');
+    const el = document.createElement('div');
+    if (!el?.style) return;
+    tipEl = el;
     tipEl.style.cssText = 'position:absolute;left:50%;top:31%;transform:translateX(-50%);z-index:78;pointer-events:none;font:900 clamp(1.1rem,2.6vw,1.6rem) Nunito,"Trebuchet MS",sans-serif;color:#fff;text-shadow:0 2px 0 #3a2420,0 0 12px rgba(0,0,0,.45);transition:opacity .3s;white-space:nowrap';
-    hudHost().appendChild(tipEl);
+    host.appendChild(tipEl);
   }
   tipEl.textContent = text;
   tipEl.hidden = false;

@@ -71,7 +71,7 @@ try {
         $save = json_encode(['kind' => 'groddle-multiplayer', 'format' => 1, 'entries' => ['playerState' => json_encode($state)]]);
         $db->execute("INSERT INTO {$saves} (user_id, data, version, updated_at) VALUES (?, ?, 1, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)", [$id, $save, $at]);
     };
-    $inv = ['class_axe' => 4, 'pick' => 1, 'hatchet' => 1, 'hoe' => 1, 'firefly_jar' => 1, 'emotional_bear' => 1, 'still' => 1, 'random_kindness' => 1, 'potion_rook_balm' => 2, 'apple' => 3];
+    $inv = ['class_axe' => 4, 'pick' => 1, 'hatchet' => 1, 'hoe' => 1, 'firefly_jar' => 1, 'emotional_bear' => 1, 'still' => 1, 'random_kindness' => 1, 'potion_chris' => 1, 'potion_rook_balm' => 2, 'potion_tree_poison' => 1, 'apple' => 3];
     $condition = [
         'class_axe' => ['copies' => [300, 40, 300, 0], 'remaining' => 300, 'broken' => false],
         'pick' => ['remaining' => 60, 'broken' => false], // an older save's one value
@@ -106,10 +106,19 @@ try {
     $box = static fn (int $uid): array => HallSocial::boxes($db, $gid, ADA)[$uid - 1];
     $price = static fn (int $uid, int $p, int $free = 0) => Ledger::atomically($db, static fn () => HallSocial::price($db, $gid, ADA, $uid, $p, $now, $free));
 
-    foreach (['worn' => ['pick', 1], 'jar' => ['firefly_jar', 1], 'bear' => ['emotional_bear', 1], 'still' => ['still', 1], 'kindness' => ['random_kindness', 1], 'tooMany' => ['class_axe', 3], 'emptiedBottle' => ['potion_rook_balm', 2]] as $k => [$c, $n]) {
+    foreach (['worn' => ['pick', 1], 'jar' => ['firefly_jar', 1], 'bear' => ['emotional_bear', 1], 'still' => ['still', 1], 'kindness' => ['random_kindness', 1], 'doorDrink' => ['potion_chris', 1], 'tooMany' => ['class_axe', 3], 'emptiedBottle' => ['potion_rook_balm', 2]] as $k => [$c, $n]) {
         $out['refused'][$k] = $stock(1, $c, $n);
     }
     $out['afterRefusals'] = $ledger->peek(ADA)['items'];
+    // Red-team 1a: a tool stored only in a home cabinet (0 in pack, 1 in ledger) cannot be stocked and laundered to full.
+    Ledger::atomically($db, static function () use ($db, $ledger, $now): void {
+        $l = $ledger->lock(ADA, $now);
+        \Groddle\Minn\LedgerBoxes::move($db, ADA, $l['currants'], ['fancy_pick' => 1] + $l['items'], $l['items'], $now);
+    });
+    $out['cabinetOnlyTool'] = $stock(4, 'fancy_pick', 1);
+    // Red-team 1b: a LedgerUse partial charge not yet flushed to MultiplayerSave blocks stocking as full.
+    $db->execute('INSERT INTO ' . $db->table(Ledger::CREDITED) . " (user_id, kind, ref, n, at) VALUES (?, 'uses', 'potion_tree_poison', 2, ?)", [ADA, $at]);
+    $out['ledgerUsePartial'] = $stock(4, 'potion_tree_poison', 1);
     // One worn hatchet in the pack and another in a cabinet at home, which the ledger counts and the pack does not.
     Ledger::atomically($db, static function () use ($db, $ledger, $now): void {
         $l = $ledger->lock(ADA, $now);

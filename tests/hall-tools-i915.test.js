@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { HALL_TEXT, shopBoxVerbs, shopToolCopies } from '../public/js/group-hall-social.js?v=0e5539bd';
+import { HALL_TEXT, shopBoxVerbs, shopRefuses, shopStockMax, shopToolCopies } from '../public/js/group-hall-social.js?v=938c2837';
 import { bindToolInventory, createToolConditionState, pickToolCopies, syncToolCopies, toolCopies } from '../public/js/tools.js?v=7a614886';
 
 function mysql() {
@@ -54,6 +54,12 @@ describe('I915 site: only an unused tool goes in, and it comes out as it went', 
       assert.equal(r.refused[k].text, ONLY_UNUSED, k);
     }
     assert.equal(r.refused.emptiedBottle.text, "Only full, unused potions can go in a hall's shop boxes.");
+    assert.equal(r.refused.doorDrink.status, 'refused');
+    assert.equal(r.refused.doorDrink.text, "Only full, unused potions can go in a hall's shop boxes.");
+    assert.equal(r.cabinetOnlyTool.status, 'refused', 'cabinet-only tool cannot launder into a full shop-box tool');
+    assert.equal(r.cabinetOnlyTool.text, ONLY_UNUSED);
+    assert.equal(r.ledgerUsePartial.status, 'refused', 'unflushed LedgerUse partial charge blocks shop-box refill');
+    assert.equal(r.ledgerUsePartial.text, "Only full, unused potions can go in a hall's shop boxes.");
     assert.equal(r.afterRefusals.class_axe, 4);
     assert.equal(r.afterRefusals.pick, 1);
   });
@@ -107,6 +113,8 @@ describe('I915 game: which copies go, and what a buyer is told', () => {
 
   it('only the unused copies, and never one kept', () => {
     const { inv, state } = pack();
+    assert.equal(shopStockMax('potion_chris', { potion_chris: 1 }, state), 0);
+    assert.notEqual(shopRefuses('potion_chris'), '');
     assert.deepEqual(shopToolCopies('class_axe', state), [0, 2]);
     assert.deepEqual(shopToolCopies('class_axe', state, (_c, { copy }) => (copy === 0 ? 'kept' : '')), [2]);
     assert.deepEqual(shopToolCopies('firefly_jar', state), []);

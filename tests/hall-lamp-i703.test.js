@@ -13,7 +13,7 @@ import { before, describe, it } from 'node:test';
 
 import { SITE_DIR } from '../tools/repos.mjs';
 import { HALL_FURNITURE_CLASSES, HALL_FURNITURE_KIT, HALL_LAMP } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { HALL_TEXT, hallRoomDecor, hallStore } from '../public/js/group-hall-social.js?v=0e5539bd';
+import { HALL_TEXT, hallRoomDecor, hallStore } from '../public/js/group-hall-social.js?v=938c2837';
 import { furnitureDef } from '../public/js/home-decor.js?v=e87c5ac7';
 import { runBoth, skip } from './fixtures/hall-both-rooms/run.mjs';
 

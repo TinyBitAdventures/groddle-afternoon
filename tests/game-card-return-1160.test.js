@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import * as sharedStreetModule from '../public/js/shared-street.js?v=6b2c4ba4';
 import * as instanceHolds from '../public/js/instance-holds.js?v=42271e32';
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=21fa64c3';
-import { streetRefused } from '../public/js/features/realtime-feature.js?v=cbd66154';
+import { streetRefused } from '../public/js/features/realtime-feature.js?v=b29f5614';
 import { loadStreetIndexObject, resolveIndexTsid, STREET_INDEX } from '../public/js/street-loader.js?v=d2ec8002';
 import { streetIdsData } from '../tools/build-realtime-street-ids.mjs';
 import { GREEDY_STREET_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';

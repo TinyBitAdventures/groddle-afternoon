@@ -1107,6 +1107,9 @@ function createSession(engine, client) {
       tell(String(msg.text || DROP_TEXT.gone));
       return;
     }
+    if (msg.use?.spent && msg.use.op) {
+      engine.query?.('ledgerReceipt', String(msg.use.op), engine);
+    }
     if (msg.grew) {
       const op = String(msg.op || '');
       if (op && engine.query?.('ledgerReceipt', op, engine) !== true) return;

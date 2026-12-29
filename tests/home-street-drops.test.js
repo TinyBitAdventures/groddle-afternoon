@@ -21,7 +21,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { homeStreetOwner, isPublicStreet, isSharedStreet, normalizeGroundStack, shareReason, stackAt } from '../public/js/drops-mp.js?v=951b421c';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=homedrops';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=179eca81';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=3896d6a5';
 import { sharedHomeStreet } from '../public/js/neighbours-mp.js?v=22b7f94e';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -244,7 +244,7 @@ describe('the server and the site', () => {
     const go = readFileSync(serverPath('drops.go'), 'utf8');
     assert.match(go, /func dropSiteStreet\(street string\) string \{\n\tif dropHomeOwner\(street\) > 0 \|\| dropHallClub\(street\) \{\n\t\treturn strings\.ReplaceAll\(street, "_", "-"\)/);
     assert.match(go, /if home := strings\.ReplaceAll\(street, "-", "_"\); home != street && \(dropHomeOwner\(home\) > 0 \|\| dropHallClub\(home\)\) \{\n\t\treturn home/);
-    assert.match(go, /func dropShared\(street string\) bool \{ return !followPrivate\(street\) \|\| dropHomeOwner\(street\) > 0 \|\| dropHallClub\(street\) \}/);
+    assert.match(go, /func dropShared\(street string\) bool \{\s*return !followPrivate\(street\) \|\| dropHomeOwner\(street\) > 0 \|\| dropHallClub\(street\)\s*\}/);
     assert.match(go, /dropHomeOwner\(s\.Street\) != s\.By/, 'the owner\'s own stacks stay on their home street');
   });
 

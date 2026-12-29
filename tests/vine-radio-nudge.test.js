@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RADIO_NUDGE_TEXT, RADIO_QUEST, RADIO_QUEST_ID, radioNudgeStep } from '../public/js/vine-radio.js?v=73986513';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=a2c5d25e';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=39aeb9d4';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
