@@ -35767,6 +35767,8 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
   mapYouSeg = youSeg && findCurrentStreet(currentStreetTsid, [youSeg]) ? youSeg : null;
   view.youAt = mapYouSeg ? mapYouSpot(mapYouSeg) : null;
   canvas.innerHTML = renderHubMapSvg(view);
+  // I870: the favorite streets' hearts go on with the cards (features/map-hearts-feature.js), beside this drawing's names and icons.
+  features.query('mapHearts', 'drawn', { view }, engine);
   // The street icons' tips on hover and keyboard focus (vendor, shrine, subway; MapHub.as).
   bindMapIconTips(canvas);
   // MAPLOAD: the painting fades in over the region's thumb when it arrives.
@@ -36466,6 +36468,9 @@ function openMapStreetMenu(canvas, event, street, { here = false } = {}) {
       reason: tp.ok ? '' : tp.error || '',
     },
   ];
+  // I870: the last line puts a heart on this street or takes it off (none on a street still being built or a community map's).
+  const heart = features.query('mapHearts', 'row', { tsid: street.tsid }, engine);
+  if (heart) rows.push(heart);
   // Live chat 12-01: on a street being built every row is greyed, and the menu's first row (Create Link for
   // Chat since 1bf226b2ca2) put "This location does not allow navigation" in the footer; focus Set as
   // Destination instead, whose line names the project board that builds it.
@@ -36509,6 +36514,10 @@ function openMapStreetMenu(canvas, event, street, { here = false } = {}) {
           pushActivity(line);
           openMap(street.hubId);
         }
+        return;
+      }
+      if (id === 'heart_on' || id === 'heart_off') {
+        features.query('mapHearts', 'toggle', { tsid: street.tsid }, engine);
         return;
       }
       if (id !== 'destination') return;

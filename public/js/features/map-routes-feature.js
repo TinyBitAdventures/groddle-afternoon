@@ -2773,6 +2773,10 @@ function buildRoutePlanner(engine) {
   }
   panel.appendChild(sSec);
 
+  // I870: the favorite streets (map-hearts-feature.js): one click shows the street on its region's map.
+  const hearts = engine.query?.('mapHearts', 'section', { onGo: () => { routePlannerOpen = false; } }, engine);
+  if (hearts) panel.appendChild(hearts);
+
   // Section 3: Import Route
   const iSec = document.createElement('div');
   iSec.className = 'map-rp-sec';

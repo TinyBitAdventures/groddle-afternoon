@@ -356,6 +356,8 @@ import { homeNamesFeature } from './home-names-feature.js?v=00000000'; FEATURES.
 import { homeAnimalsFeature } from './home-animals-feature.js?v=00000000'; FEATURES.push(homeAnimalsFeature);
 // I779 (ours): what was just sold to a vendor can be bought back (js/vendor-buyback.js).
 import { vendorBuybackFeature } from '../vendor-buyback.js?v=3930d537'; FEATURES.push(vendorBuybackFeature);
+// I870: up to ten favorite streets with a heart on the Map (js/map-hearts.js); after map-routes, whose stops and pin they keep off.
+import { mapHeartsFeature } from './map-hearts-feature.js?v=00000000'; FEATURES.push(mapHeartsFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=6d30fa60'; FEATURES.push(streetObjectsFeature);
 import { realtimeFeature } from './realtime-feature.js?v=9748561c'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=fe0c8ccb'; FEATURES.push(accountBackupFeature);

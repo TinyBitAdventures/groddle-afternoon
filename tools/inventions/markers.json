@@ -2389,6 +2389,10 @@
     "ours: // I352 (ours): the Dino door's own picture (the minimap's,": "map-dino-doors",
     "ours: // RIGHTCLICK: a street has a menu of ours (game.js openMapStreetMenu), never the": "right-click-menus"
   },
+  "public/js/map-hearts.js": {
+    "invented: * Favorite streets (I870, ours; inventions street-hearts): up to ten hearts a player puts": "street-hearts",
+    "ours: * Favorite streets (I870, ours; inventions street-hearts): up to ten hearts a": "street-hearts"
+  },
   "public/js/map-places.js": {
     "ours: a region map's short list of special places, ours (Glitch's map had no": "map-places"
   },

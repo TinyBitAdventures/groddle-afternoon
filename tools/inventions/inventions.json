@@ -812,6 +812,26 @@
    "rows": []
   },
   {
+   "id": "street-hearts",
+   "title": "Hearts for up to ten favorite streets: a line in a street's menu on the Map, a heart beside the street, a count a region on the World map and a list under Routes",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-hearts.js",
+     "symbol": "STREET_HEARTS_MAX, HEART_TEXT, toggleHeart, layoutStreetHearts, heartCountsSvg"
+    },
+    {
+     "file": "public/js/features/map-hearts-feature.js",
+     "symbol": "mapHeartsFeature"
+    }
+   ],
+   "why": "Idea I870. Glitch let you set one destination and a few teleport points, and had no favorite streets (InteractionMenuController.as 130-275: a street's menu has no such row). Private, kept with the character's save. A heart never covers a street name, icon, GO button, the You star or a sign.",
+   "ruling": "Austin 2026-12-29 (I870): build it, ten hearts",
+   "noCompare": "No original to show: Glitch had no favorite streets.",
+   "rows": []
+  },
+  {
    "id": "route-from-sealed-street",
    "title": "A destination set on a street no road leaves (Axis Denyde, Umbra, the colour-puzzle streets) is kept and routed once you leave",
    "kind": "behaviour",
