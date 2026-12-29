@@ -1019,6 +1019,10 @@ function createSession(engine) {
       addLog({ name: client.me?.name || boot.player?.name || 'You', text });
       addLog({ note: true, text: 'Only you heard that.' });
     },
+    /** A line of the game's own in Local chat. */
+    note(text) {
+      addLog({ note: true, text });
+    },
     /** game.js sayLocalChat, before a line shows anywhere: true when the cone of silence refuses it. */
     refuseLine() {
       if (!coned()) return false;
@@ -1086,6 +1090,12 @@ export const realtimeFeature = {
     if (!session || !engine.started) return;
     if (session.client.state === 'idle') session.start();
     session.tick(performance.now());
+  },
+
+  /** A line of the game's own in Local chat, such as the restart notice's (I823). */
+  realtimeNote(text) {
+    session?.note(String(text || ''));
+    return session ? true : null;
   },
 
   /** game.js sayLocalChat: the cone of silence holds this line back (G480). */
