@@ -167,7 +167,7 @@ export function tradeTable(gsjs = GSJS) {
     if (meta.tags.includes('no_trade')) untradeable[id] = 'no_trade';
     else tradeable[id] = { max: Math.max(1, Math.min(SLOT_MAX, meta.stackMax)), name: meta.label, plural: meta.namePlural };
   }
-  // Ours keep their wear or charges in a trade as Glitch's do (a used Bog Sac Powder came out full, #1990).
+  // Items the remake designed keep their wear or charges in a trade too (a used Bog Sac Powder came out full, #1990).
   for (const [id, row] of Object.entries(tradeable)) {
     const pts = Math.floor(Number(TOOL_CONDITION_CATALOG[id]?.capacity) || 0);
     if (pts > 0 && !row.pts) row.pts = pts;
