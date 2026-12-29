@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.129.0",
+      "date": "2026-12-29",
+      "lines": [
+        "Alakol Estates opens with 11 big houses to furnish, and there are 41 more Quarter lots and treehouses.",
+        "Make uses the display boxes at home, and a ladder leads to storage under the Treehouse deck.",
+        "Heart your favorite streets on the Map, name your homes on the Key Ring, and put line breaks in chat.",
+        "Keep this, in any item's menu, stops it being sold or dropped. When energy runs low, Eat is one press away.",
+        "A Greenhouse Wall, CrabPod Headphones to wear, a Vortex badge, and shorter waits to meditate."
+      ]
+    },
+    {
       "version": "v0.128.0",
       "date": "2026-12-28",
       "lines": [
@@ -209,17 +220,6 @@
         "The Testers' Lab opens for testers with over 25 points, featuring a 5-tier ladder of styles and keepsakes.",
         "Apartments get working light switches, ceiling lamps, Painting, and free swapping between owned styles.",
         "Claim a free Glitchmas Tree at the lit town tree or buy extras from the Toy Vendor, plus 20+ bug fixes."
-      ]
-    },
-    {
-      "version": "v0.109.0",
-      "date": "2026-12-14",
-      "lines": [
-        "Gregarious Towers opens for cleanup: help clear fourteen years of neglect from the apartments.",
-        "Expanded route cards let you switch between Shortest and Streets only when they differ.",
-        "Search earned badges on profiles, react to older chat and IM lines, and open IMs with /im.",
-        "Move bags and gift boxes forward or back on house floors, and set prices right after stocking a hall box.",
-        "Smoother play, cleaner clothing seams, Calendar in the menu, plus snow on roofs and Heli Kitty fixes."
       ]
     }
   ]

@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.129.0",
+      "date": "2026-12-29",
+      "lines": [
+        "Alakol Estates opens with 11 big houses to furnish, and there are 41 more Quarter lots and treehouses.",
+        "Make uses the display boxes at home, and a ladder leads to storage under the Treehouse deck.",
+        "Heart your favorite streets on the Map, name your homes on the Key Ring, and put line breaks in chat.",
+        "Keep this, in any item's menu, stops it being sold or dropped. When energy runs low, Eat is one press away.",
+        "A Greenhouse Wall, CrabPod Headphones to wear, a Vortex badge, and shorter waits to meditate."
+      ]
+    },
+    {
       "version": "v0.128.0",
       "date": "2026-12-28",
       "lines": [
