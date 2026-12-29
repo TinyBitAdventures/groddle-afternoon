@@ -11,7 +11,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
@@ -62,5 +63,18 @@ describe('the numbers page', { skip }, () => {
 
   it('no long dashes in its words', () => {
     assert.doesNotMatch(page('all'), /[–—]/);
+  });
+
+  it('reads the daily copy beside the game when it counts more days, and passes over a missing or broken one (Austin 2026-12-29)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'numbers-'));
+    const fresh = { ...data, to: '2099-01-01' };
+    writeFileSync(join(dir, 'fresh.json'), JSON.stringify(fresh));
+    writeFileSync(join(dir, 'stale.json'), JSON.stringify({ ...data, to: '2000-01-01' }));
+    writeFileSync(join(dir, 'broken.json'), '{"to": ');
+    const pick = (...files) => php(`echo NumbersPage::newest(${JSON.stringify([join(SITE_DIR, 'data/numbers.json'), ...files.map((f) => join(dir, f))])})['to'];`);
+    assert.equal(pick('fresh.json'), '2099-01-01');
+    assert.equal(pick('stale.json'), data.to);
+    assert.equal(pick('broken.json', 'missing.json'), data.to);
+    assert.match(readFileSync(join(SITE_DIR, 'src/NumbersPage.php'), 'utf8'), /newest\(\[\$theme \. '\/data\/numbers\.json', dirname\(StaticRoot::fromSite\(\$this->minn\)->dir\) \. '\/numbers\.json'\]\)/);
   });
 });
