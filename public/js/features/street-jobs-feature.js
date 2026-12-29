@@ -64,11 +64,11 @@ import { floorRun } from '../street-spirits.js?v=868f66ba';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { signArmWidth } from '../street-render.js?v=e0ad104a';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { getSkillCatalog } from '../content-catalogs.js?v=11094ba6';
+import { getSkillCatalog } from '../content-catalogs.js?v=403371d4';
 import { listRecipesProducing } from '../making.js?v=e937d571';
-import { GIANTS } from '../shrines.js?v=1859e32c';
+import { GIANTS } from '../shrines.js?v=43bd3f56';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=d4e0e8ff';
+import { teleportationFeature } from './teleportation-feature.js?v=467734ac';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -133,12 +133,12 @@ import {
 import { gateTerms } from '../subway.js?v=a5efa28d';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=d453ed20';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=a935e40d';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { doorKeysHeld } from '../doors.js?v=c68aff30';
 import { openWorld } from '../open-roads.js?v=47e24943';
 import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=7a936cb6';
-import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=11094ba6';
+import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=403371d4';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import {
   HALL_CLAIM_TEXT,
@@ -207,7 +207,7 @@ import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=f0ef2589';
 import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=0bee8d4e';
-import { readWireId } from '../home-street-mp.js?v=39f951a8';
+import { readWireId } from '../home-street-mp.js?v=7b2ed8c5';
 import { readTowerFloorWire, towerFloorClass, towerFloorProject } from '../home-tower.js?v=05a12416';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
@@ -5217,7 +5217,7 @@ export const streetJobsFeature = {
       const gid = Number(state.jobs?.[lot.jobId]?.hall?.group?.id) || 0;
       const mine = engine.query?.('myGroupIds', engine);
       const outsider = Boolean(gid && Array.isArray(mine) && !mine.some((g) => Number(g) === gid));
-      const library = hallFeatures() && !outsider && hallLibraryState(lot.jobId) === 'built' ? enterLibraryVerb(lot.owner) : null;
+      const library = hallFeatures() && (!outsider || minutes > 0) && hallLibraryState(lot.jobId) === 'built' ? enterLibraryVerb(lot.owner) : null;
       const rawExtra = hallFeatures() ? engine.query?.('hallSignpostAnnexes', lot.jobId, engine) : null;
       const extraVerbs = (Array.isArray(rawExtra) ? rawExtra : [])
         .filter((a) => a && a.built !== false && a.id && a.label && (!outsider || (minutes > 0 && a.membersOnly === false)))
@@ -5234,7 +5234,7 @@ export const streetJobsFeature = {
         return [
           { ...verb, tooltip: `${verb.tooltip}. ${openNote}` },
           ...(backyard ? [{ ...backyard, tooltip: `${backyard.tooltip}. ${openNote}` }] : []),
-          ...(library ? [library] : []),
+          ...(library ? [{ ...library, tooltip: `${library.tooltip}. ${openNote}` }] : []),
           ...extraVerbs,
         ];
       }

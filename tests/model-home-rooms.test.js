@@ -15,7 +15,7 @@ import { classUpgrades } from '../public/js/furniture-upgrades.js?v=5a0ec4c0';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=efc6c979';
 import { TROPHY_DECOR } from '../public/js/home-trophies.js?v=32b2753f';
 import { OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=6520b224';
-import { createGarden, plotGivenBack } from '../public/js/garden.js?v=78856ba5';
+import { createGarden, plotGivenBack } from '../public/js/garden.js?v=7eec2b69';
 
 const root = join(import.meta.dirname, '..');
 const SEED = 'seed_potato';

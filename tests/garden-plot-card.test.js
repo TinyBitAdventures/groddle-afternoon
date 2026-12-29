@@ -15,9 +15,9 @@ import {
   plotCardLabel,
   plotCardPlace,
   plotGrowthFraction,
-} from '../public/js/garden-plot-card.js?v=ae8fbe70';
-import { GARDEN_WATER_MS, createGarden, plotClickAction, plotStageMs } from '../public/js/garden.js?v=78856ba5';
-import { getVerbsFor } from '../public/content.js?v=527cefdd';
+} from '../public/js/garden-plot-card.js?v=15cfad46';
+import { GARDEN_WATER_MS, createGarden, plotClickAction, plotStageMs } from '../public/js/garden.js?v=7eec2b69';
+import { getVerbsFor } from '../public/content.js?v=091c6732';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const NOW = 10_000_000;
@@ -52,8 +52,8 @@ describe('#793 the plot card says what a click does (GardenPlotDetails.as show 1
       // The card names the click's action (js/garden.js plotClickAction, the same order).
       assert.equal(plotClickAction(plot, tools, { garden: g, now: NOW }).action, action === 'none' ? null : action);
     }
-    assert.equal(PLOT_CARD_TEXT.fertilize.title, 'Fertilize this plot');
-    assert.equal(PLOT_CARD_TEXT.fertilize.tip, 'Speed up the growing');
+    assert.equal(PLOT_CARD_TEXT.fertilize.title, 'Fertilize this plot (1 Guano)');
+    assert.equal(PLOT_CARD_TEXT.fertilize.tip, 'Uses 1 Guano to speed up the growing');
   });
 
   it('a missing tool or seed turns the tip red with the client\'s line', () => {

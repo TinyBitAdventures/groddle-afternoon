@@ -20,7 +20,7 @@ import {
   plotClickAction,
   sowPlot,
   wetPlot,
-} from '../public/js/garden.js?v=78856ba5';
+} from '../public/js/garden.js?v=7eec2b69';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -129,6 +129,7 @@ describe('G1305: game.js runs a plot\'s best action on a click, a tap, Enter and
     assert.match(fn, /menuVerbsFor\(target\)\.find\(\(v\) => v\?\.id === pick\.action\)/);
     assert.match(fn, /if \(!verb\) return openVerbMenu\(target\);/);
     assert.match(fn, /if \(verb\.enabled === false\) return fail\(verb\.reason \|\| pick\.line\);/);
+    assert.match(fn, /if \(pick\.action === 'fertilize'\) return openVerbMenu\(target\);/);
     assert.match(fn, /if \(pick\.action !== 'plant'\) return requestVerb\(target, verb\);/);
     assert.match(fn, /openVerbPickLevel\(target, \{ \.\.\.verb, picker: 'plant' \}, null\)/, 'the seed menu even for one kind of seed');
     assert.match(fn, /playSound\('CLICK_FAILURE'/);

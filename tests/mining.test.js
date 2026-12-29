@@ -42,7 +42,7 @@ import {
   ensureMakingItems,
   TOOL_CATALOG,
 } from '../public/js/making.js?v=e937d571';
-import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=6dc1e562';
+import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=ffeff14c';
 import { bindToolInventory, createToolConditionState, getToolCondition, toolCopies } from '../public/js/tools.js?v=c4367706';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

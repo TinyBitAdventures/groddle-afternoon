@@ -5,7 +5,7 @@
  * may read, sign and remove (groddle-afternoon-site src/GuestbookPages.php). Styles: .hgb-* in style.css, classic.css.
  */
 
-import { openBookReport } from '../book-view.js?v=15186a3d';
+import { openBookReport } from '../book-view.js?v=b08d372f';
 import { hallCabinetFeetY } from '../group-hall-social.js?v=47999e6a';
 import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, normalizeGuestbook } from '../hall-guestbook.js?v=f0232fb6';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';

@@ -37,7 +37,7 @@ describe('camera mode', () => {
   });
 
   it('the Eyeballery note no longer says the camera is missing', async () => {
-    const { SKILL_REMAKE_NOTES } = await import('../public/js/skill-tree.js?v=cb32c95a');
+    const { SKILL_REMAKE_NOTES } = await import('../public/js/skill-tree.js?v=eb19f5a8');
     assert.equal(SKILL_REMAKE_NOTES.Eyeballery.status, 'live');
   });
 });

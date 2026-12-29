@@ -18,7 +18,7 @@
 
 import { GUEST_STAND, GUEST_TEXT as T } from '../hall-guestbook.js?v=f0232fb6';
 import { TOWER_BOOK_TEXT, towerBookSpot } from '../tower-guestbook.js?v=71bcd1d2';
-import { closeGuestbook, drawGuestbookStand, guestbookVerb, openGuestbook } from '../ui/guestbook-window.js?v=d1ceead4';
+import { closeGuestbook, drawGuestbookStand, guestbookVerb, openGuestbook } from '../ui/guestbook-window.js?v=7efb2c51';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const TOWER_GUESTBOOK_FEATURE_ID = 'tower-guestbook';

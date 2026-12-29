@@ -11,7 +11,7 @@ import { createHomeDecorState, normalizeHomeDecorState } from '../public/js/home
 import { homeLivePrints } from '../public/js/home-live.js?v=ec152a75';
 import { TOWER_GEO } from '../public/js/home-tower.js?v=05a12416';
 import { TOWER_BOOK_RANGE, cleanTowerBook, moveTowerBook, setTowerBook, towerBookSpot } from '../public/js/tower-guestbook.js?v=71bcd1d2';
-import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=de53e37d';
+import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=40e667ef';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const HALF = GUEST_STAND.w / 2;

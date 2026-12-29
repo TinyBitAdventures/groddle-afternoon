@@ -23,12 +23,12 @@ import { GARDEN_SPEEDUP,
   tickGarden,
   gardenActionProfile,
   gardenTalkbackKey,
-} from '../public/js/garden.js?v=78856ba5';
-import { getVerbsFor, runVerb } from '../public/content.js?v=527cefdd';
+} from '../public/js/garden.js?v=7eec2b69';
+import { getVerbsFor, runVerb } from '../public/content.js?v=091c6732';
 import { actionDurationFor, actionLabelFor } from '../public/js/action-timing.js?v=77df0ddd';
-import { gardenPlotEvents } from '../public/js/quest-offers.js?v=b1164f30';
-import { applyTendAct, normalizeTendActs, plotsSnapshot, tendAct, tendedText } from '../public/js/neighbours-mp.js?v=de5b105f';
-import { guanoOver, plotHit } from '../public/js/features/garden-guano-feature.js?v=878db6fc';
+import { gardenPlotEvents } from '../public/js/quest-offers.js?v=6dc07ed5';
+import { applyTendAct, normalizeTendActs, plotsSnapshot, tendAct, tendedText } from '../public/js/neighbours-mp.js?v=f26882e8';
+import { guanoOver, plotHit } from '../public/js/features/garden-guano-feature.js?v=9019c12f';
 import { HAS_PHP, PHP } from './php.js';
 
 const NOW = 1_000_000_000;
@@ -59,7 +59,7 @@ describe('G403 the plot takes Guano', () => {
     const inv = { guano: 2 };
     const r = fertilizePlot(garden, '1-1', inv, { now: NOW + 1000 });
     assert.equal(r.ok, true);
-    assert.deepEqual(r.msgs, ['You fertilized a plot.']);
+    assert.deepEqual(r.msgs, ['You fertilized a plot with 1 Guano.']);
     assert.equal(inv.guano, 1);
     assert.equal(plot.state, 'shoots');
     assert.equal(plot.stageStartedAt, NOW + 1000);

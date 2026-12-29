@@ -118,7 +118,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=2c09f704';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=72edcf38';
 import { registerDropTarget } from '../drop-targets.js?v=ce058a0e';
-import { showWorldDropTip } from './world-drop-feature.js?v=2f40bbf7';
+import { showWorldDropTip } from './world-drop-feature.js?v=0e7b6a9d';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=b27fa961';
 import { createCombobox } from '../combobox.js?v=80c338a7';
 import {
@@ -255,7 +255,7 @@ import {
   trayFilters,
 } from '../ui/home-builder.js?v=51e69495';
 import { RECIPE_CATALOG } from '../making.js?v=e937d571';
-import { plotGivenBack } from '../garden.js?v=78856ba5';
+import { plotGivenBack } from '../garden.js?v=7eec2b69';
 import {
   BALCONY_BED,
   BALCONY_TEXT,
@@ -398,19 +398,19 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=4544b4ef';
 import { fadeInNewNear } from '../poof-fade.js?v=47bae4be';
-import { projectApi } from './street-jobs-feature.js?v=a2c9d326';
+import { projectApi } from './street-jobs-feature.js?v=81a5e10c';
 import { TOWER_BOOK_TEXT, moveTowerBook, setTowerBook, towerBookClampX } from '../tower-guestbook.js?v=71bcd1d2';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=05a12416';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=ccee86c9';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=98b0f50c';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=cbf21836';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=607fff4f';
 import { renderHomeLocation } from '../home-shot-render.js?v=bafafffe';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=599e55c7';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=c77e5876';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=f8702614';
-import { patchesFeature, plotStill } from './patches-feature.js?v=de212bc9';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=b6f49ebe';
+import { patchesFeature, plotStill } from './patches-feature.js?v=c3f08ef9';
 import { BAND_Z, depthZ } from '../item-bands.js?v=ef8603a4';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=e9614ef0';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -455,7 +455,7 @@ import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a1b0f089';
 import { oneArmSignpost } from '../street-render.js?v=e0ad104a';
 import { ROCK_CATALOG } from '../mining.js?v=25057d27';
-import { itemBaseCost } from '../vendor.js?v=6dc1e562';
+import { itemBaseCost } from '../vendor.js?v=ffeff14c';
 import {
   HOUSE_SIGN,
   IMG_BUBBLE_MS,
@@ -477,7 +477,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=e8b441f3';
 import { nextBehind, pickFront, solidFrontFirst } from '../pick.js?v=c2025d1b';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=9e4bf130';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=1f1b7239';
-import { payDrop } from './drops-feature.js?v=6d7fefa0';
+import { payDrop } from './drops-feature.js?v=1f21f93f';
 import { rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, homeHeldCounts, isStorageClass, movesLoose, storagePickupLock } from '../home-storage.js?v=288c03d1';
@@ -517,7 +517,7 @@ import {
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
-import { DOOR_ACCESS_VERB, doorAccessVerb } from '../door-access.js?v=cf5b4ebd';
+import { DOOR_ACCESS_VERB, doorAccessVerb } from '../door-access.js?v=abab461b';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { farLayerTint, gradientColourAt, mixColour, starField } from '../sky-clock.js?v=1cff67cf';
@@ -525,9 +525,9 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=0f6dd961';
 import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=96228123';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=12ac3ed2';
-import { YARD_WALL_DX } from '../yard-wander.js?v=447bd4f8';
+import { YARD_WALL_DX } from '../yard-wander.js?v=c65c8a51';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=b9f4a45a';
-import { MAGIC_STICKS, REMOTE_MACHINES } from '../animal-husbandry.js?v=069b85b9';
+import { MAGIC_STICKS, REMOTE_MACHINES } from '../animal-husbandry.js?v=7b796cdb';
 import { CRAFTYBOT } from '../craftybot.js?v=b6c0ba8b';
 import { pickRanks } from '../copy-picks.js?v=f34307ae';
 import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=6dc6a0c8';
@@ -571,7 +571,7 @@ import {
 import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes, fixtureName } from '../apartment-fixtures.js?v=a7728a7d';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=a0807719';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=0d3aa9ee';
-import { readVisitScene } from '../neighbours-mp.js?v=de5b105f';
+import { readVisitScene } from '../neighbours-mp.js?v=f26882e8';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
 import { buybackDue, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=36d80857';
 import { copyIcon } from '../books.js?v=149b8268';

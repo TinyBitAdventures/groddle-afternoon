@@ -34,7 +34,7 @@ import {
   plotWaterFraction,
   plotWaterLeftMs,
   stageElapsedMs,
-} from './garden.js?v=78856ba5';
+} from './garden.js?v=7eec2b69';
 import { ITEM_CATALOG, countItem } from './inventory.js?v=f2b875a0';
 
 export { TAP_MS } from './world-name-tip.js?v=78a0ca81';
@@ -46,7 +46,7 @@ export const PLOT_CARD_TEXT = Object.freeze({
   depleted: Object.freeze({ title: 'Depleted plot', tip: 'Nothing gonna grow' }),
   plant: Object.freeze({ title: 'Plant some seeds', tip: 'Make things grow' }),
   water: Object.freeze({ title: 'Water this plot', tip: 'Nourish the soil', error: 'Get a Watering Can!' }),
-  fertilize: Object.freeze({ title: FERTILIZE_TEXT.tipOk, tip: 'Speed up the growing' }),
+  fertilize: Object.freeze({ title: FERTILIZE_TEXT.tipOk, tip: 'Uses 1 Guano to speed up the growing' }),
   none: Object.freeze({ title: 'All good', tip: 'Nothing to do' }),
 });
 

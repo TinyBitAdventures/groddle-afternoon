@@ -13,6 +13,7 @@ import {
   itemBaseCost,
   BABY_ANIMALS,
   babyFoodOptions,
+  compareFeedFood,
   batterflyFeedMax,
   feedPiggyStack,
   piggyFeedMax,
@@ -21,7 +22,7 @@ import {
   INCUBATION,
   isFoodItem,
   itemLabel,
-} from './animal-husbandry.js?v=069b85b9';
+} from './animal-husbandry.js?v=7b796cdb';
 import { ensurePiggyMood, piggyMoodLabel } from './animal-mood.js?v=c8cc8797';
 
 export const ANIMAL_CLASS_IDS = Object.freeze([
@@ -95,20 +96,12 @@ export function createAnimalState(classId, seed = {}) {
 const ANY_FOOD_CLASSES = new Set(['npc_piggy', 'npc_batterfly', 'piggy_feeder']);
 
 /**
- * #806: the client sorted a target-item verb's choices by label, case-insensitively
- * (InteractionMenuController.as 1119 sortArrayOfItems 729-731, Array.sortOn CASEINSENSITIVE), so the
- * list reads alphabetically and Feed what? focuses its first name. Ties keep the class id order.
+ * #2027 (Austin Option A): order animal Feed What? menus with raw crops / cheap foods first
+ * (ascending baseCost, then alphabetical label) so players do not accidentally feed expensive
+ * cooked meals like Abbasid Ribs.
  */
-function byLabel(a, b) {
-  const x = String(a.label || '').toLowerCase();
-  const y = String(b.label || '').toLowerCase();
-  if (x !== y) return x < y ? -1 : 1;
-  return a.classTsid < b.classTsid ? -1 : a.classTsid > b.classTsid ? 1 : 0;
-}
-
-/** Pack foods this animal will accept, by name as the client listed them (byLabel). */
 export function listAnimalFeedOptions(classId, inv = {}) {
-  if (BABY_ANIMALS[classId]) return babyFoodOptions(classId, inv).slice().sort(byLabel);
+  if (BABY_ANIMALS[classId]) return babyFoodOptions(classId, inv);
   const catalog = FEED_CATALOG[classId] || {};
   const known = Object.entries(catalog)
     .filter(([classTsid]) => (inv[classTsid] || 0) > 0)
@@ -118,12 +111,12 @@ export function listAnimalFeedOptions(classId, inv = {}) {
       nutrition: meta.nutrition,
       have: inv[classTsid] || 0,
     }));
-  if (!ANY_FOOD_CLASSES.has(classId)) return known.sort(byLabel);
+  if (!ANY_FOOD_CLASSES.has(classId)) return known.sort(compareFeedFood);
   // The source feeds any food (include/food.js is_food): every food in the pack.
   const extra = Object.keys(inv || {})
     .filter((classTsid) => !catalog[classTsid] && (inv[classTsid] || 0) > 0 && isFoodItem(classTsid))
     .map((classTsid) => ({ classTsid, label: itemLabel(classTsid), nutrition: 0, have: inv[classTsid] || 0 }));
-  return [...known, ...extra].sort(byLabel);
+  return [...known, ...extra].sort(compareFeedFood);
 }
 
 /**

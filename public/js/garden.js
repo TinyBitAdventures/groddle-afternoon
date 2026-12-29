@@ -1874,12 +1874,12 @@ export const GARDEN_FERTILIZE_PERC = 0.8;
 /** croppery_fertilize / herbalism_fertilize: a 2 second action (catalog_skill_packages.js). */
 export const GARDEN_FERTILIZE_MS = 2000;
 
-/** include/garden.js 648, 664, 675; GardenPlotView.as 154-165 (the tip while a Guano is dragged). */
+/** include/garden.js 648, 664, 675; GardenPlotView.as 154-165 (the tip while a Guano is dragged). #2036: name 1 Guano clearly. */
 export const FERTILIZE_TEXT = Object.freeze({
-  done: 'You fertilized a plot.',
+  done: 'You fertilized a plot with 1 Guano.',
   noGuano: "Oops. You don't have any guano!",
   nothing: 'Oops. There is nothing there to fertilize.',
-  tipOk: 'Fertilize this plot',
+  tipOk: 'Fertilize this plot (1 Guano)',
   tipFull: "This plot doesn't need more fertilizer",
   tipDry: 'You need to water it first!',
   tipMore: 'You need to water it more first!',

@@ -39,15 +39,15 @@ import { addItem, countItem, createInventory, removeItem } from '../public/js/in
 import { copyFromLedger, spendCopyCharge } from '../public/js/copy-charges.js?v=abbc6611';
 import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=d0461f2e';
 import { useBottle, bottleUsesLeft } from '../public/js/tree-poison.js?v=207d504c';
-import { usePotion as useGardenPotion, potionUsesLeft as gardenUsesLeft } from '../public/js/master-garden.js?v=fd2cac20';
-import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=3d38decd';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=024a4b56';
-import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=8a5955e2';
-import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=3e85a08f';
-import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=24b24ca3';
+import { usePotion as useGardenPotion, potionUsesLeft as gardenUsesLeft } from '../public/js/master-garden.js?v=721e69bb';
+import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=d529e5e2';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=2fe74376';
+import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=52e4a02b';
+import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=80a95869';
+import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=d654f98b';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=806bc61e';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=25e2e192';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=c6a7acc8';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=a8df92d9';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=5b6f130e';
 
 const root = join(import.meta.dirname, '..');
 

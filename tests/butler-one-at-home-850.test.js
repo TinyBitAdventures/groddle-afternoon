@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 
 import { BUTLER, takeVisitorDelivery } from '../public/js/butler.js?v=c3a1013e';
-import { butlerFeature } from '../public/js/features/butler-feature.js?v=4cfdeabd';
+import { butlerFeature } from '../public/js/features/butler-feature.js?v=be3c62b4';
 import { Display, fakePixi } from './fake-scene.js';
 
 const HOME = 'RH_HOME_EXT';

@@ -105,7 +105,7 @@
       "assets/content/achievements.json": "2369cde5",
       "assets/content/ambient-music.json": "abcaca57",
       "assets/content/buffs.json": "def7badc",
-      "assets/content/craftybot-specs.json": "7a0ad60d",
+      "assets/content/craftybot-specs.json": "1b1c2582",
       "assets/content/deco-catalog.json": "521e0ab2",
       "assets/content/finder.json": "ab70775a",
       "assets/content/loading-images.json": "8a51af06",

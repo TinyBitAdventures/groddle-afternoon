@@ -25,7 +25,7 @@ import { BOOK_CLASS, BOOK_TEXT, bindBook, bookLock, editBookPage, lockMarkText, 
 import { NOTE_TEXT } from '../public/js/street-furniture.js?v=dd98b77c';
 import { bindToolInventory, copyTags, createToolConditionState, getToolCondition, setCopyTag } from '../public/js/tools.js?v=c4367706';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { hallBooksFeature as feature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=dc56600a';
+import { hallBooksFeature as feature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=5f1b9d31';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

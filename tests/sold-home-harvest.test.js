@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
 import { runDbFixture, skipDb } from './fixtures/mail-inbox/run.mjs';
-import { plotGivenBack } from '../public/js/garden.js?v=78856ba5';
-import { TENDED_KEEP } from '../public/js/neighbours-mp.js?v=de5b105f';
+import { plotGivenBack } from '../public/js/garden.js?v=7eec2b69';
+import { TENDED_KEEP } from '../public/js/neighbours-mp.js?v=f26882e8';
 
 describe('a crop picked by a key holder and a home sold', { skip: skipDb }, () => {
   let r;

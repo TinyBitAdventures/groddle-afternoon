@@ -28,7 +28,7 @@ import { GREEDY_STREET_ID } from '../public/js/greedy-street-spirit.js?v=b0ce243
 import { SUMMERS_DAY_BONUS_ID } from '../public/js/summers-day.js?v=232a6188';
 import { ROOK_MUSEUM_STREET_ID } from '../public/js/rook-museum.js?v=cc091e1c';
 import { FOUR_LETTER_ROOM_ID } from '../public/js/four-letter-quest.js?v=9540cc6f';
-import { LEGALIZE_BACK_ALLEY_TSID } from '../public/js/legalize-it.js?v=d7c54de6';
+import { LEGALIZE_BACK_ALLEY_TSID } from '../public/js/legalize-it.js?v=478abc2d';
 import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=a7dd4bba';
 
 const root = join(import.meta.dirname, '..');

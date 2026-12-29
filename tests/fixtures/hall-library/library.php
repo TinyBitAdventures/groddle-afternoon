@@ -213,7 +213,7 @@ try {
     $out['named'] = $library(DI);
     $out['namedCy'] = $library(CY);
 
-    // == The Card Catalog's reading (?catalog=1, every page's words): a member's only, the hall open to everyone or not ==
+    // == Open House read-only Library access (Austin 2026-12-28 Option A): visitors may browse/read while open, never shelve/take/rename; once closed, blocked again ==
     $catalog = static function (int $who) use ($answer, $as): array {
         $r = new Request(Method::Get, '/groddle/v1/hall-library/692', ['catalog' => '1'], [], [], '', true, 'groddle.test');
         return $answer(static fn (): Response => $as($who, $r)->library($r, '692'));
@@ -222,7 +222,14 @@ try {
     $out['catalogMember'] = $catalog(DI);
     $out['catalogCy'] = $catalog(CY);
     $out['readCy'] = $read(CY, sprintf('aaa%013x', 1));
+    $out['shelveCyOpen'] = $shelve(CY, $book('hb-0000000000000f10', 'Visitor book', 1));
+    $out['takeCyOpen'] = $take(CY, sprintf('aaa%013x', 1));
+    $out['nameCyOpen'] = $bay(CY, 1, 'Visitor Bay');
+    // Close Open House and remove DI from the group: both visitor and ex-member are blocked again.
+    $db->execute('UPDATE ' . $db->table(HallSocial::TABLE) . ' SET open_until = NULL WHERE group_id = ?', [$gid]);
     $db->execute('DELETE FROM ' . $db->table(Groups::MEMBERS) . ' WHERE group_id = ? AND user_id = ?', [$gid, DI]);
+    $out['catalogCyClosed'] = $catalog(CY);
+    $out['readCyClosed'] = $read(CY, sprintf('aaa%013x', 1));
     $out['catalogLeft'] = $catalog(DI);
 } finally {
     $root->query("DROP DATABASE IF EXISTS `{$name}`");

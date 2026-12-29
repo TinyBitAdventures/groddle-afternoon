@@ -11,8 +11,8 @@ import {
   feedAnimal,
   resetAnimalDay,
   animalStatusLabel,
-} from '../public/js/animals.js?v=d998b0e1';
-import { getVerbsFor, runVerb } from '../public/content.js?v=527cefdd';
+} from '../public/js/animals.js?v=ef40e409';
+import { getVerbsFor, runVerb } from '../public/content.js?v=091c6732';
 import { actionDurationFor, actionLabelFor, ACTION_DURATION_MS } from '../public/js/action-timing.js?v=77df0ddd';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -23,7 +23,7 @@ describe('Animal Kinship daily care', () => {
     const inv = { apple: 2, cherry: 0, grain: 3, plank: 4 };
     assert.deepEqual(
       listAnimalFeedOptions('npc_piggy', inv).map((row) => row.classTsid),
-      ['apple', 'grain']
+      ['grain', 'apple']
     );
     const fed = feedAnimal('npc_piggy', state, inv, 'apple');
     assert.equal(fed.ok, true);

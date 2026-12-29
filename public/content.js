@@ -40,7 +40,7 @@ import {
   GARDEN_FERTILIZE_MS,
   fertilizeCheck,
   fertilizePlot,
-} from './js/garden.js?v=78856ba5';
+} from './js/garden.js?v=7eec2b69';
 import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=c4367706';
 import { miningGemHint } from './js/gem-hints.js?v=01a8d317';
 import {
@@ -62,7 +62,7 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=d998b0e1';
+} from './js/animals.js?v=ef40e409';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
@@ -87,7 +87,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=069b85b9';
+} from './js/animal-husbandry.js?v=7b796cdb';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';
@@ -938,12 +938,13 @@ export function getVerbsFor(target, ctx) {
       });
     }
     // GardenView.as onPlotClick 521-528, GardenPlotDetails.as 170-175: with Guano, a watered plot offers it.
+    // #2036 (Austin Option A): make the 1 Guano cost explicit in the plot menu.
     if (countItem(inv, GARDEN_FERTILIZER) > 0 && fertilizeCheck(plot).ok) {
-      add('fertilize', 'fertilize', {
+      add('fertilize', 'Fertilize (uses 1 Guano)', {
         sort: 20,
         energy: 0,
         durationMs: GARDEN_FERTILIZE_MS,
-        tooltip: 'Speed up the growing',
+        tooltip: 'Uses 1 Guano to speed up the growing',
       });
     }
     if ((st === 'seeds' || st === 'shoots') && plot?.wet) {

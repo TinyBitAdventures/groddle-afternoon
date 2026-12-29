@@ -69,12 +69,12 @@ import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=1bb4ad44';
 import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=42b72604';
 import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=f1178dbc';
-import { doorAccessVerb } from '../door-access.js?v=cf5b4ebd';
+import { doorAccessVerb } from '../door-access.js?v=abab461b';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=5d9c4365';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=389e2c38';
 import { dressDeco, dressHouse } from '../home-front.js?v=d0729773';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=796e3042';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=3d8a588b';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=e0ad104a';
 import { homeStreetLayout } from '../home-cultivation.js?v=5c5a9d3a';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -151,13 +151,12 @@ import {
   ABODE_DEED_EVENTS,
   ABODE_DEED_TIERS,
   REAL_ESTATE_DEED_1,
-  REAL_ESTATE_DEED_1_DEF,
   REAL_ESTATE_DEED_2,
-  REAL_ESTATE_DEED_2_DEF,
-} from '../abode-deed-quests.js?v=7de118f0';
-import { acceptOffer } from '../quest-offers.js?v=b1164f30';
-import { parseQuestConversation } from '../quests.js?v=e2ee7d25';
-import { towerApi } from './home-tower-feature.js?v=98b0f50c';
+  abodeDeedOfferFor,
+} from '../abode-deed-quests.js?v=0d391900';
+import { acceptOffer, declineOffer } from '../quest-offers.js?v=6dc07ed5';
+import { parseQuestConversation } from '../quests.js?v=fee96d73';
+import { towerApi } from './home-tower-feature.js?v=cbf21836';
 import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=0d3aa9ee';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=84e7b944';
 import { homeSaleDialog } from '../home-sale.js?v=6ba4fbf3';
@@ -2322,19 +2321,14 @@ let deedOfferAt = 0;
 let deedOfferOpen = false;
 
 function maybeOfferAbodeDeed(engine, qs, heldList, now) {
+  if (deedOfferOpen && !engine.questDialogueOpen?.()) deedOfferOpen = false;
   if (deedOfferOpen || typeof engine.offerQuestDialogue !== 'function') return;
   if (engine.param?.('questoffer') === 'off') return;
   if (engine.homeContext?.()?.owned !== true || !engine.homeContext?.()?.inHome) return;
   if (engine.questOffersHeld?.() || engine.questDialogueOpen?.() || engine.query?.('homeEditMode')) return;
   if (deedOfferAt && now < deedOfferAt) return;
-  const done = Array.isArray(qs.completed) ? qs.completed : [];
-  const active = qs.active || {};
-  let def = null;
-  if (!active[REAL_ESTATE_DEED_1] && !done.includes(REAL_ESTATE_DEED_1) && heldList.length >= 1) {
-    def = REAL_ESTATE_DEED_1_DEF;
-  } else if (done.includes(REAL_ESTATE_DEED_1) && !active[REAL_ESTATE_DEED_2] && !done.includes(REAL_ESTATE_DEED_2)) {
-    def = REAL_ESTATE_DEED_2_DEF;
-  }
+  const level = Math.max(0, Number(engine.pc?.level) || 0);
+  const def = abodeDeedOfferFor(qs, { level, heldCount: heldList.length });
   if (!def) return;
   deedOfferOpen = true;
   let answered = false;
@@ -2350,7 +2344,11 @@ function maybeOfferAbodeDeed(engine, qs, heldList, now) {
         engine.save?.();
       }
     } else {
-      deedOfferAt = Date.now() + 10 * 60_000;
+      // #2040 (Austin Option A): persist "Maybe later" in qs.offers.declined so Magic Rock
+      // does not re-nag every 10 minutes or on reload (still reachable from the Quest Log).
+      declineOffer(qs, def.classTsid, Date.now());
+      engine.updateHud?.();
+      engine.save?.();
     }
   };
   engine.offerQuestDialogue({

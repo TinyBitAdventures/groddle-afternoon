@@ -50,7 +50,11 @@ import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=75c6525f';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
-import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=ba2d9a15';
+import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, stackSurfaceAt, pieceScale } from '../home-decor.js?v=ba2d9a15';
+import { DROP_REACH } from '../drops-mp.js?v=b4ad10a7';
+import { registerDropTarget } from '../drop-targets.js?v=ce058a0e';
+import { draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=b27fa961';
+import { showWorldDropTip, worldPoint } from './world-drop-feature.js?v=0e7b6a9d';
 import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=5a0ec4c0';
 import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=0c62ffae';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
@@ -139,7 +143,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=7b3ab226';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=796e3042';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=3d8a588b';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=e45c897c';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
@@ -876,13 +880,32 @@ async function enterLibrary(engine, job) {
   } finally {
     entering = false;
   }
-  if (a?.member !== true || !a?.library) {
+  const openUntil = Number(a?.open?.until) || 0;
+  const may = mayEnterHall({ member: a?.member === true, openUntil });
+  if (!may || !a?.library) {
     say(engine, LIBRARY_TEXT.members(a?.group?.name || owner.name));
     last = `library:${job}:refused`;
     publish(engine);
     return false;
   }
-  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: libraryRoomDecor(a.library.decor), raw: rawDecor(a.library.decor), rev: Number(a.library.rev) || 0, member: true, decorate: a?.decorate === true, arrange: a?.arrange === true || a?.decorate === true, role: a?.role || null, other: hallOtherRoom(a, true), cabinet: null, from: 'annex', lib: true, front: null };
+  const isMember = a?.member === true;
+  room = {
+    job,
+    group: owner.id,
+    name: String(a?.group?.name || owner.name),
+    decor: libraryRoomDecor(a.library.decor),
+    raw: rawDecor(a.library.decor),
+    rev: Number(a.library.rev) || 0,
+    member: isMember,
+    decorate: isMember && a?.decorate === true,
+    arrange: isMember && (a?.arrange === true || a?.decorate === true),
+    role: isMember ? (a?.role || null) : null,
+    other: isMember ? hallOtherRoom(a, true) : null,
+    cabinet: null,
+    from: 'annex',
+    lib: true,
+    front: null,
+  };
   engine.playSound?.('DOOR_OPEN');
   showRoom(engine, { x: null, quiet: false });
   last = `library:${job}:in`;
@@ -1001,6 +1024,7 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   }
   cancelHallDrag();
   clearHallHover();
+  clearHallPlaceMarker();
   room.norm = normalizeHomeDecorState(room.decor);
   const hall = HALL_STREET_JOBS[room.job];
   const built = hallRoomScene(engine, room.decor);
@@ -1056,7 +1080,140 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   const fx = hallFixtureSpots(room.decor, built.width);
   if (hallReturnTo && hallReturnTo.job === room.job) hallReturnTo.entered = true;
   engine.setData?.('hallFixtures', `vault:${fx.vault},cabinet:${fx.cabinet}`);
+  wireHallPlaceTarget(engine);
+  // #2037: re-seat shared tabletop stacks onto placed table holders after scene population / decor updates.
+  engine.redrawDroppedStacks?.();
   renderBar(engine);
+}
+
+/**
+ * #2037 (Austin Option A): find the placed piece in a Group Hall Room whose resting surface holds a
+ * stack at (x, y) (used by game.js spawnDroppedItemStack to seat shared tabletop stacks above tables).
+ */
+export function hallStackHostAt(decor, x, y) {
+  const placed = Array.isArray(decor?.placed) ? decor.placed : [];
+  const px = Number(x);
+  const py = Number(y);
+  if (!placed.length || !Number.isFinite(px) || !Number.isFinite(py)) return null;
+  let best = null;
+  let bestDiff = Infinity;
+  let bestZ = -Infinity;
+  for (const row of placed) {
+    if (!row || row.id == null) continue;
+    for (const line of restLines(row)) {
+      if (px < line.left - 4 || px > line.right + 4) continue;
+      const diff = Math.abs(py - line.top);
+      if (diff > 10) continue;
+      const z = Number(row.z) || 0;
+      if (diff < bestDiff - 1 || (Math.abs(diff - bestDiff) <= 1 && z >= bestZ)) {
+        best = row;
+        bestDiff = diff;
+        bestZ = z;
+      }
+    }
+  }
+  return best ? best.id : null;
+}
+
+let hallPlaceEngine = null;
+let hallPlaceDrag = null;
+let hallPlaceMarker = null;
+
+function clearHallPlaceMarker() {
+  if (hallPlaceMarker && !hallPlaceMarker.destroyed) hallPlaceMarker.destroy();
+  hallPlaceMarker = null;
+}
+
+function drawHallPlaceMarker(engine, hit, ok = true) {
+  clearHallPlaceMarker();
+  if (!hit || !engine?.PIXI || !engine?.entityLayer) return;
+  const g = new engine.PIXI.Graphics();
+  g.label = 'hall-place-marker';
+  g.zIndex = 95;
+  g.eventMode = 'none';
+  const color = ok ? 0xf3d46b : 0xe05a5a;
+  g.roundRect(hit.x - 22, hit.y - 4, 44, 7, 3).fill({ color, alpha: 0.85 });
+  engine.entityLayer.addChild(g);
+  hallPlaceMarker = g;
+}
+
+function hallPlaceActive(engine) {
+  return Boolean(room && !room.lib && !decorWin && room.norm && engine?.streetTsid === hallRoomTsid(room.job));
+}
+
+function wireHallPlaceTarget(engine) {
+  if (hallPlaceEngine === engine) return;
+  hallPlaceEngine = engine;
+  const canvas = () => (typeof document !== 'undefined' ? document.querySelector('#game-root > canvas') : null);
+  registerDropTarget({
+    id: 'hall-place',
+    order: 62,
+    scope: canvas,
+    start(d) {
+      const st = d.stack;
+      hallPlaceDrag = st.from === 'pack' && st.cls && !isFurniture(st.cls) && hallPlaceActive(engine)
+        ? {
+          cls: st.cls,
+          count: Math.max(1, Math.floor(Number(st.count) || 1)),
+          copy: Number.isInteger(st.copy) ? st.copy : null,
+          bag: st.bag || null,
+          ds: draggedStack(engine, st),
+          st: { ...st },
+        }
+        : null;
+    },
+    over(d, at) {
+      if (!hallPlaceDrag || !hallPlaceActive(engine)) return null;
+      const c = canvas();
+      const p = worldPoint(engine, c, at.x, at.y);
+      if (!p) return null;
+      const hit = stackSurfaceAt(room.norm, p.x, p.y);
+      if (hit?.on == null) {
+        clearHallPlaceMarker();
+        showWorldDropTip('');
+        return null;
+      }
+      let why = engine.packDropBlocked?.(hallPlaceDrag.cls, hallPlaceDrag.st) || '';
+      const px = Number(engine.player?.x);
+      const py = Number(engine.player?.y);
+      if (!why && Number.isFinite(px) && Number.isFinite(py) && Math.hypot(hit.x - px, hit.y - py) > DROP_REACH) {
+        why = 'Get closer to set it down here.';
+      }
+      drawHallPlaceMarker(engine, hit, !why);
+      showWorldDropTip(why || 'Set on table', Boolean(why), at.x, at.y);
+      return { ok: !why, hit };
+    },
+    leave() {
+      if (!hallPlaceDrag) return;
+      clearHallPlaceMarker();
+      showWorldDropTip('');
+    },
+    drop(d, at, res) {
+      const drag = hallPlaceDrag;
+      hallPlaceDrag = null;
+      clearHallPlaceMarker();
+      showWorldDropTip('');
+      if (!drag || res?.ok === false || !res?.hit || !hallPlaceActive(engine)) return;
+      const count = drag.ds ? draggedCount(engine, drag.ds) : drag.count;
+      const out = engine.dropPackStackAt?.(drag.cls, count, res.hit.x, res.hit.y, {
+        floor: true,
+        pointer: true,
+        ...(drag.bag ? { bag: drag.bag } : {}),
+        copy: drag.copy,
+        beforeRemove: (n) => takeDragged(engine, drag.ds, n),
+        beforeShare: (n) => markDragged(engine, drag.ds, n),
+      });
+      if (!out?.ok) {
+        if (out?.msg) engine.toast?.(out.msg);
+        engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
+      }
+    },
+    end() {
+      hallPlaceDrag = null;
+      clearHallPlaceMarker();
+      showWorldDropTip('');
+    },
+  });
 }
 
 /** #1595: the vault's sprite at its depth: its y forward of the back wall's line (hallVaultY), its drawing order. */
@@ -3492,6 +3649,7 @@ export const groupHallSocialFeature = {
   onStreetClear() {
     cancelHallDrag();
     clearHallHover();
+    clearHallPlaceMarker();
     clearHallLampTargets();
     clearMachineSignPlaque();
     machineRoomStreet = null;
@@ -3759,6 +3917,12 @@ export const groupHallSocialFeature = {
 
   myGroupIds(engine) {
     return demoPage(engine) ? hallDemoGroups().map((g) => g.id) : null;
+  },
+
+  /** #2037: resolve the placed table/furniture piece under a shared stack (x, y) in a Group Hall Room. */
+  roomStackHost(x, y, engine) {
+    if (!room || room.lib || !room.norm || engine?.streetTsid !== hallRoomTsid(room.job)) return null;
+    return hallStackHostAt(room.norm, x, y);
   },
 
   /** A reload in the hall's room starts at the hall's lot, as one on its street does (group-hall-street-feature). */

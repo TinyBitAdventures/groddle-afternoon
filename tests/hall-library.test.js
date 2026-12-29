@@ -62,9 +62,9 @@ import {
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=efc6c979';
 import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=ba2d9a15';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=dc56600a';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=6a5b07fe';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=d00d2240';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=5f1b9d31';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=614da11f';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=cc7a8a8f';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).
@@ -130,13 +130,24 @@ describe('the site keeps the Library\'s bays (HallLibrary.php, a throwaway datab
     assert.ok(r.bay3.asked.some((o) => /[?&]call=hall_note\b/.test(o.url) && o.body.kind === 'library' && o.body.job === '692'), JSON.stringify(r.bay3.asked));
   });
 
-  it('the Card Catalog\'s words go to members only: not to a visitor while the hall is open to everyone, nor to who left the group', () => {
+  it('during an Open House visitors can browse the Library & read shelved books (read-only), and are blocked again when closed', () => {
     const books = r.catalogMember.body.books;
     assert.equal(r.catalogMember.status, 200);
+    assert.equal(r.catalogMember.body.member, true);
     assert.equal(books.length, 121);
     for (const b of books) assert.deepEqual(b.pageTexts.map((p) => Object.keys(p).sort()), [['body', 'title']], 'a page\'s title and words, nothing else');
     assert.equal(r.full.body.books.some((b) => 'pageTexts' in b), false, 'only when the catalog asks');
-    for (const k of ['catalogCy', 'readCy', 'catalogLeft']) assert.deepEqual([r[k].status, r[k].code, r[k].body], [403, 'groddle_hall_not_member', undefined], k);
+    // Visitor during Open House: read-only catalog + reading works, log stays hidden, mutations stay 403.
+    assert.equal(r.catalogCy.status, 200);
+    assert.equal(r.catalogCy.body.member, false);
+    assert.equal(r.catalogCy.body.officer, false);
+    assert.deepEqual(r.catalogCy.body.log, []);
+    assert.equal(r.catalogCy.body.books.length, 121);
+    assert.equal(r.readCy.status, 200);
+    assert.equal(r.readCy.body.title, 'Old aaa 1');
+    for (const k of ['shelveCyOpen', 'takeCyOpen', 'nameCyOpen']) assert.deepEqual([r[k].status, r[k].code], [403, 'groddle_hall_not_member'], k);
+    // Once Open House closes, visitors and ex-members are blocked again.
+    for (const k of ['catalogCyClosed', 'readCyClosed', 'catalogLeft']) assert.deepEqual([r[k].status, r[k].code, r[k].body], [403, 'groddle_hall_not_member', undefined], k);
   });
 
   it('a Book taken out goes back into the bay it is shelved in', () => {

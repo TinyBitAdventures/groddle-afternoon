@@ -127,6 +127,38 @@ export const REAL_ESTATE_DEED_2_DEF = Object.freeze({
   offerNote: 'ours (I502): endgame prerequisite quest for Tier 2 Master Abode Deed (+2 abode slots, 75,000 currants)',
 });
 
+/**
+ * #2040 (Austin Option A): pure offer eligibility for the extra abode deed quests.
+ * Gate A Second Key at Level 25+ (holding at least 1 abode) and Master of Many Doors at Level 35+
+ * (after completing A Second Key), and never re-offer once declined (persisted in qs.offers.declined).
+ */
+export function abodeDeedOfferFor(qs, { level = 0, heldCount = 0 } = {}) {
+  const done = Array.isArray(qs?.completed) ? qs.completed : [];
+  const active = qs?.active || {};
+  const declined = qs?.offers?.declined || {};
+  const lvl = Math.max(0, Number(level) || 0);
+  const held = Math.max(0, Number(heldCount) || 0);
+  if (
+    lvl >= ABODE_DEED_TIERS[0].minLevel
+    && held >= 1
+    && !active[REAL_ESTATE_DEED_1]
+    && !done.includes(REAL_ESTATE_DEED_1)
+    && !declined[REAL_ESTATE_DEED_1]
+  ) {
+    return REAL_ESTATE_DEED_1_DEF;
+  }
+  if (
+    lvl >= ABODE_DEED_TIERS[1].minLevel
+    && done.includes(REAL_ESTATE_DEED_1)
+    && !active[REAL_ESTATE_DEED_2]
+    && !done.includes(REAL_ESTATE_DEED_2)
+    && !declined[REAL_ESTATE_DEED_2]
+  ) {
+    return REAL_ESTATE_DEED_2_DEF;
+  }
+  return null;
+}
+
 /** Merge both extra abode deed quests into the quest catalog (js/content-catalogs.js). */
 export function withAbodeDeedQuests(catalog) {
   if (!catalog || typeof catalog !== 'object') return catalog;

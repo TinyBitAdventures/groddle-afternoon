@@ -738,13 +738,30 @@ export const BABY_ANIMALS = Object.freeze({
   }),
 });
 
+/**
+ * #2027 (Austin Option A): order animal Feed What? menus with raw crops / cheap foods first
+ * (ascending baseCost, then alphabetical label, then classTsid) so expensive cooked meals
+ * like Abbasid Ribs never sit at the front of the list.
+ */
+export function compareFeedFood(a, b) {
+  const ca = itemBaseCost(a.classTsid);
+  const cb = itemBaseCost(b.classTsid);
+  const pa = ca > 0 ? ca : Number.MAX_SAFE_INTEGER;
+  const pb = cb > 0 ? cb : Number.MAX_SAFE_INTEGER;
+  if (pa !== pb) return pa - pb;
+  const la = String(a.label || '').toLowerCase();
+  const lb = String(b.label || '').toLowerCase();
+  if (la !== lb) return la < lb ? -1 : 1;
+  return a.classTsid < b.classTsid ? -1 : a.classTsid > b.classTsid ? 1 : 0;
+}
+
 export function babyFoodOptions(babyClass, inv = {}) {
   const baby = BABY_ANIMALS[babyClass];
   if (!baby) return [];
   return Object.keys(inv)
     .filter((id) => (inv[id] || 0) > 0 && baby.eats(id))
-    .sort()
-    .map((id) => ({ classTsid: id, label: itemLabel(id), have: inv[id] }));
+    .map((id) => ({ classTsid: id, label: itemLabel(id), have: inv[id] }))
+    .sort(compareFeedFood);
 }
 
 /**

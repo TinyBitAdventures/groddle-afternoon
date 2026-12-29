@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getVerbsFor, runVerb } from '../public/content.js?v=527cefdd';
-import { createAnimalState, listAnimalFeedOptions } from '../public/js/animals.js?v=d998b0e1';
+import { getVerbsFor, runVerb } from '../public/content.js?v=091c6732';
+import { createAnimalState, listAnimalFeedOptions } from '../public/js/animals.js?v=ef40e409';
 import { centerVerbMenu, fitPickGridCols, makePickTile, menuRowsCap, pickGridCols, pickGridStep, placeVerbMenu } from '../public/js/ui/verb-menu.js?v=7f8eb76a';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -46,8 +46,8 @@ describe('original-style target-item feed picker', () => {
   it('builds a stable eligible-item model and consumes only the chosen stack', () => {
     const inv = { apple: 2, grain: 4, corn: 1, meat: 9 };
     const options = listAnimalFeedOptions('npc_piggy', inv).map((food) => food.classTsid);
-    // #806: by name, as the client sorted a target-item verb's choices (InteractionMenuController.as 1119).
-    assert.deepEqual(options, ['apple', 'corn', 'grain', 'meat']);
+    // #2027 (Austin Option A): cheapest/raw foods first (grain:1, apple:5, corn:6, meat:10).
+    assert.deepEqual(options, ['grain', 'apple', 'corn', 'meat']);
     const target = { classId: 'npc_piggy', state: createAnimalState('npc_piggy') };
     const result = runVerb(target, 'feed:corn', { pc: player(), inv });
     assert.equal(result.ok, true);

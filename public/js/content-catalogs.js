@@ -31,7 +31,7 @@ import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=bfd9c025'
 // Tiny Speck's A Day's Work with the steps they never wrote (Austin 2026-12-24, Explainer dec-24-bugs-for-later call 6, A).
 import { withDaysWorkQuest } from './days-work-quest.js?v=81795a51';
 // Ours (I502, Austin Option A): hard-earned extra abode slot deed quests (real_estate_deed_1 & real_estate_deed_2).
-import { withAbodeDeedQuests } from './abode-deed-quests.js?v=7de118f0';
+import { withAbodeDeedQuests } from './abode-deed-quests.js?v=0d391900';
 
 const CACHE = {
   quests: null,

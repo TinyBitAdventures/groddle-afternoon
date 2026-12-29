@@ -178,6 +178,7 @@ export function fullPlaceName(street) {
   const home = homePlaceOf(street);
   if (home?.room === 'interior') return 'house';
   if (home?.room === 'tower') return 'Tower floor';
+  if (isHallClubStreet(street)) return 'hall room';
   return 'street';
 }
 
@@ -283,9 +284,14 @@ export function homeFloorOf(street) {
   return at ? { owner: at.owner, room: at.kind, floor: at.room } : null;
 }
 
-/** A street whose drops are everyone's: a public street, or a player's home street, house, Tower floor or room (drops.go dropShared). */
+/** #2037 (Austin Option A): a Group Hall Room (HALLCLUB_<job>, drops.go dropHallClub). */
+export function isHallClubStreet(street) {
+  return /^HALLCLUB_\d{1,12}$/.test(String(street || ''));
+}
+
+/** A street whose drops are everyone's: a public street, a player's home street/house/Tower/room, or a Group Hall Room (drops.go dropShared). */
 export function isSharedStreet(street) {
-  return isPublicStreet(street) || homeFloorOf(street) != null;
+  return isPublicStreet(street) || homeFloorOf(street) != null || isHallClubStreet(street);
 }
 
 /**

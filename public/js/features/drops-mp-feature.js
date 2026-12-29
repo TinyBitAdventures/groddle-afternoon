@@ -90,7 +90,7 @@ import { homeRoomNo, readRoomStreet, readRoomVisit } from '../home-rooms.js?v=f1
 import { stackUnits } from '../whole-stack.js?v=b89722ca';
 import { pileMaxOf } from '../world-items.js?v=d0461f2e';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=eb0ab354';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=b4ad10a7';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=c8f854aa';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -494,6 +494,8 @@ function createSession(engine, client) {
     const scene = String(engine.streetTsid || '');
     if (!s || !scene) return null;
     if (isPublicStreet(s)) return s === scene ? { street: s, key: s, ox: 0, ownHome: false } : null;
+    // #2037 (Austin Option A): Group Hall Rooms (HALLCLUB_<job>) share drops for members and Open House visitors.
+    if (isHallClubStreet(s)) return s === scene ? { street: s, key: String(engine.dropTsid || scene), ox: 0, ownHome: false } : null;
     // An apartment, a treehouse or a model home (js/home-rooms.js): that very room, its owner's own scene or a visit's.
     const room = readRoomStreet(s);
     if (room) {
@@ -1786,8 +1788,8 @@ function createSession(engine, client) {
     client,
     get table() { return table; },
     get street() { return street; },
-    /** #1828: on a public street now, its ground shared with everyone there. */
-    get onPublic() { return isPublicStreet(here()?.street); },
+    /** #1828 / #2037: on a public street or Group Hall Room now, its ground shared with everyone there. */
+    get onPublic() { return isPublicStreet(here()?.street) || isHallClubStreet(here()?.street); },
     get stacks() { return [...stacks.values()]; },
     get frozen() { return frozen; },
     get dropping() { return dropping; },

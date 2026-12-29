@@ -17,8 +17,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { applyBuff, createBuffState, listActiveBuffs, resumeBuffsAfterAway } from '../public/js/buffs.js?v=5ea06fe1';
-import { setContentCatalogs } from '../public/js/content-catalogs.js?v=11094ba6';
+import { applyBuff, createBuffState, listActiveBuffs, resumeBuffsAfterAway } from '../public/js/buffs.js?v=d08a630b';
+import { setContentCatalogs } from '../public/js/content-catalogs.js?v=403371d4';
 import { realtimeLine } from '../public/js/features/bug-report-feature.js?v=36e83cc4';
 import { isShopBoxTool, shopStockMax } from '../public/js/group-hall-social.js?v=47999e6a';
 import { ICE_NUBBIN_SPOTS } from '../public/js/ice-nubbin-spots-data.js?v=f7bfc5f2';

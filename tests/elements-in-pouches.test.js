@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { layoutPack, moveStack, packAccepts, packKeeps, roomFor, stackUp, isElementClass } from '../public/js/pack-slots.js?v=72edcf38';
 import { smashTrophy } from '../public/js/item-verbs-more.js?v=7d65b653';
 import { canCraft, grindsElements, grinderResultLine, NEED_POUCH_LINE, recipeBlockedLine, isGrinderRecipe } from '../public/js/making.js?v=e937d571';
-import { getVerbsFor } from '../public/content.js?v=527cefdd';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
+import { getVerbsFor } from '../public/content.js?v=091c6732';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=403371d4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

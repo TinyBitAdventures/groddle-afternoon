@@ -18,7 +18,7 @@ import {
   quoteShrineDonation,
   resetShrineDay,
   shrineFillQty,
-} from '../public/js/shrines.js?v=1859e32c';
+} from '../public/js/shrines.js?v=43bd3f56';
 import { GIANT_NAMES, giantDisplayName } from '../public/js/giant-names.js?v=0e295891';
 import { setMakingItemMeta } from '../public/js/making.js?v=e937d571';
 
@@ -157,7 +157,7 @@ describe('shrine official art and client wiring', () => {
   });
 
   it('follows the source donation rules: level cap, capped bonus, favor accounting, emblem iMG', async () => {
-    const { donationXpLimit, EMBLEM_XP } = await import('../public/js/shrines.js?v=1859e32c');
+    const { donationXpLimit, EMBLEM_XP } = await import('../public/js/shrines.js?v=43bd3f56');
     const { XP_FOR_LEVEL } = await import('../public/js/progression.js?v=03407362');
     // stats_donation_xp_limit: 250 to level 5, 500 to 10, then a share of the level's interval.
     assert.equal(donationXpLimit(0), 250);

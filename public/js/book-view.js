@@ -392,10 +392,14 @@ export function openBookcaseView(opts = {}) {
   if (typeof document === 'undefined') return null;
   const rows = opts.rows || { books: [], log: [], capacity: 0 };
   const c = card(opts.title || HALL_BOOKS_TEXT.bookcase, `${opts.kind || HALL_BOOKS_TEXT.bookcase} · ${rows.books.length}/${rows.capacity || rows.books.length}`, { wide: true, extra: 'bookcase-card' });
-  const head = el('div', { className: 'note-actions' });
-  head.style.justifyContent = 'flex-start';
-  head.appendChild(button(HALL_BOOKS_TEXT.shelve, () => opts.onShelve?.(), { primary: true, disabled: !opts.shelveEnabled, title: opts.shelveReason || '', data: { bookShelve: '' } }));
-  c.appendChild(head);
+  if (opts.readOnly) {
+    c.appendChild(el('div', { className: 'note-byline', 'data-book-readonly': '' }, 'Open House: visitors may browse and read books here.'));
+  } else {
+    const head = el('div', { className: 'note-actions' });
+    head.style.justifyContent = 'flex-start';
+    head.appendChild(button(HALL_BOOKS_TEXT.shelve, () => opts.onShelve?.(), { primary: true, disabled: !opts.shelveEnabled, title: opts.shelveReason || '', data: { bookShelve: '' } }));
+    c.appendChild(head);
+  }
   if (opts.rename?.onSave) {
     const r = opts.rename;
     const form = el('form', { className: 'bay-name', 'data-bay-name': '' });
@@ -424,7 +428,9 @@ export function openBookcaseView(opts = {}) {
     row.appendChild(text);
     const actions = el('div', { className: 'note-actions' });
     actions.appendChild(button(BOOK_TEXT.readVerb, () => opts.onRead?.(b.key), { data: { bookRead: b.key } }));
-    actions.appendChild(button(HALL_BOOKS_TEXT.takeOut, () => opts.onTake?.(b.key), { data: { bookTake: b.key } }));
+    if (!opts.readOnly && opts.onTake) {
+      actions.appendChild(button(HALL_BOOKS_TEXT.takeOut, () => opts.onTake?.(b.key), { data: { bookTake: b.key } }));
+    }
     row.appendChild(actions);
     shelf.appendChild(row);
   }

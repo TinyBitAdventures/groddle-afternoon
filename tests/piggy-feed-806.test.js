@@ -17,24 +17,21 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const { listAnimalFeedOptions, feedAnimal, createAnimalState } = await import('../public/js/animals.js?v=d998b0e1');
-const { takePlop, examinePlop } = await import('../public/js/animal-husbandry.js?v=069b85b9');
+const { listAnimalFeedOptions, feedAnimal, createAnimalState } = await import('../public/js/animals.js?v=ef40e409');
+const { takePlop, examinePlop } = await import('../public/js/animal-husbandry.js?v=7b796cdb');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
 describe('#806: feeding a Piggy, as Glitch', () => {
-  it('Feed what? lists the foods by name, the familiar ones and the rest together', () => {
+  it('Feed what? lists cheap/raw foods ahead of expensive cooked dishes (#2027 Option A)', () => {
     const inv = { sammich: 1, carrot: 3, apple: 6, bun: 2, meat: 4, cherry: 1 };
-    const names = listAnimalFeedOptions('npc_piggy', inv).map((f) => f.label);
-    assert.deepEqual(names, [...names].sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1)));
-    assert.deepEqual(listAnimalFeedOptions('npc_piggy', inv).map((f) => f.classTsid), ['apple', 'bun', 'carrot', 'cherry', 'meat', 'sammich']);
+    assert.deepEqual(listAnimalFeedOptions('npc_piggy', inv).map((f) => f.classTsid), ['cherry', 'apple', 'carrot', 'bun', 'meat', 'sammich']);
   });
 
-  it('a Batterfly\'s and the Piggy Feeder\'s lists read by name too, not by class id', () => {
+  it('a Batterfly\'s and the Piggy Feeder\'s lists order cheapest/raw foods first too (#2027)', () => {
     for (const cls of ['npc_batterfly', 'piggy_feeder']) {
-      const names = listAnimalFeedOptions(cls, { meat: 3, apple: 2, bun: 1 }).map((f) => f.label.toLowerCase());
-      assert.deepEqual(names, [...names].sort(), cls);
+      assert.deepEqual(listAnimalFeedOptions(cls, { meat: 3, apple: 2, bun: 1 }).map((f) => f.classTsid), ['apple', 'bun', 'meat'], cls);
     }
   });
 

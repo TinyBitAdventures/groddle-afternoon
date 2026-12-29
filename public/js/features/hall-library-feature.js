@@ -30,7 +30,7 @@ import { markHomeLight } from '../home-night.js?v=3d70d161';
 import { starField } from '../sky-clock.js?v=1cff67cf';
 import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=20e78a9e';
 import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=149b8268';
-import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=15186a3d';
+import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=b08d372f';
 import { mountNoteView } from '../note-view.js?v=8406cba4';
 import {
   CARD_CATALOG_TEXT,
@@ -63,7 +63,7 @@ import {
   mayNameBays,
   shelfBookUrl,
 } from '../group-hall-library.js?v=b537515f';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=dc56600a';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=5f1b9d31';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
@@ -646,19 +646,21 @@ async function openBay(engine, bay, { note = '' } = {}) {
   if (!data || !lib) return false;
   const B = lib.bays.find((b) => b.bay === bay);
   const rows = { ...lib.rows, capacity: LIBRARY_BAY_CAPACITY, books: lib.rows.books.filter((b) => bookBay(b) === bay) };
-  const mine = packBooks(engine).filter(Boolean);
+  const readOnly = data.member === false;
+  const mine = readOnly ? [] : packBooks(engine).filter(Boolean);
   const full = rows.books.length >= LIBRARY_BAY_CAPACITY;
   openBookcaseView({
     title: `${LIBRARY_TEXT.roomName(lib.rows.group.name || lib.name)}: ${B.label}`,
     kind: B.label,
     rows,
     note,
-    shelveEnabled: mine.length > 0 && !full,
+    readOnly,
+    shelveEnabled: !readOnly && mine.length > 0 && !full,
     shelveReason: full ? LIBRARY_TEXT.full : mine.length ? '' : 'You have no books to shelve. Open a written note\'s menu in your pack and pick Bind into a book first.',
     onRead: (key) => readShelved(engine, key),
-    onTake: (key) => takeShelved(engine, bay, key),
-    onShelve: () => pickToShelve(engine, bay),
-    rename: mayNameBays(data) ? { value: B.name, max: LIBRARY_BAY_NAME_MAX, label: LIBRARY_TEXT.nameBay, save: LIBRARY_TEXT.nameSave, onSave: (name) => nameBay(engine, bay, name) } : null,
+    onTake: readOnly ? null : (key) => takeShelved(engine, bay, key),
+    onShelve: readOnly ? null : () => pickToShelve(engine, bay),
+    rename: !readOnly && mayNameBays(data) ? { value: B.name, max: LIBRARY_BAY_NAME_MAX, label: LIBRARY_TEXT.nameBay, save: LIBRARY_TEXT.nameSave, onSave: (name) => nameBay(engine, bay, name) } : null,
   });
   last = `bay:${bay}:${rows.books.length}`;
   publish(engine);
@@ -856,15 +858,18 @@ export const hallLibraryFeature = {
   verbsFor(target, engine) {
     if (target?.featureId !== HALL_LIBRARY_FEATURE_ID) return null;
     if (target.classId === CLASS_ANNEX_DOOR) {
-      // Mogen chat 2026-12-29: show the Annex door locked with the members-only reason for non-member Open House visitors.
+      // Mogen chat 2026-12-29 + Austin Option A: during an Open House, non-member visitors may
+      // enter the Library in read-only mode; otherwise show the door locked with the members-only reason.
       const owner = hallOwnerOf(engine, target.state?.job);
       const mine = engine?.query?.('myGroupIds', engine);
       const outsider = Boolean(owner?.group?.id && Array.isArray(mine) && !mine.some((g) => Number(g) === Number(owner.group.id)));
-      if (outsider) {
+      const openMin = Number(engine?.query?.('hallOpenMinutes', target.state?.job)) || 0;
+      if (outsider && !(openMin > 0)) {
         const why = LIBRARY_TEXT.members(owner.group.name);
         return [{ id: 'hall_library_enter', label: LIBRARY_TEXT.enterVerb, tooltip: why, reason: why, enabled: false, durationMs: 0, primary: true }];
       }
-      return [{ id: 'hall_library_enter', label: LIBRARY_TEXT.enterVerb, tooltip: LIBRARY_TEXT.enterTip, enabled: true, durationMs: 0, primary: true }];
+      const tip = outsider && openMin > 0 ? `${LIBRARY_TEXT.enterTip} (Open House: read-only)` : LIBRARY_TEXT.enterTip;
+      return [{ id: 'hall_library_enter', label: LIBRARY_TEXT.enterVerb, tooltip: tip, enabled: true, durationMs: 0, primary: true }];
     }
     if (target.classId === CLASS_BAY) return [{ id: 'hall_library_browse', label: LIBRARY_TEXT.browse, tooltip: LIBRARY_TEXT.browseTip, enabled: true, durationMs: 0, primary: true }];
     if (target.classId === CLASS_CARD_CATALOG) {

@@ -9,7 +9,7 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=403371d4';
 import {
   SKILL_PACKAGES,
   skillPackageDetails,
@@ -30,7 +30,7 @@ import {
   clearPlot,
   SEED_CATALOG,
   GARDEN_HARVEST_FAILED_LINES,
-} from '../public/js/garden.js?v=78856ba5';
+} from '../public/js/garden.js?v=7eec2b69';
 import {
   loadRecipeCatalogFromFile,
   ensureMakingItems,

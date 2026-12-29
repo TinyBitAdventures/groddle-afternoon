@@ -106,13 +106,13 @@ before(() => {
 });
 
 describe('craftybot catalog build (build-craftybot.mjs)', () => {
-  it('is current and keeps the 319 queueable specs of 1,162', () => {
+  it('is current and keeps the 349 queueable specs (319 GSJS + 29 late-Glitch cooking + Bog Sac Powder)', () => {
     execFileSync(process.execPath, [join(ROOT, 'build-craftybot.mjs'), '--check'], { cwd: ROOT });
     const json = JSON.parse(readFileSync(CATALOG, 'utf8'));
     assert.equal(json.coverage.sourceSpecs, 1162);
-    assert.equal(json.coverage.queueable, 319);
-    assert.equal(Object.keys(json.specs).length, 319);
-    assert.ok(json.coverage.menu >= 250, `menu jobs ${json.coverage.menu}`);
+    assert.equal(json.coverage.queueable, 349);
+    assert.equal(Object.keys(json.specs).length, 349);
+    assert.ok(json.coverage.menu >= 285, `menu jobs ${json.coverage.menu}`);
   });
 
   it('keeps catalog_craftytasking.js numbers: Apple is 3 Cherries, 2300 ms, 3 fuel, recipe 112', () => {
@@ -402,8 +402,8 @@ describe('delivery and wiring', () => {
 
 describe('craftybot feature: the ingredient source and the job menu', async () => {
   // The feature imports these with their browser cache tags; load the same module instances.
-  const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=364e0342');
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=796e3042');
+  const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=2157c636');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=3d8a588b');
   const cbMod = await import('../public/js/craftybot.js?v=b6c0ba8b');
   const making = await import('../public/js/making.js?v=e937d571');
 
@@ -686,7 +686,7 @@ describe('the quantity box follows the count as it is typed', () => {
 // sheet still loading draws nothing until it arrives. The original client had the whole SWF at
 // once, so the bot keeps its frame until the next sheet is in.
 describe('G538: the bot never draws a sheet that is still loading', async () => {
-  const { showClipWhenLoaded } = await import('../public/js/features/craftybot-feature.js?v=364e0342');
+  const { showClipWhenLoaded } = await import('../public/js/features/craftybot-feature.js?v=2157c636');
   const fakeIo = () => {
     const loaded = new Set();
     const waiting = [];

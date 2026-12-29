@@ -84,15 +84,120 @@ function walk(spec, fn) {
   for (const ing of spec.ingredients || []) walk(ing, fn);
 }
 
+/**
+ * #2033 (Austin Option A): recipes intentionally excluded from Crafty Bot (matching WorldModel.as
+ * 596-597 and #1617): machine jobs (fuel_cell), furniture, and direct Ore Grinder rock crushes.
+ */
+function isExcludedCraftyRecipe(outClass, recipe) {
+  if (!outClass || !recipe) return true;
+  if (recipe.fuel || (recipe.inputs || []).some((i) => i.classTsid === 'fuel_cell')) return true;
+  if (outClass.startsWith('furniture_') || outClass.startsWith('bag_furniture_') || outClass === 'bag_trophycase_made') return true;
+  if (recipe.tool === 'ore_grinder' || recipe.tool === 'ore_grinder|grand_ol_grinder') return true;
+  return false;
+}
+
+/**
+ * Scale an already-built spec (base count >= 1) to `targetCount` for use as a nested ingredient,
+ * matching utils/craftytasking.js craftytasking_get_build_spec_recurs (lines 231-233, 288, 325-330).
+ */
+function scaleNestedSpec(spec, targetCount) {
+  const baseCount = Math.max(1, num(spec.count) || 1);
+  const ratio = targetCount / baseCount;
+  const out = { class_tsid: spec.class_tsid, count: targetCount };
+  if (num(spec.energy_cost)) out.energy_cost = Math.round(num(spec.energy_cost) * ratio);
+  if (num(spec.fuel_cost)) out.fuel_cost = Math.round(num(spec.fuel_cost) * ratio);
+  if (spec.recipe_id != null) out.recipe_id = String(spec.recipe_id);
+  if (spec.tool && spec.tool.class_tsid) {
+    const baseWait = Math.max(0, num(spec.tool.wait_ms) - 300) / baseCount;
+    out.tool = { class_tsid: spec.tool.class_tsid, wait_ms: Math.round(baseWait * targetCount) + 300 };
+    if (spec.tool.verb) out.tool.verb = spec.tool.verb;
+    if (spec.tool.tool_wear != null) out.tool.tool_wear = Math.round(num(spec.tool.tool_wear) * ratio);
+  }
+  if (spec.machine && spec.machine.class_tsid) {
+    const baseWait = Math.max(0, num(spec.machine.wait_ms) - 300) / baseCount;
+    out.machine = { class_tsid: spec.machine.class_tsid, wait_ms: Math.round(baseWait * targetCount) + 300 };
+    if (spec.machine.fuel_cost) out.machine.fuel_cost = Math.round(num(spec.machine.fuel_cost) * ratio);
+  }
+  if (spec.ingredients) {
+    out.ingredients = spec.ingredients.map((ing) => scaleNestedSpec(ing, Math.round(num(ing.count) * ratio)));
+  }
+  return out;
+}
+
+/**
+ * #2033: synthesize a Crafty Bot spec from `recipes.json` for recipes missing from Tiny Speck's
+ * stale catalog_craftytasking.js (the 29 late-Glitch cooking recipes 322-350 + Bog Sac Powder).
+ */
+function synthesizeSpecFromRecipe(classTsid, count, { specs, byOutput, wearingTools, seen = new Set() }) {
+  const recipe = byOutput[classTsid];
+  if (!recipe || isExcludedCraftyRecipe(classTsid, recipe) || seen.has(classTsid)) {
+    return { class_tsid: classTsid, count };
+  }
+  const nextSeen = new Set(seen);
+  nextSeen.add(classTsid);
+  const outQty = Math.max(1, num(recipe.outputs?.[0]?.qty) || 1);
+  const crafts = Math.ceil(count / outQty);
+  const node = { class_tsid: classTsid, count };
+  const energy = num(recipe.energyCost) * crafts;
+  if (energy > 0) {
+    node.energy_cost = energy;
+    node.fuel_cost = energy;
+  }
+  node.recipe_id = String(recipe.id);
+  if (recipe.tool) {
+    const toolClass = recipe.tool === 'spindle' ? 'spindle|splendid_spindle' : recipe.tool;
+    const waitMs = (num(recipe.waitMs) || 2000) * crafts + 300;
+    node.tool = { class_tsid: toolClass, wait_ms: waitMs };
+    if (wearingTools.has(toolClass) || wearingTools.has(recipe.tool)) {
+      node.tool.tool_wear = crafts;
+    }
+  }
+  node.ingredients = (recipe.inputs || []).map((inp) => {
+    const need = (num(inp.qty) || 1) * crafts;
+    if (specs[inp.classTsid]?.ingredients) return scaleNestedSpec(specs[inp.classTsid], need);
+    const subRecipe = byOutput[inp.classTsid];
+    if (subRecipe && !isExcludedCraftyRecipe(inp.classTsid, subRecipe) && !nextSeen.has(inp.classTsid)) {
+      return synthesizeSpecFromRecipe(inp.classTsid, need, { specs, byOutput, wearingTools, seen: nextSeen });
+    }
+    return { class_tsid: inp.classTsid, count: need };
+  });
+  return node;
+}
+
+function collectLeafIngredients(spec, out = {}) {
+  if (!spec.ingredients?.length) {
+    out[spec.class_tsid] = (out[spec.class_tsid] || 0) + num(spec.count);
+    return out;
+  }
+  for (const ing of spec.ingredients) collectLeafIngredients(ing, out);
+  return out;
+}
+
 export function buildCraftybotCatalog(all, recipes = {}) {
   const specs = {};
   const keys = Object.keys(all).sort();
+  const wearingTools = new Set();
   for (const k of keys) {
     if (!all[k]?.ingredients) continue;
     specs[k] = stripSpec(all[k]);
+    walk(specs[k], (n) => {
+      if (n.tool?.class_tsid && num(n.tool.tool_wear) > 0) wearingTools.add(n.tool.class_tsid);
+    });
   }
   const byOutput = {};
   for (const r of Object.values(recipes)) for (const o of r.outputs || []) byOutput[o.classTsid] ||= r;
+  // #2033 (Austin Option A): fill missing non-excluded recipes (29 late-Glitch cooking recipes + Bog Sac Powder)
+  // that were added after Tiny Speck last regenerated catalog_craftytasking.js.
+  const synthOutputs = Object.keys(byOutput).sort().filter((out) => !specs[out] && !isExcludedCraftyRecipe(out, byOutput[out]));
+  for (const out of synthOutputs) {
+    const built = synthesizeSpecFromRecipe(out, 1, { specs, byOutput, wearingTools });
+    built.required_ingredients = collectLeafIngredients(built);
+    specs[out] = built;
+  }
+  // Keep deterministic key order across specs.
+  const orderedSpecs = Object.fromEntries(Object.keys(specs).sort().map((k) => [k, specs[k]]));
+  for (const k of Object.keys(specs)) delete specs[k];
+  Object.assign(specs, orderedSpecs);
   // #954: a craft whose remake recipe empties a full container (recipes.json plain_crystal: one Firefly
   // Jar of 7, as crystallizer.js crystalmalize 287-294 and onCrystalizeComplete 393-401 asked) gets the
   // same as `full`, so the bot fetches and empties one like the Make window. The source's specs never
