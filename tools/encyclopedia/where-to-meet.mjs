@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { CRAB_STREETS } from '../../public/js/crabs.js?v=70c1f2bf';
 import { SMUGGLER, SMUGGLER_STREETS, DEIMAGINATOR } from '../../public/js/smuggling.js?v=0c9a3870';
-import { HALL_DOORS } from '../../public/js/features/bureaucratic-halls-feature.js?v=43c21ccc';
+import { HALL_DOORS } from '../../public/js/features/bureaucratic-halls-feature.js?v=23b79717';
 import { SAVANNA_HUBS } from '../../public/js/juju-bandits.js?v=c350ebba';
 import { RUBE_BANNED_HUBS } from '../../public/js/rube.js?v=a09bd964';
 import { SPINNING_WHEEL_LIFETIME_MS } from '../../public/js/spinning-wheel.js?v=f882966a';
@@ -49,7 +49,7 @@ const G = (t) => (String(t).startsWith('L') ? `G${String(t).slice(1)}` : String(
 const vendorStreets = (cls) => Object.entries(ecology().vendors || {}).filter(([, v]) => v?.[cls] > 0).map(([t]) => G(t));
 export const MEET_MORE = Object.freeze({
   npc_cactus: { words: 'In the remake: you meet it only in Area 42, inside the quest Gwendolyn’s Task.', ok: () => says('js/quest-rooms/gwendolyn.js', "classId: 'npc_cactus', label: 'Cactus'", 'tower_quest -> Area 42') },
-  npc_crab: { words: 'In the remake: crabs live on the streets under Where to find it, and one waits by the door at the end of the quest Color Unblocking.', streets: () => CRAB_STREETS.map((c) => c.tsid), ok: () => CRAB_STREETS.length > 0 && says('js/quest-rooms/color-unblocking.js', '5. The crab, and the door.') },
+  npc_crab: { words: 'In the remake: crabs live on the streets under Where to find it, and one waits by the door at the end of the quest Color Unblocking.', streets: () => CRAB_STREETS.map((c) => c.tsid), ok: () => CRAB_STREETS.length > 0 && says('js/quest-rooms/color-unblocking.js', 'door_asset_purple) and Crab (npc_crab)') },
   npc_deimaginator: { words: 'In the remake: it comes only while you carry Contraband for the quest Warm and Smuggly, and then turns up on most streets you walk onto, never in Hell or a quest’s own place.', ok: () => DEIMAGINATOR.noSpawnChance === 0.1 && says('js/smuggling.js', 'export const DEIMAGINATOR_CLASS') },
   npc_dustbunny: { words: 'In the remake: you meet Mr. Hairball only in the miniature room of the quest De-Embiggenify.', ok: () => says('js/de-embiggenify.js', "Mr. Hairball (the instance's Dust Bunny") },
   npc_flamingo: { words: 'In the remake: the Welcoming Flamingo says hello on the practice streets of the skill quests Breezy, EZ Cookin’ and Talking ‘bout Soil Appreciation.', ok: () => says('js/quest-rooms/practice-kit.js', "classId: 'npc_flamingo', label: 'Welcoming Flamingo'") && says('js/quest-rooms/ez-cookin.js', 'addFlamingo(ctx, EZ_COOKIN_TSID') && says('js/quest-rooms/soil-appreciation.js', 'addFlamingo(ctx, SOIL_TSID') },

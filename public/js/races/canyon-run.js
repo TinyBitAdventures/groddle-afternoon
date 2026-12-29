@@ -15,8 +15,8 @@
  * Ours, for want of a street file: the walk lines, drawn along each ledge's lit top and checked against the racers' feet,
  * the rock faces that stop you, and the checkpoints.
  */
-import { GLITCH_RUN } from './measured.js?v=36048587';
-import { LAYOUT } from './canyon-run-art.js';
+import { GLITCH_RUN } from './measured.js?v=f3cf137f';
+import { LAYOUT } from './canyon-run-art.js?v=f1abc093';
 
 /** Walk lines, left to right. */
 const LINES = {

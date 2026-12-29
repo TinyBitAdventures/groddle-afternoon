@@ -9,10 +9,10 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { COURSE } from '../public/js/races/lava-leap.js?v=0d3e53d9';
+import { COURSE } from '../public/js/races/lava-leap.js?v=0e1ee530';
 import { GLITCH_RUN, measuredCourse } from '../public/js/races/measured.js?v=f3cf137f';
 import { racePace, routeDurationMs } from '../public/js/races.js?v=7273be67';
-import { platformUnder } from '../public/js/race-courses.js?v=0526aba7';
+import { platformUnder } from '../public/js/race-courses.js?v=d173d01e';
 import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=a8bbd053';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

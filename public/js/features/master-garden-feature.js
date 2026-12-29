@@ -46,7 +46,7 @@ import {
 } from '../master-garden.js?v=be87e912';
 import { rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
-import { payDrop } from './drops-feature.js?v=e43e6e38';
+import { payDrop } from './drops-feature.js?v=311736c4';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=28a2a905';
 import { copyFromLedger, keepsCopies, verbCopy } from '../copy-charges.js?v=50d0b3a0';

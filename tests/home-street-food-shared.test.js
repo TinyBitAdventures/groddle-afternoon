@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { shareReason } from '../public/js/drops-mp.js?v=93688620';
+import { shareReason } from '../public/js/drops-mp.js?v=cc3c300a';
 import { BEAM_ME_DOWN, beamQuoins } from '../public/js/puzzle-scenes.js?v=306892eb';
 
 const ROOT = join(import.meta.dirname, '..');

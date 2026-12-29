@@ -25,8 +25,8 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { HALL_LAYOUT, REMINDER_MS, WALK_SPEED } from '../public/js/bureaucratic-hall.js?v=fdd27a7a';
 import { HALL_TURN_MS } from '../public/js/halls-mp.js?v=044b5c5a';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=43c21ccc';
-import { LEGALIZE_CLERKS } from '../public/js/legalize-it.js?v=428f15a8';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=23b79717';
+import { LEGALIZE_CLERKS } from '../public/js/legalize-it.js?v=097bacf2';
 
 const outPath = serverPath('data', 'halls.json');
 

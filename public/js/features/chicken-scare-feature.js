@@ -40,7 +40,7 @@ import { landingY, walkSurfaceY } from '../walk-surface.js?v=76abded5';
 import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=d20f70c1';
 import { ANIMAL_PATROL } from '../street-ecology.js?v=4d09978b';
 import { forcedRoll } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdSad } from './animal-mood-feature.js?v=2f4b7383';
+import { animalCrowdSad } from './animal-mood-feature.js?v=790719af';
 import {
   CHICKEN_CLASS,
   CHICKEN_HOP,

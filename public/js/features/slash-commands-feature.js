@@ -80,21 +80,21 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=7640df72';
-import { butlerApi } from './butler-feature.js?v=a13deb53';
+import { butlerApi } from './butler-feature.js?v=da3f78a5';
 import { hellFeature } from './hell-feature.js?v=779f1618';
 import { locationEventsApi } from './location-events-feature.js?v=18d45e4d';
-import { towerApi } from './home-tower-feature.js?v=857e9a6f';
+import { towerApi } from './home-tower-feature.js?v=19f6d07b';
 import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=bc3d3785';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { codeAllowed } from '../code-mode.js?v=2cb80cb6';
+import { codeAllowed } from '../code-mode.js?v=e985bb0d';
 import { minnUrls } from '../minn-account.js?v=ae6da735';
-import { readVisitScene } from '../neighbours-mp.js?v=f9813690';
+import { readVisitScene } from '../neighbours-mp.js?v=b0b54b26';
 import { saveStore } from '../save-store.js?v=c5aa5326';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=d85a94b2';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=6846db5a';
 import { createReportsApi } from '../reports.js?v=89861e61';
 import { retryFailedImages } from '../textures.js?v=fd83a729';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';

@@ -344,6 +344,26 @@
    ],
    "png_sha": "ad2cb62b6ff8e55e"
   },
+  "arbito_finishline_bar_close": {
+   "swf": "bundle:arbito1.swf#arbito_finishline_bar_close",
+   "swf_sha": "ea503445239741bc",
+   "stage": [
+    26.3,
+    146.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in light (Walk Toward the Light: the five red striped poles)",
+   "png": [
+    53,
+    294
+   ],
+   "png_sha": "b87246a92c94d6ff"
+  },
   "arbito_hill_3": {
    "swf": "bundle:arbito1.swf#arbito_hill_3",
    "swf_sha": "b8f38bb5d207bf57",
@@ -2597,6 +2617,26 @@
     240
    ],
    "png_sha": "be9e8372863e5c84"
+  },
+  "doorway2": {
+   "swf": "bundle:starter.swf#doorway2",
+   "swf_sha": "618f6c566eba4d31",
+   "stage": [
+    238.65,
+    301.2
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in tile (B.T.C Room #3: the EXIT door, with its light)",
+   "png": [
+    478,
+    603
+   ],
+   "png_sha": "a3958cc0c449749b"
   },
   "fabric_cloud_1": {
    "swf": "bundle:kukubee.swf#fabric_cloud_1",
@@ -5947,6 +5987,26 @@
    ],
    "png_sha": "b69c3ddd32d7a620"
   },
+  "patch": {
+   "swf": "bundle:groddle1.swf#patch",
+   "swf_sha": "19a66b69cda6e8ca",
+   "stage": [
+    128.3,
+    64.1
+   ],
+   "root_frames": 3,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Operation: Grow (the four stalks' planting patches)",
+   "png": [
+    257,
+    129
+   ],
+   "png_sha": "8b198182ee8613a6"
+  },
   "patch_grass_1": {
    "swf": "bundle:arbito1.swf#patch_grass_1",
    "swf_sha": "5916e94ce9c05db3",
@@ -7905,6 +7965,46 @@
     916
    ],
    "png_sha": "2f38b03628bc77b7"
+  },
+  "waterfall_lightwave_esquibeth_01": {
+   "swf": "bundle:animated_fx1.swf#waterfall_lightwave_esquibeth_01",
+   "swf_sha": "db86f786e0bc1426",
+   "stage": [
+    54.25,
+    151.55
+   ],
+   "root_frames": 48,
+   "sprite_frames": 48,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Western Grotto (the golden falls, x ~840 from the top to ~560; stood in by a tinted haze oval until shipped)",
+   "png": [
+    109,
+    304
+   ],
+   "png_sha": "d44724d983ce621e"
+  },
+  "window_cutout": {
+   "swf": "bundle:starter.swf#window_cutout",
+   "swf_sha": "939c1dd9547baa43",
+   "stage": [
+    156.8,
+    346.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in tile (B.T.C Room #3: the three wall screens' frames and glass)",
+   "png": [
+    314,
+    692
+   ],
+   "png_sha": "53202e9483b7c6ac"
   },
   "woodbeam_balcony_left": {
    "swf": "bundle:home_groddle.swf#woodbeam_balcony_left",

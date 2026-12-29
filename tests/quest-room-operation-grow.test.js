@@ -8,9 +8,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/operation-grow.js?v=855d325e';
-import * as scene from '../public/js/operation-grow-scene.js?v=1581f622';
-import { LAYOUT } from '../public/js/quest-rooms/operation-grow-art.js?v=5ff97f90';
+import * as mod from '../public/js/quest-rooms/operation-grow.js?v=86f7b43c';
+import * as scene from '../public/js/operation-grow-scene.js?v=79aa9c6d';
+import { LAYOUT } from '../public/js/quest-rooms/operation-grow-art.js?v=459ae7dd';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

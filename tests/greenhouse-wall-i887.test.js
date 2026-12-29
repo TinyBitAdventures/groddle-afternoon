@@ -13,9 +13,9 @@ import { GREENHOUSE_PIECES, GREENHOUSE_TEXTURES, GREENHOUSE_WALL, GREENHOUSE_WAL
 import { createGreenhouseViews } from '../public/js/greenhouse-wall-view.js?v=ca6224e6';
 import { hasPiece, pieceUrl, roomPieces, swatchPiece, textureHash } from '../public/js/home-wallpaper.js?v=2b6ae97e';
 import { apartmentRoom } from '../public/js/apartment-style.js?v=02f379f2';
-import { createHomeDecorState, listTextures, setHomeTexture, textureConfig } from '../public/js/home-decor.js?v=a5b5c8b0';
-import { greenhouseSkyPalette } from '../public/js/features/homes-feature.js?v=6b741672';
-import { APARTMENT } from '../public/js/apartment.js?v=b7746643';
+import { createHomeDecorState, listTextures, setHomeTexture, textureConfig } from '../public/js/home-decor.js?v=b423f842';
+import { greenhouseSkyPalette } from '../public/js/features/homes-feature.js?v=539a2047';
+import { APARTMENT } from '../public/js/apartment.js?v=28440ad5';
 import { fakePixi } from './fake-scene.js';
 
 const PUB = join(import.meta.dirname, '../public');

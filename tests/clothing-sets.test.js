@@ -25,7 +25,7 @@ import {
 } from '../public/js/clothing-sets.js?v=47ab1724';
 import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=f190d93e';
 import { SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=bc3d3785';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=569a6e7e';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=cdc3d0c9';
 
 const FACE_A = {
   outfit: {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { raceCourse } from '../public/js/race-courses.js?v=3c0c3b85';
+import { raceCourse } from '../public/js/race-courses.js?v=d173d01e';
 import { PARADISE_COURSES, PARADISE_STAR_COURSES, SLIP_N_SLIDE_DECOR_STARS } from '../public/js/paradise-flight.js?v=0386afce';
 import { BEAM_ME_DOWN, beamQuoins } from '../public/js/puzzle-scenes.js?v=306892eb';
 

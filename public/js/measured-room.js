@@ -11,7 +11,7 @@
  * tintColor, tintAmount).
  */
 
-import { ANIM_DECOS } from './deco-anim-list.js?v=e5f4d34a';
+import { ANIM_DECOS } from './deco-anim-list.js?v=7361aedb';
 
 /** PURE: the street JSON the renderer takes. */
 export function measuredStreet(layout, { tsid = 'measured', label = '' } = {}) {

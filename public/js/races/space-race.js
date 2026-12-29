@@ -9,8 +9,8 @@
  * drop into space that puts you back at one, and the stand in's way (at this fall a leap reaches the tower's top straight
  * from the low slab, so it skips the middle one). Every cyan slab is a short cut over the course; nobody has to use one.
  */
-import { LAYOUT } from './space-race-art.js';
-import { GLITCH_RUN } from './measured.js';
+import { LAYOUT } from './space-race-art.js?v=c34d9de6';
+import { GLITCH_RUN } from './measured.js?v=f3cf137f';
 
 export const COURSE = {
   id: 'space_race',

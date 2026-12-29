@@ -114,8 +114,8 @@ import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from './esquibeth-a
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { CONCH, conchPlayReward, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { measuredView } from '../measured-room.js?v=a07d7042';
-import { LAYOUT as EAST_ART } from './esquibeth-east-art.js';
-import { LAYOUT as WEST_ART } from './esquibeth-west-art.js';
+import { LAYOUT as EAST_ART } from './esquibeth-east-art.js?v=9e046b91';
+import { LAYOUT as WEST_ART } from './esquibeth-west-art.js?v=705bd4d1';
 
 export const ROOM_ID = 'esquibeth';
 export const MAIN = 'last_pilgrimage_of_esquibeth';

@@ -15,7 +15,7 @@
  */
 
 import { measuredView } from './measured-room.js?v=a07d7042';
-import { LAYOUT } from './quest-rooms/operation-grow-art.js?v=5ff97f90';
+import { LAYOUT } from './quest-rooms/operation-grow-art.js?v=459ae7dd';
 
 /** A stalk is one piece, plants2, stacked: every segment as large, foot on the last one's tip. */
 export const SEGMENT = Object.freeze({ sprite: 'plants2', w: 84, h: 96, step: 82 });

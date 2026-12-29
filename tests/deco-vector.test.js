@@ -13,11 +13,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { python311 } from './python311.js';
-import { ANIM_DECOS } from '../public/js/deco-anim-list.js?v=e5f4d34a';
+import { ANIM_DECOS } from '../public/js/deco-anim-list.js?v=7361aedb';
 import { VECTOR_DECOS } from '../public/js/deco-vector-list.js?v=925dc5ab';
 import {
   VECTOR_MAX_SIDE, clipResolution, createVectorClips, isVectorDeco, placementScale, scaleBand, vectorRenderer, wantsVector,
-} from '../public/js/deco-vector.js?v=e6dd2136';
+} from '../public/js/deco-vector.js?v=ca5e76fc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

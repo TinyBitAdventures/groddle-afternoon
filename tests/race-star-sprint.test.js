@@ -11,10 +11,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { COURSE } from '../public/js/races/star-sprint.js?v=c74ea005';
-import { GLITCH_RUN, measuredCourse } from '../public/js/races/measured.js?v=36048587';
-import { racePace, routeDurationMs } from '../public/js/races.js?v=ab22a079';
-import { platformUnder } from '../public/js/race-courses.js?v=3c0c3b85';
+import { COURSE } from '../public/js/races/star-sprint.js?v=60895a16';
+import { GLITCH_RUN, measuredCourse } from '../public/js/races/measured.js?v=f3cf137f';
+import { racePace, routeDurationMs } from '../public/js/races.js?v=7273be67';
+import { platformUnder } from '../public/js/race-courses.js?v=d173d01e';
 import { leapWindow, linesThatCanFinish } from './fixtures/race-leaps.js';
 import { racerRun } from './race-run-sim.js';
 

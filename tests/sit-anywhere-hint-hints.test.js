@@ -7,7 +7,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { SIT_LIE_TEXT, seatCommand } from '../public/js/sit-lie.js?v=a1dc2e81';
+import { SIT_LIE_TEXT, seatCommand } from '../public/js/sit-lie.js?v=6b79b433';
 import { commandHelp } from '../public/js/slash-commands.js?v=bc3d3785';
 import { commandsGuide } from '../tools/encyclopedia/commands.mjs';
 
@@ -21,7 +21,7 @@ describe('/sit with nothing to sit on', () => {
 });
 
 describe('the first Sit you click names /sit (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=5110cad4');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=5427d2fb');
 
   function fakeEngine() {
     class Node { constructor() { this.children = []; this.destroyed = false; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }

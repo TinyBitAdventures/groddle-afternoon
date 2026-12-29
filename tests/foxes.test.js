@@ -33,7 +33,7 @@ import {
 } from '../public/js/foxes.js?v=39037d7f';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=7a614886';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4d5b962f';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c6b1bd6f';
 import {
   isPreserveRow,
   preserveEcologyEntry,

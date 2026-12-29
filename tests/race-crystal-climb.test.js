@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { COURSE } from '../public/js/races/crystal-climb.js?v=d0600a26';
 import { GLITCH_RUN, measuredCourse } from '../public/js/races/measured.js?v=f3cf137f';
 import { racePace, routeDurationMs } from '../public/js/races.js?v=7273be67';
-import { platformUnder } from '../public/js/race-courses.js?v=0526aba7';
+import { platformUnder } from '../public/js/race-courses.js?v=d173d01e';
 import { leapWindow, linesThatCanFinish } from './fixtures/race-leaps.js';
 import { racerRun } from './race-run-sim.js';
 

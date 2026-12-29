@@ -30,18 +30,18 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=2f772aad';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY } from '../public/js/avatar-step.js?v=a8bbd053';
-import * as kit from '../public/js/quest-rooms/kit.js?v=42b17567';
+import * as kit from '../public/js/quest-rooms/kit.js?v=b2cb6be9';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=01d1992a';
+import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=e2266ae8';
 import { STAGE as FALLING_STAGE } from '../public/js/quest-rooms/falling-room.js?v=01358d49';
 import { FLOOR as FALL_FLOOR, TELEPORTER as FALL_TELEPORTER, sx as fallX } from '../public/js/quest-rooms/falling-room-scene.js?v=361323f2';
-import * as esquibeth from '../public/js/quest-rooms/esquibeth.js?v=97164006';
-import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=0526aba7';
+import * as esquibeth from '../public/js/quest-rooms/esquibeth.js?v=ccbe1e76';
+import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=d173d01e';
 import { cloudsLayout, training1Layout, training2Layout, tutorialPhysics } from '../public/js/newxp.js?v=58af14e1';
-import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../public/js/purple-journey-scene.js?v=83ce7a9f';
+import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../public/js/purple-journey-scene.js?v=0feb9e31';
 import { VOYAGE_ARRIVAL } from '../public/js/purple-journey.js?v=5e078ed8';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
-import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=634078aa';
+import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=86974942';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

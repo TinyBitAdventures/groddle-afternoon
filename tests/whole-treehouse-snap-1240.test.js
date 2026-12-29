@@ -14,10 +14,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { HOME_SHOT_COPY, HOME_SHOT_FRAME_KINDS, homeShotState } from '../public/js/home-shot.js?v=3cfbb3e8';
-import { prepareHomeShot, renderHomeShot } from '../public/js/home-shot-render.js?v=c3123fcf';
-import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseShotFrame } from '../public/js/treehouse.js?v=bbb49ca0';
-import { APARTMENT, apartmentShotFrame } from '../public/js/apartment.js?v=b7746643';
+import { HOME_SHOT_COPY, HOME_SHOT_FRAME_KINDS, homeShotState } from '../public/js/home-shot.js?v=d093837b';
+import { prepareHomeShot, renderHomeShot } from '../public/js/home-shot-render.js?v=ba0cf36f';
+import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseShotFrame } from '../public/js/treehouse.js?v=6c56cb27';
+import { APARTMENT, apartmentShotFrame } from '../public/js/apartment.js?v=28440ad5';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (f) => readFileSync(join(here, '..', f), 'utf8');

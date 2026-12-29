@@ -5,9 +5,9 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4d5b962f';
-import { createQuestState } from '../public/js/quests.js?v=fed3b69b';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=7fbce264';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c6b1bd6f';
+import { createQuestState } from '../public/js/quests.js?v=bdeeed4b';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=e72ccef3';
 import {
   BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, CAN_PLANT_MAPPINGS, beanRegionsDoneLine, createPlot, performPlotVerb,
 } from '../public/js/patches.js?v=5e9d4565';

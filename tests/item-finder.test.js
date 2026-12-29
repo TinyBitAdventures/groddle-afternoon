@@ -15,9 +15,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FINDER_LOOK_SKILL, FINDER_TEXT, finderCanLook, finderGoLabel, finderItems, finderPlaces, finderRank, finderSlotNow, finderSub, finderWhere, finderZones } from '../public/js/item-finder.js?v=87471188';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=569a6e7e';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=cdc3d0c9';
 import { SLASH_TEXT } from '../public/js/slash-commands.js?v=bc3d3785';
-import { EYEBALLERY_SKILL } from '../public/js/features/camera-mode-feature.js?v=26cd3019';
+import { EYEBALLERY_SKILL } from '../public/js/features/camera-mode-feature.js?v=04102b9f';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const src = (p) => readFileSync(join(pub, p), 'utf8');

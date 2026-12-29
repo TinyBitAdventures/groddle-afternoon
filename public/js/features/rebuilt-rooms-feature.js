@@ -64,7 +64,7 @@ import {
   icicleSummary,
   stepIcicles,
 } from '../winter-icicles.js?v=5d9616ef';
-import { WINTER_HAVEN_BOUNDS, WINTER_HAVEN_EXIT_SIGN, WINTER_HAVEN_TSID, WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_PILLARS, WINTER_WALK_PILLAR_PLATFORM, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology, winterWalkFloorAt } from '../winter-walk-streets.js?v=a8055492';
+import { WINTER_HAVEN_BOUNDS, WINTER_HAVEN_EXIT_SIGN, WINTER_HAVEN_TSID, WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_PILLARS, WINTER_WALK_PILLAR_PLATFORM, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology, winterWalkFloorAt } from '../winter-walk-streets.js?v=c04353fc';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const REBUILT_ROOMS_FEATURE_ID = 'rebuilt-rooms';

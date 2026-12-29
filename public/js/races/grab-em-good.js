@@ -10,7 +10,7 @@
  * the trees' boughs only meet across the middle, so both ways cross over, as the quoins' arcs between the trees show.
  * Nothing here hurts: a fall lands on the grass.
  */
-import { LAYOUT } from './grab-em-good-art.js';
+import { LAYOUT } from './grab-em-good-art.js?v=63fc7594';
 import { GLITCH_RUN } from './measured.js?v=f3cf137f';
 
 export const COURSE = {

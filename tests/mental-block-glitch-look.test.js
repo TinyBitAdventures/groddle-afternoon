@@ -14,9 +14,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { levelGeometry, levelLadders, lineYAt, staticPlatforms } from '../public/js/quest-rooms/mental-block.js?v=f7d923b8';
-import { LAYOUT as MB1_LAYOUT } from '../public/js/quest-rooms/mental-block-art.js';
-import { LAYOUT as MB2_LAYOUT } from '../public/js/quest-rooms/mental-block-2-art.js';
+import { levelGeometry, levelLadders, lineYAt, staticPlatforms } from '../public/js/quest-rooms/mental-block.js?v=31638490';
+import { LAYOUT as MB1_LAYOUT } from '../public/js/quest-rooms/mental-block-art.js?v=fe54a92d';
+import { LAYOUT as MB2_LAYOUT } from '../public/js/quest-rooms/mental-block-2-art.js?v=3db30074';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'public/js/quest-rooms/mental-block.js'), 'utf8');

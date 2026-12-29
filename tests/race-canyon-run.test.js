@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { raceCourse } from '../public/js/race-courses.js?v=3c0c3b85';
-import { RACES } from '../public/js/races.js?v=ab22a079';
+import { raceCourse } from '../public/js/race-courses.js?v=d173d01e';
+import { RACES } from '../public/js/races.js?v=7273be67';
 import { racerRun } from './race-run-sim.js';
 
 const c = raceCourse('canyon_run');

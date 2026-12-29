@@ -47,7 +47,7 @@ import {
   normalizeMayhemState,
 } from '../math-mayhem.js?v=9c703611';
 import { platformYNear } from '../location-navigation.js?v=68e6d462';
-import { hasRaceDispenser } from '../races.js?v=ab22a079';
+import { hasRaceDispenser } from '../races.js?v=7273be67';
 import { OVERLAY_USES, locationRect, playCountdownArt, playWindowOverlay } from '../overlays.js?v=e70fb683';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';

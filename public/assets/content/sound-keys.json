@@ -10,11 +10,11 @@
   "mirrored": 1,
   "downloadsBestFit": 27,
   "archiveorgSfx": 213,
-  "soundsZip": 233,
+  "soundsZip": 238,
   "overlayFla": 3,
-  "withFile": 515,
+  "withFile": 520,
   "aliases": 87,
-  "playable": 602,
+  "playable": 607,
   "dead": 3,
   "live": 663
  },
@@ -2736,7 +2736,17 @@
    ],
    "sources": [
     "gsjs:items/npc_sloth.js:258 (initInstanceProps)"
-   ]
+   ],
+   "url": "http://c2.glitch.bz/sounds/2012-04/1334296652-Choose_Rod_1.3.mp3",
+   "file": "assets/audio/sfx/CHOOSE_ROD.mp3",
+   "origin": "sounds-zip",
+   "why": "npc_sloth.js:258; played by js/sloth-encounter.js when picking the Sloth rod (W262).",
+   "zipFile": "1334296652-Choose_Rod_1.3.mp3",
+   "zipMd5": "4cd29a8a76fe07daa26a8a7dfaa400ac",
+   "zipMatch": "filename",
+   "levelDb": 18,
+   "shippedMd5": "b129ff1b869a6bda6865da2da57e2587",
+   "levelWhy": "W262 (2026-12-29): fit to the sounds around it. Static gain only (+18.0 dB), re-encoded libmp3lame VBR q2: integrated -44.9 to -26.9 LUFS, true peak -21.1 to -3.2 dBFS."
   },
   "CHOP_HIT": {
    "category": "remake",
@@ -3430,7 +3440,17 @@
    ],
    "sources": [
     "gsjs:items/crusher.js:172 (onPlayerCollision)"
-   ]
+   ],
+   "url": "http://c2.glitch.bz/sounds/2010-10/1286143226-crusher_collision_01.mp3",
+   "file": "assets/audio/sfx/CRUSHER_COLLISION.mp3",
+   "origin": "sounds-zip",
+   "why": "crusher.js:172 onPlayerCollision; played by game.js beginRookCrusherHit when a Crusher knocks the player back (W262).",
+   "zipFile": "1286143226-crusher_collision_01.mp3",
+   "zipMd5": "0d36de2713bc33abae5728e9ffc7cfa3",
+   "zipMatch": "filename",
+   "levelDb": 12,
+   "shippedMd5": "8ceded6693ffc0acf4260526d037c3e7",
+   "levelWhy": "W262 (2026-12-29): fit to the sounds around it. Static gain only (+12.0 dB), re-encoded libmp3lame VBR q2: integrated -31.4 to -19.4 LUFS, true peak -15.0 to -3.1 dBFS."
   },
   "CRUSHER_IMPACT": {
    "category": "event",
@@ -4989,7 +5009,17 @@
    ],
    "sources": [
     "client:com/tinyspeck/engine/view/ui/imagination/ImaginationHandUI.as:200 (onHandAniComplete)"
-   ]
+   ],
+   "url": "http://c2.glitch.bz/sounds/2012-05/1338400504-hand_pulldown_1.1.mp3",
+   "file": "assets/audio/sfx/HAND_PULL_DOWN.mp3",
+   "origin": "sounds-zip",
+   "why": "ImaginationHandUI.as:200; played by features/imagination-feature.js openPanel when opening the upgrade hand (W262).",
+   "zipFile": "1338400504-hand_pulldown_1.1.mp3",
+   "zipMd5": "f8f1d5cc8ea33387f5a19392f80890af",
+   "zipMatch": "filename",
+   "levelDb": 13,
+   "shippedMd5": "c9b9abe8e11b51fe7a08677c60ed4cfb",
+   "levelWhy": "W262 (2026-12-29): fit to the sounds around it. Static gain only (+13.0 dB), re-encoded libmp3lame VBR q2: integrated -38.0 to -25.1 LUFS, true peak -16.1 to -3.9 dBFS."
   },
   "HAND_SWIPE": {
    "category": "ui",
@@ -5000,7 +5030,17 @@
    ],
    "sources": [
     "client:com/tinyspeck/engine/view/ui/imagination/ImaginationHandUI.as:179 (redealHand)"
-   ]
+   ],
+   "url": "http://c2.glitch.bz/sounds/2012-05/1338401337-hand_swipe_1.1.mp3",
+   "file": "assets/audio/sfx/HAND_SWIPE.mp3",
+   "origin": "sounds-zip",
+   "why": "ImaginationHandUI.as:179 redealHand; played by features/imagination-feature.js afterRedeal when re-dealing or reshuffling upgrade cards (W262).",
+   "zipFile": "1338401337-hand_swipe_1.1.mp3",
+   "zipMd5": "b02ea3d0af7fa8ef00eb75b541a88c42",
+   "zipMatch": "filename",
+   "levelDb": 16,
+   "shippedMd5": "0f971e7b3f7ec0167fc218a0a88d1e36",
+   "levelWhy": "W262 (2026-12-29): fit to the sounds around it. Static gain only (+16.0 dB), re-encoded libmp3lame VBR q2: integrated -36.9 to -20.9 LUFS, true peak -19.3 to -3.3 dBFS."
   },
   "HAPPY_CHICKEN": {
    "category": "animal",
@@ -7174,7 +7214,17 @@
     "street:GNVD57N9ERF3TNH (The Greedy Street Spirit act2_button1_down)",
     "street:GNVD57N9ERF3TNH (The Greedy Street Spirit act2_button2_down)",
     "street:GNVD57N9ERF3TNH (The Greedy Street Spirit act2_button3_down)"
-   ]
+   ],
+   "url": "http://c2.glitch.bz/sounds/2012-07/1341510572-newxp_YOU_1.6_louder.mp3",
+   "file": "assets/audio/sfx/NEWXP_YOU.mp3",
+   "origin": "sounds-zip",
+   "why": "The Greedy Street Spirit act*_button*_down events; played by game.js pressGreedyStoryButton when pressing a Storyland Wall Button (W262).",
+   "zipFile": "1341510572-newxp_YOU_1.6_louder.mp3",
+   "zipMd5": "5c1e836fab292592c9f71375c143dc4d",
+   "zipMatch": "filename",
+   "levelDb": 19,
+   "shippedMd5": "205259ade1a12ca81c039e216b0cdce2",
+   "levelWhy": "W262 (2026-12-29): fit to the sounds around it. Static gain only (+19.0 dB), re-encoded libmp3lame VBR q2: integrated -37.8 to -18.8 LUFS, true peak -25.3 to -6.2 dBFS."
   },
   "NIBBLE_PIGGY": {
    "category": "animal",

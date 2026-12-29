@@ -29,7 +29,7 @@
  * the clouds' tops and the tubes), and that the clouds are no ground until their chain is solved.
  */
 
-import { spawnQuoins, takeQuoins } from './puzzle-kit.js?v=eaf898ad';
+import { spawnQuoins, takeQuoins } from './puzzle-kit.js?v=aa260e87';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { measuredView } from '../measured-room.js?v=a07d7042';
 import { LAYOUT } from './picto-pattern-art.js?v=d9e53f57';

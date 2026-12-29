@@ -41,9 +41,9 @@ import {
   solidRects,
   solvingPlans,
   staticPlatforms,
-} from '../public/js/quest-rooms/mental-block.js?v=f7d923b8';
-import { LAYOUT as MB1_LAYOUT } from '../public/js/quest-rooms/mental-block-art.js';
-import { LAYOUT as MB2_LAYOUT } from '../public/js/quest-rooms/mental-block-2-art.js';
+} from '../public/js/quest-rooms/mental-block.js?v=31638490';
+import { LAYOUT as MB1_LAYOUT } from '../public/js/quest-rooms/mental-block-art.js?v=fe54a92d';
+import { LAYOUT as MB2_LAYOUT } from '../public/js/quest-rooms/mental-block-2-art.js?v=3db30074';
 import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=a8bbd053';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

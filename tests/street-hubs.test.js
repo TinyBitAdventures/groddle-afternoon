@@ -17,7 +17,7 @@ import vm from 'node:vm';
 
 import { convertLocationXml } from '../public/js/location-xml.js?v=cf8168ae';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { LAB_HOMES, MODEL_HOMES, modelHome } from '../public/js/model-home.js?v=5dfc92cb';
+import { LAB_HOMES, MODEL_HOMES, modelHome } from '../public/js/model-home.js?v=4b2e1526';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LOCATIONS = join(ROOT, '../streets/mnt/stos/location_data');

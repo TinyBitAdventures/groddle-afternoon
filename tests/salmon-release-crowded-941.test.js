@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import * as rules from '../public/js/resource-nodes.js?v=9a9b9903';
-import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=cfb73052';
+import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=8710f2f1';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=eb21e627';
 
 const { SALMON_RELEASE, createResourceNode, salmonReleaseConditions, swimmingSalmonCount } = rules;

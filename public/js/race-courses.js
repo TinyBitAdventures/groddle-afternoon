@@ -17,15 +17,15 @@
  * Coordinates are world pixels, y down, platform y = walking surface.
  */
 
-import { measuredCourse } from './races/measured.js?v=36048587';
-import { COURSE as AMAZING_RACE } from './races/amazing-race.js?v=8ab9a482';
-import { COURSE as CANYON_RUN } from './races/canyon-run.js?v=efc06585';
-import { COURSE as LAVA_LEAP } from './races/lava-leap.js?v=2f18dcc6';
-import { COURSE as CRYSTAL_CLIMB } from './races/crystal-climb.js?v=11bddc21';
-import { COURSE as GRAB_EM_GOOD } from './races/grab-em-good.js?v=c81e93bb';
-import { COURSE as SPACE_RACE } from './races/space-race.js?v=d3fb4317';
-import { COURSE as STAR_SPRINT } from './races/star-sprint.js?v=c74ea005';
-import { COURSE as TIME_WARP } from './races/time-warp.js?v=6ca6aa5f';
+import { measuredCourse } from './races/measured.js?v=f3cf137f';
+import { COURSE as AMAZING_RACE } from './races/amazing-race.js?v=fbc532a0';
+import { COURSE as CANYON_RUN } from './races/canyon-run.js?v=da46dec1';
+import { COURSE as LAVA_LEAP } from './races/lava-leap.js?v=0e1ee530';
+import { COURSE as CRYSTAL_CLIMB } from './races/crystal-climb.js?v=d0600a26';
+import { COURSE as GRAB_EM_GOOD } from './races/grab-em-good.js?v=9b952599';
+import { COURSE as SPACE_RACE } from './races/space-race.js?v=60a040c4';
+import { COURSE as STAR_SPRINT } from './races/star-sprint.js?v=60895a16';
+import { COURSE as TIME_WARP } from './races/time-warp.js?v=dfb65f7b';
 import { RAINBOW_RUN_FILES } from './quest-rooms/rainbow-run-art.js?v=bf073094';
 
 /** arbito1.swf pieces that are not street decos (tools/room-art rainbow_run set, CC0). */

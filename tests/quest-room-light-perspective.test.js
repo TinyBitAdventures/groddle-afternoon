@@ -34,7 +34,7 @@ import {
   standingWalls,
   touchOrb,
   room,
-} from '../public/js/quest-rooms/light-perspective.js?v=05bc041c';
+} from '../public/js/quest-rooms/light-perspective.js?v=302f714e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { JUMP_RISE, BODY_H } = LIGHT_ROOM_FACTS;
@@ -329,7 +329,7 @@ describe('Walk Toward the Light (light_perspective)', () => {
   });
 
   it('every lit piece the code shows is in the art, and the start shows what mackenzie\'s picture shows', async () => {
-    const { LAYOUT } = await import('../public/js/quest-rooms/light-perspective-art.js');
+    const { LAYOUT } = await import('../public/js/quest-rooms/light-perspective-art.js?v=06e748cb');
     const ids = new Set(LAYOUT.layers.flatMap((l) => l.decos.map((d) => d[7]).filter(Boolean)));
     const layout = lightLayout();
     const start = pieceStates(layout, initialLightState(layout), 0);
@@ -345,7 +345,7 @@ describe('Walk Toward the Light: built of the pictures\' pieces, nothing drawn',
   it('draws the measured layout and only words over it', async () => {
     const { existsSync } = await import('node:fs');
     const src = readFileSync(join(root, 'public/js/quest-rooms/light-perspective.js'), 'utf8');
-    const { LAYOUT } = await import('../public/js/quest-rooms/light-perspective-art.js');
+    const { LAYOUT } = await import('../public/js/quest-rooms/light-perspective-art.js?v=06e748cb');
     assert.deepEqual(LAYOUT.size, [8000, 800]);
     assert.match(src, /measuredView\(ctx\.engine, LAYOUT,/);
     // No made art, no vector cones, poles, pipes, dishes or floor.
@@ -368,7 +368,7 @@ describe('Walk Toward the Light: built of the pictures\' pieces, nothing drawn',
   });
 
   it('keeps Austin\'s calls of 2026-12-19: the dish, the stone floor, the grey striped door', async () => {
-    const { LAYOUT } = await import('../public/js/quest-rooms/light-perspective-art.js');
+    const { LAYOUT } = await import('../public/js/quest-rooms/light-perspective-art.js?v=06e748cb');
     const src = readFileSync(join(root, 'public/js/quest-rooms/light-perspective.js'), 'utf8');
     const decos = LAYOUT.layers.flatMap((l) => l.decos.map((d) => ({ n: d[0], x: d[1], b: d[2], w: d[3], h: d[4], id: d[7], filters: l.filters })));
     // call 3: every cloud is the blue dish, coloured by its light.

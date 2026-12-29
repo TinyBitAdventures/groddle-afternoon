@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as kit from '../public/js/quest-rooms/kit.js?v=42b17567';
+import * as kit from '../public/js/quest-rooms/kit.js?v=b2cb6be9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const mod = await import('../public/js/quest-rooms/esquibeth.js?v=97164006');
+const mod = await import('../public/js/quest-rooms/esquibeth.js?v=ccbe1e76');
 
 // Avatar reach (game.js physics): jump 9.6 px/frame against 0.42 gravity peaks near 110 px
 // and carries about 200 px at run speed 4.4; keep margins.
@@ -329,7 +329,7 @@ describe('G962: the grottos and the climb are the Alakol mountaineering set tint
 
 describe('G1161: the Eastern Grotto\'s far wall is the picture\'s own now (esquibeth-east-art.js)', () => {
   it('a long lavender wall of Alakol cliffsides end to end behind the islands, measured, not drawn', async () => {
-    const { LAYOUT } = await import('../public/js/quest-rooms/esquibeth-east-art.js');
+    const { LAYOUT } = await import('../public/js/quest-rooms/esquibeth-east-art.js?v=9e046b91');
     // The far wall's cliffsides top out under the sky, 170 to 300 px down the picture.
     const wall = LAYOUT.layers.flatMap((l) => l.decos).filter(([n, , b, , h]) => /^cliffside_1[abc]_al1$/.test(n) && b - h < 300);
     const spans = wall.map(([, x, , w]) => [x - w * 0.4, x + w * 0.4]).sort((a, b) => a[0] - b[0]);

@@ -55,10 +55,10 @@
  * of each ledge's and cloud's lit top. Clouds hold you on the middle four fifths of the dish.
  */
 
-import { BODY_H, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=eaf898ad';
+import { BODY_H, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=aa260e87';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { measuredView } from '../measured-room.js?v=a07d7042';
-import { LAYOUT } from './light-perspective-art.js';
+import { LAYOUT } from './light-perspective-art.js?v=06e748cb';
 
 const W = 8000;
 const H = 800;

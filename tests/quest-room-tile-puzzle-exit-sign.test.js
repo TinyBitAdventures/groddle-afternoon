@@ -10,8 +10,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=665d033f';
-import { LAYOUT } from '../public/js/quest-rooms/tile-puzzle-art.js';
+import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=0528f75e';
+import { LAYOUT } from '../public/js/quest-rooms/tile-puzzle-art.js?v=fdc73b5a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'public/js/quest-rooms/tile-puzzle.js'), 'utf8');

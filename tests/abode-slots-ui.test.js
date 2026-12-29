@@ -12,8 +12,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=84e7b944';
 import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=0d391900';
-import { abodeSlotSummary } from '../public/js/quarter.js?v=2afdae97';
-import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=755ba023';
+import { abodeSlotSummary } from '../public/js/quarter.js?v=81d9e286';
+import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=86e4f5ec';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

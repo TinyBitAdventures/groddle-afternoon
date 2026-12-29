@@ -327,6 +327,11 @@ SCENE_DECOS.update({
 
 # Rooms and races measured from players' pictures (tools/room-pieces, 2026-12-29): their streets are lost, their pieces are not.
 SCENE_DECOS.update({
+    'window_cutout': "measured in tile (B.T.C Room #3: the three wall screens' frames and glass)",
+    'doorway2': 'measured in tile (B.T.C Room #3: the EXIT door, with its light)',
+    'arbito_finishline_bar_close': 'measured in light (Walk Toward the Light: the five red striped poles)',
+    'waterfall_lightwave_esquibeth_01': 'measured in Western Grotto (the golden falls, x ~840 from the top to ~560; stood in by a tinted haze oval until shipped)',
+    'patch': "measured in Operation: Grow (the four stalks' planting patches)",
     'door_asset_bottletree_interior_side': 'measured in Operation: Grow (the narrow door by the EXIT)',
     'treehouselight_round_on_limbo1': 'measured in light (Walk Toward the Light)',
     'treehouselight_lantern_on_limbo1': 'measured in light',

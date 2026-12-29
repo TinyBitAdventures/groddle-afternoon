@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import * as plate from '../public/js/quest-plate.js?v=aeb85bfc';
-import * as autumn from '../public/js/quest-rooms/an-autumn-day.js?v=088329d6';
+import * as autumn from '../public/js/quest-rooms/an-autumn-day.js?v=e2266ae8';
 
 const src = (p) => readFileSync(join(import.meta.dirname, '../public', p), 'utf8');
 const HINT = autumn.AUTUMN_SENTENCE_HINT;

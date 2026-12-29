@@ -22,7 +22,7 @@
  * pillar stops you dead and drops you on it. The recording has a racer slip there too. Air drag to soften it would be
  * ours, so there is none (the coordinator's call, Austin left such calls to it, 2026-12-29).
  */
-import { LAYOUT } from './lava-leap-art.js?v=471d44c7';
+import { LAYOUT } from './lava-leap-art.js?v=8c6d12f9';
 import { GLITCH_RUN } from './measured.js?v=f3cf137f';
 
 export const COURSE = {

@@ -56,8 +56,8 @@
  */
 
 import { measuredStreet } from './measured-room.js?v=a07d7042';
-import { LAYOUT as HAVEN_LAYOUT } from './winter-haven-art.js?v=f3be70e0';
-import { LAYOUT as WALK_LAYOUT } from './winter-walk-art.js?v=b5633cf4';
+import { LAYOUT as HAVEN_LAYOUT } from './winter-haven-art.js?v=7a4b1dd7';
+import { LAYOUT as WALK_LAYOUT } from './winter-walk-art.js?v=a41e6176';
 
 export const WINTER_STREETS_SOURCE = 'research/flickr-2026-10-27 (reference only)';
 

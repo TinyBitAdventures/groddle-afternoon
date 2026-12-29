@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { ANIMAL_LIFE, ANIMAL_LIFE_COST, ASCEND, advanceYard, ascendLine, ensureAnimalLife, useAnimalLife } from '../public/js/animal-husbandry.js?v=8f1a9b6a';
-import { applyYardAct, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=0c84fd55';
+import { applyYardAct, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=174bdeb2';
 import { applyCreatureState } from '../public/js/street-creatures.js?v=5cb5db73';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

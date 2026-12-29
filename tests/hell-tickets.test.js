@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=4d5b962f';
-import { createQuestState } from '../public/js/quests.js?v=fed3b69b';
-import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=7fbce264';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=c6b1bd6f';
+import { createQuestState } from '../public/js/quests.js?v=bdeeed4b';
+import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=e72ccef3';
 import { HELL_LOCATION, HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=44eda31e';
 import { PANKA_TSID, HELL_BAR_TSID } from '../public/js/hell-bar.js?v=8c3b26c4';
 import {
@@ -27,12 +27,12 @@ import {
   recognitionBranch,
   ticketDue,
 } from '../public/js/hell-tickets.js?v=aeecb92b';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=9476e201';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=79daabfc';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=779f1618';
 import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=213d1f69';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=068b316b';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=d1be9024';
 import { questFlagsFeature } from '../public/js/features/quest-flags-feature.js?v=17c6ef48';
-import { FEATURES } from '../public/js/features/index.js?v=6d9efddd';
+import { FEATURES } from '../public/js/features/index.js?v=8d9b0c43';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(spike, 'public/assets/content');

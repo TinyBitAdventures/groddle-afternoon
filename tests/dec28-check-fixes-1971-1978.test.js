@@ -11,10 +11,10 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { testerLabUnlockedTier } from '../public/js/tester-lab.js?v=bf038d2a';
-import { listUpgrades } from '../public/js/furniture-upgrades.js?v=4eea60ad';
+import { testerLabUnlockedTier } from '../public/js/tester-lab.js?v=504627c1';
+import { listUpgrades } from '../public/js/furniture-upgrades.js?v=b67a943f';
 import { SHROOM_TOUCH_H, inWallShroomContact } from '../public/js/location-events.js?v=51d98b1c';
-import * as autumn from '../public/js/quest-rooms/an-autumn-day.js?v=088329d6';
+import * as autumn from '../public/js/quest-rooms/an-autumn-day.js?v=e2266ae8';
 
 const root = join(import.meta.dirname, '..');
 const readPub = (p) => readFileSync(join(root, 'public', p), 'utf8');

@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { canCraft, craftRecipe, listRecipes, loadRecipeCatalogFromFile, recipeInputHave } from '../public/js/making.js?v=3c09c9d5';
 import { REFRIGERATOR_CLASS } from '../public/js/refrigerator.js?v=80989f10';
-import { larderCounts, larderLine, larderPlan, larderShort } from '../public/js/making-larder.js?v=8f3b6dd1';
-import { LARDER_TEXT, larderPlace, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=4b51b552';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=6b741672';
+import { larderCounts, larderLine, larderPlan, larderShort } from '../public/js/making-larder.js?v=ac4f1514';
+import { LARDER_TEXT, larderPlace, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=05388738';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=539a2047';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 const fridge = (id, contents) => ({ id, classTsid: REFRIGERATOR_CLASS, x: 300, y: 560, contents });

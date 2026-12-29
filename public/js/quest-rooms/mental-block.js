@@ -46,13 +46,13 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=eaf898ad';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=aa260e87';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { deco } from './kit.js?v=42b17567';
+import { deco } from './kit.js?v=b2cb6be9';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
 import { measuredView } from '../measured-room.js?v=a07d7042';
-import { LAYOUT as MB1_LAYOUT } from './mental-block-art.js';
-import { LAYOUT as MB2_LAYOUT } from './mental-block-2-art.js';
+import { LAYOUT as MB1_LAYOUT } from './mental-block-art.js?v=fe54a92d';
+import { LAYOUT as MB2_LAYOUT } from './mental-block-2-art.js?v=3db30074';
 
 const ROOM_ID = 'mental_block';
 const ART = `assets/sprites/quest-rooms/${ROOM_ID}/`;

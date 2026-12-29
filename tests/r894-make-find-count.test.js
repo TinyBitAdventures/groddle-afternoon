@@ -9,8 +9,8 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=3ad0dbd8';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=d4b12af9';
+import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=a57bc40b';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=59c1c7f2';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=4d09978b';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=bcbf4899';

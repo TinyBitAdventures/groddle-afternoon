@@ -16,16 +16,16 @@ import {
   applyUpgrade,
   listUpgrades,
   pieceOwns,
-} from '../public/js/furniture-upgrades.js?v=4eea60ad';
+} from '../public/js/furniture-upgrades.js?v=b67a943f';
 import {
   closeUpgradePicker,
   openUpgradePicker,
-} from '../public/js/furniture-upgrade-picker.js?v=b42f8345';
+} from '../public/js/furniture-upgrade-picker.js?v=8165e8d8';
 import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
-import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=bf038d2a';
-import '../public/js/features/tester-lab-feature.js?v=46814231';
+import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=504627c1';
+import '../public/js/features/tester-lab-feature.js?v=d959155c';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { itemInfoCard } from '../public/js/item-info.js?v=9beadec2';
 
@@ -59,7 +59,7 @@ import {
   normalizeEventDecor,
   validateEventPlan,
 } from '../public/js/host-event.js?v=38e9f677';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=139fa8ba';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=70d1c06a';
 import { page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

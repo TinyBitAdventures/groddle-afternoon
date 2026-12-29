@@ -9,8 +9,8 @@
  * (one up each side, as the recordings' racers went).
  * Nothing here hurts: a fall lands lower on the course or on the grass, and both ladders start there.
  */
-import { LAYOUT } from './star-sprint-art.js';
-import { GLITCH_RUN } from './measured.js';
+import { LAYOUT } from './star-sprint-art.js?v=87259f49';
+import { GLITCH_RUN } from './measured.js?v=f3cf137f';
 
 export const COURSE = {
   id: 'star_sprint',

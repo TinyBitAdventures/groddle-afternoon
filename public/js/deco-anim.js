@@ -22,8 +22,8 @@
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { createKeptCache } from './late-art.js?v=4b9015ba';
-import { ANIM_DECOS } from './deco-anim-list.js?v=e5f4d34a';
-import { wantsHiresDecos } from './deco-hires.js?v=29d697b6';
+import { ANIM_DECOS } from './deco-anim-list.js?v=7361aedb';
+import { wantsHiresDecos } from './deco-hires.js?v=be80118f';
 import { isLoaded, keepRetrying, onArrives, textureFromUrl } from './textures.js?v=fd83a729';
 
 export const ANIM_BASE = 'assets/decos/animated/';

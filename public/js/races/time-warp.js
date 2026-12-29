@@ -16,8 +16,8 @@
  * Ours, for want of a street file: the walk lines, drawn along the top of each piece and checked against the racers' feet,
  * and the checkpoints.
  */
-import { GLITCH_RUN } from './measured.js?v=36048587';
-import { LAYOUT } from './time-warp-art.js';
+import { GLITCH_RUN } from './measured.js?v=f3cf137f';
+import { LAYOUT } from './time-warp-art.js?v=53cc33e5';
 
 /** Walk lines, left to right. */
 const LINES = {
