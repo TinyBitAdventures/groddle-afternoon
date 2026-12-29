@@ -138,7 +138,7 @@ describe('#1633/#1635 (R97) device-switch spot rollback', () => {
   });
 
   it('brand-new save at rev 0 is not treated as falsy when device B advances to rev 1', async () => {
-    const s = accountSite({ location: spot('START_STREET', 10, 1000) }, 0);
+    const s = accountSite({ playerState: '{"savedAt":1}', location: spot('START_STREET', 10, 1000) }, 0);
     const tabA = tabStorage();
     const deviceA = createMultiplayerSaveStore({ boot: s.read('devA0000devA0000'), scope: pageScope(tabA), fetch: s.fetch, timers });
     deviceA.set('location', spot('START_STREET', 50, 999_999));

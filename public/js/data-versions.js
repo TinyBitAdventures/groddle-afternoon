@@ -124,7 +124,7 @@
       "assets/content/street-arrivals.json": "b29fdae9",
       "assets/content/street-ecology.json": "3cb4b4c1",
       "assets/content/style-profiles.json": "f07fe955",
-      "assets/content/trade-items.json": "774aa4e0",
+      "assets/content/trade-items.json": "773fece3",
       "assets/content/zone.schema.json": "036b643a",
       "assets/decos/animated/dino_001_bum_tail.json": "45c155dc",
       "assets/decos/animated/dino_001_bum_tail.webp": "870e8694",
@@ -1959,7 +1959,7 @@
       "restoration/animations/data.json": "042056a6",
       "restoration/gaps.json": "186f8d02",
       "restoration/made.json": "be3ea78b",
-      "world/data.json": "e68e72cb",
+      "world/data.json": "a9c8d373",
       "world/preview.webp": "6c0f58fd",
     },
   };

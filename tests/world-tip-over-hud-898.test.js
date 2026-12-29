@@ -46,6 +46,14 @@ describe('#898 the hover label draws over the house buttons', { skip: !hasPlaywr
     await tab.waitForFunction(() => globalThis.groddleHomePieces?.list?.().some((r) => r.classTsid === 'bag_furniture_sdb'), null, { timeout: 40_000 });
     const id = await tab.evaluate(() => globalThis.groddleHomePieces.place('bag_furniture_sdb', 450));
     await tab.waitForTimeout(800);
+    // Decorate's camera glides to its place: take hold once the box stands still, or a busy machine's press misses it.
+    await tab.waitForFunction((i) => {
+      const at = globalThis.groddleHomePieces.point(i);
+      const was = globalThis.__stood;
+      const still = was && Math.hypot(at.x - was.x, at.y - was.y) < 0.2;
+      globalThis.__stood = { x: at.x, y: at.y, n: still ? was.n + 1 : 0 };
+      return globalThis.__stood.n >= 4;
+    }, id, { timeout: 15_000, polling: 100 });
     // Drag it to the top of the wall, as the player's column of boxes reaches the ceiling.
     const p = await tab.evaluate(([i]) => globalThis.groddleHomePieces.point(i), [id]);
     await tab.mouse.move(p.x, p.y); await tab.waitForTimeout(300); await tab.mouse.down(); await tab.waitForTimeout(200);
