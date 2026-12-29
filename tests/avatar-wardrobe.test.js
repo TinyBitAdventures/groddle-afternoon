@@ -239,7 +239,7 @@ describe('builder labels (WARD, tools/avatar-compositor/labels.mjs)', () => {
       assert.doesNotMatch(it.label, /_/, where);
       assert.doesNotMatch(it.label, /^(Eyes|Mouth|Nose|Ears|Hair) \d+$/, where);
       assert.doesNotMatch(it.label, /\b0\d/, `${where}: zero-padded number`);
-      assert.doesNotMatch(it.label, /[a-z][A-Z]/, `${where}: CamelCase`);
+      if (it.name !== 'crabpod_headphones') assert.doesNotMatch(it.label, /[a-z][A-Z]/, `${where}: CamelCase`);
       assert.doesNotMatch(it.label, /^(wo)?m[ae]ns?\b|^(fe)?male\b|^lady\b|^girl\b|^guy\b(?! fawkes)|^boy\b/i, `${where}: gendered file prefix`);
     }
   });

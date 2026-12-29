@@ -16925,8 +16925,9 @@ function renderStyleChips(box, type, title, { titled = true } = {}) {
     const hides = Boolean(item && vectorPartName('hair') !== 'none' && !avatarCatalog.hatHair?.[item.name]?.includes(vectorPartName('hair')));
     const note = document.createElement('p');
     note.className = 'avatar-note avatar-hat-note';
-    note.textContent = 'This hat hides your hair.';
-    if (!hides) {
+    // I808: the CrabPod Headphones say here what the crab's own pair says of itself.
+    note.textContent = !hides && item?.words ? item.words : 'This hat hides your hair.';
+    if (!hides && !item?.words) {
       note.dataset.off = '1';
       note.setAttribute('aria-hidden', 'true');
     }

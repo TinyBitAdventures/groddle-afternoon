@@ -19363,6 +19363,26 @@
    "status": "kept",
    "ruling": "Austin 2026-12-28: marked \"build\" on the idea sheet.",
    "rows": []
+  },
+  {
+   "id": "crabpod-headphones-to-wear",
+   "title": "CrabPod Headphones to wear: a free piece in the Hat tab that sits over every hair style",
+   "kind": "visual",
+   "where": [
+    {
+     "file": "tools/headphones/build.mjs",
+     "symbol": "headphonesArticle"
+    },
+    {
+     "file": "public/js/avatar-tiles.js",
+     "symbol": "SEARCH_ALIASES.crabpod_headphones"
+    }
+   ],
+   "why": "Idea I808. In Glitch the headphones were an item a crab lent for a tune (items/crabphones.js) and nobody could wear them. Front and back are drawn in code in the colours of the item's picture; the lent pair is unchanged. Random and seeded looks never pick them.",
+   "noCompare": "Glitch had none to wear.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-29: marked \"build\" on the idea sheet.",
+   "rows": []
   }
  ]
 }

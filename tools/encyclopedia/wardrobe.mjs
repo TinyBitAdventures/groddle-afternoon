@@ -184,7 +184,7 @@ function add({ add: addEntry, picture }) {
   for (const x of wardrobeArticles()) {
     const pic = picture(sheetPath(x.type, x.name));
     const icon = pic ? { ...pic, crop: cellCrop(0) } : null;
-    const nameWords = x.origin === 'blog' ? 'Tiny Speck’s blog name' : x.made || x.origin === 'ours' ? 'a name of ours' : 'a name from Tiny Speck’s files';
+    const nameWords = x.origin === 'blog' ? 'Tiny Speck’s blog name' : x.made && x.type === 'hat' ? 'the name of Glitch’s item' : x.made || x.origin === 'ours' ? 'a name of ours' : 'a name from Tiny Speck’s files';
     addEntry('wardrobe', x.id, {
       name: x.pageName, status: x.reimagined || x.made ? 'reimagined' : 'source', register: '', group: SLOT_WORDS[x.type].group, icon,
       desc: `${x.label}: ${x.made ? `made for Groddle, in the ${partOf(x.type)}` : x.ownFirst ? `Tiny Speck’s drawing, which Glitch never let anyone wear, in the ${partOf(x.type)}` : `${SLOT_WORDS[x.type].one.toLowerCase()} in Glitch’s ${partOf(x.type)}`}, ${x.cells > 1 ? `${x.cells} colourways` : 'one look'}, ${nameWords}.`,
@@ -200,7 +200,7 @@ function add({ add: addEntry, picture }) {
  * class id or art file name (tests/player-copy-dev-refs.test.js); the search still finds it by them.
  */
 function nameSource(x) {
-  if (x.made) return 'Ours, as the glasses are.';
+  if (x.made) return x.type === 'hat' ? 'From Glitch: the name of the item a crab lends you.' : 'Ours, as the glasses are.';
   if (x.origin === 'blog') return `Tiny Speck’s own name for it, from its blog${x.blog ? ` (“${esc(x.blog.title)}”)` : ''}.`;
   if (x.origin === 'ours') return 'Ours: Tiny Speck’s files give it only a code, so the remake wrote a short plain name from its picture.';
   return x.cls ? 'From Tiny Speck’s game data: the name it gave the article, in plain words.' : 'From Tiny Speck’s art: the name of its art file, in plain words.';
@@ -208,6 +208,7 @@ function nameSource(x) {
 
 /** Where its colours come from. */
 function colourSource(x, P) {
+  if (x.made && x.type === 'hat') return 'Ours: in Glitch a crab lent you its headphones for a tune and nobody could wear them. This pair was drawn for Groddle in the colours of that item.';
   if (x.made) return 'Ours: Glitch had no glasses, so these were drawn for Groddle in Tiny Speck’s style.';
   if (x.ownFirst) return 'Tiny Speck drew it in pink, but Glitch had no place to wear a bracelet, so nobody could. Its other colours come from Glitch’s own clothes, and putting them on it is our choice.';
   if (x.reimagined && x.designed) return 'Tiny Speck’s game never listed it: its art is a grey master in Tiny Speck’s avatar files, coloured for the remake with colourways of our own.';

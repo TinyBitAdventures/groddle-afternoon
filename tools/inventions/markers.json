@@ -4069,6 +4069,9 @@
     "invented: 3), list(size1), {'note': 'job 28\\'s globe (an invented map), in place of": "hall-library-art",
     "invented: invented map, in place of": "hall-library-art"
   },
+  "tools/headphones/build.mjs": {
+    "ours: * piece of our own for the character builder, drawn here in code in": "crabpod-headphones-to-wear"
+  },
   "tools/hearth-ledges/build.mjs": {
     "invented: the firebox fell to the floor. Ours (tools/inventions/inventions.json": "hearth-ledge-surface",
     "ours: * beside the firebox fell to the floor. Ours (tools/inventions/inventions.json": "hearth-ledge-surface"

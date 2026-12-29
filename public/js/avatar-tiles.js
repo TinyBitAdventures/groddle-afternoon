@@ -174,6 +174,7 @@ export const SEARCH_ALIASES = Object.freeze({
   cargo_shorts: Object.freeze(['beach', 'summer']),
   lightweight_shorts: Object.freeze(['swim trunks', 'swimming', 'beach', 'summer']),
   glasses_sunglasses: Object.freeze(['shades', 'beach', 'summer']),
+  crabpod_headphones: Object.freeze(['earphones', 'headset', 'crabphones', 'music']),
 });
 
 /** Options matching a search (label, article name, or alias), None kept only with no search. */
