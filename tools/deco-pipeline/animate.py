@@ -116,6 +116,13 @@ SCENE_ANIMATED = {
     'platform_3_ani2': ('arbito1.swf', 'the same slab, the other half of the turn (110 frames)'),
 }
 
+# Frames (from 0) that show nothing though FFDec leaves something: the hair-thin edges of the glass slab after its mask has
+# closed over it. Players' pictures of Space Race show clean sky there.
+BLANK = {
+    'platform_3_ani': range(51, 110),
+    'platform_3_ani2': range(106, 110),
+}
+
 CONTROL = {1, 4, 5, 12, 15, 18, 19, 26, 28, 43, 45, 70, 89}  # tags that belong to a timeline
 
 
@@ -805,6 +812,9 @@ def cmd_build(args):
                     sys.exit(f"FFDec rendered nothing for {r['name']} (exit {rc}; set GRODDLE_JAVA to a working Java 21)")
             for r, _ in items:
                 drawn = os.path.join(out, r['name'] + DRAWN + '.swf') if r.get('erase') else None
+                for i in BLANK.get(r['name'], ()):
+                    png = os.path.join(out, r['name'] + '.swf', f'{i + 1}.png')
+                    Image.new('RGBA', Image.open(png).size).save(png)
                 process(r, os.path.join(out, r['name'] + '.swf'), zoom, work, drawn)
                 plan['decos'][r['name']] = r
                 print(f"  {r['name']}: {r['frames']} frames, {r['unique']} unique, "
