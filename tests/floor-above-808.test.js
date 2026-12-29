@@ -29,9 +29,9 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { floorAbove, floorAboveIndex, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=cdc9d660');
-const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=010472bc');
-const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=fb99d84c');
+const { floorAbove, floorAboveIndex, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=796e3042');
+const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=ba2d9a15');
+const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=0843dec7');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=607fff4f');
 const { GLITCH_VIEW_H, HOME_INTERIOR_Y_CAM_OFFSET_BONUS, effectiveYCamOffset } = await import('../public/js/movement.js?v=9e4bf130');
 

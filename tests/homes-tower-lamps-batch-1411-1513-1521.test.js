@@ -94,17 +94,17 @@ globalThis.window ??= {
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6451e660');
 const { setBogApartment } = await import('../public/js/apartment.js?v=4bdacb64');
 const { BOG_APARTMENT, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=7f3a8f71');
-const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=010472bc');
+const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=ba2d9a15');
 const { isLampFurniture } = await import('../public/js/home-lights.js?v=54591cab');
 const { isStorageClass } = await import('../public/js/home-storage.js?v=288c03d1');
 const { isTrophyCaseClass } = await import('../public/js/old-house-storage.js?v=6520b224');
 const { spriteWorldHitBox } = await import('../public/js/pick.js?v=c2025d1b');
 const { pieceUrl, roomPieces } = await import('../public/js/home-wallpaper.js?v=607fff4f');
 const { TOWER_CHASSIS } = await import('../public/js/home-tower.js?v=05a12416');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=cdc9d660');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=796e3042');
 const { homeTowerFeature, towerApi, visitorTowerView } = await import('../public/js/features/home-tower-feature.js?v=98b0f50c');
 const { OPEN_HALL_STREETS, setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
-const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=4ffdc406');
+const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=d00d2240');
 const { WORLD_LABEL_FLAG } = await import('../public/js/world-text.js?v=965e337a');
 
 const ROOT = join(import.meta.dirname, '..');

@@ -51,7 +51,7 @@
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=32b2753f';
-import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=33ce3cea';
+import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=d8d1c8ef';
 import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, SIDE_WALL_KEEP, SIDE_WALL_SLOPE, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=5d11f865';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=efc6c979';

@@ -88,6 +88,16 @@ describe('W201 iPad 1112px minimap/clock overlap and gifts sync level', () => {
     assert.match(css, /\[data-ui="modern"\] #game-root:has\(\.street-nameplate\.is-placed\.is-under\) \.street-minimap\s*\{/);
   });
 
+  it('#2025: the route card and the button that brings the map back step down with the map', () => {
+    const css = readPub('style.css');
+    const map = /has\(\.street-nameplate\.is-placed\.is-under\) \.street-minimap\s*\{ top: calc\(2 \* var\(--hud-h\) \+ var\(--space-4\) \+ var\(--safe-t\)\); \}/;
+    assert.match(css, map);
+    const wide = css.slice(css.indexOf('/* #2025:'), css.indexOf('/* #348: under 760 px'));
+    assert.match(wide, /@media \(min-width: 761px\)/, 'a narrow window has its own stack, with the pins and buffs');
+    assert.match(wide, /\.is-under\) \.route-gps \{ top: calc\(2 \* var\(--hud-h\) \+ var\(--space-4\) \+ var\(--minimap-h, 0px\) \+ var\(--safe-t\)\); \}/);
+    assert.match(wide, /\.is-under\) \.smm-show \{ top: calc\(2 \* var\(--hud-h\) \+ var\(--space-4\) \+ var\(--safe-t\)\); \}/);
+  });
+
   it('gifts-feature.js sync preserves row.level instead of passing null', () => {
     const src = readPub('js/features/gifts-feature.js');
     assert.match(src, /apply\(row,\s*row\.side === 'gave' \? 'gave' : 'got',\s*Number\(row\.level\) \|\| null/);

@@ -52,8 +52,8 @@ import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=a6c63bd6';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=f968daae';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=cdc9d660';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=de5b105f';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=796e3042';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -90,7 +90,7 @@ import {
   houseRadioRowState,
   houseRadioWaiting,
   visitHouseRadio,
-} from '../house-radio.js?v=33ce3cea';
+} from '../house-radio.js?v=d8d1c8ef';
 
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 /** #782: the house (every house floor and the back yard; a Tower floor is this tsid too, homes-feature tells which). */
@@ -708,8 +708,40 @@ function ownerVerbs(engine) {
   verbs.push({ id: 'radio_choose', label: RADIO_TEXT.choose, enabled: true, reason: '', tooltip: 'Pick what your street plays. Your visitors hear it too.', durationMs: 0 });
   const steps = Boolean(st.on && list && list.tracks.length > 1);
   verbs.push({ id: 'radio_next', label: RADIO_TEXT.next, enabled: steps, reason: steps ? '' : st.on && list ? RADIO_TEXT.oneTrack : RADIO_TEXT.stopped, tooltip: '', durationMs: 0 });
+  // The House Radio is a cutting of this one: its offer has a row in Choose music, where few looked for it.
+  const cutting = cuttingOffer(engine);
+  if (cutting) verbs.push({ id: 'radio_cutting', label: HOUSE_RADIO_TEXT.cutting, enabled: cutting.ok, reason: cutting.text, tooltip: HOUSE_RADIO_TEXT.cuttingTip(cutting.price), durationMs: 0 });
   verbs.push({ id: 'radio_examine', label: RADIO_TEXT.examineVerb, enabled: true, reason: '', tooltip: '', durationMs: 0 });
   return verbs;
+}
+
+/** What a House Radio costs now and whether you can pay (houseRadioBuyCheck), with how many `waiting`; null with no home to keep one in. */
+function cuttingOffer(engine) {
+  const info = engine.query?.('homeHouseRadioState', engine) || null;
+  if (!info) return null;
+  const { owned } = info.state;
+  return {
+    ...houseRadioBuyCheck({ vineOwned: true, owned, count: info.owned || 0, currants: Number(engine.pc?.currants) || 0 }),
+    waiting: houseRadioWaiting({ owned, placed: info.placed, stored: info.stored ?? null }),
+  };
+}
+
+/** Take a cutting: asked first, since it costs currants; then bought as Choose music's row does. */
+function takeCutting(engine) {
+  const offer = cuttingOffer(engine);
+  if (!offer?.ok) return void (offer?.text && engine.toast?.(offer.text, 2600));
+  const buy = () => {
+    const out = engine.query?.('homeHouseRadioBuy', engine);
+    last = out?.ok ? 'house:cutting' : `house:buy:${out?.reason || 'no'}`;
+    if (out?.ok) engine.toast?.(offer.more ? HOUSE_RADIO_TEXT.anotherBoughtLine(offer.price) : HOUSE_RADIO_TEXT.boughtLine(offer.price), 6000);
+    publish(engine);
+  };
+  engine.prompt?.({
+    modal: true,
+    text: HOUSE_RADIO_TEXT.cuttingAsk(offer.price, offer.waiting),
+    choices: [{ label: HOUSE_RADIO_TEXT.cuttingYes, value: true }, { label: HOUSE_RADIO_TEXT.cuttingNo, value: false }],
+    onChoice: (v) => { if (v === true) buy(); },
+  });
 }
 
 function visitorVerbs(engine, { house = false } = {}) {
@@ -755,6 +787,9 @@ function runRadioVerb(engine, verbId) {
     last = 'next';
   } else if (verbId === 'radio_choose') {
     openSheet(engine);
+  } else if (verbId === 'radio_cutting') {
+    last = 'house:cutting?';
+    takeCutting(engine);
   }
   sync(engine, true);
   return true;

@@ -20,7 +20,7 @@ import { describe, it } from 'node:test';
 import { applyBuff, createBuffState, listActiveBuffs, resumeBuffsAfterAway } from '../public/js/buffs.js?v=5ea06fe1';
 import { setContentCatalogs } from '../public/js/content-catalogs.js?v=11094ba6';
 import { realtimeLine } from '../public/js/features/bug-report-feature.js?v=36e83cc4';
-import { isShopBoxTool, shopStockMax } from '../public/js/group-hall-social.js?v=1fa2b532';
+import { isShopBoxTool, shopStockMax } from '../public/js/group-hall-social.js?v=47999e6a';
 import { ICE_NUBBIN_SPOTS } from '../public/js/ice-nubbin-spots-data.js?v=f7bfc5f2';
 import { createMusicVoice } from '../public/js/music-voice.js?v=3218d24e';
 import { isStraddlingExtLightDeco } from '../public/js/street-ext.js?v=476c74c3';

@@ -118,6 +118,12 @@ export const HOUSE_RADIO_TEXT = Object.freeze({
   oneHere: 'One House Radio stands here already.',
   anotherTitle: 'Another House Radio',
   anotherLead: 'One for each of your places, each playing its own music.',
+  /** The Vine Radio's own verb (Global chat 2026-12-28: a player looked for another cutting in Cultivate and Decorate). */
+  cutting: 'Take a cutting',
+  cuttingTip: (price) => `It takes root as a House Radio, for one of your homes. ${price.toLocaleString('en-US')} currants.`,
+  cuttingAsk: (price, waiting = 0) => `Take a cutting for ${price.toLocaleString('en-US')} currants? It takes root as a House Radio, which plays your music in one of your homes.${waiting > 0 ? (waiting > 1 ? ` ${waiting} already wait in your furniture.` : ' One already waits in your furniture.') : ''}`,
+  cuttingYes: 'Take it',
+  cuttingNo: 'Never mind',
   /** #995: shown in the row while some wait in furniture storage. */
   waiting: (n) => (n > 1 ? `${n} wait in your furniture · place them in Decorate` : 'One waits in your furniture · place it in Decorate'),
   anotherBoughtLine: (price) => `You paid ${price.toLocaleString('en-US')} currants for another House Radio. It waits in your furniture: place it in Decorate.`,

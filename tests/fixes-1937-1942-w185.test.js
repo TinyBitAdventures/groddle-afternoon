@@ -13,10 +13,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 import { seatedPoseFor } from '../public/js/avatar-anims.js?v=7fe9e3ff';
-import { lyingPose, restKind } from '../public/js/sit-lie.js?v=4c5e42e2';
+import { lyingPose, restKind } from '../public/js/sit-lie.js?v=208074d5';
 import { dressTower, homeFrontsState, resetHomeFrontsForTests, setHomeStreetOwner, tickHomeFronts } from '../public/js/home-front.js?v=d0729773';
 import { composeTower } from '../public/js/home-tower.js?v=05a12416';
-import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=f642bc65';
+import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=7b364e8b';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=96228123';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

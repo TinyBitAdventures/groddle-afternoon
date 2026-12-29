@@ -95,14 +95,14 @@ const {
   snapPlacement,
   toggleApartmentBareBulb,
   toggleSnapFrameOrientation,
-} = await import('../public/js/home-decor.js?v=010472bc');
+} = await import('../public/js/home-decor.js?v=ba2d9a15');
 const { findClimbWallNear } = await import('../public/js/street-model.js?v=4ded635c');
 const {
   greenhouseSkyPalette,
   homesFeature,
   isGreenhouseCeiling,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=cdc9d660');
+} = await import('../public/js/features/homes-feature.js?v=796e3042');
 
 after(() => {
   setBogApartment(false);

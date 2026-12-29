@@ -284,37 +284,37 @@
    "id": "site",
    "name": "groddle-afternoon-site",
    "url": "https://github.com/TinyBitAdventures/groddle-afternoon-site",
-   "ref": "v0.106.0",
-   "commit": "7d042e00",
+   "ref": "v0.106.1",
+   "commit": "8da08722",
    "licence": "MIT",
    "history": {
-    "commits": 914,
+    "commits": 915,
     "first": "2026-10-24",
     "latest": "2026-12-28"
    },
    "code": {
-    "files": 321,
-    "lines": 119020,
-    "bytes": 6353863
+    "files": 324,
+    "lines": 119607,
+    "bytes": 6393183
    },
    "languages": [
     {
      "id": "php",
      "label": "PHP",
-     "files": 252,
-     "lines": 98897
+     "files": 253,
+     "lines": 99133
     },
     {
      "id": "javascript",
      "label": "JavaScript",
-     "files": 45,
-     "lines": 15254
+     "files": 46,
+     "lines": 15497
     },
     {
      "id": "css",
      "label": "CSS",
-     "files": 16,
-     "lines": 4692
+     "files": 17,
+     "lines": 4800
     },
     {
      "id": "html",
@@ -328,8 +328,8 @@
      "id": "pages",
      "label": "Pages, blocks and menu",
      "path": "the rest of src/",
-     "files": 275,
-     "lines": 97930
+     "files": 277,
+     "lines": 98409
     },
     {
      "id": "ledger",
@@ -342,8 +342,8 @@
      "id": "styles",
      "label": "Styles",
      "path": "style.css",
-     "files": 16,
-     "lines": 4692
+     "files": 17,
+     "lines": 4800
     },
     {
      "id": "templates",
@@ -379,14 +379,14 @@
     {
      "id": "art",
      "label": "Art and sound",
-     "files": 59,
-     "bytes": 398333
+     "files": 60,
+     "bytes": 420389
     },
     {
      "id": "data",
      "label": "Data (JSON)",
-     "files": 56,
-     "bytes": 467633
+     "files": 57,
+     "bytes": 475171
     },
     {
      "id": "docs",
@@ -395,7 +395,7 @@
      "bytes": 17677
     }
    ],
-   "totalFiles": 439,
+   "totalFiles": 444,
    "tests": {
     "files": 431,
     "cases": 6096,

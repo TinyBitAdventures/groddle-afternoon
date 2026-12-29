@@ -17132,6 +17132,12 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 }
 /* The route card (To: / Next:) stacks under the map: --minimap-h is what the map takes (0 when hidden). */
 [data-ui="modern"] #game-root .route-gps { top: calc(var(--hud-h) + var(--space-3) + var(--minimap-h, 0px) + var(--safe-t)); }
+/* #2025: with the street's name dropped under the pills (.is-under: an iPad with a skill in the top bar) the map steps
+   down under it (W201), so the card under the map and the button that brings the map back step down as far. */
+@media (min-width: 761px) {
+  [data-ui="modern"] #game-root:has(.street-nameplate.is-placed.is-under) .route-gps { top: calc(2 * var(--hud-h) + var(--space-4) + var(--minimap-h, 0px) + var(--safe-t)); }
+  [data-ui="modern"] #game-root:has(.street-nameplate.is-placed.is-under) .smm-show { top: calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t)); }
+}
 /* #348: under 760 px the street's name drops under the pills (and the map under it): the card goes under both.
    One stack under the name: the map stands top right, the pinned quests and under them the buff strip
    top left, and the card (the width of a phone) goes under the taller side. G860 (#416): it lay over

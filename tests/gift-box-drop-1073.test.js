@@ -21,14 +21,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GIFT_BOX, GIFT_WRAPPED, boxStack, giftTag, stackBox } from '../public/js/gifts.js?v=81b61a24';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=52e1b3cc';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=51c95d7a';
 import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=d0461f2e';
 import { wholeStack } from '../public/js/whole-stack.js?v=b89722ca';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { page } from './social-fake-dom.js';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=c4367706';
-import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=010472bc';
+import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=ba2d9a15';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=070acc9b';
 import { packPickupFull, packPickupRoom } from '../public/js/pickup-room.js?v=a34d82e0';
 

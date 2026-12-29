@@ -15,8 +15,8 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=3235dc85';
-import { restoreWireId } from '../public/js/home-street-mp.js?v=471296c7';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=a2c9d326';
+import { restoreWireId } from '../public/js/home-street-mp.js?v=39f951a8';
 import { towerFloorProject, towerFloorWire } from '../public/js/home-tower.js?v=05a12416';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=11094ba6';
 import { applyAchievementProgress, createAchievementState, getAchievementProgress } from '../public/js/achievements.js?v=7630aef5';

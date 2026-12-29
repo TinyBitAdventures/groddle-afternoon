@@ -65,8 +65,8 @@ import {
   setRadioState,
 } from '../public/js/home-cultivation.js?v=5c5a9d3a';
 import { MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, RADIO_USUAL_DX, fixtureFits, fixtureText, radioOut } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=cdc9d660';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=4467ca28';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=796e3042';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=e5aeac41';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=a6c63bd6';
 import { page } from './social-fake-dom.js';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=b0793a8f';
@@ -416,6 +416,31 @@ describe('9. Choose music opens, a 2012 window in Classic', () => {
   });
   after(() => {
     globalThis.document = saved;
+  });
+
+  it('Take a cutting on its own menu (Global chat 2026-12-28): asks first, then buys the House Radio', () => {
+    const engine = fakeEngine({ home: { state: { on: true, pick: 'region:76' } } });
+    const query = engine.query;
+    let bought = 0;
+    engine.pc = { currants: 2500 };
+    engine.query = (name, ...args) => {
+      if (name === 'homeHouseRadioState') return { state: { owned: bought > 0 }, owned: bought, placed: false, stored: bought };
+      if (name === 'homeHouseRadioBuy') { bought += 1; engine.pc.currants -= 2000; return { ok: true }; }
+      return query?.call(engine, name, ...args) ?? null;
+    };
+    const asked = [];
+    const toasts = [];
+    engine.prompt = (p) => asked.push(p);
+    engine.toast = (t) => toasts.push(t);
+    assert.equal(radioFeature._verb(engine, 'radio_cutting'), true);
+    assert.match(asked[0].text, /^Take a cutting for 2,000 currants\?/);
+    asked[0].onChoice(false);
+    assert.equal(bought, 0, 'Never mind costs nothing');
+    asked[0].onChoice(true);
+    assert.deepEqual([bought, engine.pc.currants], [1, 500]);
+    assert.match(toasts[0], /It waits in your furniture: place it in Decorate\.$/);
+    radioFeature._verb(engine, 'radio_cutting');
+    assert.deepEqual([asked.length, toasts[1]], [1, 'You need 2,000 currants'], 'too few: said, not asked');
   });
 
   it('the owner\'s Choose music opens the sheet with its three tabs, Street style music first', () => {
