@@ -324,6 +324,106 @@
    ],
    "png_sha": "f7033afe6cdb188b"
   },
+  "arbito_arrow_2": {
+   "swf": "bundle:arbito1.swf#arbito_arrow_2",
+   "swf_sha": "2566e72da641e2c7",
+   "stage": [
+    131.95,
+    78.35
+   ],
+   "root_frames": 29,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint, Crystal Climb",
+   "png": [
+    264,
+    157
+   ],
+   "png_sha": "ad2cb62b6ff8e55e"
+  },
+  "arbito_hill_3": {
+   "swf": "bundle:arbito1.swf#arbito_hill_3",
+   "swf_sha": "b8f38bb5d207bf57",
+   "stage": [
+    736.35,
+    265.4
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    1473,
+    531
+   ],
+   "png_sha": "843e9d39d33856ed"
+  },
+  "arbito_platform_1": {
+   "swf": "bundle:arbito1.swf#arbito_platform_1",
+   "swf_sha": "0aafe27ffc12126e",
+   "stage": [
+    211.4,
+    43.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Crystal Climb",
+   "png": [
+    423,
+    87
+   ],
+   "png_sha": "28e5acfe0c4f9807"
+  },
+  "arbito_platform_2": {
+   "swf": "bundle:arbito1.swf#arbito_platform_2",
+   "swf_sha": "97965797c5deef72",
+   "stage": [
+    181.7,
+    42.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Crystal Climb",
+   "png": [
+    364,
+    84
+   ],
+   "png_sha": "5d341b699f617648"
+  },
+  "arbito_platform_3": {
+   "swf": "bundle:arbito1.swf#arbito_platform_3",
+   "swf_sha": "3882eebfbc9a47c1",
+   "stage": [
+    183.7,
+    44.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Space Race",
+   "png": [
+    368,
+    88
+   ],
+   "png_sha": "21ccaac4dbe7585a"
+  },
   "bench_01_anautumnsday": {
    "swf": "bundle:quest01.swf#bench_01_anautumnsday",
    "swf_sha": "c00d6bf344cbce89",
@@ -344,6 +444,26 @@
    ],
    "png_sha": "018d0790fecf379b"
   },
+  "bg_land_1b": {
+   "swf": "bundle:arbito1.swf#bg_land_1b",
+   "swf_sha": "e73355b62b420de1",
+   "stage": [
+    1000.0,
+    161.05
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    2000,
+    323
+   ],
+   "png_sha": "20102e0b45c0ad2c"
+  },
   "blank": {
    "swf": "bundle:subway1.swf#blank",
    "swf_sha": "32d6afcb91bfd637",
@@ -362,6 +482,46 @@
     156
    ],
    "png_sha": "3d91c4b9f476bf59"
+  },
+  "block_2": {
+   "swf": "bundle:arbito1.swf#block_2",
+   "swf_sha": "6e96ddf93e73a700",
+   "stage": [
+    142.3,
+    109.3
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Crystal Climb",
+   "png": [
+    285,
+    219
+   ],
+   "png_sha": "384231df682537ce"
+  },
+  "block_3": {
+   "swf": "bundle:arbito1.swf#block_3",
+   "swf_sha": "ce1fe852054c26b5",
+   "stage": [
+    144.3,
+    111.3
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Crystal Climb",
+   "png": [
+    289,
+    223
+   ],
+   "png_sha": "c9da9a1428d26a69"
   },
   "bubble_test": {
    "swf": "bundle:quest06.swf#bubble_test",
@@ -543,6 +703,26 @@
     175
    ],
    "png_sha": "9426053de15adad1"
+  },
+  "bush15": {
+   "swf": "bundle:arbito1.swf#bush15",
+   "swf_sha": "f343295f15594405",
+   "stage": [
+    293.55,
+    201.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Time Warp",
+   "png": [
+    588,
+    402
+   ],
+   "png_sha": "c3bb092e6cd6943f"
   },
   "bush_greenExplody": {
    "swf": "bundle:newxp.swf#bush_greenExplody",
@@ -2398,6 +2578,26 @@
    ],
    "png_sha": "be9e8372863e5c84"
   },
+  "fabric_cloud_1": {
+   "swf": "bundle:kukubee.swf#fabric_cloud_1",
+   "swf_sha": "01198e719cd2990b",
+   "stage": [
+    250.2,
+    135.45
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Picto Pattern",
+   "png": [
+    501,
+    271
+   ],
+   "png_sha": "ff78f054db63cf96"
+  },
   "fence_wood2": {
    "swf": "bundle:newxp.swf#fence_wood2",
    "swf_sha": "94d8ab4d81dbc328",
@@ -3169,6 +3369,26 @@
    ],
    "png_sha": "4b69b5a2db0b57d4"
   },
+  "groddle_up_arrows": {
+   "swf": "bundle:groddle1.swf#groddle_up_arrows",
+   "swf_sha": "b6260dc94a768f9b",
+   "stage": [
+    70.0,
+    95.0
+   ],
+   "root_frames": 30,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Amazing Race (17 of them; ANIMATED in the original, arrows fade in one after another: wants the strip in js/deco-anim-list.js too, tools/deco-pipeline/animate.py SCENE_ANIMATED)",
+   "png": [
+    140,
+    190
+   ],
+   "png_sha": "5710ae516c18a23f"
+  },
   "ground_large_1": {
    "swf": "bundle:zutto1.swf#ground_large_1",
    "swf_sha": "844411ebd7b71c1b",
@@ -3347,6 +3567,26 @@
    ],
    "png_sha": "f915eaf47859ee68"
   },
+  "hill_3b": {
+   "swf": "bundle:arbito1.swf#hill_3b",
+   "swf_sha": "b45bc562ffee0d16",
+   "stage": [
+    736.35,
+    265.4
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    1473,
+    531
+   ],
+   "png_sha": "92439205c1171505"
+  },
   "hill_distant1": {
    "swf": "bundle:corey3.swf#hill_distant1",
    "swf_sha": "ece02a82f0a3cfb7",
@@ -3384,6 +3624,126 @@
     642
    ],
    "png_sha": "b7527edb6f1e9aa0"
+  },
+  "hill_small_1": {
+   "swf": "bundle:arbito1.swf#hill_small_1",
+   "swf_sha": "9fc829c8457fb654",
+   "stage": [
+    382.7,
+    115.45
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    766,
+    231
+   ],
+   "png_sha": "eac0c9e2caa1a84e"
+  },
+  "hill_small_1b": {
+   "swf": "bundle:arbito1.swf#hill_small_1b",
+   "swf_sha": "f6580b6b10a19235",
+   "stage": [
+    382.85,
+    111.8
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    766,
+    224
+   ],
+   "png_sha": "83bcb32aa91b553c"
+  },
+  "hill_small_2": {
+   "swf": "bundle:arbito1.swf#hill_small_2",
+   "swf_sha": "c8fdf9a1b35a3ac9",
+   "stage": [
+    417.3,
+    113.35
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    835,
+    227
+   ],
+   "png_sha": "62304424fc360c3b"
+  },
+  "hill_small_2b": {
+   "swf": "bundle:arbito1.swf#hill_small_2b",
+   "swf_sha": "86615eb47726f8e4",
+   "stage": [
+    417.3,
+    113.35
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    835,
+    227
+   ],
+   "png_sha": "b38bd5107bcc966f"
+  },
+  "hill_small_3": {
+   "swf": "bundle:arbito1.swf#hill_small_3",
+   "swf_sha": "32171a97921dc6ab",
+   "stage": [
+    417.2,
+    68.95
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    835,
+    138
+   ],
+   "png_sha": "b1ad9c84616f1a73"
+  },
+  "hill_small_3b": {
+   "swf": "bundle:arbito1.swf#hill_small_3b",
+   "swf_sha": "68cc4ba6ff7ac92e",
+   "stage": [
+    417.2,
+    68.95
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    835,
+    138
+   ],
+   "png_sha": "40af9bd9d67f4601"
   },
   "hills_bg1_1": {
    "swf": "bundle:corey3.swf#hills_bg1_1",
@@ -3479,6 +3839,26 @@
     646
    ],
    "png_sha": "9315d291316b032d"
+  },
+  "hole_2": {
+   "swf": "bundle:arbito1.swf#hole_2",
+   "swf_sha": "c4972f78d08d098c",
+   "stage": [
+    69.25,
+    16.85
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Time Warp",
+   "png": [
+    139,
+    34
+   ],
+   "png_sha": "805e60b5bdac9f54"
   },
   "hole_cover": {
    "swf": "bundle:corey3.swf#hole_cover",
@@ -3953,6 +4333,46 @@
     466
    ],
    "png_sha": "e5d0eaf6d2a9f670"
+  },
+  "ladder_striped_base_01a_newxpblack": {
+   "swf": "bundle:newxp_cloud.swf#ladder_striped_base_01a_newxpblack",
+   "swf_sha": "9194269ffb566c2e",
+   "stage": [
+    62.85,
+    89.85
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Mental Block, Mental Block 2",
+   "png": [
+    126,
+    180
+   ],
+   "png_sha": "94e2001a1654d618"
+  },
+  "ladder_striped_tile_01a_newxpblack": {
+   "swf": "bundle:newxp_cloud.swf#ladder_striped_tile_01a_newxpblack",
+   "swf_sha": "8970545d681f30f2",
+   "stage": [
+    49.85,
+    88.55
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Mental Block, Mental Block 2",
+   "png": [
+    100,
+    178
+   ],
+   "png_sha": "13a287bdc320d6ac"
   },
   "ladder_tile_cap_1_metal": {
    "swf": "bundle:meomi2.swf#ladder_tile_cap_1_metal",
@@ -5407,6 +5827,126 @@
    ],
    "png_sha": "05227ce954aa3288"
   },
+  "object_3": {
+   "swf": "bundle:arbito1.swf#object_3",
+   "swf_sha": "58c7c655ce5978ad",
+   "stage": [
+    223.8,
+    190.75
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Space Race",
+   "png": [
+    448,
+    382
+   ],
+   "png_sha": "3e01dcb38def395b"
+  },
+  "object_3b": {
+   "swf": "bundle:arbito1.swf#object_3b",
+   "swf_sha": "0b31956948c987b8",
+   "stage": [
+    223.8,
+    190.75
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Space Race",
+   "png": [
+    448,
+    382
+   ],
+   "png_sha": "d5e34d0397e9bd1e"
+  },
+  "object_3c": {
+   "swf": "bundle:arbito1.swf#object_3c",
+   "swf_sha": "baa0d8a64a326e03",
+   "stage": [
+    223.8,
+    190.75
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Space Race",
+   "png": [
+    448,
+    382
+   ],
+   "png_sha": "4302a7b53870c6f8"
+  },
+  "object_4": {
+   "swf": "bundle:arbito1.swf#object_4",
+   "swf_sha": "b3c1159b57f39105",
+   "stage": [
+    195.5,
+    375.6
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Crystal Climb",
+   "png": [
+    391,
+    752
+   ],
+   "png_sha": "f546c3538bc6204f"
+  },
+  "object_4b": {
+   "swf": "bundle:arbito1.swf#object_4b",
+   "swf_sha": "fe3b9d80e7ab638e",
+   "stage": [
+    195.5,
+    375.6
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Crystal Climb",
+   "png": [
+    391,
+    752
+   ],
+   "png_sha": "b69c3ddd32d7a620"
+  },
+  "patch_grass_1": {
+   "swf": "bundle:arbito1.swf#patch_grass_1",
+   "swf_sha": "5916e94ce9c05db3",
+   "stage": [
+    200.0,
+    30.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    400,
+    62
+   ],
+   "png_sha": "0fcf7fb6caa0b337"
+  },
   "patch_hilite1": {
    "swf": "bundle:corey3.swf#patch_hilite1",
    "swf_sha": "0a4d7a46fbbfd0fb",
@@ -5751,6 +6291,46 @@
    ],
    "png_sha": "dbb43c3fe93846c3"
   },
+  "pillar": {
+   "swf": "bundle:newxp_misc.swf#pillar",
+   "swf_sha": "91d9eeace876a8ec",
+   "stage": [
+    175.55,
+    503.65
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in tile (B.T.C Room #3)",
+   "png": [
+    352,
+    1008
+   ],
+   "png_sha": "576b0c1c2488db8b"
+  },
+  "pillar_4": {
+   "swf": "bundle:arbito1.swf#pillar_4",
+   "swf_sha": "81ac4856c7c9178f",
+   "stage": [
+    645.05,
+    369.95
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    1291,
+    740
+   ],
+   "png_sha": "1845e87b7ee81709"
+  },
   "pillar_back": {
    "swf": "bundle:pol_int_alakol.swf#pillar_back",
    "swf_sha": "d58f360e681805d8",
@@ -5791,6 +6371,26 @@
    ],
    "png_sha": "f48144edf1f0218b"
   },
+  "pillar_small_3a": {
+   "swf": "bundle:arbito1.swf#pillar_small_3a",
+   "swf_sha": "465739bc160860ed",
+   "stage": [
+    133.05,
+    163.8
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    267,
+    328
+   ],
+   "png_sha": "2e9f55bd5be19ff2"
+  },
   "placeholder_storage": {
    "swf": "bundle:pol_int_alakol.swf#placeholder_storage",
    "swf_sha": "3b75932f8c5f5843",
@@ -5830,6 +6430,46 @@
     83
    ],
    "png_sha": "9aa66c5b4469c358"
+  },
+  "planet_1_back": {
+   "swf": "bundle:arbito1.swf#planet_1_back",
+   "swf_sha": "14e51b97d3b13067",
+   "stage": [
+    634.55,
+    636.15
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    1270,
+    1273
+   ],
+   "png_sha": "ca7e89587ac30f75"
+  },
+  "planet_1_front": {
+   "swf": "bundle:arbito1.swf#planet_1_front",
+   "swf_sha": "65d99ee857ca2fbe",
+   "stage": [
+    320.5,
+    634.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    641,
+    1270
+   ],
+   "png_sha": "89c12aa63aa83a92"
   },
   "plat_tile_cap_0_sidewalk": {
    "swf": "bundle:meomi2.swf#plat_tile_cap_0_sidewalk",
@@ -5925,6 +6565,166 @@
     260
    ],
    "png_sha": "511a4649608db85d"
+  },
+  "platform_2b": {
+   "swf": "bundle:arbito1.swf#platform_2b",
+   "swf_sha": "641649871247881f",
+   "stage": [
+    181.7,
+    42.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Crystal Climb",
+   "png": [
+    364,
+    84
+   ],
+   "png_sha": "77532e1e29c2e0df"
+  },
+  "platform_3b": {
+   "swf": "bundle:arbito1.swf#platform_3b",
+   "swf_sha": "306453511f720315",
+   "stage": [
+    183.7,
+    44.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Space Race",
+   "png": [
+    368,
+    88
+   ],
+   "png_sha": "78e89a5536d9392f"
+  },
+  "platform_with_xsection_1": {
+   "swf": "bundle:kukubee.swf#platform_with_xsection_1",
+   "swf_sha": "e21776387952ba9a",
+   "stage": [
+    1361.9,
+    190.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Picto Pattern",
+   "png": [
+    2724,
+    380
+   ],
+   "png_sha": "d3f4790a343ed8dd"
+  },
+  "puddle_3": {
+   "swf": "bundle:arbito1.swf#puddle_3",
+   "swf_sha": "26b130ba6f5baccf",
+   "stage": [
+    191.95,
+    80.7
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Time Warp",
+   "png": [
+    384,
+    162
+   ],
+   "png_sha": "7a93a2f287da6306"
+  },
+  "puddle_3b": {
+   "swf": "bundle:arbito1.swf#puddle_3b",
+   "swf_sha": "454f50fbc888cb35",
+   "stage": [
+    112.8,
+    51.85
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Time Warp",
+   "png": [
+    226,
+    104
+   ],
+   "png_sha": "a77cb8c5402d8b9c"
+  },
+  "puddle_3c": {
+   "swf": "bundle:arbito1.swf#puddle_3c",
+   "swf_sha": "b5359d921fbb65e7",
+   "stage": [
+    91.2,
+    37.55
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Time Warp",
+   "png": [
+    183,
+    76
+   ],
+   "png_sha": "1fb16fedae5ebe72"
+  },
+  "ramp_1": {
+   "swf": "bundle:arbito1.swf#ramp_1",
+   "swf_sha": "42f8c2c64ae8e97d",
+   "stage": [
+    749.05,
+    575.3
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    1499,
+    1151
+   ],
+   "png_sha": "262aab2ca8aea3e3"
+  },
+  "ramp_2": {
+   "swf": "bundle:arbito1.swf#ramp_2",
+   "swf_sha": "bfbaff59bdf65715",
+   "stage": [
+    775.2,
+    160.75
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    1551,
+    322
+   ],
+   "png_sha": "f0cb42d3f423ecf3"
   },
   "rook_hall_placeholder_caveman": {
    "swf": "bundle:firebog.swf#rook_hall_placeholder_caveman",
@@ -6063,6 +6863,46 @@
    ],
    "png_sha": "6d8bdba43ff8f309"
   },
+  "sky_black_2000x1000": {
+   "swf": "bundle:arbito1.swf#sky_black_2000x1000",
+   "swf_sha": "4ff775724b0bd587",
+   "stage": [
+    2000.0,
+    1000.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    4000,
+    2000
+   ],
+   "png_sha": "3a36fdc07e731a0a"
+  },
+  "sky_black_2000x500": {
+   "swf": "bundle:arbito1.swf#sky_black_2000x500",
+   "swf_sha": "0a5ffa0709c541cb",
+   "stage": [
+    2000.0,
+    500.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    4000,
+    1000
+   ],
+   "png_sha": "a39b76bf4a4dda7a"
+  },
   "sky_greenGradient": {
    "swf": "bundle:corey3.swf#sky_greenGradient",
    "swf_sha": "2e1de26615da9f65",
@@ -6101,6 +6941,26 @@
    ],
    "png_sha": "e71a2855fbd7b782"
   },
+  "square_equilateral_01a_arbito_Transparency": {
+   "swf": "bundle:arbito1.swf#square_equilateral_01a_arbito_Transparency",
+   "swf_sha": "871170e7c9bcd748",
+   "stage": [
+    134.0,
+    134.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Mental Block (the panes of its boards)",
+   "png": [
+    268,
+    268
+   ],
+   "png_sha": "e7cf68dded709593"
+  },
   "stars_fade": {
    "swf": "bundle:zutto1.swf#stars_fade",
    "swf_sha": "ff46c9cfe23eb08d",
@@ -6119,6 +6979,146 @@
     767
    ],
    "png_sha": "4fdf788f0de86152"
+  },
+  "statue_head_2": {
+   "swf": "bundle:arbito1.swf#statue_head_2",
+   "swf_sha": "2202dcb250f15c12",
+   "stage": [
+    638.0,
+    583.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Time Warp",
+   "png": [
+    1276,
+    1168
+   ],
+   "png_sha": "fcf05be3f40a38f5"
+  },
+  "step1_four": {
+   "swf": "bundle:arbito1.swf#step1_four",
+   "swf_sha": "7a885eb6b2fd8450",
+   "stage": [
+    180.5,
+    121.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    361,
+    243
+   ],
+   "png_sha": "ecdfc8c4a9adc869"
+  },
+  "step1_single": {
+   "swf": "bundle:arbito1.swf#step1_single",
+   "swf_sha": "73219673298235ea",
+   "stage": [
+    120.5,
+    61.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    241,
+    123
+   ],
+   "png_sha": "d6b686bd11863e9d"
+  },
+  "step1_two": {
+   "swf": "bundle:arbito1.swf#step1_two",
+   "swf_sha": "85b0ab8776b1ed2e",
+   "stage": [
+    140.5,
+    81.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Star Sprint",
+   "png": [
+    281,
+    163
+   ],
+   "png_sha": "7372b9a8caf23e4a"
+  },
+  "step_1a": {
+   "swf": "bundle:arbito1.swf#step_1a",
+   "swf_sha": "e82dc42fa1d1d0f4",
+   "stage": [
+    97.75,
+    71.6
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Crystal Climb",
+   "png": [
+    196,
+    144
+   ],
+   "png_sha": "cf37978c9ad529e9"
+  },
+  "step_2a": {
+   "swf": "bundle:arbito1.swf#step_2a",
+   "swf_sha": "3f5da24502a42504",
+   "stage": [
+    96.25,
+    70.1
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Crystal Climb",
+   "png": [
+    193,
+    141
+   ],
+   "png_sha": "6f22b13ea2df54ac"
+  },
+  "step_3a": {
+   "swf": "bundle:arbito1.swf#step_3a",
+   "swf_sha": "3a09f2ce12b6ae03",
+   "stage": [
+    90.2,
+    72.1
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Space Race",
+   "png": [
+    181,
+    145
+   ],
+   "png_sha": "bf982fa1145bb826"
   },
   "stripes_background": {
    "swf": "bundle:firebog.swf#stripes_background",
@@ -6578,6 +7578,66 @@
     1474
    ],
    "png_sha": "7d2c7d5de290fb7d"
+  },
+  "treehouselight_lantern_off_limbo1": {
+   "swf": "bundle:limbo1.swf#treehouselight_lantern_off_limbo1",
+   "swf_sha": "dc78d64822efc4c2",
+   "stage": [
+    60.75,
+    67.85
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in light",
+   "png": [
+    122,
+    136
+   ],
+   "png_sha": "3db330d6136fc990"
+  },
+  "treehouselight_lantern_on_limbo1": {
+   "swf": "bundle:limbo1.swf#treehouselight_lantern_on_limbo1",
+   "swf_sha": "54a54d495ec963e5",
+   "stage": [
+    60.75,
+    67.85
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in light",
+   "png": [
+    122,
+    136
+   ],
+   "png_sha": "b2a44b0719a42b59"
+  },
+  "treehouselight_round_on_limbo1": {
+   "swf": "bundle:limbo1.swf#treehouselight_round_on_limbo1",
+   "swf_sha": "0db19d66b3da33f8",
+   "stage": [
+    61.0,
+    61.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in light (Walk Toward the Light)",
+   "png": [
+    122,
+    122
+   ],
+   "png_sha": "b7e986f9926037d8"
   },
   "ug_boulders1": {
    "swf": "bundle:corey3.swf#ug_boulders1",
