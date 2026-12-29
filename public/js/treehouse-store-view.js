@@ -10,6 +10,11 @@ const RUNG = Object.freeze({ s: 'groddle_ladder_tile_center_00_basicWood', w: 56
 const FOOT = Object.freeze({ s: 'groddle_ladder_tile_cap_1_basicWood', w: 56, h: 45, scale: 1 });
 const HOLE = Object.freeze({ s: 'hatch_hole_back', w: 150, h: 31, scale: 1 });
 const FRAME = Object.freeze({ s: 'hatch_hole_middleplus_frame', w: 130, h: 9, scale: 1 });
+/** The room art sliced across the deck front below the hatch so a climber passes through the hole, not outside it. */
+const DECK_ART = Object.freeze({ s: 'treehouse_interior_01', w: 1353, h: 737, top: 158, scale: 1 });
+const FOREGROUND_HALF_W = 96;
+/** Above avatars (zIndex 50) and below front furniture (90), matching bog-apartment.js bogApartmentHoleForeground. */
+export const TREEHOUSE_HATCH_FRONT_Z = 85;
 /** The hatch's front edge on the deck, a little under its walk line. */
 const HATCH_DY = 16;
 
@@ -35,18 +40,40 @@ export function treehouseStoreSprites(engine, deco, floorY = 620) {
   const w = HOLE.w;
   dark.poly([-w / 2 + 12, 0, -w / 2 + 40, -HOLE.h + 7, w / 2 - 22, -HOLE.h + 7, w / 2 - 40, 0]).fill({ color: 0x14110c, alpha: 0.92 });
   hatch.addChild(dark, deco(PIXI, HOLE, 0, 0));
-  // The ladder's top, out of the hole: its foot behind the hatch's front frame.
+  // The ladder's top, out of the hole: its foot sits behind the foreground front frame (`front` below).
   for (const y of [-2, -2 - RUNG.h + 1]) hatch.addChild(deco(PIXI, RUNG, 0, y));
-  hatch.addChild(deco(PIXI, FRAME, -4, 4));
   Object.assign(hatch, { x: S.hatchX, y: floorY + HATCH_DY, zIndex: 9, label: 'treehouse-store-hatch', _worldHitW: 96, _worldHitH: 100 });
+
+  // Foreground cover above avatars (zIndex 85): the deck's front edge and beam sliced from the room art plus the
+  // hatch's front lip (`FRAME`), so climbing down or up passes cleanly through the hole instead of in front of it.
+  const frontY = floorY + HATCH_DY;
+  const frontH = Math.max(0, S.top - frontY);
+  const front = new PIXI.Container();
+  front.label = 'treehouse-store-hatch-front';
+  front.zIndex = TREEHOUSE_HATCH_FRONT_Z;
+  front.eventMode = 'none';
+  front.interactiveChildren = false;
+  if (frontH > 0) {
+    const deck = deco(PIXI, DECK_ART, DECK_ART.w / 2, DECK_ART.top + DECK_ART.h);
+    deck.label = 'treehouse-store-deck-lip';
+    const mask = new PIXI.Graphics();
+    mask.label = 'treehouse-store-deck-lip-mask';
+    mask.rect(S.hatchX - FOREGROUND_HALF_W, frontY, FOREGROUND_HALF_W * 2, frontH).fill(0xffffff);
+    deck.mask = mask;
+    front.addChild(mask, deck);
+  }
+  const lip = deco(PIXI, FRAME, S.hatchX - 4, frontY + 4);
+  lip.label = 'treehouse-store-hatch-frame';
+  front.addChild(lip);
+
   // The ladder is drawn with the room: this is only its hit area (nothing drawn).
   const ladder = new PIXI.Container();
   const hit = new PIXI.Graphics();
   hit.rect(-40, -(S.y - S.top), 80, S.y - S.top).fill({ color: 0xffffff, alpha: 0.001 });
   ladder.addChild(hit);
   Object.assign(ladder, { x: S.hatchX, y: S.y, zIndex: 9, label: 'treehouse-store-foot', _worldHitW: 80, _worldHitH: S.y - S.top });
-  engine.entityLayer.addChild(hatch, ladder);
-  return { hatch, ladder };
+  engine.entityLayer.addChild(hatch, ladder, front);
+  return { hatch, ladder, front };
 }
 
 /** The two targets on those sprites, for the feature that owns the scene. Returns { hatch, ladder }. */

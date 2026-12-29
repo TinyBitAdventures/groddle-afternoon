@@ -113,6 +113,29 @@ describe('its hatch, its ladder and the place a thing lands', () => {
     assert.ok(TREEHOUSE.arriveX - (S.hatchX + w / 2) >= 100, `${TREEHOUSE.arriveX} to ${S.hatchX + w / 2}`);
   });
 
+  it('mounts the hatch front rim and deck front lip above avatars (zIndex 85) so climbers pass through the hole, not outside it', async () => {
+    const { TREEHOUSE_HATCH_FRONT_Z, treehouseStoreSprites } = await import('../public/js/treehouse-store-view.js');
+    assert.ok(TREEHOUSE_HATCH_FRONT_Z > 50 && TREEHOUSE_HATCH_FRONT_Z < 90, `zIndex ${TREEHOUSE_HATCH_FRONT_Z} between avatar (50) and front furniture (90)`);
+    class MockNode {
+      constructor() { this.children = []; }
+      addChild(...kids) { this.children.push(...kids); return kids[0]; }
+      poly() { return this; }
+      rect(...args) { this._rect = args; return this; }
+      fill() { return this; }
+    }
+    const entityLayer = new MockNode();
+    const engine = { PIXI: { Container: MockNode, Graphics: MockNode }, entityLayer };
+    const deco = (_PIXI, item, x, y) => Object.assign(new MockNode(), { sprite: item.s, x, y });
+    const res = treehouseStoreSprites(engine, deco, DECK);
+    assert.ok(res.front, 'returns foreground cover container');
+    assert.equal(res.front.zIndex, TREEHOUSE_HATCH_FRONT_Z);
+    assert.equal(res.front.eventMode, 'none');
+    assert.ok(entityLayer.children.includes(res.front), 'mounted in entityLayer');
+    assert.ok(res.front.children.some((c) => c.label === 'treehouse-store-hatch-frame' && c.sprite === 'hatch_hole_middleplus_frame'));
+    assert.ok(res.front.children.some((c) => c.label === 'treehouse-store-deck-lip' && c.sprite === 'treehouse_interior_01' && c.mask?.label === 'treehouse-store-deck-lip-mask'));
+    assert.ok(!res.hatch.children.some((c) => c.sprite === 'hatch_hole_middleplus_frame'), 'front frame no longer behind avatar on zIndex 9 hatch');
+  });
+
   it('let go under the deck a stack lands on the plank, whole on it; over the deck and in the yard it does not', () => {
     assert.deepEqual(treehouseStoreDrop(800, 760), { x: 800, y: S.y, on: null, attic: true });
     assert.equal(treehouseStoreDrop(400, 760).x, S.dropX1);
