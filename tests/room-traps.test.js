@@ -30,18 +30,18 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=2f772aad';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY } from '../public/js/avatar-step.js?v=a8bbd053';
-import * as kit from '../public/js/quest-rooms/kit.js?v=d94a8919';
+import * as kit from '../public/js/quest-rooms/kit.js?v=42b17567';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=088329d6';
+import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=01d1992a';
 import { STAGE as FALLING_STAGE } from '../public/js/quest-rooms/falling-room.js?v=01358d49';
 import { FLOOR as FALL_FLOOR, TELEPORTER as FALL_TELEPORTER, sx as fallX } from '../public/js/quest-rooms/falling-room-scene.js?v=361323f2';
 import * as esquibeth from '../public/js/quest-rooms/esquibeth.js?v=97164006';
-import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=3c0c3b85';
+import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=0526aba7';
 import { cloudsLayout, training1Layout, training2Layout, tutorialPhysics } from '../public/js/newxp.js?v=58af14e1';
-import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../public/js/purple-journey-scene.js?v=7422234b';
+import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../public/js/purple-journey-scene.js?v=83ce7a9f';
 import { VOYAGE_ARRIVAL } from '../public/js/purple-journey.js?v=5e078ed8';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
-import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=cf5b433f';
+import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=634078aa';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -62,6 +62,15 @@ const GOALS = {
   [`firefly_whistle/${FALLING_STAGE}`]: [{ x: fallX(FALL_TELEPORTER.x), y: FALL_FLOOR }],
   // The cloud terraces step down one way; falling past the last one lands in training level 1 (dropX).
   'newxp/clouds': [{ x: cloudsLayout().dropX + 100, y: cloudsLayout().height - 30 }],
+  // Esquibeth's Eastern Grotto: under the lake you swim (the room's physics below its water line, W266, lift a jump
+  // from the cavern floor through the surface onto the islands); this sweep moves at one physics for the whole room.
+  // tests/esquibeth-grottos-measured.test.js walks the swim.
+  'esquibeth/waterfall_01': [{ x: esquibeth.stageLayout('waterfall_01').glyph.x, y: esquibeth.stageLayout('waterfall_01').glyph.y }],
+  // Rooms whose way on is made by the player: the sweep reads only the room as it starts. In Color Unblocking you clear
+  // felt blocks to carve down to the purple door on the floor; in Mental Block 2 dropped blocks are the steps, and a
+  // perfect jump from a tower reaches the first ledge (Glitch's own jump). Their own tests play them through.
+  'color_unblocking/main': [{ x: 1896, y: 1487 }],
+  'mental_block/mb2': [{ x: 4400, y: 761 }],
 };
 
 /** A scene as the street the reach graph reads (game.js enterScene: bounds 0..width, 0..height). */
