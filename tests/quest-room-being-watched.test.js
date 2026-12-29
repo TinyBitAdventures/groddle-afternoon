@@ -1,8 +1,7 @@
 /**
  * Being Watched (public/js/quest-rooms/being-watched.js): source constants
- * from quests/stale_but_necessary.js, authentic 3-panel room rebuilt from
- * Being Watched_Full.png & Being Watched_cleops.png (W263, overturning F768),
- * and verbatim Bureaucrat interrogation dialogue.
+ * from quests/stale_but_necessary.js, the room as players' whole-street pictures have it,
+ * built of Tiny Speck's own pieces (W267), and the Bureaucrat's words from those pictures.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,10 +12,14 @@ import { homedir } from 'node:os';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=d94a8919';
 import {
-  DAIS,
   DRINK_TEXT,
   FLAGS,
+  BUTTONS,
   FLOOR,
+  H,
+  STOPS,
+  WAITING_FLOOR,
+  floorAt,
   INTERROGATION_INTRO,
   INTERROGATION_OUTRO,
   INTERROGATION_QUESTION,
@@ -36,7 +39,8 @@ import {
   napPlatforms,
   room,
   watching,
-} from '../public/js/quest-rooms/being-watched.js';
+} from '../public/js/quest-rooms/being-watched.js?v=1728bba2';
+import { CLIFF_PIECES, PIECE_SIZE } from '../public/js/quest-rooms/being-watched-art.js?v=94421bbb';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,10 +74,9 @@ describe('Being Watched (stale_but_necessary) source', () => {
     for (const deco of [
       'bureaucratic_hall_tv_1',
       'bureaucratic_hall_bg',
-      'bureaucratic_hall_waitingroom_1',
       'hanging_lightbulb',
-      'clouds_bg_middleplus_01a_newxp',
-      'cloud_fluffy_2',
+      ...new Set(CLIFF_PIECES.map((r) => r[0])),
+      'sign_waiting_area',
       'light_spot',
       'groddle_light_pool',
     ]) {
@@ -86,17 +89,30 @@ describe('Being Watched (stale_but_necessary) source', () => {
   });
 });
 
-describe('Being Watched 3-panel room (W263, overturning F768)', () => {
+describe('Being Watched, as the pictures have it (W267)', () => {
   const src = readFileSync(join(root, 'public/js/quest-rooms/being-watched.js'), 'utf8');
 
-  it('lays out all 3 authentic zones in order (sky-cliff, subway car, waiting area)', () => {
-    assert.ok(W >= 5000);
-    assert.ok(ZONES.cliff.x2 < ZONES.subway.x1);
-    assert.ok(ZONES.subway.x2 < ZONES.waiting.x1);
-    assert.ok(ZONES.waiting.bureaucratX > ZONES.waiting.x1 && ZONES.waiting.bureaucratX < W);
+  it('stands in the picture\'s own px: the hall, the cliff, the subway car, the waiting area', () => {
+    assert.deepEqual([W, H], [6000, 1000]);
+    assert.equal(ZONES.hall.x2, 2212);
+    assert.equal(ZONES.subway.x2 - ZONES.subway.x1, 1200, 'subway_interior_1 at its own width');
+    assert.ok(ZONES.cliff.x2 < ZONES.subway.x1 && ZONES.subway.x2 < ZONES.waiting.x1);
+    assert.ok(ZONES.waiting.blackoutX > ZONES.waiting.bureaucratX, 'you pass him in the dark, as in frame 10');
     assert.equal(TV.sprite, 'bureaucratic_hall_tv_1_animated');
-    assert.ok(MONITORS.length >= 3);
-    assert.ok(MONITORS[0].x - SPAWN.x > 600 && MONITORS[0].x - SPAWN.x < 800);
+    assert.equal(MONITORS.length, 1, 'frame 1 has one TV');
+  });
+
+  it('is built of Tiny Speck pieces, none of it drawn by hand', () => {
+    assert.ok(CLIFF_PIECES.length > 35);
+    for (const [name, x, , w, h] of CLIFF_PIECES) {
+      assert.ok(PIECE_SIZE[name], name);
+      assert.ok(w > 0 && h > 0 && x > 0 && x < ZONES.cliff.x2, name);
+    }
+    const rocks = CLIFF_PIECES.filter((r) => r[0] === 'cliff_cover_2');
+    assert.equal(rocks.length, 5);
+    for (const r of rocks) assert.deepEqual(r.slice(3, 6), [421, 714, 170]);
+    // Graphics only for black, masks and the click boxes.
+    assert.doesNotMatch(src, /roundRect|quadraticCurveTo|\.lineTo\(/);
   });
 
   it('turns each TV screen toward the player and hangs it on its short post', () => {
@@ -115,10 +131,37 @@ describe('Being Watched 3-panel room (W263, overturning F768)', () => {
     assert.equal(POST.clip[1], 0);
   });
 
-  it('runs a single continuous floor across all three zones', () => {
+  it('runs one unbroken floor from end to end, with the table under the first button', () => {
     const plats = napPlatforms(kit);
-    assert.deepEqual(plats.map((p) => p.id), ['bw_floor']);
-    assert.deepEqual([plats[0].x1, plats[0].y1, plats[0].x2, plats[0].y2], [0, FLOOR, W, FLOOR]);
+    const floor = plats.filter((p) => p.id.startsWith('bw_floor'));
+    assert.equal(floor[0].x1, 0);
+    assert.equal(floor.at(-1).x2, W);
+    for (let i = 1; i < floor.length; i += 1) assert.deepEqual([floor[i].x1, floor[i].y1], [floor[i - 1].x2, floor[i - 1].y2]);
+    for (const x of [0, 2212, 2400, 2700, 3500, 4300, 5900]) {
+      const p = floor.find((f) => x >= f.x1 && x <= f.x2);
+      assert.ok(Math.abs(kit.surfaceAt(p, x) - floorAt(x)) < 1.5, `x ${x}`);
+    }
+    const ledge = plats.find((p) => p.id === 'bw_ledge');
+    assert.ok(BUTTONS.hall.x > ledge.x1 && BUTTONS.hall.x < ledge.x2);
+    assert.ok(ledge.y1 - BUTTONS.hall.y < 110 && FLOOR - ledge.y1 < 120);
+  });
+
+  it('holds you at the hall wall and the end of the car until their buttons are pressed', () => {
+    const btn = { hall: {}, subway: {} };
+    const ctx = { data: { sets: [], hallBtn: btn.hall, subwayBtn: btn.subway }, engine: { nudgeCamera() {} }, player: { x: 2500, y: FLOOR, vx: 3 }, sound() {} };
+    room.tick(ctx, 16, 0);
+    assert.equal(ctx.player.x, STOPS.hall);
+    assert.equal(ctx.player.vx, 0);
+    assert.equal(room.verbs(ctx, btn.hall)[0].enabled, true);
+    assert.equal(room.runVerb(ctx, btn.hall, 'press'), true);
+    assert.equal(room.verbs(ctx, btn.hall)[0].enabled, false);
+    ctx.player.x = 4060;
+    room.tick(ctx, 16, 0);
+    assert.equal(ctx.player.x, STOPS.subway);
+    assert.equal(room.runVerb(ctx, btn.subway, 'press'), true);
+    ctx.player.x = 4300;
+    room.tick(ctx, 16, 0);
+    assert.equal(ctx.player.x, 4300);
   });
 });
 
@@ -140,7 +183,7 @@ describe('Being Watched verbatim Bureaucrat interrogation', () => {
     const ctx = {
       data: { veilTarget: target },
       engine: {},
-      player: { x: VEIL_X - 80, y: FLOOR },
+      player: { x: VEIL_X + 200, y: WAITING_FLOOR },
       sound() {},
       wait: () => Promise.resolve(),
       converse: async (opts) => { log.convos.push(opts); return 'up'; },
@@ -163,6 +206,7 @@ describe('Being Watched verbatim Bureaucrat interrogation', () => {
     assert.equal(ctx.data.lightsOut, true);
     assert.equal(log.convos.length, 3);
     assert.equal(log.convos[1].choices.length, 2);
+    assert.ok(log.convos.every((c) => c.size === 'bubble' && c.title === 'Bureaucrat'), 'talk bubbles over him');
     assert.deepEqual(log.progress, ['convo_end']);
     assert.equal(log.solved, 1);
     assert.equal(log.left, 1);
@@ -176,6 +220,6 @@ describe('Being Watched verbatim Bureaucrat interrogation', () => {
     const [verb] = room.verbs(ctx, target);
     assert.equal(verb.enabled, false);
     assert.equal(canPeek(400, FLOOR), false);
-    assert.equal(canPeek(VEIL_X - 80, FLOOR), true);
+    assert.equal(canPeek(VEIL_X + 200, WAITING_FLOOR), true);
   });
 });

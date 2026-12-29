@@ -1,34 +1,29 @@
 /**
  * Being Watched (quests/stale_but_necessary.js, template LIFHAO6QB4A34MO).
  *
- * Rebuilt authentically (W263, overturning F768) from the full 6000x1000 panorama
- * (Being Watched_Full.png) and 18 sequential frames (Being Watched_cleops.png ..
- * Being Watched19_cleops.png, reference only; all rendered art is CC0 Tiny Speck
- * decos + clean vector geometry):
+ * The street file was never released. Players' whole-street pictures were kept (Being Watched_Full.png and 18 frames
+ * of one visit, Being Watched_cleops.png to 19; reference only), and every piece in them is Tiny Speck's own CC0 art, so
+ * the room stands in the picture's px, 6000 x 1000, with each piece where the picture has it (being-watched-art.js, W267):
  *
- *  - Zone 1 (left, x 0..2100): opens in pitch black with the tilted glowing CRT
- *    TV (bureaucratic_hall_tv_1_animated) watching you and the red wall button
- *    ahead. Walking under the TV briefly reveals the dim Bureaucratic Hall, then
- *    pressing the button (or walking past it) transforms the entire left panel
- *    into the bright surreal sky-cliff (sunset sky, cloud sea, distant skyline,
- *    rock cliff with the TV embedded in its face, hilltop button sign, and cave
- *    archway into the dark).
- *  - Zone 2 (middle, x 2200..3850): dark Subway Car interior with three glowing-
- *    rimmed dark windows above three brown subway benches, lit by a single bare
- *    hanging lightbulb (hanging_lightbulb) and a second red wall button.
- *  - Zone 3 (right, x 4100..5400): darkened mirrored Bureaucratic Hall "WAITING
- *    AREA" (bureaucratic_hall_bg, bureaucratic_hall_waitingroom_1 chairs,
- *    bureaucratic_hall_sign_wait_1 sign, overhanging dark counter). Stepping up
- *    to the Bureaucrat drops the lights to pitch black and runs the verbatim
- *    Tiny Speck interrogation ("We have brought you here." ... "Butter side up
- *    or butter side down?" -> Up! / Down? -> "Hmm. I see." / "Was that right?"),
- *    setting `convo_end` and waking you up to the familiar's completion line.
+ *  - x 0 to 2212, the Bureaucratic Hall (bureaucratic_hall_bg mirrored, under the layer's own dimming). It is black
+ *    but for the TV and a red button until you walk in, then its lights come up. The table is a ledge; the button is over it.
+ *  - The button turns the hall into a cliff over a sea of cloud (x 0 to 2866). The table is a hill, the button is on its
+ *    sign, and a cave leads on.
+ *  - x 2868 to 4068, a subway car (subway_interior_1). Only its windows and one bulb show until you are in it.
+ *    Its red button puts it out and lets you through.
+ *  - x 4300 on, the hall's waiting area. Then everything goes black and the Bureaucrat has seven lines, word for
+ *    word as frames 9 to 16 show them, in talk bubbles.
+ *
+ * Ours, for want of a picture: the walk lines between the spots the visitor stands on in the frames, and where each
+ * change starts (the pictures show what the room looked like before and after, not the step that did it).
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { sceneAnim } from '../deco-anim.js?v=add08906';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
+import { colourFilter } from '../street-render.js?v=1cca5d13';
+import { CLIFF_PIECES, PIECE_SIZE } from './being-watched-art.js?v=94421bbb';
 
 export const QUEST = 'stale_but_necessary';
 /**
@@ -46,7 +41,7 @@ const B_TALK = `${LEGALIZE}npc_bureaucrat_arms_03_glasses_none_hair_04_legs_03_n
 
 /**
  * Verbatim Bureaucrat interrogation recovered from Being Watched9..16_cleops.png
- * (W263, overturning F768).
+ * (W263).
  */
 export const INTERROGATION_INTRO = Object.freeze([
   { text: 'We have brought you here.', response: '...' },
@@ -75,46 +70,63 @@ export const VEIL_TALK = Object.freeze([
   ...INTERROGATION_OUTRO,
 ]);
 
-export const W = 5400;
-export const FLOOR = 640;
-const H = FLOOR + 140;
-export const SPAWN = Object.freeze({ x: 160, y: FLOOR });
+export const W = 6000;
+export const H = 1000;
+/** Where feet stand in the hall (frame 3), the subway car (frame 7) and the waiting area (frame 10). */
+export const FLOOR = 860;
+export const SUBWAY_FLOOR = 922;
+export const WAITING_FLOOR = 880;
+export const SPAWN = Object.freeze({ x: 110, y: FLOOR });
 
-/** The 3 zones of Being Watched (Being Watched_Full.png, 6000x1000 scaled to W=5400). */
 export const ZONES = Object.freeze({
-  cliff: Object.freeze({ x1: 0, x2: 2100, buttonX: 1520, triggerX: 1080 }),
-  subway: Object.freeze({ x1: 2220, x2: 3820, bulbX: 3040, buttonX: 3140 }),
-  waiting: Object.freeze({ x1: 4080, x2: W, bureaucratX: 4920 }),
+  hall: Object.freeze({ x1: 0, x2: 2212, lightsX: 300 }),
+  cliff: Object.freeze({ x1: 0, x2: 2866 }),
+  subway: Object.freeze({ x1: 2868, x2: 4068, darkFrom: 3342 }),
+  waiting: Object.freeze({ x1: 4460, x2: W, bureaucratX: 5410, blackoutX: 5640 }),
 });
 
-/** Waiting Area floor reach around the Bureaucrat (kept named DAIS/VEIL_X for compat). */
-export const DAIS = Object.freeze({ x1: 4160, x2: W - 40, y: FLOOR });
+/** The two red buttons: over the table (and on the hill's sign), and on the wall of the subway car. */
+export const BUTTONS = Object.freeze({
+  hall: Object.freeze({ x: 1804, y: 690 }),
+  subway: Object.freeze({ x: 3652, y: 812 }),
+});
+/** The table top, and the hill's shoulder in the same place: frame 5's visitor stands on it to reach the button. */
+export const LEDGE = Object.freeze({ x1: 1680, x2: 1930, y: 775 });
+/** How far you get before a button is pressed: the hall's end wall, then the end of the car. */
+export const STOPS = Object.freeze({ hall: 2170, subway: 4030 });
+
 export const VEIL_X = ZONES.waiting.bureaucratX;
 export const PEEK_RANGE = 320;
 
-/**
- * Ceiling TV(s) (bureaucratic_hall_tv_1_animated, 358 x 300 with its glow).
- * Primary tilted TV hangs at x 820 in Zone 1 (embedded in the sky-cliff once transformed);
- * two subtle dark-corridor watcher monitors flank the transitions.
- */
-export const MONITORS = Object.freeze([
-  { x: 820, y: FLOOR - 180, s: 0.46 },
-  { x: 2320, y: FLOOR - 210, s: 0.36 },
-  { x: 4040, y: FLOOR - 205, s: 0.38 },
-]);
+/** The one TV (frame 1), at the size and place the pictures have it. */
+export const MONITORS = Object.freeze([{ x: 663, y: 702, s: 0.49 }]);
 export const TV = Object.freeze({ sprite: 'bureaucratic_hall_tv_1_animated', w: 358, h: 300, top: 24 });
 
-/**
- * G352: Arthur DentUre's snap caption (Flickr 8270858639, 2012-12-13), shown in Zone 1
- * before the sky-cliff reveal.
- */
-export const CAPTION = Object.freeze({ text: "Ever feel like you're being watched?", x: 600, y: FLOOR - 205 });
+/** G352: Arthur DentUre's snap caption (Flickr 8270858639, 2012-12-13; Austin 2026-10-28: one-off approval), until the hall's lights come up. */
+export const CAPTION = Object.freeze({ text: "Ever feel like you're being watched?", x: 420, y: 640 });
 export const WATCH_RANGE = 760;
 
+/** The hall's layer filters, solved from the picture against the art (median error 0.2 of 255). */
+export const HALL_FILTERS = Object.freeze({ brightness: -117, contrast: -44, saturation: -26 });
+/** The subway car is the art under black at 60%. */
+export const SUBWAY_TINT = 0x656565;
+
 export function napPlatforms(kit) {
+  const line = [[0, FLOOR], [2212, FLOOR], [2640, 903], [ZONES.subway.x1, SUBWAY_FLOOR], [ZONES.subway.x2, SUBWAY_FLOOR], [ZONES.waiting.x1, WAITING_FLOOR], [W, WAITING_FLOOR]];
   return [
-    kit.plat(0, FLOOR, W, FLOOR, 'invisible', { id: 'bw_floor' }),
+    ...line.slice(1).map(([x, y], i) => kit.plat(line[i][0], line[i][1], x, y, 'invisible', { id: `bw_floor_${i}` })),
+    kit.plat(LEDGE.x1, LEDGE.y, LEDGE.x2, LEDGE.y, 'invisible', { id: 'bw_ledge' }),
   ];
+}
+
+/** The floor under x. */
+export function floorAt(x) {
+  if (x <= 2212) return FLOOR;
+  if (x <= 2640) return FLOOR + ((x - 2212) / 428) * 43;
+  if (x <= ZONES.subway.x1) return 903 + ((x - 2640) / (ZONES.subway.x1 - 2640)) * (SUBWAY_FLOOR - 903);
+  if (x <= ZONES.subway.x2) return SUBWAY_FLOOR;
+  if (x <= ZONES.waiting.x1) return SUBWAY_FLOOR + ((x - ZONES.subway.x2) / (ZONES.waiting.x1 - ZONES.subway.x2)) * (WAITING_FLOOR - SUBWAY_FLOOR);
+  return WAITING_FLOOR;
 }
 
 export function facing(monitor, px, current = 1) {
@@ -130,7 +142,7 @@ export function watching(monitor, px, dir = facing(monitor, px)) {
 
 /** Talking to the Bureaucrat needs the avatar in the Waiting Area near him. */
 export function canPeek(px, py) {
-  return Math.abs(px - VEIL_X) <= PEEK_RANGE && Math.abs(py - FLOOR) <= 60;
+  return Math.abs(px - VEIL_X) <= PEEK_RANGE && Math.abs(py - WAITING_FLOOR) <= 60;
 }
 
 /* ------------------------------------------------------------------ */
@@ -151,216 +163,106 @@ function drawPost(ctx, s) {
   return c;
 }
 
-/** Small glowing red wall button (Being Watched_Full.png & cleops frames). */
-function drawRedButton(PIXI, x, y) {
-  const c = new PIXI.Container();
-  c.position.set(x, y);
-  const g = new PIXI.Graphics();
-  g.circle(0, 0, 15).fill(0x2c2b2f).stroke({ width: 2, color: 0x6c6b74 });
-  g.circle(0, 0, 10).fill(0xc42828);
-  g.circle(-2, -3, 3.5).fill({ color: 0xff8a8a, alpha: 0.7 });
-  c.addChild(g);
-  return c;
-}
-
-/** Zone 1 dimmed Bureaucratic Hall glimpse (Being Watched2..3_cleops.png). */
-function drawLeftHallGlimpse(ctx) {
+/** One measured row of being-watched-art.js: about its foot, as the pictures have it. */
+function piece(ctx, [name, x, foot, w, h, turn = 0, flip = 0], opts = {}) {
   const { PIXI, kit } = ctx;
+  const [w0, h0] = PIECE_SIZE[name];
+  return kit.deco(PIXI, name, x, foot, { scale: w / (w0 * 2), sy: h / (h0 * 2), flip: Boolean(flip), rotation: turn ? (turn * Math.PI) / 180 : 0, ...opts });
+}
+
+/** A black shade between two x, solid at `from` and clear at `to`. */
+function fade(PIXI, from, to, y1 = 0, y2 = H) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 1;
+  const g = canvas.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 128, 0);
+  grad.addColorStop(0, from < to ? 'rgba(0,0,0,1)' : 'rgba(0,0,0,0)');
+  grad.addColorStop(1, from < to ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,1)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 1);
+  const s = new PIXI.Sprite(PIXI.Texture.from(canvas));
+  s.x = Math.min(from, to);
+  s.y = y1;
+  s.width = Math.abs(to - from);
+  s.height = y2 - y1;
+  return s;
+}
+
+const black = (PIXI, x1, x2) => new PIXI.Graphics().rect(x1, -400, x2 - x1, H + 800).fill(0x000000);
+
+/** The red button item (glitch-items misc/wall_switch/wall_button). */
+function drawRedButton(ctx, at) {
+  return ctx.kit.icon(ctx.PIXI, 'wall_button', at.x, at.y, { ay: 0.5 });
+}
+
+/** The Bureaucratic Hall by night, its left edge at `left`. */
+function drawHall(ctx, left, top, sign = false) {
+  const { PIXI } = ctx;
   const c = new PIXI.Container();
-  const hall = kit.deco(PIXI, 'bureaucratic_hall_bg', 1000, FLOOR + 18, { scale: 0.44, tint: 0x5c5446 });
-  c.addChild(hall);
-  const desk = new PIXI.Graphics();
-  desk.rect(1445, FLOOR - 52, 160, 10).fill(0x2a241d);
-  desk.rect(1455, FLOOR - 42, 10, 42).rect(1585, FLOOR - 42, 10, 42).fill(0x1c1813);
-  c.addChild(desk);
-  const mask = new PIXI.Graphics().rect(0, 0, ZONES.cliff.x2, H).fill(0xffffff);
-  c.addChild(mask);
-  c.mask = mask;
-  c.alpha = 0;
+  c.addChild(piece(ctx, ['bureaucratic_hall_bg', left + 1106, top + 700, 2212.5, 700, 0, 1]));
+  if (sign) c.addChild(piece(ctx, ['sign_waiting_area', 5786.6, 711, 87, 43]));
+  const dim = colourFilter(PIXI, HALL_FILTERS);
+  if (dim) c.filters = [dim];
   return c;
 }
 
-/** Zone 1 bright surreal sky-cliff transformation (Being Watched4..6_cleops.png). */
+/** The cliff, the city and the cloud sea (frames 4 to 8). */
 function drawSkyCliff(ctx) {
   const { PIXI, kit } = ctx;
   const c = new PIXI.Container();
-  const w = ZONES.cliff.x2;
-  // Warm yellow-to-peach sky gradient.
-  const sky = kit.gradient(PIXI, [[0, '#fff296'], [0.55, '#ffe0a0'], [1, '#ffc6a8']], w, H);
+  const x2 = ZONES.cliff.x2;
+  const sky = kit.gradient(PIXI, [[0, '#fff894'], [1, '#ffc7b4']], x2, H);
   c.addChild(sky);
-  // Distant beige skyline blocks along the horizon.
-  const horizon = new PIXI.Graphics();
-  const blocks = [
-    [980, 90, 68], [1065, 70, 92], [1130, 82, 56], [1205, 64, 110], [1265, 95, 76],
-    [1355, 58, 86], [1410, 88, 62], [1495, 72, 98], [1565, 90, 70], [1650, 75, 104], [1720, 92, 66],
-  ];
-  for (const [bx, bw, bh] of blocks) {
-    horizon.rect(bx, FLOOR - 40 - bh, bw, bh).fill({ color: 0xe6d3a7, alpha: 0.85 });
+  for (const row of CLIFF_PIECES) {
+    // The dark inside the cave mouth: the same rock in shade, behind the arch.
+    if (row[0] === 'cliff_cover_door_offside_g1') {
+      c.addChild(new PIXI.Graphics().rect(2540, 640, 140, 262).fill(0x0d0a08));
+      c.addChild(piece(ctx, ['cliff_cover_2', 2720, 900, 260, 420, 38, 0], { tint: 0x332c26 }));
+    }
+    c.addChild(piece(ctx, row));
   }
-  c.addChild(horizon);
-  // Fluffy white cloud sea across the lower horizon (CC0 decos).
-  for (const [cx, cy, s] of [[650, FLOOR + 120, 0.72], [1240, FLOOR + 110, 0.78], [1780, FLOOR + 120, 0.72]]) {
-    c.addChild(kit.deco(PIXI, 'clouds_bg_middleplus_01a_newxp', cx, cy, { scale: s, tint: 0xffffff, alpha: 0.96 }));
-  }
-  for (const [cx, cy, s] of [[1160, FLOOR - 180, 0.34], [1610, FLOOR - 235, 0.28], [1860, FLOOR - 170, 0.32]]) {
-    c.addChild(kit.deco(PIXI, 'cloud_fluffy_2', cx, cy, { scale: s, tint: 0xffffff, alpha: 0.82 }));
-  }
-  // Giant textured brown rock monolith on the left (holding the CRT TV).
-  const rocks = new PIXI.Graphics();
-  rocks
-    .moveTo(500, H)
-    .lineTo(410, 80)
-    .lineTo(540, 22)
-    .lineTo(740, 48)
-    .lineTo(960, 125)
-    .lineTo(1060, 430)
-    .lineTo(1010, H)
-    .closePath()
-    .fill(0x7c6148)
-    .stroke({ width: 4, color: 0x543f2d });
-  // Subtle rocky facets.
-  for (const [rx, ry, rw, rh] of [[520, 130, 130, 70], [670, 210, 160, 85], [570, 350, 180, 95], [760, 420, 150, 80], [580, 510, 210, 90]]) {
-    rocks.roundRect(rx, ry, rw, rh, 22).fill({ color: 0x674e38, alpha: 0.45 });
-  }
-  // Central sandy hillock with wooden post sign.
-  rocks
-    .moveTo(1320, FLOOR + 12)
-    .quadraticCurveTo(1520, FLOOR - 135, 1720, FLOOR + 12)
-    .closePath()
-    .fill(0x6e553e)
-    .stroke({ width: 3, color: 0x4d3a29 });
-  rocks.rect(1494, FLOOR - 165, 8, 55).rect(1540, FLOOR - 165, 8, 55).fill(0x5b422a);
-  rocks.roundRect(1476, FLOOR - 210, 90, 54, 4).fill(0xbe9b63).stroke({ width: 2, color: 0x6e5330 });
-  // Wooden crates tucked along the cloud floor.
-  for (const [cx, cy, rot] of [[1045, FLOOR - 12, -0.06], [1395, FLOOR + 18, 0.04], [1695, FLOOR + 24, -0.14]]) {
-    rocks.rect(cx - 28, cy - 22, 56, 44).fill(0x8a643c).stroke({ width: 2, color: 0x4f361d });
-  }
-  // Right rock cliff with tall dark cave archway leading into Zone 2.
-  rocks
-    .moveTo(1790, H)
-    .lineTo(1865, 290)
-    .lineTo(1995, 250)
-    .lineTo(w + 20, 255)
-    .lineTo(w + 20, H)
-    .closePath()
-    .fill(0x745a43)
-    .stroke({ width: 4, color: 0x4f3b2a });
-  rocks
-    .moveTo(1920, FLOOR + 8)
-    .lineTo(1920, FLOOR - 140)
-    .quadraticCurveTo(1965, FLOOR - 205, 2010, FLOOR - 140)
-    .lineTo(2010, FLOOR + 8)
-    .closePath()
-    .fill(0x090809);
-  c.addChild(rocks);
-  // Soft fade into black right at the Zone 1/Zone 2 border.
-  const edge = new PIXI.Graphics().rect(w - 14, 0, 20, H).fill({ color: 0x020203, alpha: 0.9 });
-  c.addChild(edge);
-  const mask = new PIXI.Graphics().rect(0, 0, w, H).fill(0xffffff);
-  c.addChild(mask);
-  c.mask = mask;
+  c.addChild(fade(PIXI, x2, x2 - 130, 275, H));
+  c.addChild(new PIXI.Graphics().rect(x2, -400, 1200, H + 800).fill(0x000000));
   c.alpha = 0;
   return c;
 }
 
-/** Zone 2 dark Subway Car interior (Being Watched_Full.png + Being Watched6..8_cleops.png). */
+/** The subway car (frames 6 to 8): its windows and bulb always, the rest while you are in it. */
 function drawSubwayCar(ctx) {
   const { PIXI, kit } = ctx;
+  const { x1, x2 } = ZONES.subway;
+  const top = 296;
+  const sub = 'assets/sprites/subway/';
   const c = new PIXI.Container();
-  const { x1, x2, bulbX } = ZONES.subway;
-  const carW = x2 - x1;
-  const topY = FLOOR - 430;
-
-  // Interior walls, ceiling band, and floor strip (initially dimmed; lights up when player enters).
   const lit = new PIXI.Container();
-  const walls = new PIXI.Graphics();
-  walls.rect(x1, topY, carW, FLOOR - topY + 24).fill(0x1f201d);
-  walls.rect(x1, topY, carW, 64).fill(0x2d2e29);
-  walls.rect(x1, FLOOR - 18, carW, 38).fill(0x151513);
-  walls.rect(x1, FLOOR + 14, carW, 10).fill(0x0b0b0a);
-  lit.addChild(walls);
-
-  // Three brown cushioned Subway benches beneath the three windows.
-  const winXs = [x1 + 250, x1 + 800, x1 + 1350];
-  const benches = new PIXI.Graphics();
-  for (const wx of winXs) {
-    benches.roundRect(wx - 155, FLOOR - 104, 310, 56, 8).fill(0x4c3021).stroke({ width: 2, color: 0x2a1a12 });
-    benches.roundRect(wx - 160, FLOOR - 52, 320, 24, 6).fill(0x5e3c29).stroke({ width: 2, color: 0x2c1b12 });
-    benches.rect(wx - 148, FLOOR - 28, 296, 22).fill(0x2d2d2c);
-  }
-  lit.addChild(benches);
-
-  // Warm hanging lightbulb glow cone.
-  const cone = new PIXI.Graphics();
-  cone
-    .moveTo(bulbX - 18, FLOOR - 280)
-    .lineTo(bulbX + 18, FLOOR - 280)
-    .lineTo(bulbX + 215, FLOOR + 10)
-    .lineTo(bulbX - 215, FLOOR + 10)
-    .closePath()
-    .fill({ color: 0xfff0c4, alpha: 0.16 });
-  lit.addChild(cone);
-  lit.addChild(kit.deco(PIXI, 'light_spot', bulbX, FLOOR - 140, { ay: 0.5, scale: 0.48, alpha: 0.28, tint: 0xffe9b0 }));
-  // Soft black vignette edges on left and right of the car.
-  const vig = new PIXI.Graphics();
-  for (let i = 0; i < 6; i += 1) {
-    const a = (6 - i) * 0.14;
-    vig.rect(x1 + i * 24, topY, 24, FLOOR - topY + 30).fill({ color: 0x020203, alpha: a });
-    vig.rect(x2 - (i + 1) * 24, topY, 24, FLOOR - topY + 30).fill({ color: 0x020203, alpha: a });
-  }
-  lit.addChild(vig);
-  lit.alpha = 0.08;
+  const car = kit.deco(PIXI, 'subway_interior_1@1.5x', x1, top, { dir: sub, ax: 0, ay: 0, tint: SUBWAY_TINT });
+  lit.addChild(car);
+  lit.alpha = 0;
   c.addChild(lit);
-
-  // Always-visible signature silhouette: the 3 dark-glass subway windows + dangling bare lightbulb!
-  const windows = new PIXI.Graphics();
-  for (const wx of winXs) {
-    windows.roundRect(wx - 150, FLOOR - 252, 300, 132, 16).fill(0x161715).stroke({ width: 8, color: 0x2c2e2b });
-    // Subtle curved glass highlight across upper half.
-    windows.roundRect(wx - 134, FLOOR - 236, 268, 42, 10).fill({ color: 0x4b4e48, alpha: 0.24 });
-    windows.ellipse(wx - 45, FLOOR - 212, 62, 12).fill({ color: 0x73766e, alpha: 0.18 });
-  }
+  const windows = new PIXI.Container();
+  for (const x of [72, 567, 1062]) windows.addChild(kit.deco(PIXI, 'subway_window_static@2x', x1 - 18 + x, 680, { dir: sub, ay: 0.5, scale: 0.967, tint: 0x707070 }));
   c.addChild(windows);
-  const bulb = kit.deco(PIXI, 'hanging_lightbulb', bulbX, FLOOR - 262, { scale: 0.65 });
-  c.addChild(bulb);
-  const bulbGlow = new PIXI.Graphics();
-  bulbGlow.circle(bulbX, FLOOR - 270, 26).fill({ color: 0xfff3c8, alpha: 0.28 });
-  c.addChild(bulbGlow);
-
-  return { c, lit, bulbGlow };
-}
-
-/** Zone 3 darkened mirrored Bureaucratic Hall "WAITING AREA" (Being Watched_Full.png). */
-function drawWaitingArea(ctx) {
-  const { PIXI, kit } = ctx;
-  const c = new PIXI.Container();
-  const { x1, x2 } = ZONES.waiting;
-  const roomW = x2 - x1;
-  const topY = FLOOR - 440;
-
-  // Authentic mirrored CC0 bureaucratic_hall_bg (the exact waiting room wall, peeling plaster,
-  // 7 red waiting chairs, floor, and overhanging counter from bldg_int_bhall.swf!).
-  const hall = kit.deco(PIXI, 'bureaucratic_hall_bg', x2 - 900, FLOOR + 34, { scale: 0.46, tint: 0x5f594b });
-  hall.scale.x *= -1;
-  c.addChild(hall);
-
-  // "WAITING AREA" wall plaque on the right wall above the chairs (Being Watched_Full.png).
-  const signG = new PIXI.Graphics();
-  signG.roundRect(5070, FLOOR - 172, 108, 42, 4).fill(0x121212).stroke({ width: 2, color: 0x3d3a33 });
-  c.addChild(signG);
-  c.addChild(kit.label(PIXI, 'WAITING\nAREA', 5124, FLOOR - 151, { size: 12, fill: 0xc9c3b4, weight: '800' }));
-
-  // Soft darkness fade along the left entrance of Zone 3.
-  const fade = new PIXI.Graphics();
-  for (let i = 0; i < 8; i += 1) {
-    fade.rect(x1 + i * 28, topY - 80, 28, FLOOR - topY + 200).fill({ color: 0x020203, alpha: (8 - i) * 0.115 });
-  }
-  c.addChild(fade);
-
-  const mask = new PIXI.Graphics().rect(x1, topY - 80, roomW, FLOOR - topY + 220).fill(0xffffff);
+  const glow = kit.deco(PIXI, 'light_spot', x1 - 18 + 697, 712, { ay: 0.5, scale: 520 / 848, alpha: 0.6, tint: 0xfff6e0 });
+  lit.addChild(glow);
+  // The left of the car stays lit behind you (frame 8); the rest goes out with the button.
+  const out = black(PIXI, ZONES.subway.darkFrom, x2 + 2);
+  out.alpha = 0;
+  const bulb = kit.deco(PIXI, 'hanging_lightbulb', x1 - 18 + 700, 560, { scale: 0.5 });
+  c.addChild(bulb, out);
+  c.addChild(fade(PIXI, x1, x1 + 130), fade(PIXI, x2, x2 - 150));
+  const mask = new PIXI.Graphics().rect(x1, 0, x2 - x1, H).fill(0xffffff);
   c.addChild(mask);
   c.mask = mask;
+  return { c, lit, out };
+}
 
+/** The waiting area, coming up out of the dark on its left (frame 1). */
+function drawWaitingArea(ctx) {
+  const { PIXI } = ctx;
+  const c = new PIXI.Container();
+  c.addChild(drawHall(ctx, 4415, 313, true));
+  c.addChild(black(PIXI, 4060, ZONES.waiting.x1), fade(PIXI, ZONES.waiting.x1, 5240));
   return c;
 }
 
@@ -368,32 +270,27 @@ function drawDark(ctx) {
   const { PIXI, kit } = ctx;
   const root = kit.sceneRoot(PIXI, W, H);
   const sky = root.layer(0, 0);
-  sky.addChild(kit.gradient(PIXI, [[0, '#020203'], [0.7, '#060607'], [1, '#0b0b0d']], 960, 640));
+  sky.addChild(kit.gradient(PIXI, [[0, '#000000'], [1, '#000000']], 960, 640));
   const world = root.layer(1, 3);
 
-  const floorBg = new PIXI.Graphics();
-  floorBg.rect(-600, FLOOR, W + 1200, 340).fill(0x0a0a0c);
-  world.addChild(floorBg);
-
-  const leftHall = drawLeftHallGlimpse(ctx);
-  world.addChild(leftHall);
-  const skyCliff = drawSkyCliff(ctx);
-  world.addChild(skyCliff);
-  const subway = drawSubwayCar(ctx);
-  world.addChild(subway.c);
   const waitingArea = drawWaitingArea(ctx);
-  world.addChild(waitingArea);
+  const subway = drawSubwayCar(ctx);
+  const hall = drawHall(ctx, -2, 299);
+  hall.alpha = 0;
+  const skyCliff = drawSkyCliff(ctx);
+  // Once you are in the car the cave behind you is gone (frame 6).
+  const caveGone = black(PIXI, ZONES.hall.x2, ZONES.subway.x1);
+  caveGone.alpha = 0;
+  world.addChild(waitingArea, hall, skyCliff, caveGone, subway.c);
 
-  // Zone 1 red button (on the desk / hilltop sign) & Zone 2 subway red button.
-  const cliffBtn = drawRedButton(PIXI, ZONES.cliff.buttonX, FLOOR - 183);
-  const subwayBtn = drawRedButton(PIXI, ZONES.subway.buttonX, FLOOR - 54);
-  world.addChild(cliffBtn, subwayBtn);
+  // The screen's light on the hall floor (frame 3).
+  hall.addChild(kit.deco(PIXI, 'groddle_light_pool', 570, 868, { scale: 170 / 638, tint: 0xffffff }));
+  const hallBtn = drawRedButton(ctx, BUTTONS.hall);
+  const subwayBtn = drawRedButton(ctx, BUTTONS.subway);
+  world.addChild(hallBtn, subwayBtn);
 
-  // G352: Arthur DentUre's snap caption (fades out once Zone 1 transforms into the sky-cliff).
-  const caption = kit.label(PIXI, CAPTION.text, CAPTION.x, CAPTION.y, { size: 17, fill: 0xffffff, weight: '800' });
-  world.addChild(caption);
+  const caption = world.addChild(kit.label(PIXI, CAPTION.text, CAPTION.x, CAPTION.y, { size: 17, fill: 0xffffff, weight: '800' }));
 
-  // Ceiling TVs, each hung from its short dark post.
   const sets = MONITORS.map((m, i) => {
     const c = new PIXI.Container();
     c.x = m.x;
@@ -405,13 +302,11 @@ function drawDark(ctx) {
     return { ...m, c, tv, post, dir: 1, turn: 1, phase: kit.hash01(`tv${i}`) * 6 };
   });
 
-  // Pitch-black blackout curtain over the Waiting Area during the Bureaucrat interrogation.
-  const blackout = new PIXI.Graphics();
-  blackout.rect(ZONES.waiting.x1 - 200, -200, W - ZONES.waiting.x1 + 800, H + 400).fill(0x000000);
+  const blackout = black(PIXI, ZONES.subway.darkFrom, W + 800);
   blackout.alpha = 0;
   world.addChild(blackout);
 
-  return { root, sets, leftHall, skyCliff, subway, waitingArea, cliffBtn, subwayBtn, caption, blackout };
+  return { root, sets, hall, skyCliff, caveGone, subway, waitingArea, hallBtn, subwayBtn, caption, blackout };
 }
 
 /** Dim pool of light round the avatar (fades gently when in the bright sky-cliff). */
@@ -427,43 +322,41 @@ function drawPool(ctx) {
 /* Behaviour                                                            */
 /* ------------------------------------------------------------------ */
 
-function triggerSkyCliff(ctx) {
-  if (ctx.data.cliffRevealed) return;
-  ctx.data.cliffRevealed = true;
-  ctx.data.cliffRevealedAt = Date.now();
+function pressHall(ctx) {
+  if (ctx.data.cliff) return false;
+  ctx.data.cliff = true;
   ctx.sound('CRAFTYBOT_PEEK', { volume: 0.45 });
+  return true;
+}
+
+function pressSubway(ctx) {
+  if (ctx.data.subwayOut) return false;
+  ctx.data.subwayOut = true;
+  ctx.sound('CRAFTYBOT_PEEK', { volume: 0.45 });
+  return true;
 }
 
 async function interrogate(ctx) {
   if (ctx.data.peeking || ctx.data.peeked) return;
   ctx.data.peeking = true;
   ctx.data.lightsOut = true;
-  ctx.data.lightsOutAt = Date.now();
   ctx.sound('CRAFTYBOT_PEEK', { volume: 0.5 });
-  await ctx.wait(500);
+  await ctx.wait(700);
   const spr = ctx.data.watcher;
-  if (spr && !spr.destroyed && ctx.data.bTalk?.frames?.length) {
-    spr.textures = ctx.data.bTalk.frames;
-    spr.animationSpeed = 0.24;
-    spr.play();
+  if (spr && !spr.destroyed) {
+    spr.visible = true;
+    if (ctx.data.bTalk?.frames?.length) {
+      spr.textures = ctx.data.bTalk.frames;
+      spr.animationSpeed = 0.24;
+      spr.play();
+    }
   }
-  await ctx.converse({
-    title: 'Bureaucrat',
-    kicker: 'Being Watched',
-    beats: INTERROGATION_INTRO,
-  });
-  const answer = await ctx.converse({
-    title: 'Bureaucrat',
-    kicker: 'Being Watched',
-    beats: [{ text: INTERROGATION_QUESTION.text, response: '' }],
-    choices: INTERROGATION_QUESTION.choices,
-  });
+  // Talk bubbles over his head, as frames 9 to 16 show them.
+  const bubble = { title: BUREAUCRAT, size: 'bubble' };
+  await ctx.converse({ ...bubble, beats: INTERROGATION_INTRO });
+  const answer = await ctx.converse({ ...bubble, beats: [{ text: INTERROGATION_QUESTION.text, response: '' }], choices: INTERROGATION_QUESTION.choices });
   ctx.data.butterAnswer = answer || 'up';
-  await ctx.converse({
-    title: 'Bureaucrat',
-    kicker: 'Being Watched',
-    beats: INTERROGATION_OUTRO,
-  });
+  await ctx.converse({ ...bubble, beats: INTERROGATION_OUTRO });
   ctx.data.peeked = true;
   ctx.progress(FLAGS.peek);
   ctx.solve();
@@ -471,6 +364,8 @@ async function interrogate(ctx) {
   await ctx.wait(700);
   ctx.leave({ transition: ctx.fx() });
 }
+
+export const BUREAUCRAT = 'Bureaucrat';
 
 export const room = {
   id: 'being_watched',
@@ -506,55 +401,35 @@ export const room = {
     ctx.add(pool, 11);
     ctx.data.pool = pool;
 
-    // Interactive red wall button in Zone 1 (also auto-triggers if you walk past it).
-    const btnHit = new PIXI.Graphics().circle(0, 0, 26).fill({ color: 0xffffff, alpha: 0.001 });
-    btnHit.position.set(ZONES.cliff.buttonX, FLOOR - 183);
-    ctx.add(btnHit, 12);
-    ctx.data.cliffBtnTarget = ctx.register({
-      classId: 'wall_button',
-      label: 'Red Button',
-      subtitle: 'Press it',
-      sprite: btnHit,
-    });
+    const button = (at) => {
+      const hit = new PIXI.Graphics().circle(0, 0, 30).fill({ color: 0xffffff, alpha: 0.001 });
+      hit.position.set(at.x, at.y);
+      ctx.add(hit, 12);
+      return ctx.register({ classId: 'wall_button', label: 'Red Button', subtitle: 'Press it', sprite: hit });
+    };
+    ctx.data.hallBtn = button(BUTTONS.hall);
+    ctx.data.subwayBtn = button(BUTTONS.subway);
 
-    // The Bureaucrat waiting in Zone 3 (Waiting Area).
+    // The Bureaucrat: nobody is there until the lights go out.
     ctx.data.bIdle = kit.sheetFrames(PIXI, B_IDLE, 10, 6, 57);
     ctx.data.bTalk = kit.sheetFrames(PIXI, B_TALK, 9, 3, 26);
     const watcher = new PIXI.AnimatedSprite([PIXI.Texture.EMPTY]);
     standOnFeet(watcher);
-    watcher.scale.set(-0.9, 0.9);
+    watcher.scale.set(0.9, 0.9);
     watcher.x = VEIL_X;
-    watcher.y = FLOOR;
-    const idle = () => {
-      if (watcher.destroyed || !ctx.data.bIdle.frames.length) return;
-      watcher.textures = ctx.data.bIdle.frames;
-      watcher.animationSpeed = 0.12;
-      watcher.play();
-    };
-    if (ctx.data.bIdle.frames.length) idle();
-    else onLoaded(ctx.data.bIdle.base, () => setTimeout(idle, 0));
+    watcher.y = 867;
+    watcher.visible = false;
     ctx.add(watcher, 14);
     ctx.data.watcher = watcher;
-    ctx.data.veilTarget = ctx.register({
-      classId: 'quest_veil',
-      label: 'Bureaucrat',
-      subtitle: 'Waiting for you',
-      sprite: watcher,
-    });
+    ctx.data.veilTarget = ctx.register({ classId: 'quest_veil', label: BUREAUCRAT, subtitle: 'Waiting for you', sprite: watcher });
   },
 
   clear() {},
 
   verbs(ctx, target) {
-    if (target === ctx.data.cliffBtnTarget) {
-      return [{
-        id: 'press',
-        label: 'Press',
-        enabled: !ctx.data.cliffRevealed,
-        reason: ctx.data.cliffRevealed ? 'Already pressed' : '',
-        tooltip: 'Press the red button',
-        durationMs: 0,
-      }];
+    const pressed = target === ctx.data.hallBtn ? ctx.data.cliff : target === ctx.data.subwayBtn ? ctx.data.subwayOut : null;
+    if (target && (target === ctx.data.hallBtn || target === ctx.data.subwayBtn)) {
+      return [{ id: 'press', label: 'Press', enabled: !pressed, reason: pressed ? 'Nothing more happens' : '', tooltip: 'Press the red button', durationMs: 0 }];
     }
     if (target !== ctx.data.veilTarget) return [];
     const p = ctx.player;
@@ -570,10 +445,8 @@ export const room = {
   },
 
   runVerb(ctx, target, verbId) {
-    if (target === ctx.data.cliffBtnTarget && verbId === 'press') {
-      triggerSkyCliff(ctx);
-      return true;
-    }
+    if (target && target === ctx.data.hallBtn && verbId === 'press') return pressHall(ctx) || true;
+    if (target && target === ctx.data.subwayBtn && verbId === 'press') return pressSubway(ctx) || true;
     if (target !== ctx.data.veilTarget || verbId !== 'peek') return false;
     interrogate(ctx);
     return true;
@@ -601,45 +474,52 @@ export const room = {
     }
     ctx.data.watching = on;
 
-    // 2. Zone 1 progression: Bureaucratic Hall glimpse -> Sky-Cliff reveal!
+    const d = ctx.data;
+    // The hall's end wall and the end of the car hold you until their button is pressed.
+    const stop = !d.cliff ? STOPS.hall : !d.subwayOut ? STOPS.subway : 0;
+    if (stop && p.x > stop) {
+      p.x = stop;
+      if (p.vx > 0) p.vx = 0;
+    }
+    if (p.x >= ZONES.hall.lightsX) d.hallLit = true;
+    if (p.x >= ZONES.subway.x1) d.inCar = true;
+    if (!d.peeking && !d.peeked && p.x >= ZONES.waiting.blackoutX) interrogate(ctx);
+
     if (scene) {
-      if (!ctx.data.cliffRevealed && p.x >= ZONES.cliff.triggerX) triggerSkyCliff(ctx);
-      const hallTarget = !ctx.data.cliffRevealed && p.x > 360 && p.x < ZONES.cliff.x2 ? 0.58 : 0;
-      scene.leftHall.alpha += (hallTarget - scene.leftHall.alpha) * 0.06;
-      const cliffTarget = ctx.data.cliffRevealed ? 1 : 0;
-      scene.skyCliff.alpha += (cliffTarget - scene.skyCliff.alpha) * 0.08;
-      scene.caption.alpha = Math.max(0, 1 - scene.skyCliff.alpha * 1.4);
-
-      // 3. Zone 2 Subway Car: lights up as you walk inside, dims behind you.
-      const inSubway = p.x >= ZONES.subway.x1 - 140 && p.x <= ZONES.subway.x2 + 120;
-      const subTarget = inSubway ? 0.96 : 0.08;
-      scene.subway.lit.alpha += (subTarget - scene.subway.lit.alpha) * 0.06;
-      scene.subway.bulbGlow.alpha = (inSubway ? 0.34 : 0.16) + Math.sin(t * 5.2) * 0.03;
-
-      // 4. Zone 3 Waiting Area -> Lights Out when Bureaucrat begins interrogation!
-      if (!ctx.data.peeking && !ctx.data.peeked && p.x >= VEIL_X - 180) {
-        interrogate(ctx);
-      }
-      const blackTarget = ctx.data.lightsOut ? 1 : 0;
-      scene.blackout.alpha += (blackTarget - scene.blackout.alpha) * 0.12;
+      const ease = (o, to, k = 0.08) => {
+        o.alpha += (to - o.alpha) * k;
+        if (Math.abs(to - o.alpha) < 0.01) o.alpha = to;
+        o.visible = o.alpha > 0;
+      };
+      ease(scene.hall, d.hallLit && !d.cliff ? 1 : 0, 0.05);
+      ease(scene.skyCliff, d.cliff ? 1 : 0);
+      ease(scene.caption, d.hallLit ? 0 : 1);
+      ease(scene.caveGone, d.inCar ? 1 : 0, 0.05);
+      ease(scene.subway.lit, d.inCar ? 1 : 0, 0.05);
+      ease(scene.subway.out, d.subwayOut ? 1 : 0, 0.12);
+      ease(scene.subwayBtn, d.subwayOut ? 0 : d.inCar ? 1 : 0.35, 0.12);
+      ease(scene.blackout, d.lightsOut ? 1 : 0, 0.12);
     }
 
-    if (ctx.data.pool) {
-      ctx.data.pool.position.set(p.x, p.y);
-      const inBrightCliff = ctx.data.cliffRevealed && p.x < ZONES.cliff.x2 - 100;
-      ctx.data.pool.alpha += ((inBrightCliff ? 0.05 : 1) - ctx.data.pool.alpha) * 0.08;
+    if (d.pool) {
+      d.pool.position.set(p.x, p.y);
+      const bright = d.cliff && p.x < ZONES.cliff.x2 - 200;
+      d.pool.alpha += ((bright ? 0 : 1) - d.pool.alpha) * 0.08;
     }
     ctx.engine.nudgeCamera(Math.sin(t * 0.9) * 2.5, Math.cos(t * 0.7) * 1.8);
   },
 
   objective(ctx) {
     const p = ctx.player;
+    const d = ctx.data;
     let text = "You drank water from a questionable source and you don't look well. You need to ride it out.";
-    if (ctx.data.peeked) text = 'Waking up…';
-    else if (ctx.data.peeking) text = 'Answer the Bureaucrat.';
-    else if (p && p.x >= ZONES.waiting.x1) text = 'Approach the Bureaucrat.';
-    else if (p && p.x >= ZONES.subway.x1) text = 'Keep moving through the dark.';
-    return { text, stats: [['screens on you', ctx.data.watching ?? 0]] };
+    if (d.peeked) text = 'Waking up…';
+    else if (d.peeking) text = 'Answer the Bureaucrat.';
+    else if (d.subwayOut) text = 'Keep going.';
+    else if (d.inCar) text = 'Another red button.';
+    else if (d.cliff) text = 'Try the cave.';
+    else if (p && p.x > 1100) text = 'What does the red button do?';
+    return { text, stats: [['screens on you', d.watching ?? 0]] };
   },
 
   onLeave() {
@@ -647,9 +527,10 @@ export const room = {
   },
 
   publish(ctx) {
-    ctx.setData('bwPeeked', ctx.data.peeked ? '1' : '0');
-    ctx.setData('bwWatching', String(ctx.data.watching ?? ''));
-    ctx.setData('bwZone', ctx.player ? (ctx.player.x >= ZONES.waiting.x1 ? 'waiting' : ctx.player.x >= ZONES.subway.x1 ? 'subway' : ctx.data.cliffRevealed ? 'cliff' : 'dark') : '');
+    const d = ctx.data;
+    ctx.setData('bwPeeked', d.peeked ? '1' : '0');
+    ctx.setData('bwWatching', String(d.watching ?? ''));
+    ctx.setData('bwZone', d.lightsOut ? 'dark' : d.subwayOut ? 'waiting' : d.inCar ? 'subway' : d.cliff ? 'cliff' : d.hallLit ? 'hall' : 'dark');
   },
 
   autoplaySteps(ctx, mode) {
@@ -666,10 +547,13 @@ export const room = {
       ctx.leave({ transition: false });
       return ctx.step('left', runOutcome(run) === 'abandoned') ? 'left' : 'stuck';
     }
-    triggerSkyCliff(ctx);
-    ctx.place(VEIL_X - 100, FLOOR);
+    pressHall(ctx);
+    pressSubway(ctx);
+    ctx.data.hallLit = true;
+    ctx.data.inCar = true;
+    ctx.place(VEIL_X + 200, WAITING_FLOOR);
     await ctx.wait(600);
-    ctx.step('waiting', ctx.near(VEIL_X - 100, FLOOR, 60));
+    ctx.step('waiting', ctx.near(VEIL_X + 200, WAITING_FLOOR, 60));
     if (mode === 'veil') return 'veil';
     interrogate(ctx);
     for (let i = 0; i < 40 && !ctx.dialogOpen(); i++) await ctx.wait(150);

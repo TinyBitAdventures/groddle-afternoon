@@ -2802,7 +2802,6 @@
   },
   "public/js/puzzle-scenes.js": {
     "invented: read off the snaps' saucer pixels, not seven invented ones": "not-an-invention",
-    "ours: * one here (ours).": "ours-beam-me-down-quoin",
     "ours: in the snaps stands 95 px (the landing), 0.8 of ours at full size": "not-an-invention"
   },
   "public/js/puzzle-triggers.js": {
@@ -2905,8 +2904,7 @@
     "remake-own: The row starts scrambled (a remake choice): two jumps per fixed word, one more for wonder.": "ours-quest-room-an-autumn-day"
   },
   "public/js/quest-rooms/being-watched.js": {
-    "no-source: * Behind the veil. Remake copy (G318: no source text for this moment):": "ours-quest-room-being-watched",
-    "no-source: booth; their short exchange (marked below, no source": "ours-quest-room-being-watched"
+    "ours: * Ours, for want of a picture: the walk lines between": "ours-quest-room-being-watched"
   },
   "public/js/quest-rooms/esquibeth.js": {
     "glitch-had-none: (turn_up_sound_overlay, LINES.soundBanner). Glitch had no button on": "esquibeth-sound-button",

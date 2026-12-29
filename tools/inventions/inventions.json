@@ -4057,7 +4057,7 @@
   },
   {
    "id": "ours-quest-room-being-watched",
-   "title": "quest room being-watched: observation booth; their short exchange (marked below, no source text",
+   "title": "Being Watched: the walk lines between the spots players stand on, and what sets each change off",
    "kind": "content",
    "status": "proposed",
    "where": [
@@ -4066,10 +4066,10 @@
     },
     {
      "file": "public/js/quest-rooms/being-watched.js",
-     "symbol": "VEIL_TALK"
+     "symbol": "STOPS"
     }
    ],
-   "why": "Marked as the remake's own in public/js/quest-rooms/being-watched.js (2 marks); the comment says why. No ruling recorded in the register yet.",
+   "why": "The street file was never released. Players' pictures give every piece, the Bureaucrat's words and what each stage looks like (W267), but not the step that starts it.",
    "rows": [
     "G318"
    ]
