@@ -2412,6 +2412,9 @@
     "ours: Ours: a round with no answer at the target ends with": "ours-math-mayhem",
     "ours: Ours: players who share a start stand this far apart": "ours-math-mayhem"
   },
+  "public/js/meditation.js": {
+    "ours: * I869 (Austin 2026-12-29), ours: never more than a minute between meditations.": "meditation-wait-cap"
+  },
   "public/js/meteor-shower.js": {
     "invented: AND SHOOTING STARS (ours, Austin 2026-11-27; inventions register": "meteor-shower",
     "ours: * METEOR SHOWERS AND SHOOTING STARS (ours, Austin 2026-11-27; inventions register": "meteor-shower"

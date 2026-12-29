@@ -18955,6 +18955,36 @@
    "noCompare": "A window of ours."
   },
   {
+   "id": "crew-help-button",
+   "title": "On a phone, a round Help mine button (or Help dig, Help scrape) stands beside Act while someone works the thing you stand by",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/crew-help-button.js",
+     "symbol": "mountCrewHelpButton"
+    }
+   ],
+   "why": "Glitch had no touch controls: Help mine was a row in the rock's menu, three taps on a phone, and the other player's swing was often over by then.",
+   "ruling": "Austin 2026-12-29 (I909)",
+   "noCompare": "A button of ours."
+  },
+  {
+   "id": "meditation-wait-cap",
+   "title": "Never more than a minute between meditations",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/meditation.js",
+     "symbol": "MEDITATION_WAIT_MAX_SECONDS"
+    }
+   ],
+   "why": "Glitch's wait was the Energy Tank divided by 50 (40 when focused) with no top, so the players with the biggest tanks waited over three minutes and could not try a group meditation again with the others.",
+   "ruling": "Austin 2026-12-29 (I869)",
+   "noCompare": "A number."
+  },
+  {
    "id": "water-all-button",
    "title": "With a mouse, a garden with two or more dry plots shows a Water all button over its name",
    "kind": "feature",

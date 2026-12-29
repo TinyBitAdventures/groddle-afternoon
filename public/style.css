@@ -17478,7 +17478,7 @@ body.is-booting .touch-controls { display: none; }
 .touch-act-lock { width: 16px; height: 16px; flex: none; }
 /* #1789 (js/ui/water-all-button.js): Water all, left of Act and a little over it, clear of the Hi button that
    takes that place sideways. Only while you stand by a bed with dry plots. */
-.touch-water {
+:is(.touch-water, .touch-help) {
   position: absolute; bottom: calc(var(--sp-6) + 52px);
   right: calc(max(var(--sp-6), env(safe-area-inset-right, 0px)) + 76px + var(--sp-5) + 60px + var(--sp-5));
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
@@ -17492,16 +17492,16 @@ body.is-booting .touch-controls { display: none; }
   pointer-events: auto; touch-action: manipulation; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.touch-water[hidden] { display: none; }
-.touch-water img { width: 30px; height: 28px; object-fit: contain; pointer-events: none; }
-.touch-water b {
+:is(.touch-water, .touch-help)[hidden] { display: none; }
+:is(.touch-water, .touch-help) img { width: 30px; height: 28px; object-fit: contain; pointer-events: none; }
+:is(.touch-water, .touch-help) b {
   position: absolute; top: -4px; right: -4px;
   min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box;
   border-radius: 11px; background: var(--accent); color: var(--accent-text);
   font: var(--fw-heavy) var(--fs-xs)/22px var(--font-ui); text-align: center;
 }
-.touch-water:active { background: var(--surface-moss); transform: scale(0.94); }
-.touch-water:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:is(.touch-water, .touch-help):active { background: var(--surface-moss); transform: scale(0.94); }
+:is(.touch-water, .touch-help):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* #1890 (js/ui/water-all-button.js mountWaterAllChip): the same button with a mouse, over the name of the bed you stand by or point at. */
 .water-all-chip {
   position: absolute; left: 0; top: 0; z-index: var(--z-world-tip);
@@ -17526,7 +17526,7 @@ body.is-booting .touch-controls { display: none; }
 :root.touch-tablet .touch-stick { left: max(var(--sp-6), env(safe-area-inset-left, 0px), var(--pack-clear-l, 0px)); }
 :root.touch-tablet .touch-jump { right: max(var(--sp-6), env(safe-area-inset-right, 0px), var(--pack-clear-r, 0px)); }
 :root.touch-tablet .touch-act { right: calc(max(var(--sp-6), env(safe-area-inset-right, 0px), var(--pack-clear-r, 0px)) + 76px + var(--sp-5)); }
-:root.touch-tablet .touch-water { right: calc(max(var(--sp-6), env(safe-area-inset-right, 0px), var(--pack-clear-r, 0px)) + 76px + var(--sp-5) + 60px + var(--sp-5)); }
+:root.touch-tablet :is(.touch-water, .touch-help) { right: calc(max(var(--sp-6), env(safe-area-inset-right, 0px), var(--pack-clear-r, 0px)) + 76px + var(--sp-5) + 60px + var(--sp-5)); }
 /* Classic's currants stand at the street's bottom left: the stick beside them. */
 :root.touch-tablet[data-ui="classic"] .touch-stick { left: max(104px, var(--pack-clear-l, 0px)); }
 :root.touch-tablet:has(#map-panel:not([hidden])) .touch-controls { visibility: hidden; }
@@ -17535,7 +17535,7 @@ body.is-booting .touch-controls { display: none; }
 /* The chooser of several things (z-hud + 15, its shade over the HUD) covered Act: Act alone comes up
    over it to choose; the stick and Jump stay under the shade, where a tap cancels as before. */
 #game-root:has(#enter-chooser:not([hidden])) .touch-controls { z-index: calc(var(--z-hud) + 16); }
-#game-root:has(#enter-chooser:not([hidden])) :is(.touch-stick, .touch-jump, .touch-hi, .touch-water) { pointer-events: none; opacity: 0.4; }
+#game-root:has(#enter-chooser:not([hidden])) :is(.touch-stick, .touch-jump, .touch-hi, .touch-water, .touch-help) { pointer-events: none; opacity: 0.4; }
 /* The on-screen keyboard is up (js/touch-controls.js watchPhoneKeyboard; the mobile QA, 2026-11-12: the
    pack row jumped to the middle of the shrunken screen): the stick, Jump and the pack row wait, unless
    the typing is in the pack's own search. */
@@ -17901,7 +17901,7 @@ body.is-booting .touch-controls { display: none; }
   :root.touch-phone[data-ui="modern"] #game-root .pack-bar:not([data-hb-dock]) { bottom: max(0px, var(--safe-b) - 4px); }
   :root.touch-phone .touch-jump { right: max(var(--sp-6), env(safe-area-inset-right, 0px), var(--inset-r, 0px)); }
   :root.touch-phone .touch-act { right: calc(max(var(--sp-6), env(safe-area-inset-right, 0px), var(--inset-r, 0px)) + 76px + var(--sp-5)); }
-  :root.touch-phone .touch-water { right: calc(max(var(--sp-6), env(safe-area-inset-right, 0px), var(--inset-r, 0px)) + 76px + var(--sp-5) + 60px + var(--sp-5)); }
+  :root.touch-phone :is(.touch-water, .touch-help) { right: calc(max(var(--sp-6), env(safe-area-inset-right, 0px), var(--inset-r, 0px)) + 76px + var(--sp-5) + 60px + var(--sp-5)); }
   /* #342: the Menu squeezed between the top bar and the pack row (a 260 px window on a 402 px screen).
      Sideways it is as wide as the screen allows, its groups stand side by side, its rows are a little
      shorter, and it runs to the foot of the screen over the pack row (the lifted top bar is over it). */
@@ -18482,7 +18482,7 @@ body.is-booting .touch-controls { display: none; }
   color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent), var(--shadow-2);
 }
-:root.phone-layout[data-ui="modern"] #game-root .touch-controls.is-hi-open :is(.touch-stick, .touch-act, .touch-jump, .touch-water) {
+:root.phone-layout[data-ui="modern"] #game-root .touch-controls.is-hi-open :is(.touch-stick, .touch-act, .touch-jump, .touch-water, .touch-help) {
   pointer-events: none;
   opacity: 0.45;
 }

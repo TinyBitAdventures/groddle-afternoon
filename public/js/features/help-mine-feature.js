@@ -60,6 +60,7 @@ import { crowdScaleX } from '../avatar-anims.js?v=7fe9e3ff';
 import { frameTexture, loadTexture } from '../textures.js?v=fd83a729';
 import { acceptOffer } from '../quest-offers.js?v=1494dd55';
 import { CREW_NODES, CREW_VERBS, HELP_DIG_COUNTER, HELP_DIG_LABEL, HELP_SCRAPE_LABEL, digHelpFrom, helpDigMessage, helpScrapeMessage, othersDigging } from '../help-dig.js?v=7a854b00';
+import { crewAtHand } from '../ui/crew-help-button.js?v=00000000';
 import {
   COMPANION_MINE_RULES,
   HELP_MINE_COUNTER,
@@ -626,6 +627,12 @@ function sanity(engine) {
   publishCrews(engine);
 }
 
+/** The verb of `kind` in a thing's own menu, when it would run. */
+function helpVerbOf(target, kind, engine) {
+  const verb = (engine.targetVerbs(target) || []).find((v) => String(v?.id || '').split(':')[0] === kind);
+  return verb && verb.enabled !== false ? verb : null;
+}
+
 // —— QA staging ——
 function demoMode(engine) {
   const raw = engine.param('helpminedemo');
@@ -769,6 +776,33 @@ export const helpMineFeature = {
     if (!dig?.others.length) return null;
     engine.setData(label === HELP_DIG_LABEL ? 'helpDigLabel' : 'helpScrapeLabel', label);
     return label;
+  },
+
+  /**
+   * I909: the thing you stand by that someone else is working, with the verb that joins them ({ target, verb, kind, others,
+   * away }), for the phone's Help button (js/ui/crew-help-button.js); null when there is none or the verb would not run.
+   */
+  crewHelpAtHand(engine) {
+    const { player } = engine;
+    if (!player || !engine.started) return null;
+    const things = [];
+    for (const target of engine.interactables || []) {
+      const kind = isRock(target) ? 'mine' : CREW_NODES.has(target?.classId) ? CREW_VERBS[target.classId] : '';
+      if (!kind || !target.sprite || target.sprite.destroyed || target.state?.rock?.depleted) continue;
+      // Who is at it is asked only of what you could reach.
+      if (!crewAtHand([{ x: target.sprite.x, y: target.sprite.y, others: 1 }], player)) continue;
+      const shared = kind === 'mine' ? sharedCrew(engine, target) : sharedDigCrew(engine, target);
+      const others = shared ? shared.others.length : kind === 'mine' ? (crews.get(target)?.miners || []).filter((id) => id !== PLAYER_MINER).length : 0;
+      things.push({ x: target.sprite.x, y: target.sprite.y, others, target, kind });
+    }
+    const at = crewAtHand(things, player);
+    const verb = at && helpVerbOf(at.target, at.kind, engine);
+    return verb ? { target: at.target, verb, kind: at.kind, others: at.others, away: Math.abs(at.x - player.x) } : null;
+  },
+
+  /** I909: the verb an offer of the Help button would run now, or null (its rock went, your pick broke, no energy). */
+  crewHelpVerb(offer, engine) {
+    return offer?.target?.sprite && !offer.target.sprite.destroyed ? helpVerbOf(offer.target, offer.kind, engine) : null;
   },
 
   /** mining.js getVerbLabel: "help mine" while a companion works the rock. */

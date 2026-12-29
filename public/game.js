@@ -610,6 +610,7 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, clampFloatY, gainFloatPose, gainFloatSinks }
 import { hasPouch } from './js/elemental-pouch.js?v=7634f49a';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { WATER_ALL_CHIP_KEEP_MS, WATER_ALL_CHIP_MIN, bedAtHand, mountWaterAllButton, mountWaterAllChip, waterAllChipPlace } from './js/ui/water-all-button.js?v=4f082f4c';
+import { crewHelpOffer, mountCrewHelpButton } from './js/ui/crew-help-button.js?v=00000000';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=9b6b2ef9';
 import { listAnimalFeedOptions, piggyFeedTip, piggySnackFood } from './js/animals.js?v=ef40e409';
 import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=ef40e409';
@@ -4108,7 +4109,30 @@ function waterAllAtHand() {
 function tickWaterAllButton(now = performance.now()) {
   if (!waterAllButton || now - waterAllAt < 250) return;
   waterAllAt = now;
-  waterAllButton.show(waterAllAtHand()?.dry || 0);
+  const bed = waterAllAtHand();
+  const help = crewHelpNow(now);
+  // One place beside Act for both: the thing nearer your feet has it.
+  const helpFirst = Boolean(help) && (!bed || help.away <= Math.abs(bed.target.sprite.x - player.x));
+  waterAllButton.show(helpFirst ? 0 : bed?.dry || 0);
+  crewHelpButton?.show(helpFirst ? help.kind : '', helpFirst ? help.others : 0);
+}
+/** I909: Help mine (dig, scrape) beside Act, while someone works the thing you stand by (js/ui/crew-help-button.js). */
+let crewHelpButton = null;
+let crewHelpLast = null;
+function crewHelpNow(now) {
+  if (!crewHelpButton) return null;
+  const free = player && state.started && !menuTarget && !currentAction && !gardenTend && !features.query('homeEditMode', engine);
+  crewHelpLast = free
+    ? crewHelpOffer(features.query('crewHelpAtHand', engine), crewHelpLast, now, (offer) => Boolean(features.query('crewHelpVerb', offer, engine)))
+    : null;
+  return crewHelpLast?.offer || null;
+}
+function pressCrewHelp() {
+  const offer = crewHelpNow(performance.now());
+  const verb = offer && features.query('crewHelpVerb', offer, engine);
+  if (verb) requestVerb(offer.target, verb);
+  crewHelpLast = null;
+  waterAllAt = -Infinity;
 }
 function pressWaterAll() {
   const at = waterAllAtHand();
@@ -45758,6 +45782,12 @@ async function main() {
       controls: touchControls?.el,
       icon: 'assets/sprites/icons/watering_can@3x.webp',
       onPress: () => pressWaterAll(),
+      setData: setCanvasData,
+    });
+    crewHelpButton = mountCrewHelpButton(document, {
+      controls: touchControls?.el,
+      iconUrl: (id) => `assets/sprites/icons/${id}@3x.webp`,
+      onPress: () => pressCrewHelp(),
       setData: setCanvasData,
     });
   }
