@@ -6,7 +6,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { FALLBACK, SECTIONS, applyToHtml, currentChild, currentIndex, panelLinks, parseMenu, renderItem, renderLinks } from '../tools/site-nav/apply.mjs';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { ICONS, MENUS, ROWS, STYLESHEET, withIcons } from '../tools/site-nav/icons.mjs';
+import { ICONS, ROWS, STYLESHEET, withIcons } from '../tools/site-nav/icons.mjs';
 import { theGameMenu } from '../tools/site-nav/the-game-menu.mjs';
 import { PHP } from './php.js';
 
@@ -362,14 +362,14 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     assert.throws(() => theGameMenu(MENU), /Encyclopedia submenu/);
   });
 
-  it('draws a picture for every row that shows one, and the stylesheet has the drawings as they are', () => {
+  it('draws a picture beside The Game\'s three rows and nowhere else, and the stylesheet has them as they are', () => {
     const css = readFileSync(STYLESHEET, 'utf8');
     assert.equal(withIcons(css), css, 'run node tools/site-nav/icons.mjs');
-    const [game, ...rest] = parseMenu(readFileSync(join(fixtures, 'the-game.html'), 'utf8'));
-    const rows = [...game.children.filter((c) => c.description), ...rest.flatMap((l) => panelLinks(l.children))];
-    assert.deepEqual(rows.map((l) => l.href).filter((h) => !ICONS[ROWS[h]]), []);
-    assert.deepEqual([game, ...rest].filter((l) => l.children).map((l) => l.href).filter((h) => !ICONS[MENUS[h]]), []);
-    assert.deepEqual(Object.keys(ICONS).filter((k) => ![...Object.values(ROWS), ...Object.values(MENUS)].includes(k)), [], 'none unused');
+    const [game] = parseMenu(readFileSync(join(fixtures, 'the-game.html'), 'utf8'));
+    assert.deepEqual(game.children.filter((c) => c.description).map((l) => l.href), Object.keys(ROWS));
+    assert.deepEqual(Object.values(ROWS), Object.keys(ICONS));
+    const drawn = css.split('\n').filter((l) => l.includes('--nav-pic'));
+    assert.ok(drawn.every((l) => l.startsWith('.site-nav-lead a')), 'no other link has one (Austin 2026-12-29: distracting)');
   });
 
   it('draws the same markup as the theme, and the chat app\'s layout of it (php: SiteNav::parse and nav)', { skip: (skipWithoutSite || (!existsSync(join(engine, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')) }, () => {
