@@ -77,7 +77,7 @@ export default {
     {
       id: 'the-feat-of-the-day',
       h: 'The Feat everybody shares',
-      p: ['Online, one Feat runs for the whole world each day, and everything anyone does toward it counts. The names in this picture are made up.'],
+      p: ['Online, one Feat runs for the whole world each day, and everything anyone does toward it counts. The names in this picture are made up.', '**The Good Neighbor** counts the packages you leave with other players\' Butlers, once for each Butler. While it runs, a tick stands over a Butler you have given to, and the Feat window lists those homes for you. It also lists the Butlers that were full when you were there, and how long ago that was.'],
       demo: {
         q: `${AT}&featboarddemo=24&featboardplace=9`,
         setup: [{ key: 'h' }],

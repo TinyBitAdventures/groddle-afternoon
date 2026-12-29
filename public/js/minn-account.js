@@ -375,6 +375,11 @@ export function createMinnAccount(opts = {}) {
     },
 
     // Ticket 112: the Butler's gift stock and visits on the site (src/ButlerGifts.php).
+    /** I861: the homes whose Butler you have left a package with since then (the site's ms): { given: [{ id, name|null, at }] }. */
+    async butlerGiven(since) {
+      return buddyCall('Asking the Butlers', `butler/given?since=${Math.max(0, Math.floor(Number(since) || 0))}`);
+    },
+
     async butlerStock() {
       return buddyCall('Asking your Butler', 'butler/stock');
     },

@@ -179,7 +179,7 @@ describe('key-holders tending the owner\'s gardens', () => {
     g = noteGift(g.gifted, 7);
     assert.equal(g.counted, false, 'one owner counts once');
     assert.deepEqual(hostedCounters({ three: true, seventeen: true }), ['hosted_party:three', 'hosted_party:seventeen']);
-    assert.deepEqual(normalizeNeighboursSlice({ tended: ['tend-0000000000000001', 'bad'], gifted: [7, 'x'], counts: { water_garden_for_others: 2, nope: 3 } }), { tended: ['tend-0000000000000001'], gifted: [7], counts: { water_garden_for_others: 2 }, visits: {} });
+    assert.deepEqual(normalizeNeighboursSlice({ tended: ['tend-0000000000000001', 'bad'], gifted: [7, 'x'], counts: { water_garden_for_others: 2, nope: 3 } }), { tended: ['tend-0000000000000001'], gifted: [7], counts: { water_garden_for_others: 2 }, visits: {}, butlers: { run: 0, rows: [] } });
   });
 
   it('applies each waiting act exactly once, however many wait (200 acts past a 64-id list)', () => {

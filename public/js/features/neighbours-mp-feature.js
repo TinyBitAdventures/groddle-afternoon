@@ -126,6 +126,8 @@ import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, pla
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=6a40a1f9';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=c3a1013e';
 import { butlerApi } from './butler-feature.js?v=4c798716';
+import { BUTLER_FEAT, BUTLER_ROUNDS_TEXT, addGiven, butlerRoundRows, butlerRoundsFor, noteButler } from '../butler-rounds.js?v=00000000';
+import { ButlerTick } from '../butler-tick.js?v=00000000';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=e0f66087';
 import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=ccee86c9';
 import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=eebd7972';
@@ -899,6 +901,7 @@ function createSession(engine, client) {
       if (vb && visit.butler) {
         vb.full = visit.butler.packagesFull ? BT.packageFail : '';
         vb.messagesFull = visit.butler.messagesFull ? BT.messageFail : '';
+        noteRound(visit.butler.packagesFull ? 'full' : 'room');
       }
       // G1190: the owner's own stacks as the site read them now.
       engine.redrawDroppedStacks?.();
@@ -1344,6 +1347,67 @@ function createSession(engine, client) {
     } : null;
   }
 
+  // I861: which Butlers this run of The Good Neighbor has had a package from you, and which were full when you met them.
+  /** The run whose given list the site was last asked for, and when. */
+  let roundsAsked = { run: 0, at: 0 };
+  let roundsOff = false;
+
+  /** Today's run of the Feat that counts Butlers ({ run, start, offset }), or null. A list from another run goes. */
+  function butlerRun() {
+    const today = engine.query?.('sharedFeatRun', engine) || null;
+    const run = today?.feat === BUTLER_FEAT && today.end > Date.now() ? today : null;
+    if (today && slice.butlers.rows.length && slice.butlers.run !== run?.run) slice.butlers = butlerRoundsFor(null, run?.run || 0);
+    return run;
+  }
+
+  function setRounds(next) {
+    if (next === slice.butlers) return;
+    slice.butlers = next;
+    tickOf();
+    engine.query?.('sharedFeatRedraw', engine);
+    engine.save?.();
+  }
+
+  /** What this visit's Butler showed: 'given', 'full' or 'room'. */
+  function noteRound(state) {
+    const run = visit && butlerRun();
+    if (run) setRounds(noteButler(butlerRoundsFor(slice.butlers, run.run), { id: visit.owner, name: visit.hideName ? '' : visit.name, at: Date.now(), state }));
+  }
+
+  /** The site's list of what was given, once a run and again after five minutes (another device's packages). */
+  async function askGiven() {
+    const run = butlerRun();
+    if (!run || roundsOff || typeof account.butlerGiven !== 'function') return;
+    if (roundsAsked.run === run.run && Date.now() - roundsAsked.at < 300_000) return;
+    roundsAsked = { run: run.run, at: Date.now() };
+    try {
+      const answer = await account.butlerGiven(run.start + run.offset);
+      if (butlerRun()?.run === run.run) setRounds(addGiven(butlerRoundsFor(slice.butlers, run.run), answer));
+    } catch (err) {
+      if (err?.status === 404) roundsOff = true; // a site from before this
+    }
+  }
+
+  /** The tick over the Butler you have given to, and the same words in its hover line. */
+  function tickOf() {
+    if (!vb || !visit || vb.box.destroyed) return;
+    const run = butlerRun();
+    const given = Boolean(run && slice.butlers.rows.some((r) => r.id === visit.owner && r.state === 'given'));
+    if (given && !vb.tick) vb.box.addChild((vb.tick = new ButlerTick(engine.PIXI, BUTLER_ROUNDS_TEXT.given)).view);
+    else if (!given && vb.tick) {
+      vb.tick.view.destroy({ children: true });
+      vb.tick = null;
+    }
+    if (vb.target) vb.target.subtitle = `${possessive(visit.name)} Butler${given ? `, ${BUTLER_ROUNDS_TEXT.tick}` : ''}`;
+    engine.setData?.('neighboursButlerTick', String(given));
+  }
+
+  function butlerRounds() {
+    if (!butlerRun()) return null;
+    void askGiven();
+    return butlerRoundRows(slice.butlers, { someone: HIDDEN_OWNER.name });
+  }
+
   function spawnVisitorButler(groundY) {
     const b = visit?.butler;
     if (!b || !engine.PIXI || !engine.entityLayer) return;
@@ -1392,6 +1456,9 @@ function createSession(engine, client) {
     box._worldHitW = 56;
     box._worldHitH = 120;
     me2.target = engine.register({ classId: VISITOR_BUTLER_CLASS, featureId: NEIGHBOURS_MP_FEATURE_ID, label: b.name, subtitle: `${possessive(visit.name)} Butler`, sprite: box, state: { owner: visit.owner } });
+    noteRound(b.packagesFull ? 'full' : 'room');
+    tickOf();
+    void askGiven();
   }
 
   function butlerSay(text, ms = 4200) {
@@ -2881,7 +2948,10 @@ function createSession(engine, client) {
       // G972 / #1373: a Butler that said it is full disables the verb and refuses a drag in red from then on this visit (bag_butler.js 1032-1036).
       if (vb && msg.why === 'full') {
         if (msg.text === BT.messageFail) vb.messagesFull = BT.messageFail;
-        else if (msg.item) vb.full = String(msg.text || BT.packageFail);
+        else if (msg.item) {
+          vb.full = String(msg.text || BT.packageFail);
+          noteRound('full');
+        }
         else vb.messagesFull = String(msg.text || BT.messageFail);
       }
       butlerSay(String(msg.text || BT.packageFail));
@@ -2912,6 +2982,7 @@ function createSession(engine, client) {
       // Butler. The shared Feat (feats-mp.js MP_ACTS visiting_stones) counts each neighbour's
       // HOME_<id> once a run, so every run of the Feat can count it again.
       if (receipt !== false) engine.featsIncrement?.('visiting_stones', 2, { act: 'package', street: homeStreetFor(visit.owner) });
+      noteRound('given');
       butlerSay(BT.packageConfirm(visit.name));
     } else {
       butlerSay(BT.messageSuccess(visit.name));
@@ -3016,6 +3087,7 @@ function createSession(engine, client) {
   loadTending();
 
   return {
+    butlerRounds,
     client,
     get visit() { return visit; },
     /** G944: the visited home read again (rebuild: built again whatever changed). */
@@ -3696,6 +3768,11 @@ export const neighboursMpFeature = {
   modelHomeDoorVerbs(id, name, engine, roomNo = 0) {
     if (!session || engine?.mode !== 'multiplayer') return null;
     return session.modelHomeDoorVerbs(id, String(name || ''), cleanRoomNo(roomNo));
+  },
+
+  /** features/solo-feats-feature.js (I861): the Butlers given to and found full during today's Feat, for its card; null on any other Feat. */
+  butlerRounds(engine) {
+    return session && engine?.mode === 'multiplayer' ? session.butlerRounds() : null;
   },
 
   visitHome(id, name, engine, { door = '', tower = null, via = '', fromLot = null } = {}) {

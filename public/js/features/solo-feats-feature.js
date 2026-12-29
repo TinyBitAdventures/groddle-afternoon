@@ -94,6 +94,7 @@
  * owed lists (qurazyOwed, questOwed) of older saves are read into it once.
  */
 
+import { BUTLER_ROUNDS_TEXT } from '../butler-rounds.js?v=00000000';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { communityMap } from '../community-map.js?v=d452f4a4';
 import { addItem } from '../inventory.js?v=f2b875a0';
@@ -499,6 +500,14 @@ const STYLE = `
 .world-feat .feat-board-scroll li:not(.band)::before { content: attr(value) "."; display: inline-block; min-width: 2.6em; margin-right: var(--sp-2); text-align: right; }
 .world-feat .feat-board-scroll li.band { list-style: none; margin: var(--sp-2) 0 0; font-size: var(--fs-2xs); color: var(--c-umber-51); font-weight: 700; }
 .world-feat[data-after-chain] { margin-top: var(--sp-7); padding-top: var(--sp-5); border-top: 1px solid var(--border); }
+.world-feat .butler-rounds { grid-column: 1 / -1; margin: var(--sp-3) 0 0; padding: var(--sp-3) 0 0; border-top: 1px solid color-mix(in srgb, var(--c-umber-37) 18%, transparent); }
+.world-feat .butler-rounds h5 { margin: 0; font-size: var(--fs-sm); }
+.world-feat .butler-rounds ul { margin: var(--sp-2) 0; padding: 0; list-style: none; max-height: 200px; overflow-y: auto; }
+.world-feat .butler-rounds li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-4); padding: 3px 0; font-size: var(--fs-xs); }
+.world-feat .butler-rounds li span { opacity: 1; font-size: inherit; min-width: 0; overflow-wrap: anywhere; }
+.world-feat .butler-rounds li strong { flex: none; font-weight: 700; }
+.world-feat .butler-rounds li .given { color: var(--c-green-51); }
+.world-feat .butler-rounds li .full { color: var(--c-umber-51); }
 .world-feat .feat-board-scroll li.me { background: color-mix(in srgb, var(--c-lime-68) 30%, transparent); border-radius: var(--radius-xs); }
 `;
 
@@ -790,6 +799,9 @@ function boardDemoWanted(engine) {
 }
 
 let boardDemo = null;
+/** The engine, for the card's list of Butlers (I861), and how far that list is scrolled. */
+let featEngine = null;
+let roundsScroll = 0;
 
 /**
  * #1526 QA (a developer's machine only): &featboarddemo=N (with &featopen=1) plays today's Feat offline
@@ -1249,6 +1261,39 @@ function boardFold(which, count, run) {
   return fold;
 }
 
+/** I861: the homes whose Butler you have given to during this Feat, and those that were full (js/butler-rounds.js). */
+function butlerRoundsBox(rows) {
+  const box = document.createElement('div');
+  box.className = 'butler-rounds';
+  box.dataset.butlerRounds = String(rows.length);
+  const head = document.createElement('h5');
+  head.id = 'butler-rounds-title';
+  head.textContent = BUTLER_ROUNDS_TEXT.heading(rows.filter((r) => r.given).length);
+  const note = document.createElement('small');
+  note.textContent = rows.length ? BUTLER_ROUNDS_TEXT.note : BUTLER_ROUNDS_TEXT.empty;
+  box.append(head);
+  if (rows.length) {
+    const ul = document.createElement('ul');
+    ul.setAttribute('aria-labelledby', head.id);
+    ul.tabIndex = 0; // it scrolls once it is long
+    for (const r of rows) {
+      const li = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = r.name;
+      const mark = document.createElement('strong');
+      mark.className = r.given ? 'given' : 'full';
+      mark.textContent = r.label;
+      li.append(name, mark);
+      ul.appendChild(li);
+    }
+    ul.addEventListener?.('scroll', () => { roundsScroll = ul.scrollTop; });
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { ul.scrollTop = roundsScroll; });
+    box.append(ul);
+  }
+  box.append(note);
+  return box;
+}
+
 /** The panel's "Today's Feat": the shared bar with its three goals, you, the top five, and yesterday's. */
 function renderWorld(box) {
   const list = box.querySelector('[data-world-feat]');
@@ -1334,6 +1379,8 @@ function renderWorld(box) {
     el.appendChild(ol);
   }
   if (run.count > run.top.length) el.appendChild(boardFold('run', run.count, run));
+  const rounds = featEngine?.query?.('butlerRounds', featEngine);
+  if (Array.isArray(rounds)) el.append(butlerRoundsBox(rounds));
   list.appendChild(el);
   if (mp?.last?.feat && FEAT_BY_ID[mp.last.feat] && Number(mp.last.run) !== run.run) {
     const prev = document.createElement('div');
@@ -1399,6 +1446,7 @@ export const soloFeatsFeature = {
 
   init(engine) {
     mpMode = engine?.mode === 'multiplayer' || boardDemoWanted(engine);
+    featEngine = engine;
     render();
     publish(engine);
   },
@@ -1406,6 +1454,17 @@ export const soloFeatsFeature = {
   /** W144: today's shared Feat online, by its id; '' solo or before the server has said. */
   featToday() {
     return (mpMode && mp?.run?.feat) || '';
+  },
+
+  /** I861: today's shared run ({ feat, run, start, end, offset }: this machine's clock, and what the server's is ahead by), or null. */
+  sharedFeatRun() {
+    const run = mpMode ? mp?.run : null;
+    return run ? { feat: run.feat, run: run.run, start: run.start, end: run.end, offset: mp.offset } : null;
+  },
+
+  /** I861: the card again, when the list of Butlers on it changed. */
+  sharedFeatRedraw() {
+    render();
   },
 
   /**

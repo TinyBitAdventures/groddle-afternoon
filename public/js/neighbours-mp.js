@@ -24,6 +24,7 @@
  * Solo never loads any of this: solo's neighbours are js/neighbours.js.
  */
 
+import { normalizeButlerRounds } from './butler-rounds.js?v=00000000';
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=7eec2b69';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=c3a1013e';
 import { normalizeVisitGnomes } from './garden-gnome.js?v=ffe42c5d';
@@ -1453,6 +1454,8 @@ export function normalizeNeighboursSlice(slice) {
     counts,
     /** G1227: each home room visited, for its loading card (homeVisitSeen). */
     visits: normalizeHomeVisits(s.visits),
+    /** I861: the Butlers given to and found full during this run of The Good Neighbor (js/butler-rounds.js). */
+    butlers: normalizeButlerRounds(s.butlers),
   };
 }
 
