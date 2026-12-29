@@ -117,6 +117,9 @@ export async function buildGroups() {
   return groups;
 }
 
+/** I815: on a hub's street list, but a nameless stand-in of Tiny Speck's ("main street for hub 143"), so no street was lost. */
+const NEVER_A_STREET = new Set(['GA9Q52R0V4F3VQ9']);
+
 /**
  * hunt1203 (Austin 2026-12-03): every region's Completist lists its streets, like the parts above.
  * The hub Completists count `streets_visited_in_hub:number_<hub>` (a plain counter), and the streets
@@ -145,7 +148,7 @@ export async function buildHubStreets(catalog) {
       ? NARAKA_STREETS.map((s) => [s.tsid, s.label])
       : availableHubStreets(hub, streets).map((tsid) => [tsid, streets[tsid]?.label || tsid]);
     if (!list.length) throw new Error(`badge-parts: no streets for hub ${hub}`);
-    out[hub] = { lost: (HUB_MAP_STREETS[hub] || []).filter((tsid) => !streets[tsid]).length, streets: byName(list) };
+    out[hub] = { lost: (HUB_MAP_STREETS[hub] || []).filter((tsid) => !streets[tsid] && !NEVER_A_STREET.has(tsid)).length, streets: byName(list) };
   }
   return out;
 }

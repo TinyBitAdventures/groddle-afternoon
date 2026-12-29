@@ -131,6 +131,10 @@
    "number": "",
    "deco": "stars"
   },
+  "vortex_completist": {
+   "subject": "svg: the Vortex of Random Completist, drawn after Tiny Speck's Completist badges: VR, two stars and a map of the wormhole (ours, I815)",
+   "svg": "tools/badge-art/vortex_completist.svg"
+  },
   "stewards_qualification": {
    "subject": "icon: Your Papers (Tiny Speck's, CC0), the Steward's Qualification wears it (ours, nudgery-3-steward)",
    "icon": "your_papers",

@@ -20,7 +20,7 @@ function pngSize(rel) {
 describe('badge art coverage', () => {
   it('resolves every catalog row to an existing square PNG', () => {
     const ids = Object.keys(catalog);
-    assert.equal(ids.length, 671); // G1375: the Tree Lighter (gx_tree_lighter); the Steward's Qualification (stewards_qualification, Nudgery III's)
+    assert.equal(ids.length, 672); // G1375: the Tree Lighter (gx_tree_lighter); I815: the Vortex of Random Completist; the Steward's Qualification (stewards_qualification, Nudgery III's)
     const small = [];
     for (const id of ids) {
       const rel = official[id] || generated[id]?.path;

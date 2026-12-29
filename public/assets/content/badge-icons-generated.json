@@ -48,5 +48,10 @@
   "path": "assets/badges/stewards_qualification.webp",
   "generated": true,
   "subject": "icon: Your Papers (Tiny Speck's, CC0), the Steward's Qualification wears it (ours, nudgery-3-steward)"
+ },
+ "vortex_completist": {
+  "path": "assets/badges/vortex_completist.webp",
+  "generated": true,
+  "subject": "svg: the Vortex of Random Completist, drawn after Tiny Speck's Completist badges: VR, two stars and a map of the wormhole (ours, I815)"
  }
 }

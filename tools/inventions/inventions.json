@@ -19383,6 +19383,29 @@
    "status": "kept",
    "ruling": "Austin 2026-12-29: marked \"build\" on the idea sheet.",
    "rows": []
+  },
+  {
+   "id": "vortex-completist",
+   "title": "The Vortex Completist badge: see all 22 streets of Vortex of Random (150 iMG, 20 Lem favor)",
+   "kind": "content",
+   "where": [
+    {
+     "file": "public/js/vortex-completist.js",
+     "symbol": "VORTEX_BADGES"
+    },
+    {
+     "file": "tools/achievement-overrides.mjs",
+     "symbol": "DESIGNED_ACHIEVEMENTS"
+    },
+    {
+     "file": "tools/badge-art/vortex_completist.svg"
+    }
+   ],
+   "why": "Idea I815. Glitch had Completists for its regions and none for hub 143. Same pay as the other small regions' (Balzare, Cauda, Fenneq, Nottis). Tiny Speck's nameless \"main street for hub 143\" is not counted, nor named as lost. The picture is drawn here after the other Completists' maps.",
+   "noCompare": "Glitch had no badge for it to compare with.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-29: marked \"build\" on the idea sheet.",
+   "rows": []
   }
  ]
 }

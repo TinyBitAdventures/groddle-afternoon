@@ -3739,6 +3739,9 @@
     "stand-in: * \"lively stand-in\" set is left": "ours-vine-radio",
     "stand-in: * attack picks ROOK_ATTACK, the party's lively stand-in is left out: Austin 2026-11-24;": "ours-vine-radio"
   },
+  "public/js/vortex-completist.js": {
+    "ours: * I815 (Austin 2026-12-29, ours): the Vortex of Random Completist. Glitch had a": "vortex-completist"
+  },
   "public/js/wall-posters.js": {
     "ours: * I536 (ours): two framed posters for the Wall Decoration,": "street-poster-frames"
   },
@@ -3900,6 +3903,9 @@
   "tools/badge-art/generate-badges.mjs": {
     "reimagined: Reimagined achievement badge art for catalog rows with no": "badge-art-reimagined",
     "reimagined: console.log(`generated: ${targets.length} reimagined badges (official kept:": "badge-art-reimagined"
+  },
+  "tools/badge-parts/build.mjs": {
+    "stand-in: I815: on a hub's street list, but a nameless stand-in of Tiny Speck's (\"main street for hub 143\"), so": "vortex-completist"
   },
   "tools/bracelets/build.mjs": {
     "ours: * ours to put here, each a colour filter from Glitch's": "bracelet-slot"

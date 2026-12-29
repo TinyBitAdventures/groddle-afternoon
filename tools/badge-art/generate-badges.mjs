@@ -10,7 +10,8 @@
 //
 // A design's centre is an item icon, a vector glyph, or (badge-specs.json `picture`, a repo path)
 // a made picture with its own box (`box`: { x, y, w, h } in the 180 px badge), as Pot Luck Day's
-// badges (G982: Grok Bot drew the centre pictures, the medallions are drawn here).
+// badges (G982: Grok Bot drew the centre pictures, the medallions are drawn here). A row with `svg` (a repo
+// path) is a whole 180 px badge drawn by hand (I815: the Vortex of Random Completist): only rasterised here.
 //
 // Every design is deterministic: a medallion in the official layout (textured rim,
 // glossy category-coloured disc, embossed count, laurel or star flourishes) around
@@ -245,10 +246,12 @@ export function designFor(id) {
     emblem: override.emblem || null,
     topStar: Boolean(override.topStar),
     subject: override.subject || '',
+    svg: override.svg || null,
   };
 }
 
 export function badgeSvg(d) {
+  if (d.svg) return readFileSync(join(here, '../..', d.svg), 'utf8');
   const disc = DISCS[d.disc] || DISCS.slate;
   const rim = rimDefs(d.rim, d.id);
   const num = String(d.number || '');

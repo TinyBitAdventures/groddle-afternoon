@@ -56,7 +56,7 @@ describe('hunt1203: a Completist badge lists its region\'s streets', () => {
     const cat = getAchievementCatalog();
     const state = createAchievementState();
     const ids = Object.keys(cat).filter((id) => /_completist$/.test(id) && id !== 'domestic_completist');
-    assert.equal(ids.length, 49);
+    assert.equal(ids.length, 50); // Glitch's 49, and the Vortex of Random's (I815)
     for (const id of ids) {
       const hub = hubOfBadge(cat[id]);
       const [parts] = partsOf(state, id);
@@ -64,7 +64,8 @@ describe('hunt1203: a Completist badge lists its region\'s streets', () => {
       const expected = hub === '40' ? NARAKA_STREETS.map((s) => s.tsid) : availableHubStreets(hub, INDEX);
       assert.deepEqual(parts.parts.map((p) => p.label).sort(), [...expected].sort(), id);
       for (const p of parts.parts) assert.ok(p.name && !/^G[A-Z0-9]{8,}$/.test(p.name) && !/—/.test(p.name), `${id}: ${p.name}`);
-      const lost = (HUB_MAP_STREETS[hub] || []).filter((t) => !INDEX[t]).length;
+      // I815: the Vortex of Random's list holds a nameless stand-in of Tiny Speck's, which was never a street.
+      const lost = (HUB_MAP_STREETS[hub] || []).filter((t) => !INDEX[t] && t !== 'GA9Q52R0V4F3VQ9').length;
       assert.equal(parts.lost, lost, `${id} lost`);
       assert.equal(achievementOutOfReach(cat[id]), false, `${id} can be earned`);
       if (!lost) assert.doesNotMatch(achievementPartsNote(parts), /archive/, `${id}: nothing lost, nothing said`);
