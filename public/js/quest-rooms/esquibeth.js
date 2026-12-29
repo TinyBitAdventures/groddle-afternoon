@@ -70,10 +70,28 @@
  *    Grendaline fades in through the light. The ghost dances for 12.8 s (384
  *    frames at 30 fps), rocks crumble from the pedestal: the Conch (part 1) or
  *    an iMG quoin (the reminisce, as recorded), then out through the light.
- *  - The grotto and climb terrain is Tiny Speck's Alakol mountaineering set
- *    tinted lavender (G962, BASALT): toppers on the walking lines, column
- *    faces, stepping stones, hanging columns and rubble, as the Snaps show,
- *    with the recovered Alakol cliffs tinted for the far walls.
+ *  - The Eastern and Western Grottos stand in players' whole-street pictures'
+ *    own px, 4000 x 1250 (research/eleven-snaps/Quest Locations, mackenzie's
+ *    and cleops', reference only), each piece where they have it
+ *    (esquibeth-east-art.js, esquibeth-west-art.js, measured by
+ *    tools/room-pieces): a wide lake under the evening sky, the Alakol cliffs
+ *    behind, rock islands standing out of it, and under its surface a cavern
+ *    with a floor you walk, the glyph carved in its wall. The water is drawn as
+ *    the pictures have it, Tiny Speck's haze_gradient_01 stacked and tinted
+ *    over the rock from the surface down (dark at the surface, thinning with
+ *    depth), not baked into the pieces. The passage out is lower left; the
+ *    rubble over it (pieces with ids, measured off the pictures taken before
+ *    the song) crumbles when the song is played. Where players' feet stand,
+ *    the notes, the glyph, its button and the ghost are read off cleops'
+ *    pictures.
+ *    Ours, for want of a source: the walk lines (along the islands' lit tops
+ *    and the cavern floor), the rubble's wall, and the swimming under the
+ *    surface (W266, below the water line: lighter fall, a stronger push up,
+ *    bubbles); the recordings show players floating in the water, not how.
+ *  - The Climb's terrain is Tiny Speck's Alakol mountaineering set tinted
+ *    lavender (G962, BASALT): toppers on the walking lines, column faces,
+ *    stepping stones, hanging columns and rubble, as the Snaps show, with the
+ *    recovered Alakol cliffs tinted for the far walls.
  *  - The Giant glyphs are Tiny Speck's own esquibeth1.swf decos (glitch-locations,
  *    CC0; tools/esquibeth-art/build.py, js/quest-rooms/esquibeth-art.js):
  *    Spriggan in the Eastern Grotto, Cosma in the Western Grotto and Pot on the
@@ -95,6 +113,9 @@ import { gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from './esquibeth-art.js?v=69de54da';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { CONCH, conchPlayReward, conchVerbsOpen } from '../conch.js?v=846ffad2';
+import { measuredView } from '../measured-room.js?v=a07d7042';
+import { LAYOUT as EAST_ART } from './esquibeth-east-art.js';
+import { LAYOUT as WEST_ART } from './esquibeth-west-art.js';
 
 export const ROOM_ID = 'esquibeth';
 export const MAIN = 'last_pilgrimage_of_esquibeth';
@@ -217,53 +238,114 @@ export function nextStage(stage) {
 /** Basalt blocks [x1, x2, top] from the left edge to the right. */
 const blocks = (rows) => rows.map(([x1, x2, top]) => ({ x1, x2, top }));
 
-/** W266: Waterline separating dry upper basalt islands from the underwater lower half in Eastern & Western Grottos (Eastern/Western Grotto_mackenzie.png). */
-export const WATER_SURFACE_Y = 755;
+/**
+ * W266: the water line of both grottos, where the swimming starts. The pictures' surface is at y 729 in the Eastern
+ * Grotto and 722 in the Western (the drawn water is the layouts' own); one line for both keeps the swim the same.
+ */
+export const WATER_SURFACE_Y = 725;
+
+/** A walk line [[x, y], ...] left to right, its id. */
+const line = (id, ...pts) => ({ id, pts });
+
+/** The Western Grotto's walk lines: the two islands' lit tops and the cavern floor. */
+const WEST_LINES = [
+  // The left island: low rocks at the water, its steps and the plateau under the golden falls.
+  line('w_a0', [600, 705], [760, 700]),
+  line('w_a1', [700, 668], [830, 662]),
+  line('w_a', [640, 634], [980, 634]),
+  line('w_b', [940, 526], [1185, 526]),
+  line('w_c', [1075, 486], [1260, 470], [1510, 462]),
+  line('w_d', [1400, 493], [1645, 493]),
+  line('w_e', [1410, 557], [1844, 557]),
+  line('w_f', [1640, 704], [1850, 704]),
+  // The right island, terrace over terrace, and the low rocks off its right.
+  line('w_g', [2250, 655], [2600, 660]),
+  line('w_l', [2600, 668], [2950, 675], [3190, 669]),
+  line('w_h', [2362, 530], [2612, 530]),
+  line('w_i', [2500, 460], [2750, 455]),
+  line('w_j', [2690, 385], [2943, 390], [3072, 403]),
+  line('w_k', [3000, 475], [3250, 475]),
+  line('w_m', [2700, 550], [3000, 550]),
+  line('w_n', [3075, 565], [3475, 585]),
+  line('w_o', [3392, 690], [3672, 705]),
+  // The cavern floor, from the passage to the arrival.
+  line('w_floor', [225, 1137], [2800, 1133], [3500, 1120], [4000, 1117]),
+];
+const WEST_QUOINS = [
+  { x: 2820, y: 390 - 70, type: 'xp' },
+  { x: 1300, y: 468 - 70, type: 'currants' },
+];
 
 export function stageLayout(stage) {
   if (stage === 'waterfall_01') {
+    // Eastern Grotto: the lit tops of the rock islands, highest at the arrival on the right, then the cavern floor
+    // under the water (cleops: feet at 3725, 400 on arrival and 1045, 1140 by the glyph).
     return {
       stage,
-      width: 3200,
-      height: 1120,
+      width: EAST_ART.size[0],
+      height: EAST_ART.size[1],
       waterY: WATER_SURFACE_Y,
+      art: EAST_ART,
       sky: 'dusk',
-      blocks: blocks([
-        [0, 560, 1000], [560, 700, 930], [700, 1280, 1000], [1280, 1500, 930], [1500, 1760, 860],
-        [1760, 2020, 790], [2020, 2280, 720], [2280, 2560, 640], [2560, 2680, 560], [2680, 3200, 640],
-      ]),
+      measured: true,
+      lines: [
+        line('e_a', [885, 697], [1230, 693]),
+        line('e_b', [1150, 496], [1395, 496]),
+        line('e_c', [1225, 609], [1650, 600]),
+        line('e_d', [1565, 528], [1860, 528]),
+        line('e_e', [1785, 421], [2200, 419]),
+        line('e_f', [2165, 560], [2700, 560]),
+        line('e_g', [2290, 448], [2545, 448]),
+        line('e_i', [2785, 543], [3030, 553], [3285, 563]),
+        line('e_j', [3060, 462], [3305, 462]),
+        line('e_k', [3370, 496], [3615, 496]),
+        line('e_l', [3395, 444], [3590, 438], [3640, 412], [3700, 400], [3910, 399]),
+        line('e_o', [3830, 327], [4000, 327]),
+        line('e_floor', [250, 1135], [2240, 1130], [2700, 1130], [3000, 1100], [3300, 1080], [4000, 1075]),
+      ],
+      // The passage's back wall, and the rubble's: rock from the top of the room down (nothing to stand on left of it).
+      walls: [{ id: 'e_end', x: 250, y: 0, h: 1135 }],
+      rocks: { id: 'e_rocks', x: 640, y: 0, h: 1135 },
+      blocks: [],
       ledges: [],
-      caves: [{ x1: 0, x2: 1420, ceiling: 680 }],
-      notes: [{ n: 1, x: 930, y: 1000 }, { n: 3, x: 2620, y: 560 }, { n: 2, x: 630, y: 930 }],
-      glyph: { x: 330, y: 1000, name: 'spriggan', staff: STAGE_STAFFS.waterfall_01, scale: 1.15 },
-      button: { x: 470, y: 1000 },
-      exit: { x: 110, y: 1000 },
-      spawn: { x: 2980, y: 640 },
-      quoins: [{ x: 1630, y: 860 - 70, type: 'xp' }, { x: 3120, y: 640 - 70, type: 'mood' }],
+      caves: [],
+      // cleops' pictures: the orbs at 1290, 390 (over the left island), 1932, 1012 and 2592, 1025 (under the water).
+      notes: [{ n: 3, x: 1290, y: 442 }, { n: 1, x: 1932, y: 1064 }, { n: 2, x: 2592, y: 1077 }],
+      // The glyph stands carved in the cavern wall over the floor, its foot at 1040 as the pictures have it.
+      glyph: { x: 817, y: 1133, lift: 93, name: 'spriggan', staff: STAGE_STAFFS.waterfall_01, scale: 1 },
+      button: { x: 892, y: 1116 },
+      exit: { x: 400, y: 1134 },
+      spawn: { x: 3725, y: 400 },
+      ghost: { x: 3225, y: 563 },
+      quoins: [{ x: 1990, y: 419 - 70, type: 'xp' }, { x: 3150, y: 462 - 70, type: 'mood' }],
       intro: true,
-      horizon: true,
     };
   }
   if (stage === 'waterfall_02') {
+    // Western Grotto: you arrive on the cavern floor on the right (cleops: feet at 3783, 1117, as the recording) and
+    // swim up to the islands; the golden falls are on the left.
     return {
       stage,
-      width: 3200,
-      height: 1120,
+      width: WEST_ART.size[0],
+      height: WEST_ART.size[1],
       waterY: WATER_SURFACE_Y,
+      art: WEST_ART,
       sky: 'gold',
-      blocks: blocks([
-        [0, 900, 1000], [900, 1080, 930], [1080, 1260, 850], [1260, 1440, 770], [1440, 1900, 700],
-        [1900, 2080, 780], [2080, 2300, 860], [2300, 2440, 930], [2440, 3200, 1000],
-      ]),
-      ledges: [{ x1: 2540, x2: 2720, y: 910 }, { x1: 2780, x2: 2940, y: 820 }],
-      caves: [{ x1: 0, x2: 1000, ceiling: 680 }, { x1: 2380, x2: 3200, ceiling: 660 }],
-      light: { x: 1660, w: 520 },
-      notes: [{ n: 4, x: 3040, y: 1000 }, { n: 1, x: 2860, y: 820 }, { n: 3, x: 1700, y: 700 }, { n: 2, x: 990, y: 930 }],
-      glyph: { x: 430, y: 1000, name: 'cosma', staff: STAGE_STAFFS.waterfall_02, scale: 1.1 },
-      button: { x: 575, y: 1000 },
-      exit: { x: 110, y: 1000 },
-      spawn: { x: 3100, y: 1000 },
-      quoins: [{ x: 2630, y: 910 - 70, type: 'xp' }, { x: 1520, y: 700 - 70, type: 'currants' }],
+      measured: true,
+      lines: WEST_LINES,
+      walls: [{ id: 'w_end', x: 225, y: 0, h: 1140 }],
+      rocks: { id: 'w_rocks', x: 545, y: 0, h: 1140 },
+      blocks: [],
+      ledges: [],
+      caves: [],
+      // cleops' pictures: the orbs at 1092, 350 and 2653, 503 (above), 1312, 850 and 2775, 1083 (under the water).
+      notes: [{ n: 1, x: 2653, y: 555 }, { n: 4, x: 2775, y: 1135 }, { n: 3, x: 1312, y: 902 }, { n: 2, x: 1092, y: 402 }],
+      // cleops: the glyph's foot at 1021 over the floor, its Playback button at 767, 1042, her feet at 862, 1137.
+      glyph: { x: 662, y: 1137, lift: 116, name: 'cosma', staff: STAGE_STAFFS.waterfall_02, scale: 1 },
+      button: { x: 767, y: 1106 },
+      exit: { x: 300, y: 1137 },
+      spawn: { x: 3783, y: 1117 },
+      quoins: WEST_QUOINS,
     };
   }
   if (stage === 'waterfall_03') {
@@ -335,6 +417,7 @@ export function stagePlatforms(kit, stage) {
     return out;
   }
   const L = stageLayout(stage);
+  if (L.lines) return L.lines.flatMap((l) => l.pts.slice(1).map((p, i) => kit.plat(l.pts[i][0], l.pts[i][1], p[0], p[1], 'invisible', { id: `${l.id}${i}` })));
   const out = L.blocks.map((b, i) => kit.plat(b.x1, b.top, b.x2, b.top, 'invisible', { id: `${stage}_b${i}` }));
   L.ledges.forEach((l, i) => out.push(kit.plat(l.x1, l.y, l.x2, l.y, 'invisible', { id: `${stage}_l${i}` })));
   if (L.top) out.push(kit.plat(L.top.x1, L.top.y, L.top.x2, L.top.y, 'invisible', { id: `${stage}_top` }));
@@ -352,6 +435,8 @@ export function stageBarriers(stage) {
   }
   const L = stageLayout(stage);
   if (!L) return [];
+  // A measured grotto: the passage's back wall, and the rubble over the passage until the song opens it.
+  if (L.lines) return [...L.walls, L.rocks].map((w) => ({ ...w, pc_perm: null }));
   const out = [];
   for (let i = 0; i < L.blocks.length - 1; i++) {
     const a = L.blocks[i];
@@ -387,7 +472,7 @@ export function glyphPlacement(stage) {
   const staffArt = ESQUIBETH_ART[`glyph_sheetmusiclines_${gl.staff}`];
   const info = ESQUIBETH_GLYPHS[gl.name];
   const ox = gl.x - (art.trim[0] + art.w / 2) * s;
-  const oy = gl.y - GLYPH_LIFT - (art.trim[1] + art.h) * s;
+  const oy = gl.y - (gl.lift ?? GLYPH_LIFT) - (art.trim[1] + art.h) * s;
   const top = oy + art.trim[1] * s;
   const sx = gl.x - (staffArt.trim[0] + staffArt.w / 2) * s;
   const sy = top + STAFF_OVERLAP * s - (staffArt.trim[1] + staffArt.h) * s;
@@ -586,91 +671,75 @@ function skyStops(kind) {
 /** Far cliffs: recovered Alakol cliffside decos, tinted to the grottos' lavender basalt. */
 const FAR_CLIFFS = ['cliffside_1a_al1', 'cliffside_1b_al1', 'cliffside_1c_al1', 'cliffside_1d_al1', 'cliff_face_skirt_01a_al1'];
 
-/**
- * G1161: the Eastern Grotto's open sky (Snaps PIF210IIKF015FF_93299, PHVRLO0EBDC23R1_87410,
- * PIF4UQ5VJM53UEO_92602, round3-levels-2026-10-29, reference only): behind the terraces a long
- * far wall of lavender basalt columns stands ~two avatar heights over the feet, a pale lavender
- * mountain range shows over its lower stretches, and warm white mist rises out of the chasm at its
- * foot. Layer-local y, placed as kit.ROOM_LAYER_VIEW_H views put them (G999): with the feet at
- * 640 (the spawn) the wall's top stands ~230 px over them, the peaks ~250-300 px.
- * `wall`: [x, piece, scale, bottom] of the Alakol cliffsides (factor 0.25), tinted from the Snaps'
- * wall (rgb 122-152, 104-129, 130-163 over the art's grey-tan); `peaks`: [x, top] of each summit
- * (factor 0.1, with half-widths), the range's foot at `foot`; `mist`: [x, y, w, h] glows at the wall's foot.
- */
-export const HORIZON = Object.freeze({
-  wallFactor: 0.25,
-  peakFactor: 0.1,
-  wallTint: 0xb4a2d6,
-  wallLowTint: 0xa392c4,
-  wall: Object.freeze([
-    [-160, 'cliffside_1a_al1', 0.56, 650], [300, 'cliffside_1b_al1', 0.6, 660], [640, 'cliffside_1c_al1', 0.62, 650],
-    [960, 'cliffside_1a_al1', 0.54, 665], [1380, 'cliffside_1b_al1', 0.56, 670], [1700, 'cliffside_1c_al1', 0.58, 660],
-    [2020, 'cliffside_1a_al1', 0.5, 680], [2440, 'cliffside_1b_al1', 0.52, 690], [2740, 'cliffside_1c_al1', 0.5, 690],
-  ]),
-  peakColor: 0xa99bbd,
-  peakFarColor: 0xbcaecb,
-  foot: 420,
-  // [x, top, half-width]: broad rounded summits that show over the wall's lower stretches only.
-  peaks: Object.freeze([[-60, 165, 260], [380, 115, 330], [860, 170, 240], [1240, 110, 360], [1720, 150, 280], [2160, 100, 340], [2560, 155, 260]]),
-  mist: Object.freeze([[520, 430, 900, 260], [1350, 445, 760, 220], [2150, 455, 820, 230]]),
-});
-
-/**
- * The far mountain range as one filled ridge (factor-0.1 layer): at each x the highest of the
- * summits' rounded humps (a cosine bump `half` wide each side), sampled every 16 px.
- */
-export function peakRidgeY(peaks, foot, x) {
-  let y = foot;
-  for (const [px, top, half] of peaks) {
-    const t = Math.abs(x - px) / half;
-    if (t < 1) y = Math.min(y, foot - (foot - top) * (0.5 + 0.5 * Math.cos(Math.PI * t)));
+/** The walk line under (x, y) in a measured grotto: the first one at or below y, or null. */
+export function standY(L, x, y = -Infinity) {
+  let best = null;
+  for (const l of L.lines || []) {
+    for (let i = 1; i < l.pts.length; i++) {
+      const [[x1, y1], [x2, y2]] = [l.pts[i - 1], l.pts[i]];
+      if (x < x1 || x > x2) continue;
+      const at = y1 + ((x - x1) / (x2 - x1 || 1)) * (y2 - y1);
+      if (at >= y - 2 && (best == null || at < best)) best = at;
+    }
   }
-  return y;
+  return best;
 }
 
-function drawPeaks(PIXI, layer, peaks, foot, color) {
-  const g = new PIXI.Graphics();
-  const x0 = Math.min(...peaks.map(([x, , h]) => x - h)) - 40;
-  const x1 = Math.max(...peaks.map(([x, , h]) => x + h)) + 40;
-  g.moveTo(x0, foot + 600);
-  for (let x = x0; x <= x1; x += 16) g.lineTo(x, Math.round(peakRidgeY(peaks, foot, x)));
-  g.lineTo(x1, foot + 600);
-  g.closePath();
-  g.fill(color);
-  layer.addChild(g);
+/** The street renderer's sky stands at zIndex -1100 (street-render.js skyView), the middleground at 0. */
+const SKY_Z = -1100;
+
+/**
+ * measured-room.js numbers a layout's back layers from -(layers + 1) and the renderer stands each at ten times that, so
+ * past about 108 layers the backmost (the far wall) would sort behind the sky. Keeps their order, spread over the room
+ * between the sky and the middleground.
+ */
+export function stackMeasured(view) {
+  const all = Array.isArray(view?.layerContainers) ? view.layerContainers : [];
+  const back = all.filter((lc) => /^T_measured_\d+$/.test(lc.label || '') && !lc.inFront).sort((a, b) => a.zIndex - b.zIndex);
+  back.forEach((lc, i) => {
+    lc.zIndex = SKY_Z + 10 + ((i + 1) * (-SKY_Z - 20)) / (back.length + 1);
+  });
+  return back.length;
 }
 
-/** G1161: the Eastern Grotto's far wall, mountains and chasm mist (HORIZON). */
-function drawHorizon(PIXI, kit, root) {
-  const peaks = root.layer(HORIZON.peakFactor, 0.5);
-  drawPeaks(PIXI, peaks, HORIZON.peaks.map(([x, t, h]) => [x + 200, t - 15, h * 0.9]), HORIZON.foot, HORIZON.peakFarColor);
-  drawPeaks(PIXI, peaks, HORIZON.peaks, HORIZON.foot + 40, HORIZON.peakColor);
-  const wall = root.layer(HORIZON.wallFactor, 0.75);
-  for (const [i, [x, name, scale, bottom]] of HORIZON.wall.entries()) {
-    wall.addChild(kit.deco(PIXI, name, x, bottom, { scale, tint: HORIZON.wallTint, flip: i % 2 === 1 }));
-    // A lower course under each, so the wall runs down behind the terraces into the chasm.
-    wall.addChild(kit.deco(PIXI, FAR_CLIFFS[(i + 1) % 3], x + 150, bottom + 320, { scale: scale * 0.95, tint: HORIZON.wallLowTint, flip: i % 2 === 0 }));
-  }
-  for (const [x, y, w, h] of HORIZON.mist) {
-    const m = radial(PIXI, 'rgba(255,246,222,0.85)', 'rgba(255,240,215,0)', w, h);
-    m.x = x;
-    m.y = y;
-    wall.addChild(m);
-  }
+/** A measured grotto (esquibeth-east-art.js, esquibeth-west-art.js): the street renderer draws it, the glyph goes on it. */
+function buildMeasured(ctx, stage) {
+  const { PIXI, kit } = ctx;
+  const L = stageLayout(stage);
+  const view = measuredView(ctx.engine, L.art, { tsid: STAGE_TSIDS[stage], label: STAGE_LABELS[stage] });
+  stackMeasured(view);
+  const place = glyphPlacement(stage);
+  view.addChild(artSprite(PIXI, place.glyph));
+  view.addChild(artSprite(PIXI, place.staff));
+  const rocks = [...(view.decoViews?.entries?.() || [])].filter(([id]) => /^rocks/.test(id)).map(([, v]) => v);
+  return {
+    label: STAGE_LABELS[stage],
+    hubName: 'The Last Pilgrimage of Esquibeth',
+    width: L.width,
+    height: L.height,
+    background: view,
+    platforms: stagePlatforms(kit, stage),
+    barriers: stageBarriers(stage),
+    spawn: { ...L.spawn },
+    rocks,
+    waterSurface: null,
+    // The pictures' evening light is the grotto's own: no hour's tint over it.
+    ownLight: true,
+  };
 }
 
 function buildGrotto(ctx, stage) {
   const { PIXI, kit } = ctx;
   const L = stageLayout(stage);
+  if (L.measured) return buildMeasured(ctx, stage);
   const root = kit.sceneRoot(PIXI, L.width, L.height);
   const sky = root.layer(0, 0);
   sky.addChild(kit.gradient(PIXI, skyStops(L.sky), 960, 520));
-  if (L.horizon) drawHorizon(PIXI, kit, root);
   const far = root.layer(0.25, 1);
   const mid = root.layer(0.5, 2);
   // Parallax: a layer of factor f shows world y at screen y - f * camY, so the
   // mesas sit just above the terraces whichever level the camera is on.
-  const rows = L.horizon ? [] : L.climb ? [520, 900, 1280] : [760];
+  const rows = L.climb ? [520, 900, 1280] : [760];
   for (const [r, bottom] of rows.entries()) {
     for (let i = 0; i < 8; i++) {
       const name = FAR_CLIFFS[(i + r) % FAR_CLIFFS.length];
@@ -695,17 +764,6 @@ function buildGrotto(ctx, stage) {
   const back = new PIXI.Container();
   world.addChild(back);
   for (const c of L.caves) drawBackWall(PIXI, back, c, Math.max(...L.blocks.filter((b) => b.x1 < c.x2 && b.x2 > c.x1).map((b) => b.top)), kit);
-  if (L.light) {
-    const glow = radial(PIXI, 'rgba(255,248,170,0.95)', 'rgba(255,240,160,0)', L.light.w * 1.6, 900);
-    glow.x = L.light.x;
-    glow.y = 560;
-    world.addChild(glow);
-    const fall = kit.gradient(PIXI, [[0, '#fffbd0'], [1, 'rgba(255,250,200,0)']], 70, 520);
-    fall.x = L.light.x - 35;
-    fall.y = 180;
-    fall.alpha = 0.8;
-    world.addChild(fall);
-  }
   if (L.climb) {
     const glowTop = radial(PIXI, 'rgba(255,246,200,1)', 'rgba(255,240,190,0)', 520, 520);
     glowTop.x = L.exit.x + 30;
@@ -745,33 +803,6 @@ function buildGrotto(ctx, stage) {
   world.addChild(artSprite(PIXI, place.glyph));
   world.addChild(artSprite(PIXI, place.staff));
 
-  // W266: Underwater lower half for Eastern & Western Grottos (Eastern/Western Grotto_mackenzie.png).
-  // Deep purple-indigo translucent water volume + crisp luminous waterline shimmer + soft light shafts.
-  let waterSurface = null;
-  if (Number.isFinite(L.waterY)) {
-    const waterH = L.height - L.waterY + 180;
-    const waterLayer = root.layer(1, 7);
-    const body = kit.gradient(PIXI, [
-      [0, 'rgba(34, 18, 56, 0.50)'],
-      [0.35, 'rgba(38, 22, 62, 0.44)'],
-      [1, 'rgba(22, 14, 38, 0.62)'],
-    ], L.width + 80, waterH);
-    body.x = -40;
-    body.y = L.waterY;
-    waterLayer.addChild(body);
-    // Crisp glowing waterline shimmer cutting across the middle of the grotto.
-    waterSurface = new PIXI.Graphics();
-    waterSurface.rect(-40, L.waterY - 2, L.width + 80, 4).fill({ color: 0xe6d4ff, alpha: 0.48 });
-    waterSurface.rect(-40, L.waterY + 2, L.width + 80, 10).fill({ color: 0x1e0e32, alpha: 0.32 });
-    waterLayer.addChild(waterSurface);
-    // Soft underwater caustic light columns descending from the surface.
-    for (const cx of [520, 1180, 1840, 2480]) {
-      const ray = radial(PIXI, 'rgba(210,190,255,0.22)', 'rgba(120,90,180,0)', 280, waterH * 0.9);
-      ray.x = cx;
-      ray.y = L.waterY + waterH * 0.38;
-      waterLayer.addChild(ray);
-    }
-  }
   return {
     label: STAGE_LABELS[stage],
     hubName: 'The Last Pilgrimage of Esquibeth',
@@ -782,7 +813,6 @@ function buildGrotto(ctx, stage) {
     barriers: stageBarriers(stage),
     spawn: { ...L.spawn },
     exitGlow,
-    waterSurface,
   };
 }
 
@@ -1139,7 +1169,15 @@ function setupGrotto(ctx, stage, scene) {
   ctx.add(stoneHit, -7);
   d.stone = ctx.register({ classId: 'esquibeth_stone', label: 'The Giant’s glyph', subtitle: 'Notes are set into it', sprite: stoneHit });
   // Exit rocks: a heap of basalt over the passage.
-  d.rocks = rockPile(ctx, L.exit.x, L.exit.y, stage);
+  // The measured grottos have the rubble's own pieces over the passage; the Climb heaps Alakol rubble there.
+  d.rocks = L.measured ? null : rockPile(ctx, L.exit.x, L.exit.y, stage);
+  d.rockPieces = (L.measured && scene?.rocks) || [];
+  for (const r of d.rockPieces) {
+    r.alpha = 1;
+    r.visible = true;
+    r.baseY ??= r.y;
+    r.y = r.baseY;
+  }
   // Quoins.
   d.quoins = (L.quoins || []).map((q, i) => ({ ...q, id: `${stage}q${i}`, spr: ctx.add(ctx.quoinSprite(q.type, q.x, q.y, 0.7), 28), taken: false }));
   refreshSockets(ctx);
@@ -1335,6 +1373,11 @@ async function openExit(ctx) {
         rocks.alpha = 1 - t;
         rocks.y = d.layout.exit.y + t * 24;
       }
+      for (const r of d.rockPieces || []) {
+        if (r.destroyed) continue;
+        r.alpha = 1 - t;
+        r.y = r.baseY + t * 24;
+      }
       if (d.exitGlow && !d.exitGlow.destroyed) d.exitGlow.alpha = t;
       if (t < 1) setTimeout(step, 30);
       else resolve();
@@ -1342,6 +1385,12 @@ async function openExit(ctx) {
     step();
   });
   if (rocks && !rocks.destroyed) rocks.visible = false;
+  for (const r of d.rockPieces || []) if (!r.destroyed) r.visible = false;
+  // The rubble's wall goes with it (the room's walls are the street's: quest-instances enterScene).
+  const wall = d.layout?.rocks?.id;
+  if (wall) for (const walls of [ctx.engine?.street?.barriers, ctx.engine?.barriers]) {
+    if (Array.isArray(walls)) walls.splice(0, walls.length, ...walls.filter((b) => b.id !== wall));
+  }
   d.exitOpen = true;
   ctx.engine.updateHud();
 }
@@ -1579,6 +1628,8 @@ function detachKeys() {
 /* ------------------------------------------------------------------ */
 
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth'];
+/** Whether the stage shown is a measured grotto (room.clientJump). */
+let ownJump = false;
 
 export const room = {
   id: ROOM_ID,
@@ -1594,6 +1645,10 @@ export const room = {
   travelText: 'The only way on is Esquibeth’s path.',
   doneLabel: 'Go back',
   stageLabel: (stage) => STAGE_LABELS[stage] || 'Eastern Grotto',
+  /** The grottos stand at the pictures' own scale, so they take the client's own jump (quest-instances physics). */
+  get clientJump() {
+    return ownJump;
+  },
 
   /** QA: &esqstage=<location> starts the walk further along. */
   start(ctx) {
@@ -1602,6 +1657,7 @@ export const room = {
   },
 
   build(ctx, stage) {
+    ownJump = Boolean(stageLayout(stage)?.measured);
     const scene = stage === 'waterfall_04_wider' ? buildHollow(ctx) : buildGrotto(ctx, stage);
     ctx.data.scene = scene;
     return scene;
@@ -1993,7 +2049,11 @@ async function intro(ctx) {
     hideSoundBanner();
     // Esquibeth_AppearWalk_Overlay: she appears beside you and walks on ahead.
     const p = ctx.player;
-    const spr = makeGhost(ctx, (p?.x || 2900) - 110, p?.y || 640);
+    const L = ctx.data.layout;
+    // Where she stands on the rock: the line under her (cleops' picture has her on the ledge left of the arrival).
+    const feet = (x, y) => (L?.lines ? standY(L, x, y - 60) ?? y : y);
+    const y0 = p?.y || 640;
+    const spr = makeGhost(ctx, (p?.x || 2900) - 110, feet((p?.x || 2900) - 110, y0));
     spr.scale.x = -1;
     await ghostAnim(ctx, spr, 'appear');
     ghostAnim(ctx, spr, 'idle', { loop: true });
@@ -2002,7 +2062,7 @@ async function intro(ctx) {
     while (Date.now() - t0 < 4200 && !spr.destroyed && ctx.stage === 'waterfall_01') {
       const t = (Date.now() - t0) / 4200;
       spr.x = x0 - t * 320;
-      spr.y = (p?.y || 640) - Math.sin(t * Math.PI * 6) * 4;
+      spr.y = feet(spr.x, y0) - Math.sin(t * Math.PI * 6) * 4;
       await ctx.wait(30);
     }
     await ghostVanish(ctx, spr);
