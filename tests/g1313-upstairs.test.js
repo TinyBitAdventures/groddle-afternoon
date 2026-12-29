@@ -166,7 +166,7 @@ describe('a visitor walks the owner\'s floors (homes-feature visitorHomeScene)',
     assert.match(read('public/js/features/yard-verbs-mp-feature.js'), /if \(scene\.room === 'interior'\) return scene\.floor > 0 \? '' : 'yard';/);
     // A Tower floor's boxes are for everyone (Find Sellers, Austin 2026-11-29); the house's upper floors reach none.
     assert.match(read('public/js/features/home-storage-feature.js'), /if \(info\?\.room === 'interior'\) return !\(Number\(info\.floor\) > 0\);/);
-    assert.match(read('public/js/features/home-street-mp-feature.js'), /function drawVisit\(\) \{\s*if \(!visit\?\.data \|\| where\(\) !== 'visit'\) return;[\s\S]{0,420}if \(visit\.floor > 0\) return;/);
+    assert.match(read('public/js/features/home-street-mp-feature.js'), /function drawVisit\(\) \{\s*if \(!visit\?\.data \|\| where\(\) !== 'visit'\) return;[\s\S]{0,420}if \(visit\.floor > 0\) \{\s*drawPoles\(\); \/\/ I880\s*publish\(\);\s*return;/);
   });
 });
 

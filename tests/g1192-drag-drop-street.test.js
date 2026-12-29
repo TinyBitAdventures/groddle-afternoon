@@ -71,7 +71,7 @@ describe('at your feet: the dragged stack\'s own Drop', () => {
     assert.match(fn, /renderPackPopover\(cls, anchor\);\s+if \(!isPackPopoverOpen\(\)\) return false;/);
     assert.match(fn, /if \(count <= 1\) \{\s+dropPackItem\(cls, 1\);/);
     assert.match(fn, /packDropMode = true;\s+renderPackPopover\(cls, anchor\);/);
-    assert.match(game, /packDropBlocked\(classTsid, stack = null\) \{\s+return packDropBlockReason\(classTsid\) \|\|/);
+    assert.match(game, /packDropBlocked\(classTsid, stack = null\) \{\s+return packDropBlockReason\(classTsid, stack \? \{ copy: stack\.copy \?\? null, container: stack\.container \|\| '', bag: stack\.bag \|\| '' \} : null\) \|\|/);
   });
 
   it('Drop has no rule against the air: it goes in at the feet and a stack obeying physics lands on the line under it (takeable.js 166-167)', () => {

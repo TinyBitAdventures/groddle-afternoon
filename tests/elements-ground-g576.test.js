@@ -47,8 +47,8 @@ describe('#139 Drop', () => {
     assert.doesNotMatch(bagRule, /packDropBlockReason\(/);
     // Drop, the drop chooser and Decoration Mode all ask packDropBlockReason first.
     // #1086 (bagid): dropPackItem names the bag it drops and answers whether it went.
-    assert.match(game, /function dropPackItem\(classTsid, requested = 1, \{ bag = '', float = false \} = \{\}\) \{\s*if \([^)]*\) return false;\s*const blocked = packDropBlockReason\(classTsid\);/);
-    assert.match(game, /dropPackStackAt\(classTsid, count, x, y, \{ beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null, bag = '' \} = \{\}\) \{[\s\S]{0,320}if \(bag\) return dropPackBagAt\(classTsid, bag, [^)]*\);\s*const blocked = packDropBlockReason\(classTsid\);/);
+    assert.match(game, /function dropPackItem\(classTsid, requested = 1, \{ bag = '', float = false \} = \{\}\) \{\s*if \([^)]*\) return false;[\s\S]{0,320}const blocked = packDropBlockReason\(classTsid, what\);/);
+    assert.match(game, /dropPackStackAt\(classTsid, count, x, y, \{ beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null, bag = '' \} = \{\}\) \{[\s\S]{0,320}if \(bag\) return dropPackBagAt\(classTsid, bag, [^)]*\);[\s\S]{0,160}const blocked = packDropBlockReason\(classTsid, \{ n: count, copy \}\);/);
   });
 
   it("an element's pack menu has no Drop row (state null hides it)", () => {

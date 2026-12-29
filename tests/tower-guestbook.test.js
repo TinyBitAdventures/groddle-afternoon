@@ -22,7 +22,7 @@ import { towerBookSpot } from '../public/js/tower-guestbook.js?v=e815625b';
 import { giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=647eff2f';
 import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=ae84c333';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=c0dd3b0f';
-import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=7ab99c01';
+import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=14efcccd';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=607f2cbc';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';

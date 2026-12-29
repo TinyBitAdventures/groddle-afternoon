@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, isToolItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { PACK_CAPACITY, layoutPack } from '../public/js/pack-slots.js?v=72edcf38';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=3e5028be';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=7bba40c0';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OPTS = { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };
@@ -150,7 +150,7 @@ describe('features/bags-feature.js: the menu\'s stack (packFocus) and its takes 
     const e = start();
     bagsFeature.packFocus({ cls: 'dullite', container: 'b1', index: 2 }, e);
     const verbs = bagsFeature.packVerbs('dullite', e).map((v) => v.id);
-    assert.deepEqual(verbs, ['bags_take:b1'], 'a stack in the bag offers Take out, not the pack stack\'s Put in');
+    assert.deepEqual(verbs, ['bags_take:b1', 'bags_keep'], 'a stack in the bag offers Take out, not the pack stack\'s Put in');
     bagsFeature.runPackVerb('dullite', 'bags_take:b1', e);
     const after = counts(bagsFeature.packLayout(e));
     assert.deepEqual(after.b1, ['dullite:50', 'small_worthless:1', '', 'small_worthless:1', 'dullite:12'], 'its slot in the bag stays empty (#786)');

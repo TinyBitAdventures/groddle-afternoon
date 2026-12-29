@@ -1109,11 +1109,8 @@ function sortVerbs(engine, cls) {
   return out;
 }
 
-/** #829: Put in rows shown at once on a pack stack's menu; the rest go one level down. */
-const PUT_IN_DIRECT = 3;
-
-/** Our own words for the Put in second level (#829). */
-const PUT_IN_MORE = Object.freeze({ label: 'Put in another bag', tooltip: 'Choose a bag to put it in', back: "Back to what you can do with it" });
+/** Our own words for the Put in second level (#829; one row for every bag, Austin 2026-12-28). */
+const PUT_IN = Object.freeze({ label: 'Put in…', tooltip: 'Choose a bag to put it in', back: "Back to what you can do with it" });
 
 /**
  * #941: a greyed Take out row's reason names the take out, so it is never read as the reason another row on the
@@ -1131,14 +1128,15 @@ function putInRows(layout, cls) {
   boxes.sort((a, b) => rank(a) - rank(b));
   return boxes.map((box) => {
     const full = box.used >= box.capacity;
-    return { id: `bags_put:${box.key}`, label: `Put in ${box.label} (${box.used}/${box.capacity})`, enabled: !full, reason: full ? PACK_COPY.noRoom(box.label) : '', tooltip: PACK_COPY.moveTo(box.label) };
+    return { id: `bags_put:${box.key}`, bag: box.cls, label: `Put in ${box.label} (${box.used}/${box.capacity})`, enabled: !full, reason: full ? PACK_COPY.noRoom(box.label) : '', tooltip: PACK_COPY.moveTo(box.label) };
   });
 }
 
-/** The "Put in another bag" row holding the bags past the first few (game.js opens a verb's sub as a second level). */
-function putInMoreRow(sub) {
-  const open = sub.some((v) => v.enabled);
-  return { id: 'bags_put_more', label: PUT_IN_MORE.label, enabled: open, reason: open ? '' : PACK_COPY.noRoom('your bags'), tooltip: PUT_IN_MORE.tooltip, backTip: PUT_IN_MORE.back, sub };
+/** The one "Put in…" row, its bags on a second level (game.js opens a verb's sub so): the row says what, so each says only which. */
+function putInRow(rows) {
+  const open = rows.some((v) => v.enabled);
+  const sub = rows.map(({ bag, ...v }) => ({ ...v, label: v.label.replace(/^Put in /, ''), icon: itemIcon(bag) }));
+  return { id: 'bags_put_more', label: PUT_IN.label, enabled: open, reason: open ? '' : PACK_COPY.noRoom('your bags'), tooltip: PUT_IN.tooltip, backTip: PUT_IN.back, sub };
 }
 
 /** Re-order each tool class's wear after a magic sort moved its units (order[newRank] = oldRank). */
@@ -1792,7 +1790,7 @@ export const bagsFeature = {
     const layout = layoutPack(engine.inv, slice.prefs, opts());
     const places = focusedPlaces(layout, cls);
     if (!places.length) return null;
-    const out = [keepVerb(isKept(slice.kept, cls), false)];
+    const out = [];
     const inPack = places.some((p) => p.container === 'pack');
     // The Key Ring takes a door key or a ticket out of its slot (js/key-ring.js).
     if (keyRingPack(engine)?.takes(cls)) out.push({ id: 'bags_ring', label: KEY_RING_TEXT.putAway, enabled: true, reason: '', tooltip: KEY_RING_TEXT.putAwayTip });
@@ -1800,10 +1798,10 @@ export const bagsFeature = {
       // Each bag's button names its fill, so two Bigger Bags read apart. Our own menu (Glitch had drag
       // only, PackDisplayManager.as 725). #829 (Austin 2026-11-30): a bag that takes only one kind
       // (a Spice Rack, a toolbox: holds is not 'any') comes first whenever the item fits it, then the
-      // bags with room; every bag that can take it is offered, the ones past PUT_IN_DIRECT under
-      // "Put in another bag" (the second level a bag's Sort uses).
+      // bags with room. Every bag that can take it is offered, on the second level of one row, "Put in…"
+      // (Austin 2026-12-28; before, the first three had rows of their own). A single bag is named on the row itself.
       const rows = putInRows(layout, cls);
-      out.push(...(rows.length > PUT_IN_DIRECT + 1 ? [...rows.slice(0, PUT_IN_DIRECT), putInMoreRow(rows.slice(PUT_IN_DIRECT))] : rows));
+      out.push(...(rows.length > 1 ? [putInRow(rows)] : rows.map(({ bag, ...row }) => row)));
     }
     for (const p of places) {
       if (p.container === 'pack' || out.some((v) => v.id === `bags_take:${p.container}`)) continue;
@@ -1811,7 +1809,8 @@ export const bagsFeature = {
       const full = layout.free <= 0;
       out.push({ id: `bags_take:${p.container}`, label: `Take out of ${box.label}`, enabled: !full, reason: full ? TAKE_OUT_FULL(box.label) : '', tooltip: PACK_COPY.moveHere });
     }
-    return out.length ? out : null;
+    out.push(keepVerb(isKept(slice.kept, cls), false));
+    return out;
   },
 
   runPackVerb(classTsid, verbId, engine) {

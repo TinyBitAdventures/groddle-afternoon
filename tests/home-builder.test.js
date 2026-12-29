@@ -227,9 +227,9 @@ describe('pack items on shelves and tables (the dropped-stack model)', () => {
     const game = read('public/game.js');
     const fn = game.slice(game.indexOf('dropPackStackAt(classTsid, count, x, y, { beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null, bag = \'\' } = {}) {'));
     assert.ok(fn.length > 1000, 'dropPackStackAt found');
-    assert.match(fn.slice(0, 1200), /const blocked = packDropBlockReason\(classTsid\);/);
-    assert.match(fn.slice(0, 2400), /dropInventoryStack\(droppedItemState, inv, droppedStacksTsid\(\), classTsid, n, \{ x, y \}/);
-    assert.match(fn.slice(0, 3100), /saveDroppedItems\(\);\s+refreshDroppedWorldItems\(\);/);
+    assert.match(fn.slice(0, 1500), /const blocked = packDropBlockReason\(classTsid, \{ n: count, copy \}\);/);
+    assert.match(fn.slice(0, 2700), /dropInventoryStack\(droppedItemState, inv, droppedStacksTsid\(\), classTsid, n, \{ x, y \}/);
+    assert.match(fn.slice(0, 3400), /saveDroppedItems\(\);\s+refreshDroppedWorldItems\(\);/);
     const homes = read('public/js/features/homes-feature.js');
     // #515: the dragged stack's count, and that stack is the one set down (js/drag-stack.js).
     assert.match(homes, /engine\.dropPackStackAt\?\.\(was\.classTsid, count, target\.x \+ roomX0\(\), target\.y, packDropOpts\(engine, was, target\)\)/);

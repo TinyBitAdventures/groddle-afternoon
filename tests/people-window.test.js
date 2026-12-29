@@ -258,7 +258,7 @@ describe('the People window and the Auctions window (js/ui/social-window.js)', (
     assert.match(one(panel, '.sw-tools [data-groups-make-open]').textContent, /Make a group/);
     const heads = all(panel, '.sw-sh').map((h) => h.textContent.replace(/\s+/g, ' ').trim());
     assert.equal(heads[0], 'Invitations 1', 'pending invitations render first at the top (#1406)');
-    assert.equal(heads[1], 'Public groups 2', 'then what the search found (W151)');
+    assert.equal(heads[1], 'Groups to join 2', 'then what the search found (W151)');
     assert.equal(heads[2], 'Chat channels', 'then the channels');
     assert.ok(heads.includes('Your groups 2 of 20'), heads.join('|'));
     assert.ok(one(panel, '[data-channel-open="trade"]').classList.contains('is-primary'), 'Open is filled');

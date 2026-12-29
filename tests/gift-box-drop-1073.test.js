@@ -29,7 +29,7 @@ import { HAS_PHP, PHP } from './php.js';
 import { page } from './social-fake-dom.js';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=7a614886';
 import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=1617ac4c';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=3e5028be';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=7bba40c0';
 import { packPickupFull, packPickupRoom } from '../public/js/pickup-room.js?v=a34d82e0';
 
 // #1094: the gifts session needs a page (gifts-feature ensure), or its tick never runs and a check of

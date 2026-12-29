@@ -2883,9 +2883,14 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7829,
+  "commits": 7830,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "improve",
+    "text": "Groups by request and old names, finished"
+   },
    {
     "date": "2026-12-28",
     "kind": "fix",
@@ -3000,11 +3005,6 @@
     "date": "2026-12-27",
     "kind": "new",
     "text": "Map maker: what you wear against a swoop can wear out, break and be mended (W189)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "improve",
-    "text": "Older iPad memory, 30 fps Lite pacing, blur relief, and save fallback"
    }
   ]
  },

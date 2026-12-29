@@ -19,6 +19,7 @@
 import { GUEST_STAND, GUEST_TEXT as T } from '../hall-guestbook.js?v=35e4b362';
 import { TOWER_BOOK_TEXT, towerBookSpot } from '../tower-guestbook.js?v=e815625b';
 import { closeGuestbook, drawGuestbookStand, guestbookVerb, openGuestbook } from '../ui/guestbook-window.js?v=8ee428e3';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const TOWER_GUESTBOOK_FEATURE_ID = 'tower-guestbook';
 const CLASS_STAND = 'home_tower_guestbook';
@@ -56,7 +57,7 @@ function drawFresh(engine) {
   if (!shown.at.own || !shown.fresh || !sprite || sprite.destroyed || !engine?.PIXI?.Text) return;
   const { PIXI } = engine;
   const pill = new PIXI.Container();
-  const text = new PIXI.Text({ text: TOWER_BOOK_TEXT.fresh(shown.fresh), style: { fontFamily: 'Nunito, sans-serif', fontSize: 13, fontWeight: '800', fill: 0xffffff }, resolution: 3 });
+  const text = new PIXI.Text({ text: TOWER_BOOK_TEXT.fresh(shown.fresh), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '800', fill: 0xffffff }, resolution: 3 });
   text.anchor.set(0.5);
   const w = Math.max(44, (text.width || 0) + 18);
   pill.addChild(new PIXI.Graphics().roundRect(-w / 2, -11, w, 22, 11).fill(0xb3423a).stroke({ width: 2, color: 0xfff6e6 }), text);

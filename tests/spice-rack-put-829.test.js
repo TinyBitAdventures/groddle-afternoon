@@ -7,7 +7,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=3e5028be';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=7bba40c0';
 
 function engineWith(inv) {
   const data = {};
@@ -31,39 +31,43 @@ function kit(n = 8, rack = []) {
   return engine;
 }
 
+/** The bags on offer: the second level's, or the row's own when there is one. */
+const putIn = (verbs) => (verbs || []).flatMap((v) => (v.id === 'bags_put_more' ? v.sub : /^bags_put:/.test(v.id) ? [v] : []));
+
 describe('#829 Put in offers the Spice Rack', () => {
   it('lists the Spice Rack first for Allspice, ahead of eight Bigger Bags with room', () => {
     const engine = kit(8);
-    const verbs = bagsFeature.packVerbs('all_spice', engine) || [];
+    const verbs = putIn(bagsFeature.packVerbs('all_spice', engine));
     assert.equal(verbs[0]?.id, 'bags_put:sr', JSON.stringify(verbs.map((v) => v.label)));
-    assert.match(verbs[0].label, /^Put in .+ \(0\/16\)$/);
+    assert.match(verbs[0].label, /^(?!Put in).+ \(0\/16\)$/);
     assert.equal(verbs[0].enabled, true);
   });
 
-  it('offers every bag: three at once, the rest under Put in another bag', () => {
+  it('offers every bag under one Put in… (Austin 2026-12-28), each with its picture', () => {
     const engine = kit(8);
     const verbs = bagsFeature.packVerbs('all_spice', engine);
-    assert.deepEqual(verbs.map((v) => v.id), ['bags_put:sr', 'bags_put:b1', 'bags_put:b2', 'bags_put_more']);
-    const more = verbs[3];
-    assert.equal(more.label, 'Put in another bag');
+    assert.deepEqual(verbs.map((v) => v.id), ['bags_put_more', 'bags_keep']);
+    const more = verbs[0];
+    assert.equal(more.label, 'Put in…');
+    assert.ok(more.sub.every((v) => v.icon && !/^Put in/.test(v.label)), 'which bag, and only that');
     assert.equal(more.enabled, true);
-    assert.deepEqual(more.sub.map((v) => v.id), ['bags_put:b3', 'bags_put:b4', 'bags_put:b5', 'bags_put:b6', 'bags_put:b7', 'bags_put:b8']);
+    assert.deepEqual(more.sub.map((v) => v.id), ['bags_put:sr', 'bags_put:b1', 'bags_put:b2', 'bags_put:b3', 'bags_put:b4', 'bags_put:b5', 'bags_put:b6', 'bags_put:b7', 'bags_put:b8']);
     // A sub row runs as any Put in does.
     assert.equal(bagsFeature.runPackVerb('all_spice', 'bags_put:b5', engine), true);
     assert.ok(bagsFeature.packLayout(engine).bags.b5.slots.some((s) => s.cls === 'all_spice'));
   });
 
-  it('an apple is never offered the Spice Rack, and four bags show without a second level', () => {
+  it('an apple is never offered the Spice Rack, and a single bag is named on the row itself', () => {
     const engine = kit(3);
-    const apple = bagsFeature.packVerbs('apple', engine);
+    const apple = putIn(bagsFeature.packVerbs('apple', engine));
     assert.ok(apple.every((v) => v.id !== 'bags_put:sr'), JSON.stringify(apple.map((v) => v.id)));
-    const spice = bagsFeature.packVerbs('all_spice', engine).map((v) => v.id);
-    assert.deepEqual(spice, ['bags_put:sr', 'bags_put:b1', 'bags_put:b2', 'bags_put:b3']);
+    const one = bagsFeature.packVerbs('all_spice', kit(0)).find((v) => /^bags_put/.test(v.id));
+    assert.deepEqual([one.id, /^Put in .+ \(\d+\/16\)$/.test(one.label), 'sub' in one, 'bag' in one], ['bags_put:sr', true, false, false]);
   });
 
   it('a full Spice Rack still shows first, greyed with its reason', () => {
     const engine = kit(8, Array.from({ length: 16 }, () => 1));
-    const verbs = bagsFeature.packVerbs('all_spice', engine);
+    const verbs = putIn(bagsFeature.packVerbs('all_spice', engine));
     assert.equal(verbs[0].id, 'bags_put:sr');
     assert.equal(verbs[0].enabled, false);
     assert.match(verbs[0].reason, /no room in/);
@@ -79,6 +83,6 @@ describe('#829 Put in offers the Spice Rack', () => {
     };
     const engine = engineWith(inv);
     bagsFeature.restore({ v: 1, prefs, migrated: true }, engine);
-    assert.equal(bagsFeature.packVerbs('pick', engine)[0].id, 'bags_put:tb');
+    assert.equal(putIn(bagsFeature.packVerbs('pick', engine))[0].id, 'bags_put:tb');
   });
 });

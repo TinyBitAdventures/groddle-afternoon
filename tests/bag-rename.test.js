@@ -31,7 +31,7 @@ import {
 import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs, renameBag, takeBag } from '../public/js/pack-slots.js?v=72edcf38';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=a9c6024b';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=3e5028be';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=7bba40c0';
 import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=7c640bcf';
 import { POUCH_CLASS } from '../public/js/elemental-pouch.js?v=7634f49a';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -265,9 +265,9 @@ describe('the feature (bags-feature.js)', () => {
     assert.equal(engine.data.packBagNames, 'b2:bag_bigger:Lunchbox');
     assert.deepEqual(bagsFeature.packBagInfo('b2', engine), { key: 'b2', cls: 'bag_bigger', label: 'Lunchbox', name: 'Lunchbox', className: 'Bigger Bag' });
     // A stack's Put in / Take out buttons say the bag's name (PackDisplayManager.as:725-727 "Put in <b>label</b>").
-    const put = bagsFeature.packVerbs('cherry', engine).map((v) => v.label);
-    assert.ok(put.includes('Put in Lunchbox (0/16)'), put.join(' | '));
-    assert.ok(put.includes('Put in Bigger Bag (1/16)'), put.join(' | '));
+    const put = bagsFeature.packVerbs('cherry', engine).flatMap((v) => (v.sub ? v.sub : [v])).map((v) => v.label);
+    assert.ok(put.includes('Lunchbox (0/16)'), put.join(' | '));
+    assert.ok(put.includes('Bigger Bag (1/16)'), put.join(' | '));
     // Blank clears it (#263) and saves; blank again does not save.
     globalThis.groddlePack.rename('b2', '');
     assert.equal(engine.saves, 2);

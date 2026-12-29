@@ -235,7 +235,6 @@ describe('#1064 R34: only the house scene is the house', () => {
     ['the apartment', { room: 'interior', apartment: true }],
     ['the treehouse', { room: 'interior', treehouse: true }],
     ['an interior with no mark (a Party Space, any home added later)', { room: 'interior' }],
-    ['an upper floor', { room: 'interior', houseFloor: 1 }],
   ]) {
     it(`${name} is not the house`, () => {
       as(scene);
@@ -245,6 +244,14 @@ describe('#1064 R34: only the house scene is the house', () => {
       } finally { homesFeature._state = stateBefore; }
     });
   }
+  it('an upper floor of the house takes a pole (I880, Austin 2026-12-28), never the Gnome', () => {
+    const scene = { room: 'interior', houseFloor: 1 };
+    as(scene);
+    try {
+      assert.equal(poleVerbOk(eng), true);
+      assert.ok(!['house', 'street'].includes(gnomePlaceFor(scene, { inHome: true })));
+    } finally { homesFeature._state = stateBefore; }
+  });
   it('a Tower floor is not the house, but a home of its own: a pole may stand there (Austin 2026-12-28)', () => {
     const scene = { room: 'interior', tower: 0 };
     as(scene);

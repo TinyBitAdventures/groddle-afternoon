@@ -25,8 +25,8 @@ import {
   wrangleMessage,
 } from '../public/js/swf.js?v=6dd72036';
 import { swfFeature } from '../public/js/features/swf-feature.js?v=6fc9b084';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=3e5028be';
-import { FEATURES } from '../public/js/features/index.js?v=0de12d22';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=7bba40c0';
+import { FEATURES } from '../public/js/features/index.js?v=d48d9a80';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { DROP_ITEMS, DROP_TABLES } from '../public/js/drop-tables-data.js?v=c696dc0a';
 
@@ -321,7 +321,7 @@ describe('Wiring and art', () => {
   it('is registered once, and game.js asks features before a pack drop', () => {
     assert.equal(FEATURES.filter((f) => f.id === 'swf').length, 1);
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.match(game, /function packDropBlockReason\(classTsid(?:, \{ inBag = false \} = \{\})?\) \{\n[^\n]*\n\s*const featureReason = features\.query\('packDropBlockReason', classTsid, engine\);/);
+    assert.match(game, /function packDropBlockReason\(classTsid, what = null\) \{\n(?:[^\n]*(?:kept|I881)[^\n]*\n)*[^\n]*\n\s*const featureReason = features\.query\('packDropBlockReason', classTsid, engine\);/);
   });
 
   it('barnacle scraping still rolls the three SWFs', () => {

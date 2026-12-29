@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { layoutPack, stackMaxOf } from '../public/js/pack-slots.js?v=72edcf38';
 import { createVendorSellQuote, listSellOffers, vendorSell } from '../public/js/vendor.js?v=e213dbd9';
-import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=3e5028be';
+import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=7bba40c0';
 
 const root = join(import.meta.dirname, '..');
 const singles = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`zz_single_${i}`, 1]));
@@ -96,7 +96,7 @@ describe('#317: the magic rock is not for sale', () => {
     // Furniture takes no slot (pack-slots.js takesNoSlot): no limit.
     assert.equal(bagsFeature.packSlotted('furniture_chair', { inv: { furniture_chair: 1 } }), null);
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.match(game, /slotted: \(classTsid\) => features\.query\('packSlotted', classTsid, engine\) \?\? null,/);
+    assert.match(game, /slotted: \(classTsid\) => \{\s*const n = features\.query\('packSlotted', classTsid, engine\) \?\? Infinity;[\s\S]{0,160}Math\.min\(n, free\) : null;/);
   });
 
   it('the rock chip stays in the pack row while a search has text', () => {

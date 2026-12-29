@@ -93,7 +93,7 @@ import { animalMoodFeature } from './animal-mood-feature.js?v=cea137fb'; FEATURE
 import { butlerFeature } from './butler-feature.js?v=8154e2d9'; FEATURES.push(butlerFeature);
 import { mailCourierFeature } from './mail-courier-feature.js?v=abfbcb2f'; FEATURES.push(mailCourierFeature);
 import { pouchFeature } from './elemental-pouch-feature.js?v=7c640bcf'; FEATURES.push(pouchFeature);
-import { bagsFeature } from './bags-feature.js?v=3e5028be'; FEATURES.push(bagsFeature);
+import { bagsFeature } from './bags-feature.js?v=7bba40c0'; FEATURES.push(bagsFeature);
 import { hiSignsFeature } from './hi-signs-feature.js?v=a76d6aac'; FEATURES.push(hiSignsFeature);
 import { gwendolynRoom23Feature } from './gwendolyn-room-23-feature.js?v=9d68c8bc'; FEATURES.push(gwendolynRoom23Feature);
 import { cubimalRaceFeature } from './cubimal-race-feature.js?v=63dcfde0'; FEATURES.push(cubimalRaceFeature);
@@ -279,7 +279,7 @@ import { hallExtrasFeature } from './hall-extras-feature.js?v=f1f79076'; FEATURE
 // I414 (ours): the hall's guestbook on its stand in the Hall Room, and at the hall's front.
 import { hallGuestbookFeature } from './hall-guestbook-feature.js?v=c2c9ee5f'; FEATURES.push(hallGatedFeature(hallGuestbookFeature));
 // The same guestbook on the ground floor of a player's Tower (Austin 2026-12-28).
-import { towerGuestbookFeature } from './tower-guestbook-feature.js?v=7ab99c01'; FEATURES.push(towerGuestbookFeature);
+import { towerGuestbookFeature } from './tower-guestbook-feature.js?v=14efcccd'; FEATURES.push(towerGuestbookFeature);
 // Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members vote for, group favor and its perks.
 import { groupHallShrineFeature } from './group-hall-shrine-feature.js?v=c747be4c'; FEATURES.push(hallGatedFeature(groupHallShrineFeature));
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.

@@ -794,7 +794,7 @@
   },
   "public/js/features/bags-feature.js": {
     "ours: // #870 (ours): look inside a bag of your own on the ground": "bag-look-inside",
-    "ours: Our own words for the Put in second level (#829).": "pack-put-in-menu",
+    "ours: Our own words for the Put in second level (#829; one row": "pack-put-in-menu",
     "ours: names its fill, so two Bigger Bags read apart. Our own menu (Glitch had": "pack-put-in-menu",
     "ours: packing (js/bag-packing.js, Austin 2026-11-29, ours): the player's choice in Settings. A": "bag-packing-setting",
     "remake-own: * Remake choice (Austin 2026-11-03, \"too many sort options on": "bag-sort",
