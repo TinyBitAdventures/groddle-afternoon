@@ -484,6 +484,19 @@ export const HALL_GOALS_TEXT = Object.freeze({
   motionsClosesIn: (when) => `Closes ${when}`,
   motionsClosedAt: (when) => `Closed ${when}`,
   motionsNoVotes: 'Closed with no votes',
+  // I886: a vote where members can pick more than one.
+  motionsMultiSwitch: 'Members can pick more than one',
+  motionsMultiHint: 'Pick as many as you like. Pick one again to take it back.',
+  motionsMembersVoted: (n) => `${Number(n) || 0} ${Number(n) === 1 ? 'member' : 'members'} voted`,
+  motionsShare: (n, of) => `${Number(n) || 0} of ${Number(of) || 0} (${Number(of) > 0 ? Math.round((100 * (Number(n) || 0)) / Number(of)) : 0}%)`,
+  motionsTopPick: (label, n, of) => `Most picked: ${label} (${Number(n) || 0} of ${Number(of) || 0} members)`,
+  motionsMultiTie: (labels, n, of) => `Tie: ${Array.isArray(labels) ? labels.join(', ') : String(labels || '')} (${Number(n) || 0} of ${Number(of) || 0} members each)`,
+  motionsAllowMany: 'Let members pick more than one',
+  motionsAllowOne: 'Let members pick only one',
+  motionsNowMany: 'Members can now pick more than one.',
+  motionsNowOne: 'Members can now pick only one.',
+  motionsPicked: (label) => `You picked ${label}.`,
+  motionsUnpicked: (label) => `You took back ${label}.`,
   motionsPassed: (label, n) => `Passed: ${label} (${Number(n) || 0} ${Number(n) === 1 ? 'vote' : 'votes'})`,
   motionsTie: (labels, n) => `Tie: ${Array.isArray(labels) ? labels.join(', ') : String(labels || '')} (${Number(n) || 0} ${Number(n) === 1 ? 'vote' : 'votes'} each)`,
 });
@@ -606,6 +619,12 @@ export function normalizeHallMotions(data = {}, now = Date.now()) {
       const rawVote = m?.myVote;
       const parsedVote = rawVote !== null && rawVote !== undefined && rawVote !== '' ? Number(rawVote) : NaN;
       const myVote = Number.isInteger(parsedVote) && parsedVote >= 0 && parsedVote < options.length ? parsedVote : null;
+      // I886: a vote that takes several counts the members who voted apart from the picks they made.
+      const multi = m?.multi === true;
+      const myVotes = multi
+        ? [...new Set((Array.isArray(m?.myVotes) ? m.myVotes : []).map(Number))].filter((n) => Number.isInteger(n) && n >= 0 && n < options.length).sort((a, b) => a - b)
+        : myVote !== null ? [myVote] : [];
+      const voters = multi ? Math.max(...tallies, Math.floor(Number(m?.voters) || 0)) : totalVotes;
       const closesAt = m?.closesAt ? String(m.closesAt) : null;
       const closesMs = closesAt ? Date.parse(closesAt) : NaN;
       const isOpen = m?.status === 'open' && (!Number.isFinite(closesMs) || closesMs > now);
@@ -622,6 +641,9 @@ export function normalizeHallMotions(data = {}, now = Date.now()) {
         tallies,
         totalVotes,
         myVote,
+        multi,
+        voters,
+        myVotes,
         status: isOpen ? 'open' : 'closed',
         author,
         at: String(m?.at || ''),
@@ -629,6 +651,7 @@ export function normalizeHallMotions(data = {}, now = Date.now()) {
         closedAt,
         closedBy,
         canClose: isOpen && m?.canClose === true,
+        canSetMulti: isOpen && totalVotes === 0 && m?.canSetMulti === true,
         canDelete: m?.canDelete === true,
       };
     })
@@ -645,6 +668,7 @@ export function normalizeHallMotions(data = {}, now = Date.now()) {
     maxOptionChars: Math.max(1, Math.floor(Number(data?.maxOptionChars) || HALL_MOTION_OPTION_MAX)),
     maxOptions: Math.max(HALL_MOTION_OPTIONS_MIN, Math.floor(Number(data?.maxOptions) || HALL_MOTION_OPTIONS_MAX)),
     canPropose: data?.canPropose !== false,
+    canMulti: data?.canMulti === true,
   };
 }
 
@@ -667,7 +691,7 @@ export function hallMotionResultSummary(motion) {
       winners,
       topVotes,
       totalVotes,
-      text: HALL_GOALS_TEXT.motionsPassed(winners[0].label, topVotes),
+      text: motion?.multi ? HALL_GOALS_TEXT.motionsTopPick(winners[0].label, topVotes, motion.voters) : HALL_GOALS_TEXT.motionsPassed(winners[0].label, topVotes),
     };
   }
   return {
@@ -675,7 +699,7 @@ export function hallMotionResultSummary(motion) {
     winners,
     topVotes,
     totalVotes,
-    text: HALL_GOALS_TEXT.motionsTie(winners.map((w) => w.label), topVotes),
+    text: motion?.multi ? HALL_GOALS_TEXT.motionsMultiTie(winners.map((w) => w.label), topVotes, motion.voters) : HALL_GOALS_TEXT.motionsTie(winners.map((w) => w.label), topVotes),
   };
 }
 

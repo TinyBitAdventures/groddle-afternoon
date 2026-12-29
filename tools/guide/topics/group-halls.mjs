@@ -64,10 +64,12 @@ export default {
       p: [
         'The board\'s other tab is **Motions & Votes**. Any member can ask the group a question, and every member gets one vote. Click a choice to vote for it. You can change your mind until the vote closes.',
         'To ask one yourself, fill in **Propose a Motion**: a title, two to five choices, and a deadline if you want one. Then click **Start vote**.',
+        'For a question like "Which nights suit you?", turn on **Members can pick more than one**. Each member can then pick several choices, and pick one again to take it back. The numbers show how many of the members who voted picked each choice.',
       ],
       list: [
         'Votes that are over move down to **Past Decisions**, with the result.',
         '**End vote** closes a vote early. The member who asked can do that, and so can officers.',
+        'You can change how many choices members can pick until the first vote is in.',
         'Up to five votes can be open at once.',
       ],
     },

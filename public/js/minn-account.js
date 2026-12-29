@@ -758,8 +758,14 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Starting a hall motion', `halls/${Number(groupId)}/motions`, { method: 'POST', body: payload });
     },
 
-    async voteHallBoardMotion(groupId, motionId, choice) {
-      return buddyCall('Casting your vote', `halls/${Number(groupId)}/motions/${Number(motionId)}/vote`, { method: 'POST', body: { choice: Number(choice) } });
+    /** `on` (I886) ticks or unticks one line of a vote that takes several; other votes send none. */
+    async voteHallBoardMotion(groupId, motionId, choice, on) {
+      const body = { choice: Number(choice), ...(typeof on === 'boolean' ? { on } : {}) };
+      return buddyCall('Casting your vote', `halls/${Number(groupId)}/motions/${Number(motionId)}/vote`, { method: 'POST', body });
+    },
+
+    async setHallBoardMotionMulti(groupId, motionId, multi) {
+      return buddyCall('Changing a hall vote', `halls/${Number(groupId)}/motions/${Number(motionId)}/multi`, { method: 'POST', body: { multi: multi === true } });
     },
 
     async closeHallBoardMotion(groupId, motionId) {

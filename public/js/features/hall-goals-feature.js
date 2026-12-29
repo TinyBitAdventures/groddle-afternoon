@@ -246,6 +246,8 @@ function demoMotionsStore() {
         options: [...m.options],
         tallies: [...m.tallies],
         totalVotes: m.tallies.reduce((s, n) => s + n, 0),
+        myVotes: [...(m.myVotes || [])],
+        canSetMulti: m.status === 'open' && m.canClose === true && m.tallies.every((n) => !n),
         author: { ...m.author },
         closedBy: m.closedBy ? { ...m.closedBy } : null,
       }));
@@ -259,6 +261,7 @@ function demoMotionsStore() {
         maxOptionChars: HALL_MOTION_OPTION_MAX,
         maxOptions: HALL_MOTION_OPTIONS_MAX,
         canPropose: true,
+        canMulti: true,
       };
     };
     demoBoardMotions = {
@@ -283,6 +286,9 @@ function demoMotionsStore() {
           options,
           tallies: options.map(() => 0),
           myVote: null,
+          multi: payload?.multi === true,
+          voters: 0,
+          myVotes: [],
           status: 'open',
           author: { id: 1, name: 'You' },
           at: new Date(t).toISOString(),
@@ -295,11 +301,26 @@ function demoMotionsStore() {
         rows.unshift(motion);
         return { motion, ...snap() };
       },
-      async voteHallBoardMotion(_gid, motionId, choice) {
+      async setHallBoardMotionMulti(_gid, motionId, multi) {
+        const m = rows.find((r) => r.id === Number(motionId));
+        if (m && m.status === 'open' && m.tallies.every((n) => !n)) Object.assign(m, { multi: multi === true, voters: 0, myVotes: [], myVote: null });
+        return snap();
+      },
+      async voteHallBoardMotion(_gid, motionId, choice, on) {
         const m = rows.find((r) => r.id === Number(motionId));
         if (!m || m.status !== 'open') throw new Error('Voting on that motion has already closed.');
         const idx = Number(choice);
         if (!Number.isInteger(idx) || idx < 0 || idx >= m.options.length) throw new Error('Pick one of the listed choices.');
+        if (m.multi) {
+          const had = m.myVotes.includes(idx);
+          if (had !== (on !== false)) {
+            const voted = m.myVotes.length > 0;
+            m.myVotes = had ? m.myVotes.filter((n) => n !== idx) : [...m.myVotes, idx];
+            m.tallies[idx] += had ? -1 : 1;
+            m.voters += Number(m.myVotes.length > 0) - Number(voted);
+          }
+          return { motion: { ...m }, ...snap() };
+        }
         if (m.myVote !== null && m.myVote !== idx && m.tallies[m.myVote] > 0) m.tallies[m.myVote] -= 1;
         if (m.myVote !== idx) {
           m.tallies[idx] = (m.tallies[idx] || 0) + 1;
@@ -891,6 +912,9 @@ const CSS = `
 .note-view .hall-motion-opt-row { display: flex; gap: var(--sp-2); align-items: center; }
 .note-view .hall-motion-opt-row input { flex: 1; }
 .note-view .hall-motion-opt-row button { font: inherit; font-size: var(--fs-xs, 12px); border: 1px solid var(--c-gold-83); border-radius: var(--radius-sm); background: transparent; color: var(--c-sand-44b); padding: 4px 8px; cursor: pointer; }
+.note-view .hall-motion-pick-hint { font-size: var(--fs-sm); font-weight: 700; color: var(--c-sand-33); }
+.note-view .hall-motion-form label.hall-motion-multi { display: flex; align-items: center; gap: var(--sp-2); min-height: 28px; cursor: pointer; }
+.note-view .hall-motion-multi input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--status-good); }
 .note-view .hall-motion-form-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin-top: var(--sp-1); }
 /* The card's own Bring, Post and Start buttons wear the note card's button (js/note-view.js .note-actions button), as
    Close at its foot does: they stood outside a .note-actions row, so the browser drew its plain one. */
@@ -1037,8 +1061,9 @@ function clearChildren(node) {
 
 function renderMotionOptionRow(motion, idx, { interactive, isWinner, onVote }) {
   const count = motion.tallies[idx] || 0;
-  const pct = motion.totalVotes > 0 ? Math.round((100 * count) / motion.totalVotes) : 0;
-  const picked = motion.myVote === idx;
+  const of = motion.multi ? motion.voters : motion.totalVotes; // I886: a share of the members who voted
+  const pct = of > 0 ? Math.round((100 * count) / of) : 0;
+  const picked = motion.multi ? motion.myVotes.includes(idx) : motion.myVote === idx;
   const tag = interactive ? 'button' : 'div';
   const classes = ['hall-motion-opt'];
   if (!interactive) classes.push('is-readonly');
@@ -1062,18 +1087,41 @@ function renderMotionOptionRow(motion, idx, { interactive, isWinner, onVote }) {
     labelWrap.appendChild(el('span', { className: 'hall-motion-pill', 'data-hall-motion-my-vote': `${motion.id}:${idx}` }, HALL_GOALS_TEXT.motionsYourVote));
   }
   row.appendChild(labelWrap);
-  const tallyText = motion.totalVotes > 0
+  const tallyText = motion.multi && of > 0
+    ? HALL_GOALS_TEXT.motionsShare(count, of)
+    : motion.totalVotes > 0
     ? `${HALL_GOALS_TEXT.motionsVotesCount(count)} (${pct}%)`
     : HALL_GOALS_TEXT.motionsVotesCount(count);
   row.appendChild(el('span', { className: 'hall-motion-opt-tally' }, tallyText));
   if (interactive && onVote) {
-    row.addEventListener('click', () => onVote(idx, row));
+    row.addEventListener('click', () => onVote(idx, row, !picked));
   }
   return row;
 }
 
+const MOTION_KEEP_FOCUS = ['data-hall-motion-vote', 'data-hall-motion-title', 'data-hall-motion-body', 'data-hall-motion-opt-input', 'data-hall-motion-multi', 'data-hall-motion-duration'];
+
+/** The section is drawn afresh after every vote, one's own or another member's: finds the control that had the keyboard, and gives it back. */
+function keepMotionFocus(container) {
+  const at = globalThis.document?.activeElement;
+  if (!at?.getAttribute || !container?.contains?.(at)) return () => {};
+  const attr = MOTION_KEEP_FOCUS.find((a) => at.hasAttribute(a));
+  if (!attr) return () => {};
+  const value = at.getAttribute(attr);
+  const span = typeof at.selectionStart === 'number' ? [at.selectionStart, at.selectionEnd] : null;
+  return () => {
+    const next = container.querySelector(`[${attr}="${value}"]`);
+    next?.focus({ preventScroll: true });
+    if (span && next?.setSelectionRange) next.setSelectionRange(...span);
+  };
+}
+
+const motionDrafts = new WeakMap(); // the board's motions section -> the motion being written in its form
+const motionCalls = new WeakMap(); // the same -> the last vote sent, so quick picks answer in the order they were made
+
 function renderBoardMotionsSection(engine, container, groupId, payload, statusEl, onUpdated) {
   const data = normalizeHallMotions(payload);
+  const giveFocusBack = keepMotionFocus(container);
   clearChildren(container);
   onUpdated?.(data);
 
@@ -1096,26 +1144,35 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
         const msLeft = Date.parse(m.closesAt) - Date.now();
         if (Number.isFinite(msLeft) && msLeft > 0) metaParts.push(HALL_GOALS_TEXT.motionsClosesIn(inWords(msLeft)));
       }
-      metaParts.push(HALL_GOALS_TEXT.motionsVotesCount(m.totalVotes));
+      metaParts.push(m.multi ? HALL_GOALS_TEXT.motionsMembersVoted(m.voters) : HALL_GOALS_TEXT.motionsVotesCount(m.totalVotes));
       li.appendChild(el('div', { className: 'hall-motion-meta' }, metaParts.join(' · ')));
       if (m.body) li.appendChild(el('p', { className: 'hall-motion-body' }, m.body));
+      if (m.multi) li.appendChild(el('div', { className: 'hall-motion-pick-hint', 'data-hall-motion-many': String(m.id) }, HALL_GOALS_TEXT.motionsMultiHint));
       const optsWrap = el('div', { className: 'hall-motion-options' });
       for (let i = 0; i < m.options.length; i += 1) {
         optsWrap.appendChild(renderMotionOptionRow(m, i, {
           interactive: Boolean(boardMotionsApi(engine)),
           isWinner: false,
-          onVote: async (choiceIdx, btn) => {
+          onVote: async (choiceIdx, btn, on) => {
             const api = boardMotionsApi(engine);
             if (!api) return;
-            btn.disabled = true;
+            if (btn.getAttribute?.('aria-disabled') === 'true') return;
+            // Off by name only: a disabled button would drop the keyboard's place.
+            btn.setAttribute?.('aria-disabled', 'true');
             try {
-              const res = await api.voteHallBoardMotion(groupId, m.id, choiceIdx);
+              const before = motionCalls.get(container);
+              const call = (async () => {
+                await before;
+                return m.multi ? api.voteHallBoardMotion(groupId, m.id, choiceIdx, on) : api.voteHallBoardMotion(groupId, m.id, choiceIdx);
+              })();
+              motionCalls.set(container, call.catch(() => {}));
+              const res = await call;
               const next = normalizeHallMotions(res);
               boardMotionsCache.set(groupId, next);
-              if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.motionsVoted;
+              if (statusEl) statusEl.textContent = !m.multi ? HALL_GOALS_TEXT.motionsVoted : on ? HALL_GOALS_TEXT.motionsPicked(m.options[choiceIdx]) : HALL_GOALS_TEXT.motionsUnpicked(m.options[choiceIdx]);
               renderBoardMotionsSection(engine, container, groupId, next, statusEl, onUpdated);
             } catch (err) {
-              btn.disabled = false;
+              btn.removeAttribute?.('aria-disabled');
               if (statusEl) statusEl.textContent = err?.message || HALL_GOALS_TEXT.motionsFailed;
             }
           },
@@ -1124,6 +1181,23 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
       li.appendChild(optsWrap);
       if (m.canClose || m.canDelete) {
         const actions = el('div', { className: 'hall-motion-actions' });
+        // I886: until the first vote is in, whoever can end the vote can change this.
+        if (m.canSetMulti && typeof boardMotionsApi(engine)?.setHallBoardMotionMulti === 'function') {
+          const manyBtn = el('button', { type: 'button', 'data-hall-motion-set-multi': String(m.id) }, m.multi ? HALL_GOALS_TEXT.motionsAllowOne : HALL_GOALS_TEXT.motionsAllowMany);
+          manyBtn.addEventListener('click', async () => {
+            manyBtn.disabled = true;
+            try {
+              const next = normalizeHallMotions(await boardMotionsApi(engine).setHallBoardMotionMulti(groupId, m.id, !m.multi));
+              boardMotionsCache.set(groupId, next);
+              if (statusEl) statusEl.textContent = m.multi ? HALL_GOALS_TEXT.motionsNowOne : HALL_GOALS_TEXT.motionsNowMany;
+              renderBoardMotionsSection(engine, container, groupId, next, statusEl, onUpdated);
+            } catch (err) {
+              manyBtn.disabled = false;
+              if (statusEl) statusEl.textContent = err?.message || HALL_GOALS_TEXT.motionsFailed;
+            }
+          });
+          actions.appendChild(manyBtn);
+        }
         if (m.canClose) {
           const closeBtn = el('button', { type: 'button', 'data-hall-motion-close': String(m.id) }, HALL_GOALS_TEXT.motionsCloseVote);
           closeBtn.addEventListener('click', async () => {
@@ -1175,6 +1249,9 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
     const openFull = data.openCount >= data.maxOpen;
     container.appendChild(el('h3', {}, HALL_GOALS_TEXT.motionsProposeHeading));
     const form = el('form', { className: 'hall-motion-form', 'data-hall-motion-form': '' });
+    // What is being written stays through a redraw: another member's vote used to empty the form.
+    const draft = motionDrafts.get(container) || { title: '', body: '', options: ['Yes', 'No'], hours: '0', multi: false };
+    motionDrafts.set(container, draft);
     form.appendChild(el('label', {}, HALL_GOALS_TEXT.motionsTitleLabel));
     const titleInput = el('input', {
       type: 'text',
@@ -1183,7 +1260,8 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
       'aria-label': HALL_GOALS_TEXT.motionsTitleLabel,
       'data-hall-motion-title': '',
     });
-    titleInput.value = '';
+    titleInput.value = draft.title;
+    titleInput.addEventListener('input', () => { draft.title = String(titleInput.value ?? ''); });
     form.appendChild(titleInput);
 
     form.appendChild(el('label', {}, HALL_GOALS_TEXT.motionsBodyLabel));
@@ -1193,12 +1271,13 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
       'aria-label': HALL_GOALS_TEXT.motionsBodyLabel,
       'data-hall-motion-body': '',
     });
-    bodyInput.value = '';
+    bodyInput.value = draft.body;
+    bodyInput.addEventListener('input', () => { draft.body = String(bodyInput.value ?? ''); });
     form.appendChild(bodyInput);
 
     form.appendChild(el('label', {}, HALL_GOALS_TEXT.motionsOptionsLabel));
     const optsBox = el('div', { className: 'hall-motion-options', 'data-hall-motion-options': '' });
-    const draftOptions = ['Yes', 'No'];
+    const draftOptions = draft.options;
     const addOptBtn = el('button', { type: 'button', 'data-hall-motion-add-opt': '' }, HALL_GOALS_TEXT.motionsAddOption);
 
     const renderDraftOptions = () => {
@@ -1235,6 +1314,18 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
     renderDraftOptions();
     form.appendChild(optsBox);
 
+    // I886: only a site that knows such votes gets the switch.
+    let multiInput = null;
+    if (data.canMulti) {
+      const multiLabel = el('label', { className: 'hall-motion-multi' });
+      multiInput = el('input', { type: 'checkbox', 'data-hall-motion-multi': '' });
+      multiInput.checked = draft.multi;
+      multiInput.addEventListener('change', () => { draft.multi = multiInput.checked === true; });
+      multiLabel.appendChild(multiInput);
+      multiLabel.appendChild(el('span', {}, HALL_GOALS_TEXT.motionsMultiSwitch));
+      form.appendChild(multiLabel);
+    }
+
     const foot = el('div', { className: 'hall-motion-form-foot' });
     const leftControls = el('div', { className: 'hall-motion-opt-row' });
     leftControls.appendChild(addOptBtn);
@@ -1243,7 +1334,8 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
       const opt = el('option', { value: String(h) }, HALL_GOALS_TEXT.motionsDurationOption(h));
       durSelect.appendChild(opt);
     }
-    durSelect.value = '0';
+    durSelect.value = draft.hours;
+    durSelect.addEventListener('change', () => { draft.hours = String(durSelect.value || '0'); });
     leftControls.appendChild(durSelect);
     foot.appendChild(leftControls);
 
@@ -1282,7 +1374,9 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
           body: cleanHallMotionBody(bodyInput.value),
           options,
           durationHours: Number(durSelect.value) || 0,
+          ...(multiInput?.checked === true ? { multi: true } : {}),
         });
+        motionDrafts.delete(container);
         const next = normalizeHallMotions(res);
         boardMotionsCache.set(groupId, next);
         if (statusEl) statusEl.textContent = HALL_GOALS_TEXT.motionsCreated;
@@ -1309,7 +1403,7 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
       const metaParts = [m.author?.name || 'Someone'];
       const closedWhen = formatNoteDate(m.closedAt || m.closesAt);
       if (closedWhen) metaParts.push(HALL_GOALS_TEXT.motionsClosedAt(closedWhen));
-      metaParts.push(HALL_GOALS_TEXT.motionsVotesCount(m.totalVotes));
+      metaParts.push(m.multi ? HALL_GOALS_TEXT.motionsMembersVoted(m.voters) : HALL_GOALS_TEXT.motionsVotesCount(m.totalVotes));
       li.appendChild(el('div', { className: 'hall-motion-meta' }, metaParts.join(' · ')));
       if (m.body) li.appendChild(el('p', { className: 'hall-motion-body' }, m.body));
       const winnerSet = new Set(summary.winners.map((w) => w.index));
@@ -1347,6 +1441,7 @@ function renderBoardMotionsSection(engine, container, groupId, payload, statusEl
     }
     container.appendChild(ul);
   }
+  giveFocusBack();
 }
 
 /** The board: the week's ask (if active), Member Notes (#1357), and Motions & Votes (#1454). */

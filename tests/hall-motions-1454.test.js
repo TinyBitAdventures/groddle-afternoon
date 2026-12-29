@@ -448,7 +448,7 @@ describe('#1454 (I521): Bulletin Board Motions & Votes UI and realtime refresh',
     const src = readFileSync(join(root, 'public/js/minn-account.js'), 'utf8');
     assert.match(src, /async hallBoardMotions\(groupId\)/);
     assert.match(src, /async createHallBoardMotion\(groupId,/);
-    assert.match(src, /async voteHallBoardMotion\(groupId, motionId, choice\)/);
+    assert.match(src, /async voteHallBoardMotion\(groupId, motionId, choice, on\)/);
     assert.match(src, /async closeHallBoardMotion\(groupId, motionId\)/);
     assert.match(src, /async deleteHallBoardMotion\(groupId, motionId\)/);
     assert.match(src, /`halls\/\$\{Number\(groupId\)\}\/motions`/);
