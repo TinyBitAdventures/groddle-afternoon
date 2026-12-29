@@ -192,7 +192,8 @@ describe('streets without ecology get only what their own file holds (Austin 202
       assert.doesNotMatch(items, /label="(?:Piggy|Chicken|Butterfly|Fruit Tree|Egg Plant|Bean Tree|Bubble Tree|Spice Plant|Gas Plant|Wood Tree|Metal Rock|Dullite Rock|Beryl Rock|Sparkly Rock|Garden|Street Spirit|Spawner|spawner)"|Shrine (?:for|to) /, tsid);
     }
     assert.ok(withFile >= 1400, String(withFile));
-    assert.equal(Object.values(catalog.streets).filter((r) => r.exact).length, 139);
+    // 138: the Institute of Ocular Testing is an interior since 2026-12-28 (INTERIOR_STREETS).
+    assert.equal(Object.values(catalog.streets).filter((r) => r.exact).length, 138);
   });
 });
 

@@ -2283,10 +2283,12 @@ footer a { color: inherit; }
 
 /* G217: the Enter chooser sits over the local chat dock (z 26), which covered
    its hint line on a 390 px phone; the shade dims the dock while you choose.
-   And over the world's hover label and the Water all button (--z-world-tip), which drew across its title. */
+   The phone's controls lie one over it, so Act can choose. The world's hover label (--z-world-tip) drew
+   across its title, so it steps aside while you choose, as the banner does (G1309). */
 .enter-chooser {
-  z-index: var(--z-overlay);
+  z-index: calc(var(--z-hud) + 15);
 }
+#game-root:has(#enter-chooser:not([hidden])) .world-tip { visibility: hidden; }
 
 .feed-picker-card {
   width: min(430px, 92%);

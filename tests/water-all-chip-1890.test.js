@@ -14,12 +14,13 @@ const PUB = join(import.meta.dirname, '../public');
 const game = readFileSync(join(PUB, 'game.js'), 'utf8');
 
 describe('#1890: the button over a bed\'s name', () => {
-  it('goes while you choose a thing or a food, and the chooser lies over the hover label too', () => {
+  it('goes while you choose a thing or a food, and the hover label steps aside, with the chooser still under the phone Act button', () => {
     const wanted = game.slice(game.indexOf('function waterAllChipWanted('), game.indexOf('function syncWaterAllChip('));
     assert.match(wanted, /enterChooser\?\.isOpen\(\) \|\| isFeedPickerOpen\(\)/);
     const css = readFileSync(join(PUB, 'style.css'), 'utf8');
-    assert.match(css, /\n\.enter-chooser \{\s*z-index: var\(--z-overlay\);/);
-    assert.match(css, /--z-world-tip: calc\(var\(--z-overlay\) - 1\)/);
+    assert.match(css, /#game-root:has\(#enter-chooser:not\(\[hidden\]\)\) \.world-tip \{ visibility: hidden; \}/);
+    assert.match(css, /\n\.enter-chooser \{\s*z-index: calc\(var\(--z-hud\) \+ 15\);/);
+    assert.match(css, /#game-root:has\(#enter-chooser:not\(\[hidden\]\)\) \.touch-controls \{ z-index: calc\(var\(--z-hud\) \+ 16\); \}/);
   });
 
   const size = { w: 116, h: 34 };
