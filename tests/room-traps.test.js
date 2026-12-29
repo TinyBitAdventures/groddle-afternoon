@@ -196,7 +196,7 @@ describe('R24 (#817): no built room has a floor you fall to and can\'t get back 
       const c = raceCourse(id);
       const hazards = new Set(c.platforms.filter((p) => p.hazard).map((p) => p.id));
       for (const who of ['player', 'rival']) {
-        const r = sceneTraps({ ...c, spawn: c.spawn[who] }, { buff: { ...NORMAL_BUFF, gravity: c.gravity ?? 1, speed: c.speed ?? 1 }, goals: c.finish ? [c.finish] : [], safeLine: (p) => hazards.has(p.id) });
+        const r = sceneTraps({ ...c, platforms: c.platforms.filter((p) => !p.comes), spawn: c.spawn[who] }, { buff: { ...NORMAL_BUFF, gravity: c.gravity ?? 1, speed: c.speed ?? 1 }, goals: c.finish ? [c.finish] : [], safeLine: (p) => hazards.has(p.id) });
         bad.push(...say(`race ${id} (${who})`, r));
       }
     }

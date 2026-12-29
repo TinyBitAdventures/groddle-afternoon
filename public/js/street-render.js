@@ -4907,6 +4907,8 @@ export function buildStreetView(street, PIXI, opts = {}) {
   const decoArt = (deco, available) => (available.has(deco.sprite) ? deco.sprite : DECO_TWINS[deco.sprite] || deco.sprite);
   /** Placements that play their deco's timeline (js/deco-anim.js), all on one clock from now. */
   const animClock = performance.now();
+  /** When they started, for what goes with one (a race's slab that comes and goes, js/features/races-feature.js). */
+  root.animClock = animClock;
   const animViews = [];
   // Playing decos a street draws past their strip play from their vector timeline (js/deco-vector.js).
   // QA: ?vectordecos=0 plays their strips instead (before/after shots, fps).

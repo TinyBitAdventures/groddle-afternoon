@@ -85,6 +85,7 @@ import {
   drawFinishGate,
   raceLoadingColors,
   measuredRaceView,
+  tickComingPlatforms,
   renderRaceCourse,
 } from '../race-render.js?v=f7f9b090';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
@@ -130,6 +131,7 @@ let record = normalizeRaceRecord({});
 let run = null;
 let course = null;
 let movingPlatforms = [];
+let courseView = null;
 let rivalTimeline = null;
 let rivalOpts = null;
 let routeLens = null;
@@ -629,6 +631,7 @@ async function startRace(raceId, engine, opts = {}) {
   const race = RACES[raceId];
   const background = course.layout ? measuredRaceView(engine, course) : renderRaceCourse(engine.PIXI, course);
   movingPlatforms = background.movingPlatforms || [];
+  courseView = background;
   const scene = {
     tsid: raceSceneTsid(raceId),
     label: race.title,
@@ -1004,6 +1007,7 @@ function raceTick(engine, now) {
   });
 
   const under = player.onGround ? platformUnder(course.platforms, player.x, player.y, 4) : null;
+  tickComingPlatforms(courseView, performance.now());
   // W264: oscillate Crystal Climb's 3 moving cyan platforms and carry the player when standing on one.
   if (movingPlatforms.length) {
     const t = (now - run.startAt) / 1000;

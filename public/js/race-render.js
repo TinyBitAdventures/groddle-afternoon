@@ -10,6 +10,7 @@
  */
 
 import { measuredView } from './measured-room.js?v=1c107c8c';
+import { animInfo, clockFrame } from './deco-anim.js?v=add08906';
 import { textureFromUrl } from './textures.js?v=fd83a729';
 import { playSheetOverlay } from './overlay-art.js?v=8e144d04';
 import { anchorBottomCentre } from './sprite-feet.js?v=c6e48011';
@@ -972,12 +973,28 @@ export function measuredRaceView(engine, course) {
     for (const c of node?.children || []) walk(c);
   };
   walk(view);
+  for (const p of course.platforms) if (p.home) Object.assign(p, p.home);
   view.movingPlatforms = course.platforms.filter((p) => p.moving && byId.has(p.moving.art)).map((platform) => {
     const sprite = byId.get(platform.moving.art);
     // The lines are set from the piece's own spot, which is where the picture caught it.
     return { platform, sprite, dx: sprite.x - platform.x1, dy: sprite.y - platform.y1, baseX1: platform.x1, baseX2: platform.x2, baseY1: platform.y1, baseY2: platform.y2 };
   });
+  view.comingPlatforms = course.platforms.filter((p) => p.comes);
   return view;
+}
+
+/** Off the course: where a line that has gone waits. */
+const GONE_Y = 1e6;
+
+/** Each line that comes and goes, as its piece shows it now: a racer on one that goes falls. */
+export function tickComingPlatforms(view, now) {
+  for (const p of view?.comingPlatforms || []) {
+    const [frames, loopFrom] = animInfo(p.comes.anim) || [1, 0];
+    const f = clockFrame(now, view.animClock, frames, loopFrom);
+    const there = f >= p.comes.from && f < p.comes.to;
+    p.y1 = there ? p.home.y1 : GONE_Y;
+    p.y2 = there ? p.home.y2 : GONE_Y;
+  }
 }
 
 /**

@@ -6,6 +6,7 @@
  *     id, layout, gravity (1: Glitch's own 1190 px/s2 and its 142 px jump; .6 floaty), speed, rivalPace, source, theme (its loading card colours, race-render.js RACE_THEME_LOADING),
  *     lines:   { name: [[x, y], ..] }        walk lines, left to right; a line may slope
  *     moving:  { name: { axis, amp, speed, phase, art: 'deco id' } }   a line that moves, and the piece that moves with it
+ *     comes:   { name: { anim, from, to } }  a line that is there only while its animated piece shows (frames of its own loop)
  *     walls:   [{ x, yTop, yBot }]           what can be climbed
  *     barriers: [{ x, yTop, yBot }]          rock nobody walks into
  *     spawn:   { player: [x, y], rival: [x, y] }
@@ -30,7 +31,9 @@ export function measuredCourse(def) {
   for (const [name, pts] of Object.entries(def.lines)) {
     pts.slice(1).forEach(([x2, y2], i) => {
       const [x1, y1] = pts[i];
-      platforms.push({ id: `m${(nextId += 1)}_${name}`, x1: Math.round(x1), y1: Math.round(y1), x2: Math.round(x2), y2: Math.round(y2), style: 'measured', line: name, ...(def.moving?.[name] ? { moving: { ...def.moving[name] } } : {}) });
+      platforms.push({ id: `m${(nextId += 1)}_${name}`, x1: Math.round(x1), y1: Math.round(y1), x2: Math.round(x2), y2: Math.round(y2), style: 'measured', line: name, ...(def.moving?.[name] ? { moving: { ...def.moving[name] } } : {}), ...(def.comes?.[name] ? { comes: { ...def.comes[name] } } : {}) });
+      const p = platforms.at(-1);
+      if (p.moving || p.comes) p.home = Object.freeze({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2 }); // a course is kept between races
     });
   }
   if (def.floor) platforms.push({ id: `m${(nextId += 1)}_floor`, x1: 0, y1: def.floor.y, x2: width, y2: def.floor.y, style: 'measured', floor: true, hazard: def.floor.kind !== 'ground' });
