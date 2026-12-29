@@ -37,6 +37,7 @@ export const ANIM_DECOS = new Map([
   ["grass_solid_5_1", [88, 0, 0]],
   ["grass_transparent_4", [80, 0, 0]],
   ["groddle_arrow_2", [29, 0, 0]],
+  ["groddle_up_arrows", [30, 0, 1]],
   ["hell_yelling_head_v2", [350, 294, 0]],
   ["hover_platform", [48, 0, 0]],
   ["juju_grandma_campfire_01a_al1", [22, 0, 0]],

@@ -116,6 +116,7 @@ SCENE_ANIMATED = {
     'platform_3_ani2': ('arbito1.swf', 'the same slab, the other half of the turn (110 frames)'),
     'platform_3b_ani': ('arbito1.swf', 'the slab the other way up (110 frames)'),
     'platform_3b_ani2': ('arbito1.swf', 'and its other half of the turn (110 frames)'),
+    'groddle_up_arrows': ('groddle1.swf', 'the white arrows that light one after another, showing the way in The Amazing Race'),
     'arbito_arrow_2': ('arbito1.swf', 'the faint arrow that slides up Crystal Climb and Star Sprint (29 frames)'),
 }
 
