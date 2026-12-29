@@ -75,6 +75,11 @@ describe('source tables', () => {
     assert.equal(standingCooldownSeconds(100), 20);
     assert.equal(standingCooldownSeconds(2000), 40);
     assert.equal(focusedCooldownSeconds(100), 30);
+    // I869: ours, never over a minute.
+    assert.equal(standingCooldownSeconds(3000), 60);
+    assert.equal(standingCooldownSeconds(10500), 60);
+    assert.equal(focusedCooldownSeconds(2400), 60);
+    assert.equal(focusedCooldownSeconds(10500), 60);
     assert.equal(dailyEnergyLimit(100), 100);
     assert.equal(dailyEnergyLimit(100, ['meditative_arts_daily_limit_2']), 150);
     assert.equal(levitationMinEnergy(100), 21);

@@ -237,12 +237,19 @@ export function perSecondGain(kind, learned = [], tank = DEFAULT_TANK) {
   return tankMultiplier(tank) * tank * skill;
 }
 
+/**
+ * I869 (Austin 2026-12-29), ours: never more than a minute between meditations. Glitch's wait was the tank / 50 or / 40 with no
+ * top, so a level 60 with a tank of 10,500 waited three and a half minutes and the players most able to help a group meditation
+ * could not start again with it. Radiate keeps its own two minutes (js/radiance.js).
+ */
+export const MEDITATION_WAIT_MAX_SECONDS = 60;
+
 export function standingCooldownSeconds(tank = DEFAULT_TANK) {
-  return Math.max(20, tank / 50);
+  return Math.min(MEDITATION_WAIT_MAX_SECONDS, Math.max(20, tank / 50));
 }
 
 export function focusedCooldownSeconds(tank = DEFAULT_TANK) {
-  return Math.max(30, tank / 40);
+  return Math.min(MEDITATION_WAIT_MAX_SECONDS, Math.max(30, tank / 40));
 }
 
 /** players/player.js get_meditation_bonus() x max energy (no upgrades in the remake). */

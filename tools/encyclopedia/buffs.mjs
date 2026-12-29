@@ -209,6 +209,11 @@ const IN_REMAKE = {
   unbuilt_original: 'Never given in the original: Tiny Speck’s game has the buff, but nothing in it gave it to players.',
 };
 
+/** Where ours differs from Tiny Speck's buff, said after its status. */
+const REMAKE_NOTES = {
+  meditation_cooldown: 'Here the wait is 20 seconds to a minute, longer with a bigger Energy Tank, and never more than a minute. After you radiate it is two minutes.',
+};
+
 function page(e, P, { info, d, kit }) {
   const { band, sub, paras, entryHead } = kit;
   const b = e.buff;
@@ -261,7 +266,7 @@ function page(e, P, { info, d, kit }) {
     </section>
 ${band('cause-h', 'What gives it to you', `<ul class="cat-list">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>\n        ${P.tiles(tiles)}`, { alt: true })}
 ${band('after-h', 'What comes after', P.tiles(after))}
-${band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-status-text">${IN_REMAKE[e.status]}</p>${hint}</div>`, { alt: true })}
+${band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-status-text">${IN_REMAKE[e.status]}${REMAKE_NOTES[e.id] ? ` ${REMAKE_NOTES[e.id]}` : ''}</p>${hint}</div>`, { alt: true })}
   </main>`;
 }
 
