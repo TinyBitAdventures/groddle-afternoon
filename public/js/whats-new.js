@@ -25,10 +25,14 @@
  * we should fall back to show the What's new link somewhere"). Ours. The card times how long its lines
  * were up (from the moment they went on a showing card to game.js's noteWhatsNewBootEnd). On a first
  * look at a new release (firstLookVersion: this browser had loaded an older one) whose lines were up
- * under FALLBACK_MIN_MS, and the player did not press See all notes, offerWhatsNewFallback shows a
- * quiet "What's new in vX.Y" link once for that version (FALLBACK_KEY): on the start card when it is
- * up, else an Activity line with the link and a short notice. The link opens the What's new window at
- * that version (js/ui/whats-new-window.js). Tested in tests/whats-new-fallback-745.test.js.
+ * under FALLBACK_MIN_MS, and the player did not press See all notes, offerWhatsNewFallback writes a
+ * quiet "What's new in vX.Y" link in Activity once for that version (FALLBACK_KEY), with a short notice.
+ * The link opens the What's new window at that version (js/ui/whats-new-window.js). Tested in
+ * tests/whats-new-fallback-745.test.js.
+ *
+ * I967 (Austin 2026-12-29): the start card has its own line, "New since Saturday" (js/ui/whats-new-line.js),
+ * from the last release this browser read about (READ_KEY, whatsNewSince) until the player opens the
+ * window (markWhatsNewRead), so the fallback link leaves the start card alone.
  */
 
 /** The file the release writes, from the site root (the play pages' <base>): the newest KEEP_RELEASES releases. */
@@ -53,6 +57,8 @@ export const KEEP_RELEASES = 20;
 export const FALLBACK_MIN_MS = 3000;
 /** The version whose fallback link already showed in this browser: { version }. */
 export const FALLBACK_KEY = 'groddle-whats-new-fallback';
+/** I967: the newest release whose notes this browser opened (or had, before there was a line to open) and when: { version, at }. */
+export const READ_KEY = 'groddle-whats-new-read';
 
 const VERSION = /^v(\d+)\.(\d+)\.(\d+)$/;
 
@@ -206,29 +212,46 @@ export function validateWhatsNew(data, { all = false } = {}) {
   return out;
 }
 
-function readSeen(storage) {
+/**
+ * PURE: { since, read }: the release and time the player is caught up to when there is something newer
+ * (null when there is not), and what to store as READ_KEY now. The first load with this code starts from
+ * the last visit (`seen`); a first visit ever has nothing to catch up on. While nothing is newer the time
+ * follows each visit, so "New since Saturday" is the last visit that had nothing left to read.
+ */
+export function unreadSince(data, read, seen, now = Date.now()) {
+  const newest = releasesOf(data)[0]?.version || '';
+  const known = (v) => (v && typeof v === 'object' && VERSION.test(String(v.version || '')) ? { version: v.version, at: Number(v.at) || 0 } : null);
+  const base = known(read) || known(seen);
+  if (!newest) return { since: null, read: base };
+  if (base && compareVersions(newest, base.version) > 0) return { since: base, read: base };
+  return { since: null, read: { version: base?.version || newest, at: now } };
+}
+
+function readStored(storage, key) {
   try {
-    const v = JSON.parse(storage?.getItem(SEEN_KEY) || 'null');
+    const v = JSON.parse(storage?.getItem(key) || 'null');
     return v && typeof v === 'object' ? v : null;
   } catch {
     return null;
   }
 }
+const readSeen = (storage) => readStored(storage, SEEN_KEY);
 
-function writeSeen(storage, value) {
+function writeStored(storage, key, value) {
   try {
-    storage?.setItem(SEEN_KEY, JSON.stringify(value));
+    storage?.setItem(key, JSON.stringify(value));
   } catch {
     /* private window or storage off: the next load is a first visit again, which shows the newest release */
   }
 }
+const writeSeen = (storage, value) => writeStored(storage, SEEN_KEY, value);
 
 /** This load's card timing, per document: when the lines went up, when the card went, the fetch. */
 const boots = new WeakMap();
 function bootOf(doc) {
   let b = boots.get(doc);
   if (!b) {
-    b = { shownAt: null, endedAt: null, held: false, version: '', loaded: null, offered: false };
+    b = { shownAt: null, endedAt: null, held: false, version: '', loaded: null, offered: false, since: null, newest: '', storage: null };
     boots.set(doc, b);
   }
   return b;
@@ -270,34 +293,31 @@ export function whatsNewLinkHtml(version) {
 }
 
 /** The start card ("Welcome to a scrap of Ur", #overlay) when it is up or coming in, else null. */
-function startCardOf(doc) {
+export function startCardOf(doc) {
   const overlay = doc?.getElementById?.('overlay');
   if (!overlay || overlay.hidden || overlay.classList?.contains?.('hidden')) return null;
   return overlay.querySelector?.('.start-main') || null;
 }
 
-/** Puts the link on the start card, under its actions. Returns the line. */
-function mountStartCardLink(doc, main, version) {
-  main.querySelector?.('.start-news')?.remove?.();
-  const line = doc.createElement('p');
-  line.setAttribute('class', 'start-news');
-  const link = doc.createElement('button');
-  link.setAttribute('type', 'button');
-  link.setAttribute('class', 'whats-new-link');
-  link.setAttribute('data-whats-new-version', version);
-  link.textContent = WHATS_NEW_TEXT.link(version);
-  line.append(link);
-  const actions = main.querySelector?.('.start-actions');
-  if (actions && typeof main.insertBefore === 'function') main.insertBefore(line, actions.nextSibling || null);
-  else main.append(line);
-  return line;
+/** I967: what this load found unread, once its notes are in: { version, at } to catch up from, or null. Never throws. */
+export async function whatsNewSince(doc = globalThis.document) {
+  const b = bootOf(doc);
+  await b.loaded;
+  return b.since;
+}
+
+/** I967: the player opened the notes: the next load starts from here. This one keeps what it found, so the window reads the same when it is opened again. */
+export function markWhatsNewRead(doc = globalThis.document, now = Date.now()) {
+  const b = bootOf(doc);
+  if (b.newest) writeStored(b.storage, READ_KEY, { version: b.newest, at: now });
 }
 
 /**
  * game.js, as the loading card goes: once this load's notes are in, shows the fallback link when
  * fallbackVersion says so (and remembers the version, so it shows once). `log(text, html)` writes the
  * Activity line, `notice(text)` raises the short notice; both are used only when the start card is
- * not up. Resolves to where it went ('start', 'activity') or ''. Never throws.
+ * not up: its own line says it there (js/ui/whats-new-line.js). Resolves to 'start', 'activity' or ''.
+ * Never throws.
  */
 export async function offerWhatsNewFallback(doc = globalThis.document, {
   storage = storageOf(globalThis),
@@ -318,10 +338,8 @@ export async function offerWhatsNewFallback(doc = globalThis.document, {
     } catch {
       /* storage off: the next load is no first look anyway (the seen version is stored, or nothing is) */
     }
-    const main = startCardOf(doc);
     let where = '';
-    if (main) {
-      mountStartCardLink(doc, main, version);
+    if (startCardOf(doc)) {
       where = 'start';
     } else if (typeof log === 'function') {
       log(WHATS_NEW_TEXT.link(version), whatsNewLinkHtml(version));
@@ -420,6 +438,12 @@ async function loadWhatsNew(doc, {
     const shown = whatsNewFor(data, seen, t);
     const b = bootOf(doc);
     b.version = firstLookVersion(data, seen);
+    const unread = unreadSince(data, readStored(storage, READ_KEY), seen, t);
+    // QA: &newsince=v0.125.0 reads as a last visit at that release (nothing is stored for it).
+    const asked = /[?&]newsince=(v\d+\.\d+\.\d+)\b/.exec(String(doc.location?.search || ''))?.[1];
+    const askedAt = asked && Date.parse(`${releasesOf(data).find((r) => r.version === asked)?.date}T12:00:00`);
+    Object.assign(b, { since: asked ? { version: asked, at: askedAt || 0 } : unread.since, newest: releasesOf(data)[0]?.version || '', storage });
+    if (unread.read) writeStored(storage, READ_KEY, unread.read);
     // The lines are readable from now only when the card is still up (a fast load may have gone already).
     const up = cardShowing(doc);
     const section = shown ? mountWhatsNew(doc, shown) : null;

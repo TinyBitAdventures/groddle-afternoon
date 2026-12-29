@@ -56,7 +56,7 @@ export const GENERATED_PREFIXES = ['public/encyclopedia/', 'public/assets/', 'pu
 /** File names too common to say which test a change concerns. */
 export const STOP_KEYS = new Set(['game', 'index', 'style', 'main', 'data', 'util', 'utils', 'build', 'config', 'app', 'common', 'shared', 'test', 'tests', 'readme', 'package', 'types', 'constants', 'helpers', 'history', 'content', 'render', 'check', 'build-data', 'manifest', 'schema',
   // written by builders on most releases: a new key or line, not a change a browser test follows
-  'data-versions', 'module-keys', 'whats-new', 'whats-new-all', 'live']);
+  'data-versions', 'module-keys', 'whats-new', 'whats-new-all', 'changes', 'highlights', 'live']);
 /** The browser machinery itself: every browser test runs it, and the smoke set covers a change to it. */
 export const INFRA = new Set(['tools/qa/browser.mjs', 'tools/qa/browser-lock.mjs', 'tools/qa/browser-turn.mjs', 'tools/qa/browser-tests.mjs', 'tools/qa/playwright-env.mjs', 'tools/qa/serve.mjs', 'tools/serve-static.mjs', 'tools/qa/setup-webkit.sh']);
 const SOURCE_EXT = new Set(['.js', '.mjs', '.cjs', '.css', '.html', '.json']);

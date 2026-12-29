@@ -8322,13 +8322,13 @@
      "symbol": "withBackfill"
     }
    ],
-   "why": "Glitch told players nothing about an update beyond its Reload is Coming debuff before a deploy. Ours: play/whats-new.json lists each release's few player-facing lines (written at release from the Emoji-Log draft), and the loading card shows the top three on every load: the newest release's on a first visit or the same version again (Austin 2026-11-27: always show the latest), and after an update rolled up across every release since a visit within a week, else the newest release only. Nothing waits for it, so a fast load can hide it. Also ours: the What's new window (the mockup's centred card), opened only from the Menu's What's new row (World, after Encyclopedia) or the loading card's See all notes (queued until the game is ready), never by itself; it shows the newest release's highlights and an All versions list of every release since v0.1.0, each opening to its highlights, read from play/whats-new-all.json (backfilled from the published release notes by tools/release/whats-new.mjs --backfill, then edited by hand). #1102: the Menu shows the release this page runs at its top (\"Groddle Afternoon v0.100\"), read from the same file, in both interfaces.",
+   "why": "Glitch told players nothing about an update beyond its Reload is Coming debuff before a deploy. Ours: play/whats-new.json lists each release's few player-facing lines (written at release from the Emoji-Log draft), and the loading card shows the top three on every load: the newest release's on a first visit or the same version again (Austin 2026-11-27: always show the latest), and after an update rolled up across every release since a visit within a week, else the newest release only. Nothing waits for it, so a fast load can hide it. Also ours: the What's new window (the mockup's centred card), opened only from the Menu's What's new row (World, after Encyclopedia) or the loading card's See all notes (queued until the game is ready), never by itself; it shows what is new by highlight, by day and by version (whats-new-by-day), its Versions tab the list of every release since v0.1.0, each opening to its highlights, read from play/whats-new-all.json (backfilled from the published release notes by tools/release/whats-new.mjs --backfill, then edited by hand). #1102: the Menu shows the release this page runs at its top (\"Groddle Afternoon v0.100\"), read from the same file, in both interfaces.",
    "ruling": "Austin 2026-11-27 (#745): option 3, the notes on the loading card, not a centred card or a corner notice; then the centred card as a window too, never opened automatically, a Menu link, See all notes kept in the game as a list of versions, and every earlier version's highlights backfilled; then the loading card's lines on every load, always the latest",
    "rows": []
   },
   {
    "id": "whats-new-fast-boot-link",
-   "title": "What's new after a fast boot: a quiet \"What's new in vX.Y\" link once per version, on the start card or in Activity, when the loading card's lines were up under 3 seconds",
+   "title": "What's new after a fast boot: a quiet \"What's new in vX.Y\" link once per version, in Activity, when the loading card's lines were up under 3 seconds",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -8349,8 +8349,35 @@
      "symbol": "WHATS_NEW_SELECTOR"
     }
    ],
-   "why": "Glitch had no What's new at all (see whats-new-loading-card). A trace of #745 found the loading card's lines readable for only 3 to 4.5 s, and nothing waits for them. Ours: the card times how long its lines were on a showing card; on a first look at a new release (this browser had loaded an older one) with the lines up under 3 s and See all notes not pressed, a quiet \"What's new in vX.Y\" link shows once for that version (localStorage groddle-whats-new-fallback, per browser as the card's seen version is): under the start card's actions when the start card is up, else one Activity line with the link and a short notice that fades. The link opens the What's new window at that version, over the start card. The card's lines, See all notes and the Menu row are kept.",
+   "why": "Glitch had no What's new at all (see whats-new-loading-card). A trace of #745 found the loading card's lines readable for only 3 to 4.5 s, and nothing waits for them. Ours: the card times how long its lines were on a showing card; on a first look at a new release (this browser had loaded an older one) with the lines up under 3 s and See all notes not pressed, a quiet \"What's new in vX.Y\" link shows once for that version (localStorage groddle-whats-new-fallback, per browser as the card's seen version is): one Activity line with the link and a short notice that fades; when the start card is up its own New since line (whats-new-by-day) says it instead. The link opens the What's new window at that version, over the start card. The card's lines, See all notes and the Menu row are kept.",
    "ruling": "Austin 2026-11-28 (#745): \"if the loading screen boots faster than 3 seconds we should fall back to show the What's new link somewhere\"",
+   "rows": []
+  },
+  {
+   "id": "whats-new-by-day",
+   "title": "What's new by day: a New since line on the welcome card, and the window's Highlights, Every day and Versions tabs with every change since the start",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/whats-new-line.js",
+     "symbol": "mountStartNews"
+    },
+    {
+     "file": "public/js/ui/whats-new-window.js",
+     "symbol": "createWhatsNewWindow"
+    },
+    {
+     "file": "public/js/whats-new-days.js",
+     "symbol": "pickHighlights"
+    },
+    {
+     "file": "tools/release/whats-new.mjs",
+     "symbol": "withChanges"
+    }
+   ],
+   "why": "Glitch had nothing like it. Players said they could not keep up with the changes. Ours: the welcome card has one quiet line naming the two biggest things since this browser last read What's new (a picture, or the release's own text line when nothing has a picture), gone once it is read and never shown to a new player; and the window lists every change a player would notice, by day on a calendar shaded by how much changed or by version, with a search and an area filter. The lists are play/changes.json and play/highlights.json, written at release from research's draft (or drafted from the Emoji-Log subjects). It never opens by itself and links nowhere outside the game.",
+   "ruling": "Austin 2026-12-29: \"I think this direction. Let's go ahead and build it\", after four rounds of mockups (the welcome card line instead of a popup, the text fallback, the Versions tab)",
    "rows": []
   },
   {

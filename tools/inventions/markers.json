@@ -3723,11 +3723,14 @@
     "glitch-had-none: * A new idea, not Glitch's: Glitch had no touch controls, and its can watered one plot at": "touch-water-all",
     "ours: * WITH A MOUSE (#1890, ours): the same strip and name were all a computer": "water-all-button"
   },
+  "public/js/ui/whats-new-line.js": {
+    "glitch-had-none: in?\" and, of this line, \"Oh I like this\"). Ours: Glitch had no such": "whats-new-by-day",
+    "ours: sign in?\" and, of this line, \"Oh I like this\"). Ours: Glitch had no such": "whats-new-by-day"
+  },
   "public/js/ui/whats-new-window.js": {
-    "glitch-had-none: to automatically open that for folks\"). Ours: Glitch had nothing like": "whats-new-loading-card",
+    "glitch-had-none: all of the improvements and changes\"). Ours: Glitch had nothing like": "whats-new-by-day",
     "ours: buttons into the groups), so it stays first. Ours: Glitch showed no": "whats-new-loading-card",
-    "ours: start card too (js/window-stack.js isTopWindow). Ours.": "whats-new-fast-boot-link",
-    "ours: want to automatically open that for folks\"). Ours: Glitch had nothing like": "whats-new-loading-card"
+    "ours: up with all of the improvements and changes\"). Ours: Glitch had nothing like": "whats-new-by-day"
   },
   "public/js/upgrade-badge-locks.js": {
     "glitch-had-none: * in the game said so. Glitch never listed a card's badge gates anywhere; the lines": "upgrade-card-badge-locks",
@@ -3794,6 +3797,10 @@
   "public/js/weather.js": {
     "glitch-had-none: * Glitch had no weather: GSJS has no weather, rain or snow": "weather-796",
     "ours: * WEATHER (#796, ours; solo preview only): rain, fog, snow, Firebog": "weather-796"
+  },
+  "public/js/whats-new-days.js": {
+    "glitch-had-none: * changes\"). Ours: Glitch had nothing like it. The pure half of the What's new": "whats-new-by-day",
+    "ours: * changes\"). Ours: Glitch had nothing like it. The pure half of": "whats-new-by-day"
   },
   "public/js/whats-new.js": {
     "glitch-had-none: the progress bar, while the game loads. Ours: Glitch had nothing": "whats-new-loading-card",
@@ -3882,6 +3889,7 @@
     "ours: G1246 (ours, Austin 2026-11-24): a sorted bag's badge, its": "ours-bag-sort-badge",
     "ours: I414 (ours): a Group Hall's guestbook": "hall-guestbook",
     "ours: I447 (ours): the price window's \"Sell it | Give it away\"": "hall-guestbook",
+    "ours: I967 (Austin 2026-12-29, ours; js/ui/whats-new-line.js): one line on the start": "whats-new-by-day",
     "ours: Place doors (ours, Austin 2026-12-13): each of your own places'": "place-doors",
     "ours: SNAP CARDS (js/snap-links.js, ours): a Snap of this site linked in a chat line,": "chat-snap-cards",
     "ours: may hold a second line (Glitch's tip, then ours under it).": "party-try-again-hint",

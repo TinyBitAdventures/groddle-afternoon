@@ -28,6 +28,16 @@
  *                                                       a tag has no entry or the newest is behind the tag
  *                                                       (tests/whats-new.test.js runs it)
  *
+ * I967 (Austin 2026-12-29): two more files feed the window's tabs and the website's What's New page.
+ * --release adds the release to both from whats-new-next.json:
+ *   play/changes.json     every change a player would notice, a short line each: the draft's
+ *                         changes: [{ "a": part of the game, "k": "new"|"better"|"fixed", "t": words }]
+ *                         (js/whats-new-days.js AREAS), else drafted from the commit subjects, to trim.
+ *   play/highlights.json  the lines with a picture: a line's own "pic": { id, size, area, name, short,
+ *                         text, find, more, file, clip, alt }, its picture (1080 x 720 webp) already in
+ *                         public/play/whats-new/. A line without one shows as text.
+ * --check holds both to validateChanges and validateHighlights, and to having the newest release.
+ *
  * Each write also puts the newest release's lines into both play pages (pageWithNews), so the loading
  * card shows them the moment it is drawn.
  *
@@ -39,11 +49,14 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildOnlinePage } from '../play-online/build.mjs';
+import {
+  CHANGES_FORMAT, CHANGES_PATH, HIGHLIGHTS_FORMAT, HIGHLIGHTS_PATH, MAX_CHANGE, PICTURES_PATH, formatChanges, validateChanges, validateHighlights,
+} from '../../public/js/whats-new-days.js?v=85439e51';
 import { GAME_DIR } from '../repos.mjs';
-import { forNotes, git, lastTag, nextVersion, noteText, since } from './notes.mjs';
+import { forNotes, git, heldBack, lastTag, nextVersion, noteText, since } from './notes.mjs';
 import {
   KEEP_RELEASES, MAX_LINE, MAX_LINES, WHATS_NEW_ALL_PATH, WHATS_NEW_FORMAT, WHATS_NEW_PATH, WHATS_NEW_REQUEST_EVENT, WHATS_NEW_TEXT, compareVersions, validateWhatsNew, whatsNewFor,
-} from '../../public/js/whats-new.js?v=170a8712';
+} from '../../public/js/whats-new.js?v=62fff1c8';
 
 export const FILE = join(GAME_DIR, 'public', WHATS_NEW_PATH);
 export const ALL_FILE = join(GAME_DIR, 'public', WHATS_NEW_ALL_PATH);
@@ -58,6 +71,16 @@ export function handWritten(version, file = NEXT_FILE) {
   const draft = JSON.parse(readFileSync(file, 'utf8'));
   const lines = draft.version === version ? (draft.lines || []).map((l) => String(l?.text || '').trim()).filter(Boolean) : [];
   return lines.length ? lines : null;
+}
+
+export const CHANGES_FILE = join(GAME_DIR, 'public', CHANGES_PATH);
+export const HIGHLIGHTS_FILE = join(GAME_DIR, 'public', HIGHLIGHTS_PATH);
+
+/** The whole draft for `version`, or null when it is for another release. */
+export function nextDraft(version, file = NEXT_FILE) {
+  if (!existsSync(file)) return null;
+  const draft = JSON.parse(readFileSync(file, 'utf8'));
+  return draft.version === version ? draft : null;
 }
 
 const ABOUT = 'What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.';
@@ -233,6 +256,76 @@ export function withBackfill(data, tags, notesOf, { force = false } = {}) {
   return { data: next, added };
 }
 
+/** Which part of the game a commit's words are about, by the words themselves; a draft to look over. */
+const AREA_WORDS = [
+  ['site', /\b(website|the site|Encyclopedia|Community Creations|Clothing maker|Map maker|community boards?)\b/i],
+  ['looks', /\b(clothes|clothing|wardrobe|hats?|hair|glasses|Character builder|avatar)\b/i],
+  ['homes', /\b(homes?|houses?|gardens?|decorate|furniture|cabinets?|towers?|yards?|treehouses?|apartments?|quarters?|halls?|doors?|walls?|floors?)\b/i],
+  ['quests', /\b(quests?|skills?|badges?|feats?|races?|imagination|upgrades?|cards?|learning)\b/i],
+  ['people', /\b(chat|buddies|buddy|mail|IMs?|party|parties|friends?|group|presents?|gifts?)\b/i],
+  ['nature', /\b(piggy|piggies|chickens?|butterfl(?:y|ies)|animals?|rooks?|trees?|plants?|frogs?|foxes)\b/i],
+  ['items', /\b(items?|pack|bags?|make|recipes?|vendors?|sell|buy|tools?|machines?|food|auctions?|currants)\b/i],
+  ['screen', /\b(settings|menus?|windows?|phones?|tablets?|touch|keys?|screen|sound|music|loads?|loading|faster|smoother)\b/i],
+];
+export const areaOf = (text) => AREA_WORDS.find(([, re]) => re.test(text))?.[0] || 'world';
+const KIND_OF = { NEW: 'new', IMPROVE: 'better', FIX: 'fixed' };
+
+/** PURE: a release's changes drafted from its commits, for a release whose draft lists none. */
+export function draftChanges(commits) {
+  const out = [];
+  for (const c of commits) {
+    const kind = heldBack(c.subject) ? '' : KIND_OF[/^\S+ (NEW|IMPROVE|FIX): /u.exec(c.subject)?.[1]];
+    let text = noteText(c.subject).replace(/\s*\((?:[^()]*(?:#|\b[WI])\d+[^()]*)\)/g, '').replace(/\s*#\d+\b/g, '').replace(/\s*[–—]\s*/g, ', ').trim();
+    if (!kind || !text) continue;
+    if (text.length >= MAX_CHANGE) text = text.slice(0, text.lastIndexOf(' ', MAX_CHANGE - 2)).replace(/[,;:\s]+$/, '');
+    if (!/[.!?)]$/.test(text)) text += '.';
+    if (!out.some((x) => x[2] === text)) out.push([areaOf(text), kind, text]);
+  }
+  return out;
+}
+
+/** PURE: the changes the draft lists, as the file keeps them (null when it lists none). */
+export function writtenChanges(draft) {
+  const rows = (draft?.changes || []).map((c) => [c?.a, c?.k, String(c?.t || '').trim()]).filter((c) => c[2]);
+  return rows.length ? rows : null;
+}
+
+/** PURE: the draft's lines that have a picture, as highlights.json keeps them. `index` counts only the lines that ship. */
+export function writtenHighlights(draft) {
+  const lines = (draft?.lines || []).filter((l) => String(l?.text || '').trim()).slice(0, MAX_LINES);
+  return lines.flatMap((l, index) => [l.pic].flat().filter(Boolean).map(({ id, size = 1, ...rest }) => ({ id, version: draft.version, covers: [index], size, ...rest })));
+}
+
+const byVersion = (a, b) => compareVersions(b.version, a.version);
+/** PURE: the changes file with `version`'s list put in (replacing one it had). */
+export function withChanges(data, { version, date, changes }) {
+  return { format: CHANGES_FORMAT, about: data?.about || '', releases: [{ version, date, changes }, ...(data?.releases || []).filter((r) => r.version !== version)].sort(byVersion) };
+}
+/** PURE: the highlights file with `version`'s pictures put in. */
+export function withHighlights(data, version, highlights) {
+  return { format: HIGHLIGHTS_FORMAT, about: data?.about || '', highlights: [...highlights, ...(data?.highlights || []).filter((h) => h.version !== version)].sort(byVersion) };
+}
+
+/** The problems with the two lists ([] when fine), against the whole history. */
+export function checkLists(all, { changes = readJson(CHANGES_FILE), highlights = readJson(HIGHLIGHTS_FILE), hasFile = (f) => existsSync(join(GAME_DIR, 'public', PICTURES_PATH, f)) } = {}) {
+  const out = [...validateChanges(changes).map((p) => `${CHANGES_PATH}: ${p}`), ...validateHighlights(highlights, all, hasFile).map((p) => `${HIGHLIGHTS_PATH}: ${p}`)];
+  const newest = all?.releases?.[0]?.version;
+  if (newest && changes?.releases?.[0]?.version !== newest) out.push(`${CHANGES_PATH}: no changes for ${newest}: run node tools/release/whats-new.mjs --changes=${newest}`);
+  return out;
+}
+const readJson = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
+
+/** Writes `version` into both lists from the draft (or its commits). Returns { rows, drafted, pictures }. */
+export function writeLists({ version, date, commits = [] }) {
+  const draft = nextDraft(version);
+  const written = writtenChanges(draft);
+  const rows = written || draftChanges(commits);
+  if (rows.length) writeFileSync(CHANGES_FILE, formatChanges(withChanges(readJson(CHANGES_FILE), { version, date, changes: rows })));
+  const pictures = writtenHighlights(draft);
+  if (pictures.length) writeFileSync(HIGHLIGHTS_FILE, formatFile(withHighlights(readJson(HIGHLIGHTS_FILE), version, pictures)));
+  return { rows: rows.length, drafted: !written, pictures: pictures.length };
+}
+
 function parse(file, rel) {
   if (!existsSync(file)) return { problem: `${rel} is missing` };
   try {
@@ -257,6 +350,7 @@ export function checkFile(file = FILE, dir = GAME_DIR, allFile = ALL_FILE) {
     out.push(`${WHATS_NEW_PATH} is not the newest ${KEEP_RELEASES} releases of ${WHATS_NEW_ALL_PATH}: run node tools/release/whats-new.mjs --sync`);
   }
   if (file === FILE) {
+    out.push(...checkLists(whole.data));
     const page = readFileSync(PLAY_PAGE, 'utf8');
     if (page !== pageWithNews(page, recent.data)) out.push('play/index.html does not carry the newest lines: run node tools/release/whats-new.mjs --sync');
   }
@@ -310,6 +404,20 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(0);
   }
   const tag = lastTag(GAME_DIR, 'HEAD');
+  // --changes=vX.Y.Z: only the two lists, for a release that is in whats-new-all.json already.
+  const listsFor = opt('changes');
+  if (listsFor) {
+    const releases = readFile().releases;
+    const i = releases.findIndex((r) => r.version === listsFor);
+    if (i < 0) {
+      console.error(`whats-new: ${listsFor} is not in ${WHATS_NEW_ALL_PATH}`);
+      process.exit(2);
+    }
+    const end = tagsAt().includes(listsFor) ? listsFor : 'HEAD';
+    const r = writeLists({ version: listsFor, date: releases[i].date, commits: since(GAME_DIR, tagsAt().find((t) => compareVersions(t, listsFor) < 0) || '', end) });
+    console.log(`whats-new: ${listsFor}: ${r.rows} changes${r.drafted ? ' drafted from its commits, to trim' : ''}, ${r.pictures} pictures`);
+    process.exit(0);
+  }
   const commits = since(GAME_DIR, tag, 'HEAD');
   const lines = draftLines(commits);
   const version = opt('release') || nextVersion(tag, commits);
@@ -334,6 +442,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   writeFiles(next);
   console.log(`whats-new: wrote ${version} (${date}) to ${WHATS_NEW_ALL_PATH} and ${WHATS_NEW_PATH}:`);
   for (const l of next.releases.find((r) => r.version === version).lines) console.log(`  - ${l}`);
+  const lists = writeLists({ version, date, commits });
+  console.log(`whats-new: ${lists.rows} changes in ${CHANGES_PATH}${lists.drafted ? ' DRAFTED from the commits: put them in plain words' : ''}, ${lists.pictures} pictures in ${HIGHLIGHTS_PATH}`);
   if (written) console.log(`Lines from ${NEXT_FILE}. Next: --check and node tools/data-versions/build.mjs.`);
   else console.log(`Trim these in ${WHATS_NEW_ALL_PATH} to the ${MAX_LINES} players will notice most (short, plain words, at most ${MAX_LINE} characters), then --sync, --check and node tools/data-versions/build.mjs.`);
   const problems = checkFile();

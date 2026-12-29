@@ -1,0 +1,261 @@
+{
+  "format": "groddle-highlights/1",
+  "about": "The highlights that have a picture (play/whats-new/), newest first. covers: the lines of that release in whats-new-all.json it speaks for. size 3 is the biggest news. Written by tools/release/whats-new.mjs --release.",
+  "highlights": [
+    {
+      "id": "alakol-estates",
+      "version": "v0.129.0",
+      "covers": [
+        0
+      ],
+      "size": 3,
+      "area": "homes",
+      "name": "Alakol Estates is open",
+      "short": "Alakol Estates",
+      "text": "Eleven big glass houses to buy and furnish yourself. A medium one costs 120,000 currants and a large one 200,000.",
+      "find": "Take the Alakol Estates sign on Torpan Cleft, in Alakol.",
+      "more": [
+        "How to get a home",
+        "/encyclopedia/how/get-a-home/"
+      ],
+      "file": "alakol.webp",
+      "alt": "A Glitchen outside a big white and stone house at Alakol Estates"
+    },
+    {
+      "id": "favorite-streets",
+      "version": "v0.129.0",
+      "covers": [
+        2
+      ],
+      "size": 2,
+      "area": "world",
+      "name": "Heart your favorite streets",
+      "short": "hearts for your favorite streets",
+      "text": "Mark up to ten streets with a heart and spot them on the Map at a glance.",
+      "find": "Open the Map, click a street and pick Favorite Street.",
+      "more": [
+        "Guide: the Map",
+        "/guide/the-map/"
+      ],
+      "file": "hearts.webp",
+      "alt": "The Map with red hearts on four streets"
+    },
+    {
+      "id": "keep-this",
+      "version": "v0.129.0",
+      "covers": [
+        3
+      ],
+      "size": 2,
+      "area": "items",
+      "name": "Keep this",
+      "short": "Keep this for your things",
+      "text": "Stop something being sold, donated, traded, given or dropped by mistake. You can still eat it or use it.",
+      "find": "Click the item in your pack and switch on Keep this. It works on whole bags too.",
+      "more": [
+        "Guide: things in your pack",
+        "/guide/menus-and-items/#things-in-your-pack"
+      ],
+      "file": "keep.webp",
+      "alt": "An item menu with Keep this switched on"
+    },
+    {
+      "id": "make-from-boxes",
+      "version": "v0.129.0",
+      "covers": [
+        1
+      ],
+      "size": 2,
+      "area": "homes",
+      "name": "Make uses your display boxes",
+      "short": "Make from your display boxes",
+      "text": "Ingredients in your display boxes now count, so there's no packing them first. Boxes with a price on them are left alone.",
+      "find": "Stand in your home and open Make.",
+      "more": [
+        "Guide: making things",
+        "/guide/making-things/"
+      ],
+      "file": "make.webp",
+      "alt": "The Make window counting cheeses in the display boxes on the wall"
+    },
+    {
+      "id": "treehouse-store",
+      "version": "v0.129.0",
+      "covers": [
+        1
+      ],
+      "size": 1,
+      "area": "homes",
+      "name": "Storage under the Treehouse deck",
+      "short": "treehouse storage",
+      "text": "A ladder leads down to a shelf where only you can keep things.",
+      "find": "In your treehouse, click the hatch in the deck.",
+      "file": "store.webp",
+      "clip": "store.mp4",
+      "alt": "A Glitchen under a treehouse deck, beside a ladder up through a hatch"
+    },
+    {
+      "id": "key-ring",
+      "version": "v0.128.0",
+      "covers": [
+        0
+      ],
+      "size": 3,
+      "area": "items",
+      "name": "A Key Ring for all your keys",
+      "short": "a Key Ring for all your keys",
+      "text": "Door keys, house keys, papers and tickets now hang on one ring, so they stop filling your pack.",
+      "find": "Press Shift+K, or click the ring beside your pack.",
+      "more": [
+        "See how it works",
+        "/guide/key-ring/"
+      ],
+      "file": "keyring.webp",
+      "alt": "The Key Ring window with twelve door keys hanging on two rails"
+    },
+    {
+      "id": "presents",
+      "version": "v0.125.0",
+      "covers": [
+        2
+      ],
+      "size": 2,
+      "area": "people",
+      "name": "Leave a present for a stranger",
+      "short": "presents to leave for strangers",
+      "text": "Drop a wrapped gift on any street. Whoever finds it first keeps it, still wrapped. If nobody does in a week, it comes back to you.",
+      "find": "Wrap a Gift Box, then choose Drop in its menu.",
+      "file": "present.webp",
+      "alt": "A wrapped present on a street between three piggies"
+    },
+    {
+      "id": "model-homes",
+      "version": "v0.125.0",
+      "covers": [
+        1
+      ],
+      "size": 2,
+      "area": "homes",
+      "name": "Walk through 21 model homes",
+      "short": "21 model homes",
+      "text": "Furnished cottages, caves and glass houses, open to everyone. Good for borrowing ideas.",
+      "find": "Follow the sign on Gregarious Grange, in Groddle Meadow.",
+      "file": "model.webp",
+      "alt": "A furnished model home with a red wall and a folding screen"
+    },
+    {
+      "id": "rook-waves",
+      "version": "v0.124.0",
+      "covers": [
+        0
+      ],
+      "size": 3,
+      "area": "nature",
+      "name": "The Rook fights harder",
+      "short": "a tougher Rook",
+      "text": "It attacks in three waves now, and a street can lose. Help up friends who get knocked down, and hug animals to keep it stunned.",
+      "find": "It comes once a day. Join in on whichever street it lands on.",
+      "more": [
+        "How to fight the Rook",
+        "/encyclopedia/how/rook-attacks/"
+      ],
+      "file": "rook.webp",
+      "alt": "The Rook over a dark street, with a prompt to hug a piggy"
+    },
+    {
+      "id": "buy-it-back",
+      "version": "v0.124.0",
+      "covers": [
+        3
+      ],
+      "size": 2,
+      "area": "items",
+      "name": "Buy back what you just sold",
+      "short": "buying back what you sold",
+      "text": "Sold the wrong thing? Buy it back for exactly what you were paid, until you close the shop.",
+      "find": "It's at the top of the vendor's Sell tab.",
+      "more": [
+        "Guide: selling",
+        "/guide/vendors/#sell"
+      ],
+      "file": "buyback.webp",
+      "alt": "A vendor's Sell tab with a Buy back button at the top"
+    },
+    {
+      "id": "tablet-controls",
+      "version": "v0.123.0",
+      "covers": [
+        1
+      ],
+      "size": 2,
+      "area": "screen",
+      "name": "Play on a tablet",
+      "short": "tablet controls",
+      "text": "Tablets get an on-screen stick, with Act and Jump under your other thumb.",
+      "find": "On-screen controls, in Settings, turns them on or off.",
+      "more": [
+        "Guide: tablets",
+        "/guide/phones-and-tablets/#tablets"
+      ],
+      "file": "tablet.webp",
+      "alt": "The game on a tablet, with a stick on the left and Act and Jump on the right"
+    },
+    {
+      "id": "glasses",
+      "version": "v0.123.0",
+      "covers": [
+        0
+      ],
+      "size": 1,
+      "area": "looks",
+      "name": "Glasses, bought or homemade",
+      "short": "glasses to make yourself",
+      "text": "Pick a pair in the wardrobe, or design your own and share them.",
+      "find": "Open the Character builder and click Glasses.",
+      "more": [
+        "Clothing maker",
+        "/clothing-maker/"
+      ],
+      "file": "glasses.webp",
+      "alt": "The Character builder open on its Glasses tab"
+    },
+    {
+      "id": "community-creations",
+      "version": "v0.120.0",
+      "covers": [
+        0
+      ],
+      "size": 3,
+      "area": "site",
+      "name": "Play maps made by players",
+      "short": "maps made by players",
+      "text": "Whole new places with their own animals, quests and badges, and clothes to try on. Vote for the ones you like.",
+      "find": "Open Community Creations from the Multiplayer menu on this site.",
+      "more": [
+        "Community Creations",
+        "/creations/"
+      ],
+      "file": "creations.webp",
+      "alt": "A savanna street from a community map, with elephants and a giraffe"
+    },
+    {
+      "id": "move-house",
+      "version": "v0.120.0",
+      "covers": [
+        2
+      ],
+      "size": 3,
+      "area": "homes",
+      "name": "Move house without packing",
+      "short": "moving house without packing",
+      "text": "Swap your lot, apartment or treehouse for a free one of the same kind. Everything inside stays right where you put it.",
+      "find": "Click a home for sale and choose Move here.",
+      "more": [
+        "How to get a home",
+        "/encyclopedia/how/get-a-home/"
+      ],
+      "file": "move.webp",
+      "alt": "Apartment doors for sale, one with Move here in its menu"
+    }
+  ]
+}

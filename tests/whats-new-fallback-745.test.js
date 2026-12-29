@@ -16,8 +16,8 @@ import { join } from 'node:path';
 import {
   FALLBACK_KEY, FALLBACK_MIN_MS, SEEN_KEY, WHATS_NEW_ALL_PATH, WHATS_NEW_PATH, WHATS_NEW_TEXT, fallbackVersion, firstLookVersion, noteWhatsNewBootEnd,
   offerWhatsNewFallback, startWhatsNew, whatsNewLinkHtml, whatsNewShownMs,
-} from '../public/js/whats-new.js?v=170a8712';
-import { installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=12fc145e';
+} from '../public/js/whats-new.js?v=62fff1c8';
+import { installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=b493cc22';
 import { isTopWindow } from '../public/js/window-stack.js?v=27f4d8ca';
 import { FakeEl, page } from './social-fake-dom.js';
 
@@ -112,25 +112,18 @@ async function load({ seen = { version: 'v0.79.0', at: NOW - DAY }, linesAt = 10
 }
 
 describe('#745: the What\'s new link after a fast boot (Austin 2026-11-28)', () => {
-  it('the reproduction: a fast boot after an update shows the link on the start card, once for that version', async () => {
+  it('with the start card up, its own "New since" line says it (I967): no second link there, once for that version', async () => {
     const first = await load({ linesAt: 1000, endAt: 2500 });
     assert.equal(whatsNewShownMs(first.doc), 1500, 'the lines were up 1.5 s');
     assert.equal(first.where, 'start');
-    const line = first.main.querySelector('.start-news');
-    assert.ok(line, 'a line on the start card');
-    assert.equal(first.main.children.indexOf(line), 1, 'under the actions');
-    const link = line.querySelector('.whats-new-link');
-    assert.equal(link.textContent, "What's new in v0.80");
-    assert.equal(link.getAttribute('data-whats-new-version'), 'v0.80.0');
-    assert.equal(link.getAttribute('type'), 'button');
+    assert.equal(first.main.querySelector('.whats-new-link'), null);
     assert.deepEqual(first.logs, [], 'no Activity line when the start card has it');
     assert.deepEqual(first.notices, []);
     assert.deepEqual(JSON.parse(first.storage.getItem(FALLBACK_KEY)), { version: 'v0.80.0' });
     assert.equal(first.doc.documentElement.dataset.whatsNewFallback, 'start:v0.80.0');
-    // The next load of the same version: no first look, no link.
+    // The next load of the same version: no first look.
     const second = await load({ storage: first.storage, linesAt: 1000, endAt: 1500 });
     assert.equal(second.where, '');
-    assert.equal(second.main.querySelector('.start-news'), null);
   });
 
   it('with no start card (a started game) it is one Activity line with the link and a short notice', async () => {
@@ -146,7 +139,6 @@ describe('#745: the What\'s new link after a fast boot (Austin 2026-11-28)', () 
   it('a slow boot (the lines up 3 s or more) shows nothing', async () => {
     const r = await load({ linesAt: 1000, endAt: 1000 + FALLBACK_MIN_MS });
     assert.equal(r.where, '');
-    assert.equal(r.main.querySelector('.start-news'), null);
     assert.equal(r.storage.getItem(FALLBACK_KEY), null);
     const longer = await load({ startCard: false, linesAt: 500, endAt: 4800 });
     assert.equal(longer.where, '');
@@ -188,25 +180,14 @@ describe('#745: the What\'s new link after a fast boot (Austin 2026-11-28)', () 
   });
 
   it('a press on the link opens the What\'s new window at that version, over the start card', async () => {
-    const r = await load({ linesAt: 1000, endAt: 2000 });
-    const urls = [];
+    const r = await load({ startCard: false, linesAt: 1000, endAt: 2000 });
     const fetch = async (url) => {
-      urls.push(url);
       const data = url.endsWith(WHATS_NEW_ALL_PATH) ? ALL : url.endsWith(WHATS_NEW_PATH) ? FILE : null;
       return data ? { ok: true, json: async () => data } : { ok: false, status: 404 };
     };
     const win = installWhatsNewWindow({ doc: r.doc, fetch, ready: () => false });
     assert.equal(win.isOpen(), false, 'never by itself');
-    r.main.querySelector('.whats-new-link').click();
-    await tick(5);
-    assert.equal(win.isOpen(), true, 'opens at once, the start card still up');
-    const w = r.doc.getElementById('whats-new-window');
-    assert.equal(w.getAttribute('data-version'), 'v0.80.0');
-    assert.equal(r.doc.getElementById('whats-new-title').textContent, "What's new in v0.80");
-    win.close();
-    // An Activity line's link for an older version opens at that version.
     const line = new FakeEl('div');
-    line.innerHTML = whatsNewLinkHtml('v0.79.0');
     const link = new FakeEl('button');
     link.setAttribute('class', 'whats-new-link');
     link.setAttribute('data-whats-new-version', 'v0.79.0');
@@ -215,11 +196,10 @@ describe('#745: the What\'s new link after a fast boot (Austin 2026-11-28)', () 
     link.click();
     await tick(5);
     assert.equal(win.isOpen(), true);
-    assert.equal(w.getAttribute('data-version'), 'v0.79.0');
-    assert.equal(r.doc.getElementById('whats-new-title').textContent, "What's new in v0.79");
+    assert.equal(win.view(), 'versions');
+    assert.equal(r.doc.getElementById('whats-new-window').getAttribute('data-version'), 'v0.79.0');
     // The window goes over the start card in the window stack.
-    const shade = r.doc.getElementById('whats-new-shade');
-    assert.equal(isTopWindow(shade), true);
+    assert.equal(isTopWindow(r.doc.getElementById('whats-new-shade')), true);
   });
 
   it('game.js times the card and offers the link as the loading card goes; both skins style it', () => {
@@ -228,7 +208,7 @@ describe('#745: the What\'s new link after a fast boot (Austin 2026-11-28)', () 
     assert.match(endBoot, /classList\.remove\('is-booting'\);[\s\S]*noteWhatsNewBootEnd\(document\);\n\s*offerWhatsNewFallback\(document, \{/);
     assert.match(endBoot, /log: \(text, html\) => notify\.log\(text, \{ html \}\)/);
     assert.match(endBoot, /notice: \(text\) => notify\.notice\(text, \{ log: false \}\)/);
-    assert.match(read('public/style.css'), /\.start-card \.start-news \{[^}]*\}\n\.whats-new-link \{/);
+    assert.match(read('public/style.css'), /\n\.whats-new-link \{/);
     assert.match(read('public/css/classic.css'), /:root\[data-ui="classic"\] \.whats-new-link \{ color: var\(--c-classic-link\)/);
     // Kept: the card's lines and See all notes, and the Menu row.
     assert.match(read('public/js/whats-new.js'), /more\.textContent = WHATS_NEW_TEXT\.more;/);

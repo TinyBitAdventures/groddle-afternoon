@@ -17,12 +17,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   KEEP_RELEASES, MAX_LINE, MAX_LINES, ROLL_UP_MS, SEEN_KEY, SHOW_LINES, WHATS_NEW_ALL_PATH, WHATS_NEW_PATH, compareVersions, nextSeen, startWhatsNew, validateWhatsNew, whatsNewFor,
-} from '../public/js/whats-new.js?v=170a8712';
-import { pageWithNews,
+} from '../public/js/whats-new.js?v=62fff1c8';
+import { checkLists, draftChanges, pageWithNews, withChanges, withHighlights, writtenChanges, writtenHighlights,
   ALL_FILE, FILE as RECENT_FILE, checkFile, draftFromBody, draftLines, handWritten, highlightOf, publishedDay, recentOf, tagsAt, withBackfill, withRelease,
 } from '../tools/release/whats-new.mjs';
-import { WHATS_NEW_MENU, installWhatsNewWindow, releaseDate, versionRows } from '../public/js/ui/whats-new-window.js?v=12fc145e';
-import { menuRowFor } from '../public/js/ui/topbar.js?v=f2219224';
+import { WHATS_NEW_MENU, installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=b493cc22';
+import { CHANGES_FORMAT, CHANGES_PATH, HIGHLIGHTS_FORMAT, HIGHLIGHTS_PATH, validateChanges } from '../public/js/whats-new-days.js?v=85439e51';
+import { menuRowFor } from '../public/js/ui/topbar.js?v=83f14600';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');
@@ -311,17 +312,29 @@ function gamePage() {
   const urls = [];
   const fetch = async (url) => {
     urls.push(url);
-    const data = url.endsWith(WHATS_NEW_ALL_PATH) ? ALL : url.endsWith(WHATS_NEW_PATH) ? FILE : null;
+    const data = [[WHATS_NEW_ALL_PATH, ALL], [WHATS_NEW_PATH, FILE], [CHANGES_PATH, CHANGES], [HIGHLIGHTS_PATH, HIGHLIGHTS]].find(([path]) => url.endsWith(path))?.[1];
     return data ? { ok: true, json: async () => data } : { ok: false, status: 404 };
   };
   return { doc, list, urls, fetch };
 }
 
 const ALL = { ...FILE, releases: [...FILE.releases, { version: 'v0.2.0', date: '2026-10-28', lines: ['Two.'] }, { version: 'v0.1.0', date: '2026-10-27', lines: ['One.', 'Uno.'] }] };
+const CHANGES = { format: CHANGES_FORMAT, releases: [
+  { version: 'v0.80.0', date: '2026-11-29', changes: [['homes', 'new', 'A lamp.'], ['homes', 'fixed', 'A door.'], ['world', 'new', 'A rook.'], ['items', 'new', 'Buns.'], ['items', 'new', 'Pies.'], ['items', 'new', 'Jam.']] },
+  { version: 'v0.79.1', date: '2026-11-28', changes: [['world', 'fixed', 'A rook fix.']] },
+  { version: 'v0.1.0', date: '2026-10-27', changes: [['world', 'new', 'The first street.']] },
+] };
+const HIGHLIGHTS = { format: HIGHLIGHTS_FORMAT, highlights: [
+  { id: 'lamp', version: 'v0.80.0', covers: [0], size: 3, area: 'homes', name: 'A lamp', short: 'a lamp', text: 'It glows.', find: 'In the hall.', more: ['The Guide', '/guide/'], file: 'lamp.webp', alt: 'A lamp' },
+] };
 const shadeOf = (doc) => doc.getElementById('whats-new-shade');
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
 describe('#745: the What\'s new window, opened only when asked', () => {
+  const texts = (nodes) => nodes.map((n) => n.textContent);
+  const tags = (node, name) => node.all().filter((n) => n.tagName === name);
+  const only = (bad, fetch) => (url) => (bad.some((p) => url.endsWith(p)) ? Promise.resolve({ ok: false, status: 500 }) : fetch(url));
+
   it('the Menu has a What\'s new row beside the Encyclopedia, and nothing opens on load', async () => {
     const { doc, list, urls, fetch } = gamePage();
     const win = installWhatsNewWindow({ doc, fetch, ready: () => true });
@@ -335,149 +348,161 @@ describe('#745: the What\'s new window, opened only when asked', () => {
     assert.equal(win.isOpen(), false);
     assert.equal(shadeOf(doc), null);
     assert.deepEqual(urls, []);
-    // The reproduction of the ask: the Menu row opens it, on the newest release.
+    // The Menu row opens it on the Highlights.
     row.click();
-    await tick();
+    await tick(5);
     assert.equal(win.isOpen(), true);
+    assert.equal(win.view(), 'highlights');
     assert.equal(doc.documentElement.dataset.whatsNew, 'open');
     const w = doc.getElementById('whats-new-window');
     assert.equal(w.getAttribute('role'), 'dialog');
     assert.equal(w.getAttribute('aria-modal'), 'true');
-    assert.equal(doc.getElementById('whats-new-title').textContent, "What's new in v0.80");
-    assert.equal(w.querySelector('.wn-eyebrow').textContent, 'Updated · v0.80.0');
-    assert.equal(w.querySelector('.wn-sub').textContent, 'Released Nov 29, 2026.');
-    assert.deepEqual(w.querySelector('.wn-list').children.map((li) => li.children[1].textContent), ['Eighty one.', 'Eighty two.']);
-    assert.deepEqual(urls, [`https://groddle.localhost/${WHATS_NEW_PATH}`]);
+    assert.equal(doc.getElementById('whats-new-title').textContent, "What's new");
+    assert.deepEqual(texts(w.querySelector('.wn-tabs').children), ['Highlights', 'Every day', 'Versions']);
     // Esc closes it, and keys never reach the game under it.
-    const esc = shadeOf(doc).querySelector('.wn-window').dispatch('keydown', { key: 'Escape' });
+    const esc = w.dispatch('keydown', { key: 'Escape' });
     assert.equal(esc.stopped, true);
     assert.equal(win.isOpen(), false);
     assert.equal(doc.documentElement.dataset.whatsNew, undefined);
     // The close button and Got it close it too.
     await win.open();
-    doc.getElementById('whats-new-window').querySelector('.wn-close').click();
+    w.querySelector('.wn-close').click();
     assert.equal(win.isOpen(), false);
     await win.open();
-    doc.getElementById('whats-new-window').querySelector('[data-whats-new-done]').click();
+    w.querySelector('[data-whats-new-done]').click();
     assert.equal(win.isOpen(), false);
   });
 
-  it('All versions is a picker of every release, newest first with its date; picking one shows it in the same card', async () => {
-    const { doc, urls, fetch } = gamePage();
+  it('Highlights: a picture opens its own page; lines with no picture are text (I967)', async () => {
+    const { doc, fetch } = gamePage();
     const win = installWhatsNewWindow({ doc, fetch, ready: () => true });
     await win.open();
-    doc.getElementById('whats-new-window').querySelector('[data-whats-new-all]').click();
-    await tick();
-    assert.equal(win.view(), 'all');
-    assert.ok(urls.includes(`https://groddle.localhost/${WHATS_NEW_ALL_PATH}`), 'the whole history is fetched only now');
     const w = doc.getElementById('whats-new-window');
-    assert.equal(doc.getElementById('whats-new-title').textContent, 'All versions');
-    assert.equal(w.querySelector('.wn-eyebrow').textContent, '6 versions');
-    assert.equal(w.querySelector('.wn-sub').textContent, 'Newest first. Pick one to see its highlights.');
-    const rows = () => w.querySelectorAll('.wn-ver');
-    assert.deepEqual(rows().map((r) => r.dataset.version), ['v0.80.0', 'v0.79.1', 'v0.79.0', 'v0.78.0', 'v0.2.0', 'v0.1.0']);
-    const head = (i) => rows()[i].querySelector('.wn-ver-head');
-    assert.deepEqual(rows().map((r, i) => head(i).textContent), ['v0.80Nov 29, 2026', 'v0.79.1Nov 28, 2026', 'v0.79Nov 28, 2026', 'v0.78Nov 27, 2026', 'v0.2Oct 28, 2026', 'v0.1Oct 27, 2026']);
-    // Austin 2026-11-27: a selector, not an expand/collapse list. The version on show is marked; nothing expands.
-    assert.equal(head(0).getAttribute('aria-current'), 'true');
-    assert.equal(head(5).getAttribute('aria-current'), null);
-    assert.equal(w.querySelectorAll('.wn-ver-lines').length, 0);
-    assert.equal(head(0).getAttribute('aria-expanded'), null);
-    // Picking the oldest shows it in the card, as the newest is shown.
-    head(5).click();
-    await tick();
-    assert.equal(win.view(), 'latest');
-    assert.equal(w.dataset.version, 'v0.1.0');
-    assert.equal(doc.getElementById('whats-new-title').textContent, "What's new in v0.1");
-    assert.equal(w.querySelector('.wn-eyebrow').textContent, 'v0.1.0', 'an older version is not "Updated"');
-    assert.equal(w.querySelector('.wn-sub').textContent, 'Released Oct 27, 2026.');
-    assert.deepEqual(w.querySelector('.wn-list').children.map((li) => li.children[1].textContent), ['One.', 'Uno.']);
-    assert.equal(w.querySelector('[data-whats-new-all]').hidden, false);
-    assert.equal(w.querySelector('[data-whats-new-back]').hidden, true);
-    // All versions again marks it; Back returns to the version that was on show.
-    w.querySelector('[data-whats-new-all]').click();
-    await tick();
-    assert.equal(head(5).getAttribute('aria-current'), 'true');
-    assert.equal(head(0).getAttribute('aria-current'), null);
+    const rows = w.querySelectorAll('.wn-row');
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].querySelector('b').textContent, 'A lamp');
+    assert.equal(rows[0].querySelector('img').getAttribute('src'), 'play/whats-new/lamp.webp');
+    assert.deepEqual(texts(w.querySelector('.wn-lines').children), ['Eighty two.', 'Seventy nine one.', 'Seventy nine.', 'Not shown.']);
+    rows[0].click();
+    assert.equal(win.view(), 'one');
+    assert.equal(doc.getElementById('whats-new-title').textContent, 'A lamp');
+    assert.equal(w.querySelector('.wn-find').textContent, 'Find it: In the hall.');
+    assert.equal(w.querySelector('.wn-one').querySelector('a').getAttribute('href'), '/guide/');
     w.querySelector('[data-whats-new-back]').click();
-    await tick();
-    assert.equal(win.view(), 'latest');
-    assert.equal(doc.getElementById('whats-new-title').textContent, "What's new in v0.1");
-    // Picking the newest says "Updated" again; the Menu always opens on the newest.
-    assert.equal(await win.showVersion('v0.80.0'), true);
-    assert.equal(w.querySelector('.wn-eyebrow').textContent, 'Updated · v0.80.0');
-    assert.equal(await win.showVersion('v9.9.9'), false);
-    await win.showVersion('v0.2.0');
-    win.close();
-    await win.open();
-    assert.equal(doc.getElementById('whats-new-title').textContent, "What's new in v0.80");
-    assert.equal(w.querySelectorAll('a').length, 0);
-    assert.deepEqual(versionRows(ALL).map((r) => r.short), ['v0.80', 'v0.79.1', 'v0.79', 'v0.78', 'v0.2', 'v0.1']);
-    assert.equal(releaseDate('2026-01-05'), 'Jan 5, 2026');
-    assert.equal(releaseDate('soon'), '');
+    assert.equal(win.view(), 'highlights');
+    assert.equal(doc.activeElement, rows[0], 'back on the row it came from');
+    // With no pictures at all it is the text list.
+    const other = gamePage();
+    const plain = installWhatsNewWindow({ doc: other.doc, fetch: only([HIGHLIGHTS_PATH], other.fetch), ready: () => true });
+    await plain.open();
+    assert.equal(other.doc.getElementById('whats-new-window').querySelectorAll('.wn-row').length, 0);
+    assert.equal(other.doc.getElementById('whats-new-window').querySelector('.wn-lines').children[0].textContent, 'Eighty one.');
   });
 
-  it('‹ › and the Left and Right arrow keys step to the older and newer version (Austin 2026-11-27)', async () => {
-    const { doc, urls, fetch } = gamePage();
+  it('Every day: a calendar, the picked day\'s whole list, and its versions', async () => {
+    const { doc, fetch } = gamePage();
     const win = installWhatsNewWindow({ doc, fetch, ready: () => true });
-    await win.open();
+    await win.showDays();
     const w = doc.getElementById('whats-new-window');
-    const older = w.querySelector('[data-whats-new-older]');
-    const newer = w.querySelector('[data-whats-new-newer]');
-    const title = () => doc.getElementById('whats-new-title').textContent;
-    const key = async (k) => { const e = w.dispatch('keydown', { key: k }); await tick(); return e; };
-    // On the newest: nothing newer; older names the next one down.
-    assert.equal(newer.disabled, true);
-    assert.equal(older.disabled, false);
+    const read = w.querySelector('.wn-read');
+    const on = () => w.querySelectorAll('.wn-day').find((d) => d.getAttribute('aria-pressed') === 'true')?.dataset.day;
+    assert.equal(on(), '2026-11-29');
+    assert.match(read.children[0].textContent, /^Sunday, November 296 changesv0\.80\.0$/);
+    assert.deepEqual(texts(tags(read, 'H4')), ['Homes and gardens', 'Streets and the Map', 'Items and making']);
+    w.querySelector('[data-day="2026-11-28"]').click();
+    assert.equal(on(), '2026-11-28');
+    assert.deepEqual(texts(read.querySelectorAll('.wn-link')), ['v0.79.1', 'v0.79.0']);
+    // The arrows walk the days; ‹ goes to the month before, and stops at the first.
+    doc.getElementById('whats-new-window').querySelector('[data-day="2026-11-28"]').dispatch('keydown', { key: 'ArrowUp' });
+    assert.equal(doc.activeElement.dataset.day, '2026-11-21');
+    w.querySelector('[data-step="-1"]').click();
+    assert.equal(w.querySelector('.wn-nav').querySelector('b').textContent, 'October');
+    assert.equal(win.step(-1), false);
+    // A day's version opens in Versions, and the version's day comes back here.
+    w.querySelector('.wn-read').querySelector('.wn-link').click();
+    await tick();
+    assert.equal(win.view(), 'versions');
+    assert.equal(w.dataset.version, 'v0.79.1');
+    read.querySelector('.wn-link').click();
+    await tick();
+    assert.equal(win.view(), 'days');
+    assert.equal(on(), '2026-11-28');
+  });
+
+  it('Versions: every release newest first, its short lines then all its changes; ‹ › and the arrow keys step (Austin 2026-11-27)', async () => {
+    const { doc, fetch } = gamePage();
+    const win = installWhatsNewWindow({ doc, fetch, ready: () => true });
+    await win.showVersions();
+    const w = doc.getElementById('whats-new-window');
+    const read = w.querySelector('.wn-read');
+    const rows = () => w.querySelector('.wn-versions').children;
+    assert.deepEqual(rows().map((r) => r.dataset.version), ['v0.80.0', 'v0.79.1', 'v0.79.0', 'v0.78.0', 'v0.2.0', 'v0.1.0']);
+    assert.equal(rows()[0].textContent, 'v0.80.0Nov 296');
+    assert.equal(w.dataset.version, 'v0.80.0');
+    assert.deepEqual(texts(read.querySelector('.wn-lines').children), ['Eighty one.', 'Eighty two.']);
+    assert.equal(read.querySelector('.wn-all').textContent, 'All 6 changes');
+    const [older, newer] = [w.querySelector('[data-step="-1"]'), w.querySelector('[data-step="1"]')];
+    assert.equal(newer.disabled, true, 'nothing newer');
     assert.equal(older.getAttribute('aria-label'), 'Older version, v0.79.1 (Left arrow)');
-    assert.equal((await key('ArrowLeft')).defaultPrevented, true);
-    assert.equal(title(), "What's new in v0.79.1");
-    assert.equal(w.querySelector('.wn-eyebrow').textContent, 'v0.79.1');
-    assert.equal(newer.disabled, false);
-    assert.equal(newer.getAttribute('aria-label'), 'Newer version, v0.80 (Right arrow)');
-    await key('ArrowRight');
-    assert.equal(title(), "What's new in v0.80");
-    assert.equal(w.querySelector('.wn-eyebrow').textContent, 'Updated · v0.80.0');
-    // The buttons do the same; past the newest file's last release the whole history is fetched.
-    assert.ok(!urls.includes(`https://groddle.localhost/${WHATS_NEW_ALL_PATH}`));
-    older.click(); await tick();
-    older.click(); await tick();
-    older.click(); await tick();
-    assert.equal(title(), "What's new in v0.78");
-    older.click(); await tick();
-    assert.ok(urls.includes(`https://groddle.localhost/${WHATS_NEW_ALL_PATH}`), 'fetched only when the short file ran out');
-    assert.equal(title(), "What's new in v0.2");
-    await key('ArrowLeft');
-    assert.equal(title(), "What's new in v0.1");
+    assert.equal(w.dispatch('keydown', { key: 'ArrowLeft' }).defaultPrevented, true);
+    assert.equal(w.dataset.version, 'v0.79.1');
+    assert.equal(read.querySelector('.wn-lines'), null, 'one change is its whole list, not said twice');
+    w.dispatch('keydown', { key: 'ArrowRight' });
+    assert.equal(w.dataset.version, 'v0.80.0');
+    rows()[2].click();
+    assert.deepEqual(texts(read.querySelector('.wn-lines').children), ['Seventy nine.', 'Not shown.'], 'a release with no list of its own keeps its lines');
+    rows()[5].click();
     assert.equal(older.disabled, true, 'the first version has nothing older');
-    await key('ArrowLeft');
-    assert.equal(title(), "What's new in v0.1");
-    // In the picker the arrows are hidden and the keys do nothing.
-    w.querySelector('[data-whats-new-all]').click(); await tick();
-    assert.equal(w.querySelector('.wn-steps').hidden, true);
-    await key('ArrowRight');
-    assert.equal(win.view(), 'all');
+    assert.equal(win.step(-1), false);
+    assert.equal(await win.openVersion('v0.79.1'), true);
+    assert.equal(await win.openVersion('v9.9.9'), false);
+    assert.equal(w.dataset.version, 'v0.80.0', 'the newest instead');
   });
 
-  it('without the whole history the older arrow stops at the newest file\'s last release', async () => {
+  it('one search and one filter work in both lists; Escape clears the search before it closes', async () => {
     const { doc, fetch } = gamePage();
-    const win = installWhatsNewWindow({ doc, fetch: (url) => (url.endsWith(WHATS_NEW_ALL_PATH) ? Promise.resolve({ ok: false, status: 500 }) : fetch(url)), ready: () => true });
-    await win.open();
-    await win.showVersion('v0.78.0');
+    const win = installWhatsNewWindow({ doc, fetch, ready: () => true });
+    await win.showDays();
     const w = doc.getElementById('whats-new-window');
-    assert.equal(await win.step(-1), false);
-    assert.equal(doc.getElementById('whats-new-title').textContent, "What's new in v0.78");
-    assert.equal(w.querySelector('[data-whats-new-older]').disabled, true);
+    const box = w.querySelector('input');
+    box.value = 'rook';
+    box.dispatch('input');
+    assert.equal(tags(w, 'H3').length, 2, 'every day with a match');
+    assert.deepEqual(texts(w.querySelectorAll('mark')), ['rook', 'rook']);
+    w.querySelector('[data-tab="versions"]').click();
+    await tick();
+    assert.deepEqual(w.querySelector('.wn-versions').children.map((r) => r.dataset.version), ['v0.80.0', 'v0.79.1']);
+    box.value = 'zebra';
+    box.dispatch('input');
+    assert.equal(w.querySelector('.wn-read').textContent, 'No changes match. Try another word.');
+    box.dispatch('keydown', { key: 'Escape' });
+    assert.equal(win.isOpen(), true);
+    assert.equal(box.value, '');
+    assert.equal(w.querySelector('.wn-versions').children.length, 6);
+    const area = w.querySelector('select');
+    area.value = 'homes';
+    area.dispatch('change');
+    assert.deepEqual(w.querySelector('.wn-versions').children.map((r) => r.dataset.version), ['v0.80.0']);
+    box.dispatch('keydown', { key: 'Escape' });
+    assert.equal(win.isOpen(), false);
   });
 
-  it('without the whole history it lists the newest releases and says so', async () => {
+  it('a list that will not load says so; Versions still has the short notes, and the next open tries again', async () => {
     const { doc, fetch } = gamePage();
-    const win = installWhatsNewWindow({ doc, fetch: (url) => (url.endsWith(WHATS_NEW_ALL_PATH) ? Promise.resolve({ ok: false, status: 500 }) : fetch(url)), ready: () => true });
-    await win.open();
-    assert.equal(await win.showAll(), 4);
+    let down = [CHANGES_PATH, WHATS_NEW_ALL_PATH];
+    const win = installWhatsNewWindow({ doc, fetch: (url) => only(down, fetch)(url), ready: () => true });
+    await win.showVersions();
     const w = doc.getElementById('whats-new-window');
-    assert.equal(w.querySelector('.wn-note').textContent, 'Only the newest versions could load.');
-    assert.equal(w.querySelectorAll('.wn-ver').length, 4);
+    const said = () => w.children.find((c) => c.className === 'wn-note').textContent;
+    assert.equal(said(), 'Only the short notes could load.');
+    assert.equal(w.querySelector('.wn-versions').children.length, 4);
+    assert.deepEqual(texts(w.querySelector('.wn-lines').children), ['Eighty one.', 'Eighty two.']);
+    await win.showDays();
+    assert.equal(said(), 'The notes could not load. Try again in a moment.');
+    down = [];
+    await win.showDays();
+    assert.equal(w.children.find((c) => c.className === 'wn-note').hidden, true);
+    assert.equal(w.querySelectorAll('.wn-group').length, 3);
   });
 
   it('the loading card\'s See all notes waits until the game is ready, then opens it once', async () => {
@@ -499,7 +524,7 @@ describe('#745: the What\'s new window, opened only when asked', () => {
   it('a click after the window is installed opens it at once when the game is ready', async () => {
     const { doc, fetch } = gamePage();
     const win = installWhatsNewWindow({ doc, fetch, ready: () => true });
-    const { requestWhatsNew } = await import('../public/js/whats-new.js?v=170a8712');
+    const { requestWhatsNew } = await import('../public/js/whats-new.js?v=62fff1c8');
     requestWhatsNew(doc);
     await tick();
     assert.equal(win.isOpen(), true);
@@ -517,6 +542,25 @@ describe('#745: the What\'s new window, opened only when asked', () => {
     assert.match(css, /\.prefs-shade, \.wn-shade\)/, 'the phone safe areas (PHONEPANELS)');
     assert.match(css, /\.prefs-window, \.wn-window\) \{\n  max-height: calc\(100dvh/);
     assert.match(read('public/css/classic.css'), /:root\[data-ui="classic"\] \.wn-window \{/);
+  });
+});
+
+describe('the release tool fills the two lists (I967)', () => {
+  it('changes from the draft, else drafted from the commits; pictures from its lines; nothing for another release', () => {
+    const draft = { version: 'v0.81.0', lines: [{ text: 'One.' }, { text: '' }, { text: 'Two.', pic: { id: 'two', size: 2, area: 'homes', name: 'Two', short: 'two', text: 'T.', find: 'F.', file: 'two.webp', alt: 'A' } }], changes: [{ a: 'homes', k: 'new', t: ' A lamp. ' }, { a: 'homes', k: 'new', t: '' }] };
+    assert.deepEqual(writtenChanges(draft), [['homes', 'new', 'A lamp.']]);
+    assert.equal(writtenChanges({ lines: [] }), null);
+    const [h] = writtenHighlights(draft);
+    assert.deepEqual([h.version, h.covers, h.size, h.file], ['v0.81.0', [1], 2, 'two.webp'], 'the line as it ships, blanks left out');
+    const rows = draftChanges([{ subject: '✨ NEW: Hearts on the Map (I870)' }, { subject: '🐛 FIX: Apartment doors open again (#12)' }, { subject: '🤖 TEST: Not for players' }]);
+    assert.deepEqual(rows, [['world', 'new', 'Hearts on the Map.'], ['homes', 'fixed', 'Apartment doors open again.']]);
+    const next = withChanges(CHANGES, { version: 'v0.81.0', date: '2026-11-30', changes: rows });
+    assert.deepEqual(validateChanges(next), []);
+    assert.deepEqual(next.releases.map((r) => r.version), ['v0.81.0', 'v0.80.0', 'v0.79.1', 'v0.1.0']);
+    assert.equal(withChanges(next, { version: 'v0.81.0', date: '2026-11-30', changes: rows }).releases.length, 4, 'written again, it is replaced');
+    assert.deepEqual(withHighlights(HIGHLIGHTS, 'v0.81.0', [h]).highlights.map((x) => x.id), ['two', 'lamp']);
+    assert.match(checkLists({ ...ALL, releases: [{ version: 'v0.81.0', date: '2026-11-30', lines: ['x'] }, ...ALL.releases] }, { changes: CHANGES, highlights: HIGHLIGHTS, hasFile: () => true }).join(), /no changes for v0\.81\.0/);
+    assert.deepEqual(checkLists(ALL, { changes: CHANGES, highlights: HIGHLIGHTS, hasFile: () => true }), []);
   });
 });
 

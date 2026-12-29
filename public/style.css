@@ -1940,10 +1940,22 @@ img[src*="/art_brain.svg"] { --skill-crop: inset(60px 40px 100px 40px); }
 .start-card .start-tip { margin: var(--sp-6) 0 0; padding-top: var(--sp-5); border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--fs-md); line-height: var(--lh-snug); }
 .start-tip b { color: var(--text-moss); }
 .start-card .start-keyhint { margin: var(--sp-6) 0 0; color: var(--text-muted); font-size: var(--fs-md); }
+/* I967 (Austin 2026-12-29, ours; js/ui/whats-new-line.js): one line on the start card when there is a release
+   this browser has not read about: a small picture, "New since Saturday" and two names. It opens What's new. */
+.start-new { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; column-gap: var(--sp-6); align-items: center; width: 100%; box-sizing: border-box; margin: var(--sp-6) 0 0; padding: 7px var(--sp-6) 7px 7px;
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-bright); color: var(--text); font: var(--fw-regular) var(--fs-md)/var(--lh-snug) var(--font-round); text-align: left; cursor: pointer; }
+.start-new.is-plain { grid-template-columns: minmax(0, 1fr) auto; padding-left: var(--sp-6); }
+.start-new:hover { border-color: var(--accent); }
+.start-new img { display: block; width: 60px; height: 42px; object-fit: cover; border-radius: var(--radius-sm); }
+.start-new b { display: block; font-weight: var(--fw-heavy); }
+.start-new small { color: var(--text-muted); font-size: var(--fs-sm); }
+.start-new i { color: var(--accent); font-size: var(--fs-xl); font-style: normal; font-weight: var(--fw-heavy); }
+:root.touch-phone .start-new { margin-bottom: var(--sp-8); }
+/* A new player has nothing to catch up on. */
+.start-card[data-start-mode="new"] .start-new { display: none; }
 /* #745 fast boot fallback (Austin 2026-11-28, ours; js/whats-new.js offerWhatsNewFallback): a quiet
-   "What's new in vX.Y" link under the start card's actions, or in an Activity line, once per version
-   when the loading card's lines were up under 3 s. It opens the What's new window at that version. */
-.start-card .start-news { margin: var(--sp-5) 0 0; font-size: var(--fs-md); line-height: var(--lh-snug); }
+   "What's new in vX.Y" link in an Activity line, once per version when the loading card's lines were up
+   under 3 s. It opens the What's new window at that version. */
 .whats-new-link { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; font-weight: var(--fw-bold); color: var(--accent);
   cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .whats-new-link:hover { text-decoration-thickness: 2px; }
@@ -1959,6 +1971,7 @@ img[src*="/art_brain.svg"] { --skill-crop: inset(60px 40px 100px 40px); }
   .start-card h2 { font-size: var(--fs-3xl); }
   .start-card .start-lede { margin-bottom: var(--sp-8); font-size: var(--fs-base); }
   .start-goal { margin: var(--sp-8) 0; }
+  .start-new { margin: 0 0 var(--sp-8); }
   .start-keys,
   .start-today { padding: var(--sp-8); }
   .start-key-groups { grid-template-columns: minmax(0, 1fr); }
@@ -17728,13 +17741,15 @@ body.is-booting .touch-controls { display: none; }
   max-height: calc(100dvh - 2rem - var(--safe-t) - var(--safe-b));
 }
 /* #745: What's new (js/ui/whats-new-window.js) on a phone: its title, close and buttons stay put and only
-   the notes scroll (the window is a column; .wn-body is the one scroller), a little tighter. */
+   the notes scroll (the window is a column; .wn-body, or .wn-read in the lists, scrolls), a little tighter. */
 :root.touch-phone .wn-window { padding: var(--sp-9) var(--sp-9) var(--sp-8); }
+:root.touch-phone .wn-window:is([data-view="days"], [data-view="versions"]) { height: calc(100dvh - 2rem - var(--safe-t) - var(--safe-b)); }
 :root.touch-phone[data-ui="modern"] .wn-window .wn-close { top: var(--sp-2); right: var(--sp-2); }
 @media (max-height: 500px) and (orientation: landscape) {
   :root.touch-phone .wn-shade { padding-top: calc(var(--sp-4) + var(--safe-t)); padding-bottom: calc(var(--sp-4) + var(--safe-b)); }
-  :root.touch-phone .wn-window { width: min(560px, 100%); max-height: calc(100dvh - 1rem - var(--safe-t) - var(--safe-b)); padding: var(--sp-6) var(--sp-8) var(--sp-5); }
-  :root.touch-phone .wn-window h2 { margin-top: var(--sp-2); font-size: var(--fs-2xl); }
+  :root.touch-phone .wn-window { max-height: calc(100dvh - 1rem - var(--safe-t) - var(--safe-b)); padding: var(--sp-6) var(--sp-8) var(--sp-5); }
+  :root.touch-phone .wn-window h2 { font-size: var(--fs-2xl); }
+  :root.touch-phone .wn-window .wn-head { margin-bottom: var(--sp-4); }
   :root.touch-phone .wn-window .wn-sub { margin-bottom: var(--sp-4); }
   :root.touch-phone .wn-window .wn-actions { margin-top: var(--sp-5); }
 }
