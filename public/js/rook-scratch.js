@@ -35,6 +35,11 @@
  * dEHsDFxaNno 10:30-16:00, 5yDUo41IQls): rooks came in a few seconds after the Rook's swoop, one
  * to three at a time, for minutes; the tears and holes were still healing minutes later, on the
  * next street too. They are ours (tools/inventions/inventions.json rook-scratch-timing).
+ *
+ * I904: the client's rooks and pecks lay over its whole window (TSMainView.as 319-320 adds both containers
+ * last; every point above is picked on StageBeacon.stage, not the location view), the pack, the player's badge
+ * and the tips included. js/features/rook-scratch-feature.js gives update() the whole window as the view, the
+ * rows to land on (perches) and the rects to keep clear of (avoid: open windows, the box being typed in).
  */
 import { ROOK_SCRATCH_ART } from './rook-scratch-art.js?v=cba8ad5a';
 
@@ -78,6 +83,11 @@ export const ROOK_SCRATCH_SETTINGS = Object.freeze({
   centerToBeak: 215,
   beakEdge: 200,
   peckReuse: 300,
+  /** I904: how often a peck, a landing or a walk goes to the pack or the top row; room kept round a window. */
+  perchPeckChance: 60,
+  perchLandChance: 45,
+  perchWalkChance: 60,
+  avoidPad: 45,
   /** RookAttackView's hit box (200 x 100): two rooks closer than this have met. */
   meetDistance: 150,
   /** rav_idleA, rav_walk1A, rav_walk2A, rav_hopA, rav_flyA, rav_rotateA (clip names). */
@@ -159,21 +169,57 @@ export function offscreenPoint(rng, view, s = ROOK_SCRATCH_SETTINGS) {
   return { x: -p6, y: -p6 };
 }
 
-/** getOnscreenPtforRav. */
-export function onscreenPoint(rng, view, s = ROOK_SCRATCH_SETTINGS) {
+/** I904: is the point on (or within `pad` of) a rect the rooks keep off? */
+export function blockedAt(p, avoid, pad = 0) {
+  return Boolean(avoid?.some((r) => p.x > r.x - pad && p.x < r.x + r.w + pad && p.y > r.y - pad && p.y < r.y + r.h + pad));
+}
+
+/** getOnscreenPtforRav; null when `avoid` leaves no room. */
+export function onscreenPoint(rng, view, s = ROOK_SCRATCH_SETTINGS, avoid = null) {
   const pad = Math.min(s.placementPad, view.w / 2 - 1, view.h / 2 - 1);
-  return { x: randomInt(rng, pad, view.w - pad), y: randomInt(rng, pad, view.h - pad) };
+  for (let i = 0; i < 60; i++) {
+    const p = { x: randomInt(rng, pad, view.w - pad), y: randomInt(rng, pad, view.h - pad) };
+    if (!blockedAt(p, avoid, s.avoidPad)) return p;
+  }
+  return null;
 }
 
 /** getNewBeakPt: never in the middle of the view (the band beakEdge in from the sides and the top). */
-export function beakPoint(rng, view, s = ROOK_SCRATCH_SETTINGS) {
+export function beakPoint(rng, view, s = ROOK_SCRATCH_SETTINGS, avoid = null) {
   const e = s.beakEdge;
   const inMiddle = (p) => p.x >= e && p.x <= view.w - e && p.y >= e;
   for (let i = 0; i < 200; i++) {
     const p = { x: randomInt(rng, 50, Math.max(50, view.w - 50)), y: randomInt(rng, 50, Math.max(50, view.h - 50)) };
-    if (!inMiddle(p)) return p;
+    if (!inMiddle(p) && !blockedAt(p, avoid, s.avoidPad)) return p;
   }
-  return { x: 50, y: 50 };
+  return avoid?.length ? null : { x: 50, y: 50 };
+}
+
+/** I904: a point on one of the rows a rook may land on, clear of `avoid`; null when there is none. */
+export function perchPoint(rng, perches, s = ROOK_SCRATCH_SETTINGS, avoid = null, pad = 0) {
+  if (!perches?.length) return null;
+  for (let i = 0; i < 20; i++) {
+    const r = pick(rng, perches);
+    const inX = Math.min(pad, r.w / 2);
+    const p = { x: randomInt(rng, r.x + inX, r.x + r.w - inX), y: r.y + r.h * (0.3 + 0.4 * rng()), perch: r };
+    if (!blockedAt(p, avoid, s.avoidPad)) return p;
+  }
+  return null;
+}
+
+/**
+ * I904: where a rook stands to peck `beak`, `d` from it: on the side it comes from (the client's rule), turned a
+ * step at a time until the bird is in the window and clear of `avoid`. null when no side will do.
+ */
+export function peckStand(beak, from, d, view, avoid = null, pad = 0) {
+  const base = Math.atan2(from.y - beak.y, from.x - beak.x);
+  for (const deg of [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]) {
+    const a = base + (deg * Math.PI) / 180;
+    const p = { x: beak.x + Math.cos(a) * d, y: beak.y + Math.sin(a) * d };
+    if (p.x < 20 || p.x > view.w - 20 || p.y < 20 || p.y > view.h - 20) continue;
+    if (!blockedAt(p, avoid, pad)) return p;
+  }
+  return null;
 }
 
 /** GeomUtil.getTrianglePtCFromPtsABAndDistAtoCAndAngleAtoC: d from A, `deg` off the line A -> B. */
@@ -183,10 +229,16 @@ function offLine(a, b, d, deg) {
 }
 
 /** RookAttackView.animateTo's path: a curve through control points a third of the way in, bent 15 deg per 1000 px. */
-export function curvePath(from, to, rng) {
+export function curvePath(from, to, rng, facing = null) {
   const d = dist(from, to);
   let angle = 15 * (d / 1000);
   if (chance(rng, 50)) angle *= -1;
+  // I904: `facing` is what the rook looks at when it gets there, so its path ends along that line.
+  if (facing) {
+    const f = dist(facing, to) || 1;
+    const k = d / 3 / f;
+    return { from: { ...from }, c1: offLine(from, to, d / 3, angle), c2: { x: to.x - (facing.x - to.x) * k, y: to.y - (facing.y - to.y) * k }, to: { x: to.x, y: to.y }, length: d };
+  }
   return { from: { ...from }, c1: offLine(from, to, d / 3, angle), c2: offLine(to, from, d / 3, angle), to: { ...to }, length: d };
 }
 
@@ -294,6 +346,9 @@ export function createRookScratch({ settings = ROOK_SCRATCH_SETTINGS, rng = Math
   let nextId = 1;
   let t = 0;
   let curView = { ...view };
+  /** I904: rects to keep off, and the rows to land on (view px); both null while the rooks are on the street. */
+  let avoid = null;
+  let perches = null;
   let mode = 'off';
   let nextAttackLoop = 0;
   let nextHealLoop = 0;
@@ -312,8 +367,8 @@ export function createRookScratch({ settings = ROOK_SCRATCH_SETTINGS, rng = Math
     rav.seq = { names: names.slice(), loop, start: t };
     rav.after = after;
   };
-  const animateTo = (rav, to, pps, moveNames, endNames, after) => {
-    const path = curvePath({ x: rav.x, y: rav.y }, to, rng);
+  const animateTo = (rav, to, pps, moveNames, endNames, after, facing = null) => {
+    const path = curvePath({ x: rav.x, y: rav.y }, to, rng, facing);
     rav.move = { path, start: t, ms: (path.length / Math.max(1, pps)) * 1000, endNames, after };
     rav.lastPos = { x: rav.x, y: rav.y };
     animate(rav, moveNames, true);
@@ -357,21 +412,50 @@ export function createRookScratch({ settings = ROOK_SCRATCH_SETTINGS, rng = Math
       moveNames = s.hop;
       pps = s.hopPps;
     }
-    let end = onscreenPoint(rng, curView, s);
-    for (let i = 0; i < 50 && dist(rav, end) < s.pathDistMin; i++) end = onscreenPoint(rng, curView, s);
+    // I904: down onto the pack or the top row, or along the one it stands on.
+    let end = null;
+    const along = !fromOffscreen && rav.perch && rav.perch.w > s.pathDistMin * 1.5 && chance(rng, s.perchWalkChance) ? [rav.perch] : null;
+    const rows = along || (perches && chance(rng, s.perchLandChance) ? perches : null);
+    for (let i = 0; rows && i < 12 && (!end || dist(rav, end) < s.pathDistMin); i++) end = perchPoint(rng, rows, s, avoid, s.placementPad) || end;
+    if (end && dist(rav, end) < s.pathDistMin) end = null;
+    if (end) end.y = Math.max(40, Math.min(curView.h - 40, end.y));
+    rav.perch = end?.perch || null;
+    if (!end) {
+      end = onscreenPoint(rng, curView, s, avoid);
+      for (let i = 0; i < 50 && end && dist(rav, end) < s.pathDistMin; i++) end = onscreenPoint(rng, curView, s, avoid);
+    }
+    if (!end) {
+      // Windows cover everything: wait outside until the attack loop calls it again.
+      if (fromOffscreen) afterScatter(rav);
+      else moveOffscreen(rav, onAtOffscreen);
+      return;
+    }
     rav.state = ROOK_STATE.MOVING_ONSCREEN;
     animateTo(rav, end, pps, moveNames, endNames, onAtOnscreen);
   };
 
-  const moveToPeck = (rav) => {
-    let beak = beakPoint(rng, curView, s);
-    for (let i = 0; i < 50 && dist(beak, rav) < s.pathDistMin; i++) beak = beakPoint(rng, curView, s);
-    let hole = damages.find((d) => d.kind === 'peck' && dist(d.beak, beak) < s.peckReuse) || null;
+  const moveToPeck = (rav, want = null) => {
+    let beak = want || (perches && chance(rng, s.perchPeckChance) ? perchPoint(rng, perches, s, avoid, 24) : null);
+    const onPerch = Boolean(beak);
+    if (!beak) {
+      beak = beakPoint(rng, curView, s, avoid);
+      for (let i = 0; i < 50 && beak && dist(beak, rav) < s.pathDistMin; i++) beak = beakPoint(rng, curView, s, avoid);
+    }
+    if (!beak) return false;
+    const reuse = onPerch ? s.peckReuse / 2 : s.peckReuse;
+    let hole = damages.find((d) => d.kind === 'peck' && dist(d.beak, beak) < reuse && !blockedAt(d.beak, avoid) && !blockedAt(d.attack, avoid)) || null;
     if (hole && hole.by) return false;
+    let facing = null;
     if (!hole) {
       const toRav = dist(beak, rav) || 1;
-      const k = (s.centerToBeak * scaleOf(rav.wh)) / toRav;
-      const at = { x: beak.x + (rav.x - beak.x) * k, y: beak.y + (rav.y - beak.y) * k };
+      const reach = s.centerToBeak * scaleOf(rav.wh);
+      const k = reach / toRav;
+      let at = { x: beak.x + (rav.x - beak.x) * k, y: beak.y + (rav.y - beak.y) * k };
+      if (avoid || perches) {
+        at = peckStand(beak, rav, reach, curView, avoid, s.avoidPad);
+        if (!at) return false;
+        facing = beak;
+      }
       const id = pick(rng, Object.keys(s.damagePecks));
       hole = { id: nextId++, kind: 'peck', damageId: id, pecks: s.damagePecks[id], x: at.x, y: at.y, attack: at, beak, r: 0, wh: rav.wh, stage: 0, seq: null, seqStart: t, visible: false, by: null };
       damages.push(hole);
@@ -385,11 +469,12 @@ export function createRookScratch({ settings = ROOK_SCRATCH_SETTINGS, rng = Math
       pps = s.hopPps;
     }
     rav.state = ROOK_STATE.MOVING_ONSCREEN;
-    animateTo(rav, hole.attack, pps, moveNames, [pick(rng, s.idle)], onAtPeck);
+    rav.perch = null;
+    animateTo(rav, hole.attack, pps, moveNames, [pick(rng, s.idle)], onAtPeck, facing);
     return true;
   };
 
-  const moveToScratch = (rav, tear, at = onscreenPoint(rng, curView, s)) => {
+  const moveToScratch = (rav, tear, at = onscreenPoint(rng, curView, s, avoid) || { x: rav.x, y: rav.y }) => {
     rav.state = ROOK_STATE.SCRATCHING;
     // The client set both to end_pt.y for x and y (2050-2055), so every tear fell on one diagonal; ours uses the point.
     tear.x = at.x;
@@ -410,10 +495,11 @@ export function createRookScratch({ settings = ROOK_SCRATCH_SETTINGS, rng = Math
     if (mode === 'scatter') return afterScatter(rav);
     rav.visible = true;
     const tears = damages.filter((d) => d.kind === 'scratch').length;
-    if (tears < s.scratchMax && chance(rng, s.scratchChance)) {
+    const spot = tears < s.scratchMax && chance(rng, s.scratchChance) ? onscreenPoint(rng, curView, s, avoid) : null;
+    if (spot) {
       const tear = { id: nextId++, kind: 'scratch', x: 0, y: 0, r: rav.r, wh: rav.wh, start: t, heal: -1, healStart: 0 };
       damages.push(tear);
-      moveToScratch(rav, tear);
+      moveToScratch(rav, tear, spot);
     } else if (chance(rng, s.peckChance) && moveToPeck(rav)) {
       // walking to its peck
     } else {
@@ -506,6 +592,20 @@ export function createRookScratch({ settings = ROOK_SCRATCH_SETTINGS, rng = Math
       moveOffscreen(rav, afterLeave);
     }
     removeUnreadyScratches();
+  };
+
+  /** I904: a window opened (or a box took the keys) where a rook stands or is going: it flies off. */
+  const keepClear = () => {
+    if (!avoid?.length) return;
+    for (const rav of rooks) {
+      if (rav.state !== ROOK_STATE.MOVING_ONSCREEN && rav.state !== ROOK_STATE.AT_ATTACK_PNT) continue;
+      const to = rav.move ? rav.move.path.to : rav;
+      if (!blockedAt(to, avoid, 20) && !(rav.target && blockedAt(rav.target.beak, avoid))) continue;
+      clearTarget(rav);
+      rav.turn = null;
+      moveOffscreen(rav, onAtOffscreen);
+      note('shooed');
+    }
   };
 
   const attackLoop = (allowed) => {
@@ -622,11 +722,14 @@ export function createRookScratch({ settings = ROOK_SCRATCH_SETTINGS, rng = Math
       return mode;
     },
     /**
-     * window: screenAttackWindow's answer; allowed: allowedRooks; view: { w, h } of the street view.
+     * window: screenAttackWindow's answer; allowed: allowedRooks; view: { w, h } of the street view, or of the
+     * whole window with (I904) avoid and perches: [{ x, y, w, h }] in the same px.
      */
-    update(now, { window = 'off', allowed = 1, view: v = null } = {}) {
+    update(now, { window = 'off', allowed = 1, view: v = null, avoid: keepOff = null, perches: rows = null } = {}) {
       t = now;
       if (v) curView = { w: v.w, h: v.h };
+      avoid = keepOff;
+      perches = rows?.length ? rows : null;
       if (window !== mode) {
         if (window === 'scatter') scatter();
         else if (window === 'off') stop();
@@ -643,7 +746,10 @@ export function createRookScratch({ settings = ROOK_SCRATCH_SETTINGS, rng = Math
         if (damages.length) healLoop();
       }
       step();
-      if (mode === 'on') collisions();
+      if (mode === 'on') {
+        keepClear();
+        collisions();
+      }
     },
     /** QA (&scratchdemo): one rook rakes a tear right now (at `at`, view px, or anywhere). */
     forceScratch(now, at = null) {
@@ -654,11 +760,11 @@ export function createRookScratch({ settings = ROOK_SCRATCH_SETTINGS, rng = Math
       moveToScratch(rav, tear, at || undefined);
       return tear;
     },
-    /** QA: one rook walks in and pecks. */
-    forcePeck(now) {
+    /** QA: one rook walks in and pecks (at `at`, view px, or anywhere). */
+    forcePeck(now, at = null) {
       t = now;
       const rav = newRook(offscreenPoint(rng, curView, s));
-      return moveToPeck(rav) ? rav.target : null;
+      return moveToPeck(rav, at) ? rav.target : null;
     },
     /** Everything off the screen at once (prefers-reduced-motion; leaving the game). */
     clear() {

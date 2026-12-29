@@ -8,10 +8,13 @@
  * (query rookScreenState: phase, wing beats, swoop), solo or online, so online every player's
  * screen plays its own rooks from the shared attack, as each Glitch client did (no server part).
  *
- * Drawn over the street view on a stage layer (label 'world-overlay', so the interaction hint
- * stays above it; the client's rook_damage_container and rook_attack_container were
- * mouseEnabled = mouseChildren = false, TSMainView.as 313-320): nothing here takes a click, and
- * windows and the verb menu are page elements over the canvas, never under it. With
+ * I904: drawn over the pack, the top row and the player's badge on a clear page layer that takes no
+ * click (js/ui/rook-overlay.js; the client's rook_damage_container and rook_attack_container were the
+ * last things in its main view, mouseEnabled = mouseChildren = false, TSMainView.as 313-320). The layer
+ * is on the page only while there is a rook or a scar to draw; rooks keep off open windows and the box
+ * being typed in, and a phone has one rook at a time. The calm version, on the street itself under the
+ * page (a stage layer, label 'world-overlay', so the interaction hint stays above it), is what a player
+ * who turned Lite graphics on, or is in safe or simple graphics, sees (overlayAllowed). With
  * prefers-reduced-motion nothing is drawn at all.
  *
  * The art loads when a herald starts on the street (or an attack is found under way), with the
@@ -19,15 +22,19 @@
  *
  * QA: &rookdemo=attack&scratchdemo=1 (a rook rakes a tear at once; heals every 1.5 s), =peck (a rook
  *   walks in and pecks), =attack (the rooks come as after a wing beat), =manual (nothing until
- *   window.groddleScratch.scratch(x, y) or .peck() asks, view px), &scratchheal=<ms> the heal
+ *   window.groddleScratch.scratch(x, y) or .peck(x, y) asks, view px), &scratchheal=<ms> the heal
  *   step, &scratchseed=<n> a repeatable run. Canvas data: scratchState (off | wait | scatter | on |
  *   reduced), scratchArt (none | loading | ready | failed), scratchRooks, scratchDamage, scratchBeats,
- *   scratchLast, scratchMemory (decoded bytes held), scratchView (the view, w x h), scratchAt (damage spots).
+ *   scratchLast, scratchMemory (decoded bytes held), scratchView (the view, w x h), scratchAt (damage spots),
+ *   scratchLayer (page: over the pack; street: the calm version; none: nothing on the screen).
  */
 
 import { ROOK_SCRATCH_ART } from '../rook-scratch-art.js?v=cba8ad5a';
 import { ROOK_SCRATCH_SETTINGS, allowedRooks, createRookScratch, peckStage, screenAttackWindow, sequenceFrame, tearSpan } from '../rook-scratch.js?v=351cd812';
 import { frameTexture, loadHeldTexture, releaseTexture } from '../textures.js?v=fd83a729';
+import { deviceKind } from '../device-rules.js?v=825712a6';
+import { liteGraphicsChoice } from '../lite-memory.js?v=f8e688e4';
+import { createRookOverlay, cutOut, readPage } from '../ui/rook-overlay.js?v=00000000';
 
 export const ROOK_SCRATCH_FEATURE_ID = 'rook-scratch';
 /** How long the art is kept after the attack and the damage are both gone. */
@@ -87,6 +94,22 @@ export function makeScratchLayer(PIXI) {
   return { root, damage, rooks };
 }
 
+/**
+ * PURE: may the rooks climb over the page? Not for a player who turned Lite graphics on, nor on a computer
+ * whose lite memory comes from safe or simple graphics: they keep the calm version. A phone or a tablet has
+ * lite memory by itself, which is no choice of the player's.
+ */
+export function overlayAllowed({ choice = 'auto', lite = false, device = 'computer', safe = false } = {}) {
+  if (choice === 'on' || safe) return false;
+  return !(lite && device === 'computer');
+}
+
+/** How often the page's windows and rows are read while the layer is up. */
+const PAGE_READ_MS = 200;
+let overlay = null;
+let page = null; // { at, w, h, windows, typing, perches } (readPage), CSS px
+let over = false; // the rooks are on the page layer
+
 let sim = null;
 let settings = ROOK_SCRATCH_SETTINGS;
 let layer = null;
@@ -109,7 +132,7 @@ function ensureSim(engine) {
   }
   sim = createRookScratch({ settings, rng: Number.isFinite(seed) && seed > 0 ? seededRng(seed) : Math.random });
   // QA handle, only on a &scratchdemo route: a tear or a peck where a check wants it (view px).
-  if (demo) globalThis.groddleScratch = { scratch: (x, y) => Boolean(sim?.forceScratch(Date.now(), { x, y })), peck: () => Boolean(sim?.forcePeck(Date.now())) };
+  if (demo) globalThis.groddleScratch = { scratch: (x, y) => Boolean(sim?.forceScratch(Date.now(), { x, y })), peck: (x, y) => Boolean(sim?.forcePeck(Date.now(), x == null ? null : { x, y })) };
   return sim;
 }
 
@@ -117,10 +140,36 @@ function ensureSim(engine) {
 // Art (loaded with the herald, let go when all is healed)
 // ---------------------------------------------------------------------------
 
+/** One sheet as an ImageBitmap (close() gives its memory back at once), or the <img> itself where there is none. */
+async function loadPicture(path) {
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = path;
+  await img.decode();
+  return typeof createImageBitmap === 'function' ? createImageBitmap(img).catch(() => img) : img;
+}
+
 function loadArt() {
   if (art) return art;
-  art = { status: 'loading', pages: [], fx: null, frames: new Map() };
+  art = { status: 'loading', pages: [], fx: null, frames: new Map(), over };
   const mine = art;
+  if (over) {
+    // The page layer draws from plain pictures: nothing goes to the graphics card but the small canvases.
+    Promise.all([...ROOK_SCRATCH_ART.rook.pages, ROOK_SCRATCH_ART.fx.page].map((p) => loadPicture(p.path)))
+      .then((pictures) => {
+        if (art !== mine) {
+          for (const pic of pictures) pic.close?.();
+          return;
+        }
+        mine.fx = pictures.pop();
+        mine.pages = pictures;
+        mine.status = 'ready';
+      })
+      .catch(() => {
+        if (art === mine) mine.status = 'failed';
+      });
+    return art;
+  }
   Promise.all([...ROOK_SCRATCH_ART.rook.pages.map((p) => loadHeldTexture(p.path)), loadHeldTexture(ROOK_SCRATCH_ART.fx.page.path)])
     .then((textures) => {
       if (art !== mine) {
@@ -139,10 +188,15 @@ function loadArt() {
 
 function freeArt() {
   if (!art) return;
+  overlay?.remove();
   for (const v of views.values()) v.box.destroy({ children: true });
   views = new Map();
   for (const tex of art.frames.values()) tex.destroy(false);
-  for (const tex of [...art.pages, art.fx]) if (tex) releaseTexture(tex);
+  for (const tex of [...art.pages, art.fx]) {
+    if (!tex) continue;
+    if (art.over) tex.close?.();
+    else releaseTexture(tex);
+  }
   art = null;
 }
 
@@ -226,6 +280,64 @@ function showCell(engine, v, kind, index, cols = null, left = null) {
   v.sprite.y = oy;
 }
 
+/** The tear's texel columns in view now ({ cols, left }), or null. Whole texels, so a heal step reuses its cuts. */
+function tearCut(d, t) {
+  const span = tearSpan(d, t, settings);
+  if (!span) return null;
+  const [, , , w, , ox, , z] = ROOK_SCRATCH_ART.fx.cells[ROOK_SCRATCH_ART.fx.tear.cell];
+  const c0 = Math.max(0, Math.min(w - 1, Math.round((span.left - ox) * z)));
+  const c1 = Math.max(c0 + 1, Math.min(w, Math.round((span.right - ox) * z)));
+  return { cols: [c0, c1], left: ox + c0 / z };
+}
+
+/** I904: the rooks and scars as the page layer paints them (js/ui/rook-overlay.js). */
+function overlayList(t) {
+  const list = [];
+  const add = (group, id, obj, kind, index, cols = null) => {
+    const cell = (kind === 'rook' ? ROOK_SCRATCH_ART.rook : ROOK_SCRATCH_ART.fx).cells[index];
+    if (cell) list.push({ id, group, x: obj.x, y: obj.y, r: obj.r, wh: obj.wh, image: kind === 'rook' ? art.pages[cell[0]] : art.fx, cell, key: `${kind}:${index}:${cols ? cols.join('-') : ''}`, cols });
+  };
+  for (const d of sim.damages) {
+    if (d.kind === 'peck') {
+      const stage = d.visible ? peckStage(d, t, settings) : 0;
+      if (stage > 0) add('damage', d.id, d, 'fx', ROOK_SCRATCH_ART.fx.pecks[d.damageId][stage - 1]);
+    } else {
+      const cut = tearCut(d, t);
+      if (cut) add('damage', d.id, d, 'fx', ROOK_SCRATCH_ART.fx.tear.cell, cut.cols);
+    }
+  }
+  for (const r of sim.rooks) if (r.visible) add('rooks', `r${r.id}`, r, 'rook', sequenceFrame(r.seq, t, settings).cell);
+  return list;
+}
+
+/** CSS px a view px: a rook is the size it is on the street. */
+function pageScale(engine) {
+  const w = engine.canvas?.getBoundingClientRect?.().width || 0;
+  return w > 0 && engine.camera?.w > 0 ? w / engine.camera.w : 1;
+}
+
+/** The whole window as the rooks' stage, with what to keep off and where to land, in view px. */
+function pageStage(engine, t) {
+  if (!page || t - page.at >= PAGE_READ_MS || t < page.at) {
+    page = { at: t, k: pageScale(engine), ...readPage() };
+    page.off = page.typing ? [...page.windows, page.typing] : page.windows;
+    page.clip = cutOut(page.off, page.w, page.h);
+    // A Snap is of the street: the rooks on the glass stay out of its frame.
+    page.hidden = document.documentElement.classList.contains('camera-mode-on');
+    const { k } = page;
+    const toView = (r) => ({ x: r.x / k, y: r.y / k, w: r.w / k, h: r.h / k });
+    page.input = { view: { w: page.w / k, h: page.h / k }, avoid: page.off.map(toView), perches: page.perches.map(toView) };
+  }
+  return page;
+}
+
+function drawOver(t) {
+  if (art?.status !== 'ready' || !page) return;
+  overlay ||= createRookOverlay();
+  overlay.paint(page.hidden ? [] : overlayList(t), page.k);
+  overlay.setClip(page.clip);
+}
+
 function draw(engine, t) {
   const L = ensureLayer(engine);
   if (!L || art?.status !== 'ready') return;
@@ -239,20 +351,15 @@ function draw(engine, t) {
       place(v, d);
       showCell(engine, v, 'fx', stage > 0 ? ROOK_SCRATCH_ART.fx.pecks[d.damageId][stage - 1] : -1);
     } else {
-      const span = tearSpan(d, t, settings);
+      const cut = tearCut(d, t);
       const v = viewFor(engine, d.id, L.damage);
       live.add(d.id);
       place(v, d);
-      if (!span) {
+      if (!cut) {
         v.sprite.visible = false;
         continue;
       }
-      const cell = ROOK_SCRATCH_ART.fx.tear.cell;
-      const [, , , w, , ox, , z] = ROOK_SCRATCH_ART.fx.cells[cell];
-      // Texel columns of the tear left in view (whole texels, so a heal step reuses its cuts).
-      const c0 = Math.max(0, Math.min(w - 1, Math.round((span.left - ox) * z)));
-      const c1 = Math.max(c0 + 1, Math.min(w, Math.round((span.right - ox) * z)));
-      showCell(engine, v, 'fx', cell, [c0, c1], ox + c0 / z);
+      showCell(engine, v, 'fx', ROOK_SCRATCH_ART.fx.tear.cell, cut.cols, cut.left);
     }
   }
   for (const r of sim.rooks) {
@@ -301,7 +408,9 @@ function publish(engine, state, t) {
   engine.setData?.('scratchLast', sim?.log.at(-1) || '');
   engine.setData?.('scratchMemory', String(art?.status === 'ready' ? scratchArtBytes() : 0));
   const cam = engine.camera;
-  engine.setData?.('scratchView', cam ? `${Math.round(cam.w)}x${Math.round(cam.h)}` : '');
+  const seen = over && page ? page.input.view : cam;
+  engine.setData?.('scratchView', seen ? `${Math.round(seen.w)}x${Math.round(seen.h)}` : '');
+  engine.setData?.('scratchLayer', over && overlay?.root ? 'page' : !over && views.size ? 'street' : 'none');
   engine.setData?.('scratchAt', sim ? sim.damages.slice(0, 4).map((d) => `${Math.round(d.x)},${Math.round(d.y)}`).join(' ') : '');
 }
 
@@ -317,6 +426,14 @@ export const rookScratchFeature = {
   onTick(dtMs, t, engine) {
     if (!engine.started || !engine.stage) return;
     const s = ensureSim(engine);
+    // The setting can change in the middle of an attack: begin again on the other layer.
+    const wantOver = Boolean(globalThis.document?.getElementById?.('wrap')) && overlayAllowed({ choice: liteGraphicsChoice(), lite: engine.liteMemory, device: deviceKind(), safe: engine.canvas?.dataset?.safeGraphics === '1' });
+    if (wantOver !== over) {
+      s.clear();
+      freeArt();
+      over = wantOver;
+      page = null;
+    }
     if (reducedMotion()) {
       if (s.rooks.length || s.damages.length) s.clear();
       freeArt();
@@ -344,9 +461,18 @@ export const rookScratchFeature = {
     }
     // No rooks before their pictures are in (startIncident waited for the load).
     if (!ready) windowNow = 'off';
-    const cam = engine.camera || { w: 960, h: 408 };
-    s.update(t, { window: windowNow, allowed, view: { w: cam.w, h: cam.h } });
-    draw(engine, t);
+    if (over) {
+      // Nothing to draw and nothing coming: the page is not read and there is no layer.
+      const busy = ready && (windowNow !== 'off' || s.rooks.length || s.damages.length);
+      const input = busy ? pageStage(engine, t).input : { view: page?.input.view };
+      s.update(t, { window: windowNow, allowed: deviceKind() === 'phone' ? Math.min(1, allowed) : allowed, ...input });
+      if (busy) drawOver(t);
+      else overlay?.remove();
+    } else {
+      const cam = engine.camera || { w: 960, h: 408 };
+      s.update(t, { window: windowNow, allowed, view: { w: cam.w, h: cam.h } });
+      draw(engine, t);
+    }
     // Let the art go once nothing needs it.
     if (art && !st && !demo && !s.rooks.length && !s.damages.length) {
       if (!idleSince) idleSince = t;
@@ -357,7 +483,7 @@ export const rookScratchFeature = {
 
   /** QA / tests. */
   _state() {
-    return { sim, art: art?.status || 'none', street: { ...street }, layer, views: views.size, settings };
+    return { sim, art: art?.status || 'none', street: { ...street }, layer, views: views.size, settings, over, overlay, page };
   },
   _reset() {
     freeArt();
@@ -365,6 +491,9 @@ export const rookScratchFeature = {
     settings = ROOK_SCRATCH_SETTINGS;
     demo = null;
     layer = null;
+    overlay = null;
+    page = null;
+    over = false;
     street = { tsid: '', base: null, seen: 0, beatAt: 0 };
   },
 };

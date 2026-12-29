@@ -19466,6 +19466,30 @@
    "status": "kept",
    "ruling": "Austin 2026-12-29: marked \"build\" on the idea sheet.",
    "rows": []
+  },
+  {
+   "id": "rook-page-layer",
+   "title": "The attacking rooks fly over the whole page on a layer of their own, above the pack, the top row and the player badge, and never over an open window or the box being typed in; one bird on a phone; the old calm way over the street with Lite graphics on, none with reduced motion",
+   "kind": "behaviour",
+   "where": [
+    {
+     "file": "public/js/ui/rook-overlay.js",
+     "symbol": "createRookOverlay"
+    },
+    {
+     "file": "public/js/rook-scratch.js",
+     "symbol": "perchPoint peckStand blockedAt"
+    },
+    {
+     "file": "public/js/features/rook-scratch-feature.js",
+     "symbol": "overlayAllowed"
+    }
+   ],
+   "why": "Idea I904. Glitch's rooks were on a layer over its whole client (RookManager.as), chat and all. Keeping off windows and the typing box, one bird on a phone, how often they pick the pack or top row to land on and peck, and which players keep the calm version are ours.",
+   "noCompare": "Glitch's own rook art, moved to a higher layer.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-29: marked \"build\" on the idea sheet.",
+   "rows": []
   }
  ]
 }

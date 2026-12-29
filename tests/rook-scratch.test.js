@@ -293,7 +293,7 @@ describe('the layer takes no clicks (TSMainView.as 313-320)', () => {
     assert.equal(L.root.label, 'world-overlay', 'game.js orderPromptLayer keeps the interaction hint above');
     for (const c of L.root.children) assert.equal(c.eventMode, 'none');
   });
-  it('the feature draws only on the Pixi stage: no page element can cover a window or the verb menu', () => {
+  it('the feature makes no page element but the clear layer of js/ui/rook-overlay.js (I904, tests/rook-overlay.test.js)', () => {
     const src = readFileSync(join(root, 'public/js/features/rook-scratch-feature.js'), 'utf8');
     assert.doesNotMatch(src, /document\.(createElement|body)|appendChild\(/);
     assert.doesNotMatch(src, /eventMode = '(static|dynamic)'/);
