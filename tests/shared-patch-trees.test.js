@@ -28,7 +28,7 @@ import {
   sharedTreeSkill,
   TRANTSFORM_VERB,
 } from '../public/js/shared-patches.js?v=5f5e7ed3';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=022bb523';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=5275be8c';
 import { patchesFeature } from '../public/js/features/patches-feature.js?v=c3f08ef9';
 import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=52e4a02b';
 import { potionsFeature } from '../public/js/features/potions-feature.js?v=a74e5cc4';

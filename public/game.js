@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=091c6732';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8fbf55e5';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2f631514';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=2a3aa376';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -4016,7 +4016,7 @@ function recentTargetHere() {
  * tapping it counts as using it, it stays as long as you do, and after a walk the chooser opens with it lit.
  */
 function rememberInteractionTarget(target, { asked = false } = {}) {
-  if (!target?.sprite || target.sprite.destroyed) return;
+  if (!target?.sprite || target.sprite.destroyed || target.classId === 'garden_plot') return;
   const now = Date.now();
   const askedAt = interactionAskedAt.get(target);
   if (asked) interactionAskedAt.set(target, now);
@@ -11811,9 +11811,10 @@ function wireInteractableSprite(target) {
   // do bounds-based "smallest hit" among overlaps (sprite events alone can't).
   spr.eventMode = 'static';
   spr.cursor = 'pointer';
-  spr.on('pointerover', () => {
+  spr.on('pointerover', (e) => {
     // A post's arm under the pointer is its own target (FRIENDPOST): the post's outline stays off.
     if (!state.started || menuTarget || isScreenFxBlocking() || hoveredSignBoard) return;
+    if (e?.pointerType === 'touch' && isGardenThing(target)) return;
     setHoverTarget(target, { pointer: true });
   });
   spr.on('pointerout', () => {
@@ -12799,8 +12800,9 @@ function refreshVerbMenu(target) {
   renderVerbMenu(target, verbs);
   placeWorldVerbMenu(target);
   if (focused != null) {
-    const at = [...menu.querySelectorAll('.vm-row')].findIndex((r) => r.dataset.verb === focused);
-    focusVerbRow(menu, at < 0 ? null : at);
+    const rows = [...menu.querySelectorAll('.vm-row')];
+    const at = rows.findIndex((r) => r.dataset.verb === focused);
+    focusVerbRow(menu, at >= 0 && rows[at].getAttribute('aria-disabled') !== 'true' ? at : null);
   } else if (waited && !verbMenuWaiting(menu)) {
     // #586: the answer landed on a menu opened while it waited: its first row now, as openVerbMenu.
     focusVerbRow(menu);
@@ -14782,6 +14784,13 @@ function enterHeldBy() {
  * anything else opens its menu. A door whose Enter is off (already going) opens the menu.
  */
 function openMenuOrDoor(target) {
+  if (target?.classId === 'garden_plot' && !features.query('homeEditMode', engine)) {
+    if (hasTouchControls(window)) {
+      clickGardenPlot(target);
+      return;
+    }
+    if (startGardenTend(target.state?.gardenEntity || target)) return;
+  }
   if ((isOneClickDoor(target) || isModelHomeDoor(target)) && !currentAction) {
     const one = oneClickChoice(target, () => menuVerbsFor(target));
     if (one?.kind === 'run') {
@@ -45502,7 +45511,7 @@ async function main() {
       return;
     }
     const hit = pickInteractableAt(wx, wy);
-    if (hit) setHoverTarget(hit, { pointer: true });
+    if (hit && !(e?.pointerType === 'touch' && isGardenThing(hit))) setHoverTarget(hit, { pointer: true });
     else if (hoverTarget) clearHoverGlow();
     setQuoinCursor(!hit && features.query('quoinHover', { x: wx, y: wy }, engine) === true);
   };

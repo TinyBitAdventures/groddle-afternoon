@@ -85,6 +85,7 @@ import { addItem, countItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2
 import { JOB_WORK_REMOTE_BUBBLE_DY, buildJobWorkBubble, jobWorkToolSheet } from '../job-work-fx.js?v=b2eba518';
 import { gardenGrowModifier } from '../imagination-effects.js?v=97efb054';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
+import { greyWaitingVerbs } from '../street-objects.js?v=713aa0ae';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import {
   LOCK_LINE,
@@ -622,8 +623,9 @@ function sendAsk(engine, c, rec, save) {
   pending.open(req, rec);
   pending.send(req, () => c.send('garden_act', { req, verb: rec.base, ...rec.send }), {
     save,
-    done: (out) => unsent(engine, out, rec),
+    done: (out) => { unsent(engine, out, rec); if (rec.target) engine.refreshVerbMenu?.(rec.target); },
   });
+  if (rec.target) engine.refreshVerbMenu?.(rec.target);
   publish(engine);
 }
 
@@ -668,6 +670,7 @@ function answered(engine, msg, ok) {
     if (p.drawn) undrawAsked(engine, p);
     else redraw(engine);
     refuseLine(engine, msg);
+    if (p.target) engine.refreshVerbMenu?.(p.target);
     return;
   }
   // The local rules run on the plots as the server had them, with the page's own draws.
@@ -686,6 +689,7 @@ function answered(engine, msg, ok) {
   redrawAsked();
   redraw(engine);
   if (g) finishGrant(engine, g, before);
+  if (p.target) engine.refreshVerbMenu?.(p.target);
 }
 
 /** A Master Gardener pour the server worked: the pour here, its seeds' op once, the server's plots, the crops' grants. */
@@ -844,16 +848,33 @@ export const sharedGardensFeature = {
     return { rolls: grant.rolls || [], garden: true };
   },
 
-  /** game.js beginVerbAction: another player's crop in its planter's 60 seconds (GardenView.as 481-486). */
+  /** #2055: grey out shared garden verbs while an ask on this plot/bed is in flight. */
+  decorateVerbs(target, verbs, engine) {
+    if (engine?.mode !== 'multiplayer' || !isSharedTarget(target) || !shared(engine)) return null;
+    const isBed = target.classId === 'garden_new';
+    const id = isBed ? `bed:${gardenBedKey(target.state.garden)}` : (target.state?.plotKey ? plotId(gardenBedKey(target.state.garden), target.state.plotKey) : '');
+    const waiting = Boolean(id) && [...pending.values()].some((p) => p.id === id);
+    if (!waiting) return null;
+    return greyWaitingVerbs(verbs, (v) => {
+      const base = String(v.id || '').split(':')[0];
+      return isBed ? v.id === 'water_all' : VERBS.has(base);
+    });
+  },
+
+  /** game.js beginVerbAction: another player's crop in its planter's 60 seconds, or an in-flight ask (#2055). */
   verbRefusedNow(target, verbId, engine) {
+    const base = String(verbId || '').split(':')[0];
+    const isBed = target?.classId === 'garden_new';
     // G1306: not online, a shared plot's or bed's verb is refused before its bar (ask says the same after).
     if (engine?.mode === 'multiplayer' && isSharedTarget(target) && sharedOffline(bind(engine)) && !shared(engine)) {
-      const base = String(verbId || '').split(':')[0];
-      const isBed = target.classId === 'garden_new';
       if (isBed ? verbId === 'water_all' : VERBS.has(base) && (base === verbId || base === 'plant')) return waitLine(client, COPY.connecting);
     }
+    if (engine?.mode === 'multiplayer' && isSharedTarget(target) && shared(engine)) {
+      const id = isBed ? `bed:${gardenBedKey(target.state.garden)}` : (target.state?.plotKey ? plotId(gardenBedKey(target.state.garden), target.state.plotKey) : '');
+      if (id && (isBed ? verbId === 'water_all' : VERBS.has(base)) && [...pending.values()].some((p) => p.id === id)) return waitLine(client, COPY.busy);
+    }
     // #1093: a second seed or Guano while the first is asked: Glitch's line before the bar.
-    if (target?.classId === 'garden_plot' && shared(engine) && ledgerAskOut() && ['plant', 'fertilize'].includes(String(verbId || '').split(':')[0])) return GARDEN_SLOW_DOWN_LINE;
+    if (target?.classId === 'garden_plot' && shared(engine) && ledgerAskOut() && ['plant', 'fertilize'].includes(base)) return GARDEN_SLOW_DOWN_LINE;
     if (verbId !== 'harvest' || target?.classId !== 'garden_plot' || !target.state?.garden?.shared || !shared(engine)) return null;
     return lockedFor(target.state.plot, me()) ? LOCK_LINE : null;
   },

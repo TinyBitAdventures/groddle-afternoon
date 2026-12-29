@@ -76,6 +76,7 @@ import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
 import { patchesFeature } from './patches-feature.js?v=c3f08ef9';
+import { greyWaitingVerbs } from '../street-objects.js?v=713aa0ae';
 import {
   COPY,
   GRANT_CLASSES,
@@ -377,6 +378,14 @@ function sendReq(engine, payload) {
   return { req, send: () => client?.send('patch_act', { req, ...payload }) };
 }
 
+function pendingLandFor(key) {
+  if (!key) return false;
+  for (const p of pending.values()) {
+    if (p.key === key && p.phase === 'land') return true;
+  }
+  return false;
+}
+
 /** A shared soil target this feature answers for (its key), or ''. */
 function sharedKey(target) {
   if (!target || target.featureId !== 'patches' || !target.sharedPatch) return '';
@@ -442,9 +451,10 @@ function ask(engine, target, verbId) {
     flush = true;
   }
   const { req, send } = sendReq(engine, payload);
-  pending.open(req, { req, key, verb, verbId, phase: 'land', rolls });
+  pending.open(req, { req, key, verb, verbId, phase: 'land', rolls, target });
   // The ledger learns of a bean bought a moment ago from the save write (the plan's catch 1).
-  pending.send(req, send, { save: flush ? () => persist(engine) : null, done: (out) => unsent(engine, out) });
+  pending.send(req, send, { save: flush ? () => persist(engine) : null, done: (out) => { unsent(engine, out); engine.refreshVerbMenu?.(target); } });
+  engine.refreshVerbMenu?.(target);
   return true;
 }
 
@@ -486,8 +496,9 @@ function askTree(engine, target, verbId, { pour = false, k = null } = {}) {
   if (wire === 'poison' && qaPoisonMs > 0) payload.ms = qaPoisonMs;
   if (wire === 'trantsform' && Number.isInteger(k) && k >= 0) payload.k = k;
   const { req, send } = sendReq(engine, payload);
-  pending.open(req, { req, key, verb: wire, verbId, phase: 'land', tree: true, classId: target.classId });
-  pending.send(req, send, { done: (out) => unsent(engine, out) });
+  pending.open(req, { req, key, verb: wire, verbId, phase: 'land', tree: true, classId: target.classId, target });
+  pending.send(req, send, { done: (out) => { unsent(engine, out); engine.refreshVerbMenu?.(target); } });
+  engine.refreshVerbMenu?.(target);
   return true;
 }
 
@@ -501,6 +512,7 @@ function treeAnswered(engine, msg, ok, p, key) {
     if (msg.plot) takeOne(key, msg.plot);
     notify(engine);
     refuse(engine, refusalLine(msg.code, msg.message, p.verb));
+    engine.refreshVerbMenu?.(p.target);
     return;
   }
   if (p.verb === 'trantsform') {
@@ -532,6 +544,7 @@ function treeAnswered(engine, msg, ok, p, key) {
   if (msg.plot) takeOne(key, msg.plot);
   notify(engine);
   if (g) finishGrant(engine, g, before);
+  engine.refreshVerbMenu?.(target || p.target);
 }
 
 /** A shared tend or dig's action bar began: tell the server (the one-tender lock). */
@@ -592,6 +605,7 @@ function answered(engine, msg, ok) {
     if (msg.plot) takeOne(key, msg.plot);
     notify(engine);
     refuse(engine, refusalLine(msg.code, msg.message, p.verb));
+    engine.refreshVerbMenu?.(p.target);
     return;
   }
   // The local rules run on the plot as the server had it, with the page's own draws.
@@ -609,6 +623,7 @@ function answered(engine, msg, ok) {
   if (msg.plot) takeOne(key, msg.plot);
   notify(engine);
   if (g) finishGrant(engine, g, before);
+  engine.refreshVerbMenu?.(p.target);
 }
 
 /** A grant from an answer: the verb here added its items (else they go in here), the save, then the ack. */
@@ -753,7 +768,9 @@ export const sharedPatchesFeature = {
     if (c.state === 'online' && !serverOff && mayAskStreet(syncedStreet) && c.street === syncedStreet && !copy.snap && wall - syncAskedAt >= SYNC_RETRY_MS) {
       askSync(c, syncedStreet);
     }
-    if (pending.expire().some((p) => p.phase === 'land')) engine.toast?.(COPY.timeout, 2400);
+    const expired = pending.expire();
+    if (expired.some((p) => p.phase === 'land')) engine.toast?.(COPY.timeout, 2400);
+    for (const p of expired) if (p.target) engine.refreshVerbMenu?.(p.target);
   },
 
   /** game.js executeVerb: a shared soil verb, or a shared Patch tree's pet, water or harvest, asks the server before it lands. */
@@ -798,13 +815,32 @@ export const sharedPatchesFeature = {
     return ask(engine, target, verbId);
   },
 
-  /** game.js beginVerbAction: another player tending (or digging) refuses before the bar (patch.js 171-174, 373-381). */
+  /** #2055: grey out shared Patch tree/soil verbs while an ask is in flight (parity with street-objects-feature). */
+  decorateVerbs(target, verbs, engine) {
+    if (engine?.mode !== 'multiplayer' || !enabled || !shared(engine)) return null;
+    const treeKey = sharedTreeKey(target);
+    if (treeKey && pendingLandFor(treeKey)) {
+      return greyWaitingVerbs(verbs, (v) => TREE_VERBS.includes(String(v.id || '')));
+    }
+    const key = sharedKey(target);
+    if (key && pendingLandFor(key)) {
+      return greyWaitingVerbs(verbs, (v) => SOIL_VERBS.has(String(v.id || '').split(':')[0]));
+    }
+    return null;
+  },
+
+  /** game.js beginVerbAction: another player tending (or digging), or our own in-flight ask (#2055), refuses before the bar. */
   verbRefusedNow(target, verbId, engine) {
     const key = sharedKey(target);
+    const treeKey = sharedTreeKey(target);
+    const base = String(verbId || '').split(':')[0];
     // G1306: not online, a shared plot's soil verb or a shared Patch tree's verb is refused before its bar.
     if (engine?.mode === 'multiplayer' && enabled && !shared(engine) && live(engine) && sharedOffline(client)) {
-      const base = String(verbId || '').split(':')[0];
-      if ((key && SOIL_VERBS.has(base)) || (sharedTreeKey(target) && TREE_VERBS.includes(verbId))) return waitLine(client, COPY.connecting);
+      if ((key && SOIL_VERBS.has(base)) || (treeKey && TREE_VERBS.includes(verbId))) return waitLine(client, COPY.connecting);
+    }
+    if (engine?.mode === 'multiplayer' && enabled && shared(engine)) {
+      if (treeKey && TREE_VERBS.includes(verbId) && pendingLandFor(treeKey)) return waitLine(client, COPY.waiting);
+      if (key && SOIL_VERBS.has(base) && pendingLandFor(key)) return waitLine(client, COPY.waiting);
     }
     if (!key || !shared(engine)) return null;
     return refusedBeforeBar(copy.plots.get(key), verbId, me());

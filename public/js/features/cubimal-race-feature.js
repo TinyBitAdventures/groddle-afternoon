@@ -262,12 +262,11 @@ function poof(engine, x, y) {
 // —— Race ———————————————————————————————————————————————————————————————
 
 function busyForCubimal(engine) {
-  // #1774: Glitch's npc_cubimal_base verbs.race has no location restriction, so own homes
-  // (home street, yards, house, tower, apartment, treehouse) and visited homes (MPH_* scenes)
-  // allow racing unless Decorate/Cultivate mode or another panel/verb/instance is active.
+  // #1774 / #2045: Glitch's npc_cubimal_base verbs.race has no location restriction, so own homes,
+  // visited homes (MPH_* scenes), and leave-free interior rooms (HALLCLUB_*/HALLLIB_*) allow racing.
   return Boolean(
     engine.query?.('homeEditMode', engine) ||
-      engine.busy?.({ ignoreHome: true, ignoreInstance: Boolean(readVisitScene(engine.streetTsid)) })
+      engine.busy?.({ ignoreHome: true, ignoreInstance: Boolean(readVisitScene(engine.streetTsid) || engine.sceneLeavesFree?.()) })
   );
 }
 

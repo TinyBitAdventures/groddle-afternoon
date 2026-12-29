@@ -271,11 +271,10 @@ function giveBack(engine, { quiet = false } = {}) {
 }
 
 function busyForCubimal(engine) {
-  // #1774: own homes and visited homes allow cubimal battles too unless decorating/cultivating
-  // or another panel/verb/instance is active.
+  // #1774 / #2045: own homes, visited homes, and leave-free rooms (HALLCLUB_*/HALLLIB_*) allow cubimal battles too.
   return Boolean(
     engine.query?.('homeEditMode', engine) ||
-      engine.busy?.({ ignoreHome: true, ignoreInstance: Boolean(readVisitScene(engine.streetTsid)) })
+      engine.busy?.({ ignoreHome: true, ignoreInstance: Boolean(readVisitScene(engine.streetTsid) || engine.sceneLeavesFree?.()) })
   );
 }
 

@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
 
 import { VERB_TEXT } from '../public/js/player-verbs-mp.js?v=679277c4';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=24d0ad97';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=2635ab0d';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
 import { createQuestState } from '../public/js/quests.js?v=ae5a639b';
 

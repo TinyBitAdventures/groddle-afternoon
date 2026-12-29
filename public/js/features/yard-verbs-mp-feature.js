@@ -125,6 +125,7 @@ import { savedThrough, saveStore } from '../save-store.js?v=c5aa5326';
 import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=c102d0ac';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=b64c723b';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=c3f08ef9';
+import { greyWaitingVerbs } from '../street-objects.js?v=713aa0ae';
 import {
   BACK_YARD_STREET,
   LOCAL_ANIMAL_VERBS,
@@ -994,8 +995,25 @@ function createSession(engine, client) {
 
   /** An ask for this thing is still waiting on the site. */
   function asking(kind, id) {
-    for (const a of sent.values()) if ((a.yard || a.plot) && a.kind === kind && a.id === id) return true;
+    for (const a of sent.values()) if ((a.yard || a.plot || a.stock || a.plant) && a.kind === kind && a.id === id) return true;
     return false;
+  }
+
+  function askingTarget(target) {
+    const v = target?.yardVisit;
+    return Boolean(visit && v && asking(v.kind, v.id));
+  }
+
+  function refusedNow(target, verbId) {
+    const v = target?.yardVisit;
+    if (!visit || !v) return null;
+    const base = String(verbId || '').split(':')[0];
+    if (String(verbId || '').startsWith('questverb_')) return null;
+    if (v.kind === 'animal' && (LOCAL_ANIMAL_VERBS[target.classId] || []).includes(base)) return null;
+    if ((v.kind === 'tree' || v.kind === 'animal') && !allowedVerbs(v.kind, target.classId).includes(base)) return null;
+    if (v.kind === 'rock' && base !== 'mine') return null;
+    if (asking(v.kind, v.id)) return STOCK_TEXT_BUSY;
+    return null;
   }
 
   /**
@@ -1035,6 +1053,7 @@ function createSession(engine, client) {
     sent.set(req, { owner: visit.owner, kind: v.kind, id: v.id, verb: base, yard: true, target, verbId, roll, at: Date.now() });
     client.send('home_yard', { req, owner: visit.owner, kind: v.kind, id: wireId(v.id), verb: base });
     last = `sent:${v.kind}:${v.id}:${base}`;
+    engine.refreshVerbMenu?.(target);
     publish();
     return true;
   }
@@ -1284,6 +1303,7 @@ function createSession(engine, client) {
       }
       refreshVisit();
     }
+    if (ask?.target) engine.refreshVerbMenu?.(ask.target);
     publish();
   });
 
@@ -1511,6 +1531,7 @@ function createSession(engine, client) {
       // and an act it settles after the page gave up spent the day's use and paid nothing.
       if ((a.stock || a.plant || a.yard || a.plot) && wall - a.at > Math.max(ASK_MS, answerWaitMs(client))) {
         sent.delete(r);
+        if (a.target) engine.refreshVerbMenu?.(a.target);
         notice(T.failed, 2400);
       }
     }
@@ -1577,6 +1598,8 @@ function createSession(engine, client) {
   return {
     get visit() { return visit; },
     askStock,
+    askingTarget,
+    refusedNow,
     animalLeaves,
     grantFor(target, verbId) {
       // yard1205: a tree's or animal's verb the site said yes to (or my own missed roll): its roll, and
@@ -1703,14 +1726,36 @@ export const yardVerbsMpFeature = {
     return session ? session.runVerb(target, verbId) : false;
   },
 
-  /** A visited tree's or animal's menu: only what a visitor may do (the owner's verbs are left off). */
+  /** A visited tree's or animal's menu: only what a visitor may do, greyed while waiting on the site (#2055). */
   decorateVerbs(target, verbs) {
     const v = visitTarget(target);
-    if (!v || v.kind === 'plot') return null;
-    if (v.kind === 'rock') return verbs.filter((row) => ['mine', 'talk_to'].includes(String(row.id || '').split(':')[0]));
-    if (v.kind === 'node') return verbs;
-    const ok = new Set(allowedVerbs(v.kind, target.classId));
-    return verbs.filter((row) => String(row.id || '').startsWith('questverb_') || ok.has(String(row.id || '').split(':')[0]));
+    if (!v) return null;
+    if (v.kind === 'plot') {
+      return session?.askingTarget?.(target) ? greyWaitingVerbs(verbs, () => true) : null;
+    }
+    let out;
+    if (v.kind === 'rock') out = verbs.filter((row) => ['mine', 'talk_to'].includes(String(row.id || '').split(':')[0]));
+    else if (v.kind === 'node') out = verbs;
+    else {
+      const ok = new Set(allowedVerbs(v.kind, target.classId));
+      out = verbs.filter((row) => String(row.id || '').startsWith('questverb_') || ok.has(String(row.id || '').split(':')[0]));
+    }
+    if (session?.askingTarget?.(target)) {
+      const waited = greyWaitingVerbs(out, (row) => {
+        const base = String(row.id || '').split(':')[0];
+        if (String(row.id || '').startsWith('questverb_')) return false;
+        if (v.kind === 'rock') return base === 'mine';
+        if (v.kind === 'animal' && (LOCAL_ANIMAL_VERBS[target.classId] || []).includes(base)) return false;
+        return v.kind === 'node' || allowedVerbs(v.kind, target.classId).includes(base);
+      });
+      if (waited) return waited;
+    }
+    return out;
+  },
+
+  /** #2055: refuse a second bar on a visited tree/animal/plot/rock while an ask is waiting on the site. */
+  verbRefusedNow(target, verbId) {
+    return session ? session.refusedNow(target, verbId) : null;
   },
 
   /** Anything else on a visited tree or animal is its owner's. */

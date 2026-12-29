@@ -295,9 +295,9 @@ function createSession(engine, client) {
       // (avoids burning a fresh player with a non-series block or a block already checked off).
       const reqs = getQuestCatalog()?.[quest]?.requirements || [];
       if (reqs.length) {
-        const req = reqs.find((r) => r.event === counter || r.id === counter);
+        const req = reqs.find((r) => r.name === counter || r.event === counter || r.id === counter);
         if (!req) return false;
-        const done = Number(run.progress?.[req.id] || 0);
+        const done = Number(run.progress?.[req.name] ?? run.progress?.[req.id] ?? 0);
         if (done >= (Number(req.num) || 1)) return false;
       }
     }

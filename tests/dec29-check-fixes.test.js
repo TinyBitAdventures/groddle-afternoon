@@ -1,225 +1,133 @@
-/**
- * Regression tests for Dec 29 check fixes:
- * - #2029/#2030: www.groddleafternoon.com WS origin + client lastError / realtimeLine diagnostics
- * - Global (Lovenlife): secret-spots-panel z-index above modals + found-spot achievement reconciliation
- * - #2024: applyBuff stamps seenAt + resumeBuffsAfterAway never shifts active appliedAt into future
- * - Bugs #34: doubled floaty quoins guards (clearNaturalQuoins, streetArriving, quoinsShared)
- * - Global (AmbroseCat): Rainbow Run FUTURE_SWING_30 sound mapping & playCue wiring
- * - #2031: isStraddlingExtLightDeco drops Chilling Light light_shafts_blue_bottom without touching solid decos
- * - #2032: signpostArmBoxes keeps Chilling Light Ice Nubbins off the Icicle Dangles signpost arm
- * - #2019/#2020: Lite VRAM budgets, music-voice non-loop handOver onEnded, Rook/realtime Lite caps
- * - #2015: brand-new wear tools in Group Hall Shop Boxes (isShopBoxTool, shopStockMax, takeFullWearCopies)
- * - #2012: MultiplayerSave::isTutorialGraduation one-shot graduation transition
- */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, it } from 'node:test';
 
-import { applyBuff, createBuffState, listActiveBuffs, resumeBuffsAfterAway } from '../public/js/buffs.js?v=0fd2f2b5';
-import { setContentCatalogs } from '../public/js/content-catalogs.js?v=256d50bb';
-import { realtimeLine } from '../public/js/features/bug-report-feature.js?v=f83475bd';
-import { isShopBoxTool, shopStockMax } from '../public/js/group-hall-social.js?v=26e7ee67';
-import { ICE_NUBBIN_SPOTS } from '../public/js/ice-nubbin-spots-data.js?v=f7bfc5f2';
-import { createMusicVoice } from '../public/js/music-voice.js?v=3218d24e';
-import { isStraddlingExtLightDeco } from '../public/js/street-ext.js?v=476c74c3';
-import {
-  BLUR_TILE_BUDGET_BYTES,
-  BLUR_TILE_BUDGET_BYTES_LITE,
-  BLUR_TILE_KEEP_BYTES,
-  BLUR_TILE_KEEP_BYTES_LITE,
-  RECOLOUR_BUDGET_BYTES,
-  RECOLOUR_BUDGET_BYTES_LITE,
-} from '../public/js/street-render.js?v=bd908546';
-import { SOUND_FILES } from '../public/js/sound-keys.js?v=7389059b';
-import { bindToolInventory, createToolConditionState, syncToolCopies, takeFullWearCopies, toolCopies, useToolCondition } from '../public/js/tools.js?v=c4367706';
-import { signpostArmBoxes } from '../tools/build-ice-nubbin-spots.mjs';
-import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
-import { HAS_PHP, PHP } from './php.js';
+import { GAME_DIR } from '../tools/repos.mjs';
+import { loadContentCatalogsFromDir, getQuestCatalog, resetContentCatalogs } from '../public/js/content-catalogs.js?v=256d50bb';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=2635ab0d';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=0aaec0cb';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=18aec8aa';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=5a2fab4b';
 
-const ROOT = join(import.meta.dirname, '..');
-const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
-setContentCatalogs({ buffs: JSON.parse(read('public/assets/content/buffs.json')) });
+const PUB = join(GAME_DIR, 'public');
+const read = (rel) => readFileSync(join(PUB, rel), 'utf8');
 
-describe('#2029/#2030: www.groddleafternoon.com WS origin and client diagnostics', () => {
-  it('allows www.groddleafternoon.com in groddle-realtime.service -origins', { skip: !HAS_SERVER }, () => {
-    const unit = readFileSync(join(SERVER_DIR, 'deploy/groddle-realtime.service'), 'utf8');
-    assert.match(unit, /-origins\s+[^\n]*www\.groddleafternoon\.com/);
-  });
+describe('#2049: Blocks That Rock (play_musicblocks) matches req.name and run.progress[req.name]', () => {
+  it('counts valid musicblock plays for fresh players, skips completed blocks and non-series blocks', async () => {
+    resetContentCatalogs();
+    await loadContentCatalogsFromDir(join(PUB, 'assets/content'));
+    const q = getQuestCatalog().play_musicblocks;
+    assert.ok(q && q.requirements.length === 25, 'play_musicblocks catalog loaded');
+    assert.ok(q.requirements.some((r) => r.name === 'musicblock_b_brown_01_played' && !r.event), 'catalog uses r.name');
 
-  it('realtimeLine appends socket state and lastError when not on a street', () => {
-    const line = realtimeLine({
-      mode: 'multiplayer',
-      query: () => ({ street: '', wanted: 'GLI32G3NUTD100I', state: 'offline', closeCode: 1006, lastError: 'close:1006' }),
-    });
-    assert.equal(line, 'rt none (asked GLI32G3NUTD100I) [offline close:1006]');
-    const okLine = realtimeLine({
-      mode: 'multiplayer',
-      query: () => ({ street: 'HOME_520', wanted: 'HOME_520', state: 'online', closeCode: 0, lastError: '' }),
-    });
-    assert.equal(okLine, 'rt HOME_520');
-  });
-});
-
-describe('#2024: Nostalgia buff survives reload mid-trip without shifting appliedAt into the future', () => {
-  it('applyBuff stamps seenAt and resumeBuffsAfterAway keeps active appliedAt <= now', () => {
-    const state = createBuffState();
-    const T0 = 1_700_000_000_000;
-    // Simulate hours-stale seenAt from an earlier buff session.
-    state.seenAt = T0 - 4 * 3600_000;
-    const res = applyBuff(state, 'ancestral_nostalgia', null, T0);
-    assert.equal(res.ok, true);
-    assert.equal(state.seenAt, T0, 'applyBuff refreshes seenAt');
-    // Reload 5 minutes later.
-    const T1 = T0 + 5 * 60_000;
-    resumeBuffsAfterAway(state, null, T1);
-    const active = listActiveBuffs(state, T1);
-    assert.equal(active.some((b) => b.classTsid === 'ancestral_nostalgia'), true, 'buff stays visible after away reload');
-    assert.ok(state.active.ancestral_nostalgia.appliedAt <= T1, 'appliedAt never pushed past now');
-  });
-
-  it('resumeBuffsAfterAway does not shift an already-active buff appliedAt even on a legacy save with stale seenAt', () => {
-    const state = createBuffState();
-    const T0 = 1_700_000_000_000;
-    applyBuff(state, 'ancestral_nostalgia', null, T0);
-    // Simulate a pre-fix save whose seenAt was 3 hours earlier than appliedAt.
-    state.seenAt = T0 - 3 * 3600_000;
-    const T1 = T0 + 10_000;
-    resumeBuffsAfterAway(state, null, T1);
-    assert.ok(state.active.ancestral_nostalgia.appliedAt <= T1);
-    assert.equal(listActiveBuffs(state, T1).some((b) => b.classTsid === 'ancestral_nostalgia'), true);
-  });
-});
-
-describe('Global (AmbroseCat): Rainbow Run FUTURE_SWING_30 music', () => {
-  it('maps FUTURE_SWING_30 to Rainbow-Run_1291879159.mp3 and plays via playCue', () => {
-    assert.equal(SOUND_FILES.FUTURE_SWING_30, 'assets/audio/ambient/Rainbow-Run_1291879159.mp3');
-    const src = read('public/js/quest-rooms/rainbow-run.js');
-    assert.match(src, /playCue\(RUN_MUSIC_URL/);
-  });
-});
-
-describe('#2031: straddling light/glow overlays clipped out of street extensions', () => {
-  it('flags Chilling Light light_shafts_blue_bottom straddling lw while keeping solid decos and non-straddling lights', () => {
-    assert.equal(isStraddlingExtLightDeco({ sprite: 'light_shafts_blue_bottom', x: 6189, w: 267 }, 6180, 0, true), true);
-    assert.equal(isStraddlingExtLightDeco({ sprite: 'groddle_light_pool', x: 2076, w: 672 }, 2160, 0, true), true);
-    assert.equal(isStraddlingExtLightDeco({ sprite: 'light_shafts_blue_bottom', x: 6500, w: 200 }, 6180, 0, true), false);
-    assert.equal(isStraddlingExtLightDeco({ sprite: 'beam_wood_1', x: 3120, w: 787 }, 3110, 0, true), false);
-  });
-});
-
-describe('#2032: Chilling Light Ice Nubbins stay clear of the Icicle Dangles signpost arm', () => {
-  it('generates signpost arm boxes for Chilling Light and places zero Ice Nubbins inside them', () => {
-    const street = JSON.parse(read('public/assets/streets/GHFATC8M4RD3E61.json'));
-    const arms = signpostArmBoxes(street);
-    assert.ok(arms.length >= 2, 'Chilling Light has signpost arms');
-    const spots = ICE_NUBBIN_SPOTS.GHFATC8M4RD3E61 || [];
-    assert.ok(spots.length > 0);
-    for (const [x, y] of spots) {
-      for (const arm of arms) {
-        const b = arm.block;
-        const hits = x > b.l && x < b.r && y > b.t && y < b.b;
-        assert.equal(hits, false, `Ice Nubbin (${x}, ${y}) overlaps ${arm.key} [${b.l}..${b.r}, ${b.t}..${b.b}]`);
-      }
-    }
-  });
-});
-
-describe('#2019/#2020: Lite VRAM budgets and iPad non-loop AudioBuffer handOver', () => {
-  it('sets tighter Lite VRAM caps than desktop budgets', () => {
-    assert.ok(BLUR_TILE_KEEP_BYTES_LITE < BLUR_TILE_KEEP_BYTES);
-    assert.ok(BLUR_TILE_BUDGET_BYTES_LITE < BLUR_TILE_BUDGET_BYTES);
-    assert.ok(RECOLOUR_BUDGET_BYTES_LITE < RECOLOUR_BUDGET_BYTES);
-  });
-
-  it('handOver supports non-looping playlist tracks and invokes onEnded', () => {
-    let endedCb = null;
-    let started = null;
-    const srcNode = {
-      buffer: null,
-      loop: false,
-      onended: null,
-      connect() {},
-      start(_when, offset) { started = offset; },
-      stop() {},
+    const handlers = {};
+    const client = {
+      state: 'online',
+      me: { id: 10 },
+      on(ev, fn) { (handlers[ev] ||= []).push(fn); return () => {}; },
+      send() { return true; },
     };
-    const ctx = { currentTime: 10, createBufferSource: () => srcNode };
-    const el = { currentTime: 4, muted: false, loop: false, pause() {}, removeAttribute() {}, load() {}, play: () => Promise.resolve() };
-    const voice = createMusicVoice({ url: 'test.mp3', el, node: { disconnect() {} }, gain: { gain: { value: 1 }, disconnect() {} }, ctx });
-    let fired = 0;
-    const ok = voice.handOver({ duration: 120 }, { loop: false, onEnded: () => { fired += 1; } });
-    assert.equal(ok, true);
-    assert.equal(srcNode.loop, false);
-    assert.equal(started, 4);
-    endedCb = srcNode.onended;
-    assert.equal(typeof endedCb, 'function');
-    endedCb();
-    assert.equal(fired, 1);
+    const achieved = [];
+    const questState = {
+      active: { play_musicblocks: { progress: { musicblock_b_brown_02_played: 1 } } },
+      completed: {},
+      offers: { distinct: {}, failed: {} },
+    };
+    const engine = {
+      mode: 'multiplayer',
+      started: true,
+      streetTsid: 'HALLCLUB_697',
+      pc: { name: 'CS', energy: 500, mood: 500, maxEnergy: 500, maxMood: 500, level: 30, currants: 1000, imagination: 0 },
+      inv: {},
+      questState,
+      setData() {},
+      toast() {},
+      pushActivity() {},
+      playSound() {},
+      save() {},
+      refreshPack() {},
+      achievement(counter, amt) {
+        achieved.push([counter, amt]);
+        questState.active.play_musicblocks.progress[counter] = (questState.active.play_musicblocks.progress[counter] || 0) + amt;
+      },
+      query(hook) {
+        if (hook === 'realtimeClient') return client;
+        return null;
+      },
+    };
+    playerVerbsMpFeature.init(engine);
+    playerVerbsMpFeature.onTick?.(16, Date.now(), engine);
+    const questCounters = () => achieved.filter(([c]) => c.startsWith('musicblock_') && c.endsWith('_played'));
+
+    // 1. Valid uncompleted block for fresh player -> counts and consumes player 21.
+    for (const fn of handlers['msg:verb_done'] || []) {
+      fn({ status: 'ok', verb: 'play_for', to: { id: 21, name: 'Flask' }, block: 'musicblock_b_brown_01', ref: 'r1' });
+    }
+    assert.deepEqual(questCounters(), [['musicblock_b_brown_01_played', 1]]);
+    assert.deepEqual(questState.offers.distinct.play_musicblocks.played_for, ['21']);
+
+    // 2. Already-completed block (b_brown_02) for a fresh player (22) -> must NOT count or burn player 22!
+    for (const fn of handlers['msg:verb_done'] || []) {
+      fn({ status: 'ok', verb: 'play_for', to: { id: 22, name: 'Mogen' }, block: 'musicblock_b_brown_02', ref: 'r2' });
+    }
+    assert.equal(questCounters().length, 1);
+    assert.ok(!questState.offers.distinct.play_musicblocks.played_for.includes('22'));
+
+    // 3. Non-series block (musicblock_trumpets) for player 22 -> must NOT count or burn player 22!
+    for (const fn of handlers['msg:verb_done'] || []) {
+      fn({ status: 'ok', verb: 'play_for', to: { id: 22, name: 'Mogen' }, block: 'musicblock_trumpets', ref: 'r3' });
+    }
+    assert.equal(questCounters().length, 1);
+    assert.ok(!questState.offers.distinct.play_musicblocks.played_for.includes('22'));
+
+    // 4. Valid uncompleted block (b_brown_03) for player 22 -> counts now!
+    for (const fn of handlers['msg:verb_done'] || []) {
+      fn({ status: 'ok', verb: 'play_for', to: { id: 22, name: 'Mogen' }, block: 'musicblock_b_brown_03', ref: 'r4' });
+    }
+    assert.deepEqual(questCounters().at(-1), ['musicblock_b_brown_03_played', 1]);
+    assert.deepEqual(questState.offers.distinct.play_musicblocks.played_for, ['21', '22']);
   });
 });
 
-describe('#2015: brand-new wear tools in Group Hall Shop Boxes', () => {
-  it('allows full-condition wear tools, blocks worn copies, and queues brand-new copies first', () => {
-    assert.equal(isShopBoxTool('class_axe'), true);
-    assert.equal(isShopBoxTool('pick'), true);
-    assert.equal(isShopBoxTool('firefly_jar'), false);
-    assert.equal(isShopBoxTool('potion_favor'), false);
-
-    const inv = { class_axe: 2 };
-    const ts = createToolConditionState();
-    bindToolInventory(ts, inv);
-    syncToolCopies(ts, 'class_axe');
-    assert.equal(shopStockMax('class_axe', inv, ts), 2, 'both brand-new axes allowed');
-    useToolCondition(ts, 'class_axe', 5);
-    assert.equal(shopStockMax('class_axe', inv, ts), 1, 'only the unused axe may be stocked');
-    const moved = takeFullWearCopies(ts, 'class_axe', 1);
-    assert.equal(moved, 1);
-    const copies = toolCopies(ts, 'class_axe');
-    assert.equal(copies[copies.length - 1].remaining, copies[copies.length - 1].capacity, 'brand-new copy moved to tail for removal');
-    assert.ok(copies[0].remaining < copies[0].capacity, 'worn copy kept in pack');
+describe('#2045: cubimal racing, battles, and meditation work in Group Hall rooms (sceneLeavesFree)', () => {
+  it('cubimal-race, cubimal-battle, and meditation allow leave-free rooms like HALLCLUB_697', () => {
+    assert.match(read('js/features/cubimal-race-feature.js'), /ignoreInstance: Boolean\(readVisitScene\(engine\.streetTsid\) \|\| engine\.sceneLeavesFree\?\.\(\)\)/);
+    assert.match(read('js/features/cubimal-battle-feature.js'), /ignoreInstance: Boolean\(readVisitScene\(engine\.streetTsid\) \|\| engine\.sceneLeavesFree\?\.\(\)\)/);
+    assert.match(read('js/features/meditation-feature.js'), /return Boolean\(readVisitScene\(engine\?\.streetTsid\) \|\| engine\?\.sceneLeavesFree\?\.\(\)\);/);
+    assert.equal(typeof cubimalRaceFeature.runPackVerb, 'function');
+    assert.equal(typeof cubimalBattleFeature.runPackVerb, 'function');
+    assert.equal(typeof meditationFeature.packVerbs, 'function');
   });
 });
 
-describe('#2012: MultiplayerSave::isTutorialGraduation fires once on graduation', { skip: !HAS_SITE || !HAS_PHP }, () => {
-  it('returns true only on active/paused -> done/skipped transition', () => {
-    const code = `
-      require ${JSON.stringify(join(process.env.HOME || '', 'Cove/Sites/minn-engine.localhost/public/minn/src/Minn/Json.php'))};
-      require ${JSON.stringify(join(SITE_DIR, 'src/SaveShape.php'))};
-      require ${JSON.stringify(join(SITE_DIR, 'src/MultiplayerSave.php'))};
-      use Groddle\\Minn\\MultiplayerSave;
-      $mkRow = fn($status) => ['data' => json_encode(['v' => 1, 'entries' => ['playerState' => json_encode(['systems' => ['features' => ['newxp' => ['status' => $status]]]])]])];
-      $mkIn = fn($status) => ['systems' => ['features' => ['newxp' => ['status' => $status]]]];
-      echo json_encode([
-        MultiplayerSave::isTutorialGraduation($mkRow('active'), $mkIn('done')),
-        MultiplayerSave::isTutorialGraduation($mkRow('paused'), $mkIn('skipped')),
-        MultiplayerSave::isTutorialGraduation($mkRow('done'), $mkIn('done')),
-        MultiplayerSave::isTutorialGraduation($mkRow(''), $mkIn('done')),
-        MultiplayerSave::isTutorialGraduation(null, $mkIn('done')),
-        MultiplayerSave::isTutorialGraduation($mkRow('active'), $mkIn('active')),
-      ]);
-    `;
-    const out = JSON.parse(execFileSync(PHP, ['-r', code], { encoding: 'utf8' }));
-    assert.deepEqual(out, [true, true, false, false, false, false]);
+describe('#1973: garden plots never open the full verb menu via recentInteractionTarget or touch hover', () => {
+  it('guards rememberInteractionTarget, openMenuOrDoor, pointerover, and runHoverMove for garden plots', () => {
+    const g = read('game.js');
+    assert.match(g, /function rememberInteractionTarget\(target, \{ asked = false \} = \{\}\) \{\n\s+if \(!target\?\.sprite \|\| target\.sprite\.destroyed \|\| target\.classId === 'garden_plot'\) return;/);
+    assert.match(g, /function openMenuOrDoor\(target\) \{\n\s+if \(target\?\.classId === 'garden_plot' && !features\.query\('homeEditMode', engine\)\)/);
+    assert.match(g, /spr\.on\('pointerover', \(e\) => \{[\s\S]{0,220}if \(e\?\.pointerType === 'touch' && isGardenThing\(target\)\) return;/);
+    assert.match(g, /if \(hit && !\(e\?\.pointerType === 'touch' && isGardenThing\(hit\)\)\) setHoverTarget\(hit, \{ pointer: true \}\);/);
   });
 });
 
-describe('#2038, #2043, and Open House Library annex door tooltip', () => {
-  it('#2038: hall-extras-feature validates opaque pixels and builds CanvasSource before hiding banner art', () => {
-    const src = read('public/js/features/hall-extras-feature.js');
-    assert.match(src, /function hasOpaquePixels/);
-    assert.match(src, /new PIXI\.CanvasSource\(/);
-    assert.match(src, /art\.drawnBy = 'hall-banner-cloth'/);
-  });
+describe('#2055: shared patches, visited yards, and shared gardens guard in-flight RTT and refresh verb menus', () => {
+  it('exports decorateVerbs + verbRefusedNow + refreshVerbMenu across all 3 features and keeps refreshVerbMenu focus on enabled rows', () => {
+    const sp = read('js/features/shared-patches-feature.js');
+    assert.match(sp, /decorateVerbs\(target, verbs, engine\)/);
+    assert.match(sp, /pendingLandFor\(treeKey\)/);
+    assert.match(sp, /engine\.refreshVerbMenu\?\.\(target\)/);
 
-  it('#2043: seats-feature preserves remoteSeats across in-place room decor rebuilds', () => {
-    const src = read('public/js/features/seats-feature.js');
-    assert.match(src, /if \(!opts\?\.inPlace\)\s*\{\s*sitting = null;\s*remoteSeats\.clear\(\);/);
-  });
+    const yv = read('js/features/yard-verbs-mp-feature.js');
+    assert.match(yv, /verbRefusedNow\(target, verbId\)/);
+    assert.match(yv, /session\?\.askingTarget\?\.\(target\)/);
+    assert.match(yv, /engine\.refreshVerbMenu\?\.\(target\)/);
 
-  it('Mogen chat: hall-library-feature disables annex door verb with members-only reason for outsiders', () => {
-    const src = read('public/js/features/hall-library-feature.js');
-    assert.match(src, /const outsider = Boolean\(owner\?\.group\?\.id && Array\.isArray\(mine\)/);
-    assert.match(src, /enabled: false/);
+    const sg = read('js/features/shared-gardens-feature.js');
+    assert.match(sg, /decorateVerbs\(target, verbs, engine\)/);
+    assert.match(sg, /if \(rec\.target\) engine\.refreshVerbMenu\?\.\(rec\.target\)/);
+
+    const g = read('game.js');
+    assert.match(g, /rows\[at\]\.getAttribute\('aria-disabled'\) !== 'true' \? at : null/);
   });
 });

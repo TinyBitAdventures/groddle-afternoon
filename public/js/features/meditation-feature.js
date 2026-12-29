@@ -173,7 +173,7 @@ function levitationPhysics(engine) {
  * house or a home street was not one of them, for its owner or a visitor.
  */
 function inHomeVisit(engine) {
-  return Boolean(readVisitScene(engine?.streetTsid));
+  return Boolean(readVisitScene(engine?.streetTsid) || engine?.sceneLeavesFree?.());
 }
 
 function verbCtx(engine) {
