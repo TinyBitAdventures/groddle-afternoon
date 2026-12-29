@@ -4075,6 +4075,19 @@
    ]
   },
   {
+   "id": "color-unblocking-jump",
+   "title": "A higher jump in Color Unblocking, so one block can be cleared",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/quest-rooms/color-unblocking.js"
+    }
+   ],
+   "why": "At Glitch's own size a block is 135 px and a plain jump rises 106, so the charcoal block by the door would trap anybody without Triple Jump. No picture shows how players got past it.",
+   "rows": []
+  },
+  {
    "id": "ours-quest-room-esquibeth",
    "title": "quest room esquibeth: the narration is the remake's own (G310): only the beats (when a line",
    "kind": "content",

@@ -2906,6 +2906,9 @@
   "public/js/quest-rooms/being-watched.js": {
     "ours: * Ours, for want of a picture: the walk lines between": "ours-quest-room-being-watched"
   },
+  "public/js/quest-rooms/color-unblocking.js": {
+    "ours: /** Ours: a plain jump rises 106 px and a block is 135,": "color-unblocking-jump"
+  },
   "public/js/quest-rooms/esquibeth.js": {
     "glitch-had-none: (turn_up_sound_overlay, LINES.soundBanner). Glitch had no button on": "esquibeth-sound-button",
     "ours: * only the words; ours adds \"Turn sound on\" while sound is off, above": "esquibeth-sound-button",
