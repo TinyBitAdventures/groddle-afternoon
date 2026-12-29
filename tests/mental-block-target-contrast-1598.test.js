@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fakeRoomCtx, testPixi } from './room-autoplay-harness.js';
 import { Display } from './fake-scene.js';
-import { MAP_STOP_LIT, room } from '../public/js/quest-rooms/mental-block.js?v=a9be9242';
+import { MAP_STOP_LIT, room } from '../public/js/quest-rooms/mental-block.js?v=f7d923b8';
 
 class RecGraphics extends Display {
   constructor() { super(); this.ops = []; this.pending = []; }
@@ -39,6 +39,7 @@ const PIXI = new Proxy({ Graphics: RecGraphics }, { get: (t, k) => (k in t ? t[k
 function enterRoom(stage, params = {}) {
   const ctx = fakeRoomCtx(room, { stage, params });
   ctx.PIXI = PIXI;
+  ctx.engine.buildStreetScene = () => new PIXI.Container();
   room.build(ctx, stage);
   room.enter(ctx);
   return ctx;
@@ -54,7 +55,7 @@ const LIGHT_BLUE = 0x86e3f6;
 
 describe('#1598 the target ring reads on every block colour', () => {
   it('no fill, a wide near-black edge at >= 0.85 alpha, and a narrower amber line over it', () => {
-    // MB2 station 3 solved: the tube sits over one blue block, so the ring shows.
+    // MB2 station 3 solved (cleops' picture): the tube at its first stop, over the red and blue column, so the ring shows.
     const ctx = enterRoom('mb2', { mbstation: '3', mbsolved: '1' });
     const v = ctx.data.view[2];
     assert.equal(v.landing.visible, true);

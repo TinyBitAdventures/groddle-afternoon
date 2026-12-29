@@ -1,7 +1,10 @@
 /**
  * Mental Block quick fixes toward the Snaps (Austin 2026-12-19, after #1576): the grass along the
- * walkable tops is limbo1's own ground_03 piece clipped to each walk line (not drawn spikes), the
- * ladders are solid black, and a billboard's face is one smooth gradient.
+ * walkable tops is limbo1's own ground pieces (not drawn spikes), the ladders are Glitch's black
+ * ones, and a billboard's face is one smooth pane, not two tones split by a hard line.
+ * Since 2026-12-29 both levels are measured from the players' whole-level pictures (mackenzie's, cleops'
+ * solved ones) by tools/room-pieces: these are the layouts' own pieces now, where the pictures show them,
+ * and the code draws none of them.
  * Snaps: research/art-briefs/quest-rooms-pack3-2026-11-17/01-mental-block/ref/snap-114019.png,
  * snap-113711.png, snap-252621.png.
  */
@@ -11,108 +14,60 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import {
-  EDGE_PAD,
-  GROUND_EDGE,
-  INK,
-  SHELF_Y,
-  groundEdgeSpots,
-  groundRuns,
-  levelGeometry,
-  staticPlatforms,
-} from '../public/js/quest-rooms/mental-block.js?v=a9be9242';
+import { levelGeometry, levelLadders, lineYAt, staticPlatforms } from '../public/js/quest-rooms/mental-block.js?v=f7d923b8';
+import { LAYOUT as MB1_LAYOUT } from '../public/js/quest-rooms/mental-block-art.js';
+import { LAYOUT as MB2_LAYOUT } from '../public/js/quest-rooms/mental-block-2-art.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'public/js/quest-rooms/mental-block.js'), 'utf8');
-const lineY = (run, x) => run.y1 + ((run.y2 - run.y1) * (x - run.x1)) / (run.x2 - run.x1);
+const LAYOUTS = { mb1: MB1_LAYOUT, mb2: MB2_LAYOUT };
+const pieces = (layout) => layout.layers.flatMap((l) => l.decos.map(([n, x, foot, w, h, r, flip, id]) => ({ n, x, foot, w, h, r, id })));
 
-describe('Mental Block ground edge: limbo1 ground_03 along the walk lines', () => {
-  it('ships the piece from limbo1.swf at the size GROUND_EDGE assumes', () => {
-    assert.equal(GROUND_EDGE.piece, 'ground_03');
-    assert.ok(existsSync(join(root, `public/assets/decos/groddle/${GROUND_EDGE.piece}.webp`)));
-    const plan = readFileSync(join(root, 'tools/deco-pipeline/plan.json'), 'utf8');
-    const entry = JSON.parse(plan.split('\n').find((l) => l.includes(`"name":"${GROUND_EDGE.piece}"`)).replace(/,\s*$/, ''));
-    assert.equal(entry.swf, 'bundle:limbo1.swf#ground_03');
-    // The 2x deco drawn at scale 0.5 is the piece at 1x.
-    assert.ok(Math.abs(entry.size2[0] * GROUND_EDGE.scale - GROUND_EDGE.w) < 1);
-    assert.ok(Math.abs(entry.stage[0] - GROUND_EDGE.w) < 1);
+describe('Mental Block looks like the pictures (the layouts\' pieces)', () => {
+  it('every piece the layouts use ships in assets/decos', () => {
+    const manifest = new Set(JSON.parse(readFileSync(join(root, 'public/assets/decos/manifest.json'), 'utf8')));
+    for (const layout of Object.values(LAYOUTS)) {
+      for (const p of pieces(layout)) assert.ok(manifest.has(p.n) || existsSync(join(root, 'public/assets/decos/groddle', `${p.n}.webp`)), p.n);
+    }
   });
 
   for (const stage of ['mb1', 'mb2']) {
     const geo = levelGeometry(stage);
-    const plats = staticPlatforms(geo);
-    const runs = groundRuns(geo);
+    const all = pieces(LAYOUTS[stage]);
 
-    it(`${stage}: every run lies on a walk line, ends where it ends, and never over a shelf`, () => {
-      for (const run of runs) {
-        // Inside the room the run is on walk lines of its own height; past the room's ends it pads on.
-        const x1 = Math.max(run.x1, 0);
-        const x2 = Math.min(run.x2, geo.W);
-        for (let x = Math.ceil(x1) + 1; x < x2; x += 7) {
-          const y = lineY(run, x);
-          const on = plats.some((p) => x >= p.x1 && x <= p.x2 && Math.abs(p.y1 + ((p.y2 - p.y1) * (x - p.x1)) / (p.x2 - p.x1 || 1) - y) < 1.5);
-          assert.ok(on, `${run.id} at x ${x} (y ${y.toFixed(1)}) is on a walk line`);
-        }
-        if (run.x1 < 0) assert.equal(run.x1, -EDGE_PAD);
-        if (run.x2 > geo.W) assert.equal(run.x2, geo.W + EDGE_PAD);
+    it(`${stage}: the grass is limbo1's ground pieces, along the walk lines`, () => {
+      const ground = all.filter((p) => /^ground_0[123]$/.test(p.n));
+      assert.ok(ground.length >= 10, `${ground.length} ground pieces`);
+      assert.doesNotMatch(src, /function groundEdge|function terrain|GROUND_EDGE/, 'no drawn ground');
+      // Every walk line between stations has a ground piece over part of it.
+      for (const line of geo.ground) {
+        const [x1, x2] = [line[0][0], line[line.length - 1][0]];
+        assert.ok(ground.some((p) => p.x + p.w / 2 > x1 && p.x - p.w / 2 < x2), `ground over ${x1}..${x2}`);
       }
-      for (const s of geo.sections) {
-        const shelf = { x1: s.x0 - 6, x2: s.cliff.x };
-        for (const run of runs.filter((r) => r.y1 === SHELF_Y && r.y2 === SHELF_Y)) {
-          assert.ok(run.x2 <= shelf.x1 || run.x1 >= shelf.x2, `${run.id} stays off station ${s.i + 1}'s shelf`);
-        }
-      }
-      for (const id of ['ground0', 'corr0', 'plateau0']) assert.ok(runs.some((r) => r.id === id), id);
-      assert.ok(runs.some((r) => r.id.startsWith('slope')), 'the slopes down from the ledges carry grass');
     });
 
-    it(`${stage}: the pieces' solid tops cover every run end to end, ${GROUND_EDGE.sink} px under the line`, () => {
-      const { w, ends, sink, top } = GROUND_EDGE;
-      for (const run of runs) {
-        const len = Math.hypot(run.x2 - run.x1, run.y2 - run.y1);
-        const ux = (run.x2 - run.x1) / len;
-        const spots = groundEdgeSpots(run);
-        assert.ok(spots.length >= 1, run.id);
-        // Along the run (arc length from x1), each piece's solid interior, without its rounded ends.
-        const spans = spots.map((p) => {
-          const c = (p.x - run.x1) / ux;
-          return [c - w / 2 + ends, c + w / 2 - ends];
-        });
-        assert.ok(spans[0][0] <= 0, `${run.id}: the first piece starts before the run`);
-        assert.ok(spans.at(-1)[1] >= len, `${run.id}: the last piece ends past the run`);
-        for (let k = 1; k < spans.length; k++) assert.ok(spans[k][0] <= spans[k - 1][1] - 40, `${run.id}: pieces ${k - 1} and ${k} overlap`);
-        for (const p of spots) {
-          // The art's top sits `top` over its solid top; the solid top sits `sink` under the walking line.
-          assert.ok(Math.abs(p.y + top - (lineY(run, p.x) + sink)) < 0.2, `${run.id} piece at ${p.x}`);
-          assert.ok(Math.abs(p.skew - Math.atan2(run.y2 - run.y1, run.x2 - run.x1)) < 1e-9);
-        }
-        assert.ok(spots.some((p) => !p.flip) && (spots.length < 2 || spots.some((p) => p.flip)), `${run.id}: turned in turns`);
+    it(`${stage}: the ladders are Glitch's striped black ladders where the room climbs`, () => {
+      assert.doesNotMatch(src, /drawLadder/, 'no drawn ladders');
+      const rungs = all.filter((p) => /^ladder_striped_(tile|base)_01a_newxpblack$/.test(p.n));
+      for (const l of levelLadders(geo)) {
+        assert.ok(rungs.some((p) => Math.abs(p.x - l.x) <= 4), `a ladder piece at x ${l.x}`);
       }
-      assert.ok(sink >= 0 && sink <= 6, 'feet stand in the grass, not over air or deep in the ground');
+    });
+
+    it(`${stage}: the boards are Tiny Speck's frame and pane, not drawn rectangles`, () => {
+      assert.doesNotMatch(src, /function billboard|faceGradient/, 'no drawn boards');
+      const frames = all.filter((p) => p.n === 'frame_cutout' && !p.id);
+      assert.equal(frames.length, stage === 'mb1' ? 2 : 4, 'BLOCK DROP and CAUTION; Facts about Blocks and three Evaluations');
+      if (stage === 'mb1') assert.equal(all.filter((p) => p.n === 'square_equilateral_01a_arbito_Transparency').length, 2);
     });
   }
 
-  it('the drawn spikes are gone; each run is masked and the drawn ground starts under the pieces', () => {
-    const terrain = src.slice(src.indexOf('function terrain('), src.indexOf('export const room'));
-    assert.doesNotMatch(terrain, /tufts/);
-    assert.match(src, /r\.mask = mask/);
-    assert.match(terrain, /SHELF_Y \+ U/);
-    assert.match(src, /world\.addChild\(groundEdge\(PIXI, geo\)\)/);
-  });
-});
-
-describe('Mental Block ladders and billboards', () => {
-  it('ladders are solid black, the ground\'s own ink (snap-252621.png)', () => {
-    assert.equal(INK, 0x000000);
-    assert.match(src, /kit\.drawLadder\(lg, l, \{ rail: INK, rung: INK/);
-    assert.doesNotMatch(src, /0x34373a/, 'the grey rungs are gone');
-  });
-
-  it('a billboard face is one smooth gradient, not two tones split by a hard line', () => {
-    const bb = src.slice(src.indexOf('function billboard('), src.indexOf('function text('));
-    assert.match(bb, /faceGradient\(PIXI, face, faceLow\)/);
-    assert.doesNotMatch(bb, /\* 0\.55/, 'no half-height face over the low tone');
-    assert.equal((bb.match(/roundRect/g) || []).length, 2, 'the frame and one face');
-    assert.match(src, /new PIXI\.FillGradient\(\{ start: \{ x: 0, y: 0 \}, end: \{ x: 0, y: 1 \}, textureSpace: 'local' \}\)/);
+  it('the walk lines sit on the pictures\' lit tops (6 px under the top of the black)', () => {
+    // mackenzie's Mental Block: the ground at x 300, the second station's ledge at x 3100, the last ledge at x 5300.
+    const geo = levelGeometry('mb1');
+    assert.ok(Math.abs(lineYAt(geo.ground[0], 300) - 408) <= 4);
+    assert.ok(Math.abs(lineYAt(geo.sections[1].plateau, 3100) - 167) <= 4);
+    assert.ok(Math.abs(lineYAt(geo.sections[2].plateau, 5300) - 136) <= 4);
+    for (const p of staticPlatforms(geo)) assert.ok(p.y1 > 0 && p.y1 < geo.H && p.y2 > 0 && p.y2 < geo.H, p.id);
   });
 });

@@ -1,0 +1,87 @@
+/**
+ * Mental Block (LIF3NLRNBBA3HD2): where each piece of the room stood (the tubes, their arrows and floor lights, the Limit boxes, the door and the teleporter pad are named: the room moves and hides them).
+ *
+ * Measured from a players' whole-street picture (reference only) by tools/room-pieces: 61 of Tiny Speck's own CC0 pieces.
+ * Written by pack.mjs; the format is in js/measured-room.js.
+ */
+export const LAYOUT = Object.freeze({
+  size: [6000, 600],
+  sky: ['5F5F5F', '1F1F1F'],
+  layers: [
+    { filters: {}, decos: [
+      ['newxpblack_tube_metal_01a_back', 801.5, 116.5, 99, 370, 0, 0, 'tubeb0'],
+      ['newxpblack_tube_metal_01a_front', 797.5, 111, 109.5, 363.5, 1, 0, 'tube0'],
+      ['groddle_arrow_2', 775.2, 37.5, 103.7, 57.6, 89.5, 0, 'arrow0_0'],
+      ['groddle_arrow_2', 954.2, 45.5, 88.7, 52.6, 90, 0, 'arrow0_1'],
+      ['newxpblack_tube_metal_01a_back', 2479.5, 116.5, 99, 370, 0, 0, 'tubeb1'],
+      ['newxpblack_tube_metal_01a_front', 2479.5, 111.5, 109.5, 365, -0.5, 0, 'tube1'],
+      ['groddle_arrow_2', 2457.2, 40.5, 105.2, 52.1, 85, 0, 'arrow1_0'],
+      ['groddle_arrow_2', 2633.7, 45.5, 88.7, 53.1, 90, 0, 'arrow1_1'],
+      ['groddle_arrow_2', 2813.7, 45.5, 88.7, 53.1, 89.5, 0, 'arrow1_2'],
+      ['newxpblack_tube_metal_01a_back', 4421.5, 89.5, 99, 370, 0, 0, 'tubeb2'],
+      ['newxpblack_tube_metal_01a_front', 4420.5, 81.5, 110, 365, -2.5, 0, 'tube2'],
+      ['groddle_arrow_2', 4406.2, 37.5, 115.2, 60.1, 91, 0, 'arrow2_0'],
+      ['groddle_arrow_2', 4573.7, 45.5, 88.7, 53.1, 90, 0, 'arrow2_1'],
+      ['groddle_arrow_2', 4753.7, 45.5, 88.7, 53.1, 90, 0, 'arrow2_2'],
+      ['groddle_arrow_2', 4933.7, 45.5, 88.7, 53.1, 90, 0, 'arrow2_3'],
+    ] },
+    { filters: {tintColor: 7049638, tintAmount: 100}, decos: [
+      ['square_equilateral_01a_arbito_Transparency', 278, 378, 480, 300, 0, 0],
+    ] },
+    { filters: {tintColor: 13088089, tintAmount: 100}, decos: [
+      ['square_equilateral_01a_arbito_Transparency', 1887, 365, 324, 202, 0, 0],
+    ] },
+    { filters: {brightness: -121.7, contrast: -95.1, saturation: 2.6}, decos: [
+      ['ladder_striped_tile_01a_newxpblack', 608, 464, 49, 88, 0, 0],
+      ['ladder_striped_base_01a_newxpblack', 609, 553, 62, 89, 0, 0],
+      ['ladder_striped_tile_01a_newxpblack', 2248.5, 464, 49, 88, 0, 0],
+      ['ladder_striped_base_01a_newxpblack', 2249.5, 553, 62, 89, 0, 0],
+      ['ladder_striped_tile_01a_newxpblack', 4168.5, 501, 49, 88, 0, 0],
+      ['ladder_striped_base_01a_newxpblack', 4169.5, 590, 62, 89, 0, 0],
+    ] },
+    { filters: {}, decos: [
+      ['newxpblack_blackcover_01a', 3000, 620, 6020, 35, 0, 0],
+      ['ground_03', 243, 599, 669.5, 217, 1, 0],
+      ['ground_03', 882, 452, 493, 60, 0, 0],
+      ['ground_03', 839, 720.5, 615, 198, -1, 0],
+      ['newxpblack_blackcover_01a', 1002, 560, 22, 115, 0, 0],
+      ['ground_01', 1387.5, 386, 557, 198, 0, 0],
+      ['newxpblack_blackcover_01a', 1387.5, 620, 553, 240, 0, 0],
+      ['ground_03', 1875, 561, 673, 191, 0, 0],
+      ['newxpblack_blackcover_01a', 1922.5, 620, 535, 140, 0, 0],
+      ['ground_03', 2642, 452, 723, 60, 0, 0],
+      ['ground_03', 2583, 720, 871, 198, 0, 0],
+      ['newxpblack_blackcover_01a', 2827, 560, 22, 115, 0, 0],
+      ['ground_03', 2661.5, 323, 103, 38, 0, 0],
+      ['ground_01', 3252.5, 326, 557, 195, 0, 0],
+      ['newxpblack_blackcover_01a', 3252.5, 620, 553, 300, 0, 0],
+      ['ground_03', 3799.5, 590.5, 651, 195, 4.7, 0],
+      ['newxpblack_blackcover_01a', 3712.5, 620, 375, 120, 0, 0],
+      ['ground_03', 4659, 492, 917, 60, 0, 0],
+      ['ground_03', 4576, 754.5, 1136, 197.5, -0.5, 0],
+      ['newxpblack_blackcover_01a', 4888, 600, 22, 115, 0, 0],
+      ['ground_03', 4781.5, 359, 103, 38, 0, 0],
+      ['ground_03', 4962.5, 445.5, 103, 74, -0.5, 0],
+      ['ground_03', 5002, 605.5, 247, 80, -1.5, 0],
+      ['ground_01', 5383.5, 308, 557, 201, 0, 0],
+      ['newxpblack_blackcover_01a', 5383.5, 620, 553, 320, 0, 0],
+      ['ground_03', 5930.5, 590.5, 719, 203.5, 1, 0],
+      ['newxpblack_blackcover_01a', 5771, 288, 76, 308, 0, 0],
+      ['ground_03', 5904, 181, 96, 35, 0, 0],
+    ] },
+    { filters: {brightness: -121.7, contrast: -95.1, saturation: 2.6}, decos: [
+      ['frame_cutout', 273.5, 60, 512, 376.5, 180, 0],
+      ['frame_cutout', 1884, 153, 353.5, 251.5, 180, 0],
+    ] },
+    { filters: {}, decos: [
+      ['frame_cutout', 1059.5, 587, 101, 40, 0, 0, 'box0'],
+      ['frame_cutout', 2911, 587, 132, 40, 0, 0, 'box1'],
+      ['frame_cutout', 5003.5, 581, 199, 40, 0, 0, 'box2'],
+      ['door_asset_striped_01a_newxpblack', 5904, 150, 106.6, 147.6, -0.5, 0, 'door'],
+      ['hover_platform', 5903.5, 501, 167, 235.5, 0.5, 0, 'lift'],
+      ['groddle_light_pool', 799, 418.5, 160.5, 26, 0.5, 0, 'pool0'],
+      ['groddle_light_pool', 2482, 420, 158, 28, -0.5, 0, 'pool1'],
+      ['groddle_light_pool', 4423, 459.5, 160.5, 26.5, -0.5, 0, 'pool2'],
+    ] },
+  ],
+});

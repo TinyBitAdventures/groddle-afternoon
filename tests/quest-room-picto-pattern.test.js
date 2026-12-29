@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
 import {
+  CLOUD_TOP,
   PICTO_FACTS,
   PUZZLES,
   EXIT_PROMPT_MS,
@@ -18,20 +19,22 @@ import {
   applyOps,
   chainPlatforms,
   checkAnswer,
-  gateSolids,
   opLabel,
   pictoLayout,
   questionText,
   room,
   solutionsFor,
   tallyStrokes,
-} from '../public/js/quest-rooms/picto-pattern.js?v=0e67b8fe';
+} from '../public/js/quest-rooms/picto-pattern.js?v=3745cdd5';
+
+import { LAYOUT } from '../public/js/quest-rooms/picto-pattern-art.js?v=d9e53f57';
+import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=a8bbd053';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS/quests/picto_pattern.js');
-const { FLOOR, JUMP_RISE, JUMP_GAP, CLOUD_W } = PICTO_FACTS;
-// The room card leaves ~160 px above the floor visible.
-const BAND = 160;
+const { FLOOR, W, H, NAMED, BUTTON_SIGNS } = PICTO_FACTS;
+/** Glitch's own jump (`clientJump`): 142 px up; a landing needs some of it to spare. */
+const JUMP_RISE = 130;
 
 describe('Picto-Pattern (picto_pattern) source', () => {
   it('keeps the exit delay as a prompt, the target and flags', () => {
@@ -51,8 +54,8 @@ describe('Picto-Pattern (picto_pattern) source', () => {
   });
 
   it('ships its button art and reward icon', () => {
-    for (const f of ['wall_button_lockOut.webp', 'wall_button_lockIn.webp']) {
-      assert.ok(existsSync(join(root, 'public/assets/sprites/quest-rooms/picto_pattern', f)), f);
+    for (const f of ['picto_pattern/wall_button_lockOut.webp', 'picto_pattern/wall_button_lockIn.webp', 'color_unblocking/wall_switch_lockUp.webp', 'color_unblocking/wall_switch_lockDown.webp']) {
+      assert.ok(existsSync(join(root, 'public/assets/sprites/quest-rooms', f)), f);
     }
     assert.ok(existsSync(join(root, 'public', room.icon)));
   });
@@ -88,89 +91,111 @@ describe('Picto-Pattern puzzles', () => {
   });
 });
 
-describe('Picto-Pattern geometry', () => {
+describe('Picto-Pattern geometry (the pictures\' px)', () => {
   const layout = pictoLayout();
 
-  it('steps from the floor onto each question cloud and up to its chain', () => {
+  it('is the pictures\' size, with Glitch\'s jump and its own light', () => {
+    assert.deepEqual([W, H, layout.width], [8000, 600, 8000]);
+    assert.equal(room.clientJump, true);
+    assert.equal(room.ownLight, true);
+    assert.ok(FLOOR > 516 && FLOOR < 540, 'on the pale band, under every hollow between the hills (516)');
+  });
+
+  it('lands a jump from the ground on the last cloud of every solved chain, and on the island', () => {
     for (const s of layout.sections) {
-      const q = s.question;
-      assert.ok(FLOOR - q.surf <= JUMP_RISE, `question ${s.i} is ${FLOOR - q.surf} px up`);
-      const start = s.chain[0];
-      assert.ok(q.surf - start.surf <= JUMP_RISE, `chain ${s.i} start rise`);
-      const gap = (start.x - CLOUD_W / 2) - (q.x + q.w / 2);
-      assert.ok(gap <= JUMP_GAP, `gap ${gap}`);
-      // The last cloud is reachable from the floor too.
-      assert.ok(FLOOR - s.chain[s.chain.length - 1].surf <= JUMP_RISE);
+      const plats = chainPlatforms(s);
+      for (const y of [plats[0].y1, plats.at(-1).y2]) assert.ok(y < FLOOR);
+      assert.ok(FLOOR - plats.at(-1).y2 <= JUMP_RISE, `chain ${s.i} ends ${FLOOR - plats.at(-1).y2} px up`);
     }
     assert.ok(FLOOR - layout.island.surf <= JUMP_RISE);
   });
 
-  it('joins a solved chain into one walkable line', () => {
+  it('joins a solved chain into one line along the clouds and tubes, no steeper than you can walk', () => {
     for (const s of layout.sections) {
       const plats = chainPlatforms(s);
-      assert.equal(plats.length, s.chain.length * 2 - 1);
       for (let k = 1; k < plats.length; k++) {
         assert.equal(plats[k].x1, plats[k - 1].x2, `section ${s.i} line ${k} starts where the last ends`);
         assert.equal(plats[k].y1, plats[k - 1].y2);
       }
-      for (let k = 1; k < s.chain.length; k++) assert.ok(Math.abs(s.chain[k].surf - s.chain[k - 1].surf) <= JUMP_RISE);
-    }
-  });
-
-  it('keeps the clouds, buttons and question text in the visible band', () => {
-    for (const s of layout.sections) {
+      for (const p of plats) assert.ok(p.x2 > p.x1);
+      // Over every cloud's middle it is on that cloud's top.
       for (const c of s.chain) {
-        // Tally / step glyphs sit ~30 px under the walk line.
-        assert.ok(FLOOR - (c.surf + 30) <= BAND, `glyph at ${FLOOR - c.surf - 30}`);
+        const p = plats.find((q) => q.x1 <= c.x && q.x2 >= c.x);
+        const y = p.y1 + ((p.y2 - p.y1) * (c.x - p.x1)) / (p.x2 - p.x1);
+        assert.ok(y >= c.top && y <= c.top + 12, `${s.i}/${c.k}: ${y} on ${c.top}`);
       }
-      assert.ok(FLOOR - (s.question.surf + 50) <= BAND);
-      assert.equal(s.buttons.length, s.puzzle.ops.length);
-      const xs = [...s.buttons.map((b) => b.x), s.reset.x];
-      for (let k = 1; k < xs.length; k++) assert.ok(xs[k] - xs[k - 1] >= 90, 'buttons stand apart');
-      assert.ok(xs[0] > s.question.x + s.question.w / 2 - 10, 'buttons after the question cloud');
+    }
+    assert.ok(CLOUD_TOP.every(([, y], k) => k === 0 || Math.abs(y - CLOUD_TOP[k - 1][1]) <= 1.1 * (CLOUD_TOP[k][0] - CLOUD_TOP[k - 1][0])));
+  });
+
+  it('walks every solved chain end to end both ways, and a running jump from the ground lands on it, with the game\'s own step', () => {
+    // The walk lines' steps where a cloud's arm hangs over its tube were walked under and fallen through (2026-12-29).
+    const plats = [{ x1: 0, y1: FLOOR, x2: W, y2: FLOOR }, ...layout.sections.flatMap((s) => chainPlatforms(s))];
+    const ctx = { buff: NORMAL_BUFF, platforms: plats, worldW: W, worldH: H, ground: (x, y, vy) => avatarGround(plats, x, y, vy, { fallback: H }) };
+    for (const s of layout.sections) {
+      const line = chainPlatforms(s);
+      const yAt = (x) => { const q = line.find((p) => x >= p.x1 && x <= p.x2); return q.y1 + ((q.y2 - q.y1) * (x - q.x1)) / (q.x2 - q.x1); };
+      for (const dir of [-1, 1]) {
+        const [from, to] = dir < 0 ? [s.chain.at(-1).x, s.chain[0].x] : [s.chain[0].x, s.chain.at(-1).x];
+        const b = { x: from, y: yAt(from), vx: 0, vy: 0, onGround: true, accelPerc: 0.1, steerDir: dir };
+        for (let f = 0; f < 3000 && (dir < 0 ? b.x > to : b.x < to); f++) {
+          steerBody(b, dir, NORMAL_BUFF, 1);
+          stepAvatar(b, ctx);
+          assert.ok(b.y < FLOOR - 40, `section ${s.i} ${dir < 0 ? 'leftward' : 'rightward'}: fell at x ${Math.round(b.x)}`);
+        }
+      }
+      // Running left off the ground at the chain's right end: some take-off lands on the last cloud.
+      const last = s.chain.at(-1);
+      let lands = 0;
+      for (let x = last.x + 40; x <= last.x + 320; x += 8) {
+        const b = { x, y: FLOOR, vx: -WALK_MAX, vy: JUMP_SPEED, onGround: false, accelPerc: 1, steerDir: -1 };
+        for (let f = 0; f < 200 && !b.onGround; f++) { steerBody(b, -1, NORMAL_BUFF, 1); stepAvatar(b, ctx); }
+        if (b.onGround && b.y < FLOOR - 40) lands += 1;
+      }
+      assert.ok(lands >= 3, `section ${s.i}: ${lands} take-offs land on the chain`);
     }
   });
 
-  it('holds you at a station until it is solved, then opens the way to the exit', () => {
-    const [a, b, c] = layout.sections;
-    assert.equal(gateSolids(layout, [false, false, false]).length, 2);
-    assert.equal(gateSolids(layout, [true, false, false]).length, 1);
-    assert.equal(gateSolids(layout, [true, true, false]).length, 0);
-    assert.ok(a.gate.x1 > a.chain[a.chain.length - 1].x && a.gate.x2 < b.question.x - b.question.w / 2);
-    assert.ok(b.gate.x1 > b.chain[b.chain.length - 1].x && b.gate.x2 < c.question.x - c.question.w / 2);
-    assert.equal(c.gate, null);
-    assert.ok(layout.door.x > c.chain[c.chain.length - 1].x + 100);
-    assert.ok(layout.width > layout.island.x2 + 100);
+  it('has its buttons under their small clouds, the switch left of them past the first station', () => {
+    for (const s of layout.sections) {
+      assert.equal(s.buttons.length, s.puzzle.ops.length);
+      s.buttons.forEach((b, k) => assert.ok(Math.abs(b.x - BUTTON_SIGNS[s.i][k][0]) < 8 && b.y > BUTTON_SIGNS[s.i][k][1], `${s.i}/${k}`));
+      assert.equal(s.reset.x > s.buttons[0].x, s.i === 0);
+      const xs = [...s.buttons.map((b) => b.x), s.reset.x].sort((a, b) => a - b);
+      for (let k = 1; k < xs.length; k++) assert.ok(xs[k] - xs[k - 1] >= 90, 'buttons stand apart');
+    }
   });
 });
 
-describe('Picto Pattern felt look (G76, players Snaps)', () => {
-  it('draws its clouds and ground from the CC0 felt room-art set', async () => {
-    const { readFileSync, existsSync } = await import('node:fs');
-    const { createHash } = await import('node:crypto');
-    const { join, dirname } = await import('node:path');
-    const { fileURLToPath } = await import('node:url');
-    const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
-    const { PICTO_PATTERN_FILES } = await import('../public/js/picto-pattern-art.js?v=72120af4');
-    const mod = await import('../public/js/quest-rooms/picto-pattern.js?v=0e67b8fe');
-    const plan = JSON.parse(readFileSync(join(spike, 'tools/room-art/picto_pattern.json'), 'utf8'));
-    assert.match(plan.source, /glitch-locations meomi2\.swf, wardrobia\.swf \(CC0\)/);
-    const names = [mod.FELT.question, mod.FELT.cloud, ...mod.FELT.ground];
-    assert.deepEqual(Object.keys(PICTO_PATTERN_FILES).sort(), [...names].sort());
-    for (const name of names) {
-      const row = plan.pieces[name];
-      const [file, w, h] = PICTO_PATTERN_FILES[name];
-      assert.deepEqual([file, w, h], [row.file, ...row.world]);
-      const path = join(spike, 'public', mod.PICTO_ART_DIR, file);
-      assert.ok(existsSync(path), file);
-      assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16), row.sha, `${file} changed since the build`);
-    }
-    // The ground is meomi2's feltgrassTall tile, recoloured to the Snaps' pale green and brown.
-    for (const name of mod.FELT.ground) {
-      assert.match(plan.pieces[name].swf, /^bundle:meomi2\.swf#plat_tile_center_0\d_feltgrassTall$/);
-      const ramp = Object.fromEntries(plan.pieces[name].ramp);
-      assert.equal(ramp[132], '#d7e5b2');
-      assert.equal(ramp[60], '#917c51');
-    }
+describe('Picto Pattern is built of Tiny Speck\'s pieces, where the pictures have them', () => {
+  const src = readFileSync(join(root, 'public/js/quest-rooms/picto-pattern.js'), 'utf8');
+
+  it('draws the place from the measured layout, and by hand only the numbers\' strokes', () => {
+    assert.match(src, /measuredView\(ctx\.engine, LAYOUT/);
+    assert.doesNotMatch(src, /roundRect|ellipse|gradient\(|sceneRoot|\.stroke\(/);
+    const kinds = new Set(LAYOUT.layers.flatMap((l) => l.decos.map((d) => d[0])));
+    assert.deepEqual([...kinds].sort(), ['door_asset_striped_01a_newxpblack', 'fabric_cloud_1', 'floatingplatform_green_medium_01a_newxpblack', 'groddle_arrow_2', 'groddle_sign_blank_plank',
+      'hover_platform', 'platform_with_xsection_1', 'puzzletube_off_tube_starter', 'puzzletube_on_tube_starter', 'sun_01a_newxp']);
+  });
+
+  it('has a piece for every state the puzzle can show', () => {
+    PUZZLES.forEach((p, i) => {
+      for (let k = 0; k < p.steps + 2; k++) {
+        assert.ok(NAMED[`cloud${i}_${k}`], `cloud ${i}/${k}`);
+        if (k) assert.ok(NAMED[`tube${i}_${k - 1}`] && NAMED[`lit${i}_${k - 1}`], `tube ${i}/${k - 1}`);
+        if (k && k <= p.steps) {
+          assert.ok(NAMED[`glow${i}_${k}`], `glow ${i}/${k}`);
+          p.ops.forEach((_, b) => assert.ok(NAMED[`fill${i}_${k}_${b}`], `fill ${i}/${k}/${b}`));
+        }
+      }
+      for (const id of [`bad${i}`, `badglow${i}`, `arrow${i}_0`, `arrow${i}_1`]) assert.ok(NAMED[id], id);
+    });
+  });
+
+  it('keeps a wrong chain red until Reset, as the footage does', () => {
+    const at = src.indexOf("st.status = 'wrong'");
+    assert.ok(at > 0);
+    assert.doesNotMatch(src, /st\.status === 'wrong' && now/);
+    assert.match(src, /pb\.reset \? st\.status === 'checking' : st\.status !== 'open'/);
   });
 });

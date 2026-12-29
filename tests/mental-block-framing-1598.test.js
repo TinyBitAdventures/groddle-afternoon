@@ -10,6 +10,8 @@
  * The model: the game's own stage and pinned-camera rules with the HUD measured in Chrome (the top
  * bar's foot 48 CSS px down the canvas, the pack bar's top 64 CSS px over its bottom, at 1280x720,
  * 1352x802 and 1909x880). The browser half measures the real page at those sizes and a 390x844 phone.
+ * Since 2026-12-29 each level is its picture's own height (600 and 800 px, mackenzie's whole-level
+ * pictures) and the view asks for the level's height and a little over it for the top bar.
  * Run: node --test tests/mental-block-framing-1598.test.js
  */
 import assert from 'node:assert/strict';
@@ -19,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { fakeRoomCtx } from './room-autoplay-harness.js';
 import { MIN_PACK_HEIGHT, reachableFloorY, stageFor } from '../public/js/location-view.js?v=9a0e7c03';
 import { cameraHoldsStillY, cameraPinnedY, MIN_GROUND_CLEARANCE } from '../public/js/movement.js?v=9e4bf130';
-import { FIT_VIEW_H, MENTAL_BLOCK_FACTS as F, levelGeometry, room } from '../public/js/quest-rooms/mental-block.js?v=a9be9242';
+import { FIT_VIEW_H, levelGeometry, room } from '../public/js/quest-rooms/mental-block.js?v=f7d923b8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let chromium = null;
@@ -27,8 +29,19 @@ try { await import('../tools/qa/playwright-env.mjs'); chromium = (await import('
 
 const TOP_BAR_CSS = 48;
 const PACK_COVER_CSS = 64;
-/** The tube's body that must show over its mouth (world px): more than a block. */
-const TUBE_SHOWN = F.CELL;
+/** The tube's body that must show over its mouth (world px): Mental Block's tube hangs 116 px from the level's top. */
+const TUBE_SHOWN = 60;
+/**
+ * The arrows in mackenzie's pictures (world y, top and tip): Mental Block's hang from the level's very top, so
+ * under the top bar their heads (the 32 px over the tip) show; Mental Block 2's hang lower and show whole.
+ */
+const ARROW = { mb1: [10, 82], mb2: [154, 226] };
+const arrowShown = (stage) => (stage === 'mb1' ? ARROW.mb1[1] - 32 : ARROW.mb2[0]);
+/** What must show of a level's first station: arrows, tube mouth, the Limit panel (its words to the queue box's foot). */
+function facts(stage) {
+  const s = levelGeometry(stage).sections[0];
+  return { ARROW_TOP_Y: arrowShown(stage), ARROW_TIP_Y: ARROW[stage][1], TUBE_MOUTH_Y: s.mouthY, BOARD_TOP_Y: s.limit.word[1] - 12, BOARD_BOTTOM_Y: s.limit.box[1], SHELF_Y: s.shelfY, CORR_Y: s.corrY };
+}
 const SIZES = [[1280, 720], [1352, 802], [1909, 880]];
 
 /** What a computer window shows of the room (world y) with the feet on `feetY`, by the game's rules. */
@@ -48,12 +61,14 @@ function computerFrame(scene, [width, height], feetY) {
 describe('#1598 Mental Block frames a whole station (the game\'s camera rules)', () => {
   for (const stage of ['mb1', 'mb2']) {
     const ctx = fakeRoomCtx(room, { stage });
+    ctx.engine.buildStreetScene = () => new ctx.PIXI.Container();
     const scene = room.build(ctx, stage);
+    const F = facts(stage);
 
-    it(`${stage}: the room asks for a ${FIT_VIEW_H} px view and a camera that holds still in it`, () => {
-      assert.equal(scene.background.fitViewH, FIT_VIEW_H);
+    it(`${stage}: the room asks for a ${FIT_VIEW_H[stage]} px view and a camera that holds still in it`, () => {
+      assert.equal(scene.background.fitViewH, FIT_VIEW_H[stage]);
       assert.equal(scene.background.sourceWorldH, scene.height);
-      assert.ok(cameraHoldsStillY(scene.height, FIT_VIEW_H), 'the view is within the hold margin of the room');
+      assert.ok(cameraHoldsStillY(scene.height, FIT_VIEW_H[stage]), 'the view is within the hold margin of the room');
     });
 
     for (const size of SIZES) {
@@ -89,7 +104,7 @@ describe('#1598 in the browser: the framing as drawn', { skip: !chromium && 'no 
   });
 
   /** Screen boxes (CSS px) of the visible area, the arrows, the tube mouth and the board. */
-  const measure = (p) => p.evaluate((f) => {
+  const measure = (p, F) => p.evaluate((f) => {
     const c = document.querySelector('canvas');
     const cr = c.getBoundingClientRect();
     const cam = window.groddleQA.cameraFrame();
@@ -100,18 +115,19 @@ describe('#1598 in the browser: the framing as drawn', { skip: !chromium && 'no 
     const pack = document.getElementById('pack-bar');
     const bottom = shown(pack) ? Math.min(cr.bottom, pack.getBoundingClientRect().top) : cr.bottom;
     const y = (wy) => cr.top + (wy - cam.camY) * s;
-    return { top, bottom, arrowTop: y(f.ARROW_TOP_Y), mouth: y(f.TUBE_MOUTH_Y), arrowTip: y(f.TUBE_MOUTH_Y - 18), boardTop: y(f.BOARD_TOP_Y), boardBottom: y(f.BOARD_BOTTOM_Y), feet: Number(c.dataset.playerScreenY) + cam.camY };
-  }, { ARROW_TOP_Y: F.ARROW_TOP_Y, TUBE_MOUTH_Y: F.TUBE_MOUTH_Y, BOARD_TOP_Y: F.BOARD_TOP_Y, BOARD_BOTTOM_Y: F.BOARD_BOTTOM_Y });
+    return { top, bottom, arrowTop: y(f.ARROW_TOP_Y), mouth: y(f.TUBE_MOUTH_Y), arrowTip: y(f.ARROW_TIP_Y), boardTop: y(f.BOARD_TOP_Y), boardBottom: y(f.BOARD_BOTTOM_Y), feet: Number(c.dataset.playerScreenY) + cam.camY };
+  }, { ARROW_TOP_Y: F.ARROW_TOP_Y, ARROW_TIP_Y: F.ARROW_TIP_Y, TUBE_MOUTH_Y: F.TUBE_MOUTH_Y, BOARD_TOP_Y: F.BOARD_TOP_Y, BOARD_BOTTOM_Y: F.BOARD_BOTTOM_Y });
 
   /** On the shelf, then down the ladder shaft and over to the board (the room puts back a fall through the shelf). */
   async function visit(p, stage, check) {
     const s = levelGeometry(stage).sections[0];
+    const F = facts(stage);
     await p.waitForFunction(() => window.groddleQA?.cameraFrame && document.querySelector('canvas')?.dataset.cameraY, null, { timeout: 30000 });
-    for (const [spot, x, y] of [['shelf', s.positions[0], F.SHELF_Y], ['corridor', s.board.x - 40, F.CORR_Y]]) {
+    for (const [spot, x, y] of [['shelf', s.positions[0], F.SHELF_Y], ['corridor', s.pillar[0] - 40, F.CORR_Y]]) {
       if (spot === 'corridor') { await p.evaluate(([x0, yy]) => window.groddleQA.placeAvatar(x0, yy - 4), [s.x0, y]); await p.waitForTimeout(300); }
       await p.evaluate(([xx, yy]) => window.groddleQA.placeAvatar(xx, yy - 4), [x, y]);
       await p.waitForTimeout(1600);
-      const m = await measure(p);
+      const m = await measure(p, F);
       assert.ok(Math.abs(m.feet - y) < 6, `${spot}: placed (${JSON.stringify(m)})`);
       check(spot, m);
     }

@@ -1,7 +1,8 @@
 /**
  * Mental Block (public/js/quest-rooms/mental-block.js): source constants
  * from quests/mental_block*.js, the block rules from the footage billboards,
- * and every station solvable (and not without blocks) for the remake's jump.
+ * the levels as the players' pictures show them (mackenzie's and cleops'), and
+ * every station solvable (and not without blocks) for Glitch's jump.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,8 +17,6 @@ import {
   CELL,
   CRIMSON_WASH,
   END_DOOR,
-  TUBE_ART_W,
-  CORR_Y,
   EVAL_CURRANTS,
   EXIT_PROMPT_MS,
   GRADES,
@@ -26,7 +25,7 @@ import {
   MENTAL_BLOCK_FACTS,
   PROMPT_AGAIN_MS,
   REACH,
-  SHELF_Y,
+  STEP,
   STUCK_TEXT,
   canClimb,
   columnPlatforms,
@@ -36,18 +35,22 @@ import {
   gradeFor,
   levelGeometry,
   levelLadders,
+  lineYAt,
   movesBetween,
   room,
   solidRects,
   solvingPlans,
   staticPlatforms,
-} from '../public/js/quest-rooms/mental-block.js?v=a9be9242';
+} from '../public/js/quest-rooms/mental-block.js?v=f7d923b8';
+import { LAYOUT as MB1_LAYOUT } from '../public/js/quest-rooms/mental-block-art.js';
+import { LAYOUT as MB2_LAYOUT } from '../public/js/quest-rooms/mental-block-2-art.js';
+import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=a8bbd053';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
 const read = (p) => readFileSync(join(GS, p), 'utf8');
-// The remake's jump: v 9.6, gravity 0.42 a frame (game.js) peaks ~105-110 px.
-const JUMP_PEAK = (9.6 * 9.6) / (2 * 0.42);
+// Glitch's own jump (the room's clientJump; the quest asks for High Jumper II): about 142 px.
+const JUMP_PEAK = jumpApex(1, NORMAL_BUFF);
 
 describe('Mental Block source', () => {
   it('keeps the exit-delay prompt, flags and stages', () => {
@@ -117,14 +120,18 @@ describe('Mental Block stations (footage)', () => {
     const stops = (stage) => LEVELS[stage].sections.map((s) => s.positions.length);
     assert.deepEqual(stops('mb1'), [2, 3, 4]);
     assert.deepEqual(stops('mb2'), [3, 4, 4]);
-    const ledges = (stage) => LEVELS[stage].sections.map((s) => s.cliff.h);
+    const ledges = (stage) => levelGeometry(stage).sections.map((s) => s.cliff.h);
     assert.deepEqual(ledges('mb1'), [3, 4, 5]);
+    assert.deepEqual(ledges('mb2'), [4, 4, 4]);
+    // Mental Block 2's last station starts its tube at the first stop (cleops, Mental Block 2 3).
+    assert.deepEqual(LEVELS.mb2.sections.map((s) => s.tubeStart), [0, 0, 0]);
   });
 
-  it('one block is a hop and two are not, for the remake jump', () => {
-    assert.ok(JUMP_PEAK > CELL + 20, `${JUMP_PEAK} clears one block`);
-    assert.ok(JUMP_PEAK < 2 * CELL - 20, `${JUMP_PEAK} never clears two`);
-    assert.ok(REACH.rise >= CELL && REACH.rise < 2 * CELL);
+  it("two blocks are a hop and three are not, for Glitch's jump", () => {
+    assert.ok(JUMP_PEAK > 2 * STEP + 20, `${JUMP_PEAK} clears two blocks`);
+    assert.ok(JUMP_PEAK < 3 * STEP - 20, `${JUMP_PEAK} never clears three`);
+    assert.ok(REACH.rise >= 2 * STEP && REACH.rise < 3 * STEP);
+    assert.equal(room.clientJump, true);
   });
 
   for (const stage of ['mb1', 'mb2']) {
@@ -139,60 +146,70 @@ describe('Mental Block stations (footage)', () => {
     }
   }
 
-  it('Mental Block 1 stations need their whole order', () => {
+  it('Mental Block 1 stations need blocks, and never the footage\'s failed tries', () => {
     const geo = levelGeometry('mb1');
     const min = geo.sections.map((s) => Math.min(...solvingPlans(s).map((p) => p.length)));
-    assert.deepEqual(min, [3, 4, 7]);
+    assert.deepEqual(min, [2, 3, 3]);
     // The first try in the footage (two left, one right) does not reach.
     assert.equal(canClimb(geo.sections[0], columnsAfter(geo.sections[0], [0, 0, 1])), false);
     // Blues stacked by the ledge with the red on top are crushed back to one red.
     assert.equal(canClimb(geo.sections[1], columnsAfter(geo.sections[1], [2, 2, 2, 2])), false);
   });
 
-  it('Mental Block 2 needs a step before each tower', () => {
+  it('Mental Block 2 station 1 always needs three blues by the ledge', () => {
     const s = levelGeometry('mb2').sections[0];
-    assert.deepEqual(solvingPlans(s).map((p) => columnsAfter(s, p).map((c) => c.join('')).join('|')), ['r|r|bbb', 'r|r|bbb']);
+    const ends = solvingPlans(s).map((p) => columnsAfter(s, p).map((c) => c.join('')).join('|'));
+    assert.ok(ends.includes('r|r|bbb'), 'the solved picture\'s columns');
+    for (const e of ends) assert.match(e, /\|bbb$/);
     // The footage's first try (reds left and right, blues between) climbs nowhere.
     assert.equal(canClimb(s, columnsAfter(s, [1, 1, 0, 1, 2])), false);
     const last = levelGeometry('mb2').sections[2];
-    assert.ok(Math.min(...solvingPlans(last).map((p) => p.length)) >= 7);
+    assert.equal(Math.min(...solvingPlans(last).map((p) => p.length)), 2);
   });
 });
 
-describe('Mental Block geometry', () => {
+describe('Mental Block geometry (the pictures)', () => {
   for (const stage of ['mb1', 'mb2']) {
     const geo = levelGeometry(stage);
-    it(`${stage}: stations sit in order inside the room`, () => {
+    it(`${stage}: stations sit in order inside the room, at the picture's size`, () => {
+      const layout = stage === 'mb2' ? MB2_LAYOUT : MB1_LAYOUT;
+      assert.deepEqual(layout.size, [geo.W, geo.H]);
       let prevEnd = 0;
       for (const s of geo.sections) {
-        assert.ok(s.x0 - 34 > prevEnd, 'ground before the shaft');
+        assert.ok(s.corridor.x1 > prevEnd, 'ground before the shaft');
         assert.ok(s.positions.every((x, k) => k === 0 || x - s.positions[k - 1] >= CELL + 40), 'columns never touch');
         assert.ok(s.positions[s.positions.length - 1] + CELL / 2 <= s.cliff.x, 'last column clears the ledge');
         for (const so of s.solids) {
           for (const x of s.positions) {
-            const lip = so.ladder ? so.x2 + 34 : so.x2;
+            const lip = so.ladder ? so.ladder.x + 22 : so.x2;
             assert.ok(x + CELL / 2 <= so.x1 || x - CELL / 2 >= lip || so.kind === 'pedestal', `column ${x} clear of ${so.kind}`);
           }
         }
-        // Buttons and the Limit board fit the corridor; the ladder reaches it.
-        for (const b of Object.values(s.buttons)) assert.ok(b.x > s.x0 + 20 && b.x < s.cliff.x - 20);
-        assert.ok(s.board.x - 84 > s.buttons.drop.x + 20 && s.board.x + 84 <= s.cliff.x);
-        prevEnd = s.cliff.slopeEnd;
+        // Buttons in the corridor, between the ladder and the pillar; the Limit box past the pillar.
+        for (const b of Object.values(s.buttons)) assert.ok(b.x > s.x0 + 20 && b.x < s.pillar[0] && b.y > s.ceilY && b.y < s.corrY, JSON.stringify(b));
+        assert.ok(s.limit.box[0] - s.limit.box[2] / 2 >= s.pillar[0] - 10 && s.limit.box[0] + s.limit.box[2] / 2 <= s.cliff.x + 4);
+        // The tube's mouth over every stop, a block clear of the tallest column the plan builds.
+        const cols = columnsAfter(s, s.plan);
+        cols.forEach((c, p) => assert.ok(columnTop(s, p, c) - STEP > s.mouthY, `stop ${p}`));
+        prevEnd = s.cliff.end;
       }
-      assert.ok(geo.W > (geo.end.padX || geo.end.x) + 100);
+      assert.ok(geo.W > (geo.end.padX || geo.end.x) + 40);
       const ladders = levelLadders(geo).filter((l) => l.kind === 'corridor');
       assert.equal(ladders.length, geo.sections.length);
-      for (const l of ladders) assert.equal(l.yBot, CORR_Y);
+      ladders.forEach((l, i) => assert.equal(l.yBot, geo.sections[i].corrY));
     });
 
     it(`${stage}: the corridor fits the avatar and its ceiling stops a jump short of the shelf`, () => {
-      assert.ok(CORR_Y - SHELF_Y - MENTAL_BLOCK_FACTS.SHELF_T >= 100);
-      assert.ok(CORR_Y - JUMP_PEAK > SHELF_Y, 'no jumping up through the shelf');
+      for (const s of geo.sections) {
+        assert.ok(s.corrY - s.ceilY >= 90, 'the pictures\' corridors');
+        assert.ok(s.corrY - JUMP_PEAK < s.shelfY + 140, 'a jump in the corridor meets the ceiling');
+      }
     });
 
     it(`${stage}: walk lines and walls are well formed`, () => {
       const plats = staticPlatforms(geo);
-      for (const p of plats) assert.ok(p.x2 >= p.x1 && Number.isFinite(p.y1 + p.y2), p.id);
+      const tops0 = plats.filter((p) => /plateau|slab|solid|endledge/.test(p.id));
+      for (const p of plats) assert.ok(p.x2 > p.x1 && Number.isFinite(p.y1 + p.y2), p.id);
       assert.equal(new Set(plats.map((p) => p.id)).size, plats.length);
       const cols = geo.sections.map((s) => columnsAfter(s, s.plan));
       const tops = columnPlatforms(geo, cols);
@@ -201,7 +218,15 @@ describe('Mental Block geometry', () => {
       for (const r of rects) {
         const s = geo.sections[r.section];
         assert.equal(r.yTop, columnTop(s, r.pos, cols[r.section][r.pos]));
-        assert.ok(r.yTop >= SHELF_Y - MAX_STACK * CELL);
+      }
+      // Feet on a ledge, a slab, a tower or a column top are never inside the level's solids (no push off a lip).
+      const solids = solidRects(geo, cols);
+      for (const p of [...tops0, ...tops]) {
+        for (let x = p.x1; x <= p.x2; x += 4) {
+          const y = p.y1 + ((p.y2 - p.y1) * (x - p.x1)) / (p.x2 - p.x1);
+          const inside = solids.find((r) => r.kind !== 'column' && y > r.yTop + 2 && y - 70 < r.yBot && x > r.x1 - 14 && x < r.x2 + 14);
+          assert.ok(!inside, `${p.id} at ${x},${Math.round(y)} in ${JSON.stringify(inside)}`);
+        }
       }
     });
   }
@@ -209,18 +234,19 @@ describe('Mental Block geometry', () => {
   it('the teleporter ledge and the drop quoins sit where a walk off the edge passes', () => {
     const geo = levelGeometry('mb1');
     const { end } = geo;
-    assert.ok(SHELF_Y - end.ledgeY > 1.5 * JUMP_PEAK, 'the door ledge is out of jumping reach');
+    assert.ok(end.floorY - end.ledgeY > 1.5 * JUMP_PEAK, 'the door ledge is out of jumping reach');
     assert.equal(end.quoins.length, 3);
-    for (const q of end.quoins) assert.ok(q.x > end.edge && q.x < end.padX - 80);
+    for (const q of end.quoins) assert.ok(q.x > end.edge && q.x < geo.hanging[0][0] - 14 && q.y < end.floorY);
     // Every station's quoins float above its own shelf.
-    for (const s of geo.sections) for (const q of s.quoins) assert.ok(q.y < SHELF_Y);
+    for (const s of geo.sections) for (const q of s.quoins) assert.ok(q.y < s.shelfY);
   });
 
-  it('keeps what the player must use within the visible band above the floor', () => {
-    for (const stage of ['mb1', 'mb2']) {
-      const geo = levelGeometry(stage);
-      for (const s of geo.sections) for (const b of Object.values(s.buttons)) assert.equal(b.y, CORR_Y);
-    }
+  it('the walk lines are the pictures\' lit tops', () => {
+    // mackenzie's Mental Block: the first ledge's top 20 px past the cliff, the shelves, the corridor floor.
+    const [s1] = levelGeometry('mb1').sections;
+    assert.ok(Math.abs(lineYAt(s1.plateau, 1131) - 231) <= 2);
+    assert.deepEqual([s1.shelfY, s1.corrY], [404, 547]);
+    assert.deepEqual(levelGeometry('mb2').sections.map((s) => [s.shelfY, s.corrY]), [[592, 761], [592, 761], [592, 761]]);
   });
 });
 
@@ -228,13 +254,24 @@ describe('Mental Block art (G962)', () => {
   const src = readFileSync(join(root, 'public/js/quest-rooms/mental-block.js'), 'utf8');
   const decos = join(root, 'public/assets/decos/groddle');
 
-  it('draws the tube, blocks and end door from Tiny Speck decos, not vectors', () => {
+  it('draws the level from Tiny Speck decos where the pictures have them, not vectors', () => {
     assert.doesNotMatch(src, /function drawTube|function drawBlock|drawTube\(|drawBlock\(/, 'the code-drawn tube and blocks are gone');
     assert.doesNotMatch(src, /door_asset_gray/, 'the tinted grey door stand-in is gone');
-    assert.doesNotMatch(src, /hills\.quadraticCurveTo/, 'the snaps show no far hills');
-    for (const n of ['newxpblack_tube_metal_01a_front', 'newxpblack_tube_metal_01a_back', BLOCK_DECOS.b, BLOCK_DECOS.r, END_DOOR]) {
+    assert.doesNotMatch(src, /function terrain|function billboard|drawLadder|function drawArrow/, 'the drawn ground, boards, ladders and arrows are gone');
+    for (const n of ['newxpblack_tube_metal_01a_front', 'newxpblack_tube_metal_01a_back', BLOCK_DECOS.b, BLOCK_DECOS.r, END_DOOR, 'groddle_arrow_2', 'groddle_light_pool']) {
       assert.ok(existsSync(join(decos, `${n}.webp`)), n);
-      assert.match(src, new RegExp(n.startsWith('block_') ? 'BLOCK_DECOS' : n), n);
+    }
+    // The layouts name what the room moves and hides: each tube, its arrows and floor light, each Limit box, the door.
+    for (const [stage, layout] of [['mb1', MB1_LAYOUT], ['mb2', MB2_LAYOUT]]) {
+      const ids = new Map(layout.layers.flatMap((l) => l.decos).filter((d) => d[7]).map((d) => [d[7], d[0]]));
+      levelGeometry(stage).sections.forEach((s, i) => {
+        assert.equal(ids.get(`tube${i}`), 'newxpblack_tube_metal_01a_front');
+        assert.equal(ids.get(`tubeb${i}`), 'newxpblack_tube_metal_01a_back');
+        assert.equal(ids.get(`pool${i}`), 'groddle_light_pool');
+        assert.equal(ids.get(`box${i}`), 'frame_cutout');
+        s.positions.forEach((_, p) => assert.equal(ids.get(`arrow${i}_${p}`), 'groddle_arrow_2', `arrow${i}_${p}`));
+      });
+      assert.equal(ids.get('door'), END_DOOR);
     }
     assert.equal(BLOCK_DECOS.b, 'block_lightblue');
     assert.equal(BLOCK_DECOS.r, 'block_red');
@@ -242,9 +279,9 @@ describe('Mental Block art (G962)', () => {
   });
 
   it('sizes the art to the snaps and washes block_red crimson', () => {
-    // Snap 114017: a block 72 px wide steps 62 px; the room steps one CELL.
-    assert.equal(BLOCK_ART_W, Math.round((CELL * 72) / 62));
-    assert.ok(TUBE_ART_W > CELL && TUBE_ART_W < 2 * CELL);
+    // cleops' solved pictures: a block 72 px wide steps 55 px up a stack.
+    assert.equal(BLOCK_ART_W, 72);
+    assert.equal(STEP, 55);
     const wash = ([r, g, b]) => [0, 1, 2].map((row) => CRIMSON_WASH.slice(row * 5, row * 5 + 3).reduce((t, m, i) => t + m * [r, g, b][i], 0));
     const [r, g, b] = wash([224, 94, 0]);
     assert.ok(r > 170 && r < 210 && g > 50 && g < 80 && b > 55 && b < 85, `crimson, not orange: ${[r, g, b].map(Math.round)}`);
@@ -268,6 +305,7 @@ describe('Mental Block autoplay plays the puzzle (G971)', () => {
     const clock = fakeClock().install();
     try {
       const ctx = fakeRoomCtx(room, { clock, stage, params });
+      ctx.engine.buildStreetScene = () => new ctx.PIXI.Container();
       const built = room.build(ctx, stage);
       ctx.place(built.spawn.x, built.spawn.y);
       room.enter(ctx);
@@ -323,6 +361,7 @@ describe('Mental Block autoplay plays the puzzle (G971)', () => {
     const clock = fakeClock().install();
     try {
       const ctx = fakeRoomCtx(room, { clock, stage: 'mb1' });
+      ctx.engine.buildStreetScene = () => new ctx.PIXI.Container();
       room.build(ctx, 'mb1');
       room.enter(ctx);
       ctx.near = () => false; // every button out of reach, as the shelf snap left it
