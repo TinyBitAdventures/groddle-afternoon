@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as cu from '../public/js/quest-rooms/color-unblocking.js?v=0a359b30';
+import * as cu from '../public/js/quest-rooms/color-unblocking.js?v=4fd2c8ec';
 import * as og from '../public/js/quest-rooms/operation-grow.js?v=389f2949';
 import * as esq from '../public/js/quest-rooms/esquibeth.js?v=97164006';
 import * as ww from '../public/js/winter-walk-streets.js?v=ef04693a';
@@ -22,6 +22,12 @@ describe('W266 Wave 1: Color Unblocking 14x11 felt grid', () => {
     // Top-left spawn pocket open, bottom-right door alcove open.
     assert.equal(cu.COLOR_GRID[0].slice(0, 3), '...');
     assert.equal(cu.COLOR_GRID[10].slice(12), '..');
+    // Every square read off the middle of its square in the picture (W268: 13 had been copied wrong).
+    assert.deepEqual([...cu.COLOR_GRID].slice(2, 7), ['KKBKBRYYBBRRBY', 'YYBBBYYRRYYRBY', 'RYYRYYRRRYBRRY', 'RKRRRKKKKYBYYY', 'RKBBYK.BBBBBRR']);
+    assert.deepEqual([...cu.COLOR_GRID].slice(9), ['YBBKYBBRRKBB..', 'YYBRRRBYYYBK..']);
+    // Blocks at the picture's size, 140 x 135: taller than a Glitch.
+    const cell = cu.cellRect(0, 0);
+    assert.deepEqual([cell.x2 - cell.x1, cell.y2 - cell.y1], [140, 135]);
   });
 
   it('pops connected colored groups while keeping solid charcoal walls intact', () => {

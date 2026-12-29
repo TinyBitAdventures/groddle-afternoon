@@ -21,32 +21,36 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 
 export const GRID_COLS = 14;
 export const GRID_ROWS = 11;
-const CELL = 80;
-const GRID_X0 = 120;
-const FLOOR = 1000;
-const GRID_Y0 = FLOOR - GRID_ROWS * CELL; // 120
-const W = GRID_X0 * 2 + GRID_COLS * CELL; // 1360
-const H = 1120;
+/** A block in the picture's own px (Color Unblocking_mackenzie.png, 1960 x 1620): bigger than you are. */
+const CELL = 140;
+const CELL_H = 135;
+/** The block size of the switch layout the older tests check (colorLayout). */
+const OLD_CELL = 80;
+const GRID_X0 = 0;
+const FLOOR = 1487;
+const GRID_Y0 = FLOOR - GRID_ROWS * CELL_H; // 2
+const W = GRID_COLS * CELL; // 1960
+const H = 1620;
 const PIT = { x1: 2180, x2: 2740 }; // legacy constant kept for COLOR_ROOM_FACTS compatibility
 const ART = 'assets/sprites/quest-rooms/color_unblocking/';
 
 /**
- * Exact 14x11 felt block grid transcribed from Color Unblocking_mackenzie.png:
+ * The 14x11 felt blocks, each square's color read off the middle of its square in Color Unblocking_mackenzie.png:
  * R = Red (#db2d2b), Y = Yellow (#dad716), B = Blue (#336edd),
  * K = Solid Charcoal wall (#4a4a45), . = Open white space.
  */
 export const COLOR_GRID = Object.freeze([
   '...KRRRYYYK.BB',
   '...KBRRBBYYBBY',
-  'KKBKBRYYBBBRBY',
-  'YYBBBYRRYBRYBY',
-  'RYYRYRRRRYBRRY',
-  'RKRRRKKKKYBYYR',
-  'RKBBYK.BBBBBBR',
+  'KKBKBRYYBBRRBY',
+  'YYBBBYYRRYYRBY',
+  'RYYRYYRRRYBRRY',
+  'RKRRRKKKKYBYYY',
+  'RKBBYK.BBBBBRR',
   'R.BYYRRKRBYYYR',
   'RKBYYBBKRRYKKR',
-  'YBBKYBBBRRKB..',
-  'YYBRRRBBYYBK..',
+  'YBBKYBBRRKBB..',
+  'YYBRRRBYYYBK..',
 ]);
 
 /**
@@ -109,8 +113,8 @@ export function clearGroup(grid, row, col) {
 /** World coordinates (top-left and center) of cell (row, col). */
 export function cellRect(row, col) {
   const x1 = GRID_X0 + col * CELL;
-  const y1 = GRID_Y0 + row * CELL;
-  return { x1, y1, x2: x1 + CELL, y2: y1 + CELL, cx: x1 + CELL / 2, cy: y1 + CELL / 2 };
+  const y1 = GRID_Y0 + row * CELL_H;
+  return { x1, y1, x2: x1 + CELL, y2: y1 + CELL_H, cx: x1 + CELL / 2, cy: y1 + CELL_H / 2 };
 }
 
 /** Remaining clearable (R/Y/B) block count. */
@@ -201,7 +205,7 @@ function feltRect(PIXI, w, h, color) {
 export function colorLayout() {
   const blocks = [];
   const column = (color, x, rows, base = FLOOR) => {
-    for (let r = 0; r < rows; r++) blocks.push({ id: `${color}_${x}_${r}`, color, x, top: base - (r + 1) * CELL, col: `${color}_${x}` });
+    for (let r = 0; r < rows; r++) blocks.push({ id: `${color}_${x}_${r}`, color, x, top: base - (r + 1) * OLD_CELL, col: `${color}_${x}` });
   };
   column('red', 640, 3);
   column('green', 960, 1);
@@ -209,16 +213,16 @@ export function colorLayout() {
   column('green', 1120, 3);
   column('blue', 1460, 5);
   column('green', 1880, 4);
-  for (let x = PIT.x1 + CELL / 2; x < PIT.x2; x += CELL) blocks.push({ id: `orange_${x}`, color: 'orange', x, top: FLOOR, col: `orange_${x}` });
+  for (let x = PIT.x1 + OLD_CELL / 2; x < PIT.x2; x += OLD_CELL) blocks.push({ id: `orange_${x}`, color: 'orange', x, top: FLOOR, col: `orange_${x}` });
   column('purple', 2860, 4);
   return {
     blocks,
-    ledge: { x1: 1170, x2: 1360, y: FLOOR - 3 * CELL },
+    ledge: { x1: 1170, x2: 1360, y: FLOOR - 3 * OLD_CELL },
     floors: [{ x1: 0, x2: W, y: FLOOR }],
     switches: [
       { id: 'red', color: 'red', x: 540, y: FLOOR },
       { id: 'green_a', color: 'green', x: 860, y: FLOOR },
-      { id: 'blue', color: 'blue', x: 1300, y: FLOOR - 3 * CELL },
+      { id: 'blue', color: 'blue', x: 1300, y: FLOOR - 3 * OLD_CELL },
       { id: 'green_b', color: 'green', x: 1760, y: FLOOR },
       { id: 'orange', color: 'orange', x: 2010, y: FLOOR },
       { id: 'purple', color: 'purple', x: 2100, y: FLOOR },
@@ -231,7 +235,7 @@ export function colorLayout() {
       { x: cellRect(9, 12).cx, y: cellRect(9, 12).cy, type: 'energy' },
     ],
     crab: { x: GRID_X0 + 12.1 * CELL, y: FLOOR },
-    door: { x: GRID_X0 + 13.45 * CELL, y: FLOOR },
+    door: { x: 1896, y: FLOOR },
     spawn: { x: GRID_X0 + 1.0 * CELL, y: cellRect(2, 0).y1 },
     solution: ['red', 'blue', 'green_b', 'purple'],
   };
@@ -253,9 +257,9 @@ export function solidColumns(layout, on) {
   const cols = new Map();
   for (const b of layout.blocks) {
     if (!on.has(b.color)) continue;
-    const r = cols.get(b.col) || { x1: b.x - CELL / 2, x2: b.x + CELL / 2, yTop: Infinity, yBot: -Infinity, color: b.color, col: b.col };
+    const r = cols.get(b.col) || { x1: b.x - OLD_CELL / 2, x2: b.x + OLD_CELL / 2, yTop: Infinity, yBot: -Infinity, color: b.color, col: b.col };
     r.yTop = Math.min(r.yTop, b.top);
-    r.yBot = Math.max(r.yBot, b.top + CELL);
+    r.yBot = Math.max(r.yBot, b.top + OLD_CELL);
     cols.set(b.col, r);
   }
   return [...cols.values()];
@@ -318,10 +322,10 @@ export const room = {
     const [keitaFile, keitaW, keitaH] = COLOR_UNBLOCKING_FILES[FINALE_ART];
     const keita = new PIXI.Sprite(textureFromUrl(`${ART}${keitaFile}`));
     anchorBottomCentre(keita, 'deco');
-    const keitaScale = Math.min(640 / keitaW, 430 / keitaH);
+    const keitaScale = 860 / keitaW;
     keita.scale.set(keitaScale);
-    keita.x = GRID_X0 + (GRID_COLS * CELL) * 0.50;
-    keita.y = FLOOR + 4;
+    keita.x = 972;
+    keita.y = FLOOR - 4;
     world.addChild(keita);
     ctx.data.keitaWall = keita;
 
@@ -339,9 +343,9 @@ export const room = {
         if (ch === '.') continue;
         const feltKey = CODE_TO_FELT[ch];
         const rect = cellRect(r, c);
-        const spr = feltRect(PIXI, CELL - 3, CELL - 3, FELT[feltKey].hex);
-        spr.x = rect.x1 + 1.5;
-        spr.y = rect.y1 + 1.5;
+        const spr = feltRect(PIXI, CELL - 5, CELL_H - 5, FELT[feltKey].hex);
+        spr.x = rect.x1 + 2.5;
+        spr.y = rect.y1 + 2.5;
         spr.targetAlpha = 1;
         world.addChild(spr);
         ctx.data.cellSprites[`${r}_${c}`] = spr;
@@ -354,6 +358,7 @@ export const room = {
     anchorBottomCentre(door, 'deco');
     door.x = layout.door.x;
     door.y = layout.door.y + 2;
+    door.scale.set(door.scale.x * 0.79, door.scale.y * 0.79); // 78 x 143 in the picture
     world.addChild(door);
 
     return {
@@ -383,7 +388,7 @@ export const room = {
     crab.scale.x = -0.56;
     ctx.data.crab = ctx.register({ classId: 'npc_crab', label: 'Crab', subtitle: 'Loves a good tune', sprite: crab });
     const doorHit = new ctx.PIXI.Graphics();
-    doorHit.rect(-55, -180, 110, 180).fill({ color: 0xffffff, alpha: 0.001 });
+    doorHit.rect(-42, -146, 84, 146).fill({ color: 0xffffff, alpha: 0.001 });
     doorHit.x = layout.door.x;
     doorHit.y = layout.door.y;
     ctx.data.door = ctx.register({ classId: 'puzzle_exit_door', label: 'Exit', subtitle: 'The way out', sprite: doorHit });
@@ -461,6 +466,11 @@ export const room = {
     };
   },
 
+  /** Ours: a plain jump rises 106 px and a block is 135, so here it clears one (the charcoal one by the door has no other way over). */
+  physics() {
+    return { jump: 1.18 };
+  },
+
   onLeave() {
     return { leaveFlag: 'instance_exit_via_door' };
   },
@@ -506,7 +516,7 @@ function registerCellTargets(ctx) {
       const felt = FELT[CODE_TO_FELT[ch]];
       const rect = cellRect(r, c);
       const hit = new ctx.PIXI.Graphics();
-      hit.rect(-CELL / 2 + 2, -CELL / 2 + 2, CELL - 4, CELL - 4).fill({ color: 0xffffff, alpha: 0.001 });
+      hit.rect(-CELL / 2 + 2, -CELL_H / 2 + 2, CELL - 4, CELL_H - 4).fill({ color: 0xffffff, alpha: 0.001 });
       hit.x = rect.cx;
       hit.y = rect.cy;
       ctx.data.cellTargets[`${r}_${c}`] = ctx.register({
@@ -619,4 +629,4 @@ async function finale(ctx) {
   if (player && !player.destroyed) player.zIndex = playerZ;
 }
 
-export const COLOR_ROOM_FACTS = Object.freeze({ W, H, FLOOR, CELL, PIT, JUMP_RISE, GRID_COLS, GRID_ROWS });
+export const COLOR_ROOM_FACTS = Object.freeze({ W, H, FLOOR, CELL: OLD_CELL, PIT, JUMP_RISE, GRID_COLS, GRID_ROWS });
