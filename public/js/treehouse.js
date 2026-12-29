@@ -25,7 +25,7 @@
  * The remake's own (inventions: treehouse-room, treehouse-solo-test):
  * - The room's walk line, walls, ceiling, furniture span and door place (the template's layout file
  *   is lost): laid out on the art and the 2011 render. The deck is the floor; the shelf under it is
- *   art only. The right-hand door is the way out; the left one, round, opens onto the landing over the yard.
+ *   the store (js/treehouse-store.js, I883), down a hatch. The right-hand door is the way out; the left one, round, opens onto the landing over the yard.
  * - Behind the room: the sky and the forest's pines, and the trunk it stands on (Tiny Speck's own
  *   pieces, as the render shows them).
  * - The garden yard (lane treeyard, inventions treehouse-yard): GF_POL's forest yard, laid out off the render
@@ -42,6 +42,7 @@
 import { cleanRoomNo } from './home-rooms.js?v=f1178dbc';
 import { HOME_TREEHOUSE_TSID } from './homes.js?v=a1f21bec';
 import { currantsText, sellBack, sellBackWords } from './quarter.js?v=ad1837d4';
+import { TREEHOUSE_STORE, treehouseStoreLine, treehouseStoreNight, treehouseStoreWalls } from './treehouse-store.js?v=00000000';
 
 export const TREEHOUSE_TSID = HOME_TREEHOUSE_TSID;
 
@@ -429,8 +430,8 @@ export const TREEHOUSE = Object.freeze({
   width: 1353,
   x0: 100,
   wallSegments: 8,
-  /** The art's low shelf under the deck (art only: no way down to it). */
-  shelf: Object.freeze({ x1: 420, x2: 1175, y: 158 + 665 }),
+  /** The art's low shelf under the deck: the store (js/treehouse-store.js, down its hatch). */
+  shelf: Object.freeze({ x1: 420, x2: 1175, y: TREEHOUSE_STORE.y }),
   /** From the left door (art, the lost yard's) to the way out: where you arrive and furniture stands. */
   walkLeft: 150,
   /**
@@ -708,18 +709,23 @@ export const TREEHOUSE_GROUND_DECK = Object.freeze({ top: 38, foot: 27 });
 /**
  * Homes at night (js/home-night.js homeNightScope): the treehouse room's inside (treehouseInside) for a room whose
  * floor is `floorY`. A Ground treehouse's (`ground`) stops at the forest floor's top, which stands in front of the
- * room's underside and is the yard's open air (integ1210: else a dark slab with a hard edge under the floor). PURE.
+ * room's underside and is the yard's open air (integ1210: else a dark slab with a hard edge under the floor). I883:
+ * the store under the deck is inside in both, in a Ground one the hollow in that earth. PURE.
  */
 export function treehouseNightInside(floorY = 620, ground = groundHere) {
   const inside = treehouseInside(floorY);
-  if (!ground) return inside;
+  const store = treehouseStoreNight(ground, floorY + TREEHOUSE_GROUND_FOOT_DY);
+  const b = Math.max(...store.filter((_, i) => i % 2));
+  if (!ground) return { polys: [...inside.polys, store], area: { ...inside.area, b: Math.max(inside.area.b, b) } };
   // The deck's left end: a hanging treehouse's plank is cut at x 0 over its ledge; a Ground one's yard runs in
   // front of it there, so its dark starts where the deck's rounded end shows (TREEHOUSE_GROUND_DECK).
   const D = TREEHOUSE_GROUND_DECK;
   const foot = floorY + TREEHOUSE_GROUND_FOOT_DY;
   // The deck's outline (a rect from x 0): its left side follows the rounded end, then straight down.
-  const polys = inside.polys.map((p) => (p.length === 8 && p[0] === 0 && p[6] === 0 ? [D.top, p[1], p[2], p[3], p[4], p[5], D.foot, p[7], D.foot, foot] : p));
-  return { polys, area: { ...inside.area, l: D.foot, b: Math.min(inside.area.b, foot) } };
+  const deck = (p) => (p.length === 8 && p[0] === 0 && p[6] === 0 ? [D.top, p[1], p[2], p[3], p[4], p[5], D.foot, p[7], D.foot, foot] : p);
+  // Nothing of the room's own under the earth's top; the hollow is the store's outline.
+  const polys = inside.polys.map((p) => deck(p).map((v, i) => (i % 2 ? Math.min(v, foot) : v)));
+  return { polys: [...polys, store], area: { ...inside.area, l: D.foot, b } };
 }
 
 /**
@@ -788,7 +794,8 @@ export function treehouseInside(floorY = 620, steps = 96) {
 
 /**
  * The walk lines (screen = world): the deck at the room's floor y, end to end; the landing (the back ledge)
- * out past the round door; the yard's forest floor (lane treeyard) from the forest's edge to the room's trunk.
+ * out past the round door; the yard's forest floor (lane treeyard) from the forest's edge to the room's trunk; the
+ * store under the deck (I883).
  * PURE.
  */
 export function treehouseFloorLines(floorY = 620, ground = groundHere) {
@@ -802,7 +809,9 @@ export function treehouseFloorLines(floorY = 620, ground = groundHere) {
     return [
       { id: 'treehouse-door-porch', x1: 0, y1: doorY, x2: B.porchEnd, y2: doorY, pc_perm: -1 },
       { id: 'treehouse-door-ramp', x1: B.porchEnd, y1: doorY, x2: B.rampEnd, y2: floorY, pc_perm: -1 },
-      { id: 'home-floor', x1: B.rampEnd, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: -1 },
+      // I883: solid from below too, now that the store is under it.
+      { id: 'home-floor', x1: B.rampEnd, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: null, pcPerm: null },
+      treehouseStoreLine(),
       { id: 'treehouse-yard-ramp', x1: B.groundRampStart, y1: Y.floorY, x2: 0, y2: doorY, pc_perm: -1, item_perm: -1 },
       { id: 'treehouse-yard-floor', x1: Y.left, y1: Y.floorY, x2: B.groundRampStart, y2: Y.floorY, pc_perm: -1, item_perm: -1 },
     ];
@@ -823,6 +832,7 @@ export function treehouseFloorLines(floorY = 620, ground = groundHere) {
     { id: 'treehouse-door-porch', x1: 0, y1: doorY, x2: B.porchEnd, y2: doorY, pc_perm: null, pcPerm: null },
     { id: 'treehouse-door-ramp', x1: B.porchEnd, y1: doorY, x2: B.rampEnd, y2: floorY, pc_perm: null, pcPerm: null },
     { id: 'home-floor', x1: B.rampEnd, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: null, pcPerm: null },
+    treehouseStoreLine(),
     { id: 'treehouse-yard-floor', x1: Y.left, y1: Y.floorY, x2: Y.right, y2: Y.floorY, pc_perm: -1, item_perm: -1 },
   ];
 }
@@ -861,7 +871,8 @@ export function treehouseBackGate(yard = null) {
  * The yard's walls (barriers as a street's: { id, x, y, h }, solid both ways): the forest's edge at its left
  * and the room's trunk at its right, from the deck's walk line down to the scene's foot (the deck walks over
  * its top). #1163: it ran only from 60 px under the deck to the yard floor, so a triple jump slid up the
- * trunk over its top into the floorless space under the room. PURE.
+ * trunk over its top into the floorless space under the room. I883: that space has the store's floor now, its left
+ * end open over the yard, so the trunk's wall starts at the shelf and the store has a wall at its right end. PURE.
  */
 export function treehouseYardWalls(floorY = 620, ground = groundHere) {
   const Y = treehouseYard(ground);
@@ -869,11 +880,13 @@ export function treehouseYardWalls(floorY = 620, ground = groundHere) {
   // #1271: the room's right end (walkRight, by its door) for owner and guest alike: homes-feature's
   // keepInsideWalls holds only the owner in their own room. From the art's top down to the floor.
   const right = { id: 'treehouse-right-wall', x: TREEHOUSE.walkRight + 1, y: TREEHOUSE.artTop, h: floorY - TREEHOUSE.artTop, pc_perm: null, item_perm: null };
-  if (ground) return [{ id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null }, right];
+  const store = treehouseStoreWalls(floorY, Y.bottom, ground);
+  if (ground) return [{ id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null }, right, ...store];
   return [
     { id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null },
-    { id: 'treehouse-yard-trunk', x: Y.right, y: floorY, h: Y.bottom - floorY, pc_perm: null, item_perm: null },
+    { id: 'treehouse-yard-trunk', x: Y.right, y: TREEHOUSE_STORE.y, h: Y.bottom - TREEHOUSE_STORE.y, pc_perm: null, item_perm: null },
     right,
+    ...store,
   ];
 }
 

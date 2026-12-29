@@ -257,7 +257,7 @@ describe('online: a house key-holder tends the yard (yard "tree", the site\'s Ho
     const eng = homeEngine();
     const drawn = [];
     const built = visitorHomeScene(eng, view(garden.plots), 'treehouse', { drawn });
-    assert.ok(built.walls.length === 1, 'the steps');
+    assert.deepEqual(built.walls.map((w) => w.id || 'steps').length, 2, 'the steps, and the ladder to the store under the deck (I883)');
     const out = built.populate(eng);
     assert.equal(out.gardens.length, 1);
     const { opts } = out.gardens[0];

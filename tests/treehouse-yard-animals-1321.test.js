@@ -213,7 +213,7 @@ describe('#1321: walk-surface nearestSurfaceY vertical reach cap', () => {
   it('blocks a 340 px snap from Treehouse yard (960) up to the deck (620) while allowing normal 60 px steps', () => {
     const plats = treehouseFloorLines(620, false);
     assert.equal(nearestSurfaceY(plats, 380, 960, { maxDelta: ANIMAL_SURFACE_REACH_PX }), 960, 'on yard floor');
-    assert.equal(nearestSurfaceY(plats, 400, 960), 620, 'uncapped lookup still finds deck for spawning');
+    assert.equal(nearestSurfaceY(plats, 400, 960), 823, 'uncapped lookup finds the floor over it (I883: the store under the deck)');
     assert.equal(nearestSurfaceY(plats, 400, 960, { maxDelta: ANIMAL_SURFACE_REACH_PX }), null, 'capped walker refuses 340 px vertical snap');
 
     // House floor (620) <-> back yard (680) 60 px step still works

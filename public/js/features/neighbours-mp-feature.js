@@ -136,6 +136,8 @@ import { homeMusicFile } from '../homes.js?v=a1f21bec';
 import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=3a8b3621';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=6451e660';
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseLotName } from '../treehouse.js?v=678efb4a';
+import { treehouseStoreStep, treehouseStoreVerbs } from '../treehouse-store.js?v=00000000';
+import { registerTreehouseStore } from '../treehouse-store-view.js?v=00000000';
 import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=8f0f52fb';
 import { modelLayoutOf } from '../quarter.js?v=ad1837d4';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=1563b278';
@@ -827,6 +829,8 @@ function createSession(engine, client) {
       // The owner's treehouse (js/treehouse.js): its door back onto the porch the visit came from.
       if (spots.exit) t.exit = engine.register({ classId: CLASS_TREE_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: TREEHOUSE_TEXT.doorLabel, subtitle: TREEHOUSE_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.exit, state: { owner: visit.owner } });
       if (spots.gate) t.gate = engine.register({ classId: CLASS_TREE_GATE, featureId: NEIGHBOURS_MP_FEATURE_ID, label: TREEHOUSE_TEXT.gateLabel, subtitle: TREEHOUSE_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.gate, state: { owner: visit.owner } });
+      // I883: the hatch and the ladder down to the store under the deck (theirs to look at, the owner's to take from).
+      Object.assign(t, registerTreehouseStore(engine, NEIGHBOURS_MP_FEATURE_ID, spots.store, { owner: visit.owner }));
     } else if (room === 'model') {
       // The owner's model home (js/model-home-scene.js): its front door back out to its street, and the stairs in it.
       if (spots.exit) t.exit = engine.register({ classId: CLASS_MODEL_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: MODEL_SCENE_TEXT.doorLabel, subtitle: MODEL_SCENE_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.exit, state: { owner: visit.owner } });
@@ -3202,6 +3206,8 @@ function createSession(engine, client) {
       if (target.classId === CLASS_TOWER) return [{ id: 'enter_tower', label: 'enter', tooltip: `Go inside ${target.label}`, enabled: true, reason: '' }];
       if (target.classId === CLASS_APT_EXIT) return [{ id: 'go_back', label: APARTMENT_ROOM_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_TREE_EXIT || target.classId === CLASS_TREE_GATE) return [{ id: 'go_back', label: TREEHOUSE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
+      const storeVerbs = treehouseStoreVerbs(target);
+      if (storeVerbs) return storeVerbs;
       if (target.classId === CLASS_MODEL_EXIT) return [{ id: 'go_back', label: MODEL_SCENE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_MODEL_STAIRS) return [{ id: 'model_stairs', label: target.state?.verb || MODEL_SCENE_TEXT.goUp, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_TOWER_HATCH) return [{ id: 'tower_roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.tower, enabled: true, reason: '', primary: true }];
@@ -3234,7 +3240,9 @@ function createSession(engine, client) {
       else if (verbId === 'go_back') goBack();
       else if (verbId === 'go_outside') goOutside();
       else if (verbId === 'model_stairs' && target.classId === CLASS_MODEL_STAIRS) takeModelStairs(engine, visitLayout(), target.state?.stairs);
-      else if (verbId === 'floor_go' && target.classId === CLASS_STAIRS) goFloor(target.state?.dest);
+      else if (treehouseStoreStep(target, verbId)) {
+        if (engine.player) Object.assign(engine.player, treehouseStoreStep(target, verbId), { vx: 0, vy: 0, onGround: true });
+      } else if (verbId === 'floor_go' && target.classId === CLASS_STAIRS) goFloor(target.state?.dest);
       else return false;
       return true;
     },

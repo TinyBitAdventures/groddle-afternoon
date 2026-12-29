@@ -124,6 +124,8 @@ export function underFloorRestY(platforms, x, y, solid = isItemSolid) {
     const py = platformYAt(p, x, 0);
     if (py == null) continue;
     if (py >= y - STACK_SINK_PX) return null;
+    // I883: a floor newer than what lies under it (js/treehouse-store.js) lets that come up onto the one over it, as before.
+    if (p.keepBelow === true) continue;
     if (over == null || py > over) over = py;
   }
   return over;

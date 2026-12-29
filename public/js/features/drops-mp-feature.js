@@ -90,8 +90,9 @@ import { homeRoomNo, readRoomStreet, readRoomVisit } from '../home-rooms.js?v=f1
 import { stackUnits } from '../whole-stack.js?v=b89722ca';
 import { pileMaxOf } from '../world-items.js?v=d0461f2e';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=b4ad10a7';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isOwnerOnlyStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=b4ad10a7';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=fe56b868';
+import { TREEHOUSE_STORE_TEXT, inTreehouseStore } from '../treehouse-store.js?v=00000000';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
 const TABLE_URL = 'assets/content/trade-items.json';
@@ -652,6 +653,11 @@ function createSession(engine, client) {
   /** In a friend's apartment, treehouse or model home, where nothing is left as the visitor's own (js/drops-mp.js). */
   function atFriends() {
     return readRoomVisit(engine.streetTsid) != null;
+  }
+
+  /** I883: standing in the store under a friend's treehouse deck, whose floor is the owner's alone. */
+  function inFriendsStore() {
+    return readRoomVisit(engine.streetTsid)?.kind === 'treehouse' && inTreehouseStore(engine.player?.x, engine.player?.y);
   }
 
   /** Whether a class can not go down in the friend's room stood in: DROP_TEXT.friendsRoom's reason (null: it can, or this is no such room). */
@@ -1776,8 +1782,8 @@ function createSession(engine, client) {
     if (!p || tsid !== p.key || street !== p.street) return [];
     const all = [...view(p).values()].map((s) => {
       const drawn = p.ox ? stackAt(s, p.ox) : s;
-      // #1136: pre-existing shared stacks in the owner's attic are owner-only (lock pip, not "Anyone here can pick this up").
-      return p.ownHome && isHouseAtticStack(p.street, s.x, s.y) ? { ...drawn, atticLocked: true } : drawn;
+      // #1136 / I883: shared stacks in the owner's attic or their treehouse's store are owner-only (lock pip, not "Anyone here can pick this up").
+      return p.ownHome && isOwnerOnlyStack(p.street, s.x, s.y) ? { ...drawn, atticLocked: true } : drawn;
     });
     return [...all, ...claimsShown(p.key)];
   }
@@ -1828,6 +1834,7 @@ function createSession(engine, client) {
     wouldShare,
     fits,
     atFriends,
+    inFriendsStore,
     keptAtFriends,
     bringStranded,
     here,
@@ -2017,6 +2024,8 @@ export const dropsMpFeature = {
   /** game.js packDropBlockReason: in a friend's apartment, treehouse or model home, what the shared floor can't take stays in the pack. */
   packDropBlockReason(classTsid, engine) {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    // I883: nor anything at all in the store under a friend's treehouse deck: only its owner picks up there.
+    if (session.inFriendsStore()) return TREEHOUSE_STORE_TEXT.ownerOnly;
     return session.keptAtFriends(String(classTsid || '')) ? DROP_TEXT.friendsRoom : null;
   },
 

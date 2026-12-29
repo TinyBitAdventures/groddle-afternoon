@@ -81,11 +81,11 @@ describe('#1163 the treehouse yard has no gutter', () => {
     }
   });
 
-  it('the trunk wall runs from the deck line to the scene foot; the deck and the yard floor still walk', () => {
+  it("the trunk wall runs from the store's plank (I883) to the scene foot; the deck and the yard floor still walk", () => {
     const scene = treehouseScene();
     const trunk = scene.barriers.find((w) => w.id === 'treehouse-yard-trunk');
     assert.equal(trunk.x, Y.right);
-    assert.equal(trunk.y, DECK, 'from the deck line');
+    assert.equal(trunk.y, 823, 'from the store under the deck');
     assert.equal(trunk.y + trunk.h, Y.bottom, 'to the scene foot');
     const doorY = DECK + TREEHOUSE.back.doorDip;
     const right = walk(scene, { start: { x: 80, y: doorY }, dir: 1 });

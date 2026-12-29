@@ -138,8 +138,8 @@ describe('homes at night: only the inside of a room darkens', () => {
     // The scene says where its inside is (homes-feature treehouseScene), from its own geometry (js/treehouse.js)
     // intersected with the room art's alpha (#1150: the round window stays outdoor night).
     assert.match(homes, /root\.nightInside = \{ \.\.\.treehouseNightInside\(INTERIOR\.floorY, groundHouse\), shapes: \[art, \.\.\.root\.edges, roof\.wall\] \};/);
-    assert.deepEqual(treehouseNightInside(INTERIOR.floorY, false), treehouseInside(INTERIOR.floorY), 'hanging: the room inside its log ring');
-    const inside = treehouseInside(INTERIOR.floorY);
+    const inside = treehouseNightInside(INTERIOR.floorY, false);
+    assert.deepEqual(inside.polys.slice(0, -1), treehouseInside(INTERIOR.floorY).polys, 'hanging: the room inside its log ring, and the store under its deck (I883)');
     const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: T.x0, outsideX: T.back.wallX, room: roomPieces(HOUSE, { floorY: INTERIOR.floorY }), inside });
     assert.equal(scope.edge, T.back.wallX);
     assert.deepEqual(scope.polys, inside.polys, 'the dark is the room\'s outline');
@@ -157,6 +157,7 @@ describe('homes at night: only the inside of a room darkens', () => {
     assert.equal(dark(T.x0 + 200, R.top - 1), false, 'over the roof');
     // The room: the deck's walk from door to door, the round wall's middle (its window), the wall drawn on past the cut.
     for (let x = T.walkLeft; x <= T.walkRight; x += 25) assert.equal(dark(x, INTERIOR.floorY + 4), true, `the deck at ${x}`);
+    for (let x = 430; x <= 1170; x += 20) assert.ok(dark(x, 700) && dark(x, 823), `the store under the deck at ${x}`);
     assert.equal(dark(T.roof.cx, T.artTop + 100), true, 'the round wall');
     assert.equal(dark(T.artW + T.edge.w / 2, INTERIOR.floorY - 150), true, 'the wall past the cut');
     assert.equal(dark(T.artW + 200, T.artTop + T.roof.eave.y), false, 'the eave over it');
@@ -168,13 +169,16 @@ describe('homes at night: only the inside of a room darkens', () => {
 
   it('a Ground treehouse (lane treeq): the dark stops at the forest floor in front of the room\'s underside', () => {
     const homes = read('public/js/features/homes-feature.js');
-    // The forest floor drawn in front of the underside (treehouse-ground-foot) starts where the dark stops.
-    assert.match(homes, /foot\.rect\(0, INTERIOR\.floorY \+ TREEHOUSE_GROUND_FOOT_DY,/);
+    // The forest floor drawn in front of the underside (treehouse-ground-foot) starts where the dark stops, but for the hollow in it (I883).
+    assert.match(homes, /treehouseStoreEarth\(PIXI, \{ top: INTERIOR\.floorY \+ TREEHOUSE_GROUND_FOOT_DY,/);
     const inside = treehouseNightInside(INTERIOR.floorY, true);
     const ring = treehouseInside(INTERIOR.floorY);
-    assert.equal(inside.area.b, INTERIOR.floorY + TREEHOUSE_GROUND_FOOT_DY);
-    assert.ok(ring.area.b > inside.area.b, 'the hanging room reaches lower');
-    assert.deepEqual(inside.polys[0], ring.polys[0], 'the same room inside its log ring');
+    const foot = INTERIOR.floorY + TREEHOUSE_GROUND_FOOT_DY;
+    assert.ok(inside.polys.slice(0, -1).every((p) => p.every((v, i) => !(i % 2) || v <= foot)), 'nothing of the room itself under the earth\'s top');
+    assert.deepEqual(inside.polys[0], ring.polys[0].map((v, i) => (i % 2 ? Math.min(v, foot) : v)), 'the same room inside its log ring');
+    const dark = (x, y) => insideHomeNight(inside.area, x, y) && inside.polys.some((p) => inPoly(p, x, y));
+    for (let x = 430; x <= 1170; x += 20) assert.ok(dark(x, 700) && dark(x, 823), `the store in its hollow at ${x}`);
+    assert.ok(!dark(100, 700) && !dark(250, 830) && !dark(700, 890) && !dark(1340, 830), 'the earth round it is the yard\'s open air');
     assert.equal(ring.polys.filter((p) => p[0] === 0).length, 1, 'one outline starts at the art\'s left end: the deck');
     assert.ok(inside.polys.every((p) => p.every((v, i) => i % 2 || v >= TREEHOUSE_GROUND_DECK.foot)), 'nothing left of the deck\'s rounded end (the yard in front)');
     assert.deepEqual(inside.polys.find((p) => p.length === 10).slice(0, 2), [TREEHOUSE_GROUND_DECK.top, INTERIOR.floorY], 'the deck from its rounded end at the walk line');
@@ -182,7 +186,7 @@ describe('homes at night: only the inside of a room darkens', () => {
     assert.equal(homeNightInside(homeNightScope({ homePlace: 'balcony' }, { houseX: TREEHOUSE.x0, outsideX: TREEHOUSE.back.wallX, inside }), 10, INTERIOR.floorY), false, 'in the yard at the door: no lift');
     const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: TREEHOUSE.x0, outsideX: TREEHOUSE.back.wallX, inside });
     assert.equal(homeNightInside(scope, TREEHOUSE.x0 + 200, INTERIOR.floorY), true, 'in the room: the lift');
-    assert.equal(homeNightInside(scope, TREEHOUSE.x0 + 200, INTERIOR.floorY + 50), false, 'on the forest floor in front of the room');
+    assert.equal(homeNightInside(scope, TREEHOUSE.x0 + 200, 900), false, 'on the forest floor in front of the room');
   });
 
   it('the apartment past its balcony: from the room on, down to its foot (the tower\'s wall under it is open air)', () => {

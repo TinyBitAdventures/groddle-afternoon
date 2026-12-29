@@ -3521,6 +3521,11 @@
     "ours: * A block's signposts (ours; Austin 2026-12-07, the blocks in a row 1100,": "treehouse-quarter-street",
     "ours: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street"
   },
+  "public/js/treehouse-store.js": {
+    "invented: * inventions treehouse-store). The low shelf under the deck": "treehouse-store",
+    "ours: The words (ours).": "treehouse-store",
+    "ours: place to keep things under the Treehouse deck\"; ours,": "treehouse-store"
+  },
   "public/js/treehouse.js": {
     "glitch-had-none: * Glitch never let an owner change one: a lot's style was set": "treehouse-change-style",
     "guess: /** Behind the room (guessed pieces, as the render): the sky and the trunk": "treehouse-room",

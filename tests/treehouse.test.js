@@ -10,6 +10,7 @@
  * Run: node --test tests/treehouse.test.js
  */
 import { homeSaleText } from '../public/js/home-sale.js?v=6ba4fbf3';
+import { treehouseStoreLadder } from '../public/js/treehouse-store.js?v=00000000';
 import assert from 'node:assert/strict';
 import { after, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -717,6 +718,8 @@ describe('the room: walk lines, walls, the door out and furniture', () => {
         ['treehouse-door-porch', 0, doorY, B.porchEnd, doorY],
         ['treehouse-door-ramp', B.porchEnd, doorY, B.rampEnd, INTERIOR.floorY],
         ['home-floor', B.rampEnd, INTERIOR.floorY, TREEHOUSE.width, INTERIOR.floorY],
+        // I883: the store under the deck (tests/treehouse-store-i883.test.js).
+        ['treehouse-store', 386, 823, 1180, 823],
       ],
     );
     // The doorway porch dips onto the art's left porch slab (world y 638 back edge to 664 front lip).
@@ -851,13 +854,12 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     assert.equal(left.x, Y.left);
     assert.ok(left.y + left.h >= Y.floorY && left.y < 0, 'the forest edge: no walking or jumping out of it');
     assert.equal(trunk.x, Y.right);
-    // #1163: from the deck's walk line down to the scene foot (it stopped 60 px under the deck and at the yard
-    // floor, and a triple jump cleared the gap into the floorless space under the room); a wall's top at the
-    // feet does not block (street-model.js blockBarrierCrossing), so the deck still walks over it.
-    assert.ok(trunk.y === 620 && trunk.y + trunk.h === Y.bottom, 'from the deck line to the scene foot: the deck walks over it');
+    // #1163: down to the scene foot, past the yard floor. I883: from the store's plank, which is open to the yard
+    // over it and has a floor of its own, so nothing under the deck is floorless.
+    assert.ok(trunk.y === 823 && trunk.y + trunk.h === Y.bottom, 'from the store to the scene foot');
     assert.equal(Y.jumpOff, undefined, 'no switch: off the landing is a plain fall (Austin 2026-12-07)');
     // #1271: and the room's right end by its door (owner and guest alike), above the deck only.
-    assert.deepEqual(walls.map((w) => w.id), ['treehouse-yard-left', 'treehouse-yard-trunk', 'treehouse-right-wall'], 'nothing walls the landing\'s end');
+    assert.deepEqual(walls.map((w) => w.id), ['treehouse-yard-left', 'treehouse-yard-trunk', 'treehouse-right-wall', 'treehouse-store-end'], 'nothing walls the landing\'s end');
     const right = walls.find((w) => w.id === 'treehouse-right-wall');
     assert.equal(right.x, TREEHOUSE.walkRight + 1);
     assert.equal(right.y + right.h, 620, 'down to the deck\'s floor, no lower');
@@ -890,7 +892,7 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     assert.equal(bg.worldH, Y.bottom);
     assert.equal(bg.cameraLeftFor({ x: 600, y: 620 }), Y.left, 'one location: the yard in view from the room too');
     assert.ok(!Number.isFinite(bg.sourceWorldH), 'the camera follows the feet up and down');
-    assert.deepEqual(bg.walls, [treehouseSteps(620).wall]);
+    assert.deepEqual(bg.walls, [treehouseSteps(620).wall, treehouseStoreLadder(620)]);
     assert.deepEqual(bg.barriers, treehouseYardWalls(620));
     assert.ok(bg.platformsScreen.some((l) => l.id === 'treehouse-yard-floor'));
     assert.equal(bg.stepPlanks.length, treehouseSteps(620).planks.length);
@@ -936,13 +938,13 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     assert.equal(G.steps, null, 'no steps down a tree');
     assert.deepEqual(G.pieces.map((p) => [p.s, p.x, p.y - (G.floorY - Y.floorY)]), Y.pieces.map((p) => [p.s, p.x, p.y]), 'every piece raised with it');
     const lines = treehouseFloorLines(620, true);
-    assert.deepEqual(lines.map((l) => l.id), ['treehouse-door-porch', 'treehouse-door-ramp', 'home-floor', 'treehouse-yard-ramp', 'treehouse-yard-floor'], 'no landing; dips cleanly onto the doorway porch');
+    assert.deepEqual(lines.map((l) => l.id), ['treehouse-door-porch', 'treehouse-door-ramp', 'home-floor', 'treehouse-store', 'treehouse-yard-ramp', 'treehouse-yard-floor'], 'no landing; dips cleanly onto the doorway porch');
     const yard = lines.find((l) => l.id === 'treehouse-yard-floor');
     assert.deepEqual([yard.x1, yard.y1, yard.x2, yard.y2], [Y.left, 620, B.groundRampStart, 620], 'flat yard up to the doorway approach');
     const yardRamp = lines.find((l) => l.id === 'treehouse-yard-ramp');
     assert.deepEqual([yardRamp.x1, yardRamp.y1, yardRamp.x2, yardRamp.y2], [B.groundRampStart, 620, 0, 620 + B.doorDip], 'dips from yard into doorway porch');
     assert.ok(Math.abs(yardRamp.y2 - yardRamp.y1) <= 0.9 * Math.abs(yardRamp.x2 - yardRamp.x1), 'ground doorway approach is walkable');
-    assert.deepEqual(treehouseYardWalls(620, true).map((w) => w.id), ['treehouse-yard-left', 'treehouse-right-wall'], 'no trunk under the deck');
+    assert.deepEqual(treehouseYardWalls(620, true).map((w) => w.id), ['treehouse-yard-left', 'treehouse-right-wall', 'treehouse-store-earth', 'treehouse-store-end'], 'no trunk under the deck: earth');
     // Your treehouse is a Ground one: the scene, the round door, where you stand out there.
     assert.equal(await homesFeature.enterTreehouse({ street: 'GTRTS1100BLOCK1', x: -1283, label: 'Tii Street Treehouses' }, homeEngine()), true);
     const hx = homeEngine();
@@ -951,7 +953,7 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     try {
       const scene = homesFeature.homeScene('interior', hx);
       assert.equal(scene.background.groundTreehouse, true);
-      assert.deepEqual(scene.background.walls, [], 'no steps to climb');
+      assert.deepEqual(scene.background.walls, [treehouseStoreLadder(620)], 'no steps to climb, the store\'s ladder only');
       assert.equal(scene.background.ledge.visible, false);
       assert.equal(scene.background.stepTree.visible, false);
       assert.equal(scene.background.worldH, G.bottom);
@@ -964,7 +966,7 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
       // A hanging treehouse's (Doon Way's) is as it was.
       const hang = homesFeature.homeScene('interior', homeEngine());
       assert.equal(hang.background.groundTreehouse, false);
-      assert.equal(hang.background.walls.length, 1);
+      assert.equal(hang.background.walls.length, 2);
       assert.equal(hang.spawnYFor(-900), Y.floorY);
     } finally {
       setTreehouseGround(false);

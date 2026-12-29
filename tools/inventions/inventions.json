@@ -13486,6 +13486,34 @@
    "rows": []
   },
   {
+   "id": "treehouse-store",
+   "title": "A store under the treehouse's deck: a hatch in the deck, a short ladder and the art's low shelf as a floor to stand on, where only the owner can pick things up or leave any",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/treehouse-store.js",
+     "symbol": "TREEHOUSE_STORE, TREEHOUSE_STORE_BAND, treehouseStoreLine, treehouseStoreLadder, treehouseStoreWalls, treehouseStoreHollow, TREEHOUSE_STORE_TEXT"
+    },
+    {
+     "file": "public/js/treehouse-store-view.js",
+     "symbol": "treehouseStoreLadderView, treehouseStoreSprites, registerTreehouseStore, treehouseStoreEarth"
+    },
+    {
+     "file": "public/js/treehouse.js",
+     "symbol": "treehouseFloorLines (treehouse-store), treehouseYardWalls, treehouseNightInside"
+    },
+    {
+     "file": "public/js/drops-mp.js",
+     "symbol": "isTreehouseStoreStack, isOwnerOnlyStack, atticPickupRule"
+    }
+   ],
+   "why": "Idea I883. The low shelf is in Glitch's own room art (treehouse_interior_01), but the layout file of its template (LLI1811ADFH1232, GF_POL) is lost, and nothing found says anyone could stand on it. Here it is a floor at y 823 with a hatch at x 1080 and Tiny Speck's own hatch and basicWood ladder pieces. A hanging treehouse's is open at its left end over the yard, one jump up; a Ground treehouse's forest floor, drawn in front of the room's underside, has a hollow left open round it. What lies there is the owner's to pick up, as in a house's attic (attic-owner-only; drops.go treehouseStoreStack), and a visitor can't leave anything there, as they could not take it back. No furniture on it at first. What older saves have far under the room (#1163) still comes up onto the deck.",
+   "ruling": "Austin 2026-12-29 (I883): \"make the shelf under the Treehouse deck a place to keep things\", the same rule as a house attic",
+   "noCompare": "No original to show: the shelf is in Glitch's room art, but no layout of that room survives.",
+   "rows": []
+  },
+  {
    "id": "treehouse-online",
    "title": "Treehouses online: a third home beside a Quarter lot and an apartment, one each, 2,000 currants, bought at its door's For Sale board when listed today, sold back for 80%",
    "kind": "behaviour",

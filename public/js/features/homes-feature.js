@@ -571,6 +571,8 @@ import {
 import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes, fixtureName } from '../apartment-fixtures.js?v=a7728a7d';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=a0807719';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=678efb4a';
+import { TREEHOUSE_STORE, treehouseStoreBushDrop, treehouseStoreDrop, treehouseStoreLadder, treehouseStoreStep, treehouseStoreVerbs } from '../treehouse-store.js?v=00000000';
+import { registerTreehouseStore, treehouseStoreEarth, treehouseStoreLadderView, treehouseStoreSprites } from '../treehouse-store-view.js?v=00000000';
 import { readVisitScene } from '../neighbours-mp.js?v=8180a9f3';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
 import { buybackDue, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=4e6306d9';
@@ -12499,7 +12501,7 @@ function stackSpotAt(p, { classTsid = '', band = '' } = {}) {
   const floorBands = mode === 'decorate' && isFloorDepthBag(classTsid);
   const bogStyle = inBogApartment() ? (scene?.bogStyle || activeBogStyleNow()) : null;
   const spot = (inHouse() ? yardDropSpot(p.x, roomX0()) : null) ||
-    (inTreehouse() ? treehouseYardDropSpot(p) : null) ||
+    (inTreehouse() ? treehouseYardDropSpot(p) || treehouseStoreSpot(p) : null) ||
     (bogStyle ? bogCellarDropSpot(p, bogStyle) : null) ||
     (inApartment() && !bogStyle ? apartmentBalconyDropSpot(p) : null) ||
     (inModelHome() ? modelYardSpot(p) : null) ||
@@ -12516,6 +12518,12 @@ function stackSpotAt(p, { classTsid = '', band = '' } = {}) {
     out = { ...out, y: out.y + PLAT_DEPTH[cleanBand], band: cleanBand };
   }
   return out;
+}
+
+/** I883: where a stack let go over the store under a treehouse's deck lands, in room coords; null anywhere else. */
+function treehouseStoreSpot(p) {
+  const at = treehouseStoreDrop(Number(p.x) + TREEHOUSE.x0, p.y);
+  return at && { ...at, x: at.x - TREEHOUSE.x0 };
 }
 
 /** #1986: where a stack dragged over a treehouse yard (or under-deck porch) lands, in room coords; null inside the deck. */
@@ -13071,6 +13079,7 @@ function canStackDepth(row) {
     const Y = treehouseYard();
     const midY = Math.round((INTERIOR.floorY + Y.floorY) / 2);
     if (Y.floorLevel ? Number(row.x) < 0 : (Number(row.x) < TREEHOUSE.back.wallX || Number(row.y) >= midY)) return false;
+    if (treehouseStoreDrop(row.x, row.y)) return false;
   }
   if (inBogApartment()) {
     const spec = bogStyleSpec(scene?.bogStyle || activeBogStyleNow());
@@ -14846,11 +14855,13 @@ function decorVerticalRange(engine) {
   }
   if (inModelHome()) return modelVerticalRange(engine, { playerY, anchor, view, ins });
   const range = decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine), atticTop: decorAtticTop() });
-  if (inTreehouse() && !treehouseYard().floorLevel) {
-    const yardFront = Math.max(INTERIOR.floorFront, treehouseYard().floorY + 24);
+  if (inTreehouse()) {
+    // I883: and down to the store under the deck, in a Ground treehouse too (its yard is at the deck's height).
+    const ground = treehouseYard().floorLevel === true;
+    const yardFront = Math.max(INTERIOR.floorFront, (ground ? TREEHOUSE_STORE.y : treehouseYard().floorY) + 24);
     const yardRange = decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: yardFront, atticTop: decorAtticTop() });
     const camX = decorCamX ?? engine?.player?.x ?? 0;
-    const inYardView = playerY >= Math.round((INTERIOR.floorY + treehouseYard().floorY) / 2) || camX < TREEHOUSE.back.wallX;
+    const inYardView = ground ? playerY > INTERIOR.floorY + 64 : playerY >= Math.round((INTERIOR.floorY + treehouseYard().floorY) / 2) || camX < TREEHOUSE.back.wallX;
     return {
       ceiling: range.ceiling,
       floor: inYardView ? yardRange.floor : range.floor,
@@ -16360,7 +16371,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           // #1820: where the site says its Patches are live (Neighbours::livePlots yardLive), they and their trees
           // are yard-verbs-mp-feature's, to tend, drawn once there; a site from before that gets stills.
           const gardens = drawVisitorYard(eng, v.treeYard, treehouseYard().floorY, 0, { drawn: opts.drawn, plots: v.treePlots, livePatches: view?.homes?.treehouse?.yardLive === true, liveStock: view?.homes?.treehouse?.yardLive === true });
-          return { exit, gate, gardens, pieces, roomX: T.x0 };
+          return { exit, gate, store: treehouseStoreSprites(eng, decoSprite, GROUND_Y), gardens, pieces, roomX: T.x0 };
         },
       };
     });
@@ -17896,13 +17907,14 @@ function treehouseBackground(engine, state) {
     // Lane treeq: a Ground treehouse's front bushes stand in front of the room's foot (the ground over its underside).
     if (groundHouse && p.layer === 'front') {
       piece.zIndex = 0.3 + i * 0.0001;
+      piece.y += treehouseStoreBushDrop(p.x, (p.w * p.scale) / 2);
       root.addChild(piece);
     }
   });
   // Lane treeq: the forest floor in front of the room's underside: the room stands on the ground.
   if (groundHouse) {
-    const foot = new PIXI.Graphics();
-    foot.rect(0, INTERIOR.floorY + TREEHOUSE_GROUND_FOOT_DY, T.sky.x1, skyY1 - INTERIOR.floorY - TREEHOUSE_GROUND_FOOT_DY).fill(0xffffff);
+    // I883: with a hollow left open in it for the store under the deck.
+    const foot = treehouseStoreEarth(PIXI, { top: INTERIOR.floorY + TREEHOUSE_GROUND_FOOT_DY, bottom: skyY1, right: T.sky.x1 });
     foot.label = 'treehouse-ground-foot';
     foot.zIndex = 0.2;
     foot.tint = Y.ground;
@@ -17956,6 +17968,10 @@ function treehouseBackground(engine, state) {
   art.zIndex = 0;
   art.label = 'treehouse-room';
   root.addChild(art);
+  // I883: the ladder down to the store under the deck, on the room's art, behind a Ground treehouse's earth.
+  const storeLadder = treehouseStoreLadderView(PIXI, decoSprite);
+  storeLadder.zIndex = 0.1;
+  root.addChild(storeLadder);
   // Past its right edge (round 2, Austin 2026-12-05: "can we expand out the right side edge?"): the art
   // stops in a straight cut there, so its own last columns are drawn on (as the apartment's are): the
   // wall and the deck from the cut, the room under the deck and its shelf from a column further in.
@@ -18055,8 +18071,8 @@ function treehouseBackground(engine, state) {
     ...shellLines({ ceilingY: INTERIOR.ceilingY }, 0, T.width),
     ...furniturePlatforms(state, T.x0),
   ];
-  // The steps down the step tree (game.js climb walls) and the yard's walls (its ends).
-  root.walls = groundHouse ? [] : [steps.wall];
+  // The steps down the step tree and the store's ladder (game.js climb walls), and the yard's walls (its ends).
+  root.walls = [...(groundHouse ? [] : [steps.wall]), treehouseStoreLadder(INTERIOR.floorY)];
   root.stepPlanks = planks;
   root.stepTree = stepTree;
   root.yardGround = ground;
@@ -18271,8 +18287,10 @@ function treehouseScene(engine) {
         sprite: gateSprite,
         state: { room: 'treehouse' },
       });
+      // I883: the hatch in the deck and the ladder under it, down to the store and up again.
+      const store = registerTreehouseStore(engine, HOMES_FEATURE_ID, treehouseStoreSprites(engine, decoSprite, GROUND_Y), { room: 'treehouse' });
       rockTarget = null;
-      return { door: target, backDoor, gate };
+      return { door: target, backDoor, gate, store };
     },
     enter() {
       const layers = addFurnitureLayers(engine, T.x0);
@@ -20785,6 +20803,8 @@ export const homesFeature = {
     if (target?.classId === 'treehouse_back_door') {
       return [{ id: 'treehouse_back', label: TREEHOUSE_TEXT.backVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
     }
+    const storeVerbs = treehouseStoreVerbs(target);
+    if (storeVerbs) return storeVerbs;
     if (target?.classId === 'treehouse_room_door' || target?.classId === TREEHOUSE_GATE_CLASS) {
       return [{ id: 'treehouse_leave', label: TREEHOUSE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
     }
@@ -20807,6 +20827,12 @@ export const homesFeature = {
       if (p) Object.assign(p, { x: TREEHOUSE.back.stepX, y: (treehouseYard().floorLevel ? null : treehouseLedgeY(TREEHOUSE.back.stepX, GROUND_Y)) ?? GROUND_Y, vx: 0, vy: 0, onGround: true });
       engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
       engine.setData?.('homeTreehouseBack', 'out');
+      return true;
+    }
+    const storeStep = treehouseStoreStep(target, verbId, GROUND_Y);
+    if (storeStep) {
+      if (engine.player) Object.assign(engine.player, storeStep, { vx: 0, vy: 0, onGround: true });
+      engine.playSound?.('CLICK_SUCCESS', { volume: 0.3 });
       return true;
     }
     if ((target?.classId === 'treehouse_room_door' || target?.classId === TREEHOUSE_GATE_CLASS) && verbId === 'treehouse_leave') {

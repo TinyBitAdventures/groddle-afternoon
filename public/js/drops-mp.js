@@ -84,6 +84,7 @@ import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=81b61a24';
 import { HOME_KINDS } from './home-kinds.js?v=42b72604';
 import { readRoomStreet, readRoomVisit } from './home-rooms.js?v=f1178dbc';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=1393e1f7';
+import { inTreehouseStore } from './treehouse-store.js?v=00000000';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */
 export const DROP_OP = /^drop-[0-9a-f]{16}$/;
@@ -379,13 +380,23 @@ export function isHouseAtticStack(street, x, y) {
   return Number.isFinite(rx) && Number.isFinite(ry) && rx >= 0 && ry >= ATTIC_BAND.top && ry < ATTIC_BAND.bottom;
 }
 
+/** I883: whether a stack at room (x, y) on realtime `street` lies in the store under a treehouse's deck (TREE_<owner>[_<room>]). Matches drops.go treehouseStoreStack. PURE. */
+export function isTreehouseStoreStack(street, x, y) {
+  return homeFloorOf(street)?.room === 'treehouse' && inTreehouseStore(x, y);
+}
+
+/** Whether a shared stack lies where only the home's owner may take it: a house's attic (#1136) or a treehouse's store (I883). PURE. */
+export function isOwnerOnlyStack(street, x, y) {
+  return isHouseAtticStack(street, x, y) || isTreehouseStoreStack(street, x, y);
+}
+
 /**
- * #1136: why `playerId` may not pick up a shared stack at house-relative (x, y) in a house's attic,
- * or '' when allowed (owner or outside the attic). Matches drops.go pickupFrame. PURE.
+ * #1136: why `playerId` may not pick up a shared stack at house-relative (x, y) in a house's attic or a treehouse's
+ * store, or '' when allowed (owner or anywhere else). Matches drops.go pickupFrame. PURE.
  */
 export function atticPickupRule(street, x, y, playerId) {
-  if (!isHouseAtticStack(street, x, y)) return '';
-  const owner = homePlaceOf(street)?.owner || 0;
+  if (!isOwnerOnlyStack(street, x, y)) return '';
+  const owner = homeFloorOf(street)?.owner || 0;
   return owner > 0 && Number(playerId) !== owner ? DROP_TEXT.locked : '';
 }
 
