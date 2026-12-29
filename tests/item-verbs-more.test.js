@@ -71,7 +71,7 @@ import {
   wisdomCheck,
   wisdomMessage,
 } from '../public/js/potions.js?v=67a0c80a';
-import { potionsFeature, usePotionNow, pourSauce } from '../public/js/features/potions-feature.js?v=a74e5cc4';
+import { potionsFeature, usePotionNow, pourSauce } from '../public/js/features/potions-feature.js?v=095eb504';
 import { husbandryPack } from '../public/js/animal-husbandry.js?v=7b796cdb';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=03407362';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';

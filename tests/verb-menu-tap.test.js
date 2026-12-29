@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=7f8eb76a';
+import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=bdf97565';
 import { STICK_TAP_MS, isTapThrough } from '../public/js/touch-controls.js?v=c7f6f301';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,13 +30,14 @@ function setup() {
     contains: (n) => n === row || n === el,
   };
   bindVerbMenu(el);
-  const press = (target) => { for (const fn of docOn.pointerdown || []) fn({ target }); };
+  const send = (type, target, more = {}) => { for (const fn of docOn[type] || []) fn({ type, target, ...more }); };
+  const press = (target, more) => send('pointerdown', target, more);
   const click = (target, detail = 1) => {
     const e = { target, detail, stopped: false, preventDefault() {}, stopImmediatePropagation() { this.stopped = true; } };
     for (const fn of elOn.click || []) { fn(e); if (e.stopped) break; }
     return !e.stopped;
   };
-  return { el, row, press, click, canvas: { closest: () => null } };
+  return { el, row, send, press, click, canvas: { closest: () => null } };
 }
 
 describe('the opening tap is not a choice', () => {
@@ -49,6 +50,21 @@ describe('the opening tap is not a choice', () => {
     const { row, press, click } = setup();
     press(row);
     assert.equal(click(row), true);
+  });
+  it('#2051: a second finger, pressed or resting beside the menu, does not undo a press on a row; a later press beside it does', () => {
+    const { row, send, press, click, canvas } = setup();
+    press(row, { pointerId: 1, isPrimary: true });
+    press(canvas, { pointerId: 2 });
+    send('pointerup', row, { pointerId: 1 });
+    assert.equal(click(row), true, 'before: swallowed, so the row wanted a second tap');
+    press(row, { pointerId: 3 });
+    send('pointerup', row, { pointerId: 3 });
+    assert.equal(click(row), true, 'beside a finger still resting');
+    press(canvas, { pointerId: 4 });
+    assert.equal(click(row), false);
+    press(row, { pointerId: 5, isPrimary: true });
+    press(canvas, { pointerId: 6, isPrimary: true });
+    assert.equal(click(row), false, 'a lift never heard holds nothing past the next first finger');
   });
   it('keys (Enter, Space: detail 0) always count', () => {
     const { row, press, click, canvas } = setup();

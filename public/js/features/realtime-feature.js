@@ -776,7 +776,12 @@ function createSession(engine) {
   // —— Chat and emotes ——
   function emote(e) {
     if (!EMOTES.includes(e)) return false;
+    const wasSeated = Boolean(engine.playerSeat?.());
     engine.playEmotion?.(e);
+    if (wasSeated && !teleporting && engine.player) {
+      const street = sharedStreet(engine);
+      if (street && street === client.wanted) client.move(poseOf(engine.player), { force: true });
+    }
     client.emote(e);
     return true;
   }

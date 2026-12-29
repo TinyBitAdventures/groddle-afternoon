@@ -27,8 +27,8 @@ import { hallRoomDecor, hallRoomTsid } from '../public/js/group-hall-social.js?v
 import { createHomeDecorState, furnitureDepthFront, furniturePlatforms, hasDynamicFurnitureDepth, moveFurniture, placeFurniture, restY } from '../public/js/home-decor.js?v=e8f1b5df';
 import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=18b2d1e3';
 import { isTableClass, seatFor, tableInFrontOfSeat, tablesInFrontOfSeat } from '../public/js/sit-lie.js?v=f2b71e31';
-import { hallRoomScene } from '../public/js/features/homes-feature.js?v=c102d0ac';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=116513f3';
+import { hallRoomScene } from '../public/js/features/homes-feature.js?v=eebd7972';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=8d628edb';
 
 describe('#1377 pure: table-in-front-of-seat detection (js/sit-lie.js)', () => {
   it('recognizes Hall Table, Reading Table, and standard floor tables (not tabletop items)', () => {

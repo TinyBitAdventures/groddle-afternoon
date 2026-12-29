@@ -20,7 +20,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, touchLift, MOUSE_DRAG_SILENT_MS } from '../public/js/drop-targets.js?v=ce058a0e';
+import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, touchLift, MOUSE_DRAG_SILENT_MS } from '../public/js/drop-targets.js?v=ccad6d32';
 import { fakeDoc, fakeRow } from './drop-fake.js';
 
 const root = join(import.meta.dirname, '..');
@@ -63,15 +63,24 @@ function page() {
 }
 
 describe('#1014: a lost touch lift never wedges the drags after it', () => {
-  it('Android\'s long-press drag ahead of the lift: refused, stopped before the slot\'s own handler, and no lift', async () => {
+  it('a long-press drag ahead of the lift: refused, stopped before the slot\'s own handler, and the lift carries the stack (#2050, an iPad)', async () => {
     const p = page();
     try {
       p.down(p.a, 77);
       const n = p.native(p.a);
       assert.deepEqual(n, { refused: true, stopped: true }, 'before: allowed until the lift, then refused but the slot handler ran on');
       await tick(20);
-      assert.equal(currentDrag(), null, 'the browser took the finger: the lift does not fire on top of it');
-      assert.equal(p.ghosts.size, 0);
+      assert.deepEqual([currentDrag()?.input, p.ghosts.size], ['touch', 1], 'before: a refused drag stopped the lift too, so nothing could be dragged');
+    } finally { p.stop(); }
+  });
+
+  it('one that can not be refused has the finger: no lift on top of it', async () => {
+    const p = page();
+    try {
+      p.down(p.a, 77);
+      p.row.fire('dragstart', { target: p.a, preventDefault() {}, stopPropagation() {} });
+      await tick(20);
+      assert.deepEqual([currentDrag(), p.ghosts.size], [null, 0]);
     } finally { p.stop(); }
   });
 

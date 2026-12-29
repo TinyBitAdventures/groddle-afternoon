@@ -12,7 +12,7 @@ import { HAS_PHP, PHP } from './php.js';
 import { storedGoods, takeStored } from '../public/js/home-decor.js?v=e8f1b5df';
 import { normalizeSlice, splitFromHome, TRADE_TEXT } from '../public/js/trade.js?v=3926a650';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=c102d0ac';
+import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=eebd7972';
 import * as S from '../public/js/shrines.js?v=c484655a';
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, '../public/assets/content/trade-items.json'), 'utf8'));

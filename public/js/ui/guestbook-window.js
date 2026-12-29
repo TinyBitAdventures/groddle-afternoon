@@ -10,7 +10,7 @@ import { hallCabinetFeetY } from '../group-hall-social.js?v=26e7ee67';
 import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, normalizeGuestbook } from '../hall-guestbook.js?v=64a33132';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
-import { openListDialog } from './storage-windows.js?v=19f4923a';
+import { openListDialog } from './storage-windows.js?v=0ba66575';
 
 const VERB = 'read_guestbook';
 

@@ -7,7 +7,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPORT_MENU_TEXT, reportLink, reportMenuRows } from '../public/js/ui/report-row-menu.js?v=1b5f1e30';
+import { REPORT_MENU_TEXT, reportLink, reportMenuRows } from '../public/js/ui/report-row-menu.js?v=aa7ef3ec';
 import { createReportsApi, reportFromHash } from '../public/js/reports.js?v=89861e61';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 

@@ -66,7 +66,7 @@
  */
 
 import { createMinnAccount } from '../minn-account.js?v=2dcac0ab';
-import { bindContextTrigger } from '../ui/context-menu.js?v=37ce9f9e';
+import { bindContextTrigger } from '../ui/context-menu.js?v=30d7dc85';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import {

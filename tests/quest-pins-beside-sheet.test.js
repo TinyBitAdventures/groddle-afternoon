@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
 import { getQuestProgress } from '../public/js/quests.js?v=ae5a639b';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=1494dd55';
-import { questStep } from '../public/js/ui/quest-sheet.js?v=35d03179';
+import { questStep } from '../public/js/ui/quest-sheet.js?v=af3e57e9';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

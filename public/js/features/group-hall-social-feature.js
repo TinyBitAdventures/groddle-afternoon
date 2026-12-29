@@ -52,22 +52,22 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
 import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, stackSurfaceAt, pieceScale } from '../home-decor.js?v=e8f1b5df';
 import { DROP_REACH } from '../drops-mp.js?v=b4ad10a7';
-import { registerDropTarget } from '../drop-targets.js?v=ce058a0e';
+import { registerDropTarget } from '../drop-targets.js?v=ccad6d32';
 import { draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=b27fa961';
-import { showWorldDropTip, worldPoint } from './world-drop-feature.js?v=0e7b6a9d';
+import { showWorldDropTip, worldPoint } from './world-drop-feature.js?v=31d40690';
 import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=18b2d1e3';
 import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=695841be';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
-import { pickFront } from '../pick.js?v=c2025d1b';
+import { pickFront } from '../pick.js?v=ff7d9773';
 import { TOOL_CONDITION_CATALOG, fullChargeCopyTags, keepsOnlyLook, plainCopies, plainCopiesLast, receiveToolCopies, syncToolCopies, takeFullChargeCopies, takeFullWearCopies } from '../tools.js?v=c4367706';
 import { copyNote } from '../copy-picks.js?v=f34307ae';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=288c03d1';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=6520b224';
 import { stackMaxOf } from '../pack-slots.js?v=72edcf38';
-import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=19f4923a';
+import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=0ba66575';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=69600f67';
@@ -147,7 +147,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=c06d0126';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=c102d0ac';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=eebd7972';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=3da85499';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
@@ -161,7 +161,7 @@ import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=248e16c5';
 import { isHomePlaceTsid } from '../homes.js?v=a1f21bec';
 import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=fe9cac09';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=54591cab';
-import { createContextMenu } from '../ui/context-menu.js?v=37ce9f9e';
+import { createContextMenu } from '../ui/context-menu.js?v=30d7dc85';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 

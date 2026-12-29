@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { getVerbsFor, runVerb } from '../public/content.js?v=091c6732';
 import { createAnimalState, listAnimalFeedOptions } from '../public/js/animals.js?v=ef40e409';
-import { centerVerbMenu, fitPickGridCols, makePickTile, menuRowsCap, pickGridCols, pickGridStep, placeVerbMenu } from '../public/js/ui/verb-menu.js?v=7f8eb76a';
+import { centerVerbMenu, fitPickGridCols, makePickTile, menuRowsCap, pickGridCols, pickGridStep, placeVerbMenu } from '../public/js/ui/verb-menu.js?v=bdf97565';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');

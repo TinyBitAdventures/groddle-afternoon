@@ -412,8 +412,20 @@ export function bindVerbMenu(el) {
   // menu on the finger's press, and the click of that same tap then landed on a row under the finger
   // (a Feed picker opened from a pig) or beside the card (the menu closed: "the tap opened nothing").
   // A pointer's click counts only when its press began inside the menu; keys (detail 0) always count.
+  // #2051: a finger pressed on the menu keeps it, whatever another finger (the hand holding a tablet) presses meanwhile.
   let pressedInside = false;
-  el.ownerDocument?.addEventListener?.('pointerdown', (e) => { pressedInside = el.contains(e.target); }, true);
+  const inside = new Set();
+  const doc = el.ownerDocument;
+  doc?.addEventListener?.('pointerdown', (e) => {
+    if (e.isPrimary) inside.clear();
+    if (el.contains(e.target)) {
+      inside.add(e.pointerId);
+      pressedInside = true;
+    } else if (!inside.size) pressedInside = false;
+  }, true);
+  const lifted = (e) => { inside.delete(e.pointerId); };
+  doc?.addEventListener?.('pointerup', lifted, true);
+  doc?.addEventListener?.('pointercancel', lifted, true);
   el.addEventListener('click', (e) => {
     if (pressedInside || !e.detail) return;
     e.preventDefault();

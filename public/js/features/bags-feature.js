@@ -162,7 +162,7 @@ import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptReason, normalizeKept, prun
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=19f4923a';
+import { openListDialog } from '../ui/storage-windows.js?v=0ba66575';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
@@ -1119,17 +1119,23 @@ const PUT_IN = Object.freeze({ label: 'Put in…', tooltip: 'Choose a bag to put
 export const TAKE_OUT_FULL = (bag) => `Your pack is full, so this can't come out of ${bag}.`;
 
 /**
- * Every bag that can take a pack stack of cls, as Put in rows: bags that take only one kind
+ * Every bag that can take a stack of cls (never `except`, the bag it is in), as Put in rows: bags that take only one kind
  * (a Spice Rack, a toolbox, an Alchemistry Kit) first, then the rest; bags with room before full ones in each.
  */
-function putInRows(layout, cls) {
-  const boxes = Object.values(layout.bags).filter((box) => bagAccepts(BAG_DEFS[box.cls], cls, opts()));
+function putInRows(layout, cls, except = '') {
+  const boxes = Object.values(layout.bags).filter((box) => box.key !== except && bagAccepts(BAG_DEFS[box.cls], cls, opts()));
   const rank = (box) => (box.holds !== 'any' ? 0 : 2) + Number(box.used >= box.capacity);
   boxes.sort((a, b) => rank(a) - rank(b));
   return boxes.map((box) => {
     const full = box.used >= box.capacity;
     return { id: `bags_put:${box.key}`, bag: box.cls, label: `Put in ${box.label} (${box.used}/${box.capacity})`, enabled: !full, reason: full ? PACK_COPY.noRoom(box.label) : '', tooltip: PACK_COPY.moveTo(box.label) };
   });
+}
+
+/** The bag these places are all in, or '' (more than one, or the pack). */
+function onlyBagOf(places) {
+  const keys = new Set(places.map((p) => p.container));
+  return keys.size === 1 && !keys.has('pack') ? places[0].container : '';
 }
 
 /** The one "Put in…" row, its bags on a second level (game.js opens a verb's sub so): the row says what, so each says only which. */
@@ -1794,15 +1800,14 @@ export const bagsFeature = {
     const inPack = places.some((p) => p.container === 'pack');
     // The Key Ring takes a door key or a ticket out of its slot (js/key-ring.js).
     if (keyRingPack(engine)?.takes(cls)) out.push({ id: 'bags_ring', label: KEY_RING_TEXT.putAway, enabled: true, reason: '', tooltip: KEY_RING_TEXT.putAwayTip });
-    if (inPack) {
-      // Each bag's button names its fill, so two Bigger Bags read apart. Our own menu (Glitch had drag
-      // only, PackDisplayManager.as 725). #829 (Austin 2026-11-30): a bag that takes only one kind
-      // (a Spice Rack, a toolbox: holds is not 'any') comes first whenever the item fits it, then the
-      // bags with room. Every bag that can take it is offered, on the second level of one row, "Put in…"
-      // (Austin 2026-12-28; before, the first three had rows of their own). A single bag is named on the row itself.
-      const rows = putInRows(layout, cls);
-      out.push(...(rows.length > 1 ? [putInRow(rows)] : rows.map(({ bag, ...row }) => row)));
-    }
+    // #2050: a stack in a bag goes straight to another bag too, not only out to the pack first (a full pack had no way).
+    // Each bag's button names its fill, so two Bigger Bags read apart. Our own menu (Glitch had drag
+    // only, PackDisplayManager.as 725). #829 (Austin 2026-11-30): a bag that takes only one kind
+    // (a Spice Rack, a toolbox: holds is not 'any') comes first whenever the item fits it, then the
+    // bags with room. Every bag that can take it is offered, on the second level of one row, "Put in…"
+    // (Austin 2026-12-28; before, the first three had rows of their own). A single bag is named on the row itself.
+    const rows = putInRows(layout, cls, inPack ? '' : onlyBagOf(places));
+    out.push(...(rows.length > 1 ? [putInRow(rows)] : rows.map(({ bag, ...row }) => row)));
     for (const p of places) {
       if (p.container === 'pack' || out.some((v) => v.id === `bags_take:${p.container}`)) continue;
       const box = layout.bags[p.container];
@@ -1858,7 +1863,7 @@ export const bagsFeature = {
     const layout = layoutPack(engine.inv, slice.prefs, opts());
     const places = focusedPlaces(layout, String(classTsid || ''));
     const from = m[1] === 'put'
-      ? [...places].reverse().find((p) => p.container === 'pack')
+      ? [...places].reverse().find((p) => p.container === 'pack') || [...places].reverse().find((p) => p.container !== m[2])
       : [...places].reverse().find((p) => p.container === m[2]);
     if (!from) return true;
     const result = doMove(engine, from, m[1] === 'put' ? { bag: m[2] } : { container: 'pack' });

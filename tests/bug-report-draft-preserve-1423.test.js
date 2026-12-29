@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=8efdde88';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=af859eeb';
 
 const root = join(import.meta.dirname, '..');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

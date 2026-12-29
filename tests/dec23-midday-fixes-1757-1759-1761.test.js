@@ -11,7 +11,7 @@ import {
   placementRoom,
   snapPlacement,
 } from '../public/js/home-decor.js?v=e8f1b5df';
-import { finderData } from '../public/js/features/item-finder-feature.js?v=89c3cb18';
+import { finderData } from '../public/js/features/item-finder-feature.js?v=383abdae';
 import { finderHomeItems, finderItems, finderPlaces } from '../public/js/item-finder.js?v=0529b225';
 import { fallCheck, holeUnder } from '../public/js/home-floor-holes.js?v=8091c12f';
 

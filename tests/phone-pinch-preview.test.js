@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { installPinchZoom } from '../public/js/touch-pinch.js?v=344899a2';
+import { installPinchZoom } from '../public/js/touch-pinch.js?v=fb63922f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -89,6 +89,71 @@ describe('js/touch-pinch.js: begin before the first level, end after the last', 
     ev('pointermove', 2, 320);
     api.destroy();
     assert.deepEqual(log, ['begin', 'end']);
+  });
+});
+
+describe('#2051: taps a tablet lost', () => {
+  /** A canvas in a page with a clock; `ev` sends any pointer or click event. */
+  function tablet() {
+    const on = {};
+    const add = (t, fn) => { on[t] = fn; };
+    const page = { visibilityState: 'visible', addEventListener: add, removeEventListener() {} };
+    const canvas = { style: {}, ownerDocument: page, addEventListener: add, removeEventListener() {}, setPointerCapture() {} };
+    const log = [];
+    let t = 1000;
+    let level = 0;
+    const win = { requestAnimationFrame: (fn) => { fn(); return 0; }, cancelAnimationFrame() {}, addEventListener: add, removeEventListener() {} };
+    installPinchZoom({ canvas, win, now: () => t, tap: (e) => log.push(`tap ${e.clientX}`), getLevel: () => level, setLevel: (z) => { level = z; }, span: () => 2, begin: () => log.push('begin'), end: () => log.push('end') });
+    const ev = (type, id, x, more = {}) => on[type]({ type, pointerType: 'touch', isTrusted: true, pointerId: id, clientX: x, clientY: 300, isPrimary: false, ...more });
+    return { ev, log, page, on, wait: (ms) => { t += ms; } };
+  }
+  const first = { isPrimary: true };
+  it('a finger that strays 15 px is still a tap; 25 px is a drag', () => {
+    const { ev, log } = tablet();
+    ev('pointerdown', 1, 100, first); ev('pointermove', 1, 115); ev('pointerup', 1, 115);
+    ev('pointerdown', 2, 200, first); ev('pointermove', 2, 225); ev('pointerup', 2, 225);
+    assert.deepEqual(log, ['tap 100']);
+  });
+  it('a finger whose lift never came is forgotten by the next first finger, the page losing focus or being hidden', () => {
+    const { ev, log, page, on } = tablet();
+    ev('pointerdown', 1, 100, first);
+    ev('pointerdown', 2, 200, first); ev('pointerup', 2, 200);
+    ev('pointerdown', 3, 100, first);
+    on.blur();
+    ev('pointerdown', 4, 300); ev('pointerup', 4, 300);
+    ev('pointerdown', 5, 100, first);
+    page.visibilityState = 'hidden'; on.visibilitychange();
+    ev('pointerdown', 6, 400); ev('pointerup', 6, 400);
+    assert.deepEqual(log, ['tap 200', 'tap 300', 'tap 400']);
+  });
+  it('a finger another element took is let go, and a lift just after that word still taps', async () => {
+    const { ev, log } = tablet();
+    ev('pointerdown', 1, 100, first); ev('lostpointercapture', 1, 100); ev('pointerup', 1, 100);
+    ev('pointerdown', 2, 200, first); ev('lostpointercapture', 2, 200);
+    await new Promise((r) => setTimeout(r, 90));
+    ev('pointerdown', 3, 300); ev('pointerup', 3, 300);
+    assert.deepEqual(log, ['tap 100', 'tap 300']);
+  });
+  it('beside a finger resting on the street a quick tap taps, again and again; spreading is still a pinch', () => {
+    const { ev, log, wait } = tablet();
+    ev('pointerdown', 1, 100, first);
+    wait(400);
+    ev('pointerdown', 2, 500); ev('pointermove', 2, 510); wait(90); ev('pointerup', 2, 510);
+    ev('pointerdown', 3, 600); wait(90); ev('pointerup', 3, 600);
+    assert.deepEqual(log, ['tap 500', 'tap 600'], 'before: neither');
+    ev('pointerdown', 4, 500); ev('pointermove', 4, 560); ev('pointerup', 4, 560);
+    ev('pointerdown', 5, 500); wait(800); ev('pointerup', 5, 500);
+    ev('pointerup', 1, 100);
+    assert.deepEqual(log, ['tap 500', 'tap 600', 'begin', 'end'], 'and a long second press, or the resting finger, is none');
+  });
+  it('a press Safari calls off and then sends as a click is one tap; a late or far click, or a drag called off, is none', () => {
+    const { ev, log, wait } = tablet();
+    ev('pointerdown', 1, 100, first); ev('pointercancel', 1, 100); wait(100); ev('click', 1, 102); ev('click', 1, 102);
+    ev('pointerdown', 2, 200, first); ev('pointercancel', 2, 200); wait(900); ev('click', 2, 200);
+    ev('pointerdown', 3, 300, first); ev('pointercancel', 3, 300); ev('click', 3, 400);
+    ev('pointerdown', 4, 400, first); ev('pointermove', 4, 460); ev('pointercancel', 4, 460); ev('click', 4, 400);
+    ev('pointerdown', 5, 500, first); ev('pointerup', 5, 500); ev('click', 5, 500);
+    assert.deepEqual(log, ['tap 100', 'tap 500']);
   });
 });
 

@@ -80,7 +80,7 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=c3a1013e';
-import { butlerApi } from './butler-feature.js?v=b75feee7';
+import { butlerApi } from './butler-feature.js?v=4c798716';
 import { hellFeature } from './hell-feature.js?v=73913695';
 import { locationEventsApi } from './location-events-feature.js?v=18d45e4d';
 import { towerApi } from './home-tower-feature.js?v=e0f66087';
@@ -94,11 +94,11 @@ import { saveStore } from '../save-store.js?v=c5aa5326';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=f83475bd';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=082858e7';
 import { createReportsApi } from '../reports.js?v=89861e61';
 import { retryFailedImages } from '../textures.js?v=fd83a729';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { openPickDialog } from '../ui/storage-windows.js?v=19f4923a';
+import { openPickDialog } from '../ui/storage-windows.js?v=0ba66575';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 

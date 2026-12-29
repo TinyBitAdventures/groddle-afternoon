@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=256d50bb';
 import { createQuestState, listQuestLog, listQuestLogNewestFirst, listQuests } from '../public/js/quests.js?v=ae5a639b';
-import { createQuestSheet } from '../public/js/ui/quest-sheet.js?v=35d03179';
+import { createQuestSheet } from '../public/js/ui/quest-sheet.js?v=af3e57e9';
 import { FakeEl, matches } from './social-fake-dom.js';
 
 const pub = join(import.meta.dirname, '../public');

@@ -25,7 +25,7 @@
 
 import { FERTILIZE_TEXT, GARDEN_FERTILIZER, SEED_CATALOG, fertilizeCheck, seedDropCheck } from '../garden.js?v=7eec2b69';
 import { nearestPlotIndex } from '../garden-view.js?v=3b210982';
-import { registerDropTarget } from '../drop-targets.js?v=ce058a0e';
+import { registerDropTarget } from '../drop-targets.js?v=ccad6d32';
 
 export const GARDEN_GUANO_FEATURE_ID = 'garden-guano';
 const VERB = 'fertilize';

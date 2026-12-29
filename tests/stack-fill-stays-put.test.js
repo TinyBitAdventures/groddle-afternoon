@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { ITEM_CATALOG, addItem, isToolItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { PACK_CAPACITY, layoutPack, moveStack, normalizePrefs, roomFor, stackMaxOf } from '../public/js/pack-slots.js?v=72edcf38';
 import { vendorBuy } from '../public/js/vendor.js?v=ffeff14c';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=070acc9b';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=4b209882';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

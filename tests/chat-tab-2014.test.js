@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=66ed5938';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=761f1a31';
 import { createNotifier } from '../public/js/notify.js?v=930c8270';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=3bad0300';
 import { memoryStore, page } from './social-fake-dom.js';

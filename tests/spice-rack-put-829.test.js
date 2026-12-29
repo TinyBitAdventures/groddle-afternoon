@@ -7,7 +7,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=070acc9b';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=4b209882';
 
 function engineWith(inv) {
   const data = {};
@@ -84,5 +84,24 @@ describe('#829 Put in offers the Spice Rack', () => {
     const engine = engineWith(inv);
     bagsFeature.restore({ v: 1, prefs, migrated: true }, engine);
     assert.equal(putIn(bagsFeature.packVerbs('pick', engine))[0].id, 'bags_put:tb');
+  });
+
+  it('#2050: a stack in a bag goes to another bag from its menu, never offered the bag it is in, with a full pack too', () => {
+    const inv = { bag_bigger: 16, apple: 3, plank: 2 };
+    const keys = Array.from({ length: 16 }, (_, i) => `b${i + 1}`);
+    const prefs = {
+      bags: keys.map((key) => ({ key, cls: 'bag_bigger' })),
+      place: { pack: keys.map((k) => `@${k}`), ...Object.fromEntries(keys.map((k) => [k, k === 'b1' ? ['apple', 'plank'] : []])) },
+      n: { pack: keys.map(() => 0), ...Object.fromEntries(keys.map((k) => [k, k === 'b1' ? [3, 2] : []])) },
+    };
+    const engine = engineWith(inv);
+    bagsFeature.restore({ v: 1, prefs, migrated: true }, engine);
+    const verbs = bagsFeature.packVerbs('apple', engine);
+    assert.deepEqual(verbs.map((v) => [v.id, v.enabled]), [['bags_put_more', true], ['bags_take:b1', false], ['bags_keep', true]], 'before: only a greyed Take out');
+    assert.deepEqual(putIn(verbs).map((v) => v.id), keys.slice(1).map((k) => `bags_put:${k}`));
+    assert.equal(bagsFeature.runPackVerb('apple', 'bags_put:b7', engine), true);
+    const { bags } = bagsFeature.packLayout(engine);
+    assert.deepEqual([bags.b7.slots.filter((x) => x.cls).map((x) => [x.cls, x.count]), bags.b1.slots.some((x) => x.cls === 'apple')], [[['apple', 3]], false]);
+    assert.deepEqual(engine.inv, inv, 'nothing made or lost');
   });
 });

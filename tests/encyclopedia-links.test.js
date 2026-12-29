@@ -28,8 +28,8 @@ import {
 import { GIANTS } from '../public/js/shrines.js?v=c484655a';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=ffeff14c';
 import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=3bad0300';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=5eb6b422';
-import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=35d03179';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=c0b9be0c';
+import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=af3e57e9';
 import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=58af14e1';
 import { REMAKE_QUESTS } from '../tools/encyclopedia/unshipped-quests.mjs';
 

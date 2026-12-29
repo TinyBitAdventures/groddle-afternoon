@@ -338,13 +338,16 @@ export function touchLift(box, { selector, stackOf, onLift, onEnd, holdMs = 350,
    * ahead of the 350 ms lift on a busy phone), which then owns the finger: no pointerup or pointercancel
    * reaches the page. A finger's native drag is refused here and goes no further (the slot's own
    * dragstart never hears it, so no is-dragging and no drag); the lift carries the stack instead.
+   * #2050: an iPad asks for its own drag before the hold is over, and a refused one leaves the finger with the
+   * page, so only a drag that could not be refused stops the lift. (Before, the refused one did too: nothing in
+   * the pack or a cabinet could be dragged there.)
    */
   const noNative = (event) => {
     const finger = Boolean(touch) || Date.now() - fingerAt < NATIVE_TOUCH_DRAG_MS || event.sourceCapabilities?.firesTouchEvents === true;
     if (!finger) return;
     event.preventDefault();
     event.stopPropagation?.();
-    if (touch && !touch.on) touch.native = true;
+    if (touch && !touch.on && event.defaultPrevented === false) touch.native = true;
   };
   // A native drag that went ahead anyway (not cancelable) ends the lift when it ends.
   const nativeEnd = () => { if (touch) end(); };

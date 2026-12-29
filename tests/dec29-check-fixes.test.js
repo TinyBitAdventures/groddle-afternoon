@@ -131,3 +131,19 @@ describe('#2055: shared patches, visited yards, and shared gardens guard in-flig
     assert.match(g, /rows\[at\]\.getAttribute\('aria-disabled'\) !== 'true' \? at : null/);
   });
 });
+
+describe('#2047: playing an emote while seated stands up cleanly and flushes the standing pose online', () => {
+  it('stands from seat in playEmotion before setting emotion/anim and flushes move in realtime-feature emote', () => {
+    const g = read('game.js');
+    assert.match(
+      g,
+      /playEmotion\(emotion, delayMs = 0\) \{[\s\S]{0,260}if \(seat\.active\) standFromSeat\('walk'\);[\s\S]{0,160}player\.emotion = emotion;[\s\S]{0,160}setPlayerAnim\('idle'\);/
+    );
+
+    const rt = read('js/features/realtime-feature.js');
+    assert.match(
+      rt,
+      /function emote\(e\) \{[\s\S]{0,220}const wasSeated = Boolean\(engine\.playerSeat\?\.\(\)\);[\s\S]{0,120}engine\.playEmotion\?\.\(e\);[\s\S]{0,220}client\.move\(poseOf\(engine\.player\), \{ force: true \}\);[\s\S]{0,80}client\.emote\(e\);/
+    );
+  });
+});

@@ -19,7 +19,7 @@ import {
   resourceNodesFeature,
   slothRefusedFeedback,
 } from '../public/js/features/resource-nodes-feature.js?v=353be782';
-import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=7f8eb76a';
+import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=bdf97565';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const NOW = 1_700_000_000_000;
