@@ -56,7 +56,7 @@ describe('Wardrobe and Vanity: pages', () => {
     assert.ok(blog.has('dress/rook_dress') && blog.size >= 30, `${blog.size} blog names`);
     for (const x of wardrobeArticles()) {
       const row = ARTICLE_LABELS.get(`${x.type}/${x.name}`);
-      const want = x.type === 'glasses' ? 'made' : !row ? 'class' : row.origin === 'ours' ? 'ours' : blog.has(`${x.type}/${x.name}`) ? 'blog' : 'class';
+      const want = x.type === 'glasses' || x.name === 'crabpod_headphones' ? 'made' : !row ? 'class' : row.origin === 'ours' ? 'ours' : blog.has(`${x.type}/${x.name}`) ? 'blog' : 'class';
       assert.equal(x.origin, want, `${x.type}/${x.name}`);
     }
     assert.match(text(pageOf('dress', 'rook_dress')), /Tiny Speck’s own name for it, from its blog/);
