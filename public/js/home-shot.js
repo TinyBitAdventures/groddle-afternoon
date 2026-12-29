@@ -82,7 +82,7 @@ export function homeShotState({ ctx = null, tower = false, visiting = false, pla
  * `visiting`: homeShotState answers there). Returns { kind, label, frame, failed } or null.
  */
 export function buildingShotState(street, { inHome = false, visiting = false } = {}) {
-  if (inHome || visiting || street?.quarter?.style !== 'apartment' || street.quarter.single !== true) return null;
+  if (inHome || visiting || street?.quarter?.style !== 'apartment' || street.quarter.single !== true || street.quarter.outdoors === true) return null;
   const b = street.bounds || {};
   const w = Number(b.r) - Number(b.l);
   const h = Number(b.b) - Number(b.t);

@@ -19,6 +19,8 @@
  * PURE (no Pixi, no DOM); tools/build-rebuilt-rooms.mjs writes each building's street JSON and updates its parent.
  */
 
+import { isBogQuarterStreet } from './bog-quarters.js?v=00000000';
+
 export const FROUGHTFUL_VILLA_TSID = 'GQF0100000001';
 export const FROUGHTFUL_VILLA_TEMPLATE_TSID = 'GCR18H2DTFS17FB';
 export const FROUGHTFUL_FEN_TSID = 'GTJ103U2KJK1BLG';
@@ -294,9 +296,9 @@ export const VILLA_STEPS = Object.freeze((() => {
   };
 })());
 
-/** True for any Firebog Bottletree Bog Apartment building street (either G/L prefix). */
+/** True where the doors lead to Bottletree rooms (either G/L prefix): a Bog Apartment building, or a street of Bottletree homes (js/bog-quarters.js). */
 export function isBogApartmentStreet(tsid) {
-  return bogApartmentBuildingFor(tsid) !== null;
+  return bogApartmentBuildingFor(tsid) !== null || isBogQuarterStreet(tsid);
 }
 
 /** Z-index base for Bottletree apartment doors inside a Bog Villa (above room_background* 0..13, below props 54..135). */

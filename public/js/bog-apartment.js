@@ -81,10 +81,10 @@ export const BOG_STYLE_META = Object.freeze({
   }),
 });
 
-/** Default Bog Apartment style for a Froughtful Villa lot number (Floor 1 -> twin, Floor 2 -> stacked, Floor 3 -> grand). PURE. */
+/** Default Bog Apartment style for a lot number (a building's floor 1 -> twin, floor 2 -> stacked, floor 3 -> grand; a whole Bottletree of its own, 1108 and the like -> grand). PURE. */
 export function defaultBogStyleForLot(lot) {
   const n = Math.floor(Number(lot));
-  if (n >= 300 && n < 400) return 'grand';
+  if ((n >= 300 && n < 400) || n >= 1000) return 'grand';
   if (n >= 200 && n < 300) return 'stacked';
   return 'twin';
 }

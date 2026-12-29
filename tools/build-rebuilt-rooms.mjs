@@ -391,7 +391,7 @@ for (const [tsid, build, row] of [[EZ_COOKIN_TSID, ezCookinStreet, ezCookinIndex
 // G1186: each quarter's blocks, in by its parent street's QUARTER signpost, out by each block's own.
 for (const quarter of QUARTERS) {
   // An apartment quarter's blocks are a tower's floors: tools/build-tower-floors.mjs writes them.
-  if (quarter.style === 'apartment') continue;
+  if (quarter.style === 'apartment' && !quarter.outdoors) continue;
   const { rooms, parent } = buildQuarter(quarter, { read });
   for (const room of rooms) {
     put(`${room.tsid}.json`, `${JSON.stringify(room)}\n`);

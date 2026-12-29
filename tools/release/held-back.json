@@ -25,6 +25,14 @@
         "📦 NEW: The two arcade cottages, in the Testers' Lab only (I441)",
         "📦 NEW: The fifteen Groddle Meadow cottages' art, from Tiny Speck's own files (I441)"
       ]
+    },
+    {
+      "id": "bog-quarters",
+      "switch": "js/bog-quarters.js BOG_QUARTERS open: false; a development site gets the street from node tools/waiting-streets.mjs --local",
+      "ruling": "Austin 2026-12-29 (I875): \"Build this but keep in development only. Don't switch them on yet.\" No note, What's new or history names it until he opens it.",
+      "subjects": [
+        "📦 NEW: Mucid Memes Quarter, a street of seven Bottletree homes, closed until Austin opens it (I875)"
+      ]
     }
   ]
 }

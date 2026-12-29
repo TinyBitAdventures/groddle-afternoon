@@ -6,7 +6,7 @@
  * <street>", whatever the hour or place. PURE.
  */
 import { dametimeParts } from './game-day.js?v=6a011ead';
-import { isApartmentStreet } from './quarter.js?v=ad1837d4';
+import { isApartmentStreet, isOutdoorHomes } from './quarter.js?v=ad1837d4';
 import { HOME_STREET_TSID } from './homes.js?v=a1f21bec';
 import { readRoomVisit } from './home-rooms.js?v=f1178dbc';
 
@@ -34,7 +34,7 @@ export function partOfDay(hour24) {
  * Inside a place ("in") rather than on a street ("on"): your house or Tower floor or apartment
  * (`homeInstanced`, any tsid but your home street), a visit's house floors, Tower floors, apartments,
  * treehouses and model homes (MPH_<id>_IN, _IN<n>, _T<n>, _APT<n>, _TREE<n>, _MODEL<n>; game.js homeStackPlace), an apartment tower's lobby or floor
- * (quarter.js isApartmentStreet), a street the ecology marks an interior, or a house location
+ * (quarter.js isApartmentStreet; not one whose doors stand outside, isOutdoorHomes), a street the ecology marks an interior, or a house location
  * (locations.js isHouse). Streets, your home street and a visit's (MPH_<id>) included, are "on".
  */
 export function arrivalInside({ tsid = '', homeInstanced = false, interior = false, isHouse = false } = {}) {
@@ -43,7 +43,7 @@ export function arrivalInside({ tsid = '', homeInstanced = false, interior = fal
   if (readRoomVisit(t)) return true;
   const visit = /^MPH_\d+(_IN[12]?|_T\d+)?$/.exec(t);
   if (visit) return Boolean(visit[1]);
-  return interior === true || isHouse === true || isApartmentStreet(t);
+  return interior === true || isHouse === true || (isApartmentStreet(t) && !isOutdoorHomes(t));
 }
 
 /** The line: "A new evening begins in Your House." `now` a real timestamp (the clock the HUD shows). */

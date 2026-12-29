@@ -53,6 +53,8 @@ export function quartersData({ read = (file) => JSON.parse(readFileSync(join(roo
     // Austin 2026-12-12: a floor kept for something new (Sabudana Drama Towers' floor 1, public/js/quarter.js
     // apartmentQuarter `soon`) keeps its doors but sells none: quarter.go's closedBlock refuses a claim there.
     if (street.quarter.soon === true) streets[tsid].soon = true;
+    // A street that waits to open (js/quarter.js WAITING_QUARTERS): quarter.go drops such a row from its own data.
+    if (street.quarter.waiting === true) streets[tsid].waiting = true;
   }
   const kinds = ['lot', 'apartment', 'treehouse', 'model'].filter((k) => k !== 'model' || Object.values(streets).some((s) => s.kind === k));
   return {

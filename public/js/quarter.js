@@ -74,6 +74,7 @@ import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';
 import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=7c8e1d0e';
+import { BOG_QUARTERS } from './bog-quarters.js?v=00000000';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=04c70932';
 import {
   BOG_APARTMENT_BUILDINGS,
@@ -135,6 +136,8 @@ const SOON_NOTE = Object.freeze({ sprite: 'jethimadh_tower_sign_comingsoon', w: 
  *   the apartment_8units quarter template the halls follow: 1,500.
  */
 export const QUARTER_POL = Object.freeze({ uid: 'gf01', label: 'GF Quarter LHang 01', price: 4000 });
+/** A Bottletree home's (js/bog-quarters.js): one of the two middle sizes Shimla Mirch's quarters sold, at what a Quarter lot costs (Austin 2026-12-29: the same rules and price). */
+export const BOTTLETREE_HOME_POL = Object.freeze({ uid: 'sm_medium_01', label: 'SM Medium 01', cost: 5000, price: QUARTER_POL.price });
 export const APARTMENT_POL = Object.freeze({ uid: 'apt01', label: 'Apartment 1', price: 1500 });
 
 /** pols_sellHouse 126-158: selling back pays Math.floor(cost * 0.8); 4/5 in whole numbers, so no float rounding. */
@@ -210,6 +213,28 @@ function apartmentQuarter({ id, tower, soon = [] }) {
     }))),
   });
 }
+
+/**
+ * A quarter of Bottletree homes (js/bog-quarters.js, I875): an apartment quarter whose doors stand on a street (`outdoors`).
+ * `single` as on a Bog Apartment building: Bottletree rooms behind each door, no lift and no lobby.
+ */
+const bogQuarter = (b) => Object.freeze({
+  id: b.id,
+  name: b.name,
+  style: 'apartment',
+  single: true,
+  outdoors: true,
+  tower: b.tower,
+  parent: b.parent,
+  parentLabel: b.parentLabel,
+  parentSignX: b.parentSignX,
+  hubId: b.hubId,
+  hubName: b.hubName,
+  had: b.had,
+  pol: BOTTLETREE_HOME_POL,
+  door: BOTTLETREE_APARTMENT_DOOR,
+  blocks: Object.freeze(b.blocks.map((block) => Object.freeze({ tsid: block.tsid, quarter: b.id, x: block.x, y: block.y, nums: Object.freeze(block.homes.map((h) => h.num)), signX: block.signX, bog: block }))),
+});
 
 const ALAKOL_FLAT = Object.freeze({
   base: 'GCR137T2HK123RR',
@@ -544,6 +569,7 @@ export const QUARTERS = Object.freeze([
       }),
     ]),
   })),
+  ...BOG_QUARTERS.filter((b) => b.open).map(bogQuarter),
 ]);
 
 /**
@@ -571,7 +597,7 @@ export const QUARTER_ENDS_OPEN = true;
  * place along the block in hundredths, as there. The large street has the two houses Glitch sold as Alakol Large, the
  * medium one its three Alakol Mediums.
  */
-export const WAITING_QUARTERS = Object.freeze([]);
+export const WAITING_QUARTERS = Object.freeze(BOG_QUARTERS.filter((b) => !b.open).map(bogQuarter));
 
 /** Every block of every quarter, in the list's order (the server and site name none). */
 export const QUARTER_BLOCKS = Object.freeze(QUARTERS.flatMap((q) => q.blocks));
@@ -580,11 +606,12 @@ const WAITING_BLOCKS = Object.freeze(WAITING_QUARTERS.flatMap((q) => q.blocks));
 /**
  * The sign that says a waiting quarter is on its way (Austin 2026-12-27: "ship them closed. Maybe says 'coming soon'"):
  * on its parent street, where its QUARTER signpost will stand, with its name and no way in. `at`: the parent, as built
- * (its file holds none of this). Null on every other street, and once the quarter is open.
+ * (its file holds none of this). Null on every other street, and once the quarter is open. Never for a quarter of Bottletree
+ * homes (Austin 2026-12-29: "keep in development only"): players are told nothing of it.
  */
 export function soonSignAt(at) {
   const tsid = String(at?.tsid || '').slice(1);
-  const q = tsid ? WAITING_QUARTERS.find((w) => w.parent.slice(1) === tsid) : null;
+  const q = tsid ? WAITING_QUARTERS.find((w) => !w.outdoors && w.parent.slice(1) === tsid) : null;
   const y = q ? groundYAt(at.platforms, q.parentSignX) : null;
   return y == null ? null : { name: q.name, x: q.parentSignX, y };
 }
@@ -743,6 +770,11 @@ export function isApartmentStreet(tsid) {
   return quarterOfStreet(tsid)?.style === 'apartment';
 }
 
+/** True on a street whose apartments have their doors outside, on the street itself (js/bog-quarters.js; either tsid prefix). */
+export function isOutdoorHomes(tsid) {
+  return quarterOfStreet(tsid)?.outdoors === true;
+}
+
 /**
  * The apartment quarter a tower's lobby or floor belongs to (either tsid prefix), or null: the
  * lift's quarter group (its floors are its blocks, its lobby its parent).
@@ -750,7 +782,7 @@ export function isApartmentStreet(tsid) {
 export function apartmentQuarterAt(tsid) {
   const s = String(tsid || '').slice(1);
   if (!s) return null;
-  return QUARTERS.find((q) => q.style === 'apartment' && (q.parent.slice(1) === s || q.blocks.some((b) => b.tsid.slice(1) === s))) || null;
+  return QUARTERS.find((q) => q.style === 'apartment' && !q.outdoors && (q.parent.slice(1) === s || q.blocks.some((b) => b.tsid.slice(1) === s))) || null;
 }
 
 /**
@@ -806,7 +838,8 @@ export const QUARTER_LOTS = Object.freeze(QUARTER_LOT_NUMBERS.map((n) => lotNumb
 /** A block's lot numbers (1205 .. 1295 for the 1200 block; 210 .. 240, 260 .. 290 for an apartment floor 2; explicit spots for single-street Bog Apartments). */
 export function blockLots(block) {
   if (Array.isArray(block?.spots)) return block.spots.map((s) => s.lot);
-  const style = quarterOfBlock(block)?.style || 'normal';
+  const q = quarterOfBlock(block);
+  const style = q && !q.outdoors ? q.style : 'normal'; // a door on a street is numbered as a lot is
   return (block.nums || QUARTER_LOT_NUMBERS).map((n) => lotNumber(n, block.x, block.y, style));
 }
 
