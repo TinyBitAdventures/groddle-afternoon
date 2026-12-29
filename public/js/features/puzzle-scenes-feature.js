@@ -37,7 +37,7 @@
  */
 
 import { countItem, ensureItem } from '../inventory.js?v=f2b875a0';
-import { QUOIN_SHEET, QUOIN_TYPES, creditQuoinStat, quoinPay, quoinTouches } from '../quoins.js?v=42ba405b';
+import { QUOIN_SHEET, QUOIN_TYPES, creditQuoinStat, qrazyRewardForLevel, quoinPay, quoinTouches } from '../quoins.js?v=42ba405b';
 import {
   BEAM_ME_DOWN,
   CONSTELLATION,
@@ -350,10 +350,10 @@ function buildBeamMeDown(engine) {
   root.addChild(deco(PIXI, BEAM_ART.ring, 62, scene.startCloud.y + 50, { w: 130, h: 290, tint: BEAM_ART.cloudTint }));
   root.addChild(cloudPiece(PIXI, 1, scene.startCloud.x0 + 60, scene.startCloud.y + 135, 560, { squash: 0.7 }));
   root.addChild(cloudPiece(PIXI, 1, scene.startCloud.x1 - 40, scene.startCloud.y + 120, 430, { flip: true, squash: 0.7 }));
-  const sign = new PIXI.Text({ text: scene.sign.replace(' here!', '\nhere!'), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 22, fontWeight: '700', fill: 0xffffff, align: 'center' } });
+  const sign = new PIXI.Text({ text: scene.sign.replace(' friendly ', '\nfriendly\n'), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 22, fontWeight: '700', fill: 0xffffff, align: 'center' } });
   anchorBottomCentre(sign, 'text');
-  sign.x = (scene.startCloud.x0 + scene.startCloud.x1) / 2;
-  sign.y = scene.startCloud.y - 110;
+  sign.x = scene.signPos?.x ?? (scene.startCloud.x0 + scene.startCloud.x1) / 2;
+  sign.y = scene.signPos?.y ?? scene.startCloud.y - 110;
   sign.alpha = 0.9;
   root.addChild(sign);
   beamLanding(PIXI, root, scene);
@@ -366,7 +366,7 @@ function buildBeamMeDown(engine) {
   bravo.y = scene.floorY - 160;
   bravo.alpha = 0;
   root.addChild(bravo);
-  return { root, beams, bravo };
+  return { root, beams, bravo, sign };
 }
 
 function exitDoor(engine, scene) {
@@ -800,22 +800,27 @@ function stepBeam(engine) {
     // Paradise pickups skip the daily quoin limit (the shipped courses do too).
     const pc = engine.pc;
     // #560: the benefit times the player's own quoin multiplier (items/quoin.js 171-174), Paradise included.
-    const pay = quoinPay(q.benefit, engine.quoinState?.multiplier);
+    const pay = q.type === 'qurazy'
+      ? qrazyRewardForLevel(pc.level)
+      : quoinPay(q.benefit, engine.quoinState?.multiplier);
     let amount = pay;
-    // items/quoin.js 184: an iMG quoin takes the mood bonus.
-    if (q.type === 'xp') amount = grantMoodXp(pc, pay);
-    // G970 (the G608 #156 pattern): energy and mood credit through the quoin path (items/quoin.js
-    // 185-186 metabolics_add_*): the tank, never a flat 100, refused while dead.
-    else amount = creditQuoinStat(pc, q.type, pay);
-    const label = QUOIN_TYPES[q.type]?.label || 'iMG';
-    const lowMoodZero = q.type === 'xp' && pay > 0 && amount === 0 && moodXpMultiplierFor(pc) === 0;
-    const floatCopy = q.type === 'xp' ? formatMoodXpReward(pc, pay, amount) : `+${amount} ${label}`;
+    // items/quoin.js 184: iMG and Qurazy quoins take the mood bonus.
+    if (q.type === 'xp' || q.type === 'qurazy') amount = grantMoodXp(pc, pay);
+    else if (q.type === 'favor') {
+      engine.grantFavor?.('friendly', pay);
+      amount = pay;
+    } else amount = creditQuoinStat(pc, q.type, pay);
+    const label = q.type === 'favor' ? 'Favor with Friendly' : (QUOIN_TYPES[q.type]?.label || 'iMG');
+    const lowMoodZero = (q.type === 'xp' || q.type === 'qurazy') && pay > 0 && amount === 0 && moodXpMultiplierFor(pc) === 0;
+    const floatCopy = (q.type === 'xp' || q.type === 'qurazy') ? formatMoodXpReward(pc, pay, amount) : `+${amount} ${label}`;
     engine.floatText(q.x, q.y - 14, floatCopy, '#ffffff');
     if (lowMoodZero) engine.pushActivity?.(`Beam Me Down: ${floatCopy}.`);
-    engine.playSound(`QUOIN_${q.type.toUpperCase()}`, { volume: 0.45 });
+    engine.playSound(q.type === 'qurazy' ? 'QUOIN_QURAZY' : `QUOIN_${q.type.toUpperCase()}`, { volume: q.type === 'qurazy' ? 0.68 : 0.45 });
     engine.updateHud();
   }
-  const { beams, bravo } = active.views;
+  const { beams, bravo, sign } = active.views;
+  const allGot = active.quoins.length > 0 && active.taken.size >= active.quoins.length;
+  if (sign && !sign.destroyed) sign.alpha = allGot ? Math.max(0, sign.alpha - 0.05) : 0.9;
   const lit = beamAt(active.scene, p.x, p.y);
   beams.forEach((g, i) => {
     g.alpha = active.scene.saucers[i] === lit ? 1 : 0.78 + Math.sin(Date.now() / 400 + i) * 0.08;
@@ -824,7 +829,7 @@ function stepBeam(engine) {
     active.landed = true;
     finish(engine);
   }
-  if (active.landed) bravo.alpha = Math.min(1, bravo.alpha + 0.03);
+  if (active.landed) bravo.alpha = allGot ? Math.max(0, bravo.alpha - 0.05) : Math.min(1, bravo.alpha + 0.03);
   // #987: into the landing's hollow (after the landing counts) and back up to the start cloud.
   if (atBackToTop(active.scene, p.x, p.y, p.onGround)) {
     const spawn = active.scene.spawn;

@@ -431,6 +431,7 @@ import {
   SLIP_N_SLIDE_LANDMARKS,
   SLIP_N_SLIDE_TREE_SPRITES,
   SLIP_N_SLIDE_MOON,
+  SLIP_N_SLIDE_DECOR_STARS,
   SLIP_SEAT_SINK,
   activateParadiseTicket,
   collectParadisePickup,
@@ -30641,6 +30642,19 @@ function buildSlipBackground(root, course) {
   const landmarks = SLIP_N_SLIDE_LANDMARKS.map((spec) =>
     addSlipRecoveredDeco(root, spec)
   );
+  // W264: decorative yellow stars along the snow jump arcs (Slip 'N Slide_zoi.png).
+  const starTex = textureFromUrl('assets/decos/groddle/star_asset_01.png');
+  root.paradiseSlipDecorStars = SLIP_N_SLIDE_DECOR_STARS.map((spec, i) => {
+    const spr = new PIXI.Sprite(starTex);
+    spr.anchor.set(0.5);
+    spr.position.set(spec.x, spec.y);
+    spr.width = 40;
+    spr.height = 40;
+    spr.rotation = (i % 2 ? 0.14 : -0.14);
+    spr.zIndex = -14;
+    root.addChild(spr);
+    return spr;
+  });
 
   const terrain = new PIXI.Graphics();
   // G1160: the snow runs on under the course (its edge line below any view), as the snaps' hills run to the frame's bottom.
@@ -30783,16 +30797,23 @@ function cloudRingPickupPoints(course) {
 }
 
 function slipPickupPoints(course) {
-  const heights = [58, 116, 62, 132, 58, 108, 62, 138, 58, 112, 60, 136, 58, 108, 62, 128, 58, 104];
-  return heights.map((height, index) => {
-    const x = 350 + index * ((course.width - 700) / (heights.length - 1));
+  // W264: 20 sky-arc quoins across the snow hills + 1 Qurazy quoin inside the right snow castle
+  // (Slip 'N Slide_zoi.png, 21 quoins total).
+  const heights = [
+    165, 245, 365, 360, 220, 115, 72, 110, 95, 165,
+    245, 360, 385, 330, 190, 95, 78, 82, 125, 240,
+  ];
+  const pts = heights.map((height, index) => {
+    const x = 620 + index * ((3220 - 620) / (heights.length - 1));
     return {
-      x,
-      y: slipTerrainY(x) - height,
-      radius: index % 3 === 1 ? 22 : 17,
-      major: index % 3 === 1,
+      x: Math.round(x),
+      y: Math.round(slipTerrainY(x) - height),
+      radius: 18,
     };
   });
+  // 21st pickup: Qurazy quoin tucked inside the snow castle wave before the igloo.
+  pts.push({ x: 3355, y: Math.round(slipTerrainY(3355) - 52), radius: 22, major: true });
+  return pts;
 }
 
 function fallbackParadisePoints(course) {

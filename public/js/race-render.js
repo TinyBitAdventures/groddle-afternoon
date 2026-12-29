@@ -19,7 +19,7 @@ const DECO_DIR = 'assets/decos/groddle/';
 /** Loading-screen colours per theme (top, bottom). */
 export const RACE_THEME_LOADING = Object.freeze({
   space: ['#05050a', '#26263a'],
-  crystal: ['#3a2a8c', '#d9d3f2'],
+  crystal: ['#d8dbe0', '#f5f6f8'],
   amazing: ['#4a3626', '#7fd3f2'],
   warp: ['#21123d', '#8e1fc0'],
   star: ['#120a24', '#7d2ec2'],
@@ -484,6 +484,27 @@ function drawForestHill(g, p, ctx) {
   }
 }
 
+function drawMovingCyan(g, p, ctx) {
+  // W264: animated glowing cyan frosted-glass platform (Crystal Climb_zoi.png).
+  const spr = new ctx.PIXI.Graphics();
+  const w = p.x2 - p.x1;
+  spr.poly([0, 0, w, 0, w - 10, 16, 10, 16]).fill({ color: 0x3dc6e8, alpha: 0.86 });
+  spr.poly([12, -12, w - 12, -12, w, 0, 0, 0]).fill({ color: 0xbef5ff, alpha: 0.98 });
+  spr.moveTo(12, -12).lineTo(w - 12, -12).stroke({ width: 2, color: 0xffffff });
+  spr.x = p.x1;
+  spr.y = p.y1;
+  ctx.under.addChild(spr);
+  ctx.movingSprites ||= [];
+  ctx.movingSprites.push({
+    platform: p,
+    sprite: spr,
+    baseX1: p.x1,
+    baseX2: p.x2,
+    baseY1: p.y1,
+    baseY2: p.y2,
+  });
+}
+
 function drawGroundFloor(g, p, ctx) {
   const theme = ctx.course.theme;
   if (theme === 'forest') {
@@ -491,10 +512,14 @@ function drawGroundFloor(g, p, ctx) {
     g.rect(p.x1 - 200, p.y1 - 8, p.x2 - p.x1 + 400, 26).fill(FOREST_GRASS_DARK);
     g.rect(p.x1 - 200, p.y1 - 8, p.x2 - p.x1 + 400, 12).fill(0x64a325);
   } else if (theme === 'crystal') {
-    g.rect(p.x1, p.y1, p.x2 - p.x1, ctx.course.height - p.y1 + 200).fill(0xf1eefb);
+    g.rect(p.x1, p.y1, p.x2 - p.x1, ctx.course.height - p.y1 + 200).fill(0xf1f3f6);
     g.rect(p.x1, p.y1 - 6, p.x2 - p.x1, 8).fill(0xffffff);
-  } else if (theme === 'star') {
+  } else if (theme === 'space') {
+    drawGlass(g, p);
+  } else if (theme === 'star' || theme === 'warp') {
     drawRockMass(g, p, ctx, HILL, { bottom: ctx.course.height + 200 });
+  } else if (theme === 'canyon') {
+    drawRockMass(g, p, ctx, MESA, { bottom: ctx.course.height + 200 });
   } else {
     drawRockMass(g, p, ctx, { ...ROCK, body: 0x5e4330, top: 0x8b6a4c }, { bottom: ctx.course.height + 200 });
   }
@@ -536,6 +561,7 @@ const PLATFORM_STYLES = {
   pinkStairs: drawPinkStairs,
   rainbow: drawRainbow,
   glassDeco: drawGlassDeco,
+  movingCyan: drawMovingCyan,
   whiteBlock: drawWhiteBlock,
   cloudTop: drawCloudTop,
   summit: drawSummit,
@@ -759,10 +785,6 @@ function paintCanyon(PIXI, root, course) {
   for (let x = 200; x < course.width; x += 900 + rand() * 700) {
     addParallaxSprite(PIXI, root, rand() > 0.5 ? 'land_l5_mesa_1' : 'land_l6_mesa_2', x, 1240, { scale: 0.5 + rand() * 0.25, tint: 0xd8b49a, alpha: 0.75, parallax: 0.4, parallaxY: 1 });
   }
-  const abyss = gradientSprite(PIXI, [[0, 'rgba(58,39,23,0)'], [0.45, 'rgba(26,16,9,0.95)'], [1, 'rgba(12,8,5,1)']], course.width + 400, course.height - course.floor.y + 600);
-  abyss.x = -200;
-  abyss.y = course.floor.y - 360;
-  root.addChild(abyss);
 }
 
 function tileSkyHills(PIXI, root, course, y, parallax) {
@@ -788,9 +810,8 @@ function paintStar(PIXI, root, course) {
 }
 
 function paintCrystal(PIXI, root, course) {
-  // The street map (recording E41OOKMklLU): white sky with floating white
-  // blocks over the top quarter, the crystals below it.
-  root.addChild(gradientSprite(PIXI, [[0, '#ffffff'], [0.22, '#f4f0ff'], [0.38, '#ffd9f0'], [0.6, '#5b3dc8'], [0.82, '#3a2a8c'], [1, '#e8e4f7']], course.width, course.height + 200));
+  // W264: Crystal Climb_zoi.png has a clean light-grey/white background (no purple gradient or clouds).
+  root.addChild(gradientSprite(PIXI, [[0, '#e3e5e9'], [0.45, '#ecedf0'], [1, '#f7f8fa']], course.width, course.height + 200));
   const rand = seeded(hashString(`${course.id}:facets`));
   const colors = [0x6a4bd8, 0x4a6bff, 0xff8a3d, 0xff6fc8, 0x42d39a, 0x8f5bff, 0xffb84a];
   const facets = new PIXI.Container();
@@ -804,9 +825,6 @@ function paintCrystal(PIXI, root, course) {
   facets.parallax = 0.85;
   facets.parallaxY = 1;
   root.addChild(facets);
-  for (let x = 0; x < course.width; x += 360 + rand() * 300) {
-    addParallaxSprite(PIXI, root, 'cloud_fluffy_2', x, 260 + rand() * 300, { scale: 0.7 + rand() * 0.4, alpha: 0.9, parallax: 0.9, parallaxY: 1 });
-  }
 }
 
 function paintAmazing(PIXI, root, course) {
@@ -925,6 +943,7 @@ export function renderRaceCourse(PIXI, course) {
   root.addChild(front);
 
   root.worldH = course.height;
+  root.movingPlatforms = ctx.movingSprites || [];
   const layers = root.children.filter((child) => child.parallax);
   for (const layer of layers) {
     layer.baseX = layer.x;

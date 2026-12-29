@@ -384,12 +384,12 @@ describe('course shapes from the recordings', () => {
     }
   });
 
-  it('climbs The Amazing Race out of the cave to the shared central pillar', () => {
+  it('climbs The Amazing Race past the central pillar to the top-right finish cliff', () => {
     const c = raceCourse('amazing_race');
     const centre = c.walls.filter((w) => w.x === c.width / 2);
     assert.ok(centre.length >= 1, 'a climb up the central pillar');
-    assert.equal(c.finish.x, c.width / 2);
-    assert.equal(c.route.at(-1).mode, 'climb');
+    assert.ok(c.finish.x > c.width / 2 + 500, 'finish stands on the top-right cliff');
+    assert.equal(c.quoins.length, 8, '5 iMG + 3 mood bonus quoins');
   });
 
   it('runs Time Warp through the statue pieces in the panorama order', () => {

@@ -227,19 +227,31 @@ const SAUCERS = [
 ];
 
 /**
- * #987: the ten quoins street snap 1 shows (2 is the course done, none left), centres read off it,
- * each with the saucer it hangs under and the type its face shows. The snap's fifth is a favor quoin;
- * Beam Me Down's quoins pay through creditQuoinStat, which has no Giant to favour, so it is an iMG
- * one here (ours).
- * #1688 (I713, Austin 2026-12-21 Option A): scaled progressively across saucers 1-4 plus a big 18x
- * finale quoin on saucer 4 (40 base units total) so clearing Beam Me Down rewards comparably to
- * Starlit Night (~41 base units) and Slip 'N Slide (~52 base units) for the same Paradise ticket cost.
+ * W264: all 21 quoins from Beam Me Down_zoi.png (20 colored quoins across all 5 types: iMG, mood,
+ * energy, currants, favor + the 21st Qurazy quoin floating right above the landing cloud).
  */
 const SNAP_QUOINS = [
-  [0, 490, 1010, 'xp', 1], [0, 600, 1215, 'xp', 2],
-  [1, 250, 2260, 'xp', 2], [1, 383, 2414, 'currants', 2], [1, 516, 2663, 'xp', 3],
-  [2, 650, 3260, 'xp', 3], [2, 510, 3425, 'currants', 3],
-  [3, 460, 4010, 'xp', 4], [3, 341, 4188, 'mood', 2], [3, 465, 4340, 'xp', 18],
+  [0, 542, 610, 'xp', 1],
+  [0, 548, 825, 'mood', 1],
+  [0, 490, 1010, 'xp', 1],
+  [0, 600, 1215, 'xp', 2],
+  [0, 470, 1445, 'energy', 1],
+  [0, 362, 1655, 'xp', 1],
+  [1, 286, 1955, 'currants', 1],
+  [1, 362, 2135, 'xp', 2],
+  [1, 250, 2260, 'xp', 2],
+  [1, 383, 2414, 'currants', 2],
+  [1, 516, 2663, 'favor', 1],
+  [2, 615, 2970, 'currants', 2],
+  [2, 526, 3145, 'xp', 2],
+  [2, 650, 3260, 'xp', 3],
+  [2, 510, 3425, 'currants', 2],
+  [2, 438, 3620, 'xp', 3],
+  [3, 368, 3865, 'energy', 2],
+  [3, 460, 4010, 'xp', 3],
+  [3, 341, 4188, 'mood', 2],
+  [3, 465, 4340, 'xp', 4],
+  [3, 450, 4545, 'qurazy', 1],
 ];
 
 export const BEAM_ME_DOWN = Object.freeze({
@@ -278,10 +290,11 @@ export const BEAM_ME_DOWN = Object.freeze({
   // #560 / #1688: fallback benefit for synthetic courses without per-quoin benefits; paid times the
   // player's own multiplier (items/quoin.js 171-174).
   quoinBenefit: 1,
-  objective: 'Drop through the saucers’ beams and gather what they hold',
+  objective: 'Drop through the saucers’ beams and gather all 21 quoins',
   completion: 'Bravo! You made it!',
-  reward: Object.freeze({ xp: 138 }),
+  reward: Object.freeze({ xp: 0 }),
   sign: 'Everyone’s friendly here!',
+  signPos: Object.freeze({ x: 542, y: 465 }),
 });
 
 /** Tractor beam under a saucer: a cone from beamTop wide to beamBottom wide. */

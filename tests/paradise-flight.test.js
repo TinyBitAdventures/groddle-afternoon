@@ -50,7 +50,7 @@ test('the supplied Paradise videos map to source production templates', () => {
   assert.equal(PARADISE_COURSES.slip_n_slide.templateTsid, 'LHFQVU11DR53IKB');
   assert.equal(PARADISE_COURSES.radial_heights.pickupCount, 53);
   assert.equal(PARADISE_COURSES.starlit_night.pickupCount, 21);
-  assert.equal(PARADISE_COURSES.slip_n_slide.pickupCount, 18);
+  assert.equal(PARADISE_COURSES.slip_n_slide.pickupCount, 21);
   assert.equal(PARADISE_COURSES.slip_n_slide.movement, 'slide');
 });
 

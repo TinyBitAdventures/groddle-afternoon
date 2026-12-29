@@ -127,6 +127,7 @@ const RIVAL_SCALE = 1.35 * 0.4;
 let record = normalizeRaceRecord({});
 let run = null;
 let course = null;
+let movingPlatforms = [];
 let rivalTimeline = null;
 let rivalOpts = null;
 let routeLens = null;
@@ -625,6 +626,7 @@ async function startRace(raceId, engine, opts = {}) {
   lastSafe = null;
   const race = RACES[raceId];
   const background = renderRaceCourse(engine.PIXI, course);
+  movingPlatforms = background.movingPlatforms || [];
   const scene = {
     tsid: raceSceneTsid(raceId),
     label: race.title,
@@ -678,22 +680,29 @@ function timeAtIndex(times, at) {
   return times[i] + (times[j] - times[i]) * (at - i);
 }
 
-/** Grab 'Em Good's quoins: mood quoins that bob in place and never respawn. */
+/** Course quoins: Grab 'Em Good's 71 mood quoins, plus W264 bonus quoins on The Amazing Race & Crystal Climb. */
 function spawnQuoins(engine) {
   const { PIXI } = engine;
   const frames = engine.textures?.quoin?.frames || [];
-  const start = QUOIN_TYPES.mood.row * QUOIN_SHEET.columns;
-  const mood = frames.slice(start, start + QUOIN_SHEET.columns);
-  // Multiplayer: where the server has them (groddle-afternoon-server/data/races.json, the same course).
-  const spots = mp ? mp.quoins.map((p, index) => ({ ...(course.quoins[index] || {}), x: p.x, y: p.y })) : course.quoins;
+  const framesFor = (type) => {
+    const def = QUOIN_TYPES[type] || QUOIN_TYPES.mood;
+    const start = def.row * QUOIN_SHEET.columns;
+    return { def, list: frames.slice(start, start + QUOIN_SHEET.columns) };
+  };
+  // Multiplayer: Grab 'Em Good places quoins where the server has them; finish-line bonus quoins come from the course.
+  const spots = mp && course.kind === 'quoins'
+    ? mp.quoins.map((p, index) => ({ ...(course.quoins[index] || {}), x: p.x, y: p.y }))
+    : (course.quoins || []);
   quoinSprites = spots.map((q, index) => {
+    const qType = q.type || 'mood';
+    const { def, list } = framesFor(qType);
     let sprite;
-    if (mood.length) {
-      sprite = new PIXI.AnimatedSprite(mood);
+    if (list.length) {
+      sprite = new PIXI.AnimatedSprite(list);
       sprite.animationSpeed = 0.28;
-      sprite.gotoAndPlay(index % mood.length);
+      sprite.gotoAndPlay(index % list.length);
     } else {
-      sprite = new PIXI.Graphics().circle(0, 0, 16).fill(QUOIN_TYPES.mood.color).stroke({ width: 2, color: 0xffffff });
+      sprite = new PIXI.Graphics().circle(0, 0, 16).fill(def.color).stroke({ width: 2, color: 0xffffff });
     }
     sprite.anchor?.set(0.5, 0.5);
     sprite.x = q.x;
@@ -703,6 +712,7 @@ function spawnQuoins(engine) {
     engine.entityLayer.addChild(sprite);
     return {
       ...q,
+      type: qType,
       index,
       sprite,
       live: true,
@@ -736,7 +746,7 @@ function spawnRaceEntities(engine) {
     finishFront.zIndex = 60;
     engine.entityLayer.addChild(finishSprite, finishFront);
   }
-  if (course.kind === 'quoins') spawnQuoins(engine);
+  if (course.kind === 'quoins' || course.quoins?.length) spawnQuoins(engine);
   // The rival is a vector Glitch with its name's look (engine.npcGlitch).
   // Multiplayer has none: the other racers are real Glitches (realtime-feature).
   const npc = mp ? null : engine.npcGlitch?.(run.rivalName || run.raceId) || null;
@@ -983,6 +993,57 @@ function raceTick(engine, now) {
   });
 
   const under = player.onGround ? platformUnder(course.platforms, player.x, player.y, 4) : null;
+  // W264: oscillate Crystal Climb's 3 moving cyan platforms and carry the player when standing on one.
+  if (movingPlatforms.length) {
+    const t = (now - run.startAt) / 1000;
+    for (const m of movingPlatforms) {
+      const cfg = m.platform.moving;
+      if (!cfg) continue;
+      const offset = Math.round(Math.sin(t * (cfg.speed || 0.9) + (cfg.phase || 0)) * (cfg.amp || 100));
+      const oldX1 = m.platform.x1;
+      const oldY1 = m.platform.y1;
+      if (cfg.axis === 'x') {
+        m.platform.x1 = m.baseX1 + offset;
+        m.platform.x2 = m.baseX2 + offset;
+      } else {
+        m.platform.y1 = m.baseY1 + offset;
+        m.platform.y2 = m.baseY2 + offset;
+      }
+      if (m.sprite && !m.sprite.destroyed) {
+        m.sprite.x = m.platform.x1;
+        m.sprite.y = m.platform.y1;
+      }
+      if (under?.platform === m.platform) {
+        player.x += m.platform.x1 - oldX1;
+        player.y += m.platform.y1 - oldY1;
+      }
+    }
+  }
+  // W264: collectible bonus quoins on finish-line courses (Amazing Race 5 iMG + 3 mood; Crystal Climb 1 Favor).
+  if (quoinSprites.length) {
+    const bob = Math.sin(now / 320);
+    for (const q of quoinSprites) {
+      if (!q.live) continue;
+      if (q.sprite && !q.sprite.destroyed) q.sprite.y = q.y + bob * 3;
+      if (Math.abs(player.x - q.x) <= 42 && q.y >= player.y - 118 && q.y <= player.y + 18) {
+        takeQuoin(q);
+        const mult = Math.max(1, Number(engine.quoinState?.multiplier) || 1);
+        const base = Math.max(1, Math.round(mult));
+        if (q.type === 'xp') {
+          const got = grantMoodXp(engine.pc, base);
+          engine.floatText(q.x, q.y - 20, `+${got} iMG`, '#e5b8ff');
+        } else if (q.type === 'favor') {
+          engine.grantFavor?.(q.giantId || 'friendly', base);
+          engine.floatText(q.x, q.y - 20, `+${base} Favor`, '#ff9aa2');
+        } else {
+          const got = gainMetabolic(engine.pc, 'mood', base);
+          engine.floatText(q.x, q.y - 20, `+${got} mood`, '#a7f3a0');
+        }
+        engine.playSound(`QUOIN_${String(q.type || 'mood').toUpperCase()}`, { volume: 0.5 });
+        engine.updateHud?.();
+      }
+    }
+  }
   if (under && !under.platform.hazard) lastSafe = { x: player.x, y: player.y };
   const floor = course.floor;
   if (floor && floor.kind !== 'ground' && now > respawnUntil &&

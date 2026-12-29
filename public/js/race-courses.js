@@ -382,9 +382,10 @@ function buildSpaceRace() {
     width: Math.round(top.x2 + 200),
     height: 1500,
     theme: 'space',
-    floor: { y: 1460, kind: 'void' },
+    // W264: Space Race_zoi.png has a continuous frosted glass floor across the whole course (no death void).
+    floor: { y: 1420, kind: 'ground' },
     rivalPace: 0.76,
-    source: 'Reconstructed from recording 6ruMDWrHNa0 and its loading-screen panorama (production street LHV1BCTKK142N8F is not archived).',
+    source: 'Reconstructed from recording 6ruMDWrHNa0 and Space Race_zoi.png (production street LHV1BCTKK142N8F is not archived).',
   });
 }
 
@@ -501,10 +502,10 @@ function buildCanyonRun() {
   b.deco('mountain_blue_1', valley + 500, 1290, { scale: 0.5, tint: 0xc9d8e6, back: true });
   b.deco('stalagmite_2', valley + 230, 1330, { scale: 0.7, back: true });
   b.deco('stalagmite_1', valley + 640, 1330, { scale: 0.6, back: true });
-  // The canyon wall: a ledge at its foot, climb the face, walk through the rock.
+  // The canyon wall: an open-air terraced cliff (Canyon Run_zoi.png, not a roofed stalactite cave).
   b.hop(110, -40, 260, 'mesa');
-  b.ladder(360, 200, 'rockFace', 'cave', { ceiling: 210 });
-  b.run(520, 'cave', { ceiling: 210 });
+  b.ladder(360, 200, 'rockFace', 'mesa');
+  b.run(520, 'mesa');
   b.checkpoint();
   b.run(220, 'mesa');
   b.decoHere('stalagmite_2', -110, 8, { scale: 0.9 });
@@ -514,14 +515,18 @@ function buildCanyonRun() {
   const flat = b.last;
   b.deco('heights_mound_2', flat.x1 + 200, flat.y1 + 10, { scale: 0.34 });
   b.finishAt(flat.x1 + 420);
+  // Recovery climbs from the continuous canyon floor back up to the mesas (no death pit).
+  b.walls.push({ id: `w${(nextId += 1)}`, x: valley - 120, yTop: Y - 90, yBot: 1460, style: 'rockFace' });
+  b.walls.push({ id: `w${(nextId += 1)}`, x: flat.x1 + 120, yTop: flat.y1, yBot: 1460, style: 'rockFace' });
   return b.build({
     id: 'canyon_run',
     width: Math.round(flat.x2 + 60),
-    height: 1650,
+    height: 1600,
     theme: 'canyon',
-    floor: { y: 1580, kind: 'pit' },
+    // W264: Canyon Run_zoi.png has a continuous walkable canyon floor (no death pit).
+    floor: { y: 1460, kind: 'ground' },
     rivalPace: 0.74,
-    source: 'Reconstructed from recording Ox_Tdn8tdd0 and its loading-screen panorama (production street LIF1H6AFJ9P19UJ is not archived).',
+    source: 'Reconstructed from recording Ox_Tdn8tdd0 and Canyon Run_zoi.png (production street LIF1H6AFJ9P19UJ is not archived).',
   });
 }
 
@@ -605,14 +610,17 @@ function buildTimeWarp() {
   b.finishAt(crest.x1 + 260);
   b.deco('rock_group_4', crest.x1 + 60, crest.y1 + 8, { scale: 0.34, tint: 0x5a5b45 });
   b.deco('rock_group_3', crest.x2 - 60, crest.y1 + 8, { scale: 0.36, tint: 0x5a5b45 });
+  // Recovery slime ladder from the continuous Arbito ground up to the final crest.
+  b.walls.push({ id: `w${(nextId += 1)}`, x: crest.x1 - 120, yTop: crest.y1 + 60, yBot: 1540, style: 'slimeLadder' });
   return b.build({
     id: 'time_warp',
     width: Math.round(crest.x2 + 300),
-    height: 1800,
+    height: 1700,
     theme: 'warp',
-    floor: { y: 1740, kind: 'void' },
+    // W264: Time Warp_zoi.png has continuous green Arbito hills across the entire floor (no death void).
+    floor: { y: 1540, kind: 'ground' },
     rivalPace: 0.74,
-    source: 'Reconstructed from recording feBQ5kjPzfk and its loading-screen panorama, with recovered Arbito decos (production street LHV1BDAMK142HAO is not archived).',
+    source: 'Reconstructed from recording feBQ5kjPzfk and Time Warp_zoi.png with recovered Arbito decos (production street LHV1BDAMK142HAO is not archived).',
   });
 }
 
@@ -647,12 +655,19 @@ function buildCrystalClimb() {
   const W = 2000;
   const FY = 3800;
   const b = new CourseBuilder({ gravity: 1 });
-  b.start(275, FY, 360, 'none');
-  b.hop(-60, 80, 260, 'glassDeco');
+  // W264: Crystal Climb_zoi.png is an asymmetric interconnected crystal maze with 3 moving cyan
+  // platforms, 1 red Favor bonus quoin on the upper-right shelf, and a flat frosted glass summit.
+  b.start(260, FY, 380, 'none');
+  b.hop(-60, 82, 270, 'glassDeco');
   zig(b, 3, 82, 280, 'glassDeco');
   b.checkpoint(60);
   b.stairs(260, 200, 'glassStairs');
-  b.run(100, 'glassDeco');
+  b.run(120, 'glassDeco');
+  // Bottom-center moving cyan platform bridging left & right crystal faces.
+  b.side(860, FY - 640, 1100, FY - 640, 'movingCyan', {
+    shared: true,
+    moving: { axis: 'y', amp: 90, speed: 0.9, phase: 0 },
+  });
   zig(b, 2, 84, 260, 'glassDeco');
   b.turn();
   b.ladder(320, 200, 'glassLadder', 'glassDeco');
@@ -661,19 +676,28 @@ function buildCrystalClimb() {
   b.hop(-20, 80, 140, 'cube', { depth: 320 });
   b.checkpoint(60);
   zig(b, 2, 84, 280, 'glassDeco');
-  // A landing above the ledge's end, so the stairs never share a foothold with it.
   b.turn();
-  b.hop(-50, 70, 100, 'glassDeco');
+  b.hop(-50, 70, 120, 'glassDeco');
   b.stairs(240, 180, 'glassStairs');
-  b.run(100, 'glassDeco');
+  b.run(110, 'glassDeco');
+  // Upper-left moving cyan platform.
+  b.side(310, FY - 2180, 510, FY - 2180, 'movingCyan', {
+    shared: true,
+    moving: { axis: 'x', amp: 120, speed: 0.85, phase: 1.4 },
+  });
   zig(b, 3, 84, 260, 'glassDeco');
   b.turn();
   b.ladder(340, 180, 'glassLadder', 'glassDeco');
   b.checkpoint(60);
   b.stairs(240, 200, 'glassStairs');
   b.run(100, 'glassDeco');
+  // Upper-center moving cyan platform leading into the white blocks.
+  b.side(890, FY - 2680, 1110, FY - 2680, 'movingCyan', {
+    shared: true,
+    moving: { axis: 'x', amp: 145, speed: 0.95, phase: 2.7 },
+  });
   zig(b, 2, 84, 260, 'glassDeco');
-  // Out of the crystals into the white sky and its floating blocks.
+  // Out of the crystals into the clean white sky and its floating white cubes.
   zig(b, 2, 82, 240, 'whiteBlock');
   b.turn();
   b.ladder(300, 160, 'glassLadder', 'whiteBlock');
@@ -681,8 +705,15 @@ function buildCrystalClimb() {
   b.checkpoint(60);
   zig(b, 2, 84, 240, 'whiteBlock');
   b.hop(60, 70, 200, 'whiteBlock');
-  b.summit(W / 2, 320, 84, 'cloudTop');
+  // Flat frosted glass summit slab (Crystal Climb_zoi.png, not a cloud).
+  b.summit(W / 2, 340, 84, 'glass');
   b.mirror(W);
+  // Asymmetric cross-bridges & upper-right glass shelf holding the red Favor bonus quoin.
+  b.side(690, FY - 1220, 1280, FY - 1220, 'glassDeco', { shared: true });
+  b.side(610, FY - 2420, 1340, FY - 2420, 'glassDeco', { shared: true });
+  const favorShelfY = FY - 2460;
+  b.side(1480, favorShelfY, 1780, favorShelfY, 'glassDeco', { shared: true });
+  b.quoin(1630, favorShelfY - 46, { type: 'favor', giantId: 'friendly', shared: true, at: 0 });
   const crystals = [
     ['cave_crystal_7', 300, 0, 1.7, 0x8f6bff], ['cave_crystal_4', 760, 360, 2.2, 0x6a8dff],
     ['cave_crystal_5', 420, 820, 2.4, 0xff9a5c], ['cave_crystal_7', 860, 1250, 2.0, 0xff7fd1],
@@ -691,9 +722,8 @@ function buildCrystalClimb() {
   ];
   for (const [name, x, up, scale, tint] of crystals) {
     b.deco(name, x, FY - up + 20, { scale, tint, alpha: 0.9, back: true });
-    b.deco(name, W - x, FY - up + 80, { scale, tint, alpha: 0.9, flip: true, back: true, mirrored: true });
+    b.deco(name, W - x, FY - up + 110, { scale: scale * 0.95, tint, alpha: 0.9, flip: true, back: true, mirrored: true });
   }
-  // Arrows painted on the crystals, pointing the way up.
   for (const [x, up, angle] of [[620, 420, -60], [260, 1150, -120], [700, 1900, -60], [300, 2500, -120]]) {
     b.prop('arrow', x, FY - up, { angle, color: 0xffffff, alpha: 0.35, size: 90, shared: true });
     b.prop('arrow', W - x, FY - up, { angle, flip: true, color: 0xffffff, alpha: 0.35, size: 90, shared: true });
@@ -705,7 +735,7 @@ function buildCrystalClimb() {
     theme: 'crystal',
     floor: { y: FY, kind: 'ground' },
     rivalPace: 0.76,
-    source: 'Reconstructed from recordings 8SaHD6H4-0w and E41OOKMklLU (its full street map) with recovered glass and crystal decos (production street LHV1BEMOK14268R is not archived).',
+    source: 'Reconstructed from recordings 8SaHD6H4-0w, E41OOKMklLU, and Crystal Climb_zoi.png with moving cyan platforms and frosted glass summit (production street LHV1BEMOK14268R is not archived).',
   });
 }
 
@@ -727,9 +757,11 @@ function buildCrystalClimb() {
 function buildAmazingRace() {
   const W = 2800;
   const C = W / 2;
-  const FY = 3100;
+  const FY = 3700;
   const b = new CourseBuilder({ gravity: 1 });
-  // The start ledge faces the cave's centre; climb out of the cave.
+  // W264: The Amazing Race_zoi.png continues ABOVE the mid-height central pillar up the outer
+  // cliff walls to the top-right cliff finish, with 5 iMG quoins on a left floating island and
+  // 3 mood quoins over the top gap.
   b.turn();
   b.start(900, FY, 420, 'none');
   b.ladder(340, 260, 'rockFace', 'rockLedge');
@@ -752,25 +784,79 @@ function buildAmazingRace() {
   zig(b, 3, 84, 260, 'floatRock');
   b.checkpoint(60);
   b.turn();
-  // Floating rocks toward the central pillar, the arrows pointing at it.
+  // Floating rocks toward the mid-height central pillar, the arrows pointing at it.
   b.hop(110, 40, 170, 'floatRock');
   b.prop('arrow', b.cursor.x + 70, b.cursor.y - 110, { angle: 0, color: 0xffffff, alpha: 0.85, size: 46 });
   b.hop(110, 50, 170, 'floatRock');
   b.prop('arrow', b.cursor.x + 70, b.cursor.y - 110, { angle: 0, color: 0xffffff, alpha: 0.85, size: 46 });
   b.hop(100, 20, 170, 'floatRock');
-  // The pillar: a foothold ledge on its face, climb it, finish on its top.
+  // The mid-height central pillar: climb its face to its mushroom cap.
   const footY = b.cursor.y - 30;
   b.plat(C - 130, footY, C + 130, footY, 'floatRock', { shared: true });
   b.node(C - 104, footY, 'jump');
   b.node(C, footY, 'walk');
-  const topY = footY - 520;
-  b.walls.push({ id: `w${(nextId += 1)}`, x: C, yTop: topY, yBot: footY, style: 'rockFace' });
-  b.node(C, topY, 'climb');
-  b.plat(C - 420, topY, C + 420, topY, 'summit', { shared: true });
-  b.finish = { x: C, y: topY };
-  // The pillar body: stacked Groddle Heights rock sections from below the clouds to the top.
-  for (let y = footY + 700; y - 590 >= topY - 40; y -= 560) b.deco('crosssection_heights_pillar_2', C, y, { scale: 0.95, shared: true, back: true });
+  const midTopY = footY - 460;
+  b.walls.push({ id: `w${(nextId += 1)}`, x: C, yTop: midTopY, yBot: footY, style: 'rockFace' });
+  b.node(C, midTopY, 'climb');
+  b.plat(C - 260, midTopY, C + 260, midTopY, 'summit', { shared: true });
+  // The pillar body: stacked Groddle Heights rock sections up to its mid-height cap.
+  for (let y = footY + 700; y - 590 >= midTopY - 40; y -= 560) b.deco('crosssection_heights_pillar_2', C, y, { scale: 0.95, shared: true, back: true });
+  // Mirror the lower half up to the mid-height central pillar, then both routes race up the
+  // restored upper half together to the top-right finish cliff!
   b.mirror(W);
+
+  // Upper half above the central pillar (The Amazing Race_zoi.png):
+  // Left bonus island with 5 purple iMG quoins (diamond cluster).
+  const bonusY = midTopY + 340;
+  b.side(480, bonusY, 720, bonusY, 'floatRock', { shared: true });
+  for (const [qx, qy] of [[600, bonusY - 120], [562, bonusY - 82], [638, bonusY - 82], [562, bonusY - 44], [638, bonusY - 44]]) {
+    b.quoin(qx, qy, { type: 'xp', shared: true, at: 0 });
+  }
+  // Upper floating rock ledges stepping up to the right outer cliff wall.
+  b.dir = 1;
+  b.advance(C + 200, midTopY);
+  b.last = b.platforms.find((p) => p.y1 === midTopY && p.shared);
+  const appendSharedNode = (x, y, mode = 'walk') => {
+    b.node(x, y, mode);
+    if (b.rivalRoute) b.rivalRoute.push({ x: Math.round(x), y: Math.round(y), mode });
+  };
+  // Walk to the right rim of the central pillar cap before hopping onto the upper floating slabs.
+  appendSharedNode(C + 240, midTopY, 'walk');
+  const upperStep = (x1, x2, y, style = 'floatRock') => {
+    b.plat(x1, y, x2, y, style, { shared: true });
+    appendSharedNode(x1 + 26, y, 'jump');
+    appendSharedNode(x2 - 20, y, 'walk');
+    return { x1, x2, y };
+  };
+  const u1 = upperStep(C + 310, C + 570, midTopY - 72);
+  const u2 = upperStep(C + 635, W - 40, u1.y - 72, 'rockLedge');
+  // Outer right cliff wall climb up to the upper-right terrace & finish cliff.
+  const rightWallX = W - 180;
+  const terraceY = u2.y - 340;
+  b.walls.push({ id: `w${(nextId += 1)}`, x: rightWallX, yTop: terraceY, yBot: u2.y, style: 'rockFace' });
+  appendSharedNode(rightWallX, u2.y, 'walk');
+  appendSharedNode(rightWallX, terraceY, 'climb');
+  b.plat(W - 440, terraceY, W - 40, terraceY, 'rockLedge', { shared: true });
+  appendSharedNode(W - 410, terraceY, 'walk');
+  // Stepping floating slab left of the terrace, then up onto the top-right finish cliff.
+  const u3Y = terraceY - 70;
+  b.plat(W - 600, u3Y, W - 420, u3Y, 'floatRock', { shared: true });
+  appendSharedNode(W - 446, u3Y, 'jump');
+  appendSharedNode(W - 460, u3Y, 'walk');
+  const finishY = u3Y - 70;
+  // Top-left scenic cliff overhang (reachable across the upper gap; 3 mood quoins arc between cliffs).
+  b.side(40, finishY, C + 120, finishY, 'summit', { shared: true });
+  b.side(480, terraceY - 40, 740, terraceY - 40, 'floatRock', { shared: true });
+  b.side(940, terraceY - 10, 1340, terraceY - 10, 'floatRock', { shared: true });
+  for (const [qx, qy] of [[C + 215, finishY - 95], [C + 320, finishY - 135], [C + 425, finishY - 95]]) {
+    b.quoin(qx, qy, { type: 'mood', shared: true, at: 0 });
+  }
+  // Top-right finish cliff with the finish posts (The Amazing Race_zoi.png).
+  b.plat(W - 490, finishY, W - 40, finishY, 'summit', { shared: true });
+  appendSharedNode(W - 460, finishY, 'jump');
+  const finishX = W - 280;
+  b.finish = { x: finishX, y: finishY };
+  appendSharedNode(finishX, finishY, 'walk');
   return b.build({
     id: 'amazing_race',
     width: W,
@@ -778,7 +864,7 @@ function buildAmazingRace() {
     theme: 'amazing',
     floor: { y: FY, kind: 'ground' },
     rivalPace: 0.76,
-    source: 'Reconstructed from recording EkI4G2qi-Z0 and its loading-screen panorama (production street LIF10A4HV3P17BU is not archived).',
+    source: 'Reconstructed from recording EkI4G2qi-Z0 and The Amazing Race_zoi.png with restored upper cliff finish and 8 bonus quoins (production street LIF10A4HV3P17BU is not archived).',
   });
 }
 

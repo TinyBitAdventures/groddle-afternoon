@@ -556,29 +556,35 @@ export const PARADISE_COURSES = Object.freeze({
     spawn: Object.freeze({ x: 260, y: 654 }),
     // The igloo's tunnel door (SLIP_N_SLIDE_IGLOO), where the snaps have it.
     exit: Object.freeze({ x: 3552, y: 680 }),
-    pickupCount: 18,
+    // W264: Slip 'N Slide_zoi.png has 21 quoins (20 sky-arc quoins across all 5 types + 1 Qurazy
+    // quoin inside the right ice-wave snow castle); the yellow stars along the hills are decorative.
+    pickupCount: 21,
+    progressNoun: 'quoins',
     ringCount: 0,
-    objective: 'Jump and slide through all 18 snowy stars',
+    objective: 'Jump and slide through all 21 snowy quoins',
     completion: 'You played the whole hill like a tune.',
     rewards: Object.freeze([
       reward('currants', 100),
       reward('xp', 120),
       reward('mood', 100),
       reward('xp', 120),
+      reward('currants', 100),
       reward('favor', 100, 'friendly'),
+      reward('xp', 120),
+      reward('xp', 120),
+      reward('xp', 120),
       reward('currants', 100),
-      reward('xp', 360),
       reward('energy', 100),
-      reward('currants', 100),
+      reward('mood', 100),
       reward('xp', 120),
       reward('energy', 100),
       reward('currants', 100),
-      reward('xp', 360),
       reward('xp', 120),
-      reward('energy', 100),
-      reward('currants', 100),
-      reward('xp', 360),
-      reward('xp', 3000),
+      reward('xp', 120),
+      reward('xp', 120),
+      reward('xp', 120),
+      reward('xp', 120),
+      reward('qurazy', 0),
     ]),
   }),
   // The nine reconstructed courses (Aerial Boost, Mountain Scaling, ...).
@@ -663,7 +669,22 @@ export function resetParadiseDay(state, now = Date.now()) {
 }
 
 /** Courses whose pickups are drawn as vector stars (game.js spawnParadisePickup), not quoin-sheet coins. */
-export const PARADISE_STAR_COURSES = Object.freeze(['radial_heights', 'slip_n_slide']);
+/** W264: Only Radial Heights uses star pickups; Slip 'N Slide's 21 pickups are quoins (stars are decor). */
+export const PARADISE_STAR_COURSES = Object.freeze(['radial_heights']);
+
+/** W264: 12 decorative yellow stars marking the snow jump arcs in Slip 'N Slide_zoi.png. */
+export const SLIP_N_SLIDE_DECOR_STARS = Object.freeze([
+  Object.freeze({ x: 785, y: 232 }),
+  Object.freeze({ x: 1105, y: 242 }),
+  Object.freeze({ x: 1345, y: 540 }),
+  Object.freeze({ x: 1550, y: 740 }),
+  Object.freeze({ x: 1730, y: 552 }),
+  Object.freeze({ x: 2085, y: 208 }),
+  Object.freeze({ x: 2465, y: 222 }),
+  Object.freeze({ x: 2765, y: 615 }),
+  Object.freeze({ x: 2930, y: 748 }),
+  Object.freeze({ x: 3110, y: 542 }),
+]);
 /** game.js spawnParadisePickup: quoins at SCALE (1.35) x 0.82, Cloud Rings x 0.9. */
 export function paradiseQuoinScale(courseId) {
   return 1.35 * (courseId === 'cloud_rings' ? 0.9 : 0.82);
