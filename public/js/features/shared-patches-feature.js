@@ -829,7 +829,7 @@ export const sharedPatchesFeature = {
     return null;
   },
 
-  /** game.js beginVerbAction: another player tending (or digging), or our own in-flight ask (#2055), refuses before the bar. */
+  /** game.js beginVerbAction: another player tending (or digging), or this player's in-flight ask (#2055), refuses before the bar. */
   verbRefusedNow(target, verbId, engine) {
     const key = sharedKey(target);
     const treeKey = sharedTreeKey(target);
