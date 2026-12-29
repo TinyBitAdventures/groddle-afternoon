@@ -1,7 +1,7 @@
 /**
  * B.T.C Room #3 (quests/btc_room_3.js + _reminisce): public/js/quest-rooms/tile-puzzle.js.
- * Source constants, the tile maze (solvable, not pre-solved, every press
- * reachable) and the geometry against the avatar's ~110 px jump.
+ * Source constants, the maze as players' pictures show it (one shaft of three tiles, two states each: as you arrive
+ * and solved), every press reachable, and the walk lines against Glitch's own 142 px jump (clientJump).
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,11 +9,15 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=57002e2f';
+import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=665d033f';
+import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=2f772aad';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=a8bbd053';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS/quests');
 const gsjs = (name) => (existsSync(join(GS, name)) ? readFileSync(join(GS, name), 'utf8') : null);
+const F = mod.TILE_PUZZLE_FACTS;
+const solved = () => Object.fromEntries(mod.TILES.map((t) => [t.id, 1]));
 
 describe('B.T.C Room #3 source facts', () => {
   it('keeps the 5-minute exit prompt, the exit flag and the room id', () => {
@@ -38,127 +42,193 @@ describe('B.T.C Room #3 source facts', () => {
     const all = JSON.stringify([mod.INTRO, mod.OUTRO]);
     for (const gone of ['Gasp!', 'cheese as compensation', 'We ran out', 'not cheese']) assert.ok(!all.includes(gone), gone);
   });
+
+  it('plays at Glitch\'s own jump', () => {
+    assert.equal(mod.room.clientJump, true);
+    assert.equal(F.JUMP_RISE, 142);
+  });
 });
 
 describe('B.T.C Room #3 maze', () => {
-  it('turns pieces a quarter clockwise and back after four presses', () => {
-    assert.deepEqual([...mod.openings('elbow', 0)].sort(), ['R', 'U']);
-    assert.deepEqual([...mod.openings('elbow', 1)].sort(), ['D', 'R']);
-    assert.deepEqual([...mod.openings('straight', 1)].sort(), ['D', 'U']);
-    assert.deepEqual([...mod.openings('tee', 3)].sort(), ['D', 'L', 'U']);
-    assert.deepEqual([...mod.openings('tee', 4)].sort(), [...mod.openings('tee', 0)].sort());
+  it('is one shaft of three tiles, each with the two layouts the pictures show', () => {
+    assert.deepEqual(mod.TILES.map((t) => t.r), [0, 1, 2]);
+    // Arriving: mackenzie's and cleops' first two; solved: cleops' last four and both Snaps.
+    assert.deepEqual(mod.TILES.map((t) => t.states[0]), ['dash3', 'cT', 'cT']);
+    assert.deepEqual(mod.TILES.map((t) => t.states[1]), ['cEq', 'eqParen', 'dash3']);
   });
 
-  it('starts closed, needs five presses, and the listed answer opens it press by press', () => {
-    const rots = mod.startRotations();
-    assert.equal(mod.mazeSolved(rots), false);
+  it('starts closed, needs three presses, and the listed answer opens it press by press', () => {
+    const s = mod.startStates();
+    assert.equal(mod.mazeSolved(s), false);
     assert.equal(mod.fewestPresses(), mod.SOLUTION.length);
-    const r = { ...rots };
+    assert.equal(mod.SOLUTION.length, 3);
+    const r = { ...s };
+    let reach = mod.reachable(r).size;
     for (const id of mod.SOLUTION) {
-      const t = mod.tileById(id);
-      assert.ok(mod.reachable(r).has(`G${t.c}_${t.r}`), `button for ${id} reachable when pressed`);
-      r[id] = (r[id] + 1) % 4;
+      // Every button stands on the lab's side of the shaft, which is always reachable.
+      assert.ok(mod.reachable(r).has('L'), `button for ${id} reachable when pressed`);
+      r[id] = (r[id] + 1) % 2;
+      const now = mod.reachable(r).size;
+      assert.ok(now > reach, `${id} opens the shaft further`);
+      reach = now;
     }
     assert.ok(mod.mazeSolved(r));
   });
 
-  it('never strands the player: every reachable node can get back to the start', () => {
-    // Try every single rotation of each tile from the start and from the answer.
-    const answer = { ...mod.startRotations() };
-    for (const id of mod.SOLUTION) answer[id] = (answer[id] + 1) % 4;
-    for (const base of [mod.startRotations(), answer]) {
-      for (const t of mod.TILES) {
-        for (let k = 0; k < 4; k++) {
-          const rots = { ...base, [t.id]: k };
-          for (const n of mod.reachable(rots)) {
-            if (n === 'E') continue;
-            assert.ok(mod.reachable(rots, n).has('G0_1'), `${n} returns with ${t.id}=${k}`);
+  it('of the four layouts on any tile, only the pictures\' solved three open a way out', () => {
+    const names = Object.keys(mod.PATTERNS);
+    const open = [];
+    for (const a of names) for (const b of names) for (const c of names) if (mod.mazeSolved([a, b, c])) open.push([a, b, c].join(','));
+    assert.deepEqual(open, ['cEq,eqParen,dash3']);
+  });
+
+  it('never strands the player: every node reached gets back to the start or out', () => {
+    for (let m = 0; m < 8; m++) {
+      const s = Object.fromEntries(mod.TILES.map((t, i) => [t.id, (m >> i) & 1]));
+      for (const n of mod.reachable(s)) {
+        const back = mod.reachable(s, n);
+        assert.ok(back.has('L') || back.has('E'), `${n} with ${JSON.stringify(s)}`);
+      }
+      // From the end ledge you can always walk back down into the shaft and out to the lab.
+      if (mod.mazeSolved(s)) assert.ok(mod.reachable(s, 'E').has('L'));
+    }
+  });
+
+  it('opens the way in and out with the bars: the foot\'s left wall and the top right\'s wall', () => {
+    const s = mod.startStates();
+    const bars = mod.syncBarriers(mod.makeBarriers(), s);
+    const solid = (id) => bars.find((b) => b.id === id).pc_perm === null;
+    assert.ok(solid('tp_t2_v0_5_6'), 'the bottom tile shuts the way in');
+    assert.ok(solid('tp_t0_v3_0_2'), 'the top tile shuts the way out');
+    const done = mod.syncBarriers(mod.makeBarriers(), solved());
+    assert.ok(!done.some((b) => b.id === 'tp_t2_v0_5_6' && b.pc_perm === null));
+    assert.ok(!done.some((b) => b.id === 'tp_t0_v3_0_2' && b.pc_perm === null));
+    // The frames never open; the gate opens when the voice at the box is done.
+    for (const id of ['tp_frame_left', 'tp_frame_right', 'tp_frame_right_out', 'tp_step']) assert.ok(done.find((b) => b.id === id).pc_perm === null, id);
+    assert.equal(mod.syncBarriers(mod.makeBarriers(), solved(), false).find((b) => b.id === 'tp_gate').pc_perm, null);
+    assert.equal(mod.syncBarriers(mod.makeBarriers(), solved(), true).find((b) => b.id === 'tp_gate').pc_perm, 0);
+  });
+});
+
+describe('B.T.C Room #3 geometry (reach)', () => {
+  it('rows of the shaft rise within one jump, with the head clear of the bar over that', () => {
+    for (let k = 1; k < mod.Y.length; k++) {
+      const rise = mod.Y[k] - mod.Y[k - 1];
+      assert.ok(rise <= F.JUMP_RISE - 20, `row ${k} rise ${rise}`);
+      // Two rows are never one jump.
+      assert.ok(2 * rise > F.JUMP_RISE);
+    }
+    // A gap is a cell wide, room for the body.
+    for (let c = 1; c < mod.X.length; c++) assert.ok(mod.X[c] - mod.X[c - 1] > 100);
+    // The slabs sit on their rows' lines.
+    assert.ok(Math.abs(mod.SLABS[0].y - mod.Y[3]) <= 4 && Math.abs(mod.SLABS[1].y - mod.Y[4]) <= 4);
+    // The way in is a hop from the left floor onto the shaft's floor, under the left frame's end.
+    assert.ok(mod.LEFT_FLOOR - mod.Y[6] <= F.JUMP_RISE / 2);
+    assert.ok(mod.Y[6] - mod.SHAFT.wayIn >= F.BODY_H + 30);
+    // The way out is level with the top row's floor.
+    assert.equal(mod.END_LEDGE.y, mod.Y[1]);
+  });
+
+  it('climbs back from the room by the door to the end ledge, one jump at a time', () => {
+    const steps = [mod.ROOM.floor, ...mod.ROOM.ledges, mod.END_LEDGE];
+    for (let i = 1; i < steps.length; i++) {
+      const lo = steps[i - 1];
+      const hi = steps[i];
+      assert.ok(lo.y - hi.y <= F.JUMP_RISE - 20, `${hi.id} rise ${lo.y - hi.y}`);
+      const gap = Math.max(hi.x1 - lo.x2, lo.x1 - hi.x2, 0);
+      assert.ok(gap <= 80, `${hi.id} gap ${gap}`);
+    }
+    // And the floor is no shortcut past the bottom ledge.
+    assert.ok(mod.ROOM.floor.y - mod.ROOM.ledges[1].y > F.JUMP_RISE);
+  });
+
+  it('puts the ladder from the floor to the upper ledge, the buttons on their walk lines', () => {
+    assert.ok(mod.LADDER.x > mod.LEDGES[0].x1 && mod.LADDER.x < mod.LEDGES[0].x2);
+    assert.equal(mod.LADDER.top, mod.LEDGES[0].y);
+    assert.equal(mod.LADDER.bottom, mod.LEFT_FLOOR);
+    const lines = [mod.LEFT_FLOOR, ...mod.LEDGES.map((l) => l.y)];
+    for (const t of mod.TILES) {
+      const b = mod.BUTTONS[t.id];
+      assert.ok(lines.includes(b.stand), t.id);
+      assert.ok(b.y < b.stand && b.stand - b.y < 90, `${t.id} button over its line`);
+      assert.ok(b.x < mod.SHAFT.left, `${t.id} on the lab side`);
+      assert.ok(Math.abs(b.x - mod.LADDER.x) > 60, `${t.id} clear of the ladder`);
+    }
+    // Upper button on the upper ledge, middle on the lower, bottom on the floor: as the screens.
+    assert.deepEqual(mod.TILES.map((t) => mod.BUTTONS[t.id].stand), [mod.LEDGES[0].y, mod.LEDGES[1].y, mod.LEFT_FLOOR]);
+  });
+
+  it('keeps quoins over walkable lines (or in a gap you jump through)', () => {
+    const plats = mod.allPlatforms(solved());
+    for (const q of mod.mazeQuoins()) {
+      const under = plats.filter((p) => q.x >= Math.min(p.x1, p.x2) && q.x <= Math.max(p.x1, p.x2) && p.y1 >= q.y && p.pc_perm !== 1);
+      assert.ok(under.some((p) => p.y1 - q.y <= 170), `quoin ${q.id}`);
+    }
+    assert.equal(mod.mazeQuoins().length, 12);
+  });
+
+  it('makes the bars solid both ways and the shaft\'s top a ceiling', () => {
+    for (const p of mod.barPlatforms(mod.startStates())) assert.equal(p.pc_perm, null);
+    assert.equal(mod.fixedPlatforms().find((p) => p.id === 'tp_ceiling').pc_perm, 1);
+    // Every bar line lies on one of the rows.
+    for (const p of mod.barPlatforms(solved())) assert.ok(mod.Y.includes(p.y1));
+  });
+
+  it('walks as the maze says, at the game\'s own stepper (reach graph, plain jump)', () => {
+    const sweep = (states, gate) => {
+      const street = {
+        tsid: 'ROOM', bounds: { l: 0, r: mod.W, t: 0, b: mod.H }, platforms: mod.allPlatforms(states), barriers: mod.syncBarriers(mod.makeBarriers(), states, gate),
+        walls: [{ id: 'ladder', x: mod.LADDER.x, y: mod.LADDER.top - 24, h: mod.LADDER.bottom - mod.LADDER.top + 24 }], signposts: [], doors: [],
+      };
+      const { world, graph: g, landingNode } = buildReachGraph(street, { buff: NORMAL_BUFF, scale: 1, wallLandings: true, maxFrames: 400 });
+      const r = runArc(world, { x: mod.SPAWN.x, y: mod.SPAWN.y - 2, vx: 0, vy: 0, onGround: false });
+      const start = landingNode(r.landed.x, r.landed.y);
+      const fwd = g.bfs([start]);
+      const back = g.bfs([start], 'rev');
+      const lines = new Set();
+      const traps = [];
+      for (let n = 0; n < g.x.length; n++) {
+        if (!fwd[n] || g.kind[n] !== 's') continue;
+        const line = world.graphLines[g.line[n]];
+        lines.add(line.id);
+        if (!back[n]) traps.push(`${line.id} ${Math.round(g.x[n])}`);
+      }
+      return { lines, traps };
+    };
+    // As you arrive: the lab, its ledges, and the nook at the shaft's foot; no further.
+    const start = sweep(mod.startStates(), false);
+    assert.deepEqual(start.traps, []);
+    assert.ok(![...start.lines].some((id) => id.startsWith('tp_slab') || id === 'tp_end' || id.startsWith('tp_room')), [...start.lines].join(' '));
+    // Solved and the voice done: every line, the end ledge and the room by the door, and back from all of it.
+    const done = sweep(solved(), true);
+    assert.deepEqual(done.traps, []);
+    for (const id of ['tp_slab_u', 'tp_slab_l', 'tp_end', 'tp_room_floor', 'tp_room_r1', 'tp_room_r2', 'tp_room_r3', 'tp_room_r4']) assert.ok(done.lines.has(id), id);
+    // Before the voice is done, the room by the door waits.
+    const shut = sweep(solved(), false);
+    assert.ok(shut.lines.has('tp_end') && !shut.lines.has('tp_room_floor'));
+  });
+
+  it('never drops you to the rock under the floors: past every end there is a wall or a line below', () => {
+    const states = solved();
+    const plats = mod.allPlatforms(states).filter((q) => q.pc_perm !== 1);
+    const walls = mod.syncBarriers(mod.makeBarriers(), states, true).filter((w) => w.pc_perm === null);
+    const bad = [];
+    for (const p of plats) {
+      for (const [ex, dir] of [[Math.min(p.x1, p.x2), -1], [Math.max(p.x1, p.x2), 1]]) {
+        for (let k = 1; k <= 30; k++) {
+          const x = ex + dir * k;
+          if (x < 0 || x > mod.W) break;
+          // A wall between the end and here, at the body's height, stops you first.
+          const reach = x + dir * 4;
+          if (walls.some((w) => Math.min(ex, reach) <= w.x && w.x <= Math.max(ex, reach) && w.y < p.y1 && w.y + w.h > p.y1 - F.BODY_H)) break;
+          if (!plats.some((q) => q !== p && q.y1 >= p.y1 && x >= Math.min(q.x1, q.x2) && x <= Math.max(q.x1, q.x2))) {
+            bad.push(`${p.id} ${dir < 0 ? 'left' : 'right'} end, at ${x}`);
+            break;
           }
         }
       }
     }
-  });
-
-  it('keeps the lower right tile shut on the reward room side', () => {
-    const rots = mod.startRotations();
-    for (let k = 0; k < 4; k++) {
-      const edges = mod.mazeEdges({ ...rots, t2_1: k });
-      assert.ok(!edges.some(([a, b]) => a === 'T2_1' && b === 'E'));
-    }
-  });
-});
-
-describe('B.T.C Room #3 geometry', () => {
-  const F = mod.TILE_PUZZLE_FACTS;
-
-  it('steps and row lines rise one ordinary jump at a time', () => {
-    assert.ok(F.STEP_RISE <= F.JUMP_RISE);
-    assert.equal(F.ROW_H, 3 * F.STEP_RISE);
-    for (const t of mod.TILES) {
-      const steps = mod.tilePlatforms(t, mod.openings(t.kind, 0)).concat(mod.tilePlatforms(t, new Set(['U', 'D'])));
-      const ys = [...new Set(steps.filter((p) => p.step).map((p) => p.y1))].sort((a, b) => b - a);
-      const bot = mod.rowBot(t.r);
-      assert.deepEqual(ys, [bot - F.STEP_RISE, bot - 2 * F.STEP_RISE]);
-    }
-    // The hole in an upper floor is a jumpable gap and sits over the top step.
-    const hole = mod.HOLE.dx2 - mod.HOLE.dx1;
-    assert.ok(hole <= F.JUMP_GAP, `hole ${hole}`);
-    const top = mod.STEPS[1];
-    assert.ok(top.dx1 >= mod.HOLE.dx1 && top.dx2 <= mod.HOLE.dx2, 'top step under the hole');
-  });
-
-  it('keeps the steps clear of the side walls and too low to vault them', () => {
-    // A jump from the top step clears the row line for under ~14 frames: <= 70 px sideways.
-    for (const s of mod.STEPS) {
-      assert.ok(F.TILE_W / 2 - Math.max(Math.abs(s.dx1), Math.abs(s.dx2)) >= 85, `step ${s.dx1}..${s.dx2}`);
-    }
-    // No row is reachable from the one below without the steps.
-    assert.ok(F.ROW_H > 2 * F.JUMP_RISE);
-  });
-
-  it('opens and closes walls with the piece and caps closed floors from below', () => {
-    const rots = mod.startRotations();
-    const bars = mod.syncBarriers(mod.makeBarriers(), rots);
-    const left00 = bars.find((b) => b.id === 'tp_t0_0_L');
-    const right00 = bars.find((b) => b.id === 'tp_t0_0_R');
-    assert.equal(left00.pc_perm, null);
-    assert.equal(right00.pc_perm, 0);
-    // The upper walls reach past the lab ceiling.
-    assert.ok(left00.y < F.TOP);
-    const ceil = mod.ceilings(rots);
-    // t0_0 starts {U,R}: its floor is solid both ways over t0_1.
-    assert.ok(ceil.some((c) => c.id === 'tp_t0_0_ceil' && c.y === F.LINE));
-    const after = mod.ceilings({ ...rots, t0_0: 1 });
-    assert.ok(!after.some((c) => c.id === 'tp_t0_0_ceil'));
-    // clampCeiling stops a rising head and leaves a standing avatar alone.
-    const p = { x: mod.tileRect(mod.tileById('t0_0')).cx, y: F.LINE + F.BODY_H - 6, vy: -5 };
-    assert.ok(mod.clampCeiling(p, F.LINE + F.BODY_H + 8, ceil));
-    assert.equal(p.y, F.LINE + F.BODY_H);
-    assert.equal(p.vy, 0);
-    const stand = { x: p.x, y: F.LINE, vy: 0 };
-    assert.equal(mod.clampCeiling(stand, F.LINE, ceil), false);
-  });
-
-  it('puts buttons and screens in the visible band and quoins over walkable lines', () => {
-    for (const t of mod.TILES) {
-      const s = mod.buttonSpot(t);
-      assert.ok(s.x > mod.greyX(t.c) && s.x < mod.greyX(t.c) + F.GREY_W, `${t.id} button on its column`);
-      // The button stands on a walking line: the floor or its column's ledge.
-      assert.equal(s.y, mod.rowBot(t.r));
-      assert.ok(Math.abs(s.x - mod.ladderX(t.c)) > 60, `${t.id} button clear of the ladder`);
-    }
-    const plats = mod.allPlatforms(mod.startRotations()).concat(mod.allPlatforms(mod.startRotations(), true));
-    for (const q of mod.mazeQuoins()) {
-      const under = plats.filter((p) => q.x >= p.x1 && q.x <= p.x2 && p.y1 >= q.y);
-      assert.ok(under.some((p) => p.y1 - q.y <= 60), `quoin ${q.id}`);
-    }
-    // The trapdoor is a platform until the speaker is done.
-    assert.ok(mod.fixedPlatforms(false).some((p) => p.id === 'tp_trap'));
-    assert.ok(!mod.fixedPlatforms(true).some((p) => p.id === 'tp_trap'));
-    // Reward room ledges are one rise apart.
-    const l1 = plats.find((p) => p.id === 'tp_room_l1');
-    const l2 = plats.find((p) => p.id === 'tp_room_l2');
-    assert.ok(F.FLOOR - l1.y1 <= F.JUMP_RISE && l1.y1 - l2.y1 <= F.JUMP_RISE && l2.x1 - l1.x2 <= F.JUMP_GAP);
+    assert.deepEqual(bad, []);
   });
 
   it('ships its button art', () => {

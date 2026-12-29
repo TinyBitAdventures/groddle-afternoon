@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FELT } from '../../public/js/quest-rooms/color-unblocking.js?v=4fd2c8ec';
+import { FELT } from '../../public/js/quest-rooms/color-unblocking.js?v=d68d3902';
 import { WRIZZARDS_NEEDED } from '../../public/js/quest-rooms/rube-yard.js?v=6e806a84';
 import { SEEKER_SHINY_HINT } from '../../public/js/item-transforms.js?v=70f9f909';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
@@ -45,40 +45,40 @@ export const WALKTHROUGHS = {
       { say: 'Take the EXIT door on the floor below', ok: () => says('js/quest-rooms/light-perspective.js', "ctx.progress('solved_puzzle');", 'EXIT door on the floor below') },
     ],
   },
-  // js/quest-rooms/color-unblocking.js (its layout, steps 1 to 5; the switch groups' felt labels, FELT).
+  // js/quest-rooms/color-unblocking.js (the W266/W268 room: clear connected felt blocks down to the door).
   puzzle_level_color_blockage: {
     steps: [
-      `Each wall switch turns every block of one colour on or off. One press of the right switches gets you to the door.`,
-      `Press the ${FELT.red.label} switch right before the ${FELT.red.label.toLowerCase()} tower to clear it.`,
-      `Climb the ${FELT.green.label.toLowerCase()} steps to the ledge and press the ${FELT.blue.label} switch for the ${FELT.blue.label.toLowerCase()} tower beyond. Leave the ${FELT.green.label.toLowerCase()} switch at the foot of the steps alone: it takes the steps away (press it again to bring them back).`,
-      `The second ${FELT.green.label} switch clears the ${FELT.green.label.toLowerCase()} tower.`,
-      `Over the pit, press ${FELT.purple.label} to open the way, but not ${FELT.orange.label}: that drops the bridge.`,
+      'You start in the white pocket at the top left, over a wall of coloured felt blocks.',
+      `Click a ${FELT.red.label.toLowerCase()}, ${FELT.green.label.toLowerCase()} or ${FELT.blue.label.toLowerCase()} block to clear it, with every block of its colour touching it. The charcoal ledges never clear.`,
+      'Carve a way down to the purple door at the bottom right. A drawing behind the blocks shows more as they go.',
+      'Stuck? The Reset Blocks switch in the starting pocket puts every block back.',
       'Talk to the crab by the door, and go through.',
     ],
     facts: [
-      { say: 'Each wall switch turns every block of one colour on or off', ok: () => says('js/quest-rooms/color-unblocking.js', 'wall switches (items/') },
-      { say: 'One press of the right switches gets you to the door', ok: () => says('js/quest-rooms/color-unblocking.js', 'Layout (one switch press per colour reaches the door)') },
-      { say: `Press the ${FELT.red.label} switch`, ok: () => FELT.red.label === 'Red' && says('js/quest-rooms/color-unblocking.js', 'A red tower blocks the floor; its switch is right before it.') },
-      { say: `press the ${FELT.blue.label} switch`, ok: () => FELT.blue.label === 'Blue' && says('js/quest-rooms/color-unblocking.js', 'Green steps climb to a ledge with the blue switch') },
-      { say: 'it takes the steps away (press it again to bring them back)', ok: () => says('js/quest-rooms/color-unblocking.js', 'takes them away (press it again to bring them back).') },
-      { say: `The second ${FELT.green.label} switch`, ok: () => FELT.green.label === 'Yellow' && says('js/quest-rooms/color-unblocking.js', 'A green tower: the second green switch clears it') },
-      { say: `press ${FELT.purple.label} to open the way, but not ${FELT.orange.label}: that drops the bridge`, ok: () => FELT.purple.label === 'Charcoal' && says('js/quest-rooms/color-unblocking.js', 'opens the way; orange drops the bridge.') },
-      { say: 'Talk to the crab by the door', ok: () => says('js/quest-rooms/color-unblocking.js', '5. The crab, and the door.') },
+      { say: 'You start in the white pocket at the top left', ok: () => says('js/quest-rooms/color-unblocking.js', 'You start in the top-left white pocket') },
+      { say: 'to clear it, with every block of its colour touching it', ok: () => FELT.red.label === 'Red' && FELT.green.label === 'Yellow' && FELT.blue.label === 'Blue' && says('js/quest-rooms/color-unblocking.js', 'Orthogonally connected cells of the same clearable color (R, Y, or B).') },
+      { say: 'The charcoal ledges never clear', ok: () => says('js/quest-rooms/color-unblocking.js', 'solid indestructible Charcoal ledges') },
+      { say: 'the purple door at the bottom right', ok: () => says('js/quest-rooms/color-unblocking.js', 'bottom-right purple door') },
+      { say: 'A drawing behind the blocks shows more as they go', ok: () => says('js/quest-rooms/color-unblocking.js', 'progressively revealed as you clear connected colored clusters') },
+      { say: 'The Reset Blocks switch in the starting pocket puts every block back', ok: () => says('js/quest-rooms/color-unblocking.js', "label: 'Reset Blocks'", 'Reset switch at the top-left spawn pocket') },
+      { say: 'Talk to the crab by the door', ok: () => says('js/quest-rooms/color-unblocking.js', "label: 'Talk to'", 'Crab (npc_crab)') },
     ],
   },
   // js/quest-rooms/tile-puzzle.js (B.T.C Room #3: six pipe tiles and their buttons).
   btc_room_3: {
     steps: [
-      'The room is a maze of six tiles, three across and two high, each a piece of pipe you can pass along.',
-      'Under each wall screen is a red button: press it to turn the tile beside it to its next shape.',
-      'Every column has a ladder, so you can always reach a button. Turn the tiles until a path runs through.',
-      'At the end the floor drops into a room of quoins. Pick them up and take the EXIT door.',
+      'The maze is one tall shaft, three tiles high, each tile a grid of glowing bars you climb through.',
+      'Under each wall screen is a red button: press it to swap the tile beside it between its two layouts. The screen shows the tile in small.',
+      'A ladder runs up past the ledges, so every button is in reach. Press all three, then climb the shaft cell by cell to the end box.',
+      'Under the end ledge is a room of quoins. Pick them up and take the EXIT door.',
     ],
     facts: [
-      { say: 'a maze of six tiles, three across and two high', ok: () => says('js/quest-rooms/tile-puzzle.js', 'Reconstruction: six tiles (three columns, two rows)') },
-      { say: 'press it to turn the tile beside it to its next shape', ok: () => says('js/quest-rooms/tile-puzzle.js', 'tile to its next layout.') },
-      { say: 'Every column has a ladder', ok: () => says('js/quest-rooms/tile-puzzle.js', 'Every service column has a ladder') },
-      { say: 'the floor drops into a room of quoins', ok: () => says('js/quest-rooms/tile-puzzle.js', 'end box the floor drops into a lower room of quoins with the EXIT door.') },
+      { say: 'one tall shaft, three tiles high', ok: () => says('js/quest-rooms/tile-puzzle.js', 'one gold-framed teal shaft three tiles high') },
+      { say: 'press it to swap the tile beside it between its two layouts', ok: () => says('js/quest-rooms/tile-puzzle.js', 'each button swaps its tile between those two layouts') },
+      { say: 'The screen shows the tile in small', ok: () => says('js/quest-rooms/tile-puzzle.js', 'the screen beside it shows the tile in small') },
+      { say: 'A ladder runs up past the ledges', ok: () => says('js/quest-rooms/tile-puzzle.js', 'a ladder up two hazard-trimmed ledges') },
+      { say: 'Press all three', ok: () => says('js/quest-rooms/tile-puzzle.js', 'each press opens the shaft one tile further up') },
+      { say: 'Under the end ledge is a room of quoins', ok: () => says('js/quest-rooms/tile-puzzle.js', 'Under that ledge is the room with the EXIT door', 'the quoins are down there') },
     ],
   },
   // js/quest-rooms/rube-yard.js (WRIZZARDS_NEEDED, the hiding places).
