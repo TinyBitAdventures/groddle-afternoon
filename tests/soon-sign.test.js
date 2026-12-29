@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUARTERS, WAITING_QUARTERS, groundYAt, soonSignAt } from '../public/js/quarter.js?v=175c47e3';
+import { QUARTERS, WAITING_QUARTERS, groundYAt, soonSignAt } from '../public/js/quarter.js?v=2afdae97';
 import { signpostSpan } from '../public/js/street-furniture.js?v=dd98b77c';
 
 const pub = join(import.meta.dirname, '..', 'public');

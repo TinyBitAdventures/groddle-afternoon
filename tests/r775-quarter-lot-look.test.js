@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUARTER_TEXT, QUARTER_TSID } from '../public/js/quarter.js?v=175c47e3';
-import { lotArt, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=2ee8ef5e';
+import { QUARTER_TEXT, QUARTER_TSID } from '../public/js/quarter.js?v=2afdae97';
+import { lotArt, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=a12a9b8a';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

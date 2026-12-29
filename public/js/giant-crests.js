@@ -13,7 +13,7 @@
  * Rules only: no Pixi, no DOM.
  */
 
-import { upgradeRow } from './furniture-upgrades.js?v=3ad5b85d';
+import { upgradeRow } from './furniture-upgrades.js?v=4eea60ad';
 
 const WALL_DECO = 'furniture_walldeco';
 const CREST_KEY = /^lab_crest_([a-z]+)$/;

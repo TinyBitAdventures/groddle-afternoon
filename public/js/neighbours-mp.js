@@ -27,17 +27,17 @@
 import { normalizeButlerRounds } from './butler-rounds.js?v=cf36217e';
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=49cc118d';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=7640df72';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=c145facc';
-import { normalizeVisitIcons } from './giant-icons.js?v=224580cb';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=0d6cad65';
+import { normalizeVisitIcons } from './giant-icons.js?v=1fa28cf3';
 import { GIFT_WRAPPED } from './gifts.js?v=7d63abfd';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=951b421c';
-import { housePlace, isHousePlace } from './home-floors.js?v=ad17a01e';
-import { placeName, readPlaceName, readRoomVisit, readRoomYard, roomStreet, roomVisitScene } from './home-rooms.js?v=f1178dbc';
-import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, placeOf } from './home-kinds.js?v=42b72604';
-import { blockOf, lotHouseOf } from './quarter.js?v=175c47e3';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=93688620';
+import { housePlace, isHousePlace } from './home-floors.js?v=1acc31e6';
+import { placeName, readPlaceName, readRoomVisit, readRoomYard, roomStreet, roomVisitScene } from './home-rooms.js?v=6bb87bd6';
+import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, placeOf } from './home-kinds.js?v=c82a73fb';
+import { blockOf, lotHouseOf } from './quarter.js?v=2afdae97';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
 import { cleanCopyTag } from './tools.js?v=7a614886';
-import { cleanHome, homeKind, homeNoun, keyPlace } from './home-keys.js?v=c48c06c7';
+import { cleanHome, homeKind, homeNoun, keyPlace } from './home-keys.js?v=1329ee8b';
 
 export { keyPlace };
 

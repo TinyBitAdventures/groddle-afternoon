@@ -31,10 +31,10 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const style = await import('../public/js/apartment-style.js?v=02f379f2');
 const { APT_STYLE, APT_LOOK, APT_PIECE_DIR, APT_DOOR, aptPieceCrops, aptStrips, aptY, apartmentRoom, aptSwatchUrl, isAptTexture } = style;
-const { APARTMENT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=64e257dd');
-const { createHomeDecorState, listTextures, normalizeHomeDecorState, setHomeTexture, textureConfig } = await import('../public/js/home-decor.js?v=e87c5ac7');
+const { APARTMENT, apartmentDecorSeed } = await import('../public/js/apartment.js?v=b7746643');
+const { createHomeDecorState, listTextures, normalizeHomeDecorState, setHomeTexture, textureConfig } = await import('../public/js/home-decor.js?v=a5b5c8b0');
 const { surfaceAt, wallTargetAt } = await import('../public/js/home-wallpaper.js?v=2b6ae97e');
-const { homesFeature, visitorHomeScene, decorTabsFor } = await import('../public/js/features/homes-feature.js?v=f0f9d846');
+const { homesFeature, visitorHomeScene, decorTabsFor } = await import('../public/js/features/homes-feature.js?v=6b741672');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';

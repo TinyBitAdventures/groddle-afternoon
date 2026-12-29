@@ -55,7 +55,7 @@ import {
   startDelayMessage,
   tickRace,
 } from '../public/js/races.js?v=ab22a079';
-import { RACE_COURSE_IDS, platformUnder, raceCourse } from '../public/js/race-courses.js?v=15e9197a';
+import { RACE_COURSE_IDS, platformUnder, raceCourse } from '../public/js/race-courses.js?v=3c0c3b85';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 

@@ -32,9 +32,9 @@ after(() => {
   else globalThis.document = docBefore;
 });
 
-const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=64e257dd');
-const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=4c152b3c');
-const { TREEHOUSE, TREEHOUSE_GROUND_YARD, TREEHOUSE_TSID, treehouseFloorLines } = await import('../public/js/treehouse.js?v=64dcf42a');
+const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=b7746643');
+const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=82184e89');
+const { TREEHOUSE, TREEHOUSE_GROUND_YARD, TREEHOUSE_TSID, treehouseFloorLines } = await import('../public/js/treehouse.js?v=bbb49ca0');
 const { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } = await import('../public/js/walk-surface.js?v=76abded5');
 const {
   YARD_EDGE,
@@ -44,12 +44,12 @@ const {
   resolveAnimalBounds,
   yardWanderAt,
   yardWindow,
-} = await import('../public/js/yard-wander.js?v=bc70f8a1');
-const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=f0f9d846');
-const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=216678ca');
+} = await import('../public/js/yard-wander.js?v=3c54cd46');
+const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=6b741672');
+const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=96a536f5');
 const { setLazySheets } = await import('../public/js/sprite-sheets.js?v=c04c67dd');
-const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=9c934d4a');
-const { normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=0444ab52');
+const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=2f4b7383');
+const { normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=0c84fd55');
 
 const read = (rel) => readFileSync(join(GAME_DIR, rel), 'utf8');
 const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !HAS_PHP ? 'no php' : false;

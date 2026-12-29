@@ -35,9 +35,9 @@
  * interface), and the rules for them are in css/classic.css's "Classic skills" block.
  */
 import { uiState, onUiModeChange } from './ui-mode.js?v=c741b233';
-import { brainCapacityLine, focusSkillInPanel, openOnlySkillInPanel, skillPanelUiState } from '../skills-panel.js?v=6cd5f704';
-import { formatStudyTime } from '../skills.js?v=00c267a4';
-import { SKILL_CATEGORIES, SKILL_CATEGORY_ORDER } from '../skill-tree.js?v=9470b2c0';
+import { brainCapacityLine, focusSkillInPanel, openOnlySkillInPanel, skillPanelUiState } from '../skills-panel.js?v=89b41cdf';
+import { formatStudyTime } from '../skills.js?v=92324ee8';
+import { SKILL_CATEGORIES, SKILL_CATEGORY_ORDER } from '../skill-tree.js?v=8f7ab589';
 import { skillArtFor } from '../familiar.js?v=3e8b85a8';
 import { CARD_ART_LAYERS } from '../imagination-data.js?v=97e742bd';
 import { WINDOW_SELECTOR } from '../window-stack.js?v=27f4d8ca';

@@ -12,8 +12,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { analyzeSnapSubjects } from '../public/js/snap-subjects.js?v=a6f7dcdf';
-import { HERDKEEPING } from '../public/js/animal-husbandry.js?v=cb269c97';
+import { analyzeSnapSubjects } from '../public/js/snap-subjects.js?v=4cfc3d46';
+import { HERDKEEPING } from '../public/js/animal-husbandry.js?v=8f1a9b6a';
 
 const quests = JSON.parse(readFileSync(new URL('../public/assets/content/quests.json', import.meta.url), 'utf8'));
 const CAM = { x: 0, y: 0, w: 1000, h: 600 };

@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { KINDNESS_AMOUNT, PLAYER_VERBS, RANDOM_KINDNESS, VERB_TEXT, kindnessStat, doerSide } from '../public/js/player-verbs-mp.js?v=679277c4';
 import { OVERLAY_USES } from '../public/js/overlays.js?v=e70fb683';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=7a614886';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=434754b0';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=2c68b7db';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

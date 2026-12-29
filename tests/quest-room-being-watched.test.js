@@ -39,7 +39,7 @@ import {
   napPlatforms,
   room,
   watching,
-} from '../public/js/quest-rooms/being-watched.js?v=7d75c6a5';
+} from '../public/js/quest-rooms/being-watched.js?v=c79e8ede';
 import { CLIFF_PIECES, PIECE_SIZE } from '../public/js/quest-rooms/being-watched-art.js?v=94421bbb';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 

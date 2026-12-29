@@ -14,9 +14,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FINDER_TEXT, finderHomeItems } from '../public/js/item-finder.js?v=0a60a3cc';
-import { finderData, finderPointAt, homeRoomKey } from '../public/js/features/item-finder-feature.js?v=bf041f15';
-import { FINDER_HOME_KEY, loadFinderHomeOpen, saveFinderHomeOpen } from '../public/js/ui/finder-window.js?v=fe05c1dd';
+import { FINDER_TEXT, finderHomeItems } from '../public/js/item-finder.js?v=87471188';
+import { finderData, finderPointAt, homeRoomKey } from '../public/js/features/item-finder-feature.js?v=f0fcb07a';
+import { FINDER_HOME_KEY, loadFinderHomeOpen, saveFinderHomeOpen } from '../public/js/ui/finder-window.js?v=6a0a0804';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const src = (p) => readFileSync(join(pub, p), 'utf8');

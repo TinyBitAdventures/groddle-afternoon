@@ -19,9 +19,9 @@ import {
   heldItemClasses,
   newClassesIn,
   normalizeDiscoveryState,
-} from '../public/js/item-discovery.js?v=7ffe6596';
-import { HOME_KINDS, ROOM_KINDS } from '../public/js/home-kinds.js?v=42b72604';
-import { itemDiscoveryFeature, resetItemDiscoveryForTests, scanForDiscoveries } from '../public/js/features/item-discovery-feature.js?v=35075aaf';
+} from '../public/js/item-discovery.js?v=6d8f78c4';
+import { HOME_KINDS, ROOM_KINDS } from '../public/js/home-kinds.js?v=c82a73fb';
+import { itemDiscoveryFeature, resetItemDiscoveryForTests, scanForDiscoveries } from '../public/js/features/item-discovery-feature.js?v=4c032b64';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(`${root}${p}`, 'utf8');

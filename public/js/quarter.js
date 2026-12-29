@@ -68,8 +68,8 @@
  * - Solo: your own lot and the For Sale houses, no made-up neighbours.
  */
 
-import { cleanRoomNo } from './home-rooms.js?v=f1178dbc';
-import { homeKindRow, isRoomOf } from './home-kinds.js?v=42b72604';
+import { cleanRoomNo } from './home-rooms.js?v=6bb87bd6';
+import { homeKindRow, isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';

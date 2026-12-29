@@ -8,7 +8,7 @@
  *
  * Pure: no DOM, no engine.
  */
-import { ROOM_KINDS } from './home-kinds.js?v=42b72604';
+import { ROOM_KINDS } from './home-kinds.js?v=c82a73fb';
 import { sanitizeObjectName } from './object-names.js?v=7bf96d88';
 
 /** Letters in a name, as a Tower's (js/home-tower.js TOWER_NAME_MAX). */

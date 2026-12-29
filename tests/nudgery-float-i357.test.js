@@ -21,7 +21,7 @@ import {
   canFloatDrop,
   countFloatedStacks,
   isOwnedHomeFloatStreet,
-} from '../public/js/nudgery.js?v=798062b6';
+} from '../public/js/nudgery.js?v=a3bb1e8a';
 import { floatsWhereDropped } from '../public/js/item-floats-data.js?v=9e0726de';
 import {
   createDroppedItemState,
@@ -33,10 +33,10 @@ import {
   setDownStack,
 } from '../public/js/world-items.js?v=a9c6024b';
 import { restingStackYAt } from '../public/js/walk-surface.js?v=76abded5';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=f0f9d846';
-import { DROP_TEXT, dropRefusalText, likeSharedStack, normalizeGroundStack } from '../public/js/drops-mp.js?v=951b421c';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=6b741672';
+import { DROP_TEXT, dropRefusalText, likeSharedStack, normalizeGroundStack } from '../public/js/drops-mp.js?v=93688620';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=i357';
-import { ownerStacksFor } from '../public/js/neighbours-mp.js?v=839b0744';
+import { ownerStacksFor } from '../public/js/neighbours-mp.js?v=f9813690';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

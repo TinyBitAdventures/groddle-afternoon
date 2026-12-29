@@ -13,7 +13,7 @@
  *
  * Multiplayer only. QA: canvas data badgeNews (the last line).
  */
-import { getAchievementCatalog } from '../content-catalogs.js?v=17d2782c';
+import { getAchievementCatalog } from '../content-catalogs.js?v=4d5b962f';
 
 export const BADGE_NEWS_FEATURE_ID = 'badge-news-mp';
 /** Badges earned this close together are one line. */

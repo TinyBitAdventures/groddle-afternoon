@@ -14,9 +14,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FINDER_LOOK_SKILL, FINDER_TEXT, finderCanLook, finderGoLabel, finderItems, finderPlaces, finderRank, finderSlotNow, finderSub, finderWhere, finderZones } from '../public/js/item-finder.js?v=0a60a3cc';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=eeb4ac14';
-import { SLASH_TEXT } from '../public/js/slash-commands.js?v=3e0f62dc';
+import { FINDER_LOOK_SKILL, FINDER_TEXT, finderCanLook, finderGoLabel, finderItems, finderPlaces, finderRank, finderSlotNow, finderSub, finderWhere, finderZones } from '../public/js/item-finder.js?v=87471188';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=569a6e7e';
+import { SLASH_TEXT } from '../public/js/slash-commands.js?v=bc3d3785';
 import { EYEBALLERY_SKILL } from '../public/js/features/camera-mode-feature.js?v=26cd3019';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');

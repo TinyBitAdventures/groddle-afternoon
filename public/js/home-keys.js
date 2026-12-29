@@ -9,11 +9,11 @@
  * Quarter lot, else it is "Your house". Where a friend hides their name at a home, its key comes with `hidden` and no
  * address. Pure: no DOM, no engine.
  */
-import { lotName } from './quarter.js?v=175c47e3';
-import { treehouseLotName } from './treehouse.js?v=64dcf42a';
-import { placeName, readPlaceName } from './home-rooms.js?v=f1178dbc';
-import { HOME_KINDS, HOME_KIND_NAMES, homeKindRow } from './home-kinds.js?v=42b72604';
-import { homeNameOf } from './home-names.js?v=fd71df8e';
+import { lotName } from './quarter.js?v=2afdae97';
+import { treehouseLotName } from './treehouse.js?v=bbb49ca0';
+import { placeName, readPlaceName } from './home-rooms.js?v=6bb87bd6';
+import { HOME_KINDS, HOME_KIND_NAMES, homeKindRow } from './home-kinds.js?v=c82a73fb';
+import { homeNameOf } from './home-names.js?v=71835cad';
 
 /** What a home of each kind is called, as a label: 'House', 'Apartment', 'Treehouse', 'Model home'. */
 const KIND = Object.freeze(Object.fromEntries(HOME_KIND_NAMES.map((k) => [k, HOME_KINDS[k].noun[0].toUpperCase() + HOME_KINDS[k].noun.slice(1)])));

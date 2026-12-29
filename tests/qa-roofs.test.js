@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { QA_ROOFS, expandQaRoofs } from '../public/js/qa-roofs.js?v=88ff3300';
-import { blockOf, lotHouseOf } from '../public/js/quarter.js?v=175c47e3';
+import { blockOf, lotHouseOf } from '../public/js/quarter.js?v=2afdae97';
 import { towerRoofLines } from '../public/js/home-tower.js?v=05a12416';
 import { towerNeedsHatch } from '../public/js/roof-hatch.js?v=ccee86c9';
 import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=7c8e1d0e';

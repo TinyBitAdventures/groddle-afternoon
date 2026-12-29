@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { APARTMENT } from '../public/js/apartment.js?v=64e257dd';
+import { APARTMENT } from '../public/js/apartment.js?v=b7746643';
 import { aptPieceUrl } from '../public/js/apartment-style.js?v=02f379f2';
 
 const pub = join(import.meta.dirname, '..', 'public');

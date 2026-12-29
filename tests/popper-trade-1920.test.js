@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { canBeTraded, tradeRefusal } from '../public/js/tradeable.js?v=2e257171';
-import { shopRefuses } from '../public/js/group-hall-social.js?v=938c2837';
+import { shopRefuses } from '../public/js/group-hall-social.js?v=74b105fb';
 import { BUBBLY, KEEPSAKE, POPPERS } from '../public/js/new-ur-party.js?v=7a936cb6';
 import { HAS_PHP, PHP } from './php.js';
 

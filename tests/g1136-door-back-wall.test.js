@@ -9,7 +9,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { DOOR_CLASS, addFloor, createFloorsState } from '../public/js/home-floors.js?v=ad17a01e';
+import { DOOR_CLASS, addFloor, createFloorsState } from '../public/js/home-floors.js?v=1acc31e6';
 import {
   DOOR_FOOT_Y,
   INTERIOR,
@@ -21,7 +21,7 @@ import {
   placeFurniture,
   renderOrder,
   restY,
-} from '../public/js/home-decor.js?v=e87c5ac7';
+} from '../public/js/home-decor.js?v=a5b5c8b0';
 
 function houseWithDoor(x = 600) {
   const ground = createHomeDecorState({ starterKit: true });

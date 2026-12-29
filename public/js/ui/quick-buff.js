@@ -12,7 +12,7 @@
  * - Food eaten from the pack leaves its bag open: it is eaten for energy, one after another, and the buff
  *   comes along. From the Buffs window it is the buff that was asked for, so that closes for food too.
  */
-import { PACK_BUFF_ITEMS } from '../buffs.js?v=477974af';
+import { PACK_BUFF_ITEMS } from '../buffs.js?v=ec0a9e1f';
 
 /** The longest buff that puts the window away (2 minutes). */
 export const SHORT_BUFF_MS = 120_000;

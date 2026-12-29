@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 
-import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=15e9197a';
+import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=3c0c3b85';
 import { RACES } from '../public/js/races.js?v=ab22a079';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -10,9 +10,9 @@ import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { MAKING_BONUS_IMAGINATION } from '../public/js/imagination-effects.js?v=97efb054';
 import { CLOTHING_TYPES, NO_CLOTHES, clothingKey, takeOffClothes } from '../public/js/clothing-sets.js?v=47ab1724';
 import { resolveLook } from '../public/js/avatar-looks.js?v=5375d90f';
-import { LOOK_INSIDE_TEXT, lookInsideHome, lookInsideHref, seedShowroomSandbox, showroomParams } from '../public/js/housing-showroom.js?v=79c0743f';
-import { housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=d15f0dec';
-import { isApartmentStreet } from '../public/js/quarter.js?v=175c47e3';
+import { LOOK_INSIDE_TEXT, lookInsideHome, lookInsideHref, seedShowroomSandbox, showroomParams } from '../public/js/housing-showroom.js?v=4c3c8dfc';
+import { housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=45936a61';
+import { isApartmentStreet } from '../public/js/quarter.js?v=2afdae97';
 
 const read = (p) => readFileSync(fileURLToPath(new URL(`../${p}`, import.meta.url)), 'utf8');
 before(async () => {

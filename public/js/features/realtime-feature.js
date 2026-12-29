@@ -59,7 +59,7 @@
  */
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=9395be7e';
-import { createMinnAccount } from '../minn-account.js?v=913b5387';
+import { createMinnAccount } from '../minn-account.js?v=ae6da735';
 import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=21fa64c3';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=7fe9e3ff';
 import { redrawFrame } from '../avatar-pack.js?v=7216119d';
@@ -68,15 +68,15 @@ import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBoo
 import { savedThrough, saveStore } from '../save-store.js?v=c5aa5326';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=4c152b3c';
-import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=f1178dbc';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=82184e89';
+import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=6bb87bd6';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=938c2837';
+import { hallRoomJob } from '../group-hall-social.js?v=74b105fb';
 import { appendLinkedText } from '../chat-links.js?v=597e5e13';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
 import { playOverlay } from '../overlays.js?v=e70fb683';
-import { sharedStreet } from '../shared-street.js?v=6b2c4ba4';
+import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=965e337a';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';

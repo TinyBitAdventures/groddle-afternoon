@@ -27,6 +27,8 @@ export const HOME_KINDS = Object.freeze({
   apartment: row({ rooms: true, firstRoom: 0, slot: 'apartment', scene: 'RH_HOME_APT', realtime: 'APT_', visit: '_APT', saved: 'apartment', savedRooms: 'apartmentRooms', yards: { balcony: 'p', bog_cellar: 'c' }, things: 'p', boxes: 100000000, sellBack: [4, 5], noun: 'apartment' }),
   treehouse: row({ rooms: true, firstRoom: 0, slot: 'treehouse', scene: 'RH_HOME_TREE', realtime: 'TREE_', visit: '_TREE', saved: 'treehouse', savedRooms: 'treehouseRooms', yards: { tree: 't' }, things: 't', boxes: 200000000, sellBack: [4, 5], noun: 'treehouse' }),
   model: row({ rooms: true, firstRoom: 1, slot: 'lot', scene: 'RH_HOME_MODEL', realtime: 'MODEL_', visit: '_MODEL', saved: '', savedRooms: 'modelRooms', yards: { model: 'm' }, things: 'm', boxes: 300000000, sellBack: [1, 2], noun: 'estate' }),
+  // #2071: extra Quarter lots past the starter house (room 0 stays on `house`, rooms 1..99 get independent rooms).
+  lot: row({ rooms: true, firstRoom: 1, slot: 'lot', scene: 'RH_HOME_LOT', realtime: 'LOT_', visit: '_LOT', saved: '', savedRooms: 'lotRooms', yards: { lot: 'l' }, things: 'l', boxes: 400000000, sellBack: [4, 5], noun: 'Quarter lot' }),
 });
 
 /** The highest room number (js/home-rooms.js HOME_ROOM_MAX), and how far one room's cabinets are from the next's. */

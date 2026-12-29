@@ -11,7 +11,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ee744f52';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=8fbd87e6';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { LONG_PRESS_MS } from '../public/js/ui/context-menu.js?v=30d7dc85';
 

@@ -12,13 +12,13 @@
  * - Every model home is told apart by its number: nothing here keeps "the home shown now".
  * - modelHomeScene is the owner's, visitorModelHomeScene a guest's (features/neighbours-mp-feature.js), over the same parts.
  */
-import { cleanRoomNo, homeRoomKey } from './home-rooms.js?v=f1178dbc';
-import { isRoomOf } from './home-kinds.js?v=42b72604';
+import { cleanRoomNo, homeRoomKey } from './home-rooms.js?v=6bb87bd6';
+import { isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { cleanModelLayout, keepModelHome, modelHomeOf, modelRoomAt } from './model-home-rooms.js?v=7623dd93';
 import { buildDoorSprite } from './door-view.js?v=e7a18630';
-import { loadDecoManifest } from './street-render.js?v=1cca5d13';
+import { loadDecoManifest } from './street-render.js?v=8c3d846f';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { blockLabel, blockOf, modelLayoutOf, quarterOfStreet } from './quarter.js?v=175c47e3';
+import { blockLabel, blockOf, modelLayoutOf, quarterOfStreet } from './quarter.js?v=2afdae97';
 
 export const MODEL_HOME_DIR = 'assets/home-interiors/';
 export const MODEL_DOOR_CLASS = 'model_home_door';

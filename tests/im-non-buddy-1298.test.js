@@ -30,8 +30,8 @@ import {
   imCommand,
   refusalText,
 } from '../public/js/player-im.js?v=4ca5799d';
-import { playerImFeature } from '../public/js/features/player-im-feature.js?v=0ec05d81';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ee744f52';
+import { playerImFeature } from '../public/js/features/player-im-feature.js?v=b6ea3c41';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=8fbd87e6';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { memoryStore, page } from './social-fake-dom.js';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { APARTMENT, apartmentInsidePoly } from '../public/js/apartment.js?v=64e257dd';
+import { APARTMENT, apartmentInsidePoly } from '../public/js/apartment.js?v=b7746643';
 import { apartmentRoom } from '../public/js/apartment-style.js?v=02f379f2';
-import { snowOutdoorClip } from '../public/js/features/seasons-feature.js?v=ba72fed8';
+import { snowOutdoorClip } from '../public/js/features/seasons-feature.js?v=378bafbd';
 
 const root = join(import.meta.dirname, '..');
 

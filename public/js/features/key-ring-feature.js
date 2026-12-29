@@ -17,10 +17,10 @@ import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
 } from '../key-ring.js?v=3fb869db';
-import { placeDoorControl } from '../neighbours-mp.js?v=839b0744';
-import { byHome, holdsHome, homeKind, homeName, keyPlace, namedHome, receivedName, yourHome } from '../home-keys.js?v=c48c06c7';
-import { HOME_NAMES_TEXT } from '../home-names.js?v=fd71df8e';
-import { PENCIL_SVG } from './home-names-feature.js?v=4c0132e9';
+import { placeDoorControl } from '../neighbours-mp.js?v=f9813690';
+import { byHome, holdsHome, homeKind, homeName, keyPlace, namedHome, receivedName, yourHome } from '../home-keys.js?v=1329ee8b';
+import { HOME_NAMES_TEXT } from '../home-names.js?v=71835cad';
+import { PENCIL_SVG } from './home-names-feature.js?v=f3d83a79';
 import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=0386afce';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 

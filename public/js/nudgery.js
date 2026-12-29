@@ -23,8 +23,8 @@
  * redo and the position readout are free for everyone. Where things may go never changes.
  */
 
-import { ROOM_KINDS } from './home-kinds.js?v=42b72604';
-import { homeRoomOfKey, readRoomStreet } from './home-rooms.js?v=f1178dbc';
+import { ROOM_KINDS } from './home-kinds.js?v=c82a73fb';
+import { homeRoomOfKey, readRoomStreet } from './home-rooms.js?v=6bb87bd6';
 
 /** Nudgery I: Glitch's own (home-cultivation.js NUDGE_SKILL). */
 export const NUDGERY_1 = 'nudgery_1';

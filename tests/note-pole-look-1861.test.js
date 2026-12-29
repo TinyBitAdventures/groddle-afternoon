@@ -17,13 +17,13 @@ import { addItem, countItem, ensureItem, removeItem } from '../public/js/invento
 import { bindToolInventory, copyTags, createToolConditionState, isWearTool, leavingCopyTag, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, toolCopies } from '../public/js/tools.js?v=7a614886';
 import { COPY_TAG_RULES, poleLookText } from '../public/js/copy-tags.js?v=615eefb8';
 import { copyPicks, copyWire, takeCopies } from '../public/js/copy-picks.js?v=c2396389';
-import { arrivedCopies, leavingStack, ownCopiesBack } from '../public/js/box-copies.js?v=83b48aa3';
-import { NOTE_POLE_ITEM, POLE_DEFAULT, poleConfig, poleLook } from '../public/js/home-street-mp.js?v=1da6fc00';
-import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=288c03d1';
-import { normalizeItem } from '../public/js/drops-mp.js?v=951b421c';
+import { arrivedCopies, leavingStack, ownCopiesBack } from '../public/js/box-copies.js?v=9f0dbcb9';
+import { NOTE_POLE_ITEM, POLE_DEFAULT, poleConfig, poleLook } from '../public/js/home-street-mp.js?v=b92925b5';
+import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=580097f0';
+import { normalizeItem } from '../public/js/drops-mp.js?v=93688620';
 import { normalizeGift } from '../public/js/gifts.js?v=7d63abfd';
 import { normalizeListing } from '../public/js/auctions.js?v=6e947a7f';
-import { shopStockMax } from '../public/js/group-hall-social.js?v=938c2837';
+import { shopStockMax } from '../public/js/group-hall-social.js?v=74b105fb';
 import { vendorSellUnitPrice } from '../public/js/vendor.js?v=722dc6a9';
 
 const C = 'note_pole';

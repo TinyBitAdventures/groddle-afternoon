@@ -8,8 +8,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=17d2782c';
-import { learnButtonText, studyBarKind } from '../public/js/skills-panel.js?v=6cd5f704';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=4d5b962f';
+import { learnButtonText, studyBarKind } from '../public/js/skills-panel.js?v=89b41cdf';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

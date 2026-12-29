@@ -52,8 +52,8 @@ import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=a6c63bd6';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=839b0744';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=f0f9d846';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=f9813690';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=6b741672';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -77,8 +77,8 @@ import {
 } from '../vine-radio.js?v=73986513';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import { WHERE_LOOK_MS, WHERE_PICK, WHERE_TEXT, createWhereSender, knownListenTracks, ownerListenTrack, readListenNow, wherePlaylist } from '../play-where.js?v=c711f8d4';
-import { homeRoomOfKey } from '../home-rooms.js?v=f1178dbc';
-import { HOME_TREEHOUSE_TSID } from '../homes.js?v=4c152b3c';
+import { homeRoomOfKey } from '../home-rooms.js?v=6bb87bd6';
+import { HOME_TREEHOUSE_TSID } from '../homes.js?v=82184e89';
 import {
   HOUSE_RADIO_ART,
   HOUSE_RADIO_CLASS,

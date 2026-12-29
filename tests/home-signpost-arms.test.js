@@ -20,9 +20,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SIGN_FIRST_ARM_Y, SIGN_SCALE, addSignBoard, setSignpostHover, setSignpostKeys, signpostBoardAt } from '../public/js/street-render.js?v=1cca5d13';
-import { SIGN_PROMPT_LIFT } from '../public/js/features/homes-feature.js?v=f0f9d846';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=e70cbafa';
+import { SIGN_FIRST_ARM_Y, SIGN_SCALE, addSignBoard, setSignpostHover, setSignpostKeys, signpostBoardAt } from '../public/js/street-render.js?v=8c3d846f';
+import { SIGN_PROMPT_LIFT } from '../public/js/features/homes-feature.js?v=6b741672';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=fa0bd20a';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');

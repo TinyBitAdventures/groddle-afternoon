@@ -22,11 +22,11 @@ import {
   recordFinderHarvest,
   searchFinder,
   streetHarvestStatus,
-} from '../public/js/finder.js?v=0527e565';
+} from '../public/js/finder.js?v=474657bc';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=6a011ead';
-import { currentStartTsid, finderFeature, openFindMode } from '../public/js/features/finder-feature.js?v=4973a421';
-import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=7b6eacb3';
-import { TESTER_LAB_TSID, TESTER_LAB_MP_STREET } from '../public/js/tester-lab.js?v=d411ad18';
+import { currentStartTsid, finderFeature, openFindMode } from '../public/js/features/finder-feature.js?v=05cc9820';
+import { testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=46814231';
+import { TESTER_LAB_TSID, TESTER_LAB_MP_STREET } from '../public/js/tester-lab.js?v=bf038d2a';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

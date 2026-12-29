@@ -53,7 +53,7 @@
  *   7); the owner's own catches pay nothing (inc_cultivation.js:171).
  */
 
-import { cultivationDef, hiveFireflySpots } from './home-cultivation.js?v=c59c5322';
+import { cultivationDef, hiveFireflySpots } from './home-cultivation.js?v=b3ad8109';
 import { createMineRock, tickMineRock } from './mining.js?v=779ffa44';
 import { ROCK_RESPAWN_MS } from './pace.js?v=c07dfbd8';
 import { createResourceNode, getResourceNodeDef, normalizeResourceNode, regrowDelayMs, tickResourceNode } from './resource-nodes.js?v=9a9b9903';

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { FOREST_MACHINE_ROOM_HELD } from '../public/js/forest-machine-room.js?v=61f0117b';
-import { MACHINE_ROOM_LAYOUTS } from '../public/js/machine-rooms.js?v=b1e95442';
+import { MACHINE_ROOM_LAYOUTS } from '../public/js/machine-rooms.js?v=bc7ad212';
 import { NARAKA_DRINKS, narakaDrinkPoint, narakaDrinksOn } from '../public/js/naraka-drinks.js?v=33ce44b0';
 import { hellBarArt } from '../public/js/hell-bar.js?v=8c3b26c4';
 import { ownerGreeting } from '../public/js/butler.js?v=7640df72';

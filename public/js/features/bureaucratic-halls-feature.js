@@ -69,17 +69,17 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { LEGALIZE_CLERKS } from '../legalize-it.js?v=0300327c';
+import { LEGALIZE_CLERKS } from '../legalize-it.js?v=428f15a8';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
-import { CARD_BADGE, STEWARD_FEE } from '../stewards-qualification.js?v=dab891af';
+import { CARD_BADGE, STEWARD_FEE } from '../stewards-qualification.js?v=235b4e02';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
-import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questStatus } from '../quest-offers.js?v=6bc8a82d';
-import { getQuestCatalog } from '../content-catalogs.js?v=17d2782c';
-import { parseQuestConversation } from '../quests.js?v=700154f1';
+import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questStatus } from '../quest-offers.js?v=7fbce264';
+import { getQuestCatalog } from '../content-catalogs.js?v=4d5b962f';
+import { parseQuestConversation } from '../quests.js?v=fed3b69b';
 import { CUP_CLASS, CUP_OF_WATER, WATER_COOLER, WATER_COOLER_CLASS, drinkCup, getWater, getWaterState } from '../water-cooler.js?v=1cf1b040';
-import { BUREAUCRAT_CLASS, HALL, HALL_BARRIERS, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=ba77b1c8';
-import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=c44e4088';
+import { BUREAUCRAT_CLASS, HALL, HALL_BARRIERS, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=fdd27a7a';
+import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=faf55c22';
 import { HALL_MP_TEXT, HALL_POSE_MS, clerkAt, clerkRow, poseChanged } from '../halls-mp.js?v=044b5c5a';
 import { alsoHereLine } from '../map-also-here.js?v=fcbeeb87';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
