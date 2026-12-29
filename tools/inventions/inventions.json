@@ -19706,8 +19706,9 @@
       ],
       "why": "Restoration, December 29: the rooms' street files are lost, so each is rebuilt from Tiny Speck's own pieces placed where players' whole-room pictures show them. What no picture or source shows is ours and named in each file's header: the walk lines (read off the lit tops and players' feet), Light Perspective's orb-to-light pairs and timings and its later signs, Operation Grow's pot script, Picto Pattern's walk lines, Mental Block's tube stops and landing ring, B.T.C. Room #3's two-layout buttons, end box and quoins, Esquibeth's walk lines and rubble walls, and the Winter Walk pillars hanging until you return.",
       "noCompare": "Glitch's street files for these rooms were never released.",
-      "status": "proposed",
-      "rows": []
+      "status": "kept",
+      "rows": [],
+      "ruling": "Austin 2026-12-29, Explainer dec-29-restoration-calls: keep Operation Grow's EXIT word, Mental Block's wall button for the lever, Esquibeth's swimming, rubble walls and own evening light, and Light Perspective's orb pairs and timings."
     },
     {
       "id": "ours-measured-races",
