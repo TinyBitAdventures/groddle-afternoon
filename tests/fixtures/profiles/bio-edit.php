@@ -138,6 +138,29 @@ try {
     $out['game'] = $put(ADA, ['about' => 'from the game']);
     $out['emptied'] = [$put(ADA, ['id' => ADA, 'about' => " \n "]), $page(ADA)];
     $out['pure'] = [PlayerPages::bioControl(0, ADA, 'x', '', 'abcdef0123'), PlayerPages::bioControl(CY, ADA, 'x', '', 'abcdef0123'), PlayerPages::bioControl(ADA, ADA, 'x', '', ''), PlayerPages::bioControl(ADA, ADA, 'Zz "Ada"', '</textarea><script>', 'abcdef0123')];
+    // I806: "In Glitch I was ...", saved with the bio; who sees it and what it refuses; a report that it is not true.
+    $was = static fn (): string => (string) $db->value('SELECT was_name FROM ' . $db->table(Profiles::TABLE) . ' WHERE user_id = ?', [ADA]);
+    $line = static function (int $as, array $query = []) use ($seams): ?array {
+        $r = new Request(Method::Get, '/players/zz-ada/', $query, [], [], '', true, 'groddle.test');
+        $html = (new PlayerPages($seams($as, $r), StaticRoot::fromSite($seams($as, $r))))->profile($r, 'zz-ada')->body;
+        return preg_match('~<div class="profile-was".*?</div>~s', $html, $m) !== 1 ? null : ['hidden' => str_contains($m[0], ' hidden'), 'words' => trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($m[0]), ENT_QUOTES))), 'form' => str_contains($m[0], 'report-name/')];
+    };
+    $out['was'] = ['before' => [$line(ADA), $line(CY)]];
+    $out['was']['saved'] = $put(ADA, ['id' => ADA, 'about' => 'Hi', 'was' => "  Bog   whistle's "])['status'];
+    $out['was']['kept'] = $was();
+    $out['was']['bio only'] = [$put(ADA, ['id' => ADA, 'about' => 'Hello'])['status'], $was()];
+    $out['was']['refused'] = array_map(static fn (mixed $w): array => $put(ADA, ['id' => ADA, 'about' => 'Changed', 'was' => $w]), ['long' => str_repeat('a', 33), 'html' => '<b>me</b>', 'address' => 'www.example', 'site' => 'see example.com', 'word' => 'fuck', 'marks' => '...', 'list' => ['x']]);
+    $out['was']['after refusals'] = [$kept(ADA), $was()];
+    $out['was']['lines'] = ['owner' => $line(ADA), 'player' => $line(CY), 'signed out' => $line(0)];
+    $report = static function (int $as, string $nonce) use ($seams): ?string {
+        $r = new Request(Method::Post, '/players/zz-ada/report-name/', [], [], [], '', true, 'groddle.test', ['_wpnonce' => $nonce]);
+        $res = (new PlayerPages($seams($as, $r), StaticRoot::fromSite($seams($as, $r))))->reportName($r, 'zz-ada');
+        return $res->headers['Location'] ?? $res->headers['location'] ?? null;
+    };
+    $tickets = static fn (): int => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(\Groddle\Minn\PlayerReports::TABLE));
+    $out['was']['reports'] = [$report(CY, 'nope'), $report(0, 'nope'), $tickets(), $report(CY, \Minn\Auth\Nonce::create(CY, 'token-' . CY)), $tickets()];
+    $out['was']['report'] = [(int) $db->value('SELECT reported_id FROM ' . $db->table(\Groddle\Minn\PlayerReports::TABLE)), (string) $db->value('SELECT body FROM ' . $db->table(\Groddle\Minn\TicketStore::MESSAGES))];
+    $out['was']['thanks'] = $line(CY, ['reported' => 'sent']);
     $out['guide'] = ['first' => MapsPages::guideBody(true), 'after' => MapsPages::guideBody(false), 'title' => MapsPages::GUIDE_TITLE];
     $site->setOption(CommunityClothes::ENABLED, '1');
     $r = new Request(Method::Get, '/clothes/guidelines/', [], [], [], '', true, 'groddle.test');

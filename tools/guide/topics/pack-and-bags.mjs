@@ -74,7 +74,7 @@ export default {
       p: ['Every bag has its own menu. Open the bag and click the three dots, or right-click the bag in the row. **Rename** is there, and the name shows on the bag, in its menu and when you search.'],
       demo: {
         q: 'streetdemo=GCR10NQRPKJ16H6&bagdemo=full',
-        alt: 'A full bag open above the pack, with its menu beside it: Rename, Create link for chat and Drop.',
+        alt: 'A full bag open above the pack, with its menu beside it: Rename, Create link for chat, Keep this bag and Drop.',
         setup: [{ click: BAG }, { click: '[data-pack-tray-button="options"]' }],
         steps: [
           { say: 'This is the bag\'s menu. Click **Rename**.', point: '[data-feature-pack-verb="bags_rename"]', done: { see: '.name-prompt input' } },

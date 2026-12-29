@@ -35,7 +35,7 @@ describe('the page\'s script (players/bio.js)', { skip: skipWithoutSite }, () =>
   it('puts the words on the page as text, and names the character it writes', () => {
     const js = site('players/bio.js');
     assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|outerHTML/);
-    assert.match(js, /body: JSON\.stringify\(\{ id, about \}\)/);
+    assert.match(js, /body: JSON\.stringify\(\{ id, about, \.\.\.\(was \? \{ was: was\.value \} : \{\}\) \}\)/);
     assert.match(js, /'X-WP-Nonce': nonce/);
   });
 
@@ -129,6 +129,23 @@ describe('#1975 on a throwaway database', { skip: skipDb }, () => {
     for (const k of ['label', 'placeholder', 'save']) assert.ok(form.includes(PROFILE_COPY[k]), k);
     const js = site('players/bio.js');
     assert.ok(js.includes(PROFILE_COPY.saved) && js.includes('That is over ${max} characters.'));
+  });
+
+  it('I806: the name they had in Glitch, saved beside the bio, theirs to claim and marked as a claim', () => {
+    const w = r.was;
+    assert.deepEqual(w.before, [{ hidden: true, words: 'In Glitch I was Their own words. The game cannot check it.', form: false }, null], 'none yet: nobody else sees a thing');
+    assert.deepEqual([w.saved, w.kept, w['bio only']], [200, "Bog whistle's", [200, "Bog whistle's"]], 'a call that does not say it leaves it');
+    for (const [k, v] of Object.entries(w.refused)) assert.deepEqual([v.status, v.code], [400, 'groddle_profile_was'], k);
+    assert.deepEqual(w['after refusals'], ['Hello', "Bog whistle's"], 'a refused name keeps the bio as it was too');
+    const words = "In Glitch I was Bog whistle's Their own words. The game cannot check it.";
+    assert.deepEqual(w.lines, { owner: { hidden: false, words, form: false }, player: { hidden: false, words: `${words}Not true?Tell the team`, form: true }, 'signed out': { hidden: false, words, form: false } });
+  });
+
+  it('I806: a signed-in player can tell the team it is not true, once', () => {
+    const w = r.was;
+    assert.deepEqual(w.reports, ['/players/zz-ada/?reported=failed', '/players/zz-ada/?reported=failed', 0, '/players/zz-ada/?reported=sent', 1]);
+    assert.match(w.report[1], /The old name on their profile: "In Glitch I was Bog whistle's"\. The reporter says it is not true\./);
+    assert.match(w.thanks.words, /Thank you\. The team will look at it\.$/);
   });
 
   it('guidelines for clothes: open with the clothes, short, no dashes, and true to who may post and what the box says', () => {

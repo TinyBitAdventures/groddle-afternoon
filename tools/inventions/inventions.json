@@ -19313,6 +19313,26 @@
    "status": "kept",
    "ruling": "Austin 2026-12-28: yes to fixing it, as the idea's card had it (play it once, the next few silent until it ends).",
    "rows": []
+  },
+  {
+   "id": "group-request-rules",
+   "title": "Groups by request: two weeks to answer, officers answer too",
+   "kind": "behaviour",
+   "where": [
+    {
+     "file": "public/js/group-privacy.js",
+     "symbol": "GROUP_MODES request"
+    },
+    {
+     "file": "public/js/features/groups-feature.js",
+     "symbol": "askToJoin answerAsk"
+    }
+   ],
+   "why": "Idea I804: Glitch's public_apply (groups/group.js 35, 1473), which kept a request until somebody answered. Here it runs out after two weeks, a declined player waits as long before asking again, and officers may answer as well as the administrator.",
+   "noCompare": "Words and buttons, nothing drawn.",
+   "status": "kept",
+   "ruling": "Austin 2026-12-28: marked \"build\" on the idea sheet.",
+   "rows": []
   }
  ]
 }

@@ -207,6 +207,20 @@ try {
     $out['script'] = preg_match('#<script src="(/wp-content/themes/groddle/players/players\.js\?v=[0-9a-f]{8})" defer></script>#', $plain, $m) ? 'keyed' : null;
     $out['leaks'] = preg_match('/@groddle\.test|player-9\d\d|user_email|groddle_play|appear_offline/', $plain) === 1;
 
+    // == I806: Find a player, by the name here or the one they say they had in Glitch ==
+    $db->execute('UPDATE ' . $db->table(Profiles::TABLE) . " SET was_name = 'Bogwhistle' WHERE user_id IN (932, 934)");
+    $find = static function (array $q) use ($index, $cards): array {
+        $html = $index($q)['html'];
+        preg_match_all('#<a href="([^"]+)" data-players-nav="">([^<]+)</a>#', $html, $m, PREG_SET_ORDER);
+        return ['cards' => array_map(static fn (array $c): array => [$c['who'], $c['fact']], $cards($html)), 'level' => html_entity_decode(array_column($m, 1, 2)['Level'] ?? ''), 'count' => preg_match('#<p class="players-count">(.*?)</p>#', $html, $c) ? $c[1] : null];
+    };
+    foreach (['here' => ['q' => 'zz a'], 'old' => ['q' => ' BOGWH '], 'none' => ['q' => 'nobody'], 'like' => ['q' => '%'], 'with a filter' => ['q' => 'zz', 'tower' => '1'], 'html' => ['q' => '"><b>']] as $k => $q) {
+        $out['find'][$k] = $find($q);
+    }
+    $out['find']['escaped'] = !str_contains($index(['q' => '"><b>'])['html'], '"><b>');
+    $out['find']['form'] = preg_match('#<form class="players-find" method="get" action="/players/".*?</form>#s', $index(['q' => 'zz', 'sort' => 'level', 'tower' => '1'])['html'], $m) ? $m[0] : null;
+    $db->execute('UPDATE ' . $db->table(Profiles::TABLE) . " SET was_name = ''");
+
     // == Filters, alone and together, with a sort ==
     $filters = [
         'snaps' => ['snaps' => '1'],

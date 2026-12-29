@@ -59,12 +59,13 @@ export default {
       list: [
         '**Show recipes** lists everything you could make with it.',
         '**Create link for chat** puts its name in the chat box, so others can click it and see what you mean.',
+        '**Keep this** stops something you treasure being sold, donated, traded, given or dropped by mistake. A small ribbon marks it, and you can still eat and use it. A bag has it too, for everything inside.',
         '**Find Sellers** looks for other players who sell it. It works when you play online.',
         'The blue **i** in the corner opens the item\'s own card.',
       ],
       demo: {
         q: `bagdemo=hero&${QUIET}`,
-        alt: 'The menu of an Apple in the pack: Eat one, Eat more, Find Sellers, Create link for chat, Show recipes and Drop.',
+        alt: 'The menu of an Apple in the pack: Eat one, Eat more, Find Sellers, Create link for chat, Keep this, Show recipes and Drop.',
         setup: [{ click: inPack('apple') }],
         steps: [
           { say: 'This is the Apple\'s menu. Click the Grain beside it to see that one instead.', point: inPack('grain'), done: { text: ['#pack-popover-title', 'Grain'] } },

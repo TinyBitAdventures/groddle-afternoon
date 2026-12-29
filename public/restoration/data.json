@@ -2883,9 +2883,24 @@
   "deployed": "2026-12-28"
  },
  "git": {
-  "commits": 7825,
+  "commits": 7829,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-28",
+    "kind": "fix",
+    "text": "Rainbow sounds one at a time, no snow in the Institute, and two small UI fixes"
+   },
+   {
+    "date": "2026-12-28",
+    "kind": "new",
+    "text": "Groups by request"
+   },
+   {
+    "date": "2026-12-28",
+    "kind": "new",
+    "text": "A tree's list of streets says how many stand today"
+   },
    {
     "date": "2026-12-28",
     "kind": "new",
@@ -2990,21 +3005,6 @@
     "date": "2026-12-27",
     "kind": "improve",
     "text": "Older iPad memory, 30 fps Lite pacing, blur relief, and save fallback"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "new",
-    "text": "A Beach look, and plain words find flip flops and sandals (#1954)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "new",
-    "text": "Pin the buddies you talk to most (#1926)"
-   },
-   {
-    "date": "2026-12-27",
-    "kind": "fix",
-    "text": "Fix iPad HUD/signposts, Character Builder, Make live max, Puzzle return, and Cloud Rings (#1805, #1943-#1950, #1952)"
    }
   ]
  },

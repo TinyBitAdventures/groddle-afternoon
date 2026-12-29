@@ -221,6 +221,17 @@ describe('the Players page on a throwaway database', { skip: skipDb }, () => {
     assert.equal(r.script, 'keyed', 'the enhancement script, keyed by its content');
   });
 
+  it('I806: Find a player looks through the names here and the ones they say they had in Glitch', () => {
+    const f = r.find;
+    assert.deepEqual(f.here.cards, [['zz-ada', null]]);
+    assert.deepEqual(f.old.cards, [['zz-cy', 'in Glitch: Bogwhistle']], 'the unlisted player with the same old name stays unlisted');
+    assert.equal(f.old.count, '1 of 5 characters');
+    assert.equal(f.old.level, '/players/?q=BOGWH&sort=level', 'the sorts keep the search');
+    assert.deepEqual([f.none.cards, f.like.cards, f.html.cards, f.escaped], [[], [], [], true]);
+    assert.deepEqual(f['with a filter'].cards.map(([w]) => w).sort(), ['zz-ada', 'zz-dee']);
+    assert.match(f.form, /<input type="hidden" name="sort" value="level" \/><input type="hidden" name="tower" value="1" \/><input type="search" name="q" value="zz"/);
+  });
+
   it('the neighbourhood lists the same players in the same order: home street pictures (lazy) or an empty lot', () => {
     for (const [k, v] of Object.entries(r.hood)) {
       assert.deepEqual(who(v.lots), v.cards, k);
@@ -256,6 +267,6 @@ describe('the Players page on a throwaway database', { skip: skipDb }, () => {
     assert.deepEqual(r.ago, ['today', 'today', 'yesterday', '3 days ago', '13 days ago', '2 weeks ago', '8 weeks ago', '2 months ago', '13 months ago', '2 years ago']);
     assert.deepEqual(r.snapshot, { checked: 100, ids: [5, 7] }, 'once each, never one marked off');
     assert.deepEqual(r['snapshot bad'], [null, null, null]);
-    assert.deepEqual(r.options, { sort: 'newest', filters: { snaps: true, tower: false, home: false }, view: 'cards', page: 1 });
+    assert.deepEqual(r.options, { sort: 'newest', filters: { snaps: true, tower: false, home: false }, view: 'cards', page: 1, q: '' });
   });
 });

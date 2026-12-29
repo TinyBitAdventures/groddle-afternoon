@@ -75,11 +75,11 @@ export default {
     {
       id: 'join-a-group',
       h: 'Find and join a group',
-      p: ['Open the Menu and choose **Groups**. It is the People window again, at its other tab. A public group lets anyone in with one click. You can be in up to 20 groups.'],
+      p: ['Open the Menu and choose **Groups**. It is the People window again, at its other tab. A public group lets anyone in with one click. A group marked **By request** has **Ask to join** instead: its administrator or an officer says yes or no. You can be in up to 20 groups.'],
       demo: {
         online: true,
         q: 'pretendstate=no-groups',
-        alt: 'The People window at its Groups tab: a search box, Make a group, the chat channels, and public groups to join.',
+        alt: 'The People window at its Groups tab: a search box, Make a group, the chat channels, and groups to join.',
         setup: [...GROUPS, FOLD('mine')],
         steps: [
           { say: 'Type **pie** in the search box and press `Enter`.', point: '[data-groups-q]', act: [{ click: '[data-groups-q]' }, { type: 'pie' }, { key: 'Enter' }], done: { gone: '[data-group-join="9902"]' } },
@@ -96,11 +96,11 @@ export default {
     {
       id: 'make-a-group',
       h: 'Make your own',
-      p: ['It costs nothing. You need a name and a line about what the group is for, and one choice: **Public** means anyone can find it and join, **Private** means only people who were invited.'],
+      p: ['It costs nothing. You need a name and a line about what the group is for, and one choice: **Public** means anyone can find it and join, **By request** means anyone can find it and ask, **Private** means only people who were invited.'],
       demo: {
         online: true,
         q: 'pretendstate=no-groups',
-        alt: 'The Make a group form: a name, a description, Public or Private, and a button that says Make the group.',
+        alt: 'The Make a group form: a name, a description, Public, By request or Private, and a button that says Make the group.',
         setup: [...GROUPS, { click: '[data-groups-make-open]' }, { wait: 400 }],
         steps: [
           { say: 'Give it a name, such as Tea at Four.', point: '[data-groups-name]', act: [{ click: '[data-groups-name]' }, { type: 'Tea at Four' }], done: { text: ['[data-groups-name]', '\\S{3}'] } },
@@ -108,7 +108,7 @@ export default {
           { say: 'Click **Make the group**.', point: '[data-groups-create]', done: { see: '[data-groups-mine]' } },
         ],
       },
-      tip: 'The one who makes a group is its administrator. You can change the name, the description and who may join later on.',
+      tip: 'When somebody asks to join a group by request, a card asks you, and they wait at the top of the Groups tab. The one who makes a group is its administrator. You can change the name, the description and who may join later on.',
     },
     {
       id: 'invitations',

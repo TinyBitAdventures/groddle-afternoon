@@ -260,6 +260,7 @@ describe('the site side (groddle-afternoon-site)', { skip: skipWithoutSite }, ()
       'Get /snaps Public', // I471: the Snaps page, whose list is for signed-in players only
       'Get /snaps/ Public',
       'Post /players/{slug:[a-z0-9][a-z0-9.-]*}/buddy/ Public',
+      'Post /players/{slug:[a-z0-9][a-z0-9.-]*}/report-name/ Public',
     ]);
   });
 

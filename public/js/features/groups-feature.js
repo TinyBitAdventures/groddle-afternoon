@@ -987,6 +987,7 @@ function createSession(engine, client) {
   // —— The list ——
   function apply(answer) {
     list = normalizeGroups(answer);
+    dropAskCards();
     tokenAt = Date.now();
     listAt = tokenAt;
     if (list.kept !== undefined) {
@@ -1086,6 +1087,17 @@ function createSession(engine, client) {
   function takeBack(id) {
     const name = nameOf(id);
     return act(() => account.takeBackGroupAsk(id), () => say0(GROUP_TEXT.tookBack(name)));
+  }
+
+  /** The cards that ask, by group and player: one goes when its request has been answered somewhere else, or taken back. */
+  const askCards = new Map();
+  function dropAskCards() {
+    for (const [key, uid] of [...askCards]) {
+      const [gid, who] = key.split(':').map(Number);
+      if (list?.groups.find((g) => g.id === gid)?.requests.some((r) => r.id === who)) continue;
+      askCards.delete(key);
+      engine.removePrompt?.(uid);
+    }
   }
 
   /** I804: the administrator or an officer answers somebody asking to join. */
@@ -1640,6 +1652,7 @@ function createSession(engine, client) {
             button(GROUP_TEXT.accept, { 'data-group-ask-yes': `${g.id}:${r.id}` }, () => answerAsk(g, r, true), { primary: true }),
             button(GROUP_TEXT.declineVerb, { 'data-group-ask-no': `${g.id}:${r.id}` }, () => answerAsk(g, r, false)),
           ],
+          cls: 'is-full',
           attrs: { 'data-group-ask': `${g.id}:${r.id}` },
         });
       }), { 'data-groups-asking': '' }));
@@ -1948,7 +1961,7 @@ function createSession(engine, client) {
       const r = g?.requests.findLast((x) => x.name === by);
       // Answered or taken back meanwhile: nothing to ask.
       if (!r) return;
-      engine.prompt({
+      const uid = engine.prompt({
         text,
         parts: [{ b: by }, ' asks to join ', { b: name }, '.'],
         choices: [{ label: GROUP_TEXT.declineVerb, value: 'no' }, { label: GROUP_TEXT.accept, value: 'yes' }],
@@ -1956,6 +1969,7 @@ function createSession(engine, client) {
         timeoutValue: null,
         onChoice: (v) => { if (v === 'yes' || v === 'no') answerAsk(g, r, v === 'yes'); },
       });
+      if (uid) askCards.set(`${id}:${r.id}`, uid);
     });
   });
   client.on('msg:party', (msg) => {
