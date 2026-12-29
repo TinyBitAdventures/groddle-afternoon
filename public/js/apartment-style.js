@@ -30,6 +30,7 @@
 
 import { END_SEAM, SEG, ceilingSprite, floorSprite, houseWallField, textureHash } from './home-wallpaper.js?v=607fff4f';
 import { WALLPAPER_PIECES } from './home-wallpaper-art.js?v=a8b5d165';
+import { GREENHOUSE_PIECES, greenhouseRows } from './greenhouse-wall.js?v=00000000';
 
 /** The apartment's own swatches: the art's plaster walls, stone floor and plaster ceiling. */
 export const APT_STYLE = Object.freeze({ wall: 'apt_suite', floor: 'apt_suite_floor', ceiling: 'apt_suite_ceiling' });
@@ -191,8 +192,8 @@ export function apartmentRoom(state) {
     if (!piece) return;
     const strips = aptStrips(y, h, { frames: Boolean(extra.frames) });
     // srcW / srcH: the piece's own size (its file's logical size), which the strips' parts are of.
-    const [srcW, srcH] = WALLPAPER_PIECES[piece] || [w, h];
-    if (strips.length) rows.push({ layer, piece, apt: false, x, w, srcW, srcH, flip: Boolean(extra.flip ?? flip), strips, ...(extra.segment != null ? { segment: extra.segment } : {}), ...(extra.target ? { target: extra.target } : {}) });
+    const [srcW, srcH] = WALLPAPER_PIECES[piece] || GREENHOUSE_PIECES[piece] || [w, h];
+    if (strips.length) rows.push(...greenhouseRows({ layer, piece, apt: false, x, w, srcW, srcH, flip: Boolean(extra.flip ?? flip), strips, ...(extra.segment != null ? { segment: extra.segment } : {}), ...(extra.target ? { target: extra.target } : {}) }));
   };
   const wallTop = aptY(255);
   const wallFoot = aptY(555);

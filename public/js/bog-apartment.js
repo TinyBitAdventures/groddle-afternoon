@@ -1844,6 +1844,7 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
     isGreenhouseCeiling = () => false,
     greenhouseGlassEnabled = () => false,
     paintGreenhouseCeilingSky = null,
+    greenhouseWallViews = null,
   } = deps;
   shell.removeChildren().forEach((child) => child.destroy({ children: true }));
   const aroom = apartmentRoom(state);
@@ -1854,6 +1855,9 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
   const looks = [];
   // #1619: the glass and sky behind a greenhouse ceiling's rafters, one per pod (root.setSkyLook repaints them).
   const skies = [];
+  // I887: the pods' Greenhouse Walls, their panes on the same sky.
+  const gwalls = greenhouseWallViews?.(engine, root.skyLookNow?.() ?? null, APARTMENT.bog.glassSky) || null;
+  shell.greenhouseWalls = gwalls;
   for (const pod of spec.pods) {
     const look = bogPodLook(state, spec.id, pod.id);
     const proom = bogPodHasOwnLook(state, spec.id, pod.id) ? apartmentRoom({ ...state, ...look }) : aroom;
@@ -1891,7 +1895,8 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
     }
     for (const row of customPieces) {
       if (glass.length && row.piece === 'ceiling_shadow_left') continue;
-      (isCeilingRow(row, proom) ? top : body).addChild(apartmentPieceView(engine, row, hires));
+      const view = apartmentPieceView(engine, row, hires);
+      (isCeilingRow(row, proom) ? top : body).addChild(row.view && gwalls ? gwalls.dress(row, view) : view);
     }
     podStyled.addChild(body, top);
     const mask = new PIXI.Graphics();
@@ -2812,6 +2817,7 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
   root.setSkyLook = (look) => {
     skyLook = look || null;
     for (const s of shell.greenhouseSkies || []) deps.paintGreenhouseCeilingSky?.(s.graphics, s.rect, skyLook, APARTMENT.bog.glassSky);
+    shell.greenhouseWalls?.paint(skyLook);
     return false;
   };
   root.skyLookNow = () => skyLook;

@@ -6392,6 +6392,30 @@
    ]
   },
   {
+   "id": "greenhouse-wall",
+   "title": "The Greenhouse Wall wallpaper: frosted panes in the greenhouse ceiling's wooden frame, with that ceiling's live sky, soft green hills and a low wooden sill",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/greenhouse-wall.js",
+     "symbol": "GREENHOUSE_WALL_FOR, GREENHOUSE_TEXTURES, GREENHOUSE_WALL_MAP, greenhouseRows, greenhouseSkyPatches, greenhouseViewLight"
+    },
+    {
+     "file": "public/js/greenhouse-wall-view.js",
+     "symbol": "createGreenhouseViews"
+    },
+    {
+     "file": "tools/greenhouse-wall/build.py",
+     "symbol": "wall, end, hills, clouds, swatch"
+    }
+   ],
+   "why": "Idea I887. Glitch had a wooden greenhouse ceiling (test_greenhouse_ceiling, never offered) and no wall to match it. Ours is drawn in code in that ceiling's own wood colours, in the shapes of every other wallpaper's pieces, so it papers one stretch or a whole wall in a house, a Tower, an apartment or a Bog pod. Its sky is the ceiling's palette (homes-feature.js greenhouseSkyPalette; a Bog apartment's yellow green), painted again only when the clock changes it. The open side's doorpost and hinges are Tiny Speck's, as on every wallpaper. Free to put up, as every swatch is; open to everyone, not only testers (GREENHOUSE_WALL_FOR).",
+   "ruling": "Austin 2026-12-29 (I887): \"a greenhouse wall to go with the greenhouse ceiling\"",
+   "noCompare": "No original to show: Glitch had no greenhouse wall. The ceiling it goes with is Tiny Speck's.",
+   "rows": []
+  },
+  {
    "id": "subway-map-one-look",
    "title": "Every subway map is the Map's Subway view: the line map on the train and the station's Subway Map have its paper, curved track and window, the train's star rides the curve between stops, and each line's colour comes from one table of design tokens (#606).",
    "kind": "UI",

@@ -1735,6 +1735,10 @@
     "ours: DESIGNED_ACHIEVEMENTS takes it (ours:": "glitchmas-tree-badge",
     "ours: and G site; cut by tools/glitchmas-art/build.py, ours); 'tinyspeck' the": "glitchmas-tree-art"
   },
+  "public/js/greenhouse-wall.js": {
+    "invented: * ceiling\"; ours, inventions greenhouse-wall): frosted panes in the": "greenhouse-wall",
+    "ours: * ceiling\"; ours, inventions greenhouse-wall): frosted panes in": "greenhouse-wall"
+  },
   "public/js/greeters.js": {
     "invented: * Ours (the Inventions entry self-sufficient-greeters, Austin": "self-sufficient-greeters",
     "ours: * Ours (the Inventions entry self-sufficient-greeters,": "self-sufficient-greeters",
@@ -2009,6 +2013,7 @@
     "ours: A model home's words (ours): its look and size are its own.": "own-a-model-home",
     "ours: Explainer dec-19-afternoon-check call 8, ours:": "bog-den-and-pod-styles",
     "ours: Explainer dec-19-evening-check call 11 A, ours): the built-in lights of one": "bog-den-and-pod-styles",
+    "ours: by key: Glitch's (js/homes-catalog.js) and our own (js/greenhouse-wall.js, I887).": "greenhouse-wall",
     "ours: elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused": "sdb-elements",
     "ours: fortune_cookie.js, hogtied_piggy.js), so this is ours until they": "sdb-copy-words",
     "ours: js/shrines.js quoteShrineDonation). Ours: offering straight from": "stored-furniture-offers",
@@ -2172,7 +2177,8 @@
   "public/js/home-wallpaper.js": {
     "invented: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08: \"One-floor": "house-roof-walk",
     "ours: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08:": "house-roof-walk",
-    "ours: // #508 (G1028), ours: the tower's tile 0 is the floor's main piece,": "tower-floor-tile-zero-main"
+    "ours: // #508 (G1028), ours: the tower's tile 0 is the floor's main piece,": "tower-floor-tile-zero-main",
+    "ours: // I887: our own Greenhouse Wall (js/greenhouse-wall.js), beside": "greenhouse-wall"
   },
   "public/js/homes.js": {
     "ours: /** Ours (own-a-model-home): a model home of yours, left": "own-a-model-home"
@@ -4082,6 +4088,9 @@
     "glitch-had-none: * code, in Tiny Speck's flat shaded style. Glitch had no eyewear of its own (a few hats and masks had": "avatar-glasses",
     "invented: the pairs and their colours are ours: inventions": "avatar-glasses",
     "ours: GLASSES_ROWS), the pairs and their colours are ours: inventions": "avatar-glasses"
+  },
+  "tools/greenhouse-wall/build.py": {
+    "invented: Greenhouse Wall wallpaper's pictures (idea I887, inventions greenhouse-wall): our own drawing, in the": "greenhouse-wall"
   },
   "tools/group-halls-page/build-data.mjs": {
     "invented: Map(JSON.parse(readFileSync(join(root, 'tools', 'inventions', 'inventions.json'), 'utf8')).entries.map((e)": "group-halls-page",

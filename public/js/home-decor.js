@@ -76,6 +76,7 @@ import { isBagClass, stackMaxOf } from './pack-slots.js?v=72edcf38';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=7b298e6d';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=ad0b5d60';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=a0807719';
+import { GREENHOUSE_TEXTURES } from './greenhouse-wall.js?v=00000000';
 import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, nextFrameOrientation, snapFrameGeometry } from './snap-frame.js?v=6b274150';
 import { bulbLevel, bulbSetting, copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=54591cab';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
@@ -912,6 +913,13 @@ function cleanKey(value) {
   return String(value || '').replace(/[^a-z0-9_]/gi, '').slice(0, 64);
 }
 
+/** Every home's swatches of `kind` by key: Glitch's (js/homes-catalog.js) and our own (js/greenhouse-wall.js, I887). */
+const HOME_TEXTURES = new Map();
+function homeTextures(kind) {
+  if (!HOME_TEXTURES.has(kind)) HOME_TEXTURES.set(kind, Object.freeze(Object.assign(Object.create(null), HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]], GREENHOUSE_TEXTURES[TEXTURE_CONFIG_KEY[kind]])));
+  return HOME_TEXTURES.get(kind);
+}
+
 /**
  * Whether `key` is a swatch of `kind` for a room in `place`: the house's swatches anywhere, and in
  * your apartment ('apartment') its own Apt Suite ones too (js/apartment-style.js; inventions:
@@ -925,7 +933,7 @@ function textureOk(kind, key, place = '', { includeLab = false, labTier = 0 } = 
   if ((!place || place === 'house') && effTier >= 4) {
     if (isAptTexture(kind, key) || isHallTexture(kind, key) || isLibraryTexture(kind, key)) return true;
   }
-  const row = HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key];
+  const row = homeTextures(kind)[key];
   const homeOk = Boolean(row && (effTier >= 1 || !row.labOnly));
   // The Library's room (lane library408): its own wall and ceiling only; its floor, its own or the homes'.
   if (place === 'library') return isLibraryTexture(kind, key) || (kind === 'floor' && homeOk);
@@ -933,7 +941,7 @@ function textureOk(kind, key, place = '', { includeLab = false, labTier = 0 } = 
 }
 
 export function textureConfig(kind, key) {
-  return HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key] || APT_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || HALL_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || LIBRARY_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || null;
+  return homeTextures(kind)[key] || APT_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || HALL_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || LIBRARY_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || null;
 }
 
 /**
@@ -947,7 +955,7 @@ export function textureCategory(row) {
 /** The swatches of `kind` in a room in `place`: in your apartment its own Apt Suite one first, then the house's. */
 export function listTextures(kind, { place = '', includeLab = false, labTier = 0 } = {}) {
   const effTier = Number(labTier) > 0 ? Math.floor(Number(labTier)) : (includeLab ? 1 : 0);
-  const all = Object.values(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]] || {}).filter((row) => effTier >= 1 || !row.labOnly);
+  const all = Object.values(homeTextures(kind)).filter((row) => effTier >= 1 || !row.labOnly);
   const sorted = all.sort((a, b) => textureCategory(a).localeCompare(textureCategory(b)) || a.name.localeCompare(b.name));
   if (place === 'hall') return [...Object.values(HALL_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...sorted];
   if (place === 'library') return [...Object.values(LIBRARY_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...(kind === 'floor' ? sorted : [])];

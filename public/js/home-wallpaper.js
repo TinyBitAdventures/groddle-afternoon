@@ -19,6 +19,7 @@
 
 import { hallPieceIndex, hallPieceUrl, isHallPiece, lookPiecePrefix } from './group-hall-style.js?v=d0fdbcb9';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from './home-wallpaper-art.js?v=a8b5d165';
+import { GREENHOUSE_WALL, GREENHOUSE_WALL_MAP, greenhousePieceUrl, greenhouseRows, isGreenhousePiece } from './greenhouse-wall.js?v=00000000';
 import { ROOF_TOP, isRoofTopPiece, roofTopRows, roofTopUrl } from './house-roof-top.js?v=f4dee98d';
 
 export const PIECE_DIR = 'assets/homes/wallpaper/';
@@ -163,7 +164,7 @@ export const LAYERS = Object.freeze(['base', 'wall', 'shadow', 'frame_h', 'frame
 const KIND_KEY = { wall: 'walls', floor: 'floors', ceiling: 'ceilings' };
 
 export function hasPiece(piece) {
-  return Boolean(WALLPAPER_PIECES[piece] || LAB_FRAME_PIECES[piece] || isAptPiece(piece));
+  return Boolean(WALLPAPER_PIECES[piece] || LAB_FRAME_PIECES[piece] || isAptPiece(piece) || isGreenhousePiece(piece));
 }
 
 /** File for a piece: the 3x render where one ships and the screen wants it, else 2x (a roof top's: js/house-roof-top.js). */
@@ -172,6 +173,7 @@ export function pieceUrl(piece, hires = false) {
   if (isHallPiece(piece)) return hallPieceUrl(piece);
   if (isAptPiece(piece)) return `${APT_PIECE_DIR}${piece}@${hires && !/_swatch$/.test(piece) ? 3 : 2}x.webp`;
   if (isRoofTopPiece(piece)) return roofTopUrl(piece, hires);
+  if (isGreenhousePiece(piece)) return greenhousePieceUrl(piece, hires);
   if (LAB_FRAME_PIECES[piece]) return `${FRAME_DIR}${LAB_FRAME_PIECES[piece]}/${piece}@2x.webp`;
   const has3x = WALLPAPER_PIECES[piece]?.[2] === 1;
   return `${PIECE_DIR}${piece}@${hires && has3x ? 3 : 2}x.webp`;
@@ -179,6 +181,8 @@ export function pieceUrl(piece, hires = false) {
 
 /** geo_textures_fetch_hash: the config, or the first one when the key is unknown. */
 export function textureHash(kind, key) {
+  // I887: our own Greenhouse Wall (js/greenhouse-wall.js), beside Tiny Speck's.
+  if (kind === 'wall' && key === GREENHOUSE_WALL) return GREENHOUSE_WALL_MAP;
   const all = WALLPAPER_MAPS[KIND_KEY[kind]] || {};
   return all[key] || Object.values(all)[0] || {};
 }
@@ -256,7 +260,8 @@ export const END_SEAM = 2;
 
 function add(out, layer, piece, x, bottom, w, h, extra = {}) {
   if (!piece) return;
-  out.push({ layer, piece, x, y: bottom - h, w, h, flip: false, ...extra });
+  // I887: a greenhouse frame has its view's rows behind it.
+  out.push(...greenhouseRows({ layer, piece, x, y: bottom - h, w, h, flip: false, ...extra }));
 }
 
 /**

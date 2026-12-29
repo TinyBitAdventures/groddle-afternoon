@@ -404,6 +404,7 @@ import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, nor
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=ccee86c9';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=e0f66087';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=607fff4f';
+import { createGreenhouseViews } from '../greenhouse-wall-view.js?v=00000000';
 import { renderHomeLocation } from '../home-shot-render.js?v=dfd13080';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
@@ -1887,6 +1888,20 @@ function paintGreenhouseCeilingSky(g, rect, look = null, own = null) {
   g.rect(x, y + 6, w, 2).fill({ color: pal.sheenColor, alpha: pal.sheenAlpha * 0.6 });
 }
 
+/** The daytime sky behind greenhouse glass in a room with none of its own (a Tower's), as greenhouseSkyPalette's day. */
+const ROOM_GLASS_SKY = Object.freeze({ top: '#6cbbe8', bottom: '#cbeeff' });
+
+/** I887: a room's Greenhouse Wall views (js/greenhouse-wall-view.js), with the greenhouse ceiling's own sky. */
+function greenhouseWallViews(engine, look = null, own = null) {
+  return createGreenhouseViews(engine.PIXI, (now) => greenhouseSkyPalette(now, own), { look, own });
+}
+
+/** #1382, I887: a room's greenhouse glass, the ceiling's and the walls', under the clock's `look`. */
+function paintGreenhouse(shell, look) {
+  if (shell.greenhouseSky) paintGreenhouseCeilingSky(shell.greenhouseSky.graphics, shell.greenhouseSky.rect, look);
+  shell.greenhouseWalls?.paint(look);
+}
+
 function greenhouseGlassEnabled(engine) {
   return (typeof engine?.param === 'function' ? engine.param('greenhouseglass') : null) !== '0';
 }
@@ -2107,11 +2122,13 @@ function drawRoomShell(engine, container, opts = {}) {
     container.greenhouseSky = { graphics: ghSky, rect: ghRect };
   }
   const roofTops = [];
+  const walls = greenhouseWallViews(engine, opts.skyLook ?? null);
+  container.greenhouseWalls = walls;
   for (const row of room.pieces) {
     // Keep greenhouse glass bright and luminous rather than dimmed by opaque corner ceiling shadows.
     if (ghTiles.length && row.piece === 'ceiling_shadow_left') continue;
     const piece = pieceSprite(engine, row, hires);
-    piecesHost.addChild(piece);
+    piecesHost.addChild(row.view ? walls.dress(row, piece) : piece);
     if (row.layer === 'roof') roofTops.push([piece, row]);
     // I604: the moon painted on the Dark Uralia Wallpaper glows at night.
     lightMoon(PIXI, piece, row.piece);
@@ -2496,7 +2513,7 @@ function interiorBackground(engine, opts = {}) {
     root.skyGradient = land.skyGradient;
     root.setSkyLook = (look) => {
       const changed = land.setSkyLook(look);
-      if (shell.greenhouseSky) paintGreenhouseCeilingSky(shell.greenhouseSky.graphics, shell.greenhouseSky.rect, look);
+      paintGreenhouse(shell, look);
       return changed;
     };
     root.skyLookNow = land.skyLookNow;
@@ -2521,10 +2538,12 @@ function interiorBackground(engine, opts = {}) {
     let lastRoomSky = null;
     root.setSkyLook = (look) => {
       lastRoomSky = look || null;
-      if (shell.greenhouseSky) paintGreenhouseCeilingSky(shell.greenhouseSky.graphics, shell.greenhouseSky.rect, lastRoomSky);
+      paintGreenhouse(shell, lastRoomSky);
       return false;
     };
     root.skyLookNow = () => lastRoomSky;
+    // I887: a Tower's room has no sky of its own, so its greenhouse glass asks for the clock's (game.js applySkyClock).
+    root.glassSkyGradient = ROOM_GLASS_SKY;
   }
   root.addChild(house);
   root.room = drawRoomShell(engine, shell, { ...opts, skyLook: root.skyLookNow?.() || null });
@@ -17099,7 +17118,7 @@ function apartmentBackground(engine, state, { bog = false } = {}) {
   root.skyGradient = { top: hex6(A.sky.top), bottom: hex6(A.sky.bottom), ownStars: false };
   root.setSkyLook = (look) => {
     const changed = clockSky.setSkyLook(look);
-    if (shell.greenhouseSky) paintGreenhouseCeilingSky(shell.greenhouseSky.graphics, shell.greenhouseSky.rect, look);
+    paintGreenhouse(shell, look);
     return changed;
   };
   root.skyLookNow = clockSky.skyLookNow;
@@ -17209,8 +17228,11 @@ function drawApartmentRoom(engine, root, shell, state) {
     shell.addChild(ghSky);
     shell.greenhouseSky = { graphics: ghSky, rect: ghRect };
   }
+  const gwalls = greenhouseWallViews(engine, root.skyLookNow?.() || null);
+  shell.greenhouseWalls = gwalls;
   for (const row of aroom.pieces) {
-    const view = apartmentPieceView(engine, row, hires);
+    const piece = apartmentPieceView(engine, row, hires);
+    const view = row.view ? gwalls.dress(row, piece) : piece;
     if (row.segment === 0 && !row.apt && (row.layer === 'wall' || row.layer === 'shadow')) {
       // #1350: clip custom left end wall and shadow above the open doorway threshold so no baseboard juts onto the floor.
       const clipWrap = new PIXI.Container();
@@ -17448,6 +17470,7 @@ function bogApartmentDeps() {
     isGreenhouseCeiling,
     greenhouseGlassEnabled,
     paintGreenhouseCeilingSky,
+    greenhouseWallViews,
     INTERIOR,
     HOME_OUTSIDE_FILL,
     HOME_OUTSIDE_SKY,
@@ -19590,7 +19613,7 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
       shell.x = x0;
       shell.zIndex = -1000;
       root.addChild(shell);
-      room = drawRoomShell(engine, shell, { yard, construction, roofWalk });
+      room = drawRoomShell(engine, shell, { yard, construction, roofWalk, skyLook: scene?.background?.skyLookNow?.() || null });
     }
     const back = new PIXI.Container();
     const front = new PIXI.Container();
@@ -21317,6 +21340,12 @@ export const homesFeature = {
       return selected;
     }
     if (action === 'roomx') return roomX0();
+    // QA only (a developer's machine): a swatch on the room, or on wall segment args[2] (I887).
+    if (action === 'swatch' && qaHandlesAllowed() && decor) {
+      const res = setHomeTexture(decor, String(args[0]), String(args[1]), { segment: args[2] ?? null, includeLab: true, labTier: 5 });
+      scene?.background?.redraw?.();
+      return res;
+    }
     if (action === 'selectstack') {
       selectStack(engine, args[0]);
       return selected;
