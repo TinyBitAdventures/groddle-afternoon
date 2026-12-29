@@ -114,6 +114,9 @@ SCENE_ANIMATED = {
     # Space Race and Crystal Climb (js/races/): the pale blue glass slabs that come and go, two halves of one turn.
     'platform_3_ani': ('arbito1.swf', 'a glass slab wiping in with sparkles, staying, wiping out (110 frames)'),
     'platform_3_ani2': ('arbito1.swf', 'the same slab, the other half of the turn (110 frames)'),
+    'platform_3b_ani': ('arbito1.swf', 'the slab the other way up (110 frames)'),
+    'platform_3b_ani2': ('arbito1.swf', 'and its other half of the turn (110 frames)'),
+    'arbito_arrow_2': ('arbito1.swf', 'the faint arrow that slides up Crystal Climb and Star Sprint (29 frames)'),
 }
 
 # Frames (from 0) that show nothing though FFDec leaves something: the hair-thin edges of the glass slab after its mask has
