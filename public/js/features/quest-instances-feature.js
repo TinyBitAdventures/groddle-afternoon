@@ -67,6 +67,7 @@
  *     verbs(ctx, target) -> verbs, runVerb(ctx, target, verbId) -> true,
  *     objective(ctx) -> { text, stats: [[label, value]], hold? } (hold: the pill's caption keeps it while it is the step, #1221),
  *     physics(ctx), onLeave(ctx, outcome) -> { keepQuest }, onExpire(ctx),
+ *     clientJump: true (laid out at Glitch's own scale: its real jump, 142 px, in place of the older rooms' 105),
  *     noAutoReturn (the GSJS instance was made with {no_auto_return: true}: once solved, the bar
  *       shows no Go back and the room's own way out is the way home; doneTravelText then says so),
  *     autoplay(ctx, mode) -> Promise<word>, autoplaySteps(ctx, mode) -> step names
@@ -2189,7 +2190,9 @@ export const questInstancesFeature = {
     if (!run || heldNow()) return null;
     const own = room?.physics?.(ctx) || null;
     // A room built as a scene was laid out for the remake's old 105 px jump (REMAKE_ROOM_PHYSICS);
-    // a room on an imported street moves as the client did, like every street.
+    // a room on an imported street moves as the client did, like every street, and so does a room laid out from players'
+    // pictures at the client's own scale (`clientJump: true`, tools/room-pieces).
+    if (room?.clientJump) return own;
     if (!ctx?.data?._sceneTsid || engine?.sceneTsid !== ctx.data._sceneTsid || !engine.inScene?.()) return own;
     return {
       ...(own || {}),

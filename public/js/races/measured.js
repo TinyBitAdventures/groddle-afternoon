@@ -3,10 +3,11 @@
  * ground is read off it, so nothing here draws. Everything is in the picture's px, y down, y the walking surface.
  *
  *   {
- *     id, layout, gravity, speed, rivalPace, source, theme (its loading card colours, race-render.js RACE_THEME_LOADING),
+ *     id, layout, gravity (1: Glitch's own 1190 px/s2 and its 142 px jump; .6 floaty), speed, rivalPace, source, theme (its loading card colours, race-render.js RACE_THEME_LOADING),
  *     lines:   { name: [[x, y], ..] }        walk lines, left to right; a line may slope
  *     moving:  { name: { axis, amp, speed, phase, art: 'deco id' } }   a line that moves, and the piece that moves with it
  *     walls:   [{ x, yTop, yBot }]           what can be climbed
+ *     barriers: [{ x, yTop, yBot }]          rock nobody walks into
  *     spawn:   { player: [x, y], rival: [x, y] }
  *     route:   [[x, y, mode], ..]            how the stand in racer goes: start, walk, jump, climb, fall
  *     rivalRoute                             its own, on a course with two ways up
@@ -47,6 +48,7 @@ export function measuredCourse(def) {
     speed: def.speed ?? 1, // GLITCH_RUN: leaps cut for Glitch's 335 px/s
     platforms,
     walls: (def.walls || []).map((w) => ({ id: `mw${(nextId += 1)}`, x: Math.round(w.x), yTop: Math.round(w.yTop), yBot: Math.round(w.yBot), style: 'measured' })),
+    barriers: (def.barriers || []).map((b, i) => ({ id: `mb_${i}`, x: Math.round(b.x), y: Math.round(b.yTop), h: Math.round(b.yBot - b.yTop), pc_perm: null })),
     route: def.route.map(node),
     rivalRoute: def.rivalRoute ? def.rivalRoute.map(node) : null,
     checkpoints: (def.checkpoints || []).map((p, index) => ({ index, ...at(p) })),

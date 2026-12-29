@@ -142,7 +142,7 @@ describe('R24 (#817): no built room has a floor you fall to and can\'t get back 
     globalThis.PIXI = saved.PIXI;
   });
 
-  const ctxFor = (row, stage) => ({ PIXI: fakePixi, kit, data: {}, param: () => null, stage, questId: row.quests[0], engine: {}, state: {}, run: {} });
+  const ctxFor = (row, stage) => ({ PIXI: fakePixi, kit, data: {}, param: () => null, stage, questId: row.quests[0], engine: { buildStreetScene: () => new fakePixi.Container() }, state: {}, run: {} });
   const roomBuff = (own) => ({ ...NORMAL_BUFF, ...(own || {}), jump: (own?.jump ?? 1) * REMAKE_ROOM_PHYSICS.jump, gravity: (own?.gravity ?? 1) * REMAKE_ROOM_PHYSICS.gravity, airFriction: REMAKE_ROOM_PHYSICS.airFriction });
 
   it('every stage a quest room moves to by a name is in the sweep', () => {
@@ -165,7 +165,7 @@ describe('R24 (#817): no built room has a floor you fall to and can\'t get back 
         const scene = row.room.build(ctx, stage);
         scenes += 1;
         const name = `${row.id}/${stage}`;
-        bad.push(...say(name, sceneTraps(scene, { buff: roomBuff(row.room.physics?.(ctx)), goals: GOALS[name] || [] })));
+        bad.push(...say(name, sceneTraps(scene, { buff: row.room.clientJump ? { ...NORMAL_BUFF, ...(row.room.physics?.(ctx) || {}) } : roomBuff(row.room.physics?.(ctx)), goals: GOALS[name] || [] })));
       }
     }
     assert.ok(scenes >= 30, `${scenes} scenes swept`);
@@ -196,7 +196,7 @@ describe('R24 (#817): no built room has a floor you fall to and can\'t get back 
       const c = raceCourse(id);
       const hazards = new Set(c.platforms.filter((p) => p.hazard).map((p) => p.id));
       for (const who of ['player', 'rival']) {
-        const r = sceneTraps({ ...c, spawn: c.spawn[who] }, { buff: { ...NORMAL_BUFF, gravity: c.gravity ?? 1 }, goals: c.finish ? [c.finish] : [], safeLine: (p) => hazards.has(p.id) });
+        const r = sceneTraps({ ...c, spawn: c.spawn[who] }, { buff: { ...NORMAL_BUFF, gravity: c.gravity ?? 1, speed: c.speed ?? 1 }, goals: c.finish ? [c.finish] : [], safeLine: (p) => hazards.has(p.id) });
         bad.push(...say(`race ${id} (${who})`, r));
       }
     }

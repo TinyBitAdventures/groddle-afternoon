@@ -292,6 +292,8 @@ function syncVisuals(ctx) {
 
 export const room = {
   id: 'color_unblocking',
+  /** Glitch's own jump (142 px) clears one block (135) and never two. */
+  clientJump: true,
   /** Keeps its own white void: the world-only Dametime tint stays off (G99). */
   ownLight: true,
   title: 'Color Unblocking',
@@ -464,11 +466,6 @@ export const room = {
       text: ctx.data.phase === 'done' ? 'You found the exit!' : 'Clear connected colored felt blocks to carve a path to the purple door.',
       stats: [['blocks cleared', `${total - left}/${total}`], ['groups popped', ctx.data.clears || 0]],
     };
-  },
-
-  /** Ours: a plain jump rises 106 px and a block is 135, so here it clears one (the charcoal one by the door has no other way over). */
-  physics() {
-    return { jump: 1.18 };
   },
 
   onLeave() {

@@ -575,6 +575,17 @@ export const RACE_PHYSICS = Object.freeze({
   climbSpeed: 2.35,
 });
 
+/** GSJS config_base.js physics normal, px a frame a frame at 60: 1190 px/s2. What the avatar falls at (js/avatar-step.js GRAVITY). */
+export const GLITCH_FALL = 1190 / 3600;
+
+/** The options routeTimeline and routePoseAt take for a course: the speed and the fall you have on it yourself. */
+export function racePace(course) {
+  return {
+    gravity: (course.gravity || 1) * (course.layout ? GLITCH_FALL / RACE_PHYSICS.gravity : 1),
+    runSpeed: RACE_PHYSICS.runSpeed * (course.speed || 1),
+  };
+}
+
 /** Can a standing-start jump clear dx while rising `rise` px (negative = drop)? */
 export function jumpReach(gravityScale = 1, physics = RACE_PHYSICS) {
   const g = physics.gravity * gravityScale;

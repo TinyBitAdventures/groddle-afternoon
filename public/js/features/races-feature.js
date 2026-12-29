@@ -77,7 +77,7 @@ import {
   settleRace,
   startDelayMessage,
   tickRace,
-  RACE_PHYSICS,
+  racePace,
 } from '../races.js?v=ab22a079';
 import { platformUnder, raceCourse, RACE_COURSE_IDS } from '../race-courses.js?v=3c0c3b85';
 import {
@@ -643,6 +643,7 @@ async function startRace(raceId, engine, opts = {}) {
     background,
     platforms: course.platforms,
     walls: course.walls,
+    barriers: course.barriers || [],
     spawn: mySpawn(),
     returnTo: record.returnTo,
   };
@@ -815,9 +816,12 @@ function myRoute() {
 }
 
 /** The checkpoints on my side (a twin-path climb mirrors them for slot 1). */
-/** The gravity and the run the scripted racers keep: the course's own, as yours. */
+/**
+ * The gravity and the run the scripted racers keep, as yours. A measured course's are Glitch's own (js/avatar-step.js GRAVITY);
+ * the older courses' stand in falls at RACE_PHYSICS' heavier one, which their paces were tuned in.
+ */
 function paceOpts() {
-  return { gravity: course.gravity, runSpeed: RACE_PHYSICS.runSpeed * (course.speed || 1) };
+  return racePace(course);
 }
 
 function myCheckpoint(index) {

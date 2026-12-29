@@ -368,6 +368,7 @@ export const BUREAUCRAT = 'Bureaucrat';
 
 export const room = {
   id: 'being_watched',
+  clientJump: true,
   title: 'Being Watched',
   kicker: 'Take a nap',
   icon: 'assets/sprites/quest-rooms/being_watched/cup_of_water.webp',
@@ -452,7 +453,7 @@ export const room = {
   },
 
   physics() {
-    return { speed: 1.0, gravity: 0.9 };
+    return null;
   },
 
   tick(ctx, _dtMs, now) {

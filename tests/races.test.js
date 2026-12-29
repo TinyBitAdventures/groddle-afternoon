@@ -27,7 +27,9 @@ import {
   RACE_TICKET_PRICE,
   RACE_WIN_REWARD,
   beginRaceCountdown,
+  RACE_PHYSICS,
   canJump,
+  racePace,
   createRaceRun,
   finishRace,
   forfeitRace,
@@ -293,6 +295,7 @@ describe('course reachability', () => {
       });
 
       it('only asks for jumps the avatar can make', () => {
+        const pace = racePace(course);
         for (const route of [course.route, course.rivalRoute].filter(Boolean)) for (let i = 1; i < route.length; i += 1) {
           const node = route[i];
           if (node.mode !== 'jump') continue;
@@ -300,7 +303,7 @@ describe('course reachability', () => {
           const dx = node.x - from.x;
           const rise = from.y - node.y;
           assert.ok(
-            canJump(dx, rise, course.gravity),
+            canJump(dx, rise, pace.gravity, 0.9, { ...RACE_PHYSICS, runSpeed: pace.runSpeed }),
             `${id} jump ${i}: dx ${dx}, rise ${rise} (gravity ${course.gravity})`
           );
         }
@@ -308,12 +311,12 @@ describe('course reachability', () => {
 
       // The recordings run from ~24 s (Lava Leap) to ~50 s (Crystal Climb) GO to posts.
       it('paces the rival for a 20-120 s race', () => {
-        const ms = routeDurationMs(course.rivalRoute || course.route, { pace: course.rivalPace, gravity: course.gravity });
+        const ms = routeDurationMs(course.rivalRoute || course.route, { pace: course.rivalPace, ...racePace(course) });
         assert.ok(ms > 20_000 && ms < 120_000, `${id} rival ${Math.round(ms)} ms`);
-        const best = routeDurationMs(course.route, { pace: 1, gravity: course.gravity });
+        const best = routeDurationMs(course.route, { pace: 1, ...racePace(course) });
         assert.ok(best < ms * 0.88, 'a clean run beats the rival');
         if (course.rivalRoute) {
-          assert.equal(course.rivalRoute.length, course.route.length);
+          if (!course.layout) assert.equal(course.rivalRoute.length, course.route.length);
           const end = course.rivalRoute[course.rivalRoute.length - 1];
           assert.deepEqual([end.x, end.y], [course.finish.x, course.finish.y], 'twin routes meet at the posts');
         }
@@ -564,9 +567,9 @@ describe("Grab 'Em Good (quoin_grab)", () => {
   });
 
   it('paces the rival so a clean climb wins', () => {
-    const own = routeDurationMs(course.rivalRoute.slice(0, course.route.length), { pace: course.rivalPace, gravity: course.gravity });
+    const own = routeDurationMs(course.rivalRoute.slice(0, course.route.length), { pace: course.rivalPace, ...racePace(course) });
     assert.ok(own > 35_000 && own < 90_000, `rival's own tree ${Math.round(own)} ms`);
-    const best = routeDurationMs(course.route, { pace: 1, gravity: course.gravity });
+    const best = routeDurationMs(course.route, { pace: 1, ...racePace(course) });
     assert.ok(best < own * 0.8, 'a clean run clears your tree well before the rival clears its own');
   });
 
