@@ -359,6 +359,61 @@
   else wireAll();
 })();
 
+// A dot on What's New, and on the menu that holds it, while there is a release this browser has not read about (Austin
+// 2026-12-29). The game and the page itself write what was read (js/whats-new.js READ_KEY); a browser that never
+// played has no such note, so a new visitor gets no dot and asks for nothing. The newest version is asked for once in
+// ten minutes a tab.
+(() => {
+  const READ = 'groddle-whats-new-read';
+  const NEWEST = 'groddle-whats-new-newest';
+  const PAGE = '/whats-new/';
+  const parts = (v) => (/^v?\d+\.\d+\.\d+$/.test(v || '') ? v.replace('v', '').split('.').map(Number) : null);
+  function newer(a, b) {
+    for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+    return false;
+  }
+
+  async function newest() {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(NEWEST) || 'null');
+      if (kept && Date.now() - kept.at < 600000) return kept.v;
+    } catch { /* storage blocked */ }
+    const r = await fetch('/play/whats-new.json', { cache: 'no-cache' });
+    const v = r.ok ? (await r.json())?.releases?.[0]?.version : '';
+    try { sessionStorage.setItem(NEWEST, JSON.stringify({ v, at: Date.now() })); } catch { /* storage blocked */ }
+    return v;
+  }
+
+  function dot(a) {
+    if (!a || a.querySelector('.site-nav-news')) return;
+    const mark = document.createElement('span');
+    mark.className = 'site-nav-news';
+    const word = document.createElement('span');
+    word.className = 'site-nav-news-word';
+    word.textContent = ', something new';
+    mark.append(word);
+    a.append(mark);
+  }
+
+  async function check() {
+    if (location.pathname.startsWith(PAGE) || !document.querySelector(`.site-nav a[href="${PAGE}"]`)) return;
+    try {
+      const read = parts(JSON.parse(localStorage.getItem(READ) || 'null')?.version);
+      if (!read) return;
+      const now = parts(await newest());
+      if (!now || !newer(now, read)) return;
+    } catch { return; } // storage blocked, or offline
+    for (const a of document.querySelectorAll(`.site-nav-links a[href="${PAGE}"]`)) {
+      dot(a);
+      dot(a.closest('.site-nav-sub')?.querySelector(':scope > a'));
+    }
+    for (const b of document.querySelectorAll('.site-nav-menu-btn, .site-nav-menu')) b.dataset.news = '1';
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check);
+  else check();
+})();
+
 // The administrators' Console link (Austin 2026-11-09). Never in a page's HTML (bar the console's own, served
 // only to an administrator): added only after GET /console/me (uncached, per reader) says yes, and asked only in
 // a browser that has been an administrator's (HINT, set on the console or under the Minn bar). A no clears HINT.

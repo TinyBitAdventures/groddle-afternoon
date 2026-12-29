@@ -6,6 +6,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { FALLBACK, SECTIONS, applyToHtml, currentChild, currentIndex, panelLinks, parseMenu, renderItem, renderLinks } from '../tools/site-nav/apply.mjs';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
+import { ICONS, MENUS, ROWS, STYLESHEET, withIcons } from '../tools/site-nav/icons.mjs';
+import { theGameMenu } from '../tools/site-nav/the-game-menu.mjs';
 import { PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -333,10 +335,47 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     }
   });
 
+  it('leads a panel of columns with its links that have a description (The Game, Austin 2026-12-29)', () => {
+    const links = parseMenu(readFileSync(join(fixtures, 'the-game.html'), 'utf8'));
+    assert.deepEqual(links.map((l) => l.label), ['The Game', 'Multiplayer', 'Project', 'Play'], 'three menus and Play');
+    const line = renderItem(links[0], 0, true, '/guide/the-screen/');
+    assert.ok(!line.includes('\n'));
+    assert.match(line, /^<div class="site-nav-sub"><a href="\/whats-new\/" aria-current="page">The Game<\/a>/);
+    assert.match(line, /<div class="site-nav-panel site-nav-panel-groups site-nav-panel-lead" id="site-nav-sub-0" hidden><div class="site-nav-lead"><a href="\/whats-new\/">What&#039;s New <small>Every change, by day or version<\/small><\/a><a href="\/guide\/" aria-current="page">Guide <small>/);
+    assert.match(line, /<\/div><div class="site-nav-panel-foot"><a href="\/encyclopedia\/#q">Search the Encyclopedia<\/a><\/div><\/div><\/div>$/, 'the other loose link keeps the footer row');
+    for (const [path, label] of [['/whats-new/', "What&#039;s New"], ['/encyclopedia/', 'Encyclopedia'], ['/encyclopedia/items/apple/', 'Items']]) {
+      assert.equal(currentIndex(links, path), 0, path);
+      const marked = [...renderLinks(links, path).matchAll(/<a href="[^"]*" aria-current="page">([^<]+?) ?(?:<small>[^<]*<\/small>)?<\/a>/g)].map((m) => m[1]);
+      assert.deepEqual(marked, ['The Game', label], path);
+    }
+  });
+
+  it('makes The Game out of the menu before it, once (tools/site-nav/the-game-menu.mjs)', () => {
+    const before = `<!-- wp:navigation-link {"label":"Guide","url":"/guide/","kind":"custom","isTopLevelLink":true} /-->\n\n${GROUPED}`;
+    const out = theGameMenu(before);
+    assert.ok(out.changed);
+    const links = parseMenu(out.markup);
+    assert.deepEqual(links.map((l) => l.label), ['The Game', 'Players', 'Community', 'Project', 'Play']);
+    assert.deepEqual(links[0].children.map((c) => c.label), ["What's New", 'Guide', 'Encyclopedia', 'Things', 'World', 'Doing', 'Search the Encyclopedia']);
+    assert.deepEqual(links.slice(1), parseMenu(GROUPED).slice(1), 'the other menus as they were');
+    assert.equal(theGameMenu(out.markup).changed, false);
+    assert.throws(() => theGameMenu(MENU), /Encyclopedia submenu/);
+  });
+
+  it('draws a picture for every row that shows one, and the stylesheet has the drawings as they are', () => {
+    const css = readFileSync(STYLESHEET, 'utf8');
+    assert.equal(withIcons(css), css, 'run node tools/site-nav/icons.mjs');
+    const [game, ...rest] = parseMenu(readFileSync(join(fixtures, 'the-game.html'), 'utf8'));
+    const rows = [...game.children.filter((c) => c.description), ...rest.flatMap((l) => panelLinks(l.children))];
+    assert.deepEqual(rows.map((l) => l.href).filter((h) => !ICONS[ROWS[h]]), []);
+    assert.deepEqual([game, ...rest].filter((l) => l.children).map((l) => l.href).filter((h) => !ICONS[MENUS[h]]), []);
+    assert.deepEqual(Object.keys(ICONS).filter((k) => ![...Object.values(ROWS), ...Object.values(MENUS)].includes(k)), [], 'none unused');
+  });
+
   it('draws the same markup as the theme, and the chat app\'s layout of it (php: SiteNav::parse and nav)', { skip: (skipWithoutSite || (!existsSync(join(engine, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')) }, () => {
     const paths = ['/', '/items/', '/players/', '/project/', '/restoration/', '/restoration/history/', '/restoration/gaps/', '/contribute/', '/compare/', '/changelog/a-note/', '/code/', '/codex/', '/tj/', '/tj/cartoons/x/', '/tj/deeper/', '/deepest/', '/empty/', '/play/online/',
       '/encyclopedia/', '/encyclopedia/streets/groddle-meadow/', '/encyclopedia/feats/', '/encyclopedia/items/apple/'];
-    for (const file of ['header-menu.html', 'submenus.html', 'grouped.html', 'nested.html']) {
+    for (const file of ['header-menu.html', 'submenus.html', 'grouped.html', 'nested.html', 'the-game.html']) {
       let out;
       try {
         out = JSON.parse(execFileSync(PHP, [join(fixtures, 'site-nav.php'), engine, sitePath(''), join(fixtures, file), ...paths], { encoding: 'utf8' }));
@@ -345,7 +384,7 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
         throw err;
       }
       const links = parseMenu(readFileSync(join(fixtures, file), 'utf8'));
-      const asRows = (list) => list.map(({ label, href, className, children }) => (children ? [label, href, className, asRows(children)] : [label, href, className]));
+      const asRows = (list) => list.map(({ label, href, className, children, description }) => (children ? [label, href, className, asRows(children)] : (description ? { 0: label, 1: href, 2: className, d: description } : [label, href, className])));
       assert.deepEqual(out.links, asRows(links), file);
       for (const path of paths) {
         const php = out.nav[path].match(/<div class="site-nav-links">\n([\s\S]*?)\n\s*<\/div>/)[1].split('\n').map((l) => l.trim());

@@ -74,6 +74,6 @@ describe("the website's What's New page", { skip }, () => {
   it('no long dashes in its words, in the page or its script', () => {
     const js = readFileSync(join(SITE_DIR, 'whats-new/whats-new.js'), 'utf8');
     for (const text of [at('words', { 'whats-new-all.json': ALL, 'changes.json': CHANGES }), js]) assert.doesNotMatch(text, /[–—]|&#821[12];/);
-    assert.doesNotMatch(js, /localStorage\.setItem/, 'the last read version is the game\'s to write');
+    assert.match(js, /localStorage\.setItem\('groddle-whats-new-read', JSON\.stringify\(\{ version: VS\[0\]\.v, at: Date\.now\(\) \}\)\)/, 'being here is reading: the menu dot goes');
   });
 });

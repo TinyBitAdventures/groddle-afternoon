@@ -11,7 +11,8 @@
  * indented beneath it in the panel's one column (Austin 2026-11-12), and one
  * without a url is a heading: that panel lays its submenus out as headed
  * groups side by side, its own plain links the footer row (Austin
- * 2026-11-05). One line per top-level item: applyToHtml ends the links at the first
+ * 2026-11-05). A plain link there with a description leads the panel as a larger
+ * row instead (Austin 2026-12-29, The Game). One line per top-level item: applyToHtml ends the links at the first
  * line that is only </div>. sync-to-cove.sh runs it on the copy in the
  * site's game/ folder; the spike's own pages keep their links.
  *
@@ -74,7 +75,9 @@ function readLink(node, needsUrl = true) {
   try { attrs = node.json ? JSON.parse(node.json) : {}; } catch { attrs = {}; }
   const label = decode(String(attrs.label ?? '')).trim();
   const href = String(attrs.url ?? '').trim();
-  return label && (href || !needsUrl) ? { label, href, className: String(attrs.className ?? '').trim() } : null;
+  if (!label || (!href && needsUrl)) return null;
+  const description = decode(String(attrs.description ?? '')).trim();
+  return { label, href, className: String(attrs.className ?? '').trim(), ...(description ? { description } : {}) };
 }
 
 /** A submenu's blocks, deeper submenus' blocks in their place after them (SiteNav::inner). */
@@ -121,20 +124,23 @@ export function parseMenu(markup) {
 const isGroup = (c) => Array.isArray(c.children);
 /** A panel whose submenus are columns: one of them is a heading without a url (SiteNav::columns). */
 const isColumns = (children) => children.some((c) => isGroup(c) && !c.href);
+/** A plain link with a description, in a panel of columns: a larger row before them (SiteNav::isLead). */
+const isLead = (c) => !isGroup(c) && Boolean(c.description);
 const plain = ({ label, href, className }) => ({ label, href, className });
 
 /**
  * A panel's links in the order it draws them (SiteNav::panelLinks): a plain
  * panel's list, a nested one's links each followed by the links beneath it,
- * or each group's heading link (when it has a url) and links, then the footer
- * row's.
+ * or the larger rows, each group's heading link (when it has a url) and links,
+ * then the footer row's.
  */
 export function panelLinks(children = []) {
   if (!children.some(isGroup)) return children;
   if (!isColumns(children)) return children.flatMap((c) => [plain(c), ...(c.children || [])]);
   return [
+    ...children.filter(isLead),
     ...children.filter(isGroup).flatMap((g) => [...(g.href ? [{ label: g.label, href: g.href, className: '' }] : []), ...g.children]),
-    ...children.filter((c) => !isGroup(c)),
+    ...children.filter((c) => !isGroup(c) && !isLead(c)),
   ];
 }
 
@@ -174,8 +180,8 @@ export function currentChild(children, pagePath) {
   return best;
 }
 
-const anchor = ({ label, href, className }, current) =>
-  `<a${className ? ` class="${esc(className)}"` : ''} href="${esc(href)}"${current ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+const anchor = ({ label, href, className }, current, description = '') =>
+  `<a${className ? ` class="${esc(className)}"` : ''} href="${esc(href)}"${current ? ' aria-current="page"' : ''}>${esc(label)}${description ? ` <small>${esc(description)}</small>` : ''}</a>`;
 
 /**
  * One top-level item on one line: a link, or a submenu's link, toggle and
@@ -199,12 +205,13 @@ export function renderItem(link, index, current, pagePath) {
  * a heading (a submenu without a url): the groups side by side
  * (.site-nav-groups; site-nav.css stacks them on a phone), each a labelled
  * group under its heading, then the panel's own links in the footer row
- * (.site-nav-panel-foot). `child` counts the links in panelLinks() order.
+ * (.site-nav-panel-foot). Its own links with a description come first, as larger
+ * rows (.site-nav-lead). `child` counts the links in panelLinks() order.
  */
 export function renderPanel(children, id, child) {
   let k = 0;
   const mark = () => k++ === child;
-  const loose = () => children.filter((c) => !isGroup(c)).map((c) => anchor(c, mark())).join('');
+  const loose = (want = () => true) => children.filter((c) => !isGroup(c) && want(c)).map((c) => anchor(c, mark())).join('');
   if (!children.some(isGroup)) return `<div class="site-nav-panel" id="${id}" hidden>${loose()}</div>`;
   if (!isColumns(children)) {
     const list = children.map((c) => `<li>${anchor(c, mark())}`
@@ -212,14 +219,15 @@ export function renderPanel(children, id, child) {
       + '</li>').join('');
     return `<div class="site-nav-panel site-nav-panel-nest" id="${id}" hidden><ul class="site-nav-list">${list}</ul></div>`;
   }
+  const lead = children.filter(isLead).map((c) => anchor(c, mark(), c.description)).join('');
   const groups = children.filter(isGroup).map((g, n) => {
     const hid = `${id}-h${n}`;
     const head = g.href ? anchor({ label: g.label, href: g.href, className: '' }, mark()) : esc(g.label);
     return `<div class="site-nav-group${g.className ? ` ${esc(g.className)}` : ''}" role="group" aria-labelledby="${hid}">`
       + `<span class="site-nav-head" id="${hid}">${head}</span>${g.children.map((c) => anchor(c, mark())).join('')}</div>`;
   }).join('');
-  const foot = loose();
-  return `<div class="site-nav-panel site-nav-panel-groups" id="${id}" hidden><div class="site-nav-groups">${groups}</div>`
+  const foot = loose((c) => !isLead(c));
+  return `<div class="site-nav-panel site-nav-panel-groups${lead ? ' site-nav-panel-lead' : ''}" id="${id}" hidden>${lead ? `<div class="site-nav-lead">${lead}</div>` : ''}<div class="site-nav-groups">${groups}</div>`
     + `${foot ? `<div class="site-nav-panel-foot">${foot}</div>` : ''}</div>`;
 }
 
