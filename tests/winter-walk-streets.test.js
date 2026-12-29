@@ -14,37 +14,35 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import { OWNED_STREETS, streetOwner } from '../public/js/location-events.js?v=51d98b1c';
-import { JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=65ac0bb5';
+import { JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=eaf898ad';
 import { WINTER_HAVEN_STREET_ID, WINTER_WALK_STREET_ID } from '../public/js/winter-walk.js?v=2d2b2bac';
 import {
+  WINTER_HAVEN_BOARDWALK_BREAKS,
   WINTER_HAVEN_BOARDWALK_Y,
-  WINTER_HAVEN_FIRE_X,
-  WINTER_HAVEN_GROUND_Y,
+  WINTER_HAVEN_EXIT_SIGN,
   WINTER_HAVEN_LADDER,
   WINTER_HAVEN_LANDING,
   WINTER_HAVEN_PILLARS,
-  WINTER_HAVEN_TREES,
   WINTER_HAVEN_SOURCE_TSID,
-  WINTER_HAVEN_STEP,
   WINTER_HAVEN_TSID,
   WINTER_HUB,
   WINTER_REPEAT_SOURCE_TSIDS,
-  WINTER_WALK_ARCH,
   WINTER_WALK_CAMP,
-  WINTER_WALK_CAPTION,
-  WINTER_WALK_CURLS,
-  WINTER_WALK_CURL_SPLAYS,
   WINTER_WALK_ICICLES,
-  WINTER_WALK_OVERHANG,
+  WINTER_WALK_LEDGES,
   WINTER_WALK_PASSAGE,
   WINTER_WALK_PILLARS,
+  WINTER_WALK_PILLAR_PLATFORM,
   WINTER_WALK_SOURCE_TSID,
   WINTER_WALK_START,
   WINTER_WALK_TSID,
   isWinterStreetTsid,
   winterStreetEcology,
-} from '../public/js/winter-walk-streets.js?v=ef04693a';
-import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=32bc4791';
+  winterWalkFloorAt,
+} from '../public/js/winter-walk-streets.js?v=a8055492';
+import { LAYOUT as HAVEN_LAYOUT } from '../public/js/winter-haven-art.js?v=f3be70e0';
+import { LAYOUT as WALK_LAYOUT } from '../public/js/winter-walk-art.js?v=b5633cf4';
+import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=49c94cf8';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=2f772aad';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=a8bbd053';
 
@@ -138,256 +136,160 @@ describe('Winter Walk and Winter Haven: street JSON', () => {
   });
 });
 
-describe('Winter Walk after the snaps', () => {
+describe('Winter Walk measured from mackenzie\'s picture (js/winter-walk-art.js)', () => {
   const floor = walk.platforms.filter((p) => p.id.startsWith('plat_ww_floor'));
+  const decos = walk.layers.flatMap((l) => l.decos);
+  const byId = (id) => decos.find((d) => d.id === id);
+  const top = (id) => walk.platforms.find((p) => p.id === id);
 
-  it('is the standard -3000..3000 with one floor at the source start height, end to end', () => {
-    assert.deepEqual(walk.bounds, { l: -3000, r: 3000, t: -1000, b: 0 });
-    assert.ok(floor.every((p) => p.y1 === WINTER_WALK_START.y && p.y2 === WINTER_WALK_START.y));
+  it('is built of Tiny Speck\'s own pieces, nothing drawn and nothing made: the picture\'s size, 1 to 1', () => {
+    assert.deepEqual(walk.bounds, { l: -3000, r: 3000, t: -700, b: 0 });
+    assert.deepEqual(WALK_LAYOUT.size, [6000, 700]);
+    const measured = walk.layers.filter((l) => /^T_ww_\d+$/.test(l.id));
+    assert.equal(measured.reduce((n, l) => n + l.decos.length, 0), WALK_LAYOUT.layers.reduce((n, l) => n + l.decos.length, 0));
+    assert.ok(measured.length <= 8, `${measured.length} measured layers`);
+    for (const d of decos) {
+      assert.ok(manifest.has(d.sprite), `${d.sprite}: one of Tiny Speck's own`);
+      assert.equal(madeDecos[d.sprite], undefined, `${d.sprite} is not a made piece`);
+    }
+    assert.ok(!decos.some((d) => /^gz_ai_/.test(d.sprite)), 'G912\'s made arch and curls are gone');
+    // The curling plants are Tiny Speck's vines, the snowy trees tree_bare_tall_1 with stacked branches.
+    assert.ok(decos.filter((d) => /^vine_/.test(d.sprite)).length >= 8);
+    assert.ok(decos.filter((d) => d.sprite === 'tree_bare_tall_1').length >= 3);
+  });
+
+  it('the floor runs end to end on players\' feet, and you start where winter_walk.js drops you', () => {
     const xs = floor.map((p) => [p.x1, p.x2]).sort((a, b) => a[0] - b[0]);
-    assert.equal(xs[0][0], walk.bounds.l);
-    assert.equal(xs.at(-1)[1], walk.bounds.r);
+    assert.deepEqual([xs[0][0], xs.at(-1)[1]], [walk.bounds.l, walk.bounds.r]);
     for (let i = 1; i < xs.length; i += 1) assert.equal(xs[i][0], xs[i - 1][1], 'no gaps');
-  });
-
-  it('starts where winter_walk.js drops you, beside the campfire with the teepee just past it (8417912672)', () => {
+    for (const p of floor) assert.deepEqual([p.y1, p.y2], [winterWalkFloorAt(p.x1), winterWalkFloorAt(p.x2)], p.id);
+    // Cleops' feet: y 623 at x 84 (Winter Walk2), y 603 at x 2092 (Winter Walk3).
+    assert.ok(Math.abs(winterWalkFloorAt(84 - 3000) - (623 - 700)) <= 4);
+    assert.ok(Math.abs(winterWalkFloorAt(2092 - 3000) - (603 - 700)) <= 2);
     const [first] = routeCandidates(walk, 'surface');
-    assert.equal(first.x + walk.bounds.l, WINTER_WALK_START.x);
-    assert.equal(first.y + walk.bounds.t, WINTER_WALK_START.y);
-    const mid = walk.layers.find((l) => l.id === 'middleground').decos;
-    const fire = mid.find((d) => d.id === 'campfire');
-    const tent = mid.find((d) => d.id === 'teepee');
-    assert.deepEqual([fire.sprite, tent.sprite], ['juju_grandma_campfire_01a_al1', 'juju_grandma_tent_01a_al1']);
-    assert.ok(fire.x > WINTER_WALK_START.x && fire.x - WINTER_WALK_START.x < 200 && tent.x > fire.x);
+    assert.deepEqual([first.x + walk.bounds.l, first.y + walk.bounds.t], [WINTER_WALK_START.x, WINTER_WALK_START.y]);
+  });
+
+  it('starts beside the campfire with the teepee just past it (8417912672)', () => {
+    const fire = walk.layers.find((l) => l.id === 'middleground').decos.find((d) => d.id === 'campfire');
+    assert.equal(fire.sprite, 'juju_grandma_campfire_01a_al1');
+    assert.equal(fire.animated, true);
     assert.equal(fire.x, WINTER_WALK_CAMP.fire);
+    assert.ok(fire.x > WINTER_WALK_START.x && fire.x - WINTER_WALK_START.x < 200 && WINTER_WALK_CAMP.tent > fire.x);
+    assert.ok(decos.some((d) => d.sprite === 'juju_grandma_tent_01a_al1' && Math.abs(d.x + walk.bounds.l - WINTER_WALK_CAMP.tent) <= 2));
   });
 
-  it('has the snow pillars of 8417912992, each one hop up, and the return leg begins on the floor', () => {
-    for (const p of WINTER_WALK_PILLARS) {
-      const plat = walk.platforms.find((q) => q.y1 === p.top && q.x1 < p.x && q.x2 > p.x);
-      assert.ok(plat, `pillar at ${p.x}`);
+  it('G472: five big icicles hang where the picture has them and land where Cleops\' pictures show them', () => {
+    assert.deepEqual(WINTER_WALK_ICICLES.map((ic) => ic.id), [1, 2, 3, 4, 5].map((i) => `walk_icicle_${i}`));
+    for (const ic of WINTER_WALK_ICICLES) {
+      const d = byId(ic.id);
+      assert.equal(d?.sprite, 'icicle_1b_al1', ic.id);
+      assert.ok(Math.abs(d.x + walk.bounds.l - ic.x) <= 2, `${ic.id} x`);
+      assert.ok(d.y + walk.bounds.t - d.h <= walk.bounds.t, `${ic.id} hangs from above the view`);
+      // Down: its cap 18 px over the walk line, the line inside the cap, standing in the snow.
+      const cap = d.y - d.h + ic.drop + walk.bounds.t;
+      assert.ok(Math.abs(ic.stand.y - cap - 18) <= 1);
+      assert.ok(ic.stand.x2 - ic.stand.x1 < d.w && ic.stand.x1 < ic.x && ic.stand.x2 > ic.x);
+      assert.ok(ic.stand.y < winterWalkFloorAt(ic.x), `${ic.id} stands over the floor`);
     }
-    assert.ok(WINTER_WALK_PILLARS.some((p) => p.top === WINTER_WALK_START.y - HOP));
-    for (let i = 1; i < WINTER_WALK_PILLARS.length; i += 1) assert.ok(Math.abs(WINTER_WALK_PILLARS[i].top - WINTER_WALK_PILLARS[i - 1].top) <= HOP);
+  });
+
+  it('the far three stand short, middle, tall (Cleops\' Winter Walk8), each one hop, and the way home pays on them', () => {
+    const [a, b, c] = WINTER_WALK_PILLARS;
+    assert.ok(a.top > b.top && b.top > c.top);
+    assert.ok(winterWalkFloorAt(a.x) - a.top <= 136 && a.top - b.top <= 136 && b.top - c.top <= 136);
+    for (const [i, p] of WINTER_WALK_PILLARS.entries()) {
+      assert.deepEqual([top(`plat_ww_pillar_${i + 1}`).x1, top(`plat_ww_pillar_${i + 1}`).y1], [p.x - p.half, p.top]);
+      assert.equal(byId(p.id)?.sprite, 'icicle_1b_al1', p.id);
+      // Austin 2026-12-29: laid out hanging from the overhang (mackenzie's picture), they drop to stand in the snow on the way home.
+      assert.ok(byId(p.id).y < 300, `${p.id} hangs`);
+      assert.ok(byId(p.id).y + p.drop > 700 && byId(p.id).y + p.drop < 900, `${p.id} stands with its point in the snow`);
+      assert.equal(WINTER_WALK_PILLAR_PLATFORM(i), `plat_ww_pillar_${i + 1}`);
+    }
+    // On the way out the pillars hang: the one mote the route puts on the first one's cap floats there, a jump off the floor.
+    const out = routeCandidates(walk, 'surface');
+    const outPicks = [0, 1, 2, 3, 4, 5].map((i) => out[Math.round((0.12 + 0.72 * (i / 5)) * (out.length - 1))].id);
+    for (const id of outPicks.filter((id) => id.startsWith('plat_ww_pillar'))) assert.equal(id, 'plat_ww_pillar_1');
+    assert.ok(winterWalkFloorAt(a.x) - a.top <= 136);
     const ret = routeCandidates(walk, 'return');
-    assert.equal(ret[0].y + walk.bounds.t, WINTER_WALK_START.y, `the homeward leg starts on the floor, not on ${ret[0].id}`);
-    // The passage out and the way home are at the right end.
-    assert.equal(routeCandidates(walk, 'surface').at(-1).x + walk.bounds.l, 2875);
-  });
-});
-
-describe('Winter Walk, round 5 (the Tribute Blog and the 147 Snaps)', () => {
-  const layer = (id) => walk.layers.find((l) => l.id === id);
-  const mid = layer('middleground').decos;
-
-  it('G912: the made tree arch stands round the caption, the caption between its trunks (Snaps 82043, 81189)', () => {
-    const sprites = new Set(walk.layers.flatMap((l) => l.decos.map((d) => d.sprite)));
-    // No CC0 stand-ins (Austin 2026-10-31), and the bare tree that stood in its place is gone from there.
-    for (const name of ['corey3_tree_redBare_n2', 'ground_cutaway_hollow3', 'plant_fern_1', 'plant_fern_4', 'plant_giant_fern_1']) assert.ok(!sprites.has(name), name);
-    const arch = mid.filter((d) => d.sprite === 'gz_ai_ww_tree_arch');
-    assert.equal(arch.length, 1);
-    const [a] = arch;
-    assert.deepEqual([a.w, a.h, a.x], [WINTER_WALK_ARCH.w, WINTER_WALK_ARCH.h, WINTER_WALK_ARCH.x]);
-    assert.ok(a.y >= WINTER_WALK_START.y && a.y - WINTER_WALK_START.y <= 16, 'its roots on the floor');
-    assert.ok(!mid.some((d) => d.sprite === 'heights_tree_bare_4' && Math.abs(d.x - a.x) < a.w / 2), 'no bare tree inside the arch');
-    // The caption sits midway between the trunks, inside the opening and under the crossing branches.
-    const [l, r] = WINTER_WALK_ARCH.trunks.map((f) => a.x - a.w / 2 + f * a.w);
-    assert.ok(Math.abs((l + r) / 2 - WINTER_WALK_CAPTION.x) <= 4, 'centred between the trunks');
-    assert.ok(WINTER_WALK_CAPTION.y > a.y - a.h && WINTER_WALK_CAPTION.y < a.y - 100);
-    // Nothing else grows under the caption between the trunks but the low plants (82043, 81189: open snow).
-    for (const d of mid.filter((q) => q.x > l + 40 && q.x < r - 40 && q.z > a.z)) assert.match(d.sprite, /^gz_ai_ww_curl_/, `${d.sprite} at ${d.x}`);
-    assert.match(walk.why.made, /made for Groddle/);
-    assert.doesNotMatch(walk.why.notBuilt, /arch|curling|no CC0 piece/);
-  });
-
-  it('G912: the curling plants grow as splayed clusters of two or three copies, mirrored, 70-100%, roots together', () => {
-    const curls = mid.filter((d) => /^gz_ai_ww_curl_/.test(d.sprite));
-    assert.equal(curls.length, WINTER_WALK_CURLS.reduce((n, c) => n + WINTER_WALK_CURL_SPLAYS[c.splay].length, 0));
-    for (const [i, c] of WINTER_WALK_CURLS.entries()) {
-      const copies = curls.filter((d) => d.id.startsWith(`walk_curl_${i + 1}_`));
-      assert.ok(copies.length >= 2 && copies.length <= 3, `plant ${i + 1}`);
-      assert.ok(copies.every((d) => d.sprite === `gz_ai_ww_curl_${c.kind}`));
-      assert.ok(copies.some((d) => d.flip) && copies.some((d) => !d.flip), `plant ${i + 1}: one copy mirrored`);
-      const hs = copies.map((d) => d.h);
-      assert.ok(Math.min(...hs) / Math.max(...hs) >= 0.69, `plant ${i + 1}: 70-100%`);
-      assert.ok(Math.max(...copies.map((d) => d.x)) - Math.min(...copies.map((d) => d.x)) < Math.max(...copies.map((d) => d.w)), `plant ${i + 1}: roots together`);
-      // They stand on the floor, behind the front ground plane (its top is 26 under the feet).
-      assert.ok(copies.every((d) => d.y >= WINTER_WALK_START.y && d.y < WINTER_WALK_START.y + 26));
-      // Clear of the icicles' fall and the pillars.
-      for (const ic of WINTER_WALK_ICICLES) assert.ok(Math.abs(c.x - ic.x) > 80, `plant ${i + 1} clear of the icicle at ${ic.x}`);
-      for (const p of WINTER_WALK_PILLARS) assert.ok(Math.abs(c.x - p.x) > p.w, `plant ${i + 1} clear of the pillar at ${p.x}`);
-    }
-    // Where the Snaps show them: the tall ones left of the arch and at its right trunk, a low one in front of it.
-    const archL = WINTER_WALK_ARCH.x - WINTER_WALK_ARCH.w / 2;
-    const archR = WINTER_WALK_ARCH.x + WINTER_WALK_ARCH.w / 2;
-    assert.ok(WINTER_WALK_CURLS.some((c) => c.kind === 'tall' && c.x < archL + 40 && c.x > archL - 120));
-    assert.ok(WINTER_WALK_CURLS.some((c) => c.kind === 'tall' && c.x > WINTER_WALK_ARCH.x && c.x < archR));
-    assert.ok(WINTER_WALK_CURLS.some((c) => c.kind === 'low' && c.x > archL && c.x < archR));
-  });
-
-  it('big icicles hang from the streaked overhang, over head height and clear of the pillar tops', () => {
-    const icicles = mid.filter((d) => d.sprite === 'icicle_1a_al1');
-    assert.equal(icicles.length, WINTER_WALK_ICICLES.length);
-    assert.equal(mid.filter((d) => d.sprite === 'snow_cliffface_mask_01a_al1').length, WINTER_WALK_OVERHANG.length);
-    for (const d of icicles) {
-      const top = d.y - d.h;
-      assert.ok(top < -450 + 30, 'the cap tucks under the overhang');
-      assert.ok(WINTER_WALK_START.y - d.y >= 100, `the point at ${d.y} stays over a standing head`);
-      for (const p of walk.platforms.filter((q) => q.id.startsWith('plat_ww_pillar'))) {
-        assert.ok(d.x + d.w / 2 < p.x1 || d.x - d.w / 2 > p.x2, `${d.id} clear of ${p.id}`);
-      }
-    }
-  });
-
-  it('the far end is a blizzard bank: soft white behind and in front, three pillars short, middle, tall', () => {
-    for (const id of ['T_ww_fog', 'T_ww_fog_front']) assert.ok(layer(id).decos.length && layer(id).decos.every((d) => d.sprite === 'freeze_single_v1_al1'), id);
-    assert.ok(layer('T_ww_fog_front').z > 0, 'the near edge draws in front');
-    const far = WINTER_WALK_PILLARS.filter((p) => p.x > 2000);
-    assert.equal(far.length, 3);
-    assert.ok(far[0].top > far[1].top && far[1].top > far[2].top);
-    // The homeward leg starts on the floor and its three motes (1,098, 600, 720) land on them (82003).
-    const ret = routeCandidates(walk, 'return');
+    assert.ok(ret[0].id.startsWith('plat_ww_floor'), `the homeward leg starts on the floor, not on ${ret[0].id}`);
+    assert.ok(ret[0].x + walk.bounds.l > WINTER_WALK_PASSAGE.x, 'past the big block');
     const picks = [0, 1, 2].map((i) => ret[Math.round((0.12 + 0.72 * (i / 2)) * (ret.length - 1))]);
-    assert.deepEqual(picks.map((r) => r.id), ['plat_ww_pillar_4', 'plat_ww_pillar_5', 'plat_ww_pillar_6']);
+    assert.deepEqual(picks.map((r) => r.id), ['plat_ww_pillar_1', 'plat_ww_pillar_2', 'plat_ww_pillar_3']);
+    // The way home leaves from the blizzard, past the tall pillar.
+    assert.ok(ret.at(-1).x + walk.bounds.l > c.x + c.half);
   });
 
-  it('every pillar is reached on the remake jump from the floor, and nothing strands you (reach graph)', () => {
-    for (const [l, r] of [[1000, 1900], [2050, 3000]]) {
-      const sub = {
-        ...walk,
-        bounds: { ...walk.bounds, l, r },
-        layers: [],
-        platforms: walk.platforms.filter((p) => p.x2 > l && p.x1 < r).map((p) => ({ ...p, x1: Math.max(l, p.x1), x2: Math.min(r, p.x2) })),
-      };
-      const res = reachStreet(sub, [{ x: l + 60, y: WINTER_WALK_START.y - 4, from: 'left' }, { x: r - 60, y: WINTER_WALK_START.y - 4, from: 'right' }]);
-      assert.ok(res.arrivals.every((a) => a.stands));
-      assert.deepEqual(res.unreached, [], `${l}..${r}`);
-      assert.deepEqual(res.traps, []);
-      for (const p of sub.platforms.filter((q) => q.id.startsWith('plat_ww_pillar'))) {
-        assert.ok(res.surfaces.filter((x) => x.line === p.id).every((x) => x.reached), p.id);
-      }
-    }
+  it('with the icicles down, every ledge, icicle and pillar is reached on the remake\'s jump, and nothing strands you (reach graph)', () => {
+    const street = { ...walk, layers: [], platforms: [...walk.platforms] };
+    WINTER_WALK_ICICLES.forEach((ic, i) => street.platforms.push({ id: `plat_ww_fallen_icicle_${i + 1}`, x1: ic.stand.x1, y1: ic.stand.y, x2: ic.stand.x2, y2: ic.stand.y, pc_perm: -1 }));
+    const res = reachStreet(street, [{ x: WINTER_WALK_START.x, y: WINTER_WALK_START.y - 4, from: 'start' }]);
+    assert.ok(res.arrivals.every((a) => a.stands));
+    assert.deepEqual(res.traps, []);
+    for (const p of street.platforms) assert.ok(res.surfaces.filter((x) => x.line === p.id).some((x) => x.reached), p.id);
+    // And without them the ledges are out of reach: the icicles are the way up, as in the pictures.
+    const bare = reachStreet({ ...walk, layers: [] }, [{ x: WINTER_WALK_START.x, y: WINTER_WALK_START.y - 4, from: 'start' }]);
+    for (const l of WINTER_WALK_LEDGES) assert.ok(!bare.surfaces.filter((x) => x.line === l.id).some((x) => x.reached), l.id);
   });
 });
 
-describe('G1161: snow-mottled tan ground to the bottom of the view (Snaps PHV90CU6KG22L76_83293, Flickr 8273330942, 8264519059)', () => {
-  const layer = (id) => walk.layers.find((l) => l.id === id);
-  const toWorld = (d) => ({ sprite: d.sprite, x: d.x + walk.bounds.l, y: d.y + walk.bounds.t, w: d.w, h: d.h });
-  const snow = layer('T_ww_front').decos.filter((d) => /^(whitesnow_|snow_patch_)/.test(d.sprite)).map(toWorld);
-
-  it('lays rows of snow patches in front of the feet, end to end and on past the street bottom', () => {
-    assert.ok(snow.length >= 60, `${snow.length} patches`);
-    const feet = WINTER_WALK_START.y;
-    // In front of the walk line only: no patch reaches up over the feet (the layer draws in front of the avatar).
-    for (const d of snow) assert.ok(d.y - d.h >= feet + 4, `patch at ${d.x},${d.y} over the feet`);
-    const rows = new Set(snow.map((d) => Math.round((d.y - feet) / 30)));
-    assert.ok(rows.size >= 5, 'several depths');
-    assert.ok(Math.max(...snow.map((d) => d.y)) > walk.bounds.b + 150, 'runs on below the street');
-    const xs = snow.map((d) => d.x).sort((a, b) => a - b);
-    assert.ok(xs[0] < walk.bounds.l + 300 && xs.at(-1) > walk.bounds.r - 300);
-    for (const d of snow) assert.ok(manifest.has(d.sprite) || existsSync(join(pub, 'assets/decos/groddle', `${d.sprite}.webp`)));
-  });
-
-  it('tints both ground layers a warm tan (red over green), not grey-brown', () => {
-    for (const id of ['T_ww_ground', 'T_ww_front_ground']) {
-      const c = layer(id).filters.tintColor;
-      const [r, g, b] = [(c >> 16) & 255, (c >> 8) & 255, c & 255];
-      assert.ok(r - g >= 25 && g > b, `${id} tint ${c.toString(16)}`);
-    }
-  });
-});
-
-describe('Winter Haven after the snaps', () => {
+describe('Winter Haven measured from mackenzie\'s picture (js/winter-haven-art.js)', () => {
   const plats = haven.platforms;
   const top = (id) => plats.find((p) => p.id === id);
+  const decos = haven.layers.flatMap((l) => l.decos);
+  const byId = (id) => decos.find((d) => d.id === id);
 
-  it('you arrive low, on the rubble under the boardwalk, at the left', () => {
+  it('is built of Tiny Speck\'s own pieces, nothing drawn and nothing made: the picture\'s size, 1 to 1', () => {
+    assert.deepEqual(HAVEN_LAYOUT.size, [1500, 900]);
+    assert.deepEqual([haven.bounds.r - haven.bounds.l, haven.bounds.b - haven.bounds.t], HAVEN_LAYOUT.size);
+    assert.equal(decos.length, HAVEN_LAYOUT.layers.reduce((n, l) => n + l.decos.length, 0));
+    assert.ok(decos.length >= 120, `${decos.length} pieces`);
+    for (const d of decos) {
+      assert.ok(manifest.has(d.sprite), `${d.sprite}: one of Tiny Speck's own`);
+      assert.equal(madeDecos[d.sprite], undefined, `${d.sprite} is not a made piece`);
+    }
+    assert.ok(!decos.some((d) => /^gz_ai_/.test(d.sprite)), 'G922\'s made trees are gone');
+    for (const l of haven.layers) assert.ok(!l.drawn && !l.graphics, `${l.id}: no drawn layer`);
+    // The ladder comes out of the picture at its own size (ladder_tilt_wood_1, 60 wide).
+    const ladder = decos.find((d) => d.sprite === 'ladder_tilt_wood_1');
+    assert.ok(ladder && Math.abs(ladder.x + haven.bounds.l - WINTER_HAVEN_LADDER.x) <= 4);
+  });
+
+  it('you arrive on the boardwalk at the left (players\' feet in Cleops\' Winter Haven2, y 703)', () => {
     const [first] = routeCandidates(haven, 'haven');
-    assert.equal(first.y + haven.bounds.t, WINTER_HAVEN_GROUND_Y);
-    assert.ok(first.x + haven.bounds.l < WINTER_HAVEN_STEP.x1);
+    assert.equal(first.id, 'plat_wh_boardwalk_1');
+    assert.equal(first.y + haven.bounds.t, WINTER_HAVEN_BOARDWALK_Y);
+    assert.equal(WINTER_HAVEN_BOARDWALK_Y - haven.bounds.t, 703);
+    assert.deepEqual([WINTER_HAVEN_BOARDWALK_BREAKS[0], WINTER_HAVEN_BOARDWALK_BREAKS.at(-1)], [haven.bounds.l, haven.bounds.r], 'wall to wall');
   });
 
-  it('#216: the feet stand on floor art, a ground layer behind them as the walk has', () => {
-    // Deco x is the centre, y the bottom, both layer-local (world minus the street's left and top).
-    const floorBehind = (s, layerId, feetY) => {
-      const at = s.layers.findIndex((l) => l.id === layerId);
-      const layer = s.layers[at];
-      assert.ok(layer, `${s.label}: ${layerId}`);
-      assert.ok(layer.z < 0 && at < s.layers.findIndex((l) => l.id === 'middleground'), `${s.label}: behind the walk line`);
-      assert.equal(layer.w, s.bounds.r - s.bounds.l, `${s.label}: street-wide, no parallax`);
-      const feet = feetY - s.bounds.t;
-      // The plane is rows of its strip at the strip's own aspect (dirtPlane), overlapping.
-      for (let x = 0; x <= s.bounds.r - s.bounds.l; x += 25) {
-        const ds = layer.decos.filter((o) => Math.abs(o.x - x) <= o.w / 2).sort((a, b) => b.y - a.y);
-        assert.ok(ds.length, `${s.label}: floor behind x ${x + s.bounds.l}`);
-        for (let i = 1; i < ds.length; i += 1) assert.ok(ds[i].y >= ds[i - 1].y - ds[i - 1].h, `${s.label}: rows overlap at ${x + s.bounds.l}`);
-        assert.ok(Math.min(...ds.map((d) => d.y - d.h)) <= feet - 100, `${s.label}: its top at least 100 px above the feet at ${x + s.bounds.l}`);
-        assert.ok(Math.max(...ds.map((d) => d.y)) >= feet + 100, `${s.label}: it runs on under the front floor at ${x + s.bounds.l}`);
-      }
-      return layer;
-    };
-    floorBehind(walk, 'T_ww_ground', WINTER_WALK_START.y);
-    const ground = floorBehind(haven, 'T_wh_ground', WINTER_HAVEN_GROUND_Y);
-    // In front of the wall and icicles; the branches, pillars, drums and boards stand on it.
-    const order = haven.layers.map((l) => l.id);
-    for (const id of ['T_wh_wall', 'T_wh_icicles']) assert.ok(order.indexOf(id) < order.indexOf('T_wh_ground'), id);
-    for (const id of ['T_wh_trees', 'T_wh_pillars', 'T_wh_drums', 'T_wh_boards', 'T_wh_drum_tops']) assert.ok(order.indexOf(id) > order.indexOf('T_wh_ground'), id);
-    // The front floor's own plane and colour, so the two read as one floor.
-    const front = haven.layers.find((l) => l.id === 'T_wh_floor');
-    assert.ok(ground.decos.every((d) => d.sprite === 'dirt_platform_long'));
-    assert.deepEqual(ground.filters, front.filters);
-    const zs = haven.layers.map((l) => l.z);
-    assert.equal(new Set(zs).size, zs.length, 'one z a layer');
-    assert.deepEqual(zs.filter((z) => z < 0), [...zs.filter((z) => z < 0)].sort((a, b) => a - b), 'behind layers drawn in z order');
-  });
-
-  it('every step up is one ordinary hop: rubble, step, boardwalk, pillars, landing', () => {
-    const chain = [
-      { y: WINTER_HAVEN_GROUND_Y, x1: -1300, x2: WINTER_HAVEN_STEP.x1 },
-      WINTER_HAVEN_STEP,
-      { y: WINTER_HAVEN_BOARDWALK_Y, x1: -900, x2: -760 },
-    ];
-    for (let i = 1; i < chain.length; i += 1) assert.ok(chain[i - 1].y - chain[i].y <= HOP, `rise ${chain[i - 1].y - chain[i].y}`);
-    for (const run of [WINTER_HAVEN_PILLARS.slice(0, 3), WINTER_HAVEN_PILLARS.slice(3)]) {
-      assert.equal(WINTER_HAVEN_BOARDWALK_Y - run[0].top, HOP);
-      for (let i = 1; i < run.length; i += 1) {
-        const [a, b] = [top(`plat_wh_pillar_${WINTER_HAVEN_PILLARS.indexOf(run[i - 1]) + 1}`), top(`plat_wh_pillar_${WINTER_HAVEN_PILLARS.indexOf(run[i]) + 1}`)];
-        assert.ok(a.y1 - b.y1 <= HOP, `rise ${a.y1 - b.y1}`);
-        assert.ok(b.x1 - a.x2 <= JUMP_GAP && b.x1 - a.x2 > 0, `gap ${b.x1 - a.x2}`);
-      }
+  it('short, tall, short and still (Lily Linguistic\'s recording; Cleops\' Winter Haven3 has a player on the tall one)', () => {
+    const [a, b, c] = WINTER_HAVEN_PILLARS;
+    assert.ok(b.top < a.top && a.top === c.top);
+    for (const [i, p] of WINTER_HAVEN_PILLARS.entries()) {
+      const pl = top(`plat_wh_pillar_${i + 1}`);
+      assert.deepEqual([pl.x1, pl.x2, pl.y1], [p.x - p.half, p.x + p.half, p.top]);
+      // Over its own icicle, stood in its drums.
+      const d = byId(p.id);
+      assert.ok(d && /^icicle_1[ab]_al1$/.test(d.sprite), p.id);
+      assert.ok(Math.abs(d.x + haven.bounds.l - p.x) <= 4, `${p.id} x`);
     }
-    const last = top(`plat_wh_pillar_${WINTER_HAVEN_PILLARS.length}`);
-    const land = top('plat_wh_landing');
-    assert.ok(last.y1 - land.y1 <= HOP && land.x1 - last.x2 <= JUMP_GAP);
+    // The tall one's icicle and cap are raised together.
+    assert.ok(byId('haven_pillar_2').y < byId('haven_pillar_1').y - 100);
+    assert.ok(byId('haven_pillar_2_cap'));
+    // Ceiling pipes (W266) are the picture's platform_pipe_1, stood on end.
+    for (const id of ['haven_ceil_pipe_1', 'haven_ceil_pipe_2']) assert.equal(byId(id)?.sprite, 'platform_pipe_1', id);
   });
 
-  it('short, tall, short (8416817115), the fire between the runs (8416817377), rising tops after (8416817629)', () => {
-    const [a, b, c, ...rest] = WINTER_HAVEN_PILLARS;
-    assert.ok(b.top < a.top && b.top < c.top && a.top === c.top);
-    assert.ok(WINTER_HAVEN_FIRE_X > c.x && WINTER_HAVEN_FIRE_X < rest[0].x);
-    for (let i = 1; i < rest.length; i += 1) assert.ok(rest[i].top < rest[i - 1].top);
-    const pillars = haven.layers.find((l) => l.id === 'T_wh_pillars').decos;
-    assert.equal(pillars.filter((d) => d.sprite === 'icicle_1b_al1').length, WINTER_HAVEN_PILLARS.length);
-    assert.ok(pillars.some((d) => d.id === 'haven_fire'));
-  });
-
-  it('G922: the snowy trees are the made ones, at the CC0 trees\' heights, with their own widths', () => {
-    const trees = haven.layers.find((l) => l.id === 'T_wh_trees').decos;
-    assert.deepEqual(trees.map((d) => d.sprite), WINTER_HAVEN_TREES.map((t) => t.sprite));
-    assert.ok(!haven.layers.some((l) => l.decos.some((d) => /^heights_tree_bare_/.test(d.sprite))), 'no bare CC0 tree left in the haven');
-    // Heights: the CC0 tree's drawn rows at the street's old scale (2: 1287 x 0.75, 3: 1150 x 0.7, 4: 1294 x 0.5).
-    const cc0 = { heights_tree_bare_2: [334, 1287, 0.75], heights_tree_bare_3: [362, 1150, 0.7], heights_tree_bare_4: [1136, 1294, 0.5] };
-    for (const [d, t] of trees.map((q, i) => [q, WINTER_HAVEN_TREES[i]])) {
-      const [cw, ch, s] = cc0[t.replaces];
-      assert.ok(Math.abs(d.h - ch * s) <= 1, `${d.sprite} ${d.h} tall`);
-      const wider = d.w / d.h / (cw / ch) - 1;
-      assert.ok(wider > 0.05 && wider < 0.2, `${d.sprite} ${(wider * 100).toFixed(1)}% wider`);
-      const row = madeDecos[d.sprite];
-      assert.ok(row.streets.includes(WINTER_HAVEN_TSID) && row.replaces.startsWith(t.replaces), d.sprite);
-      assert.ok(Math.abs(row.w / row.h - d.w / d.h) < 0.01, `${d.sprite}: drawn at its own aspect`);
-    }
-    assert.match(haven.why.made, /made for Groddle/);
-    assert.doesNotMatch(haven.why.notBuilt, /snow/i);
+  it('every pillar and the exit are reached from the boardwalk on the remake\'s jump, and nothing strands you (reach graph)', () => {
+    const l = haven.bounds.l;
+    const res = reachStreet(haven, [{ x: l + 250, y: WINTER_HAVEN_BOARDWALK_Y - 4, from: 'left' }]);
+    assert.ok(res.arrivals.every((x) => x.stands));
+    assert.deepEqual(res.traps, []);
+    for (const p of plats) assert.ok(res.surfaces.filter((x) => x.line === p.id).some((x) => x.reached), p.id);
+    // Each rise is one jump (the remake reaches about 137 px).
+    const [a, b] = WINTER_HAVEN_PILLARS;
+    assert.ok(WINTER_HAVEN_BOARDWALK_Y - a.top <= 136 && a.top - b.top <= 136);
   });
 
   it('the EXIT ladder\'s landing is the highest platform (the route puts the exit there), and a ladder climbs to it from the boardwalk', () => {
@@ -397,8 +299,16 @@ describe('Winter Haven after the snaps', () => {
     const [ladder] = haven.ladders;
     assert.deepEqual(ladder, { ...WINTER_HAVEN_LADDER });
     assert.equal(ladder.y, WINTER_HAVEN_BOARDWALK_Y);
-    assert.equal(ladder.y - ladder.h, WINTER_HAVEN_LANDING.y);
+    assert.ok(Math.abs(ladder.y - ladder.h - WINTER_HAVEN_LANDING.y) <= 24);
     assert.ok(ladder.x > WINTER_HAVEN_LANDING.x1 && ladder.x < WINTER_HAVEN_LANDING.x2);
+    // The sign's word over the plank, inside the street.
+    assert.equal(WINTER_HAVEN_EXIT_SIGN.text, 'EXIT');
+    assert.ok(WINTER_HAVEN_EXIT_SIGN.y < WINTER_HAVEN_LANDING.y && WINTER_HAVEN_EXIT_SIGN.y > haven.bounds.t);
+  });
+
+  it('says what is not built: the branch icicles falling', () => {
+    assert.match(haven.why.notBuilt, /fall/);
+    assert.match(haven.why.pillars, /still/);
   });
 });
 
@@ -412,10 +322,8 @@ describe('copy', () => {
   });
 });
 
-describe('G962: the passage to Winter Haven floats past the tall pillar (recording 2Xko9Hy-cLE 1:32-1:34)', () => {
-  const tall = WINTER_WALK_PILLARS.at(-1);
-  const plat = walk.platforms.find((q) => q.id === `plat_ww_pillar_${WINTER_WALK_PILLARS.length}`);
-  const edge = plat.x2; // street platforms are in street units, like the pillars
+describe('G962: the passage to Winter Haven is the oval past the big block (recording 2Xko9Hy-cLE 1:32-1:34)', () => {
+  const ledge = WINTER_WALK_LEDGES.find((l) => l.id === 'plat_ww_block_ledge');
   const TOUCH = 62; // game.js updateWinterWalk: the feet within 62 of the portal point
   /** Closest the feet come to the passage on a run-and-jump (or a walk off) from x, y. */
   const closest = (x, y, vy) => {
@@ -429,21 +337,21 @@ describe('G962: the passage to Winter Haven floats past the tall pillar (recordi
     return best;
   };
 
-  it('hangs in the air just right of the tall pillar, a little over its top', () => {
-    assert.equal(tall.top, -366);
-    assert.ok(WINTER_WALK_PASSAGE.x > edge && WINTER_WALK_PASSAGE.x - edge < 80, `${WINTER_WALK_PASSAGE.x} vs edge ${edge}`);
-    const over = tall.top - WINTER_WALK_PASSAGE.y;
-    assert.ok(over > 0 && over < 60, `foot ${over} over the pillar top`);
-    // Nothing to stand on under it but the floor far below.
+  it('hangs in the air where every picture has its oval (x 4670, y 30-135), right of the block\'s ledge', () => {
+    assert.ok(Math.abs(WINTER_WALK_PASSAGE.x - walk.bounds.l - 4670) <= 12);
+    // game.js draws the oval 96 x 125 with its bottom 16 over the point (root 2 under it): its middle.
+    const mid = WINTER_WALK_PASSAGE.y + 2 - 16 - 62.5 - walk.bounds.t;
+    assert.ok(mid > 30 && mid < 135 && Math.abs(mid - 82) <= 20, `the oval's middle at ${mid}`);
+    assert.ok(WINTER_WALK_PASSAGE.x > ledge.x2 && WINTER_WALK_PASSAGE.x - ledge.x2 < 150);
     for (const q of walk.platforms) {
       if (q.x1 <= WINTER_WALK_PASSAGE.x && q.x2 >= WINTER_WALK_PASSAGE.x) assert.ok(q.y1 - WINTER_WALK_PASSAGE.y > 250, q.id);
     }
   });
 
-  it('one jump from the tall pillar reaches it, a jump from the floor does not', () => {
-    assert.ok(closest(edge - 20, tall.top, JUMP_SPEED) < TOUCH, 'run and jump off the pillar');
-    assert.ok(closest(edge, tall.top, 0) < TOUCH, 'or step off the pillar into it');
-    const apex = WINTER_WALK_START.y - (JUMP_SPEED * JUMP_SPEED) / (2 * GRAVITY);
+  it('a running jump off the block\'s ledge reaches it (Lily\'s), a jump from the floor does not', () => {
+    assert.ok(closest(ledge.x2 - 20, ledge.y, JUMP_SPEED) < TOUCH, 'run and jump off the ledge');
+    const floorY = winterWalkFloorAt(WINTER_WALK_PASSAGE.x);
+    const apex = floorY - (JUMP_SPEED * JUMP_SPEED) / (2 * GRAVITY);
     assert.ok(apex - WINTER_WALK_PASSAGE.y > TOUCH + 60, 'out of reach from the floor');
   });
 });

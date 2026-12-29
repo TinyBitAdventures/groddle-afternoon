@@ -6,10 +6,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as cu from '../public/js/quest-rooms/color-unblocking.js?v=4fd2c8ec';
-import * as og from '../public/js/quest-rooms/operation-grow.js?v=389f2949';
+import * as cu from '../public/js/quest-rooms/color-unblocking.js?v=d68d3902';
+import * as og from '../public/js/quest-rooms/operation-grow.js?v=855d325e';
 import * as esq from '../public/js/quest-rooms/esquibeth.js?v=97164006';
-import * as ww from '../public/js/winter-walk-streets.js?v=ef04693a';
+import * as ww from '../public/js/winter-walk-streets.js?v=a8055492';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -76,15 +76,19 @@ describe('W266 Wave 1: Esquibeth underwater Eastern & Western Grottos', () => {
 
 describe('W266 Wave 1: Winter Walk basalt arch & Winter Haven ceiling pipes + continuous boardwalk', () => {
   it('builds basalt rock arch legs + moon on Winter Walk and ceiling pipes + full-width boardwalk on Winter Haven', () => {
+    // 2026-12-29: measured from mackenzie's picture (js/winter-walk-art.js): the basalt arch is the
+    // picture's own cliffside pieces hung upside down from the top, and its white "moon" is the
+    // passage to Winter Haven (game.js draws it at WINTER_WALK_PASSAGE), not a deco.
     const walk = ww.winterWalkStreet();
-    const mid = walk.layers.find((l) => l.id === 'middleground').decos;
-    assert.ok(mid.some((d) => d.id === 'walk_arch_leg_l'));
-    assert.ok(mid.some((d) => d.id === 'walk_arch_leg_r'));
-    assert.ok(walk.layers.find((l) => l.id === 'T_ww_sky').decos.some((d) => d.id === 'walk_moon'));
+    const all = walk.layers.flatMap((l) => l.decos);
+    const hung = all.filter((d) => /^cliffside_1[bcd]_al1$/.test(d.sprite) && Math.abs(Math.abs(d.r || 0) - 180) < 5);
+    assert.ok(hung.length >= 4, `${hung.length} cliff pieces hung from the top`);
+    assert.ok(!all.some((d) => d.id === 'walk_moon'));
 
     const haven = ww.winterHavenStreet();
-    assert.equal(ww.WINTER_HAVEN_BOARDWALK_BREAKS[0], -1300);
-    const ceil = haven.layers.find((l) => l.id === 'T_wh_icicles').decos;
+    // 2026-12-29: measured from mackenzie's picture, wall to wall (js/winter-haven-art.js).
+    assert.equal(ww.WINTER_HAVEN_BOARDWALK_BREAKS[0], haven.bounds.l);
+    const ceil = haven.layers.flatMap((l) => l.decos);
     assert.ok(ceil.some((d) => d.id === 'haven_ceil_pipe_1'));
     assert.ok(ceil.some((d) => d.id === 'haven_ceil_pipe_2'));
   });

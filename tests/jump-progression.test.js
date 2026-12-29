@@ -31,10 +31,10 @@ import {
   upgradeStatus,
 } from '../public/js/imagination.js?v=ae8fe7ed';
 import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=da30679f';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=49eaf62b';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=6b8bd1ca';
 import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=a8bbd053';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=2f772aad';
-import { WINTER_WALK_START, WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=ef04693a';
+import { WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=a8055492';
 import { SKIP_TUTORIAL_CARDS } from '../public/js/newxp.js?v=58af14e1';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', rel), 'utf8');
@@ -203,16 +203,18 @@ describe('places laid out for the classic jump', () => {
     assert.equal(imaginationFeature.physics(fakeEngine([], { street: 'GHFFV931FRF3TMS' })).jump, 1);
   });
 
-  it('why: Winter Walk\'s pillars (95 px steps) are out of a 69 px jump, in reach of the classic one', () => {
+  it('why: Winter Walk\'s pillars (100 to 135 px steps) are out of a 69 px jump, in reach of the classic one', () => {
     const walk = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'public/assets/streets', `${WINTER_WALK_TSID}.json`), 'utf8'));
-    const [l, r] = [1000, 1900];
+    // 2026-12-29: the walk measured from mackenzie's picture, its three pillars at the far end.
+    const [l, r] = [1950, 3000];
     const sub = {
       ...walk,
       bounds: { ...walk.bounds, l, r },
       layers: [],
       platforms: walk.platforms.filter((p) => p.x2 > l && p.x1 < r).map((p) => ({ ...p, x1: Math.max(l, p.x1), x2: Math.min(r, p.x2) })),
     };
-    const from = [{ x: l + 60, y: WINTER_WALK_START.y - 4, from: 'left' }, { x: r - 60, y: WINTER_WALK_START.y - 4, from: 'right' }];
+    const floorY = Math.min(...sub.platforms.filter((p) => p.id.startsWith('plat_ww_floor')).map((p) => p.y1));
+    const from = [{ x: l + 60, y: floorY - 4, from: 'left' }, { x: r - 60, y: floorY - 4, from: 'right' }];
     const pillarsReached = (jump) => {
       const res = reachStreet(sub, from, { buff: { ...NORMAL_BUFF, jump } });
       return res.surfaces.filter((x) => String(x.line).startsWith('plat_ww_pillar')).every((x) => x.reached);

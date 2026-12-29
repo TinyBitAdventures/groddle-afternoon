@@ -21,6 +21,19 @@
  *   an empty hall indoors like the others).
  * - G472: Winter Walk's big icicles fall when you walk under them and stand in the snow as
  *   pillars you can climb (js/winter-icicles.js, from the recording 2Xko9Hy-cLE 1:25-1:29).
+ *   2026-12-29: the walk is measured (js/winter-walk-art.js), so each one is the picture's own
+ *   piece, moved down to where Cleops' pictures show it landed (WINTER_WALK_ICICLES drop, stand);
+ *   the floor slopes a little, so the feet are read against its line (winterWalkFloorAt).
+ * - Winter Haven (measured, js/winter-haven-art.js): the EXIT plank's word, drawn as the client
+ *   drew a deco's sign text (WINTER_HAVEN_EXIT_SIGN), and game.js's own exit ladder and sign at the
+ *   route's last spot hidden, since the picture's ladder and plank stand there already (ours:
+ *   game.js draws them for every haven; a street that has its own should say so).
+ * - Winter Walk's far three pillars (Austin 2026-12-29, as the pictures show): they hang from the
+ *   overhang until you come back from Winter Haven, their caps out of the street, and stand in the
+ *   snow on the way home (WINTER_WALK_PILLARS drop). The street keeps their caps, so the way
+ *   home's route (game.js winterRouteCandidates) still pays on them; on the way out the one mote
+ *   that the route puts on the first pillar floats where its cap will be, in a jump's reach.
+ *   QA data: winterPillars ('hang' or 'stand').
  *   QA data: winterIcicles ("1:hang,2:down,..."). QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off
  *   &questdemo=winter&wintericicles=near sets you down on the floor 220 px short of the first
  *   icicle (walk right under it); &wintericicles=drop drops them all on arrival (screenshots).
@@ -40,23 +53,18 @@ import { isRebuiltRoomTsid, rebuiltRoomEcology } from '../rebuilt-rooms.js?v=b4d
 import { isLouiseVillaTsid, louiseVillaEcology } from '../louise-pasture-villa.js?v=1d123f74';
 import { aptTreeEcology, isAptTreeTsid } from '../apt-tree.js?v=3cc15252';
 import { isPracticeStreetTsid, practiceExitSign, practiceStreetEcology } from '../practice-streets.js?v=35465121';
-import { textureFromUrl } from '../textures.js?v=fd83a729';
 import {
   ICICLE_CHIME,
   ICICLE_CHIME_VERB,
-  ICICLE_PILLAR_ASPECT,
-  ICICLE_PILLAR_SPRITE,
   ICICLE_SOUND,
   createIcicleState,
   icicleTapBox,
   icicleTappable,
   fallProgress,
-  fallenIcicle,
   icicleSummary,
   stepIcicles,
 } from '../winter-icicles.js?v=5d9616ef';
-import { WINTER_HAVEN_TSID, WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology } from '../winter-walk-streets.js?v=ef04693a';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
+import { WINTER_HAVEN_BOUNDS, WINTER_HAVEN_EXIT_SIGN, WINTER_HAVEN_TSID, WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_PILLARS, WINTER_WALK_PILLAR_PLATFORM, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology, winterWalkFloorAt } from '../winter-walk-streets.js?v=a8055492';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const REBUILT_ROOMS_FEATURE_ID = 'rebuilt-rooms';
@@ -75,7 +83,7 @@ const icicleView = (engine, i) => engine.decoViews?.get(`walk_icicle_${i + 1}`) 
 
 function startIcicles(engine) {
   clearTaps(engine);
-  icicles = { state: createIcicleState(WINTER_WALK_ICICLES.length), from: [], pillars: [], taps: [], chimes: 0 };
+  icicles = { state: createIcicleState(WINTER_WALK_ICICLES.length), hangY: [], taps: [], chimes: 0 };
   engine.setData('winterIcicles', icicleSummary(icicles.state));
   engine.setData('winterIcicleChimes', 0);
 }
@@ -158,55 +166,63 @@ export function tapIcicle(engine, i) {
   return true;
 }
 
-/** The fallen icicle's pillar and its standable cap (re-made if the street view was rebuilt). */
+/**
+ * The fallen icicle's standable cap (re-made if the street view was rebuilt), and its art moved
+ * down to where Cleops' pictures show it landed (WINTER_WALK_ICICLES drop): the same piece, point
+ * first in the snow, cap up; the measured ground in front of it hides the point.
+ */
 function standIcicle(engine, i) {
   const ic = WINTER_WALK_ICICLES[i];
-  const f = fallenIcicle(ic, WINTER_WALK_FLOOR_Y);
   const plats = engine.platforms;
   const id = `plat_ww_fallen_icicle_${i + 1}`;
   if (Array.isArray(plats) && !plats.some((p) => p.id === id)) {
-    const a = toScreen(f.plat.x1, f.plat.y);
-    const b = toScreen(f.plat.x2, f.plat.y);
+    const a = toScreen(ic.stand.x1, ic.stand.y);
+    const b = toScreen(ic.stand.x2, ic.stand.y);
     plats.push({ id, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pcPerm: -1, itemPerm: -1 });
   }
   const view = icicleView(engine, i);
-  if (view) {
-    view.visible = false;
-    view.renderable = false;
+  if (!view) return;
+  if (icicles.hangY[i] == null) icicles.hangY[i] = view.y;
+  view.y = icicles.hangY[i] + ic.drop;
+}
+
+/* Austin 2026-12-29: the far three pillars hang until you come back from Winter Haven. */
+const pillarHangY = new WeakMap();
+const PILLAR_PLATFORMS = new Set(WINTER_WALK_PILLARS.map((p, i) => WINTER_WALK_PILLAR_PLATFORM(i)));
+
+/** Coming back: the stage the walk's HUD shows (game.js renderWinterWalkHud); the haven's until the way home is set up. */
+const pillarsDown = (engine) => ['return', 'haven'].includes(engine.canvas?.dataset?.winterWalkStage);
+
+function tickPillars(engine) {
+  const down = pillarsDown(engine);
+  const plats = engine.platforms;
+  if (Array.isArray(plats)) {
+    if (!down) {
+      for (let i = plats.length - 1; i >= 0; i -= 1) if (PILLAR_PLATFORMS.has(plats[i]?.id)) plats.splice(i, 1);
+    } else {
+      WINTER_WALK_PILLARS.forEach((p, i) => {
+        const id = WINTER_WALK_PILLAR_PLATFORM(i);
+        if (plats.some((q) => q.id === id)) return;
+        const a = toScreen(p.x - p.half, p.top);
+        const b = toScreen(p.x + p.half, p.top);
+        plats.push({ id, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pcPerm: -1, itemPerm: -1 });
+      });
+    }
   }
-  const old = icicles.pillars[i];
-  if (old && !old.destroyed && old.parent) return;
-  const PIXI = engine.PIXI;
-  // With the walk's own pillars (their container and depth: behind the avatar, under the motes).
-  const like = engine.decoViews?.get('walk_pillar_1') || view;
-  const parent = like?.parent;
-  if (!PIXI || !parent) return;
-  // The walk's pillar art at its own shape, snow cap up: the cap's top just over the standable
-  // line, the point stuck deep in the snow (the walk's front ground covers it past the floor).
-  const h = Math.round(f.w * ICICLE_PILLAR_ASPECT);
-  const foot = toScreen(f.x, f.top - 14 + h);
-  const spr = new PIXI.Sprite(textureFromUrl(`assets/decos/groddle/${ICICLE_PILLAR_SPRITE}.png`));
-  anchorBottomCentre(spr, 'deco');
-  spr.x = foot.x;
-  spr.y = foot.y;
-  spr.width = f.w;
-  spr.height = h;
-  spr.zIndex = like.zIndex;
-  spr.eventMode = 'none';
-  parent.addChild(spr);
-  // Snow heaped round its foot, as round the walk's pillars (snow_rubble_01c_al1).
-  const heap = new PIXI.Sprite(textureFromUrl('assets/decos/groddle/snow_rubble_01c_al1.png'));
-  const base = toScreen(f.x, WINTER_WALK_FLOOR_Y + 30);
-  anchorBottomCentre(heap, 'deco');
-  heap.x = base.x;
-  heap.y = base.y;
-  heap.width = Math.round(f.w * 1.15);
-  heap.height = 70;
-  heap.zIndex = like.zIndex + 1;
-  heap.eventMode = 'none';
-  parent.addChild(heap);
-  spr.on?.('destroyed', () => { if (!heap.destroyed) heap.destroy(); });
-  icicles.pillars[i] = spr;
+  WINTER_WALK_PILLARS.forEach((p, i) => {
+    const view = engine.decoViews?.get(p.id);
+    if (!view) return;
+    if (!pillarHangY.has(view)) pillarHangY.set(view, view.y);
+    view.y = pillarHangY.get(view) + (down ? p.drop : 0);
+  });
+  const word = down ? 'stand' : 'hang';
+  if (engine.canvas?.dataset?.winterPillars !== word) engine.setData('winterPillars', word);
+}
+
+/** The feet as stepIcicles reads them: lifted or dropped onto WINTER_WALK_FLOOR_Y by the floor's slope where they stand. */
+function feetOnFloor(feet) {
+  if (!feet) return null;
+  return { x: feet.x, y: feet.y - winterWalkFloorAt(feet.x) + WINTER_WALK_FLOOR_Y };
 }
 
 function tickIcicles(engine, now) {
@@ -215,25 +231,25 @@ function tickIcicles(engine, now) {
   const qa = engine.param?.('wintericicles');
   if (qa === 'near' && !icicles.placed && engine.player) {
     icicles.placed = true;
-    const at = toScreen(WINTER_WALK_ICICLES[0].x - 220, WINTER_WALK_FLOOR_Y - 4);
+    const x = WINTER_WALK_ICICLES[0].x - 220;
+    const at = toScreen(x, winterWalkFloorAt(x) - 4);
     Object.assign(engine.player, { x: at.x, y: at.y, vx: 0, vy: 0 });
     engine.snapCamera?.();
   }
   if (qa === 'drop') for (let i = 0; i < state.stage.length; i += 1) if (state.stage[i] === 'hang') state.stage[i] = 'down';
   const p = engine.player;
   const feet = p ? { x: p.x + WINTER_WALK_BOUNDS.l, y: p.y + WINTER_WALK_BOUNDS.t } : null;
-  const { started, landed } = stepIcicles(state, WINTER_WALK_ICICLES, p?.onGround ? feet : null, WINTER_WALK_FLOOR_Y, now);
+  const { started, landed } = stepIcicles(state, WINTER_WALK_ICICLES, p?.onGround ? feetOnFloor(feet) : null, WINTER_WALK_FLOOR_Y, now);
   for (const i of started) {
     const view = icicleView(engine, i);
-    icicles.from[i] = view ? view.y : null;
+    if (view && icicles.hangY[i] == null) icicles.hangY[i] = view.y;
   }
   state.stage.forEach((stage, i) => {
     if (stage !== 'fall') return;
     const view = icicleView(engine, i);
-    if (!view || icicles.from[i] == null) return;
-    // Its point drops to the snow, gathering speed.
-    const land = toScreen(0, WINTER_WALK_FLOOR_Y + 6).y;
-    view.y = icicles.from[i] + (land - icicles.from[i]) * fallProgress(state, i, now);
+    if (!view || icicles.hangY[i] == null) return;
+    // It drops to where it lands, gathering speed.
+    view.y = icicles.hangY[i] + WINTER_WALK_ICICLES[i].drop * fallProgress(state, i, now);
   });
   if (landed.length) engine.playSound?.(ICICLE_SOUND, { volume: 0.7 });
   state.stage.forEach((stage, i) => { if (stage === 'down') standIcicle(engine, i); });
@@ -314,22 +330,52 @@ function drawCaption(engine) {
   engine.setData('winterCaption', '1');
 }
 
-let havenVentBaseY = new Map();
+/* ------------------------------------------------------------------ */
+/* Winter Haven                                                        */
+/* ------------------------------------------------------------------ */
 
-/** W266: Winter Haven's three snow-cap drum vents gently rise and fall (Winter Haven_mackenzie.png). */
-function tickHavenVents(engine, now) {
-  const layer = engine.worldLayers?.find?.((l) => l.id === 'T_wh_pillars');
-  const decos = layer?.container?.children || layer?.decos || [];
-  if (!decos.length) return;
-  const t = now / 1000;
-  for (let i = 0; i < 3; i += 1) {
-    const id = `haven_pillar_${i + 1}`;
-    const view = decos.find((d) => d?.decoId === id || d?.label === id);
-    if (!view || view.destroyed) continue;
-    if (!havenVentBaseY.has(id)) havenVentBaseY.set(id, view.y);
-    const base = havenVentBaseY.get(id);
-    view.y = base + Math.sin(t * 1.4 + i * 2.1) * 14;
+let havenSign = null;
+
+function clearHavenSign() {
+  if (havenSign && !havenSign.destroyed) {
+    havenSign.parent?.removeChild(havenSign);
+    havenSign.destroy();
   }
+  havenSign = null;
+}
+
+/**
+ * The EXIT sign's word on the measured plank (js/winter-walk-streets.js WINTER_HAVEN_EXIT_SIGN), as the
+ * client drew a deco's sign text: grey-lilac capitals across the plank, in the street under players.
+ */
+function drawHavenSign(engine) {
+  const PIXI = engine.PIXI;
+  const layer = engine.entityLayer;
+  if (!PIXI || !layer) return;
+  const c = WINTER_HAVEN_EXIT_SIGN;
+  const t = new PIXI.Text({ text: c.text, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: c.size, fontWeight: '900', fill: c.fill, letterSpacing: 1 } });
+  t.resolution = 3;
+  t.anchor.set(0.5, 0.5);
+  t.x = c.x - WINTER_HAVEN_BOUNDS.l;
+  t.y = c.y - WINTER_HAVEN_BOUNDS.t;
+  t.rotation = (c.r * Math.PI) / 180;
+  t.zIndex = 1;
+  t.eventMode = 'none';
+  layer.addChild(t);
+  havenSign = t;
+  engine.setData('winterHavenSign', c.text);
+}
+
+/**
+ * The way out is the measured ladder's own top (game.js spawnWinterPortal puts it on the highest
+ * platform): the small ladder and starter EXIT sign the portal brings along would stand a second
+ * ladder and sign beside the room's own, so they are hidden; the spot still works.
+ */
+function hideHavenPortalArt(engine) {
+  const root = engine.entityLayer?.children?.find?.((c) => c?.name === 'winter-portal-haven' || c?.label === 'winter-portal-haven');
+  if (!root || root._havenArtHidden) return;
+  for (const c of root.children || []) c.visible = false;
+  root._havenArtHidden = true;
 }
 
 export const rebuiltRoomsFeature = {
@@ -345,12 +391,13 @@ export const rebuiltRoomsFeature = {
     clearCaption(engine);
     if (street?.tsid === WINTER_WALK_TSID) drawCaption(engine);
     clearTaps(engine);
-    havenVentBaseY = new Map();
     icicles = null;
     engine.setData('winterIcicles', '');
+    engine.setData('winterPillars', '');
     if (street?.tsid === WINTER_WALK_TSID) startIcicles(engine);
     clearExitWord(engine);
-    havenVentBaseY = new Map();
+    clearHavenSign();
+    engine.setData('winterHavenSign', '');
     if (isPracticeStreetTsid(street?.tsid)) drawExitWord(engine, street);
   },
 
@@ -359,9 +406,10 @@ export const rebuiltRoomsFeature = {
     clearCaption(engine);
     clearExitWord(engine);
     clearTaps(engine);
-    havenVentBaseY = new Map();
+    clearHavenSign();
     icicles = null;
     engine.setData('winterIcicles', '');
+    engine.setData('winterPillars', '');
   },
 
   /** G1203: a hanging icicle's one verb, its tap (a one-click clickable_broadcaster). */
@@ -383,11 +431,17 @@ export const rebuiltRoomsFeature = {
       drawExitWord(engine, engine.street);
     }
     if (engine.streetTsid === WINTER_HAVEN_TSID) {
-      tickHavenVents(engine, now);
+      // The walk's stages clear the world after the street is entered: put the word back.
+      if (!havenSign || havenSign.destroyed || !havenSign.parent) {
+        clearHavenSign();
+        drawHavenSign(engine);
+      }
+      hideHavenPortalArt(engine);
       return;
     }
     if (engine.streetTsid !== WINTER_WALK_TSID) return;
     tickIcicles(engine, now);
+    tickPillars(engine);
     if (!caption || caption.destroyed || !caption.parent) {
       clearCaption(engine);
       drawCaption(engine);

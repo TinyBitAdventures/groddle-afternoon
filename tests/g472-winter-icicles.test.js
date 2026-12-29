@@ -27,8 +27,8 @@ import {
   underIcicle,
 } from '../public/js/winter-icicles.js?v=5d9616ef';
 import { GLITCH_ONE_CLICK, oneClickChoice } from '../public/js/world-context-menu.js?v=d1379fcd';
-import { rebuiltRoomsFeature, tapIcicle } from '../public/js/features/rebuilt-rooms-feature.js?v=32bc4791';
-import { WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_PILLARS, winterWalkStreet } from '../public/js/winter-walk-streets.js?v=ef04693a';
+import { rebuiltRoomsFeature, tapIcicle } from '../public/js/features/rebuilt-rooms-feature.js?v=49c94cf8';
+import { WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_PILLARS, winterWalkFloorAt, winterWalkStreet } from '../public/js/winter-walk-streets.js?v=a8055492';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -56,20 +56,26 @@ describe('G472 falling icicles: rules', () => {
     assert.deepEqual(stepIcicles(s, WINTER_WALK_ICICLES, feet, WF, 1000 + ICICLE_FALL_MS), { started: [], landed: [2] });
     assert.equal(fallProgress(s, 2, 9e9), 1);
     assert.deepEqual(stepIcicles(s, WINTER_WALK_ICICLES, feet, WF, 9e9), { started: [], landed: [] });
-    assert.equal(icicleSummary(s), '1:hang,2:hang,3:down,4:hang,5:hang,6:hang');
+    assert.equal(icicleSummary(s), '1:hang,2:hang,3:down,4:hang,5:hang');
   });
 
-  it('stand one hop off the floor, between the walk\'s own pillars', () => {
-    for (const ic of WINTER_WALK_ICICLES) {
-      const f = fallenIcicle(ic, WF);
-      assert.equal(f.x, ic.x);
-      assert.ok(f.rise >= ICICLE_RISE.min && f.rise <= ICICLE_RISE.max, `${ic.x}: rise ${f.rise}`);
-      assert.equal(f.plat.y, WF - f.rise);
-      assert.ok(f.plat.x2 - f.plat.x1 >= 80, 'a cap wide enough to land on');
-    }
-    // The tallest falls to the cap, the short ones to the floor of the range.
+  it('the rule\'s own landing: one hop off the floor, the tallest to the top of the range', () => {
     assert.equal(fallenIcicle({ x: 0, h: 240 }, WF).rise, ICICLE_RISE.max);
     assert.equal(fallenIcicle({ x: 0, h: 100 }, WF).rise, ICICLE_RISE.min);
+  });
+
+  it('2026-12-29: on the measured walk each lands where Cleops\' pictures show it, its cap a hop from the floor, the icicle beside it or a ledge', () => {
+    const street = winterWalkStreet();
+    const lines = [...street.platforms.map((p) => ({ x1: p.x1, x2: p.x2, y: Math.min(p.y1, p.y2) })), ...WINTER_WALK_ICICLES.map((ic) => ic.stand)];
+    for (const ic of WINTER_WALK_ICICLES) {
+      const f = ic.stand;
+      assert.ok(f.x1 < ic.x && f.x2 > ic.x && f.x2 - f.x1 >= 80, `${ic.id}: a cap wide enough to land on`);
+      assert.ok(f.y < winterWalkFloorAt(ic.x), `${ic.id} stands over the floor`);
+      assert.ok(ic.drop > 0);
+      // Something within one remake hop (137 px up, 150 across) under or level with it.
+      const from = lines.filter((l) => l !== f && l.y >= f.y && l.y - f.y <= 136 && l.x1 - f.x2 <= 150 && f.x1 - l.x2 <= 150);
+      assert.ok(from.length, `${ic.id}: one hop from something`);
+    }
   });
 });
 
@@ -77,11 +83,10 @@ describe('G472 falling icicles: reach', () => {
   it('every fallen icicle is reached from the floor, and nothing strands the player', () => {
     const street = winterWalkStreet();
     WINTER_WALK_ICICLES.forEach((ic, i) => {
-      const f = fallenIcicle(ic, WF);
-      street.platforms.push({ id: `plat_ww_fallen_icicle_${i + 1}`, x1: f.plat.x1, y1: f.plat.y, x2: f.plat.x2, y2: f.plat.y, pc_perm: -1 });
+      const f = ic.stand;
+      street.platforms.push({ id: `plat_ww_fallen_icicle_${i + 1}`, x1: f.x1, y1: f.y, x2: f.x2, y2: f.y, pc_perm: -1 });
     });
-    const B = street.bounds;
-    const r = reachStreet(street, [{ x: -2875 - B.l, y: WF - 4 - B.t, from: 'start' }]);
+    const r = reachStreet(street, [{ x: -2875, y: WF - 4, from: 'start' }]);
     assert.ok(r.arrivals.every((a) => a.stands));
     for (let i = 1; i <= WINTER_WALK_ICICLES.length; i += 1) {
       const runs = r.surfaces.filter((s) => s.line === `plat_ww_fallen_icicle_${i}`);
@@ -156,5 +161,37 @@ describe('G1203: tap a hanging icicle and it chimes (an invention)', () => {
     assert.equal(played.length, 2);
     rebuiltRoomsFeature.onStreetClear(engine);
     assert.equal(tapIcicle(engine, 2), false, 'off the walk');
+  });
+
+  it('the far three pillars hang until you come back from Winter Haven, then stand with their caps in the street (Austin 2026-12-29)', () => {
+    const street = winterWalkStreet();
+    const run = (stage, platforms) => {
+      const data = {};
+      const views = new Map(WINTER_WALK_PILLARS.map((p) => [p.id, { y: 150 }]));
+      const engine = { setData: (k, v) => { data[k] = v; }, streetTsid: 'GIFH2AKJ5I735SV', canvas: { dataset: { winterWalkStage: stage } }, platforms, decoViews: views, unregister: () => {} };
+      rebuiltRoomsFeature.onStreetEnter({ tsid: 'GIFH2AKJ5I735SV' }, engine);
+      rebuiltRoomsFeature.onTick(16, 1000, engine);
+      rebuiltRoomsFeature.onTick(16, 1016, engine);
+      return { data, views, platforms };
+    };
+    const pillarIds = WINTER_WALK_PILLARS.map((p, i) => `plat_ww_pillar_${i + 1}`);
+    const toScreen = (p) => ({ ...p, x1: p.x1 - street.bounds.l, x2: p.x2 - street.bounds.l, y1: p.y1 - street.bounds.t, y2: p.y2 - street.bounds.t });
+    const out = run('surface', street.platforms.map(toScreen));
+    assert.equal(out.data.winterPillars, 'hang');
+    assert.ok(!out.platforms.some((p) => pillarIds.includes(p.id)), 'no caps to stand on while they hang');
+    for (const p of WINTER_WALK_PILLARS) assert.equal(out.views.get(p.id).y, 150);
+    // Coming back the street is built again with its caps; were one missing, it is put back where the street has it.
+    const fresh = street.platforms.map(toScreen);
+    const home = run('return', fresh.filter((p) => p.id !== 'plat_ww_pillar_2'));
+    assert.equal(home.data.winterPillars, 'stand');
+    for (const [i, p] of WINTER_WALK_PILLARS.entries()) {
+      assert.equal(home.views.get(p.id).y, 150 + p.drop, `${p.id} drops`);
+      const cap = home.platforms.find((q) => q.id === pillarIds[i]);
+      const want = fresh.find((q) => q.id === pillarIds[i]);
+      assert.deepEqual([cap.x1, cap.y1, cap.x2, cap.y2], [want.x1, want.y1, want.x2, want.y2]);
+    }
+    // While you are in the haven, nothing on the walk takes the caps away before the way home is set up.
+    assert.equal(run('haven', street.platforms.map(toScreen)).data.winterPillars, 'stand');
+    rebuiltRoomsFeature.onStreetClear({ setData: () => {}, unregister: () => {} });
   });
 });
