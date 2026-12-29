@@ -35,7 +35,9 @@
  *                         (js/whats-new-days.js AREAS), else drafted from the commit subjects, to trim.
  *   play/highlights.json  the lines with a picture: a line's own "pic": { id, size, area, name, short,
  *                         text, find, more, file, clip, alt }, its picture (1080 x 720 webp) already in
- *                         public/play/whats-new/. A line without one shows as text.
+ *                         public/play/whats-new/ (tools/release/picture.mjs takes one). A line without one
+ *                         shows as text, and so does one whose picture Austin sent back or left out on
+ *                         /explainer/release (research/release/picture-picks.json).
  * --check holds both to validateChanges and validateHighlights, and to having the newest release.
  *
  * Each write also puts the newest release's lines into both play pages (pageWithNews), so the loading
@@ -45,6 +47,7 @@
  * unless --force. --date=YYYY-MM-DD sets --release's date.
  */
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,6 +67,7 @@ export const ALL_FILE = join(GAME_DIR, 'public', WHATS_NEW_ALL_PATH);
 const PLAY_PAGE = join(GAME_DIR, 'public/play/index.html');
 const ONLINE_PAGE = join(GAME_DIR, 'public/play/online/index.html');
 export const NEXT_FILE = join(GAME_DIR, '../research/release/whats-new-next.json');
+const PICKS_FILE = join(NEXT_FILE, '../picture-picks.json');
 
 /** The hand-written lines for `version` ({ version, lines: [{ text }] }), or null when the draft is for another release. */
 export function handWritten(version, file = NEXT_FILE) {
@@ -290,10 +294,29 @@ export function writtenChanges(draft) {
   return rows.length ? rows : null;
 }
 
-/** PURE: the draft's lines that have a picture, as highlights.json keeps them. `index` counts only the lines that ship. */
-export function writtenHighlights(draft) {
+/** What Austin said to a picture on /explainer/release: 'keep', 'again', 'text' or ''. An answer is for the file as it was then. */
+export function pickOf(pic, picks = {}, sumOf = pictureSum) {
+  const said = picks?.[pic?.id];
+  return said && said.sum && said.sum === sumOf(pic.file) ? said.pick : '';
+}
+/** The first 12 of a picture's sha256, as src/AdminRelease.php writes beside an answer ('' with no file). */
+export function pictureSum(file) {
+  const path = join(GAME_DIR, 'public', PICTURES_PATH, String(file || ''));
+  return file && existsSync(path) ? createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 12) : '';
+}
+/** The answers given for `version`'s pictures: { id: { pick, note, sum, at } }. */
+export function readPicks(version, file = PICKS_FILE) {
+  const data = readJson(file);
+  return data?.version === version ? data.picks || {} : {};
+}
+
+/**
+ * PURE: the draft's lines that have a picture, as highlights.json keeps them. `index` counts only the lines that ship.
+ * One Austin sent back or left as text ships as text.
+ */
+export function writtenHighlights(draft, picks = {}, sumOf = pictureSum) {
   const lines = (draft?.lines || []).filter((l) => String(l?.text || '').trim()).slice(0, MAX_LINES);
-  return lines.flatMap((l, index) => [l.pic].flat().filter(Boolean).map(({ id, size = 1, ...rest }) => ({ id, version: draft.version, covers: [index], size, ...rest })));
+  return lines.flatMap((l, index) => [l.pic].flat().filter((p) => p && !['again', 'text'].includes(pickOf(p, picks, sumOf))).map(({ id, size = 1, ...rest }) => ({ id, version: draft.version, covers: [index], size, ...rest })));
 }
 
 const byVersion = (a, b) => compareVersions(b.version, a.version);
@@ -321,7 +344,7 @@ export function writeLists({ version, date, commits = [] }) {
   const written = writtenChanges(draft);
   const rows = written || draftChanges(commits);
   if (rows.length) writeFileSync(CHANGES_FILE, formatChanges(withChanges(readJson(CHANGES_FILE), { version, date, changes: rows })));
-  const pictures = writtenHighlights(draft);
+  const pictures = writtenHighlights(draft, readPicks(version));
   if (pictures.length) writeFileSync(HIGHLIGHTS_FILE, formatFile(withHighlights(readJson(HIGHLIGHTS_FILE), version, pictures)));
   return { rows: rows.length, drafted: !written, pictures: pictures.length };
 }

@@ -18,7 +18,8 @@ import { join } from 'node:path';
 import {
   KEEP_RELEASES, MAX_LINE, MAX_LINES, ROLL_UP_MS, SEEN_KEY, SHOW_LINES, WHATS_NEW_ALL_PATH, WHATS_NEW_PATH, compareVersions, nextSeen, startWhatsNew, validateWhatsNew, whatsNewFor,
 } from '../public/js/whats-new.js?v=62fff1c8';
-import { checkLists, draftChanges, pageWithNews, withChanges, withHighlights, writtenChanges, writtenHighlights,
+import { clipOf } from '../tools/release/picture.mjs';
+import { checkLists, pickOf, pictureSum, draftChanges, pageWithNews, withChanges, withHighlights, writtenChanges, writtenHighlights,
   ALL_FILE, FILE as RECENT_FILE, checkFile, draftFromBody, draftLines, handWritten, highlightOf, publishedDay, recentOf, tagsAt, withBackfill, withRelease,
 } from '../tools/release/whats-new.mjs';
 import { WHATS_NEW_MENU, installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=b493cc22';
@@ -561,6 +562,36 @@ describe('the release tool fills the two lists (I967)', () => {
     assert.deepEqual(withHighlights(HIGHLIGHTS, 'v0.81.0', [h]).highlights.map((x) => x.id), ['two', 'lamp']);
     assert.match(checkLists({ ...ALL, releases: [{ version: 'v0.81.0', date: '2026-11-30', lines: ['x'] }, ...ALL.releases] }, { changes: CHANGES, highlights: HIGHLIGHTS, hasFile: () => true }).join(), /no changes for v0\.81\.0/);
     assert.deepEqual(checkLists(ALL, { changes: CHANGES, highlights: HIGHLIGHTS, hasFile: () => true }), []);
+  });
+});
+
+describe("Austin's answers to the pictures (/explainer/release, 2026-12-29)", () => {
+  const pic = (id) => ({ id, size: 1, area: 'homes', name: id, short: id, text: 'T.', file: `${id}.webp`, alt: 'A' });
+  const draft = { version: 'v0.81.0', lines: ['one', 'two', 'three', 'four', 'five'].map((id) => ({ text: `${id}.`, pic: pic(id) })) };
+  const sum = (file) => `sum-${file}`;
+  const said = (id, pick, of = sum(`${id}.webp`)) => ({ [id]: { pick, note: '', sum: of, at: '' } });
+
+  it('ships what he keeps and what he has not looked at; one sent back or left as text ships as text', () => {
+    const picks = { ...said('one', 'keep'), ...said('two', 'again'), ...said('three', 'text') };
+    assert.deepEqual(writtenHighlights(draft, picks, sum).map((h) => [h.id, h.covers[0]]), [['one', 0], ['four', 3], ['five', 4]]);
+  });
+
+  it('forgets an answer once the picture is another one, and has none without a file', () => {
+    assert.equal(pickOf(pic('two'), said('two', 'again', 'the old one'), sum), '');
+    assert.equal(pickOf(pic('two'), said('two', 'again'), sum), 'again');
+    assert.equal(pickOf(pic('two'), said('two', 'again', ''), () => ''), '');
+    assert.equal(pictureSum('not-there.webp'), '');
+  });
+
+  it('keeps the page and the tool on the same answers and the same mark for a file', () => {
+    const page = readFileSync(join(root, '../groddle-afternoon-site/src/AdminRelease.php'), 'utf8');
+    assert.match(page, /PICK = \['keep', 'again', 'text', ''\]/);
+    assert.match(page, /substr\(\(string\) hash_file\('sha256', \$path\), 0, 12\)/);
+  });
+
+  it('cuts a picture from the screen two thirds as tall as wide, never past an edge', () => {
+    assert.deepEqual(clipOf(), { x: 0, y: 0, width: 1200, height: 800 });
+    assert.deepEqual(clipOf([900, 700, 600]), { x: 680, y: 400, width: 600, height: 400 });
   });
 });
 
