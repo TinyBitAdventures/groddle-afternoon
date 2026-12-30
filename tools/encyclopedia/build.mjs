@@ -59,7 +59,7 @@ import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, rec
 import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
 import { FOODS_PATH, FOODS_TEXT, foodRows, foodsPage, foodsSearch } from './foods.mjs';
 import { herdLinesHtml } from './herd-lines.mjs';
-import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=b2e50c7e';
+import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=87cdffae';
 import { CRAB_MAX_BLOCKS, MAKE_A_CRAB_HAPPY } from '../../public/js/crabs.js?v=c57e7431';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1307,7 +1307,7 @@ function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, fur
 
 /* -- Write / check ------------------------------------------ */
 
-const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'search-results.js', 'elsewhere.js', 'search-spell.js', 'street-live.js', 'auctions-now.js', 'sections.css', 'streets.css', 'map.js', 'map.css', 'planner.js', 'planner-core.js', 'planner.css', 'costs.css', 'tower-calc.js', 'foods.js', 'foods.css']);
+const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'search-results.js', 'elsewhere.js', 'search-spell.js', 'street-live.js', 'auctions-now.js', 'sections.css', 'streets.css', 'map.js', 'map.css', 'planner.js', 'planner-core.js', 'planner.css', 'costs.css', 'race.css', 'tower-calc.js', 'foods.js', 'foods.css']);
 /** The Items section's folder: tools/catalog/build.mjs writes and checks it, so it is never a stray here. */
 const CATALOG = `${OUT}/items`;
 

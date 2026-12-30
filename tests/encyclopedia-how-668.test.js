@@ -32,8 +32,8 @@ const built = (href) => existsSync(join(pub, href.replace(/\?.*$/, ''), 'index.h
 const info = (key) => (built(hrefOf(key, () => true)) ? {} : null);
 
 describe('#668 How do I… pages', () => {
-  it('has twenty-two guides, each a page with its question, its answer and its parts, and an index of them all', () => {
-    assert.equal(GUIDES.length, 22); // + community-machine-rooms (chat 2026-12-23), use-the-crafty-bot (I569), tower-costs and home-costs (#1547), + drop-in-mid-air (#1534), calendar (lane hints), get-a-treehouse (lane treehome1206), build-a-group-hall (lane hallux), chat-commands (lane cmds), get-a-home, street-projects, get-around, rook-attacks, quest-log, sell-buy-trade and furnish-and-decorate (lane encyguides)
+  it('has twenty-three guides, each a page with its question, its answer and its parts, and an index of them all', () => {
+    assert.equal(GUIDES.length, 23); // + race-other-players (Austin 2026-12-30), community-machine-rooms (chat 2026-12-23), use-the-crafty-bot (I569), tower-costs and home-costs (#1547), + drop-in-mid-air (#1534), calendar (lane hints), get-a-treehouse (lane treehome1206), build-a-group-hall (lane hallux), chat-commands (lane cmds), get-a-home, street-projects, get-around, rook-attacks, quest-log, sell-buy-trade and furnish-and-decorate (lane encyguides)
     const all = read(`${HOW_PATH}index.html`);
     assert.match(all, /<h1>How do I…<\/h1>/);
     for (const g of GUIDES) {
@@ -188,6 +188,7 @@ describe('#668 How do I… search', () => {
       'drop-in-mid-air': ['mid-air', 'floating'],
       'tower-costs': ['tower costs', 'tower floor cost'],
       'home-costs': ['home costs', 'wall segment calculator'],
+      'race-other-players': ['racing', 'buy race tickets'],
     };
     for (const g of GUIDES) {
       for (const q of new Set([...samples[g.slug], ...g.queries])) {

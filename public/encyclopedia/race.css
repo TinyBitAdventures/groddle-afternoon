@@ -1,0 +1,11 @@
+/*
+ * The racing guide's cards (tools/encyclopedia/race-guide.mjs): a picture of each course, what wins it and how
+ * many players it takes, from the site's tokens so light and dark both work.
+ */
+.race-cards { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.race-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.race-card img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.race-card-text { display: flex; flex-direction: column; flex: 1; gap: 6px; padding: 14px 16px 16px; }
+.race-card h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+.race-card p { margin: 0; font-size: 16px; line-height: 1.45; }
+.race-card .race-card-n { margin-top: auto; color: var(--muted); font-size: 14px; }

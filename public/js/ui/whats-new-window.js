@@ -106,6 +106,8 @@ export const SEARCH_DAYS = 25;
 /** hallux #8: What's new lines that name a feature with an Encyclopedia guide link to it. */
 export const WHATS_NEW_GUIDES = Object.freeze([
   Object.freeze({ match: /\bGroup Halls?\b/, text: 'How to build one', href: '/encyclopedia/how/build-a-group-hall/' }),
+  // Austin 2026-12-30: the race courses' line links the racing guide.
+  Object.freeze({ match: /\brace courses?\b/i, text: 'How to race', href: '/encyclopedia/how/race-other-players/' }),
 ]);
 
 export const WHATS_NEW_WINDOW_STYLE = `

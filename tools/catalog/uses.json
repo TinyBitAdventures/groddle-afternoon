@@ -441,7 +441,7 @@
   ],
   "evidence": [
    "public/js/quest-rooms/clubhouse.js:848-854 registers the Curious Painting",
-   "public/js/quest-rooms/clubhouse.js:1127, 1138 verb jump_in, 'Try getting closer.' past 175 px",
+   "public/js/quest-rooms/clubhouse.js:825, 839 verb jump_in, 'Try getting closer.' past 175 px",
    "public/js/quest-rooms/clubhouse.js:13-17 it moves you to Pintura Prosa"
   ]
  },

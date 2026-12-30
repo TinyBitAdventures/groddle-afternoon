@@ -81,6 +81,7 @@ import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411
 import { commandsGuide } from './commands.mjs';
 import { homeCostsGuide, towerCostsGuide } from './cost-guides.mjs';
 import { craftyBotGuide } from './crafty-bot.mjs';
+import { raceGuide } from './race-guide.mjs';
 import { FLOATING_CLASSES } from '../../public/js/item-floats-data.js?v=9e0726de';
 import { NUDGERY_FLOAT_MAX_PER_ROOM } from '../../public/js/nudgery.js?v=a3bb1e8a';
 
@@ -1482,6 +1483,8 @@ export const GUIDES = [
   },
   // I569 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 2): how to use the Crafty Bot (crafty-bot.mjs).
   craftyBotGuide(),
+  // Austin 2026-12-30: where race tickets are, how a race starts, and every course (race-guide.mjs).
+  raceGuide(),
   // #1547 (Austin 2026-12-18): the Tower's costs in one table, and the rest of a home's costs (cost-guides.mjs),
   // last so a page's own guides come before them in its "How do I…" links.
   towerCostsGuide(),
