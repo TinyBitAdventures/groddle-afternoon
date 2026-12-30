@@ -50,7 +50,7 @@ import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.j
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallDemo } from '../public/js/hall-demo.js?v=8544f309';
 import { setHallExtras } from '../public/js/hall-extras.js?v=f10a0e0d';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=b3a72bf2';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=ace457a1';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=c3b4eb1c';
 import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=0964bb00';
 

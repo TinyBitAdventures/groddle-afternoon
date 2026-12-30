@@ -101,10 +101,10 @@ const { isTrophyCaseClass } = await import('../public/js/old-house-storage.js?v=
 const { spriteWorldHitBox } = await import('../public/js/pick.js?v=61202858');
 const { pieceUrl, roomPieces } = await import('../public/js/home-wallpaper.js?v=91b61c3d');
 const { TOWER_CHASSIS } = await import('../public/js/home-tower.js?v=05a12416');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=5c156711');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=123778ef');
 const { homeTowerFeature, towerApi, visitorTowerView } = await import('../public/js/features/home-tower-feature.js?v=dcdbf5b1');
 const { OPEN_HALL_STREETS, setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
-const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=b3a72bf2');
+const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=ace457a1');
 const { WORLD_LABEL_FLAG } = await import('../public/js/world-text.js?v=965e337a');
 
 const ROOT = join(import.meta.dirname, '..');

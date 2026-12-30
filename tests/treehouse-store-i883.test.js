@@ -15,7 +15,7 @@ import { TREEHOUSE_STORE as S, TREEHOUSE_STORE_CLASS, TREEHOUSE_STORE_TEXT, inTr
 import { landingY, underFloorRestY } from '../public/js/walk-surface.js?v=76abded5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=store883';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=5c156711';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=123778ef';
 import { DROP_TEXT, atticPickupRule, isHouseAtticStack, isOwnerOnlyStack, isTreehouseStoreStack } from '../public/js/drops-mp.js?v=cc3c300a';
 import { jumpChain, strandedRuns, sweepJumps, walk } from './jump-sweep.js';
 

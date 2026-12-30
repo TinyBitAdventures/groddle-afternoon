@@ -522,7 +522,7 @@ import { DOOR_ACCESS_VERB, doorAccessVerb } from '../door-access.js?v=f90f04e1';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { farLayerTint, gradientColourAt, mixColour, starField } from '../sky-clock.js?v=1cff67cf';
-import { ROOF_VIEW, roofViewClimb, roofViewRise } from '../roof-horizon.js?v=a8f9e617';
+import { ROOF_VIEW, roofViewClimb, roofViewRise } from '../roof-horizon.js?v=28ff2770';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, labQuarterHouseAllowed, labQuarterHouseChoices, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=389e2c38';
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=08de637b';
@@ -533,7 +533,7 @@ import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '..
 import { MAGIC_STICKS, REMOTE_MACHINES } from '../animal-husbandry.js?v=da173cd8';
 import { CRAFTYBOT } from '../craftybot.js?v=b6c0ba8b';
 import { pickRanks } from '../copy-picks.js?v=c2396389';
-import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=6dc6a0c8';
+import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=e5d363ef';
 import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';

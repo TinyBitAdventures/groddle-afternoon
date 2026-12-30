@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=71dadd69';
 import { soundForVerb } from '../public/js/sound-moments.js?v=b83975f8';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=9080a001';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=3660d672';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = join(ROOT, 'public');

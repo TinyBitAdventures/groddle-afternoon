@@ -122,8 +122,8 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createModelYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, isModelYard, modelSpotY, normalizeCultivationState } from '../home-cultivation.js?v=c3d366fc';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=b346b0a2';
 import { savedThrough, saveStore } from '../save-store.js?v=26cb01ad';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=5c156711';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=9080a001';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=123778ef';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=3660d672';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=2fead662';
 import { greyWaitingVerbs } from '../street-objects.js?v=257eb2b8';
 import {

@@ -64,7 +64,7 @@ import { draggedStack, takeDragged } from '../drag-stack.js?v=2ba2a9c6';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d77a51e6';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=b346b0a2';
-import { homesFeature } from './homes-feature.js?v=5c156711';
+import { homesFeature } from './homes-feature.js?v=123778ef';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   SDB_PRICE_MAX,

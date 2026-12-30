@@ -86,7 +86,7 @@ const {
   homesFeature,
   settleStacksOntoFloor,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=5c156711');
+} = await import('../public/js/features/homes-feature.js?v=123778ef');
 
 const ROOT = join(import.meta.dirname, '..');
 

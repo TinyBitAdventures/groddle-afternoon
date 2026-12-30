@@ -34,8 +34,8 @@ globalThis.Image = class {
   }
 };
 
-const { giantIconsFeature, PLACE_TEXT } = await import('../public/js/features/giant-icons-feature.js?v=39bcb38b');
-const { gardenGnomeFeature } = await import('../public/js/features/garden-gnome-feature.js?v=24a8b449');
+const { giantIconsFeature, PLACE_TEXT } = await import('../public/js/features/giant-icons-feature.js?v=2d0dbfe8');
+const { gardenGnomeFeature } = await import('../public/js/features/garden-gnome-feature.js?v=daed24f4');
 const { ITEM_CATALOG } = await import('../public/js/inventory.js?v=f2b875a0');
 const { shareReason } = await import('../public/js/drops-mp.js?v=cc3c300a');
 const { GIANT_ICON_DATA } = await import('../public/js/giant-icons-data.js?v=5026b09c');

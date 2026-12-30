@@ -31,8 +31,8 @@ import { setMakingItemMeta, ensureMakingItems } from '../public/js/making.js?v=e
 import { setCraftybotSpecs, craftybotSpec } from '../public/js/craftybot.js?v=b6c0ba8b';
 import { fullPlaceName, isHallClubStreet, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=cc3c300a';
 import { normalizeHomeDecorState, stackSurfaceAt } from '../public/js/home-decor.js?v=0ae65f1b';
-import { hallStackHostAt } from '../public/js/features/group-hall-social-feature.js?v=b3a72bf2';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=05df6359';
+import { hallStackHostAt } from '../public/js/features/group-hall-social-feature.js?v=ace457a1';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=17f826ae';
 
 const ROOT = join(import.meta.dirname, '..');
 
