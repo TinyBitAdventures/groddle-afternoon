@@ -66,9 +66,9 @@ function uncovered(spans, a, b) {
 
 const FLOORS = tf.TOWER_FLOORS;
 
-it('all fifteen floors, the seven reopened ones among them', () => {
+it('all fifteen floors, the ten reopened ones among them', () => {
   assert.equal(FLOORS.length, 15);
-  assert.equal(FLOORS.filter((f) => apartmentQuarterField(f.tsid)).length, 7);
+  assert.equal(FLOORS.filter((f) => apartmentQuarterField(f.tsid)).length, 10);
   assert.ok(FLOORS.some((f) => f.tsid === 'GDOBROOMU2V2GCK'), 'Gregarious Towers, floor 3 (the report\'s)');
 });
 

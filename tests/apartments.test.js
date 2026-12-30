@@ -39,7 +39,7 @@ import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=8126
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { polCardTitle } from '../public/js/screen-fx.js?v=77a52322';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9ba2f59f';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de3f17ae';
 import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=d55d6ff7';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=d1379fcd';
@@ -51,19 +51,19 @@ const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
 const SD1 = 'GNV6EBBIS2V2JB8'; // Sabudana Drama Towers, floor 1: kept for a coffee shop, Coming soon (Austin 2026-12-12)
 const SD2 = 'GNV6ECKIS2V26JU'; // Sabudana Drama Towers, floor 2
 const GT_LOBBY = 'GA5134UPLRU29OH';
-const OPEN = ['sabudana', 'gregarious'];
-const CLOSED = ['hauki', 'egret', 'hakusan'];
+const OPEN = ['sabudana', 'gregarious', 'egret']; // + Egret Taun Towers (Austin 2026-12-30)
+const CLOSED = ['hauki', 'hakusan'];
 
 describe('apartment quarters (data)', () => {
-  it('two towers and the four Bottletree buildings open, the other three towers stay abandoned', () => {
+  it('three towers and the four Bottletree buildings open, the other two towers stay abandoned', () => {
     const apt = QUARTERS.filter((q) => q.style === 'apartment');
     assert.deepEqual(apt.map((q) => q.tower), [...OPEN, 'froughtful', 'amerran', 'oulanka', 'coci']);
-    assert.deepEqual(apt.map((q) => q.name), ['Sabudana Drama Towers', 'Gregarious Towers', 'Froughtful Villa Apartments', 'Amerran Villa Apartments', 'Oulanka Villa Apartments', 'Coci Villa Apartments']);
+    assert.deepEqual(apt.map((q) => q.name), ['Sabudana Drama Towers', 'Gregarious Towers', 'Egret Taun Towers', 'Froughtful Villa Apartments', 'Amerran Villa Apartments', 'Oulanka Villa Apartments', 'Coci Villa Apartments']);
     for (const id of CLOSED) assert.ok(!QUARTERS.some((q) => q.tower === id), `${id} stays abandoned`);
-    // 7 elevator floors x 8 doors (56) + the four Bottletree buildings' 10 each = 96.
+    // 10 elevator floors x 8 doors (80) + the four Bottletree buildings' 10 each = 120.
     const blocks = apt.flatMap((q) => q.blocks);
-    assert.equal(blocks.length, 11);
-    assert.equal(blocks.flatMap(blockLots).length, 96);
+    assert.equal(blocks.length, 14);
+    assert.equal(blocks.flatMap(blockLots).length, 120);
   });
 
   it('door numbers: floor then the hall marker, tens, the lift\'s 50 left out (Louise Pasture Villa: 110-140, 160-190)', () => {
@@ -441,7 +441,7 @@ describe('Sabudana Drama Towers\' floor 1 is kept for a coffee shop: Coming soon
     assert.deepEqual(s.quarter.lots.map((l) => l.lot), [110, 120, 130, 140, 160, 170, 180, 190]);
     assert.equal(s.why.soon.includes('Coming Soon'), true);
     // 7 elevator floors (56 doors) + the four Bottletree buildings (10 each) = 96: the floor is not gated, nobody's save loses a door.
-    assert.equal(blocks.flatMap(blockLots).length, 96);
+    assert.equal(blocks.flatMap(blockLots).length, 120);
   });
 
   it('every door wears Tiny Speck\'s taped Coming Soon note where the For Sale plaque hung, clear of its number plate', () => {

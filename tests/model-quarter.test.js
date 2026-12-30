@@ -241,7 +241,7 @@ describe('the signs lead on from street to street', () => {
     assert.deepEqual(posts(street('GQRMM1300BLOCK1')), [['Marylpole Mount', 'Marylpole Mount Quarter, 1100 block', 'Marylpole Mount Quarter, 1200 block'], ['Marylpole Mount']]);
     assert.deepEqual(posts(street('GQRME1100BLOCK1')), [['Mien Evoke', 'Mien Evoke Quarter, 1200 block'], ['1200 block', 'Mien Evoke']]);
     assert.deepEqual(posts(street('GQRME1200BLOCK1')), [['Mien Evoke', 'Mien Evoke Quarter, 1100 block'], ['Mien Evoke']]);
-    const mid = ['Isalan Interval', 'Isalan Interval Quarter, 1100 block', 'Isalan Interval Quarter, 1300 block', 'Isalan Interval Quarter, 1400 block'];
+    const mid = ['Isalan Interval', 'Isalan Interval Quarter, 1100 block', 'Isalan Interval Quarter, 1300 block', 'Isalan Interval Quarter, 1400 block', 'Isalan Interval Quarter, 1500 block'];
     assert.deepEqual(posts(street('GQRII1200BLOCK1')), [['Isalan Interval', '1100 block'], mid, ['1300 block', 'Isalan Interval']]);
   });
 

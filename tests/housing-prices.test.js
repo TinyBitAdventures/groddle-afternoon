@@ -36,7 +36,7 @@ import {
   refusalText,
   sellBack,
 } from '../public/js/quarter.js?v=212c234b';
-import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9ba2f59f';
+import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de3f17ae';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -103,7 +103,7 @@ describe('the price source: each quarter at its closest Glitch pol type (inc_dat
         for (const spot of s.quarter.lots) assert.equal(lotPrice(s, spot.lot), want.price, `${b.tsid} ${spot.lot}`);
       }
     }
-    assert.equal(QUARTER_BLOCKS.length, 24); // + Alakol Estates' 1200 and 2200 blocks (2026-12-29)
+    assert.equal(QUARTER_BLOCKS.length, 28); // + Isalan Interval 1500 and Egret Taun Towers' three floors (2026-12-30), + Alakol Estates' 1200 and 2200 blocks (2026-12-29)
   });
 
   it('a lot\'s own price wins over the block\'s; a street with none is free', () => {

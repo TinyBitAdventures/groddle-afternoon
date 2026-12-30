@@ -199,6 +199,7 @@
   "GQRII1200BLOCK1": "failed the edge sweep: austin:bare, fhd-wide:bare, qhd-original:seam, qhd-original:bare, rail:bare",
   "GQRII1300BLOCK1": "not swept",
   "GQRII1400BLOCK1": "not swept",
+  "GQRII1500BLOCK1": "not swept",
   "GQRME1200BLOCK1": "not swept",
   "GQRMM1300BLOCK1": "not swept",
   "GTJ101M7R9O1HTT": "nothing to draw (fade-only)",

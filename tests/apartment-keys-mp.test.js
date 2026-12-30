@@ -30,7 +30,7 @@ const menu = new FakeEl('div');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: (id) => (id === 'more-list' ? menu : null), querySelector: () => null };
 
 const nmp = await import('../public/js/neighbours-mp.js?v=3a19710d');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=72476f6b');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=225dc961');
 const { APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=f43eb34f');
 const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=d55d6ff7');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
@@ -303,7 +303,7 @@ describe('the lift plays its music between every floor of an apartment tower', (
   it('ELEVATOR_MUSIC on every lift move between the lobby and the floors, and floor to floor (groups/quarter.js 765, 777)', () => {
     const want = 'assets/audio/ambient/elevator_music_1344997334.mp3';
     const apt = QUARTERS.filter((q) => q.style === 'apartment' && TOWERS.some((t) => t.id === q.tower)).map((q) => TOWERS.find((t) => t.id === q.tower));
-    assert.deepEqual(apt.map((t) => t.id).sort(), ['gregarious', 'sabudana']);
+    assert.deepEqual(apt.map((t) => t.id).sort(), ['egret', 'gregarious', 'sabudana']);
     let moves = 0;
     for (const t of apt) {
       const stops = [t.lobby, ...t.floors.map((f) => f.tsid)];

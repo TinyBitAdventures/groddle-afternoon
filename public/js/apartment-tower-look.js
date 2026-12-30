@@ -7,6 +7,7 @@
  * into its lobby (the street's door to the lobby: its x and the bottom of its box).
  * - Gregarious Towers: Gregarious Grange (GLI32G3NUTD100I): base 86, extension 74, sign 2, door to GA5134UPLRU29OH.
  * - Sabudana Drama Towers: Sabudana Drama (GHV2SQS7ENA25BL): base 466, extension 480, sign 117, door to GIFI4FP9GRU2CC8.
+ * - Egret Taun Towers: Egret Taun (GA9I4JIPBE92B8M): base 472, extension 473, sign 470, door to GHVUR3UKGRU2SD2.
  * Tiny Speck's art (CC0), as the streets draw it; nothing new is drawn. PURE apart from towerThumb's DOM.
  * Lane apttower: a restored tower (js/apartment-tower-restore.js) is drawn as its street then stands it, the
  * clean base and floors, the sign and the round-window door (APARTMENT_TOWER_RESTORED_LOOKS, `restored`).
@@ -29,6 +30,13 @@ export const APARTMENT_TOWER_LOOKS = Object.freeze({
     Object.freeze({ file: 'sign_apartment_groddle', x: 1524, y: -124, w: 381, h: 197 }),
     Object.freeze({ file: 'abandoned_apt_extension_1', x: 1175, y: -750, w: 623, h: 380 }),
     Object.freeze({ file: 'door_asset_abandoned_apt_1', x: 1148, y: -174, w: 120, h: 179 }),
+  ]),
+  // Egret Taun Towers (Austin 2026-12-30), as Egret Taun stands it.
+  egret: Object.freeze([
+    Object.freeze({ file: 'abandoned_apt_base_1', x: 955, y: -81, w: 678, h: 651 }),
+    Object.freeze({ file: 'sign_apartment_groddle', x: 578, y: -88, w: 279, h: 144 }),
+    Object.freeze({ file: 'abandoned_apt_extension_1', x: 952, y: -677, w: 623, h: 380 }),
+    Object.freeze({ file: 'door_asset_abandoned_apt_1', x: 934, y: -100, w: 120, h: 179 }),
   ]),
   // Froughtful Villa Apartments (Shimla Mirch, Froughtful Fen's left Bottletree, Austin 2026-12-15):
   // drawn from Tiny Speck's CC0 Firebog Bottletree pieces as Froughtful Fen stands it.

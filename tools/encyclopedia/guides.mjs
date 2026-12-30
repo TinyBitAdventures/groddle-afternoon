@@ -695,7 +695,7 @@ export const GUIDES = [
       { say: 'Buy this lot', ok: () => QUARTER_TEXT.claimVerb === 'Buy this lot' },
       { say: `${n0(lotPrice)} currants`, ok: () => lotPrice === 4000 },
       { say: 'its front leads to your home street, and your house shows on it', ok: () => says('js/quarter.js', "A claimed lot leads to its owner's home street through the visit") && /shows on this lot and on your home street/.test(QUARTER_TEXT.houseTip) },
-      { say: quarterWhere(towerAptQuarters), ok: () => towerAptQuarters.length === 2 },
+      { say: quarterWhere(towerAptQuarters), ok: () => towerAptQuarters.length === 3 },
       { say: aptFloors.join(', and '), ok: () => towerAptQuarters.every((q) => q.blocks.length >= 3) },
       { say: quarterWhere(singleAptQuarters), ok: () => singleAptQuarters.length === 4 && singleAptQuarters.every((q) => q.blocks[0].spots.length === 10) },
       { say: `${words[APARTMENT_SLOTS.length]} doors on each`, ok: () => APARTMENT_SLOTS.length === 8 },

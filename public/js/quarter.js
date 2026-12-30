@@ -82,7 +82,7 @@ import {
 } from './bog-apartments.js?v=1f5b2a60';
 
 /**
- * Apartments (Austin 2026-11-29, his four picks): two of the five abandoned towers (js/tower-floors.js,
+ * Apartments (Austin 2026-11-29, his four picks; a third tower 2026-12-30): three of the five abandoned towers (js/tower-floors.js,
  * G144) reopen as apartment quarters, one entry each in QUARTERS with style 'apartment'. What Glitch had:
  * - groups/quarter.js 450-487: an apartment quarter's blocks are a tower's floors, labelled
  *   "<Name>, floor <y>" (generate_label) and their homes "<y>## <Name>" (generate_pol_label), ## the
@@ -421,7 +421,7 @@ export const QUARTERS = Object.freeze([
         // The picture's signpost, between the third house and the fourth (43 hundredths along).
         signX: -444,
         // An arm on it to the 1200 block (2026-12-07), 1300 block (2026-12-08) and 1400 block (2026-12-28).
-        links: Object.freeze(['GQRII1200BLOCK1', 'GQRII1300BLOCK1', 'GQRII1400BLOCK1']),
+        links: Object.freeze(['GQRII1200BLOCK1', 'GQRII1300BLOCK1', 'GQRII1400BLOCK1', 'GQRII1500BLOCK1']),
       }),
       Object.freeze({
         tsid: 'GQRII1200BLOCK1',
@@ -450,7 +450,7 @@ export const QUARTERS = Object.freeze([
         // Its signpost between the third house and the fourth, as the 1100 block's: back to Isalan Interval,
         // and an arm to the 1100 block (and since 2026-12-08 the 1300 block).
         signX: -378,
-        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1300BLOCK1', 'GQRII1400BLOCK1']),
+        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1300BLOCK1', 'GQRII1400BLOCK1', 'GQRII1500BLOCK1']),
       }),
       Object.freeze({
         tsid: 'GQRII1300BLOCK1',
@@ -478,7 +478,7 @@ export const QUARTERS = Object.freeze([
         // Its signpost between the third house and the fourth, as the other blocks': back to Isalan Interval,
         // and an arm to each of the other Isalan blocks.
         signX: -378,
-        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1200BLOCK1', 'GQRII1400BLOCK1']),
+        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1200BLOCK1', 'GQRII1400BLOCK1', 'GQRII1500BLOCK1']),
       }),
       Object.freeze({
         tsid: 'GQRII1400BLOCK1',
@@ -493,7 +493,22 @@ export const QUARTERS = Object.freeze([
           houses: Object.freeze(['door_asset_alakol_4', 'door_asset_alakol_2', 'door_asset_alakol_1', 'door_asset_alakol_5', 'door_asset_alakol_3', 'door_asset_alakol_2', 'door_asset_alakol_1']),
         }),
         signX: -378,
-        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1200BLOCK1', 'GQRII1300BLOCK1']),
+        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1200BLOCK1', 'GQRII1300BLOCK1', 'GQRII1500BLOCK1']),
+      }),
+      Object.freeze({
+        tsid: 'GQRII1500BLOCK1',
+        quarter: 'II',
+        x: 1,
+        y: 5,
+        // Seven more (Austin 2026-12-30), laid as the 1200 to 1400 blocks are, in an order none of them has.
+        nums: Object.freeze([10, 23, 35, 52, 65, 77, 90]),
+        lotXs: Object.freeze([-2394, -1638, -882, 126, 882, 1638, 2394]),
+        compose: Object.freeze({
+          ...ALAKOL_FLAT,
+          houses: Object.freeze(['door_asset_alakol_3', 'door_asset_alakol_1', 'door_asset_alakol_5', 'door_asset_alakol_2', 'door_asset_alakol_4', 'door_asset_alakol_3', 'door_asset_alakol_5']),
+        }),
+        signX: -378,
+        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1200BLOCK1', 'GQRII1300BLOCK1', 'GQRII1400BLOCK1']),
       }),
     ]),
   }),
@@ -561,11 +576,13 @@ export const QUARTERS = Object.freeze([
     ]),
   }),
   // Apartments (Austin 2026-11-29): Sabudana Drama Towers (Aranna, four floors) and Gregarious Towers
-  // (Groddle Meadow, three floors, entered from Gregarious Grange and Louise Pasture Villa). Hauki Seeks Manor, Egret Taun
-  // Towers and Hakusan Heaps Towers stay abandoned.
+  // (Groddle Meadow, three floors, entered from Gregarious Grange and Louise Pasture Villa). Hauki Seeks Manor and
+  // Hakusan Heaps Towers stay abandoned.
   // Austin 2026-12-12: Sabudana's floor 1 is kept for a coffee shop, so it shows Coming soon (nobody ever bought there).
   apartmentQuarter({ id: 'SD', tower: 'sabudana', soon: [1] }),
   apartmentQuarter({ id: 'GT', tower: 'gregarious' }),
+  // Egret Taun Towers (Besara, three floors; Austin 2026-12-30: one more tower). Outside it stays the 2012 ruin, as Sabudana Drama's does.
+  apartmentQuarter({ id: 'ET', tower: 'egret' }),
   // Bog Apartments (Austin 2026-12-15 #1324/#1328; expanded 2026-12-21 to Chakra Phool, Jethimadh and Kalavana):
   // single-street hollow Bottletree buildings built from Tiny Speck's archived SM Apartment 01 template (GCR18H2DTFS17FB),
   // each entered from its parent street's Bottletree balcony.

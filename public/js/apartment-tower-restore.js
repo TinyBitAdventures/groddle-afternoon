@@ -47,7 +47,7 @@ export const APT_RESTORE_OPTION = 'restored';
 /** Marks the catalog rows that are ours (js/features/street-jobs-feature.js words, tests). */
 export const APT_RESTORE_MADE = 'apttower';
 
-/** The two towers with apartments for sale (js/tower-floors.js TOWERS, js/quarter.js apartmentQuarter). */
+/** Two of the towers with apartments for sale (js/tower-floors.js TOWERS, js/quarter.js apartmentQuarter). */
 export const TOWER_RESTORES = Object.freeze({
   gregarious: Object.freeze({
     tower: 'gregarious',

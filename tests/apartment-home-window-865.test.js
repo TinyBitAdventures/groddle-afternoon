@@ -88,7 +88,7 @@ describe('#865 which place you are in (R34)', () => {
   });
 
   it('each apartment tower has a picture from its own street decos', () => {
-    for (const id of ['gregarious', 'sabudana']) {
+    for (const id of ['gregarious', 'sabudana', 'egret']) {
       const look = towerLook(id);
       assert.ok(look.boxes.length >= 3 && look.bounds.h > look.bounds.w, id);
       for (const b of look.boxes) assert.ok(readFileSync(join(root, 'public/assets/decos/groddle', `${b.file}.webp`)).length > 0, b.file);

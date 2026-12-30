@@ -38,7 +38,7 @@ const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=163ae23a');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
 const { QUARTERS } = await import('../public/js/quarter.js?v=212c234b');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4a7b375e');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=08d62192');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=d2ec8002');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=a8bbd053');
 const jump = await import('../public/js/balcony-jump.js?v=ff03b951');
@@ -139,6 +139,7 @@ describe('#854 where the fall lands: the tower\'s own street, at its lobby door\
     const want = {
       gregarious: { tsid: 'GLI32G3NUTD100I', label: 'Gregarious Grange', x: 4513, y: 940 },
       sabudana: { tsid: 'GHV2SQS7ENA25BL', label: 'Sabudana Drama', x: 4000, y: 866 },
+      egret: { tsid: 'GA9I4JIPBE92B8M', label: 'Egret Taun', x: 4103, y: 948 },
       froughtful: { tsid: 'GTJ103U2KJK1BLG', label: 'Froughtful Fen', x: 1222, y: 409 },
       amerran: { tsid: 'GTJ11HQLJUV1R15', label: 'Amerran Huddles', x: 4495, y: 523 },
       oulanka: { tsid: 'GIF10O20NQU1B2P', label: 'Oulanka End', x: 1360, y: 837 },

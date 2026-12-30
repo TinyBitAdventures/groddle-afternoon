@@ -13225,7 +13225,7 @@
       "hubId": "98",
       "hubName": "Besara",
       "platforms": 2,
-      "decos": 118,
+      "decos": 89,
       "reconstructed": true,
       "internalLabel": "Abandoned Egret Taun Towers, floor 1"
     },
@@ -13235,7 +13235,7 @@
       "hubId": "98",
       "hubName": "Besara",
       "platforms": 2,
-      "decos": 99,
+      "decos": 89,
       "reconstructed": true,
       "internalLabel": "Abandoned Egret Taun Towers, floor 2"
     },
@@ -13245,7 +13245,7 @@
       "hubId": "98",
       "hubName": "Besara",
       "platforms": 2,
-      "decos": 117,
+      "decos": 89,
       "reconstructed": true,
       "internalLabel": "Abandoned Egret Taun Towers, floor 3"
     },
@@ -14091,6 +14091,15 @@
       "hubName": "Groddle Forest",
       "platforms": 12,
       "decos": 365,
+      "reconstructed": true
+    },
+    "GQRII1500BLOCK1": {
+      "label": "Isalan Interval Quarter, 1500 block",
+      "file": "assets/streets/GQRII1500BLOCK1.json",
+      "hubId": "76",
+      "hubName": "Alakol",
+      "platforms": 1,
+      "decos": 507,
       "reconstructed": true
     }
   }

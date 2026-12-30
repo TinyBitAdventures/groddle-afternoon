@@ -21,8 +21,8 @@ import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
 import { DOOR_GNOME, DOOR_GNOME_TEXT as D, DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf, nearestGnome, readDoorPlace } from '../public/js/door-gnome.js?v=ed52ffa7';
 import { GNOME_CLASS, GNOME_TEXT, normalizeGnomeSlice, normalizePlaced } from '../public/js/garden-gnome.js?v=733de726';
-import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=b690b3be';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9ba2f59f';
+import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=0aa209d3';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de3f17ae';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'public/assets/streets');
@@ -33,7 +33,7 @@ const VILLA = 'GQF0100000001'; // Froughtful Villa Apartments
 
 describe('where it stands', () => {
   it('every door on every floor has a clear spot of its own, touching no door, ladder, lift or other gnome\'s ground', () => {
-    assert.equal(floors.length, 11, 'seven tower floors and four single-room buildings');
+    assert.equal(floors.length, 14, 'ten tower floors and four single-room buildings');
     for (const s of floors) {
       const doors = hallDoorsOf(s);
       const taken = new Map();

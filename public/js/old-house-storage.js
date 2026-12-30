@@ -329,7 +329,7 @@ export function isOldStorageDecor(cls) {
  * Per quarter (js/quarter.js QUARTERS ids), the trophy case and cabinet its houses came with: the
  * house type Glitch had there, by the wiki's table (meadow homes "12, 18" slots, tree houses 18,
  * apartments 18). Marylpole Mount Quarter is a meadow block, Mien Evoke Quarter (Bortola) a tree-house
- * region, Isalan Interval Quarter (Alakol) Alakol houses, the two towers apartments.
+ * region, Isalan Interval Quarter (Alakol) Alakol houses, the towers apartments.
  */
 export const HOUSE_FURNISHINGS = Object.freeze({
   MM: Object.freeze(['bag_trophycase_ok', 'bag_cabinet_ok_3_3']),
@@ -339,6 +339,7 @@ export const HOUSE_FURNISHINGS = Object.freeze({
   AM: Object.freeze(['bag_trophycase_alakol', 'bag_cabinet_alakol_4_4']),
   SD: Object.freeze(['bag_trophycase_crap', 'bag_cabinet_crap_3_3']),
   GT: Object.freeze(['bag_trophycase_crap', 'bag_cabinet_crap_3_3']),
+  ET: Object.freeze(['bag_trophycase_crap', 'bag_cabinet_crap_3_3']),
   // Firebog Bottletree apartments (#1324, expanded 2026-12-21): Bottletree apartments came with Bottletree storage.
   FV: Object.freeze(['bag_trophycase_bottletree', 'bag_cabinet_bottletree_3_3']),
   AV: Object.freeze(['bag_trophycase_bottletree', 'bag_cabinet_bottletree_3_3']),
