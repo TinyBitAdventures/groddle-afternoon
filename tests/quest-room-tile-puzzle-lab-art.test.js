@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as m from '../public/js/quest-rooms/tile-puzzle.js?v=0528f75e';
+import * as m from '../public/js/quest-rooms/tile-puzzle.js?v=d4e7b9e0';
 import { LAYOUT } from '../public/js/quest-rooms/tile-puzzle-art.js?v=fdc73b5a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,7 +30,7 @@ describe('B&E lab, built of pieces', () => {
     }
     // The one drawn thing: the glowing "end" box, no piece of which survives.
     assert.equal((src.match(/new PIXI\.Graphics\(\)/g) || []).length, 2, 'the end box and the door\'s click box');
-    assert.match(src, /import \{ LAYOUT \} from '\.\/tile-puzzle-art\.js';/);
+    assert.match(src, /import \{ LAYOUT \} from '\.\/tile-puzzle-art\.js\?v=[0-9a-f]{8}';/);
   });
 
   it('has every bar of every tile in both states, at the maze\'s own lines', () => {

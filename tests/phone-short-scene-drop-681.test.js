@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MIN_PACK_HEIGHT, VIEW_HOLD_H, phoneSceneDrop, phoneStage, stageFor } from '../public/js/location-view.js?v=9a0e7c03';
+import { MIN_PACK_HEIGHT, VIEW_HOLD_H, phoneSceneDrop, phoneStage, stageFor } from '../public/js/location-view.js?v=a0e4dfc3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -66,6 +66,6 @@ describe('#681: a short scene upright shows whole', () => {
     assert.match(body, /sceneBottom: sceneBottomLine\(bgLayer\)/);
     assert.match(body, /activeCameraWorldHeight\(streetCameraAnchor\(\{ viewH: stage\.viewH, scale: stage\.scale \}\), \{ viewH: stage\.viewH, scale: stage\.scale \}\)/);
     assert.match(body, /stageFor\(\{ \.\.\.args, sceneDrop \}\)/);
-    assert.match(game, /function activeCameraWorldHeight\(anchorRatio = 0\.75, \{ viewH = LOCATION_VIEW_H, scale = STAGE_SCALE \} = \{\}\)/);
+    assert.match(game, /function activeCameraWorldHeight\(anchorRatio = 0\.75, \{ viewH = LOCATION_VIEW_H, scale = STAGE_SCALE, floorY = null \} = \{\}\)/);
   });
 });

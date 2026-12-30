@@ -20,15 +20,16 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=b2cb6be9';
-import { stageFor } from '../public/js/location-view.js?v=9a0e7c03';
+import * as kit from '../public/js/quest-rooms/kit.js?v=62461456';
+import { stageFor } from '../public/js/location-view.js?v=a0e4dfc3';
 import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=9e4bf130';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 /** The rooms (js/quest-rooms/<file>.js) and stages whose scenes have parallax layers. */
 const ROOMS = [
   ['clubhouse', ['clubhouse', 'pintura']],
-  ['esquibeth', ['waterfall_01', 'waterfall_02', 'waterfall_03']],
+  // The first two grottos are measured pictures now: the street renderer draws them, below.
+  ['esquibeth', ['waterfall_03']],
   ['gwendolyn', ['desert', 'outer_mind', 'inner_mind']],
   ['juju-camp', [undefined]],
   ['penalty', [undefined]],
@@ -89,9 +90,24 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
     assert.deepEqual(kit.roomLayerOffset(0.5, 300, 500), { x: 150, y: 250 });
   });
 
-  it('every room: 25 parallax layers or more in 9 room files', () => {
+  it('every room: the 23 hand-placed parallax layers of 8 room files', () => {
     const layers = built.flatMap(({ scene }) => scene.background.children.filter((c) => c.factor > 0 && c.factor < 1));
-    assert.ok(layers.length >= 25, `${layers.length} layers`);
+    // The measured grottos took theirs with them; a room rebuilt from its measured picture comes off this list as they did.
+    assert.equal(layers.length, 23);
+  });
+
+  it("Esquibeth's two measured grottos are drawn whole by the street renderer, whose layers keep to a street's rule (tests/parallax-past-bottom.test.js)", async () => {
+    const { room } = await import('../public/js/quest-rooms/esquibeth.js');
+    for (const stage of ['waterfall_01', 'waterfall_02']) {
+      const streets = [];
+      const view = new fakePixi.Container();
+      const ctx = { PIXI: fakePixi, kit, data: {}, param: () => null, stage, questId: null, engine: { buildStreetScene: (street) => { streets.push(street); return view; } }, state: {} };
+      const scene = room.build(ctx, stage);
+      assert.equal(streets.length, 1, stage);
+      assert.equal(scene.background, view, `${stage}: nothing of the room's own behind or around it`);
+      assert.ok(streets[0].layers.length > 1 && streets[0].layers.every((l) => l.w > 0 && l.h > 0), stage);
+      assert.ok(!scene.background.children.some((c) => c.factor > 0 && c.factor < 1), `${stage}: no hand-placed parallax layer left`);
+    }
   });
 
   it('each layer, each floor, each view: no higher than the room drew it on its floor, never off the drawn range', () => {
@@ -128,7 +144,7 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
   });
 
   it("a layer that is the sky keeps to the view's top (the Purple Journey's gradient at 0.05)", async () => {
-    const { buildVoyageScene } = await import('../public/js/purple-journey-scene.js?v=0feb9e31');
+    const { buildVoyageScene } = await import('../public/js/purple-journey-scene.js?v=3f412e5d');
     const built = buildVoyageScene(fakePixi);
     const root = built.background || built;
     const sky = root.children.find((c) => c.factor === 0.05);
@@ -140,7 +156,7 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
   });
 
   it('the clubhouse on the floor: its far hills and mid pines stand with their feet behind the field', async () => {
-    const club = await import('../public/js/quest-rooms/clubhouse.js?v=acbb24ed');
+    const club = await import('../public/js/quest-rooms/clubhouse.js?v=7cdf3909');
     const { scene } = built.find((b) => b.key === 'clubhouse/clubhouse');
     const root = scene.background;
     const fieldTop = club.FLOOR - 130; // buildClub's dusk field

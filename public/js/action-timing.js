@@ -3,7 +3,7 @@
  * Pure state helpers keep timing deterministic for tests and the Pixi ticker.
  */
 
-import { MINING_COSTS } from './mining.js?v=779ffa44';
+import { MINING_COSTS } from './mining.js?v=ae48ce34';
 
 /**
  * Verbs that only open a window, ask a question or show or say something: no wait, as in Glitch (the
@@ -44,7 +44,7 @@ export const DEFAULT_VERBS = new Set([
  * kept a second press from going through twice: wayMustWait does that now (game.js beginVerbAction).
  */
 export const WAY_VERBS = new Set([
-  'enter', 'enter_house', 'enter_tower', 'exit', 'floor_go', 'go_apartment', 'go_back', 'go_outside', 'house_roof', 'knock',
+  'enter', 'enter_house', 'enter_tower', 'exit', 'floor_go', 'go_apartment', 'go_back', 'go_outside', 'house_roof', 'house_roof_in', 'knock',
   'leave', 'leave_house', 'leave_tower', 'model_stairs', 'return_to_world', 'ride', 'sign_quarter', 'tower_roof', 'travel', 'visit_home_street',
   // `*`: one a number, a signpost's arms.
   'sign_go_*',

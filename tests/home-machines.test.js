@@ -41,9 +41,9 @@ import {
   isHousePlace,
   settleSolo,
   soloRow,
-} from '../public/js/home-machines.js?v=ddc5b8c7';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=f4b40774';
-import { RECIPE_CATALOG, setRecipeCatalog } from '../public/js/making.js?v=e14f8a25';
+} from '../public/js/home-machines.js?v=8cc65b45';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=91422bfa';
+import { RECIPE_CATALOG, setRecipeCatalog } from '../public/js/making.js?v=221328fd';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -197,19 +197,18 @@ describe('lane machines (#152): the Community Machine Rooms', () => {
   });
   it('canDrop keeps 200 px from the room\'s own machines and 70 px from its ends (machine_stand.js 777-788)', () => {
     assert.match(line('items/machine_stand.js', 781), /findCloseStack\(is_machine, 200\)/);
-    const forest = roomSpot('mr:forest');
-    assert.ok(forest.length > 0, 'the Forest room has room');
-    assert.deepEqual([forest[0], forest.at(-1)], [-286, 296]);
-    assert.ok(forest.every((x) => roomFixedXs('mr:forest').every((f) => Math.abs(f - x) >= 200) && x > -630 && x < 630));
+    // W262: the players' snaps give Forest five machines of its own, one on every cross, so it has no spot left.
+    assert.equal(roomFixedXs('mr:forest').length, 5);
+    assert.equal(roomSpot('mr:forest').length, 0);
     assert.equal(placeCheck({ machines: [], rx: -630, span: roomMachineSpan(), classTsid: 'fuelmaker' }).why, 'edge');
     assert.equal(placeCheck({ machines: [], rx: -29, span: roomMachineSpan(), fixed: roomFixedXs('mr:forest'), classTsid: 'fuelmaker' }).why, 'near');
-    // One down in each Forest gap, then the room is full; Besara takes two past its Woodworker.
-    assert.equal(roomSpot('mr:forest', [-250, 200]).length, 0);
+    // Besara takes two past its Metal Machine.
     const besara = roomSpot('mr:besara');
     assert.deepEqual([besara[0], besara.at(-1)], [394, 629]);
+    assert.ok(besara.every((x) => roomFixedXs('mr:besara').every((f) => Math.abs(f - x) >= 200) && x > -630 && x < 630));
     assert.equal(roomSpot('mr:besara', [394]).length > 0, true);
     assert.equal(roomSpot('mr:besara', [394, 600]).length, 0);
-    // As the room's five machines stand (two by judgement, machine-rooms.js), Meadow has no spot left.
+    // As the room's five machines stand (the players' snaps, machine-rooms.js), Meadow has no spot left either.
     assert.equal(roomSpot('mr:meadow').length, 0);
   });
   it('a room is no POL: everyone\'s output goes after 6 game days, the owner\'s too (expireOldContents 1146-1158)', () => {
@@ -385,8 +384,10 @@ describe('the site decides (src/HomeMachines.php)', { skip: skipSite }, () => {
     assert.deepEqual(php('echo json_encode(H::roomSpan($R, "mr:forest"));'), [-700, 700]);
     assert.deepEqual(php('echo json_encode(H::roomFixed($R, "mr:forest"));'), roomFixedXs('mr:forest'));
     assert.equal(php('echo json_encode(H::placeWhy($R, [], "fuelmaker", -29, [-700, 700], H::roomFixed($R, "mr:forest")));'), 'near');
-    assert.equal(php('echo json_encode(H::placeWhy($R, [], "fuelmaker", 200, [-700, 700], H::roomFixed($R, "mr:forest")));'), null);
-    assert.equal(php('echo json_encode(H::placeWhy($R, [["rx" => 250]], "fuelmaker", 200, [-700, 700], H::roomFixed($R, "mr:forest")));'), 'near');
+    // Forest is full of its own (W262); Besara's end by the door is where one still goes.
+    assert.equal(php('echo json_encode(H::placeWhy($R, [], "fuelmaker", 200, [-700, 700], H::roomFixed($R, "mr:forest")));'), 'near');
+    assert.equal(php('echo json_encode(H::placeWhy($R, [], "fuelmaker", 400, [-700, 700], H::roomFixed($R, "mr:besara")));'), null);
+    assert.equal(php('echo json_encode(H::placeWhy($R, [["rx" => 450]], "fuelmaker", 400, [-700, 700], H::roomFixed($R, "mr:besara")));'), 'near');
     assert.equal(php('echo json_encode(H::placeWhy($R, [], "fuelmaker", 631, [-700, 700], []));'), 'edge');
     const job = '["user"=>9,"key"=>"fuel_cell","qty"=>1,"need"=>1,"name"=>"Fuel Cell","at"=>0,"ready"=>1000]';
     const [r, paid] = php(`$r = ${row}; $r["place"] = "mr:forest"; $r["job"] = ${job}; echo json_encode(H::settle($R, $r, 7, 1000));`);

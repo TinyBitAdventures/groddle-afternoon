@@ -140,9 +140,8 @@ describe('the "Are you stuck?" run state (quest-instance.js)', () => {
     assert.equal(finishQuestInstance(run).outcome, 'abandoned');
   });
 
-  it('keeps asking in a solved room (Yes, please then completes it), and stops when cancelled or left', () => {
+  it('stops when cancelled, solved (#2067) or left', () => {
     const run = createQuestInstance({ questId: 'q', roomId: 'r', now: 0, durationMs: 0, exitPromptMs: 1000 });
-    solveQuestInstance(run, 10);
     assert.equal(stuckPromptDue(run, 1000), true);
     // A prompt taken down unanswered (a stage change) comes back.
     run.stuckAsking = true;
@@ -152,6 +151,8 @@ describe('the "Are you stuck?" run state (quest-instance.js)', () => {
     assert.equal(stuckPromptDue(run, 1e9), false, 'instances_cancel_exit_prompt');
     scheduleStuckPrompt(run, 500, 2000);
     assert.equal(stuckPromptDue(run, 2500), true);
+    solveQuestInstance(run, 2600);
+    assert.equal(stuckPromptDue(run, 2700), false, 'a solved room asks nobody whether they are stuck');
     assert.equal(finishQuestInstance(run).outcome, 'complete');
     assert.equal(stuckPromptDue(run, 3000), false);
   });

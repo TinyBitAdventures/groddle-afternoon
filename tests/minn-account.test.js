@@ -15,12 +15,12 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 
-import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=ae6da735';
-import { GATE_COPY, JUJU_BOSS_GATES, SAVE_ALERT_COPY, bootDataFrom, deliverHandoff, gateFor, saveAlertFor } from '../public/js/online-boot.js?v=5c59d58d';
+import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=90e67123';
+import { GATE_COPY, JUJU_BOSS_GATES, SAVE_ALERT_COPY, bootDataFrom, deliverHandoff, gateFor, saveAlertFor } from '../public/js/online-boot.js?v=b37d1a34';
 import { SAVE_STOPPED } from '../public/js/save-store.js?v=26cb01ad';
 import { FORM_COPY, SETTINGS_COPY, resetLinkFrom } from '../public/js/account-forms.js?v=9c510949';
-import { restoreNeedsAsking, sizeLabel, slotForNewBackup, accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=e7ef56ae';
-import { FEATURES } from '../public/js/features/index.js?v=0d0feb79';
+import { restoreNeedsAsking, sizeLabel, slotForNewBackup, accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=ba4edb76';
+import { FEATURES } from '../public/js/features/index.js?v=2dff959f';
 import { multiplayerEntryUrl } from '../public/js/game-mode.js?v=3c344dd8';
 import { SAVE_ENTRY_NAMES, createMultiplayerSaveStore } from '../public/js/save-store.js?v=26cb01ad';
 import { HAS_SITE, SITE_DIR, serverPath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
@@ -553,7 +553,7 @@ describe('createMinnAccount: the core and the game\'s calls', () => {
   const answer = (nonce) => ({ status: 200, ok: true, headers: { get: () => nonce }, json: async () => ({}), text: async () => '' });
 
   it('one account with every call: the core\'s and the game\'s', async () => {
-    const { createMinnAccountCore, minnUrls: coreUrls } = await import('../public/js/minn-account-core.js?v=0a69b715');
+    const { createMinnAccountCore, minnUrls: coreUrls } = await import('../public/js/minn-account-core.js?v=d861154d');
     const core = createMinnAccountCore(opts);
     const full = createMinnAccount(opts);
     for (const name of Object.keys(core)) assert.ok(name in full, name);
@@ -591,10 +591,10 @@ describe('the door a visit came through (home `via`), as the site is told it', (
   };
 
   it('a Quarter lot, an apartment, a treehouse and a model home, each by its number', async () => {
-    for (const via of ['lot', 'apartment', 'apartment:1', 'treehouse', 'treehouse:12', 'model:1', 'model:99']) assert.equal(await askedWith(via), via);
+    for (const via of ['lot', 'apartment', 'apartment:1', 'treehouse', 'treehouse:12', 'model:1', 'model:99', 'lot:1', 'lot:12']) assert.equal(await askedWith(via), via);
   });
 
   it('a model home is never asked for without its number, nor anything that is no door on a street', async () => {
-    for (const via of ['model', 'model:0', 'model:100', 'house', 'apartment:0', 'apartment:x', 'castle:1', 'lot:1', 'model:1&key=1', '', null, undefined]) assert.equal(await askedWith(via), null, String(via));
+    for (const via of ['model', 'model:0', 'model:100', 'house', 'apartment:0', 'apartment:x', 'castle:1', 'lot:0', 'lot:x', 'model:1&key=1', '', null, undefined]) assert.equal(await askedWith(via), null, String(via));
   });
 });

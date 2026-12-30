@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOUSE_STYLE_IDS, houseFitViewH } from '../public/js/home-house.js?v=389e2c38';
-import { MIN_PACK_HEIGHT, houseZoomGroundLine, houseZoomStart, stageFor, zoomMovesStage } from '../public/js/location-view.js?v=9a0e7c03';
+import { MIN_PACK_HEIGHT, houseZoomGroundLine, houseZoomStart, stageFor, zoomMovesStage } from '../public/js/location-view.js?v=a0e4dfc3';
 import { HOUSE_ZOOM_STORAGE_KEY, ZOOM_STORAGE_KEY, createWorldZoom } from '../public/js/world-zoom.js?v=eb181164';
 
 const WORLD_H = 972;
@@ -124,7 +124,9 @@ describe('the wiring', () => {
   it('the home street asks for it, but not while the house is being changed; Mental Block does not', () => {
     const homes = read('public/js/features/homes-feature.js');
     assert.match(homes, /defineProperty\(root, 'fitZoom', \{ get: \(\) => !housePickerOpen\(\) \}\)/);
-    assert.equal(homes.match(/if \(!away\) stageAgain\(\);/g).length, 2, 'measured again as the window opens and shuts');
+    // By where the window was opened (#2071: shutting it forgets that first, so its close reads what it kept).
+    assert.match(homes, /const awayNow = houseAway;[\s\S]{0,900}if \(!awayNow\) stageAgain\(\);/, 'measured again as the window shuts');
+    assert.equal(homes.match(/if \(!away\) stageAgain\(\);/g).length, 1, 'and as it opens');
     assert.doesNotMatch(read('public/js/quest-rooms/mental-block.js'), /fitZoom/);
   });
   it('game.js measures a home street with it, on a computer in Modern', () => {

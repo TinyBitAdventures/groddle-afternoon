@@ -22,9 +22,9 @@ import { join } from 'node:path';
 
 import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio } from '../public/js/house-radio.js?v=5a0a31db';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=b22467eb';
-import { createHomeDecorState } from '../public/js/home-decor.js?v=0ae65f1b';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=123778ef';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=4b51b3e2';
+import { createHomeDecorState } from '../public/js/home-decor.js?v=fec9bc99';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=c04cfcb0';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=b6d20964';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -144,8 +144,8 @@ describe('#995 visitors let into the apartment hear it', () => {
     // And the house is quiet while it stands in the apartment.
     assert.equal(visitHouseRadio(visitorHomeState({ ...view, homes: { ...view.homes, decor: { placed: [], houseRadio: owned } } }), { owner: 'Pip', ownerId: 42 }), null);
     const nb = read('public/js/features/neighbours-mp-feature.js');
-    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'tower' \|\| room === 'apartment' \|\| room === 'treehouse' \|\| room === 'model' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
-    assert.match(nb, /const housePiece = room === 'interior' \|\| room === 'tower' \|\| room === 'apartment' \|\| room === 'treehouse' \|\| room === 'model' \?/);
+    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'tower' \|\| room === 'apartment' \|\| room === 'treehouse' \|\| room === 'model' \|\| room === 'lot' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
+    assert.match(nb, /const housePiece = room === 'interior' \|\| room === 'tower' \|\| room === 'apartment' \|\| room === 'treehouse' \|\| room === 'model' \|\| room === 'lot' \?/);
   });
 
   it('the visitor hears it in the apartment, and "Hear street music instead" covers the visit', () => {

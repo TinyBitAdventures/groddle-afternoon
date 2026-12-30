@@ -19,8 +19,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 
-import { MACHINE_SPACING, placeCheck, roomFixedXs, roomMachineSpan, roomSpan } from '../public/js/home-machines.js?v=ddc5b8c7';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=f4b40774';
+import { MACHINE_SPACING, placeCheck, roomFixedXs, roomMachineSpan, roomSpan } from '../public/js/home-machines.js?v=8cc65b45';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=91422bfa';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 
@@ -110,7 +110,7 @@ describe('one table of cases: the game\'s placeCheck and the site\'s placeWhy ag
 });
 
 describe('the feature: a drag let go at the pointer sets the machine down there', () => {
-  const ROOM = 'GIF16EM56A12FSB'; // the Forest machine room: a place the solo session draws without a house scene
+  const ROOM = 'GA9MU59GB792T80'; // the Besara machine room (Forest and Meadow are full of their own since W262): a place the solo session draws without a house scene
   const saved = {};
   let engine;
   const toasts = [];
@@ -153,23 +153,23 @@ describe('the feature: a drag let go at the pointer sets the machine down there'
 
   it('lands at the pointer, nearer a machine than 200 px, when you stand 200 px from all of them', () => {
     const s = globalThis.groddleHomeMachines;
-    assert.equal(s.state().where?.place, 'mr:forest');
+    assert.equal(s.state().where?.place, 'mr:besara');
     const x0 = s.home.x0;
-    const fixed = roomFixedXs('mr:forest'); // -486, -29, 496: the room's own machines
-    assert.deepEqual(fixed, [-486, -29, 496]);
-    // Stand at room x 240 (269 px from -29, 256 from 496) and let go at 100 (129 px from the one at -29).
-    engine.player.x = x0 + 240;
-    const res = homeMachinesFeature.packDrop('woodworker', { x: x0 + 100, y: 570, pointer: true }, engine);
+    const fixed = roomFixedXs('mr:besara'); // the room's own machines
+    assert.deepEqual(fixed, [-490, -249, -29, 194]);
+    // Stand at room x 420 (226 px from the one at 194) and let go at 300 (106 px from it).
+    engine.player.x = x0 + 420;
+    const res = homeMachinesFeature.packDrop('woodworker', { x: x0 + 300, y: 570, pointer: true }, engine);
     assert.equal(res?.ok, true, toasts.at(-1));
     assert.equal(res.own, true);
-    assert.deepEqual(s.state().machines.map((m) => m.rx), [100]);
+    assert.deepEqual(s.state().machines.map((m) => m.rx), [300]);
     assert.equal(engine.inv.woodworker, 2);
   });
 
   it('refused while you stand within 200 px of one, wherever you let go', () => {
     const s = globalThis.groddleHomeMachines;
-    engine.player.x = s.home.x0 + 250; // 150 px from the one just set at 100
-    const res = homeMachinesFeature.packDrop('woodworker', { x: s.home.x0 + 290, y: 570, pointer: true }, engine);
+    engine.player.x = s.home.x0 + 450; // 150 px from the one just set at 300, 256 from the room's at 194
+    const res = homeMachinesFeature.packDrop('woodworker', { x: s.home.x0 + 560, y: 570, pointer: true }, engine);
     assert.equal(res?.ok, false);
     assert.equal(toasts.at(-1), 'Stand further from the other machines to set this one down.', '#730: the refusal says why');
     assert.equal(s.state().machines.length, 1);
@@ -178,26 +178,26 @@ describe('the feature: a drag let go at the pointer sets the machine down there'
   it('without the pointer (Drop, or outside Decoration Mode) it goes at your feet as Place does (#730); Place stays at your feet', () => {
     const s = globalThis.groddleHomeMachines;
     // #730 (G1333): never the general drop (a loose stack): refused while you stand near one, wherever the drop said.
-    engine.player.x = s.home.x0 + 250;
+    engine.player.x = s.home.x0 + 450;
     assert.equal(homeMachinesFeature.packDrop('woodworker', null, engine)?.ok, false);
     assert.equal(homeMachinesFeature.packDrop('woodworker', { x: s.home.x0 + 600, y: 570 }, engine)?.ok, false);
     assert.equal(toasts.at(-1), 'Stand further from the other machines to set this one down.');
     assert.equal(s.state().machines.length, 1);
     assert.equal(homeMachinesFeature.packDrop('fuel_cell', { x: 0, y: 0, pointer: true }, engine), null);
-    // Standing clear of them all (221 px from -29, 236 from -486): set down at your feet, the drop's x ignored.
+    // Standing clear of them all (220 px from 300, 326 from 194): set down at your feet, the drop's x ignored.
     assert.deepEqual(roomMachineSpan(), { lo: -700, hi: 700 });
-    engine.player.x = s.home.x0 - 250;
+    engine.player.x = s.home.x0 + 520;
     const res = homeMachinesFeature.packDrop('woodworker', { x: s.home.x0 + 600, y: 570 }, engine);
     assert.equal(res?.ok, true, toasts.at(-1));
     assert.equal(res.own, true);
-    assert.deepEqual(s.state().machines.map((m) => m.rx), [100, -250]);
+    assert.deepEqual(s.state().machines.map((m) => m.rx), [300, 520]);
     assert.equal(engine.inv.woodworker, 1);
     // Place from the pack menu: at your feet, the 200 px from there, the same rule and words.
     assert.equal(homeMachinesFeature.runPackVerb('woodworker', 'machine_place', engine), true);
     assert.equal(toasts.at(-1), 'Stand further from the other machines to set this one down.');
-    engine.player.x = s.home.x0 + 300;
-    assert.equal(homeMachinesFeature.packDrop('woodworker', null, engine)?.ok, false, '196 px from the room\'s own at 496');
-    assert.deepEqual(s.state().machines.map((m) => m.rx), [100, -250]);
+    engine.player.x = s.home.x0 - 686;
+    assert.equal(homeMachinesFeature.packDrop('woodworker', null, engine)?.ok, false, '196 px from the room\'s own at -490');
+    assert.deepEqual(s.state().machines.map((m) => m.rx), [300, 520]);
   });
 });
 
@@ -213,7 +213,7 @@ describe('the wiring', () => {
 });
 
 describe('online: the place act carries the place\'s origin, so the server reads where you stand', () => {
-  const ROOM = 'GIF16EM56A12FSB'; // the Forest machine room
+  const ROOM = 'GA9MU59GB792T80'; // the Besara machine room
   const saved = {};
   const sent = [];
   const toasts = [];
@@ -226,8 +226,8 @@ describe('online: the place act carries the place\'s origin, so the server reads
     globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: () => ({ getContext: () => null, style: {} }), getElementById: () => null, querySelector: () => null, head: { append() {} }, body: { append() {} } };
     globalThis.GRODDLE_MP_BOOT = { nonce: 'abcdef0123' };
     globalThis.PIXI = fakePixi;
-    // Another player's machine at room x -300 (the room's own stand at -486, -29 and 496).
-    const machine = { id: 'hm-00000000000000ab', class: 'woodworker', place: 'mr:forest', rx: -300, fuel: 50, music: true, job: null, waiting: [], owner: 11 };
+    // Another player's machine at room x 640 (the room's own stand at -490, -249, -29 and 194).
+    const machine = { id: 'hm-00000000000000ab', class: 'woodworker', place: 'mr:besara', rx: 640, fuel: 50, music: true, job: null, waiting: [], owner: 11 };
     globalThis.fetch = async (url) => {
       const path = String(url).replace('https://groddle.localhost/wp-json/groddle/v1/', '');
       const out = path.startsWith('machine-rooms/') ? { now: Date.now(), machines: [machine] } : { machines: [] };
@@ -271,25 +271,25 @@ describe('online: the place act carries the place\'s origin, so the server reads
     }
   });
 
-  it('let go 129 px from the room\'s machine at -29, standing 269 px from it: the act goes with ox and oy', async () => {
+  it('let go 106 px from the room\'s machine at 194, standing 226 px from it: the act goes with ox and oy', async () => {
     assert.equal(session.state().machines.length, 1, JSON.stringify(session.state()));
     const { x0, groundY } = session.home;
-    engine.player.x = x0 + 240; // 540 from -300, 269 from -29, 256 from 496
+    engine.player.x = x0 + 420; // 226 from 194, 220 from the other player's at 640
     engine.player.y = groundY;
-    const res = homeMachinesFeature.packDrop('woodworker', { x: x0 + 100, y: groundY, pointer: true }, engine);
+    const res = homeMachinesFeature.packDrop('woodworker', { x: x0 + 300, y: groundY, pointer: true }, engine);
     assert.notEqual(res?.ok, false, toasts.at(-1));
     await flush();
     await flush();
     const f = sent.at(-1);
     assert.equal(f?.kind, 'home_machine');
     assert.equal(f.verb, 'place');
-    assert.equal(f.rx, 100, 'where it was let go (129 px from -29: the site measures from you, not from it)');
+    assert.equal(f.rx, 300, 'where it was let go (106 px from 194: the site measures from you, not from it)');
     assert.equal(f.ox, x0);
     assert.equal(f.oy, groundY);
     assert.equal(f.from, undefined, 'the game never claims where it stands: the server reads its own record');
     // What the server reads (machineFromPos) is the solo rule's `from`.
-    assert.deepEqual({ rx: Math.round(engine.player.x - f.ox), dy: Math.round(engine.player.y - f.oy) }, { rx: 240, dy: 0 });
-    const c = { machines: [-300], fixed: roomFixedXs('mr:forest'), span: [-700, 700], rx: f.rx, from: { rx: 240, dy: 0 } };
+    assert.deepEqual({ rx: Math.round(engine.player.x - f.ox), dy: Math.round(engine.player.y - f.oy) }, { rx: 420, dy: 0 });
+    const c = { machines: [640], fixed: roomFixedXs('mr:besara'), span: [-700, 700], rx: f.rx, from: { rx: 420, dy: 0 } };
     assert.equal(jsWhy(c), null);
     assert.equal(jsWhy({ ...c, from: null }), 'near', 'measured from where it goes, as the site did before');
   });

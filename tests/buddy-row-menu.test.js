@@ -144,7 +144,7 @@ describe('the Buddies tab\'s rows (js/ui/social-drawer.js)', () => {
 describe('the Manage buddies panel (features/buddies-feature.js; SOCIALUI: the People window\'s Buddies tab)', () => {
   const feature = src('js/features/buddies-feature.js');
   it('every row is ours with its name a button, when the engine has the menu', () => {
-    assert.match(feature, /return \{ 'data-buddy': String\(entry\.id\), 'data-online': String\(on\), 'data-ctx': engine\.openPlayerMenu \? 'player' : false, 'data-name': entry\.name \};/);
+    assert.match(feature, /return \{ 'data-buddy': String\(entry\.id\), 'data-online': String\(on\), 'data-afk': afk \? 'true' : false, 'data-ctx': engine\.openPlayerMenu \? 'player' : false, 'data-name': entry\.name \};/);
     assert.match(feature, /\{ class: 'buddy-what', 'data-buddy-who': String\(entry\.id\), 'aria-haspopup': 'menu', 'aria-keyshortcuts': 'Shift\+F10' \}/);
     assert.match(feature, /whatTag: engine\.openPlayerMenu \? 'button' : 'div', whatAttrs: whoAttrs\(b\)/);
   });

@@ -17,8 +17,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import vm from 'node:vm';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { createMinnAccount } from '../public/js/minn-account.js?v=ae6da735';
-import { REPORT_PICTURE } from '../public/js/reports.js?v=89861e61';
+import { createMinnAccount } from '../public/js/minn-account.js?v=90e67123';
+import { REPORT_PICTURE } from '../public/js/reports.js?v=7f56d36b';
 import {
   DEVICE_KEY,
   PHONE_TEXT,
@@ -41,7 +41,7 @@ import {
   takenMailIds,
   unreadLetters,
   whereWords,
-} from '../public/js/phone/companion-data.js?v=18d39c74';
+} from '../public/js/phone/companion-data.js?v=12754f0d';
 import { PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -255,7 +255,7 @@ describe('play/phone/ (the companion page)', () => {
   it('loads the account\'s core only, and every call its pages make is in the core', async () => {
     assert.ok(graph.includes('js/minn-account-core.js'), graph.join(' '));
     assert.ok(!graph.includes('js/minn-account.js'), 'the game-only calls stay out of the phone');
-    const { createMinnAccountCore } = await import('../public/js/minn-account-core.js?v=0a69b715');
+    const { createMinnAccountCore } = await import('../public/js/minn-account-core.js?v=d861154d');
     const core = createMinnAccountCore({ baseUri: 'https://groddle.localhost/', fetch: async () => ({}) });
     const used = new Set();
     // #636: the Account tab's module and the Change name form it mounts call the core too.
@@ -289,10 +289,11 @@ describe('play/phone/ (the companion page)', () => {
   // category definitions and one-click report+block copy (about 1.5 KB; the page stood 1.25 KB over 287).
   // 295 KB from 290 (2026-12-24, #1761 / W80): Appear offline switch on Account tab + #1792 save validation
   // in js/minn-account-core.js brought eager payload to 297,093 bytes (133 B over 290 KB).
-  it('stays small: everything it loads before a panel opens is under 295 KB', () => {
+  // 302 KB from 295 (2026-12-29): the header's The Game menu with its three drawn pictures (site-nav.css 4.2 KB, theme.js 2.4 KB).
+  it('stays small: everything it loads before a panel opens is under 302 KB', () => {
     const files = ['play/phone/index.html', 'play/phone/phone.css', 'site/theme.js', 'site/site-nav.css', 'favicon.svg', ...eager];
     const bytes = files.reduce((n, f) => n + statSync(join(pub, f)).size, 0);
-    assert.ok(bytes < 295 * 1024, `${bytes} bytes`);
+    assert.ok(bytes < 302 * 1024, `${bytes} bytes`);
   });
 
   it('signs in with the game\'s own forms and the /play/online/ gate\'s session check', () => {

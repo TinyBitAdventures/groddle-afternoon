@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createUserPath, stepUserPath, PATH_STALL_FRAMES } from '../public/js/user-path.js?v=fd8d03b8';
 import { stepAvatar } from '../public/js/avatar-step.js?v=a8bbd053';
 import { WORLD_DROP_RULES, dropFor } from '../public/js/world-drop.js?v=97e65ea4';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=3660d672';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=91cfdecb';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -88,8 +88,13 @@ describe('Dec 28 /groddle-check bug fixes (#1918 #1982 #1983 #1985 #1986 #1987 #
     assert.equal(animalHusbandryFeature.pickerTakesCount(target, 'feed'), false);
   });
 
-  it('#1987: yardFood falls back to base RH_HOME_APT/RH_HOME_TREE patches slot for extra apartment/treehouse herds', () => {
+  it('#1987, #2071: an extra apartment or treehouse keeps its Patches under its own key, where its herd looks for food', () => {
+    // Until #2071 the Patches were under the plain key and yardFood fell back to it; that would now feed one home's herd from another's trees.
     const ah = read('public/js/features/animal-husbandry-feature.js');
-    assert.match(ah, /RH_HOME_\(APT\|TREE\)_\\d\+\$/);
+    const homes = read('public/js/features/homes-feature.js');
+    assert.match(homes, /if \(isBalcony\(state\) \|\| isBogCellar\(state\)\) return Number\(state\?\.homeRoom\) > 0 \? homeRoomKey\('apartment', state\.homeRoom\) : `\$\{APARTMENT_TSID\}_0`;/);
+    assert.match(homes, /if \(isTreeYard\(state\)\) return Number\(state\?\.homeRoom\) > 0 \? homeRoomKey\('treehouse', state\.homeRoom\) : `\$\{TREEHOUSE_TSID\}_0`;/);
+    assert.match(ah, /const plots = herd === TOWER_HERD \? \{\} : engine\.streetSlot\?\.\('patches', herd\)\?\.plots \|\| \{\};/);
+    assert.doesNotMatch(ah, /RH_HOME_\(APT\|TREE\)_/, 'no fallback to another home');
   });
 });

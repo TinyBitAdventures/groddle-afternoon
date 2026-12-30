@@ -1347,6 +1347,7 @@
    }
   },
   "gz_ai_ww_tree_arch": {
+   "retired": "2026-12-29: no longer drawn; the street stands in Tiny Speck's own pieces now (441902198094). Kept as a record.",
    "what": "The hollow tree arch: two old bare trees whose branches cross overhead, round the walk's caption",
    "file": "public/assets/decos/groddle/gz_ai_ww_tree_arch.webp",
    "sha256": "e6311a411348a5df5af3f6d43052ed2d058e95628bf083ef09cc812235d0290d",
@@ -1440,6 +1441,7 @@
    }
   },
   "gz_ai_ww_curl_tall": {
+   "retired": "2026-12-29: no longer drawn; the street stands in Tiny Speck's own pieces now (441902198094). Kept as a record.",
    "what": "The tall curling plant (piece I): one pale green stalk curling over at the top; the street sets 2 or 3 copies in a splayed cluster",
    "file": "public/assets/decos/groddle/gz_ai_ww_curl_tall.webp",
    "sha256": "30ede705fc1d5314ffc9a1f3cae97e5ded75c1d9001096c8c0c400eeaf7edc8b",
@@ -1533,6 +1535,7 @@
    }
   },
   "gz_ai_ww_curl_low": {
+   "retired": "2026-12-29: no longer drawn; the street stands in Tiny Speck's own pieces now (441902198094). Kept as a record.",
    "what": "The low curling plant (piece J): one pale green stalk creeping along the snow and curling up at its tip; set in pairs on the street",
    "file": "public/assets/decos/groddle/gz_ai_ww_curl_low.webp",
    "sha256": "456e1c9b86e1df7c3778593c790b908cbc3bbf1e23b93dbf7e6a5125b3446784",
@@ -1626,6 +1629,7 @@
    }
   },
   "gz_ai_wh_tree_bare_3": {
+   "retired": "2026-12-29: no longer drawn; the street stands in Tiny Speck's own pieces now (441902198094). Kept as a record.",
    "what": "Tiny Speck's heights_tree_bare_3 with snow caps and short icicles, redrawn: the branches reaching in at the haven's left edge",
    "file": "public/assets/decos/groddle/gz_ai_wh_tree_bare_3.webp",
    "sha256": "c34721783f7a82be118d95dc6eeff946cd2f63ff32cb0689b5b13b2b2a3a49d9",
@@ -1704,6 +1708,7 @@
    }
   },
   "gz_ai_wh_tree_bare_2": {
+   "retired": "2026-12-29: no longer drawn; the street stands in Tiny Speck's own pieces now (441902198094). Kept as a record.",
    "what": "Tiny Speck's heights_tree_bare_2 with snow caps and short icicles, redrawn: the branches reaching in at the haven's right edge (flipped)",
    "file": "public/assets/decos/groddle/gz_ai_wh_tree_bare_2.webp",
    "sha256": "70283bf63265866dfe0291f23320e9fa852065d1e99cb8ab238542066bd44f97",
@@ -1782,6 +1787,7 @@
    }
   },
   "gz_ai_wh_tree_bare_4": {
+   "retired": "2026-12-29: no longer drawn; the street stands in Tiny Speck's own pieces now (441902198094). Kept as a record.",
    "what": "Tiny Speck's heights_tree_bare_4 with snow caps and short icicles, redrawn: the group of trees between the fire and the ladder (flipped)",
    "file": "public/assets/decos/groddle/gz_ai_wh_tree_bare_4.webp",
    "sha256": "25f4a28f56965235eb71265823ee74c46df1e4b35d55ae4f4a20379156140060",

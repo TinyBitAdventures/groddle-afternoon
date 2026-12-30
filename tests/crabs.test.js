@@ -316,7 +316,7 @@ describe('source copy and data', () => {
     assert.ok(phones.includes(CRAB_ITEMS.crabphones.desc));
   });
 
-  it('#301 (G702): a street crab is Glitch\'s size (npc_crab.js 14 adjusted_scale 1), the Colour Unblocking crab keeps 0.62', () => {
+  it('#301 (G702): a street crab is Glitch\'s size (npc_crab.js 14 adjusted_scale 1), the Colour Unblocking crab is the 0.56 its room\'s picture shows (W266)', () => {
     const feature = readFileSync(join(PUBLIC, 'js/features/crabs-feature.js'), 'utf8');
     assert.match(feature, /\nconst CRAB_SCALE = 1;\n/);
     if (existsSync(CRAB_JS)) assert.match(readFileSync(CRAB_JS, 'utf8'), /var adjusted_scale = 1;/);
@@ -332,7 +332,8 @@ describe('source copy and data', () => {
     // Feet on the ground: every placement and step adds the cell's 2 px foot pad at the drawn scale.
     assert.equal((feature.match(/FEET_PAD \* CRAB_SCALE/g) || []).length, 6);
     const room = readFileSync(join(PUBLIC, 'js/quest-rooms/color-unblocking.js'), 'utf8');
-    assert.match(room, /npc_crab_idle0\.webp`, 6, 5, \{ scale: 0\.62/);
+    assert.match(room, /npc_crab_idle0\.webp`, 6, 5, \{ scale: 0\.56/);
+    assert.match(room, /crab\.scale\.x = -0\.56;/, 'turned round at the same size');
   });
 
   it('holds a Flatter or Hug reaction until it walks on, as every crab state loops (#499)', () => {

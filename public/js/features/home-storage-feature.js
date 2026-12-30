@@ -605,7 +605,7 @@ function createSite() {
     // I845: slip, the seller's few words ('' takes them off; none sent leaves the site's).
     price: (uid, price, keep = null, slip = null) => call('homes/boxes', { method: 'PUT', body: { uid, price, ...(keep == null ? {} : { keep }), ...(slip == null ? {} : { slip }) } }),
     stop: (uid) => call(`homes/boxes/${Number(uid)}`, { method: 'DELETE' }),
-    reportSlip: (owner, uid, body) => call(`homes/${Number(owner)}/boxes/${Number(uid)}/slip/report`, { method: 'POST', body }),
+    reportSlip: (owner, uid, body) => askHome(owner, (id) => call(`homes/${id}/boxes/${Number(uid)}/slip/report`, { method: 'POST', body })),
     collect: (uid, op) => call(`homes/boxes/${Number(uid)}/collect`, { method: 'POST', body: { op } }),
     street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
     cabinet: (owner, uid) => askHome(owner, (id) => call(`homes/${id}/cabinets/${Number(uid)}`)),

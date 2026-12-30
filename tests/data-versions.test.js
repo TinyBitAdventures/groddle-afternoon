@@ -258,10 +258,12 @@ describe('every page that runs scripts loads the map and the hook first', () => 
     return /type="module"/.test(m[1]) || Boolean(src);
   });
 
-  it('site/theme.js (the one script the other pages load) fetches nothing but the Console link\'s question, never a data file', () => {
+  it('site/theme.js (the one script the other pages load) fetches nothing but the Console link\'s question and the newest release, neither from a kept copy', () => {
     // The administrators' Console link asks /console/me, a route answered per reader and never cached (no key to give it).
     const theme = read('public/site/theme.js');
-    assert.deepEqual([...theme.matchAll(/\bfetch\s*\(([^,)]+)/g)].map((m) => m[1].trim()), ['`${PATH}me`']);
+    // The dot on What's New (2026-12-29) reads the newest version. It has no key, so it asks the server each time ('no-cache').
+    assert.deepEqual([...theme.matchAll(/\bfetch\s*\(([^,)]+)/g)].map((m) => m[1].trim()), ["'/play/whats-new.json'", '`${PATH}me`']);
+    assert.match(theme, /fetch\('\/play\/whats-new\.json', \{ cache: 'no-cache' \}\)/);
     assert.match(theme, /const PATH = '\/console\/';/);
     assert.doesNotMatch(theme, /\.src\s*=|new Image\b/);
     // The Analytics tab's pageview beacon (groddle-afternoon-site src/Analytics.php) is the one other request.

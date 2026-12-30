@@ -25903,7 +25903,7 @@ function drawHallOffice(layer, deco) {
   layer.addChild(layer.endArt);
   for (const [name, x, dy, cut] of HALL_OFFICE.pastEnd) {
     const spr = new PIXI.Sprite(textureFromUrl(`assets/decos/groddle/${name}.png`));
-    spr.anchor.set(0.5, 1);
+    anchorBottomCentre(spr, 'deco');
     spr.position.set(x, HALL_OFFICE.floor + dy);
     spr.scale.set(0.5);
     layer.endArt.addChild(spr);

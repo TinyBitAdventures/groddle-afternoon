@@ -19,9 +19,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=attic1136';
-import * as dropsMp from '../public/js/drops-mp.js?v=cc3c300a';
+import * as dropsMp from '../public/js/drops-mp.js?v=8bc07f57';
 import { homeStackMark } from '../public/js/home-stack-marks.js?v=34aa6132';
-import { likeStackAt } from '../public/js/world-items.js?v=a9c6024b';
+import { likeStackAt } from '../public/js/world-items.js?v=1b5e4780';
 
 const SPIKE = join(import.meta.dirname, '..');
 const { DROP_TEXT, isHouseAtticStack, atticPickupRule } = dropsMp;
@@ -183,7 +183,7 @@ describe('#1136 part 1: attic stacks are owner-only, like furniture', () => {
     const claim = homes.slice(homes.indexOf('function claimShared('), homes.indexOf('function moveSharedOnFloor('));
     assert.match(claim, /if \(target\.on == null && !target\.attic(?: && !target\.builtInShelf)?(?: && !posed)?\) return moveSharedOnFloor\(engine, row, target\);/);
     const mv = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function shareOwnStack('));
-    assert.match(mv, /const locked = target\.on != null \|\| Boolean\(target\.attic\)(?: \|\| Boolean\(target\.builtInShelf\))?(?: \|\| posed)?;/);
+    assert.match(mv, /const locked = target\.on != null \|\| Boolean\(target\.attic\) \|\| Boolean\(target\.builtInShelf\) \|\| posed \|\| row\.float === true;/);
 
     // Attic stack at y=153 does not merge with a floor stack at y=620 at the same x, and does merge with another attic stack.
     const rows = [

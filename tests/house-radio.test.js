@@ -37,19 +37,19 @@ import {
 } from '../public/js/house-radio.js?v=5a0a31db';
 import { radioPlaylist } from '../public/js/vine-radio.js?v=73986513';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=b22467eb';
-import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=0ae65f1b';
+import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=fec9bc99';
 import { furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=51e69495';
-import { validateHouseFile } from '../public/js/house-file.js?v=90ebe1cd';
-import { untradeableReason, addToGoods } from '../public/js/trade.js?v=a1b71fb0';
-import { giveReason, boxReason } from '../public/js/gifts.js?v=7d63abfd';
+import { validateHouseFile } from '../public/js/house-file.js?v=5172c81d';
+import { untradeableReason, addToGoods } from '../public/js/trade.js?v=c643b09d';
+import { giveReason, boxReason } from '../public/js/gifts.js?v=aee49910';
 import { MAIL_REFUSED, mailAttachSlots, sendMail, createMailboxState } from '../public/js/mailbox.js?v=4d3ac590';
-import { shareReason } from '../public/js/drops-mp.js?v=cc3c300a';
-import { canSellClass } from '../public/js/home-street-mp.js?v=a9e91a50';
-import { vendorSell, vendorSellValue } from '../public/js/vendor.js?v=722dc6a9';
-import { auctionable } from '../public/js/auctions.js?v=6e947a7f';
+import { shareReason } from '../public/js/drops-mp.js?v=8bc07f57';
+import { canSellClass } from '../public/js/home-street-mp.js?v=857f37ee';
+import { vendorSell, vendorSellValue } from '../public/js/vendor.js?v=ca08a43b';
+import { auctionable } from '../public/js/auctions.js?v=d47622da';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=123778ef';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=4b51b3e2';
+import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=c04cfcb0';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=b6d20964';
 import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=73986513';
 import { page } from './social-fake-dom.js';
 
@@ -169,7 +169,7 @@ describe('2. every house floor, the back yard, and the Tower (#1923)', () => {
 
   it('homes-feature tells a house floor from a Tower floor by the room being entered (asked mid-build)', () => {
     const src = read('public/js/features/homes-feature.js');
-    assert.match(src, /const tower = towerApi\.currentFloor\(\) != null;\n\s+const apartment = engine\.streetTsid === APARTMENT_TSID;\n\s+const treehouse = engine\.streetTsid === TREEHOUSE_TSID;\n\s+const model = modelRoomOfTsid\(engine\.streetTsid\);\n\s+const here = engine\.streetTsid === HOME_INTERIOR_TSID \|\| apartment \|\| treehouse \|\| Boolean\(model\);/);
+    assert.match(src, /const tower = towerApi\.currentFloor\(\) != null;\n\s+const apartment = engine\.streetTsid === APARTMENT_TSID;\n\s+const treehouse = engine\.streetTsid === TREEHOUSE_TSID;\n\s+const model = modelRoomOfTsid\(engine\.streetTsid\);\n\s+const lotRoom = lotRoomOfTsid\(engine\.streetTsid\);\n\s+const here = engine\.streetTsid === HOME_INTERIOR_TSID \|\| apartment \|\| treehouse \|\| Boolean\(model\) \|\| Boolean\(lotRoom\);/);
   });
 
   it('its owner\'s menu is Stop (Play when off), Choose music, Examine; Stop and Play keep the switch', () => {
@@ -305,11 +305,13 @@ describe('5. visitors let in hear it on every floor; their switch covers the who
     // ... and the owner's: the treehouse is a place of its own in houseRadioPlaces (one each), its choice kept with it.
     const hf = read('public/js/features/homes-feature.js');
     assert.match(hf, /\{ place: 'treehouse', here: inTreehouse\(\), standing: houseRadioInTreehouse\(\) \}/);
-    assert.match(hf, /\{ place: 'house', here: !builtToSize\(\) && !inTower\(\), standing: houseRadioInHouse\(\) \}/);
+    assert.match(hf, /\{ place: 'house', here: !builtToSize\(\) && !inTower\(\) && !inLotHome\(\), standing: houseRadioInHouse\(\) \}/);
+    // #2071: a second Quarter lot of yours is a place of its own, not the house again.
+    assert.match(hf, /\(\{ place: 'lot', here: inLotHome\(\) && scene\.lotRoom === n, standing: houseRadioPlaced\(\[l\.decor\]\) \}\)/);
     assert.match(hf, /function builtToSize\(\) \{\n\s+return inApartment\(\) \|\| inTreehouse\(\) \|\| inModelHome\(\);/);
     assert.match(hf, /if \(engine\?\.streetTsid === TREEHOUSE_TSID\) \{\n\s+const tree = treehouseDecor\(\);/);
     const nb = read('public/js/features/neighbours-mp-feature.js');
-    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'tower' \|\| room === 'apartment' \|\| room === 'treehouse' \|\| room === 'model' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
+    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'tower' \|\| room === 'apartment' \|\| room === 'treehouse' \|\| room === 'model' \|\| room === 'lot' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
     assert.match(read('public/game.js'), /houseRadio: scene\.houseRadio \|\| null,/);
   });
 

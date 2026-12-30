@@ -18,18 +18,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=3b434a98';
-import { createQuestState } from '../public/js/quests.js?v=1a36ed65';
-import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=bfbcc579';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=517b4cdb';
+import { createQuestState } from '../public/js/quests.js?v=6457c8ce';
+import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=9489ec2d';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=0ca1646d';
 import { routeGraph } from '../public/js/map-routes.js?v=eab08cb5';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=4897818e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=0a55d3b4';
+import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=6c469449';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=d67201fc';
-import { MODEL_HOMES } from '../public/js/model-home.js?v=4b2e1526';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=a7164f94';
+import { MODEL_HOMES } from '../public/js/model-home.js?v=ff4e6adb';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');
@@ -77,12 +77,12 @@ before(async () => {
 });
 
 describe('which quests wait for a road on a fresh world', () => {
-  it('a fresh world reaches 251 streets and the model homes: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its three treehouse blocks and every model home by its sign but Aranna\'s two (I441)', () => {
+  it('a fresh world reaches 257 streets and the model homes: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its three treehouse blocks and every model home by its sign but Aranna\'s two (I441)', () => {
     const w = world(freshJobs());
     // The two Aranna homes wait for Vaaka Kala's road, a street project's, as all of Aranna does (built long since on the live server).
     const open = MODEL_HOMES.filter((h) => h.hubId !== '101');
     assert.equal(MODEL_HOMES.length - open.length, 2);
-    assert.equal(w.reach.size, 255 + open.length);
+    assert.equal(w.reach.size, 257 + open.length); // + Alakol Estates' 1200 and 2200 blocks (2026-12-29), below
     for (const h of MODEL_HOMES) assert.equal(w.reach.has(h.tsid), open.includes(h), `${h.label}, by ${h.way.label}'s sign`);
     // Lane treeq (2026-12-08): Pasha's Place and Tii Street Treehouses by their streets' signposts; Fairgower Lane's waits
     // with Fairgower Lane, a street project's street that stays closed on a fresh world.
@@ -93,6 +93,7 @@ describe('which quests wait for a road on a fresh world', () => {
     assert.equal(w.reach.has('GTRDW1200BLOCK1') && w.reach.has('GTRDW1300BLOCK1'), true, 'its 1200 and 1300 blocks (treemore)');
     assert.equal(w.reach.has('GQRMM1100BLOCK1'), true, 'the Quarter\'s 1100 block, by the QUARTER signpost');
     assert.equal(w.reach.has('GQRMM1200BLOCK1'), true, 'and its 1200 block');
+    assert.equal(w.reach.has('GQRAM1200BLOCK1') && w.reach.has('GQRAM2200BLOCK1'), true, "Alakol Estates' 1200 and 2200 blocks");
     assert.equal(w.reach.has('GCRDGMREPJ02ORK'), true, 'Louise Pasture Villa, by its door on Louise Pasture');
     const level2 = 'GHH1011JSO11ORS';
     const oppidan = 'GDOHDJ84BST2UI2';

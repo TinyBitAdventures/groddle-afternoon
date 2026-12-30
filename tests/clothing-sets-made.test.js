@@ -15,7 +15,7 @@ import {
   createClothingSets, clothingListLines, normalizeClothingSets, outfitMade, outfitWorn, overwriteClothingSet, saveClothingSet,
 } from '../public/js/clothing-sets.js?v=321e0b40';
 import { askMade, bindMade } from '../public/js/made-for-you.js?v=252637e0';
-import { MADE_TEXT, madeForYouFeature, madeTypes, mayWear } from '../public/js/features/made-for-you-feature.js?v=e6944c59';
+import { MADE_TEXT, madeForYouFeature, madeTypes, mayWear } from '../public/js/features/made-for-you-feature.js?v=f32fe94b';
 import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=0828ece4';
 import { LAB_COATS } from '../public/js/lab-coats.js?v=96930e6d';
 
@@ -144,7 +144,7 @@ describe('wired into the game (static)', () => {
   it('portraits take a checked piece; the Wardrobe tabs show owned pieces; a picked piece of clothing takes one off', () => {
     assert.match(game, /lookPortrait: \(vector, size, pad, made = 0\) => lookPortraitUrl\(vector, size, pad, made\),/);
     assert.match(game, /features\.query\('madeForYouTiles', box, parts\.map\(\(\[t\]\) => t\), engine\);\s*box\.scrollTop = keepScroll;/);
-    assert.match(game, /onPick: \(name\) => \{ features\.query\('madeForYouPicked', type, engine\); setVectorFields/);
+    assert.match(game, /onPick: \(name, colourway\) => \{ features\.query\('madeForYouPicked', type, engine\); setVectorFields/);
   });
   it('outfit pictures draw only a piece the player owns, once it has come', () => {
     assert.match(setsFeature, /engine\?\.query\?\.\('madeForYouOwned', made, engine\)/);

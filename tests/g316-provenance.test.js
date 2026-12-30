@@ -245,7 +245,8 @@ describe('new art from published zones (level builder P6) and made decos', async
       }
       for (const t of row.streets) {
         const street = JSON.parse(readFileSync(join(pub, index[t].file), 'utf8'));
-        assert.ok(street.layers.some((l) => l.decos.some((d) => d.sprite === placedAs)), `${name}: ${t} draws it`);
+        // Retired (2026-12-29: the Winter rooms' trees and plants, replaced by Tiny Speck's own): a record, drawn nowhere.
+        assert.equal(street.layers.some((l) => l.decos.some((d) => d.sprite === placedAs)), !row.retired, `${name}: ${t} ${row.retired ? 'no longer ' : ''}draws it`);
       }
     }
     // Only gz_ names are new art, and the library manifest stays Tiny Speck's.
@@ -300,7 +301,7 @@ describe('sprites, decos and garden art (G316)', () => {
   it('every manifest deco has its file; renamed twins draw their CC0 SWF render', async () => {
     const names = JSON.parse(readFileSync(join(pub, 'assets/decos/manifest.json'), 'utf8'));
     for (const n of names) assert.ok(existsSync(join(pub, 'assets/decos/groddle', `${n}.webp`)), n);
-    const { DECO_TWINS } = await import('../public/js/street-render.js?v=fe7d5bd4');
+    const { DECO_TWINS } = await import('../public/js/street-render.js?v=97cc3875');
     // A twin is a library deco, or a made deco standing in for a lost class (made-decos.json standsFor).
     const made = JSON.parse(readFileSync(join(root, 'tools/provenance/made-decos.json'), 'utf8')).art;
     for (const [alias, twin] of Object.entries(DECO_TWINS)) {

@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createRequire } from 'node:module';
-import { cancelChoice, isDismissChoice, DISMISS_LABEL } from '../public/js/features/quest-instances-feature.js?v=373a35e0';
+import { cancelChoice, isDismissChoice, DISMISS_LABEL } from '../public/js/features/quest-instances-feature.js?v=65b3dc0c';
 
 const root = join(import.meta.dirname, '..');
 const acorn = createRequire(import.meta.url)('acorn');
@@ -27,6 +27,8 @@ const OWN_CLOSE = new Set(['openDialog']);
 const MARKED = new Set(['showModal']);
 /** Choice lists built outside a call, with their own Escape: file -> why. */
 const LOOSE = new Map([['public/js/enter-chooser.js', 'onKey takes Escape as the Cancel tile']]);
+/** Choice lists built outside a call and handed to a CONVERSE helper: file -> [the file that does, how]. */
+const BUILT = new Map([['public/js/stick-radius.js', ['public/js/features/animal-husbandry-feature.js', /questRoomConverse\(engine, \{[^}]*\}\],\s+choices: stickRadiusChoices\(entity\.row\),/]]]);
 
 function files(dir, out = []) {
   for (const n of readdirSync(dir)) {
@@ -117,6 +119,10 @@ describe('#1040 a dismiss choice is the dialog cancel', () => {
         if (f.choices[f.index].cancel !== true) bad.push(`${f.where} ${f.helper}: mark it cancel: true`);
       } else if (!f.helper && LOOSE.has(f.file)) {
         // Its own Escape (LOOSE says where).
+      } else if (!f.helper && BUILT.has(f.file)) {
+        const [by, how] = BUILT.get(f.file);
+        if (!how.test(readFileSync(join(root, by), 'utf8'))) bad.push(`${f.where}: ${by} no longer hands it to a conversation`);
+        if (f.choices[f.index].cancel !== true) bad.push(`${f.where}: mark it cancel: true`);
       } else bad.push(`${f.where} ${f.helper || '(no call)'}: unknown choice helper; wire its Escape to the dismiss choice and list it here`);
     }
     assert.deepEqual(bad, []);

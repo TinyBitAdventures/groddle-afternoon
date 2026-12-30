@@ -58,7 +58,7 @@ describe('the wall between the back yard and the house', () => {
     const read = (f) => readFileSync(join(GAME_DIR, f), 'utf8');
     const homes = read('public/js/features/homes-feature.js');
     assert.match(homes, /homeAnimalWall\(engine\) \{\n\s+return homeAnimalBoundsFrom\(engine\)\?\.wall \?\? null;/);
-    assert.match(homes, /if \(tsid === HOME_INTERIOR_TSID\) \{\n\s+if \(!inHouseGround \|\| !\(houseX0 > 0\)\) return null;\n\s+return \{ left: 0, wall: houseX0 \+ YARD_WALL_DX, yardFloorY: BACK_YARD_GROUND_Y \};/);
+    assert.match(homes, /if \(tsid === HOME_INTERIOR_TSID \|\| homeRoomOfKey\(tsid\)\?\.kind === 'lot'\) \{\n\s+if \(!inHouseGround \|\| !\(houseX0 > 0\)\) return null;\n\s+return \{ left: 0, wall: houseX0 \+ YARD_WALL_DX, yardFloorY: BACK_YARD_GROUND_Y \};/);
     assert.match(read('public/js/features/animal-husbandry-feature.js'), /engine\.query\?\.\('homeAnimalBounds', engine\) \?\? null/);
     assert.match(read('public/js/features/animal-husbandry-feature.js'), /engine\.query\?\.\('homeAnimalWall', engine\) \?\? null/);
     const mood = read('public/js/features/animal-mood-feature.js');

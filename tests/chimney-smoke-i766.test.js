@@ -211,7 +211,9 @@ describe('the roof over the rooms', () => {
     tickHomeFronts(9100, engine, { hidden: false });
     assert.equal(homeFrontsState().fronts.length, 0);
     const homes = read('public/js/features/homes-feature.js');
-    assert.equal(homes.match(/upstairs: 'visit'[^\n]*owner: v\.owner \|\| 0 \}/g).length, 2);
+    // The house's ground floor and an upper floor, and since #2071 an extra Quarter lot's house by its key and by its door.
+    assert.equal(homes.match(/upstairs: 'visit'[^\n]*owner: v\.owner \|\| 0 \}/g).length, 4);
+    assert.equal(homes.match(/upstairs: 'visit'/g).length, 4, 'every visited roof names whose it is');
   });
 });
 

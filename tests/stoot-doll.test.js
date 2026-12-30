@@ -26,17 +26,17 @@ import {
   dropInventoryStack,
   listDroppedStacks,
   pickupDroppedStack,
-} from '../public/js/world-items.js?v=a9c6024b';
+} from '../public/js/world-items.js?v=1b5e4780';
 import {
   createShrineState,
   listShrineDonationOptions,
   quoteShrineDonation,
-} from '../public/js/shrines.js?v=e6c0e795';
+} from '../public/js/shrines.js?v=10cb190e';
 import {
   createVendorSellQuote,
   listSellOffers,
   vendorSell,
-} from '../public/js/vendor.js?v=722dc6a9';
+} from '../public/js/vendor.js?v=ca08a43b';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -133,10 +133,11 @@ test.describe('pull-string interaction', () => {
     assert.match(content, /add\('pull_string', 'pull string'/);
     assert.match(content, /s\.classTsid === 'stoot_barfield_pullstring_doll'/);
     assert.match(html, /"game\.js\?v=[0-9a-f]{8}"/);
-    assert.equal(
+    // The What's new window's own clips of the game are the only videos shipped.
+    assert.deepEqual(
       fs.readdirSync(path.join(root, 'public'), { recursive: true })
-        .some((file) => /\.mp4$/i.test(String(file))),
-      false
+        .map(String).filter((file) => /\.mp4$/i.test(file) && !file.startsWith(path.join('play', 'whats-new') + path.sep)),
+      []
     );
   });
 

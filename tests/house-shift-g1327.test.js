@@ -27,7 +27,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { shiftInteriorRows, shiftRowsFrom } from '../public/js/features/homes-feature.js?v=123778ef';
+import { shiftInteriorRows, shiftRowsFrom } from '../public/js/features/homes-feature.js?v=c04cfcb0';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=g1327';
 import { shiftAnswerWaitMs } from '../public/js/online-request.js?v=5fa7a635';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
@@ -119,8 +119,9 @@ describe('the back yard grows: shared stacks already keep their place beside the
     assert.match(mp, /house: \{ roomX: st\?\.scene\?\.background\?\.houseX \|\| 0/);
     assert.match(mp, /if \(w === 'house'\) return \{ owner: me\(\), room: 'interior', floor: 0, houseX: ownGeometry\(\)\.house\.roomX, own: true \}/);
     const homes = read('public/js/features/homes-feature.js');
-    assert.match(homes, /const x0 = opts\.yard \? houseX0\(\) : 0;/);
-    assert.match(homes, /function houseX0\(\) \{\n {2}return homeStreetLayout\(backCult\)\.houseX;/);
+    assert.match(homes, /const x0 = opts\.yard \? houseX0\(yardCult\) : 0;/);
+    // #2071: an extra Quarter lot's house has a yard, and so a width, of its own.
+    assert.match(homes, /function houseX0\(yardState = null\) \{\n {2}const st = yardState \|\| \(inLotHome\(\) \? lotRoomFor\(scene\.lotRoom\)\.cult : backCult\);\n {2}return homeStreetLayout\(st\)\.houseX;/);
   });
 });
 

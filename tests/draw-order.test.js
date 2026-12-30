@@ -21,10 +21,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=7178f45d';
-import { FRONT_FURNITURE_SLOTS, furnitureDrawsInFront } from '../public/js/home-decor.js?v=0ae65f1b';
+import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=5de28a27';
+import { FRONT_FURNITURE_SLOTS, furnitureDrawsInFront } from '../public/js/home-decor.js?v=fec9bc99';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { typingElsewhere } from '../public/js/screen-fx.js?v=85646abe';
+import { typingElsewhere } from '../public/js/screen-fx.js?v=77a52322';
 import { SCREEN_SELECTOR, WINDOW_SELECTOR, isTopWindow, stackZ } from '../public/js/window-stack.js?v=27f4d8ca';
 import * as itemBands from '../public/js/item-bands.js?v=ef8603a4';
 import { BAND_Z, bandClass, itemBand, itemZ, knownItemClass } from '../public/js/item-bands.js?v=ef8603a4';
@@ -147,8 +147,8 @@ describe('ceiling furniture hangs over the avatars (FG_FURN)', () => {
     assert.ok(frontZ > PLAYER_Z && frontZ > remoteAvatarZ(8999) && frontZ > 60, `front z ${frontZ}`);
     assert.ok(frontZ < 95, 'under the Decorate ghost');
     assert.match(homes, /back: make\(FURNITURE_Z, 'home-furniture'\), front: make\(FURNITURE_FRONT_Z, 'home-furniture-front'\)/);
-    // Your rooms (house, upper floors, tower floors, your apartment, your treehouse) and a neighbour's (visitorHomeScene) all split.
-    assert.equal([...homes.matchAll(/scene\.furnitureFrontLayer = layers\.front;/g)].length, 5);
+    // Your rooms (house, upper floors, tower floors, your apartment, your treehouse, #2071 an extra Quarter lot's house) and a neighbour's (visitorHomeScene) all split.
+    assert.equal([...homes.matchAll(/scene\.furnitureFrontLayer = layers\.front;/g)].length, 6);
     assert.match(homes, /export function visitorHomeScene[\s\S]{0,14000}const layers = addFurnitureLayers\(eng, x0\);[\s\S]{0,700}furnitureHolder\(layers, item\)\.addChild\(box\);/);
     // A visitor on a floor of the owner's Tower (MPVISIT) splits the same way.
     assert.match(homes, /if \(room === 'tower'\) \{[\s\S]{0,2200}const layers = addFurnitureLayers\(eng, 0\);[\s\S]{0,200}furnitureHolder\(layers, item\)\.addChild\(box\);/);

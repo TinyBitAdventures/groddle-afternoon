@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { minimapOffOnDevice } from '../public/js/features/street-minimap-feature.js?v=886c798d';
+import { minimapOffOnDevice } from '../public/js/features/street-minimap-feature.js?v=ee059897';
 import { hubMapSubtitle } from '../public/js/panel-copy.js?v=2c6a8507';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,7 +35,10 @@ describe('PHONEKEYS: no key letters on a phone', () => {
     assert.match(rules, /:root\.touch-phone \.more-list \[data-key\]::after,\s*:root\.touch-phone \.more-list \[data-key-mod\]::before \{ content: none; display: none; \}/);
   });
   it('every rule in the block is for a phone only', () => {
-    for (const sel of rules.split('}').map((r) => r.split('{')[0].trim()).filter(Boolean)) {
+    // I292: an @media in the block is read through to the rules inside it, held to the same.
+    const inside = rules.replace(/@media [^{}]+\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g, '$1');
+    assert.doesNotMatch(inside, /@/, 'every @media read through');
+    for (const sel of inside.split('}').map((r) => r.split('{')[0].trim()).filter(Boolean)) {
       for (const one of sel.split(/,\s*(?![^(]*\))/)) assert.match(one.trim(), /^:root\.touch-phone/, one);
     }
   });

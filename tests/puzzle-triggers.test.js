@@ -305,10 +305,10 @@ describe('lost puzzle levels (scenes)', async () => {
   });
 
   test('Beam Me Down: the snap\'s quoins hang under their saucers, and beams slow the fall', () => {
-    // #987: the street snap's ten (tests/beam-me-down-987.test.js); the one between beams 2 and 3 is the snap's.
+    // W264: the street snap's 21 (tests/beam-me-down-987.test.js): one over the first saucer, and one below each beam.
     const quoins = scenes.beamQuoins();
-    assert.equal(quoins.length, 10);
-    assert.equal(quoins.filter((q) => !scenes.beamAt(BEAM_ME_DOWN, q.x, q.y)).map((q) => q.id).join(), 'b2_3');
+    assert.equal(quoins.length, 21);
+    assert.equal(quoins.filter((q) => !scenes.beamAt(BEAM_ME_DOWN, q.x, q.y)).map((q) => q.id).join(), 'b1_1,b1_6,b2_5,b3_5,b4_5');
     assert.equal(scenes.beamAt(BEAM_ME_DOWN, 20, 600), null);
     assert.ok(scenes.beamPhysics(true).gravity < scenes.beamPhysics(false).gravity);
     const last = BEAM_ME_DOWN.saucers.at(-1);

@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
-import { buybackRoom, normalizeBuyback } from '../public/js/home-buyback.js?v=39f680a5';
+import { buybackRoom, normalizeBuyback } from '../public/js/home-buyback.js?v=0373c120';
 import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
 
 class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
@@ -48,7 +48,7 @@ globalThis.document = {
 };
 
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=1f5b2a60');
-const { setBogApartment } = await import('../public/js/apartment.js?v=28440ad5');
+const { setBogApartment } = await import('../public/js/apartment.js?v=baec34d4');
 const { FIXTURE_TEXT, doorSpots, dropFixture, exitOf, fixtureBoxes, fixtureLimits, fixtureSpec } = await import('../public/js/apartment-fixtures.js?v=a7728a7d');
 const {
   BOG_APARTMENT,
@@ -58,7 +58,7 @@ const {
   bogPodFrameRow,
   bogStyleSpec,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=99110670');
+} = await import('../public/js/bog-apartment.js?v=176fcd4a');
 const {
   bogDoorBlocker,
   fitBogApartmentFurniture,
@@ -68,8 +68,8 @@ const {
   setBogApartmentLayout,
   setBogExit,
   snapPlacement,
-} = await import('../public/js/home-decor.js?v=0ae65f1b');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=123778ef');
+} = await import('../public/js/home-decor.js?v=fec9bc99');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c04cfcb0');
 
 after(() => {
   setBogApartment(false);
@@ -511,7 +511,10 @@ describe('#1715 a sale and a quick rebuy', () => {
     const room = buybackRoom({ placed: [], bogFixtures: { den: { exit: 'ladder', junk: 1 }, attic: { exit: 'door' } } });
     assert.deepEqual(room.bogFixtures, { den: { exit: 'ladder' } });
     const saved = JSON.parse(JSON.stringify({ apartment: { street: 'LABC', lot: 1, at: 1000, room } }));
-    assert.deepEqual(normalizeBuyback(saved, 2000).apartment.room.bogFixtures, { den: { exit: 'ladder' } });
+    // #2071: a snapshot is kept by its home's address, and an older save's plain `apartment` row moves to it.
+    const back = normalizeBuyback(saved, 2000);
+    assert.deepEqual(Object.keys(back), ['apartment:ABC:1']);
+    assert.deepEqual(back['apartment:ABC:1'].room.bogFixtures, { den: { exit: 'ladder' } });
     assert.equal('bogFixtures' in buybackRoom({ placed: [] }), false);
   });
 });

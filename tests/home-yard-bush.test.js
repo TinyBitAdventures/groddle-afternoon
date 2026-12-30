@@ -28,7 +28,7 @@ import {
   listCultivationClasses,
   nearestFreeRx,
   placementCheck,
-} from '../public/js/home-cultivation.js?v=c3d366fc';
+} from '../public/js/home-cultivation.js?v=f9fc8c51';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
 import {
   FRINGE_CORE,
@@ -42,7 +42,7 @@ import {
   landscapeNearSpots,
   streetNearSkip,
   streetTrimSpots,
-} from '../public/js/features/homes-feature.js?v=123778ef';
+} from '../public/js/features/homes-feature.js?v=c04cfcb0';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', 'js', rel), 'utf8');
 const RICH = { level: 60, imagination: 1e9 };
@@ -254,7 +254,7 @@ describe('the yard\'s front fringe steps aside from what a player cultivated (YA
     assert.match(src, /const movers = homeFringeMovers\(cult, \{ houseStyle \}\);/);
     assert.match(src, /moveNear: movers\.near,/);
     assert.match(src, /streetTrimSpots\(style, layout, houseStyle, \{ move: movers\.trim \}\)/);
-    assert.match(src, /const moveNear = fringeMover\(cultivationSpans\(backCult, cultivationArtHalf\), \{ minX: 0, maxX: x0, blocked: \(x\) => x > x0 - 90 \}\);/);
+    assert.match(src, /const moveNear = fringeMover\(cultivationSpans\(yardCult, cultivationArtHalf\), \{ minX: 0, maxX: x0, blocked: \(x\) => x > x0 - 90 \}\);/);
     assert.match(src, /landscapeNearSpots\(style, seed, width, skipNear, \{ lot, move: moveNear \}\)/);
   });
 });

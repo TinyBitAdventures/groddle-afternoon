@@ -53,14 +53,14 @@ import {
   snapPlacement,
   surfaceHeight,
   yardRestY,
-} from '../public/js/home-decor.js?v=0ae65f1b';
+} from '../public/js/home-decor.js?v=fec9bc99';
 import {
   FURNITURE_UPGRADES,
   applyUpgrade,
   listUpgrades,
   pieceLabel,
   upgradeVerb,
-} from '../public/js/furniture-upgrades.js?v=eea316ac';
+} from '../public/js/furniture-upgrades.js?v=49485b12';
 import {
   CABINET_STYLES,
   CABINET_STYLES_UPGRADES,
@@ -69,8 +69,8 @@ import {
   isOldCabinetClass,
 } from '../public/js/cabinet-styles.js?v=48f7c71c';
 import { OLD_CABINETS } from '../public/js/old-house-storage-data.js?v=fa3e6097';
-import { CABINETS, cabinetDef, normalizeContents } from '../public/js/home-storage.js?v=2c12bcef';
-import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseBackGate } from '../public/js/treehouse.js?v=6c56cb27';
+import { CABINETS, cabinetDef, normalizeContents } from '../public/js/home-storage.js?v=3f4bd25e';
+import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseBackGate } from '../public/js/treehouse.js?v=496d0e63';
 import {
   HALL_CABINET,
   HALL_TEXT,
@@ -81,8 +81,8 @@ import {
   hallFixtureBounds,
   hallRoomDecor,
   setHallCabinetStyle,
-} from '../public/js/group-hall-social.js?v=72ba1c4e';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=521641d9';
+} from '../public/js/group-hall-social.js?v=05b2561c';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=d6915465';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 
@@ -249,7 +249,7 @@ describe('Call 5 Part B (#1333 part 2): Treehouse yard 330 px porch area & yard 
 
   it('homes-feature unlocks full Treehouse yard panning in Decorate and Cultivate', () => {
     const src = read('public/js/features/homes-feature.js');
-    assert.match(src, /function yardTrayDrag\(\) \{\n {2}return mode === 'cultivate' && \(inHouse\(\) \|\| inTreehouse\(\)\)/);
+    assert.match(src, /function yardTrayDrag\(\) \{\n {2}return mode === 'cultivate' && \(inHouseOrLot\(\) \|\| inTreehouse\(\)\)/);
     assert.match(src, /const treeYard = inTreehouse\(\) && \(mode === 'decorate' \|\| mode === 'cultivate' \|\| yardTrayDrag\(\) \|\| Boolean\(placeDrag\) \|\| fire \|\| upgradePickerOpen\(\)\);/);
     assert.match(src, /if \(treeYard\) return \{ left: treehouseCameraLeft\(\), right: span\.right \};/);
     assert.match(src, /function decorVerticalRange\(engine\)/);

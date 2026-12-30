@@ -156,11 +156,11 @@ describe('source wording', { skip: !existsSync(ROCK_JS) }, () => {
  * shiftCKeyHandler 816-828; HouseManager.as startCultivation 102-118).
  */
 describe('the home street rock (G231)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=123778ef');
-  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=dcdbf5b1');
-  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=396340ed');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=c04cfcb0');
+  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=8e9d57fe');
+  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=397fface');
   const { homeEditing } = await import('../public/js/features/camera-mode-feature.js?v=04102b9f');
-  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=17089b7c');
+  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=c2256c69');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const towerQuest = { active: { build_a_tower: { started: 1 } }, completed: [], offers: {} };
@@ -286,7 +286,7 @@ describe('the home street rock (G231)', async () => {
  * (NCMsgHandler.as 3093-3096). Solo: no visitors, so only the stipend.
  */
 describe('the rock’s daily iMG and the house sign (G232)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=123778ef');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=c04cfcb0');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const quiet = { active: {}, completed: [], offers: {} };
@@ -467,6 +467,6 @@ describe('G223: change style opens the style chooser', { skip: !existsSync(ROCK_
     const feature = readFileSync(join(spike, 'public/js/features/homes-feature.js'), 'utf8');
     assert.match(feature, /if \(verbId === 'change_style'\) return openStyleDialog\(engine\) \|\| true;/);
     assert.match(feature, /change_style: \(\) => openStyleDialog\(engine\),/);
-    assert.match(feature, /function styleRoom\(\) \{\s*return inHouse\(\) \? 'yard' : 'street';/);
+    assert.match(feature, /function styleRoom\(\) \{\s*return inHouseOrLot\(\) \? 'yard' : 'street';/);
   });
 });

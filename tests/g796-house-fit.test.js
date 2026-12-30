@@ -10,8 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { HOUSE_HEADROOM, HOUSE_STYLE_IDS, houseFitViewH, houseLot } from '../public/js/home-house.js?v=389e2c38';
-import { homeStreetLayout } from '../public/js/home-cultivation.js?v=c3d366fc';
-import { LANDSCAPE_PHONE_FIT_MIN_SHARE, MIN_PACK_HEIGHT, stageFor } from '../public/js/location-view.js?v=9a0e7c03';
+import { homeStreetLayout } from '../public/js/home-cultivation.js?v=f9fc8c51';
+import { LANDSCAPE_PHONE_FIT_MIN_SHARE, MIN_PACK_HEIGHT, stageFor } from '../public/js/location-view.js?v=a0e4dfc3';
 import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=9e4bf130';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -113,7 +113,7 @@ test('phones keep the avatar and the ground: sideways zooms out toward the house
   }
 });
 
-test('wiring: the home street layer carries the fit, game.js passes it to the stage, nothing else sets one', () => {
+test('wiring: the home street layer carries the fit, game.js passes it to the stage, nothing else but two quest rooms sets one', () => {
   const homes = read('public/js/features/homes-feature.js');
   assert.match(homes, /root\.fitViewH = houseFitViewH\(h\.chassis, h\.config, h\.facingRight, \{ groundY: STREET_GROUND_Y, worldH: STREET_WORLD_H \}\)/);
   assert.match(read('public/game.js'), /fitViewH: bgLayer\?\.fitViewH,/);
@@ -126,6 +126,7 @@ test('wiring: the home street layer carries the fit, game.js passes it to the st
     }
   };
   walk('public/js');
-  // #1598: Mental Block's scene asks for Glitch's room height too (quest-rooms/mental-block.js FIT_VIEW_H).
-  assert.deepEqual(setters.sort(), [path.join('public/js', 'features', 'homes-feature.js'), path.join('public/js', 'quest-rooms', 'mental-block.js')].sort());
+  // #1598: Mental Block's scene asks for Glitch's room height too (quest-rooms/mental-block.js FIT_VIEW_H),
+  // and Operation: Grow's for its tallest stalk and the tunnel floor in one view (quest-rooms/operation-grow.js FIT_VIEW_H).
+  assert.deepEqual(setters.sort(), [path.join('public/js', 'features', 'homes-feature.js'), path.join('public/js', 'quest-rooms', 'mental-block.js'), path.join('public/js', 'quest-rooms', 'operation-grow.js')].sort());
 });

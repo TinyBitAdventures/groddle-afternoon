@@ -81,10 +81,15 @@ print(json.dumps({c: (db.execute("select status from entities where id = ? and k
     const words = MAIL_UNOBTAINABLE.filter((c) => c !== 'padding'); // also a CSS word
     const named = new Set();
     // I699: the Big Toolbox quest names the Classic Axe only to say it never counts (big-toolbox.js NOT_COUNTED).
-    const leftOut = new Set(['classic_axe (public/js/big-toolbox.js)']);
+    // The Testers' Lab's news card has the ear trumpet's icon beside it: a picture, no item (3505405).
+    const leftOut = new Set(['classic_axe (public/js/big-toolbox.js)', 'artifact_ear_trumpet (public/js/features/tester-lab-feature.js)']);
+    // I428: every item's picture a Book's cover may show, by class id alone: read for a picture and never as an item to give.
+    const pictures = 'public/js/book-pictures-data.js';
+    assert.deepEqual(files.filter((f) => !/\.json$/.test(f) && readFileSync(join(root, f), 'utf8').includes("from './book-pictures-data.js") || readFileSync(join(root, f), 'utf8').includes("from '../book-pictures-data.js")), ['public/js/copy-tags.js', 'public/js/ui/book-front.js'], 'read for the Book it is on and its front, nowhere else');
     const re = new RegExp(`\\b(${words.join('|')})\\b`, 'g');
     // An icon's file (assets/sprites/icons/<class>.webp) is art, not the class: the group shrine's rows use invoking_shrine's picture.
-    for (const f of files) for (const m of readFileSync(join(root, f), 'utf8').replace(/sprites\/icons\/[a-z0-9_]+\.webp/g, '').matchAll(re)) named.add(`${m[1]} (${f})`);
+    for (const f of files.filter((f) => f !== pictures)) for (const m of readFileSync(join(root, f), 'utf8').replace(/sprites\/icons\/[a-z0-9_]+\.webp/g, '').matchAll(re)) named.add(`${m[1]} (${f})`);
     assert.deepEqual([...named].filter((n) => !leftOut.has(n)), []);
+    assert.deepEqual(readFileSync(join(root, 'public/js/features/tester-lab-feature.js'), 'utf8').match(/^.*artifact_ear_trumpet.*$/gm).filter((l) => !l.includes("src: itemIcon('artifact_ear_trumpet')")), [], 'the ear trumpet is its icon there and nothing more');
   });
 });

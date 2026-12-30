@@ -49,7 +49,7 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 const scenes = await import('../public/js/puzzle-scenes.js?v=306892eb');
 const { BEAM_ME_DOWN, beamAt, beamQuoins } = scenes;
 const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=5f9555c0');
-const { getVerbsFor } = await import('../public/content.js?v=99a8847d');
+const { getVerbsFor } = await import('../public/content.js?v=714bb572');
 const { GLITCH_ONE_CLICK_DOORS, oneClickChoice } = await import('../public/js/world-context-menu.js?v=d1379fcd');
 
 function makeEngine() {
@@ -91,13 +91,16 @@ function makeEngine() {
 }
 
 describe('#987 Beam Me Down, as the street snaps lay it out', () => {
-  it('four saucers over a 900 px course, and the snap\'s ten quoins under them', () => {
+  it('four saucers over a 900 px course, and the snap\'s 21 quoins (W264) down the fall', () => {
     assert.equal(BEAM_ME_DOWN.width, 900);
     assert.equal(BEAM_ME_DOWN.saucers.length, 4);
     const q = beamQuoins(BEAM_ME_DOWN);
-    assert.equal(q.length, 10);
-    for (const c of q) assert.ok(c.y > BEAM_ME_DOWN.saucers[Number(c.id[1]) - 1].y && c.y < BEAM_ME_DOWN.floorY, c.id);
-    assert.ok(q.filter((c) => beamAt(BEAM_ME_DOWN, c.x, c.y)).length >= 9, 'all but one hang in a beam');
+    assert.equal(q.length, 21);
+    assert.equal(q[0].id, 'b1_1');
+    assert.ok(q[0].y > BEAM_ME_DOWN.spawn.y && q[0].y < BEAM_ME_DOWN.saucers[0].y, 'the first is over the first saucer, on the way in');
+    for (const c of q.slice(1)) assert.ok(c.y > BEAM_ME_DOWN.saucers[Number(c.id[1]) - 1].y && c.y < BEAM_ME_DOWN.floorY, c.id);
+    // Besides it, only the last of each saucer hangs past its beam, on the way to the next or to the landing.
+    assert.deepEqual(q.filter((c) => !beamAt(BEAM_ME_DOWN, c.x, c.y)).map((c) => c.id), ['b1_1', 'b1_6', 'b2_5', 'b3_5', 'b4_5']);
   });
 
   it('has a Back to Top on the landing: the left bank\'s hollow, with its sign', () => {

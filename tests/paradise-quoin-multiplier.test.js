@@ -94,14 +94,14 @@ describe('#560 Paradise quoins pay the quoin multiplier', () => {
 
   it('Beam Me Down quoins use stepped benefits (#1688 / I713) and pay through quoinPay with the multiplier', () => {
     const quoins = beamQuoins(BEAM_ME_DOWN);
-    assert.equal(quoins.length, 10); // #987: the street snap's ten
+    assert.equal(quoins.length, 21); // W264: the street snap's 21, the last a Qurazy
     assert.ok(quoins.every((q) => Number.isFinite(q.benefit) && q.benefit >= 1 && q.amount === undefined));
-    const totalBenefit = quoins.reduce((sum, q) => sum + q.benefit, 0);
-    assert.ok(totalBenefit >= 40, `expected >= 40 total base quoin units, got ${totalBenefit}`);
-    const finale = quoins.find((q) => q.id === 'b4_3');
-    assert.ok(finale && finale.benefit >= 15, 'saucer 4 finale quoin pays a large bonus');
+    // The Qurazy pays by your level, as one on a street does, so it takes no multiplier; the other 20 do.
+    const totalBenefit = quoins.filter((q) => q.type !== 'qurazy').reduce((sum, q) => sum + q.benefit, 0);
+    assert.equal(totalBenefit, 38);
+    assert.equal(quoins.at(-1).type, 'qurazy', 'saucer 4 ends on the large bonus');
     const feature = read('public/js/features/puzzle-scenes-feature.js');
-    assert.match(feature, /const pay = quoinPay\(q\.benefit, engine\.quoinState\?\.multiplier\);/);
+    assert.match(feature, /const pay = q\.type === 'qurazy'\s+\? qrazyRewardForLevel\(pc\.level\)\s+: quoinPay\(q\.benefit, engine\.quoinState\?\.multiplier\);/);
     assert.doesNotMatch(feature, /grantMoodXp\(pc, q\.amount\)|creditQuoinStat\(pc, q\.type, q\.amount\)/);
   });
 

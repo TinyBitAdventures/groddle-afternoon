@@ -817,6 +817,11 @@
         "emitters": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/emitter" }, "description": "Zone ambient effects (builder streets; no shipped street has them)." },
         "creatures": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/creature" }, "description": "A map maker's own animals and moving things (builder streets; no shipped street has them)." },
         "gadgets": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/gadget" }, "description": "Lava, steam lifts and rafts (builder streets; no shipped street has them)." },
+    "stripBottom": {
+      "description": "Where a street that is all dark at its bottom ends its loading picture (tools/loading-strips/render.html), px from its top (Room 15, I826).",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
         "rumble": { "$ref": "#/$defs/rumble" }
       }
     },

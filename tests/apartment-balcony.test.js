@@ -43,16 +43,16 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=c3d366fc');
-const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=28440ad5');
-const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=123778ef');
-const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=49cc118d');
-const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=b346b0a2');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=3d15a247');
+} = await import('../public/js/home-cultivation.js?v=f9fc8c51');
+const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=baec34d4');
+const { BALCONY_CULT_TEXT, REMOVE_TEXT, cultivateModel, soilKeyMap, homesFeature, apartmentGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c04cfcb0');
+const { createGarden, harvestPlot, plotGivenBack, sowPlot, tickGarden, wetPlot } = await import('../public/js/garden.js?v=12f16acc');
+const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=a1ef50a5');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=84a8cd32');
 const { BAND_Z, depthZ } = await import('../public/js/item-bands.js?v=ef8603a4');
 const { gardenPartZ } = await import('../public/js/garden-view.js?v=3b210982');
-const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=c3d366fc');
-const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=2fead662');
+const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=f9fc8c51');
+const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=e0c80575');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -339,7 +339,8 @@ describe('removing a balcony Patch with something growing in it', () => {
     const st = homesFeature._state().aptCult;
     const patch = st.items.find((r) => r.protoClass === 'proto_patch');
     const key = soilKeyMap(st.items).get(patch.id)[0];
-    const slot = eng.streetSlot('patches', APARTMENT_TSID);
+    // #2071: a home's plots are kept by its room, the first apartment's under _0 (home-rooms.js placeKey reads it as the plain key).
+    const slot = eng.streetSlot('patches', `${APARTMENT_TSID}_0`);
     slot.plots = {};
     homesFeature.confirmRemoveCultivation(patch.id, eng);
     assert.equal(said.at(-1), `Are you really sure you want to remove this Patch?${LIVE}`, 'bare: proto_patch.js remove, and what a live one gives back');

@@ -33,8 +33,8 @@ import {
   styleSwitchCost,
   switchStreetStyle,
 } from '../public/js/home-styles.js?v=7a8a172f';
-import { HOME_STYLES } from '../public/js/homes.js?v=9ab39c51';
-import { besideSpot, landscapeItemHalf, landscapeNearSpots } from '../public/js/features/homes-feature.js?v=123778ef';
+import { HOME_STYLES } from '../public/js/homes.js?v=04bae799';
+import { besideSpot, landscapeItemHalf, landscapeNearSpots } from '../public/js/features/homes-feature.js?v=c04cfcb0';
 import { templateNames, templatePair } from '../tools/home-styles/build.mjs';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -149,8 +149,9 @@ describe('home styles list (inc_data_homes_prod.js)', () => {
     assert.equal(yardStyleFor(null), START_YARD_STYLE);
     assert.equal(yardStyleFor('forest_dusk_int_1_hor_high', 'firebog'), 'forest_dusk_int_1_hor_high', 'a chosen yard stays');
     const feature = readFileSync(join(spike, 'public/js/features/homes-feature.js'), 'utf8');
-    assert.match(feature, /return yardStyleFor\(yardStyle, engine\?\.homeContext\?\.\(\)\.style \|\| 'meadow'\);/);
-    assert.ok(!/yardStyleFor\(yardStyle\)/.test(feature), 'every yard read goes through the purchase look');
+    // #2071: an extra Quarter lot's house has a yard style of its own; both go through the purchase look.
+    assert.match(feature, /const active = inLotHome\(\) \? lotRoomFor\(scene\.lotRoom\)\?\.yardStyle : yardStyle;\n {2}return yardStyleFor\(active, engine\?\.homeContext\?\.\(\)\.style \|\| 'meadow'\);/);
+    assert.ok(!/yardStyleFor\([^(),]*\)/.test(feature), 'every yard read goes through the purchase look');
   });
 });
 

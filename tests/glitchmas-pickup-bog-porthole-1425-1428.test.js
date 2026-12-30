@@ -40,8 +40,8 @@ globalThis.document = {
 };
 
 const { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM, keepsakeStrung } = await import('../public/js/glitchmas-keepsake.js?v=d540a171');
-const { INTERIOR, createHomeDecorState, pickUpFurniture, placeFurniture } = await import('../public/js/home-decor.js?v=0ae65f1b');
-const { buybackRoom, restoreBuybackRoom } = await import('../public/js/home-buyback.js?v=39f680a5');
+const { INTERIOR, createHomeDecorState, pickUpFurniture, placeFurniture } = await import('../public/js/home-decor.js?v=fec9bc99');
+const { buybackRoom, restoreBuybackRoom } = await import('../public/js/home-buyback.js?v=0373c120');
 const { countItem, ensureItem } = await import('../public/js/inventory.js?v=f2b875a0');
 const { behindFloor } = await import('../public/js/reach.js?v=1cb48301');
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=1f5b2a60');
@@ -51,14 +51,14 @@ const {
   bogApartmentHoleForeground,
   bogStyleSpec,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=99110670');
-const { setBogApartment } = await import('../public/js/apartment.js?v=28440ad5');
-const { homesFeature, apartmentGiveBack, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=123778ef');
-const { glitchmasKeepsakeFeature, packStringPlan } = await import('../public/js/features/glitchmas-keepsake-feature.js?v=99e4981d');
-const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=a270034f');
-const { potionsFeature } = await import('../public/js/features/potions-feature.js?v=2498bc32');
-const mb = await import('../public/js/features/moving-box-feature.js?v=3d15a247');
-const { createDroppedItemState } = await import('../public/js/world-items.js?v=a9c6024b');
+} = await import('../public/js/bog-apartment.js?v=176fcd4a');
+const { setBogApartment } = await import('../public/js/apartment.js?v=baec34d4');
+const { homesFeature, apartmentGiveBack, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=c04cfcb0');
+const { glitchmasKeepsakeFeature, packStringPlan } = await import('../public/js/features/glitchmas-keepsake-feature.js?v=4aeaeba1');
+const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=87fa1041');
+const { potionsFeature } = await import('../public/js/features/potions-feature.js?v=0266c42a');
+const mb = await import('../public/js/features/moving-box-feature.js?v=84a8cd32');
+const { createDroppedItemState } = await import('../public/js/world-items.js?v=1b5e4780');
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -246,7 +246,8 @@ describe('#1425 (1A): Strung Glitchmas Tree preserves string_of_lights on pickup
     assert.deepEqual(aptBoxItems.map((s) => [s.classTsid, s.count]), [[STRING_CLASS, 1]], 'apartment String of Lights packed in Moving Box');
 
     // Buyback snapshot must NOT keep strung.
-    const snap = homesFeature._state().buyback.apartment;
+    // #2071: the snapshot is kept by the apartment's address, not one for every apartment.
+    const snap = homesFeature._state().buyback[`apartment:${FROUGHTFUL_VILLA_TSID.slice(1)}:101`];
     assert.ok(snap?.room?.pieces?.length === 1);
     assert.equal(snap.room.pieces[0].lit, true, 'lit state kept');
     assert.equal(snap.room.pieces[0].strung, undefined, 'strung NOT kept in buyback snapshot');

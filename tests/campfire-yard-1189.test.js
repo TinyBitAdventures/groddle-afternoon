@@ -26,9 +26,9 @@ import { OUTDOOR_POOL } from '../public/js/home-night.js?v=3d70d161';
 import { OUTDOOR_STYLES, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardSpan, yardStyleFor, yardX } from '../public/js/home-campfire.js?v=a66888d7';
 import {
   fitYardPieces, furnitureSize, moveFurniture, normalizeHomeDecorState, placeFurniture, restLines, snapPlacement, yardRestY,
-} from '../public/js/home-decor.js?v=0ae65f1b';
+} from '../public/js/home-decor.js?v=fec9bc99';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
-import { TREEHOUSE, treehouseBackGate, treehouseYard } from '../public/js/treehouse.js?v=6c56cb27';
+import { TREEHOUSE, treehouseBackGate, treehouseYard } from '../public/js/treehouse.js?v=496d0e63';
 import { SITE_DIR, HAS_SITE } from '../tools/repos.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -191,7 +191,7 @@ describe('#1189 saved with the room, shown to visitors', () => {
 describe('#1189 the game wires it', () => {
   const src = read('public/js/features/homes-feature.js');
   it('the treehouse and the house\'s ground floor have a yard for it; its menu carries it out and in', () => {
-    assert.match(src, /function furnitureYard\(\) \{[\s\S]*?if \(inTreehouse\(\)\)[\s\S]*?if \(inHouse\(\) && roomX0\(\) > 0\)/);
+    assert.match(src, /function furnitureYard\(\) \{[\s\S]*?if \(inTreehouse\(\)\)[\s\S]*?if \(inHouseOrLot\(\) && roomX0\(\) > 0\)/);
     assert.match(src, /\.\.\.pieceLightRows\(engine, item\), \.\.\.pieceYardRows\(engine, item\)/);
     assert.match(src, /if \(id === YARD_VERB\) return carryYardPiece\(engine, item\.id, !isYardPiece\(item\)\);/);
     assert.match(src, /markHomeLight\(PIXI, box, spr, item\.classTsid, upgradeId, \{ level: fireplaceGlowLevel\(item, lightLevel\), under, outdoor: isYardPiece\(item\) \}\);/);
