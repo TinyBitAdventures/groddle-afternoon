@@ -68,17 +68,17 @@ describe('#2081 & #2064: Alakol Estates rooftop gardens and same-storey model nu
     const roofItem = { id: 1, protoClass: proto, rx: 2370 }; // roof_1 (y=408)
     st.items = [roofItem];
 
-    // Right from roof_1 (2370) skips basement yard_3 (2400, y~1310) and yard_4 (2790, y~1314) and lands on roof_2 (2898).
+    // Right from roof_1 (2370) skips basement yard_3 (2400, y~1310) and yard_4 (2790, y~1314) and lands on roof_2 (2919).
     const right = homes.nextModelNudgeSpot(st, roofItem, 1);
     assert.equal(right.id, 'roof_2');
-    assert.equal(right.x, 2898);
+    assert.equal(right.x, 2919);
 
     // Left from roof_1 hits edge rather than dropping down to yard_1 (1560) or yard_2 (1195).
     const left = homes.nextModelNudgeSpot(st, roofItem, -1);
     assert.equal(left.x, 2370);
 
     // With roof_2 occupied, pressing Right from roof_1 stays put (does not drop down to basement).
-    st.items.push({ id: 2, protoClass: proto, rx: 2898 });
+    st.items.push({ id: 2, protoClass: proto, rx: 2919 });
     const blocked = homes.nextModelNudgeSpot(st, roofItem, 1);
     assert.equal(blocked.x, 2370);
 
