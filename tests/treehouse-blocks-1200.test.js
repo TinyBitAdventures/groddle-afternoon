@@ -239,8 +239,8 @@ describe('buying in the new blocks', () => {
     // The realtime server's listing: every free lot (treehouse_listing.go), here the 1200 and 1300 blocks'.
     const held = Object.fromEntries(TREEHOUSE_BLOCKS[0].lots.map((l) => [`${B1100.slice(1)}#${l.lot}`, DAY - 1]));
     const L = treehouseListing({ day: DAY, held });
-    // Doon Way's 14 open lots plus Tii Street's 21, Pasha's Place's 14, Vuos Bosca's 14, and Fairgower Lane's 7.
-    assert.equal(L.listed.length, 14 + 21 + 14 + 14 + 7);
+    // Doon Way's 14 open lots plus Tii Street's 28, Pasha's Place's 14, Vuos Bosca's 14, and Fairgower Lane's 7.
+    assert.equal(L.listed.length, 14 + 28 + 14 + 14 + 7);
     const listing = { day: DAY, listed: L.listed, sold: [], endsIn: 60000 };
 
     const old = await blockPage(B1100, { mode: 'multiplayer', answer: full });

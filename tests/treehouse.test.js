@@ -277,9 +277,9 @@ describe('Doon Way Treehouses: three blocks of seven lots in a row, streets of t
     assert.deepEqual(treehouseQuarterStreet({ ...doonCopy(), signposts: DOON.signposts.filter((s) => s.id !== 'signpost_treehouses') }, TREEHOUSE_BLOCKS[0]), QUARTER);
     // Austin 2026-12-06: "Doon Way Treehouses with 7 lots"; 2026-12-07: "Maybe 2 more blocks of 7 each?"
     assert.deepEqual(TREEHOUSE_QUARTER.blocks.map((b) => [b.tsid, b.x, b.y, b.lots.length]), [['GTRDW1100BLOCK1', 1, 1, 7], ['GTRDW1200BLOCK1', 1, 2, 7], ['GTRDW1300BLOCK1', 1, 3, 7]]);
-    // Lane treeq: Doon Way's three blocks first, then Pasha's Place's, Fairgower Lane's, Tii Street's three (#1687) and Vuos Bosca's.
+    // Lane treeq: Doon Way's three blocks first, then Pasha's Place's, Fairgower Lane's, Tii Street's four (#1687, W316) and Vuos Bosca's.
     assert.deepEqual(TREEHOUSE_BLOCKS.slice(0, 3), TREEHOUSE_QUARTER.blocks);
-    assert.equal(TREEHOUSE_LOTS.length, 21 + 21 + 14 + 14 + 7);
+    assert.equal(TREEHOUSE_LOTS.length, 21 + 28 + 14 + 14 + 7);
     assert.equal(BLOCK, 'GTRDW1100BLOCK1');
     const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8'));
     for (const b of TREEHOUSE_BLOCKS) assert.equal(index.streets[b.tsid].file, `assets/streets/${b.tsid}.json`);

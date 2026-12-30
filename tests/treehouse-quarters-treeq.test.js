@@ -130,7 +130,7 @@ const doors = (e) => [...e.targets].filter((t) => t.classId === 'treehouse_door'
 
 describe('three more quarters, one block of seven lots each (Doon Way first, its three blocks as they were)', () => {
   it('Doon Way, then Pasha\'s Place, Fairgower Lane, Tii Street and Vuos Bosca: seven lots each across their blocks', () => {
-    const blocksOf = { TS: [1100, 1200, 1300], PP: [1100, 1200], VB: [1100, 1200], FL: [1100] };
+    const blocksOf = { TS: [1100, 1200, 1300, 1400], PP: [1100, 1200], VB: [1100, 1200], FL: [1100] };
     assert.deepEqual(TREEHOUSE_QUARTERS.map((q) => [q.id, q.label, q.parent, q.blocks.length, q.layout]), [
       ['DW', 'Doon Way Treehouses', 'GLIF37ASJFE1AVQ', 3, 'hanging'],
       ...NEW.map(([id, label, parent, , layout]) => [id, label, parent, blocksOf[id].length, layout]),
@@ -141,8 +141,8 @@ describe('three more quarters, one block of seven lots each (Doon Way first, its
       const block = (n) => [`GTR${id}${n}BLOCK1`, `${label}, ${n} block`, [5, 15, 25, 35, 45, 55, 65].map((d) => n + d).join(' ')];
       assert.deepEqual(q.blocks.map((b) => [b.tsid, b.label, b.lots.map((l) => l.lot).join(' ')]), blocksOf[id].map(block));
     }
-    assert.equal(TREEHOUSE_BLOCKS.length, 11);
-    assert.equal(TREEHOUSE_LOTS.length, 77, "Doon Way's 21, Tii Street's 21, Pasha's Place's 14, Vuos Bosca's 14 and Fairgower Lane's 7");
+    assert.equal(TREEHOUSE_BLOCKS.length, 12);
+    assert.equal(TREEHOUSE_LOTS.length, 84, "Doon Way's 21, Tii Street's 28, Pasha's Place's 14, Vuos Bosca's 14 and Fairgower Lane's 7");
   });
 
   it('the built streets are current (tools/build-treehouse-quarter.mjs), in the index under their hub, and load', async () => {

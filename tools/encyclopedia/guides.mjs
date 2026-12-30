@@ -1277,7 +1277,7 @@ export const GUIDES = [
         'With a copy in your pack, click the board and buy it for 2,000 currants.',
       ] },
       { h: 'Good to know', list: [
-        'Doon Way Treehouses and Tii Street Treehouses each have 3 blocks of 7 lots, Pasha\'s Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots. In multi-block quarters, a signpost at the end of each block leads on to the next. Every lot nobody holds is for sale.',
+        'Tii Street Treehouses has 4 blocks of 7 lots, Doon Way Treehouses has 3 blocks of 7 lots, Pasha\'s Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots. In multi-block quarters, a signpost at the end of each block leads on to the next. Every lot nobody holds is for sale.',
         'Tii Street\'s treehouses stand on the forest floor; the others hang up in the pines.',
         'Fairgower Lane and Vuos Bosca are street projects: until one is built, the road there is closed, and so are its treehouses. The Groddle Gazette lists their lots once the road opens.',
         'Without a copy, the board tells you which region today\'s copy blew into.',
@@ -1294,8 +1294,8 @@ export const GUIDES = [
       { say: 'Everyone can take one copy a day', ok: () => says('js/features/gazette-feature.js', 'if (slice.day === day) {') },
       { say: 'for 2,000 currants', ok: () => TREEHOUSE_PRICE === 2000 },
       ...[1100, 1200, 1300].map((n, i) => ({ say: `${n} block`, ok: () => TREEHOUSE_BLOCKS[i]?.label === `Doon Way Treehouses, ${n} block` })),
-      { say: 'Doon Way Treehouses and Tii Street Treehouses each have 3 blocks of 7 lots', ok: () => [0, 3].map((i) => TREEHOUSE_QUARTERS[i].label).join() === 'Doon Way Treehouses,Tii Street Treehouses' && [0, 3].every((i) => TREEHOUSE_QUARTERS[i].blocks.length === 3) && TREEHOUSE_BLOCKS.every((b) => b.lots.length === 7) },
-      { say: "Pasha's Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots", ok: () => TREEHOUSE_QUARTERS.length === 5 && TREEHOUSE_QUARTERS.every((q) => q.blocks.length === ({ DW: 3, TS: 3, PP: 2, VB: 2, FL: 1 }[q.id])) },
+      { say: 'Tii Street Treehouses has 4 blocks of 7 lots, Doon Way Treehouses has 3 blocks of 7 lots', ok: () => [0, 3].map((i) => `${TREEHOUSE_QUARTERS[i].label} ${TREEHOUSE_QUARTERS[i].blocks.length}`).join() === 'Doon Way Treehouses 3,Tii Street Treehouses 4' && TREEHOUSE_BLOCKS.every((b) => b.lots.length === 7) },
+      { say: "Pasha's Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots", ok: () => TREEHOUSE_QUARTERS.length === 5 && TREEHOUSE_QUARTERS.every((q) => q.blocks.length === ({ DW: 3, TS: 4, PP: 2, VB: 2, FL: 1 }[q.id])) },
       { say: "Tii Street's treehouses stand on the forest floor", ok: () => TREEHOUSE_QUARTERS.map((q) => q.layout).join(' ') === 'hanging hanging hanging ground hanging' && TREEHOUSE_QUARTERS[3].parentLabel === 'Tii Street' },
       ...TREEHOUSE_QUARTERS.slice(1).map((q) => ({ say: q.label, ok: () => q.blocks[0].label === `${q.label}, 1100 block` })),
       // Austin 2026-12-09: Fairgower Lane is street project 43; its quarter is closed with its road (js/home-quarter-road.js).

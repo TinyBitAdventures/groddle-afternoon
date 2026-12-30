@@ -181,7 +181,7 @@ const QUARTER_BASE = Object.freeze({
 
 /**
  * Lane treeq (Austin 2026-12-08: "open the other three"): Groddle Forest's other three treehouse quarters,
- * one block each (Tii Street three since #1687, 2026-12-23), laid out as Doon Way's are (the same seven lots, porches, styles, price and rules), each
+ * one block each (Tii Street three since #1687, 2026-12-23, and four since 2026-12-30), laid out as Doon Way's are (the same seven lots, porches, styles, price and rules), each
  * block's street made from its own parent street's sky, layers and forest floor as Doon Way's blocks are from
  * Doon Way's (js/treehouse-quarter.js treehouseQuarterStreet).
  * What Glitch's sources say:
@@ -254,7 +254,8 @@ const MORE_QUARTERS = Object.freeze([
     parentLabel: 'Tii Street',
     parentSignX: -110,
     // Austin 2026-12-23 (#1687, I748: its seven were all taken): two more blocks, as Doon Way has three.
-    rows: 3,
+    // Austin 2026-12-30 (W316): a fourth.
+    rows: 4,
     styleStart: 0,
     layout: 'ground',
     nextSignX: WIDE_NEXT_X,

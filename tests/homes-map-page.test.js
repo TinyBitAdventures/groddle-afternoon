@@ -65,7 +65,7 @@ describe('the Homes page: the places come from the game\'s own street JSON (Home
     ], 'quarters first, then the treehouse quarters (Austin 2026-12-06, 2026-12-08), then towers, by name');
     assert.deepEqual(byId['fairgower-lane-treehouses'].parts.map((p) => [p.label, p.lots.length]), [['1100 block', 7]], 'fairgower-lane-treehouses: one block of seven');
     for (const id of ['pasha-s-place-treehouses', 'vuos-bosca-treehouses']) assert.deepEqual(byId[id].parts.map((p) => [p.label, p.lots.length]), [['1100 block', 7], ['1200 block', 7]], `${id}: two blocks of seven`);
-    assert.deepEqual(byId['tii-street-treehouses'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GTRTS1100BLOCK1', '1100 block', 7], ['GTRTS1200BLOCK1', '1200 block', 7], ['GTRTS1300BLOCK1', '1300 block', 7]], '#1687: three blocks of seven');
+    assert.deepEqual(byId['tii-street-treehouses'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GTRTS1100BLOCK1', '1100 block', 7], ['GTRTS1200BLOCK1', '1200 block', 7], ['GTRTS1300BLOCK1', '1300 block', 7], ['GTRTS1400BLOCK1', '1400 block', 7]], '#1687, W316: four blocks of seven');
     assert.deepEqual(byId['tii-street-treehouses'].parts[0].lots.map((l) => l.sprite.slice(-2)), ['07', '08', '09', '07', '08', '09', '07'], "Tii Street's Ground treehouses");
     // Austin 2026-12-07: two more blocks of seven, in a row after the 1100 (unchanged).
     assert.deepEqual(byId['doon-way-treehouses'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GTRDW1100BLOCK1', '1100 block', 7], ['GTRDW1200BLOCK1', '1200 block', 7], ['GTRDW1300BLOCK1', '1300 block', 7]], 'three blocks of seven');
@@ -251,7 +251,7 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
 
   it('2026-12-28: the top is a card for each kind of home: its scene, what is left and from what price, its streets as links', () => {
     const html = draw('false');
-    assert.match(html, /<p class="homes-all"><strong>11<\/strong> of <strong>265<\/strong> homes are taken\. <strong>254<\/strong> are for sale\.<\/p>/);
+    assert.match(html, /<p class="homes-all"><strong>11<\/strong> of <strong>272<\/strong> homes are taken\. <strong>261<\/strong> are for sale\.<\/p>/);
     assert.deepEqual([...html.matchAll(/<li class="homes-kind" data-kind="(\w+)">/g)].map((m) => m[1]), ['estates', 'quarters', 'towers', 'treehouses', 'bogs']);
     assert.deepEqual([...html.matchAll(/<div class="homes-group" data-kind="(\w+)">/g)].map((m) => m[1]), ['estates', 'quarters', 'towers', 'treehouses', 'bogs'], 'the page below in the same order');
     const ids = new Set([...html.matchAll(/<section class="homes-area[^"]*" id="([^"]+)"/g)].map((m) => m[1]));
