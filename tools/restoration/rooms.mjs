@@ -152,7 +152,7 @@ export const ROOM_NOTES = Object.freeze({
     about: "We're Off to See the Lizard: a Shady Bureaucrat in the back alley asks you to refuel a maintenance robot stuck in a subway station.",
     play: "Hear the proposition, make a Fuel Cell in a Fuelmaker, go down to any subway station, find the robot on the platform and refuel it.",
     source: "The Bureaucrat's four lines, the three-minute alley clock, the robot's lines and the rewards.",
-    rebuilt: "The alley is laid out from a player's Snap of the meeting: a dark forest, a tall pale brick wall, a shaft of light, the Bureaucrat before a small grey hut and a fallen red log on the path, all from Tiny Speck's own forest pieces; Legalize It's Shady Bureaucrat meets you in the same alley. The robot waits on the real stations of the Ur subway, in Tiny Speck's own subway art, at the spot the source puts it.",
+    rebuilt: "The alley is rebuilt from a player's picture of the whole place, in 54 of Tiny Speck's own pieces: a dark forest behind the Bureaucratic Hall, a shaft of light, a fallen red log, and a filing cabinet on its side. Legalize It's Shady Bureaucrat meets you in the same alley. The robot waits on the real stations of the Ur subway, in Tiny Speck's own subway art, at the spot the source puts it.",
     footage: [],
   },
   clubhouse: {
