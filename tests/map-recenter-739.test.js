@@ -42,7 +42,7 @@ describe('#739 the Map\'s "Go to my location" button', () => {
     const game = read('public/game.js');
     const mark = game.slice(game.indexOf('function markMapView('), game.indexOf('/** G471: the world map or the subway map'));
     assert.doesNotMatch(mark, /aria-selected/);
-    assert.match(mark, /mapViewPressed\(btn\.dataset\.mapView, which\)/);
+    assert.match(mark, /mapViewPressed\(btn\.dataset\.mapView, which, hubId\)/);
     assert.match(mark, /if \(next === 'hub'\) mapPanelHubId = null;/);
   });
 

@@ -108,6 +108,8 @@
 .map-go-link:focus-visible .map-go-ring { stroke: #fff48a; stroke-width: 3.5; }
 .map-go-text { font-family: var(--font-title, var(--font-body)); font-size: calc(11px * var(--map-mark-k, 1)); font-weight: 800; fill: #fffdf8; pointer-events: none; }
 .map-go-sub { font-family: var(--font-title, var(--font-body)); font-size: calc(10px * var(--map-text-k, 1)); font-weight: 700; fill: color-mix(in srgb, var(--go-c, #281e14) 82%, #281e14); pointer-events: none; paint-order: stroke fill; stroke: #fff3d4; stroke-width: calc(2.5px * var(--map-text-k, 1)); }
+/* I292: the street outside each Dino door, over its GO (../style.css .map-go-door). */
+.map-go-door { font-family: var(--font-title, var(--font-body)); font-size: calc(11px * var(--map-text-k, 1)); font-weight: 800; fill: #281e14; paint-order: stroke fill; stroke: #fff3d4; stroke-width: calc(3px * var(--map-text-k, 1)); stroke-linejoin: round; }
 .map-icon-ring { fill: none; stroke: transparent; }
 /* The street picked by a deep link or the search: lit, and its road flashes a few times (MapHub.as alert()). */
 .map-street.is-picked .map-seg.travelable { stroke: #ffffff; stroke-width: calc(10px * var(--map-line-k, 1)); opacity: 1; }

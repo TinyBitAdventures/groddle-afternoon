@@ -1012,12 +1012,13 @@
           <div class="map-head ui-sheet-head">
             <img class="ui-sheet-icon" src="assets/sprites/icons/teleportation_script.webp?v=41afad3f" alt="" width="28" height="28" />
             <h2 id="map-hub-title" class="ui-sheet-title" tabindex="-1">Groddle Forest</h2>
-            <!-- G471: the client's buttons (HubMapDialog.as): go to my location (#739: an action, never lit), the world map, the subway map (js/map-views.js). -->
+            <!-- G471: the client's buttons (HubMapDialog.as): go to my location (#739: an action, never lit), the world map, the subway map (js/map-views.js); I292, ours: the map of the Dino doors. -->
             <div class="map-views">
               <button type="button" class="map-view-btn map-recenter" data-map-view="hub" title="Go to my location"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2" class="fill"/><path d="M10 1v4M10 15v4M1 10h4M15 10h4"/></svg><span>Go to my location</span></button>
               <div class="map-view-toggles" role="group" aria-label="Map view">
                 <button type="button" class="map-view-btn" data-map-view="world" aria-pressed="false" title="World map"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4.5l5-2 6 2 5-2v13l-5 2-6-2-5 2z"/><path d="M7 2.5v13M13 4.5v13"/></svg><span>World</span></button>
                 <button type="button" class="map-view-btn" data-map-view="subway" aria-pressed="false" title="Subway map"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2" width="12" height="13" rx="3"/><path d="M4 9h12M7 18l1.5-3M13 18l-1.5-3"/><circle cx="7.5" cy="12" r="0.9" class="fill"/><circle cx="12.5" cy="12" r="0.9" class="fill"/></svg><span>Subway</span></button>
+                <button type="button" class="map-view-btn" data-map-view="dino" aria-pressed="false" title="Map of the Dino doors"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.7 10.6C3 11.6 4.2 11 5.2 9.9 6.3 8.7 7.6 8.2 9 8.2c1.9 0 2.7-.9 2.7-2.7V5.1a2.9 2.9 0 0 1 2.9-2.9h1.2a2.5 2.5 0 0 1 0 5h-.6V11c0 1.4-.3 2.5-.9 3.4l.4 3.3h-3l-.4-2.4H7.8l-.4 2.4H4.5l.5-3.3C3 13.8 1.9 12.6 1.7 10.6z"/><circle cx="15" cy="4.7" r="0.9" class="fill"/></svg><span>Dino doors</span></button>
               </div>
             </div>
             <div class="map-hub-picker">

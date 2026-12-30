@@ -265,6 +265,8 @@ export function buildHubMapView(hubData, currentTsid, streetIndex = {}, { shrine
     arrow: h.arrow,
     // G471: the GO button wears the colour of the region it leads to (goColour).
     color: goColour(h),
+    // I292 (ours): on the Dino doors' map, the street outside the door this GO stands for.
+    door: String(hubData.hubId) === DINO_DOOR_HUB && isDinoDoorStreet(h.tsid) ? streetIndex?.[resolveLoadedTsid(h.tsid, available)]?.label || '' : '',
     travelable: false,
   }));
 
@@ -929,12 +931,21 @@ export function goSignX(h, mapW = 760) {
   return Math.min(Math.max(h.x, half + 2), mapW - half - 2);
 }
 
+/** I292: a GO button's door street, over the button (over its sign too, where the sign is up there); half its width. */
+const goDoorY = (h, mapH) => Math.min(h.y, goLabelY(h, mapH) + 18) - 30;
+const goDoorHalf = (h) => String(h.door || '').length * 3.3 + 2;
+const goDoorX = (h, mapW = 760) => Math.min(Math.max(h.x, goDoorHalf(h) + 2), mapW - goDoorHalf(h) - 2);
+
 /** The room a GO button and its sign take, as a box. */
 function goBox(h, mapH, mapW = 760) {
   const half = goSignHalf(h);
   const sx = goSignX(h, mapW);
   const ly = goLabelY(h, mapH);
-  return { x0: Math.min(h.x - 24, sx - half), y0: Math.min(h.y - 24, ly - 9), x1: Math.max(h.x + 24, sx + half), y1: Math.max(h.y + 24, ly + 3) };
+  const box = { x0: Math.min(h.x - 24, sx - half), y0: Math.min(h.y - 24, ly - 9), x1: Math.max(h.x + 24, sx + half), y1: Math.max(h.y + 24, ly + 3) };
+  if (!h.door) return box;
+  const dx = goDoorX(h, mapW);
+  const dh = goDoorHalf(h);
+  return { ...box, x0: Math.min(box.x0, dx - dh), y0: Math.min(box.y0, goDoorY(h, mapH) - 12), x1: Math.max(box.x1, dx + dh) };
 }
 
 /**
@@ -1344,6 +1355,7 @@ export function renderHubMapSvg(view) {
         // The word's nudge down is in em, so it counter-scales with the word (ticket 81: style.css .map-go-text).
         `<text class="map-go-text" x="${h.x}" y="${h.y}" dy="0.09em" text-anchor="middle" dominant-baseline="middle">GO</text>` +
         `<text class="map-go-sub" x="${+goSignX(h, w).toFixed(1)}" y="${goLabelY(h, mapH)}" text-anchor="middle">${escapeXml(h.label)}</text>` +
+        (h.door ? `<text class="map-go-door" x="${+goDoorX(h, w).toFixed(1)}" y="${goDoorY(h, mapH)}" text-anchor="middle">${escapeXml(h.door)}</text>` : '') +
         `</g>`
     );
   }

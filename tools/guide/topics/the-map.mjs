@@ -49,7 +49,7 @@ export default {
           { at: '.map-icon[data-kind="subway"]', h: 'The round red and blue sign', p: 'A subway station.' },
         ],
       },
-      list: ['The big round **GO** buttons at the edges open the map of the region next door. You can look at any region without going there.'],
+      list: ['The big round **GO** buttons at the edges open the map of the region next door. You can look at any region without going there.', 'The **dinosaur** button at the top, beside World and Subway, opens the map of the Dino doors: six doors in six regions that all lead to the same place. Each one there names the street outside it.'],
     },
     {
       id: 'zoom-and-move',

@@ -1258,6 +1258,7 @@ import {
   offMapStreet,
   drawnStreetsOf,
   hubMapRefusal,
+  DINO_DOOR_HUB,
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
@@ -35845,7 +35846,7 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
 
   // G471: the world map or the subway map; a redraw while the Map is open keeps the view on show.
   const mapView = pickedView || (!hubId && !find && isMapOpen() ? mapPanelView : 'hub');
-  markMapView(panel, mapView);
+  markMapView(panel, mapView, targetHub);
   if (mapView !== 'hub') {
     showMapPlaces(panel, canvas, null);
     showMapView(mapView, { panel, canvas, title, sub, spot, mapIndex });
@@ -36039,7 +36040,7 @@ function renderMapCards(panel) {
  * G471: the view buttons in the Map's head (HubMapDialog.as: your region, the world map, the
  * transit map), bound once; the one on show is pressed.
  */
-function markMapView(panel, which) {
+function markMapView(panel, which, hubId = '') {
   mapPanelView = which;
   setCanvasData('mapView', which);
   if (which !== 'world') delete document.getElementById('map-canvas')?.dataset.worldCard;
@@ -36053,6 +36054,8 @@ function markMapView(panel, which) {
       const next = btn.dataset.mapView;
       // "Go to my location" is the client's recenter button (#739): back to the map of where you are.
       if (next === 'hub') mapPanelHubId = null;
+      // I292: the Dino doors' map is a region's own, Moshi Moshi Oshilatis.
+      if (next === 'dino') { openMap(DINO_DOOR_HUB); return; }
       openMap(null, { view: next });
     });
     // The Subway view's paper, on its way while the pointer or keyboard focus is on its button.
@@ -36066,7 +36069,7 @@ function markMapView(panel, which) {
   }
   for (const btn of bar.querySelectorAll('[data-map-view]')) {
     // #739: World and Subway show which is on; Go to my location is an action and never lit.
-    const pressed = mapViewPressed(btn.dataset.mapView, which);
+    const pressed = mapViewPressed(btn.dataset.mapView, which, hubId);
     if (pressed == null) btn.removeAttribute('aria-pressed');
     else btn.setAttribute('aria-pressed', String(pressed));
   }

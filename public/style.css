@@ -18127,6 +18127,12 @@ body.is-booting .touch-controls { display: none; }
    longer name ends in an ellipsis, never a cut digit. */
 :root.touch-phone[data-ui="modern"] body:not(.nx-island-map) #map-panel .map-head > .ui-sheet-icon { display: none; }
 :root.touch-phone[data-ui="modern"] #map-panel .map-head .combo-input { text-overflow: ellipsis; }
+/* I292: a third view button took 28 px from the region box on an upright phone. Find keeps its word and the box its
+   label, and both leave out their magnifiers, so the box reads more of the region's name than before. */
+@media (max-width: 480px) {
+  :root.touch-phone[data-ui="modern"] #map-panel .map-head :is(.rf-head-btn > [aria-hidden], .combo-mag) { display: none; }
+  :root.touch-phone[data-ui="modern"] #map-panel .map-head .map-hub-picker .combo-input { padding-left: var(--sp-6); }
+}
 /* Its quiet line under the map takes the whole width (no key hint beside it) and wraps, so the
    counts and "tap a street" read in full. */
 :root.touch-phone[data-ui="modern"] #map-panel .map-card.map-hub > .map-sub { padding-right: var(--space-4); white-space: normal; text-overflow: clip; }
