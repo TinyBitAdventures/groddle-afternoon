@@ -97,7 +97,7 @@ describe('ticket 21: the Map always shows the whole hub', () => {
 
   it('the region box is a search box: a magnifier, and empty with its placeholder while focused', () => {
     const game = read('public/game.js');
-    assert.match(game, /createCombobox\(hubSelect, \{ placeholder: 'Search a region or street', label: 'Regions and streets', search: true, hint: 'Search a region or street' \}\)/);
+    assert.match(game, /createCombobox\(hubSelect, \{ placeholder: 'Search a region or street', label: 'Regions and streets', search: true, hint: 'Search a region or street', minListWidth: 250 \}\)/);
     const combo = read('public/js/combobox.js');
     assert.match(combo, /if \(opts\.search && !free\) input\.value = '';/);
     assert.match(combo, /mag\.className = 'combo-mag';/);
