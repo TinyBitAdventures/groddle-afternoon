@@ -188,7 +188,7 @@ describe('the site keeps a score per report (groddle-afternoon-site)', { skip: s
     const block = JSON.parse(src('blocks/contribute-credits/block.json'));
     assert.equal(block.name, 'groddle/contribute-credits');
     assert.match(block.attributes.how.default, /5 for a fix that keeps saves or accounts safe, 3 for a bug fixed, 2 for an idea that shipped and 1 for a clue or a partial fix/);
-    assert.match(block.attributes.how.default, /up to 8\.$/);
+    assert.match(block.attributes.how.default, /each one earns its own points\.$/);
     for (const a of Object.values(block.attributes)) assert.doesNotMatch(a.default, /—/);
   });
 

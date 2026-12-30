@@ -137,7 +137,7 @@ describe('Read by the team on your reports', () => {
     const php = readFileSync(sitePath('src/Tickets.php'), 'utf8');
     assert.match(php, /readByTeamAt: time\|null/);
     assert.match(php, /'ticket' => TicketStore::summary\(\$row, TicketStore::PLAYER\)/);
-    assert.match(php, /TicketStore::summary\(\$r, TicketStore::PLAYER\), \$page\['rows'\]\)/);
+    assert.match(php, /TicketStore::summary\(\$r, TicketStore::PLAYER\)\s+\+ \['credit' => [^\n]+\], \$page\['rows'\]\)/);
     // The console's open (and /groddle-check, the same route) is the administrators' read.
     assert.match(readFileSync(sitePath('src/AdminTickets.php'), 'utf8'), /markRead\(\(int\) \$row\['id'\], TicketStore::ADMIN, time\(\)\)/);
     const fn = store.slice(store.indexOf('public static function readByTeamAt('), store.indexOf('Writing', store.indexOf('public static function readByTeamAt(')) - 6);
