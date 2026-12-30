@@ -34,7 +34,7 @@
  * all room lights, no halos, no flicker.
  */
 
-import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from './home-night-lights-data.js?v=51ab084f';
+import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from './home-night-lights-data.js?v=aaed28e4';
 import { isLoaded, textureFromUrl } from './textures.js?v=fd83a729';
 
 export const HOME_NIGHT_STORAGE_KEY = 'groddle.homeNight';

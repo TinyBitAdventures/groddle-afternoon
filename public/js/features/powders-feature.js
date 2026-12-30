@@ -93,7 +93,7 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { isPooped } from '../hell.js?v=2d77fc85';
+import { isPooped } from '../hell.js?v=500c9a3c';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import {
   BOG_SAC_ITEM,
@@ -124,11 +124,11 @@ import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy
 import { migrateClassValue } from '../tools.js?v=efaa113d';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { DEAD_TRANT_CLASSES } from '../patches.js?v=e03dd954';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=5fda9544';
-import { hellFeature } from './hell-feature.js?v=b871ceeb';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=0790c0e5';
+import { hellFeature } from './hell-feature.js?v=b887b7ad';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=8e144d04';
-import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=006e6942';
+import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=7fd7b034';
 import { POWDER_SHAKE, powderShakerSheet } from '../powder-shakers.js?v=eb433855';
 import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=e70fb683';
 import {

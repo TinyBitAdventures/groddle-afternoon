@@ -30,12 +30,12 @@ globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
 
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=39fa26d1');
-const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=00dd481c');
-const { applyYardAct, barePlaceAnswer, normalizeYardActs, normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=77a99611');
-const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=7c10c3fa');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f7c84c2a');
+const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=67cfe5cb');
+const { applyYardAct, barePlaceAnswer, normalizeYardActs, normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=d60f733c');
+const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=2a4b6b18');
 const { homeLiveParts, visitSceneKey } = await import('../public/js/home-live.js?v=eb683f11');
-const { TREEHOUSE } = await import('../public/js/treehouse.js?v=ccd0b41a');
+const { TREEHOUSE } = await import('../public/js/treehouse.js?v=28f43ad4');
 
 const MIN = 60000;
 const now = Date.now();

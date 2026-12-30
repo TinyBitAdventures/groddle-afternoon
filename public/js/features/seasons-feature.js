@@ -70,8 +70,8 @@ import {
   signedByMe,
 } from '../glitchmas-cards.js?v=c9a627c8';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
-import { createMinnAccount } from '../minn-account.js?v=90e67123';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=44e03be4';
+import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -112,11 +112,11 @@ import { indoorReason } from '../indoors.js?v=a44a7888';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=ba234d24';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=9130ef2e';
+import { emblemCostFor } from '../shrines.js?v=8db2a927';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=8406cba4';
-import { payDrop } from './drops-feature.js?v=2f6f2598';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=bc2b0405';
+import { payDrop } from './drops-feature.js?v=308722e0';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=524e5932';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { partySpaceForStreet } from '../party-spaces.js?v=d3bbc51d';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -177,7 +177,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { playOverlay } from '../overlays.js?v=e70fb683';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=4d3ac590';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=5629e4f6';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
 import { modelHomeSnow } from '../model-home.js?v=ff4e6adb';

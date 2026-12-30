@@ -22,7 +22,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
-const mod = await import('../public/js/quest-rooms/esquibeth.js?v=c5b17c93');
+const mod = await import('../public/js/quest-rooms/esquibeth.js?v=2e9c5bbf');
 let chromium = null;
 try { await import('../tools/qa/playwright-env.mjs'); chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
 

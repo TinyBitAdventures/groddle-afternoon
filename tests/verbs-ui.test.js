@@ -8,9 +8,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MIN_ROWS_BOX, menuRowsCap, placeVerbMenu, plainWords, verbRowKeys, verbRowInner, verbRowAttrs } from '../public/js/ui/verb-menu.js?v=b15bc77b';
-import { questCardTab, questRewardChips, questStep } from '../public/js/ui/quest-sheet.js?v=04743f8e';
+import { questCardTab, questRewardChips, questStep } from '../public/js/ui/quest-sheet.js?v=83c6b51f';
 import { MAX_QUEST_PINS, normalizeQuestPins, questPinsFeature } from '../public/js/features/quest-pins-feature.js?v=0e07d9a1';
-import { FEATURES } from '../public/js/features/index.js?v=3c4ffaf3';
+import { FEATURES } from '../public/js/features/index.js?v=70ce6c03';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

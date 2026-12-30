@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
 import { FakeEl } from './fake-scene.js';
-import { closeStorageWindow, filterPickItems, openPickDialog } from '../public/js/ui/storage-windows.js?v=f9502bd9';
+import { closeStorageWindow, filterPickItems, openPickDialog } from '../public/js/ui/storage-windows.js?v=ef6ff2b7';
 
 function makeDoc() {
   const head = new FakeEl('head');

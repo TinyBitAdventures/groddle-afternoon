@@ -32,8 +32,8 @@ import {
   commandHelp,
   isCommandHelp,
   slashPlan,
-} from '../../public/js/slash-commands.js?v=bc3d3785';
-import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, groundLie, seatCommand } from '../../public/js/sit-lie.js?v=b40f0c7a';
+} from '../../public/js/slash-commands.js?v=6188e52a';
+import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, groundLie, seatCommand } from '../../public/js/sit-lie.js?v=150f1a84';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');

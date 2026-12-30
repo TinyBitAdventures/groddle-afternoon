@@ -37,19 +37,19 @@ import {
 } from '../public/js/house-radio.js?v=7c760302';
 import { radioPlaylist } from '../public/js/vine-radio.js?v=73986513';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=b22467eb';
-import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=f1b358f0';
+import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=9b3eadb7';
 import { furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=51e69495';
-import { validateHouseFile } from '../public/js/house-file.js?v=43b49915';
+import { validateHouseFile } from '../public/js/house-file.js?v=475723e3';
 import { untradeableReason, addToGoods } from '../public/js/trade.js?v=c643b09d';
 import { giveReason, boxReason } from '../public/js/gifts.js?v=aee49910';
-import { MAIL_REFUSED, mailAttachSlots, sendMail, createMailboxState } from '../public/js/mailbox.js?v=4d3ac590';
+import { MAIL_REFUSED, mailAttachSlots, sendMail, createMailboxState } from '../public/js/mailbox.js?v=5629e4f6';
 import { shareReason } from '../public/js/drops-mp.js?v=8bc07f57';
-import { canSellClass } from '../public/js/home-street-mp.js?v=dce0dac4';
+import { canSellClass } from '../public/js/home-street-mp.js?v=90b7869d';
 import { vendorSell, vendorSellValue } from '../public/js/vendor.js?v=ca08a43b';
-import { auctionable } from '../public/js/auctions.js?v=d47622da';
+import { auctionable } from '../public/js/auctions.js?v=628fbb5d';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=39fa26d1';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=6b421f75';
+import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=f7c84c2a';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=58d04220';
 import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=73986513';
 import { page } from './social-fake-dom.js';
 

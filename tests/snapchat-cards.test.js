@@ -21,13 +21,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { appendLinkedText, bindChatLinks, HOME_HOSTS } from '../public/js/chat-links.js?v=597e5e13';
+import { appendLinkedText, bindChatLinks, HOME_HOSTS } from '../public/js/chat-links.js?v=bf16f19e';
 import {
   SNAP_BATCH_MAX, SNAP_CARDS_MAX, SNAP_FETCH_MAX, SNAP_OPEN_EVENT, SNAP_TEXT,
   cardsUrl, cleanCard, createSnapCardLoader, fillSnapCard, isSnapPicture, readSnapLink, setSnapCardLoader, snapCardElement, snapHostsFor,
 } from '../public/js/snap-links.js?v=c4348ddc';
-import { CHAT_SNAP_TEXT, chatSnapGallery, chatSnapMeta, chatSnapViewer, chatSnapNote, chatSnapStep, openChatSnapViewer } from '../public/js/ui/chat-snap-viewer.js?v=e8ccb48a';
-import { SNAP_LATE_MS, clickChatSnap } from '../public/js/features/chat-snaps-feature.js?v=0f52f897';
+import { CHAT_SNAP_TEXT, chatSnapGallery, chatSnapMeta, chatSnapViewer, chatSnapNote, chatSnapStep, openChatSnapViewer } from '../public/js/ui/chat-snap-viewer.js?v=9fd7df49';
+import { SNAP_LATE_MS, clickChatSnap } from '../public/js/features/chat-snaps-feature.js?v=bc948165';
 import { FakeEl, page } from './social-fake-dom.js';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

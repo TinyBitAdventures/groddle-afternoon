@@ -25,9 +25,9 @@ import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { setMakingLarder } from '../making.js?v=221328fd';
 import { homeRoomNo, placeName, readPlaceName } from '../home-rooms.js?v=6bb87bd6';
 import { ROOM_KINDS } from '../home-kinds.js?v=c82a73fb';
-import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=689c1072';
-import { homesFeature } from './homes-feature.js?v=39fa26d1';
-import { takeStoredOnline } from './craftybot-feature.js?v=e87f62f0';
+import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=57ea30d9';
+import { homesFeature } from './homes-feature.js?v=f7c84c2a';
+import { takeStoredOnline } from './craftybot-feature.js?v=31e54a93';
 
 export const MAKING_LARDER_FEATURE_ID = 'making-larder';
 

@@ -11,10 +11,10 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { GREENHOUSE_PIECES, GREENHOUSE_TEXTURES, GREENHOUSE_WALL, GREENHOUSE_WALL_FOR, GREENHOUSE_WALL_MAP, greenhousePieceUrl, greenhouseRows, greenhouseSkyAt, greenhouseSkyPatches, greenhouseViewKey, greenhouseViewLight } from '../public/js/greenhouse-wall.js?v=085af5c9';
 import { createGreenhouseViews } from '../public/js/greenhouse-wall-view.js?v=ca6224e6';
-import { hasPiece, pieceUrl, roomPieces, swatchPiece, textureHash } from '../public/js/home-wallpaper.js?v=91b61c3d';
-import { apartmentRoom } from '../public/js/apartment-style.js?v=242b26f4';
-import { createHomeDecorState, listTextures, setHomeTexture, textureConfig } from '../public/js/home-decor.js?v=f1b358f0';
-import { greenhouseSkyPalette } from '../public/js/features/homes-feature.js?v=39fa26d1';
+import { hasPiece, pieceUrl, roomPieces, swatchPiece, textureHash } from '../public/js/home-wallpaper.js?v=95782d61';
+import { apartmentRoom } from '../public/js/apartment-style.js?v=01485fb3';
+import { createHomeDecorState, listTextures, setHomeTexture, textureConfig } from '../public/js/home-decor.js?v=9b3eadb7';
+import { greenhouseSkyPalette } from '../public/js/features/homes-feature.js?v=f7c84c2a';
 import { APARTMENT } from '../public/js/apartment.js?v=163ae23a';
 import { fakePixi } from './fake-scene.js';
 

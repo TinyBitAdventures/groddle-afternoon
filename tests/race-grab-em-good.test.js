@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import { COURSE } from '../public/js/races/grab-em-good.js?v=9b952599';
 import { GLITCH_RUN, measuredCourse } from '../public/js/races/measured.js?v=f3cf137f';
-import { quoinGrabTarget } from '../public/js/races.js?v=7273be67';
+import { quoinGrabTarget } from '../public/js/races.js?v=0e90e773';
 import { platformUnder } from '../public/js/race-courses.js?v=d173d01e';
 import { leapWindow, linesThatCanFinish } from './fixtures/race-leaps.js';
 

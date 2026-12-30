@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { machineTank, tankFuel } from '../public/js/machine-rooms.js?v=10bc9cd9';
-import { makeFuelView } from '../public/js/home-machines.js?v=90caf928';
+import { makeFuelView } from '../public/js/home-machines.js?v=3e2373c0';
 import { RECIPE_CATALOG, toolRunsLeft } from '../public/js/making.js?v=221328fd';
 import { setToolRemaining } from '../public/js/tools.js?v=efaa113d';
 

@@ -10,14 +10,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getVerbsFor, runVerb } from '../public/content.js?v=d45f4292';
+import { getVerbsFor, runVerb } from '../public/content.js?v=f9555841';
 import { createTrantState, setTrantTables, fruitCapacityAt } from '../public/js/trants.js?v=b9577da7';
 import { quoteTrantCare } from '../public/js/trant-care.js?v=9d2af8c3';
 import { harvestWoodTree, noteWoodCare, quoteWoodTreeHarvest, WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=08bfa215';
 import { growStreetTrant, maturityCycleMs } from '../public/js/patches.js?v=e03dd954';
 import { createToolConditionState } from '../public/js/tools.js?v=efaa113d';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=b2cf6595';
-import { treeDeathFeature, WOOD_CLEARED_TO_PATCH_MS } from '../public/js/features/tree-death-feature.js?v=ef00384e';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=0a772769';
+import { treeDeathFeature, WOOD_CLEARED_TO_PATCH_MS } from '../public/js/features/tree-death-feature.js?v=7732fea0';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 setTrantTables(JSON.parse(fs.readFileSync(path.join(root, 'public/assets/content/trants.json'), 'utf8')));

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { achievementOutOfReach, browseAchievementLog } from '../public/js/achievements.js?v=0821474e';
-import { badgeProgress, sortBadgeRows } from '../public/js/badge-sort.js';
+import { badgeProgress, sortBadgeRows } from '../public/js/badge-sort.js?v=fbf1f713';
 import { setContentCatalogs } from '../public/js/content-catalogs.js?v=102d746f';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { dbSkip, engineDir, runFixture } from './php-db.js';

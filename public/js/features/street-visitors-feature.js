@@ -23,14 +23,14 @@ import {
   visitorLine,
   visitorLineMs,
   visitorVerbs,
-} from '../street-visitors.js?v=bef395a8';
-import { COURIER } from '../mail-courier.js?v=ff73cd6d';
+} from '../street-visitors.js?v=bc7b71a4';
+import { COURIER } from '../mail-courier.js?v=bb683bcb';
 import { createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=44d9ebaa';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { isLoaded } from '../textures.js?v=fd83a729';
-import { rubeVisitorArt } from './rube-feature.js?v=110f0fa9';
-import { jujuVisitorArt } from './juju-bandits-feature.js?v=c5e1fbba';
-import { frogVisitorArt } from './mail-courier-feature.js?v=130455d2';
+import { rubeVisitorArt } from './rube-feature.js?v=5c0802ab';
+import { jujuVisitorArt } from './juju-bandits-feature.js?v=575157ee';
+import { frogVisitorArt } from './mail-courier-feature.js?v=2ca73f4f';
 
 export const STREET_VISITORS_FEATURE_ID = 'street-visitors';
 const ART = { rube: rubeVisitorArt, juju: jujuVisitorArt, frog: frogVisitorArt };

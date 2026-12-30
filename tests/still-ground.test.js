@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { copyForVerb, copyTags, createToolConditionState, keepsOwnStack, setCopyTag } from '../public/js/tools.js?v=efaa113d';
 import { STILL, STILL_TEXT, createStillState, distillInStill, stillCollectCheck, stillDistillCheck } from '../public/js/machines.js?v=d412d219';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=ef0ed5f0';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=7d02114d';
 import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=1b5e4780';
 import { shareReason } from '../public/js/drops-mp.js?v=8bc07f57';
 import { dropFor } from '../public/js/world-drop.js?v=97e65ea4';

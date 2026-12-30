@@ -92,7 +92,7 @@ import {
   targetSide,
   underTheInfluence,
 } from '../player-verbs-mp.js?v=679277c4';
-import { baconSmeltLine } from '../item-verbs-more.js?v=7d65b653';
+import { baconSmeltLine } from '../item-verbs-more.js?v=a6635aa4';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 
 export const PLAYER_VERBS_FEATURE_ID = 'player-verbs-mp';

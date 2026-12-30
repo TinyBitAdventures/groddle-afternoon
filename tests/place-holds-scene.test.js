@@ -18,14 +18,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PLACE_HOLDS, leavePlaceHold } from '../public/js/instance-holds.js?v=42271e32';
-import { FEATURES } from '../public/js/features/index.js?v=3c4ffaf3';
+import { FEATURES } from '../public/js/features/index.js?v=70ce6c03';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { startParty } from '../public/js/party-spaces.js?v=d3bbc51d';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=5f0984f0';
-import { birthdayPartyFeature } from '../public/js/features/birthday-party-feature.js?v=d2aad501';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=8a05328a';
+import { birthdayPartyFeature } from '../public/js/features/birthday-party-feature.js?v=7f9ed00d';
 import { CROWNS_ID } from '../public/js/game-of-crowns.js?v=44ed32e6';
-import { MAYHEM_ID } from '../public/js/math-mayhem.js?v=9c703611';
-import { QUEST_INSTANCES_FEATURE_ID } from '../public/js/features/quest-instances-feature.js?v=6a3a409f';
+import { MAYHEM_ID } from '../public/js/math-mayhem.js?v=c2e47788';
+import { QUEST_INSTANCES_FEATURE_ID } from '../public/js/features/quest-instances-feature.js?v=49bebcb1';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');

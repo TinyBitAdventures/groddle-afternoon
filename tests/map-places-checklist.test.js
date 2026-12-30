@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as places from '../public/js/map-places.js?v=aceb338a';
+import * as places from '../public/js/map-places.js?v=0c0a15a6';
 import { applyStreetVisit, streetVisitCounters, MACHINE_ROOMS } from '../public/js/exploration.js?v=ca6cca23';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -41,7 +41,7 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { SEED_CATALOG } from '../garden.js?v=12f16acc';
-import { openListDialog } from '../ui/storage-windows.js?v=f9502bd9';
+import { openListDialog } from '../ui/storage-windows.js?v=ef6ff2b7';
 import { feastDayKey, servingsText } from '../feast-day.js?v=a5172757';
 import {
   DISHES_NEEDED,

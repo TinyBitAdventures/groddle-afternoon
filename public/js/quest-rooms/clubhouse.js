@@ -58,8 +58,8 @@
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { frameTexture, textureFromUrl } from '../textures.js?v=fd83a729';
 import { PINTURA_PROSA_FILES } from './pintura-prosa-art.js?v=b66e584b';
-import { butlerApi } from '../features/butler-feature.js?v=080b562f';
-import { anchorBottomCentre } from '../sprite-feet.js?v=44e03be4';
+import { butlerApi } from '../features/butler-feature.js?v=bc127ff3';
+import { anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 
 // source: questInstanceLocation(..., 5*60) -> instances_schedule_exit_prompt (a prompt, not a clock).
 export const EXIT_PROMPT_MS = 5 * 60 * 1000;

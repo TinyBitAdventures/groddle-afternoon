@@ -9,11 +9,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { styleRanges, withoutBoldMarks } from '../public/js/chat-style.js';
-import { appendLinkedText, linkifyTextNodes } from '../public/js/chat-links.js?v=597e5e13';
-import { chatBubbleText } from '../public/js/ui/chat-input.js';
+import { styleRanges, withoutBoldMarks } from '../public/js/chat-style.js?v=d0090d52';
+import { appendLinkedText, linkifyTextNodes } from '../public/js/chat-links.js?v=bf16f19e';
+import { chatBubbleText } from '../public/js/ui/chat-input.js?v=d86b0780';
 import { GAME_LINK_WRAP } from '../public/js/chat-game-links.js?v=da4855c4';
-import { filterText, hasBadWord } from '../public/js/word-filter.js';
+import { filterText, hasBadWord } from '../public/js/word-filter.js?v=bbb92ee0';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { FakeEl, page } from './social-fake-dom.js';
 

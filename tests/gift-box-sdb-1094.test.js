@@ -20,11 +20,11 @@ import { join } from 'node:path';
 
 import { page } from './social-fake-dom.js';
 import { GIFT_WRAPPED, giftTag, giftTagId } from '../public/js/gifts.js?v=aee49910';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=7739010a';
-import { DISPLAY_TEXT, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, isDisplayBag, placeFurniture } from '../public/js/home-decor.js?v=f1b358f0';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=ecfbdc78';
+import { DISPLAY_TEXT, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, isDisplayBag, placeFurniture } from '../public/js/home-decor.js?v=9b3eadb7';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { isBagClass } from '../public/js/pack-slots.js?v=72edcf38';
-import { boxLoses } from '../public/js/box-copies.js?v=48614cdc';
+import { boxLoses } from '../public/js/box-copies.js?v=9036cb18';
 import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=f43eb34f';
 import { bindToolInventory, copyTagKind, copyTags, createToolConditionState, normalizeToolConditionState, receiveToolCopy, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=efaa113d';
 import { createDroppedItemState, parseDroppedItemState, placeWholeStack, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=1b5e4780';

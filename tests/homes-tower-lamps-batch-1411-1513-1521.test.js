@@ -93,18 +93,18 @@ globalThis.window ??= {
 
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=1f5b2a60');
 const { setBogApartment } = await import('../public/js/apartment.js?v=163ae23a');
-const { BOG_APARTMENT, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=452b3ae9');
-const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=f1b358f0');
-const { isLampFurniture } = await import('../public/js/home-lights.js?v=54591cab');
+const { BOG_APARTMENT, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=3f631034');
+const { furnitureSize, placeFurniture, normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=9b3eadb7');
+const { isLampFurniture } = await import('../public/js/home-lights.js?v=4e652ca3');
 const { isStorageClass } = await import('../public/js/home-storage.js?v=f43eb34f');
 const { isTrophyCaseClass } = await import('../public/js/old-house-storage.js?v=756fec96');
 const { spriteWorldHitBox } = await import('../public/js/pick.js?v=61202858');
-const { pieceUrl, roomPieces } = await import('../public/js/home-wallpaper.js?v=91b61c3d');
+const { pieceUrl, roomPieces } = await import('../public/js/home-wallpaper.js?v=95782d61');
 const { TOWER_CHASSIS } = await import('../public/js/home-tower.js?v=435573f9');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=39fa26d1');
-const { homeTowerFeature, towerApi, visitorTowerView } = await import('../public/js/features/home-tower-feature.js?v=222ff616');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=f7c84c2a');
+const { homeTowerFeature, towerApi, visitorTowerView } = await import('../public/js/features/home-tower-feature.js?v=dc10c18f');
 const { OPEN_HALL_STREETS, setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
-const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=62f4eb1e');
+const { groupHallSocialFeature, resetHallSocial } = await import('../public/js/features/group-hall-social-feature.js?v=7c516882');
 const { WORLD_LABEL_FLAG } = await import('../public/js/world-text.js?v=965e337a');
 
 const ROOT = join(import.meta.dirname, '..');

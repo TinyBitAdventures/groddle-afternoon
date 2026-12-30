@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parallaxLayerOffset, parallaxSlideEndY } from '../public/js/street-render.js?v=31849f60';
-import { phoneGroundWorldHeight, reachableFloorY, sceneBottomLine } from '../public/js/location-view.js?v=e14f52fd';
+import { parallaxLayerOffset, parallaxSlideEndY } from '../public/js/street-render.js?v=83bfc800';
+import { phoneGroundWorldHeight, reachableFloorY, sceneBottomLine } from '../public/js/location-view.js?v=026a9c4a';
 import { cameraWorldHeightForGround, MIN_GROUND_CLEARANCE } from '../public/js/movement.js?v=9e4bf130';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

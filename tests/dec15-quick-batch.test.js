@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { STILL, createStillState, stillStatusLine } from '../public/js/machines.js?v=d412d219';
-import { YARD_MAX_LEG_PX, yardPlan } from '../public/js/yard-wander.js?v=9c3a24ea';
+import { YARD_MAX_LEG_PX, yardPlan } from '../public/js/yard-wander.js?v=45b45e90';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

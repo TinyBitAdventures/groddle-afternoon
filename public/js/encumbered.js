@@ -8,9 +8,9 @@
  *
  * Pure rules and words. No DOM. features/encumbered-feature.js runs them.
  */
-import { HELL_BUFFS } from './hell.js?v=2d77fc85';
+import { HELL_BUFFS } from './hell.js?v=500c9a3c';
 import { layoutHeld, splitStacks } from './pack-slots.js?v=72edcf38';
-import { testerLabAllowed } from './tester-lab.js?v=989ffe24';
+import { testerLabAllowed } from './tester-lab.js?v=80a7d6ca';
 
 export const ENCUMBERED_FEATURE_ID = 'encumbered';
 

@@ -14,10 +14,10 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { AVATAR_BAKE_2X_MAX, avatarBakeScaleFor } from '../public/js/avatar-compositor.js?v=d7f41dd5';
 import { frameRef } from '../public/js/avatar-anims.js?v=7fe9e3ff';
-import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=c2be1472';
+import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=089bc2b4';
 import { barriersScreen, resolveGround, resolveGroundY } from '../public/js/street-model.js?v=4ded635c';
 import { easeCameraAxis } from '../public/js/camera-feel.js?v=b4da5b89';
-import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=6b0b7456';
+import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=6bf2e2d0';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

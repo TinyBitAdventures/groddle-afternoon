@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APARTMENT } from '../public/js/apartment.js?v=163ae23a';
-import { aptPieceUrl } from '../public/js/apartment-style.js?v=242b26f4';
+import { aptPieceUrl } from '../public/js/apartment-style.js?v=01485fb3';
 
 const pub = join(import.meta.dirname, '..', 'public');
 

@@ -127,18 +127,18 @@ import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '.
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=2e1df594';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { denseSprite } from '../sprite-dense.js?v=c985ae8e';
-import { pieceUrl } from '../home-wallpaper.js?v=91b61c3d';
+import { pieceUrl } from '../home-wallpaper.js?v=95782d61';
 import { wantsHiresDecos } from '../deco-hires.js?v=b8a7352d';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=2c09f704';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkToolSheet } from '../job-work-fx.js?v=1bb3ec1c';
-import { syncWorkCard } from '../ui/work-card.js';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=44e03be4';
+import { avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkToolSheet } from '../job-work-fx.js?v=d4fd40f3';
+import { syncWorkCard } from '../ui/work-card.js?v=3d2bbc16';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
-import { dressTower } from '../home-front.js?v=a788bd1e';
+import { dressTower } from '../home-front.js?v=0e23c77c';
 
 /** 3x tower pieces where the screen has more than 2.25 backing pixels per world pixel. */
 function hires(engine) {

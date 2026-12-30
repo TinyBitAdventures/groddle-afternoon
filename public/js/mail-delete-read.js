@@ -10,7 +10,7 @@
  * them, and what it keeps stays here too. Every other letter (the game's own, all of solo's) is in the save.
  */
 
-import { mailHolds } from './mailbox.js?v=4d3ac590';
+import { mailHolds } from './mailbox.js?v=5629e4f6';
 
 /** The most letters one press deletes: a whole mailbox (js/mailbox.js MAILBOX_KEEP, the site's LedgerMail::DELETE_MAX). */
 export const MAIL_SWEEP_MAX = 250;

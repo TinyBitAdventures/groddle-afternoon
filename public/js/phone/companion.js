@@ -39,7 +39,7 @@ import { createMinnAccountCore } from '../minn-account-core.js?v=d861154d';
 import { mountAccountForms, resetLinkFrom, verifyLinkFrom } from '../account-forms.js?v=9c510949';
 import { gateFor, quietSession, suspendedNow } from '../online-session.js?v=6f1348c8';
 import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=7f56d36b';
-import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=54363427';
+import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=8aec77df';
 
 const doc = globalThis.document;
 // #653: the iOS Home Screen app (navigator.standalone is iOS only) clears the status bar's fade (phone.css --safe-t).
@@ -585,7 +585,7 @@ function editFirst(t, m, li, body, edit) {
  * with its addresses as links (text nodes only; a link to another site asks first).
  */
 let chatLinksModule = null;
-const loadChatLinks = () => (chatLinksModule ||= import('../chat-links.js?v=597e5e13').catch((err) => { chatLinksModule = null; throw err; }));
+const loadChatLinks = () => (chatLinksModule ||= import('../chat-links.js?v=bf16f19e').catch((err) => { chatLinksModule = null; throw err; }));
 function linkMessages(list, bodies) {
   if (!bodies.length) return;
   loadChatLinks().then(({ appendLinkedText, bindChatLinks }) => {

@@ -32,7 +32,7 @@ import {
   placeDoorControl,
   placeDoorMarkup,
   placeLockedText,
-} from '../public/js/neighbours-mp.js?v=7c10c3fa';
+} from '../public/js/neighbours-mp.js?v=2a4b6b18';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

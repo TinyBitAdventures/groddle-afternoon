@@ -19,11 +19,11 @@ import {
   createAchievementState,
   getAchievementProgress,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=169feb00';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a23797f8';
+} from '../public/js/achievements.js?v=0821474e';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=102d746f';
 import { applyStreetVisit, availableHubStreets } from '../public/js/exploration.js?v=ca6cca23';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
-import { NARAKA_STREETS } from '../public/js/hell.js?v=2d77fc85';
+import { NARAKA_STREETS } from '../public/js/hell.js?v=500c9a3c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const INDEX = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')).streets;

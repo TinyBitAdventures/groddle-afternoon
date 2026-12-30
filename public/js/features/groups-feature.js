@@ -76,7 +76,7 @@
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fc87e4ae';
-import { createMinnAccount } from '../minn-account.js?v=90e67123';
+import { createMinnAccount } from '../minn-account.js?v=a64983d0';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 import {
   CHANNELS,
@@ -117,12 +117,12 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=113bdaaf';
+} from '../groups.js?v=4c9d112b';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
-import { appendLinkedText } from '../chat-links.js?v=597e5e13';
+import { appendLinkedText } from '../chat-links.js?v=bf16f19e';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=d99443d2';
+import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=a9d2de1f';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
 

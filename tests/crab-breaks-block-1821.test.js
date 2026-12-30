@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import * as crabs from '../public/js/crabs.js?v=347c7996';
+import * as crabs from '../public/js/crabs.js?v=c57e7431';
 import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=a224f761';
 import { countItem, createInventory, addItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 

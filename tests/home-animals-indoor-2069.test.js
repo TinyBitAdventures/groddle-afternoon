@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CROWD_CARDS, POPULATION_CONTROLS, sadnessMax } from '../public/js/animal-crowding.js?v=e19b67ed';
-import { HOME_ANIMALS, HOME_ANIMALS_TEXT, homeAnimalsPlace, homeAnimalsWhere } from '../public/js/home-animals.js?v=65947586';
+import { HOME_ANIMALS, HOME_ANIMALS_TEXT, homeAnimalsPlace, homeAnimalsWhere } from '../public/js/home-animals.js?v=e2222c0e';
 import { SITE_DIR } from '../tools/repos.mjs';
 
 const PUB = join(import.meta.dirname, '../public');

@@ -9,9 +9,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=39fa26d1';
-import { homeNodes } from '../public/js/yard-stock-mp.js?v=f698c7cf';
-import { SPRITE_FEET } from '../public/js/sprite-feet-data.js?v=26b001e7';
+import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=f7c84c2a';
+import { homeNodes } from '../public/js/yard-stock-mp.js?v=defe2d47';
+import { SPRITE_FEET } from '../public/js/sprite-feet-data.js?v=9c8d0e86';
 import { stageFoot, swfStage } from '../tools/swf-stage.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

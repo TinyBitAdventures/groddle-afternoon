@@ -23,8 +23,8 @@ import {
   partiersLine,
   partyCommand,
 } from '../public/js/party.js?v=f187adbc';
-import { partyFeature } from '../public/js/features/party-feature.js?v=30872278';
-import { FEATURES } from '../public/js/features/index.js?v=3c4ffaf3';
+import { partyFeature } from '../public/js/features/party-feature.js?v=0044d276';
+import { FEATURES } from '../public/js/features/index.js?v=70ce6c03';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

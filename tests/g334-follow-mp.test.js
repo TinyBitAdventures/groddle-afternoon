@@ -29,8 +29,8 @@ import {
   refusedText,
   teleportCounters,
   teleportKindOf,
-} from '../public/js/follow-mp.js?v=b31a0856';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=cb1f302a';
+} from '../public/js/follow-mp.js?v=c5c15879';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=f1297f4b';
 import { COMPANION_FOLLOW_TRAIL_DISTANCE } from '../public/js/local-companions.js?v=188f756c';
 import { loadContentCatalogsFromDir, getQuestCatalog, getAchievementCatalog } from '../public/js/content-catalogs.js?v=102d746f';
 import { createQuestState } from '../public/js/quests.js?v=7defd68e';

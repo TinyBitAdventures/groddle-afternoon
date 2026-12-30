@@ -14,9 +14,9 @@ import { describe, it } from 'node:test';
 
 import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=c82a73fb';
 import * as R from '../public/js/home-rooms.js?v=6bb87bd6';
-import * as K from '../public/js/home-keys.js?v=2961566e';
-import * as N from '../public/js/neighbours-mp.js?v=7c10c3fa';
-import * as Y from '../public/js/yard-verbs-mp.js?v=77a99611';
+import * as K from '../public/js/home-keys.js?v=6f3127b0';
+import * as N from '../public/js/neighbours-mp.js?v=2a4b6b18';
+import * as Y from '../public/js/yard-verbs-mp.js?v=d60f733c';
 import * as L from '../public/js/home-live.js?v=eb683f11';
 import * as S from '../public/js/home-storage.js?v=f43eb34f';
 import * as H from '../public/js/homes.js?v=517cec7b';

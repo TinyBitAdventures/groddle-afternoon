@@ -92,7 +92,7 @@ import { energyMax, forceMetabolic, loseEnergy, topUpMetabolic } from '../metabo
 import { COPY_TAG_RULES } from '../copy-tags.js?v=feb6da36';
 import { openNoteView } from '../note-view.js?v=8406cba4';
 import { HOME_STREET_TSID } from '../homes.js?v=517cec7b';
-import { readVisitScene } from '../neighbours-mp.js?v=7c10c3fa';
+import { readVisitScene } from '../neighbours-mp.js?v=2a4b6b18';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 export const TELEPORT_FEATURE_ID = 'teleportation';

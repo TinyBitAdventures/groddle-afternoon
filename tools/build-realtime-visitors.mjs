@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { streetsData } from './build-realtime-streets.mjs';
-import { isInHell } from '../public/js/hell.js?v=2d77fc85';
+import { isInHell } from '../public/js/hell.js?v=500c9a3c';
 import { isSavannaHub } from '../public/js/juju-bandits.js?v=c350ebba';
 import { streetCanHostRube } from '../public/js/rube.js?v=a09bd964';
 

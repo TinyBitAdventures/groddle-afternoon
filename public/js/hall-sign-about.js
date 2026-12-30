@@ -10,7 +10,7 @@
  * features/hall-sign-about-feature.js.
  */
 
-import { GROUP_TEXT } from './groups.js?v=113bdaaf';
+import { GROUP_TEXT } from './groups.js?v=4c9d112b';
 
 /** The most of the description the sign shows; About this group has all of it (up to 300). */
 export const SIGN_CUT = 140;

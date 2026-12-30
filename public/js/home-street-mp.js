@@ -22,7 +22,7 @@
 import { asWritten } from './html-text.js?v=4835aba1';
 import { packPickupRow } from './pickup-room.js?v=a34d82e0';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=7c10c3fa';
+import { possessive } from './neighbours-mp.js?v=2a4b6b18';
 import { COPY_TAG_RULES, cleanCopyTagOf } from './copy-tags.js?v=feb6da36';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 

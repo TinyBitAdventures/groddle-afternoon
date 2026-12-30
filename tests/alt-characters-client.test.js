@@ -18,12 +18,12 @@ import { CHARACTER_CHANGED, CHARACTER_CHANGED_EVENT, CHARACTER_HEADER, character
 import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=d861154d';
 import { createSaveSync } from '../public/js/save-store.js?v=26cb01ad';
 import { CLOSE_OTHER_CHARACTER, createRealtimeClient } from '../public/js/realtime-client.js?v=44d9ebaa';
-import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=ea07d1e0';
+import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=4abb70c1';
 import { CHARACTER_COPY, FRESH_HASH, SAVE_ALERT_COPY, characterChoices, continuesAs, createRefusalText, saveAlertFor } from '../public/js/online-boot.js?v=b37d1a34';
 import { SWITCHER_COPY, STYLE as SWITCHER_STYLE, cardUrl, popoverPlace, switcherChoices } from '../public/js/character-switcher.js?v=37be80a9';
 import { LOCAL_STATES } from '../public/js/shared-quoins.js?v=8c82ddbf';
 import { offlineLine, sharedOffline } from '../public/js/online-request.js?v=5fa7a635';
-import { menuRowFor } from '../public/js/ui/topbar.js?v=2390f54d';
+import { menuRowFor } from '../public/js/ui/topbar.js?v=28f44cfa';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

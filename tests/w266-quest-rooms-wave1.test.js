@@ -6,9 +6,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as cu from '../public/js/quest-rooms/color-unblocking.js?v=52e8a113';
+import * as cu from '../public/js/quest-rooms/color-unblocking.js?v=e3267433';
 import * as og from '../public/js/quest-rooms/operation-grow.js?v=86f7b43c';
-import * as esq from '../public/js/quest-rooms/esquibeth.js?v=c5b17c93';
+import * as esq from '../public/js/quest-rooms/esquibeth.js?v=2e9c5bbf';
 import * as ww from '../public/js/winter-walk-streets.js?v=c04353fc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

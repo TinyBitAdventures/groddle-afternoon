@@ -20,19 +20,19 @@ import {
   REAL_ESTATE_DEED_2,
   abodeDeedOfferFor,
 } from '../public/js/abode-deed-quests.js?v=0d391900';
-import { declineOffer } from '../public/js/quest-offers.js?v=feac7fb7';
+import { declineOffer } from '../public/js/quest-offers.js?v=f0bcdaa5';
 import { FERTILIZE_TEXT, createGarden, fertilizePlot } from '../public/js/garden.js?v=12f16acc';
 import { PLOT_CARD_TEXT } from '../public/js/garden-plot-card.js?v=65a9fb0c';
-import { getVerbsFor } from '../public/content.js?v=d45f4292';
+import { getVerbsFor } from '../public/content.js?v=f9555841';
 import { babyFoodOptions, compareFeedFood } from '../public/js/animal-husbandry.js?v=ef359583';
 import { listAnimalFeedOptions } from '../public/js/animals.js?v=28ca9ed5';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a23797f8';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=102d746f';
 import { setMakingItemMeta, ensureMakingItems } from '../public/js/making.js?v=221328fd';
 import { setCraftybotSpecs, craftybotSpec } from '../public/js/craftybot.js?v=b6c0ba8b';
 import { fullPlaceName, isHallClubStreet, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=8bc07f57';
-import { normalizeHomeDecorState, stackSurfaceAt } from '../public/js/home-decor.js?v=f1b358f0';
-import { hallStackHostAt } from '../public/js/features/group-hall-social-feature.js?v=62f4eb1e';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=f6997588';
+import { normalizeHomeDecorState, stackSurfaceAt } from '../public/js/home-decor.js?v=9b3eadb7';
+import { hallStackHostAt } from '../public/js/features/group-hall-social-feature.js?v=7c516882';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=4839a7ea';
 
 const ROOT = join(import.meta.dirname, '..');
 

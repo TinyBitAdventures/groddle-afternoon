@@ -30,13 +30,13 @@ import { ensureGardenItems } from '../public/js/garden.js?v=12f16acc';
 import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=a224f761';
 import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=6ff4a5e4';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
-import { ensureHellItems } from '../public/js/hell.js?v=2d77fc85';
+import { ensureHellItems } from '../public/js/hell.js?v=500c9a3c';
 import { ensureFoxItems } from '../public/js/foxes.js?v=cf8fb354';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
-import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=80387218';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=a2e25e23';
+import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=4d12e5a3';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=9d65591f';
 
 /**
  * Strings the AST scan finds that no player reads, each with why. Keep this

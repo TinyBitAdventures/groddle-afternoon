@@ -13,10 +13,10 @@ import { CEILING_FRAME_Y, REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFla
 import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=435573f9';
 import { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } from '../public/js/lot-houses.js?v=7c8e1d0e';
 import { houseLines } from '../public/js/home-house.js?v=389e2c38';
-import { runArc } from '../public/js/builder/reach-graph.js?v=96f5c776';
+import { runArc } from '../public/js/builder/reach-graph.js?v=f932e235';
 import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=a8bbd053';
 import { UNREACHED_JUMP } from '../tools/ecology/build-unreached-floors.mjs';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=91b61c3d';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=95782d61';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const tower = (style, top, floors) => ({ built: true, style, floors, facingRight: true, config: { floor_top: top } });

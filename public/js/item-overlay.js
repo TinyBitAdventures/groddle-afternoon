@@ -34,7 +34,7 @@ import { OVERLAY_FADE, overlayAlpha, overlayLifeMs, trackOverlay } from './overl
 import { cutPackedFrames, packedFrameAt } from './packed-sheets.js?v=c7deafaa';
 import { upgradeSource } from './sprite-hires.js?v=f55ef3b3';
 import { loadOwnTexture, loadTexture, releaseTexture, whenLoaded } from './textures.js?v=fd83a729';
-import { anchorBottomCentre } from './sprite-feet.js?v=44e03be4';
+import { anchorBottomCentre } from './sprite-feet.js?v=1f6b0bc4';
 
 /** Decoded sheets kept after their overlay ends. */
 export const KEEP_SHEETS = 2;

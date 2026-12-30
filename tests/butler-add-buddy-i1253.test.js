@@ -6,10 +6,10 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=d69bbdb0';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=cfaf2ab8';
-import { locationLinkLabel } from '../public/js/ui/topbar.js?v=1abe24d0';
-import { LOCATION_NAME_EVENT } from '../public/js/location-name.js';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=aea9b280';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=0b5098d4';
+import { locationLinkLabel } from '../public/js/ui/topbar.js?v=28f44cfa';
+import { LOCATION_NAME_EVENT } from '../public/js/location-name.js?v=6c24fd9d';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { page } from './social-fake-dom.js';
 

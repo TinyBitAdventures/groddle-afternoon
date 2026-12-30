@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { putSlash } from '../public/js/ui/chat-input.js?v=9395be7e';
+import { putSlash } from '../public/js/ui/chat-input.js?v=d86b0780';
 
 const root = join(import.meta.dirname, '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');

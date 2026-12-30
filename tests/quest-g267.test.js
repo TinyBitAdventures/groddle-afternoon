@@ -21,8 +21,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a23797f8';
-import { applyQuestProgress, createQuestState } from '../public/js/quests.js?v=47870d6b';
+import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=102d746f';
+import { applyQuestProgress, createQuestState } from '../public/js/quests.js?v=7defd68e';
 import {
   BOOT_STARTER_LEFTOVERS,
   acceptOffer,
@@ -30,9 +30,9 @@ import {
   ensureQuestOfferState,
   routeQuestEvent,
   routesCounter,
-} from '../public/js/quest-offers.js?v=feac7fb7';
-import { racesFeature } from '../public/js/features/races-feature.js?v=8d1800f2';
-import { raceSceneTsid } from '../public/js/races.js?v=7273be67';
+} from '../public/js/quest-offers.js?v=f0bcdaa5';
+import { racesFeature } from '../public/js/features/races-feature.js?v=d178c68c';
+import { raceSceneTsid } from '../public/js/races.js?v=0e90e773';
 import { HOG_HAUL_STREET_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { CROWNS_STREET } from '../public/js/game-of-crowns.js?v=44ed32e6';
 

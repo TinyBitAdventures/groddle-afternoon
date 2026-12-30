@@ -125,10 +125,10 @@ import {
   trophySmash,
   vvSniffButton,
   JUJU_POWDER,
-} from '../item-verbs-more.js?v=7d65b653';
+} from '../item-verbs-more.js?v=a6635aa4';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=44e03be4';
+import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=80a7d6ca';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { arrivalInTarget } from '../../public/js/location-navigation.js?v=68e6d462';
 import { LAB_HOMES, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=ff4e6adb';
 import { QUARTER_ENDS_OPEN } from '../../public/js/quarter.js?v=212c234b';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=989ffe24';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=80a7d6ca';
 import { cottageLayout } from './cottages.mjs';
 import { INTERIORS, homeInterior } from './interior.mjs';
 import { arriveSpot, boundsOf, modelHomeIndexEntry, modelHomeStreet, wayArm } from './street.mjs';

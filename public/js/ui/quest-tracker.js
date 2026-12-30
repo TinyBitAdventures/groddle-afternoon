@@ -19,8 +19,8 @@
 
 import { escapeText } from './verb-menu.js?v=b15bc77b';
 import { questTextPlain, questTextSegments } from '../quest-text.js?v=3e50b508';
-import { createQuestPinMenu } from './quest-pin-menu.js?v=05a46b1a';
-import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=e619c73c';
+import { createQuestPinMenu } from './quest-pin-menu.js?v=b49396b8';
+import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=e863aa8c';
 import { createQuestPinButton } from './quest-pin-button.js?v=d7554c74';
 
 /**

@@ -8,7 +8,7 @@
  * Pure (no DOM): features/snaps-feature.js draws it.
  */
 
-import { isSnapUrl } from './snaps.js';
+import { isSnapUrl } from './snaps.js?v=5a95a853';
 
 export const BUDDY_SNAPS_TEXT = Object.freeze({
   title: 'Snaps',

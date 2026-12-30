@@ -18,9 +18,9 @@ import vm from 'node:vm';
 
 import { resolveGameMode } from '../public/js/game-mode.js?v=3c344dd8';
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=44d9ebaa';
-import { createMinnAccount } from '../public/js/minn-account.js?v=90e67123';
-import { normalizeListing, normalizeReceipt } from '../public/js/auctions.js?v=d47622da';
-import { letterRow } from '../public/js/player-mail.js?v=8b152ad6';
+import { createMinnAccount } from '../public/js/minn-account.js?v=a64983d0';
+import { normalizeListing, normalizeReceipt } from '../public/js/auctions.js?v=628fbb5d';
+import { letterRow } from '../public/js/player-mail.js?v=98f9fcf9';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

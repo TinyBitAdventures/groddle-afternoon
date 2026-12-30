@@ -32,9 +32,9 @@ import {
   sampleTrack,
   socketUrl,
 } from '../public/js/realtime-client.js?v=44d9ebaa';
-import { createMinnAccount } from '../public/js/minn-account.js?v=90e67123';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=ea07d1e0';
-import { FEATURES } from '../public/js/features/index.js?v=3c4ffaf3';
+import { createMinnAccount } from '../public/js/minn-account.js?v=a64983d0';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=4abb70c1';
+import { FEATURES } from '../public/js/features/index.js?v=70ce6c03';
 import { mergeTowerRestores, setTowerProjects, towerProjectOn, towerProjectsOn } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
 import { mergeUpkeep, setUpkeepRunning, upkeepRunning } from '../public/js/upkeep.js?v=0bee8d4e';
 

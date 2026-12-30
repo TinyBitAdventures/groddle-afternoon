@@ -21,8 +21,8 @@ import { TOWER_FLOOR_BOUNDS, TOWER_LIFT, TOWER_LIFT_PLATE, towerFloorEcology, to
 import { QUARTERS } from '../quarter.js?v=212c234b';
 import { SOUND_FILES } from '../sound-keys.js?v=71dadd69';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { aptPieceUrl } from '../apartment-style.js?v=242b26f4';
-import { markHomeLight } from '../home-night.js?v=3d70d161';
+import { aptPieceUrl } from '../apartment-style.js?v=01485fb3';
+import { markHomeLight } from '../home-night.js?v=057fcede';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 
 export const TOWER_FLOORS_FEATURE_ID = 'tower-floors';

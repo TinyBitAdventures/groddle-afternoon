@@ -59,7 +59,7 @@
  *   only, and offers only Maths (Game of Crowns has its ticket; the colour
  *   game is not in the remake).
  */
-import { withJoinedCount } from './challenge-count.js?v=63d6cd37';
+import { withJoinedCount } from './challenge-count.js?v=2e4746e3';
 
 export const MAYHEM_ID = 'math_mayhem';
 export const MAYHEM_TITLE = 'Math Mayhem';

@@ -135,7 +135,7 @@
  */
 
 import { animalStretch, itemWalls } from '../item-walls.js?v=d20f70c1';
-import { fedFromStarving } from '../bacon-saver.js?v=dd22e9a5';
+import { fedFromStarving } from '../bacon-saver.js?v=523362c7';
 import { dressVerbCostume } from '../pot-luck.js?v=e704c060';
 import { OBJECT_NAME_MAX, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -178,7 +178,7 @@ import {
   treeSkill,
   usedToday,
   waitingIds,
-} from '../street-objects.js?v=d018455d';
+} from '../street-objects.js?v=3c1514c0';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=ae48ce34';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
@@ -216,7 +216,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=c2be1472';
+} from '../street-creatures.js?v=089bc2b4';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;

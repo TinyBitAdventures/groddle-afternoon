@@ -69,7 +69,7 @@ import {
   performAnimalKinship,
   highestAnimalKinshipRank,
 } from './js/animal-kinship.js?v=0206aea3';
-import { fedFromStarving } from './js/bacon-saver.js?v=dd22e9a5';
+import { fedFromStarving } from './js/bacon-saver.js?v=523362c7';
 import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=a224f761';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {

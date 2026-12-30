@@ -37,7 +37,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HIDDEN_FLOOR, HIDDEN_FLOOR_HINTS } from '../../public/js/map-places.js';
+import { HIDDEN_FLOOR, HIDDEN_FLOOR_HINTS } from '../../public/js/map-places.js?v=0c0a15a6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');

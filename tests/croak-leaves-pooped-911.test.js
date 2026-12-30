@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import {
   GRAPES_REQUIRED, HELL_ONE_GRAPES, createHellState, croak, checkPooped, drinkWineOfTheDead, energyConsumedTodayFor,
   hellPhysics, isPooped, resurrect, squishGrape, wineDrinkConditions,
-} from '../public/js/hell.js?v=2d77fc85';
+} from '../public/js/hell.js?v=500c9a3c';
 
 const now = Date.UTC(2026, 11, 2, 15, 0, 0);
 const pc = { energy: 0, energyMax: 100, maxEnergy: 100, mood: 0 };

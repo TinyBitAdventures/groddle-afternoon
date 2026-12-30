@@ -6,7 +6,7 @@
  * nothing shows.
  */
 
-import { markHomeLight } from './home-night.js?v=3d70d161';
+import { markHomeLight } from './home-night.js?v=057fcede';
 
 const MOON = Object.freeze({ kind: 'window', frame: 'art', color: 0xd9deff, flicker: false, turns: false, drop: 0 });
 

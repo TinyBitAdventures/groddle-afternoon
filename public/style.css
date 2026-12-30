@@ -18883,7 +18883,7 @@ body.is-booting .touch-controls { display: none; }
 [data-ui="modern"] .more-list #menu-mail-btn { --menu-icon: url("assets/ui/menu/mail.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #menu-imagination-btn { --menu-icon: url("assets/ui/menu/imagination.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #menu-sound-btn { --menu-icon: url("assets/ui/menu/sound.svg?v=41afad3f"); }
-[data-ui="modern"] .more-list #menu-back-btn { --menu-icon: url("assets/ui/menu/back.svg"); }
+[data-ui="modern"] .more-list #menu-back-btn { --menu-icon: url("assets/ui/menu/back.svg?v=92bbc065"); }
 [data-ui="modern"] .more-list #menu-camera-btn { --menu-icon: url("assets/ui/menu/camera.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #player-card-btn { --menu-icon: url("assets/ui/menu/account.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #achieve-btn { --menu-icon: url("assets/ui/menu/badges.svg?v=41afad3f"); }

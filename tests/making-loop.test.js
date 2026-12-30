@@ -56,7 +56,7 @@ import {
   activitySegmentsToHtml,
   formatSignedDelta,
 } from '../public/js/verb-rewards.js?v=10618d62';
-import { runVerb } from '../public/content.js?v=d45f4292';
+import { runVerb } from '../public/content.js?v=f9555841';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const recipesPath = join(__dirname, '../public/assets/content/recipes.json');

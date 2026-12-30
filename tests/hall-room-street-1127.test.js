@@ -2,7 +2,7 @@
 // answers realtimeStreet; the server's cabinet check (group_hall_social.go:609) needs cl.Street() == HALLCLUB_<job>.
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { groupHallSocialFeature as F } from '../public/js/features/group-hall-social-feature.js?v=62f4eb1e';
+import { groupHallSocialFeature as F } from '../public/js/features/group-hall-social-feature.js?v=7c516882';
 import { sharedStreet } from '../public/js/shared-street.js?v=db8ffbbe';
 
 it('#1127: standing in a hall room, the realtime server is told HALLCLUB_<job>', () => {

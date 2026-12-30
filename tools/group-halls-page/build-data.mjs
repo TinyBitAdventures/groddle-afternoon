@@ -28,8 +28,8 @@ import { SLOTS, IMG_DIR, SOURCES_FILE, WIDTHS, ART_DIR, artCopy } from './pictur
 import { HALL_STREETS, LOT_STAGES, LOT_BUILDINGS, LOT_TEXT, lotStageUrls } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_UPGRADES, FOREST_HALL_BUILDINGS, MEADOW_HALL_BUILDINGS, hallArt } from '../../public/js/group-hall-upgrades.js?v=39c307d6';
 import { SOLO_DIVISOR, soloNeed, WORK_UNIT_MS } from '../../public/js/street-jobs.js?v=a45bfb57';
-import { GROUPS_MAX } from '../../public/js/groups.js?v=113bdaaf';
-import { OPEN_HOUSE_MS, ANNOUNCE_EVERY_MS, SHOP_BOXES } from '../../public/js/group-hall-social.js?v=f20572a7';
+import { GROUPS_MAX } from '../../public/js/groups.js?v=4c9d112b';
+import { OPEN_HOUSE_MS, ANNOUNCE_EVERY_MS, SHOP_BOXES } from '../../public/js/group-hall-social.js?v=4175649f';
 import { CREST_SHAPES, CREST_SYMBOLS } from '../../public/js/hall-extras.js?v=070fd42f';
 import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS } from '../../public/js/group-hall-shrine.js?v=67b64d35';
 

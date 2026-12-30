@@ -28,13 +28,13 @@ import {
   buddyWhere,
   freshReverse,
   normalizeList,
-} from '../public/js/buddies.js?v=3f9c3eec';
-import { createMinnAccount } from '../public/js/minn-account.js?v=90e67123';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=cfaf2ab8';
+} from '../public/js/buddies.js?v=4d5fb205';
+import { createMinnAccount } from '../public/js/minn-account.js?v=a64983d0';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=0b5098d4';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl, createFaceMemory } from '../public/js/buddy-list.js?v=b418f3f2';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=d2ec8002';
-import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=816f5cf6';
-import { FEATURES } from '../public/js/features/index.js?v=3c4ffaf3';
+import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=d4097201';
+import { FEATURES } from '../public/js/features/index.js?v=70ce6c03';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

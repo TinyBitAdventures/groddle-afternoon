@@ -15,8 +15,8 @@ import {
   BOTTLETREE_HOME_POL, QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, apartmentQuarterAt, blockLots, blockOf, homeKind, isOutdoorHomes, isQuarterTsid, judgeClaim, lotArrival, lotName, normalizeHeld, quarterById, sellBack, soonSignAt,
 } from '../public/js/quarter.js?v=212c234b';
 import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=1f5b2a60';
-import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=452b3ae9';
-import { homeShape } from '../public/js/home-move.js?v=09bacaa2';
+import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=3f631034';
+import { homeShape } from '../public/js/home-move.js?v=6c58da1c';
 import { arrivalInside, arrivalLine } from '../public/js/arrival-line.js?v=b1e45f2c';
 import { indoorReason } from '../public/js/indoors.js?v=a44a7888';
 import { buildingShotState } from '../public/js/home-shot.js?v=d093837b';

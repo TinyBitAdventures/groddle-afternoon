@@ -26,7 +26,7 @@ import {
 import { darkroomChange } from '../public/js/snap-darkroom.js?v=ab86f36b';
 import { snapFrameChoices } from '../public/js/snap-frame.js?v=6b274150';
 import { fillSnapCard, snapCardElement } from '../public/js/snap-links.js?v=c4348ddc';
-import { chatSnapMeta } from '../public/js/ui/chat-snap-viewer.js?v=e8ccb48a';
+import { chatSnapMeta } from '../public/js/ui/chat-snap-viewer.js?v=9fd7df49';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=hide1496';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

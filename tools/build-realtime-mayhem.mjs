@@ -35,7 +35,7 @@ import {
   MAYHEM_TEAMS,
   MAYHEM_TITLE,
   MAYHEM_WIN_REWARD,
-} from '../public/js/math-mayhem.js?v=9c703611';
+} from '../public/js/math-mayhem.js?v=c2e47788';
 
 const outPath = serverPath('data', 'mayhem.json');
 

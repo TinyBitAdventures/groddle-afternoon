@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState, syncToolCopies, toolCopies } from '../public/js/tools.js?v=efaa113d';
 import { layoutHeld, unitPlaces } from '../public/js/pack-slots.js?v=72edcf38';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=e19ffc86';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=d4177930';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=4090fada';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=8928da4a';
 
 function makeClient() {
   const listeners = new Map();

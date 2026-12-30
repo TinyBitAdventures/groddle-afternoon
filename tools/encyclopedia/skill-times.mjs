@@ -20,7 +20,7 @@
  * same (a Pick and a Fancy Pick) share one table.
  */
 import { SKILL_PACKAGES, skillPackageDetails } from '../../public/js/skill-packages.js?v=bfb87281';
-import { GSJS_SKILL_PACKAGES } from '../../public/js/skill-bubbles.js?v=4ca2f8e4';
+import { GSJS_SKILL_PACKAGES } from '../../public/js/skill-bubbles.js?v=a4f6dfd8';
 import { IMAGINATION_UPGRADES } from '../../public/js/imagination.js?v=ae8fe7ed';
 import { pace, paceFor, pacedSystemOf } from '../../public/js/pace.js?v=c07dfbd8';
 import { cardName } from './imagination.mjs';

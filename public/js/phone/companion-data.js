@@ -21,9 +21,9 @@
  */
 
 import { REPORT_PICTURE, base64Size, pictureSize } from '../reports.js?v=7f56d36b';
-import { listMailboxMessages, mailSender, normalizeMailboxState } from '../mailbox.js?v=4d3ac590';
-import { addedYouOnly, normalizeList } from '../buddies.js?v=3f9c3eec';
-import { letterRow, letterWaits, normalizePlayerMailSlice } from '../player-mail.js?v=8b152ad6';
+import { listMailboxMessages, mailSender, normalizeMailboxState } from '../mailbox.js?v=5629e4f6';
+import { addedYouOnly, normalizeList } from '../buddies.js?v=4d5fb205';
+import { letterRow, letterWaits, normalizePlayerMailSlice } from '../player-mail.js?v=98f9fcf9';
 
 /** The player mail feature's save slice (js/features/player-mail-feature.js PLAYER_MAIL_FEATURE_ID). */
 const PLAYER_MAIL_SLICE = 'player-mail';

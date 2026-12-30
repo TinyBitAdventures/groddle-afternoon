@@ -20,14 +20,14 @@ import { itemName } from '../item-names.js?v=02574403';
 import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
-} from '../key-ring.js?v=3fb869db';
-import { placeDoorControl } from '../neighbours-mp.js?v=7c10c3fa';
-import { byHome, holdsHome, homeKind, homeName, keyPlace, namedHome, receivedName, yourHome } from '../home-keys.js?v=2961566e';
+} from '../key-ring.js?v=e30c444a';
+import { placeDoorControl } from '../neighbours-mp.js?v=2a4b6b18';
+import { byHome, holdsHome, homeKind, homeName, keyPlace, namedHome, receivedName, yourHome } from '../home-keys.js?v=6f3127b0';
 import { HOME_NAMES_TEXT } from '../home-names.js?v=71835cad';
 import { PENCIL_SVG } from './home-names-feature.js?v=f3d83a79';
 import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=c1b914e3';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { ticketPlayers, ticketPlayersLabel, ticketPlayersLine } from '../races.js?v=7273be67';
+import { ticketPlayers, ticketPlayersLabel, ticketPlayersLine } from '../races.js?v=0e90e773';
 
 /** How often the button and an open window look at the pack again. */
 const LOOK_MS = 400;

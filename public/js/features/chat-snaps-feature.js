@@ -12,7 +12,7 @@
  */
 
 import { SNAP_OPEN_EVENT, fillSnapCards, snapCardLoader } from '../snap-links.js?v=c4348ddc';
-import { chatSnapGallery, chatSnapViewer, openChatSnapViewer } from '../ui/chat-snap-viewer.js?v=e8ccb48a';
+import { chatSnapGallery, chatSnapViewer, openChatSnapViewer } from '../ui/chat-snap-viewer.js?v=9fd7df49';
 
 export const CHAT_SNAPS_FEATURE_ID = 'chat-snaps';
 

@@ -10,14 +10,14 @@ import { asWritten } from '../html-text.js?v=4835aba1';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=90e67123';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=44e03be4';
+import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 import { FURNITURE_PLATS } from '../furniture-plats-data.js?v=c15fdb7d';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=989ffe24';
-import { EVENT_LINK_EVENT } from '../chat-links.js?v=597e5e13';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=80a7d6ca';
+import { EVENT_LINK_EVENT } from '../chat-links.js?v=bf16f19e';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,
