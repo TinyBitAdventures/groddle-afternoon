@@ -2995,8 +2995,8 @@
     "ours: * #1100 Climb out (ours; Austin 2026-12-08). In the footage a station's": "mental-block-climb-out",
     "ours: * Ours (#1100, Austin 2026-12-08, \"Add Climb out\"): the": "mental-block-climb-out",
     "ours: * Ours: the tube's stops under the Limit count (#1577),": "ours-measured-rooms",
-    "ours: // #1577 (ours): the tube's stops, a row under the count, the": "ours-measured-rooms",
-    "ours: // (where the next block lands) is ours, so the target reads on a light-blue block": "ours-measured-rooms"
+    "ours: * down to there, ours: a cone of the same light, so the place shows": "mental-block-landing-ring",
+    "ours: // #1577 (ours): the tube's stops, a row under the count, the": "ours-measured-rooms"
   },
   "public/js/quest-rooms/operation-grow.js": {
     "ours: * Ours, for want of a source (the script that ran the": "ours-measured-rooms"
