@@ -404,7 +404,7 @@ import { TOWER_BOOK_TEXT, moveTowerBook, setTowerBook, towerBookClampX } from '.
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=435573f9';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, onInteriorRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=2e1df594';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=222ff616';
-import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=91b61c3d';
+import { WALL_PAINT_TEXT, pieceUrl, roomPieces, surfaceAt, swatchPiece, wallPaintCenter, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=91b61c3d';
 import { createGreenhouseViews } from '../greenhouse-wall-view.js?v=ca6224e6';
 import { renderHomeLocation } from '../home-shot-render.js?v=db8c88ba';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=b8a7352d';
@@ -1359,6 +1359,13 @@ let stampHover = null; // { kind, segment?, center?, podId? } under the cursor
 // I571 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 8, ours): in a Bog apartment, whether a swatch
 // papers the whole apartment ('all') or only the pod it is stamped in ('room', Decorate's "This room").
 let bogPaintScope = 'all';
+// I1282: the Walls tab's Paint choice ('room', 'section', or '' for the middle and edge rule); a Bog
+// apartment's own is bogPaintScope, whose 'section' is one section of the pod clicked.
+let wallPaint = '';
+/** The Bog scope a kind is papered with: 'section' is a wall's alone, elsewhere it is This room. */
+const bogScopeOf = (kind) => (bogPaintScope === 'section' ? (kind === 'wall' ? 'section' : 'room') : bogPaintScope);
+const bogOnePod = (kind) => bogScopeOf(kind) !== 'all';
+const wallPaintNow = () => (inBogApartment() ? (bogPaintScope === 'section' ? 'section' : '') : wallPaint);
 let scene = null; // live scene context while a home room is shown
 let houseVisits = 0; // butler_hint_counters visited_my_house
 let lastHomeRoom = null; // 'house' | 'tower' | 'street' while at home, null away
@@ -6973,10 +6980,13 @@ function stampTargetAt(p) {
   const room = scene?.background?.room;
   if (!stamping || !room) return null;
   // I571: a Bog apartment's targets are each pod's own (bog-apartment.js bogPodRoomPlacement).
-  if (Array.isArray(room.pods) && room.pods.length) return bogStampTargetAt(room.pods, stamping.kind, p);
+  if (Array.isArray(room.pods) && room.pods.length) {
+    const hit = bogStampTargetAt(room.pods, stamping.kind, p);
+    return hit?.kind === 'wall' ? { ...hit, center: wallPaintCenter(wallPaintNow(), hit.center) } : hit;
+  }
   if (stamping.kind === 'wall') {
     const hit = wallTargetAt(room, p.x, p.y);
-    return hit ? { kind: 'wall', segment: hit.segment, center: hit.center } : null;
+    return hit ? { kind: 'wall', segment: hit.segment, center: wallPaintCenter(wallPaintNow(), hit.center) } : null;
   }
   return surfaceAt(room, p.x, p.y) === stamping.kind ? { kind: stamping.kind } : null;
 }
@@ -7020,7 +7030,7 @@ function drawStampMarks(engine) {
   const room = scene.background.room;
   if (!stamping || !stampHover || !room) return;
   const rects = Array.isArray(room.pods) && room.pods.length
-    ? bogStampRects(room.pods, stampHover, bogPaintScope)
+    ? bogStampRects(room.pods, stampHover, bogOnePod(stampHover.kind) ? 'room' : 'all')
     : stampHover.kind === 'wall'
       ? (stampHover.center ? room.walls.filter((t) => t.segment === stampHover.segment) : room.walls)
       : [room[stampHover.kind]];
@@ -7047,7 +7057,7 @@ function stampAt(engine, p) {
 function sameStampTarget(a, b) {
   if (!a || !b || a.kind !== b.kind) return false;
   // I571: in "This room", another pod is another target.
-  if (bogPaintScope === 'room' && (a.podId || b.podId) && a.podId !== b.podId) return false;
+  if (bogOnePod(a.kind) && (a.podId || b.podId) && a.podId !== b.podId) return false;
   if (a.kind !== 'wall') return true;
   if (Boolean(a.center) !== Boolean(b.center)) return false;
   return !a.center || a.segment === b.segment;
@@ -8168,10 +8178,22 @@ function setTrayYard(engine, next) {
   if (mode === 'decorate') renderBar(engine);
 }
 
+/** I1282: what a click on a wall does, for the choice made. */
+const wallHow = () => {
+  const bog = inBogApartment() ? { room: 'bogRoom', all: 'bogAll' }[bogPaintScope] : '';
+  return WALL_PAINT_TEXT.how[bog || wallPaintNow()];
+};
+
 /** What the swatch strip says while a swatch is picked: a phone taps twice (tapStamp), a mouse clicks once. */
-function stampNote(name) {
+function stampNote(name, kind) {
   let touch = false;
   try { touch = Boolean(globalThis.matchMedia?.('(hover: none)').matches); } catch { /* no media queries */ }
+  // I1282: on a wall, the line says what the Paint choice does; the middle and edge rule has no other sign.
+  if (kind === 'wall') {
+    return touch
+      ? `Tap a wall to see it there, tap again to apply: ${wallHow()}. Esc cancels.`
+      : `Click a wall: ${wallHow()}. The swatch stays picked. Esc cancels.`;
+  }
   return touch
     ? `Tap the room to see ${name} there, then tap the same spot again to apply it. It stays picked until you choose another. Esc cancels.`
     : `Click the room to apply ${name}. It stays picked until you choose another. Esc cancels.`;
@@ -8210,8 +8232,8 @@ function swatchTray(engine, kind) {
     });
   }
   const bog = inBogApartment();
-  const bogHow = bog && bogPaintScope === 'room'
-    ? (kind === 'wall' ? 'Pick a swatch, then click a wall in one pod: only that room changes.' : `Pick a swatch, then click the ${kind} in one pod: only that room changes.`)
+  const bogHow = bog && bogPaintScope !== 'all' && kind !== 'wall'
+    ? `Pick a swatch, then click the ${kind} in one pod: only that room changes.`
     : how;
   return {
     stripLabel: `${kind[0].toUpperCase()}${kind.slice(1)} swatches`,
@@ -8229,22 +8251,40 @@ function swatchTray(engine, kind) {
       trayActionsLabel: BOG_APARTMENT_TEXT.paintScope,
       trayActions: [
         { label: BOG_APARTMENT_TEXT.paintAll, pressed: bogPaintScope === 'all', attrs: { 'data-bog-paint-scope': 'all' }, onClick: () => setBogPaintScope(engine, 'all') },
-        { label: BOG_APARTMENT_TEXT.paintRoom, pressed: bogPaintScope === 'room', attrs: { 'data-bog-paint-scope': 'room' }, onClick: () => setBogPaintScope(engine, 'room') },
+        { label: BOG_APARTMENT_TEXT.paintRoom, pressed: bogScopeOf(kind) === 'room', attrs: { 'data-bog-paint-scope': 'room' }, onClick: () => setBogPaintScope(engine, 'room') },
+        // I1282: a wall has sections, a floor and a ceiling have none.
+        ...(kind === 'wall' ? [{ label: WALL_PAINT_TEXT.section, pressed: bogPaintScope === 'section', attrs: { 'data-bog-paint-scope': 'section' }, onClick: () => setBogPaintScope(engine, 'section') }] : []),
       ],
+    } : kind === 'wall' ? {
+      // I1282: every other home's pair. A press on the one that is on goes back to the middle and edge rule.
+      trayActionsLabel: WALL_PAINT_TEXT.label,
+      trayActions: ['room', 'section'].map((id) => ({ label: WALL_PAINT_TEXT[id], pressed: wallPaint === id, attrs: { 'data-wall-paint': id }, onClick: () => setWallPaint(engine, wallPaint === id ? '' : id) })),
     } : {}),
-    note: stamping ? stampNote(textureConfig(stamping.kind, stamping.key)?.name) : `Now: ${now}. ${bogHow} Swatches are free to apply.`,
+    note: stamping ? stampNote(textureConfig(stamping.kind, stamping.key)?.name, stamping.kind) : `Now: ${now}. ${bogHow} Swatches are free to apply.`,
   };
 }
 
 /** I571: Decorate's "Whole apartment" / "This room" in a Bog apartment's swatch tabs. */
 function setBogPaintScope(engine, scope) {
-  const next = scope === 'room' ? 'room' : 'all';
+  const next = scope === 'room' || scope === 'section' ? scope : 'all';
   if (bogPaintScope === next) return;
   bogPaintScope = next;
+  engine.setData?.('homeBogPaintScope', next);
+  paintChoiceChanged(engine);
+}
+
+/** I1282: Decorate's "Whole room" / "One section" in every other home's Walls tab, or '' for neither. */
+function setWallPaint(engine, choice) {
+  wallPaint = choice;
+  engine.setData?.('homeWallPaint', choice);
+  paintChoiceChanged(engine);
+}
+
+/** The lit spot was the last choice's: it goes, and the next move or tap lights the new one's. */
+function paintChoiceChanged(engine) {
   stampHover = null;
   drawStampMarks(engine);
   redrawPreview(engine);
-  engine.setData?.('homeBogPaintScope', next);
   renderBar(engine);
 }
 
@@ -9126,7 +9166,7 @@ function applySwatch(engine, kind, key, opts = {}) {
   const bog = inBogApartment();
   const { podId = null, ...rest } = opts;
   const result = bog
-    ? applyBogSwatch(decor, scene?.bogStyle || activeBogStyleNow(), bogPaintScope, kind, key, { ...rest, podId, includeLab: labTier >= 1, labTier })
+    ? applyBogSwatch(decor, scene?.bogStyle || activeBogStyleNow(), bogOnePod(kind) ? 'room' : 'all', kind, key, { ...rest, podId, includeLab: labTier >= 1, labTier })
     : setHomeTexture(decor, kind, key, { ...rest, includeLab: labTier >= 1, labTier });
   if (!result.ok) return result;
   if (kind === 'ceiling') syncHouseRoofHatchTexture(engine);
@@ -12632,7 +12672,7 @@ function redrawPreview(engine) {
     if (inBogApartment()) {
       // I571: the preview's pods are its own copy, so a look shown is never kept.
       if (decor.bogPodStyles) preview.bogPodStyles = JSON.parse(JSON.stringify(decor.bogPodStyles));
-      res = applyBogSwatch(preview, scene?.bogStyle || activeBogStyleNow(), bogPaintScope, stamping.kind, stamping.key, { ...seg, podId: stampHover.podId || null, includeLab: labTier >= 1, labTier });
+      res = applyBogSwatch(preview, scene?.bogStyle || activeBogStyleNow(), bogOnePod(stamping.kind) ? 'room' : 'all', stamping.kind, stamping.key, { ...seg, podId: stampHover.podId || null, includeLab: labTier >= 1, labTier });
     } else {
       res = setHomeTexture(preview, stamping.kind, stamping.key, { ...seg, includeLab: labTier >= 1, labTier });
     }

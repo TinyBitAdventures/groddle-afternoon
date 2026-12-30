@@ -662,3 +662,27 @@ export function surfaceAt(room, x, y) {
   if (inRect(room.ceiling)) return 'ceiling';
   return wallTargetAt(room, x, y) ? 'wall' : null;
 }
+
+/**
+ * I1282 (ours; Glitch had only the middle and edge rule): Decorate's Paint choice in the Walls tab. With
+ * 'section' any spot on a wall papers its own section, with 'room' the whole room; '' (nothing pressed) keeps
+ * wallTargetAt's rule. A Bog apartment has its own two choices and this 'section' as a third.
+ */
+export const WALL_PAINT_TEXT = Object.freeze({
+  label: 'Paint',
+  room: 'Whole room',
+  section: 'One section',
+  // What a click does, for each choice ('' is the middle and edge rule). bogAll, bogRoom: a Bog apartment's own two.
+  how: Object.freeze({
+    '': 'the middle of a section changes just that section, its edges the whole room',
+    room: 'the whole room changes',
+    section: 'only that section changes',
+    bogAll: 'the middle of a section changes just that section, its edges the whole apartment',
+    bogRoom: 'only that room changes',
+  }),
+});
+
+/** A wall stamp's `center` (one section) as the Paint choice has it. PURE. */
+export function wallPaintCenter(choice, center) {
+  return choice === 'section' ? true : choice === 'room' ? false : Boolean(center);
+}

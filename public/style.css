@@ -16736,6 +16736,11 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   [data-ui="modern"] #game-root .hb-panel:has(> .hb-aside) > .hb-tray-actions { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); padding: var(--sp-3) var(--sp-2) 0; border-left: 0; border-top: 1px solid var(--border); }
   [data-ui="modern"] #game-root .hb-panel:has(> .hb-aside) > .hb-tray-actions .hb-tray-actions-row { flex-wrap: wrap; }
   [data-ui="modern"] #game-root .hb-panel:has(> .hb-aside) > .hb-tray-actions .hb-note { flex: 1 1 100%; }
+  /* I1282: Decorate's Paint choice under the swatches, not beside them (they had one tile's room left). */
+  [data-ui="modern"] #game-root .hb-panel:has(> .hb-tray-actions):not(:has(> .hb-aside)) { flex-wrap: wrap; row-gap: var(--sp-2); /* I1282 */ }
+  [data-ui="modern"] #game-root .hb-panel:not(:has(> .hb-aside)) > .hb-tray-actions { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--sp-2) var(--sp-3); min-width: 0; padding: 0; border-left: 0; /* I1282 */ }
+  [data-ui="modern"] #game-root .hb-panel:has(> .hb-tray-actions):not(:has(> .hb-aside)) > .hb-strip { flex: 1 1 0; /* I1282 */ }
+  [data-ui="modern"] #game-root .hb-panel:not(:has(> .hb-aside)) > .hb-tray-actions .hb-tray-actions-row { flex: 1 1 auto; flex-wrap: wrap; min-width: 0; /* I1282 */ }
 }
 /* Report #275: a phone's stick and Jump (js/touch-controls.js) stood under the tray. In Cultivation Mode
    you still walk the street, so they stand above the tray (home-builder.js syncTrayUp); Decoration Mode

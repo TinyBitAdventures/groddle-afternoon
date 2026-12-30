@@ -139,5 +139,39 @@ describe('#813 wallpaper on a phone', { skip: !chromium && 'no Playwright' }, ()
     d = await data();
     assert.equal(d.homeDecorWalls.split(',').filter((k) => `wall:${k}` === C).length, 1, 'a click papers at once');
     assert.equal(d.homeStamping, C, 'and keeps the swatch picked');
+    Object.assign(h, { A, C, c1, w, y });
+  });
+
+  it('I1282: Whole room and One section decide, not the spot; pressing the lit one again gives the spot back', async () => {
+    const { page, A, C, c1, w, y } = h;
+    const press = async (id) => { await page.tap(`[data-wall-paint="${id}"]`); await page.waitForTimeout(200); };
+    const lit = () => page.$$eval('[data-wall-paint][aria-pressed="true"]', (n) => n.map((x) => x.dataset.wallPaint));
+    const papered = (d, k) => d.homeDecorWalls.split(',').filter((x) => `wall:${x}` === k).length;
+    assert.deepEqual(await lit(), [], 'neither is pressed at first');
+    for (const id of ['room', 'section']) {
+      const box = await page.locator(`[data-wall-paint="${id}"]`).boundingBox();
+      assert.ok(box.x >= 0 && box.x + box.width <= 384 && box.height >= 32, `${id} is on the phone's screen`);
+    }
+    await press('room');
+    await pickTile(A);
+    assert.match(await page.textContent('.hb-tray, .homes-bar'), /the whole room changes/);
+    await tapAt(c1, y);
+    let d = await tapAt(c1, y);
+    assert.ok(d.homeDecorWalls.split(',').every((k) => `wall:${k}` === A), 'a section\'s middle papers the whole room');
+    await press('section');
+    assert.deepEqual(await lit(), ['section']);
+    await pickTile(C);
+    d = await tapAt(w, y);
+    assert.match(d.homeSwatchPreview || '', /@\d+$/, 'an edge lights one section');
+    d = await tapAt(w, y);
+    assert.equal(papered(d, C), 1);
+    await press('section');
+    assert.deepEqual(await lit(), []);
+    await tapAt(w, y);
+    d = await tapAt(w, y);
+    assert.ok(d.homeDecorWalls.split(',').every((k) => `wall:${k}` === C), 'the edge is the whole room again');
+    await page.tap('#homes-tab-floor');
+    await page.waitForTimeout(200);
+    assert.equal(await page.locator('[data-wall-paint]').count(), 0, 'a floor has no sections');
   });
 });
