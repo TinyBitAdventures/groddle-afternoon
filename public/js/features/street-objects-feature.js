@@ -1164,6 +1164,11 @@ function landAnswer(engine, msg, ok) {
     landHarvest(engine, p, msg, ok);
     return;
   }
+  // W316: a Crab's gift (sharedCrabGift), said even when the player has walked on.
+  if (p?.giftDone) {
+    p.giftDone(ok ? '' : String(msg.code || 'no'));
+    return;
+  }
   // The Guano under a Batterfly (sharedGuanoPick): the server gave this player the pile and credited
   // it, so it goes into the pack once, even when the answer comes late or the player has walked on.
   if (msg.verb === 'pickup') {
@@ -1756,6 +1761,18 @@ export const streetObjectsFeature = {
     const at = waitSent.get(a.id)?.stop || serverPathClock(target.sharedPath, Date.now(), copy.offset);
     if (!sendOut(reqSeq, { id: a.id, target, verbId: String(verb || ''), silent: true }, () => client.send('obj_act', actMessage({ req: reqSeq, id: a.id, verb: String(verb || ''), at })))) return null;
     return true;
+  },
+
+  /**
+   * W316: a street Crab's big gift, asked for before crabs-feature pays it: done(code) with '' for yes,
+   * 'daily_limit' when this player had it today (objects_creatures.go crabGift), or another code ('unknown'
+   * from a server before it). Null when the Crab is not the server's, or the question could not go.
+   */
+  sharedCrabGift(target, done, engine) {
+    const a = creatureOf(target);
+    if (a?.kind !== 'crab' || !shared(engine) || !copy.animals.has(a.id)) return null;
+    reqSeq += 1;
+    return sendOut(reqSeq, { id: a.id, target, verbId: 'gift', silent: true, giftDone: done }, () => client.send('obj_act', actMessage({ req: reqSeq, id: a.id, verb: 'gift' }))) || null;
   },
 
   /**

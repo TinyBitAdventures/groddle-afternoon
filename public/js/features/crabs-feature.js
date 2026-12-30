@@ -92,7 +92,10 @@ import {
   inCrabTalkReach,
   musicblocksInPack,
   normalizeCrabMemory,
+  giftToday,
+  hadGiftToday,
   playToday,
+  withoutGift,
 } from '../crabs.js?v=347c7996';
 import { standOnFeet } from '../sprite-feet.js?v=44e03be4';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
@@ -150,7 +153,10 @@ let strayChecked = false;
 let holdClips = false;
 
 const now = () => Date.now();
-const dayKey = () => getGameDayKey(now());
+/** W316: the game's day by the server's clock, never the computer's: a clock put forward is no new day for a crab. */
+const dayKey = () => getGameDayKey();
+/** How long past its time a crab's gift waits for the server's word (askGift) before the page's own count decides. */
+const GIFT_WAIT_MS = 6000;
 
 // —— Memory ————————————————————————————————————————————————————————————
 
@@ -554,7 +560,7 @@ function answer(engine, value) {
   hold(crab);
   setClip(crab, 'listen');
   engine.playCrabHeadphoneBleed?.(value, CRAB_LISTEN_SEC);
-  pending.push({ at: now() + CRAB_LISTEN_SEC * 1000, kind: 'listen', crab, memory: crab.memory, streetTsid: engine.streetTsid, block: value });
+  pending.push({ at: now() + CRAB_LISTEN_SEC * 1000, kind: 'listen', crab, memory: crab.memory, streetTsid: engine.streetTsid, block: value, gift: askGift(engine, crab, value) });
   engine.refreshPack();
   engine.save();
   last = `play:${value}`;
@@ -583,7 +589,29 @@ function onListen(engine, row) {
   last = `heard:${heard.outcome}`;
 }
 
+/**
+ * W316: a crab's big gift is once a game day for each crab. Asked as the tune is chosen (a player may walk off
+ * while it plays). This page's own count comes first; online the server keeps one too (objects_creatures.go
+ * crabGift), so another device or an older save is no second gift. The answer's word: 'given' (had it today:
+ * nothing is paid), 'asked' (the server's is on its way) or '' (pay it: solo, a server from before this, or
+ * its yes). Null when this tune is not the crab's favorite.
+ */
+function askGift(engine, crab, block) {
+  if (crabHearBlock(normalizeCrabMemory(crab.memory), block, now()).outcome !== 'happy') return null;
+  const gift = { word: hadGiftToday(crab.memory, dayKey()) ? 'given' : 'asked' };
+  if (gift.word === 'given') return gift;
+  const asked = engine.query?.('sharedCrabGift', crab.target, (code) => { gift.word = code === 'daily_limit' ? 'given' : ''; }, engine);
+  if (!asked) gift.word = '';
+  return gift;
+}
+
 function onSettle(engine, row) {
+  if (row.gift?.word === 'asked' && now() < row.at + GIFT_WAIT_MS) {
+    pending.push(row);
+    return;
+  }
+  if (row.gift?.word === 'given') row.heard = withoutGift(row.heard);
+  if (row.heard.outcome === 'happy') giftToday(row.memory, dayKey());
   const pc = engine.pc;
   const inv = engine.inv;
   // Multiplayer keeps the source rule: a repeated tune costs the block (Austin 2026-10-26, G196).
@@ -617,6 +645,7 @@ function onSettle(engine, row) {
     noteCurrants(pc, r.currants, 'find', { l: 'Music for crabs' });
     effects.items.currants = r.currants;
   }
+  lastOutcome = row.heard.outcome;
   if (live(row)) {
     setClip(row.crab, row.heard.settleState);
     // npc_crab.js 535-548: sendBubble(reply, 4000, pc, rewards), the mood, energy, iMG and currants that landed.

@@ -179,6 +179,12 @@ export const CRAB_BROKE = Object.freeze({
   text: 'You played {block} to this Crab twice in a row, so it broke it. It will not come back. Play a different tune in between next time.',
 });
 
+/** Ours (W316): what the crab says to its favorite on a day its big gift is already given, and its menu's reason. */
+export const CRAB_GIFT = Object.freeze({
+  given: "Love it! But you already had today's gift from me. One a day, that's my rule.",
+  menu: 'This crab gave you its gift today. One gift and one tune a day.',
+});
+
 /** Item catalog meta (items/crabato_juice.js, items/crabphones.js). */
 export const CRAB_ITEMS = Object.freeze({
   [CRABATO_JUICE]: Object.freeze({
@@ -233,6 +239,7 @@ export function normalizeCrabMemory(seed = {}) {
     hugged: dayRow(seed?.hugged),
     played: dayRow(seed?.played),
     ignored: dayRow(seed?.ignored),
+    gift: dayRow(seed?.gift),
   };
 }
 
@@ -255,6 +262,9 @@ export const canHugToday = (memory, dayKey) => todayCount(memory, 'hugged', dayK
 export const hasPlayedToday = (memory, dayKey) => todayCount(memory, 'played', dayKey) > 0;
 export const hasIgnoredToday = (memory, dayKey) => todayCount(memory, 'ignored', dayKey) > 0;
 export const playToday = (memory, dayKey) => bump(memory, 'played', dayKey);
+/** W316: this crab's big gift (the happy tune's) was paid today. */
+export const hadGiftToday = (memory, dayKey) => todayCount(memory, 'gift', dayKey) > 0;
+export const giftToday = (memory, dayKey) => bump(memory, 'gift', dayKey);
 export const ignoreToday = (memory, dayKey) => bump(memory, 'ignored', dayKey);
 
 /** Musicblocks the player carries, in catalog order (each `is_musicblock` item). */
@@ -356,6 +366,16 @@ export function crabHearBlock(memory, blockClass, now) {
 }
 
 /**
+ * W316 (ours, Austin 2026-12-30; inventions crab-gift-once-a-day): a crab's big gift, for its least recent tune
+ * once it remembers 24, is paid at most once a game day for each crab. It still listens, still loves the tune,
+ * and says so; nothing is paid. Glitch only had the one tune a day (hasPlayedToday). PURE: what the crab heard,
+ * with the gift left out.
+ */
+export function withoutGift(heard) {
+  return heard?.outcome === 'happy' ? { ...heard, outcome: 'gift_given', reply: CRAB_GIFT.given, rewards: {} } : heard;
+}
+
+/**
  * SOLO ADAPTATION (register G154, decision desk CRAB, Austin 2026-10-25).
  *
  * Source: npc_crab.js:461 a crab that hears the tune it heard last says
@@ -415,6 +435,7 @@ export function crabHugTooltip(memory, dayKey) {
  */
 export function crabCanPlayTune(memory, { inv, dayKey, offering = false } = {}) {
   if (offering) return { ok: false, reason: 'This crab is already listening.' };
+  if (hadGiftToday(memory, dayKey)) return { ok: false, reason: CRAB_GIFT.menu };
   if (hasPlayedToday(memory, dayKey)) return { ok: false, reason: 'This crab has already heard a tune today.' };
   if (!musicblocksInPack(inv).length) return { ok: false, reason: 'Carry a Musicblock to play a tune.' };
   return { ok: true, reason: '' };

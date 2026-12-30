@@ -608,8 +608,11 @@
     "ours: * Ours: how you go round them. Each size is a row of": "model-home-cottages"
   },
   "public/js/crabs.js": {
+    "invented: * W316 (ours, Austin 2026-12-30; inventions crab-gift-once-a-day): a crab's big gift, for": "crab-gift-once-a-day",
     "ours: * #1041 (ours, Austin 2026-12-06): the call-out's bubble stays": "crab-bubble-closes-out-of-reach",
-    "ours: Ours (Austin 2026-12-24, #1672 and #1821): the crab's": "crab-broke-card"
+    "ours: * W316 (ours, Austin 2026-12-30; inventions": "crab-gift-once-a-day",
+    "ours: Ours (Austin 2026-12-24, #1672 and #1821): the crab's": "crab-broke-card",
+    "ours: Ours (W316): what the crab says to its favorite on a": "crab-gift-once-a-day"
   },
   "public/js/cracker-mp.js": {
     "ours: * ours (#1839): your own cracker online waits for": "cracker-mine-words"

@@ -893,7 +893,7 @@ ${remakeBand(e)}
  * recently" and never that the crab must know enough blocks first). The number is the game's own (js/crabs.js).
  */
 const ACHIEVEMENT_TIPS = Object.freeze({
-  [MAKE_A_CRAB_HAPPY]: `Tip: the same crab first has to remember at least ${CRAB_MAX_BLOCKS - 1} different Musicblocks. After that, play it the one it heard longest ago. Each crab only counts the tunes you play it yourself, and any Musicblocks will do: you never need Musicblock SB-1 or GNG.`,
+  [MAKE_A_CRAB_HAPPY]: `Tip: the same crab first has to remember at least ${CRAB_MAX_BLOCKS - 1} different Musicblocks. After that, play it the one it heard longest ago. Each crab only counts the tunes you play it yourself, and any Musicblocks will do: you never need Musicblock SB-1 or GNG. A crab gives its big gift at most once a game day.`,
 });
 
 function achievementPage(e, P, { linkFor, backOf, uniqBy, info, d }) {

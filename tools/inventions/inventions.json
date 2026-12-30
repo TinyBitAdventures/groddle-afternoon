@@ -17305,6 +17305,25 @@
       "rows": []
     },
     {
+      "id": "crab-gift-once-a-day",
+      "title": "A Crab pays its big gift (1000 iMG, 2,000 currants, full mood and energy) at most once a game day for each Crab, by the server's clock and count, and says so",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/crabs.js",
+          "symbol": "withoutGift"
+        },
+        {
+          "file": "public/js/features/crabs-feature.js",
+          "symbol": "askGift"
+        }
+      ],
+      "why": "In Glitch a Crab took one tune a game day from each player (npc_crab.js hasPlayedToday), which held the gift to one a day too. Here that count was the page's own, by the computer's clock, so a clock put forward, another device or an older save paid it again. Now the day is the server's, and online the server counts the gift for each player and each Crab.",
+      "ruling": "Austin 2026-12-30 (W316): at most once a game day for each Crab.",
+      "rows": []
+    },
+    {
       "id": "map-fox-rangers",
       "title": "Fox preserves show the vendor icon on the Map with the tip Fox Ranger, and the Map's region box says Search a region or street before it is clicked",
       "kind": "UI",
