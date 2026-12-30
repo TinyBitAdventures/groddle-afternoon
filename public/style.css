@@ -12322,6 +12322,13 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .social-msg b[data-name-colour="3"] { color: var(--c-chat-name-3); }
 .social-msg b[data-name-colour="4"] { color: var(--c-chat-name-4); }
 .social-msg b[data-name-colour="5"] { color: var(--c-chat-name-5); }
+/* Your own name's menu (I1309): each colour's word in that colour. */
+.ctx-menu .vm-row.name-pick-0 .vm-label { color: var(--c-chat-name-0); font-weight: 800; }
+.ctx-menu .vm-row.name-pick-1 .vm-label { color: var(--c-chat-name-1); font-weight: 800; }
+.ctx-menu .vm-row.name-pick-2 .vm-label { color: var(--c-chat-name-2); font-weight: 800; }
+.ctx-menu .vm-row.name-pick-3 .vm-label { color: var(--c-chat-name-3); font-weight: 800; }
+.ctx-menu .vm-row.name-pick-4 .vm-label { color: var(--c-chat-name-4); font-weight: 800; }
+.ctx-menu .vm-row.name-pick-5 .vm-label { color: var(--c-chat-name-5); font-weight: 800; }
 /* RIGHTCLICK (js/ui/player-menu.js): another player's name is a button that opens their menu; it
    reads as the name it was, with a pointer and an underline on hover, and the focus ring for the keys. */
 .social-msg .social-name {
@@ -12876,6 +12883,11 @@ html.touch-phone .chat-pick { padding-block: 10px; }
 .social-find-input { flex: 1 1 auto; box-sizing: border-box; min-width: 0; height: 32px; margin: 0; padding: 0 var(--sp-4) 0 calc(var(--sp-4) + 22px); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-bright); color: var(--text); font: inherit; font-size: var(--fs-md); }
 .social-find-input::placeholder { color: var(--text-muted); opacity: 1; }
 .social-find-input:focus-visible { outline: none; border-color: var(--focus, var(--c-sky-57)); }
+/* What a search of a channel or a group found (I1342): how many over the lines, and the way to more. */
+.social-found { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-4); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--border); font-size: var(--fs-sm); color: var(--text-muted); }
+.social-found p { margin: 0; }
+.social-found p:first-child { font-weight: 800; color: var(--text); }
+.social-found a { color: var(--accent); font-weight: 700; }
 .social-drawer #local-chat-input:focus-visible { border-color: var(--focus, var(--c-sky-57)); }
 .social-drawer #local-chat-form .social-send {
   display: grid;

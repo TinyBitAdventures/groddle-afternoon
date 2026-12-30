@@ -115,6 +115,8 @@ export default {
       p: [
         'Rest your pointer on a line and small buttons appear at its end: a smiley to react, and an arrow to reply in a thread. On a phone they are always there.',
         'A thread keeps a side conversation together. The line shows how many replies it has, and the replies stay out of everyone\'s way. Your own lines also get a pencil, to correct them. Anyone can see that a line was edited, and what it said before.',
+        'Looking for something that was said? The magnifier at the top of Global, Live Help, the Trade Channel and your groups searches them by a word, a player\'s name or both. IMs, Local and party chat are never searched.',
+        'Every player\'s name has one of six colours. To pick yours, right-click your own name on a line you said, or tap it on a phone. Other players see the colour, in chat and over your head.',
       ],
       demo: {
         online: true,

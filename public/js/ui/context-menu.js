@@ -194,8 +194,8 @@ export function createContextMenu({ doc, host, id = '', className = '', headClas
     const capKeys = verbRowKeys(rows);
     const built = rows.map((r, i) => {
       // A row of a choice (`current` true or false: the Quests sheet's sorts) is a radio, checked when in use.
-      // `count`: words on the row's right (verbRowInner), as a lift's "8 for sale".
-      const btn = makeVerbRow(doc, { key: capKeys[i], label: r.label, tip: r.tip || '', disabled: Boolean(r.disabled), reason: r.reason || '', ...(typeof r.current === 'boolean' ? { current: r.current } : {}), ...(r.count ? { count: String(r.count) } : {}) });
+      // `count`: words on the row's right (verbRowInner), as a lift's "8 for sale". `className`: the row's own look.
+      const btn = makeVerbRow(doc, { key: capKeys[i], label: r.label, tip: r.tip || '', disabled: Boolean(r.disabled), reason: r.reason || '', className: r.className || '', ...(typeof r.current === 'boolean' ? { current: r.current } : {}), ...(r.count ? { count: String(r.count) } : {}) });
       btn.classList.add('verb-choice');
       btn.dataset[rowData] = String(r.id);
       return { ...r, btn };

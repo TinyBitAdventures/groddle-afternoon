@@ -10,6 +10,12 @@
  * recovered from a 2011 frame (style.css --c-classic-name-N, FROM FRAME), the green and the olive a
  * shade darker so all six read 4.5:1 on the cream panel: style.css --c-chat-name-N, which the chat
  * uses (data-name-colour="N" on the name); the bubbles, drawn on the canvas, use the numbers here.
+ *
+ * YOUR PICK (I1309, Austin 2026-12-30): a player may choose one of the six for their own name, from the
+ * menu on it in chat. The site keeps it (groddle-afternoon-site src/NameColour.php) and checks it; every
+ * pick is loaded once (features/name-colour-feature.js, and the website's community/chat-app.js) into
+ * the picks here, so every place that asks for a player's colour gets it. A player without one keeps
+ * the colour above. You always see your own name as yours, whatever you picked.
  */
 
 /** Glitch's chat name colours, each 4.5:1 or better on the cream panel (#fbf5ea): style.css --c-chat-name-0..5. */
@@ -44,12 +50,79 @@ export function nameColourSlot(key, n = NAME_PALETTE.length) {
   return (h >>> 0) % Math.max(1, n);
 }
 
-/** PURE: a player's slot from their id (or name when they have none). */
+/** Player id -> the slot they picked. */
+const picks = new Map();
+const pickListeners = new Set();
+const slotOk = (c) => Number.isInteger(c) && c >= 0 && c < NAME_PALETTE.length;
+const told = () => { for (const fn of [...pickListeners]) fn(); };
+
+/** Every pick there is: { "<player id>": 0 to 5 }. What is not one of the six is left out. */
+export function setNamePicks(all) {
+  picks.clear();
+  for (const [id, c] of Object.entries(all || {})) if (Number(id) > 0 && slotOk(c)) picks.set(Number(id), c);
+  told();
+}
+
+/** One player's pick changed; null: the game's own choice again. */
+export function setNamePick(playerId, c) {
+  const id = Number(playerId);
+  if (!(id > 0) || (c !== null && !slotOk(c))) return;
+  if ((picks.get(id) ?? null) === c) return;
+  if (c === null) picks.delete(id);
+  else picks.set(id, c);
+  told();
+}
+
+/** The slot a player picked, or null. */
+export function namePick(playerId) {
+  return picks.get(Number(playerId)) ?? null;
+}
+
+/** fn() after a pick changed. Returns how to stop. */
+export function onNamePicks(fn) {
+  pickListeners.add(fn);
+  return () => pickListeners.delete(fn);
+}
+
+export const NAME_COLOUR_NAMES = Object.freeze(['Green', 'Blue', 'Olive', 'Violet', 'Teal', 'Brown']);
+export const NAME_COLOUR_TEXT = Object.freeze({
+  title: 'Your name in chat',
+  tip: (own) => `Other players see your name in this colour. You always see your own in ${own}.`,
+  auto: 'No choice',
+  autoTip: 'The game gives your name one of the six.',
+  own: 'You. Pick the colour of your name',
+  failed: 'That didn\'t change. Try again in a moment.',
+});
+
+/** PURE: the rows of the menu on your own name; `pick` is the slot you have, or null; Classic draws yours red. */
+export function nameColourRows(pick = null, { classic = false } = {}) {
+  const tip = NAME_COLOUR_TEXT.tip(classic ? 'red' : 'violet');
+  return [
+    ...NAME_COLOUR_NAMES.map((label, i) => ({ id: `colour-${i}`, label, tip, className: `name-pick name-pick-${i}`, current: pick === i })),
+    { id: 'colour-auto', label: NAME_COLOUR_TEXT.auto, tip: NAME_COLOUR_TEXT.autoTip, className: 'name-pick', current: pick === null },
+  ];
+}
+
+/** PURE: the pick a row stands for: 0 to 5, null for no choice, undefined for another row. */
+export function nameColourOfRow(id) {
+  if (id === 'colour-auto') return null;
+  const m = /^colour-([0-5])$/.exec(String(id || ''));
+  return m ? Number(m[1]) : undefined;
+}
+
+/** PURE: what is said once it changed. */
+export function nameColourSaid(c) {
+  return c === null ? 'The game picks the colour of your name again.' : `Other players see your name in ${NAME_COLOUR_NAMES[c].toLowerCase()} now.`;
+}
+
+/** A player's slot from their id (or name when they have none): the one they picked, else the game's. */
 export function playerNameSlot(playerId, name = '') {
+  const own = namePick(playerId);
+  if (own !== null) return own;
   return nameColourSlot(nameColourKey(playerId, name));
 }
 
-/** PURE: the colour (a number, for the canvas) of a speaker's name; `mine` is you, in `classic` or Modern. */
+/** The colour (a number, for the canvas) of a speaker's name; `mine` is you, in `classic` or Modern. */
 export function playerNameColour(playerId, name = '', { mine = false, classic = false } = {}) {
   if (mine) return classic ? YOU_CLASSIC : YOU_MODERN;
   return NAME_PALETTE[playerNameSlot(playerId, name)];

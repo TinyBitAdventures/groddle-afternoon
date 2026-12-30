@@ -121,7 +121,7 @@ import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=e863aa8
 import { IM_VERB_ID } from '../player-im.js?v=5615f26b';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=a4ca6cb5';
-import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
+import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=9819bb8a';
 import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=e253b619';
 import { bindCommandList } from './command-list.js?v=ee07399c';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
@@ -255,6 +255,24 @@ export const FIND_TEXT = Object.freeze({
   placeholder: 'Search Activity',
   none: (q) => `Nothing in Activity matches “${q}”.`,
 });
+
+/** The search of a channel or a group (I1342): asked of the site when Enter is pressed. */
+export const CHAT_FIND_TEXT = Object.freeze({
+  open: (name) => `Search ${name}`,
+  hint: 'Type a word and press Enter.',
+  wait: 'Looking…',
+  failed: 'That search did not work. Try again in a moment.',
+  found: (n, more) => (more ? `The newest ${n} lines` : n === 1 ? '1 line' : `${n} lines`),
+  since: (day) => `Chat is kept from ${day}.`,
+  more: 'Search by player or day',
+});
+
+/** PURE: the site's word for a tab whose lines can be searched ('' for every other: Local, your party, the Greeters, an IM). */
+export function chatSearchKey(id) {
+  if (id === 'global' || id === 'help' || id === 'trade') return id;
+  const g = /^group:([1-9]\d*)$/.exec(String(id || ''));
+  return g ? `group-${g[1]}` : '';
+}
 
 /** Lower case, accents folded, tags and runs of space taken out: what the Activity search compares. */
 export function foldFind(s) {
@@ -1208,6 +1226,10 @@ export function mountSocialDrawer({
   // —— State ——
   /** #223: the Activity search: open or not, and what it holds. */
   let findOpen = false;
+  /** I1342: the tab the open search is for, what asks the site ({ search({ c, q }), url({ c, q }) }), and what it answered. */
+  let findFor = '';
+  let chatSearch = null;
+  let chatFound = null;
   // `tab` is what the view shows: a fixed tab, CHATS_TAB (the list) or a conversation (in Chats).
   const CHATS_VIEW = Object.freeze({ id: CHATS_TAB, kind: 'chats', label: 'Chats', compose: false, header: null, lines: [] });
   function current() {
@@ -1571,6 +1593,56 @@ export function mountSocialDrawer({
     return b;
   }
 
+  /** I1309: your picks for your own name (features/name-colour-feature.js: { pick, change(c) }), or null. */
+  let nameColours = null;
+  const OWN_NAME = 'own-name';
+  // A change draws every line again: the names in the log wear the new colour at once.
+  onNamePicks(() => render());
+
+  /** Your own name on a line, as a button: a click, a tap, a right-click, Enter or Shift+F10 opens its six colours. */
+  function ownNameButton(line, words) {
+    const b = el('button', {
+      type: 'button',
+      class: 'social-name',
+      'data-ctx': OWN_NAME,
+      'data-social-own': String(line.at),
+      'aria-haspopup': 'menu',
+      'aria-keyshortcuts': 'Shift+F10',
+      title: NAME_COLOUR_TEXT.own,
+    }, words);
+    nameButtons.set(line, b);
+    const open = (at, keys) => {
+      const menu = contextMenu?.();
+      if (!menu || !nameColours) return;
+      const opened = menu.open({
+        title: NAME_COLOUR_TEXT.title,
+        rows: nameColourRows(nameColours.pick, { classic: document.documentElement?.dataset?.ui === 'classic' }),
+        at,
+        anchor: b,
+        keys,
+        opener: b,
+        findOpener: () => (nameButtons.get(line)?.isConnected ? nameButtons.get(line) : null),
+        owner: OWN_NAME,
+        onPick: (row) => {
+          const c = nameColourOfRow(row);
+          if (c !== undefined) nameColours?.change(c);
+        },
+      });
+      if (opened) drawerMenu = OWN_NAME;
+    };
+    b.addEventListener('pointerdown', (e) => {
+      if (e.button === 0 && !e.ctrlKey) e.preventDefault?.();
+    });
+    b.addEventListener('click', (e) => open(e.detail === 0 ? null : { x: e.clientX, y: e.clientY }, e.detail === 0));
+    bindContextTrigger(b, {
+      rowOf: (t) => (selectionCovers(document.getSelection?.() || null, t) ? null : b),
+      isOpenFor: () => Boolean(contextMenu?.()?.isOpenFor?.(OWN_NAME)),
+      open: (_, { at, keys }) => open(at, keys),
+      longPress: true,
+    });
+    return b;
+  }
+
   function lineNode(line) {
     if (line.sep) return el('div', { class: 'social-time', 'data-social-time': '' }, line.sep);
     if (line.note) {
@@ -1583,7 +1655,8 @@ export function mountSocialDrawer({
     const p = el('p', { class: `social-msg${yours ? ' is-mine' : ''}${line.feat ? ' is-feat' : ''}` });
     // NAMES (#709, js/name-colours.js): another player's name wears their own colour, the one their bubble uses.
     const who = el('b', yours ? {} : { 'data-name-colour': String(playerNameSlot(line.playerId, line.name || 'Someone')) });
-    if (online && playerMenu && !line.mine && line.playerId > 0) who.append(nameButton(line));
+    if (yours && !line.feat && online && nameColours) who.append(ownNameButton(line, line.mine ? 'You' : line.name || 'You'));
+    else if (online && playerMenu && !line.mine && line.playerId > 0) who.append(nameButton(line));
     else who.textContent = line.mine ? 'You' : line.name || 'Someone';
     // I899: a message of several lines starts under the name, so its lines stand together.
     p.append(who, document.createTextNode(String(line.text ?? '').includes('\n') ? '\n' : ' '));
@@ -1611,7 +1684,7 @@ export function mountSocialDrawer({
     if (!c) caches.set(name, (c = createNodeCache()));
     return c;
   }
-  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0]);
+  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0, l.mine || l.own ? Boolean(nameColours) : playerNameSlot(l.playerId, l.name || 'Someone')]);
   const entryKey = (e) => JSON.stringify(['a', e.id ?? 0, e.kind, e.text, e.html || '', e.count || 1, e.at]);
 
   /**
@@ -1899,14 +1972,58 @@ export function mountSocialDrawer({
     return true;
   }
 
+  /** I1342: what the search of a chat found, oldest first as the chat reads, over its own words; or what to do. */
+  function chatFoundNodes(c) {
+    const f = chatFound;
+    const head = el('div', { class: 'social-found', 'data-social-found': f?.state || 'ask' });
+    const words = !f ? CHAT_FIND_TEXT.hint : f.state === 'wait' ? CHAT_FIND_TEXT.wait : f.message || CHAT_FIND_TEXT.found(f.total, f.more);
+    head.append(el('p', { role: 'status' }, words));
+    if (f?.since) head.append(el('p', { class: 'social-found-since' }, CHAT_FIND_TEXT.since(new Date(f.since).toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' }))));
+    const url = chatSearch?.url?.({ c, q: f?.q || '' });
+    if (url) head.append(el('a', { href: url, target: '_blank', rel: 'noopener' }, CHAT_FIND_TEXT.more));
+    const rows = f?.lines?.length ? keyedRows(f.lines, { atOf: (l) => l.at, keyOf: (l) => lineKey('found', l), make: lineNode, cache: cacheFor('found') }) : [];
+    return [head, ...rows];
+  }
+
+  async function askChat() {
+    const t = current();
+    const c = chatSearchKey(t.id);
+    const q = findInput.value.trim();
+    if (!c || !q || !chatSearch) return;
+    const mine = { state: 'wait', q };
+    chatFound = mine;
+    render();
+    let next;
+    try {
+      const r = await chatSearch.search({ c, q });
+      const lines = (r?.lines || []).map((l) => ({ name: l.name, text: l.text, at: Number(l.at) || 0, playerId: Number(l.id) || 0, own: chatSearch.isMe?.(l.id) === true })).sort((a, b) => a.at - b.at);
+      next = { state: 'done', q, lines, total: Number(r?.total) || lines.length, more: r?.more === true, since: Number(r?.since) || 0, message: r?.message || '' };
+    } catch (e) {
+      next = { state: 'bad', q, message: e?.message || CHAT_FIND_TEXT.failed };
+    }
+    // Another search, another tab or a closed box meanwhile: this answer is late.
+    if (chatFound !== mine) return;
+    chatFound = next;
+    log.dataset.jump = '1';
+    render();
+  }
+
   function renderView() {
     const t = current();
     const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
     renderConvHead(t);
     const th = thread && thread.chat === t.id ? thread : null;
     // #223: the search belongs to Activity: anywhere else it is cleared and its glass hidden.
-    const finding = t.kind === 'activity' && !th;
-    if (!finding && findOpen) shutFind();
+    // I1342: a channel's and a group's glass asks the site for what was said there.
+    const inChat = chatSearch && !th ? chatSearchKey(t.id) : '';
+    const finding = (t.kind === 'activity' || inChat !== '') && !th;
+    if (findOpen && (!finding || findFor !== t.id)) shutFind();
+    const findLabel = inChat ? CHAT_FIND_TEXT.open(t.label) : FIND_TEXT.open;
+    if (findBtn.title !== findLabel) {
+      for (const [n, k] of [[findBtn, 'title'], [findBtn, 'aria-label'], [findInput, 'placeholder'], [findInput, 'aria-label']]) n.setAttribute(k, findLabel);
+      findBtn.title = findLabel;
+      findInput.placeholder = findLabel;
+    }
     findBtn.hidden = !finding;
     findBtn.setAttribute('aria-expanded', findOpen ? 'true' : 'false');
     const headNode = th ? threadHead : finding && findOpen ? findBar : online && t.id === 'local' ? localHeadOf(t) : t.header;
@@ -1918,6 +2035,9 @@ export function mountSocialDrawer({
     const own = th ? null : logSource?.(t.id) || null;
     if (th) {
       nodes = threadNodes(t, th);
+      log.setAttribute('aria-live', 'polite');
+    } else if (inChat && findOpen) {
+      nodes = chatFoundNodes(inChat);
       log.setAttribute('aria-live', 'polite');
     } else if (own) {
       nodes = own;
@@ -2433,6 +2553,8 @@ export function mountSocialDrawer({
   // typing filters the log; Esc clears and closes it and gives the keys back to the game.
   function shutFind() {
     findOpen = false;
+    findFor = '';
+    chatFound = null;
     findInput.value = '';
     delete log.dataset.socialFind;
   }
@@ -2443,14 +2565,22 @@ export function mountSocialDrawer({
       return;
     }
     findOpen = true;
+    findFor = current().id;
     render();
     findInput.focus?.({ preventScroll: true });
   });
   findInput.addEventListener('input', () => {
+    if (current().kind !== 'activity') return;
     log.dataset.jump = '1';
     render();
   });
   findInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing && chatSearchKey(current().id)) {
+      e.preventDefault?.();
+      e.stopPropagation();
+      askChat();
+      return;
+    }
     if (e.key !== 'Escape') return;
     e.preventDefault?.();
     e.stopPropagation();
@@ -2564,6 +2694,12 @@ export function mountSocialDrawer({
     if (e.target !== form || !input) return;
     const text = String(input.value || '');
     history.push(text);
+    // I1342: something said while a search shows: back to the chat, where it lands.
+    if (findOpen && text.trim() && chatSearchKey(tab)) {
+      shutFind();
+      log.dataset.jump = '1';
+      render();
+    }
     // THREADS: a thread open in place: the words are a reply there (slash commands stay the game's).
     if (thread && threader && thread.chat === tab && text.trim() && !text.trim().startsWith('/')) {
       e.preventDefault?.();
@@ -3200,6 +3336,16 @@ export function mountSocialDrawer({
       if (v === onlineCount) return;
       onlineCount = v;
       setData('socialOnline', v === null ? '' : String(v));
+      render();
+    },
+    /** I1342: what searches a channel or a group ({ search({ c, q }) => Promise, url({ c, q }), isMe(id) }), or null. */
+    setChatSearch(state) {
+      chatSearch = state || null;
+      render();
+    },
+    /** I1309: the colour of your own name (name-colour-feature.js: { pick, change(c) }). */
+    setNameColours(state) {
+      nameColours = state || null;
       render();
     },
     /** #1761: the account's "Appear offline" (presence-mp-feature.js's session: { off, change, onChange }). */

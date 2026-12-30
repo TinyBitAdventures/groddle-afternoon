@@ -350,6 +350,7 @@
   const album = () => ({ snaps: [...snaps].reverse(), max: 120, captionMax: 140, profile: null });
   const profile = { about: '', avatar: null, home: null, tower: null, homeLayout: null };
   const presence = { off: false };
+  const nameColours = {};
   let saved = 1;
 
   /** [method, path under groddle/v1/, (match, body, params) -> body or [status, body]] */
@@ -365,6 +366,13 @@
     ['GET', /^characters\/name$/, () => ({ name: me.name, cost: 1000, days: 30, nextAt: null, currants: 0, formerly: [] })],
     ['GET', /^account\/presence$/, () => presence],
     ['PUT', /^account\/presence$/, (m, b) => { presence.off = b.off === true; return { ...presence, live: true }; }],
+
+    ['GET', /^name-colours$/, () => ({ picks: nameColours, mine: nameColours[me.id] ?? null })],
+    ['PUT', /^account\/name-colour$/, (m, b) => {
+      if (b.c === null) delete nameColours[me.id];
+      else nameColours[me.id] = b.c;
+      return { c: b.c, live: true };
+    }],
 
     ['GET', /^buddies$/, buddyAnswer],
     ['POST', /^buddies$/, (m, b) => {
@@ -435,6 +443,12 @@
     ['DELETE', /^groups\/(\d+)\/invites$/, (m) => { invites.delete(Number(m[1])); return groupsAnswer(); }],
 
     ['GET', /^chat\/channels\/([\w-]+)$/, () => ({ lines: [], more: false })],
+    ['GET', /^chat\/search$/, (m, b, params) => {
+      const words = String(params.get('q') || '').toLowerCase().split(' ').filter(Boolean);
+      if (words.join('').length < 3) return refuse('Type three letters or more, or a player\'s name.', 400);
+      const found = [...lines.values()].filter((l) => l.channel === chanOfKey(params.get('c')) && words.every((w) => l.text.toLowerCase().includes(w))).sort((x, y) => y.at - x.at).slice(0, 25);
+      return { lines: found.map((l) => ({ lid: l.lid, parent: l.parent, id: l.id, name: l.name, text: l.text, at: l.at })), total: found.length, more: false, since: Date.UTC(2026, 10, 4), message: found.length ? '' : 'Nobody said that where you looked. Try fewer words, or other days.' };
+    }],
     ['GET', /^chat\/channels\/([\w-]+)\/threads\/(\d+)$/, (m) => { const l = lines.get(Number(m[2])); return { parent: l ? wire(l) : null, lines: (l?.thread || []).map(wire), now: Date.now() }; }],
     ['POST', /^chat\/channels\/([\w-]+)\/lines\/(\d+)\/edit$/, (m, b) => {
       const l = lines.get(Number(m[2]));

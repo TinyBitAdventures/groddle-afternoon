@@ -442,6 +442,21 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
       return buddyCall('Checking how you show', 'account/presence');
     },
 
+    /** The colours players picked for their names in chat (I1309, site NameColour.php): { picks: { id: 0 to 5 }, mine }. */
+    async nameColours() {
+      return buddyCall('Loading the name colours', 'name-colours');
+    },
+
+    /** What was said in a channel or one of your groups (I1342, site ChatSearch.php; never a private message). */
+    async searchChat({ q, c }) {
+      return buddyCall('Searching the chat', `chat/search?${new URLSearchParams({ q, c })}`);
+    },
+
+    /** Your own: 0 to 5, or null for the game's choice. { c, live } */
+    async setNameColour(c) {
+      return buddyCall('Changing the colour of your name', 'account/name-colour', { method: 'PUT', body: { c } });
+    },
+
     /** The site's own record of currants moved in the last 14 days (CurrantsHistory.php): { rows: [{ at, k, a, c, n, l }] }. */
     async currantsHistory() {
       return buddyCall('Reading your currants', 'currants/history');
