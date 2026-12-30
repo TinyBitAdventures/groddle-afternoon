@@ -1,6 +1,6 @@
 # Report credits
 
-The Contribute page thanks the testers whose bug reports led to a change: a board of the ten players with the most points (`groddle/contribute-credits`, drawn by the site's `src/ContributeCredits.php`). Each report earns its points once, when it is closed or answered, and the site keeps one score per report (`groddle_report_credits`, `src/ReportCredits.php`). An administrator can see and change any score in the console: the Credit box on a report, and the Credits tab.
+The Contribute page thanks the testers whose bug reports led to a change: a board of the ten players with the most points (`groddle/contribute-credits`, drawn by the site's `src/ContributeCredits.php`). Each report earns its points once, when it is closed or answered, and the site keeps each report's sum (`groddle_report_credits`) and the things in it (`groddle_report_credit_items`, `src/ReportCredits.php`). An administrator can see and change any score in the console: under a report's title, on its row in the list, and in the Credits tab. A player sees what their own reports earned in the game's Reports window.
 
 `credits.mjs` is the scoring agent's tool. It never writes to a site unless told to.
 
@@ -14,7 +14,7 @@ The Contribute page thanks the testers whose bug reports led to a change: a boar
 | `partial_or_clue` | 1 | Partly addressed, or a clue that led to a fix found elsewhere |
 | `none` | 0 | Working as Glitch intended, a repeat of the same player's own report, withdrawn by the player, or nothing changed. Say why kindly. A different player's report of the same bug scores the same as the first (Austin 2026-11-06) |
 
-A report with several changes in it (follow-ups in the same thread count) scores its best change, plus 1 for each other change, up to 8. Count a change once, on the report where it was first raised. When in doubt, choose the lower kind. The reason is one plain line of at most 200 characters, in player words, with no em-dashes, emails or IPs. Refs are the commits that made the change (`game <sha>`, `site <sha>`, `server <sha>`) and the release it shipped in (`game v0.16.0`).
+A report that holds several things (follow-ups in the same thread count) scores each one on its own, for its own kind (Austin 2026-12-30): put them in the proposal's `scores`, one line each, with `points` as their sum. The console shows them one by one under the report's title, and the player sees what each one led to. Count a change once, on the report where it was first raised. When in doubt, choose the lower kind. The reason is one plain line of at most 200 characters, in player words, with no em-dashes, emails or IPs. Refs are the commits that made the change (`game <sha>`, `site <sha>`, `server <sha>`) and the release it shipped in (`game v0.16.0`).
 
 The board ranks players by points, then by the number of reports that led to a change, then by who sent the first such report earliest. Banned players and Austin's own accounts (users 1 and 54) are never on it. A name links to the player's page only when they have a public one (level 5 and up, the Players page's rule).
 

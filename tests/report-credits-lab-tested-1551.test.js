@@ -69,7 +69,7 @@ describe('#1551 Lab tested: the source keeps one rule for every sum', { skip: sk
     assert.doesNotMatch(preview, /setOption|recordAction|labTestedBackfill\(true\)/);
   });
 
-  it('the console shows a credit at its worth and sends lab_tested only when it is known', async () => {
+  it('the console shows a credit at its worth and sends lab_tested on every save', async () => {
     const mod = HAS_SITE ? await import(pathToFileURL(sitePath('console/console.js')).href) : {};
     assert.equal(mod.CREDIT_LAB_BONUS, 4);
     assert.equal(mod.creditWorth({ points: 3, labTested: true }), 7);
@@ -79,9 +79,9 @@ describe('#1551 Lab tested: the source keeps one rule for every sum', { skip: sk
     assert.equal(mod.creditWords({ points: 3, kind: 'bug_fixed', labTested: true, by: 'admin' }), '7 points (3 + 4 Lab tested), Bug fixed');
     assert.equal(mod.creditWords({ points: 0, kind: 'none', labTested: true }), '0 points, No change');
     assert.equal(mod.creditWords({ points: 4, kind: 'bug_fixed', by: 'agent' }), '4 points, Bug fixed, by the agent');
-    assert.equal('lab_tested' in mod.creditBody({ kind: 'bug_fixed', reason: 'x' }), false);
-    assert.equal(mod.creditBody({ kind: 'bug_fixed', reason: 'x', labTested: true }).lab_tested, true);
-    assert.equal(mod.creditBody({ kind: 'bug_fixed', reason: 'x', labTested: false }).lab_tested, false);
+    assert.equal(mod.creditWorth({ points: 8, labTested: true, labs: 2 }), 16, 'two things that tested the Lab');
+    assert.equal(mod.creditItemBody({ kind: 'bug_fixed', reason: 'x', labTested: true }).lab_tested, true);
+    assert.equal(mod.creditItemBody({ kind: 'bug_fixed', reason: 'x' }).lab_tested, false);
     assert.equal(mod.logWords({ kind: 'lab_tested', player: null, detail: { marked: 9 }, delivery: 'stored' }), 'marked 9 scored reports Lab tested (+4 each)');
     assert.doesNotMatch(src('console/console.js').slice(0, 20000), /Lab tested.*[–—]/);
   });
@@ -101,7 +101,7 @@ describe('#1551 Lab tested: the rules (php, no database)', { skip: skipPhp }, ()
   it('adds the bonus only to a report that earned points, on top of the cap', () => {
     assert.equal(r.bonus, 4);
     assert.deepEqual(r.worth, { bug3Lab: 7, bug3: 3, none0Lab: 0, cap8Lab: 12, clue1Lab: 5 });
-    assert.equal(r.worthSql, '(c.points + CASE WHEN c.points > 0 AND c.lab_tested = 1 THEN 4 ELSE 0 END)');
+    assert.equal(r.worthSql, '(c.points + CASE WHEN c.points > 0 THEN c.lab_tested * 4 ELSE 0 END)');
   });
 
   it('takes lab_tested as true, false or left out, and keeps the cap on typed points', () => {

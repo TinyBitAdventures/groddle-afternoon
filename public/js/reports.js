@@ -121,6 +121,11 @@ export const REPORT_TEXT = Object.freeze({
   // #225 (a player, 2026-11-12): a report an administrator replied to keeps a tag, closed or not.
   replied: 'Has a reply',
   repliedHint: 'An administrator replied to this report',
+  // Austin 2026-12-30: what your reports earned (the Contribute page's testers board), on the reports themselves.
+  creditTotalBefore: 'Your reports earned ',
+  creditHow: 'How it works',
+  creditHowHint: 'The Contribute page: the testers whose reports led to changes',
+  creditLab: 'tested in the Lab',
   // Read by the team (Austin 2026-11-12): an administrator has opened it since your last message.
   readByTeam: 'Read by the team',
   readByTeamHint: 'An administrator has opened this report since your last message',
@@ -419,6 +424,49 @@ export function reportNumber(t) {
 /** #261: the row's and the thread's second line: the report's number, then ticketLine. */
 export function numberedLine(t, now = Date.now()) {
   return [reportNumber(t), ticketLine(t, now)].filter(Boolean).join(' · ');
+}
+
+/** Where points are explained: the Contribute page's Thank you, testers. */
+export const CREDIT_HOW_PATH = '/contribute/#thanks';
+
+/** What each kind of change is called to the player whose report led to it (the site's ReportCredits KINDS). */
+export const CREDIT_KIND_WORDS = Object.freeze({ safety_fix: 'Safety fix', bug_fixed: 'Bug fixed', improvement_shipped: 'Improvement', partial_or_clue: 'A clue that helped' });
+
+const pointWords = (n) => (n === 1 ? '1 point' : `${n} points`);
+
+/** PURE: the points a report earned, from its row or its thread ({ credit: { points } }), or 0. */
+export function creditPoints(of) {
+  const n = Number(of?.credit?.points);
+  return Number.isInteger(n) && n > 0 ? n : 0;
+}
+
+/** PURE: the line over the list: { points: '41 points', after: '. 13 of them led to a change.' }, or null with none. */
+export function creditTotal(credits) {
+  const points = Number(credits?.points);
+  const reports = Number(credits?.reports);
+  if (!Number.isInteger(points) || points <= 0) return null;
+  return { points: pointWords(points), after: reports > 0 ? `. ${reports} of them led to a change.` : '.' };
+}
+
+/**
+ * PURE: a thread's credit in words: { points, thanks, lines: [{ points: '+3', text }] }, or null when it earned
+ * nothing. A line without text is one the team kept for itself, so only its kind shows.
+ */
+export function creditWords(credit) {
+  const total = creditPoints({ credit });
+  const items = Array.isArray(credit?.items) ? credit.items.filter((i) => Number(i?.points) > 0) : [];
+  if (!total || !items.length) return null;
+  const changes = items.filter((i) => i.kind !== 'partial_or_clue').length;
+  const thanks = !changes ? 'Thank you! This report helped.' : changes === 1 ? 'Thank you! This report led to a change.' : `Thank you! This report led to ${changes} changes.`;
+  return {
+    points: `+${pointWords(total)}`,
+    thanks,
+    lines: items.map((i) => {
+      const kind = CREDIT_KIND_WORDS[i.kind] || 'A change';
+      const text = typeof i.text === 'string' ? i.text.trim() : '';
+      return { points: `+${i.points}`, text: `${kind}${i.lab ? `, ${REPORT_TEXT.creditLab}` : ''}${text ? `: ${text}` : ''}` };
+    }),
+  };
 }
 
 /** A refusal's words (the site's own message when it gave one). */

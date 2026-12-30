@@ -82,11 +82,12 @@ describe('Lab bonus is admin only: the Credit box pre-ticks from the hint and al
   const box = js.slice(js.indexOf("// == A report's credit"), js.indexOf('// == Credits tab =='));
 
   it('pre-ticks a first score from labSuggested, an existing credit from its own flag', () => {
-    assert.match(box, /labBox\.checked = c \? c\.labTested === true : r\.labSuggested === true;/);
+    assert.match(box, /name: 'lab_tested', checked: isNew \? first && credit\.answer\.labSuggested === true : item\.labTested === true/);
+    assert.match(box, /const first = isNew && !credit\.answer\.items\.length;/);
   });
 
   it('sends lab_tested, true or false, on every save', () => {
-    assert.match(box, /labTested: labBox \? labBox\.checked : undefined/);
+    assert.match(box, /labTested: lab\.checked/);
     assert.doesNotMatch(box, /labTouched|creditExists/);
   });
 

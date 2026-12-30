@@ -204,7 +204,7 @@ describe('the site keeps a score per report (groddle-afternoon-site)', { skip: s
     assert.match(src('src/Team.php'), /public const CAP = 'manage_options';/);
     assert.match(php, /public const BOARD = 10;/);
     assert.match(php, /'REPLACE INTO ' \. \$this->db->table\(self::TABLE\)/, 'scoring again replaces the row');
-    assert.match(php, /AND t\.player_user_id NOT IN \(\?\) ORDER BY t\.id ASC', \[self::SCORABLE, self::EXCLUDED\]\);/, 'Austin\'s own reports are never waiting to be scored');
+    assert.match(php, /return \['status IN \(\?\) AND player_user_id NOT IN \(\?\) AND [^\n]+ \[self::SCORABLE, self::EXCLUDED\]\];/, 'Austin\'s own reports are never waiting to be scored');
     assert.match(php, /LEFT JOIN ' \. \$db->table\(AdminConsole::BANS\) \. ' b ON b\.user_id = c\.player_user_id/, 'banned players are known to rank');
   });
 
@@ -214,10 +214,13 @@ describe('the site keeps a score per report (groddle-afternoon-site)', { skip: s
     assert.deepEqual(routes, [
       ['Get', '/groddle/v1/admin/tickets/{id:\\d+}/credit', 'Access::Cap, self::ADMIN'],
       ['Put', '/groddle/v1/admin/tickets/{id:\\d+}/credit', 'Access::Cap, self::ADMIN'],
+      ['Post', '/groddle/v1/admin/tickets/{id:\\d+}/credit/items', 'Access::Cap, self::ADMIN'],
+      ['Put', '/groddle/v1/admin/tickets/{id:\\d+}/credit/items/{item:\\d+}', 'Access::Cap, self::ADMIN'],
+      ['Delete', '/groddle/v1/admin/tickets/{id:\\d+}/credit/items/{item:\\d+}', 'Access::Cap, self::ADMIN'],
       ['Get', '/groddle/v1/admin/credits', 'Access::Cap, self::ADMIN'],
     ]);
     assert.match(php, /private const ADMIN = 'manage_options';/);
-    assert.match(php, /AdminConsole::recordAction\(\$this->minn->db, \$admin->id, \$player, 'credit', \[/);
+    assert.match(php, /AdminConsole::recordAction\(\$this->minn->db, \$admin, \(int\) \$row\['player_user_id'\], 'credit', \[/);
     assert.match(src('src/Extension.php'), /new AdminReportCredits\(\$minn\)/);
     assert.match(src('src/Extension.php'), /ContributeCredits::register\(\$minn\);/);
   });
@@ -244,7 +247,7 @@ describe('the site keeps a score per report (groddle-afternoon-site)', { skip: s
     const codes = { noneWithPoints: 'groddle_credit_points', kindZero: 'groddle_credit_points', overCap: 'groddle_credit_points', stringPoints: 'groddle_credit_points', badKind: 'groddle_credit_kind', nothing: 'groddle_credit_kind', oddPoints: 'groddle_credit_kind', noReason: 'groddle_credit_reason', longReason: 'groddle_credit_reason', badBy: 'groddle_credit_by', longRef: 'groddle_credit_refs', manyRefs: 'groddle_credit_refs', refObject: 'groddle_credit_refs' };
     for (const [k, code] of Object.entries(codes)) assert.deepEqual([i[k].code, i[k].status], [code, 400], k);
     // #1551: labTested and worth (points with the Lab bonus); a row from before the column reads as not Lab tested.
-    assert.deepEqual(out.out, { ticket: 12, points: 4, labTested: false, worth: 4, kind: 'bug_fixed', reason: 'Two bugs', refs: ['game 3cfc9a44d', 'game v0.8.0'], by: 'agent', at: '2026-11-03T21:00:00Z' });
+    assert.deepEqual(out.out, { ticket: 12, points: 4, labTested: false, labs: 0, worth: 4, kind: 'bug_fixed', reason: 'Two bugs', refs: ['game 3cfc9a44d', 'game v0.8.0'], by: 'agent', at: '2026-11-03T21:00:00Z' });
     // The site's order is the tool's.
     assert.deepEqual(out.rank.map((t) => t.id), ORDER);
     assert.deepEqual(out.rank3.map((t) => t.id), [6, 3, 7]);
@@ -327,18 +330,16 @@ describe('the site keeps a score per report (groddle-afternoon-site)', { skip: s
 
   it('the console: a Credit box on each report, a Credits tab, and the log in words', async () => {
     const page = src('src/AdminConsolePage.php');
-    for (const hook of ['data-console-tab="credits"', 'data-console-credit-form', 'data-console-credit-kind', 'data-console-credit-points', 'data-console-credits', 'data-console-board', 'data-console-unscored']) assert.ok(page.includes(hook), hook);
-    for (const [kind, n] of Object.entries(KINDS)) assert.ok(page.includes(`<option value="${kind}">`) && page.includes(`(${n})</option>`), kind);
-    assert.match(page, /name="points" type="number" min="0" max="8"/);
-    assert.match(page, /name="reason" type="text" maxlength="200" required/);
+    for (const hook of ['data-console-tab="credits"', 'data-console-credit hidden', 'data-console-credit-filter', 'data-credit="none"', 'data-credit="scored"', 'data-console-status-count="unscored"', 'data-console-credits', 'data-console-board', 'data-console-unscored']) assert.ok(page.includes(hook), hook);
+    // Austin 2026-12-30: the credit is under the report's title, before what the game knew and the messages.
+    assert.ok(page.indexOf('data-console-credit hidden') > page.indexOf('data-console-thread-reopen') && page.indexOf('data-console-credit hidden') < page.indexOf('data-console-context>'));
     const js = src('console/console.js');
-    for (const route of ['admin/tickets/${id}/credit', 'admin/tickets/${creditFor}/credit', "method: 'PUT'", "api.call('admin/credits')"]) assert.ok(js.includes(route), route);
+    for (const route of ['admin/tickets/${id}/credit', 'admin/tickets/${id}/credit/items${item}', "api.call('admin/credits')"]) assert.ok(js.includes(route), route);
     const mod = HAS_SITE ? await import(pathToFileURL(sitePath('console/console.js')).href) : {};
     assert.deepEqual(mod.CREDIT_KINDS, KINDS);
+    assert.deepEqual(Object.keys(mod.CREDIT_SHORT), Object.keys(KINDS));
     assert.equal(mod.CREDIT_CAP, CAP);
     assert.deepEqual(mod.refsFrom(' game a1,  game  v0.8.0 ,, game a1 '), ['game a1', 'game v0.8.0']);
-    assert.deepEqual(mod.creditBody({ kind: 'bug_fixed', points: '', reason: ' Fixed ', refs: 'game a1' }), { kind: 'bug_fixed', points: 3, reason: 'Fixed', refs: ['game a1'] });
-    assert.deepEqual(mod.creditBody({ kind: 'bug_fixed', points: '5', reason: 'x', refs: '' }).points, 5);
     assert.equal(mod.creditWords(null), 'Not scored yet');
     assert.equal(mod.creditWords({ points: 4, kind: 'bug_fixed', by: 'agent' }), '4 points, Bug fixed, by the agent');
     assert.equal(mod.creditWords({ points: 1, kind: 'partial_or_clue', by: 'admin' }), '1 point, Partial fix or clue');

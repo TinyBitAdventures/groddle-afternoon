@@ -35,11 +35,15 @@
  * The rubric (the site's ReportCredits::KINDS): safety_fix 5 (a fix that keeps
  * saves, accounts or security safe), bug_fixed 3, improvement_shipped 2,
  * partial_or_clue 1, none 0 (working as Glitch intended, the same player's repeat,
- * withdrawn, nothing changed; the reason says so kindly). A report with several
- * changes scores its best one plus 1 for each other (extras), at most 8.
+ * withdrawn, nothing changed; the reason says so kindly). A report that holds
+ * several things scores each on its own (Austin 2026-12-30): list them in "scores",
+ * and "points" is their sum. (An older proposal without "scores" is its best change
+ * plus 1 for each other, at most 8.)
  * The proposals file:
  *   {"version":1,"source":url,"read_at":iso,"rubric":{…},
  *    "proposals":[{"ticket","player":{id,name},"status","subject","kind","points","items":[…],"reason","refs":[…]}],
+ *    ("scores":[{"kind","reason","refs":[…],"lab_tested"?,"shown"?}] on a proposal: its things one by one; shown: the
+ *    player reads that line in the game)
  *    "skipped":[{"ticket","player","why"}],"notes":[…]}   items: each change the report led to, so
  *   extras = items - 1; createdAt: when the report was sent (the board's tie-break); notes: judgement
  *   calls for Austin to look at, shown in the .md
@@ -70,8 +74,18 @@ export function pointsFor(kind, extras = 0) {
   return Math.min(CAP, KINDS[kind] + Math.max(0, Math.trunc(extras)));
 }
 
-/** What is wrong with one proposal (an empty list when nothing). */
+/** The most things one report holds (ReportCredits::ITEMS_MAX). */
+export const ITEMS_MAX = 20;
+
+/** What is wrong with one proposal (an empty list when nothing). One with "scores" is checked thing by thing. */
 export function proposalProblems(p) {
+  if (Array.isArray(p?.scores)) {
+    const out = p.scores.flatMap((s, i) => proposalProblems({ ticket: p.ticket, player: p.player, kind: s?.kind, points: KINDS[s?.kind], reason: s?.reason, refs: s?.refs }).map((w) => `scores ${i + 1}: ${w}`));
+    if (!p.scores.length || p.scores.length > ITEMS_MAX) out.push(`scores holds 1 to ${ITEMS_MAX} things`);
+    const sum = p.scores.reduce((n, s) => n + (KINDS[s?.kind] || 0), 0);
+    if (p.points !== sum) out.push(`points ${p.points} is not the sum of its scores (${sum})`);
+    return out;
+  }
   const out = [];
   if (!Number.isInteger(p?.ticket) || p.ticket <= 0) out.push('ticket is not an id');
   if (!(p?.kind in KINDS)) out.push(`kind "${p?.kind}" is not one of ${Object.keys(KINDS).join(', ')}`);
@@ -337,7 +351,7 @@ async function apply(args) {
       console.log(`#${p.ticket}: on ${api.site} it is another report ("${there.ticket.subject}" from ${there.ticket.player.name}), skipped`);
       continue;
     }
-    const body = { kind: p.kind, points: p.points, reason: p.reason, refs: p.refs, by: 'agent' };
+    const body = p.scores ? { items: p.scores, by: 'agent' } : { kind: p.kind, points: p.points, reason: p.reason, refs: p.refs, by: 'agent' };
     if (!args.yes) { console.log(`#${p.ticket}: would PUT ${JSON.stringify(body)}`); continue; }
     await api.rest('PUT', `/groddle/v1/admin/tickets/${p.ticket}/credit`, body);
     done++;

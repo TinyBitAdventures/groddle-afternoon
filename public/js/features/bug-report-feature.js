@@ -1086,6 +1086,17 @@ const STYLE = `
 [data-ui="modern"] #bug-report-panel .reports-read-note::before { content: "✓"; content: "✓" / ""; margin-right: var(--space-1); color: var(--status-good); }
 /* Ticket 49: Working on it, an administrator's mark. */
 [data-ui="modern"] #bug-report-panel .reports-chip.is-working { background: color-mix(in srgb, var(--status-warn) 24%, transparent); color: var(--warn); }
+/* Austin 2026-12-30: what a report earned, gold with its own dark ink in light and dark alike: the total over the list,
+   a tag on a row, and in a thread a line for each thing in it that led to a change. */
+[data-ui="modern"] #bug-report-panel :is(.reports-points, .reports-credit, .reports-credit-total) { background: var(--c-gold-93); color: var(--c-brown-28); }
+[data-ui="modern"] #bug-report-panel .reports-points { flex: none; padding: 1px var(--space-2); border-radius: var(--radius-pill); font-size: var(--fs-xs); font-weight: var(--fw-heavy); }
+[data-ui="modern"] #bug-report-panel .reports-credit-total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); font-size: var(--fs-s); }
+[data-ui="modern"] #bug-report-panel .reports-credit { flex: none; padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); font-size: var(--fs-s); }
+#bug-report-panel :is(.reports-credit, .reports-credit-total)[hidden] { display: none; }
+#bug-report-panel .reports-credit-total a { color: inherit; font-weight: var(--fw-bold); }
+#bug-report-panel .reports-credit-head { margin: 0; }
+#bug-report-panel .reports-credit-lines { display: grid; gap: 2px; margin: var(--space-1) 0 0; padding: 0; list-style: none; }
+#bug-report-panel .reports-credit-lines li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); overflow-wrap: anywhere; }
 [data-ui="modern"] #bug-report-panel .reports-empty { margin: var(--space-4) 0; color: var(--text-muted); line-height: var(--lh-body); text-align: center; }
 /* #744: Older reports, the next page of the list, centred after it (a finger's height on a phone). */
 [data-ui="modern"] #bug-report-panel .reports-older { align-self: center; margin: var(--space-2) 0 var(--space-1); }

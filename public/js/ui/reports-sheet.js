@@ -120,7 +120,7 @@
  * [data-react-add], [data-react-chip], [data-react-picker], [data-react-pick]; canvas data reportReact.
  */
 
-import { IDEA_LIST_PATH, REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=7f56d36b';
+import { CREDIT_HOW_PATH, IDEA_LIST_PATH, creditPoints, creditTotal, creditWords, REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=ca601404';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=4aeb3c54';
 import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=98b5b539';
@@ -181,6 +181,8 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   let state = 'closed';
   let view = 'list';
   let tickets = [];
+  /** What this character's reports earned in all: { points, reports } (Austin 2026-12-30), or null. */
+  let credits = null;
   // #744: whether the site has older reports than the pages here, how many rows its pages gave
   // (the next page's offset), and an Older reports load under way.
   let more = false;
@@ -195,6 +197,8 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   let loading = false;
   // Ticket 49: whether the report's first message can still be changed, and whether its box is open.
   let editable = false;
+  /** What the open report earned: { points, items }, or null. */
+  let credit = null;
   let editing = false;
   let shot = null;
   let picture = null;
@@ -307,7 +311,17 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     line.append(doc.createTextNode(T.ideaListBefore), e('a', { href: IDEA_LIST_PATH, target: '_blank', rel: 'noopener' }, T.ideaListLink), doc.createTextNode(T.ideaListAfter));
     return line;
   };
-  listView.append(labBanner, tabs, tabPanel, ideaLine());
+  // What your reports earned, over the list (Austin 2026-12-30): nothing until one led to a change.
+  const creditLine = e('p', { class: 'reports-credit-total', hidden: true, 'data-reports-credit-total': '' });
+  const drawCreditLine = () => {
+    const total = creditTotal(credits);
+    creditLine.hidden = !total;
+    if (!total) return;
+    const words = e('span');
+    words.append(doc.createTextNode(T.creditTotalBefore), e('b', {}, total.points), doc.createTextNode(total.after));
+    creditLine.replaceChildren(words, e('a', { href: CREDIT_HOW_PATH, target: '_blank', rel: 'noopener', title: T.creditHowHint }, T.creditHow));
+  };
+  listView.append(labBanner, creditLine, tabs, tabPanel, ideaLine());
   // A thread.
   const threadView = e('section', { class: 'reports-view reports-thread-view', 'data-reports-thread-view': '', hidden: true });
   const threadHead = e('div', { class: 'reports-thread-head' });
@@ -336,7 +350,24 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   const closeTicket = e('button', { type: 'button', class: 'reports-btn is-quiet', 'data-reports-close-ticket': '' }, T.closeTicket);
   const sendReply = e('button', { type: 'button', class: 'reports-btn', 'data-reports-send-reply': '' }, T.replySend);
   threadActs.append(closeTicket, sendReply);
-  threadView.append(threadHead, msgs, threadRead, closedNote, replyLabel, reply, replyTray, replyPicRow, threadActs);
+  // What this report earned and for what: a line for each thing in it that led to a change. After the messages: a thread
+  // opens at its newest one, so over them it would be out of sight.
+  const creditCard = e('section', { class: 'reports-credit', 'aria-label': 'What this report earned', hidden: true, 'data-reports-credit': '' });
+  const drawCredit = () => {
+    const w = creditWords(credit);
+    creditCard.hidden = !w;
+    if (!w) return;
+    const head = e('p', { class: 'reports-credit-head' });
+    head.append(e('b', {}, w.points), doc.createTextNode(` ${w.thanks}`));
+    const lines = e('ul', { class: 'reports-credit-lines' });
+    lines.append(...w.lines.map((l) => {
+      const li = e('li');
+      li.append(e('b', {}, l.points), e('span', {}, l.text));
+      return li;
+    }));
+    creditCard.replaceChildren(head, lines);
+  };
+  threadView.append(threadHead, msgs, threadRead, creditCard, closedNote, replyLabel, reply, replyTray, replyPicRow, threadActs);
   // Editing the report's first message in place (ticket 49): one box, kept across redraws.
   const editLabel = e('label', { for: 'reports-edit-text', class: 'reports-label' }, T.editLabel);
   const editBox = e('textarea', { id: 'reports-edit-text', class: 'reports-text reports-edit-text', maxlength: String(REPORT_MAX), rows: '4', 'data-reports-edit-text': '' });
@@ -481,6 +512,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
         labBanner.hidden = true;
       }
     }
+    drawCreditLine();
     filter.hidden = tickets.length < REPORT_FILTER_MIN && !filter.value;
     const q = filter.hidden ? '' : filter.value.trim();
     const shown = shownTickets();
@@ -495,7 +527,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       const li = e('li', { class: 'reports-row', 'data-ticket': t.id, 'data-unread': t.unread ? '1' : null });
       const replied = showsReplied(t);
       const read = readByTeamWords(t, now());
-      const btn = e('button', { type: 'button', class: 'reports-row-btn', 'aria-haspopup': 'menu', 'aria-keyshortcuts': 'Shift+F10', 'aria-label': `${t.subject}, ${reportNumber(t) ? `${reportNumber(t)}, ` : ''}${STATUS_WORDS[t.status] || t.status}${replied ? `, ${T.replied}` : ''}${read ? `, ${read}` : ''}${t.unread ? `, ${T.unreadDot}` : ''}` });
+      const btn = e('button', { type: 'button', class: 'reports-row-btn', 'aria-haspopup': 'menu', 'aria-keyshortcuts': 'Shift+F10', 'aria-label': `${t.subject}, ${reportNumber(t) ? `${reportNumber(t)}, ` : ''}${STATUS_WORDS[t.status] || t.status}${creditPoints(t) ? `, +${creditPoints(t)}` : ''}${replied ? `, ${T.replied}` : ''}${read ? `, ${read}` : ''}${t.unread ? `, ${T.unreadDot}` : ''}` });
       const top = e('span', { class: 'reports-row-top' });
       if (t.unread) top.append(e('span', { class: 'reports-dot', title: T.unreadDot, 'aria-hidden': 'true' }));
       top.append(e('span', { class: 'reports-subject' }, t.subject || T.sheet));
@@ -503,6 +535,8 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       chip(c, t.status);
       // #225: an administrator replied to it, even if it has closed since.
       if (replied) top.append(e('span', { class: 'reports-replied', 'data-reports-replied': '', title: T.repliedHint, 'aria-hidden': 'true' }, T.replied));
+      const earned = creditPoints(t);
+      if (earned) top.append(e('span', { class: 'reports-points', title: `This report earned ${earned === 1 ? '1 point' : `${earned} points`}`, 'aria-hidden': 'true', 'data-reports-points': '' }, `★ +${earned}`));
       top.append(c);
       // #261: the report's number first, so a player can refer to it.
       const line = e('span', { class: 'reports-line' }, numberedLine(t, now()));
@@ -537,6 +571,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     title.textContent = ticket.subject || T.sheet;
     chip(threadChip, ticket.status);
     threadWhen.textContent = numberedLine(ticket, now());
+    drawCredit();
     const canEdit = canEditFirst({ editable, messages });
     if (!canEdit) editing = false;
     msgs.replaceChildren(...messages.map((m, i) => {
@@ -913,6 +948,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       let r = await api.list();
       let rows = Array.isArray(r?.tickets) ? r.tickets : [];
       let got = rows.length;
+      credits = r?.credits || null;
       while (r?.more === true && got < keep) {
         r = await api.list(got);
         const page = Array.isArray(r?.tickets) ? r.tickets : [];
@@ -972,6 +1008,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     messages = [];
     picture = null;
     editable = false;
+    credit = null;
     editing = false;
     drawThread();
     say(T.loading);
@@ -981,6 +1018,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       messages = r.messages || [];
       picture = r.picture || null;
       editable = r.editable === true;
+      credit = r.credit || null;
       // Read now: its dot goes, and the badge with it.
       const row = tickets.find((t) => t.id === id);
       if (row) Object.assign(row, ticket);
