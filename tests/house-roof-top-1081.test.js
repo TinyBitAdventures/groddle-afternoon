@@ -31,7 +31,7 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4a7b375e');
+const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=08d62192');
 const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=db15f807');
 const { roomPieces, pieceUrl, HOUSE_ROOF_INSET, LAYERS } = await import('../public/js/home-wallpaper.js?v=95782d61');
 const { ROOF_TOP, ROOF_TOP_STYLES, isRoofTopPiece, roofTopRows, roofTopStyle, roofTopUrl } = await import('../public/js/house-roof-top.js?v=f4dee98d');
@@ -332,7 +332,7 @@ describe('#1081 roof tops: the scene wears the house\'s own', () => {
   it('the owner\'s scene asks the house the street shows (homes-feature roofTopOf)', () => {
     const src = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
     assert.match(src, /return ctx\.lotHouse \? shownOwnHouse\(engine\) : houseOf\(ctx\.house \|\| ctx\.style \|\| 'meadow'\);/);
-    assert.match(src, /roof: roofTopOf\(engine\),/);
+    assert.match(src, /roof: roofTopOf\(engine(?:, opts)?\),/);
     assert.match(src, /const room = shellRoom\(opts, engine\);/);
   });
 });

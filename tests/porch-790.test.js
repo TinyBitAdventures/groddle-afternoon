@@ -30,7 +30,7 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { STREET_GROUND_Y, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4a7b375e');
+const { STREET_GROUND_Y, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=08d62192');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=c15fdb7d');
 const { HOUSE_LINE_PREFIX, HOUSE_STYLES, houseLines } = await import('../public/js/home-house.js?v=389e2c38');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=a8bbd053');
@@ -63,8 +63,10 @@ describe('#790 the house\'s porches and steps are lines on the home street', () 
     assert.ok(ups['220']?.length, 'no chassis lines');
     assert.deepEqual(ups['220'].map((r) => r.slice(0, 4)), [[32, -60, 97, -59], [-43, -136, 17, -134], [-109, -230, -24, -205], [-24, -205, 74, -205], [74, -205, 133, -229]]);
     assert.deepEqual(Object.keys(ups).sort(), ['201', '213', '220', '249', '709', '711']);
-    // The Cottage (no base plats), Tiny Hominid, House of Orient and Tipi Tent add none.
-    for (const id of ['cottage', 'hominid', 'orient', 'tipi']) assert.deepEqual(houseLines(id, 0, G), [], id);
+    // The Cottage (no base plats), Tiny Hominid, House of Orient and Tipi Tent added none: the tent still adds none, and the
+    // first three have their roof alone (W385, tests/house-roofs.test.js).
+    assert.deepEqual(houseLines('tipi', 0, G), []);
+    for (const id of ['cottage', 'hominid', 'orient']) assert.ok(houseLines(id, 0, G).every((l) => l.roof === true), id);
   });
 
   it('houseLines stands them from the house\'s foot, mirrored for a house facing left', () => {
@@ -92,9 +94,10 @@ describe('#790 the house\'s porches and steps are lines on the home street', () 
     assert.ok(Math.abs(body.y - (G - 60)) <= 1, `on the step (y ${body.y}, ground ${G})`);
   });
 
-  it('a Cottage street is the walk line alone, as before', () => {
+  it('a Cottage street is the walk line and the Cottage\'s roof (W385)', () => {
     const scene = visitorHomeScene(sceneEngine(), view({ chassis: 'cottage', facingRight: false }), 'street');
     const lines = scene.platforms || scene.background.platformsScreen;
-    assert.deepEqual(lines.map((l) => l.id), ['home-ground']);
+    assert.deepEqual(lines.filter((l) => !l.roof).map((l) => l.id), ['home-ground']);
+    assert.equal(lines.filter((l) => l.roof).length, houseLines('cottage').length);
   });
 });

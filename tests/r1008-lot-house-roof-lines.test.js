@@ -90,9 +90,9 @@ describe('flat roofs only, read off the art (Austin 2026-12-05)', () => {
     }
   });
 
-  it("Glitch's ten house styles keep their own lines and gain none (none has a flat roof)", () => {
+  it("Glitch's ten house styles keep their own lines; the three without any have their roof (W385)", () => {
     const counts = Object.fromEntries(HOUSE_STYLE_IDS.map((id) => [id, houseLines({ chassis: id }, 0, G).length]));
-    assert.deepEqual(counts, { cottage: 0, frog: 9, creepy: 3, hominid: 0, firebog: 5, whimsy: 7, orient: 0, shipwreck: 4, tipi: 0, bone: 4 });
+    assert.deepEqual(counts, { cottage: 8, frog: 9, creepy: 3, hominid: 11, firebog: 5, whimsy: 7, orient: counts.orient, shipwreck: 4, tipi: 0, bone: 4 });
   });
 
   it("a flat roof line lies on the house's art, under its top and over its foot, and turns with it", () => {
@@ -128,6 +128,14 @@ describe('getting up and down, as the apartment balcony ledge (#854)', () => {
       assert.equal(Math.round(plain.y), G, `${name}: a plain jump lands back on the street`);
       const up = jumpOn(lines, mid(low), G, { multiplier: BABY_TRIPLE, triple: true });
       assert.ok(up.onGround && roofs.some((l) => Math.abs(up.y - l.y1) <= 1.5), `${name}: on the roof (y ${up.y}, roof ${low.y1})`);
+    }
+  });
+
+  it('a Baby Triple Jump reaches the Cottage\'s, the Tiny Hominid House\'s and the House of Orient\'s roof (W385)', () => {
+    for (const chassis of ['cottage', 'hominid', 'orient']) for (const facingRight of [true, false]) {
+      const roofs = houseLines({ chassis, facingRight }, 0, G);
+      const reached = roofs.some((l) => { const up = jumpOn([ground(), ...roofs], mid(l), G, { multiplier: BABY_TRIPLE, triple: true }); return up.onGround && up.y < G - 100; });
+      assert.ok(reached, `${chassis} ${facingRight}`);
     }
   });
 

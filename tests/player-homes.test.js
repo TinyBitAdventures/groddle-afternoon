@@ -128,7 +128,7 @@ describe('the homes section: a card per home, outsides only, hidden ones left ou
 
   it('the profile draws it, the Tower view with its own hint, and the page\'s styles cover both themes and phones', () => {
     const pages = site('src/PlayerPages.php');
-    assert.match(pages, /return \$this->homesSection\(\$who\)\n\s*\. self::snapsSection/);
+    assert.match(pages, /return \$near\n\s*\. \$this->homesSection\(\$who\)\n\s*\. self::snapsSection/);
     assert.match(pages, /'focus' => \$towerAt, 'hintId' => 'hd-hint-tower'/);
     assert.match(pages, /PlayerHomes::found\(\(new HomesMap\(\$this->minn, \$this->root\)\)->places\(\), PlayerHomes::claims\(\$db, \$id\), \$who\['own'\]\)/);
     const css = site('style.css');

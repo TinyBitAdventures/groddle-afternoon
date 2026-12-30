@@ -34,6 +34,7 @@
 import { HOUSE_ART } from './home-house-art.js?v=404470df';
 import { HOUSE_FLAMES } from './home-house-flames.js?v=d86cc795';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
+import { HOUSE_ROOFS } from './house-roofs.js';
 import { ALAKOL_HOUSES, LOT_HOUSE_CHASSIS, MEADOW_HOUSES, QUARTER_HOUSES, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=7c8e1d0e';
 
 export { LOT_HOUSE_CHASSIS };
@@ -415,7 +416,9 @@ export const HOUSE_LINE_PREFIX = 'home-house-';
  * House of Whimsy's ledges, the Shipwreck's decks and the Bone Dwelling's bones
  * (items/catalog_furniture.js furniture_chassis 3334-3523, js/furniture-plats-data.js). Facing left
  * mirrors them about the foot (getPlatsAndWalls). The Groddle Cottage, Tiny Hominid House, House of
- * Orient and Tipi Tent add none. Each keeps the source's platform_item_perm: -1, a stack let go over
+ * Orient and Tipi Tent added none; here the first three have their roof, read off its art, one line a stretch, as
+ * the Quarter's painted houses do (js/house-roofs.js; ours, Austin 2026-12-30: "Can we allow folks to walk on
+ * these roofs?"), for players only: a stack let go up there drops to the street. Each other keeps the source's platform_item_perm: -1, a stack let go over
  * it rests on it (walk-surface.js isItemSolid, as on any street line); 0, players only (the Frog
  * House's tongue stairs). `prefix` names the lines (a quarter lot's: quarter-feature.js).
  * #805: like a room's furniture lines (home-decor.js furniturePlatforms) they are `reachOpen`: the house
@@ -433,6 +436,13 @@ export function houseLines(house, x = 0, groundY = 0, { prefix = HOUSE_LINE_PREF
     const lines = lotHouseRoofLines(art.sprite, art.w, art.h, { x, y: groundY, mirrored: h.facingRight === true, prefix });
     // #1008 follow-up: Alakol roofs on a home street hold dropped stacks (and carry roof stacks across style changes).
     return Object.hasOwn(ALAKOL_HOUSES, art.sprite) ? lines.map((l) => ({ ...l, item_perm: -1 })) : lines;
+  }
+  const roofs = HOUSE_ROOFS[styleId(h.chassis)];
+  if (roofs) {
+    const right = h.facingRight === true;
+    const pts = roofs[normalizeHouseConfig(h.chassis, h.config).roof - 1].map(([px, py]) => [Math.round((Number(x) || 0) + (right ? px : -px)), Math.round((Number(groundY) || 0) + py)]);
+    if (!right) pts.reverse();
+    return pts.slice(1).map(([x2, y2], i) => ({ id: `${prefix}${i}`, x1: pts[i][0], y1: pts[i][1], x2, y2, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true }));
   }
   const up = HOUSE_STYLES[styleId(h.chassis)]?.upgradeId;
   const rows = up ? FURNITURE_PLATS[HOUSE_CHASSIS]?.upgrades?.[up] || [] : [];

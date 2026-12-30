@@ -24,6 +24,7 @@
  * Run: node --test tests/friend-apartment-door-1024.test.js
  */
 import assert from 'node:assert/strict';
+import { houseLot, normalizeHouse } from '../public/js/home-house.js';
 import { after, before, describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -32,9 +33,9 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=8c675ff2';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=4a7b375e';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9ba2f59f';
+import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=a35a429e';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=08d62192';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de3f17ae';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=3a19710d';
 import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=212c234b';
 import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=4c83c7d6';
@@ -169,7 +170,10 @@ describe('a friend\'s house door (home-street-mp-feature, the real session)', ()
     assert.equal(marks().length, 1);
     const m = marks()[0];
     assert.equal(m.x, door.x, 'over the door\'s middle');
-    assert.equal(m.y, door.y - door.height - 20, 'its foot clear over the door piece\'s top and its trim');
+    // #2122: over the roof, so a hover on the house is never the apartment's.
+    const house = normalizeHouse(null, NUB_VIEW.home.style);
+    const { bounds } = houseLot(house.chassis, house.config, house.facingRight);
+    assert.ok(m.y < door.y + bounds.t && m.y > door.y + bounds.t - 40, `its foot just clear of the roof (${m.y})`);
     assert.equal(engine.data.hsAptMark, `${m.x},${m.y}`);
     assert.equal(m._markH, 40, 'small');
     assert.equal(towerMarkSize('gregarious', 40).h, 40);
