@@ -74,7 +74,7 @@ const listed = (parts) => (parts.length < 3 ? parts.join(' and ') : `${parts.sli
 
 /**
  * PURE: the list, from [{ classId, count, max }]. { total, rows: [{ id, name, icon, count, max, fit, share, state }], notes }.
- * `max` null for one Glitch never limited; `fit` the most that all have room (none sulks), what the list counts to; `state` '' (happy), 'crowded' or 'leaving'.
+ * `max` null for a kind with no limit; `fit` the most that all have room (none sulks), what the list counts to; `state` '' (happy), 'crowded' or 'leaving'.
  */
 export function homeAnimalsView(counts) {
   const by = new Map((counts || []).map((c) => [c.classId, c]));
