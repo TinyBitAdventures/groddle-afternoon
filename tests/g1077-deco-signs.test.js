@@ -103,3 +103,9 @@ describe('#570 sign decos keep and print their words', () => {
     assert.match(fn, /spr\.zIndex = SIGN_DECO_Z \+ \(deco\.z \|\| 0\);/);
   });
 });
+
+it('a sign whose end tag was cut short prints only its words (the theatre board in The Greedy Street)', () => {
+  assert.equal(parseSignMarkup('<font face="VAGRoundedLightEmbed" size="26">PRESENTING<').text, 'PRESENTING');
+  assert.equal(parseSignMarkup('<font size="26">PRESENTING</fon').text, 'PRESENTING');
+  assert.equal(parseSignMarkup('Piggies <3').text, 'Piggies <3');
+});

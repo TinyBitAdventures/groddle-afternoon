@@ -95,6 +95,7 @@ export function parseSignMarkup(markup) {
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/p>\s*<p\b[^>]*>/gi, '\n')
     .replace(/<[^>]*>/g, '')
+    .replace(/<\/?[a-z]*$/i, '') // an end tag cut short in the original ("PRESENTING<"); "<3" stays
     .replace(/&(#\d+|[a-z]+);/gi, (all, name) => (name[0] === '#' ? String.fromCodePoint(Number(name.slice(1))) : ENTITIES[name.toLowerCase()] ?? all))
     .split('\n')
     .map((line) => line.replace(/\s+/g, ' ').trim())
