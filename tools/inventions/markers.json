@@ -2693,6 +2693,9 @@
     "stand-in: from Tiny Speck's glitch-overlays with a plain stand-in": "overlay-stand-in-cards",
     "stand-in: label?: string }} opts `label` is what the stand-in shows": "overlay-stand-in-cards"
   },
+  "public/js/overlays.js": {
+    "ours: \"100 coins today!\" at every other limit; I1110 (ours): a limit that is neither 100 nor 150 (110 to": "max-quoins-today-rainbow"
+  },
   "public/js/pace.js": {
     "invented: * stay Glitch's. tools/inventions/inventions.json entry": "remake-pace",
     "ours: * Ours (register G983, Austin 2026-11-17): players": "remake-pace"
@@ -2975,6 +2978,8 @@
   "public/js/quest-rooms/esquibeth.js": {
     "glitch-had-none: (turn_up_sound_overlay, LINES.soundBanner). Glitch had no button on": "esquibeth-sound-button",
     "ours: * Ours, for want of a source: the walk lines (along the": "ours-measured-rooms",
+    "ours: * Ours: the original's window was 760 px wide and": "esquibeth-camera-follows-her",
+    "ours: * are the other way round from ours: in the overlays the pose that throws the C (our": "esquibeth-camera-follows-her",
     "ours: * only the words; ours adds \"Turn sound on\" while sound is off, above": "esquibeth-sound-button",
     "remake-own: * the narration is the remake's own (G310): only the beats (when a": "ours-quest-room-esquibeth"
   },
@@ -3953,6 +3958,7 @@
   "public/js/winter-walk-streets.js": {
     "no-source: * Ours (no source shows them): the walk lines. The boardwalk's": "ours-measured-rooms",
     "no-source: * Ours (no source shows them): the walk lines. The floor's on": "ours-measured-rooms",
+    "no-source: the jump sets it off is read from the pictures; no source says": "ours-winter-walk",
     "ours: * Ours (no source shows them): the walk lines. The": "ours-measured-rooms",
     "ours: * Ours (no source shows them): the walk lines. The #2": "ours-measured-rooms",
     "ours: pictures show them hanging on the way out; ours.": "ours-measured-rooms"

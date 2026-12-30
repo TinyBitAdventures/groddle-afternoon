@@ -20344,6 +20344,35 @@
       "why": "Glitch's menu opened a player info card with the level, the latest skill and badge (PlayerInfoDialog.as). Here the profile page has those, so the menu itself only says the level.",
       "noCompare": "A few words in a menu, no picture of its own.",
       "rows": []
+    },
+    {
+      "id": "max-quoins-today-rainbow",
+      "title": "A daily quoin limit that is neither 100 nor 150 ends under \"max quoins today!\" (I1110)",
+      "kind": "visual",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/overlays.js",
+          "symbol": "quoinLimitRainbow"
+        }
+      ],
+      "why": "inc_stats.js 686-699 shows the 150 arc at 150 and \"100 coins today!\" at every other limit, so a limit of 110 to 140 named a number the player had not reached. Tiny Speck drew a \"max quoins today!\" arc and never used it; it is shown for those limits.",
+      "noCompare": "The arc is Tiny Speck's own art, shown unchanged.",
+      "rows": []
+    },
+    {
+      "id": "esquibeth-camera-follows-her",
+      "title": "Esquibeth grottos: on a narrow screen the camera leans to her when she walks (I1109)",
+      "kind": "behaviour",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/quest-rooms/esquibeth.js"
+        }
+      ],
+      "why": "The original's window was 760 px wide and showed Esquibeth whole; a phone shows 408 px of the street and had none of her walk. The poses for notes 4 and 5 are the overlays' own, in the order the original's pictures give them.",
+      "noCompare": "A camera move, no drawing of ours.",
+      "rows": []
     }
   ]
 }
