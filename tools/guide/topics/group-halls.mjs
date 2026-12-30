@@ -42,6 +42,7 @@ export default {
         'Members who may decorate can put things in an empty box: click it and choose **Stock**. From then on the box is yours. You set the price, take things back out, and use **Collect currants** for what it has earned.',
       ],
       list: [
+        'With the price you can write a **Slip for the buyer**, a few words shown to buyers as your own. It goes when the box sells out or you stop selling.',
         'A box can also give things away. Choose **Give it away** in place of **Sell it**, and say how many each player may take a day.',
         'Set the price to 0 to stop selling for now.',
         'Tools go in while they are still unused, so whoever gets one gets all its wear. Used tools, furniture and trophies stay out of the boxes.',

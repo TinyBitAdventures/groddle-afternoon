@@ -28,6 +28,7 @@
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneButton, keepCountCaret, openCountField } from './count-chooser.js?v=2c09f704';
 import { bindContextTrigger } from './context-menu.js?v=e619c73c';
 import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=ccad6d32';
+import { slipField, slipStrip } from '../box-slip.js?v=00000000';
 
 const CSS = `
 .hst-win { position: fixed; z-index: calc(var(--z-panel) - 1); left: 50%; top: calc(max(64px, 9vh) + var(--safe-t, 0px)); transform: translateX(-50%);
@@ -115,6 +116,17 @@ const CSS = `
 .hst-dialog .hst-price-row { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-3) 0; font-weight: 800; }
 .hst-dialog .hst-keep-label { min-width: 5.5rem; }
 .hst-dialog .hst-price-row input { width: 9rem; font: inherit; font-weight: 800; padding: 6px 8px; border-radius: var(--radius-md); border: 2px solid var(--c-sand-86); background: var(--surface-bright); color: var(--text); }
+/* I845: the seller's slip: its box under the price, and the strip a buyer reads. */
+.hst-dialog .hst-slip-in { display: block; margin: var(--sp-4) 0 0; font-weight: 800; }
+.hst-dialog .hst-slip-in[hidden] { display: none; }
+.hst-dialog .hst-slip-in textarea { display: block; width: 100%; height: 4em; box-sizing: border-box; margin-top: var(--sp-2); padding: 6px 8px; border-radius: var(--radius-md); border: 2px solid var(--c-sand-86); background: var(--surface-bright); color: var(--text); font: inherit; font-weight: 600; line-height: var(--lh-snug); resize: none; }
+.hst-dialog .hst-slip-in small { display: block; margin-top: var(--sp-2); color: var(--text-muted); font-size: var(--fs-sm); font-weight: 700; line-height: var(--lh-snug); }
+.hst-slip { margin: 0 0 var(--sp-4); padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--border-strong); border-radius: var(--radius-xs); background: var(--surface-parchment); color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-snug); overflow-wrap: anywhere; }
+.hst-slip p { margin: 0; }
+.hst-slip b { font-weight: 800; }
+.hst-slip q { font-style: italic; quotes: '“' '”'; }
+.hst-slip-report { display: block; margin: var(--sp-2) 0 0 auto; padding: 4px 2px; border: 0; background: none; color: inherit; font: inherit; font-size: var(--fs-xs); font-weight: 700; text-decoration: underline; cursor: pointer; }
+.hst-slip-report:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 1px; }
 .hst-dialog .hst-actions { display: flex; justify-content: flex-end; gap: var(--sp-4); margin-top: var(--sp-6); flex-wrap: wrap; }
 .hst-store-item { display: flex; gap: var(--sp-5); align-items: center; }
 .hst-store-item img { width: 56px; height: 56px; object-fit: contain; flex: none; }
@@ -189,6 +201,9 @@ const CSS = `
 :root[data-ui="classic"] .hst-case h3, :root[data-ui="classic"] .hst-case-empty { color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-read li { background: var(--c-navy-34b); color: var(--c-grey-94); }
 :root[data-ui="classic"] .hst-store .hst-copies li { background: var(--c-navy-34b); color: var(--c-grey-87); }
+:root[data-ui="classic"] .hst-dialog .hst-slip-in small { color: var(--c-grey-87); }
+:root[data-ui="classic"] .hst-dialog .hst-slip-in textarea { background: var(--c-grey-94); color: var(--c-navy-30); border-color: var(--c-grey-87); }
+:root[data-ui="classic"] .hst-slip { background: var(--c-navy-34b); color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-store .hst-copies li.is-in { color: var(--c-grey-94); }
 :root[data-ui="classic"] .hst-read .hst-who, :root[data-ui="classic"] .hst-read li.hst-last { color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-read li.hst-last { background: transparent; }
@@ -733,10 +748,10 @@ export function openTrophyCaseWindow(opts) {
  * set_selling_price's input (bag_furniture_sdb.js 241-260): Price per <name>, Quantity, Set price.
  * #1528 `keep` ({ label, value, max, help?, note?(n) }; ours: Glitch had no keep-back): a Keep back
  * field beside the price, how many of the stack stay unsold (0 to max, typed digits only), and
- * `note(n)` the line under it ("6 of 10 for sale"). onSet(priceText, keepText) answers words to
- * show, or '' when it went through.
+ * `note(n)` the line under it ("6 of 10 for sale"). onSet(priceText, keepText, slipText) answers words to
+ * show, or '' when it went through. I845 `slip` ({ value, max }): the slip for the buyer under them.
  */
-export function openPriceDialog({ title, single, qty, value, help = '', submit = 'Set price', cancel = 'Cancel', keep = null, onSet, onClose }) {
+export function openPriceDialog({ title, single, qty, value, help = '', submit = 'Set price', cancel = 'Cancel', keep = null, slip = null, onSet, onClose }) {
   const h = frame('price', title, '', { onClose });
   const body = el('div', { class: 'hst-body' });
   body.append(el('p', { class: 'hst-sub' }, qty));
@@ -768,6 +783,8 @@ export function openPriceDialog({ title, single, qty, value, help = '', submit =
     body.append(knote);
     paintNote();
   }
+  const slipIn = slip ? slipField({ ...slip, onEnter: () => ok.click() }) : null;
+  if (slipIn) body.append(slipIn.root);
   const foot = el('div', { class: 'hst-actions' });
   const no = el('button', { type: 'button', class: 'hst-btn' }, cancel);
   no.addEventListener('click', () => h.close());
@@ -775,7 +792,7 @@ export function openPriceDialog({ title, single, qty, value, help = '', submit =
   const note = noteLine(body);
   ok.addEventListener('click', async () => {
     ok.disabled = true;
-    const why = await onSet(input.value, keepInput ? keepInput.value : null);
+    const why = await onSet(input.value, keepInput ? keepInput.value : null, slipIn ? slipIn.value() : null);
     ok.disabled = false;
     if (why) note(why, true);
     else h.close();
@@ -792,9 +809,9 @@ export function openPriceDialog({ title, single, qty, value, help = '', submit =
  * The store window for one box (StoreBuyUI.as): `item` { label, plural, icon,
  * cost, count }, `have` how many the buyer holds, `max()` the most they can
  * buy now (their currants, the stock, their pack). onBuy(n) answers the words
- * to show, or '' when it went through.
+ * to show, or '' when it went through. I845: `item.slip`, the seller's few words, and onReport(slip) to report them.
  */
-export function openStoreDialog({ title, sub = '', item, have, max, text, onBuy, onClose }) {
+export function openStoreDialog({ title, sub = '', item, have, max, text, onBuy, onReport = null, onClose }) {
   const h = frame('store', title, sub, { onClose });
   h.root.classList.add('hst-store');
   const body = el('div', { class: 'hst-body' });
@@ -818,6 +835,8 @@ export function openStoreDialog({ title, sub = '', item, have, max, text, onBuy,
     top.append(name);
     body.append(top);
     body.append(el('p', { class: 'hst-price', 'data-hst-cost': String(cur.cost) }, text.priceEach(cur.cost)));
+    // I845: the seller's words, on a strip of their own so they never read as the item's.
+    if (cur.slip && cur.count > 0) body.append(slipStrip(cur.slip, { onReport: onReport ? () => onReport(cur.slip) : null }));
     body.append(el('p', { class: 'hst-have' }, text.youHave(have())));
     const most = max(cur);
     n = Math.max(1, Math.min(n, Math.max(1, most)));

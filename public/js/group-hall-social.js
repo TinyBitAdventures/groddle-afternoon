@@ -1167,7 +1167,7 @@ export function normalizeBox(b) {
   const tags = cls && stock > 0 && Array.isArray(b?.tags)
     ? b.tags.slice(0, stock).map((t) => (typeof t === 'string' && t ? t : null))
     : null;
-  return { uid, cls, stock, price, selling: Boolean(cls && stock > 0 && price > 0), income: Math.max(0, Math.floor(Number(b?.income) || 0)), stocker, mine: b?.mine === true, pays: b?.pays === 'bank' ? 'bank' : 'stocker', ...(tags && tags.some(Boolean) ? { tags } : {}), ...freeOf({ cls, stock, price, free: b?.free, today: b?.today }) };
+  return { uid, cls, stock, price, selling: Boolean(cls && stock > 0 && price > 0), income: Math.max(0, Math.floor(Number(b?.income) || 0)), stocker, mine: b?.mine === true, pays: b?.pays === 'bank' ? 'bank' : 'stocker', ...(tags && tags.some(Boolean) ? { tags } : {}), ...(stock > 0 && price > 0 && typeof b?.slip === 'string' && b.slip ? { slip: b.slip.slice(0, 200) } : {}), ...freeOf({ cls, stock, price, free: b?.free, today: b?.today }) };
 }
 
 /**

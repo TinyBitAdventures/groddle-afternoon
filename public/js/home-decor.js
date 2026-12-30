@@ -67,7 +67,7 @@ import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './g
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=2c12bcef';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, keptSlip, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=2c12bcef';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=7a614886';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=2ea13a50';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=6520b224';
@@ -1851,6 +1851,8 @@ function normalizePlaced(row) {
     const price = Math.floor(finite(row?.price, 0));
     if (price > 0 && price <= SDB_PRICE_MAX) out.price = price;
     if (row?.selling === true && out.display && out.price) out.selling = true;
+    // I845: and the seller's few words with it, while it sells.
+    if (out.selling && keptSlip(row?.slip)) out.slip = keptSlip(row.slip);
   }
   if (isCabinetClass(classTsid) && Array.isArray(row?.contents) && row.contents.some(Boolean)) {
     out.contents = normalizeContents(classTsid, row.contents, (c) => stackMaxOf(c));

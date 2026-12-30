@@ -68,6 +68,8 @@ import { normalizeAbout } from '../hall-sign-about.js?v=00000000';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=2c12bcef';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=6520b224';
 import { stackMaxOf } from '../pack-slots.js?v=72edcf38';
+import { reportBoxSlip } from '../box-slip.js?v=00000000';
+import { openReportView } from '../note-view.js?v=8406cba4';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=4c65e6c8';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
@@ -328,7 +330,8 @@ function createSite() {
     decor: (gid, body) => call(`${g(gid)}/decor`, { method: 'PUT', body }),
     open: (gid) => call(`${g(gid)}/open`, { method: 'POST', body: {} }),
     close: (gid) => call(`${g(gid)}/open`, { method: 'DELETE' }),
-    price: (gid, uid, price, free = 0) => call(`${g(gid)}/boxes/${Number(uid)}`, { method: 'PUT', body: { price, ...(free ? { free } : {}) } }),
+    price: (gid, uid, price, free = 0, slip = null) => call(`${g(gid)}/boxes/${Number(uid)}`, { method: 'PUT', body: { price, ...(free ? { free } : {}), ...(slip == null ? {} : { slip }) } }),
+    reportSlip: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/slip/report`, { method: 'POST', body }),
     stock: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/stock`, { method: 'POST', body }),
     take: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/take`, { method: 'POST', body }),
     collect: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/collect`, { method: 'POST', body }),
@@ -3069,7 +3072,7 @@ async function loadShop(engine, job) {
     if (b.uid >= 1 && b.uid <= SHOP_BOXES) boxes.set(b.uid, b);
   }
   for (let uid = 1; uid <= SHOP_BOXES; uid++) if (!boxes.has(uid)) boxes.set(uid, normalizeBox({ uid }));
-  shop = { job, group: owner.id, name: String(a?.group?.name || owner.name), decorate: a?.decorate === true && a?.member === true, member: a?.member === true, lead: a?.lead === true && a?.member === true, gives: Number(a?.gives) > 0, boxes, views: [], spot };
+  shop = { job, group: owner.id, name: String(a?.group?.name || owner.name), decorate: a?.decorate === true && a?.member === true, member: a?.member === true, lead: a?.lead === true && a?.member === true, gives: Number(a?.gives) > 0, slips: Math.max(0, Math.floor(Number(a?.slips) || 0)), boxes, views: [], spot };
   drawShop(engine);
   last = `shop:${job}`;
   publish(engine);
@@ -3167,7 +3170,7 @@ function buyFrom(engine, uid) {
     : null;
   win.handle = openStoreDialog({
     title: HALL_TEXT.shopSign(shop.name),
-    item: { label: labelOf(b.cls), plural: pluralOf(b.cls), icon: iconOf(b.cls), cost: b.price, count: b.stock, ...(copies ? { copies } : {}) },
+    item: { label: labelOf(b.cls), plural: pluralOf(b.cls), icon: iconOf(b.cls), cost: b.price, count: b.stock, ...(copies ? { copies } : {}), slip: engine.query?.('realtimeHidden', b.stocker?.id, engine) ? '' : b.slip || '' },
     have: () => countItem(engine.inv, b.cls),
     max: () => Math.max(0, Math.min(b.stock, Math.floor((Number(engine.pc?.currants) || 0) / Math.max(1, b.price)))),
     text: STORAGE_TEXT,
@@ -3177,6 +3180,12 @@ function buyFrom(engine, uid) {
       c.send('hall_sdb_buy', { group: shop.group, uid: b.uid, op, count: n, price: b.price });
       setTimeout(() => { if (waiting.has(op)) { waiting.delete(op); resolve(HALL_TEXT.offline); } }, 15000);
     }),
+    // I845: your own box's slip is not yours to report.
+    onReport: b.mine ? null : (slip) => {
+      const gid = shop.group;
+      const seller = b.stocker?.id || 0;
+      reportBoxSlip(openReportView, { slip, send: (body) => siteApi().reportSlip(gid, b.uid, { ...body, seller }), toast: (text, ms) => say(engine, text, ms) });
+    },
     onClose: () => { if (storeWin === win) storeWin = null; },
   });
   return true;
@@ -3351,13 +3360,14 @@ async function shopAct(engine, uid, verb) {
       qty: `${labelOf(b.cls)} × ${b.stock}`,
       value: b.price || 1,
       help: HALL_TEXT.priceHelp,
-      onSet: async (text) => {
+      slip: shop.slips ? { value: b.slip || '', max: shop.slips } : null,
+      onSet: async (text, _keep, slip) => {
         const free = choice?.giving() ? choice.limit() : 0;
         if (free === null) return FREE_TEXT.range;
         const price = free ? 0 : parseHallPrice(text);
         if (price === null) return 'Name a price of 0 to 9999999 currants.';
         try {
-          await siteApi().price(gid, uid, price, free);
+          await siteApi().price(gid, uid, price, free, slip);
           last = free ? `free:${uid}:${free}` : `price:${uid}:${price}`;
         } catch (err) {
           return err?.message || HALL_TEXT.offline;

@@ -32,6 +32,7 @@ export default {
       p: [
         'A Storage Display Box holds one kind of thing and shows it on the front. Click it for its menu: **Deposit** adds more, **Remove** takes some out, and **Set selling price** puts it up for sale to visitors.',
         '**Keep back** in the price window is for things you want to keep. That many stay in the box, and only the rest are for sale. When something sells, the currants wait in the box until you choose **Collect currants**.',
+        'You can also write a **Slip for the buyer** in the price window: a few words, up to 140 letters, shown to buyers as your own. It goes when the box sells out or you stop selling.',
       ],
       demo: {
         q: 'homedemo=interior&homefloordemo=built&finderdemo=look&homex=700',

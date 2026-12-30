@@ -93,6 +93,9 @@ export function dressPriceDialog(h, { box, label }) {
     priceRow.hidden = giving;
     if (help?.classList.contains('hst-sub')) help.hidden = giving;
     row.hidden = words.hidden = !giving;
+    // I845: a slip goes with what is sold, not with what is given away.
+    const slip = body.querySelector('[data-hst-slip-field]');
+    if (slip) slip.hidden = giving;
     qty.textContent = giving ? FREE_TEXT.qty(label, box.stock) : sold.qty;
     ok.textContent = giving ? FREE_TEXT.submit : sold.submit;
   };

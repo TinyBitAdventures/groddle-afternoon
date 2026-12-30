@@ -183,7 +183,7 @@ function freshWorld() {
     },
     cabinet: [{ classTsid: 'cherry', count: 12 }, { classTsid: 'plank', count: 30 }, { classTsid: 'meat', count: 8 }],
     boxes: [
-      { uid: 1, class: 'cherry', stock: 40, price: 4, income: 0, stocker: PEOPLE[2] },
+      { uid: 1, class: 'cherry', stock: 40, price: 4, income: 0, stocker: PEOPLE[2], slip: 'Picked this morning, all from the one tree. Take a few for the walk.' },
       { uid: 2, class: 'plank', stock: 12, price: 25, income: 75, stocker: ME },
       { uid: 3, class: 'beryl', stock: 6, price: 40, income: 0, stocker: PEOPLE[1], pays: 'bank' },
       { uid: 4, class: '', stock: 0, price: 0, income: 0, stocker: null },
@@ -221,7 +221,7 @@ export function hallDemoOpen() {
 
 function boxJson(b) {
   const mine = b.stocker?.id === ME.id;
-  return { uid: b.uid, class: b.class, stock: b.stock, price: b.price, selling: Boolean(b.class && b.stock > 0 && b.price > 0), stocker: b.stocker ? { ...b.stocker } : null, mine, ...(mine ? { income: b.income } : {}), ...freeOf({ cls: b.class, stock: b.stock, price: b.price, free: b.free, today: (b.free || 0) - (b.had || 0) }), ...(config?.extras ? { pays: b.pays === 'bank' ? 'bank' : 'stocker' } : {}) };
+  return { uid: b.uid, class: b.class, stock: b.stock, price: b.price, selling: Boolean(b.class && b.stock > 0 && b.price > 0), stocker: b.stocker ? { ...b.stocker } : null, mine, ...(mine ? { income: b.income } : {}), ...freeOf({ cls: b.class, stock: b.stock, price: b.price, free: b.free, today: (b.free || 0) - (b.had || 0) }), ...(b.slip && b.stock > 0 && b.price > 0 ? { slip: b.slip } : {}), ...(config?.extras ? { pays: b.pays === 'bank' ? 'bank' : 'stocker' } : {}) };
 }
 
 function hallAnswer() {
@@ -242,6 +242,7 @@ function hallAnswer() {
     cabinet: clone(w.cabinet),
     boxes: w.boxes.map(boxJson),
     gives: 5,
+    slips: 140,
     guestbook: demoGuestCard(!config?.visitor),
     radio: true,
     about: config?.groupMode === 'private' ? null : { text: 'We grow gardens, brew odd drinks and wear stripes on Saturdays. New players are welcome.', mode: config?.groupMode || 'public', members: w.members.length },
@@ -331,11 +332,14 @@ export function hallDemoSite() {
       return { open: null };
     },
     guestbook: (_gid, path, opts) => demoGuestCall(path, opts, { group: { ...HALL_DEMO_GROUP }, member: !config?.visitor, lead: !config?.visitor && lead() }),
-    async price(_gid, uid, price, free = 0) {
+    /** I845: a report of a slip goes nowhere from the demo. */
+    reportSlip: async () => ({ status: 'reported' }),
+    async price(_gid, uid, price, free = 0, slip = null) {
       const b = W().boxes.find((x) => x.uid === Number(uid));
       if (!b || b.stocker?.id !== ME.id) throw refuse("That box is another member's.");
       b.price = Number(price) || 0;
       b.free = b.price ? 0 : Number(free) || 0;
+      b.slip = b.price ? slip ?? b.slip ?? '' : '';
       return { box: boxJson(b) };
     },
     async stock(_gid, uid, { class: cls, n }) {
@@ -343,6 +347,7 @@ export function hallDemoSite() {
       if (!decorates()) throw refuse('Only members the group lets decorate can stock the shop.');
       if (!b || (b.stocker && b.stocker.id !== ME.id)) throw refuse("That box is another member's.");
       if (b.class && b.class !== cls) throw refuse('That box holds something else.');
+      if (!b.stock) b.slip = '';
       b.class = cls;
       b.stock += Number(n) || 0;
       b.stocker = { ...ME };

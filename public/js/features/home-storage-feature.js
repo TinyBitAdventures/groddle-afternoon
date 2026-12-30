@@ -137,6 +137,8 @@ import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=7d63abfd';
 import { copyIcon } from '../books.js?v=149b8268';
 import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=5a905cb1';
+import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=00000000';
+import { openReportView } from '../note-view.js?v=8406cba4';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 
 export const HOME_STORAGE_ID = 'home-storage';
@@ -337,9 +339,9 @@ function boxShown(engine, row, owner) {
   if (owner) {
     if (mp(engine) && ownState().shared) {
       const b = ownBoxes.get(ownUid(row.id));
-      return { selling: Boolean(b?.selling && sdbSelling({ ...row, selling: true, price: b.price })), price: b?.price || row.price || 0, income: b?.income || 0, stock: b?.stock ?? row.display?.count ?? 0, keep: b?.keep || 0 };
+      return { selling: Boolean(b?.selling && sdbSelling({ ...row, selling: true, price: b.price })), price: b?.price || row.price || 0, income: b?.income || 0, stock: b?.stock ?? row.display?.count ?? 0, keep: b?.keep || 0, slip: b?.slip || '' };
     }
-    return { selling: sdbSelling(row), price: row.price || 0, income: 0, stock: row.display?.count || 0, keep: sdbKept(row) };
+    return { selling: sdbSelling(row), price: row.price || 0, income: 0, stock: row.display?.count || 0, keep: sdbKept(row), slip: row.slip || '' };
   }
   const b = visitBox(row.id);
   return b ? { selling: b.stock > 0, price: Number(b.price) || 0, income: 0, stock: Number(b.stock) || 0, class: String(b.class || '') } : { selling: false, price: 0, income: 0, stock: 0 };
@@ -598,8 +600,10 @@ function createSite() {
   return {
     mine: () => call('homes/boxes'),
     // #1528: keep, how many stay unsold (none sent leaves the site's as it was).
-    price: (uid, price, keep = null) => call('homes/boxes', { method: 'PUT', body: keep == null ? { uid, price } : { uid, price, keep } }),
+    // I845: slip, the seller's few words ('' takes them off; none sent leaves the site's).
+    price: (uid, price, keep = null, slip = null) => call('homes/boxes', { method: 'PUT', body: { uid, price, ...(keep == null ? {} : { keep }), ...(slip == null ? {} : { slip }) } }),
     stop: (uid) => call(`homes/boxes/${Number(uid)}`, { method: 'DELETE' }),
+    reportSlip: (owner, uid, body) => call(`homes/${Number(owner)}/boxes/${Number(uid)}/slip/report`, { method: 'POST', body }),
     collect: (uid, op) => call(`homes/boxes/${Number(uid)}/collect`, { method: 'POST', body: { op } }),
     street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
     cabinet: (owner, uid) => askHome(owner, (id) => call(`homes/${id}/cabinets/${Number(uid)}`)),
@@ -614,13 +618,20 @@ export async function flush(engine, store = saveStore) {
   return savedThrough(store);
 }
 
+/** The site's word on my boxes; I845: and how long a slip it keeps (0: an older site keeps none). */
+function readOwnBoxes(a) {
+  ownBoxes = new Map((a?.boxes || []).map((b) => [Number(b.uid), { price: Number(b.price) || 0, selling: b.selling === true, income: Number(b.income) || 0, stock: Number(b.stock) || 0, keep: Number(b.keep) || 0, slip: boxSlip(b.slip), class: String(b.class || '') }]));
+  siteSlipMax = Math.max(0, Math.floor(Number(a?.slip) || 0));
+}
+let siteSlipMax = 0;
+
 /** My boxes' prices and income, and my side of what others did to my house (applied once each). */
 async function loadOwn(engine, { force = false } = {}) {
   if (!mp(engine) || ownLoading || (!force && Date.now() - ownLoadedAt < 4000)) return;
   ownLoading = true;
   try {
     const a = await siteApi().mine();
-    ownBoxes = new Map((a?.boxes || []).map((b) => [Number(b.uid), { price: Number(b.price) || 0, selling: b.selling === true, income: Number(b.income) || 0, stock: Number(b.stock) || 0, keep: Number(b.keep) || 0, class: String(b.class || '') }]));
+    readOwnBoxes(a);
     ownLoadedAt = Date.now();
     applyOwnerOps(engine, a?.ops || []);
   } catch (err) {
@@ -1162,6 +1173,7 @@ function openPricer(engine, row) {
   const info = ownBoxInfo(engine, row);
   // #1528 Keep back (ours): beside the price, how many of the stack stay unsold (0 to the stack).
   const stack = Math.max(0, Number(row.display.count) || 0);
+  const slipMax = mp(engine) ? (ownState().shared ? siteSlipMax : 0) : BOX_SLIP_MAX;
   openPriceDialog({
     title: T.setSelling.replace(/^./, (c) => c.toUpperCase()),
     single: T.pricerTitle(labelOf(cls)),
@@ -1170,25 +1182,29 @@ function openPricer(engine, row) {
     help: T.priceHelp,
     submit: T.setPrice,
     keep: { label: T.keepBack, value: Math.min(stack, info.keep || 0), max: stack, help: T.keepHelp, note: (k) => (k >= stack ? T.allKept : T.forSaleOfStack(stack - k, stack)) },
-    onSet: async (text, keepText) => {
+    // I845: a slip for the buyer, as an auction's.
+    slip: slipMax ? { value: info.slip || '', max: slipMax } : null,
+    onSet: async (text, keepText, slipText) => {
       const price = parseSdbPrice(text);
       if (price == null) return T.priceHelp;
-      return setPrice(engine, row, price, keepText == null ? null : parseSdbKeep(keepText));
+      return setPrice(engine, row, price, keepText == null ? null : parseSdbKeep(keepText), slipText);
     },
   });
 }
 
 /** onInputBoxResponse: a price over 0 sells, 0 stops. Answers words for the dialog, or ''. */
-async function setPrice(engine, row, price, keep = null) {
+async function setPrice(engine, row, price, keep = null, slip = null) {
   const was = { selling: row.selling, price: row.price, keep: row.keep };
-  const res = setSdbPrice(row, price, { forSale: forSale(engine, row), keep });
+  const online = mp(engine) && ownState().shared;
+  // I845: online the site keeps the slip; the row, which others are sent, never does.
+  const res = setSdbPrice(row, price, { forSale: forSale(engine, row), keep, slip: online ? null : slip });
   if (!res.ok) return res.msg;
-  if (mp(engine) && ownState().shared) {
+  if (online) {
     try {
       // The site reads the stored house: what is in the box now must be saved first.
       await flush(engine);
-      const a = price > 0 ? await siteApi().price(ownUid(row.id), price, keep) : await siteApi().stop(ownUid(row.id));
-      ownBoxes = new Map((a?.boxes || []).map((b) => [Number(b.uid), { price: Number(b.price) || 0, selling: b.selling === true, income: Number(b.income) || 0, stock: Number(b.stock) || 0, keep: Number(b.keep) || 0, class: String(b.class || '') }]));
+      const a = price > 0 ? await siteApi().price(ownUid(row.id), price, keep, slip) : await siteApi().stop(ownUid(row.id));
+      readOwnBoxes(a);
       applyOwnerOps(engine, a?.ops || []);
       client?.send?.('home_refresh', { what: 'boxes' });
     } catch (err) {
@@ -1267,6 +1283,8 @@ function sdbDeposit(engine, row, cls, n) {
   const { points, tags } = leavingStack(engine, cls, k);
   removeItem(engine.inv, cls, k);
   const had = row.display?.classTsid === cls ? row.display : null;
+  // I845: another item starts with no slip.
+  if (!had) delete row.slip;
   row.display = { classTsid: cls, count: (had?.count || 0) + k, ...(had?.points ? { points: had.points } : {}), ...(had?.tags ? { tags: had.tags } : {}) };
   if (displayKeepsCopies(cls)) addDisplayCopies(row.display, k, points);
   if (displayKeepsWords(cls)) addDisplayTags(row.display, k, tags || []);
@@ -1317,7 +1335,7 @@ function openStore(engine, row) {
   if (!b || !(b.stock > 0)) return notice(engine, T.noLongerSelling, 2600);
   const cls = String(b.class);
   ensureItem(cls);
-  const item = { cls, label: labelOf(cls), plural: pluralOf(cls), icon: iconOf(cls), cost: Number(b.price), count: Number(b.stock), ...storeCopies(cls, b) };
+  const item = { cls, label: labelOf(cls), plural: pluralOf(cls), icon: iconOf(cls), cost: Number(b.price), count: Number(b.stock), ...storeView(engine, cls, b) };
   const handle = openStoreDialog({
     title: furnitureDef(row.classTsid)?.label || 'Storage Display Box',
     sub: possessive(visit.name),
@@ -1330,6 +1348,11 @@ function openStore(engine, row) {
     },
     text: T,
     onBuy: (n, it) => buy(engine, row.id, cls, n, it.cost, it.points, it.keys),
+    onReport: (slip) => {
+      const owner = visit.owner;
+      const uid = visitUid(row.id);
+      reportBoxSlip(openReportView, { slip, send: (body) => siteApi().reportSlip(owner, uid, body), toast: (text, ms) => notice(engine, text, ms) });
+    },
     onClose: () => {
       if (win?.handle === handle) win = null;
       publish(engine);
@@ -1338,6 +1361,11 @@ function openStore(engine, row) {
   win = { kind: 'store', uid: row.id, owner: visit.owner, cls, handle };
   publish(engine);
   return undefined;
+}
+
+/** What the store shows of a box: its copies, and (I845) its seller's slip, not a blocked player's. */
+function storeView(engine, cls, b) {
+  return { ...storeCopies(cls, b), slip: engine.query?.('realtimeHidden', visit?.owner, engine) ? '' : boxSlip(b?.slip) };
 }
 
 /**
@@ -1441,7 +1469,7 @@ function bought(engine, msg) {
     }
     setVisitCount(engine, local, Math.max(0, Number(msg.stock) || 0));
     if (win?.kind === 'store' && win.uid === local) {
-      if (b && b.stock > 0) win.handle.update({ count: b.stock, ...storeCopies(cls, b) });
+      if (b && b.stock > 0) win.handle.update({ count: b.stock, ...storeView(engine, cls, b) });
       else win.handle.update({ count: 0, copies: [], points: [], keys: [] });
     }
     redraw(engine, true);
@@ -1505,9 +1533,9 @@ async function refreshVisit(engine) {
       const was = win.handle.item();
       if (!b) win.handle.update({ count: 0, copies: [], points: [], keys: [] }, T.noLongerSelling, true);
       else if (Number(b.price) !== was.cost) {
-        win.handle.update({ cost: Number(b.price), count: Number(b.stock), ...storeCopies(win.cls, b) });
+        win.handle.update({ cost: Number(b.price), count: Number(b.stock), ...storeView(engine, win.cls, b) });
         engine.prompt?.({ title: T.priceChangedTitle, text: T.priceChanged(was.cost, Number(b.price)), choices: [{ label: T.thanks, value: true }] });
-      } else win.handle.update({ count: Number(b.stock), ...storeCopies(win.cls, b) });
+      } else win.handle.update({ count: Number(b.stock), ...storeView(engine, win.cls, b) });
     }
   } catch (err) {
     console.warn('[home-storage]', err?.message || err);
@@ -1656,9 +1684,9 @@ function qa(engine) {
     },
     /** QA tamper: send a purchase as a modified client would, straight to the server. */
     rawBuy: (frame) => client?.send?.('sdb_buy', { op: newOpId('sdb'), ...frame }),
-    price: (uid, p) => {
+    price: (uid, p, slip = null) => {
       const row = ownRow(uid);
-      return row ? setPrice(engine, row, p) : Promise.resolve('no box');
+      return row ? setPrice(engine, row, p, null, slip) : Promise.resolve('no box');
     },
     deposit: (uid, cls, n) => {
       const row = ownRow(uid);

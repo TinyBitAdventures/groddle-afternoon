@@ -618,12 +618,19 @@ export function sdbForSaleCount(box, count = null) {
 }
 
 /**
+ * I845: a slip as a box's own row keeps it, one line of 140 characters. Offline only: online the site keeps
+ * the words (groddle_home_boxes.slip, js/box-slip.js), never a row.
+ */
+export const keptSlip = (raw) => (typeof raw === 'string' ? [...raw.replace(/\s+/g, ' ').trim()].slice(0, 140).join('').trim() : '');
+
+/**
  * onInputBoxResponse 1088-1101: a price over 0 sells, 0 stops. Only with
  * something in the box (1085) and not while the box itself is for sale
  * (canVend). Mutates the row; returns { ok, selling, price, keep? } or { ok:false, msg }.
  * #1528 `keep`: the Keep back, capped to the stack (none named leaves the row's; 0 takes it off).
+ * I845 `slip`: the seller's few words, kept while the box sells (none named leaves the row's; '' takes them off).
  */
-export function setSdbPrice(box, price, { forSale = false, keep = null } = {}) {
+export function setSdbPrice(box, price, { forSale = false, keep = null, slip = null } = {}) {
   if (!box || !isSdbClass(box.classTsid)) return { ok: false, reason: 'not_box', msg: STORAGE_TEXT.wrongStore };
   if (forSale) return { ok: false, reason: 'for_sale', msg: STORAGE_TEXT.forSale };
   if (!box.display?.count) return { ok: false, reason: 'empty', msg: STORAGE_TEXT.noLongerSelling };
@@ -635,6 +642,11 @@ export function setSdbPrice(box, price, { forSale = false, keep = null } = {}) {
     box.selling = true;
   } else {
     delete box.selling;
+    delete box.slip;
+  }
+  if (slip != null && box.selling) {
+    box.slip = keptSlip(slip);
+    if (!box.slip) delete box.slip;
   }
   if (keep != null) box.keep = Math.max(0, Math.min(whole(keep), whole(box.display.count)));
   if (box.keep != null && !(box.keep > 0)) delete box.keep;
@@ -798,12 +810,13 @@ export function takeSoldCopies(display, sold = [], n = sold.length) {
   return { taken: gone.size, missing };
 }
 
-/** checkEmpty 896-907: an emptied box stops selling (its price stays for next time). */
+/** checkEmpty 896-907: an emptied box stops selling (its price stays for next time, its slip does not: I845). */
 export function sdbCheckEmpty(box) {
   if (box?.display?.count > 0) return false;
   if (box) {
     delete box.display;
     delete box.selling;
+    delete box.slip;
   }
   return true;
 }

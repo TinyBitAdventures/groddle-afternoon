@@ -77,7 +77,7 @@ describe('a visitor on a Tower floor sees its boxes at the site\'s price and buy
     assert.match(src, /const frame = \{ owner: visit\.owner, uid: visitUid\(uid\), op: newOpId\('sdb'\), count: n, price, \.\.\.\(Array\.isArray\(points\) \? \{ points: points\.slice\(0, n\) \} : \{\}\), \.\.\.\(key \? \{ key \} : \{\}\) \};/);
     assert.match(src, /cabinetVerbs\(\{ canOpen: Boolean\(visit\?\.key && visit\.tower == null\) \}\)/);
     // The owner prices, stops and collects a Tower box by its Tower uid.
-    assert.match(src, /siteApi\(\)\.price\(ownUid\(row\.id\), price(?:, keep)?\)/);
+    assert.match(src, /siteApi\(\)\.price\(ownUid\(row\.id\), price(?:, keep)?(?:, slip)?\)/);
     assert.match(src, /siteApi\(\)\.collect\(ownUid\(row\.id\), op\)/);
   });
 
