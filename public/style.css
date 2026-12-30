@@ -4523,6 +4523,14 @@ button.play-context-head:focus-visible {
 .avatar-style-chip.avatar-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .avatar-tile-art { display: block; width: 100%; height: 100%; pointer-events: none; }
 .avatar-tile-none-label { color: var(--c-sand-44); font-size: var(--fs-xs); font-weight: 800; }
+/* I1274: a search's finds in the other parts, each with its part's name under it; alone, they stand where the tiles would. */
+.avatar-finds { margin: var(--sp-3) 0; }
+.avatar-finds[hidden],
+.avatar-tiles.only-finds > :is(.avatar-tile-row, .avatar-tile-caption, .avatar-note, .avatar-pager) { display: none; }
+.avatar-find { display: grid; gap: var(--sp-1); min-width: 0; padding: 0; border: 0; background: none; color: var(--text-moss); font: inherit; font-size: var(--fs-xs); font-weight: 700; text-align: center; cursor: pointer; }
+.avatar-find:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-md); }
+[data-ui="modern"] #avatar-swatches :is(.avatar-finds-row, .has-finds > .avatar-tile-row) { min-height: 0; /* I1274 */ }
+[data-ui="modern"] #avatar-swatches .avatar-tiles.only-finds > .avatar-pager { display: none; /* I1274 */ }
 .avatar-tile .avatar-reimagined-tag {
   position: absolute;
   right: 2px;

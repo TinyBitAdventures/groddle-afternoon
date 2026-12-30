@@ -16962,6 +16962,10 @@ function renderStyleChips(box, type, title, { titled = true } = {}) {
     // #2074: the game's own glasses picked take off a pair made for you, as any other glasses would come off.
     onPick: (name, colourway) => { features.query('madeForYouPicked', type, engine); setVectorFields((v) => pickPart(v, type, name, colourway)); },
     draw: (canvas, name, cssPx, colourway) => avatarTileArt.request(canvas, tileJob(vector, type, name, current, catalog, Math.round(cssPx * dpr), colourway)),
+    // I1274: from three letters the search also finds pieces in the other parts; a click wears one and opens its part.
+    others: () => otherVectorParts(type),
+    onPickOther: (part, name, colourway) => wearFromSearch(part, name, colourway),
+    drawOther: (canvas, part, name, cssPx, colourway) => avatarTileArt.request(canvas, tileJob(vector, part, name, vectorPartName(part), catalog, Math.round(cssPx * dpr), colourway)),
   });
   const item = catalogItem(avatarCatalog, type, current);
   // #1582: the colour row is always there for clothes (none, one colour or many), so a pick never
@@ -17029,6 +17033,25 @@ function renderStyleChips(box, type, title, { titled = true } = {}) {
     swatches.appendChild(btn);
   });
   (colours || box).appendChild(swatches);
+}
+
+/** I1274: every part but `type`, as its tab and switch name it ('Hair', not 'Hair style'). */
+function otherVectorParts(type) {
+  return Object.values(VECTOR_TAB_TYPES).flat().filter(([t]) => t !== type)
+    .map(([t, title]) => ({ type: t, title: t === 'hair' ? 'Hair' : title, options: avatarCatalog.types[t] || [], worn: vectorPartName(t) }));
+}
+
+/** I1274: a piece a search found in another part: worn, and its part opened on it, where its colours are. */
+function wearFromSearch(type, name, colourway) {
+  const tab = Object.keys(VECTOR_TAB_TYPES).find((k) => VECTOR_TAB_TYPES[k].some(([t]) => t === type));
+  if (!tab) return;
+  avatarTabPart.set(tab, type);
+  vectorChipState.set(type, {});
+  avatarBuilderSlot = tab;
+  features.query('madeForYouPicked', type, engine);
+  setVectorFields((v) => pickPart(v, type, name, colourway));
+  renderAvatarBuilder();
+  document.querySelector(`#avatar-swatches .avatar-tile.active[data-type="${type}"]`)?.focus({ preventScroll: true });
 }
 
 /** I767: how deep the worn lines are, in words: they take the skin's own colour, so there is none to pick. */

@@ -183,6 +183,9 @@ export const SEARCH_ALIASES = Object.freeze({
   lightweight_shorts: Object.freeze(['swim trunks', 'swimming', 'beach', 'summer']),
   glasses_sunglasses: Object.freeze(['shades', 'beach', 'summer']),
   crabpod_headphones: Object.freeze(['earphones', 'headset', 'crabphones', 'music']),
+  // I1274: kept under Dress, where nobody looks for them.
+  censor_bar_boys: Object.freeze(['censored', 'censor bars', 'bars']),
+  censor_bar_girls: Object.freeze(['censored', 'censor bars', 'bars']),
   // I828: every one of these is its black colourway (SEARCH_COLOURWAY), so words for another of its colors do not go here.
   mandarin_outfit: Object.freeze(['priest', 'vicar', 'robe', 'cassock', 'black robe', 'clerical robe', 'clergy', 'minister', 'pastor', 'white collar']),
 });
@@ -196,6 +199,22 @@ export function filterOptions(options, q) {
   const s = searchText(q);
   if (!s) return options;
   return options.filter((o) => o.name !== 'none' && (byName(o, s) || byAlias(o, s)));
+}
+
+/** I1274: the search looks in the other parts too from this many letters, and shows this many of what it finds. */
+export const OTHER_MIN_LETTERS = 3;
+export const OTHER_MAX = 12;
+
+/**
+ * PURE (I1274): what a search finds in the other parts ([{ type, title, options }]): the ones whose name has
+ * a word starting with it first, then a name with it anywhere, then another word for it (SEARCH_ALIASES).
+ */
+export function otherFinds(parts, q, max = OTHER_MAX) {
+  const s = searchText(q);
+  if (s.length < OTHER_MIN_LETTERS) return { finds: [], total: 0 };
+  const rank = (o) => (` ${String(o.label || '').toLowerCase()}`.includes(` ${s}`) ? 0 : byName(o, s) ? 1 : 2);
+  const all = (parts || []).flatMap(({ type, title, options }) => filterOptions(options, s).map((option) => ({ type, title, option, rank: rank(option) })));
+  return { finds: all.sort((a, b) => a.rank - b.rank).slice(0, max), total: all.length };
 }
 
 /** PURE (I828): the colourway to show and pick `option` in under this search (SEARCH_COLOURWAY), or null for its usual one. */
@@ -455,13 +474,19 @@ function button(cls, text) {
  * one), Home / End jump within the page, Page Up / Page Down turn pages,
  * Enter or Space wears the tile.
  *
+ * I1274: from three letters the search also finds pieces in the `others` (asked then; { type, title, options, worn }),
+ * shown under the part's own with the part's name; a click (onPickOther) wears one.
+ *
  * @param {HTMLElement} box  #avatar-swatches
  * @param {{ type: string, title: string, options: { name: string, label: string }[], worn: string,
  *   state: { q?: string, page?: number, seen?: string }, onPick: (name: string, colourway: number|null) => void,
- *   draw: (canvas: HTMLCanvasElement, name: string, cssPx: number, colourway: number|null) => void, per?: number }} opts
+ *   draw: (canvas: HTMLCanvasElement, name: string, cssPx: number, colourway: number|null) => void, per?: number,
+ *   others?: () => { type: string, title: string, options: { name: string, label: string }[], worn: string }[],
+ *   onPickOther?: (type: string, name: string, colourway: number|null) => void,
+ *   drawOther?: (canvas: HTMLCanvasElement, type: string, name: string, cssPx: number, colourway: number|null) => void }} opts
  * @returns {HTMLElement} the tile grid (.avatar-style-row)
  */
-export function renderPartTiles(box, { type, title, options, worn, state, onPick, draw, per = TILE_PAGE }) {
+export function renderPartTiles(box, { type, title, options, worn, state, onPick, draw, per = TILE_PAGE, others = null, onPickOther = null, drawOther = null }) {
   const wrap = el('div', 'avatar-tiles');
   wrap.dataset.type = type;
   let search = null;
@@ -490,12 +515,58 @@ export function renderPartTiles(box, { type, title, options, worn, state, onPick
   const nextBtn = button('avatar-page-btn avatar-page-next', '›');
   nextBtn.setAttribute('aria-label', `Next ${title.toLowerCase()} page`);
   pager.append(prev, label, nextBtn);
-  wrap.append(row, caption, empty, pager);
+  const finds = el('div', 'avatar-finds');
+  finds.hidden = true;
+  wrap.append(row, caption, empty, pager, finds);
   box.appendChild(wrap);
 
   const wornLabel = options.find((o) => o.name === worn)?.label || '';
   const say = (text) => { caption.textContent = text || wornLabel; };
   let list = filterOptions(options, state.q);
+
+  // I1274: the other parts' pieces, when the search finds any (their tiles paint as this part's do).
+  const fillFinds = () => {
+    for (const c of finds.querySelectorAll?.('canvas') || []) releaseCanvas(c);
+    finds.innerHTML = '';
+    const parts = search && others && searchText(state.q).length >= OTHER_MIN_LETTERS ? others() : [];
+    const got = otherFinds(parts, state.q);
+    finds.hidden = !got.finds.length;
+    // Nothing in this part: the finds stand where its tiles would (style.css .avatar-tiles.only-finds).
+    wrap.classList.toggle('only-finds', !finds.hidden && !list.length);
+    wrap.classList.toggle('has-finds', !finds.hidden);
+    if (finds.hidden) return;
+    const of = got.total > got.finds.length ? ` (${got.finds.length} of ${got.total})` : '';
+    const head = el('p', 'avatar-note', list.length ? `Also in other parts${of}:` : `Nothing here matches that. Found in other parts${of}:`);
+    head.setAttribute('role', 'status');
+    const grid = el('div', 'avatar-tile-row avatar-finds-row');
+    grid.setAttribute('role', 'group');
+    grid.setAttribute('aria-label', 'Found in other parts');
+    const jobs = got.finds.map(({ type: t, title: part, option }) => {
+      const worns = parts.find((o) => o.type === t)?.worn === option.name;
+      const b = button('avatar-find');
+      b.dataset.find = `${t}/${option.name}`;
+      b.title = option.label;
+      b.setAttribute('aria-label', `${option.label}, ${part}`);
+      b.setAttribute('aria-pressed', worns ? 'true' : 'false');
+      const pic = el('span', `avatar-style-chip avatar-tile${worns ? ' active' : ''}`);
+      const art = el('canvas', 'avatar-tile-art');
+      art.width = 2;
+      art.height = 2;
+      art.setAttribute('aria-hidden', 'true');
+      pic.appendChild(art);
+      b.append(pic, el('span', 'avatar-find-part', part));
+      const colourway = searchColourway(t, option, state.q);
+      b.addEventListener('click', () => onPickOther?.(t, option.name, colourway));
+      grid.appendChild(b);
+      return { art, pic, t, name: option.name, colourway };
+    });
+    finds.append(head, grid);
+    let cssPx = 0;
+    for (const j of jobs) {
+      cssPx ||= Math.round(j.art.clientWidth || j.pic.clientWidth || 56);
+      drawOther?.(j.art, j.t, j.name, cssPx, j.colourway);
+    }
+  };
 
   const fill = (focusIndex = null) => {
     list = filterOptions(options, state.q);
@@ -574,6 +645,7 @@ export function renderPartTiles(box, { type, title, options, worn, state, onPick
     state.q = search.value;
     state.page = 0;
     fill();
+    fillFinds();
   });
   row.addEventListener('keydown', (e) => {
     const tiles = [...row.children];
@@ -601,6 +673,7 @@ export function renderPartTiles(box, { type, title, options, worn, state, onPick
     tiles[to].focus();
   });
   fill();
+  fillFinds();
   return row;
 }
 
