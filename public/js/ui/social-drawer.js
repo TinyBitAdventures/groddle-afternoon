@@ -114,14 +114,14 @@
  */
 import { colorizeAmounts } from '../notify-view.js?v=b1e272d5';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=e863aa8c';
-import { IM_VERB_ID } from '../player-im.js?v=a699703d';
+import { IM_VERB_ID } from '../player-im.js?v=5615f26b';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
-import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=26bf1e07';
+import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=a4ca6cb5';
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
-import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=28798dc4';
+import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=e253b619';
 import { bindCommandList } from './command-list.js?v=ee07399c';
-import { bindChatPicker } from './chat-picker.js?v=52b0a039';
-import { callsMe, knownNames, noteName, setMyName } from '../chat-mentions.js?v=3adc784d';
+import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
+import { callsMe, knownNames, myName, noteName, setMyName } from '../chat-mentions.js?v=3adc784d';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
@@ -131,7 +131,7 @@ import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=e70b37b8';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=5aa60725';
 import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=4d5fb205';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
@@ -2030,6 +2030,7 @@ export function mountSocialDrawer({
 
   function normal(line) {
     const playerId = Number(line.playerId);
+    if (online) whoAmI();
     if (playerId > 0 && !line.mine && !line.note) noteName(line.name); // I1340: a name to know after an @
     return {
       name: String(line.name || ''),
@@ -2063,11 +2064,17 @@ export function mountSocialDrawer({
     calledAt.set(l.playerId, now);
     onCall({ name: l.name, where: t.id === 'global' ? 'Global Chat' : t.id === 'local' ? 'Local' : t.label, text: l.text });
   }
+  /** The name an @ calls you by, once the server has said who you are (a character may be changed). */
+  function whoAmI() {
+    const name = globalThis.groddleRealtime?.client?.me?.name;
+    if (name && name !== myName()) setMyName(name);
+  }
   /** I1340: who may be called in the chat that shows: the players on this street, the buddies online, then everyone met. None solo or in an IM. */
   function callable() {
     if (!online || isIm(tab)) return [];
-    if (rt.client.me?.name) setMyName(rt.client.me.name);
-    const near = Number(rt.client.here) > 0 ? streetOthers(rt.client.players, { meId: rt.client.me?.id, hidden: blocked }).map((p) => p.name) : [];
+    whoAmI();
+    const rt = globalThis.groddleRealtime;
+    const near = Number(rt?.client?.here) > 0 ? streetOthers(rt.client.players, { meId: rt.client.me?.id, hidden: blocked }).map((p) => p.name) : [];
     return [...new Set([...near.filter(Boolean), ...knownNames()])];
   }
 
