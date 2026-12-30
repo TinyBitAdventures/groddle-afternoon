@@ -30,10 +30,13 @@
  */
 
 import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=da4855c4';
-import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=e9d8b19a';
-import { OPAQUE, chatBlocks, styleRanges } from './chat-style.js?v=9c2a92b3';
+import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=aacc333b';
+import { mentionSegments } from './chat-mentions.js?v=3adc784d';
+import { OPAQUE, chatBlocks, styleRanges } from './chat-style.js?v=983e5fba';
 import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=c4348ddc';
-export { withoutBoldMarks } from './chat-style.js?v=9c2a92b3'; // the website's one-line previews (community/chat-app.js)
+export { plainEmojis } from './chat-emojis.js?v=aacc333b'; // the same previews
+export { callsMe, noteName, setMyName } from './chat-mentions.js?v=3adc784d'; // the website's names, in the one copy this file reads
+export { withoutBoldMarks } from './chat-style.js?v=983e5fba'; // the website's one-line previews (community/chat-app.js)
 export { appendPostSnaps } from './snap-links.js?v=c4348ddc'; // the site's board posts
 
 /** The event a click on a link to an item or a place sends (features/chat-game-links-feature.js follows it). */
@@ -284,13 +287,26 @@ function drawLinked(line, text, opts) {
     lines.forEach((l, i) => {
       if (i) into.append(doc.createTextNode('\n'));
       const pieces = piecesBetween(all, l.from, l.to);
-      n += drawPieces(into, kind === 'code' ? pieces.flatMap(asTyped) : styledPieces(pieces), opts);
+      n += drawPieces(into, kind === 'code' ? pieces.flatMap(asTyped).map((seg) => ({ ...seg, plain: true })) : styledPieces(pieces), opts);
     });
   }
   return n;
 }
 
-function drawPieces(line, segs, { doc, homeHosts, gameLabel, snapHosts, found }) {
+/** Plain words, the pictures and (in a chat line) the names called in them. */
+function drawWords(parent, words, doc, names) {
+  for (const seg of names ? mentionSegments(words) : [{ text: words }]) {
+    if (seg.name) {
+      const el = doc.createElement('span');
+      el.setAttribute('class', `chat-call${seg.mine ? ' is-me' : ''}`);
+      el.textContent = seg.text;
+      parent.append(el);
+    } else if (hasChatEmoji(seg.text)) appendEmojiText(parent, seg.text, { doc });
+    else parent.append(doc.createTextNode(seg.text));
+  }
+}
+
+function drawPieces(line, segs, { doc, homeHosts, gameLabel, snapHosts, found, styles }) {
   let n = 0;
   let box = null; // the elements of the style open now, for the pieces next to each other
   for (let i = 0; i < segs.length; i += 1) {
@@ -317,8 +333,8 @@ function drawPieces(line, segs, { doc, homeHosts, gameLabel, snapHosts, found })
       const tail = found && segs.slice(i + 1).some((x) => x.href) && restIsSnaps(segs, i + 1, snapHosts);
       const words = tail ? seg.text.replace(/\s+$/, '') : seg.text;
       if (words) {
-        if (hasChatEmoji(words)) appendEmojiText(parent, words, { doc });
-        else parent.append(doc.createTextNode(words));
+        if (seg.code || seg.plain) parent.append(doc.createTextNode(words)); // code reads as typed
+        else drawWords(parent, words, doc, styles);
       }
       continue;
     }

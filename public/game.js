@@ -5316,6 +5316,11 @@ const socialDrawer = MODERN_UI
     // RIGHTCLICK (js/ui/player-menu.js): a speaker's name and a buddy row open the player's menu.
     playerMenu: (opts) => openPlayerListMenu(opts),
     contextMenu: () => playerContextMenu(),
+    // I1340: called by name in a chat that was not showing.
+    onCall: ({ name, where, text }) => {
+      toast(`${name} called you in ${where}: ${chatBubbleText(text, 90)}`, 5200);
+      playSound('INCOMING_CHAT', { volume: 0.5 });
+    },
   })
   : null;
 // LINKS (js/chat-links.js): an address in a chat line is a link; one to another site asks first.

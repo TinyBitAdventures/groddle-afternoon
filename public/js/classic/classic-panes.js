@@ -26,9 +26,11 @@
  */
 import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=d42b6208';
 import { classicArtUrl } from './classic-art.js?v=37201593';
-import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=7e69c961';
+import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=28798dc4';
 import { bindCommandList } from '../ui/command-list.js?v=ee07399c';
-import { handleChatHoverFocus } from '../ui/social-drawer.js?v=ecedba4a';
+import { bindChatPicker } from '../ui/chat-picker.js?v=52b0a039';
+import { knownNames } from '../chat-mentions.js?v=3adc784d';
+import { handleChatHoverFocus } from '../ui/social-drawer.js?v=cedfdc74';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */
@@ -126,6 +128,7 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
   const lowerInput = el(doc, 'textarea', { class: 'classic-lower-input', rows: '1', maxlength: String(CHAT_MAX_CHARS), 'aria-label': 'Local chat', placeholder: 'Local chat', autocomplete: 'off', 'data-1p-ignore': '', 'data-lpignore': 'true', 'data-bwignore': '', 'data-form-type': 'other' });
   lowerForm.append(lowerInput);
   bindCommandList(lowerInput, { form: lowerForm, win });
+  bindChatPicker(lowerInput, { form: lowerForm, win, names: () => (online ? knownNames() : []) });
   bindChatInput(lowerInput, { form: lowerForm, win, room: () => (lower.clientHeight || 0) * 0.5 });
   // Words said here go to Local through the drawer's own field and form (the game's submit handler).
   lowerForm.addEventListener('submit', (e) => {

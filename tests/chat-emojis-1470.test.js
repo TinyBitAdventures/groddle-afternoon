@@ -6,7 +6,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
@@ -16,8 +16,8 @@ import {
   chatEmojiOf,
   emojiSegments,
   hasChatEmoji,
-} from '../public/js/chat-emojis.js?v=e9d8b19a';
-import { appendLinkedText, linkSegments, linkifyTextNodes } from '../public/js/chat-links.js?v=0f348f89';
+} from '../public/js/chat-emojis.js?v=aacc333b';
+import { appendLinkedText, linkSegments, linkifyTextNodes } from '../public/js/chat-links.js?v=26bf1e07';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -43,7 +43,9 @@ describe('#1470 chat emojis (:kazoo: and :partyhat:)', () => {
       assert.ok(Object.isFrozen(def));
       assert.equal(def.code, `:${def.key}:`);
       assert.ok(def.label.length > 0);
-      assert.ok(Array.isArray(def.shapes) && def.shapes.length >= 3, def.key);
+      // Drawn here, the system's emoji, or Tiny Speck's art (I1339).
+      assert.ok(def.glyph || def.art || (Array.isArray(def.shapes) && def.shapes.length >= 3), def.key);
+      if (def.art) assert.ok(existsSync(join(pub, def.art)), def.art);
       assert.doesNotMatch(def.label, /[—–]/);
     }
     assert.equal(chatEmojiOf('kazoo')?.key, 'kazoo');

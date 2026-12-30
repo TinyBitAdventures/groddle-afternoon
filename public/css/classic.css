@@ -1046,7 +1046,7 @@
 }
 /* I19: Pop-ups stay, Until I close it (js/notice-time.js). */
 /* In a narrow window the chat lies over the pack: its command list comes over the pack's slots and search. */
-:root[data-ui="classic"] #game-root #local-chat-dock:has(.command-list:not([hidden])) { z-index: calc(var(--z-panel) + 11); }
+:root[data-ui="classic"] #game-root #local-chat-dock:has(:is(.command-list, .chat-picker):not([hidden])) { z-index: calc(var(--z-panel) + 11); }
 :root[data-ui="classic"] #game-root .classic-growl .classic-growl-close { margin-left: calc(6 * var(--cu)); padding: 0 calc(4 * var(--cu)); border: 0; background: transparent; color: inherit; font: inherit; }
 :root[data-ui="classic"] #game-root .classic-growl.is-on { opacity: 1; transition-duration: 0.2s; }
 :root[data-ui="classic"] #game-root .classic-growl :is(.act-gain, .notify-gain) { color: var(--c-classic-slug-gain); }

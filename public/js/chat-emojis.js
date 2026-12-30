@@ -1,7 +1,11 @@
 /**
  * Inline chat emoji shortcodes (#1470): turns known `:shortcode:` tokens inside plain chat text
- * into small, crisp inline vector artwork. Built with DOM element APIs only (never innerHTML),
- * leaving unknown `:word:` tokens and URLs untouched.
+ * into small pictures: vector artwork drawn here (`shapes`), the system's emoji (`glyph`), or Tiny Speck's own
+ * CC0 art (`art`). Built with DOM element APIs only (never innerHTML), leaving unknown `:word:` tokens and
+ * URLs untouched. The words sent and kept are the typed ones.
+ *
+ * I1339 (Austin 2026-12-30): the set grew from two to what players type and ask for, and js/ui/chat-picker.js
+ * lists it as a colon is typed (nobody had found the first two). `also`: other words that mean the same one.
  *
  * Wired into js/chat-links.js (`appendLinkedText` and `linkifyTextNodes`), so every chat surface
  * (Local, Global, Live Help, Trade, Groups, Party, IMs, Threads, Companion, and web /chat/) gets
@@ -10,8 +14,56 @@
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+const glyph = (key, g, label, ...also) => Object.freeze({ key, code: `:${key}:`, label, glyph: g, also: Object.freeze(also) });
+const art = (key, src, label, ...also) => Object.freeze({ key, code: `:${key}:`, label, art: `assets/sprites/${src}`, also: Object.freeze(also) });
+
 /** Known chat emoji shortcodes, in display order. */
 export const CHAT_EMOJIS = Object.freeze([
+  glyph('shrug', '🤷', 'Shrug'),
+  glyph('facepalm', '🤦', 'Facepalm'),
+  glyph('sigh', '😮\u200d💨', 'Sigh'),
+  glyph('grin', '😁', 'Grin'),
+  glyph('smile', '😊', 'Smile'),
+  glyph('joy', '😂', 'Tears of joy', 'lol'),
+  glyph('rofl', '🤣', 'Rolling on the floor laughing'),
+  glyph('sob', '😭', 'Sobbing', 'lolsob', 'cry', 'cries'),
+  glyph('sad', '😢', 'Sad'),
+  glyph('wow', '😮', 'Surprised', 'gasp'),
+  glyph('think', '🤔', 'Thinking', 'research'),
+  glyph('wink', '😉', 'Wink'),
+  glyph('love', '😍', 'Heart eyes'),
+  glyph('heart', '❤️', 'Heart'),
+  glyph('hug', '🤗', 'Hug'),
+  glyph('blush', '☺️', 'Blushing'),
+  glyph('yawn', '🥱', 'Yawn'),
+  glyph('sleep', '😴', 'Asleep', 'nap'),
+  glyph('cool', '😎', 'Cool'),
+  glyph('phew', '😅', 'Phew'),
+  glyph('wave', '👋', 'Wave', 'waves', 'hello', 'bye'),
+  glyph('clap', '👏', 'Clapping'),
+  glyph('yes', '👍', 'Thumbs up', 'thumbsup'),
+  glyph('thanks', '🙏', 'Thank you'),
+  glyph('fingers', '🤞', 'Fingers crossed', 'crossed'),
+  glyph('eyes', '👀', 'Looking'),
+  glyph('tada', '🎉', 'Hooray', 'hooray'),
+  glyph('sparkles', '✨', 'Sparkles'),
+  glyph('star', '⭐', 'Star'),
+  glyph('fire', '🔥', 'Fire'),
+  glyph('hundred', '💯', 'One hundred'),
+  glyph('music', '🎶', 'Music', 'song'),
+  glyph('drums', '🥁', 'Drums', 'drum'),
+  glyph('coffee', '☕', 'Coffee', 'tea'),
+  glyph('cake', '🎂', 'Cake'),
+  glyph('snow', '❄️', 'Snowflake'),
+  glyph('rainbow', '🌈', 'Rainbow'),
+  glyph('flower', '🌸', 'Flower'),
+  art('piggy', 'encyclopedia/npc_piggy.webp', 'Piggy', 'pig'),
+  art('chicken', 'encyclopedia/npc_chicken.webp', 'Chicken'),
+  art('crab', 'encyclopedia/npc_crab.webp', 'Crab'),
+  art('butterfly', 'icons/npc_cubimal_butterfly.webp', 'Butterfly cubimal'),
+  art('rook', 'icons/npc_cubimal_rook.webp', 'Rook cubimal'),
+  art('bear', 'icons/emotional_bear.webp', 'Emotional Bear'),
+  art('note', 'icons/esquibeth_note_1.webp', 'A musical note'),
   Object.freeze({
     key: 'kazoo',
     code: ':kazoo:',
@@ -60,7 +112,9 @@ export const CHAT_EMOJIS = Object.freeze([
   }),
 ]);
 
-const BY_KEY = new Map(CHAT_EMOJIS.map((e) => [e.key, e]));
+const BY_KEY = new Map([...CHAT_EMOJIS.flatMap((e) => (e.also || []).map((w) => [w, e])), ...CHAT_EMOJIS.map((e) => [e.key, e])]);
+/** The art's address: this file is served from the game's js folder, to the game and to the website alike. */
+const artUrl = (src) => new URL(`../${src}`, import.meta.url).href;
 const SHORTCODE_RE = /:([a-z0-9_]+):/gi;
 
 /** PURE: look up a chat emoji by key or `:shortcode:` (case-insensitive), or null. */
@@ -114,7 +168,16 @@ export function chatEmojiElement(doc, def, raw = def.code) {
   span.setAttribute('aria-label', def.label);
   span.setAttribute('title', def.code);
   span.setAttribute('data-chat-emoji', def.key);
-  if (typeof doc.createElementNS === 'function') {
+  if (def.glyph) {
+    span.setAttribute('class', `chat-emoji chat-emoji-glyph chat-emoji-${def.key}`);
+    span.textContent = def.glyph;
+  } else if (def.art) {
+    const img = doc.createElement('img');
+    img.setAttribute('src', artUrl(def.art));
+    img.setAttribute('alt', '');
+    img.setAttribute('draggable', 'false');
+    span.append(img);
+  } else if (typeof doc.createElementNS === 'function') {
     const svg = doc.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', def.viewBox || '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
@@ -148,4 +211,20 @@ export function appendEmojiText(parent, text, { doc = globalThis.document } = {}
     count += 1;
   }
   return count;
+}
+
+/**
+ * PURE: the pictures whose word starts with what is typed after a colon, the set's own words before the others
+ * that mean the same; every one for ''.
+ */
+export function matchEmojis(typed, list = CHAT_EMOJIS) {
+  const t = String(typed || '').toLowerCase();
+  const own = list.filter((e) => e.key.startsWith(t));
+  return [...own, ...list.filter((e) => !own.includes(e) && (e.also || []).some((w) => w.startsWith(t)))];
+}
+
+/** PURE: a line where no picture can stand (the bubble over a player, a list's preview): the system's emoji for its word, the drawn ones as typed. */
+export function plainEmojis(text) {
+  const s = String(text ?? '');
+  return hasChatEmoji(s) ? emojiSegments(s).map((seg) => seg.emoji?.glyph || seg.text).join('') : s;
 }

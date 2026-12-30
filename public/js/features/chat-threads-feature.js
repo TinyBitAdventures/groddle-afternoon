@@ -25,10 +25,10 @@
  *
  * QA: canvas data threadLast (the last thing that happened); window.groddleThreads.
  */
-import { applyLineEdit } from '../chat-edit.js?v=4f5ec913';
+import { applyLineEdit } from '../chat-edit.js?v=e70b37b8';
 import { THREAD_TEXT, replyFrame, siteKey, threadTarget } from '../chat-threads.js?v=aabb3252';
-import { chatLine, shownName } from '../groups.js?v=bd6faef5';
-import { drawerLine, normalLine } from '../player-im.js?v=92ce4f1b';
+import { chatLine, shownName } from '../groups.js?v=e47f977e';
+import { drawerLine, normalLine } from '../player-im.js?v=a699703d';
 import { imKey, lineKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { createMinnAccount } from '../minn-account.js?v=a64983d0';
 
@@ -167,7 +167,7 @@ function createSession(engine, client) {
     if (!parent) return;
     const tk = lineKey(parent);
     const l = replyLine(m.line, { me: me(), hidden });
-    if (l) th.push(tk, l, hidden(Number(m?.last?.id)) ? null : { n: m.n, last: m.last });
+    if (l) th.push(tk, { ...l, chat: String(m.channel || '') }, hidden(Number(m?.last?.id)) ? null : { n: m.n, last: m.last });
     if (l?.mine) th.accepted?.(tk);
     note(`said:${tk}`);
   });

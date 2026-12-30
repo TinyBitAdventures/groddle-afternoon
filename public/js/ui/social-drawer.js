@@ -114,12 +114,14 @@
  */
 import { colorizeAmounts } from '../notify-view.js?v=b1e272d5';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=e863aa8c';
-import { IM_VERB_ID } from '../player-im.js?v=92ce4f1b';
+import { IM_VERB_ID } from '../player-im.js?v=a699703d';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
-import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=0f348f89';
+import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=26bf1e07';
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
-import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=7e69c961';
+import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=28798dc4';
 import { bindCommandList } from './command-list.js?v=ee07399c';
+import { bindChatPicker } from './chat-picker.js?v=52b0a039';
+import { callsMe, knownNames, noteName, setMyName } from '../chat-mentions.js?v=3adc784d';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
@@ -129,7 +131,7 @@ import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=4f5ec913';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=e70b37b8';
 import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=4d5fb205';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
@@ -627,6 +629,8 @@ export function mountSocialDrawer({
   playerMenu = null,
   contextMenu = () => null,
   isDragging = null,
+  // I1340: a line called you by name (js/chat-mentions.js) while its chat was not showing: { name, where, text }.
+  onCall = null,
 } = {}) {
   if (typeof document === 'undefined' || !root || !dock || !notifier) return null;
   const online = mode === 'online';
@@ -872,6 +876,7 @@ export function mountSocialDrawer({
     formEl.append(field, acts);
     row.classList.add('is-editing');
     row.append(formEl);
+    bindChatPicker(field, { form: formEl, names: callable });
     bindChatInput(field, { form: formEl });
     newLineButton(field, { before: saveBtn });
     field.focus?.();
@@ -2025,6 +2030,7 @@ export function mountSocialDrawer({
 
   function normal(line) {
     const playerId = Number(line.playerId);
+    if (playerId > 0 && !line.mine && !line.note) noteName(line.name); // I1340: a name to know after an @
     return {
       name: String(line.name || ''),
       text: String(line.text || ''),
@@ -2042,6 +2048,27 @@ export function mountSocialDrawer({
       edited: Math.max(0, Math.floor(Number(line.edited)) || 0),
       revisions: Array.isArray(line.revisions) ? line.revisions : null,
     };
+  }
+
+  /**
+   * I1340: a new line that calls you by name, in a chat that is not showing and not muted, is told: at most once
+   * in 20 seconds a player, so nobody can ring you all day. An IM has its own sound, and calls you anyway.
+   */
+  const calledAt = new Map();
+  const isIm = (id) => id === 'butler' || String(id).startsWith('im:');
+  function called(l, t, shown) {
+    if (!onCall || !online || !t || shown || t.muted || isIm(t.id) || l.mine || l.note || !(l.playerId > 0) || !callsMe(l.text)) return;
+    const now = Date.now();
+    if (now - (calledAt.get(l.playerId) || 0) < 20_000) return;
+    calledAt.set(l.playerId, now);
+    onCall({ name: l.name, where: t.id === 'global' ? 'Global Chat' : t.id === 'local' ? 'Local' : t.label, text: l.text });
+  }
+  /** I1340: who may be called in the chat that shows: the players on this street, the buddies online, then everyone met. None solo or in an IM. */
+  function callable() {
+    if (!online || isIm(tab)) return [];
+    if (rt.client.me?.name) setMyName(rt.client.me.name);
+    const near = Number(rt.client.here) > 0 ? streetOthers(rt.client.players, { meId: rt.client.me?.id, hidden: blocked }).map((p) => p.name) : [];
+    return [...new Set([...near.filter(Boolean), ...knownNames()])];
   }
 
   // —— Wiring ——
@@ -2420,6 +2447,8 @@ export function mountSocialDrawer({
   if (input) {
     // I449: the commands over the box as you type "/" (its keys are asked before the box's own).
     bindCommandList(input, { form });
+    // I1339, I1340: the pictures over the box after ":", the players after "@".
+    bindChatPicker(input, { form, names: callable });
     bindChatInput(input, {
       form,
       room: () => (dock.clientHeight || 0) * 0.4,
@@ -2755,6 +2784,8 @@ export function mountSocialDrawer({
     /** #2014: Tab in a skin's own Local field (Classic's lower pane): the drawer's round goes on from it. */
     chatTabKey,
     /** A skin's own Local field for the / key while it shows one (Classic under another chat): fn() -> field or null. */
+    /** I1340: who may be called after an @ in the chat that shows (a skin's own box). */
+    callable,
     setSlashField: (fn) => { slashField = typeof fn === 'function' ? fn : () => null; },
     /** Opens the drawer on a tab with the input (the Feat panel's Gather fills it in), without keeping that as the player's choice. */
     revealInput: () => revealInput(),
@@ -2797,6 +2828,7 @@ export function mountSocialDrawer({
       trim(t.lines);
       // A server note (the roster line on joining, "X has joined") is not news: only a player's line counts.
       if (!l.mine && !l.note && !visible(id)) t.unread += 1;
+      called(l, t, visible(id));
       if (l.mine && !l.note) saidOwn(id);
       render();
       return true;
@@ -2854,6 +2886,9 @@ export function mountSocialDrawer({
         const had = st.replies.length;
         st.replies = mergeReplies(st.replies, [normal({ ...line, reply: true })]);
         const added = st.replies.length > had;
+        const reply = normal(line);
+        // line.chat: the chat the thread is in (chat-threads-feature; none for an IM's).
+        if (added) called(reply, tabs.get(String(line.chat || '')), thread?.tk === k && open && !document.hidden);
         const s = normalSummary(sum);
         if (s) {
           st.n = Math.max(s.n, st.replies.length);

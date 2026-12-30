@@ -12316,6 +12316,11 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 /* INLINE EMOJIS (js/chat-emojis.js, #1470): :kazoo: and :partyhat: shortcodes inside chat lines. */
 .chat-emoji { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; vertical-align: -0.22em; line-height: 1; }
 .chat-emoji svg { width: 100%; height: 100%; display: block; }
+.chat-emoji img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.chat-emoji-glyph { font-size: 1.1em; }
+/* I1340: a player called by name (js/chat-mentions.js); your own name stands out more. */
+.chat-call { font-weight: 700; color: var(--accent); overflow-wrap: anywhere; }
+.chat-call.is-me { padding: 0 4px; border-radius: 5px; background: #ffe08a; color: #3b2f05; }
 /* SNAP CARDS (js/snap-links.js, ours): a Snap of this site linked in a chat line, drawn under its words: the
    picture, its caption and who took it, one height for every state so the log never jumps as they load. */
 .chat-snap-cards { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); margin: var(--sp-3) 0 var(--sp-2); }
@@ -12782,6 +12787,22 @@ button.social-buddy-what { margin: 0; padding: 0; border: 0; background: none; c
 .command-row[aria-selected="true"] { background: var(--surface-moss); }
 .command-row[aria-selected="true"] span { color: var(--text); }
 html.touch-phone .command-row { padding-block: 10px; }
+/* I1339, I1340: the pictures after ":" and the players after "@" (js/ui/chat-picker.js), over the box as the commands are. */
+.has-chat-picker { position: relative; }
+.chat-picker {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + var(--sp-2)); z-index: calc(var(--z-raised) + 3);
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr)); align-content: start;
+  overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-1);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: var(--shadow-2);
+  color: var(--text); font: 600 var(--fs-sm)/var(--lh-snug) var(--font-ui); text-align: left;
+}
+.chat-picker[hidden] { display: none; }
+.chat-pick { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; padding: 5px var(--sp-3); border-radius: var(--radius-md); cursor: pointer; }
+.chat-pick > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-pick .chat-emoji { flex: none; font-size: 1.15rem; vertical-align: 0; }
+.chat-pick:hover { background: var(--surface-sunken); }
+.chat-pick[aria-selected="true"] { background: var(--surface-moss); }
+html.touch-phone .chat-pick { padding-block: 10px; }
 /* The box wraps and grows with what you type, one line to eight, then scrolls (js/ui/chat-input.js
    sets its height); a long message stays in view. */
 .social-drawer #local-chat-input {
