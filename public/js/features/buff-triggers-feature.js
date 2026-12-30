@@ -51,6 +51,7 @@ import {
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
 } from '../buff-triggers.js?v=161df41b';
+import { APPLE_A_DAY, APPLE_A_DAY_STARTED } from '../apple-a-day.js?v=00000000';
 import {
   addSkillPackageOverride,
   getSkillPackageOverride,
@@ -154,7 +155,10 @@ function onConsume(row, engine, amount = 1) {
     // on_apply: announce_sound_to_all('MOONWALK').
     engine.playSound?.('MOONWALK', { volume: 0.6 });
   } else {
+    const fresh = !engine.hasBuff(row.buff);
     restart(engine, row.buff);
+    // I1322: Apple a Day started, not one still running started over (js/apple-a-day.js).
+    if (row.buff === APPLE_A_DAY && fresh && engine.hasBuff(APPLE_A_DAY)) engine.achievement?.(APPLE_A_DAY_STARTED, 1);
     // garlic.js 128-150 (G429): a fresh breath reaches every other player on the
     // street online (player-verbs-mp-feature garlicBreath); solo has nobody else.
     if (row.buff === 'buff_garlic_breath') engine.query?.('garlicBreath', amount, engine);

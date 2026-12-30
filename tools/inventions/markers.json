@@ -204,6 +204,9 @@
     "ours: stone wall, under its log railing (#854, ours:": "apartment-balcony-jump",
     "remake-own: * The remake's own (inventions:": "apartment-interior"
   },
+  "public/js/apple-a-day.js": {
+    "ours: * I1322 (Austin 2026-12-30, a player's idea; ours): Keeps the Doctor Away, a badge for starting": "keeps-the-doctor-away"
+  },
   "public/js/apt-tree.js": {
     "guess: and so is ours (listed in each street's `why.guessed`).": "apt-tree-trunk-travel",
     "ours: the footage and pictures do not show, and so is ours (listed in each street's `why.guessed`).": "apt-tree-trunk-travel",

@@ -140,6 +140,14 @@
    "svg": "tools/badge-art/bacon_saver.svg",
    "sharp": true
   },
+  "keeps_the_doctor_away": {
+   "subject": "icon: Apple (Tiny Speck's, CC0) on a green medal (ours, I1322)",
+   "icon": "apple",
+   "disc": "green",
+   "rim": "sage",
+   "number": "101",
+   "deco": "laurel"
+  },
   "stewards_qualification": {
    "subject": "icon: Your Papers (Tiny Speck's, CC0), the Steward's Qualification wears it (ours, nudgery-3-steward)",
    "icon": "your_papers",

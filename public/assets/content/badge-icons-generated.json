@@ -58,5 +58,10 @@
   "path": "assets/badges/bacon_saver.webp",
   "generated": true,
   "subject": "svg: Bacon Saver, from Tiny Speck's own vectors (CC0: the Piggy Nibbler badge and Corn): a Piggy fed Corn on a blue medal (ours, I936)"
+ },
+ "keeps_the_doctor_away": {
+  "path": "assets/badges/keeps_the_doctor_away.webp",
+  "generated": true,
+  "subject": "icon: Apple (Tiny Speck's, CC0) on a green medal (ours, I1322)"
  }
 }

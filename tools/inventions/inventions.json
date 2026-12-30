@@ -17957,6 +17957,29 @@
       ]
     },
     {
+      "id": "keeps-the-doctor-away",
+      "title": "Keeps the Doctor Away, a badge for starting Apple a Day 101 times",
+      "kind": "content",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/apple-a-day.js",
+          "symbol": "DOCTOR_AWAY_BADGES, APPLE_A_DAY_STARTED"
+        },
+        {
+          "file": "public/js/features/buff-triggers-feature.js",
+          "symbol": "onConsume"
+        },
+        {
+          "file": "tools/badge-art/badge-specs.json"
+        }
+      ],
+      "why": "Apple a Day is Glitch's buff, and none of its badges counted it. One badge at 101, 150 iMG and 20 favor with Mab, as Bacon Saver pays. An apple eaten while the buff runs counts nothing.",
+      "ruling": "Austin 2026-12-30 (idea I1322): build it, with Mab.",
+      "noCompare": "A new badge in the remake's own badge style, round Tiny Speck's Apple.",
+      "rows": []
+    },
+    {
       "id": "big-toolbox",
       "title": "The Big Toolbox: 32 slots for tools, and Every Tool in the Box, the Magic Rock's quest that earns it",
       "kind": "content",
