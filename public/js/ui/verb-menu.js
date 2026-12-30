@@ -145,6 +145,27 @@ export function plainWords(s) {
 }
 
 /**
+ * #2057 (Femke, a phone 402 px wide): a verb that ends with its count, "Pour: Yellow Crumb Flower Seed (15)",
+ * lost the count to the row's ellipsis. A short bracket with a number in it at the end of the words (the
+ * count, "(3/16)", "(1,000 currants)") is split off so it always shows and the words before it take the
+ * ellipsis. A longer bracket ("Revive (3 of 5 have helped)") stays part of the words. Returns null when
+ * there is nothing to split.
+ */
+export const COUNT_TAIL_MAX = 16;
+export function splitCountTail(label) {
+  const m = /^(.*\S)\s+(\([^()]*\d[^()]*\))$/.exec(String(label ?? ''));
+  if (!m || m[2].length > COUNT_TAIL_MAX) return null;
+  return { name: m[1], tail: m[2] };
+}
+
+/** A row's words as markup (.vm-label); with a count at the end, the name and the count apart (its textContent is the label). */
+export function verbLabelMarkup(label) {
+  const split = splitCountTail(label);
+  if (!split) return `<span class="vm-label">${escapeText(label)}</span>`;
+  return `<span class="vm-label vm-label-split"><span class="vm-label-name">${escapeText(split.name)}</span> <span class="vm-label-tail">${escapeText(split.tail)}</span></span>`;
+}
+
+/**
  * A row's inner markup: the key cap, the words and what sits on the right.
  * @param {{ key?: string, label: string, cost?: number, gain?: string, count?: string,
  *   next?: boolean, back?: boolean, disabled?: boolean, current?: boolean, on?: boolean, icon?: string, brokenIcon?: string }} row
@@ -155,7 +176,7 @@ export function verbRowInner(row) {
   const back = row.back ? BACK_ICON : '';
   // G1246: a row's picture before its words (a bag's sorts); '' keeps the room so the words line up.
   const pic = typeof row.icon !== 'string' ? '' : row.icon ? `<img class="vm-icon" src="${escapeText(row.icon)}" alt="" />` : '<span class="vm-icon" aria-hidden="true"></span>';
-  const label = `${pic}<span class="vm-label">${escapeText(row.label)}</span>`;
+  const label = `${pic}${verbLabelMarkup(row.label)}`;
   let end = '';
   if (typeof row.on === 'boolean') end = `<span class="vm-switch${row.on ? ' is-on' : ''}" aria-hidden="true"></span>`;
   else if (row.current) end = CHECK_ICON;

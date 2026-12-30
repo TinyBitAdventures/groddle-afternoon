@@ -18,7 +18,7 @@ import {
   lockPillText,
   nothingOpen,
   verbLockCounts,
-} from '../public/js/enter-chooser.js?v=a5ebb708';
+} from '../public/js/enter-chooser.js?v=d491c4b6';
 
 const root = join(import.meta.dirname, '..');
 const piggy = { kind: 'item', classId: 'npc_piggy', label: 'Piggy Hammurabi' };
@@ -109,8 +109,8 @@ describe('CHOOSERLOCK reads the verb menu\'s own list', () => {
     assert.match(fn, /return menuVerbsFor\(t\);/);
     assert.match(game, /verbsFor: enterChoiceVerbs,/);
     const open = game.slice(game.indexOf('function openEnterChoice('), game.indexOf('function enterChoiceVerbs('));
-    // I863: the pick is what Act stays on, then its menu.
-    assert.match(open, /const t = choice\.open \|\| choice\.target;\s*if \(!t\?\.sprite \|\| t\.sprite\.destroyed\) return;[\s\S]{0,120}rememberInteractionTarget\(t\);\s*openVerbMenu\(t\);/);
+    // I863 / #1544: the pick is what Act stays on, then its menu, or straight through a one-click door.
+    assert.match(open, /const t = choice\.open \|\| choice\.target;\s*if \(!t\?\.sprite \|\| t\.sprite\.destroyed\) return;[\s\S]{0,120}rememberInteractionTarget\(t\);\s*openMenuOrDoor\(t\);/);
     assert.match(game, /function startGardenTend\(entity\) \{\s*if \(!gardenTendable\(entity\)\) return false;/);
   });
 

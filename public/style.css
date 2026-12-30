@@ -14763,6 +14763,12 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   text-transform: none;
 }
 [data-ui="modern"] .vm-row .vm-label::first-letter { text-transform: uppercase; }
+/* #2057: a verb's count at the end of its words ("Pour: Yellow Crumb Flower Seed (15)") always shows;
+   the name before it takes the ellipsis (js/ui/verb-menu.js verbLabelMarkup). */
+[data-ui="modern"] .vm-row .vm-label.vm-label-split { display: flex; gap: 0.3em; text-overflow: clip; }
+[data-ui="modern"] .vm-row .vm-label-split > .vm-label-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui="modern"] .vm-row .vm-label-split > .vm-label-name::first-letter { text-transform: uppercase; }
+[data-ui="modern"] .vm-row .vm-label-split > .vm-label-tail { flex: none; white-space: nowrap; }
 [data-ui="modern"] .vm-row .vm-cost {
   flex: none;
   display: inline-flex;
