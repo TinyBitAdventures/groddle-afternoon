@@ -23,7 +23,7 @@ import { STRAY_FALLBACK_TSID, normalizeInstanceSave, strayWayOut } from '../publ
 import { BUILT_ROOMS, ROOM_STREETS, roomForStreet, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { FIRST_SKILLS } from '../public/js/newxp.js?v=58af14e1';
 import { slashPlan } from '../public/js/slash-commands.js?v=bc3d3785';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=6a3a409f';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=7cf51472';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -52,6 +52,7 @@ function fakeEngine({ tsid = EZ, held = false, owned = false, params = {}, playe
     inScene: () => scene,
     transientInstance: () => scene,
     homeContext: () => ({ owned }),
+    homeOwned: () => owned,
     toast: (t) => log.toasts.push(t),
     pushActivity: (t) => log.activity.push(t),
     query: (hook) => (hook === 'practiceStreetHeld' && held ? true : null),

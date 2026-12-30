@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STRAY_FALLBACK_TSID, strayWayOut, streetsReachingUr } from '../public/js/quest-instance.js?v=f80656d6';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS, PUZZLE_LEAVE_TEXT } from '../public/js/puzzle-triggers.js?v=7a6034de';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=6a3a409f';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=7cf51472';
 import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=2d90d1d6';
 import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=bc3d3785';
 
@@ -46,6 +46,7 @@ function fakeEngine({ tsid = HECHEY.tsid, owned = false } = {}) {
     inScene: () => false,
     transientInstance: () => false,
     homeContext: () => ({ owned }),
+    homeOwned: () => owned,
     toast: (t) => log.toasts.push(t),
     pushActivity: (t) => log.activity.push(t),
     query: () => null,
@@ -149,7 +150,7 @@ describe('the way out is never a dead end (features/quest-instances-feature.js)'
     assert.match(done, /const back = noExit\(tsid\) \? wayOut\(engine, tsid\) : save\.returnTo;/);
     const out = src.slice(src.indexOf('function wayOut('), src.indexOf('function rememberReturn('));
     assert.match(out, /!deadEnd\(engine, r\.tsid\)/);
-    assert.match(out, /engine\.query\?\.\('safeWayOut', engine, \{ prefer \}\)/);
+    assert.match(out, /engine\.query\?\.\('safeWayOut', engine, \{ prefer, allowHome: opts\.allowHome \}\)/);
     const card = src.slice(src.indexOf('function rememberReturn('), src.indexOf('function wayBack('));
     assert.match(card, /deadEnd\(engine, engine\.streetTsid\)/, 'a card taken on a dead end keeps the return it had');
   });
