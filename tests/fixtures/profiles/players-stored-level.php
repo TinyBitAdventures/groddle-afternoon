@@ -57,7 +57,7 @@ use Minn\Http\Request;
 use Minn\RestError;
 
 const PREFIX = 'wp_';
-const N = 120;           // more than one page of listed players (PlayerPages::PER_PAGE is 60)
+const N = 120;           // more than one page of listed players (PlayerPages::PER_PAGE is 72)
 const WRITER_ID = 1300;  // signs in and saves through the route
 
 function rmtree(string $dir): void

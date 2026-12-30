@@ -212,9 +212,9 @@ try {
             $out['ranked'][$board] = preg_match('#<p class="players-count">(.*?)</p>#', $page['html'], $m) ? $m[1] : null;
         }
         $xp1 = $index(['board' => 'xp'])['html'];
-        $out['xp page 1'] = ['rows' => count($rows($xp1)), 'start' => preg_match('#<ol class="board-list" start="(\d+)">#', $xp1, $m) ? (int) $m[1] : null, 'next' => preg_match('#<a href="([^"]+)" rel="next">#', $xp1, $m) ? html_entity_decode($m[1]) : null];
+        $out['xp page 1'] = ['rows' => count($rows($xp1)), 'start' => preg_match('#<ol class="board-list" start="(\d+)">#', $xp1, $m) ? (int) $m[1] : null, 'next' => preg_match('#<a [^>]*href="([^"]+)" rel="next">#', $xp1, $m) ? html_entity_decode($m[1]) : null];
         $xp2 = $index(['board' => 'xp', 'page' => '2'])['html'];
-        $out['xp page 2'] = ['rows' => $rows($xp2), 'start' => preg_match('#<ol class="board-list" start="(\d+)">#', $xp2, $m) ? (int) $m[1] : null, 'prev' => preg_match('#<a href="([^"]+)" rel="prev">#', $xp2, $m) ? html_entity_decode($m[1]) : null];
+        $out['xp page 2'] = ['rows' => $rows($xp2), 'start' => preg_match('#<ol class="board-list" start="(\d+)">#', $xp2, $m) ? (int) $m[1] : null, 'prev' => preg_match('#<a [^>]*href="([^"]+)" rel="prev">#', $xp2, $m) ? html_entity_decode($m[1]) : null];
         $out['xp page 9'] = count($rows($index(['board' => 'xp', 'page' => '9'])['html']));
         $out['navs'] = ['list sorts on a board' => $nav($xp1, 'players-sort'), 'boards on a board' => $nav($xp1, 'players-boards')];
         $out['board about'] = preg_match('#<p class="board-about">([^<]+)</p>#', $xp1, $m) ? $m[1] : null;

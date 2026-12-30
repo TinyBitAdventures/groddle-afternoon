@@ -135,7 +135,7 @@ describe('the stored level on a throwaway database', { skip: skipDb }, () => {
     for (const [k, old] of Object.entries(r.old)) {
       assert.deepEqual(r.new[k], old, k);
     }
-    assert.equal(r.old.newest.ids.length, 60, 'a full first page');
+    assert.equal(r.old.newest.ids.length, 72, 'a full first page');
     assert.ok(r.old['level page 2'].ids.length > 0, 'and a second one');
     assert.notDeepEqual(r.old.level.ids, r.old.newest.ids);
   });
