@@ -3,6 +3,63 @@
   "about": "The highlights that have a picture (play/whats-new/), newest first. covers: the lines of that release in whats-new-all.json it speaks for. size 3 is the biggest news. Written by tools/release/whats-new.mjs --release.",
   "highlights": [
     {
+      "id": "being-watched",
+      "version": "v0.130.0",
+      "covers": [
+        0
+      ],
+      "size": 2,
+      "area": "quests",
+      "name": "Being Watched, as it was",
+      "short": "Being Watched as it was",
+      "text": "The hall, the cliff over the clouds, the subway car and the Bureaucrat in the dark all look the way they did in Glitch.",
+      "find": "It comes after the quest Legalize It, when you drink the wrong cup of water.",
+      "more": [
+        "Being Watched in the Encyclopedia",
+        "/encyclopedia/quests/stale_but_necessary/"
+      ],
+      "file": "being-watched.webp",
+      "alt": "A Glitchen on the cliff path over the clouds, by the mouth of a cave"
+    },
+    {
+      "id": "whats-new-by-day",
+      "version": "v0.130.0",
+      "covers": [
+        1
+      ],
+      "size": 2,
+      "area": "screen",
+      "name": "Every change, by day",
+      "short": "every change by day",
+      "text": "What's new has a calendar with every change on it, a list by version and a search. The website has it too.",
+      "find": "Open the Menu and pick What's new.",
+      "more": [
+        "What's New on the website",
+        "/whats-new/"
+      ],
+      "file": "news-days.webp",
+      "alt": "The What's new window with December's calendar and one day's changes"
+    },
+    {
+      "id": "winter-haven",
+      "version": "v0.130.0",
+      "covers": [
+        2
+      ],
+      "size": 1,
+      "area": "quests",
+      "name": "Quest places as they were",
+      "short": "quest places as they were",
+      "text": "Winter Walk, Winter Haven, Operation: Grow, Esquibeth's grottos, Picto Pattern, Mental Block, Walk Toward the Light and B.T.C. Room 3 are rebuilt from Tiny Speck's own pieces.",
+      "find": "Winter Haven is halfway through Winter Walk, a quest from a Street Spirit.",
+      "more": [
+        "Winter Walk in the Encyclopedia",
+        "/encyclopedia/quests/winter_walk/"
+      ],
+      "file": "winter-haven.webp",
+      "alt": "A Glitchen on the boardwalk in Winter Haven, by a snowy tree and pillars of ice"
+    },
+    {
       "id": "alakol-estates",
       "version": "v0.129.0",
       "covers": [

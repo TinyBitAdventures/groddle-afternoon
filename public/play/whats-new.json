@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.130.0",
+      "date": "2026-12-30",
+      "lines": [
+        "Being Watched is restored from Glitch's own art, from the cliff and subway car to the Bureaucrat in the dark.",
+        "What's new now has every change by day and by version, and tells you what you missed when you come back.",
+        "Eleven quest rooms, from Winter Walk to Esquibeth's grottos, are built again from Glitch's own pieces.",
+        "Every race is Glitch's real course again, Paradise loses fake death pits, Slip 'N Slide gets all 21 quoins.",
+        "Original animations and sounds return, Buddies show who is away, and Forest's Machine Room is complete."
+      ]
+    },
+    {
       "version": "v0.129.0",
       "date": "2026-12-29",
       "lines": [
@@ -209,17 +220,6 @@
         "Froughtful Villa Bog Apartments get all 3 underground windowed layouts and open root-cellar gardening.",
         "Upgrade Group Hall Cabinets, Group Hall Vaults, and Treehouse cabinets, and click any home light to dim it.",
         "Natural yard animal wandering and Piggy snuffling, Still countdown timers, smarter Make tools, and 20+ fixes."
-      ]
-    },
-    {
-      "version": "v0.110.0",
-      "date": "2026-12-15",
-      "lines": [
-        "Froughtful Villa Apartments opens in Shimla Mirch with 10 Bottletree units and a bog balcony view.",
-        "Save clothing-only outfits in the Wardrobe and swap them anytime from chat with /clothing.",
-        "The Testers' Lab opens for testers with over 25 points, featuring a 5-tier ladder of styles and keepsakes.",
-        "Apartments get working light switches, ceiling lamps, Painting, and free swapping between owned styles.",
-        "Claim a free Glitchmas Tree at the lit town tree or buy extras from the Toy Vendor, plus 20+ bug fixes."
       ]
     }
   ]

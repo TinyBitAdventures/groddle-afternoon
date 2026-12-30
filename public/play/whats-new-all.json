@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.130.0",
+      "date": "2026-12-30",
+      "lines": [
+        "Being Watched is restored from Glitch's own art, from the cliff and subway car to the Bureaucrat in the dark.",
+        "What's new now has every change by day and by version, and tells you what you missed when you come back.",
+        "Eleven quest rooms, from Winter Walk to Esquibeth's grottos, are built again from Glitch's own pieces.",
+        "Every race is Glitch's real course again, Paradise loses fake death pits, Slip 'N Slide gets all 21 quoins.",
+        "Original animations and sounds return, Buddies show who is away, and Forest's Machine Room is complete."
+      ]
+    },
+    {
       "version": "v0.129.0",
       "date": "2026-12-29",
       "lines": [
