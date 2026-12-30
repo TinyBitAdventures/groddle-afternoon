@@ -1488,6 +1488,18 @@ export const bagsFeature = {
     return Boolean(home);
   },
 
+  /** I818: the bag (its key) of the slot packGoesOut kept under this id, or '' (the pack itself, or none kept). */
+  packHomeBag(id) {
+    const container = homes.find((h) => h.id === id)?.container || '';
+    return container === 'pack' ? '' : container;
+  },
+
+  /** I818: how many of a class one bag holds now (0 when the bag is gone). */
+  packCountInBag(key, cls, engine) {
+    if (!engine?.inv || !cls) return 0;
+    return unitPlaces(reconcile(engine), String(cls)).filter((p) => p.container === String(key || '')).length;
+  },
+
   /** The stack the last menu of this class was about, with its count now ({ cls, container, index, count }), or null. */
   packFocused(cls, engine) {
     if (!focus || focus.cls !== String(cls || '') || !engine?.inv) return null;

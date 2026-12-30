@@ -484,3 +484,113 @@ describe('#1885: any mix of it keeps every count, and nobody else moves', () => 
     });
   }
 });
+
+describe('I818: the open bag shuts for a race that starts in it, and opens again after', () => {
+  const open = () => bagsFeature.packOpenBag();
+  const inBag = (extra = {}, opts = {}) => {
+    const g = game({ pack: ['@b1', '@b2', CRAB], b1: ['meat'], b2: ['apple', CHICK, 'cherry'], ...extra }, opts);
+    g.open = (k) => bagsFeature.packToggleBag(k, g.engine);
+    g.open('b2');
+    return g;
+  };
+  for (const packing of ['tight', 'fixed']) {
+    it(`shut during the race, open once the racer is back in its slot (${packing})`, () => {
+      const g = inBag({}, { packing });
+      const before = g.slots();
+      g.race(CHICK);
+      assert.equal(open(), '');
+      g.tick(1500);
+      assert.equal(open(), '', 'and stays shut while it is out');
+      g.tick(16_000);
+      assert.deepEqual(g.slots(), before);
+      assert.equal(open(), 'b2');
+    });
+  }
+
+  it('a racer from the pack row, or from another bag, leaves the open bag alone', () => {
+    const g = inBag();
+    g.race(CRAB);
+    assert.equal(open(), 'b2');
+    g.tick(16_000);
+    assert.equal(open(), 'b2');
+    g.open('b1');
+    g.race(CHICK);
+    assert.equal(open(), 'b1');
+  });
+
+  it('no bag was open: none opens after', () => {
+    const g = inBag();
+    g.open('b2');
+    g.race(CHICK);
+    g.tick(16_000);
+    assert.equal(open(), '');
+  });
+
+  it('a bag the player opened meanwhile stays, and one opened and shut again is not opened', () => {
+    const g = inBag();
+    g.race(CHICK);
+    g.tick(500);
+    g.open('b1');
+    g.tick(16_000);
+    assert.equal(open(), 'b1');
+    g.open('b2');
+    g.race(CHICK);
+    g.open('b2');
+    g.tick(500);
+    g.open('b2');
+    g.tick(16_000);
+    assert.equal(open(), '');
+  });
+
+  it('a menu or panel open when the racer comes back: the bag stays shut', () => {
+    const g = inBag();
+    g.race(CHICK);
+    g.engine.busy = () => true;
+    g.tick(16_000);
+    assert.equal(countItem(g.inv, CHICK), 1);
+    assert.equal(open(), '');
+  });
+
+  it('the racer lands elsewhere (its bag filled up or gone), or the street is left: the bag stays shut', () => {
+    const g = inBag({ b2: [CHICK, ...Array(15).fill('hoe')] });
+    g.race(CHICK);
+    addItem(g.inv, 'pick', 1);
+    g.engine.refreshPack();
+    assert.equal(bagsFeature.packMove({ container: 'pack', index: 3 }, { bag: 'b2' }, g.engine).ok, true);
+    g.tick(16_000);
+    assert.equal(open(), '');
+    const left = inBag();
+    left.race(CHICK);
+    cubimalRaceFeature.onStreetClear(left.engine);
+    assert.equal(countItem(left.inv, CHICK), 1);
+    assert.equal(open(), '');
+  });
+
+  it('it waits for a walk to end, and a bag that is gone by then opens nothing', () => {
+    const g = inBag();
+    g.engine.player.vx = 200;
+    g.race(CHICK);
+    g.tick(16_000);
+    assert.equal(countItem(g.inv, CHICK), 1);
+    assert.equal(open(), '');
+    g.engine.player.vx = 0;
+    g.tick(200);
+    assert.equal(open(), 'b2');
+    g.engine.player.vx = 200;
+    g.race(CHICK);
+    g.tick(16_000);
+    assert.equal(bagsFeature.packTakeBag('b2', g.engine).ok, true);
+    g.engine.refreshPack();
+    g.engine.player.vx = 0;
+    g.tick(200);
+    assert.equal(open(), '');
+  });
+
+  it('two from one bag: it opens for the first one back', () => {
+    const g = inBag({ b2: [CHICK, CRAB] });
+    g.race(CHICK);
+    g.race(CRAB);
+    g.tick(20_000);
+    assert.equal(open(), 'b2');
+  });
+});

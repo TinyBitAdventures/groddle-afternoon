@@ -23,6 +23,10 @@
  * says one of the five farewells at 300 ms, and at 2.5 s flies 1000 px up in
  * 1.5 s with SPINACHJUMP as game.js pays the Imagination (setFree 1041).
  *
+ * I818 (ours): Race pressed in an open bag shuts that bag, so nothing hides the run, and the
+ * bag opens again once the racer is back in it: not when another bag, menu or panel was opened
+ * meanwhile, nor when the racer landed elsewhere (its slot taken, or the street left).
+ *
  * Dropping and picking up a figure are the pack's own Drop and the dropped
  * stack's pick up (js/world-items.js), saved per street.
  *
@@ -156,6 +160,8 @@ let lastRace = null;
 let nameBubble = '';
 let nameModal = null;
 let raceLoop = null;
+/** I818: a bag whose racer is back, waiting to open (tickReopenBag). */
+let reopenBag = '';
 let demoStarted = false;
 let demoTimers = [];
 let step = '';
@@ -292,6 +298,7 @@ function startRace(engine, classTsid, copy = null) {
   const raceTag = at >= 0 ? tagOf(classTsid, at) : null;
   // npc_cubimal_*.js former_slot and former_container: it comes back to the slot it left (#1885).
   const home = at >= 0 ? engine.query?.('packGoesOut', CUBIMAL_RACE_FEATURE_ID, classTsid, at, engine) ?? null : null;
+  const bag = home == null ? '' : engine.query?.('packHomeBag', home) || '';
   if (at >= 0) {
     engine.query?.('packTakeUnit', classTsid, at, 1, engine);
     takeToolCopy(engine.toolState, classTsid, { copy: at });
@@ -327,6 +334,8 @@ function startRace(engine, classTsid, copy = null) {
     endAt: 0,
     returnAt: 0,
     ref: 0,
+    /** I818: the open bag this race shut, to open again when the racer is back in it. */
+    shutBag: '',
   };
   racer.target = engine.register({
     classId: 'cubimal_racer',
@@ -337,6 +346,10 @@ function startRace(engine, classTsid, copy = null) {
     state: { classTsid },
   });
   racers.push(racer);
+  if (bag && engine.query?.('packOpenBag') === bag) {
+    engine.query('packToggleBag', bag, engine);
+    racer.shutBag = bag;
+  }
   tellStreet(engine, racer);
   engine.playSound?.('CUBIMAL_WIND_UP', { volume: 0.7 });
   engine.pushActivity?.(cubimalRaceVerbMessage(classTsid));
@@ -398,6 +411,8 @@ function raceEnd(engine, racer) {
 function returnToPack(engine, racer, { quiet = false } = {}) {
   if (racer.state === 'returned') return;
   racer.state = 'returned';
+  const bag = quiet ? '' : racer.shutBag;
+  const inBag = bag ? engine.query?.('packCountInBag', bag, racer.classTsid, engine) || 0 : 0;
   engine.query?.('packComesBack', CUBIMAL_RACE_FEATURE_ID, racer.classTsid, racer.home);
   addItem(engine.inv, racer.classTsid, 1);
   // Back in the pack with its own name (the copy that just arrived is the last).
@@ -408,10 +423,26 @@ function returnToPack(engine, racer, { quiet = false } = {}) {
   racer.sprite = null;
   racer.target = null;
   if (lastRace && lastRace.classTsid === racer.classTsid) lastRace.state = 'returned';
+  if (bag && (engine.query?.('packCountInBag', bag, racer.classTsid, engine) || 0) > inBag) reopenBag = bag;
   if (!quiet) {
     engine.refreshPack?.();
     engine.save?.();
   }
+}
+
+/**
+ * I818: opens the bag its racer is back in, once the player stands still (on a phone the bag covers
+ * the joystick). Something else open by then (another bag, a menu, a panel): it stays shut.
+ */
+function tickReopenBag(engine) {
+  if (!reopenBag) return;
+  const other = engine.query?.('packOpenBag') || engine.busy?.({ ignoreHome: true, ignoreInstance: true, ignoreHold: true });
+  if (!other && (Math.abs(Number(engine.player?.vx) || 0) > 1 || Math.abs(Number(engine.player?.vy) || 0) > 1)) return;
+  const bag = reopenBag;
+  reopenBag = '';
+  if (other) return;
+  engine.query?.('packToggleBag', bag, engine);
+  engine.refreshPack?.();
 }
 
 function tickRacers(engine) {
@@ -420,7 +451,10 @@ function tickRacers(engine) {
   const rightLimit = Math.max(0, worldW - CUBIMAL_RACE.rightMargin);
   const leftLimit = Math.min(CUBIMAL_RACE.rightMargin, worldW);
   const surface = (x, y) => walkSurfaceY(engine.platforms, x, y, { up: 24, down: 24 });
+  const bagNow = racers.some((r) => r.shutBag) ? engine.query?.('packOpenBag') || '' : '';
   for (const racer of racers) {
+    // I818: the player opened a bag during the race; from here their choice stands.
+    if (bagNow) racer.shutBag = '';
     // &cubimalwindhold=1 (QA) keeps the figure wound up at the player's feet.
     if (racer.state === 'windup' && t - racer.placedAt >= CUBIMAL_RACE.windUpMs && engine.param('cubimalwindhold') !== '1') raceStart(engine, racer);
     if (racer.state === 'racing') {
@@ -1048,6 +1082,7 @@ export const cubimalRaceFeature = {
     // The figures were on this street: back to the pack (returnToPack) before it goes.
     for (const racer of racers) returnToPack(engine, racer, { quiet: true });
     racers = [];
+    reopenBag = '';
     clearOthers(engine);
     for (const f of flights) {
       payFlight(engine, f);
@@ -1069,6 +1104,7 @@ export const cubimalRaceFeature = {
       ensureSession(engine);
     }
     if (others.size) tickOthers(engine);
+    tickReopenBag(engine);
     if (!racers.length && !flights.length && !poofs.length) return;
     tickRacers(engine);
     tickFlights(engine);
