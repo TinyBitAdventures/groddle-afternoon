@@ -24,7 +24,7 @@ import { after, before, describe, it } from 'node:test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BACK_YARD_GROUND_Y, CULTIVATION_PIN, YARD_DROP_EDGE, cultivationPin, yardDropSpot } from '../public/js/features/homes-feature.js?v=4a7b375e';
+import { BACK_YARD_GROUND_Y, CULTIVATION_PIN, YARD_DROP_EDGE, cultivationPin, yardDropSpot } from '../public/js/features/homes-feature.js?v=08d62192';
 
 import { createBackYardState, placementCheck } from '../public/js/home-cultivation.js?v=491aba5a';
 
@@ -53,12 +53,15 @@ describe('a stack let go over the back yard lands on its ground (pure)', () => {
     assert.equal(yardDropSpot(Number.NaN, 1050), null);
   });
 
-  it('the pack drop, a moved stack and their markers all ask the yard first (source)', () => {
+  it('the pack drop, a moved stack and their markers all ask the same rule: roof, yard, attic, room (source)', () => {
     const homes = read('public/js/features/homes-feature.js');
-    // The yard first, then the walkable roof (if one-floor), then the attic floor, then the room's surfaces.
-    assert.match(homes, /function stackSpotAt\(p(?:, \{ classTsid = ''(?:, band = '')? \} = \{\})?\) \{[\s\S]{0,220}\n {2}(?:return|const spot =) \(inHouse\(\) \? yardDropSpot\(p\.x, roomX0\(\)\) : null\) \|\| \(inModelHome\(\) \? modelYardSpot\(p\) : null\) \|\|\n\s*\(houseFloorHere\(\) != null \? roofDropSpot\(.*\) \|\| atticDropSpot\(.*\) : null\) \|\|\n\s*stackSurfaceAt\(decor, p\.x, p\.y(?:, \{ floorBands(?:, \.\.\.\(bogStyle \? \{ bogStyle \} : \{\}\))? \})?\);/);
-    const pd = homes.slice(homes.indexOf('function packDropTarget('), homes.indexOf('function stackSpotAt('));
-    assert.match(pd, /return stackSpotAt\(p(?:, \{ classTsid: what\?\.classTsid \|\| '' \})?\);/);
+    // #2150: the walkable roof first (its left overhang hangs over the yard), then the yard, the attic floor, and the room's surfaces last.
+    const at = homes.indexOf('function stackSpotAt('), rule = homes.slice(homes.indexOf('const spot = ', at), homes.indexOf(';', homes.indexOf('stackSurfaceAt(decor, p.x, p.y', at)));
+    assert.match(homes.slice(at, at + 1400), /houseRoof = houseRoom \? roofDropSpot\(p\.x, p\.y, houseRoom, houseW, \{ onRoof \}\) : null/);
+    const order = ['houseRoof ||', 'yardDropSpot(p.x, roomX0())', 'atticDropSpot(', 'stackSurfaceAt('].map((s) => rule.indexOf(s));
+    assert.ok(order.every((n, k) => n > (k ? order[k - 1] : 0)), `roof, yard, attic, room: ${order}`);
+    const pd = homes.slice(homes.indexOf('function packDropTarget('), at);
+    assert.match(pd, /return stackSpotAt\(p, \{ classTsid: what\?\.classTsid \|\| '', onRoof: Boolean\(opts\?\.onRoof\) \}\);/);
     const ms = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function shareOwnStack('));
     assert.match(ms, /const target = stackSpotAt\(/);
   });
