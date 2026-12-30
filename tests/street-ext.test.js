@@ -60,6 +60,16 @@ describe('street extension data (public/assets/street-ext)', () => {
     }
   });
 
+  /** Hand ends that carry a sprite the name rules call a thing, on purpose: street, sprite, why. */
+  const HAND_THINGS = {
+    // Lane ext9: Penumbra's floor and ledge are the newxp black cover itself, not a shade at the end.
+    GIFM2QAIQ1C31JV: new Set(['newxpblack_blackcover_01a']),
+    // Lane edgepass: Balbemo Ghee's far cave layers lay penaltybox_roof flat as rock bands; copied as bands, no roof stands.
+    GA510OD56BH2CBJ: new Set(['penaltybox_roof']),
+    // #2101: Apt Tree Basement's room stops at its side wall; past it one plain black cover, which the street itself hasn't.
+    GA9QE7H9V4F345H: new Set(['newxpblack_blackcover_01a']),
+  };
+
   it('holds only decos of the street\'s own art, never a platform, wall, ladder, box or signpost', () => {
     for (const tsid of checked) {
       const ext = extOf(tsid);
@@ -75,19 +85,11 @@ describe('street extension data (public/assets/street-ext)', () => {
         for (const d of decos) {
           assert.deepEqual(Object.keys(d).filter((k) => !['sprite', 'x', 'y', 'w', 'h', 'z', 'r', 'flip'].includes(k)), [], `${tsid} ${d.sprite}: deco fields only`);
           assert.ok(manifest.has(d.sprite), `${tsid}: ${d.sprite} has art`);
-          assert.ok(own.has(d.sprite), `${tsid}: ${d.sprite} comes from the same layer`);
+          assert.ok(own.has(d.sprite) || (ext.made === 'hand' && HAND_THINGS[tsid]?.has(d.sprite)), `${tsid}: ${d.sprite} comes from the same layer`);
         }
       }
     }
   });
-
-  /** Hand ends that carry a sprite the name rules call a thing, on purpose: street, sprite, why. */
-  const HAND_THINGS = {
-    // Lane ext9: Penumbra's floor and ledge are the newxp black cover itself, not a shade at the end.
-    GIFM2QAIQ1C31JV: new Set(['newxpblack_blackcover_01a']),
-    // Lane edgepass: Balbemo Ghee's far cave layers lay penaltybox_roof flat as rock bands; copied as bands, no roof stands.
-    GA510OD56BH2CBJ: new Set(['penaltybox_roof']),
-  };
 
   it('never copies a building, sign or other thing, nor a tree on a walking layer: nothing stands twice', () => {
     for (const tsid of checked) {

@@ -126,8 +126,8 @@ const PEOPLE_TEXT = Object.freeze({
 const STYLE = `
 .buddies-panel .sw-row .buddy-what { cursor: pointer; }
 .buddies-panel .sw-row[data-online="false"] .buddy-av { opacity: 0.55; }
-.buddies-panel .sw-row[data-afk="true"] .social-dot { background: var(--warn, #d89b2b); }
-.buddies-panel .sw-chip.is-afk { background: rgba(216, 155, 43, 0.2); color: #8c5a00; }
+.buddies-panel .sw-row[data-afk="true"] .social-dot { background: var(--warn, var(--c-gold-75b)); }
+.buddies-panel .sw-chip.is-afk { background: color-mix(in srgb, var(--c-gold-75b) 20%, transparent); color: var(--c-umber-51); }
 `;
 
 function el(tag, attrs = {}, text = '') {
