@@ -347,6 +347,17 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     tag: 'Lab Beta',
   }),
   Object.freeze({
+    id: 'home-swap',
+    name: 'Swap Homes',
+    desc: 'Trade one of your homes for another player\'s. You both see what you give, what you get and what the movers ask before anyone says yes. Homes with the same rooms can leave everything in place; any other pair is packed in boxes. The other player needs this on too.',
+    href: '/play/online/',
+    action: 'home-swap',
+    flag: true,
+    icon: 'home_sign',
+    how: 'Click another tester\'s front door and choose Offer to swap homes. Offers wait in your Home window.',
+    tag: 'Lab Beta',
+  }),
+  Object.freeze({
     id: 'made-for-you',
     name: 'Made for You',
     desc: 'Describe one piece of clothing and have it made only for you. Look at each version on your own Glitch, ask for changes, and keep the one you like. One slot for each tester.',

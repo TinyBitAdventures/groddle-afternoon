@@ -317,6 +317,8 @@ function createSite() {
     street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
     places: (owner, at) => askHome(owner, (id) => call(`homes/${id}/places?at=${encodeURIComponent(at)}`)),
     towerGuestbook: (owner, path, opts) => askHome(owner, (id) => call(`homes/${id}/tower/guestbook${path}`, opts)),
+    // I1328: two players swap homes (features/home-swap-feature.js).
+    swaps: (path, opts) => call(`homes/swaps${path}`, opts),
     signpost: () => call('homes/signpost'),
     addNeighbor: (position, id) => call('homes/signpost', { method: 'PUT', body: { position, id } }),
     removeNeighbor: (position) => call(`homes/signpost/${Number(position)}`, { method: 'DELETE' }),
@@ -1999,6 +2001,7 @@ function createSession(engine, client) {
     placePole,
     polesPlaced,
     towerGuestbook: site.towerGuestbook,
+    swaps: (path, opts) => site.swaps(path, opts),
     placesOf: async (owner, at) => (await site.places(owner, at))?.places,
     loadOwn,
     left() {
@@ -2253,6 +2256,12 @@ export const homeStreetMpFeature = {
   homePlacesAsk(owner, at, engine) {
     if (engine?.mode !== 'multiplayer') return null;
     return ensure(engine)?.placesOf(owner, at) || null;
+  },
+
+  /** I1328: features/home-swap-feature.js: the site's routes for swapping homes, a promise. */
+  homeSwapCall({ path = '', opts = {} } = {}, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return ensure(engine)?.swaps(path, opts) || null;
   },
 
   /** features/tower-guestbook-feature.js: the site's guestbook routes for `owner`'s Tower, a promise. */

@@ -32915,6 +32915,18 @@ function renderHomePanel() {
     <div class="home-places" role="list" aria-label="Your places" data-places="${places.length}" style="--home-accent:${style.accent}">${places.map(placeRow).join('')}</div>
     ${slotFold}
   `;
+  // I1328: the offers to swap homes, while that Lab switch is on (features/home-swap-feature.js).
+  const swapCard = features.query('homeSwapCard', engine);
+  if (swapCard) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `home-swaps${swapCard.count ? ' has-offers' : ''}`;
+    button.innerHTML = '<span><strong></strong><small></small></span>';
+    button.querySelector('strong').textContent = swapCard.label;
+    button.querySelector('small').textContent = swapCard.sub;
+    button.addEventListener('click', () => { closeHomePanel(); features.query('homeSwapOpen', engine); });
+    body.append(button);
+  }
   body.querySelectorAll('[data-home-name]').forEach((button) => {
     const p = places[Number(button.dataset.homeName)];
     // The window draws again with the new name (homeShortcutsChanged), and the keyboard is back on this pencil.

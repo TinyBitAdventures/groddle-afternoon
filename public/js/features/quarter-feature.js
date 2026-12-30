@@ -2802,6 +2802,21 @@ export const quarterFeature = {
     roomsChanged();
     return true;
   },
+  /** I1328: features/home-swap-feature.js: two homes changed hands at the site: what you hold and the block shown are asked for again. */
+  homesSwapped(engine) {
+    roomsChanged();
+    heldAt = 0;
+    heldRetryAt = 0;
+    freshHeld(engine);
+    if (onBlock(engine)) refresh(engine, { force: true });
+    return true;
+  },
+  /** I1328: another player's home by its lot on the block you stand on, where they show whose it is: { street, lot }, else null. */
+  homeOfAnother(lot, engine) {
+    const row = ownersPending(engine) ? null : lots.get(lot);
+    const block = blockOf(engine.street?.tsid);
+    return row?.owner && !row.owner.hidden && row.owner.id !== myId(engine) && block ? { street: block.tsid, lot } : null;
+  },
   homeSoldMissed(msg, currants, engine) {
     soldMissed(engine, msg, currants);
     return true;

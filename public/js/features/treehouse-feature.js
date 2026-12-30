@@ -1233,6 +1233,14 @@ export const treehouseFeature = {
    * Lane treehome1206 (three homes): the Home window's and the Map's treehouse card, once you have a home
    * street and hold a treehouse: { label, sub, style, sprite, tip }, or null.
    */
+  /** I1328: features/home-swap-feature.js: homes changed hands at the site: your treehouse, and the block you stand on, are asked for again. */
+  treehousesSwapped(engine) {
+    heldAt = 0;
+    if (treehouseBlockOf(engine.street?.tsid)) refresh(engine);
+    else askHeld(engine);
+    return true;
+  },
+
   treehouseShortcut(engine) {
     const h = slice.held;
     if (!h || engine?.homeContext?.()?.owned !== true) return null;
