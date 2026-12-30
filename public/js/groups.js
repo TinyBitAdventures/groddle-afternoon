@@ -213,6 +213,8 @@ export const GROUP_TEXT = Object.freeze({
   manageWeb: 'Manage on the website',
   /** where: sitePageWhere (js/site-pages.js): over the game or in a new tab. */
   manageWebSub: (where) => `Members and roles, ${where}`,
+  board: 'Group board',
+  boardSub: (where) => `Topics only your group reads, ${where}`,
 });
 
 /** groupjoin: the longest description the invitation card quotes whole (the Invitations row shows all of it). */
@@ -236,6 +238,9 @@ export function inviteCardParts(who, group, info = null) {
 
 /** groupadmin: a group's Manage page on the website (groddle-afternoon-site src/GroupPages.php), on the site the game is served from. */
 export const groupManageHref = (id) => `/chat/groups/${Math.max(0, Math.floor(Number(id) || 0))}/`;
+
+/** I960: a group's board on the website (groddle-afternoon-site src/GroupBoards.php). */
+export const groupBoardHref = (id) => `/chat/group-${Math.max(0, Math.floor(Number(id) || 0))}/`;
 
 const n0 = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0);
 const str = (v, max = 300) => String(v ?? '').slice(0, max);
@@ -286,6 +291,8 @@ export function normalizeGroups(answer) {
     groups,
     // I1344: your private chats with a few buddies (js/buddy-chats.js), a group's chat each to the server.
     buddyChats: normalizeBuddyChats(answer?.buddyChats),
+    // I960: whether this site has a board for each group (an older one does not).
+    boards: answer?.boards === true,
     invites,
     // I804: the groups you are asking to join.
     asking: (Array.isArray(answer?.asking) ? answer.asking : []).map(n0).filter(Boolean),

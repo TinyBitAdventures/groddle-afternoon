@@ -244,10 +244,10 @@ describe('the routes (src/Community.php, CommunityPages.php, AdminCommunity.php)
 
   it('reads are open, writes need a signed-in player, the console needs manage_options', () => {
     const c = src('src/Community.php');
-    for (const [m, path] of [['Get', 'community/boards'], ['Get', 'community/boards/{board:[a-z-]+}'], ['Get', 'community/threads/{id:\\d+}'], ['Get', 'community/threads/{id:\\d+}/updates']]) {
+    for (const [m, path] of [['Get', 'community/boards'], ['Get', "community/boards/{board:' . GroupBoards::ROUTE . '}"], ['Get', 'community/threads/{id:\\d+}'], ['Get', 'community/threads/{id:\\d+}/updates']]) {
       assert.ok(c.includes(`#[Route(Method::${m}, '/groddle/v1/${path}', policy: new Policy(Access::Public))]`), path);
     }
-    for (const [m, path] of [['Post', 'community/boards/{board:[a-z-]+}/threads'], ['Post', 'community/threads/{id:\\d+}/posts'], ['Put', 'community/posts/{id:\\d+}'], ['Delete', 'community/posts/{id:\\d+}'], ['Post', 'community/posts/{id:\\d+}/reactions'], ['Post', 'community/posts/{id:\\d+}/report'], ['Get', 'community/notices'], ['Post', 'community/notices/read'], ['Post', 'community/notices/game']]) {
+    for (const [m, path] of [['Post', "community/boards/{board:' . GroupBoards::ROUTE . '}/threads"], ['Put', 'community/threads/{id:\\d+}'], ['Post', 'community/threads/{id:\\d+}/posts'], ['Put', 'community/posts/{id:\\d+}'], ['Delete', 'community/posts/{id:\\d+}'], ['Post', 'community/posts/{id:\\d+}/reactions'], ['Post', 'community/posts/{id:\\d+}/report'], ['Get', 'community/notices'], ['Post', 'community/notices/read'], ['Post', 'community/notices/game']]) {
       assert.ok(c.includes(`#[Route(Method::${m}, '/groddle/v1/${path}', policy: new Policy(Access::SignedIn))]`), path);
     }
     const a = src('src/AdminCommunity.php');
@@ -444,7 +444,7 @@ describe('the chat app\'s header, its bell and its right-click menus (/chat/, Au
     assert.doesNotMatch(n, /request->json\(\)\['(?:user|id|player)'\]/, 'never a user from the request');
     assert.match(n, /\$chat->imNotices\(\$me, \$sinceMs, 20, \$seen, \$marks\['all'\]\)/);
     assert.match(src('src/ChatHistory.php'), /public function imNotices\(int \$me, int \$sinceMs, int \$limit = 20, array \$seen = \[\], int \$seenAll = 0\): array/);
-    assert.match(src('src/Extension.php'), /new ChatPeople\(\$minn\), new Notifications\(\$minn\)/);
+    assert.match(src('src/Extension.php'), /new ChatPeople\(\$minn\), .*new Notifications\(\$minn\)/);
   });
 
   it('notifications: newest first, unread by their source and both marks; Mark all read clears the keys', { skip: skipPhp }, () => {

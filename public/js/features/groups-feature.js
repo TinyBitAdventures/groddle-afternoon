@@ -101,6 +101,7 @@ import {
   groupChannel,
   groupIdOf,
   groupManageHref,
+  groupBoardHref,
   groupNameProblem,
   isChannel,
   knownChat,
@@ -1760,6 +1761,8 @@ function createSession(engine, client) {
       { label: 'Invite', sub: GROUP_TEXT.inviteSub, phone: true, attrs: { 'data-group-invite-more': id }, run: () => toggleInvite(g) },
       { label: GROUP_TEXT.members, sub: sizeOf(g), attrs: { 'data-group-members': id }, run: () => showPeople(g) },
       admin ? { label: GROUP_TEXT.editVerb, attrs: { 'data-group-edit': id }, run: () => toggleEdit(g) } : null,
+      // I960: the group's board, on the website as the other boards are.
+      list?.boards ? { label: GROUP_TEXT.board, sub: GROUP_TEXT.boardSub(sitePageWhere(groupBoardHref(g.id))), attrs: { 'data-group-board-web': id }, run: () => openSitePage(groupBoardHref(g.id)) } : null,
       // groupadmin: the group's Manage page on the website (members, roles, rename, hand over, leave).
       { label: GROUP_TEXT.manageWeb, sub: GROUP_TEXT.manageWebSub(sitePageWhere(groupManageHref(g.id))), attrs: { 'data-group-manage-web': id }, run: () => openSitePage(groupManageHref(g.id)) },
       { sep: true },

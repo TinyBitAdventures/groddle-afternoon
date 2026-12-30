@@ -104,7 +104,7 @@ describe('the sources: no move inside /chat/ reloads (site repo community/)', { 
       assert.match(src(`community/${file}`), /await import\(`\.\/chat-pure\.js\$\{new URL\(import\.meta\.url\)\.search\}`\)/, `${file} asks for chat-pure.js with its own key`);
     }
     assert.match(pages, /\$first = isset\(\$open\[\$asked\]\) \? \$asked : array_key_first\(\$open\);/, '/chat/?c=help draws Live Help without JavaScript');
-    for (const r of ["'/chat/'", "'/chat/{board:[a-z-]+}/'", "'/chat/{board:[a-z-]+}/new/'", "'/chat/{board:[a-z-]+}/{thread:\\d+(?:-[a-z0-9-]+)?}/'"]) assert.ok(pages.includes(`#[Route(Method::Get, ${r}, policy: new Policy(Access::Public))]`), r);
+    for (const r of ["'/chat/'", "'/chat/{board:' . GroupBoards::ROUTE . '}/'", "'/chat/{board:' . GroupBoards::ROUTE . '}/new/'", "'/chat/{board:' . GroupBoards::ROUTE . '}/{thread:\\d+(?:-[a-z0-9-]+)?}/'"]) assert.ok(pages.includes(`#[Route(Method::Get, ${r}, policy: new Policy(Access::Public))]`), r);
   });
 });
 
