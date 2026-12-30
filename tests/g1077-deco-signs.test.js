@@ -80,7 +80,9 @@ describe('#570 sign decos keep and print their words', () => {
   });
 
   it('leaves the signs a feature prints itself (no words twice)', () => {
-    const ids = [...Object.keys(ISLAND_SIGNS), ...Object.keys(AK_SIGNS)];
+    const puzzleSigns = Object.values(JSON.parse(read('public/assets/content/puzzle-triggers.json')).streets || {})
+      .flatMap((s) => Object.keys(s.signs || {}));
+    const ids = [...Object.keys(ISLAND_SIGNS), ...Object.keys(AK_SIGNS), ...puzzleSigns];
     for (const id of ids) assert.ok(SIGN_WORDS_ELSEWHERE.has(id), id);
     assert.equal(signWords({ id: ids[0], signText: 'x', w: 100 }), null);
     // The forgotten floor's EXIT (hidden-floors.js EXIT_SIGNS), kept in the JSON without its id.

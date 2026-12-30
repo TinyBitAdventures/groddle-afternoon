@@ -1396,12 +1396,17 @@ export const bagsFeature = {
     const container = String(at.container);
     const index = Math.floor(Number(at.index));
     const until = Date.now() + ms;
-    // #1928: a single-unit slot (stackmax 1) can only give once; refresh its wait instead of stacking duplicates.
+    // #1928 / #2165: a single-unit slot (stackmax 1) can only give once; refresh its wait instead of
+    // stacking duplicates, and promote any `once` entry (from packVerbOn) to an explicit take so a
+    // subsequent packVerbOn or first-fall cleanup cannot wipe this reservation.
     if (stackMaxOf(at.cls, ITEM_CATALOG) === 1) {
       const idx = takes.findIndex((t) => t.cls === at.cls && t.container === container && t.index === index);
       if (idx >= 0) {
         const prev = takes[idx];
-        prev.until = Math.max(prev.until, until);
+        const wasOnce = Boolean(prev.once);
+        delete prev.once;
+        prev.n = k;
+        prev.until = wasOnce ? until : Math.max(prev.until, until);
         if (first && idx > 0) {
           takes.splice(idx, 1);
           takes.unshift(prev);
@@ -1442,6 +1447,17 @@ export const bagsFeature = {
     const now = Date.now();
     const bags = leavingNow().filter((m) => m.drop).map(({ cls, key }) => ({ cls, bag: key, n: 1 }));
     return [...takes.filter((t) => t.until > now).map(({ cls, container, index, n }) => ({ cls, container, index, n })), ...bags];
+  },
+
+  /** #2165: snapshot/restore pending takes around an optimistic beforeShare mark in case sharedDrop declines. */
+  packTakeSnapshot() {
+    return takes.map((t) => ({ ...t }));
+  },
+
+  packTakeRestore(snap) {
+    if (!Array.isArray(snap)) return false;
+    takes = snap.map((t) => ({ ...t }));
+    return true;
   },
 
   /**

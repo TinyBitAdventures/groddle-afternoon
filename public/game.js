@@ -500,11 +500,11 @@ import {
   timePlayedCounter,
   playedGapSeconds,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=0821474e';
-import { starvingFeedCounts } from './js/bacon-saver.js?v=523362c7';
+} from './js/achievements.js?v=bcc9bde9';
+import { starvingFeedCounts } from './js/bacon-saver.js?v=618ecd56';
 import { noticeTime } from './js/notice-time.js?v=1bc80271';
-import { ALERT_KEY, ALERT_VOLUME, createAlertQueue } from './js/alert-sound.js';
-import { BADGE_SORTS, badgeProgress, badgeSortId, badgeToGo, loadBadgeSort, saveBadgeSort, sortBadgeRows } from './js/badge-sort.js?v=fbf1f713';
+import { ALERT_KEY, ALERT_VOLUME, createAlertQueue } from './js/alert-sound.js?v=293c8dd9';
+import { BADGE_SORTS, badgeProgress, badgeSortId, badgeToGo, loadBadgeSort, saveBadgeSort, sortBadgeRows } from './js/badge-sort.js?v=b2c2644e';
 import {
   applyStreetVisit,
   hasNoWayIn,
@@ -1426,14 +1426,14 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=5a500f11';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=1149f1e4';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
 import { SPEECH_HOLD_MARGIN, clearSpeechOfBox, deepestSpeechTip, giveArtHeight, holdSpeechSide, hudColumnBox, limitSpeechShift, limitSpeechTip, placeSpeechTail, placeSpeechTip, settleSpeechMove, slideOffAvatars, speechBubbleOutline, speechOffsetFor, speechPushLimit, speechTipOnSide, standingFeet } from './js/speech-placement.js?v=0371ea0c';
 import { shrineDonationResponseKey, verbResponse } from './js/verb-responses.js?v=a6c50890';
 import { RESULT_FLOAT_MAX_CHARS, resultLineRoute } from './js/verb-result-route.js?v=61b4fc9d';
-import { SUMMONED_Z, itemZ } from './js/item-bands.js?v=ef8603a4';
+import { SUMMONED_Z, WORLD_LABEL_Z, itemZ } from './js/item-bands.js?v=ef8603a4';
 import { outlinePoints } from './js/outline-points.js?v=c9edb089';
 import { STAT_PAINTS, statAmount } from './js/stat-icons.js?v=bda12122';
 import { SLUG_ANIMATION, SLUG_LAYOUT, SLUG_TARGETS, drawSlugGlyph, formatRawSlugs, formatSlugList, layoutSlugRow, slugBox, slugNumber, slugPaint, slugPillPath, slugSign, speechSlugList } from './js/speech-slugs.js?v=2fb98575';
@@ -1442,11 +1442,13 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=f4fc7b50'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=0c0a15a6'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=a854e14b';
-import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=b493cc22';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=60108df2';
+import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=14e404d8';
+import { installIdeaListWindow } from './js/ui/idea-list-window.js?v=0cd623e4';
+import { createMinnAccount } from './js/minn-account.js?v=f4cadf59';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=62fff1c8';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=1f6b0bc4';
-import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=54c7e80a';
+import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=c5223ec9';
 import { createInstanceTripHold, holdKeepsBusy, leavePlaceHold } from './js/instance-holds.js?v=42271e32';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
 import { TripHeld, enterResult, tripFailedLine, tripSound, tripWithRetry } from './js/street-trip.js?v=4ec34cee';
@@ -5885,7 +5887,13 @@ function screenGateState() {
     dialog: conversationCardOpen(),
     // #1374 (R8): hold queued awards/discoveries while fox bait or foxes are active on the preserve.
     foxBait: Boolean(features.query('hasActiveFoxBait', engine)),
-    race: Boolean(features.query('holdsScreens', engine)),
+    // #2185: hold queued awards/discoveries during instanced Paradise courses (e.g. Radial Heights)
+    // and active Hog Haul runs so Level-Up / Project-Complete modals never interrupt timed runs.
+    race: Boolean(
+      features.query('holdsScreens', engine) ||
+      paradiseIsInstanced() ||
+      (hogHaulIsInstanced() && ['staging', 'countdown', 'running'].includes(hogHaulState?.status))
+    ),
   };
 }
 
@@ -18071,6 +18079,7 @@ const HELD_PLACES = {
     drop() {
       paradiseRun = null;
       paradiseSourceLocation = null;
+      pokeScreenQueue();
     },
     depart() {
       const sprites = [
@@ -19735,6 +19744,7 @@ const engine = {
     hogHaulState = null;
     hogHaulSourceLocation = null;
     hogHaulResultApplied = false;
+    pokeScreenQueue();
     if (app?.canvas) {
       app.canvas.dataset.hogHaulStatus = 'left';
       app.canvas.dataset.hogHaulOutcome = 'forfeit';
@@ -20069,14 +20079,19 @@ const engine = {
     if (whole) return whole;
     // #1384: flush midair pose before a shared floor drop so drops.go NearRecentPos / dropFloatAt sees the jump-apex (x, y).
     if (floor && player && !player.onGround) features.query('realtimeFlushMove', engine);
+    // #2165: mark the dragged slot BEFORE packToSharedFloor so drops-mp's synchronous optimistic
+    // pack redraw (pendingChanged -> refreshPack) already knows which bag/slot is leaving.
+    const willShare = Boolean(floor && features.query('sharedDropFits', classTsid, n, engine) === true);
+    const takeSnap = willShare && beforeShare ? features.query('packTakeSnapshot', engine) : null;
+    if (willShare) beforeShare?.(n);
     // On the floor at your own home online: the shared floor, through the server (the pack changes on its answer).
     if (packToSharedFloor(features, engine, { classTsid, count: n, x, y, floor, into, merge, copy })) {
-      beforeShare?.(n);
       closePackPopover();
       // Drawn at once from the dragged stack (it is marked now): the drop shows before the server's answer.
       updateHud();
       return { ok: true, shared: true, count: n };
     }
+    if (takeSnap) features.query('packTakeRestore', takeSnap, engine);
     beforeRemove?.(n);
     // Its words go down with it too (#285: a Still's hopper and Hooch), as Drop's do.
     // G1224: marked as the owner's decor (the site's move of old floor drops leaves it in the save).
@@ -20171,7 +20186,20 @@ const engine = {
     closePackPopover();
     renderPackPopover(cls, anchor);
     if (!isPackPopoverOpen()) return false;
-    const count = Math.min(countItem(inv, cls), packSelectedStack?.count || Infinity);
+    // #2165: if the dragged slot's DOM anchor wasn't found (e.g. bag tray closed or re-rendered mid-drag),
+    // still focus the dragged place/copy so count and packTakeFrom target that exact slot, not slot order.
+    if (!packSelectedPlace && place) {
+      const focused = features.query('packFocus', { cls, ...place }, engine) || null;
+      if (focused) {
+        packSelectedPlace = place;
+        packSelectedStack = focused;
+      }
+    }
+    if (packSelectedCopy == null && Number.isInteger(stack.copy)) packSelectedCopy = stack.copy;
+    const count = Math.min(countItem(inv, cls), packSelectedStack?.count || (place && Number.isFinite(Number(stack.count)) && Number(stack.count) > 0 ? Math.floor(Number(stack.count)) : Infinity));
+    if (count <= 1 && place && !packSelectedStack) {
+      features.query('packTakeFrom', cls, 1, engine, { place: { cls, ...place }, wait: 60000 });
+    }
     if (count <= 1) {
       dropPackItem(cls, 1);
       return true;
@@ -25229,6 +25257,7 @@ async function leaveHogHaulRace() {
     toast('Dem Piggies got hogtied up good! Nice work.', 3600);
   }
   updateHud();
+  pokeScreenQueue();
   return true;
 }
 
@@ -31838,6 +31867,7 @@ async function returnFromParadise({ abandon = false } = {}) {
     return true;
   } finally {
     paradiseTransitionBusy = false;
+    pokeScreenQueue();
   }
 }
 
@@ -34443,6 +34473,17 @@ function clearWorldEntities({ keepWindows = false, arriving = false } = {}) {
     entityLayer.removeChild(spr);
   }
   features.streetClear(engine, { arriving, inPlace: keepWindows === true });
+  // #2180: belt-and-suspenders sweep of any leftover non-persistent children in fxLayer after streetClear
+  // so no street effect can ever survive across street transitions.
+  if (!keepWindows && fxLayer) {
+    for (const child of [...fxLayer.children]) {
+      if (child === prompt) continue;
+      fxLayer.removeChild(child);
+      if (!child.destroyed && typeof child.destroy === 'function') {
+        try { child.destroy({ children: true }); } catch {}
+      }
+    }
+  }
   // A scene (a home, the house, treehouse, apartment, a hall room, a race, a quest room) runs no
   // onStreetEnter: no place hold comes along (js/instance-holds.js leavePlaceHold, lane homehold).
   if (!arriving) leavePlaceHold(engine);
@@ -34473,6 +34514,11 @@ function clearWorldEntities({ keepWindows = false, arriving = false } = {}) {
   }
   // Unregister plot interactables with gardens
   for (const g of gardens) {
+    const tag = g._gardenRoot?.gardenTag;
+    if (tag && !tag.destroyed) {
+      tag.parent?.removeChild(tag);
+      tag.destroy();
+    }
     for (const pt of g.state?.plotTargets || []) {
       // interactables cleared en masse below
     }
@@ -42938,14 +42984,25 @@ function spawnGarden(opts = {}) {
 
   const tag = makeWorldLabel(PIXI, { text: opts.label || (gardenType === 'herb' ? 'Herbs' : 'Garden'), style: worldLabelStyle(11) });
   anchorBottomCentre(tag, 'text');
-  // Above the back row's grown plants (gardenHitBoxes label); a click on it opens the bed's menu (bedFoot._labelHit).
-  tag.x = hits.label.x - left;
-  tag.y = hits.label.y - top;
+  // #2187: place gardenTag directly on entityLayer at WORLD_LABEL_Z so plot cells, trants, and animals
+  // never obscure "Garden". Above the back row's grown plants (gardenHitBoxes label); clicking it opens the bed's menu.
+  tag.x = hits.label.x;
+  tag.y = hits.label.y;
+  tag.zIndex = WORLD_LABEL_Z;
   tag.eventMode = 'none';
-  root.addChild(tag);
   root.gardenTag = tag;
+  root.gardenTagOffset = { x: hits.label.x - left, y: hits.label.y - top };
   root.plotViews = {};
   entityLayer.addChild(root);
+  entityLayer.addChild(tag);
+  if (typeof root.once === 'function') {
+    root.once('destroyed', () => {
+      if (!tag.destroyed) {
+        tag.parent?.removeChild(tag);
+        tag.destroy();
+      }
+    });
+  }
 
   // Small foot hit for water-all only (thin strip at bed front), dropped clear of the front plots on a
   // bed with little or no rim (gardenHitBoxes: the treehouse yard's, the street and hall beds of style none).
@@ -42955,7 +43012,7 @@ function spawnGarden(opts = {}) {
   bedFoot._worldHitBelow = hits.foot._worldHitBelow;
   // Lane waterall: the bed's name picks the bed too (js/pick.js labelHit), while it is shown.
   bedFoot._labelHit = () => (tag.destroyed || !tag.visible || !root.visible || root.destroyed ? null
-    : { x: root.x + tag.x, y: root.y + tag.y, w: tag.width, h: tag.height });
+    : { x: tag.x, y: tag.y, w: tag.width, h: tag.height });
   bedFoot.zIndex = gardenPartZ('foot', { depth });
   const footGfx = new PIXI.Graphics();
   footGfx.rect(-hits.foot.width / 2, 2 - hits.foot.height + hits.foot._worldHitBelow, hits.foot.width, hits.foot.height).fill({ color: 0xffffff, alpha: 0.001 });
@@ -43169,6 +43226,11 @@ function drawGardenPlots(target) {
     const ripe = beds.reduce((n, g) => n + listPlotKeys(g).filter((k) => getPlot(g, k)?.state === 'crop').length, 0);
     const base = beds.every((g) => g.gardenType === 'herb') ? 'Herbs' : 'Garden';
     named.gardenTag.text = ripe ? `${base} · ${ripe} ready` : base;
+    if (named.gardenTagOffset) {
+      named.gardenTag.x = named.x + named.gardenTagOffset.x;
+      named.gardenTag.y = named.y + named.gardenTagOffset.y;
+    }
+    if (!named.visible) named.gardenTag.visible = false;
   }
   if (entity) {
     entity.subtitle = 'Click a plot · water all on bed edge';
@@ -47448,6 +47510,12 @@ async function main() {
   engine.avatarPortrait = ownerPortraitUrl;
   // #745: the Menu's What's new row and its window, which opens only when asked (also from the loading card).
   installWhatsNewWindow();
+  // The Idea List's links (the Menu's row, Reports' line) open it over the street, with chat still there beside it.
+  let ideaAccount = null;
+  installIdeaListWindow({
+    load: (path) => (ideaAccount ??= createMinnAccount({ baseUri: document.baseURI, nonce: globalThis.GRODDLE_MP_BOOT?.nonce || '' })).ideaList(path),
+    report: () => document.getElementById('bug-btn')?.click(),
+  });
   document.querySelector('.top-actions')?.addEventListener('click', () => {
     if (currentAction) cancelCurrentAction({ quiet: true });
     closePackPopover();

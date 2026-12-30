@@ -606,12 +606,14 @@ export function hallFixtureDefaults(width, decor = null) {
  * another fixture, or a list of them) HALL_FIXTURE_GAP.keep clear of it. A drag drops there; a stored spot that no longer
  * fits (a wallpaper changed the end walls) is read there.
  */
-export function hallFixtureClampX(id, x, { width, decor = null, other = null, want: fallback = true } = {}) {
+export function hallFixtureClampX(id, x, { width, decor = null, other = null, want: fallback = true, plat = null } = {}) {
   const w = Number(width) || 1500;
   const half = hallFixtureHalf(id, decor);
   const wall = hallBackWall(w, decor);
   const want = Number.isFinite(Number(x)) ? Number(x) : fallback ? hallFixtureDefaults(w, decor)[id] : wall.l + half;
-  const blocks = hallRoomDoors(w, decor).map((d) => [d.x - d.w / 2 - DOOR_KEEP_CLEAR - half, d.x + d.w / 2 + DOOR_KEEP_CLEAR + half]);
+  // #2162: a Hall Radio stood forward of the back wall ('chair' or 'front') is clear of the back-wall door.
+  const doors = hallRoomDoors(w, decor).filter((d) => !(id === 'radio' && plat && plat !== 'bookshelf' && d.id === 'machine'));
+  const blocks = doors.map((d) => [d.x - d.w / 2 - DOOR_KEEP_CLEAR - half, d.x + d.w / 2 + DOOR_KEEP_CLEAR + half]);
   for (const o of [other].flat()) {
     if (!o || !Number.isFinite(Number(o.x))) continue;
     const reach = hallFixtureHalf(o.id, decor) + HALL_FIXTURE_GAP.keep + half;
@@ -662,9 +664,10 @@ export function hallFixtureSpots(decor = null, width = null) {
   const guestbook = stored.guestbook == null
     ? bookOwnSpot(decor, w, { vault, cabinet }).x
     : hallFixtureClampX('guestbook', stored.guestbook, { width: w, decor, other: fixturesInTheWay(decor, 'guestbook', { vault, cabinet }, hallFixturePlat(decor, 'guestbook')) });
+  const radioPlat = hallFixturePlat(decor, 'radio');
   const radio = stored.radio == null
     ? radioOwnSpot(decor, w, { vault, cabinet, guestbook }).x
-    : hallFixtureClampX('radio', stored.radio, { width: w, decor, other: fixturesInTheWay(decor, 'radio', { vault, cabinet, guestbook }, hallFixturePlat(decor, 'radio')) });
+    : hallFixtureClampX('radio', stored.radio, { width: w, decor, other: fixturesInTheWay(decor, 'radio', { vault, cabinet, guestbook }, radioPlat), plat: radioPlat });
   return { vault, cabinet, guestbook, radio };
 }
 
@@ -727,7 +730,10 @@ export function setHallRadioAway(decor, away, x = null) {
   if (away) fixtures.radioOff = true;
   else {
     delete fixtures.radioOff;
-    if (x != null) fixtures.radio = hallFixtureClampX('radio', x, { width: w, decor, other: fixturesInTheWay(decor, 'radio', spots, hallFixturePlat(decor, 'radio')) });
+    if (x != null) {
+      const radioPlat = hallFixturePlat(decor, 'radio');
+      fixtures.radio = hallFixtureClampX('radio', x, { width: w, decor, other: fixturesInTheWay(decor, 'radio', spots, radioPlat), plat: radioPlat });
+    }
   }
   decor.fixtures = fixtures;
   return { ok: true };
@@ -801,7 +807,7 @@ export function moveHallFixture(decor, id, x, plat = null) {
   if (!to) return { ok: false };
   const w = interiorWidth(decor);
   const spots = hallFixtureSpots(decor, w);
-  const at = hallFixtureClampX(id, x, { width: w, decor, other: fixturesInTheWay(decor, id, spots, to) });
+  const at = hallFixtureClampX(id, x, { width: w, decor, other: fixturesInTheWay(decor, id, spots, to), plat: to });
   if (at === spots[id] && to === was) return { ok: false };
   const fixtures = { ...fixturesKept(decor, spots), [id]: at };
   if (to === 'bookshelf') delete fixtures[fixturePlatKey(id)];

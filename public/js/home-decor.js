@@ -720,6 +720,10 @@ export const FURNITURE_PLAT_OVERRIDES = Object.freeze({
     Object.freeze([-186, -73, 186, -73, -1]),
     Object.freeze([186, -73, 264, -45, -1]),
   ]),
+  // #2183: Small Powder Blue Shelf (9701) matches Powder Blue Shelf (489)'s -27 plat height across its measured top.
+  'furniture_shelf:9701': Object.freeze([
+    Object.freeze([-61, -27, 60, -27, -1]),
+  ]),
   // I825: the bench, footstool and side table cut from the old Large 4 house.
   ...GALLERY_FURNITURE_PLATS,
 });

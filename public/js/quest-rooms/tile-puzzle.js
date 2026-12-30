@@ -37,16 +37,18 @@
  *   ceiling and pale walls with light circuit lines and rivets. All of them are the pieces now.
  */
 
-import { BODY_H, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=1fe846e5';
+import { BODY_H, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=bcc219c5';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { measuredView } from '../measured-room.js?v=a07d7042';
-import { LAYOUT } from './tile-puzzle-art.js?v=b7b783d8';
+import { LAYOUT } from './tile-puzzle-art.js?v=e6bf4a0b';
 
 const ART = 'assets/sprites/quest-rooms/tile_puzzle/';
 
 export const W = 1500;
 export const H = 1500;
+/** The location's pc_scale (#2175): cleops' snaps measure 87 px against 126 at full size (0.69), matching Mental Block's 0.70. */
+export const PC_SCALE = 0.7;
 /** Glitch's own jump (room.clientJump; GSJS config_base.js `normal`): 142 px high. */
 export const JUMP_RISE = 142;
 /**
@@ -451,6 +453,7 @@ export const room = {
   leaveText: 'Sneak out before you reach the exit? The quest will fail.',
   travelText: 'Reach the exit, or use Leave.',
   clientJump: true,
+  pcScale: PC_SCALE,
 
   build(ctx) {
     const { kit } = ctx;

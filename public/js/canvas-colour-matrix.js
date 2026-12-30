@@ -150,27 +150,81 @@ export function installCanvasColourTint(PIXI, renderer, { doc = globalThis.docum
       if (old.canvas) old.canvas.width = old.canvas.height = 0;
     }
   };
-  const watched = new WeakSet();
+  const sourceImages = new WeakMap();
 
   const forget = (image) => {
+    if (!image) return;
     const byKey = copies.get(image);
     if (!byKey) return;
     for (const entry of byKey.values()) {
       order.delete(entry);
       counts.bytes -= entry.bytes;
+      if (entry.canvas) entry.canvas.width = entry.canvas.height = 0;
     }
     copies.delete(image);
   };
+  const watchSource = (source, image) => {
+    if (!source?.on) return;
+    const already = sourceImages.has(source);
+    sourceImages.set(source, image);
+    if (already) return;
+    const drop = () => {
+      const prev = sourceImages.get(source);
+      if (prev) forget(prev);
+      if (source.resource && source.resource !== prev) forget(source.resource);
+    };
+    source.on('update', drop);
+    source.on('destroy', drop);
+  };
+  // #2187: Pixi 8 CanvasPool & CanvasTextSystem reuse pooled <canvas> elements across PIXI.Text
+  // labels without firing source update/destroy on return, leaving stale tinted pixels cached by
+  // canvas identity. Drop any tinted copy as soon as a pooled canvas or text texture is returned
+  // (and again on pool checkout as a guard).
+  const pool = PIXI.CanvasPool;
+  if (typeof pool?.returnCanvasAndContext === 'function') {
+    const returnCanvasAndContext = pool.returnCanvasAndContext;
+    pool.returnCanvasAndContext = function returnCanvasAndForget(item, ...rest) {
+      if (item?.canvas) forget(item.canvas);
+      return returnCanvasAndContext.call(this, item, ...rest);
+    };
+  }
+  if (typeof pool?.getOptimalCanvasAndContext === 'function') {
+    const getOptimalCanvasAndContext = pool.getOptimalCanvasAndContext;
+    pool.getOptimalCanvasAndContext = function getCanvasAndForget(...args) {
+      const item = getOptimalCanvasAndContext.apply(this, args);
+      if (item?.canvas) forget(item.canvas);
+      return item;
+    };
+  }
+  const canvasText = renderer.canvasText;
+  if (typeof canvasText?.returnTexture === 'function') {
+    const returnTexture = canvasText.returnTexture;
+    canvasText.returnTexture = function returnTextureAndForget(texture, ...rest) {
+      if (texture?.source?.resource) forget(texture.source.resource);
+      return returnTexture.call(this, texture, ...rest);
+    };
+  }
+
   const copyOf = (image, source) => {
+    const isCanvas = typeof image.getContext === 'function';
+    const sourceUid = source?.uid ?? null;
     let byKey = copies.get(image);
     let entry = byKey?.get(activeKey);
+    if (isCanvas && entry && sourceUid != null && entry.sourceUid != null && entry.sourceUid !== sourceUid) {
+      forget(image);
+      byKey = null;
+      entry = null;
+    }
     const wait = entry?.blankMs ? entry.blankMs * 2 : TINT_BLANK_RETRY_MS;
     if (entry?.blankMs && now() - entry.madeAt >= entry.blankMs) {
       byKey.delete(activeKey);
       order.delete(entry);
       entry = null;
     }
-    if (entry) return touch(entry).canvas;
+    if (entry) {
+      watchSource(source, image);
+      return touch(entry).canvas;
+    }
     const w = image.width || image.naturalWidth || 0;
     const h = image.height || image.naturalHeight || 0;
     if (!w || !h) return null;
@@ -198,12 +252,8 @@ export function installCanvasColourTint(PIXI, renderer, { doc = globalThis.docum
       canvas.height = 0;
     }
     // A canvas texture painted again (world text, signpost keys) is coloured again.
-    if (source?.on && !watched.has(source)) {
-      watched.add(source);
-      source.on('update', () => forget(image));
-      source.on('destroy', () => forget(image));
-    }
-    entry = { canvas: seen.any ? canvas : null, bytes: seen.any ? bytes : 0, image, key: activeKey, tick: NaN, at: 0, madeAt: now(), blankMs: seen.any ? 0 : wait };
+    watchSource(source, image);
+    entry = { canvas: seen.any ? canvas : null, bytes: seen.any ? bytes : 0, image, key: activeKey, sourceUid, tick: NaN, at: 0, madeAt: now(), blankMs: seen.any ? 0 : wait };
     if (!byKey) copies.set(image, byKey = new Map());
     byKey.set(activeKey, entry);
     touch(entry);

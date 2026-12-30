@@ -1304,7 +1304,7 @@ export const seatsFeature = {
       visit = null;
       return null;
     }
-    visit = { owner: Number(info.owner), name: String(info.name || ''), room: String(info.room || ''), floor: Number(info.floor || 0), roomX: Number(info.spots?.roomX) || 0, roomY: Number(info.spots?.roomY) || 0, pieces: info.spots?.pieces || [] };
+    visit = { owner: Number(info.owner), name: String(info.name || ''), room: String(info.room || ''), floor: Number(info.roomNo != null ? info.roomNo : info.floor) || 0, roomX: Number(info.spots?.roomX) || 0, roomY: Number(info.spots?.roomY) || 0, pieces: info.spots?.pieces || [] };
     drawnKey = '';
     return null;
   },

@@ -583,8 +583,19 @@ function refreshTreeView(engine, entity) {
 // Effects
 // ---------------------------------------------------------------------------
 
-function addEffect(update) {
-  effects.push({ t: 0, update });
+function addEffect(update, display = null) {
+  effects.push({ t: 0, update, display });
+}
+
+/** #2180: tear down any in-flight particle graphics (leaves, soil clods) still in fxLayer on street clear. */
+function clearEffects() {
+  for (const fx of effects) {
+    const d = fx.display;
+    if (!d) continue;
+    d.parent?.removeChild(d);
+    if (!d.destroyed) d.destroy();
+  }
+  effects.length = 0;
 }
 
 function tickEffects(dtMs) {
@@ -646,7 +657,7 @@ function growFx(engine, sprite, scale) {
         return false;
       }
       return true;
-    });
+    }, leaf);
   }
 }
 
@@ -678,7 +689,7 @@ function soilPuff(engine, x, y, color = 0x7a5532) {
         return false;
       }
       return true;
-    });
+    }, clod);
   }
 }
 
@@ -704,9 +715,11 @@ async function startToolFx(engine, entity, verb) {
   const sheet = TOOL_SHEETS[sheetKey];
   if (!sheet) return;
   stopToolFx();
+  const gen = generation;
   const { PIXI } = engine;
   const tex = await loadBase(PIXI, sheet.url);
-  if (!tex || !engine.player || !entity.sprite) return;
+  if (gen !== generation || !tex || !engine.player || !entity.sprite || entity.sprite.destroyed) return;
+  stopToolFx();
   const frames = Array.from({ length: sheet.count }, (_, i) => sheetFrame(PIXI, tex.source, sheet, i));
   const tool = new PIXI.AnimatedSprite(frames);
   const left = entity.sprite.x < engine.player.x;
@@ -1115,7 +1128,7 @@ export const patchesFeature = {
     for (const t of autoplayTimers) clearTimeout(t);
     autoplayTimers = [];
     stopToolFx();
-    effects.length = 0;
+    clearEffects();
     entities = [];
     plannedItems = [];
     lastPlan = [];

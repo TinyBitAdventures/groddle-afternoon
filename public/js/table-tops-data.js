@@ -29,6 +29,7 @@ export const TOP_FACES = Object.freeze({
   "furniture/upgrades/furniture_shelf/652": [[41.3,32.7,-93,91]],
   "furniture/upgrades/furniture_shelf/677": [[64,45.7,-101,101]],
   "furniture/upgrades/furniture_shelf/703": [[64,47.7,-100,99]],
+  "furniture/upgrades/furniture_shelf/9701": [[40,22.3,-61,60]],
   "furniture/furniture_shelf": [[44,26.3,-99,100]],
   "furniture/upgrades/furniture_table/59": [[89.7,62,-97,102]],
   "furniture/upgrades/furniture_table/60": [[83,56.3,-93,92]],

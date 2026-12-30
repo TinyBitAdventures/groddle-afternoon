@@ -46,6 +46,8 @@ export const SIGN_CLASS_STYLES = Object.freeze({
  * street's events): those keep them, so nothing prints twice.
  * - Gentle Island's hint signs (js/newxp.js ISLAND_SIGNS, newxp-feature islandSigns);
  * - the Animal Kinship and Light Green Thumb practice streets' (js/skillquest-ak.js AK_SIGNS);
+ * - A Summer's Day's event-toggled hint signs (puzzle-triggers.json GNVV9IM8PL4301V.signs,
+ *   puzzles-feature spawnSigns);
  * - the forgotten floor's EXIT (js/hidden-floors.js EXIT_SIGNS: blank_1324050033524, a deco the
  *   street JSON keeps without its id, so named by sprite and place, `blank@708,-301`).
  * tests/g1077-deco-signs.test.js keeps the list equal to those tables.
@@ -58,6 +60,9 @@ export const SIGN_WORDS_ELSEWHERE = Object.freeze(new Set([
   'groddle_sign_blank_1343260081005', 'groddle_sign_blank_1343260081006',
   'groddle_sign_blank_1340840145185', 'groddle_sign_blank_1340318892614', 'groddle_sign_blank_1340318892615',
   'groddle_sign_blank_1342128759601', 'groddle_sign_blank_1342128759604', 'groddle_sign_blank_1342132710696',
+  'firebog_sign_blank_1335378517202', 'firebog_sign_blank_1335378517218', 'firebog_sign_blank_1335391499967',
+  'firebog_sign_blank_1335401803850', 'firebog_sign_blank_1337208228297', 'firebog_sign_blank_1335478834099',
+  'firebog_sign_blank_1335491308265',
   'blank@708,-301',
 ]));
 

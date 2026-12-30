@@ -10,6 +10,7 @@
  * reaction key (js/chat-reactions.js): "l:<lid>" for a channel or group line, "im:<player>:<line id>"
  * for an IM line. A reply is never a thread of its own.
  */
+import { chatLines } from './chat-lines.js?v=1b7abda1';
 import { parseKey } from './chat-reactions.js?v=e2534d9c';
 
 /** The words the threads use. */
@@ -61,7 +62,7 @@ export function threadTarget(chatId, tk) {
 
 /** PURE: the frame that sends a reply, or null for a bad target or no words. */
 export function replyFrame(target, text) {
-  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  const t = chatLines(text);
   if (!target || !t) return null;
   if (target.kind === 'im') return { t: 'im_send', payload: { to: target.with, text: t, parent: target.parent } };
   return { t: 'thread_say', payload: { channel: target.channel, parent: target.parent, text: t } };

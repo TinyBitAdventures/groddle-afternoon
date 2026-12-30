@@ -1846,9 +1846,9 @@ function makeFixtureGhost(engine, fx) {
 }
 
 /** Where fixture `fx` drops for a pointer at room x `px` (`dx`: where it was grabbed): the legal spot nearest. */
-function fixtureDropX(fx, px, dx) {
+function fixtureDropX(fx, px, dx, plat = null) {
   const copy = { ...room.decor, fixtures: { ...(room.decor?.fixtures || {}) } };
-  const res = moveHallFixture(copy, fx, Math.round(px + dx));
+  const res = moveHallFixture(copy, fx, Math.round(px + dx), plat);
   return res.ok ? res.x : hallFixtureSpots(room.decor, room.width)[fx];
 }
 
@@ -1917,8 +1917,8 @@ function pressFixture(eng, e, fx, p) {
     const pt = hallWorldPoint(eng, ev) || hallPress.lastPoint;
     if (!pt) return;
     hallPress.lastPoint = pt;
-    const x = fixtureDropX(fx, pt.x, dx);
     const plat = platAt(pt);
+    const x = fixtureDropX(fx, pt.x, dx, plat);
     hallDrag.x = x;
     hallDrag.plat = plat;
     const view = hallFixtureView(eng, fx);
@@ -1936,8 +1936,8 @@ function pressFixture(eng, e, fx, p) {
     const pt = !cancelled ? (hallWorldPoint(eng, ev) || hallPress.lastPoint) : null;
     cancelHallDrag();
     if (!wasDragging || cancelled || !pt || !canHallDrag(eng)) return;
-    const x = fixtureDropX(fx, pt.x, dx);
     const plat = platAt(pt);
+    const x = fixtureDropX(fx, pt.x, dx, plat);
     if (x === spots[fx] && plat === was) return;
     arrangeFor(eng).tracked((s) => moveHallFixture(s, fx, x, plat), [id]);
   };

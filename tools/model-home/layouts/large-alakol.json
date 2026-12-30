@@ -21,13 +21,14 @@
     "roof_rim": [[1878, 492], [2290, 316]]
   },
   "slabs": [
-    {"id": "top_roof", "x1": 3075, "x2": 4500, "y": 102}
+    {"id": "top_roof", "x1": 3075, "x2": 4500, "y": 102},
+    {"id": "main_right_ceiling", "x1": 4280, "x2": 4500, "y": 558}
   ],
   "walls": [
     {"id": "balcony", "x": 2018, "y": 891, "h": 21, "jump": "yard"},
     {"id": "balcony_glass", "x": 1880, "y": 881, "h": 87},
-    {"id": "main_cliff", "x": 4460, "y": 500, "h": 412},
-    {"id": "top_cliff", "x": 4280, "y": 0, "h": 407}
+    {"id": "main_cliff", "x": 4460, "y": 0, "h": 912},
+    {"id": "top_cliff", "x": 4280, "y": 0, "h": 558}
   ],
   "doors": {
     "front": {"x": 4444.8, "b": 915.0, "w": 85.5, "h": 260.0, "sprite": "door_asset_main_entrance", "floor": "main"},
