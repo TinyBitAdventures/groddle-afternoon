@@ -130,6 +130,8 @@ export function openLocally(site = join(homedir(), 'Cove/Sites/groddle.localhost
 /** A Playwright page (or context) that gets these street files where the game asks for its own. */
 export async function routeWaiting(page, { files, graph } = buildWaiting()) {
   await page.route(/\/assets\/content\/signpost-graph\.json/, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(graph) }));
+  // The streets' own rows, by which the page knows they are laid (js/quarter.js streetLaidHere).
+  await page.route(/\/js\/data-versions\.js/, (route) => route.fulfill({ contentType: 'text/javascript', body: versionsWith(readFileSync(join(gameDir, 'js/data-versions.js'), 'utf8'), Object.fromEntries(Object.entries(files).map(([file, body]) => [`assets/streets/${file}`, shortHash(Buffer.from(body))]))) }));
   await page.route(/\/assets\/streets\/[A-Za-z0-9_]+\.json/, (route) => {
     const body = files[/([A-Za-z0-9_]+\.json)/.exec(new URL(route.request().url()).pathname.split('/').pop())[1]];
     return body ? route.fulfill({ contentType: 'application/json', body }) : route.continue();

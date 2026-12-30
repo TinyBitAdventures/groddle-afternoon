@@ -60,7 +60,7 @@ export function winterStreet(q, block, base) {
   ];
   const label = blockLabel(q.name, block.x, block.y);
   return {
-    source: `ours: ${label}. Glitch had no street like it. Its sky and far layers are ${base.label}'s (${plan.sky.base}, tinyspeck/glitch-locations locations-xml.zip, CC0), its snow and trees ${base.label}'s and Wintry Place's own pieces (kukubee_misc, CC0), and its ${lots.length} homes Tiny Speck's igloo and snow castle (k03_igloo_01 and k03_snowcastle_01, kukubee_misc, CC0), their For Sale sign the Alakol houses' (pol_ext_alakol, CC0)`,
+    source: `ours: ${label}. Glitch had no street like it. Its sky and far layers are ${base.label}'s (${plan.sky.base}, tinyspeck/glitch-locations locations-xml.zip, CC0), its snow and trees ${base.label}'s and Wintry Place's own pieces (kukubee_misc, CC0), and its ${lots.length} homes Tiny Speck's igloo, snow castle and log cabin (k03_igloo_01, k03_snowcastle_01 and k03_logcabin_01, kukubee_misc, CC0), their For Sale sign the Alakol houses' (pol_ext_alakol, CC0)`,
     reconstructed: true,
     tsid: block.tsid,
     label,
@@ -77,7 +77,7 @@ export function winterStreet(q, block, base) {
     why: {
       street: 'Ours (Austin 2026-12-30). Glitch sold homes in snowy Aranna (inc_data_pols_prod.js, Aranna Large, Medium and Small 01), with no subway near, and none in Nottis or Drifa, its regions of deep winter.',
       geometry: `One flat floor at y ${plan.floor}, ${plan.width} px wide, under Winter Wingding's sky and hills.`,
-      lots: `Ice houses, as Tiny Speck drew them for Wintry Place's scenery (Austin 2026-12-30): the igloo and the snow castle by turns. Numbers ## are a house's place along the block in hundredths, as on the other quarters.`,
+      lots: `Tiny Speck's own houses in the snow, as they drew them for Wintry Place's and Winter Wingding's scenery (Austin 2026-12-30): igloo, snow castle, log cabin, snow castle, igloo. Numbers ## are a house's place along the block in hundredths, as on the other quarters.`,
       name: `generate_label: '<Name>, <x><y>00 block'. ${q.had}.`,
       wayOut: `Every signpost on a block leads to the quarter exit (get_exit_position), here ${q.parentLabel} beside its QUARTER signpost, a few steps from the subway.`,
     },

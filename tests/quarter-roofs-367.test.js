@@ -16,7 +16,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { QUARTERS } from '../public/js/quarter.js?v=212c234b';
-import { ICE_HOUSES, QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=7c8e1d0e';
+import { SNOW_HOUSES, QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=7c8e1d0e';
 import { houseLines, lotHouse as homeLotHouse } from '../public/js/home-house.js?v=389e2c38';
 import { lotHouse, lotHouseLines } from '../public/js/features/quarter-feature.js?v=de3f17ae';
 import { isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
@@ -50,7 +50,7 @@ const floorY = (base, x) => Math.max(...base.map((p) => lineYAt(p, x)).filter((v
 describe('I367: every Quarter house front stands roof lines on its art', () => {
   const sprites = [...new Set([...Object.keys(QUARTER_HOUSES), ...BLOCKS.flatMap((t) => readStreet(t).quarter.lots.map((l) => l.sprite))])];
 
-  it('every house a block lays (the fifteen meadow, five Alakol and two ice houses) has roof lines', () => {
+  it('every house a block lays (the fifteen meadow, five Alakol and three snow houses) has roof lines', () => {
     const none = sprites.filter((s) => lotHouseRoofLines(s, ...QUARTER_HOUSES[s], { x: 0, y: 0 }).length === 0);
     assert.deepEqual(none, [], 'houses nobody can stand on');
   });
@@ -70,12 +70,13 @@ describe('I367: every Quarter house front stands roof lines on its art', () => {
         assert.equal(l.roof, true);
       }
       const pitched = lines.some((l) => l.y1 !== l.y2);
-      // The igloo is a dome: its sides are walls well above where eaves would be.
-      const lowest = s in ICE_HOUSES ? 0.9 : 0.7;
+      // The igloo is a dome and the cabin's far edge a drop: walls well above where eaves would be.
+      const lowest = s in SNOW_HOUSES ? 0.9 : 0.7;
       if (pitched) {
         for (let i = 1; i < lines.length; i += 1) assert.deepEqual([lines[i].x1, lines[i].y1], [lines[i - 1].x2, lines[i - 1].y2], `${s}: segments ${i - 1} and ${i} joined`);
         const top = Math.min(...lines.map((l) => Math.min(l.y1, l.y2)));
-        assert.ok(top <= 800 - 0.95 * h, `${s}: the line climbs to the peak (${800 - top} of ${h})`);
+        // The log cabin's ridge runs behind its tall chimney, which is above any roof line.
+        assert.ok(top <= 800 - (s === 'k03_logcabin_01' ? 0.8 : 0.95) * h, `${s}: the line climbs to the peak (${800 - top} of ${h})`);
         assert.ok(Math.min(lines[0].y1, lines.at(-1).y2) > 800 - lowest * h, `${s}: from eave to eave`);
       }
       assert.equal(turned.length, lines.length, `${s} turned`);

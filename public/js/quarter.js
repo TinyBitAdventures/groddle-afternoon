@@ -917,12 +917,20 @@ export function isQuarterLot(lot, lots = QUARTER_ALL_LOTS) {
   return Number.isInteger(lot) && lots.includes(lot);
 }
 
-/** The block a street is (either tsid prefix), or null. */
+/**
+ * Whether a street that waits is laid on this copy of the game: tools/waiting-streets.mjs --local lists its file in the
+ * copy's js/data-versions.js, and the game's own list never has it. Off anywhere else, a server that sells it or not.
+ */
+export function streetLaidHere(tsid) {
+  return Object.hasOwn(globalThis.GRODDLE_DATA_VERSIONS?.files || {}, `assets/streets/${tsid}.json`);
+}
+
+/** The block a street is (either tsid prefix), or null. The snowy block (js/winter-block.js) while it waits is one only where it is laid. */
 export function blockOf(tsid) {
   const s = String(tsid || '');
   if (s.length < 2) return null;
   const is = (b) => b.tsid.slice(1) === s.slice(1);
-  return QUARTER_BLOCKS.find(is) || WAITING_BLOCKS.find(is) || null;
+  return QUARTER_BLOCKS.find(is) || WAITING_BLOCKS.find((b) => is(b) && (!b.winter || streetLaidHere(b.tsid))) || null;
 }
 
 /**

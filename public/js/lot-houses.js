@@ -2,7 +2,7 @@
  * The Quarter blocks' own houses (pure data and rules: no Pixi, no DOM). Each block lays one of Tiny
  * Speck's POL house decos on every lot (CC0): the meadow houses (pol_ext_meadow, the archived lot
  * streets' and Mien Evoke Quarter's), the Alakol houses (pol_ext_alakol, Isalan Interval Quarter's) and the
- * ice houses of a block that waits (kukubee_misc, js/winter-block.js).
+ * snow houses of a block that waits (kukubee_misc, js/winter-block.js).
  * js/quarter.js lays them on the blocks; js/home-house.js lets a lot holder pick their lot's house as
  * their house style, shown on their home street and their lot alike (the `lot` house: Austin 2026-12-04,
  * "They can only have it look like this style of house if they select the quarter style"; 2026-12-05).
@@ -32,16 +32,16 @@ export const ALAKOL_HOUSES = Object.freeze({
 });
 
 /**
- * The two ice houses of the block on the snow (js/winter-block.js; Austin 2026-12-30: "buy ice houses using tiny spec
- * artworks not new ones"), as Tiny Speck drew them (kukubee_misc, CC0): k03_igloo_01 at its SWF stage size, and
- * k03_snowcastle_01, a castle of snow hung with icicles, whose stage is 835 x 626, brought down to the widest a lot's
- * house stands (LOT_HOUSE_MAX_W). Both stood on Wintry Place as scenery, 326 and 281 px wide; here a Glitchen fits
- * their doorways. Nothing is redrawn. They are that block's alone (isBlockOnlyHouse).
+ * The three houses of the block on the snow (js/winter-block.js; Austin 2026-12-30: "buy ice houses using tiny spec
+ * artworks not new ones", "do a igloo and maybe a cabin looking ones"), as Tiny Speck drew them (kukubee_misc, CC0):
+ * k03_igloo_01 and k03_logcabin_01 at the size they were drawn, and k03_snowcastle_01, a castle of snow hung with icicles,
+ * drawn 835 x 626, brought down to the widest a lot's house stands (LOT_HOUSE_MAX_W). They stood on Wintry Place and Winter
+ * Wingding as scenery. Nothing is redrawn. They are that block's alone (isBlockOnlyHouse).
  */
-export const ICE_HOUSES = Object.freeze({ k03_igloo_01: [401, 441], k03_snowcastle_01: [560, 419] });
+export const SNOW_HOUSES = Object.freeze({ k03_igloo_01: [401, 441], k03_snowcastle_01: [560, 419], k03_logcabin_01: [461, 416] });
 
 /** Every house deco a block may lay, at its size. */
-export const QUARTER_HOUSES = Object.freeze({ ...MEADOW_HOUSES, ...ALAKOL_HOUSES, ...ICE_HOUSES });
+export const QUARTER_HOUSES = Object.freeze({ ...MEADOW_HOUSES, ...ALAKOL_HOUSES, ...SNOW_HOUSES });
 
 /**
  * Where each house's door is, measured on its art: [the door's middle, across from the left edge, and
@@ -58,8 +58,8 @@ export const LOT_HOUSE_DOORS = Object.freeze({
   door_asset_house_medium_04: [0.495, 0.48], door_asset_house_medium_05: [0.51, 0.50],
   door_asset_house_small_01: [0.395, 0.51], door_asset_house_small_02: [0.495, 0.54], door_asset_house_small_03: [0.50, 0.57],
   door_asset_house_small_04: [0.50, 0.57], door_asset_house_small_05: [0.49, 0.59],
-  // The igloo's tunnel mouth; the castle's doorway, up its apron of snow.
-  k03_igloo_01: [0.145, 0.33], k03_snowcastle_01: [0.435, 0.44],
+  // The igloo's tunnel mouth; the castle's doorway, up its apron of snow; the cabin's front door.
+  k03_igloo_01: [0.145, 0.33], k03_snowcastle_01: [0.435, 0.44], k03_logcabin_01: [0.325, 0.48],
 });
 
 /** The widest a lot's house stands on a home street (Glitch's widest chassis, the Shipwreck: home-house.js houseLot). */
@@ -82,12 +82,13 @@ export function isLotHouseSprite(sprite) {
  * one, home-house.js labQuarterHouseChoices has none, and the site's Neighbours::labLotHouse knows no such name).
  */
 export function isBlockOnlyHouse(sprite) {
-  return typeof sprite === 'string' && Object.prototype.hasOwnProperty.call(ICE_HOUSES, sprite);
+  return typeof sprite === 'string' && Object.prototype.hasOwnProperty.call(SNOW_HOUSES, sprite);
 }
 
 /** The name a lot's house goes by (ours: the style the decos come in, as Glitch named its house styles). */
 export function lotHouseName(sprite) {
   if (Object.prototype.hasOwnProperty.call(ALAKOL_HOUSES, sprite)) return 'Alakol House';
+  if (sprite === 'k03_logcabin_01') return 'Log Cabin';
   if (isBlockOnlyHouse(sprite)) return 'Ice House';
   return 'Meadow House';
 }
@@ -184,6 +185,8 @@ export const LOT_HOUSE_PITCHED_ROOFS = deepFreeze({
   door_asset_house_medium_05: [[0.123, 0.391], [0.228, 0.251], [0.479, 0.014], [0.66, 0.024], [0.984, 0.319]],
   // The igloo's dome, off its alpha by hand (measure.py reads gables), as far down each side as it is not a wall.
   k03_igloo_01: [[0.155, 0.187], [0.2, 0.132], [0.25, 0.093], [0.35, 0.043], [0.45, 0.018], [0.6, 0.01], [0.75, 0.023], [0.85, 0.064], [0.9, 0.095], [0.94, 0.146]],
+  // The log cabin's snowy roof, off its art: up the gable, along the ridge behind the chimney and over its far edge.
+  k03_logcabin_01: [[0.06, 0.42], [0.1, 0.354], [0.15, 0.273], [0.2, 0.202], [0.24, 0.181], [0.76, 0.178], [0.83, 0.26]],
 });
 
 /**

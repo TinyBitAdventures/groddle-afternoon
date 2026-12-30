@@ -9,17 +9,20 @@
  *   the ground and on the trees; their fronts are cave houses with none on them.
  * - Aranna had no subway station (config_prod.js names twelve), and the regions of deep winter, Nottis and Drifa, came in
  *   autumn 2012, after homes for sale had gone. No quarter stood there.
- * - It drew ice houses, never for sale: k03_igloo_01 and k03_snowcastle_01 (kukubee_misc), scenery on Wintry Place. They
+ * - It drew three houses in the snow, never for sale: k03_igloo_01 and k03_snowcastle_01 (kukubee_misc), scenery on Wintry
+ *   Place, and k03_logcabin_01, on Winter Wingding. They
  *   are the homes here (Austin 2026-12-30: "For the snowfall quarter I want players to be able to buy ice houses using tiny
- *   spec artworks not new ones"), as drawn, by turns: js/lot-houses.js ICE_HOUSES. No other block has them.
+ *   spec artworks not new ones"), as drawn, the cabin in the middle: js/lot-houses.js SNOW_HOUSES. No other block has them.
  *
  * The street is laid from Tiny Speck's Winter Wingding and Wintry Place (kukubee_misc, CC0): tools/winter-block.mjs. It leads
  * off Tallish Crest, a few steps right of its subway station. Its lots are Quarter lots like any other (js/quarter.js), at
  * the same price; an owner's own house stands on its lot as on every other block.
  *
- * `open`: false keeps it out of the game: nothing that lists streets has it (js/quarter.js WAITING_QUARTERS), no street file,
+ * `open` is the one switch, for the street and its houses alike (Austin 2026-12-30: "put under a development feature flag,
+ * only playable locally"). False keeps them out of the game: nothing that lists streets has it (js/quarter.js WAITING_QUARTERS), no street file,
  * server data or site page names it, no sign says it is coming (`quiet`), and the site and the realtime server refuse its
- * lots. Only tools/waiting-streets.mjs --local lays it on a development copy.
+ * lots, the houses on them and a hand-made request for either. Only tools/waiting-streets.mjs --local lays it on a
+ * development copy, which js/quarter.js streetLaidHere looks for.
  *
  * A block: `floor` the walk line, `width`, `sky` { base, from }: the street its far layers are from, and where along it they
  * start; `lots` [the ## of its number (its place along the street in hundredths), x, the For Sale house]; `props` what else
@@ -57,7 +60,7 @@ export const WINTER_QUARTERS = freeze([
         lots: [
           [18, -1280, 'k03_igloo_01'],
           [34, -640, 'k03_snowcastle_01'],
-          [50, 0, 'k03_igloo_01'],
+          [50, 0, 'k03_logcabin_01'],
           [66, 640, 'k03_snowcastle_01'],
           [82, 1280, 'k03_igloo_01'],
         ],

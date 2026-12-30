@@ -45,7 +45,7 @@ describe('the home street layout names the house the street shows (game)', () =>
     assert.equal(houseLayoutStyle(lotHouse('door_asset_house_large_01')), 'lot_meadow');
     assert.equal(houseLayoutStyle(lotHouse('door_asset_alakol_2')), 'lot_alakol');
     assert.equal(houseLayoutStyle(normalizeHouse({ chassis: 'hominid' })), 'hominid');
-    assert.deepEqual(Object.keys(HOUSE_LAYOUT_LOT_STYLES), ['lot_meadow', 'lot_alakol', 'lot_ice']);
+    assert.deepEqual(Object.keys(HOUSE_LAYOUT_LOT_STYLES), ['lot_meadow', 'lot_alakol', 'lot_ice', 'lot_cabin']);
   });
 
   it('homes-feature tags the street\'s house with it', () => {

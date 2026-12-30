@@ -134,7 +134,7 @@ async function visitBlock(rows, { me = 9, street = block } = {}) {
   return engine;
 }
 
-/** The houses Tiny Speck drew a number plate on. The ice houses (js/lot-houses.js ICE_HOUSES) have none: their number stands over the roof. */
+/** The houses Tiny Speck drew a number plate on. The ice houses (js/lot-houses.js SNOW_HOUSES) have none: their number stands over the roof. */
 const QUARTER_HOUSES = { ...MEADOW_HOUSES, ...ALAKOL_HOUSES };
 
 describe('every Quarter house has a plaque, and the word sits in the row Glitch numbered it in', () => {

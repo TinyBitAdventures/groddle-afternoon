@@ -17,7 +17,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
-import { ICE_HOUSES, LOT_HOUSE_DOORS } from '../public/js/lot-houses.js?v=7c8e1d0e';
+import { SNOW_HOUSES, LOT_HOUSE_DOORS } from '../public/js/lot-houses.js?v=7c8e1d0e';
 import { NEIGHBOURS } from '../public/js/neighbours.js?v=78497bbd';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,7 +32,7 @@ const HOUSES = [...['large', 'medium', 'small'].flatMap((s) => [1, 2, 3, 4, 5].m
 // + the nine treehouses (js/treehouse.js, a solo test 2026-12-05), each with its For Sale `sign`: the board on a peg or hung on a rope.
 const TREEHOUSES = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `door_asset_treehouse_0${i}`);
 
-const ICE = Object.keys(ICE_HOUSES).sort();
+const ICE = Object.keys(SNOW_HOUSES).sort();
 
 describe('house decos carry no For Sale sign', () => {
   it('every POL house deco is rendered without its sign', () => {
@@ -75,7 +75,7 @@ describe('house decos carry no For Sale sign', () => {
     }
   });
 
-  it('the two ice houses have no `sign` of their own: their For Sale art is their picture with an Alakol house\'s sign in front', () => {
+  it('the three snow houses have no `sign` of their own: their For Sale art is their picture with an Alakol house\'s sign in front', () => {
     assert.deepEqual(Object.keys(signs.borrowed).sort(), ICE);
     for (const n of ICE) {
       const s = signs.borrowed[n];

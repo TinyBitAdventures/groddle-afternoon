@@ -36,7 +36,7 @@ art, and the check: the shipped house and its For Sale art must differ inside th
 
 Usage (python3.11 has numpy + Pillow; FFDec needs Java 21; cwebp 1.6):
   python3.11 -I tools/deco-pipeline/door-signs.py --work <scratch dir> [--force]
-  python3.11 -I tools/deco-pipeline/door-signs.py --work <scratch dir> --borrowed   (only the ice houses' For Sale art)
+  python3.11 -I tools/deco-pipeline/door-signs.py --work <scratch dir> --borrowed   (only the snow houses' For Sale art)
   python3.11 -I tools/deco-pipeline/door-signs.py --check     (no rendering; exit 1 on any problem)
 """
 import argparse, json, os, shutil, subprocess, sys
@@ -65,13 +65,14 @@ REST_MAX_FOR = {'door_asset_apartment_pol': 2.0}
 # Per deco, a board hung on a long rope: its box is mostly the thin rope, so the box's mean difference is lower
 # (treehouses gf02 and gf04, 2026-12-05: board and rope gone in the shipped door, 15.87 and 19.18).
 SIGN_MIN_FOR = {'door_asset_treehouse_02': 15.0, 'door_asset_treehouse_04': 15.0}
-# Homes for sale whose art has no `sign` of its own (the ice houses of js/lot-houses.js ICE_HOUSES, drawn as scenery): the
+# Homes for sale whose art has no `sign` of its own (the snow houses of js/lot-houses.js SNOW_HOUSES, drawn as scenery): the
 # For Sale art is the deco with another house's `sign`, at the size it stands beside that house, on the ground in front.
 # `w`: how wide the house stands in the game; `foot`: where the middle of the sign's foot is, shares of the art. The deco
 # itself is untouched. door-signs.json `borrowed` records them; --borrowed makes only these.
 BORROWED = {
     'k03_igloo_01': {'from': 'door_asset_alakol_1', 'w': 401, 'foot': [0.70, 0.995]},
     'k03_snowcastle_01': {'from': 'door_asset_alakol_1', 'w': 560, 'foot': [0.70, 0.955]},
+    'k03_logcabin_01': {'from': 'door_asset_alakol_1', 'w': 461, 'foot': [0.72, 0.995]},
 }
 
 

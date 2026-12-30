@@ -394,7 +394,7 @@ export function houseLabel(house) {
  * of house its deco is (lotHouseName). Lane homecard (Austin 2026-12-07): the layout said only 'lot',
  * which the site refused, so a profile kept the house picked before.
  */
-export const HOUSE_LAYOUT_LOT_STYLES = Object.freeze({ lot_meadow: 'Meadow House', lot_alakol: 'Alakol House', lot_ice: 'Ice House' });
+export const HOUSE_LAYOUT_LOT_STYLES = Object.freeze({ lot_meadow: 'Meadow House', lot_alakol: 'Alakol House', lot_ice: 'Ice House', lot_cabin: 'Log Cabin' });
 
 /** The style a home street's layout names the house by: its chassis, or a lot's house by its kind. */
 export function houseLayoutStyle(house) {

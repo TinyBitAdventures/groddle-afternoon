@@ -22,10 +22,10 @@ import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene
 import { PROFILE_SKY_F } from '../public/js/sky-clock-view.js?v=e5d363ef';
 import { trantHomeLayoutUrl, trantLook } from '../public/js/trant-looks.js?v=5c00b2d6';
 import { phoneStage, stageFor } from '../public/js/location-view.js?v=026a9c4a';
-import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=4a7b375e';
+import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=08d62192';
 import { AVATAR_STILL, homeKeyOf } from '../public/js/profiles.js?v=de7bfb6f';
 import { HIRES_SPRITES, SPLIT_SPRITES } from '../public/js/sprite-hires.js?v=f55ef3b3';
-import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=4a7b375e';
+import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=08d62192';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -488,7 +488,7 @@ describe('the site side (groddle-afternoon-site src/HomeLayout.php)', { skip: sk
     const cols = JSON.parse(site('minn.json')).tables.groddle_profiles.join('\n');
     for (const c of ['home_layout mediumtext NULL', "home_layout_key varchar(64) NOT NULL DEFAULT ''", 'home_layout_at datetime NULL', 'home mediumblob NULL']) assert.ok(cols.includes(c), c);
     const p = site('src/Profiles.php');
-    assert.match(p, /\$layout = HomeLayout::accept\(\$body\['layout'\] \?\? null, StaticRoot::fromSite\(\$this->minn\)->dir\);/);
+    assert.match(p, /\$layout = HomeLayout::accept\(\$body\['layout'\] \?\? null, StaticRoot::fromSite\(\$this->minn\)->dir, Quarter::holdsBlockOnlyHouse\(\$this->minn, \$character\['id'\]\)\);/);
     assert.match(p, /\$this->throttle\(\$character\['id'\], 'home_layout_at'\);/);
     assert.match(p, /'homeLayout' => is_string\(\$row\['home_layout_at'\]/);
   });

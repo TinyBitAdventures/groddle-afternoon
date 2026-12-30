@@ -15,7 +15,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOUSE_STYLE_IDS, houseLines, houseLot, lotHouse } from '../public/js/home-house.js?v=389e2c38';
-import { ALAKOL_HOUSES, ICE_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, LOT_HOUSE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=7c8e1d0e';
+import { ALAKOL_HOUSES, SNOW_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, LOT_HOUSE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=7c8e1d0e';
 import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, lotHouse as quarterLotHouse, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de3f17ae';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=a8bbd053';
 import { settleStackY } from '../public/js/walk-surface.js?v=76abded5';
@@ -75,7 +75,7 @@ describe('#1008 / #1009 repro (tr1008)', () => {
 describe('flat roofs only, read off the art (Austin 2026-12-05)', () => {
   it('the five Alakol houses and the five small meadow houses are flat; the large and medium meadow houses are pitched (I367: sloped lines)', () => {
     // The ice houses of the winter block (tests/winter-block.test.js) are not of this rule.
-    const flat = Object.keys(LOT_HOUSE_ROOFS).filter((s) => !(s in ICE_HOUSES)).sort();
+    const flat = Object.keys(LOT_HOUSE_ROOFS).filter((s) => !(s in SNOW_HOUSES)).sort();
     const want = [...Object.keys(ALAKOL_HOUSES), ...Object.keys(MEADOW_HOUSES).filter((s) => /_small_/.test(s))].sort();
     assert.deepEqual(flat, want);
     // I367 (Austin 2026-12-10, "Allow jumping on Quarter house roofs"): a pitched house's roof follows its slopes
@@ -85,7 +85,7 @@ describe('flat roofs only, read off the art (Austin 2026-12-05)', () => {
       assert.ok(houseLines(lotHouse(s), 0, G).some((l) => l.y1 !== l.y2), `${s} on a home street`);
     }
     for (const [s, rows] of Object.entries(LOT_HOUSE_ROOFS)) {
-      if (s in ICE_HOUSES) continue; // two towers side by side
+      if (s in SNOW_HOUSES) continue; // two towers side by side
       for (const [a, b, y] of rows) assert.ok(a >= 0 && b <= 1 && b - a > 0.5 && y > 0 && y < 0.3, `${s} ${[a, b, y]}`);
     }
   });

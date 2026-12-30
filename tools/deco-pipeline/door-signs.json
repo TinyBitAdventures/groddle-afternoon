@@ -27,6 +27,33 @@
    "swf_sha": "2bb6ef2ce7136b07",
    "w": 401
   },
+  "k03_logcabin_01": {
+   "foot": [
+    0.72,
+    0.995
+   ],
+   "forsale": "k03_logcabin_01__forsale@1.5x.webp",
+   "forsale_bytes": 120938,
+   "forsale_lossless": false,
+   "forsale_sha": "efabc52f8c020778",
+   "from": "door_asset_alakol_1",
+   "plain_sha": "11390b1f06d84807",
+   "rest_diff": 1.378,
+   "sign_box": [
+    554,
+    643,
+    775,
+    829
+   ],
+   "sign_diff": 30.16,
+   "sign_swf_sha": "5572908e15d20c1d",
+   "size2": [
+    922,
+    832
+   ],
+   "swf_sha": "634b4032e828d324",
+   "w": 461
+  },
   "k03_snowcastle_01": {
    "foot": [
     0.7,
