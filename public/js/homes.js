@@ -22,7 +22,7 @@ import { cleanRoomNo, homeRoomOfKey } from './home-rooms.js?v=6bb87bd6';
 import { HOME_KINDS, homeKindRow } from './home-kinds.js?v=c82a73fb';
 import { isLotHouse, normalizeHouse } from './home-house.js?v=389e2c38';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
-import { blockOf, lotHouseOf } from './quarter.js?v=81d9e286';
+import { blockOf, lotHouseOf } from './quarter.js?v=212c234b';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=b22467eb';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -332,7 +332,7 @@ export const HOME_PLACE_TEXT = Object.freeze({
   /** Austin 2026-12-02: the window as X then H's places picker out in the world, with a house and an apartment. */
   yourPlaces: 'Your places',
   /** Map travel and signposts, by where you are. */
-  leaveHome: 'Use the signpost by your house, or Back to world on X, to leave home.',
+  leaveHome: 'Use the signpost by your house, or Back to world in the Imagination menu, to leave home.',
   leaveApartment: 'Use the door to leave your apartment, or teleport home.',
   noApartment: "You don't have an apartment!",
   /** Your treehouse (js/treehouse.js): a place of its own, left by its door or a trip home. */
