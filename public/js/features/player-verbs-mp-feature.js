@@ -33,6 +33,9 @@
  *   charadesQuaff (the secret word box); the server keeps the word, watches
  *   the street's chat and says who won (charades_won pays the guesser 50 iMG
  *   and 250 currants, which the server also credits in the site's ledger).
+ * - Bacon (bacon.js 108-121, I824): item-verbs-more-feature asks baconSniffed on
+ *   a Sniff; the server tells the others on the street (bacon_smell), who read who
+ *   sniffed it and that something smells delicious. Nobody's mood changes.
  * - Garlic Breath (garlic.js 125-156, G429): buff-triggers-feature asks
  *   garlicBreath when a Garlic starts the breath; the server tells every
  *   other player on the street (garlic_smell), whose game takes up to 20 mood
@@ -53,8 +56,8 @@ import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { ensureQuestOfferState } from '../quest-offers.js?v=feac7fb7';
-import { getQuestCatalog } from '../content-catalogs.js?v=a23797f8';
+import { ensureQuestOfferState } from '../quest-offers.js?v=f0bcdaa5';
+import { getQuestCatalog } from '../content-catalogs.js?v=102d746f';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=a224f761';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=fbd5cf0d';
@@ -89,6 +92,7 @@ import {
   targetSide,
   underTheInfluence,
 } from '../player-verbs-mp.js?v=679277c4';
+import { baconSmeltLine } from '../item-verbs-more.js?v=7d65b653';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 
 export const PLAYER_VERBS_FEATURE_ID = 'player-verbs-mp';
@@ -644,6 +648,22 @@ function createSession(engine, client) {
   }
 
   client.on('msg:garlic_smell', onGarlic);
+
+  // —— Bacon (bacon.js 108-121, I824): told to the street, once a minute (verbs.go) ——
+
+  function sniffedBacon() {
+    if (client.state !== 'online') return false;
+    client.send('bacon_sniff', {});
+    note('bacon:sniffed');
+    return true;
+  }
+
+  client.on('msg:bacon_smell', (m) => {
+    const line = baconSmeltLine(cleanName(m?.from?.name), pc());
+    engine.pushActivity?.(line);
+    engine.toast?.(line, 3400);
+    note(`bacon:smelled:${Number(m?.from?.id) || 0}`);
+  });
   client.on('msg:party_blowout', () => {
     // home.js:216: achievements_increment('attended_party', 'blowout').
     engine.achievement?.('attended_party:blowout', 1);
@@ -672,6 +692,7 @@ function createSession(engine, client) {
     submitWord,
     charadesCheck,
     breatheGarlic,
+    sniffedBacon,
     tick(now) {
       tickInfluence(now);
       if (mine && mine.ends && Date.now() > mine.ends + 5000) mine = null; // the server's end was lost
@@ -809,6 +830,12 @@ export const playerVerbsMpFeature = {
   garlicBreath(count, engine) {
     if (engine?.mode !== 'multiplayer') return null;
     return ensure(engine)?.breatheGarlic(count) || null;
+  },
+
+  /** item-verbs-more-feature: a Rasher of Bacon was sniffed (bacon.js 108-121). */
+  baconSniffed(engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return ensure(engine)?.sniffedBacon() || null;
   },
 
   /** quests-mp-feature: the verbs on another player are live. */

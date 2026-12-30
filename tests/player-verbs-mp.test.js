@@ -27,12 +27,12 @@ import {
   targetSide,
   underTheInfluence,
 } from '../public/js/player-verbs-mp.js?v=679277c4';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=76a70cc8';
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=a23797f8';
-import { createQuestState } from '../public/js/quests.js?v=47870d6b';
-import { pendingQuestOffers, acceptOffer } from '../public/js/quest-offers.js?v=feac7fb7';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=5e66427f';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=102d746f';
+import { createQuestState } from '../public/js/quests.js?v=7defd68e';
+import { pendingQuestOffers, acceptOffer } from '../public/js/quest-offers.js?v=f0bcdaa5';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, MP_FACTS, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=8b71bb8c';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=169feb00';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=0821474e';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 
@@ -407,6 +407,25 @@ describe('player verbs: between two players (fake server)', () => {
     engine.pc.mood = 0;
     client.msg({ t: 'garlic_smell', from: { id: 2, name: 'Bo' }, count: 1, mood: 1 });
     assert.equal(engine.log.activity.at(-1), 'Bo ate a Garlic. Something smells funky.');
+  });
+
+  it('I824: tells the street of a sniffed bacon, and smells it from others (bacon.js 108-121)', () => {
+    client.sent.length = 0;
+    assert.equal(playerVerbsMpFeature.baconSniffed({ mode: 'solo' }), null, 'nobody to tell in solo');
+    assert.equal(client.sent.length, 0);
+    assert.equal(playerVerbsMpFeature.baconSniffed(engine), true);
+    assert.deepEqual(client.sent.at(-1), ['bacon_sniff', {}]);
+    const { mood, energy } = engine.pc;
+    engine.pc.energy = 10;
+    engine.pc.mood = 40;
+    client.msg({ t: 'bacon_smell', from: { id: 2, name: 'Bo' } });
+    assert.equal(engine.log.activity.at(-1), 'Bo sniffed a Rasher of Bacon. Something smells delicious.');
+    assert.equal(engine.log.toasts.at(-1), engine.log.activity.at(-1));
+    assert.deepEqual([engine.pc.mood, engine.pc.energy], [40, 10], 'nothing gained or lost');
+    engine.pc.energy = 9;
+    client.msg({ t: 'bacon_smell', from: { id: 2, name: 'Bo' } });
+    assert.equal(engine.log.activity.at(-1), 'Bo sniffed a Rasher of Bacon.', 'too worn out to smell it');
+    Object.assign(engine.pc, { mood, energy });
   });
 
   it('tells the server when a party buff comes on', () => {

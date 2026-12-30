@@ -269,6 +269,15 @@ export function sniffBacon(pc) {
   return result('bacon', 'sniff', 'sniffed', { effects });
 }
 
+/**
+ * I824: what another player on the street reads (bacon.js 108-121 with item.js 193-244
+ * buildVerbEveryoneMessage): who sniffed it, and with 10 or more energy of your own, how it smells.
+ */
+export function baconSmeltLine(name, pc) {
+  const line = `${name} sniffed a Rasher of Bacon.`;
+  return num(pc?.energy) >= 10 ? `${line} ${TEXT.baconOthers}` : line;
+}
+
 /* ---- G410 Banana: caress (banana.js 133-181) ------------------------ */
 
 export function bananaButton() {

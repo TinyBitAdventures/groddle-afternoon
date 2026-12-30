@@ -39,6 +39,7 @@ import {
   prodCheese,
   smashButton,
   smashTrophy,
+  baconSmeltLine,
   sniffBacon,
   sniffCheese,
   sniffMilk,
@@ -51,7 +52,7 @@ import {
   verbMessage,
   vvSniffButton,
 } from '../public/js/item-verbs-more.js?v=7d65b653';
-import { itemVerbsMoreFeature, runMoreVerb, eatLicoriceNow } from '../public/js/features/item-verbs-more-feature.js?v=24175fb6';
+import { itemVerbsMoreFeature, runMoreVerb, eatLicoriceNow } from '../public/js/features/item-verbs-more-feature.js?v=f68c8d37';
 import {
   LETTER_WEIGHTS,
   POTIONS,
@@ -71,11 +72,11 @@ import {
   wisdomCheck,
   wisdomMessage,
 } from '../public/js/potions.js?v=67a0c80a';
-import { potionsFeature, usePotionNow, pourSauce } from '../public/js/features/potions-feature.js?v=df711876';
+import { potionsFeature, usePotionNow, pourSauce } from '../public/js/features/potions-feature.js?v=90d7f358';
 import { husbandryPack } from '../public/js/animal-husbandry.js?v=ef359583';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=03407362';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a23797f8';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=102d746f';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');
@@ -236,6 +237,14 @@ describe('G408-G411, G414-G419, G422, G423: small pack verbs', () => {
     const tired = pcAt({ energy: 9, mood: 50 });
     const none = sniffBacon(tired);
     assert.deepEqual([tired.energy, tired.mood, none.ok], [9, 50, true]);
+  });
+  it('I824: a Sniff asks for the street to be told; others smell it with 10 or more energy', () => {
+    const { engine, calls } = fakeEngine({ inv: { bacon: 2 } });
+    assert.equal(runMoreVerb(engine, 'bacon', 'sniff').ok, true);
+    assert.ok(calls.queries.includes('baconSniffed'));
+    assert.equal(engine.inv.bacon, 2, 'the rasher stays');
+    assert.equal(baconSmeltLine('Bo', { energy: 10 }), 'Bo sniffed a Rasher of Bacon. Something smells delicious.');
+    assert.equal(baconSmeltLine('Bo', { energy: 9 }), 'Bo sniffed a Rasher of Bacon.');
   });
   it('banana: level 10 squashes one in three, else +5 mood; level 11 is refused (banana.js 153-171)', () => {
     const pc = pcAt({ mood: 50 });

@@ -23,11 +23,11 @@
  * overlay once it is in overlays.json; the Bundle of Joy walks with the
  * newxp Dust Bunny sheet (its own npc_bundle_of_joy.swf is not rendered).
  *
- * Multiplayer is not here: the street hearing the dice, bacon's "Something
- * smells delicious." for others, Random Kindness (the client hides a verb
+ * Multiplayer is not here: the street hearing the dice, Random Kindness (the client hides a verb
  * that needs another player when you are alone, InteractionMenuController.as
  * 1695-1696), and the 12-sided die's rook attack (engine.query('summonRook')
- * has no answer yet).
+ * has no answer yet). Bacon's "Something smells delicious." for the others on
+ * the street goes out through player-verbs-mp-feature (baconSniffed, I824).
  *
  * QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off&packverbdemo=1 packs
  *   one of each item here (and an Elemental Pouch; &packverblevel=<n> sets
@@ -129,7 +129,7 @@ import {
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet } from '../sprite-feet.js?v=44e03be4';
-import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=989ffe24';
+import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=80a7d6ca';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 
@@ -378,6 +378,7 @@ export function runMoreVerb(engine, classTsid, verbId, opts = {}) {
       return finish(engine, classTsid, verbId, out);
     }
     case 'bacon':
+      engine.query?.('baconSniffed', engine); // I824: the others on the street smell it (player-verbs-mp-feature)
       return finish(engine, classTsid, verbId, sniffBacon(pc));
     case 'banana':
       return finish(engine, classTsid, verbId, caressBanana(pc, level(engine), r));
