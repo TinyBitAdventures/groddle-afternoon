@@ -1274,7 +1274,8 @@
     "stand-in: // A body-sized stand-in so bubbles sit on the Juju, not its 254 px": "not-an-invention"
   },
   "public/js/features/key-ring-feature.js": {
-    "ours: * The Key Ring window (I740, Austin 2026-12-23, ours; a Testers' Lab opt-in, js/key-ring.js):": "key-ring"
+    "ours: * The Key Ring window (I740, Austin 2026-12-23, ours; a Testers' Lab opt-in, js/key-ring.js):": "key-ring",
+    "stand-in: game needs, beside its name (multiplayer; alone, stand-ins fill the places).": "ticket-players"
   },
   "public/js/features/koulato-jars-feature.js": {
     "ours: on the street sets out three jars (place_jars; ours, Glitch's was the 30th).": "koulato-jars-every-tenth-arrival"
@@ -1512,6 +1513,7 @@
     "ours: * A rest's energy (ours, Austin approved 2026-12-10; js/sit-lie.js": "nap-mood",
     "ours: * Chat commands (ours, Austin 2026-12-10;": "sit-lie-nap-on-furniture",
     "ours: * Lie down again turns round (ours, Austin 2026-12-18, #1541): lying (or napping)": "sit-lie-nap-on-furniture",
+    "ours: * Lying on the ground (ours, I918): /lie with no sofa or bed in reach lies": "sit-lie-nap-on-furniture",
     "ours: * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat": "sit-turns-round",
     "ours: * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked": "sit-lie-nap-on-furniture",
     "ours: * Sitting on the ground (ours, Austin 2026-12-10): /sit with no free seat in": "sit-lie-nap-on-furniture",
@@ -3055,6 +3057,7 @@
     "stand-in: cancels it (G309, cancelAllOverlaysWeCan): no stand-in arc then": "ours-race-render"
   },
   "public/js/races.js": {
+    "stand-in: * shows it: alone, stand-ins fill the other": "ticket-players",
     "stand-in: Solo stand-in rivals (js/local-companions.js) with their": "ours-races"
   },
   "public/js/races/amazing-race.js": {
@@ -3244,12 +3247,14 @@
   },
   "public/js/sit-lie.js": {
     "glitch-had-none: * #1542 (ours: Glitch had no seats; its own avatar drew over every other,": "sit-lie-nap-on-furniture",
+    "glitch-had-none: * I918 (ours: Glitch had no way to lie down): lying on the ground where a": "sit-lie-nap-on-furniture",
     "glitch-had-none: lying down and napping on home furniture (ours: Glitch had no sit or lie pose;": "sit-lie-nap-on-furniture",
     "invented: * Energy back from a rest at home (ours, an invention: Austin approved 2026-12-10). Napping on a": "nap-mood",
     "invented: * The nap's mood (ours, an invention: Austin picked \"a little mood back\"): +NAP_MOOD": "nap-mood",
     "ours: * #1542 (ours: Glitch had no seats; its own avatar drew over": "sit-lie-nap-on-furniture",
     "ours: * Beds (ours, Austin 2026-12-18, #1541 and #1542): Sit as on": "sit-lie-nap-on-furniture",
     "ours: * Energy back from a rest at home (ours, an invention: Austin approved 2026-12-10).": "nap-mood",
+    "ours: * I918 (ours: Glitch had no way to lie down): lying on the": "sit-lie-nap-on-furniture",
     "ours: * Lie down again turns round (ours, Austin 2026-12-18, #1541): lying or napping on": "sit-lie-nap-on-furniture",
     "ours: * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat": "sit-turns-round",
     "ours: * Sitting on the ground (ours, Austin 2026-12-10): anywhere a Glitch stands on": "sit-lie-nap-on-furniture",
@@ -3807,6 +3812,9 @@
   "public/js/ui/sheet-buffs.js": {
     "glitch-had-none: * the column beside the sheet. Ours: Glitch had no phone layout and kept its buffs over the": "phone-compact-layout",
     "ours: * the column beside the sheet. Ours: Glitch had no phone layout and kept its buffs": "phone-compact-layout"
+  },
+  "public/js/ui/shrine-choice.js": {
+    "ours: or faster learning of the skill being studied. Ours: Glitch gave the Emblem": "shrine-choice"
   },
   "public/js/ui/social-drawer.js": {
     "ours: * Ours: Glitch's chat had no threads (the register's": "thread-reply-send-global"

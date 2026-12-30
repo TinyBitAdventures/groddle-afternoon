@@ -14656,10 +14656,10 @@
     },
     {
       "id": "sit-lie-nap-on-furniture",
-      "title": "Sit, lie down and nap on home furniture: Sit on chairs, stools, benches and armchairs, Sit and Lie down on sofas, Lie down and Nap on beds, for the owner and visitors, seen by everyone on the street; in a group hall's Hall Room too (its chairs and the Hall Bench, for members and open-house visitors alike); on a street's own wooden chairs and stools (Snowed In's camp chair and stool, Growing Stuff's stool, wherever those decos stand), bamboo stools and tree stumps, one sitter each; sitting on the ground anywhere you stand; and the chat commands /sit, /lie, /nap and /stand; two lying head to head on every bed, and sitting and lying together on beds and sofas where there is room, nobody drawn over anybody",
+      "title": "Sit, lie down and nap on home furniture: Sit on chairs, stools, benches and armchairs, Sit and Lie down on sofas, Lie down and Nap on beds, for the owner and visitors, seen by everyone on the street; in a group hall's Hall Room too (its chairs and the Hall Bench, for members and open-house visitors alike); on a street's own wooden chairs and stools (Snowed In's camp chair and stool, Growing Stuff's stool, wherever those decos stand), bamboo stools and tree stumps, one sitter each; sitting on the ground anywhere you stand, and lying on it where it is level for a figure's length (never on a table); and the chat commands /sit, /lie, /nap and /stand; two lying head to head on every bed, and sitting and lying together on beds and sofas where there is room, nobody drawn over anybody",
       "kind": "feature",
       "status": "proposed",
-      "ruling": "Austin 2026-12-11 (lane hallseats, \"Ability to sit in seat and bench.\"): Sit in the group hall's Hall Room on its seats and benches, as in a house, for everyone in the room; Austin 2026-12-13 in Snowed In (lane decoseats, \"Is it possible to make this chair and stool sittable?\"): the street decos on one list (js/deco-seats.js) are seats; then (2026-12-13) \"Bamboo stools, the bench and the stumps\", the giant k04 furniture and the platform_bench mounds left out; Austin 2026-12-22 (the coffee shop map, \"as close to the real thing\"): a community map's own chairs and couches carry a seat too (deco `seat`, mapSeat); Austin 2026-12-21 (Explainer round 25, pick A, W18): two lie on every bed style and sitting and lying go together on beds and sofas, \"keep it family friendly. two on 1 bed is fine as long as we can draw them visually so they both are shown\": the heads keep a gap, each seat keeps clear of the others' drawn bodies (js/sit-lie.js seatSpan)",
+      "ruling": "Austin 2026-12-11 (lane hallseats, \"Ability to sit in seat and bench.\"): Sit in the group hall's Hall Room on its seats and benches, as in a house, for everyone in the room; Austin 2026-12-13 in Snowed In (lane decoseats, \"Is it possible to make this chair and stool sittable?\"): the street decos on one list (js/deco-seats.js) are seats; then (2026-12-13) \"Bamboo stools, the bench and the stumps\", the giant k04 furniture and the platform_bench mounds left out; Austin 2026-12-22 (the coffee shop map, \"as close to the real thing\"): a community map's own chairs and couches carry a seat too (deco `seat`, mapSeat); Austin 2026-12-21 (Explainer round 25, pick A, W18): two lie on every bed style and sitting and lying go together on beds and sofas, \"keep it family friendly. two on 1 bed is fine as long as we can draw them visually so they both are shown\": the heads keep a gap, each seat keeps clear of the others' drawn bodies (js/sit-lie.js seatSpan); Austin 2026-12-30 (idea I918, the smaller version): /lie lies you on any ground, not on tables, with no energy from it",
       "where": [
         {
           "file": "public/js/sit-lie.js",
@@ -14676,6 +14676,10 @@
         {
           "file": "public/js/sit-lie.js",
           "symbol": "groundSitBlock"
+        },
+        {
+          "file": "public/js/sit-lie.js",
+          "symbol": "groundLie"
         },
         {
           "file": "public/js/sit-lie.js",
@@ -19582,7 +19586,7 @@
         }
       ],
       "why": "The zip is made in the browser from the pictures it already may see, three times a day at most (groddle-afternoon-site players/snaps-all.js, Snaps::all).",
-      "noCompare": "One button.",
+      "noCompare": "No original to show: glitch.com gave no way to download all of your snaps at once.",
       "rows": []
     },
     {
@@ -19852,14 +19856,14 @@
       "title": "Crowd quests: how many others online have the same quest, and a button that asks in Global Chat",
       "kind": "UI",
       "where": [
-       {
-        "file": "public/js/crowd-quests.js",
-        "symbol": "CROWD_QUESTS"
-       },
-       {
-        "file": "public/js/features/crowd-quests-feature.js",
-        "symbol": "crowdQuestsFeature"
-       }
+        {
+          "file": "public/js/crowd-quests.js",
+          "symbol": "CROWD_QUESTS"
+        },
+        {
+          "file": "public/js/features/crowd-quests-feature.js",
+          "symbol": "crowdQuestsFeature"
+        }
       ],
       "why": "Idea I787. A few of Glitch's quests need other players (ten others meditating at once, 25 listeners for 25 Musicblocks in a game day), made for thousands online; we have a few dozen. The Quests window says how many others online have the quest, never who, and one button says one line in Global Chat with the street, at most once an hour for an account (the realtime server's crowd_quests.go). No quest's numbers change.",
       "noCompare": "Glitch had no way to see who else had a quest.",
@@ -20209,6 +20213,112 @@
       ],
       "why": "The room's pieces stand where players' pictures have them (js/tower-room-15-art.js), but the pictures show only black under the bridges and nobody wrote how you came back up after a fall. So nobody is trapped, a fall lands on a floor in the dark and a vine (firebog's ladder tiles, CC0) climbs back to the deck by the left wall. The walking lines are read off the pieces, as no street file of the room survives.",
       "noCompare": "No original to show: every picture has only dark there.",
+      "rows": []
+    },
+    {
+      "id": "ticket-players",
+      "title": "A race ticket says how many players its game needs",
+      "kind": "UI",
+      "where": [
+        {
+          "file": "public/js/races.js"
+        },
+        {
+          "file": "public/js/features/key-ring-feature.js"
+        },
+        {
+          "file": "public/js/features/races-feature.js"
+        }
+      ],
+      "why": "I1255 (Austin 2026-12-30): two of the ticket games need more people than the others, and nothing said so before you used the ticket. The numbers are the original games' own; the label in the Dispenser, on the Key Ring and in Get Info is ours.",
+      "status": "proposed"
+    },
+    {
+      "id": "menu-back-row",
+      "title": "The Menu starts with Back to Ur while you are home, in a tower or visiting",
+      "kind": "UI",
+      "where": [
+        {
+          "file": "public/js/ui/topbar.js"
+        }
+      ],
+      "why": "I1281 (Austin 2026-12-30): on a phone the way out of home was a signpost or a small button that could be off the screen. The row goes where that button goes. Ours.",
+      "status": "proposed"
+    },
+    {
+      "id": "hidden-floor-hints",
+      "title": "The Map's Places list hints at the three hidden floors",
+      "kind": "UI",
+      "where": [
+        {
+          "file": "public/js/map-places.js"
+        }
+      ],
+      "why": "I1244 (Austin 2026-12-30): the original map never mentioned these floors. A hint says which kind of place to look in, never the street, until you have been there. Ours.",
+      "status": "proposed"
+    },
+    {
+      "id": "shrine-choice",
+      "title": "A full shrine asks: an Emblem, or faster learning",
+      "kind": "UI",
+      "where": [
+        {
+          "file": "public/js/ui/shrine-choice.js"
+        }
+      ],
+      "why": "I594 (Austin 2026-12-30, the smaller version): Glitch gave the Emblem on the donation that filled the favor, and favor bought learning time elsewhere. Ours: while you study a skill that the favor can bring at least a minute closer, the shrine asks first. Studying nothing, the Emblem comes as before.",
+      "status": "proposed"
+    },
+    {
+      "id": "work-card",
+      "title": "A card counts the work on a project while you do it",
+      "kind": "UI",
+      "where": [
+        {
+          "file": "public/js/ui/work-card.js"
+        }
+      ],
+      "why": "I956 (Austin 2026-12-30, the smaller version): Glitch's JobWorkUI window had an energy dial, the count and Stop. Ours is a small card over the pack, so the street stays in view, with the energy this run has used instead of a dial.",
+      "status": "proposed"
+    },
+    {
+      "id": "chat-stars-bold-italic",
+      "title": "Bold and italic words in chat are typed with stars (*word*, **word**) or underscores (_word_)",
+      "kind": "UI",
+      "status": "kept",
+      "ruling": "Austin 2026-12-30 (idea I1291): stars round the words, as the site's boards do, with no buttons and nothing more than these two",
+      "where": [
+        {
+          "file": "public/js/chat-style.js",
+          "symbol": "styleRanges"
+        },
+        {
+          "file": "public/js/chat-links.js",
+          "symbol": "appendLinkedText"
+        }
+      ],
+      "why": "Glitch let players type the web's b and i tags in chat and turned every other tag into plain words. Stars are what players here already type. A line that is all one starred action keeps its stars, and a speech bubble, which has one plain style, only drops the double ones.",
+      "noCompare": "Nothing to compare: the drawn words look as Glitch's did, only what is typed differs.",
+      "rows": []
+    },
+    {
+      "id": "player-menu-level",
+      "title": "A player's level beside their name at the top of their menu",
+      "kind": "UI",
+      "status": "kept",
+      "ruling": "Austin 2026-12-30 (idea I920, the smaller version): the level in the menu that is there, for players under level 5 too",
+      "where": [
+        {
+          "file": "public/game.js",
+          "symbol": "menuLevelNote"
+        },
+        {
+          "file": "public/js/features/profiles-feature.js",
+          "symbol": "playerLevel"
+        }
+      ],
+      "why": "Glitch's menu opened a player info card with the level, the latest skill and badge (PlayerInfoDialog.as). Here the profile page has those, so the menu itself only says the level.",
+      "noCompare": "A few words in a menu, no picture of its own.",
       "rows": []
     }
   ]
