@@ -71,6 +71,8 @@ describe('a model home of your own, from its street (solo)', { skip: !chromium &
         await shot('model-2-yours');
         await onScreen('Enter your estate').click();
         await tab.waitForFunction(() => /^RH_HOME_MODEL/.test(window.groddleQA.snapshot().street?.tsid || ''), null, { timeout: 25_000 });
+        // A click on the loading card goes nowhere: on a busy machine it is still fading after a fixed wait.
+        await tab.waitForFunction(() => !(Number(document.documentElement.dataset.streetCards) > 0), null, { timeout: 25_000 });
         await tab.waitForTimeout(2500);
         await shot('model-3-inside');
         assert.equal(await at(), 'RH_HOME_MODEL_1');
