@@ -1366,7 +1366,7 @@ import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visible
 import { resolveQuestPins } from './js/features/quest-pins-feature.js?v=0e07d9a1';
 import { createQuestTracker } from './js/ui/quest-tracker.js?v=7a383436';
 import { bindNumberKeys } from './js/ui/number-keys.js?v=f3480c2c';
-import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL } from './js/ui/context-menu.js?v=e619c73c';
+import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL, setMenuTitle } from './js/ui/context-menu.js?v=e619c73c';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, createCountChooser, focusedCountField, heldPress, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, restoreCountCaret, saveCountCaret, typedCount } from './js/ui/count-chooser.js?v=2c09f704';
 import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, besideMenuX, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, hungMenuFloor, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=b15bc77b';
@@ -12893,10 +12893,16 @@ function refreshVerbMenu(target) {
   return true;
 }
 
+/** I920: "Level 3" beside another player's name at the top of their menu, '' for anything else or while not known. */
+function menuLevelNote(target) {
+  const level = target?.classId === 'pc_remote' && target.playerId ? features.query('playerLevel', Number(target.playerId), engine) : null;
+  return level ? `Level ${level}` : '';
+}
+
 /** What a verb menu shows of a target's verbs (refreshVerbMenu draws again only when it changes). */
 function verbMenuSig(target, verbs) {
   const rows = (verbs || []).map((v) => [v.id, v.label, v.enabled !== false, v.reason || '', v.energy ?? '', v.tooltip || '']);
-  return JSON.stringify([target?.label || '', target?.subtitle || '', rows]);
+  return JSON.stringify([target?.label || '', target?.subtitle || '', menuLevelNote(target), rows]);
 }
 
 /**
@@ -12912,7 +12918,7 @@ function renderVerbMenu(target, verbs, level = null) {
   const sub = document.getElementById('verb-menu-sub');
   const icon = document.getElementById('verb-menu-icon');
   bindVerbMenu(menu);
-  title.textContent = playerName(target);
+  setMenuTitle(document, title, playerName(target), menuLevelNote(target));
   // CHOOSER1201: the line breaks between phrases, never between a number and its word.
   setPhraseText(sub, level ? level.title : target.subtitle || 'What do you want to do?');
   // Decoration Mode marks (js/home-stack-marks.js): at your own home, who may pick this stack up.
@@ -19178,6 +19184,10 @@ const engine = {
   },
   get platforms() {
     return streetPlatforms;
+  },
+  /** The walls the avatar's walk stops at now (street-model barriersScreen), as physics() passes them. */
+  get barriers() {
+    return activeStreetBarriers(currentStreet);
   },
   /**
    * The street's climb walls and ladders now (street-model wallsScreen: { id, x, yTop, yBot, source }, screen px),
@@ -35268,6 +35278,7 @@ function openPlayerListMenu({ id, name = '', at = null, anchor = null, keys = fa
   const rows = [...before, ...playerMenuRows(menuVerbsFor(target) || [], { here: Boolean(here), omit }), ...after];
   return playerContextMenu().open({
     title: here?.label || target.label,
+    titleNote: menuLevelNote(target),
     rows,
     at,
     anchor,
@@ -35308,7 +35319,7 @@ function refreshPlayerMenus(id) {
     open = true;
     const here = streetPlayerTarget(pid);
     const target = here || listPlayerTarget({ id: pid, name: playerListMenuName });
-    playerCtxMenu.update(playerMenuRows(menuVerbsFor(target) || [], { here: Boolean(here) }));
+    playerCtxMenu.update(playerMenuRows(menuVerbsFor(target) || [], { here: Boolean(here) }), { titleNote: menuLevelNote(target) });
   }
   const menu = document.getElementById('verb-menu');
   if (menuTarget?.classId === 'pc_remote' && Number(menuTarget.playerId) === pid && menu && !menu.hidden && !menu.dataset.vmLevel) {

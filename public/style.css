@@ -15882,6 +15882,11 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   font-weight: var(--fw-heavy);
 }
 [data-ui="modern"] .ctx-menu .ctx-title:empty { display: none; }
+/* I920 (js/ui/context-menu.js setMenuTitle): a player's level beside their name, in both player menus and both skins. A long name is cut, never the level. */
+#verb-menu .verb-menu-title[data-noted],
+.ctx-menu .ctx-title[data-noted] { display: flex; align-items: center; gap: var(--sp-3); white-space: nowrap; }
+.menu-title-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.menu-title-note { flex: none; padding: 0 var(--sp-3); border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
 @media (prefers-reduced-motion: reduce) {
   [data-ui="modern"] #game-root .ctx-menu { animation: none; }
 }
