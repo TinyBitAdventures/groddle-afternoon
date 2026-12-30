@@ -155,6 +155,18 @@ export function extractClothing(vector) {
   return sorted(out);
 }
 
+/**
+ * #2056 / #2074 (Austin's pick A, 2026-12-29): the Made for you piece an outfit was saved with
+ * (js/made-for-you.js; a Lab coat's number too), 0 for none. An outfit saved before it was kept has
+ * no `made` at all: wearing it leaves the piece as it is, and Update records one.
+ */
+export const outfitMade = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
+
+/** PURE: whether saved outfit `set` is what `vector` and the Made for you piece `made` have on (an old outfit: its clothes alone). */
+export function outfitWorn(set, vector, made = 0) {
+  return clothingKey(set?.clothes || {}) === clothingKey(vector) && (set?.made === undefined || set.made === outfitMade(made));
+}
+
 /** PURE: stable canonical key for comparing two clothing sets. */
 export function clothingKey(clothes) {
   const c = extractClothing(clothes);
@@ -329,6 +341,8 @@ export function normalizeClothingSets(seed) {
       clothes,
       at: Math.max(0, Math.floor(finite(entry.at, 0))),
     };
+    // #2056: the Made for you piece it goes with (0: none); left out on an outfit saved before.
+    if (entry.made !== undefined) set.made = outfitMade(entry.made);
     // I706: the hair it was saved with, and whether it wears it.
     if (entry.hair && typeof entry.hair === 'object') {
       set.hair = extractOutfitHair(entry.hair);
@@ -434,8 +448,8 @@ function nextId(state, now) {
   return id;
 }
 
-/** Append a new clothing set from `vector`. */
-export function saveClothingSet(state, vector, name = '', now = Date.now()) {
+/** Append a new clothing set from `vector`, with the Made for you piece `made` worn (0: none). */
+export function saveClothingSet(state, vector, name = '', now = Date.now(), made = 0) {
   if (state.sets.length >= CLOTHING_SETS_MAX) return { ok: false, reason: 'full' };
   const set = {
     id: nextId(state, Math.max(0, Math.floor(finite(now, 0)))),
@@ -443,18 +457,20 @@ export function saveClothingSet(state, vector, name = '', now = Date.now()) {
     clothes: extractClothing(vector),
     // I706: kept for an outfit that wears its own hair (setOutfitHair).
     hair: extractOutfitHair(vector),
+    made: outfitMade(made),
     at: Math.max(0, Math.floor(finite(now, 0))),
   };
   state.sets.push(set);
   return { ok: true, index: state.sets.length - 1, set };
 }
 
-/** Overwrite the clothes of an existing set at 0-based `index`, keeping its name and slot. */
-export function overwriteClothingSet(state, index, vector, now = Date.now()) {
+/** Overwrite the clothes (and Made for you piece) of an existing set at 0-based `index`, keeping its name and slot. */
+export function overwriteClothingSet(state, index, vector, now = Date.now(), made = 0) {
   if (!Number.isInteger(index) || index < 0 || index >= state.sets.length) return { ok: false, reason: 'missing' };
   const set = state.sets[index];
   set.clothes = extractClothing(vector);
   set.hair = extractOutfitHair(vector);
+  set.made = outfitMade(made);
   set.at = Math.max(0, Math.floor(finite(now, 0)));
   return { ok: true, index, set };
 }
@@ -627,14 +643,13 @@ export function parseClothingCommand(text) {
 }
 
 /** Format the chat/activity list for `/clothing` (with no arguments). */
-export function clothingListLines(state, currentVector = null) {
+export function clothingListLines(state, currentVector = null, made = 0) {
   const sets = state?.sets || [];
   if (!sets.length) return [CLOTHING_SETS_TEXT.listEmpty];
-  const curKey = currentVector ? clothingKey(currentVector) : '';
   const lines = [CLOTHING_SETS_TEXT.listHead];
   sets.forEach((set, i) => {
     const label = outfitDisplayName(set, i);
-    const active = curKey && clothingKey(set.clothes) === curKey ? ' (wearing)' : '';
+    const active = currentVector && outfitWorn(set, currentVector, made) ? ' (wearing)' : '';
     lines.push(`${i + 1}. ${label}${active}`);
   });
   lines.push(CLOTHING_SETS_TEXT.listFooter);

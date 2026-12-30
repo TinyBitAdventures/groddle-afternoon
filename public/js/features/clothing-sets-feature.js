@@ -43,6 +43,7 @@ import {
   moveFaceLook,
   normalizeClothingSets,
   outfitDisplayName,
+  outfitWorn,
   overwriteClothingSet,
   overwriteFaceLook,
   parseClothingCommand,
@@ -52,8 +53,8 @@ import {
   renameFaceLook,
   saveClothingSet,
   saveFaceLook,
-} from '../clothing-sets.js?v=47ab1724';
-import { APPEARANCE_PRESETS } from '../character-builder.js?v=aa06da44';
+} from '../clothing-sets.js?v=c18fd043';
+import { APPEARANCE_PRESETS } from '../character-builder.js?v=3278e97a';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { wornOutfit, wearOutfit } from '../map-wardrobe.js?v=f5698cb1';
@@ -78,6 +79,8 @@ const STYLE = `
 .clothing-sets-dress .combo-input { font-size: var(--fs-xs); }
 .clothing-sets-dress-select { padding: var(--sp-1) var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-card); color: var(--text); font: inherit; font-size: var(--fs-xs); }
 .clothing-sets-dress-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* #2056: the builder's buttons keep their words whole and wrap to a second line instead ('Save outfi' beside Wear). */
+#avatar-panel .avatar-actions > button { flex: none; white-space: nowrap; }
 #avatar-panel .btn-glitch-secondary { border: 1px solid var(--c-blue-63); background: var(--surface-card); color: var(--c-blue-51); font: inherit; font-weight: 700; border-radius: var(--radius-sm); padding: 0.4rem var(--sp-5); cursor: pointer; }
 #avatar-panel .btn-glitch-secondary:hover:not(:disabled) { background: var(--surface-parchment); }
 :root.touch-phone #avatar-panel .btn-glitch-secondary { font-size: var(--fs-sm); padding-inline: var(--sp-3); }
@@ -153,6 +156,19 @@ function panelOpen() {
 function activeVector(engine) {
   if (panelOpen() && engine?.playerAppearance?.vector) return engine.playerAppearance.vector;
   return engine?.wornLook || engine?.playerAppearance?.vector || {};
+}
+
+/**
+ * #2056 / #2074: the Made for you piece (or Lab coat) on now, 0 for none (js/features/made-for-you-feature.js).
+ * What an outfit is saved with, and what the Wearing badge compares.
+ */
+function currentMade(engine) {
+  return Number(engine?.query?.('madeForYouWearing', engine)) || 0;
+}
+
+/** #2056: the piece to draw on an outfit's picture: one the player still owns, else none (a saved number alone draws nothing). */
+function pictureMade(engine, made) {
+  return made ? Number(engine?.query?.('madeForYouOwned', made, engine)) || 0 : 0;
 }
 
 function mount(engine) {
@@ -293,16 +309,17 @@ function setTab(engine, nextTab) {
 function syncWearingBadges(engine) {
   if (!ui || !panelOpen()) return;
   const base = activeVector(engine);
+  const made = currentMade(engine);
   syncTakeOff(engine, base);
   for (const kind of ['outfits', 'looks']) {
     const isLooks = kind === 'looks';
-    const currentKey = isLooks ? faceLookKey(base) : clothingKey(base);
+    const currentKey = isLooks ? faceLookKey(base) : '';
     const badgeText = isLooks ? FACE_LOOKS_TEXT.wearingBadge : CLOTHING_SETS_TEXT.wearingBadge;
     ui[kind].row.querySelectorAll('.clothing-set').forEach((li) => {
       const idx = Number(isLooks ? li.dataset.savedLook : li.dataset.clothingSet);
       const item = isLooks ? state.looks?.[idx] : state.sets[idx];
       if (!item) return;
-      const wearing = (isLooks ? faceLookKey(item.look) : clothingKey(item.clothes)) === currentKey;
+      const wearing = isLooks ? faceLookKey(item.look) === currentKey : outfitWorn(item, base, made);
       li.classList.toggle('is-wearing', wearing);
       const btn = li.querySelector('.clothing-set-wear');
       const badge = btn?.querySelector('.clothing-set-badge[data-badge="wearing"]');
@@ -316,11 +333,14 @@ function syncWearingBadges(engine) {
 }
 
 let drawQueue = Promise.resolve();
-function drawInto(engine, img, button, look) {
+/** `made`: a Made for you piece the player owns, drawn over the look once it has come (#2056). */
+function drawInto(engine, img, button, look, made = 0) {
   button.classList.add('is-loading');
   drawQueue = drawQueue.then(async () => {
     if (!img.isConnected) return;
-    const url = await Promise.resolve(engine.lookPortrait?.(look, OUTFIT_TILE, 6)).catch(() => null);
+    const piece = made ? Number(await Promise.resolve(engine.query?.('madeForYouReady', made, engine)).catch(() => 0)) || 0 : 0;
+    if (!img.isConnected) return;
+    const url = await Promise.resolve(engine.lookPortrait?.(look, OUTFIT_TILE, 6, piece)).catch(() => null);
     if (url && img.isConnected) img.src = url;
     button.classList.remove('is-loading');
   }).catch(() => {});
@@ -362,9 +382,14 @@ function renderRow(engine, kind, base, previewBase = base) {
   const max = isLooks ? FACE_LOOKS_MAX : CLOTHING_SETS_MAX;
   const items = isLooks ? (state.looks || []) : state.sets;
   const part = ui[kind];
-  const currentKey = isLooks ? faceLookKey(base) : clothingKey(base);
+  const currentKey = isLooks ? faceLookKey(base) : '';
+  const made = currentMade(engine);
   const shownId = state.show?.look || '';
   const n = items.length;
+  // #2056: what the looks are shown in: a saved outfit's piece, none for 'none', else the one on now.
+  const dress = state.show?.dress || '';
+  const dressSet = dress && dress !== 'none' ? state.sets.find((x) => x.id === dress) : null;
+  const lookMade = dress === 'none' ? 0 : dressSet && dressSet.made !== undefined ? dressSet.made : made;
 
   part.count.textContent = T.count(n, max);
   part.empty.hidden = n > 0;
@@ -374,7 +399,7 @@ function renderRow(engine, kind, base, previewBase = base) {
   items.forEach((entry, i) => {
     const label = isLooks ? faceLookDisplayName(entry, i) : outfitDisplayName(entry, i);
     const num = i + 1;
-    const wearing = (isLooks ? faceLookKey(entry.look) : clothingKey(entry.clothes)) === currentKey;
+    const wearing = isLooks ? faceLookKey(entry.look) === currentKey : outfitWorn(entry, base, made);
     const showing = isLooks && entry.id === shownId;
     const previewLook = isLooks ? lookPreview(state, entry, previewBase) : outfitPreview(state, entry, previewBase);
 
@@ -534,7 +559,7 @@ function renderRow(engine, kind, base, previewBase = base) {
     }
 
     part.row.append(li);
-    drawInto(engine, img, wearBtn, previewLook);
+    drawInto(engine, img, wearBtn, previewLook, pictureMade(engine, isLooks ? lookMade : entry.made));
   });
 }
 
@@ -599,7 +624,7 @@ function takeOffAll(engine) {
 }
 
 function saveCurrent(engine, name = '', { silent = false } = {}) {
-  const res = saveClothingSet(state, activeVector(engine), name, Date.now());
+  const res = saveClothingSet(state, activeVector(engine), name, Date.now(), currentMade(engine));
   if (!res.ok) {
     last = 'save:full';
     if (!silent) engine.toast?.(CLOTHING_SETS_TEXT.full, 3000);
@@ -626,6 +651,9 @@ function wearAt(engine, i, { silent = false } = {}) {
   const look = panelOpen() ? shownLook(state) : null;
   const baseLook = engine?.wornLook || activeVector(engine);
   const merged = applyOutfit(look ? applyFaceLook(baseLook, look.look) : baseLook, set);
+  // #2074 / #2056: its Made for you piece goes on, or comes off (0), when the player still owns it; an outfit
+  // saved before pieces were kept leaves whatever is on.
+  if (set.made !== undefined) engine.query?.('madeForYouWear', set.made, engine);
   engine.wearLook?.(merged);
   const label = outfitDisplayName(set, i);
   const lookIndex = look ? state.looks.indexOf(look) : -1;
@@ -639,7 +667,7 @@ function wearAt(engine, i, { silent = false } = {}) {
 }
 
 function updateAt(engine, i) {
-  const res = overwriteClothingSet(state, i, activeVector(engine), Date.now());
+  const res = overwriteClothingSet(state, i, activeVector(engine), Date.now(), currentMade(engine));
   if (!res.ok) return false;
   const num = i + 1;
   const label = outfitDisplayName(res.set, i);
@@ -856,7 +884,7 @@ function runClothingCommand(text, engine) {
   const parsed = parseClothingCommand(text);
   if (!parsed) return null;
   if (parsed.action === 'list') {
-    const lines = clothingListLines(state, activeVector(engine));
+    const lines = clothingListLines(state, activeVector(engine), currentMade(engine));
     last = 'cmd:list';
     publish(engine);
     return { ok: true, how: 'list', lines };

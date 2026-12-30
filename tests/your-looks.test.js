@@ -11,9 +11,9 @@ import {
   normalizeYourLooks, noteWear, pastLooks, recordLook, removeLook, totalLine, wearLook,
 } from '../public/js/your-looks.js?v=fe779fc3';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { yourLooksFeature, YOUR_LOOKS_FEATURE_ID } from '../public/js/features/your-looks-feature.js?v=257d952e';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=953b16bd';
-import { APPEARANCE_PRESETS } from '../public/js/character-builder.js?v=aa06da44';
+import { yourLooksFeature, YOUR_LOOKS_FEATURE_ID } from '../public/js/features/your-looks-feature.js?v=531fcccb';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=aa76b65a';
+import { APPEARANCE_PRESETS } from '../public/js/character-builder.js?v=3278e97a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');
@@ -158,7 +158,7 @@ describe('ticket 59: wiring', () => {
     assert.match(game, /get wornLook\(\) \{\s+return wornAppearance\?\.vector \|\| \{\};/);
     assert.match(game, /wearLook\(vector\) \{[\s\S]{0,400}wornAppearance = playerAppearance;\s+saveAppearance\(playerAppearance\);\s+applyPlayerAppearance\(\);/);
     assert.match(game, /function commitAvatarAppearance\(\) \{\s+playerAppearance = normalizeAppearance\(playerAppearance\);\s+wornAppearance = playerAppearance;/);
-    assert.match(game, /lookPortrait: \(vector, size, pad\) => lookPortraitUrl\(vector, size, pad\),/);
+    assert.match(game, /lookPortrait: \(vector, size, pad, made = 0\) => lookPortraitUrl\(vector, size, pad, made\),/);
     assert.match(game, /function ownerPortraitUrl\(\) \{\s+return lookPortraitUrl\(playerAppearance\.vector, undefined, undefined, ownMade\(\)\);/);
   });
 

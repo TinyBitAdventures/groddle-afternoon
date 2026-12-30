@@ -15,12 +15,17 @@
  *    builder's Glitch.
  *
  * The site is asked when the game starts, when the tab opens and every LOOK_MS after; a new version says so once.
+ * #2074 / #2056 (Austin's pick A, 2026-12-29): a piece the player owns also shows in its own Wardrobe tab (a pair of
+ * glasses under Glasses, a shirt under Top), to put on and take off there: query('madeForYouTiles', box, types, engine).
+ * Saved outfits (features/clothing-sets-feature.js) keep the piece worn with them and ask for it back with
+ * query('madeForYouWear', id, engine); a piece the player no longer owns stays off.
+ *
  * QA: canvas data madeForYou (off / none / waiting / ready / kept / declined).
  */
-import { MADE_TEXT_MAX, MADE_TEXT_MIN, askMade, bindMade, madeChoice, madeId, normalizeMade, ownMade, setMadeChoice } from '../made-for-you.js?v=252637e0';
+import { MADE_TEXT_MAX, MADE_TEXT_MIN, askMade, bindMade, madeChoice, madeFor, madeId, madeLook, normalizeMade, ownMade, setMadeChoice } from '../made-for-you.js?v=252637e0';
 import { LAB_COATS, labCoat } from '../lab-coats.js?v=96930e6d';
 import { createMinnAccount } from '../minn-account.js?v=ae6da735';
-import { testerLabAllowed } from '../tester-lab.js?v=504627c1';
+import { testerLabAllowed } from '../tester-lab.js?v=e28caf51';
 
 export const MADE_FOR_YOU_FEATURE_ID = 'made-for-you';
 const LOOK_MS = 10 * 60_000;
@@ -78,6 +83,10 @@ export const MADE_TEXT = Object.freeze({
   coatsLead: 'These hang by the door for any tester. Try each one on, and change whenever you like.',
   toastGift: (title) => `${title}: a set of clothes was made for you. Open your Look, then Made for you.`,
   toastReady: 'Your piece is ready to look at. Open your Look, then Made for you.',
+  tiles: 'Made for you',
+  tileWear: (name) => `Wear ${name}`,
+  tileOff: (name) => `Take off ${name}`,
+  tileWorn: 'Wearing',
 });
 const T = MADE_TEXT;
 
@@ -115,6 +124,16 @@ const STYLE = `
 .mfy-ask { padding: 10px 14px; border-radius: var(--radius-lg); background: var(--surface-parchment); }
 .mfy-err { color: var(--text-danger); font-weight: 700; }
 #avatar-panel[data-tab="made"] :is(.avatar-actions, .avatar-presets) { display: none; }
+.mfy-tiles { margin-top: var(--sp-4); }
+.mfy-tiles[hidden] { display: none; }
+.mfy-tile-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--sp-3); margin-top: var(--sp-2); }
+.mfy-tile { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 0; padding: var(--sp-2) var(--sp-2) var(--sp-3); border: 2px solid var(--border-strong); border-radius: var(--radius-lg); background: radial-gradient(ellipse at 50% 72%, var(--surface-moss) 0%, var(--c-lime-85c) 72%, var(--c-lime-76b) 100%); color: var(--text); font: 800 var(--fs-xs)/1.25 var(--font-ui); cursor: pointer; }
+.mfy-tile:hover { border-color: var(--status-good); }
+.mfy-tile[aria-pressed="true"] { border-color: var(--status-good); box-shadow: 0 0 0 2px color-mix(in srgb, var(--status-good) 28%, transparent); }
+.mfy-tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.mfy-tile img { display: block; width: 72px; height: 104px; object-fit: contain; }
+.mfy-tile-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mfy-tile-badge { position: absolute; top: 4px; right: 4px; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--status-good); color: var(--text-inverse); font-size: var(--fs-2xs); line-height: 1.4; }
 #avatar-panel[data-tab="made"] .avatar-swatches { text-shadow: none; pointer-events: auto; }
 `;
 
@@ -154,6 +173,28 @@ export function wearable(answer) {
   const r = answer?.request;
   return [...(r?.here && r.state === 'kept' ? [r.kept] : []), ...giftsOf(answer).flatMap((g) => versionsOf(g).map((l) => l.id))];
 }
+
+/**
+ * #2056 / #2074: whether this character may put on piece `id` now: a Lab coat for any tester; their own kept piece
+ * or a set's version (as wearable() says, once the site has answered; the realtime server and the site's
+ * MadeForYou::worn check it again). Anything else stays off. PURE: `shows` the tab is on for them, `answer` the site's.
+ */
+export function mayWear(id, { shows = false, tester = false, online: live = false, answer = null } = {}) {
+  const n = madeId(id);
+  if (!n || !shows) return false;
+  if (labCoat(n)) return tester;
+  return live && (!answer || wearable(answer).includes(n));
+}
+const owns = (id, engine) => mayWear(id, { shows: on(engine), tester: testerLabAllowed(engine), online: online(engine), answer: mine });
+
+/** The pieces this character owns, to show in the Wardrobe's tabs. */
+function ownedPieces(engine) {
+  if (!on(engine)) return [];
+  return [...new Set([...(coatsOn(engine) ? LAB_COATS.map((c) => c.id) : []), ...(online(engine) ? wearable(mine) : [])])];
+}
+
+/** PURE: the clothing slots piece `id` fills once it has come (a shirt, a pair of glasses), else none. */
+export const madeTypes = (id, look = madeLook) => (id ? Object.keys(look({ outfit: {} }, id).outfit || {}) : []);
 
 /** PURE: the slot's state for the window: '' while the site has not answered, 'none' with nothing asked for. */
 export function slotState(answer) {
@@ -418,6 +459,70 @@ export const madeForYouFeature = {
 
   /** #1943: whether a Lab coat or Made-for-you piece is currently worn. */
   madeForYouWorn: () => ownMade() || 0,
+
+  /** #2056: the piece put on (whether or not it has come yet), what a saved outfit is saved with; 0 for none. */
+  madeForYouWearing: (engine) => (on(engine || engineRef) ? madeChoice().worn : 0),
+
+  /** #2056: `id` when this character owns it (to draw on a saved outfit's picture), else 0. */
+  madeForYouOwned: (id, engine) => (owns(id, engine || engineRef) ? madeId(id) : 0),
+
+  /** #2056: resolves to `id` once it has come and may be drawn on this character, else 0. */
+  madeForYouReady(id, engine) {
+    if (!owns(id, engine || engineRef)) return Promise.resolve(0);
+    return askMade(id).then(() => madeFor(id, playerId()));
+  },
+
+  /** #2074 / #2056: a saved outfit's piece goes on (0: comes off); one no longer owned stays off. Returns what is on. */
+  madeForYouWear(id, engine) {
+    const e = engine || engineRef;
+    const n = owns(id, e) ? madeId(id) : 0;
+    if (!on(e) || madeChoice().worn === n) return madeChoice().worn;
+    wear(n, e);
+    if (open === COATS || giftOpen()) shown = n || shown;
+    return n;
+  },
+
+  /**
+   * #2074 / #2056 (Austin's pick A): the Wardrobe tab of `types` (['glasses'], ['shirt', 'dress']) shows the pieces made
+   * for this character that fill one of them, beside the game's own clothes; a click puts one on or takes it off.
+   */
+  madeForYouTiles(box, types, engine) {
+    const e = engine || engineRef;
+    const ids = ownedPieces(e);
+    if (!box || !ids.length || !Array.isArray(types) || !types.length) return false;
+    const wrap = el('section', { class: 'mfy-tiles', 'data-made-tiles': types.join(' '), hidden: true, 'aria-label': T.tiles });
+    const row = el('div', { class: 'mfy-tile-row' });
+    wrap.append(el('div', { class: 'avatar-section-title' }, T.tiles), row);
+    box.append(wrap);
+    Promise.all(ids.map((id) => askMade(id))).then((rows) => {
+      if (!wrap.isConnected) return;
+      const worn = madeChoice().worn;
+      for (const piece of rows) {
+        const id = madeId(piece?.id);
+        if (!id || madeFor(id, playerId()) !== id || !owns(id, e) || !madeTypes(id).some((t) => types.includes(t))) continue;
+        const name = String(piece.name || labCoat(id)?.name || T.tiles);
+        const on_ = id === worn;
+        const img = el('img', { alt: '', width: 72, height: 104, draggable: 'false' });
+        const btn = el('button', {
+          type: 'button', class: 'mfy-tile', 'aria-pressed': String(on_), title: on_ ? T.tileOff(name) : T.tileWear(name), 'aria-label': on_ ? T.tileOff(name) : T.tileWear(name), 'data-made-piece': id,
+          click: () => wear(on_ ? 0 : id, e),
+        }, img, el('span', { class: 'mfy-tile-name' }, name), on_ ? el('span', { class: 'mfy-tile-badge' }, T.tileWorn) : null);
+        row.append(el('div', { 'data-made-tile': id }, btn));
+        Promise.resolve(e?.lookPortrait?.(e.playerAppearance?.vector || {}, { w: 72, h: 104 }, 4, id)).then((url) => { if (url && img.isConnected) img.src = url; }).catch(() => {});
+      }
+      wrap.hidden = !row.childElementCount;
+    }).catch(() => {});
+    return true;
+  },
+
+  /** #2074: a piece of the game's own clothes picked for a slot the worn piece fills takes the piece off, as any other clothing would come off. */
+  madeForYouPicked(type, engine) {
+    const e = engine || engineRef;
+    const worn = on(e) ? madeChoice().worn : 0;
+    if (!worn || !madeTypes(worn).includes(type)) return false;
+    wear(0, e);
+    return true;
+  },
 
   /** #1943: take off any worn Lab coat / Made-for-you piece when clicking Take everything off. */
   madeForYouTakeOff(engine) {

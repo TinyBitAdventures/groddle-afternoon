@@ -88,6 +88,7 @@ export default {
         'Click an outfit to wear it. **Update** swaps what it holds for what you have on now.',
         'Click a saved look to see it on every outfit. Click its **Wear** to put it on.',
         'Some outfits need their own hair. Click **Hair** under an outfit and it keeps the hair it was saved with.',
+        'A piece made for you saves with an outfit too. Wearing the outfit puts it on, or takes it off if the outfit was saved without it. The piece also sits in its own tab, such as **Glasses**, to put on and take off there.',
         '**Your looks**, at the very bottom, needs no saving: it keeps whole looks you have worn for five minutes. `Shift L` opens the window there.',
       ],
       demo: {
