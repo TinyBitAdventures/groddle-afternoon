@@ -683,7 +683,7 @@ function createSession(engine, client) {
     muteBtn.textContent = kept.muted.has(tab) ? GROUP_TEXT.unmute : GROUP_TEXT.mute;
     lines.replaceChildren(...chat.lines.map((line) => {
       const li = el('li', line.note ? { class: 'is-note' } : {});
-      if (line.note) appendLinkedText(li, line.text);
+      if (line.note) appendLinkedText(li, line.text, { styles: false });
       else {
         li.append(el('b', {}, `${shownName(line)}: `));
         appendLinkedText(li, line.text);

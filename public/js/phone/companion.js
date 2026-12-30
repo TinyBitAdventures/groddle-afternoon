@@ -39,7 +39,7 @@ import { createMinnAccountCore } from '../minn-account-core.js?v=d861154d';
 import { mountAccountForms, resetLinkFrom, verifyLinkFrom } from '../account-forms.js?v=9c510949';
 import { gateFor, quietSession, suspendedNow } from '../online-session.js?v=6f1348c8';
 import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=7f56d36b';
-import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=12754f0d';
+import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=54363427';
 
 const doc = globalThis.document;
 // #653: the iOS Home Screen app (navigator.standalone is iOS only) clears the status bar's fade (phone.css --safe-t).
@@ -592,7 +592,7 @@ function linkMessages(list, bodies) {
     for (const [body, text] of bodies) {
       if (!body.isConnected) continue;
       body.replaceChildren();
-      appendLinkedText(body, text, { doc });
+      appendLinkedText(body, text, { doc, styles: false });
     }
     if (!list.dataset.chatLinks) { list.dataset.chatLinks = '1'; bindChatLinks(list, { doc }); }
   }).catch(() => { /* the words stay plain text */ });

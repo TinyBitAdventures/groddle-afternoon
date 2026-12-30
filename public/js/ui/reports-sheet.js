@@ -555,7 +555,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
         // Addresses in a message are links (a reply's game link, a player's picture link), drawn as chat
         // lines draw them (js/chat-links.js: http and https only, text nodes only; another site asks first).
         const words = e('p', { class: 'reports-msg-body' });
-        appendLinkedText(words, m.body, { doc });
+        appendLinkedText(words, m.body, { doc, styles: false });
         li.append(words);
       }
       // Under its words, each message's pictures as thumbnails, opened over the game together: the

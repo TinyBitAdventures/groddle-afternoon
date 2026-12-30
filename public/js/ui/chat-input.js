@@ -30,6 +30,7 @@
  */
 
 import { plainGameLinks } from '../chat-game-links.js?v=da4855c4';
+import { withoutBoldMarks } from '../chat-style.js';
 import { CHAT_MAX_LINES, chatLines, firstLines, lineCount } from '../chat-lines.js?v=c06d4351';
 
 /** The box grows to a whole message's lines (it was five before a message could have eight). */
@@ -52,7 +53,8 @@ export const CHAT_BUBBLE_CHARS = 240;
 /** PURE: a chat line as its bubble shows it: whole when short, else its first lines, cut at a word with "…". */
 export function chatBubbleText(text, max = CHAT_BUBBLE_CHARS) {
   // A link to an item or a place shows its name (AvaChatBubbleManager.as 120 parseClientLink; js/chat-game-links.js).
-  const { text: line, more } = firstLines(plainGameLinks(String(text || '')).trim());
+  // I1291: a bubble has one plain style, so bold words lose their stars there and *waves* keeps its own.
+  const { text: line, more } = firstLines(withoutBoldMarks(plainGameLinks(String(text || ''))).trim());
   if (line.length <= max) return more ? `${line.replace(/[\s,;:.!?-]+$/, '')}…` : line;
   const head = line.slice(0, max);
   const cut = Math.max(head.lastIndexOf(' '), head.lastIndexOf('\n'));

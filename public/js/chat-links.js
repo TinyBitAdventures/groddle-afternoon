@@ -22,13 +22,18 @@
  * Links to an item or a place (Glitch's client links, js/chat-game-links.js) are drawn here too: a
  * line's `!##TS##!item|...!##TS##!` is an <a data-game-link> named by the game, which the game follows.
  *
+ * Bold and italic words (I1291, js/chat-style.js): *word* and **word** are drawn as <em> and <strong>, their stars
+ * left out, links and all; the line itself is never changed.
+ *
  * linkSegments(text) is the pure part (tests/chat-links.test.js); appendLinkedText(parent, text)
  * draws a line; bindChatLinks(root) answers clicks on the links under root.
  */
 
 import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=da4855c4';
 import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=e9d8b19a';
+import { OPAQUE, styleRanges } from './chat-style.js';
 import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=c4348ddc';
+export { withoutBoldMarks } from './chat-style.js'; // the website's one-line previews (community/chat-app.js)
 export { appendPostSnaps } from './snap-links.js?v=c4348ddc'; // the site's board posts
 
 /** The event a click on a link to an item or a place sends (features/chat-game-links-feature.js follows it). */
@@ -158,11 +163,12 @@ export function leaveText(host) {
  * Appends a chat line's words to `parent`, its addresses as links (text nodes and textContent only).
  * A link to one of this site's Snaps (js/snap-links.js) also draws the Snap's card after the words, in
  * one [data-snap-cards] holder (at most SNAP_CARDS_MAX); `snaps: false` leaves them plain links.
+ * `styles: false` leaves the marks round bold and italic words as typed (words that are no chat line: a report, a notice).
  * Returns the number of links made.
  */
-export function appendLinkedText(parent, text, { doc = globalThis.document, homeHosts = homeHostsFor(), gameLabel = gameLinkLabel, snaps = true, snapHosts = snapHostsFor() } = {}) {
+export function appendLinkedText(parent, text, { doc = globalThis.document, homeHosts = homeHostsFor(), gameLabel = gameLinkLabel, snaps = true, styles = true, snapHosts = snapHostsFor() } = {}) {
   const found = snaps ? [] : null;
-  const n = drawLinked(parent, text, { doc, homeHosts, gameLabel, snapHosts, found });
+  const n = drawLinked(parent, text, { doc, homeHosts, gameLabel, snapHosts, found, styles });
   if (found?.length) appendSnapCards(parent, found, doc);
   return n;
 }
@@ -185,25 +191,54 @@ function appendSnapCards(parent, found, doc) {
 }
 
 /** PURE: whether only spaces and Snap links are left of a line's pieces from `i` on (the cards stand for those). */
-const restIsSnaps = (segs, i, hosts) => segs.slice(i).every((s) => (s.href ? Boolean(readSnapLink(s.href, { hosts })) : !String(s.text).trim()));
+const restIsSnaps = (segs, i, hosts) => segs.slice(i).every((s) => !s.game && (s.href ? Boolean(readSnapLink(s.href, { hosts })) : !String(s.text).trim()));
 
-function drawLinked(parent, text, { doc, homeHosts, gameLabel, snapHosts, found }) {
-  let n = 0;
-  // Links to an item or a place (js/chat-game-links.js): their wire text is drawn as the link, the rest as below.
-  if (hasGameLink(text)) {
-    for (const seg of gameLinkSegments(text)) {
-      if (!seg.link) {
-        n += drawLinked(parent, seg.text, { doc, homeHosts, gameLabel, snapHosts, found });
-        continue;
-      }
-      parent.append(gameLinkElement(doc, seg, gameLabel));
-      n += 1;
+/** A line's pieces in order: words, addresses (linkSegments) and links to an item or a place ({ text, game }). */
+function linePieces(text, homeHosts) {
+  if (!hasGameLink(text)) return linkSegments(text, { homeHosts });
+  return gameLinkSegments(text).flatMap((seg) => (seg.link ? [{ text: seg.text, game: seg }] : linkSegments(seg.text, { homeHosts })));
+}
+
+/** I1291: the pieces cut where bold or italic starts and ends, the marks left out; a link keeps whole ({ ...piece, bold, italic }). */
+function styledPieces(segs) {
+  const isLink = (seg) => Boolean(seg.href || seg.game);
+  const ranges = styleRanges(segs.map((seg) => (isLink(seg) ? OPAQUE : seg.text)).join(''));
+  if (!ranges) return segs;
+  const out = [];
+  let base = 0;
+  for (const seg of segs) {
+    const end = base + (isLink(seg) ? OPAQUE.length : seg.text.length);
+    for (const r of ranges) {
+      const from = Math.max(r.from, base);
+      const to = Math.min(r.to, end);
+      if (from < to) out.push({ ...seg, bold: r.bold, italic: r.italic, ...(isLink(seg) ? {} : { text: seg.text.slice(from - base, to - base) }) });
     }
-    return n;
+    base = end;
   }
-  const segs = linkSegments(text, { homeHosts });
+  return out;
+}
+
+function drawLinked(line, text, { doc, homeHosts, gameLabel, snapHosts, found, styles }) {
+  let n = 0;
+  const all = linePieces(text, homeHosts);
+  const segs = styles ? styledPieces(all) : all;
+  let box = null; // the <em> or <strong> open now, for the pieces next to each other
   for (let i = 0; i < segs.length; i += 1) {
     const seg = segs[i];
+    const style = `${seg.bold ? 'b' : ''}${seg.italic ? 'i' : ''}`;
+    if (style && box?.style !== style) {
+      const el = doc.createElement(seg.bold ? 'strong' : 'em');
+      line.append(el);
+      box = { style, into: el };
+      if (seg.bold && seg.italic) el.append(box.into = doc.createElement('em'));
+    } else if (!style) box = null;
+    const parent = box?.into || line;
+    // Links to an item or a place (js/chat-game-links.js): their wire text is drawn as the link.
+    if (seg.game) {
+      parent.append(gameLinkElement(doc, seg.game, gameLabel));
+      n += 1;
+      continue;
+    }
     if (!seg.href) {
       // The spaces before the Snap links that end the line go with them.
       const tail = found && segs.slice(i + 1).some((x) => x.href) && restIsSnaps(segs, i + 1, snapHosts);
@@ -301,7 +336,7 @@ export function linkifyTextNodes(root, { doc = globalThis.document, homeHosts = 
         const hasEmoji = hasChatEmoji(text);
         if (!hasUrl && !hasEmoji) continue;
         const holder = doc.createElement('span');
-        const made = appendLinkedText(holder, text, { doc, homeHosts, snapHosts });
+        const made = appendLinkedText(holder, text, { doc, homeHosts, snapHosts, styles: false });
         if (!made && !hasEmoji) continue;
         n += made;
         child.replaceWith(...holder.childNodes);

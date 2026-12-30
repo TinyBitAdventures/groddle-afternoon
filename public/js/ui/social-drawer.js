@@ -1513,7 +1513,7 @@ export function mountSocialDrawer({
     if (line.note) {
       // The game's own notes link their addresses too (the /help list's guide line, js/slash-commands.js).
       const note = el('p', { class: 'social-msg is-note' });
-      appendLinkedText(note, String(line.text ?? ''), { doc: document });
+      appendLinkedText(note, String(line.text ?? ''), { doc: document, styles: false });
       return note;
     }
     const yours = line.mine || line.own;

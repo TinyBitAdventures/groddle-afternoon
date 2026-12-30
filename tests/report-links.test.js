@@ -71,7 +71,7 @@ describe('links in the game\'s Reports window (js/ui/reports-sheet.js)', () => {
     assert.match(src, /const loadChatLinks = \(\) => \(chatLinksModule \|\|= import\('\.\.\/chat-links\.js(\?v=[0-9a-f]{8})?'\)/);
     assert.match(src, /if \(\/https\?:\\\/\\\/\/i\.test\(String\(m\.body \|\| ''\)\)\) linkBodies\.push\(\[body, m\.body\]\);/);
     assert.match(src, /linkMessages\(msgs, linkBodies\);\n  panel\.append\(msgs\);/);
-    assert.match(src, /appendLinkedText\(body, text, \{ doc \}\);/);
+    assert.match(src, /appendLinkedText\(body, text, \{ doc, styles: false \}\);/);
     assert.match(src, /bindChatLinks\(list, \{ doc \}\)/);
     const css = read('public/play/phone/phone.css');
     for (const sel of ['.pc-message-body .chat-link', '.chat-link-confirm', '.chat-link-confirm-row', '.chat-link-confirm-open']) assert.ok(css.includes(sel), sel);
