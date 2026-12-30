@@ -32,11 +32,11 @@ import {
   machineRoomPlace,
   machineRoomSlug,
   normalizeFixedMachine,
-} from '../public/js/machine-rooms.js?v=17ba3465';
+} from '../public/js/machine-rooms.js?v=55793d58';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=bd836a40';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=48ad5702';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=f4b40774';
-import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=e14f8a25';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=cabb9658';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=91422bfa';
+import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=221328fd';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -528,33 +528,33 @@ describe('#1507: HomeMachines.php DB & ledger end-to-end (fixed rooms + security
 
         // 1. Non-member Cy gets 403 on h689 GET and 409 on h689 act.
         $out['cyDeniedGet'] = $getRoom(11, 'h689');
-        $out['cyDeniedAct'] = $act(['op' => 'hm-0000000000000001', 'owner' => 0, 'actor' => 11, 'place' => 'mr:h689', 'verb' => 'refuel', 'id' => 'rm-hall689-1']);
+        $out['cyDeniedAct'] = $act(['op' => 'hm-0000000000000001', 'owner' => 0, 'actor' => 11, 'place' => 'mr:h689', 'verb' => 'refuel', 'id' => 'rm-hall689-3']);
 
         // 2. Member Ada gets 200 -> 5 fixed machines auto-provisioned at 50 fuel!
         $out['adaGet'] = $getRoom(7, 'h689');
 
-        // 3. Ada refuels rm-hall689-1 (Woodworker; all -> +3 cells -> 200/200).
-        $out['adaRefuel'] = $act(['op' => 'hm-0000000000000002', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'refuel', 'id' => 'rm-hall689-1', 'all' => true]);
+        // 3. Ada refuels rm-hall689-3 (Woodworker; all -> +3 cells -> 200/200).
+        $out['adaRefuel'] = $act(['op' => 'hm-0000000000000002', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'refuel', 'id' => 'rm-hall689-3', 'all' => true]);
         // Bo reads room -> sees 200/200!
         $out['boSees200'] = $getRoom(9, 'h689');
 
         // 4. Ada starts a Woodworker job (2 Boards = 8 Planks, 2 fuel). Bo tries to start -> busy!
-        $out['adaUse'] = $act(['op' => 'hm-0000000000000003', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'use', 'id' => 'rm-hall689-1', 'key' => 'board', 'qty' => 2]);
-        $out['boBusy'] = $act(['op' => 'hm-0000000000000004', 'owner' => 0, 'actor' => 9, 'place' => 'mr:h689', 'verb' => 'use', 'id' => 'rm-hall689-1', 'key' => 'board', 'qty' => 1]);
+        $out['adaUse'] = $act(['op' => 'hm-0000000000000003', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'use', 'id' => 'rm-hall689-3', 'key' => 'board', 'qty' => 2]);
+        $out['boBusy'] = $act(['op' => 'hm-0000000000000004', 'owner' => 0, 'actor' => 9, 'place' => 'mr:h689', 'verb' => 'use', 'id' => 'rm-hall689-3', 'key' => 'board', 'qty' => 1]);
 
         // 5. Fast-forward job ready timestamp so it settles; Bo tries to steal Ada's output -> refused (nothing)!
         $mt = $db->table(HomeMachines::TABLE);
-        $jobJson = json_decode((string) $db->value("SELECT job FROM {$mt} WHERE id = 'rm-hall689-1'"), true);
+        $jobJson = json_decode((string) $db->value("SELECT job FROM {$mt} WHERE id = 'rm-hall689-3'"), true);
         $jobJson['ready'] = (int) floor(microtime(true) * 1000) - 1000;
-        $db->execute("UPDATE {$mt} SET job = ? WHERE id = 'rm-hall689-1'", [json_encode($jobJson)]);
-        $out['boSteal'] = $act(['op' => 'hm-0000000000000005', 'owner' => 0, 'actor' => 9, 'place' => 'mr:h689', 'verb' => 'collect', 'id' => 'rm-hall689-1']);
+        $db->execute("UPDATE {$mt} SET job = ? WHERE id = 'rm-hall689-3'", [json_encode($jobJson)]);
+        $out['boSteal'] = $act(['op' => 'hm-0000000000000005', 'owner' => 0, 'actor' => 9, 'place' => 'mr:h689', 'verb' => 'collect', 'id' => 'rm-hall689-3']);
         // Ada collects her own 2 Boards; fuel is now 198!
-        $out['adaCollect'] = $act(['op' => 'hm-0000000000000006', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'collect', 'id' => 'rm-hall689-1']);
+        $out['adaCollect'] = $act(['op' => 'hm-0000000000000006', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'collect', 'id' => 'rm-hall689-3']);
 
         // 6. Fixed machine guards: take, move, disassemble all refused with why='fixed'.
-        $out['noTake'] = $act(['op' => 'hm-0000000000000007', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'take', 'id' => 'rm-hall689-1']);
-        $out['noMove'] = $act(['op' => 'hm-0000000000000008', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'move', 'id' => 'rm-hall689-1', 'rx' => 0]);
-        $out['noDisassemble'] = $act(['op' => 'hm-0000000000000009', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'disassemble', 'id' => 'rm-hall689-1']);
+        $out['noTake'] = $act(['op' => 'hm-0000000000000007', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'take', 'id' => 'rm-hall689-3']);
+        $out['noMove'] = $act(['op' => 'hm-0000000000000008', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'move', 'id' => 'rm-hall689-3', 'rx' => 0]);
+        $out['noDisassemble'] = $act(['op' => 'hm-0000000000000009', 'owner' => 0, 'actor' => 7, 'place' => 'mr:h689', 'verb' => 'disassemble', 'id' => 'rm-hall689-3']);
 
         // 7. Open House lets non-member Cy read h689!
         $future = gmdate('Y-m-d H:i:s', time() + 3600);
@@ -583,7 +583,7 @@ describe('#1507: HomeMachines.php DB & ledger end-to-end (fixed rooms + security
     assert.equal(res.adaGet.body.machines.length, 0);
     assert.equal(res.adaRefuel.body.status, 'settled');
     assert.equal(res.adaRefuel.body.cells, 3);
-    assert.equal(res.boSees200.body.fixed.find((m) => m.id === 'rm-hall689-1').fuel, 200);
+    assert.equal(res.boSees200.body.fixed.find((m) => m.id === 'rm-hall689-3').fuel, 200);
     assert.equal(res.adaUse.body.status, 'settled');
     assert.equal(res.boBusy.body.status, 'refused');
     assert.equal(res.boBusy.body.why, 'busy');
@@ -596,7 +596,7 @@ describe('#1507: HomeMachines.php DB & ledger end-to-end (fixed rooms + security
     assert.equal(res.noMove.body.why, 'fixed');
     assert.equal(res.noDisassemble.body.why, 'fixed');
     assert.equal(res.cyOpenHouse.http, 200);
-    assert.equal(res.cyOpenHouse.body.fixed.find((m) => m.id === 'rm-hall689-1').fuel, 198);
+    assert.equal(res.cyOpenHouse.body.fixed.find((m) => m.id === 'rm-hall689-3').fuel, 198);
     assert.equal(res.meadowGet.http, 200);
     assert.equal(res.meadowGet.body.fixed.length, 5);
     assert.equal(res.meadowGet.body.machines.length, 0);

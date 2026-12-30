@@ -54,8 +54,8 @@
 
 import { itemCount } from './item-names.js?v=02574403';
 import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from './forest-machine-room.js?v=61f0117b';
-import { MACHINE_ROOMS } from './exploration.js?v=c3419b0f';
-import { FRESH_FUEL, FUEL_PER_CELL, MAX_FUEL } from './machines.js?v=f2210d2d';
+import { MACHINE_ROOMS } from './exploration.js?v=ca6cca23';
+import { FRESH_FUEL, FUEL_PER_CELL, MAX_FUEL } from './machines.js?v=d412d219';
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { MAKING_BUSY } from './make-tools.js?v=86877c3e';
 import { HALL_ROOM_TSIDS, hallRoomJob } from './group-hall-room.js?v=bd836a40';
@@ -137,6 +137,15 @@ const machine = (id, classTsid, x, why) => Object.freeze({ id, classTsid, x, why
 /** The Notice Board on the right wall, in room world coordinates (bottom centre). */
 export const MACHINE_ROOM_BOARD = Object.freeze({ x: renderX(567), y: -243 });
 
+/**
+ * Each machine's number in its id, left to right. An id is a row on the site (HomeMachines.php ensureFixedRoom) that
+ * keeps its class, tank and running job for good, so a number never moves to a machine of another class: the rooms were
+ * put in the order of Glitch's own snaps after v0.129.0, and the numbers went along with the machines. A new one gets
+ * the next free number. HomeMachines.php fixedRoomDefs says the same.
+ */
+const FOREST_ROOM_IDS = Object.freeze([0, 3, 1, 4, 2]);
+const HALL_ROOM_IDS = Object.freeze([0, 3, 4, 2, 1]);
+
 export const MACHINE_ROOM_LAYOUTS = Object.freeze({
   GCR101Q98A12EHH: Object.freeze({
     label: 'Meadow Community Machine Room',
@@ -166,7 +175,7 @@ export const MACHINE_ROOM_LAYOUTS = Object.freeze({
   [FOREST_MACHINE_ROOM_TSID]: Object.freeze({
     label: 'Forest Community Machine Room',
     sourceTsid: 'LIF16EM56A12FSB',
-    machines: Object.freeze(FOREST_MACHINE_ROOM_HELD.machines.map((m, i) => machine(`forest-${i}`, m.classTsid, m.x, m.why))),
+    machines: Object.freeze(FOREST_MACHINE_ROOM_HELD.machines.map((m, i) => machine(`forest-${FOREST_ROOM_IDS[i]}`, m.classTsid, m.x, m.why))),
     board: MACHINE_ROOM_BOARD,
     boardWhy: '2012-05-21 render (its one pinned note is unreadable, and no text survives: the board starts empty)',
   }),
@@ -183,7 +192,7 @@ export function hallRoomLayout(job) {
     label: 'Community Machine Room',
     sourceTsid: '',
     hallJob: String(job),
-    machines: Object.freeze(meadow.machines.map((m, i) => machine(`hall${job}-${i}`, m.classTsid, m.x, `ours: the Meadow room's ${m.classTsid} (${m.why})`))),
+    machines: Object.freeze(meadow.machines.map((m, i) => machine(`hall${job}-${HALL_ROOM_IDS[i]}`, m.classTsid, m.x, `ours: the Meadow room's ${m.classTsid} (${m.why})`))),
     board: MACHINE_ROOM_BOARD,
     boardWhy: "ours: hung where the public rooms' boards hang",
   });
