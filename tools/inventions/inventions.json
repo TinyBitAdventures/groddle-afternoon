@@ -19500,6 +19500,135 @@
       "rows": []
     },
     {
+      "id": "buddy-find-player",
+      "title": "A whole name typed in the Buddies search finds that one player, with Add buddy",
+      "kind": "UI",
+      "status": "kept",
+      "ruling": "Austin 2026-12-30 (idea I597, the smaller version): the whole name only, never a list as you type",
+      "where": [
+        {
+          "file": "public/js/buddy-find.js",
+          "symbol": "wholeName"
+        },
+        {
+          "file": "public/js/features/buddies-feature.js"
+        }
+      ],
+      "why": "Glitch found players on its website. Here the lookup is the one that starts an IM, with a limit a minute.",
+      "noCompare": "A row in the Buddies list, drawn as its other rows.",
+      "rows": []
+    },
+    {
+      "id": "home-owner-menu",
+      "title": "Add a home's owner as a buddy from their Butler's menu, or from the home's name at the top where there is no Butler",
+      "kind": "UI",
+      "status": "kept",
+      "ruling": "Austin 2026-12-30 (idea I1253, the smaller version): nothing when the owner's name is hidden, either player blocks the other, or they are buddies already",
+      "where": [
+        {
+          "file": "public/js/features/neighbours-mp-feature.js"
+        },
+        {
+          "file": "public/js/location-name.js"
+        }
+      ],
+      "why": "The owner is often away when somebody visits, so there was nobody to press. The row is the player menu's own Add.",
+      "noCompare": "A row in a menu that was there.",
+      "rows": []
+    },
+    {
+      "id": "snaps-buddies-tab",
+      "title": "A Buddies tab in the game's Snaps window with the snaps buddies shared",
+      "kind": "UI",
+      "status": "kept",
+      "ruling": "Austin 2026-12-30 (idea I961, the smaller version): look at one, IM who took it, or report it; no notes, likes or feed",
+      "where": [
+        {
+          "file": "public/js/buddy-snaps.js",
+          "symbol": "buddySnaps"
+        },
+        {
+          "file": "public/js/features/snaps-feature.js"
+        }
+      ],
+      "why": "Glitch showed friends' snaps on its website. The site's Snaps page has the same list by the same rules.",
+      "noCompare": "The Snaps window's own cards, with a name and a day.",
+      "rows": []
+    },
+    {
+      "id": "player-page-groups",
+      "title": "Groups on a player's page, with Join or Ask to join, and one press to leave a group off your own page",
+      "kind": "UI",
+      "status": "kept",
+      "ruling": "Austin 2026-12-30 (idea I964, the smaller version): public groups and those by request, to signed-in players; a private group never shows",
+      "where": [
+        {
+          "file": "tests/player-groups-i964.test.js"
+        }
+      ],
+      "why": "Glitch's profiles listed a player's groups. Leaving one off the page is ours. The site draws it (groddle-afternoon-site src/PlayerGroups.php).",
+      "noCompare": "A section of the website's player page.",
+      "rows": []
+    },
+    {
+      "id": "snaps-download-all",
+      "title": "Download all my snaps, on your own Snaps tab on the website",
+      "kind": "UI",
+      "status": "kept",
+      "ruling": "Austin 2026-12-30 (idea I964, the smaller version): one zip of your own snaps",
+      "where": [
+        {
+          "file": "tests/player-groups-i964.test.js"
+        }
+      ],
+      "why": "The zip is made in the browser from the pictures it already may see, three times a day at most (groddle-afternoon-site players/snaps-all.js, Snaps::all).",
+      "noCompare": "One button.",
+      "rows": []
+    },
+    {
+      "id": "player-page-numbers",
+      "title": "Streets seen and Quests done on a player's page, and Nearly there for its owner",
+      "kind": "UI",
+      "status": "kept",
+      "ruling": "Austin 2026-12-30 (idea I942, the smaller version): the leaderboards' own counts and rules, no ranks or percentages; the three nearest badges are for the owner's eyes only",
+      "where": [
+        {
+          "file": "tests/player-numbers-i942.test.js"
+        },
+        {
+          "file": "public/js/badge-sort.js",
+          "symbol": "sortBadgeRows"
+        }
+      ],
+      "why": "Glitch's profiles showed earned badges only. The order is the Achievements window's Closest to done (groddle-afternoon-site src/NearBadges.php).",
+      "noCompare": "Two numbers and three small cards on the website's player page.",
+      "rows": []
+    },
+    {
+      "id": "encyclopedia-on-auction",
+      "title": "On auction now, on an item's Encyclopedia page, and See them in the game",
+      "kind": "UI",
+      "status": "kept",
+      "ruling": "Austin 2026-12-30 (idea I958, the smaller version): how many and the lowest price for one, for everybody; buying stays in the game",
+      "where": [
+        {
+          "file": "public/encyclopedia/auctions-now.js",
+          "symbol": "words"
+        },
+        {
+          "file": "public/js/features/auctions-feature.js",
+          "symbol": "openClass"
+        },
+        {
+          "file": "tools/catalog/build.mjs",
+          "symbol": "onAuction"
+        }
+      ],
+      "why": "Glitch's website had the auctions themselves. Here the page counts them and opens the game's own window.",
+      "noCompare": "A card on an Encyclopedia page.",
+      "rows": []
+    },
+    {
       "id": "buddy-pins",
       "title": "Pin buddies to the top of the list",
       "kind": "UI",

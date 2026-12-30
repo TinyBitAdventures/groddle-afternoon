@@ -391,6 +391,9 @@
   "public/js/buddies.js": {
     "ours: * ours: Glitch showed no notice at all, Austin": "buddy-notice-threshold"
   },
+  "public/js/buddy-find.js": {
+    "ours: in the files that survive, so the words here are ours.": "buddy-find-player"
+  },
   "public/js/buddy-list.js": {
     "remake-own: * Report #178 (the remake's own, Austin 2026-11-10): what the buddies list adds": "buddy-list-extras"
   },
@@ -805,6 +808,7 @@
     "ours: * ours (reimagined: the pages themselves were never": "ours-auctions",
     "ours: /** I718, ours (inventions: auction-slip): Report a seller's": "auction-slip",
     "ours: // I718, ours (inventions: auction-slip): the seller's few": "auction-slip",
+    "ours: Encyclopedia page, See them in the game (I958, ours): the window on that item": "encyclopedia-on-auction",
     "ours: Two clicks: Buy, then the price to confirm it (ours; the web page had its own purchase": "ours-auctions",
     "ours: the item's auctions page), and Sell at auction (ours: the create": "ours-auctions",
     "reimagined: * ours (reimagined: the pages themselves were never": "ours-auctions"
