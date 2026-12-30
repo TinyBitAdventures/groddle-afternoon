@@ -18036,6 +18036,26 @@
       "rows": []
     },
     {
+      "id": "wide-party-hall",
+      "title": "A wide Party Hall, and grass on the garden floor, for hosted events",
+      "kind": "feature",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/host-event.js",
+          "symbol": "EVENT_HALL_WIDE_BOUNDS, eventRoom, spreadStarterDecor"
+        },
+        {
+          "file": "public/js/features/host-event-feature.js",
+          "symbol": "drawHallGrass, prepareStreet"
+        }
+      ],
+      "why": "The hosted event's Party Hall is the remake's own. Players found it small once 20 people came, and its green floor flat. The wide one is 2,700 px, half as long again, at the same price and still for 30 guests. The grass is Glitch's own tufts, drawn only.",
+      "ruling": "Austin 2026-12-30 (idea I1335): same price; real grass on the garden floor.",
+      "noCompare": "Tiny Speck's own grass over the remake's own hall.",
+      "rows": []
+    },
+    {
       "id": "big-toolbox",
       "title": "The Big Toolbox: 32 slots for tools, and Every Tool in the Box, the Magic Rock's quest that earns it",
       "kind": "content",

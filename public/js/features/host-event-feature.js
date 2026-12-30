@@ -13,7 +13,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=a64983d0';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 import { FURNITURE_PLATS } from '../furniture-plats-data.js?v=c15fdb7d';
-import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
+import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=80a7d6ca';
@@ -21,9 +21,6 @@ import { EVENT_LINK_EVENT } from '../chat-links.js?v=0f348f89';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,
-  EVENT_HALL_ARRIVE,
-  EVENT_HALL_BOUNDS,
-  EVENT_HALL_FLOOR_Y,
   EVENT_HALL_SWATCHES,
   EVENT_HALL_TSID,
   EVENT_KINDS,
@@ -37,8 +34,6 @@ import {
   EVENT_PREP_HOLD_MS,
   EVENT_SLOTS,
   EVENT_SLOT_MAP,
-  EVENT_STAFF_ARRIVE,
-  EVENT_STAFF_BOUNDS,
   EVENT_STAFF_TSID,
   EVENT_STYLES,
   EVENT_STYLE_MAP,
@@ -57,7 +52,10 @@ import {
   eventRefreshmentScope,
   eventShareUrl,
   formatEventCountdown,
+  eventHallStreet,
+  eventRoom,
   isHostEventStreetTsid,
+  isWideHall,
   loadTakenRefreshments,
   mayEnjoyRefreshment,
   normalizeEventDecor,
@@ -192,7 +190,8 @@ const STYLE = `
 }
 .hev-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
 .hev-label-row { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--fs-sm); font-weight: 800; color: var(--c-mauve-36); }
-.hev-label-row small { font-weight: 600; color: var(--c-mauve-56); font-size: var(--fs-xs); }
+.hev-label-row small, .hev-size-note { font-weight: 600; color: var(--c-mauve-56); font-size: var(--fs-xs); }
+.hev-size-note { display: block; margin-top: var(--sp-2); }
 .hev-input {
   width: 100%; box-sizing: border-box; padding: 8px 11px; border-radius: 10px;
   border: 1px solid color-mix(in srgb, var(--c-violet-44) 24%, transparent); background: var(--surface-bright); color: var(--c-mauve-27);
@@ -488,6 +487,7 @@ export function openHostEventPlan(engine, opts = {}) {
     fillMinutes: seed.fillMinutes || 15,
     invite: seed.invite || 'everyone',
     decor: seed.decor || null,
+    wide: seed.wide === true || seed.decor?.size === 'wide',
     solo: Boolean(opts.solo || !isMp(engine)),
     busy: false,
     error: '',
@@ -575,6 +575,26 @@ export function openHostEventPlan(engine, opts = {}) {
       ]);
     }));
 
+    // I1335: the Party Hall comes in two sizes, at one price.
+    const sizePills = venue.id === 'party_hall' ? el('div', { class: 'hev-field' }, [
+      el('div', { class: 'hev-label-row' }, [el('span', { text: 'Room size' })]),
+      el('div', { class: 'hev-pills', role: 'group', 'aria-label': 'Room size' }, [false, true].map((wide) => el('button', {
+        type: 'button',
+        class: `hev-kind-btn${state.wide === wide ? ' is-on' : ''}`,
+        'aria-pressed': String(state.wide === wide),
+        'data-hev-size': wide ? 'wide' : 'usual',
+        text: wide ? HOST_EVENT_TEXT.sizeWide : HOST_EVENT_TEXT.sizeUsual,
+        onclick: () => {
+          if (state.wide === wide) return;
+          state.wide = wide;
+          state.decor = null;
+          rerender();
+          document.querySelector(`[data-hev-size="${wide ? 'wide' : 'usual'}"]`)?.focus?.();
+        },
+      }))),
+      el('small', { class: 'hev-size-note', text: HOST_EVENT_TEXT.sizeNote }),
+    ]) : null;
+
     const lengthGrid = el('div', { class: 'hev-length-grid' }, EVENT_LENGTH_OPTIONS.map((mins) => {
       const c = eventCost(state.style, mins, { free });
       const lbl = mins >= 60 ? `${mins / 60} hour${mins > 60 ? 's' : ''}` : `${mins} min`;
@@ -650,6 +670,7 @@ export function openHostEventPlan(engine, opts = {}) {
         ]),
         styleStrip,
       ]),
+      sizePills,
       el('div', { class: 'hev-field' }, [
         el('div', { class: 'hev-label-row' }, [el('span', { text: 'How long?' }), venue.quoinVenue ? el('small', { text: 'Quoin venue (1.5x)' }) : null]),
         lengthGrid,
@@ -820,7 +841,7 @@ function openStylePicker(engine, state, onBack) {
     });
     openModal(engine, {
       title: 'Choose a room style',
-      subtitle: 'Six customisable rooms plus all eight classic Glitch party spaces.',
+      subtitle: 'Six rooms you can decorate all over, and eight larger party places for a big crowd.',
       icon: EVENT_STYLE_MAP[picked]?.thumb,
       body: el('div', { class: 'hev-all-styles' }, cards),
       footer: el('div', { class: 'hev-foot' }, [
@@ -850,8 +871,8 @@ function openStylePicker(engine, state, onBack) {
 
 const sameRadio = (a, b) => Boolean(a && b) && a.on === b.on && a.pick === b.pick && a.at === b.at && a.locked === b.locked && a.lockedBy === b.lockedBy;
 
-function clampDecorX(x, venueId) {
-  const halfW = venueId === 'staff_room' ? 480 : 820;
+function clampDecorX(x, ev) {
+  const { halfW } = eventRoom(ev);
   return Math.max(-halfW, Math.min(halfW, Math.round(Number(x) || 0)));
 }
 
@@ -986,10 +1007,9 @@ export async function enterEventRoom(engine, ev) {
   activeEv = ev;
   rememberReturn(engine);
   const venue = EVENT_VENUES[ev.venue] || EVENT_VENUES.party_hall;
-  const b = venue.id === 'staff_room' ? EVENT_STAFF_BOUNDS : venue.id === 'party_hall' ? EVENT_HALL_BOUNDS : PARTY_SPACES[venue.id]?.bounds || { l: 0, t: 0 };
-  const arrive = venue.id === 'staff_room' ? EVENT_STAFF_ARRIVE
-    : venue.id === 'party_hall' ? EVENT_HALL_ARRIVE
-      : PARTY_SPACES[venue.id]?.exit || { x: 0, y: -120 };
+  const ours = venue.id === 'staff_room' || venue.id === 'party_hall' ? eventRoom(ev) : null;
+  const b = ours ? ours.bounds : PARTY_SPACES[venue.id]?.bounds || { l: 0, t: 0 };
+  const arrive = ours ? ours.arrive : PARTY_SPACES[venue.id]?.exit || { x: 0, y: -120 };
   let pending = null;
   if (isMp(engine) && !ev.solo) {
     if (rtSend(engine, 'event_enter', { id: ev.id, code: ev.code }) !== false) {
@@ -1142,9 +1162,9 @@ function clearRoomViews(engine, { keepPopovers = false } = {}) {
   if (!keepPopovers) closePopovers();
 }
 
-function piecePosition(pieceDef, row, venueId) {
-  const b = venueId === 'staff_room' ? EVENT_STAFF_BOUNDS : EVENT_HALL_BOUNDS;
-  const floorY = venueId === 'staff_room' ? INTERROGATION_FLOOR_Y : EVENT_HALL_FLOOR_Y;
+function piecePosition(pieceDef, row, ev) {
+  const venueId = ev.venue;
+  const { bounds: b, floorY } = eventRoom(ev);
   const sx = row.x - b.l;
   const floorSY = floorY - b.t;
   const ceilingTopSY = venueId === 'staff_room' ? floorSY - 540 : floorSY - 430;
@@ -1173,10 +1193,11 @@ function piecePosition(pieceDef, row, venueId) {
 
 function drawRoomShell(engine, PIXI, ev) {
   const venueId = ev.venue;
-  const b = venueId === 'staff_room' ? EVENT_STAFF_BOUNDS : EVENT_HALL_BOUNDS;
+  const room = eventRoom(ev);
+  const b = room.bounds;
   const W = b.r - b.l;
   const H = b.b - b.t;
-  const floorY = (venueId === 'staff_room' ? INTERROGATION_FLOOR_Y : EVENT_HALL_FLOOR_Y) - b.t;
+  const floorY = room.floorY - b.t;
 
   const bg = new PIXI.Graphics();
   bg.zIndex = 1;
@@ -1191,7 +1212,7 @@ function drawRoomShell(engine, PIXI, ev) {
     bg.rect(44, wallTop - 48, W - 88, 52).fill({ color: ceilMeta.color, alpha: 1 });
     bg.rect(44, wallTop, W - 88, floorY - wallTop).fill({ color: wallMeta.color, alpha: 1 });
     for (let x = 44; x < W - 44; x += 150) {
-      bg.rect(x, wallTop, 74, floorY - wallTop).fill({ color: wallMeta.accent, alpha: 0.42 });
+      bg.rect(x, wallTop, Math.min(74, W - 44 - x), floorY - wallTop).fill({ color: wallMeta.accent, alpha: 0.42 });
     }
     bg.rect(44, floorY - 22, W - 88, 22).fill({ color: 0x2a201b, alpha: 0.65 });
     bg.rect(44, floorY, W - 88, 74).fill({ color: floorMeta.color, alpha: 1 });
@@ -1205,6 +1226,48 @@ function drawRoomShell(engine, PIXI, ev) {
     bg.ellipse(W / 2, floorY - 220, 340, 220).fill({ color: 0xffd280, alpha: 0.08 });
   }
   roomLayer.addChild(bg);
+  if (venueId === 'party_hall' && ev.decor?.swatches?.floor === 'meadow_grass') drawHallGrass(engine, PIXI, W, floorY);
+}
+
+/** Tiny Speck's own tufts (CC0). */
+const HALL_GRASS = ['grass_firy2', 'grass_firy5', 'grass_firy7'];
+
+/**
+ * I1335: the garden floor's grass, along the wall and over the lawn. A drawing only: nothing to click or stand on. The
+ * same every time (its own seed), and half as thick on phones and old computers.
+ */
+function drawHallGrass(engine, PIXI, W, floorY) {
+  const thin = engine?.canvas?.dataset?.liteMemory === '1' ? 2 : 1;
+  let seed = 7;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const lawn = new PIXI.Graphics();
+  lawn.zIndex = 2;
+  for (let x = 150; x < W - 150; x += 70 + r() * 60) {
+    lawn.ellipse(x, floorY + 22 + r() * 36, 40 + r() * 60, 5 + r() * 5).fill({ color: r() < 0.5 ? 0x7fa04a : 0x4a6a2c, alpha: 0.5 });
+  }
+  roomLayer.addChild(lawn);
+  const grass = new PIXI.Container();
+  grass.zIndex = 3;
+  grass.eventMode = 'none';
+  const put = (x, y, h) => {
+    const tex = textureFromUrl(`assets/decos/groddle/${HALL_GRASS[Math.floor(r() * HALL_GRASS.length)]}.webp`);
+    const sp = new PIXI.Sprite(tex);
+    const flip = r() < 0.5 ? -1 : 1;
+    const size = () => {
+      if (sp.destroyed || !sp.scale) return;
+      const k = h / (tex.height || 80);
+      sp.scale.set(k * flip, k);
+    };
+    sp.anchor.set(0.5, 0.94);
+    sp.x = x;
+    sp.y = y;
+    size();
+    if ((tex.width || 0) <= 2) onLoaded(tex, size, { owner: sp });
+    grass.addChild(sp);
+  };
+  for (let x = 72; x < W - 72; x += (15 + r() * 13) * thin) put(x, floorY + 7, 17 + r() * 17);
+  for (let x = 72; x < W - 72; x += (34 + r() * 40) * thin) put(x, floorY + 28 + r() * 36, 13 + r() * 13);
+  roomLayer.addChild(grass);
 }
 
 function makeRoomHitbox(engine, PIXI, { classId, label, subtitle, x, y, w, h, state = null }) {
@@ -1264,8 +1327,8 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
     drawRoomShell(engine, PIXI, ev);
   }
 
-  const b = venueId === 'staff_room' ? EVENT_STAFF_BOUNDS : EVENT_HALL_BOUNDS;
-  const floorY = (venueId === 'staff_room' ? INTERROGATION_FLOOR_Y : EVENT_HALL_FLOOR_Y) - b.t;
+  const { bounds: b, floorY: roomFloorY } = eventRoom(ev);
+  const floorY = roomFloorY - b.t;
   const prepMode = ev.phase === 'prep' && isHost(engine, ev);
   const showHandles = prepMode && prepEditing;
 
@@ -1277,7 +1340,7 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
     if (!def) return;
     if (def.isGame === 'radio' && !showHandles) return;
 
-    const pos = piecePosition(def, row, venueId);
+    const pos = piecePosition(def, row, ev);
     const holder = new PIXI.Container();
     holder.x = pos.x;
     holder.y = pos.y;
@@ -1577,7 +1640,7 @@ function openSwapCard(engine, idx) {
             const cur = activeEv?.decor?.pieces?.[idx];
             if (!cur) return;
             pushUndo();
-            cur.x = clampDecorX(cur.x - 40, activeEv.venue);
+            cur.x = clampDecorX(cur.x - 40, activeEv);
             commitDecor(engine, { keepPopovers: true });
           },
         }),
@@ -1591,7 +1654,7 @@ function openSwapCard(engine, idx) {
             const cur = activeEv?.decor?.pieces?.[idx];
             if (!cur) return;
             pushUndo();
-            cur.x = clampDecorX(cur.x + 40, activeEv.venue);
+            cur.x = clampDecorX(cur.x + 40, activeEv);
             commitDecor(engine, { keepPopovers: true });
           },
         }),
@@ -2388,7 +2451,12 @@ function startQaDemo(engine) {
   const demo = String(engine?.param?.('eventdemo') || '').toLowerCase();
   if (!demo) return;
   qaStarted = true;
-  const plan = validateEventPlan({ kind: 'dance', style: 'disco', title: "Flask's disco night", message: 'Spinning Disco Ball live!', minGuests: 3, lengthMinutes: 30 }).plan;
+  // &eventstyle=garden picks the room, &eventsize=wide the hall's size.
+  const style = String(engine?.param?.('eventstyle') || 'disco');
+  const wide = engine?.param?.('eventsize') === 'wide';
+  const words = style === 'garden' ? { kind: 'together', title: 'A garden party', message: 'Bring a friend!' }
+    : { kind: 'dance', title: "Flask's disco night", message: 'Spinning Disco Ball live!' };
+  const plan = validateEventPlan({ ...words, style, wide, minGuests: 3, lengthMinutes: 30 }).plan;
   if (demo === 'plan') {
     openHostEventPlan(engine, { solo: true });
   } else if (demo === 'style') {
@@ -2507,6 +2575,13 @@ export const hostEventFeature = {
   onStreetClear(engine) {
     clearRoomViews(engine);
     hideTray();
+  },
+
+  /** I1335: the Party Hall's street in this event's size (the file has the usual one; set both ways, a file is kept once read). */
+  prepareStreet(street) {
+    if (street?.tsid !== EVENT_HALL_TSID) return;
+    const { bounds, platforms, layers, barriers } = eventHallStreet({ wide: isWideHall(activeEv) });
+    Object.assign(street, { bounds, platforms, layers, barriers });
   },
 
   ecologyOverride(street) {
@@ -2720,8 +2795,8 @@ export const hostEventFeature = {
     if (tsid !== venue.streetTsid || (activeEv.phase === 'prep' && prepEditing)) return null;
     const radioPiece = (activeEv.decor?.pieces || []).find((p) => p.piece === 'house_radio');
     if (!radioPiece) return null;
-    const b = activeEv.venue === 'staff_room' ? EVENT_STAFF_BOUNDS : EVENT_HALL_BOUNDS;
-    const floorY = (activeEv.venue === 'staff_room' ? INTERROGATION_FLOOR_Y : EVENT_HALL_FLOOR_Y) - b.t;
+    const { bounds: b, floorY: roomFloorY } = eventRoom(activeEv);
+    const floorY = roomFloorY - b.t;
     const r = activeEv.radio || normalizeRadio();
     const keeper = isHost(engine, activeEv) || isCohost(engine, activeEv);
     return {

@@ -2267,6 +2267,7 @@
     "ours: /** Ours (own-a-model-home): a model home of yours, left": "own-a-model-home"
   },
   "public/js/host-event.js": {
+    "ours: The room an event with walls of ours is in: { bounds, floorY, arrive, halfW } (halfW:": "wide-party-hall",
     "stand-in: practice run: uses solo currants and invites stand-in guests (Amp, Bumbishfish, Lily Linguistic, Juju": "host-event"
   },
   "public/js/house-flames.js": {

@@ -26,6 +26,21 @@ export const EVENT_STAFF_ARRIVE = Object.freeze({ x: -340, y: INTERROGATION_FLOO
 export const EVENT_HALL_BOUNDS = Object.freeze({ l: -900, t: -900, r: 900, b: 0 });
 export const EVENT_HALL_FLOOR_Y = -110;
 export const EVENT_HALL_ARRIVE = Object.freeze({ x: -660, y: EVENT_HALL_FLOOR_Y });
+// I1335 (Austin 2026-12-30): the wide Party Hall, half as long again. The same street, price and 30 guests; the event's
+// decor says so (decor.size 'wide'), fixed when it is planned, so an older page simply draws the usual hall.
+export const EVENT_HALL_WIDE_BOUNDS = Object.freeze({ l: -1350, t: -900, r: 1350, b: 0 });
+export const EVENT_HALL_WIDE_ARRIVE = Object.freeze({ x: -1110, y: EVENT_HALL_FLOOR_Y });
+
+/** Whether an event's room is the wide Party Hall. */
+export const isWideHall = (ev) => ev?.venue === 'party_hall' && ev.decor?.size === 'wide';
+
+/** The room an event with walls of ours is in: { bounds, floorY, arrive, halfW } (halfW: how far from the middle a piece may stand). */
+export function eventRoom(ev) {
+  if (ev?.venue === 'staff_room') return { bounds: EVENT_STAFF_BOUNDS, floorY: INTERROGATION_FLOOR_Y, arrive: EVENT_STAFF_ARRIVE, halfW: 480 };
+  return isWideHall(ev)
+    ? { bounds: EVENT_HALL_WIDE_BOUNDS, floorY: EVENT_HALL_FLOOR_Y, arrive: EVENT_HALL_WIDE_ARRIVE, halfW: 1270 }
+    : { bounds: EVENT_HALL_BOUNDS, floorY: EVENT_HALL_FLOOR_Y, arrive: EVENT_HALL_ARRIVE, halfW: 820 };
+}
 
 export const EVENT_LENGTH_OPTIONS = Object.freeze([10, 30, 60, 120]);
 export const EVENT_FILL_OPTIONS = Object.freeze([5, 10, 15, 30]);
@@ -509,6 +524,9 @@ export const HOST_EVENT_TEXT = Object.freeze({
   labTag: 'Lab Beta',
   planTitle: 'Host an event',
   planLead: 'Plan it, get the room ready, then send the invite. The event starts when enough guests come.',
+  sizeUsual: 'Usual size',
+  sizeWide: 'Wide',
+  sizeNote: 'The wide hall is half as long again. The same price, and still up to 30 guests.',
   unfilledNote: 'Not enough guests in time? Your currants come back automatically, and the room and decor wait for another try.',
   prepBanner: 'Getting the room ready',
   prepSub: (minsLeft) => `Only you can see this room · held for ${Math.max(1, Math.round(minsLeft))} more minute${Math.round(minsLeft) === 1 ? '' : 's'}`,
@@ -730,12 +748,25 @@ export function defaultEventTitle(kindId, hostName, honoreeName = '') {
   return cleanEventText(`${poss} ${kind.noun}`, EVENT_TITLE_MAX);
 }
 
-/** Normalize and clamp a decor list ({ slot, piece, x }[]) plus optional Party Hall swatches. */
+/** A style's starting pieces over the wide hall: each half as far out again, with what stands on or at a table kept by it. */
+export function spreadStarterDecor(list) {
+  const tables = list.filter((r) => r.slot === 'table');
+  return list.map((row) => {
+    const near = ['tabletop', 'seat'].includes(row.slot)
+      ? tables.filter((t) => Math.abs(t.x - row.x) <= 260).sort((a, b) => Math.abs(a.x - row.x) - Math.abs(b.x - row.x))[0]
+      : null;
+    return { ...row, x: Math.round(near ? row.x + near.x * 0.5 : row.x * 1.5) };
+  });
+}
+
+/** Normalize and clamp a decor list ({ slot, piece, x }[]) plus optional Party Hall swatches and its size. */
 export function normalizeEventDecor(raw, styleId = 'birthday') {
   const style = EVENT_STYLE_MAP[styleId] || EVENT_STYLE_MAP.birthday;
   const venue = EVENT_VENUES[style.venue] || EVENT_VENUES.party_hall;
-  const list = Array.isArray(raw?.pieces) ? raw.pieces : Array.isArray(raw) ? raw : style.starterDecor;
-  const halfW = venue.id === 'staff_room' ? 480 : 820;
+  const size = venue.id === 'party_hall' && raw?.size === 'wide' ? 'wide' : '';
+  const starter = size ? spreadStarterDecor(style.starterDecor) : style.starterDecor;
+  const list = Array.isArray(raw?.pieces) ? raw.pieces : Array.isArray(raw) ? raw : starter;
+  const { halfW } = eventRoom({ venue: venue.id, decor: { size } });
   const perSlot = {};
   const pieces = [];
   for (const row of list) {
@@ -760,7 +791,7 @@ export function normalizeEventDecor(raw, styleId = 'birthday') {
     const pick = (k) => EVENT_HALL_SWATCHES[k].some((s) => s.id === src?.[k]) ? src[k] : def[k];
     swatches = { wall: pick('wall'), floor: pick('floor'), ceiling: pick('ceiling') };
   }
-  return { pieces, swatches };
+  return size ? { pieces, swatches, size } : { pieces, swatches };
 }
 
 /** Validate a Host an Event plan before payment/creation. */
@@ -781,7 +812,8 @@ export function validateEventPlan(plan = {}, { free = false } = {}) {
   const minGuests = Math.max(EVENT_MIN_GUESTS_MIN, Math.min(maxNeeded, Math.round(Number(plan.minGuests) || 3)));
   const invite = plan.invite === 'link' ? 'link' : 'everyone';
   const cost = eventCost(styleId, lengthMinutes, { free });
-  const decor = normalizeEventDecor(plan.decor, styleId);
+  // I1335: `wide` is the plan's choice of hall; decor kept from an earlier try carries its own.
+  const decor = normalizeEventDecor(plan.wide ? { ...(plan.decor || {}), size: 'wide' } : plan.decor, styleId);
   return {
     ok: true,
     plan: {
@@ -919,8 +951,9 @@ export const eventStaffIndexEntry = (street) => ({
   reconstructed: true,
 });
 
-export function eventHallStreet() {
-  const b = EVENT_HALL_BOUNDS;
+/** The Party Hall's street; `wide`: the wide hall's, which the feature lays over the file as you go in (prepareStreet). */
+export function eventHallStreet({ wide = false } = {}) {
+  const b = wide ? EVENT_HALL_WIDE_BOUNDS : EVENT_HALL_BOUNDS;
   const W = b.r - b.l;
   const H = b.b - b.t;
   const y = EVENT_HALL_FLOOR_Y;
@@ -940,7 +973,7 @@ export function eventHallStreet() {
         {
           id: 'ev_hall_door',
           sprite: 'door_int_home',
-          x: -740,
+          x: b.l + 160,
           y: y - 3,
           w: 112,
           h: 222,
