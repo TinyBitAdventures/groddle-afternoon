@@ -241,7 +241,7 @@ const STYLE = `
 .hev-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hev-radio-card {
   display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px;
-  border: 1.5px solid color-mix(in srgb, var(--c-violet-44) 20%, transparent); background: var(--surface-bright); text-align: left; cursor: pointer;
+  border: 1.5px solid color-mix(in srgb, var(--c-violet-44) 20%, transparent); background: var(--surface-bright); text-align: left; font: inherit; cursor: pointer;
 }
 .hev-radio-card.is-on { border-color: var(--c-violet-50c); background: var(--surface-lilac); }
 .hev-radio-card strong { font-size: var(--fs-md); color: var(--c-mauve-27); }
@@ -620,7 +620,7 @@ export function openHostEventPlan(engine, opts = {}) {
         onclick: () => { state.invite = 'link'; rerender(); },
       }, [
         el('strong', { text: 'Only people with the link' }),
-        el('small', { text: 'Share it in IMs, groups, or with fellow testers' }),
+        el('small', { text: 'Anybody you share the link with can come, tester or not' }),
       ]),
     ]);
 
@@ -1808,7 +1808,7 @@ function openHostLinkCard(engine, ev, globalQueuedUntil = 0) {
     ? `Global is busy; your Global invite card will post at ${new Date(globalQueuedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`
     : ev.invite === 'everyone'
       ? "Sent to Global Chat and listed in What's On."
-      : 'Link-only event: share this link in IMs, groups, or with fellow testers.';
+      : 'Link-only event: anybody you share this link with can come.';
 
   openModal(engine, {
     title: 'Invites sent!',
