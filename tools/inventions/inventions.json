@@ -429,6 +429,25 @@
       "rows": []
     },
     {
+      "id": "cabinet-tidy",
+      "title": "Stack up and Sort on your own cabinets and refrigerators",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/home-storage.js",
+          "symbol": "cabinetStackUp"
+        },
+        {
+          "file": "public/js/home-storage.js",
+          "symbol": "cabinetSort"
+        }
+      ],
+      "why": "Glitch stacked up and sorted bags, each behind an upgrade card, and never a cabinet; it had no refrigerator furniture. Players asked for the same on their cabinets. Stack up joins part stacks and closes the gaps, Sort also puts things of a kind together in the bags' own order, and Undo puts the last one back. Free, for the home's owner only, and only plain stacks are joined.",
+      "ruling": "Austin 2026-12-29: build it",
+      "rows": []
+    },
+    {
       "id": "reports-older-pages",
       "title": "Older reports: the game's Reports list in pages, the next one at the end of the list",
       "kind": "UI",

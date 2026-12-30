@@ -54,8 +54,8 @@
 import { cleanRoomNo, placeName, readPlaceName } from './home-rooms.js?v=6bb87bd6';
 import { HOME_KINDS, HOME_KIND_ROOM_BOXES, ROOM_KINDS, isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { priceText } from './price.js?v=35cd2331';
-import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=615eefb8';
-import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=6520b224';
+import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=feb6da36';
+import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=756fec96';
 import { canBeTraded } from './tradeable.js?v=2e257171';
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
@@ -109,6 +109,17 @@ export const STORAGE_TEXT = Object.freeze({
   collectFirst: 'The currants must be collected from this SDB first.', // :881
   done: 'Done', // CabinetDialog.as:104
   moveHere: 'Move Here', // CabinetDialog.as:442
+  // Ours (Austin 2026-12-29): the two tidying buttons of your own cabinets and refrigerators.
+  stackUp: 'Stack up',
+  stackUpTip: 'Fill up part stacks and close the gaps',
+  sort: 'Sort',
+  sortTip: 'Stack up, then put things of a kind together',
+  undo: 'Undo',
+  undoTip: 'Put everything back where it was',
+  stackedUp: 'Stacked up.',
+  sorted: 'Sorted.',
+  undone: 'Back as it was.',
+  tidyAlready: 'Already tidy.',
   cantGoIn: "That can't go in there.", // ours: the source's drop just fails
   foodOnly: 'Only food and drinks can go in a refrigerator.', // ours (#1329 / I489)
   full: "I'm full!", // bag_furniture_sdb.js:738
@@ -542,6 +553,48 @@ export function cabinetMove(slots, from, to, max = Infinity) {
   slots[to] = a;
   slots[from] = b || null;
   return true;
+}
+
+/**
+ * Stack up (Austin 2026-12-29, players' ask; a bag's Stack Up, ours for a cabinet): part stacks of a class fill
+ * the earlier ones, then the gaps close, everything else in the order it stood. Each unit keeps its wear and
+ * words (cabinetMove). Mutates `slots`; returns whether anything moved.
+ */
+export function cabinetStackUp(slots, max = () => Infinity) {
+  const before = JSON.stringify(slots);
+  for (let to = 0; to < slots.length; to += 1) {
+    const s = slots[to];
+    if (!s || slotHoldsBag(s)) continue;
+    const cap = max(s.classTsid);
+    for (let from = to + 1; from < slots.length && slotRoom(slots[to], s.classTsid, cap) > 0; from += 1) {
+      const f = slots[from];
+      if (f?.classTsid === s.classTsid && !slotHoldsBag(f)) cabinetMove(slots, from, to, cap);
+    }
+  }
+  const held = slots.filter(Boolean);
+  slots.splice(0, slots.length, ...held, ...Array(slots.length - held.length).fill(null));
+  return JSON.stringify(slots) !== before;
+}
+
+/**
+ * Sort: stacked up, then by `rank(slot)` (a list of numbers and words, the first that differs decides). Things that
+ * tie keep the order they stood in. Mutates `slots`; returns whether anything moved.
+ */
+export function cabinetSort(slots, { max = () => Infinity, rank = (s) => [s.classTsid] } = {}) {
+  const before = JSON.stringify(slots);
+  cabinetStackUp(slots, max);
+  const rows = slots.filter(Boolean).map((s, at) => ({ s, at, key: rank(s) }));
+  const cmp = (a, b) => {
+    for (let i = 0; i < Math.max(a.key.length, b.key.length); i += 1) {
+      const x = a.key[i];
+      const y = b.key[i];
+      const d = typeof x === 'number' && typeof y === 'number' ? x - y : String(x ?? '').localeCompare(String(y ?? ''), 'en', { numeric: true });
+      if (d) return d;
+    }
+    return b.s.count - a.s.count || a.at - b.at;
+  };
+  rows.sort(cmp).forEach((r, i) => { slots[i] = r.s; });
+  return JSON.stringify(slots) !== before;
 }
 
 // —— The Storage Display Box ——

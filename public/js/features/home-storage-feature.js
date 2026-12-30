@@ -51,20 +51,20 @@ import { announceCharacterChanged, characterHeaders, characterOf, isCharacterCha
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptWhy } from '../kept-items.js?v=2c76e80b';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=0ae65f1b';
-import { copyNote } from '../copy-picks.js?v=c2396389';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=cec41182';
-import { pieceLabel } from '../furniture-upgrades.js?v=eea316ac';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=fec9bc99';
+import { copyNote } from '../copy-picks.js?v=54c7e80a';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=eb3cf84d';
+import { pieceLabel } from '../furniture-upgrades.js?v=49485b12';
 import { animateStyleImg } from '../furniture-anim-img.js?v=119062cd';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
-import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=72edcf38';
+import { BAG_SORTS, ownBagLabel, sortTakes, stackMaxOf, isBagClass } from '../pack-slots.js?v=72edcf38';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=2ea13a50';
-import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, keepsOnlyLook, pickToolCopies, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=7a614886';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=2ba2a9c6';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d77a51e6';
+import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, keepsOnlyLook, pickToolCopies, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=efaa113d';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=735e5469';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=e1d74a64';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=b346b0a2';
-import { homesFeature } from './homes-feature.js?v=123778ef';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=a1ef50a5';
+import { homesFeature } from './homes-feature.js?v=c04cfcb0';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   SDB_PRICE_MAX,
@@ -78,6 +78,8 @@ import {
   cabinetPut,
   cabinetRefusal,
   cabinetRoom,
+  cabinetSort,
+  cabinetStackUp,
   cabinetTake,
   cabinetVerbs,
   addDisplayCopies,
@@ -103,7 +105,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=2c12bcef';
+} from '../home-storage.js?v=3f4bd25e';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -115,7 +117,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=6520b224';
+} from '../old-house-storage.js?v=756fec96';
 import { ESTATE_CLOSET_TEXT, isEstateCloset } from '../estate-closet.js?v=40b5418f';
 import {
   closeStorageWindow,
@@ -127,17 +129,17 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=4c65e6c8';
+} from '../ui/storage-windows.js?v=6492391f';
 import { sdbHoverLabel } from '../enter-chooser.js?v=d491c4b6';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
-import { GIFT_WRAPPED } from '../gifts.js?v=7d63abfd';
-import { copyIcon } from '../books.js?v=149b8268';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=5a905cb1';
-import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=00000000';
+import { GIFT_WRAPPED } from '../gifts.js?v=aee49910';
+import { copyIcon } from '../books.js?v=36d137e2';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=c4f89bef';
+import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=a058cc63';
 import { openReportView } from '../note-view.js?v=8406cba4';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 
@@ -737,6 +739,8 @@ function openCabinet(engine, uid, { owner = 0, lit = -1 } = {}) {
     put: ({ cls, count, copy, slot, bag, stack }) => cabinetPutFromPack(engine, cls, count, { slot, copy, bag, stack }),
     take: (slot, n) => cabinetTakeToPack(engine, slot, n),
     move: (from, to) => cabinetMoveSlot(engine, from, to),
+    // Your own only: a key-holder's view of the owner's moves one stack at a time through the site.
+    tidy: owner ? null : { run: (how) => cabinetTidy(engine, how), canUndo: (now) => Boolean(win?.undo && win.undo.after === JSON.stringify(now)), text: T },
     // #870 (ours): a bag in your own cabinet can be looked into; a key-holder's view of the owner's is not offered.
     canLook: (s) => canLookInCabinetSlot(s, owner, isBagClass),
     lookLabel: BAG_LOOK_TEXT.button,
@@ -1109,6 +1113,42 @@ function cabinetMoveSlot(engine, from, to) {
     changed(engine);
   }
   return ok;
+}
+
+/** Where Sort puts a stack: the bags' own fifteen kinds in their order (js/pack-slots.js), the rest, then bags; by name in each. */
+const kindRanks = new Map();
+function cabinetRank(slot) {
+  const cls = slot.classTsid;
+  if (!kindRanks.has(cls)) {
+    const at = BAG_SORTS.findIndex((k) => sortTakes(k.id, cls, { catalog: ITEM_CATALOG }));
+    kindRanks.set(cls, isBagClass(cls) ? BAG_SORTS.length + 1 : at < 0 ? BAG_SORTS.length : at);
+  }
+  return [kindRanks.get(cls), itemView(cls, slot).label];
+}
+
+/** Stack up, Sort or Undo on your own open cabinet: the same slots in another order, so nothing goes in or out. */
+function cabinetTidy(engine, how) {
+  if (!win || win.kind !== 'cabinet' || win.owner) return false;
+  const row = ownRow(win.uid);
+  if (!row?.contents) return false;
+  const before = JSON.stringify(row.contents);
+  if (how === 'undo') {
+    // Only while the cabinet is still just as the last tidy left it: anything moved since, and there is nothing to undo.
+    if (!win.undo || win.undo.after !== before) return false;
+    row.contents = JSON.parse(win.undo.before);
+    win.undo = null;
+  } else {
+    const did = how === 'sort' ? cabinetSort(row.contents, { max: stackmax, rank: cabinetRank }) : cabinetStackUp(row.contents, stackmax);
+    if (!did) {
+      win.handle.note(T.tidyAlready);
+      return false;
+    }
+    win.undo = { before, after: JSON.stringify(row.contents) };
+  }
+  win.slots = row.contents;
+  changed(engine);
+  win.handle.note(how === 'undo' ? T.undone : how === 'sort' ? T.sorted : T.stackedUp);
+  return true;
 }
 
 /** A key-holder's move on someone else's cabinet: through the realtime server and the site. */

@@ -28,7 +28,7 @@
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneButton, keepCountCaret, openCountField } from './count-chooser.js?v=2c09f704';
 import { bindContextTrigger } from './context-menu.js?v=e619c73c';
 import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=ccad6d32';
-import { slipField, slipStrip } from '../box-slip.js?v=00000000';
+import { slipField, slipStrip } from '../box-slip.js?v=a058cc63';
 
 const CSS = `
 .hst-win { position: fixed; z-index: calc(var(--z-panel) - 1); left: 50%; top: calc(max(64px, 9vh) + var(--safe-t, 0px)); transform: translateX(-50%);
@@ -99,6 +99,8 @@ const CSS = `
 .hst-tip[hidden] { display: none; }
 .hst-foot { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-7) var(--sp-6);
   border-top: 1px solid color-mix(in srgb, var(--c-umber-41) 12%, transparent); }
+.hst-tidy { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.hst-tidy .hst-btn[hidden] { display: none; }
 .hst-foot .hst-note { flex: 1 1 12rem; margin: 0; min-height: 1.2em; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 700; }
 .hst-foot .hst-note.is-bad { color: var(--text-danger); }
 .hst-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-7); background: var(--surface-parchment); }
@@ -346,6 +348,7 @@ function keepClearOf(h, selector) {
  *   item(cls, slot) -> { label, plural, icon, wear(points) } (slot: the stack it is for, when there is one: a script goes by its street)
  *   canLook(slot) -> bool, look(index)       #870: a bag's Take out row also has Look inside (lookLabel)
  * lit: a slot to light and scroll to as it opens (I345, the Finder), until the slots change.
+ * tidy: { run('stack' | 'sort' | 'undo'), canUndo(slots), text }: the tidying buttons (your own cabinet only).
  * readOnly: only to read (I345, Look inside from afar): no drags, no Take out, `note` under it.
  * fitBody: the window as wide as its picture and shelves (.hst-fit); clearOf: a corner card's selector it steps clear of.
  */
@@ -372,6 +375,28 @@ export function openCabinetWindow(opts) {
   h.root.append(pick);
   const foot = el('div', { class: 'hst-foot' });
   const note = noteLine(foot);
+  // Stack up, Sort and (after either) Undo: your own cabinet's (features/home-storage-feature.js cabinetTidy).
+  let undo = null;
+  if (opts.tidy) {
+    const { run, text: t } = opts.tidy;
+    const row = el('div', { class: 'hst-tidy', role: 'group', 'aria-label': 'Tidy' });
+    const button = (how, label, title) => {
+      const b = el('button', { type: 'button', class: 'hst-btn', 'data-hst-tidy': how, title }, label);
+      b.addEventListener('click', () => {
+        picked = null;
+        run(how);
+        // Undo goes as it is used: focus stays in the row.
+        if (how === 'undo') row.querySelector('[data-hst-tidy="sort"]')?.focus({ preventScroll: true });
+      });
+      row.append(b);
+      return b;
+    };
+    button('stack', t.stackUp, t.stackUpTip);
+    button('sort', t.sort, t.sortTip);
+    undo = button('undo', t.undo, t.undoTip);
+    undo.hidden = true;
+    foot.prepend(row);
+  }
   const done = el('button', { type: 'button', class: 'hst-btn', 'data-hst-done': '' }, 'Done');
   done.addEventListener('click', () => h.close());
   foot.append(done);
@@ -624,6 +649,7 @@ export function openCabinetWindow(opts) {
     draw();
     note(text, bad);
     lit0 = -1;
+    if (undo) undo.hidden = !opts.tidy.canUndo(slots);
   };
   h.note = note;
   h.update(opts.slots, opts.note || '');
