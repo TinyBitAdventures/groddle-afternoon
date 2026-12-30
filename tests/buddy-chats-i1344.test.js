@@ -63,6 +63,7 @@ describe('private chats of buddies on the site', { skip: dbSkip }, () => {
       'ChatSearch.php': 'groupChats without the private ones',
       'Moderation.php': 'a line\'s author, by its id',
       'PlayerAudit.php': 'counts, without these (notThese)',
+      'ChatHelpers.php': 'lines of Global, Live Help and Trade alone (the routes\' key and rooms()), and the ones hidden there',
       'BuddyChats.php': 'keeps them',
     };
     const readers = readdirSync(join(SITE_DIR, 'src')).filter((f) => /ChatHistory::LINES|groddle_chat_lines/.test(readFileSync(join(SITE_DIR, 'src', f), 'utf8')) || f === 'ChatHistory.php' || f === 'BuddyChats.php');

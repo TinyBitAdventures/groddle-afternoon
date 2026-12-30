@@ -17,7 +17,7 @@ import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=80a7d6ca';
-import { EVENT_LINK_EVENT } from '../chat-links.js?v=0f348f89';
+import { EVENT_LINK_EVENT } from '../chat-links.js?v=a4ca6cb5';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,
@@ -2350,6 +2350,7 @@ function ensureMp(engine) {
   rt.on('msg:event_invite', (msg) => {
     if (!msg?.event || engine.inTutorial) return;
     engine.pushActivity?.(`${msg.event.hostName} invited everyone to ${asWritten(msg.event.title)}!`);
+    engine.alertSound?.();
   });
 
   rt.on('msg:event_doors', (msg) => {

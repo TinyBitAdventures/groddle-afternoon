@@ -30,7 +30,7 @@ import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deletableChannel, deleteConfirmRows, lineLidOf, mayDelete } from '../public/js/chat-delete.js?v=c13de035';
 import { createMinnAccount } from '../public/js/minn-account.js?v=a64983d0';
 import { bootDataFrom } from '../public/js/online-boot.js?v=b37d1a34';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ecedba4a';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=331c5832';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -328,10 +328,10 @@ describe('groups-feature: an administrator\'s game deletes, a player\'s has noth
     assert.deepEqual(said(g), ['how do I leave?']);
   });
 
-  it('the feature gives another player\'s lines the button only for a boot data admin of true', () => {
+  it('the feature gives another player\'s lines the button only for a boot data admin of true, or a chat helper (I922)', () => {
     const src = game('js/features/groups-feature.js');
-    assert.match(src, /const admin = boot\.admin === true;\n\s*const ownNow = \(chatId, line\) => mayDeleteOwn\([\s\S]*?\);\n\s*social\.moderation\.connect\(\{\n\s*can: \(chatId, line\) => ownNow\(chatId, line\) \|\| mayDelete\(\{ admin, chatId, line \}\),/);
-    assert.match(src, /await \(own \? account\.deleteOwnChannelLine\(key, lid\) : account\.deleteChannelLine\(key, lid\)\);/);
+    assert.match(src, /const admin = boot\.admin === true;\n\s*const ownNow = \(chatId, line\) => mayDeleteOwn\([\s\S]*?\);\n[\s\S]{0,400}?social\.moderation\.connect\(\{\n\s*can: \(chatId, line\) => ownNow\(chatId, line\) \|\| mayDelete\(\{ admin, chatId, line \}\) \|\| hides\(chatId, line\),/);
+    assert.match(src, /await \(hide \? account\.hideChannelLine\(key, lid\) : own \? account\.deleteOwnChannelLine\(key, lid\) : account\.deleteChannelLine\(key, lid\)\);/);
   });
 
   it('both interfaces dress the button with design tokens (style.css, css/classic.css)', () => {

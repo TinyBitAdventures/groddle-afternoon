@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FIND_TEXT, activityMatches, foldFind, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ecedba4a';
+import { FIND_TEXT, activityMatches, foldFind, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=331c5832';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { memoryStore, page } from './social-fake-dom.js';
 
@@ -131,6 +131,6 @@ describe('#223: search Activity', () => {
     assert.ok(block.length > 100 && classic.indexOf('/* === end activity-find === */') < classic.indexOf('/* == TICKETS =='));
     for (const line of block.split('\n').filter((l) => l.includes('{'))) assert.ok(line.startsWith(':root[data-ui="classic"]'), line);
     const src = read('public/js/ui/social-drawer.js');
-    assert.match(src, /head\.append\(title, findBtn, collapseBtn\);/);
+    assert.match(src, /head\.append\(title, (?:\w+Btn, )*findBtn, collapseBtn\);/);
   });
 });

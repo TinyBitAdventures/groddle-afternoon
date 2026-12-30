@@ -503,6 +503,7 @@ import {
 } from './js/achievements.js?v=0821474e';
 import { starvingFeedCounts } from './js/bacon-saver.js?v=523362c7';
 import { noticeTime } from './js/notice-time.js?v=1bc80271';
+import { ALERT_KEY, ALERT_VOLUME, createAlertQueue } from './js/alert-sound.js';
 import { BADGE_SORTS, badgeProgress, badgeSortId, badgeToGo, loadBadgeSort, saveBadgeSort, sortBadgeRows } from './js/badge-sort.js?v=fbf1f713';
 import {
   applyStreetVisit,
@@ -5295,6 +5296,8 @@ const notifyView = mountNotifyView(notify, {
   region: () => phoneLayout?.noticeRegion() || null,
 });
 noticeTime.onChange(() => notifyView?.update('notice'));
+/** A notice about the player sounds a soft tap, one at a time (js/alert-sound.js). */
+const alertSound = createAlertQueue({ play: () => playSound(ALERT_KEY, { volume: ALERT_VOLUME }) });
 /**
  * SOCIAL (phase 2, js/ui/social-drawer.js): the right-hand drawer is #local-chat-dock in the modern
  * skin: Activity (this notifier's log), Local, Party, the chat channels and Buddies; solo has Activity
@@ -5319,7 +5322,7 @@ const socialDrawer = MODERN_UI
     // I1340: called by name in a chat that was not showing.
     onCall: ({ name, where, text }) => {
       toast(`${name} called you in ${where}: ${chatBubbleText(text, 90)}`, 5200);
-      playSound('INCOMING_CHAT', { volume: 0.5 });
+      alertSound.ring();
     },
   })
   : null;
@@ -19522,6 +19525,7 @@ const engine = {
   playSynth: playSynthSfx,
   /** Play a sound-key catalog entry (file if recovered, else synth recipe). */
   playSound,
+  alertSound: () => alertSound.ring(),
   /** Repeat a key while something runs; returns { stop() }. */
   playSoundLoop,
   /** Warm sound keys so a timed cue starts on the beat; resolves to their buffers (null if missing). */

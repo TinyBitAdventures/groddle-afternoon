@@ -588,6 +588,14 @@ for (const [key, moment] of Object.entries(OURS_ANIMAL_KEYS)) {
   note(key, { category: 'animal', where: 'remake', context: moment, via: 'remake' });
   keys.get(key).moment = moment;
 }
+// Sounds made for the game (ours, CC0): the file and the script that makes it.
+const OURS_FILES = {
+  NOTICE_ALERT: { moment: 'A notice about you: your name called in a chat, an invitation (js/alert-sound.js)', file: 'assets/audio/sfx/NOTICE_ALERT.mp3', madeBy: 'tools/sound/notice-alert.py', why: 'The chat sound, simpler and lighter (Austin 2026-12-30).' },
+};
+for (const [key, row] of Object.entries(OURS_FILES)) {
+  note(key, { category: 'remake', where: 'remake', context: row.moment, via: 'remake' });
+  keys.get(key).moment = row.moment;
+}
 // The July 2012 percussion set the street's glow orbs play (js/symphonious-maximus.js ORB_DRUMS); keys from the file names.
 const ORB_DRUM_KEYS = {
   LOW_DRUM_1_2: 'low_drum_1.2',
@@ -683,6 +691,10 @@ for (const [key, row] of Object.entries(SOUNDS_ZIP)) {
     levelDb: row.levelDb, shippedMd5: row.shippedMd5, levelWhy: row.levelWhy });
   if (row.url) entry.url = row.url;
   if (!existsSync(join(PUBLIC, row.file))) throw new Error(`missing Sounds.zip file ${row.file} (run tools/sound/install-sounds-zip.mjs)`);
+}
+for (const [key, row] of Object.entries(OURS_FILES)) {
+  Object.assign(keys.get(key), { file: row.file, origin: 'ours', madeBy: row.madeBy, why: row.why });
+  if (!existsSync(join(PUBLIC, row.file))) throw new Error(`missing ${row.file} (run ${row.madeBy})`);
 }
 for (const [alias, doubt] of Object.entries(ZIP_MAP.aliasDoubts || {})) keys.get(alias).doubt = doubt;
 for (const [key, row] of Object.entries(DOWNLOADS)) {

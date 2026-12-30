@@ -2,21 +2,21 @@
  "generatedBy": "build-sound-keys.mjs",
  "soundsXml": "http://c2.glitch.bz/sounds/2012-12/sounds_1354665929.xml (not archived)",
  "counts": {
-  "keys": 666,
+  "keys": 667,
   "original": 630,
   "music": 209,
-  "remake": 33,
+  "remake": 34,
   "recoveredWayback": 38,
   "mirrored": 1,
   "downloadsBestFit": 27,
   "archiveorgSfx": 213,
   "soundsZip": 238,
   "overlayFla": 3,
-  "withFile": 520,
+  "withFile": 521,
   "aliases": 87,
-  "playable": 607,
+  "playable": 608,
   "dead": 3,
-  "live": 663
+  "live": 664
  },
  "keys": {
   "11_SECRET_LOCATIONS_BEACON_LOOP": {
@@ -7270,6 +7270,20 @@
    "source": "https://archive.org/download/glitch-mmo-sfx-tiny-speck/no-no%20powder.mp3",
    "archiveItem": "glitch-mmo-sfx-tiny-speck",
    "archiveFile": "no-no powder.mp3"
+  },
+  "NOTICE_ALERT": {
+   "category": "remake",
+   "moment": "A notice about you: your name called in a chat, an invitation (js/alert-sound.js)",
+   "uses": 1,
+   "via": [
+    "remake"
+   ],
+   "sources": [
+    "remake (A notice about you: your name called in a chat, an invitation (js/alert-sound.js))"
+   ],
+   "file": "assets/audio/sfx/NOTICE_ALERT.mp3",
+   "origin": "ours",
+   "why": "The chat sound, simpler and lighter (Austin 2026-12-30)."
   },
   "OPEN_HUB_MAP": {
    "category": "ui",
