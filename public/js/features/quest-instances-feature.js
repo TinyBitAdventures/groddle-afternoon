@@ -890,7 +890,11 @@ function makeContext(engine) {
     hasProgress: (name) => Number(activeQuest(engine, run?.questId)?.progress?.[name]) > 0,
     flag: (name) => (run ? setRunFlag(run, name) : false),
     hasFlag: (name) => runFlag(run, name),
-    solve: () => (run ? solveQuestInstance(run) : false),
+    solve: () => {
+      const ok = Boolean(run && solveQuestInstance(run));
+      if (ok) cancelStuckPrompt();
+      return ok;
+    },
     extend: (ms) => (run ? extendQuestInstance(run, ms) : 0),
     remaining: () => (run ? instanceRemainingMs(run) : 0),
     /** An "Are you stuck?" wait, or the QA &stuckpromptms= override (rooms with their own prompt). */

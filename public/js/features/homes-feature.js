@@ -112,15 +112,15 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround,
 import { hasFloorLineAt, nearestSurfaceY, restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=76abded5';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=efaa113d';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=48614cdc';
-import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=e14f52fd';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=b5674853';
+import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=026a9c4a';
 import { createCountChooser } from '../ui/count-chooser.js?v=2c09f704';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=72edcf38';
 import { registerDropTarget } from '../drop-targets.js?v=ccad6d32';
 import { showWorldDropTip } from './world-drop-feature.js?v=1692809e';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=735e5469';
-import { createCombobox } from '../combobox.js?v=80c338a7';
+import { createCombobox } from '../combobox.js?v=e373bb50';
 import {
   CULTIVATION_CLASSES,
   FURNITURE_CATALOG,
@@ -227,16 +227,16 @@ import {
   toggleSnapFrameOrientation,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=f1b358f0';
+} from '../home-decor.js?v=4a5c03ec';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=32b2753f';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, PACKED_AS, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=756fec96';
-import { storedGoods, takeStored } from '../home-decor.js?v=f1b358f0';
+import { storedGoods, takeStored } from '../home-decor.js?v=4a5c03ec';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../refrigerator.js?v=80989f10';
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, cutFloorLines, FALL_THROUGH, chainFallCheck, fallCheck, fallCut, fallDone, floorHoles, holeUnder, landingX } from '../home-floor-holes.js?v=8091c12f';
-import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, listUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=49485b12';
+import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, listUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=950d0af7';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=e619c73c';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=aa9a84c6';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=d2f75835';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -321,7 +321,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=b2f3d87c';
+} from '../home-cultivation.js?v=076aa5c9';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 // Ours (Austin 2026-12-12, simplified Nudgery plan): undo, redo and the readout for everyone; the grid,
 // guides, nudging and swapping with Nudgery II (js/home-arrange.js, js/nudgery.js, js/home-arrange-ui.js).
@@ -355,7 +355,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=da2c548a';
+} from '../home-arrange.js?v=c6c98029';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 // Make It Yours (ours: Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 3): its steps.
 import { MAKE_IT_YOURS_EVENTS, makeItYoursStep } from '../make-it-yours-quest.js?v=88ef7cd2';
@@ -381,11 +381,11 @@ import {
   tiltFurniture,
   togglePick,
   useLayout,
-} from '../home-steward.js?v=ddf563a5';
+} from '../home-steward.js?v=41a7ac2d';
 import { ESTATE_CLOSET_TEXT, isEstateCloset } from '../estate-closet.js?v=40b5418f';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=8d82e666';
 // #1538 (ours): Icons and Garden Gnomes arrange with Nudgery II and III as pieces do.
-import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=0a25351d';
+import { THINGS_TEXT, dropThingsBy, fitThingsDelta, lineUpThings, slideThings, spaceThingsEvenly, thingGuideBox, thingsInBox } from '../home-things-arrange.js?v=9678799a';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, frameOrientation, framedSnapId, nextFrameOrientation, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=6b274150';
@@ -399,20 +399,21 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=e2353322';
 import { fadeInNewNear } from '../poof-fade.js?v=bef56e25';
-import { projectApi } from './street-jobs-feature.js?v=8e4b1b3e';
-import { TOWER_BOOK_TEXT, moveTowerBook, setTowerBook, towerBookClampX } from '../tower-guestbook.js?v=726dea28';
+import { projectApi } from './street-jobs-feature.js?v=7fdf8b33';
+import { TOWER_BOOK_TEXT, moveTowerBook, setTowerBook, towerBookClampX } from '../tower-guestbook.js?v=f30fd7f4';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=435573f9';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, onInteriorRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=2e1df594';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=222ff616';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=14d8ee59';
 import { WALL_PAINT_TEXT, pieceUrl, roomPieces, surfaceAt, swatchPiece, wallPaintCenter, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=91b61c3d';
 import { createGreenhouseViews } from '../greenhouse-wall-view.js?v=ca6224e6';
-import { renderHomeLocation } from '../home-shot-render.js?v=db8c88ba';
+import { renderHomeLocation } from '../home-shot-render.js?v=bb11ea6d';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=b8a7352d';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
+import { ROOF_TOP_ART } from '../house-roof-top-art.js?v=b3646164';
 import { applyCarry, carryStacks, sameLine } from '../house-carry.js?v=df563c90';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=590f1453';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=bc2b0405';
-import { patchesFeature, plotStill } from './patches-feature.js?v=b2cf6595';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=c75c3b57';
+import { patchesFeature, plotStill } from './patches-feature.js?v=48dc7eb4';
 import { BAND_Z, depthZ } from '../item-bands.js?v=ef8603a4';
 import { ATTIC_BAND } from '../drops-mp.js?v=8bc07f57';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=e03dd954';
@@ -443,8 +444,8 @@ import { markHomeLight } from '../home-night.js?v=3d70d161';
 import { STREET_VISITS_SLOT } from '../exploration.js?v=ca6cca23';
 import { PIGGY_DEATH_DROPS } from '../animal-mood.js?v=c8cc8797';
 import { LIGHT_TEXT, bulbLevel, bulbSetting, canUnderLight, dimmedArtAlpha, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, lightStepRows, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=54591cab';
-import { crestGiant, crestLock } from '../giant-crests.js?v=7c9169ac';
-import { drawImbued, slantCrest } from '../giant-crest-view.js?v=844cf944';
+import { crestGiant, crestLock } from '../giant-crests.js?v=694a9e86';
+import { drawImbued, slantCrest } from '../giant-crest-view.js?v=e77c3799';
 import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, setSwitchPlate, shownPlateOf, switchFacesRight, switchIsOn, switchPlateOf, switchWorks, toggleWire, wiredLights } from '../home-light-switch.js?v=5d11f865';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
 import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardPlaceText, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=a66888d7';
@@ -480,7 +481,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=86ddad9c';
 import { nextBehind, pickFront, solidFrontFirst } from '../pick.js?v=61202858';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=9e4bf130';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=1f1b7239';
-import { payDrop } from './drops-feature.js?v=2f6f2598';
+import { payDrop } from './drops-feature.js?v=308722e0';
 import { rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, boxSiteUid, homeHeldCounts, isStorageClass, movesLoose, storagePickupLock } from '../home-storage.js?v=f43eb34f';
@@ -516,23 +517,23 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=6e7922b1';
+} from '../home-floors.js?v=9f32686b';
 import { FLOOR_MOVE_TEXT, pieceArrivalX, pieceFloorAsk, pieceFloorHold, pieceFloorName, pieceFloorWays, pieceHolds, sendPieceToFloor } from '../home-piece-floor.js';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=44e03be4';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
-import { DOOR_ACCESS_VERB, doorAccessVerb } from '../door-access.js?v=9236af89';
+import { DOOR_ACCESS_VERB, doorAccessVerb } from '../door-access.js?v=a99f82e5';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { farLayerTint, gradientColourAt, mixColour, starField } from '../sky-clock.js?v=1cff67cf';
 import { ROOF_VIEW, roofViewClimb, roofViewRise } from '../roof-horizon.js?v=28ff2770';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, labQuarterHouseAllowed, labQuarterHouseChoices, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=389e2c38';
-import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=9f06a0c7';
-import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=989ffe24';
+import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=96cbf8f0';
+import { TESTER_LAB_FRAME_STYLES, testerLabUnlockedTier } from '../tester-lab.js?v=80a7d6ca';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=93d1f6e5';
-import { YARD_WALL_DX } from '../yard-wander.js?v=9c3a24ea';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=90caf928';
+import { YARD_WALL_DX } from '../yard-wander.js?v=45b45e90';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=9da9ec61';
 import { MAGIC_STICKS, REMOTE_MACHINES } from '../animal-husbandry.js?v=ef359583';
 import { CRAFTYBOT } from '../craftybot.js?v=b6c0ba8b';
 import { pickRanks } from '../copy-picks.js?v=54c7e80a';
@@ -541,7 +542,7 @@ import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { HOME_ROOM_MAX, cleanRoomNo, homeRoomKey, homeRoomNo, homeRoomOfKey, placeKey, placeName, readPlaceName, setHomeRoomNo } from '../home-rooms.js?v=6bb87bd6';
-import { HOME_SALE_FEEDER } from '../home-sale.js?v=d888b0a6';
+import { HOME_SALE_FEEDER } from '../home-sale.js?v=c64933a4';
 import { HOME_KINDS, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { modelLayoutOf } from '../quarter.js?v=212c234b';
 import { modelHome } from '../model-home.js?v=ff4e6adb';
@@ -576,12 +577,12 @@ import {
 } from '../bog-apartment.js?v=452b3ae9';
 import { FIXTURE_EXITS, FIXTURE_TEXT, exitOf, fixtureBoxes, fixtureName } from '../apartment-fixtures.js?v=a7728a7d';
 import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPieceUrl, aptSwatchUrl, isAptTexture } from '../apartment-style.js?v=242b26f4';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseEdgePieces, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=ccd0b41a';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseEdgePieces, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=28f43ad4';
 import { TREEHOUSE_STORE, treehouseStoreBushDrop, treehouseStoreDrop, treehouseStoreLadder, treehouseStoreStep, treehouseStoreVerbs } from '../treehouse-store.js?v=f6203f08';
 import { registerTreehouseStore, treehouseStoreEarth, treehouseStoreLadderView, treehouseStoreSprites } from '../treehouse-store-view.js?v=624114f2';
-import { readVisitScene } from '../neighbours-mp.js?v=7c10c3fa';
+import { readVisitScene } from '../neighbours-mp.js?v=e89f4607';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=3c70b514';
+import { buybackDue, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=a99eef93';
 import { copyIcon } from '../books.js?v=36d137e2';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -2898,23 +2899,33 @@ function shiftShownRoom(engine, room, dx) {
  * of keepInsideWalls' last step.
  */
 const STACK_WALL_MARGIN = 36;
+
+/** #2084: whether a dropped stack floats where placed (Nudgery III floated or an inherently floating item). PURE. */
+export const isFloatingStack = (row) => Boolean(row && (row.float === true || floatsWhereDropped(row.classTsid)));
+
+/** #2092: horizontal clamp bounds [lo, hi] for a house stack on re-entry, aligned with drop bounds (attic w-76, roof w-24, floor w-88). PURE. */
+export function houseStackXBounds(row, x0, w) {
+  const floorHi = x0 + w - INTERIOR.endCapW - 12;
+  const atticHi = x0 + w - INTERIOR.endCapW;
+  const roofHi = x0 + w - ROOF_DROP_EDGE;
+  const ry = Number(row?.y);
+  const isRoof = Number.isFinite(ry) && ry < ATTIC_BAND.top;
+  const isDecorPlaced = isRoof || (Number.isFinite(ry) && ry < ATTIC_BAND.bottom) || isFloatingStack(row) || row?.decor === true || row?.on != null;
+  const lo = isRoof ? ROOF_DROP_EDGE : STACK_WALL_MARGIN;
+  const hi = isRoof ? roofHi : isDecorPlaced ? atticHi : floorHi;
+  return { lo, hi };
+}
+
 function keepStacksInHouse(engine) {
   const rows = ownGroundRows(engine, HOME_INTERIOR_TSID);
   if (!rows.length) return 0;
   const x0 = houseX0();
   const w = interiorWidth(houseDecor);
-  const floorHi = x0 + w - INTERIOR.endCapW - STACK_WALL_MARGIN;
-  const atticHi = x0 + w - INTERIOR.endCapW;
-  const roofHi = x0 + w - ROOF_DROP_EDGE;
   // #2092: attic, roof, floated and posed stacks are already clamped to their own drop bounds on placement
-  // (atticDropSpot -> w - endCapW, roofDropSpot -> w - ROOF_DROP_EDGE); do not shove them 36-88 px left on re-entry.
+  // (atticDropSpot -> w - endCapW, roofDropSpot -> w - ROOF_DROP_EDGE, stackSurfaceAt floor -> w - endCapW - 12).
   let moved = 0;
   for (const row of rows) {
-    const ry = Number(row?.y);
-    const isRoof = Number.isFinite(ry) && ry < ATTIC_BAND.top;
-    const isDecorPlaced = isRoof || (Number.isFinite(ry) && ry < ATTIC_BAND.bottom) || row?.float === true || row?.decor === true || row?.on != null;
-    const lo = isRoof ? ROOF_DROP_EDGE : STACK_WALL_MARGIN;
-    const hi = isRoof ? roofHi : isDecorPlaced ? atticHi : floorHi;
+    const { lo, hi } = houseStackXBounds(row, x0, w);
     moved += clampRowsX([row], lo, hi);
   }
   if (moved) engine.save?.();
@@ -8206,7 +8217,7 @@ function swatchTray(engine, kind) {
   const mixed = kind === 'wall' && decor.walls?.some((row) => row !== decor.wall);
   const now = mixed ? 'a mix of wallpapers' : textureConfig(kind, current)?.name || current;
   const how = kind === 'wall'
-    ? 'Pick a swatch, then click a wall: the middle of a segment papers just that segment, anywhere else papers the whole room.'
+    ? `Pick a swatch, then click a wall: ${wallHow()}.`
     : `Pick a swatch, then click the ${kind}.`;
   // Ticket 53: the categories are the original's filter buttons under the strip (SwatchBagUI), in
   // plain horizontal words; All keeps each category's name before its swatches, read across too.
@@ -9403,6 +9414,7 @@ function runFurnitureAction(engine, action, arg) {
         engine.pushActivity(`You picked up the ${pickedNames}. It went into your furniture storage.`);
       }
       makeItYours(engine, 'putAway');
+      if (affectsRoofHatch(rootPiece) || result.pieces?.some(affectsRoofHatch)) refreshHouseRoofHatch(engine);
     }
   } else if (action === 'deposit') {
     const n = engine.inv[arg] || 1;
@@ -9836,9 +9848,12 @@ function placeAtPointer(engine, at) {
     } else if (capMsg) {
       result = { ok: false, reason: 'case_cap', msg: capMsg };
     } else if (placing.moveId && arranged.swap) {
+      const was = placedItem(decor, placing.moveId);
+      const other = placedItem(decor, arranged.swap.id);
       result = swapCarriedFurniture(engine, arranged.swap);
       selected = { kind: 'furniture', id: placing.moveId };
       arrangeLast = `swap:${result.ok ? 'ok' : result.reason || 'no'}`;
+      if (result.ok && (affectsRoofHatch(was) || affectsRoofHatch(other))) refreshHouseRoofHatch(engine);
     } else if (placing.moveId) {
       const was = placedItem(decor, placing.moveId);
       const fromX = was?.x;
@@ -9875,6 +9890,7 @@ function placeAtPointer(engine, at) {
         }
       }
       selected = { kind: 'furniture', id: placing.moveId };
+      if (result.ok && (isDoor || affectsRoofHatch(was) || affectsRoofHatch(placedItem(decor, placing.moveId)))) refreshHouseRoofHatch(engine);
       if (result.ok && isDoor) setTimeout(() => engine.refreshHomeScene?.(), 0);
     } else {
       result = placeFurniture(decor, engine.inv, placing.classTsid, at, { from: placing.from || undefined, style: placing.style });
@@ -9891,6 +9907,7 @@ function placeAtPointer(engine, at) {
         const placedName = pieceLabel(result.item, furnitureDef(placing.classTsid).label);
         engine.pushActivity(`You placed ${/^[aeiou]/i.test(placedName) ? 'an' : 'a'} ${placedName}.`);
         if (result.from === 'pack') engine.refreshPack();
+        if (isDoor || affectsRoofHatch(result.item)) refreshHouseRoofHatch(engine);
       }
     }
     if (!result.ok && result.msg) engine.toast(result.msg);
@@ -11416,6 +11433,7 @@ function applyArrange(engine, entry, side) {
     bookMoved(engine);
   }
   renderFurniture(engine);
+  if (Object.keys(snap).some((id) => affectsRoofHatch(placedItem(decor, Number(id))))) refreshHouseRoofHatch(engine);
   resnapMiniMap(engine, 'undo');
   engine.save();
   return { ok: true };
@@ -11730,6 +11748,7 @@ function swapForQa(engine, kind, a, b) {
       for (const m of res.moves) carryRiders(engine, m.id, m.dx, m.dy);
       commitArrange(engine, start);
       renderFurniture(engine);
+      if (affectsRoofHatch(placedItem(decor, a)) || affectsRoofHatch(placedItem(decor, b))) refreshHouseRoofHatch(engine);
       engine.save();
     } else if (res.msg) engine.toast?.(res.msg, 2000);
     publish(engine);
@@ -11761,6 +11780,7 @@ function nudgeSelected(engine, dir, fast = false) {
       for (const m of res.moves) carryRiders(engine, m.id, m.dx, m.dy);
       commitArrange(engine, start, { key: `nudge:g:${group.join('.')}` });
       renderFurniture(engine);
+      if (group.some((id) => affectsRoofHatch(placedItem(decor, id)))) refreshHouseRoofHatch(engine);
       saveAfterNudge(engine);
     }
   } else if (mode === 'decorate' && selected?.kind === 'furniture') {
@@ -11780,6 +11800,7 @@ function nudgeSelected(engine, dir, fast = false) {
         carryRiders(engine, row.id, res.dx, res.dy);
         commitArrange(engine, start, { key: `nudge:f:${row.id}` });
         renderFurniture(engine);
+        if (affectsRoofHatch(row)) refreshHouseRoofHatch(engine);
         saveAfterNudge(engine);
       }
     }
@@ -11789,8 +11810,8 @@ function nudgeSelected(engine, dir, fast = false) {
     if (item) {
       const start = captureArrange(engine, 'cultivation');
       const was = item.rx;
-      // A model home's spots are fixed: a nudge goes to the next free one that way.
-      const next = isModelYard(st) ? freeModelSpots(st, item.id, item.protoClass).filter((sp) => (sp.x - was) * dir[0] > 0).sort((a, b) => Math.abs(a.x - was) - Math.abs(b.x - was))[0] || { x: was } : null;
+      // #2064: a model home's spots are fixed: a nudge goes to the next free one on the same storey.
+      const next = nextModelNudgeSpot(st, item, dir[0]);
       res = nudgeCultivation(st, item.id, next ? next.x : item.rx + dir[0] * dist, engine.learnedSkills, { machines: yardMachinesFor(engine, st), y: next?.y ?? null });
       if (res.ok && item.rx === was) res = { ok: false, reason: 'edge' };
       if (res.ok) {
@@ -11969,29 +11990,62 @@ function nudgeThings(engine, dir, dist) {
   return res;
 }
 
+/** #2064: next free model-home cultivation spot in `dirX` (-1/+1) on the same storey (within MODEL_SPOT_MAX_DY). PURE. */
+const MODEL_SPOT_MAX_DY = 260;
+export function nextModelNudgeSpot(st, item, dirX) {
+  if (!isModelYard(st) || !item || !dirX) return null;
+  const was = item.rx;
+  const curSpot = modelSpots(st).find((sp) => sp.x === was) || null;
+  return freeModelSpots(st, item.id, item.protoClass)
+    .filter((sp) => (sp.x - was) * dirX > 0 && (!curSpot || Math.abs(sp.y - curSpot.y) <= MODEL_SPOT_MAX_DY))
+    .sort((a, b) => Math.abs(a.x - was) - Math.abs(b.x - was))[0] || { x: was };
+}
+
 /**
  * #2084: walkable/room bounds for dragging or nudging a Nudgery III floated item in mid-air (2D).
- * Keeps the stack inside the room's screen bounds and out of the house attic band (drops.go houseAtticStack).
+ * Keeps the stack inside the room's screen bounds (including negative mapLeft / treehouse yards and rooftop sky)
+ * and out of the house attic band [ATTIC_BAND.top, ATTIC_BAND.bottom) (drops.go houseAtticStack).
  */
-function floatWorldBounds(engine) {
+export function floatWorldBounds(engine) {
   const b = engine?.street?.bounds;
   const w = Number(b?.r) - Number(b?.l);
   const h = Number(b?.b) - Number(b?.t);
   const span = roomSpan();
-  const left = Number.isFinite(w) && w > 120 ? 40 : span.left;
-  const right = Number.isFinite(w) && w > 120 ? Math.max(left, w - 40) : span.right;
-  const top = Number.isFinite(h) && h > 120 ? 60 : 60;
-  const bottom = Number.isFinite(h) && h > 120 ? Math.max(top, h - 24) : (INTERIOR.floorY + 60);
+  const mapLeft = Number(engine?.street?.mapLeft);
+  const treeLeft = inTreehouse() ? Number(treehouseYard()?.left) : NaN;
+  const minWorldLeft = Math.min(
+    Number.isFinite(mapLeft) && mapLeft < 0 ? mapLeft : 0,
+    Number.isFinite(treeLeft) && treeLeft < 0 ? treeLeft : 0,
+  );
+  const left = minWorldLeft < 0
+    ? minWorldLeft + 40
+    : (Number.isFinite(w) && w > 120 ? (Number(b?.l) || 0) + 40 : span.left);
+  const right = Number.isFinite(w) && w > 120 ? Math.max(left, (Number(b?.r) || w) - 40) : span.right;
+  const bTop = Number.isFinite(Number(b?.t)) ? Number(b.t) : 0;
+  const camReach = Number(scene?.background?.cameraTopReach) || 0;
+  const roofY = Number(scene?.background?.room?.roofY);
+  const skyTop = Math.min(
+    bTop,
+    camReach > 0 ? -camReach : 0,
+    Number.isFinite(roofY) ? roofY - 220 : 0,
+  );
+  const top = skyTop < 0 ? skyTop + 40 : 60;
+  const bottom = Number.isFinite(h) && h > 120 ? Math.max(top, (Number(b?.b) || h) - 24) : (INTERIOR.floorY + 60);
   return { left, right, top, bottom };
 }
 
-function clampFloatWorld(engine, worldX, worldY) {
+export function clampFloatWorld(engine, worldX, worldY, { houseOrLot = inHouseOrLot(), x0 = roomX0() } = {}) {
   const { left, right, top, bottom } = floatWorldBounds(engine);
   const x = Math.round(Math.max(left, Math.min(right, Number(worldX) || 0)));
-  let minY = top;
-  // On a house/lot floor, keep floated items below the attic band so drops.go never refuses houseAtticStack.
-  if (inHouseOrLot() && x - roomX0() >= 0) minY = Math.max(minY, ATTIC_BAND.bottom);
-  const y = Math.round(Math.max(minY, Math.min(bottom, Number(worldY) || 0)));
+  let y = Math.round(Math.max(top, Math.min(bottom, Number(worldY) || 0)));
+  // On a house/lot floor, exclude only the [ATTIC_BAND.top, ATTIC_BAND.bottom) attic band so drops.go
+  // never refuses houseAtticStack, while keeping rooftop floats (y < ATTIC_BAND.top) above the roof.
+  if (houseOrLot && x - x0 >= 0 && y >= ATTIC_BAND.top && y < ATTIC_BAND.bottom) {
+    const canRoof = top < ATTIC_BAND.top;
+    y = canRoof && (y - ATTIC_BAND.top) < (ATTIC_BAND.bottom - y)
+      ? ATTIC_BAND.top - 1
+      : ATTIC_BAND.bottom;
+  }
   return { x, y };
 }
 
@@ -12011,7 +12065,7 @@ let sharedFloatNudge = null;
 function nudgeStack(engine, dir, dist) {
   const row = stackRow(engine, selected.id);
   if (!row) return { ok: false, reason: 'gone' };
-  const isFloat = row.float === true;
+  const isFloat = isFloatingStack(row);
   if (row.shared && !isFloat) return { ok: false, reason: 'shared', msg: THINGS_TEXT.shared };
   if (dir[1] && !isFloat) return { ok: false, reason: 'axis', msg: THINGS_TEXT.axis };
   if (isFloat) {
@@ -13010,7 +13064,7 @@ function depositInBox(engine, box, cls, count, ds = null) {
 
 // --- pack items onto shelves and tables (HandOfDecorator startWithItemFromPack, dropItemFromPackOnTargetPlatform)
 
-function packDropTarget(engine, e, what = packDrag || placeDrag) {
+function packDropTarget(engine, e, what = packDrag || placeDrag, opts = null) {
   const p = toRoom(worldPoint(engine, e));
   // G1303 (#669): a machine stands on the floor, at the pointer's x (HandOfDecorator.as 1673-1690 sent the
   // floor point under the pointer; features/home-machines-feature.js packDrop sets it down there).
@@ -13023,7 +13077,7 @@ function packDropTarget(engine, e, what = packDrag || placeDrag) {
   if (what?.stands) return { x: p.x, y: standsAtY(engine, what.classTsid, p.x + roomX0()), on: null };
   // The back yard is part of the house's location (can_decorate held there too): a stack let go over it
   // lands on the yard's ground under the pointer, not on the house's nearest floor.
-  return stackSpotAt(p, { classTsid: what?.classTsid || '' });
+  return stackSpotAt(p, { classTsid: what?.classTsid || '', onRoof: Boolean(opts?.onRoof) });
 }
 
 /**
@@ -13058,15 +13112,21 @@ function landsHow(engine, st) {
  * one-floor house's walkable roof (roofDropSpot), the attic's floor (atticDropSpot, a house floor),
  * else a shelf, table or the floor (I468: across the four floor depth bands for bags and Gift Boxes in Decorate).
  */
-function stackSpotAt(p, { classTsid = '', band = '' } = {}) {
+function stackSpotAt(p, { classTsid = '', band = '', onRoof = false } = {}) {
   const floorBands = mode === 'decorate' && isFloorDepthBag(classTsid);
   const bogStyle = inBogApartment() ? (scene?.bogStyle || activeBogStyleNow()) : null;
-  const spot = (inHouseOrLot() ? yardDropSpot(p.x, roomX0()) : null) ||
+  const houseRoom = (houseFloorHere() != null || inLotHome()) ? scene?.background?.room : null;
+  const houseW = houseRoom ? interiorWidth(decor) : 0;
+  // #2150: check roofDropSpot before yardDropSpot so drags on the left roof overhang (x < 0, y <= roofBottom)
+  // and rooftop pull-drops (onRoof) snap cleanly to the roof instead of falling into the yard or sealed attic.
+  const houseRoof = houseRoom ? roofDropSpot(p.x, p.y, houseRoom, houseW, { onRoof }) : null;
+  const spot = houseRoof ||
+    (inHouseOrLot() ? yardDropSpot(p.x, roomX0()) : null) ||
     (inTreehouse() ? treehouseYardDropSpot(p) || treehouseStoreSpot(p) : null) ||
     (bogStyle ? bogCellarDropSpot(p, bogStyle) : null) ||
     (inApartment() && !bogStyle ? apartmentBalconyDropSpot(p) : null) ||
     (inModelHome() ? modelYardSpot(p) : null) ||
-    ((houseFloorHere() != null || inLotHome()) ? roofDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) || atticDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) : null) ||
+    (houseRoom ? atticDropSpot(p.x, p.y, houseRoom, houseW) : null) ||
     stackSurfaceAt(decor, p.x, p.y, { floorBands, ...(bogStyle ? { bogStyle } : {}) });
   const y0 = bogStyle ? roomY0() : 0;
   let out = y0 && spot ? { ...spot, y: spot.y + y0 } : spot;
@@ -13157,12 +13217,23 @@ export const ROOF_DROP_EDGE = 24;
  * roof's left end (past ROOF_LINE_START, so settleStackY always holds it) and left of a roof top's closing
  * feature (`room.roofTop.end.x`) or the room's right end. Room x and y. PURE.
  */
-export function roofDropSpot(roomX, roomY, room, roomW) {
+export function roofDropSpot(roomX, roomY, room, roomW, { onRoof = false } = {}) {
   const y = Number(room?.roofY);
   const x = Number(roomX);
+  const ry = Number(roomY);
   const w = Number(roomW);
-  if (!Number.isFinite(y) || !Number.isFinite(x) || !Number.isFinite(Number(roomY)) || !Number.isFinite(w)) return null;
-  if (Number(roomY) > y + PLAT_UNDER_ALLOWANCE || x < 0 || x > w) return null;
+  if (!Number.isFinite(y) || !Number.isFinite(x) || !Number.isFinite(ry) || !Number.isFinite(w)) return null;
+  // #2150: cover the full visual roof fascia down to room.insideTop (+4, 149 px above atticFloorY = 153);
+  // when standing on the roof outside Decorate Mode (onRoof), also catch drops through the sealed attic band.
+  const roofBottom = Number.isFinite(room?.insideTop)
+    ? Math.max(y + PLAT_UNDER_ALLOWANCE, room.insideTop)
+    : y + PLAT_UNDER_ALLOWANCE;
+  const atticFloor = Number(room?.atticFloorY);
+  const maxY = onRoof && Number.isFinite(atticFloor)
+    ? Math.max(roofBottom, Number.isFinite(room?.ceilingY) ? room.ceilingY : atticFloor + PLAT_UNDER_ALLOWANCE)
+    : roofBottom;
+  const overhang = Math.max(0, Number(room?.roofTop?.overhang) || Number(ROOF_TOP_ART[room?.roofTop?.style]?.overhang) || 0);
+  if (ry > maxY || x < -overhang || x > w) return null;
   const endX = Number(room?.roofTop?.end?.x);
   const right = Number.isFinite(endX) ? Math.min(w, endX) : w;
   const minX = ROOF_DROP_EDGE;
@@ -13498,7 +13569,8 @@ const placeTarget = (engine) => ({
     if (!placeDrag || !boxDropHere(engine)) return null;
     // The view scrolls while it is held at an edge (tickDecorPan).
     lastClient = { x: at.x, y: at.y };
-    drawPackMarker(engine, packDropTarget(engine, { clientX: at.x, clientY: at.y }), placeDrag);
+    const onRoof = onInteriorRoof(engine.platforms, engine.player?.y);
+    drawPackMarker(engine, packDropTarget(engine, { clientX: at.x, clientY: at.y }, placeDrag, { onRoof }), placeDrag);
     if (placeDrag.machine) drawStandMarker(engine, true);
     engine.setData('homeDrag', `place:${placeDrag.classTsid}`);
     return { ok: true };
@@ -13513,7 +13585,8 @@ const placeTarget = (engine) => ({
   drop(d, at) {
     if (!placeDrag || !boxDropHere(engine)) return;
     const was = placeDrag;
-    const target = packDropTarget(engine, { clientX: at.x, clientY: at.y });
+    const onRoof = onInteriorRoof(engine.platforms, engine.player?.y);
+    const target = packDropTarget(engine, { clientX: at.x, clientY: at.y }, was, { onRoof });
     endPlaceDrag(engine);
     if (was.machine) {
       dropMachineAtPointer(engine, was, { clientX: at.x, clientY: at.y });
@@ -13634,7 +13707,7 @@ function stackFloorY(row) {
 
 /** #1413 (I333): whether a selected stack sits on the indoor floor and may toggle Back/Walk depth. */
 function canStackDepth(row) {
-  if (!row || row.on != null || row.builtInShelf || row.attic) return false;
+  if (!row || row.on != null || row.builtInShelf || row.attic || isFloatingStack(row)) return false;
   if (inHouseOrLot() && Number(row.x) < roomX0()) return false;
   if (inTreehouse()) {
     const Y = treehouseYard();
@@ -13676,7 +13749,9 @@ function roomStacks(engine) {
 }
 
 function stackRow(engine, id) {
-  return roomStacks(engine).find((row) => row.id === id) || null;
+  const row = roomStacks(engine).find((r) => r.id === id) || null;
+  if (row && sharedFloatNudge?.id === row.id) return { ...row, x: sharedFloatNudge.x, y: sharedFloatNudge.y };
+  return row;
 }
 
 /** A stack's drawn box in world px (js/world-art.js: its art at its own size, bottom centre on its point). */
@@ -14036,18 +14111,24 @@ function moveJoins(engine, row, target) {
 function moveStack(engine, id, p) {
   const row = stackRow(engine, id);
   if (!row) return { ok: false, reason: 'gone' };
+  if (sharedFloatNudge?.id === row.id) {
+    clearTimeout(stackNudgeTimer);
+    stackNudgeTimer = 0;
+    sharedFloatNudge = null;
+  }
   closeStackCount(engine);
   // I468 / #1413 / #2084: floated items move freely in 2D without snapping down to floor/shelf surfaces.
+  const floating = isFloatingStack(row);
   const keepBandY = p?.y == null && isFloorBandStack(row, { floorY: roomFloorY(decor, Number(row.x) - roomX0(), Number(row.y) - roomY0()) + roomY0(), x0: roomX0(), roomW: interiorWidth(decor) }) ? row.y : p?.y;
-  const target = row.float === true
+  const target = floating
     ? floatSpotAt(p, engine)
     : stackSpotAt(keepBandY != null ? { ...p, y: keepBandY } : p, { classTsid: row.classTsid, band: cleanStackBand(row.band) });
-  const into = row.float === true ? null : moveJoins(engine, row, target);
+  const into = floating ? null : moveJoins(engine, row, target);
   if (row.shared) return claimShared(engine, row, target, into);
   // Floor stacks share unless on furniture, attic (#1136), built-in shelf (#1411), posed/banded (#1413), or floated (#2084).
   const nextBand = movedStackBand(target, row);
   const posed = isPosedStack(row) || Boolean(nextBand);
-  const locked = target.on != null || Boolean(target.attic) || Boolean(target.builtInShelf) || posed || row.float === true;
+  const locked = target.on != null || Boolean(target.attic) || Boolean(target.builtInShelf) || posed || floating;
   if (!locked) {
     const shared = shareOwnStack(engine, row, target, sharedLikeAt(engine, row, target));
     if (shared) return shared;
@@ -14129,7 +14210,7 @@ function claimShared(engine, row, target, into, pose = null) {
     y: target.y,
     on: target.on ?? null,
     into: into?.id ?? null,
-    ...(row.float === true ? { float: true } : {}),
+    ...(isFloatingStack(row) ? { float: true } : {}),
     ...(rot ? { rot } : {}),
     ...(flip ? { flip: true } : {}),
     ...(band ? { band } : {}),
@@ -14153,7 +14234,8 @@ function claimShared(engine, row, target, into, pose = null) {
  * on. Until the answer it stays where it was.
  */
 function moveSharedOnFloor(engine, row, target) {
-  const into = sharedLikeAt(engine, row, target);
+  const floating = isFloatingStack(row);
+  const into = floating ? null : sharedLikeAt(engine, row, target);
   const res = engine.query?.('moveSharedStack', row.id, { x: target.x + roomX0(), y: target.y, into }, engine);
   if (!res?.ok) {
     if (res?.msg) engine.toast(res.msg);
@@ -14162,7 +14244,7 @@ function moveSharedOnFloor(engine, row, target) {
     return { ok: false, reason: res?.reason || 'shared' };
   }
   engine.setData('homeStackLast', `moving:${row.id}:floor${into ? `:${into}` : ''}`);
-  selected = null;
+  selected = floating ? { kind: 'stack', id: row.id } : null;
   drawStackSelection(engine);
   renderBar(engine);
   return { ok: true, target, moving: row.id, ...(into ? { merged: into } : {}) };
@@ -14381,7 +14463,7 @@ function stackPop(engine) {
       }] : []),
       pickup,
     ],
-    extra: row.shared && !row.float ? [] : arrangePopParts(engine, { vertical: Boolean(row.float) }),
+    extra: row.shared && !isFloatingStack(row) ? [] : arrangePopParts(engine, { vertical: isFloatingStack(row) }),
   };
 }
 
@@ -14405,11 +14487,12 @@ function moveStackDrag(engine, e) {
   const hit = drag.over === 'room' && row ? displayDropAt(engine, toRoom(rawP), row.classTsid) : null;
   drawDisplayTarget(engine, hit);
   const p = toRoom(grabbedPoint(rawP, drag ? { dx: drag.grabDx, dy: drag.grabDy } : null));
+  const floating = isFloatingStack(row);
   const target = drag.over === 'room' && row && !hit
-    ? (row.float === true ? floatSpotAt(p, engine) : stackSpotAt(p, { classTsid: row.classTsid, band: cleanStackBand(row.band) }))
+    ? (floating ? floatSpotAt(p, engine) : stackSpotAt(p, { classTsid: row.classTsid, band: cleanStackBand(row.band) }))
     : null;
   // Over a like stack it joins (#593): the marker sits on that stack.
-  const join = row?.float === true ? null : moveJoins(engine, row, target);
+  const join = floating ? null : moveJoins(engine, row, target);
   drawPackMarker(engine, join ? { x: join.x - roomX0(), y: join.y } : target, row);
   syncFloating(engine);
   engine.setData('homeDrag', `stack:${row?.classTsid || ''}:${drag.over || ''}`);
@@ -14621,7 +14704,7 @@ function bindPointer(engine) {
     if (stackCarry && mode === 'decorate') {
       const row = stackRow(engine, stackCarry.id);
       const r = toRoom(p);
-      drawPackMarker(engine, row ? stackSpotAt(r, { classTsid: row.classTsid }) : null, row);
+      drawPackMarker(engine, row ? (isFloatingStack(row) ? floatSpotAt(r, engine) : stackSpotAt(r, { classTsid: row.classTsid, band: cleanStackBand(row.band) })) : null, row);
       return;
     }
     if (mode === 'decorate') {
@@ -20394,16 +20477,41 @@ function syncHouseRoofHatchTexture(engine) {
   towerApi.syncHatchTexture?.(engine, ceiling);
 }
 
+/** #2093: true when placing, moving, or picking up `item` can shift the ceiling roof hatch. */
+const affectsRoofHatch = (item) => Boolean(item && (item.classTsid === DOOR_CLASS || item.slot === 'ceiling'));
+
+/** #2093: cleanly remove any existing roof hatch sprite/target and re-place it clear of ceiling pieces & Doors. */
+function refreshHouseRoofHatch(engine) {
+  if (!scene || scene.room !== 'interior' || houseFloorHere() == null) return;
+  if (scene.hatchTarget) {
+    if (engine?.interactionTarget?.() === scene.hatchTarget) engine.closeVerbMenu?.();
+    engine.unregister?.(scene.hatchTarget);
+    scene.hatchTarget = null;
+  }
+  if (scene.hatchSprite && !scene.hatchSprite.destroyed) {
+    scene.hatchSprite.parent?.removeChild?.(scene.hatchSprite);
+    scene.hatchSprite.destroy?.({ children: true });
+  }
+  scene.hatchSprite = null;
+  houseRoofHatch(engine);
+}
+
 function houseRoofHatch(engine) {
   let x = null;
   const floor = houseFloorHere();
   if (floor != null) x = houseHatchRoomX({ floor, floors: floorCount(floors), decorState: decor });
   engine.setData?.('houseHatch', x == null ? '' : String(Math.round(roomX0() + x)));
-  if (scene) scene.hatchSprite = null;
+  if (scene) {
+    scene.hatchSprite = null;
+    scene.hatchTarget = null;
+  }
   if (x == null) return;
   const sprite = drawRoofHatch(engine, { x: roomX0() + x, groundY: GROUND_Y, ceiling: decor?.ceiling || '' });
-  if (scene) scene.hatchSprite = sprite;
-  engine.register({ classId: HOUSE_HATCH_CLASS, featureId: HOMES_FEATURE_ID, label: ROOF_HATCH_TEXT.label, subtitle: ROOF_HATCH_TEXT.house, sprite, state: {} });
+  const target = engine.register({ classId: HOUSE_HATCH_CLASS, featureId: HOMES_FEATURE_ID, label: ROOF_HATCH_TEXT.label, subtitle: ROOF_HATCH_TEXT.house, sprite, state: {} });
+  if (scene) {
+    scene.hatchSprite = sprite;
+    scene.hatchTarget = target;
+  }
 }
 
 /**

@@ -20,10 +20,11 @@ globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: 
 globalThis.PIXI = new Proxy({ Container: Display, Graphics: Display, Sprite: Display, Text: Display, TilingSprite: Display, ImageSource: Display, Texture: Display }, { get: (t, k) => (k in t ? t[k] : fakePixi[k]) });
 globalThis.Image ??= class { set src(_) {} };
 
-const homes = await import('../public/js/features/homes-feature.js?v=39fa26d1');
+const homes = await import('../public/js/features/homes-feature.js?v=6b27a70d');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=91b61c3d');
 const { ROOF_TOP_STYLES } = await import('../public/js/house-roof-top.js?v=f4dee98d');
-const { PLAT_UNDER_ALLOWANCE, INTERIOR } = await import('../public/js/home-decor.js?v=f1b358f0');
+const { ROOF_TOP_ART } = await import('../public/js/house-roof-top-art.js?v=b3646164');
+const { PLAT_UNDER_ALLOWANCE, INTERIOR } = await import('../public/js/home-decor.js?v=4a5c03ec');
 const { behindFloor } = await import('../public/js/reach.js?v=1cb48301');
 const { inVerbReach, verbRange } = await import('../public/js/walk-over.js?v=b560d9bb');
 const { restingStackYAt } = await import('../public/js/walk-surface.js?v=76abded5');
@@ -64,21 +65,29 @@ describe('#1151: attic pickup from roof and roofDropSpot for pack drags', () => 
       const lines = homes.housePlatforms(room, X0, X0 + w);
       const label = style || 'beam-frame';
 
-      // Above roofY, right on roofY, and within PLAT_UNDER_ALLOWANCE below roofY all land on roofY.
-      for (const dy of [-80, 0, PLAT_UNDER_ALLOWANCE]) {
-        const spot = homes.roofDropSpot(500, room.roofY + dy, room, w);
-        assert.deepEqual(spot, { x: 500, y: room.roofY, on: null, roof: true }, `${label} dy=${dy}`);
+      // Above roofY, right on roofY, and down through the visual roof fascia (roofBottom = max(roofY + PLAT_UNDER_ALLOWANCE, insideTop)) all land on roofY.
+      const roofBottom = Number.isFinite(room.insideTop)
+        ? Math.max(room.roofY + PLAT_UNDER_ALLOWANCE, room.insideTop)
+        : room.roofY + PLAT_UNDER_ALLOWANCE;
+      for (const y of [room.roofY - 80, room.roofY, room.roofY + PLAT_UNDER_ALLOWANCE, roofBottom]) {
+        const spot = homes.roofDropSpot(500, y, room, w);
+        assert.deepEqual(spot, { x: 500, y: room.roofY, on: null, roof: true }, `${label} y=${y}`);
       }
 
-      // Past PLAT_UNDER_ALLOWANCE below roofY (including inside the attic cavity) returns null so atticDropSpot takes it.
-      assert.equal(homes.roofDropSpot(500, room.roofY + PLAT_UNDER_ALLOWANCE + 1, room, w), null, `${label} below roof allowance`);
+      // Past roofBottom (including inside the attic cavity) returns null so atticDropSpot takes it.
+      assert.equal(homes.roofDropSpot(500, roofBottom + 1, room, w), null, `${label} below roof fascia`);
       assert.equal(homes.roofDropSpot(500, room.atticFloorY - 20, room, w), null, `${label} inside attic cavity`);
       const attic = homes.atticDropSpot(500, room.atticFloorY - 20, room, w);
       assert.deepEqual(attic, { x: 500, y: room.atticFloorY, on: null, attic: true }, `${label} atticDropSpot still handles attic`);
 
-      // Horizontal clamping: left edge past ROOF_LINE_START, right edge left of closing feature (or room edge).
+      // Horizontal clamping: left edge (and styled left roof overhang) past ROOF_LINE_START, right edge left of closing feature (or room edge).
+      const overhang = style ? (ROOF_TOP_ART[style]?.overhang || 0) : 0;
       const left = homes.roofDropSpot(1, room.roofY - 10, room, w);
       assert.equal(left.x, homes.ROOF_DROP_EDGE, `${label} clamped inside left edge`);
+      if (overhang > 0) {
+        const eave = homes.roofDropSpot(-overhang, room.roofY - 10, room, w);
+        assert.deepEqual(eave, { x: homes.ROOF_DROP_EDGE, y: room.roofY, on: null, roof: true }, `${label} left roof overhang clamps to ROOF_DROP_EDGE`);
+      }
       const right = homes.roofDropSpot(w - 1, room.roofY - 10, room, w);
       const wantRight = Number.isFinite(room.roofTop?.end?.x)
         ? Math.min(w, room.roofTop.end.x) - homes.ROOF_DROP_EDGE
@@ -96,8 +105,8 @@ describe('#1151: attic pickup from roof and roofDropSpot for pack drags', () => 
         assert.equal(atticPickupRule('HOUSE_7', spot.x, spot.y, 9), '', `${label} roof stack stays shared`);
       }
 
-      // Out of horizontal range or non-finite returns null.
-      assert.equal(homes.roofDropSpot(-10, room.roofY - 10, room, w), null, `${label} over back yard`);
+      // Out of horizontal range (past left overhang over back yard, or past right wall) or non-finite returns null.
+      assert.equal(homes.roofDropSpot(-overhang - 10, room.roofY - 10, room, w), null, `${label} over back yard`);
       assert.equal(homes.roofDropSpot(w + 10, room.roofY - 10, room, w), null, `${label} past right wall`);
       assert.equal(homes.roofDropSpot(Number.NaN, room.roofY, room, w), null);
       assert.equal(homes.roofDropSpot(500, Number.NaN, room, w), null);
@@ -119,14 +128,14 @@ describe('#1151: attic pickup from roof and roofDropSpot for pack drags', () => 
   it('homes-feature wires roofDropSpot into stackSpotAt for both Decorate and outside-Decorate drags, and passes target.y in sharedLikeAt', () => {
     const src = readFileSync(join(root, 'public/js/features/homes-feature.js'), 'utf8');
     const ss = src.slice(src.indexOf('function stackSpotAt('), src.indexOf('export function roofDropSpot('));
-    assert.match(ss, /yardDropSpot\(p\.x, roomX0\(\)\)/, 'yard checked first');
-    assert.match(ss, /roofDropSpot\(p\.x, p\.y, scene\?\.background\?\.room, interiorWidth\(decor\)\)/, 'roof checked before attic');
-    assert.match(ss, /roofDropSpot[\s\S]*atticDropSpot/, 'roofDropSpot precedes atticDropSpot');
+    assert.match(ss, /roofDropSpot\(p\.x, p\.y, houseRoom, houseW, \{ onRoof \}\)/, 'roof checked with onRoof');
+    assert.match(ss, /yardDropSpot\(p\.x, roomX0\(\)\)/, 'yard checked after roof overhang');
+    assert.match(ss, /roofDropSpot[\s\S]*yardDropSpot[\s\S]*atticDropSpot/, 'roofDropSpot precedes yardDropSpot and atticDropSpot');
     // Both inside Decoration Mode (decorateTarget) and outside it (placeTarget) call packDropTarget -> stackSpotAt.
     const dec = src.slice(src.indexOf('const decorateTarget ='), src.indexOf('let boxDrag ='));
     const plc = src.slice(src.indexOf('const placeTarget ='), src.indexOf('function packDropOpts('));
     assert.match(dec, /packDropTarget\(engine, e\)/);
-    assert.match(plc, /packDropTarget\(engine, \{ clientX: at\.x, clientY: at\.y \}\)/);
+    assert.match(plc, /packDropTarget\(engine, \{ clientX: at\.x, clientY: at\.y \}, (?:placeDrag|was), \{ onRoof \}\)/);
     // sharedLikeAt passes target.y so a roof drop never merges with a floor stack directly below it.
     const sl = src.slice(src.indexOf('function sharedLikeAt('), src.indexOf('let dropTargetsEngine'));
     assert.match(sl, /likeStackAt\(shared, \{ \.\.\.row, shared: false \}, target\.x \+ roomX0\(\), null, undefined, target\.y\)/);

@@ -14,10 +14,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROMPT_ROLL_OUT_MS, armPromptTimeout, promptTimeoutMs, timeoutChoice } from '../public/js/prompt-timeout.js?v=4601785a';
 import { STREET_CARD_GONE, STREET_CARD_UP, cardHidesKey, cardPausedTimeout, installStreetCardKeyGuard, streetCardUp } from '../public/js/screen-fx.js?v=77a52322';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=b871ceeb';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=ac5a0b4e';
-import { HELL_ENTRY_PROMPT_TIMEOUT_MS, HELL_TEXT } from '../public/js/hell.js?v=2d77fc85';
-import { createQuestState } from '../public/js/quests.js?v=47870d6b';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=4aca6684';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=32839756';
+import { HELL_ENTRY_PROMPT_TIMEOUT_MS, HELL_TEXT } from '../public/js/hell.js?v=500c9a3c';
+import { createQuestState } from '../public/js/quests.js?v=7defd68e';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(spike, 'public');
@@ -245,7 +245,9 @@ describe('the game wires them', () => {
     // player.js 1897-1898 and location.js 1109: "Just wait!" times out in 3 s as OK, the card prompt in 10.
     assert.match(hall, /text: HALL_TEXT\.justWait,\s*choices: \[\{ label: 'OK', value: 'ok' \}\],\s*timeout: 3,\s*timeoutValue: 'ok',/);
     assert.match(hall, /host\.prompt\(\{ text: HALL_TEXT\.cardNoSkill, choices: \[\{ label: 'OK', value: 'ok' \}\], timeout: 10 \}\);/);
-    assert.match(read(join(PUBLIC, 'js/quest-rooms/top-of-tree.js')), /ctx\.prompt\(\{ text: JUMP_OFF_LINE, choices: \[\{ label: 'Ok', value: '' \}\], timeout: 10, timeoutValue: '' \}\)/);
+    // #2067 keeps JUMP_OFF_LINE visible without a timeout (and offers a "Go back now" button);
+    // the Spinach nag prompt still carries its source 10-second timeout.
+    assert.match(read(join(PUBLIC, 'js/quest-rooms/top-of-tree.js')), /ctx\.prompt\(\{ text: nag\.text, choices: \[\{ label: 'Ok', value: '' \}\], timeout: 10, timeoutValue: '' \}\)/);
     assert.match(read(join(PUBLIC, 'js/features/quest-instances-feature.js')), /const ms = promptTimeoutMs\(\{ timeout \}\);/);
     // The subway's stop prompt already ran its own (inc_transit.js 378-382, timeout_value 'timeout').
     assert.match(read(join(PUBLIC, 'js/features/subway-feature.js')), /timeoutMs: ride\.timing\.prompt,/);

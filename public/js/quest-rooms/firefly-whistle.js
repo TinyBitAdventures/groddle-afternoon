@@ -455,7 +455,7 @@ function stepTriggers(ctx, now) {
 
 function maybePromptStuck(ctx, now) {
   const d = ctx.data;
-  if (d.prompting || d.exiting || now < d.promptAt) return;
+  if (d.done || ctx.run?.status === 'solved' || d.prompting || d.exiting || now < d.promptAt) return;
   if (ctx.dialogOpen?.() || ctx.cardOpen?.() || d.codeBox) return;
   d.prompting = true;
   // G304: instances_show_exit_prompt (inc_instances.js 322-344) is a prompts_add with
@@ -463,6 +463,7 @@ function maybePromptStuck(ctx, now) {
   ctx.prompt({
     text: STUCK_TEXT,
     iconButtons: true,
+    tag: 'stuck',
     choices: [
       { label: 'Yes, please', value: 'yes' },
       { label: 'No thanks', value: 'no' },
@@ -470,7 +471,7 @@ function maybePromptStuck(ctx, now) {
   }).then((choice) => {
     d.prompting = false;
     if (choice === 'yes') ctx.leave({ transition: ctx.fx() });
-    else d.promptAt = Date.now() + (ctx.stuckPromptMs?.(PROMPT_AGAIN_MS) ?? PROMPT_AGAIN_MS);
+    else if (!d.done && ctx.run?.status !== 'solved') d.promptAt = Date.now() + (ctx.stuckPromptMs?.(PROMPT_AGAIN_MS) ?? PROMPT_AGAIN_MS);
   });
 }
 

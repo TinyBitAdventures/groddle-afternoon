@@ -126,6 +126,22 @@ async function botTalk(ctx) {
       ctx.data.part2Done = true;
       await part2.turnIn();
       ctx.solve();
+      if (!ctx.data.exiting) {
+        // #2067: non-blocking completion prompt so players immediately know they can return
+        // or stay to shrink and collect the crawl-space quoins.
+        ctx.prompt?.({
+          text: 'Quest complete! You can go back now, or stay to shrink in the machine, grab the crawl-space quoins, and leave by the exit door on the right.',
+          choices: [
+            { label: 'Go back now', value: 'leave' },
+            { label: 'Stay for quoins', value: 'stay' },
+          ],
+        })?.then((choice) => {
+          if (choice === 'leave' && !ctx.data.exiting) {
+            ctx.data.exiting = true;
+            ctx.leave({ transition: ctx.fx() });
+          }
+        });
+      }
     }
   } finally {
     ctx.data.talking = false;
@@ -346,7 +362,11 @@ export const room = {
     if (ctx.questId === PART_1 && !ctx.data.part1Done) text = 'Look around the lab.';
     else if (ctx.questId !== REMINISCE && !part2.active() && !ctx.data.part2Done) text = 'Talk to MaintenanceBot M-64.';
     else if (ctx.data.machineOn && part2.active() && !ctx.data.part2Done) text = 'The machine is on. Tell MaintenanceBot M-64.';
-    else if (ctx.data.grown) text = 'Find the exit.';
+    else if (ctx.data.part2Done) {
+      if (ctx.data.grown) text = 'Quest complete! Head out the exit door, or click Go back.';
+      else if (ctx.data.small) text = 'Quest complete! Grab the crawl-space quoins and head right to exit, or click Go back.';
+      else text = 'Quest complete! Shrink in the machine to grab the crawl-space quoins and exit right, or click Go back.';
+    } else if (ctx.data.grown) text = 'Find the exit.';
     else if (ctx.data.small) text = 'Crawl through to the machine on the other side.';
     else if (ctx.data.machineOn) text = 'Step into the machine to shrink.';
     return { text, stats: [['panels lit', `${lit}/3`]] };

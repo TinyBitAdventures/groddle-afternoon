@@ -294,10 +294,22 @@ export const room = {
       ctx.solve();
       ctx.sound('ACHIEVEMENT_UNLOCKED', { volume: 0.5 });
       ctx.turnIn().then(() => {
+        if (ctx.data.leaving) return;
         ctx.data.jumpOff = true;
-        // locations/location.js 366-374: prompts_add_delayed timeout 10, timeout_value '' (G198;
-        // G304: the prompt stack).
-        return ctx.prompt({ text: JUMP_OFF_LINE, choices: [{ label: 'Ok', value: '' }], timeout: 10, timeoutValue: '' });
+        // #2067: keep the exit prompt visible (no 10s timeout) and offer a direct Go back
+        // button beside jumping off so players who miss the jump-off hint still have an obvious exit.
+        return ctx.prompt({
+          text: JUMP_OFF_LINE,
+          choices: [
+            { label: 'Go back now', value: 'leave' },
+            { label: 'Ok', value: '' },
+          ],
+        }).then((choice) => {
+          if (choice === 'leave' && !ctx.data.leaving) {
+            ctx.data.leaving = true;
+            ctx.leave({ transition: ctx.fx() });
+          }
+        });
       });
     }
     // Jumping off the tree (landing on the ground once you have topped it) goes back.

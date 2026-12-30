@@ -53,8 +53,8 @@
       {"id": "yard_2", "x": 1195, "plots": [5, 3], "kind": "yard", "tall": true},
       {"id": "yard_3", "x": 2400, "plots": [4, 2], "kind": "yard", "tall": false},
       {"id": "yard_4", "x": 2790, "plots": [5, 3], "kind": "yard", "tall": false},
-      {"id": "roof_1", "x": 2370, "y": 408, "plots": [4, 2], "kind": "roof", "tall": true},
-      {"id": "roof_2", "x": 2898, "y": 406, "plots": [4, 2], "kind": "roof", "tall": true}
+      {"id": "roof_1", "x": 2370, "y": 408, "plots": [5, 3], "kind": "roof", "tall": true},
+      {"id": "roof_2", "x": 2898, "y": 406, "plots": [5, 3], "kind": "roof", "tall": true}
     ],
     "pen": {"l": 30, "r": 665, "y": 1288}
   },

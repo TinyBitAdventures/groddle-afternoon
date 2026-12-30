@@ -20152,9 +20152,9 @@ const engine = {
    * stack `into` there (js/world-items.js setDownStack). No pack changes: the site moved it out of
    * the shared floor. Returns { ok, id, count, merged }.
    */
-  placeOwnStack(tsid, classTsid, count, { x = 0, y = 0, on = null, into = null, rot = 0, flip = false, band = '', points, tags } = {}) {
+  placeOwnStack(tsid, classTsid, count, { x = 0, y = 0, on = null, into = null, float = false, rot = 0, flip = false, band = '', points, tags } = {}) {
     const key = String(tsid || '');
-    const result = setDownStack(droppedItemState, key, classTsid, count, { x, y }, { now: Date.now(), on, into, rot, flip, band, points, tags });
+    const result = setDownStack(droppedItemState, key, classTsid, count, { x, y }, { now: Date.now(), on, into, float, rot, flip, band, points, tags });
     if (!result.ok) return result;
     savePlayerState();
     saveDroppedItems();
