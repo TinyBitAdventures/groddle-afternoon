@@ -56,7 +56,7 @@ import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { ITEM_CATALOG, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=d13acb20';
 import { setHallDemo } from '../public/js/hall-demo.js?v=0db858ba';
-import { FEATURES } from '../public/js/features/index.js?v=eaefd541';
+import { FEATURES } from '../public/js/features/index.js?v=567c4157';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { hallGoalsJson } from '../tools/build-realtime-hall-goals.mjs';

@@ -1840,6 +1840,7 @@
       "assets/street-ext/GNV4R9D5ADT2NP1.json": "1d5bede3",
       "assets/street-ext/GNV57FNCD0D2059.json": "9b56e55a",
       "assets/street-ext/GNV6FEDKD0D2J3O.json": "3611418d",
+      "assets/street-ext/GNVD57N9ERF3TNH.json": "8b519a8c",
       "assets/street-ext/GNVEC8L1DDT2F20.json": "8fdb0361",
       "assets/street-ext/GNVKFBM3PVC2GDD.json": "4831a6fc",
       "assets/street-ext/GNVRJVDNB0D2GJ9.json": "efe54901",
