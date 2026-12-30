@@ -171,6 +171,8 @@ export const REMAKE_COMMANDS = Object.freeze({
   // I1332 (Austin 2026-12-30): js/dance.js.
   '/dance': 'Dance where you stand, until you move or do anything else. Again to stop.',
   '/afk': 'Doze off (AFK), or wake up again.',
+  // I587 (Austin 2026-12-30): js/chat-style.js spoilerCommand, run by the chat box itself (js/ui/social-drawer.js).
+  '/spoiler': 'Says the words after it covered, until each reader presses them.',
   '/clothing': 'Switch to a saved clothing set without changing your face, hair, or skin (/clothing 1, /clothing save [name], or /clothing to list; /outfit also works).',
 });
 
@@ -223,6 +225,7 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/stand', 'Get up again']),
   Object.freeze(['/dance', 'Dance where you stand, until you move (again to stop)']),
   Object.freeze(['/afk', 'Go AFK (doze off), or wake up again']),
+  Object.freeze(['/spoiler', 'Say words others press to read (/spoiler words, or ||words||)']),
   Object.freeze(['/clothing', 'Switch saved outfits (/clothing <number>, or /clothing to list)']),
 ]);
 

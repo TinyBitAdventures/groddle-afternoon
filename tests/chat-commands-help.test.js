@@ -77,17 +77,18 @@ function fakeEngine(over = {}) {
 afterEach(() => slashCommandsFeature._reset());
 
 describe('the chat command list (js/slash-commands.js COMMAND_HELP)', () => {
-  it('is the player commands minus the left-out ones, plus /stuck, /apartment (#865), /treehouse (#1108), /hall (lane hallsocial1203) and /sit, /lie, /nap, /stand (lane sit1210), /dance (I1332)', () => {
+  it('is the player commands minus the left-out ones, plus /stuck, /apartment (#865), /treehouse (#1108), /hall (lane hallsocial1203) and /sit, /lie, /nap, /stand (lane sit1210), /dance (I1332), /spoiler (I587)', () => {
     const want = [...PLAYER_COMMANDS.filter((c) => !(c in COMMAND_HELP_LEFT_OUT)), ...Object.keys(REMAKE_COMMANDS)].sort();
     assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd).sort(), want);
     assert.deepEqual(Object.keys(COMMAND_HELP_LEFT_OUT).sort(), ['/beans', '/makegod', '/xyzzy']);
     for (const c of Object.keys(COMMAND_HELP_LEFT_OUT)) assert.ok(PLAYER_COMMANDS.includes(c), `${c} is a player command, only unlisted`);
-    assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd), ['/home', '/house', '/tower', '/apartment', '/treehouse', '/leave', '/stuck', '/who', '/butler', '/hall', '/sit', '/lie', '/nap', '/stand', '/dance', '/afk', '/clothing']);
+    assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd), ['/home', '/house', '/tower', '/apartment', '/treehouse', '/leave', '/stuck', '/who', '/butler', '/hall', '/sit', '/lie', '/nap', '/stand', '/dance', '/afk', '/spoiler', '/clothing']);
   });
 
   it('lists only commands the game answers, one plain line each', () => {
     for (const [cmd, what] of COMMAND_HELP) {
-      assert.notEqual(slashPlan(cmd, {}), null, `${cmd} is answered`);
+      // /spoiler is the chat box's own (js/chat-style.js spoilerCommand).
+      if (cmd !== '/spoiler') assert.notEqual(slashPlan(cmd, {}), null, `${cmd} is answered`);
       assert.ok(what.length > 0 && what.length <= 70, `${cmd}: short`);
       assert.ok(!/[—–\n]/.test(what), `${cmd}: no dashes or breaks`);
       assert.ok(!/[.]$/.test(what), `${cmd}: no full stop, as the sheet's rows`);

@@ -51,6 +51,7 @@ import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { EARLIER_TEXT } from '../groups.js?v=bd6faef5';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
 import { chatLines } from '../chat-lines.js?v=c06d4351';
+import { withoutBoldMarks } from '../chat-style.js?v=983e5fba';
 import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=4f5ec913';
 import { createMinnAccount } from '../minn-account.js?v=a64983d0';
 import { openReportView } from '../note-view.js?v=8406cba4';
@@ -282,7 +283,7 @@ function createSession(engine, client) {
       c.offlineSaid = false;
       c.unread = Math.max(0, Math.floor(Number(msg.unread)) || 0);
       engine.playSound?.(fresh ? IM_SOUND_NEW : IM_SOUND, { volume: 0.5 });
-      if (fresh && social && !social.isOpen?.()) engine.toast?.(`${c.name}: ${line.text}`, 3600);
+      if (fresh && social && !social.isOpen?.()) engine.toast?.(`${c.name}: ${withoutBoldMarks(line.text)}`, 3600);
       note(`got:${id}`);
     }
     publish();

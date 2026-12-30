@@ -447,6 +447,16 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
       return buddyCall('Loading the name colours', 'name-colours');
     },
 
+    /** The few words of status beside players' names (I1346, site StatusWords.php): { words: { id: { text, until } } }. */
+    async statusWords() {
+      return buddyCall('Loading what players say they are doing', 'status-words');
+    },
+
+    /** Your own, for 1, 4 or 24 hours; '' takes it away. { text, until, live } */
+    async setStatusWords(text, hours) {
+      return buddyCall('Changing your status', 'account/status-words', { method: 'PUT', body: { text, hours } });
+    },
+
     /** How far you have read in each chat, and how many lines came after (I1341, site ChatPlaces.php): { places }. */
     async chatPlaces() {
       return buddyCall('Loading what is new in chat', 'chat/places');

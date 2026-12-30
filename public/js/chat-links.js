@@ -36,7 +36,7 @@ import { OPAQUE, chatBlocks, styleRanges } from './chat-style.js?v=983e5fba';
 import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=c4348ddc';
 export { plainEmojis } from './chat-emojis.js?v=aacc333b'; // the same previews
 export { callsMe, noteName, setMyName } from './chat-mentions.js?v=3adc784d'; // the website's names, in the one copy this file reads
-export { withoutBoldMarks } from './chat-style.js?v=983e5fba'; // the website's one-line previews (community/chat-app.js)
+export { SPOILER_WORD, coverSpoilers, quoteOf, spoilerCommand, withoutBoldMarks, withoutQuotes } from './chat-style.js?v=983e5fba'; // the website's one-line previews (community/chat-app.js)
 export { appendPostSnaps } from './snap-links.js?v=c4348ddc'; // the site's board posts
 
 /** The event a click on a link to an item or a place sends (features/chat-game-links-feature.js follows it). */
@@ -250,7 +250,7 @@ function styledPieces(segs) {
     for (const r of ranges) {
       const from = Math.max(r.from, base);
       const to = Math.min(r.to, end);
-      if (from < to) out.push({ ...seg, bold: r.bold, italic: r.italic, struck: r.struck, code: r.code, ...(isLink(seg) ? {} : { text: seg.text.slice(from - base, to - base) }) });
+      if (from < to) out.push({ ...seg, bold: r.bold, italic: r.italic, struck: r.struck, code: r.code, spoiler: r.spoiler, ...(isLink(seg) ? {} : { text: seg.text.slice(from - base, to - base) }) });
     }
     base = end;
   }
@@ -306,22 +306,59 @@ function drawWords(parent, words, doc, names) {
   }
 }
 
-function drawPieces(line, segs, { doc, homeHosts, gameLabel, snapHosts, found, styles }) {
+export const SPOILER_TEXT = Object.freeze({ cover: 'Spoiler', label: 'Spoiler. Press to show it' });
+
+/**
+ * I587: a covered spoiler: a dark bar that says so. A press, Enter or Space shows the words, for this reader and
+ * until the line is drawn anew. While covered the words are not drawn at all: no reader, selection or link finds them.
+ */
+function spoilerBox(doc) {
+  const box = doc.createElement('span');
+  const words = doc.createElement('span');
+  for (const [k, v] of [['class', 'chat-spoiler'], ['data-spoiler', 'covered'], ['role', 'button'], ['tabindex', '0'], ['aria-label', SPOILER_TEXT.label], ['title', SPOILER_TEXT.label], ['data-cover', SPOILER_TEXT.cover]]) box.setAttribute(k, v);
+  words.setAttribute('class', 'chat-spoiler-words');
+  box.append(words);
+  const show = (e) => {
+    if (box.getAttribute('data-spoiler') !== 'covered' || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault?.();
+    e.stopPropagation?.();
+    box.setAttribute('data-spoiler', 'shown');
+    for (const k of ['role', 'aria-label', 'title']) box.removeAttribute(k);
+    box.setAttribute('tabindex', '-1');
+  };
+  box.addEventListener('click', show);
+  box.addEventListener('keydown', show);
+  return { box, words };
+}
+
+function drawPieces(line, segs, { doc, homeHosts, gameLabel, snapHosts, found: cards, styles }) {
   let n = 0;
+  let cover = null; // the spoiler open now: { of, words }
   let box = null; // the elements of the style open now, for the pieces next to each other
   for (let i = 0; i < segs.length; i += 1) {
     const seg = segs[i];
+    if ((seg.spoiler ?? null) !== (cover?.of ?? null)) {
+      cover = null;
+      box = null;
+      if (seg.spoiler != null) {
+        const s = spoilerBox(doc);
+        line.append(s.box);
+        cover = { of: seg.spoiler, words: s.words };
+      }
+    }
+    // A Snap's card would show what the bar covers.
+    const found = cover ? null : cards;
     const tags = STYLE_TAGS.filter(([k]) => seg[k]).map(([, tag]) => tag);
     const style = tags.join(' ');
     if (style && box?.style !== style) {
-      box = { style, into: line };
+      box = { style, into: cover?.words || line };
       for (const tag of tags) {
         const el = doc.createElement(tag);
         box.into.append(el);
         box.into = el;
       }
     } else if (!style) box = null;
-    const parent = box?.into || line;
+    const parent = box?.into || cover?.words || line;
     // Links to an item or a place (js/chat-game-links.js): their wire text is drawn as the link.
     if (seg.game) {
       parent.append(gameLinkElement(doc, seg.game, gameLabel));

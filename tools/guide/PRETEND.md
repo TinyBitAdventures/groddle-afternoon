@@ -59,6 +59,7 @@ What happens by itself happens a few seconds after the demo starts, so a step ca
 | `alone` / `crowd` | nobody else / six players on your street |
 | `chatter` | the players on your street chat among themselves |
 | `away` | two new lines in Global Chat and one in the Thursday Pie Club since you were here |
+| `small-things` | a player on the team, two statuses, a spoiler and a quote in Global Chat, and somebody writing in the Thursday Pie Club |
 | `dancing` | three players on your street, dancing |
 | `greeter` | you are a Greeter, and three new players are online |
 | `global-now` | two new lines in Global (its count goes up) |

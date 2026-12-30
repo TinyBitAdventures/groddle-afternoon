@@ -12548,7 +12548,7 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 /* THREADS (js/chat-threads.js, the drawer): a line of a channel, a group or an IM has a reply button
    beside its reaction button (shown as that one is), and once it has replies a "3 replies · Ada" button
    under its chips. A thread open in place has a "Back" head and its line set off over its replies. */
-.thread-reply {
+.thread-reply, .line-quote {
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
@@ -12565,11 +12565,11 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
   cursor: pointer;
   transition: opacity 0.12s ease;
 }
-.thread-reply svg { width: 1.05em; height: 1.05em; }
-.social-msg.can-thread:hover > .thread-reply, .social-msg.can-thread:focus-within > .thread-reply { opacity: 1; }
-.thread-reply:hover { border-color: var(--border-strong); color: var(--accent); }
-.thread-reply:focus-visible { opacity: 1; outline: 2px solid var(--focus); outline-offset: 1px; }
-@media (hover: none) { .thread-reply { opacity: 0.7; } }
+.thread-reply svg, .line-quote svg { width: 1.05em; height: 1.05em; }
+.social-msg.can-thread:hover > .thread-reply, .social-msg.can-thread:focus-within > .thread-reply, .social-msg.can-quote:hover > .line-quote, .social-msg.can-quote:focus-within > .line-quote { opacity: 1; }
+.thread-reply:hover, .line-quote:hover { border-color: var(--border-strong); color: var(--accent); }
+.thread-reply:focus-visible, .line-quote:focus-visible { opacity: 1; outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (hover: none) { .thread-reply, .line-quote { opacity: 0.7; } }
 /* A button of its own, with room before the next line, so it never reads as part of it (Austin 2026-11-04). */
 .thread-open {
   display: flex;
@@ -12605,8 +12605,34 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .social-thread-head { display: flex; align-items: center; gap: var(--sp-4); }
 .social-thread-title { font-weight: var(--fw-bold); color: var(--text); }
 .social-msg.is-thread-parent { padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border); }
-.thread-reply, .thread-open { -webkit-user-select: none; user-select: none; }
-@media (prefers-reduced-motion: reduce) { .thread-reply { transition: none; } }
+.thread-reply, .line-quote, .thread-open { -webkit-user-select: none; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .thread-reply, .line-quote { transition: none; } }
+/* I587 (js/chat-links.js spoilerBox): a spoiler is covered until it is pressed. */
+.chat-spoiler[data-spoiler="covered"] { display: inline-block; padding: 0 var(--sp-4); border-radius: var(--radius-sm); background: var(--text); color: var(--text-inverse); font-size: 0.88em; font-weight: 700; cursor: pointer; }
+.chat-spoiler[data-spoiler="covered"]::before { content: attr(data-cover); }
+.chat-spoiler[data-spoiler="covered"] > .chat-spoiler-words { display: none; }
+.chat-spoiler[data-spoiler="shown"] { padding: 0 3px; border-radius: var(--radius-xs); background: var(--surface-sunken); }
+.chat-spoiler:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* Beside a name (js/name-marks.js): the Team mark, a few words of status (I1008, I1346). */
+.team-mark { display: inline-block; margin-inline-start: var(--sp-2); padding: 0 5px; border: 1px solid currentColor; border-radius: var(--radius-pill); color: var(--c-chat-name-0); font-size: var(--fs-2xs); font-weight: var(--fw-heavy); line-height: 14px; vertical-align: 1px; }
+.status-words { overflow-wrap: anywhere; }
+.social-buddy-what .status-words { display: block; color: var(--text); font-size: var(--fs-sm); font-weight: 600; }
+.social-status { padding: var(--sp-2) 0 var(--sp-3); font-size: var(--fs-sm); }
+.status-view { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+.status-view[hidden], .status-form[hidden], .status-words[hidden], .status-btn[hidden] { display: none; }
+.status-form { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.status-field { flex: 1 1 100%; }
+.status-hours { flex: 1 1 auto; }
+.status-field, .status-hours { box-sizing: border-box; min-width: 0; min-height: 30px; padding: 2px var(--sp-4); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-bright); color: var(--text); font: inherit; }
+@media (pointer: coarse) { .status-field, .status-hours { font-size: 16px; } }
+.status-btn { flex: none; min-height: 28px; padding: 0 var(--sp-5); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-bright); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.status-btn:hover { border-color: var(--accent); color: var(--accent); }
+.status-said:empty { display: none; }
+.status-said { color: var(--text-muted); }
+/* Who is writing in a small chat (js/chat-typing.js). */
+.social-typing { margin: 0; padding: 0 var(--sp-2) var(--sp-1); color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; }
+.social-typing[hidden] { display: none; }
+.social-typing::after { content: "…"; }
 /* MODERATION (js/chat-delete.js, the drawer; register G567): an administrator's channel lines have a small
    Delete line button after the reply button, shown as that one is; it turns the danger colour on hover. */
 .line-delete {

@@ -120,7 +120,8 @@ import { colorizeAmounts } from '../notify-view.js?v=b1e272d5';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=e863aa8c';
 import { IM_VERB_ID } from '../player-im.js?v=5615f26b';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
-import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=a4ca6cb5';
+import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=a4ca6cb5';
+import { isTeam, onNameMarks, statusControl, statusNode, teamMark } from '../name-marks.js?v=00000000';
 import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=9819bb8a';
 import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=e253b619';
 import { bindCommandList } from './command-list.js?v=ee07399c';
@@ -225,11 +226,14 @@ export function lastLineText(lines, { label = '', section = '' } = {}) {
   if (!l) return '';
   if (l.note) return String(l.text || '');
   const who = l.mine ? 'You' : String(l.name || 'Someone');
-  if (section === 'private' && !l.mine && who === label) return String(l.text || '');
-  return `${who}: ${l.text}`;
+  const said = withoutBoldMarks(l.text || '');
+  return section === 'private' && !l.mine && who === label ? said : `${who}: ${said}`;
 }
 
+const QUOTE_TEXT = Object.freeze({ button: 'Quote', label: (name) => (name ? `Quote ${name}` : 'Quote your line') });
+
 const ICONS = {
+  quote: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 11.2C4 7.6 5.9 5.3 8.6 4.6l.5 1.2c-1.6.6-2.5 1.7-2.6 3h2.4v5H4zm7 0c0-3.6 1.9-5.9 4.6-6.6l.5 1.2c-1.6.6-2.5 1.7-2.6 3h2.4v5H11z"/></svg>',
   // #1656: a muted tab's mark (a bell, struck through), beside its quiet count.
   muted: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 10.5V7a3.5 3.5 0 0 1 6-2.45M11.5 7v3.5l1 1.5h-9"/><path d="M6.5 13.5a1.6 1.6 0 0 0 3 0"/><path d="m2.5 2.5 11 11"/></svg>',
   expand: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m12 5-5 5 5 5"/></svg>',
@@ -757,6 +761,28 @@ export function mountSocialDrawer({
     threadRows.get(tk).add(row);
     paintThread(row);
   }
+  /** Austin 2026-12-30: the quote button, after the reply button: their words go over yours in the box (js/chat-style.js quoteOf). */
+  const quoteRows = new WeakSet();
+  function decorateQuote(row, line, chatId) {
+    if (!online || !form || quoteRows.has(row) || line.note || line.sep || !line.text || chatId === 'party' || tabs.get(chatId)?.compose === false) return;
+    quoteRows.add(row);
+    const b = el('button', { type: 'button', class: 'line-quote', 'data-line-quote': '', 'aria-label': QUOTE_TEXT.label(line.mine ? '' : line.name), title: QUOTE_TEXT.button });
+    b.innerHTML = ICONS.quote;
+    b.addEventListener('pointerdown', (e) => {
+      if (e.button === 0) e.preventDefault?.();
+    });
+    b.addEventListener('click', () => {
+      whoAmI();
+      input.value = quoteOf(line.mine ? myName() : line.name, line.text) + String(input.value || '');
+      input.focus?.({ preventScroll: true });
+      input.setSelectionRange?.(input.value.length, input.value.length);
+      input.dispatchEvent?.(new Event('input', { bubbles: true }));
+    });
+    const before = row.querySelector?.('[data-thread-reply]') || row.querySelector?.('[data-react-add]');
+    if (before) row.insertBefore(b, before.nextSibling ?? null);
+    else row.append(b);
+    row.classList.add('can-quote');
+  }
   function updateThread(tk) {
     const set = threadRows.get(tk);
     if (!set) return 0;
@@ -1080,6 +1106,7 @@ export function mountSocialDrawer({
   const decorateRow = (node, line, chatId = '', modChat = chatId) => {
     if (reactUI && line?.rk && !line.note && !line.sep) reactUI.decorate(node, line);
     if (chatId) decorateThread(node, line, chatId);
+    if (modChat) decorateQuote(node, line, modChat);
     if (modChat || editParts.has(node) || revParts.has(node)) decorateEdit(node, line, modChat);
     if (modChat || deleteParts.has(node)) decorateDelete(node, line, modChat);
     return node;
@@ -1189,8 +1216,11 @@ export function mountSocialDrawer({
   localHead.append(localBar, whoList);
   const log = el('div', { class: 'social-log', role: 'log', tabindex: '0', 'data-social-log': '' });
   view.append(convHead, viewHead, log);
+  // Who is writing in the small chat that shows (js/chat-typing.js). Seen, not read out: it changes all the time.
+  const typingLine = el('p', { class: 'social-typing', 'data-social-typing': '', hidden: true });
+  let typing = null;
   const compose = el('div', { class: 'social-compose', 'data-social-compose': '' });
-  if (form) compose.append(form);
+  if (form) compose.append(typingLine, form);
   if (sendBtn) {
     sendBtn.innerHTML = ICONS.send;
     sendBtn.setAttribute('aria-label', 'Send');
@@ -1623,6 +1653,10 @@ export function mountSocialDrawer({
   const OWN_NAME = 'own-name';
   // A change draws every line again: the names in the log wear the new colour at once.
   onNamePicks(() => render());
+  onNameMarks(() => {
+    statusOwn?.draw();
+    render();
+  });
 
   /** Your own name on a line, as a button: a click, a tap, a right-click, Enter or Shift+F10 opens its six colours. */
   function ownNameButton(line, words) {
@@ -1684,7 +1718,8 @@ export function mountSocialDrawer({
     else if (online && playerMenu && !line.mine && line.playerId > 0) who.append(nameButton(line));
     else who.textContent = line.mine ? 'You' : line.name || 'Someone';
     // I899: a message of several lines starts under the name, so its lines stand together.
-    p.append(who, document.createTextNode(String(line.text ?? '').includes('\n') ? '\n' : ' '));
+    const team = online ? teamMark(line.playerId, document) : null;
+    p.append(who, ...(team ? [team] : []), document.createTextNode(String(line.text ?? '').includes('\n') ? '\n' : ' '));
     // LINKS (js/chat-links.js): the addresses in what was said are links (text nodes only).
     appendLinkedText(p, String(line.text ?? ''), { doc: document });
     if (line.edited > 0 && line.rk) {
@@ -1709,7 +1744,7 @@ export function mountSocialDrawer({
     if (!c) caches.set(name, (c = createNodeCache()));
     return c;
   }
-  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0, l.mine || l.own ? Boolean(nameColours) : playerNameSlot(l.playerId, l.name || 'Someone')]);
+  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0, l.mine || l.own ? Boolean(nameColours) : playerNameSlot(l.playerId, l.name || 'Someone'), online && isTeam(l.playerId)]);
   const entryKey = (e) => JSON.stringify(['a', e.id ?? 0, e.kind, e.text, e.html || '', e.count || 1, e.at]);
 
   /**
@@ -1838,7 +1873,7 @@ export function mountSocialDrawer({
       const what = menu
         ? el('button', { type: 'button', class: 'social-buddy-what', 'data-social-here-who': String(r.id), 'aria-haspopup': 'menu', 'aria-keyshortcuts': 'Shift+F10' })
         : el('span', { class: 'social-buddy-what' });
-      what.append(el('span', { class: 'social-buddy-name' }, r.name));
+      what.append(el('span', { class: 'social-buddy-name' }, r.name), ...marksOf(r.id));
       li.append(av, what);
       ul.append(li);
     }
@@ -1887,11 +1922,24 @@ export function mountSocialDrawer({
     return row;
   }
 
+  /** Beside a name in the lists: the Team mark, then their few words of status (js/name-marks.js). */
+  const marksOf = (id) => [teamMark(id, document), statusNode(id, document)].filter(Boolean);
+  /** I1346: your own status, over the Buddies list; one node, kept over redraws. */
+  let statusOwn = null;
+  let statusSave = null;
+  function statusRow() {
+    if (!statusSave) return null;
+    statusOwn ||= statusControl({ mine: () => globalThis.groddleRealtime?.client?.me?.id, save: (text, hours) => statusSave(text, hours), doc: document, className: 'social-status' });
+    return statusOwn.node;
+  }
+
   function renderBuddies() {
     const data = buddyData();
     const out = [];
     const offline = offlineRow();
     if (offline) out.push(offline);
+    const status = statusRow();
+    if (status) out.push(status);
     if (!data) {
       out.push(el('p', { class: 'social-empty' }, 'Loading your buddies…'));
       return out;
@@ -1923,7 +1971,7 @@ export function mountSocialDrawer({
       // #1926: the pinned ones, first in the list, wear a small pin.
       if (r.pinned) name.append(el('span', { class: 'social-buddy-pin', role: 'img', 'aria-label': 'Pinned', title: 'Pinned' }));
       if (r.online && r.afk) name.append(el('span', { class: 'social-buddy-afk', title: 'Away from keyboard' }, 'AFK'));
-      what.append(name, el('small', {}, r.where));
+      what.append(name, ...marksOf(r.id), el('small', {}, r.where));
       li.append(av, what);
       for (const act of r.actions || []) {
         const b = el('button', { type: 'button', class: 'social-chip', 'aria-label': `${act.label} ${r.name}` }, act.label);
@@ -2033,8 +2081,17 @@ export function mountSocialDrawer({
     render();
   }
 
+  function drawTyping() {
+    const text = typing?.text(tab) || '';
+    if (typingLine.textContent === text && typingLine.hidden === !text) return;
+    typingLine.textContent = text;
+    typingLine.hidden = !text;
+    keepLogEnd();
+  }
+
   function renderView() {
     const t = current();
+    drawTyping();
     const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
     renderConvHead(t);
     const th = thread && thread.chat === t.id ? thread : null;
@@ -2296,7 +2353,7 @@ export function mountSocialDrawer({
     const now = Date.now();
     if (now - (calledAt.get(l.playerId) || 0) < 20_000) return;
     calledAt.set(l.playerId, now);
-    onCall({ name: l.name, where: t.id === 'global' ? 'Global Chat' : t.id === 'local' ? 'Local' : t.label, text: l.text });
+    onCall({ name: l.name, where: t.id === 'global' ? 'Global Chat' : t.id === 'local' ? 'Local' : t.label, text: withoutBoldMarks(l.text) });
   }
   /** The name an @ calls you by, once the server has said who you are (a character may be changed). */
   function whoAmI() {
@@ -2729,13 +2786,26 @@ export function mountSocialDrawer({
     newLineButton(input, { before: sendBtn });
     // After bindChatInput's own input listener, which has fitted the box (and so the log) by now.
     input.addEventListener('input', keepLogEnd);
+    input.addEventListener('input', () => typing?.typed(tab, input.value));
   }
   // Before every other submit handler (they listen on the form or on this dock later):
   // keep the line for Up, and send a Party tab's line to the party (/p, party-feature).
   dock.addEventListener('submit', (e) => {
     if (e.target !== form || !input) return;
-    const text = String(input.value || '');
+    let text = String(input.value || '');
     history.push(text);
+    typing?.sent(tab);
+    // I587: "/spoiler words" is the words covered.
+    const covered = spoilerCommand(text);
+    if (covered !== null) {
+      if (!covered) {
+        e.preventDefault?.();
+        e.stopImmediatePropagation?.();
+        return;
+      }
+      text = covered;
+      input.value = covered;
+    }
     // I1342: something said while a search shows: back to the chat, where it lands.
     if (findOpen && text.trim() && chatSearchKey(tab)) {
       shutFind();
@@ -3403,6 +3473,20 @@ export function mountSocialDrawer({
     setChatSearch(state) {
       chatSearch = state || null;
       render();
+    },
+    /** I1346: keeps your few words of status: save(text, hours) => what went wrong, '' for nothing. */
+    setStatusWords(save) {
+      statusSave = save || null;
+      render();
+    },
+    /** The dots of the small chats (features/chat-typing-feature.js: js/chat-typing.js createTyping). */
+    setTyping(state) {
+      typing = state || null;
+      drawTyping();
+    },
+    /** Who writes in a chat changed. */
+    typingIn(id) {
+      if (id === tab) drawTyping();
     },
     /** I1309: the colour of your own name (name-colour-feature.js: { pick, change(c) }). */
     setNameColours(state) {

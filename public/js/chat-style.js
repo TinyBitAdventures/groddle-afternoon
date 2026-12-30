@@ -6,6 +6,9 @@
  * or more in a row that start "- " or "1. " a list, "> " a quote, lines between ``` and ``` a code block
  * (chatBlocks). One such list line alone stays as typed: "- Mab" signs a message, "1. yes" answers one.
  *
+ * I587 (Austin 2026-12-30): ||word|| is a spoiler, covered until each reader presses it. coverSpoilers() is what
+ * a place that shows only plain words has (a bubble, a list's preview, a notice): "(spoiler)".
+ *
  * Only the drawing changes: a line is sent, kept, filtered, reported and edited as it was typed.
  *
  * A mark counts only when it touches the words inside it, touches no letter, digit or other mark outside it, and
@@ -58,6 +61,73 @@ function joinsWords(s, a, b, out) {
   let piece = 0;
   while (piece <= FILTER_PIECE && FILTER_WORD.test(inner(piece))) piece += 1;
   return piece <= FILTER_PIECE;
+}
+
+/** Bars touch no letter, digit, mark or other bar outside, so taking them away joins nothing. */
+const SPOILER = /\|\|(?=[^\s|])((?:(?!\|\|).)*[^\s|])\|\|(?!\|)/gu;
+const joinsSpoiler = (c) => Boolean(c) && (WORD.test(c) || /[|*_~]/.test(c));
+
+/** The ||spoilers|| of one line: { a, b } with their bars. Bars in `code` are the code's own. */
+function spoilersOf(line) {
+  const out = [];
+  if (!line.includes('||')) return out;
+  let s = line;
+  for (const { a, b } of codesOf(line)) s = s.slice(0, a) + OPAQUE.repeat(b - a) + s.slice(b);
+  for (const m of s.matchAll(SPOILER)) {
+    const [a, b] = [m.index, m.index + m[0].length];
+    if (SOMETHING.test(m[1]) && !joinsSpoiler(charBefore(s, a)) && !joinsSpoiler(charAfter(s, b)) && !joinsWords(s, a, a + 2, -1) && !joinsWords(s, b - 2, b, 1)) out.push({ a, b });
+  }
+  return out;
+}
+
+/** What stands for a spoiler where it cannot be opened. */
+export const SPOILER_WORD = '(spoiler)';
+
+/** PURE: `text` with every spoiler covered, for a place that shows plain words. */
+export function coverSpoilers(text) {
+  const s = String(text ?? '');
+  if (!s.includes('||')) return s;
+  return s.split('\n').map((line) => {
+    let out = '';
+    let at = 0;
+    for (const { a, b } of spoilersOf(line)) {
+      out += line.slice(at, a) + SPOILER_WORD;
+      at = b;
+    }
+    return out + line.slice(at);
+  }).join('\n');
+}
+
+/** PURE: what "/spoiler words" says: each line covered. '' for no words, null for another text. */
+export function spoilerCommand(text) {
+  const m = /^\s*\/spoiler(?:\s+([\s\S]*))?$/i.exec(String(text ?? ''));
+  if (!m) return null;
+  return String(m[1] || '').split('\n').map((l) => l.replace(/\s*\|\|+\s*/g, ' ').trim()).filter(Boolean).map((l) => `||${l}||`).join('\n');
+}
+
+/** The most of a line that is quoted. */
+export const QUOTE_CHARS = 140;
+
+/** PURE: a line with the lines it quotes left out; itself when nothing else is in it. */
+export function withoutQuotes(text) {
+  const s = String(text ?? '');
+  if (!/^\s*>\s/m.test(s)) return s;
+  return s.split('\n').filter((l) => !QUOTE.test(l)).join('\n').trim() || s;
+}
+
+/**
+ * PURE: the line that answers `name`'s with their words over it: "> Ada: what they said" and an empty line to
+ * write on. One line, cut at a word; what they quoted themselves is left out, and a spoiler that would be cut
+ * is covered.
+ */
+export function quoteOf(name, text) {
+  // Their @ goes: a quote calls nobody again.
+  let words = withoutQuotes(text).replace(/```/g, ' ').replace(/(^|\s)@(?=\S)/g, '$1').replace(/\s+/g, ' ').trim();
+  if (words.length > QUOTE_CHARS) {
+    words = coverSpoilers(words).slice(0, QUOTE_CHARS);
+    words = `${words.slice(0, Math.max(words.lastIndexOf(' '), QUOTE_CHARS / 2)).trim()}…`;
+  }
+  return words ? `> ${String(name || 'Someone').trim()}: ${words}\n` : '';
 }
 
 /** The `code` of one line: { a, b } with its marks. */
@@ -122,12 +192,12 @@ function runsOf(line) {
 }
 
 /**
- * PURE: `text` as the pieces to draw, in order: { from, to, bold, italic, struck, code } over its own characters, the marks that
+ * PURE: `text` as the pieces to draw, in order: { from, to, bold, italic, struck, code, spoiler (which one) } over its own characters, the marks that
  * style something left out. null when nothing is styled.
  */
 export function styleRanges(text) {
   const s = String(text ?? '');
-  if (!/[*_~`]/.test(s)) return null;
+  if (!/[*_~`]|\|\|/.test(s)) return null;
   const out = [];
   let any = false;
   let base = 0;
@@ -152,13 +222,20 @@ export function styleRanges(text) {
       spans.push({ from: a + 1, to: b - 1, as: 'code' });
       for (const x of [a, a + 1, b - 1, b]) cuts.add(x);
     }
+    for (const { a, b } of spoilersOf(line)) {
+      any = true;
+      skip.add(a);
+      skip.add(b - 2);
+      spans.push({ from: a + 2, to: b - 2, as: 'spoiler' });
+      for (const x of [a, a + 2, b - 2, b]) cuts.add(x);
+    }
     const at = [...cuts].sort((a, b) => a - b);
     for (let i = 0; i + 1 < at.length; i += 1) {
       const [from, to] = [at[i], at[i + 1]];
       if (skip.has(from)) continue;
       const on = spans.filter((x) => from >= x.from && to <= x.to);
       const is = (as) => on.some((x) => x.as === as);
-      out.push({ from: base + from, to: base + to, bold: is('bold'), italic: is('italic'), ...(is('struck') ? { struck: true } : {}), ...(is('code') ? { code: true } : {}) });
+      out.push({ from: base + from, to: base + to, bold: is('bold'), italic: is('italic'), ...(is('struck') ? { struck: true } : {}), ...(is('code') ? { code: true } : {}), ...(is('spoiler') ? { spoiler: base + on.find((x) => x.as === 'spoiler').from } : {}) });
     }
     base += line.length + 1;
     if (base <= s.length) out.push({ from: base - 1, to: base, bold: false, italic: false });
@@ -223,10 +300,11 @@ export function chatBlocks(text) {
 
 /**
  * PURE: a line where only one plain style can be drawn (the speech bubble over a player, a list's one-line
- * preview): the double stars of bold words go, *waves* and the rest stay as typed.
+ * preview): the double stars of bold words go, *waves* and the rest stay as typed. A spoiler is covered there,
+ * and the words a line answers are left out.
  */
 export function withoutBoldMarks(text) {
-  const s = String(text ?? '');
+  const s = coverSpoilers(withoutQuotes(text));
   if (!s.includes('**')) return s;
   return s.split('\n').map((line) => {
     const gone = runsOf(line).filter((r) => r.open.mark === '**').flatMap((r) => [r.open, r.close]).sort((x, y) => x.a - y.a);

@@ -146,8 +146,8 @@ describe('the site (src/NameColour.php)', { skip: dbSkip }, () => {
     for (const [body, status] of Object.entries(r.bad)) assert.equal(status, 400, body);
     assert.equal(r['still none'][1].mine, null);
     assert.equal(r.pick[1].c, 3);
-    assert.deepEqual(r['seen by bo'][1], { picks: { 7: 3, 8: 0 }, mine: 0 }, 'a player named in the body changes nothing');
-    assert.deepEqual(r.after[1], { picks: { 8: 0 }, mine: null });
+    assert.deepEqual(r['seen by bo'][1], { picks: { 7: 3, 8: 0 }, mine: 0, team: [] }, 'a player named in the body changes nothing');
+    assert.deepEqual(r.after[1], { picks: { 8: 0 }, mine: null, team: [] });
   });
 
   it('signed in with a character only; never kept by a cache; a dozen changes a minute', () => {

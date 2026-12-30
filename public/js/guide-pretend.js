@@ -351,6 +351,7 @@
   const profile = { about: '', avatar: null, home: null, tower: null, homeLayout: null };
   const presence = { off: false };
   const nameColours = {};
+  const status = Object.fromEntries(Object.entries(state.status || {}).map(([id, text]) => [id, { text, until: start + 4 * 3600e3 }]));
   let saved = 1;
 
   /** [method, path under groddle/v1/, (match, body, params) -> body or [status, body]] */
@@ -372,7 +373,15 @@
       const n = state.away?.[ch] || 0;
       return [ch, { lid: log(ch).at(-1 - n)?.lid || 0, n }];
     })) })],
-    ['GET', /^name-colours$/, () => ({ picks: nameColours, mine: nameColours[me.id] ?? null })],
+    ['GET', /^name-colours$/, () => ({ picks: nameColours, mine: nameColours[me.id] ?? null, team: state.team || [] })],
+    // I1346: a few words of status beside a name.
+    ['GET', /^status-words$/, () => ({ words: status })],
+    ['PUT', /^account\/status-words$/, (m, b) => {
+      const text = String(b.text || '').slice(0, 60);
+      if (text) status[me.id] = { text, until: Date.now() + b.hours * 3600e3 };
+      else delete status[me.id];
+      return { text, until: status[me.id]?.until || 0, live: true };
+    }],
     ['PUT', /^account\/name-colour$/, (m, b) => {
       if (b.c === null) delete nameColours[me.id];
       else nameColours[me.id] = b.c;
@@ -828,7 +837,10 @@
   const QUIET = new Set(['active', 'afk', 'buddy_tell', 'feat_add', 'feat_ack', 'garden_ack', 'garlic_breath', 'gift_holds', 'greeter_mute', 'greeter_sync', 'hi_ack', 'hi_hit', 'home_access_tell', 'home_key_tell', 'home_pass', 'im_read', 'listen_set',
     'love_set', 'mail_tell', 'meteor_sync', 'new_ur_sync', 'obj_dig', 'obj_mine', 'owed_ack', 'patch_ack', 'pets_put', 'project_ack', 'quoin_status', 'radiance_watch', 'rook_attacks', 'rook_sync', 'summon_paid', 'trade_ack', 'verb_landed', 'verbs_influence', 'seat', 'hall_goals_sync', 'hall_shrine_sync', 'birthday_sync', 'event_sync', 'emote_off', 'bacon_sniff']);
 
+  /** Somebody writes in a small chat ('group:9901', or their IM). */
+  const typingAt = (channel, id) => push({ t: 'chat_typing', ...(String(channel).startsWith('group:') ? { channel } : { with: id }), id, name: nameOf(id) });
   const HEARD = {
+    chat_typing: () => {},
     auth: () => push({ t: 'hello', you: me, off: presence.off, halls: true, hallExtras: false, look: true, wait: 5000, aptTowers: [], upkeep: '' }),
     ping: () => push({ t: 'pong' }),
     join(m) {
@@ -876,7 +888,7 @@
     buddies_watch: () => push({ t: 'buddies_status', online: [...cast.values()].filter((p) => online(p) && (buddies.has(p.id) || reverse.has(p.id))).map(statusRow) }),
     presence_watch: () => push({ t: 'presence_count', n: world.onlineCount }),
     greeter_new_players: () => state.greeter && push({ t: 'greeter_new_players', players: state.fresh.map((f) => ({ ...who(f.id), level: f.level, street: f.away ? undefined : homeStreet })) }),
-    groups_watch: () => { push({ t: 'groups_status', groups: groups.filter(memberOf).map((g) => g.id), channels: ['global', 'help', 'trade'], newbie: true, open: [...chats.channels.filter((c) => c !== 'greeters'), ...groups.filter(memberOf).filter((g) => !chats.closed.includes(g.id)).map((g) => `group:${g.id}`)].filter((c) => { HEARD.channel_join({ channel: c }); return true; }) }); push({ t: 'channel_places', places: {} }); },
+    groups_watch: () => { push({ t: 'groups_status', groups: groups.filter(memberOf).map((g) => g.id), channels: ['global', 'help', 'trade'], newbie: true, open: [...chats.channels.filter((c) => c !== 'greeters'), ...groups.filter(memberOf).filter((g) => !chats.closed.includes(g.id)).map((g) => `group:${g.id}`)].filter((c) => { HEARD.channel_join({ channel: c }); return true; }), typing: true }); push({ t: 'channel_places', places: {} }); },
     channel_read: () => {},
     channel_join: (m) => push({ t: 'channel_joined', channel: m.channel, history: log(m.channel).slice(-50).map(wire) }),
     channel_leave: (m) => push({ t: 'channel_left', channel: m.channel }),
@@ -884,6 +896,7 @@
       speak(m.channel, me.id, m.text);
       const by = answerer(peopleIn(m.channel), m.text);
       const words = by && reply(m.channel.startsWith('group:') ? 'group' : m.channel, m.text);
+      if (words && m.channel.startsWith('group:')) after(0.6, () => typingAt(m.channel, by));
       if (words) after(2.4, () => speak(m.channel, by, words));
     },
     channel_who: (m) => push({ t: 'channel_note', channel: m.channel, text: roster(peopleIn(m.channel).map(nameOf)) }),
@@ -900,6 +913,7 @@
       if (!cast.has(to)) { push({ t: 'im_no', reason: to === me.id ? 'self' : 'offline', with: to }); return; }
       if (ignoring.has(to)) { push({ t: 'im_no', reason: 'on your ignore list', with: to }); return; }
       im(to, me.id, m.text, Number(m.parent) || 0);
+      if (cast.get(to).online) after(0.7, () => typingAt('im', to));
       if (cast.get(to).online) after(2.6, () => im(to, to, reply('im', m.text), Number(m.parent) || 0));
     },
     im_read: (m) => { const c = ims.get(Number(m.with)); if (c) c.unread = 0; },
@@ -1059,6 +1073,7 @@
 
   /** What a state's `then` can make happen. */
   const EVENTS = {
+    typing: (tab, id) => typingAt(tab, id),
     say: sayHere,
     channel: speak,
     im: (by, text) => im(by, by, text),

@@ -129,6 +129,8 @@ import { keyRingFeature } from './key-ring-feature.js?v=bcfed95c'; FEATURES.push
 // I780 (ours, Austin 2026-12-24): what the magic rock holds for a full pack slows you; a Lab opt-in.
 import { encumberedFeature } from './encumbered-feature.js?v=b2ff6ac2'; FEATURES.push(encumberedFeature);
 import { placesSignpostFeature } from './places-signpost-feature.js?v=00000000'; FEATURES.push(placesSignpostFeature);
+// I1328 (ours, Austin 2026-12-30): two players swap homes; a Lab opt-in.
+import { homeSwapFeature } from './home-swap-feature.js?v=00000000'; FEATURES.push(homeSwapFeature);
 import { testerLabFeature } from './tester-lab-feature.js?v=dd6abec7'; FEATURES.push(testerLabFeature);
 import { hostEventFeature } from './host-event-feature.js?v=d9fc9a46'; FEATURES.push(hostEventFeature);
 import { finderFeature } from './finder-feature.js?v=0cc376e2'; FEATURES.push(finderFeature);
@@ -238,6 +240,7 @@ import { chatReactionsFeature } from './chat-reactions-feature.js?v=e80233f8'; F
 import { chatThreadsFeature } from './chat-threads-feature.js?v=ec9bf553'; FEATURES.push(chatThreadsFeature);
 import { presenceMpFeature } from './presence-mp-feature.js?v=346bf541'; FEATURES.push(presenceMpFeature);
 import { nameColourFeature } from './name-colour-feature.js?v=00000000'; FEATURES.push(nameColourFeature);
+import { chatTypingFeature } from './chat-typing-feature.js?v=00000000'; FEATURES.push(chatTypingFeature);
 import { chatSearchFeature } from './chat-search-feature.js?v=00000000'; FEATURES.push(chatSearchFeature);
 import { communityMpFeature } from './community-mp-feature.js?v=af239511'; FEATURES.push(communityMpFeature);
 import { questPlateFeature } from './quest-plate-feature.js?v=8082b7d5'; FEATURES.push(questPlateFeature);
