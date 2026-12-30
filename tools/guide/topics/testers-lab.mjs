@@ -10,6 +10,7 @@ export default {
       p: [
         'Helping is the way in. When you report something that goes wrong, or an idea, and it helps the game, you earn report points. **Over 25 points** and the Lab is open to you, on all by itself.',
         'Click the bug on the top bar to open Reports, and **Write to us** to send one. Once you are a tester, a line at the top says **The Testers’ Lab**, with an **Enter** button. The Lab is also a card in Your places.',
+        'A community map you made helps too, once the Lab is open to you. When 10 other players have voted for it, it adds 10 points, for up to two maps. The points last while the map is shared and keeps its votes. **Clearance** shows how each one is doing.',
         'More points open more of the room:',
       ],
       list: [

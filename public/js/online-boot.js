@@ -409,6 +409,8 @@ export function bootDataFrom({ account, session, save, writer = '' }) {
     ...(session.madeForYou === true ? { madeForYou: true } : {}),
     ...(session.testerLab === true ? { testerLab: true } : {}),
     ...(Number.isFinite(Number(session.testerPoints)) ? { testerPoints: Number(session.testerPoints) } : {}),
+    // I557: report points with what the player's maps add (the site's sum); the Lab's own numbers show this one.
+    ...(Number.isFinite(Number(session.testerLabPoints)) ? { testerLabPoints: Number(session.testerLabPoints) } : {}),
     ...(Number.isFinite(Number(session.testerTier)) ? { testerTier: Math.max(0, Math.min(5, Math.floor(Number(session.testerTier)))) } : {}),
     ...(session.architectPlaque === true ? { architectPlaque: true } : {}),
   };

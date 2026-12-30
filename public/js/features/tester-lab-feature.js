@@ -45,6 +45,7 @@ import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=72ba1c4e';
 import { libraryJob } from '../group-hall-library.js?v=312cecad';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
+import { mapsYouMadeCard } from '../tester-lab-maps.js?v=00000000';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
   TESTER_LAB_BOUNDS,
@@ -83,6 +84,7 @@ import {
   testerLabEcology,
   testerLabNextTier,
   testerLabPreview,
+  testerLabPoints,
   testerLabTier,
   testerLabTierInfo,
   testerLabUnlockedTier,
@@ -177,7 +179,7 @@ const inSideRoom = (engine) => inWeirdRoom(engine) || inLabHome(engine);
 const screen = (x, y) => ({ x: x - TESTER_LAB_BOUNDS.l, y: y - TESTER_LAB_BOUNDS.t });
 
 function playerPoints(engine) {
-  if (isMp(engine)) return Math.max(0, Math.floor(Number(globalThis.GRODDLE_MP_BOOT?.testerPoints) || 0));
+  if (isMp(engine)) return testerLabPoints();
   const t = testerLabTier(engine);
   return testerLabTierInfo(t)?.min || 0;
 }
@@ -408,6 +410,12 @@ const STYLE = `
 }
 .tlab-honor-entry strong { font-size: var(--fs-md); color: var(--c-gold-93b); }
 .tlab-honor-entry span { font-size: var(--fs-sm); color: var(--c-slate-82); font-weight: 700; }
+
+.tlab-maps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tlab-map { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; font-size: var(--fs-md); line-height: 1.4; color: var(--c-slate-98); }
+.tlab-map span { min-width: 0; overflow-wrap: anywhere; }
+.tlab-map strong { font-weight: 700; color: var(--c-slate-82); }
+.tlab-map.is-won strong { color: var(--c-green-87); }
 
 .tlab-toggle-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -1444,6 +1452,17 @@ async function fetchHonorRoll(engine) {
   }
 }
 
+/** I557: the player's shared maps and the Lab points they add, or null on a site without the list. */
+async function fetchLabMaps() {
+  const nonce = globalThis.GRODDLE_MP_BOOT?.nonce;
+  const res = await fetchRetry(`${apiBaseFromBoot()}tester-lab/maps`, {
+    credentials: 'same-origin', cache: 'no-store', ...(nonce ? { headers: { 'X-WP-Nonce': nonce } } : {}),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
 export async function toggleArchitectPlaque(engine, next) {
   readEngineState(engine);
   if (testerLabTier(engine) < 5) {
@@ -1592,6 +1611,7 @@ export function openClearanceModal(engine) {
   }, [
     buildTierProgressBanner(engine),
     el('div', { class: 'tlab-card-row' }, ladderRows),
+    isMp(engine) ? mapsYouMadeCard(el, fetchLabMaps) : null,
     honorBox,
     perksCard,
   ]);

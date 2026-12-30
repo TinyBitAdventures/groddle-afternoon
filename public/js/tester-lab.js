@@ -643,6 +643,15 @@ export function testerLabPreviewTier(engine, opts = {}) {
 }
 
 /**
+ * The points the Lab goes by online: the site's testerLabPoints (report points, a linked main's, and what
+ * their maps add, I557), or testerPoints from a site that does not send it.
+ */
+export function testerLabPoints(boot = globalThis.GRODDLE_MP_BOOT) {
+  const n = (v) => Math.max(0, Math.floor(Number(v) || 0));
+  return Math.max(n(boot?.testerPoints), n(boot?.testerLabPoints));
+}
+
+/**
  * Live Tester Tier (0..5):
  * - Online: boot.admin === true -> 5; else max(boot.testerTier, testerTierForPoints(boot.testerPoints), boot.testerLab ? 1 : 0).
  * - Solo: ?qa=testerlab defaults to 5, or &labtier=1..5.
@@ -691,7 +700,7 @@ export function testerLabPlaceSubtitle(engine, boot = globalThis.GRODDLE_MP_BOOT
   const info = testerLabTierInfo(tier);
   if (!info) return 'Secret lab · >25 pts';
   if (engine?.mode === 'multiplayer') {
-    const pts = Math.max(0, Math.floor(Number(boot?.testerPoints) || 0));
+    const pts = testerLabPoints(boot);
     if (boot?.admin === true && pts < info.min) return `${info.label} · Admin`;
     if (pts > 0) return `${info.label} · ${pts.toLocaleString('en-US')} pts`;
     return `${info.label} · ${info.short}`;
