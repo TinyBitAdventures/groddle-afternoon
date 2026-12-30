@@ -59,7 +59,7 @@ describe('#1978 An Autumn Day clearing guidance, HUD counter, and authentic SFX'
   it('keeps the unsolved crow over the scrambled words rather than on the far stone', () => {
     const slots = autumn.sentenceSlots();
     assert.ok(autumn.CLEARING.perch.x >= slots[0].x && autumn.CLEARING.perch.x <= slots[slots.length - 1].x);
-    assert.ok(autumn.CLEARING.land.x > autumn.CLEARING.x1 && autumn.CLEARING.land.x < slots[0].x);
+    assert.ok(autumn.CLEARING.land.x < slots[0].x, 'then it lands beside the sentence');
   });
 
   it('shows sentence progress instead of 6/6 words once the clearing sentence appears', () => {

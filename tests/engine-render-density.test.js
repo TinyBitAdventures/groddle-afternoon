@@ -52,7 +52,7 @@ test('a large Retina stage gets more than 2 backing px per world px, a phone get
   assert.ok(desktop > 2, `desktop ${desktop}`);
   assert.equal(phone, 1);
 
-  const { landscapeArt, wantsHiresPieces } = await import('../public/js/features/homes-feature.js?v=4a7b375e');
+  const { landscapeArt, wantsHiresPieces } = await import('../public/js/features/homes-feature.js?v=08d62192');
   // House interiors: 3x pieces past 2.25, read from engine.resolution.
   assert.equal(wantsHiresPieces({ resolution: desktop }), true);
   assert.equal(wantsHiresPieces({ resolution: phone }), false);
@@ -71,6 +71,6 @@ test('each density reader takes engine.resolution', () => {
   assert.match(tower, /denseSprite\(BENCH_ART, BENCH_SCALE \* \(engine\?\.resolution \|\| 1\)\)/);
   assert.match(read('js/features/meditation-feature.js'), /ORB_TOOL_SHEET\.frameW\) \* \(engine\.resolution \|\| 1\)/);
   assert.match(read('js/features/shrine-hint-feature.js'), /engine\.canvas\?\.getBoundingClientRect/);
-  assert.equal((read('js/quest-rooms/an-autumn-day.js').match(/ctx\.engine\?\.resolution/g) || []).length, 2);
+  assert.equal((read('js/quest-rooms/an-autumn-day.js').match(/ctx\.engine\?\.resolution/g) || []).length, 3);
   assert.match(read('js/quest-rooms/being-watched.js'), /resolution: ctx\.engine\?\.resolution \}/);
 });

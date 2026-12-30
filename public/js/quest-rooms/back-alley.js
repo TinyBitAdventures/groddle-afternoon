@@ -48,12 +48,12 @@
 
 import { autoplayLog, runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=8e144d04';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=2d1236e3';
 import { STATION_FLOOR, stationArrival, stationByTsid, stationScreen, surfaceStation } from '../subway.js?v=a5efa28d';
-import { ALLEY, ALLEY_ART, ALLEY_SET, SHADY, alleyPlatforms, drawAlley, inEnteredBox } from './back-alley-set.js?v=6158237e';
+import { ALLEY, SHADY, alleyPlatforms, drawAlley, inEnteredBox } from './back-alley-set.js?v=a751ea5f';
 import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 
-export { ALLEY, ALLEY_ART, ALLEY_SET, alleyPlatforms };
+export { ALLEY, alleyPlatforms };
 
 export const QUEST = 'fuelmaking_refuel_robot';
 export const ROOM_ID = 'back_alley';
@@ -460,8 +460,8 @@ export const room = {
       label: 'The Back Alley',
       hubName: 'Instance',
       width: ALLEY.W,
-      height: ALLEY.FLOOR + 140,
-      background: drawAlley(ctx.PIXI),
+      height: ALLEY.H,
+      background: drawAlley(ctx.PIXI, ctx.engine),
       platforms: alleyPlatforms(ctx.kit),
       spawn: { x: ALLEY.spawnX, y: ALLEY.FLOOR },
     };
@@ -490,7 +490,7 @@ export const room = {
     const p = ctx.player;
     if (!p) return;
     const busy = ctx.dialogOpen() || ctx.engine.acting();
-    // The back_alley_entered box: from the Bureaucrat's wall to the log.
+    // The back_alley_entered box: from the hall's wall to the end of the log.
     if (!ctx.data.talked && !ctx.data.talking && !busy && inEnteredBox(p.x)) proposition(ctx);
   },
 

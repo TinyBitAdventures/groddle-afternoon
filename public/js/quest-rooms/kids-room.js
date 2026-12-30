@@ -2,11 +2,10 @@
  * Mr. Block's playroom (`kids_room`, template LIF149EVS2A22H1): Child's Play
  * (quests/letter_block_1.js) and Word Up (quests/letter_block_3.js).
  *
- * The same template hosts Four Letter Words (letter_block_2, game.js), so the
- * room matches that clean vector playroom and reuses its recovered blue
- * letter blocks (assets/sprites/quests/four-letter/letter-block-*.png, two
- * 139x197 frames). Mr. Block wears the red npc_letterblock_variant_<L> art
- * (two 121x117 frames, assets/sprites/quest-rooms/kids_room/mr-block-*.png),
+ * The same template hosts Four Letter Words (letter_block_2), which game.js runs itself in this very room
+ * (`playroom`, `teaSeats`, TEA_PARTY and the spots below); both use the recovered blue letter blocks
+ * (assets/sprites/quests/four-letter/letter-block-*.png, two 139x197 frames). Mr. Block wears the red
+ * npc_letterblock_variant_<L> art (two 121x117 frames, assets/sprites/quest-rooms/kids_room/mr-block-*.png),
  * hovering as in the source.
  *
  * Child's Play: onAccepted picks Mr. Block's letter from A B E M S T; walking
@@ -23,23 +22,35 @@
  * done_spelling_3 (+400, 40), 20+ done_spelling_5 (+800, 80); each then sets
  * `spell_words`, completing the quest (500 iMG, 500 currants, 250 mood).
  *
- * Both rooms carry the tea party between friend Bear and friend Thing
- * (callback_teaParty, exact lines and delays). The room is the Kid's Room the
- * players' Snaps show (js/kids-room-scene.js, shared with Four Letter Words):
- * friend Bear is its teddy and friend Thing the pink tall guy at the tea table.
+ * All three carry the tea party between friend Bear and friend Thing (callback_teaParty, exact lines
+ * and delays): friend Bear is the teddy and friend Thing the pink tall guy at the tea table. The source puts
+ * its first line 100 px left of the table's middle, over the pink one, and the answer 175 px right, over the
+ * teddy, and a Snap of the second quest shows the first bubble there.
+ *
+ * THE ROOM (research/hunts/room-pieces-2026-12-29/work/kids/notes.md) is 4000 x 1000, every piece Tiny Speck's own
+ * where a player's whole-room picture has it (js/quest-rooms/kids-room-art.js). You are toy sized: a full size Glitchen
+ * in a child's bedroom, as the four Snaps show, one standing on the bed, one on the tea table, one on the stool by the
+ * door. GSJS places the rest, x and y from the floor's middle: you arrive at -1528, -143 (on that stool), the blocks come
+ * at 0, 150 and 300 and 120 above the bottom, you are put at 150, -68 (the floor) and at 471, facing Mr. Block.
+ * Ours, for no source shows it: Mr. Block's own spot just right of 471 and how high he floats, the step up to the bed by
+ * the ring stacker, the walk line on the kids' table and the small stools, and where the word board hangs.
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { applyRewards } from '../quests.js?v=7defd68e';
 import { ITEM_CATALOG, isToolItem } from '../inventory.js?v=f2b875a0';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=fd83a729';
-import { playPoofIn } from '../overlay-art.js?v=8e144d04';
-import { KIDS_ROOM_FLOOR, KIDS_ROOM_H, KIDS_ROOM_W, buildKidsRoomScene } from '../kids-room-scene.js?v=e5860fc0';
+import { playPoofIn } from '../overlay-art.js?v=2d1236e3';
+import { measuredView } from '../measured-room.js?v=a07d7042';
+import { KIDS_ROOM } from './kids-room-art.js';
+import { plat } from './kit.js?v=59979f91';
 import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 
-const W = KIDS_ROOM_W;
-const H = KIDS_ROOM_H;
-const FLOOR = KIDS_ROOM_FLOOR;
+const [W, H] = KIDS_ROOM.size;
+/** GSJS x 0, y 0 in the picture: the middle of the floor's bottom edge. */
+const AT = (x, y = 0) => ({ x: W / 2 + x, y: H + y });
+/** letter_block_3.js move_avatar y -68: the feet of the tea table and the stools stand on it too. */
+export const FLOOR = AT(0, -68).y;
 const BLOCK_ART = 'assets/sprites/quests/four-letter/letter-block-';
 const ROOM_ART = 'assets/sprites/quest-rooms/kids_room/';
 
@@ -152,38 +163,88 @@ const DIALOG = {
   anagram_explain: [{ text: "Yes, you'll need to make as many three-letter words as you possibly can using only the letters A, B, E, M, S and T. It's trickier than it sounds!", response: 'Gotcha.' }],
 };
 
-/** callback_teaParty lines: [speaker, text, delay s, bubble s]. */
-const TEA_PARTY = {
+/** callback_teaParty lines: [speaker, text, delay s, bubble s]; delta_x -100 is the pink one, 175 the teddy. */
+export const TEA_PARTY = {
   letter_block_1: [
-    ['bear', 'This tea is delicious.', 0, 3],
-    ['thing', 'Why, thank you. I try to make sure never to steep it for too long.', 3, 5],
-    ['bear', 'You are a very gracious host.', 8, 3],
-    ['thing', 'Yes, I am hosting a tea party.', 11, 3],
-    ['bear', 'We are having fun.', 14, 3],
+    ['thing', 'This tea is delicious.', 0, 3],
+    ['bear', 'Why, thank you. I try to make sure never to steep it for too long.', 3, 5],
+    ['thing', 'You are a very gracious host.', 8, 3],
+    ['bear', 'Yes, I am hosting a tea party.', 11, 3],
+    ['thing', 'We are having fun.', 14, 3],
+  ],
+  letter_block_2: [
+    ['thing', 'The tea party is lovely today.', 0, 5],
+    ['bear', 'Yes. What is your favourite kind of tea?', 3, 3],
+    ['thing', "I'm glad you asked. My favourite kind of tea is every kind of tea.", 6, 5],
+    ['bear', 'What a coincidence as that is also my favourite.', 11, 5],
+    ['thing', 'It is good to have a tea party.', 16, 3],
+    ['bear', 'Yes, we should always have a tea party.', 19, 3],
+    ['thing', 'The tea party will never stop.', 22, 3],
   ],
   letter_block_3: [
-    ['bear', 'I have a confession, friend Bear.', 0, 3],
-    ['thing', 'The tea party is a time of unburdening, friend. Let your confession be heard.', 3, 5],
-    ['bear', 'Over the past several years, I feel I have lost my enthusiasm for the tea party.', 8, 6],
-    ['thing', 'I also have a confession, friend Thing.', 14, 3],
-    ['bear', 'It is unwise to trouble your soul with heavy thoughts.', 17, 5],
-    ['thing', 'Over the past several years I too have lost my enthusiasm for the tea party.', 23, 6],
-    ['bear', 'Let us be done with this ridiculous farce.', 29, 3],
-    ['thing', 'The tea party is over.', 32, 3],
-    ['bear', 'Please pass the sugar.', 37, 3],
+    ['thing', 'I have a confession, friend Bear.', 0, 3],
+    ['bear', 'The tea party is a time of unburdening, friend. Let your confession be heard.', 3, 5],
+    ['thing', 'Over the past several years, I feel I have lost my enthusiasm for the tea party.', 8, 6],
+    ['bear', 'I also have a confession, friend Thing.', 14, 3],
+    ['thing', 'It is unwise to trouble your soul with heavy thoughts.', 17, 5],
+    ['bear', 'Over the past several years I too have lost my enthusiasm for the tea party.', 23, 6],
+    ['thing', 'Let us be done with this ridiculous farce.', 29, 3],
+    ['bear', 'The tea party is over.', 32, 3],
+    ['thing', 'Please pass the sugar.', 37, 3],
   ],
 };
 
-// The Kid's Room puts the tea table at x 300 by the entrance and the puzzle right of the kids' table
-// (as Four Letter Words); the blocks keep the source's 150 px spacing.
-const BLOCK_X = [1100, 1250, 1400];
-const MR_BLOCK = { x: 1575, y: 512 };
-const TEA_X = 300;
-const BOARD_X = 1000;
-const SPAWN_X = 930;
+/** callback_createBlocks (letter_block_3.js 75-87): x 0, 150, 300 at y -120, floating (obey_physics false). */
+export const BLOCKS = [0, 150, 300].map((x) => AT(x, -120));
+/** Right of where done_spelling puts you (471, facing right). His spot and height are ours. */
+export const MR_BLOCK = { x: 2640, y: FLOOR - 40 };
+/**
+ * The middle of the tea table; the party starts once you are beside it. The two bubbles' tips are where a Snap of the
+ * second quest shows the first one, and 275 px right of it (delta_x -100 and 175), 80 lower (delta_y -550 and -470).
+ */
+export const TEA = { x: 3157, reach: 350, thing: [3061, 573], bear: [3336, 653] };
+/** Over the blocks and in view from the floor (the view is 625 px tall), clear of the outlet. */
+const BOARD = { x: 2130, y: 452 };
+/** letter_block_1.js 133: -1528, -143, on the little stool by the door. */
+export const SPAWN = { x: AT(-1528).x, y: 857 };
 
-function drawPlayroom(PIXI) {
-  return buildKidsRoomScene(PIXI, { label: 'kids-room' });
+/** What you can stand on: [id, left, right, y], along the middle of each lit top. */
+export const LEDGES = Object.freeze([
+  ['kids_stool', 412, 540, 857],
+  ['kids_table', 0, 362, 808],
+  ['kids_rings', 800, 878, 812],
+  ['kids_bed', 868, 1722, 687],
+  ['kids_tea_stool_l', 2722, 2816, 868],
+  ['kids_tea_table', 2838, 3478, 805],
+  ['kids_tea_stool_r', 3521, 3613, 866],
+]);
+
+/** The room itself, for all three of Mr. Block's quests: its picture, floor and ledges, and where you arrive. */
+export function playroom(engine, label = 'kids-room') {
+  return {
+    width: W,
+    height: H,
+    background: measuredView(engine, KIDS_ROOM, { tsid: 'kids_room', label }),
+    platforms: [
+      plat(0, FLOOR, W, FLOOR, 'invisible', { id: 'kids_floor' }),
+      ...LEDGES.map(([id, x1, x2, y]) => plat(x1, y, x2, y, 'invisible', { id })),
+    ],
+    spawn: { ...SPAWN },
+  };
+}
+
+/**
+ * Friend Bear and friend Thing are the room's own teddy and pink tall guy; their words come from two unseen
+ * spots by them, as the source's hidden_guy. `add` puts a container in the room and returns it.
+ */
+export function teaSeats(PIXI, add) {
+  const seat = ([x, y], label) => {
+    const sprite = add(new PIXI.Container());
+    sprite.x = x;
+    sprite.y = y + 72; // the bubble's tip: the seat's own 60 px and the 12 px gap above it
+    return { sprite, label, artHeight: 60 };
+  };
+  return { thing: seat(TEA.thing, 'Thing'), bear: seat(TEA.bear, 'Bear') };
 }
 
 function blockTexture(PIXI, letter, frame = 0) {
@@ -215,7 +276,6 @@ function mrBlockSprite(ctx, letter) {
   if (isLoaded(base)) apply();
   else onLoaded(base, apply);
   standOnFeet(spr);
-  spr.scale.set(1.15);
   return spr;
 }
 
@@ -282,8 +342,8 @@ async function anagramStart(ctx) {
 /* Word Up blocks                                                      */
 /* ------------------------------------------------------------------ */
 
-/** A block's height in the room (the 197 px cell at 0.74). */
-const BLOCK_H = Math.round(197 * 0.74);
+/** A block's own height (the lower part of its 139 x 197 cell). */
+export const BLOCK_H = 94;
 
 function createBlocks(ctx) {
   removeBlocks(ctx);
@@ -292,9 +352,8 @@ function createBlocks(ctx) {
   ctx.data.blocks = START_LETTERS.map((letter, i) => {
     const spr = new PIXI.Sprite(PIXI.Texture.EMPTY);
     standOnFeet(spr);
-    spr.scale.set(0.74);
-    spr.x = BLOCK_X[i];
-    spr.y = FLOOR;
+    spr.x = BLOCKS[i].x;
+    spr.y = BLOCKS[i].y;
     spr.zIndex = 45;
     const target = ctx.register({ classId: 'letter_block', label: `Letter Block ${i + 1}`, subtitle: `Shows ${letter}`, sprite: spr, qiBlock: i });
     const block = { sprite: spr, target, letter, spin: 0 };
@@ -313,7 +372,8 @@ function createBlocks(ctx) {
   ctx.cancelStuckPrompt?.();
   ctx.scheduleStuckPrompt?.(EXIT_PROMPT_MS);
   // move_avatar x 150 (the middle block), facing left.
-  ctx.place(BLOCK_X[1], FLOOR);
+  ctx.place(BLOCKS[1].x, FLOOR);
+  if (ctx.player) ctx.player.facing = 'left';
   ctx.sound('QUEST_ACCEPT', { volume: 0.4 });
   drawBoard(ctx);
 }
@@ -331,7 +391,7 @@ export function spinBlock(ctx, index) {
   ctx.sound('CLICK_SUCCESS', { volume: 0.32 });
   const word = recordWord(ctx.data.spelled, ctx.data.blocks.map((b) => b.letter));
   if (word) {
-    ctx.floatText(BLOCK_X[1], FLOOR - 170, `${word}!`, 0xffe066);
+    ctx.floatText(BLOCKS[1].x, BLOCKS[1].y - 120, `${word}!`, 0xffe066);
     ctx.sound('QUOIN_XP', { volume: 0.35 });
     drawBoard(ctx);
   }
@@ -344,14 +404,14 @@ function drawBoard(ctx) {
   if (ctx.data.board && !ctx.data.board.destroyed) ctx.data.board.destroy({ children: true });
   const board = new PIXI.Container();
   const g = new PIXI.Graphics();
-  g.roundRect(BOARD_X, 170, 500, 266, 12).fill(0x2f5a4a).stroke({ width: 10, color: 0x9b6b3f, alpha: 1 });
+  g.roundRect(BOARD.x, BOARD.y, 500, 266, 12).fill(0x2f5a4a).stroke({ width: 10, color: 0x9b6b3f, alpha: 1 });
   board.addChild(g);
-  board.addChild(kit.label(PIXI, `WORDS  ${ctx.data.spelled.length}/${WORD_UP_WORDS.length}`, BOARD_X + 250, 194, { size: 17, fill: 0xf4f0d6, weight: '900' }));
+  board.addChild(kit.label(PIXI, `WORDS  ${ctx.data.spelled.length}/${WORD_UP_WORDS.length}`, BOARD.x + 250, BOARD.y + 24, { size: 17, fill: 0xf4f0d6, weight: '900' }));
   WORD_UP_WORDS.forEach((word, i) => {
     const col = Math.floor(i / 6);
     const row = i % 6;
     const done = ctx.data.spelled.includes(word);
-    board.addChild(kit.label(PIXI, done ? word : '???', BOARD_X + 65 + col * 124, 232 + row * 32, {
+    board.addChild(kit.label(PIXI, done ? word : '???', BOARD.x + 65 + col * 124, BOARD.y + 62 + row * 32, {
       size: 19, fill: done ? 0xffe066 : 0x8fb3a3, weight: done ? '900' : '700', alpha: done ? 1 : 0.7,
     }));
   });
@@ -365,7 +425,8 @@ async function doneSpelling(ctx) {
   const count = ctx.data.spelled.length;
   ctx.data.lastCount = count;
   // move_avatar x 471, facing right (toward Mr. Block).
-  ctx.place(BLOCK_X[2] + 40, FLOOR);
+  ctx.place(AT(471).x, FLOOR);
+  if (ctx.player) ctx.player.facing = 'right';
   const tier = spellingTier(count);
   ctx.data.tier = tier.id;
   if (tier.id === 'fail') {
@@ -413,6 +474,7 @@ export const room = {
   // G315: template in hub 61 'Simple Level Quests' (inc_data_maps_prod.js 245), a dev label; plain remake wording.
   hubName: 'Quest',
   durationMs: 0,
+  clientJump: true, // laid out at Glitch's own scale: its real jump, 142 px
   exitPromptMs: EXIT_PROMPT_MS, // "Are you stuck?" after 5 * 60 (runtime maybeAskStuck)
   leaveText: 'Oh, are you not having fun here? Would you prefer to leave?',
 
@@ -424,21 +486,10 @@ export const room = {
   stageLabel: () => "Mr. Block's Playroom",
 
   build(ctx) {
-    const background = drawPlayroom(ctx.PIXI);
-    ctx.data.scenePieces = background.pieces;
-    return {
-      label: "Mr. Block's Playroom",
-      hubName: 'Quest',
-      width: W,
-      height: H,
-      background,
-      platforms: [ctx.kit.plat(0, FLOOR, W, FLOOR, 'invisible', { id: 'kids_floor' })],
-      spawn: { x: SPAWN_X, y: FLOOR },
-    };
+    return { label: "Mr. Block's Playroom", hubName: 'Quest', ...playroom(ctx.engine) };
   },
 
   enter(ctx) {
-    ctx.scalePlayer(0.42);
     ctx.data.talked = false;
     ctx.data.teaDone = false;
     // The word board is drawn on entry, before anagrams() starts the game.
@@ -454,9 +505,7 @@ export const room = {
       subtitle: ctx.questId === 'letter_block_3' ? 'A block with a letter on it.' : `Collects things that start with ${ctx.data.letter}`,
       sprite: spr,
     });
-    // Friend Bear and friend Thing are the room's own teddy and pink tall guy.
-    const pieces = ctx.data.scenePieces || {};
-    ctx.data.tea = { bear: { sprite: pieces.bear, label: 'Bear' }, thing: { sprite: pieces.thing, label: 'Thing' } };
+    ctx.data.tea = teaSeats(ctx.PIXI, (seat) => ctx.add(seat, 44));
     if (ctx.data.spelling) createBlocks(ctx);
     else if (ctx.questId === 'letter_block_3') drawBoard(ctx);
     ctx.activity('You shrink down and arrive in Mr. Block’s Playroom.');
@@ -482,9 +531,9 @@ export const room = {
     for (const b of ctx.data.blocks || []) {
       if (!b.spin || b.sprite.destroyed) continue;
       const k = Math.min(1, (t - b.spin) / 450);
-      b.sprite.scale.x = 0.74 * Math.abs(Math.cos(k * Math.PI));
+      b.sprite.scale.x = Math.abs(Math.cos(k * Math.PI));
       if (k >= 1) {
-        b.sprite.scale.x = 0.74;
+        b.sprite.scale.x = 1;
         b.spin = 0;
       }
     }
@@ -494,7 +543,7 @@ export const room = {
       if (ctx.questId === 'letter_block_3') anagrams(ctx);
       else blocksRequest(ctx);
     }
-    if (!ctx.data.teaDone && p.x < TEA_X + 210) teaParty(ctx);
+    if (!ctx.data.teaDone && Math.abs(p.x - TEA.x) < TEA.reach) teaParty(ctx);
     if (ctx.data.spelling && t >= ctx.data.spellEndsAt) doneSpelling(ctx);
   },
 
@@ -596,7 +645,7 @@ export const room = {
     };
     await ctx.wait(800);
     // Tea party first, then walk into Mr. Block.
-    ctx.place(TEA_X + 60, FLOOR);
+    ctx.place(TEA.x, FLOOR);
     await settle(() => ctx.data.teaDone, 4000);
     await ctx.wait(1200);
     ctx.place(MR_BLOCK.x - 60, FLOOR);

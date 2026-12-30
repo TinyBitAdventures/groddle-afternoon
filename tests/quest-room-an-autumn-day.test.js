@@ -1,7 +1,6 @@
 /**
- * An Autumn Day (public/js/quest-rooms/an-autumn-day.js): source constants,
- * the word climbs (every drifting word is needed to cross the wood), the
- * sentence puzzle, and the three feeling rooms.
+ * An Autumn Day (public/js/quest-rooms/an-autumn-day.js): source constants, the word climbs to the three
+ * flitterbugs, the sentence puzzle and the three feeling rooms, all standing where players' pictures have them (I1020).
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,16 +8,18 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
 import { arrivalMusicFile } from '../public/js/ambient-music.js?v=b22467eb';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=f80656d6';
 import {
-  EXIT_PROMPT_MS,
+  BENCH,
   BODY_H,
   CAPTION,
   CLEARING,
+  CLIMBS,
   ENDINGS,
+  EXIT_PROMPT_MS,
   FEELINGS,
   FEELING_LABEL,
   LINGER_MS,
@@ -27,8 +28,10 @@ import {
   MAIN_LABEL,
   ROOM,
   ROOM_ID,
+  ROW_Y,
   SCRAMBLE,
   SENTENCE,
+  SLOT_COUNT,
   SOURCE_TSIDS,
   cycleWord,
   feelingCaption,
@@ -38,12 +41,20 @@ import {
   mainBarriers,
   mainPlatforms,
   mainWords,
+  reachBug,
+  raiseWords,
   room,
   sentenceReady,
   sentenceSlots,
+  slotAt,
   slotCorrect,
+  touchSlot,
   touchesToSolve,
 } from '../public/js/quest-rooms/an-autumn-day.js?v=62a982dd';
+import { FEELING_ROOM, WOOD } from '../public/js/quest-rooms/an-autumn-day-art.js';
+import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=f932e235';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=a8bbd053';
+import { Display, FakeEl, fakePixi as basePixi } from './fake-scene.js';
 import {
   setAmbientMusicConfig,
   resolveAmbientTheme,
@@ -54,44 +65,49 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (p) => join(root, 'public', p);
 
-/** An ordinary jump peaks near 110 px (the other rooms' measured apex). */
-const JUMP_RISE = 105;
-const JUMP_GAP = 140;
+/** The flitterbugs and the girl are animated sprites. */
+const fakePixi = new Proxy(basePixi, { get: (t, k) => (k === 'AnimatedSprite' ? Display : t[k]) });
+const pieces = (layout) => layout.layers.flatMap((l) => l.decos);
+const yAt = (l, x) => l.y1 + ((l.y2 - l.y1) * (x - l.x1)) / (l.x2 - l.x1);
+/** The ground's height at x. */
+const groundAt = (plats, x, id = 'aad_floor') => { const l = plats.find((p) => p.id.startsWith(id) && x >= p.x1 && x <= p.x2); return yAt(l, x); };
 
-/**
- * Rightward reachability over the main wood. The floor is cut at each wall
- * (a wall is solid to a player walking right), so a floor segment beyond a
- * wall is reached only from a surface above the wall's top.
- */
-function reachable(platforms, barriers, without = new Set()) {
-  const floor = platforms.find((p) => p.id === 'aad_floor');
-  const cuts = barriers.map((b) => b.x).sort((a, b) => a - b);
-  const edges = [floor.x1, ...cuts, floor.x2];
-  const nodes = [];
-  for (let i = 0; i < edges.length - 1; i++) nodes.push({ id: `floor${i}`, x1: edges[i], x2: edges[i + 1], y: floor.y1, floor: true });
-  for (const p of platforms) {
-    if (p === floor || without.has(p.id)) continue;
-    nodes.push({ id: p.id, x1: p.x1, x2: p.x2, y: p.y1 });
-  }
-  const gap = (a, b) => Math.max(0, Math.max(a.x1, b.x1) - Math.min(a.x2, b.x2));
-  // Walking or jumping right past a wall needs a start high enough to clear its top.
-  const wallBetween = (a, b) => barriers.some((w) => a.x2 <= w.x + 1 && b.x1 >= w.x - 1 && b.x2 > w.x + 1 && a.y - JUMP_RISE > w.y);
-  const seen = new Set(['floor0']);
-  const queue = [nodes[0]];
-  while (queue.length) {
-    const a = queue.shift();
-    for (const b of nodes) {
-      if (seen.has(b.id)) continue;
-      if (a.floor && b.floor) continue;
-      const rise = a.y - b.y;
-      if (rise > JUMP_RISE) continue;
-      if (gap(a, b) > JUMP_GAP) continue;
-      if (wallBetween(a, b)) continue;
-      seen.add(b.id);
-      queue.push(b);
-    }
-  }
-  return { seen, nodes };
+/** The points a Glitchen gets to from the spawn with Glitch's own plain jump, and back from (the game's own stepper). */
+function reachOf({ width, height, platforms, barriers = [] }, spawn) {
+  const street = { tsid: 'ROOM', bounds: { l: 0, r: width, t: 0, b: height }, platforms, barriers, walls: [], signposts: [], doors: [], ladders: [] };
+  const { graph: g } = buildReachGraph(street, { buff: NORMAL_BUFF, scale: 1, wallLandings: true });
+  let start = -1;
+  for (let n = 0; n < g.x.length; n += 1) if (g.kind[n] === 's' && Math.abs(g.y[n] - spawn.y) < 12 && (start < 0 || Math.abs(g.x[n] - spawn.x) < Math.abs(g.x[start] - spawn.x))) start = n;
+  assert.ok(start >= 0, 'a place to start');
+  const fwd = g.bfs([start]);
+  const back = g.bfs([start], 'rev');
+  return (l) => {
+    let there = false;
+    for (let n = 0; n < g.x.length; n += 1) if (fwd[n] && back[n] && g.x[n] >= l.x1 && g.x[n] <= l.x2 && Math.abs(g.y[n] - yAt(l, g.x[n])) < 2) there = true;
+    return there;
+  };
+}
+
+/** The room's own rules on a page with no renderer. */
+function play(stage = 'main', data = {}) {
+  const saved = { PIXI: globalThis.PIXI, document: globalThis.document };
+  globalThis.PIXI = fakePixi;
+  globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };
+  const flags = new Set();
+  const streets = [];
+  const ctx = {
+    PIXI: fakePixi, kit, data, stage, run: {}, param: () => null,
+    engine: { platforms: [], buildStreetScene: (st) => { streets.push(st); return new fakePixi.Container(); } },
+    player: { x: 0, y: 0, onGround: true },
+    add: (o) => o, wait: async () => {}, fx: () => false, dialogOpen: () => false, activity() {}, sound() {},
+    flag: (f) => flags.add(f),
+    gotoStage: async (f) => { ctx.went = f; },
+  };
+  room.start(ctx);
+  const scene = room.build(ctx, stage);
+  ctx.engine.platforms.push(...scene.platforms);
+  room.enter(ctx, stage);
+  return { ctx, flags, scene, streets, ids: () => ctx.engine.platforms.map((p) => p.id), end: () => { globalThis.PIXI = saved.PIXI; globalThis.document = saved.document; } };
 }
 
 describe('An Autumn Day (an_autumn_day): source', () => {
@@ -129,10 +145,10 @@ describe('An Autumn Day (an_autumn_day): source', () => {
   });
 
   it('ships its art and the recovered AUTUMN_DAY music', () => {
-    for (const f of ['crow.webp', 'bird_red.webp', 'bird_icon.webp']) assert.ok(existsSync(pub(`assets/sprites/quest-rooms/an_autumn_day/${f}`)), f);
+    for (const f of ['bird_icon.webp']) assert.ok(existsSync(pub(`assets/sprites/quest-rooms/an_autumn_day/${f}`)), f);
     assert.ok(existsSync(pub('assets/audio/sfx/AUTUMN_DAY.mp3')));
-    for (const d of ['heights_tree_bare_1', 'heights_tree_bare_3', 'tree_bare_tall_1', 'background_ghost_transparent']) {
-      assert.ok(existsSync(pub(`assets/decos/groddle/${d}.webp`)), d);
+    for (const d of ['flitterbug_limbo1', 'silhouette_girl_anautumsday', 'falling_leaves_01_anatumunsday']) {
+      assert.ok(existsSync(pub(`assets/decos/animated/${d}.webp`)), d);
     }
     // Desk FOOTWORDS (G314): GSJS's own words (inc_data_maps_prod.js 17952-17954), not the footage's.
     assert.equal(CAPTION, 'This feeling of …');
@@ -168,32 +184,49 @@ describe('An Autumn Day: its music (#323)', () => {
   });
 });
 
-describe('An Autumn Day: the drifting words', () => {
-  it('drifts the words of the sentence and its three endings', () => {
+describe('An Autumn Day: the words in the air', () => {
+  it('hangs the words of the sentence and its three endings, one, three and four to a climb', () => {
     const words = mainWords();
-    assert.equal(words.length, 6);
     assert.deepEqual(new Set(words.map((w) => w.text)), new Set([...SENTENCE, ...ENDINGS]));
+    assert.deepEqual(CLIMBS.map((c) => c.words.length), [1, 3, 4]);
+    assert.equal(new Set(words.map((w) => w.id)).size, words.length);
   });
 
-  it('reaches the clearing, and only by standing on every word', () => {
+  it('every word, rock, the trunk, the bench and the sentence are a plain jump away, and back', () => {
     const plats = mainPlatforms(kit);
-    const walls = mainBarriers();
-    for (const w of walls) assert.ok(w.h > 110, `${w.id} is taller than a jump (${w.h})`);
-    const last = `floor${walls.length}`;
-    assert.ok(reachable(plats, walls).seen.has(last), 'the clearing is reachable');
-    for (const w of mainWords()) {
-      const { seen } = reachable(plats, walls, new Set([`aad_word_${w.id}`]));
-      assert.ok(!seen.has(last), `skipping "${w.text}" still reaches the clearing`);
+    const there = reachOf({ width: MAIN.W, height: MAIN.H, platforms: plats, barriers: mainBarriers() }, { x: 4870, y: 779 });
+    for (const p of plats) assert.ok(there(p), p.id);
+  });
+
+  it('each flitterbug is a jump from its climb\'s last word, and out of reach from the ground', () => {
+    const plats = mainPlatforms(kit);
+    for (const c of CLIMBS) {
+      const [, , x, y] = c.words.at(-1);
+      // A jump rises 142 px and the head is BODY_H over the feet.
+      assert.ok(Math.abs(c.bug.x - x) < 80 && y - 142 - BODY_H <= c.bug.y, c.lamp);
+      assert.ok(groundAt(plats, c.bug.x) - 142 - BODY_H - 26 > c.bug.y, `${c.lamp} from the ground`);
     }
   });
 
-  it('keeps each next word one hop above the last surface (visible band)', () => {
-    const plats = mainPlatforms(kit);
-    for (const w of mainWords()) {
-      const below = plats.filter((p) => p.id !== `aad_word_${w.id}` && p.y1 > w.y && p.x2 >= w.x - w.w / 2 - JUMP_GAP && p.x1 <= w.x + w.w / 2 + JUMP_GAP);
-      const rise = Math.min(...below.map((p) => p.y1 - w.y));
-      assert.ok(rise <= JUMP_RISE && rise <= 160, `${w.id} rises ${rise}`);
-    }
+  it('standing under a flitterbug brings its words up; reaching it takes them away and lights the lamp', () => {
+    const { ctx, flags, ids, end } = play();
+    try {
+      assert.ok(!ids().some((id) => id.startsWith('aad_word_')), 'no words before you stand there');
+      const c = CLIMBS[1];
+      ctx.player = { x: 3510, y: 745, onGround: true };
+      room.tick(ctx, 16);
+      assert.deepEqual(ids().filter((id) => id.startsWith('aad_word_')), ['aad_word_of', 'aad_word_wonder', 'aad_word_feeling']);
+      ctx.player = { x: 3360, y: 697, onGround: true };
+      room.tick(ctx, 16);
+      assert.ok(flags.has('word_of'));
+      ctx.player = { x: c.bug.x, y: c.bug.y + 40, onGround: false };
+      room.tick(ctx, 16);
+      assert.ok(ctx.data.climbed[1]);
+      assert.ok(!ids().some((id) => id.startsWith('aad_word_')), 'its words are gone for good');
+      assert.equal(raiseWords(ctx, 1), false);
+      assert.equal(reachBug(ctx, 1), false);
+      assert.equal(ctx.data.climbed[0], undefined);
+    } finally { end(); }
   });
 });
 
@@ -225,17 +258,61 @@ describe('An Autumn Day: the sentence', () => {
     assert.equal(feelingFor(['x']), null);
   });
 
-  it('changes words only when jumping, and keeps the row low enough to see', () => {
-    const F = MAIN.FLOOR;
-    for (const s of sentenceSlots()) {
-      // Walking: the body (F - BODY_H .. F) stays under the slot.
-      assert.ok(s.y + s.h / 2 < F - BODY_H - 4, `slot ${s.i} hit while walking`);
-      // A jump's apex puts the head well into it.
-      assert.ok(F - 110 - BODY_H < s.y - s.h / 2, `slot ${s.i} out of reach`);
-      assert.ok(F - s.y <= 160, `slot ${s.i} above the visible band`);
-      assert.ok(s.x > CLEARING.x1 && s.x < MAIN.W - 200);
-    }
-    assert.ok(CLEARING.land.x > CLEARING.x1 && CLEARING.land.x < sentenceSlots()[0].x);
+  it('changes a wrong word as you step onto it, holds a right one, and always changes the last', () => {
+    const { ctx, end } = play();
+    const step = (x) => {
+      ctx.player = { x, y: ROW_Y - 40, onGround: false };
+      room.tick(ctx, 16);
+      ctx.player = { x, y: ROW_Y, onGround: true };
+      room.tick(ctx, 16);
+      room.tick(ctx, 16);
+    };
+    const [a, b, c, last] = sentenceSlots().map((s) => s.x);
+    try {
+      step(last);
+      assert.equal(ctx.data.sentence[3], 'wonder.');
+      step(a);
+      assert.equal(ctx.data.sentence[0], 'of', 'once a step, however long you stand');
+      step(a);
+      assert.equal(ctx.data.sentence[0], 'This');
+      step(a);
+      assert.equal(ctx.data.sentence[0], 'This', 'a right word stays');
+      step(b); step(b); step(c); step(c);
+      assert.ok(sentenceReady(ctx.data.sentence));
+      // Walking on along the row steps onto the next word.
+      ctx.player.x = last;
+      room.tick(ctx, 16);
+      assert.equal(ctx.data.sentence[3], 'stillness.');
+      assert.ok(sentenceReady(ctx.data.sentence), 'any ending will do');
+      assert.equal(touchSlot(ctx, 1), false);
+    } finally { end(); }
+  });
+
+  it('opens the room of the last word at the flitterbug, only once the sentence is right', async () => {
+    const { ctx, end } = play();
+    try {
+      ctx.player = { x: CLEARING.land.x, y: 859, onGround: true };
+      for (let i = 0; i < 200; i += 1) room.tick(ctx, 60);
+      assert.equal(ctx.data.choosing, undefined);
+      assert.ok(ctx.data.birdPos.y < ROW_Y - 100, 'it waits over the words');
+      ctx.data.sentence = [...SENTENCE, 'comfort.'];
+      for (let i = 0; i < 200; i += 1) room.tick(ctx, 60);
+      await new Promise((r) => setTimeout(r, 5));
+      assert.equal(ctx.went, 'comfort');
+    } finally { end(); }
+  });
+
+  it('stands where the picture has it, reached from the rock beside it', () => {
+    const slots = sentenceSlots();
+    assert.equal(slots.length, SLOT_COUNT);
+    slots.forEach((s, i) => {
+      assert.equal(slotAt(s.x), i);
+      if (i) assert.equal(s.x1, slots[i - 1].x2, 'one line, walked along');
+    });
+    assert.equal(slotAt(slots[0].x1 - 5), -1);
+    const F = groundAt(mainPlatforms(kit), 700);
+    assert.ok(F - ROW_Y > 142, 'not from the ground');
+    assert.ok(CLEARING.land.x < slots[0].x && F - CLEARING.land.y < BODY_H, 'the flitterbug lands where you walk');
   });
 });
 
@@ -245,94 +322,68 @@ describe('An Autumn Day: the feeling rooms', () => {
     for (const f of FEELINGS) {
       const lay = feelingLayout(f);
       const plats = feelingPlatforms(kit, f);
-      assert.ok(lay.exit.x < 200 && lay.spawn.x > lay.bench.x + 100 && lay.spawn.x < ROOM.W - 100, f);
+      assert.ok(lay.exit.x < 200 && lay.spawn.x > BENCH.room + 100 && lay.spawn.x < ROOM.W - 50, f);
       const q = lay.quoin;
-      // From the floor or the bench a jump's body sweeps through the quoin.
-      const ok = plats.some((p) => q.x >= p.x1 && q.x <= p.x2 && p.y1 - 110 - BODY_H <= q.y + 20 && p.y1 - 110 >= q.y - 20);
+      const ok = plats.some((p) => q.x >= p.x1 && q.x <= p.x2 && yAt(p, q.x) - 142 - BODY_H <= q.y && yAt(p, q.x) - 142 >= q.y - 20);
       assert.ok(ok, `${f} quoin out of reach`);
-      assert.ok(ROOM.FLOOR - q.y <= 180, `${f} quoin too high to see`);
+      const there = reachOf({ width: ROOM.W, height: ROOM.H, platforms: plats }, lay.spawn);
+      for (const p of plats) assert.ok(there(p), `${f} ${p.id}`);
     }
   });
 });
 
-describe('An Autumn Day: the look of the Snaps (G75)', () => {
-  it('draws three haze layers of CC0 limbo1 trees with red puffs, saplings, bushes and a far-right fence', async () => {
-    const { createHash } = await import('node:crypto');
-    const { readFileSync } = await import('node:fs');
-    const { join, dirname } = await import('node:path');
-    const { fileURLToPath } = await import('node:url');
-    const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
-    const { AN_AUTUMN_DAY_FILES } = await import('../public/js/an-autumn-day-art.js?v=d8c8d046');
-    const mod = await import('../public/js/quest-rooms/an-autumn-day.js?v=62a982dd');
-    const plan = JSON.parse(readFileSync(join(spike, 'tools/room-art/an_autumn_day.json'), 'utf8'));
-    assert.match(plan.source, /glitch-locations limbo1\.swf \(CC0\)/);
-    assert.deepEqual(Object.keys(plan.pieces).sort(), Object.keys(AN_AUTUMN_DAY_FILES).sort());
-    for (const [name, row] of Object.entries(plan.pieces)) {
-      const [file, w, h] = AN_AUTUMN_DAY_FILES[name];
-      assert.deepEqual([file, w, h], [row.file, ...row.world]);
-      const bytes = readFileSync(join(spike, 'public/assets/sprites/quest-rooms/an_autumn_day', file));
-      assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0, 16), row.sha, `${file} changed since the build`);
+describe('An Autumn Day: built of the pictures\' pieces, nothing drawn (I1020)', () => {
+  const src = readFileSync(pub('js/quest-rooms/an-autumn-day.js'), 'utf8');
+
+  it('the wood is 5000 x 1000 and a feeling room 1000 x 1000, every piece Tiny Speck\'s and shipped', () => {
+    assert.deepEqual(WOOD.size, [MAIN.W, MAIN.H]);
+    assert.deepEqual(FEELING_ROOM.size, [ROOM.W, ROOM.H]);
+    assert.ok(pieces(WOOD).length > 200 && pieces(FEELING_ROOM).length > 50);
+    for (const n of new Set([...pieces(WOOD), ...pieces(FEELING_ROOM)].map((d) => d[0]))) {
+      assert.doesNotMatch(n, /^gz_/);
+      assert.ok(existsSync(pub(`assets/decos/groddle/${n}.webp`)), n);
     }
-    assert.equal(plan.pieces.blur_tree_03_white.swf, 'bundle:limbo1.swf#blur_tree_03');
-    // Three haze layers, far to near: slower parallax first, each darker and more opaque.
-    assert.equal(mod.HAZE.length, 3);
-    for (let i = 1; i < 3; i++) {
-      assert.ok(mod.HAZE[i].f > mod.HAZE[i - 1].f);
-      assert.ok(mod.HAZE[i].alpha > mod.HAZE[i - 1].alpha);
+    assert.doesNotMatch(src, /new PIXI\.Graphics|\.lineTo\(|\.fill\(|createRadialGradient|kit\.gradient|kit\.glow/);
+  });
+
+  it('you stand on what is drawn: the rocks, the trunk, the bench', () => {
+    const plats = mainPlatforms(kit);
+    const top = (id) => plats.find((p) => p.id === id);
+    const rocks = pieces(WOOD).filter((d) => d[0] === 'boulder_1').sort((a, b) => a[1] - b[1]);
+    assert.equal(rocks.length, 3);
+    rocks.forEach(([, x, foot, , h], i) => {
+      const p = top(`aad_rock${i}`);
+      assert.ok(Math.abs((p.x1 + p.x2) / 2 - x) < 12, `rock ${i} across`);
+      assert.ok(p.y1 > foot - h - 2 && p.y1 < foot - h + 16, `rock ${i} top ${foot - h}, line ${p.y1}`);
+    });
+    for (const [layout, at] of [[WOOD, BENCH.main], [FEELING_ROOM, BENCH.room]]) {
+      const bench = pieces(layout).find((d) => d[0] === BENCH.deco);
+      assert.deepEqual([bench[1], bench[2]], [at, BENCH.foot]);
     }
-    // About two saplings to a view, two in each feeling room; bushes on the ground.
-    assert.ok(mod.MAIN_SAPLINGS.length >= Math.floor(mod.MAIN.W / 960));
-    assert.equal(mod.FEELING_SAPLINGS.length, 2);
-    for (const [x] of [...mod.MAIN_SAPLINGS, ...mod.MAIN_BUSHES]) assert.ok(x >= 0 && x <= mod.MAIN.W);
-    for (const [x] of [...mod.FEELING_SAPLINGS, ...mod.FEELING_BUSHES]) assert.ok(x >= 0 && x <= mod.ROOM.W);
-    // G98: the Snaps frame each feeling room with a sapling at ~15% and ~85% of the view (camera x 320),
-    // tall enough to rise past the view's top (feet 306 px down).
-    const [left, right] = [...mod.FEELING_SAPLINGS].sort((a, b) => a[0] - b[0]).map(([x]) => (x - 320) / 960);
-    assert.ok(left > 0.1 && left < 0.22, `left sapling at ${left}`);
-    assert.ok(right > 0.78 && right < 0.92, `right sapling at ${right}`);
-    for (const [, h] of [...mod.MAIN_SAPLINGS, ...mod.FEELING_SAPLINGS]) assert.ok(h > 306 + 200, 'rises past the top of the view');
-    const src = readFileSync(join(spike, 'public/js/quest-rooms/an-autumn-day.js'), 'utf8');
-    // The only fences are small ones at each place's far right.
-    const fences = [...src.matchAll(/drawFence\(g, (\d+), (\d+), FLOOR\)/g)].map((m) => [+m[1], +m[2]]);
-    assert.deepEqual(fences, [[4250, 4380], [1260, 1390]]);
-    assert.doesNotMatch(src, /drawWoodTree|heights_tree_bare/);
+  });
+
+  it('the lamps are out until their climb is done, and wonder\'s vines are only in wonder', () => {
+    const named = pieces(WOOD).map((d) => d[7]).filter(Boolean);
+    for (const c of CLIMBS) for (const k of [0, 1, 2]) assert.ok(named.includes(`${c.lamp}_${k}`), c.lamp);
+    // The first lamp you reach is the right-hand one.
+    const x = (l) => pieces(WOOD).find((d) => d[7] === `${l}_1`)[1];
+    assert.ok(x('lamp1') > x('lamp2') && x('lamp2') > x('lamp3'));
+    const room1 = pieces(FEELING_ROOM).map((d) => d[7]).filter(Boolean);
+    assert.deepEqual(new Set(room1), new Set(['plant', 'vine_0', 'vine_1', 'vine_2', 'gold']));
   });
 });
 
 describe('G1159: the black ground runs to the bottom of every view', () => {
-  /** A fake Pixi whose Graphics remember the deepest point each path reaches. */
-  async function deepestGround(stage) {
-    const { Display, fakePixi, FakeEl } = await import('./fake-scene.js');
-    let deepest = -Infinity;
-    class Graphics extends Display {
-      constructor() {
-        super();
-        const self = this;
-        const track = (x, y) => { if (Number.isFinite(y)) deepest = Math.max(deepest, y); return self.proxy; };
-        return (this.proxy = new Proxy(this, { get: (t, k) => (k === 'lineTo' || k === 'moveTo' ? track : Reflect.get(t, k)) }));
+  it('ground pieces cover each room under its walk line, down to its bottom edge', () => {
+    for (const [layout, plats, id] of [[WOOD, mainPlatforms(kit), 'aad_floor'], [FEELING_ROOM, feelingPlatforms(kit), 'aad_room_floor']]) {
+      const [w, h] = layout.size;
+      const black = layout.layers.filter((l) => l.filters.brightness === -255).flatMap((l) => l.decos).filter((d) => /^ground_0|gradient_shadow/.test(d[0]));
+      for (let x = 320; x < w; x += 40) {
+        const F = groundAt(plats, x, id);
+        const cover = black.filter((d) => Math.abs(d[5]) < 10 && Math.abs(d[1] - x) < d[3] / 2);
+        assert.ok(cover.some((d) => d[2] - d[4] < F + 40), `${id} ${x}: ground at the walk line`);
+        assert.ok(cover.some((d) => d[2] >= h), `${id} ${x}: ground to the bottom`);
       }
-    }
-    const PIXI = new Proxy({ ...fakePixi, Graphics }, { get: (t, k) => (k === 'Graphics' ? Graphics : fakePixi[k]) });
-    const saved = { PIXI: globalThis.PIXI, document: globalThis.document };
-    globalThis.PIXI = PIXI;
-    globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };
-    try {
-      const scene = room.build({ PIXI, kit, data: {}, param: () => null, stage, questId: null, engine: {}, state: {} }, stage);
-      return { scene, deepest };
-    } finally {
-      globalThis.PIXI = saved.PIXI;
-      globalThis.document = saved.document;
-    }
-  }
-
-  it('the main wood keeps ~a third of a window of ground under its floor (footage)', () => {
-    assert.ok(MAIN.H - MAIN.FLOOR >= 250, `${MAIN.H - MAIN.FLOOR} px under the floor`);
-  });
-
-  it('the ground is drawn far past the bottom of the wood and of each feeling room', async () => {
-    for (const stage of ['main', ...FEELINGS]) {
-      const { scene, deepest } = await deepestGround(stage);
-      assert.ok(deepest >= scene.height + 600, `${stage}: ground ends at ${deepest}, room bottom ${scene.height}`);
     }
   });
 });

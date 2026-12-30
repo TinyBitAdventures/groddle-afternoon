@@ -13,12 +13,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
 import {
   ALLEY,
-  ALLEY_ART,
   EXIT_PROMPT_MS,
-  ALLEY_SET,
   ALLEY_SPAWN_SOURCE,
   BOT_EXIT_PATH,
   BOT_HITBOX,
@@ -43,10 +41,10 @@ import {
   nearestStation,
   room,
   stationForDoor,
-} from '../public/js/quest-rooms/back-alley.js?v=1e444379';
-import * as alleySet from '../public/js/quest-rooms/back-alley-set.js?v=6158237e';
+} from '../public/js/quest-rooms/back-alley.js?v=af549aff';
+import * as alleySet from '../public/js/quest-rooms/back-alley-set.js?v=a751ea5f';
 import { STATION_FLOOR, STATIONS, stationArrival, stationByTsid, surfaceStation } from '../public/js/subway.js?v=a5efa28d';
-import { BACK_ALLEY_FILES } from '../public/js/quest-rooms/back-alley-art.js?v=08af5d4f';
+import { BACK_ALLEY } from '../public/js/quest-rooms/back-alley-room-art.js';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -111,12 +109,12 @@ describe("We're Off to See the Lizard (fuelmaking_refuel_robot) source", () => {
     assert.ok(existsSync(join(root, 'public', room.icon)));
     for (const f of ['bot_move.webp', 'bot_attract.webp']) assert.ok(existsSync(join(root, 'public/assets/sprites/quest-rooms/back_alley', f)), f);
     for (const f of ['bot_talk.webp']) assert.ok(existsSync(join(root, 'public/assets/sprites/quest-rooms/le_miserable', f)), f);
+    // The place: Tiny Speck's own pieces where a player's whole-room picture has them, all shipped, nothing drawn by hand.
+    const pieces = BACK_ALLEY.layers.flatMap((l) => l.decos);
+    for (const n of new Set(pieces.map(([p]) => p))) assert.ok(existsSync(join(root, 'public/assets/decos/groddle', `${n}.webp`)), n);
+    assert.ok(pieces.length >= 50);
     const set = readFileSync(join(root, 'public/js/quest-rooms/back-alley-set.js'), 'utf8');
-    const decos = [...set.matchAll(/'((?:tree|bush|groddle|wallpaper|platform|forest)_[a-z0-9_]+)'/g)].map((m) => m[1]);
-    assert.ok(decos.length >= 10, 'the set draws from the Groddle decos');
-    for (const d of new Set(decos)) {
-      assert.ok(existsSync(join(root, 'public/assets/decos/groddle', `${d}.webp`)), d);
-    }
+    assert.doesNotMatch(set, /Graphics\(|kit\.deco\(|new PIXI\./);
   });
 });
 
@@ -191,27 +189,26 @@ describe('Subway stations', () => {
 describe('Back Alley and station geometry', () => {
   it('stages the alley on one floor with the trigger between spawn and Bureaucrat', () => {
     const [floor] = alleyPlatforms(kit);
-    assert.equal(floor.y1, ALLEY.FLOOR);
+    assert.deepEqual([floor.x1, floor.x2, floor.y1, floor.y2], [0, ALLEY.W, ALLEY.FLOOR, ALLEY.FLOOR]);
+    assert.deepEqual([ALLEY.W, ALLEY.H], BACK_ALLEY.size);
     assert.ok(ALLEY.spawnX > ALLEY.triggerX && ALLEY.triggerX > ALLEY.bureaucratX);
-    assert.ok(ALLEY.spawnX - ALLEY.triggerX < 400, 'a short walk to the meeting');
+    assert.equal(ALLEY.spawnX, ALLEY.W / 2 + ALLEY_SPAWN_SOURCE.x, 'GSJS x 0 is the middle');
+    assert.ok(Math.abs(ALLEY.H + ALLEY_SPAWN_SOURCE.y - ALLEY.FLOOR) <= 20, 'its y -73 is over the line the Snap has you on');
+    assert.ok(Math.abs(ALLEY.triggerX - 693) <= 4, 'the Snap and the recording: he talks with you at 693');
   });
 
-  it('lays the alley out in the Snap order: trunk, wall, hut behind the Bureaucrat, log behind the avatar (G111)', () => {
-    const S = ALLEY_SET;
-    assert.ok(S.trunkX < S.wall.left && S.wall.left < S.wall.right, 'the dark trunk left of the wall');
-    assert.ok(S.wall.right < ALLEY.bureaucratX, 'the wall stands left of the Bureaucrat, not behind him');
-    assert.ok(Math.abs(S.hutX - ALLEY.bureaucratX) <= 20, 'the hut sits right behind the Bureaucrat');
-    assert.ok(S.wall.height >= 300, 'a tall wall (~260 Snap px at ~1.45 world px each)');
-    assert.ok(S.shaft.top[0] > S.wall.right - 40 && S.shaft.bottom[1] < S.log.left + 60, 'the light shaft falls between the wall and the log');
-    assert.ok(S.log.left > ALLEY.bureaucratX + 100 && S.log.right < ALLEY.spawnX + 40, 'the log lies between the Bureaucrat and the arrival');
-    assert.ok(S.log.left <= ALLEY.triggerX + 20, 'the meeting starts as the avatar reaches the log');
-    // The art is recovered CC0: street decos and the room-art set (corey3.swf).
-    for (const name of [ALLEY_ART.wall, ALLEY_ART.hut, ALLEY_ART.canopy, ALLEY_ART.forest]) {
-      assert.ok(existsSync(join(root, `public/assets/decos/groddle/${name}.webp`)), name);
-    }
-    const [file, w] = BACK_ALLEY_FILES[ALLEY_ART.log];
-    assert.ok(existsSync(join(root, 'public/assets/sprites/quest-rooms/back_alley', file)));
-    assert.ok(Math.abs(S.log.left + w - S.log.right) <= 2, 'the log span is the art width');
+  it('has the picture\'s places: the hall\'s wall, the cabinet behind the Bureaucrat, the log, the fir, the wood before you', () => {
+    const at = (n) => BACK_ALLEY.layers.flatMap((l) => l.decos.map((d) => ({ front: Boolean(l.front), n: d[0], x: d[1], y: d[2], w: d[3], h: d[4] }))).filter((d) => d.n === n);
+    const [hall] = at('bureaucratic_hall_exterior_1');
+    assert.ok(Math.abs(hall.x + hall.w / 2 - 686) < 2 && hall.y > ALLEY.H, 'the hall runs off to the left, its foot in the ground');
+    const [cabinet] = at('cubicle_cabinet_stack');
+    assert.ok(cabinet.x - 131 < ALLEY.bureaucratX && ALLEY.bureaucratX < cabinet.x, 'on its side behind him');
+    const [log] = at('tree_dead_1');
+    assert.ok(log.x - log.w / 2 < ALLEY.triggerX && log.x > ALLEY.triggerX, 'he starts to talk as you pass along the log');
+    assert.equal(at('tree_stack_base_4').length, 1);
+    assert.equal(at('light_shafts').length, 1);
+    for (const n of ['tree_coniferous_fg_1', 'tree_coniferous_fg_2', 'heights_bush_3', 'heights_bush_4']) assert.ok(at(n).length && at(n).every((d) => d.front), `${n} stands before you`);
+    assert.ok(alleySet.SHADY.y < ALLEY.FLOOR, 'he stands a little further back than you');
   });
 
   it('stands the bot at the source x 198 on the station floor, 778 px from the stairs arrival', () => {
@@ -226,12 +223,11 @@ describe('Back Alley and station geometry', () => {
   it('is the one set Legalize It draws too', () => {
     assert.equal(alleySet.BACK_ALLEY_TSID, 'LIF177DTS6T1KFG');
     assert.equal(ALLEY, alleySet.ALLEY);
-    assert.equal(ALLEY_SET, alleySet.ALLEY_SET);
     assert.ok(alleySet.inEnteredBox(ALLEY.triggerX) && !alleySet.inEnteredBox(ALLEY.spawnX));
     assert.equal(alleySet.SHADY.x, ALLEY.bureaucratX);
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     assert.match(game, /import \{ ALLEY, SHADY, drawAlley, inEnteredBox \} from '\.\/js\/quest-rooms\/back-alley-set\.js\?v=[0-9a-f]{8}';/);
-    assert.match(game, /const layer = drawAlley\(PIXI\);/);
+    assert.match(game, /const layer = drawAlley\(PIXI, engine\);/);
   });
 });
 

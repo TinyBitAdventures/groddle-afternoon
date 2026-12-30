@@ -25,13 +25,13 @@ import { after, before, describe, it } from 'node:test';
 import { avatarGround } from '../public/js/avatar-step.js?v=a8bbd053';
 import { isStandable, platformYAt } from '../public/js/street-model.js?v=4ded635c';
 import { HALL, fillHallText } from '../public/js/bureaucratic-hall.js?v=231943b8';
-import { ALLEY } from '../public/js/quest-rooms/back-alley-set.js?v=6158237e';
+import { ALLEY } from '../public/js/quest-rooms/back-alley-set.js?v=a751ea5f';
 import { ROOK_MUSEUM_WORLD } from '../public/js/rook-museum.js?v=cc091e1c';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=78497bbd';
 import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=c3c9bca5';
-import { buildVoyageScene, VOYAGE_FLOOR, VOYAGE_H, VOYAGE_W } from '../public/js/purple-journey-scene.js?v=0975cb39';
-import { buildKidsRoomScene, KIDS_ROOM_FLOOR, KIDS_ROOM_H, KIDS_ROOM_W } from '../public/js/kids-room-scene.js?v=e5860fc0';
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
+import { buildVoyageScene, VOYAGE_FLOOR, VOYAGE_H, VOYAGE_W } from '../public/js/purple-journey-scene.js?v=cef72560';
+import { FLOOR as KIDS_ROOM_FLOOR, playroom } from '../public/js/quest-rooms/kids-room.js?v=b628e5ea';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { SOLO_PC_LABEL, pcLabel } from '../public/js/pc-label.js?v=d54da634';
 import { offerBubble } from '../public/js/conversations.js?v=8b5536cc';
@@ -80,7 +80,7 @@ describe('#734 the player stands on every built room floor', () => {
   });
 
   it('the Back Alley, the rook museum and the home ground (game.js)', () => {
-    assertStands('back alley', flat('ba_floor', ALLEY.W, ALLEY.FLOOR, gamePerm("'ba_floor'")), ALLEY.W, 760, ALLEY.FLOOR);
+    assertStands('back alley', flat('ba_floor', ALLEY.W, ALLEY.FLOOR, gamePerm("'ba_floor'")), ALLEY.W, ALLEY.H, ALLEY.FLOOR);
     const museumW = ROOK_MUSEUM_WORLD.right - ROOK_MUSEUM_WORLD.left;
     assertStands('rook museum', flat('rook-museum-floor', museumW, ROOK_MUSEUM_WORLD.floorY, gamePerm("'rook-museum-floor'")), museumW, ROOK_MUSEUM_WORLD.height, ROOK_MUSEUM_WORLD.floorY);
     assertStands('home ground', flat('home-ground', 1500, 620, gamePerm("'home-ground'")), 1500, 760, 620);
@@ -90,7 +90,8 @@ describe('#734 the player stands on every built room floor', () => {
     const { width, height, groundY } = NEIGHBOUR_SCENE;
     assertStands('neighbour', neighbourPlatforms(), width, height, groundY);
     assertStands('purple journey', buildVoyageScene(fakePixi).platforms, VOYAGE_W, VOYAGE_H, VOYAGE_FLOOR);
-    assertStands('kids room', buildKidsRoomScene(fakePixi).platformsScreen, KIDS_ROOM_W, KIDS_ROOM_H, KIDS_ROOM_FLOOR);
+    const kids = playroom({ buildStreetScene: () => new fakePixi.Container() });
+    assertStands('kids room', kids.platforms.filter((p) => p.id === 'kids_floor'), kids.width, kids.height, KIDS_ROOM_FLOOR);
   });
 
   describe('every quest room (quest-instances enterScene)', () => {

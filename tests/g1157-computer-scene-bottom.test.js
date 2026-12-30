@@ -64,9 +64,9 @@ describe('G1157: the line a computer camera stops at', () => {
   });
 
   it('reachableFloorY: the fallback ground counts only where no floor runs the whole width over it', () => {
-    // An Autumn Day: its floor line spans the room; the fallback ground (80 px over the bottom) is under it.
+    // A floor line that spans the room: the fallback ground (80 px over the bottom) is under it.
     const floor = { x1: 0, y1: AUTUMN.FLOOR, x2: AUTUMN.W, y2: AUTUMN.FLOOR, pc_perm: -1 };
-    assert.equal(reachableFloorY([floor, { x1: 100, y1: 900, x2: 300, y2: 900 }], AUTUMN.H - 80, AUTUMN.W), AUTUMN.FLOOR);
+    assert.equal(reachableFloorY([floor, { x1: 100, y1: 700, x2: 300, y2: 700 }], AUTUMN.H - 80, AUTUMN.W), AUTUMN.FLOOR);
     // A gap in the floor: the fallback ground is a floor you can fall to.
     assert.equal(reachableFloorY([{ ...floor, x2: AUTUMN.W - 200 }], AUTUMN.H - 80, AUTUMN.W), AUTUMN.H - 80);
     // A ceiling (pc_perm 1) does not hold you; no lines at all: the ground.
@@ -104,7 +104,7 @@ describe('G1157: the canvas never runs past the scene\'s bottom', () => {
   it('before: Distant End and An Autumn Day showed 100 px or more under their bottom at 1280x800 Original', () => {
     for (const scene of [streetScene(DISTANT_END), autumnScene()]) {
       const before = frame(scene, { width: 1280, height: 800, zoom: 1, fix: false });
-      // An Autumn Day is now 280 px deep under its floor (G1159), so only Distant End still shows the old band unfixed.
+      // An Autumn Day has ground deep under its floor (G1159), so only Distant End still shows the old band unfixed.
       if (scene.layer?.street?.tsid === DISTANT_END || scene.height === 700) assert.ok(before.canvasBottom - scene.height >= 100, `before ${before.canvasBottom} vs ${scene.height}`);
       const after = frame(scene, { width: 1280, height: 800, zoom: 1 });
       assert.ok(after.canvasBottom - scene.height <= PACK_CSS / after.stage.scale, `after ${after.canvasBottom} vs ${scene.height}`);

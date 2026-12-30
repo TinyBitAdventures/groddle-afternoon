@@ -48,12 +48,11 @@ export const ALLOWED_1X = new Map([
   ['assets/sprites/powders/powder_of_startling_fecundity-tool.webp', POWDER_WHY],
   ['assets/sprites/powders/sneezing_powder-tool.webp', POWDER_WHY],
   ['assets/sprites/powders/sparkle_powder-tool.webp', POWDER_WHY],
-  ['assets/sprites/quest-rooms/an_autumn_day/bird_red.webp', 'one-colour silhouette (G308: rook_fly_forward.swf flattened red) drawn at scale 0.5; a twin needs the flatten step on a vector render, which tools/vector-sprites has not got'],
-  ['assets/sprites/quest-rooms/an_autumn_day/crow.webp', 'one-colour silhouette (G308: rook_fly_side.swf flattened) drawn at scale 0.42 in An Autumn Day and 0.2 over Rook Woods; a twin needs the flatten step on a vector render'],
+  ['assets/sprites/quest-rooms/an_autumn_day/crow.webp', 'one-colour silhouette (G308: rook_fly_side.swf flattened) drawn at scale 0.2 over Rook Woods; a twin needs the flatten step on a vector render'],
   ['assets/sprites/quest-rooms/esquibeth/conch_decoy.webp', 'tools/vector-sprites rejected the render: mean frame score 0.884 under its 0.9 bar (results.json)'],
 ]);
 /** ALLOWED_1X's size (17 when G957 closed, 15 once G961 drew the Scion). Lower it as entries go; never raise it. */
-export const ALLOWED_1X_MAX = 15;
+export const ALLOWED_1X_MAX = 14;
 
 const clean = (p) => String(p).split('?')[0];
 const atDensity = (p) => Number(/@(\d+(?:\.\d+)?)x\./.exec(p)?.[1] || 1);
