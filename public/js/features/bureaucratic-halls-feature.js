@@ -581,6 +581,8 @@ export function enterHall(engine, def, door = null) {
     spawn: { x: ROOM.spawnX, y: ROOM.spawnY },
     returnTo,
     ownLight: true,
+    // I1098 (Austin 2026-12-30): the hall's own muzak, looped (ambient-music.json bureaucratic_hall).
+    musicFile: 'BUREAUCRATIC_HALL_MUZAK',
     // #1176: the hall holds nobody (a quest's own hold is homeTripBlock's); /home and teleports leave it.
     leaveFree: true,
   });

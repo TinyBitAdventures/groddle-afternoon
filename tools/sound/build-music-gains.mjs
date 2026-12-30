@@ -9,7 +9,8 @@
  * - a track quieter than TARGET_LUFS, the middle of them all, is brought up to it;
  * - by MAX_GAIN_DB at most, so the very quietest stay the quietest;
  * - and never past PEAK_DB true peak at full level, so no gain here can clip;
- * - a track at or over the middle has no row and plays as it always did.
+ * - a track at or over the middle has no row and plays as it always did, but for LEVELLED_TRACKS: music new
+ *   to a place, turned down to the middle too (I1098, Austin 2026-12-30: level with the rest).
  *
  * The music cues (CUE_TRACKS) are measured too, for their peaks: the Music slider goes past the game's
  * own mix (js/music-scale.js), and MUSIC_PEAKS keeps every recording from clipping there.
@@ -56,15 +57,19 @@ export const CUE_TRACKS = Object.freeze([
   'assets/audio/sfx/TRANSCENDENTAL_MEDITATION_02.mp3',
 ]);
 
+/** Loud recordings brought down to TARGET_LUFS: a place's music that nobody has known louder. */
+export const LEVELLED_TRACKS = Object.freeze(['assets/audio/sfx/BUREAUCRATIC_HALL_MUZAK.mp3']);
+
 /** Every track a street or a hub plays, once each, sorted. */
 export function streetTracks(config) {
   const themes = new Set([config.defaultTheme, ...Object.values(config.hubMap || {}), ...Object.values(config.streetMusic || {})]);
   return [...new Set([...themes].flatMap((t) => config.themes?.[t]?.tracks || []))].sort();
 }
 
-/** The gain in dB for one measurement (0: play it as it is). */
-export function gainDb({ lufs, peak }) {
+/** The gain in dB for one measurement (0: play it as it is). `levelled`: a loud one comes down too. */
+export function gainDb({ lufs, peak }, levelled = false) {
   const db = Math.min(TARGET_LUFS - lufs, MAX_GAIN_DB, PEAK_DB - peak);
+  if (levelled && db < 0) return Math.round(db * 10) / 10;
   return db >= MIN_GAIN_DB ? Math.round(db * 10) / 10 : 0;
 }
 
@@ -72,7 +77,7 @@ export function gainDb({ lufs, peak }) {
 export function gainTable(rows) {
   const out = {};
   for (const [url, m] of Object.entries(rows)) {
-    const db = gainDb(m);
+    const db = gainDb(m, LEVELLED_TRACKS.includes(url));
     if (db) out[url] = Math.floor(10 ** (db / 20) * 100) / 100;
   }
   return out;

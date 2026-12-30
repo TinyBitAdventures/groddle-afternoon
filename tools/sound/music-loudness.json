@@ -419,6 +419,11 @@
   "peak": -25.9,
   "bytes": 1408530
  },
+ "assets/audio/sfx/BUREAUCRATIC_HALL_MUZAK.mp3": {
+  "lufs": -20.8,
+  "peak": -3.5,
+  "bytes": 5046376
+ },
  "assets/audio/sfx/CAVE_MUSIC1.mp3": {
   "lufs": -23.7,
   "peak": -8,

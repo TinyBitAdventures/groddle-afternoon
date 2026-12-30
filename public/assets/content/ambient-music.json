@@ -457,6 +457,12 @@
       "gsjsKeys": ["PURPLE_LOCATION"],
       "note": "1321639889-ZeGroupTheme.mp3 from Sounds.zip (inc_data_sounds.js 175, music_map PURPLE_LOCATION), the Purple Journey room's own music: looped on entry (location.js 481-482, announce_music 999) with the hub music stopped (SoundMaster.as playSound 264-278), stopped with a 1 s fade on leaving (location.js 981-982).",
       "tracks": ["assets/audio/sfx/PURPLE_LOCATION.mp3"]
+    },
+    "bureaucratic_hall": {
+      "label": "Bureaucratic Hall Muzak",
+      "gsjsKeys": ["BUREAUCRATIC_HALL_MUZAK", "WAITING_MUZAK"],
+      "note": "1326989321-Waiting_Muzak_2.1.mp3 from Sounds.zip (inc_data_sounds.js 112, music_map BUREAUCRATIC_HALL_MUZAK), Tiny Speck's own recording for the halls. No surviving file says where it was played from, so the remake loops it in all three halls (I1098, Austin 2026-12-30). A loud recording: tools/sound/build-music-gains.mjs LEVELLED_TRACKS turns it down to the middle of the street music.",
+      "tracks": ["assets/audio/sfx/BUREAUCRATIC_HALL_MUZAK.mp3"]
     }
   },
   "streetMusicNotes": {
@@ -498,7 +504,8 @@
     "WHISTLE_SONG": "snappy",
     "HOME_STREET_GRODDLE_WHISTLE": "snappy",
     "AUTUMN_DAY": "autumn_day",
-    "PURPLE_LOCATION": "purple_location"
+    "PURPLE_LOCATION": "purple_location",
+    "BUREAUCRATIC_HALL_MUZAK": "bureaucratic_hall"
   },
   "hubMap": {
     "18": "caverns",

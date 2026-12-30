@@ -10330,7 +10330,7 @@ let ambientThemeId = 'default';
 let ambientTrackUrl = null;
 
 async function loadAudio() {
-  await loadAmbientMusicConfig('assets/content/ambient-music.json?v=streetmusic-4');
+  await loadAmbientMusicConfig('assets/content/ambient-music.json?v=streetmusic-5');
   // Each library plays in this session's shuffled order (SoundMaster.as 509-515);
   // &musicshuffle=off keeps every set in its library order (QA).
   if (qaParam('musicshuffle') === 'off') setAmbientShuffle(() => 0);

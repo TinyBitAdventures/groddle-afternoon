@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CUES_FILE, CUE_TRACKS, GAINS_FILE, LOUDNESS_FILE, MAX_GAIN_DB, TARGET_LUFS, gainsModule, streetTracks } from '../tools/sound/build-music-gains.mjs';
+import { CUES_FILE, CUE_TRACKS, GAINS_FILE, LEVELLED_TRACKS, LOUDNESS_FILE, MAX_GAIN_DB, TARGET_LUFS, gainsModule, streetTracks } from '../tools/sound/build-music-gains.mjs';
 import { musicTrackGain } from '../public/js/ambient-music.js?v=b22467eb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,6 +30,7 @@ describe('street music levels', () => {
 
   it('never turns a track down, never a loud one up, never past full scale', () => {
     for (const [url, r] of Object.entries(rows)) {
+      if (LEVELLED_TRACKS.includes(url)) continue;
       const g = musicTrackGain(url);
       assert.ok(g >= 1, url);
       if (r.lufs >= TARGET_LUFS) assert.equal(g, 1, url);
@@ -42,6 +43,14 @@ describe('street music levels', () => {
       if (r.lufs >= TARGET_LUFS - 0.5) continue;
       const now = r.lufs + db(musicTrackGain(url));
       assert.ok(now >= TARGET_LUFS - 0.6 || now - r.lufs >= MAX_GAIN_DB - 0.1 || r.peak + now - r.lufs >= -1.2, `${url}: ${r.lufs} to ${now.toFixed(1)}`);
+    }
+  });
+
+  it('I1098: the Bureaucratic Halls muzak, a loud recording, comes down to the middle', () => {
+    assert.deepEqual([...LEVELLED_TRACKS], ['assets/audio/sfx/BUREAUCRATIC_HALL_MUZAK.mp3']);
+    for (const url of LEVELLED_TRACKS) {
+      assert.ok(musicTrackGain(url) < 1);
+      assert.ok(Math.abs(rows[url].lufs + db(musicTrackGain(url)) - TARGET_LUFS) <= 0.3, url);
     }
   });
 
