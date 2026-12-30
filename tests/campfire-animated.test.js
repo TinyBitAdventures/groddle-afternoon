@@ -4,7 +4,7 @@
  * js/deco-anim-list.js, and street-render plays a deco only when its placement says `animated: true`
  * (deco-anim.js isAnimatedDeco), as Glitch's own placements of it on Fernucopia (GHVQMS17V813FN7) do.
  * Snowed In and Winter Walk are our streets (tools/build-rebuilt-rooms.mjs); the Juju camp quest room
- * draws its pieces itself (quest-rooms/juju-camp.js), the fire through deco-anim.js sceneAnim.
+ * (quest-rooms/juju-hideout-art.js) is measured from a picture, and measured-room.js flags what plays.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,8 +13,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isAnimatedDeco } from '../public/js/deco-anim.js?v=4197cf60';
 import { SNOWED_IN_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
-import { WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=ee822dff';
-import { ANIMATED_CAMP_PIECES, CAMP_PIECES } from '../public/js/quest-rooms/juju-camp.js?v=11029bbd';
+import { WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=f5d24e03';
+import { LAYOUT as CAMP_ART } from '../public/js/quest-rooms/juju-hideout-art.js';
+import { measuredStreet } from '../public/js/measured-room.js?v=a07d7042';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const FIRE = 'juju_grandma_campfire_01a_al1';
@@ -31,10 +32,8 @@ describe('the Juju campfire flickers', () => {
   }
 
   it('the Juju camp quest room draws its campfire as the loop', () => {
-    assert.ok(CAMP_PIECES.some(([name]) => name === FIRE));
-    assert.equal(ANIMATED_CAMP_PIECES.has(FIRE), true);
-    assert.equal(isAnimatedDeco({ sprite: FIRE, animated: true }), true, 'the loop exists');
-    const src = readFileSync(join(pub, 'js/quest-rooms/juju-camp.js'), 'utf8');
-    assert.match(src, /ANIMATED_CAMP_PIECES\.has\(name\)\) world\.addChild\(sceneAnim\(/);
+    const list = measuredStreet(CAMP_ART).layers.flatMap((l) => l.decos).filter((d) => d.sprite === FIRE);
+    assert.equal(list.length, 1);
+    assert.equal(isAnimatedDeco(list[0]), true, 'the loop plays');
   });
 });

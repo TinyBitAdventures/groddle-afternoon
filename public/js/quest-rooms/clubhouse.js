@@ -30,35 +30,30 @@
  * the same way. The `world` hook below does this while the quest is open;
  * a player with no Butler (no home yet) tells it on the way out instead.
  *
- * Lost: both location geometries and the clubhouse's location events (the
- * picture frames and the ENTER button were deco + items/wall_button.js
- * wired by events). Rebuilt from the supplied recording (ScgY1IJgzAo): a
- * dusk forest floor behind a plank fence, ladders up the trunks to a
- * village of treehouses joined by rope bridges (a hut of charms and a
- * cattle skull, a hut of jars, a clothesline hut, a hut of vases), each with
- * one burnt sketch on its wall. The clubhouse's outer wall holds four empty
- * frames, a wall button under each that flips its picture, and an ENTER
- * button by the door. Set every frame to the sketch you noticed in the
- * village and press ENTER: the frames light up and the door opens. Inside:
- * a fireplace, lanterns and the Curious Painting. Pintura Prosa is a misty
- * night meadow of lily pads on tall stalks with Qurazy quoins floating over
- * them and an Exit signpost at the far end. The two overlay lines on
- * arrival are read off the recording.
+ * Both places are drawn from players' whole-street pictures (reference only, never shipped) with Tiny Speck's own
+ * pieces: clubhouse-art.js and pintura-prosa-room-art.js, measured by tools/room-pieces and drawn by
+ * js/measured-room.js. The pictures: The Society of Keen-Eyed Noticers, 4000 x 1500 (empty, and "with everything",
+ * which has the frames' first pictures, the buttons, the fireplace, the painting and every quoin), and Pintura
+ * Prosa, 3000 x 1000. The same players' snaps of each press of each button gave the ring the pictures turn through
+ * and the answer.
  *
- * Art: recovered Groddle decos (tree_stack_base, tree_foliage_red_big,
- * pinehills, fence_wood_1, bridge, hanging_clothes_*, jar*, vase_1,
- * vase_broken_1, bling_charms_1, cattle_skull, charm_*, lantern,
- * mushroom_amanita_1, rug_red, deco_chair/table_wooden_ghtest) and OGA
- * club_house_picture, wall_button (lockOut / lockIn) and the
- * furniture_fireplace frame. Huts, decks, sketches and the signpost are
- * drawn here. Pintura Prosa is maytang.swf's, as Glitch built it (see
- * "Drawing Pintura Prosa").
+ * The village: a field behind a plank fence, rungs up two of the four trunks, four huts and the clubhouse joined by
+ * rope bridges. Each hut has one sketch on its wall and one to four red mushrooms in its brown pot: the mushrooms say
+ * which frame the sketch belongs in. A wall button under each of the clubhouse's four frames turns its picture, ENTER
+ * is by the door. Lost: the location events that wired them (items/wall_button.js), written again here.
+ *
+ * What the room draws itself, from the same art: the sketches in the frames, the buttons, the door, the lantern over
+ * the painting, the furniture (Tiny Speck's own fireplace, bistro chair, black table and gourds) and the signpost.
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { frameTexture, textureFromUrl } from '../textures.js?v=fd83a729';
-import { PINTURA_PROSA_FILES } from './pintura-prosa-art.js?v=b66e584b';
-import { butlerApi } from '../features/butler-feature.js?v=27b84811';
+import { frameTexture, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
+import { measuredView } from '../measured-room.js?v=a07d7042';
+import { oneArmSignpost } from '../street-render.js?v=83bfc800';
+import { FIREPLACE_FIRE } from '../fireplace-fire-data.js?v=5a1c203d';
+import { LAYOUT as CLUB_ART } from './clubhouse-art.js';
+import { LAYOUT as PROSA_ART } from './pintura-prosa-room-art.js';
+import { butlerApi } from '../features/butler-feature.js?v=d3d66ab3';
 import { anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 
 // source: questInstanceLocation(..., 5*60) -> instances_schedule_exit_prompt (a prompt, not a clock).
@@ -86,20 +81,26 @@ const ART = 'assets/sprites/quest-rooms/clubhouse/';
 /* The puzzle                                                           */
 /* ------------------------------------------------------------------ */
 
-/** The four frames, left to right: the pictures each button flips through. */
+/** The eight sketches, in the order every frame's button turns through them (the players' snaps, press by press). */
+export const SKETCH_IDS = Object.freeze(['humbaba', 'lem', 'friendly', 'cosma', 'tii', 'spriggan', 'pot', 'mab']);
+
+/** A frame's pictures from the one it starts on, round the ring. */
+const ringFrom = (id) => Object.freeze(SKETCH_IDS.map((_, i) => SKETCH_IDS[(SKETCH_IDS.indexOf(id) + i) % SKETCH_IDS.length]));
+
+/** The four frames, left to right: the picture each starts on, and the one it wants. */
 export const FRAMES = Object.freeze([
-  Object.freeze({ id: 'f1', options: Object.freeze(['cauldron', 'moon', 'fish', 'key']), answer: 'moon' }),
-  Object.freeze({ id: 'f2', options: Object.freeze(['bird', 'mushroom', 'tree', 'house']), answer: 'tree' }),
-  Object.freeze({ id: 'f3', options: Object.freeze(['boot', 'flower', 'snail', 'goat']), answer: 'goat' }),
-  Object.freeze({ id: 'f4', options: Object.freeze(['sailboat', 'rain', 'lantern', 'feather']), answer: 'rain' }),
+  Object.freeze({ id: 'f1', options: ringFrom('pot'), answer: 'friendly' }),
+  Object.freeze({ id: 'f2', options: ringFrom('humbaba'), answer: 'spriggan' }),
+  Object.freeze({ id: 'f3', options: ringFrom('spriggan'), answer: 'humbaba' }),
+  Object.freeze({ id: 'f4', options: ringFrom('friendly'), answer: 'cosma' }),
 ]);
 
-/** One burnt sketch hangs in each treehouse (the charm hut's rain cloud is in the recording). */
+/** One sketch hangs in each hut; the red mushrooms in the hut's brown pot count which frame wants it. */
 export const SIGNS = Object.freeze([
-  Object.freeze({ hut: 'charms', sketch: 'rain' }),
-  Object.freeze({ hut: 'jars', sketch: 'tree' }),
-  Object.freeze({ hut: 'clothes', sketch: 'moon' }),
-  Object.freeze({ hut: 'vases', sketch: 'goat' }),
+  Object.freeze({ hut: 'jars', sketch: 'friendly', mushrooms: 1 }),
+  Object.freeze({ hut: 'clothes', sketch: 'spriggan', mushrooms: 2 }),
+  Object.freeze({ hut: 'vases', sketch: 'humbaba', mushrooms: 3 }),
+  Object.freeze({ hut: 'charms', sketch: 'cosma', mushrooms: 4 }),
 ]);
 
 export const initialChoices = () => FRAMES.map(() => 0);
@@ -127,73 +128,78 @@ export function pressesToSolve(choices) {
 /* The Society of Keen-Eyed Noticers                                    */
 /* ------------------------------------------------------------------ */
 
-export const CLUB_W = 3900;
-export const CLUB_H = 1560;
-export const FLOOR = 1400;
-export const SPAWN = Object.freeze({ x: 170, y: FLOOR });
+export const CLUB_W = CLUB_ART.size[0];
+export const CLUB_H = CLUB_ART.size[1];
+export const FLOOR = 1390;
+/** You come in by the fence at the right (the player in the picture "with everything"). */
+export const SPAWN = Object.freeze({ x: 3750, y: FLOOR });
 
-/** Decks (walk lines) and the rope bridges between them. */
+/** Decks (walk lines) and the rope bridges between them, on the pictured planks. */
 export const DECKS = Object.freeze({
-  charms: { x1: 360, x2: 900, y: 1140 },
-  landing: { x1: 1180, x2: 1330, y: 1160 },
-  jars: { x1: 1190, x2: 1660, y: 900 },
-  clothes: { x1: 1580, x2: 2000, y: 1140 },
-  vases: { x1: 2240, x2: 2620, y: 1080 },
-  club: { x1: 2860, x2: 3790, y: 1120 },
+  charms: { x1: 580, x2: 1090, y: 942 },
+  landing: { x1: 1393, x2: 1494, y: 957 },
+  jars: { x1: 1005, x2: 1478, y: 618 },
+  clothes: { x1: 1720, x2: 2180, y: 606 },
+  vases: { x1: 2075, x2: 2500, y: 508 },
+  club: { x1: 2810, x2: CLUB_W, y: 594 },
+  // Two ledges on the trunks: over the charm hut, and at the foot of the third trunk's rungs. A quoin on each.
+  perch: { x1: 520, x2: 718, y: 622 },
+  ledge: { x1: 2005, x2: 2195, y: 1000 },
+  // The black table in the clubhouse, under the two Qurazy quoins.
+  table: { x1: 3806, x2: CLUB_W, y: 512 },
 });
+/** Each bridge sags to its middle. */
 export const BRIDGES = Object.freeze([
-  { id: 'b1', from: [900, 1140], to: [1180, 1160] },
-  { id: 'b2', from: [1330, 1160], to: [1580, 1140] },
-  { id: 'b3', from: [2000, 1140], to: [2240, 1080] },
-  { id: 'b4', from: [2620, 1080], to: [2860, 1120] },
+  { id: 'b1', from: [1090, 942], mid: [1235, 970], to: [1393, 957] },
+  { id: 'b2', from: [1478, 618], mid: [1620, 637], to: [1720, 606] },
+  { id: 'b3', from: [2500, 508], mid: [2640, 562], to: [2810, 594] },
 ]);
-/** Rungs nailed up the trunks: ground to the charm hut, landing to the jars, ground to the clubhouse. */
-export const LADDERS = Object.freeze([
-  { id: 'l1', x: 430, yTop: 1140, yBot: FLOOR },
-  { id: 'l2', x: 1255, yTop: 900, yBot: 1160 },
-  { id: 'l3', x: 2920, yTop: 1120, yBot: FLOOR },
-]);
-export const HUTS = Object.freeze({
-  charms: { x1: 470, x2: 860, deck: 'charms', h: 190, sign: { x: 790, up: 112 } },
-  jars: { x1: 1300, x2: 1630, deck: 'jars', h: 180, sign: { x: 1575, up: 108, tilt: -0.16 } },
-  clothes: { x1: 1640, x2: 1960, deck: 'clothes', h: 190, sign: { x: 1690, up: 104 } },
-  vases: { x1: 2290, x2: 2590, deck: 'vases', h: 180, sign: { x: 2335, up: 108 } },
+/** The huts' roofs and the porch's, as they slope: [x1, y1, x2, y2]. */
+export const ROOFS = Object.freeze({
+  charms: [662, 732, 1055, 692],
+  jars: [1003, 408, 1424, 380],
+  clothes: [1684, 370, 2100, 392],
+  vases: [2106, 282, 2502, 264],
+  porch: [2752, 352, 3340, 342],
 });
-/**
- * The red crowns (tree_foliage_red_big, bottom-centre x, y and scale), drawn behind the decks and in front of the pines.
- * In Glitch they fill the space at and below deck level down to the fence top (Snap
- * research/coverage/snaps-round3-2026-10-31/keen_eyed_noticers/PUV581RBDPB3VUG_124315-78db586d22_o.png, and the
- * contact sheet keen_eyed_noticers.jpg there); they used to sit above the decks, mostly off screen. Austin 2026-12-19, quick
- * fixes after #1576: moved down and sized as separate clumps with pines between, art only (decks, rungs and walk lines
- * unchanged). One hangs under the jars deck.
- */
-export const RED_CROWNS = Object.freeze([
-  [280, 1230, 0.7], [680, 1185, 0.6], [1050, 1240, 0.7], [1440, 1225, 0.6], [1560, 1010, 0.6], [1880, 1235, 0.7],
-  [2260, 1200, 0.65], [2700, 1235, 0.7], [3120, 1225, 0.7], [3520, 1240, 0.65], [3860, 1200, 0.6],
-].map((c) => Object.freeze(c)));
+/** Rungs nailed up the trunks: ground to the charm hut, landing to the jar hut, the third trunk's ledge to the clothes hut. */
+export const LADDERS = Object.freeze([
+  { id: 'l1', x: 640, yTop: 942, yBot: FLOOR },
+  { id: 'l2', x: 1435, yTop: 618, yBot: 957 },
+  { id: 'l3', x: 2112, yTop: 606, yBot: 1000 },
+]);
+/** Each hut's walls, its deck and its sketch (drawn in clubhouse-art.js; the clothes hang over one). */
+export const HUTS = Object.freeze({
+  charms: { x1: 690, x2: 1000, deck: 'charms', sign: { x: 909, up: 110 } },
+  jars: { x1: 1030, x2: 1385, deck: 'jars', sign: { x: 1353, up: 115 } },
+  clothes: { x1: 1725, x2: 2060, deck: 'clothes', sign: { x: 1946, up: 118 } },
+  vases: { x1: 2140, x2: 2450, deck: 'vases', sign: { x: 2176, up: 109 } },
+});
 export const CLUBHOUSE = Object.freeze({
-  wallX1: 2960,
-  wallX2: 3400,
-  frameXs: Object.freeze([3010, 3100, 3190, 3280]),
-  frameUp: 118,
-  buttonUp: 60,
-  enterX: 3352,
-  door: Object.freeze({ x: 3420, x1: 3404, x2: 3436, h: 150 }),
-  fireplaceX: 3585,
-  pictureUp: 152,
-  roofUp: 236,
+  wallX1: 2830,
+  wallX2: 3330,
+  /** Each frame's sketch: [x, centre y, degrees]; its board is in clubhouse-art.js. */
+  frames: Object.freeze([[2914, 456, 0], [3006, 454, -5], [3098, 454, 0.9], [3193, 453, 4.1]].map((f) => Object.freeze(f))),
+  frameXs: Object.freeze([2914, 3006, 3098, 3193]),
+  frameUp: 140,
+  buttonUp: 88,
+  enterX: 3287,
+  door: Object.freeze({ x: 3362, x1: 3338, x2: 3386, h: 182, foot: 612.5 }),
+  fireplaceX: 3575,
+  pictureUp: 223,
+  roofUp: 252,
 });
 
 /**
  * #1644: underside ceiling under the clubhouse interior (from the shut door column to the right
- * edge of the room, flush with the bottom of drawDeck's 16 px slab) so a triple jump from FLOOR
+ * edge of the room, flush with the bottom of its planks) so a triple jump from FLOOR
  * cannot pass up through deck_club or around its right end into the closed clubhouse. Solid from
- * below only (`pcPerm: 1`), leaving deck_club above it and ladder l3 on the outer porch untouched.
+ * below only (`pcPerm: 1`), leaving deck_club above it and the outer porch untouched.
  */
-export const CLUB_UNDERSIDE_Y = DECKS.club.y + 16;
+export const CLUB_UNDERSIDE_Y = DECKS.club.y + 40;
 /**
- * #1644: vertical door barrier bottom (120 px under the club deck, 50 px over a walking head on
- * FLOOR at y = 1400) so neither a porch jump nor a mid-air arc from below the porch can cross
+ * #1644: vertical door barrier bottom (120 px under the club deck, far over a walking head on
+ * FLOOR) so neither a porch jump nor a mid-air arc from below the porch can cross
  * CLUBHOUSE.door.x1 before the puzzle is solved. Opened (`pc_perm: 0`) by setDoor(ctx, true).
  */
 export const CLUB_DOOR_BARRIER_BOT = DECKS.club.y + 120;
@@ -201,7 +207,11 @@ export const CLUB_DOOR_BARRIER_BOT = DECKS.club.y + 120;
 export function clubPlatforms(kit) {
   const out = [kit.plat(0, FLOOR, CLUB_W, FLOOR, 'invisible', { id: 'club_floor' })];
   for (const [id, d] of Object.entries(DECKS)) out.push(kit.plat(d.x1, d.y, d.x2, d.y, 'wood', { id: `deck_${id}` }));
-  for (const b of BRIDGES) out.push(kit.plat(b.from[0], b.from[1], b.to[0], b.to[1], 'invisible', { id: b.id }));
+  for (const b of BRIDGES) {
+    out.push(kit.plat(...b.from, ...b.mid, 'invisible', { id: b.id }));
+    out.push(kit.plat(...b.mid, ...b.to, 'invisible', { id: `${b.id}_up` }));
+  }
+  for (const [id, r] of Object.entries(ROOFS)) out.push(kit.plat(...r, 'invisible', { id: `roof_${id}` }));
   out.push(kit.plat(CLUBHOUSE.door.x1, CLUB_UNDERSIDE_Y, CLUB_W, CLUB_UNDERSIDE_Y, 'invisible', { id: 'club_underside', pcPerm: 1, pc_perm: 1 }));
   return out;
 }
@@ -223,472 +233,116 @@ export function clubBarriers(open = false) {
 /** Where things the player must see or click sit, in px above their floor. */
 export function clickHeights() {
   const out = [];
-  for (const [id, hut] of Object.entries(HUTS)) out.push({ id: `sign_${id}`, up: hut.sign.up + 26 });
-  CLUBHOUSE.frameXs.forEach((x, i) => out.push({ id: `frame_${i}`, up: CLUBHOUSE.frameUp + 29 }));
-  out.push({ id: 'buttons', up: CLUBHOUSE.buttonUp + 18 });
+  for (const [id, hut] of Object.entries(HUTS)) out.push({ id: `sign_${id}`, up: hut.sign.up + 18 });
+  CLUBHOUSE.frameXs.forEach((x, i) => out.push({ id: `frame_${i}`, up: CLUBHOUSE.frameUp + 18 }));
+  out.push({ id: 'buttons', up: CLUBHOUSE.buttonUp + 13 });
   out.push({ id: 'picture', up: CLUBHOUSE.pictureUp });
   return out;
 }
 
-/** Quoins around the village (the recording shows currants, iMG, mood and favor). */
+/** The village's quoins, each where the picture "with everything" has it. */
 export const CLUB_QUOINS = Object.freeze([
-  { id: 'g1', type: 'currants', x: 300, y: FLOOR - 40 },
-  { id: 'g2', type: 'xp', x: 760, y: FLOOR - 40 },
-  { id: 'g3', type: 'mood', x: 1500, y: FLOOR - 40 },
-  { id: 'g4', type: 'currants', x: 2250, y: FLOOR - 40 },
-  { id: 'g5', type: 'xp', x: 2700, y: FLOOR - 40 },
-  { id: 'd1', type: 'favor', x: 640, y: 1140 - 70 },
-  { id: 'd2', type: 'xp', x: 1040, y: 1150 - 60 },
-  { id: 'd3', type: 'mood', x: 1450, y: 900 - 60 },
-  { id: 'd4', type: 'currants', x: 1800, y: 1140 - 60 },
-  { id: 'd5', type: 'xp', x: 2120, y: 1110 - 60 },
-  { id: 'd6', type: 'mood', x: 2450, y: 1080 - 60 },
-  // Inside the clubhouse: +10 energy, +10 mood and two Qurazy quoins (+378 iMG each in the recording).
-  { id: 'i1', type: 'energy', x: 3480, y: 1120 - 50 },
-  { id: 'i2', type: 'mood', x: 3530, y: 1120 - 50 },
-  { id: 'i3', type: 'qurazy', x: 3680, y: 1120 - 60 },
-  { id: 'i4', type: 'qurazy', x: 3745, y: 1120 - 60 },
+  { id: 'g1', type: 'currants', x: 831, y: 218 },
+  { id: 'g2', type: 'currants', x: 1570, y: 208 },
+  { id: 'g3', type: 'currants', x: 1598, y: 568 },
+  { id: 'g4', type: 'currants', x: 841, y: 657 },
+  { id: 'g5', type: 'currants', x: 1778, y: 1242 },
+  { id: 'g6', type: 'currants', x: 3166, y: 191 },
+  { id: 'd1', type: 'xp', x: 1876, y: 285 },
+  { id: 'd2', type: 'xp', x: 3086, y: 124 },
+  { id: 'd3', type: 'xp', x: 2654, y: 490 },
+  { id: 'd4', type: 'xp', x: 642, y: 1190 },
+  { id: 'd5', type: 'xp', x: 2416, y: 1234 },
+  { id: 'e1', type: 'energy', x: 1211, y: 310 },
+  { id: 'e2', type: 'energy', x: 2648, y: 78 },
+  { id: 'e3', type: 'energy', x: 3003, y: 191 },
+  { id: 'm1', type: 'mood', x: 2302, y: 190 },
+  { id: 'm2', type: 'mood', x: 1229, y: 898 },
+  { id: 'f1', type: 'favor', x: 627, y: 503 },
+  { id: 'f2', type: 'favor', x: 2110, y: 930 },
+  // Inside the clubhouse: one over the painting, energy, mood and two Qurazy quoins (+378 iMG each in the recording).
+  { id: 'i0', type: 'xp', x: 3573, y: 385 },
+  { id: 'i1', type: 'energy', x: 3463, y: 508 },
+  { id: 'i2', type: 'mood', x: 3700, y: 515 },
+  { id: 'i3', type: 'qurazy', x: 3898, y: 465 },
+  { id: 'i4', type: 'qurazy', x: 3898, y: 408 },
 ]);
 
 /* ------------------------------------------------------------------ */
 /* Pintura Prosa                                                        */
 /* ------------------------------------------------------------------ */
 
-export const PROSA_W = 3300;
-export const PROSA_H = 1200;
-export const PROSA_FLOOR = 1060;
-export const PROSA_SPAWN = Object.freeze({ x: 150, y: PROSA_FLOOR });
-export const SIGNPOST = Object.freeze({ x: 3120, y: PROSA_FLOOR });
+export const PROSA_W = PROSA_ART.size[0];
+export const PROSA_H = PROSA_ART.size[1];
+export const PROSA_FLOOR = 905;
+export const PROSA_SPAWN = Object.freeze({ x: 240, y: PROSA_FLOOR });
+export const SIGNPOST = Object.freeze({ x: 2650, y: PROSA_FLOOR });
 
-/** Lily pads on tall stalks: [centre x, half width, top, a low step back up from the floor]. */
+/** The lily pads you can stand on: [centre x, half width, its walk line's left end, its right end], tilted as pictured. */
 export const PADS = Object.freeze([
-  [420, 70, 970], [600, 75, 880], [790, 75, 790], [1000, 100, 700], [1210, 75, 790], [1400, 75, 880],
-  [1520, 55, 970, true], [1640, 75, 790], [1840, 90, 700], [2060, 100, 620], [2280, 80, 700], [2470, 75, 790],
-  [2660, 75, 880], [2850, 65, 970],
-].map(([x, half, y, step = false], i) => Object.freeze({ id: `pad${i + 1}`, x, half, y, step })));
+  [472, 46, 808, 802], [563, 47, 790, 790], [718, 86, 700, 700], [1635, 146, 479, 537], [2001, 131, 645, 645],
+  [2036, 46, 795, 780], [2283, 88, 713, 713], [2517, 126, 640, 584], [2850, 140, 556, 498],
+].map(([x, half, y1, y2], i) => Object.freeze({ id: `pad${i + 1}`, x, half, y1, y2, y: (y1 + y2) / 2 })));
 
 export function prosaPlatforms(kit) {
   const out = [kit.plat(0, PROSA_FLOOR, PROSA_W, PROSA_FLOOR, 'invisible', { id: 'prosa_floor' })];
-  for (const p of PADS) out.push(kit.plat(p.x - p.half, p.y, p.x + p.half, p.y, 'invisible', { id: p.id }));
+  for (const p of PADS) out.push(kit.plat(p.x - p.half, p.y1, p.x + p.half, p.y2, 'invisible', { id: p.id }));
   return out;
 }
 
-/** Qurazy quoins over the pads (the recording collects five), plus mood, iMG and currants. */
+/** Qurazy quoins over the pads (the recording collects five), plus mood, iMG and currants. The picture has none: ours. */
 export const PROSA_QUOINS = Object.freeze([
-  { id: 'q1', type: 'qurazy', x: 1000, y: 700 - 85 },
-  { id: 'q2', type: 'qurazy', x: 1640, y: 790 - 85 },
-  { id: 'q3', type: 'qurazy', x: 2060, y: 620 - 85 },
-  { id: 'q4', type: 'qurazy', x: 2470, y: 790 - 85 },
-  { id: 'q5', type: 'qurazy', x: 2850, y: 970 - 85 },
-  { id: 'm1', type: 'mood', x: 1210, y: 790 - 55 },
-  { id: 'm2', type: 'mood', x: 2280, y: 700 - 55 },
-  { id: 'x1', type: 'xp', x: 600, y: 880 - 55 },
-  { id: 'x2', type: 'xp', x: 1840, y: 700 - 55 },
-  { id: 'x3', type: 'xp', x: 700, y: PROSA_FLOOR - 40 },
-  { id: 'x4', type: 'xp', x: 1900, y: PROSA_FLOOR - 40 },
-  { id: 'c1', type: 'currants', x: 2600, y: PROSA_FLOOR - 40 },
+  { id: 'q1', type: 'qurazy', x: 718, y: 700 - 85 },
+  { id: 'q2', type: 'qurazy', x: 1635, y: 508 - 85 },
+  { id: 'q3', type: 'qurazy', x: 1980, y: 645 - 85 },
+  { id: 'q4', type: 'qurazy', x: 2517, y: 612 - 85 },
+  { id: 'q5', type: 'qurazy', x: 2830, y: 528 - 85 },
+  { id: 'm1', type: 'mood', x: 563, y: 790 - 55 },
+  { id: 'm2', type: 'mood', x: 2283, y: 713 - 55 },
+  { id: 'x1', type: 'xp', x: 472, y: 805 - 55 },
+  { id: 'x2', type: 'xp', x: 1450, y: PROSA_FLOOR - 40 },
+  { id: 'x3', type: 'xp', x: 330, y: PROSA_FLOOR - 40 },
+  { id: 'x4', type: 'xp', x: 1800, y: PROSA_FLOOR - 40 },
+  { id: 'c1', type: 'currants', x: 2580, y: PROSA_FLOOR - 40 },
 ]);
 
 /* ------------------------------------------------------------------ */
-/* Sketches (burnt into the frames and hut signs)                       */
+/* Drawing                                                              */
 /* ------------------------------------------------------------------ */
 
-function poly(g, pts, close = false) {
-  g.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
-  if (close) g.lineTo(pts[0][0], pts[0][1]);
-}
+/** A frame's sketch: `normal` burnt into the wood, `glow` once the door is open, `red` when ENTER is refused. */
+export const sketchPiece = (id, state = 'normal') => `quest_symbol_${state}_${id}_01a_treehousequest1`;
 
-function arcPts(cx, cy, r, a0, a1, steps = 14, ry = r) {
-  const out = [];
-  for (let i = 0; i <= steps; i++) {
-    const a = a0 + ((a1 - a0) * i) / steps;
-    out.push([cx + Math.cos(a) * r, cy + Math.sin(a) * ry]);
-  }
-  return out;
-}
+const FURNITURE = 'assets/sprites/furniture/';
+const FIRE = FIREPLACE_FIRE[''];
+const FIREPLACE_SCALE = 0.95;
 
-function star(g, x, y, s) {
-  g.moveTo(x - s, y);
-  g.lineTo(x + s, y);
-  g.moveTo(x, y - s);
-  g.lineTo(x, y + s);
-}
-
-function bumpy(cx, cy, rx, ry, bumps, depth, steps = 40) {
-  const out = [];
-  for (let i = 0; i <= steps; i++) {
-    const a = (Math.PI * 2 * i) / steps;
-    const k = 1 + depth * Math.abs(Math.sin((a * bumps) / 2));
-    out.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
-  }
-  return out;
-}
-
-const D = Math.PI / 180;
-/** Line drawings in a 64 x 46 box centred on 0,0. */
-const SKETCHES = {
-  moon(g) {
-    poly(g, [...arcPts(-2, 0, 15, 50 * D, 310 * D, 18), ...arcPts(5, 0, 11.8, -77 * D, -283 * D, 18)], true);
-    star(g, 15, -12, 3.5);
-    star(g, 19, 7, 2.5);
-  },
-  tree(g) {
-    poly(g, [[-3, 19], [-2, 2]]);
-    poly(g, [[3, 19], [2, 2]]);
-    poly(g, [[-3, 19], [-9, 21]]);
-    poly(g, [[3, 19], [9, 21]]);
-    poly(g, bumpy(0, -7, 14, 10, 7, 0.16), true);
-    poly(g, [[0, 3], [-6, -6]]);
-    poly(g, [[1, 1], [7, -8]]);
-  },
-  goat(g) {
-    g.roundRect(-14, -5, 24, 10, 4);
-    for (const x of [-11, -6, 4, 8]) poly(g, [[x, 5], [x, 18]]);
-    poly(g, [[9, -3], [13, -13], [19, -11]]);
-    poly(g, [[13, -13], [10, -21]]);
-    poly(g, [[14, -14], [16, -22]]);
-    poly(g, [[-14, -2], [-18, -7]]);
-  },
-  rain(g) {
-    poly(g, arcPts(9, -9, 8, 180 * D, 360 * D, 10));
-    for (const a of [-150, -115, -80, -45, -10]) {
-      const r = a * D;
-      poly(g, [[9 + Math.cos(r) * 11, -9 + Math.sin(r) * 11], [9 + Math.cos(r) * 15, -9 + Math.sin(r) * 15]]);
-    }
-    poly(g, [[-18, 2], ...arcPts(-11, 2, 7, 180 * D, 300 * D, 6), ...arcPts(1, -1, 10, 210 * D, 340 * D, 8), ...arcPts(12, 3, 6, 250 * D, 450 * D, 8), [-18, 9]], true);
-    for (const x of [-12, -4, 4, 12]) poly(g, [[x, 13], [x - 3, 20]]);
-  },
-  cauldron(g) {
-    g.ellipse(0, -4, 15, 4);
-    poly(g, arcPts(0, -4, 15, 0, 180 * D, 14, 15));
-    poly(g, [[-8, 10], [-11, 17]]);
-    poly(g, [[8, 10], [11, 17]]);
-    poly(g, [[-4, -10], [-7, -15], [-3, -19]]);
-    poly(g, [[4, -10], [7, -15], [3, -20]]);
-  },
-  fish(g) {
-    poly(g, [...arcPts(-2, 8, 14, 215 * D, 325 * D, 10), ...arcPts(-2, -8, 14, 35 * D, 145 * D, 10)], true);
-    poly(g, [[9, 0], [18, -8], [18, 8]], true);
-    g.circle(-10, -2, 1.5);
-  },
-  key(g) {
-    g.circle(-11, 0, 6);
-    poly(g, [[-5, 0], [17, 0]]);
-    poly(g, [[12, 0], [12, 7]]);
-    poly(g, [[16, 0], [16, 5]]);
-  },
-  bird(g) {
-    g.ellipse(-1, 3, 11, 7);
-    g.circle(10, -6, 5);
-    poly(g, [[15, -7], [20, -5], [15, -4]]);
-    poly(g, [[-11, 2], [-19, -4]]);
-    poly(g, [[-3, 10], [-3, 17]]);
-    poly(g, [[2, 10], [2, 17]]);
-    poly(g, arcPts(-2, 2, 6, 200 * D, 340 * D, 6));
-  },
-  mushroom(g) {
-    poly(g, [...arcPts(0, 0, 16, 180 * D, 360 * D, 14, 13), [-16, 0]], true);
-    poly(g, [[-4, 0], [-5, 17], [5, 17], [4, 0]]);
-    g.circle(-6, -6, 2);
-    g.circle(5, -8, 2);
-  },
-  house(g) {
-    g.rect(-12, -3, 24, 20);
-    poly(g, [[-16, -3], [0, -17], [16, -3]]);
-    g.rect(-3, 7, 6, 10);
-  },
-  boot(g) {
-    poly(g, [[-8, -17], [4, -17], [4, 2], [14, 6], [16, 11], [16, 17], [-10, 17], [-10, 9], [-8, 6]], true);
-    poly(g, [[-8, -10], [4, -10]]);
-  },
-  flower(g) {
-    poly(g, [[0, 0], [0, 19]]);
-    poly(g, [[0, 12], [7, 8]]);
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-      g.circle(Math.cos(a) * 7, -8 + Math.sin(a) * 7, 4);
-    }
-    g.circle(0, -8, 2.5);
-  },
-  snail(g) {
-    const pts = [];
-    for (let i = 0; i <= 40; i++) {
-      const a = (i / 40) * Math.PI * 4;
-      const r = 1.5 + 0.9 * a;
-      pts.push([-3 + Math.cos(a) * r, -1 + Math.sin(a) * r]);
-    }
-    poly(g, pts);
-    poly(g, [[-17, 13], [15, 13], [17, 4]]);
-    poly(g, [[16, 5], [14, -6]]);
-    poly(g, [[17, 5], [20, -5]]);
-  },
-  sailboat(g) {
-    poly(g, [[-17, 6], [17, 6], [11, 14], [-11, 14]], true);
-    poly(g, [[0, 6], [0, -19]]);
-    poly(g, [[1, -17], [13, 2], [1, 2]], true);
-    poly(g, [[-20, 19], [-14, 17], [-8, 19], [-2, 17]]);
-  },
-  lantern(g) {
-    poly(g, [[0, -21], [0, -15]]);
-    poly(g, [[-9, -9], [-5, -15], [5, -15], [9, -9]], true);
-    g.rect(-7, -9, 14, 18);
-    poly(g, [[0, -9], [0, 9]]);
-    poly(g, [[-7, 0], [7, 0]]);
-    poly(g, [[-9, 9], [9, 9]]);
-  },
-  feather(g) {
-    const spine = [];
-    for (let i = 0; i <= 12; i++) {
-      const t = i / 12;
-      spine.push([-14 + t * 28, 17 - t * 34 + Math.sin(t * Math.PI) * 6]);
-    }
-    poly(g, spine);
-    for (let i = 3; i <= 11; i += 2) {
-      const [x, y] = spine[i];
-      poly(g, [[x, y], [x - 8, y - 2]]);
-      poly(g, [[x, y], [x + 2, y + 7]]);
-    }
-  },
-};
-export const SKETCH_IDS = Object.freeze(Object.keys(SKETCHES));
-
-/** Draw one sketch: burnt brown on wood, or the lit white of a solved frame. */
-export function drawSketch(PIXI, g, id, { lit = false, scale = 1 } = {}) {
-  const fn = SKETCHES[id];
-  if (!fn) return g;
-  const passes = lit
-    ? [{ width: 7, color: 0xfff1b8, alpha: 0.35 }, { width: 3, color: 0xffffff, alpha: 1 }]
-    : [{ width: 2.6, color: 0x4a2d14, alpha: 0.88 }];
-  for (const pass of passes) {
-    g.setStrokeStyle({ ...pass, width: pass.width / scale, cap: 'round', join: 'round' });
-    fn(g);
-    g.stroke();
-  }
-  g.scale.set(scale);
-  return g;
-}
-
-/** A nailed wooden plaque with a sketch on it (frames and hut signs). */
-function plaque(PIXI, sketch, { w = 74, h = 56, lit = false, tilt = 0 } = {}) {
-  const c = new PIXI.Container();
-  const b = new PIXI.Graphics();
-  b.roundRect(-w / 2 + 3, -h / 2 + 4, w, h, 4).fill({ color: 0x2e2116, alpha: 0.35 });
-  b.roundRect(-w / 2, -h / 2, w, h, 4).fill(0x5b3a1f);
-  b.rect(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12).fill(lit ? 0x6e5236 : 0xc9a06a);
-  for (let y = -h / 2 + 12; y < h / 2 - 6; y += 9) {
-    b.moveTo(-w / 2 + 8, y);
-    b.lineTo(w / 2 - 8, y + 1);
-  }
-  b.stroke({ width: 1, color: lit ? 0x5b432b : 0xae8350, alpha: 0.6 });
-  b.circle(0, -h / 2 - 1, 3).fill(0xa9adb2);
-  c.addChild(b);
-  const s = new PIXI.Graphics();
-  drawSketch(PIXI, s, sketch, { lit, scale: 0.95 });
-  c.addChild(s);
-  c.rotation = tilt;
-  c.sketch = s;
-  c.board = b;
-  return c;
-}
-
-/* ------------------------------------------------------------------ */
-/* Drawing the village                                                  */
-/* ------------------------------------------------------------------ */
-
-const WOOD = { wall: 0x8a6440, plank: 0x6b4a2b, light: 0xa77d50, post: 0x5d3f24, roof: 0x7a5a38, moss: 0x6f8f3a, dark: 0x22303b };
-
-function drawDeck(g, x1, x2, y, depth = 16) {
-  g.rect(x1 + 4, y + 4, x2 - x1, depth).fill({ color: 0x3d2a18, alpha: 0.35 });
-  g.rect(x1, y, x2 - x1, depth).fill(WOOD.plank);
-  g.rect(x1, y - 2, x2 - x1, 6).fill(WOOD.light);
-  for (let x = x1 + 30; x < x2; x += 46) {
-    g.moveTo(x, y + 4);
-    g.lineTo(x, y + depth);
-  }
-  g.stroke({ width: 1, color: 0x4a321c, alpha: 0.7 });
-  // Diagonal struts under the deck.
-  for (const x of [x1 + 30, x2 - 30]) {
-    if (x2 - x1 < 120) break;
-    g.moveTo(x, y + depth);
-    g.lineTo(x + (x < (x1 + x2) / 2 ? 46 : -46), y + depth + 70);
-  }
-  g.stroke({ width: 7, color: WOOD.post, alpha: 1 });
-}
-
-function drawHut(g, x1, x2, y, h, { window: win = true } = {}) {
-  // Back wall of vertical planks.
-  g.rect(x1, y - h, x2 - x1, h).fill(WOOD.wall);
-  for (let x = x1; x < x2; x += 22) {
-    g.rect(x + 1, y - h, 20, h).fill(x % 44 === 0 ? 0x94704a : 0x80603e);
-    g.rect(x + 20, y - h, 2, h).fill({ color: 0x5d4129, alpha: 0.7 });
-  }
-  if (win) {
-    const wx = x1 + (x2 - x1) * 0.28;
-    g.rect(wx, y - h + 34, (x2 - x1) * 0.44, 62).fill({ color: WOOD.dark, alpha: 0.9 });
-    g.rect(wx, y - h + 34, (x2 - x1) * 0.44, 62).stroke({ width: 5, color: WOOD.post, alpha: 1 });
-  }
-  // Corner posts and a mossy roof board.
-  g.rect(x1 - 8, y - h - 14, 12, h + 14);
-  g.rect(x2 - 4, y - h - 14, 12, h + 14);
-  g.fill(WOOD.post);
-  g.moveTo(x1 - 26, y - h - 8);
-  g.lineTo(x2 + 26, y - h - 20);
-  g.lineTo(x2 + 26, y - h - 6);
-  g.lineTo(x1 - 26, y - h + 6);
-  g.closePath();
-  g.fill(WOOD.roof);
-  g.ellipse(x1 + (x2 - x1) * 0.35, y - h - 12, (x2 - x1) * 0.28, 6).fill({ color: WOOD.moss, alpha: 0.9 });
-}
-
-function drawRungs(g, l) {
-  for (let y = l.yBot - 18; y > l.yTop - 4; y -= 26) {
-    g.rect(l.x - 22, y + 3, 44, 7).fill({ color: 0x3e2a17, alpha: 0.4 });
-    g.roundRect(l.x - 22, y, 44, 7, 2).fill(0xb38652);
-    g.circle(l.x - 17, y + 3.5, 1.5);
-    g.circle(l.x + 17, y + 3.5, 1.5);
-    g.fill(0x8f8f8f);
-  }
-}
-
-function trunk(kit, PIXI, layer, x, topY) {
-  // tree_stack_trunk 176x1400 stood on tree_stack_base 458x820 (roots on the floor).
-  const base = kit.deco(PIXI, 'tree_stack_base', x, FLOOR + 14, { scale: 0.5 });
-  const t = kit.deco(PIXI, 'tree_stack_trunk', x, FLOOR - 300, { scale: 0.62, sy: (FLOOR - 300 - topY) / 1400 });
-  layer.addChild(t, base);
+/** A deco at the size the picture has it, bottom-centre at x, y (its file's own size says nothing about the room's). */
+function sized(ctx, name, x, y, w, h) {
+  const spr = ctx.kit.deco(ctx.PIXI, name, x, y);
+  onLoaded(spr.texture, () => {
+    spr.width = w;
+    spr.height = h;
+  }, { owner: spr });
+  return spr;
 }
 
 function buildClub(ctx) {
   const { PIXI, kit } = ctx;
-  const root = kit.sceneRoot(PIXI, CLUB_W, CLUB_H);
-  const sky = root.layer(0, 0);
-  sky.addChild(kit.gradient(PIXI, [[0, '#18202d'], [0.55, '#2c3a4a'], [1, '#4a5a63']], 960, 640));
-  const far = root.layer(0.2, 1);
-  // Parallax layer y: screen y = y - factor * cameraY for a 408 px view (camera y runs ~600 on the jars deck to
-  // ~1150 on the floor); a taller view keeps the layers where its bottom edge would (kit.js roomLayerOffset, G999).
-  for (let i = 0; i < 4; i++) far.addChild(kit.deco(PIXI, i % 2 ? 'pinehills_2' : 'pinehills_1', 500 + i * 1000, 560, { scale: 0.62, tint: 0x24382a }));
-  const mid = root.layer(0.5, 2);
-  for (let i = 0; i < 14; i++) {
-    mid.addChild(kit.deco(PIXI, 'tree_coniferous_1', 80 + i * 260, 1000 + (i % 3) * 20, { scale: 0.42 + (i % 3) * 0.06, tint: 0x2f4d33 }));
-  }
-  const world = root.layer(1, 3);
-  const g = new PIXI.Graphics();
-  // The dusk field and its plank fence.
-  g.rect(0, FLOOR - 130, CLUB_W, 140).fill(0x9a7d43);
-  world.addChild(g);
-  for (let x = 0; x < CLUB_W + 200; x += 160) world.addChild(kit.deco(PIXI, 'fence_wood_1', x, FLOOR - 66, { scale: 0.62, sy: 0.3, tint: 0x8a7a60 }));
-  const ground = new PIXI.Graphics();
-  ground.rect(0, FLOOR - 70, CLUB_W, CLUB_H - FLOOR + 70).fill(0xc9a55a);
-  ground.rect(0, FLOOR + 6, CLUB_W, CLUB_H - FLOOR).fill(0xb48f45);
-  world.addChild(ground);
-  for (let i = 0; i < 12; i++) world.addChild(kit.deco(PIXI, 'bling_mushroom_bunch_ground_1', 240 + i * 310, FLOOR + 6, { scale: 0.35, alpha: 0.85 }));
-
-  // Trunks, red crowns behind the decks.
-  for (const [x, top] of [[430, 760], [1255, 560], [2100, 700], [2920, 640], [3830, 600]]) trunk(kit, PIXI, world, x, top);
-  for (const [x, y, s] of RED_CROWNS) world.addChild(kit.deco(PIXI, 'tree_foliage_red_big', x, y, { scale: s, tint: 0xd8d0d0 }));
-  world.addChild(kit.deco(PIXI, 'tree_stack_branch_1', 1180, 760, { scale: 0.8 }));
-  world.addChild(kit.deco(PIXI, 'tree_stack_branch_2', 3000, 760, { scale: 0.8, flip: true }));
-
-  // Huts on their decks.
-  const huts = new PIXI.Graphics();
-  for (const hut of Object.values(HUTS)) drawHut(huts, hut.x1, hut.x2, DECKS[hut.deck].y, hut.h);
-  // The clubhouse: a long front wall, the door, the interior and a mushroom roof.
+  const view = measuredView(ctx.engine, CLUB_ART, { tsid: 'clubhouse', label: 'The Society of Keen-Eyed Noticers' });
   const cy = DECKS.club.y;
-  drawHut(huts, CLUBHOUSE.wallX1, CLUBHOUSE.wallX2, cy, 200, { window: false });
-  huts.rect(CLUBHOUSE.wallX2, cy - CLUBHOUSE.door.h - 10, CLUBHOUSE.door.x2 - CLUBHOUSE.wallX2, CLUBHOUSE.door.h + 10).fill(0x2a1f16);
-  huts.rect(CLUBHOUSE.door.x2, cy - 214, DECKS.club.x2 - CLUBHOUSE.door.x2 - 10, 214).fill(0x5e4630);
-  // The jars hut's shelf.
-  huts.rect(1325, DECKS.jars.y - 94, 190, 7).fill(WOOD.post);
-  for (let x = CLUBHOUSE.door.x2; x < DECKS.club.x2 - 10; x += 30) {
-    huts.rect(x, cy - 214, 3, 214).fill({ color: 0x4c3826, alpha: 0.8 });
-  }
-  huts.rect(CLUBHOUSE.door.x2 - 4, cy - CLUBHOUSE.roofUp, DECKS.club.x2 - CLUBHOUSE.door.x2 - 2, 22).fill(0x6e5238);
-  huts.rect(CLUBHOUSE.wallX1 - 30, cy - CLUBHOUSE.roofUp - 12, DECKS.club.x2 - CLUBHOUSE.wallX1 + 50, 18).fill(WOOD.roof);
-  huts.roundRect(CLUBHOUSE.wallX1 - 20, cy - CLUBHOUSE.roofUp - 22, 440, 14, 7).fill({ color: WOOD.moss, alpha: 0.95 });
-  world.addChild(huts);
-  for (let i = 0; i < 9; i++) {
-    const x = CLUBHOUSE.wallX1 + 10 + i * 48 + (i % 2) * 9;
-    world.addChild(kit.deco(PIXI, 'mushroom_amanita_1', x, cy - CLUBHOUSE.roofUp - 12, { scale: 0.13 + (i % 3) * 0.04 }));
-  }
-
-  // Decks, bridges, rungs.
-  const decks = new PIXI.Graphics();
-  for (const d of Object.values(DECKS)) drawDeck(decks, d.x1, d.x2, d.y);
-  world.addChild(decks);
-  for (const b of BRIDGES) {
-    const [x1, y1] = b.from;
-    const [x2, y2] = b.to;
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    const spr = kit.deco(PIXI, 'bridge', x1 - 6, y1 - 4, { ax: 0, ay: 0.32, scale: (len + 12) / 846, sy: 0.32 });
-    spr.rotation = Math.atan2(y2 - y1, x2 - x1);
-    world.addChild(spr);
-  }
-  const rungs = new PIXI.Graphics();
-  for (const l of LADDERS) drawRungs(rungs, l);
-  world.addChild(rungs);
-
-  // Hut furnishings (charms hut, jars hut, clothesline hut, vases hut).
-  const props = new PIXI.Container();
-  const at = (name, x, y, opts) => props.addChild(kit.deco(PIXI, name, x, y, opts));
-  const c = DECKS.charms.y;
-  at('bling_charms_1', 560, c - 184, { scale: 0.42, ay: 0 });
-  at('cattle_skull', 700, c - 176, { scale: 0.2, ay: 0 });
-  at('charm_1', 736, c - 184, { scale: 0.55, ay: 0 });
-  at('vase_1', 620, c, { scale: 0.32 });
-  at('mushroom_amanita_1', 622, c - 60, { scale: 0.16 });
-  at('jar5', 840, c, { scale: 0.4 });
-  const j = DECKS.jars.y;
-  at('jar1', 1345, j, { scale: 0.5 });
-  at('jar2', 1390, j, { scale: 0.55 });
-  at('jar3', 1430, j, { scale: 0.5 });
-  at('jar5', 1478, j, { scale: 0.45 });
-  at('purple_mushroom_1', 1515, j, { scale: 0.4 });
-  at('jar1', 1385, j - 92, { scale: 0.35 });
-  at('jar3', 1420, j - 92, { scale: 0.35 });
-  const cl = DECKS.clothes.y;
-  at('hanging_clothes_line', 1800, cl - 150, { scale: 0.24, sy: 0.6 });
-  at('hanging_clothes_1', 1740, cl - 66, { scale: 0.5 });
-  at('hanging_clothes_2', 1800, cl - 88, { scale: 0.55 });
-  at('hanging_clothes_3', 1862, cl - 50, { scale: 0.48 });
-  at('vase_1', 1915, cl, { scale: 0.28 });
-  at('mushroom_amanita_1', 1917, cl - 52, { scale: 0.14 });
-  const v = DECKS.vases.y;
-  at('charm_2', 2400, v - 176, { scale: 0.55, ay: 0 });
-  at('charm_1', 2440, v - 176, { scale: 0.55, ay: 0 });
-  at('charm_2', 2480, v - 176, { scale: 0.55, ay: 0 });
-  at('vase_1', 2410, v, { scale: 0.36 });
-  at('vase_broken_1', 2470, v, { scale: 0.38 });
-  at('vase_1', 2540, v, { scale: 0.3, tint: 0xb98a5e });
-  at('mushroom_amanita_1', 2541, v - 56, { scale: 0.16 });
-  // The clubhouse inside: rug, fireplace, lanterns, chair, table.
-  at('rug_red', CLUBHOUSE.fireplaceX, cy + 4, { scale: 0.5, tint: 0x6b4f43 });
-  at('lantern', 3500, cy - 150, { scale: 0.7 });
-  at('lantern', 3690, cy - 150, { scale: 0.7 });
-  at('deco_chair_wooden_ghtest', 3690, cy, { scale: 0.32, tint: 0x6f5a48 });
-  at('deco_table_wooden_ghtest', 3745, cy, { scale: 0.2, tint: 0x4b3d36 });
   // furniture/furniture_fireplace.webp: the same pixels as this room's old fireplace.webp copy, with a 3x render (lane sharp).
-  const fire = kit.deco(PIXI, 'furniture_fireplace', CLUBHOUSE.fireplaceX, cy, { dir: 'assets/sprites/furniture/', scale: 0.78 });
-  props.addChild(fire);
-  world.addChild(props);
-
-  // Each hut's sketch.
-  for (const s of SIGNS) {
-    const hut = HUTS[s.hut];
-    const p = plaque(PIXI, s.sketch, { w: 70, h: 52, tilt: hut.sign.tilt || 0.02 });
-    p.x = hut.sign.x;
-    p.y = DECKS[hut.deck].y - hut.sign.up;
-    world.addChild(p);
-  }
-  // ENTER plaque.
-  world.addChild(kit.label(PIXI, 'ENTER', CLUBHOUSE.enterX, cy - 128, { size: 15, fill: 0xf1e2c4, stroke: { color: 0x4a321c, width: 5 } }));
-
+  view.addChild(kit.deco(PIXI, 'furniture_fireplace', CLUBHOUSE.fireplaceX, cy - 17, { dir: 'assets/sprites/furniture/', scale: FIREPLACE_SCALE }));
+  view.addChild(kit.deco(PIXI, '27@3x', 3760, cy - 8, { dir: `${FURNITURE}upgrades/furniture_chair/` }));
+  view.addChild(kit.deco(PIXI, '363@3x', 3899.5, cy + 7, { dir: `${FURNITURE}upgrades/furniture_table/` }));
+  view.addChild(kit.deco(PIXI, '622@3x', 868, 948, { dir: `${FURNITURE}upgrades/furniture_tabledeco/`, scale: 0.8 }));
   const barriers = clubBarriers(Boolean(ctx.data?.solved));
   if (ctx.data) ctx.data.barriers = barriers;
   return {
     label: 'The Society of Keen-Eyed Noticers',
     width: CLUB_W,
     height: CLUB_H,
-    background: root,
+    background: view,
     platforms: clubPlatforms(kit),
     walls: clubWalls(kit),
     barriers,
@@ -696,164 +350,42 @@ function buildClub(ctx) {
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* Drawing Pintura Prosa                                                */
-/* ------------------------------------------------------------------ */
-
-/**
- * Pintura Prosa's art is maytang.swf's (Snaps research/coverage/snaps-round3-2026-10-31/pintura_prosa/, best
- * PIFC9L6RU463IE3_123652; Austin 2026-12-19, Explainer dec-19-rooms-vs-glitch call 2): waterlilies_leaves pads on
- * root-footed stalks, flying_light puffs on their strings, light_middle glows on the ground, May Soup's
- * (GA9QQQ8LV4F3TJ2) evenground_patch ground and transition_hill rises, tree_canopy_1 maroon trees and the
- * blur_purple_flower bells. Pieces assets/decos/groddle lacks are tools/room-art/build.py's pintura_prosa set.
- */
-const PROSA_ART = 'assets/sprites/quest-rooms/pintura_prosa/';
-
-/**
- * Each pad piece's rows in its file's world units: `cap` the leaf and its rim, `foot` where the roots begin,
- * `walk` the leaf's widest row (the middle of its top face, where the feet stand), `half` its leaf's half width.
- * The stalk between cap and foot stretches so the leaf's walk row sits on the pad's walk line and the roots on
- * the ground (a three-slice: the leaf and roots keep their shape).
- */
-export const PAD_ART = Object.freeze({
-  waterlilies_leaves_1_maytang: Object.freeze({ cap: 42, foot: 168, walk: 15, half: 83 }),
-  waterlilies_leaves_2_maytang: Object.freeze({ cap: 68, foot: 212, walk: 30, half: 90 }),
-  waterlilies_leaves_3_maytang: Object.freeze({ cap: 72, foot: 256, walk: 32, half: 108 }),
-});
-/** Where the pads' roots stand: just behind the walk line, on the ground patches. */
-export const PAD_ROOTS_Y = PROSA_FLOOR - 14;
-
-/** The pad piece for a walk line (wider pads take the bigger leaf), drawn a little wider than the line. */
-export function padArt(p) {
-  const name = p.half >= 90 ? 'waterlilies_leaves_3_maytang' : p.half >= 70 ? 'waterlilies_leaves_2_maytang' : 'waterlilies_leaves_1_maytang';
-  const art = PAD_ART[name];
-  const s = (p.half + 12) / art.half;
-  const [, , h] = PINTURA_PROSA_FILES[name];
-  const top = p.y - art.walk * s;
-  const stalk = PAD_ROOTS_Y - top - (art.cap + h - art.foot) * s;
-  return { name, s, top, stalk, sy: stalk / (art.foot - art.cap) };
+/** The fireplace lights when the door opens (Tiny Speck's own fire for it); a still picture without effects. */
+function lightFire(ctx) {
+  if (!ctx.data.door || (ctx.data.fire && !ctx.data.fire.spr.destroyed)) return;
+  const { PIXI } = ctx;
+  const [w, h] = FIRE.still;
+  const sheet = textureFromUrl(FIRE.sheets[1]);
+  const frames = ctx.fx() ? FIRE.seq.map((i) => frameTexture(sheet, new PIXI.Rectangle((i % FIRE.cols) * w, Math.floor(i / FIRE.cols) * h, w, h))) : [];
+  const spr = new PIXI.Sprite(frames[0] || textureFromUrl(FIRE.path));
+  spr.scale.set(FIREPLACE_SCALE);
+  spr.x = CLUBHOUSE.fireplaceX + (FIRE.at[0] - 193 / 2) * FIREPLACE_SCALE;
+  spr.y = DECKS.club.y - 17 + (FIRE.at[1] - 133) * FIREPLACE_SCALE;
+  ctx.data.fire = { spr: ctx.add(spr, 1), frames };
 }
-
-/** A pintura_prosa room-art piece, bottom-centre anchored, at its world size times `scale`. */
-function prosaArt(PIXI, name, x, y, opts = {}) {
-  const [file] = PINTURA_PROSA_FILES[name];
-  const spr = new PIXI.Sprite(textureFromUrl(`${PROSA_ART}${file}`));
-  spr.anchor.set(opts.ax ?? 0.5, opts.ay ?? 1);
-  const s = opts.scale ?? 1;
-  spr.scale.set(opts.flip ? -s : s, s);
-  spr.x = x;
-  spr.y = y;
-  if (opts.tint != null) spr.tint = opts.tint;
-  if (opts.alpha != null) spr.alpha = opts.alpha;
-  return spr;
-}
-
-/** One lily pad: its leaf, its stalk stretched to the ground and its roots, cut from one maytang piece. */
-function padSprite(PIXI, p, flip) {
-  const { name, s, top, stalk } = padArt(p);
-  const art = PAD_ART[name];
-  const [file, w, h] = PINTURA_PROSA_FILES[name];
-  const tex = textureFromUrl(`${PROSA_ART}${file}`);
-  const c = new PIXI.Container();
-  const rows = [[0, art.cap, 0, art.cap * s], [art.cap, art.foot - art.cap, art.cap * s, Math.max(0, stalk)], [art.foot, h - art.foot, art.cap * s + Math.max(0, stalk), (h - art.foot) * s]];
-  for (const [y, rh, at, drawH] of rows) {
-    if (drawH <= 0) continue;
-    const spr = new PIXI.Sprite(frameTexture(tex, new PIXI.Rectangle(0, y, w, rh)));
-    spr.anchor?.set?.(0.5, 0);
-    spr.x = 0;
-    spr.y = at;
-    spr.scale.set(s, drawH / rh);
-    c.addChild(spr);
-  }
-  c.x = p.x;
-  c.y = top;
-  if (flip) c.scale.x = -1;
-  return c;
-}
-
-/** Ground glows (light_middle_*_maytang, May Soup's middleground): [x, piece, scale]. */
-const PROSA_GLOWS = Object.freeze([
-  [180, 1, 0.55], [470, 2, 0.5], [760, 3, 0.45], [1080, 1, 0.5], [1330, 2, 0.45], [1600, 3, 0.55], [1900, 1, 0.45],
-  [2150, 2, 0.55], [2420, 3, 0.5], [2700, 1, 0.5], [2980, 2, 0.45], [3200, 3, 0.5],
-]);
-/** The purple bell flowers, in front of the walk line as in the Snaps: [x, piece, scale, flip]. */
-export const PROSA_FLOWERS = Object.freeze([
-  [270, 'blur_purple_flower_1_maytang', 0.8, false], [905, 'blur_purple_flower_bunch_maytang', 0.75, false],
-  [1465, 'blur_purple_flower_2_maytang', 0.55, true], [2170, 'blur_purple_flower_bunch_maytang', 0.85, true],
-  [2560, 'blur_purple_flower_1_maytang', 0.7, true], [3250, 'blur_purple_flower_2_maytang', 0.5, false],
-]);
-/** Flying lights (flying_light_maytang: a white puff on its string): [x, y of its foot, scale]. */
-const PROSA_LIGHTS = Object.freeze([
-  [240, 640, 0.32], [470, 420, 0.22], [700, 760, 0.42], [900, 520, 0.26], [1130, 380, 0.34], [1330, 690, 0.22],
-  [1560, 480, 0.4], [1760, 860, 0.26], [1960, 420, 0.24], [2200, 560, 0.36], [2380, 820, 0.22], [2600, 460, 0.3],
-  [2780, 660, 0.42], [3000, 520, 0.24], [3180, 760, 0.3],
-]);
 
 function buildProsa(ctx) {
   const { PIXI, kit } = ctx;
-  const root = kit.sceneRoot(PIXI, PROSA_W, PROSA_H);
-  const sky = root.layer(0, 0);
-  // The Snaps' night: deep navy over the trees, a little lighter at the horizon, full of stars.
-  sky.addChild(kit.gradient(PIXI, [[0, '#01101f'], [0.55, '#03243c'], [1, '#08374b']], 960, 640));
-  for (let i = 0; i < 2; i++) sky.addChild(kit.deco(PIXI, 'sky_stars_1', 240 + i * 480, 640, { scale: 0.8, alpha: 0.85 }));
-  // Parallax layer y: screen y = y - factor * cameraY for a 408 px view (camera y runs ~290 on the top pad to ~790
-  // on the floor); a taller view keeps the layers where its bottom edge would (kit.js roomLayerOffset, G999).
-  const far = root.layer(0.3, 1);
-  // Bottoms stay under the floor line at every camera height; canopy tops clear the sky on the floor.
-  // May Soup's back rows (bg2, bg3): tree_canopy_1 and the tree groups, darker the further back.
-  for (let i = 0; i < 9; i++) {
-    const x = 60 + i * 420 + (i % 2) * 60;
-    if (i % 3 === 1) far.addChild(kit.deco(PIXI, 'tree_group_bg_4_maytang', x, 840, { scale: 0.7, tint: 0x3a2428, flip: i % 2 === 0 }));
-    else far.addChild(kit.deco(PIXI, 'tree_canopy_1_maytang', x, 850, { scale: 0.5 + (i % 3) * 0.04, tint: 0x40262a, flip: i % 2 === 1 }));
-  }
-  for (let i = 0; i < 6; i++) far.addChild(kit.deco(PIXI, 'transition_hill_6_maytang', 140 + i * 640, 860, { scale: 1.1, tint: 0x0b1c1c, flip: i % 2 === 1 }));
-  const mid = root.layer(0.6, 2);
-  for (let i = 0; i < 8; i++) mid.addChild(kit.deco(PIXI, 'tree_dark_1', 160 + i * 470, 930, { scale: 0.8, tint: 0x2a1a1a }));
-  for (let i = 0; i < 6; i++) {
-    mid.addChild(kit.deco(PIXI, 'tree_canopy_1_maytang', 330 + i * 700 + (i % 2) * 90, 940, { scale: 0.68 + (i % 2) * 0.08, tint: 0x7a5054, flip: i % 2 === 0 }));
-  }
-  for (let i = 0; i < 6; i++) mid.addChild(prosaArt(PIXI, 'transition_hill_1_maytang', 200 + i * 640, 952, { scale: 1.3, tint: 0x1a3a36, flip: i % 2 === 1 }));
-  // Pads far off in the meadow (the Snaps' small back pads): the bunch, dim, not walkable.
-  for (const [x, s] of [[620, 0.36], [1500, 0.32], [2350, 0.38], [3200, 0.34]]) {
-    mid.addChild(prosaArt(PIXI, 'waterlilies_leaves_bunch_maytang', x, 935, { scale: s, tint: 0x4a6e68, flip: x > 2000 }));
-  }
-  const world = root.layer(1, 3);
-  // The ground: May Soup's asset mg layer lays evenground_patch_4/5 in overlapping rows down the field.
-  const g = new PIXI.Graphics();
-  g.rect(0, PROSA_FLOOR - 40, PROSA_W, PROSA_H - PROSA_FLOOR + 40).fill(0x0d4a3e);
-  world.addChild(g);
-  for (let i = 0; i < 14; i++) world.addChild(kit.deco(PIXI, 'evenground_patch_5_maytang', 60 + i * 260, PROSA_FLOOR - 6, { scale: 0.6, flip: i % 2 === 1 }));
-  for (let i = 0; i < 12; i++) world.addChild(prosaArt(PIXI, 'evenground_patch_1_maytang', 150 + i * 290, PROSA_FLOOR + 40, { scale: 0.9, flip: i % 2 === 0 }));
-  for (let i = 0; i < 14; i++) world.addChild(kit.deco(PIXI, 'evenground_patch_4_maytang', 20 + i * 255, PROSA_FLOOR + 110 + (i % 2) * 18, { scale: 0.62, flip: i % 3 === 0 }));
-  for (const [x, n, s] of PROSA_GLOWS) world.addChild(kit.deco(PIXI, `light_middle_${n}_maytang`, x, PROSA_FLOOR + 22, { scale: s, alpha: 0.9 }));
-  const pads = new PIXI.Container();
-  PADS.forEach((p, i) => pads.addChild(padSprite(PIXI, p, i % 3 === 2)));
-  world.addChild(pads);
-  for (const [x, name, s, flip] of PROSA_FLOWERS) {
-    world.addChild(name in PINTURA_PROSA_FILES
-      ? prosaArt(PIXI, name, x, PROSA_FLOOR + 18, { scale: s / 0.8, flip })
-      : kit.deco(PIXI, name, x, PROSA_FLOOR + 18, { scale: s, flip }));
-  }
-  // Drifting motes and the flying lights.
+  const view = measuredView(ctx.engine, PROSA_ART, { tsid: 'pintura_prosa', label: 'Pintura Prosa' });
+  // Motes drift down between the flying lights (ours).
   const motes = new PIXI.Container();
   ctx.data.motes = [];
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 40; i++) {
     const m = new PIXI.Graphics();
-    const r = 1.5 + kit.hash01(`m${i}`) * 3;
-    m.setFillStyle({ color: 0xf4efe6, alpha: 0.4 + kit.hash01(`a${i}`) * 0.4 });
+    const r = 1.2 + kit.hash01(`m${i}`) * 2;
+    m.setFillStyle({ color: 0xf4efe6, alpha: 0.35 + kit.hash01(`a${i}`) * 0.3 });
     m.circle(0, 0, r).fill();
     m.x = kit.hash01(`x${i}`) * PROSA_W;
-    m.y = 300 + kit.hash01(`y${i}`) * 760;
+    m.y = 200 + kit.hash01(`y${i}`) * 700;
     motes.addChild(m);
     ctx.data.motes.push({ m, vx: 0.08 + kit.hash01(`v${i}`) * 0.12, vy: 0.12 + kit.hash01(`w${i}`) * 0.18 });
   }
-  for (const [x, y, s] of PROSA_LIGHTS) motes.addChild(kit.deco(PIXI, 'flying_light_maytang', x, y, { scale: s, flip: x % 3 === 0 }));
-  world.addChild(motes);
+  view.addChild(motes);
   return {
     label: 'Pintura Prosa',
     width: PROSA_W,
     height: PROSA_H,
-    background: root,
+    background: view,
     platforms: prosaPlatforms(kit),
     walls: [],
     spawn: { ...PROSA_SPAWN },
@@ -950,39 +482,31 @@ function enterClub(ctx) {
   ctx.data.choices ||= initialChoices();
   ctx.data.quoins = spawnRoomQuoins(ctx, CLUB_QUOINS);
   const cy = DECKS.club.y;
-  // Frames and their buttons.
-  ctx.data.frames = FRAMES.map((f, i) => {
-    const x = CLUBHOUSE.frameXs[i];
-    const p = plaque(PIXI, shownSketch(ctx.data.choices, i), { lit: Boolean(ctx.data.solved), tilt: [0.03, -0.04, 0.02, -0.03][i] });
-    p.x = x;
-    p.y = cy - CLUBHOUSE.frameUp;
-    ctx.add(p, 2);
-    return { x, plaque: p };
+  // The frames' sketches, and the button under each.
+  ctx.data.frames = CLUBHOUSE.frames.map(([x, y, deg]) => {
+    const sketch = new PIXI.Container();
+    sketch.position.set(x, y);
+    sketch.angle = deg;
+    return { x, sketch: ctx.add(sketch, 2) };
   });
+  redrawFrames(ctx);
   ctx.data.buttons = [...FRAMES.map((f, i) => ({ id: f.id, index: i, x: CLUBHOUSE.frameXs[i] })), { id: 'enter', index: -1, x: CLUBHOUSE.enterX }]
     .map((b) => makeButton(ctx, b, cy - CLUBHOUSE.buttonUp));
-  // The door: shut until the frames are right.
-  const door = new PIXI.Graphics();
-  door.roundRect(-20, -CLUBHOUSE.door.h, 40, CLUBHOUSE.door.h, 16).fill(0x4a321c);
-  door.roundRect(-16, -CLUBHOUSE.door.h + 4, 32, CLUBHOUSE.door.h - 4, 13).fill(0x7b5532);
-  for (const x of [-6, 4]) {
-    door.moveTo(x, -CLUBHOUSE.door.h + 10);
-    door.lineTo(x, -2);
-  }
-  door.stroke({ width: 2, color: 0x5b3c22, alpha: 0.9 });
-  door.circle(9, -CLUBHOUSE.door.h / 2, 3).fill(0xd8b25a);
-  door.x = CLUBHOUSE.door.x;
-  door.y = cy;
-  ctx.data.door = ctx.add(door, 3);
+  // The door: shut until the frames are right, then gone (the snaps of the open clubhouse).
+  const { door: d } = CLUBHOUSE;
+  ctx.data.door = ctx.add(sized(ctx, 'door_asset_apartment_lobby', d.x, d.foot, 48, d.h), 3);
   setDoor(ctx, Boolean(ctx.data.solved));
-  // The Curious Painting over the fireplace.
+  if (ctx.data.solved) lightFire(ctx);
+  // The Curious Painting over the fireplace, a lantern hanging before it.
   const pic = new ctx.PIXI.Sprite(textureFromUrl(`${ART}club_house_picture.webp`));
   anchorBottomCentre(pic, 'held');
-  pic.scale.set(0.62);
+  pic.scale.set(0.74);
   pic.x = CLUBHOUSE.fireplaceX;
-  pic.y = cy - CLUBHOUSE.pictureUp + 47;
+  pic.y = cy - CLUBHOUSE.pictureUp + 56;
   pic.zIndex = 2;
   ctx.data.picture = ctx.register({ classId: 'club_house_picture', label: 'Curious Painting', subtitle: 'Looks inviting', sprite: pic });
+  const lantern = ctx.add(sized(ctx, 'jethimadh_int_lantern_1', 3566, 652, 355, 533), 3);
+  lantern.eventMode = 'none';
   ctx.data.prevX = ctx.player?.x ?? SPAWN.x;
   if (!ctx.data.introDone) {
     ctx.data.introDone = true;
@@ -993,14 +517,11 @@ function enterClub(ctx) {
 function makeButton(ctx, b, y) {
   const { PIXI } = ctx;
   const c = new PIXI.Container();
-  const plate = new PIXI.Graphics();
-  plate.circle(0, 0, 17).fill({ color: 0x3a2716, alpha: 0.5 });
-  c.addChild(plate);
   const out = new PIXI.Sprite(textureFromUrl(`${ART}wall_button_lockOut.webp`));
   const inn = new PIXI.Sprite(textureFromUrl(`${ART}wall_button_lockIn.webp`));
   for (const s of [out, inn]) {
     s.anchor.set(0.5);
-    s.scale.set(0.82);
+    s.scale.set(0.72);
     c.addChild(s);
   }
   inn.visible = false;
@@ -1029,19 +550,16 @@ function setDoor(ctx, open) {
   }
   const door = ctx.data.door;
   if (!door || door.destroyed) return;
-  door.scale.x = open ? 0.28 : 1;
-  door.x = CLUBHOUSE.door.x + (open ? 16 : 0);
-  door.alpha = open ? 0.9 : 1;
+  door.visible = !open;
 }
 
 function redrawFrames(ctx) {
+  const state = ctx.data.solved ? 'glow' : ctx.data.refused ? 'red' : 'normal';
   for (const [i, f] of (ctx.data.frames || []).entries()) {
-    const p = f.plaque;
-    if (!p || p.destroyed) continue;
-    const fresh = plaque(ctx.PIXI, shownSketch(ctx.data.choices, i), { lit: Boolean(ctx.data.solved) });
-    p.removeChildren().forEach((ch) => ch.destroy({ children: true }));
-    for (const ch of [...fresh.children]) p.addChild(ch);
-    fresh.destroy();
+    const c = f.sketch;
+    if (!c || c.destroyed) continue;
+    c.removeChildren().forEach((ch) => ch.destroy());
+    c.addChild(ctx.kit.deco(ctx.PIXI, sketchPiece(shownSketch(ctx.data.choices, i), state), 0, 0, { ay: 0.5 }));
   }
 }
 
@@ -1060,6 +578,7 @@ function press(ctx, button) {
   if (ctx.data.solved) return;
   if (b.index >= 0) {
     ctx.data.choices = cycleFrame(ctx.data.choices, b.index);
+    ctx.data.refused = false;
     redrawFrames(ctx);
     return;
   }
@@ -1068,7 +587,9 @@ function press(ctx, button) {
     solvePuzzle(ctx);
   } else {
     ctx.data.wrong = (ctx.data.wrong || 0) + 1;
-    ctx.data.shakeUntil = Date.now() + 450;
+    ctx.data.shakeUntil = Date.now() + 700;
+    ctx.data.refused = true;
+    redrawFrames(ctx);
     ctx.sound('CLICK_FAILURE', { volume: 0.5 });
     ctx.floatText(CLUBHOUSE.door.x - 40, DECKS.club.y - 190, WRONG_LINE, '#ffe7a8');
   }
@@ -1080,6 +601,7 @@ function solvePuzzle(ctx) {
   ctx.progress('solved_puzzle');
   redrawFrames(ctx);
   setDoor(ctx, true);
+  lightFire(ctx);
   ctx.sound('REVEAL_1', { volume: 0.55 });
   setTimeout(() => ctx.sound('DOOR_OPEN', { volume: 0.6 }), 350);
   ctx.floatText(CLUBHOUSE.door.x, DECKS.club.y - 170, 'The door swings open!', '#ffffff');
@@ -1124,16 +646,9 @@ function enterProsa(ctx) {
   // lost location event): a fresh 5 * 60 exit delay, as the remake's clock started afresh before.
   ctx.data.promptAt = Date.now() + promptDelay(ctx, EXIT_PROMPT_MS);
   ctx.data.quoins = spawnRoomQuoins(ctx, PROSA_QUOINS);
-  const { PIXI, kit } = ctx;
-  const c = new PIXI.Container();
-  const g = new PIXI.Graphics();
-  g.rect(-5, -150, 10, 150).fill(0x4b3424);
-  g.roundRect(-34, -150, 68, 30, 5).fill(0x7c5a3a);
-  g.roundRect(-34, -150, 68, 30, 5).stroke({ width: 2, color: 0x4b3424, alpha: 1 });
-  c.addChild(g);
-  c.addChild(kit.label(PIXI, 'Exit', 0, -135, { size: 17, fill: 0xf6ead2 }));
+  const c = oneArmSignpost(ctx.PIXI, 'Exit', { left: false });
   c.x = SIGNPOST.x;
-  c.y = SIGNPOST.y;
+  c.y = SIGNPOST.y - 20;
   ctx.data.signpost = ctx.register({ classId: 'clubhouse_signpost', label: 'Signpost', subtitle: 'The way back', sprite: c });
 }
 
@@ -1224,6 +739,10 @@ export const room = {
   hubName: 'Join the Club',
   // The 5 * 60 exit delay is a prompt, not a clock (maybePromptStuck).
   durationMs: 0,
+  // Glitch's own jump (142 px up): the pictured decks and roofs are spaced for it.
+  clientJump: true,
+  /** The village's dusk and the painting's night are drawn in: the world-only Dametime tint stays off (G99). */
+  ownLight: true,
   firstStage: 'clubhouse',
   leaveText: 'Leave the club before you get the picture? You will have to start over.',
   travelText: 'Find the way out, or use Leave.',
@@ -1249,7 +768,7 @@ export const room = {
         if (d.m.destroyed) continue;
         d.m.x += d.vx * dtMs * 0.06;
         d.m.y += d.vy * dtMs * 0.06;
-        if (d.m.y > PROSA_FLOOR) d.m.y = 280;
+        if (d.m.y > PROSA_FLOOR) d.m.y = 200;
         if (d.m.x > PROSA_W) d.m.x = 0;
       }
       takeRoomQuoins(ctx);
@@ -1264,13 +783,19 @@ export const room = {
       }
     }
     for (const [i, f] of (ctx.data.frames || []).entries()) {
-      if (!f.plaque || f.plaque.destroyed) continue;
+      if (!f.sketch || f.sketch.destroyed) continue;
       const shaking = ctx.data.shakeUntil && now < ctx.data.shakeUntil;
-      f.plaque.x = f.x + (shaking ? Math.sin(now / 30 + i) * 3 : 0);
+      f.sketch.x = f.x + (shaking ? Math.sin(now / 30 + i) * 3 : 0);
     }
-    // The shut door is solid from both sides, and with the wall over it up to the roof (236 px) and past
+    if (ctx.data.refused && now >= ctx.data.shakeUntil) {
+      ctx.data.refused = false;
+      redrawFrames(ctx);
+    }
+    const fire = ctx.data.fire;
+    if (fire?.frames.length && !fire.spr.destroyed) fire.spr.texture = fire.frames[Math.floor((now / 1000) * FIRE.fps) % fire.frames.length];
+    // The shut door is solid from both sides, and with the wall over it up to the roof (252 px) and past
     // it: #353, it stopped only feet under the door's 150 px, so a triple jump (up to about 250 px) cleared
-    // it into the clubhouse. Nothing walks over the roof, so the column above the deck is all shut.
+    // it into the clubhouse. The column above the deck is all shut, over the porch roof too.
     const p = ctx.player;
     if (p && !ctx.data.solved && shutDoorColumn(p.y)) {
       const { x1, x2 } = CLUBHOUSE.door;
@@ -1439,7 +964,7 @@ export const room = {
     ctx.place(CLUBHOUSE.door.x2 + 40, cy);
     await wait(300);
     for (const q of ctx.data.quoins.filter((x) => x.x > CLUBHOUSE.door.x2)) {
-      ctx.place(q.x, cy);
+      ctx.place(q.x, q.x > DECKS.table.x1 ? DECKS.table.y : cy);
       for (let k = 0; k < 12 && !q.taken; k++) await wait(100);
     }
     if (mode === 'puzzle') return 'solved';
@@ -1451,8 +976,8 @@ export const room = {
     if (!ctx.step('painting', ctx.stage === 'pintura' && Boolean(ctx.data.signpost))) return 'stuck:painting';
     if (mode === 'prosa') return 'prosa';
     for (const q of [...ctx.data.quoins].sort((a, b) => a.x - b.x)) {
-      const pad = PADS.find((pp) => Math.abs(pp.x - q.x) <= pp.half);
-      ctx.place(q.x, pad && q.y < pad.y ? pad.y : PROSA_FLOOR);
+      const pad = PADS.find((pp) => Math.abs(pp.x - q.x) <= pp.half && q.y < pp.y);
+      ctx.place(q.x, pad ? pad.y1 + ((q.x - pad.x + pad.half) / (2 * pad.half)) * (pad.y2 - pad.y1) : PROSA_FLOOR);
       for (let k = 0; k < 12 && !q.taken; k++) await wait(100);
     }
     ctx.place(SIGNPOST.x - 30, SIGNPOST.y);

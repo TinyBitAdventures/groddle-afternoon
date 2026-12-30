@@ -32,22 +32,27 @@
  *    third, the Ancestral Paperweight. onComplete_custom offers Part II at
  *    once. The Paperweight's celebrate verb costs 2 mood, once.
  *
- * Lost: the Juju Hideout geometry (LNVDIG7F7DO2CM5 was never archived) and
- * the overworld npc_juju_bandit who offered the quest (catalog.js offers it
- * in the four Kajuu hubs). The camp is rebuilt from the hideout's own CC0
- * decos (juju_grandma_tent / campfire / papers / chair) on a savanna floor at
- * the source spawn height; Grandma sits left of the kid's -2304 stop. Its
- * look (dusk, two teepees, the chair, the mound) follows four players' Snaps. The twenty
- * clue streets are the archived streets with their `juju_dig` boxes.
+ * The camp: its street file (LNVDIG7F7DO2CM5) was never released, but players took its whole picture (3000 x 1000,
+ * mackenzie's, three of them: empty, with Grandma and with a player; reference only). The room is built in the
+ * picture's own px, every one of Tiny Speck's pieces where the picture has it (juju-hideout-art.js,
+ * js/measured-room.js): three teepees, Grandma's chair among the stacks of paper, the campfire, two mounds, the mud
+ * hollow and the rocky butte on the right, under a violet sky. The picture is l -3000, r 0, t -1000, b 0: players in
+ * two of them stand at the source spawn (-839) and by the mound, which gives the walk line, and Grandma sits where
+ * that picture has her.
+ *
+ * Lost: the overworld npc_juju_bandit who offered the quest (catalog.js offers it in the four Kajuu hubs). Ours: the
+ * walk line between the places players stand on, and what stands before the players (the near mounds and scrub). The
+ * twenty clue streets are the archived streets with their `juju_dig` boxes.
  */
 
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { loseMood } from '../metabolics.js?v=48f784bf';
 import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
-import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 import { roomMemoryKey } from '../quest-instance.js?v=f80656d6';
 import { copyTags, setCopyTag } from '../tools.js?v=efaa113d';
-import { sceneAnim } from '../deco-anim.js?v=4197cf60';
+import { measuredView } from '../measured-room.js?v=a07d7042';
+import { colourFilter } from '../street-render.js?v=83bfc800';
+import { LAYOUT as CAMP_ART } from './juju-hideout-art.js';
 
 const Q1 = 'help_juju_bandits';
 const Q2 = 'help_juju_bandits_2';
@@ -364,17 +369,28 @@ export function digOutcome(hint) {
 /* Camp geometry                                                       */
 /* ------------------------------------------------------------------ */
 
-export const BOUNDS = Object.freeze({ l: -3000, r: -100, t: -700, b: 0 });
+export const BOUNDS = Object.freeze({ l: -3000, r: 0, t: -1000, b: 0 });
 const W = BOUNDS.r - BOUNDS.l;
 const H = BOUNDS.b - BOUNDS.t;
 export const sx = (x) => x - BOUNDS.l;
 export const sy = (y) => y - BOUNDS.t;
-export const FLOOR_Y = -90; // the spawn (-98) lands on it
 export const SPAWN = Object.freeze({ x: -839, y: -98 });
-export const GRANDMA_X = -2450;
+/** The walk line, source px: the picture's players have their feet at -80 by the mound and -89 at the spawn. */
+export const WALK = Object.freeze([[-3000, -80], [-2307, -80], [-852, -89], [0, -89]]);
+/** The floor under source x. */
+export function floorAt(x) {
+  const k = Math.max(1, WALK.findIndex(([wx]) => x <= wx));
+  const [[x1, y1], [x2, y2]] = [WALK[k - 1], WALK[k]];
+  return y1 + ((Math.max(BOUNDS.l, x) - x1) / (x2 - x1)) * (y2 - y1);
+}
+/** Grandma in her chair, a little behind the walk line (the picture with her in it): her frame's anchor and foot. */
+export const GRANDMA_X = -2563;
+export const GRANDMA_Y = -120;
+/** Her chair: its middle, foot, width and height in the picture. */
+export const CHAIR = Object.freeze({ x: 436.4, y: 893.7, w: 160.6, h: 207.8 });
 
 export function campPlatforms(kit) {
-  return [kit.plat(0, sy(FLOOR_Y), W, sy(FLOOR_Y), 'invisible', { id: 'jc_floor' })];
+  return WALK.slice(1).map(([x2, y2], i) => kit.plat(sx(WALK[i][0]), sy(WALK[i][1]), sx(x2), sy(y2), 'invisible', { id: `jc_floor_${i}` }));
 }
 
 /* ------------------------------------------------------------------ */
@@ -448,7 +464,7 @@ function spawnKid(ctx) {
   const color = hunt(ctx).color || 'red';
   const view = npcView(ctx, (s) => `${ART}bandit_${color}_${s}.webp`, KID_SHEETS, { ax: 148 / 240, ay: 185 / 254 });
   view.x = sx(SCENE.kidSpawnX);
-  view.y = sy(FLOOR_Y);
+  view.y = sy(floorAt(SCENE.kidSpawnX));
   view.scale.x = -1; // dir = 'left'
   ctx.add(view, 31);
   view.setState('spawn', { loop: false });
@@ -546,6 +562,8 @@ function stepKid(ctx, dtMs) {
   } else kid.x += Math.sign(dx) * step;
   kid.view.x = kid.x;
   kid.hit.x = kid.x;
+  kid.view.y = sy(floorAt(kid.x + BOUNDS.l));
+  kid.hit.y = kid.view.y;
 }
 
 /** giveItems: trowel, first hint (read now), exit prompt, scene in 5 s. */
@@ -638,7 +656,7 @@ function nearGrandma(ctx) {
   const p = ctx.player;
   if (!p) return false;
   const gx = sx(GRANDMA_X);
-  const gy = sy(FLOOR_Y);
+  const gy = sy(floorAt(GRANDMA_X));
   return Math.abs(p.x - gx) <= GRANDMA_HIT.w / 2 && p.y <= gy + 10 && p.y >= gy - GRANDMA_HIT.h;
 }
 
@@ -647,113 +665,29 @@ function nearGrandma(ctx) {
 /* ------------------------------------------------------------------ */
 
 /**
- * The hideout at dusk, as all four players' Snaps show it (research/wayback/raw/snaps/
- * help_juju_bandits/, reference only; colours sampled from them): a mauve to pink-brown sky
- * with a peach glow low down, dark acacias and scrub, olive dirt, two canvas teepees either
- * side of Grandma, her tall wooden chair beside stacks of paper, the campfire on her right and
- * a dirt mound with stones in front.
+ * The hideout as the pictures have it. Every piece but one is the street renderer's; Grandma's chair is not among the
+ * streets' pieces, so the room draws it (tools/room-art, from Tiny Speck's own alpine_landscape), in its layer's
+ * colours, in front of the paper as in the picture. The campfire plays its loop (js/deco-anim-list.js).
  */
-export const JUJU_DUSK = Object.freeze({
-  sky: [[0, '#6e5048'], [0.3, '#866252'], [0.55, '#a87c66'], [0.78, '#c28e69'], [1, '#8a6a48']],
-  cloud: 0xb48a74,
-  farTree: 0x3a3418,
-  bush: 0x4c5226,
-  ground: 0x685a29,
-  groundTop: 0x4a4a1e,
-  groundSpot: 0x564a20,
-  tree: 0x7e7a5a,
-  tent: 0xcabca4,
-  grass: 0x8a8460,
-});
-/**
- * Camp pieces at hideout x: [deco, x, dy, scale, flip]. Grandma sits at GRANDMA_X.
- * #276: dy puts each piece's drawn foot on the floor the player and the bandits stand on, not
- * its file's bottom edge: the campfire's 260 px file ends its stones at row 201 (59 px empty
- * below, 37 px at 0.62), so it sits 37 down; the papers have none (2 down, lying on the grass) and the
- * teepees 5 px (10 down: their poles just into the ground).
- */
-export const CAMP_PIECES = Object.freeze([
-  ['juju_grandma_tent_01a_al1', -2700, 10, 0.55, true],
-  ['juju_grandma_tent_01a_al1', -1960, 10, 0.56, false],
-  ['juju_grandma_papers_01a_al1', -2585, 2, 0.5, false],
-  ['juju_grandma_papers_01b_al1', -2630, 2, 0.55, false],
-  ['juju_grandma_papers_01c_al1', -2380, 2, 0.6, false],
-  ['juju_grandma_campfire_01a_al1', -2215, 37, 0.62, false],
-  ['juju_grandma_papers_01c_al1', -1180, 2, 0.6, true],
-]);
-/** Camp pieces drawn as their animated loop (js/deco-anim.js): the campfire flickers. */
-export const ANIMATED_CAMP_PIECES = new Set(['juju_grandma_campfire_01a_al1']);
-/** The dirt mound in front of the fire, with stones round its foot. */
-/** In front of the walkway, low in the frame as in the Snaps. */
-export const CAMP_MOUND = Object.freeze({ x: -2060, dy: 112, scale: 0.62 });
-/** #276: the chair's file (208 px tall) ends its legs 13.5 px above its bottom edge: its legs on the floor. */
-export const CHAIR_DY = 14;
-/**
- * #514: the dirt's top edge, over the walk line. It started at the walk line, so the feet stood on
- * the ground's far edge while the trees (+6), the grass (+8), the teepees (+10) and the dark patches
- * that read as shadows (+34 to +58) all sat lower, in the dirt: the avatar looked to hover over the
- * ground, most on a phone's tall view. The walk line now runs inside the dirt with them: a
- * quarter of a street's ground piece over it, as the builder lays a new street's ground strip
- * (builder/templates.js groundStrip: evenground_platform_long, 67 px tall, top 17 px over the floor).
- */
-export const GROUND_TOP_DY = -17;
-
-function buildBackground(ctx) {
-  const { PIXI, kit } = ctx;
-  const P = JUJU_DUSK;
-  const root = kit.sceneRoot(PIXI, W, H);
-  const floor = sy(FLOOR_Y);
-  const sky = root.layer(0, 0);
-  sky.addChild(kit.gradient(PIXI, P.sky, 960, 640));
-  const far = root.layer(0.25, 1);
-  // Long thin dusk clouds (the Snaps' pale streaks).
-  for (let i = 0; i < 5; i++) far.addChild(kit.deco(PIXI, i % 2 ? 'cloud_fluffy_2' : 'cloud_fluffy_1', 120 + i * 420, 150 + (i % 3) * 40, { scale: 0.5, sy: 0.22, tint: P.cloud, alpha: 0.55 }));
-  for (let i = 0; i < 6; i++) {
-    far.addChild(kit.deco(PIXI, `tree_acacia_${(i % 4) + 1}`, 80 + i * 380, floor - 40, { scale: 0.32 + (i % 3) * 0.05, tint: P.farTree, alpha: 0.9 }));
-  }
-  const mid = root.layer(0.6, 2);
-  for (let i = 0; i < 9; i++) {
-    mid.addChild(kit.deco(PIXI, i % 3 ? 'heights_bush_4' : 'heights_bush_2', 60 + i * 330, floor - 6, { scale: 0.42, tint: P.bush, alpha: 0.95, flip: i % 2 === 1 }));
-  }
-  const world = root.layer(1, 3);
-  const g = new PIXI.Graphics();
-  const top = floor + GROUND_TOP_DY;
-  g.rect(0, top, W, H - top + 400).fill(P.ground);
-  g.rect(0, top - 4, W, 12).fill(P.groundTop);
-  for (let x = 40; x < W; x += 170) g.ellipse(x + (x % 7) * 9, floor + 34 + (x % 3) * 12, 46, 6);
-  g.fill({ color: P.groundSpot, alpha: 0.7 });
-  world.addChild(g);
-  // Big acacias first, behind the camp, darkened for dusk.
-  world.addChild(kit.deco(PIXI, 'tree_acacia_2', sx(-2860), floor + 6, { scale: 0.62, tint: P.tree }));
-  world.addChild(kit.deco(PIXI, 'tree_acacia_3', sx(-1520), floor + 6, { scale: 0.55, flip: true, tint: P.tree }));
-  world.addChild(kit.deco(PIXI, 'tree_acacia_1', sx(-420), floor + 6, { scale: 0.58, tint: P.tree }));
-  world.addChild(kit.deco(PIXI, 'heights_bush_4', sx(-2960), floor + 4, { scale: 0.5, tint: P.bush }));
-  // Low scrub and pampas behind the camp (the Snaps show tufts, not a wall of grass).
-  for (let i = 0; i < 18; i++) {
-    const x = 70 + i * 165 + (i % 4) * 23;
-    world.addChild(kit.deco(PIXI, i % 3 ? 'lens_grass_1' : 'pampas_1', x, floor + 8, { scale: i % 3 ? 0.22 : 0.3, flip: i % 2 === 0, tint: P.grass }));
-  }
-  // The hideout's own decos: two teepees, the papers, the campfire and Grandma's chair.
-  // The campfire plays its loop, as Glitch's own placements of it do (Fernucopia, GHVQMS17V813FN7).
-  for (const [name, x, dy, scale, flip] of CAMP_PIECES) {
-    const tint = name.includes('tent') ? P.tent : name.includes('papers') ? 0xe0d8cc : undefined;
-    if (ANIMATED_CAMP_PIECES.has(name)) world.addChild(sceneAnim(PIXI, name, sx(x), floor + dy, { scale, flip, resolution: ctx.engine?.resolution }));
-    else world.addChild(kit.deco(PIXI, name, sx(x), floor + dy, { scale, flip, tint }));
-  }
+function buildCamp(ctx) {
+  const { PIXI } = ctx;
+  const view = measuredView(ctx.engine, CAMP_ART, { tsid: ROOM_ID, label: 'Juju Hideout' });
   const [chairFile] = JUJU_CAMP_FILES.juju_grandma_chair_01a_al1;
   const chair = new PIXI.Sprite(textureFromUrl(`${ART}${chairFile}`));
-  standOnFeet(chair);
-  chair.x = sx(GRANDMA_X) - 14;
-  chair.y = floor + CHAIR_DY;
-  chair.tint = 0xd8ccb8;
-  world.addChild(chair);
-  // The dirt mound and its stones.
-  const my = floor + CAMP_MOUND.dy;
-  world.addChild(kit.deco(PIXI, 'rock_rubble_01a_al1', sx(CAMP_MOUND.x) - 100, my - 2, { scale: 0.14, tint: 0x7a7266 }));
-  world.addChild(kit.deco(PIXI, 'mound_dirt_2', sx(CAMP_MOUND.x), my, { scale: CAMP_MOUND.scale, tint: 0x6a5844 }));
-  world.addChild(kit.deco(PIXI, 'rock_rubble_01a_al1', sx(CAMP_MOUND.x) + 110, my + 2, { scale: 0.13, tint: 0x7a7266, flip: true }));
-  return root;
+  chair.anchor.set(0.5, 1);
+  chair.position.set(CHAIR.x, CHAIR.y);
+  onLoaded(chair.texture, () => {
+    if (chair.destroyed) return;
+    chair.width = CHAIR.w;
+    chair.height = CHAIR.h;
+  });
+  const dusk = colourFilter(PIXI, CAMP_COLOURS);
+  if (dusk) chair.filters = [dusk];
+  view.addChild(chair);
+  return view;
 }
+/** The near layer's colours in the picture (a street file's filters). */
+export const CAMP_COLOURS = Object.freeze({ brightness: -50, saturation: -20 });
 
 /* ------------------------------------------------------------------ */
 /* Room                                                                */
@@ -767,6 +701,7 @@ export const room = {
   theme: 'warm',
   hubName: 'Secret Juju Bandit Hideout',
   durationMs: 0,
+  clientJump: true,
   exitPromptMs: EXIT_PROMPT_MS, // "Are you stuck?" after 5 * 60 (runtime maybeAskStuck)
   leaveText: 'Leave the hideout? Grandma has not given you anything yet, so you would have to start over.',
   travelText: 'The Juju Bandits are watching the paths. Use Leave to go back.',
@@ -788,7 +723,7 @@ export const room = {
       hubName: 'Secret Juju Bandit Hideout',
       width: W,
       height: H,
-      background: buildBackground(ctx),
+      background: buildCamp(ctx),
       platforms: campPlatforms(ctx.kit),
       spawn: { x: sx(SPAWN.x), y: sy(SPAWN.y) },
     };
@@ -809,7 +744,7 @@ export const room = {
     }
     const view = npcView(ctx, (s) => `${ART}grandma_${s}.webp`, GRANDMA_SHEETS, { ax: 0.38, ay: 1 });
     view.x = sx(GRANDMA_X);
-    view.y = sy(FLOOR_Y) + 4;
+    view.y = sy(GRANDMA_Y);
     ctx.add(view, 30);
     view.setState('idle');
     ctx.data.grandma = view;
@@ -921,13 +856,13 @@ export const room = {
       return 'qa';
     }
     if (mode === 'scene') {
-      ctx.place(sx(-1900), sy(FLOOR_Y) - 10);
+      ctx.place(sx(-2060), sy(floorAt(-2060)) - 10);
       for (let t = 0; t < 200 && !(ctx.data.scenes > 0); t++) await ctx.wait(100);
       ctx.step('scene', ctx.data.scenes > 0);
       return `scene:${ctx.data.scenes || 0}`;
     }
     const engine = ctx.engine;
-    ctx.place(sx(GRANDMA_X) + 60, sy(FLOOR_Y) - 10);
+    ctx.place(sx(GRANDMA_X) + 60, sy(floorAt(GRANDMA_X)) - 10);
     for (let t = 0; t < 40 && !ctx.dialogOpen(); t++) await ctx.wait(100);
     ctx.step('grandma', ctx.dialogOpen());
     for (let t = 0; t < 30 && ctx.dialogOpen(); t++) {

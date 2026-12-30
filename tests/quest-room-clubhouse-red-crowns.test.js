@@ -1,46 +1,30 @@
 /**
- * Join the Club village (quest-rooms/clubhouse.js): the red crowns hang at and below deck level,
- * down to the fence top, as in the Snaps (keen_eyed_noticers 124315), not above the decks.
- * Art only: the decks, rungs and walk lines stay put. Austin 2026-12-19, quick fixes after #1576.
+ * Join the Club village (quest-rooms/clubhouse-art.js): the red crowns are where the players' whole-street picture has
+ * them, over the decks and under them, none left out. Austin 2026-12-19 asked for them at and below deck level from the
+ * snaps then at hand; the whole picture (2026-12-29) shows both, so the picture now decides.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=a6b5c497';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=394e2eea';
+import { LAYOUT } from '../public/js/quest-rooms/clubhouse-art.js';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const src = readFileSync(join(root, 'public/js/quest-rooms/clubhouse.js'), 'utf8');
-const CROWN_H = 262; // tree_foliage_red_big.webp
-const FENCE_TOP = club.FLOOR - 66 - 360 * 0.3; // fence_wood_1 (360 tall) at sy 0.3, feet at FLOOR - 66
+const crowns = LAYOUT.layers.flatMap((l) => l.decos).filter((d) => d[0].startsWith('tree_foliage_red'));
 
 describe('Join the Club red crowns', () => {
-  it('draws the crowns from RED_CROWNS', () => {
-    assert.match(src, /for \(const \[x, y, s\] of RED_CROWNS\) world\.addChild\(kit\.deco\(PIXI, 'tree_foliage_red_big'/);
-    assert.ok(club.RED_CROWNS.length >= 10);
+  it('hang over the huts and in the pines under the decks', () => {
+    assert.ok(crowns.length >= 30, `${crowns.length}`);
+    const low = Math.max(...Object.values(club.DECKS).map((d) => d.y));
+    const high = Math.min(...Object.values(club.DECKS).map((d) => d.y));
+    assert.ok(crowns.some((d) => d[2] < high), 'over the decks');
+    assert.ok(crowns.some((d) => d[2] > low), 'under the decks');
+    for (const d of crowns) assert.ok(d[2] <= 1200, 'none on the field');
   });
 
-  it('fills the space at and below deck level, down to the fence top', () => {
-    const deckYs = Object.values(club.DECKS).map((d) => d.y);
-    const highest = Math.min(...deckYs);
-    for (const [x, y, s] of club.RED_CROWNS) {
-      const top = y - CROWN_H * s;
-      assert.ok(y <= FENCE_TOP + 20, `crown ${x} bottom ${y} at most just over the fence top`);
-      assert.ok(top >= highest - 120, `crown ${x} top ${top} not up above the decks`);
-      assert.ok(x >= 0 && x <= club.CLUB_W, `crown ${x} in the room`);
-    }
-    // Most of them hang under the low decks, between deck level and the fence.
-    const low = club.RED_CROWNS.filter(([, y]) => y > Math.max(...deckYs));
-    assert.ok(low.length >= club.RED_CROWNS.length - 2);
-  });
-
-  it('leaves the walk lines and rungs where they were', () => {
-    assert.deepEqual(Object.fromEntries(Object.entries(club.DECKS).map(([k, d]) => [k, [d.x1, d.x2, d.y]])), {
-      charms: [360, 900, 1140], landing: [1180, 1330, 1160], jars: [1190, 1660, 900],
-      clothes: [1580, 2000, 1140], vases: [2240, 2620, 1080], club: [2860, 3790, 1120],
+  it('keep the pictured walk lines and rungs', () => {
+    assert.deepEqual(Object.fromEntries(Object.entries(club.DECKS).map(([k, d]) => [k, d.y])), {
+      charms: 942, landing: 957, jars: 618, clothes: 606, vases: 508, club: 594, perch: 622, ledge: 1000, table: 512,
     });
-    assert.deepEqual(club.LADDERS.map((l) => [l.x, l.yTop, l.yBot]), [[430, 1140, 1400], [1255, 900, 1160], [2920, 1120, 1400]]);
+    assert.deepEqual(club.LADDERS.map((l) => [l.x, l.yTop, l.yBot]), [[640, 942, 1390], [1435, 618, 957], [2112, 606, 1000]]);
   });
 });

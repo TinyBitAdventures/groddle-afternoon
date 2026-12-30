@@ -35,7 +35,7 @@ test('game.js reads the flag, not a hard-coded room', () => {
 });
 
 test('the white voids and memory places opt out; ordinary rooms keep the tint', async () => {
-  const flagged = ['top-of-tree', 'color-unblocking', 'an-autumn-day'];
+  const flagged = ['top-of-tree', 'color-unblocking', 'an-autumn-day', 'clubhouse'];
   for (const id of flagged) {
     const { room } = await import(`../public/js/quest-rooms/${id}.js`);
     assert.equal(room.ownLight, true, id);

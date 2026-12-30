@@ -34,7 +34,7 @@ import {
   roomModulePath,
 } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=102d746f';
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -161,52 +161,31 @@ describe('quest room kit', () => {
 });
 
 describe('Rainbow Run (numismatic_hustle)', () => {
-  it('has the source 30-second, 30-coin rules and enough coins on reachable ledges', async () => {
-    const mod = await import('../public/js/quest-rooms/rainbow-run.js?v=72b4901e');
+  it('has the source 30-second, 30-coin rules and enough coins', async () => {
+    const mod = await import('../public/js/quest-rooms/rainbow-run.js?v=57c46bf2');
     assert.equal(mod.RUN_MS, 30_000);
     assert.equal(mod.COINS_NEEDED, 30);
     const coins = mod.rainbowCoins();
     assert.ok(coins.length >= 40, `${coins.length} coins`);
-    const plats = mod.rainbowPlatforms(kit);
-    const floor = plats.find((p) => p.id === 'rr_floor');
-    // Every cloud is one ordinary jump (110 px apex) above the floor or a ledge beside it.
-    for (const p of plats.filter((q) => q !== floor)) {
-      const below = plats.filter((q) => q !== p && q.y1 > p.y1 && q.x2 >= p.x1 - 160 && q.x1 <= p.x2 + 160);
-      const gap = Math.min(...below.map((q) => q.y1 - p.y1));
-      assert.ok(gap <= 105, `${p.id} gap ${gap}`);
-    }
-    // Each coin floats within reach above some ledge.
-    for (const c of coins) {
-      const under = plats.filter((q) => c.x >= q.x1 - 20 && c.x <= q.x2 + 20 && q.y1 >= c.y);
-      assert.ok(under.some((q) => q.y1 - c.y <= 120), `coin ${c.id}`);
-    }
+    // Which of them can be reached, and how, is tests/quest-room-rainbow-run.test.js.
+    assert.ok(mod.rainbowPlatforms().length > 60);
   });
 });
 
 describe('The High Jumper (top_of_tree)', () => {
-  it('asks "Are you stuck?" after the source two minutes, and has branches only Spinach can reach', async () => {
-    const mod = await import('../public/js/quest-rooms/top-of-tree.js?v=1d8759fb');
+  it('asks "Are you stuck?" after the source two minutes', async () => {
+    // The tree itself: tests/quest-room-top-of-tree.test.js.
+    const mod = await import('../public/js/quest-rooms/top-of-tree.js?v=463df2a9');
     assert.equal(mod.EXIT_PROMPT_MS, 120_000);
     assert.equal(mod.room.exitPromptMs, 120_000);
     assert.equal(mod.room.durationMs, 0);
     assert.deepEqual(mod.NAG.map((n) => n.atMs), [30_000, 45_000]);
-    const rows = [mod.GROUND, ...mod.treeBranches().map((b) => b.y), mod.CROWN_Y];
-    // An ordinary jump peaks near 110 px; Spinach's measured in-room apex is 289 px.
-    for (let i = 1; i < rows.length; i++) {
-      const rise = rows[i - 1] - rows[i];
-      assert.ok(rise > 110 && rise < 289, `step ${i} rises ${rise}`);
-    }
-    // Branches alternate sides of the trunk so each hop crosses it.
-    const sides = mod.treeBranches().map((b) => b.side).join('');
-    assert.equal(sides, 'RLRLRLRL');
-    const spinach = mod.spinachSpots().reduce((n, s) => n + s.count, 0);
-    assert.ok(spinach >= 3, `${spinach} spinach`);
   });
 });
 
 describe('Color Unblocking (color_unblocking)', () => {
   it('opens a path with the four solution switches and keeps the orange bridge', async () => {
-    const mod = await import('../public/js/quest-rooms/color-unblocking.js?v=e3267433');
+    const mod = await import('../public/js/quest-rooms/color-unblocking.js?v=e6366dc1');
     const layout = mod.colorLayout();
     const on = mod.colorsAfter(layout.solution);
     for (const color of ['red', 'blue', 'green', 'purple']) assert.ok(!on.has(color), `${color} cleared`);
@@ -256,7 +235,7 @@ describe('Vision Quest (vision_quest)', () => {
 
 describe("Mr. Block's playroom (kids_room)", () => {
   it('has the 24 source words, the doneSpelling tiers and letter gifts', async () => {
-    const mod = await import('../public/js/quest-rooms/kids-room.js?v=0a4c5457');
+    const mod = await import('../public/js/quest-rooms/kids-room.js?v=b628e5ea');
     assert.equal(mod.WORD_UP_WORDS.length, 24);
     assert.equal(mod.SPELL_MS, 180_000);
     // The 5*60 exit delay is the "Are you stuck?" prompt; Word Up's 3:00 is the room's only clock.
@@ -451,7 +430,7 @@ describe('G311: a failed room quest is Try again in the quest log', () => {
   };
 
   it('a run lost to a reload marks a startable quest failed, not a retry prompt', async () => {
-    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=0dbe0ae8');
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=5a500f11');
     const { ensureQuestOfferState } = await import('../public/js/quest-offers.js?v=f0bcdaa5');
     assert.equal(getQuestCatalog().mental_block?.needsStart, true);
     assert.notEqual(getQuestCatalog().help_juju_bandits?.needsStart, true, 'no onStarted in GSJS');
@@ -475,7 +454,7 @@ describe('G311: a failed room quest is Try again in the quest log', () => {
   // !current_hint; a reload in the camp after Grandma's first hint keeps it, as leaving does
   // (juju-camp.js onLeave, keepsQuestOnReload), so the trowel digs and the hint reads.
   it('a reload in the juju camp after the first hint keeps the quest, as leaving would', async () => {
-    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=0dbe0ae8');
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=5a500f11');
     const { ensureQuestOfferState } = await import('../public/js/quest-offers.js?v=f0bcdaa5');
     const { HUNT_KEY } = await import('../public/js/quest-rooms/juju-camp.js?v=11029bbd');
     questInstancesFeature.restore({
@@ -499,7 +478,7 @@ describe('G311: a failed room quest is Try again in the quest log', () => {
   });
 
   it('a reload in the juju camp before the first hint still takes it out (G313)', async () => {
-    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=0dbe0ae8');
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=5a500f11');
     questInstancesFeature.restore({ questId: 'help_juju_bandits', roomId: 'juju_camp', returnTo: { tsid: 'GIFNNHRBJG52QS0', x: 100, y: 600 }, memory: {}, retry: {} });
     const engine = fakeEngine({ help_juju_bandits: { progress: {} } }, { help_juju_bandits: 1 });
     questInstancesFeature.onTick(16, Date.now(), engine);
@@ -553,7 +532,7 @@ describe('G313: failed room quests the source removes', () => {
   });
 
   it('a reload removes a source-removed quest and its offers, and moves the three into the quiet Quest Log Try again (#1670)', async () => {
-    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=0dbe0ae8');
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=5a500f11');
     const { questStatus } = await import('../public/js/quest-offers.js?v=f0bcdaa5');
     const t = Date.now() - 60_000;
     questInstancesFeature.restore({ memory: {}, retry: { tower_quest: t, le_miserable_part_2: t, smuggle_the_smuggler_part2: t } });
@@ -586,7 +565,7 @@ describe('G313: failed room quests the source removes', () => {
   });
 
   it('has no map card', async () => {
-    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=0dbe0ae8');
+    const { questInstancesFeature } = await import('../public/js/features/quest-instances-feature.js?v=5a500f11');
     assert.equal(questInstancesFeature.mapCards, undefined);
     const src = readFileSync(join(root, 'public/js/features/quest-instances-feature.js'), 'utf8');
     assert.doesNotMatch(src, /Unfinished quest places/);
@@ -607,7 +586,7 @@ describe('#107: a choice dialog can be dismissed', () => {
   const src = readFileSync(join(root, 'public/js/features/quest-instances-feature.js'), 'utf8');
 
   it('Escape and a click outside make the cancel choice (ChoicesDialog.as _escKeyHandler: cancel_value first)', async () => {
-    const { cancelChoice } = await import('../public/js/features/quest-instances-feature.js?v=0dbe0ae8');
+    const { cancelChoice } = await import('../public/js/features/quest-instances-feature.js?v=5a500f11');
     const memories = [{ label: 'Four Letter Words', value: 'letter_block_2' }, { label: 'Hog Haul', value: 'hogtie_piggies' }, { label: 'Never mind', value: '', cancel: true }];
     assert.equal(cancelChoice(memories), '');
     assert.equal(cancelChoice([{ label: 'Stay', value: 'stay', cancel: true }, { label: 'Leave', value: 'leave' }]), 'stay');
@@ -667,7 +646,7 @@ describe('G1120: quest room memory survives a reload', () => {
   });
 
   it('writes through the feature, saves, reloads and reads the same row', async () => {
-    const { questInstancesFeature: f } = await import('../public/js/features/quest-instances-feature.js?v=0dbe0ae8');
+    const { questInstancesFeature: f } = await import('../public/js/features/quest-instances-feature.js?v=5a500f11');
     f.restore({});
     for (const [room, keys] of Object.entries(ROOM_KEYS)) {
       for (const key of keys) f._roomMemory(room, key).mark = `${room}/${key}`;

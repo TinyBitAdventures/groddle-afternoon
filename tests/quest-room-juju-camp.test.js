@@ -4,12 +4,15 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
 import * as mod from '../public/js/quest-rooms/juju-camp.js?v=11029bbd';
+import { JUJU_CAMP_FILES } from '../public/js/juju-camp-art.js?v=4aa81c05';
+import { LAYOUT as CAMP_ART } from '../public/js/quest-rooms/juju-hideout-art.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(ROOT, 'assets', 'streets', `${tsid}.json`), 'utf8'));
@@ -202,15 +205,13 @@ describe('Juju Hideout room', () => {
 
   it('puts spawn, Grandma, the kid path and the trigger line on one floor inside the camp', () => {
     const plats = mod.campPlatforms(kit);
-    const floor = plats.find((p) => p.id === 'jc_floor');
+    assert.ok(plats.length >= 1);
     const W = mod.BOUNDS.r - mod.BOUNDS.l;
-    assert.equal(floor.x1, 0);
-    assert.equal(floor.x2, W);
     for (const x of [mod.SPAWN.x, mod.GRANDMA_X, mod.SCENE.kidSpawnX, mod.SCENE.kidStopX, mod.SCENE.pcTriggerX]) {
       assert.ok(mod.sx(x) > 40 && mod.sx(x) < W - 40, `x ${x}`);
     }
     // Spawn drops a few px onto the floor; the room shows ~300 px above it.
-    const drop = mod.sy(mod.FLOOR_Y) - mod.sy(mod.SPAWN.y);
+    const drop = mod.floorAt(mod.SPAWN.x) - mod.SPAWN.y;
     assert.ok(drop >= 0 && drop < 20, `drop ${drop}`);
     // Grandma sits left of the kid's stop and of the -2000 trigger, so meeting her starts the scene.
     assert.ok(mod.GRANDMA_X < mod.SCENE.kidStopX);
@@ -240,83 +241,53 @@ describe('Juju Hideout room', () => {
   });
 });
 
-describe('Juju Hideout look (G70, players Snaps)', () => {
-  it('is dusk, with two teepees, the papers, the campfire, the chair and a dirt mound', async () => {
-    const { JUJU_CAMP_FILES } = await import('../public/js/juju-camp-art.js?v=4aa81c05');
-    const { createHash } = await import('node:crypto');
+describe('Juju Hideout look (measured from players pictures)', () => {
+  const pieces = CAMP_ART.layers.flatMap((l) => l.decos).map(([n, x, b]) => ({ n, x, b }));
+  const of = (n) => pieces.filter((d) => d.n === n);
+  const chair = JUJU_CAMP_FILES.juju_grandma_chair_01a_al1;
+
+  it('is the picture: its size, a violet sky, three teepees, the fire, two mounds and the paper', () => {
+    assert.deepEqual([...CAMP_ART.size], [3000, 1000]);
+    assert.deepEqual([mod.BOUNDS.r - mod.BOUNDS.l, mod.BOUNDS.b - mod.BOUNDS.t], [3000, 1000]);
+    assert.equal(of('juju_grandma_tent_01a_al1').length, 3);
+    assert.equal(of('juju_grandma_campfire_01a_al1').length, 1);
+    const mounds = pieces.filter((d) => d.n.startsWith('stalagmite_base_'));
+    assert.ok(mounds.some((d) => d.x < 1000) && mounds.some((d) => d.x > 2500));
+    assert.ok(pieces.some((d) => d.n.startsWith('juju_grandma_papers_')));
+    for (const n of new Set(pieces.map((d) => d.n))) assert.ok(existsSync(join(ROOT, 'assets/decos/groddle', `${n}.webp`)), n);
+  });
+
+  it("draws Grandma's chair itself, from its plan, where the picture has it", () => {
     const plan = JSON.parse(readFileSync(join(ROOT, '..', 'tools/room-art/juju_camp.json'), 'utf8'));
-    // A mauve to pink-brown sky, no daytime blue anywhere in it.
-    for (const [, hex] of mod.JUJU_DUSK.sky) {
-      const [r, , b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-      assert.ok(r > b, `${hex} is warm`);
-    }
-    const names = mod.CAMP_PIECES.map(([n]) => n);
-    assert.equal(names.filter((n) => n === 'juju_grandma_tent_01a_al1').length, 2);
-    const tents = mod.CAMP_PIECES.filter(([n]) => n.includes('tent')).map(([, x]) => x);
-    assert.ok(Math.min(...tents) < mod.GRANDMA_X && Math.max(...tents) > mod.GRANDMA_X, 'teepees either side of Grandma');
-    for (const n of ['juju_grandma_papers_01a_al1', 'juju_grandma_campfire_01a_al1']) assert.ok(names.includes(n), n);
-    for (const n of new Set([...names, 'mound_dirt_2', 'rock_rubble_01a_al1'])) {
-      assert.ok(existsSync(join(ROOT, 'assets/decos/groddle', `${n}.webp`)), n);
-    }
-    // The chair is a room-art render of the CC0 alpine_landscape deco, matching its plan.
     assert.match(plan.source, /glitch-locations alpine_landscape\.swf \(CC0\)/);
-    const [file, w, h] = JUJU_CAMP_FILES.juju_grandma_chair_01a_al1;
+    const [file, w, h] = chair;
     assert.deepEqual([file, w, h], [plan.pieces.juju_grandma_chair_01a_al1.file, ...plan.pieces.juju_grandma_chair_01a_al1.world]);
     const bytes = readFileSync(join(ROOT, 'assets/sprites/quest-rooms/juju_camp', file));
     assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0, 16), plan.pieces.juju_grandma_chair_01a_al1.sha);
+    // Its own size (within a pixel or two), and nobody else draws it.
+    assert.ok(Math.abs(mod.CHAIR.w - w) <= 2 && Math.abs(mod.CHAIR.h - h) <= 2, `${mod.CHAIR.w} x ${mod.CHAIR.h}`);
+    assert.equal(of('juju_grandma_chair_01a_al1').length, 0);
   });
 
-  it('#276: the campfire, the papers, the teepees and the chair stand on the floor the player and the bandits stand on', () => {
-    // A WebP's height from its header (VP8X canvas, VP8L or VP8 key frame).
-    const webpHeight = (path) => {
-      const b = readFileSync(path);
-      const kind = b.toString('ascii', 12, 16);
-      if (kind === 'VP8X') return 1 + b.readUIntLE(27, 3);
-      if (kind === 'VP8L') return 1 + ((b.readUInt32LE(21) >> 14) & 0x3fff);
-      return b.readUInt16LE(28) & 0x3fff;
-    };
-    // Empty rows under each file's drawn foot (measured from the alpha: magick -trim), for the height it has.
-    const EMPTY_BELOW = {
-      juju_grandma_campfire_01a_al1: [260, 59],
-      juju_grandma_tent_01a_al1: [506, 10],
-      juju_grandma_papers_01a_al1: [190, 0],
-      juju_grandma_papers_01b_al1: [72, 0],
-      juju_grandma_papers_01c_al1: [40, 1],
-    };
-    for (const [name, x, dy, scale] of mod.CAMP_PIECES) {
-      const [height, empty] = EMPTY_BELOW[name];
-      assert.equal(webpHeight(join(ROOT, 'assets/decos/groddle', `${name}.webp`)), height, `${name}: the art changed, measure again`);
-      // Below the floor line is in front of it (the player's feet are on it); above it floats.
-      const foot = dy - empty * scale;
-      assert.ok(foot >= -2 && foot <= (name.includes('tent') ? 6 : 3), `${name} at ${x}: foot ${foot.toFixed(1)} px from the floor`);
-    }
-    // The chair (208 px in the world, its legs end 27 of 416 rows above the @2x file's bottom).
-    const chairFoot = mod.CHAIR_DY - (27 / 416) * 208;
-    assert.ok(chairFoot >= -2 && chairFoot <= 3, `chair foot ${chairFoot}`);
-    // The bandits' feet are row 185 of their 254 px frames, Grandma's the frame's bottom row.
+  it('#276: Grandma sits in her chair and the bandits stand on the walk line', () => {
+    const x = mod.sx(mod.GRANDMA_X);
+    assert.ok(Math.abs(x - mod.CHAIR.x) < mod.CHAIR.w / 2);
+    // The chair's legs end 27 of 416 rows over its file's foot.
+    const legs = mod.CHAIR.y - (27 / 416) * mod.CHAIR.h;
+    assert.ok(mod.sy(mod.GRANDMA_Y) <= legs + 8 && mod.sy(mod.GRANDMA_Y) > mod.CHAIR.y - mod.CHAIR.h / 2);
     const src = readFileSync(join(ROOT, 'js/quest-rooms/juju-camp.js'), 'utf8');
-    assert.match(src, /KID_SHEETS, \{ ax: 148 \/ 240, ay: 185 \/ 254 \}\);\n\s*view\.x = [^\n]+\n\s*view\.y = sy\(FLOOR_Y\);/);
-    assert.match(src, /GRANDMA_SHEETS, \{ ax: 0\.38, ay: 1 \}\);\n\s*view\.x = sx\(GRANDMA_X\);\n\s*view\.y = sy\(FLOOR_Y\) \+ 4;/);
-  });
-});
-
-describe('#514: the walk line runs inside the dirt, with the trees, grass and teepees', () => {
-  const src = readFileSync(join(ROOT, 'js/quest-rooms/juju-camp.js'), 'utf8');
-  const bg = src.slice(src.indexOf('function buildBackground('), src.indexOf('export const room = {'));
-
-  it('the dirt starts a quarter of a ground piece over the floor (builder groundStrip), not at it', () => {
-    assert.equal(mod.GROUND_TOP_DY, -Math.round(67 * 0.25));
-    assert.match(bg, /const top = floor \+ GROUND_TOP_DY;\n\s*g\.rect\(0, top, W, H - top \+ 400\)\.fill\(P\.ground\);\n\s*g\.rect\(0, top - 4, W, 12\)\.fill\(P\.groundTop\);/);
-    assert.doesNotMatch(bg, /g\.rect\(0, floor,/, 'not from the walk line');
+    assert.match(src, /KID_SHEETS, \{ ax: 148 \/ 240, ay: 185 \/ 254 \}\);\n\s*view\.x = [^\n]+\n\s*view\.y = sy\(floorAt\(SCENE\.kidSpawnX\)\);/);
+    assert.match(src, /GRANDMA_SHEETS, \{ ax: 0\.38, ay: 1 \}\);\n\s*view\.x = sx\(GRANDMA_X\);\n\s*view\.y = sy\(GRANDMA_Y\);/);
   });
 
-  it('every world ground piece stands in the dirt, at or under its top edge', () => {
-    const top = mod.GROUND_TOP_DY;
-    // Trees, the scrub, the grass, the dark patches (each `floor + n` in the world layer).
-    const world = bg.slice(bg.indexOf('const world = root.layer(1, 3);'));
-    const dys = [...world.matchAll(/floor \+ (\d+)/g)].map((m) => Number(m[1]));
-    assert.ok(dys.length >= 6, String(dys));
-    for (const dy of [...dys, ...mod.CAMP_PIECES.map((p) => p[2]), mod.CHAIR_DY, mod.CAMP_MOUND.dy]) assert.ok(dy >= top + 8, `${dy} under the dirt's edge strip`);
+  it('#514: the walk line is one unbroken floor inside the camp, on the picture\'s ground', () => {
+    const ps = mod.campPlatforms(kit);
+    assert.equal(Math.min(ps[0].x1, ps[0].x2), 0);
+    assert.equal(ps[ps.length - 1].x2, 3000);
+    for (let k = 1; k < ps.length; k += 1) assert.deepEqual([ps[k].x1, ps[k].y1], [ps[k - 1].x2, ps[k - 1].y2]);
+    // The players in two of the pictures: feet at 920 by the mound and 911 at the spawn.
+    assert.ok(Math.abs(mod.sy(mod.floorAt(-2307)) - 920) <= 2);
+    assert.ok(Math.abs(mod.sy(mod.floorAt(-852)) - 911) <= 2);
   });
 });
 

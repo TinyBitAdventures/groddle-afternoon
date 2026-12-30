@@ -1,7 +1,6 @@
 /**
- * The High Jumper's memory-place (G74): js/quest-rooms/top-of-tree.js takes its look from a
- * player's Snap (pure white, a straight bark trunk on a flared base) and its name from GSJS.
- * Gameplay (branches, Spinach, crown) is held by tests/quest-instance.test.js.
+ * The High Jumper's memory-place (G74): js/quest-rooms/top-of-tree.js is players' whole
+ * picture of it (1400 x 3200, Tiny Speck's own pieces, measured) and takes its name from GSJS.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +8,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/top-of-tree.js?v=1d8759fb';
+import * as mod from '../public/js/quest-rooms/top-of-tree.js?v=463df2a9';
+import { LAYOUT } from '../public/js/quest-rooms/top-of-tree-art.js';
+import { NORMAL_BUFF, flatJump } from '../public/js/avatar-step.js?v=a8bbd053';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = path.join(root, '..', 'glitch-GameServerJS');
@@ -23,12 +24,55 @@ test("the place carries its own name from the maps data", () => {
   }
 });
 
-test('the trunk is the CC0 bark deco on a white memory with no floor band', () => {
+test('the tree is the picture\'s: 1400 x 3200, pure white, the trunk in the right third off the top edge', () => {
+  assert.deepEqual(LAYOUT.size, [mod.TREE_W, mod.TREE_H]);
+  assert.deepEqual([mod.TREE_W, mod.TREE_H], [1400, 3200]);
+  assert.deepEqual(LAYOUT.sky, ['FFFFFF', 'FFFFFF']);
+  const decos = LAYOUT.layers.flatMap((l) => l.decos);
+  const of = (re) => decos.filter((d) => re.test(d[0]));
+  const trunk = of(/^tree_stack_trunk$/);
+  assert.equal(trunk.length, 4);
+  assert.ok(trunk.every((d) => Math.abs(d[1] - mod.TRUNK_X) < 6));
+  assert.ok(Math.min(...trunk.map((d) => d[2] - d[4])) < 0, 'it runs off the top edge');
+  assert.equal(of(/^tree_stack_branch_/).length + of(/^platform_branch_a05$/).length, 5, 'five dead twigs');
+  assert.equal(of(/^tree_stack_leafy_/).length, 4);
+  for (const n of new Set(decos.map((d) => d[0]))) assert.ok(fs.existsSync(path.join(root, `public/assets/decos/groddle/${n}.webp`)), n);
   const src = fs.readFileSync(path.join(root, 'public/js/quest-rooms/top-of-tree.js'), 'utf8');
-  assert.ok(fs.existsSync(path.join(root, 'public/assets/decos/groddle/tree_stack_trunk.webp')));
-  assert.match(src, /'tree_stack_trunk'/);
-  assert.doesNotMatch(src, /tree_base_root_1|cloud_fluffy_1/);
-  assert.ok(mod.TRUNK_W >= 80 && mod.TRUNK_W <= 100, 'about 0.7 of an avatar wide');
+  assert.match(src, /measuredView\(ctx\.engine, TREE_ART/);
+  assert.equal(mod.room.clientJump, true);
+});
+
+test('each bough you stand on is a needle bough of the picture, at its own height', () => {
+  const pieces = LAYOUT.layers.flatMap((l) => l.decos).filter((d) => /^platform_branch_(4|a0[1-4])$/.test(d[0]));
+  const boughs = mod.treeBranches();
+  assert.equal(boughs.length, pieces.length);
+  for (const b of boughs) {
+    const mid = (b.x1 + b.x2) / 2;
+    const p = pieces.find((d) => Math.abs(d[1] - mid) < 40 && b.y > d[2] - d[4] - 60 && b.y < d[2]);
+    assert.ok(p, `${b.id} has its bough`);
+  }
+  assert.equal(boughs.map((b) => b.side).join(''), 'RLRLLLR');
+});
+
+test('Spinach clears every gap and an ordinary jump clears none on the way to the big left bough', () => {
+  const plain = flatJump(1).apex;
+  const spinach = flatJump(1, { ...NORMAL_BUFF, jump: 4.5, gravity: 0.35, speed: 1.7 }).apex;
+  // A bough stood on: from its lowest line to the next one's, by way of any lower bough.
+  const boughs = mod.treeBranches().slice(0, mod.CROWN_BRANCH + 1);
+  const low = (b) => Math.max(...b.line.map((p) => p[1]));
+  assert.ok(mod.GROUND - low(boughs[0]) > plain, 'not from the ground without Spinach');
+  let from = mod.GROUND;
+  for (const b of boughs) {
+    assert.ok(from - b.y > plain && from - b.y < spinach, `${b.id}: ${from - b.y} (${plain} / ${spinach})`);
+    from = b.y;
+  }
+});
+
+test('the Spinach and the quoins are where the recording and the second picture have them', () => {
+  assert.deepEqual(mod.spinachSpots().map((s) => [s.count, s.x]), [[3, 817], [1, 1185], [1, 937]]);
+  const q = mod.crownQuoins();
+  assert.equal(q.length, 9);
+  assert.deepEqual(q.map((x) => x.type).sort(), ['currants', 'energy', 'favor', 'favor', 'favor', 'mood', 'time', 'time', 'xp']);
 });
 
 test('the climb has no clock: the 2*60 exit delay is "Are you stuck?", and time quoins are study acceleration', () => {
@@ -57,8 +101,11 @@ test('G1148: on an upright phone the tree is in view and the camera stops 53 px 
   }
   assert.equal(mod.GROUND_BELOW, 53);
   const src = fs.readFileSync(path.join(root, 'public/js/quest-rooms/top-of-tree.js'), 'utf8');
-  assert.match(src, /root\.groundLine = GROUND \+ GROUND_BELOW;/);
-  assert.match(src, /spawn: \{ x: SPAWN_X, y: GROUND \}/);
+  assert.match(src, /view\.groundLine = GROUND \+ GROUND_BELOW;/);
+  assert.match(src, /spawn: \{ x: spawnX\(ctx\.engine\?\.viewWidth\), y: GROUND \}/);
+  // A computer's view: the source spawn, x -315.
+  assert.equal(mod.spawnX(1280), 385);
+  assert.equal(mod.spawnX(undefined), 385);
   const line = sceneGroundLine({ groundLine: mod.GROUND + mod.GROUND_BELOW, street: null });
   assert.equal(line, mod.GROUND + 53);
   // Upright 384 x 644, the pack row hidden: the canvas ends at the line (it ran 290 px under the feet).
@@ -66,11 +113,14 @@ test('G1148: on an upright phone the tree is in view and the camera stops 53 px 
   const world = phoneGroundWorldHeight({ worldHeight: cameraWorldHeightForGround(mod.TREE_H, mod.GROUND, stage.viewH), groundLine: line, floorY: mod.GROUND, scale: stage.scale });
   const camY = cameraTargetY(mod.GROUND, world, stage.viewH, 0.75);
   assert.equal(camY + stage.viewH + MIN_PACK_HEIGHT, line);
-  // The player arrives at the trunk's foot, right of its roots, off the ground Spinach: the trunk is in the view.
-  assert.ok(mod.SPAWN_X - mod.TRUNK_X >= 120 && mod.SPAWN_X - mod.TRUNK_X <= 250);
-  assert.ok(Math.abs(mod.SPAWN_X - mod.spinachSpots()[0].x) >= 40);
-  const camX = Math.min(mod.TREE_W - stage.viewW, Math.max(0, mod.SPAWN_X - stage.viewW / 2));
-  assert.ok(mod.TRUNK_X - mod.TRUNK_W / 2 > camX && mod.TRUNK_X + mod.TRUNK_W / 2 < camX + stage.viewW, `trunk in ${camX}..${camX + stage.viewW}`);
-  const before = Math.min(mod.TREE_W - stage.viewW, Math.max(0, 420 - stage.viewW / 2));
-  assert.ok(mod.TRUNK_X > before + stage.viewW * 0.9, 'from x 420 the trunk stood at the screen\'s right edge');
+  // An upright phone's player arrives at the trunk's foot, clear of the ground Spinach: the trunk is in the view.
+  const x = mod.spawnX(stage.viewW);
+  assert.equal(x, mod.NARROW_SPAWN_X);
+  assert.ok(Math.abs(x - mod.spinachSpots()[0].x) >= 60);
+  const inView = (at) => {
+    const camX = Math.min(mod.TREE_W - stage.viewW, Math.max(0, at - stage.viewW / 2));
+    return mod.TRUNK_X - 44 > camX && mod.TRUNK_X + 44 < camX + stage.viewW;
+  };
+  assert.ok(inView(x), 'the trunk is in view');
+  assert.ok(!inView(mod.SPAWN_X), 'from the source spawn it was not');
 });

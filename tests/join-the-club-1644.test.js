@@ -7,12 +7,11 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=a6b5c497';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=394e2eea';
 import {
   JUMP_SPEED,
   NORMAL_BUFF,
-  REMAKE_ROOM_PHYSICS,
   avatarGround,
   stepAvatar,
   steerBody,
@@ -33,7 +32,8 @@ function makeScene(open = false) {
   return { street, platforms, barriers };
 }
 
-const CLUB_BUFF = { ...NORMAL_BUFF, speed: 1.3, jump: 1.3 * REMAKE_ROOM_PHYSICS.jump, gravity: REMAKE_ROOM_PHYSICS.gravity, airFriction: 0 };
+/** The room keeps Glitch's own jump (room.clientJump); 1.3 is the most a buff gives. */
+const CLUB_BUFF = { ...NORMAL_BUFF, speed: 1.3, jump: 1.3 };
 
 function stepPhysics(body, scene, { dir = 0, buff = CLUB_BUFF, frames = 1 } = {}) {
   for (let i = 0; i < frames; i += 1) {
@@ -162,23 +162,21 @@ function makeWorldCtx(activeQuests, { busy = false } = {}) {
 }
 
 describe('#1644: closed clubhouse cannot be bypassed from below or from the porch', () => {
-  it('blocks triple-jumping up through deck_club and around its right end from FLOOR', () => {
+  it('blocks triple-jumping up through deck_club and there is no way round its right end', () => {
     const scene = makeScene(false);
     const minAllowedFeetY = CLUB_UNDERSIDE_Y + avatarHeadReach(1).reach;
-    for (const startX of [CLUBHOUSE.door.x1 + 10, CLUBHOUSE.fireplaceX, DECKS.club.x2 - 20, DECKS.club.x2 + 50]) {
+    for (const startX of [CLUBHOUSE.door.x1 + 10, CLUBHOUSE.fireplaceX, DECKS.club.x2 - 20]) {
       const { body, minY } = runTripleJump(scene, startX, FLOOR, { dir: 0 });
       assert.ok(minY >= minAllowedFeetY - 1, `startX=${startX} stayed under underside (${minY} >= ${minAllowedFeetY})`);
       assert.equal(body.y, FLOOR, `startX=${startX} landed back on FLOOR`);
     }
-    // Steering left from past the right edge of deck_club still cannot reach the interior floor.
-    const { body, minY } = runTripleJump(scene, DECKS.club.x2 + 60, FLOOR, { dir: -1 });
-    assert.ok(minY >= minAllowedFeetY - 1, `curved right-edge jump blocked (${minY} >= ${minAllowedFeetY})`);
-    assert.equal(body.y, FLOOR);
+    // The clubhouse runs to the room's right edge: there is no way round its end.
+    assert.equal(DECKS.club.x2, CLUB_W);
   });
 
   it('blocks mid-air arcs jumping up from FLOOR under the porch and steering right past the door', () => {
     const scene = makeScene(false);
-    for (const startX of [3320, 3360, 3395]) {
+    for (const startX of [3240, 3280, 3320]) {
       const { body, maxX } = runTripleJump(scene, startX, FLOOR, { dir: 1 });
       assert.ok(
         body.y > DECKS.club.y + 80 || maxX < CLUBHOUSE.door.x1,
@@ -190,13 +188,13 @@ describe('#1644: closed clubhouse cannot be bypassed from below or from the porc
   it('blocks walking or jumping right from the outer porch before solving, while porch & ground stay unobstructed', () => {
     const scene = makeScene(false);
     // Walking on FLOOR beneath the clubhouse passes freely under club_door_wall.
-    const walker = { x: 3250, y: FLOOR, vx: 0, vy: 0, onGround: true };
+    const walker = { x: 3190, y: FLOOR, vx: 0, vy: 0, onGround: true };
     stepPhysics(walker, scene, { dir: 1, frames: 90 });
     assert.ok(walker.x > CLUBHOUSE.fireplaceX, `ground floor walk passes freely (x=${walker.x})`);
     assert.equal(walker.y, FLOOR);
 
-    // Outer porch (ladder l3 top through ENTER button) is walkable and unobstructed.
-    const porch = { x: 2920, y: DECKS.club.y, vx: 0, vy: 0, onGround: true };
+    // Outer porch (the bridge's end through the ENTER button) is walkable and unobstructed.
+    const porch = { x: 2860, y: DECKS.club.y, vx: 0, vy: 0, onGround: true };
     stepPhysics(porch, scene, { dir: 1, frames: 120 });
     assert.ok(porch.x >= CLUBHOUSE.enterX, `reached ENTER button on porch (x=${porch.x})`);
     assert.ok(porch.x < CLUBHOUSE.door.x1, `stopped before shut door barrier (x=${porch.x})`);

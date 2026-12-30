@@ -1,21 +1,21 @@
 /**
  * Join the Club (quest-rooms/clubhouse.js): source constants, the noticing
- * puzzle, and reachability of both rebuilt locations against the avatar's
- * jump (about 110 px apex, 200 px carry; rooms keep rises <= 100 and gaps
- * <= 150 like puzzle-kit.js).
+ * puzzle, and reachability of both measured locations against Glitch's own
+ * jump (room.clientJump: 142 px up).
  */
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=a6b5c497';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=394e2eea';
+import { LAYOUT as CLUB_ART } from '../public/js/quest-rooms/clubhouse-art.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const JUMP_RISE = 100;
-const JUMP_GAP = 150;
-const DROP_GAP = 220;
+const JUMP_RISE = 138;
+const JUMP_GAP = 280; // a running jump carries 320 px
+const DROP_GAP = 300;
 
 /** Platforms reachable from `start` by walking, ladders and ordinary jumps. */
 function reachable(platforms, walls, startId) {
@@ -97,32 +97,44 @@ describe('Join the Club (clubhouse)', () => {
     assert.equal(club.room.stageLabel('pintura'), 'Pintura Prosa');
   });
 
-  it('has one fair answer per frame, each noticed once in the village', () => {
-    const answers = club.FRAMES.map((f) => f.answer);
-    assert.deepEqual(answers, ['moon', 'tree', 'goat', 'rain']);
-    assert.deepEqual(club.SIGNS.map((s) => s.sketch).sort(), [...answers].sort());
-    assert.equal(new Set(club.SIGNS.map((s) => s.hut)).size, 4);
-    const all = club.FRAMES.flatMap((f) => f.options);
-    assert.equal(new Set(all).size, all.length, 'no picture repeats across frames');
+  it('takes its answer from the huts: one sketch each, the mushrooms in the pot count its frame', () => {
+    // The players' snaps "Step 1 to Step 4" and "ENTER".
+    assert.deepEqual(club.FRAMES.map((f) => f.answer), ['friendly', 'spriggan', 'humbaba', 'cosma']);
+    assert.deepEqual([...club.SIGNS].sort((a, b) => a.mushrooms - b.mushrooms).map((x) => x.sketch), club.FRAMES.map((f) => f.answer));
+    assert.equal(new Set(club.SIGNS.map((x) => x.hut)).size, 4);
+    // Every button turns through the same ring of eight.
+    const ring = ['humbaba', 'lem', 'friendly', 'cosma', 'tii', 'spriggan', 'pot', 'mab'];
+    assert.deepEqual([...club.SKETCH_IDS], ring);
     for (const f of club.FRAMES) {
-      assert.ok(f.options.includes(f.answer));
-      // Only the answer of each frame hangs in a hut: the others are decoys.
-      const inVillage = f.options.filter((o) => club.SIGNS.some((s) => s.sketch === o));
-      assert.deepEqual(inVillage, [f.answer]);
+      assert.equal(f.options.length, 8);
+      f.options.forEach((o, i) => assert.equal(f.options[(i + 1) % 8], ring[(ring.indexOf(o) + 1) % 8]));
     }
-    for (const id of all) assert.ok(club.SKETCH_IDS.includes(id), `${id} is drawn`);
+  });
+
+  it('draws each hut its sketch, and as many red mushrooms as its frame', () => {
+    const decos = CLUB_ART.layers.flatMap((l) => l.decos);
+    for (const s of club.SIGNS) {
+      const hut = club.HUTS[s.hut];
+      const at = decos.filter((d) => d[0] === club.sketchPiece(s.sketch));
+      assert.equal(at.length, 1, `${s.sketch} hangs once in the village`);
+      assert.ok(Math.abs(at[0][1] - hut.sign.x) < 3, `${s.sketch} in the ${s.hut} hut`);
+      const y = club.DECKS[hut.deck].y;
+      const caps = decos.filter((d) => /^mushroom[123]$/.test(d[0]) && d[1] > hut.x1 && d[1] < hut.x2 && d[2] < y && d[2] > y - 110);
+      assert.equal(caps.length, s.mushrooms, `${s.hut} mushrooms`);
+    }
   });
 
   it('flips frames with their buttons and solves only on the right pictures', () => {
     let c = club.initialChoices();
     assert.equal(club.framesSolved(c), false);
-    assert.deepEqual(c.map((_, i) => club.shownSketch(c, i)), ['cauldron', 'bird', 'boot', 'sailboat']);
+    // The first pictures in "with everything".
+    assert.deepEqual(c.map((_, i) => club.shownSketch(c, i)), ['pot', 'humbaba', 'spriggan', 'friendly']);
     // A full turn of any button comes back round.
     let spun = c;
-    for (let k = 0; k < 4; k++) spun = club.cycleFrame(spun, 2);
+    for (let k = 0; k < 8; k++) spun = club.cycleFrame(spun, 2);
     assert.deepEqual(spun, c);
     const need = club.pressesToSolve(c);
-    assert.deepEqual(need, [1, 2, 3, 1]);
+    assert.deepEqual(need, [4, 5, 3, 1]);
     for (const [i, n] of need.entries()) for (let k = 0; k < n; k++) c = club.cycleFrame(c, i);
     assert.equal(club.framesSolved(c), true);
     assert.deepEqual(club.pressesToSolve(c), [0, 0, 0, 0]);
@@ -134,10 +146,9 @@ describe('Join the Club (clubhouse)', () => {
     const walls = club.clubWalls(kit);
     const got = reachable(plats, walls, 'club_floor');
     for (const p of plats) assert.ok(got.has(p.id), `${p.id} reachable`);
-    // The jars hut is only reached by its ladder (no jump from below).
-    const jars = plats.find((p) => p.id === 'deck_jars');
-    const landing = plats.find((p) => p.id === 'deck_landing');
-    assert.ok(landing.y1 - jars.y1 > JUMP_RISE + 10);
+    // The way up, as the picture has it: no rungs on the fourth trunk, and the third trunk's stop at a ledge.
+    assert.deepEqual(club.LADDERS.map((l) => l.x), [640, 1435, 2112]);
+    assert.ok(club.LADDERS.filter((l) => l.yBot === club.FLOOR).length === 1, 'one way up from the ground');
     // Bridges join their decks end to end.
     for (const b of club.BRIDGES) {
       const from = Object.values(club.DECKS).find((d) => (d.x2 === b.from[0] || d.x1 === b.from[0]) && d.y === b.from[1]);
@@ -147,11 +158,12 @@ describe('Join the Club (clubhouse)', () => {
     for (const l of club.LADDERS) {
       const top = plats.find((p) => p.id !== 'club_floor' && kit.surfaceAt(p, l.x) === l.yTop);
       assert.ok(top, `${l.id} tops out on a deck`);
+      assert.ok(plats.some((p) => kit.surfaceAt(p, l.x) === l.yBot), `${l.id} stands on something`);
     }
   });
 
-  it('keeps what you must see or click within 160 px of its floor', () => {
-    for (const h of club.clickHeights()) assert.ok(h.up <= 160, `${h.id} is ${h.up} px up`);
+  it('keeps what you must see or click within 160 px of its floor, the painting over the mantel aside', () => {
+    for (const h of club.clickHeights()) assert.ok(h.up <= (h.id === 'picture' ? 230 : 160), `${h.id} is ${h.up} px up`);
     // Each hut sign hangs on its own hut.
     for (const s of club.SIGNS) {
       const hut = club.HUTS[s.hut];
@@ -162,11 +174,11 @@ describe('Join the Club (clubhouse)', () => {
     for (const x of c.frameXs) assert.ok(x > c.wallX1 && x < c.wallX2);
     assert.ok(c.enterX > c.frameXs[3] && c.enterX < c.door.x1);
     assert.ok(c.fireplaceX > c.door.x2 && c.fireplaceX < club.DECKS.club.x2);
-    // Every quoin hangs within reach above some walk line.
+    // Every quoin is a jump from some walk line, as pictured (the highest want a triple jump, 248 px).
     const plats = club.clubPlatforms(kit);
     for (const q of club.CLUB_QUOINS) {
-      const under = plats.map((p) => kit.surfaceAt(p, q.x)).filter((y) => y != null && y >= q.y);
-      assert.ok(under.some((y) => y - q.y <= 110), `quoin ${q.id}`);
+      const from = plats.filter((p) => q.x >= p.x1 - 180 && q.x <= p.x2 + 180).map((p) => kit.surfaceAt(p, Math.max(p.x1, Math.min(p.x2, q.x))));
+      assert.ok(from.some((y) => y >= q.y && y - q.y <= 230), `quoin ${q.id}`);
     }
     // The interior quoins are behind the door.
     for (const q of club.CLUB_QUOINS.filter((x) => x.id.startsWith('i'))) assert.ok(q.x > c.door.x2);
@@ -176,39 +188,23 @@ describe('Join the Club (clubhouse)', () => {
     const plats = club.prosaPlatforms(kit);
     const got = reachable(plats, [], 'prosa_floor');
     for (const p of plats) assert.ok(got.has(p.id), `${p.id} reachable`);
-    // Pads climb and fall one hop at a time.
-    const path = club.PADS.filter((p) => !p.step);
-    for (let i = 1; i < path.length; i++) {
-      const a = path[i - 1];
-      const b = path[i];
-      const gap = (b.x - b.half) - (a.x + a.half);
-      assert.ok(gap <= 100, `${b.id} gap ${gap}`);
-      assert.ok(a.y - b.y <= 90, `${b.id} rise ${a.y - b.y}`);
-    }
     const qurazy = club.PROSA_QUOINS.filter((q) => q.type === 'qurazy');
     assert.equal(qurazy.length, 5);
     for (const q of club.PROSA_QUOINS) {
       const under = plats.map((p) => kit.surfaceAt(p, q.x)).filter((y) => y != null && y >= q.y);
       assert.ok(under.some((y) => y - q.y <= 110), `quoin ${q.id}`);
     }
-    assert.ok(club.SIGNPOST.x > club.PADS[club.PADS.length - 1].x && club.SIGNPOST.x < club.PROSA_W);
+    assert.ok(club.SIGNPOST.x > club.PROSA_SPAWN.x + 2000 && club.SIGNPOST.x < club.PROSA_W);
     assert.equal(club.SIGNPOST.y, club.PROSA_FLOOR);
   });
 
   it('ships its recovered art', () => {
-    for (const f of ['club_house_picture', 'wall_button_lockIn', 'wall_button_lockOut', 'fireplace']) {
+    for (const f of ['club_house_picture', 'wall_button_lockIn', 'wall_button_lockOut']) {
       assert.ok(existsSync(join(root, 'public/assets/sprites/quest-rooms/clubhouse', `${f}.webp`)), f);
     }
-    const src = readFileSync(join(root, 'public/js/quest-rooms/clubhouse.js'), 'utf8');
-    const decos = [...src.matchAll(/(?:deco|at)\(PIXI, '([a-z0-9_]+)'|at\('([a-z0-9_]+)'/g)].map((m) => m[1] || m[2]);
-    assert.ok(decos.length > 20);
-    for (const d of new Set(decos)) {
-      // The fireplace is the furniture sheet (same pixels as the room's copy, with a 3x render).
-      if (d === 'furniture_fireplace') {
-        assert.ok(existsSync(join(root, 'public/assets/sprites/furniture/furniture_fireplace@3x.webp')));
-        continue;
-      }
-      assert.ok(existsSync(join(root, 'public/assets/decos/groddle', `${d}.webp`)), `deco ${d}`);
+    for (const f of ['furniture_fireplace@3x', 'upgrades/furniture_chair/27@3x', 'upgrades/furniture_table/363@3x', 'upgrades/furniture_tabledeco/622@3x']) {
+      assert.ok(existsSync(join(root, 'public/assets/sprites/furniture', `${f}.webp`)), f);
     }
+    for (const d of ['door_asset_apartment_lobby', 'jethimadh_int_lantern_1']) assert.ok(existsSync(join(root, 'public/assets/decos/groddle', `${d}.webp`)), d);
   });
 });

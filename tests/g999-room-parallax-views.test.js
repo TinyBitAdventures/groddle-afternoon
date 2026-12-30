@@ -1,7 +1,7 @@
 /**
  * #495 (G999, Join the Club on an upright Android phone, 384 x 644): the clubhouse's background
  * hills and pines sat at the wrong heights. Every rebuilt room placed its parallax layers for a
- * 408 px view (feet at 0.75 of it: an-autumn-day.js camY0 = floor - 306, rainbow-run-scene.js
+ * 408 px view (feet at 0.75 of it: the old An Autumn Day's camY0 = floor - 306, the old Rainbow Run's
  * CAM_GROUND, the camera ranges clubhouse.js names), and kit.sceneRoot moved them with the view's
  * top. An upright phone's view is the room's own height (up to 1000 px, js/location-view.js
  * phoneStage) and a big window's up to 720, so on the floor the camera sat hundreds of px higher
@@ -20,22 +20,17 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
 import { stageFor } from '../public/js/location-view.js?v=026a9c4a';
 import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=9e4bf130';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 /** The rooms (js/quest-rooms/<file>.js) and stages whose scenes have parallax layers. */
 const ROOMS = [
-  ['clubhouse', ['clubhouse', 'pintura']],
-  // The first two grottos are measured pictures now: the street renderer draws them, below.
+  // Rainbow Run, An Autumn Day, the Juju Hideout, Join the Club's two places, the Back Alley and the first two grottos are measured pictures now: the street renderer draws them, below.
   ['esquibeth', ['waterfall_03']],
   ['gwendolyn', ['desert', 'outer_mind', 'inner_mind']],
-  ['juju-camp', [undefined]],
   ['penalty', [undefined]],
-  ['back-alley', ['alley']],
-  ['an-autumn-day', ['main']],
-  ['rainbow-run', [undefined]],
 ];
 
 /** Screens: #495's Android upright, an iPhone upright, a 1280 x 800 window's game area, a 1920 x 1080 one's. */
@@ -90,14 +85,14 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
     assert.deepEqual(kit.roomLayerOffset(0.5, 300, 500), { x: 150, y: 250 });
   });
 
-  it('every room: the 23 hand-placed parallax layers of 8 room files', () => {
+  it('every room: the 6 hand-placed parallax layers of 3 room files', () => {
     const layers = built.flatMap(({ scene }) => scene.background.children.filter((c) => c.factor > 0 && c.factor < 1));
     // The measured grottos took theirs with them; a room rebuilt from its measured picture comes off this list as they did.
-    assert.equal(layers.length, 23);
+    assert.equal(layers.length, 6);
   });
 
   it("Esquibeth's two measured grottos are drawn whole by the street renderer, whose layers keep to a street's rule (tests/parallax-past-bottom.test.js)", async () => {
-    const { room } = await import('../public/js/quest-rooms/esquibeth.js?v=2e9c5bbf');
+    const { room } = await import('../public/js/quest-rooms/esquibeth.js?v=35e5fa8a');
     for (const stage of ['waterfall_01', 'waterfall_02']) {
       const streets = [];
       const view = new fakePixi.Container();
@@ -139,12 +134,12 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
         }
       }
     }
-    assert.ok(checked > 400, `${checked} checks`);
+    assert.ok(checked >= 250, `${checked} checks`);
     assert.deepEqual(bad.slice(0, 12), [], `${bad.length} wrong`);
   });
 
   it("a layer that is the sky keeps to the view's top (the Purple Journey's gradient at 0.05)", async () => {
-    const { buildVoyageScene } = await import('../public/js/purple-journey-scene.js?v=0975cb39');
+    const { buildVoyageScene } = await import('../public/js/purple-journey-scene.js?v=cef72560');
     const built = buildVoyageScene(fakePixi);
     const root = built.background || built;
     const sky = root.children.find((c) => c.factor === 0.05);
@@ -152,24 +147,6 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
     for (const camY of [0, 150, 300]) {
       root.updateParallax(0, camY, 675, 1000, 1132);
       assert.equal(sky.y, camY * 0.95, `camera ${camY}: its top stays at or above the view's`);
-    }
-  });
-
-  it('the clubhouse on the floor: its far hills and mid pines stand with their feet behind the field', async () => {
-    const club = await import('../public/js/quest-rooms/clubhouse.js?v=a6b5c497');
-    const { scene } = built.find((b) => b.key === 'clubhouse/clubhouse');
-    const root = scene.background;
-    const fieldTop = club.FLOOR - 130; // buildClub's dusk field
-    for (const v of VIEWS) {
-      const { viewW, viewH } = stageFor({ width: v.width, height: v.height, sceneWidth: scene.width, sceneHeight: scene.height, phone: v.phone });
-      const { camY } = cameraFor(scene, club.FLOOR, viewH);
-      root.updateParallax(0, camY, viewW, viewH, viewH + 132);
-      for (const layer of root.children.filter((c) => c.factor > 0 && c.factor < 1)) {
-        for (const piece of layer.children) {
-          const foot = piece.y + layer.y;
-          assert.ok(foot >= fieldTop, `${v.name}: f ${layer.factor} piece at ${piece.x} stands at ${foot.toFixed(0)}, over the field's top ${fieldTop}`);
-        }
-      }
     }
   });
 });
