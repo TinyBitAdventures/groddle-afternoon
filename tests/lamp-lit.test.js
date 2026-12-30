@@ -154,7 +154,8 @@ describe('#1060: placed lamps show lit', () => {
       }
     };
     walk('js');
-    assert.deepEqual(users, ['js/home-decor.js', 'js/lamp-lit.js']);
+    // gallery-furniture.js (I825) only names its two lamps' lit pictures, as the furniture data does.
+    assert.deepEqual(users, ['js/gallery-furniture.js', 'js/home-decor.js', 'js/lamp-lit.js']);
     assert.doesNotMatch(read('js/home-decor.js').replace(/art\??\.lit\??\.scale/g, ''), /\bart\??\.lit\b/, 'home-decor reads only the scale');
     for (const cls of ['furniture_floorlamp', 'furniture_ceilinglamp', 'furniture_walllamp', 'furniture_tablelamp']) {
       // #1060 (encyclo): the page's picture stays unlit; the lit frame is only its preview's data-lit, shown on hover.

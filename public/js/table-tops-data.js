@@ -90,6 +90,7 @@ export const TOP_FACES = Object.freeze({
   "furniture/upgrades/furniture_sidetable/693": [[67,55.7,-24,23]],
   "furniture/upgrades/furniture_sidetable/694": [[67.3,59,-22,22]],
   "furniture/upgrades/furniture_sidetable/695": [[65,53.7,-20,19]],
+  "furniture/upgrades/furniture_sidetable/9807": [[78.7,68.3,-11,52]],
   "furniture/furniture_sidetable": [[53.3,43.7,-25,26]],
   "furniture/lab/lab_table_pig": [[74.3,58.3,-54,54]],
   "furniture/lab/lab_pedestal_golden": [[66.7,55,-24,24]],

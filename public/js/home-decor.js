@@ -65,6 +65,7 @@ import {
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=49485b12';
 import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=7c9169ac';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
+import { GALLERY_FURNITURE_PLATS } from './gallery-furniture.js';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, keptSlip, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=f43eb34f';
@@ -719,6 +720,8 @@ export const FURNITURE_PLAT_OVERRIDES = Object.freeze({
     Object.freeze([-186, -73, 186, -73, -1]),
     Object.freeze([186, -73, 264, -45, -1]),
   ]),
+  // I825: the bench, footstool and side table cut from the old Large 4 house.
+  ...GALLERY_FURNITURE_PLATS,
 });
 
 /**
@@ -2619,7 +2622,8 @@ function restLine(row) {
   const h = surfaceHeight(row.classTsid, row.upgradeId);
   if (!h) return null;
   // #1200: a style surface keeps its plat's ends (a rug is not a table top end to end).
-  const span = !furnitureDef(row.classTsid)?.surface ? styleSurfaceSpan(row.classTsid, row.upgradeId) : null;
+  // I825: a style whose top is narrower than its picture says where it ends (`span`).
+  const span = !furnitureDef(row.classTsid)?.surface ? styleSurfaceSpan(row.classTsid, row.upgradeId) : upgradeRow(row.classTsid, row.upgradeId)?.span;
   if (span) {
     const dir = row.facingRight === false ? -1 : 1;
     const a = row.x + dir * span[0];

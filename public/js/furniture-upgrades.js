@@ -47,6 +47,7 @@ import { REFRIGERATOR_UPGRADES } from './refrigerator.js?v=80989f10';
 import { CABINET_STYLES_UPGRADES } from './cabinet-styles.js?v=48f7c71c';
 import { WALL_POSTER_UPGRADES } from './wall-posters.js?v=e8b5644c';
 import { DECOR_SIZE_UPGRADES } from './decor-sizes.js?v=9c0bc1b3';
+import { GALLERY_FURNITURE_UPGRADES } from './gallery-furniture.js';
 import { TESTER_LAB_EXTRA_FURNITURE_LIST } from './tester-lab-furniture-data.js?v=b995b9e0';
 import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=989ffe24';
 
@@ -85,16 +86,23 @@ function mergeLabFurnitureUpgrades(base) {
   return Object.freeze(out);
 }
 
+/** `base` with more styles ({ class: { id: row } }) beside each class's own. */
+const withStyles = (base, more) => ({
+  ...base,
+  ...Object.fromEntries(Object.entries(more).map(([cls, rows]) => [cls, Object.freeze({ ...base[cls], upgrades: Object.freeze({ ...base[cls].upgrades, ...rows }) })])),
+});
+
 /**
  * The catalog's upgrades, the trophy cases' styles (#960, ours: js/trophy-case-styles.js) and the
  * Bookcase's made styles (I410, ours: js/bookcase-styles.js, beside the catalog's Warped Wooden
  * Bookcase), the Snap Frame's sizes (I342, ours: js/snap-frame.js SNAP_FRAME_UPGRADES), the Wall
  * Decoration's two posters (I536, ours: js/wall-posters.js), the Small Powder Blue Shelf and Potpourri
- * Pillar (Back) (#2082, #2086, ours: js/decor-sizes.js), and The
+ * Pillar (Back) (#2082, #2086, ours: js/decor-sizes.js), the old Large 4 house's furniture (I825, ours:
+ * js/gallery-furniture.js), and The
  * Testers' Lab Tiers 3 & 4 extracted CC0 styles (9301-9325), so each changes its style through
  * the same picker, prices and history as any furniture.
  */
-export const FURNITURE_UPGRADES = mergeLabFurnitureUpgrades({
+export const FURNITURE_UPGRADES = mergeLabFurnitureUpgrades(withStyles({
   ...CATALOG_UPGRADES,
   ...Object.fromEntries(Object.entries(DECOR_SIZE_UPGRADES).map(([cls, rows]) => [cls, Object.freeze({
     ...CATALOG_UPGRADES[cls],
@@ -109,7 +117,7 @@ export const FURNITURE_UPGRADES = mergeLabFurnitureUpgrades({
     ...CATALOG_UPGRADES.furniture_walldeco,
     upgrades: Object.freeze({ ...CATALOG_UPGRADES.furniture_walldeco.upgrades, ...WALL_POSTER_UPGRADES }),
   }),
-});
+}, GALLERY_FURNITURE_UPGRADES));
 
 export const UPGRADE_TEXT = Object.freeze({
   verbUpgrade: 'Upgrade',

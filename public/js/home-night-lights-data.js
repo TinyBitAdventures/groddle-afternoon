@@ -110,6 +110,8 @@ export const HOME_NIGHT_LIGHTS = Object.freeze({
   "bag_furniture_smallcabinet/308": Object.freeze(["screen", "art", 0.5, 0.422, 0xa4f6ff]),
   "bag_furniture_wallcabinet/309": Object.freeze(["screen", "art", 0.5, 0.386, 0xa7ffa4]),
   "furniture_ceilingdeco/190": Object.freeze(["disco", "art", 0.5, 0.714, 0xffffff]),
+  "furniture_floorlamp/9801": Object.freeze(["lamp", "lit", 0.458, 0.397, 0xffce96]),
+  "furniture_ceilinglamp/9802": Object.freeze(["lamp", "lit", 0.489, 0.557, 0xffce96]),
   "furniture_largewindow": Object.freeze(["window", "art", 0.5, 0.6, 0xa4c0ff]),
   "furniture_smallwindow": Object.freeze(["window", "art", 0.5, 0.6, 0xa4c0ff]),
 });

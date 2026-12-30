@@ -1,0 +1,59 @@
+{
+ "house": "a2ed06ff8c059045",
+ "pieces": {
+  "furniture_floorlamp/9801": {
+   "w": 90,
+   "h": 283,
+   "sha": "a6eae9f87aec13e3",
+   "lit": {
+    "w": 93,
+    "h": 301,
+    "x": -3,
+    "y": -18
+   },
+   "litSha": "d91f9b90ab3f9f4e"
+  },
+  "furniture_ceilinglamp/9802": {
+   "w": 160,
+   "h": 39,
+   "sha": "93d3a6a4620a6334",
+   "lit": {
+    "w": 160,
+    "h": 67,
+    "x": 0,
+    "y": -11
+   },
+   "litSha": "c0421baf58837b66"
+  },
+  "furniture_walldeco/9803": {
+   "w": 111,
+   "h": 164,
+   "sha": "724acffae89f0e34"
+  },
+  "furniture_bench/9804": {
+   "w": 271,
+   "h": 59,
+   "sha": "38802bb456c2bf34"
+  },
+  "furniture_roomdeco/9805": {
+   "w": 52,
+   "h": 98,
+   "sha": "67a294893bc0336c"
+  },
+  "furniture_roomdeco/9806": {
+   "w": 94,
+   "h": 185,
+   "sha": "9916acdfddeb1732"
+  },
+  "furniture_sidetable/9807": {
+   "w": 112,
+   "h": 175,
+   "sha": "fcd2ec13e427b4b3"
+  },
+  "furniture_stool/9808": {
+   "w": 107,
+   "h": 63,
+   "sha": "a6c2a51e40869957"
+  }
+ }
+}

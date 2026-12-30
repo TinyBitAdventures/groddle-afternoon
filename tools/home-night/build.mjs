@@ -42,6 +42,8 @@ export const OTHER_LIGHTS = Object.freeze({
   'bag_furniture_smallcabinet/308': 'screen', // Spaceship Small Cabinet
   'bag_furniture_wallcabinet/309': 'screen', // Spaceship Wall Cabinet
   'furniture_ceilingdeco/190': 'disco', // Disco Ball
+  'furniture_floorlamp/9801': 'lamp', // I825 (js/gallery-furniture.js)
+  'furniture_ceilinglamp/9802': 'lamp',
   furniture_largewindow: 'window',
   furniture_smallwindow: 'window',
 });

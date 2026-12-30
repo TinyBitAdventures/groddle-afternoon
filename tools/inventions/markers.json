@@ -1700,9 +1700,14 @@
     "ours: * Bookcase's made styles (I410, ours: js/bookcase-styles.js, beside the catalog's": "bookcase-styles",
     "ours: * Bookcase), the Snap Frame's sizes (I342, ours: js/snap-frame.js SNAP_FRAME_UPGRADES), the": "street-poster-frames",
     "ours: * Decoration's two posters (I536, ours: js/wall-posters.js), the Small Powder Blue": "decor-sizes",
-    "ours: * Pillar (Back) (#2082, #2086, ours: js/decor-sizes.js), and": "decor-sizes",
+    "ours: * Pillar (Back) (#2082, #2086, ours: js/decor-sizes.js), the old Large 4 house's": "gallery-furniture",
     "ours: upgrades, the trophy cases' styles (#960, ours: js/trophy-case-styles.js) and": "trophy-case-styles",
     "reimagined: * reimagined: the source sold credits for money and never": "ours-furniture-upgrades"
+  },
+  "public/js/gallery-furniture.js": {
+    "invented: * I825 (ours, inventions gallery-furniture): eight pieces of furniture": "gallery-furniture",
+    "ours: * I825 (ours, inventions gallery-furniture): eight pieces of": "gallery-furniture",
+    "ours: `platY` is its top over that point. `span` (ours):": "gallery-furniture"
   },
   "public/js/game-of-crowns.js": {
     "stand-in: Navigation graph for the stand-in players": "solo-stand-ins"
