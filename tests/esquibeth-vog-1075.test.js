@@ -107,7 +107,7 @@ describe('#1075 in the browser (1536 x 702, solo)', { skip: !chromium && 'no Pla
   it('after the intro the top bar and Leave take clicks; the Sound panel opens', { timeout: 90_000 }, async () => {
     const { ctx, p } = await page(false);
     try {
-      assert.equal(await p.evaluate(() => document.querySelector('.esq-sound:not([hidden])')), null, 'sound on: no button');
+      assert.equal(await p.evaluate(() => document.querySelector('.esq-sound:not([hidden]) [data-esq-sound-on]')), null, 'sound on: no button (I1109: the words and the icons show for everyone, as the original had them)');
       for (let i = 0; i < 8; i++) { await p.mouse.click(700, 400); await p.waitForTimeout(500); }
       const vog = await p.evaluate(() => { const v = document.querySelector('.esq-vog'); return { hidden: v.hidden, display: getComputedStyle(v).display }; });
       assert.deepEqual(vog, { hidden: true, display: 'none' }, 'narration over and gone');

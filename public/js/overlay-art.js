@@ -43,7 +43,7 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { frameTexture, holdSource, releaseTexture, sourceFromUrl } from './textures.js?v=fd83a729';
+import { frameTexture, holdSource, releaseTexture, sourceFromUrl, whenLoaded } from './textures.js?v=fd83a729';
 import { queueUpload, uploadSource } from './upload-pump.js?v=93c3c2ff';
 
 export const OVERLAY_BASE = 'assets/sprites/overlays/';
@@ -386,13 +386,46 @@ function releaseSheetOverlay(key) {
   else sheetTimers.set(key, setTimeout(drop, 4000));
 }
 
+/**
+ * I1109: a big sheet that plays once in a room (Esquibeth's walks). Its holder waits for it and frees it:
+ * sheetTexture cuts from the held picture, so nothing keeps it for good (sourceFromUrl's callers do).
+ * Resolves true once loaded, false when it cannot load; give it back with releaseOwnSheet either way.
+ */
+const ownSheets = new Map(); // key -> { uses, sources: Map(file -> source) }
+
+export function holdOwnSheet(key, meta) {
+  let own = ownSheets.get(key);
+  if (!own) {
+    const files = (meta.pages || [meta]).map((p) => p.file);
+    own = { uses: 0, sources: new Map(files.map((file) => [file, holdSource(`${OVERLAY_BASE}${file}?v=${meta.fla.slice(0, 8)}`)])) };
+    ownSheets.set(key, own);
+  }
+  own.uses += 1;
+  return Promise.all([...own.sources.values()].map((src) => whenLoaded(src))).then(() => true, () => false);
+}
+
+export function releaseOwnSheet(key) {
+  const own = ownSheets.get(key);
+  if (!own) return;
+  own.uses -= 1;
+  if (own.uses > 0) return;
+  ownSheets.delete(key);
+  for (const [id, tex] of sheetFrames) {
+    if (!id.startsWith(`${key}:`)) continue;
+    if (!tex.destroyed) tex.destroy(false);
+    sheetFrames.delete(id);
+  }
+  for (const src of own.sources.values()) releaseTexture(src);
+}
+
 export function sheetTexture(PIXI, key, meta, cell) {
   const id = `${key}:${cell}`;
   let t = sheetFrames.get(id);
   if (!t || t.destroyed) {
     const c = cellRect(meta, cell);
     const file = c.page ? meta.pages[c.page].file : meta.file;
-    t = frameTexture(sourceFromUrl(`${OVERLAY_BASE}${file}?v=${meta.fla.slice(0, 8)}`), new PIXI.Rectangle(c.x, c.y, c.w, c.h));
+    const source = ownSheets.get(key)?.sources.get(file) || sourceFromUrl(`${OVERLAY_BASE}${file}?v=${meta.fla.slice(0, 8)}`);
+    t = frameTexture(source, new PIXI.Rectangle(c.x, c.y, c.w, c.h));
     sheetFrames.set(id, t);
   }
   return t;

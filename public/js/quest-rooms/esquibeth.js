@@ -67,9 +67,15 @@
  *    the original (left E, top G, right D, lower left C).
  *  - Waterfall Hollow is the Esquibeth_End_Overlay library art
  *    (Waterfall_04_Wider.png, Tiny Speck CC0): a faceless copy until
- *    Grendaline fades in through the light. The ghost dances for 12.8 s (384
- *    frames at 30 fps), rocks crumble from the pedestal: the Conch (part 1) or
+ *    Grendaline fades in through the light. Esquibeth_End_Overlay plays first
+ *    (384 frames at 30 fps): she walks to the rock's edge, kneels at the light
+ *    and is gone. Then rocks crumble from the pedestal: the Conch (part 1) or
  *    an iMG quoin (the reminisce, as recorded), then out through the light.
+ *  - I1109: the location overlays are Tiny Speck's own (OWN_OVERLAYS): she runs
+ *    ahead on arrival, a note's sign turns in a glow as you collect it, a note
+ *    glows at her hand on each bell, and the sound warning has its icons.
+ *    Esquibeth_GiantSymbols_Overlay (morphing signs, 2012-09-06) is not used:
+ *    none of the three recordings shows it; the glyphs they show are the decos.
  *  - The Eastern and Western Grottos stand in players' whole-street pictures'
  *    own px, 4000 x 1250 (research/eleven-snaps/Quest Locations, mackenzie's
  *    and cleops', reference only), each piece where they have it
@@ -116,6 +122,7 @@ import { CONCH, conchPlayReward, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { measuredView } from '../measured-room.js?v=a07d7042';
 import { LAYOUT as EAST_ART } from './esquibeth-east-art.js?v=9e046b91';
 import { LAYOUT as WEST_ART } from './esquibeth-west-art.js?v=705bd4d1';
+import { holdMoreOverlay, playOverlay } from '../overlays.js?v=e70fb683';
 
 export const ROOM_ID = 'esquibeth';
 export const MAIN = 'last_pilgrimage_of_esquibeth';
@@ -180,8 +187,33 @@ export const PLAYBACK_SOUNDS = Object.freeze({
 });
 /** The takes' first bell sounds 30 ms into the file. */
 export const PLAYBACK_LEAD_MS = 30;
-/** Esquibeth_End_Overlay: her last dance, 384 frames at 30 fps. */
+/** Esquibeth_End_Overlay: 384 frames at 30 fps, then stop(). She fades out in its last 80 or so. */
 export const DANCE_MS = 12_800;
+/**
+ * I1109: Tiny Speck's own Esquibeth overlays (tools/overlays/build.mjs, overlays-more.json), each on
+ * the bottom centre of its stage as location overlays stand.
+ *  - start: esquibeth_start_overlay (587 x 562, 173 frames), a fixed spot in the Eastern Grotto fitted
+ *    on two of cleops' pictures (0.93 and 0.92); the recordings play it twice, starting 1.5 s after the
+ *    narration closes.
+ *  - end: Esquibeth_End_Overlay (373 x 215), fitted on cleops' Waterfall Hollow3 and 7 (three frames
+ *    agree); px of the 1700 x 700 picture, so it takes the Hollow's scale.
+ *  - collect: esquibeth_note_collect (92.6 x 132.45, 24 frames at 24 fps): its sign's centre is 46 px
+ *    over the stage's foot, and lies on the note.
+ *  - notes: npc_esquibeth_playbackABC's note discs, 93.4 px under her middle.
+ */
+export const OWN_OVERLAYS = Object.freeze({
+  start: Object.freeze({ key: 'esquibeth_start_overlay', x: 3429.5, y: 840, waitMs: 1500, durationMs: Math.round((173 / 30) * 2000) }),
+  end: Object.freeze({ key: 'Esquibeth_End_Overlay', x: 640.5, y: 531, stageW: 373 }),
+  collect: Object.freeze({ key: 'esquibeth_note_collect', dy: 46, durationMs: 1000 }),
+  notes: Object.freeze({ key: 'esquibeth_playback_notes', durationMs: 267 }),
+});
+const NO_FADE = Object.freeze({ inMs: 0, outMs: 0 });
+/**
+ * Which of npc_esquibeth_playback's note poses goes with each of our notes. The item's note4 and note5
+ * are the other way round from ours: in the overlays the pose that throws the C (our note 4) is note5's
+ * and the low A (our note 5) note4's. Only the pose changes: the song, bells and signs stay as #803 has them.
+ */
+export const GHOST_POSE = Object.freeze({ 1: 'note1', 2: 'note2', 3: 'note3', 4: 'note5', 5: 'note4' });
 /** location.js: the end vog waits 5 s after the next arrival. */
 export const END_VOG_DELAY_MS = 5000;
 /** items/conch.js: the Conch's rules live in js/conch.js (its Play for is online, #847). */
@@ -384,7 +416,6 @@ export const HOLLOW_ART = Object.freeze({
   height: 700,
   floor: [[150, 540], [470, 540], [530, 452], [1100, 442], [1250, 414], [1460, 402], [1640, 402]],
   spawn: { x: 230, y: 540 },
-  ghost: { x: 420, y: 540 },
   pedestal: { x: 1293, y: 346, floor: 414 },
   rubble: { x: 1290, y: 414 },
   exit: { x1: 1400, x2: 1640, y: 402 },
@@ -400,7 +431,6 @@ export const HOLLOW = Object.freeze({
   height: hs(HOLLOW_ART.height) + 60,
   floor: HOLLOW_ART.floor.map(([x, y]) => [hs(x), hs(y)]),
   spawn: hp(HOLLOW_ART.spawn),
-  ghost: hp(HOLLOW_ART.ghost),
   pedestal: hp(HOLLOW_ART.pedestal),
   rubble: hp(HOLLOW_ART.rubble),
   exit: hp(HOLLOW_ART.exit),
@@ -949,6 +979,9 @@ export function soundIsOff(doc = globalThis.document) {
   return mute?.getAttribute('aria-pressed') === 'true' || effects?.getAttribute('aria-pressed') === 'true';
 }
 
+/** The headphones and loudspeaker Tiny Speck drew under those words (the overlay's own art; its words are the page's). */
+const SOUND_ICONS = 'assets/sprites/overlays/turn_up_sound_overlay_2@3x.webp';
+
 /** Turns sound back on through those same controls (their handlers save the setting and wake the audio). */
 export function turnSoundOn(doc = globalThis.document) {
   const mute = doc?.getElementById?.('mute-btn');
@@ -962,14 +995,13 @@ export function turnSoundOn(doc = globalThis.document) {
  * The quest's sound warning (turn_up_sound_overlay, LINES.soundBanner). Glitch had no button on it,
  * only the words; ours adds "Turn sound on" while sound is off, above the narration (z 87, so the
  * intro's click-anywhere layer does not cover it). It stays until pressed or the intro ends.
- * With sound on it is the plain bottom line, as before.
+ * With sound on it is the words and the icons alone, for 4.2 s.
  */
+let soundShown = 0;
 function soundBanner(ctx) {
   ctx.setData('esqSoundButton', '');
-  if (typeof document === 'undefined' || !soundIsOff(document)) {
-    bottomLine(ctx, LINES.soundBanner, 4200, false);
-    return;
-  }
+  if (typeof document === 'undefined') return;
+  const off = soundIsOff(document);
   if (!soundEl) {
     soundEl = document.createElement('div');
     soundEl.className = 'esq-sound';
@@ -977,11 +1009,16 @@ function soundBanner(ctx) {
     soundEl.style.cssText = 'position:absolute;left:50%;bottom:120px;transform:translateX(-50%);z-index:87;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(560px,calc(100% - 32px));text-align:center';
     hudHost().appendChild(soundEl);
   }
+  // An upright phone: above the stick and the Jump button.
+  const upright = /\btouch-(phone|tablet)\b/.test(document.documentElement?.className || '') && window.innerHeight > window.innerWidth;
+  soundEl.style.bottom = upright ? '240px' : '120px';
   soundEl.innerHTML = '<p style="margin:0;font:800 .95rem Nunito,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.6)"></p>'
-    + '<button type="button" data-esq-sound-on style="pointer-events:auto;padding:5px 16px;font:800 .85rem Nunito,sans-serif;color:#24303a;'
-    + 'border:0;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer">Turn sound on</button>';
+    + '<img data-esq-sound-icons alt="" style="display:block;height:39px;width:117px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))">'
+    + (off ? '<button type="button" data-esq-sound-on style="pointer-events:auto;padding:5px 16px;font:800 .85rem Nunito,sans-serif;color:#24303a;'
+      + 'border:0;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer">Turn sound on</button>' : '');
   soundEl.querySelector('p').textContent = LINES.soundBanner;
-  soundEl.querySelector('button').addEventListener('click', (e) => {
+  soundEl.querySelector('img').src = SOUND_ICONS;
+  soundEl.querySelector('button')?.addEventListener('click', (e) => {
     e.stopPropagation();
     turnSoundOn(document);
     ctx.setData('esqSoundButton', 'pressed');
@@ -989,7 +1026,9 @@ function soundBanner(ctx) {
   }, { once: true });
   soundEl.hidden = false;
   soundEl.style.display = 'flex';
-  ctx.setData('esqSoundButton', 'shown');
+  if (off) ctx.setData('esqSoundButton', 'shown');
+  const shown = (soundShown += 1);
+  if (!off) setTimeout(() => { if (shown === soundShown) hideSoundBanner(); }, 4200);
 }
 
 function hideSoundBanner() {
@@ -1001,6 +1040,14 @@ function hideSoundBanner() {
 /* ------------------------------------------------------------------ */
 /* Esquibeth's ghost (npc_esquibeth_playback sheets, 157 x 205 frames)  */
 /* ------------------------------------------------------------------ */
+
+/**
+ * Where the playback overlay's stage foot is from the ghost's own foot: her sheet fitted on the overlay's
+ * frames (0.93 to 0.95 on all five poses) puts the sheet's cell at -33, -20 of the stage.
+ */
+export const GHOST_STAGE = Object.freeze({ dx: 3, dy: 10.75 });
+/** In the overlay each pose begins 8 frames before its bell, so her hand is out as the note glows. */
+export const POSE_LEAD_MS = 267;
 
 const GHOST_SHEETS = {
   appear: [6, 7, 41], idle: [6, 6, 34], disappear: [6, 7, 36],
@@ -1045,6 +1092,24 @@ function ghostAnim(ctx, spr, name, { loop = false } = {}) {
     if (sheet.frames.length) go();
     else onLoaded(sheet.base, () => setTimeout(go, 0));
   });
+}
+
+/**
+ * One of Esquibeth's big overlays in the street: its sheet is fetched only now and freed when she is
+ * gone. Resolves when it has played (at once when it cannot load, so the walk always goes on).
+ */
+async function ownOverlay(ctx, key, opts) {
+  const stage = ctx.stage;
+  const sheet = holdMoreOverlay(key);
+  try {
+    const loaded = await Promise.race([sheet.ready, ctx.wait(8000).then(() => false)]);
+    if (!loaded || ctx.stage !== stage || !ctx.engine?.entityLayer) return false;
+    ctx.setData('esqOverlay', key);
+    return await playOverlay(ctx.PIXI, key, { layer: ctx.engine.entityLayer, ...opts }).done;
+  } finally {
+    ctx.setData('esqOverlay', '');
+    sheet.release();
+  }
 }
 
 async function ghostVanish(ctx, spr) {
@@ -1240,21 +1305,22 @@ function collectNote(ctx, note) {
   ctx.sound(BELLS[note.n], { volume: 0.55 });
   const n = d.notes.length;
   const k = d.found.length;
-  // The note drifts to its socket on the stone.
+  // esquibeth_note_collect: the note's sign turns in a soft glow where it hung, in front of you, as the note goes.
   const spr = note.sprite;
   const sock = d.sockets[note.n]?.c;
-  const from = { x: spr.x, y: spr.y };
+  const at = { x: spr.x, y: spr.y + OWN_OVERLAYS.collect.dy };
+  if (ctx.PIXI && ctx.engine?.entityLayer) {
+    playOverlay(ctx.PIXI, OWN_OVERLAYS.collect.key, { layer: ctx.engine.fxLayer || ctx.engine.entityLayer, at: () => at, durationMs: OWN_OVERLAYS.collect.durationMs, loop: false, fade: NO_FADE });
+  }
   const t0 = Date.now();
-  const fly = () => {
+  const fade = () => {
     if (spr.destroyed) return;
-    const t = Math.min(1, (Date.now() - t0) / 700);
+    const t = Math.min(1, (Date.now() - t0) / 250);
     spr.alpha = 1 - t;
-    spr.scale.set(1 + t * 0.6);
-    spr.y = from.y - t * 30;
-    if (t < 1) requestAnimationFrame(fly);
+    if (t < 1) requestAnimationFrame(fade);
     else spr.visible = false;
   };
-  if (typeof requestAnimationFrame === 'function') fly();
+  if (typeof requestAnimationFrame === 'function') fade();
   else spr.visible = false;
   if (sock) flash(ctx, note.n, 'right', 900);
   if (k < n) {
@@ -1266,6 +1332,12 @@ function collectNote(ctx, note) {
   ctx.engine.updateHud();
   // Esquibeth plays the song at the stone the moment the last note is found.
   setTimeout(() => ghostPlayback(ctx), 900);
+}
+
+/** I1109: the playback overlays' glowing note at her hand, for the 8 frames each note has there. */
+function noteDisc(ctx, spr, n) {
+  const at = () => ({ x: spr.x + GHOST_STAGE.dx, y: spr.y + GHOST_STAGE.dy });
+  playOverlay(ctx.PIXI, OWN_OVERLAYS.notes.key, { layer: ctx.engine.entityLayer, at, state: `note${n}`, loop: false, durationMs: OWN_OVERLAYS.notes.durationMs, fade: NO_FADE, zIndex: 25, alive: () => !spr.destroyed && spr.visible });
 }
 
 /** npc_esquibeth_playback: appear at the stone, play the song, disappear. */
@@ -1281,6 +1353,7 @@ async function ghostPlayback(ctx) {
   const spr = d.playbackGhost && !d.playbackGhost.destroyed ? d.playbackGhost : (d.playbackGhost = makeGhost(ctx, gl.x, gl.y + 2));
   spr.visible = true;
   spr.alpha = 0.92;
+  const discs = holdMoreOverlay(OWN_OVERLAYS.notes.key);
   try {
     await ghostAnim(ctx, spr, 'appear');
     if (ctx.stage !== stage) return;
@@ -1290,24 +1363,37 @@ async function ghostPlayback(ctx) {
     const melody = PLAYBACK_SOUNDS[stage];
     const warm = melody && ctx.engine.preloadSounds ? await ctx.engine.preloadSounds([melody]) : null;
     if (ctx.stage !== stage || d.phase !== 'song') return;
+    // Her first pose begins before the take does.
+    const pose = (i, n) => ghostAnim(ctx, spr, GHOST_POSE[n]).then(() => {
+      if (!spr.destroyed && d.ghostPlaying && spr.loop === false && d.ghostPose === i) ghostAnim(ctx, spr, 'idle', { loop: true });
+    });
+    d.ghostPose = 0;
+    pose(0, song[0]);
+    await ctx.wait(POSE_LEAD_MS);
+    if (ctx.stage !== stage || d.phase !== 'song') return;
     const recorded = Boolean(warm?.[0]);
     d.playbackSound = recorded ? melody : null;
     if (recorded) d.playbackHandle = ctx.sound(melody, { volume: 0.8 });
     const t0 = Date.now() + (recorded ? PLAYBACK_LEAD_MS : 0);
     for (const [i, n] of song.entries()) {
       const at = t0 + SONG_BEATS[stage][i];
+      if (i > 0) {
+        await ctx.wait(Math.max(0, at - POSE_LEAD_MS - Date.now()));
+        if (ctx.stage !== stage || d.phase !== 'song') return;
+        d.ghostPose = i;
+        pose(i, n);
+      }
       await ctx.wait(Math.max(0, at - Date.now()));
       if (ctx.stage !== stage || d.phase !== 'song') return;
       d.ghostBeat = i;
       if (!recorded) ctx.sound(BELLS[n], { volume: 0.6 });
       flash(ctx, n, 'right', 480);
-      ghostAnim(ctx, spr, `note${n}`).then(() => {
-        if (!spr.destroyed && d.ghostPlaying && spr.loop === false && d.ghostBeat === i) ghostAnim(ctx, spr, 'idle', { loop: true });
-      });
+      noteDisc(ctx, spr, n);
     }
     await ctx.wait(1100);
     await ghostVanish(ctx, spr);
   } finally {
+    discs.release();
     if (ctx.stage !== stage) try { d.playbackHandle?.stop?.(); } catch { /* ended */ }
     d.playbackHandle = null;
     d.ghostPlaying = false;
@@ -1455,26 +1541,57 @@ function setupHollow(ctx, scene) {
   hollowScript(ctx);
 }
 
+/** How far right she reaches in the finale (world px): the first frame's figure, with a little air. */
+export const END_RIGHT_X = 1110;
+
+/**
+ * How far the camera looks right of the player to have all of her walk in view (0 where it is already).
+ * Ours: the original's window was 760 px wide and showed her whole; a phone's shows 408 and had none of it.
+ */
+export function endLook(playerX, viewW) {
+  return Math.max(0, Math.round(END_RIGHT_X - viewW / 2 - playerX));
+}
+
+/** Where her start walk's figure is furthest left (world px). */
+export const START_LEFT_X = 3175;
+
+/** The start walk's lean, to the left: towards her as she runs ahead, with the player still in view. */
+export function startLook(playerX, viewW) {
+  const half = viewW / 2;
+  return Math.min(0, Math.max(Math.round(START_LEFT_X + half - playerX), Math.round(60 - half)));
+}
+
+/** Keeps her in view while an overlay of hers plays; Camera Mode's own look is left alone. */
+function watchHer(ctx, lookOf) {
+  const engine = ctx.engine;
+  if (typeof engine.setCameraLook !== 'function') return { release() {} };
+  let set = null;
+  const free = () => {
+    const now = engine.cameraLook || { x: 0, y: 0 };
+    return (now.x === 0 && now.y === 0) || Boolean(set && now.x === set.x && now.y === set.y);
+  };
+  const tick = () => {
+    const w = engine.camera?.w;
+    if (w > 0 && engine.player && free()) set = engine.setCameraLook(lookOf(engine.player.x, w), 0);
+  };
+  tick();
+  const timer = setInterval(tick, 100);
+  return { release() { clearInterval(timer); if (set && free()) engine.setCameraLook(0, 0); } };
+}
+
 async function hollowScript(ctx) {
   const d = ctx.data;
   await ctx.wait(1200);
   if (ctx.stage !== 'waterfall_04_wider') return;
-  // Esquibeth_End_Overlay: she appears on the slab and dances her last dance.
+  // Esquibeth_End_Overlay: she appears on the rock, walks to its edge, kneels at the light and is gone.
   d.phase = 'dance';
-  const spr = makeGhost(ctx, HOLLOW.ghost.x, HOLLOW.ghost.y);
-  spr.scale.set(1.15);
-  d.danceGhost = spr;
-  await ghostAnim(ctx, spr, 'appear');
-  const t0 = Date.now();
-  let i = 0;
-  while (Date.now() - t0 < DANCE_MS && ctx.stage === 'waterfall_04_wider') {
-    const n = [1, 3, 2, 5, 4][i % 5];
-    spr.x = HOLLOW.ghost.x + Math.sin(i * 1.3) * 50;
-    spr.scale.x = (i % 2 ? -1 : 1) * 1.15;
-    await ghostAnim(ctx, spr, `note${n}`);
-    i += 1;
+  const end = OWN_OVERLAYS.end;
+  const look = watchHer(ctx, endLook);
+  try {
+    await ownOverlay(ctx, end.key, { at: () => ({ x: end.x * HOLLOW.scale, y: end.y * HOLLOW.scale }), wh: end.stageW * HOLLOW.scale, durationMs: DANCE_MS, loop: false, zIndex: 24 });
+  } finally {
+    look.release();
   }
-  await ghostVanish(ctx, spr);
   if (ctx.stage !== 'waterfall_04_wider') return;
   await narrate(ctx, LINES.hollow);
   // Grendaline fades in through the light.
@@ -1876,7 +1993,7 @@ export const room = {
     ctx.setData('esqRevealed', d.revealed ? '1' : '0');
     ctx.setData('esqConch', String(ctx.count('conch')));
     ctx.setData('esqMisses', String(d.misses || 0));
-    const gh = d.danceGhost || d.playbackGhost;
+    const gh = d.playbackGhost;
     ctx.setData('esqGhostSpr', gh && !gh.destroyed && gh.visible ? `${Math.round(gh.x)},${Math.round(gh.y)}` : '');
     ctx.setData('esqGiant', d.giant && !d.giant.destroyed ? `${d.giant.alpha.toFixed(2)}:${isLoaded(d.giant.texture) ? 'ok' : 'loading'}` : '');
     if (d.layout) {
@@ -2039,6 +2156,10 @@ async function intro(ctx) {
   d.introDone = true;
   d.introRunning = true;
   try {
+    // Once the grotto is in view: the words stood over the loading card before.
+    const card = () => typeof document !== 'undefined' && document.getElementById('screen-transition')?.classList.contains('is-visible');
+    for (let i = 0; i < 80 && card(); i += 1) await ctx.wait(100);
+    if (ctx.stage !== 'waterfall_01') return;
     soundBanner(ctx);
     ctx.activity(LINES.soundLog);
     await ctx.wait(ctx.fx() ? 2600 : 300);
@@ -2047,25 +2168,16 @@ async function intro(ctx) {
       await narrate(ctx, line);
     }
     hideSoundBanner();
-    // Esquibeth_AppearWalk_Overlay: she appears beside you and walks on ahead.
-    const p = ctx.player;
-    const L = ctx.data.layout;
-    // Where she stands on the rock: the line under her (cleops' picture has her on the ledge left of the arrival).
-    const feet = (x, y) => (L?.lines ? standY(L, x, y - 60) ?? y : y);
-    const y0 = p?.y || 640;
-    const spr = makeGhost(ctx, (p?.x || 2900) - 110, feet((p?.x || 2900) - 110, y0));
-    spr.scale.x = -1;
-    await ghostAnim(ctx, spr, 'appear');
-    ghostAnim(ctx, spr, 'idle', { loop: true });
-    const x0 = spr.x;
-    const t0 = Date.now();
-    while (Date.now() - t0 < 4200 && !spr.destroyed && ctx.stage === 'waterfall_01') {
-      const t = (Date.now() - t0) / 4200;
-      spr.x = x0 - t * 320;
-      spr.y = feet(spr.x, y0) - Math.sin(t * Math.PI * 6) * 4;
-      await ctx.wait(30);
+    // esquibeth_start_overlay: she appears on the ledge, runs ahead, looks back and jumps on down, twice.
+    const start = OWN_OVERLAYS.start;
+    await ctx.wait(start.waitMs);
+    if (ctx.stage !== 'waterfall_01') return;
+    const look = watchHer(ctx, startLook);
+    try {
+      await ownOverlay(ctx, start.key, { at: () => start, durationMs: start.durationMs, zIndex: 24 });
+    } finally {
+      look.release();
     }
-    await ghostVanish(ctx, spr);
   } finally {
     d.introRunning = false;
     hideSoundBanner();

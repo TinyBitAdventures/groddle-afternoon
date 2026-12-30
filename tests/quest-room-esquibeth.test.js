@@ -189,7 +189,7 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
     assert.equal(at(mod.HOLLOW.spawn.x), mod.HOLLOW.spawn.y);
     assert.ok(Math.abs(at(mod.HOLLOW.pedestal.x) - mod.HOLLOW.pedestal.floor) < 6, 'pedestal stands on the floor');
     assert.ok(at(mod.HOLLOW.exit.x1 + 40) != null, 'exit on the floor');
-    assert.ok(mod.HOLLOW.revealX < mod.HOLLOW.pedestal.x && mod.HOLLOW.revealX > mod.HOLLOW.ghost.x);
+    assert.ok(mod.HOLLOW.revealX < mod.HOLLOW.pedestal.x && mod.HOLLOW.revealX > mod.OWN_OVERLAYS.end.x * mod.HOLLOW.scale);
     const plats = mod.stagePlatforms(kit, 'waterfall_04_wider');
     assert.equal(plats.length, f.length - 1);
   });
@@ -209,6 +209,48 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
       assert.equal(typeof mod.room[fn], 'function', fn);
     }
     assert.equal(mod.CONCH_ITEM.baseCost, 700);
+  });
+
+  it('I1109: plays Tiny Speck\'s own Esquibeth overlays where the pictures have them, and frees the big ones', () => {
+    const rows = JSON.parse(readFileSync(join(root, 'public/assets/sprites/overlays/overlays-more.json'), 'utf8'));
+    const o = mod.OWN_OVERLAYS;
+    const fla = { esquibeth_start_overlay: 'esquibeth_start_overlay', Esquibeth_End_Overlay: 'Esquibeth_End_Overlay', esquibeth_note_collect: 'esquibeth_note_collect', esquibeth_playback_notes: 'npc_esquibeth_playbackABC' };
+    for (const { key } of Object.values(o)) assert.equal(rows[key]?.src, `glitch-overlays/${fla[key]}.fla`, key);
+    // The start: stage 587 x 562 with its corner at 3136, 278 in the pictures; two passes.
+    const start = rows[o.start.key];
+    assert.deepEqual([o.start.x - start.stage[0] / 2, o.start.y - start.stage[1]], [3136, 278]);
+    assert.equal(o.start.durationMs, Math.round(((start.frames * 2 - 1) * 1000 * 2) / 30));
+    // The end: stage 373 x 215 with its corner at 454, 316 of the 1700 x 700 picture, once through.
+    const end = rows[o.end.key];
+    assert.deepEqual([o.end.x - end.stage[0] / 2, o.end.y - end.stage[1], o.end.stageW], [454, 316, end.stage[0]]);
+    assert.ok(Math.abs(mod.DANCE_MS - (end.frames / end.fps) * 1000) < 100);
+    for (const row of [start, end]) {
+      assert.equal(row.track.length, row.frames);
+      assert.ok(row.cell[0] < 220 && row.cell[1] < 200, 'cut close round her');
+      for (const [x, y] of row.track) assert.ok(x > -40 && y > -40 && x < row.stage[0] && y < row.stage[1]);
+    }
+    assert.deepEqual(Object.keys(rows[o.notes.key].states), ['note1', 'note2', 'note3', 'note4', 'note5']);
+    const src = readFileSync(join(root, 'public/js/quest-rooms/esquibeth.js'), 'utf8');
+    assert.match(src, /finally \{\s*ctx\.setData\('esqOverlay', ''\);\s*sheet\.release\(\);/);
+    assert.ok(existsSync(join(root, 'public', src.match(/SOUND_ICONS = '([^']+)'/)[1])), 'the sound icons ship');
+  });
+
+  it('I1109: the camera leans to her finale only where the view does not hold it', () => {
+    assert.equal(mod.endLook(311, 1700), 0, 'a wide view already shows her');
+    const x = 311 + mod.endLook(311, 408);
+    assert.equal(x + 204, mod.END_RIGHT_X, "her far side is at a phone view's right edge");
+    assert.ok(x - 204 < 454 * mod.HOLLOW.scale + 100, 'and her last step is still in it');
+    assert.equal(mod.endLook(1000, 408), 0, 'a player who walked over is left alone');
+    // The start walk goes left of you: a phone leans as far as keeps you on screen, a wide view not at all.
+    assert.equal(mod.startLook(3725, 408), -144);
+    assert.ok(mod.startLook(3725, 1200) === 0);
+    assert.ok(mod.startLook(3200, 408) === 0, 'once you have run after her it is over');
+  });
+
+  it('I1109: her poses for our notes 4 and 5 are the item\'s note5 and note4; the song stays as report 803 has it', () => {
+    assert.deepEqual(mod.GHOST_POSE, { 1: 'note1', 2: 'note2', 3: 'note3', 4: 'note5', 5: 'note4' });
+    assert.deepEqual([...mod.SONGS.waterfall_03], [1, 1, 2, 3, 3, 1, 4, 4, 5, 4, 3]);
+    assert.ok(mod.POSE_LEAD_MS < mod.SONG_BEATS.waterfall_03[1], 'a pose starts after the note before it');
   });
 
   it("plays the playback overlay's own melody take for the ghost", async () => {

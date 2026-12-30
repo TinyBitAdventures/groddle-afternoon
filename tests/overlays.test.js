@@ -121,7 +121,30 @@ describe('tools/overlays/build.mjs', () => {
     // G892 added 0.24 MB: the nine skill-package words other players see in a bubble (16-64 KB each).
     // W265 added ~4.2 MB: rainbow_goodjob, emo_bear_hug, firefly_jar_plus_one, rook_fly_up, sonic_boom, rook_familiar, and 5 machine pop-outs.
     // I1110 added 1.5 MB: rainbow_maxQuoinsToday, like the other rainbows.
-    assert.ok(total < 25_000_000, `${total} bytes in all`);
+    // I1109 added 2.5 MB: Esquibeth's two walks (0.8 and 1.5 MB, freed when each is over), a note's glow, the note at her hand, the sound icons.
+    assert.ok(total < 27_500_000, `${total} bytes in all`);
+  });
+
+  it('I1109: a tracked sheet (Esquibeth\'s walks) moves its cell to where the frame is, and a held sheet is freed', async () => {
+    const { playOverlay, setMoreOverlays, holdMoreOverlay } = await overlays();
+    const row = { kind: 'sheet', fla: 'f'.repeat(40), fps: 10, frames: 2, stage: [100, 100], box: [0, 0, 20, 30], track: [[10, 20], [40, 50]], file: 'x.webp', scale: 1, cell: [20, 30], cols: 2, order: [0, 1] };
+    setMoreOverlays({ walk: row });
+    try {
+      const at = async (holdMs) => {
+        const h = playOverlay(FAKE_PIXI, 'walk', { layer: { addChild() {} }, at: () => ({ x: 500, y: 400 }), wh: 200, holdMs });
+        await flush(4);
+        const { x, y, width, height } = h.sprite;
+        h.stop();
+        await flush(2);
+        return [x, y, width, height];
+      };
+      // wh 200 over a 100 px stage: 2x; the stage's corner is at 400, 200.
+      assert.deepEqual(await at(0), [420, 240, 40, 60]);
+      assert.deepEqual(await at(150), [480, 300, 40, 60]);
+      const held = holdMoreOverlay('nothing');
+      assert.equal(await held.ready, false);
+      held.release();
+    } finally { setMoreOverlays(null); }
   });
 
   it('is not one of the overlay-art keys (two manifests, no overlap)', () => {

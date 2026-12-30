@@ -34,6 +34,7 @@ import {
   VECTOR_LINGER_MS,
   VECTOR_OVER_SHEET,
   defaultOverlayResolution,
+  holdOwnSheet,
   holdVectorArt,
   holdVectorTexture,
   overlayAlpha,
@@ -42,6 +43,7 @@ import {
   overlayLifeMs,
   playSheetOverlay,
   primeVectorFrames,
+  releaseOwnSheet,
   sheetTexture,
   standPlacement,
   stateFrameAt,
@@ -233,7 +235,7 @@ export function timelineMs(meta) {
  * not given) lets a row with SVG frames draw them on a dense screen (vectorDensity; handle.art says which: 'sheet' or
  * 'vector'). Returns { sprite, stop(), setState(name), done, cancelled, art }.
  */
-export function playOverlay(PIXI, key, { layer, at, wh = 0, durationMs = 2000, loop = true, delayMs = 0, holdMs = null, zIndex = 100000, state = null, alive = null, onFrame = null, resolution = null } = {}) {
+export function playOverlay(PIXI, key, { layer, at, wh = 0, durationMs = 2000, loop = true, delayMs = 0, holdMs = null, zIndex = 100000, state = null, alive = null, onFrame = null, resolution = null, fade = OVERLAY_FADE } = {}) {
   const handle = {
     key,
     sprite: null,
@@ -288,7 +290,7 @@ export function playOverlay(PIXI, key, { layer, at, wh = 0, durationMs = 2000, l
     layer.addChild(sprite);
     handle.sprite = sprite;
     const forever = !(Number(durationMs) > 0);
-    const life = forever ? Infinity : overlayLifeMs(durationMs);
+    const life = forever ? Infinity : overlayLifeMs(durationMs, fade);
     const finish = (ok) => {
       if (!sprite.destroyed) sprite.destroy();
       vector?.destroy();
@@ -310,11 +312,13 @@ export function playOverlay(PIXI, key, { layer, at, wh = 0, durationMs = 2000, l
         sprite.texture = vector ? vector.frame(cellOf(frame)) : sheetTexture(PIXI, key, meta, cellOf(frame));
         const p = at();
         const place = standPlacement(meta, p.x, p.y, wh);
-        sprite.x = place.left;
-        sprite.y = place.top;
+        // I1109: a row whose cells are cut close round a figure that walks (`track`): where this frame's cell sits.
+        const [trackX, trackY] = meta.track?.[frame] || [0, 0];
+        sprite.x = place.left + trackX * place.scale;
+        sprite.y = place.top + trackY * place.scale;
         sprite.width = place.width;
         sprite.height = place.height;
-        sprite.alpha = holdMs != null || forever ? Math.min(1, ms / OVERLAY_FADE.inMs) : overlayAlpha(ms, durationMs);
+        sprite.alpha = holdMs != null || forever ? Math.min(1, ms / OVERLAY_FADE.inMs) : overlayAlpha(ms, durationMs, fade);
         sprite.visible = true;
         onFrame?.(frame);
       }
@@ -324,6 +328,29 @@ export function playOverlay(PIXI, key, { layer, at, wh = 0, durationMs = 2000, l
   })).catch(() => false);
   handle.done.then(() => release());
   return handle;
+}
+
+/**
+ * I1109: fetch an overlay's sheet ahead of play and keep it only while it is wanted. Resolves `ready`
+ * true once the picture is in (false when it cannot load); release() gives it back when the overlay
+ * is over, so a big sheet that plays once does not stay in the graphics card (overlay-art.js holdOwnSheet).
+ */
+export function holdMoreOverlay(key) {
+  let meta = null;
+  let over = false;
+  const ready = loadMoreOverlays().then((manifest) => {
+    if (over || !manifest?.[key]) return false;
+    meta = manifest[key];
+    return holdOwnSheet(key, meta);
+  }).catch(() => false);
+  return {
+    ready,
+    release() {
+      if (over) return;
+      over = true;
+      if (meta) releaseOwnSheet(key);
+    },
+  };
 }
 
 /**

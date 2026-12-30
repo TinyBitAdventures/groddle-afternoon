@@ -30,6 +30,10 @@
  * and `pageRows`; js/overlay-art.js cellRect says which page a cell is on): many Android GPUs take
  * textures up to 4096 px on a side and draw a bigger one black (#326).
  *
+ * I1109: a config with `track: true` (Esquibeth's walks) keeps one small cell cut close round the figure and
+ * where it sits in each frame (the row's `track`, stage px; js/overlays.js playOverlay moves the cell there), and
+ * `clips` names stretches of the timeline as states that play once.
+ *
  * Usage: node tools/overlays/build.mjs [key...]   (all by default; needs Chrome)
  *        node tools/overlays/build.mjs --vector [key...]   (only the SVG frames, from the built box; no Chrome)
  *        node tools/overlays/build.mjs --check    (the manifest matches the FLAs and the files)
@@ -185,6 +189,15 @@ export const OVERLAYS = Object.freeze({
   crown_game_winner_someone_else: { fla: fla('crown_game_winner_someone_else'), scale: 1.5, step: 1, webp: 0.85, vector: true },
   button_play_again: small('button_play_again', { webp: 0.9 }),
   button_leave_game: small('button_leave_game', { webp: 0.9 }),
+  // I1109: The Last Pilgrimage of Esquibeth's own overlays (js/quest-rooms/esquibeth.js OWN_OVERLAYS). The two walks
+  // are cut close round her on every second frame (`track`): 87 cells of about 200 px for a 587 x 562 stage. The note
+  // discs are the playback overlay's own, 8 frames each: note1 E, note2 G, note3 D, then our note 4 (C) and 5 (low A).
+  // The sound overlay's words are the page's (the reader draws no text): only its icons are drawn.
+  esquibeth_start_overlay: { fla: fla('esquibeth_start_overlay'), scale: 1, step: 2, webp: 0.75, track: true },
+  Esquibeth_End_Overlay: { fla: fla('Esquibeth_End_Overlay'), scale: 0.85, step: 2, webp: 0.65, track: true },
+  esquibeth_note_collect: small('esquibeth_note_collect'),
+  esquibeth_playback_notes: small('npc_esquibeth_playbackABC', { prepare: noteDiscsOnly, clips: { note1: [85, 8], note2: [136, 8], note3: [154, 8], note4: [224, 8], note5: [277, 8] } }),
+  turn_up_sound_overlay_2: { fla: fla('turn_up_sound_overlay_2'), scale: 3, step: 1, webp: 0.9 },
   // G678: the 27 letter indicators (A-Z and the heart, one frame each): Thornfad Layers' give_letters
   // (LCR12NU45AM12BB.xml events) and items/alphabet_sauce.js 68-118 put one over your head with
   // announce_add_indicator(..., { width: 42, height: 60 }); the client fits the art's larger side to
@@ -192,6 +205,27 @@ export const OVERLAYS = Object.freeze({
   // per stage px is 3 texels for each of those 60 screen px.
   ...Object.fromEntries(LETTER_KEYS.map((k) => [k, small(k, { scale: 2.25, webp: 0.9 })])),
 });
+
+/** I1109: npc_esquibeth_playbackABC with only its three "note glows" layers: the disc at her hand on each note. */
+function noteDiscsOnly(file, doc) {
+  const own = doc.symbols.get('esquibeth');
+  if (!own?.layers.some((L) => L.name === 'note glows')) return false;
+  for (const L of own.layers) if (L.name !== 'note glows') L.frames = L.frames.map((f) => ({ ...f, els: [] }));
+  for (const L of doc.main.layers) if (L.name !== 'esquibeth') L.frames = L.frames.map((f) => ({ ...f, els: [] }));
+  return true;
+}
+
+/** The frames a config is drawn at: overlay-art's plan, or `clips` ({ name: [first main frame, frames] }) as states that play once. */
+function planOf(cfg, doc) {
+  if (!cfg.clips) return framePlan({ kind: 'sheet', ...cfg }, doc);
+  const picks = [];
+  const states = {};
+  for (const [name, [first, frames]] of Object.entries(cfg.clips)) {
+    states[name] = { from: picks.length, frames, loop: false };
+    for (let i = 0; i < frames; i += 1) picks.push({ n: first + i, start: null });
+  }
+  return { picks, states };
+}
 
 /**
  * A main-timeline motion object's Alpha_Amount curve (CS4 motion tweens,
@@ -370,22 +404,36 @@ async function buildOne(page, key, cfg) {
   if (cfg.motionAlpha && !curve) throw new Error(`${key}: no motion object alpha`);
   if (curve) liftMotionAlpha(doc);
   const svgAt = (n, opts) => (curve ? withOpacity(frameSvg(doc, n, opts), curveAt(curve, n)) : frameSvg(doc, n, opts));
-  const plan = framePlan({ kind: 'sheet', ...cfg }, doc);
+  const plan = planOf(cfg, doc);
   const pad = 300;
   const W = doc.doc.width;
   const H = doc.doc.height;
   const wide = [-pad, -pad, W + pad * 2, H + pad * 2];
   let u = null;
+  const each = [];
   for (const { n, start } of plan.picks) {
     // The box: every frame at full opacity (a faded frame still covers its area).
     const b = await page.evaluate((src) => window.bbox(src), frameSvg(doc, n, { box: wide, start }));
+    each.push(b);
     if (!b) continue;
     u = u ? [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])] : b;
   }
   if (!u) throw new Error(`${key}: nothing drawn`);
-  const box = [u[0] - pad - 1, u[1] - pad - 1, u[2] - u[0] + 2, u[3] - u[1] + 2].map(round2);
+  let box = [u[0] - pad - 1, u[1] - pad - 1, u[2] - u[0] + 2, u[3] - u[1] + 2].map(round2);
+  let track = null;
+  if (cfg.track) {
+    // I1109: one cell size, the widest and tallest frame's (rounded up to whole sheet px), cut round each frame where it is.
+    const side = (a, b) => {
+      let v = Math.max(...each.map((e) => (e ? e[b] - e[a] : 0))) + 2;
+      while (Math.abs(v * cfg.scale - Math.round(v * cfg.scale)) > 1e-6) v += 1;
+      return v;
+    };
+    box = [0, 0, side(0, 2), side(1, 3)];
+    let last = [0, 0];
+    track = each.map((e) => { last = e ? [e[0] - pad - 1, e[1] - pad - 1] : last; return last; });
+  }
   const order = [];
-  for (const { n, start } of plan.picks) order.push(await page.evaluate((src) => window.addFrame(src), svgAt(n, { box, scale: cfg.scale, start })));
+  for (const [i, { n, start }] of plan.picks.entries()) order.push(await page.evaluate((src) => window.addFrame(src), svgAt(n, { box: track ? [track[i][0], track[i][1], box[2], box[3]] : box, scale: cfg.scale, start })));
   const unique = Math.max(...order) + 1;
   const cellW = Math.ceil(box[2] * cfg.scale);
   const cellH = Math.ceil(box[3] * cfg.scale);
@@ -413,6 +461,7 @@ async function buildOne(page, key, cfg) {
     stage: [W, H],
     box,
     ...(plan.states ? { states: plan.states } : {}),
+    ...(track ? { track } : {}),
     ...(curve ? { motionAlpha: curve.map(([f, v]) => [round2(f), round2(v)]) } : {}),
     file: out,
     scale: cfg.scale,
@@ -494,7 +543,8 @@ export function checkOverlays() {
     if (missing) continue;
     if (m.scale !== cfg.scale || m.src !== cfg.fla) bad.push(`${key}: config changed`);
     if (m.order.length !== m.frames) bad.push(`${key}: order`);
-    if (Boolean(m.states) !== Boolean(cfg.states)) bad.push(`${key}: states`);
+    if (Boolean(m.states) !== Boolean(cfg.states || cfg.clips)) bad.push(`${key}: states`);
+    if (Boolean(m.track) !== Boolean(cfg.track) || (m.track && m.track.length !== m.frames)) bad.push(`${key}: track`);
     if (Boolean(m.vector) !== Boolean(cfg.vector)) bad.push(`${key}: vector frames ${cfg.vector ? 'not built' : 'not in the config'}`);
     let vbuf = null;
     if (m.vector) {
@@ -512,7 +562,7 @@ export function checkOverlays() {
     if (sha(readFileSync(src), 'sha1') !== m.fla) { bad.push(`${key}: FLA changed`); continue; }
     const pdoc = scrub(loadFla(src), cfg.scrub);
     cfg.prepare?.(src, pdoc);
-    const plan = framePlan({ kind: 'sheet', ...cfg }, pdoc);
+    const plan = planOf(cfg, pdoc);
     if (plan.picks.length !== m.frames) bad.push(`${key}: frame count ${plan.picks.length}, built ${m.frames}`);
     // The SVG frames are drawn without Chrome, so they can be redrawn and compared.
     if (vbuf && vectorFrames(cfg, m.box).text !== vbuf.toString('utf8')) bad.push(`${key}: ${m.vector.file} is not what the FLA draws`);
