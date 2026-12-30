@@ -13,6 +13,7 @@ import { join } from 'node:path';
 
 import {
   FOLLOW_COUNTERS,
+  FOLLOW_EVADE_VERB,
   FOLLOW_STOP_VERB,
   FOLLOW_TEXT,
   FOLLOW_TRAIL_DISTANCE,
@@ -29,13 +30,13 @@ import {
   teleportCounters,
   teleportKindOf,
 } from '../public/js/follow-mp.js?v=b31a0856';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=92482ae7';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=cb1f302a';
 import { COMPANION_FOLLOW_TRAIL_DISTANCE } from '../public/js/local-companions.js?v=188f756c';
-import { loadContentCatalogsFromDir, getQuestCatalog, getAchievementCatalog } from '../public/js/content-catalogs.js?v=a23797f8';
-import { createQuestState } from '../public/js/quests.js?v=47870d6b';
-import { pendingQuestOffers } from '../public/js/quest-offers.js?v=feac7fb7';
+import { loadContentCatalogsFromDir, getQuestCatalog, getAchievementCatalog } from '../public/js/content-catalogs.js?v=102d746f';
+import { createQuestState } from '../public/js/quests.js?v=7defd68e';
+import { pendingQuestOffers } from '../public/js/quest-offers.js?v=f0bcdaa5';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=8b71bb8c';
-import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=a4141386';
+import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=9fffd3cd';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 
@@ -149,7 +150,7 @@ describe('G334 follow: the words and the menu', () => {
     const lines = [];
     for (const v of Object.values(FOLLOW_TEXT)) lines.push(typeof v === 'function' ? v('Ada', 'Bo') : v);
     for (const why of ['self', 'street', 'already', 'busy', 'blocked', 'declined', 'far', 'gone']) lines.push(refusedText(why, 'Ada'));
-    for (const why of ['stopped', 'offline', 'private', 'left', 'reset']) lines.push(endedText(why, 'Ada'));
+    for (const why of ['stopped', 'evaded', 'offline', 'private', 'left', 'reset']) lines.push(endedText(why, 'Ada'));
     for (const l of lines) assert.ok(!/[—–]/.test(l), l);
   });
 
@@ -232,6 +233,26 @@ describe('G334 follow: the world side, from the server', () => {
     assert.equal(engine.log.data.followMpState, 'leading:1');
     client.msg({ t: 'follow_list', followers: [], removed: 9, why: 'stopped' });
     assert.equal(engine.log.activity.at(-1), 'Cy stopped following you.');
+  });
+
+  it('I1288: a follower has Evade in their menu, and the server is asked to end that follow', () => {
+    const bo = { classId: 'pc_remote', playerId: 9, label: 'Cy' };
+    const ids = () => followMpFeature.verbOverride(bo, engine).map((v) => v.id);
+    assert.deepEqual(ids(), ['mp_trade', FOLLOW_VERB], 'not while they do not follow you');
+    const sent = client.sent.length;
+    followMpFeature.runVerbOverride(bo, FOLLOW_EVADE_VERB, engine);
+    assert.equal(client.sent.length, sent, 'nothing to end');
+    client.msg({ t: 'follow_list', followers: [{ id: 9, name: 'Cy' }], added: 9 });
+    const row = followMpFeature.verbOverride(bo, engine).find((v) => v.id === FOLLOW_EVADE_VERB);
+    assert.deepEqual([row.label, row.tooltip, row.enabled], ['Evade Cy', 'Stop this player from following you', true]);
+    assert.deepEqual(ids(), ['mp_trade', FOLLOW_EVADE_VERB, FOLLOW_VERB]);
+    assert.ok(!followMpFeature.verbOverride({ ...bo, playerId: 2, label: 'Bo' }, engine).some((v) => v.id === FOLLOW_EVADE_VERB), 'only on the follower');
+    assert.equal(followMpFeature.runVerbOverride(bo, FOLLOW_EVADE_VERB, engine), true);
+    assert.deepEqual(client.sent.at(-1), ['follow_evade', { id: 9 }]);
+    client.msg({ t: 'follow_list', followers: [], removed: 9, why: 'evaded' });
+    assert.equal(engine.log.activity.at(-1), 'Cy is no longer following you.');
+    assert.equal(engine.log.data.followMpState, 'idle');
+    assert.equal(endedText('evaded', 'Ada'), 'Ada gave you the slip! You are no longer following them.');
   });
 
   it('waits, starts, walks after the leader and goes where the leader went', async () => {

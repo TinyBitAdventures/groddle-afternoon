@@ -34,8 +34,8 @@ import { IM_VERB_ID } from '../player-im.js?v=4ca5799d';
 import { BUDDY_VERBS } from '../buddies.js?v=3f9c3eec';
 import { BUDDY_PIN_VERBS } from '../buddy-pins.js?v=c29bd31b';
 import { BUDDY_DESTINATION_VERB } from '../buddy-list.js?v=b418f3f2';
-import { VISIT_VERB } from '../neighbours-mp.js?v=7c10c3fa';
-import { FOLLOW_STOP_VERB } from '../follow-mp.js?v=b31a0856';
+import { VISIT_VERB } from '../neighbours-mp.js?v=e89f4607';
+import { FOLLOW_EVADE_VERB, FOLLOW_STOP_VERB } from '../follow-mp.js?v=b31a0856';
 import { SUMMON_VERB } from '../summon-mp.js?v=7f607935';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 
@@ -61,7 +61,7 @@ export const FROM_LIST_VERBS = Object.freeze([
 
 /**
  * The rows a blocked player's menu keeps (the server-built ones, main.js 3590-3739): Add to /
- * Remove from Friends, Un-Block, Stop following, and Kick out of your Party Space
+ * Remove from Friends, Un-Block, Stop following, Evade, and Kick out of your Party Space
  * (party-spaces-mp.js kickVerb).
  */
 export const BLOCKED_PLAYER_VERBS = Object.freeze([
@@ -70,6 +70,7 @@ export const BLOCKED_PLAYER_VERBS = Object.freeze([
   BUDDY_VERBS.unignore,
   BUDDY_VERBS.report,
   FOLLOW_STOP_VERB,
+  FOLLOW_EVADE_VERB,
   'party_space_kick',
 ]);
 

@@ -12,12 +12,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { BLOCKED_PLAYER_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=816f5cf6';
+import { BLOCKED_PLAYER_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=2ca9d19d';
 import { BUDDY_VERBS } from '../public/js/buddies.js?v=3f9c3eec';
-import { FOLLOW_STOP_VERB } from '../public/js/follow-mp.js?v=b31a0856';
+import { FOLLOW_EVADE_VERB, FOLLOW_STOP_VERB } from '../public/js/follow-mp.js?v=b31a0856';
 import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=de7bfb6f';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=4ca5799d';
-import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=7c10c3fa';
+import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=e89f4607';
 import { PARTY_TEXT, inviteCandidates } from '../public/js/party.js?v=f187adbc';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a9695684';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
@@ -34,6 +34,7 @@ const WORLD = [
   { id: IM_VERB_ID, label: 'IM', enabled: true },
   { id: 'mp_follow', label: 'Follow', enabled: true },
   { id: FOLLOW_STOP_VERB, label: 'Stop following', enabled: true },
+  { id: FOLLOW_EVADE_VERB, label: 'Evade Cy', enabled: true },
   { id: 'auctions_view', label: 'View Auctions', enabled: true },
   { id: 'gift_give', label: 'Give', enabled: true },
   { id: 'hug', label: 'Hug', enabled: true },
@@ -45,9 +46,9 @@ const WORLD = [
 ];
 
 describe('the menu of a player you block (js/ui/player-menu.js, game.js menuVerbsFor)', () => {
-  it('keeps only the rows Glitch kept: Friends, Un-Block, Stop following, the Party Space kick, and Report (G872)', () => {
-    assert.deepEqual([...BLOCKED_PLAYER_VERBS], [BUDDY_VERBS.add, BUDDY_VERBS.remove, BUDDY_VERBS.unignore, BUDDY_VERBS.report, FOLLOW_STOP_VERB, 'party_space_kick']);
-    assert.deepEqual(blockedPlayerVerbs(WORLD).map((v) => v.label), ['Stop following', 'Add to Friends', 'Un-Block Cy', 'Kick out Cy']);
+  it('keeps only the rows Glitch kept: Friends, Un-Block, Stop following, Evade, the Party Space kick, and Report (G872)', () => {
+    assert.deepEqual([...BLOCKED_PLAYER_VERBS], [BUDDY_VERBS.add, BUDDY_VERBS.remove, BUDDY_VERBS.unignore, BUDDY_VERBS.report, FOLLOW_STOP_VERB, FOLLOW_EVADE_VERB, 'party_space_kick']);
+    assert.deepEqual(blockedPlayerVerbs(WORLD).map((v) => v.label), ['Stop following', 'Evade Cy', 'Add to Friends', 'Un-Block Cy', 'Kick out Cy']);
     assert.deepEqual(blockedPlayerVerbs([null, undefined]), []);
     assert.deepEqual(blockedPlayerVerbs(null), []);
   });

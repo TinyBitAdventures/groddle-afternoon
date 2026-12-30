@@ -29,8 +29,12 @@ import { GRAVITY, JUMP_SPEED } from './avatar-step.js?v=a8bbd053';
 export { STALKER_ACHIEVEMENT_ID };
 export const FOLLOW_VERB = 'mp_follow';
 export const FOLLOW_STOP_VERB = 'mp_follow_stop';
+/** I1288: the leader shakes a follower off (main.js:3649-3658 break_follow). */
+export const FOLLOW_EVADE_VERB = 'mp_follow_evade';
 /** InteractionMenuController.as 597, 604: sort_on 900. */
 export const FOLLOW_VERB_SORT = 900;
+/** Just above Follow (the source gave break_follow no sort of its own). */
+export const FOLLOW_EVADE_SORT = 899;
 /** The source's prompt timeout (main.js:1522, 1529). */
 export const FOLLOW_ASK_SECONDS = 30;
 /** player.js:1487: the leader must still be this close on OK. */
@@ -62,6 +66,10 @@ export const FOLLOW_TEXT = Object.freeze({
   verbTip: 'Start following this person.',
   stopVerb: 'Stop following',
   stopTip: 'Stop following this person.',
+  evade: (name) => `Evade ${name}`, // main.js:3651
+  evadeTip: 'Stop this player from following you', // main.js:3654
+  evaded: (name) => `${name} gave you the slip! You are no longer following them.`, // main.js:3867
+  evadedBy: (name) => `${name} is no longer following you.`, // to the leader, who read nothing in the source
   sameStreet: 'You must be in the same location!',
   already: (name) => `You are already following ${name}`,
   asked: (name) => `${name} would like to follow you.`,
@@ -117,6 +125,7 @@ export function endedText(why, name) {
   switch (String(why || '')) {
     case 'offline': return FOLLOW_TEXT.offline(n);
     case 'private': return FOLLOW_TEXT.private(n);
+    case 'evaded': return FOLLOW_TEXT.evaded(n === 'that player' ? 'That player' : n);
     default: return FOLLOW_TEXT.stopped(n);
   }
 }
@@ -126,12 +135,16 @@ export function endedText(why, name) {
  * 592-614): Stop following when you follow them, otherwise Follow, disabled
  * with the source's reason while you follow someone else. The remote is on
  * your street by construction (realtime draws only your street's players).
+ * One who follows you has Evade above it (main.js:3649-3658, I1288).
  */
-export function followVerbs({ targetId, followingId = 0, followingName = '', asking = 0 } = {}) {
+export function followVerbs({ targetId, targetName = '', followsYou = false, followingId = 0, followingName = '', asking = 0 } = {}) {
   const target = Number(targetId) || 0;
   if (!target) return [];
+  const evade = followsYou
+    ? [{ id: FOLLOW_EVADE_VERB, label: FOLLOW_TEXT.evade(targetName || 'them'), tooltip: FOLLOW_TEXT.evadeTip, enabled: true, reason: '', durationMs: 0, sort: FOLLOW_EVADE_SORT }]
+    : [];
   if (followingId && Number(followingId) === target) {
-    return [{ id: FOLLOW_STOP_VERB, label: FOLLOW_TEXT.stopVerb, tooltip: FOLLOW_TEXT.stopTip, enabled: true, reason: '', durationMs: 0, sort: FOLLOW_VERB_SORT }];
+    return [...evade, { id: FOLLOW_STOP_VERB, label: FOLLOW_TEXT.stopVerb, tooltip: FOLLOW_TEXT.stopTip, enabled: true, reason: '', durationMs: 0, sort: FOLLOW_VERB_SORT }];
   }
   const verb = { id: FOLLOW_VERB, label: FOLLOW_TEXT.verb, tooltip: FOLLOW_TEXT.verbTip, enabled: true, reason: '', durationMs: 0, sort: FOLLOW_VERB_SORT };
   if (followingId) {
@@ -141,7 +154,7 @@ export function followVerbs({ targetId, followingId = 0, followingName = '', ask
     verb.enabled = false;
     verb.reason = FOLLOW_TEXT.waiting(followingName || 'them');
   }
-  return [verb];
+  return [...evade, verb];
 }
 
 /** Keys that are input (AvatarController.as onLeft/Right/Up/Down/SpaceKey): any of them ends a follow. */

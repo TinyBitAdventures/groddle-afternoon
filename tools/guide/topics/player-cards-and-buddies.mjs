@@ -130,7 +130,7 @@ export default {
       h: 'Follow someone',
       p: [
         'Choose **Follow** and your character walks after another player, from street to street, without you steering. It is the easy way to be shown around. They are asked first.',
-        'Any walking key stops it, and so does **Stop following** in their menu.',
+        'Any walking key stops it, and so does **Stop following** in their menu. If you are the one being followed, **Evade** and their name in their menu ends it.',
       ],
       demo: {
         online: true,

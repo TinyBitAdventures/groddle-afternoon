@@ -18,6 +18,8 @@
  *   (the arrow keys, WASD, Space) stops it (AvatarController.as
  *   _endFollowing). The dock shows "Following <name>" with Stop; a leader
  *   sees "Followed by <names>" and a line for each who starts or stops.
+ * - I1288: a player who follows you has Evade <name> in their menu
+ *   (main.js:3649-3658 break_follow); the server ends that one follow.
  * - Ticket 71, keeping pace as Glitch's server-driven follow did: game.js
  *   handleInput asks followSteer for the walk in place of coasting, so the
  *   follower walks at full speed (up to 1.3x when behind, js/follow-mp.js
@@ -47,6 +49,7 @@
 import {
   FOLLOW_ASK_SECONDS,
   FOLLOW_COUNTERS,
+  FOLLOW_EVADE_VERB,
   FOLLOW_STALKER_STREETS,
   FOLLOW_STOP_VERB,
   FOLLOW_TEXT,
@@ -77,7 +80,7 @@ import {
 } from '../follow-mp.js?v=b31a0856';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
-import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=7c10c3fa';
+import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=e89f4607';
 
 export const FOLLOW_MP_FEATURE_ID = 'follow-mp';
 
@@ -192,6 +195,14 @@ function createSession(engine, client) {
     return true;
   }
 
+  /** I1288: the leader ends one follow; the server checks that they really follow you. */
+  function evade(target) {
+    const id = Number(target?.playerId) || 0;
+    if (!followers.some((f) => f.id === id)) return false;
+    client.send('follow_evade', { id });
+    return true;
+  }
+
   function ask(target) {
     const id = Number(target?.playerId) || 0;
     if (!id) return false;
@@ -264,7 +275,7 @@ function createSession(engine, client) {
     const added = Number(msg?.added) || 0;
     const removed = Number(msg?.removed) || 0;
     if (added) line(FOLLOW_TEXT.followedBy(followers.find((f) => f.id === added)?.name || UNNAMED_PLAYER), 2600);
-    else if (removed && before.has(removed)) line(FOLLOW_TEXT.unfollowedBy(before.get(removed)));
+    else if (removed && before.has(removed)) line(msg?.why === 'evaded' ? FOLLOW_TEXT.evadedBy(before.get(removed)) : FOLLOW_TEXT.unfollowedBy(before.get(removed)), msg?.why === 'evaded' ? 2600 : 0);
     else publish();
   });
   // The leader's movement as it comes (realtime-client 'moved'): where they took off.
@@ -421,9 +432,11 @@ function createSession(engine, client) {
     get streets() { return streets; },
     get last() { return last; },
     ask,
+    evade,
     stop: stopFollowing,
     verbs(target) {
-      return followVerbs({ targetId: target.playerId, followingId: following?.id || 0, followingName: following?.name || asking?.name || '', asking: asking?.id || 0 });
+      const follower = followers.find((f) => f.id === Number(target.playerId));
+      return followVerbs({ targetId: target.playerId, targetName: target.label || follower?.name || '', followsYou: Boolean(follower), followingId: following?.id || 0, followingName: following?.name || asking?.name || '', asking: asking?.id || 0 });
     },
     /** game.js teleportation: the leader's own teleport landed (teleportation_self:<kind>). */
     teleported(kind) {
@@ -560,13 +573,14 @@ export const followMpFeature = {
     } finally {
       guard = false;
     }
-    return [...base.filter((v) => v.id !== FOLLOW_VERB && v.id !== FOLLOW_STOP_VERB), ...session.verbs(target)];
+    return [...base.filter((v) => v.id !== FOLLOW_VERB && v.id !== FOLLOW_STOP_VERB && v.id !== FOLLOW_EVADE_VERB), ...session.verbs(target)];
   },
 
   runVerbOverride(target, verbId) {
     if (!session || !target?.playerId) return null;
     if (verbId === FOLLOW_VERB) return session.ask(target);
     if (verbId === FOLLOW_STOP_VERB) return session.stop() || true;
+    if (verbId === FOLLOW_EVADE_VERB) return session.evade(target) || true;
     return null;
   },
 
