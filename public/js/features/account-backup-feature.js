@@ -41,7 +41,7 @@ import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, sa
 import { formatGameDayLabel } from '../game-day.js?v=fbd5cf0d';
 import { multiplayerEntryUrl } from '../game-mode.js?v=3c344dd8';
 import { markContinued, quietSession } from '../online-boot.js?v=5c59d58d';
-import { showGrownTree } from '../boot-scene.js?v=ab8a0d88';
+import { showGrownTree, shrinkBootTree } from '../boot-scene.js?v=ab8a0d88';
 import { installCharacterSwitcher } from '../character-switcher.js?v=959aa780';
 import { mountChangeName } from '../change-name.js?v=76d5d800';
 
@@ -375,9 +375,10 @@ export function settleWithin(promise, ms) {
  * #797: the start-game loading card (#boot-loader, play/index.html) comes back up while the game
  * saves and leaves, since the Menu closes on the tap and the busy button inside it is never seen.
  * Its What's new lines and step bar stay out; the card is fixed over the whole page in both
- * interfaces and on a phone. Returns a setter for the second line.
+ * interfaces and on a phone. Returns a setter for the second line. `shrink` (I831, Sign out): the tree goes back down to
+ * a seedling meanwhile, and nothing waits for it.
  */
-export function showLeavingCard(doc, { title, copy }) {
+export function showLeavingCard(doc, { title, copy, shrink = false }) {
   const loader = doc?.getElementById?.('boot-loader');
   const titleEl = doc?.getElementById?.('boot-loader-title');
   const copyEl = doc?.getElementById?.('boot-loader-copy');
@@ -388,7 +389,7 @@ export function showLeavingCard(doc, { title, copy }) {
   if (bar) bar.hidden = true;
   loader.classList.remove('is-error', 'is-leaving');
   loader.dataset.leaving = '1';
-  showGrownTree(doc);
+  (shrink ? shrinkBootTree : showGrownTree)(doc);
   if (titleEl) titleEl.textContent = title;
   if (copyEl) copyEl.textContent = copy;
   loader.hidden = false;
@@ -409,7 +410,7 @@ async function signOutMultiplayer(engine, account, button) {
     button.textContent = 'Signing out…';
   }
   // The boot-loader card goes up first: the Menu has already closed over the button.
-  const setCopy = showLeavingCard(document, { title: SIGNOUT_COPY.title, copy: SIGNOUT_COPY.saving });
+  const setCopy = showLeavingCard(document, { title: SIGNOUT_COPY.title, copy: SIGNOUT_COPY.saving, shrink: true });
   engine.setData?.('accountLeaving', 'signout');
   try {
     await saveBeforeLeaving(engine);

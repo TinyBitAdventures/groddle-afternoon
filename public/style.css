@@ -1303,10 +1303,11 @@ body.is-booting:not(.online-gated) #wrap ~ * { visibility: hidden; }
 .boot-tree { position: absolute; left: var(--boot-tree-x); bottom: calc(var(--boot-ground) - 10px); height: var(--boot-tree-h); transform-origin: 50% 97%; animation: boot-sway 5s ease-in-out infinite alternate, boot-pop-a 0.35s cubic-bezier(0.3, 1.6, 0.6, 1); }
 .boot-tree.is-odd { animation-name: boot-sway, boot-pop-b; }
 .boot-tree img { position: absolute; left: 0; bottom: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); }
+.boot-tree.is-shrinking { --boot-pop: 1.05; } /* I831: at sign-out each smaller size settles down, not up */
 .boot-tree.is-shaken { animation: boot-shake 0.7s ease-out; }
 :root[data-boot-look="dark"] .boot-tree img { filter: brightness(0.66) saturate(0.85); }
-@keyframes boot-pop-a { from { scale: 0.94; } }
-@keyframes boot-pop-b { from { scale: 0.94; } }
+@keyframes boot-pop-a { from { scale: var(--boot-pop, 0.94); } }
+@keyframes boot-pop-b { from { scale: var(--boot-pop, 0.94); } }
 @keyframes boot-sway { from { transform: rotate(-0.4deg); } to { transform: rotate(0.4deg); } }
 @keyframes boot-shake { 15% { transform: rotate(2.6deg); } 35% { transform: rotate(-2.2deg); } 55% { transform: rotate(1.5deg); } 75% { transform: rotate(-0.8deg); } }
 /* Butterflies by day, fireflies by night (js/boot-scene.js adds them). Transforms and opacity only, so they

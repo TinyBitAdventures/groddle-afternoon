@@ -9,6 +9,7 @@
  * code, so most of the growing is spread over it, file by file, and the next size is fetched before it is
  * wanted. The art never holds up the game: one picture at a time, sizes skipped when they come in slower
  * than the start goes, and nothing waits for them. With no loader on the page every call does nothing.
+ * Signing out, it shrinks back the same way while the game saves (I831, shrinkBootTree).
  */
 
 /** The six, one a day in this order. */
@@ -33,6 +34,8 @@ export const FINISH_MS = 600;
 export const SIZE_MS = 290;
 /** A picture slower than this: the tree jumps to the size the start has reached. */
 export const SLOW_MS = 600;
+/** I831: full grown back to a seedling takes this long at sign-out. The save never waits for it. */
+export const SHRINK_MS = 2000;
 /** PURE: the day's tree, by the player's own calendar day. */
 export function treeOfDay(date = new Date()) {
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
@@ -50,6 +53,12 @@ export function nextSize(shown, target, lastMs = 0) {
   if (shown >= target) return 0;
   return lastMs > SLOW_MS ? target : shown + 1;
 }
+
+/** PURE (I831): the size due `ms` into the shrinking, from the size it began at: evenly down to the seedling. */
+export const shrinkSize = (from, ms) => Math.max(1, from - Math.floor((Math.max(0, ms) / SHRINK_MS) * (from - 1) + 1e-9));
+
+/** PURE (I831): when a size is due, in ms from the start of the shrinking. */
+export const shrinkAt = (from, size) => (from > 1 ? (SHRINK_MS * (from - size)) / (from - 1) : 0);
 
 /** PURE: how long the game still waits for the tree once it is ready, `grew` ms after the seedling. */
 export const finishMs = (grew) => Math.max(FINISH_MS, TREE_MS - grew);
@@ -83,7 +92,7 @@ function show(img, size) {
 }
 
 function pump(doc) {
-  if (!scene || scene.busy || !wanted(doc)) return;
+  if (!scene || scene.busy || scene.shrinking || !wanted(doc)) return;
   if (scene.ready && scene.ready.size <= scene.target && !scene.grown) {
     const { img, size } = scene.ready;
     const left = scene.until ? scene.until - GROWN_MS - scene.shownAt : Infinity;
@@ -137,6 +146,35 @@ export function showGrownTree(doc = globalThis.document) {
   scene.grown = true; // straight to the last size
   scene.target = BOOT_SIZES;
   pump(doc);
+}
+
+/**
+ * I831: signing out, the tree goes back down to a seedling, a size at a time over SHRINK_MS, for as long as the save
+ * leaves the page up. Nothing waits for it and it never throws: whoever saves goes on to the next page when the save is
+ * done, wherever the tree has got to. A slow picture skips to the size due by then, one that will not load is passed
+ * over. The full-grown tree stands still for a player who asked for less motion.
+ */
+export function shrinkBootTree(doc = globalThis.document) {
+  if (!scene || scene.shrinking) return;
+  if (still() || scene.shown < 2) { showGrownTree(doc); return; }
+  scene.shrinking = true;
+  clearTimeout(scene.timer);
+  scene.tree.classList.add('is-shrinking');
+  const from = scene.shown;
+  const t0 = Date.now();
+  const down = (above) => {
+    const size = Math.min(above - 1, shrinkSize(from, Date.now() - t0));
+    if (size < 1) return;
+    const img = doc.createElement('img');
+    img.alt = '';
+    img.decoding = 'sync';
+    img.fetchPriority = 'low'; // the save goes first
+    img.src = treePicture(scene.kind, size);
+    img.decode().then(() => {
+      setTimeout(() => { show(img, size); down(size); }, Math.max(0, t0 + shrinkAt(from, size) - Date.now()));
+    }, () => down(size));
+  };
+  down(from);
 }
 
 /** What flies: two butterflies in the light look, twelve fireflies in the dark one. */
