@@ -5122,6 +5122,21 @@
       "isTool": false,
       "source": "items/potion_keycutter_tonic.js"
     },
+    "potion_pocket_size": {
+      "label": "Pocket-Size Potion",
+      "namePlural": "Pocket-Size Potions",
+      "desc": "A stronger brew of the De-Embiggenifying Potion. One drink makes you small enough for a pocket, and you stay that way for 30 minutes. It only changes how you look.",
+      "baseCost": 1200,
+      "stackMax": 1,
+      "tags": [
+        "potion",
+        "tinctures_potions",
+        "pm3",
+        "no_rube"
+      ],
+      "isTool": false,
+      "source": "ours (I1292): js/small-potion.js POCKET_SIZE_ITEM"
+    },
     "potion_rainbow_juice": {
       "label": "Rainbow Juice",
       "namePlural": "Rainbow Juices",

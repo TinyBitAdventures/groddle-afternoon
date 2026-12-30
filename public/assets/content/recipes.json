@@ -11975,6 +11975,43 @@
     "toolWear": 1,
     "taskLimit": 5,
     "learnt": 1,
-    "source": "ours (I554): Beaker powder recipe for Bog Sac Powder"
+    "source": "ours (I554): craft-only Beaker powder recipe for Bog Sac Powder"
+  },
+  "potion_pocket_size": {
+    "id": "potion_pocket_size",
+    "name": "Pocket-Size Potion",
+    "tool": "cauldron",
+    "energyCost": 60,
+    "xpReward": 300,
+    "waitMs": 4000,
+    "inputs": [
+      {
+        "classTsid": "essence_of_purple",
+        "qty": 2
+      },
+      {
+        "classTsid": "helium",
+        "qty": 11
+      },
+      {
+        "classTsid": "tiny_bubble",
+        "qty": 23
+      }
+    ],
+    "outputs": [
+      {
+        "classTsid": "potion_pocket_size",
+        "qty": 1
+      }
+    ],
+    "skill": "potionmaking_3",
+    "skills": [
+      "potionmaking_3"
+    ],
+    "achievements": [],
+    "toolWear": 2,
+    "taskLimit": 3,
+    "learnt": 1,
+    "source": "ours (I1292): twice the De-Embiggenifying Potion"
   }
 }

@@ -106,12 +106,12 @@ before(() => {
 });
 
 describe('craftybot catalog build (build-craftybot.mjs)', () => {
-  it('is current and keeps the 349 queueable specs (319 GSJS + 29 late-Glitch cooking + Bog Sac Powder)', () => {
+  it('is current and keeps the 350 queueable specs (319 GSJS + 29 late-Glitch cooking + Bog Sac Powder + Pocket-Size Potion)', () => {
     execFileSync(process.execPath, [join(ROOT, 'build-craftybot.mjs'), '--check'], { cwd: ROOT });
     const json = JSON.parse(readFileSync(CATALOG, 'utf8'));
     assert.equal(json.coverage.sourceSpecs, 1162);
-    assert.equal(json.coverage.queueable, 349);
-    assert.equal(Object.keys(json.specs).length, 349);
+    assert.equal(json.coverage.queueable, 350);
+    assert.equal(Object.keys(json.specs).length, 350);
     assert.ok(json.coverage.menu >= 285, `menu jobs ${json.coverage.menu}`);
   });
 

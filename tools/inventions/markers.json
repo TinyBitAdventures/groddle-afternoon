@@ -16,6 +16,7 @@
   "build-recipes.mjs": {
     "ours: // #1329 / I489 (ours): the Refrigerator (js/refrigerator.js), a": "refrigerator",
     "ours: // #960 (ours): the made Trophy Case": "trophy-case-recipe",
+    "ours: // I1292 (ours): the Pocket-Size Potion (js/small-potion.js), a": "pocket-size-potion",
     "ours: // I554 (ours): Bog Sac Powder (js/powders.js), a Beaker": "bog-sac-powder"
   },
   "build-sound-keys.mjs": {
@@ -1411,6 +1412,7 @@
     "ours: * Ours, all of it (inventions register": "pot-luck-costumes"
   },
   "public/js/features/potions-feature.js": {
+    "ours: // Ours (I1292): small to look at for 30 minutes": "pocket-size-potion",
     "stand-in: * puddle and letters are stand-ins until the art is rendered": "overlay-stand-in-cards",
     "stand-in: * through js/overlay-stand-in.js; the puddle is a plain shape:": "overlay-stand-in-cards",
     "stand-in: { overlayOrStandIn } from '../overlay-stand-in.js';": "overlay-stand-in-cards"
@@ -1551,6 +1553,9 @@
   "public/js/features/small-items-feature.js": {
     "ours: * - Ball: Glitch's on Plexus, ours on Nandu Pitha (small-items.js header). Hit (key": "nandu-pitha-ball",
     "reimagined: * when you stand on it, with a bounce (reimagined motion). Solo: your own ball, kept where": "ball-hit-arc"
+  },
+  "public/js/features/small-potion-feature.js": {
+    "ours: * Pocket-Size Potion (ours, I1292; js/small-potion.js has the rules): who": "pocket-size-potion"
   },
   "public/js/features/smuggling-feature.js": {
     "remake-own: false); the give Smuggler then stays hidden. The remake's own rule (Glitch had every": "smuggler-hidden-no-walkable-run"
@@ -2843,7 +2848,11 @@
   "public/js/potion-bottle-fx.js": {
     "stand-in: * own stand-in).": "ours-potion-bottle-fx"
   },
+  "public/js/potion-bottles.js": {
+    "ours: * Ours (I1292): the Pocket-Size Potion's pour is the": "pocket-size-potion"
+  },
   "public/js/potions.js": {
+    "ours: // Ours (I1292, js/small-potion.js): the stronger one,": "pocket-size-potion",
     "remake-own: * (is_puzzle, and these instance ids); the remake's own room ids for": "ours-potions",
     "remake-own: Sauce spelling ${filterText(word)}`; // the remake's own word": "word-filter"
   },
@@ -3379,6 +3388,9 @@
     "reimagined: // source; the meanings given them below are reimagined": "ball-hit-arc",
     "remake-own: * remake's own. #737: under the street's `gravity` (px/s^2) the": "ball-hit-arc"
   },
+  "public/js/small-potion.js": {
+    "ours: * The Pocket-Size Potion (ours, idea I1292; not Glitch's). Glitch's": "pocket-size-potion"
+  },
   "public/js/snap-darkroom.js": {
     "invented: Darkroom (idea I342, Austin 2026-12-11; ours, inventions snap-crop and": "snap-darkroom",
     "ours: and the Darkroom (idea I342, Austin 2026-12-11; ours, inventions snap-crop and": "snap-darkroom"
@@ -3660,6 +3672,7 @@
     "ours: Repairing tools one after another (#1955, I872; ours: Glitch repaired one tool from its own menu).": "repair-window"
   },
   "public/js/tools.js": {
+    "ours: 'Pocket-Size Potion', 5), // ours (I1292,": "pocket-size-potion",
     "ours: * #1861 (ours): how many held copies of a `look` class have no": "note-pole-owner",
     "ours: * Ours: a whole Tinkertool dropped onto a broken one": "ours-tools",
     "ours: // Lane hallbooks1203 (ours, js/books.js): a Book keeps its title and pages,": "hall-books",
@@ -4134,6 +4147,7 @@
     "ours: // I699 (ours): the vendors sell the Big Toolbox to whoever": "big-toolbox",
     "ours: // The Big Toolbox (ours, I699): the Tool and Hardware Vendors, once its": "big-toolbox",
     "ours: // The Confetti Poppers (ours, #1920): the Toy Vendor's season stock and the": "new-ur-party",
+    "ours: // The Pocket-Size Potion (ours, I1292): craft-only Cauldron": "pocket-size-potion",
     "ours: A Book's base cost to the ledger (ours): a Note's (items/note.js base_cost), the least": "hall-books",
     "ours: Ours (G905): the least unit value of a rare find that": "ours-tools-build-economy",
     "ours: Ours: the rolls a day a capped class's cap allows": "ours-tools-build-economy",
@@ -4155,6 +4169,7 @@
   },
   "tools/build-pack-slots.mjs": {
     "ours: * - Ours (I728): `ingredient`, what the kitchen tools'": "bag-sort-ingredients",
+    "ours: // I1292 (ours): one Pocket-Size Potion a slot, as the": "pocket-size-potion",
     "ours: // I554 (ours): Bog Sac Powder stacks to 50 and sorts with": "bog-sac-powder",
     "ours: // I728 (ours): cooking ingredients, only what no category": "bag-sort-ingredients",
     "ours: // Ours (dec-27-check-calls Call #496, Femke): potions": "bag-sort-potions"
@@ -4201,6 +4216,7 @@
     "ours: // (ours, js/books.js) trades, drops, mails and auctions": "hall-books",
     "ours: // G1195: Happy New Ur's pieces (ours): the keepsake is a keepsake, and Bubbly stays": "new-ur-party",
     "ours: // G982: Harvest Stuffing (ours, no GSJS file) is food like any dish; Pot's": "pot-luck-stuffing",
+    "ours: // I1292 (ours): the Pocket-Size Potion trades like any potion": "pocket-size-potion",
     "ours: // I554 (ours): Bog Sac Powder trades like any stackable": "bog-sac-powder",
     "ours: // I699 (ours): the Big Toolbox trades like Glitch's three": "big-toolbox"
   },

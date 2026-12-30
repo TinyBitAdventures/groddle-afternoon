@@ -364,6 +364,7 @@ import { homeAnimalsFeature } from './home-animals-feature.js?v=ba288e65'; FEATU
 import { vendorBuybackFeature } from '../vendor-buyback.js?v=939dd040'; FEATURES.push(vendorBuybackFeature);
 // I870: up to ten favorite streets with a heart on the Map (js/map-hearts.js); after map-routes, whose stops and pin they keep off.
 import { mapHeartsFeature } from './map-hearts-feature.js?v=a76d39a9'; FEATURES.push(mapHeartsFeature);
+import { smallPotionFeature } from './small-potion-feature.js?v=00000000'; FEATURES.push(smallPotionFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=0d426fd8'; FEATURES.push(streetObjectsFeature);
 import { realtimeFeature } from './realtime-feature.js?v=389d8afa'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=1a869e0a'; FEATURES.push(accountBackupFeature);

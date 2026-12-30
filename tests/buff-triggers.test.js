@@ -628,7 +628,7 @@ describe('End effect in the Buffs panel (BuffUI.as has no click; the control is 
 
   it('the panel asks that rule before it draws the button', () => {
     const game = readFileSync(join(root, 'game.js'), 'utf8');
-    assert.match(game, /if \(buffEndableByHand\(b\)\) \{\s*const btn = document\.createElement\('button'\);/);
+    assert.match(game, /if \(buffEndableByHand\(b\) \|\| b\.endByHand\) \{\s*const btn = document\.createElement\('button'\);/);
     assert.doesNotMatch(game, /if \(!b\.heldBy\) \{/);
   });
 });

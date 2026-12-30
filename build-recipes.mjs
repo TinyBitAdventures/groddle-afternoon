@@ -29,6 +29,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MADE_CASE, MADE_CASE_ITEM, TROPHY_CASE_RECIPE } from './public/js/trophy-case-styles.js';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM, REFRIGERATOR_RECIPE } from './public/js/refrigerator.js';
+import { POCKET_SIZE, POCKET_SIZE_ITEM, POCKET_SIZE_RECIPE } from './public/js/small-potion.js';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM, BOG_SAC_RECIPE } from './public/js/powders.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -552,6 +553,8 @@ export function buildCatalog(gsjs = GSJS) {
   catalog[REFRIGERATOR_CLASS] = JSON.parse(JSON.stringify(REFRIGERATOR_RECIPE));
   // I554 (ours): Bog Sac Powder (js/powders.js), a Beaker powder recipe.
   catalog[BOG_SAC_POWDER] = JSON.parse(JSON.stringify(BOG_SAC_RECIPE));
+  // I1292 (ours): the Pocket-Size Potion (js/small-potion.js), a Cauldron recipe.
+  catalog[POCKET_SIZE] = JSON.parse(JSON.stringify(POCKET_SIZE_RECIPE));
 
   // Items: every recipe input/output + every included tool.
   const itemIds = new Set(INCLUDED_TOOLS);
@@ -567,6 +570,10 @@ export function buildCatalog(gsjs = GSJS) {
     }
     if (classTsid === REFRIGERATOR_CLASS) {
       items[classTsid] = { ...JSON.parse(JSON.stringify(REFRIGERATOR_ITEM)), isTool: false, source: 'ours (#1329, I489): js/refrigerator.js REFRIGERATOR_ITEM' };
+      continue;
+    }
+    if (classTsid === POCKET_SIZE) {
+      items[classTsid] = { ...JSON.parse(JSON.stringify(POCKET_SIZE_ITEM)), isTool: false, source: 'ours (I1292): js/small-potion.js POCKET_SIZE_ITEM' };
       continue;
     }
     if (classTsid === BOG_SAC_POWDER) {

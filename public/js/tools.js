@@ -110,6 +110,7 @@ function chargeClasses() {
     potion('potion_animal_youth', 'Potion of Animal Youth', 3),
     potion('potion_avatar_large', 'Embiggenifying Potion', 5),
     potion('potion_avatar_small', 'De-Embiggenifying Potion', 5),
+    potion('potion_pocket_size', 'Pocket-Size Potion', 5), // ours (I1292, js/small-potion.js)
     potion('potion_trantsformation_fluid', 'Trantsformation Fluid', 3),
     potion('potion_xp', 'Draught of Wisdom', 5),
     potion('potion_rocky_regeneration_solution', 'Rocky Regeneration Solution', 3),

@@ -101,6 +101,7 @@ import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM, withRefrigeratorQuest } from '../public/js/refrigerator.js?v=80989f10';
 import { NEW_UR_ITEMS, NEW_UR_RECIPES } from '../public/js/new-ur-party.js?v=7a936cb6';
+import { POCKET_SIZE, POCKET_SIZE_ITEM } from '../public/js/small-potion.js';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=8e43cb43';
 import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM, EVERY_TOOL_QUEST, withEveryToolQuest } from '../public/js/big-toolbox.js?v=0f527994';
 import { withDaysWorkQuest } from '../public/js/days-work-quest.js?v=81795a51';
@@ -217,7 +218,7 @@ export function unitValue(classTsid) {
   // A Book (ours, js/books.js; Austin 2026-12-12) has no price: a vendor never buys it (sellable false) and
   // nothing sells one. The ledger counts it as one Note, the least it is bound from (BOOK_BASE), so a gain
   // of one is cheap to the budget and never the fallback's 1,000 a Book read from Bookcase or pack.
-  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? NEW_UR_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === REFRIGERATOR_CLASS ? REFRIGERATOR_ITEM.baseCost : classTsid === BOG_SAC_POWDER ? BOG_SAC_ITEM.baseCost : classTsid === BIG_TOOLBOX ? BIG_TOOLBOX_ITEM.baseCost : classTsid === BOOK_CLASS ? BOOK_BASE : 0)) || 0;
+  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? NEW_UR_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === REFRIGERATOR_CLASS ? REFRIGERATOR_ITEM.baseCost : classTsid === BOG_SAC_POWDER ? BOG_SAC_ITEM.baseCost : classTsid === POCKET_SIZE ? POCKET_SIZE_ITEM.baseCost : classTsid === BIG_TOOLBOX ? BIG_TOOLBOX_ITEM.baseCost : classTsid === BOOK_CLASS ? BOOK_BASE : 0)) || 0;
   return base > 0 ? Math.max(1, Math.round(base * BEST_HAGGLE)) : FALLBACK_VALUE;
 }
 
@@ -226,7 +227,7 @@ export function sellValue(classTsid) {
   if (NO_VENDOR_ITEMS.has(classTsid) || classTsid === BOOK_CLASS) return 0;
   // #1580: furniture and trophies never sell to a vendor (js/vendor.js storeHides), so their loss pays nothing.
   if (takesNoSlot(classTsid)) return 0;
-  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? NEW_UR_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === REFRIGERATOR_CLASS ? REFRIGERATOR_ITEM.baseCost : classTsid === BOG_SAC_POWDER ? BOG_SAC_ITEM.baseCost : classTsid === BIG_TOOLBOX ? BIG_TOOLBOX_ITEM.baseCost : 0)) || 0;
+  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? NEW_UR_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === REFRIGERATOR_CLASS ? REFRIGERATOR_ITEM.baseCost : classTsid === BOG_SAC_POWDER ? BOG_SAC_ITEM.baseCost : classTsid === POCKET_SIZE ? POCKET_SIZE_ITEM.baseCost : classTsid === BIG_TOOLBOX ? BIG_TOOLBOX_ITEM.baseCost : 0)) || 0;
   if (base <= 0) return 0;
   return Math.min(unitValue(classTsid), Math.max(1, Math.round(Math.round(base * 0.75) * 1.1)));
 }
@@ -452,6 +453,8 @@ export async function economyTable() {
   ordinary.add(GIFT_BOX_OFFER.classTsid);
   // Bog Sac Powder (ours, I554): craft-only Beaker powder.
   ordinary.add(BOG_SAC_POWDER);
+  // The Pocket-Size Potion (ours, I1292): craft-only Cauldron potion.
+  ordinary.add(POCKET_SIZE);
   // The Big Toolbox (ours, I699): the Tool and Hardware Vendors, once its quest is done (js/big-toolbox.js).
   ordinary.add(BIG_TOOLBOX);
   // The Confetti Poppers (ours, #1920): the Toy Vendor's season stock and the Tinkertool.

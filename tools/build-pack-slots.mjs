@@ -31,6 +31,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
+import { POCKET_SIZE, POCKET_SIZE_ITEM } from '../public/js/small-potion.js';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=8e43cb43';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -116,13 +117,15 @@ export function packSlotsSource(gsjs = GSJS) {
   // I554 (ours): Bog Sac Powder stacks to 50 and sorts with powders.
   stackmax[BOG_SAC_POWDER] = BOG_SAC_ITEM.stackMax;
   if (!sortTags.powder.includes(BOG_SAC_POWDER)) sortTags.powder.push(BOG_SAC_POWDER);
+  // I1292 (ours): one Pocket-Size Potion a slot, as the potions.
+  stackmax[POCKET_SIZE] = POCKET_SIZE_ITEM.stackMax;
   // I728 (ours): cooking ingredients, only what no category above takes, so no other sort changes.
   // Food only: a recipe's bubbles, gases, elements, paper and guano are not kitchen goods.
   const sorted = new Set(SORT_TAGS.flatMap((t) => sortTags[t]));
   sortTags.ingredient = [...new Set([...kitchenInputs(gsjs), ...INGREDIENTS_EXTRA])]
     .filter((id) => sets.fridgeFood.includes(id) && !sorted.has(id) && !TREAT.test(id));
   // Ours (dec-27-check-calls Call #496, Femke): potions (all takeable items inheriting potion_base).
-  sortTags.potion = items.filter((it) => it.takeable && (it.parents || []).includes('potion_base')).map((it) => it.id);
+  sortTags.potion = items.filter((it) => it.takeable && (it.parents || []).includes('potion_base')).map((it) => it.id).concat(POCKET_SIZE);
   // Group the stackmax table by value so the module stays small.
   const byMax = {};
   for (const [id, max] of Object.entries(stackmax)) (byMax[max] ||= []).push(id);

@@ -59,6 +59,8 @@ export const POTIONS = Object.freeze({
   potion_animal_youth: potion('Potion of Animal Youth', 'a', 'pour', 'Babify an animal', 3),
   potion_avatar_large: potion('Embiggenifying Potion', 'an', 'pour', 'Create an embiggening cloud', 5, { spawns: 'avatar_embiggenifier' }),
   potion_avatar_small: potion('De-Embiggenifying Potion', 'a', 'pour', 'Create a smallifying cloud', 5, { spawns: 'avatar_smallifier' }),
+  // Ours (I1292, js/small-potion.js): the stronger one, drunk; its looks last 30 minutes.
+  potion_pocket_size: potion('Pocket-Size Potion', 'a', 'quaff', 'Be small to look at for 30 minutes', 5),
   potion_rainbow_juice: potion('Rainbow Juice', 'a', 'pour', 'Taste the rainbow', 1, { spawns: 'anti_gravitys_rainbow' }),
   potion_trantsformation_fluid: potion('Trantsformation Fluid', 'a', 'pour', 'Turn a tree into a random different tree', 3),
   // G430, G431, G428 (register rows; potion_xp.js, potion_rocky_regeneration_solution.js, potion_alphabet_sauce.js).

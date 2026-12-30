@@ -17745,8 +17745,10 @@ function applyPlayerFacing() {
   const flip = player.anims && VECTOR_AVATAR.facesRight ? -1 : 1;
   // Moonwalk on_apply: avatar_orientation reversed (you face away from where you go).
   const moon = hasBuff(buffState, 'moonwalk', Date.now()) ? -1 : 1;
-  const sx = flip * moon * facingScaleX(player.baseScale, player.facing);
-  player.scale.set(sx, Math.abs(player.baseScale));
+  // I1292: a Pocket-Size Potion draws you small; baseScale and the body stay as they are.
+  const small = Number(features.query('playerLooksScale', engine)) || 1;
+  const sx = flip * moon * small * facingScaleX(player.baseScale, player.facing);
+  player.scale.set(sx, small * Math.abs(player.baseScale));
 }
 
 function register(target) {
@@ -38825,7 +38827,7 @@ function renderBuffsPanel() {
   const effects = [...active, ...pending];
   const waitingOf = (b) => b.activated === false || b.appliedAt > now;
   const drawKey = [
-    ...effects.map((b) => `${b.classTsid}:${waitingOf(b) ? 1 : 0}:${buffEndableByHand(b) ? 1 : 0}:${buffIconUrl(b)}`),
+    ...effects.map((b) => `${b.classTsid}:${waitingOf(b) ? 1 : 0}:${buffEndableByHand(b) || b.endByHand ? 1 : 0}:${buffIconUrl(b)}`),
     '|',
     ...packItems.map((item) => `${item.classTsid}:${item.count}:${item.refusedWhileActive && hasBuff(buffState, item.buffId, now) ? 1 : 0}:${item.verb}`),
   ].join('\n');
@@ -38858,12 +38860,19 @@ function renderBuffsPanel() {
     card.querySelector('.buff-card-head').prepend(buffPicture(buffIconUrl(b)));
     // Only the pack effects this panel starts can be ended here (buffs.js buffEndableByHand): Glitch
     // let no buff be ended by hand, and one another system holds (G213) would come straight back.
-    if (buffEndableByHand(b)) {
+    // A feature's own row may bring its way to end (I1292, Grow back).
+    if (buffEndableByHand(b) || b.endByHand) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'content-action-btn';
-      btn.textContent = waiting ? 'Cancel' : 'End effect';
+      btn.textContent = b.endByHand ? b.endByHand.label : waiting ? 'Cancel' : 'End effect';
       btn.addEventListener('click', () => {
+        if (b.endByHand) {
+          b.endByHand.run();
+          renderBuffsPanel();
+          updateHud();
+          return;
+        }
         removeBuff(buffState, b.classTsid, pc, Date.now());
         toast(`${waiting ? 'Cancelled' : 'Ended'} ${b.def.name}`);
         renderBuffsPanel();

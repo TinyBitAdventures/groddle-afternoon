@@ -45,15 +45,24 @@ export const POTION_TARGET_OVERLAY = Object.freeze({ deltaX: 10, deltaY: 20 });
 /** potion_favor.swf is potion_draught_of_giant_amicability.swf, byte for byte; the OGA dump has the second name. */
 export const POTION_BOTTLE_ALIAS = Object.freeze({ potion_favor: 'potion_draught_of_giant_amicability' });
 
+/**
+ * Ours (I1292): the Pocket-Size Potion's pour is the De-Embiggenifying Potion's own, frame for frame, its colours
+ * turned blue (tools/made-art/pocket-size-potion.py). The @3x file is cut in 1x units (js/textures.js).
+ */
+export const POTION_BOTTLE_OURS = Object.freeze({
+  potion_pocket_size: Object.freeze({ ...PACKED_SHEETS.potions.potion_avatar_small, path: 'assets/sprites/potions/potion_pocket_size-tool@3x.webp' }),
+});
+
 /** The packed tool_animation sheet of a potion, or null when it has none. */
 export function potionBottleSheet(classTsid) {
   const id = String(classTsid || '');
+  if (Object.hasOwn(POTION_BOTTLE_OURS, id)) return POTION_BOTTLE_OURS[id];
   return PACKED_SHEETS.potions?.[POTION_BOTTLE_ALIAS[id] || id] || null;
 }
 
 /** Every potion class with a sheet, the aliases included. */
 export function potionBottleClasses() {
-  return [...Object.keys(PACKED_SHEETS.potions || {}), ...Object.keys(POTION_BOTTLE_ALIAS)].sort();
+  return [...Object.keys(PACKED_SHEETS.potions || {}), ...Object.keys(POTION_BOTTLE_ALIAS), ...Object.keys(POTION_BOTTLE_OURS)].sort();
 }
 
 /**

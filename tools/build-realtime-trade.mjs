@@ -76,6 +76,7 @@ import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=58af14e1';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=80989f10';
 import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=36d137e2';
+import { POCKET_SIZE, POCKET_SIZE_ITEM } from '../public/js/small-potion.js';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=8e43cb43';
 import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM } from '../public/js/big-toolbox.js?v=0f527994';
 
@@ -155,6 +156,8 @@ export function tradeTable(gsjs = GSJS) {
   tradeable[REFRIGERATOR_CLASS] = { max: Math.max(1, Math.min(SLOT_MAX, REFRIGERATOR_ITEM.stackMax)), name: REFRIGERATOR_ITEM.label, plural: REFRIGERATOR_ITEM.namePlural };
   // I554 (ours): Bog Sac Powder trades like any stackable powder (js/powders.js).
   tradeable[BOG_SAC_POWDER] = { max: Math.max(1, Math.min(SLOT_MAX, BOG_SAC_ITEM.stackMax)), name: BOG_SAC_ITEM.label, plural: BOG_SAC_ITEM.namePlural };
+  // I1292 (ours): the Pocket-Size Potion trades like any potion (js/small-potion.js).
+  tradeable[POCKET_SIZE] = { max: 1, name: POCKET_SIZE_ITEM.label, plural: POCKET_SIZE_ITEM.namePlural };
   // I699 (ours): the Big Toolbox trades like Glitch's three toolboxes (js/big-toolbox.js).
   tradeable[BIG_TOOLBOX] = { max: 1, name: BIG_TOOLBOX_ITEM.label, plural: BIG_TOOLBOX_ITEM.namePlural };
   // Austin 2026-12-12 ("expand books to work everywhere like normal items", reversing #1201 #1207): a Book

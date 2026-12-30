@@ -131,6 +131,7 @@ describe('jars and bottles on shared trees are the ledger\'s (LedgerUse)', { ski
     const { classes } = php('consts', []);
     assert.deepEqual(classes, {
       bog_sac_powder: [5, 'powders', 'charges'], // #1990
+      potion_pocket_size: [5, 'potions', 'uses'], // I1292
       fertilidust: [5, 'powders', 'charges'],
       fertilidust_lite: [5, 'powders', 'charges'],
       potion_tree_poison: [5, 'tree-death', 'uses'],

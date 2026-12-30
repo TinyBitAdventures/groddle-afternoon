@@ -120,6 +120,7 @@ function use(engine, cls, extra) {
 describe('potion_base: verbs, uses and messages from each potion file', () => {
   it('every potion here has the verb, tooltip, uses and name its GSJS file gives', () => {
     for (const [cls, def] of Object.entries(POTIONS)) {
+      if (cls === 'potion_pocket_size') continue; // ours (I1292), no GSJS file
       const src = gsjs(cls);
       const quaff = prop(src, 'can_quaff') === '1';
       const pour = prop(src, 'can_pour') === '1';

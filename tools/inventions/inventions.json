@@ -17918,6 +17918,45 @@
       "rows": []
     },
     {
+      "id": "pocket-size-potion",
+      "title": "The Pocket-Size Potion: one drink keeps you small to look at for 30 minutes",
+      "kind": "content",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/small-potion.js",
+          "symbol": "POCKET_SIZE_ITEM, POCKET_SIZE_RECIPE, SMALL_MS, SMALL_SCALE"
+        },
+        {
+          "file": "public/js/features/small-potion-feature.js",
+          "symbol": "smallPotionFeature"
+        },
+        {
+          "file": "build-recipes.mjs"
+        },
+        {
+          "file": "tools/made-art/pocket-size-potion.py"
+        }
+      ],
+      "why": "Glitch's De-Embiggenifying Potion made whoever walked into its cloud small for 10 seconds (avatar_smallifier.js duration 10), and it stays as it was. Ours is a stronger one: twice the ingredients, energy and iMG, Potionmaking III, five drinks a bottle. The first 10 seconds are the old potion's; for the rest of 30 minutes only the drawing is small, on every street. It is drunk and not poured, so nobody is made small for half an hour by someone else. Online the realtime server uses the drink through the ledger and tells the street (groddle-afternoon-server small_potion.go). A vendor pays 990 for it at most, less than its ingredients.",
+      "ruling": "Austin 2026-12-30 (idea I1292, option B): the potion keeps its ten seconds, and a stronger potion is added as something new to make.",
+      "noCompare": "Its nearest original is the De-Embiggenifying Potion, the same bottle with another liquid and label.",
+      "rows": [],
+      "items": [
+        {
+          "id": "potion_pocket_size",
+          "def": "public/js/small-potion.js#POCKET_SIZE_ITEM",
+          "recipe": "public/js/small-potion.js#POCKET_SIZE_RECIPE",
+          "basedOn": "potion_avatar_small",
+          "use": [
+            "Quaff it to be small to look at for 30 minutes, on every street you walk to. Everyone online sees it. Only your looks change: you walk, jump and reach as before. Each bottle holds 5 drinks.",
+            "Grow back, on the bottle or in the Effects window, ends it early."
+          ],
+          "search": "small tiny shrink shrinking little pocket size potion de-embiggenifying"
+        }
+      ]
+    },
+    {
       "id": "big-toolbox",
       "title": "The Big Toolbox: 32 slots for tools, and Every Tool in the Box, the Magic Rock's quest that earns it",
       "kind": "content",

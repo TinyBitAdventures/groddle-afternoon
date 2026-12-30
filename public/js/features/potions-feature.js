@@ -146,6 +146,7 @@ import {
   trantsformOutcome,
   usePotion,
 } from '../potions.js?v=67a0c80a';
+import { SMALL_TEXT } from '../small-potion.js?v=00000000';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 import { patchesFeature } from './patches-feature.js?v=0a772769';
 import { homesFeature } from './homes-feature.js?v=4a7b375e';
@@ -752,6 +753,8 @@ function checkFor(classTsid, engine) {
       return engine.query?.('charadesCheck', engine) || charadesCheck({ players: 1 });
     case 'potion_ancestral_spirits':
       return ancestralCheck(engine.query?.('ancestralSpiritsState', engine) || { nostalgia: engine.hasBuff('ancestral_nostalgia') });
+    case 'potion_pocket_size':
+      return engine.query?.('isPocketSize', engine) === true ? { ok: false, error: SMALL_TEXT.again } : { ok: true };
     case 'potion_animal_youth': {
       const target = closestAnimal(engine);
       return { ...animalYouthCheck(target), target };
@@ -879,7 +882,7 @@ function complete(engine) {
   if (countItem(engine.inv, classTsid) < 1) return;
   // A copy that is no longer there (sold or given during the 2.5 s) falls back to the one in use.
   const at = copy != null && copy < countItem(engine.inv, classTsid) ? copy : null;
-  const result = withCopy(at, () => EFFECTS[classTsid]?.(engine, { target, extra })) || { ok: false };
+  const result = withCopy(at, () => EFFECTS[classTsid]?.(engine, { target, extra, copy: at })) || { ok: false };
   // G564: asked the realtime server (a shared Patch tree): its go-ahead spends the bottle and speaks.
   if (result.asked) {
     last = `${classTsid}:asked`;
@@ -1067,6 +1070,8 @@ const EFFECTS = {
   // Player verbs, multiplayer: onQuaff asks for the secret word (potion_charades.js 541-552); the potion
   // goes once the realtime server takes it (player-verbs-mp-feature). Solo never gets here.
   potion_charades: (engine) => engine.query?.('charadesQuaff', engine) || { ok: false },
+  // Ours (I1292): small to look at for 30 minutes (small-potion-feature).
+  potion_pocket_size: (engine, { copy }) => engine.query?.('pocketSizeDrink', engine, copy) || { ok: false },
   // potion_ancestral_spirits.js onQuaff (517-521): give_baqala_time(300), potion_used, "Your nostalgia subsides somewhat."
   potion_ancestral_spirits(engine) {
     const given = engine.query?.('ancestralSpiritsQuaff', engine);
@@ -1672,6 +1677,7 @@ function runPotionVerb(classTsid, verbId, engine, copy) {
     shakeFavor(engine, copy);
     return true;
   }
+  if (classTsid === 'potion_pocket_size' && verbId === 'grow_back') return engine.query?.('growBack', engine) === true;
   if (!def || def.verb !== verbId) return false;
   if (classTsid === 'potion_keycutter_tonic') {
     const keys = keyChoices(engine.inv);
@@ -1776,6 +1782,21 @@ export const potionsFeature = {
     return remoteScaleOf(id);
   },
 
+  /** I1292: a poured cloud has your size now, for its ten seconds. */
+  potionCloudOn: () => physicsOf(effects, now()).scale !== 1,
+
+  /** I1292: the drink the realtime server's ledger used (small_ok "use"), spent here once. */
+  potionServerUse(classTsid, copy, use, engine) {
+    if (!engine || countItem(engine.inv, classTsid) < 1) return null;
+    spendServerUse(engine, classTsid, copy, use);
+    say(engine, potionMessage(classTsid, [SMALL_TEXT.done], false), true);
+    last = `${classTsid}:small:shared`;
+    engine.refreshPack?.();
+    engine.save?.();
+    publish(engine);
+    return true;
+  },
+
   physics(engine) {
     const { gravity } = physicsOf(effects, now());
     if (gravity === 1) return { speed: 1, jump: 1, gravity: 1 };
@@ -1794,6 +1815,9 @@ export const potionsFeature = {
     return withCopy(opts?.copy, () => {
       const out = [buttonFor(classTsid, engine)];
       if (classTsid === 'potion_favor') out.push(favorShakeButton(today().shakes));
+      if (classTsid === 'potion_pocket_size' && engine.query?.('isPocketSize', engine) === true) {
+        out.push({ id: 'grow_back', label: SMALL_TEXT.growLabel, tooltip: SMALL_TEXT.growTip, enabled: true, reason: '', primary: true });
+      }
       return out;
     });
   },
