@@ -64,7 +64,7 @@ export default {
           { say: 'The red line is gone. Click **Make** for your Bun.', point: '[data-make-go]', done: { text: ['#make-result', 'You made 1 Bun'] } },
         ],
       },
-      tip: 'In any home of yours, food in a Refrigerator and things in your Storage Display Boxes on the floor you stand on count as yours. A box that is for sale is left alone. What you need comes out by itself when you press **Make**.',
+      tip: 'In any home of yours, food in a Refrigerator and things in your Storage Display Boxes on the floor you stand on count as yours. A box that is for sale is left alone. A cabinet counts too, last of all, once you turn on **Use for making** in its window. What you need comes out by itself when you press **Make**.',
     },
     {
       id: 'search-recipes',

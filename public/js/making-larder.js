@@ -8,9 +8,12 @@
  *
  * I919 (ours): then your Storage Display Boxes on that floor, after the Refrigerator. Glitch's Crafty Bot looked in
  * them (items/npc_crafty_bot.js findItem 1885-1932); its Make did not. A box that is for sale is left alone.
+ *
+ * I1324 (ours, Austin 2026-12-30: "Yes, with a switch that starts off"): and last of all a cabinet, only one whose own
+ * switch is on (`making` on its row). People put things in a cabinet that they mean to keep.
  */
 import { REFRIGERATOR_CLASS } from './refrigerator.js?v=80989f10';
-import { SDB_CLASS, sdbSelling } from './home-storage.js?v=f43eb34f';
+import { SDB_CLASS, isCabinetClass, isFoodOnlyCabinet, sdbSelling } from './home-storage.js?v=f43eb34f';
 
 const whole = (n) => Math.max(0, Math.floor(Number(n) || 0));
 
@@ -21,33 +24,37 @@ function plainSlot(slot) {
 
 /**
  * Every plain stack within reach in a room, in the order it is used: the Refrigerators' (the last slots first, as
- * Take out), then the display boxes'. [{ kind: 'cab'|'sdb', pid, slot, cls, count }], a box's slot null.
+ * Take out), then the display boxes', then the cabinets' that are switched on (those rows say `making`).
+ * [{ kind: 'cab'|'sdb', pid, slot, cls, count, making? }], a box's slot null.
  * `forSale(piece)`: a box to leave alone (its own row's word unless given). `held(piece)`: how many the site last
  * said a box has, when that is fewer than its row shows, else null.
  */
 export function larderStacks(decor, { forSale = sdbSelling, held = () => null } = {}) {
   const fridge = [];
   const boxes = [];
+  const cabinets = [];
   for (const p of decor?.placed || []) {
-    if (p?.classTsid === REFRIGERATOR_CLASS && Array.isArray(p.contents)) {
+    const cold = p?.classTsid === REFRIGERATOR_CLASS;
+    if (Array.isArray(p?.contents) && (cold || (p.making === true && isCabinetClass(p.classTsid) && !isFoodOnlyCabinet(p.classTsid)))) {
       for (let i = p.contents.length - 1; i >= 0; i -= 1) {
         const s = p.contents[i];
-        if (plainSlot(s)) fridge.push({ kind: 'cab', pid: p.id, slot: i, cls: s.classTsid, count: whole(s.count) });
+        if (plainSlot(s)) (cold ? fridge : cabinets).push({ kind: 'cab', pid: p.id, slot: i, cls: s.classTsid, count: whole(s.count), ...(cold ? {} : { making: true }) });
       }
     } else if (p?.classTsid === SDB_CLASS && plainSlot(p.display) && !forSale(p)) {
       const count = Math.min(whole(p.display.count), held(p) ?? Infinity);
       if (count > 0) boxes.push({ kind: 'sdb', pid: p.id, slot: null, cls: p.display.classTsid, count });
     }
   }
-  return [...fridge, ...boxes];
+  return [...fridge, ...boxes, ...cabinets];
 }
 
-/** { [class]: { fridge, boxes } }: how many of each the room holds, and where. */
+/** { [class]: { fridge, boxes, cabinets? } }: how many of each the room holds, and where. */
 export function larderCounts(decor, opts) {
   const out = {};
   for (const s of larderStacks(decor, opts)) {
     const row = (out[s.cls] ||= { fridge: 0, boxes: 0 });
-    row[s.kind === 'sdb' ? 'boxes' : 'fridge'] += s.count;
+    if (s.making) row.cabinets = (row.cabinets || 0) + s.count;
+    else row[s.kind === 'sdb' ? 'boxes' : 'fridge'] += s.count;
   }
   return out;
 }
@@ -82,12 +89,13 @@ export function larderPlan(decor, short, opts) {
   return plan;
 }
 
-/** The ingredient row's line: "You have 1 here, 5 in the Refrigerator, 6 in your display boxes". null: the pack alone. */
-export function larderLine(pack, { fridge = 0, boxes = 0 } = {}, need = 0) {
+/** The ingredient row's line: "You have 1 here, 5 in the Refrigerator, 6 in your display boxes, 4 in your cabinets". null: the pack alone. */
+export function larderLine(pack, { fridge = 0, boxes = 0, cabinets = 0 } = {}, need = 0) {
   const p = whole(pack);
   const f = whole(fridge);
   const b = whole(boxes);
-  if (!f && !b) return null;
-  const there = [f ? `${f} in the Refrigerator` : '', b ? `${b} in your display boxes` : ''].filter(Boolean).join(', ');
-  return { here: p ? `You have ${p} here, ` : 'None here, ', there, short: p + f + b < need };
+  const c = whole(cabinets);
+  if (!f && !b && !c) return null;
+  const there = [f ? `${f} in the Refrigerator` : '', b ? `${b} in your display boxes` : '', c ? `${c} in your cabinets` : ''].filter(Boolean).join(', ');
+  return { here: p ? `You have ${p} here, ` : 'None here, ', there, short: p + f + b + c < need };
 }

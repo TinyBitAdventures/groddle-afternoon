@@ -748,6 +748,8 @@ function openCabinet(engine, uid, { owner = 0, lit = -1 } = {}) {
     move: (from, to) => cabinetMoveSlot(engine, from, to),
     // Your own only: a key-holder's view of the owner's moves one stack at a time through the site.
     tidy: owner ? null : { run: (how) => cabinetTidy(engine, how), canUndo: (now) => Boolean(win?.undo && win.undo.after === JSON.stringify(now)), text: T },
+    // I1324: your own too, and not a Refrigerator, which a cook uses already.
+    making: owner || foodOnly ? null : { on: row.making === true, set: (on) => cabinetMaking(engine, on), text: T },
     // #870 (ours): a bag in your own cabinet can be looked into; a key-holder's view of the owner's is not offered.
     canLook: (s) => canLookInCabinetSlot(s, owner, isBagClass),
     lookLabel: BAG_LOOK_TEXT.button,
@@ -1156,6 +1158,17 @@ function cabinetTidy(engine, how) {
   changed(engine);
   win.handle.note(how === 'undo' ? T.undone : how === 'sort' ? T.sorted : T.stackedUp);
   return true;
+}
+
+/** I1324: Use for making, on or off for your own open cabinet; answers what it is now. */
+function cabinetMaking(engine, on) {
+  const row = win?.kind === 'cabinet' && !win.owner ? ownRow(win.uid) : null;
+  if (!row) return false;
+  if (on) row.making = true;
+  else delete row.making;
+  changed(engine);
+  win.handle.note(on ? T.makingOn : T.makingOff);
+  return on;
 }
 
 /** A key-holder's move on someone else's cabinet: through the realtime server and the site. */

@@ -68,7 +68,7 @@ import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { GALLERY_FURNITURE_PLATS } from './gallery-furniture.js?v=e61f2257';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, keptSlip, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=f43eb34f';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isFoodOnlyCabinet, isSdbClass, keptSlip, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=f43eb34f';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=efaa113d';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=2ea13a50';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=756fec96';
@@ -1863,6 +1863,8 @@ function normalizePlaced(row) {
     out.contents = normalizeContents(classTsid, row.contents, (c) => stackMaxOf(c));
     if (!out.contents.some(Boolean)) delete out.contents;
   }
+  // I1324: its Use for making switch, off unless its owner put it on (js/making-larder.js). A Refrigerator has none.
+  if (row?.making === true && isCabinetClass(classTsid) && !isFoodOnlyCabinet(classTsid)) out.making = true;
   // #897: the Snap a Snap Frame shows (its id at the site; js/snap-frame.js), kept with the house.
   if (classTsid === SNAP_FRAME_CLASS) {
     const snap = cleanSnapId(row?.snap);

@@ -291,13 +291,13 @@ const sitePlace = (room) => (room === 'tower' ? 'tower' : 'house');
  * (no slot), refused while it is for sale. `place` may also be another home of yours ('apartment', 'model:1'; I1277: its
  * Refrigerators as well as its boxes). 'unknown': a site from before that has no such place.
  */
-export async function takeStoredOnline({ kind = 'cab', place = 'house', floor = 0, pid, slot, cls, n, expectedCount }) {
+export async function takeStoredOnline({ kind = 'cab', place = 'house', floor = 0, pid, slot, cls, n, expectedCount, making = false }) {
   const box = kind === 'sdb';
   const room = place === 'tower' ? 'tower' : 'interior';
   const home = readPlaceName(place);
   const res = await craftySiteCall('homes/crafty/take', {
     method: 'POST',
-    body: { op: newCraftyOp(), kind, id: `${kind}:${pid}${box ? '' : `:${slot}`}${home ? `@${place}` : floorTag(floor, room)}`, cls, n, floor, expectedCount, pid, ...(box ? { unsold: true } : { slot }), ...(home || room === 'tower' ? { place } : {}) },
+    body: { op: newCraftyOp(), kind, id: `${kind}:${pid}${box ? '' : `:${slot}`}${home ? `@${place}` : floorTag(floor, room)}`, cls, n, floor, expectedCount, pid, ...(box ? { unsold: true } : { slot }), ...(making ? { making: true } : {}), ...(home || room === 'tower' ? { place } : {}) },
   });
   if (home && res.status === 400) return { ok: false, why: 'unknown', available: null };
   const taken = Math.floor(Number(res.data?.taken) || 0);

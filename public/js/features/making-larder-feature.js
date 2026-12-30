@@ -2,6 +2,7 @@
  * I574 (ours): cook from your own Refrigerator on the floor you stand on (rules: js/making-larder.js).
  * I919 (ours): and make from your own Storage Display Boxes there, after the Refrigerator. A box that is for sale is
  * left alone, by this page's word and again by the site's (homes/crafty/take "unsold").
+ * I1324 (ours): and last your cabinets there, only those with Use for making on, by both words again ("making").
  *
  * The Make window counts the pack and the Refrigerator together (js/making.js setMakingLarder). When Make is
  * pressed, what the pack is short of comes out of the Refrigerator into the pack first, for the whole batch, and
@@ -34,20 +35,24 @@ export const MAKING_LARDER_FEATURE_ID = 'making-larder';
 export const LARDER_TEXT = Object.freeze({
   fridge: 'the Refrigerator',
   boxes: 'your display boxes',
+  cabinets: 'your cabinets',
   took: (list, from) => `You took ${list} out of ${from}.`,
   noRoom: (from) => `Your pack needs room for what comes out of ${from}.`,
   changed: {
     fridge: 'The Refrigerator changed while you were cooking. Have another look.',
     boxes: 'A display box changed just now. Have another look.',
+    cabinets: 'A cabinet changed just now. Have another look.',
   },
   offline: "What you keep at home can't be reached right now. Try again in a moment.",
   taking: (from) => `Taking what you need out of ${from}.`,
 });
 
-/** "the Refrigerator", "your display boxes" or both, for the stacks named. */
+/** Where a stack stands: a key of LARDER_TEXT. */
+const placeOf = (step) => (step.kind === 'sdb' ? 'boxes' : step.making ? 'cabinets' : 'fridge');
+
+/** "the Refrigerator", "your display boxes", "your cabinets", or those of them the stacks named are in. */
 function fromWords(steps) {
-  const has = (kind) => steps.some((s) => s.kind === kind);
-  return listed([has('cab') ? LARDER_TEXT.fridge : '', has('sdb') ? LARDER_TEXT.boxes : ''].filter(Boolean));
+  return listed(['fridge', 'boxes', 'cabinets'].filter((k) => steps.some((s) => placeOf(s) === k)).map((k) => LARDER_TEXT[k]));
 }
 
 let engineRef = null;
@@ -106,13 +111,13 @@ function countsNow(engine) {
 }
 const forget = () => { cache = { at: 0, counts: null }; };
 
-/** { fridge, boxes }: how many of a class are within reach here, for the player's own pack only. */
+/** { fridge, boxes, cabinets? }: how many of a class are within reach here, for the player's own pack only. */
 function nearby(inv, classTsid) {
   return (engineRef && inv === engineRef.inv && countsNow(engineRef)[classTsid]) || { fridge: 0, boxes: 0 };
 }
 function larderFor(inv, classTsid) {
   const n = nearby(inv, classTsid);
-  return n.fridge + n.boxes;
+  return n.fridge + n.boxes + (n.cabinets || 0);
 }
 
 /** Whether the pack can carry all of it, each class after the one before. */
@@ -132,7 +137,7 @@ function say(engine, text, how) {
 }
 
 /**
- * One stack out of the game's own Refrigerator or display box and into the pack; how many. Only what the slot really held
+ * One stack out of the game's own Refrigerator, display box or cabinet and into the pack; how many. Only what the slot really held
  * moves: when it was taken out by hand while the site was asked, it is in the pack already and must not come twice.
  */
 function moveHere(engine, at, step, n) {
@@ -174,11 +179,11 @@ async function pullOnline(engine, at, plan, again) {
     engine.save?.();
     if (!(await stored())) why = 'offline';
     for (const step of why ? [] : plan) {
-      const res = await siteTake({ kind: step.kind, place: at.place, floor: at.floor, pid: step.pid, slot: step.slot, cls: step.cls, n: step.n, expectedCount: step.count });
+      const res = await siteTake({ kind: step.kind, place: at.place, floor: at.floor, pid: step.pid, slot: step.slot, cls: step.cls, n: step.n, expectedCount: step.count, making: step.making });
       if (!res.ok) {
         why = res.why === 'offline' || res.why === 'unknown' ? 'offline' : 'changed';
+        where = placeOf(step);
         if (step.kind === 'sdb') {
-          where = 'boxes';
           const row = decorOf(at)?.placed?.find((p) => String(p.id) === String(step.pid))?.display?.count;
           // What was remembered may be what was refused: the box may have been filled again since.
           told.delete(toldKey(at, step.pid));

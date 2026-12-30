@@ -119,6 +119,11 @@ export const STORAGE_TEXT = Object.freeze({
   stackedUp: 'Stacked up.',
   sorted: 'Sorted.',
   undone: 'Back as it was.',
+  // I1324 (ours): Make may use what a cabinet of yours holds, after everything else, once its own switch is on.
+  makingLabel: 'Use for making',
+  makingHint: 'Make uses what is in here last, after your pack, Refrigerator and display boxes.',
+  makingOn: 'Make can use what is in here.',
+  makingOff: 'Make leaves this cabinet alone.',
   tidyAlready: 'Already tidy.',
   cantGoIn: "That can't go in there.", // ours: the source's drop just fails
   foodOnly: 'Only food and drinks can go in a refrigerator.', // ours (#1329 / I489)

@@ -101,6 +101,12 @@ const CSS = `
   border-top: 1px solid color-mix(in srgb, var(--c-umber-41) 12%, transparent); }
 .hst-tidy { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 .hst-tidy .hst-btn[hidden] { display: none; }
+/* I1324: Use for making, a cabinet's own switch: a line of its own above the buttons. */
+.hst-making { flex: 1 1 100%; display: flex; align-items: flex-start; gap: var(--sp-3); min-height: 28px; cursor: pointer; }
+.hst-making input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
+.hst-making input:focus-visible { outline: 3px solid var(--c-orange-69); outline-offset: 2px; }
+.hst-making b { display: block; font-weight: 800; }
+.hst-making small { display: block; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 700; line-height: var(--lh-snug); }
 .hst-foot .hst-note { flex: 1 1 12rem; margin: 0; min-height: 1.2em; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 700; }
 .hst-foot .hst-note.is-bad { color: var(--text-danger); }
 .hst-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-7); background: var(--surface-parchment); }
@@ -349,6 +355,7 @@ function keepClearOf(h, selector) {
  *   canLook(slot) -> bool, look(index)       #870: a bag's Take out row also has Look inside (lookLabel)
  * lit: a slot to light and scroll to as it opens (I345, the Finder), until the slots change.
  * tidy: { run('stack' | 'sort' | 'undo'), canUndo(slots), text }: the tidying buttons (your own cabinet only).
+ * making: { on, set(next), text }: I1324, the Use for making switch (your own cabinet only).
  * readOnly: only to read (I345, Look inside from afar): no drags, no Take out, `note` under it.
  * fitBody: the window as wide as its picture and shelves (.hst-fit); clearOf: a corner card's selector it steps clear of.
  */
@@ -395,6 +402,17 @@ export function openCabinetWindow(opts) {
     button('sort', t.sort, t.sortTip);
     undo = button('undo', t.undo, t.undoTip);
     undo.hidden = true;
+    foot.prepend(row);
+  }
+  if (opts.making) {
+    const { on, set, text: t } = opts.making;
+    const row = el('label', { class: 'hst-making' });
+    const box = el('input', { type: 'checkbox', role: 'switch', 'data-hst-making': '' });
+    box.checked = on === true;
+    box.addEventListener('change', () => { box.checked = set(box.checked) === true; });
+    const words = el('span');
+    words.append(el('b', {}, t.makingLabel), el('small', {}, t.makingHint));
+    row.append(box, words);
     foot.prepend(row);
   }
   const done = el('button', { type: 'button', class: 'hst-btn', 'data-hst-done': '' }, 'Done');
