@@ -1974,6 +1974,7 @@
     "stand-in: multiplayer server (0 other players online) keep stand-in mourning": "solo-stand-ins"
   },
   "public/js/hell.js": {
+    "ours: // Ours (Austin 2026-12-29): where only you are, you do": "croak-outside-words",
     "ours: where every other buff shows only its clock. Ours:": "pooped-sign",
     "remake-own: // #151 (Austin 2026-11-19): the remake's own line while Beelzebooze waits on the drink;": "wine-beelzebooze-hint"
   },
@@ -1990,7 +1991,6 @@
     "not-source: * Inferred, not in source: every teleporter's box and landing point": "ours-hidden-floors"
   },
   "public/js/home-animals.js": {
-    "glitch-had-none: * `max` null for one Glitch never limited; `state` '' (happy), 'crowded' or": "home-street-animals",
     "ours: * Who lives on your home street (idea I847, ours; Glitch's loading card for a home named its": "home-street-animals"
   },
   "public/js/home-arrange-ui.js": {
