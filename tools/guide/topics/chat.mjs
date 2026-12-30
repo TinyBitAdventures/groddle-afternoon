@@ -149,6 +149,7 @@ export default {
       list: [
         '**/stuck** takes you back to where you came onto this street, once every five minutes.',
         '**/sit** sits you down where you are, or on a seat close by.',
+        '**/dance** has you dance on the spot until you move, and everyone on the street sees it.',
         '**/happy**, **/surprise** and **/angry** do what the buttons over Local do.',
         'Type **/help** for the whole list.',
       ],

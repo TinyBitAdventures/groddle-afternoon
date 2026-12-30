@@ -61,6 +61,7 @@
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=7e69c961';
 import { createMinnAccount } from '../minn-account.js?v=a64983d0';
 import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=44d9ebaa';
+import { DANCE_POSE, danceStep, danceStill } from '../dance.js?v=00000000';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=7fe9e3ff';
 import { redrawFrame } from '../avatar-pack.js?v=7216119d';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
@@ -616,7 +617,8 @@ function createSession(engine) {
     const idles = idleSheets.idles(r);
     if (r.st === st && r.idles === idles && r.body.textures) return;
     r.idles = idles;
-    const { anim, loop, then, hold } = animForState(st, { idles });
+    const { anim, loop, then, hold } = animForState(st, { idles, still: danceStill() });
+    if (st === DANCE_POSE && r.st !== st) r.danceAt = performance.now();
     const anims = r.pack.anims || {};
     // A painted look paints this animation's sheet the first time someone plays it (G614): the
     // frames hold the still stand until it is in, then fill in place (framesReady).
@@ -697,6 +699,10 @@ function createSession(engine) {
       // #992: so does a region physics changer they stand in (physics-changers-feature).
       const k = Number(engine.query?.('remoteAvatarScale', r.id, at)) || 1;
       r.body.scale.set(crowdScaleX(k, at.dir, true), k);
+      // I1332: a dancer's hop and turn are drawn here (js/dance.js); their name stays where it is.
+      const dance = r.st === DANCE_POSE && at.anim === DANCE_POSE && !danceStill() ? danceStep((t - r.danceAt) / 1000) : null;
+      r.body.y = dance ? -dance.hop * k : 0;
+      if (dance) r.body.scale.x *= dance.flip;
       // Ours: sitting or lying, the name plate comes down over the lower head (js/avatar-poses.js).
       const drop = POSE_PLATE_DROP[poseSheetFor(at.anim)] || 0;
       if (drop !== r.plateDrop) {

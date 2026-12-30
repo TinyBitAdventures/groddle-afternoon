@@ -191,6 +191,14 @@ export const COMMAND_MORE = Object.freeze({
     p: ['Jumping or walking gets you up too.'],
     facts: [{ say: 'Jumping or walking gets you up too', ok: () => says('game.js', "standFromSeat('jump');", "standFromSeat('walk');") && seatCommand('stand', { seated: { id: 'ground', pose: GROUND_POSE } })?.stand === true }],
   },
+  '/dance': {
+    p: ['Everyone on your street sees you dance. Walking, jumping, sitting down, opening a menu or typing /dance again stops it. Not on a ladder, in the air, in water or while you are moving.'],
+    facts: [
+      { say: 'Everyone on your street sees you dance', ok: () => says('js/features/realtime-feature.js', 'danceStep((t - r.danceAt) / 1000)') },
+      { say: 'typing /dance again stops it', ok: () => says('js/features/seats-feature.js', "if (mine?.pose === DANCE_POSE) return done({ ok: engine.standPlayer?.('walk')") },
+      { say: 'opening a menu', ok: () => says('js/features/seats-feature.js', 's?.pose === DANCE_POSE && engine.seatBody?.().acting') },
+    ],
+  },
   '/hall': {
     p: ['If you are in more than one group with a hall, it asks which. Halls with an open house are on that list too. [[how:build-a-group-hall|How to build a Group Hall]].'],
     facts: [

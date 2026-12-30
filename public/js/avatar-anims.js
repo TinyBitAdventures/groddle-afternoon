@@ -92,8 +92,8 @@ const SIT_ANIMS = Object.freeze({
   // Waking from a nap: the eyes open half, then the getting up.
   nap_wake: [9202, 9202, 9202, 9202, 9202, 9202],
 });
-/** The pose states a Glitch can hold (the anim word other players see, js/realtime-client.js). */
-export const POSE_STATES = Object.freeze(Object.keys(SIT_ANIMS).filter((n) => n !== 'nap_wake'));
+/** The pose states a Glitch can hold (the anim word other players see, js/realtime-client.js); 'dance' (I1332, js/dance.js) is the walk's own sheet. */
+export const POSE_STATES = Object.freeze([...Object.keys(SIT_ANIMS).filter((n) => n !== 'nap_wake'), 'dance']);
 
 /** #1638 / #1649 / #1942: active pose for a seat (armchairs and lying poses close their eyes while AFK). */
 export function seatedPoseFor(pose, { afk = false } = {}) {
@@ -277,9 +277,10 @@ export function avatarAnimState(s, last = 'stand') {
 
 /**
  * Which source animation (and whether it loops) plays for a state. With
- * `idles` the stand loops idle4 (STAND); without, it holds idle0.
+ * `idles` the stand loops idle4 (STAND); without, it holds idle0. `still`: this screen wants less
+ * motion, so a dancer stands (js/dance.js danceStill).
  */
-export function animForState(state, { idles = false } = {}) {
+export function animForState(state, { idles = false, still = false } = {}) {
   switch (state) {
     case 'stand': return idles ? { anim: STAND_ANIM, loop: true } : { anim: 'idle0', loop: false };
     case 'idle0': return { anim: 'idle0', loop: false };
@@ -294,6 +295,7 @@ export function animForState(state, { idles = false } = {}) {
     case 'fall': return { anim: 'jumpOver_fall', loop: false, then: FALL_LOOP };
     case 'land': return { anim: 'jumpOver_land', loop: false };
     case 'hit1': case 'hit2': case 'happy': case 'surprise': case 'angry': return { anim: state, loop: false };
+    case 'dance': return still ? { anim: 'idle0', loop: false } : { anim: 'walk2x', loop: true };
     case 'nap_wake': return { anim: state, loop: false };
     default: return POSE_STATES.includes(state) ? { anim: state, loop: true } : { anim: 'idle0', loop: false };
   }

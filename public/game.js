@@ -1047,6 +1047,7 @@ import {
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
 import { turnedSeat } from './js/sit-lie.js?v=75d31c1b';
+import { DANCE_POSE, danceStep, danceStill } from './js/dance.js?v=00000000';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor, seatedPoseFor, STAND_ANIM } from './js/avatar-anims.js?v=7fe9e3ff';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=76abded5';
 import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=db15f807';
@@ -17373,7 +17374,7 @@ function currentSeatPose() {
   return seat.active ? seatedPoseFor(seat.pose, { afk: afkState.afk }) : '';
 }
 
-/** Held in the pose, breathing a little (physics waits while seated). */
+/** Held in the pose, breathing a little (physics waits while seated); dancing (I1332), its hop and turn instead. */
 function holdSeated(dt) {
   player.x = seat.x;
   player.y = seat.y;
@@ -17381,6 +17382,15 @@ function holdSeated(dt) {
   player.vy = 0;
   player.onGround = true;
   player.pivot.y = 0;
+  if (seat.pose === DANCE_POSE) {
+    applyPlayerFacing();
+    if (danceStill()) return;
+    // The feet stay where you stand (what the street is told); only the picture hops and turns.
+    const step = danceStep((Date.now() - seat.since) / 1000);
+    player.scale.x *= step.flip;
+    player.pivot.y = step.hop / (Math.abs(player.scale.y) || 1);
+    return;
+  }
   const asleep = /^(?:nap|doze)_/.test(currentSeatPose());
   const amp = asleep ? SEAT_BREATH.asleep : SEAT_BREATH.awake;
   const hz = asleep ? SEAT_BREATH.asleepHz : SEAT_BREATH.awakeHz;
@@ -17459,7 +17469,7 @@ function applyGlitchState(st) {
     return;
   }
   const idles = Boolean(player.pack?.idleLoader);
-  const { anim, loop, then, hold } = animForState(st, { idles });
+  const { anim, loop, then, hold } = animForState(st, { idles, still: danceStill() });
   player.glitchState = st;
   if (app?.canvas) {
     app.canvas.dataset.playerAnim = st;

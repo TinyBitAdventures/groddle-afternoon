@@ -168,6 +168,8 @@ export const REMAKE_COMMANDS = Object.freeze({
   '/lie': 'Lie down on the nearest sofa or bed in reach, else on the ground where you stand. Already lying down: turn round.',
   '/nap': 'Nap on the nearest bed in reach.',
   '/stand': 'Get up.',
+  // I1332 (Austin 2026-12-30): js/dance.js.
+  '/dance': 'Dance where you stand, until you move or do anything else. Again to stop.',
   '/afk': 'Doze off (AFK), or wake up again.',
   '/clothing': 'Switch to a saved clothing set without changing your face, hair, or skin (/clothing 1, /clothing save [name], or /clothing to list; /outfit also works).',
 });
@@ -183,7 +185,7 @@ export const TEAM_COMMANDS = Object.freeze({
 });
 
 /** The seat commands (REMAKE_COMMANDS above) and the verb each asks seatCommand for. */
-export const SEAT_COMMANDS = Object.freeze({ '/sit': 'sit', '/lie': 'lie', '/nap': 'nap', '/stand': 'stand' });
+export const SEAT_COMMANDS = Object.freeze({ '/sit': 'sit', '/lie': 'lie', '/nap': 'nap', '/stand': 'stand', '/dance': 'dance' });
 
 /** The commands a regular player could use (main.js:1850-1916), in source order. */
 export const PLAYER_COMMANDS = Object.freeze(['/makegod', '/who', '/xyzzy', '/home', '/house', '/tower', '/leave', '/butler', '/beans']);
@@ -219,6 +221,7 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/lie', 'Lie down on a sofa or bed near you, or on the ground']),
   Object.freeze(['/nap', 'Take a nap on a bed near you']),
   Object.freeze(['/stand', 'Get up again']),
+  Object.freeze(['/dance', 'Dance where you stand, until you move (again to stop)']),
   Object.freeze(['/afk', 'Go AFK (doze off), or wake up again']),
   Object.freeze(['/clothing', 'Switch saved outfits (/clothing <number>, or /clothing to list)']),
 ]);
@@ -389,7 +392,7 @@ function travelBlock(ctx) {
  *   { command, treehouse: true }     to your treehouse's door (the treehouse shortcut)
  *   { command, hall: true }          lane hallsocial1203: to your group's hall (features/group-hall-social-feature.js hallGo)
  *   { command, stuck: 'arrival' | 'home-door' | 'tower-door' | 'quest-room' }  /stuck's move
- *   { command, seat: 'sit' | 'lie' | 'nap' | 'stand' }  /sit, /lie, /nap, /stand (features/seats-feature.js seatCommand)
+ *   { command, seat: 'sit' | 'lie' | 'nap' | 'stand' | 'dance' }  /sit, /lie, /nap, /stand, /dance (features/seats-feature.js seatCommand)
  *   { command, code: true }          /code, the team only (ctx.team; null, so unknown, for anyone else): features/code-mode-feature.js
  * ctx.questRoom: the quest room you are in ({ title, solved }), else null.
  *   { command, silent: true }        the source returns without a word
@@ -463,7 +466,8 @@ export function slashPlan(text, ctx = {}) {
     case '/sit':
     case '/lie':
     case '/nap':
-    case '/stand': {
+    case '/stand':
+    case '/dance': {
       if (ctx.dead) return { command, say: SLASH_TEXT.dead };
       if (ctx.busy && command !== '/stand') return { command, say: SLASH_TEXT.busy };
       return { command, seat: SEAT_COMMANDS[command] };

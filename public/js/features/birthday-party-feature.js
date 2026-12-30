@@ -39,6 +39,7 @@ import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { formatPartyClock } from '../party-spaces.js?v=d3bbc51d';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=b22467eb';
+import { danceStep } from '../dance.js?v=00000000';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 import {
   BDAY_ARRIVE_SCREEN,
@@ -597,9 +598,8 @@ function tickGuests(engine, dtMs) {
     if (g.sprite.destroyed) continue;
     g.t += dtMs / 1000;
     if (!g.honoree) {
-      const hop = Math.max(0, Math.sin(g.t * 4.2)) * (Math.floor(g.t / 2.4) % 3 === 0 ? 12 : 4);
+      const { hop, flip } = danceStep(g.t);
       g.sprite.y = g.baseY - hop;
-      const flip = Math.floor(g.t / 0.9) % 2 === 0 ? 1 : -1;
       g.sprite.scale.set((g.sprite.crowdScale || 0.54) * flip, g.sprite.crowdScale || 0.54);
     }
     // Names under the feet, on the rug: over the heads they would cover the gifts on the table.

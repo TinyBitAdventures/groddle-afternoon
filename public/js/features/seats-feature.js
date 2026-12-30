@@ -61,6 +61,9 @@
  * engine.verbInReach), /sit on the ground when there is none, /stand gets up (js/sit-lie.js
  * seatCommand).
  *
+ * /dance (I1332, js/dance.js): held as a sit on the ground is, in the pose 'dance'; /dance again, a
+ * walk, a jump, a menu or a verb ends it.
+ *
  * Online: one `seat` message when you sit, lie or nap, and one when you get up
  * (groddle-afternoon-server seats.go): { f: the piece, pose, side }. The street sees your pose from
  * your moves' anim word too, so a player arriving later sees you seated.
@@ -75,7 +78,8 @@
  * meanwhile (features/energy-decay-feature.js 'resting').
  *
  * QA: ?autostart=1&fresh=1&posedemo=sit_ground sits your Glitch on the ground wherever it lands
- * (a street, a home), as /sit does with no seat in reach (&posefacing=left: facing left first).
+ * (a street, a home), as /sit does with no seat in reach (&posefacing=left: facing left first);
+ * &posedemo=dance: dancing, as /dance does.
  * ?autostart=1&fresh=1&resetgame=1&questoffer=off&homedemo=interior&posedemo=<pose>
  * (sit_chair, sit_sofa, sit_armchair, lie_bed, lie_sofa, nap_bed, sit_bed; `room` just furnishes): a
  * room with a chair, an armchair, a sofa and a bed, and your Glitch in that pose; &posecrowd=N adds N
@@ -95,6 +99,7 @@ import { possessive, readVisitScene } from '../neighbours-mp.js?v=3a19710d';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=75d31c1b';
+import { DANCE_POSE, DANCE_TEXT, danceSeat } from '../dance.js?v=00000000';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=7fe9e3ff';
 import { homesFeature } from './homes-feature.js?v=4a7b375e';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
@@ -907,6 +912,30 @@ function lieOnGround(engine) {
   return '';
 }
 
+/** I1332: /dance where you stand (seated, where you got on); dancing already, it stops. As runSeatCommand's answer. */
+let danceTipShown = false;
+function danceCommand(engine) {
+  const mine = engine.playerSeat?.() || null;
+  const done = (out) => {
+    engine.setData?.('seatCommand', `dance:${out.ok ? out.how : 'refused'}`);
+    return out;
+  };
+  if (mine?.pose === DANCE_POSE) return done({ ok: engine.standPlayer?.('walk') === true, how: 'stand', line: '' });
+  const block = mine ? '' : groundSitBlock(engine.seatBody?.() || {});
+  if (block) return done({ ok: false, how: 'refused', line: block === SIT_LIE_TEXT.inAir ? DANCE_TEXT.inAir : block === SIT_LIE_TEXT.water ? DANCE_TEXT.water : block });
+  const p = engine.player;
+  const from = mine ? { x: mine.standX, y: mine.standY } : { x: p.x, y: p.y };
+  const facing = playerFacing(p) ?? 1;
+  if (mine) engine.standPlayer?.('walk');
+  sitting = null;
+  if (!engine.seatPlayer?.(danceSeat(groundSeat({ ...from, facing })))) return done({ ok: false, how: 'refused', line: SIT_LIE_TEXT.busy });
+  if (!danceTipShown) {
+    danceTipShown = true;
+    engine.toast?.(DANCE_TEXT.tip, 2600);
+  }
+  return done({ ok: true, how: 'dance', line: '' });
+}
+
 /**
  * /sit, /lie, /nap or /stand (features/slash-commands-feature.js): { ok, how, line } (line: what
  * to say when it can't; how: 'seat:<key>', 'ground', 'stand' or 'refused').
@@ -915,6 +944,7 @@ function runSeatCommand(verb, engine) {
   if (!engine.player) return { ok: false, how: 'refused', line: '' };
   // I720: knocked down by the Rook, a command gets you up no more than a key does.
   if (engine.query?.('avatarHeld', engine) === true) return { ok: false, how: 'refused', line: SIT_LIE_TEXT.busy };
+  if (verb === 'dance') return danceCommand(engine);
   redraw(engine);
   const plan = seatCommand(verb, { seated: engine.playerSeat?.() || null, body: engine.seatBody?.() || {}, seats: commandSeats(engine) });
   if (!plan) return null;
@@ -1031,12 +1061,12 @@ function groundDemo(engine, now) {
   if (now - groundDemoAt < 600) return;
   const face = String(engine.param?.('posefacing') || '');
   if (face === 'left' || face === 'right') engine.player.facing = face;
-  demoDone = sitOnGround(engine);
+  demoDone = engine.param?.('posedemo') === DANCE_POSE ? danceCommand(engine).ok : sitOnGround(engine);
 }
 
 function posedemo(engine, now = Date.now()) {
   const want = String(engine.param?.('posedemo') || '');
-  if (want === GROUND_POSE) {
+  if (want === GROUND_POSE || want === DANCE_POSE) {
     groundDemo(engine, now);
     return;
   }
@@ -1205,6 +1235,8 @@ export const seatsFeature = {
       sitting = null;
       engine.standPlayer?.('moved');
     } else if (!s) sitting = null;
+    // I1332: a menu or a verb is something else to do: the dance is over.
+    if (s?.pose === DANCE_POSE && engine.seatBody?.().acting) engine.standPlayer?.('walk');
     syncBedPair(engine);
     syncMyZ(engine);
     syncRemoteZ(engine);

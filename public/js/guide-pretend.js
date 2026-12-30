@@ -684,7 +684,7 @@
   function playerWire(p) {
     // In a hall you come in by a door at its end: they stand further in.
     const off = isHall(at.street) ? (p.id === TANSY ? 230 : 420) : p.at || 200;
-    if (!standing.has(p.id)) standing.set(p.id, { x: Math.round(at.x + off), y: at.y, dir: off > 0 ? -1 : 1, anim: 'stand' });
+    if (!standing.has(p.id)) standing.set(p.id, { x: Math.round(at.x + off), y: at.y, dir: off > 0 ? -1 : 1, anim: state.dance?.includes(p.id) ? 'dance' : 'stand' });
     return { id: p.id, name: p.name, look: p.look, ...standing.get(p.id) };
   }
   const online = (p) => p.online && !ignoring.has(p.id);

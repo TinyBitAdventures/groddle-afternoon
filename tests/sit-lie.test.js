@@ -55,7 +55,7 @@ describe('pose sheets (ours: Glitch had no sit or lie pose)', () => {
   });
 
   it('each pose state loops in its own sheet; waking from a nap plays once', () => {
-    for (const st of POSE_STATES) {
+    for (const st of POSE_STATES.filter((p) => p !== 'dance')) { // I1332: the walk's sheet (tests/dance-i1332.test.js)
       assert.ok(ANIMS[st]?.length, st);
       assert.equal(idleSheetFor(st), poseSheetFor(st), st);
       assert.ok(animForState(st).loop, st);
