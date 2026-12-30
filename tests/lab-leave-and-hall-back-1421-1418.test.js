@@ -145,7 +145,7 @@ const {
 } = await import('../public/js/features/tester-lab-feature.js?v=22ac2212');
 const { teleportationFeature } = await import('../public/js/features/teleportation-feature.js?v=144d0099');
 const { SLASH_TEXT, slashPlan } = await import('../public/js/slash-commands.js?v=6188e52a');
-const { runSlashCommand, slashCommandsFeature, slashContext } = await import('../public/js/features/slash-commands-feature.js?v=c35a2f79');
+const { runSlashCommand, slashCommandsFeature, slashContext } = await import('../public/js/features/slash-commands-feature.js?v=4b76d744');
 const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=22ed396c');
 const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=4175649f');
 const { hallRoomTsid: machineRoomTsid } = await import('../public/js/group-hall-room.js?v=bd836a40');

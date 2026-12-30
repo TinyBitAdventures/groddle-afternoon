@@ -19,7 +19,7 @@ import { runMailFixture, skipDb } from './fixtures/mail-inbox/run.mjs';
 import { MAILBOX_KEEP, createMailboxState, deliverMail, listMailboxMessages, mailHolds, recordSentMail, unreadMailCount } from '../public/js/mailbox.js?v=5629e4f6';
 import { createPlayerSave, restorePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=4b830524';
 import { letterWaits } from '../public/js/player-mail.js?v=98f9fcf9';
-import { takenMailIds } from '../public/js/phone/companion-data.js?v=8aec77df';
+import { takenMailIds } from '../public/js/phone/companion-data.js?v=b3dc2df1';
 
 const HOUR = 3_600_000;
 const now = Date.now();

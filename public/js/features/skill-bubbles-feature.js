@@ -26,7 +26,7 @@
  * last one drawn over another player: <id>:<overlay or item>).
  */
 
-import { actionDurationFor } from '../action-timing.js?v=05dd446c';
+import { actionDurationFor } from '../action-timing.js?v=96c5a299';
 import {
   SKILL_BUBBLE_OFF,
   itemBubbleWord,

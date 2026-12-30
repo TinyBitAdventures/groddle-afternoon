@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { actionDurationFor } from '../public/js/action-timing.js?v=05dd446c';
+import { actionDurationFor } from '../public/js/action-timing.js?v=96c5a299';
 import { cabinetVerbs, sdbVerbs } from '../public/js/home-storage.js?v=f43eb34f';
 import { saleVerbs } from '../public/js/home-street-mp.js?v=90b7869d';
 

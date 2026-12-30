@@ -2168,7 +2168,7 @@
       "encyclopedia/facts/wardrobe.json": "1c7e2f8f",
       "encyclopedia/facts/wardrobe.rows.json": "31454e48",
       "encyclopedia/items/data.json": "8f8e51a2",
-      "encyclopedia/items/facts.json": "910bae31",
+      "encyclopedia/items/facts.json": "a604bf22",
       "encyclopedia/items/planner.json": "a9cce8cb",
       "encyclopedia/map/streets.json": "3952b862",
       "encyclopedia/search.json": "639670a6",
@@ -2196,7 +2196,7 @@
       "restoration/animations/data.json": "042056a6",
       "restoration/gaps.json": "37b7b504",
       "restoration/made.json": "be3ea78b",
-      "world/data.json": "8af940ad",
+      "world/data.json": "bada2408",
       "world/preview.webp": "6c0f58fd",
     },
   };

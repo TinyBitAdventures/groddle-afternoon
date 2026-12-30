@@ -154,7 +154,7 @@ import { gardenGuanoFeature } from './garden-guano-feature.js?v=9d7ed23f'; FEATU
 import { worldDropFeature } from './world-drop-feature.js?v=1692809e'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=d47b0cc0'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=14613893'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=c35a2f79'; FEATURES.push(slashCommandsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=4b76d744'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=71690a11'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=2cd2472b'; FEATURES.push(narakaDrinksFeature);
@@ -197,7 +197,7 @@ import { gravesMpFeature } from './graves-mp-feature.js?v=a7852b0a'; FEATURES.pu
 import { doorKeysFeature } from './door-keys-feature.js?v=2569053b'; FEATURES.push(doorKeysFeature);
 import { spiceStacksFeature } from './spice-stacks-feature.js?v=b8c7544d'; FEATURES.push(spiceStacksFeature);
 import { boardsMpFeature } from './boards-mp-feature.js?v=3a8be94f'; FEATURES.push(boardsMpFeature);
-import { bugReportFeature } from './bug-report-feature.js?v=20f2bc66'; FEATURES.push(bugReportFeature);
+import { bugReportFeature } from './bug-report-feature.js?v=89dfa976'; FEATURES.push(bugReportFeature);
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=99dbab79'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=b37636ee'; FEATURES.push(snapsFeature);
 import { homeStreetMpFeature } from './home-street-mp-feature.js?v=4e9edef1'; FEATURES.push(homeStreetMpFeature);
@@ -255,7 +255,7 @@ import { streetFixesFeature } from './street-fixes-feature.js?v=f0acce22'; FEATU
 import { apartmentTowerRestoreFeature } from './apartment-tower-restore-feature.js?v=45b48730'; FEATURES.push(apartmentTowerRestoreFeature);
 // Lane upkeep (js/upkeep.js): the running cleanup's dirt, laid after the tower look above has put the tower in place.
 import { upkeepFeature } from './upkeep-feature.js?v=f4d75258'; FEATURES.push(upkeepFeature);
-import { skillBubblesFeature } from './skill-bubbles-feature.js?v=d721fa34'; FEATURES.push(skillBubblesFeature);
+import { skillBubblesFeature } from './skill-bubbles-feature.js?v=8ad493e9'; FEATURES.push(skillBubblesFeature);
 // G947 (M3): crews on a home street (help mine, help dig); answers help-mine-feature's queries there.
 import { homeCrewMpFeature } from './home-crew-mp-feature.js?v=c644d7b5'; FEATURES.push(homeCrewMpFeature);
 // TODAYCARD: the start card's Today panel and nudge for a returning player (asks solo-feats for startCardFeat).

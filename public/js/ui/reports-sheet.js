@@ -123,11 +123,11 @@
 import { CREDIT_HOW_PATH, IDEA_LIST_PATH, creditPoints, creditTotal, creditWords, REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=ca601404';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=4aeb3c54';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=98b5b539';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=a4eeb5a8';
 import { focusBack } from './focus-return.js?v=da190597';
 import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=bf16f19e';
-import { lightboxLink } from './picture-lightbox.js?v=9a6f966c';
-import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=934d5624';
+import { lightboxLink } from './picture-lightbox.js?v=665d4d32';
+import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=4f527d8f';
 import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=e86a74b5';
 
 /**

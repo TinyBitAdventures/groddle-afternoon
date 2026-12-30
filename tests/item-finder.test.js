@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FINDER_LOOK_SKILL, FINDER_TEXT, finderCanLook, finderGoLabel, finderItems, finderPlaces, finderRank, finderSlotNow, finderSub, finderWhere, finderZones } from '../public/js/item-finder.js?v=87471188';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=c35a2f79';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=4b76d744';
 import { SLASH_TEXT } from '../public/js/slash-commands.js?v=6188e52a';
 import { EYEBALLERY_SKILL } from '../public/js/features/camera-mode-feature.js?v=49e58164';
 
