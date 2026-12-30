@@ -12629,6 +12629,41 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .status-btn:hover { border-color: var(--accent); color: var(--accent); }
 .status-said:empty { display: none; }
 .status-said { color: var(--text-muted); }
+/* Pins and polls (js/chat-extras.js; I1345). */
+.chat-pins { position: relative; border-bottom: 1px solid var(--border); background: var(--surface-parchment); font-size: var(--fs-sm); }
+.chat-pins-head { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; margin: 0; padding: 4px var(--sp-4); border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.chat-pins-head > svg { flex: none; color: var(--accent); }
+.chat-pins-n { flex: none; font-weight: 800; }
+.chat-pins-first { min-width: 0; overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.chat-pins-list { display: grid; gap: 8px; max-height: min(240px, 40vh); margin: 0; padding: 2px var(--sp-4) 10px; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.chat-pins-list > li { overflow-wrap: anywhere; }
+.chat-pin-text { white-space: pre-line; }
+.chat-pin-off, .chat-poll-close, .chat-poll-btn { min-height: 28px; margin: 0; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-bright); color: var(--text); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
+.chat-pin-off { margin-inline-start: 6px; min-height: 24px; }
+.chat-poll-btn.is-main { border-color: var(--accent); background: var(--accent); color: var(--text-inverse); }
+.chat-poll-btn:disabled { opacity: 0.6; }
+.chat-poll-btn[hidden] { display: none; }
+.chat-poll { display: grid; gap: 4px; max-width: 420px; margin: 4px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-bright); white-space: normal; }
+.chat-poll-q { font-weight: 800; overflow-wrap: anywhere; }
+.chat-poll-option { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; margin: 0; padding: 4px 10px; border: 1px solid var(--border); border-radius: 8px; background: linear-gradient(var(--accent-soft) 0 0) left / var(--part, 0%) 100% no-repeat, var(--surface-bright); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.chat-poll-option[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 800; }
+.chat-poll-option:disabled { cursor: default; color: var(--text); opacity: 1; }
+.chat-poll-text { min-width: 0; overflow-wrap: anywhere; }
+.chat-poll-n { flex: none; font-weight: 800; }
+.chat-poll-foot { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; }
+.chat-poll-close { justify-self: start; }
+.chat-poll-form { display: grid; gap: 8px; padding: var(--sp-3) 0; }
+.chat-poll-answers { display: grid; gap: 6px; }
+.chat-poll-field, .chat-poll-hours { box-sizing: border-box; width: 100%; min-width: 0; min-height: 34px; margin: 0; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-bright); color: var(--text); font: inherit; }
+@media (pointer: coarse) { .chat-poll-field, .chat-poll-hours { font-size: 16px; } .chat-poll-option { min-height: 40px; } }
+.chat-poll-form > .chat-poll-btn { justify-self: start; }
+.chat-poll-multi { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.chat-poll-row { display: flex; flex-wrap: wrap; gap: 8px; }
+:is(.chat-pins-head, .chat-pin-off, .chat-poll-option, .chat-poll-btn, .chat-poll-close, .chat-poll-field, .chat-poll-hours):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.social-pins[hidden], .social-poll-box[hidden], .social-compose > form[hidden] { display: none; }
+.social-pins .chat-pins { border-radius: var(--radius-sm); border-bottom: 0; }
+.line-pin[aria-pressed="true"] { color: var(--accent); }
+.line-pin svg { width: 0.9em; height: 0.9em; }
 /* Who is writing in a small chat (js/chat-typing.js). */
 .social-typing { margin: 0; padding: 0 var(--sp-2) var(--sp-1); color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; }
 .social-typing[hidden] { display: none; }

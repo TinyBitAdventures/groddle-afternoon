@@ -30,7 +30,7 @@ describe('#1557: the static names are not on the lists', () => {
     assert.match(js, /class: 'sd-tabs', role: 'tablist'/);
     assert.match(js, /id: 'sd-view', class: 'sd-view', role: 'tabpanel'/);
     assert.match(js, /class: 'sd-badge', 'aria-hidden': 'true'/);
-    assert.match(js, /head\.append\(title, findBtn, collapseBtn\);/);
+    assert.match(js, /head\.append\(title, pollBtn, findBtn, collapseBtn\);/);
     for (const s of BLOCKED) assert.doesNotMatch(js, new RegExp(`['"]${s.slice(1)}['"]`), `${s} still drawn`);
   });
 });

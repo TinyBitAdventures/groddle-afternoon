@@ -241,6 +241,7 @@ import { chatThreadsFeature } from './chat-threads-feature.js?v=ec9bf553'; FEATU
 import { presenceMpFeature } from './presence-mp-feature.js?v=346bf541'; FEATURES.push(presenceMpFeature);
 import { nameColourFeature } from './name-colour-feature.js?v=00000000'; FEATURES.push(nameColourFeature);
 import { chatTypingFeature } from './chat-typing-feature.js?v=00000000'; FEATURES.push(chatTypingFeature);
+import { chatExtrasFeature } from './chat-extras-feature.js?v=00000000'; FEATURES.push(chatExtrasFeature);
 import { chatSearchFeature } from './chat-search-feature.js?v=00000000'; FEATURES.push(chatSearchFeature);
 import { communityMpFeature } from './community-mp-feature.js?v=af239511'; FEATURES.push(communityMpFeature);
 import { questPlateFeature } from './quest-plate-feature.js?v=8082b7d5'; FEATURES.push(questPlateFeature);

@@ -457,6 +457,19 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
       return buddyCall('Changing your status', 'account/status-words', { method: 'PUT', body: { text, hours } });
     },
 
+    /**
+     * Pins and polls (I1345, site ChatExtras.php) of a chat ('global', 'group-5'): what is 'load', 'pin' (lid, on),
+     * 'poll' ({ q, options, multi, hours }), 'vote' (lid, choices) or 'close' (lid).
+     */
+    async chatExtras(what, key, a, b) {
+      const at = `chat/channels/${key}`;
+      if (what === 'pin') return buddyCall('Pinning the line', `${at}/pins/${a}`, { method: b ? 'PUT' : 'DELETE' });
+      if (what === 'poll') return buddyCall('Starting the poll', `${at}/polls`, { method: 'POST', body: a });
+      if (what === 'vote') return buddyCall('Voting', `${at}/polls/${a}/vote`, { method: 'POST', body: { choices: b } });
+      if (what === 'close') return buddyCall('Closing the poll', `${at}/polls/${a}/close`, { method: 'POST', body: {} });
+      return buddyCall('Loading what is pinned', `${at}/extras`);
+    },
+
     /** How far you have read in each chat, and how many lines came after (I1341, site ChatPlaces.php): { places }. */
     async chatPlaces() {
       return buddyCall('Loading what is new in chat', 'chat/places');

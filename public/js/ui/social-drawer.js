@@ -121,6 +121,7 @@ import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=e863aa8
 import { IM_VERB_ID } from '../player-im.js?v=5615f26b';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=a4ca6cb5';
+import { EXTRAS_TEXT } from '../chat-extras.js?v=00000000';
 import { isTeam, onNameMarks, statusControl, statusNode, teamMark } from '../name-marks.js?v=00000000';
 import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=9819bb8a';
 import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=e253b619';
@@ -233,6 +234,8 @@ export function lastLineText(lines, { label = '', section = '' } = {}) {
 const QUOTE_TEXT = Object.freeze({ button: 'Quote', label: (name) => (name ? `Quote ${name}` : 'Quote your line') });
 
 const ICONS = {
+  poll: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h9M4 10h12M4 15h6"/></svg>',
+  pin: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 1h6v1.6L10 4v3.4l2.6 2.4V11H8.8v3.4L8 16l-.8-1.6V11H3.4V9.8L6 7.4V4L5 2.6z"/></svg>',
   quote: '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 11.2C4 7.6 5.9 5.3 8.6 4.6l.5 1.2c-1.6.6-2.5 1.7-2.6 3h2.4v5H4zm7 0c0-3.6 1.9-5.9 4.6-6.6l.5 1.2c-1.6.6-2.5 1.7-2.6 3h2.4v5H11z"/></svg>',
   // #1656: a muted tab's mark (a bell, struck through), beside its quiet count.
   muted: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 10.5V7a3.5 3.5 0 0 1 6-2.45M11.5 7v3.5l1 1.5h-9"/><path d="M6.5 13.5a1.6 1.6 0 0 0 3 0"/><path d="m2.5 2.5 11 11"/></svg>',
@@ -783,6 +786,75 @@ export function mountSocialDrawer({
     else row.append(b);
     row.classList.add('can-quote');
   }
+  /** I1345: the pin button, for who looks after the chat; pressed for a line that is pinned. */
+  const pinParts = new WeakMap();
+  function decoratePin(row, line, chatId) {
+    const lid = Number(/^l:(\d+)$/.exec(String(line.rk || ''))?.[1]) || 0;
+    let b = pinParts.get(row);
+    if (!lid || !extras?.can(chatId).pin) {
+      b?.remove();
+      pinParts.delete(row);
+      return;
+    }
+    if (!b) {
+      b = el('button', { type: 'button', class: 'line-quote line-pin', 'data-line-pin': String(lid) });
+      b.innerHTML = ICONS.pin;
+      b.addEventListener('pointerdown', (e) => {
+        if (e.button === 0) e.preventDefault?.();
+      });
+      b.addEventListener('click', () => extras.setPin(chatId, lid, !extras.isPinned(chatId, lid)));
+      const after = row.querySelector?.('[data-line-quote]') || row.querySelector?.('[data-react-add]');
+      if (after) row.insertBefore(b, after.nextSibling ?? null);
+      else row.append(b);
+      row.classList.add('can-quote');
+      pinParts.set(row, b);
+    }
+    const on = extras.isPinned(chatId, lid);
+    const label = on ? EXTRAS_TEXT.unpin : EXTRAS_TEXT.pin;
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', label);
+    b.title = label;
+  }
+  function drawPins(t, th) {
+    extras?.show(t.id);
+    const is = extras && !th ? `${t.id}|${extras.rev(t.id)}` : '';
+    if (pinsFor !== is) {
+      pinsFor = is;
+      const node = is ? extras.pinsNode(t.id) : null;
+      pinsBox.replaceChildren(...(node ? [node] : []));
+      pinsBox.hidden = !node;
+    }
+    pollBtn.hidden = !(extras && !th && extras.can(t.id).poll);
+    if (pollFor && (pollFor !== t.id || pollBtn.hidden)) shutPoll();
+    pollBtn.setAttribute('aria-expanded', String(Boolean(pollFor)));
+  }
+  function shutPoll() {
+    pollFor = '';
+    pollBox.replaceChildren();
+    pollBox.hidden = true;
+    if (form) form.hidden = false;
+  }
+  function togglePoll() {
+    if (pollFor) {
+      shutPoll();
+      render();
+      return;
+    }
+    const id = tab;
+    const f = extras?.pollForm(id, (sent) => {
+      shutPoll();
+      render();
+      if (!sent) pollBtn.focus?.();
+    });
+    if (!f || !form) return;
+    pollFor = id;
+    pollBox.replaceChildren(f.node);
+    pollBox.hidden = false;
+    form.hidden = true;
+    render();
+    f.focus();
+  }
+
   function updateThread(tk) {
     const set = threadRows.get(tk);
     if (!set) return 0;
@@ -816,7 +888,7 @@ export function mountSocialDrawer({
   };
   const editable = (chatId, line) => {
     const ed = online && chatId && line?.rk && !line.note && !line.sep ? editorFor(chatId, line) : null;
-    return Boolean(ed && ed.can?.(chatId, line));
+    return Boolean(ed && ed.can?.(chatId, line) && !extras?.isPoll(line.rk)); // a poll stays as it was asked
   };
   function decorateEdit(row, line, chatId) {
     // 1. "(edited)" revision history trigger: available to ALL viewers on any edited line.
@@ -1107,6 +1179,7 @@ export function mountSocialDrawer({
     if (reactUI && line?.rk && !line.note && !line.sep) reactUI.decorate(node, line);
     if (chatId) decorateThread(node, line, chatId);
     if (modChat) decorateQuote(node, line, modChat);
+    if (chatId && (extras || pinParts.has(node))) decoratePin(node, line, chatId);
     if (modChat || editParts.has(node) || revParts.has(node)) decorateEdit(node, line, modChat);
     if (modChat || deleteParts.has(node)) decorateDelete(node, line, modChat);
     return node;
@@ -1174,11 +1247,15 @@ export function mountSocialDrawer({
   // #223: the Activity search's magnifying glass (shown on Activity only) and its box, over the log.
   const findBtn = el('button', { type: 'button', class: 'social-x social-find-btn', 'data-social-find': '', 'aria-controls': 'social-find', 'aria-expanded': 'false', 'aria-label': FIND_TEXT.open, title: FIND_TEXT.open });
   findBtn.innerHTML = ICONS.find;
+  // I1345: a question to the chat that shows (js/chat-extras.js), where you may ask one.
+  const pollBtn = el('button', { type: 'button', class: 'social-x social-find-btn', 'data-social-poll': '', 'aria-expanded': 'false', 'aria-label': `${EXTRAS_TEXT.poll}. ${EXTRAS_TEXT.pollTip}`, title: `${EXTRAS_TEXT.poll}. ${EXTRAS_TEXT.pollTip}`, hidden: true });
+  pollBtn.innerHTML = ICONS.poll;
   const findBar = el('div', { id: 'social-find', class: 'social-find', role: 'search', 'data-social-find-bar': '' });
   const findInput = el('input', { id: 'social-find-input', class: 'social-find-input', type: 'search', autocomplete: 'off', spellcheck: 'false', placeholder: FIND_TEXT.placeholder, 'aria-label': FIND_TEXT.label, 'data-social-find-input': '' });
   findBar.innerHTML = ICONS.find;
   findBar.append(findInput);
-  head.append(title, findBtn, collapseBtn);
+  pollBtn.addEventListener('click', togglePoll);
+  head.append(title, pollBtn, findBtn, collapseBtn);
   const status = el('div', { class: 'social-status', 'data-social-status': '' });
   const presence = el('button', { type: 'button', class: 'social-presence', 'data-social-presence': '' });
   /** The realtime feature's state pill and its Play here button live here. */
@@ -1215,12 +1292,18 @@ export function mountSocialDrawer({
   const localHead = el('div', { class: 'social-local-head', 'data-social-local-head': '' });
   localHead.append(localBar, whoList);
   const log = el('div', { class: 'social-log', role: 'log', tabindex: '0', 'data-social-log': '' });
-  view.append(convHead, viewHead, log);
+  const pinsBox = el('div', { class: 'social-pins', hidden: true });
+  view.append(convHead, viewHead, pinsBox, log);
   // Who is writing in the small chat that shows (js/chat-typing.js). Seen, not read out: it changes all the time.
   const typingLine = el('p', { class: 'social-typing', 'data-social-typing': '', hidden: true });
   let typing = null;
+  /** I1345: the pins and polls (features/chat-extras-feature.js), the chat and state the pins drawn are of, and the chat the poll form is for. */
+  let extras = null;
+  let pinsFor = '';
+  let pollFor = '';
   const compose = el('div', { class: 'social-compose', 'data-social-compose': '' });
-  if (form) compose.append(typingLine, form);
+  const pollBox = el('div', { class: 'social-poll-box', hidden: true });
+  if (form) compose.append(pollBox, typingLine, form);
   if (sendBtn) {
     sendBtn.innerHTML = ICONS.send;
     sendBtn.setAttribute('aria-label', 'Send');
@@ -1721,7 +1804,9 @@ export function mountSocialDrawer({
     const team = online ? teamMark(line.playerId, document) : null;
     p.append(who, ...(team ? [team] : []), document.createTextNode(String(line.text ?? '').includes('\n') ? '\n' : ' '));
     // LINKS (js/chat-links.js): the addresses in what was said are links (text nodes only).
-    appendLinkedText(p, String(line.text ?? ''), { doc: document });
+    const card = extras?.lineCard(line.rk);
+    if (card) p.append(card);
+    else appendLinkedText(p, String(line.text ?? ''), { doc: document });
     if (line.edited > 0 && line.rk) {
       const ed = el('button', {
         type: 'button',
@@ -1744,7 +1829,7 @@ export function mountSocialDrawer({
     if (!c) caches.set(name, (c = createNodeCache()));
     return c;
   }
-  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0, l.mine || l.own ? Boolean(nameColours) : playerNameSlot(l.playerId, l.name || 'Someone'), online && isTeam(l.playerId)]);
+  const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0, l.mine || l.own ? Boolean(nameColours) : playerNameSlot(l.playerId, l.name || 'Someone'), online && isTeam(l.playerId), Boolean(extras?.isPoll(l.rk))]);
   const entryKey = (e) => JSON.stringify(['a', e.id ?? 0, e.kind, e.text, e.html || '', e.count || 1, e.at]);
 
   /**
@@ -2092,6 +2177,7 @@ export function mountSocialDrawer({
   function renderView() {
     const t = current();
     drawTyping();
+    drawPins(t, thread && thread.chat === t.id);
     const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
     renderConvHead(t);
     const th = thread && thread.chat === t.id ? thread : null;
@@ -3478,6 +3564,15 @@ export function mountSocialDrawer({
     setStatusWords(save) {
       statusSave = save || null;
       render();
+    },
+    /** I1345: pins and polls (features/chat-extras-feature.js: js/chat-extras.js createExtras). */
+    setExtras(state) {
+      extras = state || null;
+      render();
+    },
+    /** A chat's pins or polls changed ('': the connection is new). */
+    extrasIn(id) {
+      if (!id || id === tab) render();
     },
     /** The dots of the small chats (features/chat-typing-feature.js: js/chat-typing.js createTyping). */
     setTyping(state) {

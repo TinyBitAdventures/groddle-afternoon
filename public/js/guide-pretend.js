@@ -216,6 +216,20 @@
   });
   /** channel -> its lines, oldest first. */
   const logs = new Map();
+  /** I1345: the pins ('group-9901' -> line ids, newest first) and the polls (line id -> poll). */
+  const pinIds = new Map();
+  const polls = new Map();
+  const chatOfKey = (key) => key.replace(/^group-/, 'group:');
+  const pinsOf = (key) => (pinIds.get(key) || []).map((id) => lines.get(id)).filter(Boolean).map((l) => ({ lid: l.lid, id: l.id, name: l.name, text: l.text, at: l.at, by: me.name }));
+  function askPoll(channel, by, { q, options, multi = false, hours = 24 }, votes = {}) {
+    const l = speak(channel, by, `Poll: ${q}\n${options.map((o, i) => `${i + 1}. ${o}`).join('\n')}`);
+    polls.set(l.lid, { l, q, options, multi, closes: Date.now() + hours * 3600e3, votes: new Map(Object.entries(votes).map(([id, c]) => [Number(id), c])) });
+    return pollWire(l.lid);
+  }
+  function pollWire(lid) {
+    const p = polls.get(lid);
+    return { lid, id: p.l.id, q: p.q, options: p.options, n: p.options.map((_, i) => [...p.votes.values()].filter((c) => c.includes(i)).length), voters: p.votes.size, multi: p.multi, closes: p.closes, closed: p.closes <= Date.now(), mine: p.votes.get(me.id) || [] };
+  }
   const log = (channel) => { if (!logs.has(channel)) logs.set(channel, []); return logs.get(channel); };
   for (const [channel, rows] of Object.entries(world.channels)) {
     for (const [minutes, by, text, more = {}] of rows) {
@@ -373,6 +387,16 @@
       const n = state.away?.[ch] || 0;
       return [ch, { lid: log(ch).at(-1 - n)?.lid || 0, n }];
     })) })],
+    // I1345: pins and polls.
+    ['GET', /^chat\/channels\/([\w-]+)\/extras$/, ([, key]) => {
+      const role = memberOf(groupOf(Number(key.slice(6))))?.role;
+      return { pins: pinsOf(key), polls: [...polls.values()].filter((p) => p.l.channel === chatOfKey(key)).map((p) => pollWire(p.l.lid)), can: { pin: role === 'admin' || role === 'officer', poll: Boolean(role) } };
+    }],
+    ['PUT', /^chat\/channels\/([\w-]+)\/pins\/(\d+)$/, ([, key, lid]) => { pinIds.set(key, [Number(lid), ...(pinIds.get(key) || []).filter((x) => x !== Number(lid))].slice(0, 5)); return { pins: pinsOf(key) }; }],
+    ['DELETE', /^chat\/channels\/([\w-]+)\/pins\/(\d+)$/, ([, key, lid]) => { pinIds.set(key, (pinIds.get(key) || []).filter((x) => x !== Number(lid))); return { pins: pinsOf(key) }; }],
+    ['POST', /^chat\/channels\/([\w-]+)\/polls$/, ([, key], b) => [201, { poll: askPoll(chatOfKey(key), me.id, b) }]],
+    ['POST', /^chat\/channels\/[\w-]+\/polls\/(\d+)\/vote$/, ([, lid], b) => { const p = polls.get(Number(lid)); if (b.choices.length) p.votes.set(me.id, b.choices); else p.votes.delete(me.id); return { poll: pollWire(Number(lid)) }; }],
+    ['POST', /^chat\/channels\/[\w-]+\/polls\/(\d+)\/close$/, ([, lid]) => { polls.get(Number(lid)).closes = Date.now(); return { poll: pollWire(Number(lid)) }; }],
     ['GET', /^name-colours$/, () => ({ picks: nameColours, mine: nameColours[me.id] ?? null, team: state.team || [] })],
     // I1346: a few words of status beside a name.
     ['GET', /^status-words$/, () => ({ words: status })],
@@ -1074,6 +1098,8 @@
   /** What a state's `then` can make happen. */
   const EVENTS = {
     typing: (tab, id) => typingAt(tab, id),
+    poll: (channel, by, ask, votes) => { const p = askPoll(channel, by, ask, votes); push({ t: 'chat_poll', channel, poll: { ...p, mine: undefined } }); },
+    pin: (channel, nth) => { const key = channel.replace(':', '-'); pinIds.set(key, [log(channel).at(nth).lid, ...(pinIds.get(key) || [])]); push({ t: 'chat_pins', channel, pins: pinsOf(key) }); },
     say: sayHere,
     channel: speak,
     im: (by, text) => im(by, by, text),
