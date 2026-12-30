@@ -239,7 +239,7 @@ export function choreVerb(state, neighbour, ctx = {}) {
   if (chore.needs && whole(ctx.have?.[chore.needs.classTsid]) < chore.needs.count) {
     return { ...base, enabled: false, reason: chore.noItem };
   }
-  if (chore.energy && whole(ctx.energy) < chore.energy) return { ...base, enabled: false, reason: "You don't have enough energy." };
+  if (chore.energy && whole(ctx.energy) <= chore.energy) return { ...base, enabled: false, reason: "You don't have enough energy." };
   return { ...base, enabled: true, reason: '' };
 }
 

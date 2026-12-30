@@ -645,6 +645,8 @@ function tickQuoins(engine) {
   if (!p) return;
   const scale = engine.query?.('avatarBodyScale', engine) ?? 1;
   for (const q of [...quoins]) {
+    if (q.sprite && !q.sprite.destroyed) engine.query?.('quoinTint', q.sprite, q.type, engine);
+    if (engine.query?.('quoinIgnored', { typeId: q.type }, engine) === true) continue;
     // Ticket 37: the street quoin's box (items/quoin.js onPlayerCollision 156, js/quoins.js quoinTouches).
     const quoinScale = Math.abs(q.sprite?.scale?.y || 1);
     if (quoinTouches({ x: q.x, y: q.y, typeId: q.type }, p.x, p.y, { scale, quoinScale })) {

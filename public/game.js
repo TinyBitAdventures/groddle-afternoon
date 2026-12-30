@@ -7280,7 +7280,7 @@ function wornTools() {
     icon: e.icon,
     where: layout?.bags?.[e.container]?.label || '',
   }));
-  return repairRows(toolState, stacks, { learned: skillState.learned || [], pc });
+  return repairRows(toolState, stacks, { learned: skillState.learned || [], pc, making: makingNow() });
 }
 
 /** #1955 (js/tool-repairs.js): the repairs under way, from a tool's own menu, a drop or the Repair window. */
@@ -7289,6 +7289,7 @@ const repairRunner = createRepairRunner({
   pc: () => pc,
   learned: () => skillState.learned || [],
   hasTinkertool: () => countItem(inv, 'tinkertool') >= 1,
+  making: () => makingNow(),
   rows: wornTools,
   started({ quote, plan }) {
     const label = quote.condition.label;
@@ -7623,12 +7624,14 @@ function renderPackPopover(classTsid, anchor = null) {
   const hasRepairTool = Boolean(repairTinker);
   // How far the repair gets (tinkertool.js onTick: it stops when energy runs low or the Tinkertool breaks).
   const repairPlan = repairQuote?.ok && repairTinker ? toolRepairPlan(repairQuote, pc.energy, { self: repairTinker.self, tinkertool: repairTinker.points }) : null;
+  const repairBusyMaking = makingNow();
   const canRepair = Boolean(
     repairQuote?.ok &&
     hasRepairTool &&
-    repairPlan?.ok
+    repairPlan?.ok &&
+    !repairBusyMaking
   );
-  // The source's own words for why not (tinkertool.js repair conditions 63-90).
+  // The source's own words for why not (tinkertool.js repair conditions 63-90; pick.js 198 making_is_making).
   const repairReason = !repairQuote?.ok
     ? repairQuote?.reason === 'skill'
       ? 'You need to know Tinkering I to repair this.'
@@ -7639,7 +7642,9 @@ function renderPackPopover(classTsid, anchor = null) {
       ? 'You need a Tinkertool to repair this.'
       : !repairPlan?.ok
         ? repairEnergyRefusal(repairQuote, pc)
-        : '';
+        : repairBusyMaking
+          ? REPAIR_TEXT.busyMaking
+          : '';
   const repairTip = repairTipText(repairQuote, repairPlan, pc);
   // The kind line under the name: the tool's wear, the food's fullness today, the bear's state.
   // A Firefly Jar's line is what it holds (firefly_jar.js getLabel 337-338: "Firefly Jar (3/7)").
@@ -18432,6 +18437,16 @@ function cullEntities(camX, camY, vpW, vpH, _force = false) {
 }
 
 let homeContextCache = null;
+let resolvingHomeContext = false;
+function queryHomeReturnTo(back) {
+  if (resolvingHomeContext) return null;
+  resolvingHomeContext = true;
+  try {
+    return features.query('homeReturnTo', back, engine);
+  } finally {
+    resolvingHomeContext = false;
+  }
+}
 const homeContextKey = {
   inHome: null,
   room: '',
@@ -19715,6 +19730,8 @@ const engine = {
   },
   /** #827: a quest's own street or room here (not a Ticket to Paradise, a Party Space, a race, Crowns or Mayhem). */
   questInstanceHere: () => (anyTransientInstance() && !paradiseIsInstanced()) || engine.instanceHold === 'quest-instances',
+  /** #2129: direct non-querying home ownership check so homeReturnTo/strayExit never re-enter homeContext(). */
+  homeOwned: () => homeState.owned === true,
   homeContext() {
     const inHome = homeIsInstanced();
     const room = homeState.room || 'street';
@@ -19728,7 +19745,9 @@ const engine = {
     const retSrc = homeState.returnLocation || null;
     const retLabel = retSrc?.label || '';
     const unread = unreadMailCount(mailboxState, Date.now());
-    const held = features.query('homeReturnTo', retSrc, engine);
+    // #2129: guard against re-entrancy (a homeReturnTo hook reaching back into homeContext()).
+    const reentrant = resolvingHomeContext;
+    const held = queryHomeReturnTo(retSrc);
     const back = held?.tsid ? held : retSrc;
     const destApt = back?.apartment || null;
     const destTsid = destApt ? destApt.street : (back?.tsid || STREET_INDEX.default);
@@ -19777,8 +19796,8 @@ const engine = {
     const returnLocation = retSrc ? Object.freeze({ ...retSrc }) : null;
     // GATESIGN: where the signpost's Back to Ur leads (the remembered street, else your arrival street).
     // While the tutorial leads it back to Gentle Island, its arm names the island (homeIslandWay).
-    const wayOut = Object.freeze({ tsid: destTsid, label: destLabel, hubName: destHubName, island: Boolean(homeIslandWay({ tsid: destTsid, label: destLabel })) });
-    homeContextCache = Object.freeze({
+    const wayOut = Object.freeze({ tsid: destTsid, label: destLabel, hubName: destHubName, island: !reentrant && Boolean(homeIslandWay({ tsid: destTsid, label: destLabel })) });
+    const result = Object.freeze({
       inHome,
       room,
       place,
@@ -19791,7 +19810,8 @@ const engine = {
       wayOut,
       unread,
     });
-    return homeContextCache;
+    if (!reentrant) homeContextCache = result;
+    return result;
   },
   /** GATESIGN: the Imagination menus' Back to world ({ tsid, label, hubName, tip, art, go }), or null out in the world. */
   homeWayOut: () => homeWayOut(),
@@ -27425,6 +27445,8 @@ async function startWinterWalk(opts = {}) {
 
 function collectWinterWalkMote(entry) {
   if (!entry?.sprite || entry.collected || !winterWalkState) return false;
+  // #2119: respect Quoin Focus on daily-capped Winter Walk motes.
+  if (features.query('quoinIgnored', { typeId: entry.kind }, engine) === true) return false;
   // The motes are iMG quoins in a place that keeps the daily quoin limit (items/quoin.js 159, 236-237);
   // a Qurazy is outside it (159). #298: the first one refused in a walk says why.
   if (winterMoteCapped(entry.kind, quoinState)) {
@@ -27615,6 +27637,7 @@ function updateWinterWalk(dt) {
   const moteBody = features.query('avatarBodyScale', engine) ?? 1;
   for (const entry of winterWalkMotes) {
     if (entry.collected || !entry.sprite?.parent) continue;
+    features.query('quoinTint', entry.sprite, entry.kind, engine);
     entry.sprite.phase += 0.05 * dt;
     entry.sprite.y = entry.sprite.baseY + Math.sin(entry.sprite.phase) * 8;
     const pulse = 1 + Math.sin(entry.sprite.phase * 1.5) * 0.075;
@@ -27987,7 +28010,10 @@ function tickSummersDayAnnexReveal(dt) {
   const veil = bgLayer?.summersDayAnnexVeil;
   if (veil) veil.alpha = 1 - reveal.fade;
   for (const entry of summersDayBonusQuoins) {
-    if (!entry.collected && entry.sprite) entry.sprite.alpha = reveal.fade;
+    if (!entry.collected && entry.sprite) {
+      const ignored = features.query('quoinTint', entry.sprite, entry.type, engine) === true;
+      entry.sprite.alpha = reveal.fade * (ignored ? 0.7 : 1);
+    }
   }
 }
 
@@ -28354,6 +28380,7 @@ function updateSummersDay(dt) {
       q.phase += 0.045 * dt;
       q.y = q.baseY + Math.sin(q.phase) * 4;
       if (!summersDayAnnexReveal?.touched) continue;
+      if (features.query('quoinIgnored', { typeId: entry.type }, engine) === true) continue;
       if (menuTarget || !quoinTouches(q, player.x, player.y, { scale: features.query('avatarBodyScale', engine) ?? 1, quoinScale: q.scale?.y || 1 })) continue;
       // #1323: A Summer's Day Annex is a normal instance under the daily quoin limit (items/quoin.js 159, 236-237).
       if (summersDayQuoinCapped(quoinState)) {
@@ -34097,7 +34124,7 @@ async function switchHomeRoom(room) {
  */
 function homeReturnDestination(back = homeState.returnLocation) {
   // G1319: the tutorial's island stage leads the way out back to Gentle Island (newxp-feature homeReturnTo).
-  const held = features.query('homeReturnTo', back, engine);
+  const held = queryHomeReturnTo(back);
   if (held?.tsid) back = held;
   // #865: back into your apartment: named for it, on its hall's street (the Map's spot and routes).
   if (back?.apartment) return { ...back, tsid: back.apartment.street, label: back.apartment.label, hubName: back.apartment.hall || back.hubName || '' };

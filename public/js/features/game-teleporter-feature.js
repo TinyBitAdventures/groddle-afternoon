@@ -240,4 +240,10 @@ export const gameTeleporterFeature = {
     activate(engine);
     return true;
   },
+
+  /** Host an Event Party Hall Crown Game Teleporter (host-event-feature). */
+  activateCrownTeleporter(engine) {
+    activate(engine);
+    return true;
+  },
 };

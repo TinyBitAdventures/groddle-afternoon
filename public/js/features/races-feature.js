@@ -470,7 +470,9 @@ function buyTicket(classTsid, engine) {
  * party that ends meanwhile sends you on to the party's own way back (inc_instances.js 140-175,
  * party-spaces-feature onStreetEnter). Every other held place keeps its own way out.
  */
-const heldElsewhere = (engine) => engine.transientInstance() && engine.query?.('partyHoldHere', engine) !== true;
+const heldElsewhere = (engine) => engine.transientInstance()
+  && engine.query?.('partyHoldHere', engine) !== true
+  && engine.query?.('hostEventRaceHere', engine) !== true;
 
 function activationBlock(engine) {
   if (run || starting) return 'You are already racing!';
@@ -2160,6 +2162,12 @@ export const racesFeature = {
   labelFor(tsid) {
     if (!/^RACE_[0-9A-F]{16}$/.test(String(tsid || ''))) return null;
     return { street: mp?.street === tsid ? RACES[mp.course]?.title || 'A race' : 'A race', hub: '', hubId: 'scene' };
+  },
+
+  /** Host an Event Party Hall Race Ticket Dispenser (host-event-feature). */
+  openRaceStore(engine) {
+    openStore(engine);
+    return true;
   },
 
   /** Local Chat `Accept?` link (chat-game-links-feature): accept an open race challenge by challenger id. */

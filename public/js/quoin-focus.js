@@ -8,8 +8,8 @@
  *   no respawn, no shards) and is still there for everyone else.
  * - The filter only ever leaves a quoin; every one that is taken goes the ordinary way
  *   (game.js grabWorldQuoin, features/shared-quoins-feature.js), daily limit and all.
- * - It works on streets only. In Paradise, a Party Space, a race, a game or a quest's own place the
- *   quoins are the point, so all of them are collected there (focusWorksHere).
+ * - Works on streets, puzzle streets, and daily-capped quest places. In Paradise, a Party Space,
+ *   a race or a game the quoins are the point, so all of them are collected there (focusWorksHere).
  * - Qurazy is a kind of its own: Focus on another kind never ignores it.
  */
 import { QUOIN_TYPES } from './quoins.js?v=42ba405b';
@@ -72,12 +72,12 @@ export function focusWorksHere({ instance = false, party = false } = {}) {
 }
 
 /**
- * Whether touching this quoin does nothing. `quoin`: { typeId, summersDayBonusIndex, summersDayRewardIndex }:
- * a quoin a quest put out (A Summer's Day) is always collected.
+ * Whether touching this quoin does nothing. `quoin`: { typeId, summersDayRewardIndex }:
+ * the post-completion reward Qurazies on the return street are always collected.
  */
 export function quoinIgnored(state, quoin, { owned = false, here = true } = {}) {
   if (!owned || !here || !quoin || !state.ignored.length) return false;
-  if (Number.isInteger(quoin.summersDayBonusIndex) || Number.isInteger(quoin.summersDayRewardIndex)) return false;
+  if (Number.isInteger(quoin.summersDayRewardIndex)) return false;
   return isIgnored(state, quoin.typeId);
 }
 

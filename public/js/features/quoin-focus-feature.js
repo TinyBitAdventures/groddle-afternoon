@@ -37,8 +37,11 @@ let greyCount = 0;
 const ownsCard = (engine) => Boolean(engine?.pc?.imaginationUpgrades?.includes?.(QUOIN_FOCUS_CARD));
 
 function worksHere(engine) {
+  // #2119: respect Quoin Focus in daily-capped quest rooms (Summer's Day, Winter Walk, quest-instances),
+  // while keeping Paradise, races, games and Party Spaces exempt.
+  const quest = engine.questInstanceHere?.() === true;
   return focusWorksHere({
-    instance: Boolean(engine.transientInstance?.()) || engine.query?.('classicJumpPlace', engine) === true,
+    instance: !quest && (Boolean(engine.transientInstance?.()) || engine.query?.('classicJumpPlace', engine) === true),
     party: isPartyStreet(engine.streetTsid),
   });
 }
@@ -167,6 +170,14 @@ export const quoinFocusFeature = {
   /** game.js quoin pickup, before anything asks for the quoin: true leaves it where it is. */
   quoinIgnored(q, engine) {
     return quoinIgnored(state, q, { owned: ownsCard(engine), here: state.ignored.length > 0 && worksHere(engine) }) || null;
+  },
+
+  /** #2119: paint a non-street quoin sprite (puzzle/quest rooms) grey when ignored, or clear when collected. Returns true when greyed. */
+  quoinTint(sprite, typeId, engine) {
+    if (!sprite || sprite.destroyed) return null;
+    const off = filterOn(engine) && quoinIgnored(state, { typeId }, { owned: true });
+    if (Boolean(sprite.quoinFocusGrey) !== off) paint(engine, sprite, off);
+    return off || null;
   },
 
   /** game.js, a click, tap or right-click on the street: true when it was on a coin and its menu opened. */

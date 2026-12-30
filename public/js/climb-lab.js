@@ -401,16 +401,45 @@ export function closestOnProfile(profile, x, y) {
 }
 
 /** PURE: the hold positions (arc lengths) a free climber can use, `spacing` apart, none on noHolds segments
- * (nor, with overhangNeedsRope and no rope, on overhangs). */
+ * (nor, with overhangNeedsRope and no rope, on overhangs). Anchors boundary holds right at the entry/exit
+ * of any skipped stretch and avoids leaving a tiny stub hold just below the summit (or a skipped stretch). */
 export function holdsOf(profile, { spacing = 54, roped = false, overhangNeedsRope = false } = {}) {
-  const out = [];
-  for (let s = 0; s <= profile.length + 1e-6; s += spacing) {
-    const seg = segmentAt(profile, s);
-    if (!seg?.holds) continue;
-    if (overhangNeedsRope && !roped && seg.kind === 'overhang') continue;
-    out.push(Math.min(s, profile.length));
+  const segs = profile?.segs || [];
+  if (!segs.length) return [];
+  const climbable = (seg) => Boolean(seg?.holds) && !(overhangNeedsRope && !roped && seg.kind === 'overhang');
+  const intervals = [];
+  for (const seg of segs) {
+    if (!climbable(seg)) continue;
+    const prev = intervals[intervals.length - 1];
+    if (prev && Math.abs(prev.b - seg.s0) < 1e-6) prev.b = seg.s1;
+    else intervals.push({ a: seg.s0, b: seg.s1 });
   }
-  if (out[out.length - 1] !== profile.length) out.push(profile.length);
+  const out = [];
+  const minTail = Math.max(2, spacing * 0.4);
+  for (const { a, b } of intervals) {
+    // Keep interior exit holds just inside the climbable segment before a skipped stretch so segmentAt
+    // still reads the climbable surface (not the overhang) while resting at the lip.
+    const end = b < profile.length - 1e-6 ? Math.max(a, b - 0.5) : profile.length;
+    const startIdx = out.length;
+    out.push(a);
+    for (let s = a + spacing; s <= end + 1e-6; s += spacing) {
+      out.push(Math.min(s, end));
+    }
+    const tail = end - out[out.length - 1];
+    if (tail <= 1e-6) {
+      out[out.length - 1] = end;
+    } else if (out.length > startIdx + 1 && tail < minTail) {
+      out[out.length - 1] = end;
+    } else {
+      out.push(end);
+    }
+  }
+  if (!out.length) {
+    out.push(profile.length);
+  } else if (profile.length - out[out.length - 1] > 1e-6) {
+    if (out.length > 1 && profile.length - out[out.length - 1] < minTail) out[out.length - 1] = profile.length;
+    else out.push(profile.length);
+  }
   return out;
 }
 
@@ -598,7 +627,7 @@ export function placeOnWall(c, profile, s, tune) {
   c.s = p.s;
   c.vx = 0;
   c.vy = 0;
-  if (c.look === 'free') {
+  if (c.look === 'free' && p.seg?.kind !== 'ledge') {
     const inset = tune.freeInset;
     c.x = p.x - p.seg.nx * inset;
     c.y = p.y - p.seg.ny * inset;
@@ -1094,7 +1123,7 @@ function stepWalk(c, dir, ctx, dt, dtMs = (dt * 1000) / 60) {
   if (dir !== 0 && dir === c.rampDir && seg.kind !== 'overhang') c.ramp += dtMs;
   else c.ramp = 0;
   c.rampDir = dir;
-  if (dir > 0 && c.s >= profile.length - 0.5) {
+  if (dir > 0 && c.s >= profile.length - 2) {
     events.push({ type: 'top' });
     return events;
   }
@@ -1137,7 +1166,8 @@ function stepWalk(c, dir, ctx, dt, dtMs = (dt * 1000) / 60) {
 function stepFree(c, dir, ctx, dtMs, dt = (dtMs * 60) / 1000) {
   const { profile, tune, holds = [] } = ctx;
   const events = [];
-  c.rot = Math.sin(c.swayT * 2.1) * 0.035;
+  const here = segmentAt(profile, c.s);
+  c.rot = here?.kind === 'ledge' && !c.move ? 0 : Math.sin(c.swayT * 2.1) * 0.035;
   if (c.move?.lunge) {
     // The lunge: up the wall from hold to hold at the street's gravity, the hold caught at the top of
     // the rise (s = from + v0 t - g t^2 / 2). On the face the whole way: a back-to-the-camera climber
@@ -1182,7 +1212,7 @@ function stepFree(c, dir, ctx, dtMs, dt = (dtMs * 60) / 1000) {
   }
   if (dir === 0) return events;
   c.facing = dir;
-  if (dir > 0 && c.s >= profile.length - 0.5) return [{ type: 'top' }];
+  if (dir > 0 && c.s >= profile.length - 2) return [{ type: 'top' }];
   if (dir < 0 && c.s <= 0.5) return [{ type: 'bottom' }];
   const to = nextHold(holds, c.s, dir, tune.holdSpacing * 1.6);
   if (to == null) {
@@ -1202,8 +1232,18 @@ function stepFree(c, dir, ctx, dtMs, dt = (dtMs * 60) / 1000) {
 export function lunge(c, ctx) {
   const { profile, tune, holds = [] } = ctx;
   if (c.move) return [];
+  if (c.s >= profile.length - 2) return [{ type: 'top' }];
   const g = STREET_GRAVITY * (ctx.gravity ?? 1);
-  const hold = lungeTarget(holds, c.s, tune.lungeReach);
+  let hold = lungeTarget(holds, c.s, tune.lungeReach);
+  if (hold == null && tune.overhangNeedsRope && !tune.roped) {
+    const ahead = segmentAt(profile, Math.min(profile.length, c.s + 2));
+    if (ahead?.kind === 'overhang') {
+      hold = nextHold(holds, c.s, 1, tune.lungeReach * 1.5);
+    }
+  }
+  if (hold == null && c.s + tune.lungeReach >= profile.length) {
+    hold = profile.length;
+  }
   const to = hold ?? Math.min(profile.length, c.s + tune.lungeReach);
   const d = Math.max(1, to - c.s);
   const v0 = Math.sqrt(2 * g * d);

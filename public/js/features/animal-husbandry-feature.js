@@ -845,7 +845,7 @@ function addExtraAnimal(engine, classId, x, seedState = {}, tsid) {
     ? extras.filter((e) => e.row.classId === classId).map((e) => e.sprite?.x ?? e.row.x)
     : s.animals.filter((a) => a.classId === classId && !rowFloor(a)).map((a) => a.x);
   const resolved = shown
-    ? resolveAnimalBounds({ x, homeX: x, homeY: engine.player?.y }, { bounds: animalBoundsFor(engine), worldLeft: engine.worldLeft })
+    ? resolveAnimalBounds({ classId, x, homeX: x, homeY: engine.player?.y }, { bounds: animalBoundsFor(engine), worldLeft: engine.worldLeft })
     : { worldLeft: 0, wall: null, yardSide: false, spawnRefY: undefined };
   // Set free in a pen, or before a wall that stops animals: on the side it was set free on.
   const stretch = shown && classId !== 'npc_butterfly' ? sideOfWalls(engine, x, engine.player?.y) : null;

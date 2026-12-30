@@ -78,6 +78,7 @@ import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=31849f60';
 import { addQuarterArm } from './quarter-feature.js?v=362ec7e9';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=212c234b';
+import { houseLot } from '../home-house.js?v=389e2c38';
 import { towerMark } from '../apartment-tower-look.js?v=4c83c7d6';
 import { openNotePicker, openNoteView } from '../note-view.js?v=8406cba4';
 import { homeStreetName, insideQuery, possessive, readVisitScene, visitedTowerName } from '../neighbours-mp.js?v=7c10c3fa';
@@ -170,9 +171,10 @@ const GO_APARTMENT = 'go_apartment';
 export const APT_MARK_CLASS = 'mp_friend_apartment';
 /**
  * #1024: the apartment mark's height (world px) and its gap over the door's top (the door piece's own top,
- * homes-feature houseDoorTop); #1026: `pad` round it for the pointer (the picture is small).
+ * homes-feature houseDoorTop); #1026: `pad` round it for the pointer (the picture is small);
+ * #2122: `roofGap` lifts it clear of the house gable/roof so hovering the house never hits the apartment mark.
  */
-const APT_MARK = Object.freeze({ h: 40, gap: 20, pad: 8 });
+const APT_MARK = Object.freeze({ h: 40, gap: 20, roofGap: 24, pad: 8 });
 const FLOOR_Y = 620;
 const SIGN_ART = { arm: 'assets/ui/signpost/signpost_arm.webp' };
 /** The friends' arms' hit box height (world px): under the post's top arm, Back to Ur (its centre 171 px up). */
@@ -1201,9 +1203,14 @@ function createSession(engine, client) {
     if (!apt || !door || !Number.isFinite(door.x) || !engine.PIXI || !engine.entityLayer) return;
     const box = towerMark(engine.PIXI, apt.tower, { h: APT_MARK.h, restored: engine.query?.('apartmentTowerRestored', apt.tower) === true });
     // The door's hit box reaches from the ground to the door piece's top (homes-feature visitor populate).
+    // #2122: lift the mark above the house roof/gable too so hovering the house never hits "<Owner>'s apartment".
     const doorH = Number(door.height) > 0 ? Number(door.height) : 150;
+    const houseTop = visit?.state?.house
+      ? Math.max(0, -(houseLot(visit.state.house.chassis, visit.state.house.config, visit.state.house.facingRight)?.bounds?.t || 0))
+      : 0;
+    const clearance = Math.max(doorH + APT_MARK.gap, houseTop > 0 ? houseTop + APT_MARK.roofGap : 0);
     box.x = Math.round(door.x);
-    box.y = Math.round((Number.isFinite(door.y) ? door.y : STREET_GROUND_Y) - doorH - APT_MARK.gap);
+    box.y = Math.round((Number.isFinite(door.y) ? door.y : STREET_GROUND_Y) - clearance);
     box.zIndex = 10;
     box.eventMode = 'none';
     // #1026: hovered and clicked as their Tower is (the box's bottom middle at its foot: js/pick.js spriteWorldHitBox).

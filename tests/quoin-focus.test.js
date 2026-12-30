@@ -72,14 +72,14 @@ describe('the rules', () => {
     assert.deepEqual(none, { ignored: [] }, 'a state is never changed in place');
   });
 
-  it('leaves a quoin only with the card, only where it works, and never a quest\'s own', () => {
+  it('leaves a quoin only with the card, only where it works, and keeps reward Qurazies', () => {
     const s = QF.setIgnored(none, 'mood', true);
     const q = { typeId: 'mood' };
     assert.equal(QF.quoinIgnored(s, q, { owned: true }), true);
     assert.equal(QF.quoinIgnored(s, q, { owned: false }), false);
     assert.equal(QF.quoinIgnored(s, q, { owned: true, here: false }), false);
     assert.equal(QF.quoinIgnored(s, { typeId: 'energy' }, { owned: true }), false);
-    assert.equal(QF.quoinIgnored(s, { typeId: 'mood', summersDayBonusIndex: 0 }, { owned: true }), false);
+    assert.equal(QF.quoinIgnored(s, { typeId: 'mood', summersDayBonusIndex: 0 }, { owned: true }), true);
     assert.equal(QF.quoinIgnored(s, { typeId: 'mood', summersDayRewardIndex: 0 }, { owned: true }), false);
     assert.equal(QF.focusWorksHere({}), true);
     assert.equal(QF.focusWorksHere({ instance: true }), false);

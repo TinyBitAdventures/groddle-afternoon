@@ -1594,7 +1594,7 @@ function stunGate(engine) {
   if (orb) return { ok: false, reason: 'Your orb is already gathering imagination.' };
   if (countItem(engine.inv, ORB_CLASS) <= 0) return { ok: false, reason: 'You need a Focusing Orb to stun the Rook.' };
   const cost = soloCost(ROOK_SOURCE.stunEnergy, { armor: armored() });
-  if ((engine.pc.energy || 0) < cost) return { ok: false, reason: ROOK_TEXT.stunTired };
+  if ((engine.pc.energy || 0) <= cost) return { ok: false, reason: ROOK_TEXT.stunTired };
   return { ok: true, cost };
 }
 
@@ -3300,7 +3300,7 @@ function mpStunGate(engine) {
   if (orbOf(a, mpMyId())) return { ok: false, reason: 'You are already focused on an orb.' };
   if (countItem(engine.inv, ORB_CLASS) <= 0) return { ok: false, reason: 'You need a Focusing Orb to stun the Rook.' };
   const cost = costOf(ROOK_SOURCE.stunEnergy, { armor: armored() });
-  if ((engine.pc.energy || 0) < cost) return { ok: false, reason: ROOK_TEXT.stunTired };
+  if ((engine.pc.energy || 0) <= cost) return { ok: false, reason: ROOK_TEXT.stunTired };
   return { ok: true, cost };
 }
 

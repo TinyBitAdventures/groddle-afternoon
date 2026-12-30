@@ -920,6 +920,16 @@ export const mayhemFeature = {
     return true;
   },
 
+  /** Host an Event Party Hall Crown Game Teleporter: join Math Mayhem directly (host-event-feature). */
+  openMayhemStarter(engine) {
+    if (isMp(engine) && busy()) {
+      engine.toast?.('You are already in a game!', 2600);
+      return true;
+    }
+    join(engine);
+    return true;
+  },
+
   onTick(dtMs, now, engine) {
     if (engine.mode === 'multiplayer' && !client) attach(engine);
     const qa = globalThis.groddleQA;

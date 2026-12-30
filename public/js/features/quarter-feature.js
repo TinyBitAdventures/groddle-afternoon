@@ -1847,9 +1847,10 @@ export function lotHouseWanted(engine) {
 
 /** Keep the home's `lotHouse` in step with your lot and your pick (engine.setHomeLotHouse redraws the home street). */
 function syncLotHouse(engine) {
+  // #2122: never let askHeld / Quarter holding sync clobber an active Tier 5 Lab lotHouse.
+  if (engine.homeContext?.()?.lotHouse?.lab === true) return;
   const want = lotHouseWanted(engine);
   if (want === undefined || engine.homeContext?.()?.owned !== true) return;
-  if (want === null && engine.homeContext?.()?.lotHouse?.lab === true) return;
   engine.setHomeLotHouse?.(want);
 }
 
@@ -1863,7 +1864,9 @@ export function quarterHouseCard(engine, target = null) {
     const on = h ? h.homeHouse === true : false;
     return { sprite, name: lotHouseName(sprite), label: lotName(target.lot, target.street), on };
   }
-  const h = multiplayer(engine) ? held.lot : slice.lot;
+  const lotHoldings = holdingsOfKind(engine, 'lot');
+  const room0 = lotHoldings.find((x) => !cleanRoomNo(x.room)) || null;
+  const h = multiplayer(engine) ? (room0 || (!cleanRoomNo(held.lot?.room) ? held.lot : null)) : (!cleanRoomNo(slice.lot?.room) ? slice.lot : room0);
   if (!h?.lot) return null;
   const sprite = lotHouseOf(h.street, h.lot);
   if (!sprite) return null;
@@ -1893,7 +1896,9 @@ export function setLotHouseShown(engine, show, target = null) {
         const saved = await online.account.quarterLook({ homeHouse: want, street: blockOf(target.street)?.tsid || target.street, lot: target.lot });
         const on = saved?.homeHouse === true;
         holdings = holdings.map((h) => (h.kind === 'lot' && h.lot === target.lot && blockOf(h.street) === blockOf(target.street) ? { ...h, homeHouse: on } : h));
-        homesFeature.setLotRoomLotHouse?.(extraRoom, on && sprite ? { street: blockOf(target.street)?.tsid || target.street, lot: target.lot, sprite } : null, engine);
+        if (on || homesFeature.lotRoomHouse?.(extraRoom, engine)?.lotHouse?.lab !== true) {
+          homesFeature.setLotRoomLotHouse?.(extraRoom, on && sprite ? { street: blockOf(target.street)?.tsid || target.street, lot: target.lot, sprite } : null, engine);
+        }
         return true;
       } catch (err) {
         tell(engine, err?.message || QUARTER_TEXT.off);
@@ -1912,7 +1917,18 @@ export function setLotHouseShown(engine, show, target = null) {
   return (async () => {
     try {
       const saved = await online.account.quarterLook({ homeHouse: want });
-      held.lot = { ...held.lot, homeHouse: saved?.homeHouse === true };
+      const on = saved?.homeHouse === true;
+      held.lot = { ...held.lot, homeHouse: on };
+      // #2122: keep `holdings` in sync with `held.lot` so `lotHouseWanted` never reads stale `homeHouse: true`.
+      holdings = holdings.map((h) => (
+        h.kind === 'lot' && (
+          (saved?.street && Number(saved?.lot) > 0)
+            ? (h.lot === Number(saved.lot) && blockOf(h.street) === blockOf(saved.street))
+            : !cleanRoomNo(h.room)
+        )
+          ? { ...h, homeHouse: on }
+          : h
+      ));
       syncLotHouse(engine);
       return true;
     } catch (err) {

@@ -111,7 +111,7 @@ export const MEDITATION_FEATURE_ID = 'meditation';
 const tankOf = (engine) => energyMax(engine?.pc);
 const WINTRY_PLACE = 'GM11E7ODKHO1QJE';
 const ORB_HELD_SIZE = ORB_TOOL_SHEET.displaySize;
-const JUMP_KEYS = new Set([' ', 'w', 'W']);
+const JUMP_KEYS = new Set([' ', 'w', 'W', 'ArrowUp']);
 
 let state = normalizeMeditationState();
 /**
@@ -163,7 +163,7 @@ function upgrades(engine) {
  */
 function levitationPhysics(engine) {
   const m = physicsMultipliers(applyPhysicsAdjustments({}, levitationCards(upgrades(engine)).physics));
-  return { gravity: m.gravity, jump: m.jump };
+  return { gravity: m.gravity, jump: m.jump, airFriction: m.airFriction };
 }
 
 /**
@@ -500,12 +500,14 @@ function liftInAir() {
   // works as anywhere else: Glitch let you levitate in houses; the room's ceiling keeps you out of the attic.
   if (!isLevitating(state, Date.now()) || engine.busy({ ignoreHome: true, ignoreInstance: inHomeVisit(engine) })) return;
   const player = engine.player;
-  if (!player || player.onGround) return;
+  if (!player || player.onGround || player.climbing) return;
   player.vy = Math.min(player.vy, -7.4 * levitationPhysics(engine).jump);
 }
 
 function onKeyDown(event) {
   if (event.repeat || !JUMP_KEYS.has(event.key)) return;
+  const tag = String(event.target?.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || event.target?.isContentEditable) return;
   liftInAir();
 }
 

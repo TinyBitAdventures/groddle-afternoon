@@ -297,8 +297,10 @@ function render() {
   const body = panel.querySelector('[data-hp-body]');
   body.replaceChildren();
   // ChassisPickerUI: every style, each pictured facing the way your house does.
+  let pickSeq = 0;
   const grid = el('div', { class: 'hp-styles', role: 'group', 'aria-label': 'House styles' });
   const pick = (choice) => {
+    pickSeq += 1;
     const act = housePickerChoose(choice, house, effectiveLot);
     if (choice !== 'lot' && activeLabLot) opts?.setLabLotHouse?.(null);
     if (act.lotHouse != null && !activeLabLot) opts?.setLotHouse?.(act.lotHouse);
@@ -337,7 +339,21 @@ function render() {
       const b = el('button', { type: 'button', class: 'hp-style hp-style-lab-lot', 'aria-pressed': c.on ? 'true' : 'false', title: `${c.name} (Tier 5 Architect of Ur exterior)`, dataset: { hpLabLot: c.sprite } });
       b.append(houseThumb(lotHouse(c.sprite, house.facingRight)), el('span', {}, c.name));
       b.addEventListener('click', () => {
-        if (lot?.on) opts?.setLotHouse?.(false);
+        const seq = ++pickSeq;
+        // #2122: apply the Lab exterior immediately so an async setLotHouse(false) cannot race and clobber it;
+        // when setLotHouse is synchronous, clear it first so setLabLotHouse wins cleanly.
+        if (lot?.on) {
+          const res = opts?.setLotHouse?.(false);
+          opts?.setLabLotHouse?.(c.sprite);
+          if (res && typeof res.then === 'function') {
+            res.then(() => {
+              if (seq === pickSeq && !opts?.labLotCards?.().some((x) => x.sprite === c.sprite && x.on)) {
+                opts?.setLabLotHouse?.(c.sprite);
+              }
+            });
+          }
+          return;
+        }
         opts?.setLabLotHouse?.(c.sprite);
       });
       labGrid.append(b);

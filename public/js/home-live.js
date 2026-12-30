@@ -213,6 +213,8 @@ export function homeLiveParts(save, stacks = null) {
       style: systems.home.style || '',
       // G796: the house and its parts (Customize), so visitors see each change.
       house: obj(systems.home.house) || null,
+      // #2122: Quarter / Lab Tier 5 lotHouse exterior, so switching it broadcasts live to visitors.
+      ...(obj(systems.home.lotHouse) ? { lotHouse: systems.home.lotHouse } : {}),
       decor: decorLook(homes.decor),
       cult: homes.cult || null,
       backYard: homes.backYard || null,

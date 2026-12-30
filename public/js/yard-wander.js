@@ -225,8 +225,14 @@ export function resolveAnimalBounds(row = {}, { bounds = null, worldLeft = 0, st
   if (!bounds) {
     return { worldLeft: baseLeft, wall: null, yardSide: false, spawnRefY: savedY };
   }
-  // own-a-model-home: a home with a pen of its own (`pen`): every animal is in it, wherever it was set free.
-  if (bounds.pen === true) return { worldLeft: baseLeft, wall: Number(bounds.wall), yardSide: true, spawnRefY: Number(bounds.yardFloorY) };
+  // own-a-model-home: a home with a pen of its own (`pen`): ground animals stay in it, wherever set free;
+  // #2072: butterflies fly freely across the whole estate instead of being trapped in the basement pen.
+  if (bounds.pen === true) {
+    if (row?.classId === 'npc_butterfly') {
+      return { worldLeft: Number(worldLeft) || 0, wall: null, yardSide: false, spawnRefY: savedY ?? Number(bounds.yardFloorY) };
+    }
+    return { worldLeft: baseLeft, wall: Number(bounds.wall), yardSide: true, spawnRefY: Number(bounds.yardFloorY) };
+  }
   const yardSide = animalOnYardSide({ homeX: row?.homeX ?? row?.x, homeY: savedY ?? null, stick }, bounds);
   const onElevatedRoom = !yardSide && bounds.roomLeft != null && Number.isFinite(Number(bounds.roomLeft));
   const effLeft = onElevatedRoom ? Number(bounds.roomLeft) : baseLeft;

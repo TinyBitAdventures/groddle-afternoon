@@ -295,14 +295,21 @@ function spawnQuoins(engine, def) {
     // Flagged quoins wait for the street's script (Penumbra's covered windows).
     if (q.flag) spr.visible = false;
     engine.entityLayer.addChild(spr);
+    engine.query?.('quoinTint', spr, q.type, engine);
     run.sprites.push(spr);
-    run.quoinViews.set(q.id, { spr, baseY: q.y, phase: (q.x % 97) / 15 });
+    run.quoinViews.set(q.id, { spr, baseY: q.y, phase: (q.x % 97) / 15, type: q.type });
   }
 }
 
 function takeQuoins(engine) {
   const p = engine.player;
+  for (const view of run.quoinViews.values()) {
+    if (view?.spr && !view.spr.destroyed && view.spr.visible) {
+      engine.query?.('quoinTint', view.spr, view.type, engine);
+    }
+  }
   for (const q of quoinsInReach(run.def.quoins, run.taken, p.x, p.y, 34, locationEventsApi.flag)) {
+    if (engine.query?.('quoinIgnored', { typeId: q.type }, engine) === true) continue;
     const opts = q.amount ? { amount: q.amount } : {};
     const result = collectQuoin(engine.quoinState, q.type, engine.pc, opts);
     if (result.reason === 'daily_limit') {
@@ -934,10 +941,10 @@ const deadEnd = (engine, tsid) => noExit(tsid) || engine.query?.('deadEndStreet'
  * G887: the way out of a puzzle street with no road out: where the card took you from, unless that
  * is a dead end too, else the last ordinary street (quest-instances-feature safeWayOut).
  */
-function wayOut(engine, here = engine.streetTsid) {
+function wayOut(engine, here = engine.streetTsid, opts = {}) {
   const r = save.returnTo;
   const prefer = r?.tsid && key(r.tsid) !== key(here) && !deadEnd(engine, r.tsid) ? { tsid: r.tsid, x: r.x, y: r.y } : null;
-  return engine.query?.('safeWayOut', engine, { prefer }) || prefer || { tsid: 'GLI2V0UN7RD1T2J', x: null, y: null };
+  return engine.query?.('safeWayOut', engine, { prefer, allowHome: opts.allowHome }) || prefer || { tsid: 'GLI2V0UN7RD1T2J', x: null, y: null };
 }
 
 /** The puzzle street with no road out you stand on (not a held instance), else null (G887). */
@@ -1461,20 +1468,20 @@ export const puzzlesFeature = {
     return noExitHere(engine) ? leavePuzzle(engine, opts) : null;
   },
 
-  /** #1950: teleporting home (or to an apartment/treehouse/hall) from a puzzle keeps the pre-puzzle Ur street as return location. */
+  /** #1950 / #2129: teleporting home from a no-exit puzzle street (or Map-card puzzle) keeps the pre-puzzle Ur street, never an ordinary connected street like Pusan Fathom. */
   placeReturnTo(engine) {
     const here = key(engine?.streetTsid);
     if (!here || engine?.homeContext?.().inHome) return null;
-    if (!noExitHere(engine) && !defFor(here)) return null;
-    const to = wayBack(engine) || wayOut(engine, here);
+    if (!noExitHere(engine) && !wayBack(engine)) return null;
+    const to = wayBack(engine) || wayOut(engine, here, { allowHome: false });
     return to?.tsid && key(to.tsid) !== here ? { tsid: to.tsid, x: to.x, y: to.y } : null;
   },
 
-  /** #1950: heal any already-saved home returnLocation pointing into a puzzle street. */
+  /** #1950 / #2129: heal any already-saved home returnLocation pointing into a no-exit puzzle street (never ordinary Ur streets with vents/guts). */
   homeReturnTo(back, engine) {
     const tsid = key(back?.tsid);
-    if (!tsid || (!noExit(tsid) && !defFor(tsid))) return null;
-    const to = wayOut(engine, tsid);
+    if (!tsid || !noExit(tsid)) return null;
+    const to = wayOut(engine, tsid, { allowHome: false });
     return to?.tsid && key(to.tsid) !== tsid ? { tsid: to.tsid, x: to.x, y: to.y } : null;
   },
 

@@ -119,7 +119,7 @@ export function getVerbReward(classId, verbId) {
 export function applyVerbReward(pc, reward) {
   if (!pc || !reward) return { energy: 0, mood: 0, xp: 0, ok: false };
   const cost = reward.energyCost || 0;
-  if ((pc.energy || 0) < cost) {
+  if (cost > 0 && (pc.energy || 0) <= cost) {
     return { energy: 0, mood: 0, xp: 0, ok: false };
   }
   // G289: metabolics_lose_energy, nothing lost while dead (inc_metabolics.js 108-122).

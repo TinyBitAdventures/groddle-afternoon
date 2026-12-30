@@ -42,6 +42,7 @@ export const REPAIR_TEXT = Object.freeze({
   noSkill: 'You need to know Tinkering I to repair tools.',
   noTinkertool: 'You need a working Tinkertool to repair these.',
   selfSkill: 'Needs Tinkering III, or another Tinkertool',
+  busyMaking: 'You are too busy making something.',
   energy: (n) => `${n} energy`,
   seconds: (n) => (n === 1 ? '1 second left' : `${n} seconds left`),
   tinkertool: (left, cap) => `Tinkertool: ${left} of ${cap} left.`,
@@ -69,11 +70,13 @@ function repairOpts(state, cls, copy, learned) {
 }
 
 /** PURE: what stands in the way of a repair right now ('' when it can start), in the pack menu's own words. */
-function refusal(state, quote, opts, pc) {
+function refusal(state, quote, opts, pc, making = false) {
   if (!quote.ok) return quote.reason === 'self_skill' ? REPAIR_TEXT.selfSkill : quote.reason === 'skill' ? REPAIR_TEXT.noSkill : REPAIR_TEXT.none;
   const tinker = repairingTinkertool(state, quote.classTsid, quote, opts);
   if (!tinker) return tinkertoolRefusal();
-  return toolRepairPlan(quote, pc?.energy, { self: tinker.self, tinkertool: tinker.points }).ok ? '' : repairEnergyRefusal(quote, pc);
+  if (!toolRepairPlan(quote, pc?.energy, { self: tinker.self, tinkertool: tinker.points }).ok) return repairEnergyRefusal(quote, pc);
+  if (making) return REPAIR_TEXT.busyMaking;
+  return '';
 }
 
 /**
@@ -81,7 +84,7 @@ function refusal(state, quote, opts, pc) {
  * ones first, then the most worn. A Tinkertool goes last: the others need it first. Each row: its key, name and
  * place, its wear, `energy` (what the whole repair takes), `step` (what it takes at a time) and `reason` (why it can't start now, or '').
  */
-export function repairRows(state, stacks, { learned = [], pc = null } = {}) {
+export function repairRows(state, stacks, { learned = [], pc = null, making = false } = {}) {
   const rows = [];
   for (const s of stacks || []) {
     const { classTsid: cls, copy } = s || {};
@@ -111,7 +114,7 @@ export function repairRows(state, stacks, { learned = [], pc = null } = {}) {
       broken: c.broken,
       energy: whole?.energy || 0,
       step: quote.energyPerTwoTicks || 0,
-      reason: refusal(state, quote, opts, pc),
+      reason: refusal(state, quote, opts, pc, making),
     });
   }
   const last = (r) => (r.classTsid === TINKERTOOL ? 1 : 0);
@@ -152,6 +155,7 @@ export function createRepairRunner(game, { now = () => Date.now(), later = (fn, 
   const has = (list, cls, copy) => list.some((r) => r.classTsid === cls && at(r) === copy);
 
   function begin(cls, copy, by = null) {
+    if (game.making?.()) return { ok: false, reason: 'making', msg: REPAIR_TEXT.busyMaking };
     const opts = by != null ? { copy, by } : repairOpts(game.state(), cls, copy, game.learned());
     const out = startToolRepair(game.state(), cls, game.pc(), { ...opts, learned: game.learned(), hasTinkertool: game.hasTinkertool() });
     if (!out.ok) return out;
@@ -226,6 +230,7 @@ export function createRepairRunner(game, { now = () => Date.now(), later = (fn, 
 
   return {
     repair(cls, copy, { by = null } = {}) {
+      if (game.making?.()) return { ok: false, reason: 'making', msg: REPAIR_TEXT.busyMaking };
       if (!live) {
         skipped = [];
         return begin(cls, copy, by);
@@ -241,6 +246,10 @@ export function createRepairRunner(game, { now = () => Date.now(), later = (fn, 
       return line.length < was;
     },
     repairAll() {
+      if (game.making?.()) {
+        game.idle?.({ all: true, done: 0, why: REPAIR_TEXT.busyMaking });
+        return false;
+      }
       all = true;
       skipped = [];
       if (!live) next();

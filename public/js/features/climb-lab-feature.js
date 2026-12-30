@@ -499,6 +499,10 @@ function drawRope(engine) {
   }
 }
 
+function standingOnLedge(c) {
+  return Boolean(c && c.mode === 'wall' && c.look === 'free' && !c.move && segmentAt(st.profile, c.s)?.kind === 'ledge');
+}
+
 function drawGear(engine) {
   const c = st.c;
   const player = engine.player;
@@ -510,8 +514,8 @@ function drawGear(engine) {
   st.overlay.zIndex = player.zIndex || 0;
   st.overlay.rotation = player.rotation || 0;
   st.harness.visible = roped && c.look === 'walk';
-  // The free climber's back is to us: the chalk bag shows on any climber in the free look.
-  st.chalkbag.visible = Boolean(c && c.look === 'free' && (c.mode === 'wall' || c.mode === 'fall'));
+  // The free climber's back is to us: the chalk bag shows on any climber in the free look, except standing on a ledge.
+  st.chalkbag.visible = Boolean(c && c.look === 'free' && (c.mode === 'wall' || c.mode === 'fall') && !standingOnLedge(c));
   const ring = st.ring;
   ring.clear();
   if (c && t.stamina && (c.mode === 'wall' || c.stamina < t.staminaMax)) {
@@ -1149,13 +1153,13 @@ function syncPlayer(engine, moving) {
   player.rotation = c.rot;
   st.moving = moving;
   if (c.mode === 'wall') {
-    if (c.look === 'free') {
+    if (c.look === 'free' && !standingOnLedge(c)) {
       player.onGround = false;
       player.vy = c.move ? (c.move.to > c.move.from ? -1 : 1) : 0;
       player.vx = 0;
       engine.setPlayerAnim?.('climb');
     } else {
-      // The wall-walk: on its feet on the rock; up the wall is facing right, down is facing left.
+      // The wall-walk (or a free climber standing on a ledge): on its feet; up the wall is facing right, down is facing left.
       player.onGround = true;
       player.vy = 0;
       player.vx = moving ? moving * Math.max(1.2, tune().climbSpeed) : (c.facing || 1) * 0.06;
@@ -1371,7 +1375,7 @@ const owner = {
       st.lungeAt = 0;
     }
     if (c.mode === 'wall') {
-      if (keys.up && c.s >= st.profile.length - 0.5 && !c.clip) {
+      if (keys.up && c.s >= st.profile.length - 2 && !c.clip) {
         stepOff(engine, 'top');
         return keys.jump ? 'jumped' : undefined;
       }

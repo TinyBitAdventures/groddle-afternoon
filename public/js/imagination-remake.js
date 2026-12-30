@@ -36,8 +36,8 @@ const RULES = [
   [/^energy_tank$/, 'live', 'Raises the energy tank and refills it.'],
   [/^quoin_multiplier$/, 'live', 'Adds to the quoin multiplier (cap 100).'],
   [/^daily_quoin_limit_[1-5]$/, 'live', 'Daily quoin limit 110 / 120 / 130 / 140 / 150, effective at once.'],
-  // #1710 (js/imagination-remake-cards.js, js/quoin-focus.js).
-  [/^quoin_focus$/, 'live', 'Quoins of a kind you ignore turn grey and stay on the street. In Paradise, parties, races and quest places every quoin is collected.'],
+  // #1710 / #2119 (js/imagination-remake-cards.js, js/quoin-focus.js).
+  [/^quoin_focus$/, 'live', 'Quoins of a kind you ignore turn grey and stay where they are. In Paradise, parties and races every quoin is collected.'],
   [/^brain_capacity$/, 'live', 'Each skill beyond your brain capacity makes study 5% slower; this raises the capacity (max 60).'],
   [/^learntime_/, 'live', 'Skills in this category study faster by the card percentage.'],
   [/^food_variety_bonus$/, 'live', 'Meals you have not eaten lately give bonus iMG.'],

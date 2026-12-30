@@ -993,7 +993,7 @@ function makeContext(engine) {
       return engine.query?.('avatarBodyScale', engine) ?? 1;
     },
     /** A quoin sprite (QUOIN_SHEET row for the type), not yet added. */
-    quoinSprite(type, x, y, scale = 0.6) {
+    quoinSprite(type, x, y, scale = 0.6, opts = {}) {
       const spr = new engine.PIXI.Sprite(quoinTexture(engine.PIXI, type));
       spr.anchor.set(0.5, 0.5);
       spr.scale.set(scale);
@@ -1001,6 +1001,11 @@ function makeContext(engine) {
       spr.y = y;
       spr.baseY = y;
       spr.phase = (x % 97) / 15;
+      if (!opts.ignoreLimit && !opts.uncounted) {
+        c.data._focusQuoins ||= [];
+        c.data._focusQuoins.push({ spr, type });
+        engine.query?.('quoinTint', spr, type, engine);
+      }
       return spr;
     },
     /**
@@ -1009,6 +1014,10 @@ function makeContext(engine) {
      * alone (an ignore_quoin_limit place, Top of the Tree) is not counted but still stops at it.
      */
     collectQuoin(type, x, y, opts = {}) {
+      // #2119: respect Quoin Focus in daily-capped quest rooms (not ignoreLimit / uncounted objective rooms).
+      if (!opts.ignoreLimit && !opts.uncounted && engine.query?.('quoinIgnored', { typeId: type }, engine) === true) {
+        return { ok: false, ignored: true, reason: 'quoin_focus' };
+      }
       const state = engine.quoinState;
       const result = collectQuoin(state, type, engine.pc, {
         ...opts,
@@ -1598,10 +1607,11 @@ function strayRoom(engine) {
   return { roomId, title: engine.street?.label || loaded.get(roomId)?.title || '' };
 }
 
-/** Where a stray goes (js/quest-instance.js strayWayOut): never a dead end (G887). */
-function strayExit(engine) {
+/** Where a stray goes (js/quest-instance.js strayWayOut): never a dead end (G887). #2129: never call homeContext() here. */
+function strayExit(engine, { allowHome = true } = {}) {
   if (save.lastStreet && !ordinaryStreet(save.lastStreet.tsid, engine)) save.lastStreet = null;
-  return strayWayOut({ lastStreet: save.lastStreet, homeTsid: engine?.homeContext?.()?.owned ? HOME_STREET_TSID : null });
+  const homeOwned = allowHome && (typeof engine?.homeOwned === 'function' ? engine.homeOwned() : false);
+  return strayWayOut({ lastStreet: save.lastStreet, homeTsid: homeOwned ? HOME_STREET_TSID : null });
 }
 
 const gKey = (tsid) => { const s = String(tsid || ''); return s.startsWith('L') ? `G${s.slice(1)}` : s; };
@@ -2069,9 +2079,10 @@ export const questInstancesFeature = {
    * G887: the way out of a dead end for other features (puzzles-feature, dead-ends-feature):
    * `prefer` (where you came in) unless it is a dead end itself, else the stray's way out.
    */
-  safeWayOut(engine, { prefer = null } = {}) {
-    const back = liveBack(prefer);
-    return back ? { tsid: back.tsid, x: back.x, y: back.y } : strayExit(engine);
+  safeWayOut(engine, { prefer = null, allowHome = true } = {}) {
+    const raw = liveBack(prefer);
+    const back = raw && (allowHome || raw.tsid !== HOME_STREET_TSID) ? raw : null;
+    return back ? { tsid: back.tsid, x: back.x, y: back.y } : strayExit(engine, { allowHome });
   },
 
   /**
@@ -2118,26 +2129,26 @@ export const questInstancesFeature = {
     return { ok: false, msg: room?.travelText || "You can't travel from here. Use Leave to go back." };
   },
 
-  /** #1950: refuse UI Teleport Home while an active unheld quest room runs (matching /home's instance check). */
+  /** #1950 / #2129: refuse UI Teleport Home while an active unheld quest room runs (returns { ok: false, msg } per game.js homeTripBlock). */
   homeTripGate() {
     if (!run || heldNow()) return null;
-    return room?.travelText || "You can't teleport home from here. Use Leave to go back.";
+    return { ok: false, msg: room?.travelText || "You can't teleport home from here. Use Leave to go back." };
   },
 
-  /** #1950: leaving a stray/unheld quest-instance or dead-end street for home keeps a safe Ur street as return location. */
+  /** #1950 / #2129: leaving a stray/unheld quest-instance or dead-end street for home keeps a safe Ur street as return location. */
   placeReturnTo(engine) {
     const here = gKey(engine?.streetTsid);
     if (!here || engine?.homeContext?.().inHome) return null;
     if (!instanceKind(here, engine) && !deadEndStreet(here, engine)) return null;
-    const to = questInstancesFeature.safeWayOut(engine);
+    const to = questInstancesFeature.safeWayOut(engine, { allowHome: false });
     return to?.tsid && gKey(to.tsid) !== here ? { tsid: to.tsid, x: to.x, y: to.y } : null;
   },
 
-  /** #1950: heal any already-saved home returnLocation pointing into a quest instance or dead-end street. */
+  /** #1950 / #2129: heal any already-saved home returnLocation pointing into a quest instance or dead-end street. */
   homeReturnTo(back, engine) {
     const tsid = gKey(back?.tsid);
     if (!tsid || (!instanceKind(tsid, engine) && !deadEndStreet(tsid, engine))) return null;
-    const to = questInstancesFeature.safeWayOut(engine);
+    const to = questInstancesFeature.safeWayOut(engine, { allowHome: false });
     return to?.tsid && gKey(to.tsid) !== tsid ? { tsid: to.tsid, x: to.x, y: to.y } : null;
   },
 
@@ -2304,6 +2315,11 @@ export const questInstancesFeature = {
         return;
       }
       if (!ctx.data._awaitStreet) {
+        if (ctx.data._focusQuoins?.length) {
+          for (const q of ctx.data._focusQuoins) {
+            if (q.spr && !q.spr.destroyed && q.spr.parent) engine.query?.('quoinTint', q.spr, q.type, engine);
+          }
+        }
         room.tick?.(ctx, dtMs, now);
         if (run && ctx) maybeAskStuck(engine, now);
       }

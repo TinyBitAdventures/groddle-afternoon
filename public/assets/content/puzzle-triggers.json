@@ -5658,10 +5658,10 @@
     },
     {
      "id": "water",
-     "x": 2418,
-     "y": 1000,
-     "w": 806,
-     "h": 253,
+     "x": 2414,
+     "y": 1010,
+     "w": 822,
+     "h": 263,
      "onEnter": [
       "set_phys",
       "swim_on"
@@ -5671,18 +5671,19 @@
     },
     {
      "id": "drown",
-     "x": 2418,
-     "y": 870,
-     "w": 806,
-     "h": 50,
+     "x": 2414,
+     "y": 1010,
+     "w": 830,
+     "h": 190,
      "onEnter": [
-      "cant_swim_on"
+      "cant_swim_on",
+      "reset_phys"
      ],
      "teleport": {
       "x": 2790,
       "y": 624
      },
-     "why": "The archive’s one Collision-triggered Teleporter plus the box that fired cant_swim_on: sinking to the bottom of the pool puts you back on the pier under \"Oh. Can’t swim.\" (1791, -359), and dontswim keeps the spacebar sign from coming back. Recording 1:09-1:13: the player sinks, then stands on the pier under that line; the lost teleporter’s target is the pier deck under the sign (1790, -376). The box lies on the pool floor the remake gives a street with no platform there (its ground line, y -130): about 120 px under the surface, which the sink cap of 49 px/s covers in the recording’s 2-3 s"
+     "why": "The archive’s one Collision-triggered Teleporter plus the box that fired cant_swim_on: sinking to the bottom of the pool puts you back on the pier under \"Oh. Can’t swim.\" (1791, -359), and dontswim keeps the spacebar sign from coming back. Recording 1:09-1:13: the player sinks, then stands on the pier under that line; the lost teleporter’s target is the pier deck under the sign (1790, -376). #2103: covers the full wall-to-wall width (x 1999..2829) and full depth down to streetBottomY (y 820..1014) so a player hugging the left wall or sinking past -130 always teleports back onto the pier with swim physics cleared"
     },
     {
      "id": "reset_pier",
@@ -5749,14 +5750,14 @@
     },
     {
      "id": "reset_bank",
-     "x": 1936,
+     "x": 1932,
      "y": 770,
-     "w": 152,
+     "w": 144,
      "h": 110,
      "onEnter": [
       "reset_phys"
      ],
-     "why": "reset_phys on the left bank (plats 953/098, x 860-1012, y -244..-287), where you climb out of the pool west of wall 1005; the third flitterbug sits right over it"
+     "why": "reset_phys on the left bank (plats 953/098, x 860-1012, y -244..-287), stopping at wall_1335577138905 (x 2005) so swimming against the left pool wall cannot clear swim physics while submerged (#2103)"
     },
     {
      "id": "owl_3",

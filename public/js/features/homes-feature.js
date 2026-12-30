@@ -188,6 +188,7 @@ import {
   placementRoom,
   quoteInteriorExpansion,
   quoteInteriorUnexpand,
+  recordExpansionPaid,
   renderOrder,
   screenAngleLabel,
   SEGMENT_W,
@@ -1167,12 +1168,14 @@ function lotRoomFor(n) {
   if (!isRoomOf('lot', room)) return null;
   let row = lotRooms.get(room);
   if (!row) {
+    const cult = createBackYardState({}, { room });
     row = {
       decor: normalizeHomeDecorState({ yardDoor: true, starterKit: true }),
-      cult: createBackYardState({}, { room }),
+      cult,
       house: null,
       lotHouse: null,
       yardStyle: null,
+      houseX: homeStreetLayout(cult).houseX,
     };
     lotRooms.set(room, row);
     lotRoomsKnown = true;
@@ -1180,6 +1183,7 @@ function lotRoomFor(n) {
   row.decor ||= normalizeHomeDecorState({ yardDoor: true, starterKit: true });
   row.cult ||= createBackYardState({}, { room });
   row.cult.homeRoom = room;
+  if (!Number.isFinite(row.houseX)) row.houseX = homeStreetLayout(row.cult).houseX;
   lotDecors();
   return row;
 }
@@ -1188,7 +1192,7 @@ function lotRoomFor(n) {
 function lotRoomsSaved() {
   const out = {};
   for (const [n, row] of [...lotRooms].sort((a, b) => a[0] - b[0])) {
-    const { storage, styles, houseRadio, yard, house, lotHouse, yardStyle: ys, ...rest } = row.decor || {};
+    const { storage, styles, houseRadio, yard, house, lotHouse, yardStyle: ys, houseX, ...rest } = row.decor || {};
     out[n] = {
       ...rest,
       ...(houseRadioState().owned ? { houseRadio: roomRadioState(row.decor) } : {}),
@@ -1196,6 +1200,7 @@ function lotRoomsSaved() {
       ...(row.house ? { house: row.house } : {}),
       ...(row.lotHouse ? { lotHouse: row.lotHouse } : {}),
       ...(row.yardStyle ? { yardStyle: row.yardStyle } : {}),
+      ...(Number.isFinite(row.houseX) ? { houseX: row.houseX } : {}),
     };
   }
   return out;
@@ -1209,13 +1214,16 @@ function restoreLotRooms(slice) {
   for (const [k, row] of Object.entries(rows && typeof rows === 'object' && !Array.isArray(rows) ? rows : {})) {
     const room = cleanRoomNo(k);
     if (!row || typeof row !== 'object' || Array.isArray(row) || !isRoomOf('lot', room)) continue;
-    const { yard, house, lotHouse, yardStyle: ys, ...rest } = row;
+    const { yard, house, lotHouse, yardStyle: ys, houseX, ...rest } = row;
+    const cult = createBackYardState(yard && typeof yard === 'object' ? yard : {}, { room });
+    const hx = Number(houseX);
     lotRooms.set(room, {
       decor: normalizeHomeDecorState({ ...rest, yardDoor: true, starterKit: true }),
-      cult: createBackYardState(yard && typeof yard === 'object' ? yard : {}, { room }),
+      cult,
       house: house && typeof house === 'object' && typeof house.chassis === 'string' ? houseOf(house) : null,
       lotHouse: lotHouse && typeof lotHouse === 'object' && typeof lotHouse.sprite === 'string' ? { ...lotHouse } : null,
       yardStyle: YARD_STYLE_BY_KEY[ys]?.built ? ys : null,
+      houseX: Number.isFinite(hx) ? hx : homeStreetLayout(cult).houseX,
     });
   }
   lotDecors();
@@ -2138,13 +2146,19 @@ export function towerFloorAboveIndex(tower, floor) {
  * street shows, its owner's or (a visit: the visit's homeContext) the owner's; null for a Quarter lot's house,
  * which keeps the attic's beam frame. A picked lot house is in homeContext `lotHouse`, a visited one in `house`.
  */
-function roofTopOf(engine) {
-  return roofTopStyle(houseOnShow(engine));
+function roofTopOf(engine, opts = null) {
+  return roofTopStyle(houseOnShow(engine, opts));
 }
 
-/** The house whose rooms are on show: your own as its street shows it, or (a visit) the owner's. */
-function houseOnShow(engine) {
+/** The house whose rooms are on show: your own as its street shows it, an extra Quarter lot's own house (W307), or (a visit) the owner's. */
+function houseOnShow(engine, opts = null) {
   const ctx = engine?.homeContext?.() || {};
+  const lotRoom = cleanRoomNo(opts?.lotRoom) || (inLotHome() ? cleanRoomNo(scene?.lotRoom) : 0);
+  if (lotRoom > 0) {
+    const row = lotRoomFor(lotRoom);
+    const style = ctx.style || 'meadow';
+    return shownHouse(row?.house || houseOf(style), row?.lotHouse || null, style);
+  }
   return ctx.lotHouse ? shownOwnHouse(engine) : houseOf(ctx.house || ctx.style || 'meadow');
 }
 
@@ -2160,7 +2174,7 @@ function shellRoom(opts = {}, engine = null) {
     leftOpen: Boolean(opts.yard),
     above: tower ? opts.towerAbove?.state || null : floorAbove(floors, houseDecor, decor),
     cap: tower && !opts.towerAbove,
-    roof: roofTopOf(engine),
+    roof: roofTopOf(engine, opts),
     roofWalk: opts.roofWalk === true,
   });
 }
@@ -2817,6 +2831,24 @@ function syncHouseShift(engine) {
 }
 
 /**
+ * W307: once per change of an extra Quarter lot house's world x (expanding its back yard), shift
+ * its own room's stacks and husbandry rows without touching the starter house.
+ */
+function syncLotShift(engine, room) {
+  const row = lotRoomFor(room);
+  if (!row) return 0;
+  const now = houseX0(row.cult);
+  if (!Number.isFinite(row.houseX)) {
+    row.houseX = now;
+    return 0;
+  }
+  if (row.houseX === now) return 0;
+  const dx = now - row.houseX;
+  row.houseX = now;
+  return shiftShownRoom(engine, homeRoomKey('lot', room), dx);
+}
+
+/**
  * G226: everything kept in a home room's world x moves by `dx`: the stacks
  * dropped there, Animal Husbandry's piles, animals, sticks and machines there, and
  * (through the `homeRoomShifted` query) a Craftybot standing there. In the
@@ -2827,8 +2859,11 @@ function syncHouseShift(engine) {
  */
 function shiftShownRoom(engine, room, dx) {
   if (!dx) return 0;
-  const tsid = room === 'interior' ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
-  let moved = shiftInteriorRows(ownGroundRows(engine, tsid), dx);
+  const isLot = typeof room === 'string' && room.startsWith('RH_HOME_LOT_');
+  const tsid = isLot ? room : room === 'interior' ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
+  const stacksMoved = shiftInteriorRows(ownGroundRows(engine, tsid), dx);
+  let moved = stacksMoved;
+  if (stacksMoved) engine.droppedItemsChanged?.();
   // The house's herd too (its back yard's animals, sticks and machines: Remote Herdkeeping works there, Austin
   // 2026-11-28); shiftHusbandryRows moves only the ground floor's rows (an upper floor's start at its own 0).
   moved += shiftHusbandryRows(engine.streetSlot?.('animal-husbandry', tsid), dx);
@@ -7562,6 +7597,19 @@ function decorateBannerActions(engine) {
       onClick: () => changeBook(engine, { hidden: false }),
     }] : [])];
   }
+  if (inLotHome()) {
+    const about = `Your house is ${decor.wallSegments} wall segments wide (the most is 20). Each extra segment takes one Wall Segment, made with a Construction Tool.`;
+    return [
+      {
+        label: 'Expand',
+        icon: '↔',
+        title: about,
+        attrs: { 'data-home-expand': 'house', 'aria-haspopup': 'dialog', 'aria-controls': 'homes-expand' },
+        onClick: () => openHouseExpandDialog(engine),
+      },
+      { label: UNEXPAND_TEXT.button, attrs: { 'data-home-unexpand': 'house' }, onClick: () => confirmUnexpand(engine) },
+    ];
+  }
   const quote = quoteHouseExpansion(floors, houseDecor, engine.inv);
   const many = floorCount(floors) > 1;
   const about = many
@@ -8045,9 +8093,9 @@ function syncFurnitureTray(engine, now) {
 function furnitureTray(engine) {
   trayGoodsDrawn = trayGoods(engine);
   // #782: a Tower floor's tray leaves the House Radio out (it plays in the house, and #995 your apartment and
-  // your treehouse), and so does a place where one stands already (#995: one each). Your apartment and your
-  // treehouse: no Door (it builds a house floor).
-  const list = listPlaceable(decor, engine.inv).filter((row) => !(row.classTsid === HOUSE_RADIO_CLASS && houseRadioRefusalHere()) && !(builtToSize() && row.classTsid === DOOR_CLASS));
+  // your treehouse), and so does a place where one stands already (#995: one each). Your apartment, treehouse,
+  // model home, and extra Quarter lot houses (W307: single-floor): no Door (it builds a house floor).
+  const list = listPlaceable(decor, engine.inv).filter((row) => !(row.classTsid === HOUSE_RADIO_CLASS && houseRadioRefusalHere()) && !((builtToSize() || inLotHome()) && row.classTsid === DOOR_CLASS));
   const filters = trayFilters(list);
   if (!filters.some((f) => f.id === trayFilter)) trayFilter = 'all';
   const rows = filterTiles(list, trayFilter);
@@ -9260,16 +9308,21 @@ function boxToFloor(engine, id) {
   return { ok: true, classTsid: cls, qty: taken.qty };
 }
 
+/** W307: extra Quarter lot houses (room 1..99) are single-floor and cannot add upper floors. */
+const LOT_DOOR_REFUSAL = 'Extra Quarter lot houses are single-floor and cannot add upper floors.';
+
 function expandHouse(engine) {
   // Your apartment (js/apartment.js) is the size its art is: Glitch's apartments had no expansions. The treehouse neither.
   if (inApartment()) return { ok: false, reason: 'apartment' };
   if (inTreehouse()) return { ok: false, reason: 'treehouse' };
   if (inModelHome()) return { ok: false, reason: 'model' };
-  const result = inTower() ? expandInterior(decor, engine.inv) : expandHouseFloors(floors, houseDecor, engine.inv);
+  const result = (inTower() || inLotHome()) ? expandInterior(decor, engine.inv) : expandHouseFloors(floors, houseDecor, engine.inv);
   if (!result.ok) {
     engine.toast(result.msg || 'You cannot expand right now.');
     return result;
   }
+  // W307: record the Wall Segment paid on an extra Quarter lot so un-expanding refunds cleanly (even 7->6->7->6).
+  if (inLotHome()) recordExpansionPaid(decor, { wall_segment: 1 });
   engine.pushActivity(`You added a wall segment. Your house is now ${result.wallSegments} segments wide.`);
   engine.toast('A little more room to live in.', 2200);
   engine.refreshPack();
@@ -9319,6 +9372,7 @@ function closeHouseExpandDialog(engine) {
 /** What the dialog depends on: the house, the floor project, and what the player holds of each item. */
 function houseExpandKey(engine) {
   const inv = engine.inv || {};
+  if (inLotHome()) return `lot:${scene.lotRoom}:${decor.wallSegments}:${inv.wall_segment || 0}`;
   return `${houseDecor.wallSegments}:${floorCount(floors)}:${floors.pending ? 1 : 0}:${inv.wall_segment || 0}:${inv.grade_aa_earth_block || 0}:${inv.girder || 0}`;
 }
 
@@ -9335,7 +9389,7 @@ function drawHouseExpandDialog(engine, force = false) {
   const key = houseExpandKey(engine);
   if (!force && key === expandDrawn) return;
   expandDrawn = key;
-  const view = houseExpandView(floors, houseDecor, engine.inv);
+  const view = inLotHome() ? houseExpandView(createFloorsState(), decor, engine.inv) : houseExpandView(floors, houseDecor, engine.inv);
   const box = ui.expand;
   const head = el('div', { class: 'hb-pop-head hb-expand-head' }, [
     el('strong', { id: 'homes-expand-title', text: view.title }),
@@ -9454,7 +9508,9 @@ function shiftUnexpandedStacks(engine, edge) {
   if (!Number.isFinite(edge)) return 0;
   const places = inTower()
     ? [[towerDropTsid(scene.tower), 0]]
-    : [[HOME_INTERIOR_TSID, savedHouseX ?? houseX0()], ...floors.upper.map((_, i) => [`${HOUSE_FLOOR_DROP_PREFIX}${i + 1}`, 0])];
+    : inLotHome()
+      ? [[homeRoomKey('lot', scene.lotRoom), roomX0()]]
+      : [[HOME_INTERIOR_TSID, savedHouseX ?? houseX0()], ...floors.upper.map((_, i) => [`${HOUSE_FLOOR_DROP_PREFIX}${i + 1}`, 0])];
   let moved = 0;
   for (const [tsid, x0] of places) moved += shiftRowsFrom(ownGroundRows(engine, tsid), x0 + edge, -SEGMENT_W);
   if (moved) engine.droppedItemsChanged?.();
@@ -9468,7 +9524,7 @@ function confirmUnexpand(engine) {
   if (inApartment()) return { ok: false, reason: 'apartment' };
   if (inTreehouse()) return { ok: false, reason: 'treehouse' };
   if (inModelHome()) return { ok: false, reason: 'model' };
-  const quote = inTower() ? quoteInteriorUnexpand(decor) : quoteHouseUnexpand(floors, houseDecor);
+  const quote = (inTower() || inLotHome()) ? quoteInteriorUnexpand(decor) : quoteHouseUnexpand(floors, houseDecor);
   if (!quote.ok) {
     engine.toast(quote.msg, 2400);
     return quote;
@@ -9491,14 +9547,14 @@ function unexpandHouse(engine) {
   if (inApartment()) return { ok: false, reason: 'apartment' };
   if (inTreehouse()) return { ok: false, reason: 'treehouse' };
   if (inModelHome()) return { ok: false, reason: 'model' };
-  const result = inTower() ? unexpandInterior(decor, engine.inv) : unexpandHouseFloors(floors, houseDecor, engine.inv);
+  const result = (inTower() || inLotHome()) ? unexpandInterior(decor, engine.inv) : unexpandHouseFloors(floors, houseDecor, engine.inv);
   if (!result.ok) {
     engine.toast(result.msg || UNEXPAND_TEXT.min);
     return result;
   }
   // homes_unexpand moves players standing in the last 300 px over too.
   const p = engine.player;
-  if (p && houseFloorHere() != null && p.x - roomX0() >= result.edge) p.x -= 150;
+  if (p && (houseFloorHere() != null || inLotHome()) && p.x - roomX0() >= result.edge) p.x -= 150;
   shiftUnexpandedStacks(engine, result.edge);
   engine.pushActivity(Object.keys(result.items).length ? `You un-expanded your house. Refunded: ${refundList(result.items)}.` : 'You un-expanded your house.');
   engine.refreshPack();
@@ -9522,6 +9578,8 @@ function growYard(engine, side) {
     : `You expanded your street to the ${side} for ${result.cost.toLocaleString()} iMG.`);
   // home_add_expansion 2742-2744 / 2784-2787: the last one bought counts toward Landgrabber.
   if (result.maxed) engine.achievement(back ? 'max_expansions:yard' : 'max_expansions:street', 1);
+  // W307: shift an extra Quarter lot's own stacks and husbandry rows when its back yard grows.
+  if (inLotHome()) syncLotShift(engine, scene.lotRoom);
   engine.updateHud();
   engine.save();
   // The yard grows on the left, so everything right of it moves over a segment.
@@ -9596,7 +9654,7 @@ function placeAtPointer(engine, at) {
     const arranged = arrangeFurnitureSpot(engine, at);
     at = arranged.spot;
     const arrangeStart = !isDoor ? captureArrange(engine, 'furniture') : null;
-    const doorCheck = isDoor && inModelHome() ? { ok: false, reason: 'model', msg: MODEL_TEXT.size } : isDoor && builtToSize() ? { ok: false, reason: 'size', msg: DOOR_TEXT.fullSize } : isDoor && !placing.moveId ? doorPlaceCheck(floors, { floor: houseFloorHere() ?? 0, tower: inTower() }) : { ok: true };
+    const doorCheck = isDoor && inModelHome() ? { ok: false, reason: 'model', msg: MODEL_TEXT.size } : isDoor && inLotHome() ? { ok: false, reason: 'lot', msg: LOT_DOOR_REFUSAL } : isDoor && builtToSize() ? { ok: false, reason: 'size', msg: DOOR_TEXT.fullSize } : isDoor && !placing.moveId ? doorPlaceCheck(floors, { floor: houseFloorHere() ?? 0, tower: inTower() }) : { ok: true };
     // #960: at most four trophy cases stand in one home (js/trophy-case-styles.js MAX_CASES_PER_HOME).
     const capMsg = caseCapRefusal(homeRooms(), placing.classTsid, { moving: Boolean(placing.moveId) });
     // #1017 (#919 before it): a trophy let go on a trophy case goes in its next open slot (fillCase);
@@ -9621,9 +9679,11 @@ function placeAtPointer(engine, at) {
       // #1189: a Camp Fire Pit goes out to the yard only with nothing set on it (its mantel and hearth are the room's).
       const outside = !isDoor && was && !isYardPiece(was) && at?.yard ? snapPlacement(decor, was.classTsid, at, was.id, indoorStyleOf(was))?.yard === true : false;
       const loaded = outside && roomStackRows(engine).some((row) => row?.on === placing.moveId && Number(row.count) > 0);
-      // #634: a Door slides at its own y, and its end of the link between floors follows.
+      // #634: a Door slides at its own y, and its end of the link between floors follows (house floors only, W307).
       result = loaded ? { ok: false, reason: 'not_empty', msg: YARD_PIECE_TEXT.notEmpty }
-        : isDoor ? slideDoor(floors, decor, houseFloorHere() ?? 0, placing.moveId, at) : moveFurniture(decor, placing.moveId, at);
+        : isDoor && houseFloorHere() == null ? moveFurniture(decor, placing.moveId, at)
+        : isDoor ? slideDoor(floors, decor, houseFloorHere() ?? 0, placing.moveId, at)
+        : moveFurniture(decor, placing.moveId, at);
       // dropFromLocationOnTargetPlatform also_tsids: the stacks on a moved piece go with it.
       if (result.ok && Number.isFinite(fromX)) {
         const dx = placedItem(decor, placing.moveId).x - fromX;
@@ -9651,9 +9711,9 @@ function placeAtPointer(engine, at) {
       if (result.ok && isDoor) setTimeout(() => engine.refreshHomeScene?.(), 0);
     } else {
       result = placeFurniture(decor, engine.inv, placing.classTsid, at, { from: placing.from || undefined, style: placing.style });
-      if (result.ok && isDoor) {
+      if (result.ok && isDoor && houseFloorHere() != null) {
         // onContainerChanged: a Door set down in the house opens Build a New Floor.
-        noteDoorPlaced(floors, houseFloorHere() ?? 0, result.item.id);
+        noteDoorPlaced(floors, houseFloorHere(), result.item.id);
         doorLast = `placed:${floors.pending?.floor}`;
         registerDoorJob(engine);
         engine.pushActivity("Click your Door to add a floor.");
@@ -12839,7 +12899,7 @@ function stackSpotAt(p, { classTsid = '', band = '' } = {}) {
     (bogStyle ? bogCellarDropSpot(p, bogStyle) : null) ||
     (inApartment() && !bogStyle ? apartmentBalconyDropSpot(p) : null) ||
     (inModelHome() ? modelYardSpot(p) : null) ||
-    (houseFloorHere() != null ? roofDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) || atticDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) : null) ||
+    ((houseFloorHere() != null || inLotHome()) ? roofDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) || atticDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) : null) ||
     stackSurfaceAt(decor, p.x, p.y, { floorBands, ...(bogStyle ? { bogStyle } : {}) });
   const y0 = bogStyle ? roomY0() : 0;
   let out = y0 && spot ? { ...spot, y: spot.y + y0 } : spot;
@@ -15073,9 +15133,9 @@ function roomAnchor(engine) {
 /** #1151: room above a walkable roof line (px) that the decorate camera scrolls up to show. */
 const ROOF_DECOR_HEADROOM = 120;
 
-/** #762 / #1151: on a house floor, how high the decorate camera scrolls: over a walkable roof when one stands above, else the attic's top. */
+/** #762 / #1151 / W307: on a house floor or extra Quarter lot house, how high the decorate camera scrolls: over a walkable roof when one stands above, else the attic's top. */
 function decorAtticTop() {
-  if (houseFloorHere() == null) return null;
+  if (houseFloorHere() == null && !inLotHome()) return null;
   const room = scene?.background?.room;
   const roof = Number(room?.roofY);
   if (Number.isFinite(roof)) return roof - ROOF_DECOR_HEADROOM;
@@ -19087,9 +19147,10 @@ function ownLotScene(engine) {
   setHomeRoomNo('lot', at.room);
   decor = row.decor;
   lotEngine = engine;
+  syncLotShift(engine, at.room);
   const yardCult = row.cult;
   const yStyle = yardStyleFor(yardPreview || row.yardStyle, engine?.homeContext?.().style || 'meadow');
-  const background = interiorBackground(engine, { yard: true, yardCult, yardStyle: yStyle, upstairs: 'none' });
+  const background = interiorBackground(engine, { yard: true, yardCult, yardStyle: yStyle, upstairs: 'none', lotRoom: at.room });
   const x0 = background.houseX;
   const roomW = interiorWidth(decor);
   const width = x0 + roomW;
@@ -21407,12 +21468,12 @@ export const homesFeature = {
     if (!FURNITURE_CATALOG[classTsid] && classTsid !== MADE_CASE && classTsid !== REFRIGERATOR_CLASS && !keepsake) return [];
     if (keepsake && countItem(engine.inv, KEEPSAKE_CLASS) < 1) return [];
     const inside = scene?.room === 'interior' && !scene.construction;
-    const noDoor = inside && classTsid === DOOR_CLASS && builtToSize();
+    const noDoor = inside && classTsid === DOOR_CLASS && (builtToSize() || inLotHome());
     return [{
       id: 'place_furniture',
       label: 'Place in house',
       enabled: inside && !noDoor,
-      reason: noDoor ? DOOR_TEXT.fullSize : inside ? '' : keepsake ? KEEPSAKE_TEXT.placeAway : 'Go inside your house to place furniture.',
+      reason: noDoor ? (inLotHome() ? LOT_DOOR_REFUSAL : DOOR_TEXT.fullSize) : inside ? '' : keepsake ? KEEPSAKE_TEXT.placeAway : 'Go inside your house to place furniture.',
       tooltip: keepsake ? KEEPSAKE_TEXT.placeTip : classTsid === DOOR_CLASS ? DOOR_TEXT.tip : 'Choose a spot in your house for it',
       primary: true,
     }];
@@ -21426,6 +21487,10 @@ export const homesFeature = {
       return true;
     }
     if (verbId !== 'place_furniture' || !(FURNITURE_CATALOG[classTsid] || classTsid === MADE_CASE || classTsid === REFRIGERATOR_CLASS || classTsid === KEEPSAKE_CLASS) || scene?.room !== 'interior' || scene.construction) return false;
+    if (classTsid === DOOR_CLASS && (builtToSize() || inLotHome())) {
+      engine.toast?.(inLotHome() ? LOT_DOOR_REFUSAL : DOOR_TEXT.fullSize, 2400);
+      return false;
+    }
     if (mode !== 'decorate') setMode(engine, 'decorate');
     beginPlacing(engine, classTsid, 'pack');
     return true;

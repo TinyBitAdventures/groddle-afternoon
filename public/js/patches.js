@@ -899,7 +899,7 @@ export function plotVerbs(plot, ctx = {}) {
     const petted = plot.seedling?.petted || 0;
     const row = verbRow('pet', 'Pet', { tooltip: 'Help it grow up', energy: 2 });
     if (petted >= SOIL_TIMERS.seedlingPets) Object.assign(row, { enabled: false, reason: "That's enough, thnx." });
-    else if ((Number(pc.energy) || 0) < 2) Object.assign(row, { enabled: false, reason: "You don't have enough energy." });
+    else if (!energyOk(pc, 2)) Object.assign(row, { enabled: false, reason: "You don't have enough energy." });
     else if (petted === 2) row.tooltip = 'Help it grow up (one more petting)';
     return [row];
   }

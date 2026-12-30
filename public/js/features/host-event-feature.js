@@ -12,6 +12,7 @@ import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=90e67123';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=44e03be4';
+import { FURNITURE_PLATS } from '../furniture-plats-data.js?v=c15fdb7d';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
@@ -72,6 +73,8 @@ const ATM_CLASS = 'host_event_atm';
 const GAME_CLASS = 'host_event_game';
 const REFRESHMENT_CLASS = 'host_event_refreshment';
 const GUEST_CLASS = 'host_event_guest';
+const DECOR_PLAT_PREFIX = 'ev_decor_plat_';
+const SHOW_STAGE_SCALE = 230 / 235;
 
 const PRACTICE_GUESTS = Object.freeze([
   { id: 9001, name: 'Amp', x: -160, line: 'This room looks great!' },
@@ -1083,7 +1086,41 @@ function eventTakenSet(ev) {
   return eventTakenRecord(ev).keys;
 }
 
+function clearDecorPlatforms(engine) {
+  const plats = engine?.platforms;
+  if (!Array.isArray(plats)) return;
+  for (let i = plats.length - 1; i >= 0; i -= 1) {
+    if (String(plats[i]?.id || '').startsWith(DECOR_PLAT_PREFIX)) plats.splice(i, 1);
+  }
+}
+
+function stagePlatformsFor(pos, idx) {
+  const rows = FURNITURE_PLATS.furniture_counter?.upgrades?.['591']
+    || [[-88, -64, -49, -59, -1], [-49, -59, 50, -60, -1], [50, -60, 85, -65, -1]];
+  return rows.map(([ax1, ay1, ax2, ay2, itemPerm = -1], i) => {
+    let x1 = Math.round(pos.x + ax1 * SHOW_STAGE_SCALE);
+    let y1 = Math.round(pos.y + ay1 * SHOW_STAGE_SCALE);
+    let x2 = Math.round(pos.x + ax2 * SHOW_STAGE_SCALE);
+    let y2 = Math.round(pos.y + ay2 * SHOW_STAGE_SCALE);
+    if (x1 > x2) [x1, y1, x2, y2] = [x2, y2, x1, y1];
+    const ip = itemPerm === -1 ? -1 : 0;
+    return {
+      id: `${DECOR_PLAT_PREFIX}${idx}_${i}`,
+      x1,
+      y1,
+      x2,
+      y2,
+      pcPerm: -1,
+      pc_perm: -1,
+      itemPerm: ip,
+      item_perm: ip,
+      reachOpen: true,
+    };
+  });
+}
+
 function clearRoomViews(engine, { keepPopovers = false } = {}) {
+  clearDecorPlatforms(engine);
   if (roomLayer) {
     roomLayer.parent?.removeChild(roomLayer);
     roomLayer.destroy?.({ children: true });
@@ -1193,6 +1230,7 @@ function makeRoomHitbox(engine, PIXI, { classId, label, subtitle, x, y, w, h, st
 
 function fitEventSprite(sp, tex, maxW, maxH) {
   const apply = () => {
+    if (sp.destroyed || !sp.scale) return;
     const nw = tex.width || 0;
     const nh = tex.height || 0;
     if (nw > 2 && nh > 2) {
@@ -1205,7 +1243,7 @@ function fitEventSprite(sp, tex, maxW, maxH) {
   };
   apply();
   if ((tex.width || 0) <= 2) {
-    onLoaded(tex, apply);
+    onLoaded(tex, apply, { owner: sp });
   }
 }
 
@@ -1233,6 +1271,7 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
 
   // Draw all decor pieces
   const pieces = ev.decor?.pieces || [];
+  const decorPlats = [];
   pieces.forEach((row, idx) => {
     const def = EVENT_PIECES[row.piece];
     if (!def) return;
@@ -1314,6 +1353,10 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
     roomLayer.addChild(holder);
     decorSprites.push({ holder, def, row, idx, baseX: pos.x });
 
+    if (row.piece === 'show_stage') {
+      decorPlats.push(...stagePlatformsFor(pos, idx));
+    }
+
     if (!showHandles && (def.isGame === 'race' || def.isGame === 'crowns')) {
       const gt = makeRoomHitbox(engine, PIXI, {
         classId: GAME_CLASS,
@@ -1350,6 +1393,9 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
   });
 
   // Exit door target
+  if (decorPlats.length && Array.isArray(engine?.platforms)) {
+    engine.platforms.push(...decorPlats);
+  }
   const doorX = (venueId === 'staff_room' ? -380 : -740) - b.l;
   doorTarget = makeRoomHitbox(engine, PIXI, {
     classId: DOOR_CLASS,
@@ -2440,6 +2486,15 @@ export const hostEventFeature = {
       if (engine.instanceHold === HOLD) engine.instanceHold = null;
       hideTray();
       renderHud(engine);
+      if (isHostEventStreetTsid(street?.tsid) && !activeEv) {
+        const back = returnTo && !isHostEventStreetTsid(returnTo.tsid) ? returnTo : INTERROGATION_FALLBACK;
+        const spot = Number.isFinite(back.x) && Number.isFinite(back.y) ? { spawnX: back.x, spawnY: back.y } : {};
+        setTimeout(() => {
+          if (isHostEventStreetTsid(engine?.streetTsid) && !activeEv && !leaving) {
+            engine.enter?.(back.tsid, { ...spot, bypassFeatureGates: true, teleport: true });
+          }
+        }, 300);
+      }
     }
   },
 
@@ -2478,6 +2533,7 @@ export const hostEventFeature = {
       return activeEv ? null : { ok: false, msg: 'That event room is private.' };
     }
     if (here(engine) && activeEv && !leaving) {
+      if (meta.via === 'race' && activeEv.phase === 'running') return null;
       return { ok: false, msg: HOST_EVENT_TEXT.noMapRoutes };
     }
     return null;
@@ -2506,7 +2562,7 @@ export const hostEventFeature = {
     }
   },
 
-  verbsFor(target) {
+  verbsFor(target, engine) {
     switch (target?.classId) {
       case DOOR_CLASS:
         return [{ id: 'leave', label: 'Leave event', primary: true, enabled: true, tooltip: 'Return to where you came from' }];
@@ -2519,8 +2575,42 @@ export const hostEventFeature = {
           reason: activeEv?.phase === 'running' ? '' : 'Opens once the event starts.',
           tooltip: 'Add +10 or +30 minutes to the event clock',
         }];
-      case GAME_CLASS:
-        return [{ id: 'play', label: target.state?.game === 'race' ? 'Start a Race' : 'Launch Crowns / Mayhem', primary: true, enabled: activeEv?.phase === 'running', reason: activeEv?.phase === 'running' ? '' : 'Opens once the event starts.' }];
+      case GAME_CLASS: {
+        const running = activeEv?.phase === 'running';
+        const waitReason = running ? '' : 'Opens once the event starts.';
+        if (target.state?.game === 'race') {
+          return [{
+            id: 'play',
+            label: 'Buy Race Tickets',
+            primary: true,
+            enabled: running,
+            reason: waitReason,
+            tooltip: 'Open the Race Ticket Dispenser',
+          }];
+        }
+        const mayhemOnline = !engine || isMp(engine);
+        return [
+          {
+            id: 'play_crowns',
+            label: 'Play Game of Crowns',
+            primary: true,
+            enabled: running,
+            reason: waitReason,
+            tooltip: 'Play Game of Crowns for 50 currants',
+          },
+          {
+            id: 'play_mayhem',
+            label: 'Play Math Mayhem',
+            enabled: running && mayhemOnline,
+            reason: !running
+              ? waitReason
+              : !mayhemOnline
+                ? 'Math Mayhem needs other players. Play online to join a game.'
+                : '',
+            tooltip: 'Join a Math Mayhem game',
+          },
+        ];
+      }
       case REFRESHMENT_CLASS: {
         const def = EVENT_PIECES[target.state?.piece];
         if (!def?.refreshment) return null;
@@ -2552,12 +2642,23 @@ export const hostEventFeature = {
         if (verbId === 'extend') openAtmModal(engine);
         return true;
       case GAME_CLASS:
-        if (verbId === 'play') {
-          engine.toast?.(target.state?.game === 'race'
-            ? 'Race Ticket Dispenser ready! Use any Race Ticket from your pack to start a race here.'
-            : 'Crown Game Teleporter ready! Start Game of Crowns or Math Mayhem right from this room.', 4000);
+        if (activeEv?.phase !== 'running') {
+          engine.toast?.('Opens once the event starts.', 2800);
+          return true;
         }
-        return true;
+        if (verbId === 'play' && target.state?.game === 'race') {
+          engine.query?.('openRaceStore', engine);
+          return true;
+        }
+        if (verbId === 'play_crowns') {
+          engine.query?.('activateCrownTeleporter', engine);
+          return true;
+        }
+        if (verbId === 'play_mayhem') {
+          engine.query?.('openMayhemStarter', engine);
+          return true;
+        }
+        return false;
       case REFRESHMENT_CLASS: {
         if (verbId !== 'enjoy') return false;
         const rec = eventTakenRecord(activeEv);
@@ -2601,6 +2702,11 @@ export const hostEventFeature = {
     if (!activeEv) return null;
     const venue = EVENT_VENUES[activeEv.venue] || EVENT_VENUES.party_hall;
     return venue.streetTsid === tsid ? true : null;
+  },
+
+  /** Running inside an active event room under its hold: race tickets may start from here (races-feature). */
+  hostEventRaceHere(engine) {
+    return here(engine) && activeEv?.phase === 'running' && engine?.instanceHold === HOLD && !engine?.inScene?.() ? true : null;
   },
 
   realtimeStreet(engine) {
