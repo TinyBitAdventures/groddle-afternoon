@@ -276,6 +276,8 @@ import { hallGoalsFeature } from './hall-goals-feature.js?v=c2751213'; FEATURES.
 import { hallTourFeature } from './hall-tour-feature.js?v=e112b85b'; FEATURES.push(hallGatedFeature(hallTourFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).
 import { hallExtrasFeature } from './hall-extras-feature.js?v=0964bb00'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
+// I1226 (ours): the hall's sign outside says who the group is and how to join.
+import { hallSignAboutFeature } from './hall-sign-about-feature.js?v=00000000'; FEATURES.push(hallGatedFeature(hallSignAboutFeature));
 // I414 (ours): the hall's guestbook on its stand in the Hall Room, and at the hall's front.
 import { hallGuestbookFeature } from './hall-guestbook-feature.js?v=4bb7d4f7'; FEATURES.push(hallGatedFeature(hallGuestbookFeature));
 // The same guestbook on the ground floor of a player's Tower (Austin 2026-12-28).

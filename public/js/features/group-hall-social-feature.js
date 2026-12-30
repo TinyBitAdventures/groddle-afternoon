@@ -64,6 +64,7 @@ import { pickFront } from '../pick.js?v=61202858';
 import { TOOL_CONDITION_CATALOG, fullChargeCopyTags, keepsOnlyLook, plainCopies, pickToolCopies, plainCopiesLast, receiveToolCopies, syncToolCopies, takeFullChargeCopies } from '../tools.js?v=7a614886';
 import { copyNote } from '../copy-picks.js?v=c2396389';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
+import { normalizeAbout } from '../hall-sign-about.js?v=00000000';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=2c12bcef';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=6520b224';
 import { stackMaxOf } from '../pack-slots.js?v=72edcf38';
@@ -224,6 +225,8 @@ let room = null;
 /** The shop in front of the lot on this street: { job, group, name, boxes: Map(uid -> box), views }. */
 let shop = null;
 let shopTry = 0;
+/** I1226: how often a sign whose group's name changed asks the site again. */
+const SIGN_RELOAD_MS = 4000;
 /** Ops waiting on the realtime server's answer: op -> resolve(text). */
 const waiting = new Map();
 let decorBusy = false;
@@ -330,6 +333,7 @@ function createSite() {
     role: (gid, uid, body) => call(`groups/${Number(gid)}/members/${Number(uid)}`, { method: 'PUT', body }),
     upgrade: (gid, key) => call(`${g(gid)}/upgrade`, { method: 'POST', body: { key } }),
     guestbook: (gid, path = '', opts = {}) => call(`${g(gid)}/guestbook${path}`, opts),
+    reportGroup: (gid, why) => call(`groups/${Number(gid)}/report`, { method: 'POST', body: { why } }),
   };
 }
 let site = null;
@@ -4129,6 +4133,37 @@ export const groupHallSocialFeature = {
   /** I414: a call to the site's guestbook routes, a promise. */
   hallGuestbookCall({ gid, path = '', opts = {} } = {}) {
     return siteApi().guestbook(gid, path, opts);
+  },
+
+  /**
+   * I1226 (features/hall-sign-about-feature.js): the hall whose front you are at and what its group says of itself
+   * ({ gid, job, name, about }), or null: a private group, an older site, or a name the server has changed since
+   * the answer came (renamed, or gone private), which is asked for again.
+   */
+  hallSignHere(engine) {
+    const answer = shop ? answers.get(Number(shop.group)) : null;
+    if (!answer?.about) return null;
+    const now = ownerOf(engine, shop.job)?.name;
+    if (now && now !== shop.name) {
+      if (Date.now() - answer.at > SIGN_RELOAD_MS) {
+        answer.at = Date.now();
+        loadShop(engine, shop.job);
+      }
+      return null;
+    }
+    answer.sign ||= normalizeAbout(answer.about) || {};
+    return answer.sign.mode ? { gid: Number(shop.group), job: String(shop.job), name: shop.name, about: answer.sign } : null;
+  },
+
+  /** I1226: you joined from the sign: the hall's front as it is for you now. */
+  hallSignReload(job, engine) {
+    if (shop?.job === String(job) && lotStreetJob(engine.streetTsid) === shop.job) loadShop(engine, shop.job);
+    return true;
+  },
+
+  /** I1226: a group's words reported to the administrators, a promise. */
+  hallSignReport({ gid, why = '' } = {}) {
+    return siteApi().reportGroup(gid, String(why || ''));
   },
 
   /** I414: a member has looked at the book. */

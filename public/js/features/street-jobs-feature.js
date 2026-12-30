@@ -1323,10 +1323,14 @@ function tickLot(engine, now) {
   if (lot?.owner && lot.target) {
     const left = lot.orphan ? 0 : Number(engine.query?.('hallOpenMinutes', lot.jobId)) || 0;
     const base = lot.orphan ? OWNED_TEXT.orphanFrees(orphanDays(lot.frees)) : hallStreetOpen(lot.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed;
-    const subtitle = left > 0 ? `${base} · ${HALL_TEXT.openHouseLeft(left)}` : base;
-    if (lot.target.subtitle !== subtitle) {
-      lot.target.subtitle = subtitle;
-      if (lot.signTarget) lot.signTarget.subtitle = subtitle;
+    // I1226: the group's own words, who can join and how many are in it (features/hall-sign-about-feature.js).
+    const about = lot.orphan ? null : engine.query?.('hallSignWords', lot.jobId, engine) || null;
+    const line = about?.line || base;
+    const openLine = left > 0 ? HALL_TEXT.openHouseLeft(left) : '';
+    const subtitle = openLine && !about ? `${line} · ${openLine}` : line;
+    const note = about ? [openLine, about.note].filter(Boolean).join(' · ') : '';
+    if (lot.target.subtitle !== subtitle || (lot.target.homeNote || '') !== note) {
+      for (const t of [lot.target, lot.signTarget]) if (t) Object.assign(t, { subtitle, homeNote: note, homeMark: note ? 'group' : '' });
       engine.setData?.('streetJobLotOpen', String(left));
     }
   }

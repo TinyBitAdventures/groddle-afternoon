@@ -1068,8 +1068,7 @@ function createSession(engine, client) {
 
   const nameOf = (id) => list?.groups.find((g) => g.id === id)?.name || list?.invites.find((g) => g.id === id)?.name || search.groups?.find((g) => g.id === id)?.name || 'the group';
 
-  function join(id) {
-    const name = nameOf(id);
+  function join(id, name = nameOf(id)) {
     return act(() => account.joinGroup(id), () => {
       say0(GROUP_TEXT.joined(name));
       engine.toast?.(GROUP_TEXT.joined(name), JOINED_MS);
@@ -1078,8 +1077,7 @@ function createSession(engine, client) {
   }
 
   /** I804: asks to join a group that is by request; invited already, or public by now, it joins. */
-  function askToJoin(id) {
-    const name = nameOf(id);
+  function askToJoin(id, name = nameOf(id)) {
     return act(() => account.askToJoinGroup(id), (answer) => {
       const text = answer?.joined ? GROUP_TEXT.joined(name) : GROUP_TEXT.askedToast(name);
       say0(text);
@@ -1088,8 +1086,7 @@ function createSession(engine, client) {
     });
   }
 
-  function takeBack(id) {
-    const name = nameOf(id);
+  function takeBack(id, name = nameOf(id)) {
     return act(() => account.takeBackGroupAsk(id), () => say0(GROUP_TEXT.tookBack(name)));
   }
 
@@ -2046,6 +2043,16 @@ function createSession(engine, client) {
     groupList() {
       return list ? list.groups.map((g) => ({ ...g })) : null;
     },
+    /** I1226: your place in group `id` by the site's list ({ member, admin, invited, asking, full }), or null before it has come. */
+    placeIn(id) {
+      if (!list) return null;
+      const mine = list.groups.find((g) => g.id === id) || null;
+      return { member: Boolean(mine), admin: mine?.role === 'admin', invited: list.invites.some((g) => g.id === id), asking: list.asking.includes(id), full: !mine && list.groups.length >= list.max ? list.max : 0 };
+    },
+    /** I1226: joining, asking and taking it back from a hall's sign, as the Groups window does. */
+    joinFrom({ id, name, how }) {
+      return how === 'join' ? join(id, name) : how === 'ask' ? askToJoin(id, name) : takeBack(id, name);
+    },
     /** Lane hallsocial1203: ask the site for the list again (a role changed). */
     reload() {
       return refresh();
@@ -2099,6 +2106,18 @@ export const groupsFeature = {
   myGroupList(engine) {
     if (engine?.mode !== 'multiplayer') return null;
     return session?.groupList?.() ?? null;
+  },
+
+  /** I1226 (features/hall-sign-about-feature.js): your place in a group, or null before your list has come. */
+  groupPlace(id, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return session?.placeIn?.(Number(id)) ?? null;
+  },
+
+  /** I1226: join, ask to join or take that back ({ id, name, how: 'join' | 'ask' | 'back' }); a promise, true once the site has it. */
+  groupJoinFrom(what, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return ensure(engine)?.joinFrom?.(what) ?? null;
   },
 
   /** Greeters (greeters-feature): ask the site for the list again (a new watch token: the server learns gr). */

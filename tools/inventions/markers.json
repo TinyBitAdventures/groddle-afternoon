@@ -1055,6 +1055,10 @@
     "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer #2": "hall-tour-quest",
     "ours: Hall's Library (lane library408, idea I408; ours, inventions hall-library-art). The rules and": "hall-library"
   },
+  "public/js/features/hall-sign-about-feature.js": {
+    "ours: * I1226 (ours): a Group Hall's sign outside says who the group": "hall-sign-about",
+    "ours: Our own card (About, Report): only that one goes when": "hall-sign-about"
+  },
   "public/js/features/hall-tour-feature.js": {
     "ours: * Hall Monitor, the Group Hall tour (ours; Austin 2026-12-19, Explainer": "hall-tour-quest",
     "stand-in: * QA (solo, the hall demo's stand-ins; never online, the online page strips its query": "hall-tour-quest",
@@ -1211,6 +1215,7 @@
     "ours: #1710 (ours, idea I722): the Quoin Focus upgrade card:": "quoin-focus",
     "ours: Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka": "naraka-ledge-drinks",
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
+    "ours: I1226 (ours): the hall's sign outside says who the group is": "hall-sign-about",
     "ours: I414 (ours): the hall's guestbook on its stand in the Hall": "hall-guestbook",
     "ours: I465, I574 (ours): break a compound down, and cook with what is": "hall-guestbook",
     "ours: I699 (ours): the Big Toolbox and its quest, Every Tool in": "hall-guestbook",
@@ -1922,6 +1927,9 @@
   "public/js/hall-shrine-demo.js": {
     "stand-in: The stand-in for the site's routes and the server's messages.": "hall-shrine",
     "stand-in: solo hall demo (js/hall-demo.js, ?halldemo=): a stand-in for the": "hall-shrine"
+  },
+  "public/js/hall-sign-about.js": {
+    "ours: * I1226 (ours): what a Group Hall's sign outside says of its": "hall-sign-about"
   },
   "public/js/hall-tour-quest.js": {
     "invented: * nothing ever explained one. Ours (inventions hall-tour-quest): five steps, each counted only": "hall-tour-quest",

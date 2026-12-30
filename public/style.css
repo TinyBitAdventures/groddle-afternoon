@@ -2184,6 +2184,8 @@ footer a { color: inherit; }
   color: var(--text-muted);
 }
 [data-ui="modern"] #verb-menu .verb-menu-note { padding: 0; margin: 1px 0 0; line-height: var(--lh-tight); }
+/* I1226: who can join a Group Hall's group, under the group's own words. */
+.verb-menu-note[data-mark="group"], [data-ui="modern"] #verb-menu .verb-menu-note[data-mark="group"] { color: var(--text); font-weight: var(--fw-bold); }
 
 .verb-menu-list {
   list-style: none;
@@ -8337,6 +8339,17 @@ html.touch-phone :is(.combo-pick, .combo-form, .skill-tree-toolbar, .badge-categ
   paint-order: stroke fill;
   stroke: var(--text-on-dark);
   stroke-width: calc(2.5px * var(--map-text-k, 1));
+}
+/* I292: the street outside each Dino door, over its GO, as a street's own name is written. */
+.map-go-door {
+  font-family: var(--font-ui);
+  font-size: calc(var(--fs-xs) * var(--map-text-k, 1));
+  font-weight: 800;
+  fill: var(--c-sand-21);
+  paint-order: stroke fill;
+  stroke: var(--text-on-dark);
+  stroke-width: calc(3px * var(--map-text-k, 1));
+  stroke-linejoin: round;
 }
 /* legacy schematic nodes (unused when hub geometry loads) */
 .map-node { cursor: pointer; }

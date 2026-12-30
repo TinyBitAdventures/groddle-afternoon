@@ -4,7 +4,7 @@
  * throwaway MariaDB database (test_groddle_hallguests_<hex>), made from the site's minn.json and dropped at the
  * end. Prints what happened as JSON. The players are made-up fixtures.
  *
- *   php tests/fixtures/hall-guests/guests.php <engine public/minn> <groddle-afternoon-site> <host> <user> <pass> free|book
+ *   php tests/fixtures/hall-guests/guests.php <engine public/minn> <groddle-afternoon-site> <host> <user> <pass> free|book|about
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ use Groddle\Minn\AdminConsole;
 use Groddle\Minn\Buddies;
 use Groddle\Minn\Characters;
 use Groddle\Minn\Economy;
+use Groddle\Minn\GroupReports;
 use Groddle\Minn\Groups;
 use Groddle\Minn\HallGuestbook;
 use Groddle\Minn\HallSocial;
@@ -224,6 +225,31 @@ try {
         $price(BEA, 4, ['price' => 0, 'free' => 1]);
         $out['release'] = $call(HallSocial::class, ADA, Method::Post, $path(4, 'release'), 'releaseRoute', [(string) $sun, '4'], ['op' => $op('hbr')])['status'];
         $out['releasedRow'] = $rowOf(4);
+    } elseif ($part === 'about') {
+        // I1226: what the hall's sign says of its group, and Report (GroupReports).
+        $groups = $db->table(Groups::TABLE);
+        $db->execute("UPDATE {$groups} SET description = 'We grow gardens.'");
+        $about = static fn (int $as, int $gid): ?array => $view($as, $gid)['about'];
+        $report = static fn (int $as, int $gid, string $why = '') => $call(GroupReports::class, $as, Method::Post, "/groddle/v1/groups/{$gid}/report", 'report', [(string) $gid], ['why' => $why]);
+        $join = static fn (int $as, int $gid) => $call(Groups::class, $as, Method::Post, "/groddle/v1/groups/{$gid}/members", 'join', [(string) $gid]);
+        $out['public'] = ['member' => $about(CY, $sun), 'outsider' => $about(DI, $sun)];
+        $out['private'] = ['member' => $about(CY, $quiet), 'outsider' => $about(DI, $quiet)];
+        $call(HallSocial::class, ADA, Method::Post, "/groddle/v1/halls/{$quiet}/open", 'openRoute', [(string) $quiet]);
+        $seen = $view(DI, $quiet);
+        $out['private'] += ['open' => $seen['about'], 'leaks' => str_contains((string) json_encode($seen), 'grow gardens') || str_contains((string) json_encode($seen), 'Quiet Ones')];
+        $out['report'] = $report(DI, $sun, "Rude\nwords");
+        $out['ticket'] = str_replace("Rude\nwords", 'Rude words', (string) $db->value('SELECT body FROM ' . $db->table('groddle_ticket_messages') . ' ORDER BY id DESC LIMIT 1'));
+        $out['again'] = $report(DI, $sun)['body']['status'] ?? null;
+        $out['alt'] = $report(DI2, $sun)['body']['status'] ?? null;
+        $out['own'] = $report(ADA, $sun);
+        $out['hidden'] = $report(DI, $quiet);
+        $db->execute("UPDATE {$groups} SET description = 'We grow other things.' WHERE id = ?", [$sun]);
+        $out['changed'] = $report(DI, $sun)['body']['status'] ?? null;
+        $out['idLength'] = strlen(GroupReports::reportId(PHP_INT_MAX, 'x', 'y'));
+        $out['join'] = ['public' => $join(ED, $sun)['status']];
+        $db->execute("UPDATE {$groups} SET mode = 'request' WHERE id = ?", [$sun]);
+        $out['request'] = ['outsider' => $about(DI, $sun)];
+        $out['join'] += ['request' => $join(DI, $sun)['code'] ?? null, 'ask' => $call(Groups::class, DI, Method::Post, "/groddle/v1/groups/{$sun}/requests", 'askToJoin', [(string) $sun])['status'], 'private' => $join(DI, $quiet)['code'] ?? null];
     } else {
         $book = static fn (int $as, int $gid) => $call(HallGuestbook::class, $as, Method::Get, "/groddle/v1/halls/{$gid}/guestbook", 'show', [(string) $gid]);
         $sign = static fn (int $as, int $gid, mixed $text) => $call(HallGuestbook::class, $as, Method::Post, "/groddle/v1/halls/{$gid}/guestbook", 'signRoute', [(string) $gid], ['text' => $text]);

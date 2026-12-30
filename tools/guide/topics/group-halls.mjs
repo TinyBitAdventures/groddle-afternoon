@@ -16,6 +16,7 @@ export default {
         'From anywhere else, type **/hall** in chat. It takes you to your group\'s hall, and asks which one if you are in several groups with halls.',
       ],
       list: [
+        'The sign outside says what the group is about, who can join and how many are in it. Click it for **Join this group** or **Ask to join**, and **About this group** for all of it. The words are the group\'s description, which its administrator writes in the Menu under **Groups**. A private group\'s sign says none of this.',
         'The Hall Room has three doors. The left one goes back out to the public street, the middle one to the Community Machine Room, and the right one to the hall street.',
         'The bar at the top says whose hall you are in, with the buttons you may use there: **Decorate**, **Hall project** and **Open house**.',
         'Only members can go in, unless there is an open house. The administrator or an officer starts one with **Open house**: the hall is open to everyone for an hour, and Global chat is told.',

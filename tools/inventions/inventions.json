@@ -18066,6 +18066,26 @@
       "rows": []
     },
     {
+      "id": "hall-sign-about",
+      "title": "A Group Hall's sign says who the group is and how to join",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/hall-sign-about.js",
+          "symbol": "signVerbs"
+        },
+        {
+          "file": "public/js/features/hall-sign-about-feature.js",
+          "symbol": "hallSignWords"
+        }
+      ],
+      "why": "Strangers at a hall could not tell what the group does or whether they may join. The words are the group's own description, joining has the Groups window's rules, and Report goes with it. A private group's sign says none of it.",
+      "ruling": "Austin 2026-12-29 (Ideas tab I1226, marked to build).",
+      "noCompare": "An addition of ours, not a change to something Glitch drew.",
+      "rows": []
+    },
+    {
       "id": "tower-guestbook",
       "title": "A guestbook on the ground floor of every Tower",
       "kind": "feature",

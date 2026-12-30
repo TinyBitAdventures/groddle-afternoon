@@ -25,6 +25,7 @@
  *   place of the Bookcase, and its reading room).
  * - &hallrole=admin (default: the founder) | officer | member | outsider (not in the group) | visitor
  *   (not in the group, an open house on: the way anyone sees the hall then).
+ * - &hallgroup=public (default) | request | private: who can join the group, for its sign (I1226).
  * - Stage 3 (lane hallident, js/hall-extras-demo.js): ?halldemo=bank (the hall room, by the vault) |
  *   pool (the machine room, by the hopper) | crest (the lot, the crest on the sign and its picker): the
  *   hall built, stage 3 on; &hallstart= still moves you.
@@ -112,7 +113,9 @@ export function hallDemoFrom(search = globalThis.location?.search || '', mode = 
   const library = stage === 'build' ? 'none' : one(q.get('halllib'), HALL_DEMO_LIBRARY, 'none');
   // Lane libfind: &halljob=<job> runs the demo on another built hall (its lot, its street, its Bookcase).
   const job = HALL_STREET_JOBS[String(q.get('halljob') || '')]?.layout ? String(q.get('halljob')) : HALL_DEMO_DEFAULT_JOB;
-  return Object.freeze({ job, stage, start, extras, library, role: visitor || asked === 'steward' ? 'member' : asked, steward: asked === 'steward', visitor, open: asked === 'visitor' || q.get('hallopen') === '1', opening: q.get('hallopening') === '1', at: hallDemoSpots(job)[start] });
+  // I1226: &hallgroup= who can join the demo's group (public unless asked), for the sign's words.
+  const groupMode = one(q.get('hallgroup'), ['public', 'request', 'private'], 'public');
+  return Object.freeze({ ...(groupMode === 'public' ? {} : { groupMode }), job, stage, start, extras, library, role: visitor || asked === 'steward' ? 'member' : asked, steward: asked === 'steward', visitor, open: asked === 'visitor' || q.get('hallopen') === '1', opening: q.get('hallopening') === '1', at: hallDemoSpots(job)[start] });
 }
 
 let config = hallDemoFrom();
@@ -237,6 +240,7 @@ function hallAnswer() {
     boxes: w.boxes.map(boxJson),
     gives: 5,
     guestbook: demoGuestCard(!config?.visitor),
+    about: config?.groupMode === 'private' ? null : { text: 'We grow gardens, brew odd drinks and wear stripes on Saturdays. New players are welcome.', mode: config?.groupMode || 'public', members: w.members.length },
     open: w.openUntil > Date.now() ? { until: w.openUntil } : null,
   };
 }
