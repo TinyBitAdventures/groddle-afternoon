@@ -18,8 +18,8 @@ import {
   visitGardenPlots,
   visitSceneKey,
 } from '../public/js/home-live.js?v=c9f42b66';
-import { createHomeLive, homeLiveFeature } from '../public/js/features/home-live-feature.js?v=9b9aae9f';
-import { YARD_ACT_HOLD_MS, YARD_LINGER_MS, followYardPath, holdYardWalk } from '../public/js/yard-wander.js?v=3c54cd46';
+import { createHomeLive, homeLiveFeature } from '../public/js/features/home-live-feature.js?v=84e33db3';
+import { YARD_ACT_HOLD_MS, YARD_LINGER_MS, followYardPath, holdYardWalk } from '../public/js/yard-wander.js?v=b6d49aa1';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

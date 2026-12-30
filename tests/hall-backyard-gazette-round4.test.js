@@ -25,8 +25,8 @@ import {
   enterVerb,
   groupHallStreetFeature as S,
   resetGroupHallStreet,
-} from '../public/js/features/group-hall-street-feature.js?v=99a8da47';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=ee849655';
+} from '../public/js/features/group-hall-street-feature.js?v=c3b4eb1c';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=d67201fc';
 import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_TEXT, gazetteDay, gazetteSpot } from '../public/js/gazette.js?v=3683da5b';
 import { GAZETTE_SPOT_CLASS, gazetteFeature, resetGazetteForTests } from '../public/js/features/gazette-feature.js?v=304fe2aa';
 import { LISTING_SEEDS } from '../public/js/treehouse-listing.js?v=af6d36d6';

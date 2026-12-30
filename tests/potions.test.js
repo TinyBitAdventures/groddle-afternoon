@@ -46,12 +46,12 @@ import {
   trantsformOutcome,
   usePotion,
 } from '../public/js/potions.js?v=67a0c80a';
-import { potionsFeature, usePotionNow, munchRug, shakeFavor } from '../public/js/features/potions-feature.js?v=42bac125';
+import { potionsFeature, usePotionNow, munchRug, shakeFavor } from '../public/js/features/potions-feature.js?v=49b16607';
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=161df41b';
-import { createPlot, growTree, tickPlot, trantsformPlotTree, normalizePlot } from '../public/js/patches.js?v=5e9d4565';
+import { createPlot, growTree, tickPlot, trantsformPlotTree, normalizePlot } from '../public/js/patches.js?v=1d2be872';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c6b1bd6f';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=165d4d21';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3b434a98';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=4b318ce7';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

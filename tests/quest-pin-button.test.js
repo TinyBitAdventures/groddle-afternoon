@@ -14,8 +14,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FakeEl } from './social-fake-dom.js';
 import { createQuestPinButton, phonePins, pinButtonFace, pinStepKey, pinStepLine, PIN_LINE_MS } from '../public/js/ui/quest-pin-button.js?v=d7554c74';
-import { createQuestTracker } from '../public/js/ui/quest-tracker.js?v=d101cb0e';
-import { failedQuestPin } from '../public/js/ui/quest-sheet.js?v=af3e57e9';
+import { createQuestTracker } from '../public/js/ui/quest-tracker.js?v=7a383436';
+import { failedQuestPin } from '../public/js/ui/quest-sheet.js?v=04743f8e';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

@@ -12,7 +12,7 @@
  * and online with no count from today or the day before, Find keeps finder.json's.
  */
 
-import { GAME_DAY_MS, GAME_EPOCH_MS, gameNow } from './game-day.js?v=6a011ead';
+import { GAME_DAY_MS, GAME_EPOCH_MS, gameNow } from './game-day.js?v=fbd5cf0d';
 import { fetchRetry, pause } from './load-retry.js?v=477aa7a7';
 
 export const FINDER_DAY_URL = 'wp-json/groddle/v1/streets/today';

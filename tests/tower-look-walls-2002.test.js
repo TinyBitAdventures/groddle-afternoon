@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { lookCut, roomPieces } from '../public/js/home-wallpaper.js?v=2b6ae97e';
+import { lookCut, roomPieces } from '../public/js/home-wallpaper.js?v=91b61c3d';
 
 const HALL = { prefix: 'hall_room', apt: false };
 const LIBRARY = { prefix: 'library_room', apt: false };

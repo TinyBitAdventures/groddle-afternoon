@@ -33,7 +33,7 @@ import {
   recordLook, removeLook, totalLine, wearLook, wornKey,
 } from '../your-looks.js?v=fe779fc3';
 import { loadCatalog } from '../avatar-compositor.js?v=d7f41dd5';
-import { APPEARANCE_PRESETS } from '../character-builder.js?v=aa06da44';
+import { APPEARANCE_PRESETS } from '../character-builder.js?v=bbab8d5b';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 
 export const YOUR_LOOKS_FEATURE_ID = 'your-looks';

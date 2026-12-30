@@ -53,7 +53,7 @@ import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
 import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=7a614886';
 import { noteTitleOf } from '../copy-tags.js?v=615eefb8';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d77a51e6';
-import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
+import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { playOverlay } from '../overlays.js?v=e70fb683';
 import {
   APPLIED_KEEP,

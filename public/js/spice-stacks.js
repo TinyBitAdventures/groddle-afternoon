@@ -18,7 +18,7 @@
  *   tools/build-realtime-spice-stacks.mjs): the first to pick it up has it, back a game day later.
  */
 
-import { GAME_DAY_MS } from './game-day.js?v=6a011ead';
+import { GAME_DAY_MS } from './game-day.js?v=fbd5cf0d';
 import { keyBackIn, soloKeyStep } from './door-key-spawns.js?v=8e6b40bb';
 import { SPICE_LEFT_OUT, SPICE_STACKS } from './spice-stacks-data.js?v=a5ebc8d1';
 

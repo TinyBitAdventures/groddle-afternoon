@@ -6,11 +6,11 @@
  */
 
 import { openBookReport } from '../book-view.js?v=b08d372f';
-import { hallCabinetFeetY } from '../group-hall-social.js?v=9fa0a180';
-import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, normalizeGuestbook } from '../hall-guestbook.js?v=3253b22f';
+import { hallCabinetFeetY } from '../group-hall-social.js?v=72ba1c4e';
+import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, normalizeGuestbook } from '../hall-guestbook.js?v=6fcf8f82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
-import { openListDialog } from './storage-windows.js?v=0ba66575';
+import { openListDialog } from './storage-windows.js?v=4c65e6c8';
 
 const VERB = 'read_guestbook';
 

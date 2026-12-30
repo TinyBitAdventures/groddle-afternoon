@@ -20,7 +20,7 @@ import {
   loadRecipeCatalogFromFile,
   recipeBlockedLine,
   recipeInputHave,
-} from '../public/js/making.js?v=3c09c9d5';
+} from '../public/js/making.js?v=e14f8a25';
 import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=7a614886';
 import { economyTransforms } from '../tools/build-economy.mjs';
 

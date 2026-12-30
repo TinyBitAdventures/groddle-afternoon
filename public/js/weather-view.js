@@ -37,7 +37,7 @@
  * started), weatherSoundCandidate (a | b | c). window.groddleWeather: state(), set(name | 'auto'), flash().
  */
 
-import { dametimeParts } from './game-day.js?v=6a011ead';
+import { dametimeParts } from './game-day.js?v=fbd5cf0d';
 import {
   FLASH_MS,
   autoWeather,
@@ -48,7 +48,7 @@ import {
   weatherPlace,
   weatherPreset,
   WEATHER_REGIONS,
-} from './weather.js?v=1459f76a';
+} from './weather.js?v=da339c9c';
 import { createWeatherSound, WEATHER_CRACKLE } from './weather-beds.js?v=299379fb';
 import { cameraStep, shiftAgainstCamera, wrapSpan, WEATHER_DEPTH } from './world-particles.js?v=fe800e0e';
 

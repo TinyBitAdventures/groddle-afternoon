@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PIN_STEPS_SHOWN, createQuestTracker, pinStepsHtml, questStepHtml } from '../public/js/ui/quest-tracker.js?v=d101cb0e';
-import { questStep, orderQuestCards } from '../public/js/ui/quest-sheet.js?v=af3e57e9';
+import { PIN_STEPS_SHOWN, createQuestTracker, pinStepsHtml, questStepHtml } from '../public/js/ui/quest-tracker.js?v=7a383436';
+import { questStep, orderQuestCards } from '../public/js/ui/quest-sheet.js?v=04743f8e';
 import { QUEST_MOVES_HERE, questTakesYouAway } from '../tools/encyclopedia/data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

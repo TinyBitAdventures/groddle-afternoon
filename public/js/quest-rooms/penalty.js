@@ -31,8 +31,8 @@
  * groddle1.swf decos; their placement is read off the Snap.
  */
 
-import { createPlot, performPlotVerb, plotArtPath, plotVerbs, soilResponse } from '../patches.js?v=5e9d4565';
-import { getQuestCatalog } from '../content-catalogs.js?v=c6b1bd6f';
+import { createPlot, performPlotVerb, plotArtPath, plotVerbs, soilResponse } from '../patches.js?v=1d2be872';
+import { getQuestCatalog } from '../content-catalogs.js?v=3b434a98';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { ensureItem } from '../inventory.js?v=f2b875a0';

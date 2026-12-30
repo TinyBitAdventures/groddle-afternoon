@@ -13,9 +13,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=ee849655';
-import { hallGoalsFeature as goals } from '../public/js/features/hall-goals-feature.js?v=120c2829';
-import { gameWeek } from '../public/js/hall-goals.js?v=fd080aa0';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=d67201fc';
+import { hallGoalsFeature as goals } from '../public/js/features/hall-goals-feature.js?v=c2751213';
+import { gameWeek } from '../public/js/hall-goals.js?v=caddfed2';
 import * as hallStreet from '../public/js/group-hall-street.js?v=22ed396c';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

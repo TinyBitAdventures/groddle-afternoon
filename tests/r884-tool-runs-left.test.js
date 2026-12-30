@@ -18,7 +18,7 @@ import {
   setRecipeCatalog,
   toolRunsLeft,
   verbBatchWornLine,
-} from '../public/js/making.js?v=3c09c9d5';
+} from '../public/js/making.js?v=e14f8a25';
 import { TOOL_CONDITION_CATALOG, bindToolInventory, createToolConditionState, getToolCondition, isWearTool, setToolRemaining, toolCopies } from '../public/js/tools.js?v=7a614886';
 
 const root = join(import.meta.dirname, '..');

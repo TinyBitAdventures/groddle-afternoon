@@ -28,10 +28,10 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { loadContentCatalogsFromDir } from '../../public/js/content-catalogs.js?v=c6b1bd6f';
-import { skillAuditTable } from '../../public/js/skill-tree.js?v=71c3eba0';
+import { loadContentCatalogsFromDir } from '../../public/js/content-catalogs.js?v=3b434a98';
+import { skillAuditTable } from '../../public/js/skill-tree.js?v=93161b02';
 import { CONVERSATIONS } from '../../public/js/conversations-data.js?v=f11b7e02';
-import { MUSICBLOCK_CATALOG } from '../../public/js/musicblocks.js?v=ca6a78b8';
+import { MUSICBLOCK_CATALOG } from '../../public/js/musicblocks.js?v=a224f761';
 import { SELL_BACK } from '../../public/js/quarter.js?v=81d9e286';
 
 /**

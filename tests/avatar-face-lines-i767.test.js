@@ -6,7 +6,7 @@ import { DEPTHS, LINES, linesArticle, linesFiles, linesRows, withLines } from '.
 import { ARTICLE_CONTAINERS, SLOT_PARTS, rowsWithLines, slotAssignments } from '../public/js/avatar-rig.js?v=c3559f28';
 import { LOOK_TYPES, OPTIONAL_TYPES, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=5375d90f';
 import { NONE_TYPES, pickPart, tileFields, tileFrame } from '../public/js/avatar-tiles.js?v=67e8df67';
-import { CLOTHING_TYPES, FACE_LOOK_TYPES } from '../public/js/clothing-sets.js?v=47ab1724';
+import { CLOTHING_TYPES, FACE_LOOK_TYPES } from '../public/js/clothing-sets.js?v=321e0b40';
 
 const root = new URL('..', import.meta.url).pathname;
 const file = (f) => `${root}public/assets/avatar/${f}`;

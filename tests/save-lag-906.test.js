@@ -16,7 +16,7 @@ const {
   SAVE_STUCK_AFTER_MS,
   SAVED_THROUGH_LIMIT_MS,
   SAVE_LAG_EVENT,
-} = await import('../public/js/save-store.js?v=c5aa5326');
+} = await import('../public/js/save-store.js?v=26cb01ad');
 const { giveAfterSave, MP_TEXT } = await import('../public/js/street-jobs-mp.js?fresh=save-lag-906');
 const { SAVE_LAG_CARD, SAVE_LAG_COPY, SAVE_LAG_EVENT: BOOT_LAG_EVENT, lagCardShown, pillStateForLag } = await import('../public/js/online-boot.js?fresh=save-lag-906');
 

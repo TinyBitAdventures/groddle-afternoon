@@ -42,12 +42,12 @@ import {
   tableCountLabel,
 } from '../public/js/pot-luck-feast.js?v=971888be';
 import { SEED_CATALOG } from '../public/js/garden.js?v=49cc118d';
-import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=3c09c9d5';
+import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=e14f8a25';
 import { TROPHY_DECOR, isTrophyDecor, trophyOfBadge } from '../public/js/home-trophies.js?v=32b2753f';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=72edcf38';
 import { dropFor } from '../public/js/world-drop.js?v=97e65ea4';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=165d4d21';
-import { setContentCatalogs } from '../public/js/content-catalogs.js?v=c6b1bd6f';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=4b318ce7';
+import { setContentCatalogs } from '../public/js/content-catalogs.js?v=3b434a98';
 import { harvestTableData } from '../tools/build-realtime-harvest-table.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

@@ -44,10 +44,10 @@ const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=61fd7b8a
 installPixiFixes(PIXI);
 
 const drinks = await import('../public/js/naraka-drinks.js?v=33ce44b0');
-const { narakaStreet, NARAKA_STREETS } = await import('../public/js/hell.js?v=44eda31e');
+const { narakaStreet, NARAKA_STREETS } = await import('../public/js/hell.js?v=2d77fc85');
 const { countItem, ITEM_CATALOG } = await import('../public/js/inventory.js?v=f2b875a0');
-const { narakaDrinksFeature, NARAKA_DRINK_CLASS } = await import('../public/js/features/naraka-drinks-feature.js?v=109a1ff4');
-const { FEATURES } = await import('../public/js/features/index.js?v=8d9b0c43');
+const { narakaDrinksFeature, NARAKA_DRINK_CLASS } = await import('../public/js/features/naraka-drinks-feature.js?v=f02ac547');
+const { FEATURES } = await import('../public/js/features/index.js?v=a5ada2c9');
 
 const {
   NARAKA_DRINKS,

@@ -28,7 +28,7 @@
  *   offered here; Apt Suite's three are the apartment's only.
  */
 
-import { END_SEAM, SEG, ceilingSprite, floorSprite, houseWallField, textureHash } from './home-wallpaper.js?v=2b6ae97e';
+import { END_SEAM, SEG, ceilingSprite, floorSprite, houseWallField, textureHash } from './home-wallpaper.js?v=91b61c3d';
 import { WALLPAPER_PIECES } from './home-wallpaper-art.js?v=a8b5d165';
 import { GREENHOUSE_PIECES, greenhouseRows } from './greenhouse-wall.js?v=085af5c9';
 

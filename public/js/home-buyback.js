@@ -24,10 +24,10 @@
  * the rooms' `placed` rows, never this.
  */
 import { isEstateCloset } from './estate-closet.js?v=40b5418f';
-import { GAME_DAY_MS } from './game-day.js?v=6a011ead';
+import { GAME_DAY_MS } from './game-day.js?v=fbd5cf0d';
 import { homeKindRow } from './home-kinds.js?v=c82a73fb';
 import { cleanBogFixtures } from './bog-apartment.js?v=99110670';
-import { placeFurniture, storedStyles } from './home-decor.js?v=b423f842';
+import { placeFurniture, storedStyles } from './home-decor.js?v=0ae65f1b';
 import { copyLightSettings } from './home-lights.js?v=54591cab';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 

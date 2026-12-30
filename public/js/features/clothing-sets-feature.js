@@ -53,8 +53,8 @@ import {
   renameFaceLook,
   saveClothingSet,
   saveFaceLook,
-} from '../clothing-sets.js?v=c18fd043';
-import { APPEARANCE_PRESETS } from '../character-builder.js?v=3278e97a';
+} from '../clothing-sets.js?v=321e0b40';
+import { APPEARANCE_PRESETS } from '../character-builder.js?v=bbab8d5b';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { wornOutfit, wearOutfit } from '../map-wardrobe.js?v=f5698cb1';

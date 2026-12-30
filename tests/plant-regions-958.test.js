@@ -5,12 +5,12 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c6b1bd6f';
-import { createQuestState } from '../public/js/quests.js?v=bdeeed4b';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=e72ccef3';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3b434a98';
+import { createQuestState } from '../public/js/quests.js?v=1a36ed65';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=bfbcc579';
 import {
   BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, CAN_PLANT_MAPPINGS, beanRegionsDoneLine, createPlot, performPlotVerb,
-} from '../public/js/patches.js?v=5e9d4565';
+} from '../public/js/patches.js?v=1d2be872';
 import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from '../public/js/street-spirits.js?v=7646fd5c';
 
 const pub = (p) => fileURLToPath(new URL(`../public/${p}`, import.meta.url));

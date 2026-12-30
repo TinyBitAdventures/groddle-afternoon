@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { SEASONAL_ITEMS, SEASONAL_STOCK } from '../public/js/seasons.js?v=5792a38e';
-import { TREE_TEXT } from '../public/js/glitchmas-tree.js?v=1f8e8e76';
+import { TREE_TEXT } from '../public/js/glitchmas-tree.js?v=d0d585b0';
 import { BAG_SORTS, sortTakes } from '../public/js/pack-slots.js?v=72edcf38';
 
 describe('#1331 Glitchmas Tree seasonal access and Toy Vendor stock', () => {

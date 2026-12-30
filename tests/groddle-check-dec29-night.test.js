@@ -14,11 +14,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { ROOF_HATCH_TEXT, houseHatchX, onInteriorRoof } from '../public/js/roof-hatch.js?v=ccee86c9';
-import { modelSpotAt, createModelYardState } from '../public/js/home-cultivation.js?v=b3ad8109';
+import { ROOF_HATCH_TEXT, houseHatchX, onInteriorRoof } from '../public/js/roof-hatch.js?v=51d7d996';
+import { modelSpotAt, createModelYardState } from '../public/js/home-cultivation.js?v=c3d366fc';
 import { keepModelHome } from '../public/js/model-home-rooms.js?v=7623dd93';
-import { stuckPromptDue } from '../public/js/quest-instance.js?v=ef47c3a9';
-import { isShopBoxPowder, shopStockMax } from '../public/js/group-hall-social.js?v=52bb871d';
+import { stuckPromptDue } from '../public/js/quest-instance.js?v=f80656d6';
+import { isShopBoxPowder, shopStockMax } from '../public/js/group-hall-social.js?v=72ba1c4e';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=7a614886';
 
 const root = join(import.meta.dirname, '..');

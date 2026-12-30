@@ -6,10 +6,10 @@ import {
   applyCM, BRACELET_ROW, colorMatrixFor, expandRig, frameDrawList, lookMatrices, mergeIdleRig, rowsWithBracelet, sleeveHidesBracelet, slotAssignments, transformBounds,
 } from '../public/js/avatar-rig.js?v=c3559f28';
 import { catalogItem, defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=5375d90f';
-import { applyClothing, applyFaceLook, clothingKey, extractClothing, takeOffClothes } from '../public/js/clothing-sets.js?v=47ab1724';
+import { applyClothing, applyFaceLook, clothingKey, extractClothing, takeOffClothes } from '../public/js/clothing-sets.js?v=321e0b40';
 import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=4606154a';
 import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=67e8df67';
-import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=aa06da44';
+import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=bbab8d5b';
 import { cleanLook } from '../public/js/your-looks.js?v=fe779fc3';
 import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=15cd62f5';
 import { buildReskinArticle, RESKIN_SLOTS } from '../public/js/clothing-reskin.js?v=a8b707a0';

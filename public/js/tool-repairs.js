@@ -22,7 +22,7 @@ import {
   toolRepairPlan,
 } from './tools.js?v=7a614886';
 import { energyMax } from './metabolics.js?v=48f784bf';
-import { LOW_ENERGY_WARNING_PERCENT } from './hell.js?v=44eda31e';
+import { LOW_ENERGY_WARNING_PERCENT } from './hell.js?v=2d77fc85';
 
 export const REPAIR_TEXT = Object.freeze({
   title: 'Repair',

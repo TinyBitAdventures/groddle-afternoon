@@ -42,7 +42,7 @@
 
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=a34d82e0';
 import { addItem, countItem } from '../inventory.js?v=f2b875a0';
-import { getGameDayKey } from '../game-day.js?v=6a011ead';
+import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=c68aff30';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { ROOM_15_TSID, TOWER_ROOM_HUB } from '../tower-rooms.js?v=4f1f6af7';

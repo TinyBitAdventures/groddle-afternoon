@@ -9,11 +9,11 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AGGRESSIVE_HOEING_VERBS, aggressiveHoeingVerb, clearPlot, createGarden, gardenActionProfile, getPlot, runAggressiveHoeingVerb } from '../public/js/garden.js?v=49cc118d';
-import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=5e9d4565';
+import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=1d2be872';
 import { createToolConditionState, setToolRemaining, getToolCondition } from '../public/js/tools.js?v=7a614886';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { getVerbsFor, runVerb } from '../public/content.js?v=210073fb';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=953b16bd';
+import { getVerbsFor, runVerb } from '../public/content.js?v=99a8847d';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=c0b5601c';
 import { aggressiveHoeingFeature as feature } from '../public/js/features/aggressive-hoeing-feature.js?v=f600dbe0';
 
 const GS = join(dirname(fileURLToPath(import.meta.url)), '../../glitch-GameServerJS');

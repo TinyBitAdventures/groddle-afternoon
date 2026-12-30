@@ -7,10 +7,10 @@ import { join } from 'node:path';
 
 import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=ae6da735';
 import { bootDataFrom } from '../public/js/online-boot.js?v=5c59d58d';
-import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=c5aa5326';
+import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=26cb01ad';
 import { joinableStreet, publicStreet, sharedStreet } from '../public/js/shared-street.js?v=db8ffbbe';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=779f1618';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=6b8bd1ca';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=14769e5c';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=349d52f8';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

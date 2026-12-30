@@ -23,7 +23,7 @@ import {
   loadRecipeCatalogFromFile,
   starterToolsInventory,
   STARTER_TOOL_IDS,
-} from '../public/js/making.js?v=3c09c9d5';
+} from '../public/js/making.js?v=e14f8a25';
 import {
   ITEM_CATALOG,
   createInventory,
@@ -36,7 +36,7 @@ import {
   createFoodState,
   isFoodBonusItem,
   quoteFoodVarietyBonus,
-} from '../public/js/food.js?v=489f9fa8';
+} from '../public/js/food.js?v=6e64b0d0';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,

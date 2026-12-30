@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { FOREST_MACHINE_ROOM_HELD } from '../public/js/forest-machine-room.js?v=61f0117b';
 import { MACHINE_ROOM_LAYOUTS } from '../public/js/machine-rooms.js?v=17ba3465';
 import { NARAKA_DRINKS, narakaDrinkPoint, narakaDrinksOn } from '../public/js/naraka-drinks.js?v=33ce44b0';
-import { hellBarArt } from '../public/js/hell-bar.js?v=8c3b26c4';
-import { ownerGreeting } from '../public/js/butler.js?v=7640df72';
-import { PARADISE_EXIT_ART, STARLIT_NIGHT_CLOUDS, STARLIT_NIGHT_SIGNS } from '../public/js/paradise-flight.js?v=0386afce';
+import { hellBarArt } from '../public/js/hell-bar.js?v=7fee5c6d';
+import { ownerGreeting } from '../public/js/butler.js?v=ec3aad02';
+import { PARADISE_EXIT_ART, STARLIT_NIGHT_CLOUDS, STARLIT_NIGHT_SIGNS } from '../public/js/paradise-flight.js?v=c1b914e3';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=71dadd69';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

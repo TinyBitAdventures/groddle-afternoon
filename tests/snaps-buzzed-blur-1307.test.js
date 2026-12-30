@@ -21,8 +21,8 @@ import {
   isSnapBuzzed,
 } from '../public/js/snap-filters.js?v=5723b041';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=1307';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=2b6ae97e';
-import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=b423f842';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=91b61c3d';
+import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=0ae65f1b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CAMERA_MAN = join(root, '..', 'glitch-client', 'com', 'tinyspeck', 'engine', 'view', 'gameoverlay', 'CameraMan.as');

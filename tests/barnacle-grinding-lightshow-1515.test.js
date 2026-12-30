@@ -15,7 +15,7 @@ import {
   craftRecipe,
   ensureMakingItems,
   setRecipeCatalog,
-} from '../public/js/making.js?v=3c09c9d5';
+} from '../public/js/making.js?v=e14f8a25';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { createDroppedItemState, dropInventoryStack, listDroppedStacks } from '../public/js/world-items.js?v=a9c6024b';
 

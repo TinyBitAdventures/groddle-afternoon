@@ -30,9 +30,9 @@
  *   the animal's own state lives in the owner's save, out of a visitor's reach (tools/inventions).
  */
 
-import { createAnimalState, resetAnimalDay } from './animals.js?v=b9ec0b1d';
-import { allowedVerbs } from './yard-verbs-mp.js?v=174bdeb2';
-import { rowFloor } from './animal-husbandry.js?v=8f1a9b6a';
+import { createAnimalState, resetAnimalDay } from './animals.js?v=07118e73';
+import { allowedVerbs } from './yard-verbs-mp.js?v=661bc8ea';
+import { rowFloor } from './animal-husbandry.js?v=da173cd8';
 import { OBJECT_NAME_MAX, validObjectName } from './object-names.js?v=7bf96d88';
 import { QUARTER_BLOCKS, homeKind, isModelStreet, isQuarterTsid } from './quarter.js?v=81d9e286';
 import { TREEHOUSE_BLOCKS, treehouseBlockOf } from './treehouse.js?v=6c56cb27';

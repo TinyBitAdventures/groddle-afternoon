@@ -20,7 +20,7 @@ import {
   sanitizePastedSvg,
   serializeDesignPack,
 } from '../public/js/clothing-sandbox.js?v=15cd62f5';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=504627c1';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=8bf10ce7';
 
 const ROOT = join(import.meta.dirname, '..');
 

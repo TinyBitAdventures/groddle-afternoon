@@ -45,12 +45,12 @@ import { FRESH_FUEL, MAX_FUEL, refuelMachine } from '../public/js/machines.js?v=
 import { DROP_TABLES, applyDropResult, rollDropTable } from '../public/js/drop-tables.js?v=e2bd83de';
 import { countItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { canUseTool } from '../public/js/tools.js?v=7a614886';
-import { MACHINE_EXTRA_WAIT_MS as MAKING_EXTRA_WAIT_MS, MAKING_TOOL_SKILLS, RECIPE_CATALOG, canCraft, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=3c09c9d5';
+import { MACHINE_EXTRA_WAIT_MS as MAKING_EXTRA_WAIT_MS, MAKING_TOOL_SKILLS, RECIPE_CATALOG, canCraft, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=e14f8a25';
 import { fixedFurniturePoints, furniturePlacementGroups } from '../public/js/street-furniture.js?v=dd98b77c';
 import { worldToScreen } from '../public/js/street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=76abded5';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=4c0ff984';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=48ad5702';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(spike, '../glitch-GameServerJS');

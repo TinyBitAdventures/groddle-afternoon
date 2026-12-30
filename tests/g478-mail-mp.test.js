@@ -32,10 +32,10 @@ import {
   playerMailCost,
   sentRow,
 } from '../public/js/player-mail.js?v=8b152ad6';
-import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=689891d4';
+import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=de36c25c';
 import { createMailboxState, deliverMail, listMailboxMessages, mailCost, normalizeMailboxState, recordSentMail } from '../public/js/mailbox.js?v=4d3ac590';
 import { handOver, isExpressPending, sendDueToMailbox } from '../public/js/mail-courier.js?v=ff73cd6d';
-import { mailText } from '../public/js/ui/topbar.js?v=83f14600';
+import { mailText } from '../public/js/ui/topbar.js?v=180203f7';
 import { mergePlayerMail } from '../public/js/phone/companion-data.js?v=18d39c74';
 import { mailJson } from '../tools/build-mail.mjs';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=0f856000';

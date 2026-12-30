@@ -15,11 +15,11 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import { HALL_GOALS_TEXT, REQUEST_BY_ID, REQUEST_POOL, gameWeek, giveRange, goalsFrom, requestCap, requestCapLine, requestCapMax, requestTarget } from '../public/js/hall-goals.js?v=fd080aa0';
+import { HALL_GOALS_TEXT, REQUEST_BY_ID, REQUEST_POOL, gameWeek, giveRange, goalsFrom, requestCap, requestCapLine, requestCapMax, requestTarget } from '../public/js/hall-goals.js?v=caddfed2';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=120c2829';
-import { setHallDemo } from '../public/js/hall-demo.js?v=501f8025';
+import { hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=c2751213';
+import { setHallDemo } from '../public/js/hall-demo.js?v=8544f309';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

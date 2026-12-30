@@ -38,8 +38,8 @@
  * moment longer after (YARD_LINGER_MS); then it walks back onto its path.
  */
 
-import { GAME_EPOCH_MS } from './game-day.js?v=6a011ead';
-import { chickenPauseRoll, seededRandom } from './street-creatures.js?v=5cb5db73';
+import { GAME_EPOCH_MS } from './game-day.js?v=fbd5cf0d';
+import { chickenPauseRoll, seededRandom } from './street-creatures.js?v=d421713e';
 
 /** Speeds (px/s), pauses and windows per class. */
 export const YARD_WANDER = Object.freeze({

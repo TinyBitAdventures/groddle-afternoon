@@ -128,7 +128,7 @@ import { focusBack } from './focus-return.js?v=da190597';
 import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=597e5e13';
 import { lightboxLink } from './picture-lightbox.js?v=8c0b6468';
 import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=ef6b9254';
-import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=aa7ef3ec';
+import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=3e1956ce';
 
 /**
  * R75: after a refusal, where the pictures wait for another try. Here, not in js/report-pictures.js, so the phone

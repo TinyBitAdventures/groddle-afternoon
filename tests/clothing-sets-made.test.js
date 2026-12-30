@@ -13,10 +13,10 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import {
   createClothingSets, clothingListLines, normalizeClothingSets, outfitMade, outfitWorn, overwriteClothingSet, saveClothingSet,
-} from '../public/js/clothing-sets.js?v=c18fd043';
+} from '../public/js/clothing-sets.js?v=321e0b40';
 import { askMade, bindMade } from '../public/js/made-for-you.js?v=252637e0';
-import { MADE_TEXT, madeForYouFeature, madeTypes, mayWear } from '../public/js/features/made-for-you-feature.js?v=afd9c6b0';
-import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=eddc7cb0';
+import { MADE_TEXT, madeForYouFeature, madeTypes, mayWear } from '../public/js/features/made-for-you-feature.js?v=e6944c59';
+import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=0828ece4';
 import { LAB_COATS } from '../public/js/lab-coats.js?v=96930e6d';
 
 const root = join(import.meta.dirname, '..');

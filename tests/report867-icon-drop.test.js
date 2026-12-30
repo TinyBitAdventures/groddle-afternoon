@@ -34,12 +34,12 @@ globalThis.Image = class {
   }
 };
 
-const { giantIconsFeature, PLACE_TEXT } = await import('../public/js/features/giant-icons-feature.js?v=f289043f');
-const { gardenGnomeFeature } = await import('../public/js/features/garden-gnome-feature.js?v=c960f53e');
+const { giantIconsFeature, PLACE_TEXT } = await import('../public/js/features/giant-icons-feature.js?v=39bcb38b');
+const { gardenGnomeFeature } = await import('../public/js/features/garden-gnome-feature.js?v=24a8b449');
 const { ITEM_CATALOG } = await import('../public/js/inventory.js?v=f2b875a0');
 const { shareReason } = await import('../public/js/drops-mp.js?v=cc3c300a');
 const { GIANT_ICON_DATA } = await import('../public/js/giant-icons-data.js?v=5026b09c');
-const { placeGroundIcons, createIconState, ICON_ACTIONS, GROUND_ICON_GAP } = await import('../public/js/giant-icons.js?v=591339c0');
+const { placeGroundIcons, createIconState, ICON_ACTIONS, GROUND_ICON_GAP } = await import('../public/js/giant-icons.js?v=001adf91');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=9ab39c51');
 
 const engine = { setData() {}, inv: {}, pc: {} };

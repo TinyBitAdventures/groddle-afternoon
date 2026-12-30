@@ -7,7 +7,7 @@ import {
   ARTICLE_CONTAINERS, expandRig, frameDrawList, GLASSES_ROWS, lookMatrices, mergeIdleRig, rowsWithGlasses, slotAssignments,
 } from '../public/js/avatar-rig.js?v=c3559f28';
 import { defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=5375d90f';
-import { applyClothing, applyFaceLook, extractClothing } from '../public/js/clothing-sets.js?v=47ab1724';
+import { applyClothing, applyFaceLook, extractClothing } from '../public/js/clothing-sets.js?v=321e0b40';
 import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=4606154a';
 import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=d3925df4';
 import { GLASSES, glassesArticle } from '../tools/glasses/build.mjs';

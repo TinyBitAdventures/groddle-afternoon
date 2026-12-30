@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { layoutPack, stackMaxOf } from '../public/js/pack-slots.js?v=72edcf38';
 import { createVendorSellQuote, listSellOffers, vendorSell } from '../public/js/vendor.js?v=722dc6a9';
-import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=eb21e627';
+import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=7ed019ad';
 
 const root = join(import.meta.dirname, '..');
 const singles = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`zz_single_${i}`, 1]));

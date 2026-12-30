@@ -4,11 +4,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GAME_DIR } from '../tools/repos.mjs';
-import { loadContentCatalogsFromDir, getQuestCatalog, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c6b1bd6f';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=9eb15603';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=3c7774bc';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=ce18025d';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=735f8385';
+import { loadContentCatalogsFromDir, getQuestCatalog, resetContentCatalogs } from '../public/js/content-catalogs.js?v=3b434a98';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=6b434274';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=965ef8a2';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=b6df67e5';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=330f58b7';
 
 const PUB = join(GAME_DIR, 'public');
 const read = (rel) => readFileSync(join(PUB, rel), 'utf8');

@@ -4,7 +4,7 @@
  * (js/animal-crowding.js sadnessMax: items/include/animal_sadness.js getSadnessMax, config_prod.js population_controls):
  * from seven tenths of one some sulk, from nine tenths a sulking one may leave, and at it they go at once.
  */
-import { CROWD_BANDS, CROWD_TIMING, NO_LIMIT } from './animal-crowding.js?v=3ccd0194';
+import { CROWD_BANDS, CROWD_TIMING, NO_LIMIT } from './animal-crowding.js?v=e19b67ed';
 
 const art = (name) => `assets/sprites/${name}.webp`;
 

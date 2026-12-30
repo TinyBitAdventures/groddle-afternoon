@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { RAW_CLASS_ID, buildEnterChoices, hoverText, playerName } from '../public/js/enter-chooser.js?v=a5ebb708';
+import { RAW_CLASS_ID, buildEnterChoices, hoverText, playerName } from '../public/js/enter-chooser.js?v=d491c4b6';
 import { STREET_TOYS } from '../public/js/street-toys.js?v=4a9fbed2';
 
 const root = join(import.meta.dirname, '..');

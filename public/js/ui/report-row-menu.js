@@ -26,7 +26,7 @@
  * QA: canvas data contextMenu ("report:<id>") and reportMenu (<id>), "" when closed.
  */
 
-import { createContextMenu, bindContextTrigger } from './context-menu.js?v=30d7dc85';
+import { createContextMenu, bindContextTrigger } from './context-menu.js?v=e619c73c';
 
 /** The menu's words. */
 export const REPORT_MENU_TEXT = Object.freeze({

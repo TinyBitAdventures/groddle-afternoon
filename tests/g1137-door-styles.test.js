@@ -13,9 +13,9 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FURNITURE_UPGRADES, FURNITURE_UPGRADES_LEFT_OUT } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
-import { applyUpgrade, listUpgrades, styleCurrants, upgradeArt, upgradeVerb } from '../public/js/furniture-upgrades.js?v=b67a943f';
-import { DOOR_CLASS } from '../public/js/home-floors.js?v=d0cf1e22';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=b423f842';
+import { applyUpgrade, listUpgrades, styleCurrants, upgradeArt, upgradeVerb } from '../public/js/furniture-upgrades.js?v=eea316ac';
+import { DOOR_CLASS } from '../public/js/home-floors.js?v=95be428f';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=0ae65f1b';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (rel) => readFileSync(join(pub, 'js', rel), 'utf8');

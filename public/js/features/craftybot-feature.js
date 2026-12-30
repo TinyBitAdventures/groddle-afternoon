@@ -58,11 +58,11 @@ import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=7a614886';
-import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=3c09c9d5';
+import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=e14f8a25';
 import { listDroppedStacks } from '../world-items.js?v=a9c6024b';
-import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=539a2047';
+import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=5c156711';
 import { readPlaceName } from '../home-rooms.js?v=6bb87bd6';
-import { towerApi } from './home-tower-feature.js?v=19f6d07b';
+import { towerApi } from './home-tower-feature.js?v=dcdbf5b1';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=2c12bcef';
 import {
   CRAFTYBOT,
@@ -119,11 +119,11 @@ import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=b3122661';
-import { acceptOffer } from '../quest-offers.js?v=e72ccef3';
-import { parseQuestConversation } from '../quests.js?v=bdeeed4b';
+import { acceptOffer } from '../quest-offers.js?v=bfbcc579';
+import { parseQuestConversation } from '../quests.js?v=1a36ed65';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=9beadec2';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
-import { saveStore, savedThrough } from '../save-store.js?v=c5aa5326';
+import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 
 export const CRAFTYBOT_FEATURE_ID = 'craftybot';
 const HOME_STREET_TSID = 'RH_HOME_EXT';

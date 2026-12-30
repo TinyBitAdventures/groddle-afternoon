@@ -15,10 +15,10 @@ import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=2
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=a8bbd053';
 import { avatarHeadReach } from '../public/js/street-model.js?v=4ded635c';
 import * as kit from '../public/js/quest-rooms/kit.js?v=b2cb6be9';
-import { questInstancesFeature, roomPcScale } from '../public/js/features/quest-instances-feature.js';
-import * as mb from '../public/js/quest-rooms/mental-block.js';
-import * as pp from '../public/js/quest-rooms/picto-pattern.js';
-import { BODY_H } from '../public/js/quest-rooms/puzzle-kit.js';
+import { questInstancesFeature, roomPcScale } from '../public/js/features/quest-instances-feature.js?v=dc41eeeb';
+import * as mb from '../public/js/quest-rooms/mental-block.js?v=7f8423c7';
+import * as pp from '../public/js/quest-rooms/picto-pattern.js?v=5ca3dc90';
+import { BODY_H } from '../public/js/quest-rooms/puzzle-kit.js?v=aa260e87';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

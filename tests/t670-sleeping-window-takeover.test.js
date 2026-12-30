@@ -13,9 +13,9 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { QUIET_MS, SLEPT_MS, bindPageLifecycle, createRealtimeClient } from '../public/js/realtime-client.js?v=21fa64c3';
 import { ENDED_STATES } from '../public/js/online-request.js?v=5fa7a635';
-import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=f1e633e5';
+import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=7178f45d';
 import { SAVE_ALERT_COPY, saveAlertFor } from '../public/js/online-boot.js?v=5c59d58d';
-import { SAVE_CHOICE_EVENT, createMultiplayerSaveStore } from '../public/js/save-store.js?v=c5aa5326';
+import { SAVE_CHOICE_EVENT, createMultiplayerSaveStore } from '../public/js/save-store.js?v=26cb01ad';
 
 const BASE = 'https://groddle.localhost/play/online/';
 const flush = () => new Promise((r) => setImmediate(r));

@@ -11,8 +11,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { GREENHOUSE_CEILING, GREENHOUSE_CEILING_SIDE, SEG, TOWER_FRAME, hasPiece, pieceUrl, roomPieces } from '../public/js/home-wallpaper.js';
-import { isGreenhouseCeiling } from '../public/js/features/homes-feature.js';
+import { GREENHOUSE_CEILING, GREENHOUSE_CEILING_SIDE, SEG, TOWER_FRAME, hasPiece, pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=91b61c3d';
+import { isGreenhouseCeiling } from '../public/js/features/homes-feature.js?v=5c156711';
 
 const PUB = join(import.meta.dirname, '../public');
 const room = (layout, extra = {}) => ({ layout, walls: Array(7).fill('greenhouse_wall'), wall: 'greenhouse_wall', floor: 'woodpanel', ceiling: GREENHOUSE_CEILING, wallSegments: 7, ...extra });

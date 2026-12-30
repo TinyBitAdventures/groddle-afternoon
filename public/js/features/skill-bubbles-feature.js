@@ -37,7 +37,7 @@ import {
   skillBubbleWord,
   skillToolClass,
   skillToolFor,
-} from '../skill-bubbles.js?v=1f6cfa35';
+} from '../skill-bubbles.js?v=6a39ae70';
 
 export const SKILL_BUBBLES_FEATURE_ID = 'skill-bubbles';
 

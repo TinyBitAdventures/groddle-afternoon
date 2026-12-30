@@ -9,7 +9,7 @@
  *
  * Run: node --test tests/treehouse.test.js
  */
-import { homeSaleText } from '../public/js/home-sale.js?v=86e4f5ec';
+import { homeSaleText } from '../public/js/home-sale.js?v=d888b0a6';
 import { treehouseStoreLadder } from '../public/js/treehouse-store.js?v=f6203f08';
 import assert from 'node:assert/strict';
 import { after, beforeEach, describe, it } from 'node:test';
@@ -77,10 +77,10 @@ const {
   setTreehouseGround,
 } = await import('../public/js/treehouse.js?v=6c56cb27');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=9ab39c51');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=d2f3b516');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=539a2047');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=b6174a69');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=5c156711');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=ee5132e9');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=b423f842');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=0ae65f1b');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');
 const { groundYAt } = await import('../public/js/quarter.js?v=81d9e286');
 

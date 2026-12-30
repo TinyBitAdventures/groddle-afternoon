@@ -12,7 +12,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { besideMenuX, capMenuCard, fitVerbMenuRows, hungMenuFloor, menuLeast } from '../public/js/ui/verb-menu.js?v=bdf97565';
+import { besideMenuX, capMenuCard, fitVerbMenuRows, hungMenuFloor, menuLeast } from '../public/js/ui/verb-menu.js?v=b15bc77b';
 
 const root = join(import.meta.dirname, '..');
 

@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
-import { tradeFeature } from '../public/js/features/trade-feature.js?v=82a165ca';
+import { tradeFeature } from '../public/js/features/trade-feature.js?v=215aa2ec';
 
 const GREEN = 'bag_bigger_green';
 

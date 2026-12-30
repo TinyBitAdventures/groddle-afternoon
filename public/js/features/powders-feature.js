@@ -92,8 +92,8 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { getGameDayKey } from '../game-day.js?v=6a011ead';
-import { isPooped } from '../hell.js?v=44eda31e';
+import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
+import { isPooped } from '../hell.js?v=2d77fc85';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import {
   BOG_SAC_ITEM,
@@ -123,9 +123,9 @@ import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=50d0b3a0';
 import { migrateClassValue } from '../tools.js?v=7a614886';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
-import { DEAD_TRANT_CLASSES } from '../patches.js?v=5e9d4565';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=eed426a9';
-import { hellFeature } from './hell-feature.js?v=779f1618';
+import { DEAD_TRANT_CLASSES } from '../patches.js?v=1d2be872';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=37608b2d';
+import { hellFeature } from './hell-feature.js?v=14769e5c';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=8e144d04';
 import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=5cf49ac2';
@@ -139,7 +139,7 @@ import {
   powderCaughtLine,
   powderRefusedLine,
   powderRefusedSound,
-} from '../hi-signs-mp.js?v=2ed1f06f';
+} from '../hi-signs-mp.js?v=43e87f21';
 
 export const POWDERS_FEATURE_ID = 'powders';
 

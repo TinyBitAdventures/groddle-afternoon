@@ -7,7 +7,7 @@
  */
 
 import { countItem, ensureItem } from './inventory.js?v=f2b875a0';
-import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=6a011ead';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=fbd5cf0d';
 import { gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { SOUND_ALIASES, SOUND_FILES } from './sound-keys.js?v=71dadd69';

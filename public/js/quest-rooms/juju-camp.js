@@ -45,7 +45,7 @@ import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { loseMood } from '../metabolics.js?v=48f784bf';
 import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
-import { roomMemoryKey } from '../quest-instance.js?v=f074548e';
+import { roomMemoryKey } from '../quest-instance.js?v=f80656d6';
 import { copyTags, setCopyTag } from '../tools.js?v=7a614886';
 import { sceneAnim } from '../deco-anim.js?v=b5809ebd';
 

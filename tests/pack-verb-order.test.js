@@ -11,12 +11,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c6b1bd6f';
-import { FEATURES } from '../public/js/features/index.js?v=8d9b0c43';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3b434a98';
+import { FEATURES } from '../public/js/features/index.js?v=a5ada2c9';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { packRowSortOn, sortPackRows, verbSortName, verbSortOn } from '../public/js/pack-verb-order.js?v=69f9afe8';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=7a614886';
-import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=bdf97565';
+import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=b15bc77b';
 import { VERB_SORT_BY_NAME } from '../public/js/verb-sort-data.js?v=c2adc1a3';
 import { packRows, packRowsUnsorted } from './pack-rows-harness.js';
 

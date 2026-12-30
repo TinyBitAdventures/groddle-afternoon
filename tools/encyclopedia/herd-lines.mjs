@@ -12,8 +12,8 @@
  *
  * Words are ours: plain, no em-dashes.
  */
-import { CROWD_CARDS, CROWD_CLASSES, POPULATION_CONTROLS } from '../../public/js/animal-crowding.js?v=3ccd0194';
-import { BABY_ANIMALS, HUSBANDRY_ITEMS } from '../../public/js/animal-husbandry.js?v=8f1a9b6a';
+import { CROWD_CARDS, CROWD_CLASSES, POPULATION_CONTROLS } from '../../public/js/animal-crowding.js?v=e19b67ed';
+import { BABY_ANIMALS, HUSBANDRY_ITEMS } from '../../public/js/animal-husbandry.js?v=da173cd8';
 import { SET_FREE } from '../../public/js/animal-set-free.js?v=6fcd8355';
 import { andList, esc, fmt } from './parts.mjs';
 

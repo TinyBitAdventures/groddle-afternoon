@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { before, describe, it } from 'node:test';
 
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
-import { ROOF_HORIZON, roofHorizonAlpha, roofHorizonClimb, roofHorizonHazeStops, roofHorizonItem, roofHorizonLayers, roofHorizonY } from '../public/js/roof-horizon.js?v=cea30ddf';
+import { ROOF_HORIZON, roofHorizonAlpha, roofHorizonClimb, roofHorizonHazeStops, roofHorizonItem, roofHorizonLayers, roofHorizonY } from '../public/js/roof-horizon.js?v=a8f9e617';
 
 /** A fake Graphics that keeps its rectangles. */
 class RectGraphics extends Display {
@@ -38,7 +38,7 @@ before(async () => {
   globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
   globalThis.Image ??= class { set src(_) {} };
   globalThis.PIXI ??= fakePixi;
-  mod = await import('../public/js/features/homes-feature.js?v=37a51737');
+  mod = await import('../public/js/features/homes-feature.js?v=5c156711');
   styles = await import('../public/js/home-styles.js?v=7a8a172f');
 });
 
