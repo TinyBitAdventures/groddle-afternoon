@@ -344,6 +344,23 @@ function createSession(engine) {
   return s;
 }
 
+/** I1343: the Snap button beside a chat line (js/chat-snap-pick.js), once the Social drawer is there. */
+function readySnapPick(engine, s) {
+  if (s.picks || !engine.social?.setSnapPick) return;
+  s.picks = true;
+  // The Guide's pretend world snaps to the device but has an album too (js/guide-pretend.js).
+  const account = s.account || createMinnAccount({ baseUri: document.baseURI, nonce: '' });
+  engine.social.setSnapPick({
+    album: () => account.snaps(),
+    share: async (id) => {
+      const out = await account.setSnapPublic(id, true);
+      setAlbum(s, out);
+      note(engine, s, `public:${id}`);
+      return out;
+    },
+  });
+}
+
 function publish(engine, s) {
   engine.setData?.('snapStage', s.travel?.stage || 'idle');
   engine.setData?.('snapTravelStreet', s.travel?.snap?.street || '');
@@ -2131,6 +2148,10 @@ export const snapsFeature = {
     if (sessionFor(engine)?.solo && engine.param?.('snapcard') === '1' && pc && !canSnap(upgrades(engine))) {
       pc.imaginationUpgrades = [...(pc.imaginationUpgrades || []), SNAPSHOTTERY];
     }
+  },
+
+  onTick(dtMs, now, engine) {
+    if (session && !session.picks && multiplayer(engine)) readySnapPick(engine, session);
   },
 
   onStreetClear(engine) {

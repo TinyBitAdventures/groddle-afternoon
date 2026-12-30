@@ -364,8 +364,9 @@
     };
   };
 
-  const snaps = [];
-  const album = () => ({ snaps: [...snaps].reverse(), max: 120, captionMax: 140, profile: null });
+  const page = (s) => ({ ...s, page: s.public ? `/players/you/snaps/${s.id}/` : null });
+  const snaps = (state.snaps || []).map(([file, caption, open], i) => ({ id: i + 1, url: new URL(file, document.baseURI).pathname, small: new URL(file, document.baseURI).pathname, caption, street: '', x: 0, y: 0, at: iso(start - (i + 1) * 86400e3), public: open, owner: me }));
+  const album = () => ({ snaps: [...snaps].reverse().map(page), max: 120, captionMax: 140, profile: null });
   const profile = { about: '', avatar: null, home: null, tower: null, homeLayout: null };
   const presence = { off: false };
   const nameColours = {};
@@ -611,7 +612,7 @@
       return [201, { snap: s, ...album() }];
     }],
     ['DELETE', /^snaps\/(\d+)$/, (m) => { const i = snaps.findIndex((s) => s.id === Number(m[1])); if (i >= 0) snaps.splice(i, 1); return album(); }],
-    ['POST', /^snaps\/(\d+)\/public$/, (m, b) => { const s = snaps.find((x) => x.id === Number(m[1])); if (s) s.public = b.public === true; return { snap: s || null, ...album() }; }],
+    ['POST', /^snaps\/(\d+)\/public$/, (m, b) => { const s = snaps.find((x) => x.id === Number(m[1])); if (s) s.public = b.public === true; return { snap: s ? page(s) : null, ...album() }; }],
     ['GET', /^snaps\/buddies$/, () => ({ today: iso(Date.now()).slice(0, 10), snaps: [], next: null })],
     ['GET', /^snaps\/random$/, () => ({ snap: null })],
     ['GET', /^snaps\/cards$/, () => ({ cards: {} })],

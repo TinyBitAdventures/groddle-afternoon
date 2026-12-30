@@ -143,6 +143,7 @@ import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=4d5fb205';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 import { PLACE_TEXT } from '../chat-places.js?v=00000000';
 import { isBuddyChat } from '../buddy-chats.js?v=00000000';
+import { SNAP_PICK_ICON, SNAP_PICK_TEXT, backToBox, openSnapPick, putInBox } from '../chat-snap-pick.js?v=00000000';
 import { SIDE_TEXT, createSideList, sideListFits } from './social-side.js?v=00000000';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
@@ -1306,6 +1307,12 @@ export function mountSocialDrawer({
   const compose = el('div', { class: 'social-compose', 'data-social-compose': '' });
   const pollBox = el('div', { class: 'social-poll-box', hidden: true });
   if (form) compose.append(pollBox, typingLine, form);
+  // I1343: one of your Snaps into your line (js/chat-snap-pick.js), where a chat draws its card.
+  let snapAsk = null;
+  const snapBtn = el('button', { type: 'button', class: 'social-send social-snap', 'data-social-snap': '', 'aria-label': SNAP_PICK_TEXT.button, title: SNAP_PICK_TEXT.button, 'aria-haspopup': 'dialog', hidden: true });
+  snapBtn.innerHTML = SNAP_PICK_ICON;
+  snapBtn.addEventListener('click', () => { if (snapAsk && input) openSnapPick({ ...snapAsk, pick: (link) => putInBox(input, link), after: () => backToBox(input) }); });
+  if (sendBtn) form.insertBefore?.(snapBtn, sendBtn);
   if (sendBtn) {
     sendBtn.innerHTML = ICONS.send;
     sendBtn.setAttribute('aria-label', 'Send');
@@ -2268,6 +2275,7 @@ export function mountSocialDrawer({
     // Global waits for groups-feature to join it: a line typed before then would go to Local.
     const showCompose = Boolean(form) && t.compose && t.live !== false;
     compose.hidden = !showCompose;
+    snapBtn.hidden = !(snapAsk && showCompose);
     // After the input shows or hides: it changes the log's height, and the end is measured with it.
     // #646 / #1431: a list (Buddies, Chats) opens at its top and stays where you are; a log follows its newest line.
     if ((t.kind === 'buddies' || t.kind === 'chats') && !th) log.scrollTop = log.dataset.jump ? 0 : keepTop;
@@ -3572,6 +3580,11 @@ export function mountSocialDrawer({
     /** I1346: keeps your few words of status: save(text, hours) => what went wrong, '' for nothing. */
     setStatusWords(save) {
       statusSave = save || null;
+      render();
+    },
+    /** I1343: your Snaps for a chat line ({ album(), share(id) }), or null without an account. */
+    setSnapPick(state) {
+      snapAsk = state || null;
       render();
     },
     /** I1345: pins and polls (features/chat-extras-feature.js: js/chat-extras.js createExtras). */

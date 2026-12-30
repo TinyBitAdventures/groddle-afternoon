@@ -12657,6 +12657,17 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .bchat-btn:disabled { opacity: 0.55; cursor: default; }
 .bchat-btn.is-leave { color: var(--danger, var(--accent)); }
 .bchat :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* I1343: choosing one of your Snaps for a chat line (js/chat-snap-pick.js), in the same window as the buddy chats. */
+.bsnap { width: min(520px, calc(100vw - 24px)); }
+.bsnap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bsnap-one { position: relative; display: block; width: 100%; height: 96px; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-sunken); cursor: pointer; }
+.bsnap-one:hover { border-color: var(--accent); }
+.bsnap-one img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bsnap-tag { position: absolute; bottom: 6px; left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 800; }
+.bsnap-ask[hidden], .bsnap .bchat-note:empty { display: none; }
+.bsnap-ask { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+.bsnap-ask p { margin: 0; }
+.bsnap-ask .bchat-acts { justify-content: flex-end; }
 .social-chat-new { justify-self: start; min-height: 40px; margin: 0 var(--sp-4) var(--sp-3); padding: 0 var(--sp-4); border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-bright); color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
 .sd-side-find + .sd-side-find { margin-top: 0; }
 /* Pins and polls (js/chat-extras.js; I1345). */
@@ -12996,6 +13007,8 @@ html.touch-phone .chat-pick { padding-block: 10px; }
   color: var(--text);
   cursor: pointer;
 }
+.social-drawer #local-chat-form .social-send.social-snap { color: var(--text-muted); }
+.social-drawer #local-chat-form .social-send[hidden] { display: none; }
 .social-drawer #local-chat-form .social-send:hover { background: var(--surface-parchment); }
 .social-drawer #local-chat-form .social-send svg { width: 18px; height: 18px; }
 /* I899: a touch keyboard's new line (js/ui/chat-input.js newLineButton), beside Send or Save. */
