@@ -43,6 +43,11 @@
  * "Climb out" (#1100) when the pit is one the blocks leave in a solution, which keeps them. The move
  * control is a red lever in the pictures; with no lever piece recovered it is a wall_button here.
  * Triple jump is off in here, like the source's other jump boosts.
+ *
+ * Player scale 0.70 (PC_SCALE, both levels; Austin 2026-12-29): Glitch drew the avatar smaller here, its location's
+ * pc_scale. Measured from cleops' pictures 2 and 5 (research/hunts/room-pieces-2026-12-29/work/avatar-size): she
+ * stands 88 px against 126 at full size, feet to chin 45 against 61.5, eyes 56 against 81.5, so 0.70 +/- 0.03. The
+ * hit box, head and ladder reach shrink with it (quest-instances pcScale); the jump stays Glitch's 142 px.
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
@@ -88,6 +93,9 @@ export const GRADES = Object.freeze(["You've got Brains", 'Normal', 'Adequate'])
  * designer's first try at the first station (one block by the ledge, a 117 px rise across 96) did not reach.
  */
 export const REACH = Object.freeze({ rise: 115, gapUp: 140, gapFlat: 220, gapDown: 260 });
+
+/** The location's pc_scale, both levels (see the header): cleops' 88 px against 126 at full size. */
+export const PC_SCALE = 0.7;
 
 const B = 'b';
 const R = 'r';
@@ -636,6 +644,7 @@ export const room = {
   // The 5 * 60 exit delay is a prompt, not a clock (see tick).
   durationMs: 0,
   clientJump: true,
+  pcScale: PC_SCALE,
   // The grey sky is the level's own, as in every picture of it: no Dametime tint over it.
   ownLight: true,
   leaveText: 'Leave before you reach the end? You will have to start over.',
@@ -755,12 +764,13 @@ export const room = {
     pushOutOfSolids(p, ctx.data.prevX, solidRects(geo, cols));
     ctx.data.prevX = p.x;
     ctx.data.prevY = p.y;
-    // The corridor has a ceiling (the shelf); only the ladder shaft opens up.
+    // The corridor has a ceiling (the shelf); only the ladder shaft opens up. The head is as small as the avatar (PC_SCALE).
+    const bodyH = BODY_H * (ctx.bodyScale?.() ?? 1);
     for (const s of geo.sections) {
       if (p.x < s.shelfX1 + 4 || p.x > s.corridor.x2) continue;
       const ceil = s.ceilY;
-      if (p.y > ceil + 4 && p.y - BODY_H < ceil) {
-        p.y = ceil + BODY_H;
+      if (p.y > ceil + 4 && p.y - bodyH < ceil) {
+        p.y = ceil + bodyH;
         if (p.vy < 0) p.vy = 0;
       }
     }

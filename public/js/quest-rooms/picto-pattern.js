@@ -27,6 +27,11 @@
  *
  * Ours, for want of a picture: the walk lines (the ground's is level, where the visitors stand; the chain's runs along
  * the clouds' tops and the tubes), and that the clouds are no ground until their chain is solved.
+ *
+ * Player scale 0.79 (PC_SCALE; Austin 2026-12-29): Glitch drew the avatar smaller here, its location's pc_scale.
+ * Measured from cleops' first picture (research/hunts/room-pieces-2026-12-29/work/avatar-size): she rides a pig, so
+ * only her face measures, 30 px wide against 38 at full size, about 0.79 and less certain than Mental Block's. The hit
+ * box, head and ladder reach shrink with it (quest-instances pcScale); the jump stays Glitch's 142 px.
  */
 
 import { spawnQuoins, takeQuoins } from './puzzle-kit.js?v=aa260e87';
@@ -38,6 +43,8 @@ const ROOM_ID = 'picto_pattern';
 export const [W, H] = LAYOUT.size;
 /** Where the visitors' feet stand in cleops' three pictures (x 110, 437 and 7250): one level line through the hills. */
 export const FLOOR = 528;
+/** The location's pc_scale (see the header): cleops' face 30 px wide against 38 at full size. */
+export const PC_SCALE = 0.79;
 
 // source: quests/picto_pattern.js desc "Add and subtract until you reach 11."
 export const TARGET = 11;
@@ -260,6 +267,7 @@ export const room = {
   hubName: 'Picto Pattern',
   durationMs: 0,
   clientJump: true,
+  pcScale: PC_SCALE,
   // The sky is the room's own dusk, as in every picture of it: no Dametime tint over it.
   ownLight: true,
   exitPromptMs: EXIT_PROMPT_MS, // "Are you stuck?" after 5 * 60 (runtime maybeAskStuck)

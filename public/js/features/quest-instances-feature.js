@@ -68,6 +68,9 @@
  *     objective(ctx) -> { text, stats: [[label, value]], hold? } (hold: the pill's caption keeps it while it is the step, #1221),
  *     physics(ctx), onLeave(ctx, outcome) -> { keepQuest }, onExpire(ctx),
  *     clientJump: true (laid out at Glitch's own scale: its real jump, 142 px, in place of the older rooms' 105),
+ *     pcScale: n | (stage, ctx) -> n (the location's pc_scale, a smaller avatar as a street's own setting
+ *       gives one: drawn through ctx.scalePlayer, and its hit box, head and ladder reach answer avatarBodyScale;
+ *       the jump stays the room's, as the client's vy_jump never scaled with pc_scale),
  *     noAutoReturn (the GSJS instance was made with {no_auto_return: true}: once solved, the bar
  *       shows no Go back and the room's own way out is the way home; doneTravelText then says so),
  *     autoplay(ctx, mode) -> Promise<word>, autoplaySteps(ctx, mode) -> step names
@@ -1168,9 +1171,23 @@ async function buildStage(engine, stage) {
     musicFile: scene.musicFile ?? room.musicFile ?? null,
   });
   if (engine.street) engine.street.barriers = scene.barriers || [];
+  applyRoomPcScale(stage);
   room.enter?.(ctx, stage);
   renderHud(engine, true);
   return true;
+}
+
+/** A room's own player scale for a stage (room.pcScale, its location's pc_scale), 1 when it sets none. */
+export function roomPcScale(def, stage, c = null) {
+  const s = typeof def?.pcScale === 'function' ? def.pcScale(stage, c) : def?.pcScale;
+  return Number(s) > 0 ? Number(s) : 1;
+}
+
+/** Draw the avatar at the room's pc_scale; avatarBodyScale then answers for its hit box (the street path's twin). */
+function applyRoomPcScale(stage) {
+  if (room?.pcScale == null) return;
+  ctx.scalePlayer(roomPcScale(room, stage, ctx));
+  ctx.data._pcScale = true;
 }
 
 /**
@@ -2184,6 +2201,20 @@ export const questInstancesFeature = {
    */
   classicJumpPlace() {
     return run && !heldNow() ? true : null;
+  },
+
+  /**
+   * A room with its own pc_scale (room.pcScale): the avatar's collision height, head collider, hit box and ladder
+   * reach shrink with its drawing, as location-events-feature does for a street's pc_scale. A room that only calls
+   * ctx.scalePlayer (Mr. Block's Playroom) keeps the full-size body.
+   */
+  avatarBodyScale(engine) {
+    if (!run || heldNow() || !ctx?.data?._pcScale) return null;
+    const base = ctx.data._scale?.base;
+    const p = engine?.player;
+    if (!base || !p?.baseScale) return null;
+    const s = p.baseScale / base;
+    return Math.abs(s - 1) > 0.001 ? s : null;
   },
 
   physics(engine) {
