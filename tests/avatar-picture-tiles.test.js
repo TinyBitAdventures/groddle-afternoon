@@ -392,7 +392,7 @@ describe('wiring', () => {
     assert.match(game, /import \{[^}]*renderPartTiles[^}]*\} from '\.\/js\/avatar-tiles\.js\?v=/);
     assert.match(game, /renderPartTiles\(box, \{/);
     assert.match(game, /avatarTileArt\.request\(canvas, tileJob\(/);
-    assert.match(game, /setVectorFields\(\(v\) => pickPart\(v, type, name\)\)/);
+    assert.match(game, /setVectorFields\(\(v\) => pickPart\(v, type, name, colourway\)\)/);
     const mod = read('public/js/avatar-tiles.js');
     // The key the game loads the compositor under (module keys change with its imports).
     const key = game.match(/from '\.\/js\/avatar-compositor\.js\?v=([0-9a-f]+)'/)?.[1];

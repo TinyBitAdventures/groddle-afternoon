@@ -16923,8 +16923,8 @@ function renderStyleChips(box, type, title, { titled = true } = {}) {
     worn: current,
     state,
     // #2074: the game's own glasses picked take off a pair made for you, as any other glasses would come off.
-    onPick: (name) => { features.query('madeForYouPicked', type, engine); setVectorFields((v) => pickPart(v, type, name)); },
-    draw: (canvas, name, cssPx) => avatarTileArt.request(canvas, tileJob(vector, type, name, current, catalog, Math.round(cssPx * dpr))),
+    onPick: (name, colourway) => { features.query('madeForYouPicked', type, engine); setVectorFields((v) => pickPart(v, type, name, colourway)); },
+    draw: (canvas, name, cssPx, colourway) => avatarTileArt.request(canvas, tileJob(vector, type, name, current, catalog, Math.round(cssPx * dpr), colourway)),
   });
   const item = catalogItem(avatarCatalog, type, current);
   // #1582: the colour row is always there for clothes (none, one colour or many), so a pick never

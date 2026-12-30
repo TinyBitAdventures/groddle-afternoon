@@ -57,20 +57,27 @@ export const TILE_MIN_SPAN = Object.freeze({ eyes: 30, mouth: 30, nose: 28, ears
 export const START_COLOURWAY = Object.freeze({ 'pants/glitter_pants': 2 });
 
 /**
+ * I828 (flask): the colourway an article is shown in and picked in while only its SEARCH_ALIASES find it, for one whose
+ * other words name a single colour. The Mandarin outfit's third (1043) is black with a white collar: a priest's robe.
+ * Found by its own name, or with no search, it starts in its first as before.
+ */
+export const SEARCH_COLOURWAY = Object.freeze({ 'coat/mandarin_outfit': 2 });
+
+/**
  * Wear `name` as the look's `type`, dropping what it cannot be worn with
  * (a skirt replaces trousers; AvatarSwf: skirt excludes dress). A top and
  * trousers stay on under a dress, as in Glitch (AvatarSwf adds pants, shirt,
  * then the dress; inc_avatar.js saves each slot on its own; #1562).
- * A new article starts in its first colourway, or its START_COLOURWAY.
+ * A new article starts in its first colourway, or its START_COLOURWAY, or `colourway` (searchColourway).
  * Mutates and returns `v` (saved vector fields).
  */
-export function pickPart(v, type, name) {
+export function pickPart(v, type, name, colourway = null) {
   v.outfit = v.outfit || {};
   v.outfit[type] = name;
   // Another set of lines (I767) keeps the depth picked.
   if (v.variant && !(type === 'lines' && name !== 'none')) delete v.variant[type];
   if (v.tint) delete v.tint[type];
-  const start = START_COLOURWAY[`${type}/${name}`];
+  const start = colourway ?? START_COLOURWAY[`${type}/${name}`];
   if (start) (v.variant ||= {})[type] = start;
   if (type === 'dress' && name !== 'none') v.outfit.skirt = 'none';
   if (type === 'skirt' && name !== 'none') { v.outfit.pants = 'none'; v.outfit.dress = 'none'; }
@@ -84,10 +91,11 @@ const clone = (v) => JSON.parse(JSON.stringify(v || {}));
  * The saved fields a tile draws: the player's look wearing `name`, the worn
  * one in its chosen colours, without a hat over a face part or hair and
  * without a coat over a top or trousers, and a bracelet on a bare arm.
+ * One a search found by its color (`colourway`) shows that color, the worn one too: it is what a click gives.
  */
-export function tileFields(vector, type, name, worn) {
+export function tileFields(vector, type, name, worn, colourway = null) {
   const v = clone(vector);
-  if (name !== worn) pickPart(v, type, name);
+  if (name !== worn || colourway != null) pickPart(v, type, name, colourway);
   v.outfit = v.outfit || {};
   if (HATLESS.has(type)) v.outfit.hat = 'none';
   if (type === 'lines') v.outfit.hair = 'none'; // I767: a fringe would hide the brow's
@@ -98,8 +106,8 @@ export function tileFields(vector, type, name, worn) {
 }
 
 /** The resolved look and its cache key for one tile at `px` device pixels. */
-export function tileJob(vector, type, name, worn, catalog, px) {
-  const look = resolveLook(tileFields(vector, type, name, worn), catalog);
+export function tileJob(vector, type, name, worn, catalog, px, colourway = null) {
+  const look = resolveLook(tileFields(vector, type, name, worn, colourway), catalog);
   return { type, name, px, look, key: `${type}:${name}@${px}|${lookKey(look)}`, family: `${type}:${name}@${px}` };
 }
 
@@ -175,18 +183,26 @@ export const SEARCH_ALIASES = Object.freeze({
   lightweight_shorts: Object.freeze(['swim trunks', 'swimming', 'beach', 'summer']),
   glasses_sunglasses: Object.freeze(['shades', 'beach', 'summer']),
   crabpod_headphones: Object.freeze(['earphones', 'headset', 'crabphones', 'music']),
+  // I828: every one of these is its black colourway (SEARCH_COLOURWAY), so words for another of its colors do not go here.
+  mandarin_outfit: Object.freeze(['priest', 'vicar', 'robe', 'cassock', 'black robe', 'clerical robe', 'clergy', 'minister', 'pastor', 'white collar']),
 });
+
+const searchText = (q) => String(q || '').trim().toLowerCase();
+const byName = (o, s) => String(o.label || '').toLowerCase().includes(s) || String(o.name).toLowerCase().includes(s);
+const byAlias = (o, s) => Boolean(SEARCH_ALIASES[o.name]?.some((a) => a.includes(s)));
 
 /** Options matching a search (label, article name, or alias), None kept only with no search. */
 export function filterOptions(options, q) {
-  const s = String(q || '').trim().toLowerCase();
+  const s = searchText(q);
   if (!s) return options;
-  return options.filter((o) => {
-    if (o.name === 'none') return false;
-    if (String(o.label || '').toLowerCase().includes(s) || String(o.name).toLowerCase().includes(s)) return true;
-    const aliases = SEARCH_ALIASES[o.name];
-    return Boolean(aliases && aliases.some((a) => a.includes(s)));
-  });
+  return options.filter((o) => o.name !== 'none' && (byName(o, s) || byAlias(o, s)));
+}
+
+/** PURE (I828): the colourway to show and pick `option` in under this search (SEARCH_COLOURWAY), or null for its usual one. */
+export function searchColourway(type, option, q) {
+  const s = searchText(q);
+  if (!s || byName(option, s) || !byAlias(option, s)) return null;
+  return SEARCH_COLOURWAY[`${type}/${option.name}`] ?? null;
 }
 
 /**
@@ -441,8 +457,8 @@ function button(cls, text) {
  *
  * @param {HTMLElement} box  #avatar-swatches
  * @param {{ type: string, title: string, options: { name: string, label: string }[], worn: string,
- *   state: { q?: string, page?: number, seen?: string }, onPick: (name: string) => void,
- *   draw: (canvas: HTMLCanvasElement, name: string, cssPx: number) => void, per?: number }} opts
+ *   state: { q?: string, page?: number, seen?: string }, onPick: (name: string, colourway: number|null) => void,
+ *   draw: (canvas: HTMLCanvasElement, name: string, cssPx: number, colourway: number|null) => void, per?: number }} opts
  * @returns {HTMLElement} the tile grid (.avatar-style-row)
  */
 export function renderPartTiles(box, { type, title, options, worn, state, onPick, draw, per = TILE_PAGE }) {
@@ -509,7 +525,7 @@ export function renderPartTiles(box, { type, title, options, worn, state, onPick
         art.setAttribute('aria-hidden', 'true');
         tile.appendChild(art);
       }
-      tile.addEventListener('click', () => onPick(o.name));
+      tile.addEventListener('click', () => onPick(o.name, searchColourway(type, o, state.q)));
       tile.addEventListener('pointerenter', () => say(o.label));
       tile.addEventListener('pointerleave', () => say(''));
       tile.addEventListener('focus', () => say(o.label));
@@ -526,7 +542,7 @@ export function renderPartTiles(box, { type, title, options, worn, state, onPick
       const art = tile.querySelector('canvas');
       if (!art) continue;
       cssPx ||= Math.round(art.clientWidth || tile.clientWidth || 56);
-      draw(art, tile.dataset.name, cssPx);
+      draw(art, tile.dataset.name, cssPx, searchColourway(type, shown[Number(tile.dataset.index)], state.q));
     }
     row.dataset.shown = String(shown.length);
     row.dataset.page = String(page);
