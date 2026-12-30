@@ -315,6 +315,7 @@ function createSite() {
   return {
     // G1018: the house's Note Poles come to those let in with the realtime server's proof (?in=).
     street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
+    places: (owner, at) => askHome(owner, (id) => call(`homes/${id}/places?at=${encodeURIComponent(at)}`)),
     towerGuestbook: (owner, path, opts) => askHome(owner, (id) => call(`homes/${id}/tower/guestbook${path}`, opts)),
     signpost: () => call('homes/signpost'),
     addNeighbor: (position, id) => call('homes/signpost', { method: 'PUT', body: { position, id } }),
@@ -1998,6 +1999,7 @@ function createSession(engine, client) {
     placePole,
     polesPlaced,
     towerGuestbook: site.towerGuestbook,
+    placesOf: async (owner, at) => (await site.places(owner, at))?.places,
     loadOwn,
     left() {
       // I841: the street the pole stood on is gone, and the look being tried with it.
@@ -2245,6 +2247,12 @@ export const homeStreetMpFeature = {
   /** #2006: your Note Poles indoors, for Decorate to move as it does an Icon (homes-feature placedThings). */
   homePlacedThings(engine) {
     return ensure(engine)?.polesPlaced?.() || null;
+  },
+
+  /** I947: features/places-signpost-feature.js: `owner`'s places as the site tells them to me standing `at` one, a promise. */
+  homePlacesAsk(owner, at, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return ensure(engine)?.placesOf(owner, at) || null;
   },
 
   /** features/tower-guestbook-feature.js: the site's guestbook routes for `owner`'s Tower, a promise. */

@@ -128,6 +128,7 @@ import { currantsLedgerFeature } from './currants-ledger-feature.js?v=021d08d6';
 import { keyRingFeature } from './key-ring-feature.js?v=bcfed95c'; FEATURES.push(keyRingFeature);
 // I780 (ours, Austin 2026-12-24): what the magic rock holds for a full pack slows you; a Lab opt-in.
 import { encumberedFeature } from './encumbered-feature.js?v=b2ff6ac2'; FEATURES.push(encumberedFeature);
+import { placesSignpostFeature } from './places-signpost-feature.js?v=00000000'; FEATURES.push(placesSignpostFeature);
 import { testerLabFeature } from './tester-lab-feature.js?v=dd6abec7'; FEATURES.push(testerLabFeature);
 import { hostEventFeature } from './host-event-feature.js?v=d9fc9a46'; FEATURES.push(hostEventFeature);
 import { finderFeature } from './finder-feature.js?v=0cc376e2'; FEATURES.push(finderFeature);

@@ -17,6 +17,7 @@
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
 import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=c8ec7cb7';
+import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=00000000';
 import { madeChoice } from '../made-for-you.js?v=252637e0';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
 import { MADE_TEXT } from './made-for-you-feature.js?v=1b20c615';
@@ -894,6 +895,7 @@ export function openTeleporterModal(engine) {
 const LAB_FLAGS = {
   'currants-ledger': { on: () => currantsLedgerChoice().on, set: (next, engine) => engine.query?.('currantsLedgerFlag', next, engine), text: LEDGER_TEXT },
   encumbered: { on: () => encumberedChoice().on, set: (next, engine) => engine.query?.('encumberedFlag', next, engine), text: ENCUMBERED_TEXT },
+  'places-signpost': { on: () => placesSignChoice().on, set: (next, engine) => engine.query?.('placesSignpostFlag', next, engine), text: PLACES_SIGN_TEXT },
   'made-for-you': {
     on: () => madeChoice().on,
     set: (next, engine) => engine.query?.('madeForYouFlag', next, engine),

@@ -72,7 +72,7 @@ export const DECO_TWINS = Object.freeze({
   corey2_sky_borealis: 'gz_ai_gss_river',
 });
 /** Original engine art from TSEngineAssets (SignpostView.as). */
-const SIGNPOST = {
+export const SIGNPOST = {
   post: 'assets/ui/signpost/signpost_post.webp',
   arm: 'assets/ui/signpost/signpost_arm.webp',
   shadow: 'assets/ui/signpost/signpost_shadow.webp',

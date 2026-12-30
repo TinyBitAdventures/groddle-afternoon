@@ -64,14 +64,15 @@ export function abodeId(h) {
 /**
  * The rows for kinds held twice or more, and for every model home (`holdings`: { kind, street, lot, label, paid }), in kind order and each
  * kind by its label, numbered "Apartment 1 of 2". `here`: the abode you stand in ({ kind, street, lot } or for a
- * treehouse { kind, street, label }, which has no lot), marked `here` and given no Teleport.
+ * treehouse { kind, street, label }, which has no lot), marked `here` and given no Teleport. `all` lists a kind
+ * held once too (I947, js/places-signpost.js).
  */
-export function abodeRows(holdings = [], here = null) {
+export function abodeRows(holdings = [], here = null, { all = false } = {}) {
   const list = (Array.isArray(holdings) ? holdings : []).filter((h) => h && ABODE_KINDS.includes(h.kind) && h.street && Number(h.lot) > 0);
   const rows = [];
   for (const kind of ABODE_KINDS) {
     const mine = list.filter((h) => h.kind === kind).sort((a, b) => String(a.label).localeCompare(String(b.label), 'en', { numeric: true }));
-    if (mine.length < (kind === 'model' ? 1 : 2)) continue;
+    if (mine.length < (all || kind === 'model' ? 1 : 2)) continue;
     mine.forEach((h, i) => {
       const isHere = Boolean(here) && here.kind === kind && sameBody(here.street, h.street)
         && (here.lot ? Number(here.lot) === Number(h.lot) : !here.label || here.label === h.label);

@@ -3817,7 +3817,7 @@ export const neighboursMpFeature = {
     const scene = readVisitScene(engine.streetTsid);
     if (!scene || scene.owner !== v.owner) return null;
     // roomX (#1258): the house's left end as drawn here, where the back yard's wall stands (yard-verbs-mp-feature).
-    return { owner: v.owner, room: scene.room, floor: scene.floor, through: String(v.through || ''), via: String(v.via || ''), wayBack: cleanSpot(v.returnTo), roomX: Number(v.roomX) || 0, ...(scene.room === 'model' ? { layout: session.visitLayout() } : {}) };
+    return { owner: v.owner, name: v.name, hidden: v.hideName === true, room: scene.room, floor: scene.floor, through: String(v.through || ''), via: String(v.via || ''), wayBack: cleanSpot(v.returnTo), roomX: Number(v.roomX) || 0, ...(scene.room === 'model' ? { layout: session.visitLayout() } : {}) };
   },
 
   /**

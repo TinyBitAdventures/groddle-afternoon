@@ -111,6 +111,15 @@ try {
             }
         }
     }
+    // I947 the small signpost's planks (GET homes/<id>/places?at=): from each owner's house and from inside their places.
+    foreach ([[7, 7, 'house'], [7, 7, 'apartment'], [7, 8, 'house'], [7, 10, 'house'], [7, 12, 'apartment'], [11, 7, 'house'], [11, 7, 'apartment'], [11, 7, 'treehouse'], [11, 8, 'house'], [13, 8, 'house'], [13, 8, 'apartment']] as [$owner, $as, $at2]) {
+        $r = new Request(Method::Get, "/groddle/v1/homes/{$owner}/places", ['at' => $at2], [], [], '', true, 'groddle.test');
+        try {
+            $out['places']["{$owner} as {$as} at {$at2}"] = array_map(static fn (array $p): string => $p['kind'] . (isset($p['lot']) ? ' ' . $p['lot'] : ''), json_decode((new HomeStreet($seams($as, $r)))->places($r, (string) $owner)->body, true)['places']);
+        } catch (Throwable $e) {
+            $out['places']["{$owner} as {$as} at {$at2}"] = 'refused';
+        }
+    }
     // Who still reads Ada's hidden name on her apartment door itself (the plaque; nameShownTo).
     foreach (array_keys(PLAYERS) as $as) {
         $out['plate'][$as] = Quarter::nameShownTo($db, 7, $as, Quarter::KIND_APARTMENT, Quarter::showsName($db, 7, Quarter::KIND_APARTMENT));

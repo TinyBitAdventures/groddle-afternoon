@@ -336,6 +336,17 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     tag: 'Lab Beta',
   }),
   Object.freeze({
+    id: 'places-signpost',
+    name: 'Signpost to Your Places',
+    desc: 'A small signpost beside the door of every place you own: house, apartment, treehouse and estate. Each plank leads to another of your places. You see one at your friends\' places too, without the places they keep hidden.',
+    href: '/play/online/',
+    action: 'places-signpost',
+    flag: true,
+    icon: 'home_sign',
+    how: 'Go to any of your places and look beside the front door. Click a plank to go there.',
+    tag: 'Lab Beta',
+  }),
+  Object.freeze({
     id: 'made-for-you',
     name: 'Made for You',
     desc: 'Describe one piece of clothing and have it made only for you. Look at each version on your own Glitch, ask for changes, and keep the one you like. One slot for each tester.',

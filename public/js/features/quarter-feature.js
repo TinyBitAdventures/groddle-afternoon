@@ -2305,6 +2305,12 @@ function abodePlaces(engine) {
   }));
 }
 
+/** I947: a place's small picture: its tower, or its own house's deco (js/places-signpost.js). */
+function placePicture({ kind, street, lot, treeStyle = '' }) {
+  if (kind === 'apartment') return { tower: quarterOfStreet(blockOf(street)?.tsid || street)?.tower || '', sprite: '' };
+  return { tower: '', sprite: kind === 'treehouse' ? treeSprite(treeStyle) : kind === 'model' ? modelSprite(street, lot) : lotHouseOf(street, lot) };
+}
+
 /** The house a model home is on its street (js/quarter.js `compose.houses`, one per lot in order), '' for no such lot. */
 function modelSprite(street, lot) {
   const block = blockOf(street);
@@ -2726,6 +2732,28 @@ export const quarterFeature = {
   /** W13: the Home window's rows for kinds held twice or more (js/ui/abode-slots.js abodeRows). */
   abodePlaces(engine) {
     return abodePlaces(engine);
+  },
+
+  /** I947 (features/places-signpost-feature.js): every place of yours but the house, one of a kind too, each with its picture. */
+  placesMine(engine) {
+    if (engine.homeContext?.()?.owned !== true) return [];
+    if (multiplayer(engine)) askHeld(engine);
+    return abodeRows(abodeHoldingsLabelled(engine), abodeHere(engine), { all: true })
+      // The first Quarter lot is where the house itself stands.
+      .filter((r) => r.kind !== 'lot' || r.room > 0)
+      .map((r) => ({ ...r, name: engine.query?.('homeNameOf', r, engine) || '', ...placePicture({ ...r, treeStyle: holdingAt(engine, r.street, r.lot)?.treeStyle }) }));
+  },
+
+  /** I947: a friend's places as the site tells them ({ kind, room, street, lot, treeStyle }), with addresses and pictures. */
+  placesTheirs(rows) {
+    return rows.map((r) => ({ ...r, label: r.kind === 'treehouse' ? treehouseLotName(r.lot, r.street) : lotName(r.lot, r.street), ...placePicture(r) }));
+  },
+
+  /** I947: to the door of one of those, yours (its way back kept, as the Home window's Teleport) or a friend's. */
+  placeDoorGo(row, engine) {
+    if (row.mine) return abodeTrip(engine, row);
+    if (row.kind === 'treehouse') return engine.query?.('treehouseGoTo', { street: row.street, lot: row.lot }, engine);
+    return goToLot(engine, { street: row.street, lot: row.lot });
   },
 
   /** W13: a row's Teleport, to that abode's door. */

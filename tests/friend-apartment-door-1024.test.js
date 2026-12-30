@@ -293,6 +293,22 @@ describe('the site tells a visitor the apartment, unless its owner hides their n
     for (const as of [7, 8, 9, 10, 11, 12]) assert.deepEqual(r.street[7][as].quarter, { street: 'GQRMM1200BLOCK1', lot: 1205 }, 'her lot\'s sign shows her name');
   });
 
+  it('I947: the small signpost names a place to visitors only while its name is shown, buddies and key holders too', () => {
+    assert.deepEqual(r.places, {
+      '7 as 7 at house': ['house', 'apartment 260'],
+      '7 as 7 at apartment': ['house', 'apartment 260'],
+      '7 as 8 at house': ['house'],
+      '7 as 10 at house': ['house'],
+      '7 as 12 at apartment': [],
+      '11 as 7 at house': ['house', 'apartment 250'],
+      '11 as 7 at apartment': ['house', 'apartment 250'],
+      '11 as 7 at treehouse': [],
+      '11 as 8 at house': 'refused',
+      '13 as 8 at house': ['house', 'apartment 270'],
+      '13 as 8 at apartment': ['apartment 270'],
+    });
+  });
+
   it('the buddy and the key-holder still read her hidden name on the door itself (nameShownTo, not ruled on)', () => {
     assert.deepEqual(r.plate, { 7: true, 8: false, 9: false, 10: true, 11: false, 12: true, 13: false });
   });
