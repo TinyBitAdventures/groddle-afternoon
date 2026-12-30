@@ -12643,6 +12643,10 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .bchat :is(.bchat-pick, .bchat-here, .bchat-yours) { margin: 0; padding: 0; list-style: none; }
 .bchat-pick { display: grid; max-height: 232px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: 10px; }
 .bchat-row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 12px; font-weight: 700; cursor: pointer; }
+.bchat-row.is-tick { align-items: flex-start; padding: 4px 0; }
+.bchat-row.is-tick:hover { background: none; }
+.bchat-row.is-tick small { display: block; }
+.bchat-form > p { margin: 0; }
 .bchat-row:hover { background: var(--accent-soft); }
 .bchat-row > input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .bchat-here, .bchat-yours, .bchat-acts { display: flex; flex-wrap: wrap; gap: 6px 8px; }

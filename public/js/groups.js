@@ -190,8 +190,24 @@ export const GROUP_TEXT = Object.freeze({
   // handOverAsk; tests/group-admin.test.js keeps them equal).
   makeAdmin: 'Make administrator',
   handOverAsk: (name, officers = true) => `Make ${name} the group's administrator? You'll become ${officers ? 'an officer.' : 'a member.'}`,
+  // I960: the administrator removes a member (the site's GroupRemovals::ask says the same;
+  // tests/group-removals-i960.test.js keeps them equal).
+  remove: 'Remove',
+  removeAsk: (name, group, hall = false) => [
+    `Remove ${name} from ${group}?`,
+    hall ? 'They can\'t go into its hall any more, and anything in their hall shop boxes goes back to them by mail.' : '',
+    'What they gave the group stays, and they are told they are no longer in it.',
+    hall ? 'A group with a hall can remove 2 people a day.' : '',
+  ].filter(Boolean).join(' '),
+  removeKeepOut: 'Keep them out',
+  removeKeepLine: 'They can\'t join, ask to join or be invited until you let them back, in Edit group.',
+  removed: (name, keptOut) => (keptOut ? `${name} is not in the group any more, and is kept out.` : `${name} is not in the group any more.`),
+  keptOut: 'Kept out',
+  letBack: 'Let back',
+  isBack: (name) => `${name} can join the group again.`,
+  outOf: (group) => `You are no longer in ${group}.`,
   handedOver: (name) => `${name} is the group's administrator now.`,
-  officerLine: "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, release a member's shop box, answer people who ask to join, and choose who decorates. Only the administrator renames the group and names officers.",
+  officerLine: "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, release a member's shop box, answer people who ask to join, and choose who decorates. Only the administrator renames the group, names officers and removes members.",
   manage: 'Manage',
   manageTip: 'Members, roles and settings in Menu, Groups',
   manageWeb: 'Manage on the website',

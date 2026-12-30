@@ -47,7 +47,7 @@ const skipDb = (!HAS_SITE && 'no site repo')
 const ADA = 960;
 const BEA = 961;
 const DI = 963;
-const OFFICER_LINE = "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, release a member's shop box, answer people who ask to join, and choose who decorates. Only the administrator renames the group and names officers.";
+const OFFICER_LINE = "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, release a member's shop box, answer people who ask to join, and choose who decorates. Only the administrator renames the group, names officers and removes members.";
 
 describe('groupadmin: the administrator is stored, handed over, and managed from the website (throwaway database)', { skip: skipDb }, () => {
   let r;
@@ -111,6 +111,8 @@ describe('groupadmin: the administrator is stored, handed over, and managed from
       ['POST', '/chat/groups/{id:\\d+}/mode/'],
       ['POST', '/chat/groups/{id:\\d+}/requests/{uid:\\d+}/'],
       ['POST', '/chat/groups/{id:\\d+}/members/{uid:\\d+}/'],
+      ['POST', '/chat/groups/{id:\\d+}/members/{uid:\\d+}/remove/'],
+      ['POST', '/chat/groups/{id:\\d+}/removed/{uid:\\d+}/'],
       ['POST', '/chat/groups/{id:\\d+}/leave/'],
     ]);
     const ext = readFileSync(join(SITE_DIR, 'src/Extension.php'), 'utf8');

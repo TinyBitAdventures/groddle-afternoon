@@ -272,7 +272,7 @@
   };
 
   const groupCard = (g) => ({ id: g.id, name: g.name, description: g.description, mode: g.mode, members: g.people.length, hall: g.hall ? { job: g.hall } : null });
-  const groupShown = (g) => ({ ...groupCard(g), member: Boolean(memberOf(g)), invited: invites.has(g.id), people: g.people.map((p) => ({ ...p, name: nameOf(p.id) })) });
+  const groupShown = (g) => ({ ...groupCard(g), member: Boolean(memberOf(g)), invited: invites.has(g.id), people: g.people.map((p) => ({ ...p, name: nameOf(p.id) })), ...(memberOf(g)?.role === 'admin' ? { keptOut: (g.keptOut || []).map(who) } : {}) });
   /** I1344: private chats of buddies: [{ id, name, people: [ids] }]. */
   const few = (state.few || []).map((c, i) => ({ id: 1e9 + 1 + i, name: c.name || '', people: [...c.people, me.id] }));
   const fewOf = (id) => few.find((c) => c.id === Number(id) && c.people.includes(me.id));
@@ -467,6 +467,9 @@
       return groupsAnswer();
     }],
     ['DELETE', /^groups\/(\d+)\/members$/, (m) => { const g = groupOf(m[1]); if (g) g.people = g.people.filter((p) => p.id !== me.id); return groupsAnswer(); }],
+    // I960: removing a member, and letting one back.
+    ['DELETE', /^groups\/(\d+)\/members\/(\d+)$/, (m, b) => { const g = groupOf(m[1]); const id = Number(m[2]); g.people = g.people.filter((p) => p.id !== id); if (b?.keepOut) (g.keptOut ||= []).push(id); return { ...groupShown(g), removed: who(id) }; }],
+    ['DELETE', /^groups\/(\d+)\/removed\/(\d+)$/, (m) => { const g = groupOf(m[1]); g.keptOut = (g.keptOut || []).filter((id) => id !== Number(m[2])); return groupShown(g); }],
     ['PUT', /^groups\/(\d+)\/members\/(\d+)$/, (m, b) => {
       const g = groupOf(m[1]);
       const p = g?.people.find((x) => x.id === Number(m[2]));

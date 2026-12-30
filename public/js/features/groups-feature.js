@@ -77,6 +77,7 @@ import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fc87e4ae';
 import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+import { askWithTick } from '../ui/ask-tick.js?v=00000000';
 import { BUDDY_CHAT_TEXT, buddyChatLabel, isBuddyChat, openBuddyChat } from '../buddy-chats.js?v=00000000';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 import {
@@ -1394,12 +1395,63 @@ function createSession(engine, client) {
     const go = el('button', { type: 'submit', class: 'sw-btn is-primary grp-go', 'data-group-edit-save': String(g.id) }, 'Save');
     go.disabled = busy;
     row.append(button('Cancel', { 'data-group-edit-cancel': String(g.id) }, () => { editing = null; render(); }), go);
-    f.append(nameLabel, descLabel, whoBox, line, row);
+    f.append(nameLabel, descLabel, whoBox, line, ...keptBox(g), row);
     f.addEventListener('submit', (e) => {
       e.preventDefault?.();
       saveEdit(g, { name: String(nameIn.value || ''), description: String(descIn.value || ''), mode: editing?.id === g.id ? editing.mode : g.mode });
     });
     return f;
+  }
+
+  /** I960: the edit form's short list of who is kept out, each with Let back. */
+  function keptBox(g) {
+    const kept = keptOut.get(g.id) || [];
+    if (!kept.length) return [];
+    const box = el('div', { class: 'sw-field', 'data-group-kept-out': String(g.id) }, GROUP_TEXT.keptOut);
+    const chips = el('div', { class: 'sw-who' });
+    for (const p of kept) {
+      const c = el('span', { class: 'sw-pchip' }, p.name);
+      c.append(button(GROUP_TEXT.letBack, { 'data-group-let-back': `${g.id}:${p.id}`, 'aria-label': `${GROUP_TEXT.letBack}: ${p.name}` }, () => takeOut(g, () => account.letBackInGroup(g.id, p.id), () => GROUP_TEXT.isBack(p.name))));
+      chips.append(c);
+    }
+    box.append(chips);
+    return [box];
+  }
+
+  /** I960: Remove always asks first, and offers to keep them out. */
+  function confirmRemove(g, p) {
+    askWithTick({
+      title: `${GROUP_TEXT.remove} ${p.name}?`,
+      text: GROUP_TEXT.removeAsk(p.name, g.name, Boolean(g.hall)),
+      tick: GROUP_TEXT.removeKeepOut,
+      tickLine: GROUP_TEXT.removeKeepLine,
+      yesLabel: GROUP_TEXT.remove,
+      noLabel: GROUP_TEXT.neverMind,
+      yes: (keep) => takeOut(g, () => account.removeFromGroup(g.id, p.id, keep), () => GROUP_TEXT.removed(p.name, keep)),
+    });
+    return true;
+  }
+
+  async function takeOut(g, run, words) {
+    if (busy) return false;
+    busy = true;
+    render();
+    try {
+      const answer = await run();
+      if (people.has(g.id)) takePeople(g.id, answer);
+      else takeOutList(g.id, answer);
+      say0(words());
+      engine.toast?.(words(), 3200);
+      return true;
+    } catch (err) {
+      say0(err?.message || GROUP_TEXT.failed, 'bad');
+      engine.toast?.(err?.message || GROUP_TEXT.failed, 3600);
+      return false;
+    } finally {
+      busy = false;
+      render();
+      refresh();
+    }
   }
 
   async function find(q) {
@@ -1421,9 +1473,20 @@ function createSession(engine, client) {
     return (Array.isArray(answer?.people) ? answer.people : []).map((p) => ({ id: Number(p.id) || 0, name: String(p.name || UNNAMED_PLAYER), role: p.role === 'admin' || p.role === 'officer' ? p.role : 'member', decorate: p.decorate === true }));
   }
 
+  /** I960: who is kept out of a group you lead, by its id; a site from before that sends none. */
+  const keptOut = new Map();
+  function takePeople(groupId, answer) {
+    people.set(Number(groupId), peopleOf(answer));
+    takeOutList(groupId, answer);
+  }
+  function takeOutList(groupId, answer) {
+    if (Array.isArray(answer?.keptOut)) keptOut.set(Number(groupId), answer.keptOut.map((p) => ({ id: Number(p.id) || 0, name: String(p.name || UNNAMED_PLAYER) })).filter((p) => p.id));
+    else if (answer) keptOut.delete(Number(groupId));
+  }
+
   /** Lane hallsocial1203: a person's role changed (features/group-hall-social-feature.js): the site's new list of them. */
   function peopleChanged(groupId, answer) {
-    if (answer && Array.isArray(answer.people)) people.set(Number(groupId), peopleOf(answer));
+    if (answer && Array.isArray(answer.people)) takePeople(groupId, answer);
     render();
   }
 
@@ -1435,7 +1498,7 @@ function createSession(engine, client) {
     }
     try {
       const answer = await account.group(group.id);
-      people.set(group.id, peopleOf(answer));
+      takePeople(group.id, answer);
     } catch (err) {
       say0(err?.message || GROUP_TEXT.failed, 'bad');
     }
@@ -1624,6 +1687,7 @@ function createSession(engine, client) {
         }
         // groupadmin: the administrator hands the role to another member, asked first.
         if (g.role === 'admin' && p.role !== 'admin' && p.id !== userId()) c.append(button(GROUP_TEXT.makeAdmin, { 'data-group-handover': `${g.id}:${p.id}` }, () => confirmHandOver(g, p)));
+        if (g.role === 'admin' && p.role !== 'admin' && p.id !== userId() && keptOut.has(g.id)) c.append(button(GROUP_TEXT.remove, { 'data-group-remove': `${g.id}:${p.id}`, 'aria-label': `${GROUP_TEXT.remove} ${p.name}` }, () => confirmRemove(g, p)));
         chips.append(c);
       }
       box.append(chips);
@@ -1679,6 +1743,13 @@ function createSession(engine, client) {
     const form = body.querySelector?.(`[data-group-edit-form="${g.id}"]`);
     form?.scrollIntoView?.({ block: 'nearest' });
     form?.querySelector?.('[data-group-edit-name]')?.focus?.({ preventScroll: true });
+    // I960: who is kept out shows in the form, once the site says.
+    if (g.role === 'admin' && !keptOut.has(g.id)) {
+      account.group(g.id).then((answer) => {
+        takeOutList(g.id, answer);
+        if (editing?.id === g.id && keptOut.get(g.id)?.length) render();
+      }).catch(() => {});
+    }
   }
 
   function myGroupRow(g) {
@@ -2042,6 +2113,21 @@ function createSession(engine, client) {
     if (!modeChanged(id, mode)) return;
     engine.setData?.('groupsMode', `${id}:${mode}`);
     if (shown()) render();
+  });
+  // I960: a group's administrator took you out of it (the site's GroupRemovals): the list again, and a word.
+  client.on('msg:group_out', async (msg) => {
+    const id = Math.floor(Number(msg.group));
+    const name = String(msg.name ?? '').slice(0, 32).trim();
+    if (!(id > 0)) return;
+    await loading;
+    await refresh();
+    chats.delete(groupChannel(id));
+    people.delete(id);
+    remember();
+    renderTabs();
+    if (!name) return;
+    engine.toast?.(GROUP_TEXT.outOf(name), 5000);
+    engine.pushActivity?.(GROUP_TEXT.outOf(name));
   });
   // Austin 2026-12-02: a member invited you (the site told the server, group_invite.go): the list now, a toast,
   // an Activity line, and the count on the Menu button (publish).

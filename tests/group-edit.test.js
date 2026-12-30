@@ -62,7 +62,7 @@ describe('#698: editing a group on a throwaway database (Groups::edit)', { skip:
     assert.equal(r.admin.body.description, WORDS);
     assert.equal(r.admin.body.member, true);
     assert.deepEqual(r.admin.body.people.map((p) => [p.name, p.role]), [['Zz Ada', 'admin'], ['Zz Bea', 'member'], ['Zz Di', 'member']]);
-    assert.deepEqual(r.admin.body, r.admin.show, 'what a member reads after');
+    assert.deepEqual({ ...r.admin.body, keptOut: undefined }, { ...r.admin.show, keptOut: undefined }, 'what a member reads after (who is kept out is the administrator\'s, I960)');
   });
 
   it('refuses everyone else, and changes nothing', () => {
@@ -99,7 +99,7 @@ describe('#698: editing a group on a throwaway database (Groups::edit)', { skip:
     assert.equal(r.renamed.key, 'sunday questers');
     assert.equal(r.renamed.row.description, WORDS);
     assert.equal(r.renamed.body.name, 'Sunday Questers');
-    assert.deepEqual(r.renamed.body, r.renamed.show, 'the answer is show()\'s, as a member reads it after');
+    assert.deepEqual({ ...r.renamed.body, keptOut: undefined }, { ...r.renamed.show, keptOut: undefined }, 'the answer is show()\'s, as a member reads it after');
     assert.equal(r.renamed.calls.length, 1);
     assert.match(r.renamed.calls[0].url, /\/ws\?call=group_rename$/);
     assert.deepEqual(r.renamed.calls[0].body, { group: r.renamed.body.id, name: 'Sunday Questers', by: 'Zz Ada' });

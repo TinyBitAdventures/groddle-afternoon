@@ -170,6 +170,15 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Handing over the group', `groups/${Number(id)}/members/${Number(playerId)}`, { method: 'PUT', body: { role: 'admin' } });
     },
 
+    /** I960: the administrator takes `playerId` out of the group (keepOut: they can't come back), or lets them back in; answers as group() does (site GroupRemovals). */
+    async removeFromGroup(id, playerId, keepOut = false) {
+      return buddyCall('Removing them', `groups/${Number(id)}/members/${Number(playerId)}`, { method: 'DELETE', body: { keepOut } });
+    },
+
+    async letBackInGroup(id, playerId) {
+      return buddyCall('Letting them back', `groups/${Number(id)}/removed/${Number(playerId)}`, { method: 'DELETE' });
+    },
+
     async joinGroup(id) {
       return buddyCall('Joining the group', `groups/${Number(id)}/members`, { method: 'POST' });
     },

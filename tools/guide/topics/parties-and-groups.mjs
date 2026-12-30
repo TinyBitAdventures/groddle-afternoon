@@ -133,7 +133,7 @@ export default {
     {
       id: 'run-a-group',
       h: 'Run a group',
-      p: ['Three kinds of people are in a group: one **administrator**, any **officers** they name, and the **members**. The administrator can rename the group, change who may join, and hand the whole thing over to someone else. What officers do is mostly about the [group\'s hall](/guide/group-halls/#who-may-do-what).'],
+      p: ['Three kinds of people are in a group: one **administrator**, any **officers** they name, and the **members**. The administrator can rename the group, change who may join, remove a member, and hand the whole thing over to someone else. What officers do is mostly about the [group\'s hall](/guide/group-halls/#who-may-do-what).'],
       demo: {
         online: true,
         q: 'pretendstate=group-admin',
@@ -151,6 +151,7 @@ export default {
         '**Make administrator** hands the group to that person. You become an officer.',
         '**Manage on the website** opens the same controls on a page, which is roomier for a big group.',
         'Your player page lists your groups to other players, with a way to join, except private ones. **Leave off my page** there hides one.',
+        '**Remove** takes someone out of the group, after a question. What they gave it stays, and anything in their hall shop boxes goes back to them. You can keep them out as well, and let them back later from **Edit group**. A group with a hall can remove two people a day.',
         'If the administrator leaves, the game names who takes over before it happens. If the last member leaves, the group ends.',
       ],
     },
