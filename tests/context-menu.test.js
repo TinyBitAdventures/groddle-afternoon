@@ -108,6 +108,21 @@ describe('the shared context menu (js/ui/context-menu.js)', () => {
     assert.equal(el.style.top, '160px', 'in the host\'s px');
   });
 
+  it('I920: a short note stands beside the title, and update() puts one there while the menu is open', () => {
+    const s = setup();
+    s.menu.open({ title: 'Bo', rows: ROWS, at: { x: 10, y: 80 }, opener: s.card });
+    const el = s.menu.element().querySelector('.ctx-title');
+    assert.equal(el.textContent, 'Bo');
+    s.menu.update([], { titleNote: 'Level 3' });
+    assert.deepEqual([el.querySelector('.menu-title-name').textContent, el.querySelector('.menu-title-note').textContent], ['Bo', 'Level 3']);
+    s.menu.update([]);
+    assert.ok(el.querySelector('.menu-title-note'), 'no note named: the one there stays');
+    s.menu.close();
+    s.menu.open({ title: 'Sort', rows: ROWS, at: { x: 10, y: 80 }, opener: s.card });
+    assert.equal(s.menu.element().querySelector('.ctx-title').textContent, 'Sort', 'the next menu starts with none');
+    assert.equal(s.menu.element().querySelector('.menu-title-note'), null);
+  });
+
   it('update() draws a changed row again in place: its key cap, the focus, and a pick by its new state', () => {
     const picks = [];
     const LOOKING = { id: 'profile', label: 'Open Profile Page', tip: 'Their page.', disabled: true, reason: 'Looking for their page.' };
@@ -285,6 +300,6 @@ describe('the wiring', () => {
   });
 
   it('game.js takes the menu key from it', () => {
-    assert.match(read('game.js'), /import \{ bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL \} from '\.\/js\/ui\/context-menu\.js/);
+    assert.match(read('game.js'), /import \{ bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL, setMenuTitle \} from '\.\/js\/ui\/context-menu\.js/);
   });
 });

@@ -90,9 +90,9 @@ import {
   aboutCounter, profilePagePath, profilePageVerb, avatarKeyOf, base64Bytes, homeKeyOf, homeSizes, imageBase64, pngBase64, shouldUpload, staleRefreshDue, stillTransform,
   towerKeyOf, towerShotDue,
 } from '../profiles.js?v=de7bfb6f';
-import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS, HOME_STREET_LIMITS, HOME_STREET_VERSION } from '../home-layout.js?v=83618878';
-import { collectHomeLayout, homeFrameFor } from '../home-layout-scene.js?v=22d9a5cc';
-import { renderHomeLocation } from '../home-shot-render.js?v=db8c88ba';
+import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS, HOME_STREET_LIMITS, HOME_STREET_VERSION } from '../home-layout.js?v=e3c49c17';
+import { collectHomeLayout, homeFrameFor } from '../home-layout-scene.js?v=f7755165';
+import { renderHomeLocation } from '../home-shot-render.js?v=bb11ea6d';
 import { withPublicView } from '../public-picture.js?v=1a0b03fa';
 import { openSitePage } from '../site-pages.js?v=639cc988';
 
@@ -103,7 +103,7 @@ const CHECK_MS = 1000;
 
 let state = null;
 
-/** Open Profile Page: each player looked up (id -> { status: 'public'|'none'|'', path, at }), one fetch at a time. */
+/** Open Profile Page: each player looked up (id -> { status: 'public'|'none'|'', path, level, at }), one fetch at a time. */
 const pages = new Map();
 let pageFetch = null;
 /** A lookup is kept this long (a player who reaches level 5 gets a page). */
@@ -137,11 +137,17 @@ const OWN_PAGE = /^\/players\/[a-z0-9][a-z0-9.-]*\/$/;
 
 /**
  * Asks the site whether a player's page opens (G1326: 200 { listed, url }, never a 404 for a player
- * with no page, so a street of new players logs nothing). { status, path }, or null when the site
- * has no such route.
+ * with no page, so a street of new players logs nothing). { status, path, level }, or null when the
+ * site has no such route. I920: `level` is the player's (0: not told). The site tells a player's
+ * below 5 to someone signed in only, so the ask carries the account's nonce; one gone stale is
+ * refused, and the same question without it is answered as before.
  */
 async function askListing(id, path) {
-  const r = await fetchRetry(new URL(`/wp-json/groddle/v1/players/${id}/page`, document.baseURI).href, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+  const url = new URL(`/wp-json/groddle/v1/players/${id}/page`, document.baseURI).href;
+  const ask = (nonce) => fetchRetry(url, { credentials: 'same-origin', headers: { Accept: 'application/json', ...(nonce ? { 'X-WP-Nonce': nonce } : {}) } });
+  const nonce = state?.account?.nonce || '';
+  let r = await ask(nonce);
+  if (nonce && (r.status === 403 || r.status === 401)) r = await ask('');
   if (r.status === 404) {
     listingRoute = false;
     return null;
@@ -150,8 +156,9 @@ async function askListing(id, path) {
   let data = null;
   try { data = await r.json(); } catch { /* not JSON */ }
   if (typeof data?.listed !== 'boolean') return { status: 'failed', path };
-  if (!data.listed) return { status: 'none', path };
-  return { status: 'public', path: typeof data.url === 'string' && OWN_PAGE.test(data.url) ? data.url : path };
+  const level = Number.isInteger(data.level) && data.level >= 1 && data.level <= 999 ? data.level : 0;
+  if (!data.listed) return { status: 'none', path, level };
+  return { status: 'public', level, path: typeof data.url === 'string' && OWN_PAGE.test(data.url) ? data.url : path };
 }
 
 /** The lookup as before the route: the page itself (a same-origin GET; below level 5 the site answers 404). */
@@ -176,7 +183,8 @@ function lookUpPage(id, name, engine) {
   const key = String(id);
   const path = profilePagePath(name, id);
   if (!path || typeof fetch !== 'function' || typeof document === 'undefined') return null;
-  const entry = { status: '', path, at: Date.now(), pending: null };
+  // A level told before stays while the player is looked up again.
+  const entry = { status: '', path, level: pages.get(key)?.level || 0, at: Date.now(), pending: null };
   pages.set(key, entry);
   const n = Number(id);
   entry.pending = (async () => {
@@ -184,6 +192,7 @@ function lookUpPage(id, name, engine) {
       const found = (listingRoute && Number.isInteger(n) && n > 0 ? await askListing(n, path) : null) || await fetchPage(path);
       entry.status = found.status;
       entry.path = found.path;
+      if (found.status !== 'failed') entry.level = found.level || 0;
     } catch {
       entry.status = 'failed';
     }
@@ -744,6 +753,12 @@ export const profilesFeature = {
     // Not known (a name in a list, a player just arrived): look them up now; the row is off until the answer.
     if (!lookupStands(pages.get(String(target.playerId)))) lookUpPage(target.playerId, name, engine);
     return [profilePageVerb(name, pages.get(String(target.playerId))?.status || ''), ...base.filter((v) => v.id !== PROFILE_PAGE_VERB)];
+  },
+
+  /** I920: a player's level for the top of their menu (game.js menuLevelNote), null while not known. */
+  playerLevel(id, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return pages.get(String(id))?.level || null;
   },
 
   runVerbOverride(target, verbId, engine) {

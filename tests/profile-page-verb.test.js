@@ -19,7 +19,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { PROFILE_LISTED_LEVEL, PROFILE_PAGE_COPY, PROFILE_PAGE_VERB, profilePagePath, profilePageVerb, profileSlug } from '../public/js/profiles.js?v=de7bfb6f';
-import { lookUpPlayersHere, profilesFeature } from '../public/js/features/profiles-feature.js?v=1ed452ba';
+import { lookUpPlayersHere, profilesFeature } from '../public/js/features/profiles-feature.js?v=5dc9e53c';
 import { GAME_DIR, HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
@@ -155,6 +155,43 @@ describe('the menu from a list (a chat name, a buddy row, a Chats row)', () => {
     assert.deepEqual(opened, ['https://groddle.localhost/players/high/']);
   });
 
+  it('I920: the answer carries the level for the top of the menu, under 5 too; a level that is no level is not shown', async () => {
+    globalThis.document = { baseURI: 'https://groddle.localhost/play/online/' };
+    const answers = { 75: { listed: false, level: 3 }, 76: { listed: true, url: '/players/tall/', level: 41 }, 77: { listed: false }, 78: { listed: false, level: '<b>9</b>' }, 79: { listed: false, level: -2 } };
+    globalThis.fetch = async (url) => listed(answers[/players\/(\d+)\//.exec(url)[1]]);
+    const e = { mode: 'multiplayer', targetVerbs: () => [], setData() {} };
+    for (const id of Object.keys(answers)) profilesFeature.verbOverride({ classId: 'pc_remote', playerId: Number(id), label: 'P', fromList: true }, e);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual(Object.keys(answers).map((id) => profilesFeature.playerLevel(Number(id), e)), [3, 41, null, null, null]);
+    assert.equal(profilesFeature.playerLevel(999, e), null, 'nobody asked about yet');
+    assert.equal(profilesFeature.playerLevel(75, { mode: 'solo' }), null);
+    // The page of a player under 5 stays shut, the level beside their name or not.
+    assert.equal(profilesFeature.verbOverride({ classId: 'pc_remote', playerId: 75, label: 'P', fromList: true }, e)[0].enabled, false);
+  });
+
+  it('I920: asks as the signed-in account, and without it when the site refuses a stale one', async () => {
+    globalThis.document = { baseURI: 'https://groddle.localhost/play/online/' };
+    const asked = [];
+    globalThis.fetch = async (url, init) => {
+      asked.push(init.headers['X-WP-Nonce'] || '');
+      return init.headers['X-WP-Nonce'] === '0dd0dd0dd0' ? listed({ code: 'rest_cookie_invalid_nonce' }, 403) : listed({ listed: false, level: 2 });
+    };
+    for (const [id, nonce, want] of [[82, 'f4e5a6b7c8', ['f4e5a6b7c8']], [83, '0dd0dd0dd0', ['0dd0dd0dd0', '']], [84, '', ['']]]) {
+      // Its own copy of the module, booted as /play/online/ boots it (js/online-boot.js).
+      const { profilesFeature: own } = await import(`../public/js/features/profiles-feature.js?fresh=i920-${id}`);
+      const e = { mode: 'multiplayer', targetVerbs: () => [], setData() {} };
+      globalThis.GRODDLE_MP_BOOT = { nonce };
+      own.init(e);
+      delete globalThis.GRODDLE_MP_BOOT;
+      asked.length = 0;
+      own.verbOverride({ classId: 'pc_remote', playerId: id, label: 'P', fromList: true }, e);
+      await new Promise((r) => setTimeout(r, 0));
+      assert.deepEqual(asked, want, nonce || 'signed out');
+      assert.equal(own.playerLevel(id, e), 2);
+    }
+    delete globalThis.groddleProfiles;
+  });
+
   it('a lookup that fails says so and is tried again', async () => {
     globalThis.document = { baseURI: 'https://groddle.localhost/play/online/' };
     let calls = 0;
@@ -214,7 +251,7 @@ describe('the menu from a list (a chat name, a buddy row, a Chats row)', () => {
     const game = readFileSync(join(import.meta.dirname, '../public/game.js'), 'utf8');
     assert.match(game, /refreshPlayerMenu: \(id\) => refreshPlayerMenus\(id\),/);
     const fn = game.slice(game.indexOf('function refreshPlayerMenus('), game.indexOf('function minimapSignViews('));
-    assert.match(fn, /playerCtxMenu\.update\(playerMenuRows\(menuVerbsFor\(target\) \|\| \[\], \{ here: Boolean\(here\) \}\)\);/);
+    assert.match(fn, /playerCtxMenu\.update\(playerMenuRows\(menuVerbsFor\(target\) \|\| \[\], \{ here: Boolean\(here\) \}\), \{ titleNote: menuLevelNote\(target\) \}\);/);
     assert.match(fn, /listPlayerTarget\(\{ id: pid, name: playerListMenuName \}\)/);
     assert.match(fn, /menuTarget\?\.classId === 'pc_remote' && Number\(menuTarget\.playerId\) === pid && menu && !menu\.hidden && !menu\.dataset\.vmLevel/);
   });
@@ -305,19 +342,20 @@ describe('G1326: groddle/v1/players/<id>/page on a throwaway database', { skip: 
         assert.match(String(c.type), /^application\/json/, `${reader}/${k}`);
         assert.equal(c.cache, 'private, no-store', `${reader}/${k}`);
         assert.equal(typeof c.body.listed, 'boolean', `${reader}/${k}`);
-        assert.deepEqual(Object.keys(c.body).sort(), c.body.listed ? ['listed', 'url'] : ['listed'], 'nothing but listed and the address');
+        assert.deepEqual(Object.keys(c.body).sort(), c.body.listed ? ['level', 'listed', 'url'] : 'level' in c.body ? ['level', 'listed'] : ['listed'], 'nothing but listed, the address and the level');
       }
     }
   });
 
   it('listed from level 5, at the page\'s own address; below it only for its owner; never a suspended, retired or missing player', () => {
     const out = r.cases['signed out'];
-    assert.deepEqual(out.ada.body, { listed: true, url: '/players/zz-ada/' });
-    assert.deepEqual(out.ada2.body, { listed: true, url: '/players/zz-ada.931/' }, 'a second owner of a slug keeps its id path');
-    assert.deepEqual(out.eve.body, { listed: true, url: '/players/zz-eve/' }, 'level 5 exactly');
+    assert.deepEqual(out.ada.body, { listed: true, url: '/players/zz-ada/', level: 7 });
+    assert.deepEqual(out.ada2.body, { listed: true, url: '/players/zz-ada.931/', level: 6 }, 'a second owner of a slug keeps its id path');
+    assert.deepEqual(out.eve.body, { listed: true, url: '/players/zz-eve/', level: 5 }, 'level 5 exactly');
     for (const k of ['cy', 'dee', 'ret', 'nobody']) assert.deepEqual(out[k].body, { listed: false }, k);
-    assert.deepEqual(r.cases.eve.cy.body, { listed: false }, 'another player');
-    assert.deepEqual(r.cases.cy.cy.body, { listed: true, url: '/players/zz-cy/' }, 'its owner, as the page shows it to them');
+    assert.deepEqual(r.cases.eve.cy.body, { listed: false, level: 3 }, 'I920: another signed-in player reads the level, and still no page');
+    for (const k of ['dee', 'ret', 'nobody']) assert.deepEqual(r.cases.eve[k].body, { listed: false }, `I920: no level of ${k}`);
+    assert.deepEqual(r.cases.cy.cy.body, { listed: true, url: '/players/zz-cy/', level: 3 }, 'its owner, as the page shows it to them');
     assert.deepEqual(r.cases.dee.dee.body, { listed: false }, 'a suspended player, even to themselves');
   });
 

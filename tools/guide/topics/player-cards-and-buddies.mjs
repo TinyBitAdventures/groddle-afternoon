@@ -12,7 +12,7 @@ export default {
       id: 'click-a-player',
       h: 'Click a player',
       p: [
-        'Click someone on your street and their menu opens. The same menu opens from their name in chat, in a list of who is here, or in your buddy list, so you can use it when they are far away too.',
+        'Click someone on your street and their menu opens. The same menu opens from their name in chat, in a list of who is here, or in your buddy list, so you can use it when they are far away too. Their level is beside their name at the top.',
         'From far away it is a little shorter: **Give**, **Offer to Trade** and **Follow** need you both on the same street.',
       ],
       shot: {

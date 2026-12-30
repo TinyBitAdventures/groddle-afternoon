@@ -548,6 +548,7 @@
     }],
     ['DELETE', /^snaps\/(\d+)$/, (m) => { const i = snaps.findIndex((s) => s.id === Number(m[1])); if (i >= 0) snaps.splice(i, 1); return album(); }],
     ['POST', /^snaps\/(\d+)\/public$/, (m, b) => { const s = snaps.find((x) => x.id === Number(m[1])); if (s) s.public = b.public === true; return { snap: s || null, ...album() }; }],
+    ['GET', /^snaps\/buddies$/, () => ({ today: iso(Date.now()).slice(0, 10), snaps: [], next: null })],
     ['GET', /^snaps\/random$/, () => ({ snap: null })],
     ['GET', /^snaps\/cards$/, () => ({ cards: {} })],
 

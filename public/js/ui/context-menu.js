@@ -79,6 +79,27 @@ function anchorRect(anchor) {
 }
 
 /**
+ * A menu's title with a short note beside it (I920: a player's name and "Level 3"). The name gives
+ * way first when both don't fit. A space stands between them for a screen reader and for copying.
+ */
+export function setMenuTitle(doc, el, title, note = '') {
+  if (!el) return;
+  if (!note) {
+    delete el.dataset.noted;
+    el.textContent = title;
+    return;
+  }
+  const name = doc.createElement('span');
+  name.className = 'menu-title-name';
+  name.textContent = title;
+  const chip = doc.createElement('span');
+  chip.className = 'menu-title-note';
+  chip.textContent = note;
+  el.dataset.noted = '';
+  el.replaceChildren(name, ' ', chip);
+}
+
+/**
  * One menu element in `host` (built on first open). open() fills it with rows each time.
  * @param {{ doc: Document, host: HTMLElement|null, id?: string, className?: string, headClass?: string,
  *   titleClass?: string, rowData?: string, fixed?: boolean, setData?: (k: string, v: string) => void }} opts
@@ -163,10 +184,11 @@ export function createContextMenu({ doc, host, id = '', className = '', headClas
    * `keys`: the keys opened it (focus goes back to `opener`, or what `findOpener()` gives, on close).
    * `owner`: what it is about, for the QA data ("quest:happy_endings"); `data`: more canvas data
    * keys set to their values while it is open and to "" on close. `focusIndex`: the row to focus
-   * (default: the first one that can be done). `layer`: 'screen' lifts it over a full-screen panel
+   * (default: the first one that can be done). `titleNote`: a few words beside the title (setMenuTitle).
+   * `layer`: 'screen' lifts it over a full-screen panel
    * it was opened from (the Manage buddies panel): data-layer on the menu, both skins' CSS.
    */
-  function open({ title = '', rows = [], at = null, anchor = null, keys = false, opener = null, findOpener = null, owner = '', data = null, onPick = null, onClose = null, focusIndex = null, layer = '' } = {}) {
+  function open({ title = '', titleNote = '', rows = [], at = null, anchor = null, keys = false, opener = null, findOpener = null, owner = '', data = null, onPick = null, onClose = null, focusIndex = null, layer = '' } = {}) {
     if (!rows.length || !build()) return false;
     if (cur) close({ focus: false });
     const capKeys = verbRowKeys(rows);
@@ -179,7 +201,9 @@ export function createContextMenu({ doc, host, id = '', className = '', headClas
       return { ...r, btn };
     });
     cur = { owner: String(owner || ''), rows: built, keys: Boolean(keys), opener, findOpener, onPick, onClose, data };
-    titleEl.textContent = title;
+    setMenuTitle(doc, titleEl, title, titleNote);
+    cur.title = title;
+    cur.titleNote = titleNote;
     if (layer) el.dataset.layer = String(layer);
     else delete el.dataset.layer;
     // Rows with words on the right (a lift's "8 for sale") get a wider Modern menu (style.css).
@@ -244,10 +268,15 @@ export function createContextMenu({ doc, host, id = '', className = '', headClas
   /**
    * Rows that changed while it is open (a lookup answered: Open Profile Page): each row whose
    * label, tip, state or reason differs is drawn again in place, keeping its key cap and the
-   * focus. Rows not open now are left alone. Returns how many changed.
+   * focus. Rows not open now are left alone. `titleNote`: the note beside the title, if it changed.
+   * Returns how many rows changed.
    */
-  function update(rows = []) {
+  function update(rows = [], { titleNote = null } = {}) {
     if (!el || !cur) return 0;
+    if (titleNote !== null && titleNote !== cur.titleNote) {
+      cur.titleNote = titleNote;
+      setMenuTitle(doc, titleEl, cur.title, titleNote);
+    }
     let changed = 0;
     for (const next of rows || []) {
       const i = cur.rows.findIndex((r) => r.id === String(next?.id));
