@@ -444,6 +444,26 @@
    ],
    "png_sha": "b87246a92c94d6ff"
   },
+  "arbito_flower_2": {
+   "swf": "bundle:arbito1.swf#arbito_flower_2",
+   "swf_sha": "02e6f38981b126d7",
+   "stage": [
+    108.0,
+    124.45
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    216,
+    249
+   ],
+   "png_sha": "8df0a27d136f7ddd"
+  },
   "arbito_flower_3": {
    "swf": "bundle:arbito1.swf#arbito_flower_3",
    "swf_sha": "160c28468dfdecad",
@@ -543,6 +563,26 @@
     88
    ],
    "png_sha": "21ccaac4dbe7585a"
+  },
+  "arrow_ground": {
+   "swf": "bundle:starter.swf#arrow_ground",
+   "swf_sha": "9f4417753a941d92",
+   "stage": [
+    113.4,
+    22.85
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab",
+   "png": [
+    227,
+    46
+   ],
+   "png_sha": "dfd30aa324206611"
   },
   "bench_01_anautumnsday": {
    "swf": "bundle:quest01.swf#bench_01_anautumnsday",
@@ -1041,6 +1081,26 @@
    ],
    "png_sha": "2b94b86689e4bb3b"
   },
+  "ceiling_far": {
+   "swf": "bundle:starter.swf#ceiling_far",
+   "swf_sha": "50ebe682ffad0f04",
+   "stage": [
+    867.0,
+    77.85
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab",
+   "png": [
+    1734,
+    156
+   ],
+   "png_sha": "2a3ffd2cc39b0d9d"
+  },
   "cityscape_asset_01": {
    "swf": "bundle:meomi2.swf#cityscape_asset_01",
    "swf_sha": "6d6b3574d0f3dc88",
@@ -1079,6 +1139,26 @@
    ],
    "png_sha": "0f8db82288524f05"
   },
+  "cliff_face_roof_01a_al1": {
+   "swf": "bundle:alpine_landscape.swf#cliff_face_roof_01a_al1",
+   "swf_sha": "97428153d16090e7",
+   "stage": [
+    535.65,
+    121.8
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Waterfall Climb",
+   "png": [
+    1072,
+    244
+   ],
+   "png_sha": "d77807579aea17fc"
+  },
   "cloud_blueShade3": {
    "swf": "bundle:corey3.swf#cloud_blueShade3",
    "swf_sha": "a1589f35ed75d8f5",
@@ -1097,6 +1177,66 @@
     101
    ],
    "png_sha": "051afc4adcc31848"
+  },
+  "cloud_close": {
+   "swf": "bundle:lighting1.swf#cloud_close",
+   "swf_sha": "7b37db4320821aad",
+   "stage": [
+    329.0,
+    165.6
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab",
+   "png": [
+    658,
+    332
+   ],
+   "png_sha": "8fe4c3afd86e2e47"
+  },
+  "cloud_distant": {
+   "swf": "bundle:lighting1.swf#cloud_distant",
+   "swf_sha": "0425838676ceffd0",
+   "stage": [
+    270.5,
+    176.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab",
+   "png": [
+    541,
+    352
+   ],
+   "png_sha": "450e753542dbc1d7"
+  },
+  "cloud_small2": {
+   "swf": "bundle:lighting1.swf#cloud_small2",
+   "swf_sha": "ed80ddc16cfc23ac",
+   "stage": [
+    39.05,
+    25.75
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab",
+   "png": [
+    79,
+    52
+   ],
+   "png_sha": "c07369b6a20e7c1d"
   },
   "cloud_transluce3aw": {
    "swf": "bundle:newxp.swf#cloud_transluce3aw",
@@ -2143,6 +2283,26 @@
    ],
    "png_sha": "752f4a107361b47d"
   },
+  "crack": {
+   "swf": "bundle:starter.swf#crack",
+   "swf_sha": "d5933c002af13d78",
+   "stage": [
+    39.0,
+    154.7
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab",
+   "png": [
+    78,
+    310
+   ],
+   "png_sha": "184a8941b333a20f"
+  },
   "dead_tree_harp_maytang": {
    "swf": "bundle:maytang.swf#dead_tree_harp_maytang",
    "swf_sha": "3d1f80ddb2a19835",
@@ -2897,6 +3057,26 @@
     240
    ],
    "png_sha": "be9e8372863e5c84"
+  },
+  "doorway1": {
+   "swf": "bundle:starter.swf#doorway1",
+   "swf_sha": "7beb6898f9664f2b",
+   "stage": [
+    238.65,
+    301.2
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab",
+   "png": [
+    478,
+    603
+   ],
+   "png_sha": "af36cfe7b90c59e3"
   },
   "doorway2": {
    "swf": "bundle:starter.swf#doorway2",
@@ -3867,6 +4047,26 @@
    ],
    "png_sha": "f1dbc463eef3f4c2"
   },
+  "ground_slice": {
+   "swf": "bundle:starter.swf#ground_slice",
+   "swf_sha": "385d8d8ed42d6b9f",
+   "stage": [
+    795.0,
+    135.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab",
+   "png": [
+    1590,
+    271
+   ],
+   "png_sha": "d5df0d11c7844135"
+  },
   "groundstars_bg1_01a_newxpblack": {
    "swf": "bundle:newxp_cloud.swf#groundstars_bg1_01a_newxpblack",
    "swf_sha": "d9f43cfffaeaa4ed",
@@ -3946,6 +4146,86 @@
     125
    ],
    "png_sha": "bd0c979768c20162"
+  },
+  "headroom_optic2": {
+   "swf": "bundle:arbito1.swf#headroom_optic2",
+   "swf_sha": "8dfa5a08445e044e",
+   "stage": [
+    1500.0,
+    1500.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    3000,
+    3000
+   ],
+   "png_sha": "1b62a4aa4ca9368a"
+  },
+  "headroom_optic_1": {
+   "swf": "bundle:arbito1.swf#headroom_optic_1",
+   "swf_sha": "91aa96cd8a52d320",
+   "stage": [
+    1500.0,
+    1500.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    3000,
+    3000
+   ],
+   "png_sha": "d638dbedac4dcc0d"
+  },
+  "headroom_optic_eye": {
+   "swf": "bundle:arbito1.swf#headroom_optic_eye",
+   "swf_sha": "4f4b8255a931b740",
+   "stage": [
+    148.5,
+    148.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    297,
+    297
+   ],
+   "png_sha": "0fed069a684d94fb"
+  },
+  "headroom_optic_pupil": {
+   "swf": "bundle:arbito1.swf#headroom_optic_pupil",
+   "swf_sha": "95fece38c067cf81",
+   "stage": [
+    40.0,
+    40.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    80,
+    80
+   ],
+   "png_sha": "c61412e37df36e63"
   },
   "heights_house_interior": {
    "swf": "bundle:pol_int_heights.swf#heights_house_interior",
@@ -6827,6 +7107,46 @@
    ],
    "png_sha": "05227ce954aa3288"
   },
+  "numberjumble": {
+   "swf": "bundle:arbito1.swf#numberjumble",
+   "swf_sha": "1d301cac3f7bfa03",
+   "stage": [
+    83.3,
+    357.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    167,
+    715
+   ],
+   "png_sha": "76aa39ee24ee5c7d"
+  },
+  "numberjumble2": {
+   "swf": "bundle:arbito1.swf#numberjumble2",
+   "swf_sha": "f8f2026f68cd715c",
+   "stage": [
+    90.45,
+    362.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    181,
+    726
+   ],
+   "png_sha": "cf735ad3ec97237e"
+  },
   "object_3": {
    "swf": "bundle:arbito1.swf#object_3",
    "swf_sha": "58c7c655ce5978ad",
@@ -7586,6 +7906,26 @@
    ],
    "png_sha": "511a4649608db85d"
   },
+  "platform": {
+   "swf": "bundle:starter.swf#platform",
+   "swf_sha": "4c642e9385d156fe",
+   "stage": [
+    775.5,
+    84.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab",
+   "png": [
+    1551,
+    168
+   ],
+   "png_sha": "255271397164a6f9"
+  },
   "platform_2b": {
    "swf": "bundle:arbito1.swf#platform_2b",
    "swf_sha": "641649871247881f",
@@ -7645,6 +7985,26 @@
     380
    ],
    "png_sha": "d3f4790a343ed8dd"
+  },
+  "poster_alph": {
+   "swf": "bundle:starter.swf#poster_alph",
+   "swf_sha": "5a4975394fc349df",
+   "stage": [
+    422.75,
+    248.3
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab (NOT the coU render, whose crown is lost: the right art is public/assets/sprites/quest-rooms/firefly_lab/poster_alph@2x.webp)",
+   "png": [
+    846,
+    497
+   ],
+   "png_sha": "d751fa582a068cdf"
   },
   "puddle_3": {
    "swf": "bundle:arbito1.swf#puddle_3",
@@ -8326,6 +8686,26 @@
    ],
    "png_sha": "f0cb42d3f423ecf3"
   },
+  "ramp_3_headroom": {
+   "swf": "bundle:arbito1.swf#ramp_3_headroom",
+   "swf_sha": "75c563c6be53fa66",
+   "stage": [
+    1042.75,
+    591.2
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    2086,
+    1183
+   ],
+   "png_sha": "2a68ec1fbc7b0d03"
+  },
   "rook_hall_placeholder_caveman": {
    "swf": "bundle:firebog.swf#rook_hall_placeholder_caveman",
    "swf_sha": "24029e72d4c6df4a",
@@ -8462,6 +8842,46 @@
     86
    ],
    "png_sha": "6d8bdba43ff8f309"
+  },
+  "silhouette1": {
+   "swf": "bundle:starter.swf#silhouette1",
+   "swf_sha": "fd400028162a5fe6",
+   "stage": [
+    205.15,
+    128.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab",
+   "png": [
+    411,
+    256
+   ],
+   "png_sha": "d29d61e037af4618"
+  },
+  "silhouette2": {
+   "swf": "bundle:starter.swf#silhouette2",
+   "swf_sha": "d858beeee540a7ed",
+   "stage": [
+    112.35,
+    155.65
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Fireflex 3000 Lab",
+   "png": [
+    225,
+    312
+   ],
+   "png_sha": "a911eaafcf9294bd"
   },
   "sky_black_2000x1000": {
    "swf": "bundle:arbito1.swf#sky_black_2000x1000",
@@ -8757,6 +9177,166 @@
     350
    ],
    "png_sha": "834a0253a2efbf84"
+  },
+  "symbol1": {
+   "swf": "bundle:arbito1.swf#symbol1",
+   "swf_sha": "9444d779c14f079b",
+   "stage": [
+    122.35,
+    100.15
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    245,
+    201
+   ],
+   "png_sha": "a1d2f47c480a533d"
+  },
+  "symbol2": {
+   "swf": "bundle:arbito1.swf#symbol2",
+   "swf_sha": "18d165b4ac57eda8",
+   "stage": [
+    68.3,
+    131.65
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    137,
+    264
+   ],
+   "png_sha": "594452bac30500cf"
+  },
+  "symbol3": {
+   "swf": "bundle:arbito1.swf#symbol3",
+   "swf_sha": "69d88e5bbeb067fc",
+   "stage": [
+    89.95,
+    97.45
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    180,
+    195
+   ],
+   "png_sha": "ebfd23a97e92f904"
+  },
+  "symbol5": {
+   "swf": "bundle:arbito1.swf#symbol5",
+   "swf_sha": "3c8c1788f2c9e4b5",
+   "stage": [
+    95.1,
+    91.55
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    191,
+    184
+   ],
+   "png_sha": "a06fffe3540afc2a"
+  },
+  "symbol6": {
+   "swf": "bundle:arbito1.swf#symbol6",
+   "swf_sha": "b9c9a83a5064de7b",
+   "stage": [
+    91.75,
+    41.65
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    184,
+    84
+   ],
+   "png_sha": "86b592542b1642b4"
+  },
+  "symbol7": {
+   "swf": "bundle:arbito1.swf#symbol7",
+   "swf_sha": "16b4d477d639f0f0",
+   "stage": [
+    82.0,
+    94.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    164,
+    188
+   ],
+   "png_sha": "70a39dc93866f290"
+  },
+  "symbol8": {
+   "swf": "bundle:arbito1.swf#symbol8",
+   "swf_sha": "160354df37fbc3dd",
+   "stage": [
+    93.35,
+    67.95
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    187,
+    136
+   ],
+   "png_sha": "6f305d9e9d17cf03"
+  },
+  "symbol9": {
+   "swf": "bundle:arbito1.swf#symbol9",
+   "swf_sha": "c509b8849055884c",
+   "stage": [
+    64.2,
+    83.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in You Feel Woooooozy (drawn large: needs a sharp copy)",
+   "png": [
+    129,
+    166
+   ],
+   "png_sha": "556481e1c0649531"
   },
   "treeStump3": {
    "swf": "bundle:corey3.swf#treeStump3",

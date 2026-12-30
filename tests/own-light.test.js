@@ -35,14 +35,14 @@ test('game.js reads the flag, not a hard-coded room', () => {
 });
 
 test('the white voids and memory places opt out; ordinary rooms keep the tint', async () => {
-  const flagged = ['top-of-tree', 'color-unblocking', 'an-autumn-day', 'clubhouse'];
+  const flagged = ['top-of-tree', 'color-unblocking', 'an-autumn-day', 'clubhouse', 'juju-camp']; // the hideout keeps its own dusk
   for (const id of flagged) {
     const { room } = await import(`../public/js/quest-rooms/${id}.js`);
     assert.equal(room.ownLight, true, id);
   }
   // Gwendolyn's Task: only the Inner Mind stage (a white void) opts out.
   assert.match(read('public/js/quest-rooms/gwendolyn.js'), /if \(stage === 'inner_mind'\) return \{ \.\.\.buildInner\(ctx\), ownLight: true \};/);
-  for (const id of ['rainbow-run', 'juju-camp', 'le-miserable']) {
+  for (const id of ['rainbow-run', 'le-miserable']) {
     const { room } = await import(`../public/js/quest-rooms/${id}.js`);
     assert.ok(!room.ownLight, `${id} keeps the Dametime tint`);
   }

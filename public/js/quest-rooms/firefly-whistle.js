@@ -48,17 +48,17 @@
  * the control unit with the whistle swallowed for two seconds (t90-93) and
  * no lines appear, so the remake keeps them off (TELEPORTER_HINT_AS_COMMENTED).
  *
- * The lab's template is lost: js/quest-rooms/firefly-whistle-scene.js rebuilds
- * it from three player Snaps and video 2Z76dO4DlJ4 (reference only); the
- * arrival point and the teleporter's x and foot come from the code, the stand,
- * the midpoint and the control unit from the video (LAYOUT). Art: the recovered whistle_stand_button
+ * The lab's template is lost: js/quest-rooms/firefly-whistle-scene.js draws it
+ * as a player's whole-street picture has it (reference only); the arrival
+ * point and the teleporter's x and foot come from the code, the stand and the
+ * control unit from the picture, the midpoint from video 2Z76dO4DlJ4 (LAYOUT). Art: the recovered whistle_stand_button
  * (button_on, every third of its 48 frames, and button_off) and
  * teleporter_button sheets, and the firefly_whistle item exported from its
  * Tiny Speck SWF (glitch-items/quest_items/firefly_whistle) at 2x.
  */
 
-import { advanceVpOverlay, vpOverlay, vpSequence } from './vp-overlay.js?v=ec66faf8';
-import { ENTRY, FLOOR, H, W, buildFront, buildLab, labPlatforms, sx, sy } from './firefly-whistle-scene.js?v=b680db95';
+import { advanceVpOverlay, vpOverlay, vpSequence } from './vp-overlay.js?v=d647e174';
+import { CONTROL_FOOT, ENTRY, FLOOR, H, STAND_FOOT, W, buildLab, labPlatforms, sx, sy } from './firefly-whistle-scene.js?v=b680db95';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { goToFallingLevel, withFallingRoom } from './falling-room.js?v=01358d49';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
@@ -87,13 +87,12 @@ export const PAD_PUSH = 300;
 export const SWALLOW_STEPS = Object.freeze([0.25, 0.25, 0.25, 0.25, 2, 2]);
 export const TELEPORTER_HINT_AS_COMMENTED = false;
 /**
- * Source x of the pieces the code does not place, read off video 2Z76dO4DlJ4
- * at 2.21 world px per video px (see the scene's LAB): the stand just past
- * the egg pod and a pillar (t31-36); the midpoint just past the next pillar,
- * where the player is walked back to ~140 px short of the stand (t40.9-43);
- * the control unit beside the pad (t91-103, as Snap PIFISEG38S535GC_56214).
+ * Source x of the pieces the code does not place: the stand and the control unit
+ * where a player's whole-street picture has them (firefly-whistle-scene.js), the
+ * midpoint off video 2Z76dO4DlJ4 (t40.9-43): just past the pillar right of the
+ * stand, where the player is walked back to ~140 px short of it.
  */
-export const LAYOUT = Object.freeze({ stand: -273, midpoint: 80, control: 818, pad: BEAM.x });
+export const LAYOUT = Object.freeze({ stand: -269, midpoint: 80, control: 826, pad: BEAM.x });
 
 export const TEXT = Object.freeze({
   desc: 'Explore the lab and learn what you can about how to charm Fireflies.',
@@ -168,7 +167,7 @@ function addStand(ctx) {
   standOnFeet(stand);
   stand.animationSpeed = 0.25;
   stand.x = P(LAYOUT.stand);
-  stand.y = FLOOR - 10; // Snap PIFISEG38S535GC_56237: its foot a little behind the avatar's
+  stand.y = sy(STAND_FOOT);
   const ready = () => {
     if (stand.destroyed || d.standPushed || !d.standOn.frames.length) return;
     stand.textures = d.standOn.frames;
@@ -198,7 +197,7 @@ function addControl(ctx) {
   const unit = new PIXI.Sprite(textureFromUrl(`${ART}teleporter_control.webp`));
   standOnFeet(unit);
   unit.x = P(LAYOUT.control);
-  unit.y = FLOOR - 4; // just behind the walking line, so the avatar passes in front
+  unit.y = sy(CONTROL_FOOT);
   d.control = unit;
   ctx.add(unit, 26);
   d.controlTarget = ctx.register({ classId: 'teleporter_button', label: TEXT.controlLabel, subtitle: 'TELEPORTER SECURITY V2000', sprite: unit });
@@ -497,8 +496,6 @@ const lab = {
   travelText: 'You must find your own way back.',
 
   build(ctx) {
-    const { PIXI, kit } = ctx;
-    const { root } = buildLab(PIXI, kit);
     // QA: ?ffwstart=stand|control puts you beside a piece instead of at the arrival point.
     const qa = ctx.param('ffwstart');
     const at = qa === 'stand' ? LAYOUT.stand - 260 : qa === 'control' ? LAYOUT.control - 220 : ARRIVAL.x;
@@ -506,8 +503,8 @@ const lab = {
       label: 'Fireflex 3000 Lab',
       width: W,
       height: H,
-      background: root,
-      platforms: labPlatforms(kit),
+      background: buildLab(ctx.engine),
+      platforms: labPlatforms(ctx.kit),
       // The arrival point is over the entry ledge (ENTRY): you start on it.
       spawn: { x: P(at), y: at === ARRIVAL.x ? sy(ENTRY.y) : FLOOR },
     };
@@ -531,8 +528,6 @@ const lab = {
     d.promptAt = Date.now() + (ctx.stuckPromptMs?.(EXIT_PROMPT_MS) ?? EXIT_PROMPT_MS);
     addStand(ctx);
     addControl(ctx);
-    // The pillars stand in front of the avatar (video t20, t30, t41, t89).
-    ctx.add(buildFront(ctx.PIXI), 60);
     const qa = ctx.param('ffwstart');
     if (qa === 'control') {
       // QA: the stand pushed and the whistle swallowed already (no badge, no flag).

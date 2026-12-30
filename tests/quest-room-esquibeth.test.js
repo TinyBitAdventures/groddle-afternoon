@@ -3,54 +3,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const mod = await import('../public/js/quest-rooms/esquibeth.js?v=2e9c5bbf');
+const mod = await import('../public/js/quest-rooms/esquibeth.js?v=35e5fa8a');
 
 // Avatar reach (game.js physics): jump 9.6 px/frame against 0.42 gravity peaks near 110 px
 // and carries about 200 px at run speed 4.4; keep margins.
 const RISE = 95;
-const GAP = 150;
-
-/** Walkable surfaces of a grotto layout: blocks, ledges, the climb's summit. */
-function surfaces(L) {
-  const out = L.blocks.map((b, i) => ({ id: `b${i}`, x1: b.x1, x2: b.x2, y: b.top }));
-  L.ledges.forEach((l, i) => out.push({ id: `l${i}`, x1: l.x1, x2: l.x2, y: l.y }));
-  if (L.top) out.push({ id: 'top', x1: L.top.x1, x2: L.top.x2, y: L.top.y });
-  return out;
-}
-
-function gapBetween(a, b) {
-  if (a.x2 < b.x1) return b.x1 - a.x2;
-  if (b.x2 < a.x1) return a.x1 - b.x2;
-  return 0;
-}
-
-/** Surfaces reachable from the one under `start` by walking, dropping and ordinary jumps. */
-function reachable(list, start) {
-  const first = list.filter((s) => start.x >= s.x1 && start.x <= s.x2 && Math.abs(s.y - start.y) < 2);
-  const seen = new Set(first.map((s) => s.id));
-  const queue = [...first];
-  while (queue.length) {
-    const a = queue.shift();
-    for (const b of list) {
-      if (seen.has(b.id)) continue;
-      const gap = gapBetween(a, b);
-      const rise = a.y - b.y;
-      const ok = rise > 0 ? rise <= RISE && gap <= GAP : gap <= GAP + 60 || gap === 0;
-      // Overlapping surfaces: you can drop through to a lower one, or jump up through a one-way one.
-      const overlap = gap === 0 && (rise <= 0 || rise <= RISE);
-      if (ok || overlap) {
-        seen.add(b.id);
-        queue.push(b);
-      }
-    }
-  }
-  return list.filter((s) => seen.has(s.id));
-}
-
-const on = (list, x, y) => list.some((s) => x >= s.x1 - 2 && x <= s.x2 + 2 && Math.abs(s.y - y) < 2);
 
 describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
   it('keeps the source quests, locations and texts', () => {
@@ -129,31 +89,6 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
     assert.equal(mod.conchPlayReward(now - 5 * 3600_000, now, false).xp, 10);
     assert.equal(mod.conchPlayReward(now - 5 * 3600_000, now, true).xp, 0);
     assert.equal(mod.conchPlayReward(now - 60_000, now).msg, 'Good stuff, but play it too much and it gets stale, you know?');
-  });
-
-  it('lays out every grotto so each note, the stone and the exit are reachable', () => {
-    // The Eastern and Western Grottos are measured from players' pictures, on walk lines and with the swim:
-    // tests/esquibeth-grottos-measured.test.js walks them.
-    for (const stage of ['waterfall_03']) {
-      const L = mod.stageLayout(stage);
-      const list = surfaces(L);
-      const reach = reachable(list, L.spawn);
-      assert.ok(on(list, L.spawn.x, L.spawn.y), `${stage} spawn on ground`);
-      for (const note of L.notes) assert.ok(on(reach, note.x, note.y), `${stage} note ${note.n} at ${note.x},${note.y}`);
-      for (const q of L.quoins) assert.ok(reach.some((s) => q.x >= s.x1 && q.x <= s.x2 && s.y - q.y <= 100 && s.y >= q.y), `${stage} quoin ${q.x}`);
-      assert.ok(on(reach, L.glyph.x, L.glyph.y), `${stage} glyph`);
-      assert.ok(on(reach, L.button.x, L.button.y), `${stage} button`);
-      assert.ok(on(reach, L.exit.x, L.exit.y), `${stage} exit`);
-      // Blocks tile the width left to right; steps between them stay jumpable.
-      for (let i = 1; i < L.blocks.length; i++) {
-        assert.equal(L.blocks[i].x1, L.blocks[i - 1].x2);
-        assert.ok(Math.abs(L.blocks[i].top - L.blocks[i - 1].top) <= RISE || L.blocks[i].top > L.blocks[i - 1].top);
-      }
-      // Ledges float clear of the rock they would otherwise be drawn into.
-      for (const l of L.ledges) {
-        for (const b of L.blocks) if (l.x2 > b.x1 && l.x1 < b.x2) assert.ok(l.y < b.top - 40, `${stage} ledge ${l.x1} clear of block`);
-      }
-    }
   });
 
   it('keeps what you click within the visible band above the floor', () => {
@@ -309,63 +244,24 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
   });
 });
 
-describe('Esquibeth: grotto skies from the Snaps (G79)', () => {
+describe('Esquibeth: skies and rubble from the pictures', () => {
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  it('gives the Western Grotto a pale lemon sky with a pink flush, not khaki', () => {
-    const gold = mod.SKY_STOPS.gold.map(([, c]) => c);
-    // A pink flush at the top (red over green), then bright lemon (high red and green, low blue).
-    const [r0, g0] = rgb(gold[0]);
-    assert.ok(r0 > g0, 'pink flush first');
-    const lemon = gold.filter((c) => { const [r, g, b] = rgb(c); return r > 235 && g > 215 && b < 165; });
-    assert.ok(lemon.length >= 2, `lemon stops ${lemon}`);
-    assert.ok(!gold.includes('#d9c6b0') && !gold.includes('#e9d39a'), 'the old khaki stops are gone');
+  it('the Climb stands under a magenta pink sky that turns to peach low down', async () => {
+    const { LAYOUT } = await import('../public/js/quest-rooms/esquibeth-climb-art.js');
+    const [top, low] = LAYOUT.sky.map((c) => rgb(c.startsWith('#') ? c : `#${c}`));
+    assert.ok(top[0] > 220 && top[2] > 220 && top[1] < 190, `top ${top}`);
+    assert.ok(low[0] > 235 && low[1] > 210 && low[2] < 180, `low ${low}`);
   });
-  it('keeps the sampled peach-pink and magenta-pink tops for the other grottos', () => {
-    assert.equal(mod.SKY_STOPS.dusk[0][1], '#f9bcb6');
-    assert.equal(mod.SKY_STOPS.rose[0][1], '#eba2e8');
-    assert.equal(mod.SKY_STOPS.rose[1][1], '#f5bfee');
-    for (const stage of ['waterfall_01', 'waterfall_02', 'waterfall_03']) assert.ok(mod.SKY_STOPS[mod.stageLayout(stage).sky], stage);
-  });
-});
-
-describe('G962: the grottos and the climb are the Alakol mountaineering set tinted lavender (snap 93906)', () => {
-  const src = readFileSync(join(root, 'public/js/quest-rooms/esquibeth.js'), 'utf8');
-  const { BASALT } = mod;
-
-  it('every piece ships, and the code-drawn basalt is gone', () => {
-    for (const group of ['toppers', 'ledges', 'faces', 'stones', 'cones', 'rubble']) {
-      assert.ok(BASALT[group].length >= 2, group);
-      for (const [name, w, h] of BASALT[group]) {
-        assert.ok(existsSync(join(root, `public/assets/decos/groddle/${name}.webp`)), name);
-        assert.ok(w > 0 && h > 0, name);
-      }
+  it('the rubble of the Hollow is Alakol pieces tinted the Snaps\' lavender (G962, snap 93906)', () => {
+    const src = readFileSync(join(root, 'public/js/quest-rooms/esquibeth.js'), 'utf8');
+    for (const [name, w, h] of mod.BASALT.rubble) {
+      assert.ok(existsSync(join(root, `public/assets/decos/groddle/${name}.webp`)), name);
+      assert.ok(w > 0 && h > 0, name);
     }
-    assert.match(BASALT.toppers.map((t) => t[0]).join(), /platform_topper_01a_al1/);
-    assert.match(BASALT.ledges.map((t) => t[0]).join(), /platform_horizontal_ledge_mountaineering_01a_al1/);
-    // No hex caps, column strips, jagged ceiling polygons or hexagon rocks drawn in code any more.
+    const c = mod.BASALT.tint;
+    for (const [at, want] of [[16, 0.86], [8, 0.74], [0, 0.95]]) assert.ok(Math.abs(((c >> at) & 255) / 255 - want) < 0.03);
+    // No rock drawn in code: hex caps, column strips, jagged ceilings or hexagon rocks.
     assert.doesNotMatch(src, /const PAL = |g\.poly\(pts\)|lips\.push|ceilD\$\{/);
-    for (const fn of ['drawBasalt', 'drawSlab', 'drawCeiling', 'drawBackWall', 'rockPile']) {
-      const at = src.indexOf(`function ${fn}(`);
-      const body = src.slice(at, src.indexOf('\n}\n', at));
-      assert.match(body, /basaltPiece\(|drawBasalt\(|hangColumns\(|BASALT\./, `${fn} lays Alakol pieces`);
-      assert.doesNotMatch(body, /\.moveTo\(|\.lineTo\(|\.poly\(/, `${fn} draws no rock shapes`);
-    }
-  });
-
-  it('tints the set the Snaps\' lavender: lit, darker in the caves and on the climb', () => {
-    const rgb = (c) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
-    const [r, g, b] = rgb(BASALT.tint.lit);
-    assert.ok(Math.abs(r / 255 - 0.86) < 0.03 && Math.abs(g / 255 - 0.74) < 0.03 && Math.abs(b / 255 - 0.95) < 0.03);
-    const sum = (c) => rgb(c).reduce((a, v) => a + v, 0);
-    assert.ok(sum(BASALT.tint.cave) < sum(BASALT.tint.lit) && sum(BASALT.tint.climb) < sum(BASALT.tint.lit));
-    for (const t of Object.values(BASALT.tint)) assert.ok(rgb(t)[2] >= rgb(t)[1], 'lavender, blue over green');
-  });
-
-  it('caps sit on the walking lines the layouts already have (geometry unchanged)', () => {
-    assert.equal(BASALT.scale, 0.5);
-    assert.ok(BASALT.capRise > 0 && BASALT.capRise < 30);
-    assert.match(src, /top - BASALT\.capRise/);
-    assert.match(src, /l\.y - BASALT\.capRise/);
   });
 });
 

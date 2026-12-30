@@ -11,7 +11,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
-import { createHash } from 'node:crypto';
 
 import {
   ACTIVATION_CODE,
@@ -35,13 +34,13 @@ import {
   codeMatches,
   hintFor,
   room,
-} from '../public/js/quest-rooms/firefly-whistle.js?v=53a526a2';
-import { DRESSING, ENTRY, FLOOR, FLOOR_Y, LAB, W, entryPath, labPlatforms, seamsToDraw, sx, sy } from '../public/js/quest-rooms/firefly-whistle-scene.js?v=b680db95';
-import { FIREFLY_LAB_FILES } from '../public/js/quest-rooms/firefly-lab-art.js?v=481a55f9';
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
+} from '../public/js/quest-rooms/firefly-whistle.js?v=78ddf1ad';
+import { ENTRY, FLOOR, FLOOR_Y, H, LAB, W, entryPath, labPlatforms, sx, sy } from '../public/js/quest-rooms/firefly-whistle-scene.js?v=b680db95';
+import { LAYOUT as LAB_ART } from '../public/js/quest-rooms/firefly-lab-art.js?v=481a55f9';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
 import { BUILT_ROOMS, OFFER_OVERRIDES, QUEST_ROOMS, questGiver } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=f0bcdaa5';
-import { FIREFLY_OFFER_LINES, FIREFLY_WHISTLE_QUEST, fireflyTouches } from '../public/js/features/resource-nodes-feature.js?v=524e5932';
+import { FIREFLY_OFFER_LINES, FIREFLY_WHISTLE_QUEST, fireflyTouches } from '../public/js/features/resource-nodes-feature.js?v=df88e9fd';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
@@ -131,51 +130,65 @@ describe('Firefly Whistle source', () => {
 });
 
 describe('Fireflex 3000 Lab layout', () => {
-  it('puts the teleporter where its beam overlay stands and the floor under it', () => {
+  const decos = LAB_ART.layers.flatMap((l) => l.decos.map(([n, x, b, w, h, r, flip]) => ({ n, x: x + LAB.l, b, w, h, r, flip, front: Boolean(l.front) })));
+  const all = (n) => decos.filter((d) => d.n === n).sort((a, b) => a.x - b.x);
+
+  it('is the size of the whole-street picture, the teleporter where its beam overlay stands and the floor under it', () => {
+    assert.deepEqual(LAB_ART.size, [4600, 800]);
+    assert.deepEqual([W, H], LAB_ART.size);
     assert.equal(LAYOUT.pad, BEAM.x);
     assert.equal(FLOOR, sy(FLOOR_Y));
     assert.equal(FLOOR_Y, BEAM.y - 12, "Snap PIFISEG38S535GC_56214: the pad's foot 12 px under the avatar's feet");
-    assert.equal(W, LAB.r - LAB.l);
+    const [base] = all('Teleporter_Base');
+    assert.ok(Math.abs(base.x - BEAM.x) < 16 && Math.abs(base.b - sy(BEAM.y)) < 8, 'the beam falls on the pad of the picture');
     assert.ok(sx(ARRIVAL.x) > 0 && sx(LAB.r) === W);
   });
 
   it('runs arrival -> poster -> egg pod -> pillar -> stand -> pillar -> midpoint -> control unit -> pad (video 2Z76dO4DlJ4)', () => {
-    const [, , p3, p4] = DRESSING.pillars;
-    assert.ok(ARRIVAL.x < DRESSING.poster.x);
-    assert.ok(DRESSING.poster.x < DRESSING.eggs[0] && DRESSING.eggs[0] < p3 && p3 < LAYOUT.stand, 't29-36');
+    const [, , p3, p4] = all('pillar').map((d) => d.x);
+    const [poster] = all('poster_alph');
+    const [egg] = all('eggbooth');
+    assert.ok(ARRIVAL.x < poster.x);
+    assert.ok(poster.x < egg.x && egg.x < p3 && p3 < LAYOUT.stand, 't29-36');
     assert.ok(LAYOUT.stand < p4 && p4 < LAYOUT.midpoint, 't40.9: walked back just past the pillar right of the stand');
     assert.ok(LAYOUT.stand + STAND_HIT.w / 2 < LAYOUT.midpoint, 'the stand box ends before the midpoint');
     const landed = LAYOUT.midpoint - MIDPOINT_PUSH;
-    assert.ok(landed < LAYOUT.stand && landed > DRESSING.eggs[0], 't43: the walk back lands just short of the stand');
+    assert.ok(landed < LAYOUT.stand && landed > egg.x, 't43: the walk back lands just short of the stand');
     assert.ok(LAYOUT.midpoint < LAYOUT.control && LAYOUT.control < LAYOUT.pad);
     assert.ok(LAYOUT.pad - PAD_PUSH > LAYOUT.midpoint, 'the pad sends you back on the near side of the midpoint');
-    assert.ok(LAYOUT.pad < LAB.r - 100);
-    assert.ok(DRESSING.windows.at(-1).x > LAYOUT.pad, 'a window past the pad (t103)');
+    assert.ok(all('window_cutout').at(-1).x > LAYOUT.pad, 'a window past the pad (t103)');
   });
 
-  it('ends where the video camera stops: arrival 33 px from the left edge, the last window at the right', () => {
-    assert.equal(LAB.l, -3000);
-    assert.equal(LAB.r, 1270);
+  it('has both ends of the street: arrival 33 px from the left edge, the doorway again and mirrored at the right', () => {
     assert.equal(ARRIVAL.x - LAB.l, 33);
-    assert.equal(DRESSING.eggs.length, 1);
-    assert.equal(DRESSING.pillars.length, 4);
-    assert.deepEqual(DRESSING.signs.map((s) => s.text), ['G2', 'G2', 'G2']);
-    assert.ok(DRESSING.windows.at(-1).x + DRESSING.windows.at(-1).w / 2 < LAB.r);
+    const doors = all('doorway1');
+    assert.equal(doors.length, 2);
+    assert.ok(sx(ARRIVAL.x) < doors[0].x + LAB.l * -1 + doors[0].w / 2);
+    assert.ok(!doors[0].flip && doors[1].flip);
+    assert.ok(Math.abs(doors[0].x - LAB.l - (LAB.r - doors[1].x)) < 3, 'the same distance from each edge');
+    assert.equal(all('eggbooth').length, 1);
+    assert.equal(all('security_orb').length, 9);
+    assert.equal(all('pillar').length, 4);
+    assert.ok(all('pillar').every((d) => d.front), 'the avatar walks behind them (t20, t30, t41, t89)');
+    assert.ok(decos.every((d) => d.front === (d.n === 'pillar')));
   });
 
   it('enters on a ledge in the doorway and walks down a ramp to the corridor floor', () => {
     assert.equal(ENTRY.x1, LAB.l);
     assert.ok(ENTRY.ledgeEnd > ARRIVAL.x, 'the arrival point is over the ledge');
     assert.ok(ENTRY.y < FLOOR_Y && ENTRY.y > ARRIVAL.y, 'the ledge is between the floor and the arrival y');
-    assert.ok(ENTRY.rampEnd < DRESSING.pillars[0]);
+    assert.ok(ENTRY.rampEnd < all('pillar')[0].x);
     const plats = labPlatforms(kit);
     for (let i = 1; i < plats.length; i += 1) {
       assert.equal(plats[i].x1, plats[i - 1].x2, `segment ${i} starts where ${i - 1} ends`);
       assert.equal(plats[i].y1, plats[i - 1].y2);
-      assert.ok(plats[i].y2 >= plats[i].y1, 'never climbs going right');
     }
+    const floor = plats.findIndex((p) => p.id === 'fireflex_floor1');
+    assert.ok(plats.slice(0, floor).every((p) => p.y2 >= p.y1), 'down from the entry');
+    assert.ok(plats.slice(floor + 1).every((p) => p.y2 <= p.y1), 'up to the far doorway');
+    assert.ok(plats[floor].x2 > sx(LAYOUT.pad) + 200, 'the pad is on the flat floor');
     assert.deepEqual([plats[0].x1, plats[0].y1], entryPath()[0]);
-    assert.deepEqual([plats.at(-1).x2, plats.at(-1).y2], [W, FLOOR]);
+    assert.deepEqual([plats.at(-1).x2, plats.at(-1).y2], [W, sy(ENTRY.y)]);
     for (const p of plats) assert.ok(Math.abs(p.y2 - p.y1) <= (p.x2 - p.x1) * 0.8, 'walkable slope');
   });
 
@@ -242,37 +255,17 @@ describe('Firefly Whistle offer and room wiring', () => {
 });
 
 describe('Fireflex 3000 Lab art (G113)', () => {
-  const plan = JSON.parse(readFileSync(join(root, 'tools/room-art/firefly_lab.json'), 'utf8'));
   const scene = readFileSync(join(root, 'public/js/quest-rooms/firefly-whistle-scene.js'), 'utf8');
 
-  it('matches its room-art plan: starter.swf decos at their stage size (tools/room-art/build.py firefly_lab)', () => {
-    assert.match(plan.source, /glitch-locations starter\.swf \(CC0\)/);
-    assert.deepEqual(Object.keys(plan.pieces).sort(), Object.keys(FIREFLY_LAB_FILES).sort());
-    for (const [name, row] of Object.entries(plan.pieces)) {
-      const [file, w, h] = FIREFLY_LAB_FILES[name];
-      assert.equal(file, row.file);
-      assert.deepEqual([w, h], row.world);
-      assert.equal(row.swf, `bundle:starter.swf#${name}`);
-      assert.equal(row.scale, 1, `${name} drawn at world scale 1, as video 2Z76dO4DlJ4 shows it`);
-      const bytes = readFileSync(join(root, 'public/assets/sprites/quest-rooms/firefly_lab', file));
-      assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0, 16), row.sha, `${file} changed since the build`);
-    }
-  });
-
-  it('draws the lab from its own decos, not vectors', () => {
-    for (const n of ['wall', 'wall_small', 'window_cutout', 'platform', 'ground_slice', 'doorway1', 'pillar', 'frame_cutout',
-      'poster_alph', 'graffiti_tii_saves', 'graffiti_hell', 'torn_poster_1', 'crack', 'flyer', 'arrow_ground', 'arrow_ground2']) {
-      assert.ok(FIREFLY_LAB_FILES[n], n);
-      assert.ok(scene.includes(`'${n}'`), `${n} placed by the scene`);
-    }
-    // The graffiti deco reads "Tii Saves" (the earlier "Tri Saves" was misread off the video).
-    assert.equal(DRESSING.graffiti.text, 'Tii Saves');
-    assert.ok(!/Tri Saves|Church of Alph'|new PIXI\.Text/.test(scene), 'no drawn text: the poster and G2 are the decos');
-    // The G2 walls' own seams stand for two of the video's seams; the one on the window glass is skipped.
-    assert.deepEqual(seamsToDraw(), [-980, -150]);
+  it('is drawn from Tiny Speck pieces only, no vectors and no drawn text', () => {
+    const kinds = new Set(LAB_ART.layers.flatMap((l) => l.decos.map((d) => d[0])));
+    for (const n of ['wall', 'wall_small', 'window_cutout', 'platform', 'ground_slice', 'ground_far', 'ceiling', 'ceiling_far', 'doorway1', 'pillar',
+      'frame_cutout', 'poster_alph', 'graffiti_tii_saves', 'graffiti_hell', 'torn_poster_1', 'crack', 'flyer', 'arrow_ground', 'arrow_ground2']) assert.ok(kinds.has(n), n);
+    assert.ok(!/new PIXI\.|Graphics/.test(scene));
   });
 
   it('keeps the stand and control unit as their recovered item art (the whistle_stand / teleporter_controller decos are button-less stand-ins)', () => {
-    assert.ok(!FIREFLY_LAB_FILES.whistle_stand && !FIREFLY_LAB_FILES.teleporter_controller);
+    const kinds = LAB_ART.layers.flatMap((l) => l.decos.map((d) => d[0]));
+    assert.ok(!kinds.includes('whistle_stand') && !kinds.includes('teleporter_controller'));
   });
 });

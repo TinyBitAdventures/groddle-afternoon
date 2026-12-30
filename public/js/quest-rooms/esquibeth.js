@@ -94,10 +94,17 @@
  *    and the cavern floor), the rubble's wall, and the swimming under the
  *    surface (W266, below the water line: lighter fall, a stronger push up,
  *    bubbles); the recordings show players floating in the water, not how.
- *  - The Climb's terrain is Tiny Speck's Alakol mountaineering set tinted
- *    lavender (G962, BASALT): toppers on the walking lines, column faces,
- *    stepping stones, hanging columns and rubble, as the Snaps show, with the
- *    recovered Alakol cliffs tinted for the far walls.
+ *  - The Climb stands the same way in cleops' two whole pictures of it, before and
+ *    after the song (2500 x 3000, reference only; esquibeth-climb-art.js): the
+ *    basalt stairs up the left, the wall on the right with its ladder rocks, the
+ *    arch over both, the far wall over the falls and the stone floor under the
+ *    water, lit by Tiny Speck's own haze and glow pieces. The rubble at the top
+ *    (pieces with ids) crumbles when the song is played and leaves the ledges and
+ *    the bright opening of the second picture. Notes, glyph and button are read
+ *    off the pictures. Ours, for want of a source: the walk lines along the
+ *    steps' lit tops, that the ladder rocks are climbed, the small pines on the
+ *    far wall (no piece found for them, small conifers stand in), rock behind the
+ *    cracks, and the energy quoin.
  *  - The Giant glyphs are Tiny Speck's own esquibeth1.swf decos (glitch-locations,
  *    CC0; tools/esquibeth-art/build.py, js/quest-rooms/esquibeth-art.js):
  *    Spriggan in the Eastern Grotto, Cosma in the Western Grotto and Pot on the
@@ -122,7 +129,8 @@ import { CONCH, conchPlayReward, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { measuredView } from '../measured-room.js?v=a07d7042';
 import { LAYOUT as EAST_ART } from './esquibeth-east-art.js?v=9e046b91';
 import { LAYOUT as WEST_ART } from './esquibeth-west-art.js?v=705bd4d1';
-import { holdMoreOverlay, playOverlay } from '../overlays.js?v=e70fb683';
+import { LAYOUT as CLIMB_ART } from './esquibeth-climb-art.js';
+import { holdMoreOverlay, playOverlay } from '../overlays.js?v=924ecd7a';
 
 export const ROOM_ID = 'esquibeth';
 export const MAIN = 'last_pilgrimage_of_esquibeth';
@@ -264,11 +272,8 @@ export function nextStage(stage) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Layouts (world px, y down; a block's top is its walking line)        */
+/* Layouts (world px, y down; the walk lines are where feet stand)      */
 /* ------------------------------------------------------------------ */
-
-/** Basalt blocks [x1, x2, top] from the left edge to the right. */
-const blocks = (rows) => rows.map(([x1, x2, top]) => ({ x1, x2, top }));
 
 /**
  * W266: the water line of both grottos, where the swimming starts. The pictures' surface is at y 729 in the Eastern
@@ -308,6 +313,59 @@ const WEST_QUOINS = [
   { x: 1300, y: 468 - 70, type: 'currants' },
 ];
 
+/**
+ * The Climb's walk lines, on the lit tops of its steps as the pictures have them (feet at 426, 2623 on arrival, 1947,
+ * 2417 under the ladders, 1859, 1035 by the glyph): the stairs up the left, the ladder rocks up the right wall, and the
+ * shelf under the arch where the two meet.
+ */
+const CLIMB_LINES = [
+  // The bottom of the valley.
+  line('c_a', [0, 2656], [170, 2656], [215, 2697], [460, 2702]),
+  line('c_b', [366, 2625], [560, 2625], [610, 2592], [700, 2577], [906, 2577]),
+  line('c_c', [812, 2488], [1305, 2488]),
+  line('c_d', [1283, 2556], [1500, 2560], [1560, 2590], [1660, 2594], [1760, 2562], [1935, 2548]),
+  // Up the left.
+  line('c_e', [354, 2467], [648, 2467]),
+  line('c_f', [645, 2394], [938, 2394]),
+  line('c_g', [440, 2367], [640, 2367]),
+  line('c_h', [250, 2289], [542, 2289]),
+  line('c_i', [746, 2275], [996, 2275]),
+  line('c_j', [962, 2343], [1250, 2343], [1300, 2370], [1448, 2370]),
+  line('c_k', [950, 2228], [1240, 2228]),
+  line('c_l', [0, 2216], [190, 2216]),
+  line('c_m', [359, 2167], [620, 2167], [700, 2160], [1000, 2173], [1046, 2182]),
+  line('c_n', [121, 2040], [300, 2045], [330, 2068], [468, 2070]),
+  line('c_o', [0, 1972], [268, 1972]),
+  line('c_p', [195, 1893], [490, 1888]),
+  line('c_q', [376, 1822], [460, 1815], [480, 1793], [746, 1793]),
+  line('c_r', [848, 1758], [1000, 1760], [1030, 1779], [1238, 1779]),
+  line('c_s', [87, 1743], [378, 1743]),
+  line('c_t', [349, 1687], [622, 1687]),
+  line('c_u', [0, 1668], [172, 1668]),
+  line('c_v', [30, 1574], [140, 1576], [170, 1604], [444, 1604]),
+  line('c_w', [665, 1569], [938, 1569]),
+  line('c_x', [862, 1518], [1010, 1522], [1120, 1537], [1390, 1551]),
+  line('c_y', [296, 1478], [588, 1478]),
+  line('c_z', [543, 1454], [836, 1454]),
+  line('c_aa', [420, 1394], [712, 1394]),
+  line('c_ab', [945, 1386], [1220, 1386]),
+  line('c_ac', [777, 1318], [1068, 1318]),
+  line('c_ad', [345, 1262], [600, 1265], [640, 1281], [843, 1281]),
+  line('c_ae', [824, 1224], [1112, 1224]),
+  line('c_af', [646, 1144], [938, 1144]),
+  line('c_ag', [904, 1039], [1120, 1039], [1180, 1002], [1434, 999]),
+  line('c_ah', [572, 998], [864, 998]),
+  line('c_ai', [356, 903], [646, 903]),
+  line('c_aj', [163, 825], [455, 825]),
+  line('c_ak', [602, 815], [780, 818], [1078, 825]),
+  // Up the right: two ledges, then the wall's ladder rocks.
+  line('c_ra', [1796, 2427], [2148, 2403]),
+  line('c_rb', [2286, 2402], [2500, 2402]),
+  line('c_rc', [1842, 2289], [1930, 2285], [1980, 2279], [2374, 2279]),
+  line('c_rd', [1748, 1762], [1950, 1765], [2000, 1778], [2050, 1760], [2100, 1735], [2336, 1735]),
+  line('c_top', [1664, 1033], [1860, 1033], [1930, 1004], [2178, 1002], [2230, 1042], [2310, 1048], [2345, 1086], [2470, 1086]),
+];
+
 export function stageLayout(stage) {
   if (stage === 'waterfall_01') {
     // Eastern Grotto: the lit tops of the rock islands, highest at the arrival on the right, then the cavern floor
@@ -338,9 +396,6 @@ export function stageLayout(stage) {
       // The passage's back wall, and the rubble's: rock from the top of the room down (nothing to stand on left of it).
       walls: [{ id: 'e_end', x: 250, y: 0, h: 1135 }],
       rocks: { id: 'e_rocks', x: 640, y: 0, h: 1135 },
-      blocks: [],
-      ledges: [],
-      caves: [],
       // cleops' pictures: the orbs at 1290, 390 (over the left island), 1932, 1012 and 2592, 1025 (under the water).
       notes: [{ n: 3, x: 1290, y: 442 }, { n: 1, x: 1932, y: 1064 }, { n: 2, x: 2592, y: 1077 }],
       // The glyph stands carved in the cavern wall over the floor, its foot at 1040 as the pictures have it.
@@ -367,9 +422,6 @@ export function stageLayout(stage) {
       lines: WEST_LINES,
       walls: [{ id: 'w_end', x: 225, y: 0, h: 1140 }],
       rocks: { id: 'w_rocks', x: 545, y: 0, h: 1140 },
-      blocks: [],
-      ledges: [],
-      caves: [],
       // cleops' pictures: the orbs at 1092, 350 and 2653, 503 (above), 1312, 850 and 2775, 1083 (under the water).
       notes: [{ n: 1, x: 2653, y: 555 }, { n: 4, x: 2775, y: 1135 }, { n: 3, x: 1312, y: 902 }, { n: 2, x: 1092, y: 402 }],
       // cleops: the glyph's foot at 1021 over the floor, its Playback button at 767, 1042, her feet at 862, 1137.
@@ -381,26 +433,29 @@ export function stageLayout(stage) {
     };
   }
   if (stage === 'waterfall_03') {
-    // Zigzag stepping stones, 180 wide, 40 apart and 82 up: one ordinary jump each.
-    const xs = [380, 600, 820, 1040, 1260, 1040, 820, 600, 380, 160, 380, 600, 820, 1040, 1260, 1040, 820, 600, 380, 600, 820];
-    const steps = xs.map((x1, k) => ({ x1, x2: x1 + 180, y: 2420 - k * 82 }));
-    const mid = (k) => ({ x: steps[k].x1 + 90, y: steps[k].y });
+    // Waterfall Climb: you arrive at the bottom left (cleops: feet at 426, 2623) and climb the stairs on the left or the
+    // ladder rocks on the right wall to the shelf under the arch.
     return {
       stage,
-      width: 1800,
-      height: 2620,
+      width: CLIMB_ART.size[0],
+      height: CLIMB_ART.size[1],
+      art: CLIMB_ART,
       sky: 'rose',
-      blocks: blocks([[0, 1800, 2500]]),
-      top: { x1: 1080, x2: 1800, y: 700 },
-      ledges: steps,
-      caves: [],
-      notes: [{ n: 2, ...mid(2) }, { n: 4, ...mid(7) }, { n: 5, ...mid(9) }, { n: 3, ...mid(13) }, { n: 1, ...mid(17) }],
-      glyph: { x: 1300, y: 700, name: 'pot', staff: STAGE_STAFFS.waterfall_03, scale: 0.8 },
-      button: { x: 1180, y: 700 },
-      exit: { x: 1690, y: 700 },
-      spawn: { x: 200, y: 2500 },
-      quoins: [{ x: mid(8).x, y: mid(8).y - 70, type: 'xp' }, { x: mid(14).x, y: mid(14).y - 70, type: 'energy' }],
-      climb: true,
+      measured: true,
+      lines: CLIMB_LINES,
+      walls: [{ id: 'c_end', x: 2470, y: 0, h: 1100 }],
+      rocks: { id: 'c_rocks', x: 2190, y: 0, h: 1100 },
+      // The small ladder rocks set in the right wall, foot to top: Tiny Speck's ladder_corner pieces.
+      ladders: [{ x: 2150, top: 1735, bottom: 2279 }, { x: 1915, top: 1012, bottom: 1764 }],
+      // cleops' pictures: the orbs at 1930, 2338, at 186, 1500, at 1160, 912, at 2040, 1668 and at 780, 2298.
+      notes: [{ n: 1, x: 1930, y: 2390 }, { n: 2, x: 186, y: 1552 }, { n: 3, x: 1160, y: 964 }, { n: 4, x: 2040, y: 1720 }, { n: 5, x: 780, y: 2350 }],
+      // The glyph's foot at 935 over the shelf, its Playback button at 1941, 947, as the pictures have them.
+      glyph: { x: 2009, y: 1003, lift: 68, name: 'pot', staff: STAGE_STAFFS.waterfall_03, scale: 1 },
+      button: { x: 1941, y: 1002 },
+      exit: { x: 2370, y: 1086 },
+      spawn: { x: 426, y: 2625 },
+      // The iMG over the left stair's top is cleops' (805, 728); the energy is ours, as before.
+      quoins: [{ x: 805, y: 728, type: 'xp' }, { x: 2250, y: 1735 - 70, type: 'energy' }],
     };
   }
   return null;
@@ -447,11 +502,7 @@ export function stagePlatforms(kit, stage) {
     return out;
   }
   const L = stageLayout(stage);
-  if (L.lines) return L.lines.flatMap((l) => l.pts.slice(1).map((p, i) => kit.plat(l.pts[i][0], l.pts[i][1], p[0], p[1], 'invisible', { id: `${l.id}${i}` })));
-  const out = L.blocks.map((b, i) => kit.plat(b.x1, b.top, b.x2, b.top, 'invisible', { id: `${stage}_b${i}` }));
-  L.ledges.forEach((l, i) => out.push(kit.plat(l.x1, l.y, l.x2, l.y, 'invisible', { id: `${stage}_l${i}` })));
-  if (L.top) out.push(kit.plat(L.top.x1, L.top.y, L.top.x2, L.top.y, 'invisible', { id: `${stage}_top` }));
-  return out;
+  return L.lines.flatMap((l) => l.pts.slice(1).map((p, i) => kit.plat(l.pts[i][0], l.pts[i][1], p[0], p[1], 'invisible', { id: `${l.id}${i}` })));
 }
 
 /** Step faces between neighbouring blocks: walls under the higher top (walking down passes). */
@@ -466,16 +517,7 @@ export function stageBarriers(stage) {
   const L = stageLayout(stage);
   if (!L) return [];
   // A measured grotto: the passage's back wall, and the rubble over the passage until the song opens it.
-  if (L.lines) return [...L.walls, L.rocks].map((w) => ({ ...w, pc_perm: null }));
-  const out = [];
-  for (let i = 0; i < L.blocks.length - 1; i++) {
-    const a = L.blocks[i];
-    const b = L.blocks[i + 1];
-    if (a.top === b.top) continue;
-    const top = Math.min(a.top, b.top);
-    out.push({ id: `${stage}_step${i}`, x: a.x2, y: top, h: Math.abs(a.top - b.top), pc_perm: null });
-  }
-  return out;
+  return [...L.walls, L.rocks].map((w) => ({ ...w, pc_perm: null }));
 }
 
 /**
@@ -540,117 +582,23 @@ export function noteDot(n) {
 /* ------------------------------------------------------------------ */
 
 /**
- * G962: the grottos and the climb are Tiny Speck's Alakol mountaineering set tinted lavender, as
- * players' Snaps show (snap 93906 at 1:1 matches platform_topper_01a_al1 and
- * platform_horizontal_ledge_mountaineering_01a_al1 drawing for drawing; research/art-briefs/
- * quest-rooms-pack3-2026-11-17/02-esquibeth-basalt, reference only). Each piece's [name, width,
- * height] is its 2x file; the set is laid at its stage size (half the file), toppers on the walking
- * lines, column faces under them, stepping stones, hanging columns and the rubble heaps.
+ * G962: the rubble of Grendaline's hollow is Tiny Speck's Alakol mountaineering set tinted lavender, as players' Snaps
+ * show (snap 93906). Each piece's [name, width, height] is its 2x file, laid at half that. (The grottos and the Climb
+ * are measured rooms: their rock is in their own layouts.)
  */
 export const BASALT = Object.freeze({
-  toppers: Object.freeze([['platform_topper_01a_al1', 588, 210], ['platform_topper_01b_al1', 612, 148], ['platform_topper_02a_al1', 1030, 242], ['platform_topper_02b_al1', 432, 278]]),
-  ledges: Object.freeze([['platform_horizontal_ledge_mountaineering_01a_al1', 1030, 342], ['platform_horizontal_ledge_mountaineering_01b_al1', 594, 252]]),
-  faces: Object.freeze([['cliff_face_mountaineering_01a_al1', 1336, 878], ['cliff_face_mountaineering_01b_al1', 974, 834], ['cliff_face_mountaineering_01c_al1', 620, 846], ['cliff_face_mountaineering_01d_al1', 440, 588], ['cliff_face_mountaineering_01e_al1', 470, 514]]),
-  stones: Object.freeze([['cliff_face_plat_01a_al1', 224, 194], ['cliff_face_plat_01b_al1', 346, 164]]),
-  cones: Object.freeze([['platform_cone_base_01a_al1', 412, 866], ['platform_cone_base_01b_al1', 382, 504]]),
   rubble: Object.freeze([['rock_rubble_01a_al1', 554, 274], ['rock_rubble_01b_al1', 300, 218], ['rock_rubble_01c_al1', 544, 178], ['rock_rubble_01e_al1', 416, 268], ['rock_rubble_01g_al1', 146, 98]]),
-  // The brief's lit tint (0.86, 0.74, 0.95); darker in the caves and on the climb, as the Snaps show.
-  tint: Object.freeze({ lit: 0xdbbdf2, cave: 0x9c86b6, climb: 0xa58cb0, wall: 0x5a4a70 }),
+  // The brief's lit tint (0.86, 0.74, 0.95).
+  tint: 0xdbbdf2,
   /** Stage size: the files are drawn at 2 px a unit. */
   scale: 0.5,
-  /** A topper's top edge stands this far over its walking line (the feet land on the cap's face). */
-  capRise: 16,
 });
-
-function inCave(L, x) {
-  return (L.caves || []).some((c) => x >= c.x1 && x <= c.x2);
-}
-
-/** n pieces across x1..x2, each a little wider than its share so they overlap (no gaps). */
-function spans(x1, x2, each) {
-  const n = Math.max(1, Math.round((x2 - x1) / each));
-  const w = (x2 - x1) / n;
-  return Array.from({ length: n }, (_, i) => ({ cx: x1 + w * (i + 0.5), w: w * 1.12 }));
-}
-
-function pick(list, key, kit) {
-  return list[Math.floor(kit.hash01(key) * list.length) % list.length];
-}
 
 /** One Alakol piece, width w, its height at stage scale times `squash`; anchored (ax, ay). */
 function basaltPiece(PIXI, kit, [name, pw, ph], x, y, w, { tint, flip = false, ay = 0, squash = 1, flipY = false } = {}) {
   const sx = w / pw;
   const sy = BASALT.scale * squash * (flipY ? -1 : 1);
   return kit.deco(PIXI, name, x, y, { scale: sx, sy, flip, tint, ay });
-}
-
-/** A terrace: column faces from under the cap down to `bottom`, the cap on its walking line. */
-function drawBasalt(PIXI, layer, x1, x2, top, bottom, tint, seedKey, kit, { ledgeEnds = false } = {}) {
-  const faces = new PIXI.Container();
-  for (const [i, c] of spans(x1, x2, 300).entries()) {
-    for (let y = top + 34, row = 0; y < bottom; row += 1) {
-      const piece = pick(BASALT.faces, `${seedKey}:f${i}:${row}`, kit);
-      const spr = basaltPiece(PIXI, kit, piece, c.cx, y, c.w, { tint, flip: kit.hash01(`${seedKey}:ff${i}:${row}`) < 0.5 });
-      faces.addChild(spr);
-      y += piece[2] * BASALT.scale * 0.82;
-    }
-  }
-  layer.addChild(faces);
-  const caps = spans(x1 - 8, x2 + 8, 270);
-  for (const [i, c] of caps.entries()) {
-    const end = i === 0 || i === caps.length - 1;
-    const useLedge = (ledgeEnds && end) || kit.hash01(`${seedKey}:l${i}`) < 0.25;
-    const piece = useLedge ? pick(BASALT.ledges, `${seedKey}:lp${i}`, kit) : pick(BASALT.toppers, `${seedKey}:t${i}`, kit);
-    layer.addChild(basaltPiece(PIXI, kit, piece, c.cx, top - BASALT.capRise, c.w, { tint, flip: kit.hash01(`${seedKey}:tf${i}`) < 0.5 }));
-  }
-}
-
-/** A floating stepping stone (the climb): cliff_face_plat, its cap on the walking line. */
-function drawSlab(PIXI, layer, l, tint, kit) {
-  const piece = pick(BASALT.stones, `slab${l.x1}:${l.y}`, kit);
-  const w = (l.x2 - l.x1) + 24;
-  // Squashed so stones one step apart in the zigzag do not cover each other (82 up, 220 across).
-  layer.addChild(basaltPiece(PIXI, kit, piece, (l.x1 + l.x2) / 2, l.y - BASALT.capRise, w, { tint, flip: kit.hash01(`slabf${l.x1}:${l.y}`) < 0.5, squash: (w / piece[1]) / BASALT.scale * 0.62 }));
-}
-
-/** Hanging columns (platform_cone_base) along an underside line. */
-function hangColumns(PIXI, layer, x1, x2, y, tint, seedKey, kit) {
-  for (const [i, c] of spans(x1, x2, 150).entries()) {
-    const piece = pick(BASALT.cones, `${seedKey}:c${i}`, kit);
-    const w = 90 + kit.hash01(`${seedKey}:cw${i}`) * 60;
-    const squash = 0.18 + kit.hash01(`${seedKey}:cl${i}`) * 0.22;
-    layer.addChild(basaltPiece(PIXI, kit, piece, c.cx, y - 30, w, { tint, flip: i % 2 === 1, squash: (w / piece[1]) / BASALT.scale * squash * 2 }));
-  }
-}
-
-/** A cave's ceiling: column faces upside down from the top of the world, columns hanging under it. */
-function drawCeiling(PIXI, layer, c, tint, kit, worldTop = 0) {
-  // The rock's own dark behind the pieces, so no sky shows between their edges.
-  const under = new PIXI.Graphics();
-  under.rect(c.x1, worldTop - 400, c.x2 - c.x1, c.ceiling - worldTop + 400).fill(0x2c2238);
-  layer.addChild(under);
-  for (const [i, sp] of spans(c.x1, c.x2, 300).entries()) {
-    for (let y = c.ceiling + 30, row = 0; y > worldTop - 40; row += 1) {
-      const piece = pick(BASALT.faces, `ceil${c.x1}:${i}:${row}`, kit);
-      layer.addChild(basaltPiece(PIXI, kit, piece, sp.cx, y, sp.w, { tint, flipY: true, flip: (i + row) % 2 === 1 }));
-      y -= piece[2] * BASALT.scale * 0.82;
-    }
-  }
-  hangColumns(PIXI, layer, c.x1, c.x2, c.ceiling, tint, `ceil${c.x1}`, kit);
-}
-
-/** The dark columned wall at the back of a cave. */
-function drawBackWall(PIXI, layer, c, floor, kit) {
-  const under = new PIXI.Graphics();
-  under.rect(c.x1, c.ceiling - 60, c.x2 - c.x1, floor - c.ceiling + 120).fill(0x3b2f4a);
-  layer.addChild(under);
-  for (const [i, sp] of spans(c.x1, c.x2, 320).entries()) {
-    for (let y = c.ceiling - 40, row = 0; y < floor + 40; row += 1) {
-      const piece = pick(BASALT.faces, `wall${c.x1}:${i}:${row}`, kit);
-      layer.addChild(basaltPiece(PIXI, kit, piece, sp.cx, y, sp.w, { tint: BASALT.tint.wall, flip: kit.hash01(`wallf${c.x1}:${i}:${row}`) < 0.5 }));
-      y += piece[2] * BASALT.scale * 0.8;
-    }
-  }
 }
 
 /** A soft radial light (canvas texture), for openings and glows. */
@@ -680,26 +628,6 @@ function artSprite(PIXI, spot) {
   spr.scale.set(spot.scale);
   return spr;
 }
-
-/**
- * Sky stops per stage, sampled from players' Snaps (research/wayback/raw/snaps/
- * last_pilgrimage_of_esquibeth/) and the NelLACFkrVg recording (research/video, G79):
- * Eastern Grotto peach-pink at the top (#f9bcb6), Western Grotto a bright pale lemon
- * (#fae093 to #feff99) under a pink flush with a lavender haze low down, the Climb
- * magenta-pink (#eba2e8 to #f5bfee).
- */
-export const SKY_STOPS = Object.freeze({
-  gold: [[0, '#f6cdb4'], [0.22, '#f0dc9e'], [0.5, '#fae093'], [0.72, '#fbf59a'], [0.88, '#f4f28c'], [1, '#d6c2c8']],
-  rose: [[0, '#eba2e8'], [0.5, '#f5bfee'], [0.8, '#f6d7bf'], [1, '#f2e2c0']],
-  dusk: [[0, '#f9bcb6'], [0.4, '#f6cdb4'], [0.75, '#ecd6c4'], [1, '#bba9c4']],
-});
-
-function skyStops(kind) {
-  return SKY_STOPS[kind] || SKY_STOPS.dusk;
-}
-
-/** Far cliffs: recovered Alakol cliffside decos, tinted to the grottos' lavender basalt. */
-const FAR_CLIFFS = ['cliffside_1a_al1', 'cliffside_1b_al1', 'cliffside_1c_al1', 'cliffside_1d_al1', 'cliff_face_skirt_01a_al1'];
 
 /** The walk line under (x, y) in a measured grotto: the first one at or below y, or null. */
 export function standY(L, x, y = -Infinity) {
@@ -732,8 +660,8 @@ export function stackMeasured(view) {
   return back.length;
 }
 
-/** A measured grotto (esquibeth-east-art.js, esquibeth-west-art.js): the street renderer draws it, the glyph goes on it. */
-function buildMeasured(ctx, stage) {
+/** A grotto (esquibeth-east-art.js, -west-art.js, -climb-art.js): the street renderer draws it, the glyph goes on it. */
+function buildGrotto(ctx, stage) {
   const { PIXI, kit } = ctx;
   const L = stageLayout(stage);
   const view = measuredView(ctx.engine, L.art, { tsid: STAGE_TSIDS[stage], label: STAGE_LABELS[stage] });
@@ -750,99 +678,12 @@ function buildMeasured(ctx, stage) {
     background: view,
     platforms: stagePlatforms(kit, stage),
     barriers: stageBarriers(stage),
+    walls: (L.ladders || []).map((l) => kit.ladder(l.x, l.top - 24, l.bottom)),
     spawn: { ...L.spawn },
     rocks,
     waterSurface: null,
     // The pictures' evening light is the grotto's own: no hour's tint over it.
     ownLight: true,
-  };
-}
-
-function buildGrotto(ctx, stage) {
-  const { PIXI, kit } = ctx;
-  const L = stageLayout(stage);
-  if (L.measured) return buildMeasured(ctx, stage);
-  const root = kit.sceneRoot(PIXI, L.width, L.height);
-  const sky = root.layer(0, 0);
-  sky.addChild(kit.gradient(PIXI, skyStops(L.sky), 960, 520));
-  const far = root.layer(0.25, 1);
-  const mid = root.layer(0.5, 2);
-  // Parallax: a layer of factor f shows world y at screen y - f * camY, so the
-  // mesas sit just above the terraces whichever level the camera is on.
-  const rows = L.climb ? [520, 900, 1280] : [760];
-  for (const [r, bottom] of rows.entries()) {
-    for (let i = 0; i < 8; i++) {
-      const name = FAR_CLIFFS[(i + r) % FAR_CLIFFS.length];
-      far.addChild(kit.deco(PIXI, name, -180 + i * 330 + r * 90, bottom + (i % 2) * 30, { scale: 0.5, tint: 0xc4b3d2, alpha: 0.8 }));
-    }
-  }
-  const midRows = L.climb ? [700, 1150, 1600] : [960];
-  for (const [r, bottom] of midRows.entries()) {
-    for (let i = 0; i < 7; i++) {
-      const name = FAR_CLIFFS[(i + 2 + r) % FAR_CLIFFS.length];
-      if (L.climb && i % 2 === 0) continue;
-      mid.addChild(kit.deco(PIXI, name, -120 + i * 520 + r * 140, bottom + (i % 3) * 24, { scale: 0.62, tint: 0x9a88ae, alpha: 0.92 }));
-    }
-  }
-  if (L.climb) {
-    // The climb's wall of great columns on the right.
-    for (let i = 0; i < 5; i++) {
-      mid.addChild(kit.deco(PIXI, i % 2 ? 'cliffside_1b_al1' : 'cliffside_1c_al1', 900 + (i % 2) * 160, 600 + i * 340, { scale: 0.9, tint: 0x5d4b66, alpha: 0.96 }));
-    }
-  }
-  const world = root.layer(1, 3);
-  const back = new PIXI.Container();
-  world.addChild(back);
-  for (const c of L.caves) drawBackWall(PIXI, back, c, Math.max(...L.blocks.filter((b) => b.x1 < c.x2 && b.x2 > c.x1).map((b) => b.top)), kit);
-  if (L.climb) {
-    const glowTop = radial(PIXI, 'rgba(255,246,200,1)', 'rgba(255,240,190,0)', 520, 520);
-    glowTop.x = L.exit.x + 30;
-    glowTop.y = L.top.y - 120;
-    world.addChild(glowTop);
-  }
-  // The exit passage: pinkish light in the wall (hidden by rocks until the song is played).
-  const exitGlow = radial(PIXI, 'rgba(255,214,206,1)', 'rgba(250,190,200,0)', 260, 300);
-  exitGlow.x = L.exit.x;
-  exitGlow.y = L.exit.y - 90;
-  exitGlow.alpha = 0;
-  world.addChild(exitGlow);
-  const g = new PIXI.Container();
-  world.addChild(g);
-  // Lower terraces first, so a higher one's cap and hanging columns draw over the step down to it.
-  const order = [...L.blocks.entries()].sort(([, a], [, b]) => b.top - a.top);
-  for (const [i, b] of order) {
-    const cave = inCave(L, (b.x1 + b.x2) / 2);
-    drawBasalt(PIXI, g, b.x1, b.x2, b.top, L.height + 40, cave ? BASALT.tint.cave : L.climb ? BASALT.tint.climb : BASALT.tint.lit, `${stage}:${i}`, kit, { ledgeEnds: true });
-  }
-  const slabs = new PIXI.Container();
-  world.addChild(slabs);
-  for (const l of L.ledges) drawSlab(PIXI, slabs, l, L.climb ? BASALT.tint.climb : BASALT.tint.lit, kit);
-  if (L.top) {
-    drawBasalt(PIXI, slabs, L.top.x1, L.top.x2, L.top.y, L.top.y + 200, BASALT.tint.climb, `${stage}:top`, kit, { ledgeEnds: true });
-    hangColumns(PIXI, slabs, L.top.x1 + 40, L.top.x2, L.top.y + 200, BASALT.tint.climb, `${stage}:topc`, kit);
-  }
-  const ceil = new PIXI.Container();
-  world.addChild(ceil);
-  for (const c of L.caves) drawCeiling(PIXI, ceil, c, BASALT.tint.cave, kit, 0);
-  if (L.climb) {
-    // The overhang above the summit ledge frames the bright cave mouth.
-    drawCeiling(PIXI, ceil, { x1: 980, x2: 1800, ceiling: 420 }, BASALT.tint.climb, kit, 0);
-  }
-  // The glyph, carved into the wall, and its staff over it.
-  const place = glyphPlacement(stage);
-  world.addChild(artSprite(PIXI, place.glyph));
-  world.addChild(artSprite(PIXI, place.staff));
-
-  return {
-    label: STAGE_LABELS[stage],
-    hubName: 'The Last Pilgrimage of Esquibeth',
-    width: L.width,
-    height: L.height,
-    background: root,
-    platforms: stagePlatforms(kit, stage),
-    barriers: stageBarriers(stage),
-    spawn: { ...L.spawn },
-    exitGlow,
   };
 }
 
@@ -1233,10 +1074,9 @@ function setupGrotto(ctx, stage, scene) {
   stoneHit.y = gl.y;
   ctx.add(stoneHit, -7);
   d.stone = ctx.register({ classId: 'esquibeth_stone', label: 'The Giant’s glyph', subtitle: 'Notes are set into it', sprite: stoneHit });
-  // Exit rocks: a heap of basalt over the passage.
-  // The measured grottos have the rubble's own pieces over the passage; the Climb heaps Alakol rubble there.
-  d.rocks = L.measured ? null : rockPile(ctx, L.exit.x, L.exit.y, stage);
-  d.rockPieces = (L.measured && scene?.rocks) || [];
+  // The rubble's own pieces over the way out.
+  d.rocks = null;
+  d.rockPieces = scene?.rocks || [];
   for (const r of d.rockPieces) {
     r.alpha = 1;
     r.visible = true;
@@ -1252,13 +1092,11 @@ function setupGrotto(ctx, stage, scene) {
 function rockPile(ctx, x, floor, seed) {
   const { PIXI, kit } = ctx;
   const c = new PIXI.Container();
-  const L = ctx.data.layout;
-  const tint = seed === 'hollow' ? BASALT.tint.lit : L && inCave(L, x) ? BASALT.tint.cave : L?.climb ? BASALT.tint.climb : BASALT.tint.lit;
   // Two big pieces at the foot, one across them, a small one on top (about 190 wide, 110 tall).
   const heap = [[0, -36, 6, 112], [2, 44, 4, 106], [3, 4, -24, 98], [1, -10, -56, 74], [4, 22, -80, 44]];
   for (const [k, dx, dy, w] of heap) {
     const piece = BASALT.rubble[k];
-    c.addChild(basaltPiece(PIXI, kit, piece, dx, dy + 4, w, { tint, ay: 1, flip: kit.hash01(`${seed}r${k}`) < 0.5, squash: (w / piece[1]) / BASALT.scale }));
+    c.addChild(basaltPiece(PIXI, kit, piece, dx, dy + 4, w, { tint: BASALT.tint, ay: 1, flip: kit.hash01(`${seed}r${k}`) < 0.5, squash: (w / piece[1]) / BASALT.scale }));
   }
   c.x = x;
   c.y = floor;

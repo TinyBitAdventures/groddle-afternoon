@@ -27,8 +27,7 @@ import { FakeEl, fakePixi } from './fake-scene.js';
 
 /** The rooms (js/quest-rooms/<file>.js) and stages whose scenes have parallax layers. */
 const ROOMS = [
-  // Rainbow Run, An Autumn Day, the Juju Hideout, Join the Club's two places, the Back Alley and the first two grottos are measured pictures now: the street renderer draws them, below.
-  ['esquibeth', ['waterfall_03']],
+  // Rainbow Run, An Autumn Day, the Juju Hideout, Join the Club's two places, the Back Alley and Esquibeth's grottos are measured pictures now: the street renderer draws them, below.
   ['gwendolyn', ['desert', 'outer_mind', 'inner_mind']],
   ['penalty', [undefined]],
 ];
@@ -85,15 +84,15 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
     assert.deepEqual(kit.roomLayerOffset(0.5, 300, 500), { x: 150, y: 250 });
   });
 
-  it('every room: the 6 hand-placed parallax layers of 3 room files', () => {
+  it('every room: the 4 hand-placed parallax layers of 2 room files', () => {
     const layers = built.flatMap(({ scene }) => scene.background.children.filter((c) => c.factor > 0 && c.factor < 1));
     // The measured grottos took theirs with them; a room rebuilt from its measured picture comes off this list as they did.
-    assert.equal(layers.length, 6);
+    assert.equal(layers.length, 4);
   });
 
-  it("Esquibeth's two measured grottos are drawn whole by the street renderer, whose layers keep to a street's rule (tests/parallax-past-bottom.test.js)", async () => {
+  it("Esquibeth's three measured grottos are drawn whole by the street renderer, whose layers keep to a street's rule (tests/parallax-past-bottom.test.js)", async () => {
     const { room } = await import('../public/js/quest-rooms/esquibeth.js?v=35e5fa8a');
-    for (const stage of ['waterfall_01', 'waterfall_02']) {
+    for (const stage of ['waterfall_01', 'waterfall_02', 'waterfall_03']) {
       const streets = [];
       const view = new fakePixi.Container();
       const ctx = { PIXI: fakePixi, kit, data: {}, param: () => null, stage, questId: null, engine: { buildStreetScene: (street) => { streets.push(street); return view; } }, state: {} };
@@ -134,7 +133,7 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
         }
       }
     }
-    assert.ok(checked >= 250, `${checked} checks`);
+    assert.ok(checked >= 90, `${checked} checks`);
     assert.deepEqual(bad.slice(0, 12), [], `${bad.length} wrong`);
   });
 

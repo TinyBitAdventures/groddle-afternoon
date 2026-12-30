@@ -29,7 +29,7 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { ARRIVAL, FLOOR, FLOOR_Y, H, TELEPORTER, VY_MAX, W, buildFall, fallPlatforms, numberAt, sx, sy } from './falling-room-scene.js?v=361323f2';
+import { ARRIVAL, FLOOR, FLOOR_Y, H, TELEPORTER, TONGUE, VY_MAX, W, buildFall, fallPlatforms, numberAt, sx, sy } from './falling-room-scene.js?v=361323f2';
 
 export const STAGE = 'falling';
 export const TEMPLATE = Object.freeze({ prod: 'LLI12DVTLA01HT5', dev: 'LHH12F9DO801RUL' });
@@ -45,6 +45,9 @@ export const FALL_HUB = 'Quest';
 /** Source y of the avatar's feet. */
 const srcY = (p) => Math.round(p.y + (FLOOR_Y - FLOOR));
 const srcX = (p) => Math.round(p.x - sx(0));
+
+/** Source y of the tongue's foot: ground above it is the tongue. */
+const TONGUE_FOOT = Math.round(TONGUE.t + TONGUE.h + FLOOR_Y - FLOOR);
 
 /** The teleporter's box (bottom-centre) in room px. */
 export function teleporterBox() {
@@ -72,7 +75,7 @@ export const falling = {
   label: INSTANCE_LABEL,
 
   build(ctx) {
-    const { root } = buildFall(ctx.PIXI, ctx.kit);
+    const background = buildFall(ctx.engine, { tsid: TEMPLATE.prod, label: INSTANCE_LABEL });
     const at = Number(ctx.param('fallat'));
     const y = Number.isFinite(at) && ctx.param('fallat') != null && at < FLOOR_Y ? at : ENTRY.y;
     return {
@@ -81,7 +84,7 @@ export const falling = {
       hubName: FALL_HUB,
       width: W,
       height: H,
-      background: root,
+      background,
       platforms: fallPlatforms(ctx.kit),
       spawn: { x: sx(ENTRY.x), y: sy(y) },
       ownLight: true,
@@ -103,7 +106,7 @@ export const falling = {
     if (!d || !p || d.beamed) return;
     d.maxVy = Math.max(d.maxVy, p.vy || 0);
     const y = srcY(p);
-    if (p.onGround && y < -9000) d.state = 'tongue';
+    if (p.onGround && y < TONGUE_FOOT) d.state = 'tongue';
     else if (!p.onGround) d.state = 'falling';
     else if (Math.abs(p.y - FLOOR) < 6) {
       if (d.state !== 'landed') d.landedAt = now;
@@ -154,10 +157,10 @@ export const falling = {
     };
     // G971: the drop from the arrival point onto the tongue reads as 'falling' too; wait
     // until you stand on the tongue (or have walked off it), else the walk off never ran.
-    await until(() => d().state === 'tongue' || (d().state === 'falling' && srcY(ctx.player) > -9800), 6000);
+    await until(() => d().state === 'tongue' || (d().state === 'falling' && srcY(ctx.player) > TONGUE_FOOT), 6000);
     if (d().state === 'tongue' && ctx.player) {
-      // Off the bubble end, as the player in the video does.
-      ctx.place(sx(700), ctx.player.y - 40);
+      // Off its right end, past the bubble.
+      ctx.place(W - 40, ctx.player.y - 40);
     }
     await until(() => d().state === 'landed' || d().beamed, 60000);
     ctx.step('fall', d().state === 'landed' || d().beamed);

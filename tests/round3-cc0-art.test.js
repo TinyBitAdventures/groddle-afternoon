@@ -209,7 +209,7 @@ describe('Esquibeth grottos: the CC0 glyphs', () => {
       assert.ok(!src.includes(gone), gone);
     }
     assert.match(src, /d\.glyphLit = artSprite\(PIXI, place\.glow\)/);
-    assert.match(src, /world\.addChild\(artSprite\(PIXI, place\.glyph\)\)/);
+    assert.match(src, /view\.addChild\(artSprite\(PIXI, place\.glyph\)\)/);
   });
 });
 

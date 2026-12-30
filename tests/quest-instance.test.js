@@ -326,6 +326,18 @@ describe('Le Misérable (le_miserable)', () => {
     }
   });
 
+  it('the red buttons sit on the street\'s Reset plates and the crawl space holds the recording\'s fifteen quoins', async () => {
+    const { mod, street } = await setup();
+    assert.deepEqual(mod.PANELS.map((p) => p.reset), [-376, 223, 1039]);
+    const src = readFileSync(join(root, 'public/js/quest-rooms/le-miserable.js'), 'utf8');
+    assert.doesNotMatch(src, /'Reset', 0/, 'the word is the street\'s own, not drawn twice');
+    assert.equal(mod.CRAWL_QUOINS.length, 15);
+    assert.equal(mod.CRAWL_QUOINS.filter((q) => q.type === 'qurazy').length, 5);
+    assert.equal(new Set(mod.CRAWL_QUOINS.map((q) => q.id)).size, 15);
+    const xs = mod.CRAWL_WALLS.map((id) => street.barriers.find((w) => w.id === id).x);
+    for (const q of mod.CRAWL_QUOINS) assert.ok(q.x > Math.min(...xs) && q.x < Math.max(...xs) && q.y > -340 && q.y < -109, `${q.id} hangs in the crawl space`);
+  });
+
   it('#340 (G762): the crawl walls never open; only a half-size body fits under them, both ways', async () => {
     const { mod, street } = await setup();
     const model = await import('../public/js/street-model.js?v=4ded635c');
@@ -638,6 +650,7 @@ describe('G1120: quest room memory survives a reload', () => {
     ez_cookin: ['taken'],
     soil_appreciation: ['taken', 'street'],
     gwendolyn: ['drink'],
+    le_miserable: ['qurazy:le_miserable', 'qurazy:le_miserable_part_2', 'qurazy:le_miserable_reminisce'],
   };
 
   it('every room that calls ctx.memory is listed here', () => {

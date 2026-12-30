@@ -29,8 +29,12 @@
  *    (onPlayerCollision -> talk_to -> offerQuests).
  * The reminisce copy (LIF42FA3D183STG, not archived) has no bot: turn on the
  * machine and leave by the door. Leaving early fails the quest in progress.
- * Crawl-space quoins are placed by the remake (their objrefs carry no x/y);
- * the reference recording (j9xJLETQzi4) shows quoins there.
+ * The archive is the place itself: a player's whole-street picture (4600 x 1000,
+ * mackenzie's, reference only) and this room agree piece for piece. The red
+ * buttons sit on the street's own Reset plates and the crawl space holds fifteen
+ * quoins, five of them Qurazy, both read off the recording (j9xJLETQzi4: the
+ * light columns 70 px apart give its scale). Each Qurazy pays once per quest,
+ * then stands as an iMG quoin: that rule is the remake's.
  */
 
 import { onLoaded } from '../textures.js?v=fd83a729';
@@ -48,11 +52,11 @@ export const REMINISCE = 'le_miserable_reminisce';
 
 /** Script colour order; each crossing of a pad moves a column one step along it. */
 export const CYCLE = Object.freeze(['yellow', 'red', 'blue', 'purple', 'black']);
-/** Column x (source) per panel, left to right = slot 1..n; resets sit left of each panel. */
+/** Column x (source) per panel, left to right = slot 1..n; resets are the middles of the street's Reset plates. */
 export const PANELS = Object.freeze([
-  { n: 1, slots: [-260, -189, -121], reset: -345 },
-  { n: 2, slots: [340, 411, 479, 551, 619], reset: 255 },
-  { n: 3, slots: [1164, 1235, 1303, 1375, 1443, 1515, 1583], reset: 1080 },
+  { n: 1, slots: [-260, -189, -121], reset: -376 },
+  { n: 2, slots: [340, 411, 479, 551, 619], reset: 223 },
+  { n: 3, slots: [1164, 1235, 1303, 1375, 1443, 1515, 1583], reset: 1039 },
 ]);
 const UPPER_FLOOR = -414;
 /** Pads sit 70 px apart; +-24 px forgives the avatar's coasting and keeps a gap between neighbours. */
@@ -64,10 +68,16 @@ const GROW = { x1: 2102, x2: 2213, y: -186 };
 export const CRAWL_WALLS = Object.freeze(['wall_1344905394650', 'wall_1344905394651', 'wall_1345154495728', 'wall_1345154495662']);
 const BOT = { x: -1500, y: -133, hitHalf: 300 };
 const DOOR = { x: 2468, y: -155 };
-const CRAWL_QUOINS = [
-  { x: -930, type: 'xp' }, { x: -520, type: 'mood' }, { x: -110, type: 'xp' },
-  { x: 300, type: 'currants' }, { x: 710, type: 'xp' }, { x: 1120, type: 'energy' }, { x: 1530, type: 'xp' },
-].map((q) => ({ ...q, y: LOWER_FLOOR - 30 }));
+/** The crawl space's quoins as the recording shows them (source px, about 5 px either way). */
+export const CRAWL_QUOINS = Object.freeze([
+  ['q1', 'qurazy', -981, -293], ['q2', 'qurazy', -875, -239], ['q3', 'qurazy', -981, -167],
+  ['x1', 'xp', -735, -295], ['c1', 'currants', -470, -141], ['q4', 'qurazy', -250, -265],
+  ['x2', 'xp', -34, -147], ['e1', 'energy', 214, -277], ['c2', 'currants', 444, -141],
+  ['x3', 'xp', 655, -283], ['m1', 'mood', 882, -149], ['q5', 'qurazy', 1074, -271],
+  ['x4', 'xp', 1290, -153], ['c3', 'currants', 1514, -285], ['x5', 'xp', 1745, -155],
+].map(([id, type, x, y]) => Object.freeze({ id, type, x, y })));
+/** The red button's middle on its Reset plate, and the plate's foot (source y). */
+const RESET = { y: -489, foot: -464 };
 
 /** The pad's onEnter list for panel n, column k (1-based). */
 export function padEvents(n, k) {
@@ -169,13 +179,14 @@ async function exit(ctx) {
 function addResetButton(ctx, panel) {
   const { PIXI, kit } = ctx;
   const c = new PIXI.Container();
+  // The plate and its word are the street's; the whole plate takes the click.
   const plate = new PIXI.Graphics();
-  plate.roundRect(-24, -66, 48, 56, 6).fill(0xe9e6df).stroke({ width: 2, color: 0x9a958c, alpha: 1 });
+  plate.rect(-32, -76, 64, 76).fill({ color: 0xffffff, alpha: 0.001 });
   c.addChild(plate);
   const sheet = kit.sheetFrames(PIXI, `${ART}reset_button.webp`, 7, 1, 7);
   const btn = new PIXI.AnimatedSprite([PIXI.Texture.EMPTY]);
   btn.anchor.set(0.5, 0.5);
-  btn.y = -28;
+  btn.y = RESET.y - RESET.foot;
   btn.loop = false;
   btn.animationSpeed = 0.5;
   const ready = () => {
@@ -186,9 +197,8 @@ function addResetButton(ctx, panel) {
   if (sheet.frames.length) ready();
   else onLoaded(sheet.base, () => setTimeout(ready, 0));
   c.addChild(btn);
-  c.addChild(kit.label(PIXI, 'Reset', 0, -58, { size: 11, fill: 0x45413b, weight: '900' }));
   c.x = sx(panel.reset);
-  c.y = sy(UPPER_FLOOR) - 34;
+  c.y = sy(RESET.foot);
   ctx.add(c, 40);
   const target = ctx.register({ classId: 'wall_button', label: 'Reset', subtitle: `Light panel ${panel.n}`, sprite: c });
   target.resetPanel = panel.n;
@@ -244,6 +254,34 @@ function stepMachines(ctx) {
   setSmall(ctx, small);
 }
 
+/** The crawl space's quoins stand there from the start (recording); a Qurazy taken on an earlier run of this quest is an iMG quoin. */
+function addCrawlQuoins(ctx) {
+  const seen = ctx.memory(`qurazy:${ctx.questId}`);
+  ctx.data.quoins = CRAWL_QUOINS.map((q) => {
+    const type = q.type === 'qurazy' && seen[q.id] ? 'xp' : q.type;
+    const spr = ctx.add(ctx.quoinSprite(type, sx(q.x), sy(q.y), type === 'qurazy' ? 0.85 : 0.7), 30);
+    return { ...q, type, x: sx(q.x), y: sy(q.y), spr, taken: false };
+  });
+}
+
+function takeCrawlQuoins(ctx) {
+  // Only a shrunk avatar fits in there: no reaching through the walls or the floor.
+  if (!ctx.data.small) return;
+  const seen = ctx.memory(`qurazy:${ctx.questId}`);
+  for (const q of ctx.data.quoins) {
+    // Ticket 37: the street quoin's own box (kit.js touchesQuoin, items/quoin.js onPlayerCollision 156).
+    if (q.taken || !ctx.kit.touchesQuoin(ctx, q)) continue;
+    // Ticket 94: at the daily limit it stays, as a street quoin does.
+    if (ctx.collectQuoin(q.type, q.x, q.y)?.reason === 'daily_limit') continue;
+    q.taken = true;
+    if (q.spr) q.spr.visible = false;
+    if (q.type === 'qurazy') {
+      seen[q.id] = Date.now();
+      ctx.sound('QUORAZY_QUOIN', { volume: 0.6 });
+    }
+  }
+}
+
 export const room = {
   id: 'le_miserable',
   title: 'Le Misérable',
@@ -269,7 +307,7 @@ export const room = {
     ctx.data.normalScale = Math.abs(ctx.engine.player?.baseScale || 0);
     ctx.data.pad = '';
     ctx.data.machineOn = false;
-    ctx.data.quoins = [];
+    addCrawlQuoins(ctx);
     if (ctx.questId !== REMINISCE) {
       ctx.data.botIdle = kit.sheetFrames(PIXI, `${ART}bot_idle.webp`, 12, 2, 24);
       ctx.data.botTalk = kit.sheetFrames(PIXI, `${ART}bot_talk.webp`, 12, 6, 69);
@@ -339,20 +377,7 @@ export const room = {
     const part2 = ctx.quest(PART_2);
     const ready = (ctx.questId === PART_1 && !ctx.data.part1Done) || (part2.active() && part2.complete() && !ctx.data.part2Done);
     if (nearBot && ready && !ctx.data.talking && !ctx.dialogOpen() && Date.now() > (ctx.data.botCooldownAt || 0)) botTalk(ctx);
-    if (ctx.data.small && !ctx.data.quoins.length) {
-      ctx.data.quoins = CRAWL_QUOINS.map((q, i) => {
-        const spr = ctx.add(ctx.quoinSprite(q.type, sx(q.x), sy(q.y), 0.7), 30);
-        return { ...q, id: `crawl${i}`, x: sx(q.x), y: sy(q.y), spr, taken: false };
-      });
-    }
-    for (const q of ctx.data.quoins) {
-      // Ticket 37: the street quoin's own box (kit.js touchesQuoin, items/quoin.js onPlayerCollision 156).
-      if (q.taken || !ctx.kit.touchesQuoin(ctx, q)) continue;
-      // Ticket 94: at the daily limit it stays, as a street quoin does.
-      if (ctx.collectQuoin(q.type, q.x, q.y)?.reason === 'daily_limit') continue;
-      q.taken = true;
-      if (q.spr) q.spr.visible = false;
-    }
+    takeCrawlQuoins(ctx);
   },
 
   objective(ctx) {

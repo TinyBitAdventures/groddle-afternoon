@@ -2,12 +2,11 @@
  * The falling room (public/js/quest-rooms/falling-room.js + falling-room-scene.js):
  * players/player.js goToFallingLevel after the Fireflex 3000 Lab's teleporter,
  * the instance label, the arrival point, the hidden teleporter back to the quest
- * exit, the CC0 arbito1.swf art (tools/room-art set falling_room) and the
- * Firefly Whistle hand-off.
+ * exit, the street as a player's whole-street picture has it (falling-room-art.js)
+ * and the Firefly Whistle hand-off.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,19 +14,17 @@ import { homedir } from 'node:os';
 
 import { ENTRY, FALL_HUB, INSTANCE_ID, INSTANCE_LABEL, LOADING_LABEL, PHYSICS, STAGE, TEMPLATE, falling, goToFallingLevel, onTeleporter, teleporterBox, withFallingRoom } from '../public/js/quest-rooms/falling-room.js?v=01358d49';
 import {
-  ARRIVAL, BURSTS, COLUMNS, DRESSING, FALL, FALL_SPEED, FLOOR, FLOOR_Y, H, NUMBERS, TELEPORTER, TONGUE, TONGUE_MID, TONGUE_TOP, VY_MAX, W,
-  fallPlatforms, numberAt, numberMarks, sx, sy, tonguePoint,
+  ARRIVAL, FALL, FALL_SPEED, FLOOR, FLOOR_Y, H, LAYOUT, NUMBERS, TELEPORTER, TONGUE, TONGUE_ART, TONGUE_MID, TONGUE_TOP, VY_MAX, W,
+  fallPlatforms, numberAt, numberMarks, pieceBox, sx, sy, tonguePoint,
 } from '../public/js/quest-rooms/falling-room-scene.js?v=361323f2';
-import { FALLING_ROOM_FILES } from '../public/js/quest-rooms/falling-room-art.js?v=6d588773';
-import { room as fireflyRoom } from '../public/js/quest-rooms/firefly-whistle.js?v=53a526a2';
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
+import { room as fireflyRoom } from '../public/js/quest-rooms/firefly-whistle.js?v=78ddf1ad';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = join(root, 'public');
 const GS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
 const hasGS = existsSync(GS);
 const read = (p) => readFileSync(join(GS, p), 'utf8');
-const plan = JSON.parse(readFileSync(join(root, 'tools/room-art/falling_room.json'), 'utf8'));
 
 describe('falling room source', () => {
   it('keeps goToFallingLevel: template, instance id, label and arrival point', () => {
@@ -56,19 +53,20 @@ describe('falling room source', () => {
 
 describe('falling room layout', () => {
   it('drops you from the arrival point onto the tongue, inside the room', () => {
-    assert.ok(FALL.l < ENTRY.x && ENTRY.x < FALL.r && FALL.t < ENTRY.y && ENTRY.y < FALL.b);
+    assert.ok(FALL.l < ENTRY.x && ENTRY.x < FALL.r && FALL.t <= ENTRY.y && ENTRY.y < FALL.b);
     assert.equal(W, FALL.r - FALL.l);
     assert.equal(H, FALL.b - FALL.t);
     assert.equal(FLOOR, sy(FLOOR_Y));
-    assert.equal(FLOOR, H - 80, 'the engine ground of a scene');
-    // The top band spans the arrival x, a little under the arrival point.
-    const xs = TONGUE_TOP.map(([x]) => TONGUE.x + x);
-    assert.ok(Math.min(...xs) < ENTRY.x && ENTRY.x < Math.max(...xs));
-    const top = Math.min(...TONGUE_TOP.map(([, y]) => TONGUE.y + y));
-    assert.ok(top > ENTRY.y && top - ENTRY.y < 200);
-    // Both bands sit inside the tongue's art.
-    const [, tw, th] = FALLING_ROOM_FILES.ramp_3_headroom;
-    for (const [x, y] of [...TONGUE_TOP, ...TONGUE_MID]) assert.ok(x >= 0 && x <= tw && y >= 0 && y <= th, `${x},${y}`);
+    // The picture's street is 1300 x 10000: the arrival is the middle of its top edge.
+    assert.deepEqual(LAYOUT.size, [W, H]);
+    assert.deepEqual([W, H, sx(ENTRY.x), sy(ENTRY.y)], [1300, 10000, 650, 0]);
+    // The tongue's top band spans the arrival's x, about 900 px under it.
+    const top = TONGUE_TOP.map(tonguePoint);
+    assert.ok(top[0][0] < sx(ENTRY.x) && sx(ENTRY.x) < top.at(-1)[0]);
+    assert.ok(top.every(([, y]) => y > 800 && y < 950), JSON.stringify(top));
+    // Both bands sit inside the tongue's art, and there is a way down past it on either side.
+    for (const [x, y] of [...TONGUE_TOP, ...TONGUE_MID]) assert.ok(x >= 0 && x <= TONGUE_ART[0] && y >= 0 && y <= TONGUE_ART[1], `${x},${y}`);
+    assert.ok(TONGUE.l > 60 && TONGUE.l + TONGUE.w < W - 60);
   });
 
   it('builds invisible walkable lines for both tongue bands and the floor', () => {
@@ -86,24 +84,23 @@ describe('falling room layout', () => {
     const marks = numberMarks();
     assert.deepEqual(marks.map((m) => m.n), [997, 953, 947, 829, 811, 743, 631, 607, 587, 439, 421, 379, 257, 233, 191, 127, 71, 29]);
     for (let i = 1; i < marks.length; i += 1) assert.ok(marks[i].y > marks[i - 1].y, 'top to bottom');
-    // 953 above the tongue, 947 below it (video t124).
-    assert.ok(marks[1].y < TONGUE.y + 72 && marks[2].y > TONGUE.y + 72);
-    // You land ~1.5 s after 29 at the fall speed.
+    // 953 above the tongue, 947 under its upper band (the picture; video t126).
+    assert.ok(sy(marks[1].y) < TONGUE.t + 60 && sy(marks[2].y) > TONGUE.t + 60);
+    // The video passes 829 at t133.8 and 29 at t157.6, and you are beamed out at t162.7: ~265 px/s.
+    const d = marks.at(-1).y - marks[3].y;
+    assert.ok(Math.abs(d / (157.6 - 133.8) - FALL_SPEED) < 5, `${d / 23.8}`);
     const gap = FLOOR_Y - marks.at(-1).y;
-    assert.ok(gap > FALL_SPEED && gap < FALL_SPEED * 2.5, `${gap}`);
-    assert.equal(numberAt(ENTRY.y), 953);
+    assert.ok(Math.abs(gap / FALL_SPEED - 5.1) < 0.6, `${gap / FALL_SPEED}`);
+    assert.equal(numberAt(ENTRY.y), '');
     assert.equal(numberAt(FLOOR_Y), 29);
     assert.equal(numberAt(FALL.t), '');
-    // The video passes 829 at t133.8 and 29 at t157.6: ~282 px/s.
-    const d = marks.at(-1).y - marks[3].y;
-    assert.ok(Math.abs(d / (157.6 - 133.8) - FALL_SPEED) < 15);
-    assert.ok(COLUMNS.every((c) => FALLING_ROOM_FILES[c.name]));
-    assert.equal(COLUMNS[1].top, COLUMNS[0].top + FALLING_ROOM_FILES[COLUMNS[0].name][2]);
-    assert.ok(NUMBERS.every(([name, list]) => list.length === 9 && FALLING_ROOM_FILES[name]));
+    assert.ok(NUMBERS.every(([name, list]) => list.length === 9 && pieceBox(name)));
+    // One column over the other, as the picture has them.
+    assert.ok(pieceBox('numberjumble').t > pieceBox('numberjumble2').t + pieceBox('numberjumble2').h);
   });
 
   it('caps the fall speed at the video speed (vy_max multiplier)', () => {
-    assert.equal(VY_MAX, 0.42);
+    assert.equal(VY_MAX, 0.39);
     assert.deepEqual(PHYSICS, { vyMax: VY_MAX });
     assert.deepEqual(falling.physics(), { vyMax: VY_MAX });
   });
@@ -119,26 +116,19 @@ describe('falling room layout', () => {
     assert.ok(!onTeleporter({ x: sx(ENTRY.x), y: sy(ENTRY.y) }));
   });
 
-  it('dresses the fall only with the falling_room CC0 set', () => {
-    for (const d of [...DRESSING, ...BURSTS]) assert.ok(FALLING_ROOM_FILES[d.name], d.name);
-    for (const d of DRESSING) assert.ok(d.x > FALL.l && d.x < FALL.r && d.y > FALL.t && d.y < FALL.b, `${d.name} ${d.x},${d.y}`);
-    const names = new Set(DRESSING.map((d) => d.name));
-    for (const n of ['arbito_tree_2', 'arbito_flower_2', 'arbito_flower_4', 'flower_6', 'flower_8', 'eye_1', 'headroom_optic_eye']) assert.ok(names.has(n), n);
-  });
-});
-
-describe('falling room art', () => {
-  it('matches its room-art plan (tools/room-art/build.py falling_room)', () => {
-    assert.match(plan.source, /glitch-locations arbito1\.swf \(CC0\)/);
-    assert.deepEqual(Object.keys(plan.pieces).sort(), Object.keys(FALLING_ROOM_FILES).sort());
-    for (const [name, row] of Object.entries(plan.pieces)) {
-      const [file, w, h] = FALLING_ROOM_FILES[name];
-      assert.equal(file, row.file);
-      assert.deepEqual([w, h], row.world);
-      assert.equal(row.swf, `bundle:arbito1.swf#${name}`);
-      const bytes = readFileSync(join(publicDir, 'assets/sprites/quest-rooms/falling_room', file));
-      assert.equal(createHash('sha256').update(bytes).digest('hex').slice(0, 16), row.sha, `${file} changed since the build`);
+  it('stands every piece the picture shows where it has it', () => {
+    const at = (name) => LAYOUT.layers.flatMap((l) => l.decos).filter(([n]) => n === name);
+    // The seven the old room lacked: the straw bundle, the cat, the pink dome, the domino, the cactus, the sun behind
+    // its raincloud, the arrows and stars.
+    for (const [n, y] of [['step1_two', 406], ['symbol3', 3355], ['object_3b', 2566], ['symbol6', 5962], ['arbito_flower_9', 6425], ['symbol1', 7211]]) {
+      const [d] = at(n);
+      assert.ok(d && Math.abs(d[2] - y) < 12, `${n} ${d?.[2]}`);
     }
+    assert.ok(at('symbol7').length >= 4 && at('symbol8').length >= 2);
+    assert.equal(at('headroom_optic_1').length, 7);
+    assert.equal(at('headroom_optic2').length, 6);
+    assert.ok(at('headroom_optic_eye').length >= 15);
+    for (const n of ['arbito_tree_2', 'arbito_flower_2', 'arbito_flower_4', 'flower_6', 'flower_8', 'statue_handpeace']) assert.ok(at(n).length, n);
   });
 });
 
@@ -201,18 +191,12 @@ describe('falling room stage', () => {
   });
 
   it('builds the fall scene with the instance label at the arrival point', () => {
-    // Just enough PIXI and DOM for textures.js (restored after).
-    const saved = { PIXI: globalThis.PIXI, Image: globalThis.Image, document: globalThis.document };
-    globalThis.PIXI = { Texture: class { constructor(o) { Object.assign(this, o); } }, ImageSource: class { constructor(o) { Object.assign(this, o); } on() {} once() {} } };
-    globalThis.Image = class { set src(_u) {} decode() { return new Promise(() => {}); } };
-    globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-    class Graphics { rect() { return this; } fill() { return this; } }
-    class Sprite { constructor() { this.anchor = { set() {} }; this.scale = { set() {} }; } }
-    const layer = { kids: [], addChild(c) { this.kids.push(c); } };
-    const scene = falling.build({ PIXI: { Graphics, Sprite }, kit: { ...kit, sceneRoot: () => ({ layer: () => layer }) }, param: () => null });
-    // Bands, bursts, two number columns, the dressing and the tongue.
-    assert.equal(layer.kids.length, 1 + BURSTS.length + COLUMNS.length + DRESSING.length + 1);
-    for (const [k, v] of Object.entries(saved)) globalThis[k] = v;
+    const built = [];
+    const view = { addChild() {} };
+    const scene = falling.build({ engine: { buildStreetScene: (street) => { built.push(street); return view; } }, kit, param: () => null });
+    assert.equal(scene.background, view);
+    assert.equal(built[0].layers[0].decos.length, LAYOUT.layers[0].decos.length);
+    assert.deepEqual([built[0].bounds.r, built[0].bounds.b], [W, H]);
     assert.equal(scene.label, INSTANCE_LABEL);
     assert.equal(scene.hubName, FALL_HUB);
     assert.deepEqual(scene.spawn, { x: sx(ENTRY.x), y: sy(ENTRY.y) });
