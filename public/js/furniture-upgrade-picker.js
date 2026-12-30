@@ -205,7 +205,7 @@ export function closeUpgradePicker(cancel = false) {
   const was = current;
   current = null;
   if (root) root.hidden = true;
-  if (cancel) was.onPreview?.(null);
+  if (cancel) was.onPreview?.(null, false);
   was.onClose?.();
 }
 
@@ -249,7 +249,7 @@ function purse() {
 /** The save button (tryToSave). */
 export function saveUpgrade() {
   if (!current) return false;
-  const button = saveButtonText(current.piece, current.chosen, { currants: purse() });
+  const button = buttonNow();
   if (button.disabled) return false;
   const { chosen, onSave } = current;
   // What the button said: the pieces and the price it was pressed for.

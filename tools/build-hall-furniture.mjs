@@ -51,17 +51,20 @@ export async function hallFurniture() {
   const all = new Set([...lists.flatMap((l) => Object.keys(l)), ...singles]);
   const kinds = [...all].filter((c) => isFurniture(c)).sort();
   const styles = {};
+  const prices = {};
   for (const cls of kinds) {
-    const ids = listUpgrades({ classTsid: cls }).map((r) => r.id).filter((id) => id !== '0').sort((a, b) => Number(a) - Number(b));
-    if (ids.length) styles[cls] = ids;
+    const rows = listUpgrades({ classTsid: cls }).filter((r) => r.id !== '0').sort((a, b) => Number(a.id) - Number(b.id));
+    if (rows.length) styles[cls] = rows.map((r) => r.id);
+    const paid = rows.filter((r) => r.currants > 0);
+    if (paid.length) prices[cls] = Object.fromEntries(paid.map((r) => [r.id, r.currants]));
   }
-  return { kinds, styles };
+  return { kinds, styles, prices };
 }
 
 export async function hallFurnitureJson() {
-  const { kinds, styles } = await hallFurniture();
-  const rows = Object.entries(styles).map(([c, ids]) => `${JSON.stringify(c)}:${JSON.stringify(ids)}`);
-  return `{"_doc":${JSON.stringify(DOC)},\n"kinds":${JSON.stringify(kinds)},\n"styles":{\n${rows.join(',\n')}\n}}\n`;
+  const { kinds, styles, prices } = await hallFurniture();
+  const lines = (map) => Object.entries(map).map(([c, v]) => `${JSON.stringify(c)}:${JSON.stringify(v)}`).join(',\n');
+  return `{"_doc":${JSON.stringify(DOC)},\n"kinds":${JSON.stringify(kinds)},\n"styles":{\n${lines(styles)}\n},\n"prices":{\n${lines(prices)}\n}}\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
