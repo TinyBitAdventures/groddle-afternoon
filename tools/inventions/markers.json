@@ -4009,6 +4009,11 @@
     "remake-own: and the screens, whatever opened after it. The remake's own card (the": "ours-window-stack",
     "remake-own: copy of the bug icon is on top of them). The remake's own window: the client had no such": "ours-window-stack"
   },
+  "public/js/winter-block.js": {
+    "glitch-had-none: had: 'Ours: Glitch had no quarter on a street of snow with a subway near": "winter-block",
+    "ours: * on a winter street close to a subway\"). OURS, and for a development site only. No imports:": "winter-block",
+    "ours: be curious to develop locally, a single block of our own creation using Tiny Speck's own": "winter-block"
+  },
   "public/js/winter-icicles.js": {
     "invented: * G1203 (Austin 2026-11-23, an invention: the walk's template and its scripts are lost,": "winter-walk-icicle-chime",
     "ours: * Ours: the trigger box's size (the recording shows one": "ours-winter-icicles"
@@ -4476,6 +4481,9 @@
   },
   "tools/wall-posters/build.mjs": {
     "ours: large; the black frame, its glass and shadow are ours, after the frame of Glitch's Uralia Starry": "street-poster-frames"
+  },
+  "tools/winter-block.mjs": {
+    "glitch-had-none: source: `ours: ${label}. Glitch had no street like it. Its sky and far layers are": "winter-block"
   },
   "tools/world-art/render.py": {
     "ours: G982 (ours): the keepsake Pot's Cornucopia, Tiny Speck's": "pot-luck-cornucopia",

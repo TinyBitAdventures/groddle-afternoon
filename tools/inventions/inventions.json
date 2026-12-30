@@ -20180,6 +20180,22 @@
       "rows": []
     },
     {
+      "id": "winter-block",
+      "title": "Snowfall Quarter: a snowy street of five homes for sale beside a subway, off until it is opened",
+      "kind": "content",
+      "where": [
+        {
+          "file": "public/js/winter-block.js",
+          "symbol": "WINTER_QUARTERS"
+        }
+      ],
+      "why": "Idea I1315. Glitch sold homes in snowy Aranna, with no subway near, and none in Nottis or Drifa. Built from Winter Wingding's and Wintry Place's own art and Tiny Speck's own houses.",
+      "noCompare": "Glitch had no such street.",
+      "status": "kept",
+      "ruling": "Austin 2026-12-30: a single block to try on a development site only.",
+      "rows": []
+    },
+    {
       "id": "ours-measured-rooms",
       "title": "Quest rooms measured from players' pictures: what no picture shows",
       "kind": "placement",
