@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLACE_BANDS, bandFor, boardFromServer, reachLines } from '../public/js/feats-mp.js?v=c760b29e';
+import { PLACE_BANDS, bandFor, boardEdges, boardFromServer, reachLines } from '../public/js/feats-mp.js?v=b5806e11';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -113,5 +113,14 @@ describe('in Chrome: Show all in the Feat panel', { skip: !chromium && 'no playw
     await tab.waitForFunction(() => document.querySelectorAll('[data-world-feat-board-rows]').length === 2, null, { timeout: 5_000 });
     assert.deepEqual(errors, []);
     await ctx.close();
+  });
+});
+
+describe('#2106: a list that opens part way down shows there is more', () => {
+  it('says which edges have more past them', () => {
+    assert.equal(boardEdges({ scrollTop: 0, clientHeight: 260, scrollHeight: 260 }), '');
+    assert.equal(boardEdges({ scrollTop: 0, clientHeight: 260, scrollHeight: 700 }), 'down');
+    assert.equal(boardEdges({ scrollTop: 120, clientHeight: 260, scrollHeight: 700 }), 'up down');
+    assert.equal(boardEdges({ scrollTop: 440, clientHeight: 260, scrollHeight: 700 }), 'up');
   });
 });

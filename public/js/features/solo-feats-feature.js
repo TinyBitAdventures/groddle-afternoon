@@ -131,7 +131,7 @@ import {
   streakCheck,
   takeHeldNotices,
   takePending,
-} from '../solo-feats.js?v=b02dc62f';
+} from '../solo-feats.js?v=1c57d8b9';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   capHeld,
@@ -147,12 +147,13 @@ import {
   owedSent,
   placeOwed,
   runKey,
-} from '../feat-owed.js?v=4f2f10c4';
+} from '../feat-owed.js?v=e5eb1217';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { FIREFLY_WHISTLE_ACHIEVEMENT } from '../resource-nodes.js?v=0d063b7d';
-import { GIANTS } from '../shrines.js?v=e6c0e795';
+import { FIREFLY_WHISTLE_ACHIEVEMENT } from '../resource-nodes.js?v=e1cfb341';
+import { GIANTS } from '../shrines.js?v=10cb190e';
 import {
+  boardEdges,
   MP_DONATIONS,
   MP_TEXT,
   NIGHT_WHISTLE_NOTE,
@@ -183,7 +184,7 @@ import {
   reachLines,
   ordinal,
   showAllLine,
-} from '../feats-mp.js?v=c760b29e';
+} from '../feats-mp.js?v=b5806e11';
 
 const POLL_MS = 500;
 /** How often an open panel redraws its "Opens again in" lines. */
@@ -508,6 +509,9 @@ const STYLE = `
 .world-feat .feat-board-scroll { position: relative; max-height: 260px; overflow-y: auto; margin: var(--sp-2) 0 0; border-top: 1px solid color-mix(in srgb, var(--c-umber-37) 18%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--c-umber-37) 18%, transparent); }
 /* #1647: the rank is drawn inside the row, not as an outside marker: Safari draws markers wider, and the scroll
    box (overflow) clipped the first digit of 2 and 3 digit ranks. */
+.world-feat .feat-board-scroll[data-more~="up"] { --fade-up: 26px; }
+.world-feat .feat-board-scroll[data-more~="down"] { --fade-down: 26px; }
+.world-feat .feat-board-scroll[data-more] { mask-image: linear-gradient(to bottom, transparent 0, black var(--fade-up, 0px), black calc(100% - var(--fade-down, 0px)), transparent 100%); }
 .world-feat .feat-board-scroll ol { margin: 0; padding-left: 0; list-style: none; }
 .world-feat .feat-board-scroll li:not(.band)::before { content: attr(value) "."; display: inline-block; min-width: 2.6em; margin-right: var(--sp-2); text-align: right; }
 .world-feat .feat-board-scroll li.band { list-style: none; margin: var(--sp-2) 0 0; font-size: var(--fs-2xs); color: var(--c-umber-51); font-weight: 700; }
@@ -1285,13 +1289,16 @@ function boardFold(which, count, run) {
   box.appendChild(ol);
   fold.appendChild(box);
   // Keep the reader's place through redraws; the first time it opens, show your own row.
-  box.addEventListener?.('scroll', () => { boardScroll[which] = box.scrollTop; });
+  // #2106: it opens at your own row, so the places above looked missing: an edge with more past it fades.
+  const edges = () => { box.dataset.more = boardEdges(box); };
+  box.addEventListener?.('scroll', () => { boardScroll[which] = box.scrollTop; edges(); });
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => {
     if (boardScroll[which] != null) box.scrollTop = boardScroll[which];
     else if (mine) {
       box.scrollTop = Math.max(0, mine.offsetTop - box.clientHeight / 2);
       boardScroll[which] = box.scrollTop;
     }
+    edges();
   });
   return fold;
 }

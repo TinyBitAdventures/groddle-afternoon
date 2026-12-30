@@ -78,7 +78,7 @@
  * street per Feat (MP_ACTS).
  */
 
-import { FEAT_BY_ID, NIGHT_LIGHTS, QUICK_MS, REWARD_ITEM, SOLO_FEATS, WIRED_FEATS, vogTextFor } from './solo-feats.js?v=b02dc62f';
+import { FEAT_BY_ID, NIGHT_LIGHTS, QUICK_MS, REWARD_ITEM, SOLO_FEATS, WIRED_FEATS, vogTextFor } from './solo-feats.js?v=1c57d8b9';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=fbd5cf0d';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
@@ -326,6 +326,11 @@ export const PLACE_BANDS = Object.freeze([
 export function showAllLine(n, which = 'run') {
   const c = whole(n).toLocaleString();
   return which === 'last' ? `Show all ${c} who contributed` : `Show all ${c} contributors`;
+}
+
+/** PURE: which edges of a scrolling box have more past them: 'up', 'down', 'up down' or ''. */
+export function boardEdges({ scrollTop = 0, clientHeight = 0, scrollHeight = 0 } = {}) {
+  return [scrollTop > 2 ? 'up' : '', scrollTop + clientHeight < scrollHeight - 2 ? 'down' : ''].filter(Boolean).join(' ');
 }
 
 /** The band a place falls in, or null (every other contributor: the Small rock only). */
