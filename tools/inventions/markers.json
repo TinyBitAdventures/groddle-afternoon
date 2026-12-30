@@ -2167,6 +2167,9 @@
   "public/js/home-piece-floor.js": {
     "ours: All ours: the original had no such button, only the drag.": "home-piece-floor"
   },
+  "public/js/home-rock-moods.js": {
+    "ours: readTalk over the open book (387-406, 992-1001). Ours, since the source's rock sat up from its book": "home-rock-moods"
+  },
   "public/js/home-sale.js": {
     "ours: * #1123 (ours): selling a home asks first, and says what goes": "home-sale-confirm"
   },

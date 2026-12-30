@@ -452,6 +452,8 @@ import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_TEXT, canWire, flip
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
 import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardPlaceText, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=a66888d7';
 import { attachFireplaceFire } from '../fireplace-view.js?v=dbd30ce0';
+import { reducedMotion as rockHeldStill } from '../furniture-anim-core.js?v=940ad4a7';
+import { HOME_ROCK_SHEETS, createRockMoods } from '../home-rock-moods.js?v=00000000';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=d83a1eac';
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=e2b6d42f';
 import { dressHouse, dressRoofTop, homeFrontsState, setHomeStreetOwner, setOwnLamps, tickHomeFronts } from '../home-front.js?v=0e23c77c';
@@ -1420,6 +1422,11 @@ let rockImgDay = null;
 let rockBubbled = false; // the "I have some iMG for you" bubble, once a visit
 let rockBubble = null; // its handle, faded out when the iMG is handed over
 let rockSubtitleAt = 0;
+// I1125: whether the rock talks: until this time (a bubble), or while its card is open; and a react asked for.
+let rockTalkUntil = 0;
+let rockCardTalk = false;
+let rockReact = false;
+let rockSheets = null;
 // G226: the home street's house x the street's stacks and piles were saved against.
 let savedStreetHouseX = null;
 
@@ -3024,6 +3031,7 @@ function spawnRock(engine, x, groundY, room) {
   anim.anchor.set(ROCK_SHEET.footX / ROCK_SHEET.cellW, (ROCK_SHEET.footY - ROCK_SHEET.cropY) / ROCK_SHEET.cropH);
   anim.animationSpeed = 0.18;
   const base = sourceFromUrl(ROCK_SHEET.file);
+  const view = { anim, moods: createRockMoods(Date.now()), shown: 'read', read: [] };
   const apply = () => {
     if (anim.destroyed) return;
     const fw = base.width / ROCK_SHEET.cols;
@@ -3033,6 +3041,8 @@ function spawnRock(engine, x, groundY, room) {
       const k = fw / ROCK_SHEET.cellW;
       frames.push(frameTexture(base, new PIXI.Rectangle((i % ROCK_SHEET.cols) * fw, Math.floor(i / ROCK_SHEET.cols) * fh + ROCK_SHEET.cropY * k, fw, ROCK_SHEET.cropH * k)));
     }
+    view.read = frames;
+    if (view.shown !== 'read') return;
     anim.textures = frames;
     anim.play();
   };
@@ -3050,8 +3060,41 @@ function spawnRock(engine, x, groundY, room) {
     label: 'Magic Rock',
     subtitle: rockSubtitle(engine, room),
     sprite: box,
-    state: { room },
+    state: { room, view },
   });
+}
+
+/** I1125: each tick, the rock's own sheet for what it is doing (js/home-rock-moods.js); a sheet not here yet leaves the last one up. */
+function tickRockMood(engine, now = Date.now()) {
+  const view = liveRock()?.state?.view;
+  if (!view || view.anim.destroyed) return;
+  if (rockCardTalk && now > rockTalkUntil && !engine.questDialogueOpen?.()) rockCardTalk = false;
+  const still = rockHeldStill();
+  const state = view.moods.step(now, { talking: rockCardTalk || now < rockTalkUntil, react: rockReact, still });
+  rockReact = false;
+  if (state === view.shown) return;
+  const { anim } = view;
+  const def = HOME_ROCK_SHEETS[state];
+  let frames = view.read;
+  if (def) {
+    rockSheets ||= createSheetLoader(engine.PIXI);
+    frames = rockSheets.clip(def);
+  }
+  if (!frames.length) return;
+  view.shown = state;
+  anim.anchor.y = def ? def.foot / def.fh : (ROCK_SHEET.footY - ROCK_SHEET.cropY) / ROCK_SHEET.cropH;
+  anim.textures = frames;
+  anim.animationSpeed = def?.speed || 0.18;
+  anim.loop = def ? def.loop === true : true;
+  if (still && def) anim.gotoAndStop(0);
+  else anim.gotoAndPlay(0);
+  engine.setData?.('homeRockMood', state);
+}
+
+/** The rock talks: a bubble for `ms`, or (0) its card until it closes. */
+function rockTalks(ms = 0) {
+  if (!ms) rockCardTalk = true;
+  rockTalkUntil = Date.now() + (ms || 400); // a card is up within a moment
 }
 
 /** The live rock target of the room being shown (yard or street), or null. */
@@ -3104,6 +3147,7 @@ function rockImgBubble(engine) {
   rockBubbled = true;
   if (!rockImgToCollect(engine)) return;
   rockBubble = engine.say?.(rock, imgBubbleText(pcLabel(engine)), IMG_BUBBLE_MS) || null;
+  if (rockBubble) rockTalks(IMG_BUBBLE_MS);
 }
 
 /**
@@ -3114,6 +3158,7 @@ function rockImgBubble(engine) {
 function fadeRockBubble(engine) {
   if (rockBubble && !rockBubble.destroyed) engine.closeSay?.(rockBubble);
   rockBubble = null;
+  rockTalkUntil = 0;
 }
 
 /**
@@ -3205,6 +3250,8 @@ function talkToRock(target, engine) {
   }
   if (room === 'street' && towerApi.rockTalk?.(engine)) {
     engine.setData?.('homeRockLast', 'talk_tower');
+    rockTalks(4200); // its bubble's time (home-tower-feature.js)
+    rockCardTalk = true; // or its offer's card
     return towerApi.talkToRock(engine) || true;
   }
   engine.setData?.('homeRockLast', 'house_sign');
@@ -3231,6 +3278,7 @@ function handOverImg(engine, img) {
   engine.updateHud?.();
   engine.save?.();
   engine.setData?.('homeRockLast', `img:${img}`);
+  rockReact = true;
   rockSays(engine, [{ text: imgRewardLine(img), response: 'OK' }]);
   publish(engine);
   return true;
@@ -3340,9 +3388,11 @@ function openHouseSign(engine) {
 
 /** conversation_start: the rock's pages on the familiar card. */
 function rockSays(engine, lines, onComplete) {
+  rockTalks();
   engine.scriptedDialogue?.({
     title: 'Magic Rock',
     kicker: 'Magic Rock',
+    speaker: liveRock(),
     beats: lines.map((row) => ({ ...row })),
     onComplete,
   });
@@ -9277,6 +9327,7 @@ function endCultivationMode(engine) {
   engine.save?.();
   engine.setData('homeRockLast', 'good_work');
   publish(engine);
+  rockReact = true;
   rockSays(engine, lines);
 }
 
@@ -21933,6 +21984,7 @@ export const homesFeature = {
     if (!scene) return;
     syncModesAir(engine, now);
     rockImgBubble(engine);
+    tickRockMood(engine);
     if (scene.room === 'street') {
       syncStreetRock(engine);
       wearFromNodes(engine, now);

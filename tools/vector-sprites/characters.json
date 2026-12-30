@@ -442,6 +442,15 @@
    {"path": "assets/sprites/newxp/rock_talk.webp", "label": "talk", "fw": 75, "fh": 348, "cols": 13, "frames": 91},
    {"path": "assets/sprites/newxp/rock_appear.webp", "label": "appear1", "frameList": [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,1], "fw": 75, "fh": 348, "cols": 10, "frames": 20}
   ] },
+  {"name": "magic-rock-home", "swf": "inhabitants/magic_rock/magic_rock.swf", "sprite": 52, "sheets": [
+   {"path": "assets/sprites/newxp/rock_home_break.webp", "label": "readBreak", "fw": 75, "fh": 86, "cols": 8, "frames": 15},
+   {"path": "assets/sprites/newxp/rock_home_booktalk.webp", "label": "readTalk", "fw": 75, "fh": 86, "cols": 13, "frames": 89},
+   {"path": "assets/sprites/newxp/rock_home_resume.webp", "label": "readResume", "fw": 75, "fh": 86, "cols": 9, "frames": 18},
+   {"path": "assets/sprites/newxp/rock_home_end.webp", "label": "readEnd", "fw": 75, "fh": 86, "cols": 13, "frames": 13},
+   {"path": "assets/sprites/newxp/rock_home_react.webp", "label": "react", "fw": 75, "fh": 86, "cols": 9, "frames": 27},
+   {"path": "assets/sprites/newxp/rock_home_talk.webp", "label": "talk", "fw": 75, "fh": 86, "cols": 13, "frames": 90},
+   {"path": "assets/sprites/newxp/rock_home_start.webp", "label": "readStart", "fw": 75, "fh": 86, "cols": 8, "frames": 16}
+  ] },
   {"name": "hell-bartender", "swf": "inhabitants/hell_bartender/hell_bartender.swf", "sprite": 34, "sheets": [
    {"path": "assets/sprites/hell/hell_bartender-idle1.webp", "label": "idle1", "fw": 244, "fh": 197, "cols": 14, "frames": 81},
    {"path": "assets/sprites/hell/hell_bartender-idle2.webp", "label": "idle2", "fw": 244, "fh": 197, "cols": 15, "frames": 87},

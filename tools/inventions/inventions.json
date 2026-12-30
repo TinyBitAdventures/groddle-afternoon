@@ -18016,6 +18016,26 @@
       "rows": []
     },
     {
+      "id": "home-rock-moods",
+      "title": "The home Magic Rock reacts to the day's iMG and to cultivated land",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/home-rock-moods.js",
+          "symbol": "createRockMoods"
+        },
+        {
+          "file": "public/js/features/homes-feature.js",
+          "symbol": "tickRockMood, rockReact"
+        }
+      ],
+      "why": "Glitch's rock read 10 seconds, put its book down for 5 and read on, and talked over the open book (items/magic_rock.js onIdle 785-811, 387-406). That is restored with its own sheets. Ours: it puts the book away and reacts when it hands over the day's iMG and when cultivating ends, where Glitch's rock kept talking over the book.",
+      "ruling": "Austin 2026-12-30 (idea I1125): build it, with a before and after.",
+      "noCompare": "Tiny Speck's own frames; the before and after are in research/ideas/build-2026-12-30/shots.",
+      "rows": []
+    },
+    {
       "id": "big-toolbox",
       "title": "The Big Toolbox: 32 slots for tools, and Every Tool in the Box, the Magic Rock's quest that earns it",
       "kind": "content",
