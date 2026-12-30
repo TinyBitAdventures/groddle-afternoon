@@ -38,7 +38,8 @@
  * block_red washed crimson), the buttons (the recovered wall_button lockOut / lockIn), the words, the
  * queue in the Limit box and the teleporter's beam (the recovered Teleporter_Beam).
  *
- * Ours: the tube's stops under the Limit count (#1577), the landing ring on the top block (#1598), a
+ * Ours: the tube's stops under the Limit count (#1577), the light falling from the tube to where the next
+ * block lands (#2159, in place of #1598's amber ring on the top block), a
  * dropped block answers "Reset" so a player boxed into a pit by their own columns is never stuck, and
  * "Climb out" (#1100) when the pit is one the blocks leave in a solution, which keeps them. The move
  * control is a red lever in the pictures; with no lever piece recovered it is a wall_button here.
@@ -51,9 +52,9 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=5baef8c4';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=1fe846e5';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { deco } from './kit.js?v=9d2097e4';
+import { deco } from './kit.js?v=59979f91';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
 import { measuredView } from '../measured-room.js?v=a07d7042';
 import { LAYOUT as MB1_LAYOUT } from './mental-block-art.js?v=fe54a92d';
@@ -314,6 +315,14 @@ export function columnTop(sec, p, stack) {
 /** Does a stack (after a drop) fit under the tube? Not past MAX_STACK, and never up into the tube's mouth. */
 export function stackFits(sec, p, stack) {
   return stack.length <= MAX_STACK && columnTop(sec, p, stack) > sec.mouthY;
+}
+
+/** #2159: where the tube's next block would land, a red one through the blues it crushes; null with none left. */
+export function landingY(sec, st) {
+  const color = sec.queue[st.next];
+  if (color == null) return null;
+  const { stack } = dropOnto(st.cols[st.tube], color);
+  return columnTop(sec, st.tube, stack) + STEP;
 }
 
 /** Static walk lines of a level: [{ id, x1, y1, x2, y2 }], one per segment of every measured line. */
@@ -614,6 +623,56 @@ function arrowArt(PIXI, x, y, h) {
   return deco(PIXI, 'groddle_arrow_2', x, y, { scale: h / 262, ax: 0.5, ay: 0.5, rotation: Math.PI / 2 });
 }
 
+/**
+ * #2159: the light under the tube, the only mark Glitch had for where a block lands, seen from the buttons below. Its
+ * pool on the floor reads 102 of 255 at its middle in cleops' picture (Mental Block, 802, 406); the bare piece draws 67,
+ * so where the next block lands (landingY: the floor, or a stack's top) it is drawn over itself. From the tube's mouth
+ * down to there, ours: a cone of the same light, so the place shows from the buttons, blocks there or none.
+ */
+export const LAND = Object.freeze({ tint: 0xdcefec, pools: 3, topW: 70, footW: 104, beam: 0.55 });
+
+/** The light where the next block lands: Glitch's pool, as bright as its pictures have it. Its middle is at 0, 0. */
+function landingPool(PIXI, w = POOL_W) {
+  const c = new PIXI.Container();
+  for (let i = 0; i < LAND.pools; i++) {
+    const p = poolArt(PIXI, 0, 0, w);
+    p.tint = LAND.tint;
+    c.addChild(p);
+  }
+  return c;
+}
+
+let beamTex = null;
+/** The falling light, baked once: LAND.topW wide at the tube's mouth, LAND.footW at its foot, soft at its sides. */
+function beamTexture(PIXI) {
+  if (beamTex && !beamTex.destroyed) return beamTex;
+  const [w, h] = [128, 256];
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const g = canvas.getContext?.('2d');
+  if (g?.createImageData) {
+    const img = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) {
+      const t = (y + 0.5) / h;
+      const half = (w / 2) * (LAND.topW + (LAND.footW - LAND.topW) * t) / LAND.footW;
+      const down = LAND.beam * (0.12 + 0.88 * t * t);
+      for (let x = 0; x < w; x++) {
+        const edge = 1 - Math.abs(x + 0.5 - w / 2) / half; // 1 in the middle, 0 at the side
+        const side = Math.min(1, Math.max(0, edge) / 0.45);
+        const k = (y * w + x) * 4;
+        img.data[k] = LAND.tint >> 16;
+        img.data[k + 1] = (LAND.tint >> 8) & 255;
+        img.data[k + 2] = LAND.tint & 255;
+        img.data[k + 3] = Math.round(255 * down * side * side * (3 - 2 * side));
+      }
+    }
+    g.putImageData(img, 0, 0);
+  }
+  beamTex = PIXI.Texture.from(canvas);
+  return beamTex;
+}
+
 /** The floor light under a tube or a board's block, `w` px wide, centred on (x, y). */
 function poolArt(PIXI, x, y, w = POOL_W) {
   return deco(PIXI, 'groddle_light_pool', x, y, { scale: w / 638, ax: 0.5, ay: 0.5 });
@@ -686,7 +745,7 @@ export const room = {
       background: view,
       platforms: staticPlatforms(geo),
       walls: levelLadders(geo).map((l) => kit.ladder(l.x, l.yTop, l.yBot)),
-      spawn: q >= 0 ? stationStart(geo, geo.sections[q]) : geo.spawn,
+      spawn: q >= 0 ? stationStart(geo.sections[q]) : geo.spawn,
     };
   },
 
@@ -1022,18 +1081,17 @@ function makeStationView(ctx, s) {
   v.layer = ctx.add(new PIXI.Container(), 12);
   v.blockLayer = new PIXI.Container();
   v.layer.addChild(v.blockLayer);
-  // #1598: the tube's target is drawn over the blocks, so a stack never hides it. The floor light under the tube is
-  // Glitch's (groddle_light_pool, pool{i} in the layout, which follows the tube here); the ring on the top block
-  // (where the next block lands) is ours, so the target reads on a light-blue block too.
+  // #1598: the tube's light is drawn over the blocks, so a stack never hides it. The floor light under the tube is
+  // Glitch's (groddle_light_pool, pool{i} in the layout, which follows the tube here). #2159: the light falls from
+  // the tube's mouth to where the next block lands, a stack's top or the floor.
   piece(`pool${s.i}`).visible = false;
   v.glow = poolArt(PIXI, 0, 0);
   v.layer.addChild(v.glow);
-  v.landing = new PIXI.Graphics();
-  // No fill: a white wash read 1.2:1 on a light-blue block. A near-black edge under the Limit panel's
-  // amber (the current stop's colour) reads on red, blue and the grey floor alike.
-  v.landing.ellipse(0, 0, 32, 8).stroke({ width: 8, color: 0x0d0f11, alpha: 0.9 });
-  v.landing.ellipse(0, 0, 32, 8).stroke({ width: 3.5, color: MAP_STOP_LIT, alpha: 1 });
-  v.layer.addChild(v.landing);
+  v.beam = new PIXI.Sprite(beamTexture(PIXI));
+  v.beam.anchor.set(0.5, 1);
+  v.beam.width = LAND.footW;
+  v.landing = landingPool(PIXI);
+  v.layer.addChild(v.beam, v.landing);
   // The Limit panel (the pictures' words and count over the queue box, box{i}): the blocks left, in order.
   v.board = ctx.add(new PIXI.Container(), 11);
   const [wordSize, countSize] = s.limit.size;
@@ -1276,10 +1334,15 @@ function redrawStation(ctx, i) {
   });
   v.glow.x = s.positions[st.tube];
   v.glow.y = s.bases[st.tube] + 1;
-  const height = st.cols[st.tube].length;
-  v.landing.visible = height > 0;
-  v.landing.x = v.glow.x;
-  v.landing.y = s.bases[st.tube] - height * STEP - 2;
+  // Nothing left to drop: no light falls, and only Glitch's pool on the floor stays.
+  const land = landingY(s, st);
+  v.landing.visible = land != null;
+  v.beam.visible = land != null;
+  if (land != null) {
+    v.beam.x = v.landing.x = v.glow.x;
+    v.beam.y = v.landing.y = land;
+    v.beam.height = Math.max(1, land - s.mouthY);
+  }
   // The Limit panel: the count, and the blocks left in the queue box, in rows.
   v.count.text = String(s.queue.length - st.next);
   for (const c of v.strip.removeChildren()) c.destroy?.();
@@ -1317,7 +1380,7 @@ function animateViews(ctx, now) {
     v.tubeShown += (v.tubeX - v.tubeShown) * 0.15;
     for (const t of v.tubePieces) t.d.x = t.x + v.tubeShown - v.tubeHome;
     v.glow.alpha = 0.75 + Math.sin(t * 3) * 0.2;
-    v.landing.alpha = 0.92 + Math.sin(t * 3) * 0.08;
+    v.landing.alpha = v.beam.alpha = 0.85 + Math.sin(t * 3) * 0.15;
     v.shards = v.shards.filter((b) => {
       if (!b || b.destroyed) return false;
       const age = (now - b.shatterAt) / 320;

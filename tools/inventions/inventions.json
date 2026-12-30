@@ -16997,17 +16997,17 @@
     },
     {
       "id": "mental-block-landing-ring",
-      "title": "Mental Block shows a ring on the top block where the next block lands",
+      "title": "Mental Block's tube casts a cone of light to where the next block lands",
       "kind": "visual",
       "status": "kept",
       "where": [
         {
           "file": "public/js/quest-rooms/mental-block.js",
-          "symbol": "landing ring"
+          "symbol": "landingY"
         }
       ],
-      "why": "Glitch's only cue was a pale floor light at the column's base, and its camera kept the tube in view. Ours frames the room lower and the light vanished under light-blue blocks (#1598). A white ring with a dark outline on the landing block reads on any colour.",
-      "noCompare": "A drawn ring in the quest room, not a Tiny Speck asset.",
+      "why": "Glitch's only cue was a pale floor light at the column's base, and its camera kept the tube in view. Ours frames the room lower and the light vanished under light-blue blocks (#1598). An amber ring on the top block answered that until #2159: it was louder than the mark on an empty stop. Now a soft cone falls from the tube's mouth to Glitch's own pool of light, on the floor or on the top block, before anything is dropped.",
+      "noCompare": "Light drawn in the quest room, not a Tiny Speck asset.",
       "ruling": "Austin 2026-12-19: 'start with the fixes' (check of 12-19, #1577, #1598); the camera stays a call in Explainer dec-19-evening-check."
     },
     {

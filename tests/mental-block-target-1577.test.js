@@ -6,7 +6,8 @@
  * under the count and over the queue box, and the old map of the station is gone (the view holds the
  * whole level, so the shelf shows from the corridor).
  * #1598: the tube's target glow was added before the block layer, so the top block hid it. The floor
- * light (Glitch's, at the column's foot) and our landing ring on the top block are drawn over the blocks.
+ * light is Glitch's, at the column's foot. #2159: where the next block lands the same light is brighter, under a cone
+ * from the tube's mouth, before anything is dropped too (it took the place of an amber ring on the top block).
  * Runs the room's real build/enter/redraw on a fake Pixi whose Graphics records its shapes and fills.
  * Run: node --test tests/mental-block-target-1577.test.js
  */
@@ -14,7 +15,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fakeRoomCtx, testPixi } from './room-autoplay-harness.js';
 import { Display } from './fake-scene.js';
-import { MAP_STOP_DIM, MAP_STOP_LIT, STEP, room } from '../public/js/quest-rooms/mental-block.js?v=a9a53c29';
+import { MAP_STOP_DIM, MAP_STOP_LIT, STEP, columnTop, dropOnto, landingY, levelGeometry, room } from '../public/js/quest-rooms/mental-block.js?v=cf73effd';
 
 class RecGraphics extends Display {
   constructor() { super(); this.ops = []; this.pending = []; }
@@ -104,8 +105,20 @@ describe('#1577 Limit panel: the tube stop markers', () => {
   });
 });
 
+it('?mbstation= starts the avatar at that station (it had no place at all, so nobody was drawn)', () => {
+  for (const stage of ['mb1', 'mb2']) {
+    for (const n of [1, 2, 3]) {
+      const ctx = fakeRoomCtx(room, { stage, params: { mbstation: String(n) } });
+      ctx.engine.buildStreetScene = () => new PIXI.Container();
+      const { spawn } = room.build(ctx, stage);
+      assert.deepEqual(spawn, levelGeometry(stage).sections[n - 1].start);
+      assert.ok(Number.isFinite(spawn.x) && Number.isFinite(spawn.y));
+    }
+  }
+});
+
 describe('#1598 the tube target over the blocks', () => {
-  it('the floor light and the landing ring are drawn above the block layer', () => {
+  it('the floor light and the light where the next block lands are drawn above the block layer', () => {
     const ctx = enterRoom('mb2');
     const v = ctx.data.view[0];
     const kids = v.layer.children;
@@ -126,22 +139,62 @@ describe('#1598 the tube target over the blocks', () => {
     assert.ok(v.glow.alpha >= 0.5, `alpha ${v.glow.alpha}`);
   });
 
-  it('on a solved station the ring sits on the top block of the tube column, and hides over an empty column', () => {
-    // Mental Block station 2 solved (cleops): red | (the slab, empty) | three blues; the tube at its first stop.
+  it('#2159: with the light where the next block lands, on an empty stop and on a stack alike, and no ring', () => {
+    for (const stage of ['mb1', 'mb2']) {
+      const ctx = enterRoom(stage);
+      ctx.data.geo.sections.forEach((s, i) => {
+        const [st, v] = [ctx.data.state[i], ctx.data.view[i]];
+        for (let pos = 0; pos < s.positions.length; pos++) {
+          moveTubeTo(ctx, i, pos);
+          const at = `${stage} station ${i + 1} stop ${pos}`;
+          assert.equal(st.cols[pos].length, 0);
+          assert.ok(v.landing.visible && v.beam.visible, `${at}: marked before anything is dropped`);
+          assert.deepEqual([v.landing.x, v.landing.y, v.beam.x, v.beam.y], [s.positions[pos], s.bases[pos], s.positions[pos], s.bases[pos]], at);
+          assert.equal(v.beam.y - v.beam.height, s.mouthY, `${at}: from the tube's mouth`);
+        }
+        assert.ok(!v.layer.children.some((c) => Array.isArray(c.ops) && c.ops.some((o) => o.shape === 'ellipse' && o.stroke != null)), 'no ring');
+      });
+    }
+  });
+
+  it('#2159: the light is where the block then comes to rest, a red one through the blues it crushes', () => {
+    const s = levelGeometry('mb1').sections[0];
+    const sec = { ...s, queue: 'bbr' };
+    const st = { next: 0, tube: 0, cols: s.positions.map(() => []) };
+    const seen = [];
+    while (landingY(sec, st) != null) {
+      const land = landingY(sec, st);
+      seen.push((s.bases[0] - land) / STEP);
+      st.cols[0] = dropOnto(st.cols[0], sec.queue[st.next]).stack;
+      st.next += 1;
+      assert.equal(columnTop(sec, 0, st.cols[0]), land - STEP, 'the block stands on the light');
+    }
+    assert.deepEqual(seen, [0, 1, 0]);
+  });
+
+  it('#2159: no light falls once the blocks are gone; Glitch\'s own stays on the floor', () => {
     const ctx = enterRoom('mb1', { mbstation: '2', mbsolved: '1' });
-    const s = ctx.data.geo.sections[1];
-    const st = ctx.data.state[1];
     const v = ctx.data.view[1];
-    assert.equal(st.tube, 0);
-    assert.equal(st.cols[0].length, 1);
-    assert.equal(v.landing.visible, true);
-    assert.equal(v.landing.x, s.positions[0]);
-    assert.equal(v.landing.y, s.bases[0] - STEP - 2);
-    const strokes = v.landing.ops.filter((o) => o.stroke != null).map((o) => o.stroke);
-    assert.ok(strokes.includes(MAP_STOP_LIT) && strokes.some((c) => contrast(c, 0x86e3f6) > 7));
-    moveTubeTo(ctx, 1, 2);
-    assert.equal(v.landing.y, s.bases[2] - 3 * STEP - 2);
-    moveTubeTo(ctx, 1, 1);
-    assert.equal(v.landing.visible, false, 'an empty stop: no ring (the floor light marks it)');
+    const left = landingY(ctx.data.geo.sections[1], ctx.data.state[1]) != null;
+    assert.equal(v.beam.visible, left);
+    assert.equal(v.landing.visible, left);
+    assert.equal(v.glow.visible, true);
+  });
+
+  it('#2159: the pulse never takes the light away', () => {
+    const ctx = enterRoom('mb2');
+    const v = ctx.data.view[0];
+    const seen = [];
+    const realNow = Date.now;
+    try {
+      for (let ms = 0; ms < 2200; ms += 50) {
+        Date.now = () => 1_700_000_000_000 + ms;
+        room.tick(ctx);
+        seen.push(v.beam.alpha, v.landing.alpha);
+      }
+    } finally {
+      Date.now = realNow;
+    }
+    assert.ok(Math.min(...seen) >= 0.7 - 1e-9 && Math.max(...seen) <= 1, `${Math.min(...seen)} to ${Math.max(...seen)}`);
   });
 });

@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { fakeRoomCtx } from './room-autoplay-harness.js';
 import { MIN_PACK_HEIGHT, reachableFloorY, stageFor } from '../public/js/location-view.js?v=026a9c4a';
 import { cameraHoldsStillY, cameraPinnedY, MIN_GROUND_CLEARANCE } from '../public/js/movement.js?v=9e4bf130';
-import { FIT_VIEW_H, levelGeometry, room } from '../public/js/quest-rooms/mental-block.js?v=a9a53c29';
+import { FIT_VIEW_H, levelGeometry, room } from '../public/js/quest-rooms/mental-block.js?v=cf73effd';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let chromium = null;
@@ -122,7 +122,8 @@ describe('#1598 in the browser: the framing as drawn', { skip: !chromium && 'no 
   async function visit(p, stage, check) {
     const s = levelGeometry(stage).sections[0];
     const F = facts(stage);
-    await p.waitForFunction(() => window.groddleQA?.cameraFrame && document.querySelector('canvas')?.dataset.cameraY, null, { timeout: 30000 });
+    // The street you come from draws first: the avatar is put down only once the room stands.
+    await p.waitForFunction(() => { const d = document.querySelector('canvas')?.dataset; return window.groddleQA?.cameraFrame && d?.cameraY && d.qiRoom === 'mental_block' && Number(d.playerY) < 900; }, null, { timeout: 30000 });
     for (const [spot, x, y] of [['shelf', s.positions[0], F.SHELF_Y], ['corridor', s.pillar[0] - 40, F.CORR_Y]]) {
       if (spot === 'corridor') { await p.evaluate(([x0, yy]) => window.groddleQA.placeAvatar(x0, yy - 4), [s.x0, y]); await p.waitForTimeout(300); }
       await p.evaluate(([xx, yy]) => window.groddleQA.placeAvatar(xx, yy - 4), [x, y]);
