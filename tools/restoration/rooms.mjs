@@ -14,9 +14,9 @@ export const ROOM_NOTES = Object.freeze({
   rainbow_run: {
     tagline: '30 coins in 30 seconds in a psychedelic night meadow.',
     about: 'The Numismatic Hustle dropped you into a private Rainbow Run: grab thirty coins before a thirty-second clock runs out.',
-    play: 'Click Ready, sit through the 3-2-1, then sprint across the meadow and hop the broken columns for coins. Up the rainbow slide, pink islands and stairs lead into a sliced planet for more. Thirty or more and the rainbow is yours; fewer and the quest fails so you can try again.',
+    play: 'Click Ready, sit through the 3-2-1, then sprint across the meadow and hop the broken columns for coins. Up the rainbow ribbons and stairs, a sliced planet at either end holds more. Thirty or more and the rainbow is yours; fewer and the quest fails so you can try again.',
     source: 'The ready screen, countdown, 30-second clock, coin counter, success and failure lines, and the FUTURE_SWING_30 cue.',
-    rebuilt: "The course's layout was never archived. Four players' Snaps show the look, so it is built from Tiny Speck's own pieces: a black starry sky over a purple band, lime hills, a giant stone head on its side and a giant foot, a peace-sign hand, slimy broken columns to stand on, pink floating islands and stairs, a rainbow slide and a sliced planet with a door. The route is fitted to the remake's jump, with 56 coins, 38 of them on the meadow.",
+    rebuilt: "The street file was never archived, but a player kept a picture of the whole place. 207 of Tiny Speck's own pieces were measured out of it and stand where they stood, both planets, the ribbons and the stairs included. 72 quoins are where Snaps and recordings show them; the 37 on the far right are ours, because no source shows any there.",
     footage: [],
   },
   top_of_tree: {
@@ -24,7 +24,7 @@ export const ROOM_NOTES = Object.freeze({
     about: "The High Jumper sent you into the Magic Rock's memory-place: a white void with one enormous tree whose branches are too far apart to jump.",
     play: 'Pick up Spinach, activate it from your pack for its jump boost, and climb the alternating branches to the top. The Rock nags if you forget the Spinach.',
     source: "The two-minute visit, the Rock's lines (\"Trial and error, baby. Just get started…\") and its 30 and 45 second nags, the free energy, and the top_of_tree flag.",
-    rebuilt: "The tree is rebuilt from the GlitchAddict recording with recovered branch and trunk decos; each gap needs the Spinach jump. A player's Snap gives the look (pure white, a flared root base) and the place's own name, The Gold Hatted, Bouncing, High Jumping Memory Place.",
+    rebuilt: "Rebuilt from a player's picture of the whole place, in 24 of Tiny Speck's own pieces: a white void, and one tree whose trunk runs off the top, with every bough and dead twig where the picture has it. The GlitchAddict recording shows the climb and its Spinach jumps.",
     footage: [{ id: 'cY1G2GIoJ94', label: 'The High Jumper (GlitchAddict)' }],
   },
   color_unblocking: {
@@ -52,11 +52,11 @@ export const ROOM_NOTES = Object.freeze({
     footage: [{ id: 'j9xJLETQzi4', label: 'Le Miserable and A Summer’s Day' }, { id: '2e2SzNogFiQ', label: 'Le Miserable (SnygystFS)' }],
   },
   kids_room: {
-    tagline: "Spell words for Mr. Block in a tiny playroom.",
-    about: "Child's Play and Word Up shrank you into Mr. Block's playroom. First you bring him something starting with his letter, then you spin letter blocks into as many words as you can.",
+    tagline: "Spell words for Mr. Block in a giant's playroom.",
+    about: "Child's Play and Word Up sent you into Mr. Block's playroom. First you bring him something starting with his letter, then you spin letter blocks into as many words as you can.",
     play: "Give Mr. Block an item whose name starts with his letter. In Word Up, spin three letter blocks for three minutes; the more of the 24 words you find, the bigger the bonus. A plush tea party carries on in the corner.",
     source: "The letter rule, the 24-word list, the reward tiers at 3, 10 and 20 words, and the tea party's exact lines.",
-    rebuilt: "The room's geometry was lost; players' Snaps show a giant child's bedroom, so it is furnished with Tiny Speck's own Kid's Room set (bed, panda, tea party, crayons, sneaker) around the recovered letter blocks and Mr. Block.",
+    rebuilt: "Rebuilt from a player's picture of the whole room, in 80 of Tiny Speck's own pieces: the bed, the tea party, the monster wallpaper, the crayons. Players' Snaps show that you are your own size in a very big room. You arrive on the stool by the door, as Glitch's quest put you; Mr. Block's own spot is ours.",
     footage: [],
   },
   rube_yard: {
@@ -72,7 +72,7 @@ export const ROOM_NOTES = Object.freeze({
     about: "Carry That Weight sent you to the Juju Bandits' hideout, where Grandma sets you hunting for her lost Ancestral Paperweight with secret clues.",
     play: "Hear Grandma's briefing, take the trowel and the first hint, then read each riddle to find the right street in Kajuu and dig there. Three clues lead to the Paperweight; bring it back to her for Part II.",
     source: "Grandma's conversations, the clue table (four hubs × five streets), the grandson's scene and its lines, the 20 archived dig spots and the rewards.",
-    rebuilt: "The hideout's geometry was lost. Four players' Snaps show it at dusk, so it is built from the camp's own decos under a mauve sky: two teepees, Grandma's tall wooden chair, stacks of paper, the campfire and a dirt mound.",
+    rebuilt: "Rebuilt from a player's picture of the whole camp, in 149 of Tiny Speck's own pieces: three teepees under a violet sky, the rocky butte on the right, both dirt mounds, the mud hollow, Grandma's tall wooden chair and the stacks of paper.",
     footage: [],
   },
   picto_pattern: {
@@ -88,7 +88,7 @@ export const ROOM_NOTES = Object.freeze({
     about: 'Radiant Glare was a vertical light puzzle: platforms only exist in light of their own colour.',
     play: 'Touch orbs to light timed lamps, mix colours on a two-bank console (yellow and blue make green), and use the "clicking on it works just as well" totem to reach the rainbow and the exit.',
     source: 'The five-minute limit, flags and rewards for both the quest and its replay.',
-    rebuilt: "Rebuilt from the level designer's run-through; the lamps' timings are measured from the video. No CC0 piece matches the players' Snaps' wall spotlights, disc platforms, stone floors or the consoles' caged bulbs and knobs, so they are reimagined: new pictures made with GPT Image 2.6 Sunburst from our drawing of their sizes, the Snaps and Tiny Speck's own art, dedicated CC0 1.0 like everything else here.",
+    rebuilt: "Rebuilt from players' pictures of the whole shaft, unlit and in six of its lights, in 252 of Tiny Speck's own pieces. The level designer's run-through gives the lamps' timings and how the buttons step through their colours. The colour of the totem's green light is ours: the video shows it too softly to measure.",
     footage: [{ id: 'ZQQydNM9THI', label: 'Radiant Glare (level designer)' }],
   },
   light_perspective: {
@@ -112,7 +112,7 @@ export const ROOM_NOTES = Object.freeze({
     about: "An Autumn Day, the sequel to A Summer's Day, was a short shared memory of the Giants: a black-on-sunset wood and a feeling to recall.",
     play: 'Follow the crow, climb the floating words, and jump into the scrambled sentence to put "Almost forgot this feeling of …" back together. The last word picks a feeling room with a hidden Qurazy quoin.',
     source: 'The four linked places, the five-minute limit, the leave flag and the hourly repeat; the original AUTUMN_DAY music.',
-    rebuilt: "Layout and puzzle rebuilt from Lily Linguistic's recording; the feeling rooms beyond Wonder are drawn from their names. Players' Snaps give the backdrop every room shares: three hazy layers of gnarled trees with red leaf puffs (Tiny Speck's own limbo trees), two bare saplings, red bushes and a heavy vignette. The park bench, the falling leaves and the girl whose hair blows in the wind are Tiny Speck's own, from the memory's art file; the Snaps seat her at the end of the Comfort bench, and where the leaves fall is ours.",
+    rebuilt: "The wood is rebuilt from a player's picture of the whole place, in 223 of Tiny Speck's own pieces, and the small room of a feeling from another, in 69. Lily Linguistic's recording gives the words and the way through, and Snaps seat the girl whose hair blows in the wind at the end of the bench. When each word comes up, and where the leaves fall, is ours.",
     footage: [{ id: 'OuO_TtcfAyI', label: 'An Autumn Day (Lily Linguistic)' }],
   },
   esquibeth: {
@@ -160,7 +160,7 @@ export const ROOM_NOTES = Object.freeze({
     about: 'Join the Club invited you to the Society of Keen-Eyed Noticers, whose treehouse door opens only for those who notice things.',
     play: 'Climb the treehouses, find the burnt sketch in each, set the clubhouse frames to match and press ENTER. Inside, jump into the Curious Painting for a bonus meadow of Qurazy quoins.',
     source: "The five-minute clock, the painting's reach, the wall buttons' reset time, the flags and rewards.",
-    rebuilt: "Layout and puzzle rebuilt from SnygystFS's recording; only one sketch was readable in it, so the decoys are new.",
+    rebuilt: "The village and the meadow inside the Curious Painting are rebuilt from players' pictures of both whole places, in 511 and 204 of Tiny Speck's own pieces: the huts and ladders, all eight sketches, the red treetops. SnygystFS's recording gives the puzzle. The red sketches after a wrong answer and the ENTER button are ours.",
     footage: [{ id: 'ScgY1IJgzAo', label: 'Join The Club (SnygystFS)' }],
   },
   tile_puzzle: {

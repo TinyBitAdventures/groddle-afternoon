@@ -20373,6 +20373,118 @@
       "why": "The original's window was 760 px wide and showed Esquibeth whole; a phone shows 408 px of the street and had none of her walk. The poses for notes 4 and 5 are the overlays' own, in the order the original's pictures give them.",
       "noCompare": "A camera move, no drawing of ours.",
       "rows": []
+    },
+    {
+      "id": "measured-autumn-day",
+      "title": "An Autumn Day: when each word comes up, the scrambled row you start with, and a thin bare tree for the great trunk's branches",
+      "kind": "behaviour",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/quest-rooms/an-autumn-day.js"
+        }
+      ],
+      "why": "The place and its words are the players' whole picture and Tiny Speck's pieces; no source shows the timing, and the branches' own piece is not in the released art.",
+      "noCompare": "Small choices inside a room measured from the players' picture.",
+      "rows": []
+    },
+    {
+      "id": "measured-back-alley",
+      "title": "The Back Alley: the bare tree by the right edge and the pieces past the right end",
+      "kind": "behaviour",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/quest-rooms/back-alley-set.js"
+        }
+      ],
+      "why": "The players' picture ends there; everything inside it is measured.",
+      "noCompare": "Small choices inside a room measured from the players' picture.",
+      "rows": []
+    },
+    {
+      "id": "measured-clubhouse",
+      "title": "The Society of Keen-Eyed Noticers and Pintura Prosa: where the quoins hang, the drifting motes, the red sketches after a wrong answer and the ENTER button",
+      "kind": "behaviour",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/quest-rooms/clubhouse.js"
+        }
+      ],
+      "why": "The whole pictures show neither quoins nor what a wrong answer looked like; the recording collects five quoins.",
+      "noCompare": "Small choices inside a room measured from the players' picture.",
+      "rows": []
+    },
+    {
+      "id": "measured-juju-hideout",
+      "title": "Juju Hideout: who offers the way in, and the words around it",
+      "kind": "behaviour",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/quest-rooms/juju-camp.js"
+        }
+      ],
+      "why": "The bandit who offered the quest walked the lost streets; the camp itself is the players' whole picture.",
+      "noCompare": "Small choices inside a room measured from the players' picture.",
+      "rows": []
+    },
+    {
+      "id": "measured-kids-room",
+      "title": "The Kid's Room: Mr. Block's own spot and height, the ring stacker as the step to the bed, some walk lines and the word board on the wall",
+      "kind": "behaviour",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/quest-rooms/kids-room.js"
+        }
+      ],
+      "why": "No source gives them; the room is the players' whole picture and the blocks and players stand where letter_block_1.js and letter_block_3.js put them.",
+      "noCompare": "Small choices inside a room measured from the players' picture.",
+      "rows": []
+    },
+    {
+      "id": "measured-memory-place",
+      "title": "The Gold Hatted Memory Place: the needles and dead twigs hold nobody, the ground stack fills up again, and the view on an upright phone starts lower",
+      "kind": "behaviour",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/quest-rooms/top-of-tree.js"
+        }
+      ],
+      "why": "The picture gives the tree and its walk lines; a phone shows 400 px of it, white with nothing else in it.",
+      "noCompare": "Small choices inside a room measured from the players' picture.",
+      "rows": []
+    },
+    {
+      "id": "measured-radiant-glare",
+      "title": "Radiant Glare: the totem's green light, where the rainbow holds you up, the words that name each light, and wider places to click the buttons",
+      "kind": "behaviour",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/quest-rooms/radiant-glare.js"
+        }
+      ],
+      "why": "The pictures give the room unlit and in six lights; the video shows the green too softly to measure, and its designer falls through the rainbow.",
+      "noCompare": "Small choices inside a room measured from the players' picture.",
+      "rows": []
+    },
+    {
+      "id": "measured-rainbow-run",
+      "title": "Rainbow Run: the 37 quoins and walk lines right of the middle, and on the first planet's floor",
+      "kind": "behaviour",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/quest-rooms/rainbow-run-scene.js"
+        }
+      ],
+      "why": "The players' picture gives the whole place; Snaps and recordings show quoins on the left half only.",
+      "noCompare": "Small choices inside a room measured from the players' picture.",
+      "rows": []
     }
   ]
 }

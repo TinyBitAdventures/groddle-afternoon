@@ -2969,11 +2969,19 @@
     "stand-in: // social stand-ins (emotional-bear.js with local companions;": "ours-quest-offers"
   },
   "public/js/quest-rooms/an-autumn-day.js": {
-    "ours: so she sits there; where the leaves fall is ours.": "ours-quest-room-an-autumn-day",
-    "remake-own: The row starts scrambled (a remake choice): two jumps per fixed word, one more for wonder.": "ours-quest-room-an-autumn-day"
+    "ours: * Ours, for want of a source: which word hangs at which": "measured-autumn-day",
+    "remake-own: The row starts scrambled (a remake choice): two steps per fixed word, one more for wonder.": "measured-autumn-day"
+  },
+  "public/js/quest-rooms/back-alley-set.js": {
+    "no-source: * Ours, for no source shows it: the bare tree by the right edge is": "measured-back-alley",
+    "ours: * Ours, for no source shows it: the bare tree by the": "measured-back-alley"
   },
   "public/js/quest-rooms/being-watched.js": {
     "ours: * Ours, for want of a picture: the walk lines between": "ours-quest-room-being-watched"
+  },
+  "public/js/quest-rooms/clubhouse.js": {
+    "ours: // Motes drift down between the flying lights (ours).": "measured-clubhouse",
+    "ours: mood, iMG and currants. The picture has none: ours.": "measured-clubhouse"
   },
   "public/js/quest-rooms/esquibeth.js": {
     "glitch-had-none: (turn_up_sound_overlay, LINES.soundBanner). Glitch had no button on": "esquibeth-sound-button",
@@ -2991,6 +2999,14 @@
   },
   "public/js/quest-rooms/gwendolyn.js": {
     "ours: // G318: remake objective lines, ours: the chain's quests have no requirements to": "ours-quest-room-gwendolyn"
+  },
+  "public/js/quest-rooms/juju-camp.js": {
+    "ours: (catalog.js offers it in the four Kajuu hubs). Ours:": "measured-juju-hideout"
+  },
+  "public/js/quest-rooms/kids-room.js": {
+    "no-source: * Ours, for no source shows it: Mr. Block's own spot just right of 471": "measured-kids-room",
+    "ours: * Ours, for no source shows it: Mr. Block's own spot": "measured-kids-room",
+    "ours: you (471, facing right). His spot and height are ours.": "measured-kids-room"
   },
   "public/js/quest-rooms/light-perspective.js": {
     "ours: * Ours, for want of a source: which orb lights which": "ours-measured-rooms",
@@ -3012,6 +3028,16 @@
   "public/js/quest-rooms/picto-pattern.js": {
     "ours: * Ours, for want of a picture: the walk lines (the": "ours-measured-rooms"
   },
+  "public/js/quest-rooms/radiant-glare.js": {
+    "ours: * Ours, for want of a source: the colours of the": "measured-radiant-glare",
+    "ours: the floor lands on its last 30 px at either end (ours).": "measured-radiant-glare"
+  },
+  "public/js/quest-rooms/rainbow-run-scene.js": {
+    "no-source: * the first planet's floor, where no source shows a quoin or a player. Their lines follow": "measured-rainbow-run",
+    "no-source: Quoins on the lines no source shows (ours): [line, x], or [x, y] on the right": "measured-rainbow-run",
+    "ours: * Ours: everything right of x 5200 (the second planet,": "measured-rainbow-run",
+    "ours: Quoins on the lines no source shows (ours): [line, x], or [x, y] on the right ladder.": "measured-rainbow-run"
+  },
   "public/js/quest-rooms/rube-yard.js": {
     "ours: * points the way in our own words; \"Help a Rube out, will ya?\" stays his": "remake-copy"
   },
@@ -3023,6 +3049,10 @@
     "ours: * and both Snaps). Ours, where they stop: each button swaps its tile": "ours-measured-rooms",
     "ours: // Ours: the room by the door, one on the floor and one": "ours-measured-rooms",
     "ours: Shut until the voice at the end box is done (ours): the lip of the end ledge, over the room by the": "ours-measured-rooms"
+  },
+  "public/js/quest-rooms/top-of-tree.js": {
+    "ours: * G1148 (ours): an upright phone sees about 400 px across, so": "measured-memory-place",
+    "ours: needle fans and the dead twigs hold nobody is ours, and so are the ground stack filling up again": "measured-memory-place"
   },
   "public/js/quest-schedule.js": {
     "ours: at once. May pace them out 1 or 2 per week?\"). Ours: Glitch added quests with its": "quest-schedule"

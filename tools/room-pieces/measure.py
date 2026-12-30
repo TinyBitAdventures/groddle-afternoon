@@ -81,7 +81,7 @@ def art(f, scale, flip):
 def keys(a, most):
     al = a[..., 3:] / 255.
     k, d = S.detectAndCompute(cv2.cvtColor((a[..., :3] * al + 90 * (1 - al)).astype(np.uint8), cv2.COLOR_BGR2GRAY), (a[..., 3] > 60).astype(np.uint8))
-    if d is None:
+    if d is None or not len(k):
         return np.zeros((0, 2), np.float32), None
     if len(k) > most:
         o = np.argsort([-q.response for q in k])[:most]
