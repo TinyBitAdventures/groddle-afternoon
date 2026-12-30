@@ -6,12 +6,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=749ab82b';
-import { createHomeDecorState, normalizeHomeDecorState } from '../public/js/home-decor.js?v=9b3eadb7';
+import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=aaead9c7';
+import { createHomeDecorState, normalizeHomeDecorState } from '../public/js/home-decor.js?v=db15f807';
 import { homeLivePrints } from '../public/js/home-live.js?v=eb683f11';
 import { TOWER_GEO } from '../public/js/home-tower.js?v=435573f9';
-import { TOWER_BOOK_RANGE, cleanTowerBook, moveTowerBook, setTowerBook, towerBookSpot } from '../public/js/tower-guestbook.js?v=d6512f19';
-import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=f6a116e8';
+import { TOWER_BOOK_RANGE, cleanTowerBook, moveTowerBook, setTowerBook, towerBookSpot } from '../public/js/tower-guestbook.js?v=d7976aed';
+import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=a7e67650';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const HALF = GUEST_STAND.w / 2;

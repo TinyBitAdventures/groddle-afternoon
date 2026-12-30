@@ -53,7 +53,7 @@ import {
   snapPlacement,
   surfaceHeight,
   yardRestY,
-} from '../public/js/home-decor.js?v=9b3eadb7';
+} from '../public/js/home-decor.js?v=db15f807';
 import {
   FURNITURE_UPGRADES,
   applyUpgrade,
@@ -81,8 +81,8 @@ import {
   hallFixtureBounds,
   hallRoomDecor,
   setHallCabinetStyle,
-} from '../public/js/group-hall-social.js?v=4175649f';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=e0b87dc6';
+} from '../public/js/group-hall-social.js?v=d0b54632';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=509667e0';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

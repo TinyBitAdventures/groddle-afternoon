@@ -44,7 +44,7 @@ import {
 } from '../public/js/newxp.js?v=58af14e1';
 import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=43780d4c';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { FEATURES } from '../public/js/features/index.js?v=38ac2962';
+import { FEATURES } from '../public/js/features/index.js?v=566357da';
 import { TripHeld, tripWithRetry } from '../public/js/street-trip.js?v=4ec34cee';
 import { canCroak } from '../public/js/hell.js?v=500c9a3c';
 

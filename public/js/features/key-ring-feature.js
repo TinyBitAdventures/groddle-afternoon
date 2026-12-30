@@ -21,7 +21,7 @@ import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
 } from '../key-ring.js?v=e30c444a';
-import { placeDoorControl } from '../neighbours-mp.js?v=2a4b6b18';
+import { placeDoorControl } from '../neighbours-mp.js?v=3a19710d';
 import { byHome, holdsHome, homeKind, homeName, keyPlace, namedHome, receivedName, yourHome } from '../home-keys.js?v=6f3127b0';
 import { HOME_NAMES_TEXT } from '../home-names.js?v=71835cad';
 import { PENCIL_SVG } from './home-names-feature.js?v=f3d83a79';

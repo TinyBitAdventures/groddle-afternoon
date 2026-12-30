@@ -57,7 +57,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=22ac2212';
+} from '../public/js/features/tester-lab-feature.js?v=dd6abec7';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -73,12 +73,12 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=9b3eadb7';
+} from '../public/js/home-decor.js?v=db15f807';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=95782d61';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=389e2c38';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=517cec7b';
 import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=96cbf8f0';
-import { codeAllowed } from '../public/js/code-mode.js?v=91d4a31f';
+import { codeAllowed } from '../public/js/code-mode.js?v=c1c98754';
 import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=4b830524';
 import { bootDataFrom } from '../public/js/online-boot.js?v=b37d1a34';
 import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=c7817112';

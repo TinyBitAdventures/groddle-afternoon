@@ -114,11 +114,11 @@
  */
 import { colorizeAmounts } from '../notify-view.js?v=b1e272d5';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=e863aa8c';
-import { IM_VERB_ID } from '../player-im.js?v=a4635352';
+import { IM_VERB_ID } from '../player-im.js?v=92ce4f1b';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
-import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=bf16f19e';
+import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=0f348f89';
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
-import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=d86b0780';
+import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=7e69c961';
 import { bindCommandList } from './command-list.js?v=ee07399c';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
@@ -129,7 +129,7 @@ import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=a9d2de1f';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=4f5ec913';
 import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=4d5fb205';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';

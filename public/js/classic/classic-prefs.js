@@ -28,7 +28,7 @@
  */
 import { CLASSIC, MODERN, onUiModeChange, setUiMode, setUiSize, uiState } from './ui-mode.js?v=d42b6208';
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=2be2b1b9';
-import { installClassicChrome } from './classic-chrome.js?v=5c35633b';
+import { installClassicChrome } from './classic-chrome.js?v=af2a5d00';
 import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=eb181164';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
@@ -60,7 +60,7 @@ import {
 } from '../simple-graphics.js?v=e9076e8c';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL, backgroundSoundOn, onBackgroundSoundChange, setBackgroundSound } from '../background-sound.js?v=4a3abaf9';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
-import { FOCUS_FOLLOWS_MOUSE_HINT, FOCUS_FOLLOWS_MOUSE_LABEL, focusFollowsMouseOn, onFocusFollowsMouseChange, setFocusFollowsMouse } from '../ui/social-drawer.js?v=c3a4c76a';
+import { FOCUS_FOLLOWS_MOUSE_HINT, FOCUS_FOLLOWS_MOUSE_LABEL, focusFollowsMouseOn, onFocusFollowsMouseChange, setFocusFollowsMouse } from '../ui/social-drawer.js?v=ecedba4a';
 
 export const PREFS_TITLE = 'Preferences';
 

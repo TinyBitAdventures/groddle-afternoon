@@ -29,11 +29,11 @@ import { HALL_TSID } from '../public/js/hall-rejected-concepts.js?v=f0035974';
 import { INTERROGATION_TSID } from '../public/js/interrogation-room.js?v=f621c3b9';
 import { LOUISE_VILLA_TSID } from '../public/js/louise-pasture-villa.js?v=1d123f74';
 import { FOREST_MACHINE_ROOM_TSID } from '../public/js/forest-machine-room.js?v=61f0117b';
-import { WINTER_HAVEN_TSID } from '../public/js/winter-walk-streets.js?v=c04353fc';
+import { WINTER_HAVEN_TSID } from '../public/js/winter-walk-streets.js?v=ee822dff';
 import { CAR_TSID, STATIONS } from '../public/js/subway.js?v=a5efa28d';
 import { applyIndexHub } from '../public/js/street-loader.js?v=d2ec8002';
 import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=336098c7';
-import { FEATURES } from '../public/js/features/index.js?v=38ac2962';
+import { FEATURES } from '../public/js/features/index.js?v=566357da';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const root = join(import.meta.dirname, '..');

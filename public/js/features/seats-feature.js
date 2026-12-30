@@ -89,14 +89,14 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=9b3eadb7';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=db15f807';
 import { pieceLabel } from '../furniture-upgrades.js?v=528c4a98';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=2a4b6b18';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=3a19710d';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=150f1a84';
+import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=75d31c1b';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=7fe9e3ff';
-import { homesFeature } from './homes-feature.js?v=f7c84c2a';
+import { homesFeature } from './homes-feature.js?v=4a7b375e';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=a5efa28d';
 import { decoSeatIcon, decoSeatLabel, mapSeat, seatClassIcon, streetDecoSeats } from '../deco-seats.js?v=04999961';

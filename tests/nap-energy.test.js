@@ -9,7 +9,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { NAP_MOOD, NAP_EVERY_MS, REST_ENERGY, REST_ENERGY_TEXT, napStep, normalizeNapState, restEnergyCap, restEnergyStep, restKind } from '../public/js/sit-lie.js?v=150f1a84';
+import { NAP_MOOD, NAP_EVERY_MS, REST_ENERGY, REST_ENERGY_TEXT, napStep, normalizeNapState, restEnergyCap, restEnergyStep, restKind } from '../public/js/sit-lie.js?v=75d31c1b';
 import { energyLossSkip } from '../public/js/energy-decay.js?v=99298048';
 
 const DAY = '2026-12-10';
@@ -100,7 +100,7 @@ describe('the periodic energy loss pauses while resting (js/energy-decay.js)', (
   });
 
   it('the feature reads it from the seat: lying or napping, not sitting', async () => {
-    const { energyDecayContext } = await import('../public/js/features/energy-decay-feature.js?v=ab368643');
+    const { energyDecayContext } = await import('../public/js/features/energy-decay-feature.js?v=948ebe7b');
     const ctx = (pose, id = 'h:1') => energyDecayContext({ streetTsid: 'LA5101', playerSeat: () => (pose ? { pose, id } : null) }).resting;
     assert.equal(ctx('nap_bed'), true);
     assert.equal(ctx('lie_sofa'), true);
@@ -112,8 +112,8 @@ describe('the periodic energy loss pauses while resting (js/energy-decay.js)', (
 });
 
 describe('the seats feature gives it (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=1601ef52');
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=f7c84c2a');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=9287b935');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=4a7b375e');
   const bed = { id: 3, classTsid: 'furniture_bed', upgradeId: '', x: 400, y: 600, facingRight: true };
 
   function fakeEngine({ own = true } = {}) {

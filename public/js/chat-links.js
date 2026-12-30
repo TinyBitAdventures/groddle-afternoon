@@ -33,7 +33,7 @@ import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=da4855c4';
 import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=e9d8b19a';
 import { OPAQUE, chatBlocks, styleRanges } from './chat-style.js?v=9c2a92b3';
 import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=c4348ddc';
-export { withoutBoldMarks } from './chat-style.js?v=d0090d52'; // the website's one-line previews (community/chat-app.js)
+export { withoutBoldMarks } from './chat-style.js?v=9c2a92b3'; // the website's one-line previews (community/chat-app.js)
 export { appendPostSnaps } from './snap-links.js?v=c4348ddc'; // the site's board posts
 
 /** The event a click on a link to an item or a place sends (features/chat-game-links-feature.js follows it). */

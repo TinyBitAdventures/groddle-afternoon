@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { TRANT_TEND_MINUTES, openTrantTend, performTrantCare, quoteTrantCare, tendAgainLine, trantTendMs } from '../public/js/trant-care.js?v=9d2af8c3';
 import { createTrantState, resetTrantDay, trantStatusLabel } from '../public/js/trants.js?v=b9577da7';
 import { applyTreeState } from '../public/js/street-objects.js?v=3c1514c0';
-import { pickTendBubble, tendVerbStates } from '../public/js/tend-status.js?v=2c8dbc38';
+import { pickTendBubble, tendVerbStates } from '../public/js/tend-status.js?v=7d5653b7';
 import { brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=efaa113d';
 import { verbRowInner } from '../public/js/ui/verb-menu.js?v=b15bc77b';
 import { getVerbsFor } from '../public/content.js?v=f9555841';

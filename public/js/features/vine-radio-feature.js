@@ -53,8 +53,8 @@ import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { sharedPoint } from '../hall-radio.js?v=04fb95d2';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=a6c63bd6';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=2a4b6b18';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=f7c84c2a';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=3a19710d';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=4a7b375e';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -91,7 +91,7 @@ import {
   houseRadioRowState,
   houseRadioWaiting,
   visitHouseRadio,
-} from '../house-radio.js?v=7c760302';
+} from '../house-radio.js?v=38b3635f';
 
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 /** #782: the house (every house floor and the back yard; a Tower floor is this tsid too, homes-feature tells which). */

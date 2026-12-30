@@ -23,9 +23,9 @@ globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
 
-const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=67cfe5cb');
+const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=609d64d1');
 const { placeStreet } = await import('../public/js/yard-verbs-mp.js?v=d60f733c');
-const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=2a4b6b18');
+const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=3a19710d');
 
 const { keepModelHome, modelHomeOf } = await import('../public/js/model-home-rooms.js?v=7623dd93');
 keepModelHome('alakol-large', JSON.parse(readFileSync(join(import.meta.dirname, '../public/assets/home-interiors/alakol-large.json'), 'utf8')));

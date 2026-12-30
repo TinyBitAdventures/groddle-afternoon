@@ -18,7 +18,7 @@ import { ROOF_HATCH_TEXT, houseHatchX, onInteriorRoof } from '../public/js/roof-
 import { modelSpotAt, createModelYardState } from '../public/js/home-cultivation.js?v=491aba5a';
 import { keepModelHome } from '../public/js/model-home-rooms.js?v=7623dd93';
 import { stuckPromptDue } from '../public/js/quest-instance.js?v=f80656d6';
-import { isShopBoxPowder, shopStockMax } from '../public/js/group-hall-social.js?v=4175649f';
+import { isShopBoxPowder, shopStockMax } from '../public/js/group-hall-social.js?v=d0b54632';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=efaa113d';
 
 const root = join(import.meta.dirname, '..');

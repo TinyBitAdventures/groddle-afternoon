@@ -39,7 +39,7 @@ import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mail
 import { teachPhrase } from '../public/js/seasons.js?v=5792a38e';
 import { cleanCaption } from '../public/js/snaps.js?v=5a95a853';
 import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=67a0c80a';
-import { groupNameProblem } from '../public/js/groups.js?v=4c9d112b';
+import { groupNameProblem } from '../public/js/groups.js?v=bd6faef5';
 import { characterNameProblem } from '../public/js/account-forms.js?v=9c510949';
 import { HAS_PHP, PHP } from './php.js';
 import { signTag } from '../public/js/glitchmas-cards.js?v=c9a627c8';

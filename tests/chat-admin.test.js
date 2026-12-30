@@ -30,7 +30,7 @@ import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deletableChannel, deleteConfirmRows, lineLidOf, mayDelete } from '../public/js/chat-delete.js?v=c13de035';
 import { createMinnAccount } from '../public/js/minn-account.js?v=a64983d0';
 import { bootDataFrom } from '../public/js/online-boot.js?v=b37d1a34';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=c3a4c76a';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ecedba4a';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

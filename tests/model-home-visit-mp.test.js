@@ -28,11 +28,11 @@ globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { neighboursMpFeature, gardenPlotsAt } = await import('../public/js/features/neighbours-mp-feature.js?v=aea9b280');
-const { visitPlace } = await import('../public/js/features/yard-verbs-mp-feature.js?v=67cfe5cb');
-const { refusedBackTarget } = await import('../public/js/features/realtime-feature.js?v=4abb70c1');
+const { neighboursMpFeature, gardenPlotsAt } = await import('../public/js/features/neighbours-mp-feature.js?v=72476f6b');
+const { visitPlace } = await import('../public/js/features/yard-verbs-mp-feature.js?v=609d64d1');
+const { refusedBackTarget } = await import('../public/js/features/realtime-feature.js?v=389d8afa');
 const { visitGardenPlots } = await import('../public/js/home-live.js?v=eb683f11');
-const { readVisitScene } = await import('../public/js/neighbours-mp.js?v=2a4b6b18');
+const { readVisitScene } = await import('../public/js/neighbours-mp.js?v=3a19710d');
 const { platformsScreen } = await import('../public/js/street-model.js?v=4ded635c');
 const { createGarden } = await import('../public/js/garden.js?v=12f16acc');
 const { createBalconyState, createModelYardState } = await import('../public/js/home-cultivation.js?v=491aba5a');
@@ -402,7 +402,7 @@ describe('inside, and out again', () => {
 
 describe('a further apartment or treehouse of theirs (the same family as #1899)', () => {
   it("a visitor's watering is kept in the home as this page has it, and one in the first is not put there", async () => {
-    const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=2a4b6b18');
+    const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=3a19710d');
     const { createTreeYardState } = await import('../public/js/home-cultivation.js?v=491aba5a');
     const garden = (n) => ({ 1: { plots: { '1-1': { state: 'crop', seed: `s${n}` } } } });
     const raw = {

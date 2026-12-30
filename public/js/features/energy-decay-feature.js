@@ -32,12 +32,12 @@
  * Canvas data: data-energy-loss-tick (period ms), -ticks, -last (energy lost
  * on the last tick), -skip, -energy.
  */
-import { lyingOnGround } from '../sit-lie.js?v=150f1a84';
+import { lyingOnGround } from '../sit-lie.js?v=75d31c1b';
 import { createEnergyLossClock, ENERGY_LOSS_TICK_MS, energyLossSkip, periodicEnergyLoss } from '../energy-decay.js?v=99298048';
 import { energyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { isNewxpSceneTsid } from '../newxp.js?v=58af14e1';
-import { homesFeature } from './homes-feature.js?v=f7c84c2a';
-import { meditationFeature } from './meditation-feature.js?v=b56dbe05';
+import { homesFeature } from './homes-feature.js?v=4a7b375e';
+import { meditationFeature } from './meditation-feature.js?v=8c09ffd5';
 import { newxpFeature } from './newxp-feature.js?v=43780d4c';
 
 export const ENERGY_DECAY_FEATURE_ID = 'energy-decay';

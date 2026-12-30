@@ -11,7 +11,7 @@ import test from 'node:test';
 
 import { FURNITURE_UPGRADES as CATALOG } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 import { FURNITURE_UPGRADES, applyUpgrade, classUpgrades, cleanUpgradeId, currantsText, styleCurrants } from '../public/js/furniture-upgrades.js?v=528c4a98';
-import { createHomeDecorState, furnitureDrawsInFront, furnitureSize, normalizeHomeDecorState, placeFurniture, surfaceHeight } from '../public/js/home-decor.js?v=9b3eadb7';
+import { createHomeDecorState, furnitureDrawsInFront, furnitureSize, normalizeHomeDecorState, placeFurniture, surfaceHeight } from '../public/js/home-decor.js?v=db15f807';
 import { DECOR_SIZES } from '../public/js/decor-sizes.js?v=9c0bc1b3';
 
 const webpSize = (path) => {

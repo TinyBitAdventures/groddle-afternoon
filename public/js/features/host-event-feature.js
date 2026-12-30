@@ -17,7 +17,7 @@ import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=80a7d6ca';
-import { EVENT_LINK_EVENT } from '../chat-links.js?v=bf16f19e';
+import { EVENT_LINK_EVENT } from '../chat-links.js?v=0f348f89';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,

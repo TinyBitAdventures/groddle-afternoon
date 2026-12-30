@@ -25,10 +25,10 @@ const docBefore = globalThis.document;
 const body = new FakeEl('body');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: () => null, querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=2a4b6b18');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=aea9b280');
+const nmp = await import('../public/js/neighbours-mp.js?v=3a19710d');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=72476f6b');
 const { TREEHOUSE_BOX_UID_BASE, APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=f43eb34f');
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f7c84c2a');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4a7b375e');
 const { TREEHOUSE } = await import('../public/js/treehouse.js?v=28f43ad4');
 
 after(() => {

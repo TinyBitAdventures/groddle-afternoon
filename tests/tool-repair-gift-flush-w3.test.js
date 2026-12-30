@@ -29,7 +29,7 @@ globalThis.fetch = async (url) => {
 };
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 
-const { giftsFeature } = await import('../public/js/features/gifts-feature.js?v=ecfbdc78');
+const { giftsFeature } = await import('../public/js/features/gifts-feature.js?v=796b7f7b');
 
 describe('W3: tool repair and tracked-tool gift_give flush saveStore', () => {
   it('game.js finishRepair calls savePlayerState() and saveStore.flush?.() upon repair completion', () => {

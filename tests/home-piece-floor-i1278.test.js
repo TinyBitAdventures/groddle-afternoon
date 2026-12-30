@@ -18,7 +18,7 @@ const root = join(import.meta.dirname, '..');
 // The module's own import of home-decor.js, so the test holds the same one.
 const src = readFileSync(join(root, 'public/js/home-piece-floor.js'), 'utf8');
 const dep = (name) => import(`../public/js/${src.match(new RegExp(`${name}\\?v=[0-9a-f]+`))[0]}`);
-const P = await import('../public/js/home-piece-floor.js?v=4622262c');
+const P = await import('../public/js/home-piece-floor.js?v=a41c8668');
 const D = await dep('home-decor\\.js');
 const T = P.FLOOR_MOVE_TEXT;
 

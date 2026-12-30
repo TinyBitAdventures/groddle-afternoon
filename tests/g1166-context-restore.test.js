@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderProbeLine } from '../public/js/render-probe.js?v=a3ce655a';
-import { reportContext } from '../public/js/features/bug-report-feature.js?v=89dfa976';
+import { reportContext } from '../public/js/features/bug-report-feature.js?v=c309cff6';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

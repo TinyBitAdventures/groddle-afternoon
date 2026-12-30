@@ -9,9 +9,9 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=c3a4c76a';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ecedba4a';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
-import { drawerChat } from '../public/js/groups.js?v=4c9d112b';
+import { drawerChat } from '../public/js/groups.js?v=bd6faef5';
 
 const ANSWER = {
   max: 20,

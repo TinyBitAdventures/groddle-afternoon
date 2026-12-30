@@ -27,7 +27,7 @@ import {
   ensureWinterWalkStory,
   failInterruptedWinterWalk,
   noteWinterWalkEnd,
-} from '../public/js/winter-walk.js?v=2d2b2bac';
+} from '../public/js/winter-walk.js?v=42d94f39';
 import { OFFER_OVERRIDES, QUEST_ROOMS, isBuiltRoom } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const root = join(import.meta.dirname, '..');

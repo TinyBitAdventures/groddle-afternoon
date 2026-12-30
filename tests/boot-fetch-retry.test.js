@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { loadDecoManifest } from '../public/js/street-render.js?v=83bfc800';
 import { NEW_DECOS } from '../public/js/deco-hires.js?v=b8a7352d';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=746d6f0e';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=fcd3776c';
 import { createToolConditionState } from '../public/js/tools.js?v=efaa113d';
 import { STREET_GRAPH_URL } from '../public/js/street-graph.js?v=f8e1e050';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

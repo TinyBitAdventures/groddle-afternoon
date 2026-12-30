@@ -16,7 +16,7 @@ import { inWallShroomContact } from '../public/js/location-events.js?v=51d98b1c'
 import { FINDER_KIND_ORDER, searchFinder } from '../public/js/finder.js?v=1b1a5e8a';
 import { COMMAND_HELP, REMAKE_COMMANDS, slashPlan } from '../public/js/slash-commands.js?v=6188e52a';
 import { gameLinkSegments, raceAcceptChatLink } from '../public/js/chat-game-links.js?v=da4855c4';
-import { GAME_LINK_TIPS } from '../public/js/chat-links.js?v=bf16f19e';
+import { GAME_LINK_TIPS } from '../public/js/chat-links.js?v=0f348f89';
 import { dotLook } from '../public/js/ui/street-minimap.js?v=89b9189e';
 
 const ROOT = join(import.meta.dirname, '..');

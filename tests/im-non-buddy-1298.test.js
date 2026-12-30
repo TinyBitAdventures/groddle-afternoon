@@ -29,9 +29,9 @@ import {
   IM_TEXT,
   imCommand,
   refusalText,
-} from '../public/js/player-im.js?v=a4635352';
-import { playerImFeature } from '../public/js/features/player-im-feature.js?v=9ae3a7d2';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=c3a4c76a';
+} from '../public/js/player-im.js?v=92ce4f1b';
+import { playerImFeature } from '../public/js/features/player-im-feature.js?v=678efa4e';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ecedba4a';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { memoryStore, page } from './social-fake-dom.js';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';

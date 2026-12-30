@@ -9,7 +9,7 @@ import { after, before, describe, it, test } from 'node:test';
 import {
   DROP_AT_ONCE, ENCUMBERED_TEXT, dropPlan, encumberedEnabled, encumberedPhysics, rockRows, setEncumberedChoice, weighsDown,
 } from '../public/js/encumbered.js?v=c8ec7cb7';
-import { encumberedFeature } from '../public/js/features/encumbered-feature.js?v=b7b9773e';
+import { encumberedFeature } from '../public/js/features/encumbered-feature.js?v=b2ff6ac2';
 import { bagsFeature, rockDropped } from '../public/js/features/bags-feature.js?v=4090fada';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { DROP_QUEUE_MAX } from '../public/js/drops-mp.js?v=8bc07f57';
