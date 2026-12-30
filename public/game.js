@@ -173,7 +173,7 @@ import {
 import { HALL, HALL_BARRIERS, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=231943b8';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=a5efa28d';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=6158237e';
-import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c04353fc';
+import { WINTER_HOME_FADE_PX, WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE, WINTER_WAY_HOME_X, inWinterBlizzard, winterWayOut } from './js/winter-walk-streets.js?v=c04353fc';
 import {
   WINTER_HAVEN_STREET_ID,
   WINTER_MOTE_REWARDS,
@@ -191,6 +191,7 @@ import {
   noteWinterMoteTaken,
   noteWinterWalkEnd,
   returnToWinterWalk,
+  winterBlizzardEarlyNotice,
   winterMoteCapped,
   winterMoteKind,
   winterMoteLimitNotice,
@@ -11560,13 +11561,23 @@ function createSpriteOutline(source, opts = {}) {
       if (s.texture !== tex) s.texture = tex;
       if (ax != null && (s.anchor.x !== ax || s.anchor.y !== ay)) s.anchor.set(ax, ay);
     }
-    outline.position.set(src.x, src.y);
-    outline.scale.copyFrom(src.scale);
-    outline.rotation = src.rotation || 0;
-    if (src.pivot) outline.pivot.copyFrom(src.pivot);
-    // Always strictly behind the source (on entityLayer one below it; in a target's own Container
-    // level with it, inserted just below, so it stays there when the Container sorts).
-    outline.zIndex = (Number(src.zIndex) || 0) - (outline._zGap ?? 1);
+    if (outline._rimUnder) {
+      // #2154: under every part of the thing, so the part's place is read through its holders.
+      const place = new PIXI.Matrix();
+      for (let node = src; node && node !== outline._rimUnder; node = node.parent) {
+        node.updateLocalTransform();
+        place.prepend(node.localTransform);
+      }
+      outline.setFromMatrix(place);
+    } else {
+      outline.position.set(src.x, src.y);
+      outline.scale.copyFrom(src.scale);
+      outline.rotation = src.rotation || 0;
+      if (src.pivot) outline.pivot.copyFrom(src.pivot);
+      // Always strictly behind the source (on entityLayer one below it; in a target's own Container
+      // level with it, inserted just below, so it stays there when the Container sorts).
+      outline.zIndex = (Number(src.zIndex) || 0) - (outline._zGap ?? 1);
+    }
     outline.alpha = src.alpha ?? 1;
     // Pixi 8 has no Container.worldAlpha (only a render group's): read the alpha up the parents, or
     // the rim never showed (#669: the hover and reach glows were invisible since the Pixi 8 move).
@@ -11676,9 +11687,21 @@ function tintBedTag(target, on) {
  * #712: a target's rims, one per art part (rimParts): the hover's and the reach glow's. Each rim
  * sits in its part's own holder just below it, as the signpost glow's do (syncPostGlow), so a rim
  * for a rock's art or a Street Spirit's body follows the Container's place, scale and flip.
+ * #2154: a thing drawn in several parts (a Tower's floors, its crest and its name) glows round the
+ * whole of it, as Glitch's one glow filter on the item's view did: its rims all sit under all its
+ * parts. Each just under its own part drew a line across the Tower at every floor.
  */
-function addTargetRims(target) {
-  return rimParts(target).map((spr) => addSpriteRim(spr));
+function addTargetRims(target, look = null) {
+  const parts = rimParts(target);
+  const under = parts.length > 1 && holdsAll(target?.sprite, parts) ? target.sprite : null;
+  return parts.map((spr) => addSpriteRim(spr, look, under));
+}
+function holdsAll(box, parts) {
+  return parts.every((part) => {
+    let node = part.parent;
+    while (node && node !== box) node = node.parent;
+    return Boolean(node);
+  });
 }
 function dropRims(rims) {
   for (const rim of rims || []) {
@@ -11695,13 +11718,22 @@ function dropRims(rims) {
 /** #757: so is one whose thing's art changed (a Street Spirit dressed over its loading beehive). */
 const rimsStale = (rims, target) => !rims?.length || rims.some((rim) => {
   const src = rim._outlineSource;
-  return rim.destroyed || !src || src.destroyed || (src.parent && src.parent !== rim.parent);
+  if (rim.destroyed || !src || src.destroyed) return true;
+  if (rim._rimUnder) return rim.parent !== rim._rimUnder || !holdsAll(rim._rimUnder, [src]);
+  return Boolean(src.parent && src.parent !== rim.parent);
 }) || (target ? !rimsTraceParts(rims, rimParts(target)) : false);
 
-/** The cyan rim (tsSprite_GlowA) behind one art sprite, in the sprite's own holder. */
-function addSpriteRim(spr, look = null) {
+/** The cyan rim (tsSprite_GlowA) behind one art sprite, in the sprite's own holder, or under all of `under`. */
+function addSpriteRim(spr, look = null, under = null) {
   const outline = createSpriteOutline(spr, { color: look?.color ?? 0xa8e4ff, thickness: look?.thickness ?? 2, filters: look?.blur ? [new PIXI.BlurFilter({ strength: look.blur, quality: 2 })] : [] });
   const holder = spr.parent;
+  if (under) {
+    outline._rimUnder = under;
+    if (under.sortableChildren) outline.zIndex = Math.min(0, ...under.children.map((c) => Number(c.zIndex) || 0)) - 1;
+    under.addChildAt(outline, 0);
+    outline.syncOutlineTexture();
+    return outline;
+  }
   if (holder && holder !== entityLayer) {
     outline._zGap = 0;
     holder.addChildAt(outline, holder.getChildIndex(spr));
@@ -19463,7 +19495,7 @@ const engine = {
   /** Light a thing as the pointer does (null: none), for a stack dragged over it (features/world-drop-feature.js). */
   setHoverTarget: (target) => (target ? setHoverTarget(target) : clearHoverGlow()),
   /** I355: a thing's rims in a feature's own colour (the route's glow on a vendor or Shrine): made, checked against its art, dropped. */
-  thingRims: { make: (target, look) => rimParts(target).map((spr) => addSpriteRim(spr, look)), stale: rimsStale, drop: dropRims },
+  thingRims: { make: (target, look) => addTargetRims(target, look), stale: rimsStale, drop: dropRims },
   /** #1911: every street with this Giant's Shrine, as the favor panel's finder reads them (map-routes-feature's nearer offer). */
   shrineStreets: (giant) => shrineStreetsFor(giant, undefined, streetShrineGiant),
   /** #1448: force an immediate reach-glow & hover-rim refresh (e.g. toggling Quiet finished decor). */
@@ -27276,8 +27308,6 @@ const WINTER_PASSAGE_DECO = 'portal_wintry';
 const WINTER_PASSAGE_SCALE = 0.46;
 const WINTER_PASSAGE_LIFT = 16;
 const WINTER_PASSAGE_TINT = 0xd2daf3;
-/** The way home: the avatar fades from this far left of the exit spot to its trigger (62). */
-const WINTER_HOME_FADE_PX = 240;
 let winterWalkFaded = false;
 
 function spawnWinterPortal(stage) {
@@ -27315,7 +27345,7 @@ function spawnWinterPortal(stage) {
   } else if (stage === 'return') {
     // G962: the way home has no light (recording 2Xko9Hy-cLE 2:56-3:00, Snaps 81936, 82325): you
     // step off the tall pillar into the blizzard bank (js/winter-walk-streets.js walkFog*Decos) and
-    // fade into it; the exit is this invisible spot inside the bank, past the tall pillar.
+    // fade into it: the whole bank is the exit, at any height (#2151, winterWayOut); this names it.
     art = 'blizzard-bank';
   } else {
     // G962: the passage is Tiny Speck's portal_wintry, a feathered white oval with snowflakes falling
@@ -27539,7 +27569,6 @@ async function enterWinterHavenStage() {
     if (!winterWalkState) return false;
     savePlayerLocation(winterWalkSourceLocation);
     pushActivity('You descend into Winter Haven. The exit ladder waits above.');
-    toast('Winter Haven: climb to the EXIT sign.', 2800);
     return true;
   } finally {
     winterWalkTransitionBusy = false;
@@ -27561,7 +27590,6 @@ async function reenterWinterWalkStage() {
     if (!winterWalkState) return false;
     savePlayerLocation(winterWalkSourceLocation);
     pushActivity('You climb back into Winter Walk. Three bright motes mark the way home.');
-    toast('Winter Walk: gather the last motes, then walk into the blizzard.', 3200);
     return true;
   } finally {
     winterWalkTransitionBusy = false;
@@ -27694,20 +27722,19 @@ function updateWinterWalk(dt) {
     syncAnim(portalRoot._winterPulse);
   }
   if (player && portalRoot && winterWalkState.stage === 'return') {
-    const d = Math.hypot(portalRoot.x - player.x, portalRoot.y - player.y);
-    const k = Math.min(1, Math.max(0, (d - 62) / (WINTER_HOME_FADE_PX - 62)));
+    const k = Math.min(1, Math.max(0, (WINTER_WAY_HOME_X - WINTER_WALK_BOUNDS.l - player.x) / WINTER_HOME_FADE_PX));
     player.alpha = 0.15 + 0.85 * k;
     winterWalkFaded = k < 1;
   }
-  if (
-    !menuTarget &&
-    winterWalkPortal?.sprite &&
-    winterWalkPortal.state.active !== false &&
-    Math.hypot(
-      winterWalkPortal.sprite.x - player.x,
-      winterWalkPortal.sprite.y - player.y
-    ) < 62
-  ) {
+  // #2151: the oval and the blizzard are met as in the recording (winterWayOut); the haven's ladder top is a spot.
+  const wayOut = winterWalkState.stage === 'haven'
+    ? Boolean(portalRoot) && Math.hypot(portalRoot.x - player.x, portalRoot.y - player.y) < 62
+    : winterWayOut(winterWalkState.stage, player.x, player.y);
+  if (winterWalkState.stage === 'surface' && inWinterBlizzard(player.x)) {
+    const early = winterBlizzardEarlyNotice(winterWalkState);
+    if (early) toast(early, 4200);
+  }
+  if (!menuTarget && portalRoot && winterWalkPortal.state.active !== false && wayOut) {
     handleWinterPortal(winterWalkPortal, 'enter');
     return;
   }
