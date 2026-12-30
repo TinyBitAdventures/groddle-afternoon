@@ -13,9 +13,9 @@
  * food in the stored pack in the same write, so a reload in between finds it there. The same request twice settles
  * once (its op id). When the site can't be reached nothing moves and Make says so.
  *
- * Your own house's floors and your own Tower's, never a home you visit. In your other homes (js/home-kinds.js
- * ROOM_KINDS, each its own room) your display boxes only: `place` is then that very home's name (js/home-rooms.js
- * placeName), and the site takes from that home alone. A Quarter lot leads to your house, so it is the house.
+ * Your own house's floors, your own Tower's and (I1277: the Refrigerators there too) every other home you own
+ * (js/home-kinds.js ROOM_KINDS, each its own room): `place` is then that very home's name (js/home-rooms.js
+ * placeName), and the site takes from that home alone. Never a home you visit, with its key or without.
  * Canvas: larderLast ("moved:<n>" | "refused:<why>").
  */
 import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
@@ -86,10 +86,9 @@ export function larderPlace(engine) {
 
 const toldKey = (at, pid) => `${at.place}:${at.floor}:${pid}`;
 
-/** How the rules read this room: the Refrigerators in the house and Tower only, which boxes are for sale, and what the site last said one holds. */
+/** How the rules read this room: which boxes are for sale, and what the site last said one holds. */
 function reading(engine, at) {
   return {
-    fridges: !readPlaceName(at?.place),
     forSale: (piece) => engine.query?.('displayBoxForSale', piece, engine) ?? sdbSelling(piece),
     held: (piece) => {
       const t = at && told.get(toldKey(at, piece.id));

@@ -392,7 +392,7 @@ namespace {
         $db->homes[] = '7|apartment|3';
         $out['empty'] = $take('apartment:3', 3);
         $out['bad'] = [
-            'cabinet' => $ask('apartment', 9, ['kind' => 'cab', 'id' => 'cab:2:0@apartment', 'pid' => 2, 'slot' => 0]),
+            'plainBag' => $ask('apartment', 9, ['kind' => 'cabbag', 'id' => 'cabbag:2:0:0@apartment', 'pid' => 2, 'slot' => 0, 'bagIndex' => 0]),
             'bot' => $ask('apartment', 6, ['unsold' => false]),
             'upstairs' => $ask('apartment', 6, ['floor' => 1]),
             'wrongId' => $ask('apartment:1', 5, ['id' => 'sdb:1@apartment']),
@@ -406,6 +406,50 @@ namespace {
         $out['pack'] = $saved['inventory'];
         $out['left'] = [$left($homes['decor']), $left($homes['apartment']), $left($homes['apartmentRooms']['1']), $left($homes['treehouse']), $left($homes['treehouseRooms']['2']), $left($homes['modelRooms']['1']), $left($homes['modelRooms']['2'])];
         $out['houseBox'] = $db->boxes[0]['selling'];
+        echo json_encode($out);
+    } elseif ($scenario === 'cook_from_rooms') {
+        // I1277: a Refrigerator in each of the owner's other homes, and a plain cabinet beside it.
+        $room = static fn (int $n): array => ['placed' => [
+            ['id' => 1, 'classTsid' => 'bag_furniture_refrigerator', 'x' => 300, 'y' => 560, 'contents' => [null, ['classTsid' => 'grain', 'count' => $n]]],
+            ['id' => 2, 'classTsid' => 'bag_furniture_cabinet', 'x' => 500, 'y' => 560, 'contents' => [null, ['classTsid' => 'grain', 'count' => 9]]],
+        ]];
+        $db->saves[7]['data'] = $makeSave(['inventory' => ['grain' => 1], 'systems' => ['home' => ['owned' => true], 'features' => ['homes' => [
+            'apartment' => $room(8), 'treehouseRooms' => ['2' => $room(7)], 'modelRooms' => ['1' => $room(6)], 'lotRooms' => ['1' => $room(5)], 'apartmentRooms' => ['1' => $room(4)],
+        ]]]]);
+        $db->homes = ['7|apartment|0', '7|treehouse|2', '7|model|1', '7|lot|1'];
+        $n = 400;
+        $ask = static function (string $place, int $has, array $more = []) use (&$n): ?array {
+            $n++;
+            $pid = $more['pid'] ?? 1;
+            return CraftyStorage::parseTake($more + ['op' => 'cb-0000000000000' . $n, 'kind' => 'cab', 'id' => "cab:{$pid}:1@{$place}", 'place' => $place, 'cls' => 'grain', 'n' => 2, 'floor' => 0, 'pid' => $pid, 'slot' => 1, 'expectedCount' => $has], 7);
+        };
+        $take = static fn (string $place, int $has, array $more = []): array => CraftyStorage::take($db, $ledger, 7, $ask($place, $has, $more), $now);
+        $out = ['took' => []];
+        foreach (['apartment' => 8, 'treehouse:2' => 7, 'model:1' => 6, 'lot:1' => 5] as $place => $has) {
+            $out['took'][$place] = $take($place, $has);
+        }
+        $out['again'] = $take('apartment', 8, ['op' => 'cb-0000000000000401']);
+        $out['stale'] = $take('apartment', 8);
+        $out['cabinet'] = $take('apartment', 9, ['pid' => 2]);
+        $out['notHeld'] = $take('apartment:1', 4);
+        $out['other'] = $ask('apartment', 6, ['owner' => 9]);
+        // Someone with the apartment's key takes 5 of its 6 before this save has heard of it, then the owner cooks.
+        $uid = \\Groddle\\Minn\\HomeKinds::boxOf('apartment', 0, 1);
+        $op = static function (string $id, string $kind, int $uid, int $count) use ($db): void {
+            $db->boxOps[] = ['op' => $id, 'owner_id' => 7, 'actor_id' => 9, 'uid' => $uid, 'kind' => $kind, 'class_tsid' => 'grain', 'n' => $count, 'price' => 0, 'slot' => 1, 'created_at' => '2026-12-20 12:00:00'];
+            $db->trades[$id . '-o'] = ['status' => 'settled', 'a_applied_at' => null];
+        };
+        $op('cab-0000000000000001', 'take', $uid, 5);
+        $out['keyTook'] = $take('apartment', 6);
+        $out['keyTookThen'] = $take('apartment', 1);
+        // And one puts 3 into the estate's.
+        $op('cab-0000000000000002', 'put', \\Groddle\\Minn\\HomeKinds::boxOf('model', 1, 1), 3);
+        $out['keyPut'] = $take('model:1', 4);
+        $saved = json_decode(SaveShape::decode($db->saves[7]['data'])->entries->playerState, true);
+        $homes = $saved['systems']['features']['homes'];
+        $left = static fn (array $room, int $i = 0): int => $room['placed'][$i]['contents'][1]['count'] ?? 0;
+        $out['pack'] = $saved['inventory']['grain'];
+        $out['left'] = [$left($homes['apartment']), $left($homes['treehouseRooms']['2']), $left($homes['modelRooms']['1']), $left($homes['lotRooms']['1']), $left($homes['apartment'], 1)];
         echo json_encode($out);
     } elseif ($scenario === 'drop_and_auth') {
         // Owner takes 3 of 4 from own Floor 1 shared drop.

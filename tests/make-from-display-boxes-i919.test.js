@@ -166,11 +166,11 @@ describe('I919 in your other homes', () => {
   for (const kind of ROOM_KINDS) {
     for (const n of [1, 2]) {
       it(`${kind} ${n}: that home's own boxes and no others, on your own and online`, async () => {
-        const mine = standIn(kind, n, [box(1, s('cheese', 6)), box(2, s('cheese', 9), { selling: true, price: 5 }), fridge(3, [s('cheese', 8)])]);
+        const mine = standIn(kind, n, [box(1, s('cheese', 6)), box(2, s('cheese', 9), { selling: true, price: 5 })]);
         const solo = engineWith({});
         assert.equal(larder.makingLarderLine('cheese', 3, solo).there, '6 in your display boxes');
         assert.equal(larder.makingLarderPull(RECIPE, 1, null, solo), null);
-        assert.deepEqual([solo.inv.cheese, mine.map((p) => p.display?.count)], [3, [3, 9, undefined]]);
+        assert.deepEqual([solo.inv.cheese, mine.map((p) => p.display?.count)], [3, [3, 9]]);
         const e = engineWith({}, { mode: 'multiplayer' });
         const asked = [];
         larder._setSiteTake(async (q) => { asked.push(q); return { ok: true, taken: q.n }; }, async () => true);
@@ -178,6 +178,22 @@ describe('I919 in your other homes', () => {
         await settle();
         assert.deepEqual(asked.map((q) => [q.kind, q.place, q.floor, q.pid, q.n, q.expectedCount]), [['sdb', placeName(kind, n), 0, 1, 3, 3]]);
         assert.deepEqual([e.inv.cheese, mine[0].display, st.houseDecor.placed[0].display.count], [3, undefined, 50]);
+      });
+
+      it(`I1277 ${kind} ${n}: your Refrigerator there comes first, on your own and online, once`, async () => {
+        const mine = standIn(kind, n, [box(1, s('cheese', 6)), fridge(3, [null, s('cheese', 4)]), { id: 4, classTsid: 'bag_furniture_cabinet', contents: [s('cheese', 50)] }]);
+        const solo = engineWith({});
+        assert.equal(larder.makingLarderLine('cheese', 3, solo).there, '4 in the Refrigerator, 6 in your display boxes');
+        assert.equal(larder.makingLarderPull(RECIPE, 1, null, solo), null);
+        assert.deepEqual([solo.inv.cheese, mine[1].contents[1].count, mine[0].display.count, mine[2].contents[0].count], [3, 1, 6, 50]);
+        const e = engineWith({}, { mode: 'multiplayer' });
+        const asked = [];
+        larder._setSiteTake(async (q) => { asked.push(q); await wait(); return { ok: true, taken: q.n }; }, async () => true);
+        larder.makingLarderPull(RECIPE, 1, () => {}, e);
+        larder.makingLarderPull(RECIPE, 1, () => {}, e);
+        await settle();
+        assert.deepEqual(asked.map((q) => [q.kind, q.place, q.floor, q.pid, q.slot, q.n, q.expectedCount]), [['cab', placeName(kind, n), 0, 3, 1, 1, 1], ['sdb', placeName(kind, n), 0, 1, null, 2, 6]]);
+        assert.deepEqual([e.inv.cheese, mine[1].contents[1], mine[0].display.count], [3, null, 4]);
       });
     }
   }
@@ -194,7 +210,7 @@ describe('I919 in your other homes', () => {
   });
 
   it('a home you visit, or one whose room is not the one on show: nothing', () => {
-    standIn(ROOM_KINDS[0], 1, [box(1, s('cheese', 6))]);
+    standIn(ROOM_KINDS[0], 1, [box(1, s('cheese', 6)), fridge(3, [s('cheese', 8)])]);
     const away = engineWith({}, { homeContext: () => ({ inHome: false }) });
     assert.equal(larder.makingLarderLine('cheese', 3, away), null);
     st.decor = { placed: [box(1, s('cheese', 6))] };
@@ -238,6 +254,20 @@ describe('I919 in your other homes', () => {
 });
 
 describe('I919 at the site', () => {
+  it('I1277: the Refrigerator of every other home the owner holds, once; no plain cabinet, no home given up, and what a key-holder moved counts', (t) => {
+    if (!HAS_SITE || !HAS_PHP) return t.skip('no site checkout or php');
+    const r = runPhpHarness('cook_from_rooms');
+    assert.deepEqual(Object.entries(r.took).map(([k, v]) => [k, v.status, v.taken, v.remaining]), [['apartment', 'settled', 2, 6], ['treehouse:2', 'settled', 2, 5], ['model:1', 'settled', 2, 4], ['lot:1', 'settled', 2, 3]]);
+    assert.deepEqual([r.again.again, r.again.taken], [true, 2], 'the same press twice settles once');
+    assert.deepEqual([r.stale.why, r.stale.available], ['stale', 6]);
+    assert.deepEqual([r.cabinet.why, r.notHeld.why], ['gone', 'place']);
+    assert.deepEqual([r.keyTook.why, r.keyTook.available], ['stale', 1], 'a key-holder took 5 this save has not heard of: they can not be taken twice');
+    assert.deepEqual([r.keyTookThen.status, r.keyTookThen.taken, r.keyTookThen.remaining], ['settled', 1, 0]);
+    assert.deepEqual([r.keyPut.why, r.keyPut.available], ['stale', 4], 'nor what a key-holder put in, until the save has it');
+    assert.deepEqual(r.other, { error: 'forbidden' });
+    assert.deepEqual([r.pack, r.left], [10, [5, 5, 4, 3, 9]], 'nothing made, nothing lost');
+  });
+
   it('every other home of the owner: its own box, once; not one for sale, changed, given up or a cabinet', (t) => {
     if (!HAS_SITE || !HAS_PHP) return t.skip('no site checkout or php');
     const r = runPhpHarness('make_from_rooms');
@@ -245,7 +275,7 @@ describe('I919 at the site', () => {
     assert.deepEqual([r.again.again, r.again.taken], [true, 2]);
     assert.deepEqual([r.stale.why, r.stale.available], ['stale', 6]);
     assert.deepEqual([r.selling.why, r.notHeld.why, r.neverUsed.why, r.empty.why], ['for_sale', 'place', 'place', 'place']);
-    assert.deepEqual(r.bad, { cabinet: null, bot: null, upstairs: null, wrongId: null, noSuchHome: null, hall: null, other: { error: 'forbidden' } });
+    assert.deepEqual(r.bad, { plainBag: null, bot: null, upstairs: null, wrongId: null, noSuchHome: null, hall: null, other: { error: 'forbidden' } });
     assert.deepEqual([r.pack.grain, r.left, r.houseBox], [9, [50, 6, 5, 4, 5, 2, 3], 1], 'nothing made, nothing lost, and the house untouched');
   });
 

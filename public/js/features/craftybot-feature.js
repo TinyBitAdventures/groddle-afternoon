@@ -287,8 +287,8 @@ const sitePlace = (room) => (room === 'tower' ? 'tower' : 'house');
  * I574: one stack out of storage on a floor of your own house or Tower, through the site's owner take (the one the
  * bot uses), into the stored pack. { ok, taken } or { ok: false, why, available }: 'offline' when there was no
  * answer; `available` how many the site says are there, null when it did not say. I919: kind 'sdb' is a display box
- * (no slot), refused while it is for sale; its `place` may also be another home of yours ('apartment', 'model:1').
- * 'unknown': a site from before that has no such place.
+ * (no slot), refused while it is for sale. `place` may also be another home of yours ('apartment', 'model:1'; I1277: its
+ * Refrigerators as well as its boxes). 'unknown': a site from before that has no such place.
  */
 export async function takeStoredOnline({ kind = 'cab', place = 'house', floor = 0, pid, slot, cls, n, expectedCount }) {
   const box = kind === 'sdb';

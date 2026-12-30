@@ -18246,7 +18246,7 @@
     },
     {
       "id": "cook-from-refrigerator",
-      "title": "Cooking uses what is in your Refrigerator on that floor",
+      "title": "Cooking uses what is in your Refrigerator on that floor, in any home you own",
       "kind": "behaviour",
       "status": "kept",
       "where": [
@@ -18255,8 +18255,8 @@
           "symbol": "the larder"
         }
       ],
-      "why": "The Refrigerator is ours (I489). The pack is used first, and the Make window says what comes from where.",
-      "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+      "why": "The Refrigerator is ours (I489). The pack is used first, and the Make window says what comes from where. The owner only: someone with a key to a home cooks from their own pack there.",
+      "ruling": "Austin 2026-12-24 (idea sheet, marked to build). Austin 2026-12-30: in every home you own, not only the house and the Tower, and for the owner only.",
       "noCompare": "An addition of ours, not a change to something Glitch drew.",
       "rows": []
     },
@@ -18275,7 +18275,7 @@
           "symbol": "makingLarderFeature"
         }
       ],
-      "why": "Idea I919, after cook-from-refrigerator: the pack first, the Refrigerator, then your display boxes on the floor you stand on. In an apartment, a treehouse and a model home the boxes only. A box for sale is left alone. Online the site takes from the box itself (src/CraftyStorage.php) and refuses when its count changed.",
+      "why": "Idea I919, after cook-from-refrigerator: the pack first, the Refrigerator, then your display boxes on the floor you stand on. A box for sale is left alone. Online the site takes from the box itself (src/CraftyStorage.php) and refuses when its count changed.",
       "ruling": "Austin 2026-12-29 (I919): build it, without cabinets for now",
       "noCompare": "An addition of ours, not a change to something Glitch drew.",
       "rows": []
