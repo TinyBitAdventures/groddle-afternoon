@@ -72,6 +72,21 @@ export const LAB_FRAME_PIECES = Object.freeze({
   crosssection_divider_end_firebog1: 'firebog',
 });
 
+/**
+ * #2087 (ours, inventions greenhouse-ceiling-sides; flask, 2026-12-29: "I don't love the way the ceiling meets the
+ * wall here"): the Test Greenhouse Ceiling over a side wall. Glitch tiled a ceiling's main piece
+ * straight across the room (inc_homes.js homes_get_ceiling_sprite never used a ceiling's left and right pieces), so
+ * the greenhouse ceiling's bottom beam, where it meets the back wall, ran on past the corner while the side wall's top
+ * rail climbed away from it: a wedge of beam stuck out over the side wall. Over a side wall this ceiling's tile is
+ * GREENHOUSE_CEILING_SIDE, the same tile with its beam's band left open (tools/greenhouse-ceiling-side/build.py), so
+ * the beam stops at the corner and the glass goes down to the side wall's rail. On a Tower floor its tiles also line
+ * up with the walls (which start at TOWER_FRAME.leftOffset), as a hall's or library's ceiling does, so the last one
+ * starts at the corner and the rafters stand over the wall's posts.
+ */
+export const GREENHOUSE_CEILING = 'test_greenhouse_ceiling';
+export const GREENHOUSE_CEILING_SIDE = 'test_greenhouse_ceiling_side';
+const GREENHOUSE_CEILING_SIDE_DIR = 'assets/homes/greenhouse/';
+
 const APT_PIECE_DIR = 'assets/homes/apartment/';
 const isAptPiece = (piece) => /^apt_suite_(wall|floor|ceiling)_(\d+|swatch)$/.test(String(piece || ''));
 const aptPieceIndex = (i, n) => (i <= 0 ? 0 : i >= n - 1 ? 6 : 1 + ((i - 1) % 5));
@@ -164,7 +179,7 @@ export const LAYERS = Object.freeze(['base', 'wall', 'shadow', 'frame_h', 'frame
 const KIND_KEY = { wall: 'walls', floor: 'floors', ceiling: 'ceilings' };
 
 export function hasPiece(piece) {
-  return Boolean(WALLPAPER_PIECES[piece] || LAB_FRAME_PIECES[piece] || isAptPiece(piece) || isGreenhousePiece(piece));
+  return Boolean(WALLPAPER_PIECES[piece] || LAB_FRAME_PIECES[piece] || isAptPiece(piece) || isGreenhousePiece(piece) || piece === GREENHOUSE_CEILING_SIDE);
 }
 
 /** File for a piece: the 3x render where one ships and the screen wants it, else 2x (a roof top's: js/house-roof-top.js). */
@@ -174,6 +189,7 @@ export function pieceUrl(piece, hires = false) {
   if (isAptPiece(piece)) return `${APT_PIECE_DIR}${piece}@${hires && !/_swatch$/.test(piece) ? 3 : 2}x.webp`;
   if (isRoofTopPiece(piece)) return roofTopUrl(piece, hires);
   if (isGreenhousePiece(piece)) return greenhousePieceUrl(piece, hires);
+  if (piece === GREENHOUSE_CEILING_SIDE) return `${GREENHOUSE_CEILING_SIDE_DIR}${piece}@${hires ? 3 : 2}x.webp`;
   if (LAB_FRAME_PIECES[piece]) return `${FRAME_DIR}${LAB_FRAME_PIECES[piece]}/${piece}@2x.webp`;
   const has3x = WALLPAPER_PIECES[piece]?.[2] === 1;
   return `${PIECE_DIR}${piece}@${hires && has3x ? 3 : 2}x.webp`;
@@ -314,7 +330,10 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null, roof
     // A floor's left piece leaves the corner a house wall covers; a hall's corner is nearer the end, so its floor goes on under it.
     const wholeFloor = i === 0 && lookEnd;
     add(out, 'base', floorLook ? `${floorLook.prefix}_floor_${fk}` : split(wholeFloor ? floorHash[multiSeg(floorHash, 'main', 0)] : floorSprite(i, floorHash)).piece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
-    add(out, 'base', ceilLook ? `${ceilLook.prefix}_ceiling_${ck}` : split(ceilingSprite(i, ceilHash)).piece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
+    const ceilPiece = ceilLook ? `${ceilLook.prefix}_ceiling_${ck}` : split(ceilingSprite(i, ceilHash)).piece;
+    // #2087: over the side walls at both ends (a hall's or library's own end wall keeps Glitch's tile).
+    const side = ceilPiece === GREENHOUSE_CEILING && (i === 0 || i === n - 1) && !crossPlaceLook('wall', walls[i]);
+    add(out, 'base', side ? GREENHOUSE_CEILING_SIDE : ceilPiece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling', ...(side && i === 0 ? { flip: true } : {}) });
   }
   if (!ceilLook) {
     add(out, 'base', 'ceiling_shadow_left', 0, ceilBottom, 300, 50);
@@ -529,8 +548,11 @@ function towerPieces(state, W, construction, above = null, cap = false) {
       const ceilPiece = ceilLook
         ? `${ceilLook.prefix}_ceiling_${ck}`
         : split(ceilingSprite(i, ceilHash)).piece;
+      // #2087: the greenhouse ceiling lines up with the walls too; its last tile, over the right side wall, has no beam.
+      const glass = ceilPiece === GREENHOUSE_CEILING;
+      const side = glass && i === n - 1 && !crossPlaceLook('wall', walls[T.wallSegments]);
       add(out, 'base', floorPiece, floorLook ? lookX : SEG * i, floorBottom, SEG, 108, { target: 'floor' });
-      add(out, 'base', ceilPiece, ceilLook ? lookX : SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
+      add(out, 'base', side ? GREENHOUSE_CEILING_SIDE : ceilPiece, ceilLook || glass ? lookX : SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
     }
     if (!ceilLook) add(out, 'base', 'ceiling_shadow_left', width + 17 - 300, ceilBottom, 300, 50, { flip: true });
     if (!floorLook) add(out, 'base', 'floor_shadow_right', width + 17 - 300, floorBottom, 300, 108);

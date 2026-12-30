@@ -19744,6 +19744,42 @@
       "noCompare": "Glitch's race street files were never released.",
       "status": "proposed",
       "rows": []
+    },
+    {
+      "id": "stick-radius-now",
+      "title": "A Magic Stick's size bubble marks the size it has now, highlights it, and ends with Never mind",
+      "kind": "UI",
+      "where": [
+        {
+          "file": "public/js/stick-radius.js"
+        }
+      ],
+      "why": "#2073 (Yen): Glitch's Pig, Chicken and Butterfly Sticks asked how wide in a conversation with five sizes only. Ours: the Now mark under the current size, that size as the default choice, and a Never mind way out.",
+      "status": "proposed"
+    },
+    {
+      "id": "decor-sizes",
+      "title": "Small Powder Blue Shelf and Potpourri Pillar (Back)",
+      "kind": "content",
+      "where": [
+        {
+          "file": "public/js/decor-sizes.js"
+        }
+      ],
+      "why": "#2082 (The Catface), #2086 (flask): Glitch had neither. Made from Tiny Speck's own art the way Glitch's Small shelves and the Majestic Pillar (Back) were: the plank's plain middle cut out to 151 px, the pillar at 0.8.",
+      "status": "proposed"
+    },
+    {
+      "id": "greenhouse-ceiling-sides",
+      "title": "The greenhouse ceiling's beamless tile over side walls, and its tiles lined up with Tower walls",
+      "kind": "visual",
+      "where": [
+        {
+          "file": "public/js/home-wallpaper.js"
+        }
+      ],
+      "why": "#2087 (flask): the beam ran on past the corner over the side wall. Glitch tiled ceilings straight across and never used end pieces; ours stops the beam at the corner.",
+      "status": "proposed"
     }
   ]
 }

@@ -46,6 +46,7 @@ import { SNAP_FRAME_UPGRADES } from './snap-frame.js?v=6b274150';
 import { REFRIGERATOR_UPGRADES } from './refrigerator.js?v=80989f10';
 import { CABINET_STYLES_UPGRADES } from './cabinet-styles.js?v=48f7c71c';
 import { WALL_POSTER_UPGRADES } from './wall-posters.js?v=e8b5644c';
+import { DECOR_SIZE_UPGRADES } from './decor-sizes.js';
 import { TESTER_LAB_EXTRA_FURNITURE_LIST } from './tester-lab-furniture-data.js?v=b995b9e0';
 import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=504627c1';
 
@@ -88,12 +89,17 @@ function mergeLabFurnitureUpgrades(base) {
  * The catalog's upgrades, the trophy cases' styles (#960, ours: js/trophy-case-styles.js) and the
  * Bookcase's made styles (I410, ours: js/bookcase-styles.js, beside the catalog's Warped Wooden
  * Bookcase), the Snap Frame's sizes (I342, ours: js/snap-frame.js SNAP_FRAME_UPGRADES), the Wall
- * Decoration's two posters (I536, ours: js/wall-posters.js), and The
+ * Decoration's two posters (I536, ours: js/wall-posters.js), the Small Powder Blue Shelf and Potpourri
+ * Pillar (Back) (#2082, #2086, ours: js/decor-sizes.js), and The
  * Testers' Lab Tiers 3 & 4 extracted CC0 styles (9301-9325), so each changes its style through
  * the same picker, prices and history as any furniture.
  */
 export const FURNITURE_UPGRADES = mergeLabFurnitureUpgrades({
   ...CATALOG_UPGRADES,
+  ...Object.fromEntries(Object.entries(DECOR_SIZE_UPGRADES).map(([cls, rows]) => [cls, Object.freeze({
+    ...CATALOG_UPGRADES[cls],
+    upgrades: Object.freeze({ ...CATALOG_UPGRADES[cls].upgrades, ...rows }),
+  })])),
   ...TROPHY_CASE_UPGRADES,
   ...BOOKCASE_UPGRADES,
   ...SNAP_FRAME_UPGRADES,
