@@ -42,9 +42,9 @@ import {
   leaveTesterLab,
   returnFromWeirdRoom,
   testerLabFeature,
-} from '../public/js/features/tester-lab-feature.js?v=f8455936';
+} from '../public/js/features/tester-lab-feature.js?v=eab3599a';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=f7b6dad7';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=f45bd8d5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';

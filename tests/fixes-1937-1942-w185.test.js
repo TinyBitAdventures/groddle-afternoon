@@ -16,7 +16,7 @@ import { seatedPoseFor } from '../public/js/avatar-anims.js?v=7fe9e3ff';
 import { lyingPose, restKind } from '../public/js/sit-lie.js?v=a8216ea8';
 import { dressTower, homeFrontsState, resetHomeFrontsForTests, setHomeStreetOwner, tickHomeFronts } from '../public/js/home-front.js?v=a788bd1e';
 import { composeTower } from '../public/js/home-tower.js?v=435573f9';
-import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=19067701';
+import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=a5d7d0c6';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=989ffe24';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

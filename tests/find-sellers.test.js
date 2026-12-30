@@ -11,8 +11,8 @@ import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page } from './social-fake-dom.js';
-import { FIND_SELLERS_TEXT, alreadyThere, canSeekSellers, matchItems, normalizeSellers, saleLine } from '../public/js/find-sellers.js?v=3bbafabd';
-import { createFindSellersWindow } from '../public/js/ui/find-sellers-window.js?v=5deacd9b';
+import { FIND_SELLERS_TEXT, alreadyThere, canSeekSellers, matchItems, normalizeSellers, saleLine } from '../public/js/find-sellers.js?v=f9fa8c1b';
+import { createFindSellersWindow } from '../public/js/ui/find-sellers-window.js?v=5986e95c';
 
 const answer = (over = {}) => normalizeSellers({
   class: 'apple', page: 1, per: 10, total: 3, more: false,

@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatBuffRemaining } from '../public/js/buffs.js?v=b29fe1a4';
+import { formatBuffRemaining } from '../public/js/buffs.js?v=4df402ae';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

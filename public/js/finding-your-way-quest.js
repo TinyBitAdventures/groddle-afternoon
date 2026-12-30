@@ -26,7 +26,7 @@
  * iMG, mood and energy only: the site's ledger credits currants and items only for its own table.
  */
 import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=91b002a5';
-import { finderThingFromEvent } from './finder.js?v=d66bd477';
+import { finderThingFromEvent } from './finder.js?v=ca0ef228';
 
 export const FINDING_YOUR_WAY_QUEST = 'finding_your_way';
 

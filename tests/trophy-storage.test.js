@@ -24,10 +24,10 @@ import { join } from 'node:path';
 import { createHomeDecorState, furnitureSize, listPlaceable, snapPlacement } from '../public/js/home-decor.js?v=e708da46';
 import { casePut, caseTake, grantFurnishings, privateTrophies } from '../public/js/old-house-storage.js?v=756fec96';
 import { apartmentDecorSeed } from '../public/js/apartment.js?v=163ae23a';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=5b4a8917';
-import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=83dd8cfc';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=91b7ea0b';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=78cc5fee';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=078eface';
+import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=bd7c4ff4';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a23797f8';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=169feb00';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { ROOM_15, ROOM_15_TSID, towerRoomByTsid } from '../public/js/tower-rooms.js?v=e636bd28';
 import { ROOM_15_ART } from '../public/js/tower-room-15-art.js?v=f0e847e8';
 import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=00507263';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=2bb13dfc';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=06480bca';
 import { assertStreetGeometry, barriersScreen, ladderTopDeck, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { JUMP_SPEED, NORMAL_BUFF, TERMINAL_VY, avatarGround, jumpApex, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=a8bbd053';
 import { doorAt, insideBottomRect } from '../public/js/doors.js?v=c68aff30';

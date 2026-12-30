@@ -10,7 +10,7 @@
  * address. Pure: no DOM, no engine.
  */
 import { lotName } from './quarter.js?v=212c234b';
-import { treehouseLotName } from './treehouse.js?v=8fa3ef86';
+import { treehouseLotName } from './treehouse.js?v=ccd0b41a';
 import { placeName, readPlaceName } from './home-rooms.js?v=6bb87bd6';
 import { HOME_KINDS, HOME_KIND_NAMES, homeKindRow } from './home-kinds.js?v=c82a73fb';
 import { homeNameOf } from './home-names.js?v=71835cad';

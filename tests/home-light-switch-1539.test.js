@@ -10,14 +10,14 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { LIGHT_TEXT, lightPickerRows, onlyThisLight, onlyThisWouldChange, pieceLightLevel } from '../public/js/home-lights.js?v=54591cab';
-import { FURNITURE_FIELDS } from '../public/js/home-arrange.js?v=e92474b3';
+import { FURNITURE_FIELDS } from '../public/js/home-arrange.js?v=f74b40e7';
 import {
   LIGHT_SWITCH_ART, LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ON_PATH, LIGHT_SWITCH_PLATES, LIGHT_SWITCH_TEXT, setSwitchPlate, switchPlateOf, MAX_WIRES,
   canWire, cleanWires, flipSwitch, isLightSwitch, switchIsOn, switchesReady, toggleWire, wiredLights,
 } from '../public/js/home-light-switch.js?v=5d11f865';
 import { furnitureDef, listPlaceable, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=e708da46';
 import { tradeRefusal } from '../public/js/tradeable.js?v=2e257171';
-import { canSellClass } from '../public/js/home-street-mp.js?v=4559c746';
+import { canSellClass } from '../public/js/home-street-mp.js?v=7681b66a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

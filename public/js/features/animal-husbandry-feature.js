@@ -160,7 +160,7 @@ import { flightGroundFor } from '../street-ecology.js?v=4d09978b';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=8099c64d';
+import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=b0ee9b1b';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=d20f70c1';
@@ -172,7 +172,7 @@ import { createPackedLoader } from '../packed-sheets.js?v=c7deafaa';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=f4d372c5';
-import { questRoomConverse } from './quest-instances-feature.js?v=b456829c';
+import { questRoomConverse } from './quest-instances-feature.js?v=cedd87f7';
 
 export const HUSBANDRY_FEATURE_ID = 'animal-husbandry';
 export const BATTERFLY_GROUP = 'batterfly';

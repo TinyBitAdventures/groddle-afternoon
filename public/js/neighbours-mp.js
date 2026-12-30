@@ -37,7 +37,7 @@ import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, placeOf } from './home-kinds.j
 import { blockOf, lotHouseOf } from './quarter.js?v=212c234b';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
 import { cleanCopyTag } from './tools.js?v=efaa113d';
-import { cleanHome, homeKind, homeNoun, keyPlace } from './home-keys.js?v=986352a3';
+import { cleanHome, homeKind, homeNoun, keyPlace } from './home-keys.js?v=2961566e';
 
 export { keyPlace };
 

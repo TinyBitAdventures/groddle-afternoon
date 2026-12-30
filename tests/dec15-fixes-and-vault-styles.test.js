@@ -14,7 +14,7 @@ import { APT_DOOR, APT_LEFT_WALL_CLIP, apartmentRoom } from '../public/js/apartm
 import { GRINDER_TOOLS, HOE_TOOLS, WATERING_CAN_TOOLS, createToolConditionState } from '../public/js/tools.js?v=efaa113d';
 import { WOOD_TOOLS } from '../public/js/woodcutting.js?v=08bfa215';
 import { STS_TOOLS } from '../public/js/smuggling.js?v=0c9a3870';
-import { TOOLS as PENALTY_TOOLS } from '../public/js/quest-rooms/penalty.js?v=8fbe9e59';
+import { TOOLS as PENALTY_TOOLS } from '../public/js/quest-rooms/penalty.js?v=c2536c89';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { recipeToolChosen } from '../public/js/making.js?v=221328fd';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=e1cfb341';

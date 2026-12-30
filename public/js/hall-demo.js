@@ -37,7 +37,7 @@ import { HALL_LAMP, LIBRARY_KIT } from './group-hall-furniture.js?v=efc6c979';
 import { freeOf } from './hall-free-box.js?v=9a795c32';
 import { demoGuestCall, demoGuestCard } from './hall-guestbook-demo.js?v=6975c26c';
 import { mayTune, normalizeRadio, partyPick } from './birthday-party.js?v=2505079e';
-import { arrangeOnlyChange } from './home-steward.js?v=6af0a655';
+import { arrangeOnlyChange } from './home-steward.js?v=aa06c677';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 import { HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=67b64d35';
 

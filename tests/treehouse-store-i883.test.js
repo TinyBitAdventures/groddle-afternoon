@@ -10,12 +10,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYard, treehouseYardWalls } from '../public/js/treehouse.js?v=8fa3ef86';
+import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYard, treehouseYardWalls } from '../public/js/treehouse.js?v=ccd0b41a';
 import { TREEHOUSE_STORE as S, TREEHOUSE_STORE_CLASS, TREEHOUSE_STORE_TEXT, inTreehouseStore, treehouseStoreDrop, treehouseStoreLadder, treehouseStoreStep, treehouseStoreVerbs } from '../public/js/treehouse-store.js?v=f6203f08';
 import { landingY, underFloorRestY } from '../public/js/walk-surface.js?v=76abded5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=store883';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=5b4a8917';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=078eface';
 import { DROP_TEXT, atticPickupRule, isHouseAtticStack, isOwnerOnlyStack, isTreehouseStoreStack } from '../public/js/drops-mp.js?v=8bc07f57';
 import { jumpChain, strandedRuns, sweepJumps, walk } from './jump-sweep.js';
 
@@ -114,7 +114,7 @@ describe('its hatch, its ladder and the place a thing lands', () => {
   });
 
   it('mounts the hatch front rim and deck front lip above avatars (zIndex 85) so climbers pass through the hole, not outside it', async () => {
-    const { TREEHOUSE_HATCH_FRONT_Z, treehouseStoreSprites } = await import('../public/js/treehouse-store-view.js?v=473776a4');
+    const { TREEHOUSE_HATCH_FRONT_Z, treehouseStoreSprites } = await import('../public/js/treehouse-store-view.js?v=624114f2');
     assert.ok(TREEHOUSE_HATCH_FRONT_Z > 50 && TREEHOUSE_HATCH_FRONT_Z < 90, `zIndex ${TREEHOUSE_HATCH_FRONT_Z} between avatar (50) and front furniture (90)`);
     class MockNode {
       constructor() { this.children = []; }

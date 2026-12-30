@@ -19,7 +19,7 @@ import { BEMOAN_VERB, meltSnoCones, snoConesFeature } from '../public/js/feature
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=d4177930';
 import { groundStacks } from '../public/js/ground-stacks.js?v=22792362';
 import { bemoanSnoCone } from '../public/js/sno-cones.js?v=926481c9';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=91b7ea0b';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a23797f8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STREET = 'GQRMM1200BLOCK1';

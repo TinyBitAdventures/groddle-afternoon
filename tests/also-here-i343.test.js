@@ -7,9 +7,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { alsoHereLine, alsoHerePlaces } from '../public/js/map-also-here.js?v=fcbeeb87';
-import { HALL_DOORS, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=81d7c7a6';
+import { HALL_DOORS, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=0270138c';
 import { SUBWAY_LINE } from '../public/js/subway-line.js?v=d74b3ee0';
-import { DINO_DOOR_STREETS } from '../public/js/map-graph.js?v=554ec9ec';
+import { DINO_DOOR_STREETS } from '../public/js/map-graph.js?v=2aa28e61';
 
 const halls = Object.values(HALL_DOORS);
 const STREETS = JSON.parse(readFileSync(new URL('../public/assets/streets/index.json', import.meta.url), 'utf8')).streets;

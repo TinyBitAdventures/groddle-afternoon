@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { cleanHomeNames, homeNameKey, homeNameOf, HOME_NAMES_TEXT, moveHomeName, readHomeName, withHomeName } from '../public/js/home-names.js?v=71835cad';
-import { homeName, keyHomes, namedHome, receivedName, yourHome } from '../public/js/home-keys.js?v=986352a3';
+import { homeName, keyHomes, namedHome, receivedName, yourHome } from '../public/js/home-keys.js?v=2961566e';
 import { finderWhere } from '../public/js/item-finder.js?v=87471188';
 import { homeNamesFeature as F } from '../public/js/features/home-names-feature.js?v=f3d83a79';
 

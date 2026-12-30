@@ -7,11 +7,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FROM_LIST_VERBS, PLAYER_TARGET_FEATURE, listPlayerTarget, opensPlayerMenu, playerMenuRows } from '../public/js/ui/player-menu.js?v=c8a30993';
+import { FROM_LIST_VERBS, PLAYER_TARGET_FEATURE, listPlayerTarget, opensPlayerMenu, playerMenuRows } from '../public/js/ui/player-menu.js?v=a944ed10';
 import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=de7bfb6f';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=4ca5799d';
 import { BUDDY_VERBS } from '../public/js/buddies.js?v=3f9c3eec';
-import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=eba5e670';
+import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=aab987b5';
 import { PARTY_FEATURE_ID } from '../public/js/features/party-feature.js?v=30872278';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
