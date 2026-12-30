@@ -836,6 +836,11 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Loading your snaps', 'snaps');
     },
 
+    /** I961: the snaps your buddies put on the Snaps page (src/Snaps.php buddies): { today, snaps, next }; `before` is the last `next`. */
+    async buddySnaps(before = '') {
+      return buddyCall('Loading your buddies\' snaps', `snaps/buddies${before ? `?before=${encodeURIComponent(String(before))}` : ''}`);
+    },
+
     async saveSnap(snap) {
       return buddyCall('Saving the snap', 'snaps', { method: 'POST', body: snap });
     },

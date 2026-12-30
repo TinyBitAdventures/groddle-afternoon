@@ -89,6 +89,7 @@ export default {
         '**Hide location**, on the card before you save, shows “Somewhere in Ur” instead of the street.',
         '**Edit** opens the Darkroom, to change the caption, the crop or the filter later, or make the snap public.',
         '**Send to…** gives it to a buddy in a private message. Only a public snap can be sent, so a private one asks you first.',
+        'The **Buddies** tab at the top of the Snaps window shows the snaps your buddies made public. You can look at one large, or send its owner a private message about it.',
       ],
     },
   ],

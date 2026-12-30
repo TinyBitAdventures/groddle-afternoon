@@ -22,6 +22,8 @@
  *   short URL. A Snap starts private; a public one shows on your profile
  *   page (the site's /players/<you>/snaps/<id>/) and may come up on other
  *   players' Cameras.
+ * - The window's Buddies tab (I961, js/buddy-snaps.js): the snaps your buddies put on the website's
+ *   Snaps page, to view full size, to send their owner an IM about, or to report. No notes or likes.
  * - The Camera: the Toy Vendor sells it (catalog_stores.js 1455-1458, 1100);
  *   "take a picture with" (items/camera.js 93-119) opens the snap travel
  *   screen (SnapTravelView.as): "In Soviet <street>, picture takes you!", a
@@ -94,6 +96,10 @@ import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=bb1
 import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=80d00fd4';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=4cfc3d46';
 
+import { BUDDY_SNAPS_TEXT as BT, buddySnaps, joinSnaps } from '../buddy-snaps.js';
+import { openReportView } from '../note-view.js?v=8406cba4';
+import { SNAP_FRAME_TEXT, reportAnswerText } from '../snap-frame.js?v=6b274150';
+
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';
 const CAMERA_MODE_VERB = 'camera_mode';
@@ -151,6 +157,14 @@ const STYLE = `
 .snap-win-head { display: flex; gap: var(--sp-5); align-items: center; padding: var(--sp-6) var(--sp-7) var(--sp-3); }
 .snap-win-head h2 { margin: 0; font: 700 var(--fs-lg)/var(--lh-tight) var(--font-ui); color: var(--c-violet-36); }
 .snap-win-head span { color: var(--text-subtle); font-size: var(--fs-sm); }
+.snap-tabs { flex: none; display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+.snap-tabs button { height: 28px; padding: 0 var(--sp-5); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); font: var(--fw-heavy) var(--fs-sm)/var(--lh-tight) var(--font-ui); cursor: pointer; white-space: nowrap; }
+.snap-tabs button:hover { color: var(--text); }
+.snap-tabs button[aria-selected="true"] { background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-1); }
+.snap-tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.snap-shade-win .snap-win .snap-win-head h2 { flex: 0 1 auto; }
+:root.touch-phone .snap-tabs button { height: 34px; }
+.snap-more-row { display: flex; justify-content: center; margin-top: var(--sp-6); }
 .snap-win-x { margin-left: auto; border: 0; background: transparent; font: 700 var(--fs-xl)/var(--lh-none) var(--font-system); color: var(--text-subtle); cursor: pointer; padding: var(--sp-1) var(--sp-3); border-radius: var(--radius-sm); }
 .snap-win-camera { margin-left: auto; }
 .snap-win-camera + .snap-win-x { margin-left: 0; }
@@ -313,6 +327,7 @@ function createSession(engine) {
   // G738: a QA lever (js/qa-gate.js): solo, or online on a local host only.
   exposeQA('groddleSnaps', {
     state: () => ({ stage: s.travel?.stage || 'idle', dialog: s.dialog?.stage || 'closed', album: s.album, last: s.last, travelSnap: s.travel?.snap || null, viewer: s.viewer ? s.viewer.index : -1, size: s.size, lastSubjects: s.lastSubjects, darkroom: s.darkroom ? { id: s.darkroom.id, mode: s.darkroom.mode, ready: Boolean(s.darkroom.editor) } : null }),
+    buddySnaps: () => s.buddySnaps,
     album: () => loadAlbum(s, true),
     openAlbum: () => openAlbum(engine, s),
     openViewer: (index = 0) => openViewer(engine, s, index),
@@ -1248,10 +1263,11 @@ function openAlbum(engine, s) {
   const head = el('div', { class: 'snap-win-head ui-sheet-head' });
   const count = el('span', { class: 'panel-meta', 'data-snaps-count': '' });
   const x = el('button', { type: 'button', class: 'snap-win-x ui-sheet-x', 'aria-label': `${T.close} (Esc)` }, '×');
-  const title = el('h2', { id: 'snaps-title', class: 'ui-sheet-title', tabindex: '-1' }, T.title);
+  const title = el('h2', { id: 'snaps-title', class: 'ui-sheet-title', tabindex: '-1' }, BT.title);
+  const tabs = el('div', { class: 'snap-tabs', role: 'tablist', 'aria-label': BT.whose });
   const camBtn = el('button', { type: 'button', class: 'snap-chip snap-win-camera', 'data-snaps-camera': '' }, T.openCamera);
-  head.append(el('img', { class: 'ui-sheet-icon mp-modern-only', src: itemIcon(CAMERA_CLASS), alt: '' }), title, camBtn, x);
-  const body = el('div', { class: 'snap-win-body ui-sheet-body' });
+  head.append(el('img', { class: 'ui-sheet-icon mp-modern-only', src: itemIcon(CAMERA_CLASS), alt: '' }), title, tabs, camBtn, x);
+  const body = el('div', { class: 'snap-win-body ui-sheet-body', role: 'tabpanel' });
   const foot = el('div', { class: 'snap-win-foot ui-sheet-foot' });
   const esc = el('span', { class: 'ui-sheet-esc mp-modern-only' });
   esc.append(el('span', { class: 'kcap' }, 'Esc'), document.createTextNode(' close'));
@@ -1346,12 +1362,139 @@ function openAlbum(engine, s) {
     });
     body.append(grid);
   };
-  shade.redraw = draw;
-  body.append(el('p', { class: 'snap-note' }, 'Loading…'));
-  loadAlbum(s, true).then(() => { draw(); publish(engine, s); }).catch((err) => {
-    body.replaceChildren(el('p', { class: 'snap-note' }, err?.message || T.failed));
-  });
+  // I961: which tab shows. Each opens fresh from the site, and an answer for the other one is dropped.
+  let tab = 'yours';
+  const tabButtons = {};
+  const shows = (which) => s.win === shade && tab === which;
+  const tell = (line) => body.replaceChildren(el('p', { class: 'snap-note' }, line));
+  const openYours = () => {
+    count.textContent = '';
+    tell(BT.loading);
+    loadAlbum(s, true).then(() => { if (shows('yours')) draw(); publish(engine, s); }).catch((err) => {
+      if (shows('yours')) tell(err?.message || T.failed);
+    });
+  };
+  const openBuddies = () => {
+    count.textContent = BT.foot;
+    s.buddySnaps = null;
+    tell(BT.loading);
+    loadBuddySnaps(s).then(() => { if (shows('buddies')) drawBuddySnaps(engine, s, body, close); }).catch((err) => {
+      if (shows('buddies')) tell(err?.status === 404 ? BT.notYet : err?.message || T.failed);
+    });
+  };
+  const pick = (which) => {
+    if (tab === which) return;
+    tab = which;
+    for (const [k, b] of Object.entries(tabButtons)) b.setAttribute('aria-selected', String(k === tab));
+    body.scrollTop = 0;
+    (tab === 'yours' ? openYours : openBuddies)();
+    publish(engine, s);
+  };
+  for (const which of ['yours', 'buddies']) {
+    const b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(which === tab), 'data-snaps-tab': which }, BT[which]);
+    b.addEventListener('click', () => pick(which));
+    tabButtons[which] = b;
+    tabs.append(b);
+  }
+  shade.redraw = () => { if (tab === 'yours') draw(); };
+  openYours();
   title.focus({ preventScroll: true });
+}
+
+/** I961: your buddies' shared Snaps from the site: the first ones, or (`more`) the next ones after them. */
+async function loadBuddySnaps(s, more = false) {
+  const had = more ? s.buddySnaps : null;
+  const out = await s.account.buddySnaps(had?.next || '');
+  s.buddySnaps = { snaps: joinSnaps(had?.snaps || [], buddySnaps(out)), next: typeof out?.next === 'string' ? out.next : '' };
+  return s.buddySnaps;
+}
+
+/** I961: Send an IM to a Snap's owner: the window goes, and the usual conversation opens. */
+function imOwner(engine, snap, close) {
+  close();
+  engine.query?.('imOpen', Number(snap.owner.id), snap.owner.name, engine);
+}
+
+/** I961: the Buddies tab: each Snap with who shared it and the day, View and Send an IM. */
+function drawBuddySnaps(engine, s, body, close) {
+  const { snaps, next } = s.buddySnaps;
+  body.replaceChildren();
+  if (!snaps.length && !next) {
+    body.append(el('p', { class: 'snap-note', 'data-snaps-buddies-none': '' }, BT.empty), el('p', { class: 'snap-note' }, BT.emptyHow));
+    return;
+  }
+  const canIm = Boolean(engine.query?.('imReady', engine));
+  const grid = el('div', { class: 'snap-grid' });
+  snaps.forEach((snap, index) => {
+    const c = el('div', { class: 'snap-card', 'data-snap-id': String(snap.id) });
+    const open = el('button', { type: 'button', class: 'snap-card-open', 'data-snap-open': String(snap.id), 'aria-label': `${T.view}: ${snap.caption || snap.owner.name}` });
+    const size = snap.width > 0 && snap.height > 0 ? { width: String(snap.width), height: String(snap.height) } : {};
+    open.append(el('img', { alt: '', src: isSnapUrl(snap.small) ? snap.small : snap.url, loading: 'lazy', decoding: 'async', ...size }));
+    const show = (from) => openViewer(engine, s, index, from, {
+      list: () => s.buddySnaps?.snaps || [],
+      draw: (at, button, viewer) => drawBuddyActions(engine, s, at, button, viewer, canIm ? close : null),
+    });
+    open.addEventListener('click', () => show(open));
+    c.append(open, el('b', {}, [snap.owner.name, snap.when].filter(Boolean).join(' · ')));
+    if (snap.caption) c.append(el('i', {}, snap.caption));
+    const links = el('div', { class: 'snap-card-links' });
+    const view = el('button', { type: 'button', class: 'snap-link', 'data-snap-card-view': String(snap.id) }, T.view);
+    view.addEventListener('click', () => show(view));
+    links.append(view);
+    if (canIm) {
+      const im = el('button', { type: 'button', class: 'snap-link', 'data-snap-card-im': String(snap.owner.id), title: BT.imTip(snap.owner.name) }, BT.im);
+      im.addEventListener('click', () => imOwner(engine, snap, close));
+      links.append(im);
+    }
+    // The website shows four a day from one player, and links to the rest: so does this.
+    if (snap.more > 0 && snap.all) links.append(el('a', { class: 'snap-link', href: snap.all, target: '_blank', rel: 'noopener', 'data-snap-card-all': String(snap.owner.id) }, BT.moreFrom(snap.more, snap.owner.name)));
+    c.append(links);
+    grid.append(c);
+  });
+  body.append(grid);
+  if (!next) return;
+  const row = el('div', { class: 'snap-more-row' });
+  const more = el('button', { type: 'button', class: 'snap-chip', 'data-snaps-older': '' }, BT.more);
+  more.addEventListener('click', async () => {
+    more.disabled = true;
+    const at = snaps.length;
+    try {
+      await loadBuddySnaps(s, true);
+      if (!row.isConnected) return;
+      drawBuddySnaps(engine, s, body, close);
+      const first = s.buddySnaps.snaps[at];
+      (first ? body.querySelector(`[data-snap-open="${first.id}"]`) : body.querySelector('[data-snaps-older]'))?.focus?.({ preventScroll: true });
+    } catch (err) {
+      more.disabled = false;
+      engine.toast?.(err?.message || T.failed, 2600);
+    }
+  });
+  row.append(more);
+  body.append(row);
+}
+
+/** I961: the viewer on a buddy's Snap: Send an IM, and Report (as on the website, the Snap Frame's own words). */
+function drawBuddyActions(engine, s, snap, button, viewer, close) {
+  viewer.meta([snap.owner.name, placeText(snap), snap.when]);
+  if (close) button('im', BT.im, () => imOwner(engine, snap, close), { title: BT.imTip(snap.owner.name) });
+  button('report', BT.report, () => {
+    openReportView({
+      kicker: BT.reportKicker,
+      title: SNAP_FRAME_TEXT.reportTitle,
+      label: SNAP_FRAME_TEXT.reportLabel,
+      hint: SNAP_FRAME_TEXT.reportHint,
+      send: SNAP_FRAME_TEXT.reportSend,
+      onSend: async (why) => {
+        try {
+          const out = reportAnswerText(await s.account.reportSnap(snap.owner.id, snap.id, String(why || '').slice(0, 500)));
+          viewer.say(out.text);
+          return out;
+        } catch (err) {
+          return { ok: false, text: err?.message || SNAP_FRAME_TEXT.reportFailed };
+        }
+      },
+    });
+  });
 }
 
 /** The album window's grid drawn again (after a change in the viewer). */
@@ -1383,10 +1526,11 @@ function focusables(root) {
  * The full-size viewer over everything: the Snap uncropped on a dark scrim,
  * its caption, street and date, Previous and Next (arrow keys, a swipe),
  * and its actions (viewerActions). Escape closes it; Tab stays inside it;
- * focus goes back to the card that opened it.
+ * focus goes back to the card that opened it. `other` (I961) shows somebody else's Snaps
+ * instead of your album: { list(), draw(snap, button, { meta(words), say(line) }) }, with none of your own actions.
  */
-function openViewer(engine, s, index = 0, returnTo = null) {
-  const list = () => s.album?.snaps || [];
+function openViewer(engine, s, index = 0, returnTo = null, other = null) {
+  const list = other ? other.list : () => s.album?.snaps || [];
   if (!list().length) return false;
   closeViewer(engine, s);
   const shade = el('div', { class: 'snap-viewer', role: 'dialog', 'aria-modal': 'true', 'aria-label': T.viewer, 'data-snap-viewer': '' });
@@ -1485,14 +1629,22 @@ function openViewer(engine, s, index = 0, returnTo = null) {
     caption.textContent = snap.caption || '';
     caption.hidden = !snap.caption;
     meta.textContent = [placeText(snap), snapDate(snap.at), T.position(v.index + 1, list().length)].filter(Boolean).join(' · ');
-    state.textContent = snapStanding(snap).note;
+    state.textContent = other ? '' : snapStanding(snap).note;
     prev.disabled = viewerStep(list().length, v.index, -1) < 0;
     next.disabled = viewerStep(list().length, v.index, 1) < 0;
     confirm.hidden = true;
     actions.hidden = false;
-    edit.hidden = !darkroomState(snap, upgrades(engine)).ok;
+    edit.hidden = Boolean(other) || !darkroomState(snap, upgrades(engine)).ok;
     actions.replaceChildren();
     off.clear();
+    if (other) {
+      other.draw(snap, button, {
+        meta: (words) => { meta.textContent = [...words, T.position(v.index + 1, list().length)].filter(Boolean).join(' · '); },
+        say: (line) => { if (s.viewer === v) msg.textContent = line; },
+      });
+      publish(engine, s);
+      return;
+    }
     for (const action of viewerActions(snap, { send: canSend() })) {
       if (action === 'send') {
         button('send', SNAP_SEND_TEXT.action, openSend, { 'aria-expanded': String(Boolean(send)) });
