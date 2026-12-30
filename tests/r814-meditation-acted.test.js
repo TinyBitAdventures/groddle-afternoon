@@ -124,7 +124,7 @@ describe('#814 any action ends meditation', () => {
   it('I1256: a Musicblock may play while you meditate, and only that', () => {
     const engine = meditateThen({ kind: 'play', classTsid: 'musicblock_bb_1' });
     assert.ok(meditationFeature._session(), 'the tune leaves it running');
-    assert.deepEqual(engine.activity.filter((l) => /meditat/i.test(l)), []);
+    assert.equal(engine.activity.length, 1, 'its opening line (one of several) and no word of it ending');
     meditationFeature._mpReset();
     for (const act of [{ kind: 'drop', classTsid: 'musicblock_bb_1' }, { kind: 'use', classTsid: 'musicblock_bb_1' }, { kind: 'play', classTsid: 'harmonica' }, { kind: 'menu', classTsid: 'musicblock_bb_1' }]) {
       meditateThen(act);
