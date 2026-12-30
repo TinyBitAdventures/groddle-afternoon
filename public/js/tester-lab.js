@@ -537,6 +537,11 @@ export const TESTER_LAB_TEXT = Object.freeze({
   featuresNewLead: 'New in the Lab for testers. Turn on any you want to try: they work everywhere in the game, not just in the Lab.',
   featuresFoot: 'Change these any time with Features at the top of the Lab.',
   featuresAll: 'See all Lab features',
+  // #2060 (Osprey; Austin 2026-12-29: opt-in, off by default, so helpful players who don't test are never pushed).
+  newsTitle: 'Pop up when there is something new to test',
+  newsDesc: 'On: when there is something new in the Lab, this window opens the next time you start the game, wherever you are. Off: nothing pops up, and new things wait here under Features, marked New.',
+  newsOnToast: 'New things to test will pop up when you start the game.',
+  newsOffToast: 'New things to test will wait in the Lab, under Features.',
   featuresDone: 'Done',
   guide: 'Lab Guide',
   guideTip: "Quick guide to how The Testers' Lab works",
@@ -592,7 +597,7 @@ export const TESTER_LAB_GUIDE = Object.freeze({
     Object.freeze({
       id: 'lab-features',
       heading: 'Lab Features',
-      body: 'Press Features at the top of the Lab to turn features still being tested (Key Ring, Currants Ledger, Made for You) on or off. They work everywhere in the game.',
+      body: 'Press Features at the top of the Lab to turn features still being tested (Key Ring, Currants Ledger, Made for You) on or off. They work everywhere in the game. One more switch there pops up new features when you start the game. It starts off.',
     }),
     Object.freeze({
       id: 'keepsakes-buttons',
@@ -702,7 +707,8 @@ export function isTesterLabTsid(tsid) {
 
 /**
  * Clean persisted testerLabState slice:
- * { unlockedTier: 0..5, stylesUnlocked: bool, keepsakes: string[], wallJumpLab: bool, architectPlaque?: bool }.
+ * { unlockedTier: 0..5, stylesUnlocked: bool, keepsakes: string[], wallJumpLab: bool, architectPlaque?: bool,
+ *   flagsSeen?: string[], newsPopup?: true }.
  */
 export function normalizeTesterLabState(raw) {
   const rawTier = Math.max(0, Math.min(5, Math.floor(Number(raw?.unlockedTier) || 0)));
@@ -717,6 +723,8 @@ export function normalizeTesterLabState(raw) {
   if (raw?.architectPlaque === true) out.architectPlaque = true;
   const flagsSeen = Array.isArray(raw?.flagsSeen) ? TESTER_LAB_FLAGS.map((f) => f.id).filter((id) => raw.flagsSeen.includes(id)) : [];
   if (flagsSeen.length) out.flagsSeen = flagsSeen;
+  // #2060: the tester asked for new Lab features to pop up right away (off unless they turned it on).
+  if (raw?.newsPopup === true) out.newsPopup = true;
   return out;
 }
 

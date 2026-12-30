@@ -16,10 +16,10 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=b3abae6d';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=adc4df55';
 import { madeChoice } from '../made-for-you.js?v=252637e0';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
-import { MADE_TEXT } from './made-for-you-feature.js?v=fa57825c';
+import { MADE_TEXT } from './made-for-you-feature.js?v=afd9c6b0';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -32,18 +32,18 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { sceneAnim } from '../deco-anim.js?v=b5809ebd';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=b22467eb';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=b67a943f';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=385139fe';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=02f379f2';
+import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=242b26f4';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=389e2c38';
 import { lotHouseArt } from '../lot-houses.js?v=7c8e1d0e';
-import { ownStaffPlaque } from '../staff-plaque.js?v=1c55348f';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=70d1c06a';
+import { ownStaffPlaque } from '../staff-plaque.js?v=40e8840b';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=ce69a384';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=9fa0a180';
-import { libraryJob } from '../group-hall-library.js?v=9a37bedf';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=253d355b';
+import { libraryJob } from '../group-hall-library.js?v=51e8e33d';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -87,7 +87,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=504627c1';
+} from '../tester-lab.js?v=e28caf51';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -157,6 +157,11 @@ let lowGravityUntil = 0;
 let animClock = 0;
 let askAt = 0;
 const ASK_AFTER_MS = 1200;
+// #2060: a tester who turned on Pop up when there is something new to test is asked once a page load,
+// wherever they are, a few seconds after the game starts (askAnywhere); off, nothing pops up.
+let askAnywhere = false;
+let askedAnywhere = false;
+const ASK_ANYWHERE_AFTER_MS = 4000;
 
 let hud = null; // { bar, title, tierBadge, gravBadge, clearanceBtn, leaveBtn }
 let modalHost = null;
@@ -191,6 +196,7 @@ function syncEngineState(engine) {
     wallJumpLab: labState.wallJumpLab,
     ...(labState.architectPlaque ? { architectPlaque: true } : {}),
     ...(labState.flagsSeen ? { flagsSeen: [...labState.flagsSeen] } : {}),
+    ...(labState.newsPopup ? { newsPopup: true } : {}),
   };
   if (engine.testerLabState && typeof engine.testerLabState === 'object') {
     for (const k of Object.keys(engine.testerLabState)) delete engine.testerLabState[k];
@@ -210,6 +216,7 @@ function readEngineState(engine) {
     wallJumpLab: labState.wallJumpLab || st.wallJumpLab === true,
     architectPlaque: labState.architectPlaque || st.architectPlaque === true,
     flagsSeen: [...(labState.flagsSeen || []), ...(Array.isArray(st.flagsSeen) ? st.flagsSeen : [])],
+    newsPopup: labState.newsPopup === true || st.newsPopup === true,
   });
   labState = merged;
   syncEngineState(engine);
@@ -928,6 +935,47 @@ function featureCard(engine, f, fresh) {
   ]);
 }
 
+/** #2060: is Pop up when there is something new to test on (off unless the tester turned it on)? */
+export const labNewsPopupOn = () => labState.newsPopup === true;
+
+/** #2060: the tester's own switch for the pop up, kept in their save (online too: the save is their Minn save). */
+export function setLabNewsPopup(on, engine) {
+  labState = normalizeTesterLabState({ ...labState, newsPopup: on === true });
+  syncEngineState(engine);
+  engine?.save?.();
+  return labNewsPopupOn();
+}
+
+function newsCard(engine) {
+  const toggle = el('button', {
+    type: 'button',
+    class: 'tlab-switch',
+    role: 'switch',
+    'aria-checked': String(labNewsPopupOn()),
+    'aria-labelledby': 'tlab-news-title',
+    'aria-describedby': 'tlab-news-desc',
+    'data-tlab-news-popup': '1',
+    onclick: () => {
+      const on = setLabNewsPopup(!labNewsPopupOn(), engine);
+      toggle.setAttribute('aria-checked', String(on));
+      word.textContent = on ? 'On' : 'Off';
+      engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
+      engine.toast?.(on ? TESTER_LAB_TEXT.newsOnToast : TESTER_LAB_TEXT.newsOffToast, 3400);
+      note(engine, on ? 'news-popup:on' : 'news-popup:off');
+    },
+  });
+  const word = el('span', { class: 'tlab-switch-word', 'aria-hidden': 'true', text: labNewsPopupOn() ? 'On' : 'Off' });
+  toggle.append(word, el('i', { 'aria-hidden': 'true' }));
+  return el('div', { class: 'tlab-card tlab-feature tlab-news', 'data-tlab-news': '1' }, [
+    el('img', { src: itemIcon('artifact_ear_trumpet'), alt: '' }),
+    el('div', {}, [
+      el('div', { class: 'tlab-card-row' }, [el('h3', { id: 'tlab-news-title', text: TESTER_LAB_TEXT.newsTitle })]),
+      el('p', { id: 'tlab-news-desc', text: TESTER_LAB_TEXT.newsDesc }),
+    ]),
+    toggle,
+  ]);
+}
+
 /** The Lab's features with their switches; only: the new ones alone, as a visit asks about them. */
 export function openFeaturesModal(engine, { only = null } = {}) {
   const fresh = newLabFlags(labState.flagsSeen, labFlagOn).map((f) => f.id);
@@ -940,6 +988,7 @@ export function openFeaturesModal(engine, { only = null } = {}) {
     el('p', { class: 'tlab-lead', text: only ? TESTER_LAB_TEXT.featuresNewLead : TESTER_LAB_TEXT.featuresLead }),
     el('div', { class: 'tlab-card-list' }, list.map((f) => featureCard(engine, f, fresh.includes(f.id)))),
     only ? el('p', { class: 'tlab-lead', text: TESTER_LAB_TEXT.featuresFoot }) : null,
+    el('div', { class: 'tlab-card-list' }, [newsCard(engine)]),
     el('div', { class: 'tlab-actions is-stuck' }, [
       el('button', { type: 'button', class: 'tlab-btn primary', 'data-tlab-features-done': '1', text: TESTER_LAB_TEXT.featuresDone, onclick: () => closeModal() }),
       list.length < TESTER_LAB_FLAGS.length ? el('button', { type: 'button', class: 'tlab-btn', text: TESTER_LAB_TEXT.featuresAll, onclick: () => openFeaturesModal(engine) }) : null,
@@ -953,12 +1002,20 @@ export function openFeaturesModal(engine, { only = null } = {}) {
   note(engine, 'modal:features');
 }
 
-/** A visit asks once about the features new to this player, a moment after they arrive (solo QA: only with &labnew=1). */
+/**
+ * #2060 (Austin 2026-12-29: opt-in): only for a tester who turned on Pop up when there is something new
+ * to test. Then a visit to the Lab asks once about the features new to this player, a moment after they
+ * arrive, and so does a page load wherever they are (askAnywhere, once the game is not busy). Off, nothing
+ * pops up: the Lab's Features button still says how many are new. Solo QA: only with &labnew=1.
+ */
 function askNewFeatures(engine, now) {
   if (!askAt || now < askAt) return;
-  if (!here(engine) || !engine.started) { askAt = 0; return; }
+  if (!labNewsPopupOn() || !engine.started || (!askAnywhere && !here(engine))) { askAt = 0; askAnywhere = false; return; }
   if (activeModal) return;
+  if (!here(engine) && engine.busy?.({ ignoreHome: true, ignoreHold: true })) return;
   askAt = 0;
+  askAnywhere = false;
+  if (!testerLabAllowed(engine)) return;
   if (testerLabPreview(engine) && String(engine.param?.('labnew') || '') !== '1') return;
   const fresh = newLabFlags(labState.flagsSeen, labFlagOn).map((f) => f.id);
   if (fresh.length) openFeaturesModal(engine, { only: fresh });
@@ -2504,6 +2561,7 @@ export const testerLabFeature = {
       wallJumpLab: labState.wallJumpLab,
       ...(labState.architectPlaque ? { architectPlaque: true } : {}),
       ...(labState.flagsSeen ? { flagsSeen: [...labState.flagsSeen] } : {}),
+      ...(labState.newsPopup ? { newsPopup: true } : {}),
       ...(returnTo ? { returnTo } : {}),
     };
   },
@@ -2517,6 +2575,8 @@ export const testerLabFeature = {
       wallJumpLab: slice?.wallJumpLab === true || engine?.testerLabState?.wallJumpLab === true,
       architectPlaque: slice?.architectPlaque === true || engine?.testerLabState?.architectPlaque === true,
       flagsSeen: [slice?.flagsSeen, engine?.testerLabState?.flagsSeen].flatMap((x) => (Array.isArray(x) ? x : [])),
+      // The save's word when there is one (so Off sticks); else the state the game kept.
+      newsPopup: slice && typeof slice === 'object' ? slice.newsPopup === true : engine?.testerLabState?.newsPopup === true,
     });
     const back = slice?.returnTo;
     returnTo = back && typeof back.tsid === 'string' && /^[A-Z0-9_]{3,40}$/.test(back.tsid) && !isTesterLabTsid(back.tsid) && !isOldGroddleVaultTsid(back.tsid) && !isLabHome(back.tsid)
@@ -2639,6 +2699,11 @@ export const testerLabFeature = {
   },
 
   onTick(dtMs, now, engine) {
+    if (!askedAnywhere && engine.started && labNewsPopupOn() && testerLabAllowed(engine)) {
+      askedAnywhere = true;
+      if (!askAt) askAt = Date.now() + ASK_ANYWHERE_AFTER_MS;
+      askAnywhere = true;
+    }
     askNewFeatures(engine, Date.now());
     if (isMp(engine) && engine.started) ensureMp(engine);
     startQa(engine);
