@@ -40,6 +40,7 @@ import {
   overlayDensity,
   overlayFrameAt,
   overlayLifeMs,
+  playSheetOverlay,
   primeVectorFrames,
   sheetTexture,
   standPlacement,
@@ -81,6 +82,9 @@ export const OVERLAY_USES = Object.freeze({
   rainbow_randomkindness: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, sound: 'RAINBOW_RANDOMKINDNESS', src: 'items/random_kindness.js 314, players/player.js 3047-3048' },
   // W265: Rainbow Run completion celebration (players/player.js 3041, inc_quests.js).
   rainbow_goodjob: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, sound: 'RAINBOW_GOODJOB', src: 'players/player.js 3041' },
+  // I1054 completeQuest: High Jumper and the Rook Egg quest, and Rainbow Run's end (30 quoins). Its sheet is in the
+  // first manifest (overlays.json, the Rook's defeat plays it too), so showRainbow hands it to overlay-art.js.
+  rainbow_youdidit: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, sound: 'RAINBOW_YOUDIDIT', first: true, src: 'players/inc_quests.js 413-415, 1282-1285' },
   // W265: Emotional Bear hug overlay (inc_data_overlays.js 36, items/emotional_bear.js 54).
   emo_bear_hug: { type: 'pc', wh: 200, durationMs: 3000, dx: 0, dy: -20, loop: false, sound: 'EMO_BEAR_HUG', src: 'inc_data_overlays.js 36, items/emotional_bear.js 54' },
   // W265: Firefly Jar +1 catch pop (inc_data_overlays.js 43, items/firefly_jar.js 258).
@@ -348,7 +352,9 @@ export function primeMoreOverlayFrames(PIXI, key, { layer = null, wh = 0, resolu
  */
 export function showRainbow(PIXI, key, { layer, at, delayMs = null, holdMs = null, resolution = null } = {}) {
   const use = OVERLAY_USES[key] || RAINBOW;
-  return playOverlay(PIXI, key, { layer, at, wh: RAINBOW.wh, durationMs: RAINBOW.durationMs, loop: false, delayMs: delayMs ?? use.delayMs ?? 0, holdMs, resolution });
+  // `first`: the sheet is one of overlays.json's, which playOverlay does not read.
+  const play = use.first ? playSheetOverlay : playOverlay;
+  return play(PIXI, key, { layer, at, wh: RAINBOW.wh, durationMs: RAINBOW.durationMs, loop: false, delayMs: delayMs ?? use.delayMs ?? 0, holdMs, zIndex: 100000, resolution });
 }
 
 /** The sound a rainbow plays (players/player.js 3038-3065), or null. */

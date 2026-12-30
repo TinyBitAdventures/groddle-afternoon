@@ -28995,7 +28995,15 @@ function handleRookEggTarget(target, verbId) {
   announceQuestCompletions(
     updates.map((update) =>
       (update.classTsid || update.def?.classTsid) === ROOK_QUEST_ID
-        ? { ...update, onDismiss: () => returnFromRookWoods() }
+        ? {
+            ...update,
+            // I1054: completeQuest's rainbow (inc_quests.js 413-415) as the talk ends, then the way out 2.5 s
+            // later (rook_egg_smash.js onComplete_custom, instances_exit_delayed 2.5).
+            onDismiss: () => {
+              playerRainbow('rainbow_youdidit');
+              setTimeout(() => returnFromRookWoods(), 2500);
+            },
+          }
         : update
     )
   );

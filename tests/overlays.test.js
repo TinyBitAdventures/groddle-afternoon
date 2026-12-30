@@ -153,6 +153,32 @@ describe('OVERLAY_USES against GSJS', { skip: !hasGsjs && 'glitch-GameServerJS i
     assert.equal(OVERLAY_USES.rainbow_150coinstoday.sound, undefined);
   });
 
+  it('I1054: rainbow_youdidit for High Jumper, the Rook Egg and Rainbow Run (inc_quests.js 413-415, 1282-1285)', async () => {
+    const { OVERLAY_USES, rainbowSound, setMoreOverlays, showRainbow } = await overlays();
+    const quests = src('players/inc_quests.js');
+    assert.match(quests, /if \(in_array\(quest_class, \['high_jump', 'rook_egg_smash'\]\)\)\{\s*this\.show_rainbow\('rainbow_youdidit'\);/);
+    assert.match(quests, /apiSetTimer\('rainbow_run_victory', 2500\)\s*this\.show_rainbow\('rainbow_youdidit'\);\s*this\.playEmotionAnimation\('happy'\);/);
+    assert.equal(OVERLAY_USES.rainbow_youdidit.wh, 400);
+    // Its sheet is in the first manifest, so showRainbow must not look for it in this one.
+    const first = JSON.parse(read('assets/sprites/overlays/overlays.json'));
+    assert.ok(first.rainbow_youdidit && !manifest.rainbow_youdidit);
+    assert.ok(existsSync(join(pub, 'assets/sprites/overlays', first.rainbow_youdidit.file)));
+    const { SOUND_ALIASES, SOUND_FILES } = await import('../public/js/sound-keys.js');
+    const key = rainbowSound('rainbow_youdidit');
+    assert.equal(key, 'RAINBOW_YOUDIDIT');
+    assert.ok(existsSync(join(pub, SOUND_FILES[key] || SOUND_FILES[SOUND_ALIASES[key]])), 'its sound is a file we ship');
+    let asked = 0;
+    setMoreOverlays({ get rainbow_youdidit() { asked += 1; return null; } });
+    const h = showRainbow(null, 'rainbow_youdidit', { layer: null, at: () => ({ x: 0, y: 0 }) });
+    assert.equal(typeof h.cancel, 'function', 'played by overlay-art.js');
+    await h.done;
+    assert.equal(asked, 0);
+    setMoreOverlays(null);
+    // Where the two quests finish.
+    assert.match(read('js/quest-rooms/top-of-tree.js'), /ctx\.turnIn\(\)\.then\(\(\) => \{\s*if \(ctx\.data\.leaving\) return;\s*youDidIt\(ctx\);/);
+    assert.match(read('game.js'), /onDismiss: \(\) => \{\s*playerRainbow\('rainbow_youdidit'\);\s*setTimeout\(\(\) => returnFromRookWoods\(\), 2500\);/);
+  });
+
   it('fox_bait_ignite: 150 px, delta_x 60 toward the facing, delta_y -80, 4 s (fox_bait.js 115-138)', async () => {
     const { OVERLAY_USES } = await overlays();
     const b = block('items/fox_bait.js', "overlay_key_to_url('fox_bait_ignite')");

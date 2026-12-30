@@ -11,7 +11,8 @@
  * 45 s ("Oy! Activate a spinach. Then jump. It’s easy!!"). The location sets
  * ignore_quoin_limit and its quoins never respawn (items/quoin.js). The only
  * requirement is the `top_of_tree` flag; onComplete_custom then prompts "Just
- * jump off the tree to go back to where you were…".
+ * jump off the tree to go back to where you were…"; completeQuest shows rainbow_youdidit
+ * over the player at the same moment (players/inc_quests.js 413-415).
  *
  * The template geometry is lost. The supplied recording (cY1G2GIoJ94) shows a
  * white memory space, one tall straight trunk and needle-fan branches that
@@ -26,6 +27,7 @@
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
+import { rainbowSound, showRainbow } from '../overlays.js?v=e70fb683';
 
 export const TREE_W = 1400;
 export const TREE_H = 2320;
@@ -130,6 +132,16 @@ export const TREE_BASE = Object.freeze({
   /** World px under the ground the file's bottom edge sits: (820 - 795) * scale is about 13. */
   below: 12,
 });
+
+/** I1054 completeQuest (players/inc_quests.js 413-415): "You did it!" over the player as the Rock's talk ends. */
+function youDidIt(ctx) {
+  const p = ctx.player;
+  const layer = ctx.engine?.fxLayer || ctx.engine?.entityLayer;
+  if (!p || !ctx.PIXI || !layer) return;
+  showRainbow(ctx.PIXI, 'rainbow_youdidit', { layer, at: () => ({ x: p.x, y: p.y }), resolution: ctx.engine.resolution || 1 });
+  ctx.sound(rainbowSound('rainbow_youdidit'), { volume: 0.5 });
+  ctx.engine.setData?.('rainbow', 'rainbow_youdidit');
+}
 
 function drawTrunk(PIXI, kit) {
   const c = new PIXI.Container();
@@ -295,6 +307,7 @@ export const room = {
       ctx.sound('ACHIEVEMENT_UNLOCKED', { volume: 0.5 });
       ctx.turnIn().then(() => {
         if (ctx.data.leaving) return;
+        youDidIt(ctx);
         ctx.data.jumpOff = true;
         // #2067: keep the exit prompt visible (no 10s timeout) and offer a direct Go back
         // button beside jumping off so players who miss the jump-off hint still have an obvious exit.

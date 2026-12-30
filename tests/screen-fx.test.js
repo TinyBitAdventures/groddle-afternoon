@@ -158,7 +158,8 @@ describe('badge + loading asset maps (local pack)', () => {
     assert.doesNotMatch(game, /const phantomCompletion/);
     assert.match(game, /onDismiss: \(\) => leaveFourLetterQuest\(\{ abandon: false \}\)/);
     assert.match(game, /onDismiss: \(\) => leaveLegalizeIt\(\{ abandon: false \}\)/);
-    assert.match(game, /onDismiss: \(\) => returnFromRookWoods\(\)/);
+    // I1054: the Rook Egg's rainbow, then the way out 2.5 s later (rook_egg_smash.js onComplete_custom).
+    assert.match(game, /onDismiss: \(\) => \{\s*playerRainbow\('rainbow_youdidit'\);\s*setTimeout\(\(\) => returnFromRookWoods\(\), 2500\);/);
     assert.match(game, /onDismiss: \(\) => returnFromRookMuseum\(\)/);
     assert.match(game, /onDismiss: \(\) => returnFromDeEmbiggenify\(\)/);
   });
