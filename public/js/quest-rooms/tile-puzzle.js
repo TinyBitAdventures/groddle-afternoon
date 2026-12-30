@@ -37,7 +37,7 @@
  *   ceiling and pale walls with light circuit lines and rivets. All of them are the pieces now.
  */
 
-import { BODY_H, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=8dafabe6';
+import { BODY_H, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=6b965191';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { measuredView } from '../measured-room.js?v=a07d7042';
@@ -381,6 +381,24 @@ function syncWorld(ctx) {
   showTiles(ctx);
 }
 
+/**
+ * The tiles of a run held at a party and kept by a reload there (quest-instances-feature resumeHeldSave), or null when
+ * they are not this room's: before 2026-12-29 the room had six turning tiles (`rots`), and its spots mean nothing here.
+ */
+export function heldStates(data) {
+  const s = data?.states;
+  if (!s || data.rots || Object.keys(s).length !== TILES.length) return null;
+  return TILES.every((t) => s[t.id] === 0 || s[t.id] === 1) ? { ...s } : null;
+}
+/** What the room opens with: the start, or a held run as it was (a voice cut off at the box starts over, an open gate stays open). */
+export function openState(data) {
+  const states = heldStates(data);
+  if (!states) return { states: startStates(), phase: 'intro', gateOpen: false, presses: [], got: [] };
+  const gateOpen = data.phase === 'drop' || data.phase === 'done';
+  const phase = gateOpen ? 'drop' : data.phase === 'maze' || data.phase === 'outro' ? 'maze' : 'intro';
+  return { states, phase, gateOpen, presses: data.presses || [], got: data.got || [] }; // got: quoins taken, by id
+}
+
 export const room = {
   id: 'tile_puzzle',
   title: 'B.T.C Room #3',
@@ -397,9 +415,8 @@ export const room = {
 
   build(ctx) {
     const { kit } = ctx;
-    ctx.data.states = startStates();
-    ctx.data.gateOpen = false;
-    ctx.data.barriers = syncBarriers(makeBarriers(), ctx.data.states, false);
+    Object.assign(ctx.data, openState(ctx.data));
+    ctx.data.barriers = syncBarriers(makeBarriers(), ctx.data.states, ctx.data.gateOpen);
     const view = measuredView(ctx.engine, LAYOUT, { tsid: 'tile_puzzle', label: 'B.T.C Room #3' });
     // A scene built without the street renderer (as the trap sweep builds it) has no named pieces.
     ctx.data.pieces = view.decoViews instanceof Map ? view.decoViews : new Map();
@@ -417,10 +434,14 @@ export const room = {
     };
   },
 
+  /** Back from a party after a reload: the spot you left, or the start when the room has changed since. */
+  heldSpot(held) {
+    return heldStates(held?.data) ? { x: held.x, y: held.y } : { ...SPAWN };
+  },
+
   enter(ctx) {
     const { PIXI } = ctx;
     ctx.data.buttons = {};
-    ctx.data.presses = [];
     for (const t of TILES) {
       const spot = BUTTONS[t.id];
       const c = new PIXI.Container();
@@ -443,9 +464,13 @@ export const room = {
     doorHit.y = DOOR.y;
     ctx.data.door = ctx.register({ classId: 'puzzle_exit_door', label: 'Exit', subtitle: 'The way out', sprite: doorHit });
     ctx.data.quoins = spawnQuoins(ctx, mazeQuoins());
-    ctx.data.phase = 'intro';
+    for (const q of ctx.data.quoins) {
+      if (!ctx.data.got.includes(q.id)) continue;
+      q.taken = true;
+      if (q.spr) q.spr.visible = false;
+    }
     syncWorld(ctx);
-    intro(ctx);
+    if (ctx.data.phase === 'intro') intro(ctx);
   },
 
   tick(ctx) {
@@ -459,7 +484,7 @@ export const room = {
         b.pressed.visible = false;
       }
     }
-    takeQuoins(ctx, ctx.data.quoins || []);
+    if (takeQuoins(ctx, ctx.data.quoins || [])) ctx.data.got = ctx.data.quoins.filter((q) => q.taken).map((q) => q.id);
     ctx.data.node = nodeAt(p.x, p.y);
     const busy = ctx.engine.acting?.() || ctx.engine.questDialogueOpen?.() || ctx.dialogOpen();
     if (ctx.data.phase === 'maze' && !busy && Math.abs(p.x - END_BOX.x) < 60 && Math.abs(p.y - END_BOX.y) < 8) outro(ctx);

@@ -131,7 +131,7 @@ import {
 } from '../quest-instance.js?v=f80656d6';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { FAMILIAR_GATES, HELD_ITEM_ROOMS, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=c1d5dc9c';
-import * as kit from '../quest-rooms/kit.js?v=a3303f8c';
+import * as kit from '../quest-rooms/kit.js?v=9d2097e4';
 import { locationEventsApi } from './location-events-feature.js?v=18d45e4d';
 import {
   acceptOffer,
@@ -143,10 +143,10 @@ import {
   questMoveNote,
   releaseFailedQuest,
   turnInQuest,
-} from '../quest-offers.js?v=feac7fb7';
-import { holdChainOffer } from '../chain-offers.js?v=f5240707';
-import { parseQuestConversation } from '../quests.js?v=47870d6b';
-import { getQuestCatalog } from '../content-catalogs.js?v=a23797f8';
+} from '../quest-offers.js?v=f0bcdaa5';
+import { holdChainOffer } from '../chain-offers.js?v=151fb0bd';
+import { parseQuestConversation } from '../quests.js?v=7defd68e';
+import { getQuestCatalog } from '../content-catalogs.js?v=102d746f';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { runStreetTransition } from '../screen-fx.js?v=77a52322';
 import { tripSound } from '../street-trip.js?v=4ec34cee';
@@ -220,26 +220,26 @@ let urLoading = null;
  * BUILT_ROOMS: a new room gets a line here.
  */
 const ROOM_MODULES = {
-  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=d8f8c477'),
+  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=72b4901e'),
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=fd372114'),
-  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=52e8a113'),
+  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=49fd657d'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=2485a742'),
-  kids_room: () => import('../quest-rooms/kids-room.js?v=bab57df1'),
+  kids_room: () => import('../quest-rooms/kids-room.js?v=fa33f2e6'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=6b7c4f5c'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=2ed264b2'),
   juju_camp: () => import('../quest-rooms/juju-camp.js?v=fc0073da'),
-  picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=ed1fe928'),
-  radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=7207a45b'),
+  picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=1e7091cf'),
+  radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=b0939562'),
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=62a982dd'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=d3176f97'),
-  back_alley: () => import('../quest-rooms/back-alley.js?v=d0a9222a'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=7005ea24'),
-  light_perspective: () => import('../quest-rooms/light-perspective.js?v=2fe211b0'),
-  tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=817949be'),
+  back_alley: () => import('../quest-rooms/back-alley.js?v=50b6884d'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=fc0093b5'),
+  light_perspective: () => import('../quest-rooms/light-perspective.js?v=0f7d7b3f'),
+  tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=394164ef'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=86f7b43c'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=81aa274a'),
-  mental_block: () => import('../quest-rooms/mental-block.js?v=ce3b35b9'),
-  penalty: () => import('../quest-rooms/penalty.js?v=2dcde927'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=9cafa334'),
+  mental_block: () => import('../quest-rooms/mental-block.js?v=a9c59ab0'),
+  penalty: () => import('../quest-rooms/penalty.js?v=03697603'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=c5b17c93'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=84eb6a47'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=5ad2cb89'),
@@ -1565,7 +1565,9 @@ async function resumeHeldSave(engine) {
     teleportInSound(engine, run.roomId);
     await withTransition(engine, label, room.theme, async () => {
       await buildStage(engine, run.stage);
-      ctx.place(held.x, held.y);
+      // A room rebuilt since the save says where to stand instead (B.T.C Room #3 starts over).
+      const at = room.heldSpot?.(held) || held;
+      ctx.place(at.x, at.y);
     });
   } finally {
     entering = false;
