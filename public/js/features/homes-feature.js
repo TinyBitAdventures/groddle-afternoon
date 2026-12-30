@@ -277,6 +277,7 @@ import {
   setModelYardLayout,
   MODEL_YARD_TEXT,
   freeModelSpots,
+  modelPairOf,
   modelSpotAt,
   createTreeYardState,
   isBogCellar,
@@ -1538,6 +1539,9 @@ function itemGroundY(st, item) {
  */
 function itemDepth(st, item) {
   if (isBalcony(st)) return balconySpotDepth(item?.rx);
+  // I1323: two gardens in one roof bed, the front one drawn over the one behind it.
+  const pair = isModelYard(st) ? modelPairOf(st, item) : null;
+  if (pair) return { rank: pair.front.id === item.id ? 1 : 0, of: 2 };
   return null;
 }
 
@@ -6129,6 +6133,15 @@ function shimEngine(engine, population, points) {
   });
 }
 
+/** I1323: two gardens in one roof bed wear one name, over the back row (the front one's would sit in its plants). `targetOf(id)` the garden drawn for an item. */
+function nameGardenPairs(engine, st, targetOf) {
+  if (!isModelYard(st)) return;
+  for (const item of st.items) {
+    const pair = modelPairOf(st, item);
+    if (pair?.back === item) engine.shareGardenName?.(targetOf(pair.back.id), targetOf(pair.front.id));
+  }
+}
+
 /**
  * The yard's cultivations (the home street's, or the back yard's in the
  * house), each kind through its own system, with this yard's world slots.
@@ -6152,6 +6165,7 @@ function spawnCultivations(engine, st = activeCult()) {
   });
   if (Array.isArray(world?.rocks)) world.rocks.length = rocks.length;
   // Gardens: their plots live with the cultivation.
+  const gardenTargets = new Map();
   for (const { item, def } of each('garden')) {
     if (!engine.spawnGarden) break;
     const target = engine.spawnGarden({
@@ -6174,6 +6188,7 @@ function spawnCultivations(engine, st = activeCult()) {
       ...(bogCellarGarden(st, item) ? (({ cols, rows, style }) => ({ cols, rows, style }))(bogCellarGarden(st, item)) : {}),
     });
     if (target?.state?.garden) st.gardens[item.id] = target.state.garden;
+    if (target) gardenTargets.set(item.id, target);
     // The profile's diorama names the garden by its kind (js/home-layout.js).
     if (target?.sprite) {
       target.sprite.homeLayout = { k: 'cultivation', i: item.protoClass };
@@ -6183,6 +6198,7 @@ function spawnCultivations(engine, st = activeCult()) {
       for (const cell of Object.values(bed?.plotViews || {})) cell.homeLayoutPartOf = target.sprite;
     }
   }
+  nameGardenPairs(engine, st, (id) => gardenTargets.get(id));
   // Pods, mounds and hives: their recovered art, then the resource nodes.
   for (const { item, def } of each('art')) drawPodArt(engine, def, cultivationWorldX(item, st), groundY);
   const population = { resourceNodeClasses: [] };
@@ -6275,7 +6291,9 @@ function cultivationAt(x, y = null) {
   // A model home's roof beds lie over its yard's spots: which one is meant is the pointer's height too.
   if (isModelYard(st)) {
     const spot = modelSpotAt(st, x, y);
-    return (spot && st.items.find((item) => item.rx === spot.x)) || null;
+    const at = (rx) => st.items.find((item) => item.rx === rx) || null;
+    // Over an empty place behind (I1323) the plants in front of it are meant.
+    return (spot && (at(spot.x) || (spot.behind && at(modelSpots(st).find((s) => s.id === spot.behind)?.x)))) || null;
   }
   if (isBalcony(st)) {
     const spot = balconySpotAt(x - homeStreetLayout(st).houseX);
@@ -16621,6 +16639,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
   const { PIXI } = engine;
   const layer = engine.entityLayer;
   const targets = [];
+  const gardenTargets = new Map();
   const now = Date.now();
   const soilKeys = soilKeyMap(st.items);
   for (const p of yardDrawParts(st.items, now)) {
@@ -16669,6 +16688,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
         ...(bogCellarGarden(st, item) ? (({ cols, rows, style }) => ({ cols, rows, style }))(bogCellarGarden(st, item)) : {}),
       });
       if (shown) targets.push(shown);
+      if (shown) gardenTargets.set(item.id, shown);
     } else if (p.part === 'art') {
       shown = drawPodArt(engine, def, x, gy);
     } else if (p.part === 'node') {
@@ -16681,6 +16701,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
     }
     if (Array.isArray(opts.drawn)) opts.drawn.push({ part: p.part, protoClass: item.protoClass, shown });
   }
+  nameGardenPairs(engine, st, (id) => gardenTargets.get(id));
   return targets;
 }
 

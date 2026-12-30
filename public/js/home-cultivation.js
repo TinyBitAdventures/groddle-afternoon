@@ -344,8 +344,8 @@ export const BOG_CELLAR_TEXT = Object.freeze({
  * A model home's gardens (own-a-model-home; js/model-home-rooms.js). A state with yard: 'model', its `layout` the
  * home's ("alakol-large") and its `homeRoom` the home's number (1 and up, js/home-kinds.js): one state a home,
  * never shared. The spots are fixed, as the apartment balcony's are, each with its own ground height: the home
- * file's `gardens` ({ id, x, y, cols, rows, kind, tall }), in the yard and, kind 'roof', the two beds drawn on the
- * Large's roof. Each takes one garden no bigger than its plots, or, where it is `tall`, a Patch to grow a tree in,
+ * file's `gardens` ({ id, x, y, cols, rows, kind, tall, behind }), in the yard and, kind 'roof', the two beds drawn on the
+ * Large's roof. `behind` names the spot a place lies behind in the same bed (I1323, modelPairRefusal). Each takes one garden no bigger than its plots, or, where it is `tall`, a Patch to grow a tree in,
  * at the usual prices (cultivationCost over what this home holds). One garden stands ready (in the file's first
  * spot), the rest are placed with Cultivate. No expansions, no fixtures, no Tower.
  *
@@ -364,6 +364,8 @@ export const MODEL_YARD_TEXT = Object.freeze({
   bed: 'Set it in one of the garden spots.',
   notHere: "That won't fit in a garden spot here.",
   tooBig: "That's too big for this spot.",
+  roomBehind: "That's too big with a garden behind it.",
+  behind: 'The place behind opens once a garden of eight plots or fewer is in front.',
   noTree: "A tree wouldn't have room to grow here.",
   taken: (label) => `Your ${label} is there.`,
   expand: 'An estate is the size it was built.',
@@ -378,6 +380,39 @@ export function isModelYard(state) {
 export function modelSpots(state) {
   const spots = isModelYard(state) ? modelHomeOf(state.layout)?.spots : null;
   return (spots || []).map((s) => ({ ...s, half: gardenHalfWidth({ gardenType: 'default', cols: s.cols, rows: s.rows, home: true }) }));
+}
+
+/** The front spot of a pair, the place `spot` lies behind (I1323: the Large's roof beds), or null. */
+const frontOf = (spots, spot) => (spot?.behind ? spots.find((s) => s.id === spot.behind) || null : null);
+/** What stands in a spot (but `excludeId`), or null. */
+const standsIn = (state, spot, excludeId = null) => (spot && (state?.items || []).find((row) => row.id !== excludeId && row.rx === spot.x)) || null;
+
+/**
+ * I1323: a roof bed holds one garden of three rows, or two of two rows, one behind the other. Why a spot can't have
+ * `def` for what stands in the spot it is paired with, or '': the place behind opens only over a garden that leaves
+ * it clear, and while something grows there the front takes no more than its own two rows (nor a tree over it). PURE.
+ */
+function modelPairRefusal(state, spots, spot, def, excludeId = null) {
+  const front = frontOf(spots, spot);
+  if (front) {
+    const at = cultivationDef(standsIn(state, front, excludeId)?.protoClass);
+    return at?.kind === 'garden' && at.rows <= front.rows - 1 ? '' : MODEL_YARD_TEXT.behind;
+  }
+  const back = spots.find((s) => s.behind === spot.id);
+  if (!back || !standsIn(state, back, excludeId)) return '';
+  if (!def) return '';
+  return def.kind === 'garden' && def.rows <= spot.rows - 1 ? '' : MODEL_YARD_TEXT.roomBehind;
+}
+
+/** The spot of a bed's pair that also holds a garden now ({ front, back }: the two items), or null: they are drawn as one bed. */
+export function modelPairOf(state, item) {
+  const spots = modelSpots(state);
+  const spot = spots.find((s) => s.x === item?.rx);
+  const back = spot?.behind ? spot : spots.find((s) => s.behind && s.behind === spot?.id);
+  const front = frontOf(spots, back);
+  const a = standsIn(state, front);
+  const b = standsIn(state, back);
+  return a && b ? { front: a, back: b } : null;
 }
 
 /** Whether a spot takes a cultivation: a garden with no more columns and rows than it has, or a Patch where a tree has room to grow. */
@@ -397,11 +432,16 @@ export function modelSpotAt(state, rx, y = null) {
   const x = Math.round(finite(rx, NaN));
   const py = y == null ? NaN : finite(y, NaN);
   let best = null;
-  for (const s of modelSpots(state)) {
+  const spots = modelSpots(state);
+  for (const s of spots) {
+    // A place behind that is shut (nothing in it, its bed's front empty or full) is not there: the front is meant.
+    if (s.behind && !standsIn(state, s) && modelPairRefusal(state, spots, s, null)) continue;
     const dx = Math.abs(x - s.x);
     if (!(dx <= s.half)) continue;
     if (Number.isFinite(py) && Math.abs(py - s.y) > MODEL_SPOT_MAX_DY) continue;
-    const dy = Number.isFinite(py) ? Math.max(0, Math.abs(py - s.y) - MODEL_SPOT_REACH) : 0;
+    // Two places in one bed lie nearer than the reach: the height says which row is meant.
+    const paired = Number.isFinite(py) && (s.behind || spots.some((o) => o.behind === s.id));
+    const dy = paired ? Math.abs(py - s.y) / 1000 + Math.max(0, Math.abs(py - s.y) - MODEL_SPOT_REACH) : Number.isFinite(py) ? Math.max(0, Math.abs(py - s.y) - MODEL_SPOT_REACH) : 0;
     if (!best || dy < best.dy || (dy === best.dy && dx < best.dx)) best = { s, dx, dy };
   }
   return best?.s || null;
@@ -425,7 +465,8 @@ export function modelGardenStyle(state, item) {
 /** The spots nothing stands in (but `excludeId`), those that take `protoClass` when one is named. */
 export function freeModelSpots(state, excludeId = null, protoClass = null) {
   const def = protoClass ? cultivationDef(protoClass) : null;
-  return modelSpots(state).filter((s) => (!protoClass || modelSpotTakes(s, def)) && !(state?.items || []).some((row) => row.id !== excludeId && row.rx === s.x));
+  const spots = modelSpots(state);
+  return spots.filter((s) => (!protoClass || modelSpotTakes(s, def)) && !standsIn(state, s, excludeId) && !modelPairRefusal(state, spots, s, def, excludeId));
 }
 
 /** The largest crop garden a spot takes: what stands ready in the home's first. */
@@ -978,8 +1019,10 @@ function modelYardCheck(state, def, rx, excludeId, y = null) {
   const spot = modelSpotAt(state, rx, y);
   if (!spot) return { ok: false, reason: 'edge', msg: MODEL_YARD_TEXT.bed };
   if (!modelSpotTakes(spot, def)) return { ok: false, reason: 'edge', msg: def.kind === 'patch' ? MODEL_YARD_TEXT.noTree : MODEL_YARD_TEXT.tooBig };
-  const other = (state?.items || []).find((row) => row.id !== excludeId && row.rx === spot.x);
+  const other = standsIn(state, spot, excludeId);
   if (other) return { ok: false, reason: 'overlap', msg: MODEL_YARD_TEXT.taken(cultivationDef(other.protoClass)?.label || 'garden') };
+  const paired = modelPairRefusal(state, spots, spot, def, excludeId);
+  if (paired) return { ok: false, reason: 'edge', msg: paired };
   return { ok: true, spotX: spot.x, spotY: spot.y };
 }
 

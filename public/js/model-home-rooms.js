@@ -10,7 +10,8 @@
  *   doors    [{ x, y the foot, w, h }]: the stairs' and the front door's art, which everything keeps clear of;
  *            stairs and entry { x, y } are where you stand to take them
  *   gardens  [{ id, x, y, plots: [cols, rows], kind, tall }]: the fixed garden spots (home-cultivation.js MODEL_YARD),
- *            the first of them the one whose garden stands ready
+ *            the first of them the one whose garden stands ready; `behind` the id of the spot a place lies behind in
+ *            the same bed (I1323: the Large's roof beds hold one garden of three rows, or two of two)
  *   pen      { l, r, y }: the animals'
  *   closet   { x, y }: the foot of the built-in storage closet's doors (js/estate-closet.js), out in the yard
  *
@@ -106,7 +107,7 @@ export function keepModelHome(layout, file) {
   const width = num(home.width) ?? Math.max(...pods.map((p) => p.right));
   const main = pods.find((p) => p.entrance) || pods.find((p) => !p.outdoors) || pods[0];
   const spots = (Array.isArray(home.gardens) ? home.gardens : []).map((g) => Object.freeze({
-    id: String(g.id), x: Math.round(Number(g.x)), y: Math.round(Number(g.y)), cols: Math.floor(Number(g.plots?.[0]) || 0), rows: Math.floor(Number(g.plots?.[1]) || 0), kind: String(g.kind || ''), tall: g.tall === true,
+    id: String(g.id), x: Math.round(Number(g.x)), y: Math.round(Number(g.y)), cols: Math.floor(Number(g.plots?.[0]) || 0), rows: Math.floor(Number(g.plots?.[1]) || 0), kind: String(g.kind || ''), tall: g.tall === true, ...(g.behind ? { behind: String(g.behind) } : {}),
   })).filter((g) => Number.isFinite(g.x) && Number.isFinite(g.y));
   homes.set(name, Object.freeze({ layout: name, width, main, pods: Object.freeze(pods), pen: home.pen ? Object.freeze({ ...home.pen }) : null, closet: num(home.closet?.x) != null && num(home.closet?.y) != null ? Object.freeze({ x: Math.round(home.closet.x), y: Math.round(home.closet.y) }) : null, spots: Object.freeze(spots) }));
   return true;

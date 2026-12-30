@@ -119,15 +119,16 @@ for (const [name, file] of Object.entries(INTERIORS)) {
       for (const s of H.gardens) {
         assert.ok(['yard', 'roof'].includes(s.kind));
         if (s.kind === 'yard') assert.ok(Math.abs(floorAt(yard, s.x) - s.y) <= 1, s.id);
-        else assert.ok(line(s.x, s.y) - s.y > 25 && line(s.x, s.y) - s.y < 50, `${s.id} lies in the bed drawn behind the walk line`);
-        for (const o of H.gardens) if (o !== s && o.kind === s.kind) assert.ok(overlap(box(s), box(o)) <= 0, `${s.id} and ${o.id}`);
+        // I1323: the place behind lies further back in the same bed.
+        else assert.ok(line(s.x, s.y) - s.y > 25 && line(s.x, s.y) - s.y < (s.behind ? 95 : 50), `${s.id} lies in the bed drawn behind the walk line`);
+        for (const o of H.gardens) if (o !== s && o.kind === s.kind && s.behind !== o.id && o.behind !== s.id && Boolean(s.behind) === Boolean(o.behind)) assert.ok(overlap(box(s), box(o)) <= 0, `${s.id} and ${o.id}`);
         for (const d of H.stairs) if (Math.abs(d.y - s.y) < 60) assert.ok(overlap(box(s), [d.x - d.w / 2, d.x + d.w / 2]) <= 0, `${s.id} is before the stairs`);
         assert.ok(s.kind === 'roof' || box(s)[0] > H.pen.r + 200);
         // Under the house there is no sky for a tree.
         const under = H.rooms.some((r) => !r.outdoors && r.ceil < s.y && s.x + 100 > r.l - 160 && s.x - 100 < r.r && r.floor < s.y);
-        assert.equal(s.tall, !under, `${s.id}: ${under ? 'under the house' : 'open sky'}`);
+        assert.equal(s.tall, !under && !s.behind, `${s.id}: ${under ? 'under the house' : 'open sky'}`);
       }
-      assert.equal(H.gardens.filter((s) => s.kind === 'roof').length, name === 'alakol-large' ? 2 : 0);
+      assert.equal(H.gardens.filter((s) => s.kind === 'roof' && !s.behind).length, name === 'alakol-large' ? 2 : 0);
     });
 
     it('its pen is flat; its rooms\' night outlines hold their floors; its snow is the model home\'s', () => {

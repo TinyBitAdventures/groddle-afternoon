@@ -117,7 +117,7 @@ export default {
       id: 'large-estate',
       h: 'A large Alakol estate',
       p: [
-        'The front door is on the middle floor. The left stairs go down to the yard, and the right stairs go up to the bedroom. There are six garden spots, and the picture shows every one of them planted.',
+        'The front door is on the middle floor. The left stairs go down to the yard, and the right stairs go up to the bedroom. There are six garden spots, and the picture shows every one of them planted. Each of the two beds on the roof has room for a second garden behind the first.',
       ],
       shot: {
         file: 'home-layouts-large',
@@ -125,8 +125,8 @@ export default {
         marks: [
           { x: 95, y: 47, h: 'Front door', p: 'The middle floor has the Back Rooms here, then the Living Room, then the Balcony at the left end.' },
           { x: 90, y: 28, h: 'Bedroom', p: 'The top floor. Walk left out of it onto the roof.' },
-          { x: 52.6, y: 24, h: 'Roof, left spot', p: 'Any garden up to medium, or a tree.' },
-          { x: 64.4, y: 24, h: 'Roof, right spot', p: 'Any garden up to medium, or a tree.' },
+          { x: 52.6, y: 24, h: 'Roof, left bed', p: 'Any garden, even a large one, or a tree. With a garden of 8 plots or fewer in front, a second one fits behind it.' },
+          { x: 64.4, y: 24, h: 'Roof, right bed', p: 'The same as the left bed: one garden or a tree, or two gardens of 8 plots or fewer, one behind the other.' },
           { x: 26.5, y: 84, h: 'Yard, far spot', p: 'Any garden, even a large one, or a tree.' },
           { x: 34.7, y: 84, h: 'Yard, near spot', p: 'Any garden up to medium, or a tree. A medium Crop Garden is here when you move in.' },
           { x: 53.3, y: 88, h: 'Under the house, left spot', p: 'Any garden up to medium. No trees: the house is overhead.' },

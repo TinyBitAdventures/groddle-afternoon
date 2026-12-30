@@ -167,7 +167,8 @@ for (const source of ['measured', 'shipped']) {
         const st = C.createModelYardState({}, { layout, room: 1 });
         const spots = C.modelSpots(st);
   assert.ok(spots.length >= 1);        assert.equal(new Set(spots.map((s) => s.x)).size, spots.length);
-        for (const s of spots) {
+        // I1323: a place behind is shut until its bed's front has a garden (tests/roof-garden-pair.test.js).
+        for (const s of spots.filter((row) => !row.behind)) {
           assert.equal(C.modelSpotAt(st, s.x, s.y).id, s.id);
           assert.equal(C.placementCheck(st, 'proto_patch', s.x, 1, { y: s.y }).ok, s.tall, s.id);
           assert.ok(C.placementCheck(st, 'proto_crop_garden_small', s.x, 1, { y: s.y }).ok, s.id);

@@ -20208,6 +20208,7 @@ const engine = {
   visitedStreets: () => Object.keys(persistentWorldState.streets || {}).map((k) => (placeKey(k) === k ? k : `${k}_0`)),
   /** A garden bed through the street garden path ({ x, y, gardenType, cols, rows, label, garden, detached }). */
   spawnGarden: (opts) => spawnGarden(opts),
+  shareGardenName: (back, front) => shareGardenName(back, front),
   /** Redraw a garden bed's plots after a feature changed them (Master Gardener potions). */
   refreshGarden: (target) => refreshGardenVisual(target),
   /** One mineable rock that keeps its state in the street's rock slot `index`. */
@@ -43109,16 +43110,29 @@ function drawGardenPlots(target) {
     }
   }
 
-  if (root?.gardenTag) {
-    const ripe = listPlotKeys(garden).filter((k) => getPlot(garden, k)?.state === 'crop')
-      .length;
-    const base = garden.gardenType === 'herb' ? 'Herbs' : 'Garden';
-    root.gardenTag.text = ripe ? `${base} · ${ripe} ready` : base;
+  // I1323: two gardens in one bed wear one name (shareGardenName), the ready plots of both counted.
+  const named = root?.gardenNameOn || root;
+  if (named?.gardenTag && !named.gardenTag.destroyed) {
+    const beds = [named.gardenTarget?.state?.garden || garden, ...(named.gardenNameWith ? [named.gardenNameWith] : [])];
+    const ripe = beds.reduce((n, g) => n + listPlotKeys(g).filter((k) => getPlot(g, k)?.state === 'crop').length, 0);
+    const base = beds.every((g) => g.gardenType === 'herb') ? 'Herbs' : 'Garden';
+    named.gardenTag.text = ripe ? `${base} · ${ripe} ready` : base;
   }
   if (entity) {
     entity.subtitle = 'Click a plot · water all on bed edge';
   }
   noteGardenArt();
+}
+
+/** I1323: `front`'s garden is named on `back`'s tag, over the back row, and its own tag goes (it would sit in the plants behind). */
+function shareGardenName(back, front) {
+  const [on, off] = [back?._gardenRoot, front?._gardenRoot];
+  if (!on || !off || on === off) return false;
+  on.gardenNameWith = front.state.garden;
+  off.gardenNameOn = on;
+  if (off.gardenTag && !off.gardenTag.destroyed) off.gardenTag.visible = false;
+  drawGardenPlots(back);
+  return true;
 }
 
 function refreshGardenVisual(target) {
