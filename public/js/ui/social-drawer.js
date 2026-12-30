@@ -139,6 +139,7 @@ import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=
 import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=4d5fb205';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
+import { PLACE_TEXT } from '../chat-places.js?v=00000000';
 import { createSideList, sideListFits } from './social-side.js?v=00000000';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
@@ -1330,8 +1331,32 @@ export function mountSocialDrawer({
     else if (t.kind === 'buddies') {
       for (const id of buddyData()?.newAdds || []) seenAdds.add(id);
       addsUnread = 0;
-    } else if (t.kind === 'chat') t.unread = 0;
+    } else if (t.kind === 'chat') {
+      // I1341: coming to a chat with new lines, a line in the log says where they start.
+      if (t.unread > 0) t.newFrom = firstNew(t, t.unread);
+      t.unread = 0;
+      seenHook?.(t.id);
+    }
   }
+
+  /** I1341: told each time a chat's lines are on screen (groups-feature: how far you have read). */
+  let seenHook = null;
+
+  /** The first of a chat's last `n` lines by others, as { rk, at } (null with none held); its first line when it holds fewer. */
+  function firstNew(t, n) {
+    let first = null;
+    for (let i = t.lines.length - 1, left = n; i >= 0 && left > 0; i -= 1) {
+      const l = t.lines[i];
+      if (l.note || l.mine) continue;
+      first = l;
+      left -= 1;
+    }
+    return first && { rk: first.rk || '', at: first.at, playerId: first.playerId };
+  }
+
+  const isFirstNew = (l, f) => Boolean(f) && !l.note && (f.rk ? l.rk === f.rk : l.at === f.at && l.playerId === f.playerId);
+
+  const newLine = el('div', { class: 'social-new', 'data-social-new': '', role: 'separator', 'aria-label': PLACE_TEXT.line }, PLACE_TEXT.line);
 
   // —— Rendering ——
   function iconButton(attrs, icon, n, quiet = 0) {
@@ -2032,6 +2057,7 @@ export function mountSocialDrawer({
     if (viewHead.firstChild !== headNode || viewHead.childNodes?.length > 1) viewHead.replaceChildren(...(headNode ? [headNode] : []));
     viewHead.hidden = !headNode;
     let nodes;
+    let newAt = null;
     const own = th ? null : logSource?.(t.id) || null;
     if (th) {
       nodes = threadNodes(t, th);
@@ -2059,12 +2085,22 @@ export function mountSocialDrawer({
       log.setAttribute('aria-live', 'off');
     } else {
       nodes = t.lines.length
-        ? keyedRows(t.lines, { atOf: (l) => l.at, keyOf: (l) => lineKey(t.id, l), make: lineNode, cache: cacheFor('log'), after: (node, l) => decorateRow(node, l, t.id) })
+        ? keyedRows(t.lines, { atOf: (l) => l.at, keyOf: (l) => lineKey(t.id, l), make: lineNode, cache: cacheFor('log'), after: (node, l) => {
+            const row = decorateRow(node, l, t.id);
+            if (newAt === null && isFirstNew(l, t.newFrom)) newAt = row;
+            return row;
+          } })
         : t.empty ? [el('p', { class: 'social-empty' }, t.empty)] : [];
       log.setAttribute('aria-live', 'polite');
     }
     // #646: the buddy list keeps its place while it redraws (people coming and going).
     const keepTop = log.scrollTop;
+    if (newAt) {
+      // Over the first new line, and over the time line it may have.
+      let i = nodes.indexOf(newAt);
+      if (i > 0 && nodes[i - 1].dataset?.socialTime !== undefined) i -= 1;
+      nodes.splice(i, 0, newLine);
+    }
     // Only the rows that changed are touched: a selection in the others stays (Cmd+C copies it).
     reconcileChildren(log, nodes);
     log.setAttribute('aria-label', th ? `${THREAD_TEXT.head} in ${t.label}` : t.kind === 'activity' ? 'Activity log' : t.kind === 'buddies' ? 'Buddies' : t.kind === 'chats' ? 'Chats' : `${t.label} chat`);
@@ -2083,7 +2119,12 @@ export function mountSocialDrawer({
     // After the input shows or hides: it changes the log's height, and the end is measured with it.
     // #646 / #1431: a list (Buddies, Chats) opens at its top and stays where you are; a log follows its newest line.
     if ((t.kind === 'buddies' || t.kind === 'chats') && !th) log.scrollTop = log.dataset.jump ? 0 : keepTop;
-    else if (atEnd || log.dataset.jump) log.scrollTop = log.scrollHeight;
+    else if (atEnd || log.dataset.jump) {
+      log.scrollTop = log.scrollHeight;
+      // I1341: more new lines than fit: start at the first of them, not the last.
+      const above = newAt && log.dataset.jump ? log.getBoundingClientRect().top - newLine.getBoundingClientRect().top : 0;
+      if (above > 0) log.scrollTop = Math.max(0, log.scrollTop - above - 8);
+    }
     delete log.dataset.jump;
     if (input && showCompose) {
       const street = streetName();
@@ -2194,6 +2235,7 @@ export function mountSocialDrawer({
       closeDrawerMenu();
       reactUI?.closePicker();
       thread = null;
+      if (tabs.has(tab)) tabs.get(tab).newFrom = null; // I1341: read now
     }
     tab = id;
     if (id !== 'local' && typable(id)) otherChat = id;
@@ -3053,7 +3095,10 @@ export function mountSocialDrawer({
       // A server note (the roster line on joining, "X has joined") is not news: only a player's line counts.
       if (!l.mine && !l.note && !visible(id)) t.unread += 1;
       called(l, t, visible(id));
-      if (l.mine && !l.note) saidOwn(id);
+      if (l.mine && !l.note) {
+        t.newFrom = null;
+        saidOwn(id);
+      }
       render();
       return true;
     },
@@ -3196,6 +3241,22 @@ export function mountSocialDrawer({
       render();
       return true;
     },
+    /** I1341: `n` of the lines a chat was just given are new to you: its count, or while it shows, the line over the first. */
+    newSince(id, n) {
+      const t = tabs.get(id);
+      const count = Math.max(0, Math.floor(Number(n)) || 0);
+      if (!t || t.kind !== 'chat') return false;
+      t.unread = count;
+      if (count && visible(id)) log.dataset.jump = '1';
+      render();
+      return true;
+    },
+    /** I1341: `fn(id)` each time a chat's lines are drawn while you look at them. */
+    onSeen(fn) {
+      seenHook = typeof fn === 'function' ? fn : null;
+    },
+    /** Whether a chat is on screen now. */
+    showsNow: (id) => visible(id),
     lines: (id) => (tabs.get(id)?.lines || []).map((l) => ({ ...l })),
     /**
      * REACTIONS: your own line said on Local comes back from the server with its id (the drawer showed

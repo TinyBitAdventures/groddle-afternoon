@@ -12310,6 +12310,9 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
   line-height: var(--lh-normal);
 }
 .social-log:focus-visible { outline-offset: -2px; }
+/* I1341: over the first line said since you were here. */
+.social-new { display: flex; align-items: center; gap: var(--sp-3); color: var(--accent); font-size: var(--fs-sm); font-weight: 700; }
+.social-new::before, .social-new::after { flex: 1 1 auto; height: 2px; border-radius: 1px; background: currentColor; content: ""; opacity: 0.45; }
 .social-time { align-self: center; padding: var(--sp-1) 0; font-size: var(--fs-sm); font-weight: 700; color: var(--text-muted); }
 /* I899: a message keeps its line breaks. */
 .social-msg { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }

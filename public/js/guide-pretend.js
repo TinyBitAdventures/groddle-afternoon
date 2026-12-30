@@ -367,6 +367,11 @@
     ['GET', /^account\/presence$/, () => presence],
     ['PUT', /^account\/presence$/, (m, b) => { presence.off = b.off === true; return { ...presence, live: true }; }],
 
+    // I1341: how far you have read each chat; the state "away" says how many lines came after.
+    ['GET', /^chat\/places$/, () => ({ places: Object.fromEntries(['global', 'help', 'trade', ...groups.filter(memberOf).map((g) => `group:${g.id}`)].map((ch) => {
+      const n = state.away?.[ch] || 0;
+      return [ch, { lid: log(ch).at(-1 - n)?.lid || 0, n }];
+    })) })],
     ['GET', /^name-colours$/, () => ({ picks: nameColours, mine: nameColours[me.id] ?? null })],
     ['PUT', /^account\/name-colour$/, (m, b) => {
       if (b.c === null) delete nameColours[me.id];
@@ -871,7 +876,8 @@
     buddies_watch: () => push({ t: 'buddies_status', online: [...cast.values()].filter((p) => online(p) && (buddies.has(p.id) || reverse.has(p.id))).map(statusRow) }),
     presence_watch: () => push({ t: 'presence_count', n: world.onlineCount }),
     greeter_new_players: () => state.greeter && push({ t: 'greeter_new_players', players: state.fresh.map((f) => ({ ...who(f.id), level: f.level, street: f.away ? undefined : homeStreet })) }),
-    groups_watch: () => push({ t: 'groups_status', groups: groups.filter(memberOf).map((g) => g.id), channels: ['global', 'help', 'trade'], newbie: true, open: [...chats.channels.filter((c) => c !== 'greeters'), ...groups.filter(memberOf).filter((g) => !chats.closed.includes(g.id)).map((g) => `group:${g.id}`)].filter((c) => { HEARD.channel_join({ channel: c }); return true; }) }),
+    groups_watch: () => { push({ t: 'groups_status', groups: groups.filter(memberOf).map((g) => g.id), channels: ['global', 'help', 'trade'], newbie: true, open: [...chats.channels.filter((c) => c !== 'greeters'), ...groups.filter(memberOf).filter((g) => !chats.closed.includes(g.id)).map((g) => `group:${g.id}`)].filter((c) => { HEARD.channel_join({ channel: c }); return true; }) }); push({ t: 'channel_places', places: {} }); },
+    channel_read: () => {},
     channel_join: (m) => push({ t: 'channel_joined', channel: m.channel, history: log(m.channel).slice(-50).map(wire) }),
     channel_leave: (m) => push({ t: 'channel_left', channel: m.channel }),
     channel_say(m) {

@@ -447,6 +447,11 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
       return buddyCall('Loading the name colours', 'name-colours');
     },
 
+    /** How far you have read in each chat, and how many lines came after (I1341, site ChatPlaces.php): { places }. */
+    async chatPlaces() {
+      return buddyCall('Loading what is new in chat', 'chat/places');
+    },
+
     /** What was said in a channel or one of your groups (I1342, site ChatSearch.php; never a private message). */
     async searchChat({ q, c }) {
       return buddyCall('Searching the chat', `chat/search?${new URLSearchParams({ q, c })}`);

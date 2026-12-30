@@ -123,6 +123,7 @@ import { appendLinkedText } from '../chat-links.js?v=0f348f89';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
 import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=4f5ec913';
+import { createPlaces } from '../chat-places.js?v=00000000';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
 
@@ -586,6 +587,64 @@ function createSession(engine, client) {
     rememberTimer?.unref?.();
   }
 
+  // —— I1341: how far you have read, kept on the account (js/chat-places.js) ——
+  const places = createPlaces({ send: (channel, lid) => client.send('channel_read', { channel, lid }) });
+  /** Until the site's places are in (or would not come), what is on screen is not told as read. */
+  let placesIn = false;
+  const newestLid = (chat) => chat.lines.reduce((n, l) => Math.max(n, Number(l.lid) || 0), 0);
+
+  /** The site's counts, for more new lines than the chat holds here: each used once. */
+  const counted = new Map();
+  const placeOf = (ch) => (places.live ? places.of(ch) : 0);
+
+  /** A chat's new lines, counted from its place. */
+  function countFrom(ch) {
+    const chat = chats.get(ch);
+    const lid = placeOf(ch);
+    if (!placesIn || !chat?.joined || !lid) return;
+    const fresh = Math.max(newerThan(chat.lines, { lid }, userId()), counted.get(ch) || 0);
+    counted.delete(ch);
+    chat.unread = ch === tab ? 0 : fresh;
+    social?.newSince?.(ch, fresh);
+  }
+
+  function countAll() {
+    for (const ch of chats.keys()) countFrom(ch);
+    renderTabs();
+  }
+
+  let placesAsked = false;
+  async function loadPlaces() {
+    if (placesAsked) return;
+    placesAsked = true;
+    try {
+      const answer = (await account.chatPlaces?.())?.places || {};
+      places.take(answer);
+      for (const [ch, p] of Object.entries(answer)) if (p?.n > 0) counted.set(ch, p.n);
+    } catch {
+      // An older site, or none: each chat counts from the lines this browser held.
+    }
+    placesIn = true;
+    countAll();
+  }
+  social?.onSeen?.((ch) => {
+    const chat = chats.get(ch);
+    if (!placesIn || !places.live || !chat?.joined) return;
+    chat.unread = 0;
+    places.read(ch, newestLid(chat));
+  });
+  client.on('msg:channel_places', (msg) => {
+    places.start(msg.places);
+    countAll();
+  });
+  client.on('msg:channel_read', (msg) => {
+    const ch = String(msg.channel || '');
+    if (!places.heard(ch, msg.lid) || social?.showsNow?.(ch)) return;
+    counted.delete(ch);
+    countFrom(ch);
+    renderTabs();
+  });
+
   /** #910: whether the server has this chat open on this connection. */
   const joined = (ch) => Boolean(allowed?.open.has(ch));
 
@@ -987,6 +1046,7 @@ function createSession(engine, client) {
   // —— The list ——
   function apply(answer) {
     list = normalizeGroups(answer);
+    loadPlaces();
     dropAskCards();
     tokenAt = Date.now();
     listAt = tokenAt;
@@ -1761,16 +1821,22 @@ function createSession(engine, client) {
   // #910: a dropped connection has no chat open: say so on each, until the next hello opens them again.
   client.on('state', ({ state } = {}) => {
     if (state === 'replaced') replaced = true;
+    if (state !== 'online') places.stop();
     if (state === 'online' || !allowed) return;
     allowed = null;
     renderTabs();
   });
   document.addEventListener?.('visibilitychange', () => {
-    if (document.hidden) remember();
-    else wake();
+    if (document.hidden) {
+      places.flush();
+      remember();
+    } else wake();
   });
   globalThis.addEventListener?.('pageshow', () => wake());
-  globalThis.addEventListener?.('pagehide', () => remember());
+  globalThis.addEventListener?.('pagehide', () => {
+    places.flush();
+    remember();
+  });
   client.on('msg:groups_status', (msg) => {
     allowed = { open: new Set(Array.isArray(msg.open) ? msg.open : []), channels: new Set(Array.isArray(msg.channels) ? msg.channels : []) };
     // Chats remembered (or asked for before the list was in): open them on this socket.
@@ -1809,12 +1875,24 @@ function createSession(engine, client) {
     // CMDHELP: Live Help's welcome, after its history (groups.js CHANNEL_WELCOME).
     if (CHANNEL_WELCOME[ch]) pushLine(chat.lines, { note: true, text: CHANNEL_WELCOME[ch] });
     // #910: lines said while you were away (asleep, offline, reloading) are news, as lines said now are.
-    const fresh = newerThan(chat.lines, before, userId());
+    // I1341: counted from the place on the account when there is one, else from the last line held here.
+    const lid = placesIn ? placeOf(ch) : 0;
+    const fresh = newerThan(chat.lines, lid ? { lid } : before, userId());
     chat.mark = lineMark(chat.lines, before);
     chat.joined = true;
-    if (fresh && ch !== tab) chat.unread += fresh;
+    if (fresh && ch !== tab && !lid) chat.unread += fresh;
     remember();
     renderTabs();
+    if (lid) {
+      social?.newSince?.(ch, 0);
+      social?.setLines(ch, chat.lines.map(drawerLine));
+      const n = Math.max(fresh, counted.get(ch) || 0);
+      counted.delete(ch);
+      chat.unread = ch === tab ? 0 : n;
+      social?.newSince?.(ch, n);
+      renderTabs();
+      return;
+    }
     social?.setLines(ch, chat.lines.map(drawerLine));
     if (fresh && social?.unread) social.setUnread?.(ch, social.unread(ch) + fresh);
   });
