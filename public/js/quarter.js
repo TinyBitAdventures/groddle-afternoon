@@ -1676,7 +1676,9 @@ export function lotHouseOf(street, lot) {
   const block = blockOf(street);
   // A model home's look is the street's own, and never a house style to pick.
   if (!block || homeKind(block.tsid) !== 'lot') return '';
-  return QUARTER_LOT_HOUSES[block.tsid]?.[String(lot)] || '';
+  // A block that waits (js/winter-block.js) is in no built street, so not in that list: its own plan says.
+  const waits = block.winter && !(block.tsid in QUARTER_LOT_HOUSES) ? block.winter.lots[blockLots(block).indexOf(Number(lot))]?.[2] : '';
+  return QUARTER_LOT_HOUSES[block.tsid]?.[String(lot)] || waits || '';
 }
 
 /** The name a lot's house goes by on the Customize window's card ("Alakol House", "Meadow House"). */

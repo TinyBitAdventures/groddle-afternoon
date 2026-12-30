@@ -1,4 +1,60 @@
 {
+ "borrowed": {
+  "k03_igloo_01": {
+   "foot": [
+    0.7,
+    0.995
+   ],
+   "forsale": "k03_igloo_01__forsale@1.5x.webp",
+   "forsale_bytes": 81402,
+   "forsale_lossless": false,
+   "forsale_sha": "732a5a556010202a",
+   "from": "door_asset_alakol_1",
+   "plain_sha": "b5e6ddd49b486e47",
+   "rest_diff": 1.014,
+   "sign_box": [
+    451,
+    692,
+    672,
+    878
+   ],
+   "sign_diff": 21.48,
+   "sign_swf_sha": "5572908e15d20c1d",
+   "size2": [
+    802,
+    882
+   ],
+   "swf_sha": "2bb6ef2ce7136b07",
+   "w": 401
+  },
+  "k03_snowcastle_01": {
+   "foot": [
+    0.7,
+    0.955
+   ],
+   "forsale": "k03_snowcastle_01__forsale.webp",
+   "forsale_bytes": 115256,
+   "forsale_lossless": false,
+   "forsale_sha": "b78c1d128cadf631",
+   "from": "door_asset_alakol_1",
+   "plain_sha": "4bce13dbbb67ded2",
+   "rest_diff": 0.497,
+   "sign_box": [
+    1005,
+    919,
+    1334,
+    1195
+   ],
+   "sign_diff": 25.52,
+   "sign_swf_sha": "5572908e15d20c1d",
+   "size2": [
+    1670,
+    1250
+   ],
+   "swf_sha": "a5ab90e954eac56b",
+   "w": 560
+  }
+ },
  "decos": {
   "door_asset_alakol_1": {
    "forsale": "door_asset_alakol_1__forsale@1.5x.webp",

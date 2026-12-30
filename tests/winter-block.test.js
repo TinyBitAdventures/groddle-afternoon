@@ -10,10 +10,18 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { WINTER_QUARTERS } from '../public/js/winter-block.js?v=00000000';
-import { QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, blockLots, blockOf, homeKind, judgeClaim, lotArrival, lotName, normalizeHeld, quarterById, sellBack, soonSignAt } from '../public/js/quarter.js?v=212c234b';
+import { QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, blockLots, blockOf, homeKind, judgeClaim, lotArrival, lotHouseOf, lotName, normalizeHeld, quarterById, sellBack, soonSignAt } from '../public/js/quarter.js?v=212c234b';
 import { indoorReason } from '../public/js/indoors.js?v=a44a7888';
 import { platformYAt, platformsScreen, signpostReachY } from '../public/js/street-model.js?v=4ded635c';
+import { ICE_HOUSES, LOT_HOUSE_MAX_W, MEADOW_HOUSES, isBlockOnlyHouse, lotHouseName } from '../public/js/lot-houses.js?v=7c8e1d0e';
+import { houseLayoutStyle, houseLines, houseLot, labQuarterHouseChoices, lotHouse } from '../public/js/home-house.js?v=389e2c38';
+import { normalizeLotHouse } from '../public/js/homes.js?v=00000000';
+import { moveChangesHouse } from '../public/js/home-move.js?v=00000000';
+import { visitLotHouse } from '../public/js/neighbours-mp.js?v=00000000';
+import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=de3f17ae';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=00000000';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=a8bbd053';
+import { jumpChain, lineYAt, walk } from './jump-sweep.js';
 import { buildWaiting, realtimeWaiting } from '../tools/waiting-streets.mjs';
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
@@ -100,5 +108,73 @@ describe('the block, where it is laid', () => {
     assert.equal(realtimeWaiting(built).streets[BLOCK].quarter.lots.length, 5);
   });
 
+  it('the homes are the two ice houses by turns, no sixth one stands about, and nothing stands in a doorway', () => {
+    assert.deepEqual(street.quarter.lots.map((l) => l.sprite), ['k03_igloo_01', 'k03_snowcastle_01', 'k03_igloo_01', 'k03_snowcastle_01', 'k03_igloo_01']);
+    for (const l of street.quarter.lots) assert.deepEqual([l.w, l.h], ICE_HOUSES[l.sprite]);
+    assert.equal(street.layers.flatMap((l) => l.decos).some((d) => d.sprite in ICE_HOUSES), false);
+    const front = street.layers.find((l) => l.name === 'middleground').decos.filter((d) => /snowman|candycane|treetrunk|snowball_/.test(d.sprite));
+    assert.equal(front.length, 4);
+    for (const d of front) for (const l of street.quarter.lots) assert.ok(Math.abs(d.x - l.x) >= (l.w + d.w) / 2 - 4, `${d.sprite} stands in front of ${l.lot}`);
+  });
+
+  it('a jump from the snow lands on every roof, and either way off it comes down on the snow', () => {
+    const B = street.bounds;
+    const floor = platformsScreen(street);
+    const spots = street.quarter.lots.map((l) => ({ ...l, x: l.x - B.l, y: l.y - B.t }));
+    const roofs = spots.map((s) => lotHouseLines(s));
+    const scene = { platforms: [...floor, ...roofs.flat()], barriers: [], bounds: B };
+    const on = (p) => scene.platforms.find((l) => Math.abs((lineYAt(l, p.x) ?? 1e9) - p.y) <= 3);
+    spots.forEach((s, i) => {
+      assert.ok(roofs[i].length >= 2, `${s.lot} has roof lines`);
+      for (const l of roofs[i]) assert.ok(Math.abs(l.y2 - l.y1) <= 1.55 * (l.x2 - l.x1), `${l.id} is no wall`);
+      let landed = false;
+      for (let dx = -s.w / 2 - 120; dx <= s.w / 2 + 120 && !landed; dx += 20) for (const dir of [-1, 0, 1]) landed ||= roofs[i].includes(on(jumpChain(scene, { start: { x: s.x + dx, y: s.y }, dir, mult: 1.8, stopOnLand: true }).end));
+      assert.ok(landed, `${s.lot} ${s.sprite}`);
+      for (const l of roofs[i]) for (const dir of [-1, 1]) assert.ok(floor.includes(on(walk(scene, { start: { x: (l.x1 + l.x2) / 2, y: (l.y1 + l.y2) / 2 }, dir, frames: 500, buff: NORMAL_BUFF }))), `${l.id} ${dir}`);
+    });
+  });
+
   it('the words players read have no dashes', () => assert.doesNotMatch(`${street.label} ${Q.name}`, /[–—]/));
+});
+
+describe('the ice houses are this block\'s alone', () => {
+  const home = { street: BLOCK, lot: 1134, sprite: 'k03_snowcastle_01' };
+
+  it('its owner can pick their lot\'s house, by a plain name, for their home street too', () => {
+    assert.equal(lotHouseOf(BLOCK, 1118), 'k03_igloo_01');
+    assert.equal(lotHouseOf(BLOCK, 1134), 'k03_snowcastle_01');
+    assert.equal(lotHouseOf(BLOCK, 1119), '');
+    assert.deepEqual(normalizeLotHouse(home), home);
+    assert.deepEqual(visitLotHouse(home), home);
+    for (const sprite of Object.keys(ICE_HOUSES)) {
+      assert.equal(lotHouseName(sprite), 'Ice House');
+      const h = lotHouse(sprite);
+      assert.equal(houseLayoutStyle(h), 'lot_ice');
+      const { bounds, door } = houseLot(h.chassis, h.config, h.facingRight);
+      assert.ok(bounds.w <= LOT_HOUSE_MAX_W && door.x1 < door.x2 && door.x1 >= bounds.l - 1, JSON.stringify({ bounds, door }));
+      assert.ok(houseLines(h, 0, 0).length >= 2, 'its roof holds you there as well');
+    }
+  });
+
+  it('no other lot, no save and no list gives one', () => {
+    for (const b of QUARTER_BLOCKS) for (const lot of blockLots(b)) assert.equal(isBlockOnlyHouse(lotHouseOf(b.tsid, lot)), false, `${b.tsid} ${lot}`);
+    assert.equal(normalizeLotHouse({ street: 'GQRMM1100BLOCK1', lot: 1105, sprite: 'k03_igloo_01' }), null);
+    assert.equal(normalizeLotHouse({ ...home, lot: 1118 }), null, 'the other ice house is not this lot\'s');
+    assert.equal(normalizeLotHouse({ lab: true, sprite: 'k03_igloo_01' }), null);
+    assert.ok(normalizeLotHouse({ lab: true, sprite: Object.keys(MEADOW_HOUSES)[0] }));
+    assert.equal(labQuarterHouseChoices().some((c) => isBlockOnlyHouse(c.sprite)), false);
+  });
+
+  it('a move takes the new lot\'s house, never the ice one along', () => {
+    assert.equal(moveChangesHouse(home, { street: 'GQRMM1100BLOCK1', lot: 1105 }, true), true);
+  });
+
+  it('the site: the Lab gives none, a swap starts without the pick, and it knows the name', { skip: !HAS_SITE && 'no groddle-afternoon-site checkout' }, () => {
+    const src = (f) => readFileSync(join(SITE_DIR, 'src', f), 'utf8');
+    const lab = new RegExp(/preg_match\('\/(\^door_asset_[^']+\$)\/'/.exec(src('Neighbours.php'))[1]);
+    assert.ok(lab.test('door_asset_alakol_1'));
+    for (const sprite of Object.keys(ICE_HOUSES)) assert.equal(lab.test(sprite), false, sprite);
+    assert.doesNotMatch(src('HomeSwap.php'), /home_house/);
+    assert.match(src('HomeLayout.php'), /'lot_ice' => 'Ice House'/);
+  });
 });

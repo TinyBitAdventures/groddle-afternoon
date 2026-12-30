@@ -17,6 +17,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
+import { ICE_HOUSES, LOT_HOUSE_DOORS } from '../public/js/lot-houses.js?v=7c8e1d0e';
 import { NEIGHBOURS } from '../public/js/neighbours.js?v=78497bbd';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,6 +31,8 @@ const locations = join(homedir(), 'Documents/glitch-audit/research/audio-hunt/ra
 const HOUSES = [...['large', 'medium', 'small'].flatMap((s) => [1, 2, 3, 4, 5].map((i) => `door_asset_house_${s}_0${i}`)), ...[1, 2, 3, 4, 5].map((i) => `door_asset_alakol_${i}`)];
 // + the nine treehouses (js/treehouse.js, a solo test 2026-12-05), each with its For Sale `sign`: the board on a peg or hung on a rope.
 const TREEHOUSES = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `door_asset_treehouse_0${i}`);
+
+const ICE = Object.keys(ICE_HOUSES).sort();
 
 describe('house decos carry no For Sale sign', () => {
   it('every POL house deco is rendered without its sign', () => {
@@ -69,6 +72,21 @@ describe('house decos carry no For Sale sign', () => {
       const [x0, , x1] = s.sign_box;
       assert.ok(x1 - x0 > 120 && x1 - x0 < 250, `${n}: ${s.sign_box}`);
       assert.deepEqual(plan[n].size2, s.size2, n);
+    }
+  });
+
+  it('the two ice houses have no `sign` of their own: their For Sale art is their picture with an Alakol house\'s sign in front', () => {
+    assert.deepEqual(Object.keys(signs.borrowed).sort(), ICE);
+    for (const n of ICE) {
+      const s = signs.borrowed[n];
+      assert.equal(s.from, 'door_asset_alakol_1', n);
+      assert.equal(s.plain_sha, plan[n].sha2, `${n}: measured the shipped ${n}.webp`);
+      assert.equal(plan[n].hidden, undefined, `${n}: its own art is as it was`);
+      assert.ok(s.sign_diff >= 20 && s.rest_diff <= 1.5, `${n}: ${s.sign_diff} in the sign, ${s.rest_diff} outside it`);
+      assert.equal(doorSaleArt(n), `assets/decos/door-signs/${n}__forsale${plan[n].hires ? '@1.5x' : ''}.webp`);
+      // Clear of the doorway and on the ground.
+      const [x0, , , y1] = s.sign_box;
+      assert.ok(x0 / s.size2[0] > LOT_HOUSE_DOORS[n][0] + 0.12 && y1 / s.size2[1] > 0.9, `${n}: ${s.sign_box}`);
     }
   });
 

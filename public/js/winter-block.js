@@ -9,8 +9,9 @@
  *   the ground and on the trees; their fronts are cave houses with none on them.
  * - Aranna had no subway station (config_prod.js names twelve), and the regions of deep winter, Nottis and Drifa, came in
  *   autumn 2012, after homes for sale had gone. No quarter stood there.
- * - One house for sale was drawn for winter: door_asset_house_small_03 (pol_ext_meadow.swf), snow on its roof and icicles
- *   along its eaves. Groddle sold it among the green ones. It is every other house here.
+ * - It drew ice houses, never for sale: k03_igloo_01 and k03_snowcastle_01 (kukubee_misc), scenery on Wintry Place. They
+ *   are the homes here (Austin 2026-12-30: "For the snowfall quarter I want players to be able to buy ice houses using tiny
+ *   spec artworks not new ones"), as drawn, by turns: js/lot-houses.js ICE_HOUSES. No other block has them.
  *
  * The street is laid from Tiny Speck's Winter Wingding and Wintry Place (kukubee_misc, CC0): tools/winter-block.mjs. It leads
  * off Tallish Crest, a few steps right of its subway station. Its lots are Quarter lots like any other (js/quarter.js), at
@@ -54,11 +55,11 @@ export const WINTER_QUARTERS = freeze([
         sky: { base: 'GDOOS17UPNJ2HT7', from: 250 },
         signX: -1690,
         lots: [
-          [18, -1280, 'door_asset_house_small_03'],
-          [34, -640, 'door_asset_house_medium_03'],
-          [50, 0, 'door_asset_house_small_03'],
-          [66, 640, 'door_asset_house_medium_05'],
-          [82, 1280, 'door_asset_house_small_03'],
+          [18, -1280, 'k03_igloo_01'],
+          [34, -640, 'k03_snowcastle_01'],
+          [50, 0, 'k03_igloo_01'],
+          [66, 640, 'k03_snowcastle_01'],
+          [82, 1280, 'k03_igloo_01'],
         ],
         props: [
           // Behind the houses, a tree in each gap; the middle one is dressed.
@@ -67,14 +68,14 @@ export const WINTER_QUARTERS = freeze([
           ['back', 'k03_tree02_snow_01', -318, 6, 360, 444],
           ['back', 'k03_tree01_snow_01', 322, 8, 300, 456],
           ['back', 'k03_tree02_snow_02', 962, 6, 350, 463, { flip: true }],
-          ['back', 'k03_igloo_01', 1700, 2, 300, 330, { flip: true }],
+          ['back', 'k03_tree01_snow_02', 1745, 6, 300, 455, { flip: true }],
           // On the snow.
           ['ground', 'k03_pond_01', 330, -44, 520, 92],
           ['ground', 'k03_footprint_03', -1420, -34, 460, 76],
           ['ground', 'k03_footprint_03', 1010, -38, 460, 76],
-          ['front', 'k03_snowman_01', -905, -14, 104, 118],
-          ['front', 'k03_candycane_01', -345, -6, 58, 135],
-          ['front', 'k03_treetrunk_01', 955, -12, 150, 121],
+          ['front', 'k03_snowman_01', -1030, -14, 104, 118],
+          ['front', 'k03_candycane_01', -290, -6, 58, 135],
+          ['front', 'k03_treetrunk_01', 1005, -12, 150, 121],
           ['front', 'k03_snowball_01', 1560, -8, 58, 61],
           // Nearest of all.
           ['near', 'k03_snowbank_01', -1960, -170, 480, 216],

@@ -154,6 +154,32 @@ def drop_root_places(path, out, names):
     return dropped
 
 
+def only_root_places(path, out, names):
+    """Write an uncompressed copy of the SWF that puts down only the root-timeline instances named in `names`
+    (drop_root_places' other half: one child alone on the deco's own stage, e.g. a house's `sign`). Returns
+    the names kept."""
+    body, ver = swf_body(path)
+    keep, kept = [], []
+    p = rect_len(body) + 4
+    keep.append(body[:p])
+    while p < len(body):
+        start = p
+        h = struct.unpack_from('<H', body, p)[0]; p += 2
+        code, ln = h >> 6, h & 0x3f
+        if ln == 0x3f: ln = struct.unpack_from('<I', body, p)[0]; p += 4
+        nm = place_name(body, code, p) if code in (26, 70) else None
+        p += ln
+        if code not in (4, 26, 70) or nm in names:
+            keep.append(body[start:p])
+            if nm: kept.append(nm)
+        if code == 0:
+            keep.append(body[p:])
+            break
+    new = b''.join(keep)
+    open(out, 'wb').write(b'FWS' + bytes([ver]) + struct.pack('<I', len(new) + 8) + new)
+    return kept
+
+
 def _cxform_bits(add, mult):
     """CXFORMWITHALPHA bytes for add / mult terms (4 ints each, or None)."""
     vals = (mult or []) + (add or [])

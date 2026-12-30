@@ -394,12 +394,13 @@ export function houseLabel(house) {
  * of house its deco is (lotHouseName). Lane homecard (Austin 2026-12-07): the layout said only 'lot',
  * which the site refused, so a profile kept the house picked before.
  */
-export const HOUSE_LAYOUT_LOT_STYLES = Object.freeze({ lot_meadow: 'Meadow House', lot_alakol: 'Alakol House' });
+export const HOUSE_LAYOUT_LOT_STYLES = Object.freeze({ lot_meadow: 'Meadow House', lot_alakol: 'Alakol House', lot_ice: 'Ice House' });
 
 /** The style a home street's layout names the house by: its chassis, or a lot's house by its kind. */
 export function houseLayoutStyle(house) {
   if (!isLotHouse(house)) return house?.chassis || 'cottage';
-  return lotHouseName(house.config.sprite) === HOUSE_LAYOUT_LOT_STYLES.lot_alakol ? 'lot_alakol' : 'lot_meadow';
+  const name = lotHouseName(house.config.sprite);
+  return Object.keys(HOUSE_LAYOUT_LOT_STYLES).find((k) => HOUSE_LAYOUT_LOT_STYLES[k] === name) || 'lot_meadow';
 }
 
 /** Ids of the house's lines on the home street (houseLines). */

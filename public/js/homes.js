@@ -21,7 +21,7 @@
 import { cleanRoomNo, homeRoomOfKey } from './home-rooms.js?v=6bb87bd6';
 import { HOME_KINDS, homeKindRow } from './home-kinds.js?v=c82a73fb';
 import { isLotHouse, normalizeHouse } from './home-house.js?v=389e2c38';
-import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
+import { isBlockOnlyHouse, isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
 import { blockOf, lotHouseOf } from './quarter.js?v=212c234b';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=b22467eb';
 
@@ -243,7 +243,7 @@ export function endHomeVisit(state) {
  */
 export function normalizeLotHouse(row) {
   if (!row || typeof row !== 'object') return null;
-  if (row.lab === true && isLotHouseSprite(row.sprite)) {
+  if (row.lab === true && isLotHouseSprite(row.sprite) && !isBlockOnlyHouse(row.sprite)) {
     return { lab: true, sprite: row.sprite };
   }
   const street = typeof row.street === 'string' ? row.street : '';

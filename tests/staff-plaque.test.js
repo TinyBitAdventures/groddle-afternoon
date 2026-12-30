@@ -28,14 +28,14 @@ import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
 import { HOME_PLAQUE, HOUSE_PLAQUES } from '../public/js/house-plaque-art.js?v=7610fb65';
 import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=96cbf8f0';
-import { QUARTER_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=7c8e1d0e';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=7c8e1d0e';
 import { normalizeLots } from '../public/js/quarter.js?v=212c234b';
 import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=452a9b9f';
 import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=3a19710d';
 import { bootDataFrom } from '../public/js/online-boot.js?v=b37d1a34';
 import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=389e2c38';
-import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=4a7b375e';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9ba2f59f';
+import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=08d62192';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de3f17ae';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'GQRMM1200BLOCK1'; // Marylpole Mount Quarter, 1200 block (Austin's lot 1205: door_asset_house_large_01)
@@ -133,6 +133,9 @@ async function visitBlock(rows, { me = 9, street = block } = {}) {
   await settle();
   return engine;
 }
+
+/** The houses Tiny Speck drew a number plate on. The ice houses (js/lot-houses.js ICE_HOUSES) have none: their number stands over the roof. */
+const QUARTER_HOUSES = { ...MEADOW_HOUSES, ...ALAKOL_HOUSES };
 
 describe('every Quarter house has a plaque, and the word sits in the row Glitch numbered it in', () => {
   it('all twenty decos (fifteen meadow, five Alakol) have their plaque row, read from their own SWF', () => {
