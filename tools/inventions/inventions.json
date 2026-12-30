@@ -18000,6 +18000,22 @@
       "rows": []
     },
     {
+      "id": "meditation-musicblock",
+      "title": "A Musicblock may play while you meditate",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/features/meditation-feature.js",
+          "symbol": "playsTune, onPlayerActed"
+        }
+      ],
+      "why": "Glitch ended a meditation on any player message but the orb's own (players/player.js 1832-1883 meditation_ok_verbs), a Musicblock's play too. A tune is what people want while they sit still, and it gives nothing worth guarding. Tunes only: walking, chatting and every other act still end a meditation.",
+      "ruling": "Austin 2026-12-30 (idea I1256): Musicblocks may play while you meditate; everything else still ends it (the one exception to #814, 2026-11-29).",
+      "noCompare": "A rule, with nothing to picture.",
+      "rows": []
+    },
+    {
       "id": "big-toolbox",
       "title": "The Big Toolbox: 32 slots for tools, and Every Tool in the Box, the Magic Rock's quest that earns it",
       "kind": "content",

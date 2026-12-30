@@ -121,6 +121,17 @@ describe('#814 any action ends meditation', () => {
     }
   });
 
+  it('I1256: a Musicblock may play while you meditate, and only that', () => {
+    const engine = meditateThen({ kind: 'play', classTsid: 'musicblock_bb_1' });
+    assert.ok(meditationFeature._session(), 'the tune leaves it running');
+    assert.deepEqual(engine.activity.filter((l) => /meditat/i.test(l)), []);
+    meditationFeature._mpReset();
+    for (const act of [{ kind: 'drop', classTsid: 'musicblock_bb_1' }, { kind: 'use', classTsid: 'musicblock_bb_1' }, { kind: 'play', classTsid: 'harmonica' }, { kind: 'menu', classTsid: 'musicblock_bb_1' }]) {
+      meditateThen(act);
+      assert.equal(meditationFeature._session(), null, `${act.kind} ${act.classTsid}`);
+    }
+  });
+
   it('game.js sends playerActed to the features from every choke point', () => {
     assert.match(body('playerActed'), /features\.collect\('onPlayerActed', \{ kind, \.\.\.detail \}, engine\)/);
     for (const fn of [

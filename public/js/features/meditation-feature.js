@@ -106,6 +106,9 @@ import { readVisitScene } from '../neighbours-mp.js?v=3a19710d';
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
 const MEDITATION_OK_VERBS = new Set(['meditate', 'focus_energy', 'focus_mood', 'radiate', 'stop']);
 
+/** I1256: Play tune on a Musicblock (game.js playPackMusicblock), and nothing else. */
+const playsTune = (act) => act?.kind === 'play' && /^musicblock_/.test(String(act.classTsid || ''));
+
 export const MEDITATION_FEATURE_ID = 'meditation';
 /** metabolics_get_max_energy: the energy tank (100 plus Energy Tank cards). */
 const tankOf = (engine) => energyMax(engine?.pc);
@@ -1149,9 +1152,11 @@ export const meditationFeature = {
    * ended meditation on any player message but the meditation verbs (meditation_ok_verbs: meditate,
    * focus_energy, focus_mood, radiate), opening an item's menu included; it ends here the same way,
    * reward and all (end 'interrupted', as cancelAnyMeditation did). Stop is the orb's own end.
+   * Ours (I1256, Austin 2026-12-30): a Musicblock's tune is the one exception, tunes only. Its costs and rewards
+   * are as ever, and opening its card in the pack was never an act (game.js playerActed).
    */
   onPlayerActed(act, engine) {
-    if (!session) return;
+    if (!session || playsTune(act)) return;
     if (act?.classTsid === ORB_CLASS && MEDITATION_OK_VERBS.has(act.verbId)) return;
     end(engine, 'interrupted');
   },
