@@ -299,10 +299,18 @@ export function winterMoteLimitNotice(state) {
   return WINTER_MOTE_LIMIT_NOTICE;
 }
 
+/** #2151: the blizzard at the far end is only the way home; met on the way out it says where to go (once a walk). */
+export const WINTER_BLIZZARD_EARLY_NOTICE = 'This is the way home, but not yet. Climb the cliff and jump into the white oval in the sky.';
+export function winterBlizzardEarlyNotice(state) {
+  if (state?.stage !== 'surface' || state.blizzardNoticeShown) return '';
+  state.blizzardNoticeShown = true;
+  return WINTER_BLIZZARD_EARLY_NOTICE;
+}
+
 export function winterWalkObjective(state) {
   if (!state) return 'Begin the Winter Walk';
   if (state.status === 'complete') return 'Winter Walk complete';
-  if (state.stage === 'haven') return 'Climb through Winter Haven and find the way out';
-  if (state.stage === 'return') return 'Gather the last winter motes and walk into the blizzard to go home';
-  return 'Cross the snowy path to Winter Haven';
+  if (state.stage === 'haven') return 'Climb to the EXIT sign. It leads back to Winter Walk for the way home';
+  if (state.stage === 'return') return 'Gather the last winter motes, then jump off the tall pillar into the blizzard to go home';
+  return 'Cross the snowy path, climb the cliff and jump into the white oval in the sky';
 }

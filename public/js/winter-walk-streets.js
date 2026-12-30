@@ -206,11 +206,39 @@ export const WINTER_WALK_PILLARS = Object.freeze([
 export const WINTER_WALK_PILLAR_PLATFORM = (i) => `plat_ww_pillar_${i + 1}`;
 /**
  * G962: the passage to Winter Haven, the oval at x 4670 (y 30-135) in every picture. The point is
- * where the avatar's feet meet it (game.js spawnWinterPortal: within 62); the oval is drawn over it,
- * its middle 18 px over the picture's. Lily jumps into it off the big block's ledge (the recording
- * 1:32-1:34): a running jump off the ledge's end tops out here.
+ * the foot of the drawn oval (game.js spawnWinterPortal), its middle 18 px over the picture's. Lily
+ * jumps into it off the big block's upper step (the recording 1:32-1:34), and any part of her that
+ * meets it is enough (winterWayOut).
  */
 export const WINTER_WALK_PASSAGE = Object.freeze({ x: wx(4665), y: wy(140) });
+/**
+ * #2151: the oval meets the whole avatar, not a point at the feet. It was a circle of 62 round the
+ * feet, and every jump off the upper step, the one Lily makes, went over it. The avatar's box is
+ * the client's: 66 wide (AbstractAvatarView.as 141 hit_box_width) and 111 from feet to head top.
+ */
+const AVATAR_HALF_W = 33;
+const AVATAR_H = 111;
+export const WINTER_PASSAGE_OVAL = Object.freeze({ half: 29, top: wy(30), bottom: wy(135) });
+/**
+ * #2151: the way home is the blizzard itself, at any height. The recording 2Xko9Hy-cLE (2:56-3:00)
+ * steps right off the tall pillar and is already fading at its edge, gone before she falls. It was
+ * one spot on the floor inside the bank (62 round x 5825), so whoever stepped or jumped off the
+ * pillar flew over it and landed past it, out of sight in the white against the street's end. A
+ * step clear of the tall pillar's cap, so you can stand anywhere on it and take its mote.
+ */
+export const WINTER_WAY_HOME_X = WINTER_WALK_PILLARS[2].x + WINTER_WALK_PILLARS[2].half + 24;
+/** The avatar fades over this far before the blizzard takes it (half gone at the cap's edge, as in the recording). */
+export const WINTER_HOME_FADE_PX = 60;
+/** Whether the avatar's feet (street units, 0,0 the street's top left) are in the blizzard at the far end. */
+export const inWinterBlizzard = (x) => x + WB.l >= WINTER_WAY_HOME_X;
+/** Whether the avatar (feet, street units) has met the walk's way out: the oval on the way out, the blizzard on the way home. */
+export function winterWayOut(stage, x, y) {
+  if (stage === 'return') return inWinterBlizzard(x);
+  if (stage !== 'surface') return false;
+  const top = y + WB.t - AVATAR_H;
+  return Math.abs(x + WB.l - WINTER_WALK_PASSAGE.x) <= WINTER_PASSAGE_OVAL.half + AVATAR_HALF_W
+    && y + WB.t >= WINTER_PASSAGE_OVAL.top && top <= WINTER_PASSAGE_OVAL.bottom;
+}
 /**
  * G472: the icicles that fall, as they hang in mackenzie's picture (deco ids walk_icicle_N), and
  * where Cleops' pictures have each one landed: x, the cap's top as it hangs (world, above the
