@@ -27,6 +27,7 @@ import { HOME_NAMES_TEXT } from '../home-names.js?v=71835cad';
 import { PENCIL_SVG } from './home-names-feature.js?v=f3d83a79';
 import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=c1b914e3';
 import { markOff } from '../ui/why-off.js?v=98613a13';
+import { ticketPlayers, ticketPlayersLabel, ticketPlayersLine } from '../races.js?v=7273be67';
 
 /** How often the button and an open window look at the pack again. */
 const LOOK_MS = 400;
@@ -131,6 +132,8 @@ const STYLE = `
 .kring-ticket img { width: 64px; height: 64px; object-fit: contain; }
 .kring-ticket > div:not([class]) { flex: 1 1 200px; min-width: 0; }
 .kring-ticket h3 { font-size: var(--fs-md); }
+.kring-players { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: var(--radius-pill); background: var(--surface-parchment); font-size: var(--fs-xs); font-style: normal; font-weight: 800; white-space: nowrap; }
+.kring-players.is-more { background: var(--c-gold-89); color: var(--c-brown-28); }
 .kring-ticket > strong { font-size: var(--fs-lg); white-space: nowrap; }
 .kring-ticket .kring-acts { margin: 0; }
 /* I1287: a ticket's Give one and Drop one, on a line under its row. */
@@ -410,12 +413,18 @@ function ticketUses(engine, cls) {
   return out;
 }
 
+/** I1255: how many players a race ticket's game needs, beside its name (multiplayer; alone, stand-ins fill the places). */
+function playersChip(engine, cls) {
+  const n = engine.mode === 'multiplayer' ? ticketPlayers(cls) : 0;
+  return n ? el('em', { class: `kring-players${n > 2 ? ' is-more' : ''}`, title: ticketPlayersLine(cls) }, ticketPlayersLabel(cls)) : null;
+}
+
 function ticketTab(engine) {
   const rows = ticketRows(engine.inv, ringOf(engine), (c) => itemName(c, 1));
   if (!rows.length) return el('p', { class: 'kring-muted' }, T.noTickets);
   return el('div', { class: 'kring-tickets' }, rows.map((r) => el('article', { class: 'kring-ticket', 'data-ticket': r.cls },
     el('img', { src: art(r.cls), alt: '', draggable: 'false' }),
-    el('div', {}, el('h3', {}, r.name), el('p', { class: 'kring-muted' }, [T.ticketNote[r.cls] || firstSentence(engine.itemDesc?.(r.cls)), r.n > 0 && r.pack > 0 ? T.inPack(r.pack) : r.pack > 0 ? T.onlyPack(r.pack) : ''].filter(Boolean).join(' '))),
+    el('div', {}, el('h3', {}, r.name, playersChip(engine, r.cls)), el('p', { class: 'kring-muted' }, [T.ticketNote[r.cls] || firstSentence(engine.itemDesc?.(r.cls)), r.n > 0 && r.pack > 0 ? T.inPack(r.pack) : r.pack > 0 ? T.onlyPack(r.pack) : ''].filter(Boolean).join(' '))),
     el('strong', { 'aria-label': `${r.n + r.pack}` }, `× ${r.n + r.pack}`),
     el('div', { class: 'kring-acts' }, ticketUses(engine, r.cls).map((u) => {
       const b = act(`use:${r.cls}:${u.id}`, u.label, () => { close(engine); u.run(); }, { title: u.tip || null, class: `kring-pill${u.plain ? '' : ' is-main'}` });
