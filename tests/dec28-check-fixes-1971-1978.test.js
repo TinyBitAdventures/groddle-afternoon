@@ -59,7 +59,7 @@ describe('#1978 An Autumn Day clearing guidance, HUD counter, and authentic SFX'
   it('keeps the unsolved crow over the scrambled words rather than on the far stone', () => {
     const slots = autumn.sentenceSlots();
     assert.ok(autumn.CLEARING.perch.x >= slots[0].x && autumn.CLEARING.perch.x <= slots[slots.length - 1].x);
-    assert.ok(autumn.CLEARING.land.x < slots[0].x, 'then it lands beside the sentence');
+    assert.ok(autumn.CLEARING.land.x < slots[1].x, 'then it lands under its first word, as on camera');
   });
 
   it('shows sentence progress instead of 6/6 words once the clearing sentence appears', () => {
@@ -68,9 +68,9 @@ describe('#1978 An Autumn Day clearing guidance, HUD counter, and authentic SFX'
       stage: '',
       data: { sentence: [...autumn.SCRAMBLE], sentenceShown: Date.now(), remembered, birdLeft: true },
     });
-    assert.deepEqual(obj.stats, [['sentence', '1/4']]);
+    assert.deepEqual(obj.stats, [['sentence', '3/6']]);
     assert.equal(obj.hold, true);
-    assert.match(obj.text, /This feeling of/);
+    assert.match(obj.text, /Almost forgot this feeling of/);
   });
 
   it('uses authentic Glitch SFX (no LITTLE_STAR chimes or REVEAL_1 / TELEPORT_AWAY)', () => {

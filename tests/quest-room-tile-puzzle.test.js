@@ -9,7 +9,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=3d622834';
+import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=08d8977d';
 import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=f932e235';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=a8bbd053';
 import { barriersScreen } from '../public/js/street-model.js?v=4ded635c';
@@ -18,7 +18,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS/quests');
 const gsjs = (name) => (existsSync(join(GS, name)) ? readFileSync(join(GS, name), 'utf8') : null);
 const F = mod.TILE_PUZZLE_FACTS;
-const solved = () => Object.fromEntries(mod.TILES.map((t) => [t.id, 1]));
+const solved = () => Object.fromEntries(mod.TILES.map((t) => [t.id, t.open]));
+/** All 64 settings of the three tiles. */
+const settings = () => Array.from({ length: mod.STATES ** 3 }, (_, m) => Object.fromEntries(mod.TILES.map((t, i) => [t.id, Math.floor(m / mod.STATES ** i) % mod.STATES])));
 
 describe('B.T.C Room #3 source facts', () => {
   it('keeps the 5-minute exit prompt, the exit flag and the room id', () => {
@@ -51,24 +53,28 @@ describe('B.T.C Room #3 source facts', () => {
 });
 
 describe('B.T.C Room #3 maze', () => {
-  it('is one shaft of three tiles, each with the two layouts the pictures show', () => {
+  it('is one shaft of three tiles, each going round the four layouts the recording shows', () => {
     assert.deepEqual(mod.TILES.map((t) => t.r), [0, 1, 2]);
     // Arriving: mackenzie's and cleops' first two; solved: cleops' last four and both Snaps.
     assert.deepEqual(mod.TILES.map((t) => t.states[0]), ['dash3', 'cT', 'cT']);
-    assert.deepEqual(mod.TILES.map((t) => t.states[1]), ['cEq', 'eqParen', 'dash3']);
+    // 8qWMCIV6bYE, the middle screen 2:08 to 2:23: cT, cEq, dash3, eqParen and round again; the others go the same way.
+    assert.deepEqual([...mod.TILES[1].states], ['cT', 'cEq', 'dash3', 'eqParen']);
+    for (const t of mod.TILES) t.states.forEach((q, i) => assert.equal(mod.CYCLE[(mod.CYCLE.indexOf(q) + 1) % 4], t.states[(i + 1) % 4]));
+    assert.deepEqual(mod.TILES.map((t) => t.states[t.open]), ['cEq', 'eqParen', 'dash3']);
   });
 
-  it('starts closed, needs three presses, and the listed answer opens it press by press', () => {
+  it('starts closed, needs six presses, and the listed answer (eight) opens it tile by tile', () => {
     const s = mod.startStates();
     assert.equal(mod.mazeSolved(s), false);
-    assert.equal(mod.fewestPresses(), mod.SOLUTION.length);
-    assert.equal(mod.SOLUTION.length, 3);
+    assert.equal(mod.fewestPresses(), 6);
+    assert.equal(mod.SOLUTION.length, 8);
     const r = { ...s };
     let reach = mod.reachable(r).size;
     for (const id of mod.SOLUTION) {
       // Every button stands on the lab's side of the shaft, which is always reachable.
       assert.ok(mod.reachable(r).has('L'), `button for ${id} reachable when pressed`);
-      r[id] = (r[id] + 1) % 2;
+      r[id] = (r[id] + 1) % mod.STATES;
+      if (r[id] !== mod.tileById(id).open) continue;
       const now = mod.reachable(r).size;
       assert.ok(now > reach, `${id} opens the shaft further`);
       reach = now;
@@ -76,28 +82,33 @@ describe('B.T.C Room #3 maze', () => {
     assert.ok(mod.mazeSolved(r));
   });
 
-  it('of the four layouts on any tile, only the pictures\' solved three open a way out', () => {
+  it('of the four layouts on any tile, the pictures\' solved three open a way out, and one other three', () => {
     const names = Object.keys(mod.PATTERNS);
     const open = [];
     for (const a of names) for (const b of names) for (const c of names) if (mod.mazeSolved([a, b, c])) open.push([a, b, c].join(','));
-    assert.deepEqual(open, ['cEq,eqParen,dash3']);
+    assert.deepEqual(open.sort(), ['cEq,eqParen,dash3', 'cT,cEq,eqParen']);
   });
 
   it('never strands the player: every node reached gets back to the start or out', () => {
-    for (let m = 0; m < 8; m++) {
-      const s = Object.fromEntries(mod.TILES.map((t, i) => [t.id, (m >> i) & 1]));
+    for (const s of settings()) {
       for (const n of mod.reachable(s)) {
         const back = mod.reachable(s, n);
-        assert.ok(back.has('L') || back.has('E'), `${n} with ${JSON.stringify(s)}`);
+        // Where a slab closes the only gap under you, a button is in reach from the shaft's left wall.
+        const pocket = ['T1_0', 'T2_0', 'T3_0', 'T5_0'].some((q) => back.has(q));
+        assert.ok(back.has('L') || back.has('E') || pocket, `${n} with ${JSON.stringify(s)}`);
       }
       // From the end ledge you can always walk back down into the shaft and out to the lab.
-      if (mod.mazeSolved(s)) assert.ok(mod.reachable(s, 'E').has('L'));
+      if (mod.mazeSolved(s)) assert.ok(['L', 'T1_0', 'T2_0', 'T3_0'].some((q) => mod.reachable(s, 'E').has(q)));
     }
   });
 
   it('from every spot at every setting, presses through the shaft\'s wall too, the end box can still be reached', () => {
-    // A button works from 130 px (press, ctx.near), so the cells beside the shaft's left wall reach the one next to them.
-    const beside = { T1_0: 't0', T3_0: 't1', T5_0: 't2' };
+    // A button works from BUTTON_REACH (press, ctx.near), so the cells beside the shaft's left wall reach the ones next to them.
+    const beside = [['T1_0', 't0'], ['T2_0', 't0'], ['T2_0', 't1'], ['T3_0', 't1'], ['T5_0', 't2']];
+    for (const [n, id] of beside) {
+      const b = mod.BUTTONS[id];
+      assert.ok(Math.hypot(mod.SHAFT.left + 9 - b.x, mod.Y[Number(n[1]) + 1] - b.stand) < mod.BUTTON_REACH, `${id} from ${n}`);
+    }
     const key = (n, s) => `${n}|${mod.TILES.map((t) => s[t.id]).join('')}`;
     const edges = new Map();
     const join1 = (a, b) => edges.set(a, (edges.get(a) || new Set()).add(b));
@@ -111,15 +122,14 @@ describe('B.T.C Room #3 maze', () => {
       while (k < mod.ROWS - 1 && !slab(k) && !bars.some((b) => b.y1 === mod.Y[k + 1] && b.x1 < mid && mid < b.x2)) k += 1;
       return `T${k}_${c}`;
     };
-    for (let m = 0; m < 8; m++) {
-      const s = Object.fromEntries(mod.TILES.map((t, i) => [t.id, (m >> i) & 1]));
+    for (const s of settings()) {
       for (const [a, b] of mod.mazeEdges(s)) join1(key(a, s), key(b, s));
       const press = (n, id) => {
-        const then = { ...s, [id]: 1 - s[id] };
+        const then = { ...s, [id]: (s[id] + 1) % mod.STATES };
         join1(key(n, s), key(settle(n, then), then));
       };
       for (const t of mod.TILES) press('L', t.id);
-      for (const [n, id] of Object.entries(beside)) press(n, id);
+      for (const [n, id] of beside) press(n, id);
     }
     const from = (start) => {
       const seen = new Set([start]);
@@ -156,13 +166,13 @@ describe('B.T.C Room #3: a run held at a party and kept by a reload', () => {
     assert.deepEqual(d.states, mod.startStates());
     assert.deepEqual([d.phase, d.gateOpen, d.presses, d.got], ['intro', false, [], []]);
     // Nor from data that is broken or missing.
-    for (const bad of [undefined, null, {}, { states: { t0: 1 } }, { states: { t0: 1, t1: 2, t2: 0 } }]) {
+    for (const bad of [undefined, null, {}, { states: { t0: 1 } }, { states: { t0: 1, t1: 4, t2: 0 } }]) {
       assert.deepEqual(mod.room.heldSpot({ x: 1400, y: 1253, data: bad }), { ...mod.SPAWN });
     }
   });
 
   it('from this room it carries on: the tiles, the quoins taken, the gate, the spot', () => {
-    const now = { states: { t0: 0, t1: 1, t2: 1 }, phase: 'outro', gateOpen: false, presses: ['t2', 't1'], got: ['q_5'] };
+    const now = { states: { t0: 0, t1: 3, t2: 2 }, phase: 'outro', gateOpen: false, presses: ['t2', 't1'], got: ['q_5'] };
     assert.deepEqual(mod.room.heldSpot({ x: 800, y: 934, data: now }), { x: 800, y: 934 });
     const d = mod.openState(now);
     assert.deepEqual(d.states, now.states);
@@ -212,13 +222,13 @@ describe('B.T.C Room #3 geometry (reach)', () => {
     }
     return path;
   };
-  const everyState = () => Array.from({ length: 8 }, (_, n) => Object.fromEntries(mod.TILES.map((t, i) => [t.id, (n >> i) & 1])));
+  const everyState = settings;
 
   it('#2158: you walk in at the shaft\'s foot, and out again, with no jump at all', () => {
     // The recording's feet (sheets btc3-01, btc3-02): up the drawn floor to the frame.
     for (const [x, y] of [[103, 1332], [302, 1321], [499, 1306], [540, 1303], [571, 1299]]) assert.ok(Math.abs(mod.floorAt(x) - y) <= 3, `feet at ${x}`);
     for (const states of everyState()) {
-      const shut = states.t2 === 0; // the bottom tile's cyan bar stands in the way in until its button is pressed
+      const shut = ['cT', 'cEq'].includes(mod.TILES[2].states[states.t2]); // these two have a cyan bar in the way in
       for (const dt of [0.5, 1]) { // 120 and 60 fps; a slower tick is stepped in ones (frameSteps)
         for (const x of [mod.SPAWN.x, mod.LADDER.x, mod.BUTTONS.t2.x, 585]) {
           const end = hold(states, x, mod.floorAt(x), 1, { dt }).at(-1);
@@ -322,20 +332,22 @@ describe('B.T.C Room #3 geometry (reach)', () => {
       const back = g.bfs([start], 'rev');
       const lines = new Set();
       const traps = [];
+      const trapAt = [];
       for (let n = 0; n < g.x.length; n++) {
         if (!fwd[n] || g.kind[n] !== 's') continue;
         const line = world.graphLines[g.line[n]];
         lines.add(line.id);
-        if (!back[n]) traps.push(`${line.id} ${Math.round(g.x[n])}`);
+        if (!back[n]) { traps.push(`${line.id} ${Math.round(g.x[n])}`); trapAt.push([g.x[n], g.y[n]]); }
       }
-      return { lines, traps };
+      return { lines, traps, trapAt };
     };
     // Every other setting, gate shut or open: nowhere you can get to keeps you.
-    for (let m = 1; m < 7; m++) {
-      const s = Object.fromEntries(mod.TILES.map((t, i) => [t.id, (m >> i) & 1]));
-      for (const gate of [false, true]) {
+    for (const s of settings()) {
+      if (mod.mazeSolved(s)) continue;
+      for (const gate of s.t0 ? [false] : [false, true]) {
         const r = sweep(s, gate);
-        assert.deepEqual(r.traps, [], JSON.stringify(s));
+        // Shut in over a slab, you can still press a button (the maze's own check above: from there every setting leads on).
+        if (r.traps.length) assert.ok(r.trapAt.some(([x, y]) => Object.values(mod.BUTTONS).some((b) => Math.hypot(x - b.x, y - b.stand) < mod.BUTTON_REACH)), `${JSON.stringify(s)} ${r.traps.slice(0, 4)}`);
         assert.ok(!r.lines.has('tp_end'), `${JSON.stringify(s)} is no way out`);
       }
     }

@@ -57,6 +57,7 @@
 
 import { measuredStreet } from './measured-room.js?v=a07d7042';
 import { LAYOUT as HAVEN_LAYOUT } from './winter-haven-art.js?v=7a4b1dd7';
+import { HAVEN_FOURTH, HAVEN_PILLARS } from './winter-haven-pillars.js';
 import { LAYOUT as WALK_LAYOUT } from './winter-walk-art.js?v=a41e6176';
 
 export const WINTER_STREETS_SOURCE = 'research/flickr-2026-10-27 (reference only)';
@@ -296,6 +297,10 @@ function walkFogDecos(front) {
   return rows.map(([x, y, w, h, flip], i) => ({ sprite: 'freeze_single_v1_al1', x, y, w, h, z: i, r: 0, ...(flip ? { flip: true } : {}) }));
 }
 
+/** A cap's foot over its pillar at height `at`: as far under the walk line as in the picture, sized with the pillar. */
+export const havenCapFoot = (foot, at) => at.walk + (foot - HAVEN_SHORT_WALK) * at.k;
+const HAVEN_SHORT_WALK = HAVEN_PILLARS[0].at[0].walk;
+
 /** The measured layers (js/measured-room.js), in picture px: the street's own size, so no parallax. */
 function walkLayers() {
   const layers = measuredStreet(WALK_LAYOUT, { tsid: WINTER_WALK_TSID, label: WINTER_WALK_LABEL }).layers;
@@ -365,11 +370,8 @@ export function winterWalkStreet() {
  *   the left one higher and the middle one up near the ceiling or sunk into its drums. Austin's ruling
  *   (2026-12-29) keeps them still, as that recording shows them (the middle one 136 px up from
  *   mackenzie's, Cleops' Winter Haven3 with a player on it).
- *   Not built, his call (I1055): a second recording (WlAMZpSGPgQ, 1:31-2:58) shows pillars that do
- *   change, so there seem to have been two versions of the room. About 0.3 s after a jump the drums
- *   under one pillar flare up; the pillar has melted away by 0.7 s, the fire is out by 1.5 s, an icicle
- *   comes down at 2 s and a new pillar of another height stands at 2.4 s (two rounds timed at 10 frames
- *   a second). That the jump sets it off is read from the pictures; no source says so.
+ *   Until you jump into an icicle on a branch (I1055, Austin 2026-12-30): a second recording
+ *   (WlAMZpSGPgQ) shows each pillar burn away and come back at its next height, js/winter-haven-pillars.js.
  * Ours (no source shows them): the walk lines. The boardwalk's runs on the feet of players in Cleops'
  * pictures (y 703); each pillar's along the front of its cap's lit top (the feet on the tall one in
  * Winter Haven3 stand 17 px under the cap's top, a short one is a few px lower here so the remake's
@@ -386,16 +388,18 @@ export const WINTER_HAVEN_BOARDWALK_Y = hy(703);
 /** In three runs, so the route's motes spread over it (game.js winterRouteCandidates); you arrive on the first. */
 export const WINTER_HAVEN_BOARDWALK_BREAKS = Object.freeze([hx(0), hx(500), hx(1000), hx(1500)]);
 /**
- * The pillars, left to right: centre x, the walk line on the cap, its half width, the deco's id. A cap
- * is 146-148 px wide; the line stops 12 px inside its drawn edge.
+ * The pillars as you arrive, left to right: centre x, the walk line on the cap, its half width, the deco's
+ * id (js/winter-haven-pillars.js). A short cap is 146-148 px wide; the line stops 12 px inside its drawn edge.
  */
 export const WINTER_HAVEN_PILLARS = Object.freeze([
-  Object.freeze({ x: hx(577), top: hy(568), half: 62, id: 'haven_pillar_1' }),
-  Object.freeze({ x: hx(803), top: hy(434), half: 62, id: 'haven_pillar_2' }),
-  Object.freeze({ x: hx(1024), top: hy(568), half: 62, id: 'haven_pillar_3' }),
+  ...HAVEN_PILLARS.map((p) => Object.freeze({ x: hx(p.x), top: hy(p.at[p.start].walk), half: p.at[p.start].half, id: p.id })),
 ]);
-/** How far up the middle pillar stands from where mackenzie's picture has it (Cleops' Winter Haven3). */
-export const WINTER_HAVEN_TALL_RISE = 136;
+/** The pieces the haven moves that the measured layout doesn't name: [piece, x, foot, id]. */
+const HAVEN_NAMED = Object.freeze([
+  ['icicle_1a_al1', 1233.2, 304.3, 'haven_twig_4'],
+  ['icicle_1a_al1', 1231.8, 297.3, 'haven_twig_4b'],
+  ['icicle_1a_al1', 1167.5, 146.5, 'haven_big_icicle'],
+]);
 /** The EXIT ladder (ladder_tilt_wood_1, x 1443): from the boardwalk up to where it goes behind the rock. */
 export const WINTER_HAVEN_LADDER = Object.freeze({ id: 'ladder_wh_exit', x: hx(1443), y: WINTER_HAVEN_BOARDWALK_Y, w: 60, h: 703 - 280 });
 /** The exit spot at the ladder's top, under the sign: the route's highest platform, where game.js puts the way out. */
@@ -411,11 +415,24 @@ function havenLayers() {
     ...HAVEN_LAYOUT,
     layers: HAVEN_LAYOUT.layers.map((l) => ({
       ...l,
-      // The middle pillar as Lily's recording and Cleops' pictures have it, short, tall, short.
-      decos: l.decos.map((d) => (String(d[7] || '').startsWith('haven_pillar_2') ? [d[0], d[1], d[2] - WINTER_HAVEN_TALL_RISE, ...d.slice(3)] : d)),
+      // The pillars as Lily's recording and Cleops' pictures have them, short, middle, short.
+      decos: l.decos.map((d) => {
+        const p = HAVEN_PILLARS.find((q) => q.id === d[7]);
+        const cap = HAVEN_PILLARS.find((q) => `${q.id}_cap` === d[7]);
+        const at = (p || cap)?.at[(p || cap).start];
+        if (p) return [d[0], d[1], at.foot, at.w, at.h, ...d.slice(5)];
+        if (cap) return [d[0], d[1], havenCapFoot(d[2], at), d[3] * at.k, d[4] * at.k, ...d.slice(5)];
+        const named = HAVEN_NAMED.find(([piece, x, y]) => piece === d[0] && x === d[1] && y === d[2]);
+        return named ? [...d.slice(0, 7), named[3]] : d;
+      }),
     })),
   };
-  return measuredStreet(layout, { tsid: WINTER_HAVEN_TSID, label: WINTER_HAVEN_LABEL }).layers.map(({ filters, ...l }) =>
+  const layers = measuredStreet(layout, { tsid: WINTER_HAVEN_TSID, label: WINTER_HAVEN_LABEL }).layers;
+  // The fourth pillar, out of sight until its icicle has come down (in the pillars' own layer, behind the boardwalk).
+  const f = HAVEN_FOURTH;
+  const own = layers.find((l) => l.decos.some((d) => d.id === 'haven_pillar_1'));
+  own.decos.push({ sprite: 'icicle_1a_al1', x: f.x, y: f.foot, w: f.w, h: f.h, z: own.decos.length + 1, r: 0, id: f.id, hidden: true });
+  return layers.map(({ filters, ...l }) =>
     // The middleground stays unfiltered: its matrix also colours the avatar.
     l.id === 'middleground' ? l : { ...l, filters, id: l.id.replace('T_measured_', 'T_wh_') });
 }
@@ -440,8 +457,8 @@ export function winterHavenStreet() {
       bounds: 'mackenzie\'s whole-street picture at 1 to 1 (its pieces at their own size, a player 108 px tall): 1500 x 900.',
       layout: 'Measured from the picture (js/winter-haven-art.js): a basalt wall with icicles and two pipes hanging from the cave roof, two snowy trees, a plank boardwalk on trestles over snowy rubble, three snow pillars on clusters of drums, and at the right the EXIT ladder up behind the rock under its sign.',
       route: 'You arrive on the boardwalk at the left; js/winter-walk.js puts the haven motes over the boardwalk and the pillars, and the way out at the ladder\'s top.',
-      pillars: 'Short, tall, short and still, as Lily Linguistic\'s recording (2Xko9Hy-cLE) and Cleops\' Winter Haven and Winter Haven2 show them; what moved them in Cleops\' other pictures is lost.',
-      notBuilt: 'The icicles on the branches fall onto the boardwalk in Cleops\' Winter Haven3, 4 and 7; that is not built.',
+      pillars: 'Short, middle, short as you arrive, as Lily Linguistic\'s recording (2Xko9Hy-cLE) and Cleops\' Winter Haven and Winter Haven2 show them. A jump into an icicle on a branch burns one away, and it comes back at its next height (WlAMZpSGPgQ; js/winter-haven-pillars.js).',
+      notBuilt: 'The low icicles on the branches lie on the boardwalk in Cleops\' Winter Haven3, 4 and 7; the recording shows them stay up, so that is not built.',
     },
   });
 }

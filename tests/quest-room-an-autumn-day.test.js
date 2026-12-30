@@ -150,9 +150,9 @@ describe('An Autumn Day (an_autumn_day): source', () => {
     for (const d of ['flitterbug_limbo1', 'silhouette_girl_anautumsday', 'falling_leaves_01_anatumunsday']) {
       assert.ok(existsSync(pub(`assets/decos/animated/${d}.webp`)), d);
     }
-    // Desk FOOTWORDS (G314): GSJS's own words (inc_data_maps_prod.js 17952-17954), not the footage's.
-    assert.equal(CAPTION, 'This feeling of …');
-    assert.equal(CAPTION, FEELING_LABEL);
+    // The footage's caption (Austin 2026-12-30); the rooms keep GSJS's name (inc_data_maps_prod.js 17952-17954).
+    assert.equal(CAPTION, 'Almost forgot this feeling of …');
+    assert.equal(FEELING_LABEL, 'This feeling of …');
   });
 });
 
@@ -215,10 +215,10 @@ describe('An Autumn Day: the words in the air', () => {
       const c = CLIMBS[1];
       ctx.player = { x: 3510, y: 745, onGround: true };
       room.tick(ctx, 16);
-      assert.deepEqual(ids().filter((id) => id.startsWith('aad_word_')), ['aad_word_of', 'aad_word_wonder', 'aad_word_feeling']);
+      assert.deepEqual(ids().filter((id) => id.startsWith('aad_word_')), ['aad_word_almost', 'aad_word_wonder', 'aad_word_feeling']);
       ctx.player = { x: 3360, y: 697, onGround: true };
       room.tick(ctx, 16);
-      assert.ok(flags.has('word_of'));
+      assert.ok(flags.has('word_almost'));
       ctx.player = { x: c.bug.x, y: c.bug.y + 40, onGround: false };
       room.tick(ctx, 16);
       assert.ok(ctx.data.climbed[1]);
@@ -232,18 +232,18 @@ describe('An Autumn Day: the words in the air', () => {
 
 describe('An Autumn Day: the sentence', () => {
   it('starts scrambled and cycles each slot', () => {
-    assert.deepEqual([...SENTENCE], ['This', 'feeling', 'of']);
-    assert.deepEqual([...SCRAMBLE], ['feeling', 'of', 'This', 'comfort.']);
+    assert.deepEqual([...SENTENCE], ['Almost', 'forgot', 'this', 'feeling', 'of']);
+    assert.deepEqual([...SCRAMBLE], ['forgot', 'Almost', 'this', 'forgot', 'of', 'comfort.'], 'as the recording first shows it');
     assert.equal(sentenceSlots().length, SCRAMBLE.length);
     assert.equal(sentenceReady(SCRAMBLE), false);
-    assert.equal(cycleWord(0, 'This'), 'feeling');
-    assert.equal(cycleWord(0, 'of'), 'This');
-    assert.equal(cycleWord(3, 'wonder.'), 'stillness.');
-    assert.equal(cycleWord(3, 'comfort.'), 'wonder.');
-    assert.ok(slotCorrect(3, 'stillness.'));
+    assert.equal(cycleWord(0, 'this'), 'feeling');
+    assert.equal(cycleWord(0, 'of'), 'Almost');
+    assert.equal(cycleWord(5, 'wonder.'), 'stillness.');
+    assert.equal(cycleWord(5, 'comfort.'), 'wonder.');
+    assert.ok(slotCorrect(5, 'stillness.'));
     assert.ok(!slotCorrect(1, 'of'));
-    assert.equal(touchesToSolve(SCRAMBLE, 'wonder.'), 7);
-    assert.equal(touchesToSolve(SCRAMBLE, 'comfort.'), 6);
+    assert.equal(touchesToSolve(SCRAMBLE, 'wonder.'), 8);
+    assert.equal(touchesToSolve(SCRAMBLE, 'comfort.'), 7);
   });
 
   it('leads to the room its last word names', () => {
@@ -252,9 +252,9 @@ describe('An Autumn Day: the sentence', () => {
       assert.ok(sentenceReady(words));
       assert.equal(feelingFor(words), end.replace('.', ''));
     }
-    assert.equal(feelingCaption('wonder'), 'This feeling of wonder.');
-    // A six-word row from an old save is not a sentence.
-    assert.equal(sentenceReady(['Almost', 'forgot', 'this', 'feeling', 'of', 'wonder.']), false);
+    assert.equal(feelingCaption('wonder'), 'Almost forgot this feeling of wonder.');
+    // A four-word row from an old save is not a sentence.
+    assert.equal(sentenceReady(['This', 'feeling', 'of', 'wonder.']), false);
     assert.equal(feelingFor(['x']), null);
   });
 
@@ -267,22 +267,22 @@ describe('An Autumn Day: the sentence', () => {
       room.tick(ctx, 16);
       room.tick(ctx, 16);
     };
-    const [a, b, c, last] = sentenceSlots().map((s) => s.x);
+    const [a, b, , d, , last] = sentenceSlots().map((s) => s.x);
     try {
       step(last);
-      assert.equal(ctx.data.sentence[3], 'wonder.');
+      assert.equal(ctx.data.sentence[5], 'wonder.');
       step(a);
-      assert.equal(ctx.data.sentence[0], 'of', 'once a step, however long you stand');
+      assert.equal(ctx.data.sentence[0], 'this', 'once a step, however long you stand');
+      step(a); step(a); step(a);
+      assert.equal(ctx.data.sentence[0], 'Almost');
       step(a);
-      assert.equal(ctx.data.sentence[0], 'This');
-      step(a);
-      assert.equal(ctx.data.sentence[0], 'This', 'a right word stays');
-      step(b); step(b); step(c); step(c);
+      assert.equal(ctx.data.sentence[0], 'Almost', 'a right word stays');
+      step(b); step(d); step(d);
       assert.ok(sentenceReady(ctx.data.sentence));
       // Walking on along the row steps onto the next word.
       ctx.player.x = last;
       room.tick(ctx, 16);
-      assert.equal(ctx.data.sentence[3], 'stillness.');
+      assert.equal(ctx.data.sentence[5], 'stillness.');
       assert.ok(sentenceReady(ctx.data.sentence), 'any ending will do');
       assert.equal(touchSlot(ctx, 1), false);
     } finally { end(); }
@@ -312,7 +312,7 @@ describe('An Autumn Day: the sentence', () => {
     assert.equal(slotAt(slots[0].x1 - 5), -1);
     const F = groundAt(mainPlatforms(kit), 700);
     assert.ok(F - ROW_Y > 142, 'not from the ground');
-    assert.ok(CLEARING.land.x < slots[0].x && F - CLEARING.land.y < BODY_H, 'the flitterbug lands where you walk');
+    assert.ok(CLEARING.land.x < slots[1].x && F - CLEARING.land.y < BODY_H, 'the flitterbug lands where you walk');
   });
 });
 

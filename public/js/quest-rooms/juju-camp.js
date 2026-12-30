@@ -702,6 +702,8 @@ export const room = {
   hubName: 'Secret Juju Bandit Hideout',
   durationMs: 0,
   clientJump: true,
+  /** Always the dusk of the players' picture, never the game's night over it (Austin 2026-12-30). */
+  ownLight: true,
   exitPromptMs: EXIT_PROMPT_MS, // "Are you stuck?" after 5 * 60 (runtime maybeAskStuck)
   leaveText: 'Leave the hideout? Grandma has not given you anything yet, so you would have to start over.',
   travelText: 'The Juju Bandits are watching the paths. Use Leave to go back.',

@@ -19,7 +19,7 @@
  *  - the wood is one player's whole-street picture (An Autumn Day, 5000 x 1000) and the room of a feeling another's
  *    (1000 x 1000), each piece where the picture has it (an-autumn-day-art.js), in the pictures' own px;
  *  - 21 frames of one visit and GlitchAddict's footage (OuO_TtcfAyI, 2 min) give the rules: you arrive at the right by the
- *    fence and walk left. On the bench sits the girl, over the words "This feeling of …"; both are gone once you get there.
+ *    fence and walk left. On the bench sits the girl, over the words "Almost forgot this feeling of …"; both are gone once you get there.
  *    Three flitterbugs wait over the fallen trunk and two rocks. Stand under one and its words come up in the air, one
  *    after another, and hold you. Reach the flitterbug and its words fade, and the lamp beyond it lights. At the left is the
  *    sentence: a word in the wrong place changes when you step on it, a right one glows and stays, and the last changes
@@ -30,11 +30,11 @@
  *    falling leaves and the red flitterbug in wonder, the girl on the bench in comfort (PHVU4BAI9S623BG, PHVJLT7S99527G2,
  *    PHF624MH10D2RFE), nobody and nothing moving in stillness.
  *
- * Desk FOOTWORDS (Austin 2026-10-26, G314): the footage's six-word sentence does not ship; the caption, the words and the
- * sentence are GSJS's own "This feeling of …" (the three rooms' name, inc_data_maps_prod.js 17952-17954).
+ * The words are the footage's and the picture's (Austin 2026-12-30, over his G314 of 2026-10-26): "Almost forgot this feeling
+ * of", then stillness, comfort or wonder. Which word hangs at which step is the footage's too. The three rooms' name stays
+ * GSJS's "This feeling of …" (inc_data_maps_prod.js 17952-17954).
  *
- * Ours, for want of a source: which word hangs at which step and how long they take to come up, the order the sentence
- * starts in, the walk lines (along the drawn ground's top; rocks and trunk can be jumped onto and walked past), and what
+ * Ours, for want of a source: how long the words take to come up, the walk lines (along the drawn ground's top; rocks and trunk can be jumped onto and walked past), and what
  * comfort's room shows besides the girl (stillness's pieces, as its Snaps do).
  *
  * The room's icon is rook_fly_forward.swf sprite 17 in red (CC0 glitch-overlays, G308). crow.png is rook_fly_side.swf
@@ -52,9 +52,9 @@ export const QUEST_ID = 'an_autumn_day';
 export const REPEAT_QUEST_ID = 'an_autumn_day_part2';
 /**
  * #1221 (Austin 2026-12-12): the hint stays on screen (the pill's caption, held) while the sentence is
- * wrong, and goes once it reads "This feeling of ...".
+ * wrong, and goes once it reads "Almost forgot this feeling of ...".
  */
-export const AUTUMN_SENTENCE_HINT = 'Jump onto the words to spell "This feeling of …"';
+export const AUTUMN_SENTENCE_HINT = 'Jump onto the words to spell "Almost forgot this feeling of …"';
 /**
  * source: quests/an_autumn_day.js onStarted 95 (and _part2 104): questInstanceLocation(..., 5*60, ...). That exit delay is the "Are you stuck?" prompt
  * (players/inc_instances.js 317-357), not a clock: the room stays open until you leave.
@@ -65,8 +65,8 @@ export const MAIN_LABEL = 'An Autumn Day';
 export const FEELING_LABEL = 'This feeling of …';
 /** G315: template in hub 61 'Simple Level Quests' (inc_data_maps_prod.js 245), a dev label; plain remake wording. */
 export const HUB_NAME = 'Quest';
-/** Desk FOOTWORDS (G314): GSJS's words, inc_data_maps_prod.js 17952 "This feeling of …". */
-export const CAPTION = 'This feeling of …';
+/** The footage's caption, under the bench. */
+export const CAPTION = 'Almost forgot this feeling of …';
 export const SOURCE_TSIDS = Object.freeze({
   main: 'LUVCCQSMDIB3HOI',
   stillness: 'LUVCL0STDIB37HE',
@@ -75,11 +75,11 @@ export const SOURCE_TSIDS = Object.freeze({
 });
 export const FEELINGS = Object.freeze(['stillness', 'comfort', 'wonder']);
 
-/** The sentence: three fixed words, then one of three endings. */
-export const SENTENCE = Object.freeze(['This', 'feeling', 'of']);
+/** The sentence: five fixed words, then one of three endings. */
+export const SENTENCE = Object.freeze(['Almost', 'forgot', 'this', 'feeling', 'of']);
 export const ENDINGS = Object.freeze(['stillness.', 'comfort.', 'wonder.']);
-/** The row starts scrambled (a remake choice): two steps per fixed word, one more for wonder. */
-export const SCRAMBLE = Object.freeze(['feeling', 'of', 'This', 'comfort.']);
+/** Footage: the row first reads "forgot Almost this forgot of comfort." */
+export const SCRAMBLE = Object.freeze(['forgot', 'Almost', 'this', 'forgot', 'of', 'comfort.']);
 /** Seconds in a feeling room before its Qurazy Quoin shows (footage: ~18 s, camera mode included). */
 export const LINGER_MS = 12_000;
 /** A climb's words come up one after another. */
@@ -132,9 +132,9 @@ export const TRUNK = Object.freeze({ x1: 4090, y1: 758, x2: 4250, y2: 786 });
  * (`y` is the line you stand on), and the lamp that lights when its flitterbug is reached.
  */
 export const CLIMBS = Object.freeze([
-  { step: { x1: TRUNK.x1, x2: TRUNK.x2 }, bug: { x: 4030, y: 543 }, lamp: 'lamp1', words: [['this', 'This', 4070, 675]] },
-  { step: { x1: 3452, x2: 3568 }, bug: { x: 3123, y: 400 }, lamp: 'lamp2', words: [['of', 'of', 3360, 697], ['wonder', 'wonder.', 3213, 633], ['feeling', 'feeling', 3063, 577]] },
-  { step: { x1: 2206, x2: 2322 }, bug: { x: 2493, y: 243 }, lamp: 'lamp3', words: [['stillness', 'stillness.', 2450, 673], ['comfort', 'comfort.', 2613, 587], ['this2', 'This', 2497, 513], ['of2', 'of', 2493, 423]] },
+  { step: { x1: TRUNK.x1, x2: TRUNK.x2 }, bug: { x: 4030, y: 543 }, lamp: 'lamp1', words: [['forgot', 'forgot', 4070, 675]] },
+  { step: { x1: 3452, x2: 3568 }, bug: { x: 3123, y: 400 }, lamp: 'lamp2', words: [['almost', 'Almost', 3360, 697], ['wonder', 'wonder.', 3213, 633], ['feeling', 'feeling', 3063, 577]] },
+  { step: { x1: 2206, x2: 2322 }, bug: { x: 2493, y: 243 }, lamp: 'lamp3', words: [['stillness', 'stillness.', 2450, 673], ['comfort', 'comfort.', 2613, 587], ['this', 'this', 2497, 513], ['of', 'of', 2493, 423]] },
 ].map(Object.freeze));
 
 /** Every word in the air, in climbing order. */
@@ -149,8 +149,8 @@ const wordLine = (kit, w) => line(kit, `aad_word_${w.id}`, w.x - w.w / 2 - 6, w.
 /** The sentence: one slot a word, side by side on one line you walk along from the rock beside it. */
 export const SLOT_COUNT = SENTENCE.length + 1;
 export const ROW_Y = 680;
-const SLOT_EDGES = Object.freeze([440, 556, 662, 764, 908]);
-const SLOT_X = Object.freeze([500, 612, 712, 833]);
+const SLOT_EDGES = Object.freeze([310, 410, 521, 590, 711, 760, 908]);
+const SLOT_X = Object.freeze([354, 466, 555, 651, 734, 833]);
 export function sentenceSlots() {
   return SLOT_X.map((x, i) => ({ i, x, y: ROW_Y + 17, x1: SLOT_EDGES[i], x2: SLOT_EDGES[i + 1] }));
 }
@@ -195,7 +195,7 @@ export function feelingPlatforms(kit) {
 /* Sentence rules                                                       */
 /* ------------------------------------------------------------------ */
 
-/** The word after `word` in its slot's cycle (the three sentence words, or the three endings). */
+/** The word after `word` in its slot's cycle (the five sentence words, or the three endings). */
 export function cycleWord(slot, word) {
   const list = slot >= SENTENCE.length ? ENDINGS : SENTENCE;
   const at = list.indexOf(word);
@@ -206,7 +206,7 @@ export function slotCorrect(slot, word) {
   return slot >= SENTENCE.length ? ENDINGS.includes(word) : SENTENCE[slot] === word;
 }
 
-/** "This feeling of" in place (any ending will do). */
+/** "Almost forgot this feeling of" in place (any ending will do). */
 export function sentenceReady(words) {
   return Array.isArray(words) && words.length === SLOT_COUNT && words.every((w, i) => slotCorrect(i, w));
 }
@@ -219,7 +219,7 @@ export function feelingFor(words) {
 }
 
 export function feelingCaption(feeling) {
-  return FEELINGS.includes(feeling) ? `This feeling of ${feeling}.` : CAPTION;
+  return FEELINGS.includes(feeling) ? `Almost forgot this feeling of ${feeling}.` : CAPTION;
 }
 
 /** Fewest steps to fix a sentence for a chosen ending (QA and tests). */

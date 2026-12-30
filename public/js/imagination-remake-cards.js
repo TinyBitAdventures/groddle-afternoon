@@ -14,7 +14,7 @@ export const REMAKE_CARDS = Object.freeze({
   // (Austin 2026-12-22, first proposed at 2,000): handy with a nearly full tank, and it adds no income.
   quoin_focus: {
     name: 'Quoin Focus',
-    desc: 'Choose which kinds of quoin you collect. Click a quoin, or open Quoin Focus in the Menu.',
+    desc: 'Choose which kinds of quoin you collect. Click a quoin, or open Quoin Focus in the Menu. In Rainbow Run you still collect them all.',
     cost: 6000,
     chance: 6,
     max_uses: 1,

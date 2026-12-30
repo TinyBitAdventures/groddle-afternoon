@@ -28,6 +28,9 @@
  *   drew a deco's sign text (WINTER_HAVEN_EXIT_SIGN), and game.js's own exit ladder and sign at the
  *   route's last spot hidden, since the picture's ladder and plank stand there already (ours:
  *   game.js draws them for every haven; a street that has its own should say so).
+ * - Winter Haven's pillars (I1055, Austin 2026-12-30): a jump into an icicle on a branch burns one pillar away and it comes
+ *   back at its next height (js/winter-haven-pillars.js). QA data: winterHavenPillars ("short,middle*,short+4", * changing).
+ *   QA: ?…&questdemo=winter&havenicicle=1..4 drops you through that icicle as the haven starts.
  * - Winter Walk's far three pillars (Austin 2026-12-29, as the pictures show): they hang from the
  *   overhang until you come back from Winter Haven, their caps out of the street, and stand in the
  *   snow on the way home (WINTER_WALK_PILLARS drop). The street keeps their caps, so the way
@@ -64,7 +67,21 @@ import {
   icicleSummary,
   stepIcicles,
 } from '../winter-icicles.js?v=5d9616ef';
-import { WINTER_HAVEN_BOUNDS, WINTER_HAVEN_EXIT_SIGN, WINTER_HAVEN_TSID, WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_PILLARS, WINTER_WALK_PILLAR_PLATFORM, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology, winterWalkFloorAt } from '../winter-walk-streets.js?v=ee822dff';
+import { WINTER_HAVEN_BOUNDS, WINTER_HAVEN_EXIT_SIGN, WINTER_HAVEN_TSID, WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_PILLARS, WINTER_WALK_PILLAR_PLATFORM, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology, winterWalkFloorAt } from '../winter-walk-streets.js?v=f5d24e03';
+import {
+  HAVEN_FLAMES,
+  HAVEN_FLAME_ART,
+  HAVEN_FLAME_FOOT,
+  HAVEN_FLAME_FRAMES,
+  HAVEN_FOURTH,
+  HAVEN_PILLARS,
+  createHavenState,
+  fourthNow,
+  havenSummary,
+  pillarNow,
+  stepHaven,
+} from '../winter-haven-pillars.js';
+import { isLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const REBUILT_ROOMS_FEATURE_ID = 'rebuilt-rooms';
@@ -378,6 +395,141 @@ function hideHavenPortalArt(engine) {
   root._havenArtHidden = true;
 }
 
+/* I1055: the pillars burn away and come back at another height when you jump into the icicles on the branches. */
+let haven = null;
+const HAVEN_CEILING = 150;
+const havenPillarPlat = (i) => `plat_wh_pillar_${i + 1}`;
+
+function clearHaven(engine) {
+  for (const f of haven?.fires || []) if (f && !f.destroyed) f.destroy({ children: true });
+  for (const d of haven?.drops || []) if (d && !d.destroyed) d.destroy();
+  haven = null;
+  engine?.setData?.('winterHavenPillars', '');
+}
+
+/** The flames over a pillar's drums: six of the campfire's own, each somewhere else in its loop. */
+function havenFire(engine, i) {
+  const PIXI = engine.PIXI;
+  const sheet = textureFromUrl(HAVEN_FLAME_ART);
+  if (!PIXI || !engine.entityLayer || !isLoaded(sheet)) return null;
+  haven.frames ||= Array.from({ length: HAVEN_FLAME_FRAMES }, (_, k) => {
+    const w = sheet.source.width / HAVEN_FLAME_FRAMES;
+    return new PIXI.Texture({ source: sheet.source, frame: new PIXI.Rectangle(k * w, 0, w, sheet.source.height) });
+  });
+  const root = new PIXI.Container();
+  root.position.set(HAVEN_PILLARS[i].x, HAVEN_FLAME_FOOT);
+  root.zIndex = 3;
+  root.eventMode = 'none';
+  HAVEN_FLAMES.forEach(([x, y, size], k) => {
+    const f = new PIXI.AnimatedSprite(haven.frames);
+    f.anchor.set(0.5, 1);
+    f.position.set(x, y);
+    f.scale.set(k % 2 ? -size : size, size);
+    f.animationSpeed = 0.5;
+    f.gotoAndPlay((k * 7) % HAVEN_FLAME_FRAMES);
+    root.addChild(f);
+  });
+  engine.entityLayer.addChild(root);
+  return root;
+}
+
+/** The icicle that comes down as the next pillar, in the pillar's own layer behind its drums. */
+function havenDrop(engine, i, view) {
+  if (!engine.PIXI || !view?.parent) return null;
+  const s = new engine.PIXI.Sprite(textureFromUrl('assets/decos/groddle/icicle_1a_al1.webp'));
+  s.anchor.set(0.5, 1);
+  s.x = HAVEN_PILLARS[i].x;
+  s.zIndex = view.zIndex;
+  view.parent.addChildAt(s, Math.max(0, view.parent.getChildIndex(view)));
+  return s;
+}
+
+/** A walk line on a cap, or none while the pillar is gone. */
+function havenPlatform(engine, id, p) {
+  const plats = engine.platforms;
+  if (!Array.isArray(plats)) return;
+  const at = plats.findIndex((q) => q.id === id);
+  if (!p) {
+    if (at >= 0) plats.splice(at, 1);
+    return;
+  }
+  const line = { x1: p.x - p.half, y1: p.walk, x2: p.x + p.half, y2: p.walk };
+  if (at < 0) plats.push({ id, ...line, pcPerm: -1, itemPerm: -1 });
+  else if (plats[at].y1 !== line.y1 || plats[at].x1 !== line.x1) Object.assign(plats[at], line);
+}
+
+function sizeTo(view, w, h, y, alpha) {
+  if (!view || view.destroyed) return;
+  view.width = w;
+  view.height = h;
+  view.y = y;
+  view.alpha = alpha;
+}
+
+function tickHaven(engine, now) {
+  haven ||= { state: createHavenState(), fires: [], drops: [], caps: new Map(), hang: new Map(), frames: null, placed: false };
+  const { state } = haven;
+  textureFromUrl(HAVEN_FLAME_ART); // on its way before the first jump
+  const p = engine.player;
+  const qa = Number(engine.param?.('havenicicle'));
+  if (qa >= 1 && qa <= 4 && !haven.placed && p) {
+    haven.placed = true;
+    const ic = [...HAVEN_PILLARS, HAVEN_FOURTH][qa - 1].icicle;
+    Object.assign(p, { x: ic.x, y: ic.foot + 40, vx: 0, vy: 0, onGround: false });
+    engine.snapCamera?.();
+  }
+  const { touched, stood } = stepHaven(state, p && !p.onGround ? { x: p.x, y: p.y } : null, now);
+  if (touched.length) engine.playSound?.(ICICLE_CHIME, { volume: 0.8 });
+  if (stood.length) engine.playSound?.(ICICLE_SOUND, { volume: 0.7 });
+  HAVEN_PILLARS.forEach((q, i) => {
+    const s = pillarNow(state, i, now);
+    if (state.at[i] == null && haven[`still${i}`] === s.height && !stood.includes(i)) return;
+    haven[`still${i}`] = state.at[i] == null ? s.height : null;
+    const view = engine.decoViews?.get(q.id);
+    const cap = engine.decoViews?.get(`${q.id}_cap`);
+    sizeTo(view, s.w, s.h, s.foot, s.alpha);
+    if (cap) {
+      const start = q.at[q.start];
+      if (!haven.caps.has(q.id)) haven.caps.set(q.id, { w: Math.abs(cap.width) / start.k, h: cap.height / start.k, foot: (cap.y - start.walk) / start.k });
+      const c = haven.caps.get(q.id);
+      sizeTo(cap, c.w * s.k, c.h * s.k, s.walk + c.foot * s.k, s.alpha);
+    }
+    havenPlatform(engine, havenPillarPlat(i), s.solid ? { x: q.x, walk: s.walk, half: s.half } : null);
+    if (s.fire > 0 && (!haven.fires[i] || haven.fires[i].destroyed)) haven.fires[i] = havenFire(engine, i);
+    if (haven.fires[i] && !haven.fires[i].destroyed) {
+      haven.fires[i].alpha = s.fire * 0.9;
+      if (!s.fire) { haven.fires[i].destroy({ children: true }); haven.fires[i] = null; }
+    }
+    if (s.drop != null && (!haven.drops[i] || haven.drops[i].destroyed)) haven.drops[i] = havenDrop(engine, i, view);
+    if (haven.drops[i] && !haven.drops[i].destroyed) {
+      if (s.drop == null) { haven.drops[i].destroy(); haven.drops[i] = null; } else sizeTo(haven.drops[i], 80, 165, HAVEN_CEILING + (HAVEN_FLAME_FOOT - HAVEN_CEILING) * s.drop, 1 - s.alpha);
+    }
+  });
+  if (state.last != null) {
+    const f = fourthNow(state, now);
+    const fall = (id, by, alpha) => {
+      const view = engine.decoViews?.get(id);
+      if (!view) return;
+      if (!haven.hang.has(id)) haven.hang.set(id, view.y);
+      view.y = haven.hang.get(id) + by;
+      view.alpha = alpha;
+    };
+    for (const id of ['haven_twig_4', 'haven_twig_4b']) fall(id, 290 * f.loose, 1 - f.loose);
+    fall('haven_big_icicle', 530 * f.drop, 1 - f.alpha);
+    const view = engine.decoViews?.get(HAVEN_FOURTH.id);
+    if (view) {
+      view.visible = f.alpha > 0;
+      view.alpha = f.alpha;
+    }
+    if (f.solid && !haven.fourth) {
+      haven.fourth = true;
+      engine.playSound?.(ICICLE_SOUND, { volume: 0.7 });
+    }
+    if (f.solid) havenPlatform(engine, havenPillarPlat(3), HAVEN_FOURTH);
+  }
+  engine.setData('winterHavenPillars', havenSummary(state, now));
+}
+
 export const rebuiltRoomsFeature = {
   id: REBUILT_ROOMS_FEATURE_ID,
 
@@ -397,6 +549,7 @@ export const rebuiltRoomsFeature = {
     if (street?.tsid === WINTER_WALK_TSID) startIcicles(engine);
     clearExitWord(engine);
     clearHavenSign();
+    clearHaven(engine);
     engine.setData('winterHavenSign', '');
     if (isPracticeStreetTsid(street?.tsid)) drawExitWord(engine, street);
   },
@@ -407,6 +560,7 @@ export const rebuiltRoomsFeature = {
     clearExitWord(engine);
     clearTaps(engine);
     clearHavenSign();
+    clearHaven(engine);
     icicles = null;
     engine.setData('winterIcicles', '');
     engine.setData('winterPillars', '');
@@ -437,6 +591,7 @@ export const rebuiltRoomsFeature = {
         drawHavenSign(engine);
       }
       hideHavenPortalArt(engine);
+      tickHaven(engine, now);
       return;
     }
     if (engine.streetTsid !== WINTER_WALK_TSID) return;

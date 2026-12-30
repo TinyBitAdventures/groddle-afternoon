@@ -30,12 +30,12 @@ describe('#1221 the sentence hint stays while the sentence is wrong', () => {
     assert.equal(o.hold, true);
   });
   it('one word still wrong holds it too', () => {
-    const o = objectiveWith(['This', 'of', 'of', 'wonder.']);
+    const o = objectiveWith(['Almost', 'forgot', 'this', 'of', 'of', 'wonder.']);
     assert.equal(o.text, HINT);
     assert.equal(o.hold, true);
   });
   it('the right sentence lets it go', () => {
-    const o = objectiveWith(['This', 'feeling', 'of', 'wonder.']);
+    const o = objectiveWith(['Almost', 'forgot', 'this', 'feeling', 'of', 'wonder.']);
     assert.notEqual(o.text, HINT);
     assert.ok(!o.hold);
   });

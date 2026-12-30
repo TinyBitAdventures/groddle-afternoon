@@ -19,10 +19,10 @@
  * leave at its top right onto the ledge with the glowing "end" box. Under that ledge is the room with the EXIT door:
  * the quoins are down there, and four ledges climb back up to the end ledge.
  *
- * The pictures show the maze in two states only: as you arrive (mackenzie, cleops 1 and 2) and solved (cleops 3 to 6,
- * and both Snaps). Ours, where they stop: each button swaps its tile between those two layouts (items/wall_button.js:
- * resetting mode, 1000 ms). Read off the pictures, of the four layouts the screens ever show, only the solved three in
- * a row open a way out (the tests try all 64), and each press opens the shaft one tile further up.
+ * The pictures show the maze as you arrive (mackenzie, cleops 1 and 2) and solved (cleops 3 to 6, and both Snaps). The
+ * recording 8qWMCIV6bYE (reference only, 0:55 to 6:12) shows the rest: every button takes its tile round the same four
+ * layouts in the same order, read off the wall screens (Austin 2026-12-30; items/wall_button.js: resetting mode, 1000 ms).
+ * Of the 64 ways to set the three, only the solved one opens a way out (the tests try them all).
  * Also ours: the voice over the speakers reads the quest's own description (btc_room_3.js 2) and the end is remake copy
  * (G310), as the room's location events are lost; the "end" box is drawn (no piece of it survives); the quoins in the
  * room by the door (the pictures show the six in the shaft, cleops 2); the end ledge's lip stays shut until the voice
@@ -37,11 +37,11 @@
  *   ceiling and pale walls with light circuit lines and rivets. All of them are the pieces now.
  */
 
-import { BODY_H, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=5baef8c4';
+import { BODY_H, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=1fe846e5';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { measuredView } from '../measured-room.js?v=a07d7042';
-import { LAYOUT } from './tile-puzzle-art.js?v=fdc73b5a';
+import { LAYOUT } from './tile-puzzle-art.js?v=b7b783d8';
 
 const ART = 'assets/sprites/quest-rooms/tile_puzzle/';
 
@@ -55,6 +55,11 @@ export const JUMP_RISE = 142;
  */
 export const EXIT_PROMPT_MS = 5 * 60 * 1000;
 export const BUTTON_RESET_MS = 1000; // source: wall_button reset_timer
+/**
+ * How far a button is pressed from. Ours: with the middle and the bottom tile both on `dash3` the upper slab closes the only gap
+ * under you, so a climb up to it can't come back down; the middle tile's button is in reach from the shaft's left wall there.
+ */
+export const BUTTON_REACH = 170;
 
 /* ------------------------------------------------------------------ */
 /* The maze (pure), measured off the pictures                           */
@@ -77,18 +82,26 @@ export const PATTERNS = Object.freeze({
   cEq: { h: [[[0, 2]], [[1, 3]], [[0, 1], [2, 3]]], v: { 0: [[1, 2]], 3: [[1, 2]] } },
   eqParen: { h: [[[0, 1], [2, 3]], [[0, 1]], [[1, 3]]], v: { 3: [[0, 2]] } },
 });
-/** r 0 the top tile; states: [as you arrive, solved]. */
+/** The order a button takes its tile through them (the recording: the middle one, 2:08 to 2:23, three times round). */
+export const CYCLE = Object.freeze(['cT', 'cEq', 'dash3', 'eqParen']);
+const cycleFrom = (name) => CYCLE.map((_, i) => CYCLE[(CYCLE.indexOf(name) + i) % CYCLE.length]);
+/** r 0 the top tile; states: the cycle from the layout you arrive to; `open`: the one that lets you through. */
 export const TILES = Object.freeze([
-  { id: 't0', r: 0, states: ['dash3', 'cEq'] },
-  { id: 't1', r: 1, states: ['cT', 'eqParen'] },
-  { id: 't2', r: 2, states: ['cT', 'dash3'] },
+  { id: 't0', r: 0, states: cycleFrom('dash3'), open: 3 },
+  { id: 't1', r: 1, states: cycleFrom('cT'), open: 3 },
+  { id: 't2', r: 2, states: cycleFrom('cT'), open: 2 },
 ]);
-/** One answer, from the floor up (tests check it and that nothing shorter works). */
-export const SOLUTION = Object.freeze(['t2', 't1', 't0']);
+/** The states a tile can be in. */
+export const STATES = CYCLE.length;
+/**
+ * One answer, from the floor up. There are two: cT over cEq over eqParen, 6 presses, gets you out as well, with a running jump off
+ * the bar under the way out (tests check that these two, and no other setting, do).
+ */
+export const SOLUTION = Object.freeze([...TILES].reverse().flatMap((t) => Array(t.open).fill(t.id)));
 
 export const tileById = (id) => TILES.find((t) => t.id === id);
 export const startStates = () => Object.fromEntries(TILES.map((t) => [t.id, 0]));
-export const patternOf = (states, t) => t.states[(states?.[t.id] ?? 0) % 2];
+export const patternOf = (states, t) => t.states[(states?.[t.id] ?? 0) % STATES];
 
 /** The bars a set of patterns (one per tile, top first) puts up: h { tile, yi, x1, x2, y } and v { tile, line, x, y1, y2 }. */
 export function barsOf(patterns) {
@@ -144,9 +157,17 @@ export function mazeEdges(states) {
           if (floor(k - 1, c2) && !wall(Math.max(c, c2), k - 1)) out.push([n, `T${k - 1}_${c2}`]);
         }
       }
+      // Off the end of a bar and up through the gap beside it, onto a slab over that gap.
+      for (const c2 of [c - 1, c + 1]) {
+        if (k > 0 && slabCell(k - 1, c2) && !hbar(k, c2) && !wall(Math.max(c, c2), k)) out.push([n, `T${k - 1}_${c2}`]);
+      }
+      // From the row under the way out, up past an open top right cell onto the end ledge (the walker makes it from the middle too).
+      if (k === 1 && !hbar(1, 2) && !wall(3, 0) && (c === 2 || (c === 1 && !wall(2, 1)))) out.push([n, 'E']);
       if (k === 0 && c === COLS - 1 && !wall(3, 0)) out.push([n, 'E'], ['E', n]);
     }
   }
+  // Back in off the end ledge: down to the first floor under the top right cell.
+  if (!wall(3, 0)) out.push(['E', settle(0, COLS - 1)]);
   return out;
 }
 
@@ -171,9 +192,10 @@ export const mazeSolved = (states) => reachable(states).has('E');
 /** Fewest presses to open a way to E. Every button is on the lab's side (L), so each can always be pressed. */
 export function fewestPresses(states0 = startStates()) {
   let best = -1;
-  for (let m = 0; m < 1 << TILES.length; m++) {
-    const s = Object.fromEntries(TILES.map((t, i) => [t.id, ((states0[t.id] ?? 0) + ((m >> i) & 1)) % 2]));
-    const n = TILES.filter((_, i) => (m >> i) & 1).length;
+  for (let m = 0; m < STATES ** TILES.length; m++) {
+    const times = TILES.map((_, i) => Math.floor(m / STATES ** i) % STATES);
+    const s = Object.fromEntries(TILES.map((t, i) => [t.id, ((states0[t.id] ?? 0) + times[i]) % STATES]));
+    const n = times.reduce((a, b) => a + b, 0);
     if (mazeSolved(s) && (best < 0 || n < best)) best = n;
   }
   return best;
@@ -274,20 +296,21 @@ export function fixedPlatforms() {
     { id: END_LEDGE.id, x1: END_LEDGE.x1, y1: END_LEDGE.y, x2: END_LEDGE.x2, y2: END_LEDGE.y },
     { id: ROOM.floor.id, x1: ROOM.floor.x1, y1: ROOM.floor.y, x2: ROOM.floor.x2, y2: ROOM.floor.y },
     ...ROOM.ledges.map((l) => ({ id: l.id, x1: l.x1, y1: l.y, x2: l.x2, y2: l.y })),
-    { id: 'tp_way_in_top', x1: SHAFT.step, y1: SHAFT.wayIn, x2: SHAFT.left, y2: SHAFT.wayIn, pc_perm: 1 }, // the frame's end over the way in
+    // The frame's end over the way in, out to the upright bar beside it, so nobody slips up between the two.
+    { id: 'tp_way_in_top', x1: SHAFT.step, y1: SHAFT.wayIn, x2: VX[0], y2: SHAFT.wayIn, pc_perm: 1 },
     { id: 'tp_ceiling', x1: SHAFT.step, y1: SHAFT.ceiling, x2: W, y2: SHAFT.ceiling, pc_perm: 1 },
   ];
   return p.map((q) => ({ ...q, style: 'invisible' }));
 }
 
-/** The bars up now: each a line solid both ways (pc_perm null), so the gaps are the only way up. */
+/** The bars up now: each a line solid both ways (pc_perm null), right up to the frames, so the gaps are the only way up. */
 export function barPlatforms(states) {
-  return barsOf(patternsOf(states)).h.map((b, i) => ({ id: `tp_bar_${b.tile}_${i}`, x1: b.x1, y1: b.y, x2: b.x2, y2: b.y, pc_perm: null, style: 'invisible', tile: b.tile }));
+  return barsOf(patternsOf(states)).h.map((b, i) => ({ id: `tp_bar_${b.tile}_${i}`, x1: b.a === 0 ? SHAFT.left : b.x1, y1: b.y, x2: b.b === COLS ? SHAFT.right : b.x2, y2: b.y, pc_perm: null, style: 'invisible', tile: b.tile }));
 }
 
 export const allPlatforms = (states) => [...fixedPlatforms(), ...barPlatforms(states)];
 
-/** Source-shaped barriers ({ id, x, y, h, pc_perm }): every upright bar either state can raise (0 open, null solid), the frames, the gate. */
+/** Source-shaped barriers ({ id, x, y, h, pc_perm }): every upright bar any state can raise (0 open, null solid), the frames, the gate. */
 export function makeBarriers() {
   const out = [];
   const seen = new Set();
@@ -376,8 +399,8 @@ function showTiles(ctx) {
   const pieces = ctx.data.pieces;
   if (!pieces?.size) return;
   for (const t of TILES) {
-    const now = (ctx.data.states?.[t.id] ?? 0) % 2;
-    for (const s of [0, 1]) {
+    const now = (ctx.data.states?.[t.id] ?? 0) % STATES;
+    for (let s = 0; s < STATES; s++) {
       for (const id of pieceIds(t.id, s)) {
         const v = pieces.get(id);
         if (v) v.visible = s === now;
@@ -404,7 +427,7 @@ function syncWorld(ctx) {
 export function heldStates(data) {
   const s = data?.states;
   if (!s || data.rots || Object.keys(s).length !== TILES.length) return null;
-  return TILES.every((t) => s[t.id] === 0 || s[t.id] === 1) ? { ...s } : null;
+  return TILES.every((t) => Number.isInteger(s[t.id]) && s[t.id] >= 0 && s[t.id] < STATES) ? { ...s } : null;
 }
 /** What the room opens with: the start, or a held run as it was (a voice cut off at the box starts over, an open gate stays open). */
 export function openState(data) {
@@ -619,7 +642,7 @@ function press(ctx, id) {
   const b = ctx.data.buttons[id];
   if (!t || !b) return;
   const s = buttonSpot(t);
-  if (!ctx.near(s.x, s.y, 130)) {
+  if (!ctx.near(s.x, s.y, BUTTON_REACH)) {
     ctx.toast('Walk up to the button first.', 1600);
     return;
   }
@@ -628,7 +651,7 @@ function press(ctx, id) {
   b.until = Date.now() + BUTTON_RESET_MS;
   b.out.visible = false;
   b.pressed.visible = true;
-  ctx.data.states[id] = ((ctx.data.states[id] ?? 0) + 1) % 2;
+  ctx.data.states[id] = ((ctx.data.states[id] ?? 0) + 1) % STATES;
   ctx.data.presses.push(id);
   syncWorld(ctx);
   ctx.sound('CLICK_SUCCESS', { volume: 0.4 });

@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import { OWNED_STREETS, streetOwner } from '../public/js/location-events.js?v=51d98b1c';
-import { JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=5baef8c4';
+import { JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=1fe846e5';
 import { WINTER_HAVEN_STREET_ID, WINTER_WALK_STREET_ID } from '../public/js/winter-walk.js?v=42d94f39';
 import {
   WINTER_HAVEN_BOARDWALK_BREAKS,
@@ -39,11 +39,11 @@ import {
   isWinterStreetTsid,
   winterStreetEcology,
   winterWalkFloorAt,
-} from '../public/js/winter-walk-streets.js?v=ee822dff';
+} from '../public/js/winter-walk-streets.js?v=f5d24e03';
 import { LAYOUT as HAVEN_LAYOUT } from '../public/js/winter-haven-art.js?v=7a4b1dd7';
 import { LAYOUT as WALK_LAYOUT } from '../public/js/winter-walk-art.js?v=a41e6176';
 import { resolveAmbientTheme, setAmbientMusicConfig, tracksForTheme } from '../public/js/ambient-music.js?v=b22467eb';
-import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=128b79fc';
+import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=c8c53a87';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=f932e235';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=a8bbd053';
 
@@ -258,7 +258,7 @@ describe('Winter Haven measured from mackenzie\'s picture (js/winter-haven-art.j
   it('is built of Tiny Speck\'s own pieces, nothing drawn and nothing made: the picture\'s size, 1 to 1', () => {
     assert.deepEqual(HAVEN_LAYOUT.size, [1500, 900]);
     assert.deepEqual([haven.bounds.r - haven.bounds.l, haven.bounds.b - haven.bounds.t], HAVEN_LAYOUT.size);
-    assert.equal(decos.length, HAVEN_LAYOUT.layers.reduce((n, l) => n + l.decos.length, 0));
+    assert.equal(decos.length, HAVEN_LAYOUT.layers.reduce((n, l) => n + l.decos.length, 0) + 1, 'and the fourth pillar, hidden (I1055)');
     assert.ok(decos.length >= 120, `${decos.length} pieces`);
     for (const d of decos) {
       assert.ok(manifest.has(d.sprite), `${d.sprite}: one of Tiny Speck's own`);
@@ -279,7 +279,7 @@ describe('Winter Haven measured from mackenzie\'s picture (js/winter-haven-art.j
     assert.deepEqual([WINTER_HAVEN_BOARDWALK_BREAKS[0], WINTER_HAVEN_BOARDWALK_BREAKS.at(-1)], [haven.bounds.l, haven.bounds.r], 'wall to wall');
   });
 
-  it('short, tall, short and still (Lily Linguistic\'s recording; Cleops\' Winter Haven3 has a player on the tall one)', () => {
+  it('short, middle, short as you arrive (Lily Linguistic\'s recording; Cleops\' Winter Haven3 has a player on the tall one)', () => {
     const [a, b, c] = WINTER_HAVEN_PILLARS;
     assert.ok(b.top < a.top && a.top === c.top);
     for (const [i, p] of WINTER_HAVEN_PILLARS.entries()) {
@@ -291,7 +291,8 @@ describe('Winter Haven measured from mackenzie\'s picture (js/winter-haven-art.j
       assert.ok(Math.abs(d.x + haven.bounds.l - p.x) <= 4, `${p.id} x`);
     }
     // The tall one's icicle and cap are raised together.
-    assert.ok(byId('haven_pillar_2').y < byId('haven_pillar_1').y - 100);
+    const artTop = (id) => byId(id).y - byId(id).h;
+    assert.ok(artTop('haven_pillar_2') < artTop('haven_pillar_1') - 100);
     assert.ok(byId('haven_pillar_2_cap'));
     // Ceiling pipes (W266) are the picture's platform_pipe_1, stood on end.
     for (const id of ['haven_ceil_pipe_1', 'haven_ceil_pipe_2']) assert.equal(byId(id)?.sprite, 'platform_pipe_1', id);
@@ -322,9 +323,9 @@ describe('Winter Haven measured from mackenzie\'s picture (js/winter-haven-art.j
     assert.ok(WINTER_HAVEN_EXIT_SIGN.y < WINTER_HAVEN_LANDING.y && WINTER_HAVEN_EXIT_SIGN.y > haven.bounds.t);
   });
 
-  it('says what is not built: the branch icicles falling', () => {
-    assert.match(haven.why.notBuilt, /fall/);
-    assert.match(haven.why.pillars, /still/);
+  it('says what the pillars do and what is not built', () => {
+    assert.match(haven.why.notBuilt, /icicles on the branches lie/);
+    assert.match(haven.why.pillars, /WlAMZpSGPgQ/);
   });
 });
 

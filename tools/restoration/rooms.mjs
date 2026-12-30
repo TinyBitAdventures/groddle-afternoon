@@ -164,11 +164,11 @@ export const ROOM_NOTES = Object.freeze({
     footage: [{ id: 'ScgY1IJgzAo', label: 'Join The Club (SnygystFS)' }],
   },
   tile_puzzle: {
-    tagline: 'Rotate pipe tiles to break into the lab.',
+    tagline: 'Turn the maze tiles to break into the lab.',
     about: 'An Old Fashioned B&E had you sneak into a pale lab maze, with a voice over the speakers promising cheese.',
-    play: 'Press the wall buttons to rotate pipe tiles until a path opens, climb the ladders, reach the end box, and drop through to a room of quoins that is, sadly, not cheese.',
+    play: 'Press the wall buttons to change each maze tile until a path opens, climb the shaft, reach the end box, and drop through to a room of quoins that is, sadly, not cheese.',
     source: 'The five-minute limit, the exit flag and both reward sets.',
-    rebuilt: "The speaker's lines are transcribed from GranniesgotGame's recording; the tile puzzle is reconstructed around the lab seen there.",
+    rebuilt: "The speaker's lines are transcribed from GranniesgotGame's recording; the lab is rebuilt from players' pictures in Tiny Speck's own pieces, and its three tiles go round the same four layouts the recording shows.",
     footage: [{ id: '8qWMCIV6bYE', label: 'BTC Room #3 (GranniesgotGame)' }],
   },
   operation_grow: {

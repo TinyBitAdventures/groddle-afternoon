@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FELT } from '../../public/js/quest-rooms/color-unblocking.js?v=e3267433';
+import { FELT } from '../../public/js/quest-rooms/color-unblocking.js?v=e6366dc1';
 import { WRIZZARDS_NEEDED } from '../../public/js/quest-rooms/rube-yard.js?v=2cce02d0';
 import { SEEKER_SHINY_HINT } from '../../public/js/item-transforms.js?v=70f9f909';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
@@ -64,20 +64,20 @@ export const WALKTHROUGHS = {
       { say: 'Talk to the crab by the door', ok: () => says('js/quest-rooms/color-unblocking.js', "label: 'Talk to'", 'Crab (npc_crab)') },
     ],
   },
-  // js/quest-rooms/tile-puzzle.js (B.T.C Room #3: six pipe tiles and their buttons).
+  // js/quest-rooms/tile-puzzle.js (B.T.C Room #3: three maze tiles and their buttons).
   btc_room_3: {
     steps: [
       'The maze is one tall shaft, three tiles high, each tile a grid of glowing bars you climb through.',
-      'Under each wall screen is a red button: press it to swap the tile beside it between its two layouts. The screen shows the tile in small.',
-      'A ladder runs up past the ledges, so every button is in reach. Press all three, then climb the shaft cell by cell to the end box.',
+      'Under each wall screen is a red button: each press turns the tile beside it to the next of its four layouts, and then round again. The screen shows the tile in small.',
+      'A ladder runs up past the ledges, so every button is in reach. From the start, press the bottom one twice, the middle one three times and the top one three times, then climb the shaft cell by cell to the end box.',
       'Under the end ledge is a room of quoins. Pick them up and take the EXIT door.',
     ],
     facts: [
       { say: 'one tall shaft, three tiles high', ok: () => says('js/quest-rooms/tile-puzzle.js', 'one gold-framed teal shaft three tiles high') },
-      { say: 'press it to swap the tile beside it between its two layouts', ok: () => says('js/quest-rooms/tile-puzzle.js', 'each button swaps its tile between those two layouts') },
+      { say: 'each press turns the tile beside it to the next of its four layouts', ok: () => says('js/quest-rooms/tile-puzzle.js', 'every button takes its tile round the same four') },
       { say: 'The screen shows the tile in small', ok: () => says('js/quest-rooms/tile-puzzle.js', 'the screen beside it shows the tile in small') },
       { say: 'A ladder runs up past the ledges', ok: () => says('js/quest-rooms/tile-puzzle.js', 'a ladder up two hazard-trimmed ledges') },
-      { say: 'Press all three', ok: () => says('js/quest-rooms/tile-puzzle.js', 'each press opens the shaft one tile further up') },
+      { say: 'press the bottom one twice, the middle one three times and the top one three times', ok: () => says('js/quest-rooms/tile-puzzle.js', "{ id: 't0', r: 0, states: cycleFrom('dash3'), open: 3 }", "{ id: 't1', r: 1, states: cycleFrom('cT'), open: 3 }", "{ id: 't2', r: 2, states: cycleFrom('cT'), open: 2 }") },
       { say: 'Under the end ledge is a room of quoins', ok: () => says('js/quest-rooms/tile-puzzle.js', 'Under that ledge is the room with the EXIT door', 'the quoins are down there') },
     ],
   },
