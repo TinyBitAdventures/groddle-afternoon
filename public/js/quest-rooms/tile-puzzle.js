@@ -15,7 +15,7 @@
  * a pale lab with a white pipe, a ladder up two hazard-trimmed ledges past three wall screens, a red wall button under
  * each, and one gold-framed teal shaft three tiles high. A tile is a grid of glowing cyan bars, 3 cells across and 2
  * high (a bar is a floor you can't jump up through, or a wall), and the screen beside it shows the tile in small. You
- * come in at the shaft's foot from the left floor, climb it cell by cell (116 px, under Glitch's own 142 px jump) and
+ * walk in at the shaft's foot from the left floor, climb it cell by cell (116 px, under Glitch's own 142 px jump) and
  * leave at its top right onto the ledge with the glowing "end" box. Under that ledge is the room with the EXIT door:
  * the quoins are down there, and four ledges climb back up to the end ledge.
  *
@@ -183,12 +183,24 @@ export function fewestPresses(states0 = startStates()) {
 /* The rest of the room, measured (walk lines along the middle of a lit top) */
 /* ------------------------------------------------------------------ */
 
-export const LEFT_FLOOR = 1333;
+/**
+ * The lab's floor climbs to the shaft's floor, so you walk in (#2158). The recording 8qWMCIV6bYE (reference only,
+ * reference-videos/sheets/btc3-01.jpg and btc3-02.jpg) has a player's feet at 1332 by the pipe (x 103), 1321 at x 302,
+ * 1306 at x 499 and 1303 at x 540: a line up the drawn floor, from its front to its back edge. Its last bit, up over the
+ * frame's edge (1301 at x 571 to 1286), is read between two frames. It was a flat 1333 before, a 47 px sill you had to jump.
+ */
+export const FLOOR_LINE = Object.freeze([[0, 1340], [560, 1302], [592, 1286]]);
+export function floorAt(x) {
+  let i = 1;
+  while (i < FLOOR_LINE.length - 1 && x > FLOOR_LINE[i][0]) i++;
+  const [[x1, y1], [x2, y2]] = [FLOOR_LINE[i - 1], FLOOR_LINE[i]];
+  return Math.round(y1 + ((Math.min(x, x2) - x1) / (x2 - x1)) * (y2 - y1));
+}
 export const LEDGES = Object.freeze([
   { id: 'tp_ledge_u', x1: 316, x2: 592, y: 835 },
   { id: 'tp_ledge_l', x1: 316, x2: 592, y: 1056 },
 ]);
-export const LADDER = Object.freeze({ id: 'tp_ladder', x: 405, top: 835, bottom: LEFT_FLOOR });
+export const LADDER = Object.freeze({ id: 'tp_ladder', x: 405, top: 835, bottom: floorAt(405) });
 /**
  * The shaft's frames, walls at their inner faces (flush with the bars' ends, so nothing slips up beside a bar): the left
  * one ends at 1168 over the way in, the right one starts at 709 under the way out. `step`: the shaft's floor's left edge.
@@ -214,12 +226,12 @@ export const ROOM = Object.freeze({
 });
 export const DOOR = Object.freeze({ x: 1446, y: 1253 });
 /** cleops 2 stands here as the room starts. */
-export const SPAWN = Object.freeze({ x: 107, y: LEFT_FLOOR });
+export const SPAWN = Object.freeze({ x: 107, y: floorAt(107) });
 /** The red wall buttons under the screens (cleops 2), where you stand to press each, by tile. */
 export const BUTTONS = Object.freeze({
   t0: { x: 529, y: 805, stand: LEDGES[0].y },
   t1: { x: 529, y: 1024, stand: LEDGES[1].y },
-  t2: { x: 529, y: 1258, stand: LEFT_FLOOR },
+  t2: { x: 529, y: 1258, stand: floorAt(529) },
 });
 export const buttonSpot = (t) => ({ x: BUTTONS[t.id].x, y: BUTTONS[t.id].stand });
 
@@ -255,13 +267,14 @@ export function mazeQuoins() {
 /** Walk lines that never change; the shaft's ceiling holds a rising head. */
 export function fixedPlatforms() {
   const p = [
-    { id: 'tp_floor', x1: 0, y1: LEFT_FLOOR, x2: SHAFT.step, y2: LEFT_FLOOR },
+    ...FLOOR_LINE.slice(1).map(([x2, y2], i) => ({ id: i ? 'tp_floor_up' : 'tp_floor', x1: FLOOR_LINE[i][0], y1: FLOOR_LINE[i][1], x2, y2 })),
     ...LEDGES.map((l) => ({ id: l.id, x1: l.x1, y1: l.y, x2: l.x2, y2: l.y })),
     { id: 'tp_shaft_floor', x1: SHAFT.step, y1: Y[6], x2: X[3], y2: Y[6] },
     ...SLABS.map((s) => ({ id: s.id, x1: s.x1, y1: s.y, x2: s.x2, y2: s.y })),
     { id: END_LEDGE.id, x1: END_LEDGE.x1, y1: END_LEDGE.y, x2: END_LEDGE.x2, y2: END_LEDGE.y },
     { id: ROOM.floor.id, x1: ROOM.floor.x1, y1: ROOM.floor.y, x2: ROOM.floor.x2, y2: ROOM.floor.y },
     ...ROOM.ledges.map((l) => ({ id: l.id, x1: l.x1, y1: l.y, x2: l.x2, y2: l.y })),
+    { id: 'tp_way_in_top', x1: SHAFT.step, y1: SHAFT.wayIn, x2: SHAFT.left, y2: SHAFT.wayIn, pc_perm: 1 }, // the frame's end over the way in
     { id: 'tp_ceiling', x1: SHAFT.step, y1: SHAFT.ceiling, x2: W, y2: SHAFT.ceiling, pc_perm: 1 },
   ];
   return p.map((q) => ({ ...q, style: 'invisible' }));
@@ -291,6 +304,9 @@ export function makeBarriers() {
     });
   }
   out.push({ id: 'tp_frame_left', x: SHAFT.left, y: SHAFT.ceiling - 40, h: SHAFT.wayIn - SHAFT.ceiling + 40, pc_perm: null, fixed: true });
+  // Its outer face, on the lab's side (#2158): the feet are held 8 px past a bar's end, which is out through the frame, so a jump
+  // a little over 142 px (Jump III, Spinach) landed on the end of the bar over the door and hung there against the frame.
+  out.push({ id: 'tp_frame_left_out', x: SHAFT.step, y: SHAFT.ceiling - 40, h: SHAFT.wayIn - SHAFT.ceiling + 40, pc_perm: null, fixed: true });
   out.push({ id: 'tp_step', x: SHAFT.step, y: Y[6], h: H - Y[6], pc_perm: null, fixed: true });
   out.push({ id: 'tp_frame_right', x: SHAFT.right, y: SHAFT.wayOut, h: Y[6] - SHAFT.wayOut + 20, pc_perm: null, fixed: true });
   // Its outer face, on the room's side: the bars' ends poke through the frame, and nobody perches on them from there.
@@ -633,4 +649,4 @@ async function exit(ctx) {
   ctx.leave({ transition: ctx.fx(), via: 'door' });
 }
 
-export const TILE_PUZZLE_FACTS = Object.freeze({ W, H, X, Y, LEFT_FLOOR, JUMP_RISE, BODY_H });
+export const TILE_PUZZLE_FACTS = Object.freeze({ W, H, X, Y, JUMP_RISE, BODY_H });

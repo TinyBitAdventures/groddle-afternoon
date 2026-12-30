@@ -1,8 +1,10 @@
 /**
  * B.T.C Room #3 as mackenzie's and cleops' pictures have it, 1500 x 1500: every tile's bars and glyph in both its states by id (b<tile>_<state>_<n>, g<tile>_<state>_<n>; the room shows one state per tile)
  *
- * Measured from a players' whole-street picture (reference only) by tools/room-pieces: 164 of Tiny Speck's own CC0 pieces.
- * Written by pack.mjs; the format is in js/measured-room.js.
+ * Measured from a players' whole-street picture (reference only) by tools/room-pieces: 165 of Tiny Speck's own CC0 pieces.
+ * Written by pack.mjs, then by hand (#2158): the two floors are the mirrored piece and lie behind the pipe, the shaft and
+ * its frames, so they reach the frames as every picture has them, and
+ * the shaft's teal shows in the way in. The format is in js/measured-room.js.
  */
 export const LAYOUT = Object.freeze({
   size: [1500, 1500],
@@ -24,6 +26,12 @@ export const LAYOUT = Object.freeze({
       ['wall_seam_separated_01a_starter', 1096, 1206, 180, 373, 0, 0, 'seam_g'],
       ['wall_seam_separated_01a_starter', 1394, 1235, 180, 373, 0, 1, 'seam_h'],
       ['wall_seam_separated_01a_starter', 1429, 501, 180, 373, 180, 1, 'seam_i'],
+    ] },
+    { filters: {brightness: 13, contrast: -47.1, saturation: 58}, decos: [
+      ['platform_angled_close_01_starter', 300, 1378, 843, 84, 0, 1, 'floor_l_top'],
+      ['platform_angled_close_01_starter', 1300, 1292, 843, 78, 0, 1, 'floor_r_top'],
+    ] },
+    { filters: {}, decos: [
       ['pillar', 29, 1095, 173.5, 575, 0, 0, 'pipe_a'],
       ['pillar', 26, 1334.5, 176, 507.5, 0, 0, 'pipe_b'],
       ['ceiling', 614.5, 562.8, 1089.3, 112.5, 0, 0, 'ceiling'],
@@ -35,6 +43,7 @@ export const LAYOUT = Object.freeze({
     ] },
     { filters: {tintColor: 24938, tintAmount: 100}, decos: [
       ['mask_white', 800, 1292, 364, 712, 0, 0, 'shaft'],
+      ['mask_white', 608, 1292, 20, 126, 0, 0, 'shaft_way_in'],
     ] },
     { filters: {}, decos: [
       ['shadow_linear_to_black__01a_newxpblack', 800, 1700, 364, 1110, 0, 0, 'shaft_shade'],
@@ -113,18 +122,12 @@ export const LAYOUT = Object.freeze({
     { filters: {}, decos: [
       ['wall_crack_1', 90.6, 1471.9, 127.6, 63, 0, 0, 'crack'],
     ] },
-    { filters: {brightness: 13, contrast: -47.1, saturation: 58}, decos: [
-      ['platform_angled_close_01_starter', 166.5, 1378, 843, 84, 0, 0, 'floor_l_top'],
-    ] },
     { filters: {}, decos: [
       ['platform_crosssection_horizontal_small_01a_starter', 95.3, 1406, 190.6, 28, 0, 0, 'floor_l_front_0'],
       ['platform_crosssection_horizontal_small_01a_starter', 104.9, 1406, 190.6, 28, 0, 0, 'floor_l_front_1'],
       ['platform_crosssection_horizontal_small_01a_starter', 276.4, 1406, 190.6, 28, 0, 0, 'floor_l_front_2'],
       ['platform_crosssection_horizontal_small_01a_starter', 447.9, 1406, 190.6, 28, 0, 0, 'floor_l_front_3'],
       ['platform_crosssection_horizontal_small_01a_starter', 493.7, 1406, 190.6, 28, 0, 0, 'floor_l_front_4'],
-    ] },
-    { filters: {brightness: 13, contrast: -47.1, saturation: 58}, decos: [
-      ['platform_angled_close_01_starter', 1430.5, 1292, 843, 78, 0, 0, 'floor_r_top'],
     ] },
     { filters: {}, decos: [
       ['platform_crosssection_horizontal_small_01a_starter', 684.3, 1320, 192.6, 28, 0, 0, 'floor_r_front_0'],

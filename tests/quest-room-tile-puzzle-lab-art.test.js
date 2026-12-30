@@ -89,9 +89,14 @@ describe('B&E lab, built of pieces', () => {
     }
     // The floors: left and the room by the door.
     const fl = byId('floor_l_top');
-    assert.ok(Math.abs(fl.b - fl.h / 2 - m.LEFT_FLOOR) <= 4);
+    // #2158: the lab's line climbs the drawn floor, from its front edge to its back one at the frame.
+    for (const x of [0, m.SPAWN.x, m.LADDER.x, m.BUTTONS.t2.x, 570]) assert.ok(m.floorAt(x) > fl.b - fl.h && m.floorAt(x) < fl.b, `on the floor at ${x}`);
+    // Both floors reach the frames, slant and all, behind them.
+    const slant = (d) => (d.w * 226) / 1686;
+    assert.ok(fl.x + fl.w / 2 - slant(fl) >= m.SHAFT.step);
     const fr = byId('floor_r_top');
     assert.ok(Math.abs(fr.b - fr.h / 2 - m.ROOM.floor.y) <= 4);
+    assert.ok(fr.x - fr.w / 2 + slant(fr) <= m.SHAFT.outer + 5);
     // The shaft's frames are where its walls are.
     const left = decos.filter((d) => d.id?.startsWith('frame_left_'));
     assert.ok(left.every((d) => d.x <= m.SHAFT.left && d.x + d.h >= m.SHAFT.left));

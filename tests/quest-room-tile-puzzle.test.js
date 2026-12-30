@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 
 import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=3d622834';
 import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=f932e235';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=a8bbd053';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=a8bbd053';
+import { barriersScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS/quests');
@@ -190,11 +191,77 @@ describe('B.T.C Room #3 geometry (reach)', () => {
     for (let c = 1; c < mod.X.length; c++) assert.ok(mod.X[c] - mod.X[c - 1] > 100);
     // The slabs sit on their rows' lines.
     assert.ok(Math.abs(mod.SLABS[0].y - mod.Y[3]) <= 4 && Math.abs(mod.SLABS[1].y - mod.Y[4]) <= 4);
-    // The way in is a hop from the left floor onto the shaft's floor, under the left frame's end.
-    assert.ok(mod.LEFT_FLOOR - mod.Y[6] <= F.JUMP_RISE / 2);
+    // The way in is a walk up the left floor onto the shaft's floor, under the left frame's end (#2158).
+    assert.equal(mod.floorAt(mod.SHAFT.step), mod.Y[6]);
     assert.ok(mod.Y[6] - mod.SHAFT.wayIn >= F.BODY_H + 30);
     // The way out is level with the top row's floor.
     assert.equal(mod.END_LEDGE.y, mod.Y[1]);
+  });
+
+  /** Hold one arrow for `frames` at the game's own stepper: every x, y on the way. */
+  const hold = (states, x, y, dir, { dt = 1, frames = 420 / dt, jumpAt = null, jump = 1 } = {}) => {
+    const platforms = mod.allPlatforms(states);
+    const barriers = barriersScreen({ bounds: { l: 0, r: mod.W, t: 0, b: mod.H }, barriers: mod.syncBarriers(mod.makeBarriers(), states, true) });
+    const body = { x, y, vx: 0, vy: 0, onGround: true };
+    const path = [];
+    for (let i = 0; i < frames; i++) {
+      if (jumpAt != null && body.onGround && dir * (body.x - jumpAt) >= 0) { body.vy = JUMP_SPEED * jump; body.onGround = false; jumpAt = null; }
+      steerBody(body, dir, NORMAL_BUFF, dt);
+      stepAvatar(body, { dt, buff: NORMAL_BUFF, platforms, barriers, worldW: mod.W, worldH: mod.H, ground: (gx, gy, vy) => avatarGround(platforms, gx, gy, vy, { bottom: mod.H }) });
+      path.push([body.x, body.y]);
+    }
+    return path;
+  };
+  const everyState = () => Array.from({ length: 8 }, (_, n) => Object.fromEntries(mod.TILES.map((t, i) => [t.id, (n >> i) & 1])));
+
+  it('#2158: you walk in at the shaft\'s foot, and out again, with no jump at all', () => {
+    // The recording's feet (sheets btc3-01, btc3-02): up the drawn floor to the frame.
+    for (const [x, y] of [[103, 1332], [302, 1321], [499, 1306], [540, 1303], [571, 1299]]) assert.ok(Math.abs(mod.floorAt(x) - y) <= 3, `feet at ${x}`);
+    for (const states of everyState()) {
+      const shut = states.t2 === 0; // the bottom tile's cyan bar stands in the way in until its button is pressed
+      for (const dt of [0.5, 1]) { // 120 and 60 fps; a slower tick is stepped in ones (frameSteps)
+        for (const x of [mod.SPAWN.x, mod.LADDER.x, mod.BUTTONS.t2.x, 585]) {
+          const end = hold(states, x, mod.floorAt(x), 1, { dt }).at(-1);
+          assert.equal(Math.round(end[1]), mod.Y[6], `${JSON.stringify(states)} from ${x} at dt ${dt}`);
+          assert.ok(shut ? end[0] < mod.VX[0] : end[0] > 960, `${JSON.stringify(states)} from ${x} at dt ${dt} ends at ${end[0]}`);
+        }
+        if (shut) continue;
+        const out = hold(states, 800, mod.Y[6], -1, { dt }).at(-1);
+        assert.ok(out[0] < 40 && Math.abs(out[1] - mod.floorAt(out[0])) <= 3, `out to the lab at dt ${dt}: ${out}`);
+        // A jump from anywhere near it still ends inside.
+        // (Before, the feet caught the bar's end poking out of the frame over the door and hung there.) 1.05: Jump III.
+        for (const jump of [0.7, 1, 1.05, 1.4]) {
+          for (let j = 424; j <= 612; j += 4) {
+            const path = hold(states, 420, mod.floorAt(420), 1, { dt, jumpAt: j, jump });
+            assert.ok(path.at(-1)[0] > 960, `jump ${jump} at ${j}, dt ${dt} ends at ${path.at(-1)}`);
+          }
+        }
+      }
+    }
+  });
+
+  it('#2158: no other floor has a sill: every gap level with it is walked through, in every state', () => {
+    for (const states of everyState()) {
+      const bars = mod.barsOf(mod.patternsOf(states));
+      for (let k = 1; k <= mod.ROWS; k++) {
+        for (let c = 0; c < mod.COLS; c++) {
+          for (const dir of [1, -1]) {
+            const next = c + dir;
+            const floor = (q) => k === mod.ROWS || bars.h.some((b) => b.yi === k && b.a <= q && q < b.b) || (q === 1 && (k === 3 || k === 4));
+            if (next < 0 || next >= mod.COLS || !floor(c) || !floor(next)) continue;
+            const line = dir > 0 ? c + 1 : c;
+            if (bars.v.some((b) => b.line === line && b.k1 < k && k <= b.k2)) continue;
+            const mid = (mod.X[c] + mod.X[c + 1]) / 2;
+            const goal = (mod.X[next] + mod.X[next + 1]) / 2;
+            const at = hold(states, mid, mod.Y[k], dir, { frames: 90 }).find(([x]) => (dir > 0 ? x >= goal : x <= goal));
+            assert.ok(at && Math.abs(at[1] - mod.Y[k]) <= 4, `${JSON.stringify(states)} floor ${mod.Y[k]} cell ${c} to ${next}`);
+          }
+        }
+      }
+    }
+    // Out at the top right onto the end ledge, and back in.
+    assert.ok(hold(solved(), 800, mod.Y[1], 1, { frames: 90 }).some(([x, y]) => x > mod.END_BOX.x && Math.abs(y - mod.Y[1]) <= 1));
+    assert.ok(hold(solved(), mod.END_BOX.x, mod.Y[1], -1, { frames: 90 }).some(([x, y]) => x < 900 && Math.abs(y - mod.Y[1]) <= 1));
   });
 
   it('climbs back from the room by the door to the end ledge, one jump at a time', () => {
@@ -213,8 +280,8 @@ describe('B.T.C Room #3 geometry (reach)', () => {
   it('puts the ladder from the floor to the upper ledge, the buttons on their walk lines', () => {
     assert.ok(mod.LADDER.x > mod.LEDGES[0].x1 && mod.LADDER.x < mod.LEDGES[0].x2);
     assert.equal(mod.LADDER.top, mod.LEDGES[0].y);
-    assert.equal(mod.LADDER.bottom, mod.LEFT_FLOOR);
-    const lines = [mod.LEFT_FLOOR, ...mod.LEDGES.map((l) => l.y)];
+    assert.equal(mod.LADDER.bottom, mod.floorAt(mod.LADDER.x));
+    const lines = [mod.floorAt(mod.BUTTONS.t2.x), ...mod.LEDGES.map((l) => l.y)];
     for (const t of mod.TILES) {
       const b = mod.BUTTONS[t.id];
       assert.ok(lines.includes(b.stand), t.id);
@@ -223,7 +290,7 @@ describe('B.T.C Room #3 geometry (reach)', () => {
       assert.ok(Math.abs(b.x - mod.LADDER.x) > 60, `${t.id} clear of the ladder`);
     }
     // Upper button on the upper ledge, middle on the lower, bottom on the floor: as the screens.
-    assert.deepEqual(mod.TILES.map((t) => mod.BUTTONS[t.id].stand), [mod.LEDGES[0].y, mod.LEDGES[1].y, mod.LEFT_FLOOR]);
+    assert.deepEqual(mod.TILES.map((t) => mod.BUTTONS[t.id].stand), [mod.LEDGES[0].y, mod.LEDGES[1].y, mod.floorAt(mod.BUTTONS.t2.x)]);
   });
 
   it('keeps quoins over walkable lines (or in a gap you jump through)', () => {
@@ -292,6 +359,7 @@ describe('B.T.C Room #3 geometry (reach)', () => {
     const bad = [];
     for (const p of plats) {
       for (const [ex, dir] of [[Math.min(p.x1, p.x2), -1], [Math.max(p.x1, p.x2), 1]]) {
+        if (plats.some((q) => q !== p && [q.x1, q.x2].includes(ex) && [q.y1, q.y2].includes(ex === p.x1 ? p.y1 : p.y2))) continue; // the next line carries on
         for (let k = 1; k <= 30; k++) {
           const x = ex + dir * k;
           if (x < 0 || x > mod.W) break;
