@@ -77,6 +77,7 @@ import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fc87e4ae';
 import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+import { BUDDY_CHAT_TEXT, buddyChatLabel, isBuddyChat, openBuddyChat } from '../buddy-chats.js?v=00000000';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 import {
   CHANNELS,
@@ -301,8 +302,9 @@ function createSession(engine, client) {
       const c = el('button', { type: 'button', 'data-groups-close-chat': channel }, 'Close');
       // groupadmin: a group's chat has Manage (its row menu in the drawer too): Menu > Groups, at this group.
       const gid = groupIdOf(channel);
-      const mg = gid ? el('button', { type: 'button', 'data-groups-manage': channel, title: GROUP_TEXT.manageTip }, GROUP_TEXT.manage) : null;
-      mg?.addEventListener('click', () => manage(gid));
+      // I1344: a private chat of buddies has its people there instead.
+      const mg = isBuddyChat(gid) ? el('button', { type: 'button', 'data-buddy-chat-people': channel, title: BUDDY_CHAT_TEXT.peopleTip }, BUDDY_CHAT_TEXT.people) : gid ? el('button', { type: 'button', 'data-groups-manage': channel, title: GROUP_TEXT.manageTip }, GROUP_TEXT.manage) : null;
+      mg?.addEventListener('click', () => (isBuddyChat(gid) ? buddyChat(gid, mg) : manage(gid)));
       // Mute (Austin 2026-12-02): stays open, keeps its lines and count, quietly.
       const mu = el('button', { type: 'button', 'data-groups-mute': channel }, GROUP_TEXT.mute);
       w.addEventListener('click', () => who(channel));
@@ -310,7 +312,7 @@ function createSession(engine, client) {
       c.addEventListener('click', () => closeChat(channel));
       // #910: Connecting / Reconnecting while the server has not opened this chat on this connection.
       const st = el('small', { class: 'social-chat-note', 'data-groups-state': channel, hidden: true });
-      h.append(st, w, ...(mg ? [mg] : []), mu, c);
+      h.append(st, ...(isBuddyChat(gid) ? [] : [w]), ...(mg ? [mg] : []), mu, c);
       if (historyKey(channel)) {
         // The site keeps every line: scroll back past the server's last CHAT_LINES (ChatHistory).
         const e = el('button', { type: 'button', 'data-groups-earlier': channel }, EARLIER_TEXT.more);
@@ -440,6 +442,8 @@ function createSession(engine, client) {
   }
   /** A group's member count, for the note by its name in the drawer's Chats list. */
   function membersNote(ch) {
+    const few = list?.buddyChats?.find((c) => c.id === groupIdOf(ch));
+    if (few) return BUDDY_CHAT_TEXT.note(few.people.length);
     const n = list?.groups.find((g) => g.id === groupIdOf(ch))?.members || 0;
     return n ? `${n} ${n === 1 ? 'member' : 'members'}` : '';
   }
@@ -469,7 +473,7 @@ function createSession(engine, client) {
       if (handed.get(ch) === sig && social.has(ch)) return;
       handed.set(ch, sig);
       // THREADS: every channel and group line takes replies (features/chat-threads-feature.js).
-      social.channel(ch, { label, header: head, placeholder: state ? `${state} to ${label}` : chatPlaceholder(ch, label), inputLabel: label, order: 30 + i, empty: 'Nobody has said anything here yet.', note, threads: true, muted, ...(ch === 'help' ? { initial: '?' } : {}) });
+      social.channel(ch, { label, header: head, placeholder: state ? `${state} to ${label}` : chatPlaceholder(ch, label), inputLabel: label, order: 30 + i, empty: 'Nobody has said anything here yet.', note, threads: true, muted, ...(isBuddyChat(groupIdOf(ch)) ? { section: 'private' } : {}), ...(ch === 'help' ? { initial: '?' } : {}) });
       social.setLines(ch, (chats.get(ch)?.lines || []).map(drawerLine));
     });
     for (const ch of [...handed.keys()]) {
@@ -941,6 +945,16 @@ function createSession(engine, client) {
   }
 
   function closeChat(channel) {
+    // I1344: a private chat goes out of sight until the next line in it, as an IM does.
+    if (isBuddyChat(groupIdOf(channel)) && chats.has(channel)) {
+      chats.get(channel).unread = 0;
+      kept.quiet.add(groupIdOf(channel));
+      kept.closed.delete(groupIdOf(channel));
+      if (tab === channel) tab = 'street';
+      keepChanged();
+      renderTabs();
+      return;
+    }
     const was = parked.delete(channel);
     if (!chats.has(channel)) {
       if (was) keep(channel, false);
@@ -1036,7 +1050,7 @@ function createSession(engine, client) {
    * (calls1203) is joined too, so its lines come, but stays out of sight until one does (shownChats).
    */
   function openGroups() {
-    for (const g of list?.groups || []) {
+    for (const g of [...(list?.groups || []), ...(list?.buddyChats || [])]) {
       const ch = groupChannel(g.id);
       if (kept.closed.has(g.id)) dropChat(ch);
       else if (!chats.has(ch)) chatOf(ch);
@@ -1045,7 +1059,7 @@ function createSession(engine, client) {
 
   // —— The list ——
   function apply(answer) {
-    list = normalizeGroups(answer);
+    list = { ...normalizeGroups(answer), me: userId() };
     loadPlaces();
     dropAskCards();
     tokenAt = Date.now();
@@ -1100,6 +1114,46 @@ function createSession(engine, client) {
     render();
     return loading;
   }
+
+  /** I1344: a new private chat with buddies, or (id) an open one's people. */
+  function buddyChat(id = 0, from = null) {
+    if (!list || typeof document === 'undefined') return false;
+    const chat = id ? list.buddyChats.find((c) => c.id === id) : null;
+    if (id && !chat) return false;
+    openBuddyChat({
+      host: document.body, me: userId(), chat, chats: id ? [] : list.buddyChats, back: from,
+      buddies: globalThis.groddleBuddies?.list?.buddies || [],
+      opened: (made) => openChat(groupChannel(made)),
+      async ask(what, at, body) {
+        try {
+          const answer = await account.buddyChat(what, at, body);
+          apply(answer);
+          return { ok: true, id: Number(answer?.created) || 0 };
+        } catch (err) {
+          return { ok: false, message: err?.message };
+        }
+      },
+    });
+    return true;
+  }
+  // I1344: somebody started one with you, named it, came or left (the server's buddy_chat): the list again.
+  client.on('msg:buddy_chat', async (msg) => {
+    const id = Math.floor(Number(msg.chat));
+    await loading;
+    const now = await refresh();
+    const chat = now?.buddyChats.find((c) => c.id === id);
+    if (msg.what !== 'new' || !chat) return;
+    if (kept.quiet.has(id) || kept.closed.has(id)) {
+      kept.quiet.delete(id);
+      kept.closed.delete(id);
+      openGroups();
+      keepChanged();
+      renderTabs();
+    }
+    const text = BUDDY_CHAT_TEXT.added(String(msg.name ?? '').slice(0, 32).trim() || UNNAMED_PLAYER, buddyChatLabel(chat, list.me));
+    engine.toast?.(text, 5000);
+    engine.pushActivity?.(text);
+  });
 
   function say0(text, tone = 'good') {
     note = text;
@@ -2136,6 +2190,8 @@ function createSession(engine, client) {
     joinFrom({ id, name, how }) {
       return how === 'join' ? join(id, name) : how === 'ask' ? askToJoin(id, name) : takeBack(id, name);
     },
+    /** I1344: the window of a new private chat with buddies (the drawer's Chat with buddies). */
+    buddyChat,
     /** Lane hallsocial1203: ask the site for the list again (a role changed). */
     reload() {
       return refresh();

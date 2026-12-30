@@ -12629,6 +12629,32 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .status-btn:hover { border-color: var(--accent); color: var(--accent); }
 .status-said:empty { display: none; }
 .status-said { color: var(--text-muted); }
+/* Private chats of a few buddies (js/buddy-chats.js; I1344): the window that starts one, and its people. */
+.bchat { box-sizing: border-box; width: min(420px, calc(100vw - 24px)); max-height: min(640px, calc(100dvh - 32px)); margin: auto; padding: 0; overflow: hidden auto; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-bright); color: var(--text); font-family: Nunito, system-ui, sans-serif; font-size: 15px; line-height: 1.4; box-shadow: 0 18px 60px rgb(0 0 0 / 0.4); }
+.bchat::backdrop { background: rgb(20 14 9 / 0.5); }
+.bchat-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-parchment); }
+.bchat-title { min-width: 0; margin: 0; overflow-wrap: anywhere; color: inherit; font-family: inherit; font-size: 18px; font-weight: 800; }
+.bchat-shut { flex: none; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.bchat-form { display: grid; gap: 10px; margin: 0; padding: 14px 16px 16px; }
+.bchat-sub, .bchat-name { margin: 4px 0 0; color: inherit; font-family: inherit; font-size: 14px; font-weight: 800; }
+.bchat-note { margin: 0; color: var(--text-muted); font-size: 14px; font-weight: 600; }
+.bchat-said { min-height: 1.4em; margin: 0; color: var(--danger, var(--accent)); font-weight: 700; }
+.bchat-said:empty { display: none; }
+.bchat :is(.bchat-pick, .bchat-here, .bchat-yours) { margin: 0; padding: 0; list-style: none; }
+.bchat-pick { display: grid; max-height: 232px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: 10px; }
+.bchat-row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 12px; font-weight: 700; cursor: pointer; }
+.bchat-row:hover { background: var(--accent-soft); }
+.bchat-row > input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.bchat-here, .bchat-yours, .bchat-acts { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.bchat-here > li { padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); font-size: 14px; font-weight: 700; }
+.bchat-field { box-sizing: border-box; width: 100%; min-height: 40px; margin: 0; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-bright); color: var(--text); font: inherit; font-size: 16px; }
+.bchat-btn { min-height: 36px; margin: 0; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-bright); color: var(--text); font: inherit; font-weight: 800; cursor: pointer; }
+.bchat-btn.is-main { border-color: var(--accent); background: var(--accent); color: var(--text-inverse); }
+.bchat-btn:disabled { opacity: 0.55; cursor: default; }
+.bchat-btn.is-leave { color: var(--danger, var(--accent)); }
+.bchat :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.social-chat-new { justify-self: start; min-height: 40px; margin: 0 var(--sp-4) var(--sp-3); padding: 0 var(--sp-4); border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-bright); color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
+.sd-side-find + .sd-side-find { margin-top: 0; }
 /* Pins and polls (js/chat-extras.js; I1345). */
 .chat-pins { position: relative; border-bottom: 1px solid var(--border); background: var(--surface-parchment); font-size: var(--fs-sm); }
 .chat-pins-head { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; margin: 0; padding: 4px var(--sp-4); border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }

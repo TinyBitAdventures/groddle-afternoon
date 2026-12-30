@@ -98,6 +98,7 @@ export default {
       p: [
         'An **IM** is seen by the two of you and nobody else. Start one from the Buddies tab, or click a player and choose **IM**. It then waits for you under **Private**.',
         'You can write to a buddy who is offline. They get it when they are back.',
+        'For a few of you at once, click **Chat with buddies** under your chats: up to ten buddies who have added you too, with a name if you like. It is as private as an IM. **People** at its top is where you add someone or leave, and whoever you add can read what was said before.',
       ],
       demo: {
         online: true,
@@ -115,7 +116,9 @@ export default {
       p: [
         'Rest your pointer on a line and small buttons appear at its end: a smiley to react, and an arrow to reply in a thread. On a phone they are always there.',
         'A thread keeps a side conversation together. The line shows how many replies it has, and the replies stay out of everyone\'s way. Your own lines also get a pencil, to correct them. Anyone can see that a line was edited, and what it said before.',
-        'Looking for something that was said? The magnifier at the top of Global, Live Help, the Trade Channel and your groups searches them by a word, a player\'s name or both. IMs, Local and party chat are never searched.',
+        'The quote button puts somebody\'s words in your box, so it is plain what you are answering. Start a line with **/spoiler** to cover it until each reader clicks it. When you come back to a channel or a group, a line across the chat says what is new since you were there.',
+        'In a group\'s chat or a chat with buddies you can also ask a poll, with the chart button at the top of the drawer. Lines worth keeping can be pinned to the top: by a group\'s officers, or by anyone in a chat with buddies.',
+        'Looking for something that was said? The magnifier at the top of Global, Live Help, the Trade Channel and your groups searches them by a word, a player\'s name or both. IMs, chats with buddies, Local and party chat are never searched.',
         'Every player\'s name has one of six colours. To pick yours, right-click your own name on a line you said, or tap it on a phone. Other players see the colour, in chat and over your head.',
       ],
       demo: {

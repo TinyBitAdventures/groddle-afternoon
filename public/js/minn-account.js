@@ -129,6 +129,15 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Loading groups', 'groups');
     },
 
+    /** I1344: private chats of buddies (site BuddyChats.php): 'new' { people, name }, 'add' { people }, 'name' { name } or 'leave'; each answers as groups() does. */
+    async buddyChat(what, id, body = {}) {
+      const at = `buddy-chats/${Number(id)}`;
+      if (what === 'new') return buddyCall('Starting the chat', 'buddy-chats', { method: 'POST', body });
+      if (what === 'add') return buddyCall('Adding them', `${at}/people`, { method: 'POST', body });
+      if (what === 'name') return buddyCall('Naming the chat', at, { method: 'PUT', body });
+      return buddyCall('Leaving the chat', `${at}/people`, { method: 'DELETE' });
+    },
+
     async searchGroups(q = '') {
       return buddyCall('Finding groups', `groups/search?q=${encodeURIComponent(String(q).slice(0, 32))}`);
     },

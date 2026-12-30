@@ -24,6 +24,8 @@ export const SIDE_TEXT = Object.freeze({
   private: 'Private',
   find: 'Find a chat',
   findTip: 'Open a channel or a group',
+  buddies: 'Chat with buddies',
+  buddiesTip: 'Start a private chat with up to nine of your buddies',
   close: (name) => `Close ${name}`,
 });
 
@@ -54,7 +56,7 @@ export function sideParts(chats) {
  * muted, current, closable, menu }. `el` makes an element; `pick(id, { keyed })`, `close(id)`, `find()` and `leave()`
  * (Escape: the keys back to the game) are the drawer's.
  */
-export function createSideList({ el, badge, mutedIcon, pick, close, find, leave }) {
+export function createSideList({ el, badge, mutedIcon, pick, close, find, buddies, leave }) {
   const node = el('nav', { class: 'sd-side', 'aria-label': SIDE_TEXT.label, 'data-social-side-list': '' });
   const findBtn = el('button', { type: 'button', class: 'sd-side-find', 'data-social-side-find': '', title: SIDE_TEXT.findTip });
   findBtn.append(el('span', { 'aria-hidden': 'true' }, '+'), el('span', {}, SIDE_TEXT.find));
@@ -62,6 +64,10 @@ export function createSideList({ el, badge, mutedIcon, pick, close, find, leave 
     if (e.button === 0 && !e.ctrlKey) e.preventDefault?.();
   };
   findBtn.addEventListener('pointerdown', holdKeys);
+  // I1344: a private chat with a few buddies.
+  const buddyBtn = buddies ? el('button', { type: 'button', class: 'sd-side-find', 'data-social-side-buddies': '', title: SIDE_TEXT.buddiesTip }) : null;
+  buddyBtn?.append(el('span', { 'aria-hidden': 'true' }, '+'), el('span', {}, SIDE_TEXT.buddies));
+  buddyBtn?.addEventListener('click', () => buddies(buddyBtn));
   findBtn.addEventListener('click', () => find());
   let drawn = '';
 
@@ -138,7 +144,7 @@ export function createSideList({ el, badge, mutedIcon, pick, close, find, leave 
         box.append(...part.rows.map(rowOf));
         out.push(box);
       }
-      node.replaceChildren(...out, findBtn);
+      node.replaceChildren(...out, findBtn, ...(buddyBtn ? [buddyBtn] : []));
       node.scrollTop = top;
       return true;
     },

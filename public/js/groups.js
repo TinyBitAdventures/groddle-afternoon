@@ -14,6 +14,7 @@ import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=bbb92ee0';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=7e69c961';
 import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=69600f67';
+import { buddyChatLabel, isBuddyChat, normalizeBuddyChats } from './buddy-chats.js?v=00000000';
 import { groupMode } from './group-privacy.js?v=fc87e4ae';
 
 /** config_prod.js:39 max_groups. */
@@ -267,6 +268,8 @@ export function normalizeGroups(answer) {
   return {
     max: n0(answer?.max) || GROUPS_MAX,
     groups,
+    // I1344: your private chats with a few buddies (js/buddy-chats.js), a group's chat each to the server.
+    buddyChats: normalizeBuddyChats(answer?.buddyChats),
     invites,
     // I804: the groups you are asking to join.
     asking: (Array.isArray(answer?.asking) ? answer.asking : []).map(n0).filter(Boolean),
@@ -326,6 +329,7 @@ export function chatLabel(channel, list) {
   const c = CHANNELS.find((x) => x.id === channel);
   if (c) return c.label;
   const id = groupIdOf(channel);
+  if (isBuddyChat(id)) return buddyChatLabel(list?.buddyChats.find((c) => c.id === id), list?.me);
   return list?.groups.find((g) => g.id === id)?.name || 'Group';
 }
 
@@ -337,7 +341,7 @@ export function mayOpen(channel, list) {
   if (channel === 'trade') return list.channels.trade;
   if (channel === 'greeters') return list.channels.greeters === true;
   const id = groupIdOf(channel);
-  return id > 0 && list.groups.some((g) => g.id === id);
+  return id > 0 && (list.groups.some((g) => g.id === id) || Boolean(list.buddyChats?.some((c) => c.id === id)));
 }
 
 /**

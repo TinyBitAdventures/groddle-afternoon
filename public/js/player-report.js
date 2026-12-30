@@ -19,6 +19,8 @@
  * QA: canvas data playerReport (open:<id>, sent:<id>:<ticket>, refused:<code>).
  */
 
+import { BUDDY_CHAT_BASE } from './buddy-chats.js?v=00000000';
+
 /** A note's length (PlayerReports::NOTE_MAX). */
 export const PLAYER_REPORT_NOTE_MAX = 500;
 
@@ -46,6 +48,7 @@ export const PLAYER_REPORT_TEXT = Object.freeze({
   // site sends the whole conversation, ChatHistory::imReportSnapshot), and the privacy policy says so.
   hintIm: (name) => `Reporting ${name} lets the administrators read your whole IM conversation with them (edits included), so they can see what happened. Your other IM conversations stay private.`,
   hintGroup: 'The administrators get the last 30 messages from this group chat (including recent edits) so they can review your report.',
+  hintBuddies: (name) => `The administrators get the last 30 lines ${name} said in this chat, and nothing else from it.`,
   urgentHelp: 'This alerts an administrator right away. If someone is in immediate physical danger, call local emergency services (911). Free 24/7 help: 988 (Suicide & Crisis Lifeline) or 1-800-422-4453 (Childhelp National Child Abuse Hotline).',
   send: 'Send report',
   sent: 'Reported! Thanks for taking the time to make this report.', // reportConfirm 2570
@@ -74,7 +77,7 @@ export function playerReportView({ player, source = 'public', groupId = 0, send,
     alsoBlockLabel: PLAYER_REPORT_TEXT.alsoBlock(name),
     alsoBlockDefault: src === 'im',
     urgentHelp: PLAYER_REPORT_TEXT.urgentHelp,
-    hint: src === 'im' ? PLAYER_REPORT_TEXT.hintIm(name) : src === 'group' ? PLAYER_REPORT_TEXT.hintGroup : PLAYER_REPORT_TEXT.hint,
+    hint: src === 'im' ? PLAYER_REPORT_TEXT.hintIm(name) : src === 'group' ? (Number(groupId) > BUDDY_CHAT_BASE ? PLAYER_REPORT_TEXT.hintBuddies(name) : PLAYER_REPORT_TEXT.hintGroup) : PLAYER_REPORT_TEXT.hint,
     send: PLAYER_REPORT_TEXT.send,
     maxWhy: PLAYER_REPORT_NOTE_MAX,
     onSend: async (note, extra = null) => {

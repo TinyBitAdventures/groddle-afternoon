@@ -35,7 +35,7 @@ describe('what the search can reach (src/ChatSearch.php)', { skip: skipWithoutSi
   it('every read starts from the rooms the reader has now', () => {
     const src = site('src/ChatSearch.php');
     assert.match(src, /\$history->open\(\$me\)/);
-    assert.match(src, /\$history->groupChats\(\$me\)/);
+    assert.match(src, /\$history->groupChats\(\$me, false\)/);
     assert.equal([...src.matchAll(/\$this->readable\(\$me, \$rooms\)/g)].length, 2, 'find and around');
     assert.equal([...src.matchAll(/FROM \{\$t\} l /g)].length, 1, 'one place says what may be read');
   });

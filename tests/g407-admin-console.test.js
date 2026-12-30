@@ -475,7 +475,7 @@ describe('the chat log (Austin 2026-10-31: chat written down for spam and abuse 
     const manifest = JSON.parse(readFileSync(sitePath('minn.json'), 'utf8'));
     // The moderation log lives on the realtime server; the site's chat tables are the players' long-term
     // history (src/ChatHistory.php, Austin 2026-11-04), which the console never reads.
-    assert.deepEqual(Object.keys(manifest.tables).filter((t) => /chat/.test(t)), ['groddle_chat_lines', 'groddle_chat_places', 'groddle_chat_pins', 'groddle_chat_polls', 'groddle_chat_poll_picks', 'groddle_chat_line_revisions']);
+    assert.deepEqual(Object.keys(manifest.tables).filter((t) => /chat/.test(t)), ['groddle_chat_lines', 'groddle_chat_places', 'groddle_buddy_chats', 'groddle_buddy_chat_people', 'groddle_chat_pins', 'groddle_chat_polls', 'groddle_chat_poll_picks', 'groddle_chat_line_revisions']);
     assert.doesNotMatch(src, /ChatHistory|groddle_chat_lines|groddle_im_lines/);
   });
 

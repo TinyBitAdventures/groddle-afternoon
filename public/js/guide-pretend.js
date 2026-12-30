@@ -273,10 +273,14 @@
 
   const groupCard = (g) => ({ id: g.id, name: g.name, description: g.description, mode: g.mode, members: g.people.length, hall: g.hall ? { job: g.hall } : null });
   const groupShown = (g) => ({ ...groupCard(g), member: Boolean(memberOf(g)), invited: invites.has(g.id), people: g.people.map((p) => ({ ...p, name: nameOf(p.id) })) });
+  /** I1344: private chats of buddies: [{ id, name, people: [ids] }]. */
+  const few = (state.few || []).map((c, i) => ({ id: 1e9 + 1 + i, name: c.name || '', people: [...c.people, me.id] }));
+  const fewOf = (id) => few.find((c) => c.id === Number(id) && c.people.includes(me.id));
   const groupsAnswer = () => {
     const mine = groups.filter(memberOf).sort((a, b) => a.name.localeCompare(b.name));
     return {
       max: 20, count: mine.length, chats, watch: watch(),
+      buddyChats: few.filter((c) => c.people.includes(me.id)).map((c) => ({ id: c.id, name: c.name, people: c.people.map((id) => ({ id, name: nameOf(id) })) })),
       groups: mine.map((g) => {
         const m = memberOf(g);
         const heir = g.people.find((p) => p.id !== me.id);
@@ -387,6 +391,11 @@
       const n = state.away?.[ch] || 0;
       return [ch, { lid: log(ch).at(-1 - n)?.lid || 0, n }];
     })) })],
+    // I1344: private chats of buddies.
+    ['POST', /^buddy-chats$/, (m, b) => { const c = { id: 1e9 + 1 + few.length, name: String(b.name || ''), people: [me.id, ...b.people] }; few.push(c); after(2, () => speak(`group:${c.id}`, b.people[0], 'Oh good, just us!')); return [201, { ...groupsAnswer(), created: c.id }]; }],
+    ['POST', /^buddy-chats\/(\d+)\/people$/, ([, id], b) => { fewOf(id).people.push(...b.people); return groupsAnswer(); }],
+    ['PUT', /^buddy-chats\/(\d+)$/, ([, id], b) => { fewOf(id).name = String(b.name || ''); return groupsAnswer(); }],
+    ['DELETE', /^buddy-chats\/(\d+)\/people$/, ([, id]) => { const c = fewOf(id); c.people = c.people.filter((p) => p !== me.id); return groupsAnswer(); }],
     // I1345: pins and polls.
     ['GET', /^chat\/channels\/([\w-]+)\/extras$/, ([, key]) => {
       const role = memberOf(groupOf(Number(key.slice(6))))?.role;

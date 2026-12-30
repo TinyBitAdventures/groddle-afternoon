@@ -142,7 +142,8 @@ import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=4d5fb205';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 import { PLACE_TEXT } from '../chat-places.js?v=00000000';
-import { createSideList, sideListFits } from './social-side.js?v=00000000';
+import { isBuddyChat } from '../buddy-chats.js?v=00000000';
+import { SIDE_TEXT, createSideList, sideListFits } from './social-side.js?v=00000000';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
 /** #1361 Option A: optional Focus follows mouse (Chat <-> Game) preference, off by default; it follows the character (js/synced-prefs.js). */
@@ -279,7 +280,8 @@ export const CHAT_FIND_TEXT = Object.freeze({
 export function chatSearchKey(id) {
   if (id === 'global' || id === 'help' || id === 'trade') return id;
   const g = /^group:([1-9]\d*)$/.exec(String(id || ''));
-  return g ? `group-${g[1]}` : '';
+  // I1344: a private chat of buddies is not searched, as an IM is not.
+  return g && !isBuddyChat(g[1]) ? `group-${g[1]}` : '';
 }
 
 /** Lower case, accents folded, tags and runs of space taken out: what the Activity search compares. */
@@ -1322,6 +1324,7 @@ export function mountSocialDrawer({
     },
     close: (id) => closeButtonOf(tabs.get(id))?.click(),
     find: () => globalThis.groddleGroups?.openPanel?.(),
+    buddies: (from) => globalThis.groddleGroups?.buddyChat?.(0, from),
   }) : null;
   panel.append(...(sideList ? [sideList.node] : []), head, status, tablist, view, compose);
   dock.prepend(rail, panel);
@@ -1620,8 +1623,14 @@ export function mountSocialDrawer({
 
   function renderChats() {
     const secs = listed();
-    if (!secs.length) return [el('p', { class: 'social-empty', 'data-social-chats-empty': '' }, CHATS_EMPTY)];
     const out = [];
+    if (online) {
+      // I1344: a private chat with a few buddies, from the list on a phone.
+      const b = el('button', { type: 'button', class: 'social-chat-new', 'data-social-buddy-chat': '', title: SIDE_TEXT.buddiesTip }, `+ ${SIDE_TEXT.buddies}`);
+      b.addEventListener('click', () => globalThis.groddleGroups?.buddyChat?.(0, b));
+      out.push(b);
+    }
+    if (!secs.length) return [el('p', { class: 'social-empty', 'data-social-chats-empty': '' }, CHATS_EMPTY), ...out];
     for (const sec of secs) {
       const box = el('div', { class: 'social-chat-sec', role: 'group', 'aria-labelledby': `social-chat-sec-${sec.id}`, 'data-social-chat-section': sec.id });
       box.append(el('h3', { id: `social-chat-sec-${sec.id}`, class: 'social-chat-sec-title' }, sec.title));
