@@ -202,8 +202,13 @@ export function chatBlocks(text) {
         continue;
       }
     }
+    // An empty line parts two paragraphs; beside a list, a quote or code the block's own room does.
+    if (!l.line.trim()) {
+      if (out.at(-1)?.kind === 'text') add('text', { from: l.from, to: l.to, gap: true });
+      continue;
+    }
     const kind = listKind(l);
-    if (kind && (listKind(lines[i + 1]) === kind || (i > 0 && listKind(lines[i - 1]) === kind && out.at(-1)?.kind === kind))) {
+    if (kind && (listKind(lines.slice(i + 1).find((x) => x.line.trim())) === kind || out.at(-1)?.kind === kind)) {
       const m = LIST.exec(l.line);
       add(kind, { from: l.from + m[0].length, to: l.to, ...(m[2] ? { n: Number(m[2]) } : {}) });
       continue;
@@ -212,6 +217,7 @@ export function chatBlocks(text) {
     if (q) add('quote', { from: l.from + q[0].length, to: l.to });
     else add('text', { from: l.from, to: l.to });
   }
+  for (const b of out) if (b !== out.at(-1) && b.lines.at(-1).gap) b.lines.pop();
   return out.some((b) => b.kind !== 'text') ? out : null;
 }
 

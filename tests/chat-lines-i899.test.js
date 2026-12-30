@@ -112,10 +112,10 @@ describe('on its way out, and the bubble', () => {
   it('a command is one line, but /p keeps its message\'s', () => {
     assert.equal(commandLine(' /invite\nAda  Pine '), '/invite Ada  Pine');
     assert.equal(commandLine('/p one\ntwo'), '/p one\ntwo');
-    assert.deepEqual(partyCommand(commandLine('/p one\n\n two')), { kind: 'chat', text: 'one\ntwo' });
+    assert.deepEqual(partyCommand(commandLine('/p one\n\n two')), { kind: 'chat', text: 'one\n\ntwo' });
     assert.deepEqual(partyCommand('/invite Ada\nPine'), { kind: 'invite', name: 'Ada Pine' });
     assert.equal(oneLine('and yet, I will\nreally miss it'), 'and yet, I will really miss it');
-    assert.equal(cleanEditText(' one \n\ntwo'), 'one\ntwo');
+    assert.equal(cleanEditText(' one \n\ntwo'), 'one\n\ntwo');
     assert.equal(lineCount('a\n\nb'), 2);
   });
 
@@ -125,5 +125,17 @@ describe('on its way out, and the bubble', () => {
     assert.equal(chatBubbleText('1\n2\n3\n4\n5\n6,\n7'), '1\n2\n3\n4\n5\n6…');
     const long = chatBubbleText(`${'word '.repeat(40)}\n${'more '.repeat(40)}`);
     assert.ok(long.length <= 241 && long.endsWith('…'));
+  });
+});
+
+describe('paragraphs (Austin 2026-12-30)', () => {
+  it('a bubble leaves the empty line out, and a list keeps no gap of its own', async () => {
+    const { firstLines } = await import('../public/js/chat-lines.js');
+    const { chatBlocks } = await import('../public/js/chat-style.js');
+    assert.deepEqual(firstLines('one\n\ntwo'), { text: 'one\ntwo', more: false });
+    assert.equal(chatBlocks('one\n\ntwo'), null, 'plain paragraphs are drawn as typed');
+    const kinds = (s) => chatBlocks(s).map((b) => `${b.kind}${b.lines.length}`).join(' ');
+    assert.equal(kinds('Bring:\n\n- pies\n\n- jam\n\nand hats\n\nthanks'), 'text1 ul2 text3');
+    assert.equal(kinds('```\na\n\nb\n```'), 'code3', 'code keeps its empty lines');
   });
 });
