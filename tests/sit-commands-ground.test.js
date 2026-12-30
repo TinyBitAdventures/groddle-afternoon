@@ -12,7 +12,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GROUND_POSE, GROUND_SEAT_ID, SIT_LIE_TEXT, groundSeat, groundSitBlock, seatCommand, seatTaken } from '../public/js/sit-lie.js?v=f9d34c56';
+import { GROUND_LIE_HALF, GROUND_LIE_POSE, GROUND_LIE_RISE, GROUND_POSE, GROUND_SEAT_ID, SIT_LIE_TEXT, STREET_TABLE_LINES, groundLie, groundSeat, groundSitBlock, lyingOnGround, seatCommand, seatTaken, turnedGroundLie } from '../public/js/sit-lie.js?v=b40f0c7a';
+import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { POSE_FRAMES, GROUND_SINK, groundRest, solvePose } from '../public/js/avatar-poses.js?v=4606154a';
 import { ANIMS, POSE_STATES, SHEET_FRAMES, poseSheetFor } from '../public/js/avatar-anims.js?v=7fe9e3ff';
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=44d9ebaa';
@@ -51,7 +52,11 @@ describe('the seat commands pick (js/sit-lie.js seatCommand)', () => {
     const seats = [seat('h:1', 'furniture_chair', 5), seat('h:2', 'furniture_bed', 90), seat('h:3', 'furniture_loveseat', 60)];
     assert.deepEqual(seatCommand('lie', { body: STILL, seats }), { seat: 'h:3', verbId: 'seat_lie' });
     assert.deepEqual(seatCommand('nap', { body: STILL, seats }), { seat: 'h:2', verbId: 'seat_nap' });
-    assert.deepEqual(seatCommand('lie', { body: STILL, seats: [seat('h:1', 'furniture_chair', 5)] }), { say: "There's nothing to lie on here." });
+    // I918: with none in reach, /lie lies you on the ground (as /sit sits you there).
+    assert.deepEqual(seatCommand('lie', { body: STILL, seats: [seat('h:1', 'furniture_chair', 5)] }), { groundLie: true });
+    assert.deepEqual(seatCommand('lie', { body: STILL, seated: { id: GROUND_SEAT_ID, pose: GROUND_LIE_POSE }, seats: [] }), { turn: true });
+    assert.deepEqual(seatCommand('sit', { body: STILL, seated: { id: GROUND_SEAT_ID, pose: GROUND_LIE_POSE }, seats: [] }), { ground: true });
+    assert.deepEqual(seatCommand('nap', { body: STILL, seated: { id: GROUND_SEAT_ID, pose: GROUND_LIE_POSE }, seats: [] }), { say: SIT_LIE_TEXT.nothingToNap });
     assert.deepEqual(seatCommand('nap', { body: STILL, seats: [seat('h:3', 'furniture_sofa', 5)] }), { say: SIT_LIE_TEXT.nothingToNap });
     // A loveseat too short to lie on is passed over for the next.
     assert.deepEqual(seatCommand('lie', { body: STILL, seats: [seat('h:3', 'furniture_loveseat', 5, { fits: { sit: true, lie: false } }), seat('h:2', 'furniture_bed', 90)] }), { seat: 'h:2', verbId: 'seat_lie' });
@@ -100,6 +105,72 @@ describe('the seat commands pick (js/sit-lie.js seatCommand)', () => {
     assert.equal(g.id, 'ground');
     assert.deepEqual([g.x, g.y, g.facing, g.standX, g.standY, g.jumpY], [512, 701, -1, 512, 701, 700]);
     assert.equal(groundSeat({ x: 0, y: 0 }).facing, 1);
+  });
+});
+
+describe('lying on the ground (I918, js/sit-lie.js groundLie)', () => {
+  const line = (x1, y1, x2, y2, extra = {}) => ({ x1, y1, x2, y2, pcPerm: -1, ...extra });
+  const flat = [line(0, 500, 1000, 500)];
+  const say = (at) => groundLie(at).say || '';
+
+  it('lies you flat where you stand, the feet the way you faced, and gets you up on the same spot', () => {
+    const { seat: s } = groundLie({ x: 400, y: 500, facing: 1, platforms: flat });
+    assert.deepEqual([s.pose, s.id, s.y, s.facing, s.side], ['lie_sofa', 'ground', 500, 1, -1]);
+    assert.deepEqual([s.standX, s.standY, s.jumpY], [400, 500, 499]);
+    assert.ok(s.x < 400, 'the head behind you');
+    assert.ok(POSE_STATES.includes(s.pose), 'a pose every game already draws');
+    const left = groundLie({ x: 400, y: 500, facing: -1, platforms: flat }).seat;
+    assert.deepEqual([left.facing, left.side, left.x], [-1, 1, 800 - s.x]);
+    assert.equal(lyingOnGround(s), true);
+    assert.equal(lyingOnGround({ id: 'h:1', pose: 'lie_sofa' }), false);
+  });
+
+  it('/lie again turns you round on the same stretch, and back', () => {
+    const { seat: s } = groundLie({ x: 400, y: 500, facing: 1, platforms: flat });
+    const t = turnedGroundLie(s);
+    assert.deepEqual(t, groundLie({ x: 400, y: 500, facing: -1, platforms: flat }).seat);
+    assert.deepEqual(turnedGroundLie(t), s);
+    assert.equal(turnedGroundLie(groundSeat({ x: 1, y: 1 })), null);
+  });
+
+  it('says there is no room on a narrow ledge, by its end, at a step, on a slope and at a wall', () => {
+    const room = SIT_LIE_TEXT.noGroundRoom;
+    const H = GROUND_LIE_HALF;
+    assert.equal(say({ x: 50, y: 500, platforms: [line(0, 500, 100, 500)] }), room, 'a ledge narrower than the figure');
+    assert.equal(say({ x: H, y: 500, platforms: [line(0, 500, 2 * H, 500)] }), '', 'one just as long');
+    assert.equal(say({ x: 990, y: 500, platforms: flat }), room, 'the end of a floor');
+    assert.equal(say({ x: 400, y: 500, platforms: [line(0, 500, 430, 500), line(430, 530, 1000, 530)] }), room, 'a step down');
+    assert.equal(say({ x: 400, y: 500, platforms: [line(0, 500, 430, 500), line(436, 500, 1000, 500)] }), room, 'a gap');
+    assert.equal(say({ x: 400, y: 500, platforms: [line(0, 300, 800, 700)] }), room, 'a slope');
+    assert.equal(say({ x: 400, y: 500, platforms: flat, barriers: [{ x: 440, yTop: 300, yBot: 500, fromLeft: true, fromRight: true }] }), room, 'a wall');
+    assert.equal(say({ x: 400, y: 200, platforms: flat }), room, 'no floor');
+    assert.equal(say({ x: 400, y: 500, platforms: [line(0, 500, 1000, 500, { pcPerm: 1 })] }), room, 'an underside is no floor');
+  });
+
+  it('allows a gentle rise, the figure on the middle of it and never under the floor at its head', () => {
+    const rise = GROUND_LIE_RISE - 2;
+    const at = (x) => 500 - (rise * (x - 400)) / (2 * GROUND_LIE_HALF);
+    const platforms = [line(0, at(0), 1000, at(1000))];
+    for (const facing of [1, -1]) {
+      const { seat: s } = groundLie({ x: 400, y: 500, facing, platforms });
+      assert.ok(Math.abs(s.y - 500) <= rise / 2 + 1, `${s.y}`);
+      assert.ok(s.y <= at(s.x) + 1, 'not under the floor');
+      assert.equal(s.standY, 500, 'up again on your own feet');
+    }
+  });
+
+  it('never on a table or any other piece of furniture', () => {
+    const table = line(100, 420, 700, 420, { furnitureId: 3 });
+    assert.equal(say({ x: 400, y: 420, platforms: [...flat, table] }), SIT_LIE_TEXT.onPiece);
+    assert.equal(say({ x: 400, y: 500, platforms: [...flat, table] }), '', 'on the floor under it');
+    // The party table and its long bench at Mazza'la Gala are street lines, not furniture.
+    const street = JSON.parse(src('public/assets/streets/GDOE67MFL6E2FBR.json'));
+    const platforms = platformsScreen(street);
+    for (const id of STREET_TABLE_LINES) {
+      const p = platforms.find((l) => l.id === id);
+      assert.ok(p, id);
+      assert.equal(say({ x: (p.x1 + p.x2) / 2, y: (p.y1 + p.y2) / 2, platforms }), SIT_LIE_TEXT.onPiece, id);
+    }
   });
 });
 
@@ -169,7 +240,7 @@ describe('the commands in chat, /help and the guide', () => {
 });
 
 describe('the seats feature runs the commands (features/seats-feature.js seatCommand)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=f2636f95');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=c809eda0');
 
   function fakeEngine(body = STILL, { reach = () => true } = {}) {
     class Node { constructor() { this.children = []; this.destroyed = false; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }

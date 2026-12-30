@@ -41,9 +41,11 @@
  * toward the way they faced; and two may lie head to head on a bed long enough for both (bedPair),
  * each on their own half, never drawn over each other: on a shorter bed the second has no room.
  */
-import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=f1b358f0';
+import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=4a5c03ec';
 import { POSE_STATES } from './avatar-anims.js?v=7fe9e3ff';
 import { DECO_SEATS } from './deco-seats.js?v=04999961';
+import { blockBarrierCrossing, isStandable } from './street-model.js?v=4ded635c';
+import { walkSurfaceY } from './walk-surface.js?v=76abded5';
 
 /** The verbs each seat class offers, and the pose each takes. */
 export const SEAT_CLASSES = Object.freeze({
@@ -104,8 +106,13 @@ export const SIT_LIE_TEXT = Object.freeze({
   napMood: (n) => `A nice nap: +${n} mood`,
   napFull: "You've napped all you can today.",
   tooShort: "There isn't room to lie down on that.",
-  // The chat commands (/sit, /lie, /nap, /stand) and sitting on the ground.
-  nothingToLie: "There's nothing to lie on here.",
+  // The chat commands (/sit, /lie, /nap, /stand) and sitting or lying (I918) on the ground.
+  /** I918: a ledge, a slope or a wall where the body would go. */
+  noGroundRoom: "There isn't room to lie down here.",
+  /** I918: standing on a table, a shelf or any other piece you can't lie on. */
+  onPiece: "You can't lie down on that.",
+  /** I918: the first time you lie on the ground. */
+  groundLieTip: 'Jump or walk off to get up. Type /lie again to turn round.',
   nothingToNap: "There's no bed to nap on here.",
   taken: "Someone's already there.",
   standing: "You're already on your feet.",
@@ -121,6 +128,8 @@ export const SIT_LIE_TEXT = Object.freeze({
 /** The ground sit's pose and its seat id (online, the seat message's f). */
 export const GROUND_POSE = 'sit_ground';
 export const GROUND_SEAT_ID = 'ground';
+/** I918: lying on the ground is the sofa's lie (its head lower than on a bed's pillow), so every game that knows sofas draws it. */
+export const GROUND_LIE_POSE = 'lie_sofa';
 
 /** Pieces whose seat is the middle of their line (a one-person seat); the others sit where you stand. */
 const ONE_SEAT = new Set(['chair', 'stool', 'armchair']);
@@ -511,6 +520,79 @@ export function groundSeat({ x = 0, y = 0, facing = 1 } = {}) {
   return { pose: GROUND_POSE, id: GROUND_SEAT_ID, x: gx, y: gy, facing: f, side: f, standX: gx, standY: gy, jumpY: gy - 1, lineLeft: gx, lineRight: gx };
 }
 
+/** True lying on the ground (I918), not on a piece: no rest there (energy is a bed's or a sofa's). */
+export function lyingOnGround(seat) {
+  return Boolean(seat) && seat.id === GROUND_SEAT_ID && lyingPose(seat.pose);
+}
+
+/** I918: px either side of where you stood that a lier takes: from the back of the head to the toes, the middle of that where you stood. */
+export const GROUND_LIE_HALF = (PAIR_HEAD + FEET_REACH) / 2;
+/** I918: px between the highest and the lowest ground under a lier at most (the figure lies flat, so more would show air under it). */
+export const GROUND_LIE_RISE = 14;
+/** I918: px of floor followed at a time, and the most it may step in one of them (a kerb or a gap ends the floor). */
+const GROUND_LIE_STEP = 4;
+const GROUND_LIE_KERB = 8;
+
+/**
+ * I918: streets' own lines that are a table's top, by line id: the party table and the long bench set as one
+ * (glasses on it, stools round it) at Mazza'la Gala. No other street table's line is as long as the figure
+ * (checked over every street 2026-12-30; Giant Kitchen's counters are its ground).
+ */
+export const STREET_TABLE_LINES = Object.freeze(['plat_1318025274563', 'plat_1318025274574']);
+
+/**
+ * I918 (ours: Glitch had no way to lie down): lying on the ground where a Glitch stands (feet at x, y),
+ * the feet toward `facing` (1 right, -1 left), the body's middle where it stood, so the other way round
+ * takes the same stretch. Returns { seat } (as groundSeat's), or { say }: standing on a piece of
+ * furniture (never on a table), or no GROUND_LIE_HALF of level floor either side (a ledge's end, a
+ * slope, a wall).
+ * @param {{ x?:number, y?:number, facing?:number, platforms?:object[], barriers?:object[] }} at
+ */
+export function groundLie({ x = 0, y = 0, facing = 1, platforms = [], barriers = [] } = {}) {
+  const gx = Number(x) || 0;
+  const gy = Number(y) || 0;
+  const near = { up: GROUND_LIE_KERB, down: GROUND_LIE_KERB };
+  const piece = (p) => p.furnitureId != null || STREET_TABLE_LINES.includes(p.id);
+  const on = (p) => isStandable(p) && piece(p);
+  const floor = (p) => isStandable(p) && !piece(p);
+  const under = walkSurfaceY(platforms, gx, gy, near, floor);
+  if (under == null) return { say: walkSurfaceY(platforms, gx, gy, near, on) == null ? SIT_LIE_TEXT.noGroundRoom : SIT_LIE_TEXT.onPiece };
+  let lo = under;
+  let hi = under;
+  for (const dir of [-1, 1]) {
+    if (blockBarrierCrossing(barriers, gx, gx + dir * GROUND_LIE_HALF, under) !== gx + dir * GROUND_LIE_HALF) return { say: SIT_LIE_TEXT.noGroundRoom };
+    let at = under;
+    for (let d = GROUND_LIE_STEP; ; d = Math.min(GROUND_LIE_HALF, d + GROUND_LIE_STEP)) {
+      at = walkSurfaceY(platforms, gx + dir * d, at, near, floor);
+      if (at == null) return { say: SIT_LIE_TEXT.noGroundRoom };
+      lo = Math.min(lo, at);
+      hi = Math.max(hi, at);
+      if (hi - lo > GROUND_LIE_RISE) return { say: SIT_LIE_TEXT.noGroundRoom };
+      if (d >= GROUND_LIE_HALF) break;
+    }
+  }
+  const f = facing < 0 ? -1 : 1;
+  const off = GROUND_LIE_HALF - PAIR_HEAD;
+  const headX = gx - f * off;
+  // The middle of the ground's rise, never under the floor at the head, either way round (where the Glitch is held).
+  const heads = [-off, off].map((d) => walkSurfaceY(platforms, gx + d, under, { up: GROUND_LIE_RISE, down: GROUND_LIE_RISE }, floor) ?? under);
+  const lieY = Math.round(Math.min((lo + hi) / 2, ...heads));
+  return {
+    seat: {
+      pose: GROUND_LIE_POSE, id: GROUND_SEAT_ID, x: Math.round(headX), y: lieY, facing: f, side: -f,
+      standX: Math.round(gx), standY: Math.round(under), jumpY: Math.round(under) - 1,
+      lineLeft: Math.round(gx - GROUND_LIE_HALF), lineRight: Math.round(gx + GROUND_LIE_HALF),
+    },
+  };
+}
+
+/** I918: the seat of a ground lier the other way round: the head where the feet were, on the same stretch. */
+export function turnedGroundLie(seat) {
+  if (!lyingOnGround(seat)) return null;
+  const f = Number(seat.facing) < 0 ? 1 : -1;
+  return { ...seat, facing: f, side: -f, x: Math.round(2 * Number(seat.standX) - Number(seat.x)) };
+}
+
 /**
  * Whether the others on a piece (their poses) leave no place for a verb: a one-person seat is full with
  * one; a piece holds two lying at most (#1542: head to head on a bed). Otherwise (W18, Explainer round 25,
@@ -570,7 +652,9 @@ export function seatedAvatarZ({ base = 50, mine = false, pose = '', front = fals
  *   seats: the seat pieces here, [{ key, classTsid, dist, inReach, fits: { sit, lie, nap }, taken: { sit, lie, nap } }]
  *     (dist from your feet, inReach: a click's reach, fits: seatFor finds a place for the verb,
  *     taken: seatTaken, someone else is on it)
- * Returns { stand: true }, { turn: true }, { seat: key, verbId }, { ground: true } or { say }.
+ * Returns { stand: true }, { turn: true }, { seat: key, verbId }, { ground: true }, { groundLie: true } or { say }.
+ * I918: /lie with no sofa or bed in reach lies you on the ground (groundLie says whether there is room), and
+ * again turns you round there.
  * /sit while sitting (a piece or the ground) turns round where you are (lane sitflip, turnedSeat);
  * /lie or /nap while lying or napping so on a piece turns you round on it (#1541, turnedLie).
  */
@@ -580,6 +664,7 @@ export function seatCommand(verb, ctx = {}) {
   const v = SEAT_VERBS.find((row) => row.verb === verb);
   if (!v) return null;
   if (verb === 'sit' && seated && sittingPose(seated.pose)) return { turn: true };
+  if (verb === 'lie' && lyingOnGround(seated)) return { turn: true };
   if (seated && lyingPose(seated.pose)) {
     const on = (ctx.seats || []).find((s) => s && s.key === seated.id);
     if (on && SEAT_CLASSES[on.classTsid]?.verbs[verb] === seated.pose) return { turn: true };
@@ -603,7 +688,7 @@ export function seatCommand(verb, ctx = {}) {
   if (near.length) return { say: SIT_LIE_TEXT.taken };
   // #1542, W18: a piece in reach with others on it and no room clear of them.
   if ((ctx.seats || []).some((s) => s && s.inReach && SEAT_CLASSES[s.classTsid]?.verbs[verb] && s.fits?.[verb] === false && s.others)) return { say: SIT_LIE_TEXT.taken };
-  return { say: verb === 'nap' ? SIT_LIE_TEXT.nothingToNap : SIT_LIE_TEXT.nothingToLie };
+  return verb === 'nap' ? { say: SIT_LIE_TEXT.nothingToNap } : { groundLie: true };
 }
 
 /**

@@ -165,7 +165,7 @@ export const REMAKE_COMMANDS = Object.freeze({
    */
   // Lane sitflip (Austin 2026-12-11): sitting already, /sit turns you round (js/sit-lie.js seatCommand).
   '/sit': 'Sit on the nearest seat in reach, else on the ground where you stand. Already sitting: face the other way.',
-  '/lie': 'Lie down on the nearest sofa or bed in reach.',
+  '/lie': 'Lie down on the nearest sofa or bed in reach, else on the ground where you stand. Already lying down: turn round.',
   '/nap': 'Nap on the nearest bed in reach.',
   '/stand': 'Get up.',
   '/afk': 'Doze off (AFK), or wake up again.',
@@ -216,7 +216,7 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/butler', 'Talk to your Butler, if you have one']),
   Object.freeze(['/hall', "Go to your group's hall, if it has one"]),
   Object.freeze(['/sit', 'Sit on a seat near you, or on the ground']),
-  Object.freeze(['/lie', 'Lie down on a sofa or bed near you']),
+  Object.freeze(['/lie', 'Lie down on a sofa or bed near you, or on the ground']),
   Object.freeze(['/nap', 'Take a nap on a bed near you']),
   Object.freeze(['/stand', 'Get up again']),
   Object.freeze(['/afk', 'Go AFK (doze off), or wake up again']),

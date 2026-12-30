@@ -19,8 +19,8 @@ import { poseAnchor, sheetLayout } from '../public/js/avatar-compositor.js?v=d7f
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,
-  NO_PILLOW_BEDS, pillowFor, seatFor, seatLines, seatMoved, seatRun, seatVerbs,
-} from '../public/js/sit-lie.js?v=f9d34c56';
+  NO_PILLOW_BEDS, SIT_LIE_TEXT, pillowFor, seatFor, seatLines, seatMoved, seatRun, seatVerbs,
+} from '../public/js/sit-lie.js?v=b40f0c7a';
 import { DECO_SEATS, MAP_SEATS } from '../public/js/deco-seats.js?v=04999961';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -261,7 +261,7 @@ describe('getting up (game.js)', () => {
 });
 
 describe('the seats feature (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=f2636f95');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=c809eda0');
   const index = src('public/js/features/index.js');
 
   function fakeEngine() {
@@ -326,6 +326,34 @@ describe('the seats feature (features/seats-feature.js)', async () => {
     assert.equal(seatsFeature.verbsFor(bedTarget, engine)[0].id, 'seat_stand');
     seatsFeature.runVerb(bedTarget, 'seat_stand', engine);
     assert.deepEqual(sent[1], ['seat', { pose: '' }]);
+    seatsFeature.onStreetClear(engine);
+  });
+
+  it('I918: /lie with nothing to lie on lies you on the ground, tells the street, turns you round, and a jump gets you up', () => {
+    const { engine, sent, stood } = fakeEngine();
+    Object.assign(engine, { streetTsid: 'GOPEN', seatBody: () => ({ onGround: true }), platforms: [{ x1: 0, y1: 600, x2: 900, y2: 600, pcPerm: -1 }], barriers: [] });
+    seatsFeature.restore(null);
+    const told = [];
+    engine.toast = (t) => told.push(t);
+    assert.deepEqual(seatsFeature.seatCommand('lie', engine), { ok: true, how: 'ground', line: '' });
+    const s = engine.playerSeat();
+    assert.deepEqual([s.id, s.pose, s.standX, s.standY], ['ground', 'lie_sofa', 380, 600]);
+    assert.deepEqual(sent, [['seat', { f: 'ground', pose: 'lie_sofa', side: s.side }]]);
+    assert.deepEqual(told, ['Jump or walk off to get up. Type /lie again to turn round.']);
+    assert.deepEqual(seatsFeature.seatCommand('lie', engine), { ok: true, how: 'turn', line: '' });
+    assert.equal(sent.at(-1)[1].side, -s.side);
+    assert.equal(told.length, 1, 'told once');
+    // Nobody on the ground rests: the hour's energy loss goes on (features/energy-decay-feature.js).
+    assert.equal(engine.data.napEnergy, undefined);
+    assert.deepEqual(seatsFeature.seatCommand('stand', engine), { ok: true, how: 'stand', line: '' });
+    assert.deepEqual(stood, ['walk']);
+    // A ledge, and a Rook's knock down: the line says why, and nothing moves.
+    engine.platforms = [{ x1: 340, y1: 600, x2: 420, y2: 600, pcPerm: -1 }];
+    assert.deepEqual(seatsFeature.seatCommand('lie', engine), { ok: false, how: 'refused', line: SIT_LIE_TEXT.noGroundRoom });
+    const query = engine.query;
+    engine.query = (name) => (name === 'avatarHeld' ? true : query(name));
+    for (const verb of ['sit', 'lie', 'stand']) assert.deepEqual(seatsFeature.seatCommand(verb, engine), { ok: false, how: 'refused', line: SIT_LIE_TEXT.busy });
+    assert.equal(engine.playerSeat(), null);
     seatsFeature.onStreetClear(engine);
   });
 

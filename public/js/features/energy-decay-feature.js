@@ -32,12 +32,13 @@
  * Canvas data: data-energy-loss-tick (period ms), -ticks, -last (energy lost
  * on the last tick), -skip, -energy.
  */
+import { lyingOnGround } from '../sit-lie.js?v=b40f0c7a';
 import { createEnergyLossClock, ENERGY_LOSS_TICK_MS, energyLossSkip, periodicEnergyLoss } from '../energy-decay.js?v=99298048';
 import { energyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { isNewxpSceneTsid } from '../newxp.js?v=58af14e1';
-import { homesFeature } from './homes-feature.js?v=39fa26d1';
-import { meditationFeature } from './meditation-feature.js?v=6e54519a';
-import { newxpFeature } from './newxp-feature.js?v=32069bb4';
+import { homesFeature } from './homes-feature.js?v=6b27a70d';
+import { meditationFeature } from './meditation-feature.js?v=18101ab8';
+import { newxpFeature } from './newxp-feature.js?v=34945917';
 
 export const ENERGY_DECAY_FEATURE_ID = 'energy-decay';
 const BEAM_ME_DOWN_TSID = 'PUZZLESCENE_BEAM_ME_DOWN';
@@ -60,7 +61,8 @@ export function energyDecayContext(engine) {
     transcendental: meditationFeature._session?.()?.kind === 'transcendental',
     newxpInstance: isNewxpSceneTsid(tsid),
     // Ours: lying down or napping (features/seats-feature.js, game.js engine.playerSeat).
-    resting: /^(lie|nap)_/.test(String(engine.playerSeat?.()?.pose || '')),
+    // I918: not on the ground, or /lie anywhere would stop it.
+    resting: /^(lie|nap)_/.test(String(engine.playerSeat?.()?.pose || '')) && !lyingOnGround(engine.playerSeat?.()),
     // Ours (#1980, Austin 2026-12-28, inventions afk-decay-pause): /afk or auto-snooze pauses energy loss.
     afk: engine.playerAfk === true,
   };

@@ -33,7 +33,7 @@ import {
   isCommandHelp,
   slashPlan,
 } from '../../public/js/slash-commands.js?v=bc3d3785';
-import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, seatCommand } from '../../public/js/sit-lie.js?v=f9d34c56';
+import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, groundLie, seatCommand } from '../../public/js/sit-lie.js?v=b40f0c7a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -162,9 +162,15 @@ export const COMMAND_MORE = Object.freeze({
     ],
   },
   '/lie': {
-    p: [`On a sofa, a loveseat or a bed in your home or a home you are visiting. With none in reach: "${SIT_LIE_TEXT.nothingToLie}" If someone is already on it: "${SIT_LIE_TEXT.taken}"`],
+    p: [
+      `On a sofa, a loveseat or a bed in your home or a home you are visiting. If someone is already on it: "${SIT_LIE_TEXT.taken}"`,
+      `With none in reach, you lie down on the ground right where you are, if there is a level place as long as you are. On a ledge or a slope: "${SIT_LIE_TEXT.noGroundRoom}" Not on tables or other furniture. Jump or walk to get up. /lie again turns you round. Lying on the ground does not give you energy.`,
+    ],
     facts: [
-      { say: SIT_LIE_TEXT.nothingToLie, ok: () => seatCommand('lie', { body: STILL, seats: [] })?.say === SIT_LIE_TEXT.nothingToLie },
+      { say: 'you lie down on the ground right where you are', ok: () => seatCommand('lie', { body: STILL, seats: [] })?.groundLie === true },
+      { say: SIT_LIE_TEXT.noGroundRoom, ok: () => groundLie({ x: 20, y: 100, platforms: [{ x1: 0, y1: 100, x2: 40, y2: 100, pc_perm: -1 }] }).say === SIT_LIE_TEXT.noGroundRoom },
+      { say: 'Not on tables or other furniture', ok: () => groundLie({ x: 200, y: 100, platforms: [{ x1: 0, y1: 100, x2: 400, y2: 100, pc_perm: -1, furnitureId: 1 }] }).say === SIT_LIE_TEXT.onPiece },
+      { say: 'Lying on the ground does not give you energy', ok: () => says('js/features/energy-decay-feature.js', '!lyingOnGround(engine.playerSeat?.())') },
       { say: SIT_LIE_TEXT.taken, ok: () => seatCommand('lie', { body: STILL, seats: [{ key: 'h:1', classTsid: 'furniture_bed', dist: 0, inReach: true, taken: { lie: true } }] })?.say === SIT_LIE_TEXT.taken },
     ],
   },

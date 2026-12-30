@@ -51,6 +51,11 @@
  * where you stand, on any floor line (streets, homes, halls), pose 'sit_ground' (js/sit-lie.js
  * groundSeat, groundSitBlock). Get up the same way: jump or walk.
  *
+ * Lying on the ground (ours, I918): /lie with no sofa or bed in reach lies you down where you stand, on
+ * any level stretch of floor as long as the figure (js/sit-lie.js groundLie; never on a table or another
+ * piece), in the sofa's pose; /lie again turns you round there. It gives no energy and stops no energy
+ * loss (features/energy-decay-feature.js): those are a sofa's or a bed's.
+ *
  * Chat commands (ours, Austin 2026-12-10; features/slash-commands-feature.js asks seatCommand):
  * /sit, /lie, /nap on the nearest free seat piece in reach that offers it (a click's reach,
  * engine.verbInReach), /sit on the ground when there is none, /stand gets up (js/sit-lie.js
@@ -84,14 +89,14 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=f1b358f0';
-import { pieceLabel } from '../furniture-upgrades.js?v=49485b12';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=7c10c3fa';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=4a5c03ec';
+import { pieceLabel } from '../furniture-upgrades.js?v=950d0af7';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=e89f4607';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=f9d34c56';
+import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=b40f0c7a';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=7fe9e3ff';
-import { homesFeature } from './homes-feature.js?v=39fa26d1';
+import { homesFeature } from './homes-feature.js?v=6b27a70d';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=a5efa28d';
 import { decoSeatIcon, decoSeatLabel, mapSeat, seatClassIcon, streetDecoSeats } from '../deco-seats.js?v=04999961';
@@ -411,6 +416,14 @@ function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
  */
 function turnLying(engine) {
   const mine = engine.playerSeat?.();
+  // I918: on the ground, on the same stretch.
+  const onGround = turnedGroundLie(mine);
+  if (onGround) {
+    if (!engine.seatPlayer?.({ ...onGround, pose: GROUND_LIE_POSE })) return false;
+    turns += 1;
+    engine.setData?.('seatTurns', String(turns));
+    return true;
+  }
   const e = mine && sitting && mine.id === sitting.key ? drawn.get(mine.id) : null;
   if (!e || !lyingPose(mine.pose)) return false;
   const at = turnedLie(e.row, mine, { x0: e.x0, y0: e.y0 || 0, others: seatsOn(e.key, engine) });
@@ -875,12 +888,33 @@ function sitOnGround(engine) {
   return true;
 }
 
+/** I918: lie on the ground where you stand (or, seated, where you got on): '' done, else what to say. */
+function lieOnGround(engine) {
+  const p = engine.player;
+  if (!p) return '';
+  const mine = engine.playerSeat?.();
+  const from = mine ? { x: mine.standX, y: mine.standY } : { x: p.x, y: p.y };
+  const at = groundLie({ ...from, facing: playerFacing(p) ?? 1, platforms: engine.platforms || [], barriers: engine.barriers || [] });
+  if (at.say) return at.say;
+  if (mine) engine.standPlayer?.('walk');
+  sitting = null;
+  if (!engine.seatPlayer?.(at.seat)) return SIT_LIE_TEXT.busy;
+  if (!lieTipShown) {
+    lieTipShown = true;
+    tipShown = true;
+    engine.toast?.(SIT_LIE_TEXT.groundLieTip, 4200);
+  }
+  return '';
+}
+
 /**
  * /sit, /lie, /nap or /stand (features/slash-commands-feature.js): { ok, how, line } (line: what
  * to say when it can't; how: 'seat:<key>', 'ground', 'stand' or 'refused').
  */
 function runSeatCommand(verb, engine) {
   if (!engine.player) return { ok: false, how: 'refused', line: '' };
+  // I720: knocked down by the Rook, a command gets you up no more than a key does.
+  if (engine.query?.('avatarHeld', engine) === true) return { ok: false, how: 'refused', line: SIT_LIE_TEXT.busy };
   redraw(engine);
   const plan = seatCommand(verb, { seated: engine.playerSeat?.() || null, body: engine.seatBody?.() || {}, seats: commandSeats(engine) });
   if (!plan) return null;
@@ -894,6 +928,10 @@ function runSeatCommand(verb, engine) {
     out = { ok, how: 'turn', line: ok || !lie ? '' : SIT_LIE_TEXT.noTurn };
   }
   else if (plan.ground) out = { ok: sitOnGround(engine), how: 'ground', line: '' };
+  else if (plan.groundLie) {
+    const line = lieOnGround(engine);
+    out = { ok: !line, how: 'ground', line };
+  }
   else {
     const e = drawn.get(plan.seat);
     runVerb(e?.target, plan.verbId, engine, { fromCommand: true });

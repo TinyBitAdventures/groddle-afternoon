@@ -9,7 +9,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { NAP_MOOD, NAP_EVERY_MS, REST_ENERGY, REST_ENERGY_TEXT, napStep, normalizeNapState, restEnergyCap, restEnergyStep, restKind } from '../public/js/sit-lie.js?v=f9d34c56';
+import { NAP_MOOD, NAP_EVERY_MS, REST_ENERGY, REST_ENERGY_TEXT, napStep, normalizeNapState, restEnergyCap, restEnergyStep, restKind } from '../public/js/sit-lie.js?v=b40f0c7a';
 import { energyLossSkip } from '../public/js/energy-decay.js?v=99298048';
 
 const DAY = '2026-12-10';
@@ -100,19 +100,20 @@ describe('the periodic energy loss pauses while resting (js/energy-decay.js)', (
   });
 
   it('the feature reads it from the seat: lying or napping, not sitting', async () => {
-    const { energyDecayContext } = await import('../public/js/features/energy-decay-feature.js?v=c5ac594f');
-    const ctx = (pose) => energyDecayContext({ streetTsid: 'LA5101', playerSeat: () => (pose ? { pose } : null) }).resting;
+    const { energyDecayContext } = await import('../public/js/features/energy-decay-feature.js?v=eec3c045');
+    const ctx = (pose, id = 'h:1') => energyDecayContext({ streetTsid: 'LA5101', playerSeat: () => (pose ? { pose, id } : null) }).resting;
     assert.equal(ctx('nap_bed'), true);
     assert.equal(ctx('lie_sofa'), true);
     assert.equal(ctx('sit_chair'), false);
     assert.equal(ctx('sit_ground'), false);
+    assert.equal(ctx('lie_sofa', 'ground'), false, 'I918: lying on the ground is no rest, or /lie anywhere would stop the loss');
     assert.equal(ctx(null), false);
   });
 });
 
 describe('the seats feature gives it (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=f2636f95');
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=39fa26d1');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=c809eda0');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=6b27a70d');
   const bed = { id: 3, classTsid: 'furniture_bed', upgradeId: '', x: 400, y: 600, facingRight: true };
 
   function fakeEngine({ own = true } = {}) {
