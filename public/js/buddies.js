@@ -30,6 +30,7 @@ export const BUDDY_TEXT = Object.freeze({
   title: 'Buddies', // inc_buddies.js:10 the group's label
   addVerb: 'Add to Friends', // main.js:3638
   addTip: 'Add this person to your contact list', // main.js:3641
+  addNamed: (name) => `Add ${name} to Friends`, // I1253: where the row stands in someone else's menu, their Butler's
   removeVerb: 'Remove from Friends', // main.js:3620
   removeTip: 'Remove this person from your contact list', // main.js:3623
   ignoreVerb: 'Block', // main.js:3594 'Block / Report': Report is its own row here (G872, js/player-report.js)

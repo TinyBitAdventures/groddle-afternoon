@@ -895,6 +895,24 @@ export const buddiesFeature = {
     return list ? list.buddies.map((b) => ({ name: b.name, imagined: b.imagined, seen: b.seen })) : null;
   },
 
+  /**
+   * I1253: Add <name> to Friends as a row of another menu (their Butler's, neighbours-mp-feature), the player menu's
+   * own rule: null when they are a buddy already, when you block them, or while the list is not in.
+   */
+  buddyAddVerb(player) {
+    const list = session?.list;
+    const id = Number(player?.id) || 0;
+    if (!list || !id || id === Number(session.client.me?.id) || isIgnoring(list, id)) return null;
+    const verb = buddyVerbs(list, { id, name: player.name }).find((v) => v.id === BUDDY_VERBS.add);
+    return verb ? { ...verb, label: BUDDY_TEXT.addNamed(player.name) } : null;
+  },
+
+  buddyAdd(player) {
+    if (!this.buddyAddVerb(player)?.enabled) return null;
+    session.add({ id: Number(player.id), name: String(player.name) });
+    return true;
+  },
+
   /** Refreshes the buddy/ignore list after an external block (e.g. reporting + blocking from an IM). */
   buddiesRefresh() {
     if (!session) return false;

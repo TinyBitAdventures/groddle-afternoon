@@ -49,6 +49,7 @@ export default {
       },
       list: [
         'Know their name? Open the Menu, choose **Buddies**, type the whole name in the search box and press `Enter`. You can add them even when they are offline.',
+        'Visiting a home? Its Butler\'s menu has a row to add the owner. Where there is no Butler, click the home\'s name at the top of the screen for the owner\'s menu.',
         'When someone adds you, a message says so. They wait under **Added you** in the People window until you click **Add back**.',
         'A message also tells you when a buddy comes online or goes offline.',
         'To take someone off, open their menu and choose **Remove from Friends**. It asks first.',

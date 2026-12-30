@@ -21,6 +21,7 @@
  * game.js: it calls renderTopBar() from updateHud and installTopBar() once.
  * The pure helpers below are tested without a DOM (tests/topbar.test.js).
  */
+import { LOCATION_NAME_EVENT } from '../location-name.js';
 import { energyGaugeStep, moodGauge, vitalLevel, vitalTitle } from '../vitals.js?v=5efac5f3';
 import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=7aa67f71';
 import { AUDIO_DEFAULTS, loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=90cc4e84';
@@ -1082,9 +1083,9 @@ function shapeStreetName(doc) {
 export const LOCATION_LINK = Object.freeze({ tip: 'Open the Map', key: 'M' });
 
 /** PURE: the street name's accessible name, "Hechey Track · Groddle Forest. Open the Map". */
-export function locationLinkLabel(text) {
+export function locationLinkLabel(text, tip = LOCATION_LINK.tip) {
   const where = String(text || '').replace(/\s+/g, ' ').trim().replace(/^…$/, '');
-  return where ? `${where}. ${LOCATION_LINK.tip}` : LOCATION_LINK.tip;
+  return where ? `${where}. ${tip}` : tip;
 }
 
 /**
@@ -1108,13 +1109,14 @@ function installLocationLink(doc) {
   name.dataset.key = LOCATION_LINK.key;
   name.dataset.locationLink = '';
   const label = () => {
-    const next = locationLinkLabel(name.textContent);
+    const next = locationLinkLabel(name.textContent, name.dataset.tip);
     if (name.getAttribute('aria-label') !== next) name.setAttribute('aria-label', next);
   };
   label();
-  new MutationObserver(label).observe(name, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(label).observe(name, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['data-tip'] });
   const classic = () => doc.documentElement?.dataset?.ui === 'classic';
-  const open = () => {
+  const open = (from) => {
+    if (typeof CustomEvent === 'function' && doc.dispatchEvent?.(new CustomEvent(LOCATION_NAME_EVENT, { cancelable: true, detail: { name, from } })) === false) return true;
     const btn = doc.getElementById('map-btn');
     if (!btn || btn.disabled || doc.body?.classList.contains('nx-hide-map')) return false;
     // A Map button the bar does not show (a quest place's chrome) is not one to press. W151: a phone, or a bar with no
@@ -1128,13 +1130,13 @@ function installLocationLink(doc) {
     if (plate.classList.contains('is-quest')) return;
     if (e.target?.closest?.('#dametime-clock, .season-chip, .quest-plate')) return;
     if (!classic() && !e.target?.closest?.('#street-name')) return;
-    open();
+    open(e);
   });
   name.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
     e.stopPropagation();
-    open();
+    open(e);
   });
 }
 

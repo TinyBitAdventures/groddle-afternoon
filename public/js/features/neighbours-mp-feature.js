@@ -142,6 +142,7 @@ import { treehouseStoreStep, treehouseStoreVerbs } from '../treehouse-store.js?v
 import { registerTreehouseStore } from '../treehouse-store-view.js?v=624114f2';
 import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=e668ff71';
 import { modelLayoutOf } from '../quarter.js?v=212c234b';
+import { LOCATION_NAME_EVENT } from '../location-name.js';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=1563b278';
 import { streetStyleFor } from '../home-styles.js?v=7a8a172f';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=eb683f11';
@@ -1987,6 +1988,41 @@ function createSession(engine, client) {
   }
 
   /** The visit is over, wherever you stand. */
+  /**
+   * I1253: with no Butler to ask, the home's own name at the top opens its owner's player menu (Add to Friends in
+   * it). Null where the name does not say whose home it is (the owner hides theirs), and for someone you block.
+   */
+  function namedOwner() {
+    if (!visit || visit.butler || visit.hideName || !(visit.owner > 0) || visit.owner === me() || !engine.openPlayerMenu) return null;
+    if (!readVisitScene(engine.streetTsid) || engine.query?.('realtimeHidden', visit.owner)) return null;
+    return { id: visit.owner, name: String(visit.name || '') };
+  }
+
+  /** The name's own tip and key (Open the Map, M) while it stands for an owner; null when it does not. */
+  let mapTip = null;
+  let tipAt = 0;
+
+  function tipOwner() {
+    const name = document.getElementById?.('street-name');
+    const own = namedOwner();
+    if (!name?.dataset || (own ? name.dataset.tip === T.ownerMenu(own.name) : !mapTip)) return;
+    mapTip ||= { tip: name.dataset.tip || '', key: name.dataset.key || '' };
+    name.dataset.tip = own ? T.ownerMenu(own.name) : mapTip.tip;
+    if (own) delete name.dataset.key;
+    else {
+      name.dataset.key = mapTip.key;
+      mapTip = null;
+    }
+  }
+
+  document.addEventListener?.(LOCATION_NAME_EVENT, (e) => {
+    const own = namedOwner();
+    if (!own) return;
+    const { name, from } = e.detail || {};
+    const keys2 = from?.type === 'keydown';
+    if (engine.openPlayerMenu({ ...own, at: keys2 ? null : { x: from?.clientX || 0, y: from?.clientY || 0 }, keys: keys2, anchor: name, opener: name })) e.preventDefault();
+  });
+
   function endVisit() {
     visit = null;
     setBogApartment(false);
@@ -3578,6 +3614,10 @@ function createSession(engine, client) {
         passes.tick();
       } else if (passes.owner) passes.stop();
       tickButler(dtMs);
+      if ((tipAt += dtMs) > 400) {
+        tipAt = 0;
+        tipOwner();
+      }
       scanGardens(now);
       keepOnPlanks();
       stepVisitHoleFall(now);
@@ -3588,11 +3628,14 @@ function createSession(engine, client) {
       const busy = vb.busy ? BT.interactFail : '';
       const pkgReason = busy || vb.full || '';
       const msgReason = busy || vb.messagesFull || '';
+      const friend = visit.hideName ? null : engine.query?.('buddyAddVerb', { id: visit.owner, name: visit.name });
       return [
         { ...BV.talk, enabled: true, reason: '' },
         { ...BV.leavePackage, enabled: !pkgReason, reason: pkgReason },
         { ...BV.leaveMessage, enabled: !msgReason, reason: msgReason },
         { ...BV.info, tooltip: BUTLER_INFO.visitorVerb.tooltip(visit?.name || 'the owner'), enabled: !busy, reason: busy },
+        // I1253: gone once they are a buddy, and never for an owner who hides their name or one you block.
+        ...(friend ? [{ ...friend, ...BV.addBuddy }] : []),
       ];
     },
     runButler(verbId) {
@@ -3600,6 +3643,7 @@ function createSession(engine, client) {
       else if (verbId === BV.leavePackage.id) leavePackage();
       else if (verbId === BV.leaveMessage.id) leaveMessage();
       else if (verbId === BV.info.id) tellAbout();
+      else if (verbId === BV.addBuddy.id && visit && !visit.hideName) engine.query?.('buddyAdd', { id: visit.owner, name: visit.name });
       else return false;
       return true;
     },

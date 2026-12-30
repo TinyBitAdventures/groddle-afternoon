@@ -72,6 +72,8 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   // R31 (#522): the site would not give a fresh visit pass, or the server kept refusing it (ours).
   passLost: "Their home street can't be reached right now. Try visiting again.",
   // G795: the Workbench while the floor's shared project is still on its way from the site (ours).
+  // I1253: the home's name at the top, where there is no Butler to ask.
+  ownerMenu: (name) => `${possessive(name)} menu`,
   benchNotReady: 'The Workbench is getting ready. Try again in a moment.',
   // port/ACLDialog.as 105, 123, 157, 168, 179, 256, 313.
   keyringTitle: 'Manage your keyring',
@@ -1044,6 +1046,9 @@ export const VISITOR_BUTLER_VERBS = Object.freeze({
   leaveMessage: Object.freeze({ id: 'mp_butler_leave_message', label: 'leave message', tooltip: 'Leave a message for the owner' }),
   // bag_butler.js verbs.info 1580-1638 (a visitor's verb): "tell me about...", tooltip "Learn about <owner>".
   info: Object.freeze({ id: 'mp_butler_info', label: 'tell me about...', tooltip: 'Learn about the owner' }),
+  // I1253. In verbs.info's answer the owner's name was a link to their card, which had Add to contacts
+  // (bag_butler.js 1612, PlayerInfoDialog.as); here it is a row of his menu, in the player menu's words.
+  addBuddy: Object.freeze({ id: 'mp_butler_add_buddy' }),
 });
 
 export const VISITOR_BUTLER_TEXT = Object.freeze({

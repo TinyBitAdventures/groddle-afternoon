@@ -30,7 +30,7 @@ describe('ticket 60: the street name opens the Map', () => {
     assert.match(topbar, /shapeStreetName\(doc\);\s+installLocationLink\(doc\);/);
     assert.match(fn, /name\.setAttribute\('role', 'button'\);\s+name\.setAttribute\('tabindex', '0'\);/);
     assert.match(fn, /name\.dataset\.tip = LOCATION_LINK\.tip;\s+name\.dataset\.key = LOCATION_LINK\.key;/);
-    assert.match(fn, /if \(e\.key !== 'Enter' && e\.key !== ' '\) return;\s+e\.preventDefault\(\);\s+e\.stopPropagation\(\);\s+open\(\);/);
+    assert.match(fn, /if \(e\.key !== 'Enter' && e\.key !== ' '\) return;\s+e\.preventDefault\(\);\s+e\.stopPropagation\(\);\s+open\(e\);/);
   });
 
   it('through the Map button (so it toggles as M does), never where the Map is hidden', () => {
