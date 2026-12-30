@@ -18315,7 +18315,7 @@
     },
     {
       "id": "map-dino-doors",
-      "title": "The six Dino doors are marked on their region's map",
+      "title": "The six Dino doors are marked on their region's map, and a button opens the map of them all",
       "kind": "UI",
       "status": "kept",
       "where": [
@@ -18324,8 +18324,8 @@
           "symbol": "Dino doors"
         }
       ],
-      "why": "Glitch's map did not show them. The picture is the door's own.",
-      "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+      "why": "Glitch's map did not show them. The picture is the door's own. The dinosaur button beside World and Subway (I292) opens Moshi Moshi Oshilatis, where all six lead, and each GO there names the street outside its door.",
+      "ruling": "Austin 2026-12-24 (idea sheet, marked to build); the button and the names 2026-12-29 (I292, with an icon of our own).",
       "noCompare": "An addition of ours, not a change to something Glitch drew.",
       "rows": []
     },

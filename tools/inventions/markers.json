@@ -2414,6 +2414,7 @@
     "made-up: map, drawn from its surviving grey (no made-up": "made-up-map-hills",
     "ours: * I352 (ours): the six streets whose Dino door leads into": "map-dino-doors",
     "ours: // A street under construction is ours (ticket 66): a solid blue road on a dark edge": "map-building-no-dots",
+    "ours: // I292 (ours): on the Dino doors' map, the street outside the": "map-dino-doors",
     "ours: // I352 (ours): the Dino door's own picture (the minimap's,": "map-dino-doors",
     "ours: // RIGHTCLICK: a street has a menu of ours (game.js openMapStreetMenu), never the": "right-click-menus"
   },
@@ -2447,6 +2448,9 @@
   "public/js/map-view-panel.js": {
     "glitch-had-none: * ever sees it. Glitch had no such panel (it had no weather at all, and one": "map-view-799",
     "ours: * TIME AND WEATHER on a community map (#799, ours; Austin 2026-11-30: \"Maybe anyone playing on": "map-view-799"
+  },
+  "public/js/map-views.js": {
+    "ours: * I292 (ours): 'dino' opens a region's map, Moshi Moshi": "map-dino-doors"
   },
   "public/js/map-way-back.js": {
     "ours: * I421 (ours): where a one-off trip brings you back to, said": "ticket-way-back"
