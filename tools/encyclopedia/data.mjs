@@ -52,7 +52,7 @@ const js = (name) => join(PUB, 'js', name);
 export const BUILT_SECTIONS = ['quests', 'animals', 'people', 'skills', 'places', 'achievements', 'sounds', 'streets', 'stores', ...MORE_SECTIONS.map((s) => s.key)];
 
 /** Permanent New-in-Groddle badges (not in Tiny Speck's inventory) that earn their own Encyclopedia pages (#2059). */
-export const REMAKE_ACHIEVEMENTS = Object.freeze(['stewards_qualification', 'vortex_completist']);
+export const REMAKE_ACHIEVEMENTS = Object.freeze(['stewards_qualification', 'vortex_completist', 'bacon_saver']);
 
 const ALL_SECTIONS = [
   { key: 'quests', label: 'Quests', one: 'quest', blurb: 'How to get each quest, every step, what it needs and what it gives.' },

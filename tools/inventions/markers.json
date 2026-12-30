@@ -297,6 +297,9 @@
   "public/js/background-sound.js": {
     "glitch-had-none: * Glitch never did: the Flash client kept playing when its": "phone-sound-hush"
   },
+  "public/js/bacon-saver.js": {
+    "ours: * I936 (Austin 2026-12-29, a player's idea; ours): Bacon Saver, a badge for feeding 17 starving": "bacon-saver"
+  },
   "public/js/badge-sort.js": {
     "ours: the Achievements window (idea I608, a player's; ours, Austin 2026-12-23: Glitch's client had": "achievement-sort"
   },

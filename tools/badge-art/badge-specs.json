@@ -135,6 +135,11 @@
    "subject": "svg: the Vortex of Random Completist, drawn after Tiny Speck's Completist badges: VR, two stars and a map of the wormhole (ours, I815)",
    "svg": "tools/badge-art/vortex_completist.svg"
   },
+  "bacon_saver": {
+   "subject": "svg: Bacon Saver, from Tiny Speck's own vectors (CC0: the Piggy Nibbler badge and Corn): a Piggy fed Corn on a blue medal (ours, I936)",
+   "svg": "tools/badge-art/bacon_saver.svg",
+   "sharp": true
+  },
   "stewards_qualification": {
    "subject": "icon: Your Papers (Tiny Speck's, CC0), the Steward's Qualification wears it (ours, nudgery-3-steward)",
    "icon": "your_papers",

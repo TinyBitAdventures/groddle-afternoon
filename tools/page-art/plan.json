@@ -167,6 +167,10 @@
   "swf": "~/Documents/glitch-audit/glitch-items/achievements/bacon_biter.swf",
   "k": 2
  },
+ "assets/badges/bacon_saver.webp": {
+  "by": "tools/badge-art/generate-badges.mjs",
+  "pin": true
+ },
  "assets/badges/balzare_completist.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/achievements/balzare_completist.swf",
   "k": 2

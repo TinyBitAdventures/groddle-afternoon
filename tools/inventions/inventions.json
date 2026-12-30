@@ -19548,6 +19548,29 @@
       "rows": []
     },
     {
+      "id": "bacon-saver",
+      "title": "The Bacon Saver badge: feed 17 street Piggies that were starving (150 iMG, 20 Humbaba favor)",
+      "kind": "content",
+      "where": [
+        {
+          "file": "public/js/bacon-saver.js",
+          "symbol": "BACON_SAVER_BADGES"
+        },
+        {
+          "file": "tools/achievement-overrides.mjs",
+          "symbol": "DESIGNED_ACHIEVEMENTS"
+        },
+        {
+          "file": "tools/badge-art/bacon_saver.svg"
+        }
+      ],
+      "why": "Idea I936. Glitch had badges for petting, nibbling and raising Piggies, and none for feeding a hungry one (it counted animals_fed and used it for nothing). One badge at 17, a prime as Glitch's own counts are. Same pay as Swine Snuggler. The picture is Tiny Speck's Piggy Nibbler badge with their Corn in place of the steak, on blue.",
+      "noCompare": "Glitch had no badge for it to compare with.",
+      "status": "kept",
+      "ruling": "Austin 2026-12-29: marked to build on the ideas list; one badge at 17.",
+      "rows": []
+    },
+    {
       "id": "vortex-completist",
       "title": "The Vortex Completist badge: see all 22 streets of Vortex of Random (150 iMG, 20 Lem favor)",
       "kind": "content",

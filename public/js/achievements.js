@@ -129,6 +129,8 @@ export function worldVerbAchievementCounters(classTsid, verbId, result = null) {
         { counter: 'butterflies:sung_to', amount: 1 },
       ];
     }
+    // I936: a starving street Piggy fed (js/bacon-saver.js; game.js keeps `starvingFed` only on one that counts).
+    if (classId === 'npc_piggy' && verb === 'feed' && result?.starvingFed === true) return [{ counter: 'npc_piggy:starving_fed', amount: 1 }];
     return [];
   }
   // #859, include/mining.js 355-356: a swing that got ore counts nodes_mined:<rock_type> once (the

@@ -12,6 +12,8 @@
 // a made picture with its own box (`box`: { x, y, w, h } in the 180 px badge), as Pot Luck Day's
 // badges (G982: Grok Bot drew the centre pictures, the medallions are drawn here). A row with `svg` (a repo
 // path) is a whole 180 px badge drawn by hand (I815: the Vortex of Random Completist): only rasterised here.
+// With `sharp` too (I936: vectors all through) it also gets a 360 px render for the big cards and pages, as the official
+// badges have: assets/page-art/badges/<id>@2x.webp (tools/page-art; then thumbs.py and game-list.mjs).
 //
 // Every design is deterministic: a medallion in the official layout (textured rim,
 // glossy category-coloured disc, embossed count, laurel or star flourishes) around
@@ -247,6 +249,7 @@ export function designFor(id) {
     topStar: Boolean(override.topStar),
     subject: override.subject || '',
     svg: override.svg || null,
+    sharp: Boolean(override.svg && override.sharp),
   };
 }
 
@@ -325,15 +328,15 @@ export function badgeSvg(d) {
 </svg>`;
 }
 
-async function render(designs, outDir, { webp = false } = {}) {
+async function render(designs, outDir, { webp = false, k = 1 } = {}) {
   mkdirSync(outDir, { recursive: true });
   // Playwright's own Chromium where it is installed, else the system Chrome (Linux, G1195).
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: process.env.GRODDLE_BROWSER_CHANNEL || 'chrome' }));
-  const page = await browser.newPage({ viewport: { width: 180, height: 180 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 180, height: 180 }, deviceScaleFactor: k });
   for (const d of designs) {
     await page.setContent(`<html><body style="margin:0;background:transparent">${badgeSvg(d)}</body></html>`);
     await page.evaluate(() => document.fonts.ready);
-    const png = join(outDir, `${d.id}.png`);
+    const png = join(outDir, `${d.id}${k > 1 ? `@${k}x` : ''}.png`);
     await page.locator('svg').screenshot({ path: png, omitBackground: true });
     // Shipped badges are lossless WebP (tools/webp-lossless.mjs); previews stay PNG.
     if (webp) replacePngWithWebp(png);
@@ -378,6 +381,8 @@ if (checkOnly) {
 } else {
   const targets = designs.filter((d) => !official[d.id]);
   await render(targets, join(root, 'assets/badges'), { webp: true });
+  const sharp = targets.filter((d) => d.sharp);
+  if (sharp.length) await render(sharp, join(root, 'assets/page-art/badges'), { webp: true, k: 2 });
   // --only re-renders some: the manifest keeps every other row.
   const manifest = only.length && existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
   for (const d of targets) manifest[d.id] = manifestRow(d);

@@ -135,6 +135,7 @@
  */
 
 import { animalStretch, itemWalls } from '../item-walls.js?v=d20f70c1';
+import { fedFromStarving } from '../bacon-saver.js?v=00000000';
 import { dressVerbCostume } from '../pot-luck.js?v=e704c060';
 import { OBJECT_NAME_MAX, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -1267,7 +1268,7 @@ function landAnswer(engine, msg, ok) {
   if (!obj) return;
   // The local rules run on the state the server decided from, with its rolls.
   if (msg.before) applyKnown(obj, msg.before);
-  grant = { target: p.target, verbId: p.verbId, roll: Number(msg.roll), chunks: Number.isInteger(msg.chunks) ? msg.chunks : undefined, help: msg.help && typeof msg.help === 'object' ? msg.help : null, use: msg.use && typeof msg.use === 'object' ? msg.use : null, guano: Number.isInteger(msg.guano) ? msg.guano : undefined, matured: msg.matured === true ? Math.max(0, Math.floor(Number(msg.maturity) || 0)) : 0, bogSacMult: Number.isInteger(msg.bogSacMult) ? msg.bogSacMult : undefined, ascend: msg.ascend === true };
+  grant = { target: p.target, verbId: p.verbId, roll: Number(msg.roll), chunks: Number.isInteger(msg.chunks) ? msg.chunks : undefined, help: msg.help && typeof msg.help === 'object' ? msg.help : null, use: msg.use && typeof msg.use === 'object' ? msg.use : null, guano: Number.isInteger(msg.guano) ? msg.guano : undefined, matured: msg.matured === true ? Math.max(0, Math.floor(Number(msg.maturity) || 0)) : 0, bogSacMult: Number.isInteger(msg.bogSacMult) ? msg.bogSacMult : undefined, ascend: msg.ascend === true, starvingFed: msg.verb === 'feed' && fedFromStarving(msg.before, msg.obj) };
   // G335 slice 5: food the ledger took for a Piggy or a Batterfly, or the egg a Chicken sits on,
   // leaves the pack with the verb below, once (the trade slice's applied list holds its op, so the
   // site counts it as applied).
@@ -1958,6 +1959,7 @@ export const streetObjectsFeature = {
     if (!grant || grant.target !== target || grant.verbId !== verbId) return null;
     const out = { roll: Number.isFinite(grant.roll) ? grant.roll : undefined, chunks: grant.chunks, help: grant.help };
     if (grant.use) out.use = grant.use;
+    if (grant.starvingFed) out.starvingFed = true; // I936: the server's Piggy was starving, and this feed filled it (js/bacon-saver.js)
     if (grant.ascend) out.ascend = true; // W147: that was the last of its life (objects_life.go)
     // A Batterfly's feed: the Guano the shared food counter released (objects_creatures.go).
     if (Number.isInteger(grant.guano)) out.guano = grant.guano;

@@ -53,5 +53,10 @@
   "path": "assets/badges/vortex_completist.webp",
   "generated": true,
   "subject": "svg: the Vortex of Random Completist, drawn after Tiny Speck's Completist badges: VR, two stars and a map of the wormhole (ours, I815)"
+ },
+ "bacon_saver": {
+  "path": "assets/badges/bacon_saver.webp",
+  "generated": true,
+  "subject": "svg: Bacon Saver, from Tiny Speck's own vectors (CC0: the Piggy Nibbler badge and Corn): a Piggy fed Corn on a blue medal (ours, I936)"
  }
 }

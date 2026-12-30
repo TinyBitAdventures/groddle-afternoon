@@ -69,6 +69,7 @@ import {
   performAnimalKinship,
   highestAnimalKinshipRank,
 } from './js/animal-kinship.js?v=e1a7439d';
+import { fedFromStarving } from './js/bacon-saver.js?v=00000000';
 import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=a224f761';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
@@ -1108,6 +1109,7 @@ export function runVerb(target, verbId, ctx) {
 
   // --- Piggy feeding (npc_animal feed: up to one stack, crops queue Piggy Plops) ---
   if (classId === 'npc_piggy' && verbBase === 'feed') {
+    const before = { hunger: s.hunger };
     const fed = feedAnimal(classId, s, inv, verbTarget, Number(verbCount) || 1);
     if (!fed.ok) return { ok: false, msgs: [fed.msg], effects };
     effects.items[fed.classTsid] = -fed.count;
@@ -1122,7 +1124,7 @@ export function runVerb(target, verbId, ctx) {
     msgs.push(fed.msg);
     finalizeMsgs(msgs, effects);
     // `snack`: the food did not fill a hungry Piggy (js/animal-husbandry.js piggySnackLine); game.js shows it after the feed.
-    return { ok: true, msgs, effects, anim: 'feed', animalChanged: true, fedCount: fed.count, plops: fed.plops, snack: fed.snack || '' };
+    return { ok: true, msgs, effects, anim: 'feed', animalChanged: true, fedCount: fed.count, plops: fed.plops, snack: fed.snack || '', starvingFed: fedFromStarving(before, s) };
   }
 
   // --- Chicken: Request incubation (Animal Husbandry) ---

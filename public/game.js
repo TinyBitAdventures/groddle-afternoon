@@ -501,6 +501,7 @@ import {
   playedGapSeconds,
   toolRepairAchievementCounters,
 } from './js/achievements.js?v=4b318ce7';
+import { starvingFeedCounts } from './js/bacon-saver.js?v=00000000';
 import { noticeTime } from './js/notice-time.js?v=1bc80271';
 import { BADGE_SORTS, badgeProgress, badgeSortId, badgeToGo, loadBadgeSort, saveBadgeSort, sortBadgeRows } from './js/badge-sort.js?v=e62820e1';
 import {
@@ -14279,6 +14280,8 @@ function runVerbFinish(target, verbId) {
         : buffedRandom(buffState, Math.random, Date.now());
     },
   });
+  // I936: a starving Piggy fed counts for Bacon Saver on the street's own Piggies, online on the server's word alone.
+  if (result.starvingFed) result.starvingFed = starvingFeedCounts({ starvingFed: true, target, streetTsid: currentStreetTsid, online: engine.mode === 'multiplayer', grant: sharedGrant });
   // W147: a squeeze or a milking takes of the animal's life; its last says goodbye in place of its usual answer.
   if (result.ok) features.query('animalLifeUsed', target, baseVerb, result, sharedGrant, engine);
   if (baseVerb === 'feed' && app?.canvas) {
