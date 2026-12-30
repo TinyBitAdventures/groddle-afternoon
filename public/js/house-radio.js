@@ -96,7 +96,7 @@ export const HOUSE_RADIO_TEXT = Object.freeze({
   same: 'Same as my street radio',
   sameSub: (label) => (label ? `Now ${label} · follows your Vine Radio` : 'Your Vine Radio is quiet, so your house plays its own music'),
   own: 'Its own music',
-  ownSub: 'Pick from what your Vine Radio has unlocked',
+  ownSub: 'Press any song your Vine Radio has unlocked',
   playInHouse: 'Play in my house',
   playInTower: 'Play in my Tower',
   playInApartment: 'Play in my apartment',

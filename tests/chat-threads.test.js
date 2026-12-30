@@ -212,6 +212,26 @@ describe('threads: the Social drawer', () => {
     assert.equal(r.drawer.threads.current, null);
   });
 
+  it('I1305: Back returns to where you were in the conversation; from its end it still opens at the newest line', () => {
+    r.drawer.select('global');
+    const log = r.log();
+    const place = { scrollHeight: 900, clientHeight: 300 };
+    for (const [k, v] of Object.entries(place)) Object.defineProperty(log, k, { value: v, configurable: true });
+    // The line sits 400 px down the log; its place on the screen follows the scroll.
+    const line = () => log.querySelector('[data-thread-reply="l:100"]').parentElement;
+    const rects = () => { log.getBoundingClientRect = () => ({ top: 50 }); line().getBoundingClientRect = () => ({ top: 50 + 400 - log.scrollTop }); };
+    rects();
+    log.scrollTop = 250;
+    r.drawer.threads.open('global', 'l:100');
+    r.drawer.threads.close();
+    assert.equal(log.scrollTop, 250, 'where you were reading');
+    log.scrollTop = 600;
+    r.drawer.threads.open('global', 'l:100');
+    r.drawer.threads.close();
+    assert.equal(log.scrollTop, 900, 'at the end: the newest line');
+    for (const k of [...Object.keys(place), 'getBoundingClientRect']) delete log[k];
+  });
+
   it('both skins dress the reply button, the count and the head', () => {
     const modern = read('public/style.css');
     const classic = read('public/css/classic.css');

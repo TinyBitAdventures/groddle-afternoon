@@ -2119,7 +2119,9 @@ export function mountSocialDrawer({
     if (!st.offer) st.note = '';
     else if (input && !input.value) input.value = st.offer;
     st.loading = !st.loaded;
-    thread = { chat: chatId, tk };
+    // I1305: where you were in the conversation, so Back returns there: the line's place in the log, or its end.
+    const from = thread?.chat === chatId ? thread.from : lineTop(tk);
+    thread = { chat: chatId, tk, from };
     closeDrawerMenu();
     reactUI?.closePicker();
     log.dataset.jump = '1';
@@ -2132,13 +2134,25 @@ export function mountSocialDrawer({
     if (focus) input?.focus?.({ preventScroll: true });
     return true;
   }
+  /** How far under the top of the log a line with a thread shows, or null with the log at its end (or without the line). */
+  function lineTop(tk) {
+    if (log.scrollHeight - log.scrollTop - log.clientHeight <= 24) return null;
+    const line = log.querySelector(`[data-thread-reply="${CSS.escape(tk)}"]`)?.parentElement;
+    return line ? line.getBoundingClientRect().top - log.getBoundingClientRect().top : null;
+  }
   /** Back from a thread to its conversation; `focus` puts the keyboard on the line's thread button. */
   function closeThread({ focus = false } = {}) {
     if (!thread) return false;
-    const { tk } = thread;
+    const { tk, from } = thread;
     thread = null;
     log.dataset.jump = '1';
     render();
+    if (Number.isFinite(from)) {
+      log.scrollTop = 0;
+      const now = lineTop(tk);
+      if (Number.isFinite(now)) log.scrollTop = now - from;
+      else log.scrollTop = log.scrollHeight;
+    }
     if (focus) {
       const bar = log.querySelector(`[data-thread-open="${CSS.escape(tk)}"]`);
       (bar && !bar.hidden ? bar : log.querySelector(`[data-thread-reply="${CSS.escape(tk)}"]`) || log)?.focus?.({ preventScroll: true });
