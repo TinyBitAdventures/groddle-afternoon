@@ -2470,6 +2470,7 @@
   },
   "public/js/map-graph.js": {
     "made-up: map, drawn from its surviving grey (no made-up": "made-up-map-hills",
+    "ours: * I1327 (Austin 2026-12-30, ours): the streets you were on last, newest first,": "map-lately-visited",
     "ours: * I352 (ours): the six streets whose Dino door leads into": "map-dino-doors",
     "ours: // A street under construction is ours (ticket 66): a solid blue road on a dark edge": "map-building-no-dots",
     "ours: // I292 (ours): on the Dino doors' map, the street outside the": "map-dino-doors",

@@ -17980,6 +17980,26 @@
       "rows": []
     },
     {
+      "id": "map-lately-visited",
+      "title": "The Map's search lists the streets you were on last",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/map-graph.js",
+          "symbol": "latelyVisited"
+        },
+        {
+          "file": "public/js/combobox.js",
+          "symbol": "shownOptions (idleOnly)"
+        }
+      ],
+      "why": "Glitch's map search was empty until you typed (LocationSearchMap.as). Ours lists five streets, newest first, with how long ago, from the visit times the save already keeps. Homes, quest rooms and hidden places are left out, as in the search.",
+      "ruling": "Austin 2026-12-30 (idea I1327): build it.",
+      "noCompare": "A list in the remake's own picker.",
+      "rows": []
+    },
+    {
       "id": "big-toolbox",
       "title": "The Big Toolbox: 32 slots for tools, and Every Tool in the Box, the Magic Rock's quest that earns it",
       "kind": "content",

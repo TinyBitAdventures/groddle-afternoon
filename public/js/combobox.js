@@ -11,7 +11,8 @@
  *
  * An <option> may carry data-icon (an item's icon, drawn at the row's start),
  * data-count (a count pill; else a trailing "(N)" or " ×N" in its text is one)
- * and data-hint.
+ * and data-hint; data-group puts it under that heading and data-idle-only lists it only while nothing is typed
+ * (I1327: the Map's streets you were on last, over its regions).
  *
  * Keyboard: type to filter, Up/Down to move, PageUp/PageDown, Home/End, Enter
  * to choose, Esc to close the list (and restore the current value) without
@@ -53,7 +54,7 @@ export function filterOptions(options, query) {
 export function shownOptions(options, query, { searchLimit = 8 } = {}) {
   if (!norm(query).trim()) return options.filter((o) => !o.searchOnly);
   let extra = 0;
-  return filterOptions(options, query).filter((o) => !o.searchOnly || (extra += 1) <= searchLimit);
+  return filterOptions(options.filter((o) => !o.idleOnly), query).filter((o) => !o.searchOnly || (extra += 1) <= searchLimit);
 }
 
 /** A trailing count in an option's text: "Allspice (21)" or "Grain ×6" -> { name, count }. */
@@ -162,7 +163,7 @@ function buildCombo(wrap, input, source, opts) {
 
   function setActive(index) {
     active = shown.length && index >= 0 ? Math.max(0, Math.min(shown.length - 1, index)) : -1;
-    [...list.children].forEach((li, i) => {
+    [...list.children].filter((li) => li.getAttribute('role') === 'option').forEach((li, i) => {
       const on = i === active;
       li.classList.toggle('is-active', on);
       if (li.getAttribute('role') === 'option') li.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -180,7 +181,18 @@ function buildCombo(wrap, input, source, opts) {
     list.innerHTML = '';
     const q = norm(query).trim();
     const current = source.current();
+    // Headings only while nothing is typed: a search mixes the groups by how well they match.
+    const heads = !q && shown.some((o) => o.idleOnly);
+    let group = '';
     shown.forEach((opt, i) => {
+      if (heads && opt.group && opt.group !== group) {
+        group = opt.group;
+        const head = document.createElement('li');
+        head.className = 'combo-group';
+        head.setAttribute('role', 'presentation');
+        head.textContent = group;
+        list.append(head);
+      }
       const li = document.createElement('li');
       li.id = `${id}-opt-${i}`;
       li.className = 'combo-option';
@@ -238,6 +250,8 @@ function buildCombo(wrap, input, source, opts) {
         choose(opt);
       });
       li.addEventListener('pointermove', () => { if (active !== i) setActive(i); });
+      // The heading is not a row, so a reader hears it with each row under it.
+      if (heads && opt.group) li.setAttribute('aria-label', [opt.group, name, opt.hint, countText].filter(Boolean).join(', '));
       list.append(li);
     });
     if (!shown.length && !free) {
@@ -247,7 +261,8 @@ function buildCombo(wrap, input, source, opts) {
       list.append(empty);
     }
     // A free field picks no row until you move to one (Enter keeps what you typed).
-    const currentIndex = free ? -1 : q ? 0 : shown.findIndex((o) => o.value === current);
+    // With streets you were on last on top, the list opens there and not at the region on show further down.
+    const currentIndex = free ? -1 : q || heads ? 0 : shown.findIndex((o) => o.value === current);
     setActive(free ? -1 : currentIndex >= 0 ? currentIndex : 0);
   }
 
@@ -474,7 +489,7 @@ export function createCombobox(select, opts = {}) {
   let options = [];
   const currentLabel = () => options.find((o) => o.value === select.value)?.label || '';
   function readOptions() {
-    options = [...select.options].map((o) => ({ value: o.value, label: o.textContent || '', hint: o.dataset.hint || '', icon: o.dataset.icon || '', count: o.dataset.count || '', searchOnly: o.dataset.searchOnly === '1' }));
+    options = [...select.options].map((o) => ({ value: o.value, label: o.textContent || '', hint: o.dataset.hint || '', icon: o.dataset.icon || '', count: o.dataset.count || '', searchOnly: o.dataset.searchOnly === '1', idleOnly: o.dataset.idleOnly === '1', group: o.dataset.group || '' }));
     return options;
   }
   const combo = buildCombo(wrap, input, {

@@ -1251,6 +1251,7 @@ import {
   mapFitSize,
   findCurrentStreet,
   listHubsFromIndex,
+  latelyVisited,
   mapSearchStreets,
   parseMapSearchValue,
   noteMapTrail,
@@ -35998,6 +35999,7 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
     for (const h of hubs) {
       const opt = document.createElement('option');
       opt.value = h.hubId;
+      opt.dataset.group = 'Regions';
       // Austin 2026-12-01: the count the line under the map says (exploration.js hubStreetTotal, built into map-places.json).
       opt.textContent = `${h.hubName} (${mapPlacesData?.streets?.[h.hubId] ?? h.streetCount})`;
       if (h.hubId === targetHub) opt.selected = true;
@@ -36010,7 +36012,19 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
     const onIsland = targetHub === '129';
     const drawn = { ...(mapPlacesData?.drawn || {}) };
     if (!drawn[targetHub]) drawn[targetHub] = drawnStreetsOf(buildHubMapView(hubData, '', STREET_INDEX.streets));
-    for (const st of onIsland ? [] : mapSearchStreets(STREET_INDEX.streets, hubs, { drawn })) {
+    const streetRows = onIsland ? [] : mapSearchStreets(STREET_INDEX.streets, hubs, { drawn });
+    // I1327: the streets you were on last, first in the list until you type; picking one finds it as a search does.
+    const firstRegion = hubSelect.firstChild;
+    for (const st of latelyVisited(streetRows, engine.streetLastVisits(), { skip: currentStreetTsid })) {
+      const opt = document.createElement('option');
+      opt.value = st.value;
+      opt.textContent = st.label;
+      opt.dataset.hint = st.ago;
+      opt.dataset.group = 'Lately visited';
+      opt.dataset.idleOnly = '1';
+      hubSelect.insertBefore(opt, firstRegion);
+    }
+    for (const st of streetRows) {
       const opt = document.createElement('option');
       opt.value = st.value;
       opt.textContent = st.label;

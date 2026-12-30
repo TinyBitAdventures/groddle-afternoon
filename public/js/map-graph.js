@@ -1489,6 +1489,36 @@ export function mapSearchStreets(streetIndex, hubs, { drawn = null } = {}) {
   return out.sort((a, b) => a.label.localeCompare(b.label) || a.hint.localeCompare(b.hint));
 }
 
+/** How long ago, for a chip: "just now", "4 min ago", "3 h ago", "2 days ago". */
+export function agoText(ms) {
+  const min = Math.floor(Math.max(0, Number(ms) || 0) / 60000);
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} h ago`;
+  const d = Math.floor(h / 24);
+  return d === 1 ? '1 day ago' : `${d.toLocaleString('en-US')} days ago`;
+}
+
+/** I1327: how many streets the Map's search lists before you type. */
+export const LATELY_MAX = 5;
+
+/**
+ * I1327 (Austin 2026-12-30, ours): the streets you were on last, newest first, from the search's own rows
+ * (mapSearchStreets: only what a region's map draws, so no homes, quest rooms or hidden places), without the one
+ * you are on (`skip`). `lastVisits` is the save's { tsid: ms } (game.js streetLastVisits). PURE.
+ * @returns {{ value: string, label: string, hint: string, ago: string }[]}
+ */
+export function latelyVisited(rows, lastVisits, { skip = '', now = Date.now(), max = LATELY_MAX } = {}) {
+  const here = String(skip || '').replace(/^L/, 'G');
+  return (rows || [])
+    .map((row) => ({ row, tsid: parseMapSearchValue(row.value)?.tsid || '' }))
+    .filter(({ tsid }) => tsid && Number(lastVisits?.[tsid]) > 0 && tsid.replace(/^L/, 'G') !== here)
+    .sort((a, b) => lastVisits[b.tsid] - lastVisits[a.tsid])
+    .slice(0, max)
+    .map(({ row, tsid }) => ({ ...row, ago: agoText(now - lastVisits[tsid]) }));
+}
+
 /** A street search row's value as { hubId, tsid }, or null for a region's. */
 export function parseMapSearchValue(value) {
   const m = /^street:([^:]+):(.+)$/.exec(String(value || ''));

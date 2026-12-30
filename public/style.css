@@ -7939,6 +7939,8 @@ body.buff-purple-pulse::after {
   margin-left: -0.15rem;
 }
 .combo-hint { white-space: nowrap; }
+.combo-group { padding: var(--sp-3) var(--sp-5) var(--sp-1); font-size: var(--fs-xs); font-weight: 700; color: var(--c-umber-48); }
+[data-ui="modern"] .combo-group { color: var(--text-muted); }
 /* A select fronted in its place (SEATSELECT, js/combobox.js watchSelects): out of sight but still
    the form's value; the field follows the select's hidden and disabled. */
 .combo-native { display: none !important; }
