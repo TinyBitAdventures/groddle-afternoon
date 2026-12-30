@@ -12318,6 +12318,7 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .chat-emoji svg { width: 100%; height: 100%; display: block; }
 .chat-emoji img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .chat-emoji-glyph { font-size: 1.1em; }
+.chat-emoji-art { width: 1.7em; height: 1.7em; vertical-align: -0.5em; }
 /* I1340: a player called by name (js/chat-mentions.js); your own name stands out more. */
 .chat-call { font-weight: 700; color: var(--accent); overflow-wrap: anywhere; }
 .chat-call.is-me { padding: 0 4px; border-radius: 5px; background: #ffe08a; color: #3b2f05; }

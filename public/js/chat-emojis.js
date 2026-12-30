@@ -172,6 +172,7 @@ export function chatEmojiElement(doc, def, raw = def.code) {
     span.setAttribute('class', `chat-emoji chat-emoji-glyph chat-emoji-${def.key}`);
     span.textContent = def.glyph;
   } else if (def.art) {
+    span.setAttribute('class', `chat-emoji chat-emoji-art chat-emoji-${def.key}`);
     const img = doc.createElement('img');
     img.setAttribute('src', artUrl(def.art));
     img.setAttribute('alt', '');
