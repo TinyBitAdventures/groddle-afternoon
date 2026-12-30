@@ -19780,6 +19780,25 @@
       ],
       "why": "#2087 (flask): the beam ran on past the corner over the side wall. Glitch tiled ceilings straight across and never used end pieces; ours stops the beam at the corner.",
       "status": "proposed"
+    },
+    {
+      "id": "roof-horizon",
+      "title": "The view from a roof: a distant copy of the yard style's own furthest layers, near the eye, in the sky's haze, faded in only once the view has climbed well over the ground",
+      "kind": "visual",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/roof-horizon.js",
+          "symbol": "ROOF_HORIZON, roofHorizonLayers, roofHorizonClimb, roofHorizonAlpha, roofHorizonY, roofHorizonItem, roofHorizonHazeStops"
+        },
+        {
+          "file": "public/js/features/homes-feature.js",
+          "symbol": "drawLandscape `horizon` (horizonBox, horizonHaze, paintHazeCanvas); interiorBackground passes it"
+        }
+      ],
+      "why": "Glitch had no house roof to stand on (the roof walk is ours: house-roof-walk, roof-hatch), so it never showed what lies past one. A home scene's far layers stand at ground level under the roof line, and from a roof the sky was empty (#2089, Osprey). Two of the scene style's own furthest layers (Tiny Speck's CC0 pieces, nothing drawn new) are drawn again at 0.72 of their size on the ground strip their layer already has (layerGround), their pieces half a spacing along, behind the style's own layers. They scroll sideways at their layer's own parallax and stay near the eye (their ground line 0.56 down the location view, sinking at most 70 px as the view climbs on), under the sky's own colours as haze: clear up high (stars and the moon stay bright), thin over the hills, the sky itself at their ground line. They show only once the view's bottom has climbed 140 to 300 px over where it rests (a one-floor house's roof, a taller house's top floor roof), so the yard looks as before from below. The home street has none: from a Tower's top its own hills are in view; the profile's picture leaves them out.",
+      "ruling": "Austin 2026-12-29 on /explainer/dec-29-night-check, A: \"lift or layer a soft parallax distant horizon (hills, silhouettes, clouds matching the home's yard style) gently above the roof line so stepping onto the roof rewards players with a scenic view without cluttering roof decor.\"",
+      "rows": []
     }
   ]
 }
