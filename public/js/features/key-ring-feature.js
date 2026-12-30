@@ -9,6 +9,10 @@
  *  - query('keyRingToggle', engine): Shift+K; null while it is off.
  *  - query('keyRingFlag', on, engine): the Lab's switch.
  *  - query('keyRingTarget', cls, engine): the ring's button for a pick-up to fly to, or null.
+ *
+ * I1287: a key or ticket on the ring has the pack's own Give (gifts-feature's window, multiplayer) and
+ * Drop, one at a time, straight from the ring, so a full pack doesn't stand in the way. Drop asks first
+ * (somebody else can pick it up), and a ticket keeps both behind More.
  */
 import { itemIcon } from '../inventory.js?v=f2b875a0';
 import { hiresIconUrl } from '../icon-hires.js?v=f658ae16';
@@ -26,6 +30,9 @@ import { markOff } from '../ui/why-off.js?v=98613a13';
 
 /** How often the button and an open window look at the pack again. */
 const LOOK_MS = 400;
+/** I1287: the pack's Give (features/gifts-feature.js), and how long a drop waits for the server's answer. */
+const GIVE_VERB = 'gift_give_to';
+const DROP_WAIT_MS = 8000;
 const KEY_ART = 'assets/sprites/key-ring/';
 /** The picture on a friend's key, by the kind of home it opens: a treehouse's and a model home's are drawn as a house's. */
 const KEY_LOOK = Object.freeze({ house: 'house', apartment: 'apartment', treehouse: 'house', model: 'house' });
@@ -89,6 +96,9 @@ const STYLE = `
 .kring-door b { font-weight: 700; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 2px; }
 .kring-door small { grid-column: 2; font-size: var(--fs-sm); color: var(--text-muted); }
 .kring-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+/* I1287: Drop one stands on a line of its own, apart from Take one out, and asks on that spot. */
+.kring-acts > .kring-drop { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.kring-drop p { flex: 1 1 100%; font-weight: 700; }
 .kring-homes { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; }
 .kring-homes > section { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .kring-homes h3 { font-size: var(--fs-md); font-weight: 800; }
@@ -123,6 +133,11 @@ const STYLE = `
 .kring-ticket h3 { font-size: var(--fs-md); }
 .kring-ticket > strong { font-size: var(--fs-lg); white-space: nowrap; }
 .kring-ticket .kring-acts { margin: 0; }
+/* I1287: a ticket's Give one and Drop one, on a line under its row. */
+.kring-ticket .kring-more { flex: 1 1 100%; justify-content: flex-end; }
+.kring-more > .kring-drop { flex: 0 1 auto; align-items: center; justify-content: flex-end; }
+.kring-more .kring-drop p { flex: 0 1 auto; text-align: right; }
+@media (max-width: 640px) { .kring-more .kring-drop p { flex: 1 1 100%; } }
 .kring-foot { flex: none; display: flex; align-items: center; gap: 8px 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 .kring .kring-switch { position: relative; flex: none; width: 44px; height: 26px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--c-sand-54); }
 .kring-switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: var(--radius-round); background: var(--c-white); transition: transform 140ms ease-out; }
@@ -155,6 +170,10 @@ let button = null;
 let tab = 'door';
 let picked = '';
 let giving = '';
+/** I1287: the class whose Drop one asks now, the ticket whose More is open, and a drop the server has not answered ({ cls, had, until }). */
+let asking = '';
+let more = '';
+let sent = null;
 let note = '';
 let tone = 'good';
 let drawn = '';
@@ -221,9 +240,55 @@ function move(engine, what, cls, n = 1) {
 
 function moveButtons(engine, row) {
   return [
-    row.n > 0 && act(`out:${row.cls}`, T.takeOut, () => move(engine, 'out', row.cls)),
+    row.n > 0 && markOff(act(`out:${row.cls}`, T.takeOut, () => move(engine, 'out', row.cls)), engine.query?.('packRingNoRoom', row.cls, engine) || ''),
     row.pack > 0 && act(`on:${row.cls}`, T.putOn, () => move(engine, 'on', row.cls)),
   ];
+}
+
+/** I1287: the pack's own Give for one on the ring (features/gifts-feature.js: multiplayer only), off with its reason when nobody is here. */
+const giveVerb = (engine, row) => (row.n > 0 ? (engine.packVerbsFor?.(row.cls) || []).find((v) => v.id === GIVE_VERB) || null : null);
+function giveButton(engine, row) {
+  const v = giveVerb(engine, row);
+  if (!v) return null;
+  const b = act(`give1:${row.cls}`, T.giveOne, () => { close(engine); engine.runPackVerb(row.cls, v.id, v.featureId); }, { title: v.tooltip || null });
+  return v.enabled === false ? markOff(b, v.reason || '') : b;
+}
+
+/** I1287: Drop one, which asks first; Keep it stands where Drop one was (`end`: at the end of its line), so a double click drops nothing. */
+function dropButton(engine, row, { end = false } = {}) {
+  if (!(row.n > 0)) return null;
+  if (asking !== row.cls) {
+    const b = act(`drop:${row.cls}`, T.dropOne, () => { asking = row.cls; say(''); render(engine); focusOn('drop-no'); });
+    return el('div', { class: 'kring-drop' }, markOff(b, sent?.cls === row.cls ? T.dropping : engine.packDropBlocked?.(row.cls) || ''));
+  }
+  const back = () => { asking = ''; render(engine); focusOn(`drop:${row.cls}`); };
+  const pair = [act('drop-no', T.dropNo, back), act('drop-yes', T.dropYes, () => { dropOne(engine, row.cls); back(); })];
+  return el('div', { class: 'kring-drop', role: 'group', 'aria-label': T.dropOne }, el('p', {}, T.dropAsk(one(row.cls), sharedGround(engine))), ...(end ? pair.reverse() : pair));
+}
+
+/** Somebody else can pick up what is dropped here: a street with others in it, not your own rooms (js/features/drops-mp-feature.js). */
+const sharedGround = (engine) => engine.mode === 'multiplayer' && !ownRooms(engine) && !engine.query?.('privateDropNote', engine);
+
+const ownRooms = (engine) => { const h = engine.homeContext?.(); return Boolean(h?.inHome && h.owned); };
+
+/** The pack's own Drop, one of them (it comes off the ring first: pack-slots.js ringShare). Online it leaves once the server has it. */
+function dropOne(engine, cls) {
+  const had = Number(engine.inv?.[cls]) || 0;
+  if (!engine.dropFromRock?.(cls, 1)) return;
+  sent = { cls, had, until: Date.now() + DROP_WAIT_MS };
+  dropLanded(engine);
+}
+function dropLanded(engine) {
+  if (!sent) return;
+  if ((Number(engine.inv?.[sent.cls]) || 0) < sent.had) say(T.dropped(one(sent.cls)));
+  else if (Date.now() < sent.until) return;
+  sent = null;
+}
+
+function focusOn(id) {
+  const node = [...(panel?.querySelectorAll('[data-kr]') || [])].find((n) => n.dataset.kr === id);
+  node?.focus({ preventScroll: true });
+  (node?.closest('.kring-drop') || node)?.scrollIntoView?.({ block: 'nearest' });
 }
 
 function doorTab(engine) {
@@ -233,7 +298,7 @@ function doorTab(engine) {
   for (const r of rows) {
     rail.append(el('div', { class: 'kring-peg' }, el('button', {
       type: 'button', class: `kring-key${r.n > 0 ? '' : ' is-none'}`, 'data-kr': `key:${r.cls}`, 'aria-pressed': String(r.cls === picked), 'aria-label': `${r.name}, ${r.n > 0 ? r.n : 'none'} on your ring`,
-      click: () => { picked = r.cls; say(''); render(engine); },
+      click: () => { picked = r.cls; asking = ''; say(''); render(engine); },
     }, el('i', { class: 'kring-loop', 'aria-hidden': 'true' }), el('i', { class: 'kring-art', 'aria-hidden': 'true' }, el('img', { src: art(r.cls), alt: '', draggable: 'false' })), el('span', {}, r.short), r.n > 0 && el('b', {}, String(r.n)))));
   }
   const cur = rows.find((r) => r.cls === picked);
@@ -245,7 +310,7 @@ function doorTab(engine) {
     el('h3', {}, cur.name), el('p', { class: 'kring-muted' }, cur.desc),
     el('div', {}, el('h4', {}, T.opens), el('ul', {}, doors)),
     el('p', { class: 'kring-muted' }, heldLine(cur)),
-    el('div', { class: 'kring-acts' }, moveButtons(engine, cur))));
+    el('div', { class: 'kring-acts' }, moveButtons(engine, cur), giveButton(engine, cur), dropButton(engine, cur))));
 }
 
 /** I893: the pencil beside a home of yours, for a name only you see (features/home-names-feature.js). */
@@ -355,7 +420,8 @@ function ticketTab(engine) {
     el('div', { class: 'kring-acts' }, ticketUses(engine, r.cls).map((u) => {
       const b = act(`use:${r.cls}:${u.id}`, u.label, () => { close(engine); u.run(); }, { title: u.tip || null, class: `kring-pill${u.plain ? '' : ' is-main'}` });
       return u.off ? markOff(b, u.off) : b;
-    }), moveButtons(engine, r)))));
+    }), moveButtons(engine, r), r.n > 0 && act(`more:${r.cls}`, T.more, () => { more = more === r.cls ? '' : r.cls; asking = ''; render(engine); }, { 'aria-expanded': String(more === r.cls), 'aria-label': T.moreFor(r.name) })),
+    more === r.cls && r.n > 0 && el('div', { class: 'kring-acts kring-more' }, asking === r.cls ? null : giveButton(engine, r), dropButton(engine, r, { end: true })))));
 }
 
 function firstSentence(text) {
@@ -368,7 +434,9 @@ function firstSentence(text) {
 
 function signature(engine) {
   const d = tab === 'house' ? desk(engine) : null;
-  return JSON.stringify([tab, picked, giving, note, tone, keyRingChoice(), ringOf(engine), doorKeyRows(engine.inv, {}).map((r) => r.pack), ticketRows(engine.inv), tab === 'papers' ? [badgeRow(engine.inv, ringOf(engine)), badgeRow(engine.inv) && badgeUses(engine, 'bag_greeter_badge').map((v) => [v.id, v.enabled])] : 0, tab === 'papers' ? paperRows(engine.unlockedAchievements, engine.inv) : 0,
+  const mine = tab === 'door' ? doorKeyRows(engine.inv, ringOf(engine)).filter((r) => r.cls === picked) : tab === 'tickets' ? ticketRows(engine.inv, ringOf(engine)) : [];
+  const own = mine.filter((r) => r.n > 0).map((r) => [engine.query?.('packRingNoRoom', r.cls, engine) || '', giveVerb(engine, r)?.enabled ?? null, engine.packDropBlocked?.(r.cls) || '']);
+  return JSON.stringify([tab, picked, giving, asking, more, sent, own, note, tone, keyRingChoice(), ringOf(engine), doorKeyRows(engine.inv, {}).map((r) => r.pack), ticketRows(engine.inv), tab === 'papers' ? [badgeRow(engine.inv, ringOf(engine)), badgeRow(engine.inv) && badgeUses(engine, 'bag_greeter_badge').map((v) => [v.id, v.enabled])] : 0, tab === 'papers' ? paperRows(engine.unlockedAchievements, engine.inv) : 0,
     tab === 'tickets' ? ticketRows(engine.inv).map((r) => ticketUses(engine, r.cls).map((u) => u.id + u.off)) : 0, d ? [d.keys, d.access, d.busy, d.visiting, engine.query?.('homeNames', engine)] : 0]);
 }
 
@@ -410,6 +478,8 @@ function render(engine) {
 function show(engine, next) {
   tab = next;
   giving = '';
+  asking = '';
+  more = '';
   say('');
   render(engine);
 }
@@ -418,6 +488,8 @@ function open(engine, which) {
   if (!shade) build(engine);
   if (TABS.includes(which)) tab = which;
   giving = '';
+  asking = '';
+  more = '';
   say('');
   if (!isOpen()) before = document.activeElement;
   shade.hidden = false;
@@ -463,6 +535,7 @@ function refresh(engine) {
     engine.query?.('packRingAll', engine);
   }
   syncButton(on);
+  dropLanded(engine);
   if (!on) close(engine);
   else if (isOpen() && signature(engine) !== drawn) render(engine);
 }

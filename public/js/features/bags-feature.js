@@ -1260,6 +1260,13 @@ export const bagsFeature = {
     return applyRing(engine, ringTakeOut(engine?.inv || {}, slice.prefs, String(cls || ''), n, opts()));
   },
 
+  /** I1287: why one of a class can't come off the Key Ring into the pack now ('' when it can). */
+  packRingNoRoom(cls, engine) {
+    if (!engine?.inv) return '';
+    const res = ringTakeOut(engine.inv, slice.prefs, String(cls || ''), 1, opts());
+    return res.ok || res.reason === 'missing' ? '' : res.reason;
+  },
+
   /** The Key Ring: hang up the stack at `from`, or every one of the class the pack holds. { ok, moved }. */
   packRingPut(cls, from, engine) {
     return applyRing(engine, ringPutOn(engine?.inv || {}, slice.prefs, String(cls || ''), from || null, opts()));

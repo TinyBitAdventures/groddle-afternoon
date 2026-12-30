@@ -41,6 +41,32 @@ test('a key picked up hangs on the ring; a door takes it from there, then from t
   assert.deepEqual([l.ring, l.used], [{}, 0]);
 });
 
+test('I1287: one dropped from a full pack comes off the ring, and the words are plain', () => {
+  // Sixteen full slots and three keys on the ring: the keys take no slot, and none can come out.
+  const inv = { door_key_1: 3 };
+  const goods = Object.keys(ITEM_CATALOG).filter((c) => !isRingClass(c)).slice(0, 200);
+  let l = layoutPack(inv, null, ON());
+  for (const c of goods) {
+    if (l.used >= 16) break;
+    inv[c] = 1;
+    l = layoutPack(inv, l.prefs, ON());
+  }
+  assert.equal(l.used, 16);
+  assert.equal(l.ring.door_key_1, 3);
+  const out = ringTakeOut(inv, l.prefs, 'door_key_1', 1, ON());
+  assert.equal(out.ok, false);
+  assert.ok(out.reason, 'Take one out says why not');
+  // The pack's own Drop of one (game.js dropFromRock): the ring gives it, the slots stay as they were.
+  inv.door_key_1 = 2;
+  const after = layoutPack(inv, l.prefs, ON());
+  assert.deepEqual([after.ring.door_key_1, after.used, total(after, 'door_key_1')], [2, 16, 2]);
+  const T = KEY_RING_TEXT;
+  const words = [T.giveOne, T.dropOne, T.dropNo, T.dropYes, T.dropping, T.more, T.moreFor('a Key'), T.dropped('a Key'), T.dropAsk('a Key', true), T.dropAsk('a Key', false)];
+  for (const w of words) assert.doesNotMatch(w, /[\u2013\u2014]|glitch|\bI\b/i, w);
+  assert.match(T.dropAsk('a Key', true), /Anybody here can pick it up/);
+  assert.doesNotMatch(T.dropAsk('a Key', false), /Anybody/);
+});
+
 test('a drop of the stack in the pack takes that one, not one on the ring', () => {
   const inv = { drink_ticket: 3 };
   const out = ringTakeOut(inv, layoutPack(inv, null, ON()).prefs, 'drink_ticket', 1, ON());
