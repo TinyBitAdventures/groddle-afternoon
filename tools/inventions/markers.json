@@ -542,6 +542,7 @@
     "stand-in: alone where there is none (art_brain is the stand-in).": "ours-skills"
   },
   "public/js/client-hotkeys.js": {
+    "ours: // I1266 (Austin 2026-12-30): ours, the client had no": "auctions-key-o",
     "ours: // Ours (Austin 2026-12-12, simplified Nudgery plan):": "nudgery-2-fine-touch",
     "remake-own: * client's sheet had none (hotkeys.png): the remake's own.": "hotkeys-of-ours",
     "remake-own: // Ticket 62: F is the remake's own eat key (the client had none); it opens Eat": "hotkeys-of-ours"
@@ -2295,6 +2296,9 @@
   },
   "public/js/item-bands.js": {
     "invented: * its holders never met this; the balcony (inventions: apartment-balcony) puts one bed in front of the": "apartment-balcony"
+  },
+  "public/js/item-discovery-deck.js": {
+    "ours: * deck is ours.": "discovery-new-line-every-card"
   },
   "public/js/item-finder.js": {
     "ours: * drew one row a stack. Ours answers \"where did I put it?\" and \"how many have": "item-finder"

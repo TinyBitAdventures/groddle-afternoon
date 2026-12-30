@@ -1095,7 +1095,7 @@ export const GUIDES = [
         'Glitch had no key for vendors: the V key is Groddle\'s own.',
       ] },
       { h: 'Auctions (online)', steps: [
-        'Open the Menu and choose Auctions, or choose Sell at auction on a thing in your pack. Find auctions shows who else sells it.',
+        'Press O or open the Menu and choose Auctions, or choose Sell at auction on a thing in your pack. Find auctions shows who else sells it.',
         `Set a price. Listing costs ${AUCTION_RULES.listPercent}% of it, at least ${AUCTION_RULES.listMin} currants, and the fee is not refunded if you cancel.`,
         `An auction runs ${AUCTION_RULES.hours} hours. When it sells, you get ${100 - AUCTION_RULES.commission}% of the price.`,
         'Bought items come by AFLC Frog in about 10 minutes.',
@@ -1139,6 +1139,7 @@ export const GUIDES = [
       { say: `${SELL_DISCOUNT.join(', ').replace(/, (\d+)$/, ' or $1')}% less`, ok: () => SELL_DISCOUNT.join() === '2,5,7,10' },
       { say: 'only sells, and only at night, on [[streets:haqiq-cedony]]', ok: () => RARE_VENDOR_LABEL === 'Extremely Rare Items Vendor' && RARE_VENDOR_STREET === 'GDORIA62TLQ2HOH' && says('js/rare-vendor.js', "RARE_VENDOR_SUBTITLE = 'Only about at night'", '/** Haqiq Cedony (Folivoria), the street in the photo. */') },
       { say: 'Glitch had no key for vendors', ok: () => says('game.js', 'the client had no store key') },
+      { say: 'Press O or open the Menu', ok: () => says('js/client-hotkeys.js', "['Auctions', [['O']]]") },
       { say: 'choose Auctions, or choose Sell at auction', ok: () => says('js/auctions.js', "title: 'Auctions',", "sell: 'Sell at auction',", "find: 'Find auctions',") && says('js/features/auctions-feature.js', 'no auctions: in solo this feature answers nothing and draws nothing.') },
       { say: `Listing costs ${AUCTION_RULES.listPercent}% of it, at least ${AUCTION_RULES.listMin} currants, and the fee is not refunded`, ok: () => listingFee(1000) === Math.trunc(1000 / 100 * AUCTION_RULES.listPercent) && says('js/auctions.js', "cancelSub: 'The listing fee is not refunded',") },
       { say: `runs ${AUCTION_RULES.hours} hours. When it sells, you get ${100 - AUCTION_RULES.commission}%`, ok: () => proceeds(100) === 100 - AUCTION_RULES.commission },

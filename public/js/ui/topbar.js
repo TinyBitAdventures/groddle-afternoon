@@ -104,7 +104,7 @@ export const MENU_ROWS = Object.freeze({
   'idea-list-btn': { group: 'world', rank: 101 },
   'buddies-btn': { group: 'social', rank: 0 },
   'groups-btn': { group: 'social', rank: 1 },
-  'auctions-btn': { group: 'social', rank: 2 },
+  'auctions-btn': { group: 'social', rank: 2, key: 'O' },
   'trade-request-btn': { group: 'social', rank: 3 },
   'keys-btn': { group: 'social', rank: 4, mod: 'Shift', key: 'K' },
   'multiplayer-btn': { group: 'settings', rank: 0 },

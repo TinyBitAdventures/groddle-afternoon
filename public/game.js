@@ -2238,7 +2238,7 @@ function openLookBuilderOn(slot) {
 }
 
 /** G254: the client's hold-? sheet (js/client-hotkeys.js); the keyring row only in multiplayer. */
-const hotkeysSheet = createHotkeysSheet(document, { keyring: () => Boolean(document.getElementById('keys-btn')) || features.query('keyRingOn', engine) === true, hub: () => modernUi(), reports: () => Boolean(document.getElementById('bug-btn')) });
+const hotkeysSheet = createHotkeysSheet(document, { keyring: () => Boolean(document.getElementById('keys-btn')) || features.query('keyRingOn', engine) === true, hub: () => modernUi(), reports: () => Boolean(document.getElementById('bug-btn')), auctions: () => Boolean(document.getElementById('auctions-btn')) });
 
 /**
  * #401, #741: in an iPhone Home Screen app (one window, no tabs) every page of our own site the game
@@ -38043,6 +38043,13 @@ function panelSwapOpener(e) {
   if ((e.key === 'y' || e.key === 'Y') && !isBuffsOpen()) return () => openBuffsPanel();
   if (isPlainKey(e, 'n') && !isMakeOpen()) return () => openMakePanel();
   if (isPlainKey(e, 'p') && !isProjectsOpen()) return () => features.query('projectsPanel', 'open', engine);
+  // I1266: Auctions is its own window over a sheet, as from the Menu; the Map makes way for it.
+  if (isPlainKey(e, 'o') && document.getElementById('auctions-btn')) {
+    return () => {
+      if (isMapOpen()) closeMap();
+      features.query('auctionsKey', engine);
+    };
+  }
   return null;
 }
 
@@ -45663,6 +45670,8 @@ async function main() {
     // Ticket 81 (G520): P opens the Projects panel, your street projects. P was free here and in the
     // client (TSMainView.as startListeningtoKeys 637-661 has no P).
     if (isPlainKey(e, 'p') && !e.repeat) features.query('projectsPanel', 'open', engine);
+    // I1266 (Austin 2026-12-30): O is Auctions (online). O was free here and in the client (637-661 has no O).
+    if (isPlainKey(e, 'o') && !e.repeat) features.query('auctionsKey', engine);
     // Austin 2026-11-02: a store opens only from its vendor's verbs, as in the original
     // (street_spirit.js buy_sell -> inc_stores.js openStoreInterface). VENDORKEY (Austin, later that
     // day, ticket 42): V runs a vendor in reach's own Browse goods; the client had no store key

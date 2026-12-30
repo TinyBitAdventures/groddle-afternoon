@@ -54,6 +54,7 @@
  * window.groddleAuctions in multiplayer.
  */
 
+import { isPlainKey } from '../client-hotkeys.js?v=4d12e5a3';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
@@ -446,6 +447,12 @@ function createSession(engine) {
     },
   });
   const shade = sw.shade;
+  // I1266: O closes the window it opened. The window keeps its keys from the game, so it asks here.
+  shade.addEventListener('keydown', (e) => {
+    if (e.repeat || !isPlainKey(e, 'o') || sw.menuOpen || e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    e.preventDefault();
+    close();
+  });
   const status = sw.statusEl;
   status.setAttribute('data-auctions-status', '');
   sw.hint('browse', T.hint);
@@ -1161,6 +1168,7 @@ function createSession(engine) {
     get rules() { return rules; },
     openWindow,
     close,
+    isOpen: () => open,
     sync,
     search,
     receive,
@@ -1201,6 +1209,14 @@ export const auctionsFeature = {
   auctionsOpenSeller(id, name, engine) {
     if (engine?.mode !== 'multiplayer' || !session || !(Number(id) > 0)) return null;
     return session.openWindow({ tab: 'browse', seller: { id: Number(id), name: String(name || UNNAMED_PLAYER) } });
+  },
+
+  /** I1266 (Austin 2026-12-30): O opens the window and closes it (game.js). Null in solo, which has no auctions. */
+  auctionsKey(engine) {
+    if (engine?.mode !== 'multiplayer' || !session) return null;
+    if (session.isOpen()) session.close();
+    else session.openWindow();
+    return true;
   },
 
   /** QUESTS (G329): Tater 'n' Mater is offered once the Auction House is live. */

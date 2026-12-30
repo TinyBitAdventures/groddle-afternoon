@@ -17899,6 +17899,25 @@
       "rows": []
     },
     {
+      "id": "auctions-key-o",
+      "title": "O opens and closes Auctions",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/client-hotkeys.js"
+        },
+        {
+          "file": "public/js/features/auctions-feature.js",
+          "symbol": "auctionsKey"
+        }
+      ],
+      "why": "Glitch's client had no key for the Auction House, and O did nothing. Players online open Auctions all day from the menu.",
+      "ruling": "Austin 2026-12-30 (idea I1266): the letter O.",
+      "noCompare": "A key has no picture.",
+      "rows": []
+    },
+    {
       "id": "big-toolbox",
       "title": "The Big Toolbox: 32 slots for tools, and Every Tool in the Box, the Magic Rock's quest that earns it",
       "kind": "content",

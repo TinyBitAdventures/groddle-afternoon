@@ -81,7 +81,7 @@ const SHIFT_KEYS = Object.freeze({
 
 /** A letter on its own (either case: game.js reads 'q' and 'Q' alike). */
 const PLAIN_KEYS = Object.freeze({
-  m: 'map', g: 'map', q: 'quests', b: 'badges', h: 'feat', k: 'skills', y: 'buffs', n: 'make', p: 'projects',
+  m: 'map', g: 'map', q: 'quests', b: 'badges', h: 'feat', k: 'skills', y: 'buffs', n: 'make', p: 'projects', o: 'auctions',
   v: 'vendor', i: 'encyclopedia', u: 'upgrades', x: 'imagination', z: 'player', f: 'eat', c: 'camera',
   l: 'look', r: 'report', ',': 'settings', '`': 'pack-search',
 });

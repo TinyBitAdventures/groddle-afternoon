@@ -98,10 +98,10 @@ export const HOTKEYS_FOOTER = "Open this list by holding the '?' Key.";
  * The sheet's sections in the client's order (hotkeys.png: Menus, Interface,
  * Modes, Emotions, View). Each row is [label, alternatives, note?]; each
  * alternative is a key combination such as ['Shift', 'S'].
- * @param {{ keyring?: boolean, hub?: boolean, reports?: boolean }} opts keyring: the multiplayer keyring is there;
- *   reports: Report a bug is there (multiplayer, features/bug-report-feature.js)
+ * @param {{ keyring?: boolean, hub?: boolean, reports?: boolean, auctions?: boolean }} opts keyring: the multiplayer keyring is there;
+ *   reports: Report a bug is there (multiplayer, features/bug-report-feature.js); auctions: Auctions is (multiplayer)
  */
-export function hotkeySections({ keyring = false, hub = false, reports = false } = {}) {
+export function hotkeySections({ keyring = false, hub = false, reports = false, auctions = false } = {}) {
   return [
     {
       title: 'Menus',
@@ -120,6 +120,8 @@ export function hotkeySections({ keyring = false, hub = false, reports = false }
         ['Buffs', [['Y']]],
         // Ticket 81: the remake's Projects panel (the client had no P).
         ['Projects', [['P']]],
+        // I1266 (Austin 2026-12-30): ours, the client had no O.
+        ...(auctions ? [['Auctions', [['O']]]] : []),
         // ENCYC: the client's I was Info mode; here it opens the Encyclopedia (js/encyclopedia-links.js).
         // #741: over the game in the Home Screen app's viewer, else a new tab (js/site-pages.js).
         ['Encyclopedia', [['I']], `(${sitePageTip('encyclopedia/')}, on what you are looking at)`],
@@ -216,9 +218,9 @@ export function isHotkeySheetRelease(e) {
 /**
  * The sheet's DOM, built once on first show.
  * @param {Document} doc
- * @param {{ keyring?: () => boolean, hub?: () => boolean, reports?: () => boolean }} opts
+ * @param {{ keyring?: () => boolean, hub?: () => boolean, reports?: () => boolean, auctions?: () => boolean }} opts
  */
-export function createHotkeysSheet(doc, { keyring = () => false, hub = () => false, reports = () => false } = {}) {
+export function createHotkeysSheet(doc, { keyring = () => false, hub = () => false, reports = () => false, auctions = () => false } = {}) {
   let shade = null;
   const build = () => {
     shade = doc.createElement('div');
@@ -270,7 +272,7 @@ export function createHotkeysSheet(doc, { keyring = () => false, hub = () => fal
     title.textContent = HOTKEYS_TITLE;
     const cols = doc.createElement('div');
     cols.className = 'hotkeys-cols';
-    for (const section of hotkeySections({ keyring: keyring(), hub: hub(), reports: reports() })) {
+    for (const section of hotkeySections({ keyring: keyring(), hub: hub(), reports: reports(), auctions: auctions() })) {
       const box = doc.createElement('div');
       box.className = 'hotkeys-section';
       const h = doc.createElement('h3');

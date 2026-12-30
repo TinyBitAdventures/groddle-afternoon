@@ -11,7 +11,7 @@ export default {
     {
       id: 'look-around',
       h: 'Look around the auctions',
-      p: ['Open the Menu and choose **Auctions**. **All auctions** shows what other players are selling. Your own are under **Your auctions**.'],
+      p: ['Press `O`, or open the Menu and choose **Auctions**. **All auctions** shows what other players are selling. Your own are under **Your auctions**.'],
       shot: {
         online: true,
         file: 'auctions-and-trades-window',

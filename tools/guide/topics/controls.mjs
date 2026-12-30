@@ -102,6 +102,7 @@ export default {
         ['Y', 'Buffs'],
         ['H', 'The Feat'],
         ['P', 'Projects'],
+        ['O', 'Auctions (online)'],
         ['L', 'Look, where you change how you appear'],
         ['Shift L', 'Look, on the looks you have saved'],
         ['I', 'The Encyclopedia, on the thing you are looking at'],
