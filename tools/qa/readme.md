@@ -54,6 +54,16 @@ file. The file's own `openBrowser` / `acquireLock` then answer at once and their
 the turn; the process's exit releases it. `$GRODDLE_BROWSER_TURN_WAIT` (seconds, default 21600)
 is how long a file may queue.
 
+## race-buddy.mjs and race-through.mjs: the races, with someone to race
+
+    node tools/qa/race-buddy.mjs --tickets        # a second player for you: it follows you and accepts any race
+    node tools/qa/race-through.mjs --out=<folder> [--only=space_race,it_game] [--lose=lava_leap] [--pace=0.4]
+
+- Both are for groddle.localhost only. The buddy's header lists what it answers to in Local chat.
+- `race-through` signs up a throwaway player on this checkout's game, buys and uses each ticket at the dispenser, plays it to the
+  end by the keys (the eight courses, The Great Hog Haul, Game of Crowns), and saves pictures of each step and `results.json`.
+  It checks the winner, the prize, the ticket, the way back, page errors and words left floating, then removes its players.
+
 ## online-smoke.mjs: the two-player smoke check
 
     node tools/qa/online-smoke.mjs --local

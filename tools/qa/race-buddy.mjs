@@ -6,8 +6,9 @@
  *     --follow=<id>   only this player (default: users 1 and 54 first, else anyone here)
  *     --pace=<n>      how fast it runs (1 is the solo rival's own speed; default 0.8)
  *     --tickets       first give it a stack of every race ticket (local ledger), so it can offer races
+ *     --id=<n> --name=<words> --look=<n>   another player of its own, for a second or third buddy (Game of Crowns takes four)
  *
- * In Local chat: "canyon", "amazing", "lava", "crystal", "space", "star", "time" or "quoins" and it offers that race;
+ * In Local chat: "canyon", "amazing", "lava", "crystal", "space", "star", "time", "quoins", "hog" or "crown" and it offers that one;
  * "slow", "fast" and "stay" set how it runs ("stay": it waits at the start, so a map can be walked at leisure).
  *
  * It is a plain socket, no browser: it signs its own ticket with the local server's secret file and talks only to
@@ -28,13 +29,13 @@ const COVE = join(homedir(), 'Cove', 'Sites', 'groddle.localhost');
 const SECRET = readFileSync(join(COVE, 'realtime.secret'), 'utf8').trim();
 const HOST = '127.0.0.1:8793';
 const ME = Number(arg('id', 3144)); // a leftover local test account
-const NAME = 'Race Buddy';
+const NAME = arg('name', 'Race Buddy');
 const FOLLOW = Number(arg('follow', 0));
 let pace = Number(arg('pace', 0.8)) || 0.8;
 let stay = false;
-const WORDS = { canyon: 'canyon_run', amazing: 'amazing_race', lava: 'lava_leap', crystal: 'crystal_climb', space: 'space_race', star: 'star_sprint', time: 'time_warp', quoin: 'grab_em_good', grab: 'grab_em_good' };
+const WORDS = { canyon: 'canyon_run', amazing: 'amazing_race', lava: 'lava_leap', crystal: 'crystal_climb', space: 'space_race', star: 'star_sprint', time: 'time_warp', hog: 'hogtie_piggy', pig: 'hogtie_piggy', crown: 'it_game', quoin: 'grab_em_good', grab: 'grab_em_good' };
 /** Bumbishfish's own look, so it reads as somebody. */
-const LOOK = { v: 1, vector: buildNpcLooks(expandCatalog(JSON.parse(readFileSync(new URL('../../public/assets/avatar/catalog.json', import.meta.url), 'utf8'))))[1].fields };
+const LOOK = { v: 1, vector: (() => { const all = buildNpcLooks(expandCatalog(JSON.parse(readFileSync(new URL('../../public/assets/avatar/catalog.json', import.meta.url), 'utf8')))); return all[Number(arg('look', 1)) % all.length].fields; })() };
 const say = (...a) => console.log(new Date().toTimeString().slice(0, 8), ...a);
 const sign = (s) => createHmac('sha256', SECRET).update(s).digest('base64url');
 
@@ -105,6 +106,52 @@ function runCourse(m) {
   }, 100);
 }
 
+/** The Great Hog Haul: the nearest sack, the nearest Piggy, the pen, straight through the air at a walker's pace. */
+function runHaul(m) {
+  const left = { bait: new Set(m.baits.map((_, i) => i)), pig: new Set(m.pigs.map((_, i) => i)) };
+  m.left = left;
+  m.carry = '';
+  let asked = 0;
+  let last = Date.now();
+  const spot = (what, i) => (what === 'pen' ? m.pen : what === 'bait' ? m.baits[i] : m.pigs[i]);
+  runTimer = setInterval(() => {
+    const now = Date.now();
+    const step = ((now - last) / 1000) * 330 * pace;
+    last = now;
+    if (stay) return;
+    const what = m.carry === 'pig' ? 'pen' : m.carry === 'bait' ? 'pig' : 'bait';
+    const far = (i) => Math.hypot(spot(what, i)[0] - pos.x, spot(what, i)[1] - pos.y);
+    const i = what === 'pen' ? -1 : [...left[what]].sort((a, b) => far(a) - far(b))[0];
+    if (i == null) return;
+    const [x, y] = spot(what, i);
+    const d = Math.hypot(x - pos.x, y - pos.y);
+    if (d > step) { move(pos.x + ((x - pos.x) / d) * step, pos.y + ((y - pos.y) / d) * step, x < pos.x ? -1 : 1, 'walk'); return; }
+    move(x, y, 1, 'idle');
+    if (now - asked < 600) return;
+    asked = now;
+    setTimeout(() => send(`race_${what}`, what === 'pen' ? { match: m.match } : { match: m.match, i }), 150);
+  }, 100);
+}
+
+/** Game of Crowns, played to be beaten: the holder walks up to whoever it follows to be tagged, and the rest keep away. */
+function runCrowns(m) {
+  let last = Date.now();
+  const home = m.spawn;
+  runTimer = setInterval(() => {
+    const now = Date.now();
+    const step = ((now - last) / 1000) * 330 * Math.max(pace, 0.6);
+    last = now;
+    const you = others.get(FOLLOW || target);
+    if (!you || stay) return;
+    const holding = m.it === ME;
+    const [x, y] = holding ? [you.x, you.y] : home;
+    const d = Math.hypot(x - pos.x, y - pos.y);
+    if (d < 6) return;
+    const u = Math.min(1, step / d);
+    move(pos.x + (x - pos.x) * u, pos.y + (y - pos.y) * u, x < pos.x ? -1 : 1, 'walk');
+  }, 100);
+}
+
 const on = {
   hello() { say('in, as', NAME); street = ''; },
   street(m) { others = new Map((m.players || []).map((p) => [p.id, p])); },
@@ -118,11 +165,25 @@ const on = {
     if (/\bslow/.test(text)) { stay = false; pace = 0.45; return send('chat', { text: 'I will take it slow.' }); }
     if (/\bfast/.test(text)) { stay = false; pace = 1.1; return send('chat', { text: 'I will run fast.' }); }
     const hit = Object.keys(WORDS).find((w) => text.includes(w));
+    if (hit === 'crown') { send('crown_challenge', {}); say('offering crowns'); return; }
     if (hit) { send('race_challenge', { course: WORDS[hit], ticket: `race_ticket_${WORDS[hit]}` }); say('offering', WORDS[hit]); }
   },
   race_challenged(m) { if (!m.update && !match) { say('accepting', m.title); setTimeout(() => send('race_accept', { from: m.from.id }), 800); } },
   race_match(m) { match = m; away = 0; say('race', m.course); join_(m.street, m.spawn[0], m.spawn[1]); setTimeout(() => send('race_ready', { match: m.match }), 1500); },
-  race_go() { if (match) { stopRun(); runCourse(match); } },
+  race_go() { if (match) { stopRun(); if (match.kind === 'pigs') runHaul(match); else runCourse(match); } },
+  race_hog(m) { if (!match) return; if (m.what !== 'pen') match.left?.[m.what]?.delete(m.i); if (m.id === ME) match.carry = m.what === 'pen' ? '' : m.what; },
+  race_hog_refused(m) { if (m.why === 'gone') match?.left?.[m.what]?.delete(m.i); else say('refused', m.what, m.why); },
+  crown_challenged(m) { if (!m.update && !match) { say('accepting', m.title); setTimeout(() => send('crown_accept', { from: m.from.id }), 800); } },
+  crown_match(m) { match = m; away = 0; say('crowns'); join_(m.street, m.spawn[0], m.spawn[1]); setTimeout(() => send('crown_ready', { match: m.match }), 1500); },
+  crown_go(m) { if (match) { match.it = m.it; stopRun(); runCrowns(match); } },
+  crown_state(m) { if (match) match.it = m.it; },
+  crown_tag(m) { if (match) match.it = m.it; },
+  crown_end(m) {
+    if (!match || m.match !== match.match) return;
+    say('crowns over:', m.winner?.name || m.why || ''); stopRun(); send('crown_leave', { match: m.match }); match = null; street = ''; away = Date.now() + 2500;
+  },
+  crown_failed(m) { say(m.text); },
+  crown_refused(m) { say('crowns refused:', m.why, m.text); },
   race_grabbed(m) { match?.left?.delete(m.i); },
   race_grab_refused(m) { if (m.why !== 'gone') say('refused', m.why); },
   // The server says how a race ended again on each join until it is acked (owe.go): only this race's counts.
@@ -153,7 +214,7 @@ setInterval(async () => {
   send('ping');
   if (match || Date.now() < away || ws?.readyState !== 1) return;
   try {
-    const here = (await online()).filter((p) => p.id !== ME && p.street && !p.street.startsWith('RACE_'));
+    const here = (await online()).filter((p) => p.id !== ME && p.street && !/^(RACE|CROWNS)_/.test(p.street));
     const who = here.find((p) => (FOLLOW ? p.id === FOLLOW : p.id === target)) || (FOLLOW ? null : here.find((p) => p.id === 1 || p.id === 54) || here[0]); // the site's own two accounts first
     if (!who) return;
     target = who.id;

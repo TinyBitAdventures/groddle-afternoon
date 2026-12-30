@@ -69,7 +69,7 @@ const builderRevisionsWhere = (ids) => {
 export const DOMAINS = { local: 'groddle.localhost', live: 'example.com' };
 
 /** Throwaway keys a run makes: two players and (local) a console administrator. */
-export const KEYS = ['a', 'b', 'admin'];
+export const KEYS = ['a', 'b', 'c', 'admin'];
 
 export const emailHash = (email) => createHash('sha256').update(String(email).toLowerCase()).digest('hex');
 
