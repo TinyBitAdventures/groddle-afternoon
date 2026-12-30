@@ -5,6 +5,7 @@
  */
 
 import { loadArticleCopy } from '../js/avatar-compositor.js?v=d7f41dd5';
+import { offeredArticles } from '../js/avatar-looks.js?v=5375d90f';
 import {
   HIGHLIGHT_HEX,
   PATTERN_SCALE_MAX,
@@ -212,7 +213,7 @@ export function createReskinPanel(ctx) {
 
   function renderList() {
     const list = $('#real-list');
-    const items = ctx.catalog()?.types?.[draft.slot] || [];
+    const items = offeredArticles(draft.slot, ctx.catalog()?.types?.[draft.slot], draft.base);
     const q = draft.query.trim().toLowerCase();
     const shown = items.filter((i) => !q || (i.label || i.name).toLowerCase().includes(q) || i.name.toLowerCase().includes(q));
     $('#real-count').textContent = `${shown.length} of ${items.length}`;

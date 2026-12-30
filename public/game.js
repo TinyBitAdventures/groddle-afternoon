@@ -1066,7 +1066,7 @@ import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixel
 import { createNpcGlitchKit } from './js/npc-glitch.js?v=d991b647';
 import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=d7f41dd5';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=7216119d';
-import { HAIR_AGE_ROWS, catalogItem, colourwaySwatches, hairSwatchBackground, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=5375d90f';
+import { HAIR_AGE_ROWS, catalogItem, colourwaySwatches, hairSwatchBackground, lookKey, offeredArticles, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=5375d90f';
 import { TESTER_LAB_LABEL, isTesterLabTsid, normalizeTesterLabState, testerLabAllowed, testerLabPlaceSubtitle } from './js/tester-lab.js?v=80a7d6ca';
 import {
   createDefaultAppearance,
@@ -16980,10 +16980,10 @@ let avatarTileArt = null;
  * the part on the player's look; then the worn article's colourways.
  */
 function renderStyleChips(box, type, title, { titled = true } = {}) {
-  const items = avatarCatalog.types[type] || [];
+  const current = vectorPartName(type);
+  const items = offeredArticles(type, avatarCatalog.types[type], current);
   if (!items.length) return;
   if (titled) box.appendChild(sectionTitle(title));
-  const current = vectorPartName(type);
   const options = NONE_TYPES.includes(type) ? [{ name: 'none', label: 'None' }, ...items] : items;
   const state = vectorChipState.get(type) || {};
   vectorChipState.set(type, state);
@@ -17079,7 +17079,7 @@ function renderStyleChips(box, type, title, { titled = true } = {}) {
 /** I1274: every part but `type`, as its tab and switch name it ('Hair', not 'Hair style'). */
 function otherVectorParts(type) {
   return Object.values(VECTOR_TAB_TYPES).flat().filter(([t]) => t !== type)
-    .map(([t, title]) => ({ type: t, title: t === 'hair' ? 'Hair' : title, options: avatarCatalog.types[t] || [], worn: vectorPartName(t) }));
+    .map(([t, title]) => ({ type: t, title: t === 'hair' ? 'Hair' : title, options: offeredArticles(t, avatarCatalog.types[t], vectorPartName(t)), worn: vectorPartName(t) }));
 }
 
 /** I1274: a piece a search found in another part: worn, and its part opened on it, where its colours are. */

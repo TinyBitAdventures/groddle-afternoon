@@ -28,6 +28,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { ARTICLE_LABELS } from '../avatar-compositor/labels.mjs';
+import { NOT_OFFERED } from '../../public/js/avatar-looks.js?v=00000000';
 import { SEARCH_ALIASES } from '../../public/js/avatar-tiles.js?v=a080f543';
 import { VANITY_TYPES, WARDROBE_TYPES, cellCount, cellCrop, sheetPath } from '../wardrobe-pictures/build.mjs';
 import { andList, cropVars, esc, fmt, sep } from './parts.mjs';
@@ -169,7 +170,7 @@ export function wardrobeArticles() {
         origin, cls: g?.cls || null, asset: g ? g.asset : `${vanity ? 'vanity' : 'wardrobe'}/${m.asset || `${type}/${a.name}.swf`}`,
         ids, colourways, cells: cellCount(a), blog: posts[0] || null, posts,
         reimagined: Boolean(a.reimagined), designed: Boolean(a.designedColours), borrowed: a.borrowedColours ? { key: a.borrowedColours, label: a.borrowedLabel } : null,
-        swfOnly: Boolean(a.swfOnly), ownFirst: Boolean(a.firstAsDrawn), made: Boolean(a.ours), aliases: [...(SEARCH_ALIASES[a.name] || [])],
+        swfOnly: Boolean(a.swfOnly), ownFirst: Boolean(a.firstAsDrawn), made: Boolean(a.ours), offered: !NOT_OFFERED[type]?.includes(a.name), aliases: [...(SEARCH_ALIASES[a.name] || [])],
       });
     }
   }
@@ -232,8 +233,12 @@ function added(post, _, all) {
   return `${what} to Glitch’s Wardrobe on ${esc(longDate(post.date))}: Tiny Speck’s blog, <a href="${esc(post.url)}">${esc(post.title)}</a>.`;
 }
 
+/** I1261: what a page says of an article the builder no longer offers (js/avatar-looks.js NOT_OFFERED). */
+const NOT_OFFERED_WORDS = 'This one is Glitch’s own, but Groddle no longer offers it to new wearers: it is not in the lists, the search or Random. If you already wear it, or keep it in a saved look, you still have it.';
+
 /** "Wear it": the builder's way to it, from game.js's own tabs. */
 function wearIt(x, places) {
+  if (!x.offered) return `<p>${NOT_OFFERED_WORDS}</p>`;
   const p = places[x.type];
   const button = partOf(x.type);
   const find = `find ${esc(x.label)} among the pictures (the search box above them finds it by name${x.aliases.length ? `, or as ${andList(x.aliases.slice(0, 3).map((a) => `“${esc(a)}”`)).replace(/ and /, ' or ')}` : ''})`;
@@ -284,7 +289,7 @@ function page(e, P, { kit }) {
   <main>
 ${band('cw-h', x.colourways.length > 1 ? 'Colourways' : 'Worn', pictures, { lead })}
 ${band('orig-h', x.made ? 'Made for Groddle' : 'In Tiny Speck’s game', `<dl class="cat-facts wd-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`, { alt: true })}
-${band('wear-h', `Wear it: ${partOf(x.type)} in the game`, wearIt(x, PLACES))}
+${band('wear-h', x.offered ? `Wear it: ${partOf(x.type)} in the game` : 'No longer offered', wearIt(x, PLACES))}
   </main>`;
 }
 
@@ -306,7 +311,7 @@ function index(sec, list, { P, p, entrySearch }) {
       </div>
       <h1>${esc(sec.label)}</h1>
       <p class="lead">${esc(sec.blurb)} Glitch kept its clothes out of its encyclopedia (you browsed them in the Wardrobe), so this section is the remake’s own.</p>
-      <p class="cat-score"><strong>${fmt(inCount)}</strong> of ${fmt(list.length)} articles are in the remake, all free to wear, in ${fmt(pictures)} pictures.</p>
+      <p class="cat-score"><strong>${fmt(inCount)}</strong> of ${fmt(list.length)} articles are in the remake, all free to wear, in ${fmt(pictures)} pictures.${list.filter((e) => !e.wd.offered).map((e) => ` The <a href="${esc(e.wd.id)}/">${esc(e.wd.label)}</a> is no longer offered to new wearers.`).join('')}</p>
       <p class="cat-score ency-more">${groups.map(([t, l]) => `<a href="#${t}">${esc(SLOT_WORDS[t].group)}</a> ${fmt(l.length)}`).join(' · ')}</p>
     </div>
   </header>

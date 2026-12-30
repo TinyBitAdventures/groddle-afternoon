@@ -245,6 +245,18 @@ export function catalogItem(catalog, type, name) {
   return catalog?.types?.[type]?.find((i) => i.name === name) || null;
 }
 
+/**
+ * I1261 (Austin 2026-12-30): articles of Glitch's own that the builder no longer offers to anyone new, by
+ * type. The art stays: whoever wears one, or keeps one in a saved outfit, sees no change.
+ */
+export const NOT_OFFERED = Object.freeze({ coat: Object.freeze(['straight_jacket']) });
+
+/** The articles of a type to pick from: those still offered, and `worn`, the one the player has on. */
+export function offeredArticles(type, list = [], worn = '') {
+  const gone = NOT_OFFERED[type];
+  return gone ? list.filter((i) => i.name === worn || !gone.includes(i.name)) : list;
+}
+
 /** The default saved look (catalog.defaultLook) as saved fields. */
 export function defaultVectorFields(catalog) {
   const d = catalog?.defaultLook || {};
@@ -515,6 +527,7 @@ export function chipBands(chip) {
  * a coat one time in four, a bottom, shoes, real colourways and palette
  * colours. Draws from the GSJS wardrobe only: SWF-only articles (swfOnly)
  * stay out, so adding one never reshuffles seeded looks (js/npc-glitch-looks.js).
+ * An article no longer offered (NOT_OFFERED) gives its place to the next in the list, so no other draw moves.
  * `glasses` and `bracelet`: one time in six one too (the Random buttons; #1741 and I325, ours), drawn last.
  */
 export function randomVectorFields(catalog, rng = Math.random, { glasses = false, bracelet = false } = {}) {
@@ -525,7 +538,8 @@ export function randomVectorFields(catalog, rng = Math.random, { glasses = false
   const choose = (type) => {
     const list = items(type);
     if (!list.length) return null;
-    const item = pick(list);
+    let item = pick(list);
+    if (NOT_OFFERED[type]?.includes(item.name)) item = list[(list.indexOf(item) + 1) % list.length];
     outfit[type] = item.name;
     if (item.variants?.length) variant[type] = Math.floor(rng() * item.variants.length) % item.variants.length;
     return item;
