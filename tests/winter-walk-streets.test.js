@@ -42,6 +42,7 @@ import {
 } from '../public/js/winter-walk-streets.js?v=ee822dff';
 import { LAYOUT as HAVEN_LAYOUT } from '../public/js/winter-haven-art.js?v=7a4b1dd7';
 import { LAYOUT as WALK_LAYOUT } from '../public/js/winter-walk-art.js?v=a41e6176';
+import { resolveAmbientTheme, setAmbientMusicConfig, tracksForTheme } from '../public/js/ambient-music.js?v=b22467eb';
 import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=128b79fc';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=f932e235';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=a8bbd053';
@@ -124,6 +125,21 @@ describe('Winter Walk and Winter Haven: street JSON', () => {
     assert.equal(streetOwner('GHFA15VS0UC3ITS'), null);
     assert.equal(OWNED_STREETS[WINTER_WALK_TSID], 'winter-walk');
     assert.equal(OWNED_STREETS[WINTER_HAVEN_TSID], 'winter-walk');
+  });
+
+  it('I1099: both play the holiday loop filed for this quest, not the forest set', { skip: !existsSync(gsjs) && 'GSJS checkout not beside this worktree' }, () => {
+    const music = JSON.parse(readFileSync(join(pub, 'assets/content/ambient-music.json'), 'utf8'));
+    setAmbientMusicConfig(music);
+    for (const s of [walk, haven]) {
+      assert.equal(s.musicFile, 'WINTER_WALK_QUEST', s.label);
+      const theme = resolveAmbientTheme({ hubId: s.hubId, hubName: s.hubName, musicFile: s.musicFile });
+      assert.equal(theme, 'street:WINTER_WALK_QUEST');
+      assert.deepEqual(tracksForTheme(theme), ['assets/audio/sfx/GLITCHMAS_PARTY_LOCATION.mp3']);
+    }
+    assert.ok(existsSync(join(pub, 'assets/audio/sfx/GLITCHMAS_PARTY_LOCATION.mp3')));
+    const map = readFileSync(join(gsjs, 'inc_data_sounds.js'), 'utf8');
+    const file = (key) => map.match(new RegExp(`'${key}' : '([^']+)'`))[1];
+    assert.equal(file('WINTER_WALK_QUEST'), file('GLITCHMAS_PARTY_LOCATION'), 'Tiny Speck filed one loop under both keys');
   });
 
   it('spawn nothing (the route clears them; no fallback piggies, vendor or shrine)', () => {

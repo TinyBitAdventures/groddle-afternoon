@@ -297,7 +297,7 @@
     "party_holiday": {
       "label": "Party: Winter Wingding",
       "gsjsKeys": ["GLITCHMAS_PARTY_LOCATION"],
-      "note": "Holiday_Party_Space_Loop_2.1.mp3 from Sounds.zip (music_map GLITCHMAS_PARTY_LOCATION; WINTER_WALK_QUEST names the same file).",
+      "note": "Holiday_Party_Space_Loop_2.1.mp3 from Sounds.zip (music_map GLITCHMAS_PARTY_LOCATION; WINTER_WALK_QUEST names the same file, for Winter Walk and Winter Haven).",
       "tracks": ["assets/audio/sfx/GLITCHMAS_PARTY_LOCATION.mp3"]
     },
     "party_lively": {
@@ -467,6 +467,7 @@
     "AMBIENT_HIGHLANDS6": "party_highlands",
     "ABYSMAL_THRILLS": "party_abysmal",
     "GLITCHMAS_PARTY_LOCATION": "party_holiday",
+    "WINTER_WALK_QUEST": "party_holiday",
     "PARTY_LIVELY": "party_lively",
     "HELL": "hell",
     "DE_EMBIGGENIFY": "de_embiggenify",

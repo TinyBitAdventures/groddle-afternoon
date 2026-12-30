@@ -83,6 +83,13 @@ export const isWinterWalkTsid = (tsid) => sameTsid(tsid, WINTER_WALK_TSID);
 export const isWinterHavenTsid = (tsid) => sameTsid(tsid, WINTER_HAVEN_TSID);
 export const isWinterStreetTsid = (tsid) => isWinterWalkTsid(tsid) || isWinterHavenTsid(tsid);
 
+/**
+ * I1099: both streets' music_file, the holiday loop Tiny Speck filed for this quest (inc_data_sounds.js 184
+ * WINTER_WALK_QUEST, Holiday_Party_Space_Loop_2.1.mp3, the Winter Wingding's file; ambient-music.json maps
+ * it). No location XML names it; Lily Linguistic's recording (2Xko9Hy-cLE) plays it in both streets.
+ */
+export const WINTER_WALK_MUSIC = 'WINTER_WALK_QUEST';
+
 function shell({ source, tsid, label, bounds, platforms, layers, ladders = [], gradient, why }) {
   return {
     source,
@@ -109,6 +116,7 @@ function shell({ source, tsid, label, bounds, platforms, layers, ladders = [], g
     },
     gradient,
     ladders,
+    musicFile: WINTER_WALK_MUSIC,
     // Instances had no world tint (the snaps are all in daylight).
     ownLight: true,
     why,
