@@ -75,6 +75,7 @@ import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';
 import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=7c8e1d0e';
 import { BOG_QUARTERS } from './bog-quarters.js?v=8857e634';
+import { WINTER_QUARTERS } from './winter-block.js?v=00000000';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=04c70932';
 import {
   BOG_APARTMENT_BUILDINGS,
@@ -234,6 +235,25 @@ const bogQuarter = (b) => Object.freeze({
   pol: BOTTLETREE_HOME_POL,
   door: BOTTLETREE_APARTMENT_DOOR,
   blocks: Object.freeze(b.blocks.map((block) => Object.freeze({ tsid: block.tsid, quarter: b.id, x: block.x, y: block.y, nums: Object.freeze(block.homes.map((h) => h.num)), signX: block.signX, bog: block }))),
+});
+
+/**
+ * A block of homes on a snowy street (js/winter-block.js, I1315): Quarter lots like any other. `quiet`: while it waits, no sign
+ * on its parent street says it is coming.
+ */
+const winterQuarter = (q) => Object.freeze({
+  id: q.id,
+  name: q.name,
+  style: 'normal',
+  quiet: true,
+  parent: q.parent,
+  parentLabel: q.parentLabel,
+  parentSignX: q.parentSignX,
+  hubId: q.hubId,
+  hubName: q.hubName,
+  had: q.had,
+  pol: QUARTER_POL,
+  blocks: Object.freeze(q.blocks.map((block) => Object.freeze({ tsid: block.tsid, quarter: q.id, x: block.x, y: block.y, nums: Object.freeze(block.lots.map(([num]) => num)), lotXs: Object.freeze(block.lots.map(([, x]) => x)), signX: block.signX, winter: block }))),
 });
 
 const ALAKOL_FLAT = Object.freeze({
@@ -611,6 +631,7 @@ export const QUARTERS = Object.freeze([
     ]),
   })),
   ...BOG_QUARTERS.filter((b) => b.open).map(bogQuarter),
+  ...WINTER_QUARTERS.filter((q) => q.open).map(winterQuarter),
 ]);
 
 /**
@@ -638,7 +659,7 @@ export const QUARTER_ENDS_OPEN = true;
  * place along the block in hundredths, as there. The large street has the two houses Glitch sold as Alakol Large, the
  * medium one its three Alakol Mediums.
  */
-export const WAITING_QUARTERS = Object.freeze(BOG_QUARTERS.filter((b) => !b.open).map(bogQuarter));
+export const WAITING_QUARTERS = Object.freeze([...BOG_QUARTERS.filter((b) => !b.open).map(bogQuarter), ...WINTER_QUARTERS.filter((q) => !q.open).map(winterQuarter)]);
 
 /** Every block of every quarter, in the list's order (the server and site name none). */
 export const QUARTER_BLOCKS = Object.freeze(QUARTERS.flatMap((q) => q.blocks));
@@ -648,11 +669,11 @@ const WAITING_BLOCKS = Object.freeze(WAITING_QUARTERS.flatMap((q) => q.blocks));
  * The sign that says a waiting quarter is on its way (Austin 2026-12-27: "ship them closed. Maybe says 'coming soon'"):
  * on its parent street, where its QUARTER signpost will stand, with its name and no way in. `at`: the parent, as built
  * (its file holds none of this). Null on every other street, and once the quarter is open. Never for a quarter of Bottletree
- * homes (Austin 2026-12-29: "keep in development only"): players are told nothing of it.
+ * homes (Austin 2026-12-29: "keep in development only") or a `quiet` one: players are told nothing of it.
  */
 export function soonSignAt(at) {
   const tsid = String(at?.tsid || '').slice(1);
-  const q = tsid ? WAITING_QUARTERS.find((w) => !w.outdoors && w.parent.slice(1) === tsid) : null;
+  const q = tsid ? WAITING_QUARTERS.find((w) => !w.outdoors && !w.quiet && w.parent.slice(1) === tsid) : null;
   const y = q ? groundYAt(at.platforms, q.parentSignX) : null;
   return y == null ? null : { name: q.name, x: q.parentSignX, y };
 }

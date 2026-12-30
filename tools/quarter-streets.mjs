@@ -14,6 +14,7 @@ import {
   quarterStreet,
 } from '../public/js/quarter.js?v=212c234b';
 import { buildBogQuarter } from './bog-quarter.mjs';
+import { buildWinterQuarter } from './winter-block.mjs';
 import { modelHomeRows } from '../public/js/model-home.js?v=ff4e6adb';
 import { readLayout } from './model-home/build.mjs';
 import { wayArm } from './model-home/street.mjs';
@@ -33,6 +34,7 @@ function beside(room, sign, dx, what) {
  */
 export function buildQuarter(quarter, { read, open = QUARTER_ENDS_OPEN }) {
   if (quarter.outdoors) return buildBogQuarter(quarter, { read }); // Bottletree homes, js/bog-quarters.js
+  if (quarter.blocks[0].winter) return buildWinterQuarter(quarter, { read }); // a snowy street, js/winter-block.js
   const parent = read(`${quarter.parent}.json`);
   // Probed just over the parent's floor there (Marylpole Mount's lies near -40, Mien Evoke's near -125).
   const probe = (x) => (groundYAt(parent.platforms, x) ?? -36) - 4;

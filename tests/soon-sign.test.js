@@ -16,8 +16,8 @@ const street = (tsid) => JSON.parse(readFileSync(join(pub, 'assets/streets', `${
 
 describe('the Coming soon sign', () => {
   it('stands on the floor of each waiting quarter\'s parent street, by either tsid, clear of its signposts', () => {
-    // Not for a quarter of Bottletree homes: players are told nothing of one that waits (tests/bog-quarters.test.js).
-    for (const q of WAITING_QUARTERS.filter((w) => !w.outdoors)) {
+    // Not for a quarter of Bottletree homes, or one that is `quiet`: players are told nothing of one that waits (tests/bog-quarters.test.js).
+    for (const q of WAITING_QUARTERS.filter((w) => !w.outdoors && !w.quiet)) {
       const s = street(q.parent);
       const at = soonSignAt(s);
       assert.deepEqual(at, { name: q.name, x: q.parentSignX, y: groundYAt(s.platforms, q.parentSignX) });
