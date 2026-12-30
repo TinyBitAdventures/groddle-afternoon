@@ -49,7 +49,7 @@ import {
   unlockAbodeSlot,
   _quarterState,
   _resetQuarter,
-} from '../public/js/features/quarter-feature.js?v=362ec7e9';
+} from '../public/js/features/quarter-feature.js?v=22b3c113';
 
 const root = join(import.meta.dirname, '..');
 const skipSite = (!HAS_SITE && 'no groddle-afternoon-site checkout') || phpSkip();

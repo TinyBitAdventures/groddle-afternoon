@@ -26,10 +26,10 @@ import {
   partRefusal, playerArtName, maxUploadBytes, playerArtProblems, playerArtUrl, shownArtName, uploadBody, uploadRefusal,
 } from '../public/js/builder/player-art.js?v=51affbe7';
 import { playerRefusal } from '../public/js/builder/player-mode.js?v=bd75d8f6';
-import { validateZone } from '../public/js/builder/validate.js?v=c4a41f3b';
+import { validateZone } from '../public/js/builder/validate.js?v=448bbade';
 import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=9b6a7ce7';
 import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=3e6eb835';
-import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=2dfc6bad';
+import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=745c5ce9';
 import { sharedMapRows, sharedPlayUrl, sharedByline } from '../public/js/builder/shared-maps.js?v=55c66404';
 import { reportLines, ownerOfDraft } from '../public/js/builder/editor-player-art.js?v=a28bee2b';
 import { packZone, packArt, packProblems, ownerArtName } from '../tools/maps/export-draft.mjs';

@@ -40,8 +40,8 @@ import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=d173
 import { cloudsLayout, training1Layout, training2Layout, tutorialPhysics } from '../public/js/newxp.js?v=58af14e1';
 import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../public/js/purple-journey-scene.js?v=bfc6d57f';
 import { VOYAGE_ARRIVAL } from '../public/js/purple-journey.js?v=5e078ed8';
-import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
-import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=305d8d8b';
+import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=78497bbd';
+import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=4d6ce6bd';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

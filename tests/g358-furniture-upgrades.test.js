@@ -36,8 +36,8 @@ import {
 } from '../public/js/home-decor.js?v=f1b358f0';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { IMAGINATION_UPGRADES, upgradeStatus, DEALT_SECRET_CARDS } from '../public/js/imagination.js?v=ae8fe7ed';
-import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=27300cfc';
+import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=39fa26d1';
 
 const spike = join(import.meta.dirname, '..');
 const pub = join(spike, 'public');

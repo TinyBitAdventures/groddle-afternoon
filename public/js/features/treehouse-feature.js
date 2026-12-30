@@ -48,7 +48,7 @@ import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=6bb87bd6'
 import { doorAccessVerb } from '../door-access.js?v=9236af89';
 import { HOME_TREEHOUSE_TSID } from '../homes.js?v=517cec7b';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=82252d73';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=d57846e1';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,

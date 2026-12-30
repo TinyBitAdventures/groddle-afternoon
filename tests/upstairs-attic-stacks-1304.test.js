@@ -28,7 +28,7 @@ globalThis.Image ??= class { set src(_) {} };
 
 const { createHomeDecorState, INTERIOR } = await import('../public/js/home-decor.js?v=f1b358f0');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=91b61c3d');
-const { homesFeature, shotGroundStacks } = await import('../public/js/features/homes-feature.js?v=27300cfc');
+const { homesFeature, shotGroundStacks } = await import('../public/js/features/homes-feature.js?v=39fa26d1');
 
 describe('Report #1304: upstairsLayer keeps shared attic stacks on home-attic-floor', () => {
   const topFloorDecor = createHomeDecorState();

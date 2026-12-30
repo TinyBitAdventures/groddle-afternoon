@@ -11,15 +11,15 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=86cb7957';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=39a5f429';
-import { COLOUR_LEVEL_STREETS, triggerHit } from '../public/js/puzzle-triggers.js';
-import { PUZZLE_TRIGGER_BOXES } from '../public/js/puzzle-trigger-boxes-data.js';
-import { choreVerb, doChore } from '../public/js/neighbours.js';
-import { applyVerbReward } from '../public/js/verb-rewards.js';
-import { REPAIR_TEXT, createRepairRunner, repairRows } from '../public/js/tool-repairs.js';
-import { bindToolInventory, createToolConditionState, setToolRemaining } from '../public/js/tools.js';
-import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js';
+import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=2d90d1d6';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=6a3a409f';
+import { COLOUR_LEVEL_STREETS, triggerHit } from '../public/js/puzzle-triggers.js?v=7a6034de';
+import { PUZZLE_TRIGGER_BOXES } from '../public/js/puzzle-trigger-boxes-data.js?v=7b40e3ae';
+import { choreVerb, doChore } from '../public/js/neighbours.js?v=78497bbd';
+import { applyVerbReward } from '../public/js/verb-rewards.js?v=10618d62';
+import { REPAIR_TEXT, createRepairRunner, repairRows } from '../public/js/tool-repairs.js?v=261966b9';
+import { bindToolInventory, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=efaa113d';
+import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js?v=f5c4af13';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

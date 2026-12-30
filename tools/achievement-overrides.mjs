@@ -27,7 +27,7 @@ import { NEW_UR_BADGES } from '../public/js/new-ur-party.js?v=7a936cb6';
 import { TREE_BADGES } from '../public/js/glitchmas-tree.js?v=d0d585b0';
 import { STEWARD_BADGES } from '../public/js/stewards-qualification.js?v=235b4e02';
 import { VORTEX_BADGES } from '../public/js/vortex-completist.js?v=af6dfa3b';
-import { BACON_SAVER_BADGES } from '../public/js/bacon-saver.js?v=22b173eb';
+import { BACON_SAVER_BADGES } from '../public/js/bacon-saver.js?v=dd22e9a5';
 
 /**
  * #441 (G914, Austin 2026-11-17: every hub Completist needs every street of its hub,

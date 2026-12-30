@@ -9,10 +9,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AGGRESSIVE_HOEING_VERBS, aggressiveHoeingVerb, clearPlot, createGarden, gardenActionProfile, getPlot, runAggressiveHoeingVerb } from '../public/js/garden.js?v=12f16acc';
-import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=28b1f5d9';
+import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=e03dd954';
 import { createToolConditionState, setToolRemaining, getToolCondition } from '../public/js/tools.js?v=efaa113d';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { getVerbsFor, runVerb } from '../public/content.js?v=714bb572';
+import { getVerbsFor, runVerb } from '../public/content.js?v=d45f4292';
 import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=15d02e85';
 import { aggressiveHoeingFeature as feature } from '../public/js/features/aggressive-hoeing-feature.js?v=6e60d7dd';
 

@@ -10,8 +10,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=cd23aa45';
-import { createFeatureHost } from '../public/js/feature-host.js?v=9e8a8d8e';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=6e54519a';
+import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { AIR_FRICTION, airFriction, avatarFall, streetPhysicsExtras } from '../public/js/avatar-step.js?v=a8bbd053';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState } from '../public/js/tools.js?v=efaa113d';

@@ -34,7 +34,7 @@ import {
   trCostTankMultiplier,
   trSkillMultiplier,
 } from '../public/js/radiance-mp.js?v=0650533a';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=cd23aa45';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=6e54519a';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState } from '../public/js/tools.js?v=efaa113d';
 import { HAS_SERVER, HAS_SITE, serverPath, sitePath } from '../tools/repos.mjs';
@@ -378,7 +378,7 @@ describe('solo is untouched', () => {
     const src = read('public/js/features/imagination-feature.js');
     assert.match(src, /offerable: engine\?\.mode === 'multiplayer' \? offeredInMultiplayer : isOfferedInRemake/);
     assert.match(src, /const offeredInMultiplayer = isOfferedOnline;/);
-    const { remakeStatus, isOfferedInRemake, isOfferedOnline } = await import('../public/js/imagination-remake.js?v=da30679f');
+    const { remakeStatus, isOfferedInRemake, isOfferedOnline } = await import('../public/js/imagination-remake.js?v=6355d529');
     for (const id of ['transcendental_radius_1', 'transcendental_radius_2', 'transcendental_radius_3', 'transcendental_benefits_1', 'transcendental_benefits_2', 'transcendental_imagination', 'meditative_arts_less_distraction', 'meditative_arts_less_distraction_2']) {
       assert.equal(remakeStatus(id).status, 'online', id);
       assert.equal(isOfferedInRemake(id), false, id);

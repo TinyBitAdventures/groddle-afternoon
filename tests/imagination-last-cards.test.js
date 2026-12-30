@@ -15,7 +15,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
-import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
+import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
 import { FILTER_PACKS } from '../public/js/snap-filters.js?v=5723b041';
 
 const ROOT = join(import.meta.dirname, '..');

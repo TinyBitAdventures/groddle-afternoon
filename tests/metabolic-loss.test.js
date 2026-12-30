@@ -23,13 +23,13 @@ import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a
 import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=2d77fc85';
 import { BUTTER_UP, butterUpChicken } from '../public/js/animal-flattery.js?v=00eec4db';
 import { SET_FREE, applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
-import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=d3094071';
+import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=10618d62';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { startAssembly, startDisassembly } from '../public/js/machines.js?v=d412d219';
 import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=efaa113d';
 import { smeltMetalRocks } from '../public/js/mining.js?v=ae48ce34';
 import { craftRecipe } from '../public/js/making.js?v=221328fd';
-import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=13f35acd';
+import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=78497bbd';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

@@ -15,7 +15,7 @@ import {
   setMoodXpEnv,
 } from '../public/js/mood-xp.js?v=ef83f02b';
 import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=42ba405b';
-import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=d3094071';
+import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=10618d62';
 import { applyDropResult } from '../public/js/drop-tables.js?v=e2bd83de';
 import { quoteShrineDonation } from '../public/js/shrines.js?v=9130ef2e';
 import { applyRewards } from '../public/js/quests.js?v=47870d6b';

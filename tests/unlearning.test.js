@@ -20,7 +20,7 @@ import {
   unlearnSeconds,
   unlearnStatus,
 } from '../public/js/unlearning.js?v=8c9c9bde';
-import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
+import { remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
 
 const root = join(import.meta.dirname, '..', 'public');
 const CARD = ['unlearning_ability'];

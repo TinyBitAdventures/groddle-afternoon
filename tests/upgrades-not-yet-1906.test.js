@@ -13,7 +13,7 @@ import {
   BRAIN_CAPACITY_LIMIT, buildDeck, DEALT_SECRET_CARDS, IMAGINATION_UPGRADES, MISSING_CARD_GROUPS, missingUpgrades,
   QUOIN_MULTIPLIER_LIMIT, repeatableUpgrades, STARTER_UPGRADES,
 } from '../public/js/imagination.js?v=ae8fe7ed';
-import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=da30679f';
+import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=6355d529';
 import { lockedBadgeCards, lockedQuestCards } from '../public/js/upgrade-badge-locks.js?v=9ddb2857';
 
 const pub = join(import.meta.dirname, '..', 'public');

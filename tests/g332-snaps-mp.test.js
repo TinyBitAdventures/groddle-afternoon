@@ -19,8 +19,8 @@ import {
   CAMERA_OFFER, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY, SNAPSHOTTERY, TRAVEL,
   canSnap, cleanCaption, isSnapStreet, isSnapUrl, snapAuthor, snapPlace, snapStreet, takePictureState, withCamera,
 } from '../public/js/snaps.js?v=5a95a853';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=41cca71c';
-import { FEATURES } from '../public/js/features/index.js?v=39e5835c';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=cc7c0ea9';
+import { FEATURES } from '../public/js/features/index.js?v=3c4ffaf3';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 
@@ -233,7 +233,7 @@ describe('snaps feature: the Camera item stays online (solo snaps to the device:
     assert.ok(ids.indexOf('snaps') < ids.indexOf('street-objects'));
     const game = read('public/game.js');
     assert.match(game, /for \(const feature of features\.features\) \{\s*if \(typeof feature\.vendorProfile === 'function'\) activeVendor = feature\.vendorProfile\(activeVendor, engine\) \|\| activeVendor;/);
-    const { remakeStatus, isOfferedInRemake, isOfferedOnline } = await import('../public/js/imagination-remake.js?v=da30679f');
+    const { remakeStatus, isOfferedInRemake, isOfferedOnline } = await import('../public/js/imagination-remake.js?v=6355d529');
     // Snapshottery and its filter packs (js/snap-filters.js): G1286, solo snaps to the device under the same card rule.
     for (const id of ['snapshotting', 'snapshottery_basic_filter_pack', 'snapshottery_filter_pack_1', 'snapshottery_filter_pack_2', 'snapshottery_filter_pack_3']) {
       assert.equal(remakeStatus(id).status, 'live', id);

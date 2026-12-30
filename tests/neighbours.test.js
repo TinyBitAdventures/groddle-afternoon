@@ -27,8 +27,8 @@ import {
   postNoteVerb,
   recordVisit,
   visitorLetter,
-} from '../public/js/neighbours.js?v=13f35acd';
-import { SCENE_DECO_SIZES, SCENE_STYLES, neighbourPlatforms, propPlan } from '../public/js/features/neighbour-scene.js?v=305d8d8b';
+} from '../public/js/neighbours.js?v=78497bbd';
+import { SCENE_DECO_SIZES, SCENE_STYLES, neighbourPlatforms, propPlan } from '../public/js/features/neighbour-scene.js?v=4d6ce6bd';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const DECO = join(root, 'assets/decos/groddle');

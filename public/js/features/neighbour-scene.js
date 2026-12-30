@@ -12,7 +12,7 @@
  * style's sky as `skyGradient` (game.js enterScene homeSkyFields).
  */
 
-import { NEIGHBOUR_SCENE, hash01, neighbourLayout } from '../neighbours.js?v=13f35acd';
+import { NEIGHBOUR_SCENE, hash01, neighbourLayout } from '../neighbours.js?v=78497bbd';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { sharpRoomDeco } from '../deco-hires.js?v=b8a7352d';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=1f1b7239';

@@ -52,7 +52,7 @@
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { streetWithEdits, editsOn } from './zone.js?v=bb61c8d6';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=4d09978b';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=336098c7';
 import { createBuilderApi } from './api.js?v=86da755c';
 import { installNewArt } from './new-art.js?v=3e6eb835';
 import { loadDecoManifest } from '../street-render.js?v=31849f60';

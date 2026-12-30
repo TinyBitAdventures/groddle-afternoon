@@ -24,7 +24,7 @@ import {
   shrineFlatAt,
   streetReservedSpots,
   unreachedFloorsFor,
-} from '../public/js/street-ecology.js?v=4d09978b';
+} from '../public/js/street-ecology.js?v=336098c7';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 

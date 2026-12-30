@@ -23,7 +23,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=4d09978b';
+} from '../public/js/street-ecology.js?v=336098c7';
 import { RACE_DISPENSER_STREETS } from '../public/js/races.js?v=7273be67';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 

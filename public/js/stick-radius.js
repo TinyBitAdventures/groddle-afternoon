@@ -8,7 +8,7 @@
  * game's own talk bubble beside it (features/animal-husbandry-feature.js askStickRadius). Ours: the size it has now is
  * marked ("Now" under it), and a Never mind closes it without a change (Glitch's had only the five).
  */
-import { STICK_DISTANCE, STICK_RADIUS_CHOICES } from './animal-husbandry.js?v=da173cd8';
+import { STICK_DISTANCE, STICK_RADIUS_CHOICES } from './animal-husbandry.js?v=ef359583';
 
 export const STICK_RADIUS_TEXT = Object.freeze({
   /** magic_pig_stick.js 127: the conversation's line. */

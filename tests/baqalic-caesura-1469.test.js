@@ -18,7 +18,7 @@ import {
 import { SAVANNA_HUBS } from '../public/js/juju-bandits.js?v=c350ebba';
 import { createQuestState } from '../public/js/quests.js?v=47870d6b';
 import { nextQuestOffer, pendingQuestOffers } from '../public/js/quest-offers.js?v=feac7fb7';
-import { questContext, questRegionForStreet } from '../public/js/features/quest-offers-feature.js?v=ef7835ec';
+import { questContext, questRegionForStreet } from '../public/js/features/quest-offers-feature.js?v=ac5a0b4e';
 import {
   cardQuestGates,
   cardQuestLine,
@@ -26,7 +26,7 @@ import {
   lockedQuestCards,
   questGatedCards,
 } from '../public/js/upgrade-badge-locks.js?v=9ddb2857';
-import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=da30679f';
+import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=6355d529';
 
 const pub = join(import.meta.dirname, '..', 'public');
 

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
-import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
+import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
 import {
   BONUS_TOOL_CANDIDATES,
   adjustedTaskLimit,
@@ -57,7 +57,7 @@ import { strikeDamageFor } from '../public/js/rook-attack.js?v=c522e5ba';
 import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v=ae48ce34';
 import { ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
 import { runTransform, shuckDetails } from '../public/js/item-transforms.js?v=70f9f909';
-import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=b23697f3';
+import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=cf8fb354';
 import { soundForMakingTool } from '../public/js/sound-moments.js?v=b83975f8';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=ef0ed5f0';
 

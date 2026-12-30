@@ -74,7 +74,7 @@ import { HOME_APARTMENT_TSID } from '../homes.js?v=517cec7b';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=389e2c38';
 import { dressDeco, dressHouse } from '../home-front.js?v=a788bd1e';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=27300cfc';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=39fa26d1';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=31849f60';
 import { homeStreetLayout } from '../home-cultivation.js?v=b2f3d87c';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -88,7 +88,7 @@ import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=1f5b
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=3eab708c';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=9f06a0c7';
 import { walkFloorAt } from '../group-hall-lot.js?v=69600f67';
-import { refreshHousePicker } from '../ui/house-picker.js?v=12ac3ed2';
+import { refreshHousePicker } from '../ui/house-picker.js?v=93d1f6e5';
 import {
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,

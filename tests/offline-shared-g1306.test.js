@@ -16,7 +16,7 @@ import { join } from 'node:path';
 
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=44d9ebaa';
 import { ENDED_STATES, NO_REALTIME_STATES, OFFLINE_LINE, RECONNECTING_LINE, offlineLine, sharedOffline, waitLine } from '../public/js/online-request.js?v=5fa7a635';
-import { COPY } from '../public/js/street-objects.js?v=aa227cbc';
+import { COPY } from '../public/js/street-objects.js?v=d018455d';
 import { LOCAL_STATES } from '../public/js/shared-quoins.js?v=8c82ddbf';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?fresh=g1306';
 import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?fresh=g1306';

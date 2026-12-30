@@ -23,7 +23,7 @@ import {
   waterPlot,
 } from '../public/js/garden.js?v=12f16acc';
 import { SHARED_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=df1563ef';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=3459b4db';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=ea134f9c';
 import { DROP_SNAP_PX, dropPlot } from '../public/js/features/garden-guano-feature.js?v=9d7ed23f';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

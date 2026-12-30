@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { populationForStreet, setStreetEcologyCatalog } from '../../public/js/street-ecology.js?v=4d09978b';
+import { populationForStreet, setStreetEcologyCatalog } from '../../public/js/street-ecology.js?v=336098c7';
 import { STORE_CATALOG } from '../../public/js/store-catalog.js?v=0f856000';
 import { vendorKinds } from '../../public/js/vendor-finder.js?v=c68672d5';
 import { PUBLIC_HUBS, unlistedStreet } from '../../public/js/map-graph.js?v=2aa28e61';

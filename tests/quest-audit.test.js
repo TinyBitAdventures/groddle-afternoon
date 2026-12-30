@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { auditQuests } from '../tools/quests/audit.mjs';
 import { createQuestState } from '../public/js/quests.js?v=47870d6b';
 import { acceptOffer, offerOnShrineDonation, putOffOffer, questStatus, routeQuestEvent, waitingOffers, GIANT_QUEST } from '../public/js/quest-offers.js?v=feac7fb7';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=ef7835ec';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=ac5a0b4e';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

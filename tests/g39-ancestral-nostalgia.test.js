@@ -24,9 +24,9 @@ import { ancestralClock, stealChanceForSeconds } from '../public/js/juju-bandits
 import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=4df402ae';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a23797f8';
 import { IMAGINATION_UPGRADES, buildDeck, upgradeStatus } from '../public/js/imagination.js?v=ae8fe7ed';
-import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
+import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
 import { POTION_TEXT, ancestralCheck } from '../public/js/potions.js?v=67a0c80a';
-import { FEATURES } from '../public/js/features/index.js?v=39e5835c';
+import { FEATURES } from '../public/js/features/index.js?v=3c4ffaf3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '../glitch-GameServerJS');

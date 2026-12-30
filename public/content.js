@@ -3,7 +3,7 @@
  * Simplified conditions/handlers for the Groddle spike.
  */
 
-import { getVerbReward, applyVerbReward, formatActivityLine } from './js/verb-rewards.js?v=d3094071';
+import { getVerbReward, applyVerbReward, formatActivityLine } from './js/verb-rewards.js?v=10618d62';
 import { grantMoodXp } from './js/mood-xp.js?v=ef83f02b';
 import { superHarvestWords } from './js/words.js?v=274023af';
 import { itemName } from './js/item-names.js?v=02574403';
@@ -62,14 +62,14 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=d46cdf65';
+} from './js/animals.js?v=28ca9ed5';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
 } from './js/animal-kinship.js?v=0206aea3';
-import { fedFromStarving } from './js/bacon-saver.js?v=22b173eb';
+import { fedFromStarving } from './js/bacon-saver.js?v=dd22e9a5';
 import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=a224f761';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
@@ -88,7 +88,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=da173cd8';
+} from './js/animal-husbandry.js?v=ef359583';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';

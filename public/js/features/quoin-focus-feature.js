@@ -17,8 +17,8 @@ import { QUOIN_TOUCH } from '../quoins.js?v=42ba405b';
 import { isPartyStreet } from '../party-spaces.js?v=d3bbc51d';
 import {
   GREY_ALPHA, GREY_MATRIX, QUOIN_FOCUS_CARD, QUOIN_FOCUS_TEXT, TOUCH_PAD, applyQuoinRow, collectEveryKind, focusOn, focusWorksHere, kindLabel, normalizeQuoinFocus, quoinIgnored, quoinMenuRows, setIgnored,
-} from '../quoin-focus.js?v=859da46f';
-import { createQuoinFocusWindow } from '../ui/quoin-focus-window.js?v=bd3d250f';
+} from '../quoin-focus.js?v=464962f6';
+import { createQuoinFocusWindow } from '../ui/quoin-focus-window.js?v=dcabf75d';
 
 export const QUOIN_FOCUS_FEATURE_ID = 'quoin-focus';
 export const QUOIN_FOCUS_MENU_ID = 'quoin-focus-btn';

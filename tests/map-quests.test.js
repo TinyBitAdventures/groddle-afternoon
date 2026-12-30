@@ -16,7 +16,7 @@ import { MEMORY_MAX, MEMORY_PREFIX, forgetVisit, holdsNow, keepVisit, memoryKey,
 import { BOOK_COPY } from '../public/js/map-journal.js?v=461f38ba';
 import { setCommunityMap, setMapStory } from '../public/js/community-map.js?v=d452f4a4';
 import { CREATURE_LIMITS, createCreatureMind, createPathWalk, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=51068702';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=a759c0e1';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=3dc8896c';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a23797f8';
 import { applyBuff, buffPhysics, createBuffState, hasBuff, tickBuffs } from '../public/js/buffs.js?v=4df402ae';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=f0249448';
@@ -30,7 +30,7 @@ import { asWritten, findItems, itemWords } from '../public/js/builder/editor-ite
 import { conditionWords, parseConditions } from '../public/js/builder/editor-routine.js?v=caa60aa1';
 import { dragHandle, geoHandles } from '../public/js/builder/geometry-handles.js?v=8c798f81';
 import { parseQuestConversation } from '../public/js/quests.js?v=47870d6b';
-import { populationForStreet } from '../public/js/street-ecology.js?v=4d09978b';
+import { populationForStreet } from '../public/js/street-ecology.js?v=336098c7';
 import { vendorSellValue } from '../public/js/vendor.js?v=ca08a43b';
 import { packZone } from '../tools/maps/export-draft.mjs';
 import { importRequests } from '../tools/maps/import-map.mjs';

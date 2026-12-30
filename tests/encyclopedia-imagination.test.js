@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=ae8fe7ed';
-import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
+import { remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
 import { cardName } from '../tools/encyclopedia/imagination.mjs';
 import { esc } from '../tools/encyclopedia/parts.mjs';
 

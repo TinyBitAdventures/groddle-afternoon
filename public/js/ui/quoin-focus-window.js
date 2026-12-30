@@ -6,7 +6,7 @@
  */
 import { focusBack } from './focus-return.js?v=da190597';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=42ba405b';
-import { FOCUS_KINDS, QUOIN_FOCUS_TEXT as T, isFocusedOn, isIgnored, kindLabel, kindWord } from '../quoin-focus.js?v=859da46f';
+import { FOCUS_KINDS, QUOIN_FOCUS_TEXT as T, isFocusedOn, isIgnored, kindLabel, kindWord } from '../quoin-focus.js?v=464962f6';
 
 const STYLE = `
 .qf-shade { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 4); background: color-mix(in srgb, var(--c-mauve-23) 28%, transparent); display: flex; align-items: center; justify-content: center; padding: calc(var(--sp-8) + var(--safe-t, 0px)) var(--sp-8) calc(var(--sp-8) + var(--safe-b, 0px)); pointer-events: auto; }

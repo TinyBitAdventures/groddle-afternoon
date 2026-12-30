@@ -43,7 +43,7 @@ import { asWritten } from '../html-text.js?v=4835aba1';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a34d82e0';
 import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=e2353322';
 import { nearestSurfaceY } from '../walk-surface.js?v=76abded5';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=d8c4ae5c';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=fc8b14d5';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=efaa113d';
 import { noteArrivedWords } from '../copy-tags.js?v=feb6da36';
@@ -129,15 +129,15 @@ import {
   postNoteVerb,
   recordVisit,
   visitorLetter,
-} from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=305d8d8b';
+} from '../neighbours.js?v=78497bbd';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=4d6ce6bd';
 import { homeMusicFile } from '../homes.js?v=517cec7b';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=8406cba4';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=5562deb4';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=1393e1f7';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { butlerApi } from './butler-feature.js?v=3e7319c7';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=a0f836be';
+import { butlerApi } from './butler-feature.js?v=080b562f';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=8257bb0c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=4d3ac590';

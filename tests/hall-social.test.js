@@ -47,7 +47,7 @@ import {
 import { bindToolInventory, copyTags, createToolConditionState, fullChargeCopyTags, receiveToolCopies, syncToolCopies, takeFullChargeCopies, toolCopies } from '../public/js/tools.js?v=efaa113d';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=16c27544';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=62f4eb1e';
 import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=c23c1183';
 import { normalizeGroup } from '../public/js/groups.js?v=113bdaaf';
 import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=bc3d3785';

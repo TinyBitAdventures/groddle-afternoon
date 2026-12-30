@@ -28,7 +28,7 @@ import { listRockTypes } from '../public/js/mining.js?v=ae48ce34';
 import { TRANT_META } from '../public/js/trants.js?v=b9577da7';
 import { SEED_CATALOG } from '../public/js/garden.js?v=12f16acc';
 import { ITEM_TRANSFORMS } from '../public/js/item-transforms.js?v=70f9f909';
-import { formatActivityLine } from '../public/js/verb-rewards.js?v=d3094071';
+import { formatActivityLine } from '../public/js/verb-rewards.js?v=10618d62';
 import { effectTokens } from '../public/js/notify.js?v=93a427f6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

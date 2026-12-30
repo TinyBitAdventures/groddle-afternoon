@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 
 import { GUEST_STAND } from '../public/js/hall-guestbook.js?v=6931e7a9';
 import { createHomeDecorState, normalizeHomeDecorState } from '../public/js/home-decor.js?v=f1b358f0';
-import { homeLivePrints } from '../public/js/home-live.js?v=c9f42b66';
+import { homeLivePrints } from '../public/js/home-live.js?v=eb683f11';
 import { TOWER_GEO } from '../public/js/home-tower.js?v=435573f9';
 import { TOWER_BOOK_RANGE, cleanTowerBook, moveTowerBook, setTowerBook, towerBookSpot } from '../public/js/tower-guestbook.js?v=726dea28';
 import { towerGuestbookFeature } from '../public/js/features/tower-guestbook-feature.js?v=2eb486e3';
