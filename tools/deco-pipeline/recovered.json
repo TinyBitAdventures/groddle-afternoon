@@ -2203,6 +2203,26 @@
    ],
    "png_sha": "9e39f7c695f1242d"
   },
+  "door_asset_bottletree_interior": {
+   "swf": "bundle:firebog.swf#door_asset_bottletree_interior",
+   "swf_sha": "ff5150decacc1601",
+   "stage": [
+    148.45,
+    175.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Room 15, Jethimadh Tower (the wooden door of its way out, I826)",
+   "png": [
+    297,
+    352
+   ],
+   "png_sha": "96b20a1954e6eea5"
+  },
   "door_asset_bottletree_interior_side": {
    "swf": "bundle:firebog.swf#door_asset_bottletree_interior_side",
    "swf_sha": "9893f2eebb1af36f",

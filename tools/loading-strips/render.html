@@ -116,7 +116,8 @@ window.renderStrip = async (file, look = '') => {
   const s = (OUT_W * OVER) / W;
   view.scale.set(s);
   view.x = 0;
-  view.y = OUT_H * OVER - H * s;
+  // A street all dark at its bottom says where its picture ends (stripBottom, px from its top: Room 15, I826).
+  view.y = (OUT_H * OVER) - (street.stripBottom ?? H) * s;
   app.stage.addChild(view);
   entities.position.copyFrom(view.position);
   entities.scale.copyFrom(view.scale);

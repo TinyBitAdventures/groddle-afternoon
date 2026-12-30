@@ -19942,6 +19942,21 @@
       "ruling": "Austin 2026-12-29 on /explainer/dec-29-night-check, A: \"lift or layer a soft parallax distant horizon (hills, silhouettes, clouds matching the home's yard style) gently above the roof line so stepping onto the roof rewards players with a scenic view without cluttering roof decor.\" Then on the first version, a separate faded copy of the hills over the roof: \"I don't like how it differs as you get close to the edge. Also jumping off the edge showing show a different background. Whether you on the roof and jumping off the backside, the background should be more or less be the same. Except with a minor perspective due to the height difference.\"",
       "noCompare": "No original to show: every piece is Tiny Speck's own drawing, unchanged; only how far it moves with the view is ours.",
       "rows": []
+    },
+    {
+      "id": "room-15-dark-floor",
+      "title": "Room 15 of Jethimadh Tower: the floor in the dark and the vine back up to the deck",
+      "kind": "placement",
+      "status": "proposed",
+      "where": [
+        {
+          "file": "public/js/tower-rooms.js",
+          "symbol": "ROOM_15 pit, vineX; buildRoom15"
+        }
+      ],
+      "why": "The room's pieces stand where players' pictures have them (js/tower-room-15-art.js), but the pictures show only black under the bridges and nobody wrote how you came back up after a fall. So nobody is trapped, a fall lands on a floor in the dark and a vine (firebog's ladder tiles, CC0) climbs back to the deck by the left wall. The walking lines are read off the pieces, as no street file of the room survives.",
+      "noCompare": "No original to show: every picture has only dark there.",
+      "rows": []
     }
   ]
 }

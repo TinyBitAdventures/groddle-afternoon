@@ -152,7 +152,8 @@ describe('Room 15 and the Ventilation Room run on below their floors', () => {
 
   it('the shell art reaches the new bottom and the end walls run the full height', () => {
     for (const room of TOWER_ROOMS) {
-      const backdrop = room.decos.filter((d) => /^jethimadh_int_bg_/.test(d.sprite));
+      // Room 15 has no shell: its dark, the shadow piece on its side, goes on down (I826).
+      const backdrop = room.decos.filter((d) => /^jethimadh_int_bg_|^firebog_linear_gradient_shadow$/.test(d.sprite));
       // Bottom-centre anchors: unturned decos end at y; turned ones (r +-90) span y +- w/2.
       const bottom = Math.max(...backdrop.map((d) => (d.r ? d.y + d.w / 2 : d.y)));
       assert.ok(bottom >= room.bounds.b - 40, `${room.label} backdrop ends at ${bottom}`);

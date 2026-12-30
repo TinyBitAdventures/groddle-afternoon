@@ -46,6 +46,7 @@ import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=c68aff30';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { ROOM_15_TSID, TOWER_ROOM_HUB } from '../tower-rooms.js?v=4f1f6af7';
+import { GLITCH_RUN } from '../races/measured.js?v=f3cf137f';
 import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=e415c8ca';
 import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=64a7b8cb';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
@@ -353,7 +354,19 @@ export const towerRoomsFeature = {
     return room?.instance ? { street: room.label, hub: '', hubId: TOWER_ROOM_HUB.hubId } : null;
   },
 
-  /** game.js enterStreet: a room's own quoins (Room 16's ring round the pod), screen space; null elsewhere. */
+  /**
+   * I826: Room 15 is at its real size, its leaps cut for Glitch's 335 px/s run and the 142 px jump everybody had by then
+   * (config_base.js physics normal). Everybody has both in it: a player with no High Jumper too.
+   */
+  physics(engine) {
+    return engine?.streetTsid === ROOM_15_TSID ? { speed: GLITCH_RUN } : null;
+  },
+
+  classicJumpPlace(engine) {
+    return engine?.streetTsid === ROOM_15_TSID ? true : null;
+  },
+
+  /** game.js enterStreet: a room's own quoins (Room 16's ring round the pod, Room 15's by the roof), screen space; null elsewhere. */
   quoinSpots(street) {
     const room = baseRoomByTsid(street?.tsid);
     if (!room?.quoins?.length) return null;

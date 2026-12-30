@@ -23,6 +23,7 @@ import {
   towerRoomStreet,
   turned,
 } from '../public/js/tower-rooms.js?v=4f1f6af7';
+import { ROOM_15_ART } from '../public/js/tower-room-15-art.js';
 import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=05a12416';
 import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=230290d3';
 import {
@@ -113,13 +114,13 @@ describe('rebuilt tower rooms: street data', () => {
     const ventSnapArt = new Set(['firebog_sign_blank_plank', 'vine_rope', 'underground_bogwillow', 'underground_bogwillow_1', 'hanging_braches1', 'hanging_braches2']);
     // R5 (post 57374191151): the Ventilation Room's trunks, panels, bridges, decks and floor (all firebog.swf).
     const ventPictureArt = new Set(['legs_moss_noBase', 'legs_moss_1', 'legs_moss_2', 'legs_moss_3', 'legs_moss_4', 'platform_bottletree_single', 'platform_bottletree_flat', 'platform_bottletree_3_panel', 'platform_bottletree_4_panel', 'platform_bottletree_steep_3_panel', 'bridge', 'walkway_1', 'walkway_2', 'hanging_eggs_decor', 'bottletree_body2', 'crosssection_underground_fill_1']);
-    // R5 (post 57203525070): Room 15's deck, bridges, root stalks, panels, trunk, plants, garland and vine (all firebog.swf).
-    const room15Art = new Set([...ventSnapArt, 'walkway_1', 'bridge', 'platform_bottletree_flat', 'platform_bottletree_single', 'legs_moss_noBase', 'legs_moss_1', 'legs_moss_2', 'legs_moss_3', 'legs_moss_4', 'bottletree_body2', 'hanging_eggs_decor', 'firebog_ladder_tile_center_01_vine', 'firebog_ladder_tile_cap_1_vine']);
+    // I826: Room 15's measured pieces (js/tower-room-15-art.js), and the vine out of the dark.
+    const room15Art = new Set([...ROOM_15_ART.back.decos, ...ROOM_15_ART.room.decos, ROOM_15_ART.dark.top].map(([sprite]) => sprite).concat('firebog_ladder_tile_center_01_vine', 'firebog_ladder_tile_cap_0_vine'));
     for (const room of TOWER_ROOMS) {
       const s = street(room.tsid);
       for (const layer of s.layers) {
         for (const d of layer.decos) {
-          assert.ok(corridorArt.has(d.sprite) || (room.tsid === VENT_ROOM_TSID && (ventSnapArt.has(d.sprite) || ventPictureArt.has(d.sprite))) || (room.tsid === ROOM_15_TSID && room15Art.has(d.sprite)), `${room.label}: ${d.sprite}`);
+          assert.ok((room.tsid !== ROOM_15_TSID && corridorArt.has(d.sprite)) || (room.tsid === VENT_ROOM_TSID && (ventSnapArt.has(d.sprite) || ventPictureArt.has(d.sprite))) || (room.tsid === ROOM_15_TSID && room15Art.has(d.sprite)), `${room.label}: ${d.sprite}`);
           assert.ok(manifest.has(d.sprite), d.sprite);
         }
       }
@@ -210,7 +211,9 @@ describe('rebuilt tower rooms: doors', () => {
         // The door stands on a floor (its art is bottom-centre).
         const plats = platformsScreen(s);
         const floor = floorAt(plats.map((p) => ({ ...p, pc_perm: -1 })), d.x, d.y);
-        assert.ok(floor != null && Math.abs(floor - d.y) <= 3, `${d.id} floats: ${floor} vs ${d.y}`);
+        // Room 15's hangs in its trunk, the sill 18 px over the slab, as the room's picture has it (I826).
+        const sill = d.id === 'door_r15_wayout' ? 20 : 3;
+        assert.ok(floor != null && Math.abs(floor - d.y) <= sill, `${d.id} floats: ${floor} vs ${d.y}`);
       }
     }
     // Back in C4, Room 15's exit lands in front of the Room 15 door.
@@ -238,48 +241,7 @@ describe('rebuilt tower rooms: the secret spots', () => {
     for (const spot of TOWER_ROOM_SPOTS) assert.deepEqual([spot.w, spot.h], [200, 200]);
   });
 
-  it('spot 5: the top of Room 15 near the way out, a spinach jump from the trunk deck under it', () => {
-    const { s, box } = spotIn(room15, 'TowerSpot_05');
-    const door = room15.doors[0];
-    const deckY = floorAt(room15.platforms, door.x, door.y);
-    const shelf = room15.spotShelf;
-    const shelfY = floorAt(room15.platforms, (shelf.left + shelf.right) / 2, shelf.top);
-    assert.ok(Math.abs(deckY - door.y) < 3);
-    // Near the way out: within 250 px of the door, above it, in the top third of the room.
-    assert.ok(Math.abs(box.x + s.bounds.l - door.x) <= 250);
-    assert.ok(shelfY < door.y - door.h);
-    assert.ok(shelfY - s.bounds.t < (s.bounds.b - s.bounds.t) / 3);
-    // Standing on the shelf counts; standing on the deck under it does not.
-    assert.equal(standing(room15, s, box, (shelf.left + shelf.right) / 2, shelfY), true);
-    assert.equal(standing(room15, s, box, box.x + s.bounds.l, floorAt(room15.platforms, box.x + s.bounds.l, door.y)), false);
-    // A plain jump from the deck falls short of the box; spinach (High Jumper) reaches it and the shelf.
-    const rise = deckY - (box.y + s.bounds.t + 100); // feet must rise until the avatar's 100 px box meets the spot
-    assert.ok(apex() < rise, `plain apex ${apex()} vs ${rise}`);
-    assert.ok(jumpApex(1.05) < rise, `High Jumper III apex ${jumpApex(1.05)} vs ${rise}`);
-    assert.ok(apex(SPINACH.jump, SPINACH.gravity) > deckY - shelfY + 10, `spinach apex vs ${deckY - shelfY}`);
-    // The shelf hangs over the deck, so the spinach jump goes straight up.
-    assert.ok(floorAt(room15.platforms, shelf.left + 10, door.y) != null && floorAt(room15.platforms, shelf.right - 10, door.y) != null);
-  });
-
-  it('R5 (post 57203525070): Room 15 crosses the void left to right with plain running jumps, and a fall has a vine back up', () => {
-    const route = room15.route;
-    for (let i = 1; i < route.length; i += 1) {
-      const a = route[i - 1];
-      const b = route[i];
-      const gap = Math.max(0, b.left - a.right);
-      // The harder way: up from the lower end. Ends: a's right end and b's left end.
-      const aEnd = floorAt(room15.platforms, a.right - 1, a.top);
-      const bEnd = floorAt(room15.platforms, b.left + 1, b.top);
-      const rise = Math.abs(aEnd - bEnd);
-      assert.ok(rise < apex() - 10, `step ${i} rise ${rise}`);
-      assert.ok(gap < reach(rise) - 20, `step ${i} gap ${gap} at rise ${rise}`);
-    }
-    assert.ok(Math.abs(floorAt(room15.platforms, -790, -423) + 423) < 3, 'the archived arrival stands on the deck');
-    const [vine] = room15.ladders;
-    assert.equal(floorAt(room15.platforms, vine.x, vine.y), vine.y);
-    assert.ok(Math.abs(floorAt(room15.platforms, vine.x, vine.y - vine.h) - (vine.y - vine.h)) < 2, 'the vine tops out on the deck');
-    assert.ok(room15.bounds.b - vine.y >= 300);
-  });
+  // Spot 5 and Room 15's leaps, floor and vine: tests/tower-room-15.test.js.
 
   it('spot 9: just below the C6 Way Out ledge, not on it', () => {
     const { s, box } = spotIn(vent, 'TowerSpot_09');
@@ -369,7 +331,7 @@ describe('rebuilt tower rooms: the secret spots', () => {
     const kx = key.x + s.bounds.l;
     const shelf = floorAt(room15.platforms, kx, key.y + s.bounds.t - 30);
     assert.ok(shelf != null && key.y + s.bounds.t - shelf >= 0 && key.y + s.bounds.t - shelf <= key.h);
-    assert.ok(room15.platforms.some((p) => /r15_key_shelf/.test(p.id) && kx >= p.x1 && kx <= p.x2));
+    assert.ok(room15.platforms.some((p) => /r15_panels_/.test(p.id) && kx >= p.x1 && kx <= p.x2));
     assert.ok(kx < room15.doors[0].x);
   });
 });
@@ -616,7 +578,9 @@ describe('rebuilt tower rooms: Rooms 4, 8 and 16', () => {
       for (const d of s.doors) {
         assert.equal(d.is_locked, false);
         const floor = floorAt(platformsScreen(s).map((p) => ({ ...p, pc_perm: -1 })), d.x, d.y);
-        assert.ok(floor != null && Math.abs(floor - d.y) <= 3, `${d.id} floats: ${floor} vs ${d.y}`);
+        // Room 15's hangs in its trunk, the sill 18 px over the slab, as the room's picture has it (I826).
+        const sill = d.id === 'door_r15_wayout' ? 20 : 3;
+        assert.ok(floor != null && Math.abs(floor - d.y) <= sill, `${d.id} floats: ${floor} vs ${d.y}`);
       }
     }
   });

@@ -327,6 +327,7 @@ SCENE_DECOS.update({
 
 # Rooms and races measured from players' pictures (tools/room-pieces, 2026-12-29): their streets are lost, their pieces are not.
 SCENE_DECOS.update({
+    'door_asset_bottletree_interior': 'measured in Room 15, Jethimadh Tower (the wooden door of its way out, I826)',
     'window_cutout': "measured in tile (B.T.C Room #3: the three wall screens' frames and glass)",
     'doorway2': 'measured in tile (B.T.C Room #3: the EXIT door, with its light)',
     'arbito_finishline_bar_close': 'measured in light (Walk Toward the Light: the five red striped poles)',

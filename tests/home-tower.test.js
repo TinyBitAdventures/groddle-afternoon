@@ -547,6 +547,8 @@ describe('Jethimadh Tower Base secrets', () => {
       const box = towerSpotsFor(s).find((b) => b.id === spot.id);
       assert.equal(box.x, spot.wx - s.bounds.l);
       assert.equal(box.y, spot.wy - s.bounds.t);
+      // Spot 5 is a quoin over a gap, reached by a spinach jump, not a ledge (tests/tower-room-15.test.js).
+      if (spot.id === 'TowerSpot_05') continue;
       // A floor (pc_perm -1) under the box centre whose standing feet are inside the box.
       const yAt = (p) => p.y1 + ((spot.wx - p.x1) / (p.x2 - p.x1 || 1)) * (p.y2 - p.y1);
       const floors = s.platforms

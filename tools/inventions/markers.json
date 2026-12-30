@@ -3601,6 +3601,8 @@
     "ours: * The guestbook on a Tower's ground floor (ours, Austin 2026-12-28: the Group Hall's guestbook,": "tower-guestbook"
   },
   "public/js/tower-rooms.js": {
+    "no-source: * Ours, because no source shows it: what is under the dark. The room's own": "room-15-dark-floor",
+    "ours: * Ours, because no source shows it: what is under the": "room-15-dark-floor",
     "ours: * floor platforms follow this edge; so do ours.": "ours-tower-rooms"
   },
   "public/js/trade.js": {

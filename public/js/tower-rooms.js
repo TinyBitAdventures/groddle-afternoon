@@ -18,6 +18,7 @@
  *   F  Glitch forum threads 8885 and 9061 (players who found 9-11).
  * Art is the corridors' own CC0 set (firebog.swf: jethimadh_int_*,
  * jethimadh_frame_*, door_asset_jethimadh_int); no pixels from screenshots.
+ * Room 15 is measured from players' pictures of it, piece by piece (I826, js/tower-room-15-art.js).
  * G110: the Ventilation Room's one Snap (research/wayback/raw/snaps/
  * jtower_ventilation_room/, PUVFMPJUESM2R57, 2012-12-09, reference only) adds
  * more firebog.swf street decos round each door: the rope-hung "Way Out" plank
@@ -30,6 +31,8 @@
  * doors (connect.street + arrive), so the ordinary street, door, ladder and
  * TowerSpot code handles them like any imported street.
  */
+
+import { ROOM_15_ART } from './tower-room-15-art.js?v=00000000';
 
 /**
  * #381 (G826): a vine ladder's centre tiles from its foot up to its cap's bottom edge: as many 120 px
@@ -136,7 +139,7 @@ export function hangingSign(x, y, text, { w = 190, rope = 520, z = 16 } = {}) {
  * World kept under each room's lowest floor (as tower-challenge-rooms.js
  * BELOW_FLOOR): the camera holds the feet ~100 px over the view's bottom and
  * the pack covers another 132 px, so a room that ends near its floor shows
- * the page under it. Room 15 runs to y 300 (400 under its floor), the
+ * the page under it. Room 15 runs to y 200 (330 under its floor), the
  * Ventilation Room 420 under its bottom floor; arrivals and doors keep their
  * world coordinates (screen space counts from the top-left).
  */
@@ -186,111 +189,67 @@ function lineY(platforms, x) {
 /* ------------------------------------------------------------------ */
 
 /**
- * Room 15 (R5): Tribute Blog post 57203525070 (reference only) shows the
- * room as a firebog cave like Rooms 8 and 16, not a corridor chamber: you
- * stand on a round plank deck on the left among yellow glowing plants; two
- * short plank bridges on root stalks, hung with roots, cross a dark void; two
- * lanterns hang between them under a vine garland; on the right three plank
- * panels hold the key under a rope-hung "Way Out" plank, beside a wooden
- * door in a bottletree trunk. About 0.53 picture px a world px (its avatar
- * ~75 px tall). Every piece is a firebog.swf street deco already in the game;
- * the gaps are closed to plain jumps, as in Room 8.
+ * Room 15 (I826), at its real size: 2000 x 1000, its art and its walking lines measured from players' pictures
+ * (js/tower-room-15-art.js; the whole room is Tribute Blog post 57203525070, reference only). You start on a round plank
+ * deck on the left among glowing plants, cross two plank bridges on posts, and climb the panels to the wooden door in the
+ * trunk; the key lies on the panels under the "Way Out" plank.
+ *
+ * Ours, because no source shows it: what is under the dark. The room's own bottom was world 0, all black, and nobody wrote
+ * how you came back up. A fall lands on a floor in the dark, and a vine on the left wall climbs back to the deck.
+ * The leaps are Tiny Speck's, cut for a 335 px/s run and the 142 px jump everybody had by then, so everybody has both in
+ * here (features/tower-rooms-feature.js physics and classicJumpPlace).
  */
 export const ROOM_15 = Object.freeze({
-  bounds: Object.freeze({ l: -1050, r: 1400, t: -1150, b: 450 }),
+  bounds: Object.freeze({ l: -1000, r: 1000, t: -1000, b: 200 }),
   arrival: Object.freeze({ x: -790, y: -423 }),
-  pit: 150,
-  doorX: 1250,
-  keyX: 700,
-  spotX: 1130,
+  pit: -130,
+  vineX: -940,
+  keyX: 711,
 });
 
 function buildRoom15() {
   const platforms = [];
   const decos = [];
-  const { bounds, arrival, pit, doorX, keyX, spotX } = ROOM_15;
-  const mg = (sprite, x, y, w, h, z, extra = {}) => ({ sprite, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), z, r: 0, ...extra, layer: 'mg' });
-  const piece = (d, line, id, why, clip) => {
-    decos.push(d);
-    const run = walkLine(d, line, id, why, clip);
-    platforms.push(...run.platforms);
-    return run;
+  const { bounds, arrival, pit, vineX, keyX } = ROOM_15;
+  const art = ROOM_15_ART;
+  const px = (v) => Math.round((v + bounds.l) * 10) / 10; // the room's px to world: the same number across and down
+  let z = 0;
+  const add = (layer, [sprite, x, y, w, h, r = 0, flip = 0], extra = {}) => decos.push({ sprite, x: px(x), y: px(y), w, h, z: (z += 1), r, ...(flip ? { flip: true } : {}), ...extra, layer });
+  const line = (id, why) => {
+    const pts = art.walk[id].map(([x, y]) => [px(x), px(y)]);
+    const run = pts.slice(1).map(([x2, y2], i) => ({ id: `plat_r15_${id}_${i + 1}`, x1: pts[i][0], y1: pts[i][1], x2, y2, pc_perm: -1, why }));
+    platforms.push(...run);
+    const ys = pts.map((p) => p[1]);
+    return { platforms: run, left: pts[0][0], right: pts.at(-1)[0], top: Math.min(...ys), low: Math.max(...ys) };
   };
 
-  // The void: the chamber shell behind everything, dimmed (BG), as Room 8.
-  const down = bounds.b;
-  decos.push(
-    { sprite: 'jethimadh_int_bg_left', x: -620, y: down, w: 1000, h: 1600, z: 1, r: 0, layer: 'bg' },
-    { sprite: 'jethimadh_int_bg_center', x: 170, y: down, w: 800, h: 1600, z: 2, r: 0, layer: 'bg' },
-    { sprite: 'jethimadh_int_bg_right', x: 950, y: down, w: 1000, h: 1600, z: 0, r: 0, layer: 'bg' },
-    { sprite: 'jethimadh_int_bg_shadow_50percent', x: 175, y: down, w: 2450, h: 1600, z: 3, r: 0, layer: 'bg' },
-  );
+  for (const d of art.back.decos) add('bg', d);
+  for (const d of art.room.decos) add('mg', d, d[0] === 'firebog_sign_blank_plank' ? { signText: 'Way Out' } : {});
+  add('fg', art.dark.top);
+  // The dark at the bottom goes behind players, so one who fell is seen; and on down, for the camera.
+  const [shade, sx, sy, sw, sh, sr] = art.dark.bottom;
+  for (let y = sy; y < bounds.b - bounds.t; y += sw / 2) add('mg', [shade, sx, y, sw, sh, sr]);
 
-  // Arrival deck: walkway_1 mirrored, its tip pointing right, set so the
-  // archived arrival (-790,-423) stands on its planks.
-  const arriveWhy = 'Arrival -790,-423 from Corridor Four door_1304677515854 (archived, key 4). R5 (post 57203525070): you start on a round plank deck on the left, among yellow glowing plants.';
-  const deckD = mg('walkway_1', -979, 0, 1100, 150, 8, { flip: true });
-  deckD.y = Math.round(arrival.y - (lineY(walkLine({ ...deckD, y: 0 }, WALKWAY_LINE, 'probe', '').platforms, arrival.x) ?? 0));
-  const deck = piece(deckD, WALKWAY_LINE, 'r15_deck', arriveWhy, { minX: bounds.l + 20 });
+  const lineWhy = 'Read off the art (no street file of the room survives): along the lit top of the piece, inside its drawn ends.';
+  const deck = line('deck', `Arrival ${arrival.x},${arrival.y} from Corridor Four door_1304677515854 (archived, key 4) lands on it. ${lineWhy}`);
+  const b1 = line('b1', `The whole room picture's player stands on this line at -120,-438. ${lineWhy}`);
+  const b2 = line('b2', lineWhy);
+  const keyWhy = 'W rooms table: Room 15 contains a Purple-Orange Circle Key (door_key_6, opens Room 16 in C6W). The whole room picture: the key lies on the plank panels under the "Way Out" plank.';
+  const panels = line('panels', `${keyWhy} ${lineWhy}`);
+  const slab = line('slab', `The slab before the door. ${lineWhy}`);
 
-  // Two plank bridges over the void, the first rising a little to the right, the second falling.
-  const bridgeWhy = 'R5 (post 57203525070): two short plank bridges on root stalks cross the void between the deck and the key. Remake: gaps closed to plain running jumps either way (~100-125 px).';
-  const b1 = piece(mg('bridge', -150, -409, 400, 85, 8), BRIDGE_LINE, 'r15_bridge1', bridgeWhy);
-  const b2 = piece(mg('bridge', 330, -370, 360, 80, 8, { flip: true }), BRIDGE_LINE, 'r15_bridge2', bridgeWhy);
-
-  // The key's panels, then the deck round the trunk with the door.
-  const keyWhy = 'W rooms table: Room 15 contains a Purple-Orange Circle Key (door_key_6, opens Room 16 in C6W). R5 (post 57203525070): the key lies on three plank panels under the "Way Out" plank, beside the trunk door.';
-  const shelf = piece(mg('platform_bottletree_flat', 690, -393, 300, 110, 9), PANEL_LINE, 'r15_key_shelf', keyWhy);
-  const doorWhy = 'R5 (post 57203525070): the way out is a wooden door in a bottletree trunk on the right, past the key, "Way Out" hung beside it. It leads back through C4E\'s Room 15 door (world 1484,-701), the way you came in.';
-  const trunkDeck = piece(mg('walkway_1', 1300, -417, 1000, 140, 9), WALKWAY_LINE, 'r15_trunk_deck', doorWhy, { maxX: bounds.r - 20 });
-  const doorY = Math.round(lineY(trunkDeck.platforms, doorX));
-
-  // Secret spot 5: "a quoin at the top of the screen, near the way out ... Bring Spinach" (W, G).
-  const spotWhy = 'W [5] "a quoin at the top of the screen, near the way out"; G "spinach-jumping to the quoin at the top of the room": a plank panel ~300 px over the trunk deck, above the door (spinach apex 720 px; plain jump 142, High Jumper III 158, js/avatar-step.js).';
-  const spotShelf = piece(mg('platform_bottletree_single', spotX, -700, 200, 115, 9), PANEL_LINE, 'r15_secret', spotWhy);
-
-  // A fall lands on the void's floor; a vine climbs back to the deck by the left wall.
-  const pitWhy = 'Remake (as Room 8): the picture shows only dark under the bridges; a fall lands on a floor out of view, and a vine (firebog_ladder_tile_*_vine) climbs back to the arrival deck by the left wall.';
+  // A fall lands on a floor in the dark; a vine tied under the deck climbs back up by the left wall.
+  const pitWhy = 'Ours: the pictures show only dark under the bridges. A fall lands in it, and a vine (firebog_ladder_tile_*_vine) climbs back to the deck by the left wall.';
   platforms.push(flat('r15_pit', bounds.l + 20, bounds.r - 20, pit, pitWhy));
-  const vineX = bounds.l + 60;
   const vineTop = Math.round(lineY(deck.platforms, vineX));
-  const ladders = [{ id: 'ladder_r15_vine', x: vineX, y: pit, w: 50, h: pit - vineTop, why: pitWhy }];
-  // #381 (G826): the tiles reach the cap (vineTiles), no bare stretch between.
-  for (const t of vineTiles(pit, vineTop + 122)) decos.push({ ...mg('firebog_ladder_tile_center_01_vine', vineX, 0, 44, 0, 4), y: t.y, h: t.h });
-  decos.push(mg('firebog_ladder_tile_cap_1_vine', vineX, vineTop + 122, 44, 122, 4));
-  platforms.push(flat('r15_ceiling', bounds.l + 40, bounds.r - 40, bounds.t + 35, 'Chamber roof (solid from below).', 1));
+  const underDeck = vineTop + 54;
+  for (const t of vineTiles(pit, underDeck + 100, 100)) decos.push({ sprite: 'firebog_ladder_tile_center_01_vine', x: vineX, y: t.y, w: 36, h: t.h, z: (z += 1), r: 0, layer: 'mg' });
+  decos.push({ sprite: 'firebog_ladder_tile_cap_0_vine', x: vineX, y: underDeck + 100, w: 36, h: 100, z: (z += 1), r: 0, layer: 'mg' });
 
-  // Dressing, back to front (R5, post 57203525070).
-  decos.push(
-    // Ringed trunks behind: one under the deck, pale stalks under each bridge, one rising to the trunk.
-    mg('legs_moss_noBase', -800, 120, 380, 700, 2, { flip: true }),
-    mg('legs_moss_3', -150, 160, 300, 640, 3),
-    mg('legs_moss_1', 330, 200, 360, 600, 3, { flip: true }),
-    mg('legs_moss_4', -560, -500, 520, 740, 1, { r: -60 }),
-    mg('legs_moss_2', 620, -640, 540, 640, 1, { r: 80, flip: true }),
-    // The bottletree trunk on the right, its door on the deck.
-    mg('bottletree_body2', 1430, 260, 620, 1400, 3),
-    // Roots hanging under the deck and both bridges.
-    mg('hanging_braches1', -700, -400 + 300, 360, 300, 6),
-    mg('hanging_braches2', -480, -430 + 220, 220, 220, 6),
-    mg('hanging_braches1', -150, -440 + 260, 300, 260, 6),
-    mg('hanging_braches2', 330, -390 + 240, 240, 240, 6),
-    mg('hanging_braches2', 1000, -460 + 220, 220, 220, 6, { flip: true }),
-    // Yellow glowing plants on the deck.
-    mg('underground_bogwillow_1', -1000, deck.top + 60, 110, 190, 9),
-    mg('underground_bogwillow_1', -880, arrival.y + 8, 100, 175, 9, { flip: true }),
-    mg('underground_bogwillow_1', -640, arrival.y + 6, 95, 165, 9),
-    mg('underground_bogwillow_1', -520, arrival.y - 4, 90, 150, 9, { flip: true }),
-  );
-  // The vine garland across the top, bead strings hanging from it.
-  decos.push(
-    mg('vine_rope', -380, -870, 30, 760, 5, { r: 98 }),
-    mg('vine_rope', 360, -880, 30, 760, 5, { r: 84 }),
-  );
-  for (const [x, y] of [[-560, -900], [-220, -880], [180, -880], [520, -900]]) decos.push(mg('hanging_eggs_decor', x, y + 150, 116, 150, 6));
-  // Two lanterns between the bridges, the "Way Out" plank on ropes beside the door.
-  decos.push(...[[20, -560], [380, -520]].map(([x, y]) => ({ sprite: 'jethimadh_int_lantern_1', x, y, w: 300, h: 450, z: 3, r: 0, layer: 'fg' })));
-  decos.push(...hangingSign(930, Math.round(lineY(shelf.platforms, 900) ?? -470) - 70, 'Way Out', { w: 200, rope: 640 }));
+  const [doorArt, doorX, doorFoot, doorW, doorH] = art.door;
+  const doorWhy = 'The whole room picture: the way out is a wooden door in the trunk on the right (door_asset_bottletree_interior), its sill just over the slab. A player\'s 2012 footage (OT-ogX7zIEo): it leads back to Corridor Four\'s Room 15 door (world 1484,-701), the way you came in.';
+  const [quoinX, quoinY] = art.quoin.map(px);
+  const spotWhy = 'W [5] "a quoin at the top of the screen, near the way out"; G "spinach-jumping to the quoin at the top of the room": the whole room picture shows it at 417,-825, over the gap before the panels. Its box ends at the quoin\'s foot, over 200 px above any ledge (a plain jump rises 142, High Jumper III 158, spinach 720).';
 
   return {
     tsid: ROOM_15_TSID,
@@ -299,33 +258,34 @@ function buildRoom15() {
     bounds,
     platforms,
     barriers: [
-      { id: 'wall_r15_left', x: bounds.l + 20, y: bounds.t, h: bounds.b - bounds.t, pc_perm: null, why: 'Chamber end.' },
-      { id: 'wall_r15_right', x: bounds.r - 20, y: bounds.t, h: bounds.b - bounds.t, pc_perm: null, why: 'Chamber end.' },
+      { id: 'wall_r15_left', x: bounds.l + 20, y: bounds.t, h: bounds.b - bounds.t, pc_perm: null, why: 'Room end.' },
+      { id: 'wall_r15_right', x: bounds.r - 20, y: bounds.t, h: bounds.b - bounds.t, pc_perm: null, why: 'Room end.' },
     ],
     decos,
-    bgFilters: { tintColor: 0, tintAmount: 82 },
-    ladders,
+    stripBottom: 800,
+    filters: art.room.filters,
+    bgFilters: art.back.filters,
+    ladders: [{ id: 'ladder_r15_vine', x: vineX, y: pit, w: 50, h: pit - vineTop, why: pitWhy }],
     doors: [
       {
         id: 'door_r15_wayout',
-        x: doorX,
-        y: doorY,
-        ...DOOR,
-        w: 160,
-        h: 176,
+        sprite: doorArt,
+        x: px(doorX),
+        y: px(doorFoot),
+        w: doorW,
+        h: doorH,
         connect: { tsid: 'LTJ10K7P3812R8F', label: 'Corridor Four', x: 1484, y: -701, hub_id: '77' },
         why: doorWhy,
       },
     ],
-    // Box bottom 30 px under the panel top: standing on it counts, the trunk deck under it does not.
-    spots: [{ id: 'TowerSpot_05', x: spotX, y: spotShelf.top + 30, why: spotWhy }],
-    keyDrop: { id: 'r15_key', key: 6, x: keyX, y: Math.round(lineY(shelf.platforms, keyX)) + 30, w: 120, h: 120, why: keyWhy },
-    route: [deck, b1, b2, shelf, trunkDeck].map((p) => ({ left: p.left, right: p.right, top: p.top, low: p.low })),
-    spotShelf: { left: spotShelf.left, right: spotShelf.right, top: spotShelf.top, low: spotShelf.low },
+    spots: [{ id: 'TowerSpot_05', x: quoinX, y: quoinY + 25, why: spotWhy }],
+    quoins: [{ x: quoinX, y: quoinY, type: 'favor', quoinClass: 'small random favor', why: spotWhy }],
+    keyDrop: { id: 'r15_key', key: 6, x: keyX, y: Math.round(lineY(panels.platforms, keyX)) + 30, w: 120, h: 120, why: keyWhy },
+    route: [deck, b1, b2, panels, slab].map((p) => ({ left: p.left, right: p.right, top: p.top, low: p.low })),
     why: {
       room: 'W: "Room 15 || Teal-Red Hexagon Key || Located in C4E. Contains a Purple-Orange Circle Key." and "[5] A quoin at the top of the screen, near the way out. Bring Spinach." G: "the secret spot is accesible by spinach-jumping to the quoin at the top of the room."',
-      size: 'R5 (post 57203525070, reference only): the picture spans ~2400 world px at ~0.53 picture px a world px, from the deck at the left wall to the trunk on the right; the archived arrival x -790 stands on the deck.',
-      decor: 'R5 (post 57203525070): a firebog cave (like Rooms 8 and 16): round plank deck with yellow glowing plants (walkway_1, underground_bogwillow_1), two plank bridges on root stalks hung with roots (bridge, legs_moss_*, hanging_braches*), two lanterns under a vine garland (jethimadh_int_lantern_1, vine_rope with hanging_eggs_decor: the picture\'s garland carries red pods, no CC0 art for them), three plank panels with the key (platform_bottletree_flat), a rope-hung "Way Out" plank and a wooden door in a bottletree trunk (bottletree_body2). No pixels from the picture.',
+      size: 'The whole room picture (post 57203525070, reference only) is the room at .64: 2000 x 1000, world -1000,-1000 to 1000,0. Its door is the size it was drawn (148 x 176) and the archived arrival lands on its deck. b 200 keeps world under the floor for the camera.',
+      decor: 'Measured (js/tower-room-15-art.js): all firebog.swf. The red pods are firebean_1 and _2, hung upside down.',
     },
   };
 }
@@ -626,7 +586,7 @@ export function towerRoomStreet(room) {
   const platforms = room.platforms.map(strip);
   const barriers = room.barriers.map(strip);
   const layers = [
-    { id: 'middleground', name: 'middleground', z: 0, decos: mg, w: W, h: H },
+    { id: 'middleground', name: 'middleground', z: 0, decos: mg, w: W, h: H, ...(room.filters ? { filters: { ...room.filters } } : {}) },
     { id: `T_${room.sourceTsid}_fg`, name: 'FG', z: 2, decos: fg, w: W, h: H },
   ];
   // A dimmed backdrop behind the middleground (the Ventilation Room's dark plank walls, Room 8's
@@ -639,6 +599,8 @@ export function towerRoomStreet(room) {
     label: room.label,
     swf_file: 'firebog.swf',
     bounds: { ...room.bounds },
+    // The loading card's picture ends here (tools/loading-strips/render.html): the rest is dark.
+    ...(room.stripBottom ? { stripBottom: room.stripBottom } : {}),
     platforms,
     layers,
     signposts: [],
