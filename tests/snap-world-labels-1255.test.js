@@ -35,7 +35,7 @@ const read = (rel) => readFileSync(join(pub, rel), 'utf8');
  */
 const KEPT = Object.freeze({
   'js/features/tower-guestbook-feature.js': [1, 'the count of new messages on your own guestbook, a badge'],
-  'game.js': [14, 'the Enter prompt chip (2, hidden by snapshotView itself), speech bubbles (2), stat slugs (2) and gain floats, the player nameplate, sign and button lettering on art (Greedy story acts, Rook museum, paradise signs, the way-home arch (its words only: no down arrow since slipslide), Return to Ur)'],
+  'game.js': [15, 'the Enter prompt chip (2, hidden by snapshotView itself), speech bubbles (2), stat slugs (2) and gain floats, the player nameplate, sign and button lettering on art (Greedy story acts, Rook museum, paradise signs and a paradise's way-out plank, the way-home arch (its words only: no down arrow since slipslide), Return to Ur)'],
   'js/features/animal-husbandry-feature.js': [1, 'a stack count badge'],
   'js/features/birthday-party-feature.js': [2, 'the banner message, guest Glitches\' names (nameplates)'],
   'js/features/crowns-feature.js': [1, 'rival Glitches\' names (nameplates)'],
@@ -62,7 +62,7 @@ const KEPT = Object.freeze({
   'js/features/quoin-shards-feature.js': [1, 'a quoin\'s amount in its burst (QuoinAnimation)'],
   'js/features/races-feature.js': [1, 'the rival racer\'s name (a nameplate)'],
   'js/features/realtime-feature.js': [1, 'other players\' nameplates'],
-  'js/features/rebuilt-rooms-feature.js': [2, 'the practice street\'s EXIT word and the Winter Walk caption (in the source snaps)'],
+  'js/features/rebuilt-rooms-feature.js': [3, 'the practice street\'s EXIT word, Winter Haven\'s EXIT word and the Winter Walk caption (in the source snaps)'],
   'js/features/rook-attack-feature.js': [8, 'the rook attack\'s own screen (clock, phase, stun, armour, feed, its headline and the orb\'s count)'],
   'js/features/street-jobs-feature.js': [3, 'the lot name plank and street project sign words'],
   'js/features/tend-bubbles-feature.js': [1, 'a tend bubble\'s count (an action indicator)'],
