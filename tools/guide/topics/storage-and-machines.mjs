@@ -21,7 +21,7 @@ export default {
         ],
       },
       list: [
-        'A cabinet has to be empty before you can pick it up.',
+        'A cabinet has to be empty before you can pick it up. It can go to another floor full: in Decorate, click it and choose **Send upstairs** or **Send downstairs**.',
         'A **Refrigerator** opens the same way and takes only food and drinks.',
         'Only you, and players you gave a key, can open your cabinets.',
       ],

@@ -38,7 +38,7 @@ export default {
           { at: '.avatar-tab[data-slot="skin"]', edge: 'right', h: 'Look', p: 'Hair, Face and Skin. Under Face are the eyes, nose, mouth and ears, with sliders for their size and place.' },
           { at: '.avatar-tab[data-slot="bracelet"]', edge: 'right', h: 'Outfit', p: 'Top (dresses too), Coat, Bottom, Shoes, Hat, Glasses and Bracelet.' },
           { at: '.avatar-tab[data-slot="fresh"]', edge: 'left', h: 'Start fresh', p: 'A short list with four choices for each part, for when a whole wardrobe is too much.' },
-          { at: '.avatar-search', edge: 'right', h: 'Search', p: 'Type a word, such as curl or bandana, to find a style by its name.' },
+          { at: '.avatar-search', edge: 'right', h: 'Search', p: 'Type a word, such as curl or bandana, to find a style by its name. From three letters it also shows what it finds in the other parts.' },
           { at: '.avatar-page-next', edge: 'right', h: 'More pages', p: 'There are usually several pages of styles.' },
           { at: '#avatar-random', edge: 'left', h: 'Random and Reset', p: 'Random makes a surprise. Reset goes back to the look you are wearing now.' },
           { at: '#avatar-apply', edge: 'right', h: 'Wear', p: 'Puts the look on and closes the window.' },

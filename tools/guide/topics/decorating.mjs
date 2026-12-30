@@ -93,6 +93,7 @@ export default {
       p: [
         'Every wallpaper, floor and ceiling is free, and you can change them as often as you like. Pick one, then click the room. It stays on your pointer, so you can keep going until you press `Esc`.',
         'Walls are made of segments. Click near the middle of one to paper only that segment. Click anywhere else on the wall to paper the whole room.',
+        'Rather choose first? Press **Whole room** or **One section** under Paint in the tray, and any spot on the wall does. Press the lit one again to go back.',
       ],
       demo: {
         q: 'homedemo=decorate',
@@ -142,7 +143,7 @@ export default {
         ['Esc', 'One step back: drop what you carry, then let go of the piece, then leave'],
       ],
       list: [
-        '**You can’t pick up a cabinet with things in it.** Empty it first. A display box is the same.',
+        '**You can’t pick up a cabinet with things in it.** Empty it first. A display box is the same. To take one to another floor of your house or Tower, click it and choose **Send upstairs** or **Send downstairs**: it goes with everything still inside.',
         '**A Door stays once its new floor is being built.** It slides left and right, but it can’t be put away.',
         '**Putting a piece away keeps its style.** It goes to your furniture storage, not your pack, and waits in the tray.',
         '**Things from your pack** (a cubimal, an apple, a trophy) are on the **Pack** tab. Drag them onto a shelf or a table, and back onto the pack to pick them up.',

@@ -24,6 +24,11 @@ export default {
           { say: 'It hangs in colour now. **Take one out** puts it back in your pack, to give away for one.', point: '[data-kr="out:door_key_4"]', done: { see: '[data-kr="on:door_key_4"]' } },
         ],
       },
+      list: [
+        '**Give one** hands a key to somebody beside you, when you play online.',
+        '**Drop one** leaves a key at your feet. It asks first, because anybody on the street can pick it up.',
+        'Both work with a full pack. **Take one out** needs room in your pack. For a ticket, press **More** to give or drop one.',
+      ],
       tip: 'Click a door under **Opens the way to** and the Map opens to show you where it is.',
     },
     {

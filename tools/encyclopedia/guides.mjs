@@ -1187,7 +1187,7 @@ export const GUIDES = [
         'It has five tabs: Pack, Furniture, Walls, Floors and Ceilings. It opens on Furniture, with your furniture storage first and then any furniture in your pack.',
         'Pick a piece, then click in the room to place it. Esc cancels.',
         'Click a placed piece for Move, Flip, In front and Behind (which piece is drawn over the other) and Pick up. Pick up puts it back in storage, style and all. To stand a piece nearer the wall or nearer you, drag it up or down; some pieces have only one place to stand.',
-        'On Walls, Floors and Ceilings, click a swatch. Wallpaper goes on the whole room, or on one wall segment if you drop it there. Swatches are free to apply.',
+        'On Walls, Floors and Ceilings, click a swatch. Wallpaper goes on the whole room, or on one wall section if you click the middle of it. Whole room and One section, under Paint, choose for you. Swatches are free to apply.',
         'Press Esc or Leave Decoration Mode when you are done.',
         'Glitch sold many swatches for credits, its real-money coin; in Groddle every swatch is free.',
       ] },

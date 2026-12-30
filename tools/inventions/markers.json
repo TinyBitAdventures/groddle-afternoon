@@ -922,7 +922,8 @@
     "stand-in: * runs three stand-in players with a platform/ladder navigation graph:": "solo-stand-ins"
   },
   "public/js/features/cubimal-race-feature.js": {
-    "no-source: or a reload keeps it. Not here: sloth taunts (no source:": "ours-cubimal-race"
+    "no-source: or a reload keeps it. Not here: sloth taunts (no source:": "ours-cubimal-race",
+    "ours: * I818 (ours): Race pressed in an open bag shuts that bag, so": "race-bag-shuts"
   },
   "public/js/features/currants-ledger-feature.js": {
     "ours: window (I774, report #1807, Austin 2026-12-24, ours; a Testers' Lab opt-in) and its": "currants-ledger"
@@ -2140,6 +2141,9 @@
     "ours: // #1152 (ours, I413): an under-shelf light, a soft warm strip": "under-shelf-lights",
     "ours: Explainer dec-23-afternoon-calls, A). Ours,": "bog-dark-nights"
   },
+  "public/js/home-piece-floor.js": {
+    "ours: All ours: the original had no such button, only the drag.": "home-piece-floor"
+  },
   "public/js/home-sale.js": {
     "ours: * #1123 (ours): selling a home asks first, and says what goes": "home-sale-confirm"
   },
@@ -2228,6 +2232,7 @@
     "invented: * #2087 (ours, inventions greenhouse-ceiling-sides; flask, 2026-12-29: \"I": "greenhouse-ceiling-sides",
     "invented: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08: \"One-floor": "house-roof-walk",
     "ours: * #2087 (ours, inventions greenhouse-ceiling-sides; flask,": "greenhouse-ceiling-sides",
+    "ours: * I1282 (ours; Glitch had only the middle and edge rule):": "wall-paint-choice",
     "ours: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08:": "house-roof-walk",
     "ours: // #508 (G1028), ours: the tower's tile 0 is the floor's main piece,": "tower-floor-tile-zero-main",
     "ours: // I887: our own Greenhouse Wall (js/greenhouse-wall.js), beside": "greenhouse-wall"

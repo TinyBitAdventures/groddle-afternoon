@@ -20102,6 +20102,73 @@
       "status": "proposed"
     },
     {
+      "id": "gallery-furniture",
+      "title": "Eight pieces of furniture from the old Large 4 house",
+      "kind": "content",
+      "where": [
+        {
+          "file": "public/js/gallery-furniture.js"
+        },
+        {
+          "file": "tools/gallery-furniture/build.py"
+        }
+      ],
+      "why": "I825: Tiny Speck drew them into the house's one picture and never made items of them. Cut out unchanged, each sold as a style of its own kind.",
+      "status": "proposed",
+      "rows": []
+    },
+    {
+      "id": "home-piece-floor",
+      "title": "Send upstairs and Send downstairs",
+      "kind": "UI",
+      "where": [
+        {
+          "file": "public/js/home-piece-floor.js"
+        },
+        {
+          "file": "public/js/features/homes-feature.js",
+          "symbol": "sendPiece"
+        }
+      ],
+      "why": "I1278: Glitch had only the drag, within one room, and a full cabinet could not be picked up. Ours sends any piece to the next floor with everything inside.",
+      "noCompare": "Two buttons beside the piece's others.",
+      "status": "proposed",
+      "rows": []
+    },
+    {
+      "id": "wall-paint-choice",
+      "title": "Whole room or One section when papering a wall",
+      "kind": "UI",
+      "where": [
+        {
+          "file": "public/js/home-wallpaper.js",
+          "symbol": "WALL_PAINT_TEXT"
+        },
+        {
+          "file": "public/js/features/homes-feature.js",
+          "symbol": "setWallPaint"
+        }
+      ],
+      "why": "I1282: Glitch had only the middle and edge rule, which nothing on the screen told you. It still works when neither is pressed.",
+      "noCompare": "Two buttons in the Decorate tray.",
+      "status": "proposed",
+      "rows": []
+    },
+    {
+      "id": "race-bag-shuts",
+      "title": "The open bag shuts for a Cubimal race that starts in it",
+      "kind": "UI",
+      "where": [
+        {
+          "file": "public/js/features/cubimal-race-feature.js"
+        }
+      ],
+      "why": "I818: the bag's window covered the run. It opens again when the racer is back.",
+      "noCompare": "A window that is not in the way.",
+      "status": "proposed",
+      "rows": []
+    },
+    {
       "id": "roof-horizon",
       "title": "The view from a roof: the yard style's own far layers follow the view up, so one background stands behind the yard, the jump and the roof",
       "kind": "visual",
