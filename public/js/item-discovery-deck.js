@@ -70,6 +70,8 @@ export function createDiscoveryDeck({ queue, open, refresh = () => {}, close } =
       if (onTop) refresh();
       else ask();
     },
+    /** A race or game starts: no card over it (features/races-feature.js). */
+    closeAll: () => deck.closeAll(),
     /** The row on top now, or null. */
     current: () => onTop,
   };

@@ -364,7 +364,8 @@ describe('the Activity log', () => {
 
 describe('big moments wait behind dialogs and panels (screen queue)', () => {
   it('the remake gates come after the client gates', () => {
-    assert.deepEqual(REMAKE_SCREEN_GATES.map(([k]) => k), ['panel', 'dialog', 'foxBait']);
+    assert.deepEqual(REMAKE_SCREEN_GATES.map(([k]) => k), ['panel', 'dialog', 'foxBait', 'race']);
+    assert.equal(screenQueueHold({ race: true }), 'in a race');
     assert.equal(SCREEN_GATES.some(([k]) => k === 'panel' || k === 'dialog' || k === 'foxBait'), false);
     assert.equal(screenQueueHold({ panel: true }), 'panel open');
     assert.equal(screenQueueHold({ dialog: true }), 'dialog open');

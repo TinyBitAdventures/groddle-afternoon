@@ -32,7 +32,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { crowdScaleX } from '../avatar-anims.js?v=7fe9e3ff';
-import { playCountdownArt } from '../overlays.js?v=e70fb683';
+import { playCountdownArt } from '../overlays.js?v=924ecd7a';
 import {
   RACES,
   RACE_ACHIEVEMENTS,
@@ -90,15 +90,17 @@ import {
   measuredRaceView,
   tickComingPlatforms,
   renderRaceCourse,
-} from '../race-render.js?v=41dac533';
+} from '../race-render.js?v=25c91dfa';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
+import { withArticle } from '../words.js?v=274023af';
+import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { runStreetTransition } from '../screen-fx.js?v=77a52322';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { GROUND_RULE_TEXT } from '../ground-rules.js?v=d6d33297';
-import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=73f7476c';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=4acef436';
-import { startHogHaulMp } from './hog-haul-mp-feature.js?v=c9c7181b';
+import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=9a0808f6';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=db69168e';
+import { startHogHaulMp } from './hog-haul-mp-feature.js?v=0c687118';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=42ba405b';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
@@ -295,12 +297,14 @@ const STYLE = `
 .race-hud .race-track i[data-race-them] { background: var(--c-violet-79b); }
 .race-hud .race-track b { position: absolute; right: -4px; top: -6px; font-size: var(--fs-base); }
 .race-hud .race-time { display: inline-block; margin-left: var(--sp-4); font-variant-numeric: tabular-nums; }
-.race-hud .race-forfeit { pointer-events: auto; position: absolute; right: -8px; top: 52px; padding: 3px var(--sp-5);
+.race-hud .race-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-3); }
+.race-hud .race-line .hog-haul-objective { margin: 0; }
+.race-hud .race-forfeit { pointer-events: auto; padding: 3px var(--sp-5); white-space: nowrap;
   border: 1px solid color-mix(in srgb, var(--c-white) 50%, transparent); border-radius: var(--radius-pill); color: var(--text-inverse); font: 700 var(--fs-xs)/var(--lh-normal) inherit;
   background: color-mix(in srgb, var(--c-sand-21) 65%, transparent); cursor: pointer; }
 .race-ready-hint { margin: -10px 0 var(--sp-9); color: var(--c-gold-87); font-size: var(--fs-sm); font-weight: 900; letter-spacing: .08em; }
 .hog-haul-countdown.race-soon { font-size: clamp(var(--fs-3xl), 4.6vw, var(--fs-display)); letter-spacing: 0; text-align: center; padding: 0 var(--sp-8); }
-.race-start-banner { position: absolute; z-index: calc(var(--z-screen) + 2); top: 15%; left: 50%; width: min(520px, calc(100% - 32px));
+.race-start-banner { position: absolute; z-index: calc(var(--z-screen) + 2); top: 34%; text-wrap: balance; /* clear of the notices under the top bar */ left: 50%; width: min(520px, calc(100% - 32px));
   transform: translateX(-50%); color: var(--text-inverse); text-align: center; font-size: clamp(var(--fs-2xl), 3.4vw, var(--fs-4xl));
   font-weight: 900; line-height: var(--lh-tight); text-shadow: 0 3px 0 var(--c-brown-32), 0 6px 18px color-mix(in srgb, var(--c-black) 70%, transparent); pointer-events: none; }
 .race-start-banner[hidden], .race-store[hidden] { display: none; }
@@ -362,8 +366,8 @@ function buildChrome(engine) {
       <span data-race-remaining-wrap hidden><b>Remaining</b>: <strong data-race-remaining>0</strong></span>
     </div>
     <div class="race-track" aria-hidden="true"><i data-race-them style="left:0%"></i><i data-race-you style="left:0%"></i><b>🏁</b></div>
-    <p class="hog-haul-objective"><span data-race-objective></span><span class="race-time" data-race-time>0:00.0</span></p>
-    <button type="button" class="race-forfeit" data-race-forfeit>Leave race</button>`);
+    <div class="race-line"><p class="hog-haul-objective"><span data-race-objective></span><span class="race-time" data-race-time>0:00.0</span></p>
+    <button type="button" class="race-forfeit" data-race-forfeit>Leave race</button></div>`);
   const ready = el('div', { id: 'race-ready', class: 'hog-haul-screen', hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'race-ready-title' }, `
     <div class="hog-haul-screen-shade"></div>
     <div class="hog-haul-ready-card">
@@ -458,7 +462,7 @@ function buyTicket(classTsid, engine) {
   noteCurrants(engine.pc, -RACE_TICKET_PRICE, 'travel', { c: classTsid, n: 1 });
   addItem(engine.inv, classTsid, 1);
   engine.playSound('PURCHASE_ITEM', { volume: 0.55 });
-  engine.pushActivity(`You bought a ${ITEM_LABEL(classTsid)} for ${RACE_TICKET_PRICE} currants.`);
+  engine.pushActivity(`You bought ${ticketWords(classTsid)} for ${RACE_TICKET_PRICE} currants.`);
   engine.updateHud();
   engine.save();
   renderStore(engine);
@@ -526,7 +530,7 @@ function activateTicket(classTsid, engine, opts = {}) {
   const rival = pickRival(raceId, Date.now() / 1000);
   // inc_games.js pretty_list(opponent_names, ' and ').
   const names = crowns ? 'Lily Linguistic' : rival.name;
-  engine.pushActivity(`You activated a ${ITEM_LABEL(classTsid)}. ${crowns ? 'Three challengers' : rival.name} accepted your challenge!`);
+  engine.pushActivity(`You activated ${ticketWords(classTsid)}. ${crowns ? 'Three challengers' : rival.name} accepted your challenge!`);
   buildChrome(engine);
   if (hud) {
     hud.banner.textContent = startDelayMessage(raceTitle(raceId), crowns ? 'you, Amp, Bumbishfish' : 'you', names);
@@ -557,7 +561,7 @@ function activateTicket(classTsid, engine, opts = {}) {
  */
 function activateHogHaul(classTsid, engine, opts = {}) {
   const rival = pickRival(HOG_HAUL_GAME_ID, Date.now() / 1000);
-  engine.pushActivity(`You activated a ${ITEM_LABEL(classTsid)}. ${rival.name} accepted your challenge!`);
+  engine.pushActivity(`You activated ${ticketWords(classTsid)}. ${rival.name} accepted your challenge!`);
   buildChrome(engine);
   if (hud) {
     hud.banner.textContent = startDelayMessage(HOG_HAUL_TICKET.title, 'you', rival.name);
@@ -596,6 +600,7 @@ async function startRace(raceId, engine, opts = {}) {
   if (!nextCourse || run) return false;
   buildChrome(engine);
   closeStore();
+  engine.closeItemDiscovery?.();
   if (!engine.inScene()) {
     record.returnTo = {
       tsid: engine.streetTsid,
@@ -1226,6 +1231,8 @@ function showResult(engine, { stay = false } = {}) {
   if (run.status === 'won' || run.status === 'lost') {
     const splash = quoins ? QUOIN_GRAB_SPLASH : RACE_SPLASH;
     splashShown = true;
+    // The score bar goes with the end, as the haul's does (hogtie_piggy_dismiss_overlays): the winner's lines are up there.
+    hud.bar.hidden = true;
     engine.gameSplash?.({
       key: splash.key,
       ...splashFor(run.status === 'won', run.rivalName),
@@ -1379,6 +1386,25 @@ function mpTicketSpent(engine, msg) {
   engine.save();
 }
 
+/**
+ * A ticket bought a moment ago: the ledger hears of it with the next save, so the first challenge is refused
+ * (no_item). That save goes now, then the same challenge once more, as a seed's (shared-gardens-feature answered).
+ */
+async function mpSaveThenAsk(engine, ticket) {
+  ticket.retried = true;
+  const street = engine.streetTsid;
+  mpNote(engine, 'saving');
+  engine.save();
+  const saved = await savedThrough(saveStore);
+  if (mpTicket !== ticket || !mpChallenging) return; // a reconnect let go of it meanwhile
+  if (saved && engine.streetTsid === street && mpClient?.send('race_challenge', { course: ticket.raceId, ticket: ticket.classTsid })) return;
+  mpTicket = null;
+  mpChallenging = false;
+  starting = false;
+  engine.toast(saved ? 'Your challenge did not go out. You still have your ticket.' : 'Your game did not save, so nobody was challenged. Try again.', 3000);
+  publish(engine);
+}
+
 /** race_ticket.js activate in multiplayer: challenge the street (inc_games.js games_invite_create). */
 function mpChallenge(classTsid, raceId, engine) {
   const c = mpClient || engine.query('realtimeClient');
@@ -1394,7 +1420,7 @@ function mpChallenge(classTsid, raceId, engine) {
   // G734: the server has the site's ledger spend the ticket (race_ticket.js:150) before the street hears
   // the challenge; it stays in the pack until race_waiting says so (mpTicketSpent), and a refusal keeps it.
   mpTicket = { classTsid, raceId };
-  engine.pushActivity(`You activated a ${ITEM_LABEL(classTsid)}.`);
+  engine.pushActivity(`You activated ${ticketWords(classTsid)}.`);
   mpChallenging = true;
   starting = true;
   if (!c.send('race_challenge', { course: raceId, ticket: classTsid })) {
@@ -1512,6 +1538,10 @@ function mpAttach(engine) {
   });
   c.on('msg:race_refused', (msg) => {
     const text = String(msg.text || '');
+    if (mpChallenging && msg.why === 'no_item' && mpTicket && !mpTicket.retried) {
+      mpSaveThenAsk(engine, mpTicket);
+      return;
+    }
     if (mpChallenging) {
       // Refused before anything was spent (G734): the ticket never left the pack.
       mpChallenging = false;
@@ -1537,6 +1567,7 @@ function mpAttach(engine) {
     mpInvites.clear();
     buildChrome(engine);
     closeStore();
+    engine.closeItemDiscovery?.();
     hud.banner.textContent = String(msg.text || '');
     hud.banner.hidden = false;
     engine.pushActivity(String(msg.text || ''));
@@ -1993,6 +2024,12 @@ function handleDemo(engine) {
 /* Feature                                                            */
 /* ------------------------------------------------------------------ */
 
+/** "an Amazing Race Ticket", and "The Great Hog Haul Ticket" with no second article. */
+function ticketWords(classTsid) {
+  const label = ITEM_LABEL(classTsid);
+  return /^The /.test(label) ? label : withArticle(label);
+}
+
 export const racesFeature = {
   id: 'races',
 
@@ -2057,6 +2094,11 @@ export const racesFeature = {
   travelGate() {
     if (run || starting) return { ok: false, msg: "You can't leave in the middle of a race!" };
     return null;
+  },
+
+  /** Badges, level ups and new days wait until the race is over and left (js/screen-queue.js 'race'). */
+  holdsScreens() {
+    return run || starting ? true : null;
   },
 
   /** G904: the party teleporter's contract: a race or the solo Hog Haul is given up ('forfeit'). */

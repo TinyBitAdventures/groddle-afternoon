@@ -53,7 +53,7 @@
  * the splash hides; the sheet stays for 1x screens and as the fallback.
  */
 
-import { OVERLAY_BASE, holdVectorArt, loadOverlayManifest, sheetCell, stateFrameAt, vectorDensity } from './overlay-art.js?v=8e144d04';
+import { OVERLAY_BASE, holdVectorArt, loadOverlayManifest, sheetCell, stateFrameAt, vectorDensity } from './overlay-art.js?v=2d1236e3';
 
 /** An art URL with its content key (js/data-urls.js groddleDataUrl); as it is in Node and on a page without the map. */
 const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);
@@ -143,7 +143,9 @@ const CSS = `
 html[data-street-cards] .game-splash { visibility: hidden; }
 .game-splash-block { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
 .game-splash-graphic { position: relative; }
-.game-splash-art { position: relative; background-repeat: no-repeat; }
+.game-splash-art { position: relative; background-repeat: no-repeat;
+  /* The art's "First Prize:" is white: it was lost on a pale course (Crystal Climb's top, Star Sprint's stone). */
+  filter: drop-shadow(0 0 1px color-mix(in srgb, var(--c-black) 80%, transparent)) drop-shadow(0 1px 3px color-mix(in srgb, var(--c-black) 65%, transparent)); }
 .game-splash-rays { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
   opacity: 0; transition: opacity ${SPLASH_RAYS_FADE_MS}ms linear ${SPLASH_RAYS_DELAY_MS}ms; }
 .game-splash-rays img { position: absolute; inset: 0; width: 100%; height: 100%; animation: gameSplashTurn linear infinite; }

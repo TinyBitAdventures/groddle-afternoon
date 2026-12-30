@@ -27,7 +27,7 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { pluralize } from '../words.js?v=274023af';
 import { crowdScaleX } from '../avatar-anims.js?v=7fe9e3ff';
-import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=e70fb683';
+import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=924ecd7a';
 import {
   CROWNS_ID,
   CROWNS_LADDERS,
@@ -61,13 +61,13 @@ import {
   tickCrowns,
 } from '../game-of-crowns.js?v=44ed32e6';
 import { RACE_RIVALS } from '../races.js?v=0e90e773';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=0541ea69';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=7cfc4e0e';
 import { wallsScreen } from '../street-model.js?v=4ded635c';
 import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { CROWNS_SPLASH, splashFor } from '../game-splash.js?v=73f7476c';
+import { CROWNS_SPLASH, splashFor } from '../game-splash.js?v=9a0808f6';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   CROWNS_MP_TEXT,
@@ -182,6 +182,7 @@ function rivals() {
 export async function startCrowns(engine, opts = {}) {
   if (game || pending) return false;
   buildChrome(engine);
+  engine.closeItemDiscovery?.();
   if (engine.streetTsid !== CROWNS_STREET) {
     record.returnTo = { tsid: engine.streetTsid, x: Math.round(engine.player.x), y: Math.round(engine.player.y) };
   }
@@ -731,6 +732,7 @@ const mpInvites = new Map(); // challenger id -> prompt uid
 let mpWaitUid = null;
 let mpMustWaitUid = null;
 let mpChallenging = false;
+let mpAskedTwice = false; // this challenge already waited for a save (a ticket bought a moment ago)
 let mpAccepting = false;
 let mpStarting = false;
 let mpAsked = false; // crown_pending sent, no crown_ticket yet
@@ -805,6 +807,20 @@ function mpTicketSpent(engine, msg) {
   engine.save();
 }
 
+/** A ticket bought a moment ago (races-feature mpSaveThenAsk): the save that tells the ledger, then the challenge once more. */
+async function mpSaveThenAsk(engine) {
+  mpAskedTwice = true;
+  const street = engine.streetTsid;
+  mpNote(engine, 'saving');
+  engine.save();
+  const saved = await savedThrough(saveStore);
+  if (!mpChallenging) return; // a reconnect let go of it meanwhile
+  if (saved && engine.streetTsid === street && mpClient?.send('crown_challenge', {})) return;
+  mpChallenging = false;
+  engine.toast(saved ? CROWNS_MP_TEXT.offline : 'Your game did not save, so nobody was challenged. Try again.', 3200);
+  publish(engine);
+}
+
 /**
  * race_ticket.js activate for a Game of Crowns Ticket in multiplayer:
  * challenge the street (inc_games.js games_invite_create). races-feature
@@ -830,6 +846,7 @@ export function crownsMpChallenge(classTsid, engine) {
   // G734: the server has the site's ledger spend the ticket (race_ticket.js:150) before the street hears
   // the challenge; it stays in the pack until crown_waiting says so (mpTicketSpent), and a refusal keeps it.
   mpChallenging = true;
+  mpAskedTwice = false;
   if (!c.send('crown_challenge', {})) {
     // The challenge never went out: say so (the ticket never left the pack).
     mpChallenging = false;
@@ -1008,6 +1025,10 @@ function mpAttach(engine) {
       publish(engine);
       return;
     }
+    if (mpChallenging && msg.why === 'no_item' && !mpAskedTwice) {
+      mpSaveThenAsk(engine);
+      return;
+    }
     if (mpChallenging) {
       // Refused before anything was spent (G734): the ticket never left the pack.
       mpChallenging = false;
@@ -1028,6 +1049,7 @@ function mpAttach(engine) {
     mpClearPrompts(engine);
     for (const uid of mpInvites.values()) if (uid) engine.removePrompt?.(uid);
     mpInvites.clear();
+    engine.closeItemDiscovery?.();
     // inc_games.js 2516-2557: the race_start_delay overlay, 5 s.
     engine.toast(String(msg.text || ''), Math.max(1000, Number(msg.in) || 5000));
     engine.pushActivity(String(msg.text || ''));
@@ -1629,6 +1651,11 @@ export const crownsFeature = {
     actors = {};
     crownSprite = null;
     lockSprites = [];
+  },
+
+  /** Badges and level ups wait until the game is over and left (js/screen-queue.js 'race'). */
+  holdsScreens() {
+    return game || pending || mp ? true : null;
   },
 
   travelGate() {

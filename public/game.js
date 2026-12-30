@@ -5882,6 +5882,7 @@ function screenGateState() {
     dialog: conversationCardOpen(),
     // #1374 (R8): hold queued awards/discoveries while fox bait or foxes are active on the preserve.
     foxBait: Boolean(features.query('hasActiveFoxBait', engine)),
+    race: Boolean(features.query('holdsScreens', engine)),
   };
 }
 
@@ -20456,6 +20457,8 @@ const engine = {
   openItemInfo: (cls) => openItemInfo(cls),
   // #861: the new item's card (features/item-discovery-feature.js).
   showItemDiscovery: (items) => showItemDiscovery(items),
+  /** A race or game starts: the ticket bought for it is a new item, and its card would lie over the whole race. */
+  closeItemDiscovery: () => discoveryDeck.closeAll(),
   /** GETINFO: a trophy's card ({ cls, title, desc, badge }; js/features/trophy-info-feature.js). */
   openTrophyInfo: (opts) => openTrophyInfo(opts || {}),
   /** Legalize It's application in Gregarious Grange's shared hall (features/bureaucratic-halls-feature.js enterHall). */

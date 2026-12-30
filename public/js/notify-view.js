@@ -515,6 +515,11 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
       const r = relRect(document.querySelector(sel), rr);
       if (r) blockers.push(r);
     }
+    // The race's, the Hog Haul's and the crowns' score bar, under the street's name: "ready to play. LET'S GO!" lay over it.
+    for (const bar of root.querySelectorAll('.hog-haul-hud:not([hidden])')) {
+      const r = relRect(bar, rr);
+      if (r) blockers.push(r);
+    }
     // G902 (#433): under 760 px the route card (To: / Next: / You Have Arrived!) stands under the
     // street's name, where the stack starts: on arrival the notices lay over it and each other's
     // lines. They go under it (on a wide window it is top right and never meets them).

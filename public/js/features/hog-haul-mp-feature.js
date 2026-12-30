@@ -33,9 +33,9 @@ import {
   pigPose,
   touches,
 } from '../hog-haul-mp.js?v=67f873fe';
-import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=73f7476c';
+import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=9a0808f6';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { playCountdownArt } from '../overlays.js?v=e70fb683';
+import { playCountdownArt } from '../overlays.js?v=924ecd7a';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 
@@ -586,6 +586,11 @@ export const hogHaulMpFeature = {
 
   onStreetClear() {
     sprites = { baits: [], pigs: [], penPigs: [], carry: new Map() };
+  },
+
+  /** Badges and level ups wait until the game is over and left (js/screen-queue.js 'race'). */
+  holdsScreens() {
+    return mp || pending ? true : null;
   },
 
   travelGate() {

@@ -33,7 +33,7 @@ import {
   CROWNS_TEXT,
   CROWNS_TICKET,
 } from '../public/js/game-of-crowns.js?v=44ed32e6';
-import { sharedStreet } from '../public/js/features/realtime-feature.js?v=389d8afa';
+import { sharedStreet } from '../public/js/features/realtime-feature.js?v=7c5b96b3';
 import { HAS_SERVER, HAS_SITE, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -229,7 +229,7 @@ describe('the multiplayer branch of crowns-feature', () => {
   const sharedEngine = fakeEngine(shared);
 
   it('challenges the street with a ticket, and needs someone else there', async () => {
-    const { crownsMpChallenge, crownsFeature } = await import('../public/js/features/crowns-feature.js?v=4acef436');
+    const { crownsMpChallenge, crownsFeature } = await import('../public/js/features/crowns-feature.js?v=db69168e');
     // One realtime client for the whole module, as in the game (crowns-feature attaches once).
     shared.players = [];
     const e1 = sharedEngine;
@@ -255,7 +255,7 @@ describe('the multiplayer branch of crowns-feature', () => {
   });
 
   it('keeps a ticket spent on a challenge in flight through a street change (G349)', async () => {
-    const { crownsMpChallenge, crownsFeature } = await import('../public/js/features/crowns-feature.js?v=4acef436');
+    const { crownsMpChallenge, crownsFeature } = await import('../public/js/features/crowns-feature.js?v=db69168e');
     const e1 = sharedEngine;
     shared.players = [{ id: 8 }];
     e1.inv[CROWNS_TICKET] = 1;
@@ -270,7 +270,7 @@ describe('the multiplayer branch of crowns-feature', () => {
   });
 
   it('keeps the ticket when the server refuses the challenge (G734)', async () => {
-    const { crownsMpChallenge, crownsFeature } = await import('../public/js/features/crowns-feature.js?v=4acef436');
+    const { crownsMpChallenge, crownsFeature } = await import('../public/js/features/crowns-feature.js?v=db69168e');
     const e1 = sharedEngine;
     crownsFeature.restore({}, e1);
     shared.players = [{ id: 8 }];
@@ -281,8 +281,30 @@ describe('the multiplayer branch of crowns-feature', () => {
     assert.equal(crownsFeature._state().record.pendingTicket, null);
   });
 
+  it('saves and asks once more for a ticket the server has not heard of (bought a moment ago)', async () => {
+    const { crownsMpChallenge, crownsFeature } = await import('../public/js/features/crowns-feature.js?v=db69168e');
+    const e1 = sharedEngine;
+    crownsFeature.restore({}, e1);
+    e1.inv[CROWNS_TICKET] = 1;
+    let saves = 0;
+    e1.save = () => { saves += 1; };
+    const asked = () => shared.sent.filter(([k]) => k === 'crown_challenge').length;
+    const before = asked();
+    shared.fire('crown_refused', { why: 'other', text: 'x' }); // whatever an earlier test left open
+    assert.equal(crownsMpChallenge(CROWNS_TICKET, e1), true);
+    shared.fire('crown_refused', { why: 'no_item', text: "You don't have enough of that item." });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(saves, 1);
+    assert.equal(asked() - before, 2);
+    shared.fire('crown_refused', { why: 'no_item', text: "You don't have enough of that item." });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(asked() - before, 2, 'never a third time');
+    assert.equal(e1.inv[CROWNS_TICKET], 1, 'the ticket stays');
+    e1.save = () => {};
+  });
+
   it('applies a reward once: the iMG, the currants through ledgerReceipt, then acks', async () => {
-    const { crownsFeature } = await import('../public/js/features/crowns-feature.js?v=4acef436');
+    const { crownsFeature } = await import('../public/js/features/crowns-feature.js?v=db69168e');
     const c = shared;
     c.players = [{ id: 8 }];
     const e = sharedEngine; // the handlers belong to the engine they were attached with, as in the game
@@ -301,7 +323,7 @@ describe('the multiplayer branch of crowns-feature', () => {
   });
 
   it('shares the arena on the match street only while a game is on', async () => {
-    const { crownsFeature } = await import('../public/js/features/crowns-feature.js?v=4acef436');
+    const { crownsFeature } = await import('../public/js/features/crowns-feature.js?v=db69168e');
     assert.equal(crownsFeature.realtimeStreet({ streetTsid: CROWNS_STREET }), null, 'no match: the arena is private as before');
     // No hub line: getLoadingInfo sends instances no hub_name (locations/location.js 3311).
     assert.deepEqual(crownsFeature.labelFor('CROWNS_00000000000000A1'), { street: 'Game of Crowns', hub: '', hubId: 'it_game' });
@@ -322,7 +344,7 @@ describe('solo Game of Crowns stays solo', () => {
   });
 
   it('keeps the solo save as it was', async () => {
-    const { crownsFeature } = await import('../public/js/features/crowns-feature.js?v=4acef436');
+    const { crownsFeature } = await import('../public/js/features/crowns-feature.js?v=db69168e');
     crownsFeature.restore({ wins: 2, losses: 1, applied: ['crowns-00000000000000a1-1-7'] }, { mode: 'solo' });
     assert.deepEqual(Object.keys(crownsFeature.save()).sort(), ['losses', 'pendingTicket', 'returnTo', 'wins']);
   });

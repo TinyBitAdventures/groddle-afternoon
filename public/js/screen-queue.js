@@ -71,6 +71,8 @@ export const REMAKE_SCREEN_GATES = Object.freeze([
   ['panel', 'panel open'],
   ['dialog', 'dialog open'],
   ['foxBait', 'fox bait active'],
+  // A race or a ticket's game, from its start until the player leaves it: a badge over the course would lose it.
+  ['race', 'in a race'],
 ]);
 
 /**

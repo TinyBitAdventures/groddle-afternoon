@@ -58,6 +58,18 @@ describe('I1306: the new items deck', () => {
     assert.equal(h.turns.length, 0);
   });
 
+  it('goes away whole when a race starts under it', async () => {
+    const h = harness();
+    for (const r of rows('a', 'b')) h.deck.add([r]);
+    const turn = h.turns.shift()();
+    assert.ok(h.up());
+    h.deck.closeAll();
+    await turn;
+    assert.equal(h.up(), null);
+    assert.deepEqual(h.shown.map(([c]) => c), ['a']);
+    assert.match(read('public/js/features/races-feature.js'), /closeItemDiscovery/);
+  });
+
   it('the cross closes every card, and what comes later starts a new count', async () => {
     const h = harness();
     h.deck.add(rows('a', 'b', 'c'));

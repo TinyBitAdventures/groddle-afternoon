@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import { racesFeature } from '../public/js/features/races-feature.js?v=d178c68c';
-import { hogHaulMpFeature } from '../public/js/features/hog-haul-mp-feature.js?v=c9c7181b';
+import { racesFeature } from '../public/js/features/races-feature.js?v=b9bcfddc';
+import { hogHaulMpFeature } from '../public/js/features/hog-haul-mp-feature.js?v=0c687118';
 import {
   HOG_MP_TEXT,
   atPen,
@@ -125,13 +125,23 @@ describe('G349: the challenger\'s ticket in multiplayer', () => {
     client.fire('msg:race_ticket', { t: 'race_ticket', course: 'canyon_run', refund: false });
   });
 
-  it('a Great Hog Haul Ticket challenges the real players on the street', () => {
+  it('a Great Hog Haul Ticket challenges the real players on the street', async () => {
+    engine.toasts.length = 0;
     engine.inv[HOG_TICKET] = 1;
     engine.startHogHaulRace = () => { throw new Error('the solo stand-in must not run in multiplayer'); };
     assert.equal(racesFeature.runPackVerb(HOG_TICKET, 'activate', engine), true);
     assert.deepEqual(client.sent.at(-1), { kind: 'race_challenge', course: 'hogtie_piggy', ticket: HOG_TICKET });
     assert.equal(engine.inv[HOG_TICKET], 1, 'in the pack until the server spends it (G734)');
+    // Bought a moment ago: the ledger hears of it with the next save, so the page saves and asks once more by itself.
     client.fire('msg:race_refused', { t: 'race_refused', why: 'no_item', text: "You don't have enough of that item." });
+    const asked = () => client.sent.filter((m) => m.kind === 'race_challenge').length;
+    for (let i = 0; i < 50 && asked() < 2; i += 1) await new Promise((r) => setTimeout(r, 10));
+    assert.equal(asked(), 2, 'the same challenge again');
+    assert.deepEqual(client.sent.at(-1), { kind: 'race_challenge', course: 'hogtie_piggy', ticket: HOG_TICKET });
+    assert.deepEqual(engine.toasts, [], 'nothing is said about the first refusal');
+    client.fire('msg:race_refused', { t: 'race_refused', why: 'no_item', text: "You don't have enough of that item." });
+    assert.equal(asked(), 2, 'never a third time');
+    assert.equal(engine.toasts.length, 1);
     assert.equal(engine.inv[HOG_TICKET], 1, 'a refused challenge keeps it');
     assert.equal(racesFeature._state().record.pendingTicket, null);
   });
