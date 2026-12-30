@@ -1169,6 +1169,7 @@
         "KITTY_MEW",
         "MINE_HIT",
         "NEIGHBOUR_WAVE",
+        "NOTICE_ALERT",
         "QUEST_ACCEPT",
         "QUEST_OFFER",
         "QUOIN_CURRANTS",
@@ -6970,7 +6971,7 @@
     },
     {
       "id": "tower-apartments",
-      "title": "Apartments: Sabudana Drama Towers and Gregarious Towers reopened, each floor eight apartment doors to buy, each opening its apartment",
+      "title": "Apartments: Sabudana Drama Towers, Gregarious Towers and Egret Taun Towers reopened, each floor eight apartment doors to buy, each opening its apartment",
       "kind": "behaviour",
       "status": "kept",
       "where": [
@@ -6995,7 +6996,7 @@
         }
       ],
       "why": "Glitch's 2011 apartments were quarters laid out as tower floors (groups/quarter.js 450-487: '<Name>, floor <y>', homes '<y>## <Name>'), one home per player, house or apartment (inc_pols.js pols_canBuy 31-35); every interior and hall template is lost. Kept Glitch's: the floor and home names, the live hall itself on every reopened floor (Louise Pasture Villa's 2011 picture, Austin 2026-11-29: white plaster bays between timber pilasters, the hall kit's ceiling and flag floor, end walls, arched windows in bays 3, 6, 7 and 10, the red rug on the lift, nothing in front of the doors, from the CC0 apartment hall kit), its eight doors at their fixed bays and their numbers by tens with the lift's slot left out (Louise Pasture Villa's 2011 picture: 110-140, 160-190), door_asset_apartment_pol with its For Sale plaque while unsold (DoorView.as 228-232) and its number in its own digits (its showNumber, 233-235), ELEVATOR_MUSIC over lift moves (quarter.js getConnectionData 765, getExitConnectionData 777), one home across lots and apartments (until 2026-11-30: since then one Quarter lot and one apartment each, ours). Ours: no Your Papers (Glitch: 1,500 currants and papers; the 1,500 since 2026-11-30, housing-prices), the lift's menu notes how many doors a floor has for sale, and the home card names the door it went through ('Entering 240 Gregarious Towers', as Glitch's card named the quarter house). Since 2026-11-30 the door opens the apartment itself (apartment-interior), no longer the owner's home street.",
-      "ruling": "Austin 2026-11-29: the plan's four picks: an apartment is a door to your home (like a Quarter lot), free, two towers first (Sabudana Drama and Gregarious; Hauki Seeks Manor, Egret Taun and Hakusan Heaps stay abandoned, opening more a data entry), one lot across quarters and apartments; Austin 2026-11-30: Apartment 1's 1,500 currants, 80% back on selling, apartments held then stay free (housing-prices); Austin 2026-11-30: one Quarter lot and one apartment at the same time (one of each); Austin 2026-11-30: the door leading to the home street is not how Glitch worked: review the references and improve the apartment (apartment-interior)",
+      "ruling": "Austin 2026-11-29: the plan's four picks: an apartment is a door to your home (like a Quarter lot), free, two towers first (Sabudana Drama and Gregarious; Hauki Seeks Manor, Egret Taun and Hakusan Heaps stay abandoned, opening more a data entry), one lot across quarters and apartments; Austin 2026-12-30: one more tower, Egret Taun Towers; Austin 2026-11-30: Apartment 1's 1,500 currants, 80% back on selling, apartments held then stay free (housing-prices); Austin 2026-11-30: one Quarter lot and one apartment at the same time (one of each); Austin 2026-11-30: the door leading to the home street is not how Glitch worked: review the references and improve the apartment (apartment-interior)",
       "noCompare": "Tiny Speck's own apartment door and hall decos; nothing new was drawn.",
       "rows": [
         "G144",
@@ -12581,10 +12582,13 @@
         {
           "file": "public/js/home-house.js",
           "symbol": "houseLines (the lot house)"
+        },
+        {
+          "file": "public/js/house-roofs.js"
         }
       ],
       "why": "Glitch's POL houses stood no lines (flat-roof-lines). #1008 gave only the flat roofs one, so on Marylpole Mount and Mien Evoke Quarters most houses (the large and medium meadow houses) could not be stood on; four players asked to jump on Quarter house roofs as on a home street's Frog House (I367). Each pitched roof is a polyline read off its 2x art's alpha by tools/lot-house-roofs/measure.py: the silhouette's top column by column across the roof (the art's top half), a chimney bridged so the line runs behind it, kept no steeper than 1.5 up for 1 across (2 would be a wall, street-model.js STEEP_SIDE_RISE), sunk 4 px into the shingles and simplified: the left eave's tip, up the front gable to the peak, along the ridge running back and down the back slope to the right eave. Each segment is a one-way floor (pc_perm -1) a jump lands on from below, joined end to end, marked roof (rooftop jump off and stargazing, as a flat roof); players only, never in the way of reach; walking off either eave falls to the street. No hatch (roof-hatch.js keeps to flat roofs). Getting up: the eaves stand about 165 to 215 px over the street and the peaks 285 to 340, above a plain jump (142 px; 158 at the most) except where a block's ground slopes, so a triple jump gets a player up, as onto the flat roofs and Glitch's Frog House top (343). The jump sweep (tests/quarter-roofs-367.test.js) finds no pocket and no way past a street's end.",
-      "ruling": "Austin 2026-12-10 (I367): \"Allow jumping on Quarter house roofs.\" This supersedes, for the Quarter houses, 2026-12-05's \"only if it's a flat design\" (flat-roof-lines).",
+      "ruling": "Austin 2026-12-10 (I367): \"Allow jumping on Quarter house roofs.\" This supersedes, for the Quarter houses, 2026-12-05's \"only if it's a flat design\" (flat-roof-lines).; Austin 2026-12-30: \"Can we allow folks to walk on these roofs?\" (the Groddle Cottage, Tiny Hominid House and House of Orient)",
       "rows": []
     },
     {
@@ -17976,25 +17980,6 @@
       "rows": []
     },
     {
-      "id": "auctions-key-o",
-      "title": "O opens and closes Auctions",
-      "kind": "UI",
-      "status": "kept",
-      "where": [
-        {
-          "file": "public/js/client-hotkeys.js"
-        },
-        {
-          "file": "public/js/features/auctions-feature.js",
-          "symbol": "auctionsKey"
-        }
-      ],
-      "why": "Glitch's client had no key for the Auction House, and O did nothing. Players online open Auctions all day from the menu.",
-      "ruling": "Austin 2026-12-30 (idea I1266): the letter O.",
-      "noCompare": "A key has no picture.",
-      "rows": []
-    },
-    {
       "id": "pocket-size-potion",
       "title": "The Pocket-Size Potion: one drink keeps you small to look at for 30 minutes",
       "kind": "content",
@@ -18034,6 +18019,41 @@
       ]
     },
     {
+      "id": "auctions-key-o",
+      "title": "O opens and closes Auctions",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/client-hotkeys.js"
+        },
+        {
+          "file": "public/js/features/auctions-feature.js",
+          "symbol": "auctionsKey"
+        }
+      ],
+      "why": "Glitch's client had no key for the Auction House, and O did nothing. Players online open Auctions all day from the menu.",
+      "ruling": "Austin 2026-12-30 (idea I1266): the letter O.",
+      "noCompare": "A key has no picture.",
+      "rows": []
+    },
+    {
+      "id": "meditation-musicblock",
+      "title": "A Musicblock may play while you meditate",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/features/meditation-feature.js",
+          "symbol": "playsTune, onPlayerActed"
+        }
+      ],
+      "why": "Glitch ended a meditation on any player message but the orb's own (players/player.js 1832-1883 meditation_ok_verbs), a Musicblock's play too. A tune is what people want while they sit still, and it gives nothing worth guarding. Tunes only: walking, chatting and every other act still end a meditation.",
+      "ruling": "Austin 2026-12-30 (idea I1256): Musicblocks may play while you meditate; everything else still ends it (the one exception to #814, 2026-11-29).",
+      "noCompare": "A rule, with nothing to picture.",
+      "rows": []
+    },
+    {
       "id": "keeps-the-doctor-away",
       "title": "Keeps the Doctor Away, a badge for starting Apple a Day 101 times",
       "kind": "content",
@@ -18054,42 +18074,6 @@
       "why": "Apple a Day is Glitch's buff, and none of its badges counted it. One badge at 101, 150 iMG and 20 favor with Mab, as Bacon Saver pays. An apple eaten while the buff runs counts nothing.",
       "ruling": "Austin 2026-12-30 (idea I1322): build it, with Mab.",
       "noCompare": "A new badge in the remake's own badge style, round Tiny Speck's Apple.",
-      "rows": []
-    },
-    {
-      "id": "map-lately-visited",
-      "title": "The Map's search lists the streets you were on last",
-      "kind": "UI",
-      "status": "kept",
-      "where": [
-        {
-          "file": "public/js/map-graph.js",
-          "symbol": "latelyVisited"
-        },
-        {
-          "file": "public/js/combobox.js",
-          "symbol": "shownOptions (idleOnly)"
-        }
-      ],
-      "why": "Glitch's map search was empty until you typed (LocationSearchMap.as). Ours lists five streets, newest first, with how long ago, from the visit times the save already keeps. Homes, quest rooms and hidden places are left out, as in the search.",
-      "ruling": "Austin 2026-12-30 (idea I1327): build it.",
-      "noCompare": "A list in the remake's own picker.",
-      "rows": []
-    },
-    {
-      "id": "meditation-musicblock",
-      "title": "A Musicblock may play while you meditate",
-      "kind": "behaviour",
-      "status": "kept",
-      "where": [
-        {
-          "file": "public/js/features/meditation-feature.js",
-          "symbol": "playsTune, onPlayerActed"
-        }
-      ],
-      "why": "Glitch ended a meditation on any player message but the orb's own (players/player.js 1832-1883 meditation_ok_verbs), a Musicblock's play too. A tune is what people want while they sit still, and it gives nothing worth guarding. Tunes only: walking, chatting and every other act still end a meditation.",
-      "ruling": "Austin 2026-12-30 (idea I1256): Musicblocks may play while you meditate; everything else still ends it (the one exception to #814, 2026-11-29).",
-      "noCompare": "A rule, with nothing to picture.",
       "rows": []
     },
     {
@@ -18130,6 +18114,26 @@
       "why": "The hosted event's Party Hall is the remake's own. Players found it small once 20 people came, and its green floor flat. The wide one is 2,700 px, half as long again, at the same price and still for 30 guests. The grass is Glitch's own tufts, drawn only.",
       "ruling": "Austin 2026-12-30 (idea I1335): same price; real grass on the garden floor.",
       "noCompare": "Tiny Speck's own grass over the remake's own hall.",
+      "rows": []
+    },
+    {
+      "id": "map-lately-visited",
+      "title": "The Map's search lists the streets you were on last",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/map-graph.js",
+          "symbol": "latelyVisited"
+        },
+        {
+          "file": "public/js/combobox.js",
+          "symbol": "shownOptions (idleOnly)"
+        }
+      ],
+      "why": "Glitch's map search was empty until you typed (LocationSearchMap.as). Ours lists five streets, newest first, with how long ago, from the visit times the save already keeps. Homes, quest rooms and hidden places are left out, as in the search.",
+      "ruling": "Austin 2026-12-30 (idea I1327): build it.",
+      "noCompare": "A list in the remake's own picker.",
       "rows": []
     },
     {
@@ -20626,7 +20630,7 @@
     },
     {
       "id": "measured-autumn-day",
-      "title": "An Autumn Day: when each word comes up, the scrambled row you start with, and a thin bare tree for the great trunk's branches",
+      "title": "An Autumn Day: when each word comes up, and a thin bare tree for the great trunk's branches",
       "kind": "behaviour",
       "status": "proposed",
       "where": [
@@ -20735,6 +20739,86 @@
       "why": "The players' picture gives the whole place; Snaps and recordings show quoins on the left half only.",
       "noCompare": "Small choices inside a room measured from the players' picture.",
       "rows": []
+    },
+    {
+      "id": "chat-pins-polls-search",
+      "title": "Pins, polls and a search in chat",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/chat-extras.js"
+        },
+        {
+          "file": "public/js/features/chat-search-feature.js"
+        }
+      ],
+      "why": "Players asked for what a chat server has; Glitch's chat had none of it.",
+      "ruling": "Austin 2026-12-30, dec-30-chat-and-discord: build all",
+      "noCompare": "A window of our own; Glitch had nothing to compare.",
+      "rows": [
+        "I1345",
+        "I1342"
+      ]
+    },
+    {
+      "id": "chat-name-marks-colours",
+      "title": "Team mark, a few words of status, and a colour of your own for your name",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/name-marks.js"
+        },
+        {
+          "file": "public/js/features/name-colour-feature.js"
+        }
+      ],
+      "why": "Tells who is of the team and who is about, in chat and over bubbles.",
+      "ruling": "Austin 2026-12-30: build",
+      "noCompare": "Glitch had neither.",
+      "rows": [
+        "I1008",
+        "I1346",
+        "I1309"
+      ]
+    },
+    {
+      "id": "dance-command",
+      "title": "/dance: a dance made from the Glitchen's own poses",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/dance.js"
+        }
+      ],
+      "why": "Players asked to dance.",
+      "ruling": "Austin 2026-12-30: \"Feel free to design something\"",
+      "noCompare": "Glitch had no dance.",
+      "rows": [
+        "I1332"
+      ]
+    },
+    {
+      "id": "notice-alert-sound",
+      "title": "A soft note for a notice about you, one at a time",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/alert-sound.js"
+        },
+        {
+          "file": "build-sound-keys.mjs"
+        }
+      ],
+      "why": "The Activity area had no sound; one note at the chat sound's pitch says something is about you.",
+      "ruling": "Austin 2026-12-30: \"a simplify version of the current chat sound\"",
+      "noCompare": "A sound; nothing to compare side by side.",
+      "rows": [
+        "W383"
+      ]
     }
   ]
 }

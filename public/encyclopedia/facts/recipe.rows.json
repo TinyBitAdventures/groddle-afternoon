@@ -224,6 +224,7 @@
 {"s":"recipe","id":"plain_metal","n":"Plain Metal Ingot recipe","g":"Smelter Smelting","st":"source","ic":"assets/sprites/icons/plain_metal.webp","h":"encyclopedia/items/plain_metal/#recipe-plain_metal"},
 {"s":"recipe","id":"plain_noodles","n":"Plain Noodles recipe","g":"Frying Pan Cheffery I","st":"source","ic":"assets/sprites/icons/plain_noodles.webp","h":"encyclopedia/items/plain_noodles/#recipe-plain_noodles"},
 {"s":"recipe","id":"change_plum","n":"Plum recipe","g":"Fruit Changing Machine","st":"source","ic":"assets/sprites/icons/plum.webp","h":"encyclopedia/items/plum/#recipe-change_plum"},
+{"s":"recipe","id":"potion_pocket_size","n":"Pocket-Size Potion recipe","g":"Cauldron Potionmaking III","st":"source","ic":"assets/sprites/icons/potion_pocket_size.webp","h":"encyclopedia/items/potion_pocket_size/#recipe-potion_pocket_size"},
 {"s":"recipe","id":"potato_patty","n":"Potato Patty recipe","g":"Knife & Board EZ Cooking II","st":"source","ic":"assets/sprites/icons/potato_patty.webp","h":"encyclopedia/items/potato_patty/#recipe-potato_patty"},
 {"s":"recipe","id":"potcorn","n":"Potcorn recipe","g":"Awesome Pot Master Chef I","st":"source","ic":"assets/sprites/icons/potcorn.webp","h":"encyclopedia/items/potcorn/#recipe-potcorn"},
 {"s":"recipe","id":"potians_feast","n":"Potian's Feast recipe","g":"Awesome Pot Master Chef II","st":"source","ic":"assets/sprites/icons/potians_feast.webp","h":"encyclopedia/items/potians_feast/#recipe-potians_feast"},
