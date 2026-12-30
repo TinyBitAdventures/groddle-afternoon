@@ -134,6 +134,8 @@ describe('encyclopedia', () => {
       const html = read(file);
       for (const [, href] of html.matchAll(/ (?:href|src|data-icon)="([^"]+)"/g)) {
         if (/^(?:https?|mailto):/.test(href) || servedByMinn(href)) continue;
+        // I958: "See them in the game" starts the game on that item's auctions (js/auctions.js).
+        if (/^(\.\.\/)+play\/online\/#auctions=[a-z0-9_]+$/.test(href)) continue;
         const [path, hash] = href.replace(/\?[^#]*/, '').split('#');
         const target = resolve(pub, file, '..', path);
         const f = path.endsWith('/') || path === '' ? join(target, 'index.html') : target;

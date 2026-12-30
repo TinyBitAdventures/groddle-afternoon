@@ -87,6 +87,8 @@ export function pageFacts(html) {
     .replace(/<p class="(?:cat-source|section-lead|ency-lead-small|cat-status-text|cat-muted)[^"]*"[\s\S]*?<\/p>/g, ' ')
     // Where a store stands (the Sold by cards' streets) is the store's fact, not the item's: search finds the store.
     .replace(/<p class="ency-vendor-where">[\s\S]*?<\/p>/g, ' ')
+    // I958's hidden "On auction now" (tools/catalog/build.mjs onAuction): what is for sale right now is no fact.
+    .replace(/<div class="ency-auctions"[\s\S]*?<a class="ency-auctions-go"[\s\S]*?<\/a>/g, ' ')
     .replace(/<img\b[^>]*>/g, ' ')
     .replace(/<span class="ency-sep">([^<]*)<\/span>/g, '$1')
     // A tile's small line ("keeps it", "learn it first") says how it is linked, not what it is.

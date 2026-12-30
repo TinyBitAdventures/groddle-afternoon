@@ -251,7 +251,7 @@ describe('every page that runs scripts loads the map and the hook first', () => 
   // Scripts that fetch nothing of the game's data, so they need no map: site/theme.js, and the street
   // pages' encyclopedia/street-live.js (G1277, #686), which asks only the site's streets/live route
   // (a per-street count the site keeps, no file to key). Each is held to that below.
-  const SITE_ONLY = /(^|\/)(site\/theme|encyclopedia\/street-live)\.js$/;
+  const SITE_ONLY = /(^|\/)(site\/theme|encyclopedia\/street-live|encyclopedia\/auctions-now)\.js$/;
   const needsHook = (html) => [...html.matchAll(scriptTag)].some((m) => {
     const src = srcOf(m[1]);
     if (src && SITE_ONLY.test(src.split('?')[0])) return false;
@@ -280,6 +280,16 @@ describe('every page that runs scripts loads the map and the hook first', () => 
     for (const page of git(root, 'ls-files', 'public/encyclopedia/streets').split('\n').filter((f) => f.endsWith('.html'))) {
       const url = /data-live-url="([^"]+)"/.exec(read(page))?.[1];
       if (url) assert.match(url, /^(\.\.\/)+wp-json\/groddle\/v1\/streets\/(live|today)$/, page);
+    }
+  });
+
+  it('encyclopedia/auctions-now.js fetches nothing but the site\'s auction counts, imports nothing', () => {
+    const now = read('public/encyclopedia/auctions-now.js');
+    assert.equal([...now.matchAll(/\bfetch(?:Fn)?\s*\(/g)].length >= 1, true);
+    assert.doesNotMatch(now, /^\s*import\b|\bimport\s*\(|\.src\s*=|new Image\b/m);
+    for (const page of git(root, 'ls-files', 'public/encyclopedia/items').split('\n').filter((f) => f.endsWith('.html'))) {
+      const url = /data-auctions-url="([^"]+)"/.exec(read(page))?.[1];
+      if (url) assert.match(url, /^(\.\.\/)+wp-json\/groddle\/v1\/auctions\/now$/, page);
     }
   });
 

@@ -98,6 +98,8 @@ describe('item catalog', () => {
         const music = /musicblocks\/#([a-z0-9_]+)$/.exec(href);
         if (music) { assert.ok(musicCards.has(music[1]), `${page.file}: ${href}`); continue; }
         if (minnServed(href)) continue;
+        // I958: "See them in the game" starts the game on that item's auctions (js/auctions.js).
+        if (/^(\.\.\/)+play\/online\/#auctions=[a-z0-9_]+$/.test(href)) continue;
         const [path, hash] = href.replace(/\?[^#]*/, '').split('#');
         const target = resolve(pub, page.file, '..', path);
         const file = path.endsWith('/') || path === '' ? join(target, 'index.html') : target;

@@ -15,7 +15,7 @@
   "game:public/js/features/home-machines-feature.js": {"old":5,"model":2,"how":"reason","why":"A machine stands in the owner's apartment, treehouse and extra Quarter houses, never in an Alakol estate (Austin 2026-12-30, I1277): its rooms are on several levels and a machine remembers only its x."},
   "game:public/js/features/home-storage-feature.js": {"old":28,"model":14,"how":"model"},
   "game:public/js/features/home-street-mp-feature.js": {"old":2,"model":1,"how":"model"},
-  "game:public/js/features/homes-feature.js": {"old":247,"model":90,"elses":6,"how":"model","elseWhy":"Only an apartment or a treehouse reaches these six: the kinds are the two keys of otherRooms, or a model home is answered in the line before (homeRoomParts, giveBackRoom, restoreBuyback, homeFinderGo)."},
+  "game:public/js/features/homes-feature.js": {"old":248,"model":90,"elses":6,"how":"model","elseWhy":"Only an apartment or a treehouse reaches these six: the kinds are the two keys of otherRooms, or a model home is answered in the line before (homeRoomParts, giveBackRoom, restoreBuyback, homeFinderGo)."},
   "game:public/js/features/housing-showroom-feature.js": {"old":7,"model":0,"how":"reason","why":"Showroom and Testers' Lab try-outs: a model home's can wait (plan C)."},
   "game:public/js/features/item-finder-feature.js": {"old":10,"model":4,"how":"model"},
   "game:public/js/features/key-ring-feature.js": {"old":3,"model":1,"how":"model"},

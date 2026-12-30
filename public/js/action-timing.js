@@ -32,7 +32,7 @@ export const INSTANT_VERBS = new Set([
 export const DEFAULT_VERBS = new Set([
   'butter_up', 'capture', 'celebrate', 'copy', 'cubimal_battle_pickup', 'deliver', 'disperse', 'dragon_pet', 'enjoy', 'flip',
   'furn_dont_sell', 'incubate', 'map_thing_pickup', 'mourn', 'notice', 'party_space_kick', 'pick_up', 'pile_collect',
-  'pole_pickup', 'pull_string', 'questverb_give_cubimal', 'questverb_slather', 'spin',
+  'play_crowns', 'play_mayhem', 'pole_pickup', 'pull_string', 'questverb_give_cubimal', 'questverb_slather', 'spin',
   // `*`: one a number (a community map's own verbs).
   'creature_*',
 ]);
