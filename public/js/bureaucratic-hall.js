@@ -113,28 +113,41 @@ export const HALL_LAYOUT = Object.freeze({
 });
 
 /**
- * G1232 (#645): the office behind the counter, as 2012 footage of a hall shows it (a filing
- * cabinet, a grey cubicle with a lizard bureaucrat at a computer playing a farm game, two more
- * cabinets), from Tiny Speck's own decos (CC0). The halls' XML is lost; the cubicle's pieces, their
- * sizes and how they stand together are the Institute of Ocular Testing's (GNV1T7PCUM53T25.xml,
- * which reuses the hall's set: cubicle_desk, cubicle_wall_left and _right, cubicle_cabinet_stack,
- * bureaucrat_farmgame), its desk set at x 1790 on the back room's floor (backdrop y 492). The
- * computer's screen plays the deco's own timeline (bureaucrat_farmgame, js/deco-anim.js), a new
- * picture of the farm every few seconds. The counter and the bureaucrats stand in front of it all
- * (game.js drawHallOffice draws it into the backdrop's layer).
+ * G1232 (#645): the office behind the counter (a filing cabinet, a grey cubicle with a lizard
+ * bureaucrat at a computer playing a farm game, two more cabinets, and grey partitions on to the
+ * right wall), from Tiny Speck's own decos (CC0). The halls' XML is lost. W260: every piece stands
+ * where a whole-room snap of a hall shows it (Eleven snaps, Bureaucratic Hall, 2210 x 700, the
+ * stage's own size), fitted to the pixel; before, the cubicle was set out by the Institute of Ocular
+ * Testing's (GNV1T7PCUM53T25.xml, which reuses the hall's set) a hundred pixels to the right, with
+ * no partitions. The computer's screen plays the deco's own timeline (bureaucrat_farmgame,
+ * js/deco-anim.js), a new picture of the farm every few seconds. The counter and the bureaucrats
+ * stand in front of it all (game.js drawHallOffice draws it into the backdrop's layer).
  */
 export const HALL_OFFICE = Object.freeze({
-  floor: 492,
-  /** [deco, x, y offset from the floor], back to front (the Institute's z order). */
+  floor: 509,
+  /**
+   * [deco, x, y offset from the floor, px cut off its top], back to front (the Institute's z order).
+   * The last partitions are plain panels in the snap; that deco is lost, so they are the right
+   * wall's panel, the same to the pixel, without the fin at its top left corner.
+   */
   pieces: Object.freeze([
-    ['cubicle_cabinet_stack', 1645, 0],
-    ['cubicle_desk', 1790, -6],
-    ['cubicle_wall_left', 1913, 17],
-    ['cubicle_cabinet_stack', 2032, 0],
-    ['cubicle_cabinet_stack', 2128, 0],
-    ['bureaucrat_farmgame', 1796, 2],
-    ['cubicle_wall_right', 1730, 17],
+    ['cubicle_cabinet_stack', 1538, 0],
+    ['cubicle_desk', 1684, 8],
+    ['cubicle_wall_left', 1796.5, 21],
+    ['cubicle_cabinet_stack', 1851.5, 0],
+    ['cubicle_cabinet_stack', 1941.5, 0],
+    ['bureaucrat_farmgame', 1686, 12],
+    ['cubicle_wall_right', 1623, 22],
+    ['cubicle_wall_right', 2042, 18],
+    ['cubicle_wall_right', 2099, 18, 5.5],
+    ['cubicle_wall_right', 2156, 18, 5.5],
+    ['cubicle_wall_right', 2213, 18, 5.5],
   ]),
+  /**
+   * Ours: the partitions carry on over the strip a wide screen shows past the room's right end, where the
+   * wall and floor are drawn on (game.js buildSceneEdgeMirror); the row starts again from the last one inside.
+   */
+  pastEnd: Object.freeze(Array.from({ length: 20 }, (_, i) => 2213 + 57 * i).map((x) => Object.freeze(['cubicle_wall_right', x, 18, 5.5]))),
 });
 
 /**

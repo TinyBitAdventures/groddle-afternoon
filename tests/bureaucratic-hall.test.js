@@ -398,17 +398,23 @@ describe('G1232 (#645): the office behind the counter, and the TV in front of th
   it('a cabinet, the cubicle with the lizard at his computer, two more cabinets, as the 2012 footage shows', () => {
     const names = HALL_OFFICE.pieces.map(([n]) => n);
     assert.equal(names.filter((n) => n === 'cubicle_cabinet_stack').length, 3);
-    for (const n of ['cubicle_desk', 'cubicle_wall_left', 'cubicle_wall_right', 'bureaucrat_farmgame']) assert.equal(names.filter((x) => x === n).length, 1, n);
+    for (const n of ['cubicle_desk', 'cubicle_wall_left', 'bureaucrat_farmgame']) assert.equal(names.filter((x) => x === n).length, 1, n);
     // Left to right: cabinet, the cubicle (its right-hand wall piece on the left, as the Institute stands it), two cabinets.
     const x = (n) => HALL_OFFICE.pieces.filter(([m]) => m === n).map(([, px]) => px);
     const [cab1, cab2, cab3] = x('cubicle_cabinet_stack');
     assert.ok(cab1 < x('cubicle_wall_right')[0] && x('cubicle_wall_right')[0] < x('cubicle_desk')[0] && x('cubicle_desk')[0] < x('cubicle_wall_left')[0] && x('cubicle_wall_left')[0] < cab2 && cab2 < cab3);
-    // The Institute of Ocular Testing's own spacing: wall 59 px and 123 px either side of the desk, the lizard 6 px right of it.
-    assert.equal(x('cubicle_desk')[0] - x('cubicle_wall_right')[0], 481 - 421);
-    assert.equal(x('cubicle_wall_left')[0] - x('cubicle_desk')[0], 421 - 298);
-    assert.equal(x('bureaucrat_farmgame')[0] - x('cubicle_desk')[0], 421 - 415);
-    // In the back room behind the counter: past the counter opening's left edge, inside the backdrop.
-    for (const [n, px] of HALL_OFFICE.pieces) assert.ok(px > HALL_LAYOUT.counterLeft && px < HALL.width, n);
+    // W260: where Glitch's own whole-room snap has them (2210 x 700, the stage's size): the cabinets' feet at 509.
+    assert.deepEqual([cab1, cab2, cab3, HALL_OFFICE.floor], [1538, 1851.5, 1941.5, 509]);
+    // The partitions run on to the right wall, 57 px each; only the first keeps its fin.
+    const walls = HALL_OFFICE.pieces.filter(([n]) => n === 'cubicle_wall_right');
+    assert.deepEqual(walls.map(([, px]) => px), [1623, 2042, 2099, 2156, 2213]);
+    assert.deepEqual(walls.map(([, , , cut]) => cut || 0), [0, 0, 5.5, 5.5, 5.5]);
+    assert.ok(2213 - 46 + 57 >= HALL.width, 'up to the wall');
+    // Past the end on a wide screen they carry on, from the last one inside, at the same spacing.
+    assert.deepEqual(HALL_OFFICE.pastEnd.slice(0, 3).map(([, px]) => px), [2213, 2270, 2327]);
+    assert.ok(HALL_OFFICE.pastEnd.at(-1)[1] > HALL.width + 600, 'past the widest strip');
+    // In the back room behind the counter: past the counter opening's left edge.
+    for (const [n, px] of HALL_OFFICE.pieces) assert.ok(px - 50 > 1470 && px < HALL.width + 2, n);
     // The front wall piece stands in front of the lizard, the desk behind him (the Institute's z: 49, 24, 22).
     assert.ok(names.indexOf('cubicle_desk') < names.indexOf('bureaucrat_farmgame') && names.indexOf('bureaucrat_farmgame') < names.indexOf('cubicle_wall_right'));
   });
@@ -419,7 +425,7 @@ describe('G1232 (#645): the office behind the counter, and the TV in front of th
     assert.match(pub('js/deco-anim-list.js'), /\["bureaucrat_farmgame", \[195,/);
     const game = pub('game.js');
     assert.match(game, /attachAnim\(PIXI, spr, name, \{ clock: performance\.now\(\)/);
-    assert.match(game, /if \(name !== 'bureaucrat_farmgame'\) \{\n      deco\(name, x, y, \{ ay: 1 \}\);/);
+    assert.match(game, /if \(name !== 'bureaucrat_farmgame'\) \{\n      drawHallPartition\(deco\(name, x, y, \{ ay: 1 \}\), cut\);/);
   });
 
   it('the backdrop draws the light first and the TV over it, then the office (game, loading card and street map alike)', () => {

@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sceneEdgeObjects } from '../public/js/street-render.js?v=fe7d5bd4';
+import { sceneEdgeObjects } from '../public/js/street-render.js?v=97cc3875';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -84,9 +84,24 @@ async function pastTheEnd(browser, base, hall, screen) {
       const y0 = Math.round(rect.top * dpr);
       const y1 = Math.min(height, Math.round(rect.bottom * dpr));
       // Rows whose colour changes along them (a cabinet's edge, a drawer, a handle): a band has none.
+      // W260: but the office's grey partitions carry on there (bureaucratic-hall.js HALL_OFFICE.pastEnd): their rows are
+      // counted apart, one light edge every 57 px and no cabinet's drawers.
+      const wallTop = Math.round((rect.top + (f.worldY + 330) * scale) * dpr);
+      const wallFoot = Math.round((rect.top + (f.worldY + 545) * scale) * dpr);
       let rows = 0;
       let busy = 0;
+      let grey = 0;
+      let wall = 0;
       for (let y = y0; y < y1; y++) {
+        if (y >= wallTop && y < wallFoot) {
+          for (let x = x0; x < x1; x++) {
+            const i = (y * width + x) * 4;
+            wall++;
+            // The partitions are a cool grey; the cabinets and the back wall are brown (more red than blue).
+            if (data[i + 2] >= data[i] - 4) grey++;
+          }
+          continue;
+        }
         let sum = 0;
         for (let x = x0; x < x1; x++) {
           const i = (y * width + x) * 4;
@@ -96,7 +111,7 @@ async function pastTheEnd(browser, base, hall, screen) {
         rows++;
         if (sum / Math.max(1, x1 - x0) > 6) busy++;
       }
-      return { mirror: canvas.dataset.sceneEdgeMirror || '', camX: f.camX, x0, x1, rows, busy };
+      return { mirror: canvas.dataset.sceneEdgeMirror || '', camX: f.camX, x0, x1, rows, busy, grey: grey / Math.max(1, wall) };
     }, png);
   } finally {
     await ctx.close();
@@ -129,6 +144,7 @@ describe('scene edge in the game: the three Bureaucratic Halls, drawer open', { 
       assert.ok(s.x1 - s.x0 > 20, `the strip past the end is on screen: ${JSON.stringify(s)}`);
       // A band changes nothing along a row; a flipped copy of the end has cabinets, drawers and handles.
       assert.ok(s.rows > 100 && s.busy <= s.rows * 0.01, `past the end: ${JSON.stringify(seen)}`);
+      assert.ok(s.grey > 0.5, `the partitions carry on, not cabinets: ${JSON.stringify(seen)}`);
     }
   });
 });

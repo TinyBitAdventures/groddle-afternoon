@@ -57,13 +57,13 @@
 import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=7a614886';
-import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=e14f8a25';
-import { listDroppedStacks } from '../world-items.js?v=a9c6024b';
-import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=123778ef';
+import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=efaa113d';
+import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=221328fd';
+import { listDroppedStacks } from '../world-items.js?v=1b5e4780';
+import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=c04cfcb0';
 import { readPlaceName } from '../home-rooms.js?v=6bb87bd6';
-import { towerApi } from './home-tower-feature.js?v=dcdbf5b1';
-import { cabinetTake, isCabinetClass } from '../home-storage.js?v=2c12bcef';
+import { towerApi } from './home-tower-feature.js?v=8e9d57fe';
+import { cabinetTake, isCabinetClass } from '../home-storage.js?v=3f4bd25e';
 import {
   CRAFTYBOT,
   CRAFTYBOT_BOX,
@@ -117,10 +117,11 @@ import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a34d82e0'
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=2c09f704';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
+import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from '../overlays.js?v=e70fb683';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=b3122661';
-import { acceptOffer } from '../quest-offers.js?v=bfbcc579';
-import { parseQuestConversation } from '../quests.js?v=1a36ed65';
+import { acceptOffer } from '../quest-offers.js?v=9489ec2d';
+import { parseQuestConversation } from '../quests.js?v=6457c8ce';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=9beadec2';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
@@ -1691,26 +1692,39 @@ function hideHeldTools(engine) {
   }
 }
 
+/** W260: the bot's overlay is 40 x 40 with `bubble: true` (npc_crafty_bot.js 1163-1178): Tiny Speck's thought bubble, as over a worker. */
+const BOT_BUBBLE = overlayBubbleBox(40, 40);
+
 function showOverlay(engine, cls) {
   const v = view?.bot;
   if (!v || !cls) return;
   const { PIXI } = engine;
-  v.overlay?.destroy?.();
+  v.overlay?.destroy?.({ children: true });
   const c = new PIXI.Container();
-  const g = new PIXI.Graphics();
-  g.roundRect(-26, -26, 52, 52, 12).fill({ color: 0xffffff, alpha: 0.95 }).stroke({ width: 1.5, color: 0xc9c2b2 });
-  g.moveTo(-6, 26).lineTo(0, 34).lineTo(6, 26).fill({ color: 0xffffff, alpha: 0.95 });
+  const bubble = new PIXI.Sprite(textureFromUrl(OVERLAY_BUBBLE_URL, { scale: 4, resolution: 4 }));
+  anchorBottomCentre(bubble, 'held');
+  bubble.label = 'craftybot-bubble';
+  const fitBubble = () => {
+    if (bubble.destroyed) return;
+    bubble.width = BOT_BUBBLE.w;
+    bubble.height = BOT_BUBBLE.h;
+  };
+  if (isLoaded(bubble.texture.source)) fitBubble();
+  else onLoaded(bubble.texture.source, fitBubble);
   const icon = new PIXI.Sprite(textureFromUrl(itemIcon(cls)));
   icon.anchor.set(0.5);
+  icon.y = -(BOT_BUBBLE.artBottom + 20);
   const fit = () => {
+    if (icon.destroyed) return;
     const w = icon.texture.orig?.width || icon.texture.width || 40;
     const h = icon.texture.orig?.height || icon.texture.height || 40;
     icon.scale.set(Math.min(40 / w, 40 / h, 1.2));
   };
   if (isLoaded(icon.texture.source)) fit();
   else onLoaded(icon.texture.source, fit);
-  c.addChild(g, icon);
-  c.y = -175;
+  c.addChild(bubble, icon);
+  // The bubble's point, just over the bot's head (where the old box's tail ended).
+  c.y = -141;
   c.zIndex = 60;
   v.container.addChild(c);
   v.overlay = c;

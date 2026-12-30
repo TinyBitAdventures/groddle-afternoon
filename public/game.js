@@ -3568,7 +3568,16 @@ let sceneMirror = null;
 
 function dropSceneMirror() {
   if (!sceneMirror) return;
-  const { sprite, rt } = sceneMirror;
+  const { sprite, rt, bg } = sceneMirror;
+  // The scene's own art for past its end goes back into it, hidden, or away with it.
+  const endArt = sprite && bg?.endArt;
+  if (endArt && !endArt.destroyed) {
+    if (bg.destroyed) endArt.destroy({ children: true });
+    else {
+      endArt.visible = false;
+      bg.addChild(endArt);
+    }
+  }
   if (sprite && !sprite.destroyed) sprite.destroy();
   rt?.destroy(true);
   sceneMirror = null;
@@ -3657,6 +3666,12 @@ function buildSceneEdgeMirror(width, builds) {
   sprite.position.set(bg.x + sx, bg.y);
   sprite.width = WORLD_W + width - sx;
   world.addChildAt(sprite, world.getChildIndex(bg) + 1);
+  // What the room has to stand over the band (W260: the hall's partitions).
+  if (bg.endArt && !bg.endArt.destroyed) {
+    world.addChildAt(bg.endArt, world.getChildIndex(sprite) + 1);
+    bg.endArt.position.set(bg.x, bg.y);
+    bg.endArt.visible = true;
+  }
   sceneMirror = { bg, width, builds, at: performance.now(), sprite, rt, left: hidden.length };
   if (app?.canvas) app.canvas.dataset.sceneEdgeMirror = `${width}x${height}@${builds}:band:${hidden.length}`;
 }
@@ -18946,6 +18961,8 @@ const engine = {
   },
   /** #833 follow-up: Make on that recipe; its Back pill and finished pane say `label` and run `back`. */
   openMakeFor: (key, { label = '', back = null } = {}) => openMakeFor(key, { label, back }),
+  /** #2107: Make on a hand tool's own list (Allspice's Grind). */
+  openMakeWith: (tool) => openMakePanel(null, { tool, pinned: true }),
   /** #247: a hand tool (or the Test Tube) is making something: a machine can't start (inc_making.js making_is_making 1736-1756). */
   makingNow: () => makingNow(),
   /**
@@ -25868,12 +25885,34 @@ function drawBureaucraticHall() {
   return layer;
 }
 
+/** W260: a partition without its fin: only what is under the cut shows (the deco is 191 px tall on the stage). */
+function drawHallPartition(spr, cut) {
+  if (!cut) return;
+  const under = new PIXI.Graphics().rect(spr.x - 46, spr.y - 191 + cut, 92, 191).fill(0xffffff);
+  spr.parent.addChild(under);
+  spr.mask = under;
+}
+
 /** G1232 (#645): the office behind the counter (js/bureaucratic-hall.js HALL_OFFICE). */
 function drawHallOffice(layer, deco) {
-  for (const [name, x, dy] of HALL_OFFICE.pieces) {
+  // W260: the partitions past the room's end, over the band a wide screen shows there (buildSceneEdgeMirror).
+  layer.endArt = new PIXI.Container();
+  layer.endArt.label = 'bureaucratic-hall-past-end';
+  layer.endArt.eventMode = 'none';
+  layer.endArt.visible = false;
+  layer.addChild(layer.endArt);
+  for (const [name, x, dy, cut] of HALL_OFFICE.pastEnd) {
+    const spr = new PIXI.Sprite(textureFromUrl(`assets/decos/groddle/${name}.png`));
+    spr.anchor.set(0.5, 1);
+    spr.position.set(x, HALL_OFFICE.floor + dy);
+    spr.scale.set(0.5);
+    layer.endArt.addChild(spr);
+    drawHallPartition(spr, cut);
+  }
+  for (const [name, x, dy, cut = 0] of HALL_OFFICE.pieces) {
     const y = HALL_OFFICE.floor + dy;
     if (name !== 'bureaucrat_farmgame') {
-      deco(name, x, y, { ay: 1 });
+      drawHallPartition(deco(name, x, y, { ay: 1 }), cut);
       continue;
     }
     // The still until the timeline's strip is in, then the loop (as street-render plays a placed deco).
