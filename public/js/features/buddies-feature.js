@@ -367,7 +367,7 @@ function createSession(engine, client) {
 
   /** The picture: the drawer's round head, the green dot when online (amber when AFK, dimmed offline by CSS). */
   function face(entry, on, afk = false) {
-    const av = faces.avatar({ id: entry.id, name: entry.name, face: buddyFaceUrl(entry.id) }, { className: 'buddy-av' });
+    const av = faces.avatar({ id: entry.id, name: entry.name, face: entry.face || buddyFaceUrl(entry.id) }, { className: 'buddy-av' });
     if (on) av.append(el('span', { class: afk ? 'social-dot is-afk' : 'social-dot', title: afk ? BUDDY_TEXT.afkTip : false }));
     return av;
   }
@@ -801,8 +801,8 @@ function createSession(engine, client) {
             ...(canIm ? [{ label: 'IM', run: () => engine.query?.('imOpen', b.id, b.name, engine) }] : []),
             ...(canVisit ? [{ label: 'Visit', run: () => engine.query?.('visitHome', b.id, b.name, engine) }] : []),
           ];
-          // Report #178: the buddy's own look (the site's tile picture; the circle when there is none).
-          return { id: b.id, name: b.name, online: on, afk, where, actions, face: buddyFaceUrl(b.id), pinned: b.pinned };
+          // Report #178: the buddy's own look (the site's static/versioned tile picture; the circle when there is none).
+          return { id: b.id, name: b.name, online: on, afk, where, actions, face: b.face || buddyFaceUrl(b.id), pinned: b.pinned };
         });
       const back = addedYouOnly(list);
       return {

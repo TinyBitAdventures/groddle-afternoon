@@ -79,7 +79,8 @@ export function normalizeList(answer) {
   return {
     limit: n0(a.limit) || BUDDY_LIMIT,
     // imagined / seen (the Butler's Ur-day hints, js/ur-birthday.js): when the buddy's character was made and last saved.
-    buddies: list(a.buddies, (e) => entry(e, { addedAt: String(e?.addedAt || ''), mutual: e?.mutual === true, pinned: e?.pinned === true, imagined: String(e?.imagined || ''), seen: String(e?.seen || '') })),
+    // face: optional versioned/static tile URL from the site (Buddies::answer), avoiding unversioned PHP tile hits.
+    buddies: list(a.buddies, (e) => entry(e, { addedAt: String(e?.addedAt || ''), mutual: e?.mutual === true, pinned: e?.pinned === true, imagined: String(e?.imagined || ''), seen: String(e?.seen || ''), face: typeof e?.face === 'string' ? e.face : '' })),
     reverse: list(a.reverse, (e) => entry(e, { addedAt: String(e?.addedAt || ''), isNew: e?.new === true })),
     ignoring: list(a.ignoring, (e) => entry(e)),
     token: typeof a.watch?.token === 'string' ? a.watch.token : '',

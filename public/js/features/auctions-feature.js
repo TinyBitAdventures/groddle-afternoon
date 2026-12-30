@@ -209,6 +209,7 @@ function createSession(engine) {
   let lastLine = '';
   let syncing = null;
   let syncedAt = 0;
+  let clockOffset = 0;
   const startedAt = Date.now();
 
   const label = (c, n = 1) => {
@@ -234,10 +235,10 @@ function createSession(engine) {
   /** A site call: { ok, data } with a refusal's own words on 409. */
   async function call(fn) {
     try {
-      return { ok: true, data: await fn() };
+      return { ok: true, status: 200, data: await fn() };
     } catch (err) {
       const data = err?.data && typeof err.data === 'object' ? err.data : null;
-      return { ok: false, data, text: String(data?.text || data?.message || err?.message || T.offline) };
+      return { ok: false, status: Number(err?.status) || 0, data, text: String(data?.text || data?.message || err?.message || T.offline) };
     }
   }
 
@@ -303,7 +304,11 @@ function createSession(engine) {
    * the source's "arrived while you were out" for ones that came before
    * this session, a toast and the mail sound for the rest.
    */
-  function mailDeliveries(list, now) {
+  function mailDeliveries(list, serverNow) {
+    const localNow = Date.now();
+    const sNow = Number(serverNow) > 0 ? Number(serverNow) : 0;
+    if (sNow > 0) clockOffset = localNow - sNow;
+    const now = sNow || localNow;
     let added = 0;
     const away = [];
     let arrived = 0;
@@ -311,8 +316,11 @@ function createSession(engine) {
     for (const d of list) {
       const row = deliveryMail(d);
       if (!row) continue;
+      // Convert server deliver_at into the client's local clock so fast PC clocks don't spawn the frog early.
+      const localAt = adjustDeliveryAt(d.at, sNow, localNow);
+      if (localAt > 0) row.deliveryAt = localAt;
       // mail_login (send_unsent_auctions_to_inbox): what came while you were away is in the mailbox.
-      const cameAway = d.at <= startedAt;
+      const cameAway = (localAt || d.at) <= startedAt;
       let have = (engine.mailMessages?.() || []).find((m) => m.id === row.id);
       if (have) {
         if (d.collected) claimMail(row.ledger);
@@ -320,7 +328,7 @@ function createSession(engine) {
         if (!have.ledger) have.ledger = row.ledger;
         if (!have.auction) have.auction = row.auction;
         if (!have.subject) have.subject = row.subject; // G570: saved before subjects
-        // The site says when it arrives.
+        // The site says when it arrives (adjusted to local clock).
         if (row.deliveryAt && have.deliveryAt !== row.deliveryAt && !d.collected) have.deliveryAt = row.deliveryAt;
         // A row saved before the frog carried auctions, still on its way: the frog brings it.
         if (!have.express && !d.collected && d.at > now) Object.assign(have, { express: true, inMailbox: false });
@@ -1039,11 +1047,12 @@ function createSession(engine) {
     const waiting = mine.deliveries.filter((d) => !d.collected);
     if (waiting.length) {
       // Deliveries: a green notice at the top, with Open your mailbox when one is in.
-      const ready = waiting.filter((d) => d.at <= Date.now()).length;
+      const localAtOf = (d) => Number(d.at) + clockOffset;
+      const ready = waiting.filter((d) => localAtOf(d) <= Date.now()).length;
       const card = el('div', { class: 'sw-card is-good', 'data-auctions-deliveries': String(waiting.length) });
       card.append(el('p', {}, ready
         ? `${ready} ${ready === 1 ? 'delivery is' : 'deliveries are'} waiting in your mailbox.`
-        : `${waiting.length} ${waiting.length === 1 ? 'delivery is' : 'deliveries are'} on the way to your mailbox (${endsIn(Math.min(...waiting.map((d) => d.at)))}).`));
+        : `${waiting.length} ${waiting.length === 1 ? 'delivery is' : 'deliveries are'} on the way to your mailbox (${endsIn(Math.min(...waiting.map(localAtOf)))}).`));
       if (ready) card.append(swBtn('Open your mailbox', { attrs: { 'data-auctions-mailbox': '' }, run: () => { close(); engine.openMailbox?.(); } }));
       nodes.push(card);
     }
@@ -1089,6 +1098,18 @@ function createSession(engine) {
     const id = String(message.ledger || '').slice(4, 20);
     const r = await call(() => account.collectAuction(id));
     if (!r.ok || !['collected', 'done'].includes(r.data?.status)) {
+      const localNow = Date.now();
+      if (r.data?.why === 'early') {
+        const retryAt = Number(r.data.at) > 0 && Number(r.data.now) > 0
+          ? adjustDeliveryAt(r.data.at, r.data.now, localNow, 2000)
+          : localNow + 30000;
+        message.deliveryAt = Math.max(Number(message.deliveryAt) || 0, retryAt);
+        engine.save?.();
+      } else if (r.status === 0 || r.status >= 500) {
+        message.deliveryAt = Math.max(Number(message.deliveryAt) || 0, localNow + 30000);
+      } else if (r.data?.why === 'not_found') {
+        sync();
+      }
       if (!quiet) engine.toast?.(r.text || 'There is nothing left to receive.', 3200);
       return false;
     }

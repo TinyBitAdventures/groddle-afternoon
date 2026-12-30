@@ -463,6 +463,7 @@ function auctionPage(f, list, rambles) {
 async function handOverAuctions(engine, f) {
   const got = [];
   let undelivered = 0;
+  let failed = 0;
   for (const m of dueAuctions(engine.mailMessages?.(), now())) {
     const item = m.attachment;
     const room = engine.query?.('packRoom', item.classTsid, item.count, engine);
@@ -476,7 +477,12 @@ async function handOverAuctions(engine, f) {
     } else {
       ok = handOverAuction(m, engine.inv, { room }).ok;
     }
-    if (!ok) continue;
+    if (!ok) {
+      failed += 1;
+      // Back off deliveryAt if receive() didn't already push it into the future so we never loop frogs.
+      if (m.ledger && !(Number(m.deliveryAt) > now())) m.deliveryAt = now() + 30000;
+      continue;
+    }
     // The source made no letter for a delivery the frog handed over (send_auction_to_inbox only for the mailbox).
     m.attachmentsClaimed = true;
     m.read = true;
@@ -491,6 +497,8 @@ async function handOverAuctions(engine, f) {
     engine.refreshPack?.();
     engine.updateHud?.();
     engine.save?.();
+  } else if (failed > 0 && undelivered === 0) {
+    engine.toast?.('That auction delivery is still on its way. The frog will return once it arrives.', 4200);
   }
   f.handed = (f.handed || 0) + got.length;
   return undelivered;
@@ -772,12 +780,14 @@ function scheduleTick(engine) {
     return;
   }
   // The site may move a delivery's time (its answer is the truth, auctions-feature mailDeliveries): a new time is a new call.
-  const key = `${type}:${msg.id}:${msg.deliveryAt}`;
+  const msgPrefix = `${type}:${msg.id}:`;
+  const key = `${msgPrefix}${msg.deliveryAt}`;
   if (nextAt == null || nextFor !== key) {
     const demo = param(engine, 'maildemo');
     const due = demo === 'courier' || demo === 'auction' ? Math.max(Number(msg.deliveryAt) || 0, now() + 1500) : courierDueAt(msg, now());
-    // A sooner call already set stays (inc_mail.js 941-943).
-    nextAt = nextAt != null && nextAt > now() && nextAt < due ? nextAt : due;
+    const sameMsgMoved = typeof nextFor === 'string' && nextFor.startsWith(msgPrefix);
+    // A sooner call for another delivery stays (inc_mail.js 941-943); when the same delivery's time moved, honor the updated time.
+    nextAt = !sameMsgMoved && nextAt != null && nextAt > now() && nextAt < due ? nextAt : due;
     nextFor = key;
     nextType = type;
   }
