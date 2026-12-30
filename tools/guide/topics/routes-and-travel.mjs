@@ -141,6 +141,7 @@ export default {
       list: [
         'The Map does the same: **Teleport home** and **Return to Ur** are under Shortcuts.',
         'So does the signpost in front of your home. Its top arm says Back to Ur.',
+        'On a phone, open the Menu: **Back to Ur** is the first row while you are away from the street.',
       ],
       keys: [['X H', 'Go home. Press one, then the other'], ['X B', 'Back to the street you left']],
     },
