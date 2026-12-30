@@ -79,7 +79,7 @@ describe('/chat/\'s Delete line (community/chat-pure.js, chat-menus.js, chat-app
     assert.doesNotMatch(menus, /window\.confirm\(|[^\w.]confirm\(/);
     assert.match(menus, /else if \(row === 'delete' && \(own \|\| del\)\) confirmDelete\(li, f, at, keys, own\);/);
     assert.match(menus, /focusIndex: DELETE_CONFIRM\.focus,/);
-    assert.match(menus, /if \(row !== 'confirm'\) return;\n\s*const r = await \(own \? api\.deleteOwnLine : api\.deleteLine\)\(f\.conv, f\.id, parent\);/);
+    assert.match(menus, /if \(row !== 'confirm'\) return;\n\s*const r = await \(hide \? api\.hideLine : own \? api\.deleteOwnLine : api\.deleteLine\)\(f\.conv, f\.id, parent\);/);
     assert.match(menus, /deleted: 'Line deleted for everyone\.',/);
   });
 

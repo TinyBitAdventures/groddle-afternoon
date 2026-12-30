@@ -177,6 +177,7 @@ export default {
         '**Close** takes a conversation out of your list. An IM comes back by itself when there is a new line in it. Open a channel or a group\'s chat again from Menu, **Groups**.',
         '**Block** hides everything that player says. They cannot message you, trade with you or invite you to a party. Your blocked list is in Menu, **Buddies**, where you can un-block them.',
         '**Report** sends what happened to the people who run the game. Use it when someone is unkind, not when they are only annoying.',
+        '**Slow mode** is on when a channel says so: one line every 30 seconds each, for up to an hour. The team or one of its chat helpers starts it when a chat runs too hot. A chat helper can also hide a line until the team has looked at it.',
       ],
     },
     {

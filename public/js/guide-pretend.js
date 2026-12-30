@@ -280,6 +280,7 @@
     const mine = groups.filter(memberOf).sort((a, b) => a.name.localeCompare(b.name));
     return {
       max: 20, count: mine.length, chats, watch: watch(),
+      ...(state.chatHelp ? { chatHelp: { role: 'helper', slow: slowChats } } : {}),
       buddyChats: few.filter((c) => c.people.includes(me.id)).map((c) => ({ id: c.id, name: c.name, people: c.people.map((id) => ({ id, name: nameOf(id) })) })),
       groups: mine.map((g) => {
         const m = memberOf(g);
@@ -369,6 +370,7 @@
   const album = () => ({ snaps: [...snaps].reverse().map(page), max: 120, captionMax: 140, profile: null });
   const profile = { about: '', avatar: null, home: null, tower: null, homeLayout: null };
   const presence = { off: false };
+  const slowChats = {};
   const nameColours = {};
   const status = Object.fromEntries(Object.entries(state.status || {}).map(([id, text]) => [id, { text, until: start + 4 * 3600e3 }]));
   let saved = 1;
@@ -604,6 +606,8 @@
     ['GET', /^hall-library\/(\d+)$/, (m) => ({ job: m[1], group: who(hall.group), admin: false, officer: false, capacity: 40, books: [], bays: [], log: [] })],
     ['GET', /^hall-charter\/(\d+)$/, () => ({ group: { id: hall.group, name: groupOf(hall.group).name }, builtAt: ago(60 * 24 * 30), upgrades: [], members: groupOf(hall.group).people.map((p) => ({ ...who(p.id), role: p.role, title: '', books: 0 })), admin: false })],
 
+    ['POST', /^chat\/channels\/(global|help|trade)\/slow$/, (m, b) => { if (b.on === true) slowChats[m[1]] = Date.now() + 3600e3; else delete slowChats[m[1]]; return { slow: { ...slowChats } }; }],
+    ['POST', /^chat\/channels\/(global|help|trade)\/lines\/(\d+)\/hide$/, (m) => ({ status: 'hidden', lid: Number(m[2]), parent: 0 })],
     ['GET', /^snaps$/, album],
     ['POST', /^snaps$/, (m, b) => {
       const url = /^data:/.test(b.image || '') ? b.image : `data:image/webp;base64,${b.image || ''}`;

@@ -40,6 +40,8 @@ final class ChatKit
     public Db $db;
     public Site $site;
     public int $now;
+    /** Outgoing HTTP for a fixture with a stand-in realtime server; null refuses it. */
+    public ?\Minn\Http $http = null;
 
     public function __construct(mysqli $conn, array $manifest)
     {
@@ -100,7 +102,7 @@ final class ChatKit
     {
         $r = new Request($method, $path, $query, ['cf-connecting-ip' => '203.0.113.7', 'content-type' => 'application/json'], [], $body === null ? '' : (string) json_encode($body), true, 'groddle.test');
         $caps = Capabilities::fromDb($this->db);
-        return [new Seams($this->db, $this->site, $r, Reader::forUser($as, $caps, '', $as > 0 ? 'token-' . $as : '')), $r];
+        return [new Seams($this->db, $this->site, $r, Reader::forUser($as, $caps, '', $as > 0 ? 'token-' . $as : ''), $this->http), $r];
     }
 
     /** Calls $class->$method as a player: [status, its answer or the refusal's code]. */

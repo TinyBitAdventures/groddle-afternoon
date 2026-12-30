@@ -136,7 +136,7 @@ describe('the /chat/ app keeps group chats live (community/chat-app.js, chat-pur
     assert.match(app, /dropLine\(`chan:\$\{webChannel\(m\.channel\)\}`/);
     assert.match(app, /isMuted: \(key\) => isQuiet\(key, muted, charMuted\),/);
     assert.match(app, /const quiet = isQuiet\(c\.key, muted, charMuted\);/);
-    assert.match(app, /if \(g\.ok\) keepChats\(g\.data\?\.chats\);/, 'the groups answer brings the character\'s mutes');
+    assert.match(app, /if \(g\.ok\) \{\n\s+keepChats\(g\.data\?\.chats\);/, 'the groups answer brings the character\'s mutes');
     assert.match(app, /await call\('groups\/chats', \{ method: 'PUT', body: next \}\)/);
     assert.match(src('community/chat-menus.js'), /group: row\.hasAttribute\('data-cx-group'\)/);
   });

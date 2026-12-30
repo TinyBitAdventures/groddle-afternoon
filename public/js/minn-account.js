@@ -528,6 +528,14 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Deleting the line', `chat/channels/${encodeURIComponent(key)}/lines/${Math.max(0, Math.floor(Number(lid)) || 0)}`, { method: 'DELETE' });
     },
 
+    /** I922: a chat helper hides a line until the team has looked; slows a channel for an hour, or ends it (src/ChatHelpers.php). */
+    async hideChannelLine(key, lid) {
+      return buddyCall('Hiding the line', `chat/channels/${encodeURIComponent(key)}/lines/${Math.max(0, Math.floor(Number(lid)) || 0)}/hide`, { method: 'POST', body: {} });
+    },
+    async slowChannel(key, on) {
+      return buddyCall('Slow mode', `chat/channels/${encodeURIComponent(key)}/slow`, { method: 'POST', body: { on: on === true } });
+    },
+
     /**
      * A player deletes a line they said in the last ten minutes (or a thread reply) for everyone (the site's
      * ChatHistory::deleteOwnLine): key global, help, trade, greeters or group-<id>;

@@ -15,6 +15,7 @@ import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=7e69c961';
 import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=69600f67';
 import { buddyChatLabel, isBuddyChat, normalizeBuddyChats } from './buddy-chats.js?v=00000000';
+import { helpOf } from './chat-helpers.js?v=00000000';
 import { groupMode } from './group-privacy.js?v=fc87e4ae';
 
 /** config_prod.js:39 max_groups. */
@@ -293,6 +294,8 @@ export function normalizeGroups(answer) {
     buddyChats: normalizeBuddyChats(answer?.buddyChats),
     // I960: whether this site has a board for each group (an older one does not).
     boards: answer?.boards === true,
+    // I922: what a chat helper (or the team) may do in the public channels (js/chat-helpers.js), or null.
+    chatHelp: helpOf(answer?.chatHelp),
     invites,
     // I804: the groups you are asking to join.
     asking: (Array.isArray(answer?.asking) ? answer.asking : []).map(n0).filter(Boolean),

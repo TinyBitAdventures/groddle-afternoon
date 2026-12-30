@@ -251,6 +251,7 @@ const ICONS = {
   chats: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>',
   thread: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4.5h10v6.5H8l-3 2.5V11H3z"/><path d="M15 8h2v6.5h-1.5V17l-3-2.5H10"/></svg>',
   edit: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.8 3.6a1.8 1.8 0 0 1 2.6 2.6l-9 9-3.6.9.9-3.6 9.1-8.9z"/><path d="m11.8 5.6 2.6 2.6"/></svg>',
+  hide: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 10S5.3 5 10 5s7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5zM4 16.5 16 3.5"/></svg>',
   trash: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h12M8 6V4.5h4V6M5.5 6l.8 10h7.4l.8-10M8.5 9v4.5M11.5 9v4.5"/></svg>',
   back: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m7.5 3-3 3 3 3"/></svg>',
   buddies: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3.5 16.5c.6-3 2.8-4.7 5.5-4.7 1.2 0 2.3.3 3.2 1M15 11.5v5M12.5 14h5"/></svg>',
@@ -1120,8 +1121,9 @@ export function mountSocialDrawer({
     }
     if (!p || p.rk !== String(line.rk)) {
       p?.btn.remove();
-      const btn = el('button', { type: 'button', class: 'line-delete', 'data-line-delete': String(line.rk), 'aria-haspopup': 'menu', 'aria-label': DELETE_TEXT.buttonLabel(line.mine ? '' : line.name), title: DELETE_TEXT.button });
-      btn.innerHTML = ICONS.trash;
+      const says = moderator.words?.(chatId, line) || null;
+      const btn = el('button', { type: 'button', class: 'line-delete', 'data-line-delete': String(line.rk), 'aria-haspopup': 'menu', 'aria-label': says ? says.hideLabel(line.name) : DELETE_TEXT.buttonLabel(line.mine ? '' : line.name), title: says ? says.hide : DELETE_TEXT.button });
+      btn.innerHTML = says ? ICONS.hide : ICONS.trash;
       // As the reply button: a click never takes the keyboard from the world.
       btn.addEventListener('pointerdown', (e) => {
         if (e.button === 0) e.preventDefault?.();
@@ -1153,10 +1155,11 @@ export function mountSocialDrawer({
     const m = contextMenu?.();
     if (!p || !m || !moderator) return false;
     const { chatId, line } = p;
+    const says = moderator.words?.(chatId, line) || null; // I922: a chat helper hides, in their own words
     const owner = `delete:${chatId}#${p.rk}`;
     const opened = m.open({
-      title: DELETE_TEXT.title,
-      rows: deleteConfirmRows({ own: Boolean(line.mine) }),
+      title: says ? says.hideTitle : DELETE_TEXT.title,
+      rows: says ? [{ id: 'confirm', label: says.hideConfirm, tip: says.hideConfirmTip }, deleteConfirmRows()[1]] : deleteConfirmRows({ own: Boolean(line.mine) }),
       at,
       anchor: btn,
       keys,

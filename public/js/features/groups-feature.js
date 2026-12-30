@@ -126,6 +126,7 @@ import { appendLinkedText } from '../chat-links.js?v=0f348f89';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
 import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=4f5ec913';
+import { HELPER_TEXT, dressSlow, mayHide, slowOf, slowUntil } from '../chat-helpers.js?v=00000000';
 import { createPlaces } from '../chat-places.js?v=00000000';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
@@ -296,6 +297,19 @@ function createSession(engine, client) {
   const drawerLine = (line) => (line.note
     ? { note: true, text: line.text, ...(line.event ? { event: line.event } : {}) }
     : { name: shownName(line), text: line.text, mine: line.id === userId(), at: line.at, playerId: line.id, rk: reactKey(line.lid), edited: line.edited || 0, revisions: line.revisions || null });
+  async function slowPress(channel, btn) {
+    const on = !slowUntil(list?.chatHelp, channel);
+    btn.disabled = true;
+    try {
+      const out = await account.slowChannel(channel, on);
+      if (list?.chatHelp) list.chatHelp.slow = slowOf(out?.slow);
+      engine.toast?.(on ? HELPER_TEXT.slowOn : HELPER_TEXT.slowOff, 2400);
+    } catch (err) {
+      engine.toast?.(err?.message || HELPER_TEXT.failed, 3600);
+    }
+    btn.disabled = false;
+    dressSlow(btn, list?.chatHelp, channel);
+  }
   function headFor(channel) {
     let h = heads.get(channel);
     if (!h) {
@@ -321,6 +335,12 @@ function createSession(engine, client) {
         e.addEventListener('click', () => earlier(channel, e));
         h.prepend(e);
       }
+      // I922: slow mode, for the team and its chat helpers.
+      if (deletableChannel(channel)) {
+        const sl = el('button', { type: 'button', 'data-groups-slow': channel, hidden: true }, HELPER_TEXT.slow);
+        sl.addEventListener('click', () => slowPress(channel, sl));
+        h.insertBefore(sl, mu);
+      }
       heads.set(channel, h);
     }
     return h;
@@ -335,24 +355,28 @@ function createSession(engine, client) {
   if (social?.moderation) {
     const admin = boot.admin === true;
     const ownNow = (chatId, line) => mayDeleteOwn({ chatId, line, now: serverNow(), thread: social.threads?.get?.(line?.rk), me: userId() });
+    // I922: a chat helper hides a line until the team has looked, where an administrator deletes it.
+    const hides = (chatId, line) => !admin && Boolean(lineLidOf(line?.rk)) && !line?.note && mayHide(list?.chatHelp, chatId, Boolean(line?.mine));
     social.moderation.connect({
-      can: (chatId, line) => ownNow(chatId, line) || mayDelete({ admin, chatId, line }),
+      can: (chatId, line) => ownNow(chatId, line) || mayDelete({ admin, chatId, line }) || hides(chatId, line),
+      words: (chatId, line) => (hides(chatId, line) ? HELPER_TEXT : null),
       until: (chatId, line) => (ownNow(chatId, line) ? deleteOwnUntil({ chatId, line }) - (clockOff ?? 0) : 0),
       async remove(chatId, line) {
         // Your own line just said is yours to delete (an administrator's too); the rest needs the administrators' route.
-        const own = ownNow(chatId, line) || !mayDelete({ admin, chatId, line });
+        const hide = !ownNow(chatId, line) && hides(chatId, line);
+        const own = !hide && (ownNow(chatId, line) || !mayDelete({ admin, chatId, line }));
         const key = own ? editableChannel(chatId) : deletableChannel(chatId);
         const lid = lineLidOf(line?.rk);
         if (!key || !lid) return false;
         try {
-          await (own ? account.deleteOwnChannelLine(key, lid) : account.deleteChannelLine(key, lid));
+          await (hide ? account.hideChannelLine(key, lid) : own ? account.deleteOwnChannelLine(key, lid) : account.deleteChannelLine(key, lid));
         } catch (err) {
           engine.setData?.('groupsDeleteAsked', `${chatId}:${lid}:refused`);
           engine.toast?.(err?.message || DELETE_TEXT.failed, 3600);
           return false;
         }
         engine.setData?.('groupsDeleteAsked', `${chatId}:${lid}:ok`);
-        engine.toast?.(DELETE_TEXT.deleted, 2400);
+        engine.toast?.(hide ? HELPER_TEXT.hidden : DELETE_TEXT.deleted, 2400);
         // The server's chat_deleted takes it away for everyone; this game drops it now too (the site may have found the server down).
         const chat = chats.get(chatId);
         const kept = chat && !line.reply ? dropLid(chat.lines, lid) : null;
@@ -472,6 +496,8 @@ function createSession(engine, client) {
         mu.textContent = muted ? GROUP_TEXT.unmute : GROUP_TEXT.mute;
         mu.setAttribute('aria-pressed', String(muted));
       }
+      const sl = head.querySelector?.('[data-groups-slow]');
+      if (sl) dressSlow(sl, list?.chatHelp, ch);
       if (handed.get(ch) === sig && social.has(ch)) return;
       handed.set(ch, sig);
       // THREADS: every channel and group line takes replies (features/chat-threads-feature.js).
