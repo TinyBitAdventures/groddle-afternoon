@@ -112,6 +112,7 @@ export function buildCardCatalogIndex(rows = {}, bays = []) {
       pageTexts,
       pages: pageCount,
       cover: String(b.cover || 'blue'),
+      pic: String(b.pic || ''),
       bay,
       bayLabel,
       shelf,

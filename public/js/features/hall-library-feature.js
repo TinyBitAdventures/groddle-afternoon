@@ -30,6 +30,7 @@ import { markHomeLight } from '../home-night.js?v=3d70d161';
 import { starField } from '../sky-clock.js?v=1cff67cf';
 import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=20e78a9e';
 import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=149b8268';
+import { bookFront } from '../ui/book-front.js?v=00000000';
 import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=b08d372f';
 import { mountNoteView } from '../note-view.js?v=8406cba4';
 import {
@@ -476,7 +477,7 @@ const CATALOG_CSS = `
 .note-view .catalog-list { display: grid; gap: var(--sp-3); max-height: 52vh; overflow: auto; padding-right: 2px; }
 .note-view .catalog-row { display: flex; gap: var(--sp-4); align-items: flex-start; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); padding: var(--sp-4) var(--sp-5); }
 .note-view .catalog-main { flex: 1 1 16rem; min-width: 0; display: flex; gap: var(--sp-3); align-items: flex-start; }
-.note-view .catalog-main img { width: 42px; height: 21px; flex: none; margin-top: 3px; }
+.note-view .catalog-main > img { width: 42px; height: 21px; flex: none; margin-top: 3px; }
 .note-view .catalog-info { min-width: 0; display: grid; gap: 3px; }
 .note-view .catalog-info strong { font-size: var(--fs-lg); color: var(--c-sand-33); overflow-wrap: anywhere; }
 .note-view .catalog-meta { font-size: var(--fs-sm); color: var(--c-gold-59); font-style: italic; overflow-wrap: anywhere; }
@@ -598,7 +599,7 @@ async function openCardCatalog(engine) {
     for (const entry of matches) {
       const row = domEl('div', { className: 'catalog-row', 'data-catalog-book': entry.key });
       const main = domEl('div', { className: 'catalog-main' });
-      main.appendChild(domEl('img', { src: bookIcon(entry.cover), alt: '', width: '42', height: '21' }));
+      main.appendChild(entry.pic ? bookFront(entry, { small: true }) : domEl('img', { src: bookIcon(entry.cover), alt: '', width: '42', height: '21' }));
       const info = domEl('div', { className: 'catalog-info' });
       info.appendChild(domEl('strong', {}, entry.title));
       const metaParts = [];

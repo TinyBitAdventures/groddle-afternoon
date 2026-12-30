@@ -51,9 +51,9 @@
  *    with their name) or '' (nobody's), copiedBy as by on a page bound from a copied note or copied with its
  *    Book (its copier), key the site's record of its words, from the record of the Book it was copied from.
  *    cleanBookStore cleans that whole shape where a copy is kept (BOOK_RULES its limits; cover, I428, one of
- *    BOOK_COVERS, kept only when it is not blue).
+ *    BOOK_COVERS, kept only when it is not blue; pic, I428, the item pictured on it: cleanBookPic).
  *    Between players (Austin 2026-12-12: "expand books to work everywhere like normal items", reversing
- *    #1201 #1207) a Book travels as its key alone: { key, cover? } (cleanBookTravel), the one carried form
+ *    #1201 #1207) a Book travels as its key alone: { key, cover?, pic? } (cleanBookTravel), the one carried form
  *    on every path (a drop on shared ground, a house or Tower floor, a gift, a trade, a letter, an auction,
  *    a box sale, a visitor's view of a shelf). Its words wait at the site under that key
  *    (groddle-afternoon-site src/Books.php, the Bookcase's table), checked once, page writers and all,
@@ -89,6 +89,7 @@
 import { SYMBOLS, filterText } from './word-filter.js?v=bbb92ee0';
 import { decodeEntities } from './html-text.js?v=4835aba1';
 import { OBJECT_NAME_ALLOWED, OBJECT_NAME_NEEDS } from './object-names.js?v=7bf96d88';
+import { BOOK_PICTURES } from './book-pictures-data.js?v=00000000';
 
 export const COPY_TAG_RULES = Object.freeze({
   name: Object.freeze({ max: 32, levelMax: 99, xpMax: 1000000000 }),
@@ -99,8 +100,8 @@ export const COPY_TAG_RULES = Object.freeze({
   script: Object.freeze({ id: 32, len: 80, coord: 1000000, note: 180 }),
   // note.js 246-247 (js/street-furniture.js NOTE_LIMITS); name: the writer's name as it arrives.
   note: Object.freeze({ title: 150, body: 1000, name: 64 }),
-  // A Book between players: its site key and cover colour (see `book` above; the covers are BOOK_COVERS).
-  book: Object.freeze({ covers: Object.freeze(['blue', 'burgundy', 'forest', 'navy', 'ochre', 'plum', 'teal', 'cream', 'chestnut']) }),
+  // A Book between players: its site key, cover colour and cover picture (see `book` above; BOOK_COVERS, cleanBookPic).
+  book: Object.freeze({ covers: Object.freeze(['blue', 'burgundy', 'forest', 'navy', 'ochre', 'plum', 'teal', 'cream', 'chestnut']), pics: BOOK_PICTURES }),
   // glitchmas_card.js: four poems (include/glitchmas_2011.js getPoemChoices), a title and a body as a note's (300-301).
   card: Object.freeze({ poems: 4, title: 150, body: 1000, name: 64 }),
   // The longer of the two cracker lists (include/glitchmas_2011.js getJokes 14, getFactoids 30).
@@ -153,6 +154,14 @@ export const BOOK_COVER_DEFAULT = BOOK_COVERS[0];
 /** A cover colour as a Book keeps it: one of BOOK_COVERS, else the default (blue). */
 export function cleanBookCover(value) {
   return typeof value === 'string' && BOOK_COVERS.includes(value) ? value : BOOK_COVER_DEFAULT;
+}
+
+/**
+ * I428: the picture on a Book's cover, an item's class id and nothing else: one the Encyclopedia shows
+ * (js/book-pictures-data.js), so never a file or an address. '' for none, and for anything not on the list.
+ */
+export function cleanBookPic(value, pics = COPY_TAG_RULES.book.pics) {
+  return typeof value === 'string' && pics.includes(value) ? value : '';
 }
 
 /**
@@ -407,11 +416,13 @@ export function cleanBookStore(value) {
   // I428: the cover colour, kept only when it is not the default blue (so older Books' words are unchanged).
   const cover = cleanBookCover(value.cover);
   if (cover !== BOOK_COVER_DEFAULT) out.cover = cover;
+  const pic = cleanBookPic(value.pic);
+  if (pic) out.pic = pic;
   return out;
 }
 
 /**
- * A Book as it travels between players (`book` above): { key, cover? }, from its whole words or from
+ * A Book as it travels between players (`book` above): { key, cover?, pic? }, from its whole words or from
  * the carried form itself; null without a key (a Book the site has not kept yet carries no words).
  */
 export function cleanBookTravel(value, rules = COPY_TAG_RULES.book) {
@@ -420,6 +431,8 @@ export function cleanBookTravel(value, rules = COPY_TAG_RULES.book) {
   const out = { key: value.key };
   const covers = rules?.covers || BOOK_COVERS;
   if (typeof value.cover === 'string' && covers.includes(value.cover) && value.cover !== covers[0]) out.cover = value.cover;
+  const pic = cleanBookPic(value.pic, rules?.pics || BOOK_PICTURES);
+  if (pic) out.pic = pic;
   return out;
 }
 

@@ -23,7 +23,7 @@
  * glitch-items or OGA item is a book.
  */
 
-import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_RULES, COPY_TAG_JSON_MAX, cleanBookCover, cleanBookStore } from './copy-tags.js?v=615eefb8';
+import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_RULES, COPY_TAG_JSON_MAX, cleanBookCover, cleanBookPic, cleanBookStore } from './copy-tags.js?v=615eefb8';
 import { NOTE_TEXT, PENMANSHIP_SKILL, editNote, noteWriteVerb } from './street-furniture.js?v=dd98b77c';
 
 export const BOOK_CLASS = 'book';
@@ -58,6 +58,11 @@ export function bookCover(words) {
 export function bookIcon(words) {
   const cover = bookCover(words);
   return cover === BOOK_COVER_DEFAULT ? BOOK_ART.icon : `assets/sprites/books/book-${cover}.webp`;
+}
+
+/** I428: the item pictured on a Book's cover (its words, or a class id), '' for none. */
+export function bookPic(words) {
+  return cleanBookPic(typeof words === 'string' ? words : words?.pic);
 }
 
 export const BOOK_ITEM = Object.freeze({
@@ -116,11 +121,22 @@ export const BOOK_TEXT = Object.freeze({
   you: 'you',
   // I428: the cover colour, picked when binding and changed later on a Book you hold.
   coverLabel: 'Cover colour',
-  coverVerb: 'Cover colour',
-  coverTip: 'Change the colour of its cover',
-  coverHead: 'Cover colour',
+  coverVerb: 'Cover',
+  coverTip: 'Change the colour of its cover, or the picture on it',
+  coverHead: 'Cover',
   coverButton: 'Done',
   coverSet: (title, colour) => `${title} has a ${colour.toLowerCase()} cover now.`,
+  // I428: a picture on it, any item's in the Encyclopedia.
+  picLabel: 'Cover picture',
+  picNone: 'No picture',
+  picChoose: 'Choose a picture',
+  picChange: 'Change it',
+  picRemove: 'Take it off',
+  picSearch: 'Search items by name',
+  picMore: (n) => `${n.toLocaleString('en-US')} more. Type a name to find one.`,
+  picNoMatch: 'Nothing by that name.',
+  picOn: (name) => `On the cover: ${name}`,
+  picSet: (title, name) => (name ? `${title} has a picture on its cover now: ${name}.` : `${title} has no picture on its cover now.`),
   // I430, #1183: Unbind gives the pages back as notes.
   unbindVerb: 'Unbind',
   unbindTip: 'Take the pages out again as notes, to change one and bind it again',
@@ -194,11 +210,11 @@ export function noteHasWords(note = {}) {
  * Bind notes into a Book: `picked` the notes in page order (pack notes as normalizeNote keeps them),
  * `title` the Book's (its first page's when blank). { ok: true, book } or { ok: false, error }.
  */
-export function bindBook(picked = [], title = '', { now = Date.now(), cover = BOOK_COVER_DEFAULT } = {}) {
+export function bindBook(picked = [], title = '', { now = Date.now(), cover = BOOK_COVER_DEFAULT, pic = '' } = {}) {
   const notes = (Array.isArray(picked) ? picked : []).filter(noteHasWords);
   if (!notes.length) return { ok: false, error: BOOK_TEXT.pickOne };
   if (notes.length > BOOK_LIMITS.pages) return { ok: false, error: BOOK_TEXT.tooMany(BOOK_LIMITS.pages) };
-  const book = cleanBookWords({ title, pages: notes.map(pageFromNote), boundAt: now, cover: bookCover(cover) });
+  const book = cleanBookWords({ title, pages: notes.map(pageFromNote), boundAt: now, cover: bookCover(cover), pic: bookPic(pic) });
   if (!book) return { ok: false, error: BOOK_TEXT.pickOne };
   if (JSON.stringify(book).length > COPY_TAG_JSON_MAX) return { ok: false, error: BOOK_TEXT.tooLong };
   return { ok: true, book };
@@ -233,7 +249,7 @@ export function authorLine(book = {}, me = BOOK_TEXT.you) {
 
 /**
  * The reader's leaves: the cover (title, author line, page count), then each page with its writer.
- * [{ kicker, title, body, byline, page }], page 0 for the cover.
+ * [{ kicker, title, body, byline, page }], page 0 for the cover (I428: with its picture, front { cover, pic }).
  */
 export function readerLeaves(book = {}, me = BOOK_TEXT.you) {
   const pages = Array.isArray(book.pages) ? book.pages : [];
@@ -244,6 +260,7 @@ export function readerLeaves(book = {}, me = BOOK_TEXT.you) {
     body: [line ? BOOK_TEXT.by(line) : '', BOOK_TEXT.pages(pages.length)].filter(Boolean).join('\n'),
     byline: '',
     page: 0,
+    ...(bookPic(book) ? { front: { cover: bookCover(book), pic: bookPic(book) } } : {}),
   }];
   pages.forEach((p, i) => {
     const who = pageWriter(p, me);
@@ -277,6 +294,8 @@ export function shelvePayload(book = {}) {
   if (book.from) out.from = book.from;
   // I428: the cover colour goes with it (the site keeps it beside the words; blue when none).
   out.cover = bookCover(book);
+  // Its picture too; a Book the site already keeps says when it has none, so one taken off goes there as well.
+  if (bookPic(book) || out.key) out.pic = bookPic(book);
   return out;
 }
 
@@ -297,7 +316,7 @@ export function bookFromSite(site = {}, me = 0) {
     }
     return page;
   });
-  return cleanBookWords({ key: site.key, title: site.title, pages, cover: site.cover });
+  return cleanBookWords({ key: site.key, title: site.title, pages, cover: site.cover, pic: site.pic });
 }
 
 /** Whether a Book may be reported: one the site keeps (it has been on a Bookcase) and somebody else wrote a page of. */

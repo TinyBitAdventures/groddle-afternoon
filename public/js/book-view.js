@@ -9,6 +9,7 @@
 import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=8406cba4';
 import { markOff } from './ui/why-off.js?v=98613a13';
 import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_COVER_LABELS, BOOK_LIMITS, BOOK_TEXT, bookIcon } from './books.js?v=149b8268';
+import { bookFront, coverPicturePicker } from './ui/book-front.js?v=00000000';
 import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=20e78a9e';
 
 export { closeNoteView as closeBookView, openReportView as openBookReport };
@@ -130,7 +131,7 @@ function coverPicker(selected = BOOK_COVER_DEFAULT, onPick = null) {
 
 /**
  * Bind written notes into a Book: pick them in page order, give it a title and a cover colour, Bind.
- * opts: { notes: [{ id, title }], max, onBind(ids, title, cover) -> string (an error) | true, onClose }
+ * opts: { notes: [{ id, title }], max, onBind(ids, title, cover, pic) -> string (an error) | true, onClose }
  */
 export function openBindView(opts = {}) {
   if (typeof document === 'undefined') return null;
@@ -170,8 +171,11 @@ export function openBindView(opts = {}) {
   title.addEventListener('input', () => { title.dataset.auto = '0'; });
   form.appendChild(title);
   form.appendChild(el('label', {}, BOOK_TEXT.coverLabel));
-  const covers = coverPicker(opts.cover);
+  let pics = null;
+  const covers = coverPicker(opts.cover, (cover) => pics?.setCover(cover));
   form.appendChild(covers.node);
+  pics = coverPicturePicker({ cover: covers.value(), pic: opts.pic });
+  form.appendChild(pics.node);
   const error = el('div', { className: 'note-reason', role: 'status' });
   form.appendChild(error);
   const actions = el('div', { className: 'note-actions' });
@@ -180,7 +184,7 @@ export function openBindView(opts = {}) {
   form.appendChild(actions);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const out = opts.onBind ? opts.onBind([...picked], String(title.value || ''), covers.value()) : true;
+    const out = opts.onBind ? opts.onBind([...picked], String(title.value || ''), covers.value(), pics.value()) : true;
     if (typeof out === 'string' && out) {
       error.textContent = out;
       return;
@@ -192,19 +196,24 @@ export function openBindView(opts = {}) {
 }
 
 /**
- * I428: change the cover colour of a Book you hold. opts: { title, cover, onPick(cover) -> string (an error) | true, onClose }
+ * I428: change the cover of a Book you hold, its colour and the picture on it.
+ * opts: { title, cover, pic, onPick(cover, pic) -> string (an error) | true, onClose }
  */
 export function openCoverView(opts = {}) {
   if (typeof document === 'undefined') return null;
   const c = card(`${BOOK_TEXT.kicker} · ${opts.title || ''}`, BOOK_TEXT.coverHead, { extra: 'book-cover-card' });
-  const covers = coverPicker(opts.cover);
+  c.appendChild(el('label', {}, BOOK_TEXT.coverLabel));
+  let pics = null;
+  const covers = coverPicker(opts.cover, (cover) => pics?.setCover(cover));
   c.appendChild(covers.node);
+  pics = coverPicturePicker({ cover: covers.value(), pic: opts.pic });
+  c.appendChild(pics.node);
   const error = el('div', { className: 'note-reason', role: 'status' });
   c.appendChild(error);
   const actions = el('div', { className: 'note-actions' });
   actions.appendChild(button('Cancel', () => closeNoteView()));
   actions.appendChild(button(BOOK_TEXT.coverButton, () => {
-    const out = opts.onPick ? opts.onPick(covers.value()) : true;
+    const out = opts.onPick ? opts.onPick(covers.value(), pics.value()) : true;
     if (typeof out === 'string' && out) {
       error.textContent = out;
       return;
@@ -287,6 +296,9 @@ export function openBookReader(opts = {}) {
       const b = all.find((n) => n.tagName?.toLowerCase?.() === 'button' && n.textContent === x.label);
       if (b) b.dataset[x.mark] = '';
     }
+    // I428: the cover's picture, on the closed Book beside its title.
+    const kicker = leaf.front ? all.find((n) => /\bnote-kicker\b/.test(n.className || '')) : null;
+    kicker?.parentElement?.insertBefore?.(bookFront(leaf.front, { say: true }), kicker);
     if (opts.lock) all.find((n) => n.tagName?.toLowerCase?.() === 'h2')?.appendChild(lockMark(opts.lock));
     reader = { view, key: String(opts.key || ''), at };
     opts.onLeaf?.(at, view); // I588: the leaf on screen (js/book-readers.js)
@@ -420,7 +432,8 @@ export function openBookcaseView(opts = {}) {
     const row = el('div', { className: 'book-row', 'data-book-key': b.key });
     // I428: each Book with its own cover.
     const text = el('div', { className: 'book-text' });
-    text.appendChild(el('img', { className: 'book-icon', src: bookIcon(b.cover), alt: '', width: '48', height: '24', 'data-book-cover': b.cover || BOOK_COVER_DEFAULT }));
+    // With a picture, its front in place of the lying Book.
+    text.appendChild(b.pic ? bookFront(b, { small: true, say: true }) : el('img', { className: 'book-icon', src: bookIcon(b.cover), alt: '', width: '48', height: '24', 'data-book-cover': b.cover || BOOK_COVER_DEFAULT }));
     const words = el('div');
     words.appendChild(el('strong', {}, b.title));
     words.appendChild(el('div', { className: 'book-meta' }, [b.by ? BOOK_TEXT.by(b.by) : '', HALL_BOOKS_TEXT.pages(b.pages)].filter(Boolean).join(' · ')));

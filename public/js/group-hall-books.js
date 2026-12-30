@@ -21,7 +21,7 @@
  * street is open (js/group-hall-lot.js OPEN_HALL_STREETS), beside the hut, clear of its ladder.
  */
 
-import { BOOK_ART, bookCover } from './books.js?v=149b8268';
+import { BOOK_ART, bookCover, bookPic } from './books.js?v=149b8268';
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed396c';
 import { hallStreetOpen } from './group-hall-lot.js?v=69600f67';
 
@@ -164,6 +164,8 @@ export function libraryRows(data = {}) {
     shelvedBy: person(b.shelvedBy),
     // I428: its cover colour (the site keeps it; blue when none).
     cover: bookCover(b.cover),
+    // I428: and the item pictured on it, '' for none.
+    pic: bookPic(b.pic),
     // Lane library408: its bay in the Library (the Bookcase's are the first; 1 when the site says none).
     bay: Number(b.bay) >= 1 && Number(b.bay) <= 3 ? Math.floor(Number(b.bay)) : 1,
   }));

@@ -166,7 +166,7 @@ describe('I430: Unbind gives the pages back as notes (#1183)', () => {
     assert.equal(countItem(engine.inv, BOOK_CLASS), 1);
     assert.equal(carriedNoteList(engine).length, 1, 'the note not picked stays');
     const verbs = feature.packVerbs(BOOK_CLASS, engine);
-    assert.deepEqual(verbs.map((v) => v.label), ['Read', 'Copy', 'Unbind', 'Cover colour']);
+    assert.deepEqual(verbs.map((v) => v.label), ['Read', 'Copy', 'Unbind', 'Cover']);
     const unbind = verbs.find((v) => v.id === 'unbind_book');
     assert.deepEqual([unbind.enabled, unbind.reason], [true, '']);
     assert.equal(feature.runPackVerb(BOOK_CLASS, 'unbind_book', engine), true);

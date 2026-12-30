@@ -207,6 +207,8 @@ const CATALOGS = new Set([
   'public/js/sprite-feet-data.js',
   // The Get Info window's GSJS tips and warnings for every item (tools/item-info/build.mjs): words, not a grant.
   'public/assets/content/item-info.json',
+  // The pictures a Book's cover may have (tools/build-book-pictures.mjs, I428): class ids to look at, not a grant.
+  'public/js/book-pictures-data.js',
 ]);
 
 export function unitValue(classTsid) {

@@ -35,10 +35,11 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=7a614886';
 import { NOTE_CLASS, noteContent, PAPER_CLASS, PENMANSHIP_SKILL, QUILL_CLASS } from '../street-furniture.js?v=dd98b77c';
 import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=38598638';
-import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb, bookReaders } from '../books.js?v=149b8268';
+import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookPic, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb, bookReaders } from '../books.js?v=149b8268';
 import { bookLeafShown } from '../book-readers.js?v=4b6bb78e';
 import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=20e78a9e';
 import { bookReaderAt, closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=b08d372f';
+import { pictureName } from '../ui/book-front.js?v=00000000';
 import { createMinnAccount } from '../minn-account.js?v=ae6da735';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { floorYAt } from '../group-hall-lot.js?v=69600f67';
@@ -219,9 +220,9 @@ function openBind(engine) {
   openBindView({
     notes: notes.map((n) => ({ id: n.id, title: noteContent(n).title })),
     max: BOOK_LIMITS.pages,
-    onBind: (ids, title, cover) => {
+    onBind: (ids, title, cover, pic) => {
       const picked = ids.map((id) => notes.find((n) => n.id === id)).filter(Boolean);
-      const out = bindBook(picked, title, { cover });
+      const out = bindBook(picked, title, { cover, pic });
       if (!out.ok) return out.error;
       for (const n of picked) takeCarriedNote(engine, n.id);
       giveBook(engine, out.book);
@@ -372,23 +373,25 @@ export function copyHeldBook(engine, copy = null) {
   return true;
 }
 
-/** I428: change the cover colour of a Book you hold (its words stay as they are; the site key too). */
-export function recolourHeldBook(engine, copy = null, cover = null) {
+/** I428: change the cover of a Book you hold, its colour and picture (its words stay as they are; the site key too). */
+export function recolourHeldBook(engine, copy = null, cover = null, pic = undefined) {
   const { at, words } = heldBook(engine, copy);
   if (!words) return false;
-  const set = (next) => {
-    const book = cleanBookWords({ ...words, cover: next });
+  const set = (next, nextPic = bookPic(words)) => {
+    const book = cleanBookWords({ ...words, cover: next, pic: nextPic });
     if (!book || !engine.toolState) return false;
     setCopyTag(engine.toolState, BOOK_CLASS, at, book);
     engine.refreshPack?.();
-    engine.pushActivity?.(BOOK_TEXT.coverSet(book.title, BOOK_COVER_LABELS[bookCover(book)]));
-    last = `cover:${bookCover(book)}`;
+    const picked = bookPic(book);
+    if (picked === bookPic(words) || bookCover(book) !== bookCover(words)) engine.pushActivity?.(BOOK_TEXT.coverSet(book.title, BOOK_COVER_LABELS[bookCover(book)]));
+    if (picked !== bookPic(words)) engine.pushActivity?.(BOOK_TEXT.picSet(book.title, picked ? pictureName(picked) : ''));
+    last = `cover:${bookCover(book)}${picked ? `:${picked}` : ''}`;
     engine.save?.();
     publish(engine);
     return true;
   };
-  if (cover) return set(cover);
-  openCoverView({ title: words.title, cover: bookCover(words), onPick: (next) => (next === bookCover(words) ? true : set(next) || '') });
+  if (cover) return set(cover, pic);
+  openCoverView({ title: words.title, cover: bookCover(words), pic: bookPic(words), onPick: (next, nextPic) => (next === bookCover(words) && nextPic === bookPic(words) ? true : set(next, nextPic) || '') });
   last = 'cover';
   publish(engine);
   return true;
@@ -874,7 +877,7 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
   let n = 0;
   const key = () => (n += 1).toString(16).padStart(16, '0');
   const books = [
-    { key: key(), title: 'A History of Groddle', pages: [{ title: 'Before the Giants', body: 'Nobody remembers. That is the first lesson of history.', author: people[2] }, { title: 'After', body: 'Then there were piggies.', author: people[3] }], shelvedBy: people[2], cover: 'burgundy' },
+    { key: key(), title: 'A History of Groddle', pages: [{ title: 'Before the Giants', body: 'Nobody remembers. That is the first lesson of history.', author: people[2] }, { title: 'After', body: 'Then there were piggies.', author: people[3] }], shelvedBy: people[2], cover: 'burgundy', pic: 'mountain_lantern' },
     { key: key(), title: 'Field Notes on Moss', pages: [{ title: 'North', body: 'Moss grows on the north side, mostly.', author: people[3] }], shelvedBy: people[3], cover: 'forest' },
   ];
   const log = [{ what: 'shelved', title: 'Field Notes on Moss', who: people[3], at: '2026-12-01T10:00:00Z' }, { what: 'shelved', title: 'A History of Groddle', who: people[2], at: '2026-12-01T09:00:00Z' }];
@@ -887,6 +890,7 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
     blurb: String(b.pages.find((p) => String(p?.body || '').trim())?.body || b.pages[0]?.title || '').split(/\r?\n/)[0].trim().slice(0, 120),
     shelvedBy: b.shelvedBy,
     cover: b.cover || 'blue',
+    pic: b.pic || '',
     bay: b.bay || 1,
     ...(withText ? { pageTexts: b.pages.map((p) => ({ title: p.title || '', body: p.body || '' })) } : {}),
   });
@@ -933,7 +937,7 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
     },
     async publishBook({ book }) {
       const pages = book.pages.map((p) => ({ title: p.title, body: p.body, author: p.author && people[p.author] ? people[p.author] : me }));
-      const b = { key: key(), title: book.title || pages[0].title, pages, shelvedBy: me, binder: me, cover: book.cover || 'blue', out: true };
+      const b = { key: key(), title: book.title || pages[0].title, pages, shelvedBy: me, binder: me, cover: book.cover || 'blue', pic: book.pic || '', out: true };
       books.push(b);
       return { status: 'published', book: full(b) };
     },
@@ -965,9 +969,9 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
       if (bay > 1 && !library) return { status: 'refused', why: 'library', text: 'This hall has no Library yet, so its books go in the Bookcase.' };
       if (inBay(into) >= 60) return { status: 'refused', why: 'full', text: bay ? 'That bay is full. Shelve it in another bay, or take a book out first.' : HALL_BOOKS_TEXT.full };
       const pages = book.pages.map((p) => ({ title: p.title, body: p.body, author: p.author && people[p.author] ? people[p.author] : me, ...(Object.hasOwn(p, 'copier') ? { copier: me } : {}) }));
-      const b = { key: book.key && books.some((x) => x.key === book.key) ? book.key : key(), title: book.title || pages[0].title, pages, shelvedBy: me, cover: book.cover || 'blue', bay: into };
+      const b = { key: book.key && books.some((x) => x.key === book.key) ? book.key : key(), title: book.title || pages[0].title, pages, shelvedBy: me, cover: book.cover || 'blue', pic: book.pic || '', bay: into };
       const at = books.findIndex((x) => x.key === b.key);
-      if (at >= 0) Object.assign(books[at], { out: false, cover: b.cover, bay: into });
+      if (at >= 0) Object.assign(books[at], { out: false, cover: b.cover, pic: b.pic, bay: into });
       else books.unshift(b);
       log.unshift({ what: 'shelved', title: b.title, who: me });
       return { status: 'shelved', book: { ...card(b), pages: b.pages } };

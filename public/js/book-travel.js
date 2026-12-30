@@ -6,7 +6,7 @@
  * gift, a trade, a letter, an auction, a Storage Display Box sale, a visitor's look at a shelf) carries
  * that copy's words as its "t" through one cleaner, js/copy-tags.js cleanCopyTagOf, checked again by the
  * realtime server (copytags.go) and the site (CopyTags.php). A Book's words are up to ten notes long with
- * a writer on each page, so its carried form is its site key alone, { key, cover? }: the one helper is
+ * a writer on each page, so its carried form is its site key alone, { key, cover?, pic? }: the one helper is
  * that cleaner's `book` kind, and no path can drop a page or a writer on the way (R63).
  *
  * So a Book needs a key before it travels. Online the game publishes each Book of the pack that has none
@@ -63,15 +63,15 @@ export function nextBookTask(tags = [], skip = () => false) {
 
 /**
  * A copy's words once the site answered (a publish or a read): the site's words and writers, as the pack
- * keeps them (books.js bookFromSite, `me` this character's id), under its key; the cover colour and
- * binding time stay the copy's own (its holder may change the cover, I428).
+ * keeps them (books.js bookFromSite, `me` this character's id), under its key; the cover colour, its
+ * picture and binding time stay the copy's own (its holder may change the cover, I428).
  */
 export function wordsFromRecord(record, me, own = null) {
   const site = bookFromSite(record, me);
   if (!site || !site.key) return null;
   const cover = own && typeof own === 'object' && typeof own.cover === 'string' ? own.cover : undefined;
   const boundAt = own && typeof own === 'object' ? own.boundAt : undefined;
-  return cleanBookWords({ ...site, ...(cover ? { cover } : { cover: undefined }), ...(boundAt ? { boundAt } : {}) });
+  return cleanBookWords({ ...site, ...(cover ? { cover } : { cover: undefined }), pic: own && typeof own === 'object' ? own.pic : undefined, ...(boundAt ? { boundAt } : {}) });
 }
 
 /** The place one copy now holds in pack order, found again by its words (the pack may have moved meanwhile), or -1. */

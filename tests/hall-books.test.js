@@ -558,6 +558,9 @@ describe('the site keeps the Bookcase and the charter (HallLibrary.php, a throwa
     assert.equal(back.shelvedBy.name, 'Zz Bea');
     assert.equal(back.cover, 'navy', 'a Book taken out comes back in the cover its holder gave it (I428)');
     assert.equal(r.notHers.body.book.cover, 'blue', 'a colour not in the list is blue');
+    // I428: the picture on it: the shelver's, by item; an address is none; an older game leaves it, '' takes it off.
+    assert.deepEqual([r.ada.body.book.pic, r.bea.body.book.pic, back.pic, r.notHers.body.book.pic], ['', 'cherry', 'mountain_lantern', '']);
+    assert.deepEqual([r.picOlder, r.picOff], ['mountain_lantern', '']);
     assert.notEqual(r.notHers.body.book.key, r.bea.body.book.key);
     assert.deepEqual(r.notHers.body.book.authors.map((a) => a.name), ['Zz Di']);
   });

@@ -11772,7 +11772,7 @@
     },
     {
       "id": "hall-books",
-      "title": "Books: written notes bound into a Book (a title, an author line from the notes' own writers, its pages), read page by page and reported; a Group Hall's Bookcase where members shelve, read and take out Books, logged; a Book you hold unbinds back into its notes, copies onto Paper a sheet a page, and has a cover colour of nine",
+      "title": "Books: written notes bound into a Book (a title, an author line from the notes' own writers, its pages), read page by page and reported; a Group Hall's Bookcase where members shelve, read and take out Books, logged; a Book you hold unbinds back into its notes, copies onto Paper a sheet a page, and has a cover colour of nine and an item's picture on it",
       "kind": "feature",
       "status": "proposed",
       "items": [
@@ -11840,11 +11840,19 @@
           "symbol": "recolourHeldBook"
         },
         {
+          "file": "public/js/ui/book-front.js",
+          "symbol": "bookFront"
+        },
+        {
+          "file": "public/js/ui/book-front.js",
+          "symbol": "coverPicturePicker"
+        },
+        {
           "file": "tools/book-art/build.mjs",
           "symbol": "COVER_COLOURS"
         }
       ],
-      "why": "Glitch had no books a player could make and no bookcase to shelve in (a Group Hall held a Community Machine Room, quests/quest.js 188). Players running clubs (a university, a historical society) asked to publish little papers again and keep a reading room (idea I270). A Book keeps what a Note kept, page by page (note.js 228-260: title, contents, last_editor), so each page names who wrote it; since lane books (Austin 2026-12-12) it travels like any item as its site key alone (js/book-travel.js: drop, mail, gift, trade, auction, a visitor's shelf), and the site keeps its words word-filtered and checks each page's writer as notes2's NoteTrail does (site src/HallLibrary.php). Art is Tiny Speck's: the k04_book_01_blue deco as its icon (tools/book-art), the furniture_bookcase furniture; the Bookcase's place by the hut, its 60-book shelf and the binding limit of ten pages are ours. Lane bookcraft (Austin's ruling 2026-12-11 on #1182 and #1183, I428-I430): Unbind on a Book you hold gives its pages back as notes in page order, each with its own title, words and writer, so a typo is fixed the way any note is (note.js write_on: only a page you wrote) and the notes bound again; anyone holding the Book may unbind it, as anyone holding a note may drop or bind it, and a shelved Book has to be taken down first by the Bookcase's rules. Copy makes a new Book with the same pages and cover, one Paper and one Quill use a page, by Copy on a note's rule (I202), refused whole without enough Paper. Nine cover colours (Tiny Speck's blue book and eight repainted from it in code: made-sprites book_cover_*) are picked when binding or later, kept on the copy and by the site, and drawn wherever a Book is. Lane callfixes (Austin 2026-12-11): a page keeps a copied note's mark through binding, unbinding and the Bookcase, and Copy on a Book marks every page copied, so a copy stays a copy (Write on refuses it as on the note); unbinding a Book taken out of a Bookcase ends the site's record of it.",
+      "why": "Glitch had no books a player could make and no bookcase to shelve in (a Group Hall held a Community Machine Room, quests/quest.js 188). Players running clubs (a university, a historical society) asked to publish little papers again and keep a reading room (idea I270). A Book keeps what a Note kept, page by page (note.js 228-260: title, contents, last_editor), so each page names who wrote it; since lane books (Austin 2026-12-12) it travels like any item as its site key alone (js/book-travel.js: drop, mail, gift, trade, auction, a visitor's shelf), and the site keeps its words word-filtered and checks each page's writer as notes2's NoteTrail does (site src/HallLibrary.php). Art is Tiny Speck's: the k04_book_01_blue deco as its icon (tools/book-art), the furniture_bookcase furniture; the Bookcase's place by the hut, its 60-book shelf and the binding limit of ten pages are ours. Lane bookcraft (Austin's ruling 2026-12-11 on #1182 and #1183, I428-I430): Unbind on a Book you hold gives its pages back as notes in page order, each with its own title, words and writer, so a typo is fixed the way any note is (note.js write_on: only a page you wrote) and the notes bound again; anyone holding the Book may unbind it, as anyone holding a note may drop or bind it, and a shelved Book has to be taken down first by the Bookcase's rules. Copy makes a new Book with the same pages and cover, one Paper and one Quill use a page, by Copy on a note's rule (I202), refused whole without enough Paper. Nine cover colours (Tiny Speck's blue book and eight repainted from it in code: made-sprites book_cover_*) are picked when binding or later, kept on the copy and by the site, and drawn wherever a Book is. Lane callfixes (Austin 2026-12-11): a page keeps a copied note's mark through binding, unbinding and the Bookcase, and Copy on a Book marks every page copied, so a copy stays a copy (Write on refuses it as on the note); unbinding a Book taken out of a Bookcase ends the site's record of it. I428, the smaller version (Austin 2026-12-29): the cover may carry the picture of any item the Encyclopedia shows, kept as the item's class id and checked by the game, the site and the server against one list (tools/build-book-pictures.mjs); it shows on the front page of the reader and in the lists of a shelf, on a closed book drawn in CSS, and the Book in the pack and on the shelves stays Tiny Speck's.",
       "rows": [],
       "rulingHints": [
         "lane hallbooks1203 (2026-12-03): idea I270 from the clubs' requests; behind OPEN_HALL_STREETS",
