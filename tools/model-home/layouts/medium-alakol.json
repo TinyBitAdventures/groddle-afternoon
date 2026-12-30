@@ -39,7 +39,7 @@
     "rooms": [
       {"id": "balcony", "label": "Balcony", "l": 1900, "r": 2230, "ceil": 111, "floor": 469, "walls": [], "ceiling": false, "outdoors": false},
       {"id": "living_room", "label": "Living Room", "l": 2230, "r": 2830, "ceil": 111, "floor": 465, "walls": [], "ceiling": true, "outdoors": false},
-      {"id": "back_rooms", "label": "Back Rooms", "l": 2830, "r": 3800, "ceil": 111, "floor": 459, "walls": [[2836, 2912], [3056, 3146], [3160, 3480], [3494, 3550]], "ceiling": true, "outdoors": false}
+      {"id": "back_rooms", "label": "Back Rooms", "l": 2830, "r": 3800, "ceil": 111, "floor": 459, "walls": [[2836, 2912], [3056, 3146], [3160, 3480], [3494, 3566]], "ceiling": true, "outdoors": false}
     ],
     "gardens": [
       {"id": "yard_1", "x": 1660, "plots": [4, 2], "kind": "yard", "tall": false},

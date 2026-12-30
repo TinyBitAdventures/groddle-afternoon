@@ -42,11 +42,11 @@
     "rooms": [
       {"id": "balcony", "label": "Balcony", "l": 2030, "r": 2214, "ceil": 558, "floor": 912, "walls": [], "ceiling": false, "outdoors": false},
       {"id": "living_room", "label": "Living Room", "l": 2214, "r": 3160, "ceil": 558, "floor": 912, "walls": [], "ceiling": true, "outdoors": false},
-      {"id": "back_rooms", "label": "Back Rooms", "l": 3160, "r": 4380, "ceil": 558, "floor": 912, "walls": [[3166, 3228], [3374, 3476], [3490, 3814], [3830, 3890], [4038, 4100]], "ceiling": true, "outdoors": false},
+      {"id": "back_rooms", "label": "Back Rooms", "l": 3160, "r": 4380, "ceil": 558, "floor": 912, "walls": [[3166, 3228], [3374, 3476], [3490, 3814], [3830, 3890], [4038, 4130]], "ceiling": true, "outdoors": false},
       {"id": "roof_garden", "label": "Roof Garden", "l": 2096, "r": 3100, "ceil": 0, "floor": 446, "walls": [], "ceiling": false, "outdoors": true},
       {"id": "bedroom_corner", "label": "Bedroom", "l": 3230, "r": 3350, "ceil": 102, "floor": 420, "walls": [], "ceiling": true, "outdoors": false},
       {"id": "bedroom_window", "label": "Bedroom", "l": 3350, "r": 3470, "ceil": 102, "floor": 413, "walls": [], "ceiling": true, "outdoors": false},
-      {"id": "bedroom", "label": "Bedroom", "l": 3470, "r": 4270, "ceil": 102, "floor": 407, "walls": [[3730, 3792], [3802, 3882], [4028, 4176]], "ceiling": true, "outdoors": false}
+      {"id": "bedroom", "label": "Bedroom", "l": 3470, "r": 4270, "ceil": 102, "floor": 407, "walls": [[3730, 3792], [3802, 3882], [4028, 4226]], "ceiling": true, "outdoors": false}
     ],
     "gardens": [
       {"id": "yard_1", "x": 1560, "plots": [4, 2], "kind": "yard", "tall": true},

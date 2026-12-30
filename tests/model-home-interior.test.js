@@ -21,6 +21,7 @@ import { buildInteriors, readLayout } from '../tools/model-home/build.mjs';
 import { INTERIORS, emptied } from '../tools/model-home/interior.mjs';
 import { pieceDeco } from '../tools/model-home/furniture.mjs';
 import { floorAt } from '../tools/model-home/street.mjs';
+import { modelHomePods, modelRoomX } from '../public/js/model-home-rooms.js?v=7623dd93';
 
 const root = join(import.meta.dirname, '..');
 const text = (rel) => readFileSync(join(root, 'public', rel), 'utf8');
@@ -141,3 +142,12 @@ for (const [name, file] of Object.entries(INTERIORS)) {
     });
   });
 }
+
+describe('#2160: the wall between the bedroom stairs and the rock is as wide as it is drawn', () => {
+  it('the large Alakol house hangs a Snap Frame where its model home has two pictures', () => {
+    const file = JSON.parse(readFileSync(new URL('../public/assets/home-interiors/alakol-large.json', import.meta.url), 'utf8'));
+    const pod = modelHomePods(file.home).find((p) => p.standLeft === 3470 && p.walls.some(([l]) => l === 4028));
+    const x = modelRoomX(pod, 3955, { half: 87, slot: 'wall', top: 200, bottom: 300 });
+    assert.ok(x > 4028 && x < 4226, `the frame hangs at ${x}`);
+  });
+});
