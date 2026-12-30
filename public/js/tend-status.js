@@ -280,6 +280,23 @@ export function tendBubbleWidth(textWidth = 0, open = false) {
   return Math.ceil(tendBubbleTextX() + textWidth + TEND_BUBBLE.padding);
 }
 
+/** How big a finger needs a bubble to be, in screen px, and how far under its point that may reach (the animal is there). */
+export const TEND_TOUCH = Object.freeze({ min: 52, below: 8 });
+/**
+ * PURE (#2152): the box a finger may press for a bubble `w` x `h` world px, from its own top left. The drawn
+ * circle is 26 world px, about 20 on a phone, so half the presses landed on the Butterfly under it. The box grows
+ * up and to both sides, and only a little down, so the animal itself can still be pressed.
+ * @param {number} pxPerWorld screen px one world px takes
+ */
+export function tendTouchBox(w, h, pxPerWorld = 1) {
+  const k = pxPerWorld > 0 ? pxPerWorld : 1;
+  const min = TEND_TOUCH.min / k;
+  const below = TEND_TOUCH.below / k;
+  const side = Math.max(0, (min - w) / 2);
+  const above = Math.max(0, min - h - below);
+  return { x: -side, y: -above, w: w + side * 2, h: h + above + below };
+}
+
 /** Where the words start: the icon mask (radius*2 - 4 wide, at radius - mask/2) plus 4. */
 export function tendBubbleTextX() {
   const maskLeft = Math.trunc(TEND_BUBBLE.radius - TEND_BUBBLE.iconMask / 2);

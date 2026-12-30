@@ -57,8 +57,9 @@ import {
   tendBubbleShown,
   tendBubbleTextX,
   tendBubbleWidth,
-} from '../tend-status.js?v=2c8dbc38';
-import { homesFeature } from './homes-feature.js?v=f7c84c2a';
+  tendTouchBox,
+} from '../tend-status.js?v=7d5653b7';
+import { homesFeature } from './homes-feature.js?v=4a7b375e';
 
 export const TEND_BUBBLES_FEATURE_ID = 'tend-bubbles';
 
@@ -376,6 +377,22 @@ function place(e) {
   return at;
 }
 
+/** #2152: a finger gets a bigger bubble to press than the one it sees; the mouse keeps the drawn one. */
+function touchArea(engine, e, touch) {
+  const { view } = e;
+  const cam = engine.camera;
+  const px = touch && cam?.w > 0 ? (engine.canvas?.getBoundingClientRect?.().width || cam.w) / cam.w : 0;
+  const key = px ? `${view.w}|${px.toFixed(3)}` : '';
+  if (view.touchKey === key) return;
+  view.touchKey = key;
+  if (!px) {
+    view.body.hitArea = null;
+    return;
+  }
+  const b = tendTouchBox(view.w, HEIGHT, px);
+  view.body.hitArea = new engine.PIXI.Rectangle(b.x, b.y, b.w, b.h);
+}
+
 function onScreen(engine, spr) {
   const c = engine.camera;
   if (!c) return true;
@@ -500,6 +517,10 @@ export const tendBubblesFeature = {
       if (!e.overBody && e.open && t >= e.closeAt && !hold) e.open = false;
       if (hold) e.open = true;
       draw(engine, e);
+      if (t - (e.view.areaAt ?? -1e9) > TOUCH_SCAN_MS) {
+        e.view.areaAt = t;
+        touchArea(engine, e, touch);
+      }
       const at = place(e);
       e.view.root.visible = true;
       visible.push(e);

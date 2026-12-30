@@ -27,7 +27,9 @@ import {
   tendVerbStates,
   nearestTendPerClass,
   touchTendMode,
-} from '../public/js/tend-status.js?v=2c8dbc38';
+  tendTouchBox,
+  TEND_TOUCH,
+} from '../public/js/tend-status.js?v=7d5653b7';
 import { getVerbsFor } from '../public/content.js?v=f9555841';
 import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=3c1514c0';
 import { PIGGY_LINES } from '../public/js/animal-mood.js?v=c8cc8797';
@@ -220,6 +222,21 @@ describe('tend bubbles: touch (the 2011 rule, Austin 2026-11-29)', () => {
     assert.equal(touchTendMode({}), false);
     assert.equal(touchTendMode({ phone: true, forced: '0' }), false);
     assert.equal(touchTendMode({ forced: '1' }), true);
+  });
+
+  it('#2152: a finger may press 52 screen px round a bubble, at any zoom, and only a little under its point', () => {
+    for (const px of [0.6, 0.8, 1, 1.4]) {
+      const w = tendBubbleWidth();
+      const h = TEND_BUBBLE.pointyY + TEND_BUBBLE.pointyWidth / 2;
+      const b = tendTouchBox(w, h, px);
+      assert.ok(b.w * px >= TEND_TOUCH.min - 0.01 && b.h * px >= TEND_TOUCH.min - 0.01, `${px}: ${b.w * px} x ${b.h * px}`);
+      assert.ok(Math.abs(b.x + b.w / 2 - w / 2) < 0.01, 'centred on the bubble');
+      assert.ok(Math.abs((b.y + b.h - h) * px - TEND_TOUCH.below) < 0.01, 'the animal under it can still be pressed');
+    }
+    const wide = tendTouchBox(80, 28, 1);
+    assert.equal(wide.w, 80, 'an open pill is wide enough already');
+    const src = readFileSync(join(root, 'public/js/features/tend-bubbles-feature.js'), 'utf8');
+    assert.match(src, /touchArea\(engine, e, touch\)/);
   });
 
   it('is in the inventions register with its ruling', () => {
