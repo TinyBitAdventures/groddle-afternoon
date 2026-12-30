@@ -334,6 +334,7 @@ import {
   GRID_LABELS,
   STACK_FIELDS,
   alignGuide,
+  boxHidden,
   applySnapshot,
   arrangeStorage,
   createArrangeHistory,
@@ -10092,6 +10093,7 @@ function placeAtPointer(engine, at) {
     if (!result.ok && result.msg) engine.toast(result.msg);
     else if (result.ok && caseNote) engine.toast(caseNote, 2600);
     engine.playSound?.(result.ok ? 'ITEM_DROP' : 'CLICK_FAILURE', { volume: 0.45 });
+    if (result.ok) noteBoxHidden(engine, [placing.moveId ?? result.item?.id]);
     // ARRANGE: a piece moved (or swapped) is one move to undo; one placed from storage is not.
     if (result.ok && placing.moveId) commitArrange(engine, arrangeStart);
     // Make It Yours: a trophy into its case puts something away; a move; a piece set out from storage.
@@ -11967,6 +11969,7 @@ function nudgeSelected(engine, dir, fast = false) {
     if (res.ok) {
       for (const m of res.moves) carryRiders(engine, m.id, m.dx, m.dy);
       commitArrange(engine, start, { key: `nudge:g:${group.join('.')}` });
+      noteBoxHidden(engine, group);
       renderFurniture(engine);
       if (group.some((id) => affectsRoofHatch(placedItem(decor, id)))) refreshHouseRoofHatch(engine);
       saveAfterNudge(engine);
@@ -11987,6 +11990,7 @@ function nudgeSelected(engine, dir, fast = false) {
       if (res.ok) {
         carryRiders(engine, row.id, res.dx, res.dy);
         commitArrange(engine, start, { key: `nudge:f:${row.id}` });
+        noteBoxHidden(engine, [row.id]);
         renderFurniture(engine);
         if (affectsRoofHatch(row)) refreshHouseRoofHatch(engine);
         saveAfterNudge(engine);
@@ -12523,6 +12527,18 @@ function moveGroupDrag(engine, to) {
   renderFurniture(engine);
 }
 
+/** The pair last spoken of, so nudging along behind a box says it once. */
+let boxHiddenPair = '';
+
+/** A short note when a display box set down lands exactly over another, or behind one (js/home-arrange.js boxHidden). */
+function noteBoxHidden(engine, ids) {
+  const hid = boxHidden(decor, ids);
+  const pair = hid ? `${hid.id}:${hid.other}` : '';
+  if (hid && pair !== boxHiddenPair) engine.toast?.(hid.behind ? ARRANGE_TEXT.boxInFront : ARRANGE_TEXT.boxBehind, 3200);
+  boxHiddenPair = pair;
+  engine.setData?.('homeBoxHidden', pair);
+}
+
 /** The group let go: what rests on each piece follows, one undo entry, saved. */
 function endGroupDrag(engine, cancelled = false) {
   const g = groupDrag;
@@ -12537,6 +12553,7 @@ function endGroupDrag(engine, cancelled = false) {
       if (was) carryRiders(engine, row.id, row.x - was.x, row.y - was.y);
     }
     commitArrange(engine, g.start);
+    noteBoxHidden(engine, g.ids);
     engine.save();
     resnapMiniMap(engine, 'group');
     stewardLast = `group:${g.dx},${g.dy}`;

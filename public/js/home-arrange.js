@@ -22,9 +22,10 @@
  * keys (inventions entry nudgery-2-fine-touch).
  */
 
-import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom, standingSets } from './home-decor.js?v=db15f807';
+import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom, renderOrder, standingSets } from './home-decor.js?v=db15f807';
 import { balconySpotAt, cultivationDef, footprint, isBalcony, isModelYard, modelSpotAt, placementCheck } from './home-cultivation.js?v=491aba5a';
 import { isYardPiece } from './home-campfire.js?v=a66888d7';
+import { isSdbClass } from './home-storage.js?v=f43eb34f';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=a3bb1e8a';
 import { hallClearPiece } from './group-hall-social.js?v=d0b54632';
 
@@ -76,6 +77,9 @@ export const ARRANGE_TEXT = Object.freeze({
   swapDoor: 'A Door stays on its own floor line.',
   swapYard: 'A piece out in the yard does not swap places.',
   needsNudgery: 'Swapping cultivated things takes Nudgery II.',
+  // Austin 2026-12-30: said when a display box lands exactly over another (boxHidden).
+  boxBehind: 'Another box is behind this one.',
+  boxInFront: 'This box is behind another one.',
 });
 
 /* ------------------------------------------------------------------ preferences */
@@ -183,6 +187,32 @@ export function pieceBox(row, size = null) {
   const { w, h } = size || furnitureSize(row.classTsid, row.upgradeId);
   const top = row.slot === 'ceiling' ? row.y : row.y - h;
   return { l: row.x - w / 2, c: row.x, r: row.x + w / 2, t: top, b: top + h, m: top + h / 2 };
+}
+
+/** How far (room px) a box may stick out past the one over it and still count as hidden behind it. */
+export const BOX_HIDDEN_PX = 6;
+
+/**
+ * PURE (Austin 2026-12-30, a player's box "went poof"): whether a Storage Display Box in `ids` (the pieces
+ * just set down) now covers another box, or is covered by one: { id, other, behind } with `behind` true when
+ * the box set down is the hidden one, else null. Nothing is lost either way: a second click picks the one
+ * behind. Glitch let two overlap without a word too.
+ */
+export function boxHidden(state, ids = []) {
+  const boxes = renderOrder(state).filter((row) => isSdbClass(row.classTsid) && !isYardPiece(row));
+  const covers = (front, back) => front.l - BOX_HIDDEN_PX <= back.l && front.r + BOX_HIDDEN_PX >= back.r && front.t - BOX_HIDDEN_PX <= back.t && front.b + BOX_HIDDEN_PX >= back.b;
+  for (const id of ids) {
+    const at = boxes.findIndex((row) => row.id === id);
+    if (at < 0) continue;
+    const mine = pieceBox(boxes[at]);
+    for (let i = boxes.length - 1; i >= 0; i--) {
+      if (i === at || ids.includes(boxes[i].id)) continue;
+      const behind = i > at;
+      const box = pieceBox(boxes[i]);
+      if (behind ? covers(box, mine) : covers(mine, box)) return { id, other: boxes[i].id, behind };
+    }
+  }
+  return null;
 }
 
 /**
