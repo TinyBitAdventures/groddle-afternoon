@@ -1380,6 +1380,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e9c3c455';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=9beadec2';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=6d8f78c4';
+import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=00000000';
 import { examineTrophy } from './js/features/trophy-info-feature.js?v=890e59ec';
 import { ticketPlayersLine } from './js/races.js?v=0e90e773'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
@@ -2377,31 +2378,28 @@ function openItemInfo(cls) {
 }
 
 /**
- * #861: the new item's card (GetInfoDialog.startFromServer with is_new and xp; js/item-discovery.js),
- * queued behind the other screens (js/screen-queue.js). It plays DISCOVER_USEFUL_NEW_ITEM as it shows.
- * #1198 (Austin 2026-12-11, as Glitch did): one card per new item, each with its own OK. Five parts
- * bought at a vendor were one card with four behind Back, all closed by one OK. Now each item waits
- * its own turn: behind the vendor (the 'panel' gate) and behind the card before it (the 'getInfo'
- * gate), so each is on top once. The client replaced a card only while it was still open; here a
- * card never takes over another, and an award-style QA close (&awardautoclose) closes its own card
- * only, never the next one. `items`: [{ cls, xp }].
+ * #861: the new items' cards (GetInfoDialog.startFromServer with is_new and xp; js/item-discovery.js),
+ * queued behind the other screens (js/screen-queue.js): behind the vendor (the 'panel' gate) until it
+ * closes. DISCOVER_USEFUL_NEW_ITEM plays as each shows. #1198 (Austin 2026-12-11): one card per item.
+ * I1306 (Austin 2026-12-30): those waiting are one deck, "1 of 3 new items" with Next, and the cross
+ * closes them all (js/item-discovery-deck.js). An award-style QA close (&awardautoclose) closes its own
+ * card only, never the next one. `items`: [{ cls, xp }].
  */
+const discoveryDeck = createDiscoveryDeck({
+  queue: (show) => queueScreen(show),
+  open(r, { deck, onClose }) {
+    itemInfoWindow.openItem(r.cls, { discovery: { xp: r.xp }, deck, onClose });
+    app?.canvas?.setAttribute('data-item-info', r.cls);
+    playSound(DISCOVERY_SOUND, { volume: 0.7 });
+    const auto = awardAutoCloseMs();
+    if (auto != null) setTimeout(() => { if (discoveryDeck.current() === r) itemInfoWindow.close(); }, auto);
+  },
+  refresh: () => itemInfoWindow.refreshDeck(),
+  close: () => itemInfoWindow.close(),
+});
+
 function showItemDiscovery(items = []) {
-  const rows = (Array.isArray(items) ? items : [items]).filter((r) => r?.cls);
-  for (const r of rows) {
-    queueScreen(() => new Promise((resolve) => {
-      let open = true;
-      const done = () => {
-        open = false;
-        resolve();
-      };
-      itemInfoWindow.openItem(r.cls, { discovery: { xp: r.xp }, onClose: done });
-      app?.canvas?.setAttribute('data-item-info', r.cls);
-      playSound(DISCOVERY_SOUND, { volume: 0.7 });
-      const auto = awardAutoCloseMs();
-      if (auto != null) setTimeout(() => { if (open) itemInfoWindow.close(); }, auto);
-    }));
-  }
+  discoveryDeck.add((Array.isArray(items) ? items : [items]).filter((r) => r?.cls));
 }
 
 /** #861: what the player holds now, for the items_collected seeding (js/item-discovery.js heldItemClasses). */

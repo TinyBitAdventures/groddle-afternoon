@@ -34,6 +34,7 @@ import { qrazyRewardForLevel } from './quoins.js?v=42ba405b';
 export const DISCOVERY_TEXT = Object.freeze({
   header: 'You discover a useful new item!',
   activity: 'You discovered a useful new item',
+  next: 'Next',
 });
 
 /** The sound (inc_items.js 625). */

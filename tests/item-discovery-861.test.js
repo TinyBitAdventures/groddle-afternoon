@@ -223,7 +223,7 @@ describe('#861 wiring', () => {
     assert.match(game, /features\.get\('item-discovery'\)\?\.stampOnce\(heldItemsSnapshot\(\), engine\)/);
     assert.match(game, /showItemDiscovery: \(items\) => showItemDiscovery\(items\)/);
     // The card waits in the screen queue (js/screen-queue.js) and plays the sound as it shows.
-    assert.match(game, /for \(const r of rows\) \{\n\s+queueScreen\(\(\) => new Promise\(\(resolve\) => \{/);
+    assert.match(game, /createDiscoveryDeck\(\{\n\s+queue: \(show\) => queueScreen\(show\),/);
     assert.match(game, /playSound\(DISCOVERY_SOUND/);
   });
 

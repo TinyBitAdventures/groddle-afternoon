@@ -15,6 +15,7 @@
  */
 import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=9beadec2';
 import { DISCOVERY_TEXT } from '../item-discovery.js?v=6d8f78c4';
+import { DECK_DOTS_MAX, deckCountText } from '../item-discovery-deck.js?v=00000000';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import { armEnterCard, isEnterCardArming } from './enter-primary.js?v=b2611162';
 import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=b5beb7d8';
@@ -36,6 +37,8 @@ export function createItemInfoWindow(deps = {}) {
   let currentFinderHit = null;
   /** #861: called once when the window closes (the discovery card's place in the screen queue). */
   let sessionClose = null;
+  /** I1306: the new items' deck this card is part of (js/item-discovery-deck.js), or null. */
+  let deck = null;
 
   function ensure() {
     if (root?.isConnected) return root;
@@ -57,7 +60,7 @@ export function createItemInfoWindow(deps = {}) {
       // #1374 (R8): arm backdrop clicks for ENTER_ARM_MS (300 ms) so a stray click right as a
       // queued discovery card opens does not instantly dismiss it.
       if (isEnterCardArming(root)) return;
-      close();
+      onward();
       return;
     }
     const link = e.target.closest?.('[data-gi]');
@@ -72,8 +75,12 @@ export function createItemInfoWindow(deps = {}) {
       }
       return;
     }
-    if (e.target.closest?.('[data-item-info-close], [data-item-info-ok]')) {
-      close();
+    if (e.target.closest?.('[data-item-info-close]')) {
+      closeAll();
+      return;
+    }
+    if (e.target.closest?.('[data-item-info-ok]')) {
+      onward();
       return;
     }
     if (e.target.closest?.('[data-item-info-back]')) {
@@ -95,6 +102,34 @@ export function createItemInfoWindow(deps = {}) {
       close();
       deps.onFinderMap?.({ thingId });
     }
+  }
+
+  /** OK, Next or a click beside the card: the deck's next card, or closed after the last one. */
+  function onward() {
+    if (!deck?.next()) close();
+  }
+
+  /** The cross and Escape: every card that waits closes too (Austin 2026-12-30). */
+  function closeAll() {
+    if (deck) deck.closeAll();
+    else close();
+  }
+
+  /** "1 of 3 new items" with its dots, the button's word and the cross's name, as the deck stands now. */
+  function drawDeck() {
+    const foot = root?.querySelector('.item-info-foot');
+    if (!foot) return;
+    const at = deck?.count() || { at: 1, of: 1 };
+    const text = deckCountText(at);
+    const more = at.at < at.of;
+    foot.querySelector('[data-item-info-count]')?.remove();
+    const ok = foot.querySelector('[data-item-info-ok]');
+    if (ok) ok.textContent = more ? DISCOVERY_TEXT.next : ITEM_INFO_TEXT.ok;
+    ok?.setAttribute('aria-describedby', text ? 'item-info-title item-info-count' : 'item-info-title');
+    root.querySelector('[data-item-info-close]')?.setAttribute('aria-label', more ? 'Close all the new items (Esc)' : 'Close (Esc)');
+    if (!text) return;
+    const dots = at.of <= DECK_DOTS_MAX ? `<span class="item-info-dots" aria-hidden="true">${Array.from({ length: at.of }, (_, i) => `<i${i === at.at - 1 ? ' class="is-on"' : ''}></i>`).join('')}</span>` : '';
+    foot.insertAdjacentHTML('afterbegin', `<p class="item-info-count" data-item-info-count>${dots}<span id="item-info-count">${esc(text)}</span></p>`);
   }
 
   /**
@@ -193,7 +228,10 @@ export function createItemInfoWindow(deps = {}) {
     const token = ++shownToken;
     const put = (html) => {
       if (token !== shownToken) return;
+      const held = el.contains(document.activeElement);
       el.innerHTML = html;
+      drawDeck();
+      if (held) el.querySelector('[data-item-info-ok]')?.focus({ preventScroll: true });
       el.dataset.itemInfo = entry.cls;
       el.dataset.infoKind = entry.kind;
       el.dataset.infoNew = entry.discovery ? '1' : '';
@@ -272,7 +310,7 @@ export function createItemInfoWindow(deps = {}) {
       if (e.key !== 'Escape' || root.hidden) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      close();
+      closeAll();
     };
     document.addEventListener('keydown', keyHandler, true);
     requestAnimationFrame(() => root?.querySelector('[data-item-info-ok]')?.focus({ preventScroll: true }));
@@ -282,13 +320,17 @@ export function createItemInfoWindow(deps = {}) {
    * Open an item's card; `push` keeps the card before it for Back (an item link). `discovery`
    * ({ xp }, #861) is a new item's card. #950 (Austin 12-03, ours): every new item's card keeps its
    * new line when several arrive at once, the ones reached by Back too; the client's showItemInfo
-   * showed it only on the newest. `onClose` runs once when the window closes.
+   * showed it only on the newest. `onClose` runs once when the window closes. `deck` (I1306): the new
+   * items this one came with, { count(), next(), closeAll() }.
    */
-  function openItem(cls, { push = false, discovery = null, onClose = null } = {}) {
+  function openItem(cls, { push = false, discovery = null, onClose = null, deck: cards = null } = {}) {
     if (!cls) return;
     ensure();
     const entry = { kind: 'item', cls, title: deps.label?.(cls) || cls };
-    if (!push || root.hidden) history = [];
+    if (!push || root.hidden) {
+      history = [];
+      deck = cards;
+    }
     if (discovery) entry.discovery = { xp: Math.round(Number(discovery.xp) || 0) };
     if (typeof onClose === 'function') sessionClose = onClose;
     history.push(entry);
@@ -299,6 +341,7 @@ export function createItemInfoWindow(deps = {}) {
   /** Open a trophy's card: { cls, title, card } with card from item-info.js trophyInfoCard. */
   function openTrophy({ cls, title, card }) {
     ensure();
+    deck = null;
     history = [{ kind: 'trophy', cls, title, card }];
     draw(history[0]);
     opened();
@@ -308,6 +351,7 @@ export function createItemInfoWindow(deps = {}) {
     if (!root || root.hidden) return;
     root.hidden = true;
     history = [];
+    deck = null;
     if (keyHandler) document.removeEventListener('keydown', keyHandler, true);
     keyHandler = null;
     const back = opener;
@@ -323,6 +367,8 @@ export function createItemInfoWindow(deps = {}) {
     openItem,
     openTrophy,
     close,
+    /** I1306: another new item joined the deck while a card is up. */
+    refreshDeck: () => { if (root && !root.hidden) drawDeck(); },
     isOpen: () => Boolean(root && !root.hidden),
     current: () => (root && !root.hidden ? root.dataset.itemInfo || '' : ''),
   };
