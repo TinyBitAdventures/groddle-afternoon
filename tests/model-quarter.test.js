@@ -38,7 +38,7 @@ const streetsDir = join(root, 'public/assets/streets');
 const text = (file) => readFileSync(join(streetsDir, file), 'utf8');
 const read = (file) => JSON.parse(text(file));
 const AM = quarterById('AM');
-const [LARGE, MEDIUM] = AM.blocks;
+const [LARGE, LARGE_2, MEDIUM, MEDIUM_2] = AM.blocks;
 const waits = WAITING_QUARTERS.includes(AM);
 const built = buildWaiting();
 /** A street as it will be: built beside the game while they wait, the game's own once they are open. */
@@ -111,11 +111,15 @@ describe('while they wait', { skip: waits ? false : 'the Alakol Estates are open
 describe('the two streets', () => {
   it('four large homes for 200,000 and seven medium for 120,000: four times Glitch\'s price, numbered by their place', () => {
     assert.deepEqual(blockLots(LARGE), [1116, 1138, 1162, 1184]);
+    assert.deepEqual(blockLots(LARGE_2), [1216, 1238, 1262, 1284]);
     assert.deepEqual(blockLots(MEDIUM), [2112, 2125, 2137, 2150, 2163, 2175, 2188]);
-    for (const [b, cost, houses] of [[LARGE, 50000, ['door_asset_alakol_1', 'door_asset_alakol_4']], [MEDIUM, 30000, ['door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5']]]) {
+    assert.deepEqual(blockLots(MEDIUM_2), [2212, 2225, 2237, 2250, 2263, 2275, 2288]);
+    const large = [50000, ['door_asset_alakol_1', 'door_asset_alakol_4']];
+    const medium = [30000, ['door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5']];
+    for (const [b, cost, houses] of [[LARGE, ...large], [LARGE_2, ...large], [MEDIUM, ...medium], [MEDIUM_2, ...medium]]) {
       const s = street(b.tsid);
       assert.deepEqual([b.pol.cost, b.pol.price], [cost, cost * 4]);
-      assert.deepEqual({ ...s.quarter, lots: 0 }, { style: 'normal', label: 'Alakol Estates', cols: 2, rows: 1, block: { x: b.x, y: 1 }, parent: AM.parent, kind: 'model', layout: b.layout, price: cost * 4, pol: b.pol.uid, ...(b.soon ? { soon: true } : {}), lots: 0 });
+      assert.deepEqual({ ...s.quarter, lots: 0 }, { style: 'normal', label: 'Alakol Estates', cols: 2, rows: 2, block: { x: b.x, y: b.y }, parent: AM.parent, kind: 'model', layout: b.layout, price: cost * 4, pol: b.pol.uid, ...(b.soon ? { soon: true } : {}), lots: 0 });
       assert.deepEqual([...new Set(s.quarter.lots.map((l) => l.sprite))].sort(), houses);
       for (const l of s.quarter.lots) {
         assert.equal(lotPrice(s, l.lot), cost * 4);
@@ -128,7 +132,9 @@ describe('the two streets', () => {
       assert.doesNotMatch(s.label + lotName(blockLots(b)[0], b.tsid), /[\u2013\u2014]|Glitch/);
     }
     assert.equal(street(LARGE.tsid).label, 'Alakol Estates, 1100 block');
+    assert.equal(street(LARGE_2.tsid).label, 'Alakol Estates, 1200 block');
     assert.equal(street(MEDIUM.tsid).label, 'Alakol Estates, 2100 block');
+    assert.equal(street(MEDIUM_2.tsid).label, 'Alakol Estates, 2200 block');
     assert.equal(lotName(1116, LARGE.tsid), '1116 Alakol Estates');
   });
 
@@ -163,9 +169,9 @@ describe('the signs lead on from street to street', () => {
     const sign = torpan.signposts.find((p) => p.id === QUARTER_PARENT_SIGN_ID);
     assert.equal(sign.x, 2475);
     assert.ok(sign.y <= -120 && sign.y >= -130, 'on the lower floor');
-    assert.deepEqual(sign.connects.map((c) => c.label), ['Model Houses', 'Alakol Estates, 1100 block', 'Alakol Estates, 2100 block']);
+    assert.deepEqual(sign.connects.map((c) => c.label), ['Model Houses', 'Alakol Estates, 1100 block', 'Alakol Estates, 1200 block', 'Alakol Estates, 2100 block', 'Alakol Estates, 2200 block']);
     assert.equal(blockChoice(sign.connects[0]), null, 'the model homes are no block');
-    assert.deepEqual(blockChoice(sign.connects[2]), { tsid: MEDIUM.tsid, label: '2100 block', col: 2, row: 1 });
+    assert.deepEqual(blockChoice(sign.connects[3]), { tsid: MEDIUM.tsid, label: '2100 block', col: 2, row: 1 });
     assert.equal(landsOn(sign.connects[0]).tsid, 'GHV38BSD7G32CMQ');
     for (const c of sign.connects) landsOn(c);
     assert.deepEqual(torpan.signposts.find((p) => p.id === 'signpost_1').connects.map((c) => c.label), ['Yan Jaggery', 'Stora Rede']);
@@ -173,7 +179,7 @@ describe('the signs lead on from street to street', () => {
     assert.deepEqual({ ...torpan, signposts: 0, stats: 0 }, { ...now, signposts: 0, stats: 0 }, 'nothing else on the street changes');
   });
 
-  it('Model Houses, 1100, 2100, Torpan Cleft: each street\'s right end leads on, its left end back, and both out', () => {
+  it('Model Houses, 1100, 1200, 2100, 2200, Torpan Cleft: each street\'s right end leads on, its left end back, and both out', () => {
     const [large, medium] = modelHomeRows(true).filter((h) => h.row === 'Model Houses');
     assert.deepEqual([large.layout, medium.layout], ['large-alakol', 'medium-alakol']);
     const front = (tsid) => street(tsid).doors.find((d) => d.id === 'door_model_home_front').connect;
@@ -181,12 +187,14 @@ describe('the signs lead on from street to street', () => {
     assert.equal(front(medium.tsid).street, LARGE.tsid);
     assert.equal(front(medium.tsid).label, 'Alakol Estates, 1100 block');
     landsOn(front(medium.tsid));
-    assert.deepEqual(posts(street(LARGE.tsid)), [['Torpan Cleft', 'Model Houses'], ['2100 block', 'Torpan Cleft']]);
-    assert.deepEqual(posts(street(MEDIUM.tsid)), [['Torpan Cleft', '1100 block'], ['Torpan Cleft']]);
+    assert.deepEqual(posts(street(LARGE.tsid)), [['Torpan Cleft', 'Model Houses'], ['1200 block', 'Torpan Cleft']]);
+    assert.deepEqual(posts(street(LARGE_2.tsid)), [['Torpan Cleft', '1100 block'], ['2100 block', 'Torpan Cleft']]);
+    assert.deepEqual(posts(street(MEDIUM.tsid)), [['Torpan Cleft', '1200 block'], ['2200 block', 'Torpan Cleft']]);
+    assert.deepEqual(posts(street(MEDIUM_2.tsid)), [['Torpan Cleft', '2100 block'], ['Torpan Cleft']]);
     // Each home of the row has a sign in its yard, out and to the other.
     assert.deepEqual(posts(street(large.tsid)), [['Torpan Cleft', 'Medium Alakol Model Home']]);
     assert.deepEqual(posts(street(medium.tsid)), [['Torpan Cleft', 'Large Alakol Model Home']]);
-    for (const s of [LARGE.tsid, MEDIUM.tsid, large.tsid, medium.tsid]) for (const c of street(s).signposts.flatMap((p) => p.connects)) landsOn(c);
+    for (const s of [...AM.blocks.map((b) => b.tsid), large.tsid, medium.tsid]) for (const c of street(s).signposts.flatMap((p) => p.connects)) landsOn(c);
   });
 
   it('on and back land beside the post that leads the other way, and out lands beside the sign', () => {
@@ -196,18 +204,17 @@ describe('the signs lead on from street to street', () => {
       const back = s.signposts.find((p) => p.connects.some((a) => g(a.tsid) === from));
       assert.ok(Math.abs(c.arrive.x + s.bounds.l - back.x) <= 110, `${from} to ${to}`);
     };
-    near(LARGE.tsid, MEDIUM.tsid);
-    near(MEDIUM.tsid, LARGE.tsid);
+    blockOrder(AM).slice(1).forEach((b, i) => { near(blockOrder(AM)[i].tsid, b.tsid); near(b.tsid, blockOrder(AM)[i].tsid); });
     for (const q of QUARTERS.filter((x) => x.style === 'normal' && x.blocks.length > 1)) blockOrder(q).slice(1).forEach((b, i) => near(blockOrder(q)[i].tsid, b.tsid));
     const out = street(LARGE.tsid).signposts[0].connects[0];
     assert.ok(Math.abs(out.arrive.x - (2475 + 3000)) <= 100);
   });
 
-  it('a later 1200 and 2200 slip in by themselves', () => {
-    const more = { ...AM, blocks: [LARGE, MEDIUM, { ...LARGE, tsid: 'GQRAM1200BLOCK1', y: 2 }, { ...MEDIUM, tsid: 'GQRAM2200BLOCK1', y: 2 }] };
-    assert.deepEqual(blockOrder(more).map((b) => `${b.x}${b.y}00`), ['1100', '1200', '2100', '2200']);
+  it('a later 1300 and 2300 slip in by themselves', () => {
+    const more = { ...AM, blocks: [LARGE, LARGE_2, MEDIUM, MEDIUM_2, { ...LARGE, tsid: 'GQRAM1300BLOCK1', y: 3 }, { ...MEDIUM, tsid: 'GQRAM2300BLOCK1', y: 3 }] };
+    assert.deepEqual(blockOrder(more).map((b) => `${b.x}${b.y}00`), ['1100', '1200', '1300', '2100', '2200', '2300']);
     const names = (e) => [e.before, e.after].map((b) => b && `${b.x}${b.y}00`);
-    assert.deepEqual(more.blocks.map((b) => names(quarterEnds(b, more))), [[null, '1200'], ['1200', '2200'], ['1100', '2100'], ['2100', null]]);
+    assert.deepEqual(more.blocks.map((b) => names(quarterEnds(b, more))), [[null, '1200'], ['1100', '1300'], ['1300', '2200'], ['2100', '2300'], ['1200', '2100'], ['2200', null]]);
   });
 
   it('the older quarters: a way on at every end, their old posts where they stood, and no two at one end', () => {

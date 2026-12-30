@@ -40,7 +40,7 @@ describe('the kinds of home', () => {
       assert.ok(!seen.has(name)); seen.add(name);
       assert.deepEqual(readPlace(name), { kind, room: n });
     }
-    assert.equal(seen.size, 1 + 4 + 4 + 3);
+    assert.equal(seen.size, 4 + 4 + 4 + 3); // a Quarter lot has rooms too (#2071)
   });
   it('refuses what is no home', () => {
     for (const bad of ['model', 'model:0', 'model:100', 'house:1', 'shed', 'apartment:0', 'apartment:01', 'constructor', '', null, undefined, 'apartment:1\n']) assert.equal(readPlace(bad), null, String(bad));

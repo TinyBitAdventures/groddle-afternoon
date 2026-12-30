@@ -264,14 +264,14 @@ describe('#516: two posts to one neighbour, the GPS walks to the one on your flo
     return ids.map((id) => targets.find((g) => g.id === id));
   };
 
-  it('61 such pairs on 41 streets', () => {
+  it('63 such pairs on 43 streets', () => {
     // #1139 (signs1139): the Doon Way Treehouses 1100, 1200 and 1300 blocks have an exit to Doon Way at each end; since 2026-12-22 the four
     // one-block treehouse streets have one to their street at each too.
     // #1203 (apttree1203): Apt Tree's two trunks each carry a post up and a post down, so the Lobby, Floor 1,
     // Floor 2 and the Basement have six pairs between them.
-    // 2026-12-27 (W184): quarter blocks now link from both ends (Marylpole Mount, Mien Evoke, Isalan Interval, Alakol Estates); +5 blocks on 2026-12-28.
-    assert.equal(pairs.length, 61);
-    assert.equal(new Set(pairs.map((p) => p.t)).size, 41);
+    // 2026-12-27 (W184): quarter blocks now link from both ends (Marylpole Mount, Mien Evoke, Isalan Interval, Alakol Estates); +5 blocks on 2026-12-28, +2 on 2026-12-29.
+    assert.equal(pairs.length, 63);
+    assert.equal(new Set(pairs.map((p) => p.t)).size, 43);
   });
 
   it('standing by either post, the GPS picks that post', () => {

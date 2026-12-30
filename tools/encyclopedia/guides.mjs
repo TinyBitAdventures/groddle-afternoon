@@ -659,7 +659,7 @@ export const GUIDES = [
       ] },
       { h: 'An estate', steps: [
         'Estates are big houses you furnish yourself, sold on Alakol Estates off [[streets:torpan-cleft]] in Alakol.',
-        'A medium estate costs 120,000 currants (2100 block) and a large estate costs 200,000 currants (1100 block). Each counts as a house and uses an extra abode slot.',
+        'A medium estate costs 120,000 currants (2100 and 2200 blocks) and a large estate costs 200,000 currants (1100 and 1200 blocks). Each counts as a house and uses an extra abode slot.',
         'Its house style cannot be changed, and selling an estate back brings back half of what you paid (50%).',
       ] },
       { h: 'Good to know', list: [
@@ -718,9 +718,9 @@ export const GUIDES = [
       { say: 'A Second Key (level 25) and Master of Many Doors (level 35), make room for up to three more homes', ok: () => ABODE_DEED_TIERS.map((t) => `${t.title} ${t.minLevel}`).join() === 'A Second Key 25,Master of Many Doors 35' && ABODE_DEED_TIERS.reduce((n, t) => n + t.slots, 0) === 3 },
       { say: 'comes with a cabinet and a trophy case', ok: () => Object.values(HOUSE_FURNISHINGS).every((f) => f.length === 2 && f.some((c) => c.startsWith('bag_cabinet_')) && f.some((c) => c.startsWith('bag_trophycase_'))) },
       { say: `${Math.round(SELL_BACK * 100)}% of what you paid`, ok: () => SELL_BACK === 0.8 && sellBack(1500) === 1200 && sellBack(200000, 'model') === 100000 && sellBack(120000, 'model') === 60000 && HOME_SALE_KINDS.filter((k) => k !== 'model').join() === 'apartment,treehouse,lot' && modelHomesOpen },
-      { say: '120,000 currants (2100 block) and a large estate costs 200,000 currants (1100 block)', ok: () => {
+      { say: '120,000 currants (2100 and 2200 blocks) and a large estate costs 200,000 currants (1100 and 1200 blocks)', ok: () => {
         const am = QUARTERS.find((q) => q.id === 'AM');
-        return am?.blocks.find((b) => b.tsid === 'GQRAM1100BLOCK1')?.pol?.price === 200000 && am?.blocks.find((b) => b.tsid === 'GQRAM2100BLOCK1')?.pol?.price === 120000;
+        return am?.blocks.map((b) => `${b.x}${b.y}00:${b.pol.price}`).join() === '1100:200000,1200:200000,2100:120000,2200:120000';
       } },
       { say: '(50% for an estate)', ok: () => sellBack(200000, 'model') === 100000 },
       { say: 'half of what you paid (50%)', ok: () => sellBack(200000, 'model') === 100000 && sellBack(120000, 'model') === 60000 },

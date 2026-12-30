@@ -323,7 +323,7 @@ describe('the site: one lot across blocks and the owner\'s lot (src/Quarter.php,
     assert.match(q, /public static function held\(Db \$db, int \$id\): \?array/);
     // #1026: the arm reads lotFor (the lot, kept back from visitors while its sign hides the name).
     const lotFor = q.slice(q.indexOf('public static function lotFor('), q.indexOf('public static function', q.indexOf('public static function lotFor(') + 1));
-    assert.match(lotFor, /self::placeFor\(\$db, \$owner, \$me, self::KIND_LOT\)/);
+    assert.match(lotFor, /self::placeFor\(\$db, \$owner, \$me, self::KIND_LOT, 0\)/);
     assert.match(readFileSync(join(SITE_DIR, 'src/HomeStreet.php'), 'utf8'), /'quarter' => Quarter::lotFor\(\$db, \$owner, \$me\),/);
   });
 });

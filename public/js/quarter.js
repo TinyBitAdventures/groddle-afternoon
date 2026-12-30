@@ -497,7 +497,7 @@ export const QUARTERS = Object.freeze([
       }),
     ]),
   }),
-  // Alakol Estates (Austin 2026-12-28: open for sale on both blocks, 4 large at 200,000 and 7 medium at 120,000).
+  // Alakol Estates (Austin 2026-12-28: open for sale, 4 large at 200,000 and 7 medium at 120,000; as many again 2026-12-29).
   Object.freeze({
     id: 'AM',
     name: 'Alakol Estates',
@@ -523,6 +523,18 @@ export const QUARTERS = Object.freeze([
         lotXs: Object.freeze([-2050, -700, 700, 2050]),
         compose: Object.freeze({ ...ALAKOL_FLAT, houses: Object.freeze(['door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_1', 'door_asset_alakol_4']) }),
       }),
+      // Four more large ones (Austin 2026-12-29), laid as the 1100 block's with the two houses the other way round.
+      Object.freeze({
+        tsid: 'GQRAM1200BLOCK1',
+        quarter: 'AM',
+        x: 1,
+        y: 2,
+        layout: 'alakol-large',
+        pol: Object.freeze({ uid: 'al_l1', label: 'Alakol Large 01', cost: 50000, price: 200000 }),
+        nums: Object.freeze([16, 38, 62, 84]),
+        lotXs: Object.freeze([-2050, -700, 700, 2050]),
+        compose: Object.freeze({ ...ALAKOL_FLAT, houses: Object.freeze(['door_asset_alakol_4', 'door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_1']) }),
+      }),
       Object.freeze({
         tsid: 'GQRAM2100BLOCK1',
         quarter: 'AM',
@@ -533,6 +545,18 @@ export const QUARTERS = Object.freeze([
         nums: Object.freeze([12, 25, 37, 50, 63, 75, 88]),
         lotXs: Object.freeze([-2300, -1530, -765, 0, 765, 1530, 2300]),
         compose: Object.freeze({ ...ALAKOL_FLAT, houses: Object.freeze(['door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5', 'door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5', 'door_asset_alakol_2']) }),
+      }),
+      // Seven more medium ones (Austin 2026-12-29), laid as the 2100 block's with its houses in another order.
+      Object.freeze({
+        tsid: 'GQRAM2200BLOCK1',
+        quarter: 'AM',
+        x: 2,
+        y: 2,
+        layout: 'alakol-medium',
+        pol: Object.freeze({ uid: 'al_m1', label: 'Alakol Medium 01', cost: 30000, price: 120000 }),
+        nums: Object.freeze([12, 25, 37, 50, 63, 75, 88]),
+        lotXs: Object.freeze([-2300, -1530, -765, 0, 765, 1530, 2300]),
+        compose: Object.freeze({ ...ALAKOL_FLAT, houses: Object.freeze(['door_asset_alakol_3', 'door_asset_alakol_5', 'door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5', 'door_asset_alakol_2', 'door_asset_alakol_3']) }),
       }),
     ]),
   }),
