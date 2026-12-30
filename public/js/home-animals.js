@@ -21,7 +21,8 @@ export const HOME_ANIMALS = Object.freeze([
 
 export const HOME_ANIMALS_TEXT = Object.freeze({
   title: 'Living here',
-  button: (n) => `Animals ${n}`,
+  /** The number stays out of the name (Austin 2026-12-29, I1229); buttonLabel tells it to a screen reader. */
+  button: 'Animals',
   buttonLabel: (n, where = 'on your street') => `Animals ${where}: ${n}`,
   /** #2069: where the count is taken, under the list (homeAnimalsWhere). */
   where: Object.freeze({

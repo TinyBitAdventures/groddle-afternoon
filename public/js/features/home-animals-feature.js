@@ -1,5 +1,5 @@
 /**
- * I847 (ours): an Animals button beside Cultivate and Change Style on your own home street, with how many live there, and
+ * I847 (ours): an Animals button beside Cultivate and Change Style on your own home street, and
  * (#2069, Nen 2026-12-29) beside Decorate inside every place of yours: the house with its back yard, its upper floors, the
  * Tower, the treehouse, an apartment, a model home. It opens
  * a short list: each kind, how many are here now, and how many fit (rules and words: js/home-animals.js). The counts are the
@@ -101,7 +101,7 @@ function paint(engine) {
   const key = `${open}|${where}|${view.rows.map((r) => `${r.id}${r.count}/${r.max}`).join()}`;
   if (key === drawn) return;
   drawn = key;
-  ui.btn.textContent = HOME_ANIMALS_TEXT.button(view.total);
+  ui.btn.textContent = HOME_ANIMALS_TEXT.button;
   ui.btn.setAttribute('aria-label', HOME_ANIMALS_TEXT.buttonLabel(view.total, HOME_ANIMALS_TEXT.whereShort[where]));
   ui.box.dataset.where = where;
   engine.setData?.('homeAnimals', `${view.total}${open ? ':open' : ''}`);

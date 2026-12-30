@@ -56,4 +56,13 @@ describe('I847 where', () => {
     const src = readFileSync(new URL('js/features/homes-feature.js', PUB), 'utf8');
     assert.match(src, /: \[\.\.\.yardButtons, \.\.\.\(engine\.query\?\.\('homeModesExtra', engine\) \|\| \[\]\)/);
   });
+
+  it('I1229: the button is named Animals, with no number; a screen reader hears the count, and the open list shows it', () => {
+    assert.equal(HOME_ANIMALS_TEXT.button, 'Animals');
+    assert.equal(HOME_ANIMALS_TEXT.buttonLabel(24), 'Animals on your street: 24');
+    const src = readFileSync(new URL('js/features/home-animals-feature.js', PUB), 'utf8');
+    assert.match(src, /btn\.textContent = HOME_ANIMALS_TEXT\.button;/);
+    assert.match(src, /'aria-label', HOME_ANIMALS_TEXT\.buttonLabel\(view\.total,/);
+    assert.match(src, /data-state="crowded"\] \.ha-bar i,.*\{background:var\(--warn-fill\)\}/);
+  });
 });
