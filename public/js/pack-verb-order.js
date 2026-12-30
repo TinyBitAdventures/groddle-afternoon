@@ -14,11 +14,12 @@
  * Rows with no source verb keep a documented place:
  *   - `first: true` rows lead, in their order (the item's default verb, #781: the folded
  *     Machine Stand's Place before supply's Assemble a <machine>; and Repair on a worn
- *     repairable tool so key 1 is always Repair regardless of lower sort_on verbs).
+ *     repairable tool so key 1 is always Repair regardless of lower sort_on verbs; then a tool's
+ *     Make, #2109: it is what the tool is for, and Glitch had it right under repair, 55 and 56).
  *   - `sortAfter: true` rows stay right behind the row before them (Eat more behind Eat).
  *   - rows no GSJS verb names (Put in <bag>, Find Sellers, Create link for chat, Donate to
  *     Archaeological Museum, Place in house) follow the sorted rows, in their order.
- *   - `sortTail: true` rows close the card in their order (Make, Drop, Sell: the card's footer,
+ *   - `sortTail: true` rows close the card in their order (Show recipes, Drop, Sell: the card's footer,
  *     where Drop opens its count; the 2012 menu had drop at 52, near the top).
  * `enabled` is not a key: a row that greys out keeps its number, so a number always picks the
  * same verb (the client sorted disabled verbs first).

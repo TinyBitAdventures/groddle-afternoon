@@ -11,11 +11,11 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3b434a98';
-import { FEATURES } from '../public/js/features/index.js?v=0d0feb79';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=517b4cdb';
+import { FEATURES } from '../public/js/features/index.js?v=2dff959f';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { packRowSortOn, sortPackRows, verbSortName, verbSortOn } from '../public/js/pack-verb-order.js?v=69f9afe8';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=7a614886';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=efaa113d';
 import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=b15bc77b';
 import { VERB_SORT_BY_NAME } from '../public/js/verb-sort-data.js?v=c2adc1a3';
 import { packRows, packRowsUnsorted } from './pack-rows-harness.js';
@@ -72,6 +72,21 @@ describe('the pack menu sorts by the source verb (#1263)', () => {
     assert.deepEqual(sortPackRows('hairball_flower', rows).map((r) => r.label), ['Place', 'Shuck', 'Munch one', 'Munch more', 'Find Sellers', 'Create link for chat', 'Make', 'Drop']);
     // Same number: by label, as the client's CASEINSENSITIVE label key.
     assert.deepEqual(sortPackRows('x', [{ label: 'b', sortOn: 53 }, { label: 'A', sortOn: 53 }]).map((r) => r.label), ['A', 'b']);
+  });
+
+  it('#2109, #2110: a tool\'s Make leads its menu, right under Repair when it is worn', () => {
+    const rows = [
+      { label: 'Repair', first: true },
+      { label: 'Repair all tools', sortAfter: true },
+      { label: 'Give to…', sortOn: 52 },
+      { label: 'Find Sellers' },
+      { label: 'Make with Cocktail Shaker', first: true },
+      { label: 'Drop', sortTail: true },
+    ];
+    assert.deepEqual(sortPackRows('cocktail_shaker', rows).map((r) => r.label), ['Repair', 'Repair all tools', 'Make with Cocktail Shaker', 'Give to…', 'Find Sellers', 'Drop']);
+    assert.deepEqual(sortPackRows('spice_mill', rows.slice(2)).map((r) => r.label)[0], 'Make with Cocktail Shaker');
+    const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');
+    assert.match(game, /label: makeLabel, \.\.\.\(slot\.isTool \? \{ first: true \} : \{ sortTail: true \}\)/, 'an ingredient keeps Show recipes at the foot');
   });
 
   describe('every item (sweep)', () => {
