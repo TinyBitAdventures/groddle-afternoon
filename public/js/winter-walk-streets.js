@@ -362,9 +362,14 @@ export function winterWalkStreet() {
  *   pictures and Lily Linguistic's recording (2Xko9Hy-cLE, 1:34-2:44) show them short, tall, short as
  *   you arrive, and the recording shows them still all the way through (she stands on each and they
  *   do not move); mackenzie's picture has the middle one down at the others' height, and Cleops' show
- *   the left one higher and the middle one up near the ceiling or sunk into its drums. What moves them
- *   is lost, so they stand still here as the recording shows them (the middle one 136 px up from
+ *   the left one higher and the middle one up near the ceiling or sunk into its drums. Austin's ruling
+ *   (2026-12-29) keeps them still, as that recording shows them (the middle one 136 px up from
  *   mackenzie's, Cleops' Winter Haven3 with a player on it).
+ *   Not built, his call (I1055): a second recording (WlAMZpSGPgQ, 1:31-2:58) shows pillars that do
+ *   change, so there seem to have been two versions of the room. About 0.3 s after a jump the drums
+ *   under one pillar flare up; the pillar has melted away by 0.7 s, the fire is out by 1.5 s, an icicle
+ *   comes down at 2 s and a new pillar of another height stands at 2.4 s (two rounds timed at 10 frames
+ *   a second). That the jump sets it off is read from the pictures; no source says so.
  * Ours (no source shows them): the walk lines. The boardwalk's runs on the feet of players in Cleops'
  * pictures (y 703); each pillar's along the front of its cap's lit top (the feet on the tall one in
  * Winter Haven3 stand 17 px under the cap's top, a short one is a few px lower here so the remake's
