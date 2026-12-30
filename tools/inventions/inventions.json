@@ -18086,6 +18086,26 @@
       "rows": []
     },
     {
+      "id": "hall-radio",
+      "title": "A radio in every Group Hall that everyone in the room hears",
+      "kind": "feature",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/hall-radio.js",
+          "symbol": "HALL_RADIO_TEXT"
+        },
+        {
+          "file": "public/js/features/hall-radio-feature.js",
+          "symbol": "hallRadioFeature"
+        }
+      ],
+      "why": "A hall had no music of its own for a gathering. It is the birthday party's shared radio kept in the room: one a hall, free, a fixture and never a piece, so it can't be taken home, sold or copied.",
+      "ruling": "Austin 2026-12-29 (Ideas tab I948, marked to build): every hall gets one radio free, no musicblocks on it.",
+      "noCompare": "An addition of ours, not a change to something Glitch drew.",
+      "rows": []
+    },
+    {
       "id": "tower-guestbook",
       "title": "A guestbook on the ground floor of every Tower",
       "kind": "feature",

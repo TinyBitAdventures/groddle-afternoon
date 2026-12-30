@@ -28,7 +28,7 @@
  *   radio for a House Radio) while the owner is offline, hidden, quiet or at home.
  *
  * - The birthday party's House Radio (lane bdayfun, Austin 2026-12-07; features/birthday-party-feature.js
- *   partyRadio): mode 'party'. Any guest starts, stops and picks it from this list (regions and theme
+ *   partyRadio): mode 'party', a Host an Event room's too, and a Hall Room's (I948, features/hall-radio-feature.js). Any guest starts, stops and picks it from this list (regions and theme
  *   tracks: the medley and Play where I am are a player's own); everyone in the room hears the same from
  *   the same point (the pick's start on the realtime server's clock), at full level anywhere in the room.
  *   The birthday Glitch and administrators lock it (Lock the radio in its menu).
@@ -50,6 +50,7 @@ import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=a224f761';
 import { musicblocksInPack } from '../crabs.js?v=347c7996';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { sharedPoint } from '../hall-radio.js?v=00000000';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=a6c63bd6';
 import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=b346b0a2';
@@ -155,6 +156,7 @@ const now = () => Date.now();
 const isOwner = (here) => here?.mode === 'own' || here?.mode === 'house';
 /** The party radio's own words (the rest are the Vine Radio's and the House Radio's). */
 const PARTY_TEXT = Object.freeze({
+  name: HOUSE_RADIO_TEXT.name,
   examine: "The party's radio. Any guest can choose the music, and everyone here hears it.",
   lead: 'Everyone at the party hears this. Any guest can change it.',
   lockedLead: (who) => `${who} locked the radio: only the host or an administrator can change it.`,
@@ -168,7 +170,9 @@ const PARTY_TEXT = Object.freeze({
   chooseTip: 'Pick the music. Everyone here hears it.',
   playHere: 'Play at the party',
 });
-/** The birthday party's House Radio (birthday-party-feature partyRadio). */
+/** The words of the shared radio standing here: a place may bring its own (I948, js/hall-radio.js HALL_RADIO_TEXT). */
+const partyWords = (here) => (here?.words ? { ...PARTY_TEXT, ...here.words } : PARTY_TEXT);
+/** The birthday party's House Radio (birthday-party-feature partyRadio); a Host an Event room's; I948: and a Hall Room's. */
 const isParty = (here) => here?.mode === 'party';
 /** The party radio's art: the House Radio, standing on the party room's floor at the room's scale. */
 const partyArt = (here) => ({ url: HOUSE_RADIO_ART.path, w: HOUSE_RADIO_ART.w, h: HOUSE_RADIO_ART.h, scale: Number(here?.scale) || 1 });
@@ -300,7 +304,8 @@ function partyList(here) {
   if (!here.state.on || !here.state.pick) return null;
   const list = radioPlaylist(here.state.pick, { config: config() });
   // Its key carries the change's time, so a change (even to the same pick) starts everyone together.
-  return list ? { ...list, key: `party:${list.key}@${Number(here.radio?.at) || 0}`, seek: Math.max(0, Number(here.seek) || 0) } : null;
+  // I948: of a region's several tracks, the one the room is on by now (js/hall-radio.js sharedPoint).
+  return list ? { ...list, key: `party:${list.key}@${Number(here.radio?.at) || 0}`, ...sharedPoint(list.tracks, here.seek) } : null;
 }
 
 /** I375: the tracks a visitor may be asked to play (the music data and the musicblocks), built once. */
@@ -350,10 +355,10 @@ function spawn(engine, here) {
   }
   spr.x = here.x;
   spr.y = here.y;
-  spr.zIndex = 31;
+  spr.zIndex = here.z ?? 31;
   engine.entityLayer.addChild(spr);
   const fx = new PIXI.Container();
-  fx.zIndex = 45;
+  fx.zIndex = Math.max(45, here.z ?? 0);
   engine.entityLayer.addChild(fx);
   // #1255: what it plays, in a pill over it: a world label, left out of a Snap.
   const label = markWorldLabel(new PIXI.Container());
@@ -368,7 +373,7 @@ function spawn(engine, here) {
   const target = engine.register({
     classId: RADIO_CLASS,
     featureId: RADIO_FEATURE_ID,
-    label: party ? HOUSE_RADIO_TEXT.name : owner ? RADIO_TEXT.name : `${possessive(here.owner)} ${RADIO_TEXT.name}`,
+    label: party ? partyWords(here).name : owner ? RADIO_TEXT.name : `${possessive(here.owner)} ${RADIO_TEXT.name}`,
     subtitle: RADIO_TEXT.stopped,
     sprite: spr,
     ...(party ? { chooserIcon: HOUSE_RADIO_ICON } : {}),
@@ -403,6 +408,7 @@ function tickNotes(engine, playing) {
   if (!radio || radio.fx.destroyed) return;
   const t = now();
   const art = radio.art || RADIO_ART;
+  const still = reducedMotion();
   const top = radio.y - art.h * art.scale;
   radio.label.x = radio.x;
   // Over the Enter hint that sits on the radio's top when you stand by it.
@@ -426,8 +432,9 @@ function tickNotes(engine, playing) {
       if (!n.destroyed) n.destroy();
       return false;
     }
-    n.x = n.x0 + Math.sin(age * Math.PI * 2) * 8 + n.dx * age;
-    n.y = n.y0 - 75 * age;
+    // Reduced motion: each note fades in and out where it appears, as the House Radio's.
+    n.x = still ? n.x0 : n.x0 + Math.sin(age * Math.PI * 2) * 8 + n.dx * age;
+    n.y = still ? n.y0 : n.y0 - 75 * age;
     n.alpha = age < 0.15 ? age / 0.15 : 1 - Math.max(0, age - 0.5) / 0.5;
     return true;
   });
@@ -530,19 +537,21 @@ function partyVerbs(engine) {
   const here = radioHere(engine);
   if (!isParty(here)) return [];
   const st = here.state;
-  const why = here.may ? '' : PARTY_TEXT.locked(here.radio?.lockedBy || here.name);
+  const T = partyWords(here);
+  const why = here.may ? '' : T.locked(here.radio?.lockedBy || here.name);
   const verbs = [];
-  if (st.on && st.pick) verbs.push({ id: 'radio_stop', label: RADIO_TEXT.stop, enabled: here.may, reason: why, tooltip: PARTY_TEXT.stopTip, durationMs: 0 });
-  else verbs.push({ id: 'radio_play', label: RADIO_TEXT.play, enabled: here.may && Boolean(st.pick), reason: why || (st.pick ? '' : RADIO_TEXT.chooseFirst), tooltip: PARTY_TEXT.playTip, durationMs: 0 });
-  verbs.push({ id: 'radio_choose', label: RADIO_TEXT.choose, enabled: here.may, reason: why, tooltip: PARTY_TEXT.chooseTip, durationMs: 0 });
-  if (here.keeper) verbs.push({ id: 'radio_lock', label: here.radio?.locked ? PARTY_TEXT.unlock : PARTY_TEXT.lock, enabled: true, reason: '', tooltip: PARTY_TEXT.lockTip, durationMs: 0 });
+  if (st.on && st.pick) verbs.push({ id: 'radio_stop', label: RADIO_TEXT.stop, enabled: here.may, reason: why, tooltip: T.stopTip, durationMs: 0 });
+  else verbs.push({ id: 'radio_play', label: RADIO_TEXT.play, enabled: here.may && Boolean(st.pick), reason: why || (st.pick ? '' : RADIO_TEXT.chooseFirst), tooltip: T.playTip, durationMs: 0 });
+  verbs.push({ id: 'radio_choose', label: RADIO_TEXT.choose, enabled: here.may, reason: why, tooltip: T.chooseTip, durationMs: 0 });
+  if (here.keeper) verbs.push({ id: 'radio_lock', label: here.radio?.locked ? T.unlock : T.lock, enabled: true, reason: '', tooltip: T.lockTip, durationMs: 0 });
   verbs.push({ id: 'radio_examine', label: RADIO_TEXT.examineVerb, enabled: true, reason: '', tooltip: '', durationMs: 0 });
   return verbs;
 }
 
 function runPartyVerb(engine, here, verbId) {
+  const T = partyWords(here);
   if (verbId === 'radio_examine') {
-    engine.say?.(radio?.target, PARTY_TEXT.examine, 6000);
+    engine.say?.(radio?.target, T.examine, 6000);
     last = 'party:examine';
   } else if (verbId === 'radio_stop') {
     engine.query?.('partyRadioSet', { on: false }, engine);
@@ -620,6 +629,11 @@ function sync(engine, force = false) {
     radio.x = here.x;
     radio.y = here.y;
     radio.sprite.x = here.x;
+    // I948: a decorator moves the Hall Radio nearer or further too.
+    if (here.z != null) {
+      radio.sprite.y = here.y;
+      radio.sprite.zIndex = here.z;
+    }
   }
   if (sheet && !sheet.hidden && (sheetMode === 'house' ? here?.mode !== 'house' : sheetMode === 'party' ? !isParty(here) : here?.mode !== 'own')) closeSheet(engine);
   // The owner's medley, saved so a visitor hears the same tunes: it only grows (#998, heard once unlocks).
@@ -648,7 +662,7 @@ function sync(engine, force = false) {
     // I375: your own Vine Radio on Play where I am says so (you hear your street's own music here).
     const ownWhere = here?.mode === 'own' && here.state.on && here.state.pick === WHERE_PICK && !(preview && preview.until > now());
     radio.target.subtitle = ownWhere ? WHERE_TEXT.ownerSub : radioSubtitle(list, index, { optedOut: mine });
-    if (isParty(here) && here.radio?.locked) radio.target.subtitle = `${radio.target.subtitle} · ${PARTY_TEXT.lockedBy(here.radio.lockedBy || here.name)}`;
+    if (isParty(here) && here.radio?.locked) radio.target.subtitle = `${radio.target.subtitle} · ${partyWords(here).lockedBy(here.radio.lockedBy || here.name)}`;
     drawLabel(ownWhere ? WHERE_TEXT.name : list ? radioLabel(list, index) : '');
   }
   syncHouse(engine, here, list, index);
@@ -1162,12 +1176,13 @@ function renderSheet(engine) {
   const party = sheetMode === 'party';
   const u = unlocks(engine);
   const title = sheet.querySelector('.ui-sheet-title');
-  if (title) title.textContent = house || party ? HOUSE_RADIO_TEXT.name : RADIO_TEXT.choose;
+  const named = party ? partyWords(here).name : house ? HOUSE_RADIO_TEXT.name : RADIO_TEXT.choose;
+  if (title) title.textContent = named;
   const icon = sheet.querySelector('[data-vr-icon]');
   if (icon) icon.src = house || party ? HOUSE_RADIO_ICON : RADIO_ART.url;
-  sheet.querySelector('#vine-radio-close')?.setAttribute('aria-label', `Close ${house || party ? HOUSE_RADIO_TEXT.name : RADIO_TEXT.choose} (Esc)`);
+  sheet.querySelector('#vine-radio-close')?.setAttribute('aria-label', `Close ${named} (Esc)`);
   sheet.querySelector('[data-vr-lead]').textContent = party
-    ? here?.may === false ? PARTY_TEXT.lockedLead(here.radio?.lockedBy || here.name || 'The host') : PARTY_TEXT.lead
+    ? here?.may === false ? partyWords(here).lockedLead(here.radio?.lockedBy || here.name || 'The host') : partyWords(here).lead
     : house ? (here?.tower ? HOUSE_RADIO_TEXT.sheetLeadTower : here?.apartment ? HOUSE_RADIO_TEXT.sheetLeadApartment : here?.treehouse ? HOUSE_RADIO_TEXT.sheetLeadTreehouse : here?.model ? HOUSE_RADIO_TEXT.sheetLeadModel : HOUSE_RADIO_TEXT.sheetLead) : RADIO_TEXT.sheetLead;
   sheet.dataset.mode = sheetMode;
   const nowBox = sheet.querySelector('[data-vr-now]');
@@ -1190,7 +1205,7 @@ function renderSheet(engine) {
       nowBox.append(stop);
     }
   } else if (party) {
-    nowBox.append(el('strong', {}, HOUSE_RADIO_TEXT.name), el('span', {}, RADIO_TEXT.stopped));
+    nowBox.append(el('strong', {}, here?.words?.name || HOUSE_RADIO_TEXT.name), el('span', {}, RADIO_TEXT.stopped));
   } else if (!house) {
     nowBox.append(el('strong', {}, RADIO_TEXT.streetStyle), el('span', {}, RADIO_TEXT.streetStyleSub));
   }
@@ -1255,7 +1270,7 @@ function renderSheet(engine) {
   }
   const playBtn = sheet.querySelector('[data-vr-play]');
   const can = sheetPick && pickOpen(sheetPick, u);
-  playBtn.textContent = party ? PARTY_TEXT.playHere : house ? HOUSE_RADIO_TEXT.playInHouse : RADIO_TEXT.playOnStreet;
+  playBtn.textContent = party ? partyWords(here).playHere : house ? HOUSE_RADIO_TEXT.playInHouse : RADIO_TEXT.playOnStreet;
   playBtn.disabled = !can || (party && here?.may === false);
   playBtn.hidden = house ? houseChoice !== 'own' || !sheetPick : !sheetPick;
   const styleBtn = sheet.querySelector('[data-vr-style]');
@@ -1486,7 +1501,7 @@ export const radioFeature = {
   streetMusicOverride(street, engine) {
     const list = playlistFor(engine, radioHere(engine, street));
     // I375: `seek` starts a followed track where its owner is in it.
-    return list ? { key: list.key, tracks: list.tracks, loop: list.loop, gapSec: list.gapSec, start: 0, ...(list.seek ? { seek: list.seek } : {}) } : null;
+    return list ? { key: list.key, tracks: list.tracks, loop: list.loop, gapSec: list.gapSec, start: list.start || 0, ...(list.seek ? { seek: list.seek } : {}) } : null;
   },
 
   /** game.js noteMusicHeard: a downloads-page track the game played; one the radio needs hearing for counts. */
@@ -1533,6 +1548,11 @@ export const radioFeature = {
     // The party radio changes under an open sheet (another guest's pick): it shows what plays now.
     if (sheet && !sheet.hidden) renderSheet(engine);
     return true;
+  },
+
+  /** I948: the shared radio's sprite here, for the Hall Room's Decorate (features/hall-radio-feature.js), or null. */
+  partyRadioView() {
+    return radio?.mode === 'party' && !radio.sprite.destroyed ? radio.sprite : null;
   },
 
   /** homes-feature ownsRadio: QA's &radiodemo owns it without the quest. */

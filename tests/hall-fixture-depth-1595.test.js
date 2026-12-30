@@ -104,7 +104,7 @@ describe('#1595 the fixtures\' depths (pure)', () => {
     stepHallFixture(d, 'cabinet', -1);
     stepHallFixture(d, 'cabinet', -1);
     assert.equal('cabinetPlat' in d.fixtures, false);
-    assert.deepEqual(hallFixtureSpots(d), { vault: d.fixtures.vault, cabinet: d.fixtures.cabinet, guestbook: d.fixtures.guestbook }, 'the x read as before');
+    assert.deepEqual(hallFixtureSpots(d), { vault: d.fixtures.vault, cabinet: d.fixtures.cabinet, guestbook: d.fixtures.guestbook, radio: d.fixtures.radio }, 'the x read as before');
   });
 
   it('a drop picks x and depth together; a bad depth is refused; a drop where it stands at its depth is no change', () => {

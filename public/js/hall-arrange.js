@@ -19,8 +19,8 @@ import { HALL_FIXTURE_IDS, flipHallFixture, hallFixtureFlip, hallFixturePlat, ha
 import { hasFineTouch } from './nudgery.js?v=a3bb1e8a';
 
 export const HALL_ARRANGE_TEXT = Object.freeze({
-  fixtureClear: 'The vault, the cabinet and the guestbook keep clear of the doors and of each other.',
-  fixtureAlong: 'The arrows move the vault, the cabinet and the guestbook left and right only.',
+  fixtureClear: 'The vault, the cabinet, the guestbook and the radio keep clear of the doors and of each other.',
+  fixtureAlong: 'The arrows move the vault, the cabinet, the guestbook and the radio left and right only.',
   pickFirst: 'Press a piece first, then the arrows nudge it.',
   nudgeHint: (name) => `The arrow keys nudge the ${name} (Shift: 10 px).`,
 });

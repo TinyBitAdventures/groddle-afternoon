@@ -280,6 +280,8 @@ import { hallExtrasFeature } from './hall-extras-feature.js?v=0964bb00'; FEATURE
 import { hallSignAboutFeature } from './hall-sign-about-feature.js?v=00000000'; FEATURES.push(hallGatedFeature(hallSignAboutFeature));
 // I414 (ours): the hall's guestbook on its stand in the Hall Room, and at the hall's front.
 import { hallGuestbookFeature } from './hall-guestbook-feature.js?v=4bb7d4f7'; FEATURES.push(hallGatedFeature(hallGuestbookFeature));
+// I948 (ours): the Hall Radio, which everyone in the Hall Room hears together.
+import { hallRadioFeature } from './hall-radio-feature.js?v=00000000'; FEATURES.push(hallGatedFeature(hallRadioFeature));
 // The same guestbook on the ground floor of a player's Tower (Austin 2026-12-28).
 import { towerGuestbookFeature } from './tower-guestbook-feature.js?v=3a78a931'; FEATURES.push(towerGuestbookFeature);
 // Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members vote for, group favor and its perks.

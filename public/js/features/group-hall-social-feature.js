@@ -89,9 +89,11 @@ import {
   hallFixturePlatNear,
   hallFixtureSpots,
   hallFixtureZ,
+  hallRadioAway,
   hallVaultStyle,
   hallVaultY,
   moveHallFixture,
+  setHallRadioAway,
   stepHallFixture,
   hallVaultArt,
   setHallCabinetStyle,
@@ -157,6 +159,7 @@ import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { platformsScreen } from '../street-model.js?v=4ded635c';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=312cecad';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=20e78a9e';
+import { HOUSE_RADIO_ICON } from '../house-radio.js?v=5a0a31db';
 import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=38b33e0a';
 import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=6c14f88f';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=a3bb1e8a';
@@ -1600,9 +1603,9 @@ function hallPieceBox(id) {
 const FIXTURE_PREFIX = 'fx:';
 const fixtureOf = (id) => (typeof id === 'string' && id.startsWith(FIXTURE_PREFIX) ? id.slice(FIXTURE_PREFIX.length) : '');
 
-/** The sprite fixture `fx` is drawn as: the cabinet's (this feature's), the vault's (hall-extras-feature's), the book's (hall-guestbook-feature's), or null. */
+/** The sprite fixture `fx` is drawn as: the cabinet's (this feature's), the vault's (hall-extras-feature's), the book's (hall-guestbook-feature's), the radio's (hall-radio-feature's), or null. */
 function hallFixtureView(engine, fx) {
-  const spr = fx === 'cabinet' ? room?.targets?.cabinet?.sprite : fx === 'vault' ? engine?.query?.('hallVaultView') : fx === 'guestbook' ? engine?.query?.('hallGuestbookView') : null;
+  const spr = fx === 'cabinet' ? room?.targets?.cabinet?.sprite : fx === 'vault' ? engine?.query?.('hallVaultView') : fx === 'guestbook' ? engine?.query?.('hallGuestbookView') : fx === 'radio' ? engine?.query?.('hallRadioView', engine) : null;
   return spr && !spr.destroyed ? spr : null;
 }
 
@@ -2360,7 +2363,7 @@ function renderDecorate(engine) {
   const nodes = [el('h2', {}, HALL_TEXT.decorateTitle), el('p', { class: 'hall-hint' }, HALL_TEXT.decorateDragHint)];
   // Lane hallfixtures: the Hall Room's vault and cabinet move too (the Library's reading room has neither).
   if (!room.lib) {
-    nodes.push(el('p', { class: 'hall-hint', 'data-hall-fixtures-hint': '' }, HALL_TEXT.decorateFixturesHint(Boolean(hallFixtureView(engine, 'vault')), Boolean(hallFixtureView(engine, 'guestbook')))));
+    nodes.push(el('p', { class: 'hall-hint', 'data-hall-fixtures-hint': '' }, HALL_TEXT.decorateFixturesHint(Boolean(hallFixtureView(engine, 'vault')), Boolean(hallFixtureView(engine, 'guestbook')), Boolean(hallFixtureView(engine, 'radio')))));
     if (room.decorate) {
       nodes.push(button(HALL_TEXT.cabinetStyleVerb, { 'data-hall-cabinet-style': '' }, () => openHallCabinetStyle(engine)));
       if (hallFixtureView(engine, 'vault')) {
@@ -2408,8 +2411,22 @@ function renderDecorate(engine) {
   // The hall's own pieces, put away (its store): placed again where you stand, nothing leaves a pack.
   if (!only) nodes.push(el('h3', {}, HALL_TEXT.decorateStore));
   const store = only ? [] : hallStore(room.decor);
+  // I948: the Hall Radio while it is put away. It is no piece of furniture: only ever this one, for this room.
+  const radioAway = !only && !room.lib && hallRadioAway(room.decor) && answers.get(Number(room.group))?.radio === true;
+  if (radioAway) {
+    const ul = el('ul');
+    const li = el('li', { 'data-hall-radio-away': '' });
+    const name = el('span', {}, HALL_TEXT.fixtureRadio);
+    name.append(el('br'), el('small', {}, HALL_TEXT.radioAway));
+    li.append(Object.assign(el('img', { alt: '' }), { src: HOUSE_RADIO_ICON }), name,
+      button(HALL_TEXT.decoratePlace, { 'data-hall-radio-out': '' }, () => decorEdit(engine, (s) => setHallRadioAway(s, false, Number(engine.player?.x))), { primary: true }));
+    ul.append(li);
+    nodes.push(ul);
+  }
   if (only) {
     // (nor puts back what is put away)
+  } else if (!store.length && radioAway) {
+    // (the radio is what is put away)
   } else if (!store.length) nodes.push(el('p', { class: 'hall-note' }, HALL_TEXT.decorateStoreNone));
   else {
     const ul = el('ul');
@@ -2493,14 +2510,14 @@ function renderDecorate(engine) {
 /**
  * #1595: the vault's, the cabinet's or (#1989) the guestbook's row in the room's list: Move here (where you stand, the nearest legal spot on
  * the back wall's span, moveHallFixture) and Toward the wall / Toward you (stepHallFixture), each off at the last
- * depth that way. They stay the hall's: no Put away. Only the guestbook has Flip (the others' art faces the room).
+ * depth that way. They stay the hall's: no Put away, but for the Hall Radio (I948). Only the guestbook has Flip (the others' art faces the room).
  */
 function fixtureRow(engine, fx) {
   const id = `${FIXTURE_PREFIX}${fx}`;
   const li = el('li', { 'data-hall-fixture': fx });
   const style = fx === 'cabinet' ? hallCabinetStyle(room.decor) : '';
-  const icon = fx === 'guestbook' ? GUEST_STAND.art : fx === 'cabinet' ? iconOf(CABINET_CLASS) : hallVaultArt(hallVaultStyle(room.decor)).art;
-  const name = fx === 'guestbook' ? HALL_TEXT.fixtureGuestbook : fx === 'vault' ? HALL_TEXT.fixtureVault : style ? pieceLabel({ classTsid: CABINET_CLASS, upgradeId: style }, HALL_TEXT.cabinet) : HALL_TEXT.cabinet;
+  const icon = fx === 'radio' ? HOUSE_RADIO_ICON : fx === 'guestbook' ? GUEST_STAND.art : fx === 'cabinet' ? iconOf(CABINET_CLASS) : hallVaultArt(hallVaultStyle(room.decor)).art;
+  const name = fx === 'radio' ? HALL_TEXT.fixtureRadio : fx === 'guestbook' ? HALL_TEXT.fixtureGuestbook : fx === 'vault' ? HALL_TEXT.fixtureVault : style ? pieceLabel({ classTsid: CABINET_CLASS, upgradeId: style }, HALL_TEXT.cabinet) : HALL_TEXT.cabinet;
   const step = (dir) => () => arrangeFor(engine).tracked((s) => stepHallFixture(s, fx, dir), [id]);
   const wall = button(HALL_TEXT.towardWall, { 'data-hall-depth': `wall:${id}`, title: HALL_TEXT.towardWallTip }, step(-1));
   const near = button(HALL_TEXT.towardYou, { 'data-hall-depth': `near:${id}`, title: HALL_TEXT.towardYouTip }, step(1));
@@ -2509,7 +2526,8 @@ function fixtureRow(engine, fx) {
   li.append(Object.assign(el('img', { alt: '' }), { src: icon }), el('span', {}, name),
     button(HALL_TEXT.moveHere, { 'data-hall-move': id }, () => arrangeFor(engine).tracked((s) => moveHallFixture(s, fx, Number(engine.player?.x) || hallFixtureSpots(s)[fx]), [id])),
     ...(HALL_FIXTURE_FLIPS.includes(fx) ? [button(HALL_TEXT.flip, { 'data-hall-flip': id }, () => arrangeFor(engine).tracked((s) => flipHallFixture(s, fx), [id]))] : []),
-    wall, near);
+    wall, near,
+    ...(fx === 'radio' && room.decorate ? [button(HALL_TEXT.pickUp, { 'data-hall-radio-away': '' }, () => decorEdit(engine, (s) => setHallRadioAway(s, true)))] : []));
   return li;
 }
 
@@ -2566,6 +2584,9 @@ function rawDecor(d) {
   return d && typeof d === 'object' && !Array.isArray(d) ? JSON.parse(JSON.stringify(d)) : null;
 }
 
+/** A room's fixtures less the Hall Radio's. */
+const withoutRadio = (fixtures) => Object.fromEntries(Object.entries(fixtures).filter(([k]) => !k.startsWith('radio')));
+
 async function decorEdit(engine, fn, { placed = '', lifted = '', lightOnly = false, take = '' } = {}) {
   if (!room?.decorate && !room?.arrange && !(lightOnly && room?.member)) {
     say(engine, HALL_TEXT.decorateNot);
@@ -2586,6 +2607,8 @@ async function decorEdit(engine, fn, { placed = '', lifted = '', lightOnly = fal
     if (res?.msg) say(engine, res.msg);
     return false;
   }
+  // I948: a site from before the Hall Radio refuses a room that says where it stands.
+  if (copy.fixtures && answers.get(Number(room.group))?.radio !== true) copy.fixtures = withoutRadio(copy.fixtures);
   // Lane hallobby: a piece set down on one of the room's three doors stands beside it instead (the
   // Library's one door, lane library408).
   const lib = room.lib === true;
@@ -4128,6 +4151,20 @@ export const groupHallSocialFeature = {
     const at = room && !room.lib ? room : shop;
     const book = at ? answers.get(Number(at.group))?.guestbook : null;
     return book?.read === true ? { gid: Number(at.group), job: String(at.job), name: at.name, new: Math.max(0, Math.floor(Number(book.new) || 0)) } : null;
+  },
+
+  /**
+   * I948 (features/hall-radio-feature.js): the Hall Room you stand in ({ job, name, lead: may lock the radio, away: a
+   * decorator put it away }), or null (elsewhere, its Library, or a site that keeps no place for a radio).
+   */
+  hallRadioHere() {
+    const answer = room && !room.lib ? answers.get(Number(room.group)) : null;
+    return answer?.radio === true ? { job: String(room.job), name: room.name, lead: answer.lead === true, away: hallRadioAway(room.decor) } : null;
+  },
+
+  /** I948: the realtime client the halls use: the page's, or the solo hall demo's stand-in. */
+  hallClient(engine) {
+    return clientOf(engine);
   },
 
   /** I414: a call to the site's guestbook routes, a promise. */

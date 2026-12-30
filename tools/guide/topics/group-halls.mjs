@@ -30,6 +30,7 @@ export default {
         '**Group Cabinet**: a shared cupboard. Drag a stack from your pack onto a slot to put it in, and click a slot to take things out. Any member can do both, and the group\'s chat says who moved what.',
         '**The group\'s vault**: the group\'s bank. Any member can put currants in. The administrator and officers can take them out, with a word about what for. The **Ledger** under it shows every member where the money went.',
         '**Guestbook**: read what visitors wrote, and sign it with a line of your own, one a day. It is on the hall\'s menu out on the street as well, so people passing can sign.',
+        '**Hall Radio**: anyone in the room can start it, stop it or **Choose music** from what they have heard, and everyone there hears the same tune together. There is a ten second wait between your changes. The administrator and officers can lock it, and a decorator can put it away.',
       ],
       tip: 'The vault\'s window has more tabs. **Crest** is the badge on your hall\'s sign, and **ID card** is your own card as a member.',
     },
@@ -78,7 +79,7 @@ export default {
       id: 'decorate-and-library',
       h: 'Decorate the hall, and read in the Library',
       p: [
-        '**Decorate** in the bar opens a list of furniture: what is in your pack, what is stored in the room, and what is standing there now. **Place here** puts a piece down where you stand. You can drag anything in the room to move it, and each piece in the list has buttons to flip it or put it away. The vault, the cabinet and the guestbook move the same way.',
+        '**Decorate** in the bar opens a list of furniture: what is in your pack, what is stored in the room, and what is standing there now. **Place here** puts a piece down where you stand. You can drag anything in the room to move it, and each piece in the list has buttons to flip it or put it away. The vault, the cabinet, the guestbook and the radio move the same way.',
         'A piece you place belongs to the hall from then on, not to you, so the game asks first. Wallpaper, floor and ceiling are at the bottom of the same list.',
         'Books live in the **Bookcase** on the hall street. Once your group has built a **Library**, they are in its reading room, in three bays. Click a bay to read, to **Take out** a book, or to use **Shelve a book** for one of yours.',
         'To find a book, click the **Card Catalog** in the Library, or its button in the bar at the top. It searches every bay by title, author, bay, or any words inside the books.',

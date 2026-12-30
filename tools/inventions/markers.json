@@ -1005,6 +1005,7 @@
     "ours: The grand opening (ours): the halls whose finish moment this player has": "group-hall-grand-opening",
     "ours: against onSceneEnter firing synchronously inside our own showLibrary/showRoom enterScene before": "not-an-invention",
     "stand-in: ?halldemo=) runs all of this against its stand-ins for": "group-hall-solo-demo",
+    "stand-in: halls use: the page's, or the solo hall demo's stand-in.": "hall-radio",
     "stand-in: or the solo hall demo (js/hall-demo.js): its stand-ins answer for the site and the": "group-hall-solo-demo"
   },
   "public/js/features/group-hall-street-feature.js": {
@@ -1060,6 +1061,10 @@
     "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer": "hall-tour-quest",
     "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer #2": "hall-tour-quest",
     "ours: Hall's Library (lane library408, idea I408; ours, inventions hall-library-art). The rules and": "hall-library"
+  },
+  "public/js/features/hall-radio-feature.js": {
+    "ours: * I948 (ours): the Hall Radio (js/hall-radio.js has its": "hall-radio",
+    "stand-in: // The solo hall demo has no join for its stand-in server to answer": "hall-radio"
   },
   "public/js/features/hall-sign-about-feature.js": {
     "ours: * I1226 (ours): a Group Hall's sign outside says who the group": "hall-sign-about",
@@ -1229,6 +1234,7 @@
     "ours: I779 (ours): what was just sold to a vendor can be bought": "vendor-buyback",
     "ours: I780 (ours, Austin 2026-12-24): what the magic rock holds": "encumbered",
     "ours: I838 (ours): one piece of clothing made for a tester": "made-for-you",
+    "ours: I948 (ours): the Hall Radio, which everyone in the Hall": "hall-radio",
     "ours: Lane apttower (Austin 2026-12-12, ours): a restored apartment tower's street and lobby": "apt-tower-restore",
     "ours: Lane climblab (ours): the climb lab's wall, rope and panel, only on": "climb-lab",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
@@ -1929,6 +1935,9 @@
   "public/js/hall-guestbook.js": {
     "glitch-had-none: * Glitch had no guestbook. The site keeps it and settles who may": "hall-guestbook",
     "ours: * I414 (ours): a Group Hall's guestbook: its words, its place": "hall-guestbook"
+  },
+  "public/js/hall-radio.js": {
+    "ours: * I948 (ours): the Hall Radio, one House Radio in every Group": "hall-radio"
   },
   "public/js/hall-shrine-demo.js": {
     "stand-in: The stand-in for the site's routes and the server's messages.": "hall-shrine",

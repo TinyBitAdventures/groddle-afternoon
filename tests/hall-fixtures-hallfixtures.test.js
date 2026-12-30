@@ -116,8 +116,8 @@ describe('hallfixtures: their default spots (pure)', () => {
           assert.ok(clearOfDoors(b, w, d), `${tag}: off the doors`);
         }
         assert.ok(v.r + HALL_FIXTURE_GAP.keep <= c.l || c.r + HALL_FIXTURE_GAP.keep <= v.l, `${tag}: apart`);
-        const { guestbook, ...spots } = hallFixtureSpots(d, w);
-        assert.ok(guestbook > 0);
+        const { guestbook, radio, ...spots } = hallFixtureSpots(d, w);
+        assert.ok(guestbook > 0 && radio > 0);
         assert.deepEqual(spots, at, `${tag}: a hall with none stored stands them there`);
       }
     }
@@ -165,7 +165,7 @@ describe('hallfixtures: the drag\'s clamps (pure)', () => {
     assert.equal(d.fixtures.vault, hallBackWall(W, d).r - hallFixtureHalf('vault'));
     assert.ok(clearOfDoors(span('vault', d.fixtures.vault), W, d));
     // Its height is the wall's line whatever its x: nothing but x is stored.
-    assert.deepEqual(Object.keys(d.fixtures).sort(), ['cabinet', 'guestbook', 'vault']);
+    assert.deepEqual(Object.keys(d.fixtures).sort(), ['cabinet', 'guestbook', 'radio', 'vault']);
     assert.equal(hallFixtureBounds('vault', 300, GROUND_Y).y, hallFixtureBounds('vault', 1200, GROUND_Y).y);
   });
 
@@ -181,10 +181,10 @@ describe('hallfixtures: the drag\'s clamps (pure)', () => {
 
   it('clear of each other: dropped on the other, it stands beside it, the nearer side, the other unmoved', () => {
     const d = fresh();
-    const { cabinet, guestbook } = hallFixtureSpots(d);
+    const { cabinet, guestbook, radio } = hallFixtureSpots(d);
     const reach = hallFixtureHalf('vault') + HALL_FIXTURE_GAP.keep + hallFixtureHalf('cabinet');
     moveHallFixture(d, 'vault', cabinet + 10);
-    assert.deepEqual(d.fixtures, { vault: cabinet + reach, cabinet, guestbook });
+    assert.deepEqual(d.fixtures, { vault: cabinet + reach, cabinet, guestbook, radio });
     moveHallFixture(d, 'cabinet', d.fixtures.vault - 3);
     assert.equal(d.fixtures.cabinet, d.fixtures.vault - reach, 'the cabinet the other side of it');
     const back = hallFixtureSpots(d);

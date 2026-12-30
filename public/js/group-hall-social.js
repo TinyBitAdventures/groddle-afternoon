@@ -41,6 +41,7 @@ import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=31
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
 import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=0ae65f1b';
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=eea316ac';
+import { HOUSE_RADIO_ART } from './house-radio.js?v=5a0a31db';
 import { footOf } from './sprite-feet.js?v=c6e48011';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
 import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, toolCopies } from './tools.js?v=7a614886';
@@ -486,8 +487,10 @@ export function hallVaultY(groundY) {
 /** The book on its stand (tools/hall-art2/guestbook.py: the Hall Lectern without its gavel, under the Library sign's open book), px as drawn. */
 export const GUEST_STAND = Object.freeze({ art: 'assets/sprites/made/group-hall/hall_guestbook@3x.webp', w: 80, h: 100, z: 8, front: 45 });
 
-/** What Decorate moves of the room's own; #1989: the guestbook (I414) too. */
-export const HALL_FIXTURE_IDS = Object.freeze(['vault', 'cabinet', 'guestbook']);
+/** What Decorate moves of the room's own; #1989: the guestbook (I414) too; I948: and the Hall Radio. */
+export const HALL_FIXTURE_IDS = Object.freeze(['vault', 'cabinet', 'guestbook', 'radio']);
+/** I948: the Hall Radio (js/hall-radio.js): the House Radio's art and size (js/house-radio.js HOUSE_RADIO_ART), its depths by the wall as the guestbook's. */
+export const HALL_RADIO = Object.freeze({ w: HOUSE_RADIO_ART.w, h: HOUSE_RADIO_ART.h, z: 8, front: 45 });
 export const HALL_BACK_WALL = Object.freeze({ hall: 105, house: 133 });
 export const HALL_FIXTURE_GAP = Object.freeze({ wall: 36, apart: 20, keep: 12 });
 /** The most a stored x may be: a room of twenty segments (home-decor.js MAX_WALL_SEGMENTS x SEGMENT_W). */
@@ -526,7 +529,9 @@ export function hallFixturePlat(decor, id) {
 export const hallFixtureDy = (plat) => (PLAT_DEPTH[HALL_FIXTURE_PLATS.includes(plat) ? plat : 'bookshelf'] - PLAT_DEPTH.bookshelf);
 
 /** PURE: fixture `id`'s zIndex at depth `plat` (HALL_FIXTURE_Z). */
-export const hallFixtureZ = (id, plat) => (id === 'guestbook'
+export const hallFixtureZ = (id, plat) => (id === 'radio'
+  ? (HALL_FIXTURE_Z[plat] ? HALL_FIXTURE_Z[plat] + 0.25 : HALL_RADIO.z)
+  : id === 'guestbook'
   // Half a step over the other two, which it may stand before.
   ? (HALL_FIXTURE_Z[plat] ? HALL_FIXTURE_Z[plat] + 0.5 : GUEST_STAND.z)
   : HALL_FIXTURE_Z[plat] ?? (id === 'vault' ? HALL_VAULT.z : HALL_CABINET.z));
@@ -547,6 +552,7 @@ export function hallFixtureDepthTarget(decor, id, step) {
 /** PURE: half a fixture's drawn width (whole px). */
 export function hallFixtureHalf(id, decor = null) {
   if (id === 'guestbook') return GUEST_STAND.w / 2;
+  if (id === 'radio') return HALL_RADIO.w / 2;
   return Math.ceil((id === 'vault' ? HALL_VAULT.w : furnitureSize(HALL_CABINET.cls, hallCabinetStyle(decor)).w || 0) / 2);
 }
 
@@ -560,7 +566,8 @@ export function hallBackWall(width, decor = null) {
 
 /**
  * PURE: a decor's stored fixture spots, cleaned: { vault?, cabinet?, guestbook? } whole px, 0 to HALL_FIXTURE_X_MAX,
- * #1595's { vaultPlat?, ... } ('chair' or 'front'; the back wall is kept as none) and #1989's { guestbookFlip?: true }.
+ * #1595's { vaultPlat?, ... } ('chair' or 'front'; the back wall is kept as none), #1989's { guestbookFlip?: true } and
+ * I948's { radioOff?: true } (the Hall Radio put away).
  */
 export function cleanHallFixtures(raw) {
   const out = {};
@@ -573,6 +580,7 @@ export function cleanHallFixtures(raw) {
     if (plat !== 'bookshelf' && HALL_FIXTURE_PLATS.includes(plat)) out[fixturePlatKey(id)] = plat;
     if (HALL_FIXTURE_FLIPS.includes(id) && raw[fixtureFlipKey(id)] === true) out[fixtureFlipKey(id)] = true;
   }
+  if (raw.radioOff === true) out.radioOff = true;
   return out;
 }
 
@@ -632,16 +640,18 @@ export function hallFixtureClampX(id, x, { width, decor = null, other = null, wa
 
 /**
  * PURE: which fixtures `id` keeps clear of at depth `plat`, as hallFixtureClampX's `other`. The vault and the cabinet keep
- * clear of each other at every depth and never of the book; the book (#1989) of those at its own depth only.
+ * clear of each other at every depth and never of the book or the radio; the book (#1989) of those at its own depth
+ * only, and the radio (I948) of all three at its own.
  */
 function fixturesInTheWay(decor, id, spots, plat) {
-  return ['vault', 'cabinet'].filter((o) => o !== id && (id !== 'guestbook' || hallFixturePlat(decor, o) === plat)).map((o) => ({ id: o, x: spots[o] }));
+  const small = id === 'guestbook' || id === 'radio';
+  return ['vault', 'cabinet', ...(id === 'radio' ? ['guestbook'] : [])].filter((o) => o !== id && (!small || hallFixturePlat(decor, o) === plat)).map((o) => ({ id: o, x: spots[o] }));
 }
 
 /**
- * PURE: where the vault, the cabinet and the guestbook stand in hall `decor` (a Hall Room `width` px wide, else the decor's
- * own): each its stored spot (`decor.fixtures`) or its default, kept legal (hallFixtureClampX): the cabinet
- * first, then the vault clear of it, then the book (its default is bookOwnSpot's). Every member and visitor reads the same decor, so sees the same spots.
+ * PURE: where the vault, the cabinet, the guestbook and the radio stand in hall `decor` (a Hall Room `width` px wide, else the
+ * decor's own): each its stored spot (`decor.fixtures`) or its default, kept legal (hallFixtureClampX): the cabinet
+ * first, then the vault clear of it, then the book (its default is bookOwnSpot's), then the radio (radioOwnSpot's). Every member and visitor reads the same decor, so sees the same spots.
  */
 export function hallFixtureSpots(decor = null, width = null) {
   const w = Number(width) || (decor ? interiorWidth(decor) : 1500);
@@ -652,7 +662,10 @@ export function hallFixtureSpots(decor = null, width = null) {
   const guestbook = stored.guestbook == null
     ? bookOwnSpot(decor, w, { vault, cabinet }).x
     : hallFixtureClampX('guestbook', stored.guestbook, { width: w, decor, other: fixturesInTheWay(decor, 'guestbook', { vault, cabinet }, hallFixturePlat(decor, 'guestbook')) });
-  return { vault, cabinet, guestbook };
+  const radio = stored.radio == null
+    ? radioOwnSpot(decor, w, { vault, cabinet, guestbook }).x
+    : hallFixtureClampX('radio', stored.radio, { width: w, decor, other: fixturesInTheWay(decor, 'radio', { vault, cabinet, guestbook }, hallFixturePlat(decor, 'radio')) });
+  return { vault, cabinet, guestbook, radio };
 }
 
 /** What stands on the floor: not a rug, nothing hung on a wall or the ceiling, nothing riding on another piece. */
@@ -661,10 +674,10 @@ const onFloor = (p) => p && p.on == null && !['rug', 'ceiling', 'wall'].includes
 /**
  * PURE: the stand's place in a room whose floor is free from `l` to `r`: { x, clear }, or null when `keep` ([x, half
  * width] of the doors and fixtures nothing may stand before) leaves none. It takes the first clear stretch of floor
- * from the left, or `fromRight`; `placed` are the room's pieces, `also` more things standing there ([x, half width]).
+ * from the left, or `fromRight`; `placed` are the room's pieces, `also` more things standing there ([x, half width]),
+ * `half` half its own width.
  */
-export function standSpot({ l, r, keep = [], placed = [], also = [], fromRight = false }) {
-  const half = GUEST_STAND.w / 2;
+export function standSpot({ l, r, keep = [], placed = [], also = [], fromRight = false, half = GUEST_STAND.w / 2 }) {
   const pieces = [...(placed || []).filter(onFloor).map((p) => [Number(p.x), (furnitureSize(p.classTsid, p.upgradeId).w || 0) / 2]), ...also];
   const from = Math.ceil(l + half);
   const to = Math.floor(r - half);
@@ -687,6 +700,46 @@ function bookOwnSpot(decor, w, spots) {
     ...['vault', 'cabinet'].map((id) => [spots[id], hallFixtureHalf(id, decor)]),
   ];
   return standSpot({ l: wall.l, r: wall.r, keep, placed: decor?.placed }) || { x: Math.round(w / 2), clear: false };
+}
+
+/** PURE (I948): where the radio finds its own place, until someone moves something: the clear floor nearest the far end. */
+function radioOwnSpot(decor, w, spots) {
+  const wall = hallBackWall(w, decor);
+  const keep = [
+    ...hallRoomDoors(w, decor).map((d) => [d.x, d.w / 2]),
+    ...['vault', 'cabinet'].map((id) => [spots[id], hallFixtureHalf(id, decor)]),
+  ];
+  return standSpot({ l: wall.l, r: wall.r, keep, placed: decor?.placed, also: [[spots.guestbook, GUEST_STAND.w / 2]], fromRight: true, half: HALL_RADIO.w / 2 }) || { x: Math.round(w / 2), clear: false };
+}
+
+/** PURE (I948): has a decorator put the Hall Radio away in hall `decor`? */
+export const hallRadioAway = (decor) => decor?.fixtures?.radioOff === true;
+
+/**
+ * PURE (I948): put the Hall Radio away (its spot kept), or out again at `x`. Only it: the vault, the cabinet and the
+ * guestbook always stand in the room. It goes nowhere, so there is only ever the one.
+ */
+export function setHallRadioAway(decor, away, x = null) {
+  if (!decor || hallRadioAway(decor) === Boolean(away)) return { ok: false };
+  const w = interiorWidth(decor);
+  const spots = hallFixtureSpots(decor, w);
+  const fixtures = fixturesKept(decor, spots);
+  if (away) fixtures.radioOff = true;
+  else {
+    delete fixtures.radioOff;
+    if (x != null) fixtures.radio = hallFixtureClampX('radio', x, { width: w, decor, other: fixturesInTheWay(decor, 'radio', spots, hallFixturePlat(decor, 'radio')) });
+  }
+  decor.fixtures = fixtures;
+  return { ok: true };
+}
+
+/** PURE (I948): where the Hall Radio stands in a Hall Room `width` px wide furnished as `decor`: { x, dy, z }, as hallBookSpot. */
+export function hallRadioSpot(decor, width) {
+  const w = Number(width) || 1500;
+  const spots = hallFixtureSpots(decor, w);
+  const { clear } = standSpot({ l: spots.radio - HALL_RADIO.w / 2, r: spots.radio + HALL_RADIO.w / 2, placed: decor?.placed, half: HALL_RADIO.w / 2 }) || { clear: false };
+  const plat = hallFixturePlat(decor, 'radio');
+  return { x: spots.radio, dy: hallFixtureDy(plat), z: plat === 'bookshelf' && !clear ? HALL_RADIO.front : hallFixtureZ('radio', plat) };
 }
 
 /**
@@ -719,6 +772,7 @@ export function hallFixtureBounds(id, x, groundY, decor = null) {
   // #1595: at its depth (hallFixturePlat), that much forward of the back wall's line.
   const dy = hallFixtureDy(hallFixturePlat(decor, id));
   if (id === 'guestbook') return { x: x - GUEST_STAND.w / 2, y: Math.round(hallCabinetFeetY(groundY)) + dy - GUEST_STAND.h, w: GUEST_STAND.w, h: GUEST_STAND.h };
+  if (id === 'radio') return { x: x - HALL_RADIO.w / 2, y: Math.round(hallCabinetFeetY(groundY)) + dy - HALL_RADIO.h, w: HALL_RADIO.w, h: HALL_RADIO.h };
   if (id === 'vault') return { x: x - HALL_VAULT.w / 2, y: hallVaultY(groundY) + dy - HALL_VAULT.h, w: HALL_VAULT.w, h: HALL_VAULT.h };
   const style = hallCabinetStyle(decor);
   const { w, h } = furnitureSize(HALL_CABINET.cls, style);
@@ -1318,13 +1372,15 @@ export const HALL_TEXT = Object.freeze({
   decorateDragHint: 'Drag furniture in the room to move it, to the back, middle or front.',
   // Lane hallfixtures (Austin 2026-12-11: "How's decorate mode work? Can we do drag and drop to move these around?").
   // #1595: and to the back, middle or front, as the furniture (their rows below).
-  decorateFixturesHint: (vault, book = false) => {
-    const names = [vault && 'the vault', 'the cabinet', book && 'the guestbook'].filter(Boolean);
+  decorateFixturesHint: (vault, book = false, radio = false) => {
+    const names = [vault && 'the vault', 'the cabinet', book && 'the guestbook', radio && 'the radio'].filter(Boolean);
     const said = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)} move too: drag them` : `${names[0]} moves too: drag it`;
     return `${said[0].toUpperCase()}${said.slice(1)} along the room, to the back, middle or front.`;
   },
   fixtureVault: 'Group Vault',
   fixtureGuestbook: 'Guestbook',
+  fixtureRadio: 'Hall Radio',
+  radioAway: 'It plays nothing until it is out again.',
   decorateNot: 'The group\'s administrator and officers choose who decorates the hall.',
   decoratePlace: 'Place here',
   decoratePack: 'Furniture in your pack',

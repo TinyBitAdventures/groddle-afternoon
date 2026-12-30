@@ -4,7 +4,7 @@
  * throwaway MariaDB database (test_groddle_hallguests_<hex>), made from the site's minn.json and dropped at the
  * end. Prints what happened as JSON. The players are made-up fixtures.
  *
- *   php tests/fixtures/hall-guests/guests.php <engine public/minn> <groddle-afternoon-site> <host> <user> <pass> free|book|about
+ *   php tests/fixtures/hall-guests/guests.php <engine public/minn> <groddle-afternoon-site> <host> <user> <pass> free|book|about|radio
  */
 
 declare(strict_types=1);
@@ -250,6 +250,39 @@ try {
         $db->execute("UPDATE {$groups} SET mode = 'request' WHERE id = ?", [$sun]);
         $out['request'] = ['outsider' => $about(DI, $sun)];
         $out['join'] += ['request' => $join(DI, $sun)['code'] ?? null, 'ask' => $call(Groups::class, DI, Method::Post, "/groddle/v1/groups/{$sun}/requests", 'askToJoin', [(string) $sun])['status'], 'private' => $join(DI, $quiet)['code'] ?? null];
+    } elseif ($part === 'radio') {
+        // I948: where the Hall Radio stands, its being put away, and who the realtime server is told may lock it.
+        $put = static function (int $as, array $fixtures, array $more = []) use ($call, $view, $op, $sun): array {
+            $now = $view($as, $sun);
+            $a = $call(HallSocial::class, $as, Method::Put, "/groddle/v1/halls/{$sun}/decor", 'decorRoute', [(string) $sun], ['op' => $op('hd'), 'rev' => $now['rev'], 'decor' => ['fixtures' => $fixtures] + $more + $now['decor']]);
+            return ['status' => $a['status'], 'code' => $a['code'] ?? null, 'fixtures' => $view($as, $sun)['decor']['fixtures'] ?? null];
+        };
+        $out['view'] = $view(DI, $sun)['radio'];
+        $out['holdings'] = $view(ADA, $sun)['decor']['storage'];
+        $out['moved'] = $put(ADA, ['vault' => 211, 'cabinet' => 372, 'guestbook' => 495, 'radio' => 900, 'radioPlat' => 'front']);
+        $out['away'] = $put(ADA, ['vault' => 211, 'cabinet' => 372, 'guestbook' => 495, 'radio' => 900, 'radioPlat' => 'front', 'radioOff' => true]);
+        // A game from before the radio moves the vault and says nothing of a radio.
+        $out['older'] = $put(ADA, ['vault' => 300, 'cabinet' => 460]);
+        $out['olderNone'] = $put(ADA, []);
+        $out['bad'] = [$put(ADA, ['radio' => 'left'])['code'], $put(ADA, ['radio' => 900, 'radioOff' => 1])['code'], $put(ADA, ['radio' => 900, 'radioPlat' => 'roof'])['code'], $put(ADA, ['radio' => 900, 'radioFlip' => true])['code'], $put(ADA, ['radio2' => 5])['code']];
+        // Nudgery III: a member who may only arrange moves it, and neither puts it away nor brings it out.
+        $saves = $db->table(MultiplayerSave::TABLE);
+        $save = json_decode((string) $db->value("SELECT data FROM {$saves} WHERE user_id = ?", [CY]), true);
+        $state = json_decode($save['entries']['playerState'], true);
+        $state['systems']['skills'] = ['learned' => [HallSocial::STEWARD]];
+        $save['entries']['playerState'] = json_encode($state);
+        $db->execute("UPDATE {$saves} SET data = ? WHERE user_id = ?", [json_encode($save), CY]);
+        $out['stewardOut'] = $put(CY, ['vault' => 300, 'cabinet' => 460, 'radio' => 900, 'radioPlat' => 'front']);
+        $out['out'] = $put(ADA, ['vault' => 300, 'cabinet' => 460, 'radio' => 1000, 'radioOff' => false]);
+        $out['stewardMoves'] = $put(CY, ['vault' => 300, 'cabinet' => 460, 'radio' => 1100]);
+        $out['stewardAway'] = $put(CY, ['vault' => 300, 'cabinet' => 460, 'radio' => 1100, 'radioOff' => true]);
+        // The signed groups list the game hands the realtime server.
+        foreach (['admin' => ADA, 'officer' => BEA, 'member' => CY] as $role => $as) {
+            $token = $call(Groups::class, $as, Method::Get, '/groddle/v1/groups', 'mine', [])['body']['watch']['token'];
+            $claims = json_decode((string) base64_decode(strtr(explode('.', $token)[0], '-_', '+/')), true);
+            $out['leads'][$role] = ['g' => $claims['g'], 'o' => $claims['o'] ?? null];
+        }
+        $out['ids'] = Buddies::ids([$sun, $quiet]);
     } else {
         $book = static fn (int $as, int $gid) => $call(HallGuestbook::class, $as, Method::Get, "/groddle/v1/halls/{$gid}/guestbook", 'show', [(string) $gid]);
         $sign = static fn (int $as, int $gid, mixed $text) => $call(HallGuestbook::class, $as, Method::Post, "/groddle/v1/halls/{$gid}/guestbook", 'signRoute', [(string) $gid], ['text' => $text]);

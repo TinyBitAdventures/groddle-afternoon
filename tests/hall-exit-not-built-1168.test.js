@@ -18,6 +18,8 @@ import { groupHallSocialFeature } from '../public/js/features/group-hall-social-
 import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=2ed828a3';
 import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=17f826ae';
 import { hallGuestbookFeature } from '../public/js/features/hall-guestbook-feature.js?v=4bb7d4f7';
+import { hallSignAboutFeature } from '../public/js/features/hall-sign-about-feature.js?v=00000000';
+import { hallRadioFeature } from '../public/js/features/hall-radio-feature.js?v=00000000';
 import { hallTourFeature } from '../public/js/features/hall-tour-feature.js?v=e112b85b';
 import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=c2751213';
 import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=0964bb00';
@@ -126,7 +128,7 @@ describe('#1168: out of a group hall machine room after a reload in the hall roo
 });
 
 describe('R83: the hall gate hides verbs and UI, never boot rules and saved state', () => {
-  const GATED = { groupHallSocialFeature, hallBooksFeature, hallLibraryFeature, hallGoalsFeature, hallExtrasFeature, hallGuestbookFeature, groupHallShrineFeature, hallTourFeature };
+  const GATED = { groupHallSocialFeature, hallBooksFeature, hallLibraryFeature, hallGoalsFeature, hallExtrasFeature, hallGuestbookFeature, hallSignAboutFeature, hallRadioFeature, groupHallShrineFeature, hallTourFeature };
 
   it('this test covers every hall-gated feature in features/index.js', () => {
     const src = readFileSync(join(root, 'public/js/features/index.js'), 'utf8');

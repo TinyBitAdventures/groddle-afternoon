@@ -36,6 +36,7 @@ import { HALL_MOMENT_LIVE, hallRoomWithout } from './group-hall-social.js?v=72ba
 import { HALL_LAMP, LIBRARY_KIT } from './group-hall-furniture.js?v=efc6c979';
 import { freeOf } from './hall-free-box.js?v=311d32ab';
 import { demoGuestCall, demoGuestCard } from './hall-guestbook-demo.js?v=6975c26c';
+import { mayTune, normalizeRadio, partyPick } from './birthday-party.js?v=2505079e';
 import { arrangeOnlyChange } from './home-steward.js?v=521641d9';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 import { HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=67b64d35';
@@ -188,6 +189,8 @@ function freshWorld() {
       { uid: 4, class: '', stock: 0, price: 0, income: 0, stocker: null },
     ],
     members: PEOPLE.map((p) => ({ ...p, role: p.id === 1 ? role : p.id === 2 ? (role === 'admin' ? 'officer' : 'admin') : 'member', decorate: p.id === 3 })),
+    // I948: the Hall Radio as the realtime server keeps it (hall_radio.go), stopped until somebody chooses.
+    radio: normalizeRadio(),
     openUntil: config?.open ? now + 42 * 60000 : 0,
     started: { garden: config?.stage === 'garden' || hallDemoLevel() >= 1, mining: config?.stage === 'mining' || hallDemoLevel() >= 2, library: config?.library === 'build' || config?.library === 'built' },
     // The Library's reading room (lane library408): its own decor, its kit of library pieces (the site's
@@ -240,6 +243,7 @@ function hallAnswer() {
     boxes: w.boxes.map(boxJson),
     gives: 5,
     guestbook: demoGuestCard(!config?.visitor),
+    radio: true,
     about: config?.groupMode === 'private' ? null : { text: 'We grow gardens, brew odd drinks and wear stripes on Saturdays. New players are welcome.', mode: config?.groupMode || 'public', members: w.members.length },
     open: w.openUntil > Date.now() ? { until: w.openUntil } : null,
   };
@@ -464,6 +468,25 @@ export function hallDemoClient() {
         // takings at once (the demo keeps no other purse) and the box is free.
         if (!b.stock) Object.assign(b, { class: '', price: 0, income: 0, stocker: null, pays: 'stocker' });
         return later('msg:hall_sdb_bought', sold);
+      }
+      // I948, as hall_radio.go: what the radio plays, the wait between two changes, and an officer's lock.
+      const led = !config?.visitor && lead();
+      const tell = () => later('msg:hall_radio', { job: HALL_DEMO_JOB, radio: { ...w.radio, now: Date.now() } });
+      const refused = (why, text) => later('msg:hall_radio_refused', { job: HALL_DEMO_JOB, why, text });
+      if (t === 'hall_radio_here') return tell();
+      if (t === 'hall_radio') {
+        const ok = mayTune(w.radio, { keeper: led, lastAt: w.radioTuned });
+        if (!ok.ok) return refused(ok.why, ok.text);
+        const pick = partyPick(body.pick) || w.radio.pick;
+        if (body.on && !pick) return refused('pick', "The radio can't play that.");
+        w.radioTuned = Date.now();
+        w.radio = { ...w.radio, on: body.on === true, pick, by: ME.name, ...(body.on ? { at: Date.now() } : {}) };
+        return tell();
+      }
+      if (t === 'hall_radio_lock') {
+        if (!led) return refused('lock', "Only the group's administrator or an officer can lock the radio.");
+        w.radio = { ...w.radio, locked: body.locked === true, lockedBy: body.locked ? ME.name : '' };
+        return tell();
       }
       return undefined;
     },
