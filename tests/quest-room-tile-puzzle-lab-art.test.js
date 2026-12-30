@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as m from '../public/js/quest-rooms/tile-puzzle.js?v=3d622834';
-import { LAYOUT } from '../public/js/quest-rooms/tile-puzzle-art.js?v=fdc73b5a';
+import * as m from '../public/js/quest-rooms/tile-puzzle.js?v=08d8977d';
+import { LAYOUT } from '../public/js/quest-rooms/tile-puzzle-art.js?v=b7b783d8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'public/js/quest-rooms/tile-puzzle.js'), 'utf8');
@@ -33,9 +33,9 @@ describe('B&E lab, built of pieces', () => {
     assert.match(src, /import \{ LAYOUT \} from '\.\/tile-puzzle-art\.js\?v=[0-9a-f]{8}';/);
   });
 
-  it('has every bar of every tile in both states, at the maze\'s own lines', () => {
+  it('has every bar of every tile in every state, at the maze\'s own lines', () => {
     for (const t of m.TILES) {
-      for (const s of [0, 1]) {
+      for (let s = 0; s < m.STATES; s++) {
         const patterns = m.TILES.map((q) => q.states[q === t ? s : 0]);
         const { h, v } = m.barsOf(patterns);
         const mine = [...h, ...v].filter((b) => b.tile === t.id);
