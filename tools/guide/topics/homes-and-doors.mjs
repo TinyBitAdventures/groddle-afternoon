@@ -8,7 +8,7 @@ export default {
       h: 'The Home window',
       p: [
         'Press `X` and then `H`. With only a house, that takes you straight home. Once you own another place, it opens a list of your places, with a picture of each. Click one to go there, or press its number.',
-        'To open the window without going anywhere, press `X` and then `Shift H`. When you are at home it also has buttons to go in or out, to open your mailbox, and **Return to Ur**, which takes you back to the street you came from.',
+        'To open the window without going anywhere, press `X` and then `Shift H`. When you are at home it also has buttons to go in or out, to open your mailbox, and **Back to Ur**, which takes you back to the street you came from.',
       ],
       demo: {
         q: 'homedemo=home&homeapt=1',

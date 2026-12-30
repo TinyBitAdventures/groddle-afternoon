@@ -332,7 +332,7 @@ export const HOME_PLACE_TEXT = Object.freeze({
   /** Austin 2026-12-02: the window as X then H's places picker out in the world, with a house and an apartment. */
   yourPlaces: 'Your places',
   /** Map travel and signposts, by where you are. */
-  leaveHome: 'Use the signpost by your house, or Back to world in the Imagination menu, to leave home.',
+  leaveHome: 'Use the signpost by your house, or Back to Ur in the Imagination menu, to leave home.',
   leaveApartment: 'Use the door to leave your apartment, or teleport home.',
   noApartment: "You don't have an apartment!",
   /** Your treehouse (js/treehouse.js): a place of its own, left by its door or a trip home. */

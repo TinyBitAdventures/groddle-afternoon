@@ -46,13 +46,14 @@ export const HUB_TILES = Object.freeze([
   Object.freeze({ id: 'home', label: 'Home', key: 'H', art: `${ART}art_map.svg` }),
   // ImgMenuBackToWorld.as (CLOUD7, B): its own cloud from imagination_clouds.swf on a card's blue,
   // until a street's picture shows.
-  Object.freeze({ id: 'back', label: 'Back to world', key: 'B', art: 'assets/classic/cloud_back_to_world.svg', under: `${ART}bg_blue.svg` }),
+  Object.freeze({ id: 'back', label: 'Back to Ur', key: 'B', art: 'assets/classic/cloud_back_to_world.svg', under: `${ART}bg_blue.svg` }),
 ]);
 
 /**
  * PURE: a tile's state for where you are, from the game's answer (`tileState(id)`: { disabled,
- * tip, art } or null for the tile as it is). The tip is the button's title; `art` (a street's
- * loading image) replaces the tile's picture while it is set.
+ * tip, label, art } or null for the tile as it is). The tip is the button's title; `label` stands in for
+ * the tile's word (Gentle Island while the tutorial leads there); `art` (a street's loading image)
+ * replaces the tile's picture while it is set.
  */
 export function hubTileState(tile, answer) {
   const a = answer && typeof answer === 'object' ? answer : {};
@@ -60,6 +61,7 @@ export function hubTileState(tile, answer) {
   return {
     disabled: a.disabled === true,
     tip: typeof a.tip === 'string' ? a.tip : '',
+    ...(typeof a.label === 'string' && a.label ? { label: a.label } : {}),
     art: photo ? a.art : tile.art,
     photo,
     // #749 on the card: a street strip leaves its sky out; `sky` is its own day sky (CSS gradient).
@@ -262,7 +264,7 @@ export function mountImaginationHub(doc, { root, actions = {}, tileState = () =>
     HUB_TILES.map((t, i) =>
       `<button type="button" class="hub-tile" data-hub-tile="${t.id}" style="--hub-i:${i}" aria-keyshortcuts="${t.key}">` +
       `<span class="hub-art" style="background-image:${hubTileBackground(t)}" aria-hidden="true"></span>` +
-      `<span class="hub-label"><span class="kcap" aria-hidden="true">${t.key}</span>${t.label}</span></button>`).join('') +
+      `<span class="hub-label"><span class="kcap" aria-hidden="true">${t.key}</span><span data-hub-word>${t.label}</span></span></button>`).join('') +
     // #878: the balance wears the iMG pentagon (js/stat-icons.js), the top bar's; the cloud is the menu's button.
     `<div class="hub-pill" data-hub-pill><span class="stat-icon" data-stat-icon="imagination" aria-hidden="true">${statIconSvg('imagination')}</span>` +
     '<img src="assets/imagination/ui/imagination_button.webp" alt="" />' +
@@ -375,6 +377,8 @@ export function mountImaginationHub(doc, { root, actions = {}, tileState = () =>
       art.style.backgroundImage = hubTileBackground(def, st);
       art.classList.toggle('is-photo', st.photo);
       t.dataset.hubTip = st.tip;
+      const word = t.querySelector('[data-hub-word]');
+      if (word && word.textContent !== (st.label || def.label)) word.textContent = st.label || def.label;
     }
     const back = tiles.find((t) => t.dataset.hubTile === 'back');
     setData('hubBack', back ? `${back.getAttribute('aria-disabled') === 'true' ? 'off' : 'on'}|${back.dataset.hubTip || ''}` : '');

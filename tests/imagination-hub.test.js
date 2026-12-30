@@ -29,8 +29,8 @@ const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');
 const CLIENT = join(root, '..', 'glitch-client', 'com', 'tinyspeck', 'engine', 'view', 'gameoverlay', 'ImgMenuView.as');
 
 describe('hub tiles and keys', () => {
-  it('has the seven tiles in the mock\'s order with Tiny Speck\'s own art (Back to world: ImgMenuBackToWorld)', () => {
-    assert.deepEqual(HUB_TILES.map((t) => `${t.key} ${t.label}`), ['S Skills', 'Q Quests', 'U Upgrades', 'L Looks', 'T Teleport', 'H Home', 'B Back to world']);
+  it('has the seven tiles in the mock\'s order with Tiny Speck\'s own art (Back to Ur: ImgMenuBackToWorld)', () => {
+    assert.deepEqual(HUB_TILES.map((t) => `${t.key} ${t.label}`), ['S Skills', 'Q Quests', 'U Upgrades', 'L Looks', 'T Teleport', 'H Home', 'B Back to Ur']);
     for (const t of HUB_TILES) assert.ok(existsSync(join(PUBLIC, t.art)), t.art);
     for (const t of HUB_TILES.filter((x) => x.under)) assert.ok(existsSync(join(PUBLIC, t.under)), t.under);
   });
@@ -104,7 +104,7 @@ describe('hub layout', () => {
   });
 
   // #267 (a player, an upright iPhone 402 x 660): Skills and Quests ran off the left edge and Home and
-  // Back to world off the right, since the arc needs about 500 px across.
+  // Back to Ur off the right, since the arc needs about 500 px across.
   it('on an upright phone the arc is compact and every tile stays on screen, clear of the Social rail', () => {
     const phone = hubLayout({ head: { x: 200, y: 260 }, feet: { x: 200, y: 330 }, root: { w: 402, h: 660 }, top: 64, bottom: 590, right: 50 });
     assert.equal(phone.compact, true);

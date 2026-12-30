@@ -9,7 +9,7 @@ import { it } from 'node:test';
 let chromium = null;
 try { await import('../tools/qa/playwright-env.mjs'); chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
 
-it('from Ur, and from your house: one card, straight to the Tower, and Return to Ur still knows the way', { skip: !chromium && 'no Playwright', timeout: 31 * 60_000 }, async () => {
+it('from Ur, and from your house: one card, straight to the Tower, and Back to Ur still knows the way', { skip: !chromium && 'no Playwright', timeout: 31 * 60_000 }, async () => {
   const { openBrowser } = await import('../tools/qa/browser.mjs');
   const { startServer } = await import('../tools/qa/serve.mjs');
   const server = await startServer({ root: join(import.meta.dirname, '..', 'public') });

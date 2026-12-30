@@ -214,9 +214,9 @@ describe('#1443: Testers Lab directReturn to Group Hall places & Home', () => {
 
     const door = engine.registered.find((t) => t.classId === 'tester_lab_door');
     assert.ok(door, 'exit door registered');
-    assert.equal(door.subtitle, "Return to Doon Way's Group Hall");
+    assert.equal(door.subtitle, "Back to Doon Way's Group Hall");
     const [verb] = testerLabFeature.verbsFor(door);
-    assert.equal(verb.label, "Return to Doon Way's Group Hall");
+    assert.equal(verb.label, "Back to Doon Way's Group Hall");
     assert.equal(verb.tooltip, "Leave the lab and return to Doon Way's Group Hall.");
     assert.doesNotMatch(verb.label, DASH);
     assert.doesNotMatch(verb.tooltip, DASH);
@@ -350,7 +350,7 @@ describe('#1443: Testers Lab directReturn to Group Hall places & Home', () => {
     assert.equal(await leaveTesterLab(engine), true);
     assert.equal(engine.streetTsid, hallRoomTsid(DOON_JOB));
 
-    // X -> B ("Back to world") returns to ORIGIN world street directly
+    // X -> B ("Back to Ur") returns to ORIGIN world street directly
     testerLabFeature._reset();
     const engine2 = makeEngine({
       streetTsid: DOON_HALL.tsid,

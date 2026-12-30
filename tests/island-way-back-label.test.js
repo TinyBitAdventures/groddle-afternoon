@@ -27,7 +27,7 @@ describe('Return to Gentle Island', () => {
     assert.equal(islandWayBack(ISLAND, GENTLE_ISLAND.doonboggle_trail, { touch: true }).arrived, `${ISLAND_WAY.arrived} ${ISLAND_WAY.homeAgainTouch}`);
   });
 
-  it('is plain Return to Ur once the island is left, with no tutorial, or out in Ur', () => {
+  it('is plain Back to Ur once the island is left, with no tutorial, or out in Ur', () => {
     assert.equal(islandWayBack({ status: 'done', stage: 'done', island: 'exited' }, GENTLE_ISLAND.progress_way), null);
     assert.equal(islandWayBack({ status: 'off' }, GENTLE_ISLAND.progress_way), null);
     assert.equal(islandWayBack({ ...ISLAND, island: 'exited' }, GENTLE_ISLAND.progress_way), null);
@@ -42,8 +42,8 @@ describe('Return to Gentle Island', () => {
   });
 
   it('game.js uses it on the Home window, the Map home card, the marker and the arrival line', () => {
-    assert.match(game, /data-home-action="return"\$\{islandWay \? ` title="\$\{escapeHtml\(islandWay\.tip\)\}"` : ''\}>\$\{islandWay \? islandWay\.label : 'Return to Ur'\}/);
-    assert.match(game, /button\.textContent = atHome \? \(islandWay\?\.label \|\| 'Return to Ur'\)/);
+    assert.match(game, /data-home-action="return"\$\{islandWay \? ` title="\$\{escapeHtml\(islandWay\.tip\)\}"` : ''\}>\$\{islandWay \? islandWay\.label : 'Back to Ur'\}/);
+    assert.match(game, /button\.textContent = atHome \? \(islandWay\?\.label \|\| 'Back to Ur'\)/);
     assert.match(game, /makeHomeReturnSprite\(homeIslandWay\(way\)\?\.label\)/);
     assert.match(game, /if \(islandWay\) toast\(islandWay\.arrived, 6000\);\n\s+else toast\('Back in Ur\.', 2200\);/);
   });
@@ -74,7 +74,7 @@ describe('Return to Gentle Island', () => {
     for (const save of [{ status: 'skipped' }, { status: 'done', stage: 'done', island: 'exited' }, { status: 'off' }, { status: 'active', stage: 'island', island: 'exited' }]) {
       assert.deepEqual(islandHomeReturn(save, back), { tsid: ISLAND_LEFT_RETURN }, JSON.stringify(save));
       assert.equal(islandHomeReturn(save, { tsid: 'GA5101HF7F429V' }), null, 'a street in Ur stays the way back');
-      assert.equal(islandWayBack(save, ISLAND_LEFT_RETURN), null, 'and the button says Return to Ur');
+      assert.equal(islandWayBack(save, ISLAND_LEFT_RETURN), null, 'and the button says Back to Ur');
     }
     // Still on the island stage: back where you left it on the island, else Progress Way.
     assert.equal(islandHomeReturn(ISLAND, back), null);

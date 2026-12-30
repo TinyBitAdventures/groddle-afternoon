@@ -121,7 +121,7 @@ describe('#749 on the loading card: the trip and the card use it', () => {
     const game = read('public/game.js');
     assert.match(game, /paintSnap: strip\?\.far \? \(hooks\) => paintLoadingStrip\(tsid, strip, hooks\) : null/);
     assert.match(game, /loadingCardSky\(data, \{ hour: light\.hour, light, interior: streetEcologyEntry\(data\)\?\.interior === true, on: nightTintOn\(\) \}\)/);
-    // The Imagination hub's Back to world tile draws the strip over its day sky.
+    // The Imagination hub's Back to Ur tile draws the strip over its day sky.
     assert.match(game, /function loadingStripArt\(tsid\) \{[\s\S]*?sky: row\?\.day \? stripDaySkyCss\(row\.day\) : ''/);
     const { hubTileBackground, hubTileState, HUB_TILES } = await import('../public/js/ui/imagination-hub.js?v=0be6dc60');
     const back = HUB_TILES.find((t) => t.id === 'back');

@@ -5,7 +5,7 @@
  * teleport out in the world. The window fits where it is opened from: away, no card says "You are
  * here", both offer Teleport, the title is "Your places", no "You are on your home street", no empty
  * actions box (its visits and unread line in the footer), and the home-only actions (mailbox,
- * Enter house, Return to Ur) stay where they work. Quick by keys: the first card you can go to has
+ * Enter house, Back to Ur) stay where they work. Quick by keys: the first card you can go to has
  * focus (Enter), arrows move between cards, 1 and 2 pick one, Esc closes.
  * The trip from a card is the same as today's immediate one (game.js teleportHome; the apartment
  * shortcut, features/quarter-feature.js apartmentShortcutGo), cooldown and costs included.
@@ -36,10 +36,10 @@ describe('X then H with a house and an apartment: the places picker', () => {
     assert.equal(hubHomeAction({ owned: false, atHome: false, places: 0 }), 'window', 'no home street: the ticket machine');
   });
 
-  it('Classic Go home cloud: two places open the window out in the world; at home it still reads Back to world', () => {
+  it('Classic Go home cloud: two places open the window out in the world; at home it still reads Back to Ur', () => {
     assert.equal(classicHomePick({ owned: true, atHome: false, wayOut: false, places: 2 }), 'window');
     assert.equal(classicHomePick({ owned: true, atHome: false, wayOut: false, places: 1 }), 'teleport');
-    assert.equal(classicHomePick({ owned: true, atHome: true, wayOut: true, places: 2 }), 'way-out', 'ImgMenuHome at home: Back to world');
+    assert.equal(classicHomePick({ owned: true, atHome: true, wayOut: true, places: 2 }), 'way-out', 'ImgMenuHome at home: Back to Ur');
     assert.equal(classicHomePick({ owned: true, atHome: true, wayOut: true, places: 2, shift: true }), 'window');
   });
 

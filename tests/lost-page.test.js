@@ -68,11 +68,11 @@ describe('the 404 page (site templates/404.html, block groddle/lost-street)', { 
     assert.match(readFileSync(sitePath('src/Extension.php'), 'utf8'), /Lost::register\(\$minn\);/);
   });
 
-  it('says plainly that the page is not there, with one h1 and a Return to Ur button home', () => {
+  it('says plainly that the page is not there, with one h1 and a Back to Ur button home', () => {
     assert.equal((html.match(/<h1\b/g) || []).length, 1);
     assert.equal(textOf(html, /<h1[^>]*>([\s\S]*?)<\/h1>/), 'Page not found');
     assert.equal(textOf(html, /<p class="lead">([\s\S]*?)<\/p>/), "This page isn't part of Ur.");
-    assert.match(html, /<a class="lost-btn" href="\/">Return to Ur<\/a>/);
+    assert.match(html, /<a class="lost-btn" href="\/">Back to Ur<\/a>/);
     assert.equal(textOf(html, /<p class="lost-hint">([\s\S]*?)<\/p>/), 'Or pick a way on the signpost.');
   });
 

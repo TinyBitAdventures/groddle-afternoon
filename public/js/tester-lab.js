@@ -526,7 +526,7 @@ export const TESTER_LAB_TEXT = Object.freeze({
   coatsSub: 'Any tester may wear one',
   coatsVerb: 'Try on',
   door: 'Exit Door',
-  doorSub: 'Return to Ur',
+  doorSub: 'Back to Ur',
   leave: 'Leave lab',
   leaveTip: 'Return to where you came from',
   features: 'Features',

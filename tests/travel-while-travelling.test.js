@@ -193,7 +193,7 @@ describe('G1129: game.js puts every street change through the one state', () => 
     assert.match(body, /while \(turn === 'wait' && \(streetMove\.moving\(\) \|\| streetCardUp\(\)\)\) \{/);
   });
 
-  it('every carded trip runs in the state; Back to world is refused mid-move and runs its street inside', () => {
+  it('every carded trip runs in the state; Back to Ur is refused mid-move and runs its street inside', () => {
     assert.match(game, /async function enterStreetWithTransition\(tsid, opts = \{\}\) \{[^}]*return streetMove\.queue\(\(\) => streetTripTo\(tsid, opts\)\);/);
     const back = fnBody('async function returnFromHome() {');
     assert.match(back, /if \(streetMoving\(\)\) return false;[\s\S]*?\/\/ Ticket 41[^\n]*\n\s*return streetMove\.run\(\(\) => returnFromHomeTrip\(\)\);/);

@@ -50,7 +50,7 @@ export default {
     {
       id: 'the-clouds',
       h: 'The seven clouds',
-      p: ['`X` opens the clouds: Skills, Quests, Upgrades, Your looks, Teleport, Go home and Back to world. Click one, use the arrow keys and `Enter`, or press its letter.'],
+      p: ['`X` opens the clouds: Skills, Quests, Upgrades, Your looks, Teleport, Go home and Back to Ur. Click one, use the arrow keys and `Enter`, or press its letter.'],
       demo: {
         q: STREET,
         storage: CLASSIC,
@@ -60,7 +60,7 @@ export default {
           { say: 'Click the **Skills** cloud.', point: '[data-hub-cloud="skills"]', done: { see: '.classic-skills-select' } },
         ],
       },
-      keys: [['S', 'Skills'], ['Q / L', 'Quests'], ['U', 'Upgrades'], ['Y', 'Your looks'], ['T', 'Teleport'], ['H', 'Go home'], ['B', 'Back to world']],
+      keys: [['S', 'Skills'], ['Q / L', 'Quests'], ['U', 'Upgrades'], ['Y', 'Your looks'], ['T', 'Teleport'], ['H', 'Go home'], ['B', 'Back to Ur']],
     },
     {
       id: 'preferences',

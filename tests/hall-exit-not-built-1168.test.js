@@ -110,7 +110,7 @@ describe('#1168: out of a group hall machine room after a reload in the hall roo
     assert.deepEqual(hallOwnerRow(JOB, { row: { owned: false }, groups: [] }), { owned: false });
   });
 
-  it('Back to world after a Teleport home from the machine room, the Hall Room or the hall street lands at the lot', () => {
+  it('Back to Ur after a Teleport home from the machine room, the Hall Room or the hall street lands at the lot', () => {
     const hall = HALL_STREET_JOBS[JOB];
     for (const tsid of [MACHINE_ROOM, `HALLCLUB_${JOB}`, HALL_STREET]) {
       const to = groupHallStreetFeature.homeReturnTo({ tsid, x: 1, y: 2, label: 'Machine Room' });

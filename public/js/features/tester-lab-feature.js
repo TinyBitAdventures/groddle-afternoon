@@ -1920,7 +1920,7 @@ function spawnLabProps(engine) {
   addStationHitbox(engine, {
     classId: DOOR_CLASS,
     label: TESTER_LAB_TEXT.door,
-    subtitle: directReturn?.label ? `Return to ${directReturn.label}` : TESTER_LAB_TEXT.doorSub,
+    subtitle: directReturn?.label ? `Back to ${directReturn.label}` : TESTER_LAB_TEXT.doorSub,
     wx: TESTER_LAB_DOOR.x,
     wy: TESTER_LAB_DOOR.y,
     w: TESTER_LAB_DOOR.w,
@@ -2777,7 +2777,7 @@ export const testerLabFeature = {
         const dest = directReturn?.label || '';
         return [{
           id: 'leave',
-          label: dest ? `Return to ${dest}` : 'Return to Ur',
+          label: dest ? `Back to ${dest}` : 'Back to Ur',
           primary: true,
           sort: 50,
           enabled: true,

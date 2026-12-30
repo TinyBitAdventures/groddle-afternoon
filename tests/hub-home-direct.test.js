@@ -58,7 +58,7 @@ describe('#853 X then H goes home (Classic hub)', () => {
   it('out in the world the Go home cloud teleports; at home it leads back to the world; Shift+H opens the Home window', () => {
     assert.equal(classicHomePick({ owned: true, atHome: false, wayOut: false }), 'teleport');
     assert.equal(classicHomePick({ owned: false, atHome: false, wayOut: false }), 'window');
-    assert.equal(classicHomePick({ owned: true, atHome: true, wayOut: true }), 'way-out', 'ImgMenuHome at home: Back to world');
+    assert.equal(classicHomePick({ owned: true, atHome: true, wayOut: true }), 'way-out', 'ImgMenuHome at home: Back to Ur');
     assert.equal(classicHomePick({ owned: true, atHome: false, wayOut: false, shift: true }), 'window');
     assert.equal(classicHomePick({ owned: true, atHome: true, wayOut: true, shift: true }), 'window');
   });

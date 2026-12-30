@@ -35,7 +35,7 @@ const read = (rel) => readFileSync(join(pub, rel), 'utf8');
  */
 const KEPT = Object.freeze({
   'js/features/tower-guestbook-feature.js': [1, 'the count of new messages on your own guestbook, a badge'],
-  'game.js': [15, 'the Enter prompt chip (2, hidden by snapshotView itself), speech bubbles (2), stat slugs (2) and gain floats, the player nameplate, sign and button lettering on art (Greedy story acts, Rook museum, paradise signs and the way-out plank of a paradise, the way-home arch (its words only: no down arrow since slipslide), Return to Ur)'],
+  'game.js': [15, 'the Enter prompt chip (2, hidden by snapshotView itself), speech bubbles (2), stat slugs (2) and gain floats, the player nameplate, sign and button lettering on art (Greedy story acts, Rook museum, paradise signs and the way-out plank of a paradise, the way-home arch (its words only: no down arrow since slipslide), Back to Ur)'],
   'js/features/animal-husbandry-feature.js': [1, 'a stack count badge'],
   'js/features/birthday-party-feature.js': [2, 'the banner message, guest Glitches\' names (nameplates)'],
   'js/features/crowns-feature.js': [1, 'rival Glitches\' names (nameplates)'],

@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('Classic hub', () => {
   it('the client\'s seven clouds in two rows, each with its art', () => {
-    assert.deepEqual(HUB_CLOUDS.map((c) => c.title), ['Skills', 'Quests', 'Upgrades', 'Your looks', 'Teleport', 'Go home', 'Back to world']);
+    assert.deepEqual(HUB_CLOUDS.map((c) => c.title), ['Skills', 'Quests', 'Upgrades', 'Your looks', 'Teleport', 'Go home', 'Back to Ur']);
     assert.deepEqual(HUB_CLOUDS.map((c) => c.row), [1, 1, 1, 2, 2, 2, 2]);
     for (const c of HUB_CLOUDS) for (const a of [c.art, c.icon].filter(Boolean)) assert.ok(CLASSIC_ART[a], a);
   });
@@ -50,9 +50,9 @@ describe('Classic hub', () => {
     assert.ok(Math.abs(r.y - (160 - r.h) * 0.7) < 1e-9, 'the ground in view');
   });
 
-  it('at home the home cloud says Back to world and the world cloud dims (ImgMenuHome, ImgMenuBackToWorld)', () => {
-    assert.deepEqual(placeClouds(true), { homeTitle: 'Back to world', homePicture: 'world', backTitle: 'Go home', backDisabled: true });
-    assert.deepEqual(placeClouds(false), { homeTitle: 'Go home', homePicture: 'home', backTitle: 'Back to world', backDisabled: false });
+  it('at home the home cloud says Back to Ur and the world cloud dims (ImgMenuHome, ImgMenuBackToWorld)', () => {
+    assert.deepEqual(placeClouds(true), { homeTitle: 'Back to Ur', homePicture: 'world', backTitle: 'Go home', backDisabled: true });
+    assert.deepEqual(placeClouds(false), { homeTitle: 'Go home', homePicture: 'home', backTitle: 'Back to Ur', backDisabled: false });
   });
 
   it('IMAGINATION_OPEN, CLOUD1-7 a tenth of a second apart, IMAGINATION_CLOSE: shipped sound keys', () => {

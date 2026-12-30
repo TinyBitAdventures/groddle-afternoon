@@ -43,7 +43,7 @@ export const HUB_CLOUDS = Object.freeze([
   { id: 'looks', title: 'Your looks', art: 'cloud_keys', keys: ['y'], row: 2 },
   { id: 'teleport', title: 'Teleport', art: 'cloud_keys', icon: 'familiar_dialog_teleport', keys: ['t'], row: 2 },
   { id: 'home', title: 'Go home', art: 'cloud_home', keys: ['h'], row: 2 },
-  { id: 'back', title: 'Back to world', art: 'cloud_back_to_world', keys: ['b'], row: 2 },
+  { id: 'back', title: 'Back to Ur', art: 'cloud_back_to_world', keys: ['b'], row: 2 },
 ]);
 
 /** The cloud shapes' size (imagination_clouds.swf), for the pictures cut to them. */
@@ -60,8 +60,8 @@ export function coverRect(w, h, bw, bh) {
 /** PURE: the home and world clouds' words and state for where you are (ImgMenuHome.as 24-30, ImgMenuBackToWorld.as 28-43). */
 export function placeClouds(atHome) {
   return atHome
-    ? { homeTitle: 'Back to world', homePicture: 'world', backTitle: 'Go home', backDisabled: true }
-    : { homeTitle: 'Go home', homePicture: 'home', backTitle: 'Back to world', backDisabled: false };
+    ? { homeTitle: 'Back to Ur', homePicture: 'world', backTitle: 'Go home', backDisabled: true }
+    : { homeTitle: 'Go home', homePicture: 'home', backTitle: 'Back to Ur', backDisabled: false };
 }
 
 /**

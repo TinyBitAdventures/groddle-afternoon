@@ -171,7 +171,7 @@ describe('#1160 (c): the Paradise way out sends no PARADISE_ join', () => {
     engine.streetTsid = 'PARADISE_RADIAL_HEIGHTS';
     engine.transientInstance = () => true;
     tickStreet(engine, client);
-    // Leave and Return to Ur: the run clears (paradiseRun = null) before the trip home starts, and
+    // Leave and Back to Ur: the run clears (paradiseRun = null) before the trip home starts, and
     // the page still stands on the course for the trip's first frames.
     engine.transientInstance = () => false;
     tickStreet(engine, client);

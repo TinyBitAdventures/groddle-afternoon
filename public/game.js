@@ -26977,7 +26977,7 @@ function pressGreedyStoryButton(target) {
       // G1163: the first story's Piggy line is the check box's by the exit, as in Glitch
       // (callback_greedy_street_spirit_check 127-131).
       if (result.storyCompleted && greedyStreetState?.repeat) {
-        const text = 'The whole story has been remembered. Return to Ur for breakfast.';
+        const text = 'The whole story has been remembered. Go back to Ur for breakfast.';
         toast(text, 4800);
         pushActivity(text);
       }
@@ -27203,15 +27203,15 @@ function confirmLeaveGreedyStreetSpirit() {
   const complete = greedyStreetState.status === 'ready';
   openScriptedQuestDialogue({
     title: 'The Greedy Street Spirit',
-    kicker: complete ? 'Return to Ur?' : 'Leave Storyland?',
+    kicker: complete ? 'Back to Ur?' : 'Leave Storyland?',
     cancelable: true,
     beats: [{
       text: complete
         ? greedyStreetState.repeat
-          ? 'Return to Ur and collect your breakfast.'
-          : 'Return to Ur, then talk to a Piggy to wrap this up.'
+          ? 'Go back to Ur and collect your breakfast.'
+          : 'Go back to Ur, then talk to a Piggy to wrap this up.'
         : "You've missed some of the story! It's much more rewarding if you read it all the way through.",
-      response: complete ? 'Return to Ur' : 'Leave anyway',
+      response: complete ? 'Back to Ur' : 'Leave anyway',
     }],
     onComplete: () => returnFromGreedyStreetSpirit({ abandon: !complete }),
   });
@@ -27411,7 +27411,7 @@ function spawnWinterPortal(stage) {
         ? 'The path continues below'
         : stage === 'haven'
           ? 'Climb back to Winter Walk'
-          : 'Return to Ur',
+          : 'Back to Ur',
     sprite: root,
     state: { stage, active: true },
   });
@@ -31858,7 +31858,7 @@ function confirmLeaveParadise() {
     cancelable: true,
     beats: [{
       text: `This private Paradise will dissolve behind you. ${paradiseWayBack()}`,
-      response: 'Return to Ur',
+      response: 'Back to Ur',
     }],
     onComplete: () => returnFromParadise({ abandon: true }),
   });
@@ -32856,16 +32856,16 @@ function renderHomePanel() {
   if (title && picker && !atHome) title.textContent = HOME_PLACE_TEXT.yourPlaces;
   // The actions where they work (at home; Leave apartment in it), in that place's own row; with none, no
   // empty box: the visits and unread line goes to the footer. While the tutorial's way out leads back to
-  // Gentle Island, Return to Ur says so (homeIslandWay).
+  // Gentle Island, Back to Ur says so (homeIslandWay).
   const islandWay = atHome ? homeIslandWay() : null;
   const shortcutWay = !atHome ? features.query('abodeReturnWay', engine) : null;
   const shortcutReturnBtn = shortcutWay
-    ? ` <button type="button" data-home-action="shortcut-return" title="${escapeHtml(`Return to ${shortcutWay.label}`)}">Return to Ur</button>`
+    ? ` <button type="button" data-home-action="shortcut-return" title="${escapeHtml(`Back to ${shortcutWay.label}`)}">Back to Ur</button>`
     : '';
   const actions = atHome
     ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
            <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
-           <button type="button" data-home-action="return"${islandWay ? ` title="${escapeHtml(islandWay.tip)}"` : ''}>${islandWay ? islandWay.label : 'Return to Ur'}</button>`
+           <button type="button" data-home-action="return"${islandWay ? ` title="${escapeHtml(islandWay.tip)}"` : ''}>${islandWay ? islandWay.label : 'Back to Ur'}</button>`
     : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>${shortcutReturnBtn}`
       : inTreehouse ? `<button type="button" data-home-action="return" title="${escapeHtml(HOME_PLACE_TEXT.leaveTreehouseTip)}">${HOME_PLACE_TEXT.leaveTreehouseVerb}</button>${shortcutReturnBtn}`
         : inModel ? `<button type="button" data-home-action="return" title="Out by its front door, to ${escapeHtml(inModel.hall || 'the street')}">Leave home</button>${shortcutReturnBtn}` : '';
@@ -33690,7 +33690,7 @@ function makeHomeDoorSprite(room) {
   return sprite;
 }
 
-function makeHomeReturnSprite(text = 'Return to Ur') {
+function makeHomeReturnSprite(text = 'Back to Ur') {
   const marker = new PIXI.Container();
   marker.x = 115;
   marker.y = GROUND_Y;
@@ -34070,7 +34070,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false, o
   if (!(await confirmIncubationLeave(targetTsid))) return { ok: false, reason: 'cancelled' };
   const source = homeTripSource();
   // #1731: in through your apartment's or treehouse's own door, its way out is the hall or block you stand on, even
-  // when a shortcut brought you there from Ur (#1691's Return to Ur keeps that street by itself).
+  // when a shortcut brought you there from Ur (#1691's Back to Ur keeps that street by itself).
   if (throughDoor && !engine.inScene() && !homeIsInstanced()) Object.assign(source, streetSpotHere());
   if (fromTreehouse) features.query('leaveTreehouseForHome', engine);
   if (fromModel) features.query('leaveModelForHome', engine);
@@ -34111,7 +34111,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false, o
  * #865 (Austin 2026-12-01): home from your apartment. Glitch kept any place that was not your own
  * home as the way back of a trip home (players/inc_houses.js houses_record_leave 1092-1097: /home
  * from an apartment went home, /leave came back to it), so the stay goes on at home with the
- * apartment as its way back (js/homes.js homeFromApartment), and Return to Ur, Back to Ur and
+ * apartment as its way back (js/homes.js homeFromApartment), and Back to Ur and
  * /leave take you back into it (backToApartmentTrip). No mailbox in the apartment: it waits at home.
  */
 async function teleportHomeFromApartment({ room = 'street', onTrip = null } = {}) {
@@ -34167,7 +34167,7 @@ async function backToApartmentTrip() {
 /**
  * Ticket 57: where Teleport home remembers you came from. In a feature scene (another player's
  * home, a quest room) that is the street the scene leads back to, since the scene itself can't be
- * entered again from Return to Ur; a scene that leads home keeps the home's own way back.
+ * entered again from Back to Ur; a scene that leads home keeps the home's own way back.
  */
 function homeTripSource() {
   // #1421 / #1418: leaving Testers' Lab or a Group Hall for home preserves their saved origin street
@@ -34277,7 +34277,7 @@ async function returnFromHome() {
   if (!homeIsInstanced()) return false;
   // G1129: Back to world is a trip you ask for: not while another runs.
   if (streetMoving()) return false;
-  // tutleak: the home's way out (its signpost, Return to Ur, Back to world) while the tutorial holds
+  // tutleak: the home's way out (its signpost, Back to Ur) while the tutorial holds
   // you home (its house stage): said here, before the stay at home ends.
   const held = tutorialHoldFor(homeReturnDestination().tsid);
   if (held) {
@@ -35725,7 +35725,7 @@ function renderHomeMapCallout(panel) {
   const detail = document.createElement('span');
   const unread = unreadMailCount(mailboxState, Date.now());
   // G1115: at home the card is the way back, on show above the map (not folded into the Shortcuts,
-  // js/map-extras.js), and its button is the Home panel's own Return to Ur (returnFromHome). M opened
+  // js/map-extras.js), and its button is the Home panel's own Back to Ur (returnFromHome). M opened
   // the Home panel at home before #584 made it open the Map.
   // #865 (R34): homePlaceHere's answer; in your apartment you are not at home: Teleport home goes there.
   const place = homePlaceHere();
@@ -35735,17 +35735,17 @@ function renderHomeMapCallout(panel) {
   if (atHome) {
     box.classList.add('map-home-return');
     title.textContent = 'You are at home';
-    detail.textContent = `Return to Ur takes you back to ${homeReturnDestination().label}.`;
+    detail.textContent = `Back to Ur takes you to ${homeReturnDestination().label}.`;
   } else if (inRoom) {
     if (shortcutWay) box.classList.add('map-home-return');
     title.textContent = inRoom;
     detail.textContent = shortcutWay
-      ? `Return to Ur takes you back to ${shortcutWay.label}, or teleport home.`
+      ? `Back to Ur takes you to ${shortcutWay.label}, or teleport home.`
       : 'Teleport home, or leave by its door.';
   } else if (shortcutWay) {
     box.classList.add('map-home-return');
     title.textContent = shortcutWay.placeLabel || 'Your place';
-    detail.textContent = `Return to Ur takes you back to ${shortcutWay.label}, or teleport home.`;
+    detail.textContent = `Back to Ur takes you to ${shortcutWay.label}, or teleport home.`;
   } else if (homeState.owned) {
     const style = HOME_STYLES[homeState.style] || HOME_STYLES.meadow;
     // I893: your own name for it, with what it is called under it.
@@ -35765,7 +35765,7 @@ function renderHomeMapCallout(panel) {
   button.type = 'button';
   button.className = 'content-action-btn';
   const islandWay = atHome ? homeIslandWay() : null;
-  button.textContent = atHome ? (islandWay?.label || 'Return to Ur') : homeState.owned ? 'Teleport home' : 'Get your home street';
+  button.textContent = atHome ? (islandWay?.label || 'Back to Ur') : homeState.owned ? 'Teleport home' : 'Get your home street';
   if (islandWay) button.title = islandWay.tip;
   if (atHome) button.dataset.mapHomeReturn = '1';
   button.addEventListener('click', () => {
@@ -35783,10 +35783,10 @@ function renderHomeMapCallout(panel) {
     const backBtn = document.createElement('button');
     backBtn.type = 'button';
     backBtn.className = 'content-action-btn';
-    backBtn.textContent = 'Return to Ur';
+    backBtn.textContent = 'Back to Ur';
     backBtn.title = shortcutWay.hubName && shortcutWay.hubName !== shortcutWay.label
-      ? `Return to ${shortcutWay.label}, ${shortcutWay.hubName}`
-      : `Return to ${shortcutWay.label}`;
+      ? `Back to ${shortcutWay.label}, ${shortcutWay.hubName}`
+      : `Back to ${shortcutWay.label}`;
     backBtn.dataset.mapShortcutReturn = '1';
     backBtn.addEventListener('click', () => {
       closeMap();
@@ -35809,7 +35809,7 @@ function renderHomeMapCallout(panel) {
     actions.append(extra);
   }
   // Ours (apartment-shortcut, Austin 2026-11-30): after House, your apartment's floor at its door, run by
-  // features/quarter-feature.js under Teleport home's rules; at home too (beside Return to Ur).
+  // features/quarter-feature.js under Teleport home's rules; at home too (beside Back to Ur).
   // Not in the apartment itself: the place you are in is no trip (#865).
   // Lane treehome1206: and your treehouse's porch, under the same rules (not from inside it).
   // #1749: with two or more homes of a kind, a button for each.
@@ -47312,7 +47312,7 @@ async function main() {
       if (id !== 'back') return null;
       const way = homeWayOut();
       // Out in the world the cloud shows where you are, dimmed (ImgMenuBackToWorld.as: "where we are now").
-      return way ? { disabled: false, tip: way.tip, art: way.art || null, sky: way.sky || '' } : { disabled: true, tip: 'You are out in the world', ...loadingStripArt(currentStreetTsid) };
+      return way ? { disabled: false, tip: way.tip, label: homeIsInstanced() && homeIslandWay() ? 'Gentle Island' : '', art: way.art || null, sky: way.sky || '' } : { disabled: true, tip: 'You are out in the world', ...loadingStripArt(currentStreetTsid) };
     },
     // HUBX: anywhere you can stand (homes, visits, Tower floors, scenes, instances); not over Decorate or
     // Cultivate, a screen, a verb menu, a conversation or a window, and each no says why in a notice.

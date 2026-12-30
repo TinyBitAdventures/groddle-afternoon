@@ -1,6 +1,6 @@
 // Ticket 67 (2026-11-03, build 4b4dadc9): a Ticket to Paradise used inside your house came back
 // out on the arrival street, while the game still counted you at home (Home offered Open mailbox,
-// Go outside, Return to Ur). A home is no street file, so every way back into it fell through to
+// Go outside, Back to Ur). A home is no street file, so every way back into it fell through to
 // the arrival street; Glitch sent you back into your own house (players/inc_instances.js
 // instances_enter 81-86, instances_left 168-176).
 import { describe, it } from 'node:test';

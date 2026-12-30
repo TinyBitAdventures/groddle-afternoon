@@ -5,7 +5,7 @@
  * Home button (/home, "Go to your home street", the command list's own words) and never offers the
  * place you are in, as the apartment button already did (#865): no House in the house, no Home on the
  * home street. Away and in your apartment the card's own button is Teleport home, which is /home
- * there, so Home shows only inside your home (the house, a Tower floor). Return to Ur stays first;
+ * there, so Home shows only inside your home (the house, a Tower floor). Back to Ur stays first;
  * Tower and the apartment stay.
  *
  * Browser part: the house at 1440x727 (DPR 2.7, as the report): the card, then Home, then the card
@@ -87,7 +87,7 @@ describe('#918 the Map\'s home card in the house (desktop 1440x727)', { skip: !c
     await h.server?.stop();
   });
 
-  it('Return to Ur, Home and no House inside; Home goes out; outside, House and no Home', { timeout: 150_000 }, async () => {
+  it('Back to Ur, Home and no House inside; Home goes out; outside, House and no Home', { timeout: 150_000 }, async () => {
     {
       const ctx = await h.chrome.browser.newContext({ viewport: { width: 1440, height: 727 }, deviceScaleFactor: 2.7 });
       const page = await ctx.newPage();
@@ -109,7 +109,7 @@ describe('#918 the Map\'s home card in the house (desktop 1440x727)', { skip: !c
 
       await openMap();
       const inside = await card();
-      assert.equal(inside[0]?.label, 'Return to Ur', 'Return to Ur stays first');
+      assert.equal(inside[0]?.label, 'Back to Ur', 'Back to Ur stays first');
       assert.ok(!inside.some((b) => b.shortcut === 'house'), 'no House in the house');
       const home = inside.find((b) => b.shortcut === 'home');
       assert.ok(home, 'a Home button');
@@ -122,7 +122,7 @@ describe('#918 the Map\'s home card in the house (desktop 1440x727)', { skip: !c
       await dismiss();
       await openMap();
       const outside = await card();
-      assert.equal(outside[0]?.label, 'Return to Ur');
+      assert.equal(outside[0]?.label, 'Back to Ur');
       assert.ok(outside.some((b) => b.shortcut === 'house'), 'House on the home street');
       assert.ok(!outside.some((b) => b.shortcut === 'home'), 'no Home on the home street');
       await ctx.close();

@@ -1,6 +1,6 @@
 /**
  * Round 27 afternoon call fixes (Austin 2026-12-21):
- * - #1691: Treehouse & Apartment 'Return to Ur' shortcut + origin preservation
+ * - #1691: Treehouse & Apartment 'Back to Ur' shortcut + origin preservation
  * - I582 / owe#206: Turn off AI stand-in mourning in multiplayer when others are online
  *
  * Run: node --test tests/dec21-afternoon-calls.test.js
@@ -110,7 +110,7 @@ describe('#1691 treehouse and apartment shortcut return lifecycle', () => {
     _resetQuarter();
   });
 
-  it('treehouseShortcutGo saves Ur origin across porch -> interior, exposes Return to Ur + placeReturnTo, clears on leaving', async () => {
+  it('treehouseShortcutGo saves Ur origin across porch -> interior, exposes Back to Ur + placeReturnTo, clears on leaving', async () => {
     const treeStreet = JSON.parse(readPub(`assets/streets/${TREE_BLOCK}.json`));
     _treehouseStreetForTests(treeStreet);
     const trips = [];
@@ -152,7 +152,7 @@ describe('#1691 treehouse and apartment shortcut return lifecycle', () => {
     const way = treehouseFeature.abodeReturnWay(engine);
     assert.equal(way?.tsid, UR_STREET);
 
-    // Clicking Return to Ur teleports straight back to Marylpole Mount and clears saved return
+    // Clicking Back to Ur teleports straight back to Marylpole Mount and clears saved return
     assert.equal(await way.go(), true);
     assert.equal(trips.at(-1)[0], UR_STREET);
     assert.equal(trips.at(-1)[1].spawnX, 310);
@@ -231,7 +231,7 @@ describe('#1691 treehouse and apartment shortcut return lifecycle', () => {
   it('game.js wires abodeReturnWay in Map Shortcuts and preserves placeReturnTo when leaving apartment for home', () => {
     const game = readPub('game.js');
     assert.match(game, /const shortcutWay = !atHome \? features\.query\('abodeReturnWay', engine\) : null;/);
-    assert.match(game, /backBtn\.textContent = 'Return to Ur';/);
+    assert.match(game, /backBtn\.textContent = 'Back to Ur';/);
     assert.match(game, /if \(homePlaceHere\(\) === 'apartment' && !placeBack\?\.tsid\) return teleportHomeFromApartment\(\{ room, onTrip \}\);/);
   });
 });

@@ -8,9 +8,9 @@
  * - #1418: Group Hall `goHall` snapshots origin street into `hallReturnTo` (preserving upstream origin
  *   from Home / Lab / another Hall, never storing hall/library/Lab/home TSIDs), keeps it across all 4
  *   places of the hall (`HALLCLUB_`, `HALLLIB_`, hall street, machine room), clears only after leaving
- *   all places of the hall, exposes `homeVisitWayOut` for `X -> B` ("Back to world") while keeping the
+ *   all places of the hall, exposes `homeVisitWayOut` for `X -> B` ("Back to Ur") while keeping the
  *   physical left Exit Door going to `hall.lot`, and returns `hallReturnTo` from `homeReturnTo` /
- *   `placeReturnTo` for Hall -> Home -> Back to world.
+ *   `placeReturnTo` for Hall -> Home -> Back to Ur.
  *
  * Run: node --test tests/lab-leave-and-hall-back-1421-1418.test.js
  */
@@ -409,7 +409,7 @@ describe('#1421: Free exit from Testers Lab (teleports, slash commands, X -> B, 
   });
 });
 
-describe('#1418: Group Hall origin tracking, X -> B Back to world, and Hall -> Home -> Back to world', () => {
+describe('#1418: Group Hall origin tracking, X -> B Back to Ur, and Hall -> Home -> Back to Ur', () => {
   const JOB = '692';
   const HALL = HALL_STREET_JOBS[JOB];
   const JOB2 = '697';
@@ -541,7 +541,7 @@ describe('#1418: Group Hall origin tracking, X -> B Back to world, and Hall -> H
     way = groupHallSocialFeature.homeVisitWayOut(engine);
     assert.equal(way?.tsid, ORIGIN.tsid, 'preserved in machine room');
 
-    // 5. Return via X -> B ("Back to world")
+    // 5. Return via X -> B ("Back to Ur")
     assert.equal(await way.go(), true);
     assert.equal(engine.streetTsid, ORIGIN.tsid);
     const lastEnter = engine.entered.at(-1);
@@ -608,7 +608,7 @@ describe('#1418: Group Hall origin tracking, X -> B Back to world, and Hall -> H
     assert.notEqual(hallSocialState().returnTo?.tsid, TESTER_LAB_TSID);
   });
 
-  it('Hall -> Home -> Back to world remembers origin via placeReturnTo and groupHallStreetFeature.homeReturnTo', () => {
+  it('Hall -> Home -> Back to Ur remembers origin via placeReturnTo and groupHallStreetFeature.homeReturnTo', () => {
     const engine = makeHallEngine();
     assert.equal(groupHallSocialFeature.hallPlaceGo(JOB, engine), true);
 

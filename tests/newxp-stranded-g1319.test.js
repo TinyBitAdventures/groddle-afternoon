@@ -3,7 +3,7 @@
  * Basement. The stairs and every way out said "You can't do that yet", /follow did not help, and only
  * an admin teleport got them out. The tutorial's island travel gate refused every street off Gentle
  * Island while the save was in the island stage, wherever the player stood; but the Gentle Island
- * Exit box (before On to the Big Time is accepted) and Back to world from home both take a player off
+ * Exit box (before On to the Big Time is accepted) and Back to Ur from home both take a player off
  * the island without ending the stage, so every way onward was refused.
  *
  * Glitch refused no trip between ordinary streets for a new player: the island held you by its own
@@ -61,7 +61,7 @@ describe('G1319: no player is stranded off Gentle Island by the tutorial', () =>
     assert.equal(newxpFeature.travelGate(LOBBY, engineOn(GENTLE_ISLAND.exit)), null);
   });
 
-  it('Back to world from home leads back to Gentle Island while the island stage runs', () => {
+  it('Back to Ur from home leads back to Gentle Island while the island stage runs', () => {
     for (const island of STEPS) {
       const save = { status: 'active', stage: 'island', island };
       assert.deepEqual(islandHomeReturn(save, { tsid: LOBBY, x: 10, y: 20 }), { tsid: GENTLE_ISLAND.progress_way }, island);

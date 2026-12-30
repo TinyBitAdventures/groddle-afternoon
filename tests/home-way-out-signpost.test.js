@@ -3,7 +3,7 @@
  * signpost, not a code-drawn "World Gate"; and one post, not two ("the 2 different poles look
  * silly. Let's combine and just put the top one as, Back to Ur"). The friends' signpost's post
  * carries the way out as its top arm, Back to Ur, pointing left; the friends' arms hang below.
- * The Imagination menu keeps Back to world, as the original had.
+ * The Imagination menu's Back to world says Back to Ur too (Austin 2026-12-30: one name for the way out).
  *
  * The original had no gate: you left home through the Imagination menu (glitch-client
  * ImgMenuHome.as at home: "Back to world", tip "<street>, <hub>", /leave; ImgMenuBackToWorld.as
@@ -161,7 +161,7 @@ describe('one signpost at home: its top arm says Back to Ur', () => {
 describe('Back to world in the Imagination menu', () => {
   it('the Modern hub has the seventh cloud, B, with its own cloud art on a card blue', () => {
     const back = HUB_TILES.find((t) => t.id === 'back');
-    assert.deepEqual([back.label, back.key], ['Back to world', 'B']);
+    assert.deepEqual([back.label, back.key], ['Back to Ur', 'B']);
     assert.equal(back.art, 'assets/classic/cloud_back_to_world.svg');
     assert.ok(existsSync(join(pub, back.art)) && existsSync(join(pub, back.under)));
     assert.equal(hubTileForKey({ key: 'b' }).id, 'back');
@@ -179,6 +179,16 @@ describe('Back to world in the Imagination menu', () => {
     assert.deepEqual(hubTileState(HUB_TILES[0], null), { disabled: false, tip: '', art: HUB_TILES[0].art, photo: false });
   });
 
+  it('one name for the way out (Austin 2026-12-30): no button says Back to world or Return to Ur, and the tutorial names its island', () => {
+    const back = HUB_TILES.find((t) => t.id === 'back');
+    assert.equal(back.label, WAY_OUT_ARM);
+    assert.equal(hubTileState(back, { tip: 'Progress Way, Gentle Island', label: 'Gentle Island' }).label, 'Gentle Island');
+    for (const file of ['game.js', 'js/homes.js', 'js/tester-lab.js', 'js/features/tester-lab-feature.js', 'js/ui/imagination-hub.js', 'js/classic/classic-hub.js']) {
+      const code = read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      assert.doesNotMatch(code, /['"`>][^'"`\n]*\b(Return to Ur|Back to world)\b/, file);
+    }
+  });
+
   it('the hub leaves a dimmed tile alone and the game wires the way out', () => {
     const hub = read('js/ui/imagination-hub.js');
     assert.match(hub, /if \(tiles\.find\(\(t\) => t\.dataset\.hubTile === id\)\?\.getAttribute\('aria-disabled'\) === 'true'\) return false;/);
@@ -193,10 +203,10 @@ describe('Back to world in the Imagination menu', () => {
     assert.match(css, /\.imagination-hub \.hub-tile\[aria-disabled="true"\] \.hub-art \{ opacity: 0\.5;/);
   });
 
-  it('Classic: at home the home cloud reads Back to world and leaves, the world cloud dims to Go home', () => {
+  it('Classic: at home the home cloud reads Back to Ur and leaves, the world cloud dims to Go home', () => {
     assert.deepEqual(HUB_CLOUDS.map((c) => c.id).slice(-2), ['home', 'back']);
     assert.equal(placeClouds(true).backTitle, 'Go home');
-    assert.equal(placeClouds(false).backTitle, 'Back to world');
+    assert.equal(placeClouds(false).backTitle, 'Back to Ur');
     const src = read('js/classic/classic-hub.js');
     // #853: the cloud's trip is classicHomePick's ('way-out' at home with a way out).
     assert.match(src, /if \(atHome && wayOut\) return 'way-out';/);

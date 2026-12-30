@@ -5,7 +5,7 @@
  *
  * Austin 2026-12-01: the apartment is its own place, like Glitch's (a second home, a travel home; your
  * home is the house on its street). In the apartment the Home window offers Teleport home, not the
- * mailbox; going home keeps the apartment as home's way back, and Return to Ur takes you back into it,
+ * mailbox; going home keeps the apartment as home's way back, and Back to Ur takes you back into it,
  * as Glitch's /home from an apartment and /leave did (players/inc_houses.js houses_record_leave
  * 1092-1097). The window lists your places as pictures (your house, the tower your apartment is in),
  * each a click to go there, the one you are in marked. Root R34: one answer to "which place am I in"
@@ -170,7 +170,7 @@ describe('#865 the Home window inside your apartment (phone 402x812)', { skip: !
     assert.deepEqual(home.places.map((p) => [p.id, p.here]), [['home', true], ['apartment', false]]);
     assert.match(home.tip, /At home/);
 
-    // Return to Ur: back into the apartment, not its hall.
+    // Back to Ur: back into the apartment, not its hall.
     // The first home's badge card (Homesteader) may have come up over the window, and nothing goes anywhere under it: closed as a player does.
     for (let i = 0; i < 20; i += 1) {
       const up = await page.evaluate(() => {

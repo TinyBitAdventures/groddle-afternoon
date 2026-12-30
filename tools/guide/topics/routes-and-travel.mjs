@@ -131,15 +131,15 @@ export default {
       demo: {
         q: 'homedemo=owned',
         setup: [{ key: 'x' }],
-        alt: 'The Imagination menu, with tiles for Skills, Quests, Home and Back to world.',
+        alt: 'The Imagination menu, with tiles for Skills, Quests, Home and Back to Ur.',
         steps: [
           { say: 'This is the Imagination menu, on X. Click Home, or press H.', point: '[data-hub-tile="home"]', done: { text: ['#street-name', 'Your Home Street'] } },
           { say: 'You are home. Press X again.', act: { key: 'x' }, done: { see: '[data-hub-tile="back"]' } },
-          { say: 'Click Back to world, or press B.', point: '[data-hub-tile="back"]', done: { text: ['#street-name', 'Hechey Track'] } },
+          { say: 'Click Back to Ur, or press B.', point: '[data-hub-tile="back"]', done: { text: ['#street-name', 'Hechey Track'] } },
         ],
       },
       list: [
-        'The Map does the same: **Teleport home** and **Return to Ur** are under Shortcuts.',
+        'The Map does the same: **Teleport home** and **Back to Ur** are under Shortcuts.',
         'So does the signpost in front of your home. Its top arm says Back to Ur.',
         'On a phone, open the Menu: **Back to Ur** is the first row while you are away from the street.',
       ],

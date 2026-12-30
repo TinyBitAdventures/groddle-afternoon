@@ -88,14 +88,14 @@ export default {
       demo: {
         q: AT,
         setup: [{ key: 'x' }],
-        alt: 'The Imagination menu: seven round pictures in an arc over the player, from Skills to Back to world.',
+        alt: 'The Imagination menu: seven round pictures in an arc over the player, from Skills to Back to Ur.',
         steps: [
           { say: 'This is the Imagination menu. Click Upgrades, or press U.', point: '[data-hub-tile="upgrades"]', done: { see: '.img-hand' } },
           { say: 'Close it with the ×, or press Esc.', point: '.img-x', done: { gone: '.img-hand' } },
           { say: 'Now open the menu yourself: click the cloud in the top bar, or press X.', point: '#imagination-btn', done: { see: '[data-hub-tile="skills"]' } },
         ],
       },
-      keys: [['X', 'Open or close the menu'], ['S', 'Skills, while the menu is open'], ['Q', 'Quests'], ['U', 'Upgrades (works without the menu too)'], ['L', 'Looks'], ['T', 'Teleport'], ['H', 'Home'], ['B', 'Back to world, when you are at home']],
+      keys: [['X', 'Open or close the menu'], ['S', 'Skills, while the menu is open'], ['Q', 'Quests'], ['U', 'Upgrades (works without the menu too)'], ['L', 'Looks'], ['T', 'Teleport'], ['H', 'Home'], ['B', 'Back to Ur, when you are at home']],
     },
     {
       id: 'upgrade-cards',

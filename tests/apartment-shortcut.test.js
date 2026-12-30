@@ -208,7 +208,7 @@ describe('where it shows', () => {
     assert.match(button, /dataset\.mapHomeApartment/);
     assert.match(button, /closeMap\(\);\s+features\.query\('apartmentShortcutGo', engine\);/);
     assert.ok(card.indexOf("'mapHomeShortcuts'") < card.indexOf('mapAbodeButtons('), 'after House and Tower');
-    // The redraw finds the card at home too (the Return to Ur card).
+    // The redraw finds the card at home too (the Back to Ur card).
     assert.doesNotMatch(part(src, 'function homeShortcutsChangedNow() {', '\n}\n'), /map-home-return|homeIsInstanced/);
   });
 
