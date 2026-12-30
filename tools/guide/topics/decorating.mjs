@@ -75,6 +75,7 @@ export default {
       p: [
         'Plain furniture is only the start. **Upgrade** on a picked piece shows every style it comes in. Some are **Free for everyone**, others cost currants, and the price is under each one.',
         'Click a style to see it on the piece in your room. Nothing is spent until you press the button at the bottom. A style you buy belongs to that one piece.',
+        'More of the same in the room? Tick **All 12 boxes like this in the room** and they all change together. The button shows the full price, pieces that own the style already are not charged again, and one **Undo** puts them all back. Currants spent stay spent, and the style stays yours.',
       ],
       demo: {
         q: 'homedemo=decorate',

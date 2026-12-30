@@ -610,6 +610,8 @@ function createSite() {
     collect: (uid, op) => call(`homes/boxes/${Number(uid)}/collect`, { method: 'POST', body: { op } }),
     /** I1278: a piece of mine to another floor, with everything still inside (HomePieceFloor.php). */
     floor: (body) => call('homes/pieces/floor', { method: 'POST', body }),
+    /** I1307: a paid style on every piece like one of mine in a room (HomePieceStyle.php). */
+    style: (body) => call('homes/pieces/style', { method: 'POST', body }),
     street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
     cabinet: (owner, uid) => askHome(owner, (id) => call(`homes/${id}/cabinets/${Number(uid)}`)),
   };
@@ -1940,6 +1942,26 @@ export const homeStorageFeature = {
           await loadOwn(engine, { force: true });
           await flush(engine);
         }
+      }
+    }
+    throw last;
+  },
+
+  /**
+   * I1307: the site prices a style for several pieces of the save it has and takes it, all in one step. The game is
+   * saved first, so the pieces it finds are the ones here; an answer that got lost is asked for again under the same
+   * name, which pays nothing twice. Resolves to the site's answer; rejects with its words.
+   */
+  async storageStyleSend(body, engine) {
+    const ask = { ...body, op: newOpId('hps'), writer: saveStore.writer || '' };
+    if ((await flush(engine)) === false) throw new Error(T.failed);
+    let last = null;
+    for (let i = 0; i < 3; i += 1) {
+      try {
+        return await siteApi().style(ask);
+      } catch (err) {
+        last = err;
+        if (err?.status && err.status < 500) throw err;
       }
     }
     throw last;

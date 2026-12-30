@@ -21,11 +21,16 @@
  * the piece and the column both fit (388-409) and keeps the column beside the
  * piece while the camera eases (placeUpgradePicker).
  *
+ * I1307 (ours): with more pieces of the kind in the same style in the room, a tick over the save button takes them
+ * all along; the button then says how many and the full price, and every one of them shows the style before it is
+ * paid for.
+ *
  * DOM only; the rules are js/furniture-upgrades.js and the homes feature
  * applies the choice.
  */
 
 import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=528c4a98';
+import { STYLE_GROUP_TEXT, groupButtonText, groupQuote } from './furniture-style-group.js?v=00000000';
 import { animateStyleImg } from './furniture-anim-img.js?v=119062cd';
 import { hiresSpriteUrl } from './sprite-hires.js?v=f55ef3b3';
 
@@ -77,7 +82,7 @@ const CSS = `
 .furn-upgrade .fu-tile.paid .fu-price{color:var(--c-umber-49);font-weight:700}
 .furn-upgrade .fu-tile .fu-new{position:absolute;left:4px;top:3px;font-size:var(--fs-2xs);font-weight:700;background:var(--accent);color:var(--text-inverse);border-radius:var(--radius-sm);padding:0 var(--sp-2)}
 .furn-upgrade .fu-tile .fu-lab{position:absolute;right:4px;top:3px;font-size:var(--fs-2xs);font-weight:700;background:var(--c-blue-47);color:var(--c-slate-98);border-radius:var(--radius-sm);padding:0 var(--sp-2)}
-.furn-upgrade footer{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-4);padding:var(--sp-4) var(--sp-6) var(--sp-5);border-top:1px solid color-mix(in srgb, var(--c-umber-41) 12%, transparent)}
+.furn-upgrade footer{opacity:1;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-4);padding:var(--sp-4) var(--sp-6) var(--sp-5);border-top:1px solid color-mix(in srgb, var(--c-umber-41) 12%, transparent)}
 .furn-upgrade footer button{border:1px solid color-mix(in srgb, var(--c-umber-41) 20%, transparent);background:var(--surface-bright);border-radius:var(--radius-md);padding:var(--sp-3) 11px;font-size:var(--fs-sm);font-weight:700;color:var(--text-brown);cursor:pointer}
 .furn-upgrade footer button.primary{background:var(--c-blue-63);border-color:var(--c-blue-63);color:var(--text-inverse)}
 .furn-upgrade footer button:disabled{opacity:.45;cursor:not-allowed}
@@ -85,6 +90,8 @@ const CSS = `
 .furn-upgrade .fu-scope{flex-basis:100%;margin:0;font-size:var(--fs-xs);color:var(--c-sand-51b)}
 .furn-upgrade .fu-purse{margin-left:auto;font-size:var(--fs-sm);font-weight:700;color:var(--c-umber-41)}
 .furn-upgrade .fu-purse.low{color:var(--c-red-54)}
+.furn-upgrade .fu-all{flex-basis:100%;display:flex;align-items:center;gap:var(--sp-3);min-height:28px;font-size:var(--fs-sm);font-weight:700;color:var(--text-brown);cursor:pointer}
+.furn-upgrade .fu-all input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--c-blue-47);cursor:pointer}
 .furn-upgrade .fu-chosen{display:none;margin:0;padding:var(--sp-3) var(--sp-6) 0;font-weight:700;font-size:var(--fs-sm)}
 .furn-upgrade.is-docked{left:0;top:0;transform:none;width:${DOCK_W}px;max-height:none}
 .furn-upgrade.is-docked .fu-prev{display:none}
@@ -134,20 +141,21 @@ export function upgradePickerOpen() {
 
 /** The open picker's piece id and chosen option id (QA canvas data). */
 export function upgradePickerState() {
-  return current ? { pieceId: current.piece.id, chosen: current.chosen?.id ?? null } : null;
+  return current ? { pieceId: current.piece.id, chosen: current.chosen?.id ?? null, all: current.all, like: like().length, button: root?.querySelector('[data-upgrade-save]')?.textContent || '' } : null;
 }
 
 /**
  * Open the picker for a placed piece.
  * opts: { piece, baseLabel, baseArt (path), currants() (the purse, read at
- * each render), onPreview(upgradeId|null), onSave(optionId), onClose(),
+ * each render), onPreview(upgradeId|null, all), onSave(optionId, all), onClose(),
+ * like() (I1307: the pieces the tick takes along, the piece itself first),
  * anchor() / area() (ticket 52: the piece's and the room's client rects, for
  * the in-place column; see placeUpgradePicker) }
  */
 export function openUpgradePicker(opts) {
   if (!ensureRoot()) return false;
   const options = listUpgrades(opts.piece, opts.baseLabel, { includeHidden: Boolean(opts.includeHidden), labTier: Number(opts.labTier) || 0, filter: typeof opts.filter === 'function' ? opts.filter : null });
-  current = { ...opts, options, chosen: options.find((row) => row.current) || null };
+  current = { ...opts, options, chosen: options.find((row) => row.current) || null, all: false };
   render();
   root.hidden = false;
   placeUpgradePicker();
@@ -207,9 +215,31 @@ export function chooseUpgrade(id) {
   const option = current.options.find((row) => row.id === String(id));
   if (!option) return false;
   current.chosen = option;
-  current.onPreview?.(option.id);
+  current.onPreview?.(option.id, current.all);
   render();
   return true;
+}
+
+/** I1307: the pieces the tick is about, the opened one first ([] with nothing else like it in the room). */
+function like() {
+  const rows = current?.like?.() || [];
+  return rows.length > 1 ? rows : [];
+}
+
+/** I1307: the tick on or off (a click on it; QA too). The chosen style shows on all of them at once. */
+export function chooseAll(on) {
+  if (!current || !like().length) return false;
+  current.all = Boolean(on);
+  if (current.chosen) current.onPreview?.(current.chosen.id, current.all);
+  render();
+  root.querySelector('[data-upgrade-all]')?.focus({ preventScroll: true });
+  return true;
+}
+
+/** The save button's words for what is chosen now: one piece, or with the tick all of them. */
+function buttonNow() {
+  const rows = current.all ? like() : [];
+  return rows.length ? groupButtonText(rows, current.chosen, { currants: purse() }) : saveButtonText(current.piece, current.chosen, { currants: purse() });
 }
 
 function purse() {
@@ -222,8 +252,10 @@ export function saveUpgrade() {
   const button = saveButtonText(current.piece, current.chosen, { currants: purse() });
   if (button.disabled) return false;
   const { chosen, onSave } = current;
+  // What the button said: the pieces and the price it was pressed for.
+  const all = current.all && like().length ? { ids: like().map((p) => p.id), cost: button.cost || 0 } : null;
   closeUpgradePicker(false);
-  onSave?.(chosen.id);
+  onSave?.(chosen.id, all);
   return true;
 }
 
@@ -249,7 +281,9 @@ export function artImgAttrs(src) {
 function render() {
   if (!current || !root) return;
   const chosen = current.chosen;
-  const button = saveButtonText(current.piece, chosen, { currants: purse() });
+  const rows = like();
+  if (!rows.length) current.all = false;
+  const button = buttonNow();
   const header = el('header', {}, [
     el('h3', { text: UPGRADE_TEXT.title }),
     el('button', { type: 'button', class: 'fu-close', 'aria-label': 'Close', text: '×', onclick: () => closeUpgradePicker(true) }),
@@ -273,12 +307,19 @@ function render() {
     el('span', { class: 'fu-price', text: option.text }),
   ])));
   const hasPaid = listHasPaid(current.options);
+  const cls = current.piece.classTsid;
+  const had = current.all && chosen ? groupQuote(rows, chosen).had : 0;
+  const scope = !current.all ? UPGRADE_TEXT.pieceNote : had ? STYLE_GROUP_TEXT.some(had, cls) : STYLE_GROUP_TEXT.each(cls);
   const footer = el('footer', {}, [
+    rows.length ? el('label', { class: 'fu-all' }, [
+      el('input', { type: 'checkbox', 'data-upgrade-all': '1', checked: current.all, onchange: (event) => chooseAll(event.target.checked) }),
+      el('span', { text: STYLE_GROUP_TEXT.tick(rows.length, cls) }),
+    ]) : null,
     el('button', { type: 'button', class: 'primary', 'data-upgrade-save': '1', disabled: button.disabled, text: button.text, onclick: () => saveUpgrade() }),
     el('button', { type: 'button', text: UPGRADE_TEXT.cancel, onclick: () => closeUpgradePicker(true) }),
     hasPaid ? el('span', { class: `fu-purse${button.short ? ' low' : ''}`, 'data-upgrade-purse': '1', text: purseText(purse()) }) : null,
     button.tip ? el('p', { class: 'fu-note', text: button.tip }) : null,
-    hasPaid ? el('p', { class: 'fu-scope', 'data-upgrade-scope': '1', text: UPGRADE_TEXT.pieceNote }) : null,
+    hasPaid ? el('p', { class: 'fu-scope', 'data-upgrade-scope': '1', text: scope }) : null,
   ]);
   // Ticket 52: a choice keeps the chooser where it was scrolled to (the tile you clicked stays in view).
   const scrolled = root.querySelector('.fu-grid')?.scrollTop || 0;

@@ -234,6 +234,7 @@ import { storedGoods, takeStored } from '../home-decor.js?v=db15f807';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../refrigerator.js?v=80989f10';
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, cutFloorLines, FALL_THROUGH, chainFallCheck, fallCheck, fallCut, fallDone, floorHoles, holeUnder, landingX } from '../home-floor-holes.js?v=8091c12f';
+import { STYLE_GROUP_TEXT, applyGroupStyle, groupQuote, matchingPieces } from '../furniture-style-group.js?v=00000000';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, listUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=528c4a98';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=e863aa8c';
 import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=a238d46b';
@@ -1375,8 +1376,12 @@ let lastHomeRoom = null; // 'house' | 'tower' | 'street' while at home, null awa
 let pointer = { x: 0, y: 0, inside: false };
 let lastNodeCheck = 0;
 let demoDone = false;
-/** G358: the style the picker previews on a placed piece ({ id, upgradeId }), or null. */
+/** G358: the style the picker previews on a placed piece ({ id, upgradeId }), and with I1307's tick on every piece like it (`ids`), or null. */
 let upgradePreview = null;
+/** The style a placed piece shows now: its own, or the one the picker previews on it. */
+const styleShown = (item) => (upgradePreview && (upgradePreview.id === item?.id || upgradePreview.ids?.has(item?.id)) ? upgradePreview.upgradeId : item?.upgradeId);
+/** I1307: a paid change of several pieces is with the site. */
+let styleSending = false;
 let furnupLast = '';
 /** FURNSELL QA: currants spent on styles this session. */
 let furnupSpent = 0;
@@ -5451,7 +5456,7 @@ function drawUnderShelfFixture(PIXI, box, spr, level, w) {
 
 function furnitureView(PIXI, item) {
   // G358: an upgraded piece (or the style the picker previews on it) draws its upgrade's frame.
-  const upgradeId = upgradePreview?.id === item.id ? upgradePreview.upgradeId : item.upgradeId;
+  const upgradeId = styleShown(item);
   const art = pieceArt(item.classTsid, upgradeId);
   const s = pieceScale(item.classTsid, upgradeId);
   const box = new PIXI.Container();
@@ -6018,7 +6023,7 @@ function syncLampTargets(engine) {
 }
 
 function furnitureBounds(item) {
-  const { w, h } = furnitureSize(item.classTsid, upgradePreview?.id === item.id ? upgradePreview.upgradeId : item.upgradeId, item);
+  const { w, h } = furnitureSize(item.classTsid, styleShown(item), item);
   const top = item.slot === 'ceiling' ? item.y : item.y - h;
   return { x: item.x - w / 2, y: top, w, h };
 }
@@ -8601,6 +8606,10 @@ function openUpgradeFor(engine, id) {
     engine.toast?.(crestLock(item));
     return false;
   }
+  if (styleSending) {
+    engine.toast?.(STYLE_GROUP_TEXT.sending, 1600);
+    return false;
+  }
   // #1189 / #1334: pieces in the yard may switch between their outdoor-ready styles; single-style ones must be brought inside.
   const out = isYardPiece(item);
   if (out && !canStyleOutdoors(item)) {
@@ -8619,11 +8628,13 @@ function openUpgradeFor(engine, id) {
     filter,
     // FURNSELL: paid styles are bought with currants; the picker reads the purse.
     currants: () => Number(engine.pc?.currants) || 0,
-    onPreview: (upgradeId) => {
-      upgradePreview = upgradeId == null ? null : { id: item.id, upgradeId: upgradeId === '0' ? '' : upgradeId };
+    // I1307: the pieces the tick takes along, and the style shown on each of them before it is paid for.
+    like: () => stylePieces(engine, item),
+    onPreview: (upgradeId, all) => {
+      upgradePreview = upgradeId == null ? null : { id: item.id, upgradeId: upgradeId === '0' ? '' : upgradeId, ...(all ? { ids: new Set(stylePieces(engine, item).map((p) => p.id)) } : {}) };
       renderFurniture(engine);
     },
-    onSave: (upgradeId) => saveFurnitureUpgrade(engine, item.id, upgradeId),
+    onSave: (upgradeId, all) => (all ? saveGroupStyle(engine, item.id, upgradeId, all) : saveFurnitureUpgrade(engine, item.id, upgradeId)),
     onClose: () => {
       upgradePreview = null;
       renderFurniture(engine);
@@ -8736,6 +8747,105 @@ function saveFurnitureUpgrade(engine, id, upgradeId) {
   renderFurniture(engine);
   renderBar(engine);
   engine.save();
+  return result;
+}
+
+/** The words a piece up for sale (or under a crest) keeps its style with, '' when it may change. */
+function styleHeld(engine, item) {
+  const sale = houseFloorHere() === 0 || (inTower() && !scene?.construction) ? engine.query?.('furnitureSaleLock', decor, item.id, engine) : null;
+  return crestLock(item) || (typeof sale === 'string' ? sale : '');
+}
+
+/** I1307: the pieces in this room a change of `item`'s style may take along, `item` first. */
+const stylePieces = (engine, item) => matchingPieces(decor, item, { held: (row) => styleHeld(engine, row) });
+
+/** I1307: this room's name at the site (HomePieceStyle::room): "house", "tower:1", "apartment:1", '' where it has none. */
+function styleRoomName() {
+  const floor = pieceFloorHere();
+  if (floor) return pieceFloorName(floor);
+  if (inApartment()) return placeName('apartment', homeRoomNo('apartment'));
+  if (inTreehouse()) return placeName('treehouse', homeRoomNo('treehouse'));
+  if (inModelHome()) return placeName('model', scene.modelRoom);
+  return inLotHome() ? placeName('lot', scene.lotRoom) : '';
+}
+
+/**
+ * I1307: one style on every piece like `id` in the room (js/furniture-style-group.js), all or none, as one move to
+ * undo. `asked` is what the button said ({ ids, cost }): anything else by now changes nothing. Online a price is
+ * the site's to take (HomePieceStyle.php), the pieces and the purse in one step; a free change is one save like any.
+ * Undo gives no currants back: the style stays paid for on each piece, so redoing or choosing it again is free.
+ */
+async function saveGroupStyle(engine, id, upgradeId, asked) {
+  const item = placedItem(decor, id);
+  const room = decor;
+  const stop = (msg) => {
+    upgradePreview = null;
+    styleSending = false;
+    furnupLast = `group:no`;
+    engine.toast?.(msg, 3200);
+    renderFurniture(engine);
+    publish(engine);
+    return { ok: false, msg };
+  };
+  const pieces = item ? stylePieces(engine, item) : [];
+  if (pieces.length < 2 || pieces.map((p) => p.id).join() !== asked.ids.join()) return stop(STYLE_GROUP_TEXT.gone);
+  const labTier = testerLabUnlockedTier(engine);
+  const opts = { baseLabel: furnitureDef(item.classTsid).label, includeHidden: labTier >= 1, labTier };
+  const option = listUpgrades(item, opts.baseLabel, opts).find((row) => row.id === String(upgradeId));
+  const quote = groupQuote(pieces, option);
+  if (!option || quote.cost !== asked.cost) return stop(STYLE_GROUP_TEXT.gone);
+  if (quote.cost > (Number(engine.pc?.currants) || 0)) return stop(UPGRADE_TEXT.notEnough);
+  if (quote.cost > 0 && engine.mode === 'multiplayer') {
+    const at = styleRoomName();
+    if (!at) return stop(STYLE_GROUP_TEXT.failed);
+    styleSending = true;
+    engine.toast?.(STYLE_GROUP_TEXT.sending, 1600);
+    try {
+      const got = await engine.query?.('storageStyleSend', { at, class: item.classTsid, style: option.id, ids: [...asked.ids], cost: quote.cost }, engine);
+      if (!got) return stop(STYLE_GROUP_TEXT.failed);
+    } catch (err) {
+      return stop(err?.status === 404 ? STYLE_GROUP_TEXT.old : err?.status && err?.message ? err.message : STYLE_GROUP_TEXT.failed);
+    }
+    styleSending = false;
+  }
+  const here = decor === room && Boolean(scene);
+  const start = here ? captureArrange(engine, 'furniture') : null;
+  const purse = Number(engine.pc?.currants) || 0;
+  const result = applyGroupStyle(pieces.filter((p) => placedItem(room, p.id) === p), option.id, { ...opts, currants: purse });
+  // Something moved while the site answered: this page's next save is the whole room and purse as they were.
+  if (!result.ok || result.cost !== quote.cost) {
+    engine.save();
+    return stop(result.msg || STYLE_GROUP_TEXT.failed);
+  }
+  upgradePreview = null;
+  const n = result.pieces.length;
+  if (result.cost > 0) {
+    engine.pc.currants = Math.max(0, purse - result.cost);
+    noteCurrants(engine.pc, -result.cost, 'home', { l: 'New furniture looks' });
+    engine.playSound?.('PURCHASE_ITEM', { volume: 0.55 });
+    engine.pushActivity?.(STYLE_GROUP_TEXT.paidFor(n, item.classTsid, result.cost, result.name));
+    engine.updateHud?.();
+    furnupSpent += result.cost;
+  }
+  engine.achievement?.(result.counter, n);
+  for (const p of result.pieces) {
+    // As a single change (saveFurnitureUpgrade): no angle off a screen, its own spot snapped again, what stands on it reseated.
+    if (p.angle && !isRoomDividerScreen(p.classTsid, p.upgradeId)) delete p.angle;
+    moveFurniture(room, p.id, { x: p.x, y: p.y, plat: p.plat });
+    reseatRiders(room, p.id, { all: true });
+  }
+  furnupLast = `group:${item.classTsid}:${item.upgradeId || 0}:${n}`;
+  if (here) {
+    commitArrange(engine, start);
+    makeItYours(engine, 'styled');
+    resnapMiniMap(engine, 'upgrade');
+    engine.playSound?.('ITEM_DROP', { volume: 0.4 });
+    renderFurniture(engine);
+    renderBar(engine);
+  }
+  engine.toast?.(STYLE_GROUP_TEXT[mode === 'decorate' ? 'done' : 'doneOutside'](n, item.classTsid), 3600);
+  engine.save();
+  publish(engine);
   return result;
 }
 
@@ -11329,6 +11439,9 @@ function arrangeScope() {
 /** A placed thing's fields an undo puts back (an Icon can be flipped, #1777). */
 const THING_FIELDS = [...STACK_FIELDS, 'flip'];
 
+/** What an undo puts back of a change of style on several pieces (I1307); what each piece owns (upgradeHistory) stays. */
+const STYLE_FIELDS = ['upgradeId', 'angle'];
+
 /** What a move may change, now: the room's pieces, its own stacks and things on them; or the yard's cultivations. */
 function captureArrange(engine, kind = mode === 'cultivate' ? 'cultivation' : 'furniture') {
   if (kind === 'cultivation') {
@@ -11341,6 +11454,7 @@ function captureArrange(engine, kind = mode === 'cultivate' ? 'cultivation' : 'f
     kind,
     parts: {
       furniture: snapshotRows(decor?.placed, FURNITURE_FIELDS),
+      styles: snapshotRows(decor?.placed, STYLE_FIELDS),
       stacks: snapshotRows(roomStackRows(engine), STACK_FIELDS),
       things: snapshotRows(things, THING_FIELDS, (t) => t.key),
       // #1715: the way out and the built-in things, whole.
@@ -11395,8 +11509,11 @@ function applyArrange(engine, entry, side) {
   const builtins = entry.parts.builtins?.[side]?.room;
   const fixturesWere = decor.bogFixtures;
   // Refused: the pieces and the built-in things as they were.
+  const styles = entry.parts.styles?.[side] || {};
+  const stylesWere = snapshotRows(decor.placed, STYLE_FIELDS);
   const keepAll = () => {
     applySnapshot(decor.placed, keep, FURNITURE_FIELDS);
+    applySnapshot(decor.placed, stylesWere, STYLE_FIELDS);
     if (!builtins) return;
     if (fixturesWere) decor.bogFixtures = fixturesWere;
     else delete decor.bogFixtures;
@@ -11413,6 +11530,8 @@ function applyArrange(engine, entry, side) {
     shelves = carryBogShelves(decor, layout, fixturesWere, next);
   }
   const book = entry.parts.book?.[side]?.room;
+  const styled = applySnapshot(decor.placed, styles, STYLE_FIELDS);
+  if (Object.keys(styles).length && !styled) return { ok: false, reason: 'gone', msg: ARRANGE_TEXT.gone };
   const found = applySnapshot(decor.placed, snap, FURNITURE_FIELDS);
   if (Object.keys(snap).length && !found && !builtins) return { ok: false, reason: 'gone', msg: ARRANGE_TEXT.gone };
   // The room's rules still hold: inside its walls (an Un-expand since), on a piece that is still there.
@@ -19792,7 +19911,7 @@ async function restoreModelRoom(engine, home, kept) {
 
 /** The style a Door draws in: the one the picker previews on it, else its own (G1137). */
 function doorUpgradeId(item) {
-  return upgradePreview?.id === item.id ? upgradePreview.upgradeId : item.upgradeId;
+  return styleShown(item);
 }
 
 /** #1531: the style Change Style previews on a placed piece now, or null with none (furnitureView draws it). */
