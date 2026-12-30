@@ -31,7 +31,7 @@
 
 import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=da4855c4';
 import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=e9d8b19a';
-import { OPAQUE, styleRanges } from './chat-style.js?v=d0090d52';
+import { OPAQUE, chatBlocks, styleRanges } from './chat-style.js?v=9c2a92b3';
 import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=c4348ddc';
 export { withoutBoldMarks } from './chat-style.js?v=d0090d52'; // the website's one-line previews (community/chat-app.js)
 export { appendPostSnaps } from './snap-links.js?v=c4348ddc'; // the site's board posts
@@ -199,10 +199,46 @@ function linePieces(text, homeHosts) {
   return gameLinkSegments(text).flatMap((seg) => (seg.link ? [{ text: seg.text, game: seg }] : linkSegments(seg.text, { homeHosts })));
 }
 
+/** I1336: [words](address), as the boards have it: the link reads the words. An address as the words stays as typed, so none hides another. */
+function namedLinks(segs) {
+  const out = segs.map((seg) => ({ ...seg }));
+  for (let i = 1; i + 1 < out.length; i += 1) {
+    const [a, link, b] = [out[i - 1], out[i], out[i + 1]];
+    if (!link.href || a.href || a.game || b.href || b.game) continue;
+    const m = /(^|[\s("'])\[([^[\]\n]{1,200})\]\($/.exec(a.text);
+    if (!m || !m[2].trim() || !/^\)(?=$|\s|[.,!?;:)"']+(?:\s|$))/.test(b.text)) continue;
+    // The start of a piece that is not the start of the message follows a link.
+    if (!m[1] && i > 1) continue;
+    a.text = a.text.slice(0, m.index + m[1].length);
+    link.words = m[2];
+    b.text = b.text.slice(1);
+  }
+  return out.filter((seg) => seg.href || seg.game || seg.text);
+}
+
+/** A link with words of its own, back as it was typed (a code block shows everything so). */
+const asTyped = (seg) => (seg.words ? [{ text: `[${seg.words}](` }, { ...seg, words: '' }, { text: ')' }] : [seg]);
+
+const isLink = (seg) => Boolean(seg.href || seg.game);
+/** The pieces as one string, each link one character of it. */
+const flatten = (segs) => segs.map((seg) => (isLink(seg) ? OPAQUE : seg.text)).join('');
+
+/** The pieces of flatten(segs) from `from` to `to`. */
+function piecesBetween(segs, from, to) {
+  const out = [];
+  let base = 0;
+  for (const seg of segs) {
+    const end = base + (isLink(seg) ? OPAQUE.length : seg.text.length);
+    const [a, b] = [Math.max(from, base), Math.min(to, end)];
+    if (a < b) out.push(isLink(seg) ? seg : { ...seg, text: seg.text.slice(a - base, b - base) });
+    base = end;
+  }
+  return out;
+}
+
 /** I1291: the pieces cut where bold or italic starts and ends, the marks left out; a link keeps whole ({ ...piece, bold, italic }). */
 function styledPieces(segs) {
-  const isLink = (seg) => Boolean(seg.href || seg.game);
-  const ranges = styleRanges(segs.map((seg) => (isLink(seg) ? OPAQUE : seg.text)).join(''));
+  const ranges = styleRanges(flatten(segs));
   if (!ranges) return segs;
   const out = [];
   let base = 0;
@@ -211,26 +247,63 @@ function styledPieces(segs) {
     for (const r of ranges) {
       const from = Math.max(r.from, base);
       const to = Math.min(r.to, end);
-      if (from < to) out.push({ ...seg, bold: r.bold, italic: r.italic, ...(isLink(seg) ? {} : { text: seg.text.slice(from - base, to - base) }) });
+      if (from < to) out.push({ ...seg, bold: r.bold, italic: r.italic, struck: r.struck, code: r.code, ...(isLink(seg) ? {} : { text: seg.text.slice(from - base, to - base) }) });
     }
     base = end;
   }
   return out;
 }
 
-function drawLinked(line, text, { doc, homeHosts, gameLabel, snapHosts, found, styles }) {
+const STYLE_TAGS = Object.freeze([['bold', 'strong'], ['italic', 'em'], ['struck', 'del'], ['code', 'code']]);
+
+function drawLinked(line, text, opts) {
+  if (!opts.styles) return drawPieces(line, linePieces(text, opts.homeHosts), opts);
+  const all = namedLinks(linePieces(text, opts.homeHosts));
+  const blocks = chatBlocks(flatten(all));
+  if (!blocks) return drawPieces(line, styledPieces(all), opts);
+  const { doc } = opts;
   let n = 0;
-  const all = linePieces(text, homeHosts);
-  const segs = styles ? styledPieces(all) : all;
-  let box = null; // the <em> or <strong> open now, for the pieces next to each other
+  const block = (tag, kind, into = line) => {
+    const el = doc.createElement(tag);
+    if (kind) el.setAttribute('class', `chat-block chat-${kind}`);
+    into.append(el);
+    return el;
+  };
+  for (const { kind, lines } of blocks) {
+    if (kind === 'ul' || kind === 'ol') {
+      const list = block(kind, 'list');
+      for (const l of lines) {
+        const item = block('li', '', list);
+        if (l.n != null) item.setAttribute('value', String(l.n));
+        n += drawPieces(item, styledPieces(piecesBetween(all, l.from, l.to)), opts);
+      }
+      continue;
+    }
+    // Lines next to each other in the message: one stretch of it, its breaks kept.
+    const into = kind === 'text' ? line : kind === 'code' ? block('code', '', block('pre', 'code')) : block('blockquote', 'quote');
+    lines.forEach((l, i) => {
+      if (i) into.append(doc.createTextNode('\n'));
+      const pieces = piecesBetween(all, l.from, l.to);
+      n += drawPieces(into, kind === 'code' ? pieces.flatMap(asTyped) : styledPieces(pieces), opts);
+    });
+  }
+  return n;
+}
+
+function drawPieces(line, segs, { doc, homeHosts, gameLabel, snapHosts, found }) {
+  let n = 0;
+  let box = null; // the elements of the style open now, for the pieces next to each other
   for (let i = 0; i < segs.length; i += 1) {
     const seg = segs[i];
-    const style = `${seg.bold ? 'b' : ''}${seg.italic ? 'i' : ''}`;
+    const tags = STYLE_TAGS.filter(([k]) => seg[k]).map(([, tag]) => tag);
+    const style = tags.join(' ');
     if (style && box?.style !== style) {
-      const el = doc.createElement(seg.bold ? 'strong' : 'em');
-      line.append(el);
-      box = { style, into: el };
-      if (seg.bold && seg.italic) el.append(box.into = doc.createElement('em'));
+      box = { style, into: line };
+      for (const tag of tags) {
+        const el = doc.createElement(tag);
+        box.into.append(el);
+        box.into = el;
+      }
     } else if (!style) box = null;
     const parent = box?.into || line;
     // Links to an item or a place (js/chat-game-links.js): their wire text is drawn as the link.
@@ -282,7 +355,7 @@ function drawLinked(line, text, { doc, homeHosts, gameLabel, snapHosts, found, s
     } else if (!seg.home) {
       a.setAttribute('title', `Opens ${seg.host}`);
     }
-    a.textContent = seg.text;
+    a.textContent = seg.words || seg.text;
     parent.append(a);
     n += 1;
   }

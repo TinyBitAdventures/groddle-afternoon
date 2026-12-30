@@ -44,7 +44,8 @@ export default {
       },
       list: [
         '`Shift Enter` starts a new line, up to eight, for a poem or a list. On a phone or tablet, press the arrow beside **Send**.',
-        'One star at each end of a word makes it italic, two make it bold. A line that is all one action, with a star at each end, keeps its stars.',
+        'One star at each end of a word makes it italic, two make it bold, and two waves (~~) cross it out. A line that is all one action, with a star at each end, keeps its stars.',
+        'Two or more lines that start with a dash or a number make a list, and a line that starts with `>` and a space is a quote. The same marks work on the boards.',
         '`Up` and `Down` in the box bring back things you said before.',
         'Three small dots over a player mean they are typing.',
         '**Away** dozes your character off, so people know you have stepped out. Walk to wake up.',

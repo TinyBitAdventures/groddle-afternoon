@@ -21,8 +21,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const { cases } = JSON.parse(read('tests/fixtures/chat-style-cases.json'));
 
-const tag = (text, { bold, italic }) => {
-  const t = italic ? `<i>${text}</i>` : text;
+const tag = (text, { bold, italic, struck, code }) => {
+  let t = code ? `<c>${text}</c>` : text;
+  if (struck) t = `<s>${t}</s>`;
+  if (italic) t = `<i>${t}</i>`;
   return bold ? `<b>${t}</b>` : t;
 };
 const marked = (s) => (styleRanges(s) || [{ from: 0, to: s.length }]).map((r) => tag(s.slice(r.from, r.to), r)).join('');
@@ -38,7 +40,8 @@ function drawn(text, opts = {}) {
     if (n.nodeType === 3 || typeof n === 'string') return n.nodeValue ?? n.textContent ?? String(n);
     const kids = [...(n.childNodes || n.children || [])].map(walk).join('') || n.textContent || '';
     const name = String(n.tagName || '').toLowerCase();
-    return name === 'em' ? `<i>${kids}</i>` : name === 'strong' ? `<b>${kids}</b>` : name === 'a' ? `[${kids}]` : kids;
+    const as = { em: 'i', strong: 'b', del: 's', code: 'c', ul: 'ul', ol: 'ol', li: 'li', blockquote: 'q', pre: 'pre' }[name];
+    return as ? `<${as}>${kids}</${as}>` : name === 'a' ? `[${kids}]` : kids;
   };
   return { html: [...p.childNodes].map(walk).join(''), p };
 }
@@ -48,7 +51,7 @@ describe('the rule (js/chat-style.js)', () => {
 
   it('never makes a word the filter would have hidden: the filter reads what is typed', () => {
     // Made of the filter's own pieces: letters of a hidden word, its joiners, the marks, a space.
-    const bits = ['f', 'u', 'c', 'k', 'fu', 'ck', 'a', 's', 'ss', 'sh', 'i', 't', '5', '!', '@', '$', '*', '*', '*', '*', '*', '**', '**', '_', '_', '.', '-', "'", '(', ')', ' '];
+    const bits = ['f', 'u', 'c', 'k', 'fu', 'ck', 'a', 's', 'ss', 'sh', 'i', 't', '5', '!', '@', '$', '*', '*', '*', '*', '*', '**', '**', '_', '_', '~~', '~~', '`', '`', '.', '-', "'", '(', ')', ' '];
     let seed = 7;
     const next = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); };
     let styled = 0;
@@ -105,6 +108,30 @@ describe('drawn in a chat (js/chat-links.js appendLinkedText)', () => {
     assert.match(drawn(`**a ${link} please** ok`).html, /^<b>a \[.*\] please<\/b> ok$/);
     const kazoo = drawn('play **the :kazoo: loudly** ok').p;
     assert.equal(kazoo.querySelector('strong').childNodes.length, 3, 'words, the emoji, words');
+  });
+
+  it('I1336: lists, quotes and code blocks stand under each other, their words styled and linked', () => {
+    assert.equal(drawn('bring:\n- *three* lemons\n- a https://example.com/x jug\nthanks').html, 'bring:<ul><li><i>three</i> lemons</li><li>a [https://example.com/x] jug</li></ul>thanks');
+    const ol = drawn('3. mine\n4. cook');
+    assert.equal(ol.html, '<ol><li>mine</li><li>cook</li></ol>');
+    assert.deepEqual(ol.p.querySelectorAll('li').map((l) => l.getAttribute('value')), ['3', '4']);
+    assert.equal(drawn('> is it *open*?\n> really\nyes').html, '<q>is it <i>open</i>?\nreally</q>yes');
+    assert.equal(drawn('```js\na * b\n- *c*\n```\nok').html, '<pre><c>a * b\n- *c*</c></pre>ok');
+    assert.equal(drawn('- one\n- two\n1. three\n2. four').html, '<ul><li>one</li><li>two</li></ul><ol><li>three</li><li>four</li></ol>');
+    // One line alone is a signature, an answer, a face or a wave.
+    for (const same of ['- Mab', '1. yes', '* waves', '>_<', '>:( no', '>tfw', '```\nnever closed', 'a\nb', '- one\n1. two']) assert.equal(drawn(same).html, same);
+    assert.equal(drawn('- one\n- two', { styles: false }).html, '- one\n- two');
+  });
+
+  it('I1336: a link reads its own words, never the words of another address', () => {
+    const { html, p } = drawn('see [the **big** map](https://example.com/m).');
+    assert.equal(html, 'see [the **big** map].');
+    assert.equal(p.querySelector('a').getAttribute('href'), 'https://example.com/m');
+    assert.equal(drawn('[a](https://example.com/a) and [b](https://example.com/b)').html, '[a] and [b]');
+    for (const same of ['[pie](javascript:x)', '[pie](not a link)', 'un[pie](x)']) assert.equal(drawn(same).html, same);
+    assert.equal(drawn('[https://example.com/a](https://example.org/b)').html.includes('example.org'), true, 'both addresses show');
+    assert.equal(drawn('```\n[a](https://example.com/a)\n```').html, '<pre><c>[a]([https://example.com/a])</c></pre>');
+    assert.equal(drawn('f[u](https://example.com/a) x').html, 'f[u]([https://example.com/a]) x', 'the marks stay where they part letters');
   });
 
   it('leaves what is no chat line as typed: a report, a notice, the Activity feed', () => {

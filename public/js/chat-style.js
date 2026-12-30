@@ -2,6 +2,9 @@
  * Bold and italic words in chat (I1291). Glitch let players type the web's b and i tags in every chat and turned
  * all other tags into plain words; here it is stars round the words, as the site's boards do (CommunityText.php):
  * *word* italic, **word** bold, _word_ italic. The marks go, the words are drawn as <em> and <strong>.
+ * I1336 (Austin 2026-12-30): the rest of what the boards take. ~~word~~ struck, `word` code, and whole lines: two
+ * or more in a row that start "- " or "1. " a list, "> " a quote, lines between ``` and ``` a code block
+ * (chatBlocks). One such list line alone stays as typed: "- Mab" signs a message, "1. yes" answers one.
  *
  * Only the drawing changes: a line is sent, kept, filtered, reported and edited as it was typed.
  *
@@ -27,6 +30,8 @@ const GRAWLIX_STAR = /#!@\$%&\*/g;
 /** js/word-filter.js: what may stand inside a word, and what may join its pieces. */
 const FILTER_WORD = /[A-Za-z0-9@$!]/;
 const FILTER_JOIN = /[.\-_*'`]/;
+/** What may stand before and after `code`: faces are drawn with a grave accent too, so it needs clear ends. */
+const CODE = /(^|[\s("'])`([^`\s)](?:[^`\n]*[^`\s])?)`(?=$|\s|[.,!?;:)"']+(?:\s|$))/g;
 /** js/word-filter.js JOIN_MAX: a longer piece is never joined to another. */
 const FILTER_PIECE = 2;
 
@@ -55,20 +60,32 @@ function joinsWords(s, a, b, out) {
   return piece <= FILTER_PIECE;
 }
 
+/** The `code` of one line: { a, b } with its marks. */
+function codesOf(s) {
+  const out = [];
+  if (!s.includes('`')) return out;
+  for (const m of s.matchAll(CODE)) {
+    const a = m.index + m[1].length;
+    const b = m.index + m[0].length;
+    if (SOMETHING.test(m[2]) && !joinsWords(s, a, a + 1, -1) && !joinsWords(s, b - 1, b, 1)) out.push({ a, b });
+  }
+  return out;
+}
+
 /** The marks of one line: { a, b, mark, open, close }. */
 function marksOf(s) {
   const own = new Set();
   for (const m of s.matchAll(GRAWLIX_STAR)) own.add(m.index + 6);
   const out = [];
-  for (const m of s.matchAll(/\*+|_+/g)) {
+  for (const m of s.matchAll(/\*+|_+|~+/g)) {
     const a = m.index;
     const b = a + m[0].length;
-    if (m[0].length > (m[0][0] === '*' ? 2 : 1) || own.has(a)) continue;
+    if (m[0][0] === '~' ? m[0].length !== 2 : m[0].length > (m[0][0] === '*' ? 2 : 1) || own.has(a)) continue;
     const before = charBefore(s, a);
     const after = charAfter(s, b);
-    const free = (c) => !c || !(WORD.test(c) || c === '*' || c === '_');
+    const free = (c) => !c || !(WORD.test(c) || c === '*' || c === '_' || c === '~');
     // An underscore touches a letter or a digit inside (faces are drawn with them); a star anything but a space.
-    const touches = (c) => (m[0] === '_' ? WORD.test(c) || c === OPAQUE : c !== '' && !/[\s*]/.test(c));
+    const touches = (c) => (m[0] === '_' ? WORD.test(c) || c === OPAQUE : c !== '' && !/[\s*~]/.test(c));
     const open = free(before) && touches(after) && !joinsWords(s, a, b, -1);
     const close = free(after) && touches(before) && !joinsWords(s, a, b, 1);
     if (open || close) out.push({ a, b, mark: m[0], open, close });
@@ -77,7 +94,10 @@ function marksOf(s) {
 }
 
 /** The styled runs of one line: { open, close (marks), keep (the marks are drawn too) }, no two crossing. */
-function runsOf(s) {
+function runsOf(line) {
+  // What is in `code` is no mark: it stands as a link does.
+  let s = line;
+  for (const { a, b } of codesOf(line)) s = s.slice(0, a) + OPAQUE.repeat(b - a) + s.slice(b);
   const pairs = [];
   let open = [];
   for (const m of marksOf(s)) {
@@ -102,12 +122,12 @@ function runsOf(s) {
 }
 
 /**
- * PURE: `text` as the pieces to draw, in order: { from, to, bold, italic } over its own characters, the marks that
+ * PURE: `text` as the pieces to draw, in order: { from, to, bold, italic, struck, code } over its own characters, the marks that
  * style something left out. null when nothing is styled.
  */
 export function styleRanges(text) {
   const s = String(text ?? '');
-  if (!/[*_]/.test(s)) return null;
+  if (!/[*_~`]/.test(s)) return null;
   const out = [];
   let any = false;
   let base = 0;
@@ -122,20 +142,77 @@ export function styleRanges(text) {
         skip.add(close.a);
       }
       const [from, to] = keep ? [open.a, close.b] : [open.b, close.a];
-      spans.push({ from, to, bold: open.mark === '**' });
+      spans.push({ from, to, as: open.mark === '**' ? 'bold' : open.mark === '~~' ? 'struck' : 'italic' });
       for (const x of keep ? [from, to] : [open.a, open.b, close.a, close.b]) cuts.add(x);
+    }
+    for (const { a, b } of codesOf(line)) {
+      any = true;
+      skip.add(a);
+      skip.add(b - 1);
+      spans.push({ from: a + 1, to: b - 1, as: 'code' });
+      for (const x of [a, a + 1, b - 1, b]) cuts.add(x);
     }
     const at = [...cuts].sort((a, b) => a - b);
     for (let i = 0; i + 1 < at.length; i += 1) {
       const [from, to] = [at[i], at[i + 1]];
       if (skip.has(from)) continue;
       const on = spans.filter((x) => from >= x.from && to <= x.to);
-      out.push({ from: base + from, to: base + to, bold: on.some((x) => x.bold), italic: on.some((x) => !x.bold) });
+      const is = (as) => on.some((x) => x.as === as);
+      out.push({ from: base + from, to: base + to, bold: is('bold'), italic: is('italic'), ...(is('struck') ? { struck: true } : {}), ...(is('code') ? { code: true } : {}) });
     }
     base += line.length + 1;
     if (base <= s.length) out.push({ from: base - 1, to: base, bold: false, italic: false });
   }
   return any ? out : null;
+}
+
+const FENCE = /^\s*```[\w+#-]{0,20}\s*$/;
+const FENCE_END = /^\s*```\s*$/;
+const LIST = /^\s*(?:([-*+])|(\d{1,3})[.)])\s+(?=\S)/;
+const QUOTE = /^\s*>\s+(?=\S)/;
+
+/**
+ * PURE (I1336): a message's lists, quotes and code blocks, in order with the plain lines between them:
+ * { kind: 'text' | 'ul' | 'ol' | 'quote' | 'code', lines: [{ from, to, n? }] } over its own characters, a line's own
+ * mark left out (`n`: the number typed). null when it has none.
+ */
+export function chatBlocks(text) {
+  const s = String(text ?? '');
+  if (!/^\s*(?:[-*+>]|\d{1,3}[.)])\s|^\s*```/m.test(s)) return null;
+  const lines = [];
+  let base = 0;
+  for (const line of s.split('\n')) {
+    lines.push({ from: base, to: base + line.length, line });
+    base += line.length + 1;
+  }
+  const listKind = (l) => { const m = l && LIST.exec(l.line); return m ? (m[1] ? 'ul' : 'ol') : ''; };
+  const out = [];
+  const add = (kind, row) => {
+    const last = out.at(-1);
+    if (last?.kind === kind) last.lines.push(row);
+    else out.push({ kind, lines: [row] });
+  };
+  for (let i = 0; i < lines.length; i += 1) {
+    const l = lines[i];
+    if (FENCE.test(l.line)) {
+      const end = lines.findIndex((x, k) => k > i && FENCE_END.test(x.line));
+      if (end > i + 1) {
+        out.push({ kind: 'code', lines: lines.slice(i + 1, end).map(({ from, to }) => ({ from, to })) });
+        i = end;
+        continue;
+      }
+    }
+    const kind = listKind(l);
+    if (kind && (listKind(lines[i + 1]) === kind || (i > 0 && listKind(lines[i - 1]) === kind && out.at(-1)?.kind === kind))) {
+      const m = LIST.exec(l.line);
+      add(kind, { from: l.from + m[0].length, to: l.to, ...(m[2] ? { n: Number(m[2]) } : {}) });
+      continue;
+    }
+    const q = QUOTE.exec(l.line);
+    if (q) add('quote', { from: l.from + q[0].length, to: l.to });
+    else add('text', { from: l.from, to: l.to });
+  }
+  return out.some((b) => b.kind !== 'text') ? out : null;
 }
 
 /**

@@ -1,5 +1,5 @@
 {
-  "about": "I1291: bold and italic in chat (public/js/chat-style.js). [what is typed, how it is drawn: <i> italic, <b> bold]. Every line is made up.",
+  "about": "I1291, I1336: styled words in chat (public/js/chat-style.js). [what is typed, how it is drawn: <i> italic, <b> bold, <s> struck, <c> code]. Every line is made up.",
   "cases": [
     ["The gate is on the *left* side!", "The gate is on the <i>left</i> side!"],
     ["Bring **three** lemons", "Bring <b>three</b> lemons"],
@@ -44,7 +44,19 @@
     ["o_o and T_T", "o_o and T_T"],
     ["ask Old_Pie_Maker or _Pie_Maker_", "ask Old_Pie_Maker or _Pie_Maker_"],
     ["__init__ and ___", "__init__ and ___"],
-    ["<b>tags</b> and [i]codes[/i] and `ticks` and ~~lines~~", "<b>tags</b> and [i]codes[/i] and `ticks` and ~~lines~~"],
+    ["<b>tags</b> and [i]codes[/i] and `ticks` and ~~lines~~", "<b>tags</b> and [i]codes[/i] and <c>ticks</c> and <s>lines</s>"],
+    ["type `/lie` to lie down", "type <c>/lie</c> to lie down"],
+    ["`*not leaning*` and *leaning*", "<c>*not leaning*</c> and <i>leaning</i>"],
+    ["**press `R` now**", "<b>press </b><b><c>R</c></b><b> now</b>"],
+    ["~~five~~ six pies", "<s>five</s> six pies"],
+    ["~~a *big* pie~~ ok", "<s>a </s><i><s>big</s></i><s> pie</s> ok"],
+    ["yay~~ so good~~", "yay~~ so good~~"],
+    ["~ la la ~", "~ la la ~"],
+    ["~~ la la ~~", "~~ la la ~~"],
+    ["~~~what~~~", "~~~what~~~"],
+    ["(´・ω・`) and (´・ω・`)", "(´・ω・`) and (´・ω・`)"],
+    ["it`s and that`s", "it`s and that`s"],
+    ["` spaced `", "` spaced `"],
     ["*<img src=x onerror=1>*", "<i>*<img src=x onerror=1>*</i>"],
     ["*жук* и **пирог**", "<i>жук</i> и <b>пирог</b>"],
     ["", ""]
