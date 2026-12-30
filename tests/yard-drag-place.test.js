@@ -63,7 +63,7 @@ describe('a stack let go over the back yard lands on its ground (pure)', () => {
     const pd = homes.slice(homes.indexOf('function packDropTarget('), at);
     assert.match(pd, /return stackSpotAt\(p, \{ classTsid: what\?\.classTsid \|\| '', onRoof: Boolean\(opts\?\.onRoof\) \}\);/);
     const ms = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function shareOwnStack('));
-    assert.match(ms, /const target = stackSpotAt\(/);
+    assert.match(ms, /const target = floating\s*\? floatSpotAt\(p, engine\)\s*: stackSpotAt\(/); // #2084: a floated thing stays where it is put
   });
 });
 
