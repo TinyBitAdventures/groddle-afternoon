@@ -349,6 +349,8 @@ import { climbLabFeature } from './climb-lab-feature.js?v=15d2f616'; FEATURES.pu
 import { bigToolboxFeature } from './big-toolbox-feature.js?v=375f6866'; FEATURES.push(bigToolboxFeature);
 // A Day's Work: Tiny Speck's unfinished quest of four things in one game day (js/days-work-quest.js).
 import { daysWorkFeature } from './days-work-feature.js?v=fc5b098d'; FEATURES.push(daysWorkFeature);
+// I787: how many others online have the same crowd quest, and a button that asks in Global Chat (js/crowd-quests.js).
+import { crowdQuestsFeature } from './crowd-quests-feature.js?v=00000000'; FEATURES.push(crowdQuestsFeature);
 // I465, I574 (ours): break a compound down, and cook with what is in the Refrigerator (js/making.js).
 import { makingBreakdownFeature } from './making-breakdown-feature.js?v=4db06c49'; FEATURES.push(makingBreakdownFeature);
 import { makingLarderFeature } from './making-larder-feature.js?v=f081b3f8'; FEATURES.push(makingLarderFeature);

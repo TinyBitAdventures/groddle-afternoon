@@ -494,7 +494,8 @@ export function createRealtimeClient({
         // halls: the server's group hall switch (hall_features.go; false = its kill switch is on).
         // aptTowers: the apartment towers whose restoration an administrator started (apt_towers.go; none while dormant).
         // upkeep: the running daily cleanup job id (upkeep.go; '' when none).
-        me = { id: Number(msg.you?.id), name: String(msg.you?.name || ''), off: msg.off === true, cone: msg.cone === true, halls: msg.halls === true, hallExtras: msg.hallExtras === true, aptTowers: Array.isArray(msg.aptTowers) ? msg.aptTowers.map(String) : [], upkeep: typeof msg.upkeep === 'string' ? msg.upkeep : '' };
+        // crowd: the server counts who has a crowd quest and takes the ask (crowd_quests.go, I787).
+        me = { id: Number(msg.you?.id), name: String(msg.you?.name || ''), off: msg.off === true, crowd: msg.crowd === true, cone: msg.cone === true, halls: msg.halls === true, hallExtras: msg.hallExtras === true, aptTowers: Array.isArray(msg.aptTowers) ? msg.aptTowers.map(String) : [], upkeep: typeof msg.upkeep === 'string' ? msg.upkeep : '' };
         // R63: a note of yours that comes back (an auction ended, a letter returned) is yours again.
         setCopyTagSelf(me.id);
         answerWait = Number(msg.wait) > 0 ? Number(msg.wait) : 0;

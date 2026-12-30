@@ -197,7 +197,7 @@ describe('realtime-client: connecting', () => {
     ws.receive({ t: 'hello', you: { id: 7, name: 'Ada' } });
     assert.equal(ctx.client.state, 'online');
     // off: "Appear offline" as the ticket said (presence-mp-feature reads it).
-    assert.deepEqual(ctx.client.me, { id: 7, name: 'Ada', off: false, cone: false, halls: false, hallExtras: false, aptTowers: [], upkeep: '' });
+    assert.deepEqual(ctx.client.me, { id: 7, name: 'Ada', off: false, crowd: false, cone: false, halls: false, hallExtras: false, aptTowers: [], upkeep: '' });
     assert.equal(ctx.client.here, 0, 'not on a street yet');
   });
 

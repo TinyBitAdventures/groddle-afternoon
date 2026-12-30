@@ -9371,13 +9371,15 @@ function drawQuestLogCard(p) {
       card.appendChild(half);
     }
   }
+  // I787: over a long list of steps (Blocks That Rock's 25), where they would be out of sight under it.
+  const overSteps = (p.requirements || []).length > 8 ? card.querySelector('.q-req') : null;
   // I699: a feature's own lines under the steps (Every Tool in the Box: the tools counted today).
   for (const text of (p.active && features.query('questLogLines', p.def.classTsid, engine)) || []) {
     const line = document.createElement('div');
     line.className = 'q-req q-hint';
     line.dataset.questLine = p.def.classTsid;
     line.textContent = text;
-    card.appendChild(line);
+    card.insertBefore(line, overSteps);
   }
   // G757: It Takes Two's step keeps Tiny Speck's words; our hint says who clicks Help dig (dirt_pile.js 481-483).
   if (p.active && p.def.classTsid === IT_TAKES_TWO_QUEST) {
@@ -9393,6 +9395,9 @@ function drawQuestLogCard(p) {
     hint.textContent = MEDITATE_TOGETHER_HINT;
     card.appendChild(hint);
   }
+  // I787: a quest that needs a crowd says how many others online have it, with a button that asks in Global Chat.
+  const crowd = p.active ? features.query('questLogPanel', p.def.classTsid, engine) : null;
+  if (crowd) card.insertBefore(crowd, overSteps);
   // Machine Shop Pit Stop keeps Tiny Speck's words; our hint says a machine room's machine won't do (js/machine-rooms.js).
   if (p.active && p.def.classTsid === PIT_STOP_QUEST) {
     const hint = document.createElement('div');

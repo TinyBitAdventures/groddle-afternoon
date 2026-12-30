@@ -19591,6 +19591,26 @@
       "rows": []
     },
     {
+      "id": "crowd-quests",
+      "title": "Crowd quests: how many others online have the same quest, and a button that asks in Global Chat",
+      "kind": "UI",
+      "where": [
+       {
+        "file": "public/js/crowd-quests.js",
+        "symbol": "CROWD_QUESTS"
+       },
+       {
+        "file": "public/js/features/crowd-quests-feature.js",
+        "symbol": "crowdQuestsFeature"
+       }
+      ],
+      "why": "Idea I787. A few of Glitch's quests need other players (ten others meditating at once, 25 listeners for 25 Musicblocks in a game day), made for thousands online; we have a few dozen. The Quests window says how many others online have the quest, never who, and one button says one line in Global Chat with the street, at most once an hour for an account (the realtime server's crowd_quests.go). No quest's numbers change.",
+      "noCompare": "Glitch had no way to see who else had a quest.",
+      "status": "kept",
+      "ruling": "Austin 2026-12-29: marked to build on the ideas list, the smaller version.",
+      "rows": []
+    },
+    {
       "id": "vortex-completist",
       "title": "The Vortex Completist badge: see all 22 streets of Vortex of Random (150 iMG, 20 Lem favor)",
       "kind": "content",

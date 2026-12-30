@@ -657,6 +657,9 @@
     "ours: crushed into elements (the Crafty Bot quests, ours;": "crafty-bot-polish-dec19",
     "ours: the last job of the queue just finished (#753, ours;": "craftybot-queue-done-line"
   },
+  "public/js/crowd-quests.js": {
+    "ours: * Ours: Glitch had thousands online and showed nothing": "crowd-quests"
+  },
   "public/js/crowns-mp.js": {
     "stand-in: which keeps the solo game with its stand-ins": "solo-stand-ins"
   },
@@ -901,6 +904,9 @@
     "ours: The Crafty Bot's quests (ours, call 3)": "crafty-bot-polish-dec19",
     "ours: a Tower floor is not the house, but (I755, ours)": "craftybot-tower",
     "ours: canDrop: only inside the owner's house; I755 (ours): or on a finished floor of their Tower.": "craftybot-tower"
+  },
+  "public/js/features/crowd-quests-feature.js": {
+    "ours: * Quests that need a crowd (idea I787, ours; js/crowd-quests.js has the words and": "crowd-quests"
   },
   "public/js/features/crowns-feature.js": {
     "no-source: // The remake's own crown-time line (no source) goes to the activity log, not the": "ours-crowns",

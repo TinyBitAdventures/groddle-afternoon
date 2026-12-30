@@ -15186,6 +15186,12 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 }
 [data-ui="modern"] #quest .qc-body .content-action-btn:hover:not(:disabled, [aria-disabled="true"]) { background: var(--accent-hover); }
 [data-ui="modern"] #quest .qc-body .content-action-btn:is(:disabled, [aria-disabled="true"]) { background: var(--surface-sunken); border-color: var(--border); color: var(--text-muted); cursor: not-allowed; }
+/* I787: a quest that needs a crowd: how many others online have it, the line the button says, and the button (js/features/crowd-quests-feature.js). */
+#quest .q-crowd { margin: var(--space-2, 8px) 0; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border); border-radius: var(--radius-m, 8px); background: var(--surface-sunken); color: var(--text); font-size: var(--fs-s, 13px); line-height: var(--lh-body, 1.4); }
+#quest .q-crowd p { margin: 0 0 var(--space-1, 4px); }
+#quest .q-crowd .q-crowd-count { font-size: var(--fs-m, 14px); font-weight: var(--fw-heavy, 700); }
+#quest .q-crowd .q-crowd-line { color: var(--text-muted); overflow-wrap: anywhere; }
+#quest .q-crowd .content-action-btn { margin-top: var(--space-1, 4px); }
 [data-ui="modern"] #quest .qc-empty { margin: 0; padding: var(--space-6) var(--space-2); text-align: center; color: var(--text-muted); font-size: var(--fs-m); }
 /* #585: the browser hides the list (an ad blocker's rule): said above it (js/ui/quest-sheet.js markStyledOut). */
 #quest-panel .qc-styled-out { margin: 0 0 var(--space-2, 8px); padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-m, 8px); background: var(--surface-sunken); color: var(--warn); font-size: var(--fs-s, 13px); font-weight: var(--fw-bold, 700); line-height: var(--lh-body, 1.4); }
