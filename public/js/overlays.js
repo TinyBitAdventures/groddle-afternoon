@@ -73,6 +73,8 @@ export const OVERLAY_USES = Object.freeze({
   // G374 players/inc_stats.js 686-699 stats_add_quoins_today (no rainbow in a Paradise location).
   rainbow_100coinstoday: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, sound: 'RAINBOW_100COINSTODAY', src: 'players/inc_stats.js 697' },
   rainbow_150coinstoday: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, src: 'players/inc_stats.js 695' },
+  // I1110: Tiny Speck drew this arc (saved 2012-05-03) and never named it in GSJS; quoinLimitRainbow says when we show it.
+  rainbow_maxQuoinsToday: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, sound: 'RAINBOW_100COINSTODAY', src: 'glitch-overlays/rainbow_maxQuoinsToday.fla' },
   // G375 items/focusing_orb.js (a full meditation) and the super harvests, 1 s late.
   rainbow_maxrelax: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, loop: false, sound: 'RAINBOW_MAXRELAX', src: 'items/focusing_orb.js 781, 938, 1142, 1302' },
   rainbow_superharvest: { type: 'pc', ...RAINBOW, dx: 0, dy: 0, delayMs: 1000, loop: false, sound: 'RAINBOW_SUPERHARVEST', src: 'items/include/trants.js 293, include/garden.js 501, npc_piggy.js 1604' },
@@ -355,6 +357,17 @@ export function showRainbow(PIXI, key, { layer, at, delayMs = null, holdMs = nul
   // `first`: the sheet is one of overlays.json's, which playOverlay does not read.
   const play = use.first ? playSheetOverlay : playOverlay;
   return play(PIXI, key, { layer, at, wh: RAINBOW.wh, durationMs: RAINBOW.durationMs, loop: false, delayMs: delayMs ?? use.delayMs ?? 0, holdMs, zIndex: 100000, resolution });
+}
+
+/**
+ * The rainbow for reaching the day's quoin limit. inc_stats.js 686-699 shows the 150 arc at 150 and
+ * "100 coins today!" at every other limit; I1110 (ours): a limit that is neither 100 nor 150 (110 to 140
+ * with the first Quoin upgrades, or a raised day) gets Tiny Speck's unused "max quoins today!" instead,
+ * so the arc never names a number the player did not reach.
+ */
+export function quoinLimitRainbow(limit) {
+  if (limit === 150) return 'rainbow_150coinstoday';
+  return limit === 100 ? 'rainbow_100coinstoday' : 'rainbow_maxQuoinsToday';
 }
 
 /** The sound a rainbow plays (players/player.js 3038-3065), or null. */

@@ -120,7 +120,8 @@ describe('tools/overlays/build.mjs', () => {
     // G678 added 0.5 MB: the 27 one-frame letter indicators (about 18 KB each).
     // G892 added 0.24 MB: the nine skill-package words other players see in a bubble (16-64 KB each).
     // W265 added ~4.2 MB: rainbow_goodjob, emo_bear_hug, firefly_jar_plus_one, rook_fly_up, sonic_boom, rook_familiar, and 5 machine pop-outs.
-    assert.ok(total < 24_000_000, `${total} bytes in all`);
+    // I1110 added 1.5 MB: rainbow_maxQuoinsToday, like the other rainbows.
+    assert.ok(total < 25_000_000, `${total} bytes in all`);
   });
 
   it('is not one of the overlay-art keys (two manifests, no overlap)', () => {
@@ -153,6 +154,18 @@ describe('OVERLAY_USES against GSJS', { skip: !hasGsjs && 'glitch-GameServerJS i
     assert.equal(OVERLAY_USES.rainbow_150coinstoday.sound, undefined);
   });
 
+  it('I1110: the day\'s quoin limit shows an arc that names it: 100, 150, or "max quoins today!"', async () => {
+    const { OVERLAY_USES, RAINBOW, quoinLimitRainbow } = await overlays();
+    const { quoinDailyLimitFor } = await import('../public/js/quoins.js?v=42ba405b');
+    assert.equal(quoinLimitRainbow(quoinDailyLimitFor([])), 'rainbow_100coinstoday');
+    for (const tier of [1, 2, 3, 4]) assert.equal(quoinLimitRainbow(quoinDailyLimitFor([`daily_quoin_limit_${tier}`])), 'rainbow_maxQuoinsToday', `tier ${tier}`);
+    assert.equal(quoinLimitRainbow(quoinDailyLimitFor(['daily_quoin_limit_5'])), 'rainbow_150coinstoday');
+    assert.equal(quoinLimitRainbow(200), 'rainbow_maxQuoinsToday');
+    const u = OVERLAY_USES.rainbow_maxQuoinsToday;
+    assert.deepEqual([u.wh, u.durationMs, u.loop, u.sound], [RAINBOW.wh, 4000, false, 'RAINBOW_100COINSTODAY']);
+    assert.equal(manifest.rainbow_maxQuoinsToday.src, 'glitch-overlays/rainbow_maxQuoinsToday.fla');
+  });
+
   it('I1054: rainbow_youdidit for High Jumper, the Rook Egg and Rainbow Run (inc_quests.js 413-415, 1282-1285)', async () => {
     const { OVERLAY_USES, rainbowSound, setMoreOverlays, showRainbow } = await overlays();
     const quests = src('players/inc_quests.js');
@@ -163,7 +176,7 @@ describe('OVERLAY_USES against GSJS', { skip: !hasGsjs && 'glitch-GameServerJS i
     const first = JSON.parse(read('assets/sprites/overlays/overlays.json'));
     assert.ok(first.rainbow_youdidit && !manifest.rainbow_youdidit);
     assert.ok(existsSync(join(pub, 'assets/sprites/overlays', first.rainbow_youdidit.file)));
-    const { SOUND_ALIASES, SOUND_FILES } = await import('../public/js/sound-keys.js');
+    const { SOUND_ALIASES, SOUND_FILES } = await import('../public/js/sound-keys.js?v=71dadd69');
     const key = rainbowSound('rainbow_youdidit');
     assert.equal(key, 'RAINBOW_YOUDIDIT');
     assert.ok(existsSync(join(pub, SOUND_FILES[key] || SOUND_FILES[SOUND_ALIASES[key]])), 'its sound is a file we ship');
@@ -427,7 +440,7 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
   });
 
   it('G446: the other rainbows keep SVG frames too, each under 1 MB, and their callers pass the resolution', () => {
-    for (const key of ['rainbow_100coinstoday', 'rainbow_150coinstoday', 'rainbow_maxrelax', 'rainbow_spindoctor', 'rainbow_superdonation', 'rainbow_randomkindness', 'charades_gameover']) {
+    for (const key of ['rainbow_100coinstoday', 'rainbow_150coinstoday', 'rainbow_maxQuoinsToday', 'rainbow_maxrelax', 'rainbow_spindoctor', 'rainbow_superdonation', 'rainbow_randomkindness', 'charades_gameover']) {
       const m = manifest[key];
       assert.equal(m.vector.file, `${key}.frames.json`, key);
       assert.equal(m.vector.order.length, m.frames, key);
@@ -677,7 +690,7 @@ describe('wiring', () => {
   const game = read('game.js');
   it('game.js: quoin limit, super harvest, wheel and donation rainbows; musicblock notes; the phantom; the solo Hog Haul countdown', () => {
     assert.match(game, /import \{[^}]*showRainbow[^}]*\} from '\.\/js\/overlays\.js\?v=[0-9a-f]{8}'/);
-    assert.match(game, /playerRainbow\(dailyLimit === 150 \? 'rainbow_150coinstoday' : 'rainbow_100coinstoday'\)/);
+    assert.match(game, /playerRainbow\(quoinLimitRainbow\(dailyLimit\)\)/);
     assert.match(game, /function announceQuoinLimit\(dailyLimit\) \{\s*\/\/[^\n]*\n\s*if \(paradiseIsInstanced\(\)\) return;/);
     assert.match(game, /playerRainbow\('rainbow_superharvest'/);
     assert.match(game, /playerRainbow\('rainbow_spindoctor'\)/);

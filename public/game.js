@@ -38,7 +38,7 @@ import {
 } from './js/action-timing.js?v=96c5a299';
 import { createWordProgressView, wordAnchor, heldActionDelta, MAX_PUSH_DOWN } from './js/word-progress.js?v=2f5a0bea';
 // G374/G375/G378: Tiny Speck's quoin-limit and super-harvest rainbows and the musicblock notes.
-import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=e70fb683';
+import { OVERLAY_USES, playCountdownArt, playOverlay, quoinLimitRainbow, rainbowSound, showRainbow } from './js/overlays.js?v=e70fb683';
 import {
   createQuestState,
   assignQuest,
@@ -22560,7 +22560,7 @@ function grabWorldQuoin(q, shared = null) {
 
 /**
  * G374 stats_add_quoins_today (inc_stats.js 686-699), the quoin that reaches the day's limit: the
- * source's prompt, not a window (report 132), and the rainbow, the 150 cap's own; in Paradise neither.
+ * source's prompt, not a window (report 132), and the rainbow (I1110: overlays.js quoinLimitRainbow); in Paradise neither.
  */
 function announceQuoinLimit(dailyLimit) {
   // G911: in it (a run held at a party is not Paradise).
@@ -22568,7 +22568,7 @@ function announceQuoinLimit(dailyLimit) {
   engine.prompt(quoinLimitPrompt());
   // The prompt says it this time; the at-the-limit line (quoinLimitTouched) waits its minute from here.
   quoinLimitNoticeAt = Date.now();
-  playerRainbow(dailyLimit === 150 ? 'rainbow_150coinstoday' : 'rainbow_100coinstoday');
+  playerRainbow(quoinLimitRainbow(dailyLimit));
 }
 
 /**

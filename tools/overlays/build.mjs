@@ -64,7 +64,7 @@ const small = (k, extra = {}) => ({ fla: fla(k), scale: 2, step: 1, webp: 0.85, 
 // js/skill-bubbles.js), so those are built, small.
 const word = (k, extra = {}) => small(k, { motionAlpha: true, ...extra });
 // G441/G446: every 400 px rainbow also keeps its frames as SVG (vector), drawn sharp on dense screens.
-const rainbow = (k) => ({ fla: fla(k), scale: 1.25, step: 1, webp: 0.8, vector: true });
+const rainbow = (k, extra = {}) => ({ fla: fla(k), scale: 1.25, step: 1, webp: 0.8, vector: true, ...extra });
 /** letter_A_overlay ... letter_Z_overlay and letter_heart_overlay (glitch-overlays). */
 export const LETTER_KEYS = Object.freeze([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((c) => `letter_${c}_overlay`).concat('letter_heart_overlay'));
 
@@ -78,6 +78,8 @@ export const OVERLAYS = Object.freeze({
   // G374-G376, G373, G432 show_rainbow (players/player.js 3014-3029): 400 x 400 over the 330 x 200 stage.
   rainbow_100coinstoday: rainbow('rainbow_100coinstoday'),
   rainbow_150coinstoday: rainbow('rainbow_150coinstoday'),
+  // I1110: "max quoins today!", for the days' limits the two above do not name (js/overlays.js quoinLimitRainbow).
+  rainbow_maxQuoinsToday: rainbow('rainbow_maxQuoinsToday', { webp: 0.7 }),
   rainbow_maxrelax: rainbow('rainbow_maxrelax'),
   rainbow_superharvest: rainbow('rainbow_superharvest'),
   rainbow_spindoctor: rainbow('rainbow_spindoctor'),
