@@ -572,8 +572,11 @@ export const TREEHOUSE = Object.freeze({
    * (art y, the deck's underside), the room under the deck and its shelf's from art x `lowX` below,
    * behind the art from `lowStart` (its underside curves in there). Lane treetop1206: the wall's strip starts
    * at `topY` (the roof's eave line, roof.eave.y), so the cut log end is not drawn out flat above it.
+   * W311 (a player's snap, 2026-12-29): one column drawn out read as flat streaks beside the door on a wide
+   * window. The wall and deck are the art's own last piece now, `pieceX` (past the ivy) to the cut, turned over
+   * and over (treehouseEdgePieces); the dark room under the deck is still its column.
    */
-  edge: Object.freeze({ w: 900, splitY: 532, lowX: 1145, lowStart: 1240, topY: 149 }),
+  edge: Object.freeze({ w: 900, splitY: 532, lowX: 1145, lowStart: 1240, topY: 149, pieceX: 1217 }),
   /**
    * The roof (lane treetop1206, G1376; Austin 2026-12-06: "Can we finish the artwork on the top of the
    * treehouse?"; ours, inventions treehouse-room). The art is cut flat at its top (the SWF's one shape is the
@@ -666,6 +669,14 @@ export function treehouseRoof() {
     wall: { ...R.wall, y: T.artTop },
     length: Math.round(total),
   };
+}
+
+const SOFT_END = 3;
+/** W311: the wall and deck past the art's cut: its last piece, turned over so each meets the one before it. [{ x, flip }], x its left. PURE. */
+export function treehouseEdgePieces(T = TREEHOUSE) {
+  // Clear of the art's soft last pixels, which showed as a line down each join.
+  const w = T.artW - SOFT_END - T.edge.pieceX;
+  return Array.from({ length: Math.ceil((T.edge.w + SOFT_END) / w) }, (_, i) => ({ x: T.artW - SOFT_END + i * w, w, flip: i % 2 === 0 }));
 }
 
 /**

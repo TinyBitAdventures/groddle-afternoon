@@ -1,6 +1,6 @@
 /**
  * The treehouse store's pictures (js/treehouse-store.js; idea I883): the ladder under the deck, the hatch in it with
- * the ladder's top standing out, and a Ground treehouse's earth with a hollow left for the store. The hatch
+ * the ladder's top flush with the hole (Austin 2026-12-29: it stood out over the deck, in front of the furniture), and a Ground treehouse's earth with a hollow left for the store. The hatch
  * (hatch_hole_back, hatch_hole_middleplus_frame) and the ladder (groddle_ladder_tile_*_basicWood) are Tiny Speck's
  * decos (CC0). `deco` draws one: homes-feature.js decoSprite. For your treehouse and one you visit alike.
  */
@@ -38,11 +38,16 @@ export function treehouseStoreSprites(engine, deco, floorY = 620) {
   const hatch = new PIXI.Container();
   const dark = new PIXI.Graphics();
   const w = HOLE.w;
-  dark.poly([-w / 2 + 12, 0, -w / 2 + 40, -HOLE.h + 7, w / 2 - 22, -HOLE.h + 7, w / 2 - 40, 0]).fill({ color: 0x14110c, alpha: 0.92 });
+  const inside = [-w / 2 + 12, 0, -w / 2 + 40, -HOLE.h + 7, w / 2 - 22, -HOLE.h + 7, w / 2 - 40, 0];
+  dark.poly(inside).fill({ color: 0x14110c, alpha: 0.92 });
   hatch.addChild(dark, deco(PIXI, HOLE, 0, 0));
-  // The ladder's top, out of the hole: its foot sits behind the foreground front frame (`front` below).
-  for (const y of [-2, -2 - RUNG.h + 1]) hatch.addChild(deco(PIXI, RUNG, 0, y));
-  Object.assign(hatch, { x: S.hatchX, y: floorY + HATCH_DY, zIndex: 9, label: 'treehouse-store-hatch', _worldHitW: 96, _worldHitH: 100 });
+  // The ladder's top, seen down in the hole and cut off at its rim: nothing of it stands over the deck.
+  const rung = deco(PIXI, RUNG, 0, -2);
+  const rim = new PIXI.Graphics();
+  rim.poly(inside).fill(0xffffff);
+  rung.mask = rim;
+  hatch.addChild(rim, rung);
+  Object.assign(hatch, { x: S.hatchX, y: floorY + HATCH_DY, zIndex: 9, label: 'treehouse-store-hatch', _worldHitW: 96, _worldHitH: 44 });
 
   // Foreground cover above avatars (zIndex 85): the deck's front edge and beam sliced from the room art plus the
   // hatch's front lip (`FRAME`), so climbing down or up passes cleanly through the hole instead of in front of it.

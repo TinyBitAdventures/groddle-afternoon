@@ -75,18 +75,19 @@ const {
   treehouseWayThere,
   TREEHOUSE_GROUND_YARD,
   setTreehouseGround,
-} = await import('../public/js/treehouse.js?v=8fa3ef86');
+  treehouseEdgePieces,
+} = await import('../public/js/treehouse.js?v=ccd0b41a');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=517cec7b');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=e8e86e36');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=5b4a8917');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=f5dd67dd');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=078eface');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=ee5132e9');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=e708da46');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=4d1e9a2f');
 const { groundYAt } = await import('../public/js/quarter.js?v=212c234b');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=573fefe2');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=61ffa49c');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=51b9334f');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=33e69f44');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=4ded635c');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=837d2aa3');
@@ -744,9 +745,15 @@ describe('the room: walk lines, walls, the door out and furniture', () => {
     assert.equal(await homesFeature.enterTreehouse({ street: BLOCK, x: -650, label: 'Doon Way Treehouses' }, homeEngine()), true);
     const scene = homesFeature.homeScene('interior', homeEngine());
     const edges = scene.background.edges;
-    assert.deepEqual(edges.map((e) => e.label), ['treehouse-room-edge', 'treehouse-room-edge-low']);
-    assert.equal(edges[0].x, TREEHOUSE.artW - 1);
-    assert.ok(edges[1].x < TREEHOUSE.artW - 80 && edges[1].zIndex < scene.background.art.zIndex, 'the low strip behind the curved underside');
+    // W311: the wall is the art's last piece turned over and over (one column drawn out read as streaks), first a mirror of the end.
+    const pieces = treehouseEdgePieces();
+    assert.deepEqual(edges.map((e) => e.label), [...pieces.map(() => 'treehouse-room-edge'), 'treehouse-room-edge-low']);
+    assert.ok(pieces[0].x < TREEHOUSE.artW && pieces[0].x >= TREEHOUSE.artW - 4, 'over the soft last pixels');
+    assert.equal(pieces[0].flip, true);
+    pieces.forEach((p, i) => assert.ok(!i || (p.x === pieces[i - 1].x + p.w && p.flip !== pieces[i - 1].flip), 'each meets the one before it'));
+    assert.ok(pieces.at(-1).x + pieces[0].w >= TREEHOUSE.artW - 1 + TREEHOUSE.edge.w, 'to the end');
+    const low = edges.at(-1);
+    assert.ok(low.x < TREEHOUSE.artW - 80 && low.zIndex < scene.background.art.zIndex, 'the low strip behind the curved underside');
     assert.ok(TREEHOUSE.edge.w >= 760, 'wider than the drawer and a wide window can show');
     assert.ok(TREEHOUSE.sky.x1 >= TREEHOUSE.artW + TREEHOUSE.edge.w, 'sky behind it all');
   });
