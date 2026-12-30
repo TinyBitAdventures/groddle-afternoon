@@ -92,7 +92,7 @@ export function restorationContent() {
     band('recent', true, 'Recently restored', [
       p('section-lead', 'The latest additions and fixes, straight from the project’s history.'),
       data('recent'),
-      p('recent-more', '<a href="/restoration/history/">See every change, day by day</a> · <a href="/changelog/">Build notes</a> for the nights before that'),
+      p('recent-more', '<a href="/whats-new/">See every change, day by day</a> · <a href="/changelog/">Build notes</a> for the nights before that'),
     ]),
     band('honest', false, 'What can’t come back, and how the rest was made', [
       group('div', 'honest', null, [

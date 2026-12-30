@@ -26,5 +26,6 @@ it('refuses a group with anything else in it, and maker links standing elsewhere
 
 it('the parent page links to all three', () => {
   const php = readFileSync(join(SITE_DIR, 'src/MapsPages.php'), 'utf8');
-  for (const s of ['href="/map-maker/"', 'href="/clothing-maker/"', "['makeMap']"]) assert.ok(php.includes(s), s);
+  const cards = php.slice(php.indexOf('MAKER_CARDS = ['), php.indexOf('];', php.indexOf('MAKER_CARDS = [')));
+  for (const s of ["['/clothing-maker/', 'Make clothes'", "[self::PATH, 'Make a map'", "['/map-maker/', 'About the map maker']"]) assert.ok(cards.includes(s), s);
 });

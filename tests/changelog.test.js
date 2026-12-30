@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARCHIVE_COMMIT, archiveHtml, extractPosts } from '../tools/changelog/extract.mjs';
-import { buildPages, loadPosts, staleFiles, historySince } from '../tools/changelog/build.mjs';
+import { buildPages, loadPosts, staleFiles } from '../tools/changelog/build.mjs';
 import { parse, findAll, hasClass, plain, textRuns } from '../tools/changelog/html.mjs';
 import { servedByMinn } from './minn-served.js';
 
@@ -117,17 +117,14 @@ describe('notes: the pages', () => {
     for (const d of drafts) assert.ok(!index.includes(d.slug), d.slug);
   });
 
-  it('every post links to the history page and to its neighbours', () => {
-    const since = historySince();
+  it('every post links to the updates page and to its neighbours', () => {
     for (const [i, post] of published.entries()) {
       const page = pageOf(post);
-      if (post.date >= since) assert.ok(page.includes(`restoration/history/#d-${post.date}`), post.slug);
-      else assert.ok(page.includes('href="../../restoration/history/"'), post.slug);
+      assert.ok(page.includes('href="../../whats-new/"'), post.slug);
+      assert.ok(!page.includes('restoration/history'), post.slug);
       if (published[i + 1]) assert.ok(page.includes(`href="../${published[i + 1].slug}/" rel="prev"`), post.slug);
       if (published[i - 1]) assert.ok(page.includes(`href="../${published[i - 1].slug}/" rel="next"`), post.slug);
     }
-    assert.ok(pageOf(data.posts.find((p) => p.slug === '2026-10-19-whole-world')).includes('#d-2026-10-19'));
-    assert.ok(!pageOf(data.posts.find((p) => p.slug === '2026-07-20-first-spark')).includes('#d-'));
   });
 
   it('drafts are built but unlisted, marked noindex and say Draft (when there are any)', () => {
@@ -193,7 +190,6 @@ describe('notes: the site header', () => {
   const pages = [
     { file: 'index.html', prefix: '' },
     { file: 'restoration/index.html', prefix: '../', current: 'restoration' },
-    { file: 'restoration/history/index.html', prefix: '../../', current: 'restoration' },
     { file: 'compare/index.html', prefix: '../', current: 'compare' },
     { file: 'changelog/index.html', prefix: '../', current: 'changelog' },
     ...data.posts.map((p) => ({ file: `changelog/${p.slug}/index.html`, prefix: '../../', current: 'changelog' })),

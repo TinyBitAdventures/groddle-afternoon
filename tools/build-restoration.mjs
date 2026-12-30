@@ -262,8 +262,9 @@ function gitStats() {
 
 /**
  * Every player-visible change (📦 NEW, 👌 IMPROVE, 🐛 FIX commits), newest first, with each commit's
- * "- " bullets, for /restoration/history/, plus `activity`: every commit of the three repos counted by
- * day (the page's heatmap). Written to history.json beside data.json; it is all git metadata, so --check
+ * "- " bullets, plus `activity`: every commit of the three repos counted by
+ * day. Written to history.json beside data.json, for the Numbers page (research/social/numbers.mjs); the page that
+ * drew it gave way to What's New (Austin 2026-12-30). It is all git metadata, so --check
  * ignores it like the git block (tests check the per-day counts against the changes instead).
  * `refs` names the site and server revisions to count (a deploy passes the release's tags; default HEAD).
  */

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Puts Fathom's snippet into the built game's static pages at deploy time (tools/deploy/kinsta.sh), so
- * groddleafternoon.com counts the homepage, /play/, /play/online/, /compare/, the history page and the
+ * groddleafternoon.com counts the homepage, /play/, /play/online/, /compare/ and the
  * item pages. Kinsta serves those folders' index.html itself, so the theme's head (groddle-afternoon-site
  * Extension::head, which carries the same snippet for the pages Minn renders) never reaches them. The
  * repo's own pages stay without it: groddle.localhost is never counted.

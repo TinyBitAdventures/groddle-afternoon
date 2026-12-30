@@ -15,7 +15,6 @@ import { fileURLToPath } from 'node:url';
 import { CHECKLIST, GROUPS, STATUS } from '../tools/restoration/checklist.mjs';
 import { SHOTS } from '../tools/restoration/shots.mjs';
 import { buildRestorationData, comparable, commitKind, dayActivity, historyLog, releaseInfo, soundStats } from '../tools/build-restoration.mjs';
-import * as heat from '../public/restoration/history/heatmap.js?v=bb1775c2';
 import { execFileSync } from 'node:child_process';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { ROOM_NOTES } from '../tools/restoration/rooms.mjs';
@@ -151,15 +150,15 @@ describe('every-change history', () => {
     assert.equal(since, changes[changes.length - 1].date);
   });
 
-  it('has a page that reads history.json and is linked from the report', () => {
-    const page = readFileSync(join(root, 'public/restoration/history/index.html'), 'utf8');
-    assert.match(page, /history\.js/);
-    assert.match(readFileSync(join(root, 'public/restoration/history/history.js'), 'utf8'), /\.\.\/history\.json/);
-    assert.match(readFileSync(join(root, 'public/restoration/index.html'), 'utf8'), /href="history\/"/);
+  it('has no page of its own any more: the report links What\'s New, and the file stays for the Numbers page', () => {
+    assert.equal(existsSync(join(root, 'public/restoration/history')), false);
+    assert.match(readFileSync(join(root, 'public/restoration/index.html'), 'utf8'), /<p class="recent-more"><a href="\.\.\/whats-new\/">/);
   });
 });
 
-describe('every-change heatmap', () => {
+describe('commits by day', () => {
+  /** The day's game commits a player would notice. */
+  const listedCount = (activity, date) => { const g = activity.days[date]?.game || {}; return (g.new || 0) + (g.improve || 0) + (g.fix || 0); };
   // The day's player-visible changes, counted from the list itself.
   const listed = (changes) => {
     const by = {};
@@ -176,7 +175,7 @@ describe('every-change heatmap', () => {
     assert.equal(games, unique.size);
     const byDay = listed(changes);
     for (const date of new Set([...Object.keys(byDay), ...Object.keys(activity.days)])) {
-      assert.equal(heat.listedCount(activity, date), byDay[date] || 0, date);
+      assert.equal(listedCount(activity, date), byDay[date] || 0, date);
     }
     for (const [date, tags] of Object.entries(activity.releases)) {
       assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
@@ -189,7 +188,7 @@ describe('every-change heatmap', () => {
     assert.ok(log.activity && log.activity.days, 'history.json has no activity: run node tools/build-restoration.mjs');
     const byDay = listed(log.changes);
     for (const date of new Set([...Object.keys(byDay), ...Object.keys(log.activity.days)])) {
-      assert.equal(heat.listedCount(log.activity, date), byDay[date] || 0, date);
+      assert.equal(listedCount(log.activity, date), byDay[date] || 0, date);
     }
   });
 
@@ -219,90 +218,5 @@ describe('every-change heatmap', () => {
     assert.deepEqual(Object.keys(a.days), ['2026-11-02', '2026-11-04']);
     assert.deepEqual(a.days['2026-11-04'], { game: { new: 1, fix: 1 }, server: { test: 1 } });
     assert.deepEqual(a.releases, { '2026-11-04': ['game v0.2.0', 'server v0.1.0'] });
-    const t = heat.dayTotals(a, '2026-11-04');
-    assert.deepEqual(t, { date: '2026-11-04', total: 3, repos: { game: 2, server: 1 }, kinds: { new: 1, fix: 1, test: 1 }, releases: ['game v0.2.0', 'server v0.1.0'] });
-    const lines = heat.describeDay(t);
-    assert.equal(lines[0], heat.dayName('2026-11-04'));
-    assert.equal(lines[1], '3 commits: game 2, server 1');
-    assert.equal(lines[2], 'New 1, Fixed 1, Tests 1');
-    assert.equal(lines[3], 'Released game v0.2.0, server v0.1.0');
-    assert.deepEqual(heat.describeDay(heat.dayTotals(a, '2026-11-03')).slice(1), ['No commits']);
-    assert.equal(heat.releaseText(['game v0.4.0', 'game v0.4.1', 'game v0.5.0', 'site v0.4.5']), 'game v0.4.0 to v0.5.0 (3 releases), site v0.4.5');
-  });
-
-  it('lays days out in Monday-first week columns with month labels', () => {
-    // 2026-10-19 is a Monday; 2026-11-04 a Wednesday.
-    const cols = heat.weekColumns('2026-10-21', '2026-11-04');
-    assert.equal(cols.length, 3);
-    assert.deepEqual(cols[0], [null, null, '2026-10-21', '2026-10-22', '2026-10-23', '2026-10-24', '2026-10-25']);
-    assert.deepEqual(cols[2], ['2026-11-02', '2026-11-03', '2026-11-04', null, null, null, null]);
-    assert.deepEqual(heat.monthLabels(cols), ['Oct', '', 'Nov']);
-    // Two labels in neighbouring columns: the first (a sliver of a month) gives way.
-    assert.deepEqual(heat.monthLabels(heat.weekColumns('2026-10-26', '2026-11-10')), ['', 'Nov', '']);
-    assert.deepEqual(heat.daySpan({ days: { '2026-10-20': {}, '2026-10-19': {} } }, '2026-11-04'), { from: '2026-10-19', to: '2026-11-04' });
-    assert.equal(heat.daySpan({ days: {} }), null);
-  });
-
-  it('shades by the quartiles of the days with commits', () => {
-    const steps = heat.levelSteps([0, 10, 20, 30, 40, 50]);
-    assert.deepEqual(steps, [20, 30, 40]);
-    assert.deepEqual([0, 5, 20, 21, 30, 40, 41, 500].map((n) => heat.levelOf(n, steps)), [0, 1, 1, 2, 2, 3, 4, 4]);
-    assert.deepEqual(heat.levelRanges(steps), ['No commits', '1 to 20 commits', '21 to 30 commits', '31 to 40 commits', '41 or more commits']);
-  });
-
-  it('filters the list to a picked day, keeps it in the address, and moves by arrow keys', () => {
-    assert.deepEqual(heat.parseHash('#day=2026-11-04'), { kind: 'all', day: '2026-11-04' });
-    assert.deepEqual(heat.parseHash('#fix&day=2026-11-04'), { kind: 'fix', day: '2026-11-04' });
-    assert.deepEqual(heat.parseHash('#improve'), { kind: 'improve', day: '' });
-    assert.deepEqual(heat.parseHash('#day=tomorrow'), { kind: 'all', day: '' });
-    assert.deepEqual(heat.parseHash('#d-2026-10-19'), { kind: 'all', day: '' });
-    assert.equal(heat.formatHash({ kind: 'fix', day: '2026-11-04' }), '#fix&day=2026-11-04');
-    assert.equal(heat.formatHash({ kind: 'all', day: '' }), '');
-    const changes = [
-      { date: '2026-11-04', kind: 'fix', text: 'Piggy fix', details: [] },
-      { date: '2026-11-04', kind: 'new', text: 'Tower', details: ['piggy inside'] },
-      { date: '2026-11-03', kind: 'fix', text: 'Other', details: [] },
-    ];
-    assert.deepEqual([...heat.groupChanges(changes, { day: '2026-11-04' })].map(([d, l]) => [d, l.length]), [['2026-11-04', 2]]);
-    assert.deepEqual([...heat.groupChanges(changes, { day: '2026-11-04', kind: 'fix' }).values()].flat().map((c) => c.text), ['Piggy fix']);
-    assert.deepEqual([...heat.groupChanges(changes, { query: 'piggy' }).values()].flat().length, 2);
-    assert.equal(heat.groupChanges(changes, { day: '2026-11-01' }).size, 0);
-    const activity = { repos: ['game'], days: { '2026-11-04': { game: { fix: 1 } } } };
-    assert.equal(heat.selectableDay('2026-11-04', activity), true);
-    assert.equal(heat.selectableDay('2026-11-03', activity), false, 'a day with no commits is not pickable');
-    assert.equal(heat.selectableDay('2026-11-03', null, changes), true, 'without activity a listed day still is');
-    const span = { from: '2026-10-19', to: '2026-11-04' };
-    assert.equal(heat.stepDay('2026-11-04', 'ArrowLeft', span), '2026-10-28');
-    assert.equal(heat.stepDay('2026-11-04', 'ArrowUp', span), '2026-11-03');
-    assert.equal(heat.stepDay('2026-11-04', 'ArrowRight', span), '2026-11-04', 'no day past the last');
-    assert.equal(heat.stepDay('2026-10-19', 'ArrowUp', span), '2026-10-19');
-    assert.equal(heat.stepDay('2026-10-28', 'Home', span), '2026-10-19');
-    assert.equal(heat.stepDay('2026-10-28', 'End', span), '2026-11-04');
-  });
-
-  it('is a labelled grid drawn from the theme tokens, hidden until the script draws it', () => {
-    const page = readFileSync(join(root, 'public/restoration/history/index.html'), 'utf8');
-    assert.match(page, /<section class="heat" id="heat" aria-labelledby="heat-title" hidden>/);
-    assert.match(page, /role="grid" aria-labelledby="heat-title" aria-describedby="heat-help"/);
-    assert.match(page, /id="day-clear"[^>]*>Show all</);
-    assert.doesNotMatch(page, /—/);
-    const script = readFileSync(join(root, 'public/restoration/history/history.js'), 'utf8');
-    assert.match(script, /from '\.\/heatmap\.js/);
-    assert.match(script, /'aria-label': describeDayLabel\(t\)/);
-    assert.match(script, /role: 'gridcell'/);
-    const css = readFileSync(join(root, 'public/restoration/restoration.css'), 'utf8');
-    const block = css.slice(css.indexOf('/* —— Every change: commits by day'));
-    assert.ok(block.length > 200);
-    assert.doesNotMatch(block, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i, 'heatmap colours come from the tokens');
-    for (const token of block.matchAll(/var\((--[\w-]+)\)/g)) {
-      if (['--cell', '--radius', '--radius-lg'].includes(token[1])) continue;
-      for (const theme of [':root {', ':root[data-theme="dark"] {']) {
-        const rules = css.slice(css.indexOf(theme), css.indexOf('}', css.indexOf(theme)));
-        assert.ok(rules.includes(`${token[1]}:`), `${token[1]} is defined for ${theme}`);
-      }
-    }
-    assert.match(block, /prefers-reduced-motion: reduce[^}]*\.heat-tip \{ animation: none/);
-    // A deploy counts the site and server at their tags, from the real clones.
-    assert.match(readFileSync(join(root, 'tools/deploy/kinsta.sh'), 'utf8'), /GRODDLE_SITE_DIR="\$SITE_REPO" \\\n\s+node tools\/build-restoration\.mjs --release=/);
   });
 });

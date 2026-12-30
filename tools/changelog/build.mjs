@@ -25,18 +25,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const pub = join(root, 'public');
 export const POSTS_FILE = join(here, 'posts.json');
-const HISTORY_FALLBACK_SINCE = '2026-10-19';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const attr = (s) => esc(plain(s));
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const parts = (iso) => iso.split('-').map(Number);
-/** "Monday 19 October 2026", as the history page names its days. */
-export const dayName = (iso) => {
-  const [y, m, d] = parts(iso);
-  return `${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]} ${y}`;
-};
 const monthName = (iso) => { const [y, m] = parts(iso); return `${MONTHS[m - 1]} ${y}`; };
 
 export function loadPosts(file = POSTS_FILE) {
@@ -44,14 +37,6 @@ export function loadPosts(file = POSTS_FILE) {
   // Newest first; posts on the same day keep their order in the file.
   data.posts = [...data.posts].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   return data;
-}
-
-export function historySince() {
-  try {
-    return JSON.parse(readFileSync(join(pub, 'restoration', 'history.json'), 'utf8')).since || HISTORY_FALLBACK_SINCE;
-  } catch {
-    return HISTORY_FALLBACK_SINCE;
-  }
 }
 
 /* —— Shared page parts ————————————————————————————————— */
@@ -92,7 +77,7 @@ ${body}
   <footer class="foot">
     <div class="wrap">
       <p>A <a href="https://tinybitadventures.com">fan remake</a> of Tiny Speck’s Glitch · <a href="${p}credits/">Credits</a> · <a href="${p}privacy-policy/">Privacy</a></p>
-      <p><a href="${p}">Home</a> · <a href="${p}play/">Play Groddle Afternoon</a> · <a href="${p}restoration/">Restoration report</a> · <a href="${p}restoration/history/">Every change</a></p>
+      <p><a href="${p}">Home</a> · <a href="${p}play/">Play Groddle Afternoon</a> · <a href="${p}restoration/">Restoration report</a> · <a href="${p}whats-new/">What’s New</a></p>
     </div>
   </footer>
 </body>
@@ -206,12 +191,8 @@ ${post.stat ? `        <aside class="note-stamp">
         <img src="${p}${esc(post.image.src)}" alt="${attr(post.image.alt)}"${post.image.width ? ` width="${post.image.width}" height="${post.image.height}"` : ''} loading="lazy" />
 ${post.image.caption ? `        <figcaption>${post.image.caption}</figcaption>\n` : ''}      </figure>` : '';
 
-  const covered = post.date >= ctx.since;
-  const history = covered
-    ? `<p>Every change made that day is listed on the history page, with what it did and where it came from.</p>
-        <p><a href="${p}restoration/history/#d-${post.date}">Every change on ${dayName(post.date)}</a></p>`
-    : `<p>This note is older than the day-by-day history, which starts on ${dayName(ctx.since).replace(/^\w+ /, '')}.</p>
-        <p><a href="${p}restoration/history/">Every change since then</a></p>`;
+  const history = `<p>Every change since the first release is on the What’s New page, by day or by version.</p>
+        <p><a href="${p}whats-new/">What’s New</a></p>`;
   const pager = (dir, label, other) => (other ? `<a class="note-pager-${dir}" href="../${other.slug}/" rel="${dir === 'older' ? 'prev' : 'next'}"><span>${label}</span>${other.title}</a>` : '<span></span>');
 
   return `
@@ -266,7 +247,7 @@ ${post.stat ? `              <p class="note-card-stat"><strong>${post.stat.num}<
       <p class="kicker">Groddle Field Notes · Notes</p>
       <h1>${data.archive?.heading || 'Notes'}</h1>
       <p class="lead">${data.archive?.lead || ''}</p>
-      <p class="note-index-intro">Longer write-ups of the work, one round at a time, newest first. For every single change since 19 October 2026, day by day, see <a href="../restoration/history/">Every change</a>.</p>
+      <p class="note-index-intro">Longer write-ups of the work, one round at a time, newest first. For every change, day by day, see <a href="../whats-new/">What’s New</a>.</p>
     </div>
   </header>
 
@@ -319,7 +300,7 @@ function redirectPage(published) {
 }
 
 /** Every file the blog owns, path relative to public/ to contents. */
-export function buildPages(data = loadPosts(), since = historySince()) {
+export function buildPages(data = loadPosts()) {
   const slugs = new Set();
   for (const post of data.posts) {
     if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(post.slug) || !post.slug.startsWith(post.date)) throw new Error(`bad slug ${post.slug}`);
@@ -337,8 +318,8 @@ export function buildPages(data = loadPosts(), since = historySince()) {
   for (const post of data.posts) {
     const i = published.indexOf(post);
     const ctx = post.draft
-      ? { since, older: published[0], newer: null }
-      : { since, older: published[i + 1], newer: published[i - 1] };
+      ? { older: published[0], newer: null }
+      : { older: published[i + 1], newer: published[i - 1] };
     files[`changelog/${post.slug}/index.html`] = page({
       p: '../../',
       title: `${plain(post.title)} · Groddle Field Notes`,

@@ -64,7 +64,7 @@ git -C "$here" worktree add --detach --quiet "$work/game" "$game_c"
 # The restoration and catalog builds read the original sources and the research inventory beside the game.
 for d in glitch-GameServerJS streets glitch-client glitch-items glitch-overlays research; do [ -e "$AUDIT/$d" ] && ln -s "$AUDIT/$d" "$work/$d"; done
 ln -s "$here/node_modules" "$work/game/node_modules"
-# The history page's heatmap counts the site and server commits too, at the tags this release names (the
+# The history the Numbers page reads counts the site and server commits too, at the tags this release names (the
 # export has no sibling clones, so it is pointed at the real ones, as the Code page below is).
 (cd "$work/game" && GRODDLE_SERVER_DIR=${GRODDLE_SERVER_DIR:-$AUDIT/groddle-afternoon-server} GRODDLE_SITE_DIR="$SITE_REPO" \
   node tools/build-restoration.mjs --release="$RELEASE" >/dev/null)
