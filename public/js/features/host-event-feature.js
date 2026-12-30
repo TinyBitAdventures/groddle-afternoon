@@ -10,14 +10,14 @@ import { asWritten } from '../html-text.js?v=4835aba1';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+import { createMinnAccount } from '../minn-account.js?v=8332fdd0';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 import { FURNITURE_PLATS } from '../furniture-plats-data.js?v=c15fdb7d';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=80a7d6ca';
-import { EVENT_LINK_EVENT } from '../chat-links.js?v=a4ca6cb5';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=d26d5ca9';
+import { EVENT_LINK_EVENT } from '../chat-links.js?v=abc82c0a';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,
@@ -63,7 +63,7 @@ import {
   refreshmentRecordOver,
   saveTakenRefreshments,
   validateEventPlan,
-} from '../host-event.js?v=04f0aa2f';
+} from '../host-event.js?v=18b40915';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';
@@ -2558,9 +2558,14 @@ export const hostEventFeature = {
       if (isHostEventStreetTsid(street?.tsid) && !activeEv) {
         const back = returnTo && !isHostEventStreetTsid(returnTo.tsid) ? returnTo : INTERROGATION_FALLBACK;
         const spot = Number.isFinite(back.x) && Number.isFinite(back.y) ? { spawnX: back.x, spawnY: back.y } : {};
-        setTimeout(() => {
+        setTimeout(async () => {
           if (isHostEventStreetTsid(engine?.streetTsid) && !activeEv && !leaving) {
-            engine.enter?.(back.tsid, { ...spot, bypassFeatureGates: true, teleport: true });
+            // As leaveEventRoom: a street that won't load must not leave them in the empty room.
+            const arrived = await engine.enter?.(back.tsid, { ...spot, bypassFeatureGates: true, teleport: true });
+            if (arrived === false && back.tsid !== INTERROGATION_FALLBACK.tsid) {
+              const landed = await engine.enter?.(INTERROGATION_FALLBACK.tsid, { bypassFeatureGates: true, teleport: true });
+              if (landed === false) engine.toast?.('This event is over. Open the Map and pick a street to leave.', 5000);
+            }
           }
         }, 300);
       }

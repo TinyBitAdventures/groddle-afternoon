@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=ca08a43b';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=b0abe547';
 import { plan, planHtml, queryFor, readQuery } from '../public/encyclopedia/planner-core.js?v=56b3b2f2';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -58,7 +58,7 @@ describe('encyclopedia: every recipe A to Z', () => {
   const az = read('encyclopedia/recipes/all/index.html');
   it('lists all of recipes.json once each, by what it makes, with filters', () => {
     const keys = Object.keys(recipes);
-    assert.equal(keys.length, 331); // +1: bog_sac_powder (I554)
+    assert.equal(keys.length, 332); // +1: bog_sac_powder (I554), +1: the Pocket-Size Potion (I1292)
     for (const k of keys) assert.equal(az.split(`<li class="rz-row" id="${k}"`).length - 1, 1, k);
     const names = [...az.matchAll(/<p class="rz-name">(?:<a [^>]*>)?([^<]+)/g)].map((m) => m[1].replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
     assert.deepEqual(names, names.slice().sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })));

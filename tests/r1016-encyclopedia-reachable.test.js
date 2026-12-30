@@ -14,12 +14,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=ca08a43b';
-import { FOX_RANGER_STORE } from '../public/js/foxes.js?v=cf8fb354';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=b0abe547';
+import { FOX_RANGER_STORE } from '../public/js/foxes.js?v=77944784';
 import { BUREAUCRACY_ITEMS } from '../public/js/bureaucracy.js?v=669e067a';
 import { FURNITURE_STORE, FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { SNAP_FRAME_OFFER } from '../public/js/snap-frame.js?v=6b274150';
-import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=756fec96';
+import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=e5c0b2a0';
 
 const root = join(import.meta.dirname, '..');
 const catalog = JSON.parse(readFileSync(join(root, 'public/encyclopedia/items/data.json'), 'utf8'));
@@ -45,7 +45,7 @@ describe('#1016: items the game gives read as in the game', () => {
     }
     assert.deepEqual(byId.get('furniture_snap_frame').sold, ['furniture'], 'sold by the Furniture Store');
     const page = readFileSync(join(root, 'public/encyclopedia/items/bag_cabinet_crap_3_3/index.html'), 'utf8');
-    assert.match(page, /Comes with your first home, when that is an apartment in Sabudana Drama Towers or Gregarious Towers\./);
+    assert.match(page, /Comes with your first home, when that is an apartment in Sabudana Drama Towers or Gregarious Towers or Egret Taun Towers\./);
   });
 
   it('no item a store, the starter kit or a first home gives is Never finished or Not yet', () => {
