@@ -290,10 +290,11 @@ describe('play/phone/ (the companion page)', () => {
   // 295 KB from 290 (2026-12-24, #1761 / W80): Appear offline switch on Account tab + #1792 save validation
   // in js/minn-account-core.js brought eager payload to 297,093 bytes (133 B over 290 KB).
   // 302 KB from 295 (2026-12-29): the header's The Game menu with its three drawn pictures (site-nav.css 4.2 KB, theme.js 2.4 KB).
-  it('stays small: everything it loads before a panel opens is under 302 KB', () => {
+  // 306 KB from 302 (2026-12-30, W323): js/reports.js reads the points each report earned (about 2.5 KB).
+  it('stays small: everything it loads before a panel opens is under 306 KB', () => {
     const files = ['play/phone/index.html', 'play/phone/phone.css', 'site/theme.js', 'site/site-nav.css', 'favicon.svg', ...eager];
     const bytes = files.reduce((n, f) => n + statSync(join(pub, f)).size, 0);
-    assert.ok(bytes < 302 * 1024, `${bytes} bytes`);
+    assert.ok(bytes < 306 * 1024, `${bytes} bytes`);
   });
 
   it('signs in with the game\'s own forms and the /play/online/ gate\'s session check', () => {
