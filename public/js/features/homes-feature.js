@@ -483,7 +483,7 @@ import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../lands
 import { payDrop } from './drops-feature.js?v=2f6f2598';
 import { rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, homeHeldCounts, isStorageClass, movesLoose, storagePickupLock } from '../home-storage.js?v=f43eb34f';
+import { STORAGE_TEXT, boxSiteUid, homeHeldCounts, isStorageClass, movesLoose, storagePickupLock } from '../home-storage.js?v=f43eb34f';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -517,6 +517,7 @@ import {
   slideDoor,
   unexpandHouseFloors,
 } from '../home-floors.js?v=6e7922b1';
+import { FLOOR_MOVE_TEXT, pieceArrivalX, pieceFloorAsk, pieceFloorHold, pieceFloorName, pieceFloorWays, pieceHolds, sendPieceToFloor } from '../home-piece-floor.js';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=44e03be4';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
@@ -8290,6 +8291,7 @@ function paintChoiceChanged(engine) {
 
 /** The selected piece's actions, floating by it (the old panel's selection card). */
 function furniturePop(engine) {
+  if (selected?.kind !== 'furniture' || placing || floorAsk?.id !== selected.id) floorAsk = null;
   if (selected?.kind !== 'furniture' || placing) return null;
   const item = placedItem(decor, selected.id);
   if (!item) return null;
@@ -8318,10 +8320,13 @@ function furniturePop(engine) {
       attrs: { 'data-home-action': 'foreground', 'data-home-fg': item.fg ? 'on' : 'off' },
       onClick: () => runFurnitureAction(engine, 'foreground'),
     }] : []),
+    ...floorButtons(engine, item),
     { label: 'Pick up', attrs: { 'data-home-action': 'pickup' }, onClick: () => runFurnitureAction(engine, 'pickup') },
   ];
+  // I1278: before a box or a cabinet leaves the floor others reach it on, the card says so and asks.
+  if (floorAsk?.id === item.id) return floorAskPop(engine, item, def);
   const extra = [];
-  let key = `f:${item.id}:${item.upgradeId || ''}:${item.facingRight}:${cleanScreenAngle(item.angle)}:${item.classTsid === SNAP_FRAME_CLASS ? frameOrientation(item) : ''}:${pieceLightLevel(item)}:${hasUnderLight(item) ? 1 : 0}:${fireplaceLit(item) ? 1 : 0}:${steward(engine) ? Number(item.tilt) || 0 : ''}:${item.fg ? 1 : 0}`;
+  let key = `f:${item.id}:${item.upgradeId || ''}:${item.facingRight}:${cleanScreenAngle(item.angle)}:${item.classTsid === SNAP_FRAME_CLASS ? frameOrientation(item) : ''}:${pieceLightLevel(item)}:${hasUnderLight(item) ? 1 : 0}:${fireplaceLit(item) ? 1 : 0}:${steward(engine) ? Number(item.tilt) || 0 : ''}:${item.fg ? 1 : 0}:${floorKey(engine, item)}`;
   if (item.classTsid === 'bag_furniture_sdb') {
     if (item.display) {
       actions.push({ label: `Take out ${item.display.count}`, attrs: { 'data-home-action': 'withdraw' }, onClick: () => runFurnitureAction(engine, 'withdraw') });
@@ -8362,6 +8367,122 @@ function furniturePop(engine) {
   // #1777: something stands behind it where it was clicked.
   const behind = behindHint();
   return { key: `${key}:${behind ? 1 : 0}`, title: pieceLabel(item, def.label), sub: [def.desc, behind].filter(Boolean).join(' '), actions, extra };
+}
+
+// ---------------------------------------------------------------------------
+// Send upstairs / Send downstairs (I1278, js/home-piece-floor.js)
+// ---------------------------------------------------------------------------
+
+/** The piece whose card asks before it leaves the ground floor ({ id, way }), and the one on its way (its id). */
+let floorAsk = null;
+let floorSending = 0;
+
+/** The floor you decorate, as js/home-piece-floor.js reads it, or null where there is only one. */
+function pieceFloorHere() {
+  if (inTower()) return scene.construction ? null : { tower: true, floor: scene.tower, count: towerApi.state()?.floors || 0 };
+  const floor = houseFloorHere();
+  return floor == null ? null : { tower: false, floor, count: floorCount(floors) };
+}
+
+function floorHold(engine, item) {
+  const shared = houseFloorHere() === 0 || inTower();
+  const sale = shared ? engine.query?.('furnitureSaleLock', decor, item.id, engine) : '';
+  return pieceFloorHold(decor, item, { ...(shared ? engine.query?.('storageFloorHold', item.id) || {} : {}), sale: typeof sale === 'string' ? sale : '' });
+}
+
+function floorButtons(engine, item) {
+  const here = pieceFloorHere();
+  if (!here) return [];
+  const why = floorSending ? FLOOR_MOVE_TEXT.sending : floorHold(engine, item);
+  return pieceFloorWays(item, here).map((way) => ({
+    label: FLOOR_MOVE_TEXT[way.dir],
+    title: why || FLOOR_MOVE_TEXT.tip(way.dir, { inside: pieceHolds(item), tower: here.tower }),
+    disabled: Boolean(why),
+    attrs: { 'data-home-action': `send-${way.dir}`, 'data-reason': why || false },
+    onClick: () => {
+      if (pieceFloorAsk(item, { ...here, online: engine.mode === 'multiplayer' })) {
+        floorAsk = { id: item.id, way };
+        syncFloating(engine, true);
+        document.querySelector('[data-home-action="send-keep"]')?.focus({ preventScroll: true });
+      } else sendPiece(engine, item.id, way);
+    },
+  }));
+}
+
+/** What the card is drawn again for. */
+function floorKey(engine, item) {
+  const here = pieceFloorHere();
+  return here ? `${here.floor}/${here.count}${floorSending ? 's' : ''}${floorHold(engine, item)}${pieceHolds(item) ? 'i' : ''}` : '';
+}
+
+function floorAskPop(engine, item, def) {
+  const { way } = floorAsk;
+  return {
+    key: `f:${item.id}:ask:${way.dir}`,
+    title: pieceLabel(item, def.label),
+    sub: pieceFloorAsk(item, { ...pieceFloorHere(), online: true }),
+    actions: [
+      { label: FLOOR_MOVE_TEXT.keep, attrs: { 'data-home-action': 'send-keep' }, onClick: () => { floorAsk = null; syncFloating(engine, true); } },
+      { label: FLOOR_MOVE_TEXT[way.dir], title: FLOOR_MOVE_TEXT.tip(way.dir, { inside: pieceHolds(item) }), attrs: { 'data-home-action': 'send-yes' }, onClick: () => { floorAsk = null; sendPiece(engine, item.id, way); } },
+    ],
+  };
+}
+
+/** Where the way in from the other floor stands on the floor a piece goes to: that end of the Door, or the elevator. */
+function floorWayIn(here, way) {
+  if (here.tower) return TOWER_GEO.elevatorX;
+  const link = floors.links.find((l) => l.floor === Math.min(here.floor, way.floor));
+  return link ? (way.dir === 'up' ? link.downX : link.upX) : 0;
+}
+
+/**
+ * The piece goes to the floor `way` names and you with it, still holding it. Online the site moves it first
+ * (HomePieceFloor.php): nobody else's take or buy falls in between, and a refusal leaves it where it is.
+ */
+async function sendPiece(engine, id, way) {
+  const here = pieceFloorHere();
+  const item = placedItem(decor, id);
+  if (!here || !item || floorSending) return false;
+  const from = decor;
+  const to = here.tower ? towerFloorDecor(way.floor) : houseFloorDecor(way.floor);
+  const stop = (msg) => {
+    floorSending = 0;
+    if (msg) engine.toast?.(msg, 3200);
+    renderBar(engine);
+    return false;
+  };
+  if (!to || floorHold(engine, item)) return stop(floorHold(engine, item));
+  const wayX = floorWayIn(here, way);
+  const x = pieceArrivalX(to, item, wayX);
+  let site = null;
+  if (engine.mode === 'multiplayer') {
+    floorSending = id;
+    syncFloating(engine, true);
+    try {
+      const ask = { from: pieceFloorName(here), to: pieceFloorName({ ...here, floor: way.floor }), id, class: item.classTsid, x };
+      site = await engine.query?.('storageFloorSend', ask, engine);
+      if (!site) return stop(FLOOR_MOVE_TEXT.failed);
+    } catch (err) {
+      return stop(err?.message || FLOOR_MOVE_TEXT.failed);
+    }
+  }
+  const was = here.tower || here.floor === 0 ? boxSiteUid(id, here.tower ? here.floor : null) : 0;
+  const res = sendPieceToFloor(from, to, id, { x, newId: site?.id || 0, was });
+  floorSending = 0;
+  if (!res.ok) return stop(res.msg);
+  const stay = decor === from && Boolean(scene);
+  if (selected?.id === id) selected = null;
+  engine.save();
+  engine.pushActivity?.(FLOOR_MOVE_TEXT.sent(pieceLabel(res.item, furnitureDef(res.item.classTsid).label), way.dir));
+  engine.setData?.('homeFloorSent', `${pieceFloorName(here)}>${pieceFloorName({ ...here, floor: way.floor })}:${res.item.id}`);
+  if (!stay) return true; // you left while it was on its way
+  setMode(engine, null);
+  const ok = here.tower ? await goToTowerFloor(engine, way.floor, wayX) : await goToHouseFloor(engine, way.floor, wayX);
+  if (!ok || decor !== to) return stop('') || true;
+  setMode(engine, 'decorate');
+  beginMove(engine, res.item.id);
+  carryWithKeys(engine, res.item);
+  return true;
 }
 
 // ---------------------------------------------------------------------------

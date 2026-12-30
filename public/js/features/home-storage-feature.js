@@ -65,6 +65,7 @@ import { scriptFromTag, scriptLabel } from '../teleportation.js?v=e1d74a64';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=7c10c3fa';
 import { homesFeature } from './homes-feature.js?v=39fa26d1';
+import { pieceSentOn } from '../home-piece-floor.js';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   SDB_PRICE_MAX,
@@ -607,6 +608,8 @@ function createSite() {
     stop: (uid) => call(`homes/boxes/${Number(uid)}`, { method: 'DELETE' }),
     reportSlip: (owner, uid, body) => askHome(owner, (id) => call(`homes/${id}/boxes/${Number(uid)}/slip/report`, { method: 'POST', body })),
     collect: (uid, op) => call(`homes/boxes/${Number(uid)}/collect`, { method: 'POST', body: { op } }),
+    /** I1278: a piece of mine to another floor, with everything still inside (HomePieceFloor.php). */
+    floor: (body) => call('homes/pieces/floor', { method: 'POST', body }),
     street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
     cabinet: (owner, uid) => askHome(owner, (id) => call(`homes/${id}/cabinets/${Number(uid)}`)),
   };
@@ -663,7 +666,9 @@ function applyOwnerOps(engine, ops) {
     // And in a model home of mine, by its number.
     const kind = place.treehouse ? 'treehouse' : place.apartment ? 'apartment' : place.model ? 'model' : '';
     const room = kind ? st?.roomParts?.(kind, place.room || 0)?.decor || null : place.tower == null ? ground : st?.towerDecor?.[place.tower] || null;
-    const left = applyOwnerOp(room, { kind: raw.kind, uid: place.id, classTsid: cls, n: raw.n, slot: Number.isInteger(raw.slot) ? raw.slot : null, ...(Array.isArray(raw.tags) ? { tags: raw.tags } : {}) }, { max: stackmax });
+    // I1278: a piece sent to another floor in the same moment keeps the number it had: the move is that one's.
+    const on = kind || room?.placed?.some((row) => row.id === place.id) ? null : pieceSentOn([ground, ...(st?.floors?.upper || []), ...(st?.towerDecor || [])], raw.uid);
+    const left = applyOwnerOp(on ? on.room : room, { kind: raw.kind, uid: on ? on.item.id : place.id, classTsid: cls, n: raw.n, slot: Number.isInteger(raw.slot) ? raw.slot : null, ...(Array.isArray(raw.tags) ? { tags: raw.tags } : {}) }, { max: stackmax });
     // #1055: a sold copy I took back out of the box meanwhile leaves the pack itself, words and all.
     if (left.takeTags) soldCopiesLeaveLast(engine, cls, left.takeTags);
     else if (left.take) plainCopiesLast(engine.toolState, cls, left.take);
@@ -1905,6 +1910,39 @@ export const homeStorageFeature = {
   /** homes-feature pick up (canPickup): a box with currants on it stays (online, the site's income). */
   storagePickupIncome(uid) {
     return ownBoxes.get(ownUid(uid))?.income || 0;
+  },
+
+  /** I1278: what a box still has to do on this floor before it may go: { selling, income } (online the site's word). */
+  storageFloorHold(id) {
+    const row = ownRow(id);
+    const b = ownBoxes.get(ownUid(id));
+    return { selling: b ? b.selling : Boolean(row && isSdbClass(row.classTsid) && row.selling === true), income: b?.income || 0 };
+  },
+
+  /**
+   * I1278: the site moves a piece of mine to another floor of the save it has, in one step. The game is saved first,
+   * so what it moves is what is here; an answer that got lost is asked for again under the same name, and changes
+   * nothing twice. Somebody's take that this page had not heard of yet is applied, saved, and it asks once more.
+   * Resolves to the site's answer; rejects with its words.
+   */
+  async storageFloorSend(body, engine) {
+    const ask = { ...body, op: newOpId('hpf'), writer: saveStore.writer || '' };
+    if ((await flush(engine)) === false) throw new Error(T.failed);
+    let last = null;
+    for (let i = 0; i < 3; i += 1) {
+      try {
+        return await siteApi().floor(ask);
+      } catch (err) {
+        last = err;
+        const busy = err?.code === 'groddle_piece_busy';
+        if (!busy && err?.status) throw err;
+        if (busy) {
+          await loadOwn(engine, { force: true });
+          await flush(engine);
+        }
+      }
+    }
+    throw last;
   },
 
   /** Put in <cabinet> on a pack stack's menu while a cabinet is open (the same move as a drag). */

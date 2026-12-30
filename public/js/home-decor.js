@@ -1829,6 +1829,8 @@ function normalizePlaced(row) {
   if (out.slot === 'floor' && !out.on && !out.builtInShelf && standingSets(classTsid).includes(row?.plat)) out.plat = row.plat;
   // #1984: a wall piece drawn over the floor furniture it hangs across (restackFurniture).
   if (out.slot === 'wall' && cleanOver(row?.over)) out.over = row.over;
+  // I1278: the number others knew it by before it was sent to this floor (js/home-piece-floor.js pieceSentOn).
+  if (Number.isInteger(row?.was) && row.was > 0 && row.was < 100000000) out.was = row.was;
   // Nudgery III (ours, js/home-steward.js): a small decoration's lean.
   const tilt = cleanTilt(row?.tilt);
   if (tilt) out.tilt = tilt;
