@@ -20,7 +20,8 @@
  *   (InteractionMenuController.as 869-875); the modal prompt holds two buttons (game.js
  *   prompt), so Block keeps Yes and Never mind and Report is the next row instead.
  * - Menu, Buddies: the People window's Buddies tab (SOCIALUI, Austin 2026-11-30, js/ui/social-window.js;
- *   Groups is its other tab): a search box and the order (Online first or A to Z), then your buddies
+ *   Groups is its other tab): a search box (a whole name finds a player who is not a buddy yet, I597,
+ *   js/buddy-find.js) and the order (Online first or A to Z), then your buddies
  *   online (IM filled, Visit quiet, the street they are on), who added you (Add back), offline (one
  *   line each) and who you block (Un-block, folded). Set as Destination, View Auctions, and Remove,
  *   Block and Report (red, last, each asking first) are in each row's ... menu.
@@ -93,6 +94,7 @@ import {
 } from '../buddies.js?v=3f9c3eec';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, pinVerbs } from '../buddy-pins.js?v=c29bd31b';
 import { AUCTION_TEXT } from '../auctions.js?v=d47622da';
+import { BUDDY_FIND_MAX, BUDDY_FIND_TEXT, createBuddyFind, nameHeld, wholeName } from '../buddy-find.js';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=ae564271';
 import { openReportView } from '../note-view.js?v=8406cba4';
@@ -108,9 +110,8 @@ const VERB_IDS = new Set([...Object.values(BUDDY_VERBS), ...Object.values(BUDDY_
 // not in js/buddies.js, which the phone page loads (tests/phone-companion.test.js keeps it under 282 KB).
 const PEOPLE_TEXT = Object.freeze({
   emptyTitle: 'No buddies yet',
-  emptyLine: 'Click another player to add them.',
+  emptyLine: 'Click another player to add them, or type their whole name above.',
   noMatch: 'No buddies match that',
-  noMatchLine: 'Try fewer letters.',
   search: 'Search buddies',
   here: 'Here with you',
   addedYouLine: 'Added you as a buddy',
@@ -127,6 +128,8 @@ const STYLE = `
 .buddies-panel .sw-row .buddy-what { cursor: pointer; }
 .buddies-panel .sw-row[data-online="false"] .buddy-av { opacity: 0.55; }
 .buddies-panel .sw-row[data-afk="true"] .social-dot { background: var(--warn, var(--c-gold-75b)); }
+.buddies-panel .buddies-find { padding: var(--sp-5) var(--sp-4) var(--sp-3); color: var(--text-muted); font-size: var(--fs-md); }
+.buddies-panel .sw-btn[data-buddies-find] { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .buddies-panel .sw-chip.is-afk { background: color-mix(in srgb, var(--c-gold-75b) 20%, transparent); color: var(--c-umber-51); }
 `;
 
@@ -188,13 +191,24 @@ function createSession(engine, client) {
   const tools = people.panels.buddies.tools;
   const listBox = people.panels.buddies.body;
   let query = '';
+  /** I597: what is typed, as typed, and the lookup of it (asked for: Enter or the button, never by typing). */
+  let typed = '';
+  const finder = createBuddyFind({ find: (name) => account.findPlayer(name), me: () => Number(client.me?.id) || 0, onChange: () => { if (shown()) renderList(); } });
+  /** What can be looked up now: a name none of your lists hold already ('' otherwise). */
+  const lookable = () => (list && typed && [...typed].length <= BUDDY_FIND_MAX && !nameHeld(list, typed) ? typed : '');
   /** Sections folded (Blocked starts folded), kept while the page is open. */
   const folded = new Set(['blocked']);
   // The tool bar: search, then the order (the drawer's Online first or A to Z, the same saved choice).
-  const search = swSearch(PEOPLE_TEXT.search, { attrs: { 'data-buddies-q': '' } });
+  const search = swSearch(PEOPLE_TEXT.search, { attrs: { 'data-buddies-q': '', enterkeyhint: 'search' } });
   search.input.addEventListener('input', () => {
-    query = String(search.input.value || '').trim().toLowerCase();
+    typed = wholeName(search.input.value);
+    query = typed.toLowerCase();
     renderList();
+  });
+  search.input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing || !lookable()) return;
+    e.preventDefault?.();
+    finder.look(lookable());
   });
   const sortSeg = swSeg(BUDDY_SORTS.map((id) => ({ id, label: BUDDY_SORT_TEXT[id], on: id === sortMode })), {
     role: 'toggle', small: true, label: BUDDY_SORT_TEXT.label, attrs: { 'data-buddies-sort': '' }, attr: 'data-buddies-sort-mode',
@@ -428,19 +442,50 @@ function createSession(engine, client) {
     people.say('buddies', note, noteTone);
   }
 
+  /**
+   * I597, under the buddies that match: Find a player named <what is typed>, then the player with exactly that
+   * name and Add buddy. Only their name shows: no picture, no street, not whether they are online.
+   * `line` is what the empty state says instead of its own words.
+   */
+  function findNodes() {
+    const name = lookable();
+    if (!name) return null;
+    const T = BUDDY_FIND_TEXT;
+    const at = finder.at(name);
+    if (at?.state === 'found') {
+      const p = at.player;
+      const row = swRow({
+        pic: faces.avatar({ id: p.id, name: p.name, face: '' }, { className: 'buddy-av' }), name: p.name, meta: T.told,
+        actions: [swBtn(T.add, { kind: 'primary', cls: 'buddy-act', attrs: { 'data-buddies-find-add': String(p.id) }, run: () => add(p), disabled: busy })],
+        attrs: { 'data-buddies-found': String(p.id) },
+      });
+      const { head, list: ul } = swSection(T.section, null);
+      ul.append(row);
+      return { line: T.found, nodes: [head, ul] };
+    }
+    if (at) return { line: { looking: T.looking, missing: T.missing, self: T.self }[at.state] || at.message || T.failed, nodes: [] };
+    const go = swBtn(T.go(name), {
+      attrs: { 'data-buddies-find': '' },
+      // The button goes with the redraw: the keys land on what came of it.
+      run: () => finder.look(name).then(() => (listBox.querySelector('[data-buddies-find-add]') || search.input).focus?.({ preventScroll: true })),
+    });
+    return { line: T.ask, go, nodes: [] };
+  }
+
   function listNodes() {
     if (!list) return [swEmpty('people', loading ? 'Loading…' : BUDDY_TEXT.failed, '')];
     const hit = (e) => !query || String(e.name || '').toLowerCase().includes(query);
     const sorted = sortBuddies(list.buddies, online, sortMode);
     const back = addedYouOnly(list);
-    if (!sorted.length && !back.length && !list.ignoring.length) return [swEmpty('people', PEOPLE_TEXT.emptyTitle, PEOPLE_TEXT.emptyLine, null, { 'data-buddies-empty': '' })];
+    if (!query && !sorted.length && !back.length && !list.ignoring.length) return [swEmpty('people', PEOPLE_TEXT.emptyTitle, PEOPLE_TEXT.emptyLine, null, { 'data-buddies-empty': '' })];
     const found = sorted.filter(hit);
     // #1926: the pinned ones have a section of their own over the rest, in either order.
     const pins = found.filter((b) => b.pinned);
     const mine = found.filter((b) => !b.pinned);
     const asked = back.filter(hit);
     const blocked = list.ignoring.filter(hit);
-    if (query && !found.length && !asked.length && !blocked.length) return [swEmpty('search', PEOPLE_TEXT.noMatch, PEOPLE_TEXT.noMatchLine)];
+    const more = findNodes();
+    if (query && !found.length && !asked.length && !blocked.length) return [swEmpty('search', PEOPLE_TEXT.noMatch, more?.line || '', more?.go || null, { role: 'status' }), ...(more?.nodes || [])];
     const nodes = [];
     const S = PEOPLE_TEXT.sections;
     if (pins.length) nodes.push(...section('pinned', BUDDY_PIN_TEXT.section, pins.map(buddyRow), { 'data-buddies-pinned': '' }));
@@ -457,6 +502,9 @@ function createSession(engine, client) {
     }
     if (asked.length) nodes.push(...section('added', S.addedYou, asked.map(addedRow), { 'data-buddies-reverse': '' }));
     if (blocked.length) nodes.push(...section('blocked', S.blocked, blocked.map(blockedRow), { 'data-buddies-ignoring': '' }));
+    // Some of your buddies match a part of it, and it may still be the whole name of someone else.
+    if (more?.nodes.length) nodes.push(...more.nodes);
+    else if (more) nodes.push(el('div', { class: 'buddies-find', role: 'status' }, more.line), ...(more.go ? [more.go] : []));
     return nodes;
   }
 

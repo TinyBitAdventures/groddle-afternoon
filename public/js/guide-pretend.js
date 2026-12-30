@@ -378,12 +378,13 @@
     ['PUT', /^buddies\/(\d+)\/pin$/, (m, b) => { if (b.on === true) pinned.add(Number(m[1])); else pinned.delete(Number(m[1])); return buddyAnswer(); }],
     ['POST', /^buddies\/ignores$/, (m, b) => { ignoring.add(Number(b.id)); buddies.delete(Number(b.id)); return buddyAnswer(); }],
     ['DELETE', /^buddies\/ignores\/(\d+)$/, (m) => { ignoring.delete(Number(m[1])); return buddyAnswer(); }],
-    ['GET', /^players\/(\d+)\/page$/, (m) => ({ listed: true, url: `/players/${nameOf(m[1]).toLowerCase().replace(/[^a-z0-9]+/g, '-')}/` })],
+    ['GET', /^players\/(\d+)\/page$/, (m) => ({ listed: true, url: `/players/${nameOf(m[1]).toLowerCase().replace(/[^a-z0-9]+/g, '-')}/`, level: cast.get(Number(m[1]))?.level || 12 })],
     ['POST', /^players\/(\d+)\/report$/, (m, b) => {
       if (b.alsoBlock === true) { ignoring.add(Number(m[1])); buddies.delete(Number(m[1])); }
       return [201, { status: 'reported', ticket: 1, lines: 5, urgent: false, blocked: b.alsoBlock === true }];
     }],
-    ['GET', /^chat\/people\/find$/, (m, b, q) => ({ player: byName(q.get('name')) ? who(byName(q.get('name')).id) : null })],
+    // Whole names only, as the site's (ChatPeople::find).
+    ['GET', /^chat\/people\/find$/, (m, b, q) => { const p = [...cast.values()].find((c) => c.name.toLowerCase() === String(q.get('name') || '').toLowerCase()); return { player: p ? who(p.id) : null }; }],
 
     ['GET', /^groups$/, groupsAnswer],
     ['PUT', /^groups\/chats$/, (m, b) => { chats = { channels: b.channels || [], muted: b.muted || [], closed: b.closed || [], quiet: b.quiet || [] }; return { chats }; }],
@@ -805,7 +806,7 @@
 
   /** Kinds the game sends that ask for no answer. */
   const QUIET = new Set(['active', 'afk', 'buddy_tell', 'feat_add', 'feat_ack', 'garden_ack', 'garlic_breath', 'gift_holds', 'greeter_mute', 'greeter_sync', 'hi_ack', 'hi_hit', 'home_access_tell', 'home_key_tell', 'home_pass', 'im_read', 'listen_set',
-    'love_set', 'mail_tell', 'meteor_sync', 'new_ur_sync', 'obj_dig', 'obj_mine', 'owed_ack', 'patch_ack', 'pets_put', 'project_ack', 'quoin_status', 'radiance_watch', 'rook_attacks', 'rook_sync', 'summon_paid', 'trade_ack', 'verb_landed', 'verbs_influence', 'seat', 'hall_goals_sync', 'hall_shrine_sync', 'birthday_sync', 'event_sync', 'emote_off']);
+    'love_set', 'mail_tell', 'meteor_sync', 'new_ur_sync', 'obj_dig', 'obj_mine', 'owed_ack', 'patch_ack', 'pets_put', 'project_ack', 'quoin_status', 'radiance_watch', 'rook_attacks', 'rook_sync', 'summon_paid', 'trade_ack', 'verb_landed', 'verbs_influence', 'seat', 'hall_goals_sync', 'hall_shrine_sync', 'birthday_sync', 'event_sync', 'emote_off', 'bacon_sniff']);
 
   const HEARD = {
     auth: () => push({ t: 'hello', you: me, off: presence.off, halls: true, hallExtras: false, look: true, wait: 5000, aptTowers: [], upkeep: '' }),
@@ -957,6 +958,11 @@
       const id = Number(m.id);
       push({ t: 'follow_waiting', ...who(id) });
       after(1.6, () => push({ t: 'follow_started', ...who(id), streets: 1 }));
+    },
+    // I1288: the leader shakes one off, as follow.go does.
+    follow_evade(m) {
+      const id = Number(m.id);
+      if (following.delete(id)) push({ t: 'follow_list', followers: [...following].map(who), added: 0, removed: id, why: 'evaded' });
     },
     follow_stop: () => push({ t: 'follow_ended', id: 0, name: '', why: 'stopped' }),
     follow_answer(m) {

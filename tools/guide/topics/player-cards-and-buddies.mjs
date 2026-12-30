@@ -48,6 +48,7 @@ export default {
         ],
       },
       list: [
+        'Know their name? Open the Menu, choose **Buddies**, type the whole name in the search box and press `Enter`. You can add them even when they are offline.',
         'When someone adds you, a message says so. They wait under **Added you** in the People window until you click **Add back**.',
         'A message also tells you when a buddy comes online or goes offline.',
         'To take someone off, open their menu and choose **Remove from Friends**. It asks first.',
@@ -85,7 +86,7 @@ export default {
         narrow: true,
         alt: 'The People window: a search box, buddies who are online with the street they are on, one player who added you, and one buddy who is offline.',
         marks: [
-          { at: '[data-buddies-q]', h: 'Search', p: 'Type a few letters of a name.', edge: 'left' },
+          { at: '[data-buddies-q]', h: 'Search', p: 'Type a few letters of a buddy\'s name. Type a whole name to find someone who is not a buddy yet.', edge: 'left' },
           { at: '[data-buddies-sort-mode="az"]', h: 'Order', p: 'Who is online first, or everyone from A to Z.', edge: 'right' },
           { at: '[data-buddy-where]', h: 'Where they are', p: 'The street they are on. **Here with you** means yours.', edge: 'right' },
           { at: '[data-buddy-im]', h: 'IM', p: 'Start a private chat. It works when they are offline too: they get it when they are back.', edge: 'top' },
