@@ -43,7 +43,7 @@ describe('names, not ids', () => {
 describe('a Door where it does nothing', () => {
   it('says so before it is carried anywhere, and says what it is for', () => {
     const js = src('js/features/homes-feature.js');
-    assert.match(js, /const noDoor = inside && classTsid === DOOR_CLASS && builtToSize\(\);/);
+    assert.match(js, /const noDoor = inside && classTsid === DOOR_CLASS && \(builtToSize\(\) \|\| inLotHome\(\)\);/);
     assert.match(js, /isDoor && builtToSize\(\) \? \{ ok: false, reason: 'size', msg: DOOR_TEXT\.fullSize \}/);
     for (const t of [DOOR_TEXT.fullSize, DOOR_TEXT.tip]) assert.doesNotMatch(t, /[–—]/);
   });

@@ -97,7 +97,10 @@ describe('snaprims: a Snap leaves out the hover rim and the reach glow (Chrome)'
      * Rim pixels in the same place of a picture (a data URL), in page px as the screen's count. `frame`:
      * the picture is that world frame (HOMESHOT), not the location view, so the clip goes through world px.
      */
-    const countIn = (source, frame = null) => page.evaluate(async ({ source, clip, rect, frame, world, rim }) => {
+    const RIM = 'b >= 120 && b - r >= 20 && g - r >= 12';
+    // A JPEG at 0.5 greys the thin rim (js reportSnapshot): still bluer than anything on this rock, seen side by side 2026-12-30.
+    const JPEG_RIM = 'b >= 95 && b - r >= 8 && g - r >= 6';
+    const countIn = (source, frame = null, rim = RIM) => page.evaluate(async ({ source, clip, rect, frame, world, rim }) => {
       const isRimPx = new Function('r', 'g', 'b', `return ${rim};`);
       const img = new Image();
       img.src = source;
@@ -121,7 +124,7 @@ describe('snaprims: a Snap leaves out the hover rim and the reach glow (Chrome)'
       let n = 0;
       for (let o = 0; o < d.length; o += 4) if (isRimPx(d[o], d[o + 1], d[o + 2])) n++;
       return Math.round(n / (k * k));
-    }, { source, clip, rect, frame, world, rim: 'b >= 120 && b - r >= 20 && g - r >= 12' });
+    }, { source, clip, rect, frame, world, rim });
 
     // The home picture's draw (profiles-feature drawHome: withPublicView + snapshotView), as a data URL.
     // It opens nothing over the street, so the screen right after it shows the rims were put back.
@@ -137,16 +140,18 @@ describe('snaprims: a Snap leaves out the hover rim and the reach glow (Chrome)'
     // A report's read-back (engine.snapshotCanvas) keeps what the player saw.
     const reportUrl = await page.evaluate(() => window.groddleQA.reportSnapshot?.(1453)?.url || '');
     assert.ok(reportUrl, 'the report read the canvas back');
-    const inReport = await countIn(reportUrl);
+    const inReport = await countIn(reportUrl, null, JPEG_RIM);
     // A real Snap (Camera Mode's Enter: snaps-feature drawSnap -> engine.snapshotView); its card goes over the street.
     await page.evaluate(() => window.groddleSnaps.snap());
     await page.waitForSelector('.snap-polaroid img', { timeout: 10_000 });
-    const inSnap = await countIn(await page.evaluate(() => document.querySelector('.snap-polaroid img').src));
-    t.diagnostic(`snap: ${inSnap}, home picture: ${inHome}, report: ${inReport} rim pixels (screen ${screenBefore})`);
+    const snapUrl = await page.evaluate(() => document.querySelector('.snap-polaroid img').src);
+    const inSnap = await countIn(snapUrl);
+    const snapSoft = await countIn(snapUrl, null, JPEG_RIM);
+    t.diagnostic(`snap: ${inSnap}, home picture: ${inHome}, report: ${inReport} rim pixels (screen ${screenBefore}); the Snap by the report's rule: ${snapSoft}`);
     assert.ok(inSnap < screenBefore * 0.2, `the Snap leaves the rim out (${inSnap} rim pixels, ${screenBefore} on screen)`);
     assert.ok(inHome < screenBefore * 0.2, `the home picture leaves the rim out (${inHome} rim pixels, ${screenBefore} on screen)`);
-    // The report's QA copy is a JPEG at 0.5 (groddleQA.reportSnapshot), which greys the thin rim: about 40% survives.
-    assert.ok(inReport > screenBefore * 0.25, `a report's picture keeps the rim (${inReport} rim pixels, ${screenBefore} on screen)`);
+    // Against the Snap by the same rule: the difference is the rim, not the rock.
+    assert.ok(inReport > screenBefore * 0.25 && inReport > snapSoft * 2, `a report's picture keeps the rim (${inReport} rim pixels, ${screenBefore} on screen)`);
     await page.click('[data-snap-close]');
     await page.waitForFunction(() => !document.querySelector('.snap-shade'), null, { timeout: 5000 });
     assert.deepEqual(errors, [], 'no page error');
