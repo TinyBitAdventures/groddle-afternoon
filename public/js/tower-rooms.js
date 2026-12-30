@@ -32,7 +32,7 @@
  * TowerSpot code handles them like any imported street.
  */
 
-import { ROOM_15_ART } from './tower-room-15-art.js?v=00000000';
+import { ROOM_15_ART } from './tower-room-15-art.js?v=f0e847e8';
 
 /**
  * #381 (G826): a vine ladder's centre tiles from its foot up to its cap's bottom edge: as many 120 px

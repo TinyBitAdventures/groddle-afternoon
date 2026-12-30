@@ -8,8 +8,8 @@
  */
 
 import { LOT_CLASS } from '../group-hall-lot.js?v=69600f67';
-import { hallDemo } from '../hall-demo.js?v=8544f309';
-import { GROUP_REPORT_WHY_MAX, SIGN_TEXT as T, SIGN_VERBS as V, signCut, signNote, signVerbs } from '../hall-sign-about.js?v=00000000';
+import { hallDemo } from '../hall-demo.js?v=0db858ba';
+import { GROUP_REPORT_WHY_MAX, SIGN_TEXT as T, SIGN_VERBS as V, signCut, signNote, signVerbs } from '../hall-sign-about.js?v=4d7efea4';
 import { closeNoteView, noteViewOpen, openNoteView, openReportView } from '../note-view.js?v=8406cba4';
 
 export const HALL_SIGN_ABOUT_FEATURE_ID = 'hall-sign-about';

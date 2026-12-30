@@ -6,8 +6,8 @@
  * cloth, spine and gilt line; the picture is the item's own icon. A Book keeps only the item's class id
  * (js/copy-tags.js cleanBookPic), and the address is made here from the game's own list, so no Book can name a file.
  */
-import { BOOK_PICTURES, BOOK_PICTURE_ART, BOOK_PICTURE_NAMES } from '../book-pictures-data.js?v=00000000';
-import { BOOK_TEXT, bookCover, bookPic } from '../books.js?v=149b8268';
+import { BOOK_PICTURES, BOOK_PICTURE_ART, BOOK_PICTURE_NAMES } from '../book-pictures-data.js?v=30931528';
+import { BOOK_TEXT, bookCover, bookPic } from '../books.js?v=36d137e2';
 import { itemName } from '../item-names.js?v=02574403';
 import { filterPickerItems, pickerGridMove } from './item-picker.js?v=6540e2e8';
 

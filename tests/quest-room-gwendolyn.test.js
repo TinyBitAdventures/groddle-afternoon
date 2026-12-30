@@ -11,11 +11,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=b2cb6be9';
+import * as kit from '../public/js/quest-rooms/kit.js?v=a3303f8c';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=3b434a98';
-import { acceptOffer, ensureQuestOfferState, questStatus, turnInQuest } from '../public/js/quest-offers.js?v=bfbcc579';
-import { gwendolynOffers } from '../public/js/gwendolyn-room-23.js?v=ae6e0d2c';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=91b7ea0b';
+import { acceptOffer, ensureQuestOfferState, questStatus, turnInQuest } from '../public/js/quest-offers.js?v=7a9a5ac8';
+import { gwendolynOffers } from '../public/js/gwendolyn-room-23.js?v=c686e98d';
 import {
   CACTUS,
   CACTUS_LINES,
@@ -52,7 +52,7 @@ import {
   room,
   stageForQuest,
   thirdPartFor,
-} from '../public/js/quest-rooms/gwendolyn.js?v=a7e583a1';
+} from '../public/js/quest-rooms/gwendolyn.js?v=c83edb07';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (p) => join(root, 'public', p);

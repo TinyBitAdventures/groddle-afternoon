@@ -11,9 +11,9 @@
 
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { quoinTouches } from '../quoins.js?v=42ba405b';
-import { sharpRoomDeco } from '../deco-hires.js?v=be80118f';
+import { sharpRoomDeco } from '../deco-hires.js?v=b8a7352d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { VIEW_FLOOR_H } from '../location-view.js?v=9a0e7c03';
+import { VIEW_FLOOR_H } from '../location-view.js?v=e14f52fd';
 
 export const DECO_DIR = 'assets/decos/groddle/';
 export const ICON_DIR = 'assets/sprites/icons/';

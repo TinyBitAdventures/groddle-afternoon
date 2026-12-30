@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { ACHIEVEMENT_CONDITION_WORDS } from '../public/js/achievement-words.js?v=cb387b3b';
+import { ACHIEVEMENT_CONDITION_WORDS } from '../public/js/achievement-words.js?v=7e10b848';
 
 it('the sloth spit counter says it counts walking under a hiding Sloth', () => {
   const words = ACHIEVEMENT_CONDITION_WORDS['sloth:got_bonus_snails'];

@@ -1381,7 +1381,7 @@
  "lost": [
   {
    "name": "Quest rooms",
-   "blurb": "Nothing of An Old Fashioned B&E's lab art survives, so it is drawn by hand to match players' snaps, and no snap shows what stood under the TVs in Being Watched."
+   "blurb": "Nothing of An Old Fashioned B&E's lab art survives, so it is drawn by hand to match players' snaps."
   },
   {
    "name": "Streets",
@@ -2379,9 +2379,9 @@
   ]
  },
  "badges": {
-  "total": 672,
+  "total": 673,
   "officialArt": 661,
-  "reimaginedArt": 11
+  "reimaginedArt": 12
  },
  "skills": {
   "total": 112,
@@ -2401,9 +2401,9 @@
  "sounds": {
   "keys": 663,
   "deadKeys": 3,
-  "withFile": 515,
-  "playable": 602,
-  "soundsZip": 233,
+  "withFile": 520,
+  "playable": 607,
+  "soundsZip": 238,
   "archiveorgSfx": 213,
   "recoveredWayback": 38,
   "downloadsBestFit": 27,
@@ -2883,131 +2883,131 @@
   "deployed": "2026-12-29"
  },
  "git": {
-  "commits": 7879,
+  "commits": 7976,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-29",
     "kind": "fix",
-    "text": "Red-team security hardening (Door Drink shop box, attic/store ground babies, food ledger receipt) and Tier 1 gate fixes"
+    "text": "How to leave home reads right on a phone too"
    },
    {
     "date": "2026-12-29",
     "kind": "fix",
-    "text": "Phone Levitation bag-close (#2058), Steward's Qualification encyclopedia page (#2059), and W259 unit-test/bug fixes"
+    "text": "Six faults the full test run found, and the tests caught up with the week"
    },
    {
     "date": "2026-12-29",
     "kind": "fix",
-    "text": "A used Bog Sac Powder keeps its charges when it changes hands (#1990)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "fix",
-    "text": "The rebuilt pages, keys and links for tonight's ideas"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "fix",
-    "text": "Chat box and badge link styles, and badge news, back in their own places (I899, I820)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "Make uses your display boxes in every home you have (I919)"
+    "text": "Room machines keep the ids they were released with (W308)"
    },
    {
     "date": "2026-12-29",
     "kind": "improve",
-    "text": "The home name window takes its colors and sizes from the tokens (I893)"
+    "text": "The Bureaucratic Hall's back office as Glitch had it, and the Crafty Bot's thought cloud (W260)"
    },
    {
     "date": "2026-12-29",
     "kind": "new",
-    "text": "A mark on Butlers you have given to this Feat (I861)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "Hall votes where members can pick more than one (I886)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "A Greenhouse Wall to go with the greenhouse ceiling (I887)"
+    "text": "Smelt, Crush and Grind on the materials themselves, as in Glitch (#2107)"
    },
    {
     "date": "2026-12-29",
     "kind": "improve",
-    "text": "Enter at a treehouse's door still means the door (I883)"
+    "text": "The Feat's list of contributors fades at an edge with more past it (#2106)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Stack up, Sort and Undo on your own cabinets and refrigerators (I1224)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "improve",
+    "text": "What a tool makes sits at the top of its menu, right under Repair (#2109, #2110)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "A picture on a Book's cover, any item's you can look up (I428)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Night Lights, a shared Feat for Fireflies set free after dark, hidden until the server gives its days (I282)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Two more blocks of Alakol Estates, 1200 (large) and 2200 (medium)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "A seller's few words on a shop box that sells (I845)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "The Hall Radio, one in every Group Hall that everyone in the room hears (I948)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "improve",
+    "text": "The Dino doors button's dinosaur has a long thin neck"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Maps you made on the Lab's Clearance board (I557)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Crowd quests say how many others online have them, and ask in Global Chat (I787)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "A dinosaur button on the Map opens the map of the Dino doors (I292)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "A Group Hall's sign says who the group is and how to join (I1226)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "Bacon Saver, a badge for feeding 17 starving street Piggies (I936)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "new",
+    "text": "The tree shrinks back down while you sign out (I831)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "improve",
+    "text": "Searching for a robe finds the black one (I828)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "improve",
+    "text": "The Animals button keeps the number out of its name (I1229)"
+   },
+   {
+    "date": "2026-12-29",
+    "kind": "improve",
+    "text": "One background behind the yard, the jump and the roof (#2089)"
    },
    {
     "date": "2026-12-29",
     "kind": "fix",
-    "text": "The New line button looks like Send and goes with a sent message (I899)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "Hearts for your favorite streets on the Map (I870)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "Keep things under the Treehouse deck (I883)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "Attacking rooks climb over the pack and the top row (I904)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "Your own names for your homes (I893)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "A notice counts down to a server restart (I823)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "Everyone on the street hears who got a badge (I820)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "Chat messages keep their line breaks (I899)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "A Completist badge for the Vortex of Random (I815)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "CrabPod Headphones to wear (I808)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "Count the animals on your home street (I847)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "Unused tools can be sold or given away from a hall's shop boxes (I915)"
-   },
-   {
-    "date": "2026-12-29",
-    "kind": "new",
-    "text": "One-tap Help mine on phones (I909)"
+    "text": "Save gzip on >60KB background flushes, roof floor-carry, visitor hole chains, and home/hall follow & summon"
    }
   ]
  },
- "tests": 3058,
+ "tests": 3106,
  "generatedAt": "2026-12-29"
 }

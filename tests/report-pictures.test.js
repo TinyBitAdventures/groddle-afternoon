@@ -12,10 +12,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, fileName, filesOf, mayBePicture, pictureAttempts, pictureError, refusalWords, roomFor, takeForRoom } from '../public/js/report-pictures.js?v=3e7ecf27';
-import { REPORT_PICTURE, REPORT_SEND, REPORT_TEXT as T, createReportsApi, messagePictures, pictureBatches, pictureSrc, picturesBody } from '../public/js/reports.js?v=89861e61';
-import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=628ac967';
-import { LIGHTBOX_TEXT, galleryStep, openLightbox } from '../public/js/ui/picture-lightbox.js?v=8c0b6468';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, fileName, filesOf, mayBePicture, pictureAttempts, pictureError, refusalWords, roomFor, takeForRoom } from '../public/js/report-pictures.js?v=98b5b539';
+import { REPORT_PICTURE, REPORT_SEND, REPORT_TEXT as T, createReportsApi, messagePictures, pictureBatches, pictureSrc, picturesBody } from '../public/js/reports.js?v=7f56d36b';
+import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=18fc360d';
+import { LIGHTBOX_TEXT, galleryStep, openLightbox } from '../public/js/ui/picture-lightbox.js?v=9a6f966c';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

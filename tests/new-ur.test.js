@@ -34,7 +34,7 @@ import {
 } from '../public/js/new-ur.js?v=b98c3379';
 import { GAME_DAY_MS, dametimeParts, getGameDayStartMs } from '../public/js/game-day.js?v=fbd5cf0d';
 import { SEASONS, SEASONAL_STOCK, activeSeasons, daysLeft, seasonYearKey } from '../public/js/seasons.js?v=5792a38e';
-import { calendarEvents, midnightsLine, newUrEve } from '../public/js/calendar.js?v=5c1f7737';
+import { calendarEvents, midnightsLine, newUrEve } from '../public/js/calendar.js?v=ed34fa2c';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

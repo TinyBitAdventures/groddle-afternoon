@@ -11,7 +11,7 @@
  * In an apartment, a treehouse and a model home the boxes only (`fridges` false).
  */
 import { REFRIGERATOR_CLASS } from './refrigerator.js?v=80989f10';
-import { SDB_CLASS, sdbSelling } from './home-storage.js?v=2c12bcef';
+import { SDB_CLASS, sdbSelling } from './home-storage.js?v=f43eb34f';
 
 const whole = (n) => Math.max(0, Math.floor(Number(n) || 0));
 

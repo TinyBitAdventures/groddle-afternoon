@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { imgCountText, imgStatShown } from '../public/js/classic/classic-topbar.js?v=2fe750be';
+import { imgCountText, imgStatShown } from '../public/js/classic/classic-topbar.js?v=e748fd84';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

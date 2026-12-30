@@ -10,7 +10,7 @@ import {
   createTeleportState,
   mapTeleport,
   teleportEnergyCost,
-} from '../public/js/teleportation.js?v=d77a51e6';
+} from '../public/js/teleportation.js?v=e1d74a64';
 
 const T4 = ['teleportation_1', 'teleportation_2', 'teleportation_3', 'teleportation_4'];
 const target = { tsid: 'LA9TARGET', label: 'Somewhere', hubId: '27' };

@@ -12,7 +12,7 @@
  *
  * QA: canvas data crowdQuests ("<id>:<n>,…|<why>"), window.groddleCrowdQuests.
  */
-import { BLOCKS_THAT_ROCK_HINT, BLOCKS_THAT_ROCK_QUEST, CROWD_TEXT, crowdPanel, crowdQuestsIn, readCrowdAnswer } from '../crowd-quests.js?v=00000000';
+import { BLOCKS_THAT_ROCK_HINT, BLOCKS_THAT_ROCK_QUEST, CROWD_TEXT, crowdPanel, crowdQuestsIn, readCrowdAnswer } from '../crowd-quests.js?v=b7fb826d';
 
 export const CROWD_QUESTS_FEATURE_ID = 'crowd-quests';
 const LOOK_MS = 500;

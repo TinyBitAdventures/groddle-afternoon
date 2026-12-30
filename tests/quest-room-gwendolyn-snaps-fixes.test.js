@@ -11,9 +11,9 @@ import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=b2cb6be9';
+import * as kit from '../public/js/quest-rooms/kit.js?v=a3303f8c';
 import { GWENDOLYN_INNER_FILES } from '../public/js/quest-rooms/gwendolyn-inner-art.js?v=c2506968';
-import { CHAMBER_FADE, GWEN_HALO, INNER_FLOOR_BLEND, innerLayout } from '../public/js/quest-rooms/gwendolyn.js?v=a7e583a1';
+import { CHAMBER_FADE, GWEN_HALO, INNER_FLOOR_BLEND, innerLayout } from '../public/js/quest-rooms/gwendolyn.js?v=c83edb07';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (p) => join(root, 'public', p);

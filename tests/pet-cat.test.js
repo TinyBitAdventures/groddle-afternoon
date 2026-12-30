@@ -22,7 +22,7 @@ import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display } from './fake-scene.js';
 import { KITTY_PET, kittyLabel, sanitizeKittyName } from '../public/js/heli-kitties.js?v=741e5bfd';
-import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=21fa64c3';
+import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=44d9ebaa';
 import {
   PET_CAT_NAME_WORD,
   PET_CAT_SKINS,

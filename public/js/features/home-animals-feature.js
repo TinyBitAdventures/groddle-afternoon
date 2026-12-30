@@ -10,7 +10,7 @@
  *
  * Canvas: homeAnimals ("24:open" | "24" | '').
  */
-import { HOME_ANIMALS_TEXT, homeAnimalsPlace, homeAnimalsView } from '../home-animals.js?v=1d9c8b31';
+import { HOME_ANIMALS_TEXT, homeAnimalsPlace, homeAnimalsView } from '../home-animals.js?v=65947586';
 
 export const HOME_ANIMALS_FEATURE_ID = 'home-animals';
 

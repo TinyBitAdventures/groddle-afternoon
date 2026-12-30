@@ -33,7 +33,7 @@ import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v
 import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=741e5bfd';
 import { nameCubimal } from '../public/js/cubimals.js?v=82649e36';
 import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=ec3aad02';
-import { cleanTowerName } from '../public/js/home-tower.js?v=05a12416';
+import { cleanTowerName } from '../public/js/home-tower.js?v=435573f9';
 import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=dd98b77c';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=4d3ac590';
 import { teachPhrase } from '../public/js/seasons.js?v=5792a38e';
@@ -42,7 +42,7 @@ import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=67a0c80a'
 import { groupNameProblem } from '../public/js/groups.js?v=113bdaaf';
 import { characterNameProblem } from '../public/js/account-forms.js?v=9c510949';
 import { HAS_PHP, PHP } from './php.js';
-import { signTag } from '../public/js/glitchmas-cards.js?v=2517f35d';
+import { signTag } from '../public/js/glitchmas-cards.js?v=c9a627c8';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

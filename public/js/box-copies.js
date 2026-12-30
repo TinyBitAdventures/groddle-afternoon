@@ -22,9 +22,9 @@
  * first go; copies coming back are the newest.
  */
 
-import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, setCopyTag } from './tools.js?v=7a614886';
+import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, setCopyTag } from './tools.js?v=efaa113d';
 import { countItem } from './inventory.js?v=f2b875a0';
-import { DISPLAY_LOSES, displayKeepsCopies, displayKeepsWords } from './home-decor.js?v=0ae65f1b';
+import { DISPLAY_LOSES, displayKeepsCopies, displayKeepsWords } from './home-decor.js?v=e708da46';
 
 /**
  * #1055: what the `n` copies of a class about to go in a box keep of their own that a box cannot

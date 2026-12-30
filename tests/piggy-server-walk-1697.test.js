@@ -11,8 +11,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=a8876038';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=a7167e0c';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=8099c64d';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=a08beafd';
 
 const TSID = 'GIFMGTCIQGU13TS'; // Uskela Passage
 const HOME = { x: 506, y: 642.5, range: 90 }; // its one Piggy (the server's data/objects.json)

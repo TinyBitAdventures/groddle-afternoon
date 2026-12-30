@@ -15,7 +15,7 @@
  *
  * Watch it grow (2026-12-23): each step also grows the loading screen's tree (js/boot-scene.js).
  */
-import { growBootTree, mountBootScene } from './boot-scene.js?v=ab8a0d88';
+import { growBootTree, mountBootScene } from './boot-scene.js?v=1f3cc8c8';
 import { startWhatsNew } from './whats-new.js?v=62fff1c8';
 
 export const BOOT_STEPS = Object.freeze(['code', 'screen', 'pictures', 'sounds', 'catalogs', 'recipes', 'world', 'street', 'look']);

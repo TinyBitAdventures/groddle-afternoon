@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=48ad5702';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=3ba97307';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const street = (tsid) => JSON.parse(fs.readFileSync(path.join(here, '../public/assets/streets', `${tsid}.json`), 'utf8'));

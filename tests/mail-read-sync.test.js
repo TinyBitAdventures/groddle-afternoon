@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { page } from './social-fake-dom.js';
 import { letterRow, sentRow } from '../public/js/player-mail.js?v=8b152ad6';
 import { applySiteMarks, marksToSend, PLAYER_MAIL_MARK_MAX, siteMarks } from '../public/js/mail-marks.js?v=36566cfa';
-import { mergePlayerMail } from '../public/js/phone/companion-data.js?v=18d39c74';
+import { mergePlayerMail } from '../public/js/phone/companion-data.js?v=12754f0d';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 
 const root = join(import.meta.dirname, '..');

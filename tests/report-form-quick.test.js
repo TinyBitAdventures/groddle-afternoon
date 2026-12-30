@@ -5,8 +5,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { mountReportsSheet, PICTURE_WAIT_MS } from '../public/js/ui/reports-sheet.js?v=628ac967';
-import { blankPicture, leftOut } from '../public/js/features/bug-report-feature.js?v=3eaf8db7';
+import { mountReportsSheet, PICTURE_WAIT_MS } from '../public/js/ui/reports-sheet.js?v=18fc360d';
+import { blankPicture, leftOut } from '../public/js/features/bug-report-feature.js?v=1b3ecbdf';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -18,8 +18,8 @@ import assert from 'node:assert/strict';
 import { resolveTokens } from './css-tokens.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quietSession } from '../public/js/online-boot.js?v=5c59d58d';
-import { createMinnAccount } from '../public/js/minn-account.js?v=ae6da735';
+import { quietSession } from '../public/js/online-boot.js?v=b37d1a34';
+import { createMinnAccount } from '../public/js/minn-account.js?v=90e67123';
 import { buildOnlinePage, ONLINE_BOOT_SRC } from '../tools/play-online/build.mjs';
 
 const root = join(import.meta.dirname, '..');

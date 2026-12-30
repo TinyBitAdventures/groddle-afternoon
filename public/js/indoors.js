@@ -31,7 +31,7 @@
  */
 
 import { CAVE_NAME, HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=1cff67cf';
-import { apartmentQuarterAt } from './quarter.js?v=81d9e286';
+import { apartmentQuarterAt } from './quarter.js?v=212c234b';
 import { readRoomVisit } from './home-rooms.js?v=6bb87bd6';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isCarTsid, stationByTsid } from './subway.js?v=a5efa28d';

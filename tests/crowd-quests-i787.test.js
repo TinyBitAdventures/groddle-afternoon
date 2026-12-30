@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BLOCKS_THAT_ROCK_HINT, CROWD_QUESTS, CROWD_TEXT, crowdCountText, crowdPanel, crowdQuestsIn, crowdWaitText, readCrowdAnswer } from '../public/js/crowd-quests.js?v=00000000';
-import { crowdQuestsFeature, resetCrowdQuests } from '../public/js/features/crowd-quests-feature.js?v=00000000';
+import { BLOCKS_THAT_ROCK_HINT, CROWD_QUESTS, CROWD_TEXT, crowdCountText, crowdPanel, crowdQuestsIn, crowdWaitText, readCrowdAnswer } from '../public/js/crowd-quests.js?v=b7fb826d';
+import { crowdQuestsFeature, resetCrowdQuests } from '../public/js/features/crowd-quests-feature.js?v=01ba148e';
 import { multiplayerQuest } from '../public/js/quests-mp.js?v=8b71bb8c';
 
 const ROOT = join(import.meta.dirname, '..');

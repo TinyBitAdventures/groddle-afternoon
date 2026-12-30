@@ -5,12 +5,12 @@
  * may read, sign and remove (groddle-afternoon-site src/GuestbookPages.php). Styles: .hgb-* in style.css, classic.css.
  */
 
-import { openBookReport } from '../book-view.js?v=b08d372f';
-import { hallCabinetFeetY } from '../group-hall-social.js?v=72ba1c4e';
-import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, normalizeGuestbook } from '../hall-guestbook.js?v=6fcf8f82';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
+import { openBookReport } from '../book-view.js?v=d1e870e3';
+import { hallCabinetFeetY } from '../group-hall-social.js?v=4f939510';
+import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, normalizeGuestbook } from '../hall-guestbook.js?v=040a8ade';
+import { anchorBottomCentre } from '../sprite-feet.js?v=44e03be4';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
-import { openListDialog } from './storage-windows.js?v=4c65e6c8';
+import { openListDialog } from './storage-windows.js?v=f9502bd9';
 
 const VERB = 'read_guestbook';
 

@@ -25,7 +25,7 @@
  * whole words and never needs a key.
  */
 
-import { COPY_TAG_RULES, cardAwaitsWords, cleanCardStore, cleanCardTravel, cleanNoteText } from './copy-tags.js?v=615eefb8';
+import { COPY_TAG_RULES, cardAwaitsWords, cleanCardStore, cleanCardTravel, cleanNoteText } from './copy-tags.js?v=feb6da36';
 import { filterText } from './word-filter.js?v=bbb92ee0';
 
 export const CARD_CLASS = 'glitchmas_card';

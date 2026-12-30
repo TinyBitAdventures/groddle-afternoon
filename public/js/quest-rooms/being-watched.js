@@ -21,9 +21,9 @@
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
-import { sceneAnim } from '../deco-anim.js?v=b5809ebd';
-import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
-import { colourFilter } from '../street-render.js?v=fe7d5bd4';
+import { sceneAnim } from '../deco-anim.js?v=4197cf60';
+import { standOnFeet } from '../sprite-feet.js?v=44e03be4';
+import { colourFilter } from '../street-render.js?v=31849f60';
 import { CLIFF_PIECES, PIECE_SIZE } from './being-watched-art.js?v=94421bbb';
 
 export const QUEST = 'stale_but_necessary';

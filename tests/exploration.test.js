@@ -11,17 +11,17 @@ import {
   createAchievementState,
   applyAchievementProgress,
   groupLabelCount,
-} from '../public/js/achievements.js?v=4b318ce7';
-import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=3b434a98';
-import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=c0b5601c';
+} from '../public/js/achievements.js?v=78cc5fee';
+import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=91b7ea0b';
+import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=9ae46af6';
 import {
   applyStreetVisit,
   availableHubStreets,
   countsTowardHub,
   hubMapStreetCount,
   streetVisitCounters,
-} from '../public/js/exploration.js?v=c3419b0f';
-import { isModelHome } from '../public/js/model-home.js?v=4b2e1526';
+} from '../public/js/exploration.js?v=ca6cca23';
+import { isModelHome } from '../public/js/model-home.js?v=ff4e6adb';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -169,7 +169,7 @@ import {
   recordStreetEntry,
   streetFeaturesFromTargets,
   streetLoadingVisit,
-} from '../public/js/exploration.js?v=c3419b0f';
+} from '../public/js/exploration.js?v=ca6cca23';
 
 describe('location loading card (LoadingLocationView.as, location.js getLoadingInfo)', () => {
   it('formats time and ordinals like StringUtil', () => {

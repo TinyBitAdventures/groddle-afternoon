@@ -8,8 +8,8 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 
-import { HALL_TEXT, normalizeBox, shopBoxIdle, shopBoxLine, shopBoxVerbs } from '../public/js/group-hall-social.js?v=72ba1c4e';
-import { FREE_MAX, FREE_TEXT, freeOf, parseFreeLimit } from '../public/js/hall-free-box.js?v=311d32ab';
+import { HALL_TEXT, normalizeBox, shopBoxIdle, shopBoxLine, shopBoxVerbs } from '../public/js/group-hall-social.js?v=4f939510';
+import { FREE_MAX, FREE_TEXT, freeOf, parseFreeLimit } from '../public/js/hall-free-box.js?v=9a795c32';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 
 const row = (more = {}) => ({ uid: 1, class: 'plank', stock: 12, price: 0, selling: false, stocker: { id: 2, name: 'Zz Bea' }, mine: false, free: 2, today: 2, ...more });

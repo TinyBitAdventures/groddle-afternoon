@@ -22,15 +22,15 @@ import {
   consumeAchievementCounters,
   resetAchievementCounter,
   purchaseAchievementUpdates,
-} from '../public/js/achievements.js?v=4b318ce7';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=0d063b7d';
-import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=1d2be872';
-import { noteWoodCare } from '../public/js/woodcutting.js?v=3cac0f0b';
-import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=1366dd00';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=85f2870a';
-import { createToolConditionState } from '../public/js/tools.js?v=7a614886';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3b434a98';
-import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=c0b5601c';
+} from '../public/js/achievements.js?v=78cc5fee';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=e1cfb341';
+import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=28b1f5d9';
+import { noteWoodCare } from '../public/js/woodcutting.js?v=08bfa215';
+import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=ba7cd495';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=ef0ed5f0';
+import { createToolConditionState } from '../public/js/tools.js?v=efaa113d';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=91b7ea0b';
+import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=9ae46af6';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

@@ -34,7 +34,7 @@ import {
 } from '../naraka-drinks.js?v=33ce44b0';
 import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a1b0f089';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
-import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
+import { standOnFeet } from '../sprite-feet.js?v=44e03be4';
 import { OUT_OF_REACH_LINE } from '../reach.js?v=1cb48301';
 
 export const NARAKA_DRINKS_FEATURE_ID = 'naraka-drinks';

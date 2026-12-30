@@ -44,7 +44,7 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
-import { TOWER_ROOM_SPOTS } from './tower-rooms.js?v=4f1f6af7';
+import { TOWER_ROOM_SPOTS } from './tower-rooms.js?v=e636bd28';
 import { TOWER_PART_CHOICES, TOWER_VARIANT_ART } from './home-tower-art.js?v=2e0b10e4';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 import { acceptedWorkTools, noWorkingToolMsg } from './street-jobs.js?v=a45bfb57';

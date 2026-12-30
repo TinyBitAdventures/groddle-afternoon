@@ -49,9 +49,9 @@
  * Tower St West's door.
  */
 
-import { towerRoomIndexEntry } from './tower-rooms.js?v=4f1f6af7';
-import { DOOR, anyTowerRoomStreet, barriersFor, collector, flat, ladder, plaque, shell } from './tower-challenge-rooms.js?v=e415c8ca';
-import { HALL, HALL_TSID, buildHall } from './hall-rejected-concepts.js?v=f4b44e63';
+import { towerRoomIndexEntry } from './tower-rooms.js?v=e636bd28';
+import { DOOR, anyTowerRoomStreet, barriersFor, collector, flat, ladder, plaque, shell } from './tower-challenge-rooms.js?v=5c0a53a8';
+import { HALL, HALL_TSID, buildHall } from './hall-rejected-concepts.js?v=f0035974';
 
 export const STAIRS_TSID = 'GIFFUV4ATQ72I6D';
 export const MEZZANINE_TSID = 'GIFGJ2246R72LJL';

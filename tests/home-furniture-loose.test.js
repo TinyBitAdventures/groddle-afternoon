@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { isCabinetClass, movesLoose } from '../public/js/home-storage.js?v=2c12bcef';
+import { isCabinetClass, movesLoose } from '../public/js/home-storage.js?v=f43eb34f';
 
 const pub = join(import.meta.dirname, '../public');
 const homes = readFileSync(join(pub, 'js/features/homes-feature.js'), 'utf8');

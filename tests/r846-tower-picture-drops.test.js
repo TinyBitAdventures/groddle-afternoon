@@ -17,10 +17,10 @@ import { after, before, describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ledgerFloorOf } from '../public/js/drops-mp.js?v=cc3c300a';
+import { ledgerFloorOf } from '../public/js/drops-mp.js?v=8bc07f57';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=r846drops';
 import { shotGroundStacks } from '../public/js/features/homes-feature.js?fresh=r846drops';
-import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=0ae65f1b';
+import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=e708da46';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

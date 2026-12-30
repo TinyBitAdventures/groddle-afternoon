@@ -14,7 +14,7 @@
  * Pure: no Pixi, no DOM.
  */
 
-import { MUSIC_LENGTHS } from './music-lengths-data.js?v=00000000';
+import { MUSIC_LENGTHS } from './music-lengths-data.js?v=1d14000e';
 
 /** Every word it shows (plain, short, no em dashes). The keys are vine-radio-feature's PARTY_TEXT, whose place these take. */
 export const HALL_RADIO_TEXT = Object.freeze({

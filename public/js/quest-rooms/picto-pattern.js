@@ -34,7 +34,7 @@
  * box, head and ladder reach shrink with it (quest-instances pcScale); the jump stays Glitch's 142 px.
  */
 
-import { spawnQuoins, takeQuoins } from './puzzle-kit.js?v=aa260e87';
+import { spawnQuoins, takeQuoins } from './puzzle-kit.js?v=8dafabe6';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { measuredView } from '../measured-room.js?v=a07d7042';
 import { LAYOUT } from './picto-pattern-art.js?v=d9e53f57';

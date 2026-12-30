@@ -33,9 +33,9 @@ import {
   segmentHitsQuad,
   SUBWAY_ICON_NUDGE,
   youBox,
-} from '../public/js/map-graph.js?v=b6a6397e';
+} from '../public/js/map-graph.js?v=554ec9ec';
 import { mapIconStep, mapIconTipPlace } from '../public/js/ui/map-icon-tips.js?v=6b3eb3f9';
-import { selectVendorProfile } from '../public/js/vendor.js?v=722dc6a9';
+import { selectVendorProfile } from '../public/js/vendor.js?v=ca08a43b';
 import { CLASSIC_ART } from '../public/js/classic/classic-art.js?v=37201593';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

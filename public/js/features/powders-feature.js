@@ -118,17 +118,17 @@ import {
   sprinkleHallowed,
   usePowderCharge,
   utcDayKey,
-} from '../powders.js?v=571eae95';
+} from '../powders.js?v=8e43cb43';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=50d0b3a0';
-import { migrateClassValue } from '../tools.js?v=7a614886';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=f9e7c0c5';
+import { migrateClassValue } from '../tools.js?v=efaa113d';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
-import { DEAD_TRANT_CLASSES } from '../patches.js?v=1d2be872';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=37608b2d';
-import { hellFeature } from './hell-feature.js?v=14769e5c';
+import { DEAD_TRANT_CLASSES } from '../patches.js?v=28b1f5d9';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=7a36c824';
+import { hellFeature } from './hell-feature.js?v=e3e1fcfa';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=8e144d04';
-import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=5cf49ac2';
+import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=006e6942';
 import { POWDER_SHAKE, powderShakerSheet } from '../powder-shakers.js?v=eb433855';
 import { OVERLAY_USES, playOverlay, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=e70fb683';
 import {

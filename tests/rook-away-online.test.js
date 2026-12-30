@@ -7,7 +7,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=b1d4fe0e';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=97b7994d';
 import { MP_ROOK_TEXT } from '../public/js/rook-mp.js?v=e6d6155f';
 
 const TSID = 'LIF12PMQ5121D68';

@@ -14,11 +14,11 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3b434a98';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=91b7ea0b';
 import { HERB_SEEDS } from '../public/js/item-transforms.js?v=70f9f909';
-import { FEATURES } from '../public/js/features/index.js?v=0d0feb79';
+import { FEATURES } from '../public/js/features/index.js?v=eaefd541';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { sortPackRows } from '../public/js/pack-verb-order.js?v=69f9afe8';
+import { sortPackRows } from '../public/js/pack-verb-order.js?v=19809155';
 import { verbRowKeys } from '../public/js/ui/verb-menu.js?v=b15bc77b';
 import { packRows } from './pack-rows-harness.js';
 

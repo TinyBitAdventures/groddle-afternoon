@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=0528f75e';
+import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=817949be';
 import { LAYOUT } from '../public/js/quest-rooms/tile-puzzle-art.js?v=fdc73b5a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

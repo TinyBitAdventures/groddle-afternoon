@@ -27,7 +27,7 @@ import {
   rememberWithFadedHeart,
   isPhantomHauntStreet,
 } from '../public/js/ghost-quest.js?v=d29a8e5a';
-import { createQuestState, parseQuestConversation } from '../public/js/quests.js?v=1a36ed65';
+import { createQuestState, parseQuestConversation } from '../public/js/quests.js?v=b6c28bd1';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

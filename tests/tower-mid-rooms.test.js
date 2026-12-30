@@ -30,11 +30,11 @@ import {
   boxToScreen,
   midTowerRoomByTsid,
   midTowerRoomStreet,
-} from '../public/js/tower-mid-rooms.js?v=64a7b8cb';
-import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=c33b1032';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=230290d3';
+} from '../public/js/tower-mid-rooms.js?v=05f3576a';
+import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=8dbf7121';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=00507263';
 import { populationForStreet } from '../public/js/street-ecology.js?v=4d09978b';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=2f772aad';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=96f5c776';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

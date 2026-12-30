@@ -33,7 +33,7 @@
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { energyMax, moodMax } from '../metabolics.js?v=48f784bf';
-import { listDroppedStacks } from '../world-items.js?v=a9c6024b';
+import { listDroppedStacks } from '../world-items.js?v=1b5e4780';
 import {
   GARLIC_EAT_COUNTER,
   ITEM_VERBS,
@@ -45,12 +45,12 @@ import {
   itemVerbsFor,
   runItemVerb,
 } from '../item-verbs.js?v=d503a7dd';
-import { homesFeature } from './homes-feature.js?v=123778ef';
+import { homesFeature } from './homes-feature.js?v=5b4a8917';
 import { CROWNS_STREET } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { isRaceSceneTsid } from '../races.js?v=7273be67';
 import { WINTER_HAVEN_STREET_ID, WINTER_WALK_STREET_ID } from '../winter-walk.js?v=2d2b2bac';
-import { ROOK_WOODS_STREET_ID } from '../rook-woods.js?v=644c1f49';
+import { ROOK_WOODS_STREET_ID } from '../rook-woods.js?v=6096100c';
 import { questSceneTsid } from '../quest-instance.js?v=f80656d6';
 import { ownGroundState, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 

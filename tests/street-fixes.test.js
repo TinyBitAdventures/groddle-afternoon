@@ -13,9 +13,9 @@ import { STREET_FIXES, applyStreetFixes, streetFixDecos, streetFixFor, streetFix
 import { ladderTopDeck, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { LADDER_GAP_FIXES } from '../public/js/ladder-gap-fixes.js?v=6da8a701';
 import { findLadderGaps, LADDER_ART, LADDER_PIECE } from '../tools/ladder-gaps.mjs';
-import { vineTiles } from '../public/js/tower-rooms.js?v=4f1f6af7';
+import { vineTiles } from '../public/js/tower-rooms.js?v=e636bd28';
 import { STREET_FIXES_FEATURE_ID, streetFixesFeature } from '../public/js/features/street-fixes-feature.js?v=f0acce22';
-import { FEATURES } from '../public/js/features/index.js?v=0d0feb79';
+import { FEATURES } from '../public/js/features/index.js?v=eaefd541';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(pub, 'assets/streets', `${tsid}.json`), 'utf8'));

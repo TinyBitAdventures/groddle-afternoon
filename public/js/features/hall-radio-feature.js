@@ -12,8 +12,8 @@
 
 import { getAmbientMusicConfig } from '../ambient-music.js?v=b22467eb';
 import { BDAY_TEXT, mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { hallCabinetFeetY, hallRadioSpot, hallRoomTsid } from '../group-hall-social.js?v=72ba1c4e';
-import { HALL_RADIO_TEXT as T } from '../hall-radio.js?v=00000000';
+import { hallCabinetFeetY, hallRadioSpot, hallRoomTsid } from '../group-hall-social.js?v=4f939510';
+import { HALL_RADIO_TEXT as T } from '../hall-radio.js?v=04fb95d2';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 
 export const HALL_RADIO_FEATURE_ID = 'hall-radio';

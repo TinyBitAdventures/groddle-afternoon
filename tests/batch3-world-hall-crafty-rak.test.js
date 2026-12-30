@@ -12,9 +12,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { capHeld, createOwed, oweReport } from '../public/js/feat-owed.js?v=4f2f10c4';
-import { homeAnimalBoundsFor } from '../public/js/features/homes-feature.js?v=123778ef';
-import { relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=5884d2e8';
+import { capHeld, createOwed, oweReport } from '../public/js/feat-owed.js?v=273dc904';
+import { homeAnimalBoundsFor } from '../public/js/features/homes-feature.js?v=5b4a8917';
+import { relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=bb626a44';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

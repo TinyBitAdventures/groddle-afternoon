@@ -34,10 +34,10 @@ import {
   tabOrder,
   writeMemory,
 } from '../public/js/groups.js?v=113bdaaf';
-import { createMinnAccount } from '../public/js/minn-account.js?v=ae6da735';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=fbeb58cd';
-import { FEATURES } from '../public/js/features/index.js?v=0d0feb79';
-import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=180203f7';
+import { createMinnAccount } from '../public/js/minn-account.js?v=90e67123';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=e7d686e3';
+import { FEATURES } from '../public/js/features/index.js?v=eaefd541';
+import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=5a7008ed';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

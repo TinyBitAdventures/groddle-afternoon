@@ -52,10 +52,10 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { playOverlay } from '../overlays.js?v=e70fb683';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
-import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=7a614886';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=bfbcc579';
-import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=3b434a98';
-import { listRecipesProducing } from '../making.js?v=e14f8a25';
+import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=efaa113d';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=7a9a5ac8';
+import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=91b7ea0b';
+import { listRecipesProducing } from '../making.js?v=221328fd';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=f57a918e';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
@@ -122,17 +122,17 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../home-tower.js?v=05a12416';
+} from '../home-tower.js?v=435573f9';
 import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=51d7d996';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=2e1df594';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { denseSprite } from '../sprite-dense.js?v=c985ae8e';
 import { pieceUrl } from '../home-wallpaper.js?v=91b61c3d';
-import { wantsHiresDecos } from '../deco-hires.js?v=be80118f';
+import { wantsHiresDecos } from '../deco-hires.js?v=b8a7352d';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=2c09f704';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=44e03be4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';

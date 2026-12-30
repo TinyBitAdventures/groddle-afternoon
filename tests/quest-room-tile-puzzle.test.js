@@ -9,8 +9,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=0528f75e';
-import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=2f772aad';
+import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=817949be';
+import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=96f5c776';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=a8bbd053';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

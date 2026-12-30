@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { BOOT_SIZES, BOOT_TREES, FINISH_MS, finishBootTree, finishMs, GROWN_MS, nextSize, SIZE_MS, sizeMs, TREE_MS, treeOfDay, treePicture, treeSizeFor } from '../public/js/boot-scene.js?v=ab8a0d88';
-import { BOOT_STEPS } from '../public/js/boot-progress.js?v=d4676686';
+import { BOOT_SIZES, BOOT_TREES, FINISH_MS, finishBootTree, finishMs, GROWN_MS, nextSize, SIZE_MS, sizeMs, TREE_MS, treeOfDay, treePicture, treeSizeFor } from '../public/js/boot-scene.js?v=1f3cc8c8';
+import { BOOT_STEPS } from '../public/js/boot-progress.js?v=915ea4c2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

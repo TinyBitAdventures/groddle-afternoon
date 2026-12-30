@@ -6,7 +6,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanStackRotation, liesFlat, nextStackRotation, stackRotationLabel, stackTurnVerb, STACK_ROTATION_PRESETS, WIDE_STACK_ROTATION_PRESETS } from '../public/js/world-items.js?v=a9c6024b';
+import { cleanStackRotation, liesFlat, nextStackRotation, stackRotationLabel, stackTurnVerb, STACK_ROTATION_PRESETS, WIDE_STACK_ROTATION_PRESETS } from '../public/js/world-items.js?v=1b5e4780';
 import { worldArtFor } from '../public/js/world-art.js?v=a1b0f089';
 
 const wideOf = (cls) => { const a = worldArtFor(cls, 1, `assets/sprites/icons/${cls}.webp`); return liesFlat(a?.w, a?.h); };

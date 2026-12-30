@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { STATIONS } from '../public/js/subway.js?v=a5efa28d';
-import { renderSubwayMapSvg } from '../public/js/map-views.js?v=89fd335c';
+import { renderSubwayMapSvg } from '../public/js/map-views.js?v=d47aa2d0';
 import { SUBWAY_PATH, SUBWAY_TEXT, stationAnchor } from '../tools/encyclopedia/subway.mjs';
 
 const pub = join(import.meta.dirname, '..', 'public');

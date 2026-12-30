@@ -26,9 +26,9 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALL_TOWER_ROOMS } from '../../public/js/tower-challenge-rooms.js?v=e415c8ca';
-import { MID_TOWER_ROOMS } from '../../public/js/tower-mid-rooms.js?v=64a7b8cb';
-import { GWENDOLYN_ROOMS } from '../../public/js/gwendolyn-room-23.js?v=ae6e0d2c';
+import { ALL_TOWER_ROOMS } from '../../public/js/tower-challenge-rooms.js?v=5c0a53a8';
+import { MID_TOWER_ROOMS } from '../../public/js/tower-mid-rooms.js?v=05f3576a';
+import { GWENDOLYN_ROOMS } from '../../public/js/gwendolyn-room-23.js?v=c686e98d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 export const OUT_PATH = join(root, 'public/js/private-streets.js');

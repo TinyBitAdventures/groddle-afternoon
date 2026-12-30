@@ -19,10 +19,10 @@ import {
   setStreetEcologyCatalog,
 } from '../public/js/street-ecology.js?v=4d09978b';
 import { applyIndexHub, loadStreetDataFromFs } from '../public/js/street-loader.js?v=d2ec8002';
-import { TOWER_ROOMS, VENT } from '../public/js/tower-rooms.js?v=4f1f6af7';
-import { ALL_TOWER_ROOMS } from '../public/js/tower-challenge-rooms.js?v=e415c8ca';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=230290d3';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=cd2733f4';
+import { TOWER_ROOMS, VENT } from '../public/js/tower-rooms.js?v=e636bd28';
+import { ALL_TOWER_ROOMS } from '../public/js/tower-challenge-rooms.js?v=5c0a53a8';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=00507263';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=caef1353';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => JSON.parse(readFileSync(join(spike, rel), 'utf8'));

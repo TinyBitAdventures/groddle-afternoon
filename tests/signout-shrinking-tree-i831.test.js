@@ -6,7 +6,7 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BOOT_SIZES, SHRINK_MS, shrinkAt, shrinkSize } from '../public/js/boot-scene.js?v=ab8a0d88';
+import { BOOT_SIZES, SHRINK_MS, shrinkAt, shrinkSize } from '../public/js/boot-scene.js?v=1f3cc8c8';
 
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });

@@ -11,7 +11,7 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=90e67123';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c6e48011';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=44e03be4';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
@@ -64,7 +64,7 @@ import {
   refreshmentRecordOver,
   saveTakenRefreshments,
   validateEventPlan,
-} from '../host-event.js?v=38e9f677';
+} from '../host-event.js?v=04f0aa2f';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { CHIMNEYS, PUFFS, STILL_AT, WISP, chimneySmoke, pictureName, puffAt, puffsAt } from '../public/js/chimney-smoke.js?v=e20fb410';
 import { dressDeco, dressHouse, dressRoofTop, dressTower, hearSmoke, homeFrontsState, lampLit, resetHomeFrontsForTests, setHomeStreetOwner, setOwnLamps, smokes, tickHomeFronts } from '../public/js/home-front.js?v=a788bd1e';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
-import { composeTower } from '../public/js/home-tower.js?v=05a12416';
+import { composeTower } from '../public/js/home-tower.js?v=435573f9';
 import { roofTopRows } from '../public/js/house-roof-top.js?v=f4dee98d';
 import { composeHouse } from '../public/js/home-house.js?v=389e2c38';
 

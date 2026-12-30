@@ -12,7 +12,7 @@ import { OUTFIT_SLOTS } from '../js/outfit-svg.js?v=d3925df4';
 import { createReskinPanel } from './reskin-panel.js?v=2fdc5857';
 import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=5375d90f';
 import { drawListBounds, sleeveHidesBracelet } from '../js/avatar-rig.js?v=c3559f28';
-import { createMinnAccountCore } from '../js/minn-account-core.js?v=0a69b715';
+import { createMinnAccountCore } from '../js/minn-account-core.js?v=d861154d';
 import {
   DEFAULT_CLEAN,
   DEFAULT_FIT,

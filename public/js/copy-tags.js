@@ -89,7 +89,7 @@
 import { SYMBOLS, filterText } from './word-filter.js?v=bbb92ee0';
 import { decodeEntities } from './html-text.js?v=4835aba1';
 import { OBJECT_NAME_ALLOWED, OBJECT_NAME_NEEDS } from './object-names.js?v=7bf96d88';
-import { BOOK_PICTURES } from './book-pictures-data.js?v=00000000';
+import { BOOK_PICTURES } from './book-pictures-data.js?v=30931528';
 
 export const COPY_TAG_RULES = Object.freeze({
   name: Object.freeze({ max: 32, levelMax: 99, xpMax: 1000000000 }),

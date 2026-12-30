@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { cabinetCounts, cabinetSort, cabinetStackUp, slotRoom } from '../public/js/home-storage.js?v=1';
+import { cabinetCounts, cabinetSort, cabinetStackUp, slotRoom } from '../public/js/home-storage.js?v=f43eb34f';
 
 const max = (cls) => ({ apple: 100, hoe: 1, bag_bigger: 1 })[cls] ?? 250;
 const units = (slots) => slots.filter(Boolean).flatMap((s) => Array.from({ length: s.count }, (_, i) => `${s.classTsid}|${s.points?.[i] ?? ''}|${JSON.stringify(s.tags?.[i] ?? null)}|${JSON.stringify(s.contents || null)}|${s.name || ''}`)).sort();

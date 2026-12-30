@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { gateHref, gatesFrom, gateWayBack, loadMapGates, markGateReturn, takeGateReturn, wayOutsFrom, _forgetMapGates } from '../public/js/map-gates.js?v=062d4ccd';
-import { mapGateFeature, MAP_GATE_CLASS, MAP_WAY_OUT_CLASS } from '../public/js/features/map-gate-feature.js?v=ef99ca71';
+import { mapGateFeature, MAP_GATE_CLASS, MAP_WAY_OUT_CLASS } from '../public/js/features/map-gate-feature.js?v=f21328e6';
 import { entranceArt, groundAt } from '../public/js/builder/editor-entrance.js?v=f257135a';
 import { mapVisitParams } from '../public/js/map-visit.js?v=258d6ccd';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';

@@ -30,7 +30,7 @@
 import { HOME_PLAQUE, HOUSE_PLAQUES } from './house-plaque-art.js?v=7610fb65';
 import { houseBounds } from './home-house.js?v=389e2c38';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
-import { testerLabTier } from './tester-lab.js?v=8bf10ce7';
+import { testerLabTier } from './tester-lab.js?v=989ffe24';
 
 /** The word, and what the plaque draws it with. */
 export const STAFF_PLAQUE = Object.freeze({
