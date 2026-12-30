@@ -60,7 +60,7 @@ import {
   summonVerb,
 } from '../summon-mp.js?v=7f607935';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
-import { homeStreetName, houseName, readHomeStreet } from '../neighbours-mp.js?v=b0b54b26';
+import { homeStreetName, houseName, isHallClubOrLibStreet, readAnyHomeStreet, readHomeStreet } from '../neighbours-mp.js?v=b346b0a2';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { createMinnAccount } from '../minn-account.js?v=ae6da735';
 
@@ -317,15 +317,17 @@ function createSession(engine, client) {
     const name = String(msg?.from?.name || UNNAMED_PLAYER);
     const street = String(msg?.street || '');
     let went = false;
-    const home = readHomeStreet(street);
+    const home = readAnyHomeStreet(street);
     const house = home?.room === 'street' ? doorHouse(msg?.door) : '';
     if (msg?.party === true) {
       went = engine.query?.('summonPartySpace', 'enter', engine) === true;
+    } else if (isHallClubOrLibStreet(street)) {
+      went = engine.query?.('hallRoomDirectEnter', { street, x: msg?.x }, engine) === true;
     } else if (home && house) {
       // Someone else's house: its front door on their home street, as walking out of it (inc_teleportation.js 663-665).
       went = engine.query?.('neighboursSummoned', { ...home, door: true }, engine) === true;
     } else if (home) {
-      // G668: a home street, house or Tower floor is a visit (neighbours-mp-feature): the site's pass, then the room.
+      // G668: a home street, house, Tower floor, apartment, treehouse, model home, or Quarter lot is a visit (neighbours-mp-feature).
       went = engine.query?.('neighboursSummoned', { ...home, at: msg?.x }, engine) === true;
     } else {
       went = engine.query?.('teleportSummon', 'arrive', { street, x: msg?.x, y: msg?.y, label: streetLabel(engine, street) }, engine) === true;

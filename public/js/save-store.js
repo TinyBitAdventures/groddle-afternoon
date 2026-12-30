@@ -303,6 +303,7 @@ export function createSaveSync({
   let nonceRetried = false;
   let gzipAllowed = Boolean(compress);
   let lastWireBytes = 0;
+  let lastUsedGzip = false;
   let seq = 0;
   let started = 0; // writes begun (flush; not the keepalive copies beside one)
   let landed = 0; // the newest of them the site accepted
@@ -378,16 +379,23 @@ export function createSaveSync({
     seq += 1;
     return JSON.stringify({ version: current.version, ...(writer ? { writer, seq } : {}), ...extra, data: payload() });
   }
-  function put(text, keepalive, signal = null, { skipFinal = false } = {}) {
+  function put(text, keepalive, signal = null, { skipFinal = false, unloading = false } = {}) {
     // A write sent as the page goes away may land after the next page has read the save, or not
     // at all (a body over the keepalive limit is cancelled with the page): it is handed on too.
     if (keepalive && !skipFinal) {
       try { onFinal(text); } catch { /* the page is going */ }
     }
     const headers = { 'Content-Type': 'application/json', 'X-WP-Nonce': current.nonce, ...characterHeaders(playing) };
-    const useKeepalive = Boolean(keepalive) && text.length <= KEEPALIVE_LIMIT;
+    // Keep pagehide (unloading) and <= 60 KB keepalive writes synchronous so fetch starts in the
+    // same event tick. For > 60 KB visibilitychange/background flushes (unloading=false), keepalive
+    // would be off on raw JSON anyway: gzip shrinks 100 KB-1.24 MB saves ~10x and re-enables
+    // keepalive whenever the compressed bytes fit under KEEPALIVE_LIMIT.
+    const mustBeSync = Boolean(keepalive) && (unloading || text.length <= KEEPALIVE_LIMIT);
     const send = (wireBody, extraHeaders = null) => {
-      lastWireBytes = typeof wireBody === 'string' ? wireBody.length : wireBody.byteLength;
+      const wireBytes = typeof wireBody === 'string' ? wireBody.length : wireBody.byteLength;
+      lastWireBytes = wireBytes;
+      lastUsedGzip = Boolean(extraHeaders && extraHeaders['X-Groddle-Encoding'] === 'gzip');
+      const useKeepalive = Boolean(keepalive) && wireBytes <= KEEPALIVE_LIMIT;
       return fetchFn(url, {
         method: 'PUT',
         credentials: 'same-origin',
@@ -398,7 +406,7 @@ export function createSaveSync({
         ...(signal ? { signal } : {}),
       });
     };
-    if (!keepalive && gzipAllowed && text.length >= GZIP_MIN_BYTES) {
+    if (!mustBeSync && gzipAllowed && text.length >= GZIP_MIN_BYTES) {
       return gzipJsonBody(text).then((gz) => (gz
         ? send(gz, { 'Content-Type': 'application/octet-stream', 'X-Groddle-Encoding': 'gzip' })
         : send(text)));
@@ -531,7 +539,7 @@ export function createSaveSync({
     return 'offline';
   }
   /** Writes now (when something changed and nothing blocks); resolves when this write is done. */
-  function flush({ keepalive = false } = {}) {
+  function flush({ keepalive = false, unloading = false } = {}) {
     if (!fetchFn || SAVE_STOPPED.includes(state) || reloading) return inFlight || Promise.resolve(state);
     if (inFlight) {
       if (keepalive && !takingOver) {
@@ -593,7 +601,7 @@ export function createSaveSync({
       let network = false;
       let catchErr = null;
       try {
-        outcome = await bounded(async (signal) => answer(await put(text, keepalive, signal), () => live));
+        outcome = await bounded(async (signal) => answer(await put(text, keepalive, signal, { unloading }), () => live));
       } catch (err) {
         outcome = 'offline';
         catchErr = err;
@@ -652,7 +660,7 @@ export function createSaveSync({
         dirty = true;
         failures += 1;
         const isTimeout = catchErr?.why === 'timeout';
-        const usedGzip = gzipAllowed;
+        const usedGzip = lastUsedGzip;
         if (isTimeout) {
           consecutiveTimeouts += 1;
           if (gzipAllowed && consecutiveTimeouts >= GZIP_TIMEOUT_FALLBACK) gzipAllowed = false;
@@ -964,7 +972,7 @@ export function createMultiplayerSaveStore(opts = {}) {
     },
   });
   if (typeof scope?.addEventListener === 'function') {
-    scope.addEventListener('pagehide', () => { sync.flush({ keepalive: true }); });
+    scope.addEventListener('pagehide', () => { sync.flush({ keepalive: true, unloading: true }); });
     scope.document?.addEventListener?.('visibilitychange', () => {
       if (scope.document.visibilityState === 'hidden') {
         sync.flush({ keepalive: true });

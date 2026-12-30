@@ -26,9 +26,9 @@ import { join } from 'node:path';
 
 import { createHomeState, homeHouseTry, setHomeHouse } from '../public/js/homes.js?v=9ab39c51';
 import { houseLines, lotHouse } from '../public/js/home-house.js?v=389e2c38';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=2b6ae97e';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=91b61c3d';
 import { settleStackY } from '../public/js/walk-surface.js?v=76abded5';
-import { homeStreetLayout, createCultivationState } from '../public/js/home-cultivation.js?v=ec612b9d';
+import { homeStreetLayout, createCultivationState } from '../public/js/home-cultivation.js?v=c3d366fc';
 import { carryStacks, topLineAt } from '../public/js/house-carry.js?v=df563c90';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -78,7 +78,7 @@ const doc = {
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = doc;
-const homes = await import('../public/js/features/homes-feature.js?v=539a2047');
+const homes = await import('../public/js/features/homes-feature.js?v=5c156711');
 const { closeHousePicker } = await import('../public/js/ui/house-picker.js?v=12ac3ed2');
 globalThis.window = { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false }) };
 after(() => {
@@ -197,6 +197,39 @@ describe('indoors: the roof top and the floors', () => {
     // A third floor: the second floor's attic stacks go up to the third's.
     const third = carry({ roof: 'cottage', floors: 2 }, { roof: 'cottage', floors: 3 }, [], { RH_HOME_FLOOR_1: [{ id: 'u', streetTsid: 'RH_HOME_FLOOR_1', classTsid: 'apple', count: 1, x: 300, y: one.atticFloorY }] });
     assert.deepEqual(third.map((m) => [m.key, m.x, m.y]), [['RH_HOME_FLOOR_2', 300, one.atticFloorY]]);
+  });
+
+  it('I745 roofWalk: adding a 2nd or 3rd floor keeps roof-stored items on the new top floor roof instead of dropping into the attic', () => {
+    const cottageHouse = house('cottage');
+    const one = roomOf('cottage');
+    const upperRoof = roomPieces(base, { floorY: FLOOR, leftOpen: false, above: null, roof: 'cottage', roofWalk: true });
+    assert.equal(upperRoof.roofY, one.roofY, 'upper floor roofWalk stands at the same roofY');
+    const rows = [
+      { id: 'r1', streetTsid: 'RH_HOME_INT', classTsid: 'apple', count: 1, x: X0 + 300, y: one.roofY },
+      { id: 'a1', streetTsid: 'RH_HOME_INT', classTsid: 'apple', count: 1, x: X0 + 350, y: one.atticFloorY },
+      { id: 'f1', streetTsid: 'RH_HOME_INT', classTsid: 'apple', count: 1, x: X0 + 300, y: FLOOR },
+    ];
+    const to2 = carry({ house: cottageHouse, roof: 'cottage', floors: 1 }, { house: cottageHouse, roof: 'cottage', floors: 2 }, rows);
+    assert.deepEqual(to2.map((m) => [m.row.id, m.key, m.x, m.y]), [
+      ['r1', 'RH_HOME_FLOOR_1', 300, upperRoof.roofY],
+      ['a1', 'RH_HOME_FLOOR_1', 350, upperRoof.atticFloorY],
+    ], '1 -> 2 floors: roof stack stays on the 2nd floor roof, attic stack stays in the 2nd floor attic');
+
+    const to3 = carry(
+      { house: cottageHouse, roof: 'cottage', floors: 2 },
+      { house: cottageHouse, roof: 'cottage', floors: 3 },
+      [],
+      {
+        RH_HOME_FLOOR_1: [
+          { id: 'r2', streetTsid: 'RH_HOME_FLOOR_1', classTsid: 'apple', count: 1, x: 300, y: upperRoof.roofY },
+          { id: 'a2', streetTsid: 'RH_HOME_FLOOR_1', classTsid: 'apple', count: 1, x: 350, y: upperRoof.atticFloorY },
+        ],
+      },
+    );
+    assert.deepEqual(to3.map((m) => [m.row.id, m.key, m.x, m.y]), [
+      ['r2', 'RH_HOME_FLOOR_2', 300, upperRoof.roofY],
+      ['a2', 'RH_HOME_FLOOR_2', 350, upperRoof.atticFloorY],
+    ], '2 -> 3 floors: 2nd floor roof stack carries onto the 3rd floor roof');
   });
 });
 
@@ -328,8 +361,8 @@ describe('a floor built (finishFloor -> layHomeStacks): the save\'s rows move to
     assert.equal(homes.layHomeStacks(engine), 3);
     const up = engine.droppedItems.streets.RH_HOME_FLOOR_1;
     assert.deepEqual(up.map((r) => [r.id, r.streetTsid, r.x, r.y]), [
-      ['world-item-1', 'RH_HOME_FLOOR_1', 300, one.atticFloorY],
-      ['world-item-2', 'RH_HOME_FLOOR_1', 302, one.atticFloorY],
+      ['world-item-1', 'RH_HOME_FLOOR_1', 300, one.roofY],
+      ['world-item-2', 'RH_HOME_FLOOR_1', 302, one.roofY],
       ['world-item-3', 'RH_HOME_FLOOR_1', 400, one.atticFloorY],
     ]);
     assert.deepEqual(engine.droppedItems.streets.RH_HOME_INT.map((r) => r.id), ['world-item-4'], 'the floor\'s own stack stays');

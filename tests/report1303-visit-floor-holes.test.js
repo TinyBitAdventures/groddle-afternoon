@@ -31,10 +31,10 @@ globalThis.document = {
   querySelector: () => null,
 };
 
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=539a2047');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=5130923a');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=5c156711');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=07de6786');
 const { FALL_ARRIVE_ABOVE } = await import('../public/js/home-floor-holes.js?v=8091c12f');
-const { INTERIOR } = await import('../public/js/home-decor.js?v=b423f842');
+const { INTERIOR } = await import('../public/js/home-decor.js?v=0ae65f1b');
 const { NORMAL_BUFF, avatarGround, stepAvatar } = await import('../public/js/avatar-step.js?v=a8bbd053');
 
 const FLOOR = INTERIOR.floorY;
@@ -67,7 +67,7 @@ const VIEW = {
           placed: [
             { id: 11, classTsid: 'furniture_door', slot: 'floor', x: 300, y: FLOOR, facingRight: true, z: 1, on: null },
             { id: 12, classTsid: 'furniture_door', slot: 'floor', x: 450, y: FLOOR, facingRight: true, z: 2, on: null },
-            { id: 13, classTsid: 'furniture_rug', upgradeId: 310, slot: 'floor', x: 820, y: FLOOR, facingRight: true, z: 3, on: null },
+            { id: 13, classTsid: 'furniture_rug', upgradeId: 310, slot: 'floor', x: 1050, y: FLOOR, facingRight: true, z: 3, on: null },
           ],
         },
         {

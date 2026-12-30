@@ -77,6 +77,7 @@ import {
 } from '../follow-mp.js?v=b31a0856';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
+import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=b346b0a2';
 
 export const FOLLOW_MP_FEATURE_ID = 'follow-mp';
 
@@ -346,6 +347,38 @@ function createSession(engine, client) {
     const go = queued;
     queued = null;
     if (!go.street || go.street === engine.streetTsid) return;
+    const home = readAnyHomeStreet(go.street);
+    const hallRoom = isHallClubOrLibStreet(go.street);
+    if (home || hallRoom) {
+      travelling = go;
+      line(FOLLOW_TEXT.going(following.name));
+      const req = hallRoom
+        ? engine.query?.('hallRoomDirectEnter', { street: go.street, x: go.x }, engine)
+        : engine.query?.('neighboursFollowed', { ...home, at: go.x }, engine);
+      if (req !== true && !req?.then) {
+        travelling = null;
+        if (following) {
+          line(FOLLOW_TEXT.private(following.name));
+          stopFollowing();
+        }
+        pump();
+        return;
+      }
+      Promise.resolve(req)
+        .then((ok) => {
+          travelling = null;
+          if (following && ok === false) {
+            line(FOLLOW_TEXT.private(following.name));
+            stopFollowing();
+          }
+          pump();
+        })
+        .catch(() => {
+          travelling = null;
+          if (following) stopFollowing();
+        });
+      return;
+    }
     if (!engine.streetExists?.(go.street)) {
       line(FOLLOW_TEXT.lost(following.name), 3400);
       stopFollowing();

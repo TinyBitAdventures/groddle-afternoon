@@ -26,13 +26,13 @@
 
 import { normalizeButlerRounds } from './butler-rounds.js?v=cf36217e';
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=49cc118d';
-import { normalizeParcelBox, stackCopy } from './butler.js?v=7640df72';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=81ed4c35';
-import { normalizeVisitIcons } from './giant-icons.js?v=591339c0';
+import { normalizeParcelBox, stackCopy } from './butler.js?v=ec3aad02';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=636a76db';
+import { normalizeVisitIcons } from './giant-icons.js?v=001adf91';
 import { GIFT_WRAPPED } from './gifts.js?v=7d63abfd';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=cc3c300a';
-import { housePlace, isHousePlace } from './home-floors.js?v=d0cf1e22';
-import { placeName, readPlaceName, readRoomVisit, readRoomYard, roomStreet, roomVisitScene } from './home-rooms.js?v=6bb87bd6';
+import { housePlace, isHousePlace } from './home-floors.js?v=95be428f';
+import { placeName, readPlaceName, readRoomStreet, readRoomVisit, readRoomYard, roomStreet, roomVisitScene } from './home-rooms.js?v=6bb87bd6';
 import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, placeOf } from './home-kinds.js?v=c82a73fb';
 import { blockOf, lotHouseOf } from './quarter.js?v=81d9e286';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
@@ -295,19 +295,37 @@ export function readHomeStreet(street) {
 }
 
 /**
+ * { owner, room, floor } for any realtime home street, including apartments (APT_*),
+ * treehouses (TREE_*), model homes (MODEL_*), and extra Quarter lots (LOT_*), or null.
+ */
+export function readAnyHomeStreet(street) {
+  const home = homePlaceOf(street);
+  if (home) return home;
+  const r = readRoomStreet(street);
+  return r ? { owner: r.owner, room: r.kind, floor: r.room } : null;
+}
+
+/** True when street is a Group Hall club room (HALLCLUB_<job>) or library (HALLLIB_<job>). */
+export function isHallClubOrLibStreet(street) {
+  return /^HALL(?:CLUB|LIB)_[0-9]{1,8}$/.test(String(street || ''));
+}
+
+/**
  * G668: whether a summons may bring someone to the home you stand in (inc_teleportation.js
  * 799-806): '' yes, 'them' "You can't summon them here.", 'here' "You can't summon people
  * here.", null when you are in no home. `street` is sharedHomeStreet's answer. The owner
- * summons anyone into their own home street, house or Tower floor; a visitor on someone's home
- * street or Tower floor (public, inc_pols.js 448-458) may too, and the realtime server refuses a
- * target that owner blocks (summon.go homePlace); from inside someone else's house too, and the
+ * summons anyone into their own home street, house, Tower floor, apartment, treehouse, model
+ * home, or extra Quarter lot; a visitor on someone's home street or Tower floor (public,
+ * inc_pols.js 448-458) may too, and the realtime server refuses a target that owner blocks
+ * (summon.go homePlace / homes.canSummonRoom); from inside someone else's house too, and the
  * friend lands at that house's front door outside (summon.go doorOf, inc_teleportation.js
  * 663-665). Every floor of the house is the house (R5, G1313): the owner summons into any of them.
  */
 export function summonHomePlace({ street = '', me = 0, inHome = false, visiting = false } = {}) {
-  const home = readHomeStreet(street);
-  if (!home) return inHome || visiting ? 'here' : null;
-  return '';
+  const home = readAnyHomeStreet(street);
+  if (home) return '';
+  if (isHallClubOrLibStreet(street)) return '';
+  return inHome || visiting ? 'here' : null;
 }
 
 /**

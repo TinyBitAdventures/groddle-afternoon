@@ -121,17 +121,17 @@ import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptLeaves, keptWhy } from '../kept-items.js?v=2c76e80b';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=c2396389';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=ec612b9d';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=c3d366fc';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=49cc118d';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=6a40a1f9';
-import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=7640df72';
-import { butlerApi } from './butler-feature.js?v=da3f78a5';
+import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=ec3aad02';
+import { butlerApi } from './butler-feature.js?v=cfd360b0';
 import { BUTLER_FEAT, BUTLER_ROUNDS_TEXT, addGiven, butlerRoundRows, butlerRoundsFor, noteButler } from '../butler-rounds.js?v=cf36217e';
 import { ButlerTick } from '../butler-tick.js?v=f60379f2';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=19f6d07b';
-import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, onInteriorRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=ccee86c9';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=539a2047';
-import { FALL_ARRIVE_ABOVE, cutFloorLines, fallCheck, fallCut, fallDone, landingX } from '../home-floor-holes.js?v=8091c12f';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=dcdbf5b1';
+import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, onInteriorRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=51d7d996';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=5c156711';
+import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, chainFallCheck, cutFloorLines, fallCheck, fallCut, fallDone, holeUnder, landingX } from '../home-floor-holes.js?v=8091c12f';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=5a0a31db';
 import { homeMusicFile } from '../homes.js?v=9ab39c51';
@@ -218,12 +218,12 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=b0b54b26';
+} from '../neighbours-mp.js?v=b346b0a2';
 import { homeKind, homeShown, keyHomes, receivedWords, yourHome } from '../home-keys.js?v=0f6749f3';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=7d01a03d';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=22ef1adc';
 import { takeDragged } from '../drag-stack.js?v=2ba2a9c6';
-import { worldPoint } from './world-drop-feature.js?v=d0c7d5ea';
+import { worldPoint } from './world-drop-feature.js?v=2f75c405';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=05a12416';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
@@ -398,6 +398,7 @@ function createSession(engine, client) {
   let holeScene = null;
   let holePrevX = null;
   let holeFall = null;
+  let holeGraceId = null;
   let holeLast = '';
 
   // #1021: the account's own id while the socket has none (a window waiting on Play here), as
@@ -560,7 +561,7 @@ function createSession(engine, client) {
    * G668: a summons there (`summoned`) lands in its room (`room`, `floor`) beside the summoner (`at`),
    * or (`door`) at the house's front door outside, where walking out of it leaves you (goOutside).
    */
-  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, resume = false, door = false, through = '', tower = null, via = '', fromLot = null } = {}) {
+  async function visitHome(ownerId, { random = false, name = '', room = 'street', floor = 0, at = null, summoned = false, follow = false, resume = false, door = false, through = '', tower = null, via = '', fromLot = null } = {}) {
     const block = visitBlock();
     if (block) {
       notice(block, 2600);
@@ -581,9 +582,16 @@ function createSession(engine, client) {
     // #1408 (R73): confirm before leaving a street where your Chickens are incubating eggs.
     if (!resume && engine.confirmIncubationLeave && !(await engine.confirmIncubationLeave(visitSceneTsid(Number(ownerId) || 0, room, floor)))) return false;
     busy = true;
+    const roomPlace = homeKindRow(room)?.rooms ? placeName(room, floor) : '';
+    const fetchVia = roomPlace || via;
     let view;
     try {
-      view = normalizeHomeView(random ? await account.visitRandom() : await account.home(ownerId, insideProof(ownerId), via));
+      view = normalizeHomeView(
+        random
+          ? await account.visitRandom()
+          : await account.home(ownerId, insideProof(ownerId, Date.now(), roomPlace || INSIDE_HOUSE), fetchVia),
+        roomPlace,
+      );
     } catch (err) {
       notice(err?.message || T.failed, 3600);
       return false;
@@ -598,16 +606,36 @@ function createSession(engine, client) {
     // Austin 2026-12-01: through a Quarter lot whose owner hides their name, the site sends none: the visit never names them.
     const hidden = view.owner.hidden === true;
     const cleanFromLot = via === 'lot' && fromLot?.street && Number(fromLot?.lot) > 0 ? { street: String(fromLot.street), lot: Number(fromLot.lot) } : null;
-    visit = { owner: view.owner.id, name: hidden ? HIDDEN_OWNER.name : view.owner.name || name, hideName: hidden, via: String(via || ''), fromLot: cleanFromLot, view, room: 'street', returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    visit = { owner: view.owner.id, name: hidden ? HIDDEN_OWNER.name : view.owner.name || name, hideName: hidden, via: String(fetchVia || ''), fromLot: cleanFromLot, view, room: 'street', roomNo: roomPlace ? cleanRoomNo(floor) : 0, returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id, roomPlace || INSIDE_HOUSE), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
     passes.start(visit.owner, view);
     sendPass();
     // #821: `resume`, a reload during a visit asked for it again (visitReloadPlan): placed as a summons is.
-    if (summoned || resume) {
+    if (summoned || follow || resume) {
+      if (roomPlace) {
+        const insideOk = room === 'apartment' ? view.insideApartment
+          : room === 'treehouse' ? view.insideTreehouse
+            : room === 'model' ? view.insideModel
+              : room === 'lot' ? view.insideLot : false;
+        if (!insideOk) {
+          endVisit();
+          notice(room === 'treehouse' ? T.treeLocked : T.locked, 3200);
+          return false;
+        }
+        await show(room, { floor: cleanRoomNo(floor), at, through });
+        if (summoned) engine.achievement?.('teleportation_others:summonee', 1);
+        return true;
+      }
       // A Tower that is not built is no floor to land on: the home street then.
       const tower = room === 'tower' && visitorHomeState(view).tower;
       if (door) await show('street', { arrive: 'door', through });
       // G1018: the house only when the site shows it (the summons' proof, home_inside); else its door.
-      else if (room === 'interior' && !view.inside) await show('street', { arrive: 'door', through });
+      else if (room === 'interior' && !view.inside) {
+        if (follow) {
+          endVisit();
+          return false;
+        }
+        await show('street', { arrive: 'door', through });
+      }
       else await show(room === 'tower' && !tower ? 'street' : room, { floor, at, through });
       // inc_teleportation.js:676 achievements_increment('teleportation_others', 'summonee').
       if (summoned) engine.achievement?.('teleportation_others:summonee', 1);
@@ -723,10 +751,24 @@ function createSession(engine, client) {
       holeScene = scene;
       holePrevX = null;
       holeFall = null;
+      holeGraceId = null;
       dropButler();
       const spots = built.populate(engine);
       // G1190: the house's left end as drawn here, which the owner's stacks indoors are kept against.
       visit.roomX = room === 'interior' || room === 'lot' ? Number(spots?.roomX) || 0 : 0;
+      if (fall && engine.player && room === 'interior' && visit.floor > 0 && visit.holes.length) {
+        const depth = Math.max(1, Math.floor(Number(fall.depth) || 1));
+        const rx = engine.player.x - visit.roomX;
+        const nextHole = chainFallCheck({
+          floor: visit.floor,
+          editing: false,
+          busy: Boolean(engine.acting?.()),
+          x: rx,
+          holes: visit.holes,
+          chainDepth: depth,
+        });
+        if (nextHole) startVisitHoleFall({ floor: visit.floor, hole: nextHole, x: rx, at: null, depth, chained: true });
+      }
       engine.redrawDroppedStacks?.();
       registerTargets(room, spots);
       // Report on the Snap Frames here (features/snap-frame-feature.js), in every room of the visit.
@@ -2492,27 +2534,56 @@ function createSession(engine, client) {
    * upper floor of a visited house cuts the walk line under you and drops you onto the floor below at
    * the same room x, matching the owner's stepHoleFall in homes-feature.js.
    */
+  function startVisitHoleFall({ floor, hole, x, at, depth = 0, chained = false }) {
+    const p = engine.player;
+    const room = visit?.scene?.background?.room;
+    const lines = visit?.scene?.background?.platformsScreen;
+    if (!p || !lines || !visit) return;
+    const x0 = Number(visit.roomX) || 0;
+    const cut = fallCut({ x1: x0 + hole.x1, x2: x0 + hole.x2 }, p.x);
+    holeFall = {
+      from: floor,
+      to: floor - 1,
+      // The room's inner walls as keepInsideWalls keeps them (every floor is as wide as the others).
+      walls: { left: (room?.innerLeft ?? 0) + 12, right: (room?.innerRight ?? visit.scene.width) - 12 },
+      x: null,
+      at,
+      depth,
+      chained,
+      lines: lines.slice(),
+      entering: false,
+    };
+    lines.splice(0, lines.length, ...cutFloorLines(lines, cut.x1, cut.x2));
+    p.onGround = false;
+    holeLast = `falling:${floor}@${Math.round(x)}`;
+    publish();
+  }
+
   function stepVisitHoleFall(now) {
     const p = engine.player;
     if (!visit || visit.room !== 'interior' || !visit.scene || !p || readVisitScene(engine.streetTsid)?.owner !== visit.owner) {
       holeScene = null;
       holePrevX = null;
       holeFall = null;
+      holeGraceId = null;
       return;
     }
     if (holeScene !== visit.scene) {
       holeScene = visit.scene;
       holePrevX = null;
       holeFall = null;
+      holeGraceId = null;
     }
     const groundY = Number.isFinite(visit.groundY) ? visit.groundY : 620;
     if (holeFall) {
       if (holeFall.entering) return;
-      if (!fallDone({ feetY: p.y, floorY: groundY, elapsedMs: now - holeFall.at })) return;
+      if (holeFall.at == null) holeFall.at = now;
+      if (!fallDone({ feetY: p.y, floorY: groundY, elapsedMs: now - holeFall.at, maxMs: holeFall.chained ? FALL_CHAIN_MAX_MS : FALL_MAX_MS })) return;
       holeFall.entering = true;
       const fall = holeFall;
       fall.x = landingX(p.x - (Number(visit.roomX) || 0), fall.walls);
       const vy = Math.max(0, Number(p.vy) || 0);
+      const depth = (fall.depth || 0) + 1;
       holeLast = `fell:${fall.from}->${fall.to}@${fall.x}`;
       publish();
       const restore = () => {
@@ -2523,7 +2594,7 @@ function createSession(engine, client) {
         holeFall = null;
         publish();
       };
-      show('interior', { floor: fall.to, doorX: fall.x, via: 'hole', fall: { vy } }).then(() => {
+      show('interior', { floor: fall.to, doorX: fall.x, via: 'hole', fall: { vy, depth } }).then(() => {
         if (visit?.scene === holeScene && holeFall === fall) restore();
       }, restore);
       return;
@@ -2534,6 +2605,13 @@ function createSession(engine, client) {
     const prevX = holePrevX;
     holePrevX = x;
     if (!(floor > 0) || showing > 0) return;
+    const holes = visit.holes || [];
+    const under = holeUnder(holes, x);
+    if (prevX == null) {
+      holeGraceId = under ? under.id : null;
+    } else if (holeGraceId != null && (!under || under.id !== holeGraceId)) {
+      holeGraceId = null;
+    }
     const hole = fallCheck({
       floor,
       editing: false,
@@ -2543,27 +2621,11 @@ function createSession(engine, client) {
       prevX,
       x,
       vx: p.vx,
-      holes: visit.holes || [],
+      holes,
+      ignoreId: holeGraceId,
     });
     if (!hole) return;
-    const room = visit.scene.background?.room;
-    const lines = visit.scene.background?.platformsScreen;
-    if (!lines) return;
-    const cut = fallCut({ x1: x0 + hole.x1, x2: x0 + hole.x2 }, p.x);
-    holeFall = {
-      from: floor,
-      to: floor - 1,
-      // The room's inner walls as keepInsideWalls keeps them (every floor is as wide as the others).
-      walls: { left: (room?.innerLeft ?? 0) + 12, right: (room?.innerRight ?? visit.scene.width) - 12 },
-      x: null,
-      at: now,
-      lines: lines.slice(),
-      entering: false,
-    };
-    lines.splice(0, lines.length, ...cutFloorLines(lines, cut.x1, cut.x2));
-    p.onGround = false;
-    holeLast = `falling:${floor}@${Math.round(x)}`;
-    publish();
+    startVisitHoleFall({ floor, hole, x, at: now, depth: 0, chained: false });
   }
 
   /** I745: a fall off the roof on its way down to the yard (one trip at a time). */
@@ -3329,7 +3391,7 @@ function createSession(engine, client) {
     /** G668 (summonHomePlace): whether a summons may bring someone to the home you stand in, or null. */
     summonPlace() {
       const home = engine.homeContext?.() || {};
-      return summonHomePlace({ street: this.street(), me: me(), inHome: home.inHome === true, visiting: Boolean(visit && readVisitScene(engine.streetTsid)) });
+      return summonHomePlace({ street: this.street() || String(engine.streetTsid || ''), me: me(), inHome: home.inHome === true, visiting: Boolean(visit && readVisitScene(engine.streetTsid)) });
     },
     /**
      * G668 (summon-mp-feature): summoned to a home street, house or Tower floor, or (`door`) to the
@@ -3340,6 +3402,11 @@ function createSession(engine, client) {
       // A refusal on the way (the site's houses_visit: blocked, the tutorial, no house) says why itself.
       visitHome(Number(owner), { room, floor, at, summoned: true, door: door === true });
       return true;
+    },
+    /** Follow a leader into a home street, house, Tower, apartment, treehouse, model home, or Quarter lot. */
+    followed({ owner, room = 'street', floor = 0, at = null } = {}) {
+      if (!(Number(owner) > 0) || busy) return false;
+      return visitHome(Number(owner), { room, floor, at, follow: true });
     },
     /** The street others share with you (realtimeStreet). */
     street() {
@@ -3383,6 +3450,7 @@ function createSession(engine, client) {
         holeScene = null;
         holePrevX = null;
         holeFall = null;
+        holeGraceId = null;
         publish();
       }
       if (!visit) dropButler();
@@ -3753,6 +3821,12 @@ export const neighboursMpFeature = {
   neighboursSummoned(opts, engine) {
     if (!session || engine?.mode !== 'multiplayer') return null;
     return session.summoned(opts) || null;
+  },
+
+  /** follow-mp-feature: follow a leader into a home street, house, Tower, apartment, treehouse, model home, or Quarter lot. */
+  neighboursFollowed(opts, engine) {
+    if (!session || engine?.mode !== 'multiplayer') return null;
+    return session.followed(opts);
   },
 
   /** R31 (#522, features/yard-verbs-mp-feature.js): a yard verb was refused as "away": back onto owner's home street. */
