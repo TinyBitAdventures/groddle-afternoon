@@ -17,8 +17,8 @@ import { QUOIN_TOUCH } from '../quoins.js?v=42ba405b';
 import { isPartyStreet } from '../party-spaces.js?v=d3bbc51d';
 import {
   GREY_ALPHA, GREY_MATRIX, QUOIN_FOCUS_CARD, QUOIN_FOCUS_TEXT, TOUCH_PAD, applyQuoinRow, collectEveryKind, focusOn, focusWorksHere, kindLabel, normalizeQuoinFocus, quoinIgnored, quoinMenuRows, setIgnored,
-} from '../quoin-focus.js?v=464962f6';
-import { createQuoinFocusWindow } from '../ui/quoin-focus-window.js?v=dcabf75d';
+} from '../quoin-focus.js?v=7d5916ba';
+import { createQuoinFocusWindow } from '../ui/quoin-focus-window.js?v=10bb41cd';
 
 export const QUOIN_FOCUS_FEATURE_ID = 'quoin-focus';
 export const QUOIN_FOCUS_MENU_ID = 'quoin-focus-btn';
@@ -39,7 +39,10 @@ const ownsCard = (engine) => Boolean(engine?.pc?.imaginationUpgrades?.includes?.
 function worksHere(engine) {
   // #2119: respect Quoin Focus in daily-capped quest rooms (Summer's Day, Winter Walk, quest-instances),
   // while keeping Paradise, races, games and Party Spaces exempt.
-  const quest = engine.questInstanceHere?.() === true;
+  // #2161: a quest room says so itself; 'all' is Rainbow Run, whose coins are the quest (js/quoin-focus.js EVERY_QUOIN_ROOMS).
+  const room = engine.query?.('questRoomQuoins', engine);
+  if (room === 'all') return false;
+  const quest = room === 'kinds' || engine.questInstanceHere?.() === true;
   return focusWorksHere({
     instance: !quest && (Boolean(engine.transientInstance?.()) || engine.query?.('classicJumpPlace', engine) === true),
     party: isPartyStreet(engine.streetTsid),

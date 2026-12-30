@@ -131,7 +131,7 @@ import {
 } from '../quest-instance.js?v=f80656d6';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { FAMILIAR_GATES, HELD_ITEM_ROOMS, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=c1d5dc9c';
-import * as kit from '../quest-rooms/kit.js?v=9d2097e4';
+import * as kit from '../quest-rooms/kit.js?v=59979f91';
 import { locationEventsApi } from './location-events-feature.js?v=18d45e4d';
 import {
   acceptOffer,
@@ -156,6 +156,7 @@ import { applyFamiliarLook, familiarLook } from '../familiar.js?v=3e8b85a8';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, setEnterCancel, typingIn } from '../ui/enter-primary.js?v=b2611162';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=42ba405b';
+import { EVERY_QUOIN_ROOMS } from '../quoin-focus.js?v=7d5916ba';
 import { sourceFromUrl } from '../textures.js?v=fd83a729';
 import { FIRST_SKILLS } from '../newxp.js?v=58af14e1';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=7a6034de';
@@ -220,30 +221,30 @@ let urLoading = null;
  * BUILT_ROOMS: a new room gets a line here.
  */
 const ROOM_MODULES = {
-  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=72b4901e'),
-  top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=1d8759fb'),
-  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=e3267433'),
+  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=57c46bf2'),
+  top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=463df2a9'),
+  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=e6366dc1'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=6ddeb379'),
-  kids_room: () => import('../quest-rooms/kids-room.js?v=0a4c5457'),
+  kids_room: () => import('../quest-rooms/kids-room.js?v=b628e5ea'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=2cce02d0'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=bc3cd35d'),
   juju_camp: () => import('../quest-rooms/juju-camp.js?v=11029bbd'),
-  picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=c097e354'),
-  radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=e00854f2'),
+  picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=819bacd0'),
+  radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=4e849e1a'),
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=62a982dd'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=b40b5272'),
-  back_alley: () => import('../quest-rooms/back-alley.js?v=1e444379'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=a6b5c497'),
-  light_perspective: () => import('../quest-rooms/light-perspective.js?v=ece49bee'),
-  tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=3d622834'),
+  back_alley: () => import('../quest-rooms/back-alley.js?v=af549aff'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=394e2eea'),
+  light_perspective: () => import('../quest-rooms/light-perspective.js?v=65a71ab4'),
+  tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=08d8977d'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=86f7b43c'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=4baa5f30'),
-  mental_block: () => import('../quest-rooms/mental-block.js?v=a9a53c29'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=ca1bac5c'),
+  mental_block: () => import('../quest-rooms/mental-block.js?v=cf73effd'),
   penalty: () => import('../quest-rooms/penalty.js?v=c77ca31f'),
-  esquibeth: () => import('../quest-rooms/esquibeth.js?v=2e9c5bbf'),
+  esquibeth: () => import('../quest-rooms/esquibeth.js?v=35e5fa8a'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=9d9ddebf'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=d7635cb5'),
-  firefly_whistle: () => import('../quest-rooms/firefly-whistle.js?v=53a526a2'),
+  firefly_whistle: () => import('../quest-rooms/firefly-whistle.js?v=78ddf1ad'),
 };
 
 function loadRoom(roomId) {
@@ -1005,21 +1006,26 @@ function makeContext(engine) {
       spr.y = y;
       spr.baseY = y;
       spr.phase = (x % 97) / 15;
-      if (!opts.ignoreLimit && !opts.uncounted) {
-        c.data._focusQuoins ||= [];
-        c.data._focusQuoins.push({ spr, type });
-        engine.query?.('quoinTint', spr, type, engine);
-      }
+      // #2119, #2161: grey while its kind is ignored (features/quoin-focus-feature.js), asked again every tick.
+      c.data._focusQuoins ||= [];
+      c.data._focusQuoins.push({ spr, type });
+      engine.query?.('quoinTint', spr, type, engine);
       return spr;
     },
+    /**
+     * #2161: whether Quoin Focus leaves a quoin of this kind here. kit.js touchesQuoin asks, so an ignored quoin
+     * is never touched: a room can't take it, hide it or count it, whatever it does with a touch.
+     */
+    ignoresQuoin: (type) => engine.query?.('quoinIgnored', { typeId: type }, engine) === true,
     /**
      * Pay one quoin through the normal economy. items/quoin.js 159, 236: `ignoreLimit` (the
      * rainbow_run instance) skips the day's limit and is not counted toward it; `uncounted`
      * alone (an ignore_quoin_limit place, Top of the Tree) is not counted but still stops at it.
      */
     collectQuoin(type, x, y, opts = {}) {
-      // #2119: respect Quoin Focus in daily-capped quest rooms (not ignoreLimit / uncounted objective rooms).
-      if (!opts.ignoreLimit && !opts.uncounted && engine.query?.('quoinIgnored', { typeId: type }, engine) === true) {
+      // #2119: nor is one paid. (Until #2161 this refusal was all there was, and the rooms, which leave a quoin
+      // only for 'daily_limit', took the grey one away for nothing.)
+      if (c.ignoresQuoin(type)) {
         return { ok: false, ignored: true, reason: 'quoin_focus' };
       }
       const state = engine.quoinState;
@@ -2183,6 +2189,16 @@ export const questInstancesFeature = {
     if (run) return { title: room?.title || '', solved: run.status === 'solved' };
     const stray = strayRoom(engine);
     return stray ? { title: stray.title, solved: true, stray: true } : null;
+  },
+
+  /**
+   * #2161, for features/quoin-focus-feature.js: 'all' in a room whose goal is its quoins (js/quoin-focus.js
+   * EVERY_QUOIN_ROOMS), 'kinds' in any other quest room, else null. engine.questInstanceHere can't say: a room
+   * drawn as a scene holds no instance (buildStage), so it read as a Paradise and no kind was ever left there.
+   */
+  questRoomQuoins() {
+    if (!run || heldNow()) return null;
+    return Object.hasOwn(EVERY_QUOIN_ROOMS, run.roomId) ? 'all' : 'kinds';
   },
 
   /**

@@ -8,8 +8,9 @@
  *   no respawn, no shards) and is still there for everyone else.
  * - The filter only ever leaves a quoin; every one that is taken goes the ordinary way
  *   (game.js grabWorldQuoin, features/shared-quoins-feature.js), daily limit and all.
- * - Works on streets, puzzle streets, and daily-capped quest places. In Paradise, a Party Space,
- *   a race or a game the quoins are the point, so all of them are collected there (focusWorksHere).
+ * - Works on streets, puzzle streets and quest rooms. In Paradise, a Party Space, a race or a game
+ *   the quoins are the point, so all of them are collected there (focusWorksHere), as in the quest
+ *   rooms whose goal is their quoins (EVERY_QUOIN_ROOMS).
  * - Qurazy is a kind of its own: Focus on another kind never ignores it.
  */
 import { QUOIN_TYPES } from './quoins.js?v=42ba405b';
@@ -65,6 +66,15 @@ export function isFocusedOn(state, kind) {
 }
 
 export const collectEveryKind = () => ({ ignored: [] });
+
+/**
+ * The quest rooms where every quoin counts, by room id (js/features/quest-instances-feature.js ROOM_MODULES), and why:
+ * nothing is grey or refused there. Any other room's quoins are left by kind like a street's (quest-rooms/kit.js
+ * touchesQuoin); tests/quoin-focus-rooms.test.js holds every room to one or the other.
+ */
+export const EVERY_QUOIN_ROOMS = Object.freeze({
+  rainbow_run: 'thirty coins in thirty seconds is the quest (quests/numismatic_hustle.js, quoins_collected)',
+});
 
 /** Where the filter works: an ordinary street, never a private place, an instance or a Party Space. */
 export function focusWorksHere({ instance = false, party = false } = {}) {

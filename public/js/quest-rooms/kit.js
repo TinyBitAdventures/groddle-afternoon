@@ -365,14 +365,16 @@ export function hash01(text) {
  * rule for every quoin (items/quoin.js onPlayerCollision 156-159 runs in games, races, Rainbow Run,
  * Paradise and quest instances alike), the 59 x 112 player box (players/player.js 62-64) on the
  * coin, so a room's quoin is taken exactly as a street one is (js/quoins.js quoinTouches): at head
- * height while walking, scaled with the drawn coin and the avatar.
+ * height while walking, scaled with the drawn coin and the avatar. One Quoin Focus ignores is never
+ * touched (#2161, ctx.ignoresQuoin): grey, and left where it is, in every room that asks here.
  */
 export function touchesQuoin(ctx, q) {
   const p = ctx?.player;
   if (!p || !q) return false;
   const spr = q.spr && !q.spr.destroyed ? q.spr : null;
   const quoinScale = spr ? Math.abs(spr.scale?.y || 1) : 1;
-  return quoinTouches({ x: q.x, y: q.y, typeId: q.type }, p.x, p.y, { scale: ctx.bodyScale?.() ?? 1, quoinScale });
+  if (!quoinTouches({ x: q.x, y: q.y, typeId: q.type }, p.x, p.y, { scale: ctx.bodyScale?.() ?? 1, quoinScale })) return false;
+  return ctx.ignoresQuoin?.(q.type || 'xp') !== true;
 }
 
 /** Distance from the avatar's feet to a point. */
