@@ -29,6 +29,10 @@
  * - Summon <name> on another online greeter while you stand in a greeting location, free
  *   (main.js 3661, 3879): summon-mp-feature asks greeterSummon here.
  *
+ * - New players online (Austin 2026-12-30: "Maybe the Greeters get access to see level 5 and under?"): Greeters
+ *   get a list in People, Groups, under the channels: name, level, street and Say hi (an IM). The server decides
+ *   who is on it and who may ask (greeters_new.go); it is asked while the list is on screen, every 20 s.
+ *
  * QA: canvas data greeterState (<gr|none>:<muted|on>:<greeting|->), greeterLast (the last line or
  * event); window.groddleGreeters (check, summon, answer, rate, optIn, optOut, load, state).
  */
@@ -44,11 +48,13 @@ import {
   GREETING_SOUND,
   SUMMON_ASK_SECONDS,
   TWIG,
+  NEW_PLAYERS_TEXT,
   WELCOME_NOTE,
   askedText,
   badgeVerbs,
   dayKey,
   grOf,
+  newPlayersOf,
   normalizeGreeterState,
   rateText,
   sectionText,
@@ -63,7 +69,8 @@ import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { readHomeStreet } from '../neighbours-mp.js?v=3a19710d';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { giveCarriedNote } from './street-furniture-feature.js?v=4aa2dfa1';
-import { peopleWindow, swBtn, swIcon, swRow } from '../ui/social-window.js?v=71429057';
+import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
+import { peopleWindow, swBtn, swEl, swIcon, swRow } from '../ui/social-window.js?v=71429057';
 
 export const GREETERS_FEATURE_ID = 'greeters';
 
@@ -71,6 +78,8 @@ export const GREETERS_FEATURE_ID = 'greeters';
 ensureItem(BADGE, { label: 'Greeter Badge', desc: BADGE_DESC, baseCost: 0, sellable: false, donatable: false, tags: ['no_rube', 'greeter', 'no_trade'], namePlural: 'Greeter Badges' });
 
 const HERE_FOR_MS = 15000;
+/** The new players' list is asked for this often while it is on screen. */
+const NEW_PLAYERS_EVERY_MS = 20000;
 
 /** What the save keeps: the badge's mute, where teleport out goes, the day of the last top up, a twig owed back. */
 let slice = { muted: true, back: null, topUpDay: '', twigOwed: false, gr: '' };
@@ -590,6 +599,51 @@ function createSession(engine, client, { account = null } = {}) {
     return row;
   }
 
+  // —— New players online (greeters_new.go) ——
+  /** The server's last answer, or null: none yet (a server from before it never answers, and no list shows). */
+  let fresh = null;
+  let freshAsked = 0;
+  let freshRow = null;
+
+  function askNew(now = Date.now()) {
+    if (!gr || !online() || now - freshAsked < NEW_PLAYERS_EVERY_MS) return;
+    freshAsked = now;
+    client.send('greeter_new_players', {});
+  }
+  client.on('msg:greeter_new_players', (msg) => {
+    const next = newPlayersOf(msg);
+    const same = fresh && JSON.stringify(fresh) === JSON.stringify(next);
+    fresh = next;
+    engine.setData?.('greeterNew', String(next.length));
+    if (!same) engine.query?.('groupsRender', engine);
+  });
+  client.on('state', ({ state: s }) => {
+    if (s === 'online') return;
+    fresh = null;
+    freshAsked = 0;
+  });
+
+  /** The list for People, Groups: { title, count, rows }, or null for a player who is no Greeter. */
+  function newPlayers() {
+    if (!gr || !globalThis.document) return null;
+    askNew();
+    if (!fresh) return null;
+    const face = (name) => {
+      const a = avatarOf(name);
+      return swEl('span', { class: 'sw-tile social-av', 'data-hue': String(a.hue), 'aria-hidden': 'true' }, a.initial);
+    };
+    const rows = fresh.map((p) => swRow({
+      pic: face(p.name),
+      name: p.name,
+      meta: NEW_PLAYERS_TEXT.row(p.level, p.street && streetLabel(engine, p.street)),
+      actions: [swBtn(NEW_PLAYERS_TEXT.hi, { attrs: { 'data-new-player-hi': String(p.id), 'aria-label': NEW_PLAYERS_TEXT.hiTo(p.name) }, cls: 'grp-act', run: () => { peopleWindow().close?.(); engine.query?.('imOpen', p.id, p.name, engine); } })],
+      attrs: { 'data-new-player': String(p.id) },
+    }));
+    if (!rows.length) rows.push(swRow({ pic: swIcon('people', 'span', { class: 'sw-tile is-chat' }), name: NEW_PLAYERS_TEXT.none, attrs: { 'data-new-players-none': '' } }));
+    freshRow = rows[0];
+    return { title: NEW_PLAYERS_TEXT.title, count: fresh.length, rows };
+  }
+
   publish();
   load();
 
@@ -614,6 +668,9 @@ function createSession(engine, client, { account = null } = {}) {
     teleportOut,
     backup,
     section,
+    newPlayers,
+    /** While the list is on screen it is kept up to date. */
+    tickNew() { if (freshRow?.isConnected) askNew(); },
     online,
     syncBadge: () => (state ? syncBadge(state) : ''),
     /** main.js 3661: a free Summon <name> on another online greeter, standing in a greeting location. */
@@ -699,6 +756,7 @@ export const greetersFeature = {
     // W14: if an opted-out player takes a legacy Greeter Badge back out of a cabinet into their pack,
     // remove the stale badge once its contents are safely in engine.inv.
     if (s?.state && !s.state.opted && countItem(engine.inv, BADGE) > 0) s.syncBadge();
+    s?.tickNew();
   },
 
   packVerbs(classTsid, engine) {
@@ -751,6 +809,11 @@ export const greetersFeature = {
   /** Menu > Groups: the Greeters section (groups-feature asks while it draws). */
   groupsGreeterSection(engine) {
     return ensure(engine)?.section() || null;
+  },
+
+  /** Menu > Groups: the new players online, for a Greeter ({ title, count, rows }), else null. */
+  groupsNewPlayers(engine) {
+    return ensure(engine)?.newPlayers() || null;
   },
 
   /** summon-mp-feature: Summon <name> is free between greeters in a greeting location (main.js 3661). */

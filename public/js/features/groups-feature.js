@@ -1658,6 +1658,10 @@ function createSession(engine, client) {
         });
       }), { 'data-groups-asking': '' }));
     }
+    // Greeters see the new players online here (features/greeters-feature.js; the server says who); under what a search found.
+    const fresh = engine.query?.('groupsNewPlayers', engine);
+    const freshNodes = fresh ? sectionOf('new-players', fresh.title, fresh.count, fresh.rows, { 'data-groups-new-players': '' }) : [];
+    if (!search.q) nodes.push(...freshNodes);
     // Find Groups: what the search box at the top found (groups anyone can join or ask to join, by name), under the box and any invitation (W151:
     // last in the list, they were below the window's edge and the search looked as if it did nothing).
     if (list && search.busy && !search.groups) nodes.push(swEmpty('search', 'Looking…', ''));
@@ -1677,6 +1681,7 @@ function createSession(engine, client) {
         }), { 'data-groups-found': '' }));
       }
     }
+    if (search.q) nodes.push(...freshNodes);
     // Chat channels: the short section (Glitch listed them with the groups).
     nodes.push(...sectionOf('channels', GROUP_TEXT.channels, null, channelRows(), { 'data-groups-channels': '' }));
     if (!list) {

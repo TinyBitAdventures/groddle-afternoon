@@ -58,6 +58,8 @@ What happens by itself happens a few seconds after the demo starts, so a step ca
 |---|---|
 | `alone` / `crowd` | nobody else / six players on your street |
 | `chatter` | the players on your street chat among themselves |
+| `dancing` | three players on your street, dancing |
+| `greeter` | you are a Greeter, and three new players are online |
 | `global-now` | two new lines in Global (its count goes up) |
 | `im-now` | an IM from Mossy Quill, a new conversation |
 | `no-buddies` | an empty buddy list |

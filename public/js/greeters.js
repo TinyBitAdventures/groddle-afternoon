@@ -320,6 +320,24 @@ export function rateText(msg) {
   return msg?.kind === 'mentor' ? GREETER_TEXT.howDid(name) : GREETER_TEXT.didHelp(name);
 }
 
+/**
+ * The new players a Greeter may go and greet (groddle-afternoon-server greeters_new.go, which decides who is on it):
+ * level 5 and under, online now. Anything that is no player is left out.
+ */
+export function newPlayersOf(msg) {
+  return (Array.isArray(msg?.players) ? msg.players : [])
+    .filter((p) => Number(p?.id) > 0 && typeof p.name === 'string' && p.name)
+    .map((p) => ({ id: Number(p.id), name: p.name, level: Math.max(1, Math.floor(Number(p.level)) || 1), street: typeof p.street === 'string' ? p.street : '' }));
+}
+
+export const NEW_PLAYERS_TEXT = Object.freeze({
+  title: 'New players online',
+  none: 'Nobody at level 5 or under is online right now.',
+  row: (level, street) => `Level ${level} · ${street || 'Not on a street right now'}`,
+  hi: 'Say hi',
+  hiTo: (name) => `Say hi to ${name} in an IM`,
+});
+
 /** What the Groups panel's Greeters section says for a state. */
 export function sectionText(state) {
   if (!state) return GREETER_TEXT.stateFailed;

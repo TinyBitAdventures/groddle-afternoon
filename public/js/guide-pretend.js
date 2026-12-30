@@ -269,7 +269,7 @@
         return { ...groupCard(g), role: m.role, decorate: m.decorate, founder: false, joinedAt: m.joinedAt, ...(m.role === 'admin' && heir ? { heir: who(heir.id) } : {}) };
       }),
       invites: [...invites].map(([id, by]) => ({ ...groupCard(groupOf(id)), invitedBy: who(by), invitedAt: iso(ago(30)) })),
-      channels: { global: true, help: 'newbie', trade: true, greeters: false, silenced: [] },
+      channels: { global: true, help: 'newbie', trade: true, greeters: Boolean(state.greeter), silenced: [] },
     };
   };
   const chanOfKey = (key) => String(key).replace(/^group-/, 'group:');
@@ -576,7 +576,7 @@
     ['POST', /^homes\/random$/, () => refuse('The players in the Guide are pretend, so there is no home to visit.', 404)],
     ['GET', /^keys$/, () => ({ given: [], received: [], houseLimit: 20, playerLimit: 20, hasHouse: true, hasApartment: false, homeKeys: { given: [], received: [] }, homes: [{ place: 'house' }] })],
     ['GET', /^quarter\/(\w+)$/, (m) => ({ street: m[1], lots: [], mine: null, held: {}, holdings: [], slots: {}, signKinds: [], ownerNames: [], moves: true })],
-    ['GET', /^greeters\/me$/, () => ({ opted: false, graduated: false, trainee: false, great: 0, meh: 0, eligible: false, why: 'level', text: '', level: 5, need: 11, barredUntil: 0 })],
+    ['GET', /^greeters\/me$/, () => ({ opted: Boolean(state.greeter), graduated: Boolean(state.greeter), trainee: false, great: 0, meh: 0, eligible: false, why: 'level', text: '', level: 5, need: 11, barredUntil: 0 })],
     ['GET', /^radiance$/, () => ({ rank: 0, cards: [], watch: watch() })],
     ['GET', /^teleportation$/, () => ({ rank: 0, watch: watch() })],
     ['GET', /^gifts$/, () => ({ gifts: [] })],
@@ -836,6 +836,7 @@
       push({ t: 'ground_state', street: m.street, stacks: [...groundHere().values()] });
       if (party) partyNow();
       if (first) {
+        if (state.greeter) push({ t: 'greeter_state', gr: 'f', muted: true, greeting: false });
         for (const p of hereNow().filter(online)) if (buddies.has(p.id) || reverse.has(p.id)) push({ t: 'buddy_moved', ...statusRow(p) });
         if (state.party) { party = { leader: me.id, ids: [me.id, ...state.party] }; partyNow(); }
         for (const [seconds, what, ...rest] of then) after(seconds, () => EVENTS[what]?.(...rest));
@@ -869,6 +870,7 @@
 
     buddies_watch: () => push({ t: 'buddies_status', online: [...cast.values()].filter((p) => online(p) && (buddies.has(p.id) || reverse.has(p.id))).map(statusRow) }),
     presence_watch: () => push({ t: 'presence_count', n: world.onlineCount }),
+    greeter_new_players: () => state.greeter && push({ t: 'greeter_new_players', players: state.fresh.map((f) => ({ ...who(f.id), level: f.level, street: f.away ? undefined : homeStreet })) }),
     groups_watch: () => push({ t: 'groups_status', groups: groups.filter(memberOf).map((g) => g.id), channels: ['global', 'help', 'trade'], newbie: true, open: [...chats.channels.filter((c) => c !== 'greeters'), ...groups.filter(memberOf).filter((g) => !chats.closed.includes(g.id)).map((g) => `group:${g.id}`)].filter((c) => { HEARD.channel_join({ channel: c }); return true; }) }),
     channel_join: (m) => push({ t: 'channel_joined', channel: m.channel, history: log(m.channel).slice(-50).map(wire) }),
     channel_leave: (m) => push({ t: 'channel_left', channel: m.channel }),

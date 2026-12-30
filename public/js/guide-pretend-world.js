@@ -191,6 +191,8 @@
     states: {
       alone: { about: 'Nobody else on your street.', here: [] },
       crowd: { about: 'Six players on your street.', here: [TANSY, BISCUIT, MOSSY, NETTIE, FIG, MARROW] },
+      greeter: { about: 'You are a Greeter, and three new players are online.', greeter: true, fresh: [{ id: NETTIE, level: 2 }, { id: FIG, level: 3, away: true }, { id: MARROW, level: 5 }] },
+      dancing: { about: 'Three players on your street, dancing.', here: [TANSY, BISCUIT, MOSSY], dance: [TANSY, BISCUIT, MOSSY] },
       chatter: { about: 'The players on your street are chatting.', then: [[2, 'say', TANSY, 'I love this street. So many trees!'], [5, 'say', BISCUIT, 'So many piggies, too.'], [9, 'say', MOSSY, 'I counted six. One of them winked.']] },
       'global-now': { about: 'New lines come in Global while you look at something else (its count goes up).', then: [[3, 'channel', 'global', NETTIE, 'Has anyone seen my watering can?'], [6, 'channel', 'global', MARROW, 'It was in your other pocket last time.']] },
       'im-now': { about: 'An IM comes in from Mossy Quill, who you have not talked to before.', then: [[2.5, 'im', MOSSY, 'Hello! I like your hair. Is it new?']] },
