@@ -267,7 +267,7 @@ export function originalsContent() {
       'How they work', ALT_PARTS),
 
     group('div', 'wrap report-foot', null, [
-      p('', 'Each original’s entry says whether it is live, being built or planned, and when it runs. The <a href="/changelog/">Notes</a> say when something ships.'),
+      p('', 'Each original’s entry says whether it is live, being built or planned, and when it runs. <a href="/whats-new/">What\'s New</a> says when something ships.'),
     ]),
   ].join('\n\n');
 }

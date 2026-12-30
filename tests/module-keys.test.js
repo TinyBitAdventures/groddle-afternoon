@@ -186,9 +186,8 @@ describe('module keys: the shared links', () => {
   });
 
   it('the builders that write pages take the URL from sharedLink', () => {
-    for (const f of ['tools/catalog/build.mjs', 'tools/encyclopedia/build.mjs', 'tools/changelog/build.mjs']) {
-      // The changelog's own pages don't load the encyclopedia's catalog.css.
-      for (const rel of SHARED_LINKS.filter((r) => !(f.includes('changelog') && r.endsWith('catalog.css')))) {
+    for (const f of ['tools/catalog/build.mjs', 'tools/encyclopedia/build.mjs']) {
+      for (const rel of SHARED_LINKS) {
         assert.ok(read(f).includes(`sharedLink('${rel}', root)`), `${f}: ${rel}`);
       }
       assert.doesNotMatch(read(f), /href="\$\{p\}(?:changelog\/changelog|encyclopedia\/items\/catalog)\.css/, f);

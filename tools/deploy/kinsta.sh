@@ -12,7 +12,7 @@
 #   ~/web/realtime.secret (groddle_realtime_secret_file). Each top-level game entry is a symlink
 #   in public/, as on groddle.localhost.
 # - nginx serves a folder's index.html itself and answers 403 for a folder with none, so every
-#   built folder that shadows a published Minn page or Note gets an index.php that hands the
+#   built folder that shadows a published Minn page gets an index.php that hands the
 #   request to Minn (index.php wins over index.html there).
 # - The game goes up with rsync into a hard-linked copy of the live one (only changed files cross the
 #   slow link), then the copies swap, so players never load a half-written game.
@@ -136,6 +136,8 @@ while read -r type slug; do
 	[ -d ~/web/game/\$p ] && { printf '%s\n' "\$shim" > ~/web/game/\$p/index.php; n=\$((n+1)); }
 done < /tmp/groddle-paths.txt
 rm -f /tmp/groddle-paths.txt
+# changelog/ holds only a stylesheet now, and its address leads to Early beginnings (the site's BeginningsPage).
+[ -d ~/web/game/changelog ] && { printf '%s\n' "\$shim" > ~/web/game/changelog/index.php; n=\$((n+1)); }
 echo "shims: \$n"
 echo "\$(date -u +%FT%TZ) game $GAME_REF site $SITE_REF" >> ~/private/deploys.log
 REMOTE
@@ -152,7 +154,7 @@ echo "5/6 cache"
 "${SSH[@]}" "$HOST" 'cd ~/public && wp cache flush' | tail -1
 
 echo "6/6 check"
-# /items/ moved to /encyclopedia/items/ (2026-11-02): the old address answers 301 (the site's MovedPages).
-for p in / /play/ /play/online/ /play/build.json /restoration/ /changelog/ /musicblocks/ /encyclopedia/ /encyclopedia/items/ /guide/ /items/ /items/apple/ /wp-json/groddle/v1/me; do
+# /items/ moved to /encyclopedia/items/ (2026-11-02) and /changelog/ to /early-beginnings/ (2026-12-30): the old addresses answer 301.
+for p in / /play/ /play/online/ /play/build.json /restoration/ /early-beginnings/ /changelog/ /musicblocks/ /encyclopedia/ /encyclopedia/items/ /guide/ /items/ /items/apple/ /wp-json/groddle/v1/me; do
 	printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "https://groddleafternoon.com$p?deploy=$RANDOM")" "$p"
 done

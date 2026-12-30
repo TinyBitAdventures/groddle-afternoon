@@ -51,7 +51,7 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
       { label: 'Project', href: '/project/', className: '' },
       { label: 'Play', href: '/play/online/', className: 'site-nav-play' },
     ];
-    for (const path of ['/project/', '/restoration/', '/restoration/history/', '/compare/', '/changelog/', '/changelog/some-note/', '/code/']) {
+    for (const path of ['/project/', '/restoration/', '/restoration/history/', '/compare/', '/early-beginnings/', '/code/']) {
       assert.equal(currentIndex(header, path), 2, path);
     }
     assert.equal(currentIndex(header, '/players/bo-peep/skills/'), 1);
@@ -59,8 +59,8 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     assert.equal(currentIndex(header, '/codex/'), -1, 'a section is a whole path segment');
     assert.equal(currentIndex(header, '/musicblocks/'), -1);
     assert.equal(currentIndex(header, '/play/online/'), -1);
-    const both = [...header, { label: 'Notes', href: '/changelog/', className: '' }];
-    assert.equal(currentIndex(both, '/changelog/'), 4, 'the direct link beats the section that gathers it');
+    const both = [...header, { label: 'Early beginnings', href: '/early-beginnings/', className: '' }];
+    assert.equal(currentIndex(both, '/early-beginnings/'), 4, 'the direct link beats the section that gathers it');
     assert.equal(currentIndex(both, '/code/'), 2);
     assert.match(renderLinks(header, '/compare/'), /<a href="\/project\/" aria-current="page">Project<\/a>/);
   });
@@ -98,7 +98,7 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
       '        <a href="/restoration/">Restoration</a>',
       '        <a href="/compare/" aria-current="page">Compare</a>',
       '        <a href="/encyclopedia/items/">Items</a>',
-      '        <a href="/changelog/">Notes</a>',
+      '        <a href="/early-beginnings/">Early beginnings</a>',
       '        <a class="site-nav-play" href="/play/">Play</a>',
     ].join('\n'));
     const strip = (s) => s.replace(/<div class="site-nav-links">[\s\S]*?<\/div>/, '');
@@ -128,8 +128,8 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     assert.deepEqual(links.map((l) => l.label), ['Items', 'Players', 'Project', 'Play']);
     assert.deepEqual(links[2], {
       label: 'Project', href: '/project/', className: '',
-      children: ['Restoration /restoration/', 'Compare /compare/', 'Notes /changelog/', 'Code /code/']
-        .map((row) => row.split(' ')).map(([label, href]) => ({ label, href, className: '' })),
+      children: ['Restoration /restoration/', 'Compare /compare/', 'Early beginnings /early-beginnings/', 'Code /code/']
+        .map((row) => row.split(/ (?=\/)/)).map(([label, href]) => ({ label, href, className: '' })),
     });
     assert.equal(links[3].className, 'site-nav-play');
     assert.ok(!('children' in links[0]), 'a plain link has no children');
@@ -148,14 +148,14 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     const line = renderItem(project, 2, false, '/players/');
     assert.equal(line, '<div class="site-nav-sub"><a href="/project/">Project</a>'
       + '<button class="site-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav-sub-2" aria-label="More in Project"></button>'
-      + '<div class="site-nav-panel" id="site-nav-sub-2" hidden><a href="/restoration/">Restoration</a><a href="/compare/">Compare</a><a href="/changelog/">Notes</a><a href="/code/">Code</a></div></div>');
+      + '<div class="site-nav-panel" id="site-nav-sub-2" hidden><a href="/restoration/">Restoration</a><a href="/compare/">Compare</a><a href="/early-beginnings/">Early beginnings</a><a href="/code/">Code</a></div></div>');
     assert.ok(!line.includes('\n'));
     assert.equal(renderItem({ label: 'Items', href: '/items/', className: '' }, 0, true, '/items/'), '<a href="/items/" aria-current="page">Items</a>');
   });
 
   it('marks a submenu on its links\' pages, and its link to the page inside the panel', () => {
     const links = parseMenu(HEADER);
-    for (const [path, child] of [['/project/', -1], ['/restoration/', 0], ['/restoration/history/', 0], ['/compare/', 1], ['/changelog/a-note/', 2], ['/code/', 3]]) {
+    for (const [path, child] of [['/project/', -1], ['/restoration/', 0], ['/restoration/history/', 0], ['/compare/', 1], ['/early-beginnings/', 2], ['/code/', 3]]) {
       assert.equal(currentIndex(links, path), 2, path);
       assert.equal(currentChild(links[2].children, path), child, path);
       const html = renderLinks(links, path);
@@ -277,9 +277,9 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     assert.equal(project.label, 'Project');
     assert.deepEqual(project.children.map((c) => (c.children ? `${c.label} ${c.href}: ${c.children.map((l) => `${l.label} ${l.href}`).join(', ')}` : `${c.label} ${c.href}`)), [
       'Restoration /restoration/: History /restoration/history/, Known gaps /restoration/gaps/',
-      'Compare /compare/', 'Notes /changelog/', 'Code /code/', 'Contribute /contribute/',
+      'Compare /compare/', 'Early beginnings /early-beginnings/', 'Code /code/', 'Contribute /contribute/',
     ]);
-    assert.deepEqual(panelLinks(project.children).map((l) => l.label), ['Restoration', 'History', 'Known gaps', 'Compare', 'Notes', 'Code', 'Contribute'], 'in the menu\'s order');
+    assert.deepEqual(panelLinks(project.children).map((l) => l.label), ['Restoration', 'History', 'Known gaps', 'Compare', 'Early beginnings', 'Code', 'Contribute'], 'in the menu\'s order');
     assert.ok(panelLinks(project.children).every((l) => !l.children), 'the panel\'s links are plain links');
     assert.deepEqual(links[0], parseMenu(GROUPED)[0], 'the Encyclopedia is untouched');
   });
@@ -292,7 +292,7 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
       + '<button class="site-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav-sub-3" aria-label="More in Project"></button>'
       + '<div class="site-nav-panel site-nav-panel-nest" id="site-nav-sub-3" hidden><ul class="site-nav-list">'
       + '<li><a href="/restoration/">Restoration</a><ul class="site-nav-nest"><li><a href="/restoration/history/">History</a></li><li><a href="/restoration/gaps/">Known gaps</a></li></ul></li>'
-      + '<li><a href="/compare/">Compare</a></li><li><a href="/changelog/">Notes</a></li><li><a href="/code/">Code</a></li><li><a href="/contribute/">Contribute</a></li>'
+      + '<li><a href="/compare/">Compare</a></li><li><a href="/early-beginnings/">Early beginnings</a></li><li><a href="/code/">Code</a></li><li><a href="/contribute/">Contribute</a></li>'
       + '</ul></div></div>');
     assert.doesNotMatch(line, /site-nav-group|site-nav-head|site-nav-panel-foot/, 'no columns, no footer row');
     const enc = renderItem(parseMenu(NESTED)[0], 0, false, '/players/');
@@ -304,7 +304,7 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     const links = parseMenu(NESTED);
     for (const [path, label] of [
       ['/restoration/', 'Restoration'], ['/restoration/history/', 'History'], ['/restoration/gaps/', 'Known gaps'],
-      ['/compare/', 'Compare'], ['/changelog/a-note/', 'Notes'], ['/contribute/', 'Contribute'], ['/project/', null],
+      ['/compare/', 'Compare'], ['/early-beginnings/', 'Early beginnings'], ['/contribute/', 'Contribute'], ['/project/', null],
     ]) {
       assert.equal(currentIndex(links, path), 3, path);
       const marked = [...renderLinks(links, path).matchAll(/<a href="[^"]*" aria-current="page">([^<]+)<\/a>/g)].map((m) => m[1]);
@@ -388,7 +388,7 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
   });
 
   it('draws the same markup as the theme, and the chat app\'s layout of it (php: SiteNav::parse and nav)', { skip: (skipWithoutSite || (!existsSync(join(engine, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')) }, () => {
-    const paths = ['/', '/items/', '/players/', '/project/', '/restoration/', '/restoration/history/', '/restoration/gaps/', '/contribute/', '/compare/', '/changelog/a-note/', '/code/', '/codex/', '/tj/', '/tj/cartoons/x/', '/tj/deeper/', '/deepest/', '/empty/', '/play/online/',
+    const paths = ['/', '/items/', '/players/', '/project/', '/restoration/', '/restoration/history/', '/restoration/gaps/', '/contribute/', '/compare/', '/early-beginnings/', '/code/', '/codex/', '/tj/', '/tj/cartoons/x/', '/tj/deeper/', '/deepest/', '/empty/', '/play/online/',
       '/encyclopedia/', '/encyclopedia/streets/groddle-meadow/', '/encyclopedia/feats/', '/encyclopedia/items/apple/'];
     for (const file of ['header-menu.html', 'submenus.html', 'grouped.html', 'nested.html', 'the-game.html', 'multiplayer-rows.html']) {
       let out;

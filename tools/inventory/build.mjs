@@ -706,8 +706,7 @@ export async function collect({ spike = SPIKE, log = () => {} } = {}) {
   for (const c of CHECKLIST.filter((x) => x.status === 'reimagined')) remakeOnly.push({ id: `checklist:${c.id}`, name: c.name, kind: 'system', note: c.blurb });
   for (const key of reimagined) if (!swfs.some((s) => s.key === key)) remakeOnly.push({ id: `wardrobe:${key}`, name: key, kind: 'wardrobe', note: 'greyscale master with borrowed colours (G52)' });
   for (const [id, r] of Object.entries(soundKeys)) if (r.category === 'remake') remakeOnly.push({ id: `sound:${id}`, name: id, kind: 'sound', note: r.moment || 'remake-only sound key' });
-  const postsPath = join(spike, 'tools/changelog/posts.json');
-  if (existsSync(postsPath)) remakeOnly.push({ id: 'page:notes-blog', name: 'Notes blog (/changelog/)', kind: 'page', note: 'tools/changelog/posts.json' });
+  remakeOnly.push({ id: 'page:early-beginnings', name: 'Early beginnings (/early-beginnings/)', kind: 'page', note: 'groddle-afternoon-site beginnings/page.html' });
   if (existsSync(join(pub, 'js/practice-mode.js'))) remakeOnly.push({ id: 'page:practice-mode', name: 'Practice mode play links', kind: 'page', note: 'public/js/practice-mode.js' });
   if (existsSync(join(pub, 'restoration'))) remakeOnly.push({ id: 'page:restoration', name: 'Restoration walkthrough', kind: 'page', note: 'public/restoration/' });
   const { REMAKE_CARDS } = await import(join(pub, 'js/imagination-remake-cards.js'));

@@ -132,7 +132,7 @@ describe('groddle/v1 on the live site', { skip: !LIVE && 'set GRODDLE_LIVE=1 to 
     assert.equal(wrong.status, 400);
     assert.equal(wrong.json.code, 'incorrect_credentials');
     wp('db', 'query', "DELETE FROM wp_options WHERE option_name LIKE 'minn_login_throttle_%'");
-    const page = call(a.jar, 'GET', '/changelog/');
+    const page = call(a.jar, 'GET', '/early-beginnings/');
     assert.equal(page.status, 200);
     assert.doesNotMatch(page.text, /minn-front-bar/, 'a signed-in player sees no Minn bar');
   });

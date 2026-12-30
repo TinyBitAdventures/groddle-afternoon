@@ -1,5 +1,5 @@
 {
-  "about": "Groddle Afternoon build notes. One object per post, newest first. Text fields are HTML fragments. Posts with \"archived\" were lifted word for word from the old build archive by tools/changelog/extract.mjs; \"draft\": true builds the page but leaves it out of the list. Rebuild the pages with: node tools/changelog/build.mjs",
+  "about": "Groddle Afternoon build notes. One object per post, newest first. Text fields are HTML fragments. Posts with \"archived\" were lifted word for word from the old build archive. Early beginnings took the blog's place on December 30, 2026: the words here are what the theme's note blocks and icons are made from (minn-blocks.mjs).",
   "archive": {
     "source": {
       "commit": "5be3846d",

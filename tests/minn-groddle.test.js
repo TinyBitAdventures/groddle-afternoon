@@ -26,8 +26,6 @@ describe('Groddle on Minn (groddle-afternoon-site, a block theme that is also an
     assert.match(pages, /\{folder:\[a-z0-9\]\[a-z0-9_-\]\*\(\?:\/\[a-z0-9\]\[a-z0-9_-\]\*\)\*\}/);
     assert.match(pages, /throw new RouteMiss\(\)/);
     assert.match(readFileSync(join(ext, 'src/Extension.php'), 'utf8'), /\$minn->routes\(new StaticPages/);
-    // Notes are Minn content drawn by the templates, so the folder route steps aside for them.
-    assert.match(pages, /\$folder === 'changelog' \|\| str_starts_with\(\$folder, 'changelog\/'\)/);
   });
 
   it('is a block theme: header, templates for notes and pages, the theme it says it is', { skip: skipWithoutSite }, () => {

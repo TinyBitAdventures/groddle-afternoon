@@ -23,7 +23,7 @@ const SITE = String(args.site || 'https://groddle.localhost').replace(/\/$/, '')
 export const CARDS = [
   { id: 'restoration', title: 'Restoration', href: '/restoration/', icon: 'tinkertool', words: 'How much of the original game is back, measured street by street and system by system.' },
   { id: 'compare', title: 'Compare', href: '/compare/', icon: 'artifact_mirror_with_scribbles', words: 'Groddle Afternoon beside the other Glitch remakes: what each one plays like, and where each fact comes from.' },
-  { id: 'notes', title: 'Notes', href: '/changelog/', icon: 'quill', words: 'What changed in the game, written up as each piece landed.' },
+  { id: 'notes', title: 'Early beginnings', href: '/early-beginnings/', icon: 'quill', words: 'How the game was made, from a box of leftovers in July to the first release in October.' },
   { id: 'code', title: 'Code', href: '/code/', icon: 'loomer', words: 'The three open-source repos behind the game, the realtime server and the site, and how to help.' },
 ];
 

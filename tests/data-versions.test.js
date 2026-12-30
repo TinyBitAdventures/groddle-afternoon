@@ -200,8 +200,8 @@ describe('asset keys written into HTML and CSS (2026-10-29)', () => {
     assert.deepEqual(problems.slice(0, 20), [], `${problems.length} unkeyed: run node tools/data-versions/build.mjs`);
   });
 
-  it('the page builders key their own output, so their --check agrees (catalog, changelog, play-online)', () => {
-    for (const tool of ['tools/catalog/build.mjs', 'tools/changelog/build.mjs', 'tools/play-online/build.mjs']) {
+  it('the page builders key their own output, so their --check agrees (catalog, play-online)', () => {
+    for (const tool of ['tools/catalog/build.mjs', 'tools/play-online/build.mjs']) {
       const text = read(tool);
       assert.ok(text.includes('keyAssetUrls(') && text.includes('committedMap('), `${tool} keys its pages with the committed map`);
     }

@@ -84,7 +84,7 @@ describe('the 404 page (site templates/404.html, block groddle/lost-street)', { 
     assert.deepEqual(arms, [
       ['Play', '/play/online/', 'lost-arm-r', 0],
       ['Encyclopedia', '/encyclopedia/', 'lost-arm-l', 1],
-      ['Notes', '/changelog/', 'lost-arm-r', 2],
+      ['What’s New', '/whats-new/', 'lost-arm-r', 2],
       ['Restoration', '/restoration/', 'lost-arm-l', 3],
       ['Home', '/', 'lost-arm-r', 4],
     ]);

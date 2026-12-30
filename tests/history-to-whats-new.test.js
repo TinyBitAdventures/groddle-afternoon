@@ -24,7 +24,7 @@ describe('the header menu', () => {
     assert.equal(dropHistory(out.markup).changed, false);
   });
   it('changes only the address in the report', () => {
-    const html = '<p><a href="/restoration/history/">See every change, day by day</a> · <a href="/changelog/">Build notes</a></p>';
+    const html = '<p><a href="/restoration/history/">See every change, day by day</a> · <a href="/early-beginnings/">Early beginnings</a></p>';
     assert.equal(relink(html).markup, html.replace('/restoration/history/', '/whats-new/'));
     assert.equal(relink(relink(html).markup).changed, false);
   });

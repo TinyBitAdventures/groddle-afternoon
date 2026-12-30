@@ -39,10 +39,10 @@ foreach (PlayerPages::skillRows($ids, $catalog, $game) as [$id, $title, $art]) {
 
 $header = [['Items', '/items/', ''], ['Players', '/players/', ''], ['Project', '/project/', ''], ['Play', '/play/online/', 'site-nav-play']];
 $current = [];
-foreach (['/project/', '/restoration/', '/restoration/history/', '/compare/', '/changelog/', '/changelog/a-note/', '/code/', '/codex/', '/players/zz/skills/', '/items/', '/', '/play/online/', '/musicblocks/'] as $path) {
+foreach (['/project/', '/restoration/', '/restoration/history/', '/compare/', '/early-beginnings/', '/code/', '/codex/', '/players/zz/skills/', '/items/', '/', '/play/online/', '/musicblocks/'] as $path) {
     $current[$path] = SiteNav::current($header, $path);
 }
-$both = [...$header, ['Notes', '/changelog/', '']];
+$both = [...$header, ['Early beginnings', '/early-beginnings/', '']];
 
 // The buddy button on a player's page (PlayerPages::buddyControl), as each reader sees it.
 $state = static fn (array $over): array => $over + ['viewer' => 7, 'id' => 9, 'name' => 'Zz <b>Ada</b>', 'base' => '/players/zz-ada/', 'tab' => '', 'holds' => false, 'blocked' => false, 'nonce' => 'abcdef0123', 'said' => ''];
@@ -68,7 +68,7 @@ echo json_encode([
     'ids' => Profiles::ids(['alchemy_1', 'mining_1', 'alchemy_1', 'Bad-Id', 5, null, 'refining_1']),
     'ids not a list' => Profiles::ids('alchemy_1'),
     'current' => $current,
-    'direct link wins' => SiteNav::current($both, '/changelog/'),
+    'direct link wins' => SiteNav::current($both, '/early-beginnings/'),
     'nav on /code/' => SiteNav::nav($header, '/code/'),
     'buddy' => $buddy,
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";

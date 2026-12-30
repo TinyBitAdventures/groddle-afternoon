@@ -15,13 +15,13 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 
 describe('privacy links', () => {
   it('every Credits link has a Privacy link beside it, at the same depth', () => {
-    for (const page of ['public/index.html', 'public/play/index.html', 'public/play/online/index.html', 'public/changelog/index.html', 'public/restoration/index.html']) {
+    for (const page of ['public/index.html', 'public/play/index.html', 'public/play/online/index.html', 'public/restoration/index.html']) {
       const html = read(page);
       const m = html.match(/<a href="((?:\.\.\/)*)credits\/">Credits<\/a> · <a href="((?:\.\.\/)*)privacy-policy\/">Privacy<\/a>/);
       assert.ok(m, page);
       assert.equal(m[1], m[2], page);
     }
-    for (const tool of ['tools/catalog/build.mjs', 'tools/changelog/build.mjs']) {
+    for (const tool of ['tools/catalog/build.mjs', 'tools/encyclopedia/build.mjs']) {
       assert.match(read(tool), /credits\/">Credits<\/a> · <a href="\$\{p\}privacy-policy\/">Privacy<\/a>/, tool);
     }
     assert.match(read('public/compare/index.html'), /<a href="\.\.\/privacy-policy\/">Privacy<\/a>/);

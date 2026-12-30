@@ -18,8 +18,8 @@ const root = join(import.meta.dirname, '..');
 describe('the Project page (tools/project/to-minn.mjs)', () => {
   const content = projectContent();
 
-  it('has a card for Restoration, Compare, Notes and Code, each linking its page with one line of words', () => {
-    assert.deepEqual(CARDS.map((c) => [c.title, c.href]), [['Restoration', '/restoration/'], ['Compare', '/compare/'], ['Notes', '/changelog/'], ['Code', '/code/']]);
+  it('has a card for Restoration, Compare, Early beginnings and Code, each linking its page with one line of words', () => {
+    assert.deepEqual(CARDS.map((c) => [c.title, c.href]), [['Restoration', '/restoration/'], ['Compare', '/compare/'], ['Early beginnings', '/early-beginnings/'], ['Code', '/code/']]);
     for (const c of CARDS) {
       assert.ok(content.includes(`<div class="wp-block-group pj-card pj-card-${c.id}">`), c.id);
       assert.ok(content.includes(`<a href="${c.href}">${c.title}</a>`), c.href);

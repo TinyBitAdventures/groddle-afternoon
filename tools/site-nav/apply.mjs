@@ -28,7 +28,7 @@ export const FALLBACK = [
   { label: 'Restoration', href: '/restoration/', className: '' },
   { label: 'Compare', href: '/compare/', className: '' },
   { label: 'Items', href: '/encyclopedia/items/', className: '' },
-  { label: 'Notes', href: '/changelog/', className: '' },
+  { label: 'Early beginnings', href: '/early-beginnings/', className: '' },
   { label: 'Play', href: '/play/', className: 'site-nav-play' },
 ];
 
@@ -38,7 +38,7 @@ export const FALLBACK = [
  * G338). A link straight to the page still wins. The same list as SiteNav::SECTIONS.
  */
 export const SECTIONS = {
-  '/project/': ['/restoration/', '/compare/', '/changelog/', '/code/'],
+  '/project/': ['/restoration/', '/compare/', '/early-beginnings/', '/code/'],
   // The Item catalog is the encyclopedia's Items section: a link to it marks the whole encyclopedia
   // (docs/encyclopedia.md), at its address or at the old /items/ a menu may still hold (it redirects).
   '/encyclopedia/items/': ['/encyclopedia/'],

@@ -50,8 +50,6 @@ const GAME_BUILT = [
   ['public/encyclopedia/items/', 'the item catalog pages (tools/catalog)'],
   ...['index.html', 'search.json', 'quests/', 'animals/', 'people/', 'skills/', 'places/', 'achievements/']
     .map((p) => [`public/encyclopedia/${p}`, 'the encyclopedia pages (tools/encyclopedia)']),
-  ['public/changelog/', 'the old build notes (tools/changelog/build.mjs)'],
-  ['public/changelog.html', 'the old build notes (tools/changelog/build.mjs)'],
 ];
 
 /** The groups everything that is not code falls into, in page order. */
