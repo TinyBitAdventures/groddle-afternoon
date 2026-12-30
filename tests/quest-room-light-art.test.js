@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RIG_ART } from '../public/js/quest-rooms/light-rig-art.js?v=42df4009';
+import { RIG_ART } from '../public/js/quest-rooms/light-rig-art.js?v=4a7dec62';
 import { webpSize } from '../tools/made-art/build-data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -54,7 +54,7 @@ describe('the light rig\'s made art and its provenance', () => {
 /* ------------------------------------------------------------------ */
 
 const textures = await import('../public/js/textures.js?v=fd83a729');
-const kit = await import('../public/js/quest-rooms/kit.js?v=9d2097e4');
+const kit = await import('../public/js/quest-rooms/kit.js?v=59979f91');
 const { Display, FakeEl, fakePixi } = await import('./fake-scene.js');
 const { playRoomAutoplay } = await import('../public/js/autoplay-log.js?v=55bb4823');
 
@@ -123,7 +123,7 @@ describe('Walk Toward the Light: the pictures\' pieces, not the made art', () =>
   };
 
   it('builds from its measured layout and asks for none of the lp pieces (they were stand-ins for what the pictures have)', async () => {
-    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=ece49bee');
+    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=65a71ab4');
     asked.clear();
     const ctx = withStreet(fakeCtx());
     const built = room.build(ctx);
@@ -137,7 +137,7 @@ describe('Walk Toward the Light: the pictures\' pieces, not the made art', () =>
   });
 
   it('still solves: the intended run lights the way, and the exit door sets solved_puzzle', async () => {
-    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=ece49bee');
+    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=65a71ab4');
     const ctx = withStreet(fakeCtx());
     room.build(ctx);
     room.enter(ctx);
@@ -155,35 +155,46 @@ describe('Walk Toward the Light: the pictures\' pieces, not the made art', () =>
   });
 });
 
-describe('Radiant Glare draws the made art', () => {
-  it('builds with the spotlights, dishes, ledges, bulbs and knobs', async () => {
-    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=e00854f2');
+describe('Radiant Glare: the pictures\' pieces, not the made art', () => {
+  const withStreet = (ctx) => {
+    ctx.engine.buildStreetScene = (street) => {
+      const view = new Display();
+      view.decoViews = new Map(street.layers.flatMap((l) => l.decos.filter((d) => d.id).map((d) => [d.id, Object.assign(new Display(), { visible: true })])));
+      return view;
+    };
+    return ctx;
+  };
+
+  it('builds from its measured layout and asks for none of the made pieces', async () => {
+    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=4e849e1a');
     asked.clear();
-    const ctx = fakeCtx();
+    const ctx = withStreet(fakeCtx());
     const built = room.build(ctx);
     assert.equal(built.label, 'Radiant Glare');
     room.enter(ctx);
-    const names = madeAsked();
-    for (const k of ['spotlight', 'ledgeLeft', 'ledgeMid', 'ledgeRight', 'bulbOff', 'bulbLit', 'knob']) assert.ok(names.has(RIG_ART[k].name), k);
-    // One spotlight per wall lamp, mirrored on the left wall.
-    assert.equal(Object.keys(ctx.data.lampSprites).length, ctx.data.layout.lamps.length);
+    assert.deepEqual([...madeAsked()], []);
+    assert.ok(ctx.data.pieces.size > 60);
     const src = readFileSync(join(root, 'public/js/quest-rooms/radiant-glare.js'), 'utf8');
-    assert.doesNotMatch(src, /Scalloped underside|lens\.ellipse|g\.roundRect\(-9, -13/, 'the vector lamp, disc and mix lamp are gone');
+    assert.doesNotMatch(src, /light-rig-art|Scalloped underside|lens\.ellipse|g\.roundRect\(/, 'the made art and the vector lamp, disc and mix lamp are gone');
   });
 
-  it('still solves: lamps, the green mix, the totem\'s purple, then the EXIT sets solved_puzzle', async () => {
-    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=e00854f2');
-    const ctx = fakeCtx();
+  it('still solves: the orbs, the green mix, the totem\'s purple then blue, then the EXIT sets solved_puzzle', async () => {
+    const { room } = await import('../public/js/quest-rooms/radiant-glare.js?v=4e849e1a');
+    const ctx = withStreet(fakeCtx());
     room.build(ctx);
     room.enter(ctx);
-    ctx.place(150, 3240);
+    ctx.place(135, 3687);
     room.tick(ctx);
     const played = await playRoomAutoplay(room, ctx, 'exit');
     assert.equal(played.word, 'exited', played.summary);
-    assert.deepEqual(played.missing, [], 'G971: the lamps, the mixes, the discs, the EXIT');
+    assert.deepEqual(played.missing, [], 'G971: the lamps, the mixes, the dishes, the EXIT');
     assert.deepEqual(ctx.log.progress, ['solved_puzzle']);
+    // The mixers' lamps and the pressed lanterns show their lit pieces.
+    for (const b of ctx.data.layout.buttons) b.downUntil = 0;
+    ctx.data.light.darkUntil = { mixer: 0, totem: 0 };
     room.tick(ctx);
-    // The mix lamps show the mixes in their lit picture.
-    assert.equal(ctx.data.mixLamps.totem.children[1].lit.visible, true);
+    const shown = (id) => ctx.data.pieces.get(id).every((s) => s.visible);
+    assert.ok(shown('mix_m_green') && !shown('mix_m_off') && shown('lan_ma_y') && shown('lan_mb_b'));
+    assert.ok(shown('mix_t_purple') && shown('pole_purple') && shown('lan_ta_b') && shown('lan_tb_r') && !shown('lan_tb_b'));
   });
 });

@@ -1,145 +1,153 @@
 /**
- * Rainbow Run (public/js/quest-rooms/rainbow-run.js + rainbow-run-scene.js, register row G108):
- * the source 30-coin, 30-second rules; the night-meadow course read off the players' Snaps, built
- * from arbito1.swf's CC0 decos and the tools/room-art rainbow_run set; and a course where every
- * ledge is reachable with the ordinary jump and 30 coins sit on the meadow route alone.
+ * Rainbow Run (public/js/quest-rooms/rainbow-run.js + rainbow-run-scene.js + rainbow-run-layout.js, register row G108):
+ * the source's 30 coins in 30 seconds and its "You did it!!!"; the room at the 8000 x 2000 of the players' whole-room
+ * pictures, built of Tiny Speck's pieces with nothing drawn in code; the quoins where the Snaps and the recordings show
+ * them; and every line within Glitch's own jump. Run: node --test tests/quest-room-rainbow-run.test.js
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
-import { COINS_NEEDED, RUN_MS, SPAWN_X, rainbowCoins, rainbowPlatforms, room } from '../public/js/quest-rooms/rainbow-run.js?v=72b4901e';
-import { COLUMNS, FLOOR, ISLANDS, PLANET, W } from '../public/js/quest-rooms/rainbow-run-scene.js?v=4a299ee1';
-import { RAINBOW_RUN_FILES } from '../public/js/quest-rooms/rainbow-run-art.js?v=bf073094';
+import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
+import { COINS_NEEDED, RUN_MS, WIN_CARD_MS, rainbowCoins, rainbowPlatforms, room } from '../public/js/quest-rooms/rainbow-run.js?v=57c46bf2';
+import { COIN_UP, H, LADDERS, LINES, SOURCE_COINS, SPAWN, W, lineY, rainbowLadders } from '../public/js/quest-rooms/rainbow-run-scene.js?v=4a299ee1';
+import { LAYOUT } from '../public/js/quest-rooms/rainbow-run-layout.js';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(SPIKE, rel), 'utf8');
-const plats = rainbowPlatforms(kit);
-const coins = rainbowCoins();
-const floor = plats.find((p) => p.id === 'rr_floor');
+const src = read('public/js/quest-rooms/rainbow-run.js');
 
-/** Ordinary jump: apex ~110 px (quest-instance.test.js); a hop covers ~160 px sideways. */
-const RISE = 105;
-const REACH = 160;
-const yAt = (p, x) => kit.surfaceAt(p, x);
-
-/** Platforms reachable from the floor by walking between touching ends, hopping up, or dropping. */
-function reachable() {
-  const seen = new Set([floor.id]);
-  const queue = [floor];
-  while (queue.length) {
-    const a = queue.shift();
-    for (const b of plats) {
-      if (seen.has(b.id)) continue;
-      // Gap between the two spans (0 when they overlap) and the rise at the nearest points.
-      const gap = Math.max(0, b.x1 - a.x2, a.x1 - b.x2);
-      const ax = b.x1 > a.x2 ? a.x2 : b.x2 < a.x1 ? a.x1 : Math.max(a.x1, b.x1);
-      const bx = b.x1 > a.x2 ? b.x1 : b.x2 < a.x1 ? b.x2 : Math.max(a.x1, b.x1);
-      const rise = yAt(a, ax) - yAt(b, bx);
-      const ok = (gap <= 24 && Math.abs(rise) <= 12) || (gap <= REACH && rise <= RISE);
-      if (ok) {
-        seen.add(b.id);
-        queue.push(b);
-      }
-    }
-  }
-  return seen;
+/** Glitch's own jump (room.clientJump; GSJS config_base.js `normal`): px/s up, gravity, run. A little is kept back. */
+const JUMP = { up: 560, g: 1190, run: 320 };
+/** How far across a jump carries when it lands `rise` px higher (null: too high). */
+function carry(rise) {
+  const d = JUMP.up ** 2 - 2 * JUMP.g * rise;
+  return d < 0 ? null : (JUMP.run * (JUMP.up + Math.sqrt(d))) / JUMP.g;
+}
+const points = (name) => {
+  const pts = LINES[name];
+  const out = [];
+  for (let x = pts[0][0]; x <= pts.at(-1)[0]; x += 8) out.push([x, lineY(name, x)]);
+  out.push(pts.at(-1));
+  return out;
+};
+const P = Object.fromEntries(Object.keys(LINES).map((n) => [n, points(n)]));
+/** Can a player get from line a to line b: a jump, a drop, a step across, or a ladder. */
+function goes(a, b) {
+  if (LADDERS.some((l) => Math.abs((lineY(a, l.x) ?? 1e9) - l.foot) < 20 && Math.abs((lineY(b, l.x) ?? 1e9) - l.top) < 20)) return true;
+  return P[a].some(([x1, y1]) => P[b].some(([x2, y2]) => {
+    const c = carry(y1 - y2);
+    return c != null && Math.abs(x1 - x2) <= c;
+  }));
 }
 
 describe('Rainbow Run rules (numismatic_hustle, players/inc_quests.js)', () => {
   it('keeps the 30-second clock, the 30-coin goal and the ready card', () => {
     assert.equal(RUN_MS, 30_000);
     assert.equal(COINS_NEEDED, 30);
-    const src = read('public/js/quest-rooms/rainbow-run.js');
     assert.match(src, /Get ready to grab those coins!/);
     assert.match(src, /\(CLICK WHEN READY\)/);
     assert.match(src, /You got them coins but good\./);
     assert.match(src, /How embarrassing\./);
     assert.match(src, /FUTURE_SWING_30/);
+    assert.equal(room.clientJump, true);
     assert.ok(!room.ownLight, 'the night meadow keeps the Dametime tint');
+  });
+
+  it('ends a won run under "You did it!!!", the card 2500 ms later (inc_quests.js 1282-1294)', () => {
+    assert.match(src, /const WIN_RAINBOW = 'rainbow_youdidit'/);
+    assert.match(src, /showRainbow\(ctx\.PIXI, WIN_RAINBOW/);
+    assert.equal(WIN_CARD_MS, 2500);
+    assert.doesNotMatch(src, /goodjob/);
+    assert.ok(existsSync(join(SPIKE, 'public/assets/sprites/overlays/rainbow_youdidit@1.25x.webp')));
+    const gsjs = join(SPIKE, '../glitch-GameServerJS/players/inc_quests.js');
+    if (!existsSync(gsjs)) return;
+    assert.match(readFileSync(gsjs, 'utf8'), /show_rainbow\('rainbow_youdidit'\)/);
+  });
+
+  it('starts on the column by the big head, as numismatic_hustle.js has it', () => {
+    assert.deepEqual(SPAWN, { x: 3653, y: 1816 });
+    assert.equal(lineY('column4', SPAWN.x), SPAWN.y);
+    const gsjs = join(SPIKE, '../glitch-GameServerJS/quests/numismatic_hustle.js');
+    if (!existsSync(gsjs)) return;
+    const quest = readFileSync(gsjs, 'utf8');
+    assert.match(quest, new RegExp(`x: ?${SPAWN.x - W / 2}, ?y: ?${SPAWN.y - H}|${SPAWN.x - W / 2}[^\\n]*${SPAWN.y - H}`));
   });
 });
 
-describe('Rainbow Run course (G108 Snaps)', () => {
-  it('is the Snaps\' night meadow, not the old day sky and striped floor', () => {
-    const scene = read('public/js/quest-rooms/rainbow-run-scene.js');
-    for (const deco of ['sky_stars_1', 'sky_hills_1', 'bg_land_4a', 'statue_foot_2', 'statue_handpeace', 'cloud_rock_1',
-      'pillar_small_3b', 'arbito_tree_2', 'arbito_tree_3', 'tree_1', 'rock_group_2', 'arbito_puddle_1', 'arbito_bush1']) {
-      assert.match(scene, new RegExp(`'${deco}'`), deco);
-    }
-    for (const piece of ['statue_head_2', 'planet_1_back', 'planet_1_front', 'ramp_1', 'ramp_2', 'step1_four', 'arbito_flower_3']) {
-      assert.match(scene, new RegExp(`'${piece}'`), piece);
-    }
-    const room = read('public/js/quest-rooms/rainbow-run.js');
-    assert.doesNotMatch(room + scene, /#7fd3ff|BANDS|drawRainbow|block_cloud01/);
+describe('Rainbow Run is built of Tiny Speck\'s pieces, where the pictures have them', () => {
+  const kinds = new Map();
+  for (const l of LAYOUT.layers) for (const [n] of l.decos) kinds.set(n, (kinds.get(n) || 0) + 1);
+
+  it('is the pictures\' 8000 x 2000, its far lands in layers of their own size', () => {
+    assert.deepEqual(LAYOUT.size, [W, H]);
+    assert.deepEqual([W, H], [8000, 2000]);
+    assert.deepEqual(LAYOUT.layers.map((l) => l.size?.[0] ?? W), [4000, 5000, 6000, 7000, 8000, 8000]);
   });
 
-  it('draws the missing pieces from the CC0 arbito1.swf room-art set, as planned', () => {
-    const plan = JSON.parse(read('tools/room-art/rainbow_run.json'));
-    assert.match(plan.source, /glitch-locations arbito1\.swf \(CC0\)/);
-    assert.deepEqual(Object.keys(RAINBOW_RUN_FILES).sort(), Object.keys(plan.pieces).sort());
-    let bytes = 0;
-    for (const [name, [file, w, h]] of Object.entries(RAINBOW_RUN_FILES)) {
-      const row = plan.pieces[name];
-      assert.deepEqual([file, w, h], [row.file, ...row.world], name);
-      assert.equal(row.swf, `bundle:arbito1.swf#${name}`);
-      const path = join(SPIKE, 'public/assets/sprites/quest-rooms/rainbow_run', file);
-      assert.ok(existsSync(path), file);
-      const buf = readFileSync(path);
-      bytes += buf.length;
-      assert.equal(createHash('sha256').update(buf).digest('hex').slice(0, 16), row.sha, file);
+  it('draws nothing by hand', () => {
+    const all = src + read('public/js/quest-rooms/rainbow-run-scene.js');
+    assert.match(src, /measuredView\(ctx\.engine, LAYOUT/);
+    assert.doesNotMatch(all, /Graphics|\.stroke\(|\.fill\(|gradient|quest-rooms\/rainbow_run\/(?!coin)/);
+  });
+
+  it('has the two planets, both stripes of checks, three flights of stairs, the slide and the statues', () => {
+    assert.equal(kinds.get('planet_1_back'), 2);
+    assert.equal(kinds.get('planet_1_front'), 2);
+    assert.equal(kinds.get('ramp_2'), 2);
+    assert.equal(kinds.get('ramp_1'), 1);
+    assert.equal(kinds.get('step1_four'), 14);
+    for (const n of ['statue_head_1', 'statue_head_2', 'statue_foot_2', 'statue_handpeace', 'arbito_flower_3', 'flower_8']) assert.ok(kinds.get(n), n);
+    assert.ok([...kinds].filter(([n]) => n.startsWith('arbito_ladder')).reduce((a, [, c]) => a + c, 0) >= 17);
+  });
+});
+
+describe('Rainbow Run\'s lines and quoins', () => {
+  const coins = rainbowCoins();
+
+  it('reaches every line from the start and comes back to it, with the ordinary jump', () => {
+    const names = Object.keys(LINES);
+    const from = (start, dir) => {
+      const seen = new Set([start]);
+      const queue = [start];
+      while (queue.length) {
+        const a = queue.shift();
+        for (const b of names) if (!seen.has(b) && (dir ? goes(a, b) : goes(b, a))) { seen.add(b); queue.push(b); }
+      }
+      return seen;
+    };
+    assert.deepEqual(names.filter((n) => !from('column4', true).has(n)), []);
+    assert.deepEqual(names.filter((n) => !from('column4', false).has(n)), []);
+  });
+
+  it('has every line whole, inside the room, its platforms the points\' own', () => {
+    for (const [n, pts] of Object.entries(LINES)) {
+      for (let i = 0; i < pts.length; i++) {
+        assert.ok(pts[i][0] >= 0 && pts[i][0] <= W && pts[i][1] > 0 && pts[i][1] < H, n);
+        if (i) assert.ok(pts[i][0] > pts[i - 1][0], `${n} runs left to right`);
+      }
     }
-    assert.ok(bytes < 900_000, `${bytes} bytes`);
+    assert.equal(LINES.ground[0][0], 0);
+    assert.equal(LINES.ground.at(-1)[0], W);
+    assert.equal(rainbowPlatforms(kit).length, Object.values(LINES).reduce((a, p) => a + p.length - 1, 0));
+    assert.deepEqual(rainbowLadders().map((l) => [l.x, l.yTop, l.yBot]), LADDERS.map((l) => [l.x, l.top - 24, l.foot]));
   });
 
-  it('reaches every ledge, the planet included, with the ordinary jump', () => {
-    const seen = reachable();
-    const missing = plats.filter((p) => !seen.has(p.id)).map((p) => p.id);
-    assert.deepEqual(missing, []);
-    assert.ok(plats.some((p) => p.id === 'rr_planet'));
-    assert.ok(ISLANDS.length >= 3 && COLUMNS.length >= 6);
-    // The planet hangs above the islands, its cut-face floor above the top island.
-    const top = plats.find((p) => p.id === 'rr_isle_top');
-    assert.ok(plats.find((p) => p.id === 'rr_planet').y1 < top.y1);
-    assert.ok(PLANET.y > 0, 'the planet fits under the room\'s top');
+  it('puts the sources\' 72 quoins first, each a quoin\'s height over a line but the arc\'s, the drop\'s and the ladder\'s', () => {
+    assert.equal(SOURCE_COINS.length, 72);
+    assert.deepEqual(coins.slice(0, 72).map((c) => [c.x, c.y]), SOURCE_COINS.map((c) => [...c]));
+    const under = ([x, y]) => Object.keys(LINES).map((n) => lineY(n, x)).filter((v) => v != null).some((v) => Math.abs(v - y - COIN_UP) <= 14);
+    const air = SOURCE_COINS.filter((c) => !under(c));
+    // The jump off the tree's top (5), the fall off the ribbon (9), up the ladder (4), over the column (2).
+    assert.ok(air.every(([x, y]) => (x > 1290 && x < 1650) || (x > 2920 && x < 2960) || (x > 1960 && x < 1972 && y > 1500) || (x > 4550 && x < 4560)), JSON.stringify(air));
   });
 
-  it('pours the rainbow slide down-left, its foot a hop up so the meadow walk passes under it', () => {
-    const slide = plats.filter((p) => p.slide);
-    assert.ok(slide.length >= 3);
-    for (const s of slide) assert.ok(s.y2 < s.y1, `${s.id} rises to the right`);
-    const foot = slide.reduce((a, b) => (a.x1 < b.x1 ? a : b));
-    // resolveGround snaps feet up at most 12 px: walking right on the floor never boards the slide.
-    assert.ok(FLOOR - foot.y1 > 12 && FLOOR - foot.y1 < 100, `foot ${FLOOR - foot.y1} px up`);
-    assert.ok(SPAWN_X < foot.x1, 'the run starts left of the slide, by its flower');
-  });
-
-  it('keeps every column a hop up and under the jump\'s reach', () => {
-    for (const c of COLUMNS) {
-      const p = plats.find((q) => q.id === c.id);
-      const below = Math.min(...plats.filter((q) => q !== p && q.y1 > p.y1 && q.x2 >= p.x1 - REACH && q.x1 <= p.x2 + REACH)
-        .map((q) => q.y1 - p.y1));
-      assert.ok(below <= RISE, `${c.id} ${below}`);
-    }
-  });
-
-  it('puts 30+ coins on the meadow route alone, every coin within reach above a ledge', () => {
-    assert.ok(coins.length >= 44, `${coins.length} coins`);
-    const meadowIds = new Set(['rr_floor', ...COLUMNS.map((c) => c.id)]);
-    let meadow = 0;
-    for (const c of coins) {
-      const under = plats
-        .map((p) => ({ p, y: yAt(p, Math.min(Math.max(c.x, p.x1), p.x2)) }))
-        .filter(({ p, y }) => c.x >= p.x1 - 20 && c.x <= p.x2 + 20 && y >= c.y && y - c.y <= 120);
-      assert.ok(under.length, `coin ${c.id} at ${c.x},${FLOOR - c.y}`);
-      const best = under.reduce((a, b) => (a.y < b.y ? a : b));
-      if (meadowIds.has(best.p.id)) meadow += 1;
-      assert.ok(c.x > 0 && c.x < W);
-    }
-    assert.ok(meadow >= COINS_NEEDED + 4, `${meadow} meadow coins`);
+  it('has more than enough of them for a run either way', () => {
+    assert.ok(coins.length >= 100, `${coins.length}`);
+    assert.ok(coins.filter((c) => c.x < SPAWN.x).length >= COINS_NEEDED + 15);
+    assert.ok(coins.filter((c) => c.x > SPAWN.x).length >= COINS_NEEDED + 15);
+    assert.equal(new Set(coins.map((c) => c.id)).size, coins.length);
   });
 });

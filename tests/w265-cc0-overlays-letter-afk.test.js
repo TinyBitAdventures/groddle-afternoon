@@ -16,7 +16,7 @@ import {
   normalizeBlockLetter,
   withBlockLetterTag,
 } from '../public/js/letter-block.js?v=fd0c8619';
-import { OVERLAY_USES, machineOutputOverlayKey } from '../public/js/overlays.js?v=e70fb683';
+import { OVERLAY_USES, machineOutputOverlayKey } from '../public/js/overlays.js?v=924ecd7a';
 import { BUDDY_TEXT, applyPresence, applyStatus } from '../public/js/buddies.js?v=4d5fb205';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -63,13 +63,13 @@ describe('W265: 11 newly wired Tiny Speck CC0 overlays', () => {
   });
 
   it('wires all 11 overlays into their gameplay callers', () => {
-    const rainbowRun = readFileSync(join(root, 'public/js/quest-rooms/rainbow-run.js'), 'utf8');
+    const verbs = readFileSync(join(root, 'public/js/features/item-verbs-more-feature.js'), 'utf8');
     const nodes = readFileSync(join(root, 'public/js/features/resource-nodes-feature.js'), 'utf8');
     const rook = readFileSync(join(root, 'public/js/features/rook-attack-feature.js'), 'utf8');
     const pverbs = readFileSync(join(root, 'public/js/features/player-verbs-mp-feature.js'), 'utf8');
     const mrooms = readFileSync(join(root, 'public/js/features/machine-rooms-feature.js'), 'utf8');
     const hmach = readFileSync(join(root, 'public/js/features/home-machines-feature.js'), 'utf8');
-    assert.match(rainbowRun, /rainbow_goodjob/);
+    assert.match(verbs, /rainbow_goodjob/); // Rainbow Run shows rainbow_youdidit (inc_quests.js 1284)
     assert.match(nodes, /firefly_jar_plus_one/);
     assert.match(rook, /emo_bear_hug/);
     assert.match(rook, /sonic_boom/);

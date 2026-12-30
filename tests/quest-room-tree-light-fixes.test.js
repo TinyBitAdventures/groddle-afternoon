@@ -10,8 +10,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as tree from '../public/js/quest-rooms/top-of-tree.js?v=1d8759fb';
-import * as glare from '../public/js/quest-rooms/radiant-glare.js?v=e00854f2';
+import * as tree from '../public/js/quest-rooms/top-of-tree.js?v=463df2a9';
+import { LAYOUT } from '../public/js/quest-rooms/top-of-tree-art.js';
+import { LAYOUT as glareLayout } from '../public/js/quest-rooms/radiant-glare-layout.js';
+import * as glare from '../public/js/quest-rooms/radiant-glare.js?v=4e849e1a';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, 'public/js/quest-rooms', f), 'utf8');
@@ -20,34 +22,30 @@ const deco = (n) => path.join(root, 'public/assets/decos/groddle', `${n}.webp`);
 test('Top of the Tree: the trunk stands in Tiny Speck\'s tree_stack_base, lined up with the trunk', () => {
   const src = read('top-of-tree.js');
   assert.ok(fs.existsSync(deco('tree_stack_base')));
-  assert.equal(tree.TREE_BASE.name, 'tree_stack_base');
-  // About stage scale (the file is the 2x render): 88 wide on GA53SMVHGD13MA5, TRUNK_W here.
-  assert.ok(Math.abs(tree.TREE_BASE.scale - 0.5 * (tree.TRUNK_W / 88)) < 1e-9);
-  // The base's trunk column (163 file px at the top) is about the trunk's width at that scale.
-  assert.ok(Math.abs(163 * tree.TREE_BASE.scale - tree.TRUNK_W * (160 / 176)) < 4);
-  assert.match(src, /kit\.deco\(PIXI, b\.name, TRUNK_X, GROUND \+ b\.below/);
+  // Its place is players' whole picture's now, in front of the lowest trunk piece's foot.
+  const base = LAYOUT.layers.flatMap((l) => l.decos).find((d) => d[0] === 'tree_stack_base');
+  assert.ok(Math.abs(base[1] - tree.TRUNK_X) < 8 && Math.abs(base[2] - tree.GROUND) < 8);
   // The hand-drawn flare and the grey contact ellipse are gone.
   assert.doesNotMatch(src, /bezierCurveTo|Front claws|ellipse\(TRUNK_X/);
 });
 
 test('Radiant Glare: the EXIT is the striped door under the grey plank, not the lit box sign', () => {
   const src = read('radiant-glare.js');
-  const lp = read('light-perspective.js');
-  assert.ok(fs.existsSync(deco(glare.EXIT_DOOR.name)));
-  assert.equal(glare.EXIT_DOOR.name, 'door_asset_striped_01a_newxpblack');
-  assert.doesNotMatch(src, /kit\.deco\(PIXI, 'sign_exit_starter_01a'/);
-  // The plank and its lettering match light-perspective.js's (whose plank is now the pictures' own, in light-perspective-art.js).
-  const plank = "'firebog_sign_blank_plank'";
-  assert.ok(src.includes(plank) && read('light-perspective-art.js').includes(plank));
-  assert.ok(src.includes('scale: 0.24, rotation: -0.08'));
-  const lettering = "{ size: 15, fill: 0xf4f1ea, stroke: { color: 0x1d1b22, width: 2 }, weight: '800' }";
-  assert.ok(src.includes(lettering) && lp.includes(lettering));
-  // Radiant Glare's Snaps show the plank mid grey (Walk Toward the Light's are dark): desaturated and lifted, no dark tint.
-  assert.ok(glare.PLANK_BRIGHTNESS > 1);
-  assert.match(src, /grey\.brightness\(PLANK_BRIGHTNESS, true\)/);
-  assert.doesNotMatch(src, /'firebog_sign_blank_plank'[^\n]*tint: 0x4a474e/);
-  // The click box is unchanged.
-  assert.match(src, /doorHit\.rect\(-40, -116, 80, 116\)/);
+  // Both are the pictures' own pieces since 2026-12-30 (radiant-glare-layout.js), greyed as the pictures have them.
+  const layer = (name) => glareLayout.layers.find((l) => l.decos.some((d) => d[0] === name));
+  for (const name of ['door_asset_striped_01a_newxpblack', 'firebog_sign_blank_plank']) {
+    assert.ok(fs.existsSync(deco(name)));
+    assert.equal(layer(name).filters.saturation, -100, name);
+    assert.ok(!layer(name).filters.tintAmount, `${name}: no dark tint`);
+  }
+  assert.equal(layer('sign_exit_starter_01a'), undefined);
+  const door = layer('door_asset_striped_01a_newxpblack').decos.find((d) => d[0].startsWith('door_'));
+  const plank = layer('firebog_sign_blank_plank').decos.find((d) => d[0].startsWith('firebog'));
+  assert.ok(Math.abs(door[1] - plank[1]) < 20 && plank[2] < door[2] - door[4] + 25, 'the plank hangs over the door');
+  assert.match(src, /kit\.label\(PIXI, 'EXIT', EXIT_WORD\.x/);
+  // The click box is the door.
+  assert.match(src, /doorHit\.rect\(-47, -130, 94, 130\)/);
+  assert.ok(Math.abs(glare.radiantLayout().door.x - door[1]) < 3);
 });
 
 test('Walk Toward the Light: the bottom floor is the ledge stone, not a flat rectangle and line', () => {

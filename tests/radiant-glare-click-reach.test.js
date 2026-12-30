@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=1cb48301';
 import { avatarHeadReach } from '../public/js/street-model.js?v=4ded635c';
 import { inVerbReach, verbRange } from '../public/js/walk-over.js?v=b560d9bb';
-import { litByTier, radiantLayout, walkable } from '../public/js/quest-rooms/radiant-glare.js?v=e00854f2';
+import { initialLight, litByTier, radiantLayout, walkable } from '../public/js/quest-rooms/radiant-glare.js?v=4e849e1a';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -28,8 +28,8 @@ function fnSource(name) {
   return game.slice(start, end + 3);
 }
 
-/** The bulb's hit area (radiant-glare.js makeBulb: rect(-18, -34, 36, 42)). */
-const hitBox = (s) => ({ left: s.x - 18, top: s.y - 34, right: s.x + 18, bottom: s.y + 8 });
+/** The button's hit area (radiant-glare.js buttonSprite: rect over the button and its lanterns). */
+const hitBox = (s) => { const [left, top, right, bottom] = radiantLayout().buttons.find((b) => (b.box[0] + b.box[2]) / 2 === s.x && b.box[3] === s.y).box; return { left, top, right, bottom }; };
 
 function reachChecks(platforms) {
   const deps = {
@@ -52,43 +52,43 @@ function reachChecks(platforms) {
   return new Function(...names, body)(...names.map((n) => deps[n]));
 }
 
-describe('#318 Radiant Glare bulbs click from anywhere', () => {
+describe('#318 Radiant Glare buttons click from anywhere', () => {
   const layout = radiantLayout();
-  const light = { lampUntil: {}, mixer: {}, totem: { a: 'blue', b: null } };
+  const light = { ...initialLight(), totem: { a: 'blue', b: null } };
   const platforms = walkable(layout, litByTier(light));
-  const junction = layout.platforms.find((p) => p.junction);
-  const stand = { x: (junction.x1 + junction.x2) / 2, y: junction.y };
-  const top = layout.bulbs.filter((b) => b.panel === 'totem' && b.bank === 'b');
+  const upper = layout.platforms.find((p) => p.id === 'totem_blue_2');
+  const stand = { x: upper.cx, y: upper.y };
+  const button = layout.buttons.find((b) => b.id === 'totem_b');
   const { behindFloorFromPlayer, verbReachFrom } = reachChecks(platforms);
-  const target = (b, extra = {}) => ({ classId: 'radiant_bulb', sprite: { x: b.x, y: b.y, destroyed: false }, rgBulb: b, ...extra });
+  const target = (b, extra = {}) => ({ classId: 'radiant_button', sprite: { x: (b.box[0] + b.box[2]) / 2, y: b.box[3], destroyed: false }, rgButton: b, ...extra });
 
-  it('the two-tone disc is lit in blue and the top bank hangs under it', () => {
-    assert.ok(platforms.some((p) => p.id === `rg_${junction.id}`));
-    assert.equal(top.length, 3);
-    for (const b of top) assert.ok(b.y > junction.y, b.id);
+  it('from the blue dish over the totem its upper button hangs below you, where players press it', () => {
+    assert.ok(platforms.some((p) => p.id === `rg_${upper.id}`));
+    assert.ok(button.y > upper.y);
   });
 
-  it('a bulb target without the exemption is behind the disc (the refusal players met)', () => {
-    for (const b of top) assert.equal(behindFloorFromPlayer(target(b), stand), true, b.id);
+  it('a button without the exemption is out of the verb\'s range from there (the refusal players met)', () => {
+    const far = { x: 930, y: 1008 };
+    assert.equal(verbReachFrom(target(button), 'press', far), false);
   });
 
-  it('the room registers its bulbs as reachable from anywhere', () => {
-    assert.match(roomSrc, /classId: 'radiant_bulb',[\s\S]{0,400}reachAnywhere: true,/);
+  it('the lower totem button is in Enter\'s reach from the floor under it', () => {
+    const b = layout.buttons.find((x) => x.id === 'totem_a');
+    assert.ok(1595 - b.box[3] < 100 && b.box[0] < b.x && b.box[2] > b.x);
+    // Each covers its three lanterns and never its neighbour's.
+    for (const m of layout.buttons) for (const o of layout.buttons) if (m !== o) assert.ok(m.box[2] < o.box[0] || o.box[2] < m.box[0] || m.box[3] < o.box[1] || o.box[3] < m.box[1]);
   });
 
-  it('from the two-tone disc each top-bank bulb passes the click guard and the verb reach', () => {
-    for (const b of top) {
+  it('the room registers its buttons as reachable from anywhere', () => {
+    assert.match(roomSrc, /classId: 'radiant_button',[\s\S]{0,400}reachAnywhere: true,/);
+  });
+
+  it('every button passes the click guard and the verb reach, from the dish and from the far end of the room', () => {
+    for (const b of layout.buttons) for (const at of [stand, { x: 40, y: 3687 }]) {
       const t = target(b, { reachAnywhere: true });
-      assert.equal(behindFloorFromPlayer(t, stand), false, b.id);
-      assert.equal(verbReachFrom(t, 'press', stand), true, b.id);
+      assert.equal(behindFloorFromPlayer(t, at), false, b.id);
+      assert.equal(verbReachFrom(t, 'press', at), true, b.id);
     }
-  });
-
-  it('and from the far end of the room, past the 300 px range', () => {
-    const far = { x: 40, y: 3240 };
-    const t = target(top[0], { reachAnywhere: true });
-    assert.equal(verbReachFrom(t, 'press', far), true);
-    assert.equal(verbReachFrom(target(top[0]), 'press', far), false);
   });
 
   it('the click handler and requestVerb still go through these two checks', () => {

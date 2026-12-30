@@ -11,74 +11,99 @@
  * 50 Alph favor. items/focusing_orb.js refuses to work inside either copy
  * ("I'd say, doing that would give you an unfair advantage.").
  *
- * Neither template (nor any instantiated copy) is in the locations dump, and
- * the level's lamps, orbs and colour panels were location scripts, not items,
- * so the level is rebuilt from the level designer's own run-through
- * (reference video ZQQydNM9THI): one tall dark shaft climbed floor by floor
- * "toward the radiant glare above". Platforms only exist while light of their
- * colour falls on them.
- *  1. Three lamps. Touching a glowing orb switches on the wall lamp of its
- *     colour for about ten seconds (timed from the footage, where a slow climb
- *     drops the player back to the floor): yellow leads to the blue orb, blue
- *     to the red one, red to the ladder.
- *  2. The mixer. A console with two banks of red, yellow and blue bulbs; the
- *     lamp shows the mix (red + yellow orange, red + blue purple, yellow +
- *     blue green). Green climbs to the ladder; purple to a bonus quoin.
- *  3. The totem. The same mixer stood on end, its top bank out of reach:
- *     "Can't reach a button? I heard clicking on it works just as well."
- *     Blue climbs halfway; switching to purple from up there (clicking the
- *     red bulb from afar) carries on to the ladder.
- *  4. The glare. A rainbow over the EXIT door, quoins along its arch.
- * No recovered deco matches the wall spotlights, disc platforms, stone
- * floors, console bulbs or pipe knobs, so they are made for Groddle
- * (light-rig-art.js, shared with Walk Toward the Light; provenance in
- * tools/provenance/made-decos.json); the rails, stems and light cones
- * are vectors in the footage's palette. The EXIT is Tiny Speck's striped door
- * under a grey firebog plank (drawDoor). The rainbow is Tiny Speck's own `rainbow`
- * deco (quest02.swf in tinyspeck/glitch-locations, CC0; the shipped
- * decos/groddle/rainbow is the byte-identical copy in groddle1.swf), whose
- * soft, faded bands match players' Snaps of this room (round3-levels-2026-10-29
- * LIFFFRAHB4A3JHJ, reference only).
+ * Neither template (nor any instantiated copy) is in the locations dump. The place is the pictures'
+ * (radiant-glare-layout.js, by tools/room-pieces): mackenzie's whole-street pictures, unlit and lit, and cleops' lit ones
+ * (research/eleven-snaps/Quest Locations, reference only) at 1:1, 1000 x 3800. How it plays is the level designer's own
+ * run-through (reference video ZQQydNM9THI): one tall dark shaft climbed "toward the radiant glare above". Dishes and
+ * striped poles are there only while light of their colour falls on them; a mixed light shows both its colours' own.
+ *  1. Three lamps. Touching a glowing orb switches on the wall lamp of its colour for about ten seconds (timed from
+ *     the footage): yellow leads to the blue orb, blue to the red one, red to the ladder.
+ *  2. The mixer. A fourth orb lights the way up to a console with two buttons over a red, a yellow and a blue lantern
+ *     each. Every press steps that button's light on: red, yellow, blue, red. The lamp shows the mix (red + yellow
+ *     orange, red + blue purple, yellow + blue green). Green climbs to the ladder; purple to a bonus quoin.
+ *  3. The totem. The same two buttons stood on end, the upper one out of reach from the floor: "Can't reach a button?
+ *     I heard clicking on it works just as well." Purple climbs to the slab, but there a red pole stands in the way;
+ *     both buttons on blue climb on from the slab to the ledge; purple again from up there reaches the quoins on the right.
+ *  4. The glare. A rainbow over the EXIT door, three quoins along its arch.
+ *
+ * Every piece is Tiny Speck's own: the stone (ground_rail_1, ground_rail_filler), the ladders
+ * (ladder_striped_tile_01a_newxpblack), hanging_lightbulb bulbs under bling_mushroom_tree_2 shades, the light
+ * (rookhall_spotlight), the orbs (treehouselight_round_off/on_limbo1 in a light_spot), the lanterns
+ * (treehouselight_lantern_off/on_limbo1) on their pipes (puzzletube_off_*, puzzletube_on_* lit), the dishes
+ * (floatingplatform_*_small_01a_newxpblack), the poles (arbito_finishline_bar_close), the wall_button item, the
+ * rainbow, the greyed striped door and the firebog plank over it. Each lit thing is a piece the code shows or hides by
+ * its id; the pictures show each lit but one (below).
+ *
+ * Ours, for want of a source: the colours of the totem's green light (the footage has it, too soft to measure), the
+ * rainbow holding you up (the designer falls through it; its quoins would be out of an ordinary jump's reach), the
+ * walk lines along the lit tops of the stone and dishes, the names of the lights over a pressed button, a button's click area
+ * reaching over its lanterns, and the first
+ * ladder rungs reaching a little under the art on the second floor.
  */
 
-import { BODY_H, JUMP_GAP, JUMP_RISE, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=5baef8c4';
+import { BODY_H, pushOutOfSolids, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=1fe846e5';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { EXIT_DOOR, bulbSprite, dishSprite, exitDoorSprite, knobSprite, ledgeStrip, spotlightBeamX, spotlightSprite } from './light-rig-art.js?v=42df4009';
+import { measuredView } from '../measured-room.js?v=a07d7042';
+import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { LAYOUT } from './radiant-glare-layout.js';
 
-export const W = 1100;
-export const H = 3400;
-/** Walking surfaces of the four floors, bottom to top. */
-export const FLOORS = Object.freeze({ lamps: 3240, mixer: 2210, totem: 1390, glare: 390 });
-/** The dark slab under each upper floor. */
-export const SLAB = 120;
-/** Wall lamps in the first room stay on this long after their orb is touched (footage: about ten seconds). */
+export const W = 1000;
+export const H = 3800;
+/** Where feet stand on the four floors, bottom to top (the totem's is its lowest step). */
+export const FLOORS = Object.freeze({ lamps: 3687, mixer: 2735, totem: 1707, glare: 490 });
+const TIERS = Object.freeze(['lamps', 'mixer', 'totem', 'glare']);
+/** Orb lamps stay on this long after their orb is touched (footage: about ten seconds). */
 export const LAMP_MS = 10_000;
 /** The last stretch of a lamp's time flickers. */
 export const LAMP_WARN_MS = 2_500;
+/** A pressed button's light goes dark this long before the new colour (footage); what you stand on holds you meanwhile. */
+export const DARK_MS = 300;
 /**
  * source: quests/radiant_glare.js onStarted 107-110 (and _rem 120-123): questInstanceLocation(..., 5*60, {preserve_links: true}). That exit delay is the "Are you stuck?" prompt
  * (players/inc_instances.js 317-357), not a clock: the room stays open until you leave.
  */
 export const EXIT_PROMPT_MS = 5 * 60 * 1000;
 export const HINT = "Can't reach a button? I heard clicking on it works just as well.";
+/** The hint is written on the stone under the totem for this long, then fades (footage). */
+export const HINT_MS = 9_000;
+
+/**
+ * Glitch's own jump (room.clientJump; GSJS config_base.js `normal`): 570 px/s up, gravity 1190, 142 px high, 335 px/s
+ * across. How far across a jump carries you to land `rise` px higher (a drop is a negative rise).
+ */
+export const JUMP = Object.freeze({ rise: 142, vy: 570, g: 1190, vx: 335 });
+export function jumpAcross(rise) {
+  if (rise > JUMP.rise) return 0;
+  return JUMP.vx * (JUMP.vy / JUMP.g + Math.sqrt((2 * (JUMP.rise - rise)) / JUMP.g));
+}
 
 export const LIGHT = Object.freeze({
-  red: { hex: 0xe8584a, css: '#e8584a', glow: 0xff6a55, label: 'Red' },
-  yellow: { hex: 0xe8d54a, css: '#e8d54a', glow: 0xfff07a, label: 'Yellow' },
-  blue: { hex: 0x4f6fe0, css: '#6f8cff', glow: 0x6f8cff, label: 'Blue' },
-  orange: { hex: 0xf09a3a, css: '#f09a3a', glow: 0xffb055, label: 'Orange' },
-  purple: { hex: 0xb45ad6, css: '#c77ae6', glow: 0xd27cff, label: 'Purple' },
-  green: { hex: 0x4fc45a, css: '#5fd36a', glow: 0x6fe07a, label: 'Green' },
+  red: { css: '#ff7a6b', label: 'Red' },
+  yellow: { css: '#e8d54a', label: 'Yellow' },
+  blue: { css: '#8aa2ff', label: 'Blue' },
+  orange: { css: '#f0a24a', label: 'Orange' },
+  purple: { css: '#d08aee', label: 'Purple' },
+  green: { css: '#5fd36a', label: 'Green' },
 });
 export const PRIMARIES = Object.freeze(['red', 'yellow', 'blue']);
 
 const MIXES = Object.freeze({ 'red+yellow': 'orange', 'blue+red': 'purple', 'blue+yellow': 'green' });
 
-/** The colour a mixer shows for its two banks' bulbs (either may be null). */
+/** The colour a mixer shows for its two buttons' lights (either may be null). */
 export function mixColor(a, b) {
   if (!a && !b) return null;
   if (!a || !b || a === b) return a || b;
   return MIXES[[a, b].sort().join('+')] || null;
+}
+
+/** The mixed colours that show a primary's dishes: itself and every mix with it. */
+export function shownBy(primary) {
+  return [primary, ...Object.entries(MIXES).filter(([k]) => k.split('+').includes(primary)).map(([, v]) => v)];
+}
+
+/** A button steps its light: red, yellow, blue and round again (footage; it starts out dark). */
+export function nextColor(color) {
+  return PRIMARIES[(PRIMARIES.indexOf(color) + 1) % PRIMARIES.length];
 }
 
 /** Which floor a y (feet) belongs to. */
@@ -93,155 +118,141 @@ export function tierAt(y) {
 /* Layout                                                               */
 /* ------------------------------------------------------------------ */
 
-const PW = 150;
-
-/** The rainbow's walking line over the EXIT: ends 80 px up (a hop), crown 230 px up. */
+/** The rainbow's walking line, along the middle of its bands: a jump from the floor lands on its last 30 px at either end (ours). */
+const RAINBOW = Object.freeze({ x: 502, y: 540, a: 392, b: 390, x1: 130, x2: 874 });
 export function rainbowY(x) {
-  const t = (x - 200) / 700;
-  if (t < 0 || t > 1) return null;
-  return FLOORS.glare - 80 - 150 * Math.sin(Math.PI * t);
+  if (x < RAINBOW.x1 || x > RAINBOW.x2) return null;
+  return RAINBOW.y - RAINBOW.b * Math.sqrt(1 - ((x - RAINBOW.x) / RAINBOW.a) ** 2);
 }
+
+/** A dish in the pictures (centre, foot, width, height): it holds you on the middle four fifths of its lit top. */
+const dish = (light, color, i, x, b, w, h) => ({
+  id: `${light}_${color}_${i}`, light, tier: light === 'low' ? 'mixer' : light, color, colors: light === 'lamps' || light === 'low' ? [color] : shownBy(color),
+  cx: Math.round(x), x1: Math.max(0, Math.round(x - w * 0.4)), x2: Math.min(W, Math.round(x + w * 0.4)), y: Math.round(b - h * 0.75),
+});
+
+/** A pole's solid part (about 24 px of the piece). */
+const pole = (color, x, yTop, yBot) => ({ id: `pole_${color}`, color, colors: shownBy(color), x1: x - 11, x2: x + 11, yTop, yBot });
 
 export function radiantLayout() {
   const F = FLOORS;
-  const platforms = [];
-  const add = (tier, colors, cx, y, w = PW, extra = {}) => {
-    const list = Array.isArray(colors) ? colors : [colors];
-    platforms.push({ id: `${tier}_${list.join('-')}_${cx}_${y}`, tier, colors: list, x1: cx - w / 2, x2: cx + w / 2, y, cx, ...extra });
-  };
-  // 1. Three lamps: yellow -> blue orb, blue -> red orb, red -> ladder.
-  add('lamps', 'yellow', 700, 3150);
-  add('lamps', 'yellow', 900, 3060);
-  add('lamps', 'yellow', 1020, 2970);
-  add('lamps', 'blue', 860, 2880);
-  add('lamps', 'blue', 640, 2790);
-  add('lamps', 'blue', 420, 2700);
-  add('lamps', 'red', 600, 2610);
-  add('lamps', 'red', 820, 2520);
-  add('lamps', 'red', 1010, 2430);
-  // 2. The mixer (console top 2140). Green is the way; purple a bonus; the rest dead ends.
-  add('mixer', 'green', 830, 2060);
-  add('mixer', 'green', 1010, 1970);
-  add('mixer', 'green', 820, 1880);
-  add('mixer', 'green', 590, 1790);
-  add('mixer', 'green', 370, 1700);
-  add('mixer', 'green', 150, 1610);
-  add('mixer', 'purple', 280, 2060);
-  add('mixer', 'purple', 110, 1970);
-  add('mixer', 'purple', 320, 1880);
-  add('mixer', 'purple', 540, 1795);
-  add('mixer', 'purple', 760, 1710);
-  add('mixer', 'purple', 980, 1625);
-  add('mixer', 'red', 850, 2050);
-  add('mixer', 'red', 1020, 1960);
-  add('mixer', 'yellow', 270, 2050);
-  add('mixer', 'yellow', 100, 1960);
-  add('mixer', 'blue', 840, 2055);
-  add('mixer', 'blue', 1010, 1965);
-  add('mixer', 'blue', 860, 1875);
-  add('mixer', 'orange', 260, 2055);
-  add('mixer', 'orange', 90, 1965);
-  add('mixer', 'orange', 300, 1875);
-  // 3. The totem (slab 1295). Blue to the two-tone platform, purple on to the ledge.
-  add('totem', 'blue', 790, 1210);
-  add('totem', 'blue', 980, 1120);
-  add('totem', 'blue', 800, 1030);
-  add('totem', ['blue', 'purple'], 600, 940, PW, { junction: true });
-  add('totem', 'purple', 800, 850);
-  add('totem', 'purple', 990, 760);
-  add('totem', 'purple', 410, 1210);
-  add('totem', 'purple', 210, 1120);
-  add('totem', 'orange', 400, 1205);
-  add('totem', 'orange', 190, 1115);
-  add('totem', 'orange', 380, 1025);
-  add('totem', 'orange', 180, 935);
-  add('totem', 'green', 790, 1205);
-  add('totem', 'green', 990, 1115);
-  add('totem', 'red', 420, 1210);
-  add('totem', 'red', 230, 1120);
-  add('totem', 'yellow', 800, 1205);
-  add('totem', 'yellow', 990, 1115);
-
-  const console = { cx: 550, x1: 390, x2: 710, top: F.mixer - 70 };
-  // The upper bank hangs on a tall stem, just under the two-tone disc: out of reach, but in view from up there.
-  const totem = { cx: 600, x1: 520, x2: 680, top: F.totem - 95, bankA: F.totem - 38, bankB: 1010 };
+  const A = [190, 55];
+  const B = [165, 47.6];
+  const platforms = [
+    // 1. Three lamps: yellow to the blue orb, blue to the red orb, red to the ladder.
+    dish('lamps', 'yellow', 0, 327, 3600.5, ...A), dish('lamps', 'yellow', 1, 515, 3476.5, ...A), dish('lamps', 'yellow', 2, 880, 3547.5, ...A),
+    dish('lamps', 'blue', 0, 337, 3369, ...A), dish('lamps', 'blue', 1, 536, 3259, ...A), dish('lamps', 'blue', 2, 120, 3267, ...A),
+    dish('lamps', 'red', 0, 723, 3143, ...A), dish('lamps', 'red', 1, 426, 3056, ...A), dish('lamps', 'red', 2, 903, 3030, ...A),
+    // 2. The mixer room's own orb lamp: up to the console. Then the mixer.
+    dish('low', 'blue', 0, 220.5, 2649.8, ...B), dish('low', 'blue', 1, 713.5, 2641.8, ...B), dish('low', 'blue', 2, 308.5, 2541.8, ...B),
+    dish('mixer', 'red', 0, 119.4, 2372.8, ...B), dish('mixer', 'red', 1, 264.4, 2266.8, ...B), dish('mixer', 'red', 2, 583.4, 2059.8, ...B),
+    dish('mixer', 'yellow', 0, 831, 2344.4, ...B), dish('mixer', 'yellow', 1, 134, 2079.4, ...B),
+    dish('mixer', 'blue', 0, 703.5, 2234, ...B), dish('mixer', 'blue', 1, 414.5, 2157.7, ...B),
+    // 3. The totem.
+    dish('totem', 'red', 0, 922, 1503.8, ...B), dish('totem', 'red', 1, 325.5, 1159.8, ...B), dish('totem', 'red', 2, 927.4, 1043.7, ...B),
+    dish('totem', 'yellow', 0, 320, 1383.4, ...B), dish('totem', 'yellow', 1, 65.4, 1275, ...B), dish('totem', 'yellow', 2, 71.5, 1061, ...B),
+    dish('totem', 'blue', 0, 683.5, 1383, ...B), dish('totem', 'blue', 1, 923.5, 1268, ...B), dish('totem', 'blue', 2, 682.5, 1153.8, ...B), dish('totem', 'blue', 3, 492, 1036.8, ...B),
+  ];
+  // box: its click area, over the three lanterns it steps through too (left, top, right, bottom).
+  const button = (id, x, y, box) => ({ id, panel: id.split('_')[0], bank: id.split('_')[1], x, y, box });
   return {
     platforms,
-    // Permanent walking lines: the floors, the console, the totem slab, the ledge under the last ladder.
+    // The striped poles are walls while their light shines.
+    poles: [pole('red', 855, 1014, 1238), pole('yellow', 605, 1126, F.totem), pole('blue', 408, 746, 1147)],
+    // Permanent walking lines: the floors, the console, the totem's slab and steps, the ledge under the last ladder.
     solids: [
       { id: 'rg_floor_lamps', x1: 0, x2: W, y: F.lamps },
       { id: 'rg_floor_mixer', x1: 0, x2: W, y: F.mixer },
-      { id: 'rg_floor_totem', x1: 0, x2: W, y: F.totem },
+      { id: 'rg_floor_totem', x1: 0, x2: 232, y: F.totem },
+      { id: 'rg_step_1', x1: 230, x2: 382, y: 1653 },
+      { id: 'rg_step_2', x1: 380, x2: W, y: 1595 },
       { id: 'rg_floor_glare', x1: 0, x2: W, y: F.glare },
-      { id: 'rg_console', x1: console.x1, x2: console.x2, y: console.top },
-      { id: 'rg_totem_slab', x1: totem.x1, x2: totem.x2, y: totem.top },
-      { id: 'rg_ledge', x1: 930, x2: W, y: 670 },
+      { id: 'rg_console', x1: 354, x2: 688, y: 2404 },
+      { id: 'rg_totem_slab', x1: 400, x2: 606, y: 1348 },
+      { id: 'rg_ledge', x1: 615, x2: 799, y: 870 },
     ],
-    console,
-    totem,
+    // The steps' risers.
+    risers: [{ id: 'riser_1', x1: 231, x2: 251, yTop: 1653, yBot: F.totem }, { id: 'riser_2', x1: 381, x2: 401, yTop: 1595, yBot: 1653 }],
+    // yBot: how low a hand catches it (a jump from the last dish).
     ladders: [
-      { id: 'lamps', x: 1040, yTop: F.mixer, yBot: 2430 },
-      { id: 'mixer', x: 120, yTop: F.totem, yBot: 1610 },
-      { id: 'totem', x: 1040, yTop: F.glare, yBot: 670 },
+      { id: 'lamps', x: 921, yTop: F.mixer, yBot: 2989 },
+      { id: 'mixer', x: 124, yTop: F.totem, yBot: 1940 },
+      { id: 'totem', x: 722, yTop: F.glare, yBot: 870 },
     ],
-    // Touch an orb to light its lamp (room 1).
+    // Touch an orb to light its lamp.
     orbs: [
-      { color: 'yellow', x: 480, y: F.lamps - 46 },
-      { color: 'blue', x: 1020, y: 2970 - 62 },
-      { color: 'red', x: 400, y: 2700 - 92 },
+      { id: 'yellow', light: 'lamps', color: 'yellow', x: 681, y: 3636 },
+      { id: 'blue', light: 'lamps', color: 'blue', x: 923, y: 3357 },
+      { id: 'red', light: 'lamps', color: 'red', x: 80, y: 3092 },
+      { id: 'mixer', light: 'low', color: 'blue', x: 76, y: 2671 },
     ],
-    lamps: [
-      { id: 'yellow', tier: 'lamps', side: 'L', y: 3080 },
-      { id: 'blue', tier: 'lamps', side: 'R', y: 2800 },
-      { id: 'red', tier: 'lamps', side: 'L', y: 2540 },
-      { id: 'mixer', tier: 'mixer', side: 'R', y: 1880 },
-      { id: 'totem', tier: 'totem', side: 'L', y: 1040 },
-    ],
-    // Bulbs: bank a / b of each panel, three primaries each.
-    bulbs: [
-      ...PRIMARIES.map((color, i) => ({ id: `mixer_a_${color}`, panel: 'mixer', bank: 'a', color, x: 430 + i * 40, y: F.mixer - 30 })),
-      ...PRIMARIES.map((color, i) => ({ id: `mixer_b_${color}`, panel: 'mixer', bank: 'b', color, x: 590 + i * 40, y: F.mixer - 30 })),
-      ...PRIMARIES.map((color, i) => ({ id: `totem_a_${color}`, panel: 'totem', bank: 'a', color, x: totem.cx - 40 + i * 40, y: totem.bankA })),
-      ...PRIMARIES.map((color, i) => ({ id: `totem_b_${color}`, panel: 'totem', bank: 'b', color, x: totem.cx - 40 + i * 40, y: totem.bankB })),
-    ],
+    buttons: [button('mixer_a', 444, 2360, [386, 2336, 498, 2464]), button('mixer_b', 614, 2362, [554, 2338, 666, 2464]), button('totem_a', 500, 1425, [446, 1401, 560, 1504]), button('totem_b', 502, 1296, [446, 1210, 560, 1320])],
+    // cleops' pictures, the three over the rainbow the footage.
     quoins: [
-      { x: 600, y: 2535, type: 'xp' },
-      { x: 980, y: 1555, type: 'xp' },
-      { x: 180, y: 865, type: 'xp' },
-      { x: 1000, y: 608, type: 'xp' },
-      ...[0.15, 0.5, 0.85].map((t) => ({ x: Math.round(200 + 700 * t), y: Math.round(rainbowY(200 + 700 * t) - 44), type: 'xp' })),
+      { x: 425, y: 2856, type: 'xp' },
+      { x: 610, y: 2488, type: 'xp' },
+      { x: 586, y: 1856, type: 'xp' },
+      { x: 71, y: 834, type: 'xp' },
+      { x: 930, y: 820, type: 'xp' },
+      { x: 909, y: 854, type: 'xp' },
+      { x: 950, y: 854, type: 'xp' },
+      { x: 239, y: 210, type: 'xp' },
+      { x: 507, y: 110, type: 'xp' },
+      { x: 763, y: 210, type: 'xp' },
     ],
-    door: { x: 470, y: F.glare },
-    spawn: { x: 150, y: F.lamps },
+    door: { x: 362, y: F.glare },
+    hint: { x: 500, y: 1648 },
+    spawn: { x: 135, y: F.lamps },
     // The lighting a player follows, room by room (tests walk it).
     solution: {
       lamps: [['yellow'], ['yellow', 'blue'], ['blue', 'red']],
       mixer: { a: 'yellow', b: 'blue' },
-      totem: [{ a: 'blue', b: null }, { a: 'blue', b: 'red' }],
+      totem: [{ a: 'red', b: 'blue' }, { a: 'blue', b: 'blue' }],
     },
   };
 }
 
-/** Lit colours per floor for a light state at `now`. */
+export function initialLight() {
+  return { lampUntil: { yellow: 0, blue: 0, red: 0, mixer: 0 }, mixer: { a: null, b: null }, totem: { a: null, b: null }, darkUntil: { mixer: 0, totem: 0 }, before: { mixer: null, totem: null } };
+}
+
+/** Press a button: its light steps on; the old light holds what you stand on until the new one comes (DARK_MS). */
+export function stepButton(state, panel, bank, now = Date.now()) {
+  const p = state[panel];
+  if (!(state.darkUntil[panel] > now)) state.before[panel] = mixColor(p.a, p.b);
+  p[bank] = nextColor(p[bank]);
+  state.darkUntil[panel] = now + DARK_MS;
+  return p[bank];
+}
+
+/** The light that holds you up, by lamp: the three (and the mixer room's own) and each mixer's mix. */
 export function litByTier(state, now = Date.now()) {
   const lamps = new Set();
-  for (const [color, until] of Object.entries(state?.lampUntil || {})) if (until > now) lamps.add(color);
-  const mixer = mixColor(state?.mixer?.a, state?.mixer?.b);
-  const totem = mixColor(state?.totem?.a, state?.totem?.b);
-  return { lamps, mixer: new Set(mixer ? [mixer] : []), totem: new Set(totem ? [totem] : []), glare: new Set() };
+  const low = new Set();
+  for (const [id, until] of Object.entries(state?.lampUntil || {})) if (until > now) (id === 'mixer' ? low : lamps).add(id === 'mixer' ? 'blue' : id);
+  const mix = (panel) => {
+    const c = state?.darkUntil?.[panel] > now ? state.before[panel] : mixColor(state?.[panel]?.a, state?.[panel]?.b);
+    return new Set(c ? [c] : []);
+  };
+  return { lamps, low, mixer: mix('mixer'), totem: mix('totem'), glare: new Set() };
 }
 
 export function isLit(platform, lit) {
-  const on = lit?.[platform.tier];
+  const on = lit?.[platform.light];
   return Boolean(on && platform.colors.some((c) => on.has(c)));
 }
 
-/** Every walking line for a lighting: the permanent ones and the lit platforms. */
+/** The poles standing under a lighting, and the steps' risers: walls. */
+export function solidRects(layout, lit) {
+  return [...layout.risers, ...layout.poles.filter((p) => p.colors.some((c) => lit?.totem?.has(c)))];
+}
+
+/** Every walking line for a lighting: the permanent ones and the lit dishes. */
 export function walkable(layout, lit) {
   const out = layout.solids.map((s) => ({ id: s.id, x1: s.x1, y1: s.y, x2: s.x2, y2: s.y, style: 'invisible' }));
   // The rainbow, as short segments along its arch.
-  for (let x = 200; x < 900; x += 35) {
-    const x2 = Math.min(900, x + 35);
+  for (let x = RAINBOW.x1; x < RAINBOW.x2; x += 32) {
+    const x2 = Math.min(RAINBOW.x2, x + 32);
     out.push({ id: `rg_rainbow_${x}`, x1: x, y1: Math.round(rainbowY(x)), x2, y2: Math.round(rainbowY(x2)), style: 'invisible' });
   }
   for (const p of layout.platforms) {
@@ -251,11 +262,10 @@ export function walkable(layout, lit) {
 }
 
 /**
- * Surfaces a standing avatar can reach from `start` with the ordinary jump
- * (rise <= JUMP_RISE, edge gap <= JUMP_GAP) or by dropping, among the given
- * level surfaces ({ id, x1, x2, y }). Returns the reached ids.
+ * Surfaces a standing avatar can reach from `start` with one jump at a time (Glitch's jump, a little in hand) or by
+ * dropping, among the given level surfaces ({ id, x1, x2, y }). Returns the reached ids.
  */
-export function reachable(surfaces, startId, rise = JUMP_RISE, gap = JUMP_GAP) {
+export function reachable(surfaces, startId, { rise = JUMP.rise - 6, across = (up) => jumpAcross(up) * 0.92 } = {}) {
   const byId = new Map(surfaces.map((s) => [s.id, s]));
   const seen = new Set([startId]);
   const queue = [startId];
@@ -265,8 +275,7 @@ export function reachable(surfaces, startId, rise = JUMP_RISE, gap = JUMP_GAP) {
       if (seen.has(b.id)) continue;
       const dx = Math.max(0, b.x1 - a.x2, a.x1 - b.x2);
       const up = a.y - b.y;
-      const ok = up >= 0 ? up <= rise && dx <= gap : dx <= gap + Math.min(200, -up * 0.6) || dx === 0;
-      if (ok) {
+      if (up <= rise && dx <= across(up)) {
         seen.add(b.id);
         queue.push(b.id);
       }
@@ -277,212 +286,89 @@ export function reachable(surfaces, startId, rise = JUMP_RISE, gap = JUMP_GAP) {
 
 /** Level surfaces (no rainbow) for one floor under a lighting. */
 export function tierSurfaces(layout, tier, lit) {
-  const top = { lamps: FLOORS.mixer + SLAB, mixer: FLOORS.totem + SLAB, totem: FLOORS.glare + SLAB, glare: 0 }[tier];
-  const bottom = { lamps: FLOORS.lamps, mixer: FLOORS.mixer, totem: FLOORS.totem, glare: FLOORS.glare }[tier];
-  const out = layout.solids.filter((s) => s.y <= bottom && s.y > top);
+  const out = layout.solids.filter((s) => tierAt(s.y) === tier);
   for (const p of layout.platforms) if (p.tier === tier && isLit(p, lit)) out.push({ id: p.id, x1: p.x1, x2: p.x2, y: p.y });
   return out;
 }
 
+/**
+ * Which lit pieces of radiant-glare-layout.js show now, by id without its number: the light (`now` seen, so dark for the
+ * moment after a press), its dishes and poles, the orbs, the lanterns with their pipes, and the mixers' lamps.
+ * `flick` puts a running-out lamp's light out for the moment.
+ */
+export function pieceStates(state, now = 0, flick = false) {
+  const out = new Map();
+  for (const [id, until] of Object.entries(state.lampUntil)) {
+    const left = until - now;
+    const on = left > 0;
+    const [key, color] = id === 'mixer' ? ['k', 'blue'] : ['l', id];
+    out.set(`dish_${key}_${color}`, on);
+    out.set(`cone_${key}_${color}`, on && !(flick && left < LAMP_WARN_MS));
+    out.set(`orboff_${id}`, !on);
+    out.set(`orbon_${id}`, on);
+    out.set(`orbglow_${id}`, on);
+  }
+  for (const panel of ['mixer', 'totem']) {
+    const k = panel[0];
+    const dark = state.darkUntil[panel] > now;
+    const mix = dark ? null : mixColor(state[panel].a, state[panel].b);
+    for (const c of Object.keys(LIGHT)) {
+      out.set(`dish_${k}_${c}`, mix === c);
+      out.set(`cone_${k}_${c}`, mix === c);
+      out.set(`mix_${k}_${c}`, mix === c);
+      if (k === 't') out.set(`pole_${c}`, mix === c);
+    }
+    out.set(`mix_${k}_off`, !mix);
+    for (const bank of ['a', 'b']) for (const c of PRIMARIES) {
+      const on = !dark && state[panel][bank] === c;
+      for (const part of ['glow', 'lan', 'tube']) out.set(`${part}_${k}${bank}_${c[0]}`, on);
+    }
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------------ */
-/* Drawing                                                              */
+/* Drawing: the pictures' pieces (radiant-glare-layout.js); the code     */
+/* only shows and hides them, hangs the buttons and writes the words.    */
 /* ------------------------------------------------------------------ */
 
-function coneTexture(PIXI) {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 256;
-  const g = c.getContext('2d');
-  g.save();
-  g.translate(0, 128);
-  g.scale(1, 0.38);
-  const grad = g.createRadialGradient(10, 0, 6, 120, 0, 470);
-  grad.addColorStop(0, 'rgba(255,255,255,0.95)');
-  grad.addColorStop(0.18, 'rgba(255,255,255,0.62)');
-  grad.addColorStop(0.6, 'rgba(255,255,255,0.28)');
-  grad.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grad;
-  g.beginPath();
-  g.moveTo(0, -20);
-  g.quadraticCurveTo(260, -330, 512, -300);
-  g.lineTo(512, 300);
-  g.quadraticCurveTo(260, 330, 0, 20);
-  g.closePath();
-  g.fill();
-  g.restore();
-  return PIXI.Texture.from(c);
-}
+/** The EXIT plank over the door (firebog_sign_blank_plank in the layout, 9.3 degrees): its word. */
+const EXIT_WORD = Object.freeze({ x: 362, y: 342 });
+const BUTTON_ART = 'assets/sprites/quest-rooms/clubhouse/wall_button_';
 
 /**
- * The top floor's dark: players' Snaps of it (research/wayback/raw/snaps/radiant_glare/
- * PHVSGKDV7SA2FK8_98916) show it near black (27,21,29) round the rainbow, darker than the floors
- * below (44,40,52 in PHVSGKDV7SA2FK8_98906), with no glare of light from above. Austin 2026-12-19,
- * Explainer dec-19-rooms-vs-glitch call 4: it replaces a cream glare gradient over this floor.
+ * Tiny Speck's wall_button item at nine tenths, greyed and darkened as the pictures and the footage have it (in most of
+ * the pictures a white pulse stands in for it; no footage has one: an item whose art had not come yet). It stands at its
+ * click area's foot, which is where the game measures a thing from (js/pick.js spriteWorldHitBox).
  */
-export const TOP_DARK = 0x1f1a24;
-
-function drawTopDark(PIXI) {
-  const g = new PIXI.Graphics();
-  g.rect(0, 0, W, FLOORS.glare + 8).fill(TOP_DARK);
-  return g;
-}
-
-/** A wall spotlight (made art), facing into the shaft; its lens (the two bulbs) takes the light's colour. */
-function drawLamp(PIXI, side, x, y) {
-  return spotlightSprite(PIXI, side, x, y);
-}
-
-/**
- * A disc platform: Tiny Speck's floating dish, recoloured by its light (light-rig-art.js dishSprite;
- * Austin 2026-12-19, Explainer dec-19-rooms-vs-glitch call 3).
- */
-function drawDisc(PIXI, w, color) {
+function buttonSprite(PIXI, b) {
   const c = new PIXI.Container();
-  const g = new PIXI.Graphics();
-  g.ellipse(0, 12, w / 2 + 12, 18).fill({ color, alpha: 0.16 });
-  c.addChild(g, dishSprite(PIXI, w, color));
-  return c;
-}
-
-/** Floor under the stone (the ledge's dark front, carried down). */
-const STONE = 0x17161b;
-
-/** A stone floor slab: the made ledge along its top, its dark body below. */
-function drawSlab(PIXI, y, depth = SLAB, x1 = 0, x2 = W, ends = {}) {
-  const c = new PIXI.Container();
-  const g = new PIXI.Graphics();
-  g.rect(x1, y + 30, x2 - x1, depth - 30).fill(STONE);
-  c.addChild(g, ledgeStrip(PIXI, x1, x2, y, { h: 48, left: false, right: false, ...ends }));
-  return c;
-}
-
-/**
- * Where the CC0 rainbow deco sits: its top-left at x, `up` px above the top floor, at `scale` on the
- * deco's file (kit.deco). The fit:
- * the top of its outer band (alpha over 40) follows rainbowY from x 200 to 900 (mean
- * error 7 px, worst 19 px), so you walk along the top of the bands.
- */
-export const RAINBOW_ART = Object.freeze({ name: 'rainbow', x: 54, up: 250, scale: 1.22 });
-
-function drawRainbow(PIXI, kit) {
-  const a = RAINBOW_ART;
-  const c = new PIXI.Container();
-  c.addChild(kit.deco(PIXI, a.name, a.x, FLOORS.glare - a.up, { ax: 0, ay: 0, scale: a.scale }));
-  // Its faintest leg ends would show under the slab, in the floor below: cut at the floor.
-  const clip = new PIXI.Graphics();
-  clip.rect(0, 0, W, FLOORS.glare + 4).fill(0xffffff);
-  c.addChild(clip);
-  c.mask = clip;
-  return c;
-}
-
-/**
- * The EXIT door and its sign as players' Snaps of this room show them
- * (research/wayback/raw/snaps/radiant_glare/PHVSGKDV7SA2FK8_98916-c34c714cd1_o.png): Tiny Speck's
- * striped door (door_asset_striped_01a_newxpblack, groddle1.swf) under a grey wooden plank with
- * EXIT lettered on it, tilted. The plank is drawn exactly as Walk Toward the Light draws its EXIT
- * plank (light-perspective.js: firebog_sign_blank_plank, firebog.swf, tinted 0x4a474e, scale 0.24,
- * the same EXIT lettering). Austin 2026-12-19, quick fixes after #1576: it replaces a lit modern
- * sign_exit_starter_01a box over a door drawn in code. The click box (doorHit) is unchanged. The
- * door (EXIT_DOOR, exitDoorSprite) lives in light-rig-art.js: Walk Toward the Light draws it too.
- */
-export { EXIT_DOOR };
-
-/** The EXIT plank's lift: desaturated, then brightened this much to the Snaps' mid grey (the wood itself is dark). */
-export const PLANK_BRIGHTNESS = 1.35;
-
-function drawDoor(PIXI, kit, x, y) {
-  const c = new PIXI.Container();
-  c.addChild(exitDoorSprite(PIXI, x, y));
-  const signY = y - EXIT_DOOR.h - 14;
-  // Radiant Glare's Snaps (PHVSGKDV7SA2FK8_98906) show this plank mid grey, lighter than Walk Toward the Light's dark one.
-  const plank = kit.deco(PIXI, 'firebog_sign_blank_plank', x, signY, { ay: 0.5, scale: 0.24, rotation: -0.08 });
+  const hit = new PIXI.Graphics();
+  const [l, t, r, bt] = b.box;
+  c.x = (l + r) / 2;
+  c.y = bt;
+  hit.rect(l - c.x, t - bt, r - l, bt - t).fill({ color: 0xffffff, alpha: 0.001 });
+  c.addChild(hit);
+  const parts = ['lockOut', 'lockIn'].map((n) => {
+    const s = new PIXI.Sprite(textureFromUrl(`${BUTTON_ART}${n}.webp`));
+    s.anchor.set(0.5, 0.5);
+    s.scale.set(0.9);
+    s.x = b.x - 1 - c.x;
+    s.y = b.y - bt;
+    c.addChild(s);
+    return s;
+  });
   if (PIXI.ColorMatrixFilter) {
     const grey = new PIXI.ColorMatrixFilter();
-    grey.desaturate();
-    grey.brightness(PLANK_BRIGHTNESS, true);
-    plank.filters = [grey];
+    const lum = [0.231, 0.457, 0.062, 0, -0.032];
+    grey.matrix = [...lum, ...lum, ...lum, 0, 0, 0, 1, 0];
+    for (const s of parts) s.filters = [grey];
   }
-  c.addChild(plank);
-  const exitText = kit.label(PIXI, 'EXIT', x, signY - 1, { size: 15, fill: 0xf4f1ea, stroke: { color: 0x1d1b22, width: 2 }, weight: '800' });
-  exitText.rotation = -0.08;
-  c.addChild(exitText);
-  return c;
-}
-
-/** The mixer console: a stone block (made ledge) with the rail on top and its two knobs (made art). */
-function drawConsole(PIXI, k) {
-  const c = new PIXI.Container();
-  const y = k.top;
-  const g = new PIXI.Graphics();
-  // The rail on top: two posts and a bar between the bank knobs.
-  g.moveTo(k.x1 + 40, y);
-  g.lineTo(k.x1 + 40, y - 36);
-  g.lineTo(k.x2 - 40, y - 36);
-  g.lineTo(k.x2 - 40, y);
-  g.stroke({ width: 4, color: 0x8f8b9b, alpha: 1 });
-  c.addChild(g);
-  c.addChild(ledgeStrip(PIXI, k.x1, k.x2, y, { h: FLOORS.mixer - y + 6 }));
-  for (const kx of [k.x1 + 80, k.x2 - 80]) c.addChild(knobSprite(PIXI, kx, y - 36, 28));
-  return c;
-}
-
-/** The totem: the lower bank hangs from a stone slab (made ledge); the upper on a knob atop a tall stem. */
-function drawTotem(PIXI, t) {
-  const c = new PIXI.Container();
-  const g = new PIXI.Graphics();
-  const slabY = t.top;
-  const knobB = t.bankB + 34;
-  for (let i = -1; i <= 1; i++) {
-    g.moveTo(t.cx + i * 40, t.bankA - 22);
-    g.lineTo(t.cx + i * 40, slabY + 26);
-    g.moveTo(t.cx + i * 40, t.bankB);
-    g.lineTo(t.cx + i * 40, knobB);
-    g.lineTo(t.cx, knobB);
-  }
-  g.moveTo(t.cx, knobB);
-  g.lineTo(t.cx, slabY);
-  g.stroke({ width: 4, color: 0x8f8b9b, alpha: 1 });
-  c.addChild(g);
-  c.addChild(knobSprite(PIXI, t.cx, knobB, 28));
-  c.addChild(ledgeStrip(PIXI, t.x1, t.x2, slabY, { h: 32 }));
-  return c;
-}
-
-/** A panel bulb (made art): a caged bulb in its colour, pale until pressed; `set(lit)` lights it. */
-function makeBulb(PIXI, color) {
-  const c = new PIXI.Container();
-  const glow = new PIXI.Graphics();
-  glow.circle(0, -16, 22).fill({ color: LIGHT[color].glow, alpha: 0.35 });
-  const body = bulbSprite(PIXI, LIGHT[color].hex, 34);
-  const hit = new PIXI.Graphics();
-  hit.rect(-18, -38, 36, 46).fill({ color: 0xffffff, alpha: 0.001 });
-  c.addChild(hit, glow, body);
-  c.set = (on) => {
-    glow.visible = on;
-    body.set(on);
+  c.press = (down) => {
+    parts[0].visible = !down;
+    parts[1].visible = down;
   };
-  c.set(false);
-  return c;
-}
-
-/** The mixer's own lamp (on the console rail / in the totem slab): a caged bulb (made art) lit in the mix. */
-function makeMixLamp(PIXI) {
-  const c = new PIXI.Container();
-  const glow = new PIXI.Graphics();
-  const body = bulbSprite(PIXI, null, 30);
-  body.y = 15;
-  c.addChild(glow, body);
-  let shown;
-  c.set = (color) => {
-    if (color === shown) return;
-    shown = color;
-    glow.clear();
-    if (color) glow.circle(0, 0, 24).fill({ color: LIGHT[color].glow, alpha: 0.35 });
-    body.setColor(color ? LIGHT[color].hex : null);
-    body.set(Boolean(color));
-  };
-  c.set(null);
+  c.press(false);
   return c;
 }
 
@@ -499,7 +385,18 @@ function syncPlatforms(ctx) {
 }
 
 function lightKey(lit) {
-  return ['lamps', 'mixer', 'totem'].map((t) => [...lit[t]].sort().join('+')).join('|');
+  return ['lamps', 'low', 'mixer', 'totem'].map((t) => [...lit[t]].sort().join('+')).join('|');
+}
+
+/** Show the pieces the light shows, touching only those that changed. */
+function showPieces(ctx, now) {
+  const { light, pieces, shown } = ctx.data;
+  if (!pieces?.size) return;
+  for (const [id, want] of pieceStates(light, now, Math.floor(now / 120) % 2 === 0)) {
+    if (shown.get(id) === want) continue;
+    shown.set(id, want);
+    for (const spr of pieces.get(id) || []) if (!spr.destroyed) spr.visible = want;
+  }
 }
 
 function refreshLight(ctx, now = Date.now()) {
@@ -510,6 +407,7 @@ function refreshLight(ctx, now = Date.now()) {
     ctx.data.litKey = key;
     syncPlatforms(ctx);
   }
+  showPieces(ctx, now);
   return lit;
 }
 
@@ -521,6 +419,8 @@ export const room = {
   theme: 'lab',
   // G315: hub 135 'Puzzles' (inc_data_maps_prod.js 1197), the template's hub.
   hubName: 'Puzzles',
+  // Glitch's own jump (142 px up): the pictures' dishes are spaced for it.
+  clientJump: true,
   /**
    * Avatars draw in grey here: the designer's run-through (ZQQydNM9THI) and every player's Snap
    * (round3-levels-2026-10-29 LIFFFRAHB4A3JHJ, reference only) show each Glitch in grey while the HUD
@@ -537,104 +437,36 @@ export const room = {
     const { PIXI, kit } = ctx;
     const layout = radiantLayout();
     ctx.data.layout = layout;
-    ctx.data.light = { lampUntil: { yellow: 0, blue: 0, red: 0 }, mixer: { a: null, b: null }, totem: { a: null, b: null } };
+    ctx.data.light = initialLight();
     ctx.data.lit = litByTier(ctx.data.light);
     ctx.data.litKey = lightKey(ctx.data.lit);
-    const root = kit.sceneRoot(PIXI, W, H);
-    const sky = root.layer(0, 0);
-    sky.addChild(kit.gradient(PIXI, [[0, '#3f3b4d'], [0.55, '#37343f'], [1, '#2e2c35']], 960, 640));
-    const world = root.layer(1, 2);
-    // Walls: a faint frame either side of the shaft.
-    const walls = new PIXI.Graphics();
-    walls.rect(0, 0, 8, H);
-    walls.rect(W - 8, 0, 8, H);
-    walls.fill({ color: 0x2a2832, alpha: 0.9 });
-    world.addChild(walls);
-    // The top floor is dark, lit only by the rainbow (drawn over it), darker than the floors below.
-    world.addChild(drawTopDark(PIXI));
-    // Light cones live under the platforms.
-    const cones = new PIXI.Container();
-    world.addChild(cones);
-    const coneTex = coneTexture(PIXI);
-    ctx.data.cones = {};
-    for (const lamp of layout.lamps) {
-      const spr = new PIXI.Sprite(coneTex);
-      spr.anchor.set(0, 0.5);
-      spr.blendMode = 'add';
-      const len = W - 30;
-      spr.scale.set((lamp.side === 'L' ? 1 : -1) * (len / 512), 1.35);
-      spr.x = spotlightBeamX(lamp.side, lamp.side === 'L' ? 0 : W);
-      spr.y = lamp.y;
-      spr.alpha = 0;
-      spr.targetAlpha = 0;
-      cones.addChild(spr);
-      ctx.data.cones[lamp.id] = spr;
+    // The level as the pictures show it. Kept from Austin's calls, and the pictures agree:
+    // - 2026-12-19, Explainer dec-19-rooms-vs-glitch call 3: the dishes are Tiny Speck's floating platforms, coloured by their light.
+    // - call 4: the top floor is dark, lit only by the rainbow.
+    // - quick fixes after #1576: the EXIT is the striped door, greyed, under a grey plank.
+    const view = measuredView(ctx.engine, LAYOUT, { tsid: 'radiant_glare', label: 'Radiant Glare' });
+    // Lit pieces by id without its number. A scene built without the street renderer (the trap sweep's test engine) has none.
+    ctx.data.pieces = new Map();
+    for (const [id, spr] of view.decoViews instanceof Map ? view.decoViews : []) {
+      const key = String(id).replace(/_\d+$/, '');
+      ctx.data.pieces.set(key, [...(ctx.data.pieces.get(key) || []), spr]);
     }
-    // The rainbow's soft legs fade out behind the top floor's slab.
-    world.addChild(drawRainbow(PIXI, kit));
-    for (const y of [FLOORS.mixer, FLOORS.totem, FLOORS.glare]) world.addChild(drawSlab(PIXI, y));
-    // The bottom floor.
-    world.addChild(drawSlab(PIXI, FLOORS.lamps, H - FLOORS.lamps));
-    // The stone ledge under the last ladder (its right end runs into the wall).
-    const ledge = layout.solids.find((s) => s.id === 'rg_ledge');
-    world.addChild(ledgeStrip(PIXI, ledge.x1, ledge.x2, ledge.y, { h: 32, right: false }));
-    // Ladder shafts through the slabs, then the ladders.
-    const g = new PIXI.Graphics();
-    for (const l of layout.ladders) {
-      g.rect(l.x - 26, l.yTop, 52, SLAB).fill(0x0f0e12);
-    }
-    world.addChild(g);
-    const lg = new PIXI.Graphics();
-    for (const l of layout.ladders) kit.drawLadder(lg, kit.ladder(l.x, l.yTop - 6, l.yBot), { rail: 0xb9b6c2, rung: 0x9c99a6, half: 15 });
-    world.addChild(lg);
-    world.addChild(drawDoor(PIXI, kit, layout.door.x, layout.door.y));
-    world.addChild(drawConsole(PIXI, layout.console));
-    world.addChild(drawTotem(PIXI, layout.totem));
-    // Platforms (one disc per colour; the two-tone one has both).
-    const plats = new PIXI.Container();
-    world.addChild(plats);
-    ctx.data.discs = [];
-    for (const p of layout.platforms) {
-      for (const color of p.colors) {
-        const d = drawDisc(PIXI, p.x2 - p.x1, LIGHT[color].hex);
-        d.x = p.cx;
-        d.y = p.y;
-        d.alpha = 0;
-        d.visible = false;
-        plats.addChild(d);
-        ctx.data.discs.push({ p, color, d });
-      }
-    }
-    // Lamps on the walls, over their cones.
-    ctx.data.lampSprites = {};
-    for (const lamp of layout.lamps) {
-      const spr = drawLamp(PIXI, lamp.side, lamp.side === 'L' ? 0 : W, lamp.y);
-      world.addChild(spr);
-      ctx.data.lampSprites[lamp.id] = spr;
-    }
-    // Mix lamps.
-    ctx.data.mixLamps = { mixer: makeMixLamp(PIXI), totem: makeMixLamp(PIXI) };
-    ctx.data.mixLamps.mixer.x = layout.console.cx;
-    ctx.data.mixLamps.mixer.y = layout.console.top - 36;
-    ctx.data.mixLamps.totem.x = layout.totem.cx;
-    ctx.data.mixLamps.totem.y = layout.totem.top + 13;
-    world.addChild(ctx.data.mixLamps.mixer, ctx.data.mixLamps.totem);
-    // Orbs.
-    ctx.data.orbSprites = layout.orbs.map((o) => {
-      const s = kit.glow(PIXI, o.x, o.y, LIGHT[o.color].glow, 13);
-      world.addChild(s);
-      return { ...o, s };
-    });
-    const platforms = walkable(layout, ctx.data.lit);
+    ctx.data.shown = new Map();
+    const exitText = kit.label(PIXI, 'EXIT', EXIT_WORD.x, EXIT_WORD.y, { size: 15, fill: 0xf4f1ea, weight: '800' });
+    const hint = kit.label(PIXI, "Can't reach a button?\nI heard clicking on it\nworks just as well.", layout.hint.x, layout.hint.y, { size: 15, fill: 0xf4f1ea, weight: '800' });
+    hint.visible = false;
+    view.addChild(exitText, hint);
+    ctx.data.hint = hint;
+    showPieces(ctx, Date.now());
     const qa = ctx.param?.('rgtier');
-    const spawn = qa && FLOORS[qa] ? { x: qa === 'lamps' ? 150 : qa === 'mixer' ? 1040 : qa === 'totem' ? 200 : 1040, y: FLOORS[qa] } : layout.spawn;
+    const spawn = qa && FLOORS[qa] ? { x: { lamps: 135, mixer: 860, totem: 190, glare: 800 }[qa], y: FLOORS[qa] } : layout.spawn;
     return {
       label: 'Radiant Glare',
       width: W,
       height: H,
-      background: root,
-      platforms,
-      walls: layout.ladders.map((l) => ctx.kit.ladder(l.x, l.yTop, l.yBot)),
+      background: view,
+      platforms: walkable(layout, ctx.data.lit),
+      walls: layout.ladders.map((l) => kit.ladder(l.x, l.yTop - 24, l.yBot)),
       spawn,
     };
   },
@@ -642,24 +474,22 @@ export const room = {
   enter(ctx) {
     const layout = ctx.data.layout;
     ctx.data.quoins = spawnQuoins(ctx, layout.quoins);
-    ctx.data.bulbs = layout.bulbs.map((b) => {
-      const spr = makeBulb(ctx.PIXI, b.color);
-      spr.x = b.x;
-      spr.y = b.y;
+    ctx.data.buttons = layout.buttons.map((b) => {
+      const spr = buttonSprite(ctx.PIXI, b);
       const target = ctx.register({
-        classId: 'radiant_bulb',
-        label: `${LIGHT[b.color].label} Bulb`,
+        classId: 'radiant_button',
+        label: 'Button',
         subtitle: b.panel === 'totem' ? 'Clicking works from anywhere' : 'Mix the light',
         sprite: spr,
-        rgBulb: b,
+        rgButton: b,
         // HINT: "clicking on it works just as well". game.js skips the floor test and the verb's
         // range for it (behindFloorFromPlayer, verbReachFrom); report #318.
         reachAnywhere: true,
       });
-      return { ...b, spr, target };
+      return { ...b, spr, target, downUntil: 0 };
     });
     const doorHit = new ctx.PIXI.Graphics();
-    doorHit.rect(-40, -116, 80, 116).fill({ color: 0xffffff, alpha: 0.001 });
+    doorHit.rect(-47, -130, 94, 130).fill({ color: 0xffffff, alpha: 0.001 });
     doorHit.x = layout.door.x;
     doorHit.y = layout.door.y;
     ctx.data.door = ctx.register({ classId: 'puzzle_exit_door', label: 'Exit', subtitle: 'The way out', sprite: doorHit });
@@ -668,6 +498,8 @@ export const room = {
     ctx.data.tier = tierAt(ctx.player?.y ?? layout.spawn.y);
     ctx.data.best = ctx.data.tier;
     ctx.data.falls = 0;
+    ctx.data.hintAt = ctx.data.tier === 'totem' ? Date.now() : 0;
+    ctx.data.prevX = ctx.player?.x ?? layout.spawn.x;
     ctx.data.phase = 'play';
     syncPlatforms(ctx);
   },
@@ -679,69 +511,57 @@ export const room = {
     const now = Date.now();
     const lit = refreshLight(ctx, now);
     // Orbs: touching one lights its lamp for LAMP_MS (again refreshes it).
-    const t = now / 1000;
-    for (const o of ctx.data.orbSprites || []) {
-      o.s.y = o.y + Math.sin(t * 2.2 + o.x / 90) * 4;
-      if (Math.abs(p.x - o.x) < 30 && p.y - BODY_H < o.y + 16 && p.y + 4 > o.y - 16) touchOrb(ctx, o, now);
+    for (const o of layout.orbs) if (Math.abs(p.x - o.x) < 30 && p.y - BODY_H < o.y + 16 && p.y + 4 > o.y - 16) touchOrb(ctx, o, now);
+    for (const b of ctx.data.buttons || []) if (b.downUntil && now > b.downUntil) {
+      b.downUntil = 0;
+      b.spr.press(false);
     }
-    // Cones and lamp lenses follow the light; the first room's lamps flicker as they run out.
-    for (const lamp of layout.lamps) {
-      const cone = ctx.data.cones[lamp.id];
-      let color = null;
-      let alpha = 0;
-      if (lamp.tier === 'lamps') {
-        if (lit.lamps.has(lamp.id)) {
-          color = lamp.id;
-          const left = ctx.data.light.lampUntil[lamp.id] - now;
-          alpha = left < LAMP_WARN_MS ? 0.35 + 0.35 * (Math.sin(now / 55) > 0 ? 1 : 0.2) : 0.7;
+    pushOutOfSolids(p, ctx.data.prevX, solidRects(layout, lit));
+    // A slow frame (dt up to 2.5) can carry a falling avatar past the engine's landing window; catch any stone or lit
+    // dish crossed since the last tick (not on ladders, where climbing down passes through).
+    const prevY = ctx.data.prevY ?? p.y;
+    if (p.vy >= 0 && p.y > prevY && p.y - prevY < 120 && !layout.ladders.some((l) => Math.abs(p.x - l.x) < 30)) {
+      for (const s of walkable(layout, lit)) {
+        if (s.y1 !== s.y2 || p.x < s.x1 || p.x > s.x2) continue;
+        if (prevY <= s.y1 + 2 && p.y > s.y1 + 2) {
+          p.y = s.y1;
+          p.vy = 0;
+          p.onGround = true;
+          break;
         }
-      } else {
-        color = [...lit[lamp.tier]][0] || null;
-        alpha = color ? 0.7 : 0;
-      }
-      if (color) cone.tint = LIGHT[color].glow;
-      cone.alpha += (alpha - cone.alpha) * 0.25;
-      const lens = ctx.data.lampSprites[lamp.id]?.lens;
-      if (lens) {
-        if (color) lens.tint = LIGHT[color].glow;
-        lens.alpha = color ? Math.min(0.9, cone.alpha * 1.3) : 0;
       }
     }
-    for (const { p: plat, color, d } of ctx.data.discs || []) {
-      const want = lit[plat.tier]?.has(color) ? 1 : 0;
-      d.alpha += (want - d.alpha) * 0.3;
-      d.visible = d.alpha > 0.03;
-    }
-    ctx.data.mixLamps?.mixer.set([...lit.mixer][0] || null);
-    ctx.data.mixLamps?.totem.set([...lit.totem][0] || null);
-    // Floors: hints on arrival, falls counted.
+    ctx.data.prevY = p.y;
+    ctx.data.prevX = p.x;
+    // Floors: the hint on arrival, falls counted.
     const tier = tierAt(p.y);
     if (tier !== ctx.data.tier) {
-      const order = ['lamps', 'mixer', 'totem', 'glare'];
-      if (order.indexOf(tier) < order.indexOf(ctx.data.tier) && p.vy >= 0) ctx.data.falls += 1;
+      if (TIERS.indexOf(tier) < TIERS.indexOf(ctx.data.tier) && p.vy >= 0) ctx.data.falls += 1;
       ctx.data.tier = tier;
-      if (order.indexOf(tier) > order.indexOf(ctx.data.best)) {
+      if (TIERS.indexOf(tier) > TIERS.indexOf(ctx.data.best)) {
         ctx.data.best = tier;
-        if (tier === 'totem') ctx.toast(HINT, 6000);
+        if (tier === 'totem') ctx.data.hintAt = now;
         if (tier === 'glare') ctx.floatText(p.x, p.y - 100, 'The radiant glare!', '#fff2b8');
       }
+    }
+    const h = ctx.data.hint;
+    if (h && !h.destroyed) {
+      const age = ctx.data.hintAt ? now - ctx.data.hintAt : Infinity;
+      h.visible = age < HINT_MS + 1000;
+      if (h.visible) h.alpha = Math.min(1, age / 400, (HINT_MS + 1000 - age) / 1000);
     }
     takeQuoins(ctx, ctx.data.quoins || []);
   },
 
   verbs(ctx, target) {
-    if (target.rgBulb) {
-      const b = target.rgBulb;
-      const on = ctx.data.light?.[b.panel]?.[b.bank] === b.color;
-      return [{ id: 'press', label: on ? 'Switch off' : 'Press', enabled: true, tooltip: on ? 'Turn this bulb off' : 'Light this bulb', durationMs: 0 }];
-    }
+    if (target.rgButton) return [{ id: 'press', label: 'Press', enabled: true, tooltip: 'Change this button’s colour', durationMs: 0 }];
     if (target === ctx.data.door) return [{ id: 'enter', label: 'Enter', enabled: true, tooltip: 'Leave through the EXIT', durationMs: 0 }];
     return [];
   },
 
   runVerb(ctx, target, verbId) {
-    if (target.rgBulb && verbId === 'press') {
-      pressBulb(ctx, target.rgBulb.id);
+    if (target.rgButton && verbId === 'press') {
+      pressButton(ctx, target.rgButton.id);
       return true;
     }
     if (target === ctx.data.door && verbId === 'enter') {
@@ -758,11 +578,11 @@ export const room = {
       ? 'You made it!'
       : {
         lamps: 'Touch the glowing orbs to switch on the lamps. Light shows the way up.',
-        mixer: 'Press the bulbs to mix a colour of light. Find the colour that reaches the ladder.',
+        mixer: 'Climb to the two buttons and mix a colour of light. Find the colour that reaches the ladder.',
         totem: `Mix the light to climb. ${HINT}`,
         glare: 'You reached the radiant glare. Walk through the EXIT.',
       }[tier];
-    const floor = { lamps: 1, mixer: 2, totem: 3, glare: 4 }[tier];
+    const floor = TIERS.indexOf(tier) + 1;
     const lit = ctx.data.lit ? [...(ctx.data.lit[tier] || [])].map((c) => LIGHT[c].label).join(' + ') : '';
     const light = tier === 'glare' ? 'radiant' : lit || 'dark';
     return { text, stats: [['floor', `${floor}/4`], ['light', light], ['quoins', `${got}/${(ctx.data.quoins || []).length}`]] };
@@ -774,6 +594,7 @@ export const room = {
     ctx.setData('rgTier', ctx.data.tier || '');
     ctx.setData('rgBest', ctx.data.best || '');
     ctx.setData('rgLamps', [...lit.lamps].sort().join(','));
+    ctx.setData('rgLow', [...lit.low].join(','));
     ctx.setData('rgMixer', [...lit.mixer].join(','));
     ctx.setData('rgTotem', [...lit.totem].join(','));
     ctx.setData('rgTouches', (ctx.data.touches || []).join(','));
@@ -783,74 +604,50 @@ export const room = {
     ctx.setData('rgPhase', ctx.data.phase || '');
   },
 
-  /** G971: the three lamps' orbs and their lit discs, the mixer's presses and green discs, the totem's, then the EXIT. */
+  /** G971: the orbs and their lit dishes, the mixer's presses and green dishes, the totem's purple then blue, then the EXIT. */
   autoplaySteps(ctx, mode = 'exit') {
-    const out = ['orb:yellow', ...Array(3).fill('on:lamps'), 'orb:blue', ...Array(3).fill('on:lamps'), 'orb:red', ...Array(3).fill('on:lamps')];
-    if (mode === 'lamps') return out;
-    out.push('press:mixer_a_red', 'press:mixer_a_red', 'press:mixer_a_yellow', 'press:mixer_b_blue', ...Array(6).fill('on:mixer'));
-    if (mode === 'mixer') return out;
-    out.push('press:totem_a_blue', ...Array(4).fill('on:totem'), 'press:totem_b_red');
-    if (mode === 'totem') return out;
-    out.push(...Array(2).fill('on:totem'), 'door');
+    const out = [];
+    for (const s of AUTOPLAY) {
+      if (s.stop) {
+        if (s.stop === mode) return out;
+      } else if (s.orb) out.push(`orb:${s.orb}`);
+      else if (s.on) out.push(`on:${s.on}`);
+      else if (s.press) out.push(`press:${s.press}`);
+    }
+    out.push('door');
     return mode === 'top' ? out : [...out, 'exit'];
   },
 
   async autoplay(ctx, mode = 'exit') {
     const run = ctx.run;
     const layout = ctx.data.layout;
-    const plat = (tier, color, i) => layout.platforms.filter((p) => p.tier === tier && p.colors.includes(color))[i];
     const go = async (x, y, ms = 420) => {
       ctx.place(x, y);
       await ctx.wait(ms);
     };
-    // Still standing on the disc after the wait: its light made it solid.
-    const on = async (p, dx = 0) => {
-      await go(p.cx + dx, p.y);
-      ctx.step(`on:${p.tier}`, Math.abs(ctx.player.y - p.y) < 8);
-    };
-    const press = async (id) => {
-      const b = ctx.data.bulbs.find((x) => x.id === id);
-      const before = ctx.data.presses.length;
-      room.runVerb(ctx, b.target, 'press');
-      ctx.step(`press:${id}`, ctx.data.presses.length === before + 1);
-      await ctx.wait(450);
-    };
-    const climb = async (l) => go(l.x, l.yTop, 500);
     await ctx.wait(500);
-    // 1. Yellow orb on the floor, blue over the last yellow disc, red over the last blue.
-    // Orbs are touched outright: a slow renderer can miss the tick at a placed point.
-    const orb = (color) => {
-      touchOrb(ctx, layout.orbs.find((o) => o.color === color));
-      ctx.step(`orb:${color}`, ctx.data.light.lampUntil[color] > Date.now());
-    };
-    await go(layout.orbs[0].x, FLOORS.lamps);
-    orb('yellow');
-    for (let i = 0; i < 3; i++) await on(plat('lamps', 'yellow', i));
-    orb('blue');
-    for (let i = 0; i < 3; i++) await on(plat('lamps', 'blue', i));
-    orb('red');
-    for (let i = 0; i < 3; i++) await on(plat('lamps', 'red', i));
-    if (mode === 'lamps') return 'lamps';
-    await climb(layout.ladders[0]);
-    // 2. Yellow + blue = green.
-    await go(layout.console.cx + 60, layout.console.top);
-    await press('mixer_a_red');
-    await press('mixer_a_red');
-    await press('mixer_a_yellow');
-    await press('mixer_b_blue');
-    for (let i = 0; i < 6; i++) await on(plat('mixer', 'green', i));
-    if (mode === 'mixer') return 'mixer';
-    await climb(layout.ladders[1]);
-    // 3. Blue to the two-tone disc, then add red for purple.
-    await go(layout.totem.cx, layout.totem.top);
-    await press('totem_a_blue');
-    for (let i = 0; i < 4; i++) await on(plat('totem', 'blue', i));
-    await press('totem_b_red');
-    if (mode === 'totem') return 'totem';
-    for (let i = 1; i < 3; i++) await on(plat('totem', 'purple', i));
-    await go(1000, 670);
-    await climb(layout.ladders[2]);
-    // 4. Over the rainbow, then the EXIT.
+    for (const s of AUTOPLAY) {
+      if (s.stop) {
+        if (s.stop === mode) return mode;
+      } else if (s.go) await go(...s.go);
+      else if (s.orb) {
+        // Orbs are touched outright: a slow renderer can miss the tick at a placed point.
+        touchOrb(ctx, layout.orbs.find((o) => o.id === s.orb));
+        ctx.step(`orb:${s.orb}`, ctx.data.light.lampUntil[s.orb] > Date.now());
+      } else if (s.on) {
+        // Still standing on the dish after the wait: its light made it solid.
+        const p = layout.platforms.find((q) => q.id === s.on);
+        await go(p.cx, p.y);
+        ctx.step(`on:${s.on}`, Math.abs(ctx.player.y - p.y) < 8);
+      } else if (s.press) {
+        const b = ctx.data.buttons.find((x) => x.id === s.press);
+        const before = ctx.data.presses.length;
+        room.runVerb(ctx, b.target, 'press');
+        ctx.step(`press:${s.press}`, ctx.data.presses.length === before + 1);
+        await ctx.wait(DARK_MS + 150);
+      }
+    }
+    // Over the rainbow, then the EXIT.
     for (const q of layout.quoins.slice(-3)) await go(q.x, rainbowY(q.x), 350);
     await go(layout.door.x + 10, FLOORS.glare);
     ctx.step('door', ctx.near(layout.door.x, layout.door.y, 120));
@@ -861,30 +658,42 @@ export const room = {
   },
 };
 
+/** The way up, as the designer's run-through has it: orbs, dishes, presses; `stop` ends an autoplay asked for that far. */
+export const AUTOPLAY = Object.freeze([
+  { go: [681, FLOORS.lamps] }, { orb: 'yellow' }, { on: 'lamps_yellow_0' }, { on: 'lamps_yellow_1' }, { on: 'lamps_yellow_2' },
+  { orb: 'blue' }, { on: 'lamps_blue_0' }, { on: 'lamps_blue_1' }, { on: 'lamps_blue_2' },
+  { orb: 'red' }, { on: 'lamps_red_0' }, { on: 'lamps_red_1' }, { on: 'lamps_red_2' }, { stop: 'lamps' }, { go: [921, FLOORS.mixer, 500] },
+  { orb: 'mixer' }, { on: 'low_blue_0' }, { on: 'low_blue_2' }, { go: [500, 2404] },
+  { press: 'mixer_a' }, { press: 'mixer_a' }, { press: 'mixer_b' }, { press: 'mixer_b' }, { press: 'mixer_b' },
+  { on: 'mixer_yellow_0' }, { on: 'mixer_blue_0' }, { on: 'mixer_blue_1' }, { on: 'mixer_yellow_1' }, { stop: 'mixer' }, { go: [124, FLOORS.totem, 500] },
+  { go: [700, 1595] }, { press: 'totem_a' }, { press: 'totem_b' }, { press: 'totem_b' }, { press: 'totem_b' }, { on: 'totem_red_0' }, { on: 'totem_blue_0' },
+  { go: [520, 1348] }, { press: 'totem_a' }, { press: 'totem_a' }, { on: 'totem_blue_0' }, { on: 'totem_blue_1' }, { on: 'totem_blue_2' }, { press: 'totem_b' }, { on: 'totem_red_2' }, { on: 'totem_blue_2' }, { stop: 'totem' },
+  { on: 'totem_blue_3' }, { go: [690, 870] }, { go: [722, FLOORS.glare, 500] },
+]);
+
 /** An orb touched: its lamp burns for LAMP_MS (a touch while lit tops it up). */
 function touchOrb(ctx, o, now = Date.now()) {
-  const until = ctx.data.light.lampUntil[o.color];
+  const until = ctx.data.light.lampUntil[o.id];
   if (until - now >= LAMP_MS - 600) return;
-  ctx.data.light.lampUntil[o.color] = now + LAMP_MS;
-  ctx.data.touches.push(o.color);
+  ctx.data.light.lampUntil[o.id] = now + LAMP_MS;
+  ctx.data.touches.push(o.id);
   ctx.sound('GLOWING_ORB_COLLIDE', { volume: 0.5 });
   if (until <= now) ctx.floatText(o.x, o.y - 40, `${LIGHT[o.color].label} light!`, LIGHT[o.color].css);
   refreshLight(ctx, now);
 }
 
-function pressBulb(ctx, id) {
-  const b = ctx.data.layout.bulbs.find((x) => x.id === id);
+function pressButton(ctx, id) {
+  const b = ctx.data.buttons.find((x) => x.id === id);
   if (!b) return;
-  const panel = ctx.data.light[b.panel];
-  panel[b.bank] = panel[b.bank] === b.color ? null : b.color;
+  const now = Date.now();
+  stepButton(ctx.data.light, b.panel, b.bank, now);
   ctx.data.presses.push(id);
-  for (const bulb of ctx.data.bulbs || []) {
-    if (bulb.panel === b.panel) bulb.spr.set(ctx.data.light[bulb.panel][bulb.bank] === bulb.color);
-  }
-  const mix = mixColor(panel.a, panel.b);
+  b.spr.press(true);
+  b.downUntil = now + DARK_MS;
+  const mix = mixColor(ctx.data.light[b.panel].a, ctx.data.light[b.panel].b);
   ctx.sound('SWITCH_PRESS_BLOOIAN', { volume: 0.45 });
-  ctx.floatText(b.x, b.y - 50, mix ? `${LIGHT[mix].label} light` : 'Dark', mix ? LIGHT[mix].css : '#c8c4d2');
-  refreshLight(ctx);
+  ctx.floatText(b.x, b.y - 50, `${LIGHT[mix].label} light`, LIGHT[mix].css);
+  refreshLight(ctx, now);
 }
 
 async function exit(ctx) {
@@ -903,4 +712,4 @@ async function exit(ctx) {
   ctx.leave({ transition: ctx.fx(), via: 'door' });
 }
 
-export const RADIANT_FACTS = Object.freeze({ W, H, FLOORS, SLAB, LAMP_MS, JUMP_RISE, JUMP_GAP, BODY_H });
+export const RADIANT_FACTS = Object.freeze({ W, H, FLOORS, LAMP_MS, JUMP_RISE: JUMP.rise, BODY_H });

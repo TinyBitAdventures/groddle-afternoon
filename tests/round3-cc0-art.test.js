@@ -18,11 +18,12 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FLOORS, RAINBOW_ART, radiantLayout, rainbowY, room as glareRoom } from '../public/js/quest-rooms/radiant-glare.js?v=e00854f2';
-import { room as lightRoom } from '../public/js/quest-rooms/light-perspective.js?v=ece49bee';
+import { FLOORS, radiantLayout, rainbowY, room as glareRoom } from '../public/js/quest-rooms/radiant-glare.js?v=4e849e1a';
+import { LAYOUT as glareLayout } from '../public/js/quest-rooms/radiant-glare-layout.js';
+import { room as lightRoom } from '../public/js/quest-rooms/light-perspective.js?v=65a71ab4';
 import { glitchLayerMatrix } from '../public/js/street-render.js?v=83bfc800';
-import { FLOOR_WASH, MOON, VOYAGE_DECOS, VOYAGE_FLOOR, VOYAGE_OWL, VOYAGE_STONE, VOYAGE_STUMP, VOYAGE_W, WASHING, WASHING_LINE, violetMatrix, voyageGroundPlan } from '../public/js/purple-journey-scene.js?v=0975cb39';
-import * as esq from '../public/js/quest-rooms/esquibeth.js?v=2e9c5bbf';
+import { FLOOR_WASH, MOON, VOYAGE_DECOS, VOYAGE_FLOOR, VOYAGE_OWL, VOYAGE_STONE, VOYAGE_STUMP, VOYAGE_W, WASHING, WASHING_LINE, violetMatrix, voyageGroundPlan } from '../public/js/purple-journey-scene.js?v=cef72560';
+import * as esq from '../public/js/quest-rooms/esquibeth.js?v=35e5fa8a';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from '../public/js/quest-rooms/esquibeth-art.js?v=69de54da';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,8 +36,7 @@ const decoPlan = () => new Map(read('tools/deco-pipeline/plan.json').split('\n')
 describe('Radiant Glare: the CC0 rainbow', () => {
   it('draws the shipped rainbow deco, not vector bands', () => {
     const src = read('public/js/quest-rooms/radiant-glare.js');
-    assert.equal(RAINBOW_ART.name, 'rainbow');
-    assert.match(src, /kit\.deco\(PIXI, a\.name, a\.x, FLOORS\.glare - a\.up/);
+    assert.equal(glareLayout.layers.flatMap((l) => l.decos).filter((d) => d[0] === 'rainbow').length, 1);
     assert.doesNotMatch(src, /const bands = \[/);
     assert.doesNotMatch(src, /rainbowY\(x\) \+ 6 \+ i \* 9/);
     assert.ok(existsSync(join(root, 'public/assets/decos/groddle/rainbow.webp')));
@@ -45,20 +45,17 @@ describe('Radiant Glare: the CC0 rainbow', () => {
     assert.equal(row.swf, 'bundle:groddle1.swf#rainbow');
   });
 
-  it('keeps the arch you walk on under the art and the EXIT under the arch', () => {
-    const plan = decoPlan().get('rainbow');
-    const [fw, fh] = plan.size2;
-    const left = RAINBOW_ART.x;
-    const right = left + fw * RAINBOW_ART.scale;
-    const top = FLOORS.glare - RAINBOW_ART.up;
-    // The walking line runs from x 200 to 900, inside the art's width and below its top edge.
-    assert.ok(left < 200 && right > 900, `${left}..${right}`);
-    for (let x = 200; x <= 900; x += 50) assert.ok(rainbowY(x) >= top, `x ${x}`);
-    // Its crown is the top of the bands: within the art's top 30 px.
-    assert.ok(rainbowY(550) - top < 30);
-    assert.ok(top + fh * RAINBOW_ART.scale > FLOORS.glare - 80);
+  it('keeps the arch you walk on inside the bands and the EXIT under the arch', () => {
+    const [, cx, foot, w, h] = glareLayout.layers.flatMap((l) => l.decos).find((d) => d[0] === 'rainbow');
+    const top = foot - h;
+    // The walking line runs from x 130 to 874, inside the art's width and below its top edge.
+    assert.ok(cx - w / 2 < 130 && cx + w / 2 > 874);
+    for (let x = 150; x <= 850; x += 50) assert.ok(rainbowY(x) > top && rainbowY(x) < FLOORS.glare, `x ${x}`);
+    // Its crown is in the coloured bands: 60 to 180 px under the art's top edge.
+    assert.ok(rainbowY(502) - top > 60 && rainbowY(502) - top < 180);
+    assert.ok(foot > FLOORS.glare, 'its legs end behind the floor');
     const { door } = radiantLayout();
-    assert.ok(door.x > left && door.x < right);
+    assert.ok(door.x > cx - w / 2 && door.x < cx + w / 2);
   });
 });
 

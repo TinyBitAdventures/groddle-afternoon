@@ -28,9 +28,10 @@ const testPixi = new Proxy({ ImageSource: FakeSource, Texture: FakeTexture, Colo
 globalThis.PIXI ??= testPixi;
 globalThis.document ??= { createElement: (tag) => new FakeEl(tag) };
 
-const art = await import('../public/js/quest-rooms/light-rig-art.js?v=42df4009');
-const glare = await import('../public/js/quest-rooms/radiant-glare.js?v=e00854f2');
-const lp = await import('../public/js/quest-rooms/light-perspective.js?v=ece49bee');
+const art = await import('../public/js/quest-rooms/light-rig-art.js?v=4a7dec62');
+const glare = await import('../public/js/quest-rooms/radiant-glare.js?v=4e849e1a');
+const glareArt = await import('../public/js/quest-rooms/radiant-glare-layout.js');
+const lp = await import('../public/js/quest-rooms/light-perspective.js?v=65a71ab4');
 const lpArt = await import('../public/js/quest-rooms/light-perspective-art.js?v=06e748cb');
 
 /** A 0-1 pixel through a 4x5 matrix (offsets 0-1), clamped. */
@@ -88,7 +89,13 @@ describe('call 3: Tiny Speck\'s floating dish, recoloured per light', () => {
   });
 
   it('both rooms draw the dish with the light\'s own colour (no white mix)', () => {
-    assert.match(read('radiant-glare.js'), /dishSprite\(PIXI, w, color\)/);
+    // Radiant Glare's are the pictures' own floating platforms too (radiant-glare-layout.js), in their light's colour.
+    const rgDishes = glareArt.LAYOUT.layers.filter((l) => l.decos.some((d) => d[7]?.startsWith('dish_')));
+    assert.ok(rgDishes.length >= 6);
+    for (const l of rgDishes) {
+      assert.ok(l.decos.every((d) => /^floatingplatform_(red|yellow|blue)_small_01a_newxpblack$/.test(d[0])));
+      assert.ok(l.filters.tintAmount > 0);
+    }
     // Walk Toward the Light's are the pictures' own dishes (light-perspective-art.js), each cloud's layer in its light's colour.
     const lpDishes = lpArt.LAYOUT.layers.filter((l) => l.decos.some((d) => d[7]?.startsWith('cloud_')));
     assert.ok(lpDishes.length >= 5);
@@ -98,11 +105,11 @@ describe('call 3: Tiny Speck\'s floating dish, recoloured per light', () => {
     }
   });
 
-  it('platform positions and hit boxes are unchanged', () => {
-    // Pinned from the layouts as they stood before the swap (the art changed, not the platforms).
+  it('platforms are where the pictures have them', () => {
+    // Radiant Glare's moved there on 2026-12-30.
     const rg = glare.radiantLayout().platforms;
-    assert.equal(rg.length, 49);
-    assert.deepEqual([rg[0], rg[30], rg[48]].map((p) => [p.tier, p.x1, p.x2, p.y, p.cx]), [['lamps', 625, 775, 3150, 700], ['mixer', 225, 375, 1875, 300], ['totem', 915, 1065, 1115, 990]]);
+    assert.equal(rg.length, 29);
+    assert.deepEqual([rg[0], rg[12], rg[28]].map((p) => [p.id, p.x1, p.x2, p.y]), [['lamps_yellow_0', 251, 403, 3559], ['mixer_red_0', 53, 185, 2337], ['totem_blue_3', 426, 558, 1001]]);
     // Walk Toward the Light's moved to where the pictures have them (tools/room-pieces, 2026-12-29): the dish's lit
     // top, the middle four fifths of each.
     const clouds = lp.lightLayout().clouds;
@@ -112,15 +119,14 @@ describe('call 3: Tiny Speck\'s floating dish, recoloured per light', () => {
 });
 
 describe('call 4: Radiant Glare\'s top floor is dark', () => {
-  it('no cream glare gradient; a dark field over the top floor, darker than the floors below', () => {
-    const src = read('radiant-glare.js');
-    assert.doesNotMatch(src, /#fff6d8/);
-    assert.match(src, /world\.addChild\(drawTopDark\(PIXI\)\);/);
-    assert.match(src, /g\.rect\(0, 0, W, FLOORS\.glare \+ 8\)\.fill\(TOP_DARK\)/);
+  it('no cream glare gradient; the pictures\' own dark behind it, darker than the floors below, lit only by the rainbow', () => {
+    assert.doesNotMatch(read('radiant-glare.js'), /#fff6d8|gradient\(/);
+    const [top, bottom] = glareArt.LAYOUT.sky.map((h) => parseInt(h, 16));
     const lum = (hex) => rgb(hex).reduce((a, b) => a + b);
-    for (const below of [0x3f3b4d, 0x37343f, 0x2e2c35]) assert.ok(lum(glare.TOP_DARK) < lum(below));
-    // Drawn before the rainbow, so the rainbow lights it.
-    assert.ok(src.indexOf('drawTopDark(PIXI)') < src.indexOf('world.addChild(drawRainbow(PIXI, kit))'));
+    assert.ok(lum(top) < 0.36 && lum(top) < lum(bottom));
+    assert.equal(glareArt.LAYOUT.layers[0].decos[0][0], 'rainbow', 'behind everything');
+    // No light falls on the top floor.
+    assert.ok(!glareArt.LAYOUT.layers.flatMap((l) => l.decos).some((d) => d[0] === 'rookhall_spotlight' && d[2] < glare.FLOORS.glare));
   });
 });
 
@@ -133,8 +139,8 @@ describe('call 5: Walk Toward the Light\'s EXIT is the striped door', () => {
     assert.equal(lpDoor.filters.saturation, -100);
     assert.ok(!lpArt.LAYOUT.layers.some((l) => l.decos.some((d) => d[0] === 'door_asset_gray')));
     assert.match(src, /doorHit\.rect\(-55, -150, 110, 150\)/);
-    assert.match(read('radiant-glare.js'), /c\.addChild\(exitDoorSprite\(PIXI, x, y\)\);/);
-    assert.equal(glare.EXIT_DOOR, art.EXIT_DOOR);
+    const rgDoor = glareArt.LAYOUT.layers.find((l) => l.decos.some((d) => d[0] === art.EXIT_DOOR.name));
+    assert.equal(rgDoor.filters.saturation, -100);
     const door = art.exitDoorSprite(testPixi, 7450, 1000);
     assert.equal(door.filters[0].desaturated, true);
     assert.equal(door.anchor.x, art.EXIT_DOOR.ax);

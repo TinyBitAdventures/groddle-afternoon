@@ -10,22 +10,29 @@
  * `quoins_collected` counter (items/quoin.js). At the end: "Success! You got
  * them coins but good." or "Failure! How embarrassing.", then the exit.
  * Leaving short of 30 fails the quest with "My Grandma has more Hustle than
- * that." The course (a night meadow of statues, slimy columns, pink islands,
- * a rainbow slide and a sliced planet, from the players' Snaps) lives in
- * rainbow-run-scene.js; it holds well over 30 coins on the meadow alone,
- * with more up the slide and in the planet.
+ * that." The room is Glitch's own, 8000 x 2000, every piece where the
+ * players' whole-room pictures have it (rainbow-run-layout.js, measured by
+ * tools/room-pieces); its lines, ladders and quoins are in
+ * rainbow-run-scene.js. The run starts on the column by the big head and
+ * goes either way. At the end inc_quests.js 1282-1285 shows the rainbow "You
+ * did it!!!", and the card comes 2500 ms later; a failed run has its card at
+ * once. Laid out at the client's scale, so it has Glitch's own jump
+ * (clientJump).
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { rainbowSound, showRainbow } from '../overlays.js?v=e70fb683';
-import { FLOOR, H, W, buildRainbowScene, rainbowCoins, rainbowPlatforms } from './rainbow-run-scene.js?v=4a299ee1';
-import { touchesQuoin } from './kit.js?v=9d2097e4';
+import { rainbowSound, showRainbow } from '../overlays.js?v=924ecd7a';
+import { measuredView } from '../measured-room.js?v=a07d7042';
+import { LAYOUT } from './rainbow-run-layout.js';
+import { H, SPAWN, W, rainbowCoins, rainbowLadders, rainbowPlatforms } from './rainbow-run-scene.js?v=4a299ee1';
+import { touchesQuoin } from './kit.js?v=59979f91';
 
 export { rainbowCoins, rainbowPlatforms };
 export const RUN_MS = 30_000;
 export const COINS_NEEDED = 30;
-/** Where the run starts: on the meadow by the slide's flower. */
-export const SPAWN_X = 110;
+/** inc_quests.js 1284: "You did it!!!" plays this long before the card. */
+export const WIN_CARD_MS = 2500;
+const WIN_RAINBOW = 'rainbow_youdidit';
 /**
  * G261: the run's coins are class 'rainbow run' (spawner_moving_quoin.js 189
  * setInstanceProp("class_name", "rainbow run")): items/quoin.js 448-452 makes
@@ -37,6 +44,8 @@ export const SPAWN_X = 110;
 export const COIN_CLASS = 'rainbow run';
 export const COIN_TYPE = 'mood';
 export const COIN_BACK_MS = 15_000;
+/** The Snaps' quoins are the sheet's own size; the scene has their faces' places, and a face hangs this far under its frame's middle. */
+const FACE_DY = 5;
 const RUN_MUSIC_URL = 'assets/audio/ambient/Rainbow-Run_1291879159.mp3';
 
 function startMusic(ctx) {
@@ -67,18 +76,19 @@ export const room = {
   hubName: 'The infamous Rainbow Run',
   durationMs: 0, // exit_delay 0: the 30-second clock ends it
   lowMs: 10_000,
+  clientJump: true,
   leaveText: 'Leave Rainbow Run? Your coins will not count.',
   doneLabel: 'Leave',
 
   build(ctx) {
-    const { PIXI, kit } = ctx;
     return {
       label: 'Rainbow Run',
       width: W,
       height: H,
-      background: buildRainbowScene(PIXI, kit),
-      platforms: rainbowPlatforms(kit),
-      spawn: { x: SPAWN_X, y: FLOOR },
+      background: measuredView(ctx.engine, LAYOUT, { tsid: 'rainbow_run', label: 'Rainbow Run' }),
+      platforms: rainbowPlatforms(),
+      walls: rainbowLadders(),
+      spawn: { ...SPAWN },
     };
   },
 
@@ -87,7 +97,7 @@ export const room = {
     ctx.data.got = 0;
     ctx.data.phase = ctx.data.phase || 'ready';
     for (const c of rainbowCoins()) {
-      const spr = ctx.add(ctx.quoinSprite(COIN_TYPE, c.x, c.y, 0.85), 30);
+      const spr = ctx.add(ctx.quoinSprite(COIN_TYPE, c.x, c.y - FACE_DY, 1), 30);
       ctx.data.coins.push({ ...c, spr, taken: false });
     }
     if (ctx.data.phase === 'ready') ready(ctx);
@@ -103,7 +113,7 @@ export const room = {
     const t = Date.now() / 1000;
     for (const c of ctx.data.coins || []) {
       if (c.taken || !c.spr || c.spr.destroyed) continue;
-      c.spr.y = c.y + Math.sin(t * 3 + c.x / 90) * 6;
+      c.spr.y = c.y - FACE_DY + Math.sin(t * 3 + c.x / 90) * 5;
     }
     if (ctx.data.phase !== 'running') return;
     const p = ctx.player;
@@ -224,15 +234,15 @@ async function finish(ctx) {
   const won = ctx.data.got >= COINS_NEEDED;
   if (won) {
     ctx.solve();
-    // inc_quests.js rainbow run + players/player.js 3041: show_rainbow('rainbow_goodjob') + playEmotionAnimation('happy').
+    // inc_quests.js 1282-1285: show_rainbow('rainbow_youdidit') + playEmotionAnimation('happy').
     const p = ctx.player;
     const layer = ctx.engine?.fxLayer || ctx.engine?.entityLayer;
     if (p && ctx.PIXI && layer) {
-      showRainbow(ctx.PIXI, 'rainbow_goodjob', { layer, at: () => ({ x: p.x, y: p.y }), resolution: ctx.engine?.resolution || 1 });
+      showRainbow(ctx.PIXI, WIN_RAINBOW, { layer, at: () => ({ x: p.x, y: p.y }), resolution: ctx.engine?.resolution || 1 });
     }
     ctx.engine.playEmotion?.('happy');
-    ctx.sound(rainbowSound('rainbow_goodjob') || 'ACHIEVEMENT_UNLOCKED', { volume: 0.55 });
-    await ctx.wait(1200);
+    ctx.sound(rainbowSound(WIN_RAINBOW) || 'ACHIEVEMENT_UNLOCKED', { volume: 0.55 });
+    await ctx.wait(WIN_CARD_MS);
   }
   await ctx.card(won
     ? { kicker: 'Rainbow Run', title: 'Success!', detail: 'You got them coins but good.', button: 'OK', icon: 'assets/sprites/quest-rooms/rainbow_run/coin.webp' }
