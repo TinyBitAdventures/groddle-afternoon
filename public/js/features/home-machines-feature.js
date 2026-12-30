@@ -6,7 +6,8 @@
  * js/home-machines.js.
  *
  * - Place (a machine in the pack, in your own home: the home street, any
- *   floor of the house (G1249) or a Tower floor): it stands where you are, with its tank
+ *   floor of the house (G1249), a Tower floor, or I1277 your treehouse, apartment or extra Quarter
+ *   house): it stands where you are, with its tank
  *   (machine_stand.js canDrop: not within 200 px of another in the same
  *   place, nor 70 px of an end of the street or a room's inner wall).
  * - Anyone on the street: Use opens the Make panel on it (the room
@@ -67,6 +68,10 @@ import {
   HOME_MACHINES_INTERIOR,
   HOME_MACHINES_STREET,
   HOME_MACHINE_TEXT as T,
+  MACHINE_HOMES,
+  machineHomeOf,
+  placeHasYard,
+  partsOn,
   PLACE_HOUSE,
   housePlace,
   isRoomPlace,
@@ -127,6 +132,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=a23797f8';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=b2f3d87c';
 import { lookOf, poseOf } from './realtime-feature.js?v=ea07d1e0';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=7c10c3fa';
+import { homeRoomNo, placeName } from '../home-rooms.js?v=6bb87bd6';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
@@ -158,6 +164,8 @@ const DEMO_ITEMS = Object.freeze({
 });
 let demoDone = false;
 const ASK_MS = 9000;
+/** I1277: half a treehouse's hatch, its ladder's width (treehouse-store.js). */
+const HATCH_HALF = 30;
 const OWN_FETCH_MS = 60000;
 
 let session = null;
@@ -206,7 +214,9 @@ function createSite() {
   }
   return {
     // G1018: the house's machines come to those let in with the realtime server's proof (?in=).
-    machines: (owner) => askHome(owner, (id) => call(`homes/${id}/machines${insideQuery(id)}`)),
+    // I1277: `place` one of their other homes, with that home's own proof and its mayTake, yard and segments (`room`);
+    // rooms=1 lists the machines there too, which an older game would have drawn on the street.
+    machines: (owner, place = '') => askHome(owner, (id) => call(`homes/${id}/machines?rooms=1${machineHomeOf(place) ? `&at=${encodeURIComponent(place)}${insideQuery(id, '&', Date.now(), place)}` : insideQuery(id, '&')}`)),
     room: (place) => call(`machine-rooms/${roomName(place)}/machines`),
     mine: () => call('homes/machines'),
   };
@@ -270,7 +280,9 @@ function createSession(engine, client) {
     if (scene.room === 'street') return PLACE_STREET;
     if (scene.room === 'interior') return housePlace(scene.floor);
     if (scene.room === 'tower') return towerPlace(scene.floor);
-    return '';
+    // I1277: their apartment, treehouse or extra Quarter house (`floor` its number there); '' for an estate.
+    const other = placeName(scene.room, scene.floor);
+    return machineHomeOf(other) ? other : '';
   }
 
   function where() {
@@ -290,7 +302,14 @@ function createSession(engine, client) {
     if (!s) return null;
     const owner = mp ? Number(me()) : ME_SOLO;
     if (s.room === 'street' && tsid === HOME_MACHINES_STREET) return { kind: 'own', owner, place: PLACE_STREET, key: `own:${PLACE_STREET}`, scene: s };
-    if (s.room !== 'interior' || tsid !== HOME_MACHINES_INTERIOR) return null;
+    if (s.room !== 'interior') return null;
+    // I1277: another home of yours, each its own place (its world is its own street).
+    const kind = s.apartment ? 'apartment' : s.treehouse ? 'treehouse' : s.lot ? 'lot' : '';
+    if (kind) {
+      const other = placeName(kind, kind === 'lot' ? s.lotRoom : homeRoomNo(kind));
+      return other ? { kind: 'own', owner, place: other, key: `own:${other}`, scene: s, bog: kind === 'apartment' && s.background?.bogApartment === true } : null;
+    }
+    if (s.model || tsid !== HOME_MACHINES_INTERIOR) return null;
     // A Tower floor (scene.tower its index), or a floor of the house: G1249 (#669), Glitch's house was one
     // location, so a machine stood on any floor of it, and whoever may enter reaches every floor (R5, G1313).
     if (s.tower != null) return { kind: 'own', owner, place: towerPlace(s.tower), key: `own:${towerPlace(s.tower)}`, scene: s };
@@ -305,9 +324,12 @@ function createSession(engine, client) {
       return { x0: layout.houseX, groundY: STREET_GROUND_Y, layout, span: null };
     }
     // #774: the ground floor runs on into its back yard (the yard's far end to the room's right wall).
-    const span = roomSpan(place, decor, place === PLACE_HOUSE ? backYard || {} : null);
+    const span = roomSpan(place, decor, placeHasYard(place) ? backYard || {} : null);
+    // I1277: an apartment or a treehouse, as big as its art.
+    const art = MACHINE_HOMES[machineHomeOf(place)?.kind];
+    if (art?.span) return { x0: art.x0, groundY: art.groundY, layout: null, span };
     // The house's left end sits past its back yard (homes-feature houseX0: homeStreetLayout(backCult).houseX); an upper house floor and a Tower floor start at 0.
-    const x0 = place === PLACE_HOUSE ? homeStreetLayout(createBackYardState(backYard || {})).houseX : 0;
+    const x0 = placeHasYard(place) ? homeStreetLayout(createBackYardState(backYard || {})).houseX : 0;
     return { x0, groundY: ROOM_GROUND_Y, layout: null, span };
   }
 
@@ -322,10 +344,17 @@ function createSession(engine, client) {
 
   function ownGeometry(place) {
     const st = homesFeature._state?.() || {};
-    const g = geometry(place, { cult: st.cult, decor: st.decor, backYard: st.backCult });
+    const g = geometry(place, { cult: st.cult, decor: st.decor, backYard: yardOf(place) });
     // Your own house: the room's left end as the scene drew it.
-    if (place === PLACE_HOUSE && Number.isFinite(st.scene?.background?.houseX)) g.x0 = st.scene.background.houseX;
+    if (placeHasYard(place) && Number.isFinite(st.scene?.background?.houseX)) g.x0 = st.scene.background.houseX;
     return g;
+  }
+
+  /** The back yard's state of a home of mine that has one (the house's, or an extra Quarter house's own), or null. */
+  function yardOf(place) {
+    const st = homesFeature._state?.() || {};
+    const at = machineHomeOf(place);
+    return at ? (at.kind === 'lot' ? st.roomParts?.('lot', at.room)?.cult || null : null) : st.backCult;
   }
 
   /** #774: the line a machine at rx stands on here: the back yard's ground left of the house, else the place's. */
@@ -352,19 +381,22 @@ function createSession(engine, client) {
   /**
    * #774: what a machine keeps clear of in the back yard: the yard's cultivations (their spacing
    * footprint, home-cultivation footprint), in room x. Only the owner's own house sets one down.
+   * I1277: an extra Quarter house's yard as the house's; a treehouse's hatch down to its store.
    */
   function yardBlocks() {
-    if (home?.kind !== 'own' || home.place !== PLACE_HOUSE || !home.span?.parts) return [];
-    const back = homesFeature._state?.()?.backCult;
+    const hatch = MACHINE_HOMES[machineHomeOf(home?.place)?.kind]?.hatch;
+    if (home?.kind === 'own' && hatch) return [{ x1: hatch - HATCH_HALF, x2: hatch + HATCH_HALF, label: 'hatch' }];
+    if (home?.kind !== 'own' || !placeHasYard(home.place) || !home.span?.parts) return [];
+    const back = yardOf(home.place);
     return (back?.items || []).map((row) => {
       const half = footprint(row.protoClass);
       return { x1: row.rx - half, x2: row.rx + half, label: cultivationDef(row.protoClass)?.label || 'garden' };
     });
   }
 
-  /** #774: the machines standing in the back yard ({ rx, half, label }), which a cultivation there keeps clear of. */
-  function yardMachines() {
-    const rows = mp ? (home?.place === PLACE_HOUSE ? [...machines.values()] : []) : slice.machines.filter((m) => m.place === PLACE_HOUSE);
+  /** #774: the machines standing in the back yard of `place` ({ rx, half, label }), which a cultivation there keeps clear of. */
+  function yardMachines(place = PLACE_HOUSE) {
+    const rows = mp ? (home?.place === place ? [...machines.values()] : []) : slice.machines.filter((m) => m.place === place);
     return rows.filter((m) => m.rx < 0).map((m) => ({ rx: m.rx, half: MACHINE_HALF, label: machineLabel(m.classTsid) }));
   }
 
@@ -551,7 +583,7 @@ function createSession(engine, client) {
     if (loading === at.key) return;
     loading = at.key;
     try {
-      const answer = at.kind === 'room' ? await site.room(at.place) : await site.machines(at.owner);
+      const answer = at.kind === 'room' ? await site.room(at.place) : await site.machines(at.owner, at.place);
       const cur = where();
       if (!cur || cur.key !== at.key) return;
       const offset = Date.now() - (Number(answer?.now) || Date.now());
@@ -562,12 +594,14 @@ function createSession(engine, client) {
       }
       // #846: my own home's answer lists every place in it; kept for a whole-home picture.
       if (at.kind === 'own') keepShotRows(answer);
+      // I1277: one of their other homes has its own yard, walls and key; a site from before that says nothing of it.
+      const said = machineHomeOf(at.place) ? (answer?.room?.place === at.place ? answer.room : null) : answer;
       const g = at.kind === 'room'
         ? roomGeometry(at.place)
         : at.kind === 'visit'
-          ? geometry(at.place, { cult: normalizeCultivationState(answer?.cult || {}), backYard: answer?.backYard || null, decor: { wallSegments: Number(answer?.segments) || undefined } })
+          ? geometry(at.place, { cult: normalizeCultivationState(answer?.cult || {}), backYard: said?.backYard || null, decor: { wallSegments: Number(said?.segments) || undefined } })
           : ownGeometry(at.place);
-      home = { kind: at.kind, owner: at.owner, place: at.place, name: String(answer?.name || ''), ...g, mayTake: answer?.mayTake === true, key: at.key };
+      home = { kind: at.kind, owner: at.owner, place: at.place, name: String(answer?.name || ''), ...g, mayTake: said?.mayTake === true, key: at.key };
       redraw();
     } catch (err) {
       console.warn('[home-machines]', err?.message || err);
@@ -656,9 +690,12 @@ function createSession(engine, client) {
     return true;
   }
 
+  /** I1277: a home of mine was given up: what the site sends back from it is said once, when it comes (loadOwn). */
+  let backUntil = 0;
   async function loadOwn() {
     if (!mp || ownBusy) return;
     ownBusy = true;
+    let back = false;
     ownAt = Date.now();
     try {
       const a = await site.mine();
@@ -669,10 +706,23 @@ function createSession(engine, client) {
         ids.push(row.id);
         changed = applyPlaced(row.id, String(row.class || '')) || changed;
       }
+      // I1277: picked up for me (a home given up) before this game ever took it out of the pack: out first, then in.
+      for (const row of Array.isArray(a?.taken) ? a.taken : []) {
+        if (isMachineOp(row?.id) && isMachineOp(row?.op) && !slice.taken.includes(row.op)) changed = applyPlaced(row.id, String(row.class || '')) || changed;
+      }
       // Only machines still standing keep their place in the list.
       slice.placed = slice.placed.filter((id) => ids.includes(id));
       for (const row of Array.isArray(a?.taken) ? a.taken : []) {
-        if (isMachineOp(row?.op)) changed = applyTaken(row.op, String(row.class || ''), row.fuel) || changed;
+        if (isMachineOp(row?.op)) back = applyTaken(row.op, String(row.class || ''), row.fuel) || back;
+      }
+      // I1277: what came out of machines for me that no save of mine has (each once: the ledger's receipts).
+      for (const row of Array.isArray(a?.credits) ? a.credits : []) {
+        if (isMachineOp(row?.op)) back = receipt(row, 1) || back;
+      }
+      changed = changed || back;
+      if (back && Date.now() < backUntil) {
+        say(T.cameBack, 5000);
+        engine.pushActivity?.(T.cameBack);
       }
       if (changed) {
         engine.save?.();
@@ -683,6 +733,52 @@ function createSession(engine, client) {
     } finally {
       ownBusy = false;
     }
+  }
+
+  /**
+   * I1277: home `place` of mine is given up (homes-feature apartmentGiveBack, treehouseGiveBack, lotGiveBack). Online
+   * the site gave its machines back as it settled that (HomeMachines::giveBack): asked for now, and again shortly in
+   * case the sale is still on its way. Solo: each comes back to the pack with its tank, a job in it finished; one part
+   * way apart and a Machine Stand as the parts on them. Returns how many stood there (solo).
+   */
+  function giveBack(place) {
+    if (!machineHomeOf(place)) return 0;
+    if (mp) {
+      backUntil = Date.now() + 60000;
+      for (const ms of [0, 4000, 15000]) setTimeout(() => { if (Date.now() < backUntil) loadOwn(); }, ms);
+      return 0;
+    }
+    const gone = slice.machines.filter((m) => m.place === place);
+    if (!gone.length) return 0;
+    slice.machines = slice.machines.filter((m) => m.place !== place);
+    const give = (items) => {
+      for (const [cls, n] of Object.entries(items || {})) {
+        ensureItem(cls);
+        addItem(engine.inv, cls, n);
+      }
+    };
+    for (const row of gone) {
+      if (row.job) {
+        const outputs = jobOutputs(RECIPE_CATALOG[row.job.key], row.job.qty);
+        const at = Date.now();
+        row.job.readyAt = Math.min(row.job.readyAt, at);
+        if (slice.jobs[row.id]) slice.jobs[row.id].readyAt = Math.min(slice.jobs[row.id].readyAt, at);
+        settleSolo(row, outputs, at);
+      }
+      for (const c of Object.values(row.contents || {})) give(c?.items);
+      if (isAssembled(row)) {
+        give({ [row.classTsid]: 1 });
+        if (engine.toolState) receiveToolCopy(engine.toolState, row.classTsid, row.fuel);
+      } else give(partsOn(row));
+      machines.delete(row.id);
+    }
+    engine.refreshPack?.();
+    say(T.cameBack, 5000);
+    engine.pushActivity?.(T.cameBack);
+    last = `back:${place}:${gone.length}`;
+    engine.save?.();
+    publish();
+    return gone.length;
   }
 
   /** finishMakingKnown for my own job, wherever I am: the iMG and the badge counters (the output waits in the machine). */
@@ -709,7 +805,7 @@ function createSession(engine, client) {
       if (mp && job.machine) {
         if (home && machines.has(job.machine) && (home.kind === 'room' || Number(home.owner) === job.owner)) act('check', machines.get(job.machine));
         else if (isRoomPlace(job.place)) site.room(job.place).catch(() => {});
-        else site.machines(job.owner).catch(() => {});
+        else site.machines(job.owner, String(job.place || '')).catch(() => {});
       }
       engine.save?.();
     }
@@ -970,6 +1066,13 @@ function createSession(engine, client) {
     else go();
   }
 
+  /** Why a machine (or a Machine Stand) can't go down where you are: which places take one. */
+  function notHere(stand) {
+    const s = homesFeature._state?.()?.scene;
+    if (s?.room === 'interior' && s.model && engine.homeContext?.()?.inHome) return T.placeEstate;
+    return stand ? T.standHome : T.placeHome;
+  }
+
   /**
    * Set a machine down from the pack: `copy`, the one its menu was about (its place among the class's copies).
    * G1303 (#669): `dropX`, a world x, is where a Decoration Mode drag let it go (HandOfDecorator.as
@@ -986,7 +1089,9 @@ function createSession(engine, client) {
     // and Pick up are the owner's or a key-holder's, never in a machine room), with Engineering
     // (machine_stand.js place conditions 563-566), and stays the owner's: never a floor stack.
     const stand = classTsid === MACHINE_STAND;
-    if (!at || at.kind === 'visit' || !home || home.kind !== at.kind || (stand && at.kind === 'room')) return say(stand ? T.standHome : T.placeHome, 2600);
+    if (!at || at.kind === 'visit' || !home || home.kind !== at.kind || (stand && at.kind === 'room')) return say(notHere(stand), 3600);
+    // I1277: a Bottletree apartment's rooms are on several levels, and a machine remembers none.
+    if (at.bog) return say(T.placeBog, 2600);
     if (countItem(engine.inv, classTsid) < 1) return false;
     if (stand && !(engine.learnedSkills || []).includes(ASSEMBLY_SKILL)) return say(T.engineering, 2600);
     const p = engine.player;
@@ -995,7 +1100,7 @@ function createSession(engine, client) {
     // #774: measured from the line you stand on (the back yard's ground in the yard, the floor indoors).
     const line = groundAt(feet);
     const from = { rx: feet, dy: Number.isFinite(p?.y) ? p.y - line : 0 };
-    const check = placeCheck({ machines: [...machines.values()], rx, layout: home.layout, span: home.span, classTsid, fixed: home.fixed || [], from, blocks: yardBlocks() });
+    const check = placeCheck({ machines: [...machines.values()], rx, layout: home.layout, span: home.span, classTsid, fixed: home.fixed || [], from, blocks: yardBlocks(), place: home.place });
     if (!check.ok) return say(check.msg, 2600);
     const one = !stand && Number.isInteger(copy) && copy >= 0 && copy < countItem(engine.inv, classTsid) ? copy : null;
     const fuel = !stand && engine.toolState ? takeToolCopy(engine.toolState, classTsid, { copy: one ?? undefined, take: false }) : null;
@@ -1704,10 +1809,10 @@ function createSession(engine, client) {
         // first on its menu; Engineering or it is greyed with the source's words (563-566).
         const here = ok && at.kind !== 'room';
         const skill = (engine.learnedSkills || []).includes(ASSEMBLY_SKILL);
-        const reason = !here ? T.standHome : skill ? '' : T.engineering;
+        const reason = !here ? notHere(true) : at.bog ? T.placeBog : skill ? '' : T.engineering;
         return [{ id: 'machine_place', label: T.placeVerb, tooltip: T.standPlaceTip, enabled: !reason, reason, primary: !reason, first: true }];
       }
-      return [{ id: 'machine_place', label: T.placeVerb, tooltip: T.placeTip, enabled: ok, reason: ok ? '' : T.placeHome }];
+      return [{ id: 'machine_place', label: T.placeVerb, tooltip: T.placeTip, enabled: ok && !at.bog, reason: !ok ? notHere(false) : at.bog ? T.placeBog : '' }];
     },
     /** R64 (machine_part_base canDrop): the line greying a part's Drop while a machine beside you takes it next, or ''. */
     partDropBlock(cls) {
@@ -1746,6 +1851,7 @@ function createSession(engine, client) {
     get slice() { return slice; },
     prepareShot,
     shotMachines,
+    giveBack,
     /** A save loaded again (restore): its slice, and the home drawn again from it. */
     reload(next) {
       slice = next;
@@ -1970,11 +2076,16 @@ export const homeMachinesFeature = {
    * #774: the machines standing in the owner's back yard ({ rx, half, label }, room x), which a
    * cultivation there keeps clear of (homes-feature, home-cultivation placementCheck `machines`).
    */
-  homeYardMachines(engine) {
+  homeYardMachines(engine, place = PLACE_HOUSE) {
     const s = ensure(engine);
-    if (s) return s.yardMachines();
+    if (s) return s.yardMachines(place);
     const saved = savedSlice ? normalizeSlice(savedSlice) : null;
-    return (saved?.machines || []).filter((m) => m.place === PLACE_HOUSE && m.rx < 0).map((m) => ({ rx: m.rx, half: MACHINE_HALF, label: machineLabel(m.classTsid) }));
+    return (saved?.machines || []).filter((m) => m.place === place && m.rx < 0).map((m) => ({ rx: m.rx, half: MACHINE_HALF, label: machineLabel(m.classTsid) }));
+  },
+
+  /** I1277: another home of yours (`place`: apartment, treehouse:1, lot:1) is given up: its machines come back to you. */
+  homeMachinesGiveBack(place, engine) {
+    return ensure(engine)?.giveBack(String(place || '')) || 0;
   },
 
   /**

@@ -36,6 +36,9 @@ export const HOME_SALE_ARM_MS = 800;
 /** The kinds of home that can be sold. */
 export const HOME_SALE_KINDS = Object.freeze(['apartment', 'treehouse', 'lot', 'model']);
 
+/** I1277: the machines set down there (features/home-machines-feature.js giveBack; online the site's HomeMachines::giveBack). */
+const MACHINES_LINE = 'Machines you set down there come back to your pack, with what you made in them. What somebody else made in one goes to them.';
+
 /** PURE: what is gone for good when a home of `kind` is sold, for the red warning; [] where the lines say all of it. `paid` what it cost, `back` what comes back. */
 export function homeSaleLost(kind, { paid = 0, back = 0 } = {}) {
   if (kind !== 'model') return [];
@@ -57,6 +60,7 @@ export function homeSaleLines(kind, { room = 0 } = {}) {
     return [
       'Your furniture goes back to your Furniture tab.',
       'What your cabinets, display boxes and floor hold is packed into a Moving Box in your house. So are its animals, each as its egg.',
+      MACHINES_LINE,
       'Your balcony goes back to its one garden. Crops come back as seeds or a harvest in the Moving Box, and what you built there with imagination is not given back.',
       'Your walls, floor and ceiling stay as you chose them, for your next apartment.',
       `Buy this apartment back within one game day (${HOME_BUYBACK_HOURS} hours) and the furniture still in your Furniture tab goes back where it was, with your name plaque as it was. The balcony and the Moving Box stay as they are.`,
@@ -66,6 +70,7 @@ export function homeSaleLines(kind, { room = 0 } = {}) {
     return [
       'Your furniture goes back to your Furniture tab.',
       'What your cabinets hold and what lies on the deck is packed into a Moving Box in your house. So are its animals, each as its egg.',
+      MACHINES_LINE,
       'Its yard goes back to bare ground. Crops come back as seeds or a harvest in the Moving Box, and what you built there with imagination is not given back.',
       'Its walls, floor, style and the name on its porch go back to the start.',
       `Buy this treehouse back within one game day (${HOME_BUYBACK_HOURS} hours) and the furniture still in your Furniture tab goes back where it was, with its walls, floor, style and name as they were. The yard and the Moving Box stay as they are.`,
@@ -83,6 +88,7 @@ export function homeSaleLines(kind, { room = 0 } = {}) {
     return [
       'Your furniture in this house goes back to your Furniture tab.',
       'What its cabinets, display boxes and floor hold is packed into a Moving Box in your house. So are its animals, each as its egg.',
+      MACHINES_LINE,
       'Its back yard goes back to bare ground. Crops come back as seeds or a harvest in the Moving Box, and what you built there with imagination is not given back.',
       'Its name sign comes down. Your home street and your other homes are not touched.',
       `Buy this lot back within one game day (${HOME_BUYBACK_HOURS} hours) and the furniture still in your Furniture tab goes back where it was, with its name sign and house style as they were. The back yard and the Moving Box stay as they are.`,

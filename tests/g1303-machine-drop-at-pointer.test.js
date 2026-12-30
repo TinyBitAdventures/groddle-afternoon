@@ -90,7 +90,7 @@ describe('one table of cases: the game\'s placeCheck and the site\'s placeWhy ag
     for (const c of VECTORS) assert.equal(jsWhy(c), c.why, c.name);
   });
   it('the site (src/HomeMachines.php placeWhy)', { skip: skipSite }, () => {
-    const code = `foreach (["HomePool", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules();
+    const code = `foreach (["HomePool", "HomeKinds", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules();
       $out = []; foreach (json_decode($argv[1], true) as $c) { $out[] = H::placeWhy($R, array_map(fn ($x) => ["rx" => $x], $c["machines"]), "fuelmaker", $c["rx"], $c["span"], $c["fixed"], H::fromOf($c["from"])); }
       echo json_encode($out);`;
     const got = JSON.parse(execFileSync('php', ['-r', code, JSON.stringify(VECTORS)]).toString());
@@ -205,7 +205,7 @@ describe('the wiring', () => {
   it('Decoration Mode takes a machine (a pack tool) and sends its pointer x and copy', () => {
     const homes = read('public/js/features/homes-feature.js');
     assert.match(homes, /if \(st\.from !== 'pack' \|\| mode !== 'decorate'/);
-    assert.match(homes, /if \(what\?\.machine\) return \{ x: p\.x, y: INTERIOR\.floorY, on: null \};/);
+    assert.match(homes, /if \(what\?\.machine\) return \{ x: p\.x, y: inApartment\(\) \? APARTMENT\.floorY : INTERIOR\.floorY, on: null \};/);
     assert.match(homes, /dropPackStackAt\?\.\(was\.classTsid, 1, target\.x \+ roomX0\(\), target\.y, \{ pointer: true, copy: was\.copy \}\)/);
     const game = read('public/game.js');
     assert.match(game, /features\.query\('packDrop', classTsid, \{ x, y, \.\.\.\(pointer \? \{ pointer: true \} : \{\}\), \.\.\.\(Number\.isInteger\(copy\) \? \{ copy \} : \{\}\) \}, engine\)/);

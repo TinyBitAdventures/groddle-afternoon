@@ -160,7 +160,7 @@ describe('#846 online: the machines come from the site, read before the picture'
     assert.equal(pending.length, 1);
     release();
     await Promise.all(pending);
-    assert.ok(asked.includes(`homes/${OWNER}/machines`), 'the owner\'s route answers every place to the owner');
+    assert.ok(asked.includes(`homes/${OWNER}/machines?rooms=1`), 'the owner\'s route answers every place to the owner');
     const tower0 = new Display();
     assert.equal(homeMachinesFeature.drawHomeShotMachines('tower:0', tower0, 0, engine), 1);
     assert.deepEqual(tower0.children.map((s) => s.x), [300], 'the site\'s, not the save\'s at 777');

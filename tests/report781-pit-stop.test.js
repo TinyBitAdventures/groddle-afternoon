@@ -383,7 +383,7 @@ describe('#781 online: a visitor\'s and a key-holder\'s view of someone\'s place
 
 const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !HAS_PHP ? 'no php' : false;
 describe('#781: the site takes it apart the same way (src/HomeMachines.php)', { skip: skipSite }, () => {
-  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["HomePool", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${body}`], { encoding: 'utf8' }));
+  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["HomePool", "HomeKinds", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${body}`], { encoding: 'utf8' }));
   const r0 = `["id"=>"${ID}","owner"=>7,"class"=>"fuelmaker","rx"=>0,"fuel"=>50,"music"=>true,"job"=>null,"contents"=>[],"status"=>"placed","taken_op"=>null,"taker"=>null,"step"=>4,"loose"=>false]`;
 
   it('apartStep walks the same states as the game\'s apartAct', () => {

@@ -346,7 +346,7 @@ describe('online: a key-holder puts a part back; the site takes it from the ledg
 
 const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !HAS_PHP ? 'no php' : false;
 describe('the site puts parts back the same way (src/HomeMachines.php buildStep)', { skip: skipSite }, () => {
-  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["HomePool", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${body}`], { encoding: 'utf8' }));
+  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["HomePool", "HomeKinds", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${body}`], { encoding: 'utf8' }));
   const stand = `["id"=>"${ID}","owner"=>7,"class"=>"machine_stand","rx"=>0,"fuel"=>0,"music"=>true,"job"=>null,"contents"=>[],"status"=>"placed","taken_op"=>null,"taker"=>null,"step"=>0,"loose"=>false,"assembler"=>null]`;
 
   it('buildStep walks the same states as the game\'s buildAct, spends the same parts, counts for the same player', () => {

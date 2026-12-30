@@ -35,6 +35,11 @@
  *   (HOUSE_<id>_<floor> on the realtime server; whoever may enter the house
  *   reaches it, R5, G1313),
  *   with the house's walls and x from its own left end.
+ *   I1277 (Austin 2026-12-30): the owner's other homes too, as canDrop let any location of theirs: a tower
+ *   apartment ("apartment", "apartment:1"), a treehouse ("treehouse") and an extra Quarter house with its
+ *   back yard ("lot:1"), js/home-rooms.js placeName. Their room's floor only: not a balcony, a treehouse's
+ *   yard or its store, for a machine remembers its x and no floor. So not a Bottletree apartment either,
+ *   whose rooms are on several levels, nor an Alakol estate, nor any roof.
  * - Anyone standing there could use it, refuel it and collect what they made
  *   (verbs.use 633-684, refuel 442-558, collect 560-631: no owner check);
  *   only the owner or a key-holder could take it apart (disassemble 322,
@@ -119,6 +124,7 @@ import { hasMasterExploder, machinePartInstallMs, hasMasterAssembler } from './i
 import { INTERIOR, interiorBounds } from './home-decor.js?v=f1b358f0';
 import { machineRoomLayout } from './machine-rooms.js?v=10bc9cd9';
 import { housePlace, isHousePlace } from './home-floors.js?v=6e7922b1';
+import { readPlaceName } from './home-rooms.js?v=6bb87bd6';
 import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=b2f3d87c';
 
 export const HOME_MACHINES_ID = 'home-machines';
@@ -133,12 +139,31 @@ export const HOME_MACHINES_INTERIOR = 'RH_HOME_INT';
  * ("house", "house:1", "house:2") or a Tower floor ("tower:<0..8>",
  * config_base.js towers MAX_FLOORS). The realtime server names it from the
  * street the actor stands on (HOME_<id>, HOUSE_<id>, HOUSE_<id>_<floor>,
- * TOWER_<id>_<floor>).
+ * TOWER_<id>_<floor>), or another home of the owner's (MACHINE_HOMES; APT_, TREE_, LOT_).
  */
 export const PLACE_STREET = 'street';
 export const PLACE_HOUSE = 'house';
 const PLACE_RE = /^(street|house|house:[12]|tower:[0-8]|mr:(meadow|besara|forest))$/;
-export const isPlace = (p) => PLACE_RE.test(String(p || ''));
+/**
+ * I1277: the owner's other homes a machine stands in, by kind (home-kinds.js). `x0` the room's left end and
+ * `groundY` its floor in the home's own world (apartment.js APARTMENT, treehouse.js TREEHOUSE); `span` where the
+ * floor is level, in room x: a tower apartment's between its walls; a treehouse's deck past the round door's porch
+ * and ramp (back.rampEnd). `hatch` a treehouse's way down to its store (treehouse-store.js hatchX), kept clear. An
+ * extra Quarter house has the house's rooms and yard, so its span is roomSpan's. tests/home-machines-homes-i1277.
+ */
+export const MACHINE_HOMES = Object.freeze({
+  apartment: Object.freeze({ x0: 600, groundY: 642, span: Object.freeze({ lo: 76, hi: 974 }) }),
+  treehouse: Object.freeze({ x0: 100, groundY: 620, span: Object.freeze({ lo: 250, hi: 1124 }), hatch: 926 }),
+  lot: Object.freeze({}),
+});
+/** The other home a place names ({ kind, room }), or null: the street, the house, the Tower, a machine room, an estate. */
+export function machineHomeOf(p) {
+  const at = readPlaceName(p);
+  return at && Object.hasOwn(MACHINE_HOMES, at.kind) ? at : null;
+}
+/** A ground floor with its own back yard: the house's, or an extra Quarter house's. */
+export const placeHasYard = (p) => p === PLACE_HOUSE || machineHomeOf(p)?.kind === 'lot';
+export const isPlace = (p) => PLACE_RE.test(String(p || '')) || machineHomeOf(p) !== null;
 
 /** The three Community Machine Rooms (config_prod.js:1332 machine_rooms, as built: G prefix) and their places. */
 export const MACHINE_ROOM_PLACES = Object.freeze({
@@ -195,7 +220,7 @@ export const YARD_WAY_IN = -BACK_YARD_OPENING / 2;
 export const MACHINE_HALF = 80;
 
 /** Where a machine of `place` stands at room x `rx`: a back yard machine on the yard's ground, else the room's floor. */
-export const machineGroundY = (place, rx) => (place === PLACE_HOUSE && Number(rx) < 0 ? YARD_GROUND_Y : INTERIOR.floorY);
+export const machineGroundY = (place, rx) => (placeHasYard(place) && Number(rx) < 0 ? YARD_GROUND_Y : MACHINE_HOMES[machineHomeOf(place)?.kind]?.groundY ?? INTERIOR.floorY);
 
 /**
  * A room's span for placing, in room x (0 at the room's left end): the inner
@@ -203,15 +228,18 @@ export const machineGroundY = (place, rx) => (place === PLACE_HOUSE && Number(rx
  * house's ground floor with its back yard (`backYard`, the yard's cultivation
  * state or its { yardLeft }) runs from the yard's far end; `parts` are the
  * stretches a machine stands in, each with its own two ends: the yard (its
- * far end to the way in) and the room (its inner walls).
+ * far end to the way in) and the room (its inner walls). I1277: an extra Quarter house as the house; an
+ * apartment and a treehouse are as big as their art (MACHINE_HOMES).
  */
 export function roomSpan(place, decor = null, backYard = null) {
+  const own = MACHINE_HOMES[machineHomeOf(place)?.kind]?.span;
+  if (own) return { ...own };
   if (String(place).startsWith('tower:')) {
     const b = interiorBounds({ layout: 'tower' });
     return { lo: b.left, hi: b.right };
   }
   const b = interiorBounds({ wallSegments: decor?.wallSegments });
-  if (place === PLACE_HOUSE && backYard) {
+  if (placeHasYard(place) && backYard) {
     const lo = -homeStreetLayout(createBackYardState(backYard)).width;
     return { lo, hi: b.right, parts: [{ lo, hi: YARD_WAY_IN }, { lo: b.left, hi: b.right }] };
   }
@@ -248,12 +276,17 @@ export { DAYS_TO_STORE_CONTENTS, GAME_DAY_MS, MACHINE_EXTRA_WAIT_MS, MAX_FUEL, F
 export const HOME_MACHINE_TEXT = Object.freeze({
   placeVerb: 'Place',
   placeTip: 'Set it down here, for anyone here to use',
-  placeHome: 'You can only set a machine down in your own home (on your home street, in your house or in your Tower) or in a Community Machine Room.', // ours
+  // I1277: they name where, for "only in your own home" was said to somebody standing in one.
+  placeHome: 'You can only set a machine down on your home street, in your house, its back yard or your Tower, in a treehouse, tower apartment or extra Quarter house of yours, or in a Community Machine Room.', // ours
+  placeEstate: 'Machines can\'t stand in an Alakol estate. Try your home street, your house or your Tower.', // ours
+  placeBog: 'Machines can\'t stand in a Bottletree apartment. Its rooms are on different levels.', // ours
+  placeInside: (label) => `Stand further into the room to set your ${label} down.`, // ours
+  placeUp: (label) => `Go back to the main floor first: the ${label} goes there.`, // ours
   placeHere: (label) => `This ${label} cannot be placed here.`, // machine_stand.js canDrop
   // #781 (reopened): the pack stand's Place (machine_stand.js place 507-650; its tooltip, get_tooltip 519-522).
   standPlaceTip: 'Place on the ground for assembly.',
   // Ours: a stand only goes down where its Assemble and Pick up work, your own home (no POL in a machine room).
-  standHome: 'You can only set a Machine Stand down in your own home (on your home street, in your house or in your Tower).',
+  standHome: 'You can only set a Machine Stand down at home: on your home street, in your house, its back yard or your Tower, or in a treehouse, tower apartment or extra Quarter house of yours.',
   // #730 (G1333, Austin 2026-11-26): ours. Glitch said only placeHere for this too, and the 200 px is
   // measured from where you stand, which Decoration Mode hides (homes-feature setAvatarHidden).
   placeNear: 'Stand further from the other machines to set this one down.',
@@ -272,6 +305,7 @@ export const HOME_MACHINE_TEXT = Object.freeze({
   collectFirst: 'Collect what is in the machine first.', // ours (use is hidden while yours waits, 664-668)
   othersInside: 'Are you sure you want to pick this up? The machine contains items belonging to other players that will be destroyed.', // fuelmaker.js:1573
   pickedUp: (label) => `You picked up the ${label}.`, // ours
+  cameBack: 'The machines from that home, and what was in them, are back with you.', // ours (I1277)
   // #781: machine_base disassemble / fully_disassemble / pick up on a placed machine (fuelmaker.js 46-420)
   // and machine_part_base disassemble / pick up on the Machine Stand left standing (machine_stand.js 114-505).
   disassembleVerb: 'Disassemble', // fuelmaker.js:297 "disassemble"
@@ -333,6 +367,8 @@ export const machineLabel = (classTsid) => (classTsid === MACHINE_STAND ? 'Machi
 
 /** How far over a room's floor is no jump but the roof (its walk line is some 636 px up). */
 const ROOF_DY = 500;
+/** How far under a room's floor is another floor of the home (a treehouse's store, its yard), not a dip in this one. */
+const UNDER_DY = 40;
 
 /**
  * Where on the street a machine may go (machine_stand.js canDrop): rx is
@@ -351,9 +387,10 @@ const ROOF_DY = 500;
  * stands where the machine goes (a Place at your feet). The edge check is
  * on where the machine goes (ours: Glitch tested pc.x and let the drop land
  * anywhere on the floor's plat line, HandOfDecorator.as checkXIsInBounds).
- * #730: too near says so (placeNear, ours); the edge and a bad x keep placeHere.
+ * #730: too near says so (placeNear, ours); the edge and a bad x keep placeHere. I1277: `place` for an apartment
+ * or a treehouse, where past the edge is its balcony or its porch, and under the floor its store or its yard.
  */
-export function placeCheck({ machines = [], rx, layout, span, classTsid, fixed = [], from = null, blocks = [] } = {}) {
+export function placeCheck({ machines = [], rx, layout, span, classTsid, fixed = [], from = null, blocks = [], place = '' } = {}) {
   const label = machineLabel(classTsid);
   if (!isPlaceableClass(classTsid)) return { ok: false, why: 'class', msg: 'That is not a machine.' };
   if (machines.length >= HOME_MACHINES_MAX) return { ok: false, why: 'many', msg: HOME_MACHINE_TEXT.placeMany };
@@ -362,8 +399,10 @@ export function placeCheck({ machines = [], rx, layout, span, classTsid, fixed =
   const parts = spanParts(span);
   // On the roof, a storey over the room's floor: it was set down on the floor under you, unseen, and the storey counted as room between machines.
   if (parts && Number(from?.dy) <= -ROOF_DY) return { ok: false, why: 'roof', msg: HOME_MACHINE_TEXT.placeRoof(label) };
+  const artHome = Boolean(MACHINE_HOMES[machineHomeOf(place)?.kind]?.span);
+  if (artHome && Number(from?.dy) > UNDER_DY) return { ok: false, why: 'under', msg: HOME_MACHINE_TEXT.placeUp(label) };
   if (parts) {
-    if (x <= span.lo + MACHINE_EDGE || x >= span.hi - MACHINE_EDGE) return { ok: false, why: 'edge', msg: HOME_MACHINE_TEXT.placeHere(label) };
+    if (x <= span.lo + MACHINE_EDGE || x >= span.hi - MACHINE_EDGE) return { ok: false, why: 'edge', msg: artHome ? HOME_MACHINE_TEXT.placeInside(label) : HOME_MACHINE_TEXT.placeHere(label) };
     // #774: between the yard and the room, the way in (each stretch keeps 70 px from its ends).
     if (!parts.some((p) => x > p.lo + MACHINE_EDGE && x < p.hi - MACHINE_EDGE)) return { ok: false, why: 'door', msg: HOME_MACHINE_TEXT.placeWayIn };
   } else if (layout && Number.isFinite(layout.houseX) && Number.isFinite(layout.width)) {
@@ -386,9 +425,9 @@ export function placeCheck({ machines = [], rx, layout, span, classTsid, fixed =
  * "p": "pickup") be dragged along the floor wherever you could decorate (LocationInputHandler.as
  * _locMouseDownHandler 431-435, HandOfDecorator.as locDragStartHandler 551-557, startWithItemFromLocation
  * 1259), and can_decorate was the owner's house and Tower (WorldModel.as 59; location.js 2699-2706): so a
- * floor of the house or of the Tower, never the home street nor a machine room.
+ * floor of the house or of the Tower (I1277: or of another home of yours), never the home street nor a machine room.
  */
-export const slidePlace = (p) => isHousePlace(p) || /^tower:[0-8]$/.test(String(p || ''));
+export const slidePlace = (p) => isHousePlace(p) || machineHomeOf(p) !== null || /^tower:[0-8]$/.test(String(p || ''));
 
 /**
  * #730: where a slide ends. The move was itemstackModify (HandOfDecorator.as dropFromLocationOnTargetPlatform
@@ -482,6 +521,8 @@ export function normalizeMachine(raw, offset = 0) {
   const id = String(raw.id || '');
   const classTsid = String(raw.class ?? raw.classTsid ?? '');
   if (!/^hm-[0-9a-f]{16}$/.test(id) || !(isHomeMachineClass(classTsid) || classTsid === MACHINE_STAND)) return null;
+  // One that stands where this game knows no place is drawn nowhere, never on the street.
+  if (raw.place != null && raw.place !== '' && !isPlace(raw.place)) return null;
   const job = raw.job && typeof raw.job === 'object' && Number.isFinite(Number(raw.job.ready ?? raw.job.readyAt))
     ? {
       user: String(raw.job.user ?? ''),
@@ -605,6 +646,14 @@ export const isAssembled = (m) => Boolean(m) && isHomeMachineClass(m.classTsid) 
 export function partOff(m) {
   const parts = MACHINE_ASSEMBLIES[m?.classTsid]?.parts;
   return parts ? parts[apartStep(m.classTsid, m.step) - 2] : null;
+}
+
+/** I1277: what stands there of one part way built or taken apart, or of a Machine Stand: { class: n } (partOff's order; the site's partsOn). */
+export function partsOn(m) {
+  const on = { [MACHINE_STAND]: 1 };
+  const parts = MACHINE_ASSEMBLIES[m?.classTsid]?.parts || [];
+  for (const p of parts.slice(0, Math.max(0, apartStep(m?.classTsid, m?.step) - 1))) on[p] = (on[p] || 0) + 1;
+  return on;
 }
 
 /** That part's coming-off sound (onDisassemblePart's announce_sound_to_all), or ''. */
@@ -938,7 +987,8 @@ export const othersInside = (m, me) => m.waiting.some((u) => u !== String(me));
 
 /** A solo machine row: the shared state plus what the site keeps (held, contents). */
 export function soloRow(raw) {
-  const m = normalizeMachine(raw);
+  // Kept in the save alone: one whose place is not known stands on the home street, never lost.
+  const m = normalizeMachine(raw && typeof raw === 'object' ? { ...raw, place: isPlace(raw.place) ? raw.place : PLACE_STREET } : raw);
   if (!m) return null;
   const contents = {};
   for (const [user, c] of Object.entries(raw.contents || {})) {

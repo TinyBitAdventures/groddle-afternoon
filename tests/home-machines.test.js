@@ -54,7 +54,7 @@ const hasPhp = HAS_PHP;
 const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !hasPhp ? 'no php' : false;
 
 function php(body) {
-  const code = `foreach (["HomePool", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${body}`;
+  const code = `foreach (["HomePool", "HomeKinds", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${body}`;
   return JSON.parse(execFileSync(PHP, ['-r', code]).toString());
 }
 
@@ -123,7 +123,7 @@ describe('HOMES2: in the house and in the Tower', () => {
     const raw = { id: 'hm-00000000000000aa', class: 'fuelmaker', rx: 0, fuel: 50 };
     assert.equal(normalizeMachine(raw).place, 'street');
     assert.equal(normalizeMachine({ ...raw, place: 'tower:2' }).place, 'tower:2');
-    assert.equal(normalizeMachine({ ...raw, place: 'yard' }).place, 'street');
+    assert.equal(normalizeMachine({ ...raw, place: 'yard' }), null, 'a place this game does not know is drawn nowhere (I1277), not on the street');
   });
   it('only the home street pays the owner\'s pool (inc_cultivation.js:170, inc_houses.js 1706-1709)', () => {
     assert.match(line('locations/inc_cultivation.js', 170), /if \(!this\.is_public\) return false;/);
@@ -149,7 +149,7 @@ describe('G1249 (#669): on every floor of the house, as Glitch', () => {
     const raw = { id: 'hm-00000000000000aa', class: 'woodworker', rx: 300, fuel: 50 };
     assert.equal(normalizeMachine({ ...raw, place: 'house:1' }).place, 'house:1');
     assert.equal(normalizeMachine({ ...raw, place: 'house:2' }).place, 'house:2');
-    assert.equal(normalizeMachine({ ...raw, place: 'house:3' }).place, 'street', 'a house has three floors at most');
+    assert.equal(normalizeMachine({ ...raw, place: 'house:3' }), null, 'a house has three floors at most');
     assert.deepEqual(roomSpan('house:1', { wallSegments: 9 }), roomSpan('house', { wallSegments: 9 }));
     assert.equal(placeCheck({ machines: [], rx: 400, span: roomSpan('house:1', { wallSegments: 7 }), classTsid: 'woodworker' }).ok, true);
     assert.deepEqual(['house:1', 'house:2'].map(placePays), [false, false]);
@@ -163,7 +163,7 @@ describe('G1249 (#669): on every floor of the house, as Glitch', () => {
     assert.doesNotMatch(src, /if \(s\.houseFloor\) return null;/);
     assert.match(src, /const place = housePlace\(s\.houseFloor\);\s*return \{ kind: 'own', owner, place, key: `own:\$\{place\}`, scene: s \};/);
     // The ground floor's x starts past the back yard; an upper floor's at 0, as its scene draws it.
-    assert.match(src, /const x0 = place === PLACE_HOUSE \? homeStreetLayout/);
+    assert.match(src, /const x0 = placeHasYard\(place\) \? homeStreetLayout/);
   });
 });
 

@@ -2101,7 +2101,7 @@
     "ours: 'Collect what is in the machine first.', // ours (use is hidden while yours waits,": "remake-copy",
     "ours: 'You have a lot of machines out already.', // ours": "remake-copy",
     "ours: (label) => `You picked up the ${label}.`, // ours": "remake-copy",
-    "ours: * #730: too near says so (placeNear, ours); the edge and a bad x keep": "machine-stand-spot",
+    "ours: * #730: too near says so (placeNear, ours); the edge and a bad x keep placeHere. I1277:": "machine-stand-spot",
     "ours: * - only its owner picks it up (ours: in the source isInCraftingAltar": "ours-home-machines",
     "ours: * Ours: half a machine's width on the ground, for": "machine-back-yard-clearances",
     "ours: * Ours: the yard's end at the way into the house, room": "machine-back-yard-clearances",
@@ -2110,12 +2110,17 @@
     "ours: // #774: ours, the words a cultivation gets for the same": "machine-back-yard-clearances",
     "ours: // Ours: a stand only goes down where its Assemble and": "machine-stand-home-only",
     "ours: => `You put your ${label} down here.`, // ours": "remake-copy",
+    "ours: Its rooms are on different levels.', // ours": "machine-other-homes",
     "ours: Ours: machines one home street keeps (the site keeps": "ours-home-machines",
     "ours: `${name} made something at your ${label}.`, // ours": "remake-copy",
+    "ours: and what was in them, are back with you.', // ours": "machine-other-homes",
+    "ours: into the room to set your ${label} down.`, // ours": "machine-other-homes",
+    "ours: main floor first: the ${label} goes there.`, // ours": "machine-other-homes",
     "ours: not let go on a cultivation in the back yard (ours).": "machine-back-yard-clearances",
+    "ours: of yours, or in a Community Machine Room.', // ours": "machine-other-homes",
     "ours: only the owner or a key-holder of the home (ours: Glitch let anyone": "placed-machine-build-owner-only",
     "ours: set down on a cultivation in the back yard (ours: see": "machine-back-yard-clearances",
-    "ours: your Tower) or in a Community Machine Room.', // ours": "remake-copy"
+    "ours: your home street, your house or your Tower.', // ours": "machine-other-homes"
   },
   "public/js/home-move.js": {
     "glitch-had-none: * Glitch had no move: a home was sold and another bought": "home-move",

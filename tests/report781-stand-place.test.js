@@ -236,7 +236,7 @@ describe('#781 reopened: online, the site keeps the stand and takes it from the 
 
 const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !HAS_PHP ? 'no php' : false;
 describe('#781 reopened: the site accepts a stand where a machine may stand (src/HomeMachines.php)', { skip: skipSite }, () => {
-  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["HomePool", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${body}`], { encoding: 'utf8' }));
+  const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["HomePool", "HomeKinds", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${body}`], { encoding: 'utf8' }));
 
   it('placeWhy takes machine_stand as a machine (data/home-machines.json stand), and the same canDrop', () => {
     assert.deepEqual(php('echo json_encode([H::placeWhy($R, [], "machine_stand", 300, [-500, 900]), H::placeWhy($R, [["rx" => 400]], "machine_stand", 300, [-500, 900]), H::placeWhy($R, [], "machine_stands", 300), H::label($R, "machine_stand")]);'),

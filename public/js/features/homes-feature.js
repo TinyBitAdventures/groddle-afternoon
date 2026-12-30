@@ -1448,6 +1448,11 @@ function builtToSize() {
   return inApartment() || inTreehouse() || inModelHome();
 }
 
+/** A home no machine can stand in (home-machines-feature placeFromPack says why): an Alakol estate, or a Bottletree apartment. */
+function noMachinesHere() {
+  return inModelHome() || inBogApartment();
+}
+
 /** Whether (x, y) of a model home is out in its yard, under or past every room (room px); never for another home. */
 function inModelYard(state, x, y) {
   const home = state?.place === 'model' ? modelHomeOf(state.layout) : null;
@@ -1480,7 +1485,8 @@ function holeFloorHere() {
 /** #774: the machines in the back yard a cultivation there keeps clear of (features/home-machines-feature homeYardMachines). */
 function yardMachinesFor(engine, state = activeCult()) {
   if (!isBackYard(state)) return [];
-  const rows = engine?.query?.('homeYardMachines', engine);
+  // I1277: an extra Quarter house's yard has its own.
+  const rows = engine?.query?.('homeYardMachines', engine, Number(state?.homeRoom) > 0 ? placeName('lot', state.homeRoom) : 'house');
   return Array.isArray(rows) ? rows : [];
 }
 
@@ -12848,10 +12854,10 @@ function packDropTarget(engine, e, what = packDrag || placeDrag) {
   // G1303 (#669): a machine stands on the floor, at the pointer's x (HandOfDecorator.as 1673-1690 sent the
   // floor point under the pointer; features/home-machines-feature.js packDrop sets it down there).
   // Over the back yard that is the yard's ground (home-machines.js machineGroundY).
-  // A model home: on the floor of the room under the pointer (home-machines-feature refuses it there today, as in an apartment).
+  // A model home: on the floor of the room under the pointer (home-machines-feature refuses it there).
   if (what?.machine && inModelHome()) return { x: p.x, y: roomFloorY(decor, p.x, p.y), on: null };
   if (what?.machine && inHouseOrLot() && p.x < 0) return { x: p.x, y: BACK_YARD_GROUND_Y, on: null };
-  if (what?.machine) return { x: p.x, y: INTERIOR.floorY, on: null };
+  if (what?.machine) return { x: p.x, y: inApartment() ? APARTMENT.floorY : INTERIOR.floorY, on: null };
   // A thing that stands itself up at the pointer's x (standsItself) is drawn on the ground it will stand on.
   if (what?.stands) return { x: p.x, y: standsAtY(engine, what.classTsid, p.x + roomX0()), on: null };
   // The back yard is part of the house's location (can_decorate held there too): a stack let go over it
@@ -13043,8 +13049,8 @@ export function yardDropSpot(roomX, yardW) {
 function drawPackMarker(engine, target, what = packDrag) {
   if (scene?.packMarker && !scene.packMarker.destroyed) scene.packMarker.destroy({ children: true });
   if (scene) scene.packMarker = null;
-  // An apartment, treehouse or model home takes no machine (home-machines-feature where): the drop says so, so nothing is promised.
-  if (what?.machine && builtToSize()) target = null;
+  // An estate or a Bottletree apartment takes no machine: the drop says so, so nothing is promised.
+  if (what?.machine && noMachinesHere()) target = null;
   // QA: where the marker stands (world x, y), '' when none.
   engine?.setData?.('homePackMark', target && what && scene ? `${Math.round(target.x + roomX0())},${Math.round(target.y)}` : '');
   if (!target || !what || !scene) return;
@@ -13092,7 +13098,7 @@ function drawPackMarker(engine, target, what = packDrag) {
  */
 function drawStandMarker(engine, show) {
   const p = engine?.player;
-  if (!show || !scene || builtToSize() || !p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+  if (!show || !scene || noMachinesHere() || !p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) {
     if (scene?.standMarker && !scene.standMarker.destroyed) scene.standMarker.destroy({ children: true });
     if (scene) scene.standMarker = null;
     engine?.setData?.('homeStandMark', '');
@@ -18204,6 +18210,7 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
     aptAt = null;
     lastAptAt = null;
   }
+  engine.query?.('homeMachinesGiveBack', placeName('apartment', room), engine);
   engine.setData?.('homeApartmentGiveBack', `${out.pieces}:${out.items}`);
   if (out.pieces || out.items || out.plantings) engine.save?.();
   return { ...out, ok: true };
@@ -19255,6 +19262,7 @@ export function lotGiveBack(engine, { room = 0, where = '', dryRun = false, copy
   engine.forgetHomeRoom?.(key);
   if (stacks.length) engine.query?.('movingBoxPack', { where: label, stacks }, engine);
   lotRooms.delete(n);
+  engine.query?.('homeMachinesGiveBack', placeName('lot', n), engine);
   if (lotAt?.room === n) lotAt = null;
   if (lastLotAt?.room === n) lastLotAt = null;
   engine.setData?.('homeLotGiveBack', `${n}:${out.pieces}:${out.items}`);
@@ -19440,6 +19448,7 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks, 
     lastTreeAt = null;
     treeLive = false;
   }
+  engine.query?.('homeMachinesGiveBack', placeName('treehouse', room), engine);
   engine.setData?.('homeTreehouseGiveBack', `${out.pieces}:${out.items}`);
   engine.save?.();
   return { ...out, ok: true };

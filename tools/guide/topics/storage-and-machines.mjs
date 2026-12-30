@@ -81,7 +81,7 @@ export default {
       id: 'machines',
       h: 'Machines on your floor',
       p: [
-        'A machine you own can stand on your home street, in your house or in your Tower. Click it in your pack and choose **Place**, and it goes down where you stand. Then click it to use it.',
+        'A machine you own can stand on your home street, in your house, its back yard or your Tower, and in a treehouse, tower apartment or extra Quarter house of yours. An Alakol estate or a Bottletree apartment has no place for one. Click it in your pack and choose **Place**, and it goes down where you stand. Then click it to use it.',
         'Each machine needs some space around it. If it says to stand further from the others, take a few steps and try again. **Pick up** puts it back in your pack, fuel and all.',
       ],
       demo: {

@@ -185,7 +185,7 @@ describe('#774 solo: set down, drawn and kept in the back yard', () => {
 });
 
 describe('#774: the site\'s span takes in the back yard (src/HomeMachines.php)', () => {
-  const php = (code) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["HomePool", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${code}`]).toString());
+  const php = (code) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["HomePool", "HomeKinds", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${code}`]).toString());
   const save = (yard) => `$s = json_decode('${JSON.stringify({ systems: { features: { homes: { decor: { wallSegments: 7 }, ...(yard ? { backYard: yard } : {}) } } } })}');`;
   it('the ground floor from the yard\'s far end, its stretches the yard and the room', { skip: skipSite }, () => {
     assert.deepEqual(php(`${save(null)} echo json_encode(H::span($R, "house", $s));`), [-750, 974, [[-750, -75], [76, 974]]]);

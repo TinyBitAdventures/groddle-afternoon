@@ -46,7 +46,7 @@ const streetJson = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/s
 const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !HAS_PHP ? 'no php' : false;
 
 function php(body) {
-  const code = `foreach (["HomePool", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${body}`;
+  const code = `foreach (["HomePool", "HomeKinds", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules(); ${body}`;
   return JSON.parse(execFileSync(PHP, ['-r', code]).toString());
 }
 

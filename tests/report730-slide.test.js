@@ -282,7 +282,7 @@ describe('online: a visitor or key-holder cannot slide it', () => {
 
 describe('the site keeps the move (src/HomeMachines.php)', { skip: skipSite }, () => {
   it('move is a verb; only the owner; within the room; no 200 px', () => {
-    const code = `foreach (["HomePool", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules();
+    const code = `foreach (["HomePool", "HomeKinds", "HomeMachines"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\HomeMachines as H; $R = H::rules();
       echo json_encode([in_array("move", H::VERBS, true), H::moveWhy([76, 1024], 440), H::moveWhy([76, 1024], 1025), H::moveWhy([76, 1024], 75), H::moveWhy([76, 1024], "440"), H::moveWhy(null, 440), H::moveWhy(false, 440), H::TEXT_MOVE]);`;
     const got = JSON.parse(execFileSync(PHP, ['-r', code]).toString());
     assert.deepEqual(got, [true, null, 'here', 'here', 'here', 'here', 'here', 'Only the owner can move a machine.']);

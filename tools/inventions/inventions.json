@@ -8250,6 +8250,25 @@
       "rows": []
     },
     {
+      "id": "machine-other-homes",
+      "title": "Machines stand in your treehouse, tower apartment and extra Quarter houses too, on the main floor; never in an Alakol estate or a Bottletree apartment. Giving the home up sends them back, with what was made in them",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/home-machines.js",
+          "symbol": "MACHINE_HOMES machineHomeOf placeCheck HOME_MACHINE_TEXT.placeHome HOME_MACHINE_TEXT.cameBack"
+        },
+        {
+          "file": "public/js/features/home-machines-feature.js",
+          "symbol": "giveBack homeMachinesGiveBack"
+        }
+      ],
+      "why": "Glitch's stand went down in any location but an instance (machine_stand.js canDrop 770-794), so in every home a player had. Here a machine remembers its x and no floor, so it stands on a home's one main floor: not a treehouse's store or yard, nor the homes whose rooms are on several levels. The refusals name where one may stand. Glitch sold a home only by its admins; here a sale gives each whole machine back with its tank, one part way built as its parts, and what waits in it to whoever made it (HomeMachines::giveBack).",
+      "ruling": "Austin 2026-12-30 (idea I1277): the owner's treehouse, apartments and extra Quarter houses; not on roofs, not in Alakol estates.",
+      "rows": []
+    },
+    {
       "id": "zoomed-out-browser-hint",
       "title": "A one-time notice when the browser is zoomed far out: the zoom it reads and the key that resets it",
       "kind": "UI",
@@ -9640,7 +9659,7 @@
     },
     {
       "id": "machine-stand-home-only",
-      "title": "The pack Machine Stand's Place sets it down only in your own home (home street, house, back yard, Tower), never in a machine room or on a public street, and it has no Drop",
+      "title": "The pack Machine Stand's Place sets it down only in your own home (home street, house, back yard, Tower, treehouse, tower apartment, extra Quarter house), never in a machine room or on a public street, and it has no Drop",
       "kind": "behaviour",
       "status": "proposed",
       "where": [
@@ -13421,7 +13440,7 @@
         }
       ],
       "why": "Austin 2026-12-05 round 2: \"Shouldn't it be up in the trees? Or maybe a quarter entrance from the public street to a level with a bunch of houses in trees.\" Austin 2026-12-06: \"Let's add Doon Way Treehouses with 7 lots\". Glitch's treehouses stood on Groddle Forest quarter streets cloned from templates at run time (groups/quarter.js); no treehouse quarter or template survives. Ours: block streets as the Quarters have them (tsid GTRDW<x><y>00BLOCK1, label \"Doon Way Treehouses, 1100 block\"), made from Doon Way's own sky, hills and forest floor (CC0) with its tall trees left out, seven lots each numbered <x><y>05-<x><y>65, of the six hanging styles, a signpost back to Doon Way at the left end and Doon Way's QUARTER board to them at x 760. Austin 2026-12-07: \"Let's expand the treehouses. Maybe 2 more blocks of 7 each?\": three blocks (cols 1, rows 3), the 1200 and 1300 after the 1100, each block's houses starting two styles further along; the blocks in a row (ours): a signpost at each block's right end leads on to the next, and each block's left signpost leads back to Doon Way and to the block before. Its street JSON carries `quarter` (style treehouse, price, lots) so the site and the realtime server treat it as a Quarter block; it is in the street index but in no QUARTERS list and never on the map. Round 2's one street (GTRDOONWAYTREES) reads as the 1100 block. Lane treeq (Austin 2026-12-08: \"open the other three\", \"cap them to 7 each\", \"Tii Street on the ground. Keep Doon Way as-is with hanging trees.\"): Glitch's other three Groddle Forest treehouse quarters (the 2011-10 Realty listings; Glitch's page for Fairgower Lane lists \"Fairgower Lane Quarter, 1100 block\" to \"5400 block\"), one block of seven each, made as Doon Way's from their own parent street; Pasha's Place's QUARTER signpost where Glitch's stood (x -800, 2011 renders), Tii Street's by its middle (its 2011 picture; x -110, clear of the planned Mailbox), Fairgower Lane's ours (x -600, before its red rocks). Ours: the names (Glitch's were \"<Street> Quarter\"), one block each, the lots 767 px apart, Tii Street's lots Glitch's three Ground treehouses in turn standing on the floor. Vuos Bosca Treehouses in Bortola (Austin 2026-12-21, I208): one block of seven hanging treehouses on Vuos Bosca's own ground, set clear of its cave wall. Austin 2026-12-22 (\"an exit sign or a sign to go to the next block if there is one\"): the one-block quarters have a signpost at the right end too, back to their street; Pasha's Place's last three lots and the last at Fairgower Lane and Tii Street stand up to 70 px further left for it.",
-      "ruling": "Austin 2026-12-06/07, approved in lane picks; the 1200 and 1300 blocks Austin 2026-12-07; Tii Street's 1200 and 1300 blocks Austin 2026-12-23 (#1687, dec-23-morning-calls A); Tii Street's 1400 block Austin 2026-12-30 (W316)",
+      "ruling": "Austin 2026-12-06/07, approved in lane picks; the 1200 and 1300 blocks Austin 2026-12-07; Tii Street's 1200 and 1300 blocks Austin 2026-12-23 (#1687, dec-23-morning-calls A)",
       "noCompare": "Tiny Speck's own forest decos and treehouse door art; the street's layout is ours.",
       "rows": [
         "G1376"
@@ -13437,10 +13456,6 @@
           "file": "public/js/treehouse.js",
           "symbol": "TREEHOUSE_PICKS, TREEHOUSE_STYLE_NAMES, isTreehousePick, normalizeTreehouseHeld treeStyle, TREEHOUSE_GROUND_PICKS, treehousePicksFor, isGroundTreehouse"
         },
-        },
-        {
-          "file": "public/assets/streets/GTRTS1400BLOCK1.json",
-          "symbol": "(built)"
         {
           "file": "public/js/treehouse-quarter.js",
           "symbol": "lotStyled, vineSideOf, lotLayout vines"
@@ -18175,7 +18190,7 @@
         }
       ],
       "why": "Glitch had Fireflies, jars and shared Feats, but no Feat about Fireflies and no night event. It runs only on the days the realtime server is given (feats_night.go, -night-lights), and is off without them.",
-      "ruling": "Austin 2026-12-29 (Ideas tab I282, marked to build): the smaller version, one Feat; no night drinks and no half price packs. Its days (Austin 2026-12-30, W316): January 6 to 8, 2027, US Eastern.",
+      "ruling": "Austin 2026-12-29 (Ideas tab I282, marked to build): the smaller version, one Feat; no night drinks and no half price packs. Switched off until he sets its days.",
       "noCompare": "An addition of ours, not a change to something Glitch drew.",
       "rows": []
     },
