@@ -2480,7 +2480,7 @@
 :root[data-ui="classic"] #game-root #map-panel .map-head .map-hub-picker { flex: 0 1 auto; min-width: calc(150 * var(--cu)); }
 :root[data-ui="classic"] #game-root #map-panel .map-head .map-hub-picker .combo { width: 15rem; max-width: 100%; }
 :root[data-ui="classic"] #game-root #map-panel .map-head .combo-input { text-overflow: ellipsis; }
-:root[data-ui="classic"] #game-root #map-panel .map-head .combo-hint { background: var(--c-classic-panel); color: var(--c-classic-text); }
+:root[data-ui="classic"] #game-root #map-panel .map-head .combo-hint:not(.combo-count) { background: var(--c-classic-panel); color: var(--c-classic-text); }
 /* Ticket 21: the hub art keeps its shape and gives way on a short window (the rows above it never
    push its bottom out of the window); the drawing scales into it whole (style.css .hub-map-svg). */
 :root[data-ui="classic"] #game-root #map-panel .map-canvas { flex: 0 1 auto; height: auto; aspect-ratio: var(--map-aspect, 760 / 460); min-height: min(calc(180 * var(--cu)), 30vh); max-height: calc(460 * var(--cu)); padding: 0; background: var(--c-classic-well); }

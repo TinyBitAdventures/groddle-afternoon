@@ -99,3 +99,13 @@ describe('where the game uses it', () => {
     assert.match(classic, /:root\[data-ui="classic"\] :is\(\.combo-pick, \.combo-form\) \.combo-list \{/);
   });
 });
+
+describe('the search box label and a row that carries a hint', () => {
+  it('only the label on the box is lifted onto its edge; a result\'s region stays in its row', () => {
+    const css = readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.combo-hint:not\(\.combo-count\) \{\n\s*position: absolute;/);
+    assert.doesNotMatch(css, /\n\.combo-hint \{\n\s*position: absolute/);
+    const js = readFileSync(new URL('../public/js/combobox.js', import.meta.url), 'utf8');
+    assert.match(js, /'combo-count combo-hint'/, 'a row\'s hint wears both classes');
+  });
+});

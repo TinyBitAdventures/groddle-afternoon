@@ -7876,7 +7876,7 @@ body.buff-purple-pulse::after {
 .combo-search .combo-input { padding-left: 1.95rem; }
 [data-ui="modern"] .combo-search .combo-mag { color: var(--text-muted); }
 /* I562: what the box does, on its top edge while it shows the region's name. */
-.combo-hint {
+.combo-hint:not(.combo-count) {
   position: absolute;
   top: 0;
   left: 0.9rem;
@@ -7893,7 +7893,7 @@ body.buff-purple-pulse::after {
   white-space: nowrap;
   pointer-events: none;
 }
-[data-ui="modern"] .combo-hint { color: var(--text-muted); }
+[data-ui="modern"] .combo-hint:not(.combo-count) { color: var(--text-muted); }
 .combo-toggle svg { transition: transform 0.15s; }
 .combo.is-open .combo-toggle svg { transform: rotate(180deg); }
 .combo-list {
