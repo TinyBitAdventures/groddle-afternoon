@@ -189,9 +189,10 @@ const SHARED_SKIP_MS = 10000;
 /** How long to hold the first away catch-up on login while online shared floor stacks arrive. */
 const SHARED_CATCHUP_HOLD_MS = 4000;
 /** I572 (G1338): online whole-house storage snapshot from the site (other house floors + selling SDBs). */
-const REMOTE_SYNC_MS = 10000;
+const REMOTE_SYNC_PANEL_MS = 10000;
+const REMOTE_SYNC_BG_MS = 30000;
 /** I755: one building's, the one the bot reads (`room`: 'interior' the house, 'tower' the Tower). */
-const freshRemote = (room = 'interior') => ({ room, loaded: false, loading: false, loadedAt: 0, floors: 0, items: [], lastFloor: -1 });
+const freshRemote = (room = 'interior') => ({ room, loaded: false, loading: false, loadedAt: 0, attemptedAt: 0, floors: 0, items: [], lastFloor: -1 });
 let remoteHouse = freshRemote();
 let remoteNonce = '';
 const remoteTaking = new Set();
@@ -305,6 +306,23 @@ export async function takeStoredOnline({ kind = 'cab', place = 'house', floor = 
 }
 
 /**
+ * Whether online whole-house storage polling is needed right now:
+ *  - Crafty Bot panel is open,
+ *  - an atomic remote take is in flight, or
+ *  - the queue has at least one unfinished, unpaused job.
+ * When the bot is idle (or all jobs are done/paused) with the panel closed, skip polling.
+ */
+function needsRemoteHouseSync() {
+  if (panel && !panel.hidden) return true;
+  if (remoteTaking.size > 0) return true;
+  return bot.queue.some((row) => row && !row.paused && (row.crafted || 0) < (row.count || 0));
+}
+
+function remoteSyncIntervalMs() {
+  return panel && !panel.hidden ? REMOTE_SYNC_PANEL_MS : REMOTE_SYNC_BG_MS;
+}
+
+/**
  * I572 (G1338): fetch the owner's authoritative whole-house storage (every house floor's shared drops,
  * cabinets and SDBs) from the site while online. Falls back cleanly to local storage when offline/solo.
  */
@@ -316,8 +334,11 @@ async function syncHouseStorage(engine, { force = false } = {}) {
   const mine = remoteHouse;
   if (remoteHouse.loading) return false;
   const nowMs = Date.now();
-  if (!force && remoteHouse.loaded && nowMs - remoteHouse.loadedAt < REMOTE_SYNC_MS) return true;
+  const intervalMs = remoteSyncIntervalMs();
+  const lastTry = remoteHouse.loaded ? remoteHouse.loadedAt : remoteHouse.attemptedAt;
+  if (!force && lastTry > 0 && nowMs - lastTry < intervalMs) return remoteHouse.loaded;
   remoteHouse.loading = true;
+  remoteHouse.attemptedAt = nowMs;
   try {
     const res = await craftySiteCall(`homes/crafty/storage${room === 'tower' ? '?place=tower' : ''}`);
     if (!res.ok || !Array.isArray(res.data?.items) || !Number.isInteger(res.data?.floors)) return false;
@@ -3224,7 +3245,9 @@ export const craftybotFeature = {
         const cf = room === readsRoom(engine) ? currentFloor(engine) : -1;
         const floorChanged = cf !== remoteHouse.lastFloor;
         remoteHouse.lastFloor = cf;
-        syncHouseStorage(engine, { force: floorChanged });
+        if (needsRemoteHouseSync()) {
+          syncHouseStorage(engine, { force: floorChanged });
+        }
       }
       const clock = now(engine);
       if (performance.now() - lastSigAt > 1000) {
@@ -3321,6 +3344,9 @@ export const craftybotFeature = {
   _homeFromTower: (engine) => homeFromTower(engine),
   _syncHouseStorage(engine, opts) {
     return syncHouseStorage(engine, opts);
+  },
+  _needsRemoteHouseSync() {
+    return needsRemoteHouseSync();
   },
   _remoteHouse() {
     return remoteHouse;
