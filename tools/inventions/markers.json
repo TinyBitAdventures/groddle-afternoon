@@ -505,6 +505,10 @@
     "ours: The tips on links to items and places (ours: what a click does).": "chat-game-links-rules",
     "ours: home, and anything that is not a chat link of ours, the browser": "not-an-invention"
   },
+  "public/js/chat-mentions.js": {
+    "glitch-had-none: by name in chat (I1340, Austin 2026-12-30; ours, Glitch had none): \"@Femke\" in what is": "chat-names-and-pictures",
+    "ours: by name in chat (I1340, Austin 2026-12-30; ours, Glitch had none): \"@Femke\" in what is": "chat-names-and-pictures"
+  },
   "public/js/chat-purge.js": {
     "glitch-had-none: * own: Glitch had nothing like it. Pure rules;": "chat-moderation"
   },

@@ -235,6 +235,30 @@
       "rows": []
     },
     {
+      "id": "chat-names-and-pictures",
+      "title": "@name in chat, and little pictures by :word: with a list over the box",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/chat-mentions.js"
+        },
+        {
+          "file": "public/js/chat-emojis.js"
+        },
+        {
+          "file": "public/js/ui/chat-picker.js"
+        },
+        {
+          "file": "public/js/ui/social-drawer.js",
+          "symbol": "onCall"
+        }
+      ],
+      "why": "Players typed @name and :word: in chat and nothing happened (I1340, I1339). Glitch had no such call, and turned only a typed smiley into an icon. The faces are the system's emoji, the animals Tiny Speck's art, the kazoo and party hat ours.",
+      "ruling": "Austin 2026-12-30 (\"For player chat, let's add @name tagging and colon pictures. Should colon maybe trigger an emote listing?\")",
+      "rows": []
+    },
+    {
       "id": "report-reactions",
       "title": "Emoji reactions on bug report messages, in the game's Reports and the console",
       "kind": "UI",
