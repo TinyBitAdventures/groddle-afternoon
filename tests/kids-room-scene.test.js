@@ -1,7 +1,7 @@
 /**
  * The Kid's Room (G65): js/kids-room-scene.js dresses Mr. Block's playroom from the CC0 k04 decos
- * the players' Snaps show; Four Letter Words (game.js) and Child's Play / Word Up
- * (js/quest-rooms/kids-room.js) both use it.
+ * the players' Snaps show. No quest draws it now: all three of Mr. Block's are in the whole room from the
+ * picture (tests/quest-room-kids-room.test.js, tests/four-letter-quest.test.js).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +20,7 @@ import {
   KIDS_ROOM_W,
   kidsRoomArt,
 } from '../public/js/kids-room-scene.js?v=e5860fc0';
-import { FOUR_LETTER_LAYOUT, FOUR_LETTER_ROOM_ID } from '../public/js/four-letter-quest.js?v=9540cc6f';
+import { FOUR_LETTER_ROOM_ID } from '../public/js/four-letter-quest.js?v=9540cc6f';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
@@ -73,20 +73,4 @@ test('pieces sit in the room, and the tea party has its two speakers', () => {
   }
   const ids = KIDS_ROOM_PIECES.map(([, , , opts]) => opts?.id).filter(Boolean);
   assert.deepEqual(ids.sort(), ['bear', 'thing']);
-});
-
-test('Four Letter Words keeps its puzzle: spacing, spawn beside the blocks, Mr. Block to their right', () => {
-  const xs = FOUR_LETTER_LAYOUT.blockXs;
-  assert.equal(xs.length, 4);
-  assert.deepEqual(xs.slice(1).map((x, i) => x - xs[i]), [120, 120, 120]);
-  assert.ok(FOUR_LETTER_LAYOUT.spawnX < xs[0]);
-  assert.ok(xs[0] - FOUR_LETTER_LAYOUT.spawnX <= 160, 'spawn stays next to the blocks');
-  assert.ok(FOUR_LETTER_LAYOUT.mrBlock.x >= xs[3]);
-  assert.ok(FOUR_LETTER_LAYOUT.mrBlock.x + 80 < KIDS_ROOM_W);
-  const game = fs.readFileSync(path.join(publicDir, 'game.js'), 'utf8');
-  assert.match(game, /buildKidsRoomScene\(PIXI/);
-  assert.match(game, /FOUR_LETTER_LAYOUT\.blockXs/);
-  assert.match(game, /WORLD_W = KIDS_ROOM_W/);
-  const kids = fs.readFileSync(path.join(publicDir, 'js/quest-rooms/kids-room.js'), 'utf8');
-  assert.match(kids, /buildKidsRoomScene\(PIXI/);
 });

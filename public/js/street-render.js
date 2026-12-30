@@ -1210,6 +1210,7 @@ export function flashColorMatrixFilter(PIXI, matrix) {
     resources: { colorMatrixUniforms: uniforms },
   });
   Object.defineProperty(filter, 'matrix', {
+    configurable: true, // the tests' fake Pixi hands out one filter object, given it again for every layer
     get: () => uniforms.uniforms.uColorMatrix,
     set: (m) => {
       uniforms.uniforms.uColorMatrix = Array.from(m);

@@ -140,7 +140,7 @@ describe('game.js answers the teleporter for its own places', () => {
   it('hand-drawn rooms are parked whole; street places and rebuilt rooms come back at their stage', () => {
     const table = slice(game, 'const HELD_PLACES = {', '\n};\n');
     const entry = (kind) => slice(table, `${kind.includes('-') ? `'${kind}'` : kind}: {`, '\n  },\n');
-    assert.match(entry('four-letter'), /parkWorld\(\{ targets: \[\.\.\.fourLetterTargets, fourLetterMrBlock\] \}\)/);
+    assert.match(entry('four-letter'), /parkWorld\(\{ sprites: tea, targets: \[\.\.\.fourLetterTargets, fourLetterMrBlock\] \}\)/);
     assert.match(entry('paradise'), /\.\.\.paradisePickups\.map\([\s\S]*\.\.\.paradiseRings\.flatMap\(\(e\) => \[e\?\.sprite, e\?\.front\]\),\s*paradiseExit\?\.sprite,\s*\.\.\.paradiseEventQuoinEntries\.map\(/);
     assert.match(entry('summers-day'), /if \(!held\.kept\.parked\) return setupSummersDayMain\(held\.at\);/);
     assert.match(entry('de-embiggenify'), /setupDeEmbiggenifyInstance\(held\.at\)/);
@@ -152,9 +152,10 @@ describe('game.js answers the teleporter for its own places', () => {
     assert.match(game, /async function setupDeEmbiggenifyInstance\(spot = null\) \{[\s\S]{0,120}const spawn = spot \|\| eestiStreetPoint/);
   });
 
-  it('shrunk places put you at full size for the party and small again on the way back', () => {
+  it('a place that draws you small puts you at full size for the party', () => {
     const table = slice(game, 'const HELD_PLACES = {', '\n};\n');
-    assert.match(slice(table, "'four-letter': {", '\n  },\n'), /player\.baseScale = fourLetterPlayerBaseScale;[\s\S]*player\.baseScale = \(fourLetterPlayerBaseScale \|\| player\.baseScale\) \* 0\.42;/);
+    // Four Letter Words is Mr. Block's own big room: you are full size in it, as Glitch's players' pictures show.
+    assert.doesNotMatch(slice(table, "'four-letter': {", '\n  },\n'), /baseScale/);
     assert.match(slice(table, "'de-embiggenify': {", '\n  },\n'), /player\.baseScale = deEmbiggenifyPlayerBaseScale;/);
   });
 

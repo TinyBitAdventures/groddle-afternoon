@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   FOUR_LETTER_BLOCKS,
+  FOUR_LETTER_LAYOUT,
   FOUR_LETTER_QUEST_ID,
   FOUR_LETTER_REWARD,
   createFourLetterState,
@@ -15,6 +16,8 @@ import {
   spinFourLetterBlock,
   startFourLetterPuzzle,
 } from '../public/js/four-letter-quest.js?v=9540cc6f';
+import { BLOCKS, FLOOR, LEDGES, MR_BLOCK, SPAWN, TEA, TEA_PARTY, playroom, teaSeats } from '../public/js/quest-rooms/kids-room.js?v=b628e5ea';
+import { fakePixi } from './fake-scene.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');
@@ -108,12 +111,54 @@ test('client ships the clean room, original block art, verbs, HUD, and determini
     fs.existsSync(path.join(publicDir, 'assets', 'sprites', 'quests', 'four-letter', 'mr-block.webp')),
     true
   );
-  assert.match(game, /drawPlayroomBackground/);
-  assert.match(game, /player\.baseScale = .* \* 0\.42/);
   assert.match(game, /letterautoplay/);
   assert.match(game, /handleFourLetterTarget/);
   assert.match(content, /classId === 'letter_block'/);
   assert.match(content, /classId === 'npc_letterblock'/);
   assert.match(html, /id="four-letter-hud"/);
   assert.match(css, /\.four-letter-word span\.is-spinning/);
+});
+
+test('the puzzle is where letter_block_2.js puts it in the Kid\'s Room of the other two quests', () => {
+  const game = fs.readFileSync(path.join(publicDir, 'game.js'), 'utf8');
+  const fn = (name) => new RegExp(`\\n(?:async )?function ${name}\\([\\s\\S]*?\\n\\}\\n`).exec(game)[0];
+  const at = (x) => 2000 + x; // GSJS x 0 is the middle of the room
+  assert.deepEqual([...FOUR_LETTER_LAYOUT.blockXs], [-150, 0, 150, 300].map(at));
+  assert.equal(FOUR_LETTER_LAYOUT.blockY, BLOCKS[0].y);
+  assert.deepEqual([FOUR_LETTER_LAYOUT.startX, FOUR_LETTER_LAYOUT.solvedX], [at(75), at(471)]);
+  assert.ok(FOUR_LETTER_LAYOUT.solvedX < MR_BLOCK.x);
+  const scene = playroom({ buildStreetScene: () => new fakePixi.Container() }, 'four-letter-playroom');
+  assert.deepEqual([scene.width, scene.height, FLOOR], [4000, 1000, 932]);
+  assert.deepEqual(scene.spawn, SPAWN);
+  assert.equal(scene.platforms.length, LEDGES.length + 1);
+  const start = fn('startFourLetterQuest');
+  assert.match(start, /import\('\.\/js\/quest-rooms\/kids-room\.js\?v=[0-9a-f]{8}'\)/);
+  assert.match(start, /fourLetterRoom\.playroom\(engine/);
+  assert.match(start, /bounds: \{ l: 0, r: scene\.width, t: 0, b: scene\.height \}/);
+  assert.match(start, /player\.x = scene\.spawn\.x;\s*player\.y = scene\.spawn\.y;/);
+  assert.match(start, /hubId: 'scene',/, 'indoors: no Glitchmas snow in the room');
+  // You are full size: the room is the big thing (four players' pictures).
+  assert.doesNotMatch(start + fn('leaveFourLetterQuest'), /baseScale/);
+  assert.doesNotMatch(game, /kids-room-scene/);
+});
+
+test('Mr. Block speaks when you reach him, then the blocks come, and each answer brings you back to him', () => {
+  const game = fs.readFileSync(path.join(publicDir, 'game.js'), 'utf8');
+  const fn = (name) => new RegExp(`\\n(?:async )?function ${name}\\([\\s\\S]*?\\n\\}\\n`).exec(game)[0];
+  assert.doesNotMatch(fn('startFourLetterQuest'), /openScriptedQuestDialogue|spawnFourLetterBlocks/);
+  assert.match(fn('updateFourLetterQuest'), /!fourLetterState\._met && [^\n]*Math\.abs\(player\.x - MR_BLOCK\.x\) < 120\) meetFourLetterMrBlock\(\);/);
+  assert.match(fn('meetFourLetterMrBlock'), /beats: FOUR_LETTER_INTRO,\s*onComplete: beginFourLetterRiddles,/);
+  assert.match(fn('beginFourLetterRiddles'), /startFourLetterPuzzle\(fourLetterState\)[\s\S]*spawnFourLetterBlocks\(\);[\s\S]*placeFourLetterPlayer\(FOUR_LETTER_LAYOUT\.startX, 'left'\);/);
+  assert.match(fn('handleFourLetterTarget'), /status === 'staging'\) meetFourLetterMrBlock\(\);[\s\S]*placeFourLetterPlayer\(FOUR_LETTER_LAYOUT\.solvedX, 'right'\);/);
+});
+
+test('the tea party has this quest\'s own lines and times, the pink one first (callback_teaParty)', () => {
+  const lines = TEA_PARTY.letter_block_2;
+  assert.deepEqual(lines.map((l) => l[2]), [0, 3, 6, 11, 16, 19, 22]);
+  assert.deepEqual(lines.map((l) => l[3]), [5, 3, 5, 5, 3, 3, 3]);
+  assert.equal(lines[0][1], 'The tea party is lovely today.');
+  assert.equal(lines.at(-1)[1], 'The tea party will never stop.');
+  lines.forEach(([who], i) => assert.equal(who, i % 2 ? 'bear' : 'thing'));
+  const seats = teaSeats(fakePixi, (s) => s);
+  assert.deepEqual([seats.thing.sprite.x, seats.bear.sprite.x], [TEA.thing[0], TEA.bear[0]]);
 });

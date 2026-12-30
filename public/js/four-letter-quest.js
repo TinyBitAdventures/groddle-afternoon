@@ -38,17 +38,16 @@ export const FOUR_LETTER_RIDDLES = Object.freeze([
 ]);
 
 /**
- * Where the puzzle sits in the Kid's Room (js/kids-room-scene.js, 1900 px wide). The source enters
- * the instance at the far left (letter_block_2.js onStarted: x -1528) and makes the blocks 1,400+ px
- * to the right (callback_createBlocks: x -150, 0, 150, 300) with Mr. Block to their right (the
- * avatar is moved to x 471 facing right after each riddle). The remake keeps its own block spacing
- * and spawn beside the blocks, and puts the room's furniture to the left (tea party, kids' table)
- * and right (the bed) of the puzzle.
+ * Where the puzzle sits in the Kid's Room (js/quest-rooms/kids-room.js: 4000 x 1000, GSJS x 0, y 0 at the
+ * middle of its bottom edge), from letter_block_2.js. callback_createBlocks: the blocks at x -150, 0, 150 and
+ * 300, y -120 (they float over the floor), and you put at 75, -68 between the second and the third, facing left;
+ * after each riddle you are put at 471, -68, facing right, toward Mr. Block. His spot is kids-room.js's MR_BLOCK.
  */
 export const FOUR_LETTER_LAYOUT = Object.freeze({
-  spawnX: 930,
-  blockXs: Object.freeze([1060, 1180, 1300, 1420]),
-  mrBlock: Object.freeze({ x: 1440, y: 500 }),
+  blockXs: Object.freeze([1850, 2000, 2150, 2300]),
+  blockY: 880,
+  startX: 2075,
+  solvedX: 2471,
 });
 
 export const FOUR_LETTER_REWARD = Object.freeze({

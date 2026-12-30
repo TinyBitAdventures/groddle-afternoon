@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f9555841';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=566357da';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=924e9301';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=7646fd5c';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=d491c4b6';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -27,7 +27,7 @@ import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, enterCardSummary, installEnt
 import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=c64933a4';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
-import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=73f7476c';
+import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=9a0808f6';
 import {
   actionDurationFor,
   createTimedAction,
@@ -38,7 +38,7 @@ import {
 } from './js/action-timing.js?v=96c5a299';
 import { createWordProgressView, wordAnchor, heldActionDelta, MAX_PUSH_DOWN } from './js/word-progress.js?v=2f5a0bea';
 // G374/G375/G378: Tiny Speck's quoin-limit and super-harvest rainbows and the musicblock notes.
-import { OVERLAY_USES, playCountdownArt, playOverlay, quoinLimitRainbow, rainbowSound, showRainbow } from './js/overlays.js?v=e70fb683';
+import { OVERLAY_USES, playCountdownArt, playOverlay, quoinLimitRainbow, rainbowSound, showRainbow } from './js/overlays.js?v=924ecd7a';
 import {
   createQuestState,
   assignQuest,
@@ -115,7 +115,6 @@ import {
   spinFourLetterBlock,
   startFourLetterPuzzle,
 } from './js/four-letter-quest.js?v=9540cc6f';
-import { KIDS_ROOM_W, buildKidsRoomScene } from './js/kids-room-scene.js?v=e5860fc0';
 import {
   AXIS_DENYDE_STREET_ID,
   AXIS_DENYDE_ARRIVAL,
@@ -172,8 +171,8 @@ import {
 } from './js/legalize-it.js?v=a5fc6f81';
 import { HALL, HALL_BARRIERS, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=231943b8';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=a5efa28d';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=6158237e';
-import { WINTER_HOME_FADE_PX, WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE, WINTER_WAY_HOME_X, inWinterBlizzard, winterWayOut } from './js/winter-walk-streets.js?v=ee822dff';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=a751ea5f';
+import { WINTER_HOME_FADE_PX, WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE, WINTER_WAY_HOME_X, inWinterBlizzard, winterWayOut } from './js/winter-walk-streets.js?v=f5d24e03';
 import {
   WINTER_HAVEN_STREET_ID,
   WINTER_MOTE_REWARDS,
@@ -1003,7 +1002,7 @@ import {
   fruitCapacityAt,
 } from './js/trants.js?v=b9577da7';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=5c00b2d6';
-import { CUBIMAL_QUEST, cubimalGiftProgress } from './js/features/quest-verbs-feature.js?v=b2e50c7e';
+import { CUBIMAL_QUEST, cubimalGiftProgress } from './js/features/quest-verbs-feature.js?v=87cdffae';
 import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, PATCH_WORKING_HINT, PATCH_WORKING_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=e03dd954';
 import {
   cardTip,
@@ -1017,8 +1016,8 @@ import {
   awardAutoCloseMs,
 } from './js/screen-fx.js?v=77a52322';
 import { momentMoreText } from './js/ui/moment-card.js?v=0f086dbc';
-import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=7e69c961';
-import { chatLines, commandLine, oneLine } from './js/chat-lines.js?v=c06d4351';
+import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=e253b619';
+import { chatLines, commandLine, oneLine } from './js/chat-lines.js?v=1b7abda1';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
 import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=d42b6208';
 // ZOOM: the world zoom (a device preference) and Classic's frame scale under it; both load before main().
@@ -1301,7 +1300,7 @@ import {
 import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=089bc2b4';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=ab7d60b3';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
-import { itemOverlayStats } from './js/item-overlay.js?v=7fd7b034';
+import { itemOverlayStats } from './js/item-overlay.js?v=cf837cc5';
 import { isCrowdSad } from './js/animal-crowding.js?v=e19b67ed';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=8c375b98';
 import {
@@ -1332,7 +1331,7 @@ import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=7aa67f71';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=c3aee8c2';
 import { musicBusGain, musicPeak, musicRoom } from './js/music-scale.js?v=57ff56b0';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=036c984f';
+import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=5bbbd6f5';
 import { focusBack, focusWorld, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { bindPackKeys } from './js/ui/pack-keys.js?v=7b756018';
 import { mountLowEnergy } from './js/ui/low-energy.js?v=fd34bcab';
@@ -1353,11 +1352,11 @@ import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=4
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { colorizeAmounts, mountNotifyView } from './js/notify-view.js?v=b1e272d5';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=ecedba4a';
-import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=ecedba4a';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=331c5832';
+import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=331c5832';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=55d887ba';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=8564dce2';
-import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=0f348f89';
+import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=a4ca6cb5';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=da4855c4';
 import { playerNameColour } from './js/name-colours.js?v=9819bb8a';
 import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=a6c63bd6';
@@ -1381,7 +1380,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e9c3c455';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=9beadec2';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=6d8f78c4';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=70b0fe33';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=890e59ec';
 import { ticketPlayersLine } from './js/races.js?v=0e90e773'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
@@ -1399,14 +1398,14 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=d1379fcd';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=11746450';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=725187f4';
 import * as textureUrls from './js/textures.js?v=fd83a729';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=fd83a729';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a1b0f089';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=34aa6132';
 import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=4197cf60';
 import { revealStartCard, waitForSceneTextures, whenSceneDrawn } from './js/start-backdrop.js?v=e69844d6';
-import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution, setVectorOverlaysOff } from './js/overlay-art.js?v=8e144d04';
+import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution, setVectorOverlaysOff } from './js/overlay-art.js?v=2d1236e3';
 import { setDenseSpritesOff } from './js/sprite-dense.js?v=c985ae8e';
 import { setLazySheets } from './js/sprite-sheets.js?v=c04c67dd';
 import { HOME_MAIL_SOUND, createMailboxSprite, homeMailboxClip, homeMailSoundWanted, showMailboxClip } from './js/mailbox-art.js?v=43ee9226';
@@ -1423,7 +1422,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=0dbe0ae8';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=5a500f11';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1439,7 +1438,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=f4fc7b50'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=0c0a15a6'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=ac385d9e';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=a854e14b';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=b493cc22';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=62fff1c8';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=1f6b0bc4';
@@ -4500,7 +4499,8 @@ let fourLetterSourceLocation = null;
 let fourLetterTargets = [];
 let fourLetterMrBlock = null;
 let fourLetterStartPromise = null;
-let fourLetterPlayerBaseScale = null;
+let fourLetterRoom = null; // js/quest-rooms/kids-room.js, the room Word Up and Child's Play share, loaded on the way in
+let fourLetterTea = null; // where the tea party's two talk from
 /** Transient Back Alley and Bureaucratic Hall route for Legalize It. */
 let legalizeRun = null;
 let legalizeSourceLocation = null;
@@ -18171,25 +18171,16 @@ const HELD_PLACES = {
     back: () => fourLetterSourceLocation,
     hud: 'four-letter-hud',
     depart() {
-      const kept = { parked: parkWorld({ targets: [...fourLetterTargets, fourLetterMrBlock] }), targets: fourLetterTargets, mrBlock: fourLetterMrBlock };
-      // Full size at the party, as leaveFourLetterQuest does.
-      if (fourLetterPlayerBaseScale && player) {
-        player.baseScale = fourLetterPlayerBaseScale;
-        applyPlayerFacing();
-      }
-      return kept;
+      const tea = Object.values(fourLetterTea || {}).map((seat) => seat.sprite);
+      return { parked: parkWorld({ sprites: tea, targets: [...fourLetterTargets, fourLetterMrBlock] }), targets: fourLetterTargets, mrBlock: fourLetterMrBlock, tea: fourLetterTea };
     },
     resume: (held) => heldPlaceTransition('Mr. Block’s Playroom', () => {
       if (!resumeWorld(held.kept.parked, held.at)) return false;
       fourLetterTargets = held.kept.targets;
       fourLetterMrBlock = held.kept.mrBlock;
-      if (player) {
-        // Small again, as startFourLetterQuest made you.
-        player.baseScale = (fourLetterPlayerBaseScale || player.baseScale) * 0.42;
-        applyPlayerFacing();
-      }
+      fourLetterTea = held.kept.tea;
       // Left with Mr. Block's welcome still open: the riddles start, as its last line would have.
-      if (fourLetterState.status === 'staging') startFourLetterPuzzle(fourLetterState);
+      if (fourLetterState.status === 'staging' && fourLetterState._met) beginFourLetterRiddles();
       renderFourLetterHud();
       return true;
     }),
@@ -23231,7 +23222,7 @@ function avatarHeldByScene() {
   const transition = document.getElementById('screen-transition');
   return Boolean(
     hogHaulBlocksInput() ||
-    fourLetterState?.status === 'staging' ||
+    Boolean(fourLetterStartPromise) ||
     rookWoodsState?.status === 'warning' ||
     rookWoodsTransitionBusy ||
     rookMuseumTransitionBusy ||
@@ -25397,11 +25388,6 @@ function fourLetterTexture(letter) {
   return textures[`letterBlock${letter}`]?.frames?.[0] || PIXI.Texture.WHITE;
 }
 
-function drawPlayroomBackground() {
-  // The Kid's Room, dressed from the CC0 k04 decos the players' Snaps show (js/kids-room-scene.js).
-  return buildKidsRoomScene(PIXI, { label: 'four-letter-playroom' });
-}
-
 function renderFourLetterHud(spinningIndex = -1) {
   const hud = document.getElementById('four-letter-hud');
   const visible = fourLetterIsInstanced();
@@ -25447,13 +25433,12 @@ function spawnFourLetterBlocks() {
     const spr = new PIXI.Sprite(fourLetterTexture(letter));
     spr.name = block.id;
     standOnFeet(spr);
-    spr.scale.set(0.74);
     spr.x = xs[index];
-    spr.y = 620;
+    spr.y = FOUR_LETTER_LAYOUT.blockY;
     spr.zIndex = 45;
     entityLayer.addChild(spr);
     // letter_block_2.js 74-98 createItemStackWithPoof: proto_puff poof_in (G285).
-    playPoofIn(PIXI, { layer: fxLayer || entityLayer, x: spr.x, bottom: spr.y, itemH: Math.round(197 * 0.74) });
+    playPoofIn(PIXI, { layer: fxLayer || entityLayer, x: spr.x, bottom: spr.y, itemH: fourLetterRoom.BLOCK_H });
     return register({
       classId: 'letter_block',
       label: `Letter Block ${index + 1}`,
@@ -25473,9 +25458,8 @@ function spawnFourLetterMrBlock() {
   const spr = new PIXI.Sprite(textures.mrBlock?.frames?.[0] || PIXI.Texture.WHITE);
   spr.label = 'mr-block';
   standOnFeet(spr);
-  spr.scale.set(1.15);
-  spr.x = FOUR_LETTER_LAYOUT.mrBlock.x;
-  spr.y = FOUR_LETTER_LAYOUT.mrBlock.y;
+  spr.x = fourLetterRoom.MR_BLOCK.x;
+  spr.y = fourLetterRoom.MR_BLOCK.y;
   spr.zIndex = 44;
   entityLayer.addChild(spr);
   fourLetterMrBlock = register({
@@ -25486,6 +25470,52 @@ function spawnFourLetterMrBlock() {
     state: { puzzleState: fourLetterState },
   });
   return fourLetterMrBlock;
+}
+
+/** letter_block_2.js move_avatar: put on the floor at x, facing left or right. */
+function placeFourLetterPlayer(x, facing) {
+  if (!player) return;
+  Object.assign(player, { x, y: fourLetterRoom.FLOOR, vx: 0, vy: 0, onGround: true, facing });
+  applyPlayerFacing();
+  engine.snapCamera();
+}
+
+/** onNpcCollision: Mr. Block's welcome starts when you first reach him (or Talk to). */
+function meetFourLetterMrBlock() {
+  fourLetterState._met = true;
+  openScriptedQuestDialogue({
+    title: 'Mr. Block',
+    speaker: fourLetterMrBlock,
+    kicker: 'Four Letter Words',
+    beats: FOUR_LETTER_INTRO,
+    onComplete: beginFourLetterRiddles,
+  });
+}
+
+/** callback_createBlocks: the first riddle told, the four blocks poof in and you are put by them. */
+function beginFourLetterRiddles() {
+  if (!startFourLetterPuzzle(fourLetterState).ok) return;
+  spawnFourLetterBlocks();
+  playSound('PROTO_PUFF', { volume: 0.5 });
+  placeFourLetterPlayer(FOUR_LETTER_LAYOUT.startX, 'left');
+  renderFourLetterHud();
+}
+
+/** callback_teaParty: once a visit, when you come by the tea table; each line at its own time. */
+function tickFourLetterTeaParty(now) {
+  const { TEA, TEA_PARTY } = fourLetterRoom;
+  if (!fourLetterState._teaAt) {
+    if (!player || Math.abs(player.x - TEA.x) >= TEA.reach) return;
+    fourLetterState._teaAt = now;
+  }
+  const secs = (now - fourLetterState._teaAt) / 1000;
+  const lines = TEA_PARTY[FOUR_LETTER_QUEST_ID];
+  while (lines[fourLetterState._teaSaid || 0]?.[2] <= secs) {
+    const [who, text, delay, shown] = lines[fourLetterState._teaSaid || 0];
+    fourLetterState._teaSaid = (fourLetterState._teaSaid || 0) + 1;
+    // Away at a party while it was due: not said late.
+    if (secs < delay + shown) engine.say(fourLetterTea[who], text, shown * 1000);
+  }
 }
 
 function openCurrentFourLetterRiddle() {
@@ -25537,6 +25567,7 @@ function handleFourLetterTarget(target, verbId) {
   if (!fourLetterIsInstanced() || !target) return;
   if (target.classId === 'npc_letterblock') {
     if (verbId === 'leave') confirmLeaveFourLetterQuest();
+    else if (fourLetterState.status === 'staging') meetFourLetterMrBlock();
     else openCurrentFourLetterRiddle();
     return;
   }
@@ -25557,6 +25588,7 @@ function handleFourLetterTarget(target, verbId) {
 
   floatText(target.sprite.x, target.sprite.y - 118, `${result.word}!`, 0xffe066);
   pushActivity(`Riddle ${fourLetterState.riddleIndex} solved: ${result.word}.`);
+  placeFourLetterPlayer(FOUR_LETTER_LAYOUT.solvedX, 'right');
   if (!result.complete) {
     applyQuestProgress(questState, 'riddles_solved', 1, pc);
     updateHud();
@@ -25584,6 +25616,14 @@ async function startFourLetterQuest(opts = {}) {
   if (fourLetterStartPromise) return fourLetterStartPromise;
   if (fourLetterIsInstanced()) return fourLetterState;
   fourLetterStartPromise = (async () => {
+    fourLetterRoom ||= await import('./js/quest-rooms/kids-room.js?v=b628e5ea').catch((err) => {
+      console.warn('Four Letter Words room', err);
+      return null;
+    });
+    if (!fourLetterRoom) {
+      toast('Mr. Block’s Playroom could not be reached. Please try again.');
+      return null;
+    }
     if (!questState.active[FOUR_LETTER_QUEST_ID]) {
       const assigned = assignQuest(questState, FOUR_LETTER_QUEST_ID, { ignorePrereq: true });
       if (!assigned.ok) return null;
@@ -25594,7 +25634,6 @@ async function startFourLetterQuest(opts = {}) {
       y: player?.y ?? GROUND_Y,
     });
     fourLetterState = createFourLetterState();
-    fourLetterPlayerBaseScale = player?.baseScale ?? null;
     savePlayerLocation(fourLetterSourceLocation);
 
     await enterStreet(FOUR_LETTER_BASE_STREET_ID, { quiet: true });
@@ -25603,33 +25642,34 @@ async function startFourLetterQuest(opts = {}) {
       world.removeChild(bgLayer);
       bgLayer.destroy({ children: true });
     }
-    bgLayer = drawPlayroomBackground();
+    const scene = fourLetterRoom.playroom(engine, 'four-letter-playroom');
+    bgLayer = scene.background;
     world.addChildAt(bgLayer, 0);
     currentStreet = {
       tsid: FOUR_LETTER_ROOM_ID,
       label: "Mr. Block's Playroom",
+      hubId: 'scene', // a room of its own, as engine.enterScene's: no snow or weather in it (js/indoors.js)
       hubName: '', // G363: the kids_room instance (letter_block_1.js 107): no hub line (location.js 3311)
-      bounds: { l: 0, r: KIDS_ROOM_W, t: 0, b: 760 },
-      platforms: bgLayer.platformsScreen,
+      bounds: { l: 0, r: scene.width, t: 0, b: scene.height },
+      platforms: scene.platforms,
       signposts: [],
       // #1188 (R6): no music_file of its own: the default set (arrivalMusicFile), never the last place's.
       musicFile: arrivalMusicFile(null),
     };
     if (state.started && audio.ctx) setAmbientForStreet(currentStreet);
     currentStreetTsid = FOUR_LETTER_ROOM_ID;
-    WORLD_W = KIDS_ROOM_W;
-    GROUND_Y = 620;
-    streetPlatforms = bgLayer.platformsScreen;
+    WORLD_W = scene.width;
+    GROUND_Y = fourLetterRoom.FLOOR;
+    streetPlatforms = scene.platforms;
     streetWalls = [];
     climb = { active: false, wall: null };
-    spawnFourLetterBlocks();
-    playSound('PROTO_PUFF', { volume: 0.5 });
     spawnFourLetterMrBlock();
+    fourLetterTea = fourLetterRoom.teaSeats(PIXI, (seat) => entityLayer.addChild(seat));
 
     if (player) {
-      player.baseScale = (fourLetterPlayerBaseScale || player.baseScale) * 0.42;
-      player.x = FOUR_LETTER_LAYOUT.spawnX;
-      player.y = GROUND_Y;
+      player.x = scene.spawn.x;
+      player.y = scene.spawn.y;
+      player.facing = 'right';
       player.vx = 0;
       player.vy = 0;
       player.onGround = true;
@@ -25650,17 +25690,6 @@ async function startFourLetterQuest(opts = {}) {
     roomStuck.arm('four-letter', FOUR_LETTER_EXIT_PROMPT_MS, roomStuckHost());
     pushActivity('You shrink down and arrive in Mr. Block’s Playroom.');
     toast('Everything suddenly looks enormous.', 3200);
-    openScriptedQuestDialogue({
-      title: 'Mr. Block',
-      speaker: fourLetterMrBlock,
-      kicker: 'Four Letter Words',
-      beats: FOUR_LETTER_INTRO,
-      onComplete: () => {
-        startFourLetterPuzzle(fourLetterState);
-        renderFourLetterHud();
-        if (app?.canvas) app.canvas.dataset.fourLetterStatus = fourLetterState.status;
-      },
-    });
     return fourLetterState;
   })();
   try {
@@ -25678,15 +25707,11 @@ async function leaveFourLetterQuest({ abandon = false } = {}) {
     delete questState.active[FOUR_LETTER_QUEST_ID];
     pushActivity('You left Mr. Block’s riddles for another time.');
   }
-  if (fourLetterPlayerBaseScale && player) {
-    player.baseScale = fourLetterPlayerBaseScale;
-    applyPlayerFacing();
-  }
   fourLetterState = null;
   fourLetterSourceLocation = null;
-  fourLetterPlayerBaseScale = null;
   fourLetterTargets = [];
   fourLetterMrBlock = null;
+  fourLetterTea = null;
   legalizeTargets = [];
   document.getElementById('four-letter-hud').hidden = true;
   closeQuestDialogue({ force: true });
@@ -25710,17 +25735,22 @@ function updateFourLetterQuest() {
     onYes: () => leaveFourLetterQuest({ abandon: fourLetterState?.status !== 'solved' }),
   });
   if (!fourLetterIsInstanced()) return;
+  if (fourLetterStartPromise) return; // still being built
   const now = Date.now();
+  const { MR_BLOCK } = fourLetterRoom;
+  if (fourLetterMrBlock) fourLetterMrBlock.sprite.y = MR_BLOCK.y + Math.sin(now / 420) * 6; // hovering, as in the shared room
+  if (!fourLetterState._met && player && !isQuestDialogueOpen() && !engine.acting() && Math.abs(player.x - MR_BLOCK.x) < 120) meetFourLetterMrBlock();
+  tickFourLetterTeaParty(now);
   for (const target of fourLetterTargets) {
     const spin = target.sprite?._fourLetterSpin;
     if (!spin) continue;
     const progress = clamp((now - spin.startedAt) / spin.durationMs, 0, 1);
     const bounce = Math.sin(progress * Math.PI);
     target.sprite.rotation = Math.sin(progress * Math.PI * 2) * 0.075;
-    target.sprite.scale.set(0.74 + bounce * 0.08, 0.74 - bounce * 0.05);
+    target.sprite.scale.set(1 + bounce * 0.11, 1 - bounce * 0.07);
     if (progress >= 1) {
       target.sprite.rotation = 0;
-      target.sprite.scale.set(0.74);
+      target.sprite.scale.set(1);
       delete target.sprite._fourLetterSpin;
       renderFourLetterHud();
     }
@@ -25733,6 +25763,7 @@ function updateFourLetterQuest() {
     advanceQuestDialogue();
     return;
   }
+  if (!fourLetterState._met) placeFourLetterPlayer(MR_BLOCK.x - 60, 'right');
   if (fourLetterState.status !== 'running') return;
   const answer = currentFourLetterRiddle(fourLetterState)?.answer;
   if (!answer) return;
@@ -26160,7 +26191,7 @@ function spawnLegalizeDepartureStation() {
  * room has him, and you arriving where that room puts you.
  */
 function spawnLegalizeBackAlley() {
-  const layer = drawAlley(PIXI);
+  const layer = drawAlley(PIXI, engine);
   layer.name = 'legalize-back-alley';
   layer.groundY = ALLEY.FLOOR;
   layer.platformsScreen = [{ id: 'ba_floor', x1: 0, y1: ALLEY.FLOOR, x2: ALLEY.W, y2: ALLEY.FLOOR, pc_perm: -1 }];
