@@ -930,7 +930,7 @@ function runSeatCommand(verb, engine) {
   else if (plan.ground) out = { ok: sitOnGround(engine), how: 'ground', line: '' };
   else if (plan.groundLie) {
     const line = lieOnGround(engine);
-    out = { ok: !line, how: 'ground', line };
+    out = { ok: !line, how: line ? 'refused' : 'ground', line };
   }
   else {
     const e = drawn.get(plan.seat);
