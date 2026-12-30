@@ -20,6 +20,7 @@ export const SMALL_GPU_DECOS = new Map([
   ["cl2_fat_ground_2250px_02", [0.91, 4500]],
   ["ground_front_2500px_02", [0.819, 5000]],
   ["haze_gradient_01", [0.748, 5468]],
+  ["k04_door_01", [0.706, 5725]],
   ["k04_lamp_02", [0.844, 4840]],
   ["landscape_piece_01", [0.949, 4316]],
   ["organs_wall_black2", [0.95, 4300]],

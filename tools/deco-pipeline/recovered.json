@@ -344,6 +344,86 @@
    ],
    "png_sha": "ad2cb62b6ff8e55e"
   },
+  "arbito_bush2": {
+   "swf": "bundle:arbito1.swf#arbito_bush2",
+   "swf_sha": "6c94de70a2fa9241",
+   "stage": [
+    144.85,
+    52.7
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    290,
+    106
+   ],
+   "png_sha": "6eadda68fdea3b41"
+  },
+  "arbito_bush3": {
+   "swf": "bundle:arbito1.swf#arbito_bush3",
+   "swf_sha": "a9e04ff4ee8a0ec7",
+   "stage": [
+    168.55,
+    71.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    338,
+    143
+   ],
+   "png_sha": "9d8b40d2fe20df71"
+  },
+  "arbito_bush5": {
+   "swf": "bundle:arbito1.swf#arbito_bush5",
+   "swf_sha": "3bf96bdce019d631",
+   "stage": [
+    195.75,
+    68.25
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    392,
+    137
+   ],
+   "png_sha": "dadc857421587411"
+  },
+  "arbito_bush7": {
+   "swf": "bundle:arbito1.swf#arbito_bush7",
+   "swf_sha": "8ae5afb957a56bbf",
+   "stage": [
+    326.7,
+    107.05
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    654,
+    215
+   ],
+   "png_sha": "dc553dfe362cbc0c"
+  },
   "arbito_finishline_bar_close": {
    "swf": "bundle:arbito1.swf#arbito_finishline_bar_close",
    "swf_sha": "ea503445239741bc",
@@ -363,6 +443,26 @@
     294
    ],
    "png_sha": "b87246a92c94d6ff"
+  },
+  "arbito_flower_3": {
+   "swf": "bundle:arbito1.swf#arbito_flower_3",
+   "swf_sha": "160c28468dfdecad",
+   "stage": [
+    238.35,
+    214.95
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    477,
+    430
+   ],
+   "png_sha": "9e94ed90fe248803"
   },
   "arbito_hill_3": {
    "swf": "bundle:arbito1.swf#arbito_hill_3",
@@ -484,6 +584,66 @@
    ],
    "png_sha": "20102e0b45c0ad2c"
   },
+  "bg_land_2a": {
+   "swf": "bundle:arbito1.swf#bg_land_2a",
+   "swf_sha": "6db5b9c102b001c9",
+   "stage": [
+    1000.0,
+    163.2
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    2000,
+    327
+   ],
+   "png_sha": "4c34c8b8be72e4c7"
+  },
+  "bg_land_2b": {
+   "swf": "bundle:arbito1.swf#bg_land_2b",
+   "swf_sha": "b1763a7f828c6607",
+   "stage": [
+    1000.0,
+    157.75
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    2000,
+    316
+   ],
+   "png_sha": "5d10a07c5098ff11"
+  },
+  "bg_land_2c": {
+   "swf": "bundle:arbito1.swf#bg_land_2c",
+   "swf_sha": "c8ee11e357906470",
+   "stage": [
+    1000.0,
+    157.4
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    2000,
+    315
+   ],
+   "png_sha": "8eb4f757bffbb96b"
+  },
   "blank": {
    "swf": "bundle:subway1.swf#blank",
    "swf_sha": "32d6afcb91bfd637",
@@ -542,6 +702,66 @@
     223
    ],
    "png_sha": "c9da9a1428d26a69"
+  },
+  "blur_purple_flower_1_maytang": {
+   "swf": "bundle:maytang.swf#blur_purple_flower_1_maytang",
+   "swf_sha": "6f6187246e91c326",
+   "stage": [
+    214.0,
+    156.35
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    428,
+    313
+   ],
+   "png_sha": "2f095f56598df2a4"
+  },
+  "blur_purple_flower_bunch_maytang": {
+   "swf": "bundle:maytang.swf#blur_purple_flower_bunch_maytang",
+   "swf_sha": "2727b1a163359326",
+   "stage": [
+    205.8,
+    216.1
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    412,
+    433
+   ],
+   "png_sha": "50e4e9ded40a5035"
+  },
+  "bridge_bright": {
+   "swf": "bundle:limbo1.swf#bridge_bright",
+   "swf_sha": "3702699b8ffd56f7",
+   "stage": [
+    315.0,
+    59.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (its rope bridges)",
+   "png": [
+    630,
+    118
+   ],
+   "png_sha": "92c347d4ea781eb4"
   },
   "bubble_test": {
    "swf": "bundle:quest06.swf#bubble_test",
@@ -723,6 +943,26 @@
     175
    ],
    "png_sha": "9426053de15adad1"
+  },
+  "bush13": {
+   "swf": "bundle:arbito1.swf#bush13",
+   "swf_sha": "4b1ebc243ac14ec2",
+   "stage": [
+    148.6,
+    41.15
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    298,
+    83
+   ],
+   "png_sha": "75e08204d41263dc"
   },
   "bush15": {
    "swf": "bundle:arbito1.swf#bush15",
@@ -1903,6 +2143,26 @@
    ],
    "png_sha": "752f4a107361b47d"
   },
+  "dead_tree_harp_maytang": {
+   "swf": "bundle:maytang.swf#dead_tree_harp_maytang",
+   "swf_sha": "3d1f80ddb2a19835",
+   "stage": [
+    155.0,
+    118.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    310,
+    236
+   ],
+   "png_sha": "e90e8cf27bde7bba"
+  },
   "deco_alakol_sofa": {
    "swf": "bundle:pol_int_alakol.swf#deco_alakol_sofa",
    "swf_sha": "026980cbaeffee46",
@@ -2658,6 +2918,26 @@
    ],
    "png_sha": "a3958cc0c449749b"
   },
+  "evenground_patch_3_maytang": {
+   "swf": "bundle:maytang.swf#evenground_patch_3_maytang",
+   "swf_sha": "4947546b000338b7",
+   "stage": [
+    647.0,
+    109.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    1294,
+    218
+   ],
+   "png_sha": "dce678decadfe64a"
+  },
   "fabric_cloud_1": {
    "swf": "bundle:kukubee.swf#fabric_cloud_1",
    "swf_sha": "01198e719cd2990b",
@@ -2914,6 +3194,26 @@
    ],
    "png_sha": "905bfdd854d7b9c4"
   },
+  "flower_8": {
+   "swf": "bundle:arbito1.swf#flower_8",
+   "swf_sha": "56e9fe3d931768ef",
+   "stage": [
+    155.2,
+    150.2
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    311,
+    301
+   ],
+   "png_sha": "8e46ee06719fe133"
+  },
   "flower_9d": {
    "swf": "bundle:newxp.swf#flower_9d",
    "swf_sha": "2e10bfc6bb39d25b",
@@ -2951,6 +3251,66 @@
     193
    ],
    "png_sha": "e2f42f02bed74fd4"
+  },
+  "flower_stem_1": {
+   "swf": "bundle:arbito1.swf#flower_stem_1",
+   "swf_sha": "db532c2fcf751c58",
+   "stage": [
+    53.5,
+    244.6
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    107,
+    490
+   ],
+   "png_sha": "52da2f16a8f6dcc3"
+  },
+  "flower_stem_2": {
+   "swf": "bundle:arbito1.swf#flower_stem_2",
+   "swf_sha": "10f3ef85850f269e",
+   "stage": [
+    61.0,
+    209.25
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    122,
+    419
+   ],
+   "png_sha": "b8c9e312f8d4155e"
+  },
+  "flower_stem_3": {
+   "swf": "bundle:arbito1.swf#flower_stem_3",
+   "swf_sha": "15a1e48166b81b93",
+   "stage": [
+    81.95,
+    234.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    164,
+    468
+   ],
+   "png_sha": "74e7674f5879bd82"
   },
   "forestShape_fluff": {
    "swf": "bundle:newxp.swf#forestShape_fluff",
@@ -4375,6 +4735,526 @@
    ],
    "png_sha": "8fb3e69e62e10792"
   },
+  "k04_babyrings_01": {
+   "swf": "bundle:kukubee2.swf#k04_babyrings_01",
+   "swf_sha": "794f65e34bbd823b",
+   "stage": [
+    215.75,
+    295.35
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    432,
+    591
+   ],
+   "png_sha": "8f16475d2f2fd8dc"
+  },
+  "k04_bed_01": {
+   "swf": "bundle:kukubee2.swf#k04_bed_01",
+   "swf_sha": "7d388e23c26dee23",
+   "stage": [
+    1230.8,
+    623.05
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    2462,
+    1247
+   ],
+   "png_sha": "0626c5e3b9248cd2"
+  },
+  "k04_blocko_01": {
+   "swf": "bundle:kukubee2.swf#k04_blocko_01",
+   "swf_sha": "5adb1abf64c9a90f",
+   "stage": [
+    149.2,
+    98.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    299,
+    197
+   ],
+   "png_sha": "23909af0b8089ad3"
+  },
+  "k04_blocko_02": {
+   "swf": "bundle:kukubee2.swf#k04_blocko_02",
+   "swf_sha": "83621de75f63dd38",
+   "stage": [
+    149.2,
+    98.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    299,
+    197
+   ],
+   "png_sha": "bd4327a66b0e0926"
+  },
+  "k04_blocko_03": {
+   "swf": "bundle:kukubee2.swf#k04_blocko_03",
+   "swf_sha": "1645f1af686ee142",
+   "stage": [
+    149.2,
+    98.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    299,
+    197
+   ],
+   "png_sha": "e23a97ef85e9e509"
+  },
+  "k04_blocko_04": {
+   "swf": "bundle:kukubee2.swf#k04_blocko_04",
+   "swf_sha": "273c93bcd0f864e2",
+   "stage": [
+    149.2,
+    98.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    299,
+    197
+   ],
+   "png_sha": "c63eda117695dd82"
+  },
+  "k04_carpet_01_white": {
+   "swf": "bundle:kukubee2.swf#k04_carpet_01_white",
+   "swf_sha": "c340409ef21bfdbb",
+   "stage": [
+    1000.0,
+    187.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    2000,
+    374
+   ],
+   "png_sha": "5fa299ad92a73fe5"
+  },
+  "k04_craylon_01": {
+   "swf": "bundle:kukubee2.swf#k04_craylon_01",
+   "swf_sha": "10f0df016ce16190",
+   "stage": [
+    236.3,
+    64.25
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    473,
+    129
+   ],
+   "png_sha": "840d7b49a94c911a"
+  },
+  "k04_craylon_02": {
+   "swf": "bundle:kukubee2.swf#k04_craylon_02",
+   "swf_sha": "30b7e4add30f658f",
+   "stage": [
+    236.3,
+    64.25
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    473,
+    129
+   ],
+   "png_sha": "5484f8dfc12c55d3"
+  },
+  "k04_craylon_03": {
+   "swf": "bundle:kukubee2.swf#k04_craylon_03",
+   "swf_sha": "4455221ff2f55c11",
+   "stage": [
+    236.3,
+    64.25
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    473,
+    129
+   ],
+   "png_sha": "037a2025ba2f76ec"
+  },
+  "k04_doll_01_panda": {
+   "swf": "bundle:kukubee2.swf#k04_doll_01_panda",
+   "swf_sha": "b9924332f1071f69",
+   "stage": [
+    497.0,
+    512.05
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    994,
+    1025
+   ],
+   "png_sha": "c653cbc6b790b1e2"
+  },
+  "k04_door_01": {
+   "swf": "bundle:kukubee2.swf#k04_door_01",
+   "swf_sha": "ca4e235e7454945f",
+   "stage": [
+    1734.25,
+    2862.3
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    3469,
+    5725
+   ],
+   "png_sha": "34e16f4592660627"
+  },
+  "k04_dresser_03": {
+   "swf": "bundle:kukubee2.swf#k04_dresser_03",
+   "swf_sha": "19d004a23d55cd65",
+   "stage": [
+    447.0,
+    511.4
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    894,
+    1023
+   ],
+   "png_sha": "be85d678b5e9b806"
+  },
+  "k04_molding_01": {
+   "swf": "bundle:kukubee2.swf#k04_molding_01",
+   "swf_sha": "cfe35251c0cf784e",
+   "stage": [
+    1200.7,
+    248.2
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    2402,
+    497
+   ],
+   "png_sha": "14ef9770f0be46c7"
+  },
+  "k04_pandasketch_01": {
+   "swf": "bundle:kukubee2.swf#k04_pandasketch_01",
+   "swf_sha": "2d2221e1a8f4c8f3",
+   "stage": [
+    521.8,
+    310.55
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    1044,
+    622
+   ],
+   "png_sha": "faa362f8ea0e5216"
+  },
+  "k04_sock_01": {
+   "swf": "bundle:kukubee2.swf#k04_sock_01",
+   "swf_sha": "23e48769f2fa46cb",
+   "stage": [
+    427.95,
+    148.7
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    856,
+    298
+   ],
+   "png_sha": "a81768b036446e6a"
+  },
+  "k04_stool_01": {
+   "swf": "bundle:kukubee2.swf#k04_stool_01",
+   "swf_sha": "99edd85da3ff350f",
+   "stage": [
+    212.0,
+    143.55
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    424,
+    288
+   ],
+   "png_sha": "ea4f0b53f76ef053"
+  },
+  "k04_table_07": {
+   "swf": "bundle:kukubee2.swf#k04_table_07",
+   "swf_sha": "03b7dabf649c75dc",
+   "stage": [
+    1195.0,
+    351.25
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    2390,
+    703
+   ],
+   "png_sha": "451232592133748a"
+  },
+  "k04_table_08": {
+   "swf": "bundle:kukubee2.swf#k04_table_08",
+   "swf_sha": "cf66862e81ca4e1c",
+   "stage": [
+    1157.55,
+    309.35
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    2316,
+    619
+   ],
+   "png_sha": "dffb8164d78127b2"
+  },
+  "k04_tallguything_01": {
+   "swf": "bundle:kukubee2.swf#k04_tallguything_01",
+   "swf_sha": "170a2f0437f8061a",
+   "stage": [
+    375.65,
+    622.75
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    752,
+    1246
+   ],
+   "png_sha": "a7eeae0cce5ded21"
+  },
+  "k04_teacup_01": {
+   "swf": "bundle:kukubee2.swf#k04_teacup_01",
+   "swf_sha": "f66b3d798b034fd9",
+   "stage": [
+    139.0,
+    122.65
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    278,
+    246
+   ],
+   "png_sha": "643459f356bc0505"
+  },
+  "k04_teapot_01": {
+   "swf": "bundle:kukubee2.swf#k04_teapot_01",
+   "swf_sha": "18d3b9c01293da92",
+   "stage": [
+    241.45,
+    136.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    483,
+    272
+   ],
+   "png_sha": "b2961e27544fad07"
+  },
+  "k04_teddybear_01": {
+   "swf": "bundle:kukubee2.swf#k04_teddybear_01",
+   "swf_sha": "3130b9ce64030cc7",
+   "stage": [
+    366.15,
+    454.95
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    733,
+    910
+   ],
+   "png_sha": "738f709107289bb1"
+  },
+  "k04_wallcrack_02": {
+   "swf": "bundle:kukubee2.swf#k04_wallcrack_02",
+   "swf_sha": "f7827aa75044e49e",
+   "stage": [
+    241.0,
+    314.4
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    482,
+    629
+   ],
+   "png_sha": "f276ab1fc29d2a8e"
+  },
+  "k04_wallpaper_08_monsters": {
+   "swf": "bundle:kukubee2.swf#k04_wallpaper_08_monsters",
+   "swf_sha": "1c20a7d9fc9f857d",
+   "stage": [
+    1800.0,
+    1124.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    3600,
+    2248
+   ],
+   "png_sha": "6e15a9d414e4b09d"
+  },
+  "k04_xylophone_01": {
+   "swf": "bundle:kukubee2.swf#k04_xylophone_01",
+   "swf_sha": "da9a995ca2a28209",
+   "stage": [
+    567.5,
+    121.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Kid's Room",
+   "png": [
+    1135,
+    242
+   ],
+   "png_sha": "22eb3a01f29168cd"
+  },
   "ladder_int_hole_back": {
    "swf": "bundle:firebog.swf#ladder_int_hole_back",
    "swf_sha": "d965082cd496d24f",
@@ -4472,6 +5352,46 @@
     100
    ],
    "png_sha": "9988c7371712ad56"
+  },
+  "light_front_single_1_maytang": {
+   "swf": "bundle:maytang.swf#light_front_single_1_maytang",
+   "swf_sha": "327f4b7e93949d5d",
+   "stage": [
+    348.0,
+    123.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    696,
+    246
+   ],
+   "png_sha": "134fc0e1e21f9268"
+  },
+  "light_shafts_orange": {
+   "swf": "bundle:lighting1.swf#light_shafts_orange",
+   "swf_sha": "11696feb11000a36",
+   "stage": [
+    761.35,
+    723.85
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in An Autumn Day (its fifteen shafts of light)",
+   "png": [
+    1523,
+    1448
+   ],
+   "png_sha": "05a6ade0752fe48b"
   },
   "meomi2_sky_day": {
    "swf": "bundle:meomi2.swf#meomi2_sky_day",
@@ -6786,6 +7706,586 @@
    ],
    "png_sha": "1fb16fedae5ebe72"
   },
+  "puddle_3d": {
+   "swf": "bundle:arbito1.swf#puddle_3d",
+   "swf_sha": "0e11df4f6a1fb4c8",
+   "stage": [
+    28.55,
+    9.6
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Rainbow Run",
+   "png": [
+    58,
+    20
+   ],
+   "png_sha": "731f85c54097750f"
+  },
+  "quest_sign_back_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_sign_back_01a_treehousequest1",
+   "swf_sha": "862f6fa89b79d55e",
+   "stage": [
+    83.0,
+    70.65
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the club's signs)",
+   "png": [
+    166,
+    142
+   ],
+   "png_sha": "721ba0d9ef4d0e24"
+  },
+  "quest_sign_exit_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_sign_exit_01a_treehousequest1",
+   "swf_sha": "fa4ad180e968744b",
+   "stage": [
+    61.0,
+    33.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the club's signs)",
+   "png": [
+    122,
+    66
+   ],
+   "png_sha": "7536cd8e2bc29342"
+  },
+  "quest_sign_nail_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_sign_nail_01a_treehousequest1",
+   "swf_sha": "26bb79a36d842cfb",
+   "stage": [
+    10.5,
+    7.7
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the club's signs)",
+   "png": [
+    21,
+    16
+   ],
+   "png_sha": "6dc689e22c8d96b5"
+  },
+  "quest_sign_nail_01b_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_sign_nail_01b_treehousequest1",
+   "swf_sha": "7cd6ae09e847f69f",
+   "stage": [
+    7.3,
+    7.75
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the club's signs)",
+   "png": [
+    15,
+    16
+   ],
+   "png_sha": "5585f9172950479a"
+  },
+  "quest_symbol_glow_cosma_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_glow_cosma_01a_treehousequest1",
+   "swf_sha": "1762cdb1f3b38fb3",
+   "stage": [
+    49.0,
+    42.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    98,
+    84
+   ],
+   "png_sha": "e05c1a6c60ef3e8d"
+  },
+  "quest_symbol_glow_friendly_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_glow_friendly_01a_treehousequest1",
+   "swf_sha": "0063e2fff829e48e",
+   "stage": [
+    49.0,
+    38.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    98,
+    76
+   ],
+   "png_sha": "4f584e32932d4f3b"
+  },
+  "quest_symbol_glow_humbaba_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_glow_humbaba_01a_treehousequest1",
+   "swf_sha": "27e98ffbc293d548",
+   "stage": [
+    44.0,
+    46.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    88,
+    92
+   ],
+   "png_sha": "b6641777cbd9b302"
+  },
+  "quest_symbol_glow_lem_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_glow_lem_01a_treehousequest1",
+   "swf_sha": "38b36bb75e9cf022",
+   "stage": [
+    40.0,
+    46.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    80,
+    92
+   ],
+   "png_sha": "79a554b4fc974774"
+  },
+  "quest_symbol_glow_mab_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_glow_mab_01a_treehousequest1",
+   "swf_sha": "9ea48e12c55767d1",
+   "stage": [
+    46.0,
+    44.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    92,
+    88
+   ],
+   "png_sha": "dad752edd555958d"
+  },
+  "quest_symbol_glow_pot_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_glow_pot_01a_treehousequest1",
+   "swf_sha": "cd2ebf7e836b8599",
+   "stage": [
+    38.0,
+    44.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    76,
+    88
+   ],
+   "png_sha": "b4cdbc052eee307f"
+  },
+  "quest_symbol_glow_spriggan_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_glow_spriggan_01a_treehousequest1",
+   "swf_sha": "68455509fa1d68b5",
+   "stage": [
+    38.0,
+    42.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    76,
+    84
+   ],
+   "png_sha": "723c2815dd6c372b"
+  },
+  "quest_symbol_glow_tii_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_glow_tii_01a_treehousequest1",
+   "swf_sha": "8b82931ea63656c0",
+   "stage": [
+    49.0,
+    28.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    98,
+    56
+   ],
+   "png_sha": "e07b02af0779d11d"
+  },
+  "quest_symbol_normal_cosma_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_normal_cosma_01a_treehousequest1",
+   "swf_sha": "7b33a140d446079f",
+   "stage": [
+    39.05,
+    33.05
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    79,
+    67
+   ],
+   "png_sha": "f2abcabb43b129e3"
+  },
+  "quest_symbol_normal_friendly_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_normal_friendly_01a_treehousequest1",
+   "swf_sha": "2ca507b357c626c6",
+   "stage": [
+    39.05,
+    29.35
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    79,
+    59
+   ],
+   "png_sha": "e9e137aedbc922b0"
+  },
+  "quest_symbol_normal_humbaba_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_normal_humbaba_01a_treehousequest1",
+   "swf_sha": "855088f92a3cb98c",
+   "stage": [
+    34.35,
+    37.65
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    69,
+    76
+   ],
+   "png_sha": "f91fbf5fa682df50"
+  },
+  "quest_symbol_normal_lem_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_normal_lem_01a_treehousequest1",
+   "swf_sha": "6cd25fc867deb0de",
+   "stage": [
+    31.45,
+    37.05
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    63,
+    75
+   ],
+   "png_sha": "389fd2bb0bc1d079"
+  },
+  "quest_symbol_normal_mab_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_normal_mab_01a_treehousequest1",
+   "swf_sha": "8519abd56c80db8f",
+   "stage": [
+    36.25,
+    36.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    73,
+    72
+   ],
+   "png_sha": "3517e0b8a1b96a7e"
+  },
+  "quest_symbol_normal_pot_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_normal_pot_01a_treehousequest1",
+   "swf_sha": "75f2ea8be3ab645b",
+   "stage": [
+    27.75,
+    35.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    56,
+    72
+   ],
+   "png_sha": "5f082bf235302694"
+  },
+  "quest_symbol_normal_spriggan_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_normal_spriggan_01a_treehousequest1",
+   "swf_sha": "e72518bdf72e76b5",
+   "stage": [
+    28.95,
+    33.4
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    58,
+    67
+   ],
+   "png_sha": "9c49e8051da29d9e"
+  },
+  "quest_symbol_normal_tii_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_normal_tii_01a_treehousequest1",
+   "swf_sha": "eca87aeb96ea89d2",
+   "stage": [
+    38.7,
+    18.45
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    78,
+    37
+   ],
+   "png_sha": "7022bbfc1cdf3cb6"
+  },
+  "quest_symbol_red_cosma_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_red_cosma_01a_treehousequest1",
+   "swf_sha": "5ec9f406e69ddc6b",
+   "stage": [
+    49.0,
+    42.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    98,
+    84
+   ],
+   "png_sha": "ce66840e3896aa5f"
+  },
+  "quest_symbol_red_friendly_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_red_friendly_01a_treehousequest1",
+   "swf_sha": "f126302ad2b1429c",
+   "stage": [
+    49.0,
+    39.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    98,
+    78
+   ],
+   "png_sha": "de8791e6b7500a07"
+  },
+  "quest_symbol_red_humbaba_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_red_humbaba_01a_treehousequest1",
+   "swf_sha": "a0c6f72912de0f3c",
+   "stage": [
+    44.0,
+    46.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    88,
+    92
+   ],
+   "png_sha": "71aaf13648e4499f"
+  },
+  "quest_symbol_red_lem_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_red_lem_01a_treehousequest1",
+   "swf_sha": "b4fe914358c51cad",
+   "stage": [
+    41.0,
+    46.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    82,
+    92
+   ],
+   "png_sha": "6fb64f83994a3085"
+  },
+  "quest_symbol_red_mab_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_red_mab_01a_treehousequest1",
+   "swf_sha": "68b9bb9355b103bd",
+   "stage": [
+    46.0,
+    44.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    92,
+    88
+   ],
+   "png_sha": "98fee978c6872321"
+  },
+  "quest_symbol_red_pot_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_red_pot_01a_treehousequest1",
+   "swf_sha": "fe536ca2fd7338d2",
+   "stage": [
+    38.0,
+    44.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    76,
+    88
+   ],
+   "png_sha": "83e757030e5979e0"
+  },
+  "quest_symbol_red_spriggan_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_red_spriggan_01a_treehousequest1",
+   "swf_sha": "ae1a8459e9592f13",
+   "stage": [
+    38.0,
+    42.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    76,
+    84
+   ],
+   "png_sha": "19adbea26659d8a1"
+  },
+  "quest_symbol_red_tii_01a_treehousequest1": {
+   "swf": "bundle:quest01.swf#quest_symbol_red_tii_01a_treehousequest1",
+   "swf_sha": "4ce6cab63804522a",
+   "stage": [
+    48.0,
+    28.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the eight sketches)",
+   "png": [
+    96,
+    56
+   ],
+   "png_sha": "5d3a0270b67356a5"
+  },
   "ramp_1": {
    "swf": "bundle:arbito1.swf#ramp_1",
    "swf_sha": "42f8c2c64ae8e97d",
@@ -7277,6 +8777,26 @@
    ],
    "png_sha": "8108777ad92b389e"
   },
+  "tree_01": {
+   "swf": "bundle:limbo1.swf#tree_01",
+   "swf_sha": "95010ac3262000f8",
+   "stage": [
+    150.85,
+    860.6
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in An Autumn Day (the tall black trunk)",
+   "png": [
+    302,
+    1722
+   ],
+   "png_sha": "bf8afe983960cfaf"
+  },
   "tree_asset_blueblossom": {
    "swf": "bundle:meomi2.swf#tree_asset_blueblossom",
    "swf_sha": "fadae21c97d745c8",
@@ -7372,6 +8892,66 @@
    ],
    "png_sha": "7d640d13a94693cc"
   },
+  "tree_coniferous_04_maytang": {
+   "swf": "bundle:maytang.swf#tree_coniferous_04_maytang",
+   "swf_sha": "4d045297fd19771e",
+   "stage": [
+    140.0,
+    282.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    280,
+    564
+   ],
+   "png_sha": "49db61a5a6883408"
+  },
+  "tree_coniferous_08_maytang": {
+   "swf": "bundle:maytang.swf#tree_coniferous_08_maytang",
+   "swf_sha": "7d23266eccf3553e",
+   "stage": [
+    153.0,
+    390.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    306,
+    780
+   ],
+   "png_sha": "43164f588dee7737"
+  },
+  "tree_coniferous_12_maytang": {
+   "swf": "bundle:maytang.swf#tree_coniferous_12_maytang",
+   "swf_sha": "53d39c599b8fcb57",
+   "stage": [
+    192.0,
+    445.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    384,
+    890
+   ],
+   "png_sha": "205ce2a1892a42f8"
+  },
   "tree_coniferous_bare_1": {
    "swf": "bundle:groddle1.swf#tree_coniferous_bare_1",
    "swf_sha": "ef5ef5686287f479",
@@ -7450,6 +9030,46 @@
    ],
    "png_sha": "e71193d1c502f5a9"
   },
+  "tree_foliage_red_small": {
+   "swf": "bundle:limbo1.swf#tree_foliage_red_small",
+   "swf_sha": "2633acee5a9449f7",
+   "stage": [
+    104.35,
+    70.95
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in An Autumn Day (the far trees' leaves)",
+   "png": [
+    209,
+    142
+   ],
+   "png_sha": "6dd433183db1d9ca"
+  },
+  "tree_foliage_red_small2": {
+   "swf": "bundle:limbo1.swf#tree_foliage_red_small2",
+   "swf_sha": "db1fc0f67c84a81a",
+   "stage": [
+    86.9,
+    71.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in An Autumn Day (the far trees' leaves)",
+   "png": [
+    174,
+    143
+   ],
+   "png_sha": "2b70b317f34a3a58"
+  },
   "tree_furryFlat1": {
    "swf": "bundle:newxp.swf#tree_furryFlat1",
    "swf_sha": "e08c919a62d0ec7e",
@@ -7506,6 +9126,66 @@
     1148
    ],
    "png_sha": "b7530ceb44ac3b44"
+  },
+  "tree_group_bg_1_maytang": {
+   "swf": "bundle:maytang.swf#tree_group_bg_1_maytang",
+   "swf_sha": "b509488b8bc1787f",
+   "stage": [
+    217.0,
+    212.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    434,
+    424
+   ],
+   "png_sha": "388da9d6f20d4fcf"
+  },
+  "tree_house_01": {
+   "swf": "bundle:abbasid1.swf#tree_house_01",
+   "swf_sha": "fcc76c20def63341",
+   "stage": [
+    404.25,
+    378.75
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the huts and the clubhouse)",
+   "png": [
+    809,
+    758
+   ],
+   "png_sha": "67ea3d7d5c67cac9"
+  },
+  "tree_house_02": {
+   "swf": "bundle:abbasid1.swf#tree_house_02",
+   "swf_sha": "d2a98d081ea5149f",
+   "stage": [
+    404.25,
+    377.15
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in The Society of Keen-Eyed Noticers (the huts and the clubhouse)",
+   "png": [
+    809,
+    755
+   ],
+   "png_sha": "7ecd117a10fe440f"
   },
   "tree_pineCluster1": {
    "swf": "bundle:newxp.swf#tree_pineCluster1",
@@ -8005,6 +9685,66 @@
     304
    ],
    "png_sha": "d44724d983ce621e"
+  },
+  "waterlilies_leaves_1_maytang": {
+   "swf": "bundle:maytang.swf#waterlilies_leaves_1_maytang",
+   "swf_sha": "79e7a71eef894161",
+   "stage": [
+    118.6,
+    135.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    238,
+    272
+   ],
+   "png_sha": "7cc1fb834d13eec5"
+  },
+  "waterlilies_leaves_2_maytang": {
+   "swf": "bundle:maytang.swf#waterlilies_leaves_2_maytang",
+   "swf_sha": "182199f1e2907662",
+   "stage": [
+    150.8,
+    196.3
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    302,
+    393
+   ],
+   "png_sha": "540c8a88d664f60e"
+  },
+  "waterlilies_leaves_3_maytang": {
+   "swf": "bundle:maytang.swf#waterlilies_leaves_3_maytang",
+   "swf_sha": "bb3206db61c6a695",
+   "stage": [
+    215.4,
+    287.7
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "measured in Pintura Prosa",
+   "png": [
+    431,
+    576
+   ],
+   "png_sha": "1867d15fc795b791"
   },
   "window_cutout": {
    "swf": "bundle:starter.swf#window_cutout",

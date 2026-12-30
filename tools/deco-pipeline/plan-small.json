@@ -226,6 +226,23 @@
    "err": 0.0,
    "sha": "ab62eadb5b50f00b"
   },
+  "k04_door_01": {
+   "size2": [
+    3469,
+    5725
+   ],
+   "src_sha": "5eba30fb14555b48",
+   "res": 0.706,
+   "size": [
+    2449,
+    4042
+   ],
+   "size_error": 0.2125,
+   "bytes": 88964,
+   "lossless": false,
+   "err": 1.04,
+   "sha": "b056c3e222657f58"
+  },
   "k04_lamp_02": {
    "size2": [
     1628,
