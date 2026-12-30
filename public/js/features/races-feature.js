@@ -41,6 +41,9 @@ import {
   RACE_GENERIC_TICKET,
   RACE_START_DELAY_MS,
   RACE_STORE_ITEMS,
+  ticketPlayers,
+  ticketPlayersLabel,
+  ticketPlayersLine,
   RACE_TICKET_PRICE,
   RACE_TICKET_STACK,
   beginRaceCountdown,
@@ -316,6 +319,9 @@ const STYLE = `
 .race-store-card li img { width: 36px; height: 36px; object-fit: contain; }
 .race-store-card li small { display: block; color: var(--c-gold-87b); font-size: var(--fs-xs); }
 .race-store-card li .race-store-actions { display: flex; gap: var(--sp-3); }
+.race-store-card li .race-store-players { display: inline-block; margin-left: var(--sp-2); padding: 1px var(--sp-4); border-radius: var(--radius-pill); color: var(--text-inverse);
+  background: color-mix(in srgb, var(--surface-bright) 20%, transparent); font: 800 var(--fs-xs)/1.5 inherit; font-style: normal; white-space: nowrap; }
+.race-store-card li .race-store-players.is-more { color: var(--c-brown-28); background: var(--c-gold-89); }
 .race-store-card button { padding: 5px var(--sp-5); border: 0; border-radius: var(--radius-pill); font: 800 var(--fs-sm)/var(--lh-tight) inherit; cursor: pointer;
   color: var(--c-brown-28); background: var(--c-gold-89); }
 .race-store-card button[data-race-activate] { background: var(--c-lime-89); }
@@ -420,7 +426,7 @@ function renderStore(engine) {
     const why = !on ? 'Not in this remake yet' : full ? 'You can carry 5 of each ticket' : poor ? 'Not enough currants' : '';
     return `<li class="${on ? '' : 'is-off'}">
       <img src="${TICKET_ICON_DIR}${row.classTsid}.webp" alt="" />
-      <span><b>${escapeHtml(row.label)}</b><small>${on ? escapeHtml(raceDesc(raceId)) : 'Not in this remake yet.'}${owned ? ` · ${owned} in pack` : ''}</small></span>
+      <span><b>${escapeHtml(row.label)}</b>${isMp(engine) ? ` <em class="race-store-players${ticketPlayers(row.classTsid) > 2 ? ' is-more' : ''}" title="${escapeHtml(ticketPlayersLine(row.classTsid))}">${escapeHtml(ticketPlayersLabel(row.classTsid))}</em>` : ''}<small>${on ? escapeHtml(raceDesc(raceId)) : 'Not in this remake yet.'}${owned ? ` · ${owned} in pack` : ''}</small></span>
       <span class="race-store-actions">
         ${owned ? `<button type="button" data-race-activate="${row.classTsid}">Activate</button>` : ''}
         <button type="button" data-race-buy="${row.classTsid}" ${why ? `disabled title="${escapeHtml(why)}"` : ''}>Buy · ${row.cost}</button>
@@ -2140,7 +2146,7 @@ export const racesFeature = {
       enabled: !block,
       reason: block,
       // I421: and where the race brings you back to (game.js wayBackLineHere).
-      tooltip: [`Challenge nearby players to ${name}`, engine.wayBackLine?.()].filter(Boolean).join('. '),
+      tooltip: [`Challenge nearby players to ${name}`, isMp(engine) ? ticketPlayersLine(classTsid).replace(/\.$/, '') : '', engine.wayBackLine?.()].filter(Boolean).join('. '),
     }];
   },
 

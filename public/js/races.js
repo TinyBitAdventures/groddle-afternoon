@@ -233,6 +233,30 @@ export const RACE_STORE_ITEMS = Object.freeze([
 ]);
 
 /**
+ * I1255 (Austin 2026-12-30): how many players a ticket's game needs, you included: config_prod.js 1279-1287
+ * min_players, 4 for the Game of Crowns and 2 for every other one (the server's races.go, crowns.go and hoghaul.go
+ * play by the same). 0 for anything that is no race ticket. Glitch's tickets never said it. Only multiplayer
+ * shows it: alone, stand-ins fill the other places.
+ */
+export function ticketPlayers(classTsid) {
+  const cls = String(classTsid || '');
+  if (cls === 'race_ticket_it_game') return 4;
+  return cls === RACE_GENERIC_TICKET || RACE_STORE_ITEMS.some((row) => row.classTsid === cls) ? 2 : 0;
+}
+
+/** The short label beside a ticket's name: "4 players", or ''. */
+export function ticketPlayersLabel(classTsid) {
+  const n = ticketPlayers(classTsid);
+  return n ? `${n} players` : '';
+}
+
+/** The whole sentence: "Needs 4 players: you and 3 others on this street.", or ''. */
+export function ticketPlayersLine(classTsid) {
+  const n = ticketPlayers(classTsid);
+  return n ? `Needs ${n} players: you and ${n === 2 ? '1 other' : `${n - 1} others`} on this street.` : '';
+}
+
+/**
  * The eleven archived streets whose late-game item refs include a Race Ticket
  * Dispenser (tinyspeck/glitch-locations L-prefixed objects, G aliases).
  */

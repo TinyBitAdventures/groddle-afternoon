@@ -77,6 +77,8 @@ export const MENU_ROWS = Object.freeze({
   'menu-featured-btn': { group: 'now', rank: 4 },
   // G926 (#455): upright on a phone, Update ready waits here (features/update-ready-feature.js), first.
   'menu-update-btn': { group: 'now', rank: -1 },
+  // I1281: a phone only (installBackRow): the way out of a home, a tower, a visit or a Group Hall, first.
+  'menu-back-btn': { group: 'now', rank: -2 },
   'home-btn': { group: 'world', rank: 0 },
   // G792: "I'm stuck" runs /stuck (features/slash-commands-feature.js placeStuckRow), beside Home.
   'stuck-btn': { group: 'world', rank: 0.5 },
@@ -138,6 +140,7 @@ export const MODERN_MENU_SECTIONS = Object.freeze([
  * tiles hold every frequent action in one order; a computer shows only those not on its bar.
  */
 export const MODERN_MENU_ROWS = Object.freeze({
+  'menu-back-btn': { section: 'm-study', rank: -2 },
   'menu-update-btn': { section: 'm-study', rank: -1 },
   'skills-btn': { section: 'm-study', rank: 0 },
   'menu-study-btn': { section: 'm-study', rank: 0.5 },
@@ -1488,6 +1491,50 @@ function installPhonePageRow(doc) {
   list.append(a);
 }
 
+/** The Back to Ur row's words (the home signpost's own top arm). */
+export const BACK_ROW_LABEL = 'Back to Ur';
+
+/**
+ * PURE: what the Back to Ur row shows for a way out ({ tsid, label, hubName, back?, go }), or null where
+ * there is none (out in Ur the Menu stays as it was). `back` is the tutorial's own words for its island.
+ */
+export function backRowFor(way) {
+  if (!way?.tsid && !way?.label) return null;
+  const hub = way.hubName && way.hubName !== way.label ? `, ${way.hubName}` : '';
+  return { name: way.back || BACK_ROW_LABEL, detail: way.label ? `${way.label}${hub}` : '' };
+}
+
+/**
+ * I1281 (Austin 2026-12-30): a phone has no X then B, so its Menu starts with the way out of a home, a tower,
+ * a visit or a Group Hall you teleported to: "Back to Ur" and the street it leads to. The same trip as the
+ * Imagination menu's Back to world, with its checks (game.js homeWayOut). `wayOut()` answers null in the world.
+ */
+function installBackRow(doc, wayOut) {
+  const list = doc.getElementById('more-list');
+  const more = doc.getElementById('more-btn');
+  if (!list || !more || typeof wayOut !== 'function' || doc.getElementById('menu-back-btn')) return;
+  const b = doc.createElement('button');
+  b.type = 'button';
+  b.id = 'menu-back-btn';
+  b.className = 'chrome-btn menu-back-row';
+  b.innerHTML = '<span class="menu-back-name"></span><span class="menu-back-detail"></span>';
+  b.hidden = true;
+  b.addEventListener('click', () => {
+    more.click();
+    wayOut()?.go?.();
+  });
+  list.append(b);
+  const sync = () => {
+    const row = phoneBar(doc) ? backRowFor(wayOut()) : null;
+    if (b.hidden === Boolean(row)) b.hidden = !row;
+    if (!row) return;
+    setText(b.querySelector('.menu-back-name'), row.name);
+    setText(b.querySelector('.menu-back-detail'), row.detail);
+  };
+  // Read as the Menu opens: where you are, and where it leads, change between openings.
+  more.addEventListener('click', sync, true);
+}
+
 function installTopOverflow(doc) {
   const bar = doc.querySelector('header.top-bar');
   const pill = doc.querySelector('.top-bar .top-actions');
@@ -2009,6 +2056,7 @@ export function installTopBar(doc, opts = {}) {
   installNarrowRows(doc);
   installPhoneRows(doc);
   installPhonePageRow(doc);
+  installBackRow(doc, opts.wayOut);
   doc.getElementById('low-energy-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
     doc.querySelector('.top-bar .meta-pill.energy')?.click();

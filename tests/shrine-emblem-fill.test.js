@@ -26,7 +26,7 @@ const game = readFileSync(join(import.meta.dirname, '..', 'public', 'game.js'), 
 describe('shrine emblem on the filling donation', () => {
   it('every donation ends in give_emblem, and the emblem replaces the tier answer', () => {
     const give = game.slice(game.indexOf('function doShrineDonation('), game.indexOf('function shrineToolOpts('));
-    assert.match(give, /const emblem = canClaimEmblem\(shrineState, giantId\) && grantShrineEmblem\(target, \{ slugs \}\);/);
+    assert.match(give, /const emblem = canClaimEmblem\(shrineState, giantId\) && !shrineAsksNow\(target\) && grantShrineEmblem\(target, \{ slugs \}\);/);
     assert.match(give, /if \(!emblem\) \{[\s\S]*soundForDonation\(result\.baseCost, result\.bonus\)/);
   });
 

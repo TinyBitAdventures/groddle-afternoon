@@ -1183,6 +1183,7 @@ import {
   EMBLEM_PACK_FULL_LINE,
   EMBLEM_PACK_FULL_MS,
 } from './js/shrines.js?v=8db2a927';
+import { createShrineChoice, shrineAsks, shrineChoiceRows } from './js/ui/shrine-choice.js';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=ccf7c9d2';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=8e43cb43';
@@ -1380,6 +1381,7 @@ import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e9c3c455';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=9beadec2';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=6d8f78c4';
 import { examineTrophy } from './js/features/trophy-info-feature.js?v=f16660be';
+import { ticketPlayersLine } from './js/races.js?v=7273be67'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=915ea4c2';
@@ -2344,7 +2346,8 @@ function itemInfoCardFor(cls, extras = itemInfoExtras || {}) {
     use,
     bonusImg,
     // #1040: a door key says which doors it opens, after Glitch's own description.
-    opens: doorKeyOpensText(cls),
+    // I1255: online, a race ticket's says how many players its game needs.
+    opens: doorKeyOpensText(cls) || (GAME_MODE === 'multiplayer' ? ticketPlayersLine(cls) : ''),
   });
 }
 
@@ -36252,7 +36255,7 @@ function showMapPlaces(panel, canvas, hubId) {
       mapPlacesOpen = open;
       if (isMapOpen()) fitMapCanvas(panel);
     },
-    onPick: (row) => (row.door ? pickDoorPlace(row, hubId) : openMap(hubId, { find: row.tsid })),
+    onPick: (row) => (row.door ? pickDoorPlace(row, hubId) : openMap(hubId, { find: row.entry || row.tsid })),
   });
   card.insertBefore(el, canvas);
   // #939: open over the map, like the Shortcuts: a press anywhere else on the Map shuts it.
@@ -40838,6 +40841,11 @@ function openShrinePanel(target, { item = '', copy = null, via = '' } = {}) {
   // #1801: an emblem that fits is given first (a Group Hall's shrine leaves the claiming to you); one with no
   // room is said in the shrine's bubble, and nothing is donated until it is picked up (npc_shrine_*.js 346-348).
   const checking = shrinePanelMode({ via, item }) === 'check_favor';
+  // I594: while you study, a full shrine asks first: an Emblem, or faster learning.
+  if (!checking && shrineAsksNow(target)) {
+    askShrineChoice(target);
+    return;
+  }
   if (canClaimEmblem(shrineState, giant.id) && (shrineEmblemHeld(target) || (!checking && !target.sprite?._hallDais && !grantShrineEmblem(target)))) {
     sayShrineEmblem(target);
     if (!checking) {
@@ -41182,6 +41190,11 @@ function performShrineDonation() {
   const giantId = target?.state?.giantId;
   const giant = GIANTS[giantId];
   if (!target || !giant || !shrineSelected) return;
+  if (shrineAsksNow(target)) {
+    closeShrinePanel();
+    askShrineChoice(target);
+    return;
+  }
   if (canClaimEmblem(shrineState, giantId)) {
     // #1801: the emblem came due with the window open: it goes first (or says why not), and the gift stays yours.
     if (shrineEmblemHeld(target) || !grantShrineEmblem(target)) {
@@ -41321,7 +41334,8 @@ function doShrineDonation(target, classTsid, qty, fromHome = 0) {
   // include/shrines.js 632: every donation ends in give_emblem, so the one that fills the favor
   // brings the emblem (its bubble carries the donation's slugs, 123-124). Only when that gave
   // nothing does the shrine answer with its tier line and sound (632-651).
-  const emblem = canClaimEmblem(shrineState, giantId) && grantShrineEmblem(target, { slugs });
+  // I594: while you study, the shrine answers as usual and then asks what the full favor should be.
+  const emblem = canClaimEmblem(shrineState, giantId) && !shrineAsksNow(target) && grantShrineEmblem(target, { slugs });
   if (!emblem) {
     const answer = verbResponse(target.classId, shrineDonationResponseKey(result.baseCost, result.bonus), { speaker: giant.name, slugs });
     if (answer) showSpeechBubble(target, answer);
@@ -41444,15 +41458,15 @@ function confirmShrineFavorSpend() {
   });
 }
 
-/** shrines.js spend_points: accelerate study, remove the favor, set the Better Learning flags. */
-function performShrineFavorSpend(target) {
+/** shrines.js spend_points: accelerate study, remove the favor, set the Better Learning flags. `here` (I594): from the card in the street, so the shrine answers and no window opens. */
+function performShrineFavorSpend(target, { here = false } = {}) {
   const giantId = target?.state?.giantId;
   const giant = GIANTS[giantId];
   if (!giant) return;
   const result = spendFavorOnStudy(shrineState, giantId, skillState, favorSpendOpts());
   if (!result.ok) {
     toast(result.text || FAVOR_SPEND_COPY.cannot);
-    openShrinePanel(target, { via: 'check_favor' });
+    if (!here) openShrinePanel(target, { via: 'check_favor' });
     return;
   }
   for (const event of result.events) emitGameEvent(event);
@@ -41468,6 +41482,10 @@ function performShrineFavorSpend(target) {
   refreshShrineTarget(target);
   updateHud();
   savePlayerState();
+  if (here) {
+    playShrineDonation(target);
+    return;
+  }
   openShrinePanel(target, { via: 'check_favor' });
   shrineFavorSpent = true;
   renderShrinePanel();
@@ -41556,14 +41574,97 @@ function claimActiveShrineEmblem() {
 const shrineWalk = {};
 
 /**
+ * I594 (Austin 2026-12-30): the card at a full shrine while you study (js/ui/shrine-choice.js). It stands over the
+ * shrine for as long as you do, never blocks a step, and × puts it away until you come back.
+ */
+let shrineChoice = null;
+let shrineChoiceTarget = null;
+/** The visit (shrineWalk's key) its × was pressed on. */
+let shrineChoiceShut = '';
+
+const shrineAskQuote = (target) => quoteFavorSpend(shrineState, target?.state?.giantId, skillState, favorSpendOpts());
+function shrineAsksNow(target) {
+  const giantId = target?.state?.giantId;
+  if (!giantId || !String(target.classId || '').startsWith('npc_shrine_') || !canClaimEmblem(shrineState, giantId)) return false;
+  return shrineAsks({ ready: true, hall: Boolean(target.sprite?._hallDais), quote: shrineAskQuote(target) });
+}
+
+function shrineChoiceUi() {
+  shrineChoice ||= createShrineChoice({
+    mount: () => document.getElementById('game-root'),
+    onPick: (id) => {
+      const target = shrineChoiceTarget;
+      hideShrineChoice();
+      if (!target || !shrineAsksNow(target)) return;
+      if (id === 'learn') performShrineFavorSpend(target, { here: true });
+      else grantShrineEmblem(target);
+    },
+    onClose: () => {
+      shrineChoiceShut = shrineWalk.key || '';
+      hideShrineChoice();
+    },
+  });
+  return shrineChoice;
+}
+
+function hideShrineChoice() {
+  shrineChoiceTarget = null;
+  if (!shrineChoice?.isOpen()) return;
+  shrineChoice.hide();
+  setCanvasData('shrineChoice', '');
+}
+
+/** Ask here and now (Enter at the shrine, or a gift): a card put away with × comes back. */
+function askShrineChoice(target) {
+  shrineChoiceShut = '';
+  drawShrineChoice(target);
+}
+
+function drawShrineChoice(target) {
+  const giantId = target.state.giantId;
+  const giant = GIANTS[giantId];
+  const quote = shrineAskQuote(target);
+  const rr = getRootRect(document.getElementById('game-root'));
+  const box = rr && targetPageRect(target, rr);
+  const view = locationViewRect();
+  if (!box || !view) return hideShrineChoice();
+  shrineChoiceTarget = target;
+  const held = Number(shrineState.emblems?.[giantId]) || 0;
+  const ui = shrineChoiceUi();
+  ui.show(shrineChoiceRows({
+    giant: giant.name,
+    held,
+    next: emblemCostFor({ emblems: { [giantId]: held + 1 } }, giantId),
+    room: !shrineEmblemHeld(target),
+    skill: skillTitle(quote.def) || quote.def?.name || '',
+    // To the minute: a second's change would redraw the card every second.
+    time: formatSpeedUpTime(Math.floor(quote.speedUp / 60) * 60),
+    spend: quote.spendPoints,
+    favor: quote.favorPoints,
+  }), { emblem: `assets/sprites/icons/emblem_${giantId}.webp`, learn: `assets/sprites/icons/icon_${giantId}.webp` });
+  ui.place(box, { left: view.left, top: view.top, right: view.left + view.width, bottom: view.top + view.height });
+  setCanvasData('shrineChoice', giantId);
+}
+
+/**
  * A waiting emblem is given as you walk past the shrine (2012-09-22; npc_shrine_base onPlayerCollision), or once
  * the pack has room while you still stand there; with no room the shrine says so (#1801, js/shrines.js emblemWalkStep).
  */
 function updateShrineWalkBy() {
   const target = climb.active ? null : interactables.find((t) => t.classId?.startsWith('npc_shrine_') && t.sprite && !t.sprite.destroyed && inEmblemHitbox(t.sprite, player.x, player.y));
   const giantId = target?.state?.giantId;
+  const key = target ? `${currentStreetTsid}:${target.classId}:${Math.round(target.sprite.x)}` : '';
+  // I594: it asks before it gives.
+  if (target && shrineAsksNow(target)) {
+    Object.assign(shrineWalk, { key, was: true, told: false });
+    if (shrineChoiceShut === key || isScreenFxBlocking() || menuTarget || isShrineOpen()) hideShrineChoice();
+    else drawShrineChoice(target);
+    return;
+  }
+  if (!target) shrineChoiceShut = '';
+  hideShrineChoice();
   const step = emblemWalkStep(shrineWalk, {
-    key: target ? `${currentStreetTsid}:${target.classId}:${Math.round(target.sprite.x)}` : '',
+    key,
     ready: () => canClaimEmblem(shrineState, giantId),
     room: () => !shrineEmblemHeld(target),
     blocked: isScreenFxBlocking,
@@ -47149,6 +47250,11 @@ async function main() {
     currants: { rows: () => features.query('vendorFinderRows', engine) || [], find: (key) => features.query('vendorFinderFind', key, engine), ledger: { words: () => features.query('currantsLedgerRow', engine) || '', open: () => features.query('currantsLedgerToggle', engine), close: () => features.query('currantsLedgerClose', engine) } },
     onImagination: () => (modernUi() && imaginationHub ? imaginationHub.toggle() : document.getElementById('img-btn')?.click()),
     onMail: () => { if (state.started) openMailboxPanel(); },
+    // I1281: the phone Menu's Back to Ur row: Back to world's trip, or the tutorial's own words for its island.
+    wayOut: () => {
+      const way = state.started ? homeWayOut() : null;
+      return way && { ...way, back: homeIsInstanced() ? homeIslandWay()?.label : '' };
+    },
     onPlayerCard: () => document.getElementById('player-menu-btn')?.click(),
     // MENU822: the Modern Menu's Player card shows your own face.
     avatarPortrait: ownerPortraitUrl,

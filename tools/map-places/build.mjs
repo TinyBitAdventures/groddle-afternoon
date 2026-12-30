@@ -19,6 +19,9 @@
  *    (the door's street itself, or the one a chain of doors starts from: Gregarious Towers Basement,
  *    through Gregarious Towers, from Gregarious Grange).
  *
+ *  - Hidden floor (I1244, Austin 2026-12-30): the lost, forgotten and missing floors, each by the hint in
+ *    js/map-places.js HIDDEN_FLOOR_HINTS until you have been there. No map draws them and no badge counts them.
+ *
  * `streets`: every region's street count (exploration.js hubStreetTotal), the number the line under its
  * map says, for the region picker.
  *
@@ -34,6 +37,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HIDDEN_FLOOR, HIDDEN_FLOOR_HINTS } from '../../public/js/map-places.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -50,7 +54,7 @@ export const RESOURCE_LISTS = Object.freeze([
   ['Fox brushing', 'fox-ranger'],
 ]);
 export const BEHIND_A_DOOR = 'Behind a door';
-export const KIND_ORDER = Object.freeze(['Dino travel door', 'Bureaucratic Hall', 'Community Machine Room', ...RESOURCE_LISTS.map(([w]) => w), BEHIND_A_DOOR]);
+export const KIND_ORDER = Object.freeze(['Dino travel door', 'Bureaucratic Hall', 'Community Machine Room', ...RESOURCE_LISTS.map(([w]) => w), BEHIND_A_DOOR, HIDDEN_FLOOR]);
 
 /**
  * PURE: the streets each hub's map draws (map-graph.js buildHubMapView, not the hidden ones), as G
@@ -192,6 +196,8 @@ export async function buildMapPlaces() {
       });
     }
   }
+  // I1244: the three hidden floors, last in their regions.
+  for (const [hubId, floor] of Object.entries(HIDDEN_FLOOR_HINTS)) (hubs[hubId] ||= []).push({ tsid: floor.tsid, street: floor.street, what: [HIDDEN_FLOOR], hint: floor.hint, entry: floor.entry, entryName: floor.entryName });
   for (const list of Object.values(hubs)) list.sort((a, b) => order(a.what[0]) - order(b.what[0]) || a.street.localeCompare(b.street, 'en', { sensitivity: 'base' }));
   const sorted = Object.fromEntries(Object.entries(hubs).sort(([a], [b]) => Number(a) - Number(b)));
   // #1153: what each region's map draws, for the Map's street search.

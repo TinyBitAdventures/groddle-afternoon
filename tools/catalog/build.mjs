@@ -74,6 +74,7 @@ import { nearWords } from '../encyclopedia/stores.mjs';
 import { plannerData, plannerJson } from './planner.mjs';
 import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=56b3b2f2';
 import { howLinks } from '../encyclopedia/guides.mjs';
+import { ticketPlayers } from '../../public/js/races.js?v=7273be67';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=7646fd5c';
 import { BALL_NANDU_NOTE, BALL_NANDU_OURS } from '../../public/js/small-items.js?v=55744f88';
 
@@ -1439,6 +1440,8 @@ ${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          
     // What a vendor pays for one in the remake, beside the price (tools/catalog/costs.mjs).
     if (sells) list.push(P.chip(`sells for <b>${fmt(sells.usual)}</b>`, { cls: 'cat-sell' }));
     if (it.stackmax > 1) list.push(P.chip(`stacks to <b>${fmt(it.stackmax)}</b>`, { cls: 'cat-stack' }));
+    // I1255: how many players a race ticket's game needs, you included (js/races.js).
+    if (ticketPlayers(it.id)) list.push(P.chip(`needs <b>${ticketPlayers(it.id)}</b> players online`));
     if (use?.energy) list.push(P.chip(`${fmt(use.energy)} energy`));
     if (use?.mood) list.push(P.chip(`${fmt(use.mood)} mood`));
     return P.chips(list, 'cat-stats');

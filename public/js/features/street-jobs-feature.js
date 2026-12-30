@@ -203,6 +203,7 @@ import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=9861
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phaseDelayNotice, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=f57a918e';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=60465b24';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=44e03be4';
+import { syncWorkCard } from '../ui/work-card.js';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=f0ef2589';
@@ -2158,6 +2159,13 @@ function startWork(engine, jobId, rid, maxUnits = Infinity) {
   // Step back to the street so the work is visible; the board reopens the panel.
   closePanel();
   return true;
+}
+
+/** I956: what the card over the pack says of this run (js/ui/work-card.js), null when nobody works. */
+function workCardData(engine) {
+  if (!work) return null;
+  const req = phaseRequirements(state, catalog, work.jobId).find((r) => r.id === work.rid) || work.req;
+  return { title: reqTitle(req), got: req.got, need: req.need, energy: work.energy, icon: itemIcon(work.unitTool || work.tool), onStop: () => stopWork(engine, '') };
 }
 
 /**
@@ -5048,6 +5056,7 @@ export const streetJobsFeature = {
     }
     tickWork(engine, now);
     tickProjectsPack(engine, now);
+    syncWorkCard(STREET_JOBS_FEATURE_ID, workCardData(engine));
     tickBells(engine, now);
     showOpened(engine);
     if (panel && !panel.hidden && panelDelayUntil) {

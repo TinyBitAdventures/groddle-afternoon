@@ -75,7 +75,8 @@ describe('#842: the places data (tools/map-places/build.mjs)', () => {
           assert.ok(hubStreets(r.viaHub).has(r.via), `${hubId} ${r.street}: ${r.via} is drawn`);
           continue;
         }
-        assert.ok(drawn.has(r.tsid), `${hubId} ${r.street} is drawn`);
+        // A hidden floor (I1244) is on no map; the street its way in is on is.
+        assert.ok(drawn.has(r.entry || r.tsid), `${hubId} ${r.street} is drawn`);
         assert.ok(r.street && r.what.length, r.tsid);
         for (const w of r.what) assert.doesNotMatch(w, /—/, 'no em dashes');
       }
@@ -99,7 +100,7 @@ describe('#842: the list on the Map (js/map-places.js, game.js)', () => {
     const game = readFileSync(join(PUB, 'game.js'), 'utf8');
     assert.ok(/import \{[^}]*buildMapPlaces[^}]*\} from '\.\/js\/map-places\.js\?v=[0-9a-f]{8}';/.test(game), 'imported');
     const fn = game.slice(game.indexOf('function showMapPlaces('), game.indexOf('\n}\n', game.indexOf('function showMapPlaces(')));
-    assert.ok(fn.includes("openMap(hubId, { find: row.tsid })"), 'a row finds and focuses its street');
+    assert.ok(fn.includes("openMap(hubId, { find: row.entry || row.tsid })"), 'a row finds and focuses its street');
     // Austin 2026-12-03: shut by default everywhere (it opens over the map; a press elsewhere shuts it).
     assert.ok(/open: mapPlacesOpen \?\? false,/.test(fn), 'shut by default');
     const open = game.slice(game.indexOf('async function openMap('), game.indexOf('function mapZoomFor('));

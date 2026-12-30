@@ -125,7 +125,7 @@ describe('Places: the streets behind a door', () => {
     assert.match(game, /hubMapSubtitle\(view, \{ touch: TOUCH_PHONE \|\| isTabletDevice\(window\), count: streetCount \}\)/);
     assert.match(game, /const streetCount = hubStreetTotal\(view, targetHub, STREET_INDEX\.streets\);/);
     assert.match(game, /opt\.textContent = `\$\{h\.hubName\} \(\$\{mapPlacesData\?\.streets\?\.\[h\.hubId\] \?\? h\.streetCount\}\)`;/);
-    assert.match(game, /onPick: \(row\) => \(row\.door \? pickDoorPlace\(row, hubId\) : openMap\(hubId, \{ find: row\.tsid \}\)\)/);
+    assert.match(game, /onPick: \(row\) => \(row\.door \? pickDoorPlace\(row, hubId\) : openMap\(hubId, \{ find: row\.entry \|\| row\.tsid \}\)\)/);
     const fn = game.slice(game.indexOf('function pickDoorPlace('), game.indexOf('\n}\n', game.indexOf('function pickDoorPlace(')));
     assert.match(fn, /features\.query\('mapRoute', 'set', \{ to, source: 'player' \}, engine\)/);
     assert.match(fn, /openMap\(row\.viaHub \|\| hubId, \{ find: row\.via \|\| to \}\)/);

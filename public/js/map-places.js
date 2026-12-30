@@ -65,6 +65,7 @@ export const MAP_PLACE_HINT_WORDS = Object.freeze({
  */
 export function mapPlaceHint(row) {
   if (!row) return '';
+  if (row.hint) return row.hint; // I1244: a hidden floor's own words
   if (row.door) return `Behind a ${row.door}`;
   const what = Array.isArray(row.what) ? row.what : [];
   if (what.includes('Community Machine Room')) return `A machine room on ${row.street}`;
@@ -73,6 +74,19 @@ export function mapPlaceHint(row) {
   const list = words.length < 3 ? words.join(' and ') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
   return `A street with ${list}`;
 }
+
+/**
+ * I1244 (Austin 2026-12-30): the three hidden floors in their regions' lists, last, by a hint that names no street
+ * (js/hidden-floors.js: how each is reached). Glitch gave none in the game; a player guide of 2011 hinted in much
+ * this way. Ticked, with its name, once you have been in it (locations_visited, which the floors' visits already keep);
+ * then a press shows the street its way in is on (`entry`), as no map draws the floor itself.
+ */
+export const HIDDEN_FLOOR = 'Hidden floor';
+export const HIDDEN_FLOOR_HINTS = Object.freeze({
+  92: Object.freeze({ tsid: 'GA9QUBPI49J2MOB', street: 'The lost floor', hint: 'A lost floor, up above the treetops', entry: 'GIF16GDJ89724E3', entryName: 'Goorsh Gam' }),
+  97: Object.freeze({ tsid: 'GDOOSA8V29J24I3', street: 'The forgotten floor', hint: 'A forgotten floor, over a cave', entry: 'GA9KL9UE1D82RFO', entryName: 'Odena Odes' }),
+  51: Object.freeze({ tsid: 'GUV1CSSE49J2P2C', street: 'The missing floor', hint: 'A missing floor, past a very big jump', entry: 'GIF102FDNU11314', entryName: 'Ilmenskie' }),
+});
 
 /** PURE: whether a hidden row's hint names a street, so pressing it gives nothing away. */
 export function mapPlaceHintNamesStreet(row) {
@@ -136,7 +150,7 @@ export function buildMapPlaces(doc, rows, { open = false, visited = null, onPick
       what.textContent = row.door || row.what.join(', ');
       b.append(name, what);
       if (row.door) b.dataset.mapPlaceDoor = row.doorTsid || '';
-      b.title = row.door ? `Set your destination to ${row.door.replace(/^door on /, '').split(',')[0]}, where ${row.street}'s door is` : `Show ${row.street} on the map`;
+      b.title = row.door ? `Set your destination to ${row.door.replace(/^door on /, '').split(',')[0]}, where ${row.street}'s door is` : `Show ${row.entryName || row.street} on the map${row.entryName ? `, where the way to ${row.street} is` : ''}`;
     } else {
       const hint = doc.createElement('span');
       hint.className = 'map-places-hint';

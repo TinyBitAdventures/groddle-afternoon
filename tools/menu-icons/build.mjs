@@ -110,6 +110,8 @@ export const SET = Object.freeze({
   trade: { title: 'Make a trade offer', body: I('M4.5 8.5h14M15.5 5.3l3.2 3.2-3.2 3.2') + A('M19.5 15.5h-14M8.5 12.3l-3.2 3.2 3.2 3.2') },
   keys: { title: 'House Keys', body: I('M8.4 4.6a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2zM11.6 12.4l8.4 8.4') + A('m17.2 18 2-2M14.8 15.6l1.6-1.6') + ADOT(7.6, 8.4, 1.3) },
   signout: { title: 'Sign out', body: I('M13 4H6.6A1.6 1.6 0 0 0 5 5.6v12.8A1.6 1.6 0 0 0 6.6 20H13') + A('M10 12h10M17 9l3 3-3 3') },
+  // I1281: the phone Menu's Back to Ur row.
+  back: { title: 'Back to Ur', body: I('M20 18.4v-3.6a4.6 4.6 0 0 0-4.6-4.6H4.6') + A('M9 5.6 4.4 10.2 9 14.8') },
   switch: { title: 'Switch character', body: I(person(9, 12, 1) + shoulders(9, 12.6, 1)) + A('M15.6 8.6h5l-1.7-1.7M20.6 13.6h-5l1.7 1.7') },
   account: { title: 'Account', body: I('M12 3.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6z' + person(12, 13.6, 0.85)) + A('M7 18.1c1.1-2.4 2.9-3.6 5-3.6s3.9 1.2 5 3.6') },
   backup: { title: 'Back up', body: I(CLOUD) + A('M12 17v-5.4M9.6 13.8 12 11.4l2.4 2.4') },
@@ -147,6 +149,7 @@ export const MENU = Object.freeze({
   '#menu-mail-btn': `${URL_DIR}/mail.svg`,
   '#menu-imagination-btn': `${URL_DIR}/imagination.svg`,
   '#menu-sound-btn': `${URL_DIR}/sound.svg`,
+  '#menu-back-btn': `${URL_DIR}/back.svg`,
   '#menu-camera-btn': `${URL_DIR}/camera.svg`,
   '#player-card-btn': `${URL_DIR}/account.svg`,
   '#achieve-btn': `${URL_DIR}/badges.svg`,

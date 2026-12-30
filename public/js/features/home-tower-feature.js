@@ -132,6 +132,8 @@ import { wantsHiresDecos } from '../deco-hires.js?v=b8a7352d';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=2c09f704';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
+import { avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkToolSheet } from '../job-work-fx.js?v=1bb3ec1c';
+import { syncWorkCard } from '../ui/work-card.js';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=44e03be4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
@@ -756,24 +758,31 @@ function startWork(engine, rid) {
     engine.toast(check.msg);
     return false;
   }
-  const { PIXI } = engine;
-  const icon = new PIXI.Sprite(textureFromUrl(itemIcon(check.tool)));
-  standOnFeet(icon);
-  icon.scale.set(0.8);
-  icon.zIndex = 40;
-  engine.entityLayer.addChild(icon);
-  work = { rid, jobId: project.jobId, units: 0, energy: 0, nextAt: Date.now() + unitMs(), toolSprite: icon, tool: check.tool };
+  // I956: the tool bubble street projects have, over the head (it was an icon behind it).
+  const { root: bubble } = buildJobWorkBubble(engine.PIXI, { sheet: jobWorkToolSheet(check.tool), iconUrl: itemIcon(check.tool) });
+  bubble.x = engine.player.x;
+  bubble.y = jobWorkBubbleY(engine.player.y, avatarDrawnHeight(engine.player));
+  (engine.fxLayer || engine.entityLayer).addChild(bubble);
+  work = { rid, jobId: project.jobId, units: 0, energy: 0, nextAt: Date.now() + unitMs(), toolSprite: bubble, tool: check.tool };
   engine.pushActivity(`You start to ${check.req.verb} with your ${itemLabel(check.tool)}.`);
   closePanel();
   publish(engine, true);
   return true;
 }
 
+/** I956: what the card over the pack says of this run (js/ui/work-card.js), null when nobody works. */
+function workCardData(engine) {
+  if (!work) return null;
+  const project = activeProject(tower);
+  const req = project?.jobId === work.jobId ? projectRequirements(work.jobId, project.got).find((r) => r.id === work.rid) : null;
+  return req ? { title: req.desc, got: req.got, need: req.need, energy: work.energy, icon: itemIcon(work.tool), onStop: () => stopWork(engine, '') } : null;
+}
+
 function stopWork(engine, reason) {
   if (!work) return;
   const w = work;
   work = null;
-  if (w.toolSprite && !w.toolSprite.destroyed) w.toolSprite.destroy();
+  if (w.toolSprite && !w.toolSprite.destroyed) w.toolSprite.destroy({ children: true });
   if (reason) engine.prompt({ kicker: 'Tower Project', title: 'Work stopped', text: reason });
   // items/include/jobs.js cancelJobWork 451-455: the same thank-you as every project's.
   const project = activeProject(tower);
@@ -793,7 +802,7 @@ function tickWork(engine, now) {
   const p = engine.player;
   if (work.toolSprite && !work.toolSprite.destroyed && p) {
     work.toolSprite.x = p.x;
-    work.toolSprite.y = p.y - 96 + Math.sin(now / 120) * 4;
+    work.toolSprite.y = jobWorkBubbleY(p.y, avatarDrawnHeight(p));
   }
   if (now < work.nextAt) return;
   work.nextAt = Math.max(work.nextAt + unitMs(), now + (fast() ? 0 : unitMs() / 2));
@@ -805,7 +814,11 @@ function tickWork(engine, now) {
   if (!res.ok) return stopWork(engine, res.msg);
   work.units += 1;
   work.energy += res.energy;
-  if (p) engine.floatText(p.x, p.y - 118, `+1 ${res.req.verbPast}`, 0xf2c14e);
+  if (p) {
+    // Beside the bubble, as a street project's, and a little further out: "constructed" is a long word.
+    const at = jobWorkFloatPoint(p, null);
+    engine.floatText(at.x + 34, at.y, `+1 ${res.req.verbPast}`, 0xf2c14e);
+  }
   if (res.wear?.msg) engine.pushActivity(res.wear.msg);
   engine.updateHud();
   if (res.complete) {
@@ -2172,6 +2185,7 @@ export const homeTowerFeature = {
   onTick(dtMs, now, engine) {
     keepOnPlanks(engine);
     tickWork(engine, now);
+    syncWorkCard(HOME_TOWER_FEATURE_ID, workCardData(engine));
     tickSecrets(engine);
     autoplayStep(engine, now);
     publish(engine);

@@ -155,6 +155,15 @@ html[data-street-cards] .prompt-stack { visibility: hidden; }
 @media (max-width: 620px) { .prompt-stack { right: 16px; } }
 `;
 
+/** The stack's styles, once (js/ui/work-card.js docks in the same place). */
+export function installPromptStackStyle(doc) {
+  if (doc.getElementById('prompt-stack-style')) return;
+  const style = doc.createElement('style');
+  style.id = 'prompt-stack-style';
+  style.textContent = PROMPT_STACK_CSS;
+  doc.head?.appendChild(style);
+}
+
 /**
  * The stack.
  *   document, mount() -> host element (#game-root), viewHeight() -> the
@@ -183,12 +192,7 @@ export function createPromptStack(opts = {}) {
 
   function ensureRoot() {
     if (root?.isConnected) return root;
-    if (!doc.getElementById('prompt-stack-style')) {
-      const style = doc.createElement('style');
-      style.id = 'prompt-stack-style';
-      style.textContent = PROMPT_STACK_CSS;
-      doc.head?.appendChild(style);
-    }
+    installPromptStackStyle(doc);
     root = doc.getElementById('prompt-stack');
     if (!root) {
       root = doc.createElement('div');

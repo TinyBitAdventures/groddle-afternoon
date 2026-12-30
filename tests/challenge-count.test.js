@@ -42,10 +42,10 @@ function fakeEngine(client, inv = {}) {
 
 describe('the count', () => {
   it('reads got/need joined, nothing without a need', () => {
-    assert.equal(joinedCount(1, 3), '1/3 joined');
-    assert.equal(joinedCount(0, 1), '0/1 joined');
+    assert.equal(joinedCount(1, 3), '1 of 3 others joined');
+    assert.equal(joinedCount(0, 1), '0 of 1 other joined');
     assert.equal(joinedCount(2, 0), '');
-    assert.equal(withJoinedCount('Waiting for other players...', 1, 3), 'Waiting for other players... 1/3 joined');
+    assert.equal(withJoinedCount('Waiting for other players...', 1, 3), 'Waiting for other players... 1 of 3 others joined');
     assert.equal(withJoinedCount('Waiting for other players...', 1, 0), 'Waiting for other players...');
     assert.equal(challengeGot({ got: 2, have: 1 }), 2);
     assert.equal(challengeGot({ have: 1 }), 1);
@@ -59,17 +59,17 @@ describe('Game of Crowns prompts', () => {
     crownsFeature.restore({}, engine);
     assert.equal(crownsMpChallenge(CROWNS_TICKET, engine), true);
     client.fire('crown_waiting', { from: 7, text: 'Waiting for other players...', timeout: 60, got: 0, need: 3 });
-    assert.equal(prompts.at(-1), 'Waiting for other players... 0/3 joined');
+    assert.equal(prompts.at(-1), 'Waiting for other players... 0 of 3 others joined');
     client.fire('crown_waiting', { from: 7, text: 'Waiting for other players...', timeout: 60, got: 1, need: 3 });
-    assert.equal(prompts.at(-1), 'Waiting for other players... 1/3 joined');
+    assert.equal(prompts.at(-1), 'Waiting for other players... 1 of 3 others joined');
   });
   it('the street sees the count on the challenge, and a new count changes only an open prompt', () => {
     const ch = { from: { id: 4, name: 'Bo' }, title: 'Game of Crowns', text: 'Bo is looking for a challenger for Game of Crowns.', timeout: 60 };
     client.fire('crown_challenged', { ...ch, got: 0, need: 3 });
-    assert.equal(prompts.at(-1), 'Bo is looking for a challenger for Game of Crowns. 0/3 joined');
+    assert.equal(prompts.at(-1), 'Bo is looking for a challenger for Game of Crowns. 0 of 3 others joined');
     const n = prompts.length;
     client.fire('crown_challenged', { ...ch, got: 2, need: 3, update: true });
-    assert.equal(prompts.at(-1), 'Bo is looking for a challenger for Game of Crowns. 2/3 joined');
+    assert.equal(prompts.at(-1), 'Bo is looking for a challenger for Game of Crowns. 2 of 3 others joined');
     assert.ok(removed.includes(`p${n}`));
     client.fire('crown_challenged', { ...ch, from: { id: 5, name: 'Cy' }, got: 1, need: 3, update: true });
     assert.equal(prompts.length, n + 1, 'an update never opens a challenge prompt');
@@ -82,10 +82,10 @@ describe('race and Math Mayhem prompts', () => {
     const { engine, prompts } = fakeEngine(client);
     racesFeature.onTick(16, 0, engine);
     client.fire('race_challenged', { from: { id: 4, name: 'Bo' }, course: 'grab_em_good', text: "Bo is looking for a challenger for Grab 'Em Good.", timeout: 60, got: 0, need: 1 });
-    assert.equal(prompts.at(-1), "Bo is looking for a challenger for Grab 'Em Good. 0/1 joined");
+    assert.equal(prompts.at(-1), "Bo is looking for a challenger for Grab 'Em Good. 0 of 1 other joined");
   });
   it("Math Mayhem's street prompt counts like a challenge", () => {
-    assert.equal(MAYHEM_TEXT.joinPrompt('Di', 3, 3), 'Di wants to play Math Mayhem. 3/3 joined');
+    assert.equal(MAYHEM_TEXT.joinPrompt('Di', 3, 3), 'Di wants to play Math Mayhem. 3 of 3 others joined');
   });
 });
 

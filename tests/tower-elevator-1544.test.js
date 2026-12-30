@@ -147,7 +147,7 @@ describe('#1544: the floors take the keys', () => {
     assert.equal(oneClickVerbId({ classId: 'tower_elevator' }), 'ride');
     assert.deepEqual(GLITCH_ONE_CLICK_DOORS, { street_door: 'enter', paradise_exit: 'leave' });
     const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');
-    assert.match(game, /function openMenuOrDoor\(target\) \{\s*if \(\(isOneClickDoor\(target\) \|\| isModelHomeDoor\(target\)\) && !currentAction\) \{\s*const one = oneClickChoice\(target, \(\) => menuVerbsFor\(target\)\);\s*if \(one\?\.kind === 'run'\) \{/);
+    assert.match(game, /function openMenuOrDoor\(target\) \{[\s\S]{0,400}?if \(\(isOneClickDoor\(target\) \|\| isModelHomeDoor\(target\)\) && !currentAction\) \{\s*const one = oneClickChoice\(target, \(\) => menuVerbsFor\(target\)\);\s*if \(one\?\.kind === 'run'\) \{/);
   });
 
   it('the floor you are on stays in the keys\' path (aria-disabled) and its press is refused', () => {
