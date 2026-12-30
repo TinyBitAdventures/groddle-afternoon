@@ -19783,21 +19783,30 @@
     },
     {
       "id": "roof-horizon",
-      "title": "The view from a roof: a distant copy of the yard style's own furthest layers, near the eye, in the sky's haze, faded in only once the view has climbed well over the ground",
+      "title": "The view from a roof: the yard style's own far layers follow the view up, so one background stands behind the yard, the jump and the roof",
       "kind": "visual",
       "status": "kept",
       "where": [
         {
           "file": "public/js/roof-horizon.js",
-          "symbol": "ROOF_HORIZON, roofHorizonLayers, roofHorizonClimb, roofHorizonAlpha, roofHorizonY, roofHorizonItem, roofHorizonHazeStops"
+          "symbol": "ROOF_VIEW, roofViewClimb, roofViewRise"
         },
         {
           "file": "public/js/features/homes-feature.js",
-          "symbol": "drawLandscape `horizon` (horizonBox, horizonHaze, paintHazeCanvas); interiorBackground passes it"
+          "symbol": "drawLandscape `view` (fieldBack), viewRestBottom; the yard and a taller house's roof pass it"
+        },
+        {
+          "file": "public/js/sky-clock-view.js",
+          "symbol": "place `rise`"
+        },
+        {
+          "file": "public/game.js",
+          "symbol": "cameraRestBottomAt"
         }
       ],
-      "why": "Glitch had no house roof to stand on (the roof walk is ours: house-roof-walk, roof-hatch), so it never showed what lies past one. A home scene's far layers stand at ground level under the roof line, and from a roof the sky was empty (#2089, Osprey). Two of the scene style's own furthest layers (Tiny Speck's CC0 pieces, nothing drawn new) are drawn again at 0.72 of their size on the ground strip their layer already has (layerGround), their pieces half a spacing along, behind the style's own layers. They scroll sideways at their layer's own parallax and stay near the eye (their ground line 0.56 down the location view, sinking at most 70 px as the view climbs on), under the sky's own colours as haze: clear up high (stars and the moon stay bright), thin over the hills, the sky itself at their ground line. They show only once the view's bottom has climbed 140 to 300 px over where it rests (a one-floor house's roof, a taller house's top floor roof), so the yard looks as before from below. The home street has none: from a Tower's top its own hills are in view; the profile's picture leaves them out.",
-      "ruling": "Austin 2026-12-29 on /explainer/dec-29-night-check, A: \"lift or layer a soft parallax distant horizon (hills, silhouettes, clouds matching the home's yard style) gently above the roof line so stepping onto the roof rewards players with a scenic view without cluttering roof decor.\"",
+      "why": "Glitch had no house roof to stand on (the roof walk is ours: house-roof-walk, roof-hatch), so it never showed what lies past one. A home scene's far layers stood at ground level under the roof line, and from a roof the sky was empty (#2089, Osprey). The style's own layers (Tiny Speck's CC0 pieces, nothing drawn new) now follow a climbing view nearly all the way: the furthest falls behind by 0.05 of the climb and nearer ones by up to 0.2 more, by their own parallax, so the only change with height is a small one of perspective. The field runs on back under them, and the sun and moon go with the furthest hills. The climb is measured from where the camera rests for someone standing in the yard, so on the ground every piece stands where the style puts it. A taller house's roof is a scene of its own and is drawn from the same yard, so nothing jumps on the way down. The home street has none: from a Tower's top its own hills are in view.",
+      "ruling": "Austin 2026-12-29 on /explainer/dec-29-night-check, A: \"lift or layer a soft parallax distant horizon (hills, silhouettes, clouds matching the home's yard style) gently above the roof line so stepping onto the roof rewards players with a scenic view without cluttering roof decor.\" Then on the first version, a separate faded copy of the hills over the roof: \"I don't like how it differs as you get close to the edge. Also jumping off the edge showing show a different background. Whether you on the roof and jumping off the backside, the background should be more or less be the same. Except with a minor perspective due to the height difference.\"",
+      "noCompare": "No original to show: every piece is Tiny Speck's own drawing, unchanged; only how far it moves with the view is ours.",
       "rows": []
     }
   ]

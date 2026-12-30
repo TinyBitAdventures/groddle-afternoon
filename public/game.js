@@ -3931,9 +3931,21 @@ function cameraModeWorldHeight(height) {
   return cameraLookWorldHeight(height, phoneLine > 0 ? phoneLine : computerGroundBottom(), cameraLook.y);
 }
 
-// #681: `viewH` and `scale` ask for a stage not yet taken (measureStage's phoneSceneDrop).
-function activeCameraWorldHeight(anchorRatio = 0.75, { viewH = LOCATION_VIEW_H, scale = STAGE_SCALE } = {}) {
-  const deepest = deepestWalkableGroundY();
+/**
+ * #2089: the world y the location view's bottom rests at for a player standing on open ground at `floorY` (a house's
+ * back yard), on this screen: the usual camera's own rule, with that ground as the deepest floor and outdoors' camera
+ * height, so it is the same from the yard, in the air and on the roof (js/roof-horizon.js measures the climb from it).
+ */
+function cameraRestBottomAt(floorY) {
+  const viewH = LOCATION_VIEW_H;
+  let anchor = yCamOffsetAnchor(effectiveYCamOffset(currentStreet?.physics?.setting?.y_cam_offset, { homeInterior: false }), viewH);
+  if (TOUCH_PHONE && modernUi() && !(PINNED_VIEW_H > 0)) anchor = phoneCameraAnchor({ anchor, viewH, packReserve: PACK_VIEW_RESERVE, packCoverCss: cameraPackCoverCss, scale: STAGE_SCALE, clearance: MIN_GROUND_CLEARANCE, floorCoverCss: cameraFloorCoverCss });
+  return cameraTargetY(floorY, activeCameraWorldHeight(anchor, { floorY }), viewH, anchor) + viewH;
+}
+
+// #681: `viewH` and `scale` ask for a stage not yet taken (measureStage's phoneSceneDrop); #2089: `floorY` for a floor other than the deepest here.
+function activeCameraWorldHeight(anchorRatio = 0.75, { viewH = LOCATION_VIEW_H, scale = STAGE_SCALE, floorY = null } = {}) {
+  const deepest = floorY ?? deepestWalkableGroundY();
   const world = cameraWorldHeightForGround(bgLayer?.worldH || VIEW_H, deepest, viewH, anchorRatio);
   // GROUND LINE (G1146, report #617): a phone's canvas stops at the street's ground art, the feet kept over the pack row.
   // SCENE BOTTOM (G1157): a computer's at the street's or room's bottom (or ground line), by the same rule.
@@ -3941,7 +3953,7 @@ function activeCameraWorldHeight(anchorRatio = 0.75, { viewH = LOCATION_VIEW_H, 
   // HOUSE ZOOM (#1854): a home street zoomed in ends at its bottom too (computerGroundBottom is NaN there).
   const houseLine = houseZoomGroundLine({ worldH: bgLayer?.worldH, past: houseZoomPast(), packReserve: PACK_VIEW_RESERVE });
   const line = phoneLine > 0 ? phoneLine : houseLine > 0 ? houseLine : computerGroundBottom();
-  const floor = phoneLine > 0 ? deepest : groundFitFloorY();
+  const floor = phoneLine > 0 ? deepest : floorY ?? groundFitFloorY();
   const ground = line > 0
     ? phoneGroundWorldHeight({ worldHeight: world, groundLine: line, floorY: floor, packReserve: PACK_VIEW_RESERVE, packCoverCss: cameraPackCoverCss, scale, clearance: MIN_GROUND_CLEARANCE })
     : world;
@@ -19210,6 +19222,7 @@ const engine = {
    * drawn for the player goes through it (snapshotView; js/home-shot-render.js, the whole house).
    */
   withoutHighlights: (fn) => withoutHighlights(fn),
+  cameraRestBottomAt,
   viewAt(frame, fn) {
     if (!world || !frame) return fn();
     const was = { x: world.x, y: world.y };

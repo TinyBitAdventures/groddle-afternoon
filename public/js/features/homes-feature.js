@@ -522,7 +522,7 @@ import { DOOR_ACCESS_VERB, doorAccessVerb } from '../door-access.js?v=f90f04e1';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { farLayerTint, gradientColourAt, mixColour, starField } from '../sky-clock.js?v=1cff67cf';
-import { ROOF_HORIZON, roofHorizonAlpha, roofHorizonClimb, roofHorizonHazeStops, roofHorizonItem, roofHorizonLayers, roofHorizonY } from '../roof-horizon.js?v=a8f9e617';
+import { ROOF_VIEW, roofViewClimb, roofViewRise } from '../roof-horizon.js?v=a8f9e617';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, labQuarterHouseAllowed, labQuarterHouseChoices, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=389e2c38';
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownArchitectPlaque, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=08de637b';
@@ -2590,6 +2590,15 @@ export function shotGroundStacks(stacks, { decor = null, room = null, x0 = 0, dx
 }
 
 /**
+ * #2089: where the view's bottom rests for someone standing in the back yard (world y of the yard's own scene), which
+ * js/roof-horizon.js measures a climb from: the camera's own rule on this screen, or, for a picture's frame, the scene's bottom.
+ */
+function viewRestBottom(engine, root, picture = false) {
+  const y = picture ? NaN : Number(engine.cameraRestBottomAt?.(BACK_YARD_GROUND_Y));
+  return Number.isFinite(y) ? y : root.worldH;
+}
+
+/**
  * The house room. With `opts.yard` (the house, not a Tower floor) the back
  * yard comes first: the room starts at x0 = the yard's width, and the yard's
  * landscape (its style's look) fills x 0..x0 behind it.
@@ -2622,8 +2631,8 @@ function interiorBackground(engine, opts = {}) {
       moveNear,
       // The yard runs left from the house: what stands in its field is counted from there.
       lot: { left: x0, right: null },
-      // #2089: from a one-floor house's roof, the view (only a house whose room stands a roof line).
-      horizon: { worldH: () => root.worldH, on: () => Number.isFinite(root.room?.roofY) },
+      // #2089: the yard's background follows the view up, so it is the same from the roof (js/roof-horizon.js).
+      view: { restBottom: (picture) => viewRestBottom(engine, root, picture) },
     });
   }
   // I745: over a taller house's roof stands the same sky and land as over its yard, set a storey lower.
@@ -2633,17 +2642,18 @@ function interiorBackground(engine, opts = {}) {
     land = drawLandscape(engine, root, yardLook(shownYardStyle(engine)), `yard:${shownYardStyle(engine)}`, {
       width,
       groundY: BACK_YARD_GROUND_Y + ROOF_LAND_DROP,
-      lift: YARD_LIFT,
+      lift: YARD_LIFT + ROOF_LAND_DROP,
       skipNear: () => true,
       lot: { left: 0, right: null },
-      // #2089: the view from its roof (the land above sits a storey down, behind the room).
-      horizon: { worldH: () => root.worldH, on: () => Number.isFinite(root.room?.roofY) },
+      // #2089: the background of the yard below, from the same ground (a storey down) and the same left end.
+      view: { restBottom: (picture) => viewRestBottom(engine, root, picture) + ROOF_LAND_DROP, originX: houseX0(yardCult) },
     });
     // No yard beside this room: only what is over the roof line is outdoors (js/sky-clock.js homePlaceAt).
     root.outsideX = ROOF_OUTSIDE_X;
   }
   if (land) {
-    root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => land.update(camX, camY, vpW, skyH, vpH);
+    // game.js viewAt (a picture's own frame) gives no `reach`: its frame rests on the scene's bottom.
+    root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH, snap, lowest, reach) => land.update(camX, camY, vpW, skyH, vpH, reach === undefined);
     // #749 at home: the back yard's sky follows the clock, seen from the yard or the room.
     root.skyGradient = land.skyGradient;
     root.setSkyLook = (look) => {
@@ -3843,21 +3853,6 @@ function paintSkyCanvas(canvas, stops) {
   ctx.fillRect(0, 0, 2, 256);
 }
 
-/**
- * #2089: the haze over a roof's horizon (js/roof-horizon.js roofHorizonHazeStops): the sky's gradient (`stops`) with
- * the haze's opacity down the canvas, for a sky `ratio` (the location view's height over the canvas's) tall.
- */
-function paintHazeCanvas(canvas, stops, ratio = 1) {
-  paintSkyCanvas(canvas, stops);
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  const ramp = ctx.createLinearGradient(0, 0, 0, 256);
-  for (const [at, a] of roofHorizonHazeStops(ratio)) ramp.addColorStop(at, `rgba(0,0,0,${a})`);
-  ctx.globalCompositeOperation = 'destination-in';
-  ctx.fillStyle = ramp;
-  ctx.fillRect(0, 0, 2, 256);
-  ctx.globalCompositeOperation = 'source-over';
-}
-
 /** A style's sky colours (top to bottom, evenly spaced) as gradient stops. */
 const evenStops = (colors) => colors.map((c, i) => [i / Math.max(1, colors.length - 1), c]);
 
@@ -3976,10 +3971,12 @@ function artBaseLift(item) {
  * walkable field with its soil, what stands in the field (the `near` rows with
  * `inField`, counted from the house `lot`) and grass and plants along it. Item
  * y values are on the old 620 px street, moved down by `lift` and up by the
- * deeper field's rise (landscapeGeometry). Returns the parallax update for
- * bgLayer.updateParallax.
+ * deeper field's rise (landscapeGeometry). `view` (a house's yard, #2089): { restBottom()
+ * the location view's bottom at rest on the ground, originX what lies left of this scene's x 0 in
+ * the yard } has the layers follow the view up (js/roof-horizon.js). Returns the parallax
+ * update for bgLayer.updateParallax.
  */
-export function drawLandscape(engine, root, style, seed, { width, groundY, lift, skipNear = () => false, moveNear = null, lot = null, horizon = null }) {
+export function drawLandscape(engine, root, style, seed, { width, groundY, lift, skipNear = () => false, moveNear = null, lot = null, view = null }) {
   const { fieldTop, rise } = landscapeGeometry(style, groundY);
   const { PIXI } = engine;
   const artist = landscapeArtist(engine, root);
@@ -3995,7 +3992,9 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
   const daySkyTop = root.skyTop;
 
   const parallax = [];
-  const spanFor = (f) => width * f + VIEW_W * (1 - f) + 400;
+  const originX = Math.max(0, Number(view?.originX) || 0);
+  const layerW = width + originX;
+  const spanFor = (f) => layerW * f + VIEW_W * (1 - f) + 400;
   // G951: what the camera can show past the street's ends, the drawer open or the street narrower
   // than the view (js/landscape-reach.js); the field, soil and every layer reach it.
   const ground = landscapeWindow(width, 1, VIEW_W);
@@ -4049,7 +4048,7 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
     lc.zIndex = -90 + li;
     // A layer spans what the camera can reveal at its parallax rate.
     const span = spanFor(layer.f);
-    const win = landscapeWindow(width, layer.f, VIEW_W);
+    const win = landscapeWindow(layerW, layer.f, VIEW_W);
     if (layer.band) {
       const band = new PIXI.Graphics();
       const by = layer.band.y + lift - rise;
@@ -4067,7 +4066,7 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
       const gx0 = Math.min(-200, win.left - 50);
       const gw0 = Math.max(span, win.right) + 200 - gx0;
       const gh = fieldTop + 4 - gy;
-      strip.rect(gx0, gy, gw0, gh).fill(lg.color);
+      strip.rect(gx0, gy, gw0, gh + (view ? ROOF_VIEW.strip : 0)).fill(lg.color);
       strip.homeLayoutFills = [[gx0, gy, gw0, gh, lg.color, 1]];
       lc.addChild(strip);
     }
@@ -4079,55 +4078,19 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
     farLayers.push(lc);
   });
 
-  // #2089 (js/roof-horizon.js): from a roof, a distant copy of the furthest layers on their own ground, kept near the
-  // eye and faded in only once the view has climbed well over the ground, so nothing changes from below.
-  const horizonRows = horizon ? roofHorizonLayers(style, layerGround) : [];
-  let horizonBox = null;
-  let horizonHaze = null;
-  let horizonGroundY = 0;
-  if (horizonRows.length) {
-    horizonBox = new PIXI.Container();
-    horizonBox.zIndex = ROOF_HORIZON.z;
-    horizonBox.label = 'roof-horizon';
-    // A view of the moment, not part of the home: the profile's picture leaves it out (js/home-layout-scene.js).
-    horizonBox.publicPicture = PUBLIC_HIDE;
-    horizonBox.visible = false;
-    horizonBox.eventMode = 'none';
-    // Further than the yard's own: smaller, standing on its ground line (each layer scaled about it).
-    const k = ROOF_HORIZON.scale;
-    for (const { layer, li, ground } of horizonRows) {
-      const lc = new PIXI.Container();
-      const span = spanFor(layer.f) / k;
-      const reach = landscapeWindow(width, layer.f, VIEW_W);
-      const win = { left: reach.left / k, right: reach.right / k };
-      const strip = new PIXI.Graphics();
-      const gy = ground.y + lift - rise;
-      const gx0 = Math.min(-200, win.left - 50);
-      strip.rect(gx0, gy, Math.max(span, win.right) + 200 - gx0, ROOF_HORIZON.depth / k).fill(ground.color);
-      lc.addChild(strip);
-      drawLayerItems(lc, layer, li, win, span, (layer.items || []).map((item) => roofHorizonItem(item)), `${seed}:horizon`);
-      if (layer.alpha != null) lc.alpha = layer.alpha;
-      lc.pivot.set(0, gy);
-      lc.scale.set(k);
-      lc.y = gy;
-      lc.horizonF = layer.f;
-      horizonBox.addChild(lc);
-      horizonGroundY = gy;
-    }
-    root.addChild(horizonBox);
-    // The air between: the sky's own colours over the horizon, clear up high (the stars and the moon stay bright)
-    // and thickening towards it, so it reads as far off. Painted with the sky (the clock's paint below).
-    horizonHaze = gradientTexture(PIXI, ...style.sky);
-    horizonHaze.stops = evenStops(style.sky);
-    horizonHaze.ratio = 1;
-    paintHazeCanvas(horizonHaze.canvas, horizonHaze.stops, horizonHaze.ratio);
-    horizonHaze.sprite = new PIXI.Sprite(horizonHaze.texture);
-    horizonHaze.sprite.zIndex = ROOF_HORIZON.z + 0.5;
-    horizonHaze.sprite.label = 'roof-horizon-haze';
-    horizonHaze.sprite.publicPicture = PUBLIC_HIDE;
-    horizonHaze.sprite.visible = false;
-    horizonHaze.sprite.eventMode = 'none';
-    root.addChild(horizonHaze.sprite);
+  // #2089 (js/roof-horizon.js): as the layers follow the view up, the field runs on back under them, from the nearest
+  // of them down to its own back edge.
+  const nearest = view ? style.layers.reduce((best, layer, li) => (layer.f < 1 ? li : best), -1) : -1;
+  let fieldBack = null;
+  if (nearest >= 0) {
+    fieldBack = new PIXI.Graphics();
+    const reach = landscapeWindow(width, 1, VIEW_W);
+    fieldBack.rect(reach.left - 50, 0, reach.right - reach.left + 100, 1).fill(style.field);
+    // In front of them, as the field itself is: it hides the pieces' feet from the air as it does from the ground.
+    fieldBack.zIndex = -90 + nearest + 0.5;
+    fieldBack.label = 'roof-view-field';
+    fieldBack.visible = false;
+    root.addChild(fieldBack);
   }
 
   // The walkable field and the soil cross-section below it, as far as the camera can see (G951).
@@ -4193,14 +4156,8 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
     // The sun and moon ride the style's farthest layer (its smallest parallax), as its painted hills do.
     far: farOrbLayer(style.layers),
     paint: (next) => {
-      const stops = next ? [[0, next.stops[0]], [next.at, next.stops[1]], [1, next.stops[2]]] : evenStops(style.sky);
-      paintSkyCanvas(skyPaint.canvas, stops);
+      paintSkyCanvas(skyPaint.canvas, next ? [[0, next.stops[0]], [next.at, next.stops[1]], [1, next.stops[2]]] : evenStops(style.sky));
       skyPaint.texture.source?.update?.();
-      if (horizonHaze) {
-        horizonHaze.stops = stops;
-        paintHazeCanvas(horizonHaze.canvas, stops, horizonHaze.ratio);
-        horizonHaze.texture.source?.update?.();
-      }
       root.skyTop = next ? `#${hex6(next.stops[0])}` : daySkyTop;
     },
     tint: (next) => {
@@ -4208,8 +4165,6 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
       farLayers.forEach((lc, li) => {
         lc.tint = next ? farLayerTint(next.art, n > 1 ? (n - 1 - li) / (n - 1) : 1) : 0xffffff;
       });
-      // #2089: the horizon is further than the furthest layer: the most of the clock's tint.
-      if (horizonBox) horizonBox.tint = next ? farLayerTint(next.art, 1) : 0xffffff;
     },
   });
 
@@ -4222,39 +4177,23 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
     skyLookNow: clockSky.skyLookNow,
     meteorLayer: clockSky.meteorLayer,
     skyOrbLayer: clockSky.skyOrbLayer,
-    update(camX, camY, vpW, skyH, vpH = skyH) {
+    update(camX, camY, vpW, skyH, vpH = skyH, picture = false) {
       sky.x = camX;
       sky.y = camY;
       sky.width = vpW;
       sky.height = skyH;
-      for (const lc of parallax) lc.x = camX * (1 - lc.parallaxF);
-      if (horizonBox) {
-        // #2089: how far the view has climbed over where it rests on the ground; the scene says whether it has a roof.
-        const climb = horizon.on?.() === false ? 0 : roofHorizonClimb(horizon.worldH?.() ?? groundY, camY, vpH);
-        const alpha = roofHorizonAlpha(climb);
-        horizonBox.visible = alpha > 0.01;
-        // QA: how much of the horizon shows (0 to 100), written when it changes.
-        const shown = String(Math.round(alpha * 100));
-        if (shown !== horizonBox.qaShown) {
-          horizonBox.qaShown = shown;
-          engine.setData?.('roofHorizon', shown);
-        }
-        horizonHaze.sprite.visible = horizonBox.visible;
-        if (horizonBox.visible) {
-          horizonBox.alpha = alpha;
-          horizonBox.y = roofHorizonY({ camY, viewH: vpH, climb, groundY: horizonGroundY });
-          for (const lc of horizonBox.children) lc.x = camX * (1 - lc.horizonF);
-          // Over the sky exactly (its colours match where they meet), its haze down the location view (under the pack's strip).
-          const ratio = Math.round((vpH / (skyH || vpH)) * 100) / 100;
-          if (ratio !== horizonHaze.ratio) {
-            horizonHaze.ratio = ratio;
-            paintHazeCanvas(horizonHaze.canvas, horizonHaze.stops, ratio);
-            horizonHaze.texture.source?.update?.();
-          }
-          Object.assign(horizonHaze.sprite, { x: camX, y: camY, width: vpW, height: skyH, alpha: (alpha / ROOF_HORIZON.alpha) * ROOF_HORIZON.mist });
-        }
+      const climb = view ? roofViewClimb(view.restBottom(picture), camY, vpH) : 0;
+      for (const lc of parallax) {
+        lc.x = camX * (1 - lc.parallaxF) - originX * lc.parallaxF;
+        lc.y = -roofViewRise(climb, lc.parallaxF);
       }
-      clockSky.place(camX, camY, vpW, skyH, vpH);
+      if (fieldBack) {
+        const up = roofViewRise(climb, style.layers[nearest].f);
+        fieldBack.visible = up > 0;
+        fieldBack.y = fieldTop - up;
+        fieldBack.scale.y = up + 4;
+      }
+      clockSky.place(camX, camY, vpW, skyH, vpH, roofViewRise(climb, Math.min(...style.layers.map((l) => l.f))));
     },
   };
 }

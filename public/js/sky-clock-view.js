@@ -61,7 +61,7 @@ export const STAR_FIELD_MIN = Object.freeze({ w: 2048, h: 900 });
  * `starZ` / `meteorZ`: where the stars and the meteors stand among the parent's children (the stars
  * just over the sky, the meteors in front of the furthest piece and behind the nearer ones).
  * `orbZ`: the sun and moon's place, just over the stars and behind every piece.
- * Returns { setSkyLook(look) -> changed, skyLookNow(), meteorLayer(), skyOrbLayer(), place(camX, camY, vpW, skyH, vpH) }.
+ * Returns { setSkyLook(look) -> changed, skyLookNow(), meteorLayer(), skyOrbLayer(), place(camX, camY, vpW, skyH, vpH, rise) }.
  */
 export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, starZ = -99.5, meteorZ = -98.5, orbZ = -99.4, streetW = 0, horizonY = 0, far = null, field = STAR_FIELD_MIN } = {}) {
   let key = 'day';
@@ -151,7 +151,7 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
     tint(next);
     return true;
   };
-  const place = (camX, camY, vpW, skyH, vpH = skyH) => {
+  const place = (camX, camY, vpW, skyH, vpH = skyH, rise = 0) => {
     lastSkyH = Math.max(1, Number(skyH) || 1);
     if (meteors) Object.assign(meteors, { x: camX, y: camY, viewW: vpW, viewH: skyH });
     if (orbs) {
@@ -163,7 +163,8 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
       orbs.viewH = vpH;
       orbs.camX = camX;
       orbs.camY = camY;
-      orbs.layerY = skyHorizon > 0 ? -camY : 0;
+      // #2089: `rise`, how far a yard's furthest hills have followed the view up: the sun and moon go with them.
+      orbs.layerY = skyHorizon > 0 ? -camY - rise : 0;
       orbs.horizonY = skyHorizon;
       orbs.skyBandH = skyBandH;
       // Kept for `?skyorbdepth=layer` QA mode: the farthest layer's left end and span in the view.

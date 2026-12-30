@@ -1,20 +1,19 @@
 /**
- * #2089 (Osprey; Austin's pick A on /explainer/dec-29-night-check): "when I climb out on my roof all I see is the
- * empty sky. I was hoping I would see the panorama of the world around me." A home scene's far layers stand at
- * ground level, under the roof line. js/roof-horizon.js draws a distant copy of the yard or street style's own
- * furthest layers, on their own ground, near the eye, faded in only once the view has climbed well over the
- * ground (so the yard and the street look as before from below). This checks the pure rules, then runs the real
- * drawLandscape on a fake Pixi for every built yard and street look: from the ground nothing shows; from a roof
- * the horizon is there, made of the look's own pieces, standing on ground that reaches down past the view's
- * bottom (nothing floats), with its hills above the roof's line on screen.
+ * #2089 (Osprey: "when I climb out on my roof all I see is the empty sky"; Austin 2026-12-29: on the roof or jumping
+ * off the back of it, the background stays more or less the same, but for a minor change of perspective with the
+ * height). A house's yard has one background: its style's own layers follow the view up (js/roof-horizon.js). This
+ * checks the pure rules, then runs the real drawLandscape on a fake Pixi for every built yard look: from the ground
+ * each layer stands where it always did; as the view climbs each moves smoothly and stays near its place in the view,
+ * nearer ones sinking more; no sky shows between the hills and the field; and a two-floor house's roof, a scene of
+ * its own, shows the same pieces at the same places as the yard under it.
  * Run: node --test tests/roof-horizon-2089.test.js
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { before, describe, it } from 'node:test';
 
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
-import { ROOF_HORIZON, roofHorizonAlpha, roofHorizonClimb, roofHorizonHazeStops, roofHorizonItem, roofHorizonLayers, roofHorizonY } from '../public/js/roof-horizon.js?v=a8f9e617';
+import { readFileSync } from 'node:fs';
+import { roofViewClimb, roofViewRise } from '../public/js/roof-horizon.js';
 
 /** A fake Graphics that keeps its rectangles. */
 class RectGraphics extends Display {
@@ -42,148 +41,116 @@ before(async () => {
   styles = await import('../public/js/home-styles.js?v=7a8a172f');
 });
 
-describe('#2089 roof horizon rules', () => {
-  it('fades in only once the view has climbed well over its rest', () => {
-    assert.equal(roofHorizonClimb(740, -60, 800), 0, 'resting on the ground: no climb');
-    assert.equal(roofHorizonClimb(740, 40, 800), 0, 'never under 0');
-    assert.equal(roofHorizonClimb(740, -426, 800), 366);
-    assert.equal(roofHorizonAlpha(0), 0);
-    assert.equal(roofHorizonAlpha(ROOF_HORIZON.fadeFrom), 0);
-    assert.equal(roofHorizonAlpha(ROOF_HORIZON.fadeTo), ROOF_HORIZON.alpha);
-    assert.equal(roofHorizonAlpha(5000), ROOF_HORIZON.alpha);
-    const mid = roofHorizonAlpha((ROOF_HORIZON.fadeFrom + ROOF_HORIZON.fadeTo) / 2);
-    assert.ok(mid > 0.3 && mid < 0.7, `halfway is about half (${mid})`);
+describe('#2089 how the layers follow the view up', () => {
+  it('counts the climb from where the view rests on the ground', () => {
+    assert.equal(roofViewClimb(740, -60, 800), 0, 'resting on the ground: no climb');
+    assert.equal(roofViewClimb(740, 40, 800), 0, 'never under 0');
+    assert.equal(roofViewClimb(740, -426, 800), 366);
+    assert.equal(roofViewClimb(undefined, 0, 800), 0);
   });
 
-  it('stands its ground line near the eye, sinking only a little as the view climbs on', () => {
-    const at = (climb) => roofHorizonY({ camY: -400, viewH: 800, climb, groundY: 500 }) + 500 - -400;
-    assert.equal(at(ROOF_HORIZON.fadeTo), Math.round(800 * ROOF_HORIZON.groundAt));
-    assert.ok(at(ROOF_HORIZON.fadeTo + 200) > at(ROOF_HORIZON.fadeTo));
-    assert.equal(at(99999) - at(ROOF_HORIZON.fadeTo), ROOF_HORIZON.driftMax);
-  });
-
-  it('hazes clear up high (the stars stay bright), thin over the hills, thick at their ground line and under it', () => {
-    const stops = roofHorizonHazeStops(1);
-    assert.deepEqual(stops[0], [0, 0]);
-    assert.deepEqual(stops[1], [ROOF_HORIZON.hazeFrom, 0]);
-    assert.ok(stops[2][1] > 0.3 && stops[2][1] < 0.6);
-    assert.ok(Math.abs(stops.at(-2)[0] - (ROOF_HORIZON.groundAt + ROOF_HORIZON.mistBelow)) < 0.001 && stops.at(-2)[1] === 1);
-    for (let i = 1; i < stops.length; i += 1) assert.ok(stops[i][0] >= stops[i - 1][0] && stops[i][1] >= stops[i - 1][1], 'never thins going down');
-    // The canvas runs on under the location view (the pack's strip): the stops follow the view, not the canvas.
-    const short = roofHorizonHazeStops(600 / 732);
-    assert.ok(Math.abs(short.at(-2)[0] - (ROOF_HORIZON.groundAt + ROOF_HORIZON.mistBelow) * (600 / 732)) < 0.001);
-  });
-
-  it('copies the furthest layers that stand on ground, furthest first, their pieces between the yard\'s own', () => {
-    const look = { layers: [{ f: 0.5, items: [{ s: 'a' }] }, { f: 0.08, items: [{ s: 'b' }] }, { f: 0.02, items: [] }, { f: 0.16, items: [{ s: 'c' }] }, { f: 0.1, items: [{ s: 'sky' }] }] };
-    const groundOf = (_look, layer) => (layer.items[0].s === 'sky' ? null : { y: 400, color: 1 });
-    assert.deepEqual(roofHorizonLayers(look, groundOf).map((r) => r.li), [1, 3]);
-    assert.deepEqual(roofHorizonItem({ s: 'x', every: 760, offset: 10 }), { s: 'x', every: 760, offset: 390 });
-    // Tiny Speck's pinehills_distant_1 (2038 px at 0.34: 693 px drawn) every 900 leaves gaps: closed to 0.7 of its width.
-    const pine = roofHorizonItem({ s: 'pinehills_distant_1', w: 2038, h: 668, scale: 0.34, every: 900 });
-    assert.equal(pine.every, Math.round(2038 * 0.34 * ROOF_HORIZON.close));
-    assert.equal(pine.offset, Math.round(pine.every * ROOF_HORIZON.shift));
-    assert.equal(roofHorizonItem({ s: 'tree', w: 100, scale: 0.5, every: 30 }).every, 30, 'already close: kept');
+  it('keeps every layer near its place in the view, the nearer sinking a little more', () => {
+    for (const f of [0.02, 0.1, 0.3, 0.55, 0.9]) {
+      const sinks = 400 - roofViewRise(400, f);
+      assert.ok(sinks > 0 && sinks < 100, `f ${f} sinks ${sinks} of a 400 px climb`);
+      assert.equal(roofViewRise(0, f), 0);
+    }
+    assert.ok(roofViewRise(400, 0.05) > roofViewRise(400, 0.5));
+    assert.equal(roofViewRise(400, 1), 0, 'what scrolls with the ground stays on it');
   });
 });
 
-describe('#2089 the horizon in every yard and street look', () => {
+describe('#2089 one background in every yard look', () => {
   const VIEW_H = 800;
-  const engine = () => {
-    const data = {};
-    return { PIXI: pixi, renderer: null, data, setData: (k, v) => { data[k] = v; } };
-  };
-  function scene(look, { groundY, worldH }) {
-    const eng = engine();
+  const PLAY_H = 668; // over the pack's strip
+  const WORLD_H = 740;
+  const X0 = 760;
+  const DROP = 460;
+  const looks = () => styles.INTERIOR_STYLES.filter((r) => r.built).map((r) => [r.key, styles.yardLook(r.key)]);
+  function scene(look, { width = 1700, drop = 0, view } = {}) {
     const root = new pixi.Container();
-    const land = drawLandscape(eng, root, look, 'seed', { width: 2400, groundY, lift: 60, horizon: { worldH: () => worldH } });
-    const box = root.children.find((c) => c.label === 'roof-horizon');
-    return { eng, root, land, box };
+    const land = mod.drawLandscape({ PIXI: pixi, renderer: null, setData() {} }, root, look, 'seed', { width, groundY: mod.BACK_YARD_GROUND_Y + drop, lift: 60 + drop, view });
+    return {
+      root,
+      layers: root.children.filter((c) => Number.isFinite(c.parallaxF)),
+      field: root.children.find((c) => c.label === 'roof-view-field'),
+      at: (camX, camY) => land.update(camX, camY, 1280, VIEW_H, PLAY_H),
+    };
   }
-  let drawLandscape;
-  before(() => {
-    ({ drawLandscape } = mod);
+  const yard = (look) => scene(look, { view: { restBottom: () => WORLD_H } });
+  const rest = WORLD_H - PLAY_H;
+
+  it('from the ground each layer stands where the style puts it, as without the view', () => {
+    for (const [key, look] of looks()) {
+      const a = yard(look);
+      const b = scene(look);
+      a.at(300, rest);
+      b.at(300, rest);
+      assert.deepEqual(a.layers.map((l) => [l.x, Math.abs(l.y)]), b.layers.map((l) => [l.x, 0]), key);
+      assert.equal(a.field.visible, false, key);
+      assert.equal(b.field, undefined, `${key}: only a house's yard has it`);
+    }
   });
 
-  for (const kind of ['yard', 'street']) {
-    it(`${kind} looks: nothing from the ground, the look's own far pieces from a roof`, () => {
-      const rows = kind === 'yard' ? styles.INTERIOR_STYLES.filter((r) => r.built).map((r) => [r.key, styles.yardLook(r.key)]) : styles.EXTERIOR_STYLES.filter((r) => r.built).map((r) => [r.key, styles.streetLook(r.key)]);
-      assert.ok(rows.length > 10);
-      const groundY = kind === 'yard' ? mod.BACK_YARD_GROUND_Y : mod.STREET_GROUND_Y;
-      const worldH = kind === 'yard' ? 740 : mod.STREET_WORLD_H;
-      let with_ = 0;
-      for (const [key, look] of rows) {
-        const { eng, root, land, box } = scene(look, { groundY, worldH });
-        const want = roofHorizonLayers(look, mod.layerGround);
-        if (!want.length) {
-          assert.equal(box, undefined, `${key}: no ground-standing layer, no horizon`);
-          continue;
-        }
-        with_ += 1;
-        assert.equal(box.zIndex, ROOF_HORIZON.z);
-        assert.equal(box.publicPicture, 'hide', `${key}: left out of the profile's picture`);
-        // On the ground (the view resting on the world's bottom), and in a jump.
-        land.update(300, worldH - VIEW_H, 1280, VIEW_H, VIEW_H);
-        assert.equal(box.visible, false, `${key}: hidden from the ground`);
-        const haze = root.children.find((c) => c.label === 'roof-horizon-haze');
-        assert.equal(haze.visible, false, `${key}: no haze from the ground`);
-        assert.equal(eng.data.roofHorizon, '0');
-        land.update(300, worldH - VIEW_H - 100, 1280, VIEW_H, VIEW_H);
-        assert.equal(box.visible, false, `${key}: hidden in a jump`);
-        // From a one-floor house's roof (the view's bottom ~370 px over its rest).
-        const camY = worldH - VIEW_H - 370;
-        land.update(300, camY, 1280, VIEW_H, VIEW_H);
-        assert.equal(box.visible, true, `${key}: shown from the roof`);
-        assert.equal(haze.visible, true);
-        assert.ok(haze.zIndex > box.zIndex && haze.zIndex < -90, `${key}: haze over the horizon, under the look's own layers`);
-        assert.ok(Math.abs(haze.alpha - ROOF_HORIZON.mist * box.alpha / ROOF_HORIZON.alpha) < 1e-9);
-        assert.deepEqual([haze.x, haze.y, haze.width, haze.height], [300, camY, 1280, VIEW_H], `${key}: haze lies exactly over the sky`);
-        assert.equal(haze.publicPicture, 'hide');
-        assert.ok(box.alpha > 0.8 && box.alpha <= ROOF_HORIZON.alpha);
-        assert.equal(box.children.length, want.length);
-        box.children.forEach((lc, i) => {
-          const layer = want[i].layer;
-          assert.equal(lc.horizonF, layer.f);
-          assert.equal(lc.x, 300 * (1 - layer.f), `${key}: scrolls at its layer's parallax`);
-          const [strip, ...pieces] = lc.children;
-          assert.ok(pieces.length > 0, `${key}: has pieces`);
-          // Smaller (further off), scaled about its own ground line, which stays where it is.
-          const k = ROOF_HORIZON.scale;
-          assert.equal(lc.scale.x, k);
-          const r = strip.rects[0];
-          assert.equal(lc.pivot.y, r.y);
-          assert.equal(lc.y, r.y);
-          // Its ground reaches past the view's bottom: no sky under the hills.
-          assert.ok(box.y + r.y + r.h * k > camY + VIEW_H + 200, `${key}: ground runs under the view`);
-          assert.ok(lc.x + r.x * k <= 300 && lc.x + (r.x + r.w) * k >= 300 + 1280, `${key}: ground runs across the view`);
-        });
-        // The nearest layer's ground line stands groundAt down the view.
-        const near = box.children.at(-1).children[0].rects[0];
-        const wantAt = VIEW_H * ROOF_HORIZON.groundAt + Math.min(ROOF_HORIZON.driftMax, (370 - ROOF_HORIZON.fadeTo) * ROOF_HORIZON.drift);
-        assert.ok(Math.abs(box.y + near.y - camY - wantAt) <= 1, `${key}: ground line at ${box.y + near.y - camY}, want ${wantAt}`);
+  it('climbing, each layer moves as smoothly as the view and never jumps or swaps', () => {
+    for (const [key, look] of looks()) {
+      const a = yard(look);
+      let last = null;
+      for (let climb = 0; climb <= 840; climb += 10) {
+        a.at(300, rest - climb);
+        const now = a.layers.map((l) => l.y - (rest - climb)); // where it stands in the view
+        if (last) now.forEach((y, i) => assert.ok(y - last[i] >= 0 && y - last[i] <= (a.layers[i].parallaxF < 1 ? 2.5 : 10.001), `${key} layer ${i} at climb ${climb}: ${y - last[i]}`));
+        last = now;
       }
-      assert.ok(with_ >= rows.length * 0.8, `${kind}: most looks have a horizon (${with_} of ${rows.length})`);
-    });
-  }
-
-  it('a scene that says it has no roof shows none however high the view goes', () => {
-    const eng = engine();
-    const root = new pixi.Container();
-    const land = drawLandscape(eng, root, styles.yardLook(styles.START_YARD_STYLE), 's', { width: 2000, groundY: mod.BACK_YARD_GROUND_Y, lift: 60, horizon: { worldH: () => 740, on: () => false } });
-    land.update(0, -1000, 1280, 800, 800);
-    assert.equal(root.children.find((c) => c.label === 'roof-horizon').visible, false);
+    }
   });
 
-  it('the home street asks for none: a Tower top already has the street\'s own hills in view', () => {
-    const src = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');
-    assert.equal(src.match(/\n\s+horizon: \{/g).length, 2);
-    const street = src.slice(src.indexOf('function streetBackground('));
-    assert.doesNotMatch(street.slice(0, street.indexOf('\n}\n')), /horizon: \{/);
+  it('from the roof the field runs back to the nearest layer, across the whole view', () => {
+    for (const [key, look] of looks()) {
+      const a = yard(look);
+      const { fieldTop } = mod.landscapeGeometry(look, mod.BACK_YARD_GROUND_Y);
+      a.at(300, rest - 370);
+      const f = a.field;
+      const near = a.layers.filter((l) => l.parallaxF < 1).at(-1);
+      assert.equal(f.visible, true, key);
+      assert.ok(Math.abs(f.y - (fieldTop + near.y)) < 1e-9, `${key}: starts where the field's back edge rose to`);
+      assert.ok(f.y + f.scale.y >= fieldTop, `${key}: reaches the field`);
+      assert.ok(f.zIndex > near.zIndex && f.zIndex < -40, `${key}: over the layers, under the field`);
+      const r = f.rects[0];
+      assert.ok(r.x <= 300 && r.x + r.w >= 300 + 1280, `${key}: across the view`);
+    }
   });
 
-  it('without the horizon option nothing is added (Tower floors, apartments)', () => {
-    const root = new pixi.Container();
-    drawLandscape(engine(), root, styles.yardLook(styles.START_YARD_STYLE), 's', { width: 2000, groundY: mod.BACK_YARD_GROUND_Y, lift: 60 });
-    assert.equal(root.children.find((c) => c.label === 'roof-horizon'), undefined);
+  it('a two-floor house\'s roof shows the yard\'s own pieces where the yard shows them', () => {
+    for (const [key, look] of looks()) {
+      const below = yard(look);
+      const above = scene(look, { width: 1700 - X0, drop: DROP, view: { restBottom: () => WORLD_H + DROP, originX: X0 } });
+      // The same eye: x 0 upstairs is X0 in the yard, and upstairs the yard's ground lies DROP further down.
+      const camY = rest - 700;
+      below.at(X0 + 100, camY);
+      above.at(100, camY + DROP);
+      above.layers.forEach((l, i) => {
+        const b = below.layers[i];
+        const pic = (scn, layer, camX, cy) => layer.children.filter((c) => !c.rects).map((c) => [Math.round((layer.x + c.x - camX) * 100) / 100, Math.round((layer.y + c.y - cy) * 100) / 100]).filter(([x]) => x > -200 && x < 1480);
+        assert.deepEqual(pic(above, l, 100, camY + DROP), pic(below, b, X0 + 100, camY), `${key} layer ${i}`);
+      });
+    }
+  });
+});
+
+describe('#2089 where the climb is measured from', () => {
+  const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
+
+  it('the camera\'s own rest in the yard on this screen, the same from both scenes; a picture\'s frame, the scene\'s bottom', () => {
+    const game = src('game.js');
+    const fn = game.slice(game.indexOf('function cameraRestBottomAt('), game.indexOf('function activeCameraWorldHeight('));
+    assert.match(fn, /homeInterior: false/, 'outdoors\' camera height wherever the player stands');
+    assert.match(fn, /return cameraTargetY\(floorY, activeCameraWorldHeight\(anchor, \{ floorY \}\), viewH, anchor\) \+ viewH;/);
+    const homes = src('js/features/homes-feature.js');
+    assert.equal(homes.split('viewRestBottom(engine, root, picture)').length - 1, 2, 'the yard, and a taller house\'s roof');
+    assert.match(homes, /viewRestBottom\(engine, root, picture\) \+ ROOF_LAND_DROP, originX: houseX0\(yardCult\)/);
+    // viewAt gives no `reach`, the live view always does.
+    assert.match(game, /updateParallax\?\.\(frame\.x, frame\.y, frame\.w, frame\.h, frame\.h \+ PACK_VIEW_RESERVE, parallaxSnap\(\)\);/);
+    assert.match(homes, /land\.update\(camX, camY, vpW, skyH, vpH, reach === undefined\)/);
   });
 });

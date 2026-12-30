@@ -3090,10 +3090,8 @@
     "ours: * The roof hatch (#1008 / #1009; ours, inventions roof-hatch). Austin 2026-12-05: \"The": "roof-hatch"
   },
   "public/js/roof-horizon.js": {
-    "glitch-had-none: * Glitch had no house roof to stand on (the roof walk is ours:": "roof-horizon",
-    "invented: * The view from a roof (#2089, ours, inventions roof-horizon; Austin 2026-12-29 on": "roof-horizon",
-    "ours: * The view from a roof (#2089, ours, inventions roof-horizon; Austin 2026-12-29 on": "roof-horizon",
-    "ours: had no house roof to stand on (the roof walk is ours: roof-hatch.js, #1081, I745), so it never had": "roof-horizon"
+    "invented: * The view from a roof (#2089, ours, inventions roof-horizon). Osprey: \"when I climb out on my": "roof-horizon",
+    "ours: * The view from a roof (#2089, ours, inventions roof-horizon). Osprey: \"when I climb": "roof-horizon"
   },
   "public/js/rooftop.js": {
     "invented: * Rooftops (#1008 / #1009; ours, inventions flat-roof-lines, tower-flat-top-line,": "rooftop-jump-off",
