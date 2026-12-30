@@ -3350,6 +3350,8 @@
   },
   "public/js/solo-feats.js": {
     "not-source: vog_text, url, epic_id, game_day). Goals are not in GSJS:": "ours-solo-feats",
+    "ours: * Feats of ours with days of their own instead of a turn: online": "night-lights-feat",
+    "ours: I282: Night Lights (ours), the shared Feat that only runs on the days the": "night-lights-feat",
     "remake-own: * solo adaptation. A game week is the remake's own calendar": "ours-solo-feats"
   },
   "public/js/sound-board.js": {

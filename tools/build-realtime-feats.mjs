@@ -11,6 +11,8 @@
  *    Feats in game_day order (feats-mp.js SCHEDULE), the game day's length
  *    (a streak counts once per street per game day) and quick_on_your_feat's
  *    30 minutes;
+ *  - the event Feats (solo-feats.js EVENT_FEATS, I282: never in the order; the
+ *    server gives them their days, feats_night.go) in the same shape;
  *  - per wired Feat: its title, epic, the three goals (feats-mp.js GOALS,
  *    the floor) and one player's share of the minimum (the run's goals
  *    scale with yesterday's active players, G656, up to goalPlayersMax),
@@ -30,7 +32,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
-import { FEAT_BY_ID, SOLO_FEATS } from '../public/js/solo-feats.js?v=b02dc62f';
+import { EVENT_FEATS, FEAT_BY_ID, SOLO_FEATS } from '../public/js/solo-feats.js?v=b02dc62f';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 import {
   CIGAR_PLACES,
@@ -58,7 +60,7 @@ export const OUT_SERVER = serverPath('data', 'feats.json');
 /** The server's table from the game's rules. */
 export function featTable() {
   const feats = {};
-  for (const id of MP_ORDER) {
+  for (const id of [...MP_ORDER, ...EVENT_FEATS.map((f) => f.id)]) {
     const f = FEAT_BY_ID[id];
     const p = MP_PACE[id];
     if (!p) throw new Error(`feats-mp.js MP_PACE has no row for ${id}`);

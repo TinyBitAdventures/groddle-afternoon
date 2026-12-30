@@ -18110,6 +18110,26 @@
       "rows": []
     },
     {
+      "id": "night-lights-feat",
+      "title": "Night Lights, a shared Feat for setting Fireflies free after dark",
+      "kind": "feature",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/solo-feats.js",
+          "symbol": "EVENT_FEATS"
+        },
+        {
+          "file": "public/js/feats-mp.js",
+          "symbol": "nightLine"
+        }
+      ],
+      "why": "Glitch had Fireflies, jars and shared Feats, but no Feat about Fireflies and no night event. It runs only on the days the realtime server is given (feats_night.go, -night-lights), and is off without them.",
+      "ruling": "Austin 2026-12-29 (Ideas tab I282, marked to build): the smaller version, one Feat; no night drinks and no half price packs. Switched off until he sets its days.",
+      "noCompare": "An addition of ours, not a change to something Glitch drew.",
+      "rows": []
+    },
+    {
       "id": "tower-guestbook",
       "title": "A guestbook on the ground floor of every Tower",
       "kind": "feature",

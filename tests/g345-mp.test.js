@@ -103,7 +103,7 @@ describe('the server table (tools/build-realtime-feats.mjs)', () => {
   });
 
   it('cites a pace for every wired Feat and acts only where the source fixes the amount', () => {
-    assert.deepEqual(Object.keys(MP_PACE).sort(), [...MP_ORDER].sort());
+    assert.deepEqual(Object.keys(MP_PACE).sort(), [...MP_ORDER, 'night_lights'].sort(), 'the turns, and Night Lights on days of its own (I282)');
     for (const [id, p] of Object.entries(MP_PACE)) assert.ok(p.source && !/—/.test(p.source), id);
     assert.deepEqual(Object.keys(MP_ACTS).sort(), ['qurazy_quoin_collecting', 'streaking', 'visiting_stones']);
   });
@@ -522,7 +522,7 @@ describe('the feature keeps solo as it was', () => {
   it('gates every shared path on multiplayer', () => {
     assert.match(feature, /function increment\(engine, featId, amount, opts = \{\}\) \{\n  \/\/ Multiplayer: today's shared Feat, counted by the server \(feats\.go\)\.\n  if \(mpMode\) return mpReport/);
     assert.match(feature, /function reopenDue\(engine, now = Date\.now\(\)\) \{\n  if \(mpMode\) return \[\];/);
-    assert.match(feature, /if \(mpMode\) return \{ \.\.\.state, applied: \[\.\.\.mpLists\.applied\], rewarded: \[\.\.\.mpLists\.rewarded\], mpRun: mpLists\.run, owed: owedSave\(owed\) \};\n    return state;/);
+    assert.match(feature, /if \(mpMode\) return \{ \.\.\.state, applied: \[\.\.\.mpLists\.applied\], rewarded: \[\.\.\.mpLists\.rewarded\], mpRun: mpLists\.run, owed: owedSave\(owed\), \.\.\.\(mpEvent \? \{ event: mpEvent \} : \{\}\) \};\n    return state;/);
     assert.match(feature, /if \(mpMode\) ensureMp\(engine\);\n    else applyDemo\(engine\);/);
   });
 

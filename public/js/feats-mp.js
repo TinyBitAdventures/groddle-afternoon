@@ -78,7 +78,7 @@
  * street per Feat (MP_ACTS).
  */
 
-import { FEAT_BY_ID, QUICK_MS, REWARD_ITEM, SOLO_FEATS, WIRED_FEATS, vogTextFor } from './solo-feats.js?v=b02dc62f';
+import { FEAT_BY_ID, NIGHT_LIGHTS, QUICK_MS, REWARD_ITEM, SOLO_FEATS, WIRED_FEATS, vogTextFor } from './solo-feats.js?v=b02dc62f';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=fbd5cf0d';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
@@ -142,6 +142,8 @@ export const MP_PACE = Object.freeze({
   makeup_feat_redux: pace(3, 15_000, 3, 'ours: a line of up to 3 points every 15 s'),
   // bag_butler.js 3802-3805: +2 a package; ours: one every 6 s, the Butler's own pace (homes_help.go butlerEvery).
   visiting_stones: pace(2, 6_000, 2, 'ours: a package every 6 s (homes_help.go butlerEvery); bag_butler.js 3802-3805 +2'),
+  // I282: ten full jars at once, then a jar a minute (the server sees each Firefly: feats_night.go).
+  [NIGHT_LIGHTS]: pace(7, 60_000, 70, 'ours: ten jars at once, then a jar a minute'),
 });
 
 /** Feats whose reports name what was done: a fixed amount and a dedupe key. */
@@ -234,6 +236,58 @@ export function epicSizes() {
   const out = {};
   for (const f of SOLO_FEATS) if (f.epic_id) out[f.epic_id] = (out[f.epic_id] || 0) + 1;
   return out;
+}
+
+/**
+ * I282: an event Feat's days as feat_state sends them ({ feat, start, end }, on this page's clock), or
+ * null. Its runs take the place of the turns they fall on (feats_night.go).
+ */
+export function eventFromServer(raw, offset = 0) {
+  if (!raw || !FEAT_BY_ID[raw.feat] || !(whole(raw.end) > whole(raw.start))) return null;
+  return { feat: String(raw.feat), start: localTime(raw.start, offset), end: localTime(raw.end, offset) };
+}
+
+/** Whether the Feat run around time t is one of the event's. */
+export const inEvent = (event, t) => Boolean(event) && t >= event.start && t < event.end;
+
+/** I282: Ur's night (game-day.js daylightState: 21:00 to 5:00, 80 minutes every four hours): { night, until } the next dusk or dawn. */
+export function nightAt(now) {
+  const into = (((Number(now) - GAME_EPOCH_MS) % GAME_DAY_MS) + GAME_DAY_MS) % GAME_DAY_MS;
+  const [dawn, dusk] = [(5 * GAME_DAY_MS) / 24, (21 * GAME_DAY_MS) / 24];
+  if (into < dawn) return { night: true, until: now + dawn - into };
+  if (into < dusk) return { night: false, until: now + dusk - into };
+  return { night: true, until: now + GAME_DAY_MS - into + dawn };
+}
+
+function minutesText(ms) {
+  const m = Math.max(1, Math.ceil(ms / 60_000));
+  const h = Math.floor(m / 60);
+  const part = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+  if (!h) return part(m, 'minute');
+  return m % 60 ? `${part(h, 'hour')} ${part(m % 60, 'minute')}` : part(h, 'hour');
+}
+
+/** Night Lights' line on the card: whether it is dark, and for how long. */
+export function nightLine(now) {
+  const n = nightAt(now);
+  return n.night ? `It is night: they count now, for ${minutesText(n.until - now)} more.` : `It is day: night falls in ${minutesText(n.until - now)}.`;
+}
+
+/** For a player without Firefly Whistling (quests/firefly_whistle.js, offered by a Firefly you walk into). */
+export const NIGHT_WHISTLE_NOTE = 'You need to learn Firefly Whistling first: walk into a Firefly on a street.';
+
+/** What a jar just let out gave the Feat. */
+export const nightCounted = (n) => `${n} ${n === 1 ? 'Firefly' : 'Fireflies'} counted towards Night Lights.`;
+
+/** Why `n` Fireflies let out did not count (feats_night.go reasons), or ''. */
+export function nightReason(reason, now, n = 1) {
+  if (reason === 'day') {
+    const at = nightAt(now);
+    return at.night ? '' : `Night Lights counts Fireflies set free after dark. Night falls in ${minutesText(at.until - now)}.`;
+  }
+  if (reason === 'seen') return `${n} did not count for Night Lights: each Firefly counts once, for whoever caught it on a street.`;
+  if (reason === 'pace') return `Night Lights counts a jar of Fireflies a minute. ${n} did not count, but can be caught again.`;
+  return '';
 }
 
 // —— Client helpers ——————————————————————————————————————————————————————
@@ -360,6 +414,8 @@ export function runFromServer(msg, offset = 0) {
     mine: whole(msg.mine),
     place: whole(msg.place),
     top: topRowsFromServer(msg.top),
+    // I282: an event Feat's days, while it has some.
+    ...(eventFromServer(msg.event, offset) ? { event: eventFromServer(msg.event, offset) } : {}),
     // W149: the server runs the incantation chain in this run (feats_chain.go), a player's line once a street.
     ...(msg.chain ? { chain: true } : {}),
   };

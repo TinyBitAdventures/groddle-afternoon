@@ -99,7 +99,7 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { communityMap } from '../community-map.js?v=d452f4a4';
 import { addItem } from '../inventory.js?v=f2b875a0';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
-import { GAME_DAY_MS, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
+import { GAME_DAY_MS, gameNow, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import {
   CAP_OWNERS,
   COMPLETE_BUTTON,
@@ -107,6 +107,7 @@ import {
   FEAT_BY_ID,
   GAME_WEEK_MS,
   LOST_COMMIT_TEXT,
+  NIGHT_LIGHTS,
   REWARD_ITEM,
   REWARD_LABEL,
   SOLO_FEATS_ID,
@@ -149,17 +150,24 @@ import {
 } from '../feat-owed.js?v=4f2f10c4';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
+import { FIREFLY_WHISTLE_ACHIEVEMENT } from '../resource-nodes.js?v=0d063b7d';
 import { GIANTS } from '../shrines.js?v=e6c0e795';
 import {
   MP_DONATIONS,
   MP_TEXT,
+  NIGHT_WHISTLE_NOTE,
   donationOp,
   endedLine,
   endsText,
+  eventFromServer,
   goalLine,
   goalStatus,
   appliedFrom,
+  inEvent,
   lastFromServer,
+  nightCounted,
+  nightLine,
+  nightReason,
   remember,
   reportFor,
   rewardBits,
@@ -223,6 +231,10 @@ let owed = createOwed();
 let owedDirty = false;
 /** An older save's questOwed run (G896: measured against the server's count of yours), read once that count is known. */
 let legacyQuest = null;
+/** I282: an event Feat's days ({ feat, start, end }) as the server last said them, kept in the save for the start card. */
+let mpEvent = null;
+/** I282: the Fireflies let out just now, told once the jar is empty: { n (counted), not (not counted), why (a reason) }. */
+let nightJar = null;
 /** The completed quests last seen (G896): ids and finish times, so a repeat taken again cannot hide a finish. */
 let questSeen = null;
 
@@ -878,6 +890,27 @@ function startedRun(run) {
   return true;
 }
 
+/** I282: the server's word on one Firefly let out (feats_night.go), said for the whole jar at once. */
+function noteNightLight(engine, msg) {
+  if (!nightJar) {
+    nightJar = { n: 0, not: 0, why: '' };
+    setTimeout(() => {
+      const { n, not, why } = nightJar;
+      nightJar = null;
+      if (n) engine.pushActivity?.(nightCounted(n));
+      const text = nightReason(why, gameNow(), not);
+      if (!text) return;
+      engine.pushActivity?.(text);
+      if (!n) engine.toast?.(text, 5200);
+    }, 2600);
+  }
+  nightJar.n += Math.max(0, Number(msg.n) || 0);
+  if (msg.reason) {
+    nightJar.not += 1;
+    nightJar.why = String(msg.reason);
+  }
+}
+
 function createMp(engine, client) {
   let offset = 0;
   // synced: this connection has heard today's Feat (feat_state); owed reports wait for it (G968).
@@ -921,6 +954,7 @@ function createMp(engine, client) {
     const run = runFromServer(msg, offset);
     if (!run) return;
     s.run = run;
+    mpEvent = run.event || null;
     if (msg.last && typeof msg.last === 'object') s.last = lastFromServer(msg.last) || msg.last;
     if (msg.chain) chainMsg({ ...msg.chain, run: run.run });
     if (startedRun(run)) engine.save?.();
@@ -935,7 +969,7 @@ function createMp(engine, client) {
     // place moves as others pass you; an older server's progress without them keeps the last ones.
     const own = 'place' in msg;
     const next = runFromServer({ ...msg, start: 0, end: 0, goal: s.run.goal, bonus: s.run.bonus, super: s.run.super, mine: own ? msg.mine : s.run.mine, place: own ? msg.place : s.run.place }, offset);
-    s.run = { ...next, start: s.run.start, end: s.run.end, ...(s.run.chain ? { chain: true } : {}) };
+    s.run = { ...next, start: s.run.start, end: s.run.end, ...(s.run.chain ? { chain: true } : {}), ...(s.run.event ? { event: s.run.event } : {}) };
     if (boardOpen.run && Date.now() - boardAsked.run >= BOARD_REFRESH_MS) s.askBoard('run');
     seen('feat_progress');
     refresh();
@@ -964,6 +998,7 @@ function createMp(engine, client) {
       s.run.place = Number(msg.place) || s.run.place;
     }
     owedAnswered(engine, msg);
+    if (msg.feat === NIGHT_LIGHTS) noteNightLight(engine, msg);
     if (Number(msg.n) > 0) {
       // inc_feats.js 104-106: every contribution grants Down to the Wire (once).
       engine.grantAchievement?.('down_to_the_wire');
@@ -1359,6 +1394,16 @@ function renderWorld(box) {
     note.textContent = waiting;
     el.append(note);
   }
+  if (run.feat === NIGHT_LIGHTS) {
+    const lines = [nightLine(gameNow())];
+    if (!featEngine?.unlockedAchievements?.includes?.(FIREFLY_WHISTLE_ACHIEVEMENT)) lines.push(NIGHT_WHISTLE_NOTE);
+    for (const line of lines) {
+      const note = document.createElement('small');
+      note.dataset.worldFeatNight = '';
+      note.textContent = line;
+      el.append(note);
+    }
+  }
   const left = owedCount(owed, run.feat).amount;
   const counting = owedNote(left);
   if (counting) {
@@ -1492,7 +1537,7 @@ export const soloFeatsFeature = {
       const run = mp?.run;
       if (run) return { mode: 'world', title: run.title, what: FEAT_BY_ID[run.feat]?.what || '', total: run.total, goal: run.goal, end: run.end };
       const due = runAt(Date.now());
-      const f = FEAT_BY_ID[due.feat];
+      const f = FEAT_BY_ID[inEvent(mpEvent, Date.now()) ? mpEvent.feat : due.feat];
       return f ? { mode: 'world', title: f.title, what: f.what || '', end: due.end } : { mode: 'world', waiting: true };
     }
     const open = featRows(state).filter((r) => !r.complete && r.goal > 0);
@@ -1510,7 +1555,7 @@ export const soloFeatsFeature = {
   calendarFeats() {
     if (mpMode) {
       const run = mp?.run;
-      return { mode: 'world', run: run ? { feat: run.feat, start: run.start, end: run.end } : null };
+      return { mode: 'world', run: run ? { feat: run.feat, start: run.start, end: run.end, ...(run.event ? { event: run.event } : {}) } : null };
     }
     return { mode: 'solo', rows: featRows(state).map((r) => ({ id: r.id, title: r.title, complete: r.complete, reopensAt: r.reopensAt })) };
   },
@@ -1590,7 +1635,7 @@ export const soloFeatsFeature = {
 
   save() {
     // Multiplayer: the ids applied (the site's LedgerMath::FEAT_SLICE) and the run whose caps are in state. Solo saves what it always did.
-    if (mpMode) return { ...state, applied: [...mpLists.applied], rewarded: [...mpLists.rewarded], mpRun: mpLists.run, owed: owedSave(owed) };
+    if (mpMode) return { ...state, applied: [...mpLists.applied], rewarded: [...mpLists.rewarded], mpRun: mpLists.run, owed: owedSave(owed), ...(mpEvent ? { event: mpEvent } : {}) };
     return state;
   },
 
@@ -1598,6 +1643,8 @@ export const soloFeatsFeature = {
     if (engine) mpMode = engine.mode === 'multiplayer' || boardDemoWanted(engine);
     mpLists = mpMode ? { applied: appliedFrom(slice), rewarded: appliedFrom({ applied: slice?.rewarded }), run: String(slice?.mpRun || '').slice(0, 24) } : { applied: [], rewarded: [], run: '' };
     state = normalizeSoloFeatState(slice || {});
+    mpEvent = mpMode ? eventFromServer(slice?.event) : null;
+    if (mpEvent && mpEvent.end <= Date.now()) mpEvent = null;
     restoreOwed(mpMode ? slice : null);
     questSeen = null;
     // When the Feats first opened to this save (quick_on_your_feat).

@@ -33,7 +33,7 @@
 
 import { dametimeParts } from './game-day.js?v=fbd5cf0d';
 import { PI_DAY, REAL_WINDOWS, SEASONS, SEASON_TIME_ZONE, potLuckWindow, urDate } from './seasons.js?v=5792a38e';
-import { MP_ORDER, RUN_EPOCH_MS, RUN_MS, runAt } from './feats-mp.js?v=c760b29e';
+import { MP_ORDER, RUN_EPOCH_MS, RUN_MS, inEvent, runAt } from './feats-mp.js?v=c760b29e';
 import { FEAT_BY_ID } from './solo-feats.js?v=b02dc62f';
 import { EVE as NEW_UR_EVE, NEW_UR_TEXT, newUrMidnights } from './new-ur.js?v=b98c3379';
 
@@ -265,9 +265,15 @@ export function dayEvents(day, rows) {
 /**
  * The shared Feat's turns online (feats-mp.js: one a real day, MP_ORDER in turn). anchor is the
  * run the server sent (its feat and start, on this page's clock), so a schedule the server shifted
- * is followed; without one it is runAt (the live server runs no shift). { n, idx } of that run.
+ * is followed; without one it is runAt (the live server runs no shift). { n, idx } of that run, and
+ * the days an event Feat takes (I282, run.event) when it has some.
  */
 export function featAnchor(now = Date.now(), run = null) {
+  const at = turnAnchor(now, run);
+  return run?.event ? { ...at, event: run.event } : at;
+}
+
+function turnAnchor(now, run) {
   const k = MP_ORDER.length;
   if (run && FEAT_BY_ID[run.feat] && MP_ORDER.includes(run.feat) && Number.isFinite(Number(run.start))) {
     return { n: Math.round((Number(run.start) - RUN_EPOCH_MS) / RUN_MS), idx: MP_ORDER.indexOf(run.feat) };
@@ -280,8 +286,9 @@ export function featAnchor(now = Date.now(), run = null) {
 export function featRunAt(t, anchor) {
   const k = MP_ORDER.length;
   const n = Math.floor((whole(t) - RUN_EPOCH_MS) / RUN_MS);
-  const feat = MP_ORDER[(((anchor.idx + n - anchor.n) % k) + k) % k];
   const start = RUN_EPOCH_MS + n * RUN_MS;
+  // The middle of the run: the event's times came over the server's clock, a moment off this one.
+  const feat = inEvent(anchor.event, start + RUN_MS / 2) ? anchor.event.feat : MP_ORDER[(((anchor.idx + n - anchor.n) % k) + k) % k];
   return { n, feat, title: FEAT_BY_ID[feat]?.title || feat, start, end: start + RUN_MS };
 }
 

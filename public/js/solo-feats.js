@@ -300,7 +300,30 @@ function feat(id, row) {
   return Object.freeze({ id, wired: true, ...row });
 }
 
-export const FEAT_BY_ID = Object.freeze(Object.fromEntries(SOLO_FEATS.map((f) => [f.id, f])));
+/** I282: Night Lights (ours), the shared Feat that only runs on the days the realtime server is given (feats_night.go). */
+export const NIGHT_LIGHTS = 'night_lights';
+/** One player's share of its goals: two full Firefly Jars. */
+export const NIGHT_LIGHTS_SHARE = 14;
+
+/**
+ * Feats of ours with days of their own instead of a turn: online only, and never listed with the
+ * production ones (SOLO_FEATS), so no page names one while it is off.
+ */
+export const EVENT_FEATS = Object.freeze([
+  feat(NIGHT_LIGHTS, {
+    title: 'Night Lights',
+    vog_text: 'Off they go! Fireflies set free after dark count towards the Feat "Night Lights". Just {remaining} more to set free to reach the goal!',
+    epic_id: 0,
+    wired: false,
+    mp: true,
+    goal: NIGHT_LIGHTS_SHARE,
+    unit: 'Fireflies',
+    what: 'Catch Fireflies on a street, then open the jar again after dark, where Fireflies live, and they fly free. Each Firefly you caught counts once.',
+    source: 'ours (I282); the server counts them as they leave the jar (firefly_jar.js removeFirefly)',
+  }),
+]);
+
+export const FEAT_BY_ID = Object.freeze(Object.fromEntries([...SOLO_FEATS, ...EVENT_FEATS].map((f) => [f.id, f])));
 export const WIRED_FEATS = Object.freeze(SOLO_FEATS.filter((f) => f.wired));
 export const UNWIRED_FEATS = Object.freeze(SOLO_FEATS.filter((f) => !f.wired));
 
