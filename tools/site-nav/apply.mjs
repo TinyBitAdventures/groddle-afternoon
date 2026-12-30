@@ -206,13 +206,17 @@ export function renderItem(link, index, current, pagePath) {
  * (.site-nav-groups; site-nav.css stacks them on a phone), each a labelled
  * group under its heading, then the panel's own links in the footer row
  * (.site-nav-panel-foot). Its own links with a description come first, as larger
- * rows (.site-nav-lead). `child` counts the links in panelLinks() order.
+ * rows (.site-nav-lead). Plain links with a description among them are all
+ * larger rows (.site-nav-panel-rows). `child` counts the links in panelLinks() order.
  */
 export function renderPanel(children, id, child) {
   let k = 0;
   const mark = () => k++ === child;
   const loose = (want = () => true) => children.filter((c) => !isGroup(c) && want(c)).map((c) => anchor(c, mark())).join('');
-  if (!children.some(isGroup)) return `<div class="site-nav-panel" id="${id}" hidden>${loose()}</div>`;
+  if (!children.some(isGroup)) {
+    if (children.some(isLead)) return `<div class="site-nav-panel site-nav-panel-rows" id="${id}" hidden><div class="site-nav-lead">${children.map((c) => anchor(c, mark(), c.description)).join('')}</div></div>`;
+    return `<div class="site-nav-panel" id="${id}" hidden>${loose()}</div>`;
+  }
   if (!isColumns(children)) {
     const list = children.map((c) => `<li>${anchor(c, mark())}`
       + (isGroup(c) ? `<ul class="site-nav-nest">${c.children.map((l) => `<li>${anchor(l, mark())}</li>`).join('')}</ul>` : '')

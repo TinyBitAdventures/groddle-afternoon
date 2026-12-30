@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { FALLBACK, SECTIONS, applyToHtml, currentChild, currentIndex, panelLinks, parseMenu, renderItem, renderLinks } from '../tools/site-nav/apply.mjs';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { ICONS, ROWS, STYLESHEET, withIcons } from '../tools/site-nav/icons.mjs';
+import { dropMakerLinks } from '../tools/site-nav/drop-maker-links.mjs';
+import { WORDS, multiplayerMenu } from '../tools/site-nav/multiplayer-menu.mjs';
 import { theGameMenu } from '../tools/site-nav/the-game-menu.mjs';
 import { PHP } from './php.js';
 
@@ -362,20 +364,33 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     assert.throws(() => theGameMenu(MENU), /Encyclopedia submenu/);
   });
 
-  it('draws a picture beside The Game\'s three rows and nowhere else, and the stylesheet has them as they are', () => {
+  it('draws a picture beside every row with a description and nowhere else, and the stylesheet has them as they are', () => {
     const css = readFileSync(STYLESHEET, 'utf8');
     assert.equal(withIcons(css), css, 'run node tools/site-nav/icons.mjs');
     const [game] = parseMenu(readFileSync(join(fixtures, 'the-game.html'), 'utf8'));
-    assert.deepEqual(game.children.filter((c) => c.description).map((l) => l.href), Object.keys(ROWS));
-    assert.deepEqual(Object.values(ROWS), Object.keys(ICONS));
+    assert.deepEqual([...game.children.filter((c) => c.description).map((l) => l.href), ...Object.keys(WORDS)].sort(), Object.keys(ROWS).sort());
+    assert.deepEqual(Object.values(ROWS).sort(), Object.keys(ICONS).sort());
     const drawn = css.split('\n').filter((l) => l.includes('--nav-pic'));
     assert.ok(drawn.every((l) => l.startsWith('.site-nav-lead a')), 'no other link has one (Austin 2026-12-29: distracting)');
+  });
+
+  it('describes the links under Multiplayer, once, and draws them as rows (tools/site-nav/multiplayer-menu.mjs)', () => {
+    const before = dropMakerLinks(readFileSync(join(fixtures, 'the-game.html'), 'utf8')).markup;
+    const { markup, changed } = multiplayerMenu(before);
+    assert.equal(changed, true);
+    assert.equal(multiplayerMenu(markup).changed, false);
+    const [was, now] = [before, markup].map((m) => parseMenu(m).find((l) => l.label === 'Multiplayer'));
+    assert.deepEqual(now.children.map(({ description, ...l }) => l), was.children.map(({ description, ...l }) => l), 'the same links in the same order');
+    const line = renderItem(now, 1, true, '/homes/');
+    assert.match(line, /<div class="site-nav-panel site-nav-panel-rows" id="site-nav-sub-1" hidden><div class="site-nav-lead">/);
+    assert.match(line, /<a href="\/homes\/" aria-current="page">Homes <small>Every address, claimed or for sale<\/small><\/a>/);
+    assert.equal(line.match(/aria-current/g).length, 2, 'the menu and its own row');
   });
 
   it('draws the same markup as the theme, and the chat app\'s layout of it (php: SiteNav::parse and nav)', { skip: (skipWithoutSite || (!existsSync(join(engine, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')) }, () => {
     const paths = ['/', '/items/', '/players/', '/project/', '/restoration/', '/restoration/history/', '/restoration/gaps/', '/contribute/', '/compare/', '/changelog/a-note/', '/code/', '/codex/', '/tj/', '/tj/cartoons/x/', '/tj/deeper/', '/deepest/', '/empty/', '/play/online/',
       '/encyclopedia/', '/encyclopedia/streets/groddle-meadow/', '/encyclopedia/feats/', '/encyclopedia/items/apple/'];
-    for (const file of ['header-menu.html', 'submenus.html', 'grouped.html', 'nested.html', 'the-game.html']) {
+    for (const file of ['header-menu.html', 'submenus.html', 'grouped.html', 'nested.html', 'the-game.html', 'multiplayer-rows.html']) {
       let out;
       try {
         out = JSON.parse(execFileSync(PHP, [join(fixtures, 'site-nav.php'), engine, sitePath(''), join(fixtures, file), ...paths], { encoding: 'utf8' }));
