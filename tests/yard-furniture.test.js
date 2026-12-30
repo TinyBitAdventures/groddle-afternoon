@@ -329,7 +329,7 @@ describe('#1189 the game shows it (R85: greyed with the reason)', () => {
   });
 
   it('Carry out to the yard stays in the menu (phones) and in Decorate\'s actions, greyed with the reason when the yard is full', () => {
-    assert.match(src, /\.\.\.\(why \? \{ disabled: true, reason: yardRefusalText\(why\) \} : \{\}\)/);
+    assert.match(src, /\.\.\.\(why \? \{ disabled: true, reason: yardRefusalText\(why, yard\) \} : \{\}\)/);
     assert.match(src, /\.\.\.lightButtons\(engine, item\),\n {4}\.\.\.yardButtons\(engine, item\),/);
   });
 

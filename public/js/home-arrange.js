@@ -611,7 +611,7 @@ export function furnitureReadout(state, row, host = null, hostLabel = '', opts =
   if (!row) return null;
   const room = placementRoom(state, opts?.bogStyle || null, row);
   const along = Math.round(row.x - room.start);
-  if (isYardPiece(row)) return { along, up: 0, text: `${along} px along, out in the yard` };
+  if (isYardPiece(row)) return { along, up: 0, text: opts?.balcony ? 'Out on the balcony' : `${along} px along, out in the yard` };
   if (row.slot === 'ceiling') return { along, up: 0, text: `${along} px along, hanging from the ceiling` };
   if (row.slot === 'wall') {
     const wallBaseY = room.pod && Number.isFinite(room.floorY) ? room.floorY - INTERIOR.wallMarginBottom : WALL_BASE_Y;

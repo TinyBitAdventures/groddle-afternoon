@@ -94,7 +94,7 @@ export default {
       h: 'An apartment',
       p: ['There are two kinds, and they grow things in very different places. Neither can be made bigger.'],
       list: [
-        '**In a tower** (Sabudana Drama Towers, Gregarious Towers): one room, with a balcony at the left end. The balcony has two garden spots, and each takes a small Crop Garden, a small Herb Garden or a Patch. One small garden is there when you move in.',
+        '**In a tower** (Sabudana Drama Towers, Gregarious Towers): one room, with a balcony at the left end. The balcony has two garden spots, and each takes a small Crop Garden, a small Herb Garden or a Patch. One small garden is there when you move in. Benches, plants, lamps and other furniture made for outdoors can stand on the stone by the door: drag a piece out there in Decorate, or press it and choose **Carry out to the balcony**.',
         '**In a Bottletree**: rounded rooms underground, and no balcony. The **Layout** tab in Decorate has five room plans to choose from.',
         '**The root cellar**: a ladder goes down to it in every Bottletree plan. It is open ground, and takes everything a back yard does. A small garden and two Patches are there when you move in, with room for one or two more small things. Keep the foot of the ladder clear.',
         'The halls outside the doors have nowhere to plant.',

@@ -23,6 +23,9 @@
  * Pieces keep off the yard's cultivations, its fixed things (yardFixedSpans: the Magic Rock, a Craftybot's box) and each other. A light keeps its light: at night a lit lamp or
  * fire glows over the yard (js/home-night.js: an outdoor light's pool and halo over the world's night).
  *
+ * I1311 (Austin 2026-12-30): a tower apartment's balcony takes the same pieces, on the stone between its garden bed and
+ * the step into the room, as many as fit there (`max`, `strict`: a full balcony refuses, a piece never stands in the garden).
+ *
  * Pure: no Pixi, no DOM.
  */
 
@@ -36,6 +39,9 @@ export const OUTDOOR_STYLES = Object.freeze(Object.fromEntries(Object.entries(YA
 
 /** How many pieces a yard holds (its own allowance, beside the room's). */
 export const YARD_MAX_PIECES = 6;
+
+/** I1311: how many a tower apartment's balcony holds. Its free floor is about 245 px beside its first garden: one bench, or two or three small pieces. */
+export const BALCONY_MAX_PIECES = 3;
 
 /** How far behind the yard's walk line a piece's stage stands (px up the screen), so its front stones sit on the ground. */
 export const YARD_PIECE_DEPTH = 12;
@@ -55,6 +61,7 @@ export const YARD_PIECE_TEXT = Object.freeze({
   ownerOnly: 'Only the owner can move that.',
   staysIndoors: 'That stays indoors.',
   yardFull: `The yard has room for ${YARD_MAX_PIECES} pieces.`,
+  balconyFull: 'There is no room left on the balcony.',
 });
 
 /**
@@ -86,6 +93,18 @@ export function yardPlaceText(kind = 'back') {
       inLine: (name) => `You bring the ${name} back inside your treehouse.`,
       outToast: (name, inYard) => (inYard ? `Set ${name} in your treehouse yard.` : `Moved ${name} out to your treehouse yard (walk left to see it).`),
       inToast: (name, inYard) => (inYard ? `Moved ${name} back inside your treehouse.` : `Brought ${name} inside.`),
+    };
+  }
+  if (kind === 'balcony') {
+    return {
+      carryOut: 'Carry out to the balcony',
+      carryOutTip: 'Set it on the stone by your balcony garden',
+      bringIn: YARD_PIECE_TEXT.bringIn,
+      bringInTip: 'Carry it back into the room',
+      outLine: (name) => `You set the ${name} out on your balcony.`,
+      inLine: YARD_PIECE_TEXT.inLine,
+      outToast: (name, inYard) => (inYard ? `Set ${name} on your balcony.` : `Moved ${name} out to your balcony (walk left to see it).`),
+      inToast: (name) => `Brought ${name} inside.`,
     };
   }
   if (kind !== 'back') {
@@ -183,7 +202,7 @@ export const YARD_PIECE_GAP = 8;
 /**
  * PURE: a piece `half` wide each side kept on the yard's ground at room x, clear of its cultivations (the nearest
  * clear spot; a cultivation never steps aside for it, as the street's fixtures step aside for cultivations): its
- * x, or null when it can't fit at all. With no clear spot anywhere it stands where asked.
+ * x, or null when it can't fit at all. With no clear spot anywhere it stands where asked (a `strict` yard: null).
  */
 export function yardX(yard, x, half = 0) {
   if (!yard) return null;
@@ -195,7 +214,7 @@ export function yardX(yard, x, half = 0) {
   const clear = (c) => c >= lo && c <= hi && blocked.every((b) => c + half + YARD_PIECE_GAP <= b.l || c - half - YARD_PIECE_GAP >= b.r);
   if (clear(at)) return at;
   const spots = blocked.flatMap((b) => [b.l - half - YARD_PIECE_GAP, b.r + half + YARD_PIECE_GAP]).map(Math.round).filter(clear);
-  if (!spots.length) return at;
+  if (!spots.length) return yard.strict === true ? null : at;
   return spots.reduce((best, c) => (Math.abs(c - at) < Math.abs(best - at) ? c : best));
 }
 
@@ -232,16 +251,16 @@ export function yardPieceCount(placed, excludeId = null) {
  * PURE: why this piece can't go out to the yard now, or '': 'indoor' (its style stays indoors) or 'full' (the
  * yard holds YARD_MAX_PIECES already; a piece already out there moves freely). `excludeId`: the piece moved.
  */
-export function yardRefusal(placed, classTsid, upgradeId = '', excludeId = null) {
+export function yardRefusal(placed, classTsid, upgradeId = '', excludeId = null, yard = null) {
   if (!goesOutdoors(classTsid, upgradeId)) return 'indoor';
   const mover = excludeId == null ? null : (Array.isArray(placed) ? placed : []).find((row) => row.id === excludeId);
   if (isYardPiece(mover)) return '';
-  return yardPieceCount(placed, excludeId) >= YARD_MAX_PIECES ? 'full' : '';
+  return yardPieceCount(placed, excludeId) >= (yard?.max ?? YARD_MAX_PIECES) ? 'full' : '';
 }
 
 /** The words for yardRefusal's reasons. */
-export function yardRefusalText(reason) {
-  return reason === 'indoor' ? YARD_PIECE_TEXT.staysIndoors : reason === 'full' ? YARD_PIECE_TEXT.yardFull : '';
+export function yardRefusalText(reason, yard = null) {
+  return reason === 'indoor' ? YARD_PIECE_TEXT.staysIndoors : reason === 'full' ? (yard?.strict ? YARD_PIECE_TEXT.balconyFull : YARD_PIECE_TEXT.yardFull) : '';
 }
 
 /** PURE: a piece's own style (the one it has indoors): its kept `indoorStyle` while out in the yard, else its style. */

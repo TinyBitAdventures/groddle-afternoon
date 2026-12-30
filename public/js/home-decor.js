@@ -2793,14 +2793,17 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
   // Pit), clear of the yard's cultivations and its other pieces. One that stays indoors, or one more than the
   // yard holds, is refused there: the room's spot, with `yardRefused` ('indoor' or 'full') and its words.
   if (at?.yard && overYard(at.yard, at.x, at.y)) {
-    const refused = yardRefusal(state?.placed, classTsid, upgradeId, excludeId);
+    let refused = yardRefusal(state?.placed, classTsid, upgradeId, excludeId, at.yard);
     if (!refused) {
       const style = yardStyleFor(classTsid, upgradeId);
       const x = yardX(yardAround(state, at.yard, excludeId), at.x, Math.ceil(furnitureSize(classTsid, style).w / 2));
       if (x != null) return { x, y: yardRestY(at.yard, classTsid, style), slot: 'floor', on: null, yard: true, upgradeId: style };
-    } else {
+      // I1311: a balcony has nowhere clear for it.
+      if (at.yard.strict === true) refused = 'full';
+    }
+    if (refused) {
       const room = snapPlacement(state, classTsid, { ...at, yard: null }, excludeId, upgradeId);
-      return room && { ...room, yardRefused: refused, msg: yardRefusalText(refused) };
+      return room && { ...room, yardRefused: refused, msg: yardRefusalText(refused, at.yard) };
     }
   }
   const bog = bogStyleOf(state, at?.bogStyle ?? null);

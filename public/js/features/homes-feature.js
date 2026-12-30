@@ -451,7 +451,7 @@ import { crestGiant, crestLock } from '../giant-crests.js?v=430a0367';
 import { drawImbued, slantCrest } from '../giant-crest-view.js?v=c1f666ed';
 import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, setSwitchPlate, shownPlateOf, switchFacesRight, switchIsOn, switchPlateOf, switchWorks, toggleWire, wiredLights } from '../home-light-switch.js?v=2d9ee997';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
-import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardPlaceText, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=a66888d7';
+import { BALCONY_MAX_PIECES, YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardPlaceText, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=a66888d7';
 import { attachFireplaceFire } from '../fireplace-view.js?v=dbd30ce0';
 import { reducedMotion as rockHeldStill } from '../furniture-anim-core.js?v=940ad4a7';
 import { HOME_ROCK_SHEETS, createRockMoods } from '../home-rock-moods.js?v=00000000';
@@ -1595,7 +1595,8 @@ function toRoom(p) {
  * #1189 (ours, js/home-campfire.js): the yard this room's furniture may stand in (a Camp Fire Pit), in room
  * x ({ left, right, y }: yardSpan), or null: your treehouse's garden yard (from past the Back Gate to the round
  * wall, or a Ground treehouse's yard's end) and your house's back yard on its ground floor (from its far end to
- * the foot of the ramp up into the house). Never a Tower floor, an upper floor, the apartment or a hall room.
+ * the foot of the ramp up into the house), and a tower apartment's balcony (I1311). Never a Tower floor, an upper
+ * floor or a hall room.
  */
 function furnitureYard() {
   if (!scene || scene.room !== 'interior' || scene.construction) return null;
@@ -1616,6 +1617,11 @@ function furnitureYard() {
     const y0 = roomY0();
     const topY = Number.isFinite(spec?.cellarTopY) ? spec.cellarTopY : C.topY;
     return yardSpan({ left: C.left, right: C.right, y: C.floorY - y0, splitX: -1000, splitY: topY - y0, spans: yardCultSpans(bogCellarCult()) }, roomX0());
+  }
+  // I1311: a tower apartment's balcony, from the bed's end over the stone landing to the step into the room, clear of its gardens.
+  if (inApartment() && scene.apartment === true) {
+    const span = yardSpan({ left: APARTMENT.walkLeft, right: APARTMENT.balcony.stepFrom, y: APARTMENT.balcony.y, spans: yardCultSpans(balconyCult()) }, roomX0(), 12);
+    return span && { ...span, max: BALCONY_MAX_PIECES, strict: true };
   }
   if (inHouseOrLot() && roomX0() > 0) {
     const ground = { left: 0, right: roomX0() - YARD_DROP_EDGE, y: BACK_YARD_GROUND_Y };
@@ -8212,8 +8218,8 @@ function furnitureTray(engine) {
     },
     empty: list.length ? '' : BUILDER_TEXT.emptyFurniture,
     note: placing?.kind === 'furniture'
-      ? (trayYard === 'full' ? YARD_PIECE_TEXT.yardFull
-        : trayYard ? 'Out in the yard: the greyed pieces stay indoors.'
+      ? (trayYard === 'full' ? yardRefusalText('full', furnitureYard())
+        : trayYard ? `Out ${inApartment() && !inBogApartment() ? 'on the balcony' : 'in the yard'}: the greyed pieces stay indoors.`
           : placing.moveId ? 'Click where it goes, or drop it on the tray to put it away. Esc cancels.' : 'Click in the room to place it. Esc cancels.')
       : '',
     tiles: rows.map((row) => {
@@ -8253,7 +8259,7 @@ function furnitureTray(engine) {
 function trayYardReason(row) {
   if (!trayYard) return '';
   if (!goesOutdoors(row.classTsid, row.upgradeId || '')) return YARD_PIECE_TEXT.staysIndoors;
-  return trayYard === 'full' ? YARD_PIECE_TEXT.yardFull : '';
+  return trayYard === 'full' ? yardRefusalText('full', furnitureYard()) : '';
 }
 
 /** #1189: set the tray's yard state (redrawn only when it changes, so a drag doesn't redraw it every move). */
@@ -10397,7 +10403,7 @@ function updateGhost(engine) {
     }
     if (snap.yardRefused) g.alpha = 0.4;
     engine.setData?.('homeGhostWear', String(g.wear ?? placing.upgradeId ?? ''));
-    yardGhost = snap.yardRefused ? yardRefusalText(snap.yardRefused) : '';
+    yardGhost = snap.yardRefused ? yardRefusalText(snap.yardRefused, furnitureYard()) : '';
     setTrayYard(engine, snap.yardRefused === 'full' ? 'full' : snap.yard || snap.yardRefused ? 'over' : '');
     engine.setData?.('homeGhostYard', snap.yard ? `yard:${snap.upgradeId || ''}` : snap.yardRefused ? `refused:${snap.yardRefused}` : '');
     // #1017: a trophy over a trophy case lights the case, and shows in the slot it would take.
@@ -10753,7 +10759,7 @@ const FIRE_VERB = 'home_fire';
 const YARD_VERB = 'home_yard_piece';
 
 function yardPlaceKind() {
-  return inBogApartment() ? 'cellar' : inTreehouse() ? 'treehouse' : 'back';
+  return inBogApartment() ? 'cellar' : inTreehouse() ? 'treehouse' : inApartment() ? 'balcony' : 'back';
 }
 
 /**
@@ -10765,9 +10771,10 @@ function pieceYardRows(engine, item) {
   if (!item || !furnitureYard() || !mayTendLightsHere(engine)) return [];
   const copy = yardPlaceText(yardPlaceKind());
   if (isYardPiece(item)) return [{ id: YARD_VERB, label: copy.bringIn, tip: copy.bringInTip }];
-  const why = yardRefusal(decor.placed, item.classTsid, item.upgradeId, item.id);
+  const yard = furnitureYard();
+  const why = yardRefusal(decor.placed, item.classTsid, item.upgradeId, item.id, yard);
   if (why === 'indoor') return [];
-  return [{ id: YARD_VERB, label: copy.carryOut, tip: copy.carryOutTip, ...(why ? { disabled: true, reason: yardRefusalText(why) } : {}) }];
+  return [{ id: YARD_VERB, label: copy.carryOut, tip: copy.carryOutTip, ...(why ? { disabled: true, reason: yardRefusalText(why, yard) } : {}) }];
 }
 
 /**
@@ -10785,9 +10792,10 @@ function carryYardPiece(engine, id, out = true) {
     engine.toast?.(YARD_PIECE_TEXT.staysIndoors);
     return { ok: false, reason: 'indoor', msg: YARD_PIECE_TEXT.staysIndoors };
   }
-  if (out && yardPieceCount(decor.placed) >= YARD_MAX_PIECES) {
-    engine.toast?.(YARD_PIECE_TEXT.yardFull);
-    return { ok: false, reason: 'full', msg: YARD_PIECE_TEXT.yardFull };
+  if (out && yardPieceCount(decor.placed) >= (yard.max ?? YARD_MAX_PIECES)) {
+    const msg = yardRefusalText('full', yard);
+    engine.toast?.(msg);
+    return { ok: false, reason: 'full', msg };
   }
   if (Boolean(out) === isYardPiece(item)) return { ok: true, changed: false };
   if (out && roomStackRows(engine).some((row) => row?.on === id && Number(row.count) > 0)) {
@@ -10801,7 +10809,7 @@ function carryYardPiece(engine, id, out = true) {
   const x = out
     ? yardX(yard, meInYard ? me : yard.right, half)
     : (me != null && !meInYard ? me : -Infinity);
-  const res = moveFurniture(decor, id, out ? { x, y: yard.y, yard } : { x });
+  const res = x == null ? { ok: false, reason: 'full', msg: yardRefusalText('full', yard) } : moveFurniture(decor, id, out ? { x, y: yard.y, yard } : { x });
   if (!res.ok) {
     if (res.msg) engine.toast?.(res.msg);
     return res;
@@ -12920,7 +12928,7 @@ function readoutText() {
     const host = row.on != null ? placedItem(decor, row.on) : null;
     const bogOpt = inBogApartment()
     ? { bogStyle: scene?.bogStyle || activeBogStyleNow() }
-    : (inApartment() ? { bogStyle: false } : null);
+    : (inApartment() ? { bogStyle: false, balcony: true } : null);
     return furnitureReadout(decor, row, host, host ? pieceLabel(host, furnitureDef(host.classTsid).label) : '', bogOpt)?.text || '';
   }
   if (mode === 'cultivate' && selected?.kind === 'cultivation') {
@@ -15757,6 +15765,8 @@ function panSpan() {
   // dragging a stack, carrying an outdoor piece, or styling a piece in the yard.
   const treeYard = inTreehouse() && (mode === 'decorate' || mode === 'cultivate' || yardTrayDrag() || Boolean(placeDrag) || fire || upgradePickerOpen());
   if (treeYard) return { left: treehouseCameraLeft(), right: span.right };
+  // I1311: and a tower apartment's balcony, while decorating or carrying a piece that may stand there.
+  if (inApartment() && !inBogApartment() && (mode === 'decorate' || fire || upgradePickerOpen())) return { left: APARTMENT.balcony.floorFrom, right: span.right };
   return span;
 }
 
