@@ -56,6 +56,7 @@ export default {
     {
       id: 'the-tabs',
       h: 'What each tab is, and what the numbers mean',
+      p: ['In a wide window on a computer there are no tabs: every chat is a row down the left side of the drawer, each with its own number, and Live Help is under Global. Click the cross on a row to close a chat you added, and **Find a chat** to open another. On a phone, or in a narrower window, you have these tabs.'],
       shot: {
         file: 'chat-drawer',
         online: true,
@@ -63,7 +64,7 @@ export default {
         setup: [{ click: RAIL('chats') }, { key: 'Esc' }, { wait: 9000 }],
         crop: '#local-chat-dock',
         narrow: true,
-        alt: 'The Social drawer open at Chats: a row of five tabs, some with red numbers, over a list of conversations under Private, Groups and Channels.',
+        alt: 'The Social drawer open at Chats: a row of five tabs, some with red numbers, over a list of conversations: Live Help first, then Private and Groups.',
         marks: [
           { at: '[data-social-presence]', h: 'Who is around', p: 'Buddies online, players on your street, and players in the whole world. Click it to see who is here.', edge: 'right' },
           { at: TAB('activity'), h: 'Activity', p: 'What happened to you: things gained, mail, notices. Its magnifier searches them.', edge: 'top' },
@@ -78,10 +79,10 @@ export default {
     {
       id: 'live-help',
       h: 'Stuck? Ask in Live Help',
-      p: ['**Live Help** is a channel where players answer each other\'s questions. It is under **Channels** in Chats. New players share one of their own until level 11, so no question is too small.'],
+      p: ['**Live Help** is a channel where players answer each other\'s questions. It is the first one in Chats, or under Global when your chats are a list at the side. New players share one of their own until level 11, so no question is too small.'],
       demo: {
         online: true,
-        alt: 'The Chats list, with Live Help at the bottom under Channels.',
+        alt: 'The Chats list, with Live Help at the top.',
         setup: [{ click: RAIL('chats') }, { key: 'Esc' }],
         steps: [
           { say: 'Click **Live Help**.', point: '[data-social-chat="help"]', done: { see: '[data-social-log="help"]' } },
@@ -89,13 +90,13 @@ export default {
           { say: 'An answer. Click **Chats** at the top left of the conversation to go back to the list.', point: '[data-social-back]', done: { gone: '[data-social-back]' } },
         ],
       },
-      tip: 'Is Live Help missing from the list? Open Menu, **Groups**, and click **Open** beside it. The Trade Channel is there too.',
+      tip: 'Is Live Help missing? Open Menu, **Groups**, and click **Open** beside it. The Trade Channel is there too.',
     },
     {
       id: 'one-to-one',
       h: 'Talk to one person',
       p: [
-        'An **IM** is seen by the two of you and nobody else. Start one from the Buddies tab, or click a player and choose **IM**. It then waits for you under **Private** in Chats.',
+        'An **IM** is seen by the two of you and nobody else. Start one from the Buddies tab, or click a player and choose **IM**. It then waits for you under **Private**.',
         'You can write to a buddy who is offline. They get it when they are back.',
       ],
       demo: {

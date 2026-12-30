@@ -77,9 +77,9 @@ describe('the Chats list: rules', () => {
     assert.deepEqual(tabRow(['activity']), ['activity'], 'solo: Activity only');
   });
 
-  it('sections: private first (party, Butler, IMs), then groups, then channels', () => {
-    assert.deepEqual(CHAT_SECTIONS.map((s) => s.title), ['Private', 'Groups', 'Channels']);
-    assert.deepEqual(['party', 'butler', 'im:9', 'group:3', 'help', 'trade', 'anything'].map((id) => sectionOf(id)), ['private', 'private', 'private', 'groups', 'channels', 'channels', 'channels']);
+  it('sections: Live Help first (I1317), then private (party, Butler, IMs), groups, channels', () => {
+    assert.deepEqual(CHAT_SECTIONS.map((s) => s.title), ['Help', 'Private', 'Groups', 'Channels']);
+    assert.deepEqual(['party', 'butler', 'im:9', 'group:3', 'help', 'trade', 'anything'].map((id) => sectionOf(id)), ['private', 'private', 'private', 'groups', 'help', 'channels', 'channels']);
     assert.equal(sectionOf('whatever', 'private'), 'private', 'a feature may say');
     assert.equal(sectionOf('group:3', 'nonsense'), 'groups');
   });
@@ -94,9 +94,10 @@ describe('the Chats list: rules', () => {
       { id: 'party', label: 'Party', unread: 0, lastAt: 1 },
     ]);
     assert.deepEqual(secs.map((s) => [s.id, s.rows.map((r) => r.id)]), [
+      ['help', ['help']],
       ['private', ['party']],
       ['groups', ['group:2', 'group:1']],
-      ['channels', ['trade', 'help', 'zeta']],
+      ['channels', ['trade', 'zeta']],
     ]);
     assert.deepEqual(chatSections([]), [], 'no empty sections');
   });
@@ -123,7 +124,7 @@ describe('the Chats list: in the drawer', () => {
     assert.equal(t.data.socialUnread.split(',').includes('chats:3'), true);
   });
 
-  it('the list: Private, Groups, Channels, each row its circle, name, note, last line and count', () => {
+  it('the list: Help, Private, Groups, Channels, each row its circle, name, note, last line and count', () => {
     const t = busy();
     t.dock.querySelector('[data-social-tab="chats"]').click();
     assert.equal(t.drawer.tab, 'chats');
@@ -131,9 +132,9 @@ describe('the Chats list: in the drawer', () => {
     assert.equal(t.dock.querySelector('[data-social-compose]').hidden, true, 'no input over the list');
     const log = t.dock.querySelector('[data-social-log]');
     assert.equal(log.getAttribute('aria-label'), 'Chats');
-    assert.deepEqual(ids(log, 'data-social-chat-section'), ['private', 'groups', 'channels']);
-    assert.deepEqual(ids(log, 'data-social-chat'), ['butler', 'party', 'group:3', 'help', 'trade']);
-    assert.equal(t.data.socialChats, 'butler,party,group:3,help,trade');
+    assert.deepEqual(ids(log, 'data-social-chat-section'), ['help', 'private', 'groups', 'channels']);
+    assert.deepEqual(ids(log, 'data-social-chat'), ['help', 'butler', 'party', 'group:3', 'trade']);
+    assert.equal(t.data.socialChats, 'help,butler,party,group:3,trade');
     const help = log.querySelector('[data-social-chat="help"]');
     assert.equal(help.querySelector('.social-chat-av').textContent, '?');
     assert.equal(help.querySelector('.social-chat-note').textContent, 'Everyone', 'channels are everyone');
@@ -200,7 +201,7 @@ describe('the Chats list: in the drawer', () => {
     assert.equal(t.drawer.unread('chats'), 4);
     assert.match(t.dock.querySelector('[data-social-tab="chats"]').textContent, /Chats4$/);
     assert.equal(t.drawer.tab, 'local', 'it never takes you off Local');
-    assert.deepEqual(t.drawer.chats.slice(0, 2), ['butler', 'party'], 'unread first in Private');
+    assert.deepEqual(t.drawer.chats.slice(1, 3), ['butler', 'party'], 'unread first in Private');
     t.say('group:3', 'Bo', 'and the peppers');
     t.drawer.channel('group:7', { label: 'Aardvarks' });
     t.say('group:7', 'Zed', 'hello');
@@ -239,9 +240,9 @@ describe('the Chats list: in the drawer', () => {
     t.doc.activeElement.dispatch('keydown', { key: 'End' });
     assert.equal(t.doc.activeElement.getAttribute('data-social-chat'), 'trade');
     t.doc.activeElement.dispatch('keydown', { key: 'Home' });
-    assert.equal(t.doc.activeElement.getAttribute('data-social-chat'), 'butler');
+    assert.equal(t.doc.activeElement.getAttribute('data-social-chat'), 'help');
     t.doc.activeElement.dispatch('keydown', { key: 'ArrowUp' });
-    assert.equal(t.doc.activeElement.getAttribute('data-social-chat'), 'butler', 'stops at the top');
+    assert.equal(t.doc.activeElement.getAttribute('data-social-chat'), 'help', 'stops at the top');
     // Enter on a focused button is its click.
     const help = log.querySelector('[data-social-chat="help"]');
     help.focus();

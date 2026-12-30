@@ -12201,7 +12201,43 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .sd-tab .sd-badge { flex: none; min-width: 14px; height: 14px; padding: 0 var(--sp-1); font-size: var(--fs-2xs); box-shadow: none; }
 .sd-tabs.is-tight .sd-tab:not(.is-chats) .sd-badge { min-width: 8px; width: 8px; height: 8px; padding: 0; font-size: 0; }
 .sd-tabs.is-tighter .sd-tab.is-chats .social-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-/* The Chats list: Private, Groups, Channels; each row its circle, name and note, last line, count. */
+/* I1317: every chat down the drawer's left side in a wide window, in place of the tabs (js/ui/social-side.js says
+   when). The drawer grows by the list; --drawer-w stays one length, as --inset-r is reckoned from it. */
+.local-chat-dock.social-drawer.is-open.has-side { --drawer-w: 28.5rem; }
+.has-side .social-body { display: grid; grid-template-columns: 9.75rem minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.has-side .social-body > :not(.sd-side) { grid-column: 2; }
+.has-side .sd-head { grid-row: 1; }
+.has-side .social-status { grid-row: 2; }
+.has-side .sd-view { grid-row: 3; padding-top: var(--sp-2); }
+.has-side .social-compose { grid-row: 4; }
+.sd-side { grid-area: 1 / 1 / -1 / 2; display: flex; flex-direction: column; min-width: 0; padding: var(--sp-4) var(--sp-3); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; border-right: 1px solid var(--border); background: var(--surface-parchment); }
+.sd-side-title { margin: var(--sp-4) var(--sp-3) var(--sp-1); font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.sd-side-part[data-social-side-part="more"] { margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--border-strong); }
+.sd-side-item { position: relative; }
+.social-drawer .sd-side-row { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 32px; padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--radius-lg); background: transparent; text-align: start; font-weight: 700; cursor: pointer; }
+.sd-side-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-side-row .sd-badge { flex: none; box-shadow: none; }
+.sd-side-row .sd-badge.is-quiet { background: var(--surface-bright); }
+.sd-side-muted { flex: none; color: var(--text-muted); }
+.sd-side-muted svg { width: 13px; height: 13px; }
+.sd-side-item.is-muted .sd-side-name { color: var(--text-muted); }
+.sd-side-row:hover { background: color-mix(in srgb, var(--surface-bright) 60%, transparent); }
+.social-drawer .is-current > .sd-side-row { background: var(--surface-bright); box-shadow: inset 3px 0 0 var(--accent); font-weight: 800; }
+.sd-side :focus-visible { outline-offset: -2px; }
+/* The cross to close a chat: always there on a quiet row, in the count's place while the row is pointed at. */
+.social-drawer .sd-side-x { position: absolute; top: 0; right: var(--sp-1); display: grid; place-items: center; width: 24px; height: 100%; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); font-size: var(--fs-lg); line-height: 1; cursor: pointer; }
+.sd-side-item:not(.has-count):has(> .sd-side-x) .sd-side-row { padding-right: 28px; }
+.sd-side-item.has-count .sd-side-x { opacity: 0; }
+.sd-side-item.has-count:is(:hover, :focus-within) .sd-side-x { opacity: 1; }
+.sd-side-item.has-count:has(> .sd-side-x):is(:hover, :focus-within) .sd-badge { visibility: hidden; }
+.sd-side-x:hover { color: var(--text); }
+.social-drawer .sd-side-find { display: flex; align-items: center; gap: var(--sp-2); min-height: 32px; margin-top: var(--sp-2); padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--accent); font-weight: 800; text-align: start; cursor: pointer; }
+.sd-side-find:hover { text-decoration: underline; text-underline-offset: 2px; }
+@media (pointer: coarse) {
+  .social-drawer :is(.sd-side-row, .sd-side-find) { min-height: 44px; }
+  .sd-side-item.has-count .sd-side-x { display: none; } /* a finger has no pointing: the chat's own Close is over its lines */
+}
+/* The Chats list: Help (Live Help), Private, Groups, Channels; each row its circle, name and note, last line, count. */
 .social-log[data-social-list] { gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); }
 .social-chat-sec { display: grid; gap: var(--sp-1); }
 .social-chat-sec-title { margin: var(--sp-5) var(--sp-4) var(--sp-2); font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }

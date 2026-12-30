@@ -106,7 +106,11 @@
  * "N buddies online · N here · N online") opens Local with the list open. QA: canvas data socialWhoNames
  * (the names listed, '' while shut).
  *
- * QA: canvas data socialThread (chat|key of the thread open, or ''), socialThreadReplies (how many it
+ * THE LIST AT THE SIDE (I1317, js/ui/social-side.js; Austin 2026-12-30): in a wide window (Modern, online) every chat
+ * is a row down the drawer's left side with its own number, in place of the tabs and of Chats; the drawer's title is
+ * then the chat you are in. Phones, narrow windows and Classic keep the tabs, with Live Help first inside Chats.
+ *
+ * QA: canvas data socialBeside ('1' while the list shows), socialThread (chat|key of the thread open, or ''), socialThreadReplies (how many it
  * shows), socialOpen (open|rail), socialTab (the tab selected: activity, local, global,
  * buddies or chats), socialChat (the conversation open in Chats, or ''), socialTabs (the row),
  * socialChats (the list's ids in order), socialUnread (id:n,... for every tab and conversation with
@@ -135,6 +139,7 @@ import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=
 import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=4d5fb205';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
+import { createSideList, sideListFits } from './social-side.js?v=00000000';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
 /** #1361 Option A: optional Focus follows mouse (Chat <-> Game) preference, off by default; it follows the character (js/synced-prefs.js). */
@@ -170,15 +175,18 @@ export const CHATS_TAB = 'chats';
 export const TAB_LABELS = Object.freeze({ global: 'Global' });
 /** The Chats list's sections, in order. */
 export const CHAT_SECTIONS = Object.freeze([
+  // I1317: Live Help first, where a new player looks (it was last, and questions there went unseen).
+  Object.freeze({ id: 'help', title: 'Help' }),
   Object.freeze({ id: 'private', title: 'Private' }),
   Object.freeze({ id: 'groups', title: 'Groups' }),
   Object.freeze({ id: 'channels', title: 'Channels' }),
 ]);
 
-/** PURE: a conversation's section: its own word, else by its id (party, butler and im:* private, group:* a group, the rest channels). */
+/** PURE: a conversation's section: its own word, else by its id (help its own; party, butler and im:* private, group:* a group, the rest channels). */
 export function sectionOf(id, section = '') {
   if (CHAT_SECTIONS.some((s) => s.id === section)) return section;
   const v = String(id || '');
+  if (v === 'help') return 'help';
   if (v === 'party' || v === 'butler' || v.startsWith('im:')) return 'private';
   if (v.startsWith('group:')) return 'groups';
   return 'channels';
@@ -1170,7 +1178,20 @@ export function mountSocialDrawer({
     sendBtn.title = 'Send';
     sendBtn.classList.add('social-send');
   }
-  panel.append(head, status, tablist, view, compose);
+  // I1317: every chat down the side in a wide window, in place of the tabs.
+  const sideList = online ? createSideList({
+    el,
+    badge: badgeText,
+    mutedIcon: ICONS.muted,
+    pick: (id, { keyed }) => {
+      select(id);
+      // As a Chats row: Enter on it takes the keyboard into the chat, a click leaves it with the game.
+      if (keyed) (current().compose && !compose.hidden ? input : log)?.focus?.({ preventScroll: true });
+    },
+    close: (id) => closeButtonOf(tabs.get(id))?.click(),
+    find: () => globalThis.groddleGroups?.openPanel?.(),
+  }) : null;
+  panel.append(...(sideList ? [sideList.node] : []), head, status, tablist, view, compose);
   dock.prepend(rail, panel);
   if (!online) status.hidden = true;
   // #1361: optional Focus follows mouse (default OFF) focuses the visible chat input when the pointer enters the chat pane.
@@ -1202,6 +1223,37 @@ export function mountSocialDrawer({
   function rowTab() {
     if (tab === CHATS_TAB || isFixed(tab)) return tab;
     return isConversation(tab) ? CHATS_TAB : 'activity';
+  }
+
+  /** I1317: whether the chats are a list down the side now (else the tabs). */
+  function sideOn() {
+    return Boolean(sideList) && open && document.documentElement?.dataset?.ui !== 'classic' && sideListFits(width(), height());
+  }
+  /** What Chats opens where there is no such page: the first with news, else the last one you had open, else Local. */
+  function sideChat() {
+    const news = listed().flatMap((sec) => sec.rows).find((r) => r.unread > 0);
+    return news?.id || (isConversation(otherChat) ? otherChat : 'local');
+  }
+  /** The button that closes a chat you added (its head has it), or null: the party is left, never closed. */
+  function closeButtonOf(t) {
+    const b = t && isConversation(t.id) ? t.header?.querySelector?.('[data-groups-close-chat]') || t.header?.querySelector?.('[data-im-close]') : null;
+    return b && !b.hidden && !b.disabled ? b : null;
+  }
+  function renderSide() {
+    const on = sideOn();
+    dock.classList.toggle('has-side', on);
+    if (sideList) sideList.node.hidden = !on;
+    // Where the tabs say which chat this is, the title is the drawer's; beside the list it names the chat.
+    if (online) {
+      const name = on ? current().label : 'Social';
+      if (title.textContent !== name) title.textContent = name;
+    }
+    setData('socialBeside', on ? '1' : '');
+    if (!on) return;
+    sideList.render(sorted().map((t) => {
+      const conv = isConversation(t.id);
+      return { id: t.id, label: TAB_LABELS[t.id] || t.label, section: t.section, n: t.id === tab ? 0 : unreadOf(t), quiet: t.id === tab ? 0 : quietOf(t), muted: t.muted === true, current: t.id === tab, closable: conv && t.id !== 'help' && Boolean(closeButtonOf(t)), menu: conv };
+    }));
   }
 
   /** The conversation open in Chats, or ''. */
@@ -1325,7 +1377,13 @@ export function mountSocialDrawer({
 
   function renderTabs() {
     const ids = row();
-    tablist.hidden = ids.length < 2;
+    const side = sideOn();
+    tablist.hidden = side || ids.length < 2;
+    view.setAttribute('role', side ? 'region' : 'tabpanel');
+    if (side) {
+      view.setAttribute('aria-labelledby', 'social-title');
+      return;
+    }
     const sel = rowTab();
     const buttons = ids.map((id) => {
       const chats = id === CHATS_TAB;
@@ -1397,7 +1455,7 @@ export function mountSocialDrawer({
 
   /** The note by a row's name: the feature's (Buddy, 3 members, Butler), channels "Everyone". */
   function noteOf(t) {
-    return t.note || (t.section === 'channels' ? 'Everyone' : '');
+    return t.note || (t.section === 'channels' || t.section === 'help' ? 'Everyone' : '');
   }
 
   function renderChats() {
@@ -1447,7 +1505,7 @@ export function mountSocialDrawer({
 
   /** The bar over a conversation opened from Chats. */
   function renderConvHead(t) {
-    const conv = isConversation(t.id);
+    const conv = isConversation(t.id) && !sideOn();
     convHead.hidden = !conv;
     if (!conv) return;
     const name = el('span', { class: 'social-conv-name' }, t.label);
@@ -1935,7 +1993,7 @@ export function mountSocialDrawer({
   function focusSelector(node) {
     if (!node || node === input || node === document.body || !dock.contains?.(node)) return null;
     const esc = (v) => (globalThis.CSS?.escape ? CSS.escape(v) : String(v).replace(/"/g, '\\"'));
-    for (const a of ['data-social-rail-tab', 'data-social-tab', 'data-social-chat', 'data-social-buddy-who', 'data-social-buddy', 'data-social-name', 'data-social-here-who']) {
+    for (const a of ['data-social-rail-tab', 'data-social-tab', 'data-social-side', 'data-social-side-x', 'data-social-chat', 'data-social-buddy-who', 'data-social-buddy', 'data-social-name', 'data-social-here-who']) {
       const v = node.getAttribute?.(a);
       if (v !== null && v !== undefined) return `[${a}="${esc(v)}"]`;
     }
@@ -1956,6 +2014,11 @@ export function mountSocialDrawer({
   }
 
   function render() {
+    // I1317: beside the list there is no Chats page to show.
+    if (tab === CHATS_TAB && sideOn()) {
+      select(sideChat());
+      return;
+    }
     keepingFocus(renderNow);
     rendered();
   }
@@ -1971,6 +2034,7 @@ export function mountSocialDrawer({
       renderTabs();
       renderView();
     }
+    renderSide();
     renderRail();
     publish();
   }
@@ -1991,7 +2055,8 @@ export function mountSocialDrawer({
       }
     }
     render();
-    if (focus === 'tab') tablist.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true }) || log.focus({ preventScroll: true });
+    if (focus === 'tab' && sideOn()) focusSide();
+    else if (focus === 'tab') tablist.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true }) || log.focus({ preventScroll: true });
     else if (focus === 'log') log.focus({ preventScroll: true });
     else if (focus === 'rail') rail.querySelector('[data-social-expand]')?.focus({ preventScroll: true });
     else if (focus === 'input') input?.focus({ preventScroll: true });
@@ -2002,6 +2067,7 @@ export function mountSocialDrawer({
    * conversation, which opens in Chats. `focus` puts the keyboard on the row's tab.
    */
   function select(id, { focus = false } = {}) {
+    if (id === CHATS_TAB && sideOn()) id = sideChat();
     if (id === CHATS_TAB ? !row().includes(CHATS_TAB) : !tabs.has(id)) return false;
     const changed = id !== tab;
     if (changed) {
@@ -2013,7 +2079,8 @@ export function mountSocialDrawer({
     if (id !== 'local' && typable(id)) otherChat = id;
     log.dataset.jump = '1';
     render();
-    if (focus) tablist.querySelector(`[data-social-tab="${CSS.escape(rowTab())}"]`)?.focus({ preventScroll: true });
+    if (focus && sideOn()) focusSide();
+    else if (focus) tablist.querySelector(`[data-social-tab="${CSS.escape(rowTab())}"]`)?.focus({ preventScroll: true });
     if (changed) for (const fn of listeners) {
       try {
         fn(id);
@@ -2022,6 +2089,11 @@ export function mountSocialDrawer({
       }
     }
     return true;
+  }
+
+  /** I1317: the keyboard on the row of the chat you are in. */
+  function focusSide() {
+    sideList?.node.querySelector(`[data-social-side="${CSS.escape(tab)}"]`)?.focus?.();
   }
 
   function trim(lines) {
@@ -2280,11 +2352,14 @@ export function mountSocialDrawer({
     }
     return out;
   }
+  /** A chat's row, in the Chats list or in the list at the side: [its attribute, its id]. */
+  const chatIdOf = (row) => row.getAttribute('data-social-chat') ?? row.getAttribute('data-social-side');
   function openChatMenu(row, { at = null, keys = false } = {}) {
-    const id = row.getAttribute('data-social-chat');
+    const id = chatIdOf(row);
+    const beside = row.getAttribute('data-social-side') !== null;
     const t = tabs.get(id);
     if (!t) return false;
-    const find = () => log.querySelector(`[data-social-chat="${CSS.escape(id)}"]`);
+    const find = () => (beside ? sideList.node.querySelector(`[data-social-side="${CSS.escape(id)}"]`) : log.querySelector(`[data-social-chat="${CSS.escape(id)}"]`));
     const openRow = {
       id: 'open',
       label: 'Open',
@@ -2316,16 +2391,21 @@ export function mountSocialDrawer({
     if (opened) drawerMenu = `chat:${id}`;
     return opened;
   }
-  bindContextTrigger(log, {
-    rowOf: chatRow,
+  const chatMenuOf = (rowOf) => ({
+    rowOf,
     isOpenFor: (row) => {
-      const id = row.getAttribute('data-social-chat');
+      const id = chatIdOf(row);
       const im = /^im:(\d+)$/.exec(id);
       return Boolean(contextMenu?.()?.isOpenFor?.(im ? `player:${im[1]}` : `chat:${id}`));
     },
     open: (row, { at, keys }) => openChatMenu(row, { at, keys }),
     longPress: true,
   });
+  bindContextTrigger(log, chatMenuOf(chatRow));
+  if (sideList) bindContextTrigger(sideList.node, chatMenuOf((t) => {
+    const b = t?.closest?.('.sd-side-item')?.querySelector('[data-social-side]');
+    return b && isConversation(b.getAttribute('data-social-side')) ? b : null;
+  }));
 
   // Tabs: arrow keys move along the row (the ARIA tabs pattern), Home and End to the ends, only
   // while a tab has the keyboard (Tab or Shift+Tab to it; a click does not take it), and the row
@@ -2387,14 +2467,14 @@ export function mountSocialDrawer({
   dock.addEventListener('keydown', (e) => {
     if ((e.target === input || (round && e.target === log)) && chatTabKey(e)) return;
     if (e.key === 'Escape') {
-      if (tablist.contains?.(e.target)) return;
+      if (tablist.contains?.(e.target) || sideList?.node.contains?.(e.target)) return;
       if (thread && panel.contains?.(e.target)) {
         e.preventDefault?.();
         e.stopPropagation();
         closeThread({ focus: true });
         return;
       }
-      if (openChat() && panel.contains?.(e.target)) {
+      if (openChat() && !sideOn() && panel.contains?.(e.target)) {
         e.preventDefault?.();
         e.stopPropagation();
         back({ focus: true });
@@ -2660,9 +2740,10 @@ export function mountSocialDrawer({
 
   // Until the player chooses, the window's width decides.
   globalThis.addEventListener?.('resize', () => {
-    if (choice !== null) return;
-    const want = startsOpen(width(), height(), null);
+    const want = choice === null ? startsOpen(width(), height(), null) : open;
     if (want !== open) setOpen(want);
+    // I1317: the window grew or shrank past the list's width.
+    else if (sideList && dock.classList.contains('has-side') !== sideOn()) render();
   });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) render();
@@ -2821,7 +2902,7 @@ export function mountSocialDrawer({
         Object.assign(g, { lines: [], unread: 0, header: null, live: false, empty: GLOBAL_WAIT });
       } else tabs.delete(id);
       // A conversation closed while open goes back to the list; Global (a tab) to Local.
-      if (was) select(id === 'global' ? 'local' : online ? CHATS_TAB : 'activity');
+      if (was) select(id === 'global' || sideOn() ? 'local' : online ? CHATS_TAB : 'activity');
       else render();
       return true;
     },
@@ -3105,6 +3186,7 @@ export function mountSocialDrawer({
         keepingFocus(() => {
           renderRail();
           if (open) renderTabs();
+          renderSide();
           publish();
         });
         rendered();
