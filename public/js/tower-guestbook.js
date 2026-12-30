@@ -3,8 +3,8 @@
  * Tower): where its stand goes. The words, the art and the rule for finding a free spot are js/hall-guestbook.js.
  */
 
-import { GUEST_STAND, standSpot } from './hall-guestbook.js?v=040a8ade';
-import { DOOR_KEEP_CLEAR } from './group-hall-social.js?v=4f939510';
+import { GUEST_STAND, standSpot } from './hall-guestbook.js?v=6931e7a9';
+import { DOOR_KEEP_CLEAR } from './group-hall-social.js?v=f20572a7';
 import { TOWER_GEO } from './home-tower.js?v=435573f9';
 
 /** Half the elevator's width as drawn, from the room's left end (home-tower-feature drawTowerElevator: 180 px at x 90). */

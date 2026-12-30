@@ -24,7 +24,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOB, TOWER_JOBS, TOWER_MIN_LEVEL, floorJobFor, projectRequirements } from '../../public/js/home-tower.js?v=435573f9';
 import { HOME_LIMITS, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=b0793a8f';
-import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=060bb5ae';
+import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=6e7922b1';
 import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=b2f3d87c';
 import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=212c234b';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=d888b0a6';

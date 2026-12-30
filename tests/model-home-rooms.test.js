@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
-import * as D from '../public/js/home-decor.js?v=e708da46';
+import * as D from '../public/js/home-decor.js?v=f1b358f0';
 import * as C from '../public/js/home-cultivation.js?v=b2f3d87c';
 import { keepModelHome, modelHomeOf, modelHomePods, modelNearestRoom, modelRoomAt } from '../public/js/model-home-rooms.js?v=7623dd93';
 import { roomPodsFor } from '../public/js/room-pods.js?v=c13d230c';

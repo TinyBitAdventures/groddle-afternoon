@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { HALL_TEXT, shopBoxVerbs, shopRefuses, shopStockMax, shopToolCopies } from '../public/js/group-hall-social.js?v=4f939510';
+import { HALL_TEXT, shopBoxVerbs, shopRefuses, shopStockMax, shopToolCopies } from '../public/js/group-hall-social.js?v=f20572a7';
 import { bindToolInventory, createToolConditionState, pickToolCopies, syncToolCopies, toolCopies } from '../public/js/tools.js?v=efaa113d';
 
 function mysql() {

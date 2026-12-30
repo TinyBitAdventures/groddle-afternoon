@@ -30,7 +30,7 @@ import {
   salePlaceOf,
   saleSiteUid,
   saleVerbs,
-} from '../public/js/home-street-mp.js?v=7681b66a';
+} from '../public/js/home-street-mp.js?v=dce0dac4';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

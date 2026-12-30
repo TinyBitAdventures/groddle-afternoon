@@ -32,12 +32,12 @@
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=a34d82e0';
-import { readVisitScene } from '../neighbours-mp.js?v=aab987b5';
+import { readVisitScene } from '../neighbours-mp.js?v=7c10c3fa';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=517cec7b';
-import { homesFeature } from './homes-feature.js?v=078eface';
+import { homesFeature } from './homes-feature.js?v=27300cfc';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
@@ -60,7 +60,7 @@ import {
   shiftGnomes,
   teachMenu,
   tickGnome,
-} from '../garden-gnome.js?v=d48430fe';
+} from '../garden-gnome.js?v=87d71e24';
 import {
   DOOR_GNOME_TEXT as D,
   doorGnomeSpot,

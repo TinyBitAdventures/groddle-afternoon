@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=a26a4693';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=9ad7ce05';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'public/js/quest-rooms/clubhouse.js'), 'utf8');

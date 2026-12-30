@@ -53,8 +53,8 @@ import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { sharedPoint } from '../hall-radio.js?v=04fb95d2';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=a6c63bd6';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=aab987b5';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=078eface';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=7c10c3fa';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=27300cfc';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -91,7 +91,7 @@ import {
   houseRadioRowState,
   houseRadioWaiting,
   visitHouseRadio,
-} from '../house-radio.js?v=5a0a31db';
+} from '../house-radio.js?v=7c760302';
 
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 /** #782: the house (every house floor and the back yard; a Tower floor is this tsid too, homes-feature tells which). */
@@ -239,7 +239,7 @@ function radioHere(engine, street = engine?.street) {
   }
   // #782: the House Radio, in your own house or in a house you visit; #995 or your own apartment, or one you visit; #1471 or your treehouse.
   const room = street?.tsid || engine?.streetTsid;
-  if (room === HOME_INTERIOR_TSID || room === HOME_APARTMENT_TSID || room === HOME_TREEHOUSE_TSID || homeRoomOfKey(room)?.kind === 'model') return houseHere(engine);
+  if (room === HOME_INTERIOR_TSID || room === HOME_APARTMENT_TSID || room === HOME_TREEHOUSE_TSID || ['model', 'lot'].includes(homeRoomOfKey(room)?.kind)) return houseHere(engine);
   if (street?.houseRadio) return houseVisitHere(engine, street);
   return null;
 }
@@ -263,6 +263,12 @@ function houseVisitHere(engine, street) {
   const res = houseRadioPick({ house: v.house, placed: true, street: v.street, streetOut: v.streetOut });
   const at = visitHouse && visitHouse.tsid === street.tsid ? visitHouse : null;
   return { mode: 'housevisit', house: v.house, res, state: houseState(res), owner: v.owner, ownerId: String(v.ownerId ?? ''), piece: at, street: v.street, streetOut: v.streetOut };
+}
+
+/** The button that keeps what you picked, by the home you stand in: "Play in my house" in an apartment read as the house's. */
+function playInWords(here) {
+  const T = HOUSE_RADIO_TEXT;
+  return here?.tower ? T.playInTower : here?.apartment ? T.playInApartment : here?.treehouse ? T.playInTreehouse : here?.model ? T.playInModel : T.playInHouse;
 }
 
 /** The playlist the radio plays here now (null: the street's own music). */
@@ -1270,7 +1276,7 @@ function renderSheet(engine) {
   }
   const playBtn = sheet.querySelector('[data-vr-play]');
   const can = sheetPick && pickOpen(sheetPick, u);
-  playBtn.textContent = party ? partyWords(here).playHere : house ? HOUSE_RADIO_TEXT.playInHouse : RADIO_TEXT.playOnStreet;
+  playBtn.textContent = party ? partyWords(here).playHere : house ? playInWords(here) : RADIO_TEXT.playOnStreet;
   playBtn.disabled = !can || (party && here?.may === false);
   playBtn.hidden = house ? houseChoice !== 'own' || !sheetPick : !sheetPick;
   const styleBtn = sheet.querySelector('[data-vr-style]');

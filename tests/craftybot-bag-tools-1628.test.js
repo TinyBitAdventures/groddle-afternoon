@@ -19,8 +19,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from '../public/js/craftybot.js?v=b6c0ba8b';
 import { getToolCondition } from '../public/js/tools.js?v=efaa113d';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=bc1f7dc6';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=078eface';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=b9662a25';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=27300cfc';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

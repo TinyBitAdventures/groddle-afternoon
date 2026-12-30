@@ -12,7 +12,7 @@ import { airyCeiling, homeNightScope, nightLightCeiling, softLight } from '../pu
 import { LAB_HOMES, MODEL_HOMES, modelHomeNight } from '../public/js/model-home.js?v=ff4e6adb';
 import { modelHomeLamps } from '../public/js/features/model-home-feature.js?v=c73c42ed';
 import { decoSeatIcon, seatClassIcon, streetDecoSeats } from '../public/js/deco-seats.js?v=04999961';
-import { pieceArt } from '../public/js/home-decor.js?v=e708da46';
+import { pieceArt } from '../public/js/home-decor.js?v=f1b358f0';
 import { HARD_RIM, hardRimMatrix, rimSolidParts } from '../public/js/rim-hard.js?v=71380c5f';
 import { pieceDeco } from '../tools/model-home/furniture.mjs';
 

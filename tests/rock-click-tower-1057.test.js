@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { getGameDayKey } from '../public/js/game-day.js?v=fbd5cf0d';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a23797f8';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=d1379fcd';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=078eface';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=27300cfc';
 import '../public/js/features/home-tower-feature.js?v=222ff616';
 
 await loadContentCatalogsFromDir(new URL('../public/assets/content', import.meta.url).pathname);

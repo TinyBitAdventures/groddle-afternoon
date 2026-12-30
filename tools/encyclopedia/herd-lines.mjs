@@ -40,7 +40,7 @@ function perWidth(d, classId) {
 }
 
 function crowdLine(d, classId) {
-  return `Crowding: a place holds ${perWidth(d, classId)} before they start to sulk, and once it is full some leave in a puff of smoke. A public street holds only half that, so in a place of your own (${OWN_PLACES}) the limit is twice what a public street of the same width holds.`;
+  return `Crowding: a place holds ${perWidth(d, classId)}. Some start to sulk at seven tenths of that, and once it is full some leave in a puff of smoke. A public street holds only half that, so in a place of your own (${OWN_PLACES}) the limit is twice what a public street of the same width holds.`;
 }
 
 function chickenFoodLine(d) {
@@ -70,7 +70,7 @@ export function herdLines(key, d) {
   if (section === 'skills' && (id === 'herdkeeping_1' || id === 'remoteherdkeeping_1')) {
     const limits = CROWD_CLASSES.map((c) => perWidth(d, c));
     return [
-      `Crowding: a place holds ${andList(limits)} before they start to sulk. A public street holds only half that, so in a place of your own (${OWN_PLACES}) the limit is twice what a public street of the same width holds.`,
+      `Crowding: a place holds ${andList(limits)}. Some start to sulk at seven tenths of that. A public street holds only half that, so in a place of your own (${OWN_PLACES}) the limit is twice what a public street of the same width holds.`,
       cardsLine(),
       chickenFoodLine(d),
       setFreeLine(d),

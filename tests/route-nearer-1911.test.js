@@ -7,7 +7,7 @@ import { after, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ERRAND_TEXT, goalElsewhere, normalizeGoal } from '../public/js/map-errand.js?v=cc62870c';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=3409c014';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=6b0b7456';
 import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=288b4d0c';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=4d09978b';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';

@@ -23,7 +23,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=bb3e1f59';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=cf0d4faf';
 import { createToolConditionState } from '../public/js/tools.js?v=efaa113d';
 import { createQuestState } from '../public/js/quests.js?v=47870d6b';
 import { countItem } from '../public/js/inventory.js?v=f2b875a0';
@@ -734,12 +734,13 @@ describe('#1408 (3a & 3b): home-machines-feature disassembly feedback and Magic 
     const placeBlock = src.slice(src.indexOf('function placeFromPack('), src.indexOf('function canSlide('));
     assert.match(placeBlock, /const f = saveStore\?\.flush\?\.\(\);[\s\S]*if \(f\?\.then\) \{[\s\S]*f\.then\(go, go\);/);
     const s = await bootOnline(
-      { id: ID, class: 'metalmaker', place: 'mr:forest', rx: 400, fuel: 50, step: 4, loose: false },
+      { id: ID, class: 'metalmaker', place: 'mr:besara', rx: 400, fuel: 50, step: 4, loose: false },
       { metalmaker: 1 },
       [],
-      'GIF16EM56A12FSB',
+      'GA9MU59GB792T80',
     );
-    engine.player.x = s.home.x0 + 230;
+    engine.player.x = s.home.x0 + 450;
+    engine.player.y = 620; // on the room's floor (W312: from far over it the spacing rule did not count; the Forest room is full)
     assert.equal(s.place('metalmaker'), true);
     await wait();
     assert.equal(sent.at(-1)?.verb, 'place');

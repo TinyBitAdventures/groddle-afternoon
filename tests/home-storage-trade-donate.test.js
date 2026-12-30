@@ -9,10 +9,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { storedGoods, takeStored } from '../public/js/home-decor.js?v=e708da46';
+import { storedGoods, takeStored } from '../public/js/home-decor.js?v=f1b358f0';
 import { normalizeSlice, splitFromHome, TRADE_TEXT } from '../public/js/trade.js?v=c643b09d';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=078eface';
+import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=27300cfc';
 import * as S from '../public/js/shrines.js?v=9130ef2e';
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, '../public/assets/content/trade-items.json'), 'utf8'));

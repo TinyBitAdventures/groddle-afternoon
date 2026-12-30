@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { isHallClubOrLibStreet, readAnyHomeStreet, summonHomePlace } from '../public/js/neighbours-mp.js?v=aab987b5';
+import { isHallClubOrLibStreet, readAnyHomeStreet, summonHomePlace } from '../public/js/neighbours-mp.js?v=7c10c3fa';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SUMMON_SRC = readFileSync(join(HERE, '../public/js/features/summon-mp-feature.js'), 'utf8');

@@ -41,8 +41,8 @@ import {
   isHousePlace,
   settleSolo,
   soloRow,
-} from '../public/js/home-machines.js?v=b1ab81ca';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=bb3e1f59';
+} from '../public/js/home-machines.js?v=90caf928';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=cf0d4faf';
 import { RECIPE_CATALOG, setRecipeCatalog } from '../public/js/making.js?v=221328fd';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

@@ -681,6 +681,10 @@ export const hellFeature = {
   _state() {
     return state;
   },
+  /** A place other players share with you (a group hall, a race, a party): energy runs down there, so going away by itself does too (game.js tickAvatarAfk). */
+  sharedInstance(engine) {
+    return sharedInstanceHere(engine) || null;
+  },
   isDead() {
     return state.isDead;
   },

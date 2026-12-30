@@ -54,10 +54,10 @@ const {
 const { createHellState, croak, resurrect } = await import('../public/js/hell.js?v=2d77fc85');
 const { normalizeHellTicketsState, remoteGraveVisit } = await import('../public/js/hell-tickets.js?v=dbbe70ad');
 const { createQuestState } = await import('../public/js/quests.js?v=47870d6b');
-const { hellFeature } = await import('../public/js/features/hell-feature.js?v=e3e1fcfa');
-const { hellTicketsFeature } = await import('../public/js/features/hell-tickets-feature.js?v=9838f927');
-const { gravesMpFeature } = await import('../public/js/features/graves-mp-feature.js?v=e4b6ec7a');
-const { FEATURES } = await import('../public/js/features/index.js?v=4ea0ce3e');
+const { hellFeature } = await import('../public/js/features/hell-feature.js?v=b871ceeb');
+const { hellTicketsFeature } = await import('../public/js/features/hell-tickets-feature.js?v=3dbed44b');
+const { gravesMpFeature } = await import('../public/js/features/graves-mp-feature.js?v=eee88d21');
+const { FEATURES } = await import('../public/js/features/index.js?v=39e5835c');
 
 const STREET = 'GLI2V0UN7RD1T2J';
 const HELL_ONE = 'GA5PPFP86NF2FOS';

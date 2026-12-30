@@ -116,9 +116,9 @@ import {
 } from './machine-rooms.js?v=10bc9cd9';
 import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine, FRESH_FUEL } from './machines.js?v=d412d219';
 import { hasMasterExploder, machinePartInstallMs, hasMasterAssembler } from './imagination-effects.js?v=97efb054';
-import { INTERIOR, interiorBounds } from './home-decor.js?v=e708da46';
+import { INTERIOR, interiorBounds } from './home-decor.js?v=f1b358f0';
 import { machineRoomLayout } from './machine-rooms.js?v=10bc9cd9';
-import { housePlace, isHousePlace } from './home-floors.js?v=060bb5ae';
+import { housePlace, isHousePlace } from './home-floors.js?v=6e7922b1';
 import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=b2f3d87c';
 
 export const HOME_MACHINES_ID = 'home-machines';
@@ -258,6 +258,7 @@ export const HOME_MACHINE_TEXT = Object.freeze({
   // measured from where you stand, which Decoration Mode hides (homes-feature setAvatarHidden).
   placeNear: 'Stand further from the other machines to set this one down.',
   // #774: ours, the words a cultivation gets for the same ground (home-cultivation placementCheck).
+  placeRoof: (label) => `Come down from the roof first: the ${label} goes on the floor.`,
   placeWayIn: 'Keep the way into your house clear.',
   placeClear: (label) => `Keep it clear of your ${label}.`,
   placeMany: 'You have a lot of machines out already.', // ours
@@ -330,6 +331,9 @@ export const isPlaceableClass = (classTsid) => isHomeMachineClass(classTsid) || 
 
 export const machineLabel = (classTsid) => (classTsid === MACHINE_STAND ? 'Machine Stand' : MACHINE_LABELS[classTsid] || nameOfItem(classTsid));
 
+/** How far over a room's floor is no jump but the roof (its walk line is some 636 px up). */
+const ROOF_DY = 500;
+
 /**
  * Where on the street a machine may go (machine_stand.js canDrop): rx is
  * from the house, the street runs from -houseX to width - houseX.
@@ -356,6 +360,8 @@ export function placeCheck({ machines = [], rx, layout, span, classTsid, fixed =
   const x = Math.round(finite(rx, NaN));
   if (!Number.isFinite(x)) return { ok: false, why: 'here', msg: HOME_MACHINE_TEXT.placeHere(label) };
   const parts = spanParts(span);
+  // On the roof, a storey over the room's floor: it was set down on the floor under you, unseen, and the storey counted as room between machines.
+  if (parts && Number(from?.dy) <= -ROOF_DY) return { ok: false, why: 'roof', msg: HOME_MACHINE_TEXT.placeRoof(label) };
   if (parts) {
     if (x <= span.lo + MACHINE_EDGE || x >= span.hi - MACHINE_EDGE) return { ok: false, why: 'edge', msg: HOME_MACHINE_TEXT.placeHere(label) };
     // #774: between the yard and the room, the way in (each stretch keeps 70 px from its ends).

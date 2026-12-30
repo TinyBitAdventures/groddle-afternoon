@@ -128,11 +128,9 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     const a = hn.areaPage;
     assert.ok(a, 'the room\'s corner on the page');
     const up = Math.round(a.t - 150 * a.k);
-    const yard = { x: Math.round(a.l - 160 * a.k), y: up, w: 80, h: 50 };
     const overHouse = { x: Math.round(a.l + 80 * a.k), y: up, w: 80, h: 50 };
     const room = { x: Math.round(a.l + 80 * a.k), y: Math.round(a.t + 140 * a.k), w: 80, h: 50 };
-    const [skyYard, skyHouse, inside] = await lumas([yard, overHouse, room]);
-    assert.ok(Math.abs(skyYard - skyHouse) < 6, `the sky over the house ${skyHouse.toFixed(1)} is the yard's ${skyYard.toFixed(1)}`);
+    const [skyHouse, inside] = await lumas([overHouse, room]);
     // Austin 2026-12-09: "I'd like the roofs to also stay light as the outdoors": the roof top over the room
     // (its beam under the roof line, where the avatar stands) looks as it does with homes at night off,
     // while the room under the roof is clearly darker than with homes at night off.
@@ -143,7 +141,9 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     await h.page.waitForTimeout(300);
     await h.page.evaluate(() => window.groddleQA.placeAvatar(Number(document.querySelector('canvas').dataset.homeHouseX) + 420, -140));
     await h.page.waitForTimeout(2500);
-    const [roofOff, insideOff] = await lumas([roofArt, room]);
+    const [roofOff, insideOff, skyOff] = await lumas([roofArt, room, overHouse]);
+    // #2089: hills stand behind the roof now, so the yard's patch is no measure of this one: it is compared with itself.
+    assert.ok(Math.abs(skyHouse - skyOff) < 4, `the view over the house ${skyHouse.toFixed(1)} as with homes at night off ${skyOff.toFixed(1)}: no dark on it`);
     assert.ok(Math.abs(roofOn - roofOff) < 4, `the roof ${roofOn.toFixed(1)} as with homes at night off ${roofOff.toFixed(1)}`);
     assert.ok(inside < insideOff - 10, `the room under the roof ${inside.toFixed(1)} is darker than with homes at night off ${insideOff.toFixed(1)}`);
   });

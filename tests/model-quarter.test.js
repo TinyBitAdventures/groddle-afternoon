@@ -22,8 +22,8 @@ import {
 import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=09bacaa2';
 import { homeSaleDialog, homeSaleLines, homeSaleLost, homeSaleText } from '../public/js/home-sale.js?v=d888b0a6';
 import { ABODE_TEXT, abodeDeedModel, abodeRows, abodeSlotsHtml } from '../public/js/ui/abode-slots.js?v=84e7b944';
-import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=8daf4825';
-import { lookInsideHome } from '../public/js/housing-showroom.js?v=0c5e108e';
+import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=3c70b514';
+import { lookInsideHome } from '../public/js/housing-showroom.js?v=71ac4d81';
 import { HOME_KINDS } from '../public/js/home-kinds.js?v=c82a73fb';
 import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=ff4e6adb';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';

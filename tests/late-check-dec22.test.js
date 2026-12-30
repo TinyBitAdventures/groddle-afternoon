@@ -2,9 +2,9 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=51b5dd3f';
-import { lookInsideHome } from '../public/js/housing-showroom.js?v=0c5e108e';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=d83fb9a2';
+import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=d7a6d7d9';
+import { lookInsideHome } from '../public/js/housing-showroom.js?v=71ac4d81';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=921ed6c1';
 import { formatBuffRemaining } from '../public/js/buffs.js?v=4df402ae';
 import { glassesArticle, GLASSES } from '../tools/glasses/build.mjs';
 

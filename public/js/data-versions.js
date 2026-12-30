@@ -2137,7 +2137,7 @@
       "clothing-maker/guide.svg": "8ac931a7",
       "compare/compare.json": "cb96d64d",
       "encyclopedia/facts/achievements.json": "a86ad4ed",
-      "encyclopedia/facts/animals.json": "0cdc923e",
+      "encyclopedia/facts/animals.json": "d511fc61",
       "encyclopedia/facts/holidays.json": "18f62c88",
       "encyclopedia/facts/how.json": "fdfabe04",
       "encyclopedia/facts/imagination.json": "f27b1fd4",

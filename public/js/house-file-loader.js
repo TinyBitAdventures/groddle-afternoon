@@ -27,7 +27,7 @@
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { ownGroundPlaces } from './ground-stacks.js?v=22792362';
 import { isSolo } from './game-mode.js?v=3c344dd8';
-import { SNAPSHOTTERY } from './snaps.js?v=13123904';
+import { SNAPSHOTTERY } from './snaps.js?v=5a95a853';
 import {
   HOUSE_FILE_MAX_BYTES,
   HOUSE_FILE_PARAM,
@@ -40,7 +40,7 @@ import {
   parseHouseFileText,
   resolveHouseFileUrl,
   validateHouseFile,
-} from './house-file.js?v=2cafc9b9';
+} from './house-file.js?v=43b49915';
 
 const REPORT_LINES = 6;
 /** G1286: the report's line when the practice copy was given Snapshottery. */

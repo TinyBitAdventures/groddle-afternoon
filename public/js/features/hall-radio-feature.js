@@ -12,7 +12,7 @@
 
 import { getAmbientMusicConfig } from '../ambient-music.js?v=b22467eb';
 import { BDAY_TEXT, mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { hallCabinetFeetY, hallRadioSpot, hallRoomTsid } from '../group-hall-social.js?v=4f939510';
+import { hallCabinetFeetY, hallRadioSpot, hallRoomTsid } from '../group-hall-social.js?v=f20572a7';
 import { HALL_RADIO_TEXT as T } from '../hall-radio.js?v=04fb95d2';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 

@@ -181,7 +181,7 @@ export const SNAP_COPY = Object.freeze({
   publicBadge: 'Public',
   publicNote: 'Public: on your profile page, and other players\' Cameras may show it.',
   // I471: Make public also puts it on the website's Snaps page, so the words beside the button say where it goes.
-  privateNote: 'Private: only you can see it. Make public shows it on your profile, on the website\'s Snaps page for signed-in players, and on other players\' Cameras.',
+  privateNote: 'Private: only you can see it. Make public gives it a link to copy, and shows it on your profile, on the website\'s Snaps page for signed-in players, and on other players\' Cameras.',
   savedNote: 'Make public shows it on your profile, on the website\'s Snaps page for signed-in players, and on other players\' Cameras.',
   onPageNote: 'Public: on your profile page and the website\'s Snaps page, and other players\' Cameras may show it.',
   offPageNote: 'Public: on your profile page, and other players\' Cameras may show it. It is not on the website\'s Snaps page.',

@@ -27,7 +27,7 @@ import { isEstateCloset } from './estate-closet.js?v=40b5418f';
 import { GAME_DAY_MS } from './game-day.js?v=fbd5cf0d';
 import { homeKindRow } from './home-kinds.js?v=c82a73fb';
 import { cleanBogFixtures } from './bog-apartment.js?v=452b3ae9';
-import { placeFurniture, storedStyles } from './home-decor.js?v=e708da46';
+import { placeFurniture, storedStyles } from './home-decor.js?v=f1b358f0';
 import { copyLightSettings } from './home-lights.js?v=54591cab';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 
