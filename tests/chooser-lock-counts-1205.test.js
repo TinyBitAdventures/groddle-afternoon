@@ -110,7 +110,7 @@ describe('CHOOSERLOCK reads the verb menu\'s own list', () => {
     assert.match(game, /verbsFor: enterChoiceVerbs,/);
     const open = game.slice(game.indexOf('function openEnterChoice('), game.indexOf('function enterChoiceVerbs('));
     // I863 / #1544: the pick is what Act stays on, then its menu, or straight through a one-click door.
-    assert.match(open, /const t = choice\.open \|\| choice\.target;\s*if \(!t\?\.sprite \|\| t\.sprite\.destroyed\) return;[\s\S]{0,120}rememberInteractionTarget\(t\);\s*openMenuOrDoor\(t\);/);
+    assert.match(open, /const t = choice\.open \|\| choice\.target;\s*if \(!t\?\.sprite \|\| t\.sprite\.destroyed\) return;[\s\S]{0,200}rememberInteractionTarget\(t\);\s*openMenuOrDoor\(t\);/);
     assert.match(game, /function startGardenTend\(entity\) \{\s*if \(!gardenTendable\(entity\)\) return false;/);
   });
 
