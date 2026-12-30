@@ -32920,7 +32920,7 @@ function renderHomePanel() {
   if (swapCard) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = `home-swaps${swapCard.count ? ' has-offers' : ''}`;
+    button.className = `home-place home-swaps${swapCard.count ? ' has-offers' : ''}`;
     button.innerHTML = '<span><strong></strong><small></small></span>';
     button.querySelector('strong').textContent = swapCard.label;
     button.querySelector('small').textContent = swapCard.sub;

@@ -57,10 +57,10 @@ const CSS = `
 .hsw-body .sw-card.hsw-foot { position: sticky; bottom: 0; margin-bottom: 0; box-shadow: 0 0 0 var(--sp-3) var(--surface); }
 .hsw-foot .hsw-go { margin-top: 0; }
 .hsw-body :is(.sw-btn) { height: 36px; }
-.home-swaps { display: flex; align-items: center; gap: var(--sp-5); box-sizing: border-box; width: 100%; margin: var(--sp-4) 0 0; padding: var(--sp-4) var(--sp-5); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-raised); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.home-swaps:hover { background: var(--surface-hover); border-color: var(--border-strong); }
-.home-swaps small { display: block; color: var(--text-muted); }
-.home-swaps.has-offers small { color: var(--accent); font-weight: var(--fw-heavy); }
+#home-panel .home-body .home-swaps { display: flex; justify-content: flex-start; align-items: center; gap: var(--sp-5); box-sizing: border-box; width: 100%; margin: 10px 0 0; padding: var(--sp-4) var(--sp-5); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-raised); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+#home-panel .home-swaps:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+#home-panel .home-swaps small { display: block; color: var(--text-muted); }
+#home-panel .home-swaps.has-offers small { color: var(--accent); font-weight: var(--fw-heavy); }
 @media (max-width: 560px) {
   .hsw-pair { grid-template-columns: 1fr; gap: var(--sp-2); }
   .hsw-arrows { justify-self: center; transform: rotate(90deg); }
