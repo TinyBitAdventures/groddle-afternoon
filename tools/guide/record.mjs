@@ -67,8 +67,8 @@ async function record({ key, demo }) {
   try {
     await page.goto(demoSrc(demo, base), { timeout: 120_000 });
     if (!await until(() => page.evaluate(gameReady), 150_000)) return fail('the game did not start');
-    // The start's own notices and the practice badge are not part of any step (`notices: true` keeps the notices).
-    await page.addStyleTag({ content: `#practice-badge${demo.notices ? '' : ', .notify-notices'}${/award/.test(JSON.stringify(demo.steps)) ? '' : ', #award-screen'} { display: none !important; }` });
+    // The start's own notices and the practice badge are not part of any step (`notices: true` keeps the notices). A setup that closes an award needs to see it.
+    await page.addStyleTag({ content: `#practice-badge${demo.notices ? '' : ', .notify-notices'}${/award/.test(JSON.stringify([demo.setup, demo.steps])) ? '' : ', #award-screen'} { display: none !important; }` });
     await page.waitForTimeout(1200);
     await page.evaluate(runSetup, demo.setup || []);
     await page.waitForTimeout(demo.settle || 1500);
