@@ -6,13 +6,16 @@
  * Each runs the nearest node's own verb (engine.beginVerb, the same timed swing, wear and refusals
  * as clicking it); a plain Pick's Use names the plain Pick for that swing (js/tool-choice.js).
  *
+ * Smelt, Crush and Grind on the materials themselves (#2107) are here too: js/material-verbs.js.
+ *
  * QA: canvas data packToolVerbs (the buttons the last tool shows, `id:state`), packToolLast.
  */
 
 import { countItem } from '../inventory.js?v=f2b875a0';
-import { getToolCondition } from '../tools.js?v=7a614886';
-import { ROCK_CATALOG, knowsMining } from '../mining.js?v=779ffa44';
+import { getToolCondition } from '../tools.js?v=efaa113d';
+import { ROCK_CATALOG, knowsMining } from '../mining.js?v=ae48ce34';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
+import { materialVerb, materialVerbOpens } from '../material-verbs.js';
 import {
   findCloseTarget,
   isPackTool,
@@ -60,6 +63,17 @@ export function packToolButtonsFor(engine, tool) {
   return packToolButtons(tool, conditions);
 }
 
+/** #2107: Smelt, Crush or Grind on a material you hold, or null. */
+function materialButton(engine, classTsid) {
+  const learned = engine.learnedSkills || [];
+  return materialVerb(classTsid, {
+    have: countItem(engine.inv, classTsid),
+    knows: (skill) => (typeof learned.has === 'function' ? learned.has(skill) : learned.includes(skill)),
+    working: (tool) => countItem(engine.inv, tool) > 0 && !getToolCondition(engine.toolState || {}, tool).broken,
+    making: Boolean(engine.makingNow?.()),
+  });
+}
+
 /** Run one pack verb (pack button, tests). */
 export function runPackToolVerb(engine, tool, verbId) {
   if (!isPackTool(tool) || countItem(engine.inv, tool) < 1 || !packToolVerbIds(tool).includes(verbId)) return false;
@@ -88,6 +102,8 @@ export const packToolVerbsFeature = {
   },
 
   packVerbs(classTsid, engine) {
+    const material = materialButton(engine, classTsid);
+    if (material) return countItem(engine.inv, classTsid) > 0 ? [material] : [];
     if (!isPackTool(classTsid) || countItem(engine.inv, classTsid) < 1) return [];
     const buttons = packToolButtonsFor(engine, classTsid);
     publish(engine, buttons);
@@ -95,6 +111,13 @@ export const packToolVerbsFeature = {
   },
 
   runPackVerb(classTsid, verbId, engine) {
+    const opens = materialVerbOpens(classTsid, verbId);
+    if (opens) {
+      if (!materialButton(engine, classTsid)?.enabled) return true;
+      if (opens.recipe) engine.openMakeFor?.(opens.recipe);
+      else engine.openMakeWith?.(opens.tool);
+      return true;
+    }
     if (!isPackTool(classTsid) || !packToolVerbIds(classTsid).includes(verbId)) return false;
     runPackToolVerb(engine, classTsid, verbId);
     return true;
