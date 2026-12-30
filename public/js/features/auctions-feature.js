@@ -17,6 +17,7 @@
  * - A pack item's Find auctions (GetInfoDialog.as:189, StoreBuyUI.as:169:
  *   the item's auctions page), and Sell at auction (ours: the create page
  *   picked a stack from your pack; the pack popover goes straight to it).
+ * - An item's Encyclopedia page, See them in the game (I958, ours): the window on that item (openClass).
  * - A vendor's buy window, Find auctions under the count (StoreBuyUI.as
  *   166-187; G803: players could not find the Auctions): vendorFindAuctions.
  * - Another player's menu, View Auctions (InteractionMenuController.as:
@@ -68,9 +69,11 @@ import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=54c7e80a';
 import {
+  AUCTIONS_HANDOFF_CHANNEL,
   AUCTION_TEXT as T,
   DEFAULT_RULES,
   auctionable,
+  auctionsLinkFrom,
   ENDED_GROUPS,
   ago,
   arrivedWhileOutText,
@@ -1105,6 +1108,29 @@ function createSession(engine) {
 
   sync();
 
+  // I958: an Encyclopedia item page's "See them in the game": the window opens on that item in this game, by a
+  // message from the page (js/features/player-im-feature.js does the same for an IM) or, in a game the page
+  // started, by the address (once, when the table is here).
+  const openClass = (c) => auctionable(c, table) && openWindow({ tab: 'browse', c });
+  let handoff = null;
+  try {
+    handoff = new globalThis.BroadcastChannel(AUCTIONS_HANDOFF_CHANNEL);
+    handoff.unref?.();
+    handoff.onmessage = ({ data: m } = {}) => {
+      if (m?.t !== 'auctions_open' || engine.mode !== 'multiplayer' || !table || !/^[a-z0-9_]{1,64}$/.test(String(m.c || ''))) return;
+      if (!openClass(m.c)) return;
+      try { handoff.postMessage({ t: 'auctions_ack', req: m.req }); } catch { /* closed */ }
+      try { globalThis.focus?.(); } catch { /* ignored */ }
+    };
+  } catch { /* no channel here: the page starts the game */ }
+
+  function followLink() {
+    const c = table && auctionsLinkFrom(globalThis.location?.hash);
+    if (!c) return;
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* the link stays */ }
+    openClass(c);
+  }
+
   return {
     get open() { return open; },
     get tab() { return tab; },
@@ -1119,6 +1145,7 @@ function createSession(engine) {
     receive,
     sellables,
     tick(now) {
+      followLink();
       // Every minute while anything of yours is running or on its way (a sale, an expiry, a delivery), and while the window is open.
       const pending = mine.active.length || mine.deliveries.some((d) => !d.collected);
       if ((open || pending || !haveMine) && now - syncedAt > SYNC_EVERY_MS) sync();

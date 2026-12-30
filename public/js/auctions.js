@@ -204,6 +204,14 @@ export function auctionRefusal(classTsid) {
   return Object.hasOwn(AUCTION_REFUSED, String(classTsid)) ? AUCTION_REFUSED[classTsid] : '';
 }
 
+/** I958: an Encyclopedia item page asks an open game to show an item's auctions (encyclopedia/auctions-now.js). */
+export const AUCTIONS_HANDOFF_CHANNEL = 'groddle-auctions-handoff';
+
+/** PURE: the item whose auctions a link asks for: "See them in the game" goes to /play/online/#auctions=<class>. '' for anything else. */
+export function auctionsLinkFrom(hash) {
+  return /^#auctions=([a-z0-9_]{1,64})$/.exec(String(hash || ''))?.[1] || '';
+}
+
 /**
  * Whether a class may go on the Auction House (pure): the trade table carries it (or no table to
  * ask yet), never a class the site refuses (#849: no_auction and bags, inc_auctions.js 789-794), and

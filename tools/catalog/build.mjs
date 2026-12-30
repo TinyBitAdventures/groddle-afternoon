@@ -74,6 +74,7 @@ import { nearWords } from '../encyclopedia/stores.mjs';
 import { plannerData, plannerJson } from './planner.mjs';
 import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=56b3b2f2';
 import { howLinks } from '../encyclopedia/guides.mjs';
+import { auctionable } from '../../public/js/auctions.js';
 import { ticketPlayers } from '../../public/js/races.js?v=7273be67';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=7646fd5c';
 import { BALL_NANDU_NOTE, BALL_NANDU_OURS } from '../../public/js/small-items.js?v=55744f88';
@@ -1126,6 +1127,16 @@ const FOOT = (p) => `  <footer class="foot">
 
 /** #1060: the previews' and the Animated filter's styles, linked only by the pages that use them. */
 const ANIM_CSS = 'encyclopedia/items/anim.css';
+/**
+ * I958: "On auction now", filled by encyclopedia/auctions-now.js from the site's public count
+ * (groddle-afternoon-site src/LedgerAuction.php counts); hidden without JavaScript, without the site, or with none
+ * running. '' for an item the Auction House will not list. `quiet` modules read no game data, so no mapTags.
+ */
+const AUCTIONS_JS = 'encyclopedia/auctions-now.js';
+const tradeTable = JSON.parse(readFileSync(join(root, 'public/assets/content/trade-items.json'), 'utf8'));
+const onAuction = (id, p, P, currants) => (tradeTable.items[id] && auctionable(id, tradeTable)
+  ? `<div class="ency-auctions" data-auctions="${esc(id)}" data-auctions-url="${p}wp-json/groddle/v1/auctions/now" hidden><h4 class="cat-sub-h">On auction now</h4><div class="ency-auctions-card"><div><p><b><span data-auctions-n></span> ${P.img(currants, 'ency-chip-ic', 18)} <span data-auctions-each></span></b></p><p class="ency-auctions-when" aria-live="polite"></p></div><a class="ency-auctions-go" href="${p}play/online/#auctions=${esc(id)}">See them in the game</a></div></div>` : '');
+
 const shell = ({ p, title, description, body, script, scriptKey = null, css = null, more = {} }) => `<!doctype html>
 <html lang="en">
 <head>
@@ -1141,7 +1152,7 @@ ${script || more.modules?.length ? mapTags(p) : ''}  <script src="${p}${sharedLi
 ${css ? `  <link rel="stylesheet" href="${p}${css}?v=${moduleKeyOf(css, root)}" />\n` : ''}${(more.css || []).map((c) => `  <link rel="stylesheet" href="${p}${c}?v=${moduleKeyOf(c, root)}" />\n`).join('')}  <link rel="icon" href="${p}favicon.svg?v=arch" type="image/svg+xml" />
   <link rel="icon" href="${p}favicon.ico?v=arch" sizes="32x32" />
   <link rel="apple-touch-icon" href="${p}apple-touch-icon.png?v=arch" />
-${script ? `  <script type="module" src="${script}?v=${moduleKeyOf(scriptKey || `${OUT}/${script}`, root)}"></script>\n` : ''}${(more.modules || []).map((m) => `  <script type="module" src="${p}${m}?v=${moduleKeyOf(m, root)}"></script>\n`).join('')}</head>
+${script ? `  <script type="module" src="${script}?v=${moduleKeyOf(scriptKey || `${OUT}/${script}`, root)}"></script>\n` : ''}${(more.modules || []).map((m) => `  <script type="module" src="${p}${m}?v=${moduleKeyOf(m, root)}"></script>\n`).join('')}${(more.quiet || []).map((m) => `  <script type="module" src="${p}${m}?v=${moduleKeyOf(m, root)}"></script>\n`).join('')}</head>
 <body class="notes catalog">
 ${siteNav(p, 'items')}
 ${body}
@@ -1418,10 +1429,13 @@ function itemPage(e, ctx) {
   const styles = stylesSection(it.id, { p, esc });
   // #1060: how it moves, played from its sprite strip (tools/catalog/anim-preview.mjs).
   const preview = previewFigure(it.id, { p, esc });
+  // I958: how many are on auction now, for an item players can have.
+  const onNow = ['source', 'multiplayer'].includes(e.status) && !nr && onAuction(it.id, p, P, info('item:pile_of_currants')?.icon);
+  const auctions = onNow ? `          ${onNow}\n` : '';
   const remakeBody = e.status === 'source'
     ? `
           <h3>How to get it</h3>
-${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          ${P.vendors(vendorCards).replace('class="ency-vendors"', 'class="ency-vendors ency-vendors-where"')}\n` : ''}${recipeRows.length ? `${vendorCards.length ? '          <h4 class="cat-sub-h">Made</h4>\n' : ''}          ${recipeRows.join('\n          ')}\n` : ''}${ways.length ? `          <ul class="cat-list">
+${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          ${P.vendors(vendorCards).replace('class="ency-vendors"', 'class="ency-vendors ency-vendors-where"')}\n` : ''}${auctions}${recipeRows.length ? `${vendorCards.length ? '          <h4 class="cat-sub-h">Made</h4>\n' : ''}          ${recipeRows.join('\n          ')}\n` : ''}${ways.length ? `          <ul class="cat-list">
             ${ways.join('\n            ')}
           </ul>\n` : ''}${planBox ? `          ${planBox}\n` : ''}${usesHtml.length ? `          <h3 class="cat-for">What it is for</h3>
           <ul class="cat-list">
@@ -1430,7 +1444,7 @@ ${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          
     : e.status === 'multiplayer' && e.mpHow && !nr
       ? `
           <h3>How to get it</h3>
-          <p class="cat-mp-how">${esc(e.mpHow)}</p>`
+          <p class="cat-mp-how">${esc(e.mpHow)}</p>${auctions ? `\n${auctions}` : ''}`
     : `${isMusic ? `\n          <p class="cat-music"><a href="${musicHref}">Hear the Musicblocks on their own page</a></p>` : ''}${nr || e.status !== 'missing' ? '' : `
           <p class="cat-muted">You can’t get it in the remake yet, so there is nothing to make with it or use it for here.</p>`}`;
 
@@ -1579,7 +1593,7 @@ ${verbs.map((v) => verbRow(v.name, foodEatTooltip(v.id, foodEnergy) || fillToolt
     // I394, #1060: a page with a preview, an animated style or a lit lamp style plays them (encyclopedia/items/anim-preview.js).
     ...(preview || hasAnimatedStyle(it.id) || (e.status === 'source' && hasLitStyle(it.id)) ? { script: '../anim-preview.js', scriptKey: `${OUT}/anim-preview.js`, css: ANIM_CSS } : {}),
     // The Sold by streets and "What do I need?" (encyclopedia/planner.css, planner.js).
-    more: { css: vendorCards.length || planBox ? [PLANNER_CSS] : [], modules: planBox ? [PLANNER_JS] : [] },
+    more: { css: vendorCards.length || planBox ? [PLANNER_CSS] : [], modules: planBox ? [PLANNER_JS] : [], quiet: auctions ? [AUCTIONS_JS] : [] },
   });
 }
 
@@ -1609,6 +1623,8 @@ function newItemPage(n, ctx) {
   };
   const P = makeParts(p, info, (key) => (key.startsWith('item:') ? names.get(key.slice(5))?.name : ency.nameOf(key)));
   const pic = newItemPic(n);
+  const onNow = onAuction(n.id, p, P, info('item:pile_of_currants')?.icon);
+  const auctions = onNow ? `          ${onNow}\n` : '';
   const big = ctx.hero;
   const hero = big
     ? `<img class="cat-hero-icon cat-from-${big.from}" src="${p}${esc(big.src)}"${srcsetAttrs(big.pic, big.w, p, esc)} alt="" width="${big.w}" height="${big.h}" fetchpriority="high" />`
@@ -1703,7 +1719,7 @@ function newItemPage(n, ctx) {
         <h2 id="remake-h">In the remake</h2>
         <div class="cat-remake-body">
           <h3>How to get it</h3>
-${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${recipe ? `          ${recipe}\n` : ''}${ways.length ? `          <ul class="cat-list">\n            ${ways.map((w) => `<li>${w}</li>`).join('\n            ')}\n          </ul>\n` : ''}${uses ? `          ${uses}\n` : ''}${how ? `          <h3>How do I…</h3>\n          ${how}\n` : ''}${based ? `          ${based}\n` : ''}${styles ? `          ${styles}\n` : ''}${mates.length ? `          <h3>Goes with it</h3>\n          ${P.tiles(mates.map((m) => newTile(P, m)))}\n` : ''}        </div>
+${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${auctions}${recipe ? `          ${recipe}\n` : ''}${ways.length ? `          <ul class="cat-list">\n            ${ways.map((w) => `<li>${w}</li>`).join('\n            ')}\n          </ul>\n` : ''}${uses ? `          ${uses}\n` : ''}${how ? `          <h3>How do I…</h3>\n          ${how}\n` : ''}${based ? `          ${based}\n` : ''}${styles ? `          ${styles}\n` : ''}${mates.length ? `          <h3>Goes with it</h3>\n          ${P.tiles(mates.map((m) => newTile(P, m)))}\n` : ''}        </div>
       </div>
     </section>
 
@@ -1718,7 +1734,7 @@ ${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${recipe ? `
     </nav>
   </main>
 `;
-  return shell({ p, title: `${n.name} · Groddle Encyclopedia`, description: `${n.desc ? `${n.desc.slice(0, 150)} ` : ''}New in Groddle.`.trim(), body });
+  return shell({ p, title: `${n.name} · Groddle Encyclopedia`, description: `${n.desc ? `${n.desc.slice(0, 150)} ` : ''}New in Groddle.`.trim(), body, more: { quiet: auctions ? [AUCTIONS_JS] : [] } });
 }
 
 /** The list of items made for Groddle. */
