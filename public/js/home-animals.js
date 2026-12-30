@@ -22,13 +22,46 @@ export const HOME_ANIMALS = Object.freeze([
 export const HOME_ANIMALS_TEXT = Object.freeze({
   title: 'Living here',
   button: (n) => `Animals ${n}`,
-  buttonLabel: (n) => `Animals on your street: ${n}`,
+  buttonLabel: (n, where = 'on your street') => `Animals ${where}: ${n}`,
+  /** #2069: where the count is taken, under the list (homeAnimalsWhere). */
+  where: Object.freeze({
+    street: 'Counted on your home street.',
+    house: 'Counted in your house and its back yard.',
+    floor: 'Counted on this floor of your house.',
+    tower: 'Counted on this floor of your Tower.',
+    treehouse: 'Counted in your treehouse and its yard.',
+    place: 'Counted in this place.',
+  }),
+  whereShort: Object.freeze({ street: 'on your street', house: 'in your house and yard', floor: 'on this floor', tower: 'on this floor', treehouse: 'in your treehouse', place: 'here' }),
   of: (n, max) => `${n} of ${max}`,
   none: 'No animals live here yet.',
   happy: 'They all have room.',
   crowded: (who) => `The ${who} are getting crowded, so some may sulk.`,
   full: (who) => `The ${who} are crowded. Some may sulk, and some may leave.`,
 });
+
+/**
+ * #2069 (Nen, 2026-12-29: "there should also be 1 inside of the house (yard)"): which of your places the count is
+ * taken in, from the place's herd key (engine.dropTsid, js/animal-husbandry.js herdPlaceOf): 'street', 'house'
+ * (RH_HOME_INT: the ground floor and the back yard, one location), 'floor' (an upper floor), 'tower' (a Tower floor),
+ * 'treehouse' (its room and yard), else 'place' (an apartment, a model home). The crowding counts the animals of the
+ * location you stand in (animal-mood-feature crowdAnimals: what is drawn here), so the list does too.
+ */
+export function homeAnimalsWhere(key) {
+  const k = String(key || '');
+  if (k === 'RH_HOME_EXT') return 'street';
+  if (k === 'RH_HOME_INT') return 'house';
+  if (/^RH_HOME_FLOOR_\d+$/.test(k)) return 'floor';
+  if (/^RH_HOME_TOWER(_\d+)?$/.test(k)) return 'tower';
+  if (/^RH_HOME_TREE(_\d{1,2})?$/.test(k)) return 'treehouse';
+  return 'place';
+}
+
+/** PURE (#2069): where the Animals button stands, from homeContext() and the place's herd key: null off your own places (a visit, away). */
+export function homeAnimalsPlace(ctx, key) {
+  if (!ctx?.inHome) return null;
+  return ctx.room === 'street' ? 'street' : homeAnimalsWhere(key);
+}
 
 /** Where the sulking starts (seven tenths), and where the leaving does (nine). */
 export const CROWDED_SHARE = CROWD_BANDS.at(-1).share;

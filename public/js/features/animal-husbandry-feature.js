@@ -57,6 +57,7 @@
  * Set free (G284): &homedemo=home&animaldemo=setfree puts a Chicken and a
  * Butterfly beside you in the yard; &animalautoplay=1 (or =butterfly) asks
  * and answers OK.
+ * #2073: &homedemo=home&animaldemo=remote&animalstickcard=1 also learns the stick cards (change radius on the Pig Stick).
  * Ticket 99: &homedemo=home&animaldemo=remote&animalyard=stacked seeds the yard as a save from
  * before kept a stacked herd (3 Piggies, 6 Butterflies with a Butterfly Stick, 3 Chickens, each class
  * on one spot); canvas extraWalks lists where each is drawn (id:class@x,y).
@@ -106,7 +107,6 @@ import {
   REMOTE_MACHINES,
   REMOTE_SKILL,
   STICK_DISTANCE,
-  STICK_RADIUS_CHOICES,
   APARTMENT_HERD,
   TOWER_HERD,
   TREEHOUSE_HERD,
@@ -171,6 +171,8 @@ import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
 import { createPackedLoader } from '../packed-sheets.js?v=c7deafaa';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
+import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js';
+import { questRoomConverse } from './quest-instances-feature.js?v=92da68b2';
 
 export const HUSBANDRY_FEATURE_ID = 'animal-husbandry';
 export const BATTERFLY_GROUP = 'batterfly';
@@ -951,6 +953,34 @@ function buildExtraAnimal(engine, row) {
   extras.push(entity);
 }
 
+/**
+ * #2073: change radius asks, in the talk bubble beside the stick, as Glitch's conversation did
+ * (magic_pig_stick.js verbs.change_radius 127-131, onConversation 326-336; js/stick-radius.js): the five sizes,
+ * the one it has now marked. A pick sets it; Never mind, Escape or the stick gone in the meantime changes nothing.
+ */
+function askStickRadius(engine, entity) {
+  const def = MAGIC_STICKS[entity.row.classTsid];
+  engine.setData?.('stickRadiusAsk', `${entity.row.classTsid}:${entity.row.distance ?? ''}`);
+  questRoomConverse(engine, {
+    title: def?.label || 'Magic Stick',
+    beats: [{ text: stickRadiusAskText(entity.row), response: '' }],
+    choices: stickRadiusChoices(entity.row),
+    size: 'bubble',
+    look: 'plain',
+    speaker: entity.target,
+  }).then((value) => {
+    const next = pickStickRadius(value);
+    engine.setData?.('stickRadiusAsk', '');
+    if (!next || !placed.includes(entity)) return;
+    if (entity.row.distance === next.value) return;
+    entity.row.distance = next.value;
+    entity.target.subtitle = stickRadiusSubtitle(entity.row);
+    lastAction = `change_radius:${next.value}`;
+    engine.toast(entity.target.subtitle, 2400);
+    engine.save();
+  });
+}
+
 function stickFor(engine, classId) {
   if (!atHerdHome(engine)) return null;
   return onFloor(engine, slot(engine).sticks).find((k) => MAGIC_STICKS[k.classTsid].animal === classId) || null;
@@ -1255,7 +1285,7 @@ function buildPlaced(engine, kind, row) {
     featureId: HUSBANDRY_FEATURE_ID,
     label: kind === 'stick' ? MAGIC_STICKS[row.classTsid].label : machineLabel(row),
     subtitle: kind === 'stick'
-      ? `${NAMEABLE_ANIMALS[MAGIC_STICKS[row.classTsid].animal]}s stay within ${row.distance || STICK_DISTANCE} px`
+      ? stickRadiusSubtitle(row)
       : REMOTE_MACHINES[row.classTsid].output ? 'Works around the clock' : 'Feeds your piggies while you are away',
     sprite: spr,
     husbandryPlaced: row,
@@ -2313,6 +2343,11 @@ function setupDemo(engine) {
 
   if (mode === 'remote') {
     grant(engine, [HERDKEEPING.skill, REMOTE_SKILL], { potato: 30 });
+    // #2073 QA: &animalstickcard=1 learns the three stick cards, so the Pig Stick shows change radius (its bubble).
+    if (engine.param('animalstickcard') === '1') {
+      const ups = (engine.pc.imaginationUpgrades ||= []);
+      for (const def of Object.values(MAGIC_STICKS)) if (!ups.includes(def.upgrade)) ups.push(def.upgrade);
+    }
     const yard = yardSlot(engine);
     const t = now();
     if (!yard.machines.length) {
@@ -2881,13 +2916,7 @@ export const animalHusbandryFeature = {
         }
         publish(engine, true);
       } else if (verb === 'pickup') pickupPlaced(engine, entity);
-      else if (verb === 'change_radius') {
-        const i = STICK_RADIUS_CHOICES.findIndex((c) => c.value === Number(entity.row.distance || STICK_DISTANCE));
-        const next = STICK_RADIUS_CHOICES[(i + 1 + STICK_RADIUS_CHOICES.length) % STICK_RADIUS_CHOICES.length];
-        entity.row.distance = next.value;
-        engine.toast(`How wide should I let the animals roam? ${next.label}.`, 2400);
-        engine.save();
-      }
+      else if (verb === 'change_radius') askStickRadius(engine, entity);
       return true;
     }
     return true;

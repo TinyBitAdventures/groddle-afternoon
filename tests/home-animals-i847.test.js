@@ -47,11 +47,12 @@ describe('I847 the list', () => {
 });
 
 describe('I847 where', () => {
-  it('only your own home street: not inside, not a visit', () => {
-    for (const ctx of [{ inHome: false, room: 'street' }, { inHome: true, room: 'interior' }]) assert.equal(homeAnimalsFeature.homeModesExtra({ homeContext: () => ctx }), null);
+  // #2069 (2026-12-29): inside your places too (tests/home-animals-indoor-2069.test.js); never on a visit.
+  it('not on a visit or away from home', () => {
+    for (const ctx of [{ inHome: false, room: 'street' }, { inHome: false, room: 'interior' }]) assert.equal(homeAnimalsFeature.homeModesExtra({ homeContext: () => ctx }), null);
   });
 
-  it('stands in the row the home buttons stand in, on the street alone', () => {
+  it('stands in the row the home buttons stand in on the street', () => {
     const src = readFileSync(new URL('js/features/homes-feature.js', PUB), 'utf8');
     assert.match(src, /: \[\.\.\.yardButtons, \.\.\.\(engine\.query\?\.\('homeModesExtra', engine\) \|\| \[\]\)/);
   });

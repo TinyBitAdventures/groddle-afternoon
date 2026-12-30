@@ -729,11 +729,13 @@ function converse(engine, { title = '', kicker = '', text = '', beats = null, ch
       const list = pinned ? el('div', { class: 'qi-choice-list', dataset: { qiChoiceList: '' } }) : dialog.choices;
       if (pinned) dialog.choices.appendChild(list);
       dialog.modal.querySelector('.quest-dialogue-card')?.classList.toggle('qi-pinned', pinned);
+      // ChoicesDialog default_choice_index: the first choice, or the one marked `current` (#2073: a stick's size now).
+      const primaryAt = Math.max(0, opts.findIndex((o) => o.current));
       opts.forEach((opt, i) => {
-        const b = el('button', { type: 'button', class: i === 0 ? 'btn-glitch-primary' : 'quest-dialogue-cancel' });
-        // DIALOGENTER (js/ui/enter-primary.js): the first choice is the default (ChoicesDialog default_choice_index
-        // 0, 804-815) and Enter presses the highlighted one wherever the focus went; the arrows and Tab move it.
-        b.setAttribute(i === 0 ? ENTER_PRIMARY : ENTER_CHOICE, '');
+        const b = el('button', { type: 'button', class: i === primaryAt ? 'btn-glitch-primary' : 'quest-dialogue-cancel' });
+        // DIALOGENTER (js/ui/enter-primary.js): the default choice (ChoicesDialog default_choice_index, 804-815) is
+        // highlighted, and Enter presses the highlighted one wherever the focus went; the arrows and Tab move it.
+        b.setAttribute(i === primaryAt ? ENTER_PRIMARY : ENTER_CHOICE, '');
         b.textContent = opt.label;
         // #1040: a choice may carry a short line under its label (the Keycutter Tonic's "Opens: ..." per key).
         if (opt.hint) {

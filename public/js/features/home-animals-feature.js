@@ -1,12 +1,16 @@
 /**
- * I847 (ours): an Animals button beside Cultivate and Change Style on your own home street, with how many live there. It opens
+ * I847 (ours): an Animals button beside Cultivate and Change Style on your own home street, with how many live there, and
+ * (#2069, Nen 2026-12-29) beside Decorate inside every place of yours: the house with its back yard, its upper floors, the
+ * Tower, the treehouse, an apartment, a model home. It opens
  * a short list: each kind, how many are here now, and how many fit (rules and words: js/home-animals.js). The counts are the
  * ones the crowding itself uses (animal-mood-feature homeAnimalCounts). The button stands in homes-feature's row
  * (renderModes asks homeModesExtra), so it hides with it: in Decorate and Cultivate, in the air, on another player's street.
+ * A line under the list names where the count is taken (js/home-animals.js homeAnimalsWhere): the location you stand in,
+ * as the crowding counts it.
  *
  * Canvas: homeAnimals ("24:open" | "24" | '').
  */
-import { HOME_ANIMALS_TEXT, homeAnimalsView } from '../home-animals.js?v=b651de7c';
+import { HOME_ANIMALS_TEXT, homeAnimalsPlace, homeAnimalsView } from '../home-animals.js?v=b651de7c';
 
 export const HOME_ANIMALS_FEATURE_ID = 'home-animals';
 
@@ -24,6 +28,7 @@ const CSS = `
 .home-animals-list .ha-count{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .home-animals-list li:not([data-state=""]) .ha-count{color:var(--warn)}
 .home-animals-list p{margin:var(--sp-4) 0 0;color:var(--text-muted);line-height:var(--lh-snug,1.35)}
+.home-animals-list p.ha-where{font-size:var(--fs-xs)}
 :root.phone-layout .home-animals{position:static}
 :root.phone-layout .home-animals-list{left:0;transform:none}
 @media (forced-colors: active){.home-animals-list .ha-bar{border:1px solid CanvasText}.home-animals-list .ha-bar i{background:Highlight}}
@@ -41,9 +46,9 @@ function el(tag, attrs = {}, kids = []) {
   return node;
 }
 
-/** Your own home street, not a room of the house and not a visit. */
+/** One of your own places (#2069: the home street and every room of yours, not a visit); null elsewhere, else which. */
 function here(engine) {
-  return Boolean(engine?.homeContext?.()?.inHome) && engine.homeContext().room === 'street';
+  return homeAnimalsPlace(engine?.homeContext?.(), engine?.dropTsid || engine?.streetTsid);
 }
 
 function ensureUi() {
@@ -91,21 +96,25 @@ function row(r) {
 
 function paint(engine) {
   if (!ensureUi()) return;
+  const where = here(engine) || 'street';
   const view = homeAnimalsView(engine.query?.('homeAnimalCounts', engine) || []);
-  const key = `${open}|${view.rows.map((r) => `${r.id}${r.count}/${r.max}`).join()}`;
+  const key = `${open}|${where}|${view.rows.map((r) => `${r.id}${r.count}/${r.max}`).join()}`;
   if (key === drawn) return;
   drawn = key;
   ui.btn.textContent = HOME_ANIMALS_TEXT.button(view.total);
-  ui.btn.setAttribute('aria-label', HOME_ANIMALS_TEXT.buttonLabel(view.total));
+  ui.btn.setAttribute('aria-label', HOME_ANIMALS_TEXT.buttonLabel(view.total, HOME_ANIMALS_TEXT.whereShort[where]));
+  ui.box.dataset.where = where;
   engine.setData?.('homeAnimals', `${view.total}${open ? ':open' : ''}`);
   if (!open) return;
   const title = el('h3', { id: 'home-animals-title' });
   title.textContent = HOME_ANIMALS_TEXT.title;
+  const said = el('p', { class: 'ha-where' });
+  said.textContent = HOME_ANIMALS_TEXT.where[where];
   ui.list.replaceChildren(title, el('ul', {}, view.rows.map(row)), ...view.notes.map((text) => {
     const p = el('p');
     p.textContent = text;
     return p;
-  }));
+  }), said);
 }
 
 export const homeAnimalsFeature = {
