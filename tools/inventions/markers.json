@@ -1245,6 +1245,7 @@
     "ours: Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka": "naraka-ledge-drinks",
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
     "ours: I1226 (ours): the hall's sign outside says who the group is": "hall-sign-about",
+    "ours: I1328 (ours, Austin 2026-12-30): two players swap homes; a": "home-swap",
     "ours: I414 (ours): the hall's guestbook on its stand in the Hall": "hall-guestbook",
     "ours: I465, I574 (ours): break a compound down, and cook with what is": "hall-guestbook",
     "ours: I699 (ours): the Big Toolbox and its quest, Every Tool in": "hall-guestbook",
@@ -1311,6 +1312,7 @@
     "ours: * Ours, not Glitch's. It gives no iMG and counts for no": "compound-breakdown"
   },
   "public/js/features/making-larder-feature.js": {
+    "ours: * I1324 (ours): and last your cabinets there, only those with": "making-larder",
     "ours: * I574 (ours): cook from your own Refrigerator on the floor": "cook-from-refrigerator",
     "ours: * I919 (ours): and make from your own Storage Display Boxes": "make-from-display-boxes"
   },
@@ -1401,6 +1403,9 @@
     "invented: * The staff pet cat (ours, inventions staff-pet-cat; Austin 2026-12-06). Rules and": "staff-pet-cat",
     "ours: * The staff pet cat (ours, inventions staff-pet-cat; Austin 2026-12-06).": "staff-pet-cat",
     "ours: renames, or re-skins it, whatever they know (ours: the owner's own": "staff-pet-cat"
+  },
+  "public/js/features/places-signpost-feature.js": {
+    "ours: to your places (I947, Austin 2026-12-30, ours; a Testers' Lab opt-in). The rules and words": "places-signpost"
   },
   "public/js/features/player-im-feature.js": {
     "ours: /** Applies an IM line edit (from im_edited or our own POST .../edit) to conversation memory, drawer,": "not-an-invention"
@@ -1713,6 +1718,13 @@
   },
   "public/js/furniture-anim-made.js": {
     "ours: for styles Tiny Speck drew but never animated (ours). The Fire Egg (furniture_roomdeco 9324, the": "fire-egg-flicker"
+  },
+  "public/js/furniture-style-group.js": {
+    "ours: * Ours: Glitch changed one piece at a time": "furniture-style-group",
+    "ours: All ours.": "furniture-style-group"
+  },
+  "public/js/furniture-upgrade-picker.js": {
+    "ours: * I1307 (ours): with more pieces of the kind in the same style": "furniture-style-group"
   },
   "public/js/furniture-upgrades.js": {
     "ours: * Bookcase's made styles (I410, ours: js/bookcase-styles.js, beside the catalog's": "bookcase-styles",
@@ -2198,6 +2210,7 @@
     "ours: * #1528 Keep back (ours: Glitch had no keep-back; Austin 2026-12-18,": "sdb-keep-back",
     "ours: * owner's Remove takes the newest (ours: Glitch's remove also took the oldest, but the": "display-box-tool-wear",
     "ours: // #1528 Keep back (ours: Glitch had no keep-back; Austin 2026-12-18,": "sdb-keep-back",
+    "ours: // I1324 (ours): Make may use what a cabinet of yours holds,": "making-larder",
     "ours: // Ours (2026-12-12): a Book bound before Books": "hall-books",
     "ours: // Ours (Austin 2026-12-29): the two tidying buttons of": "cabinet-tidy",
     "ours: // buildVerbMessage 'stopped selling', ours in": "ours-home-storage",
@@ -2237,6 +2250,12 @@
   },
   "public/js/home-styles.js": {
     "ours: // #1046 (ours): Change Style is the street's look; the house": "lot-change-house"
+  },
+  "public/js/home-swap.js": {
+    "glitch-had-none: * players need it on. Ours: Glitch had no": "home-swap",
+    "made-up: ?homeswap=demo: a site of made-up homes to look at the window with, in memory": "home-swap",
+    "made-up: Solo QA (?homeswap=demo): the window with made-up homes; nothing is swapped.": "home-swap",
+    "ours: * players need it on. Ours: Glitch had no": "home-swap"
   },
   "public/js/home-things-arrange.js": {
     "ours: Nudgery II and III, as pieces of furniture are (ours: report #1538, Austin": "nudgery-3-steward"
@@ -2451,6 +2470,7 @@
     "remake-own: * The Make window is the remake's own (Glitch made things from each tool's own menu),": "make-window"
   },
   "public/js/making-larder.js": {
+    "ours: * I1324 (ours, Austin 2026-12-30: \"Yes, with a switch that": "making-larder",
     "ours: * I574 (ours): cooking from your own Refrigerator on the": "cook-from-refrigerator",
     "ours: * I919 (ours): then your Storage Display Boxes on that floor,": "make-from-display-boxes",
     "remake-own: * remake's own (js/refrigerator.js, I489). The pack is used": "cook-from-refrigerator"
@@ -2811,6 +2831,9 @@
   },
   "public/js/pick.js": {
     "ours: * - #1848 (ours): when that is a thing the caller says gives way": "pick-work-before-animals"
+  },
+  "public/js/places-signpost.js": {
+    "ours: to your places (I947, Austin 2026-12-30, ours; a Testers' Lab opt-in, off unless a tester": "places-signpost"
   },
   "public/js/play-here-prompt.js": {
     "glitch-had-none: * empty). Glitch never let that happen: a connection that went 3.5": "not-an-invention"

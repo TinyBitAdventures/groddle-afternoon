@@ -14962,6 +14962,82 @@
       "rows": []
     },
     {
+      "id": "home-swap",
+      "title": "Two players swap homes (a Testers' Lab try-out, off by default): each sees what they give and get, homes with the same rooms may keep everything in place for 2,000 currants each, any other pair is packed in boxes for 1,000 each",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/home-swap.js",
+          "symbol": "HOME_SWAP_TEXT"
+        },
+        {
+          "file": "public/js/features/home-swap-feature.js",
+          "symbol": "homeSwapFeature"
+        }
+      ],
+      "why": "Glitch let nobody trade homes: a home was given up and another bought. The exchange is made on the site in one step (HomeSwap.php), both players or neither, over the moving house code.",
+      "ruling": "Austin 2026-12-30 (I1328): build it; a movers' fee, more to keep things as they are, offered only between homes of the same size",
+      "noCompare": "A way of doing things of ours; no original to show beside it.",
+      "rows": [
+        "I1328"
+      ]
+    },
+    {
+      "id": "making-larder",
+      "title": "Use for making: Make may use what is in a Cabinet at home, last, and only a Cabinet whose switch is on",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/making-larder.js",
+          "symbol": "larderPlan"
+        }
+      ],
+      "why": "In Glitch a tool used only what was in the player's pack and bags. A switch on each Cabinet, off to begin with, lets Make take from it after the pack and bags.",
+      "ruling": "Austin 2026-12-30 (I1324)",
+      "noCompare": "A way of doing things of ours; no original to show beside it.",
+      "rows": [
+        "I1324"
+      ]
+    },
+    {
+      "id": "places-signpost",
+      "title": "A small signpost beside the door of every place a player owns, to the others (a Testers' Lab try-out)",
+      "kind": "placement",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/places-signpost.js",
+          "symbol": "placePlanks"
+        }
+      ],
+      "why": "Glitch's homes had no signs between a player's own places.",
+      "ruling": "Austin 2026-12-30 (I947)",
+      "noCompare": "A way of doing things of ours; no original to show beside it.",
+      "rows": [
+        "I947"
+      ]
+    },
+    {
+      "id": "furniture-style-group",
+      "title": "Change the style of every piece of the same kind and style in the room at once",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/furniture-style-group.js",
+          "symbol": "matchingPieces"
+        }
+      ],
+      "why": "Glitch changed one piece at a time (inc_furniture.js furniture_upgrade_purchase).",
+      "ruling": "Austin 2026-12-30 (I1307)",
+      "noCompare": "A way of doing things of ours; no original to show beside it.",
+      "rows": [
+        "I1307"
+      ]
+    },
+    {
       "id": "home-move",
       "title": "Moving house: your home goes to a free lot of the same kind and shape with everything in it left as it is",
       "kind": "behaviour",
@@ -15346,10 +15422,10 @@
     },
     {
       "id": "campfire-yard",
-      "title": "Furniture out in the yard: in Decoration Mode your house's back yard and your treehouse's garden yard take furniture like a floor (from the Furniture tray or dragged out of the room; Carry out to the yard / Bring inside on its menu), only the styles that look right outdoors (a list by style: log and mushroom benches, stumps, plants, mushroom and tree lamps, the Camp Fire Pit; never storage, wall, ceiling or rug pieces), up to 6 pieces of the yard's own; a Fireplace becomes its Camp Fire Pit out there and takes its own style back inside; lights glow over the yard at night",
+      "title": "Furniture out in the yard: in Decoration Mode your house's back yard and your treehouse's garden yard take furniture like a floor (from the Furniture tray or dragged out of the room; Carry out to the yard / Bring inside on its menu), only the styles that look right outdoors (a list by style: log and mushroom benches, stumps, plants, mushroom and tree lamps, the Camp Fire Pit; never storage, wall, ceiling or rug pieces), up to 6 pieces of the yard's own; a Fireplace becomes its Camp Fire Pit out there and takes its own style back inside; lights glow over the yard at night. A tower apartment's balcony takes the same pieces on the stone beside its garden bed, as many as fit (3 at most), and says so when it is full",
       "kind": "placement",
       "status": "kept",
-      "ruling": "Austin 2026-12-11 (report #1189, idea I436): build it; Austin 2026-12-13: direct placement, the campfire made simple, an outdoor list by style, the yard's own allowance of 6",
+      "ruling": "Austin 2026-12-11 (report #1189, idea I436): build it; Austin 2026-12-13: direct placement, the campfire made simple, an outdoor list by style, the yard's own allowance of 6; Austin 2026-12-30 (I1311): balconies take furniture too",
       "where": [
         {
           "file": "public/js/yard-furniture-data.js",
@@ -15408,7 +15484,8 @@
       "noCompare": "Glitch had no furniture outdoors, so there is no original to show beside it; every piece out there is Tiny Speck's own furniture art in its own style.",
       "rows": [
         "#1189",
-        "I436"
+        "I436",
+        "I1311"
       ]
     },
     {
