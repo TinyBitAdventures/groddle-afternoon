@@ -164,6 +164,8 @@ const STYLE = `
 .snap-tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .snap-shade-win .snap-win .snap-win-head h2 { flex: 0 1 auto; }
 :root.touch-phone .snap-tabs button { height: 34px; }
+/* A narrow phone's header holds the title, the tabs and Camera Mode on one line without the little picture. */
+@media (max-width: 480px) { .snap-win .ui-sheet-icon { display: none; } .snap-win .ui-sheet-head > button { white-space: nowrap; } }
 .snap-more-row { display: flex; justify-content: center; margin-top: var(--sp-6); }
 .snap-win-x { margin-left: auto; border: 0; background: transparent; font: 700 var(--fs-xl)/var(--lh-none) var(--font-system); color: var(--text-subtle); cursor: pointer; padding: var(--sp-1) var(--sp-3); border-radius: var(--radius-sm); }
 .snap-win-camera { margin-left: auto; }
@@ -180,11 +182,12 @@ const STYLE = `
 .snap-card-badge.snap-card-hidden { background: color-mix(in srgb, var(--c-red-37) 85%, transparent); }
 .snap-card b { font-size: var(--fs-sm); color: var(--c-violet-36); }
 .snap-card i { font-size: var(--fs-sm); color: var(--c-mauve-46); overflow-wrap: anywhere; }
-.snap-card .snap-link { align-self: flex-start; font-size: var(--fs-sm); }
-.snap-card-links { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-6); }
+.snap-card > .snap-link { align-self: flex-start; }
+.snap-card .snap-link { font-size: var(--fs-sm); }
+.snap-card-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-6); }
 .snap-card-links[hidden] { display: none; }
 .snap-card-ask p { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); line-height: var(--lh-snug); color: var(--text-muted); }
-@media (pointer: coarse) { .snap-card-links .snap-link { min-height: 36px; } }
+@media (pointer: coarse) { .snap-card-links .snap-link { display: inline-flex; align-items: center; min-height: 36px; box-sizing: border-box; } }
 .snap-viewer { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 6); display: flex; flex-direction: column; background: color-mix(in srgb, var(--c-black) 94%, transparent); color: var(--text-inverse); font: var(--fs-md)/var(--lh-normal) var(--font-system); pointer-events: auto; padding: var(--safe-t, 0px) var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px); }
 .snap-viewer[hidden], .snap-viewer [hidden] { display: none !important; }
 .snap-viewer-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: var(--sp-6) 64px var(--sp-3); touch-action: pan-y; }
