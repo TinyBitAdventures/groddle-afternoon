@@ -10,7 +10,7 @@
  *
  * Canvas: homeAnimals ("24:open" | "24" | '').
  */
-import { HOME_ANIMALS_TEXT, homeAnimalsPlace, homeAnimalsView } from '../home-animals.js?v=65947586';
+import { HOME_ANIMALS_TEXT, homeAnimalsPlace, homeAnimalsView } from '../home-animals.js?v=d221c924';
 
 export const HOME_ANIMALS_FEATURE_ID = 'home-animals';
 
@@ -89,7 +89,7 @@ function row(r) {
   const name = el('span');
   name.textContent = r.name;
   const count = el('span', { class: 'ha-count' });
-  count.textContent = r.max ? HOME_ANIMALS_TEXT.of(r.count, r.max) : String(r.count);
+  count.textContent = r.max ? HOME_ANIMALS_TEXT.of(r.count, r.fit) : String(r.count);
   const fill = el('i', { style: `width:${Math.round(r.share * 100)}%` });
   return el('li', { 'data-animal': r.id, 'data-state': r.state }, [img, name, r.max ? el('span', { class: 'ha-bar', 'aria-hidden': 'true' }, [fill]) : el('span'), count]);
 }

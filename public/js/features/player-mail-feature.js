@@ -74,9 +74,9 @@ import {
   playerMailCost,
   receiptCopy,
   sentRow,
-} from '../player-mail.js?v=8b152ad6';
-import { MAIL_SWEEP_MAX, MAIL_SWEEP_TEXT } from '../mail-delete-read.js?v=5bedb9a6';
-import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=36566cfa';
+} from '../player-mail.js?v=98f9fcf9';
+import { MAIL_SWEEP_MAX, MAIL_SWEEP_TEXT } from '../mail-delete-read.js?v=952d1c97';
+import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=b61f537b';
 
 export const PLAYER_MAIL_FEATURE_ID = 'player-mail';
 const SYNC_EVERY_MS = 5 * 60_000;
@@ -208,7 +208,10 @@ function createSession(engine) {
     }
     for (const letter of sent) {
       const row = sentRow(letter);
-      if (!row || rowFor(row.id) || seen.has(row.id)) continue;
+      const had = row && rowFor(row.id);
+      // #2141: collected since you last looked.
+      if (had && typeof row.collectedBy === 'boolean') had.collectedBy = row.collectedBy;
+      if (!row || had || seen.has(row.id)) continue;
       engine.recordSentMail?.(row);
       seen.add(row.id);
     }

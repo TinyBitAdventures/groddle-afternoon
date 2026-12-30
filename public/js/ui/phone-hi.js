@@ -1,5 +1,5 @@
 /**
- * PHONE HI & EMOTES (#1137; Austin 2026-12-09): a small 44 px icon on phones (Modern phone-layout)
+ * PHONE HI & EMOTES (#1137; Austin 2026-12-09): a small 44 px icon on phones (Modern phone-layout) and tablets (#2136)
  * that taps open a 5-item fan-out (Hi, Happy, Surprise, Angry, Away), matching the desktop X hub feel.
  * Portrait: above Jump/Act on the right. Landscape: left of Act at Jump's foot. The top-right
  * 4-icon pill stays fixed per Phone Layout C.
@@ -77,7 +77,7 @@ export function phoneHiFanLayout({ cx, cy, width, height, upright = null, top = 
   const minX = sl + EDGE + FAN_ITEM_W / 2;
   const maxX = W - sr - EDGE - FAN_ITEM_W / 2;
   const minY = Math.max(st + EDGE, num(top, 0)) + FAN_ITEM_H / 2;
-  const floor = Number.isFinite(Number(bottom)) ? Math.min(H - sb - EDGE, Number(bottom)) : H - sb - EDGE;
+  const floor = bottom != null && Number.isFinite(Number(bottom)) ? Math.min(H - sb - EDGE, Number(bottom)) : H - sb - EDGE;
   const maxY = floor - FAN_ITEM_H / 2;
 
   const items = actions.map((action, i) => {
@@ -168,6 +168,12 @@ export function mountPhoneHi(doc, { root, controls, regions = () => null, onHi =
   root.append(scrim, fan);
   setData('phoneHiOpen', '0');
 
+  /** A tablet has no phone regions: the pack row's own top. */
+  function packTop(rr) {
+    const row = doc.getElementById('pack-row')?.getBoundingClientRect?.();
+    return row?.height > 0 ? row.top - rr.top : null;
+  }
+
   function place() {
     const rr = root.getBoundingClientRect();
     const tr = trigger.getBoundingClientRect();
@@ -180,9 +186,10 @@ export function mountPhoneHi(doc, { root, controls, regions = () => null, onHi =
       cy,
       width: rr.width,
       height: rr.height,
-      upright: reg ? reg.upright : rr.height > rr.width,
+      // #2136: on a tablet it stands over Jump both ways round, at the screen's edge.
+      upright: doc.documentElement?.classList?.contains('touch-tablet') || (reg ? reg.upright : rr.height > rr.width),
       top: reg?.notices?.top ?? 0,
-      bottom: reg?.pack ? reg.pack.top : null,
+      bottom: reg?.pack ? reg.pack.top : packTop(rr),
     });
     for (let i = 0; i < buttons.length; i++) {
       const p = lay.items[i];

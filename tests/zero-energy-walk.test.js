@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HELL_TEXT, checkLowEnergyWarning, createHellState } from '../public/js/hell.js?v=2d77fc85';
+import { HELL_TEXT, checkLowEnergyWarning, createHellState } from '../public/js/hell.js?v=500c9a3c';
 
 const root = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -30,13 +30,22 @@ describe('walking at 0 energy (ticket 45)', () => {
     assert.equal(checkLowEnergyWarning(s, pc, t0 + 30_000).warn, false, 'not twice in a minute');
     assert.equal(checkLowEnergyWarning(s, pc, t0 + 61_000).warn, true, 'again a minute on');
     const src = read('js/features/hell-feature.js');
-    assert.match(src, /lastEnergy = energy;\n\s*\/\/ player\.js onTimePlaying 837-843[\s\S]{0,300}const warning = (?:lowEnergyNow\(engine\.pc\) \? checkLowEnergyWarning\(state, engine\.pc, now\) : null|checkLowEnergyWarning\(state, engine\.pc, now\));/);
+    assert.match(src, /lastEnergy = energy;\n\s*\/\/ player\.js onTimePlaying 837-843[\s\S]{0,300}warnLowEnergy\(engine, now\);/);
+    assert.match(src, /function warnLowEnergy\([\s\S]{0,200}lowEnergyNow\(engine\.pc\) \? checkLowEnergyWarning\(state, engine\.pc, now, opts\) : null/);
+  });
+
+  it('in a quest\'s own room, where nobody croaks, the empty tank says the croak waits outside', () => {
+    const at = (energy, opts) => checkLowEnergyWarning(createHellState(), { energy, energyMax: 100, buffs: {} }, 1_000_000, opts).text;
+    assert.equal(at(0, { waits: true }), HELL_TEXT.croakOutside);
+    assert.equal(at(5, { waits: true }), HELL_TEXT.aboutToCroak);
+    assert.equal(at(0), HELL_TEXT.aboutToCroak);
+    assert.match(read('js/features/hell-feature.js'), /engine\.transientInstance\(\) && !sharedInstanceHere\(engine\)\) \{[\s\S]{0,160}warnLowEnergy\(engine, now, \{ waits: true \}\);\s+return;/);
   });
 });
 
 describe('Pooped says why you did not croak again (ticket 44)', () => {
   it('Pooped and Super Pooped carry the You Croaked ending, in the strip and the Buffs panel', async () => {
-    const { POOPED_EXPLAINED, hellBuffDesc } = await import('../public/js/hell.js?v=2d77fc85');
+    const { POOPED_EXPLAINED, hellBuffDesc } = await import('../public/js/hell.js?v=500c9a3c');
     assert.ok(POOPED_EXPLAINED.startsWith('You can only croak once a day'));
     assert.equal(hellBuffDesc('pooped', 'You are seriously pooped! You need energy to get out of it'),
       `You are seriously pooped! You need energy to get out of it. ${POOPED_EXPLAINED}`);

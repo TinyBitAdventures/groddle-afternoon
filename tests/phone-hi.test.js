@@ -26,7 +26,7 @@ import {
   FAN_ITEM_H,
   mountPhoneHi,
   phoneHiFanLayout,
-} from '../public/js/ui/phone-hi.js?v=7ef96074';
+} from '../public/js/ui/phone-hi.js?v=8564dce2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -377,14 +377,14 @@ describe('#1137: mountPhoneHi interaction (open, close, Hi + emote dispatch)', (
 });
 
 describe('#1137: wiring and fixed pill contract', () => {
-  it('top-right pill stays fixed at 4 icons; game.js mounts phoneHi and style.css scopes to phone-layout Modern', () => {
+  it('top-right pill stays fixed at 4 icons; game.js mounts phoneHi and style.css scopes to phones and tablets (#2136), Modern', () => {
     assert.deepEqual([...PILL_IDS], ['fullscreen-btn', 'bug-btn', 'social-btn', 'more-btn']);
     const game = read('public/game.js');
     const css = read('public/style.css');
     assert.match(game, /mountPhoneHi\(/);
     assert.match(game, /onEmote:\s*\(kind\)\s*=>\s*playEmoteKey\(kind\)/);
-    assert.match(css, /:root\.phone-layout\[data-ui="modern"\] #game-root \.touch-hi\b/);
-    assert.match(css, /:root\.phone-layout\[data-ui="modern"\] #game-root \.phone-hi-fan\b/);
+    assert.match(css, /:root:is\(\.phone-layout, \.touch-tablet\)\[data-ui="modern"\] #game-root \.touch-hi\b/);
+    assert.match(css, /:root:is\(\.phone-layout, \.touch-tablet\)\[data-ui="modern"\] #game-root \.phone-hi-fan\b/);
     assert.ok(!read('public/css/classic.css').includes('touch-hi'));
   });
 });

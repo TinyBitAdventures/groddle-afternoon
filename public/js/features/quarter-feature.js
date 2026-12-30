@@ -66,17 +66,17 @@ import { createMinnAccount } from '../minn-account.js?v=90e67123';
 import { hallDoorsOf } from '../door-gnome.js?v=ed52ffa7';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=6a443e99';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=54e02282';
 import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=6bb87bd6';
-import { doorAccessVerb } from '../door-access.js?v=9236af89';
+import { doorAccessVerb } from '../door-access.js?v=a99f82e5';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=517cec7b';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=389e2c38';
 import { dressDeco, dressHouse } from '../home-front.js?v=a788bd1e';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=39fa26d1';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=6b27a70d';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=31849f60';
-import { homeStreetLayout } from '../home-cultivation.js?v=b2f3d87c';
+import { homeStreetLayout } from '../home-cultivation.js?v=076aa5c9';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
@@ -85,8 +85,8 @@ import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=163ae23a';
 import { aptPieceUrl } from '../apartment-style.js?v=242b26f4';
 import { wantsHiresDecos } from '../deco-hires.js?v=b8a7352d';
 import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=1f5b2a60';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=3eab708c';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=9f06a0c7';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=452a9b9f';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=96cbf8f0';
 import { walkFloorAt } from '../group-hall-lot.js?v=69600f67';
 import { refreshHousePicker } from '../ui/house-picker.js?v=93d1f6e5';
 import {
@@ -106,7 +106,7 @@ import {
   withLooks,
   HIDDEN_OWNER,
   ownerNameShown,
-} from '../quarter-lot-look.js?v=1563b278';
+} from '../quarter-lot-look.js?v=4373afb0';
 import {
   QUARTER_TEXT,
   blockLots,
@@ -154,14 +154,14 @@ import {
   REAL_ESTATE_DEED_2,
   abodeDeedOfferFor,
 } from '../abode-deed-quests.js?v=0d391900';
-import { acceptOffer, declineOffer } from '../quest-offers.js?v=feac7fb7';
-import { parseQuestConversation } from '../quests.js?v=47870d6b';
-import { towerApi } from './home-tower-feature.js?v=222ff616';
-import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=ccd0b41a';
+import { acceptOffer, declineOffer } from '../quest-offers.js?v=f0bcdaa5';
+import { parseQuestConversation } from '../quests.js?v=7defd68e';
+import { towerApi } from './home-tower-feature.js?v=14d8ee59';
+import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=28f43ad4';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=84e7b944';
-import { homeSaleDialog } from '../home-sale.js?v=d888b0a6';
-import { buybackLine } from '../home-buyback.js?v=3c70b514';
-import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=09bacaa2';
+import { homeSaleDialog } from '../home-sale.js?v=c64933a4';
+import { buybackLine } from '../home-buyback.js?v=a99eef93';
+import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=6c58da1c';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -875,7 +875,7 @@ function doorsKey(engine) {
  * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's street Mailbox
  * (npc_mailbox_variant_mailboxLeft idle, CC0) at 0.6, at its lot's one spot, just inside the lot's left
  * edge whatever house it draws (lotMailboxAt, #1554), with the lot's name and the owner's over it in
- * small number-plate words, two short lines cut to fit (mailboxWords), reaching right over its own lot.
+ * small number-plate words, short lines (mailboxWords: its name, then its owner's), reaching right over its own lot.
  * Austin 2026-11-29: the wide wooden sign blocked too much of the house.
  */
 /**

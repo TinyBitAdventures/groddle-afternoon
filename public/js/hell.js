@@ -86,6 +86,8 @@ export const HELL_ENTRY_PROMPT_TIMEOUT_MS = 10 * 1000;
 export const HELL_TEXT = Object.freeze({
   croaked: 'You croaked!',
   aboutToCroak: 'You are about to croak! Find something to eat.',
+  // Ours (Austin 2026-12-29): where only you are, you do not croak (Glitch did it on the spot); it waits for you outside.
+  croakOutside: 'You have no energy left. Eat something before you leave, or you will croak outside.',
   extremelyLow: 'You are extremely low on energy! Find something to eat.',
   hellEntryPrompt:
     'Uh oh. You croaked! Bummer! Just find some hellish grapes on the ground in here and give them some good squashing. Keep going until you get out!',
@@ -710,9 +712,10 @@ export function lowEnergyNow(pc) {
 }
 
 /** Check + record in one step. */
-export function checkLowEnergyWarning(state, pc, now = Date.now()) {
+export function checkLowEnergyWarning(state, pc, now = Date.now(), { waits = false } = {}) {
   const s = normalizeHellState(state);
-  const text = shouldWarnLowEnergy(pc, s, now);
+  const due = shouldWarnLowEnergy(pc, s, now);
+  const text = due && waits && !((Number(pc?.energy) || 0) > 0) ? HELL_TEXT.croakOutside : due;
   if (!text) return { state: s, warn: false, text: null, effects: [] };
   return {
     state: { ...s, lastLowEnergyWarningAt: now },

@@ -61,7 +61,7 @@
  *   that comes back from the Post waits the same way.
  */
 
-import { MAIL_POST_SENDER } from './mailbox.js?v=4d3ac590';
+import { MAIL_POST_SENDER } from './mailbox.js?v=5629e4f6';
 
 export const PLAYER_MAIL_RULES = Object.freeze({
   textMax: 300,
@@ -252,6 +252,8 @@ export function sentRow(letter) {
     attachment: itemOf(letter.item),
     currants: n0(letter.currants, PLAYER_MAIL_RULES.currantsMax),
     attachmentsClaimed: true,
+    // #2141: attachmentsClaimed only says there is nothing here for you; whether they took it is the site's word.
+    ...(letter.item || n0(letter.currants) ? { collectedBy: letter.collected === true } : {}),
     read: true,
     outgoing: true,
     playerMail: letter.id,

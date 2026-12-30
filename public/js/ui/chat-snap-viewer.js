@@ -7,6 +7,7 @@
  * - Open in a new tab: the Snap's page on the site (rel noopener); "Open over the game" in the Home Screen
  *   app, whose page viewer takes it (js/site-pages.js, #741).
  * - Copy link: the page's full address (by hand from a field where the clipboard says no).
+ * - Back to the game, on a phone or tablet, where the thumb is (#2117: with no browser round it a × under the clock was no way out).
  * - Close: the x, Escape, a click on the scrim beside the picture, or the phone's Back.
  * Previous and Next (the arrow keys, a swipe) go between the Snaps whose cards the same chat shows.
  *
@@ -31,6 +32,7 @@ export const CHAT_SNAP_TEXT = Object.freeze({
   copied: 'Link copied.',
   copyFailed: 'Copy the link from here:',
   close: 'Close (Esc)',
+  back: 'Back to the game',
   prev: 'Previous snap',
   next: 'Next snap',
   position: (n, of) => `${n} of ${of}`,
@@ -126,7 +128,8 @@ export function openChatSnapViewer({ list, index = 0, opener = null, keys = fals
   const actions = el(doc, 'div', { class: 'snap-viewer-actions' });
   const tab = el(doc, 'a', { class: 'snap-viewer-btn', target: '_blank', rel: 'noopener', 'data-chat-snap-tab': '' });
   const copy = el(doc, 'button', { type: 'button', class: 'snap-viewer-btn', 'data-chat-snap-copy': '' }, T.copyLink);
-  actions.append(tab, copy);
+  const back = el(doc, 'button', { type: 'button', class: 'snap-viewer-btn snap-viewer-back', 'data-chat-snap-back': '' }, T.back);
+  actions.append(back, tab, copy);
   const msg = el(doc, 'p', { class: 'snap-viewer-msg', role: 'status', 'aria-live': 'polite', 'data-chat-snap-msg': '' });
   info.append(caption, meta, note, actions, msg);
   root.append(x, stage, info);
@@ -192,7 +195,7 @@ export function openChatSnapViewer({ list, index = 0, opener = null, keys = fals
     }
   }
 
-  const focusables = () => [x, ...(snaps.length > 1 ? [prev, next] : []), tab, copy, ...msg.querySelectorAll('input')].filter((n) => !n.disabled && !n.hidden);
+  const focusables = () => [x, ...(snaps.length > 1 ? [prev, next] : []), ...(back.getClientRects?.().length ? [back] : []), tab, copy, ...msg.querySelectorAll('input')].filter((n) => !n.disabled && !n.hidden);
 
   // Keys in the viewer stay in it.
   root.addEventListener('keydown', (e) => {
@@ -256,6 +259,7 @@ export function openChatSnapViewer({ list, index = 0, opener = null, keys = fals
   stage.addEventListener('click', (e) => { if (e.target === stage) close(); });
   root.addEventListener('click', (e) => { if (e.target === root || e.target === info) close(); });
   x.addEventListener('click', () => close());
+  back.addEventListener('click', () => close());
   prev.addEventListener('click', () => step(-1));
   next.addEventListener('click', () => step(1));
   copy.addEventListener('click', () => { copyLink(); });

@@ -219,7 +219,7 @@ export const TESTER_LAB_OLD_GRODDLE_VAULT = Object.freeze([
     tsid: 'GLI104NPBDC1DC2',
     name: 'Market St',
     region: 'Old Groddle Forest',
-    desc: 'Early market street preserved from Old Groddle Forest.',
+    desc: 'Early market street preserved from Old Groddle Forest. The picture of its big market building was lost, so its upstairs floors hang in the air.',
   }),
   Object.freeze({
     tsid: 'GLI144CHSA71ALA',

@@ -35,8 +35,8 @@ import {
   lotMailboxAt,
   mailboxLine,
   normalizeLotLook,
-} from '../public/js/quarter-lot-look.js?v=1563b278';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=22b3c113';
+} from '../public/js/quarter-lot-look.js?v=4373afb0';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=013842c9';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -256,13 +256,13 @@ describe('#807 the name sign', () => {
     }
   });
 
-  it('the mailbox\'s words are two short lines, each cut cleanly', () => {
+  it('the mailbox says the lot\'s whole name (#2124), over two lines when long, and its owner\'s cut cleanly', () => {
     assert.equal(mailboxLine('The Burrow'), 'The Burrow');
     assert.equal(mailboxLine('Zz Smoke Player Name'), 'Zz Smoke Playe\u2026');
     assert.equal([...mailboxLine('A very long lot name xx')].length, LOT_MAILBOX.lineMax);
     const engine = claimed(1205, { name: 'Ur the Magnificent' });
     setLotLook(engine, { name: 'Twenty Four Characters x' });
-    assert.equal(signWords(engine), 'Twenty Four Ch\u2026\nUr the Magnifi\u2026');
+    assert.equal(signWords(engine), 'Twenty Four\nCharacters x\nUr the Magnifi\u2026');
   });
 
   it('a filtered or overlong name is refused, as character names are, and the sign keeps its old name', () => {

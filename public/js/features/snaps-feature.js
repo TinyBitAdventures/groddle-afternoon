@@ -90,7 +90,7 @@ import {
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=ab86f36b';
 import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=d093837b';
-import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=db8c88ba';
+import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=bb11ea6d';
 import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=80d00fd4';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=4cfc3d46';
 
@@ -176,20 +176,23 @@ const STYLE = `
 .snap-viewer-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: var(--sp-6) 64px var(--sp-3); touch-action: pan-y; }
 .snap-viewer-img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; background: var(--c-black); box-shadow: 0 6px 30px color-mix(in srgb, var(--c-black) 60%, transparent); user-select: none; -webkit-user-drag: none; }
 .snap-viewer-x, .snap-viewer-step { position: absolute; display: inline-grid; place-items: center; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--c-black) 55%, transparent); color: var(--text-inverse); cursor: pointer; }
-.snap-viewer-x { top: var(--sp-4); right: var(--sp-4); width: 44px; height: 44px; font: 400 var(--fs-4xl)/1 var(--font-system); z-index: var(--z-raised); }
+.snap-viewer-x { top: calc(var(--sp-4) + var(--safe-t, 0px)); right: calc(var(--sp-4) + var(--safe-r, 0px)); width: 44px; height: 44px; font: 400 var(--fs-4xl)/1 var(--font-system); z-index: var(--z-raised); }
 .snap-viewer-step { top: 50%; transform: translateY(-50%); width: 48px; height: 48px; font: 700 var(--fs-3xl)/1 var(--font-system); }
 .snap-viewer-step[data-snap-step="prev"] { left: var(--sp-3); }
 .snap-viewer-step[data-snap-step="next"] { right: var(--sp-3); }
 .snap-viewer-step:disabled { opacity: 0.25; cursor: default; }
 .snap-viewer-x:hover, .snap-viewer-step:hover:not(:disabled) { background: color-mix(in srgb, var(--c-black) 80%, transparent); }
 .snap-viewer :focus-visible { outline: 2px solid var(--c-gold-55); outline-offset: 2px; }
-.snap-viewer-info { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-6) var(--sp-6); text-align: center; }
+.snap-viewer-info { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-6) calc(var(--sp-6) + var(--safe-b, 0px)); text-align: center; }
 .snap-viewer-caption { margin: 0; font: 700 var(--fs-lg)/var(--lh-snug) var(--font-ui); overflow-wrap: anywhere; max-width: 60em; }
 .snap-viewer-meta, .snap-viewer-state { margin: 0; font-size: var(--fs-sm); opacity: 0.85; }
 .snap-viewer-actions, .snap-viewer-confirm { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: center; margin-top: var(--sp-2); }
 .snap-viewer-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--sp-6); border: 1px solid color-mix(in srgb, var(--c-white) 45%, transparent); border-radius: 999px; background: transparent; color: var(--text-inverse); font: 700 var(--fs-sm)/var(--lh-tight) var(--font-ui); text-decoration: none; cursor: pointer; }
 .snap-viewer-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--c-white) 14%, transparent); }
 .snap-viewer-btn:disabled { opacity: 0.45; cursor: default; }
+.snap-viewer-back { display: none; background: var(--text-inverse); color: var(--c-black); }
+:root:is(.touch-phone, .touch-tablet) .snap-viewer-back { display: inline-flex; }
+:root:is(.touch-phone, .touch-tablet) .snap-viewer-btn { min-height: 44px; }
 .snap-viewer-btn[data-snap-action="delete"], .snap-viewer-btn[data-snap-confirm="yes"] { border-color: color-mix(in srgb, var(--c-red-50) 80%, transparent); }
 .snap-viewer-confirm p { width: 100%; margin: 0; font-weight: 700; }
 .snap-viewer-msg { min-height: 1.3em; margin: 0; font-size: var(--fs-sm); }
@@ -1403,7 +1406,9 @@ function openViewer(engine, s, index = 0, returnTo = null) {
   // I342: Edit (the Darkroom) beside the actions, for a Snap it may open on.
   const bar = el('div', { class: 'snap-viewer-bar' });
   const edit = el('button', { type: 'button', class: 'snap-viewer-btn', 'data-snap-edit': '', title: D.editTip, hidden: true }, D.edit);
-  bar.append(edit, actions);
+  const back = el('button', { type: 'button', class: 'snap-viewer-btn snap-viewer-back', 'data-snap-back': '' }, T.close);
+  back.addEventListener('click', () => x.click());
+  bar.append(back, edit, actions);
   info.append(caption, meta, state, bar, confirm, msg);
   shade.append(x, stage, info);
   document.body.append(shade);

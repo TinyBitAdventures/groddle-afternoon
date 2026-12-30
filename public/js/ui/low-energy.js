@@ -6,7 +6,10 @@
  * - Under 20% (js/vitals.js) a button stands over the pack, or over the bag open above it: Low energy, Eat (F).
  * - Under 10% it is red, and the edges of the screen glow red, slowly in and out (still, with less motion). The glow is
  *   under every button and window and takes no click.
- * - The × puts both away until your energy drops further, or has come back up and gone down again.
+ * - The first one is a word in passing (#2127: on a phone it stood there for good, over windows too): it goes by itself after
+ *   LOW_STAYS_MS, or at the ×, until energy is under 10% or has come back up and gone down again.
+ * - The × on the red one puts it away until your energy drops further.
+ * - It stands under every window: one that reaches the pack covers it.
  * - Nothing while there is no eating: in Hell, decorating, in Camera Mode, or where the tutorial hides energy or the pack.
  *
  * QA: canvas data lowEnergy ('', 'low', 'critical', 'away').
@@ -18,13 +21,16 @@ export const LOW_ENERGY_TEXT = Object.freeze({ low: 'Low energy', critical: 'Ver
 /** Put away, it comes back when energy has dropped this share of the most it can be. */
 export const DROP_SHARE = 0.03;
 
-/** PURE: what to show: '' | 'low' | 'critical', and `away`, the energy it was put away at (null: it was not). */
-export function lowEnergyState({ now = 0, max = 0, busy = false, away = null } = {}) {
+/** How long the first warning stays; the ring at the top keeps its colour. */
+export const LOW_STAYS_MS = 12000;
+
+/** PURE: what to show: '' | 'low' | 'critical', `away`, the energy it was put away at (null: it was not), and `said`, whether the first warning has been given. */
+export function lowEnergyState({ now = 0, max = 0, busy = false, away = null, said = false } = {}) {
   const level = vitalLevel(now, max);
-  if (level === 'ok') return { show: '', away: null };
-  if (busy) return { show: '', away };
-  if (away != null && now > away - Math.max(1, max * DROP_SHARE)) return { show: '', away };
-  return { show: level, away: null };
+  if (level === 'ok') return { show: '', away: null, said: false };
+  if (busy || (level === 'low' && said)) return { show: '', away, said };
+  if (away != null && now > away - Math.max(1, max * DROP_SHARE)) return { show: '', away, said };
+  return { show: level, away: null, said };
 }
 
 /**
@@ -49,6 +55,10 @@ export function mountLowEnergy({ root, eat, busy = () => false, mark = () => {},
   root.append(edges, pill);
 
   let away = null;
+  let said = false;
+  /** How long the first warning has shown, and when that was last counted. */
+  let shown = 0;
+  let at = 0;
   let last = [0, 0];
   let show = '';
   let timer = 0;
@@ -66,7 +76,11 @@ export function mountLowEnergy({ root, eat, busy = () => false, mark = () => {},
     const top = tray?.height ? Math.min(row.top, tray.top) : row.top;
     pill.style.bottom = `${Math.round(box.bottom - top + 8)}px`;
     const under = tray?.height ? tray : row;
-    const left = doc.documentElement.classList.contains('touch-phone') ? box.left + (box.width - pill.offsetWidth) / 2 : under.right - 4 - pill.offsetWidth;
+    // Between the stick's ring (its box is wider) and Jump.
+    const stick = doc.querySelector('.touch-stick-base')?.getBoundingClientRect();
+    const jump = doc.querySelector('.touch-jump')?.getBoundingClientRect();
+    const mid = stick?.width && jump?.width ? (stick.right + jump.left) / 2 : box.left + box.width / 2;
+    const left = doc.documentElement.classList.contains('touch-phone') ? mid - pill.offsetWidth / 2 : under.right - 4 - pill.offsetWidth;
     pill.style.left = `${Math.round(Math.max(8, Math.min(box.width - pill.offsetWidth - 8, left - box.left)))}px`;
     const world = root.querySelector('canvas')?.getBoundingClientRect();
     // Classic's pack stands on a panel of its own, over the world's foot.
@@ -89,20 +103,27 @@ export function mountLowEnergy({ root, eat, busy = () => false, mark = () => {},
       timer = next ? setInterval(() => sync(...last), 250) : 0;
     }
     if (next) place();
-    mark(next || (away != null ? 'away' : ''));
+    mark(next || (away != null || said ? 'away' : ''));
   }
 
   function sync(now, max) {
     last = [Number(now) || 0, Number(max) || 0];
-    const s = lowEnergyState({ now: last[0], max: last[1], busy: Boolean(busy()), away });
+    const t = Date.now();
+    if (show === 'low') shown += Math.min(1000, t - at);
+    at = t;
+    if (shown >= LOW_STAYS_MS) said = true;
+    const s = lowEnergyState({ now: last[0], max: last[1], busy: Boolean(busy()), away, said });
     away = s.away;
+    said = s.said;
+    if (!said && shown >= LOW_STAYS_MS) shown = 0;
     draw(s.show);
   }
 
   // The world keeps the keys after a click (js/ui/focus-return.js); from the keyboard F is quicker.
   go.addEventListener('click', () => eat());
   shut.addEventListener('click', () => {
-    away = last[0];
+    if (show === 'low') said = true;
+    else away = last[0];
     sync(...last);
   });
   return { sync };

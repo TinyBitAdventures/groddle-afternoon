@@ -113,6 +113,8 @@ function normalizeMessage(seed = {}, index = 0) {
     currants,
     attachmentsClaimed: seed?.attachmentsClaimed === true || (!attachment && currants === 0),
     outgoing: seed?.outgoing === true,
+    // #2141: a letter you sent with something in it: whether they have collected it (the site's word, js/player-mail.js sentRow).
+    ...(seed?.outgoing === true && typeof seed?.collectedBy === 'boolean' ? { collectedBy: seed.collectedBy } : {}),
     // Express (G121): a letter carrying an item is added with to_mailbox false (main.js 6677,
     // 6716; inc_mail.js 1583), so the AFLC Frog brings it (js/mail-courier.js) until it is handed
     // over or sent on to the mailbox (inMailbox; is_expedited once there). Older letters have none.

@@ -47,14 +47,14 @@
 
 import { getAmbientMusicConfig } from '../ambient-music.js?v=b22467eb';
 import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=a224f761';
-import { musicblocksInPack } from '../crabs.js?v=347c7996';
+import { musicblocksInPack } from '../crabs.js?v=c57e7431';
 import { standOnFeet } from '../sprite-feet.js?v=44e03be4';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { sharedPoint } from '../hall-radio.js?v=04fb95d2';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=a6c63bd6';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=7c10c3fa';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=39fa26d1';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=e89f4607';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=6b27a70d';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -1050,12 +1050,19 @@ function row(engine, { pick, name, sub, open = true, title = '' }) {
   const r = el('div', { class: `vr-row${open ? '' : ' vr-locked'}${selected ? ' vr-selected' : ''}`, role: 'listitem', dataset: { vrPick: pick || 'street', vrOpen: open ? '1' : '0' } });
   const b = el('button', { type: 'button', class: 'vr-pick', 'aria-pressed': selected ? 'true' : 'false', disabled: !open, title });
   b.append(el('span', { class: 'vr-name' }, name), el('span', { class: 'vr-sub' }, sub));
+  // Austin 2026-12-29: a press on a song plays it and keeps it (Listen is for trying one); before, it only marked it and the
+  // button at the foot kept it, so a home's music seemed not to save. The party's radio plays for the room: its button stays.
   b.addEventListener('click', () => {
-    sheetPick = pick;
-    renderSheet(engine);
-    publish(engine);
+    if (sheetMode !== 'party') applyPick(engine, pick);
+    else {
+      sheetPick = pick;
+      renderSheet(engine);
+      publish(engine);
+    }
+    // The list was drawn again: the keyboard stays on the song.
+    for (const r2 of sheet?.querySelectorAll?.('[data-vr-pick]') || []) if (r2.dataset?.vrPick === (pick || 'street')) r2.firstElementChild?.focus?.({ preventScroll: true });
   });
-  b.addEventListener('dblclick', () => applyPick(engine, pick));
+  if (sheetMode === 'party') b.addEventListener('dblclick', () => applyPick(engine, pick));
   r.append(b);
   // The party radio plays for the room straight away: no Listen (it would play over the room's music).
   if (pick && open && pick !== WHERE_PICK && sheetMode !== 'party') {
@@ -1278,7 +1285,9 @@ function renderSheet(engine) {
   const can = sheetPick && pickOpen(sheetPick, u);
   playBtn.textContent = party ? partyWords(here).playHere : house ? playInWords(here) : RADIO_TEXT.playOnStreet;
   playBtn.disabled = !can || (party && here?.may === false);
-  playBtn.hidden = house ? houseChoice !== 'own' || !sheetPick : !sheetPick;
+  // It is kept and playing already: nothing left for the button. It stays for a radio that was stopped.
+  const playsIt = !party && Boolean(here?.state.on) && !preview && (house ? here.house.pick : here.state.pick) === sheetPick;
+  playBtn.hidden = playsIt || (house ? houseChoice !== 'own' || !sheetPick : !sheetPick);
   const styleBtn = sheet.querySelector('[data-vr-style]');
   styleBtn.hidden = house || party;
   styleBtn.disabled = !here?.state.pick;

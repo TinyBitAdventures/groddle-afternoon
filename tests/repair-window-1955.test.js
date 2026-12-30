@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { bindToolInventory, createToolConditionState, finishToolRepair, moveToolCopy, repairToolCondition, setToolRemaining, startToolRepair, tickToolRepair, toolCopies } from '../public/js/tools.js?v=efaa113d';
-import { REPAIR_TEXT, createRepairRunner, repairRows, saysToolBroke, wearTone } from '../public/js/tool-repairs.js?v=261966b9';
-import { repairRowView, repairSummary } from '../public/js/ui/repair-window.js?v=6a0f803e';
+import { REPAIR_TEXT, createRepairRunner, repairRows, saysToolBroke, wearTone } from '../public/js/tool-repairs.js?v=e1b835c5';
+import { repairRowView, repairSummary } from '../public/js/ui/repair-window.js?v=ec39e7b9';
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 
@@ -163,6 +163,29 @@ describe('one after another', () => {
     assert.match(p.log.at(-1), new RegExp(`^idle \\d ${REPAIR_TEXT.low}$`));
     assert.ok(poor.pc.energy > 6, `over a tenth, where the warning comes: ${poor.pc.energy}`);
     assert.equal(log.at(-1), 'idle 1');
+  });
+
+  it('several in line stop at the same 10%; one on its own, or begun below it, goes on (Austin 2026-12-29)', () => {
+    const low = (k) => k.pc.energy / k.pc.energyMax;
+    const two = kit({ hoe: [0], fancy_pick: [0], tinkertool: [200] }, { energy: 60 });
+    const { r, log, go } = runner(two);
+    r.repair('fancy_pick', 0);
+    r.repair('hoe', 0);
+    go(600_000);
+    assert.ok(low(two) >= 0.1, `kept ${two.pc.energy}`);
+    assert.equal(log.at(-1), `idle 1 ${REPAIR_TEXT.low}`);
+    // The last of the line stops there too.
+    const last = kit({ hoe: [45], fancy_pick: [0], tinkertool: [200] }, { energy: 60 });
+    const l = runner(last);
+    assert.deepEqual(l.r.repair('hoe', 0), { ok: true });
+    assert.equal(l.r.repair('fancy_pick', 0).waiting, true);
+    l.go(600_000);
+    assert.ok(low(last) >= 0.1, `kept ${last.pc.energy}`);
+    const one = kit({ fancy_pick: [0], tinkertool: [200] }, { energy: 60 });
+    const alone = runner(one);
+    alone.r.repair('fancy_pick', 0);
+    alone.go(600_000);
+    assert.ok(low(one) < 0.1, `one tool's own Repair goes on: ${one.pc.energy}`);
   });
 
   it('Stop ends one and goes on to the next; Stop all ends it there', () => {

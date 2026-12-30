@@ -352,8 +352,21 @@ function buildCombo(wrap, input, source, opts) {
     // A search box (opts.search) empties for typing, so its placeholder shows; leaving it puts the
     // current value back (close restores it). Skip select() on readOnly touch pickers so iOS does not show the text-selection loupe.
     if (opts.search && !free) input.value = '';
-    else if (!free && !input.readOnly) input.select();
+    else if (!free && !input.readOnly) {
+      input.select();
+      clicked = true;
+    }
     open(free ? input.value : '');
+  });
+  // #2142: in Safari the button coming up puts the caret where it was pressed and undoes the selection above, so typing
+  // went on after the value ("Nothingcherry") and found nothing. The press that brought the focus selects it again.
+  let clicked = false;
+  input.addEventListener('mouseup', (e) => {
+    if (!clicked) return;
+    clicked = false;
+    if (input.selectionStart !== input.selectionEnd) return;
+    e.preventDefault();
+    input.select();
   });
   // Ticket 76 (Safari): a search box that kept the focus with its list shut (the chevron shut it,
   // which puts the current value back) showed the region's name again, and a click in it sent no
@@ -368,7 +381,10 @@ function buildCombo(wrap, input, source, opts) {
     if (emptyForSearch()) open('');
     else if (input.readOnly && list.hidden && document.activeElement === input) open('');
   });
-  input.addEventListener('input', () => { if (!choosing) open(input.value); });
+  input.addEventListener('input', () => {
+    clicked = false;
+    if (!choosing) open(input.value);
+  });
   input.addEventListener('blur', () => close());
   input.addEventListener('keydown', (e) => {
     // A letter typed into a shut search box replaces the region's name (its input event opens the list).

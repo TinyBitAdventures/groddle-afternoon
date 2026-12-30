@@ -62,7 +62,7 @@ import {
   HELL_GORE_WARNING,
   POOPED_ENERGY_PERCENT,
   SUPER_POOPED_CONSUMED_MULTIPLIER,
-} from '../hell.js?v=2d77fc85';
+} from '../hell.js?v=500c9a3c';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
@@ -224,6 +224,14 @@ function sharedInstanceHere(engine) {
   if (engine?.mode !== 'multiplayer' || !engine.transientInstance?.()) return false;
   const key = sharedStreet(engine);
   return Boolean(key) && !/^RH_HOME_/.test(key);
+}
+
+/** player.js onTimePlaying 837-843: at 10% or less the warning, each minute of play (js/hell.js). `waits`: no croak where you are. */
+function warnLowEnergy(engine, now, opts) {
+  const warning = lowEnergyNow(engine.pc) ? checkLowEnergyWarning(state, engine.pc, now, opts) : null;
+  if (!warning?.warn) return;
+  state = warning.state;
+  applyEffects(warning.effects, engine);
 }
 
 function croakContext(engine) {
@@ -532,7 +540,12 @@ export const hellFeature = {
       }
       return;
     }
-    if ((engine.transientInstance() && !sharedInstanceHere(engine)) || !isFinite(engine.pc.energy)) return;
+    if (!isFinite(engine.pc.energy)) return;
+    if (engine.transientInstance() && !sharedInstanceHere(engine)) {
+      // A quest's own room: no croak here (it lands in the next shared place), so its warning is said here too.
+      warnLowEnergy(engine, now, { waits: true });
+      return;
+    }
     const energy = engine.pc.energy;
     // G289: on the first look after a load (lastEnergy null) too, so a gain that landed before
     // it (a badge reward at boot) still ends Pooped above 5% (metabolics_add_energy 66-70).
@@ -559,11 +572,7 @@ export const hellFeature = {
     // player.js onTimePlaying 837-843: while energy is 10% or less the warning repeats each minute
     // of play, not only when energy drops (ticket 45: a player stuck at 0 heard it once).
     // #1045: above 10% there is no warning to check (lowEnergyNow), so no state copy every frame.
-    const warning = lowEnergyNow(engine.pc) ? checkLowEnergyWarning(state, engine.pc, now) : null;
-    if (warning?.warn) {
-      state = warning.state;
-      applyEffects(warning.effects, engine);
-    }
+    warnLowEnergy(engine, now);
     if (shouldCroak(engine.pc, state, {
       streetTsid: engine.streetTsid,
       hubId: engine.street?.hubId || '',

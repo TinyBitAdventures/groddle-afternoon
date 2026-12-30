@@ -34,7 +34,9 @@ export const HOME_ANIMALS_TEXT = Object.freeze({
     place: 'Counted in this place.',
   }),
   whereShort: Object.freeze({ street: 'on your street', house: 'in your house and yard', floor: 'on this floor', tower: 'on this floor', treehouse: 'in your treehouse', place: 'here' }),
-  of: (n, max) => `${n} of ${max}`,
+  of: (n, fit) => `${n} of ${fit}`,
+  /** Under the list, for the kinds past the number that all have room (Austin 2026-12-29). */
+  most: (rows) => `At most ${listed(rows.map((r) => `${r.max} ${r.many}`))}, but some sulk.`,
   none: 'No animals live here yet.',
   happy: 'They all have room.',
   crowded: (who) => `The ${who} are getting crowded, so some may sulk.`,
@@ -71,8 +73,8 @@ export const LEAVING_SHARE = CROWD_TIMING.leaveBandShare;
 const listed = (parts) => (parts.length < 3 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`);
 
 /**
- * PURE: the list, from [{ classId, count, max }]. { total, rows: [{ id, name, icon, count, max, share, state }], notes }.
- * `max` null for one Glitch never limited; `state` '' (happy), 'crowded' or 'leaving'.
+ * PURE: the list, from [{ classId, count, max }]. { total, rows: [{ id, name, icon, count, max, fit, share, state }], notes }.
+ * `max` null for one Glitch never limited; `fit` the most that all have room (none sulks), what the list counts to; `state` '' (happy), 'crowded' or 'leaving'.
  */
 export function homeAnimalsView(counts) {
   const by = new Map((counts || []).map((c) => [c.classId, c]));
@@ -85,11 +87,14 @@ export function homeAnimalsView(counts) {
     total += count;
     if (!count && max == null) continue;
     const share = max ? count / max : 0;
+    const fit = max ? Math.max(1, Math.ceil(max * CROWDED_SHARE) - 1) : null;
     const state = max && count >= max * LEAVING_SHARE ? 'leaving' : max && count >= max * CROWDED_SHARE ? 'crowded' : '';
-    rows.push({ id: a.id, name: count === 1 ? a.one : a.many, many: a.many, icon: a.icon, count, max, share: Math.min(1, share), state });
+    rows.push({ id: a.id, name: count === 1 ? a.one : a.many, many: a.many, icon: a.icon, count, max, fit, share: Math.min(1, fit ? count / fit : 0), state });
   }
   const who = (state) => listed(rows.filter((r) => r.state === state).map((r) => r.many));
   const notes = [who('leaving') && HOME_ANIMALS_TEXT.full(who('leaving')), who('crowded') && HOME_ANIMALS_TEXT.crowded(who('crowded'))].filter(Boolean);
+  const past = rows.filter((r) => r.state);
+  if (past.length) notes.push(HOME_ANIMALS_TEXT.most(past));
   if (!notes.length) notes.push(total ? HOME_ANIMALS_TEXT.happy : HOME_ANIMALS_TEXT.none);
   return { total, rows, notes };
 }

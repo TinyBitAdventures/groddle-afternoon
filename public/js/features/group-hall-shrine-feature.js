@@ -35,11 +35,11 @@
  */
 
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, cleanVoteNoticeOff, daisPlacement, emblemIcon, giantName, hasPerk, plinthVerbs, shrineRows, shrineSub, shrineView, voteNoticeDue, voteNoticeKey, voteNoticeOff } from '../group-hall-shrine.js?v=67b64d35';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=abb60f6e';
-import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=d397ef76';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=e2c76c31';
+import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=6e99b250';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=69600f67';
+import { LOT_NAME_SIGN, floorYAt, hallFeatures } from '../group-hall-lot.js?v=69600f67';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
@@ -53,6 +53,8 @@ export const GROUP_HALL_SHRINE_FEATURE_ID = 'group-hall-shrine';
 
 const VERBS = Object.freeze({ look: 'hall_shrine_look', vote: 'hall_shrine_vote', open: 'hall_shrine_open', bless: 'hall_shrine_bless' });
 const EMBLEM_LABEL = 'group-hall-shrine-emblem';
+/** The far post's middle, in from the sign's edge. */
+const EMBLEM_POST_IN = 16;
 
 let views = new Map(); // hall job -> shrine view (js/group-hall-shrine.js shrineView)
 let planned = null; // { tsid, giant }: the giant the hall street was planned with
@@ -306,13 +308,13 @@ function dressLotSign(engine) {
     pic.label = EMBLEM_LABEL;
     pic.giantId = want;
     // Scaled, not sized (a sprite sized before its picture loads keeps the wrong size): the 46 px
-    // icon at 0.75, a medallion stood on the middle of the sign's top (the board is the sign's first
-    // child, its top edge at its y; the hall's name sign's beam, or the lot's plain sign).
+    // icon at 0.75, a medallion on the head of the sign's far post (the board is the sign's first child,
+    // its corner at its x and y). The middle of the beam is the group's crest's (#2121).
     const board = sign.children.find((c) => c?.label !== EMBLEM_LABEL);
     const top = Number(board?.y) || -109;
     const k = 0.75;
     pic.scale.set(k);
-    pic.x = -(46 * k) / 2;
+    pic.x = -(Number(board?.x) || -LOT_NAME_SIGN.w / 2) - EMBLEM_POST_IN - (46 * k) / 2;
     pic.y = top - 46 * k + 12;
     sign.addChild(pic);
   }

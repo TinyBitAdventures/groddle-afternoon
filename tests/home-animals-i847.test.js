@@ -7,8 +7,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { crowdChance, sadnessMax } from '../public/js/animal-crowding.js?v=e19b67ed';
-import { CROWDED_SHARE, HOME_ANIMALS, HOME_ANIMALS_TEXT, homeAnimalsView } from '../public/js/home-animals.js?v=65947586';
-import { homeAnimalsFeature } from '../public/js/features/home-animals-feature.js?v=2715dc4f';
+import { CROWDED_SHARE, HOME_ANIMALS, HOME_ANIMALS_TEXT, homeAnimalsView } from '../public/js/home-animals.js?v=d221c924';
+import { homeAnimalsFeature } from '../public/js/features/home-animals-feature.js?v=c95fee6f';
 
 const PUB = new URL('../public/', import.meta.url);
 const at = (n, max = 18, classId = 'npc_piggy') => homeAnimalsView([{ classId, count: n, max }]).rows[0];
@@ -29,16 +29,26 @@ describe('I847 the list', () => {
     ]);
     assert.equal(v.total, 20);
     assert.deepEqual(v.rows.map((r) => [r.name, r.count, r.max]), [['Piggies', 17, 18], ['Chicken', 1, 8], ['Butterflies', 0, 8], ['Batterflies', 2, null]]);
-    assert.deepEqual(v.notes, [HOME_ANIMALS_TEXT.full('Piggies')]);
+    assert.deepEqual(v.notes, [HOME_ANIMALS_TEXT.full('Piggies'), 'At most 18 Piggies, but some sulk.']);
   });
 
   it('one line for each worry, a kind word for none', () => {
     const say = (p, c) => homeAnimalsView([{ classId: 'npc_piggy', count: p, max: 18 }, { classId: 'npc_chicken', count: c, max: 6 }]).notes;
     assert.deepEqual(say(0, 0), [HOME_ANIMALS_TEXT.none]);
     assert.deepEqual(say(3, 0), [HOME_ANIMALS_TEXT.happy]);
-    assert.deepEqual(say(13, 5), [HOME_ANIMALS_TEXT.crowded('Piggies and Chickens')]);
-    assert.deepEqual(say(18, 5), [HOME_ANIMALS_TEXT.full('Piggies'), HOME_ANIMALS_TEXT.crowded('Chickens')]);
+    assert.deepEqual(say(13, 5), [HOME_ANIMALS_TEXT.crowded('Piggies and Chickens'), 'At most 18 Piggies and 6 Chickens, but some sulk.']);
+    assert.deepEqual(say(18, 5), [HOME_ANIMALS_TEXT.full('Piggies'), HOME_ANIMALS_TEXT.crowded('Chickens'), 'At most 18 Piggies and 6 Chickens, but some sulk.']);
     assert.doesNotMatch(JSON.stringify([say(18, 5), say(0, 0), say(3, 0)]), /[–—]|Glitch/);
+  });
+
+  it('counts to the number that all have room, not to the most there can be (Austin 2026-12-29)', () => {
+    for (let max = 2; max <= 60; max += 1) {
+      const { fit } = at(1, max);
+      assert.equal(at(fit, max).state, '', `${fit} of ${max}`);
+      assert.ok(fit === 1 || at(fit + 1, max).state !== '', `${fit + 1} of ${max}`);
+    }
+    assert.equal(at(29, 42).fit, 29);
+    assert.equal(at(29, 42).share, 1);
   });
 
   it('every picture is there', () => {

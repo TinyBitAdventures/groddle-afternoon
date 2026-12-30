@@ -22,7 +22,7 @@ import {
   toolRepairPlan,
 } from './tools.js?v=efaa113d';
 import { energyMax } from './metabolics.js?v=48f784bf';
-import { LOW_ENERGY_WARNING_PERCENT } from './hell.js?v=2d77fc85';
+import { LOW_ENERGY_WARNING_PERCENT } from './hell.js?v=500c9a3c';
 
 export const REPAIR_TEXT = Object.freeze({
   title: 'Repair',
@@ -159,7 +159,7 @@ export function createRepairRunner(game, { now = () => Date.now(), later = (fn, 
     const opts = by != null ? { copy, by } : repairOpts(game.state(), cls, copy, game.learned());
     const out = startToolRepair(game.state(), cls, game.pc(), { ...opts, learned: game.learned(), hasTinkertool: game.hasTinkertool() });
     if (!out.ok) return out;
-    live = { run: out.run, startedAt: now(), stepMs: out.plan.durationMs / Math.max(1, out.plan.ticks), ticked: 0 };
+    live = { run: out.run, above: !low(0), startedAt: now(), stepMs: out.plan.durationMs / Math.max(1, out.plan.ticks), ticked: 0 };
     game.started?.(out);
     timer = later(step, Math.max(STEP_MS, live.stepMs));
     return { ok: true };
@@ -170,20 +170,22 @@ export function createRepairRunner(game, { now = () => Date.now(), later = (fn, 
     if (!live) return;
     const due = Math.floor((now() - live.startedAt) / live.stepMs + 1e-6);
     let going = true;
+    let spent = false;
     // A tab asleep for a while catches up here, as far as the energy goes.
     while (going && live.ticked < due) {
       live.ticked += 1;
-      going = !tired(live.run.s.cost) && tickToolRepair(game.state(), live.run, game.pc());
+      spent = tired(live.run.s.cost);
+      going = !spent && tickToolRepair(game.state(), live.run, game.pc());
     }
     if (!going) {
-      end(false);
+      end(false, spent && !all);
       return;
     }
     game.ticked?.(live.run);
     timer = later(step, Math.max(STEP_MS, live.startedAt + (live.ticked + 1) * live.stepMs - now()));
   }
 
-  function end(stopped) {
+  function end(stopped, spent = false) {
     if (timer != null) cancel(timer);
     timer = null;
     const { run } = live;
@@ -192,17 +194,23 @@ export function createRepairRunner(game, { now = () => Date.now(), later = (fn, 
     if (result.plan.ticks > 0) done += 1;
     if (all && stopped) skipped.push({ classTsid: run.classTsid, ...run.tool });
     game.ended?.(result, run, { stopped });
-    next();
+    if (spent) line = []; // the line ends where the energy does
+    next(spent ? REPAIR_TEXT.low : '');
   }
 
   /** The next one in line, then with Repair all the first that can start. */
-  function next() {
-    let why = '';
+  function next(why = '') {
     while (!live && line.length) {
       const r = line.shift();
       const copy = at(r);
+      if (copy >= 0 && low(0)) {
+        why = REPAIR_TEXT.low;
+        line = [];
+        break;
+      }
       const out = copy >= 0 ? begin(r.classTsid, copy, r.by) : { ok: true };
       if (!out.ok) why = out.msg || why;
+      else if (live) live.many = true; // the last of a line is still one of several
     }
     if (!live && all) {
       const rows = left();
@@ -220,8 +228,13 @@ export function createRepairRunner(game, { now = () => Date.now(), later = (fn, 
     game.idle?.(was);
   }
 
-  /** Repair all stops short of the energy you are warned about ("You are about to croak!", js/hell.js), so one press never takes you there. One tool's own Repair goes as far as Glitch's did. */
-  const tired = (cost) => all && ((Number(game.pc()?.energy) || 0) - cost) * 100 <= LOW_ENERGY_WARNING_PERCENT * energyMax(game.pc());
+  /** Would `cost` take you to the energy you are warned about ("You are about to croak!", js/hell.js)? */
+  const low = (cost) => ((Number(game.pc()?.energy) || 0) - cost) * 100 <= LOW_ENERGY_WARNING_PERCENT * energyMax(game.pc());
+  /**
+   * Repair all, and several in line (Austin 2026-12-29), stop short of it, so a few presses never take you there. One tool's own
+   * Repair goes as far as Glitch's did, and so does one you began when already that low.
+   */
+  const tired = (cost) => (all || ((line.length > 0 || live?.many) && live?.above !== false)) && low(cost);
 
   /** What Repair all still has to do, the one under way left out. */
   function left() {

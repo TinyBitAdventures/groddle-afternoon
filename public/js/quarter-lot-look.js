@@ -47,7 +47,7 @@ export const LOT_MAILBOX = Object.freeze({
   h: 88,
   /** #1554: the mailbox's left edge this far inside its lot's left edge (lotMailboxAt). */
   inset: 0,
-  /** The words: two short lines at most, each cut to this many characters. */
+  /** The words: a name over two short lines at most (mailboxName), then the owner's; each this many characters. */
   lineMax: 15,
   fontSize: 10,
   lineHeight: 12,
@@ -62,6 +62,23 @@ export const FOR_SALE_SPAN = Object.freeze({ from: 0, to: 0.31 });
 export function mailboxLine(text, max = LOT_MAILBOX.lineMax) {
   const chars = [...String(text || '')];
   return chars.length <= max ? chars.join('') : `${chars.slice(0, max - 1).join('').trimEnd()}\u2026`;
+}
+
+/**
+ * PURE (#2124): a lot's whole name, in one line or broken at a space into two; every name a player may give fits. A word
+ * longer than a line stays whole (the drawer makes the words smaller to fit).
+ */
+export function mailboxName(text, max = LOT_MAILBOX.lineMax) {
+  const name = String(text || '').trim();
+  if ([...name].length <= max) return name ? [name] : [];
+  const words = name.split(/\s+/);
+  let best = [name];
+  for (let i = 1; i < words.length; i += 1) {
+    const two = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+    const long = (lines) => Math.max(...lines.map((l) => [...l].length));
+    if (long(two) < long(best)) best = two;
+  }
+  return best;
 }
 
 /**
@@ -179,9 +196,11 @@ export function lotSignLines(row) {
   return lines;
 }
 
-/** PURE: the words as the mailbox shows them: those lines, each cut short (mailboxLine). */
+/** PURE: the words as the mailbox shows them: the lot's whole name (mailboxName), then its owner's, cut short (mailboxLine). */
 export function mailboxWords(row) {
-  return lotSignLines(row).map((t) => mailboxLine(t));
+  const lines = lotSignLines(row);
+  const named = Boolean(row?.owner && normalizeLotLook(row).name);
+  return lines.flatMap((t, i) => (named && i === 0 ? mailboxName(t) : [mailboxLine(t)]));
 }
 
 /** PURE: what the owner's change does to the sign `look` ({ showName?, name? }), checked: { next, why }. */

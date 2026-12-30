@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { DROP_SHARE, lowEnergyState } from '../public/js/ui/low-energy.js?v=56f745d9';
+import { DROP_SHARE, LOW_STAYS_MS, lowEnergyState } from '../public/js/ui/low-energy.js?v=fd34bcab';
 
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const show = (now, over = {}) => lowEnergyState({ now, max: 1000, ...over });
@@ -15,13 +15,23 @@ describe('low energy by the pack', () => {
 
   it('put away, it comes back when energy drops further, or after it has been up again', () => {
     const away = 150;
-    assert.deepEqual(show(150, { away }), { show: '', away });
+    assert.deepEqual(show(150, { away }), { show: '', away, said: false });
     assert.equal(show(away - 1000 * DROP_SHARE, { away }).show, 'low');
-    assert.deepEqual(show(400, { away }), { show: '', away: null });
+    assert.deepEqual(show(400, { away }), { show: '', away: null, said: false });
+  });
+
+  it('#2127: the first word goes by itself and stays gone until energy is very low or has been up again; windows cover it', () => {
+    assert.equal(show(150, { said: true }).show, '');
+    assert.deepEqual(show(99, { said: true }), { show: 'critical', away: null, said: true });
+    assert.equal(show(400, { said: true }).said, false);
+    assert.ok(LOW_STAYS_MS >= 8000 && LOW_STAYS_MS <= 20000);
+    const css = read('style.css');
+    assert.match(css, /\.low-energy-pill \{\s+position: absolute; z-index: calc\(var\(--z-panel\) - 1\);/);
+    assert.doesNotMatch(css, /touch-phone \.low-energy-pill[^{]*low-energy-away/, 'a phone can put it away too');
   });
 
   it('says nothing where nothing can be eaten, and keeps what was put away', () => {
-    assert.deepEqual(show(50, { busy: true, away: 60 }), { show: '', away: 60 });
+    assert.deepEqual(show(50, { busy: true, away: 60 }), { show: '', away: 60, said: false });
     assert.match(read('game.js'), /function lowEnergyBusy\(\) \{[\s\S]{0,420}nx-hide-energy[\s\S]{0,120}metabolicGate\('energy', 'gain', engine\)\.ok/);
   });
 

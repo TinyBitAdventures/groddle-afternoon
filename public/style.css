@@ -18543,11 +18543,11 @@ body.is-booting .touch-controls { display: none; }
 :root.phone-layout[data-ui="modern"] #enter-chooser .feed-picker-card > .feed-picker-grid { flex: 0 1 auto; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 :root.phone-layout[data-ui="modern"] #enter-chooser .verb-menu-hint { display: none; }
 
-/* #1137 (js/ui/phone-hi.js): 44 px Hi/emote fan-out trigger on phones (Modern phone-layout only).
+/* #1137 (js/ui/phone-hi.js): 44 px Hi/emote fan-out trigger on phones and tablets (Modern only).
    Portrait: above Jump/Act on the right. Landscape: left of Act at Jump's foot. The 4 round actions
    (Hi, Happy, Surprise, Angry) fan out in an arc matching the desktop X hub feel. */
 .touch-hi, .phone-hi-scrim, .phone-hi-fan { display: none; }
-:root.phone-layout[data-ui="modern"] #game-root .touch-hi {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .touch-hi {
   display: inline-grid;
   place-items: center;
   position: absolute;
@@ -18567,7 +18567,7 @@ body.is-booting .touch-controls { display: none; }
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--motion-fast) var(--ease-out), background var(--motion-fast), box-shadow var(--motion-fast);
 }
-:root.phone-layout[data-ui="modern"] #game-root .touch-hi svg {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .touch-hi svg {
   display: block;
   width: 22px;
   height: 22px;
@@ -18577,18 +18577,18 @@ body.is-booting .touch-controls { display: none; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-:root.phone-layout[data-ui="modern"] #game-root .touch-hi:active { transform: scale(0.94); }
-:root.phone-layout[data-ui="modern"] #game-root .touch-hi:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-:root.phone-layout[data-ui="modern"] #game-root .touch-hi[aria-expanded="true"] {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .touch-hi:active { transform: scale(0.94); }
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .touch-hi:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .touch-hi[aria-expanded="true"] {
   background: var(--accent-soft);
   color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent), var(--shadow-2);
 }
-:root.phone-layout[data-ui="modern"] #game-root .touch-controls.is-hi-open :is(.touch-stick, .touch-act, .touch-jump, .touch-water, .touch-help) {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .touch-controls.is-hi-open :is(.touch-stick, .touch-act, .touch-jump, .touch-water, .touch-help) {
   pointer-events: none;
   opacity: 0.45;
 }
-:root.phone-layout[data-ui="modern"] #game-root .phone-hi-scrim:not([hidden]) {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-scrim:not([hidden]) {
   display: block;
   position: absolute;
   inset: 0;
@@ -18597,7 +18597,7 @@ body.is-booting .touch-controls { display: none; }
   pointer-events: auto;
   touch-action: manipulation;
 }
-:root.phone-layout[data-ui="modern"] #game-root .phone-hi-fan:not([hidden]) {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-fan:not([hidden]) {
   display: block;
   position: absolute;
   inset: 0;
@@ -18608,7 +18608,7 @@ body.is-booting .touch-controls { display: none; }
   font-family: var(--font-ui);
   color: var(--text);
 }
-:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-item {
   position: absolute;
   display: grid;
   justify-items: center;
@@ -18631,7 +18631,7 @@ body.is-booting .touch-controls { display: none; }
 @keyframes phoneHiItemIn {
   from { opacity: 0; transform: translate(calc(-50% + var(--fan-fx, 0px)), calc(-50% + var(--fan-fy, 0px))) scale(0.55); }
 }
-:root.phone-layout[data-ui="modern"] #game-root .phone-hi-disc {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-disc {
   display: inline-grid;
   place-items: center;
   width: 44px;
@@ -18642,7 +18642,7 @@ body.is-booting .touch-controls { display: none; }
   box-shadow: var(--shadow-2), 0 0 0 2px var(--surface-raised);
   transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast);
 }
-:root.phone-layout[data-ui="modern"] #game-root .phone-hi-disc svg {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-disc svg {
   display: block;
   width: 22px;
   height: 22px;
@@ -18652,20 +18652,20 @@ body.is-booting .touch-controls { display: none; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item.is-hi .phone-hi-disc {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-item.is-hi .phone-hi-disc {
   background: var(--accent-soft);
   color: var(--accent);
   box-shadow: var(--shadow-2), 0 0 0 2px var(--accent);
 }
-:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item:active .phone-hi-disc {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-item:active .phone-hi-disc {
   transform: scale(0.94);
   background: var(--surface-moss);
 }
-:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item:focus-visible { outline: none; }
-:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item:focus-visible .phone-hi-disc {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-item:focus-visible { outline: none; }
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-item:focus-visible .phone-hi-disc {
   box-shadow: var(--shadow-3), 0 0 0 2px var(--focus);
 }
-:root.phone-layout[data-ui="modern"] #game-root .phone-hi-label {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-label {
   padding: 1px 6px;
   border-radius: var(--radius-pill);
   background: var(--surface-raised);
@@ -18676,9 +18676,11 @@ body.is-booting .touch-controls { display: none; }
   line-height: var(--lh-tight);
   white-space: nowrap;
 }
-:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item.is-hi .phone-hi-label {
+:root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-item.is-hi .phone-hi-label {
   color: var(--accent);
 }
+/* #2136: a tablet has it too, over Jump both ways round. */
+:root.touch-tablet[data-ui="modern"] #game-root .touch-hi { right: calc(max(var(--sp-6), env(safe-area-inset-right, 0px), var(--pack-clear-r, 0px)) + 16px); }
 @media (orientation: landscape) {
   :root.phone-layout[data-ui="modern"] #game-root .touch-hi {
     right: calc(max(var(--sp-6), env(safe-area-inset-right, 0px), var(--inset-r, 0px)) + 76px + var(--sp-5) + 60px + var(--sp-5));
@@ -18686,11 +18688,11 @@ body.is-booting .touch-controls { display: none; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root.phone-layout[data-ui="modern"] #game-root .touch-hi,
-  :root.phone-layout[data-ui="modern"] #game-root .phone-hi-disc { transition: none; }
-  :root.phone-layout[data-ui="modern"] #game-root .touch-hi:active,
-  :root.phone-layout[data-ui="modern"] #game-root .phone-hi-item:active .phone-hi-disc { transform: none; }
-  :root.phone-layout[data-ui="modern"] #game-root .phone-hi-item { animation: none; }
+  :root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .touch-hi,
+  :root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-disc { transition: none; }
+  :root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .touch-hi:active,
+  :root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-item:active .phone-hi-disc { transform: none; }
+  :root:is(.phone-layout, .touch-tablet)[data-ui="modern"] #game-root .phone-hi-item { animation: none; }
 }
 /* #1186: upright, the Hi button (#1137) stands over Jump, a little higher than the stick's corner the prompts
    started over: a prompt ("Get off train?") lay on its top edge. They start over whichever is higher. */
@@ -19410,7 +19412,7 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
 @keyframes low-energy-breathe { from { opacity: 0.45; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .low-energy-edges { animation: none; opacity: 0.75; } }
 .low-energy-pill {
-  position: absolute; z-index: calc(var(--z-panel) + 9); display: flex; align-items: center; gap: var(--sp-2);
+  position: absolute; z-index: calc(var(--z-panel) - 1); display: flex; align-items: center; gap: var(--sp-2);
   height: 34px; padding: 0 var(--sp-1) 0 var(--sp-4); border-radius: 999px;
   background: var(--status-warn-soft); color: var(--c-brown-44c); box-shadow: var(--shadow-2);
   font-size: var(--fs-md); font-weight: 800; white-space: nowrap;
@@ -19423,9 +19425,11 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
 .low-energy-eat kbd { padding: 0 5px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-parchment); font: inherit; font-size: var(--fs-2xs); }
 .low-energy-away { width: 24px; height: 26px; padding: 0; background: transparent; color: inherit; font-size: var(--fs-md) !important; }
 .low-energy-pill button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-:root.touch-phone .low-energy-pill { height: 44px; }
-:root.touch-phone .low-energy-pill button { min-height: 36px; min-width: 36px; }
-:root.touch-phone .low-energy-pill :is(kbd, .low-energy-away) { display: none; } /* between the stick and Jump there is room for the words and Eat */
+:root.touch-phone .low-energy-pill { height: 40px; gap: 0; padding-left: var(--sp-3); font-size: var(--fs-sm); }
+:root.touch-phone .low-energy-pill button { position: relative; min-height: 32px; min-width: 32px; }
+:root.touch-phone .low-energy-pill button::after { content: ''; position: absolute; inset: -6px 0; } /* a full 44 px to touch */
+:root.touch-phone .low-energy-pill kbd { display: none; }
+:root.touch-phone .low-energy-eat { margin-left: 6px; }
 
 /* Furniture from your own home storage in the shrine's donate list. */
 .shrine-tile-home {
