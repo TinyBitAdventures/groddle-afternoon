@@ -150,6 +150,7 @@ export default {
       list: [
         '**Make administrator** hands the group to that person. You become an officer.',
         '**Manage on the website** opens the same controls on a page, which is roomier for a big group.',
+        'Your player page lists your groups to other players, with a way to join, except private ones. **Leave off my page** there hides one.',
         'If the administrator leaves, the game names who takes over before it happens. If the last member leaves, the group ends.',
       ],
     },

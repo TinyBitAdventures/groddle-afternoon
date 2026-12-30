@@ -24,7 +24,7 @@ export default {
         narrow: true,
         alt: 'A player\'s menu, with a numbered row for each thing you can do: Open Profile Page, Invite to Party, IM, Follow, View Auctions, Give, Visit Home Street and more.',
         marks: [
-          { at: '[data-player-row="profile_page"]', h: 'Open Profile Page', p: 'Their page on the website: how they look, their level and their badges.', edge: 'right' },
+          { at: '[data-player-row="profile_page"]', h: 'Open Profile Page', p: 'Their page on the website: how they look, their level, their badges and the groups they are in.', edge: 'right' },
           { at: '[data-player-row="player_im"]', h: 'IM', p: 'A private chat, just the two of you.', edge: 'right' },
           { at: '[data-player-row="gift_give"]', h: 'Give', p: 'Hand them something from your pack. Dragging it onto them does the same.', edge: 'right' },
           { at: '[data-player-row="visit_home_street"]', h: 'Visit Home Street', p: 'Takes you to the street outside their house.', edge: 'right' },

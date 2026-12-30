@@ -33,6 +33,7 @@ export default {
       list: [
         'Click a thing in your pack and choose **Find auctions** to see who else is selling it. A vendor\'s Buy window can do the same.',
         'Click a player on your street and choose **View Auctions** to see what that player has for sale.',
+        'A thing\'s page in the [Encyclopedia](/encyclopedia/items/) says how many are on auction now and the lowest price for one. **See them in the game** opens them here.',
       ],
     },
     {
