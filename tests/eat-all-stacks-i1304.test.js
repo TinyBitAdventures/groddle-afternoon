@@ -92,6 +92,8 @@ describe('eating past one stack', () => {
 
   it('game.js: the chooser counts all of them; the eat cuts it again against what is held then', () => {
     assert.match(game, /packEatManyInfo\(classTsid, useInfo, eatStacks\.reduce\(\(a, b\) => a \+ b, 0\)\)/);
+    assert.match(game, /data-pack-eat-count>\$\{of\.text\}<\/output>/, 'the line as the chooser opens');
+    assert.match(game, /of\.textContent = words\.text;/, 'and as the number changes');
     assert.match(game, /consumeCountCap\(ordinaryInfo, pc, countItem\(from, classTsid\), \{ energyMax: energyCap\(\) \}\)/);
     assert.match(game, /const n = Math\.max\(1, Math\.min\(Math\.floor\(Number\(count\) \|\| 1\), countItem\(inv, classTsid\)\)\);/);
   });

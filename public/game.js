@@ -7799,7 +7799,7 @@ function renderPackPopover(classTsid, anchor = null) {
         <p id="pack-eat-title" class="pack-eat-title count-pop-title">${escapeHtml(eatMany.verb)} how many ${escapeHtml(eatMany.plural)}?</p>
         <div class="pack-eat-choices">${chips}</div>
         ${countStepMarkup({ value: qty, max: eatMany.max, verb: eatMany.verb, attrs: { dec: 'data-pack-eat-dec', inc: 'data-pack-eat-inc', num: 'data-pack-eat-num', max: 'data-pack-eat-max' } })}
-        <output class="count-pop-of" aria-live="polite" data-pack-eat-count>${qty} of ${stackCount}</output>
+        <output class="count-pop-of${of.many ? ' is-many' : ''}" aria-live="polite" data-pack-eat-count>${of.text}</output>
         ${preview ? `<div class="pack-pop-effects pack-eat-preview" aria-live="polite">${preview}</div>` : ''}
         ${note ? `<p class="pack-eat-note">${note}</p>` : ''}
         <div class="pack-drop-confirm-row count-pop-actions">
