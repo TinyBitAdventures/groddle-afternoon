@@ -767,7 +767,8 @@ describe('the routes (a throwaway database)', { skip: skipDb }, () => {
     const a = r.acts;
     assert.equal(a.model.http, 200, JSON.stringify(a.model));
     assert.equal(a.modelPatch.http, 200, JSON.stringify(a.modelPatch));
-    assert.deepEqual([a.modelDig.why, a.unheld.why, a.bare.code], ['owner', 'gone', 'groddle_yard_invalid']);
+    // #2241: a visitor may dig a bare Patch here; this one has a tree on it, so it is refused for that.
+    assert.deepEqual([a.modelDig.why, a.unheld.why, a.bare.code], ['stage', 'gone', 'groddle_yard_invalid']);
     assert.deepEqual(r.tend, { di: true, diOther: false, diHouse: false, cy: false, cyTree: true, bare: false, unheld: false });
     assert.deepEqual(r.wet, { 1: true, 2: false }, 'watered in one, dry in the other');
     assert.match(JSON.stringify(r.cabinets.di), /cherry/);

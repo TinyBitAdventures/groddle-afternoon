@@ -58,8 +58,10 @@ describe('top bar clusters', () => {
     assert.match(block, /\[data-ui="modern"\] header\.top-bar,[\s\S]*?\{\n  position: absolute;[\s\S]*?height: var\(--hud-h\);[\s\S]*?pointer-events: none;/);
     assert.match(block, /\[data-ui="modern"\] \.top-bar \.hud-pill \{[^}]*height: var\(--hud-h\);[^}]*border-radius: var\(--radius-pill\);/);
     assert.match(block, /\[data-ui="modern"\] \.street-nameplate \{[^}]*height: var\(--hud-h\);/);
+    const flat = (sel) => (/\([^()]*\)/.test(sel) ? flat(sel.replace(/\([^()]*\)/g, '')) : sel);
     for (const rule of block.matchAll(/\n([^\n{}@]+)\{/g)) {
-      for (const sel of rule[1].split(',')) {
+      // A comma inside :is(), :has() or :not() is part of its selector, not the end of one.
+      for (const sel of flat(rule[1]).split(',')) {
         const t = sel.trim();
         if (!t || /^(from|to|\d+%)/.test(t)) continue;
         assert.match(t, /\[data-ui="modern"\]/, `${t} is scoped to the modern skin`);
