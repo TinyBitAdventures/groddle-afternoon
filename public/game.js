@@ -1360,7 +1360,7 @@ import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { colorizeAmounts, mountNotifyView } from './js/notify-view.js?v=8bc5c9cd';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
 import { mountSocialDrawer } from './js/ui/social-drawer.js?v=e65806e5';
-import { mountSocialBig } from './js/ui/social-big.js?v=f0a6f617';
+import { mountSocialBig } from './js/ui/social-big.js?v=0982010a';
 import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=e65806e5';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=c75764c1';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=8564dce2';
@@ -5357,7 +5357,7 @@ socialBig = MODERN_UI && socialDrawer
   ? mountSocialBig({
     root: document.getElementById('game-root'),
     drawer: socialDrawer,
-    storage: (() => { try { return localStorage; } catch { return null; } })(),
+    storage: { getItem: (k) => readUiCache(k), setItem: (k, v) => writeUiCache(k, v) },
     phone: TOUCH_PHONE,
     modern: () => modernUi(),
     started: () => Boolean(state.started && !document.body.classList.contains('nx-hide-chat') && !document.body.classList.contains('is-booting')),

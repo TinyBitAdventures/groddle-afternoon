@@ -34,7 +34,7 @@ import { pressLeavesKeys, reconcileChildren } from './keyed-nodes.js?v=9ab4de5c'
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
 
 export const BIG_KEY = 'j';
-export const STREET_SIZE_KEY = 'groddle.bigSocialStreet';
+export const STREET_SIZE_KEY = 'bigSocialStreet';
 /** Standing still this long, you are here to talk again and energy rests. */
 export const REST_AFTER_MS = 10_000;
 

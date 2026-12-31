@@ -2711,6 +2711,7 @@
       "play/whats-new.json": "b035a98a",
       "play/whats-new/alakol.webp": "cc2b1f36",
       "play/whats-new/being-watched.webp": "6d53470f",
+      "play/whats-new/big-social.webp": "bcde7def",
       "play/whats-new/buyback.webp": "0ad4a47b",
       "play/whats-new/chat.webp": "3f363d3f",
       "play/whats-new/creations.webp": "10cf85e1",
