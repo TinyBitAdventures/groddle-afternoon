@@ -606,8 +606,8 @@ export function polCardTitle({ type, ownerName = '', customName = '', door = '',
 /**
  * setDetails 282-310, the last-here box as the client's HTML. Unlike the
  * street card it has no Qurazy line, says "just moments ago" without a time,
- * and trims the time to two parts (one past ten days). The em-dash is Tiny
- * Speck's own (&#8212;, line 299).
+ * and trims the time to two parts (one past ten days). Tiny Speck joined the
+ * two with a long dash (line 299); here they are two sentences.
  * @param {{ firstVisit?: boolean, visitCount?: number, lastVisitMins?: number }} visit
  */
 export function polVisitLine(visit = {}) {
@@ -620,10 +620,10 @@ export function polVisitLine(visit = {}) {
     txt = mins
       ? `Last here <b>${formatLoadingTime(mins * 60, { maxToShow: mins < 1440 * 10 ? 2 : 1 })} ago</b>`
       : 'Last here <b>just moments ago</b>';
-    if (count) txt += ' &#8212; ';
+    if (count) txt += '. ';
   }
   // visit_count is 0-based: first visit = 0, 2nd = 1 (lines 304-307).
-  if (count && !visit.firstVisit) txt += `this is your ${ordinal(count + 1)} visit`;
+  if (count && !visit.firstVisit) txt += `This is your ${ordinal(count + 1)} visit`;
   return txt;
 }
 
@@ -817,15 +817,29 @@ function showPolCard(el, pol) {
   const row = q('[data-st-pol-neighbours]');
   if (row) {
     row.querySelectorAll('img').forEach((img) => img.remove());
-    const faces = polNeighbours(pol.type, pol.neighbours);
-    for (const n of faces) {
-      const img = el.ownerDocument.createElement('img');
-      img.className = 'st-pol-face';
-      img.alt = n.name || '';
-      img.src = n.faceUrl;
-      row.append(img);
-    }
-    row.hidden = !faces.length;
+    row.hidden = true;
+    // I1220: the faces come when they come (a list, a promise of one or a function giving either); each shows
+    // once it has loaded, the row with the first, and one that never loads leaves no gap. Nothing waits for them.
+    const want = (row.dataset.want = String(Math.random()));
+    Promise.resolve(typeof pol.neighbours === 'function' ? pol.neighbours() : pol.neighbours)
+      .then((list) => {
+        if (row.dataset.want !== want) return;
+        for (const n of polNeighbours(pol.type, list || [])) {
+          const img = el.ownerDocument.createElement('img');
+          img.className = 'st-pol-face';
+          img.alt = n.name || '';
+          img.hidden = true;
+          img.onload = () => {
+            if (row.dataset.want !== want) return;
+            img.hidden = false;
+            row.hidden = false;
+          };
+          img.onerror = () => img.remove();
+          img.src = n.faceUrl;
+          row.append(img);
+        }
+      })
+      .catch(() => {});
   }
   return layout;
 }
@@ -902,7 +916,7 @@ export function cardTip(tip) {
  *   early?: () => (same shape as details, from the street's data before it is built)|null|Promise,
  *   pol?: { type: 'interior'|'exterior'|'tower', ownerName?: string, customName?: string, door?: string,
  *     visit?: { firstVisit?: boolean, visitCount?: number, lastVisitMins?: number },
- *     features?: string[], neighbours?: Array<{ name?: string, faceUrl?: string }>,
+ *     features?: string[], neighbours?: a list of { name?: string, faceUrl?: string }, a promise of one, or a function giving either,
  *     ownerImg?: string|null|Promise<string|null>|(() => Promise<string|null>) }|null,
  *   holdMs?: number,
  *   onMid?: () => Promise<void>|void,

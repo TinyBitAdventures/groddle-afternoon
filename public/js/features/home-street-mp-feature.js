@@ -138,6 +138,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
+  signpostFaces,
 } from '../home-street-mp.js?v=8fd96027';
 import { standOnFeet } from '../sprite-feet.js?v=29899463';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=6b274150';
@@ -180,6 +181,8 @@ export const APT_MARK_CLASS = 'mp_friend_apartment';
  */
 const APT_MARK = Object.freeze({ h: 40, gap: 20, roofGap: 24, pad: 8 });
 const FLOOR_Y = 620;
+/** How long an answer asked for with the loading card (neighbourFaces) still counts as the arrival's. */
+const EARLY_KEEP_MS = 15_000;
 const SIGN_ART = { arm: 'assets/ui/signpost/signpost_arm.webp' };
 /** The friends' arms' hit box height (world px): under the post's top arm, Back to Ur (its centre 171 px up). */
 export const FRIENDS_HIT_H = 152;
@@ -1115,6 +1118,28 @@ function createSession(engine, client) {
 
   // —— Visiting ——
 
+  /** I1220: the visited street's answer, asked for as its loading card goes up, so the arrival need not ask again. */
+  let early = null;
+  function takeEarly(owner) {
+    const e = early;
+    early = null;
+    return e?.owner === owner && Date.now() - e.at < EARLY_KEEP_MS ? e.answer : null;
+  }
+
+  /**
+   * I1220: a promise of the faces for a home street's loading card: the friends on `owner`'s signpost (0: my own),
+   * as the post itself shows them, less anyone I block. [{ name, faceUrl }].
+   */
+  function neighbourFaces(owner) {
+    let arms;
+    if (owner > 0) {
+      const answer = site.street(owner);
+      early = { owner, at: Date.now(), answer };
+      arms = answer.then((data) => data?.signpost);
+    } else arms = own.neighbors ? Promise.resolve(own.neighbors) : site.signpost().then((a) => a?.neighbors);
+    return arms.then((list) => signpostFaces(list, (id) => globalThis.groddleBuddies?.isIgnoring?.(id) === true)).catch(() => []);
+  }
+
   async function onVisit(info) {
     // Ticket 51: the storage feature draws the visited house's cabinets and boxes (a Tower floor called it directly).
     if (info.room !== 'tower') engine.query?.('homeStorageVisit', info, engine);
@@ -1134,7 +1159,7 @@ function createSession(engine, client) {
     const floor = visit.floor;
     let data;
     try {
-      data = await site.street(owner);
+      data = await (takeEarly(owner) || site.street(owner));
     } catch (err) {
       console.warn('[home-street]', err?.message || err);
       return;
@@ -2105,6 +2130,7 @@ function createSession(engine, client) {
     /** QA: the friend's apartment their door leads to ({ label, tsid, lot, tower }), or null. */
     visitApartment,
     onVisit,
+    neighbourFaces,
     placePole,
     polesPlaced,
     towerGuestbook: site.towerGuestbook,
@@ -2312,6 +2338,12 @@ export const homeStreetMpFeature = {
 
   restore(slice, engine) {
     savedSlice = engine?.mode === 'multiplayer' ? slice || null : null;
+  },
+
+  /** I1220, a home street's loading card: a promise of the faces on `owner`'s signpost (0: mine); null offline. */
+  homeNeighbourFaces(owner, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return ensure(engine)?.neighbourFaces(Number(owner) || 0) ?? null;
   },
 
   /** neighbours-mp-feature: a visit scene was built ({ owner, name, room, key, view, built, spots }). */

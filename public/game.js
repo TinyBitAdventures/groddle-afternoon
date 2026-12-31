@@ -34124,7 +34124,8 @@ function homeLoadingCard(pol) {
   const known = Math.max(0, Number(pol.knownVisits ?? (pol.type === 'exterior' ? homeState.visits - 1 : tower ? 0 : features.query('houseVisits'))) || 0);
   const visit = streetLoadingVisit(slot, { knownVisits: known });
   recordStreetEntry(slot, Date.now(), known);
-  return { ...pol, homeKey: pol.type, visit, ownerImg: ownerPortraitUrl };
+  // I1220: your own signpost's friends, online (features/home-street-mp-feature.js), on your home street's card.
+  return { ...pol, homeKey: pol.type, visit, ownerImg: ownerPortraitUrl, ...(pol.type === 'exterior' ? { neighbours: () => features.query('homeNeighbourFaces', 0, engine) } : {}) };
 }
 
 /** Each home place's Features: list as its card last had it, for the card's early line (homeToSeen is the streets'). */

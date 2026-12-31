@@ -256,12 +256,12 @@ describe('home loading card (G249, LoadingLocationPOLView.as)', () => {
 
   it('writes the last-here box as setDetails does (282-310)', () => {
     assert.equal(polVisitLine({ firstVisit: true }), '<b>First time here!</b>');
-    assert.equal(polVisitLine({ visitCount: 3, lastVisitMins: 90 }), 'Last here <b>1 hour 30 mins ago</b> &#8212; this is your 4th visit');
+    assert.equal(polVisitLine({ visitCount: 3, lastVisitMins: 90 }), 'Last here <b>1 hour 30 mins ago</b>. This is your 4th visit');
     // No time known: "just moments ago".
-    assert.equal(polVisitLine({ visitCount: 1, lastVisitMins: 0 }), 'Last here <b>just moments ago</b> &#8212; this is your 2nd visit');
+    assert.equal(polVisitLine({ visitCount: 1, lastVisitMins: 0 }), 'Last here <b>just moments ago</b>. This is your 2nd visit');
     // Two parts under ten days, one past it (max_to_show 2 or 1, "~" when trimmed).
-    assert.equal(polVisitLine({ visitCount: 1, lastVisitMins: 1440 + 61 }), 'Last here <b>~1 day 1 hour ago</b> &#8212; this is your 2nd visit');
-    assert.equal(polVisitLine({ visitCount: 21, lastVisitMins: 1440 * 12 + 300 }), 'Last here <b>~12 days ago</b> &#8212; this is your 22nd visit');
+    assert.equal(polVisitLine({ visitCount: 1, lastVisitMins: 1440 + 61 }), 'Last here <b>~1 day 1 hour ago</b>. This is your 2nd visit');
+    assert.equal(polVisitLine({ visitCount: 21, lastVisitMins: 1440 * 12 + 300 }), 'Last here <b>~12 days ago</b>. This is your 22nd visit');
     assert.equal(polVisitLine({ visitCount: 0, lastVisitMins: 5 }), 'Last here <b>5 mins ago</b>');
   });
 

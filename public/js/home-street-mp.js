@@ -20,6 +20,7 @@
  */
 
 import { asWritten } from './html-text.js?v=4835aba1';
+import { buddyFaceUrl } from './buddy-list.js?v=b418f3f2';
 import { packPickupRow } from './pickup-room.js?v=1acc430c';
 import { priceText } from './price.js?v=35cd2331';
 import { possessive } from './neighbours-mp.js?v=47a6a989';
@@ -236,6 +237,11 @@ export function signpostArms(neighbors = []) {
     arms[p] = { position: p, id, name: clip(n.name, 40) || 'A friend' };
   }
   return arms;
+}
+
+/** I1220: the signpost's friends as the loading card draws them, in the arms' order: [{ name, faceUrl }], less those `blocked`. */
+export function signpostFaces(neighbors = [], blocked = () => false) {
+  return signpostArms(neighbors).filter((n) => n && !blocked(n.id)).map((n) => ({ name: n.name, faceUrl: buddyFaceUrl(n.id) }));
 }
 
 /** Buddies not on the post already: the ones an arm can take. */

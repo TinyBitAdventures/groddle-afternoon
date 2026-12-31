@@ -110,6 +110,7 @@
  * multiplayer.
  */
 
+import { playerStillUrl } from '../buddy-list.js?v=b418f3f2';
 import { cleanRoomNo, homeRoomNo, homeRoomOfKey, placeName, readPlaceName, readRoomYard } from '../home-rooms.js?v=6bb87bd6';
 import { homeKindRow, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { itemName } from '../item-names.js?v=02574403';
@@ -813,7 +814,7 @@ function createSession(engine, client) {
         toLabel: label,
         toHub: 'Homes',
         // `through`: a Quarter lot's front or an apartment door the visit came by (features/quarter-feature.js).
-        pol: Object.assign(cardDoor(room, through), { type: polType, ownerName: visit.name, ...(customName ? { customName } : {}), ...(seen ? { visit: seen } : {}) }),
+        pol: Object.assign(cardDoor(room, through), { type: polType, ownerName: visit.name, ...(customName ? { customName } : {}), ...(seen ? { visit: seen } : {}), ...cardPeople(room) }),
         onMid: async () => {
           setup();
           if (scene?.background) {
@@ -832,6 +833,17 @@ function createSession(engine, client) {
   /** The street of the model home visited, and its layout: its address's (js/quarter.js), never its saved row's word. */
   const modelStreetOf = () => visit?.view?.model?.street || visit?.returnTo?.tsid || '';
   const visitLayout = () => modelLayoutOf(modelStreetOf()) || visit?.layout || '';
+
+  /**
+   * I1220: who lives there, for the loading card (LoadingLocationPOLView setAvatar, setNeighbors): the owner's figure from
+   * their profile, and on a home street the friends on their signpost, who stand on its arms for every visitor.
+   * Neither where the owner hides their name. The card draws each when it has come and never waits.
+   */
+  function cardPeople(room) {
+    if (visit.hideName || !(visit.owner > 0)) return {};
+    const { owner } = visit;
+    return { ownerImg: playerStillUrl(owner), ...(room === 'street' ? { neighbours: () => engine.query?.('homeNeighbourFaces', owner, engine) } : {}) };
+  }
 
   /** What the loading card says of the door gone through: its address, the kind of home, and no owner where they hide their name. */
   function cardDoor(room, through) {

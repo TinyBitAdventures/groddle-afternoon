@@ -47,6 +47,12 @@ export function buddyFaceUrl(id) {
   return n ? `/players/${n}/tile` : '';
 }
 
+/** I1220: a player's whole figure as their profile shows it (PlayerPages: 172 x 248), for a home's loading card. '' for no id. */
+export function playerStillUrl(id) {
+  const n = n0(id);
+  return n ? `/players/${n}/avatar` : '';
+}
+
 /** How long a face that did not load is left alone before the list asks for it again. */
 export const FACE_RETRY_MS = 10 * 60 * 1000;
 
