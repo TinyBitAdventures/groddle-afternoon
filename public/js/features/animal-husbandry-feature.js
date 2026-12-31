@@ -77,15 +77,15 @@
  */
 
 import { homeRoomOfKey, placeKey } from '../home-rooms.js?v=6bb87bd6';
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=a34d82e0';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=0961ecd7';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { animalFloorY, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=76abded5';
 import { isItemSolid } from '../street-model.js?v=4ded635c';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=8e144d04';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=2d1236e3';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=28ca9ed5';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=89913fb2';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -154,25 +154,24 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=ef359583';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=089bc2b4';
+} from '../animal-husbandry.js?v=34791cb6';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=4993efd5';
 import { flightGroundFor } from '../street-ecology.js?v=336098c7';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=d0f62db5';
+import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=9ed84058';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=d20f70c1';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=45b45e90';
-import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=ab7d60b3';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=d176f00a';
+import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=f6c63c38';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
-import { createPackedLoader } from '../packed-sheets.js?v=c7deafaa';
+import { createPackedLoader } from '../packed-sheets.js?v=04c1565a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
-import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=6a20e417';
-import { questRoomConverse } from './quest-instances-feature.js?v=0dbe0ae8';
+import { pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../stick-radius.js?v=50adccb2';
 
 export const HUSBANDRY_FEATURE_ID = 'animal-husbandry';
 export const BATTERFLY_GROUP = 'batterfly';
@@ -954,31 +953,18 @@ function buildExtraAnimal(engine, row) {
 }
 
 /**
- * #2073: change radius asks, in the talk bubble beside the stick, as Glitch's conversation did
- * (magic_pig_stick.js verbs.change_radius 127-131, onConversation 326-336; js/stick-radius.js): the five sizes,
- * the one it has now marked. A pick sets it; Never mind, Escape or the stick gone in the meantime changes nothing.
+ * #2073: the size picked in the stick's menu (magic_pig_stick.js onConversation 326-336; js/stick-radius.js). The one
+ * it has, or a stick gone in the meantime, changes nothing.
  */
-function askStickRadius(engine, entity) {
-  const def = MAGIC_STICKS[entity.row.classTsid];
-  engine.setData?.('stickRadiusAsk', `${entity.row.classTsid}:${entity.row.distance ?? ''}`);
-  questRoomConverse(engine, {
-    title: def?.label || 'Magic Stick',
-    beats: [{ text: stickRadiusAskText(entity.row), response: '' }],
-    choices: stickRadiusChoices(entity.row),
-    size: 'bubble',
-    look: 'plain',
-    speaker: entity.target,
-  }).then((value) => {
-    const next = pickStickRadius(value);
-    engine.setData?.('stickRadiusAsk', '');
-    if (!next || !placed.includes(entity)) return;
-    if (entity.row.distance === next.value) return;
-    entity.row.distance = next.value;
-    entity.target.subtitle = stickRadiusSubtitle(entity.row);
-    lastAction = `change_radius:${next.value}`;
-    engine.toast(entity.target.subtitle, 2400);
-    engine.save();
-  });
+function setStickRadius(engine, entity, value) {
+  const next = pickStickRadius(value);
+  if (!next || !placed.includes(entity)) return;
+  if (entity.row.distance === next.value) return;
+  entity.row.distance = next.value;
+  entity.target.subtitle = stickRadiusSubtitle(entity.row);
+  lastAction = `change_radius:${next.value}`;
+  engine.toast(entity.target.subtitle, 2400);
+  engine.save();
 }
 
 function stickFor(engine, classId) {
@@ -2806,8 +2792,14 @@ export const animalHusbandryFeature = {
     if (MAGIC_STICKS[cls]) {
       const def = MAGIC_STICKS[cls];
       const out = [packPickupVerb(engine, cls, { id: 'pickup', label: 'pick up', sort: 55, tooltip: 'Put it in your pack', enabled: true, durationMs: 0 })];
-      if ((engine.pc.imaginationUpgrades || []).includes(def.upgrade)) {
-        out.unshift({ id: 'change_radius', label: 'change radius', sort: 50, tooltip: def.radiusTooltip, enabled: true, durationMs: 0 });
+      const entity = placed.find((p) => p.target === target);
+      if (entity && (engine.pc.imaginationUpgrades || []).includes(def.upgrade)) {
+        out.unshift({
+          id: 'change_radius', label: 'change radius', sort: 50, tooltip: def.radiusTooltip, enabled: true, durationMs: 0,
+          heading: stickRadiusAskText(entity.row),
+          choices: stickRadiusChoices(entity.row, def.radiusTooltip),
+          choose: (value) => setStickRadius(engine, entity, value),
+        });
       }
       return out;
     }
@@ -2916,7 +2908,6 @@ export const animalHusbandryFeature = {
         }
         publish(engine, true);
       } else if (verb === 'pickup') pickupPlaced(engine, entity);
-      else if (verb === 'change_radius') askStickRadius(engine, entity);
       return true;
     }
     return true;

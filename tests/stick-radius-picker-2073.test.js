@@ -10,8 +10,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { STICK_DISTANCE, STICK_RADIUS_CHOICES } from '../public/js/animal-husbandry.js?v=ef359583';
-import { STICK_RADIUS_TEXT, pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../public/js/stick-radius.js?v=6a20e417';
+import { STICK_DISTANCE, STICK_RADIUS_CHOICES } from '../public/js/animal-husbandry.js?v=34791cb6';
+import { STICK_RADIUS_TEXT, pickStickRadius, stickRadiusAskText, stickRadiusChoices, stickRadiusSubtitle } from '../public/js/stick-radius.js?v=50adccb2';
 
 const GSJS = join(import.meta.dirname, '../../glitch-GameServerJS/items');
 const FEATURE = readFileSync(join(import.meta.dirname, '../public/js/features/animal-husbandry-feature.js'), 'utf8');
@@ -28,13 +28,13 @@ describe("#2073 Glitch's five sizes", () => {
   });
 });
 
-describe('#2073 the bubble', () => {
-  it('the five in order, the one it has now marked, then Never mind as the way out', () => {
-    const list = stickRadiusChoices({ distance: 150 });
-    assert.deepEqual(list.map((c) => c.label), ['Very wide', 'Kinda wide', 'Medium', 'Tight', 'Very Tight', 'Never mind']);
-    assert.deepEqual(list.filter((c) => c.current).map((c) => [c.label, c.hint]), [['Medium', STICK_RADIUS_TEXT.now]]);
-    assert.equal(list.filter((c) => c.hint).length, 1);
-    assert.deepEqual(list.at(-1), { label: 'Never mind', value: 'cancel', cancel: true });
+describe('#2073 the five in the menu', () => {
+  it('in order, the one it has now checked, no Never mind: the menu has its Back', () => {
+    const list = stickRadiusChoices({ distance: 150 }, 'tip');
+    assert.deepEqual(list.map((c) => c.label), ['Very wide', 'Kinda wide', 'Medium', 'Tight', 'Very Tight']);
+    assert.deepEqual(list.filter((c) => c.current).map((c) => [c.label, c.tip]), [['Medium', STICK_RADIUS_TEXT.now]]);
+    assert.ok(list.every((c) => typeof c.current === 'boolean'), 'each says checked or not');
+    assert.equal(list[0].tip, 'tip');
     assert.equal(stickRadiusAskText({ distance: 150 }), STICK_RADIUS_TEXT.ask);
   });
 
@@ -42,7 +42,7 @@ describe('#2073 the bubble', () => {
     assert.equal(STICK_DISTANCE, 250);
     for (const row of [{}, { distance: 250 }, { distance: 'x' }]) {
       assert.equal(stickRadiusChoices(row).some((c) => c.current), false);
-      assert.equal(stickRadiusAskText(row), `${STICK_RADIUS_TEXT.ask}\n${STICK_RADIUS_TEXT.between('Very wide', 'Kinda wide')}`);
+      assert.equal(stickRadiusAskText(row), `${STICK_RADIUS_TEXT.ask} ${STICK_RADIUS_TEXT.between('Very wide', 'Kinda wide')}`);
     }
     assert.match(stickRadiusAskText({ distance: 400 }), /a little wider than Very wide/);
     assert.match(stickRadiusAskText({ distance: 20 }), /a little tighter than Very Tight/);
@@ -66,24 +66,17 @@ describe('#2073 the bubble', () => {
 });
 
 describe('#2073 wired in the game', () => {
-  it('change radius opens the talk bubble beside the stick, no more stepping a size each press', () => {
-    assert.match(FEATURE, /verb === 'change_radius'\) askStickRadius\(engine, entity\)/);
-    const fn = FEATURE.slice(FEATURE.indexOf('function askStickRadius('), FEATURE.indexOf('function stickFor('));
-    assert.match(fn, /questRoomConverse\(engine, \{/);
-    assert.match(fn, /size: 'bubble',\s*look: 'plain',\s*speaker: entity\.target/);
-    assert.match(fn, /pickStickRadius\(value\)/);
-    // A stick picked up while the bubble was open changes nothing.
+  it('change radius opens a second level of the stick\'s menu, no popup and no stepping (Austin 2026-12-30)', () => {
+    assert.match(FEATURE, /id: 'change_radius'[^}]*heading: stickRadiusAskText\(entity\.row\),\s*choices: stickRadiusChoices\(entity\.row, def\.radiusTooltip\),\s*choose: \(value\) => setStickRadius\(engine, entity, value\)/);
+    assert.doesNotMatch(FEATURE, /questRoomConverse/);
+    const fn = FEATURE.slice(FEATURE.indexOf('function setStickRadius('), FEATURE.indexOf('function stickFor('));
+    // A stick picked up while the menu was open changes nothing.
     assert.match(fn, /if \(!next \|\| !placed\.includes\(entity\)\) return;/);
-    assert.doesNotMatch(FEATURE, /STICK_RADIUS_CHOICES\[\(i \+ 1/);
+    const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
+    assert.match(game, /v\.choices\.findIndex\(\(c\) => c\.current\)/, 'the size it has now is lit first');
   });
 
   it('still the owner\'s alone, with the Herdkeeping card, as Glitch (conditions: imagination_has_upgrade)', () => {
-    assert.match(FEATURE, /imaginationUpgrades \|\| \[\]\)\.includes\(def\.upgrade\)\) \{\s*out\.unshift\(\{ id: 'change_radius'/);
-  });
-
-  it('highlights the size it has now, not the first one (ChoicesDialog default_choice_index)', () => {
-    const qi = readFileSync(new URL('../public/js/features/quest-instances-feature.js', import.meta.url), 'utf8');
-    assert.match(qi, /const primaryAt = Math\.max\(0, opts\.findIndex\(\(o\) => o\.current\)\);/);
-    assert.match(qi, /class: i === primaryAt \? 'btn-glitch-primary'/);
+    assert.match(FEATURE, /imaginationUpgrades \|\| \[\]\)\.includes\(def\.upgrade\)\) \{\s*out\.unshift\(\{\s*id: 'change_radius'/);
   });
 });

@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createRequire } from 'node:module';
-import { cancelChoice, isDismissChoice, DISMISS_LABEL } from '../public/js/features/quest-instances-feature.js?v=0dbe0ae8';
+import { cancelChoice, isDismissChoice, DISMISS_LABEL } from '../public/js/features/quest-instances-feature.js?v=8409e0e8';
 
 const root = join(import.meta.dirname, '..');
 const acorn = createRequire(import.meta.url)('acorn');
@@ -28,7 +28,7 @@ const MARKED = new Set(['showModal']);
 /** Choice lists built outside a call, with their own Escape: file -> why. */
 const LOOSE = new Map([['public/js/enter-chooser.js', 'onKey takes Escape as the Cancel tile']]);
 /** Choice lists built outside a call and handed to a CONVERSE helper: file -> [the file that does, how]. */
-const BUILT = new Map([['public/js/stick-radius.js', ['public/js/features/animal-husbandry-feature.js', /questRoomConverse\(engine, \{[^}]*\}\],\s+choices: stickRadiusChoices\(entity\.row\),/]]]);
+const BUILT = new Map();
 
 function files(dir, out = []) {
   for (const n of readdirSync(dir)) {
