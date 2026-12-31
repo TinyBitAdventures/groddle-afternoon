@@ -221,9 +221,16 @@ export function createWindowStack({ doc = globalThis.document, onChange = null }
       let touched = false;
       for (const r of records) {
         if (r.type === 'attributes') {
-          if (!isWindow(r.target)) continue;
+          if (r.target === doc.body || r.target === doc.documentElement || r.target.id === 'game-root') continue;
+          // #2223: shades (.kring-shade, .keys-shade, .account-shade, .hs-shade) toggle `hidden` on
+          // the wrapper while their child carries [role="dialog"][aria-modal="true"]. Match either
+          // a window itself or a shade whose stackingRoot owns a window inside it.
+          const found = isWindow(r.target)
+            ? [r.target]
+            : windowsIn(r.target).filter((el) => stackingRoot(el) === r.target);
+          if (!found.length) continue;
           // Shown now (it was hidden): it opened, so it goes on top.
-          if (!r.target.hidden && r.oldValue !== null) fresh.add(r.target);
+          if (!r.target.hidden && r.oldValue !== null) for (const el of found) fresh.add(el);
           touched = true;
           continue;
         }

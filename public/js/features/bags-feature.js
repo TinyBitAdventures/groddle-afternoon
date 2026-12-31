@@ -113,6 +113,7 @@ import {
   BAG_DEFS,
   PACK_CAPACITY,
   PACK_COPY,
+  PACK_LABEL,
   bagAccepts,
   isBagClass,
   layoutPack,
@@ -150,6 +151,7 @@ import {
   unitOrder,
   unitPlaces,
   vendorRockAllowance,
+  ringCanTakeOut,
   ringPutOn,
   ringTakeOut,
 } from '../pack-slots.js?v=7129d88f';
@@ -288,12 +290,48 @@ bagPacking.onChange((mode, why) => {
 export const KEEP_VERB = 'bags_keep';
 const keepVerb = (on, bag) => ({ id: KEEP_VERB, label: bag ? KEPT_TEXT.bag : KEPT_TEXT.keep, enabled: true, reason: '', on, sortTail: true, tooltip: bag ? (on ? KEPT_TEXT.tipBagOn : KEPT_TEXT.tipBagOff) : on ? KEPT_TEXT.tipOn : KEPT_TEXT.tipOff });
 const anyKept = () => slice.kept.cls.length > 0 || Object.keys(slice.kept.bags).length > 0;
+let peekCache = null;
+
+function invMatches(inv, snap) {
+  let count = 0;
+  for (const k in inv) {
+    if (!Object.hasOwn(inv, k)) continue;
+    const v = Math.floor(Number(inv[k]) || 0);
+    if (v <= 0) continue;
+    count += 1;
+    if (snap.get(k) !== v) return false;
+  }
+  return count === snap.size;
+}
+
+function optsKey(o) {
+  return `${o.sortitude ? 1 : 0}|${o.packing}|${o.ring ? (o.ring.auto === false ? '0' : '1') : '-'}|${o.bagsLeave.join(',')}|${o.bagsWait.join(',')}|${o.keptBags.join(',')}|${o.order.length}`;
+}
+
+/** Read-only pack layout memoized across unchanged inv/prefs/opts within the same pass (#2223). */
+function peekLayout(engine, o = opts()) {
+  const inv = engine?.inv || {};
+  const key = optsKey(o);
+  if (peekCache && peekCache.prefs === slice.prefs && peekCache.key === key && invMatches(inv, peekCache.inv)) {
+    return peekCache.layout;
+  }
+  const layout = layoutPack(inv, slice.prefs, o);
+  const snap = new Map();
+  for (const k in inv) {
+    if (!Object.hasOwn(inv, k)) continue;
+    const v = Math.floor(Number(inv[k]) || 0);
+    if (v > 0) snap.set(k, v);
+  }
+  peekCache = { prefs: slice.prefs, key, inv: snap, layout };
+  return layout;
+}
+
 setKeeper({
-  why: (cls, what) => (anyKept() && engineRef?.inv ? keptReason(slice.kept, layoutPack(engineRef.inv, slice.prefs, opts()), engineRef.inv, cls, { ...what, hasCopies }) : ''),
-  free: (cls, what) => (anyKept() && engineRef?.inv ? keptFree(slice.kept, layoutPack(engineRef.inv, slice.prefs, opts()), engineRef.inv, cls, { ...what, hasCopies }) : Infinity),
+  why: (cls, what) => (anyKept() && engineRef?.inv ? keptReason(slice.kept, peekLayout(engineRef), engineRef.inv, cls, { ...what, hasCopies }) : ''),
+  free: (cls, what) => (anyKept() && engineRef?.inv ? keptFree(slice.kept, peekLayout(engineRef), engineRef.inv, cls, { ...what, hasCopies }) : Infinity),
   gives: (inv, copies) => {
     if (!anyKept()) return inv;
-    const layout = layoutPack(inv, slice.prefs, opts());
+    const layout = inv === engineRef?.inv ? peekLayout(engineRef) : layoutPack(inv, slice.prefs, opts());
     return Object.fromEntries(Object.keys(inv).map((cls) => [cls, keptFree(slice.kept, layout, inv, cls, { copy: copies[cls] ?? null, hasCopies })]));
   },
 });
@@ -1064,9 +1102,8 @@ const plainSortLabel = (label) => String(label).replace(/^Sort: /, '');
  * sort_staples_a 391, sort_on 50-64). Here they sit on a second level, the
  * way the menu's Eat more and Drop open theirs.
  */
-function sortVerbs(engine, cls) {
+function sortVerbs(engine, cls, layout = peekLayout(engine)) {
   const out = [];
-  const layout = layoutPack(engine.inv, slice.prefs, opts());
   const key = bagKeyFor(layout, cls);
   const box = key ? layout.bags[key] : null;
   if (!box) return out;
@@ -1222,6 +1259,7 @@ export const bagsFeature = {
 
   init(engine) {
     engineRef = engine || null;
+    peekCache = null;
     if (typeof globalThis === 'undefined') return;
     // G738: a QA lever (js/qa-gate.js): solo, or online on a local host only.
     exposeQA('groddlePack', {
@@ -1252,7 +1290,17 @@ export const bagsFeature = {
 
   /** The Key Ring (js/key-ring.js): how many of each class hang on it ({} while it is off). */
   packRing(engine) {
-    return engine?.inv ? layoutPack(engine.inv, slice.prefs, opts()).ring : {};
+    return engine?.inv ? peekLayout(engine).ring : {};
+  },
+
+  /** The Key Ring: shared read-only layout for one signature/render pass (#2223). */
+  packRingLayout(engine) {
+    return engine?.inv ? peekLayout(engine) : null;
+  },
+
+  /** The Key Ring: fast check whether one of `cls` fits into `layout`'s slots without cloning prefs (#2223). */
+  packRingHasRoom(layout, cls) {
+    return Boolean(layout) && ringCanTakeOut(layout, String(cls || ''), 1, opts());
   },
 
   /** The Key Ring: take `n` of a class off it into the pack. { ok, reason }. */
@@ -1260,11 +1308,14 @@ export const bagsFeature = {
     return applyRing(engine, ringTakeOut(engine?.inv || {}, slice.prefs, String(cls || ''), n, opts()));
   },
 
-  /** I1287: why one of a class can't come off the Key Ring into the pack now ('' when it can). */
-  packRingNoRoom(cls, engine) {
+  /** I1287 / #2223: why one of a class can't come off the Key Ring into the pack now ('' when it can). */
+  packRingNoRoom(cls, engine, layout = null) {
     if (!engine?.inv) return '';
-    const res = ringTakeOut(engine.inv, slice.prefs, String(cls || ''), 1, opts());
-    return res.ok || res.reason === 'missing' ? '' : res.reason;
+    const o = opts();
+    const l = layout || peekLayout(engine, o);
+    const c = String(cls || '');
+    if ((l.ring?.[c] || 0) < 1) return '';
+    return ringCanTakeOut(l, c, 1, o) ? '' : PACK_COPY.noRoom(PACK_LABEL);
   },
 
   /** The Key Ring: hang up the stack at `from`, or every one of the class the pack holds. { ok, moved }. */
@@ -1331,7 +1382,7 @@ export const bagsFeature = {
     const cls = String(classTsid || '');
     if (!cls || !engine?.inv) return null;
     if (takesNoSlot(cls)) return null;
-    return layoutPack(engine.inv, slice.prefs, opts()).slotted[cls] || 0;
+    return peekLayout(engine).slotted[cls] || 0;
   },
 
   /** Whether the pack draws its ribbon on a slot: a kept item, or a kept bag by its key (js/kept-items.js). */
@@ -1526,7 +1577,7 @@ export const bagsFeature = {
   /** The stack the last menu of this class was about, with its count now ({ cls, container, index, count }), or null. */
   packFocused(cls, engine) {
     if (!focus || focus.cls !== String(cls || '') || !engine?.inv) return null;
-    const s = slotAt(layoutPack(engine.inv, slice.prefs, opts()), focus);
+    const s = slotAt(peekLayout(engine), focus);
     return s?.cls === focus.cls ? { ...focus, count: s.count } : null;
   },
 
@@ -1736,14 +1787,14 @@ export const bagsFeature = {
 
   /** A bag's shown name and its class's ({ key, cls, label, name, className }) for a menu title, or null. */
   packBagInfo(key, engine) {
-    const box = engine?.inv ? layoutPack(engine.inv, slice.prefs, opts()).bags[String(key || '')] : null;
+    const box = engine?.inv ? peekLayout(engine).bags[String(key || '')] : null;
     return box ? { key: box.key, cls: box.cls, label: box.label, name: box.name || '', className: box.className } : null;
   },
 
   /** The first bag of a class in the pack ({ key, cls, label, name, className }), or null. */
   packFirstBag(cls, engine) {
     if (!engine?.inv) return null;
-    const key = firstBagKey(layoutPack(engine.inv, slice.prefs, opts()), String(cls || ''));
+    const key = firstBagKey(peekLayout(engine), String(cls || ''));
     return key ? bagsFeature.packBagInfo(key, engine) : null;
   },
 
@@ -1754,7 +1805,7 @@ export const bagsFeature = {
    */
   packBagCounts(cls, engine) {
     if (!engine?.inv) return null;
-    const layout = layoutPack(engine.inv, slice.prefs, opts());
+    const layout = peekLayout(engine);
     // A read, not a move: the menu's bag, else the first of its class (a badge's top-up has no menu).
     const key = bagKeyFor(layout, String(cls || '')) || firstBagKey(layout, String(cls || ''));
     if (!key) return null;
@@ -1815,20 +1866,22 @@ export const bagsFeature = {
   packVerbs(classTsid, engine) {
     const cls = String(classTsid || '');
     if (cls && isBagClass(cls) && engine?.inv) {
-      const out = sortVerbs(engine, cls);
+      const layout = peekLayout(engine);
+      const out = sortVerbs(engine, cls, layout);
       // verbs.rename (sort_on 67): always enabled for a bag in the pack.
       if (canRenameBag(cls)) out.push({ id: 'bags_rename', label: BAG_RENAME_COPY.label, enabled: true, reason: '', tooltip: BAG_RENAME_COPY.tooltip });
       // #1771: an empty Greeter Badge may hang on the Key Ring (js/key-ring.js).
       if (keyRingPack(engine)?.takes(cls)) {
-        const box = Object.values(layoutPack(engine.inv, slice.prefs, opts()).bags).find((b) => b.cls === cls);
+        const box = Object.values(layout.bags).find((b) => b.cls === cls);
         if (box) out.push({ id: 'bags_ring', label: KEY_RING_TEXT.putAway, enabled: !box.used, reason: box.used ? KEY_RING_TEXT.badgeFull : '', tooltip: KEY_RING_TEXT.putAwayTip });
       }
-      const mine = bagKeyFor(layoutPack(engine.inv, slice.prefs, opts()), cls);
+      const mine = bagKeyFor(layout, cls);
       if (mine) out.push(keepVerb(isKeptBag(slice.kept, mine), true));
       return out.length ? out : null;
     }
     if (!cls || isBagClass(cls) || !engine?.inv) return null;
-    const layout = layoutPack(engine.inv, slice.prefs, opts());
+    const layout = peekLayout(engine);
+    if (!layout.slotted?.[cls]) return null;
     const places = focusedPlaces(layout, cls);
     if (!places.length) return null;
     const out = [];
@@ -1915,6 +1968,7 @@ export const bagsFeature = {
   restore(saved) {
     slice = fresh();
     lastLayout = null;
+    peekCache = null;
     arrivals = [];
     named = [];
     focus = null;

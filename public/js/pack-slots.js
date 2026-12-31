@@ -1150,6 +1150,61 @@ export function arrivalSlot(slots, capacity, takes) {
 }
 
 /**
+ * Fast, allocation-free check whether `n` units of `cls` can come off the Key Ring into `layout`'s
+ * slots without overflowing to the magic rock (no prefs deep-clone or second layoutPack).
+ */
+export function ringCanTakeOut(layout, cls, n = 1, opts = {}) {
+  if (!layout?.pack) return false;
+  const want = Math.max(1, Math.floor(Number(n) || 1));
+  if ((layout.ring?.[cls] || 0) < want) return false;
+  if (takesNoSlot(cls)) return true;
+  if ((layout.rock?.[cls] || 0) > 0) return false;
+  if (isBagClass(cls)) {
+    const def = BAG_DEFS[cls];
+    if (layout.free >= want) return true;
+    let room = layout.free;
+    for (const s of layout.pack.slots) {
+      if (s?.kind === 'stack' && bagAccepts(def, s.cls, opts)) {
+        room += 1;
+        if (room >= want) return true;
+      }
+    }
+    return false;
+  }
+  const max = stackMaxOf(cls, opts.catalog);
+  let room = 0;
+  const allowPack = packAccepts(cls);
+  if (allowPack) {
+    if (layout.free > 0) {
+      room += layout.free * max;
+      if (room >= want) return true;
+    }
+    for (const s of layout.pack.slots) {
+      if (s?.kind === 'stack' && s.cls === cls && s.count < max) {
+        room += max - s.count;
+        if (room >= want) return true;
+      }
+    }
+  }
+  for (const box of Object.values(layout.bags || {})) {
+    for (const s of box.slots) {
+      if (s?.kind === 'stack' && s.cls === cls && s.count < max) {
+        room += max - s.count;
+        if (room >= want) return true;
+      }
+    }
+    const free = box.capacity - box.used;
+    if (free > 0 && bagAccepts(BAG_DEFS[box.cls], cls, opts)) {
+      if (!box.onePerClass || !box.slots.some((s) => s?.kind === 'stack' && s.cls === cls)) {
+        room += (box.onePerClass ? 1 : free) * max;
+        if (room >= want) return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
  * Take `n` of a class off the Key Ring into the pack's slots. { ok, prefs, reason }: refused with
  * nothing on the ring, or with no slot for them (the magic rock never gets one this way).
  */

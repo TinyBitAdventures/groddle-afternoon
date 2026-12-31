@@ -169,6 +169,11 @@ let engineRef = null;
 let needInitialSweep = false;
 let shade = null;
 let panel = null;
+let stripEl = null;
+let bodyEl = null;
+let autoBtn = null;
+let statusEl = null;
+let tabsKey = '';
 let button = null;
 let tab = 'door';
 let picked = '';
@@ -241,28 +246,62 @@ function move(engine, what, cls, n = 1) {
   render(engine);
 }
 
-function moveButtons(engine, row) {
+/** Shared read-only snapshot for one signature/render pass so layoutPack and packVerbsFor run O(1)/once per class (#2223). */
+function makePass(engine) {
+  const layout = engine.query?.('packRingLayout', engine) || null;
+  const ring = layout ? layout.ring : ringOf(engine);
+  const verbsCache = new Map();
+  const noRoomCache = new Map();
+  const dropCache = new Map();
+  const usesCache = new Map();
+  const verbsFor = (cls) => {
+    if (!verbsCache.has(cls)) verbsCache.set(cls, engine.packVerbsFor?.(cls) || []);
+    return verbsCache.get(cls);
+  };
+  const noRoom = (cls) => {
+    if (!noRoomCache.has(cls)) {
+      noRoomCache.set(cls, layout
+        ? (engine.query?.('packRingNoRoom', cls, engine, layout) || '')
+        : (engine.query?.('packRingNoRoom', cls, engine) || ''));
+    }
+    return noRoomCache.get(cls);
+  };
+  const dropBlocked = (cls) => {
+    if (!dropCache.has(cls)) dropCache.set(cls, engine.packDropBlocked?.(cls) || '');
+    return dropCache.get(cls);
+  };
+  const give = (row) => (row.n > 0 ? verbsFor(row.cls).find((v) => v.id === GIVE_VERB) || null : null);
+  const uses = (cls) => {
+    if (!usesCache.has(cls)) usesCache.set(cls, ticketUses(engine, cls, verbsFor));
+    return usesCache.get(cls);
+  };
+  return { layout, ring, verbsFor, noRoom, dropBlocked, give, uses, d: desk(engine) };
+}
+
+function moveButtons(engine, row, ctx = null) {
+  const noRoom = ctx ? ctx.noRoom(row.cls) : engine.query?.('packRingNoRoom', row.cls, engine) || '';
   return [
-    row.n > 0 && markOff(act(`out:${row.cls}`, T.takeOut, () => move(engine, 'out', row.cls)), engine.query?.('packRingNoRoom', row.cls, engine) || ''),
+    row.n > 0 && markOff(act(`out:${row.cls}`, T.takeOut, () => move(engine, 'out', row.cls)), noRoom),
     row.pack > 0 && act(`on:${row.cls}`, T.putOn, () => move(engine, 'on', row.cls)),
   ];
 }
 
 /** I1287: the pack's own Give for one on the ring (features/gifts-feature.js: multiplayer only), off with its reason when nobody is here. */
-const giveVerb = (engine, row) => (row.n > 0 ? (engine.packVerbsFor?.(row.cls) || []).find((v) => v.id === GIVE_VERB) || null : null);
-function giveButton(engine, row) {
-  const v = giveVerb(engine, row);
+const giveVerb = (engine, row, ctx = null) => (ctx ? ctx.give(row) : row.n > 0 ? (engine.packVerbsFor?.(row.cls) || []).find((v) => v.id === GIVE_VERB) || null : null);
+function giveButton(engine, row, ctx = null) {
+  const v = giveVerb(engine, row, ctx);
   if (!v) return null;
   const b = act(`give1:${row.cls}`, T.giveOne, () => { close(engine); engine.runPackVerb(row.cls, v.id, v.featureId); }, { title: v.tooltip || null });
   return v.enabled === false ? markOff(b, v.reason || '') : b;
 }
 
 /** I1287: Drop one, which asks first; Keep it stands where Drop one was (`end`: at the end of its line), so a double click drops nothing. */
-function dropButton(engine, row, { end = false } = {}) {
+function dropButton(engine, row, { end = false } = {}, ctx = null) {
   if (!(row.n > 0)) return null;
   if (asking !== row.cls) {
     const b = act(`drop:${row.cls}`, T.dropOne, () => { asking = row.cls; say(''); render(engine); focusOn('drop-no'); });
-    return el('div', { class: 'kring-drop' }, markOff(b, sent?.cls === row.cls ? T.dropping : engine.packDropBlocked?.(row.cls) || ''));
+    const blocked = sent?.cls === row.cls ? T.dropping : ctx ? ctx.dropBlocked(row.cls) : engine.packDropBlocked?.(row.cls) || '';
+    return el('div', { class: 'kring-drop' }, markOff(b, blocked));
   }
   const back = () => { asking = ''; render(engine); focusOn(`drop:${row.cls}`); };
   const pair = [act('drop-no', T.dropNo, back), act('drop-yes', T.dropYes, () => { dropOne(engine, row.cls); back(); })];
@@ -289,13 +328,13 @@ function dropLanded(engine) {
 }
 
 function focusOn(id) {
-  const node = [...(panel?.querySelectorAll('[data-kr]') || [])].find((n) => n.dataset.kr === id);
+  const node = [...(panel?.querySelectorAll('[data-kr]') || [])].find((n) => (n.dataset?.kr ?? n.getAttribute?.('data-kr')) === id);
   node?.focus({ preventScroll: true });
-  (node?.closest('.kring-drop') || node)?.scrollIntoView?.({ block: 'nearest' });
+  (node?.closest?.('.kring-drop') || node)?.scrollIntoView?.({ block: 'nearest' });
 }
 
-function doorTab(engine) {
-  const rows = doorKeyRows(engine.inv, ringOf(engine));
+function doorTab(engine, ctx) {
+  const rows = doorKeyRows(engine.inv, ctx.ring);
   if (!rows.some((r) => r.cls === picked)) picked = (rows.find((r) => r.n > 0) || rows.find((r) => r.pack > 0) || rows[0]).cls;
   const rail = el('div', { class: 'kring-rail', role: 'group', 'aria-label': T.tabs.door });
   for (const r of rows) {
@@ -313,7 +352,7 @@ function doorTab(engine) {
     el('h3', {}, cur.name), el('p', { class: 'kring-muted' }, cur.desc),
     el('div', {}, el('h4', {}, T.opens), el('ul', {}, doors)),
     el('p', { class: 'kring-muted' }, heldLine(cur)),
-    el('div', { class: 'kring-acts' }, moveButtons(engine, cur), giveButton(engine, cur), dropButton(engine, cur))));
+    el('div', { class: 'kring-acts' }, moveButtons(engine, cur, ctx), giveButton(engine, cur, ctx), dropButton(engine, cur, {}, ctx))));
 }
 
 /** I893: the pencil beside a home of yours, for a name only you see (features/home-names-feature.js). */
@@ -353,8 +392,8 @@ function placeCard(engine, d, place) {
   return card;
 }
 
-function houseTab(engine) {
-  const d = desk(engine);
+function houseTab(engine, ctx) {
+  const d = ctx.d;
   if (!d?.keys || !d.access) return el('p', { class: 'kring-muted' }, T.loading);
   const cards = Object.keys(d.access.places).filter((p) => d.access.places[p]).sort(byHome).map((p) => placeCard(engine, d, p)).filter(Boolean);
   const friends = d.keys.received.map((k) => {
@@ -371,34 +410,34 @@ function houseTab(engine) {
     el('section', {}, el('h3', {}, T.fromFriends), friends.length ? el('div', { class: 'kring-friends' }, friends) : null, el('p', { class: 'kring-muted' }, friends.length ? T.friendKeys : T.noFriendKeys)));
 }
 
-function papersTab(engine) {
+function papersTab(engine, ctx) {
   const rows = paperRows(engine.unlockedAchievements || [], engine.inv);
   return el('div', {}, el('div', { class: 'kring-papers' }, rows.map((r) => el('article', { class: `kring-paper ${r.done ? 'is-done' : 'is-none'}`, 'data-paper': r.id },
     el('img', { src: r.id === 'steward' ? `assets/badges/${r.art}.webp` : art(r.art), alt: '', draggable: 'false' }),
-    el('h3', {}, r.name), el('span', { class: 'kring-state' }, r.state), el('p', { class: 'kring-muted' }, r.desc)))), badgeCard(engine), el('p', { class: 'kring-muted' }, T.papersNote));
+    el('h3', {}, r.name), el('span', { class: 'kring-state' }, r.state), el('p', { class: 'kring-muted' }, r.desc)))), badgeCard(engine, ctx), el('p', { class: 'kring-muted' }, T.papersNote));
 }
 
 /** #1771: a greeter's badge, hung up or in the pack, with its own buttons (js/greeters.js badgeVerbs). */
-function badgeCard(engine) {
-  const row = badgeRow(engine.inv, ringOf(engine));
+function badgeCard(engine, ctx) {
+  const row = badgeRow(engine.inv, ctx.ring);
   if (!row) return null;
   return el('article', { class: 'kring-ticket', 'data-badge': row.n > 0 ? 'ring' : 'pack' },
     el('img', { src: art(row.cls), alt: '', draggable: 'false' }),
     el('div', {}, el('h3', {}, T.badge), el('p', { class: 'kring-muted' }, row.n > 0 ? T.badgeOn : T.badgePack)),
-    el('div', { class: 'kring-acts' }, badgeUses(engine, row.cls).map((v) => {
+    el('div', { class: 'kring-acts' }, badgeUses(engine, row.cls, ctx.verbsFor).map((v) => {
       const b = act(`badge:${v.id}`, v.label, () => { engine.runPackVerb(row.cls, v.id, v.featureId); render(engine); }, { title: v.tooltip || null });
       return v.enabled === false ? markOff(b, v.reason || v.tooltip || '') : b;
-    }), row.n > 0 ? act(`out:${row.cls}`, T.badgeOut, () => move(engine, 'out', row.cls)) : moveButtons(engine, row)));
+    }), row.n > 0 ? act(`out:${row.cls}`, T.badgeOut, () => move(engine, 'out', row.cls)) : moveButtons(engine, row, ctx)));
 }
-const badgeUses = (engine, cls) => (engine.packVerbsFor?.(cls) || []).filter((v) => String(v.id).startsWith('greeter_badge_'));
+const badgeUses = (engine, cls, verbsFor = null) => (verbsFor ? verbsFor(cls) : engine.packVerbsFor?.(cls) || []).filter((v) => String(v.id).startsWith('greeter_badge_'));
 
 /**
  * What a ticket does from here: its own verb (Activate, Buy wine; #1846: a card's Reshuffle, Resurrect) or the pack's Use; the rest stay on its pack card.
  * A Ticket to Paradise (I771) has both its verbs (paradise_ticket.js activate, eat), Activate off with its reason.
  */
 const TICKET_VERBS = new Set(['activate', 'buy_wine', 'img_reshuffle', 'img_resurrect']);
-function ticketUses(engine, cls) {
-  const out = (engine.packVerbsFor?.(cls) || []).filter((v) => TICKET_VERBS.has(v.id))
+function ticketUses(engine, cls, verbsFor = null) {
+  const out = (verbsFor ? verbsFor(cls) : engine.packVerbsFor?.(cls) || []).filter((v) => TICKET_VERBS.has(v.id))
     .map((v) => ({ id: v.id, label: v.label, off: v.enabled === false ? v.reason || v.tooltip || T.noneHere : '', tip: v.tooltip, run: () => engine.runPackVerb(cls, v.id, v.featureId) }));
   const use = engine.packUseInfo?.(cls);
   if (use?.paradise) out.unshift({ id: 'use', label: use.verb, off: use.usable ? '' : use.reason || T.noneHere, tip: use.message, run: () => engine.usePackItem(cls) });
@@ -419,18 +458,18 @@ function playersChip(engine, cls) {
   return n ? el('em', { class: `kring-players${n > 2 ? ' is-more' : ''}`, title: ticketPlayersLine(cls) }, ticketPlayersLabel(cls)) : null;
 }
 
-function ticketTab(engine) {
-  const rows = ticketRows(engine.inv, ringOf(engine), (c) => itemName(c, 1));
+function ticketTab(engine, ctx) {
+  const rows = ticketRows(engine.inv, ctx.ring, (c) => itemName(c, 1));
   if (!rows.length) return el('p', { class: 'kring-muted' }, T.noTickets);
   return el('div', { class: 'kring-tickets' }, rows.map((r) => el('article', { class: 'kring-ticket', 'data-ticket': r.cls },
     el('img', { src: art(r.cls), alt: '', draggable: 'false' }),
     el('div', {}, el('h3', {}, r.name, playersChip(engine, r.cls)), el('p', { class: 'kring-muted' }, [T.ticketNote[r.cls] || firstSentence(engine.itemDesc?.(r.cls)), r.n > 0 && r.pack > 0 ? T.inPack(r.pack) : r.pack > 0 ? T.onlyPack(r.pack) : ''].filter(Boolean).join(' '))),
     el('strong', { 'aria-label': `${r.n + r.pack}` }, `× ${r.n + r.pack}`),
-    el('div', { class: 'kring-acts' }, ticketUses(engine, r.cls).map((u) => {
+    el('div', { class: 'kring-acts' }, ctx.uses(r.cls).map((u) => {
       const b = act(`use:${r.cls}:${u.id}`, u.label, () => { close(engine); u.run(); }, { title: u.tip || null, class: `kring-pill${u.plain ? '' : ' is-main'}` });
       return u.off ? markOff(b, u.off) : b;
-    }), moveButtons(engine, r), r.n > 0 && act(`more:${r.cls}`, T.more, () => { more = more === r.cls ? '' : r.cls; asking = ''; render(engine); }, { 'aria-expanded': String(more === r.cls), 'aria-label': T.moreFor(r.name) })),
-    more === r.cls && r.n > 0 && el('div', { class: 'kring-acts kring-more' }, asking === r.cls ? null : giveButton(engine, r), dropButton(engine, r, { end: true })))));
+    }), moveButtons(engine, r, ctx), r.n > 0 && act(`more:${r.cls}`, T.more, () => { more = more === r.cls ? '' : r.cls; asking = ''; render(engine); }, { 'aria-expanded': String(more === r.cls), 'aria-label': T.moreFor(r.name) })),
+    more === r.cls && r.n > 0 && el('div', { class: 'kring-acts kring-more' }, asking === r.cls ? null : giveButton(engine, r, ctx), dropButton(engine, r, { end: true }, ctx)))));
 }
 
 function firstSentence(text) {
@@ -441,47 +480,79 @@ function firstSentence(text) {
 
 /* —— The window —— */
 
-function signature(engine) {
-  const d = tab === 'house' ? desk(engine) : null;
-  const mine = tab === 'door' ? doorKeyRows(engine.inv, ringOf(engine)).filter((r) => r.cls === picked) : tab === 'tickets' ? ticketRows(engine.inv, ringOf(engine)) : [];
-  const own = mine.filter((r) => r.n > 0).map((r) => [engine.query?.('packRingNoRoom', r.cls, engine) || '', giveVerb(engine, r)?.enabled ?? null, engine.packDropBlocked?.(r.cls) || '']);
-  return JSON.stringify([tab, picked, giving, asking, more, sent, own, note, tone, keyRingChoice(), ringOf(engine), doorKeyRows(engine.inv, {}).map((r) => r.pack), ticketRows(engine.inv), tab === 'papers' ? [badgeRow(engine.inv, ringOf(engine)), badgeRow(engine.inv) && badgeUses(engine, 'bag_greeter_badge').map((v) => [v.id, v.enabled])] : 0, tab === 'papers' ? paperRows(engine.unlockedAchievements, engine.inv) : 0,
-    tab === 'tickets' ? ticketRows(engine.inv).map((r) => ticketUses(engine, r.cls).map((u) => u.id + u.off)) : 0, d ? [d.keys, d.access, d.busy, d.visiting, engine.query?.('homeNames', engine)] : 0]);
+function signature(engine, ctx = makePass(engine)) {
+  const { ring, noRoom, dropBlocked, give, uses, verbsFor, d } = ctx;
+  const doors = doorKeyRows(engine.inv, ring);
+  const tickets = ticketRows(engine.inv, ring);
+  let own;
+  if (tab === 'door') {
+    const cur = doors.find((r) => r.cls === picked);
+    own = cur && cur.n > 0 ? [[noRoom(cur.cls), give(cur)?.enabled ?? null, dropBlocked(cur.cls)]] : [];
+  } else if (tab === 'tickets') {
+    own = tickets.filter((r) => r.n > 0).map((r) => (
+      more === r.cls
+        ? [r.cls, noRoom(r.cls), give(r)?.enabled ?? null, dropBlocked(r.cls)]
+        : [r.cls, noRoom(r.cls)]
+    ));
+  } else {
+    own = [];
+  }
+  const badge = tab === 'papers' ? badgeRow(engine.inv, ring) : null;
+  return JSON.stringify([
+    tab, Boolean(d), picked, giving, asking, more, sent, own, note, tone, keyRingChoice(),
+    ring,
+    doors.map((r) => r.n + r.pack),
+    tickets,
+    badge ? [badge, badgeUses(engine, badge.cls, verbsFor).map((v) => [v.id, v.enabled])] : 0,
+    tab === 'papers' ? paperRows(engine.unlockedAchievements, engine.inv) : 0,
+    tab === 'tickets' ? tickets.map((r) => uses(r.cls).map((u) => u.id + u.off)) : 0,
+    tab === 'house' && d ? [d.keys, d.access, d.busy, d.visiting, engine.query?.('homeNames', engine)] : 0,
+  ]);
 }
 
-function render(engine) {
+function render(engine, ctx = null) {
   if (!isOpen()) return;
-  const tabs = TABS.filter((t) => t !== 'house' || desk(engine));
+  engineRef = engine;
+  const pass = ctx || makePass(engine);
+  const tabs = TABS.filter((t) => t !== 'house' || pass.d);
   if (!tabs.includes(tab)) tab = 'door';
-  const focus = document.activeElement?.closest?.('.kring') ? document.activeElement.dataset?.kr : null;
-  const top = panel.querySelector('.kring-body')?.scrollTop || 0;
+  const activeKr = document.activeElement?.closest?.('.kring') ? (document.activeElement.dataset?.kr ?? document.activeElement.getAttribute?.('data-kr')) : null;
+  const top = bodyEl.scrollTop || 0;
   const same = panel.dataset.tab === tab;
-  const body = el('div', { class: 'kring-body', role: 'tabpanel', id: 'key-ring-body', 'aria-labelledby': `key-ring-tab-${tab}` }, { door: doorTab, house: houseTab, papers: papersTab, tickets: ticketTab }[tab](engine));
-  const strip = el('div', { class: 'kring-tabs', role: 'tablist', 'aria-label': T.title }, tabs.map((t) => el('button', {
-    type: 'button', role: 'tab', id: `key-ring-tab-${t}`, 'data-kr': `tab:${t}`, 'aria-selected': String(t === tab), 'aria-controls': 'key-ring-body', tabindex: t === tab ? '0' : '-1',
-    click: () => show(engine, t),
-    keydown: (e) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (!step) return;
-      e.preventDefault();
-      show(engine, tabs[(tabs.indexOf(t) + step + tabs.length) % tabs.length]);
-      panel.querySelector('[role="tab"][aria-selected="true"]')?.focus();
-    },
-  }, T.tabs[t])));
+  const nextTabsKey = tabs.join(',');
+  if (tabsKey !== nextTabsKey) {
+    tabsKey = nextTabsKey;
+    stripEl.replaceChildren(...tabs.map((t) => el('button', {
+      type: 'button', role: 'tab', id: `key-ring-tab-${t}`, 'data-kr': `tab:${t}`, 'aria-selected': String(t === tab), 'aria-controls': 'key-ring-body', tabindex: t === tab ? '0' : '-1',
+      click: () => show(engineRef, t),
+      keydown: (e) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        show(engineRef, tabs[(tabs.indexOf(t) + step + tabs.length) % tabs.length]);
+        stripEl.querySelector('[role="tab"][aria-selected="true"]')?.focus();
+      },
+    }, T.tabs[t])));
+  } else {
+    for (const btn of stripEl.children) {
+      const selected = (btn.dataset?.kr ?? btn.getAttribute?.('data-kr')) === `tab:${tab}`;
+      btn.setAttribute('aria-selected', String(selected));
+      btn.setAttribute('tabindex', selected ? '0' : '-1');
+    }
+  }
+  const content = { door: doorTab, house: houseTab, papers: papersTab, tickets: ticketTab }[tab](engine, pass);
   const { auto } = keyRingChoice();
   panel.dataset.tab = tab;
-  panel.replaceChildren(
-    el('header', { class: 'kring-head' }, el('i', { html: RING_SVG, style: 'display:contents' }), el('h2', { id: 'key-ring-title' }, T.title), el('kbd', { 'aria-hidden': 'true' }, 'Shift K'),
-      el('button', { type: 'button', class: 'kring-x', 'data-kr': 'close', 'aria-label': T.close, click: () => close(engine) }, '×')),
-    strip, body,
-    el('div', { class: 'kring-foot' }, el('button', { type: 'button', class: 'kring-switch', role: 'switch', 'data-kr': 'auto', 'aria-checked': String(auto), 'aria-labelledby': 'key-ring-auto', click: () => {
-      setKeyRingChoice({ auto: !auto });
-      engine.query('packRingChanged', engine);
-      refresh(engine);
-    } }), el('span', { id: 'key-ring-auto' }, T.auto), el('strong', { role: 'status', 'data-tone': tone }, note)));
-  if (same) body.scrollTop = top;
-  drawn = signature(engine);
-  if (focus) [...panel.querySelectorAll('[data-kr]')].find((n) => n.dataset.kr === focus)?.focus({ preventScroll: true });
+  bodyEl.setAttribute('aria-labelledby', `key-ring-tab-${tab}`);
+  bodyEl.replaceChildren(content);
+  bodyEl.scrollTop = same ? top : 0;
+  autoBtn.setAttribute('aria-checked', String(auto));
+  statusEl.setAttribute('data-tone', tone);
+  statusEl.textContent = note;
+  drawn = signature(engine, pass);
+  if (activeKr && !(document.activeElement?.closest?.('.kring') && (document.activeElement.dataset?.kr ?? document.activeElement.getAttribute?.('data-kr')) === activeKr)) {
+    [...panel.querySelectorAll('[data-kr]')].find((n) => (n.dataset?.kr ?? n.getAttribute?.('data-kr')) === activeKr)?.focus({ preventScroll: true });
+  }
 }
 
 function show(engine, next) {
@@ -494,7 +565,8 @@ function show(engine, next) {
 }
 
 function open(engine, which) {
-  if (!shade) build(engine);
+  engineRef = engine;
+  if (!shade || !shade.isConnected) build(engine);
   if (TABS.includes(which)) tab = which;
   giving = '';
   asking = '';
@@ -505,7 +577,12 @@ function open(engine, which) {
   engine.setData?.('keyRing', 'open');
   render(engine);
   const d = desk(engine);
-  if (d) Promise.all([d.loadKeys(), d.loadAccess()]).then(() => render(engine), () => render(engine));
+  const onDeskReady = () => {
+    if (!isOpen()) return;
+    const ctx = makePass(engine);
+    if (signature(engine, ctx) !== drawn) render(engine, ctx);
+  };
+  if (d) Promise.all([d.loadKeys(), d.loadAccess()]).then(onDeskReady, onDeskReady);
   panel.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
 }
 
@@ -523,14 +600,33 @@ function toggle(engine) {
 }
 
 function build(engine) {
-  panel = el('div', { class: 'kring', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'key-ring-title' });
+  engineRef = engine;
+  stripEl = el('div', { class: 'kring-tabs', role: 'tablist', 'aria-label': T.title });
+  bodyEl = el('div', { class: 'kring-body', role: 'tabpanel', id: 'key-ring-body' });
+  autoBtn = el('button', {
+    type: 'button', class: 'kring-switch', role: 'switch', 'data-kr': 'auto', 'aria-checked': 'true', 'aria-labelledby': 'key-ring-auto',
+    click: () => {
+      const { auto } = keyRingChoice();
+      setKeyRingChoice({ auto: !auto });
+      engineRef?.query?.('packRingChanged', engineRef);
+      refresh(engineRef);
+    },
+  });
+  statusEl = el('strong', { role: 'status', 'data-tone': tone }, note);
+  panel = el('div', { class: 'kring', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'key-ring-title' },
+    el('header', { class: 'kring-head' }, el('i', { html: RING_SVG, style: 'display:contents' }), el('h2', { id: 'key-ring-title' }, T.title), el('kbd', { 'aria-hidden': 'true' }, 'Shift K'),
+      el('button', { type: 'button', class: 'kring-x', 'data-kr': 'close', 'aria-label': T.close, click: () => close(engineRef) }, '×')),
+    stripEl,
+    bodyEl,
+    el('div', { class: 'kring-foot' }, autoBtn, el('span', { id: 'key-ring-auto' }, T.auto), statusEl));
+  tabsKey = '';
   shade = el('div', { class: 'kring-shade', id: 'key-ring', hidden: true }, panel);
-  shade.addEventListener('pointerdown', (e) => { if (e.target === shade) close(engine); });
+  shade.addEventListener('pointerdown', (e) => { if (e.target === shade) close(engineRef); });
   shade.addEventListener('keydown', (e) => {
     e.stopPropagation();
     if (e.key === 'Escape' || (e.shiftKey && e.key.toLowerCase() === 'k')) {
       e.preventDefault();
-      close(engine);
+      close(engineRef);
     }
   });
   document.body.append(shade);
@@ -546,7 +642,10 @@ function refresh(engine) {
   syncButton(on);
   dropLanded(engine);
   if (!on) close(engine);
-  else if (isOpen() && signature(engine) !== drawn) render(engine);
+  else if (isOpen()) {
+    const ctx = makePass(engine);
+    if (signature(engine, ctx) !== drawn) render(engine, ctx);
+  }
 }
 
 export const keyRingFeature = {
