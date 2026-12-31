@@ -21,7 +21,7 @@
   "game:public/js/features/item-finder-feature.js": {"old":10,"model":4,"how":"model"},
   "game:public/js/features/key-ring-feature.js": {"old":3,"model":1,"how":"model"},
   "game:public/js/features/neighbours-mp-feature.js": {"old":88,"model":42,"how":"model"},
-  "game:public/js/features/quarter-feature.js": {"old":67,"model":75,"how":"model"},
+  "game:public/js/features/quarter-feature.js": {"old":70,"model":75,"how":"model"},
   "game:public/js/features/realtime-feature.js": {"old":7,"model":1,"how":"table"},
   "game:public/js/features/slash-commands-feature.js": {"old":4,"model":0,"how":"reason","why":"Runs the two commands that go to an apartment and a treehouse; no command goes to a model home (Your places does)."},
   "game:public/js/features/tester-lab-feature.js": {"old":12,"model":0,"how":"reason","why":"Showroom and Testers' Lab try-outs: a model home's can wait (plan C)."},

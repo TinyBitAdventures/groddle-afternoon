@@ -16,7 +16,7 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { towerThumb } from '../apartment-tower-look.js?v=3f16e591';
 import {
   cleanSwaps, demoSwapSite, HOME_SWAP_ID, HOME_SWAP_TEXT as T, homeSwapChoice, homeSwapDemo, homeSwapEnabled, newSwapOp, sameHome, setHomeSwapChoice, swapKind, swapLeft, swapPick, swapThings,
-} from '../home-swap.js?v=8f5e02b3';
+} from '../home-swap.js?v=77e2d8b6';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { createSocialWindow, swBtn, swEl, swEmpty } from '../ui/social-window.js?v=71429057';
@@ -259,7 +259,7 @@ function pairOf(engine, gives, gets) {
   return row;
 }
 
-function radio(name, { key, value, checked, disabled = false, title, note = '', right = '', pick }) {
+function radio(name, { key, value, checked, disabled = false, heading, note = '', right = '', pick }) {
   const label = swEl('label', { class: disabled ? 'is-shut' : false });
   const input = swEl('input', { type: 'radio', name, value, 'data-key': key });
   input.checked = checked;
@@ -267,7 +267,7 @@ function radio(name, { key, value, checked, disabled = false, title, note = '', 
   input.addEventListener('change', () => { if (input.checked) pick(); });
   const words = swEl('span');
   if (right) words.append(swEl('b', {}, right));
-  words.append(document.createTextNode(title));
+  words.append(document.createTextNode(heading));
   if (note) words.append(swEl('small', {}, note));
   label.append(input, words);
   return label;
@@ -305,13 +305,13 @@ function drawOffer(engine) {
     out.push(group(T.which, look.mine.map((p) => {
       const h = shown(engine, p.home);
       const why = p.modes.some((m) => !m.why) ? '' : p.text || p.modes[0]?.text || '';
-      return radio('hsw-home', { key: `home:${p.home.street}:${p.home.lot}`, value: h.label, checked: p === pair, disabled: Boolean(why), title: h.label, note: why || swapKind(p.home), pick: () => { d.home = p.home; draw(engine); } });
+      return radio('hsw-home', { key: `home:${p.home.street}:${p.home.lot}`, value: h.label, checked: p === pair, disabled: Boolean(why), heading: h.label, note: why || swapKind(p.home), pick: () => { d.home = p.home; draw(engine); } });
     })));
   }
   if (!mode) return [...out, card('', swEl('p', { class: 'hsw-warn' }, pair.text || ''))].map(wrap);
   if (pair.modes.length > 1) {
     out.push(group(T.things, pair.modes.map((m) => radio('hsw-mode', {
-      key: `mode:${m.mode}`, value: m.mode, checked: m === mode, disabled: Boolean(m.why), title: T[m.mode], note: m.why ? m.text : '', right: feeText(m.fee), pick: () => { d.mode = m.mode; draw(engine); },
+      key: `mode:${m.mode}`, value: m.mode, checked: m === mode, disabled: Boolean(m.why), heading: T[m.mode], note: m.why ? m.text : '', right: feeText(m.fee), pick: () => { d.mode = m.mode; draw(engine); },
     }))));
   }
   const same = pair.modes.length > 1 || mode.mode === 'keep';
@@ -488,9 +488,10 @@ export const homeSwapFeature = {
   },
 
   runVerbOverride(target, verbId, engine) {
-    if (verbId !== VERB) return false;
+    if (verbId !== VERB) return null;
     const at = homeAt(target, engine);
-    if (at) openOffer(engine, at);
+    if (!at) return null;
+    openOffer(engine, at);
     return true;
   },
 

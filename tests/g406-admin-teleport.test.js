@@ -13,7 +13,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, sitePath, serverPath, skipWithoutSite, skipWithoutServer } from '../tools/repos.mjs';
 import { TP_TEXT, matchStreet, movedLine, parseTp, planTp, runTeleportCommand, streetKey } from '../public/js/admin-teleport.js?v=c4d28509';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=29000f5b';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=c43427b9';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -228,7 +228,7 @@ describe('/tp in the slash commands feature', () => {
     assert.match(src, /engine\.enter\?\.\(street, \{ \.\.\.spot, quiet: true \}\)/);
     assert.match(src, /movedLine\(STREET_INDEX\.streets, street\)/);
     assert.match(src, /saveStore\.flush/);
-    assert.match(src, /if \(teleporting\) \{\s*drawRemotes\(t\);\s*return;/);
+    assert.match(src, /if \(teleporting \|\| engine\.streetArriving\) \{\s*drawRemotes\(t\);\s*return;/);
   });
 });
 

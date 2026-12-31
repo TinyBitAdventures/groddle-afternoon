@@ -17,7 +17,7 @@ import { frameRef } from '../public/js/avatar-anims.js?v=6f84ecbc';
 import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=4993efd5';
 import { barriersScreen, resolveGround, resolveGroundY } from '../public/js/street-model.js?v=4ded635c';
 import { easeCameraAxis } from '../public/js/camera-feel.js?v=b4da5b89';
-import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=d68a1588';
+import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=56e960aa';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -114,7 +114,7 @@ describe('Wave 2.5: idle-alloc GC cleanup, off-screen sleep, 60 Hz cap and hidde
     // Memoized homeContext; which places are a home comes from the one table (js/home-kinds.js)
     assert.match(game, /let homeContextCache = null;/);
     assert.match(game, /function homeIsInstanced\(\) \{\n  return homeState\.inHome === true && isHomePlaceTsid\(currentStreetTsid\);/);
-    assert.match(game, /homeContextCache = Object\.freeze\(\{/);
+    assert.match(game, /const result = Object\.freeze\(\{[\s\S]{0,300}if \(!reentrant\) homeContextCache = result;/);
 
     // Memoized lotHere
     assert.match(shrine, /const LOT_JOB_BY_BODY = new Map\(\);/);

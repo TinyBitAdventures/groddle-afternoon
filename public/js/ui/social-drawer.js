@@ -123,7 +123,7 @@ import { IM_VERB_ID } from '../player-im.js?v=3c7b9619';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=abc82c0a';
 import { EXTRAS_TEXT } from '../chat-extras.js?v=7918266b';
-import { isTeam, onNameMarks, statusControl, statusNode, teamMark, webMark } from '../name-marks.js?v=afec3a32';
+import { isTeam, onNameMarks, statusControl, statusNode, teamMark, webMark } from '../name-marks.js?v=67512463';
 import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=1a560485';
 import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=d93172fe';
 import { bindCommandList } from './command-list.js?v=80b4252b';
@@ -145,7 +145,7 @@ import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v
 import { PLACE_TEXT } from '../chat-places.js?v=529a564d';
 import { isBuddyChat } from '../buddy-chats.js?v=74ceb18c';
 import { SNAP_PICK_ICON, SNAP_PICK_TEXT, backToBox, openSnapPick, putInBox } from '../chat-snap-pick.js?v=fb406842';
-import { SIDE_TEXT, createSideList, createSideSetting, sideListFits } from './social-side.js?v=1cde39f6';
+import { SIDE_TEXT, createSideList, createSideSetting, sideListFits } from './social-side.js?v=aae29a64';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
 /** #1361 Option A: optional Focus follows mouse (Chat <-> Game) preference, off by default; it follows the character (js/synced-prefs.js). */
@@ -1200,15 +1200,20 @@ export function mountSocialDrawer({
     const want = TOOL_ORDER.map((a) => row.querySelector?.(`[${a}]`)).filter(Boolean);
     let bar = toolBars.get(row);
     if (!want.length) return;
+    const before = row.querySelector?.('[data-snap-cards], [data-chat-poll], [data-poll], [data-react-strip], [data-thread-open]') || null;
+    const ref = before?.parentElement === row ? before : null;
     if (!bar) {
       bar = el('span', { class: 'line-tools', 'data-line-tools': '' });
-      row.insertBefore(bar, row.querySelector('[data-react-strip]') || row.querySelector('[data-thread-open]') || null);
+      row.insertBefore(bar, ref);
       row.classList.add('has-tools');
       row.addEventListener('click', (e) => {
         if (!globalThis.matchMedia?.('(hover: none)')?.matches || e.target?.closest?.('a, button, input, textarea, form, summary')) return;
         showTools(toolsRow === row ? null : row);
       });
       toolBars.set(row, bar);
+    } else if (ref && bar.nextSibling !== ref) {
+      const kids = [...row.childNodes];
+      if (kids.indexOf(bar) > kids.indexOf(ref)) row.insertBefore(bar, ref);
     }
     const now = [...bar.children];
     if (now.length !== want.length || now.some((n, i) => n !== want[i])) bar.replaceChildren(...want);

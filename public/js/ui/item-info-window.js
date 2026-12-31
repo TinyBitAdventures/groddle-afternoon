@@ -18,7 +18,7 @@ import { DISCOVERY_TEXT } from '../item-discovery.js?v=bd337c4f';
 import { DECK_DOTS_MAX, deckCountText } from '../item-discovery-deck.js?v=f204cb12';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import { armEnterCard, isEnterCardArming } from './enter-primary.js?v=b2611162';
-import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=1b09aafd';
+import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=0e404af7';
 import { artFit, sharpestArtUrl } from '../sharp-art.js?v=07c49f0e';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -228,7 +228,7 @@ export function createItemInfoWindow(deps = {}) {
     const token = ++shownToken;
     const put = (html) => {
       if (token !== shownToken) return;
-      const held = el.contains(document.activeElement);
+      const held = typeof el.contains === 'function' && el.contains(document.activeElement);
       el.innerHTML = html;
       drawDeck();
       if (held) el.querySelector('[data-item-info-ok]')?.focus({ preventScroll: true });

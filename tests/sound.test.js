@@ -135,6 +135,8 @@ describe('sound-key catalog', () => {
           const exact = ['music_map', 'client-url'].includes(catalog.keys[key].zipMatch);
           if (exact) assert.match(catalog.keys[key].url, /^http:\/\/c2\.glitch\.bz\/sounds\/20\d\d-\d\d\//);
           if (exact && !catalog.keys[key].doubt) assert.ok(catalog.keys[key].url.endsWith(`/${catalog.keys[key].zipFile}`), key);
+        } else if (catalog.keys[key].origin === 'ours') {
+          assert.ok(catalog.keys[key].why, `${key} (ours) needs a why`);
         } else {
           assert.match(catalog.keys[key].url, /^http:\/\/c2\.glitch\.bz\/sounds\/20\d\d-\d\d\//);
           assert.equal(catalog.keys[key].origin, 'wayback-c2');

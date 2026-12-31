@@ -93,7 +93,7 @@ describe('in your own house, outside Decorate', () => {
 
   it('a stack (including bags, #1140, and tools; not furniture) goes on the shelf, table or floor under the pointer, whole', () => {
     assert.match(t, /st\.from === 'pack' && st\.cls && !FURNITURE_CATALOG\[st\.cls\] && boxDropHere\(engine\)/);
-    assert.match(t, /const target = packDropTarget\(engine, \{ clientX: at\.x, clientY: at\.y \}\);/);
+    assert.match(t, /const target = packDropTarget\(engine, \{ clientX: at\.x, clientY: at\.y \}, was, \{ onRoof \}\);/);
     assert.match(t, /engine\.dropPackStackAt\?\.\(was\.classTsid, count, target\.x \+ roomX0\(\), target\.y, packDropOpts\(engine, was, target\)\)/);
     assert.match(homes, /registerDropTarget\(placeTarget\(engine\)\);/);
     // boxDropHere: your own house, not decorating (Decorate has its own drop, order 30).

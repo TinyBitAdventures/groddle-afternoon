@@ -18,14 +18,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PLACE_HOLDS, leavePlaceHold } from '../public/js/instance-holds.js?v=42271e32';
-import { FEATURES } from '../public/js/features/index.js?v=07450919';
+import { FEATURES } from '../public/js/features/index.js?v=f80bb250';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { startParty } from '../public/js/party-spaces.js?v=d3bbc51d';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=076c820c';
-import { birthdayPartyFeature } from '../public/js/features/birthday-party-feature.js?v=29c7011e';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=711fab6a';
+import { birthdayPartyFeature } from '../public/js/features/birthday-party-feature.js?v=c890e1dc';
 import { CROWNS_ID } from '../public/js/game-of-crowns.js?v=44ed32e6';
 import { MAYHEM_ID } from '../public/js/math-mayhem.js?v=c2e47788';
-import { QUEST_INSTANCES_FEATURE_ID } from '../public/js/features/quest-instances-feature.js?v=8b859891';
+import { QUEST_INSTANCES_FEATURE_ID } from '../public/js/features/quest-instances-feature.js?v=a5621770';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');
@@ -148,7 +148,7 @@ describe('every place hold is clear after a home teleport', () => {
 describe("game.js: every way home clears through clearWorldEntities with no street arriving", () => {
   it('clearWorldEntities runs the features clear, then leavePlaceHold when no street is arriving', () => {
     const body = fnSource('clearWorldEntities');
-    assert.match(body, /features\.streetClear\(engine, \{ arriving[^}]*\}\);\s*(\/\/[^\n]*\n\s*)*if \(!arriving\) leavePlaceHold\(engine\);/);
+    assert.match(body, /features\.streetClear\(engine, \{ arriving[^}]*\}\);[\s\S]{0,800}if \(!arriving\) leavePlaceHold\(engine\);/);
     assert.match(game, /import \{[^}]*\bleavePlaceHold\b[^}]*\} from '\.\/js\/instance-holds\.js\?v=/);
   });
 

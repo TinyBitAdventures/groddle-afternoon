@@ -40,7 +40,8 @@ describe('archive.org sound mapping', () => {
       const row = catalog[key];
       assert.ok(row, `${name} has no catalog key`);
       assert.equal(row.file, `assets/audio/sfx/${name}`, `${name} is installed but not mapped`);
-      assert.ok(['wayback-c2', 'archiveorg-sfx', 'overlay-fla', 'slack-mirror', 'sounds-zip'].includes(row.origin), `${name} origin ${row.origin}`);
+      assert.ok(['wayback-c2', 'archiveorg-sfx', 'overlay-fla', 'slack-mirror', 'sounds-zip', 'ours'].includes(row.origin), `${name} origin ${row.origin}`);
+      if (row.origin === 'ours') assert.ok(row.why, `${name} (ours) needs a why`);
     }
   });
 

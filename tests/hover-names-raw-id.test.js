@@ -54,6 +54,6 @@ describe('no hover shows a raw class id', () => {
   it('game.js names targets through playerName where a player reads them', () => {
     const game = read('public/game.js');
     assert.doesNotMatch(game, /textContent = target\.label \|\| target\.classId/);
-    assert.match(game, /title\.textContent = playerName\(target\);/);
+    assert.match(game, /setMenuTitle\(document, title, playerName\(target\), menuLevelNote\(target\)\);/);
   });
 });

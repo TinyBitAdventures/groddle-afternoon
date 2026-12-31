@@ -52,7 +52,8 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=9ea63ba8';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=76af74b3';
+import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { deco } from './kit.js?v=9551ffc3';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
@@ -1088,7 +1089,7 @@ function makeStationView(ctx, s) {
   v.glow = poolArt(PIXI, 0, 0);
   v.layer.addChild(v.glow);
   v.beam = new PIXI.Sprite(beamTexture(PIXI));
-  v.beam.anchor.set(0.5, 1);
+  anchorBottomCentre(v.beam, 'shape');
   v.beam.width = LAND.footW;
   v.landing = landingPool(PIXI);
   v.layer.addChild(v.beam, v.landing);

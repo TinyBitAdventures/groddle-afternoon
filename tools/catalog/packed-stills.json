@@ -14,6 +14,7 @@
  "assets/sprites/potions/potion_garden_plant-tool.webp": {"box": [19, 2, 71, 102], "frame": 5},
  "assets/sprites/potions/potion_garden_water-tool.webp": {"box": [19, 2, 71, 102], "frame": 5},
  "assets/sprites/potions/potion_keycutter_tonic-tool.webp": {"box": [19, 2, 61, 126], "frame": 5},
+ "assets/sprites/potions/potion_pocket_size-tool@3x.webp": {"box": [17, 0, 63, 105], "frame": 58},
  "assets/sprites/potions/potion_rainbow_juice-tool.webp": {"box": [20, 3, 63, 95], "frame": 5},
  "assets/sprites/potions/potion_rocky_regeneration_solution-tool.webp": {"box": [19, 2, 61, 101], "frame": 5},
  "assets/sprites/potions/potion_rook_balm-tool.webp": {"box": [19, 2, 61, 103], "frame": 5},

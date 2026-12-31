@@ -11,12 +11,12 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=29899463';
 import { FURNITURE_PLATS } from '../furniture-plats-data.js?v=c15fdb7d';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=a0fdd613';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=edbddc43';
 import { EVENT_LINK_EVENT } from '../chat-links.js?v=abc82c0a';
 import {
   EVENT_ATM_OPTIONS,
@@ -1258,7 +1258,7 @@ function drawHallGrass(engine, PIXI, W, floorY) {
       const k = h / (tex.height || 80);
       sp.scale.set(k * flip, k);
     };
-    sp.anchor.set(0.5, 0.94);
+    anchorBottomCentre(sp, 'deco');
     sp.x = x;
     sp.y = y;
     size();

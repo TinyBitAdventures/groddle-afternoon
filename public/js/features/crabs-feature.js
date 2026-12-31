@@ -53,8 +53,8 @@ import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f7
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { cleanQuestMarkup } from '../quests.js?v=d6f49b84';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=57eb1283';
+import { cleanQuestMarkup } from '../quests.js?v=022b95e1';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=99f86445';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
 import { followPath } from '../street-creatures.js?v=4993efd5';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=76abded5';
@@ -97,7 +97,7 @@ import {
   playToday,
   withoutGift,
 } from '../crabs.js?v=b830ce0f';
-import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
+import { standOnFeet } from '../sprite-feet.js?v=29899463';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { measureLocationViewport } from '../familiar.js?v=3e8b85a8';
 
@@ -449,9 +449,6 @@ function placeTalk(engine) {
   engine.setData('crabTalkPlace', `${how}:${spot.x},${spot.y}`);
 }
 
-/** I668: beside a tune this crab has heard before. */
-const CRAB_HEARD_LABEL = 'Heard';
-
 function renderTalk(engine, text, choices) {
   const el = ensureTalk();
   if (!el) return;
@@ -513,13 +510,10 @@ function openOffer(engine, crab) {
 
 function openPick(engine) {
   const blocks = musicblocksInPack(engine.inv);
-  // I668 (Austin 2026-12-21; the remake's own, Glitch's menu gave no hint): the tunes this crab
-  // remembers read "Heard". Which one came last, and the best order, stay the player's to work out.
-  const heard = talk.crab.memory?.blocksPlayed || {};
   talk.step = 'pick';
   talk.timeoutAt = Infinity; // play-music-yes cancels timeoutRequest
   renderTalk(engine, CRAB_COPY.pick, [
-    ...blocks.map((b) => ({ value: b.classTsid, txt: b.label, icon: MUSICBLOCK_CATALOG[b.classTsid]?.icon, note: heard[b.classTsid] ? CRAB_HEARD_LABEL : '' })),
+    ...blocks.map((b) => ({ value: b.classTsid, txt: b.label, icon: MUSICBLOCK_CATALOG[b.classTsid]?.icon })),
     { value: 'play-music-no', txt: CRAB_COPY.neverMind },
   ]);
   last = 'pick';

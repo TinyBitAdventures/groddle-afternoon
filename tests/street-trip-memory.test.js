@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { recolourBakeResolution, recolourStats } from '../public/js/street-render.js?v=d19b7340';
+import { recolourBakeResolution, recolourStats } from '../public/js/street-render.js?v=aea6ad41';
 import { PHONE_RENDER_RESOLUTION, MAX_RENDER_RESOLUTION, resolutionCap } from '../public/js/render-density.js?v=4f1e6e0a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,7 +38,8 @@ describe('#284: recoloured deco copies bake at the device render cap', () => {
 
   it('game.js passes the cap; the bake uses it and frees the original image\'s GPU copy', () => {
     assert.match(game, /function streetViewOpts\(data, [^\n]*\{\n  return \{[\s\S]{0,200}bakeResolutionCap: STREET_BAKE_CAP,/);
-    assert.equal((game.match(/buildStreetView\(data, PIXI, streetViewOpts\(data, /g) || []).length, 2, 'a street and a home drawn as one');
+    assert.match(game, /buildStreetView\(data, PIXI, streetViewOpts\(data, /);
+    assert.match(game, /const opts = streetViewOpts\(data, \{ available \}\);\n\s+return buildStreetView\(data, PIXI, \{ \.\.\.opts, skirtBelow: opts\.skirtBelow \+ groundMore \}\);/);
     // PHONE ZOOM SHARPNESS: named, so a zoomed-in phone's raised resolution never lifts it.
     assert.match(game, /const STREET_BAKE_CAP = RENDER_CAP;/);
     assert.match(render, /resolutionCap: Number\(opts\.bakeResolutionCap\) \|\| Infinity/);
@@ -68,7 +69,7 @@ describe('#284: the street left behind leaves the GPU when the next one is built
   it('enterStreet unloads the old street art right after destroying its view', () => {
     assert.match(
       game,
-      /bgLayer\.destroy\(\{ children: true \}\);\n\s*\/\/ #284[^\n]*\n\s*textureUrls\.unloadGpuCopies\(\{ match: STREET_ART_URL, managed: app\?\.renderer\?\.texture\?\.managedTextures \}\);\n(?:\s*\/\/ #1045[^\n]*\n\s*if \(Number\.isFinite\(leftStreetGpuStart\)\) gpuSheetsUnloaded \+= unloadUndrawnSince\(app\?\.renderer, leftStreetGpuStart\);\n)?\s*\}\n(?:\s*leftStreetGpuStart = gpuClock\(app\?\.renderer\) \?\? NaN;\n)?(?:\s*\/\/ G663[^\n]*\n(?:\s*\/\/ #1045[^\n]*\n)?\s*const streetAskedIn = [^\n]*\n)?\s*bgLayer = buildStreetView\(data, PIXI, streetViewOpts\(/
+      /bgLayer\.destroy\(\{ children: true \}\);\n\s*\/\/ #284[^\n]*\n\s*textureUrls\.unloadGpuCopies\(\{ match: STREET_ART_URL, managed: app\?\.renderer\?\.texture\?\.managedTextures \}\);\n(?:\s*\/\/ #1045[^\n]*\n\s*if \(Number\.isFinite\(leftStreetGpuStart\)\) gpuSheetsUnloaded \+= unloadUndrawnSince\(app\?\.renderer, leftStreetGpuStart\);\n)?\s*\}\n(?:\s*sceneAskedIn = null;\n)?(?:\s*leftStreetGpuStart = gpuClock\(app\?\.renderer\) \?\? NaN;\n)?(?:\s*\/\/ G663[^\n]*\n(?:\s*\/\/ #1045[^\n]*\n)?\s*const streetAskedIn = [^\n]*\n)?\s*bgLayer = buildStreetView\(data, PIXI, streetViewOpts\(/
     );
   });
 });

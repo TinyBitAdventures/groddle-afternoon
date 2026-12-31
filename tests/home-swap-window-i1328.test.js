@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, describe, it } from 'node:test';
 import {
   cleanSwaps, demoSwapSite, HOME_SWAP_TEXT as T, homeSwapEnabled, newSwapOp, sameHome, setHomeSwapChoice, swapLeft, swapPick, swapThings,
-} from '../public/js/home-swap.js?v=8f5e02b3';
-import { homeSwapFeature as feature } from '../public/js/features/home-swap-feature.js?v=4cb21f10';
+} from '../public/js/home-swap.js?v=77e2d8b6';
+import { homeSwapFeature as feature } from '../public/js/features/home-swap-feature.js?v=6580d1cc';
 import { page } from './social-fake-dom.js';
 
 const savedDoc = globalThis.document;
@@ -106,7 +106,7 @@ describe('the game', () => {
     assert.deepEqual(feature.extraVerbs({ quarterLot: 240 }, engine), []);
     assert.equal(feature.extraVerbs({ classId: 'treehouse_door', state: { other: true, lot: 1115 } }, engine).length, 1);
     assert.deepEqual(feature.extraVerbs({ classId: 'treehouse_door', state: { owned: true, lot: 1115 } }, engine), []);
-    assert.equal(feature.runVerbOverride({ quarterLot: 270 }, 'quarter_visit', engine), false);
+    assert.equal(feature.runVerbOverride({ quarterLot: 270 }, 'quarter_visit', engine), null);
   });
 
   it('an offer: both homes, what happens and the fee are shown first; what was shown is what is sent, under one number', async () => {

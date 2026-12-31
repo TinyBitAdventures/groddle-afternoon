@@ -119,7 +119,7 @@ describe('Batch 2: #1961 Follow, #1963 Summon from home, Chat #15 same-street do
     assert.doesNotMatch(summon, /homeContext\?\.\(\)\.inHome/);
 
     const pv = read('public/js/features/player-verbs-mp-feature.js');
-    assert.match(pv, /if \(offers\.failed\?\.\[quest\]\) return false;/);
+    assert.match(pv, /if \(offers\.failed\?\.\[quest\]\) return \{ ok: false, why: 'failed' \};/);
     assert.match(pv, /const reqs = getQuestCatalog\(\)\?\.\[quest\]\?\.requirements \|\| \[\];/);
   });
 });

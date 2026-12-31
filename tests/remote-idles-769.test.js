@@ -171,7 +171,7 @@ describe('#769: the realtime feature draws them with it', () => {
 
   it('applyAnim asks whether the look idles instead of never idling', () => {
     assert.doesNotMatch(src, /animForState\(st, \{ idles: false \}\)/);
-    assert.match(src, /const idles = idleSheets\.idles\(r\);[\s\S]{0,200}animForState\(st, \{ idles \}\)/);
+    assert.match(src, /const idles = idleSheets\.idles\(r\);[\s\S]{0,200}animForState\(st, \{ idles\b/);
     assert.match(src, /idleSheets\.step\(remotes\.values\(\), t\)/);
     assert.match(src, /cap: remoteIdleCap\(\{ device: globalThis\.GRODDLE_DEVICE,/);
   });

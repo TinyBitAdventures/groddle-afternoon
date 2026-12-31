@@ -13,15 +13,16 @@
  */
 import {
   PLACES_SIGNPOST_ID, PLACES_SIGN_SCALE, PLACES_SIGN_TEXT as T, PLACE_DOORS, placePlanks, placesSignChoice, placesSignEnabled, setPlacesSignChoice,
-} from '../places-signpost.js?v=81b2b3d4';
+} from '../places-signpost.js?v=9092cab7';
 import { towerMark } from '../apartment-tower-look.js?v=3f16e591';
 import { HOUSE_ART_DIR, housePicture } from '../home-house.js?v=2bd26d01';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
 import {
   SIGNPOST, SIGN_ARM_H, SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel,
-} from '../street-render.js?v=d19b7340';
+} from '../street-render.js?v=aea6ad41';
+import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { HOME_DOOR_PICTURE } from './homes-feature.js?v=90586b71';
+import { HOME_DOOR_PICTURE } from './homes-feature.js?v=34d916e5';
 
 const CLASS = 'places_signpost';
 const LOOK_MS = 300;
@@ -109,7 +110,7 @@ function houseMark(PIXI, house, style) {
 /** One picture file, sized once it is in (its own shape kept), its bottom middle at 0,0. */
 function pictureMark(PIXI, url) {
   const s = new PIXI.Sprite(textureFromUrl(url));
-  s.anchor.set(0.5, 1);
+  anchorBottomCentre(s, 'held');
   s.visible = false;
   const fit = () => {
     const { width: w, height: h } = s.texture || {};
@@ -145,11 +146,11 @@ function draw(engine, door, { planks, name, owner = 0 }) {
   holder.scale.set(PLACES_SIGN_SCALE);
   box.addChild(holder);
   const shadow = new PIXI.Sprite(textureFromUrl(SIGNPOST.shadow));
-  shadow.anchor.set(0.5, 1);
+  anchorBottomCentre(shadow, 'deco');
   shadow.y = 6;
   shadow.alpha = 0.75;
   const post = new PIXI.Sprite(textureFromUrl(SIGNPOST.post));
-  post.anchor.set(0.5, 1);
+  anchorBottomCentre(post, 'deco');
   holder.addChild(shadow, post);
   const marks = [];
   let reach = 0;
@@ -245,7 +246,7 @@ export const placesSignpostFeature = {
 
   verbsFor(target) {
     if (target?.classId !== CLASS || !drawn) return [];
-    return drawn.planks.map((p) => ({ id: p.id, label: T.go(p.words), tooltip: p.tip, enabled: true, reason: '' }));
+    return drawn.planks.map((p) => ({ id: p.id, label: T.go(p.words), tooltip: p.tip, enabled: true, reason: '', durationMs: 0 }));
   },
 
   runVerb(target, verbId, engine) {

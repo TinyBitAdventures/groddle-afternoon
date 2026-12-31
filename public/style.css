@@ -12585,6 +12585,7 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .line-tools > .line-delete:is(:hover, [aria-expanded="true"]) { color: var(--danger); }
 .line-tools > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; }
 @media (hover: none) { .line-tools { margin-top: calc((1lh - 34px) / 2); } .line-tools > button { width: 36px; height: 34px; } }
+.social-msg.has-tools:has(> [data-snap-cards], > [data-chat-poll], > [data-poll]) > .line-tools { top: 0; margin-top: 0; }
 /* THREADS (js/chat-threads.js, the drawer): a line of a channel, a group or an IM has a reply button
    beside its reaction button (shown as that one is), and once it has replies a "3 replies · Ada" button
    under its chips. A thread open in place has a "Back" head and its line set off over its replies. */

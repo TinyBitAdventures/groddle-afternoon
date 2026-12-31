@@ -84,7 +84,8 @@ describe('the Add floor dialog (js/home-tower.js towerFloorView)', () => {
 
   it('A player (12-05): Modern\'s Build a New Floor opens the cost dialog, as Classic\'s Add floor does, and starts nothing', () => {
     const feature = read('public/js/features/homes-feature.js');
-    const modern = feature.slice(feature.indexOf("label: costs.locked ? 'A floor is under construction'"), feature.indexOf('}, classic];'));
+    const start = feature.indexOf("label: costs.locked ? 'A floor is under construction'");
+    const modern = feature.slice(start, feature.indexOf('}, classic', start));
     assert.ok(modern.length > 0, 'the Modern button');
     assert.match(modern, /onClick: \(\) => openHouseExpandDialog\(engine, 'tower'\)/);
     assert.doesNotMatch(modern, /beginExpansion/, 'one click no longer starts the floor');

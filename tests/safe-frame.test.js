@@ -45,6 +45,23 @@ function sources() {
 }
 /** Each rule (or a feature's style string) as { sel, body }; a selector's attribute quotes are kept (only a template's backtick cuts it). */
 const cssBlocks = (src) => [...src.matchAll(/([^{}]*)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].split('`').pop().trim(), body: m[2] }));
+/** Split a selector list on top-level commas only, keeping commas inside :is(...) / :where(...) / :not(...) intact. */
+const splitSelectors = (sel) => {
+  const out = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < sel.length; i += 1) {
+    const c = sel[i];
+    if (c === '(') depth += 1;
+    else if (c === ')') depth = Math.max(0, depth - 1);
+    else if (c === ',' && depth === 0) {
+      out.push(sel.slice(start, i));
+      start = i + 1;
+    }
+  }
+  out.push(sel.slice(start));
+  return out;
+};
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /** Each top, padding, padding-top or inset declaration and its value (CSS, or a feature's CSS string). */
@@ -105,9 +122,9 @@ describe('SAFE FRAME: the lint', () => {
       // Each rule (or style string) and its selector; a selector made fixed anywhere in the file keeps the check in its @media rules.
       const blocks = cssBlocks(src);
       const fixed = new Set();
-      for (const b of blocks) if (/position\s*:\s*fixed/.test(b.body)) for (const s of b.sel.split(',')) fixed.add(s.trim());
+      for (const b of blocks) if (/position\s*:\s*fixed/.test(b.body)) for (const s of splitSelectors(b.sel)) fixed.add(s.trim());
       for (const b of blocks) {
-        if (!/position\s*:\s*fixed/.test(b.body) && !b.sel.split(',').some((s) => fixed.has(s.trim()))) continue;
+        if (!/position\s*:\s*fixed/.test(b.body) && !splitSelectors(b.sel).some((s) => fixed.has(s.trim()))) continue;
         for (const m of b.body.matchAll(/(?<![\w-])top\s*:\s*([^;}`'"\n]+)/g)) {
           const v = m[1].trim();
           // A length down from the top (not 0, a centring percentage, a length up from the foot or a negative tuck) clears the status bar.
@@ -128,10 +145,10 @@ describe('SAFE FRAME: the lint', () => {
       const blocks = cssBlocks(stripComments(read(f)));
       const shades = new Set();
       for (const b of blocks) {
-        if (/position\s*:\s*(fixed|absolute)/.test(b.body) && /(?<![\w-])inset\s*:\s*0(px)?\s*(;|$)/m.test(b.body)) for (const s of b.sel.split(',')) shades.add(last(s));
+        if (/position\s*:\s*(fixed|absolute)/.test(b.body) && /(?<![\w-])inset\s*:\s*0(px)?\s*(;|$)/m.test(b.body)) for (const s of splitSelectors(b.sel)) shades.add(last(s));
       }
       // The shade itself, or the same element in a state (.quest-dialogue[data-look="familiar"], .award-screen[data-paged]).
-      const isShade = (sel) => sel.split(',').some((s) => [...shades].some((k) => k && (last(s) === k || (last(s).startsWith(k) && /^[[:.]/.test(last(s).slice(k.length))))));
+      const isShade = (sel) => splitSelectors(sel).some((s) => [...shades].some((k) => k && (last(s) === k || (last(s).startsWith(k) && /^[[:.]/.test(last(s).slice(k.length))))));
       for (const b of blocks) {
         if (!isShade(b.sel)) continue;
         for (const m of b.body.matchAll(/(?<![\w-])(padding-top|padding)\s*:\s*([^;}`'"\n]+)/g)) {

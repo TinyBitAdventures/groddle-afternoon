@@ -45,13 +45,14 @@
  * twenty clue streets are the archived streets with their `juju_dig` boxes.
  */
 
+import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { loseMood } from '../metabolics.js?v=48f784bf';
 import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
 import { roomMemoryKey } from '../quest-instance.js?v=f80656d6';
-import { copyTags, setCopyTag } from '../tools.js?v=80a326a2';
+import { copyTags, setCopyTag } from '../tools.js?v=4c56dd02';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
-import { colourFilter } from '../street-render.js?v=d19b7340';
+import { colourFilter } from '../street-render.js?v=aea6ad41';
 import { LAYOUT as CAMP_ART } from './juju-hideout-art.js?v=a7b1c5ae';
 
 const Q1 = 'help_juju_bandits';
@@ -674,7 +675,7 @@ function buildCamp(ctx) {
   const view = measuredView(ctx.engine, CAMP_ART, { tsid: ROOM_ID, label: 'Juju Hideout' });
   const [chairFile] = JUJU_CAMP_FILES.juju_grandma_chair_01a_al1;
   const chair = new PIXI.Sprite(textureFromUrl(`${ART}${chairFile}`));
-  chair.anchor.set(0.5, 1);
+  anchorBottomCentre(chair, 'deco');
   chair.position.set(CHAIR.x, CHAIR.y);
   onLoaded(chair.texture, () => {
     if (chair.destroyed) return;

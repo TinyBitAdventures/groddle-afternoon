@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { createHomeDecorState, expandInterior, quoteInteriorUnexpand, recordExpansionPaid, unexpandInterior } from '../public/js/home-decor.js?v=a0e444d4';
-import { createFloorsState, expandHouseFloors, floorCount, houseExpandView } from '../public/js/home-floors.js?v=c7a40352';
+import { createHomeDecorState, expandInterior, quoteInteriorUnexpand, recordExpansionPaid, unexpandInterior } from '../public/js/home-decor.js?v=8a520cba';
+import { createFloorsState, expandHouseFloors, floorCount, houseExpandView } from '../public/js/home-floors.js?v=483473f6';
 import { homeRoomKey } from '../public/js/home-rooms.js?v=6bb87bd6';
-import { homesFeature, enterLotHome } from '../public/js/features/homes-feature.js?v=90586b71';
+import { homesFeature, enterLotHome } from '../public/js/features/homes-feature.js?v=34d916e5';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -154,7 +154,7 @@ describe('W307: extra Quarter lot houses expand/un-expand, Door blocking, and si
     assert.match(homesSrc, /isDoor && houseFloorHere\(\) == null \? moveFurniture\(decor, placing\.moveId, at\)\s*:\s*isDoor \? slideDoor\(/);
     assert.match(homesSrc, /if \(result\.ok && isDoor && houseFloorHere\(\) != null\)\s*\{\s*\/\/ onContainerChanged[\s\S]{0,120}noteDoorPlaced\(/);
     // Siblings: attic/roof drop, camera attic top, houseOnShow, per-lot yard shift
-    assert.match(homesSrc, /\(houseFloorHere\(\) != null \|\| inLotHome\(\)\) \? roofDropSpot\(/);
+    assert.match(homesSrc, /const houseRoom = \(houseFloorHere\(\) != null \|\| inLotHome\(\)\) \? scene\?\.background\?\.room : null;[\s\S]{0,350}houseRoom \? roofDropSpot\(/);
     assert.match(homesSrc, /function decorAtticTop\(\)\s*\{\s*if \(houseFloorHere\(\) == null && !inLotHome\(\)\) return null;/);
     assert.match(homesSrc, /function houseOnShow\(engine, opts = null\)[\s\S]{0,300}lotRoomFor\(lotRoom\)/);
     assert.match(homesSrc, /function syncLotShift\(engine, room\)[\s\S]{0,350}shiftShownRoom\(engine, homeRoomKey\('lot', room\), dx\)/);

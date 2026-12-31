@@ -48,7 +48,9 @@ describe('ENTERKEY: one helper presses a card\'s primary button (js/ui/enter-pri
     assert.match(game, /data-mr-done data-enter-primary>Done</);
     assert.doesNotMatch(game, /data-mr-more[^>]*data-enter-primary/);
     assert.match(read('public/js/ui/whats-new-window.js'), /'data-whats-new-done': '', 'data-enter-primary': ''/);
-    assert.match(read('public/js/features/quest-instances-feature.js'), /b\.setAttribute\(i === 0 \? ENTER_PRIMARY : ENTER_CHOICE, ''\);/);
+    const qi = read('public/js/features/quest-instances-feature.js');
+    assert.match(qi, /const primaryAt = Math\.max\(0, opts\.findIndex\(\(o\) => o\.current\)\);/);
+    assert.match(qi, /b\.setAttribute\(i === primaryAt \? ENTER_PRIMARY : ENTER_CHOICE, ''\);/);
   });
 });
 

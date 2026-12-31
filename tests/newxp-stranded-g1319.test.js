@@ -18,7 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GENTLE_ISLAND, GENTLE_ISLAND_TSIDS, exitBoxAction, islandHomeReturn, tutorialHoldLine } from '../public/js/newxp.js?v=83b985c1';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=9c518590';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=76dc393d';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const BASEMENT = 'GDONEDVHC4030KF';
@@ -79,7 +79,9 @@ describe('G1319: no player is stranded off Gentle Island by the tutorial', () =>
   it('the home way out asks the tutorial first (game.js homeReturnDestination)', () => {
     const game = readFileSync(join(here, '../public/game.js'), 'utf8');
     const fn = game.slice(game.indexOf('function homeReturnDestination('), game.indexOf('function homeWayOut('));
-    assert.match(fn, /features\.query\('homeReturnTo', back, engine\)/);
+    assert.match(fn, /const held = queryHomeReturnTo\(back\);/);
+    const qFn = game.slice(game.indexOf('function queryHomeReturnTo('), game.indexOf('const homeContextKey ='));
+    assert.match(qFn, /features\.query\('homeReturnTo', back, engine\)/);
   });
 
   it('Glitch sent a player leaving home mid-island back to the island', { skip: !existsSync(join(here, '../../glitch-GameServerJS/players/inc_houses.js')) }, () => {

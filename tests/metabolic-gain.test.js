@@ -8,10 +8,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { metabolicGain, setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
-import { applyRewards, createQuestState } from '../public/js/quests.js?v=d6f49b84';
+import { applyRewards, createQuestState } from '../public/js/quests.js?v=022b95e1';
 import { collectQuoin, createQuoinState, creditQuoinStat } from '../public/js/quoins.js?v=42ba405b';
 import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=500c9a3c';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=e22c97b3';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=34e7aad2';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');
@@ -167,7 +167,7 @@ describe('prompts, VOGs and the buffs tray', () => {
     assert.match(svg, /<circle cx="20" cy="20" r="20" fill="#b73d40"\/>/);
     assert.ok(!/<rect/.test(svg), 'no drawn bang');
     assert.match(game, /return \(row\?\.def\?\.isDebuff \|\| id === 'buff_hungover'\) \? 'assets\/ui\/buff-debuff\.svg' : 'assets\/ui\/buff-none\.svg';/);
-    assert.match(game, /if \(buffEndableByHand\(b\)\) \{\s*const btn = document\.createElement\('button'\);/);
+    assert.match(game, /if \(buffEndableByHand\(b\) \|\| b\.endByHand\) \{\s*const btn = document\.createElement\('button'\);/);
     assert.match(read('js/buffs.js'), /return Boolean\(row\) && !row\.heldBy && ITEM_BUFF_IDS\.has\(row\.classTsid\);/);
     const catalog = JSON.parse(read('assets/content/buffs.json'));
     for (const id of ['pooped', 'super_pooped']) {

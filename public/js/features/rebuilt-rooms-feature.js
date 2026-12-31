@@ -81,6 +81,7 @@ import {
   pillarNow,
   stepHaven,
 } from '../winter-haven-pillars.js?v=4f040f3c';
+import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { isLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
@@ -422,7 +423,7 @@ function havenFire(engine, i) {
   root.eventMode = 'none';
   HAVEN_FLAMES.forEach(([x, y, size], k) => {
     const f = new PIXI.AnimatedSprite(haven.frames);
-    f.anchor.set(0.5, 1);
+    anchorBottomCentre(f, 'snap');
     f.position.set(x, y);
     f.scale.set(k % 2 ? -size : size, size);
     f.animationSpeed = 0.5;
@@ -437,7 +438,7 @@ function havenFire(engine, i) {
 function havenDrop(engine, i, view) {
   if (!engine.PIXI || !view?.parent) return null;
   const s = new engine.PIXI.Sprite(textureFromUrl('assets/decos/groddle/icicle_1a_al1.webp'));
-  s.anchor.set(0.5, 1);
+  anchorBottomCentre(s, 'deco');
   s.x = HAVEN_PILLARS[i].x;
   s.zIndex = view.zIndex;
   view.parent.addChildAt(s, Math.max(0, view.parent.getChildIndex(view)));

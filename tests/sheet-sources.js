@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
-import { ROCK_SHAPE_SHEETS } from '../public/js/mining.js?v=dbca9139';
+import { ROCK_SHAPE_SHEETS } from '../public/js/mining.js?v=a2e53372';
 
 // Spread rows in game.js's SHEETS, built by code the syntax-tree evaluator cannot run.
 const SHEET_SPREADS = { ROCK_SHAPE_SHEETS };
@@ -485,7 +485,7 @@ export async function collectSheets() {
 
 /** Kit call sites whose arguments the reader cannot fold (tables handled above). */
 export const KIT_TABLE_CALLS = Object.freeze([
-  'js/features/gwendolyn-room-23-feature.js', 'js/features/newxp-feature.js', 'js/quest-rooms/esquibeth.js',
+  'js/features/gwendolyn-room-23-feature.js', 'js/features/newxp-feature.js',
   'js/quest-rooms/gwendolyn.js', 'js/quest-rooms/juju-camp.js', 'js/quest-rooms/penalty.js',
   'js/quest-rooms/practice-kit.js',
 ]);

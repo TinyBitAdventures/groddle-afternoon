@@ -28,14 +28,14 @@ import {
   planBallHit,
   reconcileFortunes,
 } from '../public/js/small-items.js?v=55744f88';
-import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=d1ede8ec';
-import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=93bfe254';
-import { FEATURES } from '../public/js/features/index.js?v=07450919';
+import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=b304c993';
+import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=7d908135';
+import { FEATURES } from '../public/js/features/index.js?v=f80bb250';
 import { countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { pickWoodTool, quoteWoodTreeHarvest, harvestWoodTree, woodToolLabel } from '../public/js/woodcutting.js?v=ffd5c2ee';
-import { TOOL_CONDITION_CATALOG, createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=80a326a2';
+import { pickWoodTool, quoteWoodTreeHarvest, harvestWoodTree, woodToolLabel } from '../public/js/woodcutting.js?v=d085f0a1';
+import { TOOL_CONDITION_CATALOG, createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=4c56dd02';
 import { HOG_HAUL_GAME_ID, HOG_HAUL_TICKET, RACE_STORE_ITEMS } from '../public/js/races.js?v=0e90e773';
-import { racesFeature } from '../public/js/features/races-feature.js?v=95d5b82b';
+import { racesFeature } from '../public/js/features/races-feature.js?v=2daaa613';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -331,7 +331,7 @@ describe('The Great Hog Haul Ticket (race_ticket_hogtie_piggy.js)', () => {
       assert.deepEqual(verbs.map((v) => [v.id, v.enabled, v.tooltip]), [['activate', true, 'Challenge nearby players to The Great Hog Haul']]);
       assert.ok(racesFeature.runPackVerb('race_ticket_hogtie_piggy', 'activate', engine));
       assert.equal(countItem(engine.inv, 'race_ticket_hogtie_piggy'), 0);
-      assert.match(engine.log[0], /^You activated a The Great Hog Haul Ticket\. .+ accepted your challenge!$/);
+      assert.match(engine.log[0], /^You activated The Great Hog Haul Ticket\. .+ accepted your challenge!$/);
       mock.timers.tick(4999);
       assert.equal(started.length, 0);
       mock.timers.tick(1);

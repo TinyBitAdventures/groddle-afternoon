@@ -10,8 +10,8 @@ import { SITE_DIR } from '../tools/repos.mjs';
 import { coverSpoilers, quoteOf, spoilerCommand, styleRanges, withoutBoldMarks } from '../public/js/chat-style.js?v=ca497465';
 import { createTyping, typingText } from '../public/js/chat-typing.js?v=7dd64dc9';
 import { typingFrame, typingTab } from '../public/js/features/chat-typing-feature.js?v=d3459827';
-import * as marks from '../public/js/name-marks.js?v=afec3a32';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b69e6ca0';
+import * as marks from '../public/js/name-marks.js?v=67512463';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=16db611b';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { memoryStore, page } from './social-fake-dom.js';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
@@ -91,6 +91,16 @@ describe('in the drawer', () => {
     assert.equal(p.dock.querySelector('.team-mark'), null);
     marks.setTeam([8]);
     assert.equal(p.dock.querySelector('.team-mark').textContent, 'Team');
+    drawer.setLines('global', [
+      { name: 'Austin', text: 'hi', at: 1e12, playerId: 1, rk: 'l:2' },
+      { name: 'Ada', text: 'It was ||the Butler||', at: 1e12 + 1, playerId: 8, rk: 'l:1' },
+    ]);
+    marks.setTeam([1, 8], { 1: 'Dev' });
+    assert.deepEqual(
+      p.dock.querySelectorAll('.team-mark').map((n) => [n.textContent, n.getAttribute('title')]),
+      [['Dev', 'Game developer'], ['Team', marks.TEAM_TEXT.tip]],
+    );
+    assert.deepEqual([marks.teamLabel(1), marks.teamLabel(8)], ['Dev', 'Team']);
     const typing = createTyping({ send: () => {}, onChange: (id) => drawer.typingIn(id), later: () => 0, cancel: () => {} });
     drawer.setTyping(typing);
     typing.heard('global', 9, 'Bo');

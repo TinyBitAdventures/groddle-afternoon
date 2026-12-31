@@ -17,7 +17,7 @@
  */
 import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 import { NAME_COLOUR_TEXT, nameColourSaid, namePick, onNamePicks, setNamePick, setNamePicks } from '../name-colours.js?v=1a560485';
-import { STATUS_TEXT, setStatusWord, setStatusWords, setTeam } from '../name-marks.js?v=afec3a32';
+import { STATUS_TEXT, setStatusWord, setStatusWords, setTeam } from '../name-marks.js?v=67512463';
 
 export const NAME_COLOUR_FEATURE_ID = 'name-colour';
 
@@ -48,7 +48,7 @@ export function createNameColours(engine, client, { account = null } = {}) {
       try {
         const r = await site().nameColours();
         if (!r?.picks || typeof r.picks !== 'object') return;
-        setTeam(r.team);
+        setTeam(r.team, r.teamLabels);
         count = Object.keys(r.picks).length;
         setNamePicks(r.picks);
         if (!ready) {

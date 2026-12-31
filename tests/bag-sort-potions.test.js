@@ -26,12 +26,13 @@ function sorted(inv, sorts, from) {
 }
 
 describe('the Potions sort (Femke)', () => {
-  it('takes all 25 potions and excludes non-potion items tagged potion in GSJS', () => {
-    assert.equal(POTIONS.length, 25);
+  it('takes all 26 potions and excludes non-potion items tagged potion in GSJS', () => {
+    assert.equal(POTIONS.length, 26);
     for (const cls of [
       'potion_rainbow_juice', 'potion_xp', 'potion_favor', 'potion_charades',
       'potion_garden_water', 'potion_rocky_regeneration_solution', 'potion_avatar_mixup',
       'potion_tree_poison', 'potion_tree_poison_antidote', 'potion_alphabet_sauce',
+      'potion_pocket_size',
     ]) {
       assert.ok(sortTakes('sort_potions', cls, OPTS), cls);
     }

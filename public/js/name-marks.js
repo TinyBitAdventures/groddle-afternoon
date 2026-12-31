@@ -25,23 +25,35 @@ export function onNameMarks(fn) {
 // —— The Team mark ——
 
 let team = new Set();
+let teamLabels = new Map();
 
-export const TEAM_TEXT = Object.freeze({ mark: 'Team', tip: 'On the team that runs the game' });
+export const TEAM_TEXT = Object.freeze({ mark: 'Team', tip: 'On the team that runs the game', devTip: 'Game developer' });
 
-export function setTeam(ids) {
+export function setTeam(ids, labels = null) {
   team = new Set((Array.isArray(ids) ? ids : []).map(Number).filter((id) => id > 0));
+  teamLabels = new Map();
+  if (labels && typeof labels === 'object') {
+    for (const [k, v] of Object.entries(labels)) {
+      const id = Number(k);
+      const label = typeof v === 'string' ? v.trim() : '';
+      if (id > 0 && label) teamLabels.set(id, label);
+    }
+  }
   tell();
 }
 
 export const isTeam = (id) => team.has(Number(id));
 
+export const teamLabel = (id) => teamLabels.get(Number(id)) || TEAM_TEXT.mark;
+
 /** The mark's node, or null for a player who is not on the team. */
 export function teamMark(id, doc = document) {
   if (!isTeam(id)) return null;
+  const label = teamLabel(id);
   const s = doc.createElement('span');
   s.setAttribute('class', 'team-mark');
-  s.setAttribute('title', TEAM_TEXT.tip);
-  s.textContent = TEAM_TEXT.mark;
+  s.setAttribute('title', label === 'Dev' ? TEAM_TEXT.devTip : TEAM_TEXT.tip);
+  s.textContent = label;
   return s;
 }
 

@@ -38,7 +38,7 @@ describe('G575: /stuck remembers a signpost or door arrival', () => {
   });
 
   it('game.js: signposts and doors pass their way to the street entry, which records it', () => {
-    assert.match(game, /\? \{ spawnX: meta\.arrive\.x, spawnY: meta\.arrive\.y, \.\.\.\(STUCK_ARRIVAL_WAYS\.includes\(meta\.via\) \? \{ arrivalBy: meta\.via \} : \{\}\) \}/);
+    assert.match(game, /\? \{\s*spawnX: meta\.arrive\.x,\s*spawnY: meta\.arrive\.y,\s*\.\.\.\(STUCK_ARRIVAL_WAYS\.includes\(meta\.via\) \? \{ arrivalBy: meta\.via \} : \{\}\),?/);
     assert.match(game, /await enterStreetWithTransition\(plan\.toTsid, arrive\);/);
     // The loading card keeps the trip's options when it enters quiet.
     // R46: through the trip's failure contract (enterStreetOrStay), opts kept and quiet added.

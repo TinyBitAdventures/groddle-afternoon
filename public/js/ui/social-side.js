@@ -22,7 +22,7 @@ export const SIDE_MIN_HEIGHT = 500;
 /** The switch: this browser's own (a wide screen here says nothing about the next one), off until chosen. */
 export const SIDE_STORAGE_KEY = 'groddle.chatList';
 export const SIDE_LABEL = 'Chats down the side of Social';
-export const SIDE_HINT = 'Every chat in a list, in place of the tabs. Social gets wider.';
+export const SIDE_HINT = 'Every chat in a list instead of tabs. Social gets wider.';
 
 /** The switch over `storage`: { get, set, onChange }, as js/ui/settings-window.js switches take. */
 export function createSideSetting(storage) {

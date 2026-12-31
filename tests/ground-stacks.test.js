@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { groundKey, groundStacks, ownGroundPlaces, ownGroundRows, ownGroundState, pruneOwnGround, sharedGroundStacks } from '../public/js/ground-stacks.js?v=22792362';
-import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=3a3a4c68';
+import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=48d94802';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=groundstacks';
 import { homeLivePrints, changedHomeKinds } from '../public/js/home-live.js?v=40923b85';
 import { GAME_DIR } from '../tools/repos.mjs';
@@ -249,7 +249,7 @@ describe('nothing reads the save\'s floor store but js/ground-stacks.js', () => 
     // #728: a shared stack under the floor is lifted onto it, still read through groundStacks.
     assert.match(src, /function roomStacks\(engine\) \{[\s\S]{0,600}?return groundStacks\(engine\)[.;]/);
     assert.match(src, /function stackAt\(engine, p\) \{\n\s+const rows = roomStacks\(engine\);/);
-    assert.match(src, /function stackRow\(engine, id\) \{\n\s+return roomStacks\(engine\)/);
+    assert.match(src, /function stackRow\(engine, id\) \{\n\s+(?:return |const row = )roomStacks\(engine\)/);
     assert.match(src, /if \(row\.shared\) return claimShared\(engine, row, target, into\);/);
     // As Glitch, the room floor is everyone's: furniture and the attic (#1136) take a shared stack as the
     // owner's decor; along the room floor the server moves it and it stays shared (tests/floor-merge.test.js).

@@ -10,8 +10,8 @@ import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GENTLE_ISLAND, ISLAND_LEFT_RETURN, ISLAND_WAY, LINES, islandHomeReturn, islandWayBack } from '../public/js/newxp.js?v=83b985c1';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=9c518590';
-import { WAY_OUT_ISLAND, wayOutTarget } from '../public/js/features/homes-feature.js?v=90586b71';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=76dc393d';
+import { WAY_OUT_ISLAND, wayOutTarget } from '../public/js/features/homes-feature.js?v=34d916e5';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const ISLAND = { status: 'active', stage: 'island', island: 'go_home' };
@@ -52,7 +52,7 @@ describe('Return to Gentle Island', () => {
     assert.deepEqual(wayOutTarget({ label: 'Progress Way', hubName: 'Gentle Island', island: true }), { label: 'Return to Gentle Island', arm: 'Gentle Island', subtitle: 'Progress Way, Gentle Island' });
     assert.equal(WAY_OUT_ISLAND.label, ISLAND_WAY.label, 'one name for the way back');
     assert.equal(wayOutTarget({ label: 'Hechey Track', hubName: 'Groddle Forest' }).arm, 'Back to Ur');
-    assert.match(game, /island: Boolean\(homeIslandWay\(\{ tsid: destTsid, label: destLabel \}\)\)/);
+    assert.match(game, /island: !reentrant && Boolean\(homeIslandWay\(\{ tsid: destTsid, label: destLabel \}\)\)/);
   });
 
   it('the map stays Gentle Island only at home during the island stage, keeping the way back', () => {

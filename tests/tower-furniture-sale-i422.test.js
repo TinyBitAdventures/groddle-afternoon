@@ -30,7 +30,7 @@ import {
   salePlaceOf,
   saleSiteUid,
   saleVerbs,
-} from '../public/js/home-street-mp.js?v=394ebb00';
+} from '../public/js/home-street-mp.js?v=8e4b39f1';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -264,7 +264,7 @@ describe('I422: Client Tower furniture sales wiring (home-street-mp-feature, nei
   it('homes-feature checks furnitureSaleLock on built Tower floors for pickup and style upgrades', () => {
     const src = read('public/js/features/homes-feature.js');
     const matches = src.match(/houseFloorHere\(\) === 0 \|\| \(inTower\(\) && !scene\?\.construction\) \? engine\.query\?\.\('furnitureSaleLock'/g) || [];
-    assert.equal(matches.length, 3, 'upgradeButtons, runFurnitureAction pickup, and pieceStyleRow all lock Tower sales');
+    assert.equal(matches.length, 4, 'upgradeButtons, styleHeld (Mass Change Style), runFurnitureAction pickup, and pieceStyleRow all lock Tower sales');
   });
 });
 
