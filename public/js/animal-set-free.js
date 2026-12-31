@@ -15,6 +15,7 @@
  *   line carrying those slugs; a smoke_puff itemstack_overlay follows it
  *   (delay 2.5 s, delta_y 95, 1.5 s); at 3 s it is gone (apiDelete) and the
  *   activity says so.
+ * - A Piggy of yours has it too, at the same cost (I1263, ours).
  */
 
 import { gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
@@ -57,6 +58,20 @@ export const SET_FREE = Object.freeze({
         'l8r g8r!!!',
       ]),
     }),
+    // I1263 (Austin 2026-12-31): ours. Glitch's Piggy could only be captured with bait (npc_piggy.js 361)
+    // and let go elsewhere (hogtied_piggy.js 95), so its goodbye lines are written here.
+    npc_piggy: Object.freeze({
+      sort: 56, // under Capture (55)
+      single: 'Piggy',
+      prompt: 'piggy',
+      responses: Object.freeze([
+        'Free? Me? Oh, happy oink!',
+        'So long, and thanks for all the nibbles. Well, some of the nibbles.',
+        'The wide world calls. I do hope it has snacks.',
+        "I'll write! No, I won't. No thumbs. But I'll think of you.",
+        'Farewell, friend. This little piggy is going all the way home.',
+      ]),
+    }),
   }),
 });
 
@@ -86,6 +101,9 @@ export function setFreeVerbState(classId, state = {}, { ownYard = false, learned
     reason: knows ? '' : SET_FREE.noSkill,
     tooltip: setFreeTooltip(classId, state?.userName || ''),
     sort: def.sort,
+    // The row shows its 5 energy but is never greyed for it.
+    energy: SET_FREE.energy,
+    energyGate: false,
     // The handler prompts at once; the conditions never check energy (lose_energy stops at 0).
     durationMs: 0,
   };

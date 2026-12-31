@@ -8,7 +8,7 @@
  *   limit on public streets only (animal_sadness.js getSadnessMax 126-151), so a place of your own
  *   holds twice what a public street of the same width does.
  * - A grown Chicken never eats; a Chick eats Grain to grow (js/animal-husbandry.js BABY_ANIMALS).
- * - Set Free lets a Chicken or a Butterfly go (js/animal-set-free.js SET_FREE).
+ * - Set Free lets a Chicken, a Butterfly or a Piggy go (js/animal-set-free.js SET_FREE).
  *
  * Words are ours: plain, no em-dashes.
  */
@@ -21,6 +21,7 @@ import { andList, esc, fmt } from './parts.mjs';
 export const OWN_PLACES = 'your home street, back yard, house, Tower, treehouse or apartment';
 const WIDTH = 1000;
 
+const orList = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} or ${list.at(-1)}` : list[0] || '');
 const pct = (share) => `${Math.round(share * 100)}%`;
 const cardsLine = () => {
   const [best, next] = [...CROWD_CARDS].sort((a, b) => a.share - b.share).reverse();
@@ -53,7 +54,7 @@ function chickenFoodLine(d) {
 function setFreeLine(d, classIds = Object.keys(SET_FREE.classes)) {
   const names = classIds.map((c) => d?.entries?.get?.(`animals:${c}`)?.name || c);
   const skill = d?.entries?.get?.(`skills:${SET_FREE.skill}`)?.name || 'Herdkeeping';
-  return `Set Free is how you let ${names.map((n) => `a ${n}`).join(' or ')} go: use it on the animal in a place of your own. It needs ${skill}, costs ${fmt(SET_FREE.energy)} energy and gives ${fmt(SET_FREE.mood)} mood.`;
+  return `Set Free is how you let ${orList(names.map((n) => `a ${n}`))} go: use it on the animal in a place of your own. It needs ${skill}, costs ${fmt(SET_FREE.energy)} energy and gives ${fmt(SET_FREE.mood)} mood.`;
 }
 
 /** The lines for one encyclopedia entry (`animals:npc_chicken`, `skills:herdkeeping_1`), or []. */

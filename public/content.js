@@ -545,6 +545,9 @@ export function getVerbsFor(target, ctx) {
     // animal_naming.js canName 11: owners name and rename anywhere they own, as set free and the rename handler.
     for (const verb of namingVerbs(classId, s, { ...hk, ownYard: hk.ownsPlace })) add(verb.id, verb.label, verb);
     add('talk_to', 'talk to', {
+    // I1263: set free sits under Capture on a Piggy of your own (js/animal-set-free.js).
+    const free = setFreeVerbState(classId, s, { ...hk, ownYard: hk.ownsPlace });
+    if (free) add('set_free', SET_FREE.verb, free);
       sort: 90,
       tooltip: 'I have something to tell you!',
     });

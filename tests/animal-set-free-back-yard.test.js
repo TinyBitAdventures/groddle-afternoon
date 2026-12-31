@@ -6,8 +6,8 @@
  * (items/npc_chicken.js 359-391, npc_butterfly.js 320-352). Ours offered it only on the home
  * street (content.js husbandryCtx ownYard: RH_HOME_EXT), so a back yard animal (the house's ground
  * floor, RH_HOME_INT) had no row. Now it follows ownsPlace (homeContext inHome && owned), as
- * capture's own-place rule already did. Piggies have no set free in Glitch: Herdkeeping's capture,
- * then Release from the pack (hogtied_piggy.js verbs.release).
+ * capture's own-place rule already did. Piggies had no set free in Glitch (Herdkeeping's capture, then
+ * Release from the pack, hogtied_piggy.js verbs.release); ours have it at home since I1263.
  * Run: node --test tests/animal-set-free-back-yard.test.js
  */
 import { describe, it } from 'node:test';
@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createAnimalState } from '../public/js/animals.js?v=c2427d30';
 import { getVerbsFor } from '../public/content.js?v=f3ac60f2';
-import { SET_FREE } from '../public/js/animal-set-free.js?v=6fcd8355';
+import { SET_FREE, applySetFree, setFreePrompt } from '../public/js/animal-set-free.js?v=6fcd8355';
 
 const GSJS = join(import.meta.dirname, '../../glitch-GameServerJS/items');
 const LEARNED = ['herdkeeping_1'];
@@ -55,9 +55,27 @@ describe('set free in any place you own (back yard chat 12-19)', () => {
     assert.equal(row.reason, SET_FREE.noSkill);
   });
 
-  it('a Piggy has no set free (Glitch: capture, then Release from the pack)', () => {
-    const ids = verbs('npc_piggy', { streetTsid: 'RH_HOME_INT', ownsPlace: true }).map((v) => v.id);
-    assert.equal(ids.includes('set_free'), false);
-    assert.ok(ids.includes('capture'), ids.join(','));
+  it('a Piggy of your own has it under Capture, for 5 energy (I1263, ours)', () => {
+    for (const streetTsid of ['RH_HOME_INT', 'RH_HOME_EXT', 'MPH_42_IN']) {
+      const rows = verbs('npc_piggy', { streetTsid, ownsPlace: true });
+      const ids = rows.map((v) => v.id);
+      assert.equal(ids[ids.indexOf('capture') + 1], 'set_free', ids.join(','));
+      const row = rows.find((v) => v.id === 'set_free');
+      assert.equal(row.enabled, true);
+      assert.equal(row.energy, SET_FREE.energy);
+    }
+    assert.equal(verbs('npc_piggy', { streetTsid: 'LA5101', ownsPlace: false }).some((v) => v.id === 'set_free'), false);
+    assert.equal(verbs('npc_piggy', { streetTsid: 'MPH_42_IN', ownsPlace: true, learned: [] }).find((v) => v.id === 'set_free').reason, SET_FREE.noSkill);
+  });
+
+  it('low energy never greys it, and it costs what the Chicken costs', () => {
+    const row = getVerbsFor({ classId: 'npc_piggy', state: createAnimalState('npc_piggy') }, { pc: { ...pc, energy: 1 }, inv: {}, learned: LEARNED, streetTsid: 'RH_HOME_INT', ownsPlace: true }).find((v) => v.id === 'set_free');
+    assert.equal(row.enabled, true);
+    const me = { energy: 100, maxEnergy: 100, mood: 50, maxMood: 100 };
+    const res = applySetFree('npc_piggy', me, 0);
+    assert.deepEqual(res.slugs, { mood: 20, energy: 5 });
+    assert.ok(res.line);
+    assert.equal(setFreePrompt('npc_piggy', 'Truffle'), 'Are you sure you want to let your piggy named Truffle out into the wilderness?');
+    for (const line of SET_FREE.classes.npc_piggy.responses) assert.doesNotMatch(line, /[\u2013\u2014]|Glitch/);
   });
 });

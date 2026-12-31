@@ -113,12 +113,13 @@ describe('G284: set free', () => {
     assert.equal(setFreeGoneLine('npc_butterfly', 'Flit'), 'The butterfly named Flit has gone to enjoy its life in the wilderness.');
     assert.equal(setFreeResponse('npc_chicken', 0), 'What-what? Freedom? FREEDOM!');
     assert.equal(setFreeResponse('npc_butterfly', 0.999), 'l8r g8r!!!');
-    assert.equal(canSetFree('npc_piggy'), false);
+    assert.equal(canSetFree('npc_piggy'), true); // I1263, ours
+    assert.equal(canSetFree('npc_batterfly'), false);
   });
 
   it('only where you own the place; Herdkeeping or a reason', () => {
     assert.equal(setFreeVerbState('npc_chicken', {}, { ownYard: false, learned: ['herdkeeping_1'] }), null);
-    assert.equal(setFreeVerbState('npc_piggy', {}, { ownYard: true, learned: ['herdkeeping_1'] }), null);
+    assert.equal(setFreeVerbState('npc_batterfly', {}, { ownYard: true, learned: ['herdkeeping_1'] }), null);
     const no = setFreeVerbState('npc_chicken', {}, { ownYard: true, learned: [] });
     assert.equal(no.enabled, false);
     assert.equal(no.reason, SET_FREE.noSkill);
