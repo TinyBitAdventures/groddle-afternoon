@@ -16,14 +16,15 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
+import { HAS_SITE, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { reactionsFile, reactionsJson } from '../tools/build-reactions.mjs';
-import { linkSegments } from '../public/js/chat-links.js?v=0f348f89';
+import { linkSegments } from '../public/js/chat-links.js?v=abc82c0a';
 import { NAMES_SHOWN, PICKER_COLUMNS, REACTIONS, pickerMove } from '../public/js/chat-reactions.js?v=e2534d9c';
 import { NOTICE_MAX, communityNoticeHtml, communityNoticesFrom, normalCommunityNotice } from '../public/js/community-notices.js?v=f676c372';
-import { EARLIER_MAX, WEB_TAG, chatLine, historyKey, mergeEarlier, oldestLid, shownName } from '../public/js/groups.js?v=bd6faef5';
-import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=92ce4f1b';
-import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=af239511';
+import { EARLIER_MAX, chatLine, historyKey, mergeEarlier, oldestLid } from '../public/js/groups.js?v=adb697fb';
+import { WEB_MARK, webMark } from '../public/js/name-marks.js?v=afec3a32';
+import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=3c7b9619';
+import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=6b13a4c1';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -301,15 +302,20 @@ describe('the routes (src/Community.php, CommunityPages.php, AdminCommunity.php)
 });
 
 describe('the game\'s chat kept for good, on the website and in the drawer (ChatHistory, groups.js, player-im.js)', () => {
-  it('a line said on the website shows (web) after the name in the game', () => {
+  it('a line said on the website has a small globe after the name, and the name stays the player\'s own', () => {
     const l = chatLine({ id: 7, name: 'Ada', text: 'hi', at: 5, lid: 9, web: true });
-    assert.equal(l.web, true);
-    assert.equal(shownName(l), `Ada ${WEB_TAG}`);
-    assert.equal(shownName(chatLine({ id: 7, name: 'Ada', text: 'hi', lid: 9 })), 'Ada');
+    assert.deepEqual([l.web, l.name], [true, 'Ada']);
     assert.equal(chatLine({ id: 7, name: 'Ada', text: 'hi', web: 'yes' }).web, false);
     const feature = read('public/js/features/groups-feature.js');
-    assert.match(feature, /name: shownName\(line\)/, 'the drawer');
-    assert.match(feature, /el\('b', \{\}, `\$\{shownName\(line\)\}: `\)/, 'the old chat box');
+    assert.match(feature, /name: line\.name, web: line\.web === true/, 'the drawer');
+    assert.match(feature, /line\.web \? \[webMark\(\)\] : \[\]/, 'the old chat box');
+    assert.match(read('public/js/features/chat-threads-feature.js'), /name: l\.name,\s*web: l\.web,/, 'a thread');
+    assert.match(read('public/js/ui/social-drawer.js'), /line\.web \? \[webMark\(document\)\] : \[\]/);
+    const doc = { createElement: () => ({ at: {}, setAttribute(k, v) { this.at[k] = v; } }) };
+    const mark = webMark(doc);
+    assert.deepEqual([mark.at.role, mark.at['aria-label'], mark.at.title], ['img', 'Said on the website', 'Said on the website']);
+    assert.equal(mark.innerHTML, WEB_MARK.svg);
+    if (HAS_SITE) assert.ok(readFileSync(join(SITE_DIR, 'src/CommunityPages.php'), 'utf8').includes(WEB_MARK.svg), 'the site draws the same one');
   });
 
   it('earlier channel lines come from the site, before the oldest one, each once, blocks left out', () => {

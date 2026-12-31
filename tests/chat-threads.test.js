@@ -20,9 +20,9 @@ import {
   summaryText,
   threadTarget,
 } from '../public/js/chat-threads.js?v=6357fce1';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=27ccac83';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b69e6ca0';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
-import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=77170046';
+import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=1ff3d04f';
 import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=7a7aca55';
 import { channelOpts, normalLine } from '../public/js/player-im.js?v=3c7b9619';
 import { SETTINGS_COPY, mountPresenceSetting } from '../public/js/account-forms.js?v=9c510949';
@@ -159,11 +159,12 @@ describe('threads: the Social drawer', () => {
     const at = Date.now();
     r.drawer.threads.setReplies('l:100', [
       { name: 'Ada', text: 'me', playerId: 7, at, rk: 'l:200' },
-      { name: 'Cy (web)', text: 'me too https://groddleafternoon.com', playerId: 11, at: at + 1, rk: 'l:201' },
+      { name: 'Cy', web: true, text: 'me too https://groddleafternoon.com', playerId: 11, at: at + 1, rk: 'l:201' },
     ]);
     const rows = r.rows();
     assert.equal(rows.length, 3);
-    assert.match(rows[2].textContent, /Cy \(web\)/);
+    assert.equal(rows[2].querySelector('.web-mark')?.getAttribute('aria-label'), 'Said on the website');
+    assert.equal(rows[1].querySelector('.web-mark'), null);
     assert.ok(rows[2].querySelector('a'), 'links in replies');
     assert.equal(r.t.data.socialThreadReplies, '2');
     assert.equal(r.log().querySelectorAll('[data-thread-reply]').length, 0, 'a reply takes no thread');
@@ -307,7 +308,7 @@ describe('threads: the feature, and IM replies', () => {
     client.emit('msg:thread_said', { channel: 'global', parent: 50, line: { id: 11, name: 'Cy', text: 'hi', at: 2, lid: 60, web: true }, n: 5, last: { id: 11, name: 'Cy' } });
     const t = r.drawer.threads.get('l:50');
     assert.equal(t.n, 5);
-    assert.equal(t.replies[0].name, 'Cy (web)');
+    assert.deepEqual([t.replies[0].name, t.replies[0].web], ['Cy', true]);
     assert.equal(t.replies[0].rk, 'l:60');
     client.emit('msg:thread_said', { channel: 'global', parent: 50, line: { id: 13, name: 'Zed', text: 'blocked', at: 3, lid: 61 }, n: 6, last: { id: 13, name: 'Zed' } });
     assert.equal(r.drawer.threads.get('l:50').replies.length, 1);

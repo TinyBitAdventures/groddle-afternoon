@@ -117,10 +117,10 @@ import {
   historyKey,
   mergeEarlier,
   oldestLid,
-  shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=a5a88483';
+} from '../groups.js?v=adb697fb';
+import { webMark } from '../name-marks.js?v=afec3a32';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { appendLinkedText } from '../chat-links.js?v=abc82c0a';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
@@ -296,7 +296,7 @@ function createSession(engine, client) {
   // REACTIONS: a line's reaction key from its id (js/chat-reactions.js).
   const drawerLine = (line) => (line.note
     ? { note: true, text: line.text, ...(line.event ? { event: line.event } : {}) }
-    : { name: shownName(line), text: line.text, mine: line.id === userId(), at: line.at, playerId: line.id, rk: reactKey(line.lid), edited: line.edited || 0, revisions: line.revisions || null });
+    : { name: line.name, web: line.web === true, text: line.text, mine: line.id === userId(), at: line.at, playerId: line.id, rk: reactKey(line.lid), edited: line.edited || 0, revisions: line.revisions || null });
   async function slowPress(channel, btn) {
     const on = !slowUntil(list?.chatHelp, channel);
     btn.disabled = true;
@@ -798,7 +798,7 @@ function createSession(engine, client) {
       const li = el('li', line.note ? { class: 'is-note' } : {});
       if (line.note) appendLinkedText(li, line.text, { styles: false });
       else {
-        li.append(el('b', {}, `${shownName(line)}: `));
+        li.append(el('b', {}, line.name), ...(line.web ? [webMark()] : []), ': ');
         appendLinkedText(li, line.text);
       }
       return li;

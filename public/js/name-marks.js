@@ -8,7 +8,9 @@
  *   Buddies list and picks how long they stay; they show in Buddies and in who is around, and end by themselves.
  *   The site keeps and filters them (StatusWords.php) and the server tells a change at once (status_words.go).
  *
- * Ours: Glitch had neither. Words are drawn as text, never as markup.
+ * - THE GLOBE: said from the website, not from inside the game.
+ *
+ * Ours: Glitch had none of them. Words are drawn as text, never as markup.
  */
 
 const listeners = new Set();
@@ -40,6 +42,26 @@ export function teamMark(id, doc = document) {
   s.setAttribute('class', 'team-mark');
   s.setAttribute('title', TEAM_TEXT.tip);
   s.textContent = TEAM_TEXT.mark;
+  return s;
+}
+
+// —— Said on the website ——
+
+export const WEB_MARK = Object.freeze({
+  tip: 'Said on the website',
+  // A plain little globe (Austin 2026-12-30, in place of "(web)"). The site's CommunityPages.php has the same one, for
+  // a page without scripts.
+  svg: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.2"/><path d="M8 1.8c-3.4 3.4-3.4 9 0 12.4M8 1.8c3.4 3.4 3.4 9 0 12.4M2 8h12"/></svg>',
+});
+
+/** The mark beside the name of a line said on the website's /chat/ (the server's webchat.go). */
+export function webMark(doc = document) {
+  const s = doc.createElement('span');
+  s.setAttribute('class', 'web-mark');
+  s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', WEB_MARK.tip);
+  s.setAttribute('title', WEB_MARK.tip);
+  s.innerHTML = WEB_MARK.svg;
   return s;
 }
 

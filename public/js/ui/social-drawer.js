@@ -123,7 +123,7 @@ import { IM_VERB_ID } from '../player-im.js?v=3c7b9619';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=abc82c0a';
 import { EXTRAS_TEXT } from '../chat-extras.js?v=7918266b';
-import { isTeam, onNameMarks, statusControl, statusNode, teamMark } from '../name-marks.js?v=c2173103';
+import { isTeam, onNameMarks, statusControl, statusNode, teamMark, webMark } from '../name-marks.js?v=afec3a32';
 import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=1a560485';
 import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=d93172fe';
 import { bindCommandList } from './command-list.js?v=80b4252b';
@@ -1847,7 +1847,7 @@ export function mountSocialDrawer({
     else who.textContent = line.mine ? 'You' : line.name || 'Someone';
     // I899: a message of several lines starts under the name, so its lines stand together.
     const team = online ? teamMark(line.playerId, document) : null;
-    p.append(who, ...(team ? [team] : []), document.createTextNode(String(line.text ?? '').includes('\n') ? '\n' : ' '));
+    p.append(who, ...(team ? [team] : []), ...(line.web ? [webMark(document)] : []), document.createTextNode(String(line.text ?? '').includes('\n') ? '\n' : ' '));
     // LINKS (js/chat-links.js): the addresses in what was said are links (text nodes only).
     const card = extras?.lineCard(line.rk);
     if (card) p.append(card);
@@ -2461,6 +2461,7 @@ export function mountSocialDrawer({
       note: Boolean(line.note),
       mine: Boolean(line.mine),
       feat: Boolean(line.feat),
+      web: line.web === true,
       at: Number(line.at) || Date.now(),
       // RIGHTCLICK: who said it (their name opens their menu); 0 for a line no player said.
       playerId: Number.isFinite(playerId) && playerId > 0 ? Math.floor(playerId) : 0,

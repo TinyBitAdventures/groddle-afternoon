@@ -423,7 +423,7 @@ export function chatLine(m) {
   const text = String(m?.text ?? '').slice(0, CHAT_MAX_CHARS);
   if (!id || !text) return null;
   // lid: the line's id for reactions (the server's reactions.go), 0 without one.
-  // web: said on the website's /chat/ (groddle-afternoon-server webchat.go); shown as "(web)" after the name.
+  // web: said on the website's /chat/ (groddle-afternoon-server webchat.go); a small globe after the name (name-marks.js webMark).
   return {
     id,
     name: str(m?.name, 32) || UNNAMED_PLAYER,
@@ -434,14 +434,6 @@ export function chatLine(m) {
     edited: Math.max(0, Math.floor(Number(m?.edited)) || 0),
     revisions: Array.isArray(m?.revisions) ? m.revisions : null,
   };
-}
-
-/** The tag after the name of a line said on the website. */
-export const WEB_TAG = '(web)';
-
-/** PURE: the name a chat line shows: with WEB_TAG when it was said on the website. */
-export function shownName(line) {
-  return line?.web ? `${line.name} ${WEB_TAG}` : String(line?.name || '');
 }
 
 /**

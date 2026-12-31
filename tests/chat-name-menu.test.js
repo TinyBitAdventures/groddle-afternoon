@@ -12,7 +12,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ecedba4a';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b69e6ca0';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { browserMenuPolicy } from '../public/js/ui/context-guard.js?v=0f71ac17';
 
@@ -138,7 +138,7 @@ describe('the sender\'s id on every line path', () => {
   });
 
   it('Global, groups, Live Help and the Trade Channel (groups-feature), the party and IMs', () => {
-    assert.match(src('js/features/groups-feature.js'), /const drawerLine = \(line\) => \(line\.note\s*\?\s*\{ note: true, text: line\.text(?:, \.\.\.\(line\.event \? \{ event: line\.event \} : \{\}\))? \}\s*:\s*\{ name: shownName\(line\), text: line\.text, mine: line\.id === userId\(\), at: line\.at, playerId: line\.id, rk: reactKey\(line\.lid\)/);
+    assert.match(src('js/features/groups-feature.js'), /const drawerLine = \(line\) => \(line\.note\s*\?\s*\{ note: true, text: line\.text(?:, \.\.\.\(line\.event \? \{ event: line\.event \} : \{\}\))? \}\s*:\s*\{ name: line\.name, web: line\.web === true, text: line\.text, mine: line\.id === userId\(\), at: line\.at, playerId: line\.id, rk: reactKey\(line\.lid\)/);
     assert.match(src('js/features/party-feature.js'), /social\?\.push\('party', \{ name, text, mine: Number\(msg\.id\) === me\(\), at: Number\(msg\.at\) \|\| Date\.now\(\), playerId: Number\(msg\.id\) \|\| 0, rk: lineKey\(msg\.lid\) \}\)/);
     assert.match(src('js/player-im.js'), /playerId: mine \? 0 : Number\(line\.from\) \|\| 0/);
   });

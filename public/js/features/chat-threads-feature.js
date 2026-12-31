@@ -25,12 +25,12 @@
  *
  * QA: canvas data threadLast (the last thing that happened); window.groddleThreads.
  */
-import { applyLineEdit } from '../chat-edit.js?v=e70b37b8';
-import { THREAD_TEXT, replyFrame, siteKey, threadTarget } from '../chat-threads.js?v=aabb3252';
-import { chatLine, shownName } from '../groups.js?v=e47f977e';
-import { drawerLine, normalLine } from '../player-im.js?v=a699703d';
+import { applyLineEdit } from '../chat-edit.js?v=061dd4a0';
+import { THREAD_TEXT, replyFrame, siteKey, threadTarget } from '../chat-threads.js?v=6357fce1';
+import { chatLine } from '../groups.js?v=adb697fb';
+import { drawerLine, normalLine } from '../player-im.js?v=3c7b9619';
 import { imKey, lineKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 
 export const CHAT_THREADS_FEATURE_ID = 'chat-threads';
 
@@ -41,7 +41,8 @@ export function replyLine(raw, { me = 0, hidden = () => false } = {}) {
   const l = chatLine(raw);
   if (!l || (l.id !== me && hidden(l.id))) return null;
   return {
-    name: shownName(l),
+    name: l.name,
+    web: l.web,
     text: l.text,
     mine: l.id === me,
     at: l.at || Date.now(),
