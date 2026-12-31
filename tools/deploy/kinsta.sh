@@ -158,3 +158,16 @@ echo "6/6 check"
 for p in / /play/ /play/online/ /play/build.json /restoration/ /early-beginnings/ /changelog/ /musicblocks/ /encyclopedia/ /encyclopedia/items/ /guide/ /items/ /items/apple/ /wp-json/groddle/v1/me; do
 	printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "https://groddleafternoon.com$p?deploy=$RANDOM")" "$p"
 done
+
+# Idea List (Austin 2026-12-30): mark ideas linked to this release as built with its version in Cove,
+# then publish the refreshed Idea List to live so /chat/idea-list/ never falls behind a release.
+if [ "${GRODDLE_SKIP_IDEA_LIST:-0}" != "1" ]; then
+	echo "idea list"
+	COVE_PUBLIC="${GRODDLE_COVE_PUBLIC:-$HOME/Cove/Sites/groddle.localhost/public}"
+	if [ -f "$AUDIT/tools/report-ledger/rl.py" ] && [ -f "$COVE_PUBLIC/wp-content/themes/groddle/bin/explainer.php" ]; then
+		python3 "$AUDIT/tools/report-ledger/rl.py" release-ideas --release "$GAME_REF" --by deploy --go || echo "warning: rl.py release-ideas failed; update Cove ideas manually" >&2
+	fi
+	if [ -f "$COVE_PUBLIC/wp-content/themes/groddle/bin/idea-list.php" ] && [ -f "$HOME/.config/groddle/live-api.env" ]; then
+		(cd "$COVE_PUBLIC" && wp eval-file wp-content/themes/groddle/bin/idea-list.php publish to=live "live=$GAME_REF") || echo "warning: idea-list publish to=live failed (fix missing/refused words and rerun idea-list.php publish to=live)" >&2
+	fi
+fi
