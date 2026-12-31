@@ -3160,6 +3160,10 @@ function urlRouteSetup(engine) {
   } catch { /* ignore */ }
   if (!candidate) return;
   urlRouteDone = true;
+  // A link from the web chat (/play/online/#route=<streets>): read once, so a reload does not ask again.
+  if (candidate.startsWith('#')) {
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* the hash stays */ }
+  }
   // I1371: it shows its card, and your own route stays until you say so. Its name is not shown: no word filter has read an address.
   loadGraph().then(() => engine.afterStreetCard?.()).then(() => {
     const decoded = decodeRouteShare(candidate, { validStreet: (t) => validKnownStreet(engine, t) });

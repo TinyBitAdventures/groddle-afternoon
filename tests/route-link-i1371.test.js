@@ -149,4 +149,6 @@ it('an address with a route in it shows the card too, without its name', () => {
   const setup = f.slice(f.indexOf('function urlRouteSetup'), f.indexOf('function demoSetup'));
   assert.match(setup, /openSharedRoute\(engine, \{ stops: decoded\.stops \}\)/);
   assert.doesNotMatch(setup, /importRouteFromText/);
+  // The online page drops everything after a ?, so the web chat's link is a # one, and it is read once.
+  assert.match(setup, /startsWith\('#'\)[^]*replaceState/);
 });
