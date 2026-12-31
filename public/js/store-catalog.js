@@ -1929,6 +1929,12 @@ export const STORE_CATALOG = Object.freeze([
         "desc": "Contains one (1) Series 1 Cubimal. Open it up to find out which one is inside. Collect them all!"
       },
       {
+        "classTsid": "cubimal_package_2",
+        "label": "Cubimal Series 2 Box",
+        "cost": 5500,
+        "desc": "Contains one (1) Series 2 Cubimal. Open it up to find out which one is inside. Collect 'em all!"
+      },
+      {
         "classTsid": "bag_cubimal_case",
         "label": "Cubimal Case",
         "cost": 550,
@@ -2017,12 +2023,6 @@ export const STORE_CATALOG = Object.freeze([
         "label": "Toxic Moon Party Pack Taster",
         "cost": 220,
         "desc": "One secluded and totally transient lunar location. When activated, temporary party spot includes ingredients for cocktails, sparkly rocks for space-mining, and a notable lack of gravity, for super-awesome-space-jumpiness."
-      },
-      {
-        "classTsid": "cubimal_package_2",
-        "label": "Cubimal Series 2 Box",
-        "cost": 5500,
-        "desc": "Contains one (1) Series 2 Cubimal. Open it up to find out which one is inside. Collect 'em all!"
       },
       {
         "classTsid": "party_pack_taster_val_holla",
