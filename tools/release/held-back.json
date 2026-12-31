@@ -37,7 +37,7 @@
     {
       "id": "winter-block",
       "switch": "js/winter-block.js WINTER_QUARTERS open: false; a development site gets the street from node tools/waiting-streets.mjs --local",
-      "ruling": "Austin 2026-12-30 (I1315): \"I'd be curious to develop locally, a single block of our own creation using Tiny Speck's own art on a winter street close to a subway.\" 2026-12-31: testers have a copy of the street under construction in the Testers' Lab (js/model-home.js LAB_STREET), with nothing for sale. Later that day: everyone sees its sign on Snullin Ballin, Coming Soon on the post, and one way on it, Model Houses: a street of four furnished homes, none for sale (\"Folks should be able to see the model homes but not see anything else\"), so What's new may name the model homes and the sign, never the street, its lots or a price, until he opens it.",
+      "ruling": "Austin 2026-12-30 (I1315): \"I'd be curious to develop locally, a single block of our own creation using Tiny Speck's own art on a winter street close to a subway.\" 2026-12-31: everyone sees its sign on Snullin Ballin, Coming Soon on the post, and one way on it, Model Houses: a street of four furnished homes, none for sale, and the Testers' Lab's card is a free ride to it (\"Folks should be able to see the model homes but not see anything else\"), so What's new may name the model homes and the sign, never the street, its lots or a price, until he opens it.",
       "subjects": [
         "👌 IMPROVE: Testers can visit Snowfall Quarter from the Lab, under construction (I1315)",
         "👌 IMPROVE: The Lab's snowy street and its homes are for testers alone (I1315)",
@@ -50,7 +50,8 @@
         "📦 NEW: Snowfall Quarter homes: four winter houses to pick from, rooms to match, and a Lab card (I1315)",
         "👌 IMPROVE: Snowfall Quarter homes are one of four winter houses, their owner's pick (I1315)",
         "👌 IMPROVE: Snowfall Quarter's model homes let testers in where the street is laid (I1315)",
-        "👌 IMPROVE: Snowfall Quarter leads off Stenina Jora, in the ice caves (I1315)"
+        "👌 IMPROVE: Snowfall Quarter leads off Stenina Jora, in the ice caves (I1315)",
+        "🔧 BUILD: The waiting winter block holds ten homes, with signposts at both ends"
       ]
     },
     {

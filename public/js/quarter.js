@@ -73,9 +73,9 @@ import { homeKindRow, isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=f3c6975a';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=e9759562';
-import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName, SNOW_HOUSE_PICKS, snowHouseSprite } from './lot-houses.js?v=dd492347';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName, SNOW_HOUSE_PICKS, snowHouseSprite } from './lot-houses.js?v=54249699';
 import { BOG_QUARTERS } from './bog-quarters.js?v=8857e634';
-import { WINTER_QUARTERS } from './winter-block.js?v=d6c68581';
+import { WINTER_QUARTERS } from './winter-block.js?v=b63b6c01';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=225f037f';
 import {
   BOG_APARTMENT_BUILDINGS,
@@ -139,6 +139,12 @@ const SOON_NOTE = Object.freeze({ sprite: 'jethimadh_tower_sign_comingsoon', w: 
 export const QUARTER_POL = Object.freeze({ uid: 'gf01', label: 'GF Quarter LHang 01', price: 4000 });
 /** A Bottletree home's (js/bog-quarters.js): one of the two middle sizes Shimla Mirch's quarters sold, at what a Quarter lot costs (Austin 2026-12-29: the same rules and price). */
 export const BOTTLETREE_HOME_POL = Object.freeze({ uid: 'sm_medium_01', label: 'SM Medium 01', cost: 5000, price: QUARTER_POL.price });
+/**
+ * A snow home's (js/winter-block.js): Glitch's snowy houses were its Aranna ones, 5,000 to 10,000; ours are
+ * all one size, with twice the floor of a Medium Alakol (120,000) and about as much as a Large (200,000), and any of four looks.
+ * PROPOSED 2026-12-31, Austin's to settle before the street opens ("open for ideas for pricing").
+ */
+export const SNOW_HOME_POL = Object.freeze({ uid: 'ara_l1', label: 'Aranna Large 01', cost: 10000, price: 150000 });
 export const APARTMENT_POL = Object.freeze({ uid: 'apt01', label: 'Apartment 1', price: 1500 });
 
 /** pols_sellHouse 126-158: selling back pays Math.floor(cost * 0.8); 4/5 in whole numbers, so no float rounding. */
@@ -253,7 +259,7 @@ const winterQuarter = (q) => Object.freeze({
   hubId: q.hubId,
   hubName: q.hubName,
   had: q.had,
-  pol: QUARTER_POL,
+  pol: SNOW_HOME_POL,
   blocks: Object.freeze(q.blocks.map((block) => Object.freeze({ tsid: block.tsid, quarter: q.id, x: block.x, y: block.y, nums: Object.freeze(block.lots.map(([num]) => num)), lotXs: Object.freeze(block.lots.map(([, x]) => x)), signX: block.signX, layout: block.layout, winter: block }))),
 });
 

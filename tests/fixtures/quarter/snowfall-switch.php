@@ -74,7 +74,7 @@ function ask(string $home, mysqli $root, array $argv, bool $opened = false): arr
         $now = time();
         $at = static fn (int $s): string => gmdate('Y-m-d H:i:s', $s);
         foreach ([ADA, BO, CY] as $id) {
-            $state = ['inventory' => (object) [], 'player' => ['currants' => 20000, 'level' => 40], 'systems' => ['home' => ['owned' => true, 'style' => 'meadow', 'lotHouse' => ['lab' => true, 'picked' => true, 'sprite' => 'k03_igloo_01']], 'quests' => ['active' => (object) [], 'completed' => []], 'features' => ['homes' => (object) [], 'home-swap' => ['on' => true]]]];
+            $state = ['inventory' => (object) [], 'player' => ['currants' => 200000, 'level' => 40], 'systems' => ['home' => ['owned' => true, 'style' => 'meadow', 'lotHouse' => ['lab' => true, 'picked' => true, 'sprite' => 'k03_igloo_01']], 'quests' => ['active' => (object) [], 'completed' => []], 'features' => ['homes' => (object) [], 'home-swap' => ['on' => true]]]];
             $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $at($now - 86400), "player-{$id}"]);
             $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize(['administrator' => true])]);
             $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, "Zz P{$id}", "zz p{$id}", $at($now - 86400)]);
@@ -126,7 +126,7 @@ function ask(string $home, mysqli $root, array $argv, bool $opened = false): arr
         $a = $signed(Quarter::CLAIM, 'claimRoute', ['id' => BO, 'street' => MEADOW, 'lot' => 1105]);
         $out['buyMeadow'] = [$a['http'], $a['status'] ?? $a['code']];
         $out['meadowAs'] = array_map(static fn (array $r): int => (int) $r['home_house'], $db->rows("SELECT home_house FROM {$t} WHERE user_id = ?", [BO]));
-        $a = $signed(Quarter::MOVE, 'moveRoute', ['id' => BO, 'street' => SNOW, 'lot' => 1134, 'fromStreet' => MEADOW, 'fromLot' => 1105]);
+        $a = $signed(Quarter::MOVE, 'moveRoute', ['id' => BO, 'street' => SNOW, 'lot' => 1126, 'fromStreet' => MEADOW, 'fromLot' => 1105]);
         $out['move'] = [$a['http'], $a['status'] ?? $a['code'], $held(BO)];
         $db->execute("UPDATE {$t} SET street = ?, lot = 1105 WHERE user_id = ?", [MEADOW, BO]);
         // A row for the snowy lot already in the table, picked and all: as if one had slipped in.

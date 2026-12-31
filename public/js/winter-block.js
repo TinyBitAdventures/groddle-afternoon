@@ -33,9 +33,8 @@
  * it: Model Houses, a street of their own with one of each house, furnished, to walk through (`models`; js/snow-homes.js
  * SNOW_MODEL_STREET). The blocks with homes for sale come after that street on the day they open.
  *
- * Testers have a copy of it under construction (Austin 2026-12-31: "lab testers should see it in the lab's teleporter", "show
- * them as under construction"): a street of its own, js/model-home.js LAB_STREET, with the same snow and houses and no lot
- * at all, so nothing on it can be bought (tools/winter-block.mjs labWinterStreet).
+ * The Testers' Lab's card takes a tester to that same street, free (Austin 2026-12-31: "I also don't want lab testers to
+ * accidentally purchase them before opening for everyone"): there is no other copy, and no lot on it.
  *
  * A block: `floor` the walk line, `width`, `sky` { base, from }: the street its far layers are from, and where along it they
  * start; `lots` [the ## of its number (its place along the street in hundredths), x, the For Sale house]; `props` what else
@@ -94,37 +93,53 @@ export const WINTER_QUARTERS = freeze([
         tsid: 'GQRSF1100BLOCK1',
         x: 1,
         y: 1,
-        width: 4000,
+        width: 7800,
         floor: -110,
         sky: { base: 'GDOOS17UPNJ2HT7', from: 250 },
-        signX: -1690,
+        // Ten houses, five to a side of the signpost, and a signpost at either end (Austin 2026-12-31).
+        signX: 0,
+        endX: 3680,
         layout: 'snow-home',
         lots: [
-          [18, -1280, 'k03_igloo_01'],
-          [34, -640, 'k03_snowcastle_01'],
-          [50, 0, 'k03_logcabin_01'],
-          [66, 640, 'k03_gingerbreadhouse_01'],
-          [82, 1280, 'k03_igloo_01'],
+          [10, -3120, 'k03_logcabin_01'],
+          [18, -2480, 'k03_igloo_01'],
+          [26, -1840, 'k03_snowcastle_01'],
+          [35, -1200, 'k03_gingerbreadhouse_01'],
+          [43, -560, 'k03_igloo_01'],
+          [57, 560, 'k03_logcabin_01'],
+          [65, 1200, 'k03_snowcastle_01'],
+          [74, 1840, 'k03_gingerbreadhouse_01'],
+          [82, 2480, 'k03_igloo_01'],
+          [90, 3120, 'k03_snowcastle_01'],
         ],
         props: [
-          // Behind the houses, a tree in each gap; the middle one is dressed.
-          ['back', 'k03_tree01_snow_02', -1905, 6, 300, 455],
-          ['back', 'k03_tree02_snow_02', -960, 8, 340, 450],
-          ['back', 'k03_tree02_snow_01', -318, 6, 360, 444],
-          ['back', 'k03_tree01_snow_01', 322, 8, 300, 456],
-          ['back', 'k03_tree02_snow_02', 962, 6, 350, 463, { flip: true }],
-          ['back', 'k03_tree01_snow_02', 1745, 6, 300, 455, { flip: true }],
+          // Behind the houses, a tree in each gap but the middle one, where the signpost has the sky to itself; two are dressed.
+          ['back', 'k03_tree01_snow_02', -3800, 6, 300, 455],
+          ['back', 'k03_tree02_snow_02', -2800, 8, 340, 450],
+          ['back', 'k03_tree01_snow_01', -2160, 8, 300, 456],
+          ['back', 'k03_tree02_snow_01', -1520, 6, 360, 444],
+          ['back', 'k03_tree01_snow_02', -880, 6, 300, 455, { flip: true }],
+          ['back', 'k03_tree02_snow_02', 880, 6, 350, 463, { flip: true }],
+          ['back', 'k03_tree01_snow_01', 1520, 8, 300, 456, { flip: true }],
+          ['back', 'k03_tree02_snow_01', 2160, 6, 360, 444, { flip: true }],
+          ['back', 'k03_tree01_snow_02', 2800, 6, 300, 455],
+          ['back', 'k03_tree02_snow_02', 3810, 8, 340, 450, { flip: true }],
           // On the snow.
-          ['ground', 'k03_pond_01', 330, -44, 520, 92],
-          ['ground', 'k03_footprint_03', -1420, -34, 460, 76],
-          ['ground', 'k03_footprint_03', 1010, -38, 460, 76],
-          ['front', 'k03_snowman_01', -1030, -14, 104, 118],
-          ['front', 'k03_candycane_01', -290, -6, 58, 135],
-          ['front', 'k03_treetrunk_01', 1005, -12, 150, 121],
-          ['front', 'k03_snowball_01', 1560, -8, 58, 61],
+          ['ground', 'k03_pond_01', -1530, -44, 520, 92],
+          ['ground', 'k03_footprint_03', -2820, -34, 460, 76],
+          ['ground', 'k03_footprint_03', -300, -38, 460, 76],
+          ['ground', 'k03_footprint_03', 1010, -34, 460, 76],
+          ['ground', 'k03_pond_01', 2170, -44, 520, 92, { flip: true }],
+          ['ground', 'k03_footprint_03', 3560, -38, 460, 76],
+          ['front', 'k03_snowball_01', -3420, -8, 58, 61],
+          ['front', 'k03_snowman_01', -2205, -14, 104, 118],
+          ['front', 'k03_candycane_01', -190, -6, 58, 135],
+          ['front', 'k03_snowman_01', 215, -14, 104, 118, { flip: true }],
+          ['front', 'k03_treetrunk_01', 2762, -12, 150, 121],
           // Nearest of all.
-          ['near', 'k03_snowbank_01', -1960, -170, 480, 216],
-          ['near', 'k03_snowbank_01', 1985, -170, 480, 216, { flip: true }],
+          ['near', 'k03_snowbank_01', -3860, -170, 480, 216],
+          ['near', 'k03_snowbank_01', 640, -170, 480, 216],
+          ['near', 'k03_snowbank_01', 3885, -170, 480, 216, { flip: true }],
         ],
       },
     ],
