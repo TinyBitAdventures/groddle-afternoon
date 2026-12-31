@@ -145,6 +145,7 @@ import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v
 import { PLACE_TEXT } from '../chat-places.js?v=529a564d';
 import { isBuddyChat } from '../buddy-chats.js?v=74ceb18c';
 import { SNAP_PICK_ICON, SNAP_PICK_TEXT, backToBox, openSnapPick, putInBox } from '../chat-snap-pick.js?v=fb406842';
+import { followEnd } from './follow-end.js?v=eab8cf24';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
 /** #1361 Option A: optional Focus follows mouse (Chat <-> Game) preference, off by default; it follows the character (js/synced-prefs.js). */
@@ -1331,6 +1332,14 @@ export function mountSocialDrawer({
   const localHead = el('div', { class: 'social-local-head', 'data-social-local-head': '' });
   localHead.append(localBar, whoList);
   const log = el('div', { class: 'social-log', role: 'log', tabindex: '0', 'data-social-log': '' });
+  // #646 / #1431: Buddies and Chats are lists read from the top, not logs read from their end; the end-keeping
+  // above must leave them alone (hiding the chat box makes the log taller, which fired it and jumped the list
+  // to the bottom just after it opened at the top).
+  const listShown = () => {
+    const k = current()?.kind;
+    return k === 'buddies' || k === 'chats';
+  };
+  const logEnd = followEnd(log, { skip: listShown, onBack: () => askEarlier() });
   const pinsBox = el('div', { class: 'social-pins', hidden: true });
   view.append(convHead, viewHead, pinsBox, log);
   // Who is writing in the small chat that shows (js/chat-typing.js). Seen, not read out: it changes all the time.
@@ -2182,7 +2191,7 @@ export function mountSocialDrawer({
     if (typingLine.textContent === text && typingLine.hidden === !text) return;
     typingLine.textContent = text;
     typingLine.hidden = !text;
-    keepLogEnd();
+    logEnd.keep();
   }
 
   /** The row a chat's own button for its earlier lines stands in, the first in the log. */
@@ -2228,7 +2237,7 @@ export function mountSocialDrawer({
     const t = current();
     drawTyping();
     drawPins(t, thread && thread.chat === t.id);
-    const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
+    const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 24 || logEnd.held();
     renderConvHead(t);
     const th = thread && thread.chat === t.id ? thread : null;
     // #223: the search belongs to Activity: anywhere else it is cleared and its glass hidden.
@@ -2327,6 +2336,7 @@ export function mountSocialDrawer({
       if (above > 0) log.scrollTop = Math.max(0, log.scrollTop - above - 8);
     }
     delete log.dataset.jump;
+    logEnd.note();
     if (input && showCompose) {
       const street = streetName();
       const hint = th ? THREAD_TEXT.placeholder : t.placeholder || (isConversation(t.id) ? `Message ${t.label}` : street ? `Say something on ${street}` : 'Say something');
@@ -2663,6 +2673,7 @@ export function mountSocialDrawer({
       const now = lineTop(tk);
       if (Number.isFinite(now)) log.scrollTop = now - from;
       else log.scrollTop = log.scrollHeight;
+      logEnd.note();
     }
     if (focus) {
       const bar = log.querySelector(`[data-thread-open="${CSS.escape(tk)}"]`);
@@ -2936,35 +2947,10 @@ export function mountSocialDrawer({
   // top, and that scroll counted as the player's, so the log no longer kept to its end. A scroll that
   // comes with a new log height is the layout's, never the player's: a log at its end goes back there.
   // The keyboard's own steps (the visual viewport) and the box taking focus keep it there too.
-  let logAtEnd = true;
-  let logSeenH = -1;
-  // #646 / #1431: Buddies and Chats are lists read from the top, not logs read from their end; the end-keeping
-  // above must leave them alone (hiding the chat box makes the log taller, which fired it and jumped the list
-  // to the bottom just after it opened at the top).
-  const listShown = () => {
-    const k = current()?.kind;
-    return k === 'buddies' || k === 'chats';
-  };
-  const keepLogEnd = () => {
-    if (logAtEnd && !listShown()) log.scrollTop = log.scrollHeight;
-  };
-  log.addEventListener('scroll', () => {
-    if (listShown()) return;
-    const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
-    const resized = logSeenH >= 0 && log.clientHeight !== logSeenH;
-    logSeenH = log.clientHeight;
-    if (resized && logAtEnd && !atEnd) {
-      keepLogEnd();
-      return;
-    }
-    logAtEnd = atEnd;
-    if (!atEnd) askEarlier();
-  });
-  if (typeof globalThis.ResizeObserver === 'function') new globalThis.ResizeObserver(keepLogEnd).observe(log);
-  globalThis.visualViewport?.addEventListener?.('resize', keepLogEnd);
+  globalThis.visualViewport?.addEventListener?.('resize', logEnd.keep);
   input?.addEventListener('focus', () => {
-    keepLogEnd();
-    globalThis.requestAnimationFrame?.(keepLogEnd);
+    logEnd.keep();
+    globalThis.requestAnimationFrame?.(logEnd.keep);
   });
 
   // The box wraps and grows up to eight lines, or two fifths of the drawer (js/ui/chat-input.js); Enter
@@ -2995,7 +2981,7 @@ export function mountSocialDrawer({
     });
     newLineButton(input, { before: sendBtn });
     // After bindChatInput's own input listener, which has fitted the box (and so the log) by now.
-    input.addEventListener('input', keepLogEnd);
+    input.addEventListener('input', logEnd.keep);
     input.addEventListener('input', () => typing?.typed(tab, input.value));
   }
   // Before every other submit handler (they listen on the form or on this dock later):

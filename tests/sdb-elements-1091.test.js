@@ -12,7 +12,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import '../public/js/features/index.js?v=6ef0efad'; // the item catalog
+import '../public/js/features/index.js?v=25be298a'; // the item catalog
 import { ensureMiningItems } from '../public/js/mining.js?v=a2e53372';
 import { displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=4291f3fa';
 import { depositChoices } from '../public/js/features/home-storage-feature.js?v=0ab7b838';

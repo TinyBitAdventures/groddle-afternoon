@@ -20,7 +20,7 @@
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import '../public/js/features/index.js?v=6ef0efad';
+import '../public/js/features/index.js?v=25be298a';
 import { BADGE, TWIG } from '../public/js/greeters.js?v=d61e3914';
 import { greetersFeature } from '../public/js/features/greeters-feature.js?v=c0b6b887';
 import { depositChoices, metaOf } from '../public/js/features/home-storage-feature.js?v=0ab7b838';

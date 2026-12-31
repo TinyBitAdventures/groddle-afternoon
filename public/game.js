@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=ca5e9b08';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6ef0efad';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=25be298a';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=9b6ee505';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c2da94a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1338,7 +1338,7 @@ import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=13805111';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=d6463138';
 import { musicBusGain, musicPeak, musicRoom } from './js/music-scale.js?v=b5851b1e';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=5758c002';
-import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=7a386f67';
+import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=c241a6c5';
 import { focusBack, focusWorld, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { bindPackKeys } from './js/ui/pack-keys.js?v=7b756018';
 import { mountLowEnergy } from './js/ui/low-energy.js?v=520e2904';
@@ -1359,10 +1359,10 @@ import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=f
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { colorizeAmounts, mountNotifyView } from './js/notify-view.js?v=8bc5c9cd';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=e65806e5';
-import { mountSocialBig } from './js/ui/social-big.js?v=0982010a';
-import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=e65806e5';
-import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=c75764c1';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=7255f7b0';
+import { mountSocialBig } from './js/ui/social-big.js?v=9cf33657';
+import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=7255f7b0';
+import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=dea39cf8';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=8564dce2';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=f75aaa2a';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=458cf8ed';
@@ -1448,7 +1448,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=f4fc7b50'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=0c0a15a6'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=0f176ba8';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=2d54f3c3';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=205cbcd2';
 import { installIdeaListWindow } from './js/ui/idea-list-window.js?v=2665a8b6';
 import { createMinnAccount } from './js/minn-account.js?v=ff61d470';
@@ -5350,8 +5350,8 @@ const socialDrawer = MODERN_UI
   })
   : null;
 /**
- * LARGE SOCIAL (I1392, js/ui/social-big.js): Social as big as the window, the street in it. It gives way while a window, a
- * card, a loading screen or Decorate needs the whole window, and comes back after.
+ * LARGE SOCIAL (I1392, js/ui/social-big.js): Social as big as the window, the street in it. Windows open over it and a
+ * loading screen fills the street's box; only Decorate, Camera Mode and a race or quest room take the whole window.
  */
 socialBig = MODERN_UI && socialDrawer
   ? mountSocialBig({
@@ -5361,9 +5361,11 @@ socialBig = MODERN_UI && socialDrawer
     phone: TOUCH_PHONE,
     modern: () => modernUi(),
     started: () => Boolean(state.started && !document.body.classList.contains('nx-hide-chat') && !document.body.classList.contains('is-booting')),
-    busy: () => Boolean(panelOnScreen() || panelShell?.open() || isScreenViewOpen() || isScreenFxBlocking() || features.query('homeEditMode', engine) || app?.canvas?.dataset.cameraMode === '1'
+    busy: () => Boolean(features.query('homeEditMode', engine) || app?.canvas?.dataset.cameraMode === '1'
       // A race or a quest room has its own cards round the street; a hall or a party is a place to talk.
       || (engine.transientInstance() && features.query('sharedInstance', engine) !== true)),
+    windowOpen: () => Boolean(panelOnScreen() || panelShell?.open() || isScreenViewOpen() || isScreenFxBlocking()),
+    packWindow: () => bigPackWindow(),
     body: () => (player && !player.destroyed ? { x: player.x, y: player.y, seated: seat.active, acting: Boolean(currentAction) || climb.active } : null),
     sit: () => {
       // Only from standing about: never out of a jump, a climb, a walk, a follow or a job half done.
@@ -5374,6 +5376,12 @@ socialBig = MODERN_UI && socialDrawer
     setData: setCanvasData,
   })
   : null;
+
+/** LARGE SOCIAL: a window that works with the pack under it is open (storage, a trade, a shrine): the pack row shows with it. */
+function bigPackWindow() {
+  const m = openGlitchModal();
+  return Boolean(m && !SIDE_SHEET_IDS.includes(m.id) && !['avatar-panel', 'imagination-panel'].includes(m.id));
+}
 
 /** LARGE SOCIAL: a phone's status bar over the street, in CSS px (--safe-t is a calc(): a probe resolves it). */
 function phoneSafeTop() {
@@ -5488,6 +5496,8 @@ function oneSheetOrDrawer() {
   const was = sheetDrawerSeen;
   sheetDrawerSeen = { sheet, drawer };
   if (!sheet || !drawer || !TOUCH_PHONE || document.documentElement.dataset.ui === 'classic') return;
+  // LARGE SOCIAL: a sheet opens over it, and it is there again after.
+  if (socialBig?.shape()) return;
   if (!was.drawer) panelShell.closeOpen();
   else socialDrawer.present(false);
 }

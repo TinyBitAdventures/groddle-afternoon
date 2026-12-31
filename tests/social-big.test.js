@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REST_AFTER_MS, STREET_SIZE_KEY, bigLayout, bigShape, createStreetSizes, dropOf, listParts, restsNow } from '../public/js/ui/social-big.js?v=0982010a';
+import { REST_AFTER_MS, STREET_SIZE_KEY, bigLayout, bigShape, createStreetSizes, dropOf, listParts, restsNow } from '../public/js/ui/social-big.js?v=9cf33657';
 import { MIN_PACK_HEIGHT, SOCIAL_STAGE_CUT, socialStage } from '../public/js/location-view.js?v=68229b53';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e65806e5';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=7255f7b0';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 
@@ -162,9 +162,20 @@ describe('two chats at once (js/ui/social-drawer.js)', () => {
 describe('in the game', () => {
   const game = read('public/game.js');
   const css = read('public/style.css');
-  it('gives way to anything that needs the whole window, and only sits a Glitch who stands about', () => {
+  it('stays while the game opens a window over it (Austin 2026-12-31: it bounced to the game and back)', () => {
     const block = game.slice(game.indexOf('? mountSocialBig({'), game.indexOf('function phoneSafeTop'));
-    for (const w of ['panelOnScreen()', 'isScreenViewOpen()', 'isScreenFxBlocking()', "'homeEditMode'", 'cameraMode']) assert.ok(block.includes(w), w);
+    const busy = block.slice(block.indexOf('busy: () =>'), block.indexOf('windowOpen: () =>'));
+    const open = block.slice(block.indexOf('windowOpen: () =>'), block.indexOf('packWindow: () =>'));
+    for (const w of ['panelOnScreen()', 'panelShell?.open()', 'isScreenViewOpen()', 'isScreenFxBlocking()']) {
+      assert.ok(!busy.includes(w), `${w} must not send it back to the game`);
+      assert.ok(open.includes(w), `${w} keeps J and Esc for the window`);
+    }
+    for (const w of ["'homeEditMode'", 'cameraMode', 'transientInstance()']) assert.ok(busy.includes(w), w);
+    const rules = css.slice(css.indexOf('/* === LARGE SOCIAL'), css.indexOf('/* === end LARGE SOCIAL'));
+    assert.match(rules, /\.award-screen, [^{]*\.feed-picker[^{]*\{ position: fixed; \}/);
+  });
+  it('only sits a Glitch who stands about', () => {
+    const block = game.slice(game.indexOf('? mountSocialBig({'), game.indexOf('function phoneSafeTop'));
     assert.match(block, /if \(!player \|\| seat\.active \|\| currentAction \|\| climb\.active \|\| !player\.onGround/);
     assert.match(game, /socialRests: \(\) => socialBig\?\.rests\(\) === true/);
   });

@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { ASLEEP_TEXT } from '../public/js/features/realtime-feature.js?v=d6c06aee';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e65806e5';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=7255f7b0';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page as fakePage } from './social-fake-dom.js';
 

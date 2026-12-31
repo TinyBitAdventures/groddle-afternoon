@@ -33,6 +33,7 @@ export default {
       p: [
         'Here to talk more than to play? Press `J`, or the button beside the arrow. Every chat is in a list at the left, a second chat stands beside the one you are in, and your street stays on the screen the whole time: large when you talk on it, small in the corner for any other chat.',
         'Your Glitch sits down as you switch, and your energy stops falling while you stay put. Click the street to walk about, and it falls as usual until you are still again. **Back to the game**, or `J` again, brings everything back.',
+        'You can still play. Vendors, the Map, quests and badges open over the chat, and it is right there when you close them.',
         'On a phone this is how the chat opens: your street on top, the chat under it. Drag the edge between them, or tap **Game**, to go back.',
       ],
       demo: {

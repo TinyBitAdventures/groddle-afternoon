@@ -34,7 +34,7 @@ import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=325e2
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl, createFaceMemory } from '../public/js/buddy-list.js?v=cf1b1f9d';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=af8c5e02';
 import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=3b48edd0';
-import { FEATURES } from '../public/js/features/index.js?v=6ef0efad';
+import { FEATURES } from '../public/js/features/index.js?v=25be298a';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -832,7 +832,6 @@ describe('#646: the Buddies list is read from the top', () => {
   it('the chat log\'s keep-at-the-end watcher leaves the Buddies list alone', () => {
     const src = readFileSync(new URL('../public/js/ui/social-drawer.js', import.meta.url), 'utf8');
     assert.match(src, /const listShown = \(\) => \{\s*const k = current\(\)\?\.kind;\s*return k === 'buddies' \|\| k === 'chats';\s*\};/);
-    assert.match(src, /const keepLogEnd = \(\) => \{\s*if \(logAtEnd && !listShown\(\)\) log\.scrollTop = log\.scrollHeight;/);
-    assert.match(src, /log\.addEventListener\('scroll', \(\) => \{\s*if \(listShown\(\)\) return;/);
+    assert.match(src, /const logEnd = followEnd\(log, \{ skip: listShown,/);
   });
 });

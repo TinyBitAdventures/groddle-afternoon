@@ -596,7 +596,7 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
     }
   }
   const openSet = () => {
-    const open = new Set(ids.filter((id) => sheets[id].isOpen()));
+    const open = new Set(ids.filter((id) => sheets[id].isOpen() && !sheets[id].beside?.()));
     for (const o of others()) open.add(`other:${o.id}`);
     return open;
   };
@@ -616,9 +616,10 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
   function sheetNow() {
     let kind = '';
     let task = false;
+    // LARGE SOCIAL: the street has its own box, and sheets open over the whole screen (js/ui/social-big.js).
+    if (ids.some((id) => sheets[id].beside?.())) return { kind };
     for (const id of ids) {
-      // LARGE SOCIAL: a sheet under the street, not over it (js/ui/social-big.js lays both out).
-      if (!sheets[id].isOpen() || sheets[id].beside?.()) continue;
+      if (!sheets[id].isOpen()) continue;
       kind = kind === 'map' ? 'map' : sheets[id].kind;
       if (TASK_SHEETS.includes(sheets[id].panel)) task = true;
     }

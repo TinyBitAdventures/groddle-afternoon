@@ -28,7 +28,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   CHOOSER_MIN_W, GAP, PILL_IDS, STICK, TAP_H, boxesOverlap, chooserRoomOf, fullScreenWay, layoutProblems, menuRoomOf, phoneRegions, pillBadge, socialPillCount, stickRegionOf, streetFloorOf,
-} from '../public/js/ui/phone-layout.js?v=c75764c1';
+} from '../public/js/ui/phone-layout.js?v=dea39cf8';
 import { phonePins } from '../public/js/ui/quest-pin-button.js?v=d7554c74';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

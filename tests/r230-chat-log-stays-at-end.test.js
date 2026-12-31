@@ -2,7 +2,7 @@
  * Report #230 (live): typing a long line in the Social drawer, the box grew a row at a
  * time, the log above it got shorter, and the newest lines slid under the box: the log's scroll
  * stayed where it was. A log that was at its end stays at its end when its height changes (the box
- * growing or shrinking, a resize: js/ui/social-drawer.js keepLogEnd); one the player scrolled up
+ * growing or shrinking, a resize: js/ui/follow-end.js); one the player scrolled up
  * stays where they were reading.
  * Run: node --test tests/r230-chat-log-stays-at-end.test.js
  */
@@ -10,10 +10,12 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page, memoryStore } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e65806e5';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=7255f7b0';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 
 const src = readFileSync(new URL('../public/js/ui/social-drawer.js', import.meta.url), 'utf8');
+// The keeping itself is js/ui/follow-end.js (tests/follow-end.test.js has its behaviour).
+const follow = readFileSync(new URL('../public/js/ui/follow-end.js', import.meta.url), 'utf8');
 
 function mount() {
   const t = page();
@@ -65,10 +67,11 @@ describe('report 230: the chat log keeps to its end while the box grows', () => 
   });
 
   it('follows the log height itself (ResizeObserver) and runs after the box has fitted', () => {
-    assert.match(src, /new globalThis\.ResizeObserver\(keepLogEnd\)\.observe\(log\)/);
+    assert.match(src, /const logEnd = followEnd\(log, \{ skip: listShown,/);
+    assert.match(follow, /new globalThis\.ResizeObserver\(keep\)\.observe\(log\)/);
     const bind = src.indexOf('bindChatInput(input, {');
-    const listen = src.indexOf("input.addEventListener('input', keepLogEnd);");
+    const listen = src.indexOf("input.addEventListener('input', logEnd.keep);");
     assert.ok(bind > 0 && listen > bind, 'the input listener comes after bindChatInput\'s own');
-    assert.match(src, /log\.addEventListener\('scroll', \(\) => \{\n(?:\s+if \(listShown\(\)\) return;\n)?\s+const atEnd = log\.scrollHeight - log\.scrollTop - log\.clientHeight < 24;[\s\S]{0,300}logAtEnd = atEnd;/);
+    assert.match(follow, /log\.addEventListener\('scroll', \(\) => \{\n\s+if \(skip\(\)\) return;\n\s+const end = log\.scrollHeight - log\.scrollTop - log\.clientHeight < 24;[\s\S]{0,300}atEnd = end;/);
   });
 });

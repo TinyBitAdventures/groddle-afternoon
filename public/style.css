@@ -18413,9 +18413,26 @@ html[data-social-big] #wrap > #game-root {
 }
 /* What belongs to playing waits until you are back. */
 html[data-social-big] #wrap > header.top-bar,
-html[data-social-big] #game-root > :is(.pack-bar, .street-nameplate, .street-minimap, .smm-show, .quest-pins, .buff-strip, .play-context, .party-hud, .bday-hud, .tester-lab-hud, .host-event-hud, .water-all-chip, .route-gps, .new-ur-hud, .homes-modes, .homes-place, .hs-tip),
+html[data-social-big]:not([data-big-pack]) #game-root > .pack-bar,
+html[data-social-big] #game-root > :is(.street-nameplate, .street-minimap, .smm-show, .quest-pins, .buff-strip, .play-context, .party-hud, .bday-hud, .tester-lab-hud, .host-event-hud, .water-all-chip, .route-gps, .new-ur-hud, .homes-modes, .homes-place, .hs-tip),
 html[data-social-big] :is(.touch-controls, #touch-controls, #practice-badge),
 html[data-social-big] .social-drawer > .social-rail { display: none !important; }
+/* What the game opens lies over the whole window, not in the street's box, and nothing under it moves. */
+html[data-social-big] #wrap > #game-root { --inset-l: 0px !important; --inset-r: 0px !important; }
+html[data-social-big] #game-root > :is(.glitch-modal, .side-panel, .ui-sheet, [id$="-panel"], .award-screen, .new-day-screen, .quest-dialogue, .feed-picker, .emotional-bear-picker, .imagination-hub, .familiar-dialog, .sw-shade, .pack-bar) { position: fixed; }
+html[data-social-big][data-ui="modern"] #wrap > #game-root > :is(.ui-sheet:not(.ui-sheet-center), #achieve-panel, #skills-panel, #buffs-panel) { position: fixed; top: calc(8px + var(--safe-t)); left: calc(8px + env(safe-area-inset-left, 0px)); max-height: calc(100% - 16px - var(--safe-t) - var(--safe-b)); }
+html[data-social-big="stack"][data-ui="modern"] #wrap > #game-root > :is(.ui-sheet:not(.ui-sheet-center), #achieve-panel, #skills-panel, #buffs-panel) { width: calc(100% - 16px); max-width: 440px; }
+html[data-social-big]:not([data-big-pack]) #game-root > .glitch-modal { --pack-live-height: 0px; }
+/* Which of two things you meant is a quick question about the street: no shade over the chats for it. */
+html[data-social-big] #game-root > :is(.feed-picker, .emotional-bear-picker) { z-index: var(--z-panel); background: none; backdrop-filter: none; }
+:root.phone-layout[data-ui="modern"][data-social-big] #wrap > #game-root > #enter-chooser { inset: 0; padding: 12px; place-items: center; align-items: center; justify-content: center; }
+/* The loading card in the street's box: the street's name and its bar first, and only what fits beside them. */
+html[data-social-big] .screen-transition .st-hubs { display: none; }
+@container (max-height: 380px) { html[data-social-big="wide"] .screen-transition .st-details { display: none; } }
+html[data-social-big="wide"][data-big-street="small"] .screen-transition .screen-transition-inner { --st-k: 0.6; }
+/* What to feed is asked beside the animal; a street too small for the card asks in the middle. */
+html[data-social-big="wide"][data-big-street="large"] #game-root > #feed-picker { position: absolute; }
+html[data-social-big]:not([data-social-big="wide"][data-big-street="large"]) #game-root > #feed-picker .feed-picker-card { left: calc(50% - 150px); top: 20%; bottom: auto; }
 html[data-social-big] .notify-notices { top: 8px; width: min(440px, calc(100% - 24px)); left: 50%; }
 
 html[data-social-big] #local-chat-dock.social-drawer,

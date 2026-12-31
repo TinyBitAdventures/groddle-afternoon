@@ -17,8 +17,10 @@
  *
  * What it is made of: #game-root (the street) takes a box, and the drawer (js/ui/social-drawer.js), which stays the one
  * owner of the chats and the keys, takes the rest of the window (style.css LARGE SOCIAL). Nothing is moved in the page
- * and the game never stops. While something needs the whole window (a window, a quest card, a loading screen: `busy`)
- * the game stands as usual, and this view comes back after.
+ * and the game never stops. What the game opens (a vendor, a badge, the Map, a quest) opens over it, over the whole window,
+ * and nothing under it moves (Austin 2026-12-31: it bounced to the game and back); a loading screen fills the street's box.
+ * Only what is played in the street itself takes the whole window (Decorate, Camera Mode, a race or a quest room: `busy`),
+ * and this view comes back after.
  *
  * Your Glitch sits down as you switch (Austin 2026-12-31), so others see you are there to talk, and energy stops
  * falling while you stay put (rests); walk, jump or do something on the street and it falls as usual.
@@ -31,6 +33,7 @@ import { CHAT_MAX_CHARS, bindChatInput } from './chat-input.js?v=d0290b56';
 import { bindCommandList } from './command-list.js?v=80b4252b';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { pressLeavesKeys, reconcileChildren } from './keyed-nodes.js?v=9ab4de5c';
+import { followEnd } from './follow-end.js?v=eab8cf24';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
 
 export const BIG_KEY = 'j';
@@ -154,11 +157,12 @@ function el(tag, attrs = {}, text = '') {
 }
 
 /**
- * Mounts it over the drawer. `started()` the game runs and chat is there; `busy()` something needs the whole window;
+ * Mounts it over the drawer. `started()` the game runs and chat is there; `busy()` the street needs the whole window;
+ * `windowOpen()` a window lies over it all, so J and Esc are that window's; `packWindow()` one that works with the pack;
  * `phone` a phone (html.touch-phone); `modern()` the Modern interface; `body()` your Glitch now
  * ({ x, y, seated, acting }) or null; `sit()` sits them down.
  */
-export function mountSocialBig({ root, drawer, storage = null, phone = false, modern = () => true, started = () => true, busy = () => false, body = () => null, sit = () => {}, safeTop = () => 0, setData = () => {}, win = globalThis }) {
+export function mountSocialBig({ root, drawer, storage = null, phone = false, modern = () => true, started = () => true, busy = () => false, windowOpen = () => false, packWindow = () => false, body = () => null, sit = () => {}, safeTop = () => 0, setData = () => {}, win = globalThis }) {
   if (!root || !drawer || drawer.mode !== 'online') return null;
   const doc = document;
   const html = doc.documentElement;
@@ -261,6 +265,7 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
     if (e.key === 'Escape') sideInput.blur();
   });
   pressLeavesKeys(sideLog, { doc });
+  const sideEnd = followEnd(sideLog);
   drawer.bindChatRows(rows);
 
   /** The chat at the side: the last other one while Local is in front, else Local. */
@@ -384,10 +389,11 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
     const own = drawer.ownSaid;
     const mine = own.n !== ownSeen && own.id === id;
     ownSeen = own.n;
-    const atEnd = fresh || mine || sideLog.scrollHeight - sideLog.scrollTop - sideLog.clientHeight < 24;
+    const atEnd = fresh || mine || sideEnd.held() || sideLog.scrollHeight - sideLog.scrollTop - sideLog.clientHeight < 24;
     const nodes = drawer.logNodes([id], { cache: 'big-side' });
     reconcileChildren(sideLog, nodes.length ? nodes : [el('p', { class: 'social-empty' }, 'Nobody has said anything here yet.')]);
     if (atEnd) sideLog.scrollTop = sideLog.scrollHeight;
+    sideEnd.note();
   }
 
   /** In the large chat each line has its speaker's picture (kept on the row; style.css shows it only there). */
@@ -473,6 +479,7 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
       const was = shown;
       if (now) laid = '';
       layout();
+      html.toggleAttribute('data-big-pack', packWindow());
       if (!was) html.dataset.socialBig = shown;
       const beside = shown === 'wide' ? sideId() : '';
       drawer.beside(beside, sideInput);
@@ -495,9 +502,11 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
     boxOf = { main: '', side: '' };
     shown = '';
     laid = '';
+    sideDrawn = '';
     delete html.dataset.socialBig;
     delete html.dataset.bigStreet;
     delete html.dataset.bigTyping;
+    delete html.dataset.bigPack;
     for (const k of VARS) html.style.removeProperty(`--big-${k}`);
     title.textContent = 'Social';
     mainNote.textContent = '';
@@ -568,13 +577,13 @@ export function mountSocialBig({ root, drawer, storage = null, phone = false, mo
   win.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) return;
-    if (String(e.key).toLowerCase() === BIG_KEY) {
+    if (String(e.key).toLowerCase() === BIG_KEY && !windowOpen()) {
       if (set(!wanted)) e.preventDefault();
     }
   });
   // Esc with nothing else to close. Asked before the game's own Esc closes a menu, so that Esc only closes the menu.
   win.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !shown || dock.contains(e.target) || drawer.threads?.current) return;
+    if (e.key !== 'Escape' || !shown || dock.contains(e.target) || drawer.threads?.current || windowOpen()) return;
     const open = [...doc.querySelectorAll('[role="menu"], [role="dialog"], [role="listbox"], .verb-menu')].some((m) => !m.hidden && m.getClientRects().length && win.getComputedStyle(m).visibility !== 'hidden');
     if (open || e.target?.matches?.('input, textarea')) return;
     e.preventDefault();

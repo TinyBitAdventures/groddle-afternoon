@@ -2,7 +2,7 @@
  * #400 (iPhone, upright and sideways): replying in a chat, the keyboard came up and the conversation
  * jumped to its oldest lines. The view shrinking rebuilt the log's box and its scroll went back to
  * the top; that scroll counted as the player's, so the log stopped keeping to its end (report #230's
- * keepLogEnd). A scroll that comes with a new log height is the layout's: a log at its end goes back
+ * js/ui/follow-end.js). A scroll that comes with a new log height is the layout's: a log at its end goes back
  * there (js/ui/social-drawer.js). WebKit at 402x660 shrunk to 402x420 showed it: scrollTop 1114 to 0.
  * Run: node --test tests/r400-chat-log-keyboard.test.js
  */
@@ -10,10 +10,12 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page, memoryStore } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e65806e5';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=7255f7b0';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 
 const src = readFileSync(new URL('../public/js/ui/social-drawer.js', import.meta.url), 'utf8');
+// The keeping itself is js/ui/follow-end.js (tests/follow-end.test.js has its behaviour).
+const follow = readFileSync(new URL('../public/js/ui/follow-end.js', import.meta.url), 'utf8');
 
 function mount() {
   const t = page();
@@ -82,8 +84,8 @@ describe('#400: the keyboard coming up keeps a chat at its newest lines', () => 
   });
 
   it('the visual viewport (the keyboard\'s steps) and the log\'s own height keep it there', () => {
-    assert.match(src, /globalThis\.visualViewport\?\.addEventListener\?\.\('resize', keepLogEnd\);/);
-    assert.match(src, /new globalThis\.ResizeObserver\(keepLogEnd\)\.observe\(log\)/);
-    assert.match(src, /if \(resized && logAtEnd && !atEnd\) \{\n\s*keepLogEnd\(\);\n\s*return;/);
+    assert.match(src, /globalThis\.visualViewport\?\.addEventListener\?\.\('resize', logEnd\.keep\);/);
+    assert.match(follow, /new globalThis\.ResizeObserver\(keep\)\.observe\(log\)/);
+    assert.match(follow, /if \(moved && atEnd && !end\) \{\n\s*keep\(\);\n\s*return;/);
   });
 });
