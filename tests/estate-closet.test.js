@@ -14,7 +14,7 @@ import { keepModelHome } from '../public/js/model-home-rooms.js?v=417b734e';
 import { buybackRoom } from '../public/js/home-buyback.js?v=342f5bf9';
 import { boxSelect, pickable } from '../public/js/home-steward.js?v=25ccaa5a';
 import { isOneClick } from '../public/js/world-context-menu.js?v=d1379fcd';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=5a2622e6';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=8180ab3c';
 import { modelHomeCloset } from '../public/js/features/model-home-feature.js?v=6db44bb7';
 
 const root = join(import.meta.dirname, '..');

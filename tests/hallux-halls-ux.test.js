@@ -182,7 +182,7 @@ describe('the claim window names phase 2\'s own asks', async () => {
 });
 
 describe('players can find the halls (#8)', async () => {
-  const { WHATS_NEW_GUIDES } = await import('../public/js/ui/whats-new-window.js?v=a2e31896');
+  const { WHATS_NEW_GUIDES } = await import('../public/js/ui/whats-new-window.js?v=205cbcd2');
   const { readFileSync } = await import('node:fs');
   const pub = (rel) => readFileSync(new URL(`../public/${rel}`, import.meta.url), 'utf8');
   it('the Group Halls guide is built, and the hall street\'s page no longer says no road leads there', () => {
@@ -215,7 +215,7 @@ describe('an invitation waits for an answer', async () => {
 });
 
 describe('hall windows hold the New Quest card, and the lot\'s sign says the open house\'s time', async () => {
-  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=3407feca');
+  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=c78d9c21');
   const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=0ca1646d');
   it('holds while a hall window shows', () => {
     const shown = { getClientRects: () => [1] };

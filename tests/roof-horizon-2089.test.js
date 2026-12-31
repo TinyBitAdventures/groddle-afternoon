@@ -37,7 +37,7 @@ before(async () => {
   globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
   globalThis.Image ??= class { set src(_) {} };
   globalThis.PIXI ??= fakePixi;
-  mod = await import('../public/js/features/homes-feature.js?v=5a2622e6');
+  mod = await import('../public/js/features/homes-feature.js?v=8180ab3c');
   styles = await import('../public/js/home-styles.js?v=7a8a172f');
 });
 

@@ -138,7 +138,7 @@ import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
-import { dressTower } from '../home-front.js?v=a58caa33';
+import { dressTower } from '../home-front.js?v=af382e1a';
 
 /** 3x tower pieces where the screen has more than 2.25 backing pixels per world pixel. */
 function hires(engine) {

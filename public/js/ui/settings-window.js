@@ -50,7 +50,7 @@ import { focusBack } from './focus-return.js?v=da190597';
 import { BUTLER_VISITOR_SETTING } from '../butler-im.js?v=10b453f2';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 import { SIDE_HINT, SIDE_LABEL } from './social-side.js?v=aae29a64';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, chatList, focusFollowsMouse } from './social-drawer.js?v=f4f1b7d6';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, chatList, focusFollowsMouse } from './social-drawer.js?v=69ee6e6b';
 
 export const SETTINGS_TITLE = 'Settings';
 

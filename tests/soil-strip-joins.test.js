@@ -19,8 +19,8 @@ import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=8a8bfdf1';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
 import { SOIL_JOIN, soilTiles } from '../public/js/landscape-reach.js?v=76e0c873';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=5a2622e6';
-import { buildNeighbourBackground } from '../public/js/features/neighbour-scene.js?v=e73bfa0a';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=8180ab3c';
+import { buildNeighbourBackground } from '../public/js/features/neighbour-scene.js?v=ee78d588';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 const ART = (f) => fileURLToPath(new URL(`../public/assets/decos/groddle/${f}`, import.meta.url));

@@ -11,7 +11,7 @@ import { coverSpoilers, quoteOf, spoilerCommand, styleRanges, withoutBoldMarks }
 import { createTyping, typingText } from '../public/js/chat-typing.js?v=7dd64dc9';
 import { typingFrame, typingTab } from '../public/js/features/chat-typing-feature.js?v=d3459827';
 import * as marks from '../public/js/name-marks.js?v=67512463';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=f4f1b7d6';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=69ee6e6b';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { memoryStore, page } from './social-fake-dom.js';
 import { dbSkip, engineDir, runFixture } from './php-db.js';

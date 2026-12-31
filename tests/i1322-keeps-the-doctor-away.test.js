@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APPLE_A_DAY, APPLE_A_DAY_STARTED, DOCTOR_AWAY, DOCTOR_AWAY_COUNT } from '../public/js/apple-a-day.js?v=d71ae341';
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=859e24fb';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=60733a43';
 import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=01eaf12b';
 import { applyAchievementProgress, createAchievementState, getAchievementProgress } from '../public/js/achievements.js?v=4eaa3d19';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=eb639b49';

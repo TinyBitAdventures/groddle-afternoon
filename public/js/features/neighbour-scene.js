@@ -18,8 +18,8 @@ import { sharpRoomDeco } from '../deco-hires.js?v=1781825f';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=76e0c873';
 import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { farLayerTint } from '../sky-clock.js?v=1cff67cf';
-import { clockSkyView, farOrbLayer } from '../sky-clock-view.js?v=e5d363ef';
-import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
+import { clockSkyView, farOrbLayer } from '../sky-clock-view.js?v=767ccbd0';
+import { lookOwnOrb } from '../sky-orb.js?v=002ff352';
 
 const DECO = 'assets/decos/groddle/';
 /** The widest view the parallax layers must cover (js/landscape-reach.js). */

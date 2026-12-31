@@ -18,7 +18,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { GAP, boxesOverlap, phoneRegions } from '../public/js/ui/phone-layout.js?v=55d887ba';
+import { GAP, boxesOverlap, phoneRegions } from '../public/js/ui/phone-layout.js?v=6cf9ac70';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

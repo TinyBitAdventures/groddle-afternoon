@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SHORT_SCENE_BAND, shortSceneBand } from '../public/js/location-view.js?v=5a99fc17';
-import { stageSkyColour } from '../public/js/street-render.js?v=1f394ea0';
+import { stageSkyColour } from '../public/js/street-render.js?v=a0d37252';
 import { ROOM_NO_SKY, gradientTop, sceneRoot } from '../public/js/quest-rooms/kit.js?v=a103a564';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

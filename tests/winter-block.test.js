@@ -19,11 +19,11 @@ import { SNOW_HOUSES, SNOW_HOUSE_PICKS, LOT_HOUSE_MAX_W, MEADOW_HOUSES, isBlockO
 import { HOUSE_LAYOUT_LOT_STYLES, houseLines, houseLot, labQuarterHouseChoices, lotHouse } from '../public/js/home-house.js?v=2bd26d01';
 import { normalizeLotHouse } from '../public/js/homes.js?v=575ac368';
 import { visitLotHouse } from '../public/js/neighbours-mp.js?v=47a6a989';
-import { frontOf, lotHouseLines, pickedSpot } from '../public/js/features/quarter-feature.js?v=17a9e009';
+import { frontOf, lotHouseLines, pickedSpot } from '../public/js/features/quarter-feature.js?v=39a64ba7';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=bc7656c0';
 import { SNOW_ART, withSnowLook } from '../public/js/snow-homes.js?v=8f510a87';
-import { normalizeModelAt } from '../public/js/model-home-scene.js?v=8ca0559b';
+import { normalizeModelAt } from '../public/js/model-home-scene.js?v=22ead4be';
 import { LAB_HOMES, MODEL_HOMES, LAB_STREET, SNOW_MODEL_HOMES, isLabHome, modelHome, modelHomeEcology } from '../public/js/model-home.js?v=709e6e0a';
 import { TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID } from '../public/js/tester-lab.js?v=edbddc43';
 import { jumpChain, lineYAt, walk } from './jump-sweep.js';

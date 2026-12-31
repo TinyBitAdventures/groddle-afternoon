@@ -21,7 +21,7 @@
  * signs, number plates and buttons.
  */
 
-import { CHIMNEYS, chimneySmoke, pictureName, WISP } from './chimney-smoke.js?v=e20fb410';
+import { CHIMNEYS, chimneySmoke, pictureName, WISP } from './chimney-smoke.js?v=9ad3039c';
 import { furnitureAnimAllowed } from './furniture-anim-core.js?v=940ad4a7';
 import { daylightState } from './game-day.js?v=fbd5cf0d';
 import { composeHouse } from './home-house.js?v=2bd26d01';

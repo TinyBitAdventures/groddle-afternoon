@@ -36,7 +36,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { loadDecoManifest } from '../street-render.js?v=1f394ea0';
+import { loadDecoManifest } from '../street-render.js?v=a0d37252';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=34cb628f';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
@@ -71,7 +71,7 @@ import {
 } from '../treehouse.js?v=4d2864bf';
 import { abodeDeedHint } from '../ui/abode-slots.js?v=6583e136';
 import { hallDoorsOf } from '../door-gnome.js?v=ed52ffa7';
-import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=a58caa33';
+import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=af382e1a';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=2fc3d05f';
 import { homeSaleDialog } from '../home-sale.js?v=c64933a4';
 import { buybackLine } from '../home-buyback.js?v=342f5bf9';
