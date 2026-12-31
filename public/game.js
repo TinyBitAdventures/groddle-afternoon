@@ -1386,6 +1386,7 @@ import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from '
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=5a449a64';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=8b4f86e9';
+import { THINGS, thingInfoClass } from './js/thing-info.js?v=00000000';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=bd337c4f';
 import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=f204cb12';
 import { examineTrophy } from './js/features/trophy-info-feature.js?v=e4a04f32';
@@ -2302,12 +2303,14 @@ function encyclopediaItemSubject(cls) {
  * js/item-info.js's; the warnings and tips (getDescExtras) load the first time a card opens.
  */
 let itemInfoExtras = null;
+let thingInfoWords = {}; // I1211: what the animals, trees, patches and rocks say (item-info.json `things`)
 let itemInfoLoad = null;
 function loadItemInfoExtras() {
   if (itemInfoExtras) return Promise.resolve(itemInfoExtras);
   itemInfoLoad ||= fetchRetry('assets/content/item-info.json')
     .then((r) => r.json())
     .then((json) => {
+      thingInfoWords = json?.things || {};
       itemInfoExtras = json?.items || {};
       return itemInfoExtras;
     })
@@ -2336,6 +2339,8 @@ function itemInfoGuardCtx() {
 
 /** One item's card now (js/item-info.js itemInfoCard), from the numbers the game plays by. */
 function itemInfoCardFor(cls, extras = itemInfoExtras || {}) {
+  // I1211: a thing in the world has its words and tips; no price, slots or use.
+  if (THINGS[cls]) return itemInfoCard(cls, { desc: plainWords(thingInfoWords[cls] || ''), extras: extras[cls] || [], ctx: itemInfoGuardCtx() });
   const meta = ITEM_CATALOG[cls] || {};
   const tool = TOOL_WEAR[cls];
   const seed = SEED_CATALOG[cls];
@@ -2363,15 +2368,15 @@ function itemInfoCardFor(cls, extras = itemInfoExtras || {}) {
 
 const itemInfoWindow = createItemInfoWindow({
   host: () => document.getElementById('vendor-panel')?.parentElement || document.body,
-  iconUrl: (cls) => itemIconUrl(cls),
-  label: (cls) => itemName(cls),
-  hasItem: (cls) => Boolean(ITEM_CATALOG[cls]),
+  iconUrl: (cls) => THINGS[cls]?.pic || itemIconUrl(cls),
+  label: (cls) => THINGS[cls]?.name || itemName(cls),
+  hasItem: (cls) => Boolean(ITEM_CATALOG[cls] || THINGS[cls]),
   linkMarkup: (cls) => encyclopedia.linkMarkup(encyclopediaItemSubject(cls), 'item-info-ency'),
   onSkill: (id) => engine.openSkillTree(id),
   // #894: a vendor named in a card's tip sets the route to the nearest one (the top bar's vendor finder).
   findVendor: (key) => features.query('vendorFinderFind', key, engine),
   // Resource Finder (Testers' Lab Beta, behind Lab feature flag; returns null when off).
-  findItem: (cls) => features.query('finderForItem', cls, engine),
+  findItem: (cls) => (THINGS[cls] ? null : features.query('finderForItem', cls, engine)),
   onFinderDest: (payload) => features.query('finderSetDest', payload, engine),
   onFinderMap: (opts) => features.query('openFinder', opts, engine),
   playSound: (key) => playSound(key),
@@ -13010,6 +13015,20 @@ function verbMenuSig(target, verbs) {
 }
 
 /**
+ * I1211: the "i" at the end of the menu's heading, for an animal, tree, patch or rock (js/thing-info.js): its card
+ * takes the menu's place. In the heading, not the list, so the numbered keys stay the same.
+ */
+function drawVerbMenuInfo(menu, cls) {
+  document.getElementById('verb-menu-info')?.remove();
+  const close = document.getElementById('verb-menu-close');
+  if (!cls || !close) return;
+  close.insertAdjacentHTML('beforebegin', itemInfoButtonHtml(cls, 'verb-menu-info', { iconOnly: true }));
+  const btn = close.previousElementSibling;
+  btn.id = 'verb-menu-info';
+  btn.addEventListener('click', () => closeVerbMenu());
+}
+
+/**
  * VERBS (js/ui/verb-menu.js): the menu's rows, one line each with a 1-9 key cap and the energy
  * cost; the tooltip or the reason a verb can't be done shows in the footer line. A verb that
  * picks from the pack (Feed, Incubate, Deposit) opens a second level of the stacks it takes, as
@@ -13040,6 +13059,7 @@ function renderVerbMenu(target, verbs, level = null) {
   const iconUrl = ITEM_CATALOG[target.classId] ? itemIconUrl(target.classId) : '';
   // #601: a new picture waits unseen until it loads, never the last thing's for a moment.
   setVerbMenuIcon(icon, iconUrl);
+  drawVerbMenuInfo(menu, level ? '' : thingInfoClass(target));
   menu.dataset.vmLevel = level ? level.verbId : '';
   menu._vmSig = level ? '' : verbMenuSig(target, verbs);
   setCanvasData('stackPickCount', '');

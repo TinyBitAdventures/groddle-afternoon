@@ -19016,7 +19016,10 @@ body.is-booting .touch-controls { display: none; }
 /* The Buy pane's Info sits under the name, in the words' column (the pane is a picture | words grid). */
 .vendor-detail-info { margin: 0 0 var(--sp-1); padding-inline: 0; }
 .make-result .mr-info { margin: 0; }
-.pack-pop-info { align-self: center; flex: none; }
+.pack-pop-info,
+.verb-menu-info { align-self: center; flex: none; }
+/* I1211: the menu's "i" on a phone is a finger's size, without making the heading taller. */
+.touch-phone .verb-menu-info { min-width: 44px; min-height: 44px; justify-content: center; margin: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-2)) calc(-1 * var(--sp-3)) 0; }
 /* A phone or a narrow window: the picture beside the title line, the words full width. */
 @media (max-width: 560px) {
   .item-info-cols { grid-template-columns: 1fr; }

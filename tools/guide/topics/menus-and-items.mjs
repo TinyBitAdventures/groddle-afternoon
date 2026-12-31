@@ -122,6 +122,7 @@ export default {
       h: 'What is this thing?',
       p: [
         'The blue **i** in a menu opens the item\'s card: what it is, what it is for, what it is worth, and how many fit in a slot. **Where to find it** names the nearest street that has one, and can set your route there.',
+        'Animals, trees, patches and rocks have a blue **i** in their menu too, with what they are and what they give.',
         'Names with a line under them open another card. **Back** takes you to the one before.',
       ],
       demo: {
