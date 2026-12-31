@@ -188,6 +188,7 @@ function makeFakeDoc() {
     defaultView: win,
     activeElement: null,
     createElement: makeEl,
+    getElementById: () => null,
     addEventListener: (t, fn) => add(listeners, t, fn),
     removeEventListener: (t, fn) => remove(listeners, t, fn),
     dispatchEvent: (e) => {

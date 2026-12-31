@@ -13,17 +13,17 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, it } from 'node:test';
 import { setHallFeatures, hallGatedFeature, HALL_STREETS, HALL_GATE_KEEPS } from '../public/js/group-hall-lot.js?v=69600f67';
-import { groupHallStreetFeature, enterHall } from '../public/js/features/group-hall-street-feature.js?v=51e5e41f';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=923b5063';
-import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=5d1ebb67';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=c6fe15e1';
-import { hallGuestbookFeature } from '../public/js/features/hall-guestbook-feature.js?v=47c53157';
-import { hallSignAboutFeature } from '../public/js/features/hall-sign-about-feature.js?v=a226dc4e';
-import { hallRadioFeature } from '../public/js/features/hall-radio-feature.js?v=75f2852e';
-import { hallTourFeature } from '../public/js/features/hall-tour-feature.js?v=a19165bc';
-import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=5de725fc';
-import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=674a1e68';
-import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=2be47557';
+import { groupHallStreetFeature, enterHall } from '../public/js/features/group-hall-street-feature.js?v=9b3b4ee0';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=4bc9ea4a';
+import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=ccd69f9f';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=8743f963';
+import { hallGuestbookFeature } from '../public/js/features/hall-guestbook-feature.js?v=dcd55edf';
+import { hallSignAboutFeature } from '../public/js/features/hall-sign-about-feature.js?v=8b46931a';
+import { hallRadioFeature } from '../public/js/features/hall-radio-feature.js?v=2819c3d2';
+import { hallTourFeature } from '../public/js/features/hall-tour-feature.js?v=7b61e4d8';
+import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=38bdcdbd';
+import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=e6e60515';
+import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=fb972127';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
 import { groupOwningHall, hallOwnerRow, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
@@ -123,7 +123,8 @@ describe('#1168: out of a group hall machine room after a reload in the hall roo
 
   it('game.js asks homeReturnTo for the way out of home (homeReturnDestination)', () => {
     const src = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.match(src, /function homeReturnDestination[\s\S]{0,300}features\.query\('homeReturnTo', back, engine\)/);
+    assert.match(src, /function homeReturnDestination[\s\S]{0,300}queryHomeReturnTo\(back\)/);
+    assert.match(src, /function queryHomeReturnTo[\s\S]{0,200}features\.query\('homeReturnTo', back, engine\)/);
   });
 });
 
