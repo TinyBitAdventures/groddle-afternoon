@@ -5,8 +5,9 @@
  * always where you left it. The client did the same with its contact list (view/ui/chat/ContactList.as 120-307), one
  * row a chat beside the pane.
  *
- * Modern, online, in a window wide and tall enough (sideListFits): the drawer grows by the list, and the street
- * keeps about two thirds of the narrowest such window. A phone, a narrow window and Classic (whose contact strip is
+ * Off unless the player turns it on in Settings, Display (Austin 2026-12-30: "I'm very concerned about increasing the
+ * width of the social panel"): the drawer grows by the list, half as wide again. Then Modern, online, in a window wide
+ * and tall enough (sideListFits); the street keeps about two thirds of the narrowest such window. A phone, a narrow window and Classic (whose contact strip is
  * this list already) keep the tabs and Chats. The drawer (js/ui/social-drawer.js) owns the chats; this draws them.
  *
  * Mouse: a click opens a chat and leaves the keyboard with the game; the cross closes a chat you added (Live Help
@@ -17,6 +18,32 @@
 /** The window from which the list takes the place of the tabs, in CSS px. */
 export const SIDE_MIN_WIDTH = 1240;
 export const SIDE_MIN_HEIGHT = 500;
+
+/** The switch: this browser's own (a wide screen here says nothing about the next one), off until chosen. */
+export const SIDE_STORAGE_KEY = 'groddle.chatList';
+export const SIDE_LABEL = 'Chats down the side of Social';
+export const SIDE_HINT = 'Every chat in a list, in place of the tabs. Social gets wider.';
+
+/** The switch over `storage`: { get, set, onChange }, as js/ui/settings-window.js switches take. */
+export function createSideSetting(storage) {
+  let on = false;
+  try { on = storage?.getItem(SIDE_STORAGE_KEY) === 'on'; } catch { /* blocked storage: off */ }
+  const listeners = new Set();
+  return {
+    get: () => on,
+    set(v) {
+      if (Boolean(v) === on) return on;
+      on = Boolean(v);
+      try { storage?.setItem(SIDE_STORAGE_KEY, on ? 'on' : 'off'); } catch { /* this page only */ }
+      for (const fn of [...listeners]) fn(on);
+      return on;
+    },
+    onChange(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+}
 
 export const SIDE_TEXT = Object.freeze({
   label: 'Chats',

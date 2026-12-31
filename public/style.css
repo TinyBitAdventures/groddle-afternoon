@@ -12203,7 +12203,7 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .sd-tab .sd-badge { flex: none; min-width: 14px; height: 14px; padding: 0 var(--sp-1); font-size: var(--fs-2xs); box-shadow: none; }
 .sd-tabs.is-tight .sd-tab:not(.is-chats) .sd-badge { min-width: 8px; width: 8px; height: 8px; padding: 0; font-size: 0; }
 .sd-tabs.is-tighter .sd-tab.is-chats .social-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-/* I1317: every chat down the drawer's left side in a wide window, in place of the tabs (js/ui/social-side.js says
+/* I1317: every chat down the drawer's left side in a wide window, in place of the tabs, for who turned it on (js/ui/social-side.js says
    when). The drawer grows by the list; --drawer-w stays one length, as --inset-r is reckoned from it. */
 .local-chat-dock.social-drawer.is-open.has-side { --drawer-w: 28.5rem; }
 .has-side .social-body { display: grid; grid-template-columns: 9.75rem minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }

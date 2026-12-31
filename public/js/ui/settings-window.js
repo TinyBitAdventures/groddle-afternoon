@@ -14,16 +14,16 @@
  * Built on first open. Keys pressed in it stay in it (the game's movement keys never fire under it);
  * Esc, `,` and Done close it and focus goes back where it was. Its look is style.css's SETTINGS block.
  */
-import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=7aa67f71';
-import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=d42b6208';
-import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=2be2b1b9';
+import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=13805111';
+import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=42107061';
+import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=3b9f4238';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
 import { SIDE_PANELS_HINT, SIDE_PANELS_LABEL, sidePanels } from '../side-panels.js?v=dd3595cb';
 import { KEEP_AWAKE_LABEL, KEEP_AWAKE_UNSUPPORTED, screenWake } from '../screen-wake.js?v=3fc6397e';
 import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=85bf37d6';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
-import { STREET_MAP_LABEL } from './street-minimap.js?v=89b9189e';
+import { STREET_MAP_LABEL } from './street-minimap.js?v=a4f1c49e';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=f8e688e4';
 import {
   SAFE_GRAPHICS_LABEL,
@@ -43,13 +43,14 @@ import {
 } from '../simple-graphics.js?v=e9076e8c';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.js?v=3db01881';
-import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=4a3abaf9';
+import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=f795781f';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=c7f6f301';
 import { focusBack } from './focus-return.js?v=da190597';
 import { BUTLER_VISITOR_SETTING } from '../butler-im.js?v=10b453f2';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=ecedba4a';
+import { SIDE_HINT, SIDE_LABEL } from './social-side.js?v=1cde39f6';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, chatList, focusFollowsMouse } from './social-drawer.js?v=3b084c3d';
 
 export const SETTINGS_TITLE = 'Settings';
 
@@ -69,6 +70,7 @@ export const SETTINGS_HINTS = Object.freeze({
   keepAwake: 'The screen stays on. It always does while meditating.',
   needBubbles: 'What the nearest animals and trees need, without pointing.',
   streetMap: 'A small map in the corner. Shift+M.',
+  chatList: SIDE_HINT,
   noticeTime: Object.freeze(Object.fromEntries(NOTICE_TIME_CHOICES.map((c) => [c.value, c.hint]))),
   zoomKeys: 'The - = and 0 keys zoom the world.',
   focusFollowsMouse: FOCUS_FOLLOWS_MOUSE_SHORT_HINT,
@@ -322,6 +324,12 @@ export function createSettingsWindow(doc, opts = {}) {
       const s = switchInput(doc, 'settings-street-map', STREET_MAP_LABEL, opts.streetMap);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: STREET_MAP_LABEL, hint: SETTINGS_HINTS.streetMap, control: s.input, data: { streetMapControl: 'settings' } }));
+    }
+    // I1317: only online has the chats, and only a computer has the room.
+    if (!phone && (opts.chatList || doc.documentElement?.dataset?.mode === 'multiplayer')) {
+      const s = switchInput(doc, 'settings-chat-list', SIDE_LABEL, opts.chatList || chatList);
+      draws.push(s.draw);
+      box.append(settingRow(doc, { title: SIDE_LABEL, hint: SETTINGS_HINTS.chatList, control: s.input, data: { chatListControl: 'settings' } }));
     }
     // I19 (ours, Austin 2026-12-23): Pop-ups stay, how long a notice is up (js/notice-time.js).
     {

@@ -106,7 +106,8 @@
  * "N buddies online · N here · N online") opens Local with the list open. QA: canvas data socialWhoNames
  * (the names listed, '' while shut).
  *
- * THE LIST AT THE SIDE (I1317, js/ui/social-side.js; Austin 2026-12-30): in a wide window (Modern, online) every chat
+ * THE LIST AT THE SIDE (I1317, js/ui/social-side.js; Austin 2026-12-30), off until a player turns it on in Settings, as
+ * it makes the drawer half as wide again: in a wide window (Modern, online) every chat
  * is a row down the drawer's left side with its own number, in place of the tabs and of Chats; the drawer's title is
  * then the chat you are in. Phones, narrow windows and Classic keep the tabs, with Live Help first inside Chats.
  *
@@ -116,35 +117,35 @@
  * socialChats (the list's ids in order), socialUnread (id:n,... for every tab and conversation with
  * news, chats:n the Chats total); window.groddleSocial.
  */
-import { colorizeAmounts } from '../notify-view.js?v=b1e272d5';
-import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=e863aa8c';
-import { IM_VERB_ID } from '../player-im.js?v=5615f26b';
+import { colorizeAmounts } from '../notify-view.js?v=29ba7fda';
+import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=b9bc25fb';
+import { IM_VERB_ID } from '../player-im.js?v=3c7b9619';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
-import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=a4ca6cb5';
-import { EXTRAS_TEXT } from '../chat-extras.js?v=00000000';
-import { isTeam, onNameMarks, statusControl, statusNode, teamMark } from '../name-marks.js?v=00000000';
-import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=9819bb8a';
-import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=e253b619';
-import { bindCommandList } from './command-list.js?v=ee07399c';
+import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=abc82c0a';
+import { EXTRAS_TEXT } from '../chat-extras.js?v=7918266b';
+import { isTeam, onNameMarks, statusControl, statusNode, teamMark } from '../name-marks.js?v=c2173103';
+import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=1a560485';
+import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=d93172fe';
+import { bindCommandList } from './command-list.js?v=80b4252b';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { callsMe, knownNames, myName, noteName, setMyName } from '../chat-mentions.js?v=3adc784d';
 import { WORLD_SELECTOR } from './focus-return.js?v=da190597';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { sameWords } from '../chat-reactions.js?v=e2534d9c';
-import { THREAD_TEXT, mergeReplies, normalSummary, summaryText } from '../chat-threads.js?v=aabb3252';
+import { THREAD_TEXT, mergeReplies, normalSummary, summaryText } from '../chat-threads.js?v=6357fce1';
 import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=5aa60725';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=061dd4a0';
 import { htmlToText } from '../html-text.js?v=4835aba1';
-import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=4d5fb205';
+import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=b2348885';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
-import { PLACE_TEXT } from '../chat-places.js?v=00000000';
-import { isBuddyChat } from '../buddy-chats.js?v=00000000';
-import { SNAP_PICK_ICON, SNAP_PICK_TEXT, backToBox, openSnapPick, putInBox } from '../chat-snap-pick.js?v=00000000';
-import { SIDE_TEXT, createSideList, sideListFits } from './social-side.js?v=00000000';
+import { PLACE_TEXT } from '../chat-places.js?v=529a564d';
+import { isBuddyChat } from '../buddy-chats.js?v=74ceb18c';
+import { SNAP_PICK_ICON, SNAP_PICK_TEXT, backToBox, openSnapPick, putInBox } from '../chat-snap-pick.js?v=fb406842';
+import { SIDE_TEXT, createSideList, createSideSetting, sideListFits } from './social-side.js?v=1cde39f6';
 
 export const SOCIAL_STORE_KEY = 'groddle-social-drawer';
 /** #1361 Option A: optional Focus follows mouse (Chat <-> Game) preference, off by default; it follows the character (js/synced-prefs.js). */
@@ -526,6 +527,8 @@ export const focusFollowsMouseOn = () => focusFollowsSetting.get();
 export const setFocusFollowsMouse = (on) => focusFollowsSetting.set(on);
 export const onFocusFollowsMouseChange = (fn) => focusFollowsSetting.onChange(fn);
 export const focusFollowsMouse = focusFollowsSetting;
+/** I1317: whether the chats are a list down the drawer's side (Settings, Display); off unless chosen. */
+export const chatList = createSideSetting(storageOf());
 
 const CHAT_INPUT_SELECTOR = '#local-chat-input, .classic-lower-input';
 const OTHER_EDITABLE_SELECTOR = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, select, [contenteditable="true"], [contenteditable=""]';
@@ -662,6 +665,7 @@ export function mountSocialDrawer({
   streetName = () => '',
   setData = () => {},
   storage = storageOf(),
+  chatListOn = chatList,
   width = () => globalThis.innerWidth || 0,
   height = () => globalThis.innerHeight || 0,
   playerMenu = null,
@@ -1376,7 +1380,7 @@ export function mountSocialDrawer({
 
   /** I1317: whether the chats are a list down the side now (else the tabs). */
   function sideOn() {
-    return Boolean(sideList) && open && document.documentElement?.dataset?.ui !== 'classic' && sideListFits(width(), height());
+    return Boolean(sideList) && chatListOn.get() && open && document.documentElement?.dataset?.ui !== 'classic' && sideListFits(width(), height());
   }
   /** What Chats opens where there is no such page: the first with news, else the last one you had open, else Local. */
   function sideChat() {
@@ -3099,6 +3103,12 @@ export function mountSocialDrawer({
     // I1317: the window grew or shrank past the list's width.
     else if (sideList && dock.classList.contains('has-side') !== sideOn()) render();
   });
+  if (sideList) {
+    chatListOn.onChange(() => {
+      render();
+      syncInset();
+    });
+  }
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) render();
   });

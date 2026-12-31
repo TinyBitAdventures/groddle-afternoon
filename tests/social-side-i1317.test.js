@@ -1,16 +1,18 @@
 /**
- * I1317: in a wide window every chat is a row down the side of Social, with its own number, in place of the tabs;
+ * I1317, for a player who turned it on in Settings: in a wide window every chat is a row down the side of Social, with its own number, in place of the tabs;
  * a phone, a narrow window and Classic keep the tabs, with Live Help first inside Chats.
  */
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { chatSections, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=331c5832';
-import { SIDE_MIN_HEIGHT, SIDE_MIN_WIDTH, sideListFits, sideParts } from '../public/js/ui/social-side.js?v=00000000';
+import { chatSections, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=3b084c3d';
+import { SIDE_MIN_HEIGHT, SIDE_MIN_WIDTH, SIDE_STORAGE_KEY, createSideSetting, sideListFits, sideParts } from '../public/js/ui/social-side.js?v=1cde39f6';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 
 let clock = 1000;
-function mount({ size = [1440, 900], ui = 'modern' } = {}) {
+function mount({ size = [1440, 900], ui = 'modern', list = true } = {}) {
+  const chatListOn = createSideSetting(memoryStore());
+  chatListOn.set(list);
   const p = page();
   p.doc.documentElement = new FakeEl('html');
   p.doc.documentElement.dataset.ui = ui;
@@ -19,7 +21,7 @@ function mount({ size = [1440, 900], ui = 'modern' } = {}) {
   const win = {};
   globalThis.addEventListener = (type, fn) => (win[type] ||= []).push(fn);
   const data = {};
-  const d = mountSocialDrawer({ root: p.game, dock: p.dock, notifier: createNotifier({ now: () => 0, clock: () => 0, onChange: () => {} }), mode: 'online', storage: memoryStore(), width: () => size[0], height: () => size[1], canChat: () => true, streetName: () => 'Hechey Track', setData: (k, v) => { data[k] = v; } });
+  const d = mountSocialDrawer({ root: p.game, dock: p.dock, notifier: createNotifier({ now: () => 0, clock: () => 0, onChange: () => {} }), mode: 'online', chatListOn, storage: memoryStore(), width: () => size[0], height: () => size[1], canChat: () => true, streetName: () => 'Hechey Track', setData: (k, v) => { data[k] = v; } });
   const closed = [];
   const head = (id) => {
     const h = new FakeEl('div');
@@ -39,12 +41,29 @@ function mount({ size = [1440, 900], ui = 'modern' } = {}) {
   const say = (id, name) => d.push(id, { name, text: 'hi', playerId: 7, at: (clock += 1000) });
   const rows = () => p.dock.querySelectorAll('[data-social-side]').map((b) => b.getAttribute('data-social-side'));
   const row = (id) => p.dock.querySelector(`[data-social-side="${id}"]`);
-  return { ...p, d, data, say, rows, row, closed, size, resize: () => (win.resize || []).forEach((fn) => fn()), side: () => !p.dock.querySelector('[data-social-side-list]').hidden };
+  return { ...p, d, data, say, rows, row, closed, size, chatListOn, resize: () => (win.resize || []).forEach((fn) => fn()), side: () => !p.dock.querySelector('[data-social-side-list]').hidden };
 }
 const real = { document: globalThis.document, addEventListener: globalThis.addEventListener };
 afterEach(() => Object.assign(globalThis, real));
 
 describe('I1317: when', () => {
+  it('off until the player turns it on, so Social keeps its width (Austin 2026-12-30)', () => {
+    const store = memoryStore();
+    const setting = createSideSetting(store);
+    assert.equal(setting.get(), false);
+    const t = mount({ size: [1920, 1080], list: false });
+    assert.equal(t.side(), false);
+    assert.equal(t.dock.classList.contains('has-side'), false);
+    assert.equal(t.dock.querySelector('[data-social-tabs]').hidden, false);
+    assert.equal(t.dock.querySelector('#social-title').textContent, 'Social');
+    t.chatListOn.set(true);
+    assert.equal(t.side(), true, 'at once');
+    t.chatListOn.set(false);
+    assert.equal(t.side(), false);
+    setting.set(true);
+    assert.equal(store.getItem(SIDE_STORAGE_KEY), 'on');
+    assert.equal(createSideSetting(store).get(), true, 'and it is remembered');
+  });
   it('a wide, tall enough window has the list; a phone either way round and a size not known have the tabs', () => {
     assert.equal(sideListFits(SIDE_MIN_WIDTH, SIDE_MIN_HEIGHT), true);
     for (const [w, h] of [[SIDE_MIN_WIDTH - 1, 900], [390, 844], [1400, 430], [1920, 0], [undefined, undefined]]) assert.equal(sideListFits(w, h), false, `${w} x ${h}`);
