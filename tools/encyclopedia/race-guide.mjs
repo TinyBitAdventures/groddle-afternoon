@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { HOG_HAUL_GAME_ID, HOG_HAUL_TICKET, RACES, RACE_DISPENSER_STREETS, RACE_LOSS_REWARD, RACE_STORE_ITEMS, RACE_TICKET_PRICE, RACE_TICKET_STACK, RACE_WIN_REWARD, pickGenericRace, ticketPlayers } from '../../public/js/races.js?v=0e90e773';
 import { HOG_HAUL_GOAL, HOG_HAUL_WIN_REWARD } from '../../public/js/hog-haul.js?v=50d2e072';
 import { CROWNS_TICKET, CROWNS_TITLE, CROWNS_WIN_MS, CROWNS_WIN_REWARD } from '../../public/js/game-of-crowns.js?v=44ed32e6';
+import { RACE_CALLS_LABEL, RACE_CALL_TEXT } from '../../public/js/race-calls.js?v=00000000';
 import { esc } from './parts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -26,6 +27,8 @@ const server = (rel, ...words) => {
 };
 
 const SLUG = 'race-other-players';
+/** The realtime server's raceCallEach (race_everybody.go), checked below. */
+const CALL_MINUTES = 10;
 const STREETS = Object.values(RACE_DISPENSER_STREETS).map((s) => s.label);
 const INDEX = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')).streets;
 const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -50,7 +53,7 @@ export function raceGuide() {
     slug: SLUG,
     question: 'How do I race other players?',
     short: 'Racing',
-    answer: `Buy a ticket from a Race Ticket Dispenser for ${RACE_TICKET_PRICE} currants, then use it on a street where someone else is. Whoever accepts races you.`,
+    answer: `Buy a ticket from a Race Ticket Dispenser for ${RACE_TICKET_PRICE} currants, then use it. You can challenge the players on your street, or ask everybody online. Whoever accepts races you.`,
     icon: 'item:race_ticket_dispenser',
     words: 'race races racing racer ticket tickets race ticket dispenser challenge other players game of crowns grab em good hog haul where buy win course',
     queries: ['racing', 'race tickets', 'race other players', 'where to buy race tickets', 'how to race'],
@@ -60,11 +63,13 @@ export function raceGuide() {
         `${STREETS.length} streets have a [[item:race_ticket_dispenser]]. Click it and choose purchase. Every ticket costs ${RACE_TICKET_PRICE} currants, and ${RACE_TICKET_STACK} of a kind fit in one slot of your pack.`,
       ], list: streetLinks },
       { h: 'How to start a race', steps: [
-        'Go to a street where another player is. It can be any street out in the world, but not a home.',
-        'Click the ticket in your pack and choose activate. Everyone on the street sees your challenge.',
-        'Wait up to 60 seconds for someone to press Accept, and stay on the street. If nobody does, the ticket comes back to you.',
+        'Stand on any street out in the world, but not a home.',
+        'Click the ticket and choose Activate. Everyone on the street sees your challenge.',
+        `Tick Ask everybody online first if you want players on other streets too: they get a line in Global Chat with a Join link. You can ask once every ${CALL_MINUTES} minutes. Game of Crowns asks your own street only.`,
+        'Wait up to 60 seconds for someone to accept, and stay on the street. If nobody does, the ticket comes back to you.',
         'Everyone in the race is taken to the course. Press Click to Start there: the race begins once everyone has.',
         'Afterwards you are taken back to where you were.',
+        'To stop seeing those lines in Global Chat, turn off Race calls in Global Chat in Settings, under Controls.',
       ] },
       { h: 'What you win', list: [
         `A race, Grab 'Em Good or The Great Hog Haul: ${RACE_WIN_REWARD.currants} currants and ${RACE_WIN_REWARD.xp} iMG for the winner.`,
@@ -83,9 +88,10 @@ export function raceGuide() {
       { say: `${STREETS.length} streets have a`, ok: (d) => STREETS.every((name) => d.entries.has(`streets:${slugOf(name)}`)) },
       { say: `${RACE_TICKET_STACK} of a kind fit in one slot`, ok: () => RACE_TICKET_STACK === 5 },
       { say: 'not a home', ok: () => says('js/features/races-feature.js', 'Races start out in the world, not at home.') },
-      { say: 'Go to a street where another player is', ok: () => server('races.go', 'You need at least one other player here.') },
+      { say: 'Tick Ask everybody online first', ok: () => RACE_CALL_TEXT.tick === 'Ask everybody online' },
+      { say: `once every ${CALL_MINUTES} minutes`, ok: () => server('race_everybody.go', `raceCallEach = ${CALL_MINUTES} * time.Minute`) },
+      { say: 'turn off Race calls in Global Chat', ok: () => RACE_CALLS_LABEL === 'Race calls in Global Chat' },
       { say: 'Wait up to 60 seconds', ok: () => server('races.go', 'raceInviteTimeout = 60 * time.Second') },
-      { say: 'press Accept', ok: () => says('js/races-mp.js', "accept: 'Accept'") },
       { say: 'Press Click to Start', ok: () => says('js/features/races-feature.js', 'data-race-ready-btn>Click to Start</button>') },
       { say: 'the ticket comes back to you', ok: () => server('races.go', "refundTicket gives a challenge's ticket back to the challenger's ledger") },
       { say: 'stay on the street', ok: () => server('races.go', 'street or going offline withdraws it, and the ticket comes back') },

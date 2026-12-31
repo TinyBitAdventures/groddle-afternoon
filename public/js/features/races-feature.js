@@ -121,6 +121,8 @@ import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=2e4746e3';
 import { raceAcceptChatLink } from '../chat-game-links.js?v=da4855c4';
+import { RACE_CALL_TEXT, farJoinBlock, raceCallLine, raceCalls } from '../race-calls.js?v=280f679d';
+import { openRaceTicketWindow } from '../ui/race-ticket-window.js?v=aab96a48';
 
 const RACE_ICON_DIR = 'assets/sprites/races/';
 /**
@@ -177,6 +179,8 @@ let mp = null;
 let mpClient = null;
 /** Challenger id -> prompt uid of the challenges heard on this street. */
 const mpInvites = new Map();
+/** Challenger id -> when their call to everybody online ends (race_call, js/race-calls.js): they are on another street. */
+const mpCalls = new Map();
 let mpWaitUid = null; // "Waiting for other players..."
 let mpMustWaitUid = null; // "You must wait for more players before this game can begin."
 let mpChallenging = false; // race_challenge sent, no answer yet
@@ -398,7 +402,7 @@ function buildChrome(engine) {
     if (buy) buyTicket(buy.dataset.raceBuy, engine);
     if (go) {
       closeStore();
-      activateTicket(go.dataset.raceActivate, engine);
+      useTicket(go.dataset.raceActivate, engine);
     }
   });
 }
@@ -474,6 +478,26 @@ function buyTicket(classTsid, engine) {
 /* Activation (race_ticket.js verb "activate")                         */
 /* ------------------------------------------------------------------ */
 
+/** Whether this ticket's challenge may ask everybody online: a race, on a server that takes it (race_everybody.go). */
+function canAskEverybody(classTsid, engine) {
+  return isMp(engine) && classTsid !== CROWNS_TICKET && engine.query('realtimeClient')?.me?.raceAll === true;
+}
+
+/** Activate, from the pack or the dispenser: online the ticket's window first, with its "Ask everybody online". */
+function useTicket(classTsid, engine) {
+  const block = activationBlock(engine);
+  if (block || !canAskEverybody(classTsid, engine) || countItem(engine.inv, classTsid) < 1) return activateTicket(classTsid, engine);
+  const raceId = ticketRaceId(classTsid);
+  openRaceTicketWindow({
+    title: ITEM_LABEL(classTsid),
+    text: `Challenge the players on this street to ${raceId ? raceTitle(raceId) : 'a random race'}.`,
+    icon: `${TICKET_ICON_DIR}${classTsid}.webp`,
+    alone: !(engine.query('realtimeClient')?.players.length > 0),
+    go: (everybody) => activateTicket(classTsid, engine, { everybody }),
+  });
+  return true;
+}
+
 /**
  * A Party Space is no bar to a race: race_ticket.js 116-122 checks only that you are not already in
  * a game, so Glitch let a ticket start from inside one. The race's way back is the party street; a
@@ -512,12 +536,12 @@ function activateTicket(classTsid, engine, opts = {}) {
     return false;
   }
   // G334: in multiplayer the Hog Haul Ticket challenges the street too (hog-haul-mp-feature, races.go + hoghaul.go).
-  if (isMp(engine) && raceId === HOG_HAUL_GAME_ID) return mpChallenge(classTsid, raceId, engine);
+  if (isMp(engine) && raceId === HOG_HAUL_GAME_ID) return mpChallenge(classTsid, raceId, engine, opts.everybody === true);
   if (raceId === HOG_HAUL_GAME_ID && typeof engine.startHogHaulRace !== 'function') {
     engine.toast('That race is not in this remake yet.');
     return false;
   }
-  if (isMp(engine) && MP_RACE_COURSES.includes(raceId)) return mpChallenge(classTsid, raceId, engine);
+  if (isMp(engine) && MP_RACE_COURSES.includes(raceId)) return mpChallenge(classTsid, raceId, engine, opts.everybody === true);
   // G334: a Game of Crowns Ticket challenges the real players on the street (crowns-feature, crowns.go).
   if (isMp(engine) && raceId === 'it_game') return crownsMpChallenge(classTsid, engine);
   removeItem(engine.inv, classTsid, 1);
@@ -1397,7 +1421,7 @@ async function mpSaveThenAsk(engine, ticket) {
   engine.save();
   const saved = await savedThrough(saveStore);
   if (mpTicket !== ticket || !mpChallenging) return; // a reconnect let go of it meanwhile
-  if (saved && engine.streetTsid === street && mpClient?.send('race_challenge', { course: ticket.raceId, ticket: ticket.classTsid })) return;
+  if (saved && engine.streetTsid === street && mpClient?.send('race_challenge', { course: ticket.raceId, ticket: ticket.classTsid, ...(ticket.everybody ? { everybody: true } : {}) })) return;
   mpTicket = null;
   mpChallenging = false;
   starting = false;
@@ -1406,24 +1430,24 @@ async function mpSaveThenAsk(engine, ticket) {
 }
 
 /** race_ticket.js activate in multiplayer: challenge the street (inc_games.js games_invite_create). */
-function mpChallenge(classTsid, raceId, engine) {
+function mpChallenge(classTsid, raceId, engine, everybody = false) {
   const c = mpClient || engine.query('realtimeClient');
   if (!c || c.state !== 'online' || !c.street) {
     engine.toast('You are offline, so nobody can hear your challenge.', 2600);
     return false;
   }
   // race_ticket.js:121: the verb is disabled with nobody else here.
-  if (!c.players.length) {
+  if (!c.players.length && !everybody) {
     engine.toast('You need at least one other player here.', 2600);
     return false;
   }
   // G734: the server has the site's ledger spend the ticket (race_ticket.js:150) before the street hears
   // the challenge; it stays in the pack until race_waiting says so (mpTicketSpent), and a refusal keeps it.
-  mpTicket = { classTsid, raceId };
+  mpTicket = { classTsid, raceId, everybody };
   engine.pushActivity(`You activated ${ticketWords(classTsid)}.`);
   mpChallenging = true;
   starting = true;
-  if (!c.send('race_challenge', { course: raceId, ticket: classTsid })) {
+  if (!c.send('race_challenge', { course: raceId, ticket: classTsid, ...(everybody ? { everybody: true } : {}) })) {
     mpChallenging = false;
     starting = false;
     mpTicket = null;
@@ -1434,10 +1458,30 @@ function mpChallenge(classTsid, raceId, engine) {
   return true;
 }
 
+/** What js/race-calls.js farJoinBlock asks: whether a trip to a race and back would lose this player something. */
+function farJoinCtx(engine) {
+  return {
+    dead: engine.query?.('isDead', engine) === true,
+    // A quest room, a scene, a party, a visit to a home: wherever the game holds you, or the streets it lends a quest.
+    held: Boolean(engine.transientInstance?.()) || engine.query?.('instanceStreet', engine.streetTsid, engine) === true,
+    home: Boolean(engine.homeContext?.().inHome),
+    smuggling: Boolean(engine.hasBuff?.('dont_get_caught')),
+    rooked: Boolean(engine.hasBuff?.('rooked') || engine.hasBuff?.('rooked_recovery')),
+    gate: engine.travelGate?.(raceSceneTsid('space_race'), { via: 'race' }),
+  };
+}
+
 function mpAcceptChallenge(engine, from, { fromPrompt = false } = {}) {
   const id = Number(from) || 0;
-  if (!id || !mpInvites.has(id)) {
-    engine.toast('That race challenge is no longer open.', 2600);
+  // A call to everybody online, from another street: the race fetches you and brings you back (record.returnTo).
+  const far = !mpInvites.has(id) && (mpCalls.get(id) || 0) > Date.now();
+  if (!id || (!far && !mpInvites.has(id))) {
+    engine.toast(RACE_CALL_TEXT.over, 2600);
+    return false;
+  }
+  const no = far && !run && !starting ? farJoinBlock(farJoinCtx(engine)) : '';
+  if (no) {
+    engine.toast(no, 3200);
     return false;
   }
   const uid = mpInvites.get(id);
@@ -1498,6 +1542,16 @@ function mpAttach(engine) {
       }
     }
     mpNote(engine, `challenged:${from}`);
+  });
+  // Another street's player asks everybody online (race_everybody.go): one line in Global Chat, with Join.
+  c.on('msg:race_call', (msg) => {
+    const from = Number(msg.from?.id) || 0;
+    if (!from || from === mpMyId() || !raceCalls.get() || engine.query?.('realtimeHidden', from)) return;
+    const text = raceCallLine({ ...msg, title: msg.title || raceTitle(msg.course) });
+    if (!text) return;
+    mpCalls.set(from, Date.now() + Math.max(1, Math.min(60, Number(msg.timeout) || 60)) * 1000);
+    engine.social?.push?.('global', { note: true, text });
+    mpNote(engine, `call:${from}`);
   });
   c.on('msg:race_unchallenged', (msg) => {
     const from = Number(msg.from) || 0;
@@ -1695,7 +1749,9 @@ function mpAttach(engine) {
     publish(engine);
   });
   // Every (re)connect: the server called off any challenge this page had open (races.go onDisconnect).
-  c.on('hello', () => {
+  if (c.me?.raceAll) raceCalls.offer();
+  c.on('hello', (me) => {
+    if (me?.raceAll) raceCalls.offer();
     mpAsked = false;
     if (!run && (mpChallenging || mpAccepting || starting)) {
       mpTicket = null;
@@ -2176,7 +2232,7 @@ export const racesFeature = {
     if (!isRaceTicket(classTsid)) return [];
     const raceId = ticketRaceId(classTsid);
     // race_ticket.js:121, multiplayer: disabled with nobody else on the street.
-    const alone = isMp(engine) && (!raceId || raceId === 'it_game' || raceId === HOG_HAUL_GAME_ID || MP_RACE_COURSES.includes(raceId)) && !(engine.query('realtimeClient')?.players.length > 0);
+    const alone = isMp(engine) && !canAskEverybody(classTsid, engine) && (!raceId || raceId === 'it_game' || raceId === HOG_HAUL_GAME_ID || MP_RACE_COURSES.includes(raceId)) && !(engine.query('realtimeClient')?.players.length > 0);
     const block = activationBlock(engine) || (alone ? 'You need at least one other player here.' : '');
     // Solo: a refunded Race Ticket names the race it goes back to.
     const rolled = classTsid === RACE_GENERIC_TICKET && !isMp(engine) ? record.ticketRace : null;
@@ -2194,7 +2250,7 @@ export const racesFeature = {
 
   runPackVerb(classTsid, verbId, engine) {
     if (!isRaceTicket(classTsid) || verbId !== 'activate') return false;
-    activateTicket(classTsid, engine);
+    useTicket(classTsid, engine);
     return true;
   },
 
@@ -2220,7 +2276,7 @@ export const racesFeature = {
 
   /** Local Chat `Accept?` link (chat-game-links-feature): accept an open race challenge by challenger id. */
   acceptRaceChallenge(fromId, engine) {
-    return mpAcceptChallenge(engine, fromId);
+    return mpAcceptChallenge(engine, fromId); // and a Global Chat Join, from another street
   },
 
   /** QA / tests. */

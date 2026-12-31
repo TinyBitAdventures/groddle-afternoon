@@ -42,6 +42,7 @@ import {
   simpleGraphics,
 } from '../simple-graphics.js?v=e9076e8c';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
+import { RACE_CALLS_HINT, RACE_CALLS_LABEL, raceCalls } from '../race-calls.js?v=280f679d';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.js?v=3db01881';
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=f795781f';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=5758c002';
@@ -505,6 +506,19 @@ export function createSettingsWindow(doc, opts = {}) {
       };
       setting.onChange?.(draw);
       for (const b of s.buttons) b.addEventListener('click', draw);
+      draws.push(draw);
+      draw();
+      box.append(row);
+    }
+    // Austin 2026-12-31: a race challenge that asks everybody online (js/race-calls.js), only where a server takes them.
+    {
+      const setting = opts.raceCalls || raceCalls;
+      const s = switchInput(doc, 'settings-race-calls', RACE_CALLS_LABEL, setting);
+      const row = settingRow(doc, { title: RACE_CALLS_LABEL, hint: RACE_CALLS_HINT, control: s.input, data: { raceCallsControl: 'settings' } });
+      const draw = () => {
+        row.hidden = !setting.offered();
+        s.draw();
+      };
       draws.push(draw);
       draw();
       box.append(row);

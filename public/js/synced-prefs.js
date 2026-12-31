@@ -38,6 +38,7 @@ export const SYNCED_PREF_KEYS = Object.freeze([
   'groddle.buddySort', // js/buddies.js
   'groddle.badgeSort', // js/badge-sort.js
   'groddle.noticeTime', // js/notice-time.js
+  'groddle.raceCalls', // js/race-calls.js
   'groddle.projects.filter', // js/ui/projects-sheet.js
   'groddle.projects.sort',
   'groddle.makeCanMakeNow', // js/make-filter-pref.js

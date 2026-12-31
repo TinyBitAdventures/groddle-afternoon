@@ -32,6 +32,7 @@ import { installClassicChrome } from './classic-chrome.js?v=65bc4a44';
 import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=eb181164';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
+import { RACE_CALLS_HINT, RACE_CALLS_LABEL, raceCalls } from '../race-calls.js?v=280f679d';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, onRoutePrefChange, routePrefNow, setRoutePref } from '../route-pref.js?v=3db01881';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL, nightTintOn, onNightTintChange, setNightTint } from '../night-tint.js?v=f9f7e5f2';
 import { SKY_ORB_HINT, SKY_ORB_LABEL, onSkyOrbChange, setSkyOrb, skyOrbOn } from '../sky-orb-setting.js?v=85bf37d6';
@@ -149,6 +150,8 @@ export function createPreferences(doc) {
     parts.zoomKeysSwitch.checked = zoomKeysOn();
     parts.zoomKeys.textContent = zoomKeysHint(zoomKeysOn());
     parts.focusFollowsMouse.checked = focusFollowsMouseOn();
+    parts.raceCalls.checked = raceCalls.get();
+    parts.raceCallsRow.hidden = !raceCalls.offered();
     for (const r of parts.packing) r.checked = r.value === bagPackingMode();
     for (const r of parts.routes) r.checked = r.value === routePrefNow();
     for (const r of parts.noticeTime) r.checked = r.value === noticeTime.get();
@@ -335,10 +338,17 @@ export function createPreferences(doc) {
     const focusFollowsWords = el(doc, 'span', {}, FOCUS_FOLLOWS_MOUSE_LABEL);
     focusFollowsWords.append(el(doc, 'small', {}, FOCUS_FOLLOWS_MOUSE_HINT));
     focusFollowsRow.append(parts.focusFollowsMouse, focusFollowsWords);
+    // Austin 2026-12-31: a race challenge that asks everybody online (js/race-calls.js), only where a server takes them.
+    parts.raceCallsRow = el(doc, 'label', { class: 'prefs-choice prefs-race-calls', 'data-race-calls-control': 'prefs' });
+    parts.raceCalls = el(doc, 'input', { type: 'checkbox', id: 'prefs-race-calls' });
+    parts.raceCalls.addEventListener('change', () => raceCalls.set(parts.raceCalls.checked));
+    const raceCallsWords = el(doc, 'span', {}, RACE_CALLS_LABEL);
+    raceCallsWords.append(el(doc, 'small', {}, RACE_CALLS_HINT));
+    parts.raceCallsRow.append(parts.raceCalls, raceCallsWords);
     const foot = el(doc, 'div', { class: 'prefs-foot' });
     const done = el(doc, 'button', { type: 'button', class: 'prefs-done' }, 'Done');
     foot.append(done);
-    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, orbRow, mapRow, needRow, bgRow, packBox, routesBox, timeBox, focusFollowsRow, liteBox, safeRow, parts.safeReload, simpleRow, parts.simpleReload, foot);
+    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, orbRow, mapRow, needRow, bgRow, packBox, routesBox, timeBox, focusFollowsRow, parts.raceCallsRow, liteBox, safeRow, parts.safeReload, simpleRow, parts.simpleReload, foot);
     shade.append(win);
     doc.body.append(shade);
     close.addEventListener('click', () => api.close());

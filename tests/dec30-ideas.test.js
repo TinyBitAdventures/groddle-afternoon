@@ -31,7 +31,7 @@ describe('I1255: players per ticket', () => {
   it('the words count everyone, then only the others', () => {
     assert.equal(races.ticketPlayersLabel('race_ticket_it_game'), '4 players');
     assert.equal(races.ticketPlayersLine('race_ticket_it_game'), 'Needs 4 players: you and 3 others on this street.');
-    assert.equal(races.ticketPlayersLine('race_ticket_space_race'), 'Needs 2 players: you and 1 other on this street.');
+    assert.equal(races.ticketPlayersLine('race_ticket_space_race'), 'Needs 2 players: you and 1 other.');
     assert.equal(races.ticketPlayersLine('banana'), '');
   });
   it('the server fills a game with the same numbers', { skip: !existsSync(SERVER) && 'no server repo beside' }, () => {

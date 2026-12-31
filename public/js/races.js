@@ -250,10 +250,14 @@ export function ticketPlayersLabel(classTsid) {
   return n ? `${n} players` : '';
 }
 
-/** The whole sentence: "Needs 4 players: you and 3 others on this street.", or ''. */
+/**
+ * The whole sentence: "Needs 4 players: you and 3 others on this street.", or ''. A race for two says no street:
+ * its challenge can ask everybody online (js/race-calls.js); the Game of Crowns asks your street only.
+ */
 export function ticketPlayersLine(classTsid) {
   const n = ticketPlayers(classTsid);
-  return n ? `Needs ${n} players: you and ${n === 2 ? '1 other' : `${n - 1} others`} on this street.` : '';
+  if (n === 2) return 'Needs 2 players: you and 1 other.';
+  return n ? `Needs ${n} players: you and ${n - 1} others on this street.` : '';
 }
 
 /**

@@ -273,7 +273,7 @@ describe('the multiplayer Hog Haul stays out of solo', () => {
 
   it('the solo ticket and the quest still run the stand-in', () => {
     const src = read('public/js/features/races-feature.js');
-    assert.match(src, /if \(isMp\(engine\) && raceId === HOG_HAUL_GAME_ID\) return mpChallenge\(classTsid, raceId, engine\);/);
+    assert.match(src, /if \(isMp\(engine\) && raceId === HOG_HAUL_GAME_ID\) return mpChallenge\(classTsid, raceId, engine, opts\.everybody === true\);/);
     assert.match(src, /if \(raceId === HOG_HAUL_GAME_ID\) return activateHogHaul\(classTsid, engine, opts\);/);
     const feat = read('public/js/features/hog-haul-mp-feature.js');
     assert.match(feat, /onStreetEnter\(street, engine\) \{\n    if \(engine\.mode !== 'multiplayer'\) return;/);
