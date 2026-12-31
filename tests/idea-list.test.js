@@ -58,18 +58,46 @@ describe('The Idea List: the store, the Yours join and the checks (php, throwawa
     assert.equal(r.countNobody, 0);
     assert.deepEqual(r.yoursAda.map((x) => Number(x.num)), [2, 1]);
     assert.deepEqual(r.yoursAda.map((x) => Number(x.mine)), [102, 101], 'each links to the player\'s own report, never Bea\'s 201');
-    assert.deepEqual(r.yoursBea, [3, 2]);
+    assert.deepEqual(r.yoursBea, [2, 3]);
   });
 
   it('filters by status, area and words; a search is literal (% and _ are not wildcards)', () => {
-    assert.deepEqual(r.all, [4, 3, 2, 1], 'newest first');
+    assert.deepEqual(r.all, [2, 3, 1, 4], 'the most asked for first, the newest first between equals');
     assert.deepEqual(r.planned, [2]);
     assert.deepEqual(r.map, [4]);
     assert.deepEqual(r.search, [2]);
     assert.deepEqual(r.searchLiteral, [2]);
     assert.deepEqual(r.searchUnderscore, [2]);
-    assert.deepEqual(r.pageTwo, [1]);
+    assert.deepEqual(r.pageTwo, [4]);
     assert.equal(r.total, 4);
+  });
+
+  it('orders by how many asked, newest, oldest and A to Z, and shows only the ones with pictures when asked', () => {
+    assert.deepEqual(r.orders, { asked: [2, 3, 1, 4], new: [4, 3, 2, 1], old: [1, 2, 3, 4], name: [2, 1, 3, 4] });
+    assert.deepEqual(r.withPictures, [2]);
+    assert.deepEqual(r.sorts, ['new', 'asked', 'asked'], 'an unknown order is the usual one');
+    assert.deepEqual(r.asked, ['', 'Asked by 1 player', 'Asked by 1,400 players']);
+  });
+
+  it('an idea shows today and then the idea, from the list\'s own folder only', () => {
+    assert.deepEqual(r.picturesOf.map((p) => p.label), ['Today', 'The idea']);
+    assert.deepEqual(r.picturesOfBuilt, ['Before', 'The idea']);
+    assert.equal(r.picturesOf[1].src, '/wp-content/uploads/idea-list/2-1-idea-bbbbbbbbbbbb.webp');
+    assert.equal(r.picturesOf[1].thumb, '/wp-content/uploads/idea-list/2-1-idea-bbbbbbbbbbbb-s.webp');
+    assert.deepEqual(r.picturesOfBad, []);
+    assert.match(r.rowPictures, /<a class="cidea-pic" href="\/wp-content\/uploads\/idea-list\/2-1-idea-bbbbbbbbbbbb\.webp"/, 'a link to the picture without the script');
+    assert.match(r.rowPictures, /aria-label="2 pictures of A shared idea/);
+    assert.equal(r['ok with pictures'], null);
+  });
+
+  it('keeps only real pictures of the right size, under a name made from their bytes, and clears only its own', (t) => {
+    if (!r.save) { t.skip('php without gd'); return; }
+    for (const k of ['escape', 'otherBytes', 'php', 'size', 'noThumb']) assert.equal(typeof r.save[k], 'string', `${k} is refused`);
+    assert.deepEqual(r.save['nothing kept'], []);
+    assert.equal(r.save.ok, null);
+    assert.equal(r.save.held, true);
+    assert.equal(r.save.kept, true);
+    assert.deepEqual(r.save.pruned, ['keep-me.webp'], 'a file it did not name is left alone');
   });
 
   it('a report page lists the ideas it became, linked to the list', () => {
@@ -88,7 +116,7 @@ describe('The Idea List: the store, the Yours join and the checks (php, throwawa
   it('refuses public words that read as private or break the house style', () => {
     const f = r.refusals;
     assert.equal(f.ok, null);
-    for (const k of ['dash', 'enDash', 'report', 'hash', 'gap', 'versionWords', 'path', 'link', 'team', 'status', 'area', 'versionNotBuilt', 'versionShape', 'reportsShape', 'shortTitle', 'longNote', 'num']) {
+    for (const k of ['dash', 'enDash', 'report', 'hash', 'gap', 'versionWords', 'path', 'link', 'team', 'status', 'area', 'versionNotBuilt', 'versionShape', 'reportsShape', 'shortTitle', 'longNote', 'num', 'picsOther', 'picsPath', 'picsShape']) {
       assert.equal(typeof f[k], 'string', `${k} is refused`);
     }
   });
@@ -103,7 +131,7 @@ describe('The Idea List: the store, the Yours join and the checks (php, throwawa
     assert.match(r.rowMine, /Asked by 3 players/);
     assert.match(r.rowMine, /href="\/chat\/support\/101\/">From your report #101/);
     assert.match(r.rowMine, /data-status="built"[^>]*>In the game · v0\.100\.0/);
-    assert.doesNotMatch(r.rowOther, /Asked by/, 'one asker shows no count');
+    assert.doesNotMatch(r.rowOther, /Asked by/, 'an idea of our own shows no count');
     assert.doesNotMatch(r.rowOther, /From your report/, 'only Yours links reports');
   });
 });
@@ -121,6 +149,21 @@ describe('The Idea List is wired into the site', { skip: skipWithoutSite }, () =
 
   it('the publish route is administrators only', () => {
     assert.match(src('src/IdeaList.php'), /Route\(Method::Post, '\/groddle\/v1\/admin\/idea-list', policy: new Policy\(Access::Cap, 'manage_options'\)\)/);
+  });
+
+  it('the pictures\' routes are administrators only, and the game reads the same page anyone can', () => {
+    const list = src('src/IdeaList.php');
+    for (const verb of ['Get', 'Post']) assert.ok(list.includes(`Route(Method::${verb}, '/groddle/v1/admin/idea-list/pictures', policy: new Policy(Access::Cap, 'manage_options'))`), verb);
+    assert.ok(list.includes("Route(Method::Get, '/groddle/v1/idea-list', policy: new Policy(Access::Public))"));
+    assert.doesNotMatch(src('src/IdeaListPages.php').split('function asJson')[1].split('private function read')[0], /who|reports/, 'no names and no report lists in the answer');
+  });
+
+  it('a sketch goes out only once somebody has looked at that very file, and our own passes are not players', () => {
+    const bin = src('bin/idea-list.php');
+    assert.match(bin, /if \(\$sha === \(string\) \$i\['w_picture'\]\)/);
+    const re = new RegExp(bin.match(/preg_match\('\/(\^Glitch.*?)\/', \$who\)/)[1].replace(/\\'/g, "'"));
+    for (const who of ['Glitch CC0 & Photo Audit', 'Glitch Deep Video Review', 'Glitch GSJS & Engine Audit', 'Glitch Media Deep Loop R5', 'Glitch Ref Review', 'Austin', 'Aeghor', "Neon's review of old recordings", 'Somebody (con)']) assert.match(who, re);
+    for (const who of ['Glitchy', 'Austina', 'Neon Moon', 'Glitch Refugee', 'Conrad']) assert.doesNotMatch(who, re, who);
   });
 
   it('the rail puts Announcements and the Idea List in From the team, first, and a report page shows its ideas', () => {
@@ -162,5 +205,58 @@ describe('The area picker is an autocomplete (Austin 2026-12-22)', { skip: skipW
     const js = src('community/area-combo.js');
     assert.doesNotMatch(js, /innerHTML/);
     assert.doesNotMatch(js, /name:/, 'the typed words are never sent');
+  });
+});
+
+describe('An idea\'s pictures open over the page, on the site and in the game (Austin 2026-12-30)', () => {
+  it('goes round the ends, and shows only the list\'s own pictures', async () => {
+    const { ideaPictureAt, ideaPicturesOf } = await import('../public/js/ui/idea-pictures.js?v=f83385d3');
+    assert.deepEqual([ideaPictureAt(0, -1, 2), ideaPictureAt(1, 1, 2), ideaPictureAt(0, 1, 3), ideaPictureAt(0, 1, 0)], [1, 0, 1, 0]);
+    const good = { src: '/wp-content/uploads/idea-list/7-1-idea-aaaaaaaaaaaa.webp', thumb: '/wp-content/uploads/idea-list/7-1-idea-aaaaaaaaaaaa-s.webp', label: 'The idea', alt: 'x' };
+    assert.deepEqual(ideaPicturesOf([good, { ...good, src: 'https://else.test/a.webp' }, { ...good, thumb: 'javascript:1' }, null]), [good]);
+    assert.deepEqual(ideaPicturesOf('no'), []);
+  });
+
+  it('neither module writes markup from the site\'s words', () => {
+    for (const f of ['public/js/ui/idea-pictures.js', 'public/js/ui/idea-list-window.js']) {
+      const js = readFileSync(join(root, f), 'utf8');
+      assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML/, f);
+      assert.doesNotMatch(js, /[–—]/, f);
+    }
+  });
+
+  it('the site wires them once a view, and picks take effect at once', { skip: skipWithoutSite }, () => {
+    const wire = src('community/community.js').split('function wirePage()')[1];
+    assert.match(wire, /import\('\/js\/ui\/idea-pictures\.js'\)[\s\S]{0,120}wireIdeaPictures\(ideaPictures\)/);
+    assert.match(wire, /data-idea-sort[\s\S]{0,300}requestSubmit\(\)/);
+    assert.ok(src('src/Extension.php').includes("'/js/ui/idea-pictures.js',"));
+  });
+});
+
+describe('The Idea List in the game (Austin 2026-12-30)', () => {
+  const read = (f) => readFileSync(join(root, f), 'utf8');
+  it('asks for only what is not the list\'s usual, and links the same page on the site', async () => {
+    const { ideaQuery, ideaPageHref, isIdeaListLink } = await import('../public/js/ui/idea-list-window.js?v=bb30fbf9');
+    assert.equal(ideaQuery(), 'idea-list');
+    assert.equal(ideaQuery({ tab: 'all', sort: 'asked', page: 1, q: '  ' }), 'idea-list?tab=all');
+    assert.equal(ideaQuery({ tab: 'planned', area: 'UI', q: ' a&b ', sort: 'new', pics: true, page: 3 }), 'idea-list?tab=planned&area=UI&q=a%26b&sort=new&pics=1&page=3');
+    assert.equal(ideaPageHref({ tab: 'built' }), '/chat/idea-list/?tab=built');
+    const link = (href) => ({ getAttribute: () => href });
+    const base = 'https://groddle.localhost/';
+    for (const href of ['chat/idea-list/', '/chat/idea-list', '/chat/idea-list/?tab=yours#idea-3']) assert.equal(isIdeaListLink(link(href), base), true, href);
+    for (const href of ['/chat/', '/chat/idea-list/x/', 'https://else.test/chat/idea-list/', '', null]) assert.equal(isIdeaListLink(link(href), base), false, String(href));
+  });
+
+  it('the Menu\'s row and Reports\' line open it over the game, and stay links without it', () => {
+    assert.match(read('public/play/index.html'), /<a id="idea-list-btn"[^>]*href="chat\/idea-list\/"[^>]*data-opens-here/);
+    assert.match(read('public/js/ui/reports-sheet.js'), /href: IDEA_LIST_PATH[^}]*'data-opens-here': ''/);
+    assert.match(read('public/game.js'), /installIdeaListWindow\(\{/);
+  });
+
+  it('ends where the Social drawer starts and is not modal, so chat stays usable', () => {
+    const js = read('public/js/ui/idea-list-window.js');
+    assert.match(js, /inset: 0 var\(--inset-r, 0px\) 0 0/);
+    assert.match(js, /'aria-modal': false/);
+    assert.match(js, /getElementById\('game-root'\)\?\.append\(sw\.shade\)/);
   });
 });

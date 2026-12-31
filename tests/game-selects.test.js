@@ -74,6 +74,7 @@ const GAME_SELECTS = {
   'public/js/features/hall-goals-feature.js': 1, // the Group Hall board motion's duration picker
   'public/js/features/clothing-sets-feature.js': 1, // the clothing sets' Dress picker
   'public/js/note-view.js': 1, // the safety/report dialog's Reason category picker
+  'public/js/chat-extras.js': 1, // a chat poll's How long (I1345)
   'public/js/ui/whats-new-window.js': 1, // What's new's Versions tab: the part of the game to show changes for
 };
 /** The level builder's selects (its own page, /console/builder/, js/builder/editor.js). */

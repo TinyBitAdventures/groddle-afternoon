@@ -17,8 +17,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import vm from 'node:vm';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { createMinnAccount } from '../public/js/minn-account.js?v=a64983d0';
-import { REPORT_PICTURE } from '../public/js/reports.js?v=ca601404';
+import { createMinnAccount } from '../public/js/minn-account.js?v=f4cadf59';
+import { REPORT_PICTURE } from '../public/js/reports.js?v=b392eeb9';
 import {
   DEVICE_KEY,
   PHONE_TEXT,
@@ -41,7 +41,7 @@ import {
   takenMailIds,
   unreadLetters,
   whereWords,
-} from '../public/js/phone/companion-data.js?v=b3dc2df1';
+} from '../public/js/phone/companion-data.js?v=98fcef27';
 import { PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -255,7 +255,7 @@ describe('play/phone/ (the companion page)', () => {
   it('loads the account\'s core only, and every call its pages make is in the core', async () => {
     assert.ok(graph.includes('js/minn-account-core.js'), graph.join(' '));
     assert.ok(!graph.includes('js/minn-account.js'), 'the game-only calls stay out of the phone');
-    const { createMinnAccountCore } = await import('../public/js/minn-account-core.js?v=d861154d');
+    const { createMinnAccountCore } = await import('../public/js/minn-account-core.js?v=c2f80783');
     const core = createMinnAccountCore({ baseUri: 'https://groddle.localhost/', fetch: async () => ({}) });
     const used = new Set();
     // #636: the Account tab's module and the Change name form it mounts call the core too.
@@ -291,10 +291,12 @@ describe('play/phone/ (the companion page)', () => {
   // in js/minn-account-core.js brought eager payload to 297,093 bytes (133 B over 290 KB).
   // 302 KB from 295 (2026-12-29): the header's The Game menu with its three drawn pictures (site-nav.css 4.2 KB, theme.js 2.4 KB).
   // 306 KB from 302 (2026-12-30, W323): js/reports.js reads the points each report earned (about 2.5 KB).
-  it('stays small: everything it loads before a panel opens is under 306 KB', () => {
+  // 322 KB from 306 (2026-12-30): js/buddy-chats.js, chats with a few buddies (I1344, 9.6 KB), the drawn Multiplayer
+  // menu (site-nav.css 3.1 KB) and the chat calls in js/minn-account-core.js (2.3 KB).
+  it('stays small: everything it loads before a panel opens is under 322 KB', () => {
     const files = ['play/phone/index.html', 'play/phone/phone.css', 'site/theme.js', 'site/site-nav.css', 'favicon.svg', ...eager];
     const bytes = files.reduce((n, f) => n + statSync(join(pub, f)).size, 0);
-    assert.ok(bytes < 306 * 1024, `${bytes} bytes`);
+    assert.ok(bytes < 322 * 1024, `${bytes} bytes`);
   });
 
   it('signs in with the game\'s own forms and the /play/online/ gate\'s session check', () => {

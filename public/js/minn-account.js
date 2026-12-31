@@ -4,7 +4,7 @@
  * and start from it, so the phone (tests/phone-companion.test.js, 240 KB) never loads them.
  * createMinnAccount() answers one object with both.
  */
-import { accountParts, minnUrls } from './minn-account-core.js?v=d861154d';
+import { accountParts, minnUrls } from './minn-account-core.js?v=c2f80783';
 import { askHome } from './home-route.js?v=c847a705';
 import { HOME_KINDS, readPlace } from './home-kinds.js?v=c82a73fb';
 
@@ -23,6 +23,11 @@ export function createMinnAccount(opts = {}) {
 
   // Assigned onto the account, not spread: its nonce is a live getter.
   return Object.assign(account, {
+    /** A page of the Idea List (js/ui/idea-list-window.js ideaQuery): anyone's; with Yours for the player signed in. */
+    ideaList(path) {
+      return buddyCall('Loading the Idea List', path);
+    },
+
     /** The solo backups: { slots, maxBytes, backups: [{ slot, madeAt, gameDay, size }] }. */
     async listBackups() {
       const r = await call('backups');

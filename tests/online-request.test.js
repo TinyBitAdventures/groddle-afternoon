@@ -208,6 +208,14 @@ const NOT_A_REQUEST = Object.freeze([
   'public/game.js ARRIVE_ART_WAIT_MS',
   // skyship: how often the sun and moon re-read the place's hour and sky layer; a local recompute, no request.
   'public/js/features/sky-orb-feature.js ASK_MS',
+  // W316: how long a settled crab's row waits for askGift's word, which has its own wait on js/online-request.js.
+  'public/js/features/crabs-feature.js GIFT_WAIT_MS',
+  // I1287: how long a key's Drop stays pressed while the pack changes; the drop itself is the pack's own.
+  'public/js/features/key-ring-feature.js DROP_WAIT_MS',
+  // How old a friend's list of places may be before it is asked for again over HTTP.
+  'public/js/features/places-signpost-feature.js ASK_MS',
+  // The pause after typing : or @ before the chat's list opens.
+  'public/js/ui/chat-picker.js PICKER_WAIT_MS',
   'public/js/avatar-anims.js AFK_TIMEOUT_MS',
   'public/js/avatar-anims.js RANDOM_IDLE_WAIT_MS',
   'public/js/avatar-placeholder.js OWN_LOOK_WAIT_MS',

@@ -120,15 +120,15 @@
  * [data-react-add], [data-react-chip], [data-react-picker], [data-react-pick]; canvas data reportReact.
  */
 
-import { CREDIT_HOW_PATH, IDEA_LIST_PATH, creditPoints, creditTotal, creditWords, REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=ca601404';
+import { CREDIT_HOW_PATH, IDEA_LIST_PATH, creditPoints, creditTotal, creditWords, REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=b392eeb9';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=4aeb3c54';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=a4eeb5a8';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=a05ec4ab';
 import { focusBack } from './focus-return.js?v=da190597';
-import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=0f348f89';
-import { lightboxLink } from './picture-lightbox.js?v=665d4d32';
-import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=4f527d8f';
-import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=e86a74b5';
+import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=abc82c0a';
+import { lightboxLink } from './picture-lightbox.js?v=fc03b7e4';
+import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=2fff9057';
+import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=8a33242f';
 
 /**
  * R75: after a refusal, where the pictures wait for another try. Here, not in js/report-pictures.js, so the phone
@@ -308,7 +308,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   // The Idea List (Austin 2026-12-20): where the ideas from reports are listed, under the list and the new report's words.
   const ideaLine = () => {
     const line = e('p', { class: 'reports-idea-list', 'data-reports-idea-list': '' });
-    line.append(doc.createTextNode(T.ideaListBefore), e('a', { href: IDEA_LIST_PATH, target: '_blank', rel: 'noopener' }, T.ideaListLink), doc.createTextNode(T.ideaListAfter));
+    line.append(doc.createTextNode(T.ideaListBefore), e('a', { href: IDEA_LIST_PATH, target: '_blank', rel: 'noopener', 'data-opens-here': '' }, T.ideaListLink), doc.createTextNode(T.ideaListAfter));
     return line;
   };
   // What your reports earned, over the list (Austin 2026-12-30): nothing until one led to a change.

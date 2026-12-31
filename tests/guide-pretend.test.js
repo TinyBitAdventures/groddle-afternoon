@@ -17,9 +17,9 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 
 import { resolveGameMode } from '../public/js/game-mode.js?v=3c344dd8';
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=44d9ebaa';
-import { createMinnAccount } from '../public/js/minn-account.js?v=a64983d0';
-import { normalizeListing, normalizeReceipt } from '../public/js/auctions.js?v=628fbb5d';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=3b7722aa';
+import { createMinnAccount } from '../public/js/minn-account.js?v=f4cadf59';
+import { normalizeListing, normalizeReceipt } from '../public/js/auctions.js?v=e55905b2';
 import { letterRow } from '../public/js/player-mail.js?v=98f9fcf9';
 
 const root = join(import.meta.dirname, '..');
@@ -102,8 +102,8 @@ describe('who gets it', () => {
 
   it('no other file or page names it: a normal player never downloads it', () => {
     const files = execFileSync('git', ['grep', '-l', '--untracked', 'guide-pretend', '--', 'public'], { cwd: root, encoding: 'utf8' }).trim().split('\n');
-    assert.deepEqual(files.filter((f) => !/^public\/js\/guide-pretend(?:-world)?\.js$/.test(f)).sort(), ['public/js/game-mode.js', 'public/js/practice-mode.js']);
-    assert.doesNotMatch(read('public/js/game-mode.js').replace(/\/\*[\s\S]*?\*\//g, ''), /guide-pretend/, 'a comment only');
+    assert.deepEqual(files.filter((f) => !/^public\/js\/guide-pretend(?:-world)?\.js$/.test(f)).sort(), ['public/js/features/snaps-feature.js', 'public/js/game-mode.js', 'public/js/practice-mode.js']);
+    for (const f of ['public/js/game-mode.js', 'public/js/features/snaps-feature.js']) assert.doesNotMatch(read(f).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''), /guide-pretend/, `${f}: a comment only`);
   });
 
   it('a multiplayer entry page never pretends, and a practice copy without the shut page is solo', () => {

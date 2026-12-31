@@ -312,7 +312,7 @@
    * once the game is up: the same modules it runs, by the same keyed addresses.
    */
   let trading = null;
-  const goodsRules = () => (trading ||= Promise.all([import('./auctions.js?v=628fbb5d'), import('./store-catalog.js?v=0f856000'), realFetch(new URL('assets/content/trade-items.json', base).href).then((r) => r.json())])
+  const goodsRules = () => (trading ||= Promise.all([import('./auctions.js?v=e55905b2'), import('./store-catalog.js?v=0f856000'), realFetch(new URL('assets/content/trade-items.json', base).href).then((r) => r.json())])
     .then(([a, s, table]) => ({ may: (c) => a.auctionable(c, table), classes: Object.keys(table.items), cost: (c) => Number(s.ITEM_BASE_COSTS[c]) || 0 }))
     .catch(() => { trading = null; return { may: () => false, classes: [], cost: () => 0 }; }));
   /** LedgerAuction.php mine(): what you may list, { class: { n: how many, v: the going rate of one } }; the pack says how many you hold. */
@@ -928,6 +928,7 @@
 
     buddies_watch: () => push({ t: 'buddies_status', online: [...cast.values()].filter((p) => online(p) && (buddies.has(p.id) || reverse.has(p.id))).map(statusRow) }),
     presence_watch: () => push({ t: 'presence_count', n: world.onlineCount }),
+    small_show: () => {}, // nobody here has drunk a Pocket-Size Potion, so there is nothing to answer
     greeter_new_players: () => state.greeter && push({ t: 'greeter_new_players', players: state.fresh.map((f) => ({ ...who(f.id), level: f.level, street: f.away ? undefined : homeStreet })) }),
     groups_watch: () => { push({ t: 'groups_status', groups: groups.filter(memberOf).map((g) => g.id), channels: ['global', 'help', 'trade'], newbie: true, open: [...chats.channels.filter((c) => c !== 'greeters'), ...groups.filter(memberOf).filter((g) => !chats.closed.includes(g.id)).map((g) => `group:${g.id}`)].filter((c) => { HEARD.channel_join({ channel: c }); return true; }), typing: true }); push({ t: 'channel_places', places: {} }); },
     channel_read: () => {},

@@ -4066,7 +4066,7 @@
 /* Ticket 49: Working on it, an administrator's mark. */
 :root[data-ui="classic"] #bug-report-panel .reports-chip.is-working { border-color: var(--c-classic-link); color: var(--c-classic-link); }
 /* Austin 2026-12-30: what a report earned: the total over the list, a tag on a row, the lines in its thread. */
-:root[data-ui="classic"] #bug-report-panel :is(.reports-points, .reports-credit, .reports-credit-total) { border: 1px solid var(--c-classic-rule); border-radius: var(--radius-xs); background: var(--c-gold-93); color: var(--c-brown-28); font-size: calc(var(--fs-classic-body) * var(--cu-n, 1)); }
+:root[data-ui="classic"] #bug-report-panel :is(.reports-points, .reports-credit, .reports-credit-total) { border: 1px solid var(--c-classic-rule); border-radius: var(--radius-xs); background: var(--c-classic-verb-hi); color: var(--c-classic-text); font-size: calc(var(--fs-classic-body) * var(--cu-n, 1)); }
 :root[data-ui="classic"] #bug-report-panel .reports-points { flex: none; padding: 0 calc(6 * var(--cu)); font-weight: 800; }
 :root[data-ui="classic"] #bug-report-panel .reports-credit-total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(4 * var(--cu)) calc(10 * var(--cu)); margin: 0 0 calc(8 * var(--cu)); padding: calc(5 * var(--cu)) calc(10 * var(--cu)); }
 :root[data-ui="classic"] #bug-report-panel .reports-credit { margin: calc(6 * var(--cu)) 0; padding: calc(6 * var(--cu)) calc(10 * var(--cu)); }
@@ -5064,6 +5064,7 @@
 :root[data-ui="classic"] .auc-price strong { color: var(--c-classic-title); font-family: var(--font-classic-title); }
 :root[data-ui="classic"] .auc-price span { color: var(--c-classic-offline); }
 :root[data-ui="classic"] :is(.auc-price, .sw-meta) .auc-cur { color: inherit; }
+:root[data-ui="classic"] .sw-win .idl-check { border-color: var(--c-classic-btn-minor-border); border-radius: var(--radius-xs); background: var(--c-classic-panel); }
 :root[data-ui="classic"] .sw-win .sw-row.auc-row.is-mine { background: var(--c-classic-sale-row); }
 /* Buttons: the filled one as the dark "Yeah!" button, the quiet ones as the minor grey button. */
 :root[data-ui="classic"] .sw-btn.is-primary {

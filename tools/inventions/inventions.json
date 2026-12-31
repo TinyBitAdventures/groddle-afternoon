@@ -8394,6 +8394,24 @@
       "rows": []
     },
     {
+      "id": "idea-list-window",
+      "title": "The Idea List in the game, with sketches of each idea",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/ui/idea-list-window.js",
+          "symbol": "installIdeaListWindow"
+        },
+        {
+          "file": "public/js/ui/idea-pictures.js",
+          "symbol": "openIdeaPictures"
+        }
+      ],
+      "why": "Glitch had no list of its players' ideas. Ours: the website's Idea List (every idea from players' reports, how many players asked, and where each one stands) opens from the Menu and Reports in a large window beside the chat, never over it, with search, areas, four orders and only the ideas with pictures. A sketch opens in a viewer with arrows and thumbnails, the same one on the website. No names, and nothing to vote on.",
+      "ruling": "Austin 2026-12-30: show how many players reported an idea, sort by popularity and other ways, pictures in a popup with left and right, and the list in the game in a large window that leaves chat free"
+    },
+    {
       "id": "whats-new-fast-boot-link",
       "title": "What's new after a fast boot: a quiet \"What's new in vX.Y\" link once per version, in Activity, when the loading card's lines were up under 3 seconds",
       "kind": "UI",

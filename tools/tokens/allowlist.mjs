@@ -15,6 +15,12 @@ export const RAW_ALLOWED = [
     values: ['#cfd0d0', '#b6b7b7', '5px', '#9db52e', '#879f08', '#afca2f', '#95b101', '#b38b00', '#9a7802', '#f5e242', '#d79305'],
     why: "The client's ProgressBar frame, corner and learn / fast fills (ProgressBar.as 91-100, 270-290), pinned by tests/skill-learn-labels.test.js.",
   },
+  {
+    file: 'public/js/ui/idea-pictures.js',
+    selector: /^\.idp(?:::backdrop|-go(?::hover)?)?$/,
+    values: ['#fff', 'rgb(18 16 28 / 0.72)', 'rgb(0 0 0 / 0.6)', 'rgb(24 20 34 / 0.72)', 'rgb(24 20 34 / 0.92)'],
+    why: "The Idea List's picture viewer also runs on the website, which has none of the game's palette: the shade, shadow and arrows over a picture, the same in every theme.",
+  },
 ];
 
 export function allowed(file, selector, literal) {

@@ -57,7 +57,7 @@ try {
     // Ada's two reports became ideas 1 (built) and 2 (planned); Bea's became 2 and 3; 4 came from chat only.
     IdeaList::replaceAll($db, [
         $idea(1, 'built', [101]),
-        $idea(2, 'planned', [102, 201], ['title' => 'A shared idea with 100% fun_stuff']),
+        $idea(2, 'planned', [102, 201], ['title' => 'A shared idea with 100% fun_stuff', 'pics' => ['2-0-before-aaaaaaaaaaaa.webp', '2-1-idea-bbbbbbbbbbbb.webp']]),
         $idea(3, 'list', [201]),
         $idea(4, 'no', [], ['area' => 'map']),
     ], time());
@@ -67,6 +67,11 @@ try {
     $out['countBea'] = IdeaList::countFor($db, BEA);
     $out['countNobody'] = IdeaList::countFor($db, 999);
     $out['all'] = $ids(IdeaList::page($db, null, '', '', 0, 1, 50));
+    $out['orders'] = [];
+    foreach (array_keys(IdeaList::SORTS) as $sort) {
+        $out['orders'][$sort] = $ids(IdeaList::page($db, null, '', '', 0, 1, 50, $sort));
+    }
+    $out['withPictures'] = $ids(IdeaList::page($db, null, '', '', 0, 1, 50, 'new', true));
     $out['yoursAda'] = IdeaList::page($db, null, '', '', ADA, 1, 50)['rows'];
     $out['yoursBea'] = $ids(IdeaList::page($db, null, '', '', BEA, 1, 50));
     $out['planned'] = $ids(IdeaList::page($db, 'planned', '', '', 0, 1, 50));
@@ -80,6 +85,12 @@ try {
     $out['ofReport999'] = IdeaList::ofReport($db, 999);
     $out['section'] = IdeaListPages::reportSection(IdeaList::ofReport($db, 101));
     $out['sectionNone'] = IdeaListPages::reportSection([]);
+
+    $two = $db->rows('SELECT * FROM ' . $db->table(IdeaList::TABLE) . ' WHERE num = 2')[0];
+    $out['picturesOf'] = IdeaList::picturesOf($two);
+    $out['picturesOfBuilt'] = array_column(IdeaList::picturesOf(['status' => 'built'] + $two), 'label');
+    $out['picturesOfBad'] = IdeaList::picturesOf(['pics' => '["../../wp-config.php","2-0-before-aaaaaaaaaaaa.webp.php",7]'] + $two);
+    $out['rowPictures'] = IdeaListPages::rowHtml($two, false);
 
     // A publish replaces the whole list.
     IdeaList::replaceAll($db, [$idea(7, 'list', [101])], time());
@@ -107,6 +118,9 @@ try {
         'shortTitle' => IdeaList::refusal(['title' => 'Hi'] + $ok),
         'longNote' => IdeaList::refusal(['note' => str_repeat('a', IdeaList::NOTE_MAX + 1)] + $ok),
         'num' => IdeaList::refusal(['num' => '9'] + $ok),
+        'picsOther' => IdeaList::refusal(['pics' => ['8-0-before-aaaaaaaaaaaa.webp']] + $ok),
+        'picsPath' => IdeaList::refusal(['pics' => ['../9-0-before-aaaaaaaaaaaa.webp']] + $ok),
+        'picsShape' => IdeaList::refusal(['pics' => 'all'] + $ok),
     ];
     $out['tabs'] = [
         'none-hasYours' => IdeaListPages::tab(null, true),
@@ -115,9 +129,42 @@ try {
         'built' => IdeaListPages::tab('built', true),
         'bad' => IdeaListPages::tab('<x>', true),
     ];
+    $out['ok with pictures'] = IdeaList::refusal(['pics' => ['9-0-before-aaaaaaaaaaaa.webp', '9-1-idea-bbbbbbbbbbbb.webp']] + $ok);
+    $out['sorts'] = [IdeaListPages::sort('new'), IdeaListPages::sort('asked; DROP TABLE'), IdeaListPages::sort(null)];
+    $out['asked'] = array_map(IdeaListPages::askedWords(...), [0, 1, 1400]);
+
+    // Keeping pictures: real WebPs in a throwaway folder.
+    if (function_exists('imagewebp')) {
+        $webp = static function (int $w, int $h): string {
+            ob_start();
+            imagewebp(imagecreatetruecolor($w, $h), null, 60);
+            return (string) ob_get_clean();
+        };
+        $folder = sys_get_temp_dir() . '/' . $name;
+        $big = $webp(IdeaList::PICTURE_W, IdeaList::PICTURE_H);
+        $small = $webp(IdeaList::THUMB_W, IdeaList::THUMB_H);
+        $named = '9-0-before-' . substr(sha1($big), 0, 12) . '.webp';
+        $out['save'] = [
+            'escape' => IdeaList::savePicture($folder, '../' . $named, $big, $small),
+            'otherBytes' => IdeaList::savePicture($folder, '9-0-before-aaaaaaaaaaaa.webp', $big, $small),
+            'php' => IdeaList::savePicture($folder, '9-0-before-' . substr(sha1('<?php echo 1;'), 0, 12) . '.webp', '<?php echo 1;', $small),
+            'size' => IdeaList::savePicture($folder, '9-0-before-' . substr(sha1($small), 0, 12) . '.webp', $small, $small),
+            'noThumb' => IdeaList::savePicture($folder, $named, $big, ''),
+            'nothing kept' => IdeaList::pictures($folder),
+            'ok' => IdeaList::savePicture($folder, $named, $big, $small),
+            'held' => IdeaList::pictures($folder) === [$named],
+        ];
+        file_put_contents("{$folder}/keep-me.webp", 'x');
+        IdeaList::prune($folder, [['pics' => [$named]]]);
+        $out['save']['kept'] = IdeaList::pictures($folder) === [$named];
+        IdeaList::prune($folder, [['pics' => []]]);
+        $out['save']['pruned'] = array_map('basename', glob("{$folder}/*") ?: []);
+        @unlink("{$folder}/keep-me.webp");
+        @rmdir($folder);
+    }
     $out['areas'] = [IdeaListPages::area('homes'), IdeaListPages::area('nope'), IdeaListPages::area(null)];
     $out['rowMine'] = IdeaListPages::rowHtml(['num' => 9, 'title' => 'Fish <b>tanks</b>', 'note' => 'Swim', 'area' => 'homes', 'status' => 'built', 'version' => 'v0.100.0', 'asked' => 3, 'mine' => 101], true);
-    $out['rowOther'] = IdeaListPages::rowHtml(['num' => 9, 'title' => 'Fish', 'note' => '', 'area' => '', 'status' => 'list', 'version' => '', 'asked' => 1, 'mine' => 101], false);
+    $out['rowOther'] = IdeaListPages::rowHtml(['num' => 9, 'title' => 'Fish', 'note' => '', 'area' => '', 'status' => 'list', 'version' => '', 'asked' => 0, 'mine' => 101], false);
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine();
 } finally {

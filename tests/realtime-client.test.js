@@ -31,12 +31,12 @@ import {
   pushSample,
   sampleTrack,
   socketUrl,
-} from '../public/js/realtime-client.js?v=44d9ebaa';
-import { createMinnAccount } from '../public/js/minn-account.js?v=a64983d0';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=389d8afa';
-import { FEATURES } from '../public/js/features/index.js?v=566357da';
-import { mergeTowerRestores, setTowerProjects, towerProjectOn, towerProjectsOn } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
-import { mergeUpkeep, setUpkeepRunning, upkeepRunning } from '../public/js/upkeep.js?v=0bee8d4e';
+} from '../public/js/realtime-client.js?v=3b7722aa';
+import { createMinnAccount } from '../public/js/minn-account.js?v=f4cadf59';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=4ea18e53';
+import { FEATURES } from '../public/js/features/index.js?v=820ca92c';
+import { mergeTowerRestores, setTowerProjects, towerProjectOn, towerProjectsOn } from '../public/js/apartment-tower-restore.js?v=a0b3924b';
+import { mergeUpkeep, setUpkeepRunning, upkeepRunning } from '../public/js/upkeep.js?v=47d3c0bc';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -406,7 +406,7 @@ describe('realtime-client: moves, chat, emotes', () => {
     ctx.client.join({ street: 'S1' });
     ws.receive({ t: 'street', street: 'S1', players: [] });
     assert.equal(ctx.client.chat('  hello\n\n  there  '), true);
-    assert.deepEqual(ws.sent.at(-1), { t: 'chat', text: 'hello\nthere' });
+    assert.deepEqual(ws.sent.at(-1), { t: 'chat', text: 'hello\n\nthere' }, 'one blank line between paragraphs stays');
     ctx.client.chat('x'.repeat(MAX_CHAT + 300));
     assert.equal(ws.sent.at(-1).text.length, MAX_CHAT);
     assert.equal(MAX_CHAT, 1000);

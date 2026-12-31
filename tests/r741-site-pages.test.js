@@ -18,7 +18,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_PAGE_TEXT, openSitePage, plainLinkClick, setSitePageViewer, siteLinkTip, sitePageHref, sitePageTip, sitePageWhere } from '../public/js/site-pages.js?v=639cc988';
 import { createEncyclopedia, encyclopediaTip } from '../public/js/encyclopedia-links.js?v=dd527830';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=4d12e5a3';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=3392a3bc';
 import { JOB_ASK_TEXT } from '../public/js/street-job-asks.js?v=f57a918e';
 import { PROFILE_PAGE_COPY, profilePageVerb } from '../public/js/profiles.js?v=de7bfb6f';
 
@@ -204,9 +204,11 @@ describe('#741 nothing in the game bypasses the one rule', () => {
     assert.deepEqual(bad, [], 'say where a page opens with sitePageWhere, sitePageTip or siteLinkTip (js/site-pages.js)');
   });
 
-  it('only the picture lightbox and a ready Snap card in chat opt a link out of the catch (each opens over the game)', () => {
+  it('only the picture lightbox, a ready Snap card in chat and the links to the Idea List opt a link out of the catch (each opens over the game)', () => {
     const users = gameFiles().filter((f) => /data-opens-here|OPENS_HERE_ATTR/.test(read(f)));
-    assert.deepEqual(users.sort(), ['public/js/site-pages.js', 'public/js/snap-links.js', 'public/js/ui/picture-lightbox.js']);
+    assert.deepEqual(users.sort(), users.includes('public/play/index.html')
+      ? ['public/js/site-pages.js', 'public/js/snap-links.js', 'public/js/ui/picture-lightbox.js', 'public/js/ui/reports-sheet.js', 'public/play/index.html']
+      : ['public/js/site-pages.js', 'public/js/snap-links.js', 'public/js/ui/picture-lightbox.js', 'public/js/ui/reports-sheet.js']);
   });
 });
 

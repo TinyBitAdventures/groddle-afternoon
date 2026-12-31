@@ -3875,6 +3875,14 @@
     "ours: 306: save_bt \"Save changes\". Cancel is ours (Glitch's close asked \"save?\"": "house-customize-cancel",
     "ours: your Quarter lot's own house as a style (ours), only while you hold the": "quarter-lot-home-house"
   },
+  "public/js/ui/idea-list-window.js": {
+    "glitch-had-none: not covering the chat/social features)\"). Ours: Glitch had no such list. The same list as": "idea-list-window",
+    "ours: (maybe not covering the chat/social features)\"). Ours: Glitch had no such list. The same list as": "idea-list-window"
+  },
+  "public/js/ui/idea-pictures.js": {
+    "glitch-had-none: * thumbnails with slideshow left/right\"). Ours: Glitch had no idea list. One viewer for the website's Idea": "idea-list-window",
+    "ours: * thumbnails with slideshow left/right\"). Ours: Glitch had no idea list. One viewer for the": "idea-list-window"
+  },
   "public/js/ui/imagination-hub.js": {
     "ours: * Menu's Home button. Ours (Austin 2026-12-02): with your house and an": "home-places-picker"
   },
