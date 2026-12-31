@@ -21,9 +21,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as tf from '../public/js/tower-floors.js?v=8126f02d';
-import { apartmentQuarterField } from '../public/js/quarter.js?v=7849f73a';
-import { stageFor } from '../public/js/location-view.js?v=5a99fc17';
+import * as tf from '../public/js/tower-floors.js?v=f3c6975a';
+import { apartmentQuarterField } from '../public/js/quarter.js?v=bad597fd';
+import { stageFor } from '../public/js/location-view.js?v=2b3578f0';
 import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=4ded635c';
 import { hallEndWalls } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 
@@ -66,9 +66,9 @@ function uncovered(spans, a, b) {
 
 const FLOORS = tf.TOWER_FLOORS;
 
-it('all fifteen floors, the ten reopened ones among them', () => {
-  assert.equal(FLOORS.length, 15);
-  assert.equal(FLOORS.filter((f) => apartmentQuarterField(f.tsid)).length, 10);
+it('all sixteen floors, the eleven with apartments among them', () => {
+  assert.equal(FLOORS.length, 16);
+  assert.equal(FLOORS.filter((f) => apartmentQuarterField(f.tsid)).length, 11);
   assert.ok(FLOORS.some((f) => f.tsid === 'GDOBROOMU2V2GCK'), 'Gregarious Towers, floor 3 (the report\'s)');
 });
 

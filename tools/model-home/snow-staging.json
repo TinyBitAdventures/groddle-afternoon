@@ -1,0 +1,38 @@
+{
+  "why": "What each of the four snow houses is furnished with, where it differs from layouts/snow-home.json: the piece there, and the one that stands in its place (furniture.mjs; Tiny Speck's own CC0 furniture).",
+  "igloo": {
+    "furniture_sofa/359": { "n": "furniture_sofa/16" },
+    "furniture_bed/87": { "n": "furniture_bed/105" },
+    "furniture_rug/245": { "n": "furniture_rug/134", "w": 380, "h": 76 },
+    "furniture_sidetable/89": { "n": "furniture_sidetable/162" },
+    "furniture_bench/30": { "n": "furniture_bench/161" }
+  },
+  "castle": {
+    "furniture_rug/129": { "n": "furniture_rug/134", "w": 250, "h": 70 },
+    "furniture_sofa/359": { "n": "furniture_sofa/17" },
+    "furniture_fireplace/269": { "n": "furniture_fireplace/717" },
+    "furniture_armchair/486": { "n": "furniture_armchair/227", "flip": 1 },
+    "furniture_rug/245": { "n": "furniture_rug/129", "w": 400, "h": 84 },
+    "furniture_bed/87": { "n": "furniture_bed/19" },
+    "furniture_sidetable/89": { "n": "furniture_sidetable/199" },
+    "furniture_bench/30": { "n": "furniture_bench/364" }
+  },
+  "cabin": {
+    "furniture_rug/129": { "n": "furniture_rug/127", "w": 250, "h": 78 },
+    "furniture_sofa/359": { "n": "furniture_sofa/345" },
+    "furniture_floorlamp/487": { "n": "furniture_floorlamp/355" },
+    "furniture_armchair/486": { "n": "furniture_armchair/506", "x": 3078, "flip": 1 },
+    "furniture_tablelamp/492": { "n": "furniture_tablelamp/425" },
+    "furniture_bench/30": { "n": "furniture_bench/334" }
+  },
+  "ginger": {
+    "furniture_rug/129": { "n": "furniture_rug/245", "w": 330, "h": 60 },
+    "furniture_sofa/359": { "n": "furniture_sofa/197", "w": 225, "h": 140 },
+    "furniture_fireplace/269": { "n": "furniture_fireplace/716", "w": 187, "h": 193 },
+    "furniture_armchair/486": { "n": "furniture_armchair/10", "flip": 1 },
+    "furniture_bed/87": { "n": "furniture_bed/512" },
+    "furniture_floorlamp/487": { "n": "furniture_floorlamp/483" },
+    "furniture_tablelamp/492": { "n": "furniture_tablelamp/479" },
+    "furniture_bench/30": { "n": "furniture_bench/515" }
+  }
+}

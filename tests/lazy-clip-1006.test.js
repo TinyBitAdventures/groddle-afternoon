@@ -153,7 +153,7 @@ describe('#1006: every clip switch goes through clip(); spawn gates do not wait 
   });
   it('spawn gates: the Batterflies on has(), the spirit and cubimal figures on want()', () => {
     assert.match(read('public/js/features/animal-husbandry-feature.js'), /if \(!loader\.has\(BATTERFLY_SHEETS\.profile\)\) return;/);
-    assert.match(read('public/js/features/street-spirits-feature.js'), /Promise\.all\(sheets\.map\(\(def\) => loader\.want\(def\)\)\)/);
+    assert.match(read('public/js/features/street-spirits-feature.js'), /Promise\.all\(\[\.\.\.sheets, \.\.\.\(april \? \[april\.sheet\] : \[\]\)\]\.map\(\(def\) => loader\.want\(def\)\)\)/);
     assert.match(read('public/js/features/cubimal-race-feature.js'), /loader\.want\(def\)\.then/);
     assert.match(read('public/js/features/cubimal-battle-feature.js'), /loader\.want\(def\)\.then/);
   });

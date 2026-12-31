@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { FURNITURE_ANIM } from '../public/js/furniture-anim-data.js?v=bdb23c9e';
 import { FURNITURE_ANIM_MADE } from '../public/js/furniture-anim-made.js?v=f0681c48';
 import { furnitureAnim, isFireAnim } from '../public/js/furniture-anim-core.js?v=940ad4a7';
-import { pieceArt } from '../public/js/home-decor.js?v=5f46d8b6';
+import { pieceArt } from '../public/js/home-decor.js?v=88b6f21d';
 import { isSwitchable } from '../public/js/home-lights.js?v=894acd18';
 import { lightFor } from '../public/js/home-night.js?v=3b95c056';
 

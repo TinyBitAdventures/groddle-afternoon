@@ -40,7 +40,7 @@ describe('W151: the Guide\'s seven window problems', () => {
   it('3. the Map opening clears the notices raised before it; later ones stand under its rows', () => {
     assert.match(read('public/game.js'), /const modal = Boolean\(openGlitchModal\(\) \|\| document\.getElementById\('map-panel'\)\?\.hidden === false\);/);
     const view = read('public/js/notify-view.js');
-    assert.match(view, /'\.homes-modes'\]/, 'and under a home\'s own buttons');
+    assert.match(view, /'\.homes-modes'[,\]]/, 'and under a home\'s own buttons');
     assert.match(view, /top: mapCard\.top, bottom: mapPicture\.top/);
   });
 

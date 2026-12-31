@@ -28,9 +28,9 @@ import { COURIER } from '../mail-courier.js?v=bb683bcb';
 import { createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=bc203f39';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { isLoaded } from '../textures.js?v=fd83a729';
-import { rubeVisitorArt } from './rube-feature.js?v=2435d478';
-import { jujuVisitorArt } from './juju-bandits-feature.js?v=d53222be';
-import { frogVisitorArt } from './mail-courier-feature.js?v=eece4f16';
+import { rubeVisitorArt } from './rube-feature.js?v=c53155eb';
+import { jujuVisitorArt } from './juju-bandits-feature.js?v=71ebcba2';
+import { frogVisitorArt } from './mail-courier-feature.js?v=96879442';
 
 export const STREET_VISITORS_FEATURE_ID = 'street-visitors';
 const ART = { rube: rubeVisitorArt, juju: jujuVisitorArt, frog: frogVisitorArt };

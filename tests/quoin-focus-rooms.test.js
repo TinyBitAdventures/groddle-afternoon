@@ -12,12 +12,12 @@ import { join } from 'node:path';
 import { fakeClock, fakeRoomCtx } from './room-autoplay-harness.js';
 import { Display } from './fake-scene.js';
 import { EVERY_QUOIN_ROOMS } from '../public/js/quoin-focus.js?v=bbaa46fd';
-import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js?v=00acf372';
-import { room as light } from '../public/js/quest-rooms/light-perspective.js?v=e292647f';
-import { room as tile } from '../public/js/quest-rooms/tile-puzzle.js?v=33a6c149';
-import { room as mental } from '../public/js/quest-rooms/mental-block.js?v=a7bdec66';
-import { room as color } from '../public/js/quest-rooms/color-unblocking.js?v=91f502ad';
-import { room as radiant } from '../public/js/quest-rooms/radiant-glare.js?v=f300fcfa';
+import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js?v=f0a3de33';
+import { room as light } from '../public/js/quest-rooms/light-perspective.js?v=39fbaa44';
+import { room as tile } from '../public/js/quest-rooms/tile-puzzle.js?v=70df0d33';
+import { room as mental } from '../public/js/quest-rooms/mental-block.js?v=dfa5acb5';
+import { room as color } from '../public/js/quest-rooms/color-unblocking.js?v=758b09c4';
+import { room as radiant } from '../public/js/quest-rooms/radiant-glare.js?v=ab59cc14';
 import { room as tree } from '../public/js/quest-rooms/top-of-tree.js?v=0af83931';
 
 const js = join(import.meta.dirname, '../public/js');
@@ -38,7 +38,7 @@ const TAKES_ALL = {
   'features/newxp-feature.js': 'the tutorial and the islands: each quoin is a step of the story, before any card can be bought',
   'features/climb-lab-feature.js': 'a tally for the climb in the test lab; nothing is paid',
 };
-const RULES_ONLY = ['quoins.js', 'puzzle-triggers.js', 'quest-rooms/kit.js', 'ui/quoin-focus-window.js'];
+const RULES_ONLY = ['quoins.js', 'puzzle-triggers.js', 'quest-rooms/kit.js', 'ui/quoin-focus-window.js', 'ui/quoin-panel.js'];
 
 describe('#2161 every place with quoins of its own asks Quoin Focus, or says why not', () => {
   it('quest rooms: their quoins come from ctx.quoinSprite and are touched through kit.js touchesQuoin only', () => {

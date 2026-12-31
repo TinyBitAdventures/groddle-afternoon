@@ -14150,6 +14150,61 @@
       "platforms": 1,
       "decos": 325,
       "reconstructed": true
+    },
+    "GM5NOWMODEL0001": {
+      "label": "Igloo Model Home",
+      "file": "assets/streets/GM5NOWMODEL0001.json",
+      "hubId": "137",
+      "hubName": "Nottis",
+      "platforms": 6,
+      "decos": 45,
+      "reconstructed": true
+    },
+    "GM5NOWMODEL0002": {
+      "label": "Snow Castle Model Home",
+      "file": "assets/streets/GM5NOWMODEL0002.json",
+      "hubId": "137",
+      "hubName": "Nottis",
+      "platforms": 6,
+      "decos": 45,
+      "reconstructed": true
+    },
+    "GM5NOWMODEL0003": {
+      "label": "Log Cabin Model Home",
+      "file": "assets/streets/GM5NOWMODEL0003.json",
+      "hubId": "137",
+      "hubName": "Nottis",
+      "platforms": 6,
+      "decos": 45,
+      "reconstructed": true
+    },
+    "GM5NOWMODELST01": {
+      "label": "Snowfall Quarter, Model Houses",
+      "file": "assets/streets/GM5NOWMODELST01.json",
+      "hubId": "137",
+      "hubName": "Nottis",
+      "platforms": 1,
+      "decos": 299,
+      "reconstructed": true
+    },
+    "GM5NOWMODEL0004": {
+      "label": "Gingerbread Model Home",
+      "file": "assets/streets/GM5NOWMODEL0004.json",
+      "hubId": "137",
+      "hubName": "Nottis",
+      "platforms": 6,
+      "decos": 45,
+      "reconstructed": true
+    },
+    "GGTOWERSFLOOR04": {
+      "label": "Gregarious Towers, floor 4",
+      "file": "assets/streets/GGTOWERSFLOOR04.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 2,
+      "decos": 89,
+      "reconstructed": true,
+      "internalLabel": "Abandoned Gregarious Towers, floor 4"
     }
   }
 }

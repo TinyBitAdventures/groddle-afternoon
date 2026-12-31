@@ -5,8 +5,8 @@
  */
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { PLACE_DOORS, PLACES_SIGN_MAX, placePlanks, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=10b0a0dd';
-import { placesSignpostFeature as feature } from '../public/js/features/places-signpost-feature.js?v=c3187ac6';
+import { PLACE_DOORS, PLACES_SIGN_MAX, placePlanks, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=e8bbb3ff';
+import { placesSignpostFeature as feature } from '../public/js/features/places-signpost-feature.js?v=93ba0448';
 import { Display, fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;

@@ -1,5 +1,5 @@
 /**
- * A block of homes on a snowy street, one signpost from the ice caves of Nottis (I1315; Austin 2026-12-30: "Did Glitch ever sell houses
+ * A block of homes on a snowy street, one signpost from the snow of Nottis (I1315; Austin 2026-12-30: "Did Glitch ever sell houses
  * on a winter street? If not I'd be curious to develop locally, a single block of our own creation using Tiny Speck's own art
  * on a winter street close to a subway"). OURS, and for a development site only. No imports: every module may read it.
  *
@@ -15,8 +15,8 @@
  *   spec artworks not new ones"), as drawn, the cabin in the middle: js/lot-houses.js SNOW_HOUSES. No other block has them.
  *
  * The street is laid from Tiny Speck's Winter Wingding and Wintry Place (kukubee_misc, CC0): tools/winter-block.mjs. It leads
- * off Stenina Jora, in the ice caves of Nottis (Austin 2026-12-31: "somewhere like Stenina Jora in Nottis"; it stood by the
- * subway at Tallish Crest before). A lot here is a home of its own, as on the Alakol Estates
+ * off Snullin Ballin, in the snow of Nottis (Austin 2026-12-31: "I'd like to add the Snowfall Quarter to Snullin Ballin in
+ * Nottis"; it was to be the subway at Tallish Crest, then Stenina Jora in the ice caves). A lot here is a home of its own, as on the Alakol Estates
  * (js/quarter.js kind `model`): one more home, at a Quarter lot's price, sold back for half, with its own inside
  * (`layout`, tools/model-home/layouts/snow-home.json) and its own snowy yard. It stands as the house that was for sale
  * until its owner picks another of the four, and never as any other house (Austin 2026-12-30: "limit these styles to just
@@ -24,9 +24,14 @@
  *
  * `open` is the one switch, for the street and its houses alike (Austin 2026-12-30: "put under a development feature flag,
  * only playable locally"). False keeps them out of the game: nothing that lists streets has it (js/quarter.js WAITING_QUARTERS), no street file,
- * server data or site page names it, no sign says it is coming (`quiet`), and the site and the realtime server refuse its
+ * server data or site page names it, and the site and the realtime server refuse its
  * lots, the houses on them and a hand-made request for either. Only tools/waiting-streets.mjs --local lays it on a
  * development copy, which js/quarter.js streetLaidHere looks for.
+ *
+ * What everyone sees of it (Austin 2026-12-31: "Folks should be able to see the model homes but not see anything else"): the
+ * quarter's sign on Snullin Ballin, Coming Soon taped to its post (js/quarter.js soonSignpost, soonSignAt), with one way on
+ * it: Model Houses, a street of their own with one of each house, furnished, to walk through (`models`; js/snow-homes.js
+ * SNOW_MODEL_STREET). The blocks with homes for sale come after that street on the day they open.
  *
  * Testers have a copy of it under construction (Austin 2026-12-31: "lab testers should see it in the lab's teleporter", "show
  * them as under construction"): a street of its own, js/model-home.js LAB_STREET, with the same snow and houses and no lot
@@ -49,13 +54,41 @@ export const WINTER_QUARTERS = freeze([
     id: 'SF',
     open: false,
     name: 'Snowfall Quarter',
-    parent: 'GHVPOOR1LTA3NJ2',
-    parentLabel: 'Stenina Jora',
+    parent: 'GHV7EKEL4MA3L56',
+    parentLabel: 'Snullin Ballin',
     hubId: '137',
     hubName: 'Nottis',
     had: 'Ours: Glitch had no quarter in Nottis or Drifa, its regions of deep winter',
-    // Clear snow in the middle of the cave, left of the two Ice Nubbins near 530.
-    parentSignX: 330,
+    // Clear snow between a pine and Stafli Joli's signpost.
+    parentSignX: -1300,
+    // The street of model houses (js/snow-homes.js SNOW_MODEL_STREET), open to everyone and laid as a block is, with no lot: one
+    // of each house. `onX`: where the way on to the first block will stand, a plot sign until then.
+    models: {
+      width: 3500,
+      floor: -110,
+      sky: { base: 'GDOOS17UPNJ2HT7', from: 250 },
+      signX: -1450,
+      onX: 1470,
+      lots: [
+        [0, -960, 'k03_igloo_01'],
+        [0, -320, 'k03_snowcastle_01'],
+        [0, 320, 'k03_logcabin_01'],
+        [0, 960, 'k03_gingerbreadhouse_01'],
+      ],
+      props: [
+        ['back', 'k03_tree01_snow_02', -1660, 6, 300, 455],
+        ['back', 'k03_tree02_snow_02', -640, 8, 340, 450],
+        ['back', 'k03_tree01_snow_01', 0, 8, 300, 456],
+        ['back', 'k03_tree02_snow_02', 642, 6, 350, 463, { flip: true }],
+        ['back', 'k03_tree01_snow_02', 1330, 6, 300, 455, { flip: true }],
+        ['ground', 'k03_footprint_03', -1140, -34, 460, 76],
+        ['ground', 'k03_footprint_03', 690, -38, 460, 76],
+        ['front', 'k03_snowman_01', -700, -14, 104, 118],
+        ['front', 'k03_candycane_01', 640, -6, 58, 135],
+        ['near', 'k03_snowbank_01', -1700, -170, 480, 216],
+        ['near', 'k03_snowbank_01', 1740, -170, 480, 216, { flip: true }],
+      ],
+    },
     blocks: [
       {
         tsid: 'GQRSF1100BLOCK1',

@@ -7,6 +7,9 @@
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
 import { kindLabel, QUOIN_FOCUS_TEXT } from '../quoin-focus.js?v=bbaa46fd';
 
+/** An art URL with its content key (js/data-urls.js), as element.style takes it. */
+const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);
+
 export const QUOIN_PANEL_TEXT = Object.freeze({
   title: 'Quoins today',
   none: 'None yet today.',
@@ -62,7 +65,7 @@ export function drawQuoinPanel(doc, pop, view, { focus = false } = {}) {
   const list = el('ul', 'qp-list', '', view.rows.map((r) => {
     const coin = el('span', 'qp-coin');
     coin.setAttribute('aria-hidden', 'true');
-    coin.style.backgroundImage = `url("${QUOIN_SHEET.url}")`;
+    coin.style.backgroundImage = `url("${keyedArt(QUOIN_SHEET.url)}")`;
     coin.style.backgroundSize = `${QUOIN_SHEET.frameWidth * QUOIN_SHEET.columns}px ${QUOIN_SHEET.frameHeight * QUOIN_SHEET.rows}px`;
     coin.style.backgroundPosition = `0 -${QUOIN_TYPES[r.kind].row * QUOIN_SHEET.frameHeight}px`;
     coin.style.width = `${QUOIN_SHEET.frameWidth}px`;

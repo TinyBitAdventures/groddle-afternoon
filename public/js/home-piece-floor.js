@@ -10,8 +10,8 @@
  * room of its own (js/home-floors.js), and this is the way between them.
  */
 
-import { INTERIOR, furnitureSize, interiorBounds, isFurniture, placedItem, riders, snapPlacement } from './home-decor.js?v=5f46d8b6';
-import { DOOR_CLASS } from './home-floors.js?v=30a29f59';
+import { INTERIOR, furnitureSize, interiorBounds, isFurniture, placedItem, riders, snapPlacement } from './home-decor.js?v=88b6f21d';
+import { DOOR_CLASS } from './home-floors.js?v=1a901cef';
 import { isCabinetClass, isSdbClass } from './home-storage.js?v=2365e9e0';
 import { ESTATE_CLOSET_CLASS } from './estate-closet.js?v=74c92728';
 import { LIGHT_SWITCH_CLASS } from './home-light-switch.js?v=de80f563';

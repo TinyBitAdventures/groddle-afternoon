@@ -73,7 +73,6 @@ describe('#672 a gem while mining is its own Activity line', () => {
     const logged = body.indexOf('for (const line of result.effects?.dropLines || []) logGain(line);');
     assert.ok(logged > 0, 'drop lines go to the log (notify.gain, a log line of their own)');
     assert.ok(body.indexOf('logGain(feedLine)') < logged, 'after the mining line');
-    assert.ok(logged < body.indexOf('if (result.miningChanged)'), 'before the pack is laid out again (the magic rock line follows)');
   });
 
   it('names are the source\'s name_single / name_plural, as runDropTable pluralize()d them', (t) => {

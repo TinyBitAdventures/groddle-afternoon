@@ -15,9 +15,10 @@
  * QA: canvas data makeGoals ("id:have/need,..."); window.groddleMakeGoals (qa-gate): goals(), views(), last().
  */
 import { isSdbClass, sdbSelling } from '../home-storage.js?v=2365e9e0';
+import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
-import { GOAL_TEXT as T, MAX_GOAL_COUNT, PLANNER_DATA, addGoal, goalDoneLine, goalPinInfo, goalStock, goalViews, normalizeGoals, syncProject } from '../make-goals.js?v=6cee3053';
+import { GOAL_TEXT as T, MAX_GOAL_COUNT, PLANNER_DATA, addGoal, goalDoneLine, goalPinInfo, goalStock, goalViews, normalizeGoals, syncProject } from '../make-goals.js?v=74d7061c';
 import { fmt } from '../../encyclopedia/planner-core.js?v=5dc16046';
 import { questPinsFeature as pins } from './quest-pins-feature.js?v=0e07d9a1';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
@@ -50,7 +51,7 @@ function make(tag, cls = '', text = '') {
 /** The planner's list, once, the first time a goal needs it. */
 function load(engine) {
   if (data || loading || failed) return loading;
-  loading = fetch(PLANNER_DATA)
+  loading = fetchRetry(PLANNER_DATA)
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`planner ${r.status}`))))
     .then((json) => { if (!json?.items || !json?.recipes) throw new Error('planner data'); data = json; })
     .catch(() => { failed = true; })

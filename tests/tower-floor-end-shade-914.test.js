@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TOWERS, towerFloorLayout } from '../public/js/tower-floors.js?v=8126f02d';
-import { END_SHADE, endShadeAlpha } from '../public/js/street-render.js?v=d98169cf';
+import { TOWERS, towerFloorLayout } from '../public/js/tower-floors.js?v=f3c6975a';
+import { END_SHADE, endShadeAlpha } from '../public/js/street-render.js?v=db42dee3';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -28,7 +28,7 @@ it('#914: no tower floor shows sky over a mirrored floor past its ends', () => {
       own += 1;
     }
   }
-  assert.equal(own, 15, 'every floor of the five towers');
+  assert.equal(own, 16, 'every floor of the five towers');
   assert.equal(street('GDOBROOMU2V2GCK').ownEnds, true, 'Gregarious Towers, floor 3 (the report\'s)');
   assert.equal(street('GDONEDVHC4030KF').endShade, undefined, 'the basement keeps its own art');
 });

@@ -34,13 +34,13 @@ import {
   lotName,
   quarterTextFor,
   refusalText,
-} from '../public/js/quarter.js?v=7849f73a';
-import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=8126f02d';
+} from '../public/js/quarter.js?v=bad597fd';
+import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=f3c6975a';
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
-import { polCardTitle } from '../public/js/screen-fx.js?v=7e5ba1c9';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=d37f4543';
-import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=98848914';
+import { polCardTitle } from '../public/js/screen-fx.js?v=64d54782';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=541983bf';
+import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=03fd7eca';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=d1719b0d';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
@@ -60,10 +60,10 @@ describe('apartment quarters (data)', () => {
     assert.deepEqual(apt.map((q) => q.tower), [...OPEN, 'froughtful', 'amerran', 'oulanka', 'coci']);
     assert.deepEqual(apt.map((q) => q.name), ['Sabudana Drama Towers', 'Gregarious Towers', 'Egret Taun Towers', 'Froughtful Villa Apartments', 'Amerran Villa Apartments', 'Oulanka Villa Apartments', 'Coci Villa Apartments']);
     for (const id of CLOSED) assert.ok(!QUARTERS.some((q) => q.tower === id), `${id} stays abandoned`);
-    // 10 elevator floors x 8 doors (80) + the four Bottletree buildings' 10 each = 120.
+    // 11 elevator floors x 8 doors (88) + the four Bottletree buildings' 10 each = 128.
     const blocks = apt.flatMap((q) => q.blocks);
-    assert.equal(blocks.length, 14);
-    assert.equal(blocks.flatMap(blockLots).length, 120);
+    assert.equal(blocks.length, 15);
+    assert.equal(blocks.flatMap(blockLots).length, 128);
   });
 
   it('door numbers: floor then the hall marker, tens, the lift\'s 50 left out (Louise Pasture Villa: 110-140, 160-190)', () => {
@@ -440,8 +440,8 @@ describe('Sabudana Drama Towers\' floor 1 is kept for a coffee shop: Coming soon
     assert.equal(street(SD2).quarter.soon, undefined, 'floor 2 sells as before');
     assert.deepEqual(s.quarter.lots.map((l) => l.lot), [110, 120, 130, 140, 160, 170, 180, 190]);
     assert.equal(s.why.soon.includes('Coming Soon'), true);
-    // 7 elevator floors (56 doors) + the four Bottletree buildings (10 each) = 96: the floor is not gated, nobody's save loses a door.
-    assert.equal(blocks.flatMap(blockLots).length, 120);
+    // All 128 of them: the floor is not gated, nobody's save loses a door.
+    assert.equal(blocks.flatMap(blockLots).length, 128);
   });
 
   it('every door wears Tiny Speck\'s taped Coming Soon note where the For Sale plaque hung, clear of its number plate', () => {

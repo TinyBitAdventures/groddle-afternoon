@@ -94,10 +94,10 @@ import {
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { withArticle } from '../words.js?v=274023af';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
-import { runStreetTransition } from '../screen-fx.js?v=7e5ba1c9';
+import { runStreetTransition } from '../screen-fx.js?v=64d54782';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { GROUND_RULE_TEXT } from '../ground-rules.js?v=86de000d';
+import { GROUND_RULE_TEXT } from '../ground-rules.js?v=fdeccfbb';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=8ff442bf';
 import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=c89d0bea';
 import { startHogHaulMp } from './hog-haul-mp-feature.js?v=04c9cbc8';

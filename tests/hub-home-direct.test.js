@@ -12,7 +12,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hubHomeAction, hubHomeWindowKey } from '../public/js/ui/imagination-hub.js?v=20f09b15';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=3392a3bc';
-import { classicHomePick } from '../public/js/classic/classic-hub.js?v=34b827fe';
+import { classicHomePick } from '../public/js/classic/classic-hub.js?v=6dc79e57';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');

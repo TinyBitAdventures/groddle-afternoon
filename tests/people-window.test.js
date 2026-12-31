@@ -15,9 +15,9 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page } from './social-fake-dom.js';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=dcd64b6f';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=b560b163';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=5d25d82c';
-import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=e68a6d7a';
+import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=151e2d3e';
 
 const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));

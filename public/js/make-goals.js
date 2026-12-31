@@ -181,7 +181,7 @@ export function whereLine(stock, id, taken = 0) {
 }
 
 /** PURE: the goal's name: "16 Wall Segments". */
-export const goalTitle = (goal, data = null, itemName = (id) => id) => `${fmt(goal.n)} ${nameOf(data, goal.cls, goal.n, itemName)}`;
+export const goalTitle = (goal, data = null, itemName = () => '') => `${fmt(goal.n)} ${nameOf(data, goal.cls, goal.n, itemName)}`;
 
 /** PURE: the line under its name. */
 export function goalSub(goal) {
@@ -200,7 +200,7 @@ export function goalSub(goal) {
  *   lines [{ id, kind: 'gather' | 'make' | 'target', need, have, done, name, icon, from, why, way, where }]
  *   way: 'buy' when it can be bought instead of made, 'make' when it can be made instead, else ''.
  */
-export function goalView(goal, { data = null, stock = new Map(), taken = new Map(), learned = null, offer = () => null, itemName = (id) => id } = {}) {
+export function goalView(goal, { data = null, stock = new Map(), taken = new Map(), learned = null, offer = () => null, itemName = () => '' } = {}) {
   const held = goal.src ? total(stock, goal.cls) : Math.max(0, total(stock, goal.cls) - goal.base);
   const got = goal.src?.got || 0;
   const have = Math.min(goal.n, got + held);

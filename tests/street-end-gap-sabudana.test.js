@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as R from '../public/js/street-render.js?v=d98169cf';
+import * as R from '../public/js/street-render.js?v=db42dee3';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 
 let chromium = null;

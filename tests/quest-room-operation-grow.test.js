@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import * as mod from '../public/js/quest-rooms/operation-grow.js?v=f0910797';
 import * as scene from '../public/js/operation-grow-scene.js?v=30850986';
-import { stageFor, VIEW_HOLD_H } from '../public/js/location-view.js?v=5a99fc17';
+import { stageFor, VIEW_HOLD_H } from '../public/js/location-view.js?v=2b3578f0';
 import { LAYOUT } from '../public/js/quest-rooms/operation-grow-art.js?v=35041766';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

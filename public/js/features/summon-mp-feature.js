@@ -60,7 +60,7 @@ import {
   summonVerb,
 } from '../summon-mp.js?v=7f607935';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
-import { homeStreetName, houseName, isHallClubOrLibStreet, readAnyHomeStreet, readHomeStreet } from '../neighbours-mp.js?v=f6d00f69';
+import { homeStreetName, houseName, isHallClubOrLibStreet, readAnyHomeStreet, readHomeStreet } from '../neighbours-mp.js?v=bb18dd25';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 

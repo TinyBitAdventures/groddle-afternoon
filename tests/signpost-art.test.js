@@ -29,6 +29,8 @@ describe('3x signpost art', () => {
     for (const name of readdirSync(js, { recursive: true })) {
       if (!String(name).endsWith('.js')) continue;
       for (const m of readFileSync(join(js, name), 'utf8').matchAll(/assets\/ui\/signpost\/[\w@.-]+/g)) {
+        // I1113: the friends' signpost of the Edit your signpost window has pictures of its own (js/ui/friends-signpost.js).
+        if (m[0].startsWith('assets/ui/signpost/friends-')) continue;
         // The generated lists (sprite-hires.js, data-versions.js) also name the 3x copies.
         const known = Object.values(PARTS).flatMap((p) => [p, HIRES_SPRITES.get(p)]);
         assert.ok(known.includes(m[0]), `${name}: ${m[0]}`);

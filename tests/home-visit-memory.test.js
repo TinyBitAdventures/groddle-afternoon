@@ -9,8 +9,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOME_VISITS_KEEP, homeVisitKey, homeVisitSeen, normalizeNeighboursSlice } from '../public/js/neighbours-mp.js?v=f6d00f69';
-import { polVisitLine } from '../public/js/screen-fx.js?v=7e5ba1c9';
+import { HOME_VISITS_KEEP, homeVisitKey, homeVisitSeen, normalizeNeighboursSlice } from '../public/js/neighbours-mp.js?v=bb18dd25';
+import { polVisitLine } from '../public/js/screen-fx.js?v=64d54782';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const MIN = 60000;
@@ -32,7 +32,7 @@ describe('each home room remembers its own visits', () => {
     assert.deepEqual(homeVisitSeen(slice, '7:interior', t0 + 6 * MIN), { firstVisit: true, visitCount: 0, lastVisitMins: 0 }, 'the house is its own room');
     const again = homeVisitSeen(slice, '7:street', t0 + 60 * MIN);
     assert.deepEqual(again, { firstVisit: false, visitCount: 1, lastVisitMins: 60 });
-    assert.equal(polVisitLine(again), 'Last here <b>1 hour ago</b> &#8212; this is your 2nd visit');
+    assert.equal(polVisitLine(again), 'Last here <b>1 hour ago</b>. This is your 2nd visit');
     assert.equal(homeVisitSeen(slice, '9:street', t0 + 65 * MIN).lastVisitMins, 60);
   });
 
@@ -50,7 +50,7 @@ describe('each home room remembers its own visits', () => {
     const src = readFileSync(join(GAME_DIR, 'public/js/features/neighbours-mp-feature.js'), 'utf8');
     assert.match(src, /const seen = quiet \? null : homeVisitSeen\(slice, homeVisitKey\(visit\.owner, room, sceneFloor\)\);/);
     // (and the door it came through, apartments 2026-11-29: "Entering 240 Gregarious Towers")
-    assert.match(src, /ownerName: visit\.name,(?: \.\.\.\(customName \? \{ customName \} : \{\}\),)? \.\.\.\(seen \? \{ visit: seen \} : \{\}\)(, \.\.\.\(through \? \{ door: through \} : \{\}\))? \}/);
+    assert.match(src, /ownerName: visit\.name,(?: \.\.\.\(customName \? \{ customName \} : \{\}\),)? \.\.\.\(seen \? \{ visit: seen \} : \{\}\)(, \.\.\.\(through \? \{ door: through \} : \{\}\))?, \.\.\.cardPeople\(room\) \}/);
     assert.match(src, /visits: s\.visits \|\| \{\} \}/);
   });
 });

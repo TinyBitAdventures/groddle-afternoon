@@ -9,7 +9,7 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a98a51da';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bc07e055';
 import {
   SKILL_PACKAGES,
   skillPackageDetails,

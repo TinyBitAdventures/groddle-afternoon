@@ -190,7 +190,7 @@ describe('#997 Duodenal Browns played through the puzzle and location-event feat
     ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=b56942ab'));
     ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=7a57d758'));
     const { applyStreetIndex } = await import('../public/js/street-loader.js?v=d2ec8002');
-    ({ streetJobsFeature: jobs } = await import('../public/js/features/street-jobs-feature.js?v=60f63b3a'));
+    ({ streetJobsFeature: jobs } = await import('../public/js/features/street-jobs-feature.js?v=33a99535'));
     applyStreetIndex(JSON.parse(readFileSync(join(PUB, 'assets/streets/index.json'), 'utf8')));
   });
 

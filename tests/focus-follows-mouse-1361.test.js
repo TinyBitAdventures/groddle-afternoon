@@ -38,8 +38,8 @@ import {
   parseFocusFollowsMouse,
   setFocusFollowsMouse,
 } from '../public/js/ui/social-drawer.js?v=5ff5ecd1';
-import { SETTINGS_HINTS, createSettingsWindow } from '../public/js/ui/settings-window.js?v=d0f83939';
-import { createPreferences } from '../public/js/classic/classic-prefs.js?v=553fa27f';
+import { SETTINGS_HINTS, createSettingsWindow } from '../public/js/ui/settings-window.js?v=d9a0378b';
+import { createPreferences } from '../public/js/classic/classic-prefs.js?v=7e5d5d5c';
 import { bindChatInput } from '../public/js/ui/chat-input.js?v=d0290b56';
 import { FakeEl, page } from './social-fake-dom.js';
 

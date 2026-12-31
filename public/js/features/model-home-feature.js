@@ -8,7 +8,7 @@
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
 import { lightFor, markHomeLight } from '../home-night.js?v=3b95c056';
-import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight } from '../model-home.js?v=91f15f89';
+import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight, modelWay } from '../model-home.js?v=a21769f4';
 import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=74c92728';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 
@@ -33,7 +33,7 @@ const shownHub = () => document.querySelector('canvas[data-map-hub]')?.dataset.m
 /** Set the Map's route to a home, or to the street its sign is on where the routes do not know it. */
 function showWay(engine, tsid) {
   const set = (to) => engine.query?.('mapRoute', 'set', { to, source: 'player' }, engine);
-  if (set(tsid)?.ok !== true) set(modelHome(tsid).way.tsid);
+  if (set(tsid)?.ok !== true) set(modelWay(tsid));
 }
 
 const el = (tag, text = '') => Object.assign(document.createElement(tag), text ? { textContent: text } : {});

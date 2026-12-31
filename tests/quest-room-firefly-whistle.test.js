@@ -37,10 +37,10 @@ import {
 } from '../public/js/quest-rooms/firefly-whistle.js?v=1b4f3063';
 import { ENTRY, FLOOR, FLOOR_Y, H, LAB, W, entryPath, labPlatforms, sx, sy } from '../public/js/quest-rooms/firefly-whistle-scene.js?v=7b9722f7';
 import { LAYOUT as LAB_ART } from '../public/js/quest-rooms/firefly-lab-art.js?v=2b2e6b45';
-import * as kit from '../public/js/quest-rooms/kit.js?v=854b1155';
+import * as kit from '../public/js/quest-rooms/kit.js?v=b71a4b37';
 import { BUILT_ROOMS, OFFER_OVERRIDES, QUEST_ROOMS, questGiver } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=baad3769';
-import { FIREFLY_OFFER_LINES, FIREFLY_WHISTLE_QUEST, fireflyTouches } from '../public/js/features/resource-nodes-feature.js?v=f0319048';
+import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=95780235';
+import { FIREFLY_OFFER_LINES, FIREFLY_WHISTLE_QUEST, fireflyTouches } from '../public/js/features/resource-nodes-feature.js?v=578083ef';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
@@ -199,7 +199,7 @@ describe('Fireflex 3000 Lab layout', () => {
 
 describe('Firefly Whistle offer and room wiring', () => {
   before(async () => {
-    const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=a98a51da');
+    const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=bc07e055');
     loadContentCatalogsFromDir(join(root, 'public/assets/content'));
   });
 

@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { createHomeDecorState, expandInterior, quoteInteriorUnexpand, recordExpansionPaid, unexpandInterior } from '../public/js/home-decor.js?v=5f46d8b6';
-import { createFloorsState, expandHouseFloors, floorCount, houseExpandView } from '../public/js/home-floors.js?v=30a29f59';
+import { createHomeDecorState, expandInterior, quoteInteriorUnexpand, recordExpansionPaid, unexpandInterior } from '../public/js/home-decor.js?v=88b6f21d';
+import { createFloorsState, expandHouseFloors, floorCount, houseExpandView } from '../public/js/home-floors.js?v=1a901cef';
 import { homeRoomKey } from '../public/js/home-rooms.js?v=6bb87bd6';
-import { homesFeature, enterLotHome } from '../public/js/features/homes-feature.js?v=f11ed419';
+import { homesFeature, enterLotHome } from '../public/js/features/homes-feature.js?v=c92ad94e';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

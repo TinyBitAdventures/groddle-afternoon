@@ -42,9 +42,9 @@
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { OVERLAY_USES, playWindowOverlay } from '../overlays.js?v=924ecd7a';
-import { acceptOffer, ensureQuestOfferState, markOffered } from '../quest-offers.js?v=baad3769';
-import { getQuestCatalog } from '../content-catalogs.js?v=a98a51da';
-import { parseQuestConversation } from '../quests.js?v=f425a8c9';
+import { acceptOffer, ensureQuestOfferState, markOffered } from '../quest-offers.js?v=95780235';
+import { getQuestCatalog } from '../content-catalogs.js?v=bc07e055';
+import { parseQuestConversation } from '../quests.js?v=44d538fd';
 import { HELL_LOCATION, HELL_QUESTS, isInHell, isInHellOne } from '../hell.js?v=500c9a3c';
 import { BARTENDER, PANKA_DOOR, PANKA_TSID, isHellBarTsid } from '../hell-bar.js?v=7f5d6774';
 import {
@@ -65,8 +65,8 @@ import {
   remoteGraveVisit,
   ticketDue,
 } from '../hell-tickets.js?v=453e7c14';
-import { hellFeature } from './hell-feature.js?v=34b3d67c';
-import { doorsFeature } from './doors-feature.js?v=b779e1fd';
+import { hellFeature } from './hell-feature.js?v=5b8f703a';
+import { doorsFeature } from './doors-feature.js?v=53bd8435';
 
 export const HELL_TICKETS_FEATURE_ID = 'hell-tickets';
 

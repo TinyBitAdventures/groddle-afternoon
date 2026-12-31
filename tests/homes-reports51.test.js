@@ -8,11 +8,11 @@ import { join } from 'node:path';
 
 import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=95782d61';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
-import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=2f4641de';
+import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=401db41e';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=482d908e';
-import { listTextures } from '../public/js/home-decor.js?v=5f46d8b6';
-import { salePlacementKey } from '../public/js/home-street-mp.js?v=a245777f';
-import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=a5bd901e';
+import { listTextures } from '../public/js/home-decor.js?v=88b6f21d';
+import { salePlacementKey } from '../public/js/home-street-mp.js?v=1501b8f9';
+import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=0bc59550';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -159,8 +159,8 @@ describe('55: a price tag goes where its piece goes', () => {
 describe('56: the signpost editor comes back with live buttons', () => {
   it('the arms are drawn after busy is cleared', () => {
     const body = street.slice(street.indexOf('async function signpostChange'), street.indexOf('function addNeighbor'));
-    assert.ok(body.indexOf('busy = false;') < body.lastIndexOf('openSignpost();'), 'openSignpost runs once the change is done');
-    assert.doesNotMatch(body.slice(body.indexOf('try {'), body.indexOf('} catch')), /openSignpost\(\)/);
+    assert.ok(body.indexOf('busy = false;') < body.lastIndexOf('openSignpost(null, at);'), 'openSignpost runs once the change is done');
+    assert.doesNotMatch(body.slice(body.indexOf('try {'), body.indexOf('} catch')), /openSignpost\(/);
   });
 });
 

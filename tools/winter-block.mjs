@@ -5,7 +5,7 @@
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import {
   QUARTER_BLOCK_SIGN_ID, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockLabel, blockLots, groundYAt, quarterInfo, quarterPriceField, quarterSignpost,
-} from '../public/js/quarter.js?v=7849f73a';
+} from '../public/js/quarter.js?v=bad597fd';
 import { QUARTER_HOUSES, SNOW_HOUSE_PICKS } from '../public/js/lot-houses.js?v=dd492347';
 import { LAB_HUB } from './model-home/street.mjs';
 
@@ -131,8 +131,46 @@ export function labWinterStreet(room, { at, models, lab }) {
   };
 }
 
+/**
+ * The street of model houses everyone may walk (`at`: js/snow-homes.js SNOW_MODEL_STREET), laid as a block of `q` is from its
+ * plan (js/winter-block.js `models`) and with no lot on it: each house is a front door into the furnished home like it
+ * (`homes`: js/snow-homes.js SNOW_SHOW_HOMES). Its signpost leads back to `out` { tsid, label, arrive }. At its far end stands
+ * the sign of a plot being built on, and on the day the blocks open a signpost on to the first of them (`on`, the same). PURE.
+ */
+export function modelWinterStreet(q, plan, base, { at, homes, out, on = null }) {
+  const { quarter, ...street } = winterStreet(q, { tsid: at.tsid, x: 1, y: 1, nums: plan.lots.map(([num]) => num), winter: plan }, base);
+  const { l, t } = street.bounds;
+  const doors = quarter.lots.map((lot) => {
+    const home = homes.find((h) => SNOW_HOUSE_PICKS[h.house].sprite === lot.sprite);
+    if (!home) throw new Error(`no model home like ${lot.sprite}`);
+    return {
+      id: `door_snow_${home.house}`, label: `Look inside the ${home.label}`, x: lot.x - l, y: lot.y - t, w: lot.w, h: lot.h, sprite: lot.sprite, key_id: 0, requires_level: 0, is_locked: false, hidden: false,
+      connect: { tsid: home.source, label: home.label, street: home.tsid, hub_id: home.hubId, arrive: { ...home.arrive } },
+    };
+  });
+  const post = (id, x, c) => ({ id, x, y: plan.floor, w: 150, h: 200, connects: [{ tsid: `L${c.tsid.slice(1)}`, label: c.label, hub_id: q.hubId, arrive: { ...c.arrive } }] });
+  const signposts = [post(QUARTER_BLOCK_SIGN_ID, plan.signX, out), ...(on ? [post('signpost_quarter_on', plan.onX, on)] : [])];
+  if (!on) {
+    const { decos } = street.layers.find((q2) => q2.id === 'middleground');
+    decos.push({ sprite: PLOT_SIGN.sprite, src: PLOT_SIGN.src, x: plan.onX, y: plan.floor + 6, w: PLOT_SIGN.w, h: PLOT_SIGN.h, z: Math.max(...decos.map((d) => d.z)) + 1, r: 0 });
+  }
+  return {
+    ...street,
+    label: at.label,
+    source: street.source.replace(/^ours: [^.]*\./, `ours: ${at.label}.`).replace(/, their For Sale sign .*$/, ''),
+    doors,
+    signposts,
+    stats: { ...street.stats, decoCount: street.layers.reduce((n, y) => n + y.decos.length, 0), doorCount: doors.length, signpostCount: signposts.length },
+    why: {
+      ...street.why,
+      lots: "None is a lot: one of each of Tiny Speck's own houses in the snow, a way into a furnished home (Austin 2026-12-31: \"a street with 4 different models they can view and explore\").",
+      name: `The quarter's name and what stands here. ${q.had}.`,
+    },
+  };
+}
+
 /** Where you land beside a signpost: `dx` from it, on the floor. */
-function beside(room, sign, dx, what) {
+export function beside(room, sign, dx, what) {
   const at = arrivalInTarget(room, sign.x + dx, sign.y - 4);
   if (!at?.snapped) throw new Error(`no floor beside ${what}`);
   return { x: at.x, y: at.y };

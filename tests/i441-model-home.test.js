@@ -23,10 +23,10 @@ import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462'
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { exemptForEveryone } from '../public/js/open-roads.js?v=47e24943';
 import { populationForStreet } from '../public/js/street-ecology.js?v=336098c7';
-import { isNonCountingStreet } from '../public/js/exploration.js?v=30c7bc3c';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=4ac51529';
 import { DECO_SEAT_FACES, decoSeatLabel, streetDecoSeats } from '../public/js/deco-seats.js?v=8ba07561';
-import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=9b668e42';
-import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome } from '../public/js/model-home.js?v=91f15f89';
+import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=4f7c842d';
+import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome } from '../public/js/model-home.js?v=a21769f4';
 import { buildModelHomes, readLayout } from '../tools/model-home/build.mjs';
 import { ENTER_REACH, arriveSpot, doorId, doorSpot, floorAt, frontDoor } from '../tools/model-home/street.mjs';
 
@@ -137,7 +137,7 @@ describe('I441: the registry', () => {
 
   it('the Map card names every home of the region on show, and drops the button of the one you are in', () => {
     assert.equal(modelHomeCard({ hubId: 'none' }), null);
-    for (const hubId of new Set(MODEL_HOMES.map((h) => h.hubId))) {
+    for (const hubId of new Set(MODEL_HOMES.filter((h) => !h.street).map((h) => h.hubId))) {
       const here = MODEL_HOMES.filter((h) => h.hubId === hubId && leadsRow(h)); // a row of cottages is one line
       const card = modelHomeCard({ hubId: Number(hubId), streetTsid: here[0].way.tsid });
       assert.equal(card.title, here.length === 1 ? here[0].label : MODEL_HOME_TEXT.several);
@@ -145,6 +145,13 @@ describe('I441: the registry', () => {
       if (here.length > 1) assert.deepEqual(card.homes.map((r) => r.name), here.map((h) => h.row || h.label));
       for (const h of here) assert.deepEqual(modelHomeCard({ hubId, streetTsid: h.tsid }).homes.filter((r) => !r.go).map((r) => [r.tsid, r.text]), [[h.tsid, h.words.here]]);
     }
+  });
+
+  it('a street of model homes is one line, for the street, wherever on it you are', () => {
+    const line = (streetTsid) => modelHomeCard({ hubId: MODEL_STREET.hubId, streetTsid }).homes.map((r) => [r.tsid, r.name, r.text, r.go]);
+    assert.deepEqual(line(MODEL_STREET.way.tsid), [[MODEL_STREET.tsid, MODEL_STREET.name, MODEL_STREET.words.way, true]]);
+    assert.deepEqual(line(MODEL_STREET.source), [[MODEL_STREET.tsid, MODEL_STREET.name, MODEL_STREET.words.here, false]]);
+    for (const h of MODEL_HOMES.filter((r) => r.street)) assert.deepEqual(line(h.tsid), [[MODEL_STREET.tsid, MODEL_STREET.name, h.words.here, false]]);
   });
 
   it('the thirteen cottages are three short lines of Groddle Meadow\'s card, and stay so wherever in a row you are', () => {
@@ -422,6 +429,22 @@ for (const home of EVERY_HOME) {
         assert.deepEqual(doorDestination(street.doors[0]).arrive, arrivalInTarget(way, street.doors[0].connect.x, street.doors[0].connect.y) && street.doors[0].connect.arrive);
         assert.equal(floorOf(settle(home.arrive.x, home.arrive.y)), layout.doors[front].floor);
         assert.deepEqual(home.arrive, layout.arrive);
+      });
+      return;
+    }
+
+    if (home.street) {
+      it('stands on a street of them: a door there leads in, its front door back out in front of its house, and no post has an arm for it', () => {
+        assert.equal(home.street, MODEL_STREET.tsid);
+        assert.deepEqual(way.signposts.flatMap((p) => p.connects).filter((c) => c.tsid === home.source), []);
+        const [into, ...more] = way.doors.filter((d) => d.connect.tsid === home.source);
+        assert.equal(more.length, 0);
+        const at = doorDestination(into);
+        assert.deepEqual([at.street, at.arrive], [home.tsid, layout.arrive]);
+        assert.equal(floorOf(settle(at.arrive.x, at.arrive.y)), layout.doors[front].floor);
+        const out = doorDestination(doorOf(front));
+        assert.equal(out.street, home.street);
+        assert.equal(doorAt(way.doors, out.arrive.x, out.arrive.y)?.id, into.id);
       });
       return;
     }

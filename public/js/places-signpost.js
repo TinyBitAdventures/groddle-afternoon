@@ -10,7 +10,7 @@
  *
  * Pure rules and words. No DOM. features/places-signpost-feature.js draws it.
  */
-import { testerLabAllowed } from './tester-lab.js?v=4f1e4046';
+import { testerLabAllowed } from './tester-lab.js?v=64b7fbce';
 import { ABODE_TEXT } from './ui/abode-slots.js?v=6583e136';
 
 export const PLACES_SIGNPOST_ID = 'places-signpost';

@@ -428,7 +428,8 @@
             "style": { "enum": ["normal"] },
             "label": { "type": "string", "minLength": 1, "maxLength": 48 },
             "cols": { "type": "integer", "minimum": 1, "maximum": 9 },
-            "rows": { "type": "integer", "minimum": 1, "maximum": 20 }
+            "rows": { "type": "integer", "minimum": 1, "maximum": 20 },
+            "soon": { "const": true, "description": "The quarter is on its way (js/quarter.js soonSignpost): no block on the sign yet, only its model homes, and Coming Soon taped to the post." }
           }
         },
         "connects": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/connect" } }

@@ -7,7 +7,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ARRANGE_TEXT, BOX_HIDDEN_PX, boxHidden } from '../public/js/home-arrange.js?v=cbba5fc8';
+import { ARRANGE_TEXT, BOX_HIDDEN_PX, boxHidden } from '../public/js/home-arrange.js?v=75d18573';
 
 const box = (id, x, y, z = id, more = {}) => ({ id, classTsid: 'bag_furniture_sdb', slot: 'wall', x, y, z, ...more });
 const room = (...placed) => ({ placed });

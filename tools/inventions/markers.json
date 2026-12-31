@@ -3049,6 +3049,7 @@
     "ours: shows on this lot and on your home street.', // ours": "lot-change-house",
     "ours: subtitle: 'Coming soon', // ours": "apartment-floor-coming-soon",
     "ours: the familiar's choice, inc_houses.js 333-356): ours, and its two": "housing-prices",
+    "ours: three floors and since 2026-12-31 a fourth of ours, entered from Gregarious Grange and Louise": "gregarious-towers-floor-4",
     "ours: to sell it before you can buy this one.\", // ours": "own-a-model-home",
     "ours: verb: 'Coming soon', // ours": "apartment-floor-coming-soon",
     "ours: way to Customize your house from their lot (ours): one house style, here and at": "lot-change-house",
@@ -3785,6 +3786,11 @@
   "public/js/tower-challenge-rooms.js": {
     "no-source: size: 'Remake: 2600 wide, 2100 above y 0 (no source bounds survive); the archived arrival y -1701": "ours-tower-challenge-rooms"
   },
+  "public/js/tower-floors.js": {
+    "ours: * apartments all taken) has a tsid of ours, the arrival of the floor under it, and the day": "gregarious-towers-floor-4",
+    "ours: connect y] from the lobby XML's lift. A floor of ours on top of those": "gregarious-towers-floor-4",
+    "ours: the day Austin asked for it); its tsid is ours.": "gregarious-towers-floor-4"
+  },
   "public/js/tower-guestbook.js": {
     "ours: * The guestbook on a Tower's ground floor (ours, Austin 2026-12-28: the Group Hall's guestbook,": "tower-guestbook"
   },
@@ -4354,6 +4360,9 @@
   "tools/build-spice-stacks.mjs": {
     "invented: with their settings. The placement rule (ours, inventions": "spice-stack-spots",
     "ours: went with their settings. The placement rule (ours, inventions": "spice-stack-spots"
+  },
+  "tools/build-tower-floors.mjs": {
+    "ours: // A floor of ours is not in the lobby's file: its row goes in the": "gregarious-towers-floor-4"
   },
   "tools/build-word-filter.mjs": {
     "glitch-had-none: * own addition, Austin 2026-11-02; the original Glitch had no swear": "word-filter"

@@ -241,7 +241,7 @@ describe('street map: no_map and fog_map', () => {
   const streets = readdirSync(join(root, 'public/assets/streets')).filter((n) => n.endsWith('.json') && !/^[GL]Z/.test(n));
   const flagged = (key) => streets.filter((f) => read(`public/assets/streets/${f}`).includes(`"${key}":true`));
 
-  it('the archive\'s flags are carried (build-street-layers.mjs): 65 no_map, 2 fog_map; the 15 tower floors (G144) add no_map like their lobbies', () => {
+  it('the archive\'s flags are carried (build-street-layers.mjs): 65 no_map, 2 fog_map; the 16 tower floors (G144, and Gregarious Towers\' floor 4) add no_map like their lobbies', () => {
     const noMap = flagged('noMap');
     const fog = flagged('fogMap');
     // G682: the two rebuilt practice streets carry no_map like the archived two (GUVCT29PSU53G9V, GHFRK14DDU53RQQ).
@@ -250,8 +250,8 @@ describe('street map: no_map and fog_map', () => {
     const bogApts = ['GQF0100000001.json', 'GQF0200000001.json', 'GQF0300000001.json', 'GQF0400000001.json'];
     assert.ok(practice.every((f) => noMap.includes(f)));
     assert.ok(bogApts.every((f) => noMap.includes(f)));
-    assert.equal(noMap.length, 65 + 15 + practice.length + bogApts.length);
-    assert.equal(noMap.filter((f) => !bogApts.includes(f) && !practice.includes(f) && !/"internalLabel":"Abandoned [^"]+, floor \d"/.test(read(`public/assets/streets/${f}`))).length, 65);
+    assert.equal(noMap.length, 65 + 16 + practice.length + bogApts.length);
+    assert.equal(noMap.filter((f) => !bogApts.includes(f) && !practice.includes(f) && !/"internalLabel":"(Abandoned [^"]+, floor \d|Gregarious Towers, floor 4)"/.test(read(`public/assets/streets/${f}`))).length, 65);
     assert.deepEqual(fog.sort(), ['GHH12E1QP611OPA.json', 'GLI1D5DO1671QPA.json'], 'The Drop and The Other Drop');
     assert.ok(noMap.includes('GA9H1V6OGRU2FSB.json'), 'Abandoned Hauki Seeks Manor');
     assert.match(read('build-street-layers.mjs'), /topBool\('no_map'\)[\s\S]{0,200}topBool\('fog_map'\)/);

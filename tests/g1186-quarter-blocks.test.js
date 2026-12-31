@@ -36,13 +36,13 @@ import {
   quarterInfo,
   quarterOfStreet,
   quarterStreet,
-} from '../public/js/quarter.js?v=7849f73a';
+} from '../public/js/quarter.js?v=bad597fd';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=2bd26d01';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { addQuarterBoard } from '../public/js/street-render.js?v=d98169cf';
+import { addQuarterBoard } from '../public/js/street-render.js?v=db42dee3';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=d1719b0d';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=d37f4543';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=541983bf';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';

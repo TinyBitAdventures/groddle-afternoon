@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { HALL, HALL_LAYOUT, HALL_SEATS, PLEASE_WAIT_MS, createHallFlow } from '../public/js/bureaucratic-hall.js?v=19565587';
 import { streetDecoSeats } from '../public/js/deco-seats.js?v=8ba07561';
-import { hasSeat, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=9b668e42';
+import { hasSeat, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=4f7c842d';
 
 const flush = () => new Promise((r) => setImmediate(r));
 

@@ -14,21 +14,21 @@ import { describe, it } from 'node:test';
 
 import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=c82a73fb';
 import * as R from '../public/js/home-rooms.js?v=6bb87bd6';
-import * as K from '../public/js/home-keys.js?v=b7cbe99e';
-import * as N from '../public/js/neighbours-mp.js?v=f6d00f69';
-import * as Y from '../public/js/yard-verbs-mp.js?v=0e638a38';
+import * as K from '../public/js/home-keys.js?v=9f8aa112';
+import * as N from '../public/js/neighbours-mp.js?v=bb18dd25';
+import * as Y from '../public/js/yard-verbs-mp.js?v=67a27090';
 import * as L from '../public/js/home-live.js?v=40923b85';
 import * as S from '../public/js/home-storage.js?v=2365e9e0';
-import * as H from '../public/js/homes.js?v=a5bd901e';
+import * as H from '../public/js/homes.js?v=0bc59550';
 import { joinableStreet, publicStreet } from '../public/js/shared-street.js?v=db8ffbbe';
-import { indoorReason } from '../public/js/indoors.js?v=b5c7a26d';
-import { arrivalInside } from '../public/js/arrival-line.js?v=6d730477';
+import { indoorReason } from '../public/js/indoors.js?v=b8981f48';
+import { arrivalInside } from '../public/js/arrival-line.js?v=8b86ba18';
 import { NUDGERY_FLOAT_ROOMS, isOwnedHomeFloatStreet } from '../public/js/nudgery.js?v=a3bb1e8a';
 import { FINDER_ZONES, finderGoLabel, finderWhere } from '../public/js/item-finder.js?v=87471188';
 import { homeShotState } from '../public/js/home-shot.js?v=d093837b';
 import { visitHouseRadio } from '../public/js/house-radio.js?v=38b3635f';
 import { HOUSE_RADIO_CLASS } from '../public/js/house-radio-rule.js?v=94bae63a';
-import { polCardTitle } from '../public/js/screen-fx.js?v=7e5ba1c9';
+import { polCardTitle } from '../public/js/screen-fx.js?v=64d54782';
 import { HOME_INTERIOR_PLACES } from '../public/js/snap-subjects.js?v=4cfc3d46';
 
 const ME = 7;

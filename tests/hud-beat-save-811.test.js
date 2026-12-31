@@ -9,7 +9,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createPlayerSave, serializePlayerSave, stringifyCreatedSave } from '../public/js/player-save.js?v=2484b7af';
+import { createPlayerSave, serializePlayerSave, stringifyCreatedSave } from '../public/js/player-save.js?v=5f503098';
 import { SAVE_MIN_GAP_MS, SAVE_SAFETY_MS, SAVE_SOON_MS, createSavePace } from '../public/js/save-pace.js?v=7d154f78';
 import { createPackRow } from '../public/js/ui/pack-row.js?v=7ce7477c';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=26cb01ad';
@@ -170,7 +170,7 @@ describe('#811: every kind of change still asks for a save', () => {
 
 describe('#811: leaving saves everything at once', () => {
   it('hiding, pagehide and closing call savePlayerState directly, and the online store writes it now', () => {
-    const leave = src.slice(src.indexOf('const saveAsLeaving = () => {'), src.indexOf("document.getElementById('verb-menu-close')"));
+    const leave = src.slice(src.indexOf('const saveAsLeaving = () => {'), src.indexOf("document.getElementById('verb-menu-close').addEventListener"));
     assert.match(leave, /saveResumableLocation\(\);\s*savePlayerState\(\);\s*try \{ saveStore\.flush\?\.\(\{ keepalive: true \}\)/);
     assert.match(leave, /window\.addEventListener\('beforeunload', \(\) => \{\s*saveResumableLocation\(\);\s*savePlayerState\(\);/);
     assert.match(leave, /window\.addEventListener\('pagehide', saveAsLeaving\);/);

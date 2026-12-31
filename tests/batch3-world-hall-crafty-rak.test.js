@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { capHeld, createOwed, oweReport } from '../public/js/feat-owed.js?v=2d36d27c';
-import { homeAnimalBoundsFor } from '../public/js/features/homes-feature.js?v=f11ed419';
-import { relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=2c630cc1';
+import { homeAnimalBoundsFor } from '../public/js/features/homes-feature.js?v=c92ad94e';
+import { relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=dc35b906';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

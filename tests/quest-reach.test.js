@@ -18,18 +18,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=a98a51da';
-import { createQuestState } from '../public/js/quests.js?v=f425a8c9';
-import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=baad3769';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=bc07e055';
+import { createQuestState } from '../public/js/quests.js?v=44d538fd';
+import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=95780235';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=0ca1646d';
 import { routeGraph } from '../public/js/map-routes.js?v=980e90b2';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=a7cefd21';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=4885943d';
+import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=a292bdfd';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=60f63b3a';
-import { MODEL_HOMES } from '../public/js/model-home.js?v=91f15f89';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=33a99535';
+import { MODEL_HOMES } from '../public/js/model-home.js?v=a21769f4';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');
@@ -77,12 +77,12 @@ before(async () => {
 });
 
 describe('which quests wait for a road on a fresh world', () => {
-  it('a fresh world reaches 259 streets and the model homes: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its four treehouse blocks and every model home by its sign but Aranna\'s two (I441)', () => {
+  it('a fresh world reaches 260 streets and the model homes: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its four treehouse blocks and every model home by its sign but Aranna\'s two and Nottis\'s three (I441, I1315)', () => {
     const w = world(freshJobs());
     // The two Aranna homes wait for Vaaka Kala's road, a street project's, as all of Aranna does (built long since on the live server).
-    const open = MODEL_HOMES.filter((h) => h.hubId !== '101');
-    assert.equal(MODEL_HOMES.length - open.length, 2);
-    assert.equal(w.reach.size, 259 + open.length); // + Alakol Estates' 1200 and 2200 blocks (2026-12-29) and Tii Street & Doon Way Treehouses' 1400 blocks (2026-12-30), below
+    const open = MODEL_HOMES.filter((h) => h.hubId !== '101' && h.hubId !== '137'); // and Snullin Ballin's, in Nottis
+    assert.equal(MODEL_HOMES.length - open.length, 6);
+    assert.equal(w.reach.size, 260 + open.length); // + Gregarious Towers' floor 4 (2026-12-31), + Alakol Estates' 1200 and 2200 blocks (2026-12-29) and Tii Street & Doon Way Treehouses' 1400 blocks (2026-12-30), below
     for (const h of MODEL_HOMES) assert.equal(w.reach.has(h.tsid), open.includes(h), `${h.label}, by ${h.way.label}'s sign`);
     // Lane treeq (2026-12-08): Pasha's Place and Tii Street Treehouses by their streets' signposts; Fairgower Lane's waits
     // with Fairgower Lane, a street project's street that stays closed on a fresh world.

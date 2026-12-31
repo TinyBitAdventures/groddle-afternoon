@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { QUARTERS, WAITING_QUARTERS, quarterIndexEntry } from '../public/js/quarter.js?v=7849f73a';
+import { QUARTERS, WAITING_QUARTERS, quarterIndexEntry } from '../public/js/quarter.js?v=bad597fd';
 import { buildModelHomes, buildSnowInteriors } from './model-home/build.mjs';
 import { buildQuarter } from './quarter-streets.mjs';
 import { quartersData } from './build-realtime-quarters.mjs';
@@ -44,7 +44,7 @@ export function buildWaiting() {
     next.set(`${quarter.parent}.json`, `${JSON.stringify(parent)}\n`);
   }
   next.set('index.json', `${JSON.stringify(index, null, 2)}\n`);
-  for (const [file, text] of Object.entries(buildModelHomes({ raw, open: true }).files)) next.set(file, text);
+  for (const [file, text] of Object.entries(buildModelHomes({ raw, open: true, laid: true }).files)) next.set(file, text);
   const same = (file, text) => {
     try {
       return now(file) === text;

@@ -70,12 +70,12 @@
 
 import { cleanRoomNo } from './home-rooms.js?v=6bb87bd6';
 import { homeKindRow, isRoomOf } from './home-kinds.js?v=c82a73fb';
-import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
+import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=f3c6975a';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=e9759562';
 import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName, SNOW_HOUSE_PICKS, snowHouseSprite } from './lot-houses.js?v=dd492347';
 import { BOG_QUARTERS } from './bog-quarters.js?v=8857e634';
-import { WINTER_QUARTERS } from './winter-block.js?v=26a6b20c';
+import { WINTER_QUARTERS } from './winter-block.js?v=d6c68581';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=225f037f';
 import {
   BOG_APARTMENT_BUILDINGS,
@@ -239,15 +239,14 @@ const bogQuarter = (b) => Object.freeze({
 
 /**
  * A block of homes on a snowy street (js/winter-block.js, I1315): each a home of its own, as on the Alakol Estates, whose owner
- * picks which of the four winter houses it is (SNOW_HOUSE_PICKS). `quiet`: while it waits, no sign on its parent street says
- * it is coming.
+ * picks which of the four winter houses it is (SNOW_HOUSE_PICKS). While it waits, the Coming soon sign stands on its parent street
+ * (soonSignAt), as the Alakol Estates' did.
  */
 const winterQuarter = (q) => Object.freeze({
   id: q.id,
   name: q.name,
   style: 'normal',
   kind: 'model',
-  quiet: true,
   parent: q.parent,
   parentLabel: q.parentLabel,
   parentSignX: q.parentSignX,
@@ -598,7 +597,7 @@ export const QUARTERS = Object.freeze([
     ]),
   }),
   // Apartments (Austin 2026-11-29): Sabudana Drama Towers (Aranna, four floors) and Gregarious Towers
-  // (Groddle Meadow, three floors, entered from Gregarious Grange and Louise Pasture Villa). Hauki Seeks Manor and
+  // (Groddle Meadow, three floors and since 2026-12-31 a fourth of ours, entered from Gregarious Grange and Louise Pasture Villa). Hauki Seeks Manor and
   // Hakusan Heaps Towers stay abandoned.
   // Austin 2026-12-12: Sabudana's floor 1 is kept for a coffee shop, so it shows Coming soon (nobody ever bought there).
   apartmentQuarter({ id: 'SD', tower: 'sabudana', soon: [1] }),
@@ -670,14 +669,17 @@ const WAITING_BLOCKS = Object.freeze(WAITING_QUARTERS.flatMap((q) => q.blocks));
 /**
  * The sign that says a waiting quarter is on its way (Austin 2026-12-27: "ship them closed. Maybe says 'coming soon'"):
  * on its parent street, where its QUARTER signpost will stand, with its name and no way in. `at`: the parent, as built
- * (its file holds none of this). Null on every other street, and once the quarter is open. Never for a quarter of Bottletree
- * homes (Austin 2026-12-29: "keep in development only") or a `quiet` one: players are told nothing of it.
+ * (its file holds none of this, unless the quarter's model homes are open already: then its signpost stands there with them
+ * on it, soonSignpost, and only the note is wanted, `posted`). Null on every other street, and once the quarter is open. Never for a quarter of Bottletree
+ * homes (Austin 2026-12-29: "keep in development only"): players are told nothing of it.
  */
 export function soonSignAt(at) {
   const tsid = String(at?.tsid || '').slice(1);
-  const q = tsid ? WAITING_QUARTERS.find((w) => !w.outdoors && !w.quiet && w.parent.slice(1) === tsid) : null;
-  const y = q ? groundYAt(at.platforms, q.parentSignX) : null;
-  return y == null ? null : { name: q.name, x: q.parentSignX, y };
+  const q = tsid ? WAITING_QUARTERS.find((w) => !w.outdoors && w.parent.slice(1) === tsid) : null;
+  const post = q && at.signposts?.find((s) => s.quarter);
+  // Where a development site has laid the street (tools/waiting-streets.mjs), its signpost leads there: nothing is on its way.
+  const y = q && (!post || post.quarter.soon) ? groundYAt(at.platforms, q.parentSignX) : null;
+  return y == null ? null : { name: q.name, x: q.parentSignX, y, ...(post ? { posted: true } : {}) };
 }
 
 /** A quarter by its id, or null (one that waits too). */
@@ -1660,6 +1662,12 @@ export function quarterSignpost({ y, arrives, quarter = QUARTERS[0], homes = nul
     quarter: quarterInfo(quarter),
     connects: [...(homes ? [homes] : []), ...quarter.blocks.map((b, i) => ({ tsid: `L${b.tsid.slice(1)}`, label: blockLabel(quarter.name, b.x, b.y), hub_id: quarter.hubId, arrive: { ...arrives[i] } }))],
   };
+}
+
+/** The QUARTER signpost of a quarter that waits while its model homes are open to everyone (tools/model-home/build.mjs puts them on it): no block on it, and `soon`. */
+export function soonSignpost({ platforms, quarter }) {
+  const { connects, ...post } = quarterSignpost({ y: groundYAt(platforms, quarter.parentSignX), arrives: [], quarter: { ...quarter, blocks: quarter.blocks.slice(0, 1) } });
+  return { ...post, quarter: { ...post.quarter, soon: true }, connects: [] };
 }
 
 /**

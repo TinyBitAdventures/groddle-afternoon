@@ -9,7 +9,7 @@
  *
  * Pure rules and words. No DOM. features/home-swap-feature.js draws the window.
  */
-import { testerLabAllowed } from './tester-lab.js?v=4f1e4046';
+import { testerLabAllowed } from './tester-lab.js?v=64b7fbce';
 import { ABODE_TEXT } from './ui/abode-slots.js?v=6583e136';
 
 export const HOME_SWAP_ID = 'home-swap';

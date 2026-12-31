@@ -8,8 +8,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=854b1155';
-import { BLOCKS, FLOOR, LEDGES, MR_BLOCK, SPAWN, TEA, TEA_PARTY, room } from '../public/js/quest-rooms/kids-room.js?v=328fd3ec';
+import * as kit from '../public/js/quest-rooms/kit.js?v=b71a4b37';
+import { BLOCKS, FLOOR, LEDGES, MR_BLOCK, SPAWN, TEA, TEA_PARTY, room } from '../public/js/quest-rooms/kids-room.js?v=44e98c22';
 import { KIDS_ROOM } from '../public/js/quest-rooms/kids-room-art.js?v=d414f3b5';
 import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=0227ab63';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=bc7656c0';

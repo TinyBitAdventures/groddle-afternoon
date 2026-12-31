@@ -35,11 +35,14 @@
  *   style          the shell's style, in a row (tools/model-home/cottage-styles.json)
  *   opens          what changes in the row on the day its region's homes go on sale (js/quarter.js QUARTER_ENDS_OPEN): its
  *                  `row`, its `way` and `words`, and `onward`, the street the last front door leads on to
+ *   house          which winter house a snow home is, for its rooms' art (js/snow-homes.js withSnowLook)
+ *   street         the street of model houses it stands on (js/snow-homes.js SNOW_MODEL_STREET): a house's door there leads in, its
+ *                  own leads back out in front of it, no post has an arm for it, and the street is one line of the Map card
  *   lab            for the Testers' Lab only: such a home is in LAB_HOMES, never in MODEL_HOMES
  */
 import { COTTAGES, LAB_COTTAGES } from './cottages.js?v=26835ce9';
-import { QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID } from './quarter.js?v=7849f73a';
-import { SNOW_MODELS } from './snow-homes.js?v=8f510a87';
+import { QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID } from './quarter.js?v=bad597fd';
+import { SNOW_MODELS, SNOW_MODEL_STREET, SNOW_SHOW_HOMES } from './snow-homes.js?v=90c10ccc';
 
 const home = (row) => Object.freeze({ ...row, way: Object.freeze(row.way), words: Object.freeze(row.words), openAir: Object.freeze(row.openAir), ...(row.night ? { night: Object.freeze(row.night) } : {}) });
 const TORPAN = { tsid: 'GCR241CP4Q129I1', label: 'Torpan Cleft', post: 'signpost_1' };
@@ -208,6 +211,7 @@ const HOMES = [
     openAir: [[-750, -1600, 2450, 545]], // the yard and the terrace: everything under them is indoors
   }),
   ...COTTAGES.map(home), // the Groddle Meadow cottages (js/cottages.js)
+  ...SNOW_SHOW_HOMES.map(home), // the winter ones in Nottis (js/snow-homes.js)
 ];
 const rowsAs = (open) => Object.freeze(HOMES.map(({ opens, ...h }) => Object.freeze(open && opens ? { ...h, ...opens } : h)));
 const ROWS = Object.freeze({ now: rowsAs(false), open: rowsAs(true) });
@@ -228,9 +232,15 @@ export const LAB_HOMES = Object.freeze([...ARCADE_COTTAGES, ...SNOW_MODEL_HOMES]
  */
 export const LAB_STREET = Object.freeze({ tsid: 'GM5NOWSTREET001', label: 'Snowfall Quarter', arrive: Object.freeze({ x: 410, y: 1090 }) });
 
+/** The street of model houses in the snow, open to everyone: as empty as they are, and no Completist counts it either. */
+export const MODEL_STREET = SNOW_MODEL_STREET;
+
 const BY_TSID = new Map([...MODEL_HOMES, ...LAB_HOMES].map((h) => [h.tsid, h]));
 const g = (tsid) => String(tsid || '').replace(/^L/, 'G');
 export const isLabStreet = (tsid) => g(tsid) === LAB_STREET.tsid;
+export const isModelStreet = (tsid) => g(tsid) === MODEL_STREET.tsid;
+/** The street whose sign leads to a model home or to the street of them, or ''. */
+export const modelWay = (tsid) => (isModelStreet(tsid) ? MODEL_STREET : BY_TSID.get(g(tsid)))?.way.tsid || '';
 /** One of the Lab's places: a home of LAB_HOMES or its street. */
 export const isLabHome = (tsid) => Boolean(BY_TSID.get(g(tsid))?.lab) || isLabStreet(tsid);
 /** What such a place is called and where the Teleporter sets you down in it. */
@@ -249,7 +259,7 @@ export const isModelHome = (tsid) => BY_TSID.has(g(tsid));
 
 /** Exactly nothing spawns: outdoors (so day, night and weather reach it), with no plots, trees or animals. */
 export function modelHomeEcology(tsid) {
-  const h = modelHome(tsid) || (isLabStreet(tsid) ? { label: LAB_STREET.label, source: `L${LAB_STREET.tsid.slice(1)}` } : null);
+  const h = modelHome(tsid) || (isModelStreet(tsid) ? MODEL_STREET : null) || (isLabStreet(tsid) ? { label: LAB_STREET.label, source: `L${LAB_STREET.tsid.slice(1)}` } : null);
   return h && { label: h.label, sourceTsid: h.source, counts: {}, exact: true, companions: false, quoins: 0, reconstructed: true };
 }
 
@@ -283,17 +293,24 @@ export const MODEL_HOME_TEXT = Object.freeze({ several: 'Model Homes', go: 'Show
 
 /**
  * PURE: the Map card for the region on show, or null where it has no model home: { title, homes: [{ tsid, name, text, go }] }.
- * One home is the card's title and has no `name`; several each have theirs, and a row of them has one line, for its first.
+ * One home is the card's title and has no `name`; several each have theirs, a row of them has one line, for its first, and
+ * a street of them one line, for the street.
  * `go` is false while you stand in it.
  */
 export function modelHomeCard({ hubId, streetTsid } = {}) {
-  const here = MODEL_HOMES.filter((h) => h.hubId === String(hubId ?? '') && leadsRow(h));
+  const hub = String(hubId ?? '');
+  const at = g(streetTsid);
+  if (hub === MODEL_STREET.hubId) {
+    const inside = isModelStreet(at) ? MODEL_STREET : MODEL_HOMES.find((h) => h.street && h.tsid === at);
+    return { title: MODEL_HOME_TEXT.several, homes: [{ tsid: MODEL_STREET.tsid, name: MODEL_STREET.name, text: (inside || MODEL_STREET).words[inside ? 'here' : 'way'], go: !inside }] };
+  }
+  const here = MODEL_HOMES.filter((h) => h.hubId === hub && leadsRow(h));
   if (!here.length) return null;
   const one = here.length === 1;
   return {
     title: one ? here[0].label : MODEL_HOME_TEXT.several,
     homes: here.map((h) => {
-      const inside = homeRow(h).find((r) => r.tsid === g(streetTsid));
+      const inside = homeRow(h).find((r) => r.tsid === at);
       return { tsid: h.tsid, name: one ? '' : h.row || h.label, text: inside ? inside.words.here : h.words.way, go: !inside };
     }),
   };

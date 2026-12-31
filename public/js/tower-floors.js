@@ -127,13 +127,15 @@ const tower = ({ id, label, lobby, basement, hub, quarter, style, liftArt = TOWE
   quarter,
   style,
   liftArt,
-  floors: Object.freeze(floors.map(([n, source, x, y]) => Object.freeze({
+  floors: Object.freeze(floors.map(([n, source, x, y, ours]) => Object.freeze({
     n,
     source,
     tsid: `G${source.slice(1)}`,
     label: `${label}, floor ${n}`,
     /** The lobby XML's connect point for this floor: world x, y in the floor. */
     arrive: Object.freeze({ x, y }),
+    /** A floor Glitch's tower did not have (`added`: the day Austin asked for it); its tsid is ours. */
+    ...(ours ? { added: ours } : {}),
   }))),
 });
 
@@ -153,7 +155,10 @@ export const towerLiftDeco = (sprite = TOWER_LIFT_ART) => ({ sprite, w: TOWER_LI
 
 /**
  * Lobby, basement, hub, the lift's quarter group, the accent style, and per
- * floor [n, GSJS tsid, connect x, connect y] from the lobby XML's lift.
+ * floor [n, GSJS tsid, connect x, connect y] from the lobby XML's lift. A floor of ours on top of those (Gregarious
+ * Towers' fourth, Austin 2026-12-31: "Let's add an additional floor to Gregarious Towers for the next release", its 24
+ * apartments all taken) has a tsid of ours, the arrival of the floor under it, and the day it was added; it opens as
+ * apartments only (the live hall every reopened floor is), and tools/build-tower-floors.mjs adds it to the lobby's lift.
  */
 export const TOWERS = Object.freeze([
   tower({ id: 'hauki', label: 'Hauki Seeks Manor', lobby: 'GA9H1V6OGRU2FSB', basement: 'GA9EBPF8M2031HB', hub: ['75', 'Bortola'], quarter: 'RHVMQ7S8TA32UQK', style: 'drips', liftArt: 'signpost_asset_elevator_noBG',
@@ -165,7 +170,7 @@ export const TOWERS = Object.freeze([
   tower({ id: 'hakusan', label: 'Hakusan Heaps Towers', lobby: 'GHVUFJ6HGRU2V0E', basement: 'GHV6HOCAH203RMF', hub: ['97', 'Muufo'], quarter: 'RA9K2TTVD5D2S26', style: 'vines', liftArt: 'signpost_asset_elevator_noBG',
     floors: [[1, 'LA9TBQS1V2V2G34', 119, -100], [2, 'LA9TBR62V2V23E2', 117, -120]] }),
   tower({ id: 'gregarious', label: 'Gregarious Towers', lobby: 'GA5134UPLRU29OH', basement: 'GDONEDVHC4030KF', hub: ['58', 'Groddle Meadow'], quarter: 'RIF12A8IEUK1V1B', style: 'cracks',
-    floors: [[1, 'LDOBRLULU2V24DS', 124, -107], [2, 'LDOBRNDMU2V2Q34', 115, -105], [3, 'LDOBROOMU2V2GCK', 105, -103]] }),
+    floors: [[1, 'LDOBRLULU2V24DS', 124, -107], [2, 'LDOBRNDMU2V2Q34', 115, -105], [3, 'LDOBROOMU2V2GCK', 105, -103], [4, 'LGTOWERSFLOOR04', 105, -103, '2026-12-31']] }),
 ]);
 
 /** Every floor, with its tower. */
@@ -788,7 +793,7 @@ export function defaultTowerLayout(floor) {
 }
 
 /** The layout a floor is built from: its picture's, or the default. */
-export const towerFloorLayout = (floor) => PANORAMA_LAYOUTS[floor.source] || defaultTowerLayout(floor);
+export const towerFloorLayout = (floor) => PANORAMA_LAYOUTS[floor.source] || (floor.added ? Object.freeze({ ...defaultTowerLayout(floor), status: 'ours', source: `ours (Austin ${floor.added}): Glitch's tower had ${floor.n - 1} floors` }) : defaultTowerLayout(floor));
 
 /* ------------------------------------------------------------------ */
 /* Decos                                                               */
@@ -1270,7 +1275,7 @@ export function towerFloorStreet(floor, lobby, { quarter = null, doorDecos = [] 
   }];
   const doors = layout.bays.filter(([, , kind]) => kind === 'door').length;
   return {
-    source: `${SOURCE_PREFIX}: ${floor.label} (${floor.source}, not in tinyspeck/glitch-locations); ${layout.clean ? `the live hall from ${LIVE_HALL_SOURCE}` : layout.status === 'panorama' ? `layout from ${layout.source}` : TOWER_DEFAULT_NOTE}; CC0 apartment hall decos`,
+    source: `${SOURCE_PREFIX}: ${floor.label} ${floor.added ? `(${layout.source}` : `(${floor.source}, not in tinyspeck/glitch-locations`}); ${layout.clean ? `the live hall from ${LIVE_HALL_SOURCE}` : layout.status === 'panorama' ? `layout from ${layout.source}` : TOWER_DEFAULT_NOTE}; CC0 apartment hall decos`,
     reconstructed: true,
     tsid: floor.tsid,
     label: floor.label,
@@ -1304,15 +1309,15 @@ export function towerFloorStreet(floor, lobby, { quarter = null, doorDecos = [] 
     ladders: [],
     ...(quarter ? { quarter } : {}),
     why: {
-      street: `${tw.label}'s lift (${tw.lobby}.xml, quarter ${tw.quarter}) names ${floor.label} (${floor.source}); no location XML survives.`,
+      street: floor.added ? `${layout.source[0].toUpperCase()}${layout.source.slice(1)} (${tw.lobby}.xml's lift names them). One more of the same hall, as every floor of an apartment tower was (groups/quarter.js).` : `${tw.label}'s lift (${tw.lobby}.xml, quarter ${tw.quarter}) names ${floor.label} (${floor.source}); no location XML survives.`,
       bounds: 'the tower basements\' 3110 x 642 (-1555..1555 x -642..0).',
-      arrival: `the lobby lift's connect point ${floor.arrive.x},${floor.arrive.y}: just right of the lift door, on the floor line.`,
+      arrival: floor.added ? `the floor under it's: ${floor.arrive.x},${floor.arrive.y}, just right of the lift door.` : `the lobby lift's connect point ${floor.arrive.x},${floor.arrive.y}: just right of the lift door, on the floor line.`,
       ends: 'The walk stops at a wall at each end wall\'s foot (towerEndWalls); past the end walls the hall kit\'s section band and stone (apartment_xsection_top_1, apartment_filler) fill the view beside the Social drawer (endFillDecos), as Glitch drew nothing past a street\'s ends.',
       lift: 'one signpost listing the lobby lift\'s connects in its order (locations/tower.js copies one connects list to every floor).',
       // The layout's status first: 'panorama: <its picture>' or 'default layout, awaiting a panorama: ...'.
-      layout: layout.clean ? `live hall: ${LIVE_HALL_SOURCE}, reopened (Austin 2026-11-29); its 2012 abandoned state is the panorama: ${layout.source}` : layout.status === 'panorama' ? `panorama: ${layout.source}` : `${TOWER_DEFAULT_NOTE}: Hauki Seeks Manor's twelve bays with ${TOWER_DEFAULT_DOORS} boarded doors (inc_data_pols_prod.js apartment_8units) and four windows.`,
+      layout: layout.clean ? `live hall: ${LIVE_HALL_SOURCE}, ${floor.added ? `as on the floors under it; ${layout.source}` : `reopened (Austin 2026-11-29); its 2012 abandoned state is the panorama: ${layout.source}`}` : layout.status === 'panorama' ? `panorama: ${layout.source}` : `${TOWER_DEFAULT_NOTE}: Hauki Seeks Manor's twelve bays with ${TOWER_DEFAULT_DOORS} boarded doors (inc_data_pols_prod.js apartment_8units) and four windows.`,
       hallDoors: quarter
-        ? `${doors} apartment doors (the live hall's apartment_8units, as Louise Pasture Villa's 2011 picture shows; the panorama shows ${towerFloorLayout(floor).bays.filter(([, , kind]) => kind === 'door').length}).`
+        ? `${doors} apartment doors (the live hall's apartment_8units, as Louise Pasture Villa's 2011 picture shows${floor.added ? '' : `; the panorama shows ${towerFloorLayout(floor).bays.filter(([, , kind]) => kind === 'door').length}`}).`
         : `${doors} (${layout.status === 'panorama' ? 'as the picture shows' : 'apartment_8units'}).`,
       ...(quarter?.soon ? { soon: 'Kept for something new (Austin 2026-12-12: a coffee shop to come): its doors stay, none for sale, each with a taped Coming Soon note (jethimadh_tower_sign_comingsoon) where the For Sale plaque hung.' } : {}),
       notBuilt: quarter

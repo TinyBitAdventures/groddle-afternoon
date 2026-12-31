@@ -41,8 +41,9 @@ describe('#1021 askHome', () => {
   it('every homes/<id> route in the game goes through askHome', () => {
     const offenders = [];
     for (const f of jsFiles(join(ROOT, 'public/js'))) {
-      readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
-        if (/homes\/\$\{/.test(line) && !/askHome\(/.test(line)) offenders.push(`${f.slice(ROOT.length)}:${i + 1}`);
+      readFileSync(f, 'utf8').split('\n').forEach((line, i, lines) => {
+        // A call told in three lines has its askHome on the first.
+        if (/homes\/\$\{/.test(line) && ![line, lines[i - 1], lines[i - 2]].some((l) => /askHome\(/.test(l || ''))) offenders.push(`${f.slice(ROOT.length)}:${i + 1}`);
       });
     }
     assert.deepEqual(offenders, []);

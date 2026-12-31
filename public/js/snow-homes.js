@@ -6,8 +6,12 @@
  * an Igloo and a Snow Castle have rooms of snow, a Log Cabin rooms of logs and a Gingerbread House rooms of biscuit and icing
  * (Austin 2026-12-31: "slightly different artwork to better match their front design"; tools/snow-home/art.mjs).
  *
- * The empty home an owner gets waits with the street (tools/waiting-streets.mjs). The three furnished ones are the Testers'
- * Lab's own (js/model-home.js LAB_HOMES), as is the street they stand behind (LAB_STREET).
+ * What they are furnished with differs too, house by house (tools/model-home/snow-staging.json).
+ *
+ * The empty home an owner gets waits with the street (tools/waiting-streets.mjs). Four furnished ones are open to everyone, on
+ * a street of their own (SNOW_MODEL_STREET, SNOW_SHOW_HOMES, in js/model-home.js MODEL_HOMES; Austin 2026-12-31: "Folks should
+ * be able to see the model homes but not see anything else"). The Testers' Lab has three (SNOW_MODELS, in LAB_HOMES), whose
+ * front doors lead back to the Lab, behind the doors of its street (LAB_STREET).
  */
 export const SNOW_LAYOUT = 'snow-home';
 export const SNOW_ART = 'assets/home-interiors/snow-home/';
@@ -50,9 +54,40 @@ const model = (n, house, label, here) => ({
   },
   arrive: { x: 760, y: 985 },
 });
-/** The three furnished ones, a row of js/model-home.js each. */
+/** The Lab's three furnished ones, a row of js/model-home.js each. */
 export const SNOW_MODELS = Object.freeze([
-  model(1, 'igloo', 'Snow Model Home', 'You are here. An Igloo and a Snow Castle look like this inside.'),
-  model(2, 'cabin', 'Log Cabin Model Home', 'You are here. A Log Cabin looks like this inside.'),
-  model(3, 'ginger', 'Gingerbread Model Home', 'You are here. A Gingerbread House looks like this inside.'),
+  model(1, 'igloo', 'Snow Home', 'You are here. An Igloo and a Snow Castle look like this inside.'),
+  model(2, 'cabin', 'Log Cabin', 'You are here. A Log Cabin looks like this inside.'),
+  model(3, 'ginger', 'Gingerbread House', 'You are here. A Gingerbread House looks like this inside.'),
+]);
+
+/**
+ * The street of model houses everyone may walk (Austin 2026-12-31: "When clicking on Snowfall quarter there should be one open for
+ * Model Houses. That should take them to a street with 4 different models they can view and explore. Then later when launching
+ * the new homes we'll just add blocks after that model street with purchasable houses"). It is behind the quarter's sign on
+ * Snullin Ballin (js/quarter.js QUARTER_PARENT_SIGN_ID) as `arm`. js/winter-block.js `models` says what stands on it, and
+ * tools/winter-block.mjs modelWinterStreet lays it: no lot, so nothing on it can be bought.
+ */
+export const SNOW_MODEL_STREET = Object.freeze({
+  tsid: 'GM5NOWMODELST01',
+  source: 'LM5NOWMODELST01',
+  label: 'Snowfall Quarter, Model Houses',
+  name: 'Snowfall Quarter',
+  arm: 'Model Houses',
+  hubId: '137',
+  hubName: 'Nottis',
+  way: Object.freeze({ tsid: 'GHV7EKEL4MA3L56', label: 'Snullin Ballin', post: 'signpost_quarter' }),
+  words: Object.freeze({ way: 'A snowy street with four model houses to walk through. Follow the Snowfall Quarter sign on Snullin Ballin.', here: 'You are here. Go in at any of the four doors.' }),
+});
+const show = (n, like, house, label, here) => {
+  const { lab, ...rest } = SNOW_MODELS[like - 1];
+  const { tsid, label: street, hubId, hubName, words } = SNOW_MODEL_STREET;
+  return { ...rest, tsid: `GM5NOWMODEL000${n}`, source: `LM5NOWMODEL000${n}`, label, house, hubId, hubName, street: tsid, way: { tsid, label: street }, words: { way: words.way, here } };
+};
+/** The four on it, in the order they stand: each is a house's door, and its own front door leads back out in front of that house. */
+export const SNOW_SHOW_HOMES = Object.freeze([
+  show(1, 1, 'igloo', 'Igloo Model Home', 'You are here. An Igloo looks like this inside.'),
+  show(2, 1, 'castle', 'Snow Castle Model Home', 'You are here. A Snow Castle looks like this inside.'),
+  show(3, 2, 'cabin', 'Log Cabin Model Home', 'You are here. A Log Cabin looks like this inside.'),
+  show(4, 3, 'ginger', 'Gingerbread Model Home', 'You are here. A Gingerbread House looks like this inside.'),
 ]);

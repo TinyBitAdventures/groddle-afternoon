@@ -28,8 +28,8 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=4ffa05ca');
-const { createBalconyState } = await import('../public/js/home-cultivation.js?v=51290121');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=3767e93d');
+const { createBalconyState } = await import('../public/js/home-cultivation.js?v=152cf9d0');
 const { createGarden, waterPlot, waterAllPlots } = await import('../public/js/garden.js?v=61c570c5');
 const { addItem } = await import('../public/js/inventory.js?v=f2b875a0');
 

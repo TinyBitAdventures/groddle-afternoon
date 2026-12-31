@@ -209,10 +209,10 @@ describe('in Chrome', { skip: !chromium && 'no Playwright' }, () => {
       assert.ok(Math.abs(p.x - s.toX) <= 3 && Math.abs(p.y - s.toY) <= 6, `${s.id}: ${JSON.stringify(p)}`);
     }
 
-    // A piece on every floor, Pack and Furniture the only tabs.
+    // A piece on every floor, Pack, Furniture and (the home has a roof to plant, W438) Roof beds the tabs.
     await page.click('#homes-decorate-btn');
     await page.waitForTimeout(600);
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.hb-tray [role=tab], .hb-tray .hb-tab')].map((b) => b.textContent.trim())), ['Pack', 'Furniture']);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.hb-tray [role=tab], .hb-tray .hb-tab')].map((b) => b.textContent.trim())), ['Pack', 'Furniture', 'Roof beds']);
     const put = (...a) => page.evaluate((p) => { const r = globalThis.groddleHomeArrange('place', ...p); return r?.id ? { x: r.x, y: r.y } : null; }, a);
     for (const [cls, x, y, floor] of [['furniture_sofa', 2700, 912, 912], ['furniture_bookshelf', 3650, 912, 912], ['furniture_bed', 3700, 407, 407], ['furniture_chair', 2600, 446, 446], ['furniture_chair', 2120, 912, 912]]) {
       const r = await put(cls, x, y);

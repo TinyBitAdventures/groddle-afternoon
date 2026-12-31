@@ -35,7 +35,7 @@ import { requireServer, serverPath } from './repos.mjs';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=51d98b1c';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { LAB_HOMES, LAB_STREET } from '../public/js/model-home.js?v=91f15f89';
+import { LAB_HOMES, LAB_STREET } from '../public/js/model-home.js?v=a21769f4';
 import { isZoneRow } from '../public/js/zone-streets.js?v=b40010d5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

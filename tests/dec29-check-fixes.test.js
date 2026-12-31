@@ -4,11 +4,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GAME_DIR } from '../tools/repos.mjs';
-import { loadContentCatalogsFromDir, getQuestCatalog, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a98a51da';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=f5c539fc';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=c1c64856';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=ac174fc0';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=a315f849';
+import { loadContentCatalogsFromDir, getQuestCatalog, resetContentCatalogs } from '../public/js/content-catalogs.js?v=bc07e055';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=dcc9cbe2';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=aa13dd42';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=7948a175';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=1a934b0f';
 
 const PUB = join(GAME_DIR, 'public');
 const read = (rel) => readFileSync(join(PUB, rel), 'utf8');
@@ -151,7 +151,7 @@ describe('#2047: playing an emote while seated stands up cleanly and flushes the
 describe('#2058: Levitation closes open phone bag tray / Buffs window like Spinach jump', () => {
   it('exposes engine.clearStreetForBuff and calls it on successful levitation', () => {
     const g = read('game.js');
-    assert.match(g, /clearStreetForBuff: \(\) => \{ if \(TOUCH_PHONE\) clearStreetForBuff\(\); \},/);
+    assert.match(g, /clearStreetForBuff: \(\) => clearStreetForBuff\(\),/);
     const med = read('js/features/meditation-feature.js');
     assert.match(med, /function levitate\(engine\) \{[\s\S]{0,240}state = out\.state;[\s\S]{0,160}engine\.clearStreetForBuff\?\.\(\);/);
   });

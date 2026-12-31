@@ -60,8 +60,6 @@ const SOURCE_VERBATIM = [
   // #669: the Nietzsche doll's quotes, verbatim (doll_nietzsche.js 188).
   ['js/doll-quotes-data.js', 'descends into the visible — such descent', 'glitch-GameServerJS/items/doll_nietzsche.js'],
   ['js/exploration.js', ' &#8212; ', 'glitch-client/com/tinyspeck/engine/view/gameoverlay/LoadingLocationView.as'],
-  // G249: the home card's last-here box (LoadingLocationPOLView.as 299).
-  ['js/screen-fx.js', ' &#8212; ', 'glitch-client/com/tinyspeck/engine/view/gameoverlay/LoadingLocationPOLView.as'],
 ];
 
 const walk = (dir, skip) => readdirSync(dir).flatMap((name) => {

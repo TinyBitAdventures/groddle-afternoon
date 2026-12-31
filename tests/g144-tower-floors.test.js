@@ -33,9 +33,9 @@ import {
   towerFloorFor,
   towerFloorLayout,
   towerForLobby,
-} from '../public/js/tower-floors.js?v=8126f02d';
-import { towerFloorsFeature } from '../public/js/features/tower-floors-feature.js?v=98848914';
-import { FEATURES } from '../public/js/features/index.js?v=2ca27158';
+} from '../public/js/tower-floors.js?v=f3c6975a';
+import { towerFloorsFeature } from '../public/js/features/tower-floors-feature.js?v=03fd7eca';
+import { FEATURES } from '../public/js/features/index.js?v=3a15605b';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -58,12 +58,12 @@ const landsOnFloor = (target, arrive) => target.platforms.some((p) => {
 });
 
 describe('tower floors: street JSON', () => {
-  it('fifteen floors over five towers, written, indexed and current (tools/build-tower-floors.mjs --check)', () => {
+  it('fifteen floors over five towers and one of ours on top, written, indexed and current (tools/build-tower-floors.mjs --check)', () => {
     execFileSync(process.execPath, [join(spike, 'tools/build-tower-floors.mjs'), '--check'], { stdio: 'pipe' });
-    assert.equal(TOWER_FLOORS.length, 15);
-    assert.deepEqual([BUILT.length, BUILT_TOWERS.length], [15, 5]);
+    assert.equal(TOWER_FLOORS.length, 16);
+    assert.deepEqual([BUILT.length, BUILT_TOWERS.length], [16, 5]);
     assert.deepEqual(TOWERS.map((t) => [t.label, t.floors.length]), [
-      ['Hauki Seeks Manor', 3], ['Egret Taun Towers', 3], ['Sabudana Drama Towers', 4], ['Hakusan Heaps Towers', 2], ['Gregarious Towers', 3],
+      ['Hauki Seeks Manor', 3], ['Egret Taun Towers', 3], ['Sabudana Drama Towers', 4], ['Hakusan Heaps Towers', 2], ['Gregarious Towers', 4], // the fourth is ours (Austin 2026-12-31)
     ]);
     for (const f of BUILT) {
       const s = street(f.tsid);
@@ -90,7 +90,7 @@ describe('tower floors: street JSON', () => {
       LA9TBQS1V2V2G34: ['43506277838', 7], LA9TBR62V2V23E2: ['43514874358', 5],
       LDOBRLULU2V24DS: ['53465948360', 8], LDOBRNDMU2V2Q34: ['53473055375', 8], LDOBROOMU2V2GCK: ['53480119891', 8],
     };
-    for (const f of BUILT) {
+    for (const f of BUILT.filter((b) => !b.added)) {
       const s = street(f.tsid);
       const doors = Number(s.why.hallDoors.split(' ')[0]);
       // A reopened floor (apartments) is the clean live hall; its panorama is cited as its abandoned state.
@@ -104,7 +104,19 @@ describe('tower floors: street JSON', () => {
       assert.equal(s.internalLabel, `Abandoned ${f.label}`);
     }
     assert.deepEqual(Object.keys(PANORAMA_LAYOUTS).sort(), Object.keys(pictures).sort());
-    assert.equal(TOWER_FLOORS.filter((f) => !PANORAMA_LAYOUTS[f.source]).length, 0);
+    assert.equal(TOWER_FLOORS.filter((f) => !f.added && !PANORAMA_LAYOUTS[f.source]).length, 0);
+  });
+
+  it('Gregarious Towers\' fourth floor, which Glitch never had, is the hall of the floors under it, says it is ours, and every lift in the tower goes there (Austin 2026-12-31)', () => {
+    const added = TOWER_FLOORS.filter((f) => f.added);
+    assert.deepEqual(added.map((f) => [f.label, f.added]), [['Gregarious Towers, floor 4', '2026-12-31']]);
+    const [four, three] = [added[0].tsid, 'GDOBROOMU2V2GCK'].map(street);
+    assert.match(four.why.street, /^Ours \(Austin 2026-12-31\)/);
+    assert.ok(!JSON.stringify(four).includes(TOWER_DEFAULT_NOTE));
+    assert.deepEqual(four.quarter.lots.map((l) => l.lot), [410, 420, 430, 440, 460, 470, 480, 490]);
+    assert.deepEqual([four.platforms, four.quarter.price, four.quarter.lots.map((l) => l.x)], [three.platforms, three.quarter.price, three.quarter.lots.map((l) => l.x)]);
+    const { lobby, floors } = TOWERS.find((t) => t.id === 'gregarious');
+    for (const t of [lobby, ...floors.map((f) => f.tsid)]) assert.ok(street(t).signposts.some((p) => p.connects.length === 5 && p.connects.some((c) => c.tsid === added[0].source && c.arrive)), t);
   });
 
   it('round 5\'s floors keep what their pictures show: open windows and torn walls, posts, columns, bricks, the room seen through a wall', () => {
@@ -278,7 +290,7 @@ describe('tower floors: the lifts', () => {
     for (const t of TOWERS) {
       const xml = readFileSync(join(locations, `${t.lobby}.xml`), 'utf8');
       assert.match(xml, new RegExp(`<str id="quarter">${t.quarter}</str>`));
-      for (const f of t.floors) {
+      for (const f of t.floors.filter((o) => !o.added)) {
         const at = xml.indexOf(`tsid="${f.source}"`);
         assert.ok(at > 0, `${f.label} in ${t.lobby}.xml`);
         const block = xml.slice(xml.lastIndexOf('<object id=', at), xml.indexOf('</object>', at));

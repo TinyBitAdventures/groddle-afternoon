@@ -18,7 +18,7 @@ import { DOOR_LOCK_ART, doorLockArt } from '../public/js/door-lock-art.js?v=b16c
 import { doorArt } from '../public/js/door-view.js?v=34cb628f';
 import { navigableSignposts } from '../public/js/street-model.js?v=4ded635c';
 import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=d2ec8002';
-import { TOWERS, TOWER_FLOORS, TOWER_NEAR_BASE, TOWER_STANDABLE, apartmentTowerLayout, towerFloorLayout, towerPropPlatforms, towerProps } from '../public/js/tower-floors.js?v=8126f02d';
+import { TOWERS, TOWER_FLOORS, TOWER_NEAR_BASE, TOWER_STANDABLE, apartmentTowerLayout, towerFloorLayout, towerPropPlatforms, towerProps } from '../public/js/tower-floors.js?v=f3c6975a';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -105,10 +105,10 @@ describe('report 35a: no lift arm to where you stand', () => {
     }
   });
 
-  it('GA5134UPLRU29OH: the lobby lift offers floors 1-3, floor 2 offers the lobby, 1 and 3', async () => {
+  it('GA5134UPLRU29OH: the lobby lift offers floors 1-4, floor 2 offers the lobby, 1, 3 and 4', async () => {
     const labels = async (tsid) => (await loadStreetDataFromFs(tsid, streetsDir)).signposts[0].connects.map((c) => c.label).sort();
-    assert.deepEqual(await labels('GA5134UPLRU29OH'), ['Gregarious Towers, floor 1', 'Gregarious Towers, floor 2', 'Gregarious Towers, floor 3']);
-    assert.deepEqual(await labels('GDOBRNDMU2V2Q34'), ['Gregarious Towers', 'Gregarious Towers, floor 1', 'Gregarious Towers, floor 3']);
+    assert.deepEqual(await labels('GA5134UPLRU29OH'), ['Gregarious Towers, floor 1', 'Gregarious Towers, floor 2', 'Gregarious Towers, floor 3', 'Gregarious Towers, floor 4']);
+    assert.deepEqual(await labels('GDOBRNDMU2V2Q34'), ['Gregarious Towers', 'Gregarious Towers, floor 1', 'Gregarious Towers, floor 3', 'Gregarious Towers, floor 4']);
   });
 });
 

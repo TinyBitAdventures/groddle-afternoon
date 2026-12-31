@@ -21017,6 +21017,32 @@
       "rows": [
         "W432"
       ]
+    },
+    {
+      "id": "gregarious-towers-floor-4",
+      "title": "Gregarious Towers' fourth floor: eight more apartments (410 to 490) over the three floors Glitch's tower had",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/tower-floors.js",
+          "symbol": "TOWERS (gregarious, added)"
+        },
+        {
+          "file": "tools/build-tower-floors.mjs",
+          "symbol": "lift rows for an added floor"
+        },
+        {
+          "file": "public/js/quarter.js",
+          "symbol": "apartmentQuarter"
+        }
+      ],
+      "why": "Glitch's lobby lift (GA5134UPLRU29OH.xml) named three floors. Every apartment on them was taken, so the tower grew by one: the same hall, doors, price and rules as the floor under it, with its own number on the lift's plate, and a row in every lift of the tower.",
+      "ruling": "Austin 2026-12-31: \"add an additional floor to Gregarious Towers for the next release\"",
+      "rows": [
+        "W456"
+      ],
+      "noCompare": "Tiny Speck's own hall and door decos; nothing new was drawn."
     }
   ]
 }

@@ -27,8 +27,8 @@ import {
   towerFloorLayout,
   towerFloorStreet,
   towerLiftDeco,
-} from '../public/js/tower-floors.js?v=8126f02d';
-import { apartmentDoorDecos, apartmentQuarterField } from '../public/js/quarter.js?v=7849f73a';
+} from '../public/js/tower-floors.js?v=f3c6975a';
+import { apartmentDoorDecos, apartmentQuarterField } from '../public/js/quarter.js?v=bad597fd';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -62,6 +62,8 @@ for (const tower of TOWERS) {
   const lobby = read(`${tower.lobby}.json`);
   const lift = (lobby.signposts || []).find((s) => (s.connects || []).some((c) => towerFloorFor(c.tsid)));
   if (!lift) throw new Error(`${lobby.label} has no lift`);
+  // A floor of ours is not in the lobby's file: its row goes in the lift's list.
+  for (const f of tower.floors) if (f.added && !lift.connects.some((c) => c.tsid === f.source)) lift.connects.push({ tsid: f.source, label: f.label, hub_id: tower.hub.hubId });
   const named = lift.connects.map((c) => towerFloorFor(c.tsid)).filter(Boolean).map((f) => f.source).sort();
   const expected = tower.floors.map((f) => f.source).sort();
   if (JSON.stringify(named) !== JSON.stringify(expected)) throw new Error(`${lobby.label}'s lift names ${named.join(', ')}, not ${expected.join(', ')}`);
