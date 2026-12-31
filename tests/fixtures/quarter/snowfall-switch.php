@@ -112,13 +112,17 @@ function ask(string $home, mysqli $root, array $argv, bool $opened = false): arr
         $igloo = 'assets/decos/groddle/k03_igloo_01.webp';
         $plain = 'assets/decos/groddle/door_asset_house_small_03.webp';
 
+        $get(Quarter::class, 'block', ADA, MEADOW); // makes the table of extra slots
+        foreach ([ADA, BO, CY] as $id) {
+            $db->execute('INSERT INTO ' . $db->table(Quarter::UNLOCKS) . ' (user_id, tier, slots, paid, op, unlocked_at) VALUES (?, 1, 1, 0, ?, ?)', [$id, "unlock-{$id}", $at($now)]);
+        }
         $out = ['local' => HomesMap::isLocalSite($seams(0, new Request(Method::Get, '/', [], [], [], '', true, 'groddle.test')))];
         $a = $get(Quarter::class, 'block', ADA, SNOW);
         $out['see'] = [$a['http'], count($a['lots'] ?? [])];
         $a = $signed(Quarter::CLAIM, 'claimRoute', ['id' => ADA, 'street' => SNOW, 'lot' => 1118]);
         $out['buy'] = [$a['http'], $a['status'] ?? $a['code']];
         $out['boughtSnow'] = $held(ADA);
-        $out['boughtAs'] = array_map(static fn (array $r): int => (int) $r['home_house'], $db->rows("SELECT home_house FROM {$t} WHERE user_id = ?", [ADA]));
+        $out['boughtAs'] = $db->rows("SELECT kind, room, home_house, tree_style FROM {$t} WHERE user_id = ?", [ADA]);
         $a = $signed(Quarter::CLAIM, 'claimRoute', ['id' => BO, 'street' => MEADOW, 'lot' => 1105]);
         $out['buyMeadow'] = [$a['http'], $a['status'] ?? $a['code']];
         $out['meadowAs'] = array_map(static fn (array $r): int => (int) $r['home_house'], $db->rows("SELECT home_house FROM {$t} WHERE user_id = ?", [BO]));
@@ -127,18 +131,29 @@ function ask(string $home, mysqli $root, array $argv, bool $opened = false): arr
         $db->execute("UPDATE {$t} SET street = ?, lot = 1105 WHERE user_id = ?", [MEADOW, BO]);
         // A row for the snowy lot already in the table, picked and all: as if one had slipped in.
         $db->execute("DELETE FROM {$t} WHERE user_id = ?", [ADA]);
-        $db->execute("INSERT INTO {$t} (street, lot, user_id, kind, claimed_at, paid, home_house) VALUES (?, 1118, ?, 'lot', ?, 4000, 1)", [SNOW, ADA, $at($now)]);
-        $a = $post(Quarter::class, 'look', ADA, ['homeHouse' => true]);
-        $out['pick'] = [$a['http'], $a['homeHouse'] ?? $a['code']];
+        $db->execute("INSERT INTO {$t} (street, lot, user_id, kind, claimed_at, paid, room) VALUES (?, 1118, ?, 'model', ?, 4000, 1)", [SNOW, ADA, $at($now)]);
+        $pick = static function (string $style) use ($post): array {
+            $a = $post(Quarter::class, 'look', ADA, ['kind' => 'model', 'street' => SNOW, 'lot' => 1118, 'treeStyle' => $style]);
+            return [$a['http'], $a['treeStyle'] ?? $a['code']];
+        };
+        $rooms = static fn (): array => array_column($get(Neighbours::class, 'home', ADA, (string) ADA)['rooms'] ?? [], 'style', 'at');
+        $out['asBought'] = $rooms();
+        $out['pick'] = $pick('cabin');
+        $out['picked'] = $rooms();
+        $a = $post(Quarter::class, 'look', ADA, ['kind' => 'model', 'street' => SNOW, 'lot' => 1118, 'showName' => false]);
+        $out['signOnly'] = [$a['http'], $a['treeStyle'] ?? $a['code'] ?? ''];
+        $out['seenPicked'] = array_column($get(Quarter::class, 'block', BO, SNOW)['lots'] ?? [], 'treeStyle', 'lot');
+        $out['wrongPicks'] = [$pick('gf04'), $pick('door_asset_alakol_1'), $pick('meadow')];
+        $out['pickOwn'] = $pick('igloo');
+        $a = $post(Quarter::class, 'look', BO, ['kind' => 'lot', 'treeStyle' => 'cabin']);
+        $out['meadowPick'] = [$a['http'], $a['code'] ?? 'ok'];
         $out['visitor'] = $get(Neighbours::class, 'home', BO, (string) ADA)['home']['lotHouse'] ?? null;
         $out['labVisitor'] = $get(Neighbours::class, 'home', BO, (string) CY)['home']['lotHouse'] ?? null;
         $a = $post(HomeSwap::class, 'offerRoute', BO, ['op' => 'hsw-' . bin2hex(random_bytes(8)), 'street' => MEADOW, 'lot' => 1105, 'toStreet' => SNOW, 'toLot' => 1118, 'mode' => 'keep', 'terms' => str_repeat('0', 16)]);
         $out['swap'] = [$a['http'], $a['code'] ?? 'ok'];
         $out['swapLook'] = array_map(static fn (array $p): array => array_column($p['modes'], 'why'), $post(HomeSwap::class, 'lookRoute', BO, ['street' => SNOW, 'lot' => 1118])['mine'] ?? []);
         $out['layout'] = [
-            'holder' => $sendLayout(ADA, $layout($igloo, 'lot_ice')),
-            'byName' => $sendLayout(CY, $layout($plain, 'lot_ice')),
-            'cabin' => $sendLayout(CY, $layout($plain, 'lot_cabin')),
+            'holder' => $sendLayout(ADA, $layout($igloo, 'lot_meadow')),
             'byPicture' => $sendLayout(CY, $layout($igloo, 'lot_meadow')),
             'meadow' => $sendLayout(CY, $layout($plain, 'lot_meadow')),
         ];

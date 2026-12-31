@@ -98,6 +98,7 @@ export function modelHomeStreet(home, layout, { wayOut = null, sign = [] } = {})
       w: Math.round(d.w),
       h: Math.round(d.h),
       sprite: d.sprite,
+      ...(d.src ? { src: d.src } : {}),
       key_id: 0,
       requires_level: 0,
       is_locked: false,

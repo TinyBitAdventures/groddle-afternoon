@@ -1,5 +1,32 @@
 {
  "borrowed": {
+  "k03_gingerbreadhouse_01": {
+   "foot": [
+    0.76,
+    0.985
+   ],
+   "forsale": "k03_gingerbreadhouse_01__forsale.webp",
+   "forsale_bytes": 104296,
+   "forsale_lossless": false,
+   "forsale_sha": "4b384e3d497c1518",
+   "from": "door_asset_alakol_1",
+   "plain_sha": "0d87d04fd89520d8",
+   "rest_diff": 0.641,
+   "sign_box": [
+    740,
+    996,
+    1054,
+    1260
+   ],
+   "sign_diff": 20.28,
+   "sign_swf_sha": "5572908e15d20c1d",
+   "size2": [
+    1180,
+    1278
+   ],
+   "swf_sha": null,
+   "w": 415
+  },
   "k03_igloo_01": {
    "foot": [
     0.7,

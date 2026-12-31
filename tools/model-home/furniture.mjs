@@ -11,9 +11,9 @@
  * Seats: any chair, stool, armchair, bench, sofa, loveseat or bed, and the pieces SEATS names, can be sat on, unless the
  * layout says "seat": false. A bench, sofa, loveseat or bed holds several side by side and one may lie on it.
  */
-import { furnitureSize, isFurniture, pieceArt, piecePlatRows, pieceScale } from '../../public/js/home-decor.js?v=db15f807';
+import { furnitureSize, isFurniture, pieceArt, piecePlatRows, pieceScale } from '../../public/js/home-decor.js?v=a0e444d4';
 import { hasLitFrame } from '../../public/js/lamp-lit.js?v=d926d844';
-import { SEAT_CLASSES, seatRun } from '../../public/js/sit-lie.js?v=75d31c1b';
+import { SEAT_CLASSES, seatRun } from '../../public/js/sit-lie.js?v=dc7cabc7';
 
 /** The drawn size of the Alakol house's own pieces, for one placed again (their SWF's stage, world px). */
 export const HOUSE_PIECES = Object.freeze({
@@ -87,6 +87,8 @@ export function pieceDeco(d) {
   const own = cls.startsWith('furniture_') && isFurniture(cls);
   // A part of a big piece, [x, y, w, h] in its own world px (its picture is 2 px to one), drawn by itself.
   if (d.crop) return { sprite: d.n, src: `assets/decos/groddle/${d.n}.webp`, frame: d.crop.map((v) => v * 2), w: d.crop[2], h: d.crop[3] };
+  // Art of the layout's own, by its file (the snow home's, tools/snow-home/art.mjs).
+  if (d.src) return { sprite: d.n, src: d.src, w: d.w, h: d.h };
   const [pw, ph] = HOUSE_PIECES[cls] || BAG_PIECES[cls] || [];
   const size = own ? furnitureSize(cls, style) : { w: pw, h: ph };
   const w = d.w ?? size.w;

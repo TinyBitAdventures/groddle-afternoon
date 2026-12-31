@@ -15,20 +15,21 @@
  *
  * In a test or a script: `const { files } = buildWaiting()`, and `await routeWaiting(page)` to play on them in Chrome.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { QUARTERS, WAITING_QUARTERS, quarterIndexEntry } from '../public/js/quarter.js?v=212c234b';
-import { buildModelHomes } from './model-home/build.mjs';
+import { QUARTERS, WAITING_QUARTERS, quarterIndexEntry } from '../public/js/quarter.js?v=b9a3a827';
+import { buildModelHomes, buildSnowHomes } from './model-home/build.mjs';
 import { buildQuarter } from './quarter-streets.mjs';
 import { quartersData } from './build-realtime-quarters.mjs';
 import { shortHash } from './data-versions/build.mjs';
 
 const gameDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const streetsDir = join(gameDir, 'assets', 'streets');
+const SNOW_ART_DIR = join(gameDir, '..', 'tools', 'snow-home', 'art');
 
-/** @returns {{ files: Record<string, string>, streets: Record<string, object>, quarters: object, graph: object }} each file that differs from the game's, by name */
+/** @returns {{ files: Record<string, string>, streets: Record<string, object>, quarters: object, graph: object, interiors: Record<string, string>, lab: string[] }} each file that differs from the game's, by name; `interiors` by path; `lab` the streets only testers may join */
 export function buildWaiting() {
   const now = (file) => readFileSync(join(streetsDir, file), 'utf8');
   const next = new Map();
@@ -43,6 +44,11 @@ export function buildWaiting() {
     }
     next.set(`${quarter.parent}.json`, `${JSON.stringify(parent)}\n`);
   }
+  const snow = buildSnowHomes();
+  for (const { home, row, street } of snow.homes) {
+    index.streets[home.tsid] = row;
+    next.set(`${home.tsid}.json`, `${JSON.stringify(street)}\n`);
+  }
   next.set('index.json', `${JSON.stringify(index, null, 2)}\n`);
   for (const [file, text] of Object.entries(buildModelHomes({ raw, open: true }).files)) next.set(file, text);
   const same = (file, text) => {
@@ -54,7 +60,7 @@ export function buildWaiting() {
   };
   const files = Object.fromEntries([...next].filter(([file, text]) => !same(file, text)));
   const streets = Object.fromEntries(Object.entries(files).filter(([file]) => file !== 'index.json').map(([file, text]) => [file.slice(0, -5), JSON.parse(text)]));
-  return { files, streets, quarters: quartersData({ read }), graph: graphWith(streets) };
+  return { files, streets, quarters: quartersData({ read }), graph: graphWith(streets), interiors: snow.interiors, lab: snow.homes.map((h) => h.home.tsid) };
 }
 
 /** The game's road graph with these streets' own roads in it (tools/build-signpost-graph.mjs makes it for good): without them the page takes each for a dead end. */
@@ -78,9 +84,9 @@ export function writeWaiting(dir) {
   return [...Object.keys(files), 'quarters.json'];
 }
 
-/** What the realtime server reads on a development site (its waiting.go, GRODDLE_WAITING_HOMES): each waiting block's row, and where its roads land. PURE. */
-export function realtimeWaiting({ streets, quarters }) {
-  const out = {};
+/** What the realtime server reads on a development site (its waiting.go, GRODDLE_WAITING_HOMES): each waiting block's row, where its roads land, and the Lab's homes. PURE. */
+export function realtimeWaiting({ streets, quarters, lab = [] }) {
+  const out = Object.fromEntries(lab.map((tsid) => [tsid, { lab: true, entries: [] }]));
   const at = (tsid) => (out[`G${tsid.slice(1)}`] ??= { entries: [] });
   for (const [tsid, s] of Object.entries(streets)) {
     const own = s.quarter?.waiting === true;
@@ -113,8 +119,11 @@ export function openLocally(site = join(homedir(), 'Cove/Sites/groddle.localhost
   if (!basename(dir).endsWith('.localhost') || !existsSync(join(game, 'assets/streets/index.json'))) throw new Error(`${dir} is no .localhost site with the game in game/: these streets open on a development site only`);
   const built = buildWaiting();
   const files = Object.fromEntries(Object.entries(built.files).map(([file, text]) => [`assets/streets/${file}`, text]));
+  Object.assign(files, built.interiors);
   files['assets/content/signpost-graph.json'] = `${JSON.stringify(built.graph)}\n`;
   for (const [file, text] of Object.entries(files)) writeFileSync(join(game, file), text);
+  // The snow homes' rooms (tools/snow-home/art.mjs).
+  cpSync(SNOW_ART_DIR, join(game, 'assets/home-interiors/snow-home'), { recursive: true });
   const versions = join(game, 'js/data-versions.js');
   const text = versionsWith(readFileSync(versions, 'utf8'), Object.fromEntries(Object.entries(files).map(([file, body]) => [file, shortHash(Buffer.from(body))])));
   writeFileSync(versions, text);
@@ -128,7 +137,12 @@ export function openLocally(site = join(homedir(), 'Cove/Sites/groddle.localhost
 }
 
 /** A Playwright page (or context) that gets these street files where the game asks for its own. */
-export async function routeWaiting(page, { files, graph } = buildWaiting()) {
+export async function routeWaiting(page, { files, graph, interiors } = buildWaiting()) {
+  await page.route(/\/assets\/home-interiors\/snow-home/, (route) => {
+    const at = new URL(route.request().url()).pathname.replace(/^.*(?=assets\/home-interiors\/)/, '');
+    if (interiors[at]) return route.fulfill({ contentType: 'application/json', body: interiors[at] });
+    return route.fulfill({ contentType: 'image/webp', path: join(SNOW_ART_DIR, at.replace('assets/home-interiors/snow-home/', '')) });
+  });
   await page.route(/\/assets\/content\/signpost-graph\.json/, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(graph) }));
   // The streets' own rows, by which the page knows they are laid (js/quarter.js streetLaidHere).
   await page.route(/\/js\/data-versions\.js/, (route) => route.fulfill({ contentType: 'text/javascript', body: versionsWith(readFileSync(join(gameDir, 'js/data-versions.js'), 'utf8'), Object.fromEntries(Object.entries(files).map(([file, body]) => [`assets/streets/${file}`, shortHash(Buffer.from(body))]))) }));

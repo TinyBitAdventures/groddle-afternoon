@@ -11,11 +11,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arrivalInTarget } from '../../public/js/location-navigation.js?v=68e6d462';
-import { LAB_HOMES, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=ff4e6adb';
-import { QUARTER_ENDS_OPEN } from '../../public/js/quarter.js?v=212c234b';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=80a7d6ca';
+import { LAB_HOMES, SNOW_MODEL_HOMES, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=3fbd9241';
+import { QUARTER_ENDS_OPEN } from '../../public/js/quarter.js?v=b9a3a827';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=a0fdd613';
 import { cottageLayout } from './cottages.mjs';
-import { INTERIORS, homeInterior } from './interior.mjs';
+import { withSnowLook } from '../../public/js/snow-homes.js?v=5838ca08';
+import { INTERIORS, WAITING_INTERIORS, homeInterior } from './interior.mjs';
 import { arriveSpot, boundsOf, modelHomeIndexEntry, modelHomeStreet, wayArm } from './street.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -89,10 +90,7 @@ export function buildModelHomes({ dir = streetsDir, raw = (file) => readFileSync
     return { home, layout, street };
   });
   // The Testers' Lab's own: no sign anywhere, and the front door leads back to the Lab.
-  for (const home of LAB_HOMES) {
-    const layout = readLayout(home);
-    homes.push({ home, layout, street: modelHomeStreet(home, layout, { wayOut: { ...TESTER_LAB_ARRIVE, arrive: { ...TESTER_LAB_ARRIVE_SCREEN } } }) });
-  }
+  for (const home of LAB_HOMES) homes.push(labHome(home));
   for (const h of homes) {
     h.row = modelHomeIndexEntry(h.home, h.street);
     index.streets[h.home.tsid] = h.row;
@@ -101,6 +99,22 @@ export function buildModelHomes({ dir = streetsDir, raw = (file) => readFileSync
   for (const [tsid, way] of ways) files[`${tsid}.json`] = styled(way, raw(`${tsid}.json`));
   files['index.json'] = styled(index, raw('index.json'));
   return { homes, files };
+}
+
+const labHome = (home) => {
+  const layout = readLayout(home);
+  const street = modelHomeStreet(home, layout, { wayOut: { ...TESTER_LAB_ARRIVE, arrive: { ...TESTER_LAB_ARRIVE_SCREEN } } });
+  return { home, layout, street: withSnowLook(street, home.house) };
+};
+
+/** What waits with the snow street (tools/waiting-streets.mjs): the Lab's three furnished homes with their index rows, and the empty one behind its doors. */
+export function buildSnowHomes() {
+  const homes = SNOW_MODEL_HOMES.map(labHome).map((h) => ({ ...h, row: modelHomeIndexEntry(h.home, h.street) }));
+  const interiors = Object.fromEntries(Object.entries(WAITING_INTERIORS).map(([name, file]) => {
+    const { home, layout } = homes.find((h) => h.home.layout === file);
+    return [`assets/home-interiors/${name}.json`, `${JSON.stringify(homeInterior(name, home, layout))}\n`];
+  }));
+  return { homes, interiors };
 }
 
 /** The empty homes for sale (interior.mjs), by their path under public/. */

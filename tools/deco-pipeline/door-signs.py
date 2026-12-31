@@ -73,6 +73,7 @@ BORROWED = {
     'k03_igloo_01': {'from': 'door_asset_alakol_1', 'w': 401, 'foot': [0.70, 0.995]},
     'k03_snowcastle_01': {'from': 'door_asset_alakol_1', 'w': 560, 'foot': [0.70, 0.955]},
     'k03_logcabin_01': {'from': 'door_asset_alakol_1', 'w': 461, 'foot': [0.72, 0.995]},
+    'k03_gingerbreadhouse_01': {'from': 'door_asset_alakol_1', 'w': 415, 'foot': [0.76, 0.985]},
 }
 
 
@@ -210,7 +211,8 @@ def borrowed_key(n, r, index, work):
     b = BORROWED[n]
     plan = build.read_plan()['decos']
     return {'from': b['from'], 'w': b['w'], 'foot': b['foot'], 'plain_sha': r['sha2'],
-            'swf_sha': build.sha(audit.swf_path(r['swf'], work, index))[:16],
+            # A house kept as a picture (plan.json `mode` png) has no SWF: its shipped file is what the sign goes on.
+            'swf_sha': build.sha(audit.swf_path(r['swf'], work, index))[:16] if r.get('swf') else None,
             'sign_swf_sha': build.sha(audit.swf_path(plan[b['from']]['swf'], work, index))[:16]}
 
 
@@ -223,13 +225,15 @@ def build_borrowed(work, index):
         only = os.path.join(work, n + '__sign.swf')
         kept = swfinfo.only_root_places(audit.swf_path(deco_plan[b['from']]['swf'], work, index), only, {'sign'})
         assert kept == ['sign'], (n, kept)
-        items += [(n, audit.swf_path(deco_plan[n]['swf'], work, index)), (n + '__sign', only)]
+        if deco_plan[n].get('swf'):
+            items.append((n, audit.swf_path(deco_plan[n]['swf'], work, index)))
+        items.append((n + '__sign', only))
     found, tmp = build.render_batch(work, zoom, items)
     for n, b in BORROWED.items():
         r = deco_plan[n]
         hires = bool(r.get('hires'))
         size = r['size3'] if hires else r['size2']
-        img = build.stage_resample(build.load(found[n]), r['stage'], zoom, size).convert('RGBA')
+        img = (build.stage_resample(build.load(found[n]), r['stage'], zoom, size) if n in found else build.decode_webp(os.path.join(build.OUT, n + '.webp'))).convert('RGBA')
         sign = build.load(found[n + '__sign']).convert('RGBA')
         sign = sign.crop(sign.getbbox())
         k = size[0] / b['w'] / zoom

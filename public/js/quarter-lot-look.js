@@ -175,14 +175,14 @@ export function lookSlice(row) {
 
 /**
  * PURE: the site's block answer's sign fields on the claimed lots of `lots` (quarter.js normalizeLots
- * keeps only owners and houses): each row gains { showName, name, homeHouse }. `homeHouse` true: the
+ * keeps only owners and houses): each row gains { showName, name, homeHouse } and the look picked for it (`treeStyle`). `homeHouse` true: the
  * owner's house style is this lot's own house (picked in Customize your house), so the lot draws its
  * own deco (Austin 2026-12-05: one house style everywhere; the site's home_house, src/Quarter.php).
  */
 export function withLooks(lots, rows) {
   const byLot = new Map();
   for (const r of Array.isArray(rows) ? rows : []) byLot.set(Number(r?.lot), r);
-  for (const [lot, row] of lots || []) Object.assign(row, normalizeLotLook(byLot.get(lot)), { homeHouse: byLot.get(lot)?.homeHouse === true });
+  for (const [lot, row] of lots || []) Object.assign(row, normalizeLotLook(byLot.get(lot)), { homeHouse: byLot.get(lot)?.homeHouse === true }, typeof byLot.get(lot)?.treeStyle === 'string' ? { treeStyle: byLot.get(lot).treeStyle } : {});
   return lots;
 }
 

@@ -13,7 +13,7 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
-import { LAB_HOMES } from './model-home.js?v=ff4e6adb';
+import { LAB_HOMES, SNOW_MODEL_HOMES } from './model-home.js?v=3fbd9241';
 import { physicsMultipliers } from './location-events.js?v=51d98b1c';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';
@@ -279,6 +279,9 @@ export function isWeirdRoomTsid(tsid) {
   return Boolean(weirdRoomByTsid(tsid));
 }
 
+/** The street of snow homes (js/winter-block.js). */
+export const SNOW_STREET = 'GQRSF1100BLOCK1';
+
 /** Extensible catalog of unreleased/experimental features testers can launch from the Prototype Teleporter. */
 export const TESTER_LAB_PROTOTYPES = Object.freeze([
   Object.freeze({
@@ -303,6 +306,17 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     href: '/play/online/',
     action: 'lab-homes',
     rooms: Object.freeze(LAB_HOMES.map((h) => Object.freeze({ tsid: h.tsid, label: h.label }))),
+    tag: 'Lab only',
+  }),
+  // It waits with its street (js/winter-block.js): the Lab shows it only where that is laid, on a development site.
+  Object.freeze({
+    id: 'snowfall-quarter',
+    name: 'Snowfall Quarter',
+    desc: 'A street of homes in the snow: an igloo, a snow castle, a log cabin and a gingerbread house. Walk the street, or step inside a furnished one. Its door leads back to the Lab.',
+    href: '/play/online/',
+    action: 'lab-homes',
+    laid: SNOW_STREET,
+    rooms: Object.freeze([Object.freeze({ tsid: SNOW_STREET, label: 'Walk the street' }), ...SNOW_MODEL_HOMES.map((h) => Object.freeze({ tsid: h.tsid, label: h.label }))]),
     tag: 'Lab only',
   }),
   Object.freeze({

@@ -32,13 +32,31 @@ export const ALAKOL_HOUSES = Object.freeze({
 });
 
 /**
- * The three houses of the block on the snow (js/winter-block.js; Austin 2026-12-30: "buy ice houses using tiny spec
- * artworks not new ones", "do a igloo and maybe a cabin looking ones"), as Tiny Speck drew them (kukubee_misc, CC0):
+ * The four houses of the block on the snow (js/winter-block.js; Austin 2026-12-30: "buy ice houses using tiny spec
+ * artworks not new ones", "just the 4 or so winter house styles"), as Tiny Speck drew them (kukubee_misc, CC0):
  * k03_igloo_01 and k03_logcabin_01 at the size they were drawn, and k03_snowcastle_01, a castle of snow hung with icicles,
- * drawn 835 x 626, brought down to the widest a lot's house stands (LOT_HOUSE_MAX_W). They stood on Wintry Place and Winter
- * Wingding as scenery. Nothing is redrawn. They are that block's alone (isBlockOnlyHouse).
+ * drawn 835 x 626, brought down to the widest a lot's house stands (LOT_HOUSE_MAX_W); k03_gingerbreadhouse_01, drawn
+ * 590 x 639, brought down to stand beside them. They stood on Wintry Place and Winter Wingding as scenery. Nothing is
+ * redrawn. They are that block's alone (isBlockOnlyHouse).
  */
-export const SNOW_HOUSES = Object.freeze({ k03_igloo_01: [401, 441], k03_snowcastle_01: [560, 419], k03_logcabin_01: [461, 416] });
+export const SNOW_HOUSES = Object.freeze({ k03_igloo_01: [401, 441], k03_snowcastle_01: [560, 419], k03_logcabin_01: [461, 416], k03_gingerbreadhouse_01: [415, 449] });
+
+/**
+ * The four by the short word a home there keeps for the one its owner picked (Austin 2026-12-30: "limit these styles to just the
+ * 4 or so winter house styles"), as the site stores it (src/Quarter.php SNOW_HOUSES): { sprite, name }.
+ */
+export const SNOW_HOUSE_PICKS = Object.freeze({
+  igloo: Object.freeze({ sprite: 'k03_igloo_01', name: 'Igloo' }),
+  castle: Object.freeze({ sprite: 'k03_snowcastle_01', name: 'Snow Castle' }),
+  cabin: Object.freeze({ sprite: 'k03_logcabin_01', name: 'Log Cabin' }),
+  ginger: Object.freeze({ sprite: 'k03_gingerbreadhouse_01', name: 'Gingerbread House' }),
+});
+
+/** The word for a house deco of the four, or ''. */
+export const snowHouseId = (sprite) => Object.keys(SNOW_HOUSE_PICKS).find((id) => SNOW_HOUSE_PICKS[id].sprite === sprite) || '';
+
+/** The house deco a word stands for, or '' for no such word. */
+export const snowHouseSprite = (id) => (Object.hasOwn(SNOW_HOUSE_PICKS, String(id)) ? SNOW_HOUSE_PICKS[id].sprite : '');
 
 /** Every house deco a block may lay, at its size. */
 export const QUARTER_HOUSES = Object.freeze({ ...MEADOW_HOUSES, ...ALAKOL_HOUSES, ...SNOW_HOUSES });
@@ -58,8 +76,8 @@ export const LOT_HOUSE_DOORS = Object.freeze({
   door_asset_house_medium_04: [0.495, 0.48], door_asset_house_medium_05: [0.51, 0.50],
   door_asset_house_small_01: [0.395, 0.51], door_asset_house_small_02: [0.495, 0.54], door_asset_house_small_03: [0.50, 0.57],
   door_asset_house_small_04: [0.50, 0.57], door_asset_house_small_05: [0.49, 0.59],
-  // The igloo's tunnel mouth; the castle's doorway, up its apron of snow; the cabin's front door.
-  k03_igloo_01: [0.145, 0.33], k03_snowcastle_01: [0.435, 0.44], k03_logcabin_01: [0.325, 0.48],
+  // The igloo's tunnel mouth; the castle's doorway, up its apron of snow; the cabin's and the gingerbread house's front doors.
+  k03_igloo_01: [0.145, 0.33], k03_snowcastle_01: [0.435, 0.44], k03_logcabin_01: [0.325, 0.48], k03_gingerbreadhouse_01: [0.325, 0.41],
 });
 
 /** The widest a lot's house stands on a home street (Glitch's widest chassis, the Shipwreck: home-house.js houseLot). */
@@ -88,8 +106,7 @@ export function isBlockOnlyHouse(sprite) {
 /** The name a lot's house goes by (ours: the style the decos come in, as Glitch named its house styles). */
 export function lotHouseName(sprite) {
   if (Object.prototype.hasOwnProperty.call(ALAKOL_HOUSES, sprite)) return 'Alakol House';
-  if (sprite === 'k03_logcabin_01') return 'Log Cabin';
-  if (isBlockOnlyHouse(sprite)) return 'Ice House';
+  if (isBlockOnlyHouse(sprite)) return SNOW_HOUSE_PICKS[snowHouseId(sprite)].name;
   return 'Meadow House';
 }
 
@@ -187,6 +204,8 @@ export const LOT_HOUSE_PITCHED_ROOFS = deepFreeze({
   k03_igloo_01: [[0.155, 0.187], [0.2, 0.132], [0.25, 0.093], [0.35, 0.043], [0.45, 0.018], [0.6, 0.01], [0.75, 0.023], [0.85, 0.064], [0.9, 0.095], [0.94, 0.146]],
   // The log cabin's snowy roof, off its art: up the gable, along the ridge behind the chimney and over its far edge.
   k03_logcabin_01: [[0.06, 0.42], [0.1, 0.354], [0.15, 0.273], [0.2, 0.202], [0.24, 0.181], [0.76, 0.178], [0.83, 0.26]],
+  // The gingerbread house's: up its left eave, along the ridge and down the iced side of the roof.
+  k03_gingerbreadhouse_01: [[0.001, 0.42], [0.271, 0.045], [0.3405, 0.03], [0.6205, 0.012], [0.721, 0.03], [0.9845, 0.385]],
 });
 
 /**

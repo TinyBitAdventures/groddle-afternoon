@@ -12,16 +12,16 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { MODEL_HOMES } from '../public/js/model-home.js?v=ff4e6adb';
-import { QUARTERS, WAITING_QUARTERS } from '../public/js/quarter.js?v=212c234b';
-import { avatarGround } from '../public/js/avatar-step.js?v=a8bbd053';
+import { MODEL_HOMES } from '../public/js/model-home.js?v=3fbd9241';
+import { QUARTERS, WAITING_QUARTERS } from '../public/js/quarter.js?v=b9a3a827';
+import { avatarGround } from '../public/js/avatar-step.js?v=bc7656c0';
 import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { streetDecoSeats } from '../public/js/deco-seats.js?v=04999961';
 import { buildInteriors, readLayout } from '../tools/model-home/build.mjs';
-import { INTERIORS, emptied } from '../tools/model-home/interior.mjs';
+import { INTERIORS, WAITING_INTERIORS, emptied } from '../tools/model-home/interior.mjs';
 import { pieceDeco } from '../tools/model-home/furniture.mjs';
 import { floorAt } from '../tools/model-home/street.mjs';
-import { modelHomePods, modelRoomX } from '../public/js/model-home-rooms.js?v=7623dd93';
+import { modelHomePods, modelRoomX } from '../public/js/model-home-rooms.js?v=417b734e';
 
 const root = join(import.meta.dirname, '..');
 const text = (rel) => readFileSync(join(root, 'public', rel), 'utf8');
@@ -29,7 +29,8 @@ const built = buildInteriors();
 
 it('there is one for each layout a model street sells, and no other', () => {
   const sold = [...QUARTERS, ...WAITING_QUARTERS].filter((q) => q.kind === 'model').flatMap((q) => q.blocks.map((b) => b.layout));
-  assert.deepEqual([...new Set(sold)].sort(), Object.keys(INTERIORS).sort());
+  assert.deepEqual([...new Set(sold)].sort(), Object.keys({ ...INTERIORS, ...WAITING_INTERIORS }).sort());
+  // The snow one is a development site's alone (tests/winter-block.test.js): nothing of it is under public/.
   assert.deepEqual(readdirSync(join(root, 'public/assets/home-interiors')).sort(), Object.keys(INTERIORS).map((n) => `${n}.json`).sort());
 });
 

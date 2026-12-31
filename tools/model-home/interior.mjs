@@ -26,6 +26,9 @@ import { doorId, doorSpot, floorAt, frontDoor, modelHomeStreet } from './street.
 /** Each layout for sale and the model home it is (js/model-home.js, by its layout file). */
 export const INTERIORS = Object.freeze({ 'alakol-large': 'large-alakol', 'alakol-medium': 'medium-alakol' });
 
+/** One that waits with its street (js/winter-block.js): written by tools/waiting-streets.mjs, never under public/. */
+export const WAITING_INTERIORS = Object.freeze({ 'snow-home': 'snow-home' });
+
 /** The layout with nothing in it that a player would bring: no `furniture`, and none of the house pieces `loose` names. */
 export function emptied(layout) {
   const loose = new Set(layout.loose);

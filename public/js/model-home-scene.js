@@ -14,11 +14,14 @@
  */
 import { cleanRoomNo, homeRoomKey } from './home-rooms.js?v=6bb87bd6';
 import { isRoomOf } from './home-kinds.js?v=c82a73fb';
-import { cleanModelLayout, keepModelHome, modelHomeOf, modelRoomAt } from './model-home-rooms.js?v=7623dd93';
-import { buildDoorSprite } from './door-view.js?v=0daa9ee5';
-import { loadDecoManifest } from './street-render.js?v=83bfc800';
+import { cleanModelLayout, keepModelHome, modelHomeOf, modelRoomAt } from './model-home-rooms.js?v=417b734e';
+import { buildDoorSprite } from './door-view.js?v=9b7d5867';
+import { loadDecoManifest } from './street-render.js?v=d19b7340';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { blockLabel, blockOf, modelLayoutOf, quarterOfStreet } from './quarter.js?v=212c234b';
+import { snowHouseId } from './lot-houses.js?v=dd492347';
+import { withSnowLook } from './snow-homes.js?v=5838ca08';
+import { wallsScreen } from './street-model.js?v=4ded635c';
+import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterOfStreet } from './quarter.js?v=b9a3a827';
 
 export const MODEL_HOME_DIR = 'assets/home-interiors/';
 export const MODEL_DOOR_CLASS = 'model_home_door';
@@ -51,7 +54,7 @@ function streetName(street) {
   return b ? blockLabel(quarterOfStreet(street)?.name, b.x, b.y) : '';
 }
 
-/** Where you are in a model home of yours, as the save keeps it: { street, lot, room, layout, label, hall (its street's name), x?, y? (where you stood) }, or null. PURE. */
+/** Where you are in a model home of yours, as the save keeps it: { street, lot, room, layout, label, hall (its street's name), house? (a snow home's, which its rooms go by), x?, y? (where you stood) }, or null. PURE. */
 export function normalizeModelAt(row) {
   if (!row || typeof row !== 'object') return null;
   const street = typeof row.street === 'string' && /^[A-Z0-9]{1,24}$/.test(row.street) ? row.street : '';
@@ -62,6 +65,7 @@ export function normalizeModelAt(row) {
   if (!layout) return null;
   // eslint-disable-next-line no-control-regex
   const clean = (s) => (typeof s === 'string' ? s.replace(/[\u0000-\u001f]/g, '').slice(0, 80) : '');
+  const house = snowHouseId(modelHouseOf(street, lot, pickedHouse(street, row.house)));
   const spot = [row.x, row.y].every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 20000);
   return {
     street,
@@ -70,6 +74,7 @@ export function normalizeModelAt(row) {
     layout,
     label: clean(row.label) || `${lot}`,
     hall: clean(row.hall) || streetName(street),
+    ...(house ? { house } : {}),
     ...(spot ? { x: Math.round(row.x), y: Math.round(row.y) } : {}),
   };
 }
@@ -150,9 +155,10 @@ export const modelShotFrame = (home) => (home ? { x: 0, y: 0, w: home.size[0], h
 /** PURE: whether (x, y) has open sky over it, in a home with those `rects`. */
 export const underOpenAir = ({ rects = [] } = {}, x, y) => rects.some(([l, t, w, h]) => x >= l && x <= l + w && y >= t && y <= t + h);
 
-/** The home drawn: the street renderer's view, with what a home scene's background says of itself. */
-export function modelHomeBackground(engine, file, room) {
-  const view = engine.buildStreetScene(modelHomeStreet(file, room), { available: decos });
+/** The home drawn: the street renderer's view, with what a home scene's background says of itself. `house`: a snow home's (js/snow-homes.js). */
+export function modelHomeBackground(engine, file, room, house = '') {
+  const view = engine.buildStreetScene(withSnowLook(modelHomeStreet(file, room), house), { available: decos });
+  view.walls = wallsScreen(file); // its ladders
   view.barriers = modelHomeBarriers(file);
   view.houseX = 0;
   view.houseY = 0;
@@ -178,8 +184,8 @@ export function stairWords(home, stair) {
 }
 
 /** The front door and the stairs, in the entity layer as a street's doors are: [{ door, stair (null: the front door), sprite }]. */
-export function drawModelDoors(engine, file) {
-  const { home } = file;
+export function drawModelDoors(engine, file, house = '') {
+  const { home } = withSnowLook(file, house);
   return home.doors.map((door) => {
     const { sprite } = buildDoorSprite(engine.PIXI, door, decos);
     sprite._worldHitW = Math.max(40, door.w || 60);
@@ -237,7 +243,7 @@ export function modelHomeScene(engine, deps) {
   const file = modelHomeFile(at.layout);
   if (!file) throw new Error(`model home ${at.layout} is not here yet`);
   const { home } = file;
-  const background = modelHomeBackground(engine, file, at.room);
+  const background = modelHomeBackground(engine, file, at.room, at.house);
   const lines = [...background.platformsScreen];
   const start = modelArrival(home);
   /** Where to stand: a spot asked for, else (a reload inside) where you last were, else the front door. */
@@ -274,7 +280,7 @@ export function modelHomeScene(engine, deps) {
       };
       setScene(scene);
       let front = null;
-      for (const { door, stair, sprite } of drawModelDoors(engine, file)) {
+      for (const { door, stair, sprite } of drawModelDoors(engine, file, at.house)) {
         const words = stair ? stairWords(home, stair) : null;
         const target = engine.register({
           classId: stair ? MODEL_STAIRS_CLASS : MODEL_DOOR_CLASS,
@@ -328,16 +334,16 @@ export function modelHomeVerbs(target, layout) {
 
 /**
  * The owner's model home as they keep it, for a guest (homes-feature visitorHomeScene, which hands over the owner's decor and
- * yard already read; the file must be here, loadModelHome). `room` its number, `at` its address ({ label, hall }). `parts`:
+ * yard already read; the file must be here, loadModelHome). `room` its number, `house` which of the winter houses a snow home is, `at` its address ({ label, hall }). `parts`:
  * { decor, cult, plots, livePatches, renderOrder, setBandSlots, addFurnitureLayers, furnitureHolder, furnitureView, drawYard }.
  * Answers what engine.enterScene takes, as an apartment's or a treehouse's, and populate(engine), which draws what stands there:
  * { exit (the front door's sprite), stairs [{ stair, sprite, words }], gardens, pieces, roomX }.
  */
-export function visitorModelHomeScene(engine, { layout, room, parts, drawn = null }) {
+export function visitorModelHomeScene(engine, { layout, room, house = '', parts, drawn = null }) {
   const file = modelHomeFile(layout);
   if (!file) return null;
   const { home } = file;
-  const background = modelHomeBackground(engine, file, room);
+  const background = modelHomeBackground(engine, file, room, house);
   const lines = [...background.platformsScreen];
   const start = modelArrival(home);
   const furniture = parts.renderOrder(parts.decor).map((item) => ({ ...item }));
@@ -348,6 +354,7 @@ export function visitorModelHomeScene(engine, { layout, room, parts, drawn = nul
     background,
     platforms: background.platformsScreen,
     barriers: background.barriers,
+    walls: background.walls,
     spawnX: start.x,
     spawnYFor: (sx, y = null) => (sx === start.x ? start.y : modelStand(file, lines, sx, y).y),
     floor: 0,
@@ -364,7 +371,7 @@ export function visitorModelHomeScene(engine, { layout, room, parts, drawn = nul
         parts.furnitureHolder(layers, item).addChild(box);
         pieces.push({ item, box });
       });
-      const doors = drawModelDoors(eng, file);
+      const doors = drawModelDoors(eng, file, house);
       const gardens = parts.drawYard(eng, parts.cult, home.entry.y, 0, { drawn, plots: parts.plots, livePatches: parts.livePatches });
       return {
         exit: doors.find((d) => !d.stair)?.sprite || null,

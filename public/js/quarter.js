@@ -72,10 +72,10 @@ import { cleanRoomNo } from './home-rooms.js?v=6bb87bd6';
 import { homeKindRow, isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
-import { doorSaleArt } from './door-sign-art.js?v=f981394f';
-import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=fafcf468';
+import { doorSaleArt } from './door-sign-art.js?v=e9759562';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName, SNOW_HOUSE_PICKS, snowHouseSprite } from './lot-houses.js?v=dd492347';
 import { BOG_QUARTERS } from './bog-quarters.js?v=8857e634';
-import { WINTER_QUARTERS } from './winter-block.js?v=502a0cbd';
+import { WINTER_QUARTERS } from './winter-block.js?v=b72dcc48';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=225f037f';
 import {
   BOG_APARTMENT_BUILDINGS,
@@ -238,13 +238,15 @@ const bogQuarter = (b) => Object.freeze({
 });
 
 /**
- * A block of homes on a snowy street (js/winter-block.js, I1315): Quarter lots like any other. `quiet`: while it waits, no sign
- * on its parent street says it is coming.
+ * A block of homes on a snowy street (js/winter-block.js, I1315): each a home of its own, as on the Alakol Estates, whose owner
+ * picks which of the four winter houses it is (SNOW_HOUSE_PICKS). `quiet`: while it waits, no sign on its parent street says
+ * it is coming.
  */
 const winterQuarter = (q) => Object.freeze({
   id: q.id,
   name: q.name,
   style: 'normal',
+  kind: 'model',
   quiet: true,
   parent: q.parent,
   parentLabel: q.parentLabel,
@@ -253,7 +255,7 @@ const winterQuarter = (q) => Object.freeze({
   hubName: q.hubName,
   had: q.had,
   pol: QUARTER_POL,
-  blocks: Object.freeze(q.blocks.map((block) => Object.freeze({ tsid: block.tsid, quarter: q.id, x: block.x, y: block.y, nums: Object.freeze(block.lots.map(([num]) => num)), lotXs: Object.freeze(block.lots.map(([, x]) => x)), signX: block.signX, winter: block }))),
+  blocks: Object.freeze(q.blocks.map((block) => Object.freeze({ tsid: block.tsid, quarter: q.id, x: block.x, y: block.y, nums: Object.freeze(block.lots.map(([num]) => num)), lotXs: Object.freeze(block.lots.map(([, x]) => x)), signX: block.signX, layout: block.layout, winter: block }))),
 });
 
 const ALAKOL_FLAT = Object.freeze({
@@ -808,6 +810,27 @@ export const MODEL_TEXT = Object.freeze({
   sellAsk: (label, paid) => (paid > 0 ? `Sell ${label} back for ${currantsText(sellBack(paid, 'model'))} currants?` : `Give up ${label}? You got it free, so nothing comes back.`),
 });
 
+/** A snow home's words where a model home's differ (js/winter-block.js): it is no estate, and its owner picks which of four houses it is. */
+export const SNOW_TEXT = Object.freeze({
+  hasOther: "This location is for sale. You'll need an extra abode slot before you can buy it.",
+  needSlot: "This location is for sale. You already have a house, so you'll need an extra abode slot before you can buy it.",
+  none: "You don't have a home here.",
+  buyAsk: (price) => [
+    `Buy this home in the snow for ${currantsText(price)} currants?`,
+    "It's one more home, so it doesn't replace your house or your Quarter lot. It counts as a house and uses an extra abode slot.",
+    'It comes empty: a snowy yard, a great room, a loft and an ice cave to fill. It stands as the house you see, and you can change it for any of the four winter houses, free.',
+    `If you sell it, you get only ${sellBackWords('model')} back: ${currantsText(sellBack(price, 'model'))} currants.`,
+  ].join('<br><br>'),
+  enterVerb: 'Enter your home',
+  houseVerb: 'Change your house',
+  houseTip: 'An igloo, a snow castle, a log cabin or a gingerbread house',
+  houseTitle: 'Change your house',
+  houseOwn: 'As you bought it',
+  houseNote: 'A click changes your house on this street. It is free, and you can change it again any time.',
+  houseGroup: 'Winter houses',
+  houseChanged: (name) => `Your home here is now ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}.`,
+});
+
 /**
  * The kinds the solo slice keeps one of (one of each per player, Austin 2026-11-30). homeKind: a street's kind of home,
  * 'apartment' on a floor, 'model' on a street of model homes, else 'lot'.
@@ -827,6 +850,19 @@ export function isModelStreet(tsid) {
 
 /** The empty home behind a model street's doors ('alakol-large': assets/home-interiors/<layout>.json), or ''. */
 export const modelLayoutOf = (tsid) => (isModelStreet(tsid) ? blockOf(tsid).layout : '');
+
+/** True on a street of snow homes (js/winter-block.js): model homes whose owner picks which of the four winter houses theirs is. */
+export const isSnowStreet = (tsid) => Boolean(blockOf(tsid)?.winter);
+
+/** PURE: the look an owner picked for a model home on `street`, as kept in `treeStyle` (SNOW_HOUSE_PICKS), or '' for the house it was sold as. */
+export const pickedHouse = (street, style) => (isSnowStreet(street) && typeof style === 'string' && Object.hasOwn(SNOW_HOUSE_PICKS, style) ? style : '');
+
+/** The house a model home stands as on its street: the one its owner picked, else its lot's own; '' for no such lot. */
+export function modelHouseOf(street, lot, style = '') {
+  const block = blockOf(street);
+  const at = block && isModelStreet(street) ? blockLots(block).indexOf(Number(lot)) : -1;
+  return at < 0 ? '' : snowHouseSprite(pickedHouse(street, style)) || block.compose?.houses?.[at] || block.winter?.lots[at]?.[2] || '';
+}
 
 /** PURE: how big the homes of a model street are, for the question before you buy: 'large', 'medium' or ''. */
 export const modelSizeOf = (tsid) => /-(large|medium)$/.exec(modelLayoutOf(tsid))?.[1] || '';
@@ -878,7 +914,7 @@ export function liftFloorNote(free, { soon = false } = {}) {
 
 /** The words for a home on `street`: QUARTER_TEXT, with APARTMENT_TEXT's on an apartment floor and MODEL_TEXT's on a street of model homes. */
 export function quarterTextFor(street) {
-  return { lot: QUARTER_TEXT, apartment: { ...QUARTER_TEXT, ...APARTMENT_TEXT }, model: { ...QUARTER_TEXT, ...MODEL_TEXT } }[homeKind(street)];
+  return { lot: QUARTER_TEXT, apartment: { ...QUARTER_TEXT, ...APARTMENT_TEXT }, model: { ...QUARTER_TEXT, ...MODEL_TEXT, ...(isSnowStreet(street) ? SNOW_TEXT : {}) } }[homeKind(street)];
 }
 
 const pad2 = (n) => String(Math.max(0, Math.floor(Number(n) || 0))).padStart(2, '0');
@@ -1076,7 +1112,8 @@ export function normalizeHoldings(rows) {
       homeHouse: kind === 'lot' && r?.homeHouse === true,
       showName: r?.showName !== false,
       name: typeof r?.name === 'string' ? r.name : '',
-      treeStyle: kind === 'treehouse' && typeof r?.treeStyle === 'string' ? r.treeStyle : '',
+      // The look picked for it: a treehouse's style, a snow home's house (pickedHouse).
+      treeStyle: kind === 'treehouse' && typeof r?.treeStyle === 'string' ? r.treeStyle : kind === 'model' ? pickedHouse(street, r?.treeStyle) : '',
       // R99 / #2071: which of your rooms of that kind is behind its door (js/homes.js); left out for the first (0).
       ...(cleanRoomNo(r?.room) ? { room: cleanRoomNo(r.room) } : {}),
     });
@@ -1200,7 +1237,8 @@ function normalizeHolding(row) {
   const held = row?.lot ? normalizeHeld(row) : null;
   const paid = Math.max(0, Math.floor(Number(row?.paid) || 0));
   const room = cleanRoomNo(row?.room);
-  return held ? { street: held.street, lot: held.lot, paid, ...(room ? { room } : {}) } : { street: '', lot: 0, paid: 0 };
+  const treeStyle = held ? pickedHouse(held.street, row?.treeStyle) : '';
+  return held ? { street: held.street, lot: held.lot, paid, ...(room ? { room } : {}), ...(treeStyle ? { treeStyle } : {}) } : { street: '', lot: 0, paid: 0 };
 }
 
 /**
@@ -1229,7 +1267,7 @@ export function quarterSliceSave(slice) {
   const apt = slice?.apartment?.lot ? slice.apartment : null;
   const model = slice?.model?.lot ? slice.model : null;
   if (!lot && !apt && !model) return undefined;
-  const one = (h) => ({ street: h.street, lot: h.lot, ...(h.paid > 0 ? { paid: h.paid } : {}), ...(h.room ? { room: h.room } : {}) });
+  const one = (h) => ({ street: h.street, lot: h.lot, ...(h.paid > 0 ? { paid: h.paid } : {}), ...(h.room ? { room: h.room } : {}), ...(h.treeStyle ? { treeStyle: h.treeStyle } : {}) });
   return { ...(lot ? one(lot) : {}), ...(apt ? { apartment: one(apt) } : {}), ...(model ? { model: one(model) } : {}) };
 }
 

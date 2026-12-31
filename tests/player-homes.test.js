@@ -21,7 +21,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { HOUSE_LAYOUT_LOT_STYLES, houseLayoutStyle, lotHouse, normalizeHouse } from '../public/js/home-house.js?v=389e2c38';
+import { HOUSE_LAYOUT_LOT_STYLES, houseLayoutStyle, lotHouse, normalizeHouse } from '../public/js/home-house.js?v=2bd26d01';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -45,7 +45,7 @@ describe('the home street layout names the house the street shows (game)', () =>
     assert.equal(houseLayoutStyle(lotHouse('door_asset_house_large_01')), 'lot_meadow');
     assert.equal(houseLayoutStyle(lotHouse('door_asset_alakol_2')), 'lot_alakol');
     assert.equal(houseLayoutStyle(normalizeHouse({ chassis: 'hominid' })), 'hominid');
-    assert.deepEqual(Object.keys(HOUSE_LAYOUT_LOT_STYLES), ['lot_meadow', 'lot_alakol', 'lot_ice', 'lot_cabin']);
+    assert.deepEqual(Object.keys(HOUSE_LAYOUT_LOT_STYLES), ['lot_meadow', 'lot_alakol']);
   });
 
   it('homes-feature tags the street\'s house with it', () => {

@@ -10,8 +10,8 @@
  * change (features/treehouse-feature.js saves it and redraws the lot); `onDock` hears where it docks on a phone.
  */
 
-import { TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, treehousePicksFor } from '../treehouse.js?v=28f43ad4';
-import { ensureHousePickerCss, housePickerDockOf } from './house-picker.js?v=93d1f6e5';
+import { TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, treehousePicksFor } from '../treehouse.js?v=0433847c';
+import { ensureHousePickerCss, housePickerDockOf } from './house-picker.js?v=ad3ed900';
 
 /** Where the cards' pictures are (the decos the street draws). */
 export const TREEHOUSE_PICKER_ART = 'assets/decos/groddle/';
@@ -79,7 +79,6 @@ function ensurePanel() {
     <button type="button" class="hp-x" data-thp-close aria-label="Close">×</button></div>
     <div class="hp-body" data-thp-body></div>
   </div>`;
-  panel.querySelector('#thp-title').textContent = TREEHOUSE_TEXT.styleTitle;
   (document.getElementById('make-panel')?.parentElement || document.body).appendChild(panel);
   panel.addEventListener('click', (e) => {
     if (e.target.closest('[data-thp-close]')) closeTreehousePicker();
@@ -118,26 +117,32 @@ function syncDock() {
 function render() {
   if (!panel || panel.hidden || !opts) return;
   panel.querySelector('[data-thp-kicker]').textContent = opts.label || '';
+  panel.querySelector('#thp-title').textContent = opts.title || TREEHOUSE_TEXT.styleTitle;
+  const ownText = opts.ownText || TREEHOUSE_TEXT.styleOwn;
   const body = panel.querySelector('[data-thp-body]');
   body.replaceChildren();
-  const grid = el('div', { class: 'hp-styles', role: 'group', 'aria-label': 'Treehouse styles' });
-  for (const c of treehousePickerCards(opts.current?.(), opts.own)) {
-    const b = el('button', { type: 'button', class: 'hp-style', 'aria-pressed': c.pressed ? 'true' : 'false', title: c.own ? `${c.name}: ${TREEHOUSE_TEXT.styleOwn}` : c.name, dataset: { thpStyle: c.id } });
+  const grid = el('div', { class: 'hp-styles', role: 'group', 'aria-label': opts.group || 'Treehouse styles' });
+  for (const c of opts.cards?.() || treehousePickerCards(opts.current?.(), opts.own)) {
+    const b = el('button', { type: 'button', class: 'hp-style', 'aria-pressed': c.pressed ? 'true' : 'false', title: c.own ? `${c.name}: ${ownText}` : c.name, dataset: { thpStyle: c.id } });
     const thumb = el('span', { class: 'hp-thumb', 'aria-hidden': 'true' });
     thumb.append(el('img', { src: c.img, alt: '', loading: 'lazy', width: String(c.w), height: String(c.h) }));
     b.append(thumb, el('span', {}, c.name));
-    if (c.own) b.append(el('small', { class: 'hp-own' }, TREEHOUSE_TEXT.styleOwn));
+    if (c.own) b.append(el('small', { class: 'hp-own' }, ownText));
     b.addEventListener('click', () => {
       if (c.pressed) return;
       Promise.resolve(opts?.pick?.(c.id)).finally(render);
     });
     grid.append(b);
   }
-  body.append(grid, el('p', { class: 'hp-note' }, TREEHOUSE_TEXT.styleNote));
+  body.append(grid, el('p', { class: 'hp-note' }, opts.note || TREEHOUSE_TEXT.styleNote));
   syncDock();
 }
 
-/** Open the window: { label, own, current(), pick(style), onClose, onDock(dock) }. */
+/**
+ * Open the window: { label, own, current(), pick(style), onClose, onDock(dock) }. For homes that aren't treehouses (a snow
+ * home's four houses, features/quarter-feature.js): `cards()` as treehousePickerCards gives them, with `title`, `group`,
+ * `ownText` and `note` in their own words.
+ */
 export function openTreehousePicker(options) {
   if (!ensurePanel()) return false;
   opts = options;

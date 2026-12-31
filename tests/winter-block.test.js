@@ -10,18 +10,21 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { WINTER_QUARTERS } from '../public/js/winter-block.js?v=502a0cbd';
-import { QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, blockLots, blockOf, homeKind, judgeClaim, lotArrival, lotHouseOf, lotName, normalizeHeld, quarterById, sellBack, soonSignAt } from '../public/js/quarter.js?v=28d9e1c8';
-import { indoorReason } from '../public/js/indoors.js?v=4c7a9863';
-import { platformYAt, platformsScreen, signpostReachY } from '../public/js/street-model.js?v=4ded635c';
-import { SNOW_HOUSES, LOT_HOUSE_MAX_W, MEADOW_HOUSES, isBlockOnlyHouse, lotHouseName } from '../public/js/lot-houses.js?v=fafcf468';
-import { houseLayoutStyle, houseLines, houseLot, labQuarterHouseChoices, lotHouse } from '../public/js/home-house.js?v=ebdfb7df';
-import { normalizeLotHouse } from '../public/js/homes.js?v=a97872b0';
-import { moveChangesHouse } from '../public/js/home-move.js?v=251ed677';
-import { visitLotHouse } from '../public/js/neighbours-mp.js?v=a2a33831';
-import { lotHouseLines, startsAsItself } from '../public/js/features/quarter-feature.js?v=7daafafa';
-import { doorSaleArt } from '../public/js/door-sign-art.js?v=f981394f';
+import { WINTER_QUARTERS } from '../public/js/winter-block.js?v=b72dcc48';
+import { QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, blockLots, blockOf, homeKind, isSnowStreet, judgeClaim, lotArrival, modelHouseOf, normalizeHoldings, normalizeQuarterSlice, pickedHouse, quarterSliceSave, quarterTextFor, lotHouseOf, lotName, normalizeHeld, quarterById, sellBack, soonSignAt } from '../public/js/quarter.js?v=b9a3a827';
+import { indoorReason } from '../public/js/indoors.js?v=436565d4';
+import { platformYAt, platformsScreen, signpostReachY, wallsScreen } from '../public/js/street-model.js?v=4ded635c';
+import { SNOW_HOUSES, SNOW_HOUSE_PICKS, LOT_HOUSE_MAX_W, MEADOW_HOUSES, isBlockOnlyHouse, lotHouseName } from '../public/js/lot-houses.js?v=dd492347';
+import { HOUSE_LAYOUT_LOT_STYLES, houseLines, houseLot, labQuarterHouseChoices, lotHouse } from '../public/js/home-house.js?v=2bd26d01';
+import { normalizeLotHouse } from '../public/js/homes.js?v=c0acd870';
+import { visitLotHouse } from '../public/js/neighbours-mp.js?v=cbf4c490';
+import { frontOf, lotHouseLines, pickedSpot } from '../public/js/features/quarter-feature.js?v=4d99d107';
+import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=bc7656c0';
+import { SNOW_ART, withSnowLook } from '../public/js/snow-homes.js?v=5838ca08';
+import { normalizeModelAt } from '../public/js/model-home-scene.js?v=56684330';
+import { LAB_HOMES, MODEL_HOMES, SNOW_MODEL_HOMES, isLabHome } from '../public/js/model-home.js?v=3fbd9241';
+import { TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=a0fdd613';
 import { jumpChain, lineYAt, walk } from './jump-sweep.js';
 import { buildWaiting, realtimeWaiting } from '../tools/waiting-streets.mjs';
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
@@ -63,7 +66,7 @@ describe('switched off everywhere (the default)', () => {
 
   it('nothing the game is sent with names it but its own module, and no sign says it is coming', () => {
     const hits = execFileSync('git', ['grep', '-l', '--untracked', '-e', TAIL, '-e', Q.name, '--', 'public'], { cwd: GAME_DIR, encoding: 'utf8' }).trim().split('\n');
-    assert.deepEqual(hits, ['public/js/winter-block.js']);
+    assert.deepEqual(hits, ['public/js/tester-lab.js', 'public/js/winter-block.js'], 'and the Lab\'s card, shown only where it is laid');
     assert.equal(existsSync(join(pub, 'assets/streets', `${BLOCK}.json`)), false);
     const crest = JSON.parse(readFileSync(join(pub, 'assets/streets', `${Q.parent}.json`), 'utf8'));
     assert.equal(crest.signposts.some((s) => s.quarter), false, 'no QUARTER signpost on Tallish Crest');
@@ -86,18 +89,19 @@ describe('the block, where it is laid', () => {
   before(laid);
   after(unlaid);
 
-  it('five Quarter lots at the Quarter\'s price, numbered by their place along the street', () => {
+  it('five homes at a Quarter lot\'s price, each one more home beside the house you have, numbered by their place along the street', () => {
     assert.deepEqual(blockLots(Q.blocks[0]), [1118, 1134, 1150, 1166, 1182]);
     for (const l of street.quarter.lots) assert.ok(Math.abs((l.x + 2000) / 40 - (l.lot % 100)) <= 1, `${l.lot} stands at ${l.x}`);
     assert.equal(street.quarter.price, QUARTER_POL.price);
-    assert.equal(homeKind(BLOCK), 'lot');
-    assert.equal(sellBack(4000), 3200);
+    assert.equal(homeKind(BLOCK), 'model');
+    assert.equal(isSnowStreet(BLOCK), true);
+    assert.equal(sellBack(4000, 'model'), 2000);
     assert.equal(lotName(1118, BLOCK), '1118 Snowfall Quarter');
     assert.deepEqual(normalizeHeld({ street: BLOCK, lot: 1134 }), { street: BLOCK, lot: 1134 });
-    const ask = (o) => judgeClaim({ lots: new Map(), me: 1, lot: 1118, street: BLOCK, all: blockLots(blockOf(BLOCK)), currants: 4000, price: 4000, ...o });
+    const ask = (o) => judgeClaim({ lots: new Map(), me: 1, lot: 1118, street: BLOCK, all: blockLots(blockOf(BLOCK)), currants: 4000, price: 4000, bonusRemaining: 1, ...o });
     assert.equal(ask({}), null);
     assert.equal(ask({ lot: 1119 }), 'lot');
-    assert.equal(ask({ mine: { street: 'GQRMM1100BLOCK1', lot: 1105 } }), 'have', 'one Quarter lot a player, as anywhere');
+    assert.equal(ask({ bonusRemaining: 0 }), 'have', 'it needs an extra abode slot');
   });
 
   it('is out of doors, on snow from end to end, and room for an owner\'s house on every lot', () => {
@@ -131,8 +135,8 @@ describe('the block, where it is laid', () => {
     assert.equal(realtimeWaiting(built).streets[BLOCK].quarter.lots.length, 5);
   });
 
-  it('the homes are igloo, snow castle, log cabin, snow castle, igloo, no sixth one stands about, and nothing stands in a doorway', () => {
-    assert.deepEqual(street.quarter.lots.map((l) => l.sprite), ['k03_igloo_01', 'k03_snowcastle_01', 'k03_logcabin_01', 'k03_snowcastle_01', 'k03_igloo_01']);
+  it('the homes are igloo, snow castle, log cabin, gingerbread house, igloo, no sixth one stands about, and nothing stands in a doorway', () => {
+    assert.deepEqual(street.quarter.lots.map((l) => l.sprite), ['k03_igloo_01', 'k03_snowcastle_01', 'k03_logcabin_01', 'k03_gingerbreadhouse_01', 'k03_igloo_01']);
     for (const l of street.quarter.lots) assert.deepEqual([l.w, l.h], SNOW_HOUSES[l.sprite]);
     assert.equal(street.layers.flatMap((l) => l.decos).some((d) => d.sprite in SNOW_HOUSES), false);
     const front = street.layers.find((l) => l.name === 'middleground').decos.filter((d) => /snowman|candycane|treetrunk|snowball_/.test(d.sprite));
@@ -160,55 +164,121 @@ describe('the block, where it is laid', () => {
   it('the words players read have no dashes', () => assert.doesNotMatch(`${street.label} ${Q.name}`, /[–—]/));
 });
 
-describe('the ice houses are this block\'s alone', () => {
+describe('a snow home is one of four winter houses, and nothing else is (Austin 2026-12-30: "just the 4 or so winter house styles")', () => {
   before(laid);
   after(unlaid);
+  const MEADOW = 'GQRMM1100BLOCK1';
+  const own = { 1118: 'k03_igloo_01', 1134: 'k03_snowcastle_01', 1150: 'k03_logcabin_01', 1166: 'k03_gingerbreadhouse_01', 1182: 'k03_igloo_01' };
 
-  const home = { street: BLOCK, lot: 1134, sprite: 'k03_snowcastle_01' };
-
-  it('its owner can pick their lot\'s house, by a plain name, for their home street too', () => {
-    assert.equal(lotHouseOf(BLOCK, 1118), 'k03_igloo_01');
-    assert.equal(lotHouseOf(BLOCK, 1134), 'k03_snowcastle_01');
-    assert.equal(lotHouseOf(BLOCK, 1150), 'k03_logcabin_01');
-    assert.equal(lotHouseOf(BLOCK, 1119), '');
-    assert.deepEqual(normalizeLotHouse(home), home);
-    assert.deepEqual(visitLotHouse(home), home);
-    for (const sprite of Object.keys(SNOW_HOUSES)) {
-      const cabin = sprite === 'k03_logcabin_01';
-      assert.equal(lotHouseName(sprite), cabin ? 'Log Cabin' : 'Ice House');
-      const h = lotHouse(sprite);
-      assert.equal(houseLayoutStyle(h), cabin ? 'lot_cabin' : 'lot_ice');
-      const { bounds, door } = houseLot(h.chassis, h.config, h.facingRight);
-      assert.ok(bounds.w <= LOT_HOUSE_MAX_W && door.x1 < door.x2 && door.x1 >= bounds.l - 1, JSON.stringify({ bounds, door }));
-      assert.ok(houseLines(h, 0, 0).length >= 2, 'its roof holds you there as well');
+  it('bought, it is the house that was for sale; its owner may pick any of the four', () => {
+    assert.deepEqual(Object.values(SNOW_HOUSE_PICKS).map((p) => [p.sprite, p.name]), Object.keys(SNOW_HOUSES).map((n) => [n, lotHouseName(n)]));
+    for (const [lot, sprite] of Object.entries(own)) {
+      assert.equal(modelHouseOf(BLOCK, Number(lot)), sprite);
+      for (const [id, pick] of Object.entries(SNOW_HOUSE_PICKS)) assert.equal(modelHouseOf(BLOCK, Number(lot), id), pick.sprite);
     }
+    assert.equal(modelHouseOf(BLOCK, 1119), '');
+    for (const word of ['meadow', 'gf04', 'k03_igloo_01', 'toString', null, 3]) assert.equal(pickedHouse(BLOCK, word), '', String(word));
+    assert.match(quarterTextFor(BLOCK).buyAsk(4000), /stands as the house you see[^]*four winter houses[^]*2,000 currants/);
   });
 
-  it('bought, it starts as the house that was for sale, and no other lot does', () => {
-    for (const lot of [1118, 1134, 1150, 1166, 1182]) assert.equal(startsAsItself(BLOCK, lot), true, String(lot));
-    for (const b of QUARTER_BLOCKS) for (const lot of blockLots(b)) assert.equal(startsAsItself(b.tsid, lot), false, `${b.tsid} ${lot}`);
+  it('the street draws the picked one, at its own size, on the lot it stands on', () => {
+    const at = { ...street.quarter.lots[0] };
+    const row = (treeStyle) => frontOf(BLOCK, { owner: { id: 1, name: 'A' }, house: { chassis: 'cottage' }, treeStyle });
+    assert.equal(pickedSpot(BLOCK, at, null), at);
+    assert.equal(pickedSpot(BLOCK, at, row('')), at);
+    for (const [id, { sprite }] of Object.entries(SNOW_HOUSE_PICKS)) {
+      const spot = pickedSpot(BLOCK, at, row(id));
+      assert.deepEqual([spot.sprite, spot.w, spot.h, spot.x, spot.y, spot.lot], [sprite, ...SNOW_HOUSES[sprite], at.x, at.y, at.lot]);
+      assert.ok(spot.w <= LOT_HOUSE_MAX_W);
+      const { bounds, door } = houseLot('lot', { sprite });
+      assert.ok(door.x1 < door.x2 && door.x1 >= bounds.l - 1, sprite);
+    }
+    assert.equal(pickedSpot(MEADOW, at, row('cabin')), at, 'no other street has a pick');
   });
 
-  it('no other lot, no save and no list gives one', () => {
+  it('a save and the site\'s list keep the pick, on this street only', () => {
+    const model = { street: BLOCK, lot: 1118, paid: 4000, room: 1, treeStyle: 'cabin' };
+    assert.deepEqual(normalizeQuarterSlice(quarterSliceSave(normalizeQuarterSlice({ model }))).model, model);
+    assert.equal('treeStyle' in normalizeQuarterSlice({ model: { ...model, treeStyle: 'gf04' } }).model, false);
+    const [h] = normalizeHoldings([{ ...model, kind: 'model' }]);
+    assert.equal(h.treeStyle, 'cabin');
+    assert.equal(normalizeHoldings([{ street: 'GQRAM1100BLOCK1', lot: 1116, room: 1, kind: 'model', treeStyle: 'cabin' }])[0]?.treeStyle ?? '', '');
+  });
+
+  it('none is ever a home street\'s house: no lot, save, move or list gives one', () => {
+    assert.deepEqual(Object.keys(HOUSE_LAYOUT_LOT_STYLES), ['lot_meadow', 'lot_alakol']);
+    for (const lot of Object.keys(own)) assert.equal(lotHouseOf(BLOCK, Number(lot)), '');
     for (const b of QUARTER_BLOCKS) for (const lot of blockLots(b)) assert.equal(isBlockOnlyHouse(lotHouseOf(b.tsid, lot)), false, `${b.tsid} ${lot}`);
-    assert.equal(normalizeLotHouse({ street: 'GQRMM1100BLOCK1', lot: 1105, sprite: 'k03_igloo_01' }), null);
-    assert.equal(normalizeLotHouse({ ...home, lot: 1118 }), null, 'the other house is not this lot\'s');
-    assert.equal(normalizeLotHouse({ lab: true, sprite: 'k03_igloo_01' }), null);
+    for (const sprite of Object.keys(SNOW_HOUSES)) {
+      for (const h of [{ street: BLOCK, lot: 1118, sprite }, { street: MEADOW, lot: 1105, sprite }]) assert.deepEqual([normalizeLotHouse(h), visitLotHouse(h)], [null, null]);
+      assert.equal(normalizeLotHouse({ lab: true, sprite }), null);
+    }
     assert.ok(normalizeLotHouse({ lab: true, sprite: Object.keys(MEADOW_HOUSES)[0] }));
     assert.equal(labQuarterHouseChoices().some((c) => isBlockOnlyHouse(c.sprite)), false);
   });
 
-  it('a move takes the new lot\'s house, never the ice one along', () => {
-    assert.equal(moveChangesHouse(home, { street: 'GQRMM1100BLOCK1', lot: 1105 }, true), true);
-  });
-
-  it('the site: the Lab gives none, a swap starts without the pick, and it knows the name', { skip: !HAS_SITE && 'no groddle-afternoon-site checkout' }, () => {
-    const src = (f) => readFileSync(join(SITE_DIR, 'src', f), 'utf8');
-    const lab = new RegExp(/preg_match\('\/(\^door_asset_[^']+\$)\/'/.exec(src('Neighbours.php'))[1]);
+  it('the site: the Lab gives none', { skip: !HAS_SITE && 'no groddle-afternoon-site checkout' }, () => {
+    const lab = new RegExp(/preg_match\('\/(\^door_asset_[^']+\$)\/'/.exec(readFileSync(join(SITE_DIR, 'src/Neighbours.php'), 'utf8'))[1]);
     assert.ok(lab.test('door_asset_alakol_1'));
     for (const sprite of Object.keys(SNOW_HOUSES)) assert.equal(lab.test(sprite), false, sprite);
-    assert.doesNotMatch(src('HomeSwap.php'), /home_house/);
-    assert.match(src('HomeLayout.php'), /'lot_ice' => 'Ice House', 'lot_cabin' => 'Log Cabin'/);
+  });
+});
+
+describe('inside: one plan, and rooms that match the house (Austin 2026-12-31)', () => {
+  const file = JSON.parse(built.interiors['assets/home-interiors/snow-home.json']);
+  const art = (f) => [...f.layers.flatMap((l) => l.decos), ...f.home.doors].map((d) => d.src).filter((s) => s?.startsWith(SNOW_ART));
+  const where = (f) => f.layers.flatMap((l) => l.decos).map(({ src, ...d }) => d);
+
+  it('an Igloo and a Snow Castle have the rooms of snow, a Log Cabin and a Gingerbread House their own, all the art there', () => {
+    assert.equal(art(file).length, 8, 'five strips of the house, two floorboards, the front door');
+    for (const id of ['igloo', 'castle', '', 'meadow', undefined]) assert.equal(withSnowLook(file, id), file);
+    for (const id of ['cabin', 'ginger']) {
+      const f = withSnowLook(file, id);
+      assert.deepEqual(art(f), art(file).map((s) => s.replace(SNOW_ART, `${SNOW_ART}${id}/`)));
+      assert.deepEqual(where(f), where(file), 'nothing in it moves');
+      assert.deepEqual([f.platforms, f.ladders, f.home.rooms, f.home.gardens], [file.platforms, file.ladders, file.home.rooms, file.home.gardens]);
+    }
+    for (const id of ['', 'cabin', 'ginger']) for (const s of art(withSnowLook(file, id))) assert.ok(existsSync(join(GAME_DIR, 'tools/snow-home/art', s.slice(SNOW_ART.length))), s);
+  });
+
+  it('its floors are on the walk line, its walls clear of the ladders, and both ladders can be climbed', () => {
+    const lines = platformsScreen(file);
+    const nearest = (x, y) => Math.min(...lines.map((p) => platformYAt(p, x)).filter((v) => v != null).map((v) => Math.abs(v - y)));
+    for (const room of file.home.rooms) for (let x = room.l + 10; x < room.r; x += 40) assert.ok(nearest(x, room.floor) <= 6, `${room.id} at ${x}`);
+    for (const g of file.home.gardens) assert.ok(nearest(g.x, g.y) <= 6, g.id);
+    const walls = wallsScreen(file);
+    assert.deepEqual(walls.map((w) => w.id).sort(), ['ladder_model_home_cave', 'ladder_model_home_loft']);
+    for (const w of walls) for (const y of [w.yTop, w.yBot]) assert.ok(nearest(w.x, y) <= 8, `${w.id} ends on a floor (${y})`);
+    for (const w of walls) for (const room of file.home.rooms.filter((q) => w.yTop < q.floor && w.yBot > q.ceil)) for (const [a, b] of room.walls) assert.ok(b <= w.x - 25 || a >= w.x + 25, `${room.id}: a picture would hang on the ${w.id} ladder`);
+  });
+
+  it('where you are is kept with the house, so its rooms are right after a reload', () => {
+    laid();
+    const at = { street: BLOCK, lot: 1118, room: 1 };
+    assert.equal(normalizeModelAt(at).house, 'igloo');
+    assert.equal(normalizeModelAt({ ...at, house: 'ginger' }).house, 'ginger');
+    assert.equal(normalizeModelAt({ ...at, house: 'gf04' }).house, 'igloo');
+    unlaid();
+    assert.equal(normalizeModelAt({ ...at, house: 'ginger', layout: 'snow-home' })?.house, undefined);
+  });
+
+  it('the Testers\' Lab has a furnished one of each, only where the street is laid, and only testers may join them', () => {
+    assert.deepEqual(SNOW_MODEL_HOMES.map((h) => [h.tsid, h.house, h.lab]), [['GM5NOWHOME00001', 'igloo', true], ['GM5NOWHOME00002', 'cabin', true], ['GM5NOWHOME00003', 'ginger', true]]);
+    assert.deepEqual(built.lab, SNOW_MODEL_HOMES.map((h) => h.tsid));
+    for (const h of SNOW_MODEL_HOMES) {
+      assert.ok(isLabHome(h.tsid));
+      assert.equal(LAB_HOMES.includes(h) || MODEL_HOMES.includes(h), false, 'nothing made for the live game lists it');
+      const s = built.streets[h.tsid];
+      assert.equal(s.doors[0].connect.label, TESTER_LAB_LABEL);
+      assert.ok(s.layers.flatMap((l) => l.decos).length > file.layers.flatMap((l) => l.decos).length, 'it is furnished');
+      assert.equal(existsSync(join(pub, 'assets/streets', `${h.tsid}.json`)), false);
+      assert.deepEqual(realtimeWaiting(built).streets[h.tsid], { lab: true, entries: [] });
+    }
+    const card = TESTER_LAB_PROTOTYPES.find((p) => p.id === 'snowfall-quarter');
+    assert.equal(card.laid, BLOCK);
+    assert.deepEqual(card.rooms.map((x) => x.tsid), [BLOCK, ...built.lab]);
+    assert.doesNotMatch(JSON.stringify(card), /[–—]/);
+    assert.equal(existsSync(join(pub, 'assets/home-interiors/snow-home.json')), false);
   });
 });
 
@@ -226,7 +296,7 @@ describe('one switch, for the street and its houses: off unless somebody turns i
     unlaid();
     for (const tsid of [BLOCK, `L${TAIL}`]) {
       assert.equal(blockOf(tsid), null);
-      assert.equal(lotHouseOf(tsid, 1118), '', 'nor by ?roofhouse=, which asks this');
+      assert.equal(lotHouseOf(tsid, 1118) + modelHouseOf(tsid, 1118, 'cabin'), '', 'nor by ?roofhouse=, which asks the first');
       assert.equal(normalizeHeld({ street: tsid, lot: 1118 }), null);
       assert.equal(normalizeLotHouse({ street: tsid, lot: 1118, sprite: 'k03_igloo_01', picked: true }), null);
       assert.equal(visitLotHouse({ street: tsid, lot: 1118, sprite: 'k03_igloo_01' }), null);
@@ -234,7 +304,7 @@ describe('one switch, for the street and its houses: off unless somebody turns i
     const index = JSON.parse(readFileSync(join(pub, 'assets/streets/index.json'), 'utf8')).streets;
     assert.equal(BLOCK in index, false, 'the map, its search and ?streetdemo= read this list');
     laid();
-    assert.equal(lotHouseOf(BLOCK, 1118), 'k03_igloo_01', 'laid, it is all there');
+    assert.equal(modelHouseOf(BLOCK, 1118), 'k03_igloo_01', 'laid, it is all there');
     unlaid();
   });
 
@@ -245,8 +315,8 @@ describe('one switch, for the street and its houses: off unless somebody turns i
       const s = JSON.parse(readFileSync(join(dir, f), 'utf8'));
       for (const l of [...(s.quarter?.lots || []), ...(s.doors || [])]) assert.equal(isBlockOnlyHouse(l.sprite), false, `${f} ${l.sprite}`);
     }
-    const hits = execFileSync('git', ['grep', '-l', '--untracked', '-e', 'Ice House', '--', 'public'], { cwd: GAME_DIR, encoding: 'utf8' }).trim().split('\n');
-    assert.deepEqual(hits, ['public/js/home-house.js', 'public/js/lot-houses.js']);
+    const hits = execFileSync('git', ['grep', '-l', '--untracked', '-e', 'Snow Castle', '--', 'public'], { cwd: GAME_DIR, encoding: 'utf8' }).trim().split('\n');
+    assert.deepEqual(hits, ['public/js/lot-houses.js', 'public/js/quarter.js', 'public/js/snow-homes.js', 'public/js/tester-lab.js'].filter((f) => hits.includes(f)));
   });
 
   const engineDir = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');
@@ -285,11 +355,12 @@ describe('one switch, for the street and its houses: off unless somebody turns i
       assert.equal(v.buy[1], 'refused');
       assert.deepEqual(v.boughtSnow, []);
       assert.deepEqual(v.move, [409, 'refused', ['GQRMM1100BLOCK1#1105']]);
-      assert.deepEqual(v.pick, [409, 'groddle_quarter_none']);
+      assert.deepEqual([v.pick, v.pickOwn], Array(2).fill([422, 'groddle_invalid']));
+      assert.equal(Object.keys({ ...v.asBought, ...v.picked }).length, 0, 'no house is told of');
       assert.equal(v.visitor, null, 'even with a row for the lot in the table');
       assert.equal(v.labVisitor, null, 'nor by a save that says the Testers\' Lab gave it');
       assert.equal(v.swap[0], 409);
-      assert.deepEqual([v.layout.holder, v.layout.byName, v.layout.cabin, v.layout.byPicture], Array(4).fill([403, 'groddle_home_layout_house']));
+      assert.deepEqual([v.layout.holder, v.layout.byPicture], Array(2).fill([403, 'groddle_home_layout_house']));
       assert.equal(v.places, false, 'nor on the Homes page');
       // The very same requests for a street that is open go through, so it is the switch that refused them.
       assert.deepEqual([v.buyMeadow[0], v.layout.meadow], [200, [200, 'kept']]);
@@ -301,26 +372,29 @@ describe('one switch, for the street and its houses: off unless somebody turns i
       assert.deepEqual(v.see, [200, 0], 'the block, with nobody on it yet');
       assert.equal(v.buy[0], 200);
       assert.deepEqual(v.boughtSnow, [`${BLOCK}#1118`]);
-      assert.deepEqual([v.boughtAs, v.meadowAs], [[1], [0]], 'the ice house stays the house that was bought; any other lot starts as its owner\'s own');
-      assert.deepEqual([v.move[0], v.move[2]], [200, [`${BLOCK}#1134`]]);
-      assert.deepEqual(v.pick, [200, true]);
-      assert.deepEqual(v.visitor, { street: BLOCK, lot: 1118, sprite: 'k03_igloo_01' });
+      assert.deepEqual(v.boughtAs.map((x) => [x.kind, Number(x.room), Number(x.home_house), x.tree_style]), [['model', 1, 0, '']], 'a home of its own, as it was for sale');
+      assert.deepEqual([v.move[0], v.move[2]], [409, ['GQRMM1100BLOCK1#1105']], 'no Quarter lot moves into one');
+      assert.deepEqual([v.asBought, v.pick, v.picked], [{ 'model:1': 'igloo' }, [200, 'cabin'], { 'model:1': 'cabin' }]);
+      assert.deepEqual([v.signOnly, v.seenPicked], [[200, 'cabin'], { 1118: 'cabin' }], 'hiding the name leaves the house');
+      assert.deepEqual(v.wrongPicks, Array(3).fill([422, 'groddle_invalid']));
+      assert.deepEqual(v.pickOwn, [200, ''], 'its own again');
+      assert.equal(v.meadowPick[0], 422, 'and no other lot takes one');
+      assert.equal(v.visitor, null, 'its owner\'s home street keeps its own house');
       assert.equal(v.labVisitor, null);
-      assert.deepEqual(v.layout.holder, [200, 'kept']);
-      assert.deepEqual([v.layout.byName, v.layout.cabin, v.layout.byPicture], Array(3).fill([403, 'groddle_home_layout_house']), 'nobody else, there either');
+      assert.deepEqual([v.layout.holder, v.layout.byPicture], Array(2).fill([403, 'groddle_home_layout_house']), 'no home street shows one, there either');
       assert.equal(v.places, true);
     });
 
     it('turned on for live (`open: true`, so the built street no longer waits), nothing on the site needs changing', () => {
       const v = r.opened;
       assert.equal(v.local, false);
-      assert.deepEqual([v.see, v.buy[0], v.pick, v.layout.holder, v.layout.byName[0]], [[200, 0], 200, [200, true], [200, 'kept'], 403]);
+      assert.deepEqual([v.see, v.buy[0], v.pick, v.layout.holder[0]], [[200, 0], 200, [200, 'cabin'], 403]);
     });
   });
 
   it('the site knows the same houses, and which addresses are a development site\'s', { skip: (!HAS_SITE && 'no groddle-afternoon-site checkout') || phpSkip() }, () => {
     const php = `define('SRC', ${JSON.stringify(SITE_DIR)} . '/src/'); spl_autoload_register(function ($c) { $f = SRC . basename(str_replace('\\\\', '/', $c)) . '.php'; if (is_file($f)) require $f; });
       echo json_encode([Groddle\\Minn\\HomeLayout::BLOCK_ONLY_HOUSES, array_map(fn ($h) => Groddle\\Minn\\HomesMap::isLocal($h), ['groddleafternoon.com', 'www.groddleafternoon.com', 'localhost.groddleafternoon.com', 'groddle.localhost.evil.com', '', 'groddle.localhost'])]);`;
-    assert.deepEqual(JSON.parse(execFileSync(PHP, ['-r', php], { encoding: 'utf8' })), [Object.keys(SNOW_HOUSES), [false, false, false, false, false, true]]);
+    assert.deepEqual(JSON.parse(execFileSync(PHP, ['-r', php], { encoding: 'utf8' })), [Object.fromEntries(Object.entries(SNOW_HOUSE_PICKS).map(([id, p]) => [id, p.sprite])), [false, false, false, false, false, true]]);
   });
 });

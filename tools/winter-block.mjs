@@ -5,8 +5,8 @@
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import {
   QUARTER_BLOCK_SIGN_ID, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockLabel, blockLots, groundYAt, quarterInfo, quarterPriceField, quarterSignpost,
-} from '../public/js/quarter.js?v=212c234b';
-import { QUARTER_HOUSES } from '../public/js/lot-houses.js?v=7c8e1d0e';
+} from '../public/js/quarter.js?v=b9a3a827';
+import { QUARTER_HOUSES } from '../public/js/lot-houses.js?v=dd492347';
 
 const VIEW_W = 1440; // tools/map-parity's stage: a far layer moves by its width less this over the street's
 const round = Math.round;
@@ -60,7 +60,7 @@ export function winterStreet(q, block, base) {
   ];
   const label = blockLabel(q.name, block.x, block.y);
   return {
-    source: `ours: ${label}. Glitch had no street like it. Its sky and far layers are ${base.label}'s (${plan.sky.base}, tinyspeck/glitch-locations locations-xml.zip, CC0), its snow and trees ${base.label}'s and Wintry Place's own pieces (kukubee_misc, CC0), and its ${lots.length} homes Tiny Speck's igloo, snow castle and log cabin (k03_igloo_01, k03_snowcastle_01 and k03_logcabin_01, kukubee_misc, CC0), their For Sale sign the Alakol houses' (pol_ext_alakol, CC0)`,
+    source: `ours: ${label}. Glitch had no street like it. Its sky and far layers are ${base.label}'s (${plan.sky.base}, tinyspeck/glitch-locations locations-xml.zip, CC0), its snow and trees ${base.label}'s and Wintry Place's own pieces (kukubee_misc, CC0), and its ${lots.length} homes Tiny Speck's igloo, snow castle, log cabin and gingerbread house (k03_igloo_01, k03_snowcastle_01, k03_logcabin_01 and k03_gingerbreadhouse_01, kukubee_misc, CC0), their For Sale sign the Alakol houses' (pol_ext_alakol, CC0)`,
     reconstructed: true,
     tsid: block.tsid,
     label,
@@ -72,12 +72,12 @@ export function winterStreet(q, block, base) {
     platforms: [{ id: 'plat_floor', x1: -half, y1: plan.floor, x2: half, y2: plan.floor, pc_perm: -1, item_perm: -1 }],
     layers,
     signposts: [],
-    quarter: { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...quarterPriceField(q, block), ...(WAITING_QUARTERS.includes(q) ? { waiting: true } : {}), lots },
+    quarter: { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, kind: q.kind, layout: block.layout, ...quarterPriceField(q, block), ...(WAITING_QUARTERS.includes(q) ? { waiting: true } : {}), lots },
     stats: { platformCount: 1, layerCount: layers.length, decoCount: layers.reduce((k, l) => k + l.decos.length, 0), signpostCount: 1, doorCount: 0, ladderCount: 0, barrierCount: 0 },
     why: {
       street: 'Ours (Austin 2026-12-30). Glitch sold homes in snowy Aranna (inc_data_pols_prod.js, Aranna Large, Medium and Small 01), with no subway near, and none in Nottis or Drifa, its regions of deep winter.',
       geometry: `One flat floor at y ${plan.floor}, ${plan.width} px wide, under Winter Wingding's sky and hills.`,
-      lots: `Tiny Speck's own houses in the snow, as they drew them for Wintry Place's and Winter Wingding's scenery (Austin 2026-12-30): igloo, snow castle, log cabin, snow castle, igloo. Numbers ## are a house's place along the block in hundredths, as on the other quarters.`,
+      lots: `Tiny Speck's own houses in the snow, as they drew them for Wintry Place's and Winter Wingding's scenery (Austin 2026-12-30): igloo, snow castle, log cabin, gingerbread house, igloo. Numbers ## are a house's place along the block in hundredths, as on the other quarters.`,
       name: `generate_label: '<Name>, <x><y>00 block'. ${q.had}.`,
       wayOut: `Every signpost on a block leads to the quarter exit (get_exit_position), here ${q.parentLabel} beside its QUARTER signpost, a few steps from the subway.`,
     },

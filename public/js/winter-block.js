@@ -9,14 +9,17 @@
  *   the ground and on the trees; their fronts are cave houses with none on them.
  * - Aranna had no subway station (config_prod.js names twelve), and the regions of deep winter, Nottis and Drifa, came in
  *   autumn 2012, after homes for sale had gone. No quarter stood there.
- * - It drew three houses in the snow, never for sale: k03_igloo_01 and k03_snowcastle_01 (kukubee_misc), scenery on Wintry
- *   Place, and k03_logcabin_01, on Winter Wingding. They
+ * - It drew four houses in the snow, never for sale: k03_igloo_01, k03_snowcastle_01 and k03_gingerbreadhouse_01
+ *   (kukubee_misc), scenery on Wintry Place, and k03_logcabin_01, on Winter Wingding. They
  *   are the homes here (Austin 2026-12-30: "For the snowfall quarter I want players to be able to buy ice houses using tiny
  *   spec artworks not new ones"), as drawn, the cabin in the middle: js/lot-houses.js SNOW_HOUSES. No other block has them.
  *
  * The street is laid from Tiny Speck's Winter Wingding and Wintry Place (kukubee_misc, CC0): tools/winter-block.mjs. It leads
- * off Tallish Crest, a few steps right of its subway station. Its lots are Quarter lots like any other (js/quarter.js), at
- * the same price; an owner's own house stands on its lot as on every other block.
+ * off Tallish Crest, a few steps right of its subway station. A lot here is a home of its own, as on the Alakol Estates
+ * (js/quarter.js kind `model`): one more home, at a Quarter lot's price, sold back for half, with its own inside
+ * (`layout`, tools/model-home/layouts/snow-home.json) and its own snowy yard. It stands as the house that was for sale
+ * until its owner picks another of the four, and never as any other house (Austin 2026-12-30: "limit these styles to just
+ * the 4 or so winter house styles and not let owners pick anything else"; js/lot-houses.js SNOW_HOUSE_PICKS).
  *
  * `open` is the one switch, for the street and its houses alike (Austin 2026-12-30: "put under a development feature flag,
  * only playable locally"). False keeps them out of the game: nothing that lists streets has it (js/quarter.js WAITING_QUARTERS), no street file,
@@ -57,11 +60,12 @@ export const WINTER_QUARTERS = freeze([
         floor: -110,
         sky: { base: 'GDOOS17UPNJ2HT7', from: 250 },
         signX: -1690,
+        layout: 'snow-home',
         lots: [
           [18, -1280, 'k03_igloo_01'],
           [34, -640, 'k03_snowcastle_01'],
           [50, 0, 'k03_logcabin_01'],
-          [66, 640, 'k03_snowcastle_01'],
+          [66, 640, 'k03_gingerbreadhouse_01'],
           [82, 1280, 'k03_igloo_01'],
         ],
         props: [

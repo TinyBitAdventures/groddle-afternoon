@@ -27,7 +27,7 @@ export const ESTATE_CLOSET_TEXT = Object.freeze({
   slots: (n) => `This closet has ${n} slots.`,
   look: 'look',
   lookTip: 'See what is behind the doors',
-  show: `A built-in closet with ${DOORS.cols * DOORS.rows} slots. Every Alakol estate comes with one of its own.`,
+  show: `A built-in closet with ${DOORS.cols * DOORS.rows} slots. Every home like this one comes with its own.`,
 });
 
 /** Its slots, as Glitch's cabinet (js/home-storage.js CABINETS). */

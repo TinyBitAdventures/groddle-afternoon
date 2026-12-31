@@ -34,8 +34,8 @@
 import { HOUSE_ART } from './home-house-art.js?v=404470df';
 import { HOUSE_FLAMES } from './home-house-flames.js?v=d86cc795';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
-import { HOUSE_ROOFS } from './house-roofs.js';
-import { ALAKOL_HOUSES, LOT_HOUSE_CHASSIS, MEADOW_HOUSES, QUARTER_HOUSES, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=7c8e1d0e';
+import { HOUSE_ROOFS } from './house-roofs.js?v=485925ad';
+import { ALAKOL_HOUSES, LOT_HOUSE_CHASSIS, MEADOW_HOUSES, QUARTER_HOUSES, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=dd492347';
 
 export { LOT_HOUSE_CHASSIS };
 
@@ -395,7 +395,7 @@ export function houseLabel(house) {
  * of house its deco is (lotHouseName). Lane homecard (Austin 2026-12-07): the layout said only 'lot',
  * which the site refused, so a profile kept the house picked before.
  */
-export const HOUSE_LAYOUT_LOT_STYLES = Object.freeze({ lot_meadow: 'Meadow House', lot_alakol: 'Alakol House', lot_ice: 'Ice House', lot_cabin: 'Log Cabin' });
+export const HOUSE_LAYOUT_LOT_STYLES = Object.freeze({ lot_meadow: 'Meadow House', lot_alakol: 'Alakol House' });
 
 /** The style a home street's layout names the house by: its chassis, or a lot's house by its kind. */
 export function houseLayoutStyle(house) {

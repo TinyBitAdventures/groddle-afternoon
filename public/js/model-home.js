@@ -38,7 +38,8 @@
  *   lab            for the Testers' Lab only: such a home is in LAB_HOMES, never in MODEL_HOMES
  */
 import { COTTAGES, LAB_COTTAGES } from './cottages.js?v=26835ce9';
-import { QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID } from './quarter.js?v=212c234b';
+import { QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID } from './quarter.js?v=b9a3a827';
+import { SNOW_MODELS } from './snow-homes.js?v=5838ca08';
 
 const home = (row) => Object.freeze({ ...row, way: Object.freeze(row.way), words: Object.freeze(row.words), openAir: Object.freeze(row.openAir), ...(row.night ? { night: Object.freeze(row.night) } : {}) });
 const TORPAN = { tsid: 'GCR241CP4Q129I1', label: 'Torpan Cleft', post: 'signpost_1' };
@@ -219,8 +220,10 @@ export const MODEL_HOMES = modelHomeRows();
  * name one; everything that lists streets asks isLabHome too (js/map-graph.js unlistedStreetWhy).
  */
 export const LAB_HOMES = Object.freeze(LAB_COTTAGES.map(home));
+/** The Lab's three snow homes, which wait with their street (js/snow-homes.js): laid on a development site by tools/waiting-streets.mjs. */
+export const SNOW_MODEL_HOMES = Object.freeze(SNOW_MODELS.map(home));
 
-const BY_TSID = new Map([...MODEL_HOMES, ...LAB_HOMES].map((h) => [h.tsid, h]));
+const BY_TSID = new Map([...MODEL_HOMES, ...LAB_HOMES, ...SNOW_MODEL_HOMES].map((h) => [h.tsid, h]));
 const g = (tsid) => String(tsid || '').replace(/^L/, 'G');
 export const isLabHome = (tsid) => Boolean(BY_TSID.get(g(tsid))?.lab);
 
