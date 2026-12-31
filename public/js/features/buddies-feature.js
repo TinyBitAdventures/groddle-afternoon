@@ -92,6 +92,8 @@ import {
   saveBuddySort,
   sortBuddies,
 } from '../buddies.js?v=b2348885';
+import { createBuddyTrail } from '../buddy-trail.js?v=00000000';
+import { namedPlace } from '../named-place.js?v=00000000';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, pinVerbs } from '../buddy-pins.js?v=c29bd31b';
 import { AUCTION_TEXT } from '../auctions.js?v=cf2582a0';
 import { BUDDY_FIND_MAX, BUDDY_FIND_TEXT, createBuddyFind, nameHeld, wholeName } from '../buddy-find.js?v=c215dd65';
@@ -723,6 +725,15 @@ function createSession(engine, client) {
   }
   const confirmUnignore = (p) => ask(BUDDY_TEXT.unignoreConfirm(p.name), () => unignore(p));
 
+  /** I1360: where a buddy who left your street went. A street is named only as the list names it now, never more. */
+  const trail = createBuddyTrail({
+    place: (street) => {
+      const at = namedPlace(street, engine);
+      return at && buddyWhere({ street }, (t) => streetLabel(engine, t)) === at.label ? at.link : '';
+    },
+  });
+  const trailed = (id) => isBuddy(list, id) && !isIgnoring(list, id) && online.has(id);
+
   // —— Messages ——
   client.on('hello', () => {
     // A new socket: send the list again (a fresh one when it is getting old).
@@ -737,6 +748,8 @@ function createSession(engine, client) {
     client.on(`msg:${kind}`, (msg) => {
       const change = applyPresence(online, msg);
       if (!change) return;
+      if (kind === 'buddy_offline') trail.plain(change.id);
+      else if (isBuddy(list, change.id)) trail.moved(change.id, online.get(change.id)?.street || '');
       // Toasts for your own buddies; who only added you just updates the panel, and so does a
       // change the server marks quiet (a buddy flapping on and off: buddies.go, Austin 2026-11-28).
       if (isBuddy(list, change.id) && !change.quiet) {
@@ -777,6 +790,8 @@ function createSession(engine, client) {
     open,
     close,
     isIgnoring: (id) => isIgnoring(list, Number(id)),
+    trail,
+    trailed,
     /**
      * The drawer's Buddies tab (js/ui/social-drawer.js): your buddies, online first or A to Z (#646),
      * each with where they are; who added you (newAdds: the ones the site marks new);
@@ -926,5 +941,18 @@ export const buddiesFeature = {
    */
   realtimeHidden(id) {
     return session?.isIgnoring(id) ? true : null;
+  },
+
+  /** I1360, realtime-feature: `who` ({ id, name }) left your street. True for a buddy the list shows online: `say` gets the line in a moment. */
+  buddyLeft(who, say) {
+    if (!session?.trailed(who.id)) return null;
+    session.trail.left(who.id, who.name, say);
+    return true;
+  },
+  /** They are back on your street before that was said (or, with no id, you left it): it is said now. */
+  buddyLeftSaid(id = 0) {
+    if (id) session?.trail.plain(id);
+    else session?.trail.flush();
+    return null;
   },
 };

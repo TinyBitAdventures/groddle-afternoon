@@ -498,7 +498,7 @@ function createSession(engine) {
     if (logList.hidden) return;
     const items = log.map((line) => {
       const li = el('li', line.note ? { class: 'is-note' } : {});
-      if (line.note) li.textContent = line.text;
+      if (line.note) appendLinkedText(li, line.text, { styles: false });
       else {
         li.append(el('b', {}, `${line.name}: `));
         appendLinkedText(li, line.text);
@@ -821,12 +821,15 @@ function createSession(engine) {
   });
   client.on('roster', syncRoster);
   // Someone you block comes and goes unannounced (Glitch's chatUpdate dropped every line about an ignored player, RightSideManager.as 218-223).
-  client.on('joined', (p) => { if (!engine.query?.('realtimeHidden', p.id)) addLog({ note: true, text: `${p.name} is here.` }); });
+  client.on('joined', (p) => { engine.query?.('buddyLeftSaid', p.id); if (!engine.query?.('realtimeHidden', p.id)) addLog({ note: true, text: `${p.name} is here.` }); });
   // G1213: someone on your street changed their name (your own change says so in the Account panel).
   client.on('renamed', (r) => { if (r.here && !r.mine && r.was && !engine.query?.('realtimeHidden', r.id)) addLog({ note: true, text: `${r.was} is now called ${r.name}.` }); });
   client.on('left', ({ id }) => {
     const r = remotes.get(id);
-    if (r && !engine.query?.('realtimeHidden', id)) addLog({ note: true, text: `${r.name} left.` });
+    if (!r || engine.query?.('realtimeHidden', id)) return;
+    // I1360: a buddy's line says where to, once the server has said (js/buddy-trail.js).
+    const say = (text) => addLog({ note: true, text });
+    if (!engine.query?.('buddyLeft', { id, name: r.name }, say)) say(`${r.name} left.`);
   });
   // #935: someone here changed their outfit: their Glitch is drawn again in it, where it stands.
   client.on('looked', (p) => {
@@ -972,6 +975,7 @@ function createSession(engine) {
       const player = engine.player;
       const street = sharedStreet(engine);
       if (street !== client.wanted) {
+        engine.query?.('buddyLeftSaid');
         if (street) {
           lookAppRef = engine?.playerAppearance || null;
           lookVecRef = lookAppRef?.vector || null;

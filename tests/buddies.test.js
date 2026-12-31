@@ -406,6 +406,42 @@ describe('buddies feature (js/features/buddies-feature.js)', () => {
     globalThis.groddleBuddies.close();
   });
 
+  it('I1360: a buddy who leaves your street is said with where to, only as the list shows it; nobody else is', () => {
+    const lab = 'GIFTESTERSLAB01';
+    const row = { label: 'Estevan Hummock', hubId: '58', hubName: 'Groddle Meadow' };
+    const had = STREET_INDEX.streets;
+    STREET_INDEX.streets = { ...had, GTESTHUMMOCK1: row, [lab]: { label: "The Testers' Lab", hubId: '58', hubName: 'Lab' } };
+    try {
+      const lines = [];
+      const say = (l) => lines.push(l);
+      const left = (id, name) => buddiesFeature.buddyLeft({ id, name }, say);
+      client.msg({ t: 'buddies_status', online: [{ id: 2, name: 'Bo', street: 'GTESTHUMMOCK1' }, { id: 5, name: 'Ed', street: 'GTESTHUMMOCK1' }] });
+      assert.equal(left(4, 'Di'), null, 'a buddy who shows offline: the plain line, at once');
+      assert.equal(left(5, 'Ed'), null, 'Ed only added you');
+      assert.equal(left(77, 'Stranger'), null);
+      assert.equal(left(2, 'Bo'), true);
+      client.msg({ t: 'buddy_moved', id: 5, name: 'Ed', street: 'GTESTHUMMOCK1' });
+      assert.deepEqual(lines, []);
+      client.msg({ t: 'buddy_moved', id: 2, name: 'Bo', street: 'GTESTHUMMOCK1' });
+      assert.match(lines[0], /^Bo just left for .*Estevan Hummock in Groddle Meadow.*\.$/);
+      left(2, 'Bo');
+      client.msg({ t: 'buddy_moved', id: 2, name: 'Bo', street: 'HOME_2' });
+      assert.equal(lines[1], 'Bo just left for a secret place.');
+      left(2, 'Bo');
+      client.msg({ t: 'buddy_offline', id: 2, name: 'Bo', quiet: true }); // Appear offline, or they blocked you
+      assert.equal(lines[2], 'Bo left.');
+      assert.equal(left(2, 'Bo'), null);
+      client.msg({ t: 'buddy_online', id: 2, name: 'Bo', street: 'GTESTHUMMOCK1', quiet: true });
+      left(2, 'Bo');
+      buddiesFeature.buddyLeftSaid(2); // back on your street before it was said
+      assert.equal(lines[3], 'Bo left.');
+      assert.equal(lines.length, 4);
+      client.msg({ t: 'buddy_offline', id: 2, name: 'Bo', quiet: true });
+    } finally {
+      STREET_INDEX.streets = had;
+    }
+  });
+
   it('a buddy flapping on and off: the server\'s quiet changes move the dot and say nothing (Austin 2026-11-28)', () => {
     globalThis.groddleBuddies.open();
     const panel = () => body.find('data-buddies-panel');
