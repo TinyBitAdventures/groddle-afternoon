@@ -56,6 +56,7 @@ const KEPT = Object.freeze({
   'js/features/newxp-feature.js': [1, 'sign faces'],
   'js/features/party-spaces-feature.js': [3, 'the party ATM\'s screen, a stack count badge, guest Glitches\' names (nameplates)'],
   'js/features/pot-luck-feast-feature.js': [1, 'the feast table\'s count'],
+  'js/features/new-ur-table-feature.js': [1, 'the party table\'s count'],
   'js/features/puzzle-scenes-feature.js': [5, 'the puzzle scenes\' signs and EXIT words'],
   'js/features/puzzles-feature.js': [1, 'puzzle sign words'],
   'js/features/quarter-feature.js': [4, 'lot plates, a block\'s signs and the mailbox words'],

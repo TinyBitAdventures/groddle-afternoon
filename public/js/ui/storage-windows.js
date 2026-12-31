@@ -174,6 +174,15 @@ const CSS = `
 .hst-read li { display: flex; align-items: center; gap: var(--sp-4); padding: 5px 10px; border-radius: var(--radius-md); background: var(--surface-parchment); font-weight: 700; min-width: 0; }
 .hst-read .hst-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hst-read .hst-who { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--fs-sm); }
+/* A row's own button (I1381): the list's plain row buttons (.hst-list button) do not reach it. */
+.hst-read li.hst-acts { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: var(--sp-4); row-gap: 0; }
+.hst-read li.hst-acts > img { grid-area: 1 / 1 / span 2; }
+.hst-read li.hst-acts > .hst-name { grid-area: 1 / 2; }
+.hst-read li.hst-acts > .hst-who { grid-area: 2 / 2; }
+.hst-read li.hst-acts > .hst-btn { grid-area: 1 / 3 / span 2; }
+.hst-list.hst-read li .hst-btn { flex: 0 0 auto; width: auto; min-width: 4.5rem; min-height: 32px; margin: 0; padding: 4px 12px; justify-content: center; text-align: center; border: 1px solid color-mix(in srgb, var(--text-moss) 30%, transparent); border-radius: var(--radius-pill); background: var(--surface-moss); color: var(--text-moss); }
+.hst-list.hst-read li .hst-btn:not(:disabled):hover { filter: brightness(1.05); }
+@media (pointer: coarse) { .hst-list.hst-read li .hst-btn { min-height: 44px; } }
 .hst-read li.hst-last { justify-content: center; background: transparent; color: var(--text-muted); font-size: var(--fs-sm); }
 .hst-listwin .hst-foot { justify-content: flex-end; }
 /* A short window (a phone held sideways): the count beside the title, a slimmer foot, more rows in view. */
@@ -217,6 +226,7 @@ const CSS = `
 :root[data-ui="classic"] .hst-read li.hst-last { background: transparent; }
 :root[data-ui="classic"] .hst-btn { background: var(--c-grey-94); color: var(--c-navy-30); border-color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-btn.btn-glitch-primary { background: var(--c-lime-80); color: var(--text-inverse); border-color: var(--c-lime-64); }
+:root[data-ui="classic"] .hst-list.hst-read li .hst-btn { background: var(--c-grey-94); color: var(--c-navy-30); border-color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-dialog .hst-price-row input, :root[data-ui="classic"] .hst-search { background: var(--c-grey-94); color: var(--c-navy-30); border-color: var(--c-grey-87); }
 :root[data-ui="classic"] .hst-search-clear, :root[data-ui="classic"] .hst-list-empty { color: var(--c-grey-87); }
 `;
@@ -1137,11 +1147,24 @@ export function openListDialog({ title, sub = '', rows = [], last = '', onClose 
   h.root.append(body, foot);
   const render = (next) => {
     const top = ul.scrollTop;
+    // A row's own button (I1381) keeps the focus when the list is drawn again; its row gone, the first one takes it.
+    const held = document.activeElement?.closest?.('[data-hst-act]') && ul.contains(document.activeElement) ? document.activeElement.dataset.hstAct : null;
     ul.replaceChildren();
     for (const r of next.rows || []) {
       const li = el('li', { 'data-hst-row': r.key || '' });
       li.append(el('img', { src: r.icon, alt: '', width: 28, height: 28 }), el('span', { class: 'hst-name' }, r.name), el('span', { class: 'hst-who' }, r.note || ''));
+      if (r.act) {
+        li.classList.add('hst-acts');
+        const b = el('button', { type: 'button', class: 'hst-btn', 'data-hst-act': r.key || '', 'aria-label': r.act.aria || r.act.label }, r.act.label);
+        b.disabled = Boolean(r.act.disabled);
+        b.addEventListener('click', () => r.act.run());
+        li.append(b);
+      }
       ul.append(li);
+    }
+    if (held != null) {
+      const all = [...ul.querySelectorAll('[data-hst-act]:not(:disabled)')];
+      (all.find((b) => b.dataset.hstAct === held) || all[0] || done).focus({ preventScroll: true });
     }
     if (next.last) ul.append(el('li', { class: 'hst-last', 'data-hst-last': '' }, next.last));
     if (next.sub != null && small()) small().textContent = next.sub;

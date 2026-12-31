@@ -143,7 +143,7 @@ export const WORLD_DROP_RULES = Object.freeze([
   {
     // G982 (ours, Pot Luck Day): a dish or a crop dragged onto the Harvest Table lays it there, as a
     // stack dropped on a Still on the ground distills (features/pot-luck-feast-feature.js feastTakes).
-    id: 'lay_feast', ours: true, classes: (c) => c === 'pot_luck_harvest_table', verbs: ['lay'], use: 'pick',
+    id: 'lay_feast', ours: true, classes: (c) => c === 'pot_luck_harvest_table' || c === 'new_ur_party_table', verbs: ['lay'], use: 'pick',
     accepts: (s, ctx) => Boolean(ctx?.feastTakes?.(s)), tip: 'Lay {$stack_name} on the {$item_name}', src: 'ours (G982): js/pot-luck-feast.js',
   },
   {

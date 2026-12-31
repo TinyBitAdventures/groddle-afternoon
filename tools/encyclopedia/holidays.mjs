@@ -207,6 +207,7 @@ const HIGHLIGHTS = Object.freeze({
   ]),
   new_ur: Object.freeze([
     'On December 31 every Groddle midnight gets a countdown, sparkles and fireworks for everyone online, with the big party at Unnu Slight near 1 PM Pacific.',
+    'While Happy New Ur is on, lay any cooked dish or mixed drink on the party table at Unnu Slight for everyone: each has three bites, and you can have eleven bites a day.',
     'Witness a December 31 Groddle midnight to earn a Midnight Sparkly keepsake and the Rang In the New Ur badge.',
     'Pop Confetti Poppers from the Toy Vendor (or roll coloured ones with a Tinkertool) and shake Bubbly in a Cocktail Shaker to toast with players nearby.',
   ]),
