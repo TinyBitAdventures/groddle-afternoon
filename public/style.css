@@ -17081,6 +17081,9 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] .count-pop :is(.count-pop-max, .feed-picker-qty-max) { margin-left: var(--space-1); padding: 0 var(--space-3); border-radius: var(--radius-pill); font-size: var(--fs-s); }
 [data-ui="modern"] .count-pop :is(.count-pop-max, .feed-picker-qty-max)[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 [data-ui="modern"] .count-pop .count-pop-of { margin: var(--space-1) 0 0; color: var(--text-muted); text-align: left; font-size: var(--fs-s); }
+/* I1304: more than one stack goes: said plainly, so nobody eats another stack by mistake. */
+.count-pop .count-pop-of.is-many,
+[data-ui="modern"] .count-pop .count-pop-of.is-many { color: var(--text); font-weight: 700; }
 [data-ui="modern"] .count-pop :is(.count-pop-actions, .feed-picker-qty-actions) {
   display: flex;
   align-items: center;

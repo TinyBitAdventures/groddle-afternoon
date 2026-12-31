@@ -79,6 +79,7 @@ export default {
       h: 'How many?',
       p: [
         'Eating more, dropping, giving, feeding, buying and selling all ask how many in the same way. Use − and +, type a number, or click **Max** for the most you can use. **Just One** does it straight away with one.',
+        'When you eat or drink, the count goes over every stack of it you carry, and starts with the one you clicked. The line under the number says when more than one stack goes. It never goes past what your energy or mood can take.',
         'Read the lines under the number before you press the button. For food they say what you will get, and when you would be full before you finish.',
       ],
       demo: {

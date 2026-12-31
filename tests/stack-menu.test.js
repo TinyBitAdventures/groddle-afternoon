@@ -181,7 +181,7 @@ describe('game.js: the menu stays on the slot it was opened from', () => {
     assert.match(pop, /const dropVerb = packDropFloat \? 'Float' : 'Drop';/);
     assert.match(pop, /countStepMarkup\(\{ value: packDropQty, max: stackCount, verb: dropVerb/);
     assert.match(pop, /setDropQty\(stackCount\)/);
-    assert.match(pop, /packEatManyInfo\(classTsid, useInfo, stackCount\)/);
+    assert.match(pop, /packEatManyInfo\(classTsid, useInfo, eatStacks\.reduce/);
     assert.doesNotMatch(pop, /max: slot\.count|of \$\{slot\.count\}/);
   });
 

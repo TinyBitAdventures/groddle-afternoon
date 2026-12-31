@@ -2709,6 +2709,7 @@
 :root[data-ui="classic"] .count-pop { color: var(--c-classic-text); font: calc(var(--fs-classic-row) * var(--cu-n, 1))/var(--lh-normal) var(--font-classic-body); }
 :root[data-ui="classic"] .count-pop :is(.count-pop-title, .pack-eat-title, .feed-picker-qty-label) { margin: 0 0 calc(6 * var(--cu)); color: var(--c-classic-title); font: 800 calc(var(--fs-classic-row-title) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-title); }
 :root[data-ui="classic"] .count-pop :is(.count-pop-note, .count-pop-of, .pack-eat-note) { color: var(--c-classic-offline); font-size: calc(var(--fs-classic-body) * var(--cu-n, 1)); }
+:root[data-ui="classic"] .count-pop .count-pop-of.is-many { color: var(--c-classic-ink, #333); font-weight: 700; }
 :root[data-ui="classic"] .count-pop:has(> .count-pop-step[data-count-single]) > .count-pop-of { display: none; }
 :root[data-ui="classic"] .count-pop :is(.count-pop-step, .feed-picker-qty-row) {
   box-sizing: border-box;

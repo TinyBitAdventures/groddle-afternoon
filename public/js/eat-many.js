@@ -150,6 +150,57 @@ export function consumeCountChoices(max) {
   return [...new Set([...counts.filter((c) => c < n), n])];
 }
 
+/**
+ * I1304 (Austin 2026-12-31; ours, Glitch stopped at the stack you clicked): how many of `classTsid` each stack in the
+ * pack and its bags holds, the one the menu is on (`first`: { container, index }) first, then the others in the order
+ * they are taken: slot order, a bag's slots where the bag sits (js/pack-slots.js layoutPack). `layout` is the pack as
+ * drawn (layoutHeld), so what waits on a drop's answer is not counted; nor is what the magic rock holds. What is in
+ * a bag you are keeping (`kept`: key => boolean, js/kept-items.js) goes last.
+ */
+export function classStacks(layout, classTsid, first = null, kept = () => false) {
+  let front = [];
+  const out = [];
+  const last = [];
+  const add = (slots, container) => (slots || []).forEach((slot, index) => {
+    if (slot?.kind === 'bag' && container === 'pack') {
+      if (!slot.held) add(layout.bags?.[slot.key]?.slots, slot.key);
+      return;
+    }
+    const n = whole(slot?.count);
+    if (slot?.kind !== 'stack' || slot.held || slot.cls !== classTsid || n < 1) return;
+    const clicked = first && String(first.container) === container && Number(first.index) === index;
+    if (clicked) front = [n];
+    else (container !== 'pack' && kept(container) ? last : out).push(n);
+  });
+  add(layout?.pack?.slots, 'pack');
+  return [...front, ...out, ...last];
+}
+
+/** How many of those stacks `count` takes from. */
+export function stacksTaken(stacks, count) {
+  let left = whole(count);
+  let n = 0;
+  for (const have of stacks) {
+    if (left < 1) break;
+    left -= have;
+    n += 1;
+  }
+  return n;
+}
+
+/** The line under the number: "30 of 60", "90 of 120, from 2 stacks", "All 120, from 2 stacks". `many`: more than one stack goes. */
+export function eatCountWords(count, stacks) {
+  const total = stacks.reduce((a, b) => a + b, 0);
+  const from = stacksTaken(stacks, count);
+  if (from < 2) return { text: `${count} of ${total}`, many: false };
+  return { text: `${count >= total ? `All ${total}` : `${count} of ${total}`}, from ${from} stacks`, many: true };
+}
+
+/** The quick picks: this stack's, as ever, up to `max`; Max is the way to the other stacks. */
+export function eatQuickPicks(max, stacks) {
+  return consumeCountChoices(Math.min(max, stacks.length > 1 ? stacks[0] : max));
+}
+
 /** Clamp a chosen count to 1..max (max at least 1). */
 export function clampConsumeCount(value, max) {
   const top = Math.max(1, whole(max, 1));

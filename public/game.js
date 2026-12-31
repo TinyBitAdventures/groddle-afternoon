@@ -941,7 +941,9 @@ import {
 import {
   consumeTakesCount,
   consumeCountCap,
-  consumeCountChoices,
+  classStacks,
+  eatCountWords,
+  eatQuickPicks,
   clampConsumeCount,
   previewConsume,
   limitCountCap,
@@ -7265,6 +7267,13 @@ function packEatManyInfo(classTsid, useInfo, stack) {
   return { ticket: false, verb: base.verb, kind: base.kind, info: base, plural, max: cap.max, cap, limit };
 }
 
+/** I1304: the stacks of `classTsid` in the pack and bags, the menu's own first; just `alone` when there is no layout to ask. */
+function eatStacksOf(classTsid, place, alone) {
+  const layout = layoutHeld(features.query('packLayout', engine), features.query('packHeld', engine), features.query('packTakes', engine));
+  const stacks = place ? classStacks(layout, classTsid, place, (key) => features.query('packKept', '', key)) : [];
+  return stacks.length ? stacks : [alone];
+}
+
 /** The chooser's line for `qty`: the effects that count would give now. */
 function packEatPreview(many, useInfo, qty) {
   if (many.ticket) {
@@ -7765,14 +7774,17 @@ function renderPackPopover(classTsid, anchor = null) {
     : '';
   // Eat how many? (js/eat-many.js): the original's count chooser. #832: its "Just one" is the shared
   // one-press Just One beside OK (js/ui/count-chooser.js justOneMarkup), so the quick picks start past one.
-  const eatMany = packEatManyInfo(classTsid, useInfo, stackCount);
+  // I1304: the count goes over every stack of it in the pack and bags, this one first (js/eat-many.js classStacks).
+  const eatStacks = eatStacksOf(classTsid, packSelectedStack, stackCount);
+  const eatMany = packEatManyInfo(classTsid, useInfo, eatStacks.reduce((a, b) => a + b, 0));
   if (!eatMany) packEatMode = false;
   if (eatMany) packEatQty = clampConsumeCount(packEatQty, eatMany.max);
   const eatVerbLower = eatMany ? eatMany.verb.toLowerCase() : '';
   const eatPrompt = eatMany && packEatMode && !packDropMode
     ? (() => {
         const qty = packEatQty;
-        const choices = consumeCountChoices(eatMany.max).filter((n) => n > 1);
+        const choices = eatQuickPicks(eatMany.max, eatStacks).filter((n) => n > 1);
+        const of = eatCountWords(qty, eatStacks);
         const chips = choices.map((n) => {
           const label = n === eatMany.max && !eatMany.cap.cappedBy ? `All ${n}` : String(n);
           return `<button type="button" class="pack-eat-choice${n === qty ? ' is-selected' : ''}" data-pack-eat-choice="${n}" aria-pressed="${n === qty ? 'true' : 'false'}">${label}</button>`;
@@ -8382,7 +8394,11 @@ function renderPackPopover(classTsid, anchor = null) {
         const go = panel.querySelector('[data-pack-eat-confirm]');
         if (go) go.textContent = `${eatMany.verb} ${packEatQty}`;
         const of = panel.querySelector('[data-pack-eat-count]');
-        if (of) of.textContent = `${packEatQty} of ${stackCount}`;
+        if (of) {
+          const words = eatCountWords(packEatQty, eatStacks);
+          of.textContent = words.text;
+          of.classList.toggle('is-many', words.many);
+        }
         panel.querySelectorAll('[data-pack-eat-choice]').forEach((b) => {
           const on = Number(b.dataset.packEatChoice) === packEatQty;
           b.classList.toggle('is-selected', on);

@@ -215,7 +215,7 @@ describe('the pack card chooser', () => {
     assert.match(game, /\$\{escapeHtml\(eatMany\.verb\)\} how many \$\{escapeHtml\(eatMany\.plural\)\}\?/);
     assert.match(game, /data-pack-eat-choice="\$\{n\}" aria-pressed=/);
     // #832: Just One is the shared one-press button beside OK; the quick picks start past one.
-    assert.match(game, /consumeCountChoices\(eatMany\.max\)\.filter\(\(n\) => n > 1\)/);
+    assert.match(game, /eatQuickPicks\(eatMany\.max, eatStacks\)\.filter\(\(n\) => n > 1\)/);
     assert.match(game, /justOneMarkup\(\{ max: eatMany\.max, attr: 'data-pack-eat-one', key: true \}\)/);
     assert.match(game, /data-pack-eat-confirm>\$\{escapeHtml\(eatMany\.verb\)\} \$\{qty\}<\/button>/);
     // Keyboard: arrows, -/+, Home/End and Esc stay in the chooser.
