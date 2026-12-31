@@ -34,13 +34,13 @@ import {
   codeMatches,
   hintFor,
   room,
-} from '../public/js/quest-rooms/firefly-whistle.js?v=78ddf1ad';
-import { ENTRY, FLOOR, FLOOR_Y, H, LAB, W, entryPath, labPlatforms, sx, sy } from '../public/js/quest-rooms/firefly-whistle-scene.js?v=b680db95';
-import { LAYOUT as LAB_ART } from '../public/js/quest-rooms/firefly-lab-art.js?v=481a55f9';
-import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
+} from '../public/js/quest-rooms/firefly-whistle.js?v=744c96c0';
+import { ENTRY, FLOOR, FLOOR_Y, H, LAB, W, entryPath, labPlatforms, sx, sy } from '../public/js/quest-rooms/firefly-whistle-scene.js?v=7b9722f7';
+import { LAYOUT as LAB_ART } from '../public/js/quest-rooms/firefly-lab-art.js?v=2b2e6b45';
+import * as kit from '../public/js/quest-rooms/kit.js?v=9551ffc3';
 import { BUILT_ROOMS, OFFER_OVERRIDES, QUEST_ROOMS, questGiver } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=f0bcdaa5';
-import { FIREFLY_OFFER_LINES, FIREFLY_WHISTLE_QUEST, fireflyTouches } from '../public/js/features/resource-nodes-feature.js?v=df88e9fd';
+import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=57eb1283';
+import { FIREFLY_OFFER_LINES, FIREFLY_WHISTLE_QUEST, fireflyTouches } from '../public/js/features/resource-nodes-feature.js?v=cc1766df';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
@@ -199,7 +199,7 @@ describe('Fireflex 3000 Lab layout', () => {
 
 describe('Firefly Whistle offer and room wiring', () => {
   before(async () => {
-    const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=102d746f');
+    const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=446b96d8');
     loadContentCatalogsFromDir(join(root, 'public/assets/content'));
   });
 

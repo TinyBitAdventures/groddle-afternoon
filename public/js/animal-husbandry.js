@@ -47,11 +47,11 @@ import {
   sanitizeObjectName,
 } from './object-names.js?v=7bf96d88';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { musicblockItemMeta } from './musicblocks.js?v=a224f761';
+import { musicblockItemMeta } from './musicblocks.js?v=738a59f1';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isSymphoniousTsid } from './symphonious-maximus.js?v=3c61f67b';
-import { isMissingFloorTsid } from './hidden-floors.js?v=4897818e';
-import { stationByTsid } from './subway.js?v=a5efa28d';
+import { isMissingFloorTsid } from './hidden-floors.js?v=a7cefd21';
+import { stationByTsid } from './subway.js?v=78cd4000';
 import { ensurePiggyMood, piggyTwiceDailyTick, satePiggy } from './animal-mood.js?v=c8cc8797';
 import { isCrowdSad } from './animal-crowding.js?v=e19b67ed';
 import { ecologyForStreet } from './street-ecology.js?v=336098c7';

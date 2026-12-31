@@ -33,16 +33,16 @@ const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 
-const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=163ae23a');
+const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=1b6b2718');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
-const { QUARTERS } = await import('../public/js/quarter.js?v=212c234b');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4a7b375e');
+const { QUARTERS } = await import('../public/js/quarter.js?v=b9a3a827');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=90586b71');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=d2ec8002');
 const { barriersScreen } = await import('../public/js/street-model.js?v=4ded635c');
-const { TREEHOUSE } = await import('../public/js/treehouse.js?v=28f43ad4');
-const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=a8bbd053');
-const jump = await import('../public/js/balcony-jump.js?v=ff03b951');
-const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=837d2aa3');
+const { TREEHOUSE } = await import('../public/js/treehouse.js?v=0433847c');
+const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=bc7656c0');
+const jump = await import('../public/js/balcony-jump.js?v=cd517dfe');
+const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=26cc64ef');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

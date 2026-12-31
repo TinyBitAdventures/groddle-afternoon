@@ -21,8 +21,8 @@ import {
 import { applyIndexHub, loadStreetDataFromFs } from '../public/js/street-loader.js?v=d2ec8002';
 import { TOWER_ROOMS, VENT } from '../public/js/tower-rooms.js?v=e636bd28';
 import { ALL_TOWER_ROOMS } from '../public/js/tower-challenge-rooms.js?v=5c0a53a8';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=deb11c4d';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=3882efb4';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=ed9242de';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=6f56e3e2';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => JSON.parse(readFileSync(join(spike, rel), 'utf8'));

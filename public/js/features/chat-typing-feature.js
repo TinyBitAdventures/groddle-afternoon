@@ -6,7 +6,7 @@
  *
  * Multiplayer only.
  */
-import { createTyping } from '../chat-typing.js?v=00000000';
+import { createTyping } from '../chat-typing.js?v=7dd64dc9';
 
 export const CHAT_TYPING_FEATURE_ID = 'chat-typing';
 

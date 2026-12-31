@@ -9,10 +9,10 @@
  * updateParallax(camX, camY) for the far layers.
  */
 
-import { measuredView } from './measured-room.js?v=a07d7042';
-import { animInfo, clockFrame } from './deco-anim.js?v=4197cf60';
+import { measuredView } from './measured-room.js?v=7f9b2b6e';
+import { animInfo, clockFrame } from './deco-anim.js?v=f852b7e9';
 import { textureFromUrl } from './textures.js?v=fd83a729';
-import { playSheetOverlay } from './overlay-art.js?v=8e144d04';
+import { playSheetOverlay } from './overlay-art.js?v=2d1236e3';
 import { anchorBottomCentre } from './sprite-feet.js?v=1f6b0bc4';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 

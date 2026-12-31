@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flattenSprite } from '../tools/avatar-compositor/rig.mjs';
 import { drawListBounds, expandRig, frameDrawList, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=c3559f28';
-import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=5375d90f';
+import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=7acfdd8b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'public/assets/avatar');

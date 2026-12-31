@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { imageSize } from '../tools/image-size.mjs';
-import { BREAK_MS, HOME_ROCK_SHEETS, READ_MS, clipMs, createRockMoods } from '../public/js/home-rock-moods.js?v=00000000';
+import { BREAK_MS, HOME_ROCK_SHEETS, READ_MS, clipMs, createRockMoods } from '../public/js/home-rock-moods.js?v=c22b3e07';
 
 const pub = join(import.meta.dirname, '../public');
 /** Steps the rock every 50 ms for `ms` with `on`, and answers the states it went through. */

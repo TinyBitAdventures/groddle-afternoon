@@ -10,10 +10,10 @@
  * room of its own (js/home-floors.js), and this is the way between them.
  */
 
-import { INTERIOR, furnitureSize, interiorBounds, isFurniture, placedItem, riders, snapPlacement } from './home-decor.js?v=db15f807';
-import { DOOR_CLASS } from './home-floors.js?v=5dafc3ac';
-import { isCabinetClass, isSdbClass } from './home-storage.js?v=f43eb34f';
-import { ESTATE_CLOSET_CLASS } from './estate-closet.js?v=40b5418f';
+import { INTERIOR, furnitureSize, interiorBounds, isFurniture, placedItem, riders, snapPlacement } from './home-decor.js?v=a0e444d4';
+import { DOOR_CLASS } from './home-floors.js?v=c7a40352';
+import { isCabinetClass, isSdbClass } from './home-storage.js?v=a15fcda0';
+import { ESTATE_CLOSET_CLASS } from './estate-closet.js?v=74c92728';
 import { LIGHT_SWITCH_CLASS } from './home-light-switch.js?v=2d9ee997';
 
 /** All ours: the original had no such button, only the drag. */

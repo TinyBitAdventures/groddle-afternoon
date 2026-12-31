@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { ALERT_GAP_MS, ALERT_KEY, ALERT_WAIT_LIMIT, createAlertQueue } from '../public/js/alert-sound.js';
-import { SOUND_FILES } from '../public/js/sound-keys.js';
+import { ALERT_GAP_MS, ALERT_KEY, ALERT_WAIT_LIMIT, createAlertQueue } from '../public/js/alert-sound.js?v=293c8dd9';
+import { SOUND_FILES } from '../public/js/sound-keys.js?v=b4692b1e';
 
 function clock() {
   let t = 1000;

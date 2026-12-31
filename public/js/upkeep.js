@@ -26,7 +26,7 @@
  *   is less far along than that, so the dirt goes a piece at a time as people help, a third with each tower stage.
  */
 
-import { TOWER_RESTORES, restoreForLobby, restoreForStreet, restoredTowerPieces } from './apartment-tower-restore.js?v=f0ef2589';
+import { TOWER_RESTORES, restoreForLobby, restoreForStreet, restoredTowerPieces } from './apartment-tower-restore.js?v=a0b3924b';
 
 export const UPKEEP_KIND = 'upkeep';
 export const UPKEEP_MADE = 'upkeep';

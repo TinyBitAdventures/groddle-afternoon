@@ -43,11 +43,11 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES } = await import('../public/js/treehouse.js?v=28f43ad4');
-const { HANG_ART, PORCH_DOOR_FOOT, TREEHOUSE_ROOFS, TREEHOUSE_ROOF_LINE_PREFIX, lotLayout, lotStyled, treehouseHasRoof, treehouseRoofLines } = await import('../public/js/treehouse-quarter.js?v=0c0f4c61');
-const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=09aaa48b');
-const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=a8bbd053');
-const { lotHouseHasRoof } = await import('../public/js/lot-houses.js?v=7c8e1d0e');
+const { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES } = await import('../public/js/treehouse.js?v=0433847c');
+const { HANG_ART, PORCH_DOOR_FOOT, TREEHOUSE_ROOFS, TREEHOUSE_ROOF_LINE_PREFIX, lotLayout, lotStyled, treehouseHasRoof, treehouseRoofLines } = await import('../public/js/treehouse-quarter.js?v=b32b4081');
+const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=33a59181');
+const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=bc7656c0');
+const { lotHouseHasRoof } = await import('../public/js/lot-houses.js?v=dd492347');
 
 const STREETS = TREEHOUSE_BLOCKS.map((b) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${b.tsid}.json`), 'utf8')));
 // Lane treeq: Tii Street's lots are Ground treehouses (gf07-gf09), which hang from no trunk and are never drawn as the Plank Roof.

@@ -14,7 +14,7 @@
 
 import { NEIGHBOUR_SCENE, hash01, neighbourLayout } from '../neighbours.js?v=78497bbd';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { sharpRoomDeco } from '../deco-hires.js?v=b8a7352d';
+import { sharpRoomDeco } from '../deco-hires.js?v=b04f0092';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=1f1b7239';
 import { anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 import { farLayerTint } from '../sky-clock.js?v=1cff67cf';

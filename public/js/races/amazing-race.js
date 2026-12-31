@@ -14,7 +14,7 @@
  * The rock cone at the foot of the middle pillar (with a cave mouth) is no piece we have: heights_mound_2, the nearest,
  * stands in for it. The dark shafts are heights_ladderbed_1 turned on end and stretched, as the pictures show them.
  */
-import { LAYOUT } from './amazing-race-art.js?v=c5996d8b';
+import { LAYOUT } from './amazing-race-art.js?v=79e47b5d';
 import { GLITCH_RUN } from './measured.js?v=f3cf137f';
 
 const PILLAR_STEPS = [[1010, 2494], [1010, 2362, 'jump'], [1040, 2362], [1040, 2250, 'jump'], [1050, 2250], [1055, 2145, 'jump'], [1070, 2145], [1075, 2030, 'jump']];

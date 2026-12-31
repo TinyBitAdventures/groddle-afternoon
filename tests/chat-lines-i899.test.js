@@ -8,11 +8,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHAT_MAX_LINES, chatLines, commandLine, lineCount, oneLine } from '../public/js/chat-lines.js?v=c06d4351';
-import { bindChatInput, chatBubbleText, newLineButton, roomForLine, rowsThatFit } from '../public/js/ui/chat-input.js?v=7e69c961';
-import { cleanEditText } from '../public/js/chat-edit.js?v=4f5ec913';
+import { CHAT_MAX_LINES, chatLines, commandLine, lineCount, oneLine } from '../public/js/chat-lines.js?v=1b7abda1';
+import { bindChatInput, chatBubbleText, newLineButton, roomForLine, rowsThatFit } from '../public/js/ui/chat-input.js?v=d93172fe';
+import { cleanEditText } from '../public/js/chat-edit.js?v=061dd4a0';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
-import { partyCommand } from '../public/js/party.js?v=f187adbc';
+import { partyCommand } from '../public/js/party.js?v=99127950';
 import { FakeEl } from './social-fake-dom.js';
 import { SERVER_DIR, SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
@@ -130,8 +130,8 @@ describe('on its way out, and the bubble', () => {
 
 describe('paragraphs (Austin 2026-12-30)', () => {
   it('a bubble leaves the empty line out, and a list keeps no gap of its own', async () => {
-    const { firstLines } = await import('../public/js/chat-lines.js');
-    const { chatBlocks } = await import('../public/js/chat-style.js');
+    const { firstLines } = await import('../public/js/chat-lines.js?v=1b7abda1');
+    const { chatBlocks } = await import('../public/js/chat-style.js?v=ca497465');
     assert.deepEqual(firstLines('one\n\ntwo'), { text: 'one\ntwo', more: false });
     assert.equal(chatBlocks('one\n\ntwo'), null, 'plain paragraphs are drawn as typed');
     const kinds = (s) => chatBlocks(s).map((b) => `${b.kind}${b.lines.length}`).join(' ');

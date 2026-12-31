@@ -14,11 +14,11 @@ import { describe, it, afterEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createToolConditionState, listenForToolBreaks, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=efaa113d';
+import { createToolConditionState, listenForToolBreaks, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=80a326a2';
 import { croak, normalizeHellState, resurrect } from '../public/js/hell.js?v=500c9a3c';
 import { advanceCraftybot, createBot, createCraftybotState, fetchAnswered, setCraftybotSpecs, setJobTotal } from '../public/js/craftybot.js?v=b6c0ba8b';
 import { syncServerClock, serverClockNow, resetServerClock } from '../public/js/server-clock.js?v=ba574e50';
-import { bootDataFrom } from '../public/js/online-boot.js?v=b37d1a34';
+import { bootDataFrom } from '../public/js/online-boot.js?v=d5f10131';
 
 const ROOT = join(import.meta.dirname, '..');
 const readPub = (rel) => readFileSync(join(ROOT, 'public', rel), 'utf8');

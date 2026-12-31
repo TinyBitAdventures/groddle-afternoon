@@ -35,10 +35,10 @@ function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t 
 const seeded = mulberry32(1213);
 Math.random = seeded;
 
-const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=3882efb4');
+const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=6f56e3e2');
 const { createInventory, addItem, countItem } = await import('../public/js/inventory.js?v=f2b875a0');
 const { SEASON_DATA } = await import('../public/js/seasons-data.js?v=b5174bc9');
-const { bindToolInventory, copyTags, createToolConditionState } = await import('../public/js/tools.js?v=efaa113d');
+const { bindToolInventory, copyTags, createToolConditionState } = await import('../public/js/tools.js?v=80a326a2');
 
 function makeEngine() {
   const inv = createInventory();
@@ -92,7 +92,7 @@ describe('#1260 Glitchmas cracker notes', () => {
 
   it('closing a joke uses it up for 10 XP, with the source\'s words (onNoteClose 251-263)', async () => {
     const { closeNoteView } = await import('../public/js/note-view.js?v=8406cba4');
-    const { CRACKER_READ } = await import('../public/js/seasons.js?v=5792a38e');
+    const { CRACKER_READ } = await import('../public/js/seasons.js?v=69e99682');
     const engine = makeEngine();
     engine.pc = { xp: 0, imagination: 0 };
     seasonsFeature._reset();

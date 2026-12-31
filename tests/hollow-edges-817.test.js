@@ -11,10 +11,10 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
-import * as mod from '../public/js/quest-rooms/esquibeth.js?v=2e9c5bbf';
-import { runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=f932e235';
-import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=a8bbd053';
+import * as kit from '../public/js/quest-rooms/kit.js?v=9551ffc3';
+import * as mod from '../public/js/quest-rooms/esquibeth.js?v=a84d0b54';
+import { runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=8616f611';
+import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=bc7656c0';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 // The scene keeps the feet about 24 px inside each edge (measured: x 2271 in the 2295 px scene).

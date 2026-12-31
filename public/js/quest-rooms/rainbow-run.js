@@ -22,10 +22,10 @@
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { rainbowSound, showRainbow } from '../overlays.js?v=924ecd7a';
-import { measuredView } from '../measured-room.js?v=a07d7042';
-import { LAYOUT } from './rainbow-run-layout.js';
-import { H, SPAWN, W, rainbowCoins, rainbowLadders, rainbowPlatforms } from './rainbow-run-scene.js?v=4a299ee1';
-import { touchesQuoin } from './kit.js?v=59979f91';
+import { measuredView } from '../measured-room.js?v=7f9b2b6e';
+import { LAYOUT } from './rainbow-run-layout.js?v=750848bd';
+import { H, SPAWN, W, rainbowCoins, rainbowLadders, rainbowPlatforms } from './rainbow-run-scene.js?v=494baaae';
+import { touchesQuoin } from './kit.js?v=9551ffc3';
 
 export { rainbowCoins, rainbowPlatforms };
 export const RUN_MS = 30_000;

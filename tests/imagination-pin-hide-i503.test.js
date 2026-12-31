@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as imagination from '../public/js/imagination.js?v=ae8fe7ed';
+import * as imagination from '../public/js/imagination.js?v=e6e123db';
 
 const {
   HAND_SIZE,

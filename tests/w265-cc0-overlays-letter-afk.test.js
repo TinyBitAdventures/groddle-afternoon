@@ -17,7 +17,7 @@ import {
   withBlockLetterTag,
 } from '../public/js/letter-block.js?v=fd0c8619';
 import { OVERLAY_USES, machineOutputOverlayKey } from '../public/js/overlays.js?v=924ecd7a';
-import { BUDDY_TEXT, applyPresence, applyStatus } from '../public/js/buddies.js?v=4d5fb205';
+import { BUDDY_TEXT, applyPresence, applyStatus } from '../public/js/buddies.js?v=b2348885';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(readFileSync(join(root, 'public/assets/sprites/overlays/overlays-more.json'), 'utf8'));

@@ -39,18 +39,18 @@ globalThis.fetch = async (url) => {
   }
 };
 
-const { TREEHOUSE_QUARTER, TREEHOUSE_LOTS: ALL_LOTS } = await import('../public/js/treehouse.js?v=28f43ad4');
+const { TREEHOUSE_QUARTER, TREEHOUSE_LOTS: ALL_LOTS } = await import('../public/js/treehouse.js?v=0433847c');
 // Lane treeq: Doon Way's three blocks (the other quarters' have tests of their own, treehouse-quarters-treeq).
 const TREEHOUSE_BLOCKS = TREEHOUSE_QUARTER.blocks;
 const TREEHOUSE_LOTS = ALL_LOTS.filter((l) => TREEHOUSE_BLOCKS.some((b) => b.tsid === l.street));
-const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=0c0f4c61');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=09aaa48b');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=62076a52');
+const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=b32b4081');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=33a59181');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=cea00ab3');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=d2ec8002');
-const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=348e7b44');
-const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=eb122134');
+const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=a028f40a');
+const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=25213dbb');
 const { addItem, countItem } = await import('../public/js/inventory.js?v=f2b875a0');
-const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=efaa113d');
+const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=80a326a2');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=4ded635c');
 
 after(() => {

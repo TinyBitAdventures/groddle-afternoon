@@ -33,8 +33,8 @@ import {
   socketUrl,
 } from '../public/js/realtime-client.js?v=3b7722aa';
 import { createMinnAccount } from '../public/js/minn-account.js?v=f4cadf59';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=4ea18e53';
-import { FEATURES } from '../public/js/features/index.js?v=820ca92c';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=e0561ad5';
+import { FEATURES } from '../public/js/features/index.js?v=07450919';
 import { mergeTowerRestores, setTowerProjects, towerProjectOn, towerProjectsOn } from '../public/js/apartment-tower-restore.js?v=a0b3924b';
 import { mergeUpkeep, setUpkeepRunning, upkeepRunning } from '../public/js/upkeep.js?v=47d3c0bc';
 

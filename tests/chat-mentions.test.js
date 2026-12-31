@@ -6,10 +6,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 
-import { CHAT_EMOJIS, matchEmojis, plainEmojis } from '../public/js/chat-emojis.js?v=aacc333b';
+import { CHAT_EMOJIS, matchEmojis, plainEmojis } from '../public/js/chat-emojis.js?v=f26b0728';
 import { callAt, callsMe, matchNames, mentionSegments } from '../public/js/chat-mentions.js?v=3adc784d';
-import { bindChatPicker, colonAt, pickerFor, putIn } from '../public/js/ui/chat-picker.js?v=52b0a039';
-import { appendLinkedText } from '../public/js/chat-links.js?v=26bf1e07';
+import { bindChatPicker, colonAt, pickerFor, putIn } from '../public/js/ui/chat-picker.js?v=3d4b04e5';
+import { appendLinkedText } from '../public/js/chat-links.js?v=abc82c0a';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 import { page } from './social-fake-dom.js';

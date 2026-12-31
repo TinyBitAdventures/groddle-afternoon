@@ -7,13 +7,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import { CRAB_GIFT, CRAB_COPY, crabCanPlayTune, crabHearBlock, giftToday, hadGiftToday, normalizeCrabMemory, withoutGift } from '../public/js/crabs.js?v=c57e7431';
+import { CRAB_GIFT, CRAB_COPY, crabCanPlayTune, crabHearBlock, giftToday, hadGiftToday, normalizeCrabMemory, withoutGift } from '../public/js/crabs.js?v=b830ce0f';
 import { getGameDayKey } from '../public/js/game-day.js?v=fbd5cf0d';
 import { resetServerClock, syncServerClock } from '../public/js/server-clock.js?v=ba574e50';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=0d426fd8';
-import { crabsFeature } from '../public/js/features/crabs-feature.js?v=9515c603';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c9d313c6';
+import { crabsFeature } from '../public/js/features/crabs-feature.js?v=19861fdf';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=fc8b14d5';
-import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=a224f761';
+import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=738a59f1';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 
 const STREET = 'GLI2V0UN7RD1T2J'; // Hechey Track, an archived crab street

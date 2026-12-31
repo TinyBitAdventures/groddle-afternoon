@@ -14,9 +14,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAR_TSID, STATIONS, createRide, nextStation, rideTiming } from '../public/js/subway.js?v=a5efa28d';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=1d4bdbba';
-import { PROMPT_STACK_CSS, createPromptStack, normalizePrompt, promptParts } from '../public/js/prompt-stack.js?v=1494f8cf';
+import { CAR_TSID, STATIONS, createRide, nextStation, rideTiming } from '../public/js/subway.js?v=78cd4000';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=45935153';
+import { PROMPT_STACK_CSS, createPromptStack, normalizePrompt, promptParts } from '../public/js/prompt-stack.js?v=9610bb91';
 import { page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

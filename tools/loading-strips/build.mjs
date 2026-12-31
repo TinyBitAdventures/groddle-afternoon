@@ -53,7 +53,7 @@ import { tmpdir } from 'node:os';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TOWER_RESTORES } from '../../public/js/apartment-tower-restore.js?v=f0ef2589';
+import { TOWER_RESTORES } from '../../public/js/apartment-tower-restore.js?v=a0b3924b';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');

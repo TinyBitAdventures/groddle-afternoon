@@ -23,20 +23,20 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DENY, denied, gameModules, pageText, pagesUnder, pub, rel, scanModule, stripTags } from './player-copy-dev-refs.js';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=ca08a43b';
-import { ensureMakingItems } from '../public/js/making.js?v=221328fd';
-import { ensureMiningItems } from '../public/js/mining.js?v=ae48ce34';
-import { ensureGardenItems } from '../public/js/garden.js?v=12f16acc';
-import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=a224f761';
-import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=6ff4a5e4';
+import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=e39aa723';
+import { ensureMakingItems } from '../public/js/making.js?v=9442d65e';
+import { ensureMiningItems } from '../public/js/mining.js?v=dbca9139';
+import { ensureGardenItems } from '../public/js/garden.js?v=2a5b8b6d';
+import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=738a59f1';
+import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=a59a2152';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
 import { ensureHellItems } from '../public/js/hell.js?v=500c9a3c';
-import { ensureFoxItems } from '../public/js/foxes.js?v=cf8fb354';
+import { ensureFoxItems } from '../public/js/foxes.js?v=77944784';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
-import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=4d12e5a3';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=9d65591f';
+import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=3392a3bc';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=e404fadd';
 
 /**
  * Strings the AST scan finds that no player reads, each with why. Keep this

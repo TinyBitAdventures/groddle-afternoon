@@ -16,8 +16,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
-import { SNOW_HOUSES, LOT_HOUSE_DOORS } from '../public/js/lot-houses.js?v=7c8e1d0e';
+import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
+import { SNOW_HOUSES, LOT_HOUSE_DOORS } from '../public/js/lot-houses.js?v=dd492347';
 import { NEIGHBOURS } from '../public/js/neighbours.js?v=78497bbd';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

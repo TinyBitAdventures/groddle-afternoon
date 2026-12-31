@@ -35,7 +35,7 @@ try { await import('../tools/qa/playwright-env.mjs'); chromium = (await import('
 
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 // New with this change: before it, the assertions below fail on these imports.
-const fx = await import('../public/js/screen-fx.js?v=77a52322').catch(() => ({}));
+const fx = await import('../public/js/screen-fx.js?v=1c36c7a1').catch(() => ({}));
 const sky = await import('../public/js/loading-sky.js?v=3388f964').catch(() => ({}));
 const pre = await import('../public/js/strip-prefetch.js?v=b39767e7').catch(() => ({}));
 

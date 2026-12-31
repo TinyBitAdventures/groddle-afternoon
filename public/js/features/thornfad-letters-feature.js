@@ -17,9 +17,9 @@
  *   thornfadRolls (letters given this visit), thornfadRemote (letters drawn over others).
  */
 
-import { LETTER_BOX, LETTER_INDICATOR, inLetterBox, isThornfadLayers, letterOverlayKey, parseForcedLetter, rollStreetLetter } from '../thornfad-letters.js?v=86f29153';
-import { letterFromWord, letterWord, LETTER_WORD_OFF } from '../realtime-client.js?v=44d9ebaa';
-import { playOverlay } from '../overlays.js?v=e70fb683';
+import { LETTER_BOX, LETTER_INDICATOR, inLetterBox, isThornfadLayers, letterOverlayKey, parseForcedLetter, rollStreetLetter } from '../thornfad-letters.js?v=27583fc2';
+import { letterFromWord, letterWord, LETTER_WORD_OFF } from '../realtime-client.js?v=3b7722aa';
+import { playOverlay } from '../overlays.js?v=924ecd7a';
 
 export const THORNFAD_LETTERS_FEATURE_ID = 'thornfad-letters';
 const DATA_MS = 250;

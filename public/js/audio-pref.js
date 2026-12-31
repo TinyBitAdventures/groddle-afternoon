@@ -1,4 +1,4 @@
-import { MUSIC_DEFAULT, musicLevelFromOld, sliderLevel } from './music-scale.js?v=57ff56b0';
+import { MUSIC_DEFAULT, musicLevelFromOld, sliderLevel } from './music-scale.js?v=b5851b1e';
 
 /**
  * The player's mute choice, kept in this browser. Sound is on unless they

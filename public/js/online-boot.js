@@ -30,7 +30,7 @@
  * too (characters/{id}/retire, its name typed first) and brought back (characters/{id}/restore): js/character-manage.js.
  */
 
-import { createMinnAccountCore } from './minn-account-core.js?v=d861154d';
+import { createMinnAccountCore } from './minn-account-core.js?v=c2f80783';
 import { reportSaveErrorViaAccount } from './save-error-report.js?v=0e45040e';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=9c510949';
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=079df520';
@@ -895,7 +895,7 @@ async function boot({ account = createMinnAccountCore({ baseUri: document.baseUR
   // Signed in already: a character to play, a fresh one or Play solo, once a tab (and again when another tab switched).
   if (!continuedHere(session.player?.id)) {
     // Its code comes while the site is asked who there is to choose from.
-    const loading = import('./character-select.js?v=511e8000');
+    const loading = import('./character-select.js?v=c52ce4fa');
     loading.catch(() => {});
     const characters = await account.characters({ looks: true }).catch(() => null);
     if (justSignedIn && characterChoices(characters, session).rows.length < 2) {

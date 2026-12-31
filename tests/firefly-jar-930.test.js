@@ -27,8 +27,8 @@ import {
   jarTick,
   openJar,
   thinReleased,
-} from '../public/js/firefly-jar.js?v=1cdf7994';
-import { getResourceNodeDef, harvestResourceNode, createResourceNode } from '../public/js/resource-nodes.js?v=e1cfb341';
+} from '../public/js/firefly-jar.js?v=4f58cc0e';
+import { getResourceNodeDef, harvestResourceNode, createResourceNode } from '../public/js/resource-nodes.js?v=771c0e11';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

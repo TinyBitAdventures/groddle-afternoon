@@ -8,10 +8,10 @@
  */
 import { addItem, ITEM_CATALOG, removeItem } from './inventory.js?v=f2b875a0';
 import { canRenameBag, cleanBagName } from './bag-names.js?v=7b298e6d';
-import { BIGGEST_BAG, bagKeep, stackMaxOf } from './pack-slots.js?v=72edcf38';
-import { joinBigBags, splitBigBags } from './big-bag-save.js?v=c1b45967';
+import { BIGGEST_BAG, bagKeep, stackMaxOf } from './pack-slots.js?v=7129d88f';
+import { joinBigBags, splitBigBags } from './big-bag-save.js?v=766fa55e';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
-import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=efaa113d';
+import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=80a326a2';
 import { isWholeBag, wholeStack } from './whole-stack.js?v=e0d42ac2';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=feb6da36';
 

@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { featuredNeedsLine, featuredSkillsLine } from '../public/js/featured-project.js?v=01644796';
+import { featuredNeedsLine, featuredSkillsLine } from '../public/js/featured-project.js?v=41b32d1e';
 import { needEntry } from '../public/js/projects-tracker.js?v=3475891c';
 
 const root = join(import.meta.dirname, '..');

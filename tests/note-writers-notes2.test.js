@@ -24,9 +24,9 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { giftEffects, normalizeGift } from '../public/js/gifts.js?v=aee49910';
+import { giftEffects, normalizeGift } from '../public/js/gifts.js?v=88f2cb2c';
 import { noteDropWire } from '../public/js/ground-notes.js?v=1393e1f7';
-import { auctionNoteReportable, auctionNoteWords } from '../public/js/auctions.js?v=628fbb5d';
+import { auctionNoteReportable, auctionNoteWords } from '../public/js/auctions.js?v=e55905b2';
 import { setCopyTagSelf } from '../public/js/copy-tags.js?v=feb6da36';
 
 const root = join(import.meta.dirname, '..');

@@ -32,9 +32,9 @@ after(() => {
   else globalThis.document = docBefore;
 });
 
-const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=163ae23a');
-const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=517cec7b');
-const { TREEHOUSE, TREEHOUSE_GROUND_YARD, TREEHOUSE_TSID, treehouseFloorLines } = await import('../public/js/treehouse.js?v=28f43ad4');
+const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=1b6b2718');
+const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=c0acd870');
+const { TREEHOUSE, TREEHOUSE_GROUND_YARD, TREEHOUSE_TSID, treehouseFloorLines } = await import('../public/js/treehouse.js?v=0433847c');
 const { ANIMAL_SURFACE_REACH_PX, nearestSurfaceY } = await import('../public/js/walk-surface.js?v=76abded5');
 const {
   YARD_EDGE,
@@ -44,12 +44,12 @@ const {
   resolveAnimalBounds,
   yardWanderAt,
   yardWindow,
-} = await import('../public/js/yard-wander.js?v=45b45e90');
-const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=4a7b375e');
-const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=32ee5f55');
-const { setLazySheets } = await import('../public/js/sprite-sheets.js?v=c04c67dd');
-const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=d0f62db5');
-const { normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=d60f733c');
+} = await import('../public/js/yard-wander.js?v=d176f00a');
+const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=90586b71');
+const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=bbb0b9a4');
+const { setLazySheets } = await import('../public/js/sprite-sheets.js?v=fcc21d48');
+const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=88712f6a');
+const { normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=51178ebc');
 
 const read = (rel) => readFileSync(join(GAME_DIR, rel), 'utf8');
 const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !HAS_PHP ? 'no php' : false;

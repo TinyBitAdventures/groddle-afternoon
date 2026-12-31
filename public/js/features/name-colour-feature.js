@@ -15,9 +15,9 @@
  *
  * Multiplayer only. QA: canvas data nameColours (how many picks), nameColour (your slot, '' for none).
  */
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
-import { NAME_COLOUR_TEXT, nameColourSaid, namePick, onNamePicks, setNamePick, setNamePicks } from '../name-colours.js?v=9819bb8a';
-import { STATUS_TEXT, setStatusWord, setStatusWords, setTeam } from '../name-marks.js?v=00000000';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
+import { NAME_COLOUR_TEXT, nameColourSaid, namePick, onNamePicks, setNamePick, setNamePicks } from '../name-colours.js?v=1a560485';
+import { STATUS_TEXT, setStatusWord, setStatusWords, setTeam } from '../name-marks.js?v=afec3a32';
 
 export const NAME_COLOUR_FEATURE_ID = 'name-colour';
 

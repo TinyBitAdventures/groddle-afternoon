@@ -13,12 +13,12 @@ import { join } from 'node:path';
 import { BOG_QUARTERS, isBogQuarterStreet } from '../public/js/bog-quarters.js?v=8857e634';
 import {
   BOTTLETREE_HOME_POL, QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, apartmentQuarterAt, blockLots, blockOf, homeKind, isOutdoorHomes, isQuarterTsid, judgeClaim, lotArrival, lotName, normalizeHeld, quarterById, sellBack, soonSignAt,
-} from '../public/js/quarter.js?v=212c234b';
+} from '../public/js/quarter.js?v=b9a3a827';
 import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=1f5b2a60';
-import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=3f631034';
-import { homeShape } from '../public/js/home-move.js?v=6c58da1c';
-import { arrivalInside, arrivalLine } from '../public/js/arrival-line.js?v=b1e45f2c';
-import { indoorReason } from '../public/js/indoors.js?v=a44a7888';
+import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=52c219c4';
+import { homeShape } from '../public/js/home-move.js?v=eca7c4f0';
+import { arrivalInside, arrivalLine } from '../public/js/arrival-line.js?v=c169fc35';
+import { indoorReason } from '../public/js/indoors.js?v=436565d4';
 import { buildingShotState } from '../public/js/home-shot.js?v=d093837b';
 import { doorGnomeSpot } from '../public/js/door-gnome.js?v=ed52ffa7';
 import { isStandable, ladderTopDeck, platformYAt, platformsScreen, signpostReachY, wallsScreen } from '../public/js/street-model.js?v=4ded635c';

@@ -8,7 +8,7 @@
  * has_mail, announce_sound_stop otherwise): HAS_MAIL repeats while mail waits at your own home street's
  * Mailbox, once a wobble, and stops when it is read, the Mailbox is open, or you leave the street.
  */
-import { createSheetLoader, pixiSpeed } from './sprite-sheets.js?v=c04c67dd';
+import { createSheetLoader, pixiSpeed } from './sprite-sheets.js?v=fcc21d48';
 import { standOnFeet } from './sprite-feet.js?v=1f6b0bc4';
 import { MAILBOX_SHEETS, mailboxClip } from './street-furniture.js?v=dd98b77c';
 

@@ -12,12 +12,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
-import { seatedPoseFor } from '../public/js/avatar-anims.js?v=7fe9e3ff';
-import { lyingPose, restKind } from '../public/js/sit-lie.js?v=75d31c1b';
-import { dressTower, homeFrontsState, resetHomeFrontsForTests, setHomeStreetOwner, tickHomeFronts } from '../public/js/home-front.js?v=0e23c77c';
+import { seatedPoseFor } from '../public/js/avatar-anims.js?v=6f84ecbc';
+import { lyingPose, restKind } from '../public/js/sit-lie.js?v=dc7cabc7';
+import { dressTower, homeFrontsState, resetHomeFrontsForTests, setHomeStreetOwner, tickHomeFronts } from '../public/js/home-front.js?v=0a03801a';
 import { composeTower } from '../public/js/home-tower.js?v=435573f9';
-import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=bcfed95c';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=80a7d6ca';
+import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=c75ce1e0';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=a0fdd613';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

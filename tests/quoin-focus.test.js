@@ -8,14 +8,14 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CARD_ART_LAYERS, IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=ae8fe7ed';
+import { CARD_ART_LAYERS, IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=e6e123db';
 import { IMAGINATION_UPGRADES as SOURCE } from '../public/js/imagination-data.js?v=97e742bd';
-import { REMAKE_CARDS } from '../public/js/imagination-remake-cards.js?v=f255632a';
+import { REMAKE_CARDS } from '../public/js/imagination-remake-cards.js?v=8c645e6a';
 import { QUOIN_TYPES } from '../public/js/quoins.js?v=42ba405b';
-import * as QF from '../public/js/quoin-focus.js?v=464962f6';
-import { MODERN_MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=036c984f';
-import { WINDOW_BUTTONS } from '../public/js/window-gate.js?v=a4ba8d6a';
-import { QUOIN_FOCUS_MENU_ID, quoinFocusFeature as feature } from '../public/js/features/quoin-focus-feature.js?v=942d93c7';
+import * as QF from '../public/js/quoin-focus.js?v=7d5916ba';
+import { MODERN_MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=cb2db0ea';
+import { WINDOW_BUTTONS } from '../public/js/window-gate.js?v=15666123';
+import { QUOIN_FOCUS_MENU_ID, quoinFocusFeature as feature } from '../public/js/features/quoin-focus-feature.js?v=3afda59f';
 
 const root = join(import.meta.dirname, '..');
 const none = QF.normalizeQuoinFocus();

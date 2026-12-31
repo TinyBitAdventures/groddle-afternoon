@@ -16,12 +16,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOOK_WAIT, KEPT_TEXT, keptLine, setBookWait } from '../public/js/kept-with-you.js?v=62cbfd95';
-import { OWN_WORDS_NOT_TRADED, tradeRefusal, keptLine as tradeableKept } from '../public/js/tradeable.js?v=2e257171';
+import { OWN_WORDS_NOT_TRADED, tradeRefusal, keptLine as tradeableKept } from '../public/js/tradeable.js?v=74913b08';
 import { mailAttachSlots, mailKeptLines } from '../public/js/mailbox.js?v=5629e4f6';
-import { giveReason } from '../public/js/gifts.js?v=aee49910';
-import { untradeableReason } from '../public/js/trade.js?v=c643b09d';
-import { auctionable } from '../public/js/auctions.js?v=628fbb5d';
-import { shareReason } from '../public/js/drops-mp.js?v=8bc07f57';
+import { giveReason } from '../public/js/gifts.js?v=88f2cb2c';
+import { untradeableReason } from '../public/js/trade.js?v=fc4bf9d3';
+import { auctionable } from '../public/js/auctions.js?v=e55905b2';
+import { shareReason } from '../public/js/drops-mp.js?v=ad8b45ea';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { skipWithoutSite, sitePath } from '../tools/repos.mjs';
 

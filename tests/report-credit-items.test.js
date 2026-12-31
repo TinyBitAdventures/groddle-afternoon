@@ -16,7 +16,7 @@ import { pathToFileURL } from 'node:url';
 
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { proposalProblems } from '../tools/reports/credits.mjs';
-import { CREDIT_KIND_WORDS, creditPoints, creditTotal, creditWords } from '../public/js/reports.js?v=ca601404';
+import { CREDIT_KIND_WORDS, creditPoints, creditTotal, creditWords } from '../public/js/reports.js?v=b392eeb9';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

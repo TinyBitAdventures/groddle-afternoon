@@ -19,9 +19,9 @@
  * - the day's quoins as a row in the player menu (open question 9);
  * - the face's avatar, and the player's name over it online.
  */
-import { uiState, onUiModeChange } from './ui-mode.js?v=d42b6208';
+import { uiState, onUiModeChange } from './ui-mode.js?v=9bcf9946';
 import { classicArtUrl } from './classic-art.js?v=37201593';
-import { musicBusGain } from '../music-scale.js?v=57ff56b0';
+import { musicBusGain } from '../music-scale.js?v=b5851b1e';
 
 /** PURE: a ring's share 0..1 from its stroke-dasharray ("63.5 100"). */
 export function shareFromDash(dash) {

@@ -17,8 +17,8 @@
  */
 
 import { LOT_CLASS } from '../group-hall-lot.js?v=69600f67';
-import { GUEST_TEXT as T, hallBookSpot } from '../hall-guestbook.js?v=aaead9c7';
-import { closeGuestbook, drawGuestbookStand, guestbookVerb, openGuestbook } from '../ui/guestbook-window.js?v=d28fee47';
+import { GUEST_TEXT as T, hallBookSpot } from '../hall-guestbook.js?v=6b55298b';
+import { closeGuestbook, drawGuestbookStand, guestbookVerb, openGuestbook } from '../ui/guestbook-window.js?v=9b1057ea';
 
 export const HALL_GUESTBOOK_FEATURE_ID = 'hall-guestbook';
 const CLASS_STAND = 'group_hall_guestbook';

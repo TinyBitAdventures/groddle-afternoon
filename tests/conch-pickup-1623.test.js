@@ -13,9 +13,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { GROUND_RULE_TEXT, groundPickupRule } from '../public/js/ground-rules.js?v=d6d33297';
-import { groundRulesFeature } from '../public/js/features/ground-rules-feature.js?v=1ab2ee91';
-import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=2e9c5bbf';
+import { GROUND_RULE_TEXT, groundPickupRule } from '../public/js/ground-rules.js?v=db8377ba';
+import { groundRulesFeature } from '../public/js/features/ground-rules-feature.js?v=0cdbd2dc';
+import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=a84d0b54';
 
 const QUEST = 'last_pilgrimage_of_esquibeth';
 const HOUSE = 'HOME_INTERIOR';

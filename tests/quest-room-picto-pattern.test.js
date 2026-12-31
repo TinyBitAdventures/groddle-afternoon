@@ -25,10 +25,10 @@ import {
   room,
   solutionsFor,
   tallyStrokes,
-} from '../public/js/quest-rooms/picto-pattern.js?v=c097e354';
+} from '../public/js/quest-rooms/picto-pattern.js?v=38e212e6';
 
 import { LAYOUT } from '../public/js/quest-rooms/picto-pattern-art.js?v=d9e53f57';
-import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=a8bbd053';
+import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=bc7656c0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS/quests/picto_pattern.js');

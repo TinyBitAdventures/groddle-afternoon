@@ -6,8 +6,8 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { HELPER_TEXT, dressSlow, helpOf, mayHide, slowUntil } from '../public/js/chat-helpers.js';
-import { normalizeGroups } from '../public/js/groups.js';
+import { HELPER_TEXT, dressSlow, helpOf, mayHide, slowUntil } from '../public/js/chat-helpers.js?v=531880be';
+import { normalizeGroups } from '../public/js/groups.js?v=adb697fb';
 import { hiddenWords } from '../../groddle-afternoon-site/console/greeters.js';
 import { SITE_DIR } from '../tools/repos.mjs';
 import { dbSkip, engineDir, runFixture } from './php-db.js';

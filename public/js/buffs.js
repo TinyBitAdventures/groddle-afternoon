@@ -7,14 +7,14 @@
  * - items/*flower.js and herb_base (munch, optional delayed application)
  */
 
-import { getBuffCatalog } from './content-catalogs.js?v=102d746f';
+import { getBuffCatalog } from './content-catalogs.js?v=446b96d8';
 import { energyMax, gainMetabolic, loseEnergy, loseMood, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from './buff-triggers.js?v=161df41b';
 import { ITEM_VERBS } from './item-verbs.js?v=d503a7dd';
-import { SEASON_FOOD_BUFFS } from './seasons.js?v=5792a38e';
+import { SEASON_FOOD_BUFFS } from './seasons.js?v=69e99682';
 import { REMAKE_BUFFS } from './brillah-color.js?v=f0af2810';
-import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=c57e7431';
+import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=b830ce0f';
 
 const SECOND = 1000;
 

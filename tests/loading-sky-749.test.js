@@ -123,11 +123,11 @@ describe('#749 on the loading card: the trip and the card use it', () => {
     assert.match(game, /loadingCardSky\(data, \{ hour: light\.hour, light, interior: streetEcologyEntry\(data\)\?\.interior === true, on: nightTintOn\(\) \}\)/);
     // The Imagination hub's Back to Ur tile draws the strip over its day sky.
     assert.match(game, /function loadingStripArt\(tsid\) \{[\s\S]*?sky: row\?\.day \? stripDaySkyCss\(row\.day\) : ''/);
-    const { hubTileBackground, hubTileState, HUB_TILES } = await import('../public/js/ui/imagination-hub.js?v=0be6dc60');
+    const { hubTileBackground, hubTileState, HUB_TILES } = await import('../public/js/ui/imagination-hub.js?v=20f09b15');
     const back = HUB_TILES.find((t) => t.id === 'back');
     const st = hubTileState(back, { art: 'assets/loading-strips/GLI32G3NUTD100I.webp', sky: 'linear-gradient(180deg, #b5fdff 0%, #b5faff 100%)' });
     assert.equal(hubTileBackground(back, st), "url('assets/loading-strips/GLI32G3NUTD100I.webp'), linear-gradient(180deg, #b5fdff 0%, #b5faff 100%)");
-    const { runStreetTransition } = await import('../public/js/screen-fx.js?v=77a52322');
+    const { runStreetTransition } = await import('../public/js/screen-fx.js?v=1c36c7a1');
     const saved = { document: globalThis.document, raf: globalThis.requestAnimationFrame, window: globalThis.window, revoke: URL.revokeObjectURL };
     globalThis.document = { documentElement: Object.assign(new EventTarget(), { dataset: {} }) };
     globalThis.requestAnimationFrame = (cb) => setTimeout(cb, 0);

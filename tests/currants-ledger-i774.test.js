@@ -3,9 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { itemIcon } from '../public/js/inventory.js?v=f2b875a0';
-import { applyRewards } from '../public/js/quests.js?v=7defd68e';
+import { applyRewards } from '../public/js/quests.js?v=d6f49b84';
 import { creditQuoinStat } from '../public/js/quoins.js?v=42ba405b';
-import { SUBWAY_RIDE, payFare } from '../public/js/subway.js?v=a5efa28d';
+import { SUBWAY_RIDE, payFare } from '../public/js/subway.js?v=78cd4000';
 
 // The game's own copy of the ledger (its cache key makes it another module), so what the rules note lands in it.
 const KEYED = /currants-ledger\.js\?v=\w+/.exec(readFileSync(new URL('../public/js/features/currants-ledger-feature.js', import.meta.url), 'utf8'))[0];

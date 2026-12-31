@@ -19,7 +19,7 @@ import { before, describe, it } from 'node:test';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { skipDb } from './fixtures/mail-inbox/run.mjs';
 import { PHP, phpSkip } from './php.js';
-import { bindToolInventory, copyTags, normalizeToolConditionState, toolCopies } from '../public/js/tools.js?v=efaa113d';
+import { bindToolInventory, copyTags, normalizeToolConditionState, toolCopies } from '../public/js/tools.js?v=80a326a2';
 
 function database() {
   const env = String(process.env.GRODDLE_TEST_MYSQL || '').trim();

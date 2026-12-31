@@ -10,10 +10,10 @@ import { join } from 'node:path';
 import { BELLS_MAX, BELL_TEXT, bellRefusal, openedHtml, openedLine, ringBells, setBell } from '../public/js/project-bells.js?v=1ac76f4d';
 import { TRACKED_KINDS, contributedJobs, projectEntry, projectList, shareLine } from '../public/js/projects-tracker.js?v=3475891c';
 import { bellRow, nextNeeds } from '../public/js/ui/project-bell.js?v=ce2381c9';
-import { needRow, projectCard } from '../public/js/ui/projects-sheet.js?v=73e3a3ab';
+import { needRow, projectCard } from '../public/js/ui/projects-sheet.js?v=e7cd28b5';
 import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=a45bfb57';
 import { mergeHalls } from '../public/js/street-jobs-mp.js?v=0ca1646d';
-import { UPKEEP_IDS, mergeUpkeep } from '../public/js/upkeep.js?v=0bee8d4e';
+import { UPKEEP_IDS, mergeUpkeep } from '../public/js/upkeep.js?v=47d3c0bc';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -173,7 +173,7 @@ describe('I469: online, the server keeps the switches', () => {
       try { return { ok: true, status: 200, json: async () => JSON.parse(read(join('public', String(url).split('?')[0]))) }; } catch { return { ok: false, status: 404, json: async () => null }; }
     };
     try {
-      const { projectApi, streetJobsFeature } = await import('../public/js/features/street-jobs-feature.js?v=fcd3776c');
+      const { projectApi, streetJobsFeature } = await import('../public/js/features/street-jobs-feature.js?v=44f3430b');
       const on = {};
       const owed = {};
       const client = {

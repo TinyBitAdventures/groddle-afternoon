@@ -15,15 +15,15 @@
  * Esc, `,` and Done close it and focus goes back where it was. Its look is style.css's SETTINGS block.
  */
 import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=13805111';
-import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=42107061';
-import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=3b9f4238';
+import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=9bcf9946';
+import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=4e14012f';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
 import { SIDE_PANELS_HINT, SIDE_PANELS_LABEL, sidePanels } from '../side-panels.js?v=dd3595cb';
 import { KEEP_AWAKE_LABEL, KEEP_AWAKE_UNSUPPORTED, screenWake } from '../screen-wake.js?v=3fc6397e';
 import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=85bf37d6';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
-import { STREET_MAP_LABEL } from './street-minimap.js?v=a4f1c49e';
+import { STREET_MAP_LABEL } from './street-minimap.js?v=debf4364';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=f8e688e4';
 import {
   SAFE_GRAPHICS_LABEL,
@@ -50,7 +50,7 @@ import { focusBack } from './focus-return.js?v=da190597';
 import { BUTLER_VISITOR_SETTING } from '../butler-im.js?v=10b453f2';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 import { SIDE_HINT, SIDE_LABEL } from './social-side.js?v=1cde39f6';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, chatList, focusFollowsMouse } from './social-drawer.js?v=3b084c3d';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, chatList, focusFollowsMouse } from './social-drawer.js?v=b69e6ca0';
 
 export const SETTINGS_TITLE = 'Settings';
 

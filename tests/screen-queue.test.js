@@ -29,7 +29,7 @@ import {
   screenQueueHold,
   shuffleNewDayMessages,
   waitForScreenGates,
-} from '../public/js/screen-queue.js?v=b4a77e6b';
+} from '../public/js/screen-queue.js?v=14576d36';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(root, 'public');

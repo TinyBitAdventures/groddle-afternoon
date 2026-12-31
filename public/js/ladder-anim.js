@@ -17,7 +17,7 @@
  * ladder frame, moving or not.
  */
 
-import { avatarAnimState } from './avatar-anims.js?v=7fe9e3ff';
+import { avatarAnimState } from './avatar-anims.js?v=6f84ecbc';
 
 /** 'climb' while moving on the ladder, 'climbPause' at rest. */
 export function ladderAnimState(vy) {

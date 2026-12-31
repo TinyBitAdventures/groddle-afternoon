@@ -14,7 +14,7 @@
  * no sharp file stays crisp at a smaller size inside the same box instead of blurring at the full size.
  */
 import { PAGE_ART } from './page-art-list.js?v=7cfe5242';
-import { hiresIconUrl } from './icon-hires.js?v=f658ae16';
+import { hiresIconUrl } from './icon-hires.js?v=06107dec';
 
 /** Device px a picture may spend on one of its own pixels (tools/qa/ui-sharp.mjs SHARP_SLACK). */
 export const ART_SLACK = 1.25;

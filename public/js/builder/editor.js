@@ -42,7 +42,7 @@
  * Addresses: #draft=<id>&street=<key> opens a draft's street, #view=<tsid> a shipped street.
  * QA: window.groddleBuilderQA (state, with the effects' stats; camera, matchView, select, anchorOf, selectGeo, geoHandles).
  */
-import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=83bfc800';
+import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=d19b7340';
 import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight, navigableSignposts } from '../street-model.js?v=4ded635c';
 import { PLAYER_LIMITS } from './limits.js?v=05ead113';
 import { ensureStreetIndex, loadStreetData, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=d2ec8002';
@@ -73,7 +73,7 @@ import { layerRole } from './layer-role.js?v=e585f610';
 import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=3e6eb835';
 import * as textureUrls from '../textures.js?v=fd83a729';
 import { installPixiFixes } from '../pixi-fixes.js?v=61fd7b8a';
-import { installHiresDecos } from '../deco-hires.js?v=b8a7352d';
+import { installHiresDecos } from '../deco-hires.js?v=b04f0092';
 import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawCreatureMarkers, drawEffectMarkers, drawGadgetMarkers, strokeSegs } from './overlays.js?v=851163bd';
 import { EFFECT_WORDS, createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=aeb40207';
 import { effectInspector, rumbleSection } from './editor-effects.js?v=668c70cd';
@@ -85,8 +85,8 @@ import { creatureInspector } from './editor-creatures.js?v=4ea04d15';
 import { setLayerOffsets } from './geometry-handles.js?v=904cd7e1';
 import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, newCreature, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=904cd7e1';
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=bf7dece8';
-import { watchSelects } from '../combobox.js?v=e373bb50';
-import { createWalkMode } from './walk-mode.js?v=31e880b8';
+import { watchSelects } from '../combobox.js?v=b23026af';
+import { createWalkMode } from './walk-mode.js?v=d9fc457d';
 import { mountTools } from './editor-tools.js?v=3a1d6bd6';
 import { mountTips } from './editor-tips.js?v=875aa565';
 import { worldPoint } from './here-list.js?v=f0183ac6';
@@ -890,7 +890,7 @@ async function boot() {
   }
   function loadValidateMod() {
     if (S.validateModLoading) return;
-    S.validateModLoading = import('./validate.js?v=c8595dbe').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
+    S.validateModLoading = import('./validate.js?v=01b96083').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
   }
 
   /** The reach to draw: the validator's for a draft street, else the one worked out here. */
@@ -2715,7 +2715,7 @@ async function boot() {
   async function loadReach() {
     if (S.reachMod) return S.reachMod;
     if (loadReach.p) return loadReach.p;
-    loadReach.p = import('./reach-graph.js?v=f932e235').then((m) => { S.reachMod = m; S.geoDrawn = ''; return m; }).catch(() => {
+    loadReach.p = import('./reach-graph.js?v=8616f611').then((m) => { S.reachMod = m; S.geoDrawn = ''; return m; }).catch(() => {
       say('The reach map could not load.', 'bad');
       return null;
     });
@@ -2785,7 +2785,7 @@ async function boot() {
     // `new URL(...)` written here would not be keyed by tools/module-keys).
     if (!V.workerUrl) {
       if (!V.loading) {
-        V.loading = import('./validate-worker.js?v=34ef6eae').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
+        V.loading = import('./validate-worker.js?v=4c038691').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
       }
       return null;
     }

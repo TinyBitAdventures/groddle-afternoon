@@ -8,7 +8,7 @@
  * (groddle-afternoon-site src/BoxSlips.php), and says how long one may be: a site that says nothing keeps none,
  * so nothing is offered. Offline the box's own row keeps them (home-storage.js setSdbPrice).
  */
-import { AUCTION_TEXT, slipWords } from './auctions.js?v=628fbb5d';
+import { AUCTION_TEXT, slipWords } from './auctions.js?v=e55905b2';
 import { GROUND_NOTE_TEXT } from './ground-notes.js?v=1393e1f7';
 
 /** The longest slip offline, as the site's (LedgerAuction::SLIP_MAX). */

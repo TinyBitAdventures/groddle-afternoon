@@ -57,7 +57,7 @@ describe('G363: instances show no hub line', () => {
   });
 
   it('feature instances answer labelFor with no hub', async () => {
-    const { gwendolynRoom23Feature } = await import('../public/js/features/gwendolyn-room-23-feature.js?v=d2609291');
+    const { gwendolynRoom23Feature } = await import('../public/js/features/gwendolyn-room-23-feature.js?v=0f423c57');
     assert.deepEqual(gwendolynRoom23Feature.labelFor('GCR8MORFJI12IR4'), { street: 'Room 23', hub: '', hubId: '79' });
     assert.equal(gwendolynRoom23Feature.labelFor('GTJ10M515812V0C'), null, 'Corridor Five keeps its hub');
     const street = { tsid: 'GCR8MORFJI12IR4', hubName: 'Tower Quest' };
@@ -71,7 +71,7 @@ describe('G363: instances show no hub line', () => {
 
 describe('G363: the tower challenge rooms (instances of one, G945) show no hub line', () => {
   it('Rooms 4, 8 and 16: "Entering Room 8", bar "Room 8" (footage OT-ogX7zIEo 1:42, 7:42); Room 15 and the Ventilation Room keep theirs', async () => {
-    const { towerRoomsFeature } = await import('../public/js/features/tower-rooms-feature.js?v=deb11c4d');
+    const { towerRoomsFeature } = await import('../public/js/features/tower-rooms-feature.js?v=ed9242de');
     const rooms = { GIF1Q6PMN7123NQ: 'Room 4', GIF1FHA10312KLV: 'Room 8', GTJ11V9DK812UNL: 'Room 16' };
     for (const [tsid, label] of Object.entries(rooms)) {
       assert.deepEqual(towerRoomsFeature.labelFor(tsid), { street: label, hub: '', hubId: '77' }, label);
@@ -93,7 +93,7 @@ describe('G352: the two snap captions (Austin 2026-10-28: one-off approval)', ()
     const src = read('js/quest-rooms/being-watched.js');
     assert.match(src, /Flickr 8270858639/);
     assert.match(src, /Austin 2026-10-28: one-off approval/);
-    const { CAPTION, FLOOR } = await import('../public/js/quest-rooms/being-watched.js?v=b40b5272');
+    const { CAPTION, FLOOR } = await import('../public/js/quest-rooms/being-watched.js?v=e80f806d');
     assert.equal(CAPTION.text, "Ever feel like you're being watched?");
     assert.ok(CAPTION.y < FLOOR && FLOOR - CAPTION.y <= 220);
     assert.match(src, /world\.addChild\(kit\.label\(PIXI, CAPTION\.text, CAPTION\.x, CAPTION\.y, \{ size: 17, fill: 0xffffff/);
@@ -104,7 +104,7 @@ describe('G352: the two snap captions (Austin 2026-10-28: one-off approval)', ()
     assert.match(src, /Flickr 8264519059/);
     assert.match(src, /Flickr 8273330942/);
     assert.match(src, /Austin 2026-10-28: one-off approval/);
-    const { WINTER_WALK_CAPTION, WINTER_WALK_CAMP, WINTER_WALK_FLOOR_Y, WINTER_WALK_BOUNDS } = await import('../public/js/winter-walk-streets.js?v=ee822dff');
+    const { WINTER_WALK_CAPTION, WINTER_WALK_CAMP, WINTER_WALK_FLOOR_Y, WINTER_WALK_BOUNDS } = await import('../public/js/winter-walk-streets.js?v=b00dd0c7');
     assert.equal(WINTER_WALK_CAPTION.lines.join(' '), 'Have you ever heard the ding-a-ling-ling sound icicles make when you tappity-tap them?');
     assert.ok(WINTER_WALK_CAPTION.x > WINTER_WALK_CAMP.tent && WINTER_WALK_CAPTION.x < WINTER_WALK_BOUNDS.r);
     assert.ok(WINTER_WALK_CAPTION.y < WINTER_WALK_FLOOR_Y);
@@ -119,8 +119,8 @@ describe('G352: the two snap captions (Austin 2026-10-28: one-off approval)', ()
   });
 
   it('no em-dashes in the captions', async () => {
-    const { CAPTION } = await import('../public/js/quest-rooms/being-watched.js?v=b40b5272');
-    const { WINTER_WALK_CAPTION } = await import('../public/js/winter-walk-streets.js?v=ee822dff');
+    const { CAPTION } = await import('../public/js/quest-rooms/being-watched.js?v=e80f806d');
+    const { WINTER_WALK_CAPTION } = await import('../public/js/winter-walk-streets.js?v=b00dd0c7');
     assert.ok(!/[—–]/.test(CAPTION.text + WINTER_WALK_CAPTION.lines.join('')));
   });
 });

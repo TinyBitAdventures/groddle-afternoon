@@ -8,7 +8,7 @@
  * and the player menu in main.js (3590-3646).
  */
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { PLAYER_REPORT_TEXT } from './player-report.js?v=ae564271';
+import { PLAYER_REPORT_TEXT } from './player-report.js?v=d52afad8';
 
 /** config_prod.js:1276 buddy_limit. */
 export const BUDDY_LIMIT = 1000;

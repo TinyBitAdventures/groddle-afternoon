@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { closestTarget } from '../public/js/powders.js?v=8e43cb43';
-import { OVERLAY_USES } from '../public/js/overlays.js?v=e70fb683';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=d54b7448';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=102d746f';
+import { closestTarget } from '../public/js/powders.js?v=fea17e78';
+import { OVERLAY_USES } from '../public/js/overlays.js?v=924ecd7a';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=43d196ff';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=446b96d8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

@@ -23,7 +23,7 @@
  */
 
 import { addItem, countItem, removeItem } from './inventory.js?v=f2b875a0';
-import { getToolCondition, receiveToolCopy, setToolRemaining, toolCopies } from './tools.js?v=efaa113d';
+import { getToolCondition, receiveToolCopy, setToolRemaining, toolCopies } from './tools.js?v=80a326a2';
 import { distillingBonus, hasMasterAssembler, hasMasterExploder, machinePartInstallMs } from './imagination-effects.js?v=97efb054';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 

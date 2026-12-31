@@ -19,7 +19,7 @@
  * QA: canvas data playerReport (open:<id>, sent:<id>:<ticket>, refused:<code>).
  */
 
-import { BUDDY_CHAT_BASE } from './buddy-chats.js?v=00000000';
+import { BUDDY_CHAT_BASE } from './buddy-chats.js?v=74ceb18c';
 
 /** A note's length (PlayerReports::NOTE_MAX). */
 export const PLAYER_REPORT_NOTE_MAX = 500;

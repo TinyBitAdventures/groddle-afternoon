@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { FURNITURE_ANIM as SWF_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
 import { FURNITURE_ANIM_MADE } from '../../public/js/furniture-anim-made.js?v=f0681c48';
 import { ITEM_ANIM } from '../../public/js/item-anim-data.js?v=3e298536';
-import { potionBottleSheet } from '../../public/js/potion-bottles.js?v=17925871';
+import { potionBottleSheet } from '../../public/js/potion-bottles.js?v=d3914cfb';
 import { powderShakerSheet } from '../../public/js/powder-shakers.js?v=eb433855';
 import { nodeToolSheet } from '../../public/js/node-tools.js?v=47a93d54';
 import { stylesOf } from './styles.mjs';

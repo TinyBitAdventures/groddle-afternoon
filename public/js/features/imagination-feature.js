@@ -60,17 +60,17 @@ import {
   resolvePinnedSlot,
   togglePinCard,
   upgradeDisplayName,
-} from '../imagination.js?v=ae8fe7ed';
+} from '../imagination.js?v=e6e123db';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=97efb054';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
-import { rescaleStudiesForLearningModifier } from '../skills.js?v=74b8ff8f';
+import { rescaleStudiesForLearningModifier } from '../skills.js?v=b036e793';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=6355d529';
-import { hellFeature } from './hell-feature.js?v=b887b7ad';
+import { hellFeature } from './hell-feature.js?v=e16b3d37';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=d972ce52';
-import { skillTitle } from '../skill-tree.js?v=9d65591f';
-import { getSkillCatalog } from '../content-catalogs.js?v=102d746f';
+import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=5008a2d6';
+import { skillTitle } from '../skill-tree.js?v=e404fadd';
+import { getSkillCatalog } from '../content-catalogs.js?v=446b96d8';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
 import { statAmount, statIconSvg } from '../stat-icons.js?v=bda12122';

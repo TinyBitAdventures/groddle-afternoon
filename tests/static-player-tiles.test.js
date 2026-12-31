@@ -22,7 +22,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeList } from '../public/js/buddies.js';
+import { normalizeList } from '../public/js/buddies.js?v=b2348885';
 import { HAS_SITE, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

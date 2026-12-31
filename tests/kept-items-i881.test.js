@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { KEPT_TEXT, LEAVING_VERB, keptFree, keptReason, normalizeKept, pruneKept } from '../public/js/kept-items.js?v=2c76e80b';
-import { layoutPack, normalizePrefs } from '../public/js/pack-slots.js?v=72edcf38';
+import { KEPT_TEXT, LEAVING_VERB, keptFree, keptReason, normalizeKept, pruneKept } from '../public/js/kept-items.js?v=1d6b22d9';
+import { layoutPack, normalizePrefs } from '../public/js/pack-slots.js?v=7129d88f';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 
 const read = (p) => readFileSync(new URL(`../public/js/${p}`, import.meta.url), 'utf8');

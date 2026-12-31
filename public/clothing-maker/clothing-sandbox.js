@@ -5,14 +5,14 @@
  * clean solid backgrounds, live-fit on an animated Glitchen, and save/export packs.
  */
 
-import { ANIMS } from '../js/avatar-anims.js?v=7fe9e3ff';
-import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=d7f41dd5';
+import { ANIMS } from '../js/avatar-anims.js?v=6f84ecbc';
+import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=86ded78d';
 import { createClaudePanel } from './claude-panel.js?v=013853da';
 import { OUTFIT_SLOTS } from '../js/outfit-svg.js?v=d3925df4';
-import { createReskinPanel } from './reskin-panel.js?v=2fdc5857';
-import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=5375d90f';
+import { createReskinPanel } from './reskin-panel.js?v=c9182c5b';
+import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=7acfdd8b';
 import { drawListBounds, sleeveHidesBracelet } from '../js/avatar-rig.js?v=c3559f28';
-import { createMinnAccountCore } from '../js/minn-account-core.js?v=d861154d';
+import { createMinnAccountCore } from '../js/minn-account-core.js?v=c2f80783';
 import {
   DEFAULT_CLEAN,
   DEFAULT_FIT,
@@ -29,7 +29,7 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../js/clothing-sandbox.js?v=15cd62f5';
+} from '../js/clothing-sandbox.js?v=a82d53d4';
 
 const AVATAR_DIR = '../assets/avatar/';
 const SOLO_APPEARANCE_KEY = 'groddle.avatar.appearance.v1';

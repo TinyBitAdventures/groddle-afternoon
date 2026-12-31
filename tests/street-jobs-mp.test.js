@@ -15,8 +15,8 @@ import { join } from 'node:path';
 import { SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
-import { UPKEEP_IDS, UPKEEP_JOBS } from '../public/js/upkeep.js?v=0bee8d4e';
+import { TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=a0b3924b';
+import { UPKEEP_IDS, UPKEEP_JOBS } from '../public/js/upkeep.js?v=47d3c0bc';
 import {
   APPLIED_KEEP,
   applyWorld,

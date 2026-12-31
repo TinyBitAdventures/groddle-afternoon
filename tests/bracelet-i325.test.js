@@ -5,13 +5,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import {
   applyCM, BRACELET_ROW, colorMatrixFor, expandRig, frameDrawList, lookMatrices, mergeIdleRig, rowsWithBracelet, sleeveHidesBracelet, slotAssignments, transformBounds,
 } from '../public/js/avatar-rig.js?v=c3559f28';
-import { catalogItem, defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=5375d90f';
-import { applyClothing, applyFaceLook, clothingKey, extractClothing, takeOffClothes } from '../public/js/clothing-sets.js?v=321e0b40';
+import { catalogItem, defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=7acfdd8b';
+import { applyClothing, applyFaceLook, clothingKey, extractClothing, takeOffClothes } from '../public/js/clothing-sets.js?v=1c13a073';
 import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=4606154a';
-import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=a080f543';
-import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=bbab8d5b';
-import { cleanLook } from '../public/js/your-looks.js?v=fe779fc3';
-import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=15cd62f5';
+import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=31669b07';
+import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=0b024811';
+import { cleanLook } from '../public/js/your-looks.js?v=36adefd8';
+import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=a82d53d4';
 import { buildReskinArticle, RESKIN_SLOTS } from '../public/js/clothing-reskin.js?v=a8b707a0';
 import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=d3925df4';
 import { withBracelets } from '../tools/bracelets/build.mjs';

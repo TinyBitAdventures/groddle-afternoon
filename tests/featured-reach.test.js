@@ -9,9 +9,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { featuredFromServer, featuredInReach } from '../public/js/featured-project.js?v=01644796';
+import { featuredFromServer, featuredInReach } from '../public/js/featured-project.js?v=41b32d1e';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=47e24943';
-import { TELEPORTERS } from '../public/js/hidden-floors.js?v=4897818e';
+import { TELEPORTERS } from '../public/js/hidden-floors.js?v=a7cefd21';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 
 const root = join(import.meta.dirname, '..');

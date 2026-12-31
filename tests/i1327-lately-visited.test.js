@@ -4,8 +4,8 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { LATELY_MAX, agoText, latelyVisited, mapSearchStreets } from '../public/js/map-graph.js';
-import { shownOptions } from '../public/js/combobox.js';
+import { LATELY_MAX, agoText, latelyVisited, mapSearchStreets } from '../public/js/map-graph.js?v=c0139a28';
+import { shownOptions } from '../public/js/combobox.js?v=b23026af';
 
 const MIN = 60000;
 const NOW = 1_000_000 * MIN;

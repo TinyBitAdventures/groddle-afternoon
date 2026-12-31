@@ -10,7 +10,7 @@
  * its pass on every connect. An older server never answers small_show: the drink is then this page's own
  * (as in solo), and the others see you full size.
  */
-import { POCKET_SIZE, POCKET_SIZE_ITEM, SMALL_MS, SMALL_SCALE, SMALL_TEXT, savedSmall, smallLeft } from '../small-potion.js?v=00000000';
+import { POCKET_SIZE, POCKET_SIZE_ITEM, SMALL_MS, SMALL_SCALE, SMALL_TEXT, savedSmall, smallLeft } from '../small-potion.js?v=c918e6d0';
 import { ensureItem } from '../inventory.js?v=f2b875a0';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';

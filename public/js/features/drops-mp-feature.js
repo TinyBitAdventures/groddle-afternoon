@@ -91,7 +91,7 @@ import { stackUnits } from '../whole-stack.js?v=e0d42ac2';
 import { pileMaxOf } from '../world-items.js?v=3a3a4c68';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
 import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropLockedNow, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isOwnerOnlyStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=ad8b45ea';
-import { greyPickup, rarePickupRule } from '../ground-rules.js?v=6c34fd9d';
+import { greyPickup, rarePickupRule } from '../ground-rules.js?v=db8377ba';
 import { TREEHOUSE_STORE_TEXT, inTreehouseStore } from '../treehouse-store.js?v=f6203f08';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';

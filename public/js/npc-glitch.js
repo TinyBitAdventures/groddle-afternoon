@@ -16,9 +16,9 @@
  * has used for IDLE_SHEET_KEEP_MS, and every sheet of a look with no live
  * Glitch for LOOK_KEEP_MS, are freed outright.
  */
-import { ANIMS, ANIM_FPS, EMOTIONS, EMOTION_MS, FALL_LOOP, IDLES_TO_RANDOM, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, SHEET_FRAMES, STAND_ANIM, frameRef } from './avatar-anims.js?v=7fe9e3ff';
+import { ANIMS, ANIM_FPS, EMOTIONS, EMOTION_MS, FALL_LOOP, IDLES_TO_RANDOM, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, SHEET_FRAMES, STAND_ANIM, frameRef } from './avatar-anims.js?v=6f84ecbc';
 import { NPC_GLITCH_HIRES, NPC_GLITCH_SHEETS } from './npc-glitch-sheets.js?v=3efdb3d0';
-import { mulberry32, nameSeed, npcIdFor, npcIdleTiming } from './npc-glitch-looks.js?v=6e0a2de4';
+import { mulberry32, nameSeed, npcIdFor, npcIdleTiming } from './npc-glitch-looks.js?v=f5c05059';
 import { frameTexture, holdSource, onLoaded, releaseTexture } from './textures.js?v=fd83a729';
 import { anchorBottomCentre } from './sprite-feet.js?v=1f6b0bc4';
 

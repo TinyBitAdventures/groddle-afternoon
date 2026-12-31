@@ -11,7 +11,7 @@
 
 import { fireplaceLit, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { hasUnderLight, ownLightOf, pieceLightLevel } from './home-lights.js?v=4e652ca3';
-import { isYardPiece } from './home-campfire.js?v=a66888d7';
+import { isYardPiece } from './home-campfire.js?v=70227af3';
 
 /** The kinds of light (js/home-night.js LIGHT_KINDS) that are somebody's lamp left on. */
 export const LAMP_KINDS = Object.freeze(['lamp', 'fire']);

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createDiscoveryDeck, deckCountText } from '../public/js/item-discovery-deck.js';
+import { createDiscoveryDeck, deckCountText } from '../public/js/item-discovery-deck.js?v=f204cb12';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

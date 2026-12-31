@@ -105,7 +105,7 @@ import { receiptCopy } from '../player-mail.js?v=98f9fcf9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=1393e1f7';
 import { openReportView } from '../note-view.js?v=8406cba4';
-import { readNoteWords } from './street-furniture-feature.js?v=89117533';
+import { readNoteWords } from './street-furniture-feature.js?v=93bfe254';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
 import { copyIcon } from '../books.js?v=f2ac25be';
 

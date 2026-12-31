@@ -21,9 +21,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STRAY_FALLBACK_TSID, normalizeInstanceSave, strayWayOut } from '../public/js/quest-instance.js?v=f80656d6';
 import { BUILT_ROOMS, ROOM_STREETS, roomForStreet, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { FIRST_SKILLS } from '../public/js/newxp.js?v=58af14e1';
-import { slashPlan } from '../public/js/slash-commands.js?v=6188e52a';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=0dbe0ae8';
+import { FIRST_SKILLS } from '../public/js/newxp.js?v=83b985c1';
+import { slashPlan } from '../public/js/slash-commands.js?v=9bec2ec9';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=8b859891';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -25,7 +25,7 @@
  * Nothing shows where the right edge was; the box stops just past that Egg Plant.
  */
 
-import { LETTER_WEIGHTS, sauceLetterOverlay } from './potions.js?v=67a0c80a';
+import { LETTER_WEIGHTS, sauceLetterOverlay } from './potions.js?v=ddd367ee';
 
 export const THORNFAD_LAYERS_TSID = 'GCR12NU45AM12BB';
 

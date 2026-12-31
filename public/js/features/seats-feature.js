@@ -93,17 +93,17 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=db15f807';
-import { pieceLabel } from '../furniture-upgrades.js?v=528c4a98';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=3a19710d';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=a0e444d4';
+import { pieceLabel } from '../furniture-upgrades.js?v=16a6c0b7';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=cbf4c490';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=75d31c1b';
-import { DANCE_POSE, DANCE_TEXT, danceSeat } from '../dance.js?v=00000000';
-import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=7fe9e3ff';
-import { homesFeature } from './homes-feature.js?v=4a7b375e';
+import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=dc7cabc7';
+import { DANCE_POSE, DANCE_TEXT, danceSeat } from '../dance.js?v=3984a4c4';
+import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
+import { homesFeature } from './homes-feature.js?v=90586b71';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
-import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=a5efa28d';
+import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=78cd4000';
 import { decoSeatIcon, decoSeatLabel, mapSeat, seatClassIcon, streetDecoSeats } from '../deco-seats.js?v=04999961';
 import { rimSolidParts } from '../rim-hard.js?v=71380c5f';
 

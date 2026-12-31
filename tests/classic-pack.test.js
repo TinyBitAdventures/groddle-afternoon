@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stepIndex, packKey } from '../public/js/classic/classic-pack.js?v=e9195054';
+import { stepIndex, packKey } from '../public/js/classic/classic-pack.js?v=229ac508';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

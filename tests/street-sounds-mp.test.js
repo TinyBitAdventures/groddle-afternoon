@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STREET_SOUND, STREET_SOUND_EVERY_MS, streetSoundEvent, streetSoundsFor } from '../public/js/street-sounds-mp.js?v=795c3f81';
 import { createEventRuntime, dueEventTimers, echoLight, runLocationEvent, sharedSoundEvents } from '../public/js/location-events.js?v=51d98b1c';
-import { locationEventsApi, locationEventsFeature } from '../public/js/features/location-events-feature.js?v=18d45e4d';
+import { locationEventsApi, locationEventsFeature } from '../public/js/features/location-events-feature.js?v=7a57d758';
 import { streetSoundsData } from '../tools/build-realtime-street-sounds.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

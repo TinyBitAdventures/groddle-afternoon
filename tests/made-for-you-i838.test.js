@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import test, { before, describe, it } from 'node:test';
-import { askMade, bindMade, madeChoice, madeFor, madeLook, madeVersion, normalizeMade, ownMade, readMade, setMadeChoice } from '../public/js/made-for-you.js?v=252637e0';
-import { MADE_TEXT, slotState, versionsOf, wearable } from '../public/js/features/made-for-you-feature.js?v=1b20c615';
+import { askMade, bindMade, madeChoice, madeFor, madeLook, madeVersion, normalizeMade, ownMade, readMade, setMadeChoice } from '../public/js/made-for-you.js?v=7500780e';
+import { MADE_TEXT, slotState, versionsOf, wearable } from '../public/js/features/made-for-you-feature.js?v=68910180';
 import { LAB_COATS, LAB_COATS_FROM } from '../public/js/lab-coats.js?v=96930e6d';
 import { PHP, HAS_PHP, phpSkip } from './php.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
@@ -232,8 +232,8 @@ describe('the site: one slot a tester', { skip }, () => {
 });
 
 test('a player who was given a set is told so when they sign in, tester or not', async () => {
-  const { createMinnAccount } = await import('../public/js/minn-account.js?v=a64983d0');
-  const { bootDataFrom } = await import('../public/js/online-boot.js?v=b37d1a34');
+  const { createMinnAccount } = await import('../public/js/minn-account.js?v=f4cadf59');
+  const { bootDataFrom } = await import('../public/js/online-boot.js?v=d5f10131');
   const answers = (madeForYou) => async (url) => {
     const u = String(url);
     const body = u.includes('rest-nonce') ? 'abcdef0123' : JSON.stringify(u.includes('/me') ? { signedIn: true, player: { id: 11, name: 'Cy' }, madeForYou } : { success: false });

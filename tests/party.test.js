@@ -22,9 +22,9 @@ import {
   normalizeParty,
   partiersLine,
   partyCommand,
-} from '../public/js/party.js?v=f187adbc';
-import { partyFeature } from '../public/js/features/party-feature.js?v=fdb06954';
-import { FEATURES } from '../public/js/features/index.js?v=566357da';
+} from '../public/js/party.js?v=99127950';
+import { partyFeature } from '../public/js/features/party-feature.js?v=0a2ae158';
+import { FEATURES } from '../public/js/features/index.js?v=07450919';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

@@ -13,10 +13,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { POWDER_SHAKE, powderShakerSheet } from '../public/js/powder-shakers.js?v=eb433855';
-import { POWDERS } from '../public/js/powders.js?v=8e43cb43';
+import { POWDERS } from '../public/js/powders.js?v=fea17e78';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
-import { packedCell, packedDurationMs, packedFrameAt } from '../public/js/packed-sheets.js?v=c7deafaa';
-import { itemOverlayPlacement } from '../public/js/item-overlay.js?v=7fd7b034';
+import { packedCell, packedDurationMs, packedFrameAt } from '../public/js/packed-sheets.js?v=04c1565a';
+import { itemOverlayPlacement } from '../public/js/item-overlay.js?v=64dd3ee4';
 import { PLAYER_VERBS } from '../public/js/player-verbs-mp.js?v=679277c4';
 import { imageSize } from '../tools/image-size.mjs';
 

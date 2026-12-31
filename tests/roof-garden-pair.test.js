@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import * as C from '../public/js/home-cultivation.js?v=491aba5a';
-import { swapCultivations } from '../public/js/home-arrange.js?v=c6410f1f';
-import { keepModelHome } from '../public/js/model-home-rooms.js?v=7623dd93';
+import * as C from '../public/js/home-cultivation.js?v=78d2e3e0';
+import { swapCultivations } from '../public/js/home-arrange.js?v=cb69fec0';
+import { keepModelHome } from '../public/js/model-home-rooms.js?v=417b734e';
 
 const file = JSON.parse(readFileSync(new URL('../public/assets/home-interiors/alakol-large.json', import.meta.url), 'utf8'));
 keepModelHome('alakol-large', file);

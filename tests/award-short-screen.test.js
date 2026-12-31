@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bodyFade, bodyFit } from '../public/js/ui/moment-card.js?v=0f086dbc';
+import { bodyFade, bodyFit } from '../public/js/ui/moment-card.js?v=92b9682f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');

@@ -14,7 +14,7 @@ import { after, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
+import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
@@ -32,7 +32,7 @@ const hadImage = 'Image' in globalThis;
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = { baseURI: 'https://groddle.localhost/play/online/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
-const { lotArt, ownersPending, quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=9ba2f59f');
+const { lotArt, ownersPending, quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=9f9fc702');
 after(() => {
   for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
   if (!hadImage) delete globalThis.Image;

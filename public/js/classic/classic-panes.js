@@ -24,13 +24,13 @@
  *   (RightSideView.as 1166). The choice is kept on this device; it is closed by default.
  * Everything here shows only under Classic (inline display, so Modern is untouched).
  */
-import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=d42b6208';
+import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=9bcf9946';
 import { classicArtUrl } from './classic-art.js?v=37201593';
-import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=28798dc4';
-import { bindCommandList } from '../ui/command-list.js?v=ee07399c';
-import { bindChatPicker } from '../ui/chat-picker.js?v=52b0a039';
+import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=d93172fe';
+import { bindCommandList } from '../ui/command-list.js?v=80b4252b';
+import { bindChatPicker } from '../ui/chat-picker.js?v=3d4b04e5';
 import { knownNames } from '../chat-mentions.js?v=3adc784d';
-import { handleChatHoverFocus } from '../ui/social-drawer.js?v=cedfdc74';
+import { handleChatHoverFocus } from '../ui/social-drawer.js?v=b69e6ca0';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */

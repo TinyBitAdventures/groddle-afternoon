@@ -37,17 +37,17 @@ import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed39
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=bd836a40';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=69600f67';
 import { HALL_FURNITURE_KIT, LIBRARY_KIT } from './group-hall-furniture.js?v=efc6c979';
-import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=b75a897d';
+import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=5196478a';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=db15f807';
-import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=528c4a98';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=a0e444d4';
+import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=16a6c0b7';
 import { HOUSE_RADIO_ART } from './house-radio.js?v=38b3635f';
 import { footOf } from './sprite-feet.js?v=1f6b0bc4';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
-import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, toolCopies } from './tools.js?v=efaa113d';
+import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, toolCopies } from './tools.js?v=80a326a2';
 import { freeOf, freeVerb } from './hall-free-box.js?v=9a795c32';
 import { isTrophyDecor } from './home-trophies.js?v=32b2753f';
-import { tradeRefusal } from './tradeable.js?v=2e257171';
+import { tradeRefusal } from './tradeable.js?v=74913b08';
 
 /** The hall's room: its realtime street id and its job. */
 export const HALL_ROOM_PREFIX = 'HALLCLUB_';

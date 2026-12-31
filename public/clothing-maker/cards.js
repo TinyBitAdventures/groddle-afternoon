@@ -4,9 +4,9 @@
  * this script the card shows the drawing itself. Read only: the look comes from me/look (the same the map
  * maker's Walk uses), else this browser's solo look, else the default.
  */
-import { loadCatalog, paintPreview, prepareLook } from '../js/avatar-compositor.js?v=d7f41dd5';
-import { defaultVectorFields, resolveLook } from '../js/avatar-looks.js?v=5375d90f';
-import { applyCustomArticlesToLook } from '../js/clothing-sandbox.js?v=15cd62f5';
+import { loadCatalog, paintPreview, prepareLook } from '../js/avatar-compositor.js?v=86ded78d';
+import { defaultVectorFields, resolveLook } from '../js/avatar-looks.js?v=7acfdd8b';
+import { applyCustomArticlesToLook } from '../js/clothing-sandbox.js?v=a82d53d4';
 import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../js/outfit-svg.js?v=d3925df4';
 
 const DIR = new URL('../assets/avatar/', import.meta.url).pathname;

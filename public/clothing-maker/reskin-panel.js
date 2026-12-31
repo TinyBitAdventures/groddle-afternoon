@@ -4,8 +4,8 @@
  * are in js/clothing-reskin.js; this file is the tab, the assets it loads and the closet's real-piece entries.
  */
 
-import { loadArticleCopy } from '../js/avatar-compositor.js?v=d7f41dd5';
-import { offeredArticles } from '../js/avatar-looks.js?v=5375d90f';
+import { loadArticleCopy } from '../js/avatar-compositor.js?v=86ded78d';
+import { offeredArticles } from '../js/avatar-looks.js?v=7acfdd8b';
 import {
   HIGHLIGHT_HEX,
   PATTERN_SCALE_MAX,
@@ -21,7 +21,7 @@ import {
   reskinSwatches,
   shadeRgb,
 } from '../js/clothing-reskin.js?v=a8b707a0';
-import { sanitizePastedSvg } from '../js/clothing-sandbox.js?v=15cd62f5';
+import { sanitizePastedSvg } from '../js/clothing-sandbox.js?v=a82d53d4';
 
 const AVATAR_DIR = '../assets/avatar/';
 

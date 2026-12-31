@@ -6,9 +6,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ecedba4a';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b69e6ca0';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=4d12e5a3';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=3392a3bc';
 import { memoryStore, page } from './social-fake-dom.js';
 
 /** The windows over the game that keep the keys. */

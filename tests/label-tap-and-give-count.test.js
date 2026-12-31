@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
-import { tipTapped } from '../public/js/world-tip.js?v=211f6aca';
+import { tipTapped } from '../public/js/world-tip.js?v=97fdfaf4';
 import { touchPrompt } from '../public/js/touch-controls.js?v=c7f6f301';
 
 const root = join(import.meta.dirname, '..');

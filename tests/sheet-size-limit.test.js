@@ -20,7 +20,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { imageSize } from '../tools/image-size.mjs';
-import { SMALL_GPU_DECOS, SMALL_GPU_MAX_SIDE } from '../public/js/deco-small-list.js?v=3a64b1b2';
+import { SMALL_GPU_DECOS, SMALL_GPU_MAX_SIDE } from '../public/js/deco-small-list.js?v=bcbf9c16';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const MAX_SIDE = 4096;

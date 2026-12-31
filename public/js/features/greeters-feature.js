@@ -39,7 +39,7 @@
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { countWords } from '../words.js?v=274023af';
-import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=a224f761';
+import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=738a59f1';
 import {
   BACKUP_ASK_SECONDS,
   BADGE,
@@ -63,12 +63,12 @@ import {
   topUpPlan,
   toppedUpText,
   twigVerbs,
-} from '../greeters.js?v=4e79254e';
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+} from '../greeters.js?v=d61e3914';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
-import { readHomeStreet } from '../neighbours-mp.js?v=3a19710d';
+import { readHomeStreet } from '../neighbours-mp.js?v=cbf4c490';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=4aa2dfa1';
+import { giveCarriedNote } from './street-furniture-feature.js?v=93bfe254';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
 import { peopleWindow, swBtn, swEl, swIcon, swRow } from '../ui/social-window.js?v=71429057';
 

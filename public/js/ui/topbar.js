@@ -23,18 +23,18 @@
  */
 import { LOCATION_NAME_EVENT } from '../location-name.js?v=6c24fd9d';
 import { energyGaugeStep, moodGauge, vitalLevel, vitalTitle } from '../vitals.js?v=5efac5f3';
-import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=7aa67f71';
-import { AUDIO_DEFAULTS, loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=90cc4e84';
+import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=13805111';
+import { AUDIO_DEFAULTS, loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=02e3771f';
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
-import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=4a3abaf9';
+import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=f795781f';
 import { PHONE_ZOOM_HINT, ZOOM_FIXED_NOTE, ZOOM_KEYS_HINT, ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, phoneSideways, phoneZoomEnds, phoneZoomLabel, phoneZoomValueText, zoomKeysHint, zoomLabel, zoomValueText } from '../world-zoom.js?v=eb181164';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
-import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=89b9189e';
+import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=debf4364';
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
-import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=50f7d005';
-import { createSettingsWindow } from './settings-window.js?v=6f0e49b5';
+import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=b2943142';
+import { createSettingsWindow } from './settings-window.js?v=739a4bbd';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([

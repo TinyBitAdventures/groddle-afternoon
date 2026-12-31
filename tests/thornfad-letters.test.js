@@ -7,11 +7,11 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LETTER_BOX, LETTER_INDICATOR, THORNFAD_LAYERS_TSID, inLetterBox, isThornfadLayers, letterOverlayKey, parseForcedLetter, rollStreetLetter } from '../public/js/thornfad-letters.js?v=86f29153';
-import { LETTER_WEIGHTS } from '../public/js/potions.js?v=67a0c80a';
-import { LETTER_WORDS, LETTER_WORD_OFF, OVERLAY_EMOTES, letterFromWord, letterWord } from '../public/js/realtime-client.js?v=44d9ebaa';
-import { thornfadLettersFeature, onRemoteLetter } from '../public/js/features/thornfad-letters-feature.js?v=74c56c02';
-import { OVERLAY_USES } from '../public/js/overlays.js?v=e70fb683';
+import { LETTER_BOX, LETTER_INDICATOR, THORNFAD_LAYERS_TSID, inLetterBox, isThornfadLayers, letterOverlayKey, parseForcedLetter, rollStreetLetter } from '../public/js/thornfad-letters.js?v=27583fc2';
+import { LETTER_WEIGHTS } from '../public/js/potions.js?v=ddd367ee';
+import { LETTER_WORDS, LETTER_WORD_OFF, OVERLAY_EMOTES, letterFromWord, letterWord } from '../public/js/realtime-client.js?v=3b7722aa';
+import { thornfadLettersFeature, onRemoteLetter } from '../public/js/features/thornfad-letters-feature.js?v=c1fd9048';
+import { OVERLAY_USES } from '../public/js/overlays.js?v=924ecd7a';
 import { LETTER_KEYS, OVERLAYS } from '../tools/overlays/build.mjs';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

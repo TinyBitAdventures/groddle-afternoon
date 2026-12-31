@@ -11,11 +11,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=566357da'; // the item catalog (the Greeter Twig's name)
-import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=db15f807';
-import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=f43eb34f';
-import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=b925385e';
-import { NO_BAG_CLASSES } from '../public/js/pack-slots-data.js?v=2ea13a50';
+import '../public/js/features/index.js?v=07450919'; // the item catalog (the Greeter Twig's name)
+import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=a0e444d4';
+import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=a15fcda0';
+import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=985fbdc8';
+import { NO_BAG_CLASSES } from '../public/js/pack-slots-data.js?v=f8e7a16b';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

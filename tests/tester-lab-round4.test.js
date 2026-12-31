@@ -60,16 +60,16 @@ const {
   piecePlatRows,
   placeFurniture,
   platLineY,
-} = await import('../public/js/home-decor.js?v=db15f807');
+} = await import('../public/js/home-decor.js?v=a0e444d4');
 const {
   houseBarriers,
   housePlatforms,
   refreshFurnitureBarriers,
   refreshFurnitureLines,
   visitorHomeScene,
-} = await import('../public/js/features/homes-feature.js?v=4a7b375e');
+} = await import('../public/js/features/homes-feature.js?v=90586b71');
 const { barriersScreen, isSteepSide } = await import('../public/js/street-model.js?v=4ded635c');
-const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=a8bbd053');
+const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=bc7656c0');
 const { physicsMultipliers } = await import('../public/js/location-events.js?v=51d98b1c');
 const {
   TESTER_LAB_LOW_GRAVITY_MS,
@@ -77,16 +77,16 @@ const {
   TESTER_LAB_LOW_GRAVITY_SETTING,
   TESTER_LAB_TEXT,
   TESTER_LAB_TSID,
-} = await import('../public/js/tester-lab.js?v=80a7d6ca');
-const { enterWeirdRoom, leaveTesterLab, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=dd6abec7');
-const { itemVerbsMoreFeature, runMoreVerb } = await import('../public/js/features/item-verbs-more-feature.js?v=c7817112');
+} = await import('../public/js/tester-lab.js?v=a0fdd613');
+const { enterWeirdRoom, leaveTesterLab, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=02ba748a');
+const { itemVerbsMoreFeature, runMoreVerb } = await import('../public/js/features/item-verbs-more-feature.js?v=f511cb91');
 const {
   FURNITURE_UPGRADES,
   UPGRADE_TEXT,
   applyUpgrade,
   listUpgrades,
   saveButtonText,
-} = await import('../public/js/furniture-upgrades.js?v=528c4a98');
+} = await import('../public/js/furniture-upgrades.js?v=16a6c0b7');
 
 const root = join(import.meta.dirname, '..');
 const FLOOR = INTERIOR.floorY;
@@ -291,7 +291,7 @@ describe('Call 2 (#1346): Floor Hurdle (furniture_roomdeco:402) jumpable barrier
   });
 
   it('Floor Hurdle is an outdoor-ready yard item with working barrier, top bar, and 3D depth in house & treehouse yards', async () => {
-    const { goesOutdoors, outdoorStyle, yardSpan } = await import('../public/js/home-campfire.js?v=a66888d7');
+    const { goesOutdoors, outdoorStyle, yardSpan } = await import('../public/js/home-campfire.js?v=70227af3');
     assert.equal(outdoorStyle('furniture_roomdeco', '402'), true);
     assert.equal(goesOutdoors('furniture_roomdeco', '402'), true);
     // Hanging treehouse yard at y=960 (below INTERIOR.floorY=620), x0=1800

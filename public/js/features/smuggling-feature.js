@@ -38,15 +38,15 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { canUseTool } from '../tools.js?v=efaa113d';
-import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=f0bcdaa5';
-import { parseQuestConversation } from '../quests.js?v=7defd68e';
-import { getQuestCatalog } from '../content-catalogs.js?v=102d746f';
+import { canUseTool } from '../tools.js?v=80a326a2';
+import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=57eb1283';
+import { parseQuestConversation } from '../quests.js?v=d6f49b84';
+import { getQuestCatalog } from '../content-catalogs.js?v=446b96d8';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=d2ec8002';
 import { isStandable, worldToScreen } from '../street-model.js?v=4ded635c';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=76abded5';
-import { hellFeature } from './hell-feature.js?v=b887b7ad';
-import { questRoomConverse } from './quest-instances-feature.js?v=0dbe0ae8';
+import { hellFeature } from './hell-feature.js?v=e16b3d37';
+import { questRoomConverse } from './quest-instances-feature.js?v=8b859891';
 import {
   CONTRABAND,
   CONTRABAND_ITEM,

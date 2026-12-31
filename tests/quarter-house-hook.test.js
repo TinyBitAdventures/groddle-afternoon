@@ -19,7 +19,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { LOT_HOUSE_CHASSIS, LOT_HOUSE_MAX_W, lotHouseArt } from '../public/js/lot-houses.js?v=7c8e1d0e';
+import { LOT_HOUSE_CHASSIS, LOT_HOUSE_MAX_W, lotHouseArt } from '../public/js/lot-houses.js?v=dd492347';
 import {
   HOUSE_STYLE_IDS,
   composeHouse,
@@ -32,14 +32,14 @@ import {
   lotHouse,
   normalizeHouse,
   shownHouse,
-} from '../public/js/home-house.js?v=389e2c38';
-import { createHomeState, keptLotHouse, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=517cec7b';
-import { lotHouseOf } from '../public/js/quarter.js?v=212c234b';
-import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=93d1f6e5';
-import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=4a7b375e';
-import { lotMirrored, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9ba2f59f';
-import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=3a19710d';
-import { homeStreetLayout } from '../public/js/home-cultivation.js?v=491aba5a';
+} from '../public/js/home-house.js?v=2bd26d01';
+import { createHomeState, keptLotHouse, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=c0acd870';
+import { lotHouseOf } from '../public/js/quarter.js?v=b9a3a827';
+import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=ad3ed900';
+import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=90586b71';
+import { lotMirrored, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9f9fc702';
+import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=cbf4c490';
+import { homeStreetLayout } from '../public/js/home-cultivation.js?v=78d2e3e0';
 import { signpostX } from '../public/js/home-street-fixtures.js?v=db14c1f3';
 import { Display, fakePixi } from './fake-scene.js';
 

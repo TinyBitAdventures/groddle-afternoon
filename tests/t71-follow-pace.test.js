@@ -28,9 +28,9 @@ import {
   pruneTakeoffs,
   takeoffDue,
   trailingX,
-} from '../public/js/follow-mp.js?v=c5c15879';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=c8345271';
-import { coastX, NORMAL_BUFF, WALK_MAX } from '../public/js/avatar-step.js?v=a8bbd053';
+} from '../public/js/follow-mp.js?v=bdb120d3';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=ff3e918b';
+import { coastX, NORMAL_BUFF, WALK_MAX } from '../public/js/avatar-step.js?v=bc7656c0';
 import { createJumpState, matchLeaderJumpStep, queueJump, resolveQueuedJump } from '../public/js/movement.js?v=9e4bf130';
 
 const ROOT = join(import.meta.dirname, '..');

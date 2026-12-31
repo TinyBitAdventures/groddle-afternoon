@@ -17,7 +17,7 @@ const root = join(import.meta.dirname, '..');
 const keyed = (from, name) => new RegExp(`${name.replace(/[.]/g, '\\.')}\\?v=[0-9a-f]+`).exec(readFileSync(join(root, 'public/js', from), 'utf8'))[0];
 const { DROP_TEXT, isFloorPlace, isSharedStreet } = await import(`../public/js/${keyed('features/drops-mp-feature.js', 'drops-mp.js')}`);
 const { homeRoomKey, roomStreet, roomVisitScene, setHomeRoomNo } = await import(`../public/js/${keyed('homes.js', 'home-rooms.js')}`);
-const { packMovingBox } = await import('../public/js/old-house-storage.js?v=756fec96');
+const { packMovingBox } = await import('../public/js/old-house-storage.js?v=e5c0b2a0');
 const { dropsMpFeature } = await import('../public/js/features/drops-mp-feature.js?fresh=isolation');
 
 const OP = 'drop-00000000000000d1';

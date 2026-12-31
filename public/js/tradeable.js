@@ -15,7 +15,7 @@
  */
 
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
-import { UNTRADEABLE } from './untradeable-data.js?v=b925385e';
+import { UNTRADEABLE } from './untradeable-data.js?v=985fbdc8';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { KEPT_TEXT, keptLine } from './kept-with-you.js?v=62cbfd95';
 

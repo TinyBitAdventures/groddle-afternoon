@@ -9,10 +9,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
-import * as mod from '../public/js/quest-rooms/juju-camp.js?v=11029bbd';
+import * as kit from '../public/js/quest-rooms/kit.js?v=9551ffc3';
+import * as mod from '../public/js/quest-rooms/juju-camp.js?v=22809166';
 import { JUJU_CAMP_FILES } from '../public/js/juju-camp-art.js?v=4aa81c05';
-import { LAYOUT as CAMP_ART } from '../public/js/quest-rooms/juju-hideout-art.js';
+import { LAYOUT as CAMP_ART } from '../public/js/quest-rooms/juju-hideout-art.js?v=a7b1c5ae';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(ROOT, 'assets', 'streets', `${tsid}.json`), 'utf8'));

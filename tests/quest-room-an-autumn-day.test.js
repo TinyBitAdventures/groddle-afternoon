@@ -8,8 +8,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
-import { arrivalMusicFile } from '../public/js/ambient-music.js?v=b22467eb';
+import * as kit from '../public/js/quest-rooms/kit.js?v=9551ffc3';
+import { arrivalMusicFile } from '../public/js/ambient-music.js?v=e3e11f77';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=f80656d6';
 import {
@@ -50,17 +50,17 @@ import {
   slotCorrect,
   touchSlot,
   touchesToSolve,
-} from '../public/js/quest-rooms/an-autumn-day.js?v=62a982dd';
-import { FEELING_ROOM, WOOD } from '../public/js/quest-rooms/an-autumn-day-art.js';
-import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=f932e235';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=a8bbd053';
+} from '../public/js/quest-rooms/an-autumn-day.js?v=d2dbc958';
+import { FEELING_ROOM, WOOD } from '../public/js/quest-rooms/an-autumn-day-art.js?v=1b2e5dd0';
+import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=8616f611';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=bc7656c0';
 import { Display, FakeEl, fakePixi as basePixi } from './fake-scene.js';
 import {
   setAmbientMusicConfig,
   resolveAmbientTheme,
   tracksForTheme,
   ambientPlaylist,
-} from '../public/js/ambient-music.js?v=b22467eb';
+} from '../public/js/ambient-music.js?v=e3e11f77';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (p) => join(root, 'public', p);

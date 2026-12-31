@@ -107,7 +107,7 @@
 
 import { itemCount, itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=e30c444a';
+import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=80fc5f3b';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import {
   BAG_DEFS,
@@ -152,17 +152,17 @@ import {
   vendorRockAllowance,
   ringPutOn,
   ringTakeOut,
-} from '../pack-slots.js?v=72edcf38';
-import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=efaa113d';
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+} from '../pack-slots.js?v=7129d88f';
+import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=80a326a2';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=7b298e6d';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
-import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptReason, normalizeKept, pruneKept, setKeeper } from '../kept-items.js?v=2c76e80b';
+import { KEPT_TEXT, isKept, isKeptBag, keptFree, keptReason, normalizeKept, pruneKept, setKeeper } from '../kept-items.js?v=1d6b22d9';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=ef6ff2b7';
+import { openListDialog } from '../ui/storage-windows.js?v=51eb1a66';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';

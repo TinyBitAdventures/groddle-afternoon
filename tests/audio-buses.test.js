@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createAudioBuses, fadeGain, holdGain } from '../public/js/audio-buses.js?v=c3aee8c2';
+import { createAudioBuses, fadeGain, holdGain } from '../public/js/audio-buses.js?v=d6463138';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(__dirname, '../public');

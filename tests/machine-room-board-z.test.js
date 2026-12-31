@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { itemZ } from '../public/js/item-bands.js?v=ef8603a4';
-import { MACHINE_ROOM_BOARD, MACHINE_ROOM_LAYOUTS, hallRoomLayout } from '../public/js/machine-rooms.js?v=10bc9cd9';
+import { MACHINE_ROOM_BOARD, MACHINE_ROOM_LAYOUTS, hallRoomLayout } from '../public/js/machine-rooms.js?v=68d8919b';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = fs.readFileSync(path.join(root, 'public/js/features/machine-rooms-feature.js'), 'utf8');

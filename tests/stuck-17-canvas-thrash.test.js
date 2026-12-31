@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TINT_BLANK_RETRY_MS, TINT_IN_USE_MS, TINT_IN_USE_TICKS, installCanvasColourTint } from '../public/js/canvas-colour-matrix.js?v=13c3ee15';
+import { TINT_BLANK_RETRY_MS, TINT_IN_USE_MS, TINT_IN_USE_TICKS, installCanvasColourTint } from '../public/js/canvas-colour-matrix.js?v=7d97eb14';
 import { createFrameMeter, renderProbeLine } from '../public/js/render-probe.js?v=a3ce655a';
 
 const HALF = [0.5, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0, 1, 0];

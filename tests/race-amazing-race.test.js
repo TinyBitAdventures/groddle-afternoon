@@ -8,10 +8,10 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { COURSE } from '../public/js/races/amazing-race.js?v=fbc532a0';
+import { COURSE } from '../public/js/races/amazing-race.js?v=5a047dcd';
 import { GLITCH_RUN, measuredCourse } from '../public/js/races/measured.js?v=f3cf137f';
 import { racePace, routeDurationMs } from '../public/js/races.js?v=0e90e773';
-import { platformUnder } from '../public/js/race-courses.js?v=d173d01e';
+import { platformUnder } from '../public/js/race-courses.js?v=cf27faf7';
 import { leapWindow, linesThatCanFinish } from './fixtures/race-leaps.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

@@ -23,8 +23,8 @@
  * the game day beside it. A new game day starts the count over.
  */
 import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=91b002a5';
-import { TOOL_CLASSES } from './pack-slots-data.js?v=2ea13a50';
-import { BAG_DEFS } from './pack-slots.js?v=72edcf38';
+import { TOOL_CLASSES } from './pack-slots-data.js?v=f8e7a16b';
+import { BAG_DEFS } from './pack-slots.js?v=7129d88f';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=fbd5cf0d';
 
 export const BIG_TOOLBOX = 'bag_toolbox_big';

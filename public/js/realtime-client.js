@@ -28,10 +28,10 @@
  * 'stopped' (stop() was called).
  */
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { chatLines } from './chat-lines.js?v=c06d4351';
+import { chatLines } from './chat-lines.js?v=1b7abda1';
 import { setCopyTagSelf } from './copy-tags.js?v=feb6da36';
 import { OID_RE } from './owed-book.js?v=fbbefb52';
-import { POSE_STATES } from './avatar-anims.js?v=7fe9e3ff';
+import { POSE_STATES } from './avatar-anims.js?v=6f84ecbc';
 
 export const CLOSE_REPLACED = 4001;
 export const CLOSE_TICKET = 4003;

@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NOT_OFFERED, catalogItem, expandCatalog, normalizeVectorFields, offeredArticles, randomVectorFields } from '../public/js/avatar-looks.js';
-import { filterOptions } from '../public/js/avatar-tiles.js';
-import { mulberry32 } from '../public/js/npc-glitch-looks.js';
+import { NOT_OFFERED, catalogItem, expandCatalog, normalizeVectorFields, offeredArticles, randomVectorFields } from '../public/js/avatar-looks.js?v=7acfdd8b';
+import { filterOptions } from '../public/js/avatar-tiles.js?v=31669b07';
+import { mulberry32 } from '../public/js/npc-glitch-looks.js?v=f5c05059';
 import { SECTION, wardrobeArticles } from '../tools/encyclopedia/wardrobe.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

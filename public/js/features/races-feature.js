@@ -31,7 +31,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { crowdScaleX } from '../avatar-anims.js?v=7fe9e3ff';
+import { crowdScaleX } from '../avatar-anims.js?v=6f84ecbc';
 import { playCountdownArt } from '../overlays.js?v=924ecd7a';
 import {
   RACES,
@@ -82,7 +82,7 @@ import {
   tickRace,
   racePace,
 } from '../races.js?v=0e90e773';
-import { platformUnder, raceCourse, RACE_COURSE_IDS } from '../race-courses.js?v=d173d01e';
+import { platformUnder, raceCourse, RACE_COURSE_IDS } from '../race-courses.js?v=cf27faf7';
 import {
   drawCheckpointFlag,
   drawFinishGate,
@@ -90,17 +90,17 @@ import {
   measuredRaceView,
   tickComingPlatforms,
   renderRaceCourse,
-} from '../race-render.js?v=25c91dfa';
+} from '../race-render.js?v=7ff45074';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { withArticle } from '../words.js?v=274023af';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
-import { runStreetTransition } from '../screen-fx.js?v=77a52322';
+import { runStreetTransition } from '../screen-fx.js?v=1c36c7a1';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { GROUND_RULE_TEXT } from '../ground-rules.js?v=d6d33297';
-import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=9a0808f6';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=db69168e';
-import { startHogHaulMp } from './hog-haul-mp-feature.js?v=0c687118';
+import { GROUND_RULE_TEXT } from '../ground-rules.js?v=db8377ba';
+import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=8ff442bf';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=904a3674';
+import { startHogHaulMp } from './hog-haul-mp-feature.js?v=24545f77';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=42ba405b';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';

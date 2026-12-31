@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { layoutHeld, unitPlaces } from '../public/js/pack-slots.js?v=7129d88f';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=0c660d15';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=9fd0d287';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=c263a276';
 import { pokeScreenQueue, screenQueueHold, waitForScreenGates } from '../public/js/screen-queue.js?v=14576d36';
 import { BAND_Z, SUMMONED_Z, WORLD_LABEL_Z, itemZ } from '../public/js/item-bands.js?v=ef8603a4';
 import { gardenPartZ } from '../public/js/garden-view.js?v=3b210982';

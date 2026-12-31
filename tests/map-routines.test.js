@@ -18,7 +18,7 @@ import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { createCreatureMind, creatureAnswer, creatureVerbs, fieldGuide, normaliseCreature, walkGround } from '../public/js/map-creatures.js?v=8c20d2ff';
 import { CREATURE_SOUNDS, ROUTINE_COPY, ROUTINE_LIMITS, ROUTINE_RANGES, createVisit, creatureSprites, routineProblems } from '../public/js/map-routines.js?v=10922ab7';
 import { createFieldGuide } from '../public/js/map-field-guide.js?v=882a5eec';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=71dadd69';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=b4692b1e';
 import { conditionWords, flagOf, parseConditions, parseSettings, settingWords, zoneThings } from '../public/js/builder/editor-routine.js?v=bd0d4c31';
 import { packZone } from '../tools/maps/export-draft.mjs';
 import { playerRefusal } from '../public/js/builder/player-mode.js?v=a6a250d9';

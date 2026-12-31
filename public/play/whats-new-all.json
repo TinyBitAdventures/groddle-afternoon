@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.131.0",
+      "date": "2026-12-31",
+      "lines": [
+        "All eight race courses are rebuilt as they were, and a new page says where to buy tickets.",
+        "The Idea List opens in the game, with sketches of many ideas and how many players asked.",
+        "Send any piece in your house upstairs or downstairs, with everything still inside.",
+        "Chat grows up: polls, pins, chats of up to ten buddies, @names, little pictures and a search.",
+        "Machines can stand in treehouses and apartments, and a full shrine asks: an Emblem, or learn faster?"
+      ]
+    },
+    {
       "version": "v0.130.0",
       "date": "2026-12-30",
       "lines": [

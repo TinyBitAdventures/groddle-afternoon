@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { BAG_SORTS, bagSort, bagSortIcon, bagSortText, layoutPack, magicSort, sortTakes, specializeBag } from '../public/js/pack-slots.js?v=72edcf38';
-import { SORT_TAG_CLASSES } from '../public/js/pack-slots-data.js?v=2ea13a50';
+import { BAG_SORTS, bagSort, bagSortIcon, bagSortText, layoutPack, magicSort, sortTakes, specializeBag } from '../public/js/pack-slots.js?v=7129d88f';
+import { SORT_TAG_CLASSES } from '../public/js/pack-slots-data.js?v=f8e7a16b';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
 
 const OPTS = { catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };

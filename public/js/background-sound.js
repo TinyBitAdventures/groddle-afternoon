@@ -22,7 +22,7 @@
  * Controls: the Sound popover (js/ui/topbar.js, Modern and Classic) and Preferences on `,`
  * (js/classic/classic-prefs.js).
  */
-import { loadBackgroundSound, saveBackgroundSound } from './audio-pref.js?v=90cc4e84';
+import { loadBackgroundSound, saveBackgroundSound } from './audio-pref.js?v=02e3771f';
 
 export const BACKGROUND_SOUND_LABEL = 'Keep playing sound in the background';
 export const BACKGROUND_SOUND_HINT = 'Music and sounds go on while you are in another tab or app.';

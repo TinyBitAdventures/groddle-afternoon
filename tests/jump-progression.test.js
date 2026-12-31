@@ -29,13 +29,13 @@ import {
   purchaseCard,
   remakeMovementMultipliers,
   upgradeStatus,
-} from '../public/js/imagination.js?v=ae8fe7ed';
+} from '../public/js/imagination.js?v=e6e123db';
 import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=6355d529';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=065f9be4';
-import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=a8bbd053';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=f932e235';
-import { WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=ee822dff';
-import { SKIP_TUTORIAL_CARDS } from '../public/js/newxp.js?v=58af14e1';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=70a2b743';
+import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=bc7656c0';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=8616f611';
+import { WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=b00dd0c7';
+import { SKIP_TUTORIAL_CARDS } from '../public/js/newxp.js?v=83b985c1';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', rel), 'utf8');
 

@@ -150,8 +150,8 @@ import {
 } from '../feat-owed.js?v=273dc904';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { FIREFLY_WHISTLE_ACHIEVEMENT } from '../resource-nodes.js?v=e1cfb341';
-import { GIANTS } from '../shrines.js?v=8db2a927';
+import { FIREFLY_WHISTLE_ACHIEVEMENT } from '../resource-nodes.js?v=771c0e11';
+import { GIANTS } from '../shrines.js?v=9e1caeda';
 import {
   boardEdges,
   MP_DONATIONS,

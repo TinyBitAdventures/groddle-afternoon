@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { POSE_SHEETS, SHEET_FRAMES } from '../../public/js/avatar-anims.js?v=7fe9e3ff';
+import { POSE_SHEETS, SHEET_FRAMES } from '../../public/js/avatar-anims.js?v=6f84ecbc';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = resolve(HERE, '../../public');

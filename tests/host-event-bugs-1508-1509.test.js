@@ -29,13 +29,13 @@ import {
   bindChatLinks,
   homeHostsFor,
   readEventLink,
-} from '../public/js/chat-links.js?v=0f348f89';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=d9fc9a46';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=b14914be';
-import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=b22467eb';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=4be03937';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=6370c478';
-import { EVENT_HALL_TSID, EVENT_STAFF_TSID } from '../public/js/host-event.js?v=04f0aa2f';
+} from '../public/js/chat-links.js?v=abc82c0a';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=e18b2016';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=c0645853';
+import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=2206d8c0';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=82aba8f4';
+import { EVENT_HALL_TSID, EVENT_STAFF_TSID } from '../public/js/host-event.js?v=e8970bb3';
 import { FakeEl, page } from './social-fake-dom.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';

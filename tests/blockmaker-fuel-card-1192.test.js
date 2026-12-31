@@ -12,10 +12,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import * as M from '../public/js/making.js?v=221328fd';
+import * as M from '../public/js/making.js?v=9442d65e';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { jobFuel, makeFuelView, tankOf } from '../public/js/home-machines.js?v=cfb25b1d';
-import { machineTank, tankFuel } from '../public/js/machine-rooms.js?v=10bc9cd9';
+import { jobFuel, makeFuelView, tankOf } from '../public/js/home-machines.js?v=8e40f440';
+import { machineTank, tankFuel } from '../public/js/machine-rooms.js?v=68d8919b';
 
 const { canCraft, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile, toolRunsLeft, recipeBlockedLine } = M;
 await loadRecipeCatalogFromFile(join(import.meta.dirname, '..', 'public/assets/content/recipes.json'));

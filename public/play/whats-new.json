@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.131.0",
+      "date": "2026-12-31",
+      "lines": [
+        "All eight race courses are rebuilt as they were, and a new page says where to buy tickets.",
+        "The Idea List opens in the game, with sketches of many ideas and how many players asked.",
+        "Send any piece in your house upstairs or downstairs, with everything still inside.",
+        "Chat grows up: polls, pins, chats of up to ten buddies, @names, little pictures and a search.",
+        "Machines can stand in treehouses and apartments, and a full shrine asks: an Emblem, or learn faster?"
+      ]
+    },
+    {
       "version": "v0.130.0",
       "date": "2026-12-30",
       "lines": [
@@ -209,17 +220,6 @@
         "Greenhouse ceilings show live sky with slim Roof Hatches, and all 14 classic cabinets now render at 3x.",
         "Group Halls add a member Bulletin Board and invite badges, plus top 5 Feat leaders and Butler gift checks.",
         "Steady horizon Sun and Moon, smarter barnacle and ice harvesting, mobile HUD polish, and 45+ bug fixes."
-      ]
-    },
-    {
-      "version": "v0.111.0",
-      "date": "2026-12-15",
-      "lines": [
-        "Get your own Glitchmas Tree at the lit town tree or Toy Vendor, then light it at home to earn Tree Lighter.",
-        "New 64-slot food-only Refrigerator in 5 styles, introduced with the Keep It Fresh quest at EZ Cooking II.",
-        "Froughtful Villa Bog Apartments get all 3 underground windowed layouts and open root-cellar gardening.",
-        "Upgrade Group Hall Cabinets, Group Hall Vaults, and Treehouse cabinets, and click any home light to dim it.",
-        "Natural yard animal wandering and Piggy snuffling, Still countdown timers, smarter Make tools, and 20+ fixes."
       ]
     }
   ]

@@ -11,7 +11,7 @@
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { itemCount, itemName } from '../item-names.js?v=02574403';
-import { BREAKDOWN_TOOL, breakdownOf, isCompound } from '../compound-breakdown.js?v=c9b31bbb';
+import { BREAKDOWN_TOOL, breakdownOf, isCompound } from '../compound-breakdown.js?v=3f643da5';
 
 export const MAKING_BREAKDOWN_FEATURE_ID = 'making-breakdown';
 

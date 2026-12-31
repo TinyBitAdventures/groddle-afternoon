@@ -15,14 +15,14 @@
  * (somebody else can pick it up), and a ticket keeps both behind More.
  */
 import { itemIcon } from '../inventory.js?v=f2b875a0';
-import { hiresIconUrl } from '../icon-hires.js?v=f658ae16';
+import { hiresIconUrl } from '../icon-hires.js?v=06107dec';
 import { itemName } from '../item-names.js?v=02574403';
 import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
-} from '../key-ring.js?v=e30c444a';
-import { placeDoorControl } from '../neighbours-mp.js?v=3a19710d';
-import { byHome, holdsHome, homeKind, homeName, keyPlace, namedHome, receivedName, yourHome } from '../home-keys.js?v=6f3127b0';
+} from '../key-ring.js?v=80fc5f3b';
+import { placeDoorControl } from '../neighbours-mp.js?v=cbf4c490';
+import { byHome, holdsHome, homeKind, homeName, keyPlace, namedHome, receivedName, yourHome } from '../home-keys.js?v=0948eeea';
 import { HOME_NAMES_TEXT } from '../home-names.js?v=71835cad';
 import { PENCIL_SVG } from './home-names-feature.js?v=f3d83a79';
 import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=c1b914e3';

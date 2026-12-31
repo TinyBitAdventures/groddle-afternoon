@@ -52,11 +52,11 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=1fe846e5';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=9ea63ba8';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { deco } from './kit.js?v=59979f91';
+import { deco } from './kit.js?v=9551ffc3';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
-import { measuredView } from '../measured-room.js?v=a07d7042';
+import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { LAYOUT as MB1_LAYOUT } from './mental-block-art.js?v=fe54a92d';
 import { LAYOUT as MB2_LAYOUT } from './mental-block-2-art.js?v=3db30074';
 

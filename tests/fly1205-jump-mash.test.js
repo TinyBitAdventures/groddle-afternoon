@@ -17,7 +17,7 @@ import {
   noteJumped,
   resolveQueuedJump,
 } from '../public/js/movement.js?v=9e4bf130';
-import { JUMP_SPEED, NORMAL_BUFF, avatarFall, jumpApex } from '../public/js/avatar-step.js?v=a8bbd053';
+import { JUMP_SPEED, NORMAL_BUFF, avatarFall, jumpApex } from '../public/js/avatar-step.js?v=bc7656c0';
 
 const FRAME_MS = 1000 / 60;
 const PLAIN_APEX = jumpApex(1);

@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { flattenSprite, shapeIds } from '../tools/avatar-compositor/rig.mjs';
 import { readSwf } from '../tools/avatar-compositor/swf.mjs';
 import { maskChains, nestedMaskSprites, opsChains } from '../tools/avatar-compositor/masks.mjs';
-import { CORE_FRAMES } from '../public/js/avatar-anims.js?v=7fe9e3ff';
+import { CORE_FRAMES } from '../public/js/avatar-anims.js?v=6f84ecbc';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'public/assets/avatar');

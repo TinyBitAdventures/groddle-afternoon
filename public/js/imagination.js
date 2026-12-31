@@ -34,7 +34,7 @@
  */
 
 import { IMAGINATION_UPGRADES as SOURCE_UPGRADES, SHUFFLE_CARD_COST, CARD_ART_LAYERS as SOURCE_ART_LAYERS } from './imagination-data.js?v=97e742bd';
-import { REMAKE_CARDS, REMAKE_CARD_ART } from './imagination-remake-cards.js?v=f255632a';
+import { REMAKE_CARDS, REMAKE_CARD_ART } from './imagination-remake-cards.js?v=8c645e6a';
 
 /** Every card: Tiny Speck's 275, then the remake's own (js/imagination-remake-cards.js). */
 export const IMAGINATION_UPGRADES = Object.freeze({ ...SOURCE_UPGRADES, ...REMAKE_CARDS });

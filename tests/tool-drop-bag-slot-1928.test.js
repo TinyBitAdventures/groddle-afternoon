@@ -7,10 +7,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createToolConditionState, syncToolCopies, toolCopies } from '../public/js/tools.js?v=efaa113d';
-import { layoutHeld, unitPlaces } from '../public/js/pack-slots.js?v=72edcf38';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=4090fada';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=8928da4a';
+import { createToolConditionState, syncToolCopies, toolCopies } from '../public/js/tools.js?v=80a326a2';
+import { layoutHeld, unitPlaces } from '../public/js/pack-slots.js?v=7129d88f';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=0c660d15';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=c263a276';
 
 function makeClient() {
   const listeners = new Map();

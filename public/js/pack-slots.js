@@ -110,7 +110,7 @@ import {
   SPICE_CLASSES,
   STACKMAX,
   TOOL_CLASSES,
-} from './pack-slots-data.js?v=2ea13a50';
+} from './pack-slots-data.js?v=f8e7a16b';
 import { bagLabel, canRenameBag, cleanBagName, renamedTo } from './bag-names.js?v=7b298e6d';
 
 /** PC.as:48 pack_slots; items/bag.js:1. */

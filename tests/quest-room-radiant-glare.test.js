@@ -33,7 +33,7 @@ import {
   pieceStates,
   solidRects,
   stepButton,
-} from '../public/js/quest-rooms/radiant-glare.js?v=4e849e1a';
+} from '../public/js/quest-rooms/radiant-glare.js?v=256a388a';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -233,7 +233,7 @@ describe('Radiant Glare: built of the pictures\' pieces, nothing drawn', () => {
   const src = readFileSync(join(root, 'public/js/quest-rooms/radiant-glare.js'), 'utf8');
 
   it('draws the measured layout, Tiny Speck\'s own shipped pieces, and only words and the buttons over it', async () => {
-    const { LAYOUT } = await import('../public/js/quest-rooms/radiant-glare-layout.js');
+    const { LAYOUT } = await import('../public/js/quest-rooms/radiant-glare-layout.js?v=a87e978f');
     assert.deepEqual(LAYOUT.size, [RADIANT_FACTS.W, RADIANT_FACTS.H]);
     assert.match(src, /measuredView\(ctx\.engine, LAYOUT,/);
     assert.doesNotMatch(src, /light-rig-art|kit\.deco\(|kit\.gradient|kit\.glow|drawLadder|bezierCurveTo|\.ellipse\(|\.roundRect\(|\.lineTo\(|\.stroke\(/);
@@ -247,7 +247,7 @@ describe('Radiant Glare: built of the pictures\' pieces, nothing drawn', () => {
   });
 
   it('shows and hides every lit piece, and every state has its pieces', async () => {
-    const { LAYOUT } = await import('../public/js/quest-rooms/radiant-glare-layout.js');
+    const { LAYOUT } = await import('../public/js/quest-rooms/radiant-glare-layout.js?v=a87e978f');
     const inArt = new Set(LAYOUT.layers.flatMap((l) => l.decos.map((d) => d[7])).filter(Boolean).map((id) => id.replace(/_\d+$/, '')));
     const start = pieceStates(initialLight(), 0);
     assert.deepEqual([...start.keys()].sort(), [...inArt].sort());
@@ -256,7 +256,7 @@ describe('Radiant Glare: built of the pictures\' pieces, nothing drawn', () => {
   });
 
   it('holds you where the dishes are drawn', async () => {
-    const { LAYOUT } = await import('../public/js/quest-rooms/radiant-glare-layout.js');
+    const { LAYOUT } = await import('../public/js/quest-rooms/radiant-glare-layout.js?v=a87e978f');
     const drawn = LAYOUT.layers.flatMap((l) => l.decos).filter((d) => /^dish_/.test(d[7] || ''));
     const layout = radiantLayout();
     const k = { lamps: 'l', low: 'k', mixer: 'm', totem: 't' };

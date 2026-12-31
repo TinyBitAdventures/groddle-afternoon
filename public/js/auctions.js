@@ -28,8 +28,8 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
-import { formatStack } from './gifts.js?v=aee49910';
-import { cleanCopyTag } from './tools.js?v=efaa113d';
+import { formatStack } from './gifts.js?v=88f2cb2c';
+import { cleanCopyTag } from './tools.js?v=80a326a2';
 import { noteArrivedWords } from './copy-tags.js?v=feb6da36';
 import { groundNoteReportable } from './ground-notes.js?v=1393e1f7';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';

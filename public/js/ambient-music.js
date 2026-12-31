@@ -13,7 +13,7 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { MUSIC_GAINS } from './music-gains-data.js?v=fba2a565';
+import { MUSIC_GAINS } from './music-gains-data.js?v=d9ee35f8';
 
 /**
  * How much a street track is turned up (1: played as it is). Ours: the client played every file at the

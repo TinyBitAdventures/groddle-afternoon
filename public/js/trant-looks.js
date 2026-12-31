@@ -24,7 +24,7 @@ import { createByteLru } from './byte-lru.js?v=3c09d03e';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { fruitCapacityAt } from './trants.js?v=b9577da7';
 import { TRANT_FRUIT_PIECES } from './trant-fruit-pieces.js?v=9aaba213';
-import { hiresSpriteUrl } from './sprite-hires.js?v=f55ef3b3';
+import { hiresSpriteUrl } from './sprite-hires.js?v=96f7e608';
 import { setTextureFoot } from './sprite-feet.js?v=1f6b0bc4';
 import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=fd83a729';
 

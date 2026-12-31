@@ -13,13 +13,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
 import { HALL, HALL_BARRIERS, HALL_LAYOUT } from '../public/js/bureaucratic-hall.js?v=231943b8';
-import { HALL_ENTER_VERB, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=78667d8d';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9ba2f59f';
+import { HALL_ENTER_VERB, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=0b034100';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9f9fc702';
 import { ABODE_DEED_EVENTS, REAL_ESTATE_DEED_2 } from '../public/js/abode-deed-quests.js?v=0d391900';
 import { HELL_BAR_ARRIVE, HELL_BAR_TSID, HELL_BAR_WALK_LEFT, HELL_BAR_WALK_RIGHT, STOOLS, hellBarStreet } from '../public/js/hell-bar.js?v=7f5d6774';
 import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { stepAvatar } from '../public/js/avatar-step.js?v=a8bbd053';
-import { createMinnAccount } from '../public/js/minn-account.js?v=a64983d0';
+import { stepAvatar } from '../public/js/avatar-step.js?v=bc7656c0';
+import { createMinnAccount } from '../public/js/minn-account.js?v=f4cadf59';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=26cb01ad';
 
 const wait = (ms = 20) => new Promise((r) => setTimeout(r, ms));

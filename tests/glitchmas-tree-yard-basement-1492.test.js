@@ -22,7 +22,7 @@ import {
   yardRefusal,
   yardSpan,
   yardStyleFor,
-} from '../public/js/home-campfire.js?v=a66888d7';
+} from '../public/js/home-campfire.js?v=70227af3';
 import {
   fitBogApartmentFurniture,
   fitYardPieces,
@@ -31,8 +31,8 @@ import {
   pickUpFurniture,
   placeFurniture,
   yardRestY,
-} from '../public/js/home-decor.js?v=db15f807';
-import { BOG_APARTMENT, bogStyleSpec } from '../public/js/bog-apartment.js?v=3f631034';
+} from '../public/js/home-decor.js?v=a0e444d4';
+import { BOG_APARTMENT, bogStyleSpec } from '../public/js/bog-apartment.js?v=52c219c4';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

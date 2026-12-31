@@ -13,9 +13,9 @@ import { GAME_DIR } from '../tools/repos.mjs';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=446b96d8';
 import { createQuestState } from '../public/js/quests.js?v=d6f49b84';
 import { acceptOffer, putOffOffer, tickQuestTimers } from '../public/js/quest-offers.js?v=57eb1283';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=46920c5c';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=f99b83a1';
-import { doorKeysFeature, resetDoorKeysForTest, sharedKeyStacks } from '../public/js/features/door-keys-feature.js?v=2569053b';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=e22c97b3';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=e70f6379';
+import { doorKeysFeature, resetDoorKeysForTest, sharedKeyStacks } from '../public/js/features/door-keys-feature.js?v=ca9ce872';
 import { keySpawnsOn, keySpotId } from '../public/js/door-key-spawns.js?v=8e6b40bb';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
 import { NEIGHBOUR_COUNTERS } from '../public/js/neighbours-mp.js?v=cbf4c490';
@@ -171,7 +171,7 @@ describe('#2212a: neighbor yard resource tending counts toward good_neighbor', (
       },
     };
 
-    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=f760bac7');
+    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=03209f8a');
     yardVerbsMpFeature.onTick(16, 1, engine);
     for (let i = 0; i < 40 && !globalThis.groddleYard?.visit; i += 1) await new Promise((r) => setTimeout(r, 5));
     const visit = globalThis.groddleYard.visit;

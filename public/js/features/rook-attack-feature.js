@@ -67,9 +67,9 @@ import { itemName } from '../item-names.js?v=02574403';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=2c09f704';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=76abded5';
-import { donationValueFor } from '../shrines.js?v=8db2a927';
+import { donationValueFor } from '../shrines.js?v=9e1caeda';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import {
@@ -115,8 +115,8 @@ import {
 import { shrinePrimeBonus } from '../imagination-effects.js?v=97efb054';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=8e144d04';
-import { OVERLAY_USES, playOverlay, playWindowOverlay, primeMoreOverlayFrames } from '../overlays.js?v=e70fb683';
+import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=2d1236e3';
+import { OVERLAY_USES, playOverlay, playWindowOverlay, primeMoreOverlayFrames } from '../overlays.js?v=924ecd7a';
 import { touchSources, uploadStats } from '../upload-pump.js?v=93c3c2ff';
 import {
   MP_ROOK,
@@ -140,9 +140,9 @@ import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, giveLove, loveWindow, nextW
 import { createRookWavesView } from '../rook-waves-view.js?v=c3df96a3';
 import { EMOTIONAL_BEAR_ITEM_ID, emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=f9e7c0c5';
-import { migrateClassValue } from '../tools.js?v=efaa113d';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=b1b94bdb';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=3b92bba2';
+import { migrateClassValue } from '../tools.js?v=80a326a2';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=9e573bb3';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';

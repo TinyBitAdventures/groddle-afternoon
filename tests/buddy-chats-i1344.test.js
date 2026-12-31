@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR } from '../tools/repos.mjs';
-import { BUDDY_CHAT_BASE, buddiesToAdd, buddyChatLabel, isBuddyChat, normalizeBuddyChats, openBuddyChat } from '../public/js/buddy-chats.js?v=00000000';
-import { chatLabel, mayOpen, normalizeGroups } from '../public/js/groups.js';
-import { playerReportView } from '../public/js/player-report.js';
-import { chatSearchKey } from '../public/js/ui/social-drawer.js';
+import { BUDDY_CHAT_BASE, buddiesToAdd, buddyChatLabel, isBuddyChat, normalizeBuddyChats, openBuddyChat } from '../public/js/buddy-chats.js?v=74ceb18c';
+import { chatLabel, mayOpen, normalizeGroups } from '../public/js/groups.js?v=adb697fb';
+import { playerReportView } from '../public/js/player-report.js?v=d52afad8';
+import { chatSearchKey } from '../public/js/ui/social-drawer.js?v=b69e6ca0';
 import { page } from './social-fake-dom.js';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 

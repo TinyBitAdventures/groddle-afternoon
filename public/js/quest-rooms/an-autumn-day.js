@@ -42,10 +42,10 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { measuredView } from '../measured-room.js?v=a07d7042';
-import { sceneAnim } from '../deco-anim.js?v=4197cf60';
+import { measuredView } from '../measured-room.js?v=7f9b2b6e';
+import { sceneAnim } from '../deco-anim.js?v=f852b7e9';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { FEELING_ROOM, WOOD } from './an-autumn-day-art.js';
+import { FEELING_ROOM, WOOD } from './an-autumn-day-art.js?v=1b2e5dd0';
 
 export const ROOM_ID = 'an_autumn_day';
 export const QUEST_ID = 'an_autumn_day';

@@ -17,8 +17,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HUSH_EVENTS, RESUME_EVENTS, audioHushPlan, createAudioResumer } from '../public/js/audio-resume.js?v=440d0096';
-import { createMusicVoice } from '../public/js/music-voice.js?v=3218d24e';
-import { createBackgroundSound } from '../public/js/background-sound.js?v=4a3abaf9';
+import { createMusicVoice } from '../public/js/music-voice.js?v=e957f360';
+import { createBackgroundSound } from '../public/js/background-sound.js?v=f795781f';
 
 const root = join(import.meta.dirname, '..');
 const tick = () => new Promise((r) => setTimeout(r, 0));

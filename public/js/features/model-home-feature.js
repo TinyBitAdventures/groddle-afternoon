@@ -8,8 +8,8 @@
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
 import { lightFor, markHomeLight } from '../home-night.js?v=057fcede';
-import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight } from '../model-home.js?v=ff4e6adb';
-import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=40b5418f';
+import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight } from '../model-home.js?v=3fbd9241';
+import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=74c92728';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 
 export const MODEL_HOME_FEATURE_ID = 'model-home';

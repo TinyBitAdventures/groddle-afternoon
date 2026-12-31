@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { climbBobY, ladderAnimState, ladderSwap } from '../public/js/ladder-anim.js?v=ebaa4e6c';
-import { animForState } from '../public/js/avatar-anims.js?v=7fe9e3ff';
+import { climbBobY, ladderAnimState, ladderSwap } from '../public/js/ladder-anim.js?v=6f093007';
+import { animForState } from '../public/js/avatar-anims.js?v=6f84ecbc';
 
 const root = join(import.meta.dirname, '..');
 

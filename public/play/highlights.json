@@ -3,6 +3,59 @@
   "about": "The highlights that have a picture (play/whats-new/), newest first. covers: the lines of that release in whats-new-all.json it speaks for. size 3 is the biggest news. Written by tools/release/whats-new.mjs --release.",
   "highlights": [
     {
+      "id": "races",
+      "version": "v0.131.0",
+      "covers": [
+        0
+      ],
+      "size": 3,
+      "area": "quests",
+      "name": "The race courses are back",
+      "short": "the race courses are back",
+      "text": "Crystal Climb, Time Warp, The Amazing Race and five more are rebuilt from Tiny Speck's own pieces. Buy a ticket and challenge someone on your street.",
+      "find": "11 streets have a Race Ticket Dispenser, Cranbury Coppice and Tella Hella among them. A ticket costs 60 currants.",
+      "more": [
+        "How to race, in the Encyclopedia",
+        "/encyclopedia/how/race-other-players/"
+      ],
+      "file": "races.webp",
+      "alt": "A Glitchen leaping through three race courses: brown cliffs, coloured crystals and purple hills"
+    },
+    {
+      "id": "ideas",
+      "version": "v0.131.0",
+      "covers": [
+        1
+      ],
+      "size": 3,
+      "area": "screen",
+      "name": "The Idea List, in the game",
+      "short": "the Idea List in the game",
+      "text": "See what players have asked for, how many asked, and a sketch of what many of them could look like.",
+      "find": "Open the Menu, or Reports, and pick Idea List. It opens beside your chat.",
+      "more": [
+        "Open the Idea List",
+        "/chat/idea-list/"
+      ],
+      "file": "ideas.webp",
+      "alt": "A Glitchen with a lightbulb over their head beside the Idea List, three ideas on it with their sketches"
+    },
+    {
+      "id": "chat",
+      "version": "v0.131.0",
+      "covers": [
+        3
+      ],
+      "size": 3,
+      "area": "people",
+      "name": "Chat grows up",
+      "short": "polls, pins and @names in chat",
+      "text": "Ask everybody with a poll, pin the lines worth keeping, call a player by name and type a colon for little pictures. Buddies can have a private chat of up to ten.",
+      "find": "Open Social and pick a chat. Type @ for a name or : for a picture. A group's chat has its poll button at the top.",
+      "file": "chat.webp",
+      "alt": "A Glitchen waving beside a chat with a pinned line, a player called by name and a poll with three answers"
+    },
+    {
       "id": "being-watched",
       "version": "v0.130.0",
       "covers": [

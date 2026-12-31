@@ -30,9 +30,9 @@
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
-import { measuredView } from '../measured-room.js?v=a07d7042';
+import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { rainbowSound, showRainbow } from '../overlays.js?v=924ecd7a';
-import { LAYOUT as TREE_ART } from './top-of-tree-art.js';
+import { LAYOUT as TREE_ART } from './top-of-tree-art.js?v=72ebe229';
 
 export const TREE_W = 1400;
 export const TREE_H = 3200;

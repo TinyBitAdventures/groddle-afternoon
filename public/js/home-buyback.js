@@ -23,11 +23,11 @@
  * The snapshot holds no items, only where they stood: the site's ledger (src/LedgerMath.php) counts
  * the rooms' `placed` rows, never this.
  */
-import { isEstateCloset } from './estate-closet.js?v=40b5418f';
+import { isEstateCloset } from './estate-closet.js?v=74c92728';
 import { GAME_DAY_MS } from './game-day.js?v=fbd5cf0d';
 import { homeKindRow } from './home-kinds.js?v=c82a73fb';
-import { cleanBogFixtures } from './bog-apartment.js?v=3f631034';
-import { placeFurniture, storedStyles } from './home-decor.js?v=db15f807';
+import { cleanBogFixtures } from './bog-apartment.js?v=52c219c4';
+import { placeFurniture, storedStyles } from './home-decor.js?v=a0e444d4';
 import { copyLightSettings } from './home-lights.js?v=4e652ca3';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 

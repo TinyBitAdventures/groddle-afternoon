@@ -7,8 +7,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SITE_DIR } from '../tools/repos.mjs';
-import { SNAP_PICK_TEXT, snapLineLink, snapsToPick, withSnap } from '../public/js/chat-snap-pick.js';
-import { readSnapLink } from '../public/js/snap-links.js';
+import { SNAP_PICK_TEXT, snapLineLink, snapsToPick, withSnap } from '../public/js/chat-snap-pick.js?v=fb406842';
+import { readSnapLink } from '../public/js/snap-links.js?v=c4348ddc';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 
 describe('your own pictures on the boards (the site)', { skip: dbSkip }, () => {

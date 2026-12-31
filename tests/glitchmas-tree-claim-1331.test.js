@@ -7,9 +7,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { SEASONAL_ITEMS, SEASONAL_STOCK } from '../public/js/seasons.js?v=5792a38e';
-import { TREE_TEXT } from '../public/js/glitchmas-tree.js?v=d0d585b0';
-import { BAG_SORTS, sortTakes } from '../public/js/pack-slots.js?v=72edcf38';
+import { SEASONAL_ITEMS, SEASONAL_STOCK } from '../public/js/seasons.js?v=69e99682';
+import { TREE_TEXT } from '../public/js/glitchmas-tree.js?v=0ede5ba2';
+import { BAG_SORTS, sortTakes } from '../public/js/pack-slots.js?v=7129d88f';
 
 describe('#1331 Glitchmas Tree seasonal access and Toy Vendor stock', () => {
   it('stocks Glitchmas Tree (1,500c) and String of Lights (250c) in the Toy Vendor during Glitchmas', () => {

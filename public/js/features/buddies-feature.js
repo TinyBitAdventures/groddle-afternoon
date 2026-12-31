@@ -66,8 +66,8 @@
  * buddiesLast (the last notice); window.groddleBuddies.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
-import { bindContextTrigger } from '../ui/context-menu.js?v=e863aa8c';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
+import { bindContextTrigger } from '../ui/context-menu.js?v=b9bc25fb';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import {
@@ -91,12 +91,12 @@ import {
   normalizeList,
   saveBuddySort,
   sortBuddies,
-} from '../buddies.js?v=4d5fb205';
+} from '../buddies.js?v=b2348885';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, pinVerbs } from '../buddy-pins.js?v=c29bd31b';
-import { AUCTION_TEXT } from '../auctions.js?v=628fbb5d';
+import { AUCTION_TEXT } from '../auctions.js?v=e55905b2';
 import { BUDDY_FIND_MAX, BUDDY_FIND_TEXT, createBuddyFind, nameHeld, wholeName } from '../buddy-find.js?v=c215dd65';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=ae564271';
+import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=d52afad8';
 import { openReportView } from '../note-view.js?v=8406cba4';
 import { createBuddyFaces } from '../ui/buddy-face.js?v=cb11f179';
 import { peopleWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';

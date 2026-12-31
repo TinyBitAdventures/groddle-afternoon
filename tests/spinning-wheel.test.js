@@ -22,7 +22,7 @@ import {
   spinningWheelPhase,
   startSpinningWheel,
   wheelPrizeTier,
-} from '../public/js/spinning-wheel.js?v=6ff4a5e4';
+} from '../public/js/spinning-wheel.js?v=a59a2152';
 import {
   ITEM_CATALOG,
   createInventory,
@@ -31,8 +31,8 @@ import {
 import {
   createShrineState,
   donateToShrine,
-} from '../public/js/shrines.js?v=8db2a927';
-import { getVerbsFor } from '../public/content.js?v=f9555841';
+} from '../public/js/shrines.js?v=9e1caeda';
+import { getVerbsFor } from '../public/content.js?v=bf2eb133';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -331,7 +331,7 @@ print(json.dumps(out))`;
   });
 
   test('every sheet has a 3x render from npc_spinning_wheel.swf, matched to the 1x frame for frame', async () => {
-    const { HIRES_SPRITES, SPLIT_SPRITES, FIRST_DRAW_SPRITES } = await import('../public/js/sprite-hires.js?v=f55ef3b3');
+    const { HIRES_SPRITES, SPLIT_SPRITES, FIRST_DRAW_SPRITES } = await import('../public/js/sprite-hires.js?v=96f7e608');
     const results = JSON.parse(fs.readFileSync(path.join(root, 'tools/vector-sprites/results.json'), 'utf8'));
     const manifest = JSON.parse(fs.readFileSync(path.join(root, 'tools/vector-sprites/spinning-wheel.json'), 'utf8'));
     assert.deepEqual(
@@ -381,7 +381,7 @@ print(json.dumps(out))`;
   });
 
   test('the 3x covers the wheel\'s draw scale on a 2x laptop at Original zoom, and loads before it plays', async () => {
-    const { stageFor } = await import('../public/js/location-view.js?v=026a9c4a');
+    const { stageFor } = await import('../public/js/location-view.js?v=5a99fc17');
     const game = fs.readFileSync(path.join(root, 'public/game.js'), 'utf8');
     const scale = Number(/new PIXI\.AnimatedSprite\(textures\.wheelAppear\.frames\);\n\s+standOnFeet\(sprite\);\n\s+sprite\.scale\.set\(([\d.]+)\);/.exec(game)?.[1]);
     assert.equal(scale, 0.72);

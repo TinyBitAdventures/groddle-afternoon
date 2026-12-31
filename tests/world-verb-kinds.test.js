@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { ACTION_DURATION_MS, DEFAULT_ACTION_MS, DEFAULT_VERBS, INSTANT_VERBS, WAY_AGAIN_MS, WAY_VERBS, actionDurationFor, isWayVerb, wayMustWait } from '../public/js/action-timing.js?v=96c5a299';
+import { ACTION_DURATION_MS, DEFAULT_ACTION_MS, DEFAULT_VERBS, INSTANT_VERBS, WAY_AGAIN_MS, WAY_VERBS, actionDurationFor, isWayVerb, wayMustWait } from '../public/js/action-timing.js?v=1aabb697';
 import { worldVerbs } from './world-verb-scan.js';
 
 const PUB = join(import.meta.dirname, '../public');

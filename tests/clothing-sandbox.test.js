@@ -19,8 +19,8 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../public/js/clothing-sandbox.js?v=15cd62f5';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=80a7d6ca';
+} from '../public/js/clothing-sandbox.js?v=a82d53d4';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=a0fdd613';
 
 const ROOT = join(import.meta.dirname, '..');
 

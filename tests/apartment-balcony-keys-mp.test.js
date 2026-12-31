@@ -29,11 +29,11 @@ const docBefore = globalThis.document;
 const body = new FakeEl('body');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: () => null, querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=3a19710d');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=72476f6b');
-const { createBalconyState } = await import('../public/js/home-cultivation.js?v=491aba5a');
-const { createGarden } = await import('../public/js/garden.js?v=12f16acc');
-const { visitGardenPlots } = await import('../public/js/home-live.js?v=eb683f11');
+const nmp = await import('../public/js/neighbours-mp.js?v=cbf4c490');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=48fc1a76');
+const { createBalconyState } = await import('../public/js/home-cultivation.js?v=78d2e3e0');
+const { createGarden } = await import('../public/js/garden.js?v=2a5b8b6d');
+const { visitGardenPlots } = await import('../public/js/home-live.js?v=40923b85');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

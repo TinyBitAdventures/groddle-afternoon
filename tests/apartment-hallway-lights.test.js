@@ -21,7 +21,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 const tfSrc = readFileSync(fileURLToPath(new URL('../public/js/features/tower-floors-feature.js', import.meta.url)), 'utf8');
 const hnSpec = tfSrc.match(/from '\.\.\/(home-night\.js[^']*)'/)?.[1] || 'home-night.js';
 const { enableHomeNight, homeNightScope } = await import(`../public/js/${hnSpec}`);
-const { HALLWAY_LIGHTS, HALLWAY_LIGHT_TEXT, isLiveApartmentHallway, towerFloorsFeature } = await import('../public/js/features/tower-floors-feature.js?v=d55d6ff7');
+const { HALLWAY_LIGHTS, HALLWAY_LIGHT_TEXT, isLiveApartmentHallway, towerFloorsFeature } = await import('../public/js/features/tower-floors-feature.js?v=f0c21e60');
 
 after(() => {
   enableHomeNight(false);

@@ -26,7 +26,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
 import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=ab3ef8f2';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=f55ef3b3';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=96f7e608';
 import {
   OUTDOOR_STYLES,
   YARD_FIREPLACE,
@@ -39,7 +39,7 @@ import {
   wearYardStyle,
   yardSpan,
   yardStyleFor,
-} from '../public/js/home-campfire.js?v=a66888d7';
+} from '../public/js/home-campfire.js?v=70227af3';
 import {
   INTERIOR,
   fitYardPieces,
@@ -53,14 +53,14 @@ import {
   snapPlacement,
   surfaceHeight,
   yardRestY,
-} from '../public/js/home-decor.js?v=db15f807';
+} from '../public/js/home-decor.js?v=a0e444d4';
 import {
   FURNITURE_UPGRADES,
   applyUpgrade,
   listUpgrades,
   pieceLabel,
   upgradeVerb,
-} from '../public/js/furniture-upgrades.js?v=528c4a98';
+} from '../public/js/furniture-upgrades.js?v=16a6c0b7';
 import {
   CABINET_STYLES,
   CABINET_STYLES_UPGRADES,
@@ -69,8 +69,8 @@ import {
   isOldCabinetClass,
 } from '../public/js/cabinet-styles.js?v=48f7c71c';
 import { OLD_CABINETS } from '../public/js/old-house-storage-data.js?v=fa3e6097';
-import { CABINETS, cabinetDef, normalizeContents } from '../public/js/home-storage.js?v=f43eb34f';
-import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseBackGate } from '../public/js/treehouse.js?v=28f43ad4';
+import { CABINETS, cabinetDef, normalizeContents } from '../public/js/home-storage.js?v=a15fcda0';
+import { TREEHOUSE, TREEHOUSE_GROUND_YARD, treehouseBackGate } from '../public/js/treehouse.js?v=0433847c';
 import {
   HALL_CABINET,
   HALL_TEXT,
@@ -81,8 +81,8 @@ import {
   hallFixtureBounds,
   hallRoomDecor,
   setHallCabinetStyle,
-} from '../public/js/group-hall-social.js?v=d0b54632';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=509667e0';
+} from '../public/js/group-hall-social.js?v=7991657f';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=e9721a10';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

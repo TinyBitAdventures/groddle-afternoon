@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it, beforeEach } from 'node:test';
-import { LOOK_TYPES } from '../public/js/avatar-looks.js?v=5375d90f';
+import { LOOK_TYPES } from '../public/js/avatar-looks.js?v=7acfdd8b';
 import {
   CLOTHING_TYPES,
   FACE_LOOKS_MAX,
@@ -24,8 +24,8 @@ import {
   renameFaceLook,
   saveClothingSet,
   saveFaceLook,
-} from '../public/js/clothing-sets.js?v=321e0b40';
-import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=0828ece4';
+} from '../public/js/clothing-sets.js?v=1c13a073';
+import { clothingSetsFeature } from '../public/js/features/clothing-sets-feature.js?v=f6795d0d';
 
 const BASE_FACE = {
   outfit: {

@@ -24,9 +24,9 @@
  * the same menu a street does on the region map (Set as Destination, Teleport Here) for its street
  * above ground; its region's name opens that region's map with the street found.
  */
-import { DINO_DOOR_HUB } from './map-graph.js?v=4782bd97';
+import { DINO_DOOR_HUB } from './map-graph.js?v=c0139a28';
 import { WORLD_MAP } from './map-views-data.js?v=07734585';
-import { LINE_COLOURS, STATIONS, SUBWAY_ART, SUBWAY_ART_BASE, cubicAt, lineName, lineText, subwayPoints, subwaySegments } from './subway.js?v=a5efa28d';
+import { LINE_COLOURS, STATIONS, SUBWAY_ART, SUBWAY_ART_BASE, cubicAt, lineName, lineText, subwayPoints, subwaySegments } from './subway.js?v=78cd4000';
 
 export const MAP_VIEWS = Object.freeze(['hub', 'world', 'subway']);
 

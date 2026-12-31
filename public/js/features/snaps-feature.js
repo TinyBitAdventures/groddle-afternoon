@@ -99,7 +99,7 @@ import { analyzeSnapSubjects } from '../snap-subjects.js?v=4cfc3d46';
 import { BUDDY_SNAPS_TEXT as BT, buddySnaps, joinSnaps } from '../buddy-snaps.js?v=acc0e309';
 import { openReportView } from '../note-view.js?v=8406cba4';
 import { SNAP_FRAME_TEXT, reportAnswerText } from '../snap-frame.js?v=6b274150';
-import { readVisitScene } from '../neighbours-mp.js?v=a2a33831';
+import { readVisitScene } from '../neighbours-mp.js?v=cbf4c490';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';

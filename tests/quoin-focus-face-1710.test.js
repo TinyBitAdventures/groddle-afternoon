@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { FROM, OUT, quoinFocusArt } from '../tools/imagination/quoin-focus-art.mjs';
-import { REMAKE_CARDS } from '../public/js/imagination-remake-cards.js?v=f255632a';
+import { REMAKE_CARDS } from '../public/js/imagination-remake-cards.js?v=8c645e6a';
 
 const from = readFileSync(FROM, 'utf8');
 const art = readFileSync(OUT, 'utf8');

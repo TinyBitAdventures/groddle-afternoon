@@ -31,7 +31,7 @@ import {
   NOTICE_MAX_MS,
 } from '../public/js/notify.js?v=93a427f6';
 import { readMs } from '../public/js/read-time.js?v=3151fb1a';
-import { REMAKE_SCREEN_GATES, SCREEN_GATES, screenQueueHold, waitForScreenGates } from '../public/js/screen-queue.js?v=b4a77e6b';
+import { REMAKE_SCREEN_GATES, SCREEN_GATES, screenQueueHold, waitForScreenGates } from '../public/js/screen-queue.js?v=14576d36';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

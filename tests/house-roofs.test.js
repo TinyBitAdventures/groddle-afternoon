@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { HOUSE_ART, HOUSE_STYLE_IDS, defaultHouseConfig, houseLines, houseLot } from '../public/js/home-house.js';
-import { HOUSE_ROOFS } from '../public/js/house-roofs.js';
+import { HOUSE_ART, HOUSE_STYLE_IDS, defaultHouseConfig, houseLines, houseLot } from '../public/js/home-house.js?v=2bd26d01';
+import { HOUSE_ROOFS } from '../public/js/house-roofs.js?v=485925ad';
 
 const steps = (style) => HOUSE_ART[style].parts.find((p) => p.key === 'roof').choices.map((_, i) => ({ ...defaultHouseConfig(style), roof: i + 1 }));
 

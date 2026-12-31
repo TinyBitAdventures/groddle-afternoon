@@ -29,13 +29,13 @@
  * cubiBattleWins, cubiBattleLevel (the last level a win left).
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a34d82e0';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0961ecd7';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=efaa113d';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
+import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=80a326a2';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=76abded5';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=8e144d04';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=2d1236e3';
 import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=82649e36';
 import {
   CUBIMAL_BATTLE,
@@ -49,7 +49,7 @@ import {
   cubimalTagWith,
 } from '../cubimal-battle.js?v=4679d820';
 import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
-import { readVisitScene } from '../neighbours-mp.js?v=3a19710d';
+import { readVisitScene } from '../neighbours-mp.js?v=cbf4c490';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';
 const SOLO_ID = 'solo';

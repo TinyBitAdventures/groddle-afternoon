@@ -22,9 +22,9 @@ import { clipOf } from '../tools/release/picture.mjs';
 import { checkLists, pickOf, pictureSum, draftChanges, pageWithNews, withChanges, withHighlights, writtenChanges, writtenHighlights,
   ALL_FILE, FILE as RECENT_FILE, checkFile, draftFromBody, draftLines, handWritten, highlightOf, publishedDay, recentOf, tagsAt, withBackfill, withRelease,
 } from '../tools/release/whats-new.mjs';
-import { WHATS_NEW_MENU, installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=b493cc22';
+import { WHATS_NEW_MENU, installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=a2e31896';
 import { CHANGES_FORMAT, CHANGES_PATH, HIGHLIGHTS_FORMAT, HIGHLIGHTS_PATH, validateChanges } from '../public/js/whats-new-days.js?v=85439e51';
-import { menuRowFor } from '../public/js/ui/topbar.js?v=036c984f';
+import { menuRowFor } from '../public/js/ui/topbar.js?v=cb2db0ea';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');

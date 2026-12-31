@@ -55,7 +55,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=a34d82e0';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=0961ecd7';
 import { itemName } from '../item-names.js?v=02574403';
 import {
   BAGS_NEEDED,
@@ -152,17 +152,17 @@ import {
   tutorialHold as tutorialHoldRule,
   tutorialHoldLine,
   tutorialPlace,
-} from '../newxp.js?v=58af14e1';
+} from '../newxp.js?v=83b985c1';
 import { countWords } from '../words.js?v=274023af';
-import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=a4ba8d6a';
+import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=15666123';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=42ba405b';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
-import { IMAGINATION_UPGRADES } from '../imagination.js?v=ae8fe7ed';
+import { IMAGINATION_UPGRADES } from '../imagination.js?v=e6e123db';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=7defd68e';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=f0bcdaa5';
+import { assignQuest, completeQuest } from '../quests.js?v=d6f49b84';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=57eb1283';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -173,16 +173,16 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=09888987';
-import { getQuestCatalog } from '../content-catalogs.js?v=102d746f';
-import { locationEventsApi } from './location-events-feature.js?v=18d45e4d';
-import * as kit from '../quest-rooms/kit.js?v=9d2097e4';
+} from '../newxp-replay.js?v=4692b12a';
+import { getQuestCatalog } from '../content-catalogs.js?v=446b96d8';
+import { locationEventsApi } from './location-events-feature.js?v=7a57d758';
+import * as kit from '../quest-rooms/kit.js?v=9551ffc3';
 import { forgetTexture, frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=fd83a729';
-import { upgradeSource } from '../sprite-hires.js?v=f55ef3b3';
+import { upgradeSource } from '../sprite-hires.js?v=96f7e608';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=8e144d04';
-import { HOME_MACHINE } from '../home-ticket.js?v=86ddad9c';
-import { createAnimalState } from '../animals.js?v=28ca9ed5';
+import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=2d1236e3';
+import { HOME_MACHINE } from '../home-ticket.js?v=61c3d60b';
+import { createAnimalState } from '../animals.js?v=89913fb2';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

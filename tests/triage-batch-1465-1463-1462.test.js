@@ -10,13 +10,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { FakeEl, fakePixi } from './fake-scene.js';
-import { HALL_GOALS_TEXT, setHallGoals } from '../public/js/hall-goals.js?v=caddfed2';
+import { HALL_GOALS_TEXT, setHallGoals } from '../public/js/hall-goals.js?v=6f2fb5d8';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=9c6495fa';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=5de725fc';
+import { setHallDemo } from '../public/js/hall-demo.js?v=da55a3e9';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=fbf89278';
 import { closeNoteView } from '../public/js/note-view.js?v=8406cba4';
-import { ensureMakingItems, loadRecipeCatalogFromFile, searchRecipes } from '../public/js/making.js?v=221328fd';
+import { ensureMakingItems, loadRecipeCatalogFromFile, searchRecipes } from '../public/js/making.js?v=9442d65e';
 
 const ROOT = join(import.meta.dirname, '..');
 const wait = (ms = 15) => new Promise((r) => setTimeout(r, ms));

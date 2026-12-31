@@ -25,8 +25,8 @@
  * PIFISEG38S535GC_56214 the pad's foot sits about 12 px under the avatar's feet.
  */
 
-import { measuredView } from '../measured-room.js?v=a07d7042';
-import { LAYOUT as LAB_ART } from './firefly-lab-art.js?v=481a55f9';
+import { measuredView } from '../measured-room.js?v=7f9b2b6e';
+import { LAYOUT as LAB_ART } from './firefly-lab-art.js?v=2b2e6b45';
 
 /** The street's bounds (source px): the picture's size, its left edge at -3000. */
 export const LAB = Object.freeze({ l: -3000, r: 1600, t: -800, b: 0 });

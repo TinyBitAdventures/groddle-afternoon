@@ -13,12 +13,12 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { createResourceNode, getResourceNodeDef, resourceNodeFrame, tickResourceNode } from '../public/js/resource-nodes.js?v=e1cfb341';
+import { createResourceNode, getResourceNodeDef, resourceNodeFrame, tickResourceNode } from '../public/js/resource-nodes.js?v=771c0e11';
 import { setTrantTables, TRANT_META } from '../public/js/trants.js?v=b9577da7';
-import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=0a772769';
-import { trantLook, trantLookFiles } from '../public/js/trant-looks.js?v=5c00b2d6';
-import { soilSpritePaths, DEAD_TRANT_CLASSES } from '../public/js/patches.js?v=e03dd954';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=f55ef3b3';
+import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=c269ff03';
+import { trantLook, trantLookFiles } from '../public/js/trant-looks.js?v=fa083769';
+import { soilSpritePaths, DEAD_TRANT_CLASSES } from '../public/js/patches.js?v=2eeae0b4';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=96f7e608';
 import { ENCHANTED_TREE_SHEETS } from '../public/js/enchanted-forests.js?v=f280df86';
 
 const pub = join(import.meta.dirname, '../public');

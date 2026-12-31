@@ -10,8 +10,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STRIP_LOOKS, stripMap } from '../tools/loading-strips/build.mjs';
-import { TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
-import { apartmentTowerRestoreFeature as towerFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=45b48730';
+import { TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=a0b3924b';
+import { apartmentTowerRestoreFeature as towerFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=4da4e355';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const game = readFileSync(join(pub, 'game.js'), 'utf8');

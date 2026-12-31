@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ambientPlaylist, arrivalMusicFile, resolveAmbientTheme, setAmbientMusicConfig } from '../public/js/ambient-music.js';
+import { ambientPlaylist, arrivalMusicFile, resolveAmbientTheme, setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
 
 const pub = join(import.meta.dirname, '../public');
 setAmbientMusicConfig(JSON.parse(readFileSync(join(pub, 'assets/content/ambient-music.json'), 'utf8')));

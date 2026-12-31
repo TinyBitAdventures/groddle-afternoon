@@ -140,7 +140,7 @@ describe('#898 the hover label draws over the house buttons', { skip: !hasPlaywr
 
 describe('#898 the hover label\'s placement (js/world-tip.js)', () => {
   it('stands its bottom centre on the chip\'s anchor, on whole device pixels', async () => {
-    const { worldTipPlacement, worldTipScale } = await import('../public/js/world-tip.js?v=211f6aca');
+    const { worldTipPlacement, worldTipScale } = await import('../public/js/world-tip.js?v=97fdfaf4');
     const screen = { width: 960, height: 550 };
     const canvas = { left: 0, top: 0, width: 1687, height: 966.5 };
     const k = worldTipScale({ chipScale: 1, screen, canvas });

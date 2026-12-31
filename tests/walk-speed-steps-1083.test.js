@@ -19,8 +19,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=f932e235';
-import { frameSteps, stepAvatar, steerBody, WALK_MAX } from '../public/js/avatar-step.js?v=a8bbd053';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=8616f611';
+import { frameSteps, stepAvatar, steerBody, WALK_MAX } from '../public/js/avatar-step.js?v=bc7656c0';
 import { isStandable, platformYAt } from '../public/js/street-model.js?v=4ded635c';
 
 const root = join(import.meta.dirname, '..');

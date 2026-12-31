@@ -12,7 +12,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { CLIMB_OUT_TEXT, POCKET_OFFER_MS, columnsAfter, lineYAt, room, stationStart } from '../public/js/quest-rooms/mental-block.js?v=a9a53c29';
+import { CLIMB_OUT_TEXT, POCKET_OFFER_MS, columnsAfter, lineYAt, room, stationStart } from '../public/js/quest-rooms/mental-block.js?v=f4ca9463';
 
 describe('stuck 13: Mental Block, the pocket under a cleared station', () => {
   it('offers Climb out after the last station\'s ledge was reached', async () => {

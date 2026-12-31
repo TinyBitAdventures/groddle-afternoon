@@ -7,12 +7,12 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SITE_DIR } from '../tools/repos.mjs';
-import { coverSpoilers, quoteOf, spoilerCommand, styleRanges, withoutBoldMarks } from '../public/js/chat-style.js';
-import { createTyping, typingText } from '../public/js/chat-typing.js';
-import { typingFrame, typingTab } from '../public/js/features/chat-typing-feature.js';
-import * as marks from '../public/js/name-marks.js?v=00000000';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js';
-import { createNotifier } from '../public/js/notify.js';
+import { coverSpoilers, quoteOf, spoilerCommand, styleRanges, withoutBoldMarks } from '../public/js/chat-style.js?v=ca497465';
+import { createTyping, typingText } from '../public/js/chat-typing.js?v=7dd64dc9';
+import { typingFrame, typingTab } from '../public/js/features/chat-typing-feature.js?v=d3459827';
+import * as marks from '../public/js/name-marks.js?v=afec3a32';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b69e6ca0';
+import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { memoryStore, page } from './social-fake-dom.js';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 

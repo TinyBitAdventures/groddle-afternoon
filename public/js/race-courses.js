@@ -18,7 +18,7 @@
  */
 
 import { measuredCourse } from './races/measured.js?v=f3cf137f';
-import { COURSE as AMAZING_RACE } from './races/amazing-race.js?v=fbc532a0';
+import { COURSE as AMAZING_RACE } from './races/amazing-race.js?v=5a047dcd';
 import { COURSE as CANYON_RUN } from './races/canyon-run.js?v=da46dec1';
 import { COURSE as LAVA_LEAP } from './races/lava-leap.js?v=0e1ee530';
 import { COURSE as CRYSTAL_CLIMB } from './races/crystal-climb.js?v=d0600a26';

@@ -6,9 +6,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=4d12e5a3';
-import { windowForKey } from '../public/js/window-gate.js';
-import { auctionsFeature } from '../public/js/features/auctions-feature.js';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=3392a3bc';
+import { windowForKey } from '../public/js/window-gate.js?v=15666123';
+import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=be5e99b5';
 
 const read = (p) => readFileSync(join(import.meta.dirname, '..', p), 'utf8');
 

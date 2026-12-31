@@ -13,8 +13,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setAmbientMusicConfig, resolveAmbientTheme, tracksForTheme, ambientPlaylist } from '../public/js/ambient-music.js?v=b22467eb';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=71dadd69';
+import { setAmbientMusicConfig, resolveAmbientTheme, tracksForTheme, ambientPlaylist } from '../public/js/ambient-music.js?v=e3e11f77';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=b4692b1e';
 import { BIG_STARS, FOOTAGE_NOTES, STARS, SYMPHONIOUS_MUSIC, SYMPHONIOUS_TSID, touchesStar } from '../public/js/symphonious-maximus.js?v=3c61f67b';
 import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=515c02ad';
 

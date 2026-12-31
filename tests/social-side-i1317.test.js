@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { chatSections, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=3b084c3d';
+import { chatSections, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b69e6ca0';
 import { SIDE_MIN_HEIGHT, SIDE_MIN_WIDTH, SIDE_STORAGE_KEY, createSideSetting, sideListFits, sideParts } from '../public/js/ui/social-side.js?v=1cde39f6';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';

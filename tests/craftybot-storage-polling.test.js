@@ -16,9 +16,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as C from '../public/js/craftybot.js';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js';
-import { homesFeature } from '../public/js/features/homes-feature.js';
+import * as C from '../public/js/craftybot.js?v=b6c0ba8b';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=e3f1849b';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=90586b71';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SPECS = JSON.parse(readFileSync(join(ROOT, 'public/assets/content/craftybot-specs.json'), 'utf8')).specs;

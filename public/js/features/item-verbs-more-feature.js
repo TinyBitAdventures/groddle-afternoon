@@ -38,19 +38,19 @@
  *   packVerbNet, packVerbDefect.
  */
 
-import { displayTopOf } from '../overlay-art.js?v=8e144d04';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=e70fb683';
+import { displayTopOf } from '../overlay-art.js?v=2d1236e3';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=924ecd7a';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=03407362';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 import { hasPouch, POUCH_CLASS } from '../elemental-pouch.js?v=7634f49a';
-import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=58af14e1';
+import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=83b985c1';
 import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
-import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=efaa113d';
-import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=f9e7c0c5';
-import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=ef359583';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
+import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=80a326a2';
+import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=3b92bba2';
+import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=34791cb6';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { sourceFromUrl, frameTexture, isLoaded, onLoaded } from '../textures.js?v=fd83a729';
 import {
   LETTER_BLOCK_CLASS,
@@ -62,7 +62,7 @@ import {
   withBlockLetterTag,
 } from '../letter-block.js?v=fd0c8619';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=76abded5';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=2e9ceabe';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=ba33fd43';
 import {
   BUNDLE_OF_JOY,
   BUTTERFLY_NET,
@@ -129,7 +129,7 @@ import {
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
-import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=80a7d6ca';
+import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=a0fdd613';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 

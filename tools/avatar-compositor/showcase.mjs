@@ -17,7 +17,7 @@ import { mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=5375d90f';
+import { expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=7acfdd8b';
 import { withPage } from './build.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));

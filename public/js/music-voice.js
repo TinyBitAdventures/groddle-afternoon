@@ -12,7 +12,7 @@
  * runs on the AudioContext, so resuming the context brings it back (js/audio-resume.js).
  */
 
-import { holdGain } from './audio-buses.js?v=c3aee8c2';
+import { holdGain } from './audio-buses.js?v=d6463138';
 
 /**
  * el: the <audio> element; node: its MediaElementSource (connected to gain); gain: the voice's

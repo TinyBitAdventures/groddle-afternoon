@@ -10,8 +10,8 @@ import {
   normalizeHomeDecorState,
   placementRoom,
   snapPlacement,
-} from '../public/js/home-decor.js?v=db15f807';
-import { finderData } from '../public/js/features/item-finder-feature.js?v=f40c185c';
+} from '../public/js/home-decor.js?v=a0e444d4';
+import { finderData } from '../public/js/features/item-finder-feature.js?v=eb3e9692';
 import { finderHomeItems, finderItems, finderPlaces } from '../public/js/item-finder.js?v=87471188';
 import { fallCheck, holeUnder } from '../public/js/home-floor-holes.js?v=8091c12f';
 

@@ -16,7 +16,7 @@
  *
  * Pure: no storage, no Web Audio.
  */
-import { MUSIC_PEAKS } from './music-gains-data.js?v=fba2a565';
+import { MUSIC_PEAKS } from './music-gains-data.js?v=d9ee35f8';
 
 /** The slider's place for the level the game always had: a new player's, and the old scale's 100. */
 export const MUSIC_DEFAULT = 50;

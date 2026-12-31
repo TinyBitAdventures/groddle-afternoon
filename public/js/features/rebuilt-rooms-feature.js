@@ -67,7 +67,7 @@ import {
   icicleSummary,
   stepIcicles,
 } from '../winter-icicles.js?v=5d9616ef';
-import { WINTER_HAVEN_BOUNDS, WINTER_HAVEN_EXIT_SIGN, WINTER_HAVEN_TSID, WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_PILLARS, WINTER_WALK_PILLAR_PLATFORM, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology, winterWalkFloorAt } from '../winter-walk-streets.js?v=f5d24e03';
+import { WINTER_HAVEN_BOUNDS, WINTER_HAVEN_EXIT_SIGN, WINTER_HAVEN_TSID, WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_PILLARS, WINTER_WALK_PILLAR_PLATFORM, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology, winterWalkFloorAt } from '../winter-walk-streets.js?v=b00dd0c7';
 import {
   HAVEN_FLAMES,
   HAVEN_FLAME_ART,
@@ -80,7 +80,7 @@ import {
   havenSummary,
   pillarNow,
   stepHaven,
-} from '../winter-haven-pillars.js';
+} from '../winter-haven-pillars.js?v=4f040f3c';
 import { isLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 

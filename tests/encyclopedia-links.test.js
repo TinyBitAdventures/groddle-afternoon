@@ -25,12 +25,12 @@ import {
   encyclopediaSearchHref,
   isEncyclopediaKey,
 } from '../public/js/encyclopedia-links.js?v=dd527830';
-import { GIANTS } from '../public/js/shrines.js?v=8db2a927';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=ca08a43b';
-import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=4d12e5a3';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=036c984f';
-import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=83c6b51f';
-import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=58af14e1';
+import { GIANTS } from '../public/js/shrines.js?v=9e1caeda';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=e39aa723';
+import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=3392a3bc';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=cb2db0ea';
+import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=8c9b2b8a';
+import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=83b985c1';
 import { REMAKE_QUESTS } from '../tools/encyclopedia/unshipped-quests.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

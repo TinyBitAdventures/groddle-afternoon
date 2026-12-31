@@ -19,14 +19,14 @@ import {
   TOWER_RESTORES,
   mergeTowerRestores,
   setTowerProjects,
-} from '../public/js/apartment-tower-restore.js?v=f0ef2589';
+} from '../public/js/apartment-tower-restore.js?v=a0b3924b';
 import {
   phaseBaseCost,
   phaseRequirements,
   sharePercent,
 } from '../public/js/street-jobs.js?v=a45bfb57';
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=fcd3776c';
-import { createToolConditionState } from '../public/js/tools.js?v=efaa113d';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=44f3430b';
+import { createToolConditionState } from '../public/js/tools.js?v=80a326a2';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

@@ -11,9 +11,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SHORT_SCENE_BAND, shortSceneBand } from '../public/js/location-view.js?v=026a9c4a';
-import { stageSkyColour } from '../public/js/street-render.js?v=83bfc800';
-import { ROOM_NO_SKY, gradientTop, sceneRoot } from '../public/js/quest-rooms/kit.js?v=9d2097e4';
+import { SHORT_SCENE_BAND, shortSceneBand } from '../public/js/location-view.js?v=5a99fc17';
+import { stageSkyColour } from '../public/js/street-render.js?v=d19b7340';
+import { ROOM_NO_SKY, gradientTop, sceneRoot } from '../public/js/quest-rooms/kit.js?v=9551ffc3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

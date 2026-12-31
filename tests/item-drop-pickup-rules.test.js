@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 import { GSJS_ITEMS, RULES, dropPickupReport, entryMatches, marksHold } from '../tools/items/drop-pickup-rules.mjs';
-import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=2ea13a50';
+import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=f8e7a16b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const skip = existsSync(GSJS_ITEMS) ? false : `needs tinyspeck's glitch-GameServerJS beside the game (${GSJS_ITEMS})`;
@@ -100,13 +100,13 @@ describe('every Glitch drop and pickup rule has an answer in the remake (R64)', 
 
 describe('the drop refusals this lane added (R64), as game.js asks them (packDropBlockReason)', () => {
   it('Hog-tied Piggy: Release is its way down (hogtied_piggy.js verbs.drop {state: null})', async () => {
-    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=32ee5f55');
+    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=bbb0b9a4');
     assert.equal(animalHusbandryFeature.packDropBlockReason('hogtied_piggy'), 'Use Release to set the Piggy down. For OMG, Bacon!, carry it and be in the photo yourself.');
     assert.equal(animalHusbandryFeature.packDropBlockReason('piglet'), null);
   });
 
   it('carved and lit pumpkins go down by Place; a plain one drops', async () => {
-    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=3882efb4');
+    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=6f56e3e2');
     for (const cls of ['pumpkin_carved_1', 'pumpkin_carved_5', 'pumpkin_lit_1', 'pumpkin_lit_5']) {
       assert.equal(seasonsFeature.packDropBlockReason(cls), 'Use Place to set the pumpkin down.', cls);
     }
@@ -114,17 +114,17 @@ describe('the drop refusals this lane added (R64), as game.js asks them (packDro
   });
 
   it('Note Pole: Place is its way down (note_pole.js canDrop {ok: 0})', async () => {
-    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=8c675ff2');
+    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=a4aecd01');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note_pole'), 'Use Place to set the Note Pole down.');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note'), null);
   });
 
   it('fox bait and brushes drop anywhere but a Preserve', async () => {
-    const { foxesFeature } = await import('../public/js/features/foxes-feature.js?v=43d067e4');
+    const { foxesFeature } = await import('../public/js/features/foxes-feature.js?v=168678e0');
     // No street loaded: not a Preserve.
     assert.equal(foxesFeature.packDropBlockReason('fox_bait'), null);
     assert.equal(foxesFeature.packDropBlockReason('fox_brush'), null);
-    const { FOX_TEXT } = await import('../public/js/foxes.js?v=cf8fb354');
+    const { FOX_TEXT } = await import('../public/js/foxes.js?v=77944784');
     assert.equal(FOX_TEXT.noLittering, 'No littering in the Preserve');
   });
 });

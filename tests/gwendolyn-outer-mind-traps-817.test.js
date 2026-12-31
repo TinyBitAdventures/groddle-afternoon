@@ -11,10 +11,10 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=f932e235';
-import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=a8bbd053';
-import * as kit from '../public/js/quest-rooms/kit.js?v=9d2097e4';
-import { OUTER, room } from '../public/js/quest-rooms/gwendolyn.js?v=4baa5f30';
+import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=8616f611';
+import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=bc7656c0';
+import * as kit from '../public/js/quest-rooms/kit.js?v=9551ffc3';
+import { OUTER, room } from '../public/js/quest-rooms/gwendolyn.js?v=3d26dca9';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 const BUFF = { ...NORMAL_BUFF, jump: REMAKE_ROOM_PHYSICS.jump, gravity: REMAKE_ROOM_PHYSICS.gravity, airFriction: REMAKE_ROOM_PHYSICS.airFriction };

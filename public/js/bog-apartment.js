@@ -21,7 +21,7 @@ import {
   APARTMENT,
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
-} from './apartment.js?v=163ae23a';
+} from './apartment.js?v=1b6b2718';
 import { LIGHT_SWITCH_PLATES } from './home-light-switch.js?v=2d9ee997';
 import { bulbLevel, dimmedArtAlpha } from './home-lights.js?v=4e652ca3';
 import { cleanLayoutFixtures, fixtureSpec, lampPod } from './apartment-fixtures.js?v=a7728a7d';

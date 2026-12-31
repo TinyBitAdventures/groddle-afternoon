@@ -19,7 +19,7 @@ import {
   paradiseSpawnFeet,
   paradiseTicketCost,
 } from '../public/js/paradise-flight.js?v=c1b914e3';
-import { QUOIN_MULTIPLIER_LIMIT } from '../public/js/imagination.js?v=ae8fe7ed';
+import { QUOIN_MULTIPLIER_LIMIT } from '../public/js/imagination.js?v=e6e123db';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
 
 const read = (rel) => readFileSync(new URL(`../public/${rel}`, import.meta.url), 'utf8');

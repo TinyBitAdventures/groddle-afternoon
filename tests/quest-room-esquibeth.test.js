@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
+import * as kit from '../public/js/quest-rooms/kit.js?v=9551ffc3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const mod = await import('../public/js/quest-rooms/esquibeth.js?v=35e5fa8a');
+const mod = await import('../public/js/quest-rooms/esquibeth.js?v=a84d0b54');
 
 // Avatar reach (game.js physics): jump 9.6 px/frame against 0.42 gravity peaks near 110 px
 // and carries about 200 px at run speed 4.4; keep margins.
@@ -189,7 +189,7 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
   });
 
   it("plays the playback overlay's own melody take for the ghost", async () => {
-    const { SOUND_FILES, SOUND_CATEGORIES } = await import('../public/js/sound-keys.js?v=71dadd69');
+    const { SOUND_FILES, SOUND_CATEGORIES } = await import('../public/js/sound-keys.js?v=b4692b1e');
     const catalog = JSON.parse(readFileSync(join(root, 'public/assets/content/sound-keys.json'), 'utf8')).keys;
     // DOMSoundItem externalFileSize in glitch-overlays/npc_esquibeth_playback*.fla.
     const takes = {
@@ -247,7 +247,7 @@ describe('The Last Pilgrimage of Esquibeth (esquibeth)', () => {
 describe('Esquibeth: skies and rubble from the pictures', () => {
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   it('the Climb stands under a magenta pink sky that turns to peach low down', async () => {
-    const { LAYOUT } = await import('../public/js/quest-rooms/esquibeth-climb-art.js');
+    const { LAYOUT } = await import('../public/js/quest-rooms/esquibeth-climb-art.js?v=6a7260b0');
     const [top, low] = LAYOUT.sky.map((c) => rgb(c.startsWith('#') ? c : `#${c}`));
     assert.ok(top[0] > 220 && top[2] > 220 && top[1] < 190, `top ${top}`);
     assert.ok(low[0] > 235 && low[1] > 210 && low[2] < 180, `low ${low}`);

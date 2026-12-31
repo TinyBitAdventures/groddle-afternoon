@@ -47,11 +47,11 @@ import { addLines } from '../face-lines/build.mjs';
 import { addHeadphones } from '../headphones/build.mjs';
 import { addBracelets } from '../bracelets/build.mjs';
 import { ARTICLE_CONTAINERS, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=c3559f28';
-import { CORE_FRAMES, IDLE_FRAMES } from '../../public/js/avatar-anims.js?v=7fe9e3ff';
+import { CORE_FRAMES, IDLE_FRAMES } from '../../public/js/avatar-anims.js?v=6f84ecbc';
 
 /** The pose sheets (ours) have no Glitch reference sheet to score against. */
 const POSE_SCORE_KIND = 'ours: posed from the rig (js/avatar-poses.js), no reference';
-import { COLOR_FIELDS, expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=5375d90f';
+import { COLOR_FIELDS, expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=7acfdd8b';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');

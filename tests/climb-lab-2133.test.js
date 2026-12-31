@@ -29,10 +29,10 @@ import {
   segmentAt,
   stepWall,
   tierTuning,
-} from '../public/js/climb-lab.js?v=9c9d6502';
-import { startClimbLab } from '../public/js/climb-lab-boot.js?v=0b47b052';
-import { climbLabStreet } from '../public/js/climb-lab-street.js?v=ebebf7a3';
-import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=3581780b';
+} from '../public/js/climb-lab.js?v=90d82746';
+import { startClimbLab } from '../public/js/climb-lab-boot.js?v=3128e9e5';
+import { climbLabStreet } from '../public/js/climb-lab-street.js?v=31f25864';
+import { climbLabFeature, climbLabFeatureState, climbLabOwner } from '../public/js/features/climb-lab-feature.js?v=0445ae93';
 import { fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

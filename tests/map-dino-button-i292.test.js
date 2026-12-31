@@ -6,8 +6,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DINO_DOOR_HUB, DINO_DOOR_STREETS, buildHubMapView, layoutHubMapMarks, quadsOverlap, renderHubMapSvg } from '../public/js/map-graph.js?v=4782bd97';
-import { mapViewPressed } from '../public/js/map-views.js?v=102ba740';
+import { DINO_DOOR_HUB, DINO_DOOR_STREETS, buildHubMapView, layoutHubMapMarks, quadsOverlap, renderHubMapSvg } from '../public/js/map-graph.js?v=c0139a28';
+import { mapViewPressed } from '../public/js/map-views.js?v=605cb5b6';
 
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const STREETS = JSON.parse(read('assets/streets/index.json')).streets;

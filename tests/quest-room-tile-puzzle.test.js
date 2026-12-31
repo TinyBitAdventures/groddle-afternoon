@@ -9,9 +9,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=08d8977d';
-import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=f932e235';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=a8bbd053';
+import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=80472d09';
+import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=8616f611';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=bc7656c0';
 import { barriersScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

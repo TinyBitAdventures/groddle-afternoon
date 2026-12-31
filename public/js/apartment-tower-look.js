@@ -12,7 +12,7 @@
  * Lane apttower: a restored tower (js/apartment-tower-restore.js) is drawn as its street then stands it, the
  * clean base and floors, the sign and the round-window door (APARTMENT_TOWER_RESTORED_LOOKS, `restored`).
  */
-import { RESTORED_PIECES, TOWER_RESTORES, restoredTowerPieces } from './apartment-tower-restore.js?v=f0ef2589';
+import { RESTORED_PIECES, TOWER_RESTORES, restoredTowerPieces } from './apartment-tower-restore.js?v=a0b3924b';
 import { createKeptCache } from './late-art.js?v=4b9015ba';
 
 const DECO_DIR = 'assets/decos/groddle/';

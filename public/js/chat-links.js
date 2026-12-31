@@ -30,13 +30,13 @@
  */
 
 import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=da4855c4';
-import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=aacc333b';
+import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=f26b0728';
 import { mentionSegments } from './chat-mentions.js?v=3adc784d';
-import { OPAQUE, chatBlocks, styleRanges } from './chat-style.js?v=983e5fba';
+import { OPAQUE, chatBlocks, styleRanges } from './chat-style.js?v=ca497465';
 import { SNAP_CARDS_MAX, SNAP_OPEN_EVENT, SNAP_TEXT, readSnapLink, snapCardElement, snapCardLoader, snapHostsFor, watchSnapCard } from './snap-links.js?v=c4348ddc';
-export { plainEmojis } from './chat-emojis.js?v=aacc333b'; // the same previews
+export { plainEmojis } from './chat-emojis.js?v=f26b0728'; // the same previews
 export { callsMe, noteName, setMyName } from './chat-mentions.js?v=3adc784d'; // the website's names, in the one copy this file reads
-export { SPOILER_WORD, coverSpoilers, quoteOf, spoilerCommand, withoutBoldMarks, withoutQuotes } from './chat-style.js?v=983e5fba'; // the website's one-line previews (community/chat-app.js)
+export { SPOILER_WORD, coverSpoilers, quoteOf, spoilerCommand, withoutBoldMarks, withoutQuotes } from './chat-style.js?v=ca497465'; // the website's one-line previews (community/chat-app.js)
 export { appendPostSnaps } from './snap-links.js?v=c4348ddc'; // the site's board posts
 
 /** The event a click on a link to an item or a place sends (features/chat-game-links-feature.js follows it). */

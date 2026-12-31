@@ -6,7 +6,7 @@
  * It must never be in the way of a face: players type ":)" and ":D" all day. So a colon alone opens the list only
  * after a short pause, and until two letters are typed no row is marked, which leaves Enter to send.
  */
-import { CHAT_EMOJIS, chatEmojiElement, matchEmojis } from '../chat-emojis.js?v=aacc333b';
+import { CHAT_EMOJIS, chatEmojiElement, matchEmojis } from '../chat-emojis.js?v=f26b0728';
 import { callAt, callsOf, knownNames, matchNames } from '../chat-mentions.js?v=3adc784d';
 
 /** How long after a colon alone the list opens, ms. */

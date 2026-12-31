@@ -48,8 +48,8 @@ import {
   musicblocksInPack,
   normalizeCrabMemory,
   playToday,
-} from '../public/js/crabs.js?v=c57e7431';
-import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=a224f761';
+} from '../public/js/crabs.js?v=b830ce0f';
+import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=738a59f1';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

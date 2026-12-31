@@ -30,8 +30,8 @@
  */
 
 import { plainGameLinks } from '../chat-game-links.js?v=da4855c4';
-import { plainEmojis } from '../chat-emojis.js?v=aacc333b';
-import { withoutBoldMarks } from '../chat-style.js?v=983e5fba';
+import { plainEmojis } from '../chat-emojis.js?v=f26b0728';
+import { withoutBoldMarks } from '../chat-style.js?v=ca497465';
 import { CHAT_MAX_LINES, chatLines, firstLines, lineCount } from '../chat-lines.js?v=1b7abda1';
 
 /** The box grows to a whole message's lines (it was five before a message could have eight). */

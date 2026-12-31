@@ -32,7 +32,7 @@
  * keeps the wall's angle all the way, and the jump frames (lift, fall, land) are picked from the speed
  * along the normal, never from the screen's. A free climber's lunge runs along the wall, hold to hold.
  */
-import { avatarAnimState } from './avatar-anims.js?v=7fe9e3ff';
+import { avatarAnimState } from './avatar-anims.js?v=6f84ecbc';
 
 export const CLIMB_LAB_TSID = 'LCLIMBLAB000001';
 export const CLIMB_LAB_DATA_URL = 'assets/lab/climb-lab.json';

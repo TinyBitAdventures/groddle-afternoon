@@ -51,7 +51,7 @@ import {
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
 } from '../buff-triggers.js?v=161df41b';
-import { APPLE_A_DAY, APPLE_A_DAY_STARTED } from '../apple-a-day.js?v=00000000';
+import { APPLE_A_DAY, APPLE_A_DAY_STARTED } from '../apple-a-day.js?v=d71ae341';
 import {
   addSkillPackageOverride,
   getSkillPackageOverride,
@@ -59,15 +59,15 @@ import {
   skillPackageDetails,
 } from '../skill-packages.js?v=bfb87281';
 import { smeltEnergyEach } from '../imagination-effects.js?v=97efb054';
-import { husbandryPack } from '../animal-husbandry.js?v=ef359583';
+import { husbandryPack } from '../animal-husbandry.js?v=34791cb6';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 // The same module instances js/features/index.js registers (tests/buff-triggers.test.js checks the tags).
-import { meditationFeature } from './meditation-feature.js?v=8c09ffd5';
-import { teleportationFeature } from './teleportation-feature.js?v=8cd249de';
-import { rookAttackFeature } from './rook-attack-feature.js?v=4b4c31e8';
-import { rubeFeature } from './rube-feature.js?v=5c0802ab';
-import { smugglingFeature } from './smuggling-feature.js?v=dc75e780';
-import { hellFeature } from './hell-feature.js?v=b887b7ad';
+import { meditationFeature } from './meditation-feature.js?v=7873f510';
+import { teleportationFeature } from './teleportation-feature.js?v=daa916fd';
+import { rookAttackFeature } from './rook-attack-feature.js?v=f6b75fc2';
+import { rubeFeature } from './rube-feature.js?v=a6ec44f5';
+import { smugglingFeature } from './smuggling-feature.js?v=57927c20';
+import { hellFeature } from './hell-feature.js?v=e16b3d37';
 import { isPooped } from '../hell.js?v=500c9a3c';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 

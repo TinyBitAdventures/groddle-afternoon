@@ -25,12 +25,12 @@ import {
   visitorVerbs,
 } from '../street-visitors.js?v=bc7b71a4';
 import { COURIER } from '../mail-courier.js?v=bb683bcb';
-import { createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=44d9ebaa';
+import { createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=3b7722aa';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { isLoaded } from '../textures.js?v=fd83a729';
-import { rubeVisitorArt } from './rube-feature.js?v=5c0802ab';
-import { jujuVisitorArt } from './juju-bandits-feature.js?v=575157ee';
-import { frogVisitorArt } from './mail-courier-feature.js?v=8e157ff5';
+import { rubeVisitorArt } from './rube-feature.js?v=a6ec44f5';
+import { jujuVisitorArt } from './juju-bandits-feature.js?v=047f29e1';
+import { frogVisitorArt } from './mail-courier-feature.js?v=e78e7308';
 
 export const STREET_VISITORS_FEATURE_ID = 'street-visitors';
 const ART = { rube: rubeVisitorArt, juju: jujuVisitorArt, frog: frogVisitorArt };

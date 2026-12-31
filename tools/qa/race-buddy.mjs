@@ -19,10 +19,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { raceCourse } from '../../public/js/race-courses.js';
-import { expandCatalog } from '../../public/js/avatar-looks.js';
-import { buildNpcLooks } from '../../public/js/npc-glitch-looks.js';
-import { racePace, routePoseAt, routeTimeline } from '../../public/js/races.js';
+import { raceCourse } from '../../public/js/race-courses.js?v=cf27faf7';
+import { expandCatalog } from '../../public/js/avatar-looks.js?v=7acfdd8b';
+import { buildNpcLooks } from '../../public/js/npc-glitch-looks.js?v=f5c05059';
+import { racePace, routePoseAt, routeTimeline } from '../../public/js/races.js?v=0e90e773';
 
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
 const COVE = join(homedir(), 'Cove', 'Sites', 'groddle.localhost');

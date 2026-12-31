@@ -53,11 +53,11 @@ import {
   renameFaceLook,
   saveClothingSet,
   saveFaceLook,
-} from '../clothing-sets.js?v=321e0b40';
-import { APPEARANCE_PRESETS } from '../character-builder.js?v=bbab8d5b';
+} from '../clothing-sets.js?v=1c13a073';
+import { APPEARANCE_PRESETS } from '../character-builder.js?v=0b024811';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { wornOutfit, wearOutfit } from '../map-wardrobe.js?v=f5698cb1';
+import { wornOutfit, wearOutfit } from '../map-wardrobe.js?v=bb569e9b';
 
 export const CLOTHING_SETS_FEATURE_ID = 'clothing-sets';
 

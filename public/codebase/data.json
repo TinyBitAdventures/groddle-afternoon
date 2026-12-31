@@ -15,9 +15,9 @@
     "latest": "2026-12-30"
    },
    "code": {
-    "files": 8930,
-    "lines": 1858969,
-    "bytes": 119479400
+    "files": 8954,
+    "lines": 1861884,
+    "bytes": 119641652
    },
    "languages": [
     {
@@ -29,14 +29,14 @@
     {
      "id": "html",
      "label": "HTML",
-     "files": 3617,
-     "lines": 414045
+     "files": 3640,
+     "lines": 416721
     },
     {
      "id": "css",
      "label": "CSS",
-     "files": 18,
-     "lines": 29938
+     "files": 19,
+     "lines": 30177
     },
     {
      "id": "php",
@@ -69,8 +69,8 @@
      "id": "pages",
      "label": "Pages and styles",
      "path": "public/ (pages, stylesheets, page scripts)",
-     "files": 3658,
-     "lines": 451953
+     "files": 3682,
+     "lines": 454868
     },
     {
      "id": "core",
@@ -139,9 +139,9 @@
     {
      "id": "generated",
      "label": "Generated modules and built pages",
-     "files": 2457,
-     "bytes": 36105716,
-     "lines": 340200
+     "files": 2433,
+     "bytes": 35943464,
+     "lines": 337285
     },
     {
      "id": "vendored",
@@ -452,14 +452,6 @@
   {
    "path": "public/encyclopedia/achievements/",
    "what": "the encyclopedia pages (tools/encyclopedia)"
-  },
-  {
-   "path": "public/changelog/",
-   "what": "the old build notes (tools/changelog/build.mjs)"
-  },
-  {
-   "path": "public/changelog.html",
-   "what": "the old build notes (tools/changelog/build.mjs)"
   }
  ]
 }

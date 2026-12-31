@@ -12,13 +12,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import { DRAGON_PLAN_MOVES, SALMON_SWIM, creatureOf, dragonPlan, dragonWalkAt, salmonSwimAt } from '../public/js/street-creatures.js?v=089bc2b4';
+import { DRAGON_PLAN_MOVES, SALMON_SWIM, creatureOf, dragonPlan, dragonWalkAt, salmonSwimAt } from '../public/js/street-creatures.js?v=4993efd5';
 import { FIRE_DRAGON_WALK } from '../public/js/fire-dragon.js?v=b7f3d751';
-import { foxLegFrom, foxOnLeg } from '../public/js/foxes-mp.js?v=1dc38991';
-import { FOX_TIMING } from '../public/js/foxes.js?v=cf8fb354';
-import { SHARED_NODE_CLASSES, applyNodeState, freshenNode, sharedNodeVerb } from '../public/js/street-objects.js?v=3c1514c0';
-import { createResourceNode } from '../public/js/resource-nodes.js?v=e1cfb341';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=0d426fd8';
+import { foxLegFrom, foxOnLeg } from '../public/js/foxes-mp.js?v=c77a3a99';
+import { FOX_TIMING } from '../public/js/foxes.js?v=77944784';
+import { SHARED_NODE_CLASSES, applyNodeState, freshenNode, sharedNodeVerb } from '../public/js/street-objects.js?v=31090fc5';
+import { createResourceNode } from '../public/js/resource-nodes.js?v=771c0e11';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c9d313c6';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 describe('a shared Salmon', () => {

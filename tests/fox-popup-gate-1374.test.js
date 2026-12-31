@@ -25,16 +25,16 @@ import {
   isEnterCardArming,
   otherChoice,
 } from '../public/js/ui/enter-primary.js?v=b2611162';
-import { createItemInfoWindow } from '../public/js/ui/item-info-window.js?v=e9c3c455';
+import { createItemInfoWindow } from '../public/js/ui/item-info-window.js?v=54dd1ef8';
 import {
   REMAKE_SCREEN_GATES,
   SCREEN_CLOSED_RETRY_MS,
   pokeScreenQueue,
   screenQueueHold,
   waitForScreenGates,
-} from '../public/js/screen-queue.js?v=b4a77e6b';
-import { foxesFeature, hasActiveFoxBait } from '../public/js/features/foxes-feature.js?v=43d067e4';
-import { FOX_BAIT_ID, FOX_BRUSH_ID } from '../public/js/foxes.js?v=cf8fb354';
+} from '../public/js/screen-queue.js?v=14576d36';
+import { foxesFeature, hasActiveFoxBait } from '../public/js/features/foxes-feature.js?v=168678e0';
+import { FOX_BAIT_ID, FOX_BRUSH_ID } from '../public/js/foxes.js?v=77944784';
 
 /** Minimal fake DOM node supporting the subset used by enter-primary and item-info-window. */
 function makeFakeDom() {

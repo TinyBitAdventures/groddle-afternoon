@@ -14,17 +14,17 @@ import { after, before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=fcd3776c';
-import { streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=d3ed1176';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=44f3430b';
+import { streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=1c40cb93';
 import { soloNeed } from '../public/js/street-jobs.js?v=a45bfb57';
-import { createToolConditionState } from '../public/js/tools.js?v=efaa113d';
+import { createToolConditionState } from '../public/js/tools.js?v=80a326a2';
 import {
   JOB_INDICATOR_TEXT,
   flipAlpha,
   formatTime,
   jobIndicatorView,
   jobPerc,
-} from '../public/js/job-indicator.js?v=de4d93e3';
+} from '../public/js/job-indicator.js?v=2e3a3f90';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

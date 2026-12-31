@@ -11,7 +11,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CUES_FILE, CUE_TRACKS, GAINS_FILE, LEVELLED_TRACKS, LOUDNESS_FILE, MAX_GAIN_DB, TARGET_LUFS, gainsModule, streetTracks } from '../tools/sound/build-music-gains.mjs';
-import { musicTrackGain } from '../public/js/ambient-music.js?v=b22467eb';
+import { musicTrackGain } from '../public/js/ambient-music.js?v=e3e11f77';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

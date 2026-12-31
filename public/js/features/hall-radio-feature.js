@@ -10,9 +10,9 @@
  * QA: canvas data hallRadio ('on|off:<pick>', '+locked', '+away').
  */
 
-import { getAmbientMusicConfig } from '../ambient-music.js?v=b22467eb';
+import { getAmbientMusicConfig } from '../ambient-music.js?v=e3e11f77';
 import { BDAY_TEXT, mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { hallCabinetFeetY, hallRadioSpot, hallRoomTsid } from '../group-hall-social.js?v=d0b54632';
+import { hallCabinetFeetY, hallRadioSpot, hallRoomTsid } from '../group-hall-social.js?v=7991657f';
 import { HALL_RADIO_TEXT as T } from '../hall-radio.js?v=04fb95d2';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 

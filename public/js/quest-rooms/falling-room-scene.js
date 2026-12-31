@@ -28,8 +28,8 @@
  * room, so wherever the fall drifts you it beams you home.
  */
 
-import { measuredView } from '../measured-room.js?v=a07d7042';
-import { LAYOUT } from './falling-room-art.js?v=6d588773';
+import { measuredView } from '../measured-room.js?v=7f9b2b6e';
+import { LAYOUT } from './falling-room-art.js?v=8d1b2de5';
 
 export { LAYOUT };
 

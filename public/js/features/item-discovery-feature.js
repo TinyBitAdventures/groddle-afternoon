@@ -32,7 +32,7 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=58af14e1';
+import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=83b985c1';
 import {
   discoveryActivity,
   discoveryOutcome,
@@ -40,7 +40,7 @@ import {
   newClassesIn,
   normalizeDiscoveryState,
   normalizeSeen,
-} from '../item-discovery.js?v=6d8f78c4';
+} from '../item-discovery.js?v=bd337c4f';
 
 export const ITEM_DISCOVERY_FEATURE_ID = 'item-discovery';
 

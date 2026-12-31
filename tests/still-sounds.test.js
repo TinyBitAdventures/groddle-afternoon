@@ -12,11 +12,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { copyForVerb, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=efaa113d';
-import { resolveSound } from '../public/js/sound-board.js?v=8c375b98';
-import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=71dadd69';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=7d02114d';
-import { STILL, advanceStill, createStillState, stillStopsAt } from '../public/js/machines.js?v=d412d219';
+import { copyForVerb, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=80a326a2';
+import { resolveSound } from '../public/js/sound-board.js?v=09c41d43';
+import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=b4692b1e';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=92d18cdc';
+import { STILL, advanceStill, createStillState, stillStopsAt } from '../public/js/machines.js?v=1059f56c';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = join(ROOT, 'public');

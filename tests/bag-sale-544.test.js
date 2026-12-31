@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
-import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=72edcf38';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=4090fada';
-import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=ca08a43b';
-import { TRADE_TEXT } from '../public/js/trade.js?v=c643b09d';
+import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=7129d88f';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=0c660d15';
+import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=e39aa723';
+import { TRADE_TEXT } from '../public/js/trade.js?v=fc4bf9d3';
 
 const root = join(import.meta.dirname, '..');
 const HELD = ['plank', 'apple', 'cherry'];

@@ -34,7 +34,7 @@ import { readSwf, displayListAt } from './swf.mjs';
 import { flattenSprite } from './rig.mjs';
 import { nestedMaskSprites } from './masks.mjs';
 import { ffdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
-import { CORE_FRAMES } from '../../public/js/avatar-anims.js?v=7fe9e3ff';
+import { CORE_FRAMES } from '../../public/js/avatar-anims.js?v=6f84ecbc';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const DATA = join(ROOT, 'public/assets/avatar');

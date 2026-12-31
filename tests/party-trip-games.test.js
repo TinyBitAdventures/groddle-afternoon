@@ -12,10 +12,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { racesFeature } from '../public/js/features/races-feature.js?v=d178c68c';
-import { crownsFeature } from '../public/js/features/crowns-feature.js?v=4acef436';
-import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=0541ea69';
-import { hogHaulMpFeature } from '../public/js/features/hog-haul-mp-feature.js?v=c9c7181b';
+import { racesFeature } from '../public/js/features/races-feature.js?v=95d5b82b';
+import { crownsFeature } from '../public/js/features/crowns-feature.js?v=904a3674';
+import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=7cfc4e0e';
+import { hogHaulMpFeature } from '../public/js/features/hog-haul-mp-feature.js?v=24545f77';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');

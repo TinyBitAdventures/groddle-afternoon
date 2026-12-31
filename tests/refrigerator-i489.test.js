@@ -32,14 +32,14 @@ import {
   isStorageClass,
   normalizeContents,
   storagePickupLock,
-} from '../public/js/home-storage.js?v=f43eb34f';
+} from '../public/js/home-storage.js?v=a15fcda0';
 import {
   createHomeDecorState,
   furnitureDef,
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=db15f807';
+} from '../public/js/home-decor.js?v=a0e444d4';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -48,11 +48,11 @@ import {
   pieceLabel,
   rollBonusUpgrade,
   upgradeArt,
-} from '../public/js/furniture-upgrades.js?v=528c4a98';
-import { takesNoSlot } from '../public/js/pack-slots.js?v=72edcf38';
-import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=2ea13a50';
+} from '../public/js/furniture-upgrades.js?v=16a6c0b7';
+import { takesNoSlot } from '../public/js/pack-slots.js?v=7129d88f';
+import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=f8e7a16b';
 import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=d1379fcd';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=f658ae16';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=06107dec';
 
 const ROOT = join(import.meta.dirname, '..');
 const PUB = join(ROOT, 'public');
@@ -216,15 +216,15 @@ describe('Refrigerator (I489 / #1329)', () => {
       REFRIGERATOR_QUEST_ID,
       REFRIGERATOR_QUEST,
     } = await import('../public/js/refrigerator.js?v=80989f10');
-    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=102d746f');
-    const { createQuestState } = await import('../public/js/quests.js?v=7defd68e');
+    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=446b96d8');
+    const { createQuestState } = await import('../public/js/quests.js?v=d6f49b84');
     const {
       acceptOffer,
       pendingQuestOffers,
       routeQuestEvent,
       syncItemRequirements,
       turnInQuest,
-    } = await import('../public/js/quest-offers.js?v=f0bcdaa5');
+    } = await import('../public/js/quest-offers.js?v=57eb1283');
 
     resetContentCatalogs();
     await loadContentCatalogsFromDir(join(PUB, 'assets/content'));

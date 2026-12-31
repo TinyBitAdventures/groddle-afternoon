@@ -15,10 +15,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SOUND_FILES } from '../public/js/sound-keys.js?v=71dadd69';
+import { SOUND_FILES } from '../public/js/sound-keys.js?v=b4692b1e';
 import { soundForVerb } from '../public/js/sound-moments.js?v=b83975f8';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=32ee5f55';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=bbb0b9a4';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = join(ROOT, 'public');

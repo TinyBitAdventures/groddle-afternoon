@@ -14,8 +14,8 @@
  * To add one when something big ships: draw it in build.mjs, add its row here.
  */
 
-import { activeSeasons, urDate } from './seasons.js?v=5792a38e';
-import { SUBWAY_ART_BASE } from './subway.js?v=a5efa28d';
+import { activeSeasons, urDate } from './seasons.js?v=69e99682';
+import { SUBWAY_ART_BASE } from './subway.js?v=78cd4000';
 
 const advert = (id, words, extra = {}) => Object.freeze({ id, file: `subway_ad_${id}@4x.webp`, w: 290, h: 81, words, ...extra });
 

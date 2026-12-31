@@ -121,9 +121,9 @@ import { HERB_SEEDS, ITEM_TRANSFORMS } from '../public/js/item-transforms.js?v=7
 import { SKILL_PACKAGES } from '../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=8b71bb8c';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { GIANTS } from '../public/js/shrines.js?v=c7437193';
+import { GIANTS } from '../public/js/shrines.js?v=9e1caeda';
 import { FOUR_LETTER_QUEST_ID } from '../public/js/four-letter-quest.js?v=1f99ccdd';
-import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=6b30c8bc';
+import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=20b3f024';
 import { GREEDY_STREET_SPIRIT_QUEST_ID, GREEDY_STREET_SPIRIT_REPEAT_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID } from '../public/js/winter-walk.js?v=42d94f39';
 import { SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID } from '../public/js/summers-day.js?v=232a6188';
@@ -134,13 +134,13 @@ import { PHANTOM_QUEST_ID, REMEMBER_QUEST_ID } from '../public/js/ghost-quest.js
 import { HOG_HAUL_QUEST_ID } from '../public/js/hog-haul.js?v=50d2e072';
 import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
-import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=1a3ec63f';
+import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=57eb1283';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=5a95a853';
 import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=88f2cb2c';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=0a483ba7';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=ad8b45ea';
 import { BOOK_CLASS, BOOK_LIMITS } from '../public/js/books.js?v=f2ac25be';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -38,8 +38,8 @@ import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { formatPartyClock } from '../party-spaces.js?v=d3bbc51d';
-import { getAmbientMusicConfig } from '../ambient-music.js?v=b22467eb';
-import { danceStep } from '../dance.js?v=00000000';
+import { getAmbientMusicConfig } from '../ambient-music.js?v=e3e11f77';
+import { danceStep } from '../dance.js?v=3984a4c4';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 import {
   BDAY_ARRIVE_SCREEN,

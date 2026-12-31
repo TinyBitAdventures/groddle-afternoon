@@ -53,11 +53,11 @@ import { requireSite, sitePath } from './repos.mjs';
 export const OUT = sitePath('data', 'yard-verbs.json');
 
 export async function yardVerbsJson() {
-  const { YARD_POOL, YARD_AK_ITEMS } = await import('../public/js/yard-verbs-mp.js?v=d60f733c');
-  const { ANIMAL_KINSHIP_PACKAGES } = await import('../public/js/animal-kinship.js?v=0206aea3');
+  const { YARD_POOL, YARD_AK_ITEMS } = await import('../public/js/yard-verbs-mp.js?v=51178ebc');
+  const { ANIMAL_KINSHIP_PACKAGES } = await import('../public/js/animal-kinship.js?v=8bb10e48');
   const { ARBOROLOGY_HARVEST, TRANT_META } = await import('../public/js/trants.js?v=b9577da7');
-  const { SEASONED_BEANS, SEEDLING_GROW_UPGRADES, SOIL_SKILL_PACKAGES, SOIL_TIMERS } = await import('../public/js/patches.js?v=e03dd954');
-  const { WOOD_TREE_HARVEST } = await import('../public/js/woodcutting.js?v=08bfa215');
+  const { SEASONED_BEANS, SEEDLING_GROW_UPGRADES, SOIL_SKILL_PACKAGES, SOIL_TIMERS } = await import('../public/js/patches.js?v=2eeae0b4');
+  const { WOOD_TREE_HARVEST } = await import('../public/js/woodcutting.js?v=ffd5c2ee');
   const { ENCHANTED_WOOD_TREE } = await import('../public/js/enchanted-forests.js?v=f280df86');
   const beans = Object.keys(SEASONED_BEANS).sort().map((id) => `${JSON.stringify(id)}:${JSON.stringify(SEASONED_BEANS[id].trantClass)}`);
   const grow = Object.keys(SEEDLING_GROW_UPGRADES).map((id) => `${JSON.stringify(id)}:{"minMs":${SEEDLING_GROW_UPGRADES[id].minMinutes * 60000},"level":${SEEDLING_GROW_UPGRADES[id].growLevel}}`);
@@ -69,11 +69,11 @@ export async function yardVerbsJson() {
   // regrows fruit on waiting pet+water cycles identically to js/trant-care.js trantFruitCycle.
   const trantsRaw = JSON.parse(readFileSync(new URL('../public/assets/content/trants.json', import.meta.url), 'utf8'));
   const trants = Object.keys(trantsRaw).sort().map((id) => `${JSON.stringify(id)}:{"cap":${JSON.stringify(trantsRaw[id].fruitCapMap)},"prod":${JSON.stringify(trantsRaw[id].fruitProdMap)}}`);
-  const { STOCK_POOL, STOCK_NODE_CLASSES, STOCK_NODE_VERBS, STOCK_NODE_YIELD, ROCK_RESPAWN_MS } = await import('../public/js/yard-stock-mp.js?v=defe2d47');
-  const { ROCK_CATALOG } = await import('../public/js/mining.js?v=ae48ce34');
-  const { RESOURCE_NODE_CATALOG } = await import('../public/js/resource-nodes.js?v=e1cfb341');
+  const { STOCK_POOL, STOCK_NODE_CLASSES, STOCK_NODE_VERBS, STOCK_NODE_YIELD, ROCK_RESPAWN_MS } = await import('../public/js/yard-stock-mp.js?v=11197e09');
+  const { ROCK_CATALOG } = await import('../public/js/mining.js?v=dbca9139');
+  const { RESOURCE_NODE_CATALOG } = await import('../public/js/resource-nodes.js?v=771c0e11');
   const { CULTIVATION_CLASSES } = await import('../public/js/homes-catalog.js?v=b0793a8f');
-  const { LIFESPAN_STEP, MAX_LIFE_STEPS } = await import('../public/js/home-cultivation.js?v=491aba5a');
+  const { LIFESPAN_STEP, MAX_LIFE_STEPS } = await import('../public/js/home-cultivation.js?v=78d2e3e0');
   const allPool = { ...YARD_POOL, ...STOCK_POOL };
   const pool = Object.keys(allPool).sort().map((key) => `${JSON.stringify(key)}:${allPool[key]}`);
   const rocks = Object.keys(ROCK_CATALOG).sort().map((id) => {
@@ -88,8 +88,8 @@ export async function yardVerbsJson() {
     const regrow = d.regrow ? [d.regrow.minMs, d.regrow.maxMs, d.regrow.stepMs || 1000] : [d.respawnMs, d.respawnMs, 1000];
     return `${JSON.stringify(id)}:{"verb":${JSON.stringify(STOCK_NODE_VERBS[id])},"min":${st.min},"max":${st.max},"initial":${st.initial},"ready":${st.harvestableAt},"after":${st.afterHarvest ?? 'null'},"consume":${st.consume ?? 1},"regrow":[${regrow.join(',')}],"yield":${JSON.stringify(STOCK_NODE_YIELD[id])},"daily":${lim}}`;
   });
-  const { FIREFLY_HIVE } = await import('../public/js/home-cultivation.js?v=491aba5a');
-  const { FIREFLY_JAR_FULL } = await import('../public/js/yard-stock-mp.js?v=defe2d47');
+  const { FIREFLY_HIVE } = await import('../public/js/home-cultivation.js?v=78d2e3e0');
+  const { FIREFLY_JAR_FULL } = await import('../public/js/yard-stock-mp.js?v=11197e09');
   const cult = Object.keys(CULTIVATION_CLASSES).sort().filter((id) => ['rock', 'node', 'hive'].includes(CULTIVATION_CLASSES[id].kind)).map((id) => {
     const d = CULTIVATION_CLASSES[id];
     const ns = (d.nodes || []).map((n) => [String(n.classTsid).startsWith('peat_') ? 'peat_1' : n.classTsid, n.dx, n.dy]);
@@ -99,7 +99,7 @@ export async function yardVerbsJson() {
   });
   const { POPULATION_CONTROLS, CROWD_CARDS, YARD_CAP_OURS, YARD_CAP_SCAN } = await import('../public/js/animal-crowding.js?v=e19b67ed');
   const { HOME_LIMITS } = await import('../public/js/homes-catalog.js?v=b0793a8f');
-  const { YARD_SEGMENT_W, HOUSE_LOT_W } = await import('../public/js/home-cultivation.js?v=491aba5a');
+  const { YARD_SEGMENT_W, HOUSE_LOT_W } = await import('../public/js/home-cultivation.js?v=78d2e3e0');
   const controls = Object.keys(POPULATION_CONTROLS).sort().map((id) => `${JSON.stringify(id)}:[${POPULATION_CONTROLS[id].perWidth},${POPULATION_CONTROLS[id].minMax},${POPULATION_CONTROLS[id].maxMax}]`);
   const cards = CROWD_CARDS.map((c) => `[${JSON.stringify(c.id)},${c.share}]`);
   const crowd = `{"controls":{${controls.join(',')}},"cards":[${cards.join(',')}],"ours":${YARD_CAP_OURS},"scan":${YARD_CAP_SCAN},"street":{"segment":${YARD_SEGMENT_W},"lot":${HOUSE_LOT_W},"left":[${HOME_LIMITS.START_FRONTYARD_LEFT_SEGMENTS},${HOME_LIMITS.MAX_FRONTYARD_LEFT_SEGMENTS}],"right":[${HOME_LIMITS.START_FRONTYARD_RIGHT_SEGMENTS},${HOME_LIMITS.MAX_FRONTYARD_RIGHT_SEGMENTS}]}}`;

@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { keycutterReplacement, KEY_REPLACEMENTS } from '../public/js/potions.js?v=67a0c80a';
+import { keycutterReplacement, KEY_REPLACEMENTS } from '../public/js/potions.js?v=ddd367ee';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

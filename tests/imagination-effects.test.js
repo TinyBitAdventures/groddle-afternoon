@@ -17,20 +17,20 @@ import {
   skillTimeFactor,
   toolWearMultiplier,
 } from '../public/js/imagination-effects.js?v=97efb054';
-import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=ae8fe7ed';
+import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=e6e123db';
 import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=6355d529';
-import { applyRewards } from '../public/js/quests.js?v=7defd68e';
+import { applyRewards } from '../public/js/quests.js?v=d6f49b84';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=ae48ce34';
-import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=221328fd';
-import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=efaa113d';
-import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=08bfa215';
-import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=0206aea3';
-import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=12f16acc';
-import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=ca08a43b';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=4b830524';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=102d746f';
-import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=74b8ff8f';
+import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=dbca9139';
+import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=9442d65e';
+import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=80a326a2';
+import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=ffd5c2ee';
+import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=8bb10e48';
+import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=2a5b8b6d';
+import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=e39aa723';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=9655defa';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=446b96d8';
+import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=b036e793';
 
 const root = join(import.meta.dirname, '..', 'public');
 const ALL_AK = ['animalkinship_1', 'animalkinship_2', 'animalkinship_3', 'animalkinship_4', 'animalkinship_5', 'animalkinship_6', 'animalkinship_7'];

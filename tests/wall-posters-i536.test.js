@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { FURNITURE_UPGRADES as CATALOG } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
-import { FURNITURE_UPGRADES, classUpgrades, cleanUpgradeId, currantsText, applyUpgrade, styleCurrants } from '../public/js/furniture-upgrades.js?v=528c4a98';
-import { createHomeDecorState, furnitureSize, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=db15f807';
+import { FURNITURE_UPGRADES, classUpgrades, cleanUpgradeId, currantsText, applyUpgrade, styleCurrants } from '../public/js/furniture-upgrades.js?v=16a6c0b7';
+import { createHomeDecorState, furnitureSize, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=a0e444d4';
 import { WALL_POSTERS, WALL_POSTER_SIZE } from '../public/js/wall-posters.js?v=e8b5644c';
 
 const DECO = 'furniture_walldeco';

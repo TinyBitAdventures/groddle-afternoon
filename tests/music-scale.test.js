@@ -10,12 +10,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MUSIC_DEFAULT, MUSIC_PEAK_ROOM, MUSIC_TOP, musicBusGain, musicLevelFromOld, musicPeak, musicRoom } from '../public/js/music-scale.js?v=57ff56b0';
-import { AUDIO_LEVEL_KEYS, AUDIO_RESTORE_KEY, OLD_MUSIC_KEY, OLD_RESTORE_KEY, loadAudioLevels, loadAudioRestore, saveAudioLevel, saveAudioRestore } from '../public/js/audio-pref.js?v=90cc4e84';
-import { createAudioBuses } from '../public/js/audio-buses.js?v=c3aee8c2';
-import { musicTrackGain } from '../public/js/ambient-music.js?v=b22467eb';
-import { soundChannelToggle } from '../public/js/ui/topbar.js?v=036c984f';
-import { volumeFrame } from '../public/js/classic/classic-topbar.js?v=ae25ea00';
+import { MUSIC_DEFAULT, MUSIC_PEAK_ROOM, MUSIC_TOP, musicBusGain, musicLevelFromOld, musicPeak, musicRoom } from '../public/js/music-scale.js?v=b5851b1e';
+import { AUDIO_LEVEL_KEYS, AUDIO_RESTORE_KEY, OLD_MUSIC_KEY, OLD_RESTORE_KEY, loadAudioLevels, loadAudioRestore, saveAudioLevel, saveAudioRestore } from '../public/js/audio-pref.js?v=02e3771f';
+import { createAudioBuses } from '../public/js/audio-buses.js?v=d6463138';
+import { musicTrackGain } from '../public/js/ambient-music.js?v=e3e11f77';
+import { soundChannelToggle } from '../public/js/ui/topbar.js?v=cb2db0ea';
+import { volumeFrame } from '../public/js/classic/classic-topbar.js?v=0d8d8da5';
 import { CUE_TRACKS } from '../tools/sound/build-music-gains.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

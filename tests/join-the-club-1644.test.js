@@ -7,15 +7,15 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import * as kit from '../public/js/quest-rooms/kit.js?v=59979f91';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=394e2eea';
+import * as kit from '../public/js/quest-rooms/kit.js?v=9551ffc3';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=322fe5c9';
 import {
   JUMP_SPEED,
   NORMAL_BUFF,
   avatarGround,
   stepAvatar,
   steerBody,
-} from '../public/js/avatar-step.js?v=a8bbd053';
+} from '../public/js/avatar-step.js?v=bc7656c0';
 import { avatarHeadReach, barriersScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const { CLUBHOUSE, CLUB_H, CLUB_UNDERSIDE_Y, CLUB_W, DECKS, DOOR_LOCKED_LINE, FLOOR, FRAMES, PART_1, REMINISCE, SIGNPOST, room } = club;
