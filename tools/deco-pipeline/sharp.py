@@ -10,7 +10,8 @@ runs it).
 
 Measure (no rendering): every drawn deco on every street in index.json, every deco a home
 street or back-yard style draws (js/home-styles-data.js looks, home_placements) and every deco a
-rebuilt quest room draws with js/quest-rooms/kit.js deco() (room_placements), the house on a home or
+rebuilt quest room draws with js/quest-rooms/kit.js deco() (room_placements), every room and race course drawn from a
+measured layout (measured_streets, layer by layer as a street), the house on a home or
 neighbour's street (house_placements), middleground and the
 layers drawn in front of it (layers behind it load the 2x file on purpose, js/street-render.js;
 blurred layers bake at reduced resolution; hidden layers never draw). Parallax and T_ layers are
@@ -49,7 +50,7 @@ Usage (python3.11 has numpy + Pillow; FFDec needs Java 21; cwebp 1.6; node + Pla
 The build is incremental (a deco is redone when its SWF, the shipped file it was measured on or the
 settings change). Set BROWSER_LOCK=<dir> to take a mkdir lock around the Chromium step.
 """
-import argparse, collections, concurrent.futures, hashlib, json, math, os, re, shutil, subprocess, sys, time
+import argparse, collections, concurrent.futures, hashlib, itertools, json, math, os, re, shutil, subprocess, sys, time
 
 import numpy as np
 from PIL import Image
@@ -169,17 +170,41 @@ def blur_bake_res(size, R=4.0):
     return 2 if want >= 2 else 1 if want >= 1 else 0.5
 
 
+MEASURED_JS = """
+import { readdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const js = process.argv[1];
+const { measuredStreet } = await import(pathToFileURL(`${js}/measured-room.js`));
+const out = [];
+for (const dir of ['quest-rooms', 'races', '.']) {
+  for (const f of readdirSync(`${js}/${dir}`).filter((n) => /-(art|layout)\\.js$/.test(n)).sort()) {
+    for (const [name, layout] of Object.entries(await import(pathToFileURL(`${js}/${dir}/${f}`)))) {
+      if (!Array.isArray(layout?.size) || !Array.isArray(layout.layers) || !Array.isArray(layout.sky)) continue;
+      const label = `measured ${f.replace(/-(art|layout)\\.js$/, '')}${name === 'LAYOUT' ? '' : ` ${name}`}`;
+      out.push(measuredStreet(layout, { tsid: label, label }));
+    }
+  }
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def measured_streets():
+    """The rooms and race courses drawn from a measured layout (js/measured-room.js), as the street JSON the street
+    renderer gets: their pieces take a street's sharp copies, so they are measured as a street's."""
+    r = subprocess.run(['node', '--input-type=module', '-e', MEASURED_JS, os.path.join(PUBLIC, 'js')], capture_output=True, text=True, check=True)
+    return [(st['tsid'], st) for st in json.loads(r.stdout)]
+
+
 def placements(plan):
     """Every drawn deco: dict(sprite, tsid, street, layer, cls, blur (box px, 0 for none), gain, w, h)."""
     idx = json.load(open(os.path.join(STREETS, 'index.json')))['streets']
     manifest = set(json.load(open(build.MANIFEST)))
     twins = deco_twins()
     out = []
-    for tsid, meta in sorted(idx.items()):
-        path = os.path.join(PUBLIC, meta['file'])
-        if not os.path.exists(path):
-            continue
-        st = json.load(open(path))
+    streets = ((tsid, os.path.join(PUBLIC, meta['file'])) for tsid, meta in sorted(idx.items()))
+    streets = ((tsid, json.load(open(path))) for tsid, path in streets if os.path.exists(path))
+    for tsid, st in itertools.chain(streets, measured_streets()):
         layers = st.get('layers') or []
         mz = next((l.get('z', i) for i, l in enumerate(layers) if l.get('id') == 'middleground'), None)
         for i, l in enumerate(layers):
