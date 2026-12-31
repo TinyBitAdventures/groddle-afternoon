@@ -111,7 +111,14 @@ export const TELEPORT_TEXT = Object.freeze({
   needPenmanship: 'You need to learn Penpersonship.',
   needQuill: "You'll need a Quill first.",
   needPaper: 'You need some Paper to write on.',
+  scriptImbued: 'You imbued a Teleportation Script.',
+  imbueNeedEnergy: (cost) => `You need ${cost} energy to imbue this script.`,
+  imbueAlready: 'This Teleportation Script is already imbued.',
+  imbueNeedSkill: 'You need Teleportation IV to imbue a script.',
+  imbueTooltip: (cost) => `Pay ${cost} energy now so anyone can use this script for free`,
 });
+
+export const SCRIPT_IMBUED_ICON = 'assets/sprites/icons/teleportation_script_imbued.webp';
 
 const DEFAULT_TANK = 100;
 
@@ -133,6 +140,14 @@ export function maxTargets(learned = []) {
 export function teleportEnergyCost(learned = [], tank = DEFAULT_TANK) {
   const rank = teleportRank(learned);
   return rank ? Math.round(tank * TELEPORT_ENERGY_FRACTION[rank]) : null;
+}
+
+/**
+ * #2176 / I1353: energy cost to imbue a Teleportation Script under Teleportation IV+.
+ * Matches the writer's standard teleport energy cost; null below Teleportation IV.
+ */
+export function imbueEnergyCost(learned = [], tank = DEFAULT_TANK) {
+  return teleportRank(learned) >= 4 ? teleportEnergyCost(learned, tank) : null;
 }
 
 export function teleportCooldownSeconds(learned = []) {
@@ -458,6 +473,54 @@ export function createScript(state, location, ctx = {}) {
     message: TELEPORT_TEXT.scriptCreated,
     events: [{ counter: 'making_recipe:teleportation_script', amount: 1 }],
   };
+}
+
+/**
+ * #2176 / I1353: energy-paid Imbue verb on a Teleportation Script (replaces Glitch's
+ * Teleportation Token imbue in items/teleportation_script.js:107-146).
+ * Hidden when the player lacks Teleportation IV, the script has no destination, or it is
+ * already imbued. Disabled with a clear reason when energy is short or the player is dead.
+ * @param {object} state
+ * @param {object|null} tag copy tag ({ tsid, imbued, ... }) or scriptFromTag result
+ * @param {{ learned?: string[], skills?: string[], energy?: number, tank?: number, dead?: boolean }} ctx
+ */
+export function canImbueScript(state, tag, ctx = {}) {
+  const learned = Array.isArray(ctx.learned) ? ctx.learned : Array.isArray(ctx.skills) ? ctx.skills : [];
+  if (teleportRank(learned) < 4) {
+    return { ok: false, hidden: true, error: TELEPORT_TEXT.imbueNeedSkill, energyCost: null };
+  }
+  const tsid = tag && typeof tag === 'object' ? (tag.tsid || tag.destination?.tsid || '') : '';
+  if (!tsid) {
+    return { ok: false, hidden: true, error: TELEPORT_TEXT.noDestination, energyCost: null };
+  }
+  if (tag.imbued === true) {
+    return { ok: false, hidden: true, error: TELEPORT_TEXT.imbueAlready, energyCost: null };
+  }
+  const energyCost = imbueEnergyCost(learned, ctx.tank || DEFAULT_TANK);
+  if (ctx.dead) {
+    return { ok: false, hidden: false, error: TELEPORT_TEXT.dead, energyCost };
+  }
+  if ((Number(ctx.energy) || 0) < energyCost) {
+    return { ok: false, hidden: false, error: TELEPORT_TEXT.imbueNeedEnergy(energyCost), energyCost };
+  }
+  return { ok: true, hidden: false, energyCost };
+}
+
+/**
+ * #2176 / I1353: return a copy of a script's tag marked imbued: true, preserving destination,
+ * note, and any extra metadata (such as writer info). Returns null for an invalid or blank tag.
+ */
+export function imbueScript(tag) {
+  if (!tag || typeof tag !== 'object') return null;
+  if (tag.tsid) {
+    const cleaned = cleanCopyTagOf('script', tag);
+    if (!cleaned) return null;
+    return { ...tag, ...cleaned, imbued: true };
+  }
+  if (tag.destination?.tsid) {
+    return scriptTag({ ...tag, imbued: true });
+  }
+  return null;
 }
 
 /**

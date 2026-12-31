@@ -25,58 +25,58 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../../public/js/shared-gardens.js?v=df1563ef';
-import { GARDEN_WATER_MS, HERB_GARDEN_STREETS, SEED_CATALOG, gardenActionProfile } from '../../public/js/garden.js?v=12f16acc';
+import { GARDEN_WATER_MS, HERB_GARDEN_STREETS, SEED_CATALOG, gardenActionProfile } from '../../public/js/garden.js?v=2a5b8b6d';
 import { HERB_SEEDS } from '../../public/js/item-transforms.js?v=70f9f909';
 import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c696dc0a';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=dd98b77c';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=453e7c14';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=500c9a3c';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=5dafc3ac';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=a2ea4ef0';
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=b0793a8f';
-import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=db15f807';
+import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=f55ea2ac';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
-import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=ae8fe7ed';
+import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=e6e123db';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=8db2a927';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=c7437193';
 import { esc } from './parts.mjs';
-import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=212c234b';
-import { HOME_STYLES } from '../../public/js/homes.js?v=517cec7b';
-import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=86ddad9c';
+import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=022bc3fa';
+import { HOME_STYLES } from '../../public/js/homes.js?v=17d5e934';
+import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=6a11848d';
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=7a8a172f';
-import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=389e2c38';
+import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=ebdfb7df';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=435573f9';
-import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=3afbecb5';
-import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=756fec96';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=c93eab1e';
+import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=e5c0b2a0';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=c64933a4';
 import { ABODE_DEED_TIERS } from '../../public/js/abode-deed-quests.js?v=0d391900';
-import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=6c58da1c';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=28f43ad4';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=62076a52';
-import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=eb122134';
-import { MACHINE_ROOM_LAYOUTS, MACHINE_SKILLS, altarBonusTable } from '../../public/js/machine-rooms.js?v=10bc9cd9';
+import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=9be6e7e9';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=7074dfcb';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=6a5d63b1';
+import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=870a43fd';
+import { MACHINE_ROOM_LAYOUTS, MACHINE_SKILLS, altarBonusTable } from '../../public/js/machine-rooms.js?v=a217010c';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=a45bfb57';
 import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=60465b24';
 import { PROJECTS_TEXT } from '../../public/js/projects-tracker.js?v=3475891c';
 import { HALL_CLAIM_TEXT, MP_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=0ca1646d';
 import { FARE, STATIONS, TEXT as SUBWAY_TEXT, lineName } from '../../public/js/subway.js?v=a5efa28d';
-import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../public/js/teleportation.js?v=e1d74a64';
+import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../public/js/teleportation.js?v=658488bc';
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=eab08cb5';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=c522e5ba';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=e6d6155f';
-import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=f0bcdaa5';
-import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=83c6b51f';
-import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=ca08a43b';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=1a3ec63f';
+import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=8c9b2b8a';
+import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=e39aa723';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=97efb054';
-import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=628fbb5d';
-import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=c643b09d';
+import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=e55905b2';
+import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=fc4bf9d3';
 import { PLAYER_MAIL_RULES, playerMailCost } from '../../public/js/player-mail.js?v=98f9fcf9';
 import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=5629e4f6';
-import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=aee49910';
+import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=88f2cb2c';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=e330dd67';
 import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=4e652ca3';
-import { CABINETS } from '../../public/js/home-storage.js?v=f43eb34f';
-import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=528c4a98';
+import { CABINETS } from '../../public/js/home-storage.js?v=b5fa52c5';
+import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=032ae1ca';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
 import { homeCostsGuide, towerCostsGuide } from './cost-guides.mjs';
@@ -1276,11 +1276,11 @@ export const GUIDES = [
         'You need a house first: a treehouse is a second home.',
         'Find today\'s [[item:groddle_gazette|Groddle Gazette]]. Each Groddle day (four real hours) one copy lies on one street of [[places:groddle-forest]], [[places:groddle-meadow]] or [[places:groddle-heights]], the same street for everyone. Click it and pick it up. Everyone can take one copy a day.',
         'Read it from your pack: it lists the treehouses for sale.',
-        'Go to [[streets:doon-way]] and take the signpost to Doon Way Treehouses: [[streets:doon-way-treehouses-1100-block|the 1100 block]], [[streets:doon-way-treehouses-1200-block|the 1200 block]] or [[streets:doon-way-treehouses-1300-block|the 1300 block]]. Or take the signpost on [[streets:pasha-s-place]] to [[streets:pasha-s-place-treehouses-1100-block|Pasha\'s Place Treehouses]], on [[streets:fairgower-lane]] to [[streets:fairgower-lane-treehouses-1100-block|Fairgower Lane Treehouses]], or on [[streets:tii-street]] to [[streets:tii-street-treehouses-1100-block|Tii Street Treehouses]], or in Bortola on [[streets:vuos-bosca]] to [[streets:vuos-bosca-treehouses-1100-block|Vuos Bosca Treehouses]]. A lot for sale has a For Sale board on its door.',
+        'Go to [[streets:doon-way]] and take the signpost to Doon Way Treehouses: [[streets:doon-way-treehouses-1100-block|the 1100 block]], [[streets:doon-way-treehouses-1200-block|the 1200 block]], [[streets:doon-way-treehouses-1300-block|the 1300 block]] or [[streets:doon-way-treehouses-1400-block|the 1400 block]]. Or take the signpost on [[streets:pasha-s-place]] to [[streets:pasha-s-place-treehouses-1100-block|Pasha\'s Place Treehouses]], on [[streets:fairgower-lane]] to [[streets:fairgower-lane-treehouses-1100-block|Fairgower Lane Treehouses]], or on [[streets:tii-street]] to [[streets:tii-street-treehouses-1100-block|Tii Street Treehouses]], or in Bortola on [[streets:vuos-bosca]] to [[streets:vuos-bosca-treehouses-1100-block|Vuos Bosca Treehouses]]. A lot for sale has a For Sale board on its door.',
         'With a copy in your pack, click the board and buy it for 2,000 currants.',
       ] },
       { h: 'Good to know', list: [
-        'Tii Street Treehouses has 4 blocks of 7 lots, Doon Way Treehouses has 3 blocks of 7 lots, Pasha\'s Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots. In multi-block quarters, a signpost at the end of each block leads on to the next. Every lot nobody holds is for sale.',
+        'Doon Way Treehouses and Tii Street Treehouses each have 4 blocks of 7 lots, Pasha\'s Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots. In multi-block quarters, a signpost at the end of each block leads on to the next. Every lot nobody holds is for sale.',
         'Tii Street\'s treehouses stand on the forest floor; the others hang up in the pines.',
         'Fairgower Lane and Vuos Bosca are street projects: until one is built, the road there is closed, and so are its treehouses. The Groddle Gazette lists their lots once the road opens.',
         'Without a copy, the board tells you which region today\'s copy blew into.',
@@ -1296,9 +1296,9 @@ export const GUIDES = [
       { say: 'four real hours', ok: () => LISTING_DAY_MS === 4 * 3600 * 1000 },
       { say: 'Everyone can take one copy a day', ok: () => says('js/features/gazette-feature.js', 'if (slice.day === day) {') },
       { say: 'for 2,000 currants', ok: () => TREEHOUSE_PRICE === 2000 },
-      ...[1100, 1200, 1300].map((n, i) => ({ say: `${n} block`, ok: () => TREEHOUSE_BLOCKS[i]?.label === `Doon Way Treehouses, ${n} block` })),
-      { say: 'Tii Street Treehouses has 4 blocks of 7 lots, Doon Way Treehouses has 3 blocks of 7 lots', ok: () => [0, 3].map((i) => `${TREEHOUSE_QUARTERS[i].label} ${TREEHOUSE_QUARTERS[i].blocks.length}`).join() === 'Doon Way Treehouses 3,Tii Street Treehouses 4' && TREEHOUSE_BLOCKS.every((b) => b.lots.length === 7) },
-      { say: "Pasha's Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots", ok: () => TREEHOUSE_QUARTERS.length === 5 && TREEHOUSE_QUARTERS.every((q) => q.blocks.length === ({ DW: 3, TS: 4, PP: 2, VB: 2, FL: 1 }[q.id])) },
+      ...[1100, 1200, 1300, 1400].map((n, i) => ({ say: `${n} block`, ok: () => TREEHOUSE_BLOCKS[i]?.label === `Doon Way Treehouses, ${n} block` })),
+      { say: 'Doon Way Treehouses and Tii Street Treehouses each have 4 blocks of 7 lots', ok: () => [0, 3].map((i) => `${TREEHOUSE_QUARTERS[i].label} ${TREEHOUSE_QUARTERS[i].blocks.length}`).join() === 'Doon Way Treehouses 4,Tii Street Treehouses 4' && TREEHOUSE_BLOCKS.every((b) => b.lots.length === 7) },
+      { say: "Pasha's Place Treehouses and Vuos Bosca Treehouses each have 2 blocks of 7 lots, and Fairgower Lane Treehouses has one block of 7 lots", ok: () => TREEHOUSE_QUARTERS.length === 5 && TREEHOUSE_QUARTERS.every((q) => q.blocks.length === ({ DW: 4, TS: 4, PP: 2, VB: 2, FL: 1 }[q.id])) },
       { say: "Tii Street's treehouses stand on the forest floor", ok: () => TREEHOUSE_QUARTERS.map((q) => q.layout).join(' ') === 'hanging hanging hanging ground hanging' && TREEHOUSE_QUARTERS[3].parentLabel === 'Tii Street' },
       ...TREEHOUSE_QUARTERS.slice(1).map((q) => ({ say: q.label, ok: () => q.blocks[0].label === `${q.label}, 1100 block` })),
       // Austin 2026-12-09: Fairgower Lane is street project 43; its quarter is closed with its road (js/home-quarter-road.js).

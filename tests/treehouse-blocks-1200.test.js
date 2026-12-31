@@ -60,7 +60,7 @@ after(() => {
 });
 
 const file = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid.replace(/^L/, 'G')}.json`), 'utf8'));
-const [B1100, B1200, B1300] = TREEHOUSE_BLOCKS.map((b) => b.tsid);
+const [B1100, B1200, B1300, B1400] = TREEHOUSE_BLOCKS.map((b) => b.tsid);
 const DOON = file(TREEHOUSE_QUARTER.parent);
 const settle = () => new Promise((r) => setTimeout(r, 0));
 const NOW = LISTING_EPOCH_MS + 38750 * LISTING_DAY_MS + 1000;
@@ -97,17 +97,18 @@ describe('the 1200 and 1300 blocks: streets of the index, built as the 1100', ()
     assert.equal(styles(TREEHOUSE_BLOCKS[0]), 'gf01 gf04 gf02 gf05 gf03 gf06 gf01', 'the 1100 as it was');
     assert.equal(styles(TREEHOUSE_BLOCKS[1]), 'gf02 gf05 gf03 gf06 gf01 gf04 gf02');
     assert.equal(styles(TREEHOUSE_BLOCKS[2]), 'gf03 gf06 gf01 gf04 gf02 gf05 gf03');
+    assert.equal(styles(TREEHOUSE_BLOCKS[3]), 'gf01 gf04 gf02 gf05 gf03 gf06 gf01');
     for (const b of TREEHOUSE_BLOCKS) assert.deepEqual(file(b.tsid).treehouses.lots.map((l) => l.style), b.lots.map((l) => l.style));
-    assert.equal(new Set(TREEHOUSE_LOTS.map((l) => l.lot)).size, 21, 'no lot number twice');
-    assert.deepEqual(TREEHOUSE_LOTS.map((l) => l.lot), [1105, 1115, 1125, 1135, 1145, 1155, 1165, 1205, 1215, 1225, 1235, 1245, 1255, 1265, 1305, 1315, 1325, 1335, 1345, 1355, 1365]);
+    assert.equal(new Set(TREEHOUSE_LOTS.map((l) => l.lot)).size, 28, 'no lot number twice');
+    assert.deepEqual(TREEHOUSE_LOTS.map((l) => l.lot), [1105, 1115, 1125, 1135, 1145, 1155, 1165, 1205, 1215, 1225, 1235, 1245, 1255, 1265, 1305, 1315, 1325, 1335, 1345, 1355, 1365, 1405, 1415, 1425, 1435, 1445, 1455, 1465]);
   });
 });
 
 describe('the blocks in a row: 1100, 1200, 1300, and the way in from Doon Way', () => {
   it("Doon Way's QUARTER signpost offers the three blocks, each landing by its own signpost back", async () => {
     const sign = DOON.signposts.find((s) => s.id === 'signpost_treehouses');
-    assert.deepEqual(sign.quarter, { style: 'normal', label: 'Doon Way Treehouses', cols: 1, rows: 3 });
-    assert.deepEqual(sign.connects.map((c) => c.tsid), [B1100, B1200, B1300].map((t) => `L${t.slice(1)}`));
+    assert.deepEqual(sign.quarter, { style: 'normal', label: 'Doon Way Treehouses', cols: 1, rows: 4 });
+    assert.deepEqual(sign.connects.map((c) => c.tsid), [B1100, B1200, B1300, B1400].map((t) => `L${t.slice(1)}`));
     for (const c of sign.connects) {
       const s = file(c.tsid);
       const back = s.signposts.find((p) => p.id === 'signpost_treehouses_exit');
@@ -118,7 +119,7 @@ describe('the blocks in a row: 1100, 1200, 1300, and the way in from Doon Way', 
   });
 
   it('each signpost on leads to the next block, and the next one leads back, landing beside each other', async () => {
-    const pairs = [[B1100, B1200], [B1200, B1300]];
+    const pairs = [[B1100, B1200], [B1200, B1300], [B1300, B1400]];
     for (const [a, b] of pairs) {
       const A = await loadStreetData(a);
       const B = await loadStreetData(b);
@@ -134,9 +135,9 @@ describe('the blocks in a row: 1100, 1200, 1300, and the way in from Doon Way', 
       assert.ok(Math.abs(floorYAt(B.platforms, there.x) - there.y) <= 20, 'on the floor');
       assert.ok(Math.abs(floorYAt(A.platforms, home.x) - home.y) <= 20, 'on the floor');
     }
-    const last = file(B1300);
+    const last = file(B1400);
     const lastRight = last.signposts.find((p) => p.id === 'signpost_treehouses_next');
-    assert.ok(lastRight, '#1139: the 1300 right end has an exit signpost back to Doon Way');
+    assert.ok(lastRight, '#1139: the 1400 right end has an exit signpost back to Doon Way');
     assert.deepEqual(lastRight.connects.map((c) => c.tsid), [`L${TREEHOUSE_QUARTER.parent.slice(1)}`]);
     const graph = JSON.parse(readFileSync(join(root, 'public/assets/content/signpost-graph.json'), 'utf8'));
     const edges = graph.streets;
@@ -239,8 +240,8 @@ describe('buying in the new blocks', () => {
     // The realtime server's listing: every free lot (treehouse_listing.go), here the 1200 and 1300 blocks'.
     const held = Object.fromEntries(TREEHOUSE_BLOCKS[0].lots.map((l) => [`${B1100.slice(1)}#${l.lot}`, DAY - 1]));
     const L = treehouseListing({ day: DAY, held });
-    // Doon Way's 14 open lots plus Tii Street's 28, Pasha's Place's 14, Vuos Bosca's 14, and Fairgower Lane's 7.
-    assert.equal(L.listed.length, 14 + 28 + 14 + 14 + 7);
+    // Doon Way's 21 open lots plus Tii Street's 28, Pasha's Place's 14, Vuos Bosca's 14, and Fairgower Lane's 7.
+    assert.equal(L.listed.length, 21 + 28 + 14 + 14 + 7);
     const listing = { day: DAY, listed: L.listed, sold: [], endsIn: 60000 };
 
     const old = await blockPage(B1100, { mode: 'multiplayer', answer: full });

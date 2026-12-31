@@ -399,12 +399,16 @@ export function copyBook(words, ctx = {}, { now = Date.now() } = {}) {
 }
 
 /**
- * I428: the icon one copy is drawn with, where a stack's words are at hand (the pack, the ground, a
- * shelf or table top, a cabinet, a display box, the pickers): a Book's cover colour; null for every
- * other class (its catalog icon stands).
+ * I428 / #2176: the icon one copy is drawn with, where a stack's words are at hand (the pack, the ground, a
+ * shelf or table top, a cabinet, a display box, the pickers): a Book's cover colour, or an imbued
+ * Teleportation Script's green seal; null for every other class or un-imbued script (its catalog icon stands).
  */
 export function copyIcon(classTsid, tag) {
-  return classTsid === BOOK_CLASS ? bookIcon(tag && typeof tag === 'object' ? tag : null) : null;
+  if (classTsid === BOOK_CLASS) return bookIcon(tag && typeof tag === 'object' ? tag : null);
+  if (classTsid === 'teleportation_script' && tag && typeof tag === 'object' && tag.imbued === true) {
+    return 'assets/sprites/icons/teleportation_script_imbued.webp';
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------

@@ -64,21 +64,21 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { buildItemFloats } from './build-item-floats.mjs';
-import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=efaa113d';
-import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=ef359583';
+import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=80a326a2';
+import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=3b01cf96';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=feb6da36';
 import { KEEPSAKE, STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
-import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=7a936cb6';
-import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=d6d33297';
-import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=ca6cca23';
-import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=58af14e1';
+import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=fe83c9fc';
+import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=ac6f8ad1';
+import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=12c0b673';
+import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=83b985c1';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=80989f10';
-import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=36d137e2';
-import { POCKET_SIZE, POCKET_SIZE_ITEM } from '../public/js/small-potion.js';
-import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=8e43cb43';
-import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM } from '../public/js/big-toolbox.js?v=0f527994';
+import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=f2ac25be';
+import { POCKET_SIZE, POCKET_SIZE_ITEM } from '../public/js/small-potion.js?v=c918e6d0';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=fea17e78';
+import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM } from '../public/js/big-toolbox.js?v=21d6429e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');
@@ -164,8 +164,8 @@ export function tradeTable(gsjs = GSJS) {
   // (ours, js/books.js) trades, drops, mails and auctions like any pack item, its words carried as its site
   // key (js/copy-tags.js `book`).
   tradeable[BOOK_CLASS] = { max: Math.max(1, Math.min(SLOT_MAX, BOOK_ITEM.stackMax)), name: BOOK_ITEM.label, plural: BOOK_ITEM.namePlural, tag: copyTagKind(BOOK_CLASS) };
-  // G1195: Happy New Ur's pieces (ours): the keepsake is a keepsake, and Bubbly stays with whoever has it. The
-  // Confetti Poppers trade, sell and mail like any item (#1920, Austin 2026-12-27).
+  // G1195: Happy New Ur's pieces (ours): the keepsake is a keepsake; the Confetti Poppers (#1920,
+  // Austin 2026-12-27) and Bubbly (#2173) trade, sell and mail like any item.
   for (const [id, meta] of Object.entries(NEW_UR_ITEMS)) {
     if (meta.tags.includes('no_trade')) untradeable[id] = 'no_trade';
     else tradeable[id] = { max: Math.max(1, Math.min(SLOT_MAX, meta.stackMax)), name: meta.label, plural: meta.namePlural };

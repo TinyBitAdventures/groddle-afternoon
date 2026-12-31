@@ -37,10 +37,12 @@
  *   landing beside the summoner.
  *
  * Source gaps: Teleportation Tokens were a paid web currency, so token map
- * teleports, imbuing and the summonses past the day's two are not offered. The remake's Map already
- * travels freely between loaded streets, so Teleportation IV's map teleports
- * add nothing there; IV's new power here is writing scripts. The script's
- * free-text note is not collected. I476 (ours): a saved point has a note of its own on the Map's card, up to
+ * teleports and the summonses past the day's two are not offered. #2176 / I1353:
+ * imbuing a Teleportation Script is offered under Teleportation IV for the
+ * writer's standard teleport energy cost so any recipient can use it for free.
+ * The remake's Map already travels freely between loaded streets, so Teleportation
+ * IV's map teleports add nothing there; IV's new power here is writing and
+ * imbuing scripts. The script's free-text note is collected when writing. I476 (ours): a saved point has a note of its own on the Map's card, up to
  * 60 characters, for the player only; it goes when the point moves to another street.
  *
  * QA: ?autostart=1&teleportdemo=1 (optional &teleportrank=1..5) learns
@@ -66,11 +68,14 @@ import {
   SCRIPT_ITEM,
   TELEPORT_HIT_ANIMATION_MS,
   TELEPORT_MOVE_DELAY_MS,
+  TELEPORT_TEXT,
   adoptScripts,
   canCreateScript,
+  canImbueScript,
   canMapTeleport,
   canSummon,
   createScript,
+  imbueScript,
   listTargets,
   mapTeleport,
   maxTargets,
@@ -498,6 +503,41 @@ function readAloud(engine, copy = null) {
     return true;
   }
   launch(engine, out, 'script');
+  return true;
+}
+
+/** #2176 / I1353: pay the writer's teleport energy cost up front to imbue this exact script copy. */
+function imbueHeldScript(engine, copy = null) {
+  const at = scriptCopy(engine, copy);
+  const rawTag = at >= 0 ? copyTag(engine.toolState, SCRIPT_CLASS, at) : null;
+  const ctx = jumpCtx(engine);
+  const check = canImbueScript(state, rawTag, {
+    learned: ctx.learned,
+    energy: ctx.energy,
+    tank: ctx.tank,
+    dead: engine.query?.('isDead') === true,
+  });
+  if (!check.ok) {
+    engine.toast(check.error || 'You cannot imbue this script.');
+    return false;
+  }
+  const nextTag = imbueScript(rawTag);
+  if (!nextTag) {
+    engine.toast('You cannot imbue this script.');
+    return false;
+  }
+  if (check.energyCost) loseEnergy(engine.pc, check.energyCost);
+  setCopyTag(engine.toolState, SCRIPT_CLASS, at, nextTag);
+  engine.playSound?.('SPARKLE_POWDER', { volume: 0.55 });
+  const script = scriptFromTag(nextTag);
+  const place = script ? placeLabel(script.destination) : '';
+  const msg = place ? `You imbued a Teleportation Script to ${place}.` : TELEPORT_TEXT.scriptImbued;
+  engine.pushActivity(`${msg}${check.energyCost ? ` -${check.energyCost} energy` : ''}`);
+  engine.toast(msg, 2200);
+  engine.updateHud?.();
+  engine.refreshPack?.();
+  engine.save?.();
+  publish(engine);
   return true;
 }
 
@@ -1071,7 +1111,9 @@ export const teleportationFeature = {
     if (classTsid === SCRIPT_CLASS) {
       const ctx = jumpCtx(engine);
       const verbs = [{ id: 'read', label: 'Read', enabled: true, tooltip: 'Where does it go?' }];
-      const script = scriptAt(engine, scriptCopy(engine, opts.copy));
+      const at = scriptCopy(engine, opts.copy);
+      const rawTag = at >= 0 ? copyTag(engine.toolState, SCRIPT_CLASS, at) : null;
+      const script = scriptFromTag(rawTag);
       if (script) {
         const check = useScript(state, script, ctx);
         const reason = noExit(engine) ? NO_EXIT : check.ok ? '' : check.error;
@@ -1084,6 +1126,21 @@ export const teleportationFeature = {
           tooltip: scriptLabel(script),
           primary: true,
         });
+        const imbueCheck = canImbueScript(state, rawTag, {
+          learned: ctx.learned,
+          energy: ctx.energy,
+          tank: ctx.tank,
+          dead: engine.query?.('isDead') === true,
+        });
+        if (!imbueCheck.hidden) {
+          verbs.push({
+            id: 'imbue',
+            label: `Imbue${imbueCheck.energyCost ? ` · ${imbueCheck.energyCost} energy` : ''}`,
+            enabled: imbueCheck.ok,
+            reason: imbueCheck.ok ? '' : imbueCheck.error,
+            tooltip: TELEPORT_TEXT.imbueTooltip(imbueCheck.energyCost),
+          });
+        }
       }
       return verbs;
     }
@@ -1110,6 +1167,7 @@ export const teleportationFeature = {
     if (classTsid === SCRIPT_CLASS) {
       if (verbId === 'read') readScript(engine, opts.copy);
       else if (verbId === 'use') readAloud(engine, opts.copy);
+      else if (verbId === 'imbue') imbueHeldScript(engine, opts.copy);
       else return false;
       return true;
     }

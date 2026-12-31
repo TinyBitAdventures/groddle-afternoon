@@ -174,7 +174,8 @@ const QUARTER_BASE = Object.freeze({
   price: TREEHOUSE_PRICE,
   pol: TREEHOUSE_POL,
   cols: 1,
-  rows: 3,
+  // Austin 2026-12-30 (dec-30-evening-check): a fourth block.
+  rows: 4,
   styleStart: 0,
   layout: 'hanging',
 });

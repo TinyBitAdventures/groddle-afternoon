@@ -67,8 +67,8 @@ describe('the Homes page: the places come from the game\'s own street JSON (Home
     for (const id of ['pasha-s-place-treehouses', 'vuos-bosca-treehouses']) assert.deepEqual(byId[id].parts.map((p) => [p.label, p.lots.length]), [['1100 block', 7], ['1200 block', 7]], `${id}: two blocks of seven`);
     assert.deepEqual(byId['tii-street-treehouses'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GTRTS1100BLOCK1', '1100 block', 7], ['GTRTS1200BLOCK1', '1200 block', 7], ['GTRTS1300BLOCK1', '1300 block', 7], ['GTRTS1400BLOCK1', '1400 block', 7]], '#1687, W316: four blocks of seven');
     assert.deepEqual(byId['tii-street-treehouses'].parts[0].lots.map((l) => l.sprite.slice(-2)), ['07', '08', '09', '07', '08', '09', '07'], "Tii Street's Ground treehouses");
-    // Austin 2026-12-07: two more blocks of seven, in a row after the 1100 (unchanged).
-    assert.deepEqual(byId['doon-way-treehouses'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GTRDW1100BLOCK1', '1100 block', 7], ['GTRDW1200BLOCK1', '1200 block', 7], ['GTRDW1300BLOCK1', '1300 block', 7]], 'three blocks of seven');
+    // Austin 2026-12-07: two more blocks of seven, in a row after the 1100; 2026-12-30 (dec-30-evening-check): a fourth.
+    assert.deepEqual(byId['doon-way-treehouses'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GTRDW1100BLOCK1', '1100 block', 7], ['GTRDW1200BLOCK1', '1200 block', 7], ['GTRDW1300BLOCK1', '1300 block', 7], ['GTRDW1400BLOCK1', '1400 block', 7]], 'four blocks of seven');
     assert.deepEqual(byId['doon-way-treehouses'].parts[0].lots.map((l) => [l.lot, l.sprite]), [[1105, 'door_asset_treehouse_01'], [1115, 'door_asset_treehouse_04'], [1125, 'door_asset_treehouse_02'], [1135, 'door_asset_treehouse_05'], [1145, 'door_asset_treehouse_03'], [1155, 'door_asset_treehouse_06'], [1165, 'door_asset_treehouse_01']], 'the 1100 block as it was');
     assert.deepEqual(byId['marylpole-mount-quarter'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GQRMM1100BLOCK1', '1100 block', 10], ['GQRMM1200BLOCK1', '1200 block', 10], ['GQRMM1300BLOCK1', '1300 block', 10]]);
     assert.deepEqual(byId['marylpole-mount-quarter'].parts[0].lots.map((l) => l.lot), [1105, 1115, 1125, 1135, 1145, 1155, 1165, 1175, 1185, 1195], 'left to right along the street');
@@ -251,14 +251,14 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
 
   it('2026-12-28: the top is a card for each kind of home: its scene, what is left and from what price, its streets as links', () => {
     const html = draw('false');
-    assert.match(html, /<p class="homes-all"><strong>11<\/strong> of <strong>303<\/strong> homes are taken\. <strong>292<\/strong> are for sale\.<\/p>/);
+    assert.match(html, /<p class="homes-all"><strong>11<\/strong> of <strong>310<\/strong> homes are taken\. <strong>299<\/strong> are for sale\.<\/p>/);
     assert.deepEqual([...html.matchAll(/<li class="homes-kind" data-kind="(\w+)">/g)].map((m) => m[1]), ['estates', 'quarters', 'towers', 'treehouses', 'bogs']);
     assert.deepEqual([...html.matchAll(/<div class="homes-group" data-kind="(\w+)">/g)].map((m) => m[1]), ['estates', 'quarters', 'towers', 'treehouses', 'bogs'], 'the page below in the same order');
     const ids = new Set([...html.matchAll(/<section class="homes-area[^"]*" id="([^"]+)"/g)].map((m) => m[1]));
     const links = [...html.slice(0, html.indexOf('homes-key')).matchAll(/<a href="#([^"]+)">/g)].map((m) => m[1]);
     assert.deepEqual(new Set(links), ids, 'every street and building is on a card, and every link has its place');
     assert.match(cardOf(html, 'estates'), /From 120,000 currants\.[\s\S]*Large homes, 1100 block<\/a> <span class="homes-count">4 for sale[\s\S]*Large homes, 1200 block<\/a> <span class="homes-count">4 for sale[\s\S]*Medium homes, 2100 block<\/a> <span class="homes-count">7 for sale[\s\S]*Medium homes, 2200 block<\/a> <span class="homes-count">7 for sale/);
-    assert.match(cardOf(html, 'treehouses'), /2,000 currants each\.[\s\S]*>Doon Way<\/a> <span class="homes-count">21 for sale/);
+    assert.match(cardOf(html, 'treehouses'), /2,000 currants each\.[\s\S]*>Doon Way<\/a> <span class="homes-count">28 for sale/);
     // The scenes: hidden from screen readers, their houses the game's own files, a sign only with something for sale.
     for (const k of ['estates', 'quarters', 'towers', 'treehouses', 'bogs']) {
       const svg = cardOf(html, k).match(/<svg class="homes-scene"[\s\S]*?<\/svg>/)[0];

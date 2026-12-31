@@ -46,7 +46,6 @@ export const UNTRADEABLE = Object.freeze({
   bag_moving_box: 'no_trade',
   beachball: 'no_trade',
   bean_garden: 'no_trade',
-  bubbly: 'no_trade',
   butterfly_net: 'no_trade',
   classic_axe: 'no_trade',
   conch: 'no_trade',

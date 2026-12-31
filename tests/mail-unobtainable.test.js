@@ -43,8 +43,8 @@ describe('R70: a letter takes only the no_trade classes the remake hands out', (
       assert.ok(t.unpriced.includes(c), c);
       assert.equal(t.refused[c], undefined, c);
     }
-    // #1920: the five Confetti Poppers left it when the ledger took them on (46 before).
-    assert.equal(t.unpriced.length, 41);
+    // #1920 / #2173: the five Confetti Poppers (46 -> 41) and Bubbly (41 -> 40) left it when the ledger took them on.
+    assert.equal(t.unpriced.length, 40);
   });
 
   it('names only no_trade pack classes the ledger does not carry', () => {

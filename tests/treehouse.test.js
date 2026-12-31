@@ -275,11 +275,11 @@ describe('Doon Way Treehouses: three blocks of seven lots in a row, streets of t
     const files = buildTreehouseQuarter();
     for (const [f, text] of Object.entries(files)) assert.equal(text, readFileSync(join(root, 'public/assets/streets', f), 'utf8'), f);
     assert.deepEqual(treehouseQuarterStreet({ ...doonCopy(), signposts: DOON.signposts.filter((s) => s.id !== 'signpost_treehouses') }, TREEHOUSE_BLOCKS[0]), QUARTER);
-    // Austin 2026-12-06: "Doon Way Treehouses with 7 lots"; 2026-12-07: "Maybe 2 more blocks of 7 each?"
-    assert.deepEqual(TREEHOUSE_QUARTER.blocks.map((b) => [b.tsid, b.x, b.y, b.lots.length]), [['GTRDW1100BLOCK1', 1, 1, 7], ['GTRDW1200BLOCK1', 1, 2, 7], ['GTRDW1300BLOCK1', 1, 3, 7]]);
-    // Lane treeq: Doon Way's three blocks first, then Pasha's Place's, Fairgower Lane's, Tii Street's four (#1687, W316) and Vuos Bosca's.
-    assert.deepEqual(TREEHOUSE_BLOCKS.slice(0, 3), TREEHOUSE_QUARTER.blocks);
-    assert.equal(TREEHOUSE_LOTS.length, 21 + 28 + 14 + 14 + 7);
+    // Austin 2026-12-06: "Doon Way Treehouses with 7 lots"; 2026-12-07: "Maybe 2 more blocks of 7 each?"; 2026-12-30 (dec-30-evening-check): a fourth.
+    assert.deepEqual(TREEHOUSE_QUARTER.blocks.map((b) => [b.tsid, b.x, b.y, b.lots.length]), [['GTRDW1100BLOCK1', 1, 1, 7], ['GTRDW1200BLOCK1', 1, 2, 7], ['GTRDW1300BLOCK1', 1, 3, 7], ['GTRDW1400BLOCK1', 1, 4, 7]]);
+    // Lane treeq: Doon Way's four blocks first, then Pasha's Place's, Fairgower Lane's, Tii Street's four (#1687, W316) and Vuos Bosca's.
+    assert.deepEqual(TREEHOUSE_BLOCKS.slice(0, 4), TREEHOUSE_QUARTER.blocks);
+    assert.equal(TREEHOUSE_LOTS.length, 28 + 28 + 14 + 14 + 7);
     assert.equal(BLOCK, 'GTRDW1100BLOCK1');
     const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8'));
     for (const b of TREEHOUSE_BLOCKS) assert.equal(index.streets[b.tsid].file, `assets/streets/${b.tsid}.json`);
@@ -305,8 +305,8 @@ describe('Doon Way Treehouses: three blocks of seven lots in a row, streets of t
     assert.deepEqual(signs[0], treehouseQuarterSignpost({ ...DOON, signposts: DOON.signposts.filter((s) => s.id !== 'signpost_treehouses') }), 'as built');
     assert.equal(signs[0].x, TREEHOUSE_QUARTER.parentSignX);
     assert.equal(signs[0].y, floorYAt(DOON.platforms, TREEHOUSE_QUARTER.parentSignX), "on Doon Way's floor");
-    assert.deepEqual(signs[0].quarter, { style: 'normal', label: 'Doon Way Treehouses', cols: 1, rows: 3 });
-    assert.deepEqual(signs[0].connects.map((c) => [c.tsid, c.label]), [1100, 1200, 1300].map((n) => [`LTRDW${n}BLOCK1`, `Doon Way Treehouses, ${n} block`]));
+    assert.deepEqual(signs[0].quarter, { style: 'normal', label: 'Doon Way Treehouses', cols: 1, rows: 4 });
+    assert.deepEqual(signs[0].connects.map((c) => [c.tsid, c.label]), [1100, 1200, 1300, 1400].map((n) => [`LTRDW${n}BLOCK1`, `Doon Way Treehouses, ${n} block`]));
     assert.equal(signs[0].connects[0].arrive.x + DOON.bounds.l, QUARTER.signposts[0].x + 110, "by the block's own signpost");
     assert.equal(DOON.stats.signpostCount, DOON.signposts.length);
     const back = QUARTER.signposts[0].connects[0];
@@ -381,7 +381,8 @@ const LISTING_VECTOR = Object.freeze({
   held: { 'TRDW1100BLOCK1#1125': 40000, 'TRDW1200BLOCK1#1215': 39999 },
   listed: 'GTRDW1100BLOCK1#1105,GTRDW1100BLOCK1#1115,GTRDW1100BLOCK1#1135,GTRDW1100BLOCK1#1145,GTRDW1100BLOCK1#1155,GTRDW1100BLOCK1#1165,'
     + 'GTRDW1200BLOCK1#1205,GTRDW1200BLOCK1#1225,GTRDW1200BLOCK1#1235,GTRDW1200BLOCK1#1245,GTRDW1200BLOCK1#1255,GTRDW1200BLOCK1#1265,'
-    + 'GTRDW1300BLOCK1#1305,GTRDW1300BLOCK1#1315,GTRDW1300BLOCK1#1325,GTRDW1300BLOCK1#1335,GTRDW1300BLOCK1#1345,GTRDW1300BLOCK1#1355,GTRDW1300BLOCK1#1365',
+    + 'GTRDW1300BLOCK1#1305,GTRDW1300BLOCK1#1315,GTRDW1300BLOCK1#1325,GTRDW1300BLOCK1#1335,GTRDW1300BLOCK1#1345,GTRDW1300BLOCK1#1355,GTRDW1300BLOCK1#1365,'
+    + 'GTRDW1400BLOCK1#1405,GTRDW1400BLOCK1#1415,GTRDW1400BLOCK1#1425,GTRDW1400BLOCK1#1435,GTRDW1400BLOCK1#1445,GTRDW1400BLOCK1#1455,GTRDW1400BLOCK1#1465',
   sold: 'GTRDW1100BLOCK1#1125',
 });
 

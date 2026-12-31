@@ -95,7 +95,7 @@ export const NEW_UR_ITEMS = Object.freeze({
     desc: 'Grape juice shaken up with a Tiny Bubble until it fizzes. Drink it, or Toast with the players near you and everyone gets a lift. Happy New Ur!',
     baseCost: 18,
     stackMax: 20,
-    tags: Object.freeze(['no_trade', 'drink']),
+    tags: Object.freeze(['drink']),
   }),
 });
 

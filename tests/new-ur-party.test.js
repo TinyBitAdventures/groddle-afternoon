@@ -32,29 +32,30 @@ import {
   keepsakeDue,
   listNames,
   popperColour,
-} from '../public/js/new-ur-party.js?v=7a936cb6';
-import { bigMidnight, firstUrDay, hatsOn, sparklyBatterflies } from '../public/js/new-ur.js?v=b98c3379';
-import { SEASONAL_STOCK, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=5792a38e';
+} from '../public/js/new-ur-party.js?v=fe83c9fc';
+import { bigMidnight, firstUrDay, hatsOn, sparklyBatterflies } from '../public/js/new-ur.js?v=7b0d2987';
+import { SEASONAL_STOCK, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=69e99682';
 import { COSTUME_SHEETS, SHEET_COSTUMES, CHICKEN_SHEETS, costumeFrame } from '../public/js/pot-luck.js?v=e704c060';
-import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=221328fd';
-import { newUrPartyFeature, PARTY_HAT } from '../public/js/features/new-ur-party-feature.js?v=e811b408';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=f658ae16';
+import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=9442d65e';
+import { newUrPartyFeature, PARTY_HAT } from '../public/js/features/new-ur-party-feature.js?v=3e002d4d';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=06107dec';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 const BIG = bigMidnight(2026).at;
 
 describe('the items, the stock and the recipes', () => {
-  it('has the keepsake and Bubbly, out of trades, the keepsake never sold, and five poppers that trade like any item (#1920)', () => {
+  it('has the keepsake out of trades and never sold, and five poppers plus Bubbly that trade like any item (#1920, #2173)', () => {
     assert.deepEqual(Object.keys(NEW_UR_ITEMS).sort(), [BUBBLY, ...POPPERS, KEEPSAKE].sort());
     for (const [id, meta] of Object.entries(NEW_UR_ITEMS)) {
-      assert.equal(meta.tags.includes('no_trade'), !POPPERS.includes(id), id);
+      assert.equal(meta.tags.includes('no_trade'), id === KEEPSAKE, id);
       assert.doesNotMatch(`${meta.label} ${meta.desc}`, /\u2014/, id);
     }
+    assert.deepEqual(NEW_UR_ITEMS[BUBBLY].tags, ['drink']);
     assert.equal(NEW_UR_ITEMS[KEEPSAKE].sellable, false);
     const trade = JSON.parse(read('public/assets/content/trade-items.json'));
-    for (const id of [KEEPSAKE, BUBBLY]) assert.equal(trade.untradeable[id], 'no_trade', id);
-    for (const id of POPPERS) {
+    assert.equal(trade.untradeable[KEEPSAKE], 'no_trade', KEEPSAKE);
+    for (const id of [...POPPERS, BUBBLY]) {
       assert.deepEqual(trade.items[id], { max: 20, name: NEW_UR_ITEMS[id].label, plural: NEW_UR_ITEMS[id].namePlural }, id);
       assert.equal(trade.untradeable[id], undefined, id);
     }

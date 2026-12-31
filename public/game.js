@@ -14709,10 +14709,11 @@ function enterChoiceIcon(choice) {
   // Ticket 80: a stack on the ground is its item's icon (the client's ItemIconView), never the
   // drawn stack: that sprite carries its count badge as a child, and drawn whole it came out as
   // the count alone ("50" for a Chunk of Dullite).
-  if (dropped && cls === 'book') {
-    // I428: a Book of yours on the ground shows its own cover here too.
+  if (dropped && (cls === 'book' || cls === 'teleportation_script')) {
+    // I428 / #2176: a Book (cover colour) or imbued Teleportation Script (green seal) on the ground shows its own icon here too.
     const row = listDroppedStacks(droppedItemState, droppedStacksTsid()).find((r) => r.id === (choice.target.state?.id || choice.target.worldItemId));
-    return copyIcon(cls, Array.isArray(row?.tags) ? row.tags[0] : null);
+    const own = copyIcon(cls, Array.isArray(row?.tags) ? row.tags[0] : null);
+    if (own) return own;
   }
   if (dropped && cls) return itemIconUrl(cls);
   const spr = choice.kind === 'signpost'
