@@ -20,6 +20,7 @@ import { loadDecoManifest } from './street-render.js?v=a0d37252';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { snowHouseId } from './lot-houses.js?v=dd492347';
 import { withSnowLook } from './snow-homes.js?v=8f510a87';
+import { withRoofBeds } from './roof-beds.js?v=00000000';
 import { wallsScreen } from './street-model.js?v=4ded635c';
 import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterOfStreet } from './quarter.js?v=d5034035';
 
@@ -155,9 +156,9 @@ export const modelShotFrame = (home) => (home ? { x: 0, y: 0, w: home.size[0], h
 /** PURE: whether (x, y) has open sky over it, in a home with those `rects`. */
 export const underOpenAir = ({ rects = [] } = {}, x, y) => rects.some(([l, t, w, h]) => x >= l && x <= l + w && y >= t && y <= t + h);
 
-/** The home drawn: the street renderer's view, with what a home scene's background says of itself. `house`: a snow home's (js/snow-homes.js). */
-export function modelHomeBackground(engine, file, room, house = '') {
-  const view = engine.buildStreetScene(withSnowLook(modelHomeStreet(file, room), house), { available: decos });
+/** The home drawn: the street renderer's view, with what a home scene's background says of itself. `house`: a snow home's (js/snow-homes.js); `beds`: what covers its roof beds (js/roof-beds.js). */
+export function modelHomeBackground(engine, file, room, house = '', beds = null) {
+  const view = engine.buildStreetScene(withSnowLook(modelHomeStreet(withRoofBeds(file, beds), room), house), { available: decos });
   view.walls = wallsScreen(file); // its ladders
   view.barriers = modelHomeBarriers(file);
   view.houseX = 0;
@@ -243,7 +244,7 @@ export function modelHomeScene(engine, deps) {
   const file = modelHomeFile(at.layout);
   if (!file) throw new Error(`model home ${at.layout} is not here yet`);
   const { home } = file;
-  const background = modelHomeBackground(engine, file, at.room, at.house);
+  const background = modelHomeBackground(engine, file, at.room, at.house, decor?.roofBeds);
   const lines = [...background.platformsScreen];
   const start = modelArrival(home);
   /** Where to stand: a spot asked for, else (a reload inside) where you last were, else the front door. */
@@ -343,7 +344,7 @@ export function visitorModelHomeScene(engine, { layout, room, house = '', parts,
   const file = modelHomeFile(layout);
   if (!file) return null;
   const { home } = file;
-  const background = modelHomeBackground(engine, file, room, house);
+  const background = modelHomeBackground(engine, file, room, house, parts.decor?.roofBeds);
   const lines = [...background.platformsScreen];
   const start = modelArrival(home);
   const furniture = parts.renderOrder(parts.decor).map((item) => ({ ...item }));

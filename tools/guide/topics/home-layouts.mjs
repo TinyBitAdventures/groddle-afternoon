@@ -118,6 +118,7 @@ export default {
       h: 'A large Alakol estate',
       p: [
         'The front door is on the middle floor. The left stairs go down to the yard, and the right stairs go up to the bedroom. There are six garden spots, and the picture shows every one of them planted. Each of the two beds on the roof has room for a second garden behind the first.',
+        'Choose Decorate, then Roof beds, to cover the soil of either bed with a meadow, boards or cobbles. It is free, every visitor sees it, and gardens and trees still go there. The stone path between the beds can be walked: jump to get onto it.',
       ],
       shot: {
         file: 'home-layouts-large',

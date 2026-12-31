@@ -1,0 +1,21 @@
+{
+ "about": "tools/roof-beds/build.py: x and y are the top left of each picture in alakol_house_garden_bed, px at 1x.",
+ "size": [
+  1337.0,
+  160.67
+ ],
+ "beds": {
+  "roof_1": {
+   "x": 171,
+   "y": 6,
+   "w": 502,
+   "h": 99
+  },
+  "roof_2": {
+   "x": 747,
+   "y": 6,
+   "w": 406,
+   "h": 98
+  }
+ }
+}

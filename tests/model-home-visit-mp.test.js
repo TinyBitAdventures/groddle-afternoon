@@ -201,6 +201,18 @@ describe('at the door of someone\'s model home', () => {
     assert.equal(visitPlace(readVisitScene(engine.streetTsid)), 'model:1', 'and its animals and trees');
   });
 
+  it('what covers their roof beds is what a guest sees (I1366)', async () => {
+    may.in.add('model:1');
+    saved['model:1'].roofBeds = { roof_1: 'meadow', roof_2: 'lava' };
+    const drawn = [];
+    const { buildStreetScene } = engine;
+    engine.buildStreetScene = (file) => { drawn.push(...file.layers.flatMap((l) => l.decos).filter((d) => /roof-beds/.test(d.src))); return buildStreetScene(file); };
+    await goIn(1);
+    engine.buildStreetScene = buildStreetScene;
+    assert.equal(scenes.at(-1)?.tsid, 'MPH_12_MODEL1');
+    assert.deepEqual([...new Set(drawn.map((d) => d.src))], ['assets/homes/roof-beds/meadow_roof_1@3x.webp'], 'theirs, and nothing the game has not');
+  });
+
   it('an open door lets anyone in, but a cabinet and a garden need the key', async () => {
     may.in.add('model:1');
     await goIn(1);

@@ -87,6 +87,7 @@ import { bogBuiltInShelves, bogHiddenLightPods, bogLanternPods, bogNearestPod, b
 import { MODEL_PLACE, bogStyleOf, isModelDecor, modelPodX, roomPodsFor } from './room-pods.js?v=614bb952';
 import { ESTATE_CLOSET_CLASS, ESTATE_CLOSET_DECOR, ESTATE_CLOSET_TEXT, isEstateCloset, keepEstateCloset } from './estate-closet.js?v=74c92728';
 import { cleanModelLayout, modelHomeOf } from './model-home-rooms.js?v=417b734e';
+import { cleanRoofBeds } from './roof-beds.js?v=00000000';
 import { decoBase, spotNearest, spotUnder, standOn, topDrop, topFaces, wallShelfFace } from './table-tops.js?v=3c2031f4';
 
 export const SEGMENT_W = 150;
@@ -2090,6 +2091,9 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
   }
   // #1356 (I500): "Quiet finished decor" hides hover highlights & accidental prompts on purely decorative pieces outside Decorate mode.
   if (seed?.quietDecor === true) out.quietDecor = true;
+  // I1366: what covers a large estate's roof beds.
+  const roofBeds = place === MODEL_PLACE ? cleanRoofBeds(out.layout, seed?.roofBeds) : null;
+  if (roofBeds) out.roofBeds = roofBeds;
   if (!place && out.layout === 'house' && (seed?.frameStyle === 'andra' || seed?.frameStyle === 'firebog')) {
     out.frameStyle = seed.frameStyle;
   }

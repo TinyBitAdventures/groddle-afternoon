@@ -552,6 +552,7 @@ import { HOME_KINDS, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { modelLayoutOf } from '../quarter.js?v=d5034035';
 import { modelHome } from '../model-home.js?v=709e6e0a';
 import { cleanModelLayout, modelHomeOf, modelNearestRoom, modelRoomAt } from '../model-home-rooms.js?v=417b734e';
+import { ROOF_BED_ART, ROOF_BED_LAYOUT, ROOF_BED_TEXT, ROOF_BEDS, ROOF_COVERS, ROOF_SOIL, setRoofBed } from '../roof-beds.js?v=00000000';
 import { MODEL_DOOR_CLASS, MODEL_SCENE_TEXT, modelShotFrame, modelStand, MODEL_STAIRS_CLASS, loadModelHome, modelHomeFile, modelHomeScene, modelHomeVerbs, normalizeModelAt, takeModelStairs, visitorModelHomeScene } from '../model-home-scene.js?v=22ead4be';
 import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, isBogApartmentHere, normalizeApartmentAt, setBogApartment, skyBands } from '../apartment.js?v=2623de98';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
@@ -7662,7 +7663,8 @@ export function decorTabsFor() {
 function decorTabs(engine = null) {
   // Your treehouse: its walls, floor and ceiling are its art's (no swatches; Glitch's old houses had no Decorate at all).
   // A model home of yours the same (own-a-model-home): its style is locked.
-  if (inTreehouse() || inModelHome()) return decorTabsFor().filter(([id]) => id === 'pack' || id === 'furniture');
+  // I1366: but a large one's roof beds may be covered (js/roof-beds.js).
+  if (inTreehouse() || inModelHome()) return [...decorTabsFor().filter(([id]) => id === 'pack' || id === 'furniture'), ...(roofBedsHere() ? [['roof', ROOF_BED_TEXT.tab]] : [])];
   const base = decorTabsFor();
   if (inBogApartment()) return [...base, ['layout', 'Layout']];
   if (!inApartment() && !inTower() && testerLabUnlockedTier(engine) >= 3) {
@@ -7849,8 +7851,49 @@ function decorateModel(engine) {
   }
   if (tabId === 'furniture') return { ...model, ...furnitureTray(engine) };
   if (tabId === 'layout' && inBogApartment()) return { ...model, ...bogLayoutTray(engine) };
+  if (tabId === 'roof') return { ...model, ...roofBedTray(engine) };
   if (tabId === 'frame') return { ...model, ...frameTray(engine) };
   return { ...model, ...swatchTray(engine, tabId) };
+}
+
+/** I1366: a large estate of yours, whose roof has the two garden beds (js/roof-beds.js). */
+function roofBedsHere() {
+  return inModelHome() && decor?.layout === ROOF_BED_LAYOUT;
+}
+
+/** What may cover each roof bed, a group a bed, the one on it pressed. */
+function roofBedTray(engine) {
+  return {
+    stripLabel: ROOF_BED_TEXT.strip,
+    stripKey: 'roof-beds',
+    groups: Object.entries(ROOF_BEDS).map(([bed, { label }]) => ({
+      heading: label,
+      tiles: Object.entries({ [ROOF_SOIL]: 'Soil', ...ROOF_COVERS }).map(([cover, name]) => ({
+        kind: 'swatch',
+        swatch: `${ROOF_BED_ART}swatch_${cover}.webp`,
+        label: name,
+        on: (decor.roofBeds?.[bed] || ROOF_SOIL) === cover,
+        title: ROOF_BED_TEXT.tip(name, label),
+        attrs: { 'data-roof-bed': `${bed}:${cover}` },
+        onActivate: () => coverRoofBed(engine, bed, cover),
+      })),
+    })),
+    filters: [],
+    filter: 'all',
+    filtersLabel: ROOF_BED_TEXT.tab,
+    note: ROOF_BED_TEXT.note,
+  };
+}
+
+function coverRoofBed(engine, bed, cover) {
+  if (!roofBedsHere() || !setRoofBed(decor, bed, cover)) return;
+  const { label } = ROOF_BEDS[bed];
+  engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
+  engine.pushActivity?.(cover === ROOF_SOIL ? ROOF_BED_TEXT.bare(label) : ROOF_BED_TEXT.done(ROOF_COVERS[cover], label));
+  engine.save?.();
+  engine.refreshHomeScene?.();
+  renderBar(engine);
+  publish(engine);
 }
 
 /** Froughtful Villa Bog Apartment interior layout switcher (Twin-Pod, Stacked Cavern, Grand 3-Pod). */

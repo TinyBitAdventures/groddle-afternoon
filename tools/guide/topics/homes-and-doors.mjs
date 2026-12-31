@@ -58,7 +58,7 @@ export default {
       h: 'Go upstairs',
       p: [
         'A house can have three floors. A Door with stairs and an arrow on it leads to the next one: click it and you go straight up. A matching Door upstairs brings you back down.',
-        'To give a Door another look, open **Decorate**, click the Door and choose **Change style**. A right-click on the Door, or a long press on some phones, has it too.',
+        'To give a Door another look, open **Decorate**, click the Door and choose **Upgrade** (or **Change style**, once it has another). A right-click on the Door, or a long press on some phones, has it too.',
       ],
       demo: {
         q: 'homedemo=interior&homefloordemo=built',
