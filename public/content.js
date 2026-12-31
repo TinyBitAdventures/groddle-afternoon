@@ -594,7 +594,9 @@ export function getVerbsFor(target, ctx) {
     if (butter) {
       add('butter_up', BUTTER_UP.label, {
         sort: 50,
-        // No energy field: the source has no energy check (it may spend you to 0).
+        // #2232: display the ⚡4 badge without blocking low-energy use (source has no energy gate; may spend you to 0).
+        energy: BUTTER_UP.energyCost,
+        energyGate: false,
         tooltip: BUTTER_UP.tooltip,
         enabled: butter.enabled,
         reason: butter.reason,

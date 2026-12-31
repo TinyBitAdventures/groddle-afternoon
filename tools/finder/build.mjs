@@ -30,7 +30,7 @@ function firstIcon(...candidates) {
   for (const c of candidates) {
     if (c && existsSync(join(pub, c))) return c;
   }
-  return 'assets/sprites/icons/metal_rock@3x.webp';
+  throw new Error(`finder/build: missing icon on disk (tried ${candidates.filter(Boolean).join(', ')})`);
 }
 
 const NATURAL_DEFS = [
@@ -52,7 +52,7 @@ const NATURAL_DEFS = [
 
   // Harvestable nodes
   { id: 'dirt_pile', kind: 'Things to harvest', name: 'Dirt Pile', plural: 'Dirt Piles', unit: 'pile', units: 'piles', verb: 'Dig it', words: 'dirt dig shovel earth loam lump', icon: firstIcon('assets/sprites/icons/earth@3x.webp'), gives: [{ id: 'earth', name: 'Lump of Earth' }, { id: 'loam', name: 'Lump of Loam' }] },
-  { id: 'dust_trap', kind: 'Things to harvest', name: 'Dust Trap', plural: 'Dust Traps', unit: 'trap', units: 'traps', verb: 'Rummage it', words: 'dust trap rummage keys', icon: firstIcon('assets/sprites/icons/bunch_of_red_grapes@3x.webp', 'assets/sprites/icons/earth@3x.webp'), gives: [] },
+  { id: 'dust_trap', kind: 'Things to harvest', name: 'Dust Trap', plural: 'Dust Traps', unit: 'trap', units: 'traps', verb: 'Rummage it', words: 'dust trap rummage keys', icon: firstIcon('assets/sprites/icons/dust_trap@3x.webp'), gives: [] },
   { id: 'peat_1', kind: 'Things to harvest', name: 'Peat Bog', plural: 'Peat Bogs', unit: 'bog', units: 'bogs', verb: 'Harvest it', words: 'peat bog shovel dig fuel', icon: firstIcon('assets/sprites/icons/peat@3x.webp'), gives: [{ id: 'peat', name: 'Block of Peat' }] },
   { id: 'mortar_barnacle', kind: 'Things to harvest', name: 'Mortar Barnacle', plural: 'Mortar Barnacles', unit: 'barnacle', units: 'barnacles', verb: 'Scrape it', words: 'barnacle mortar scrape scraper', icon: firstIcon('assets/sprites/icons/barnacle@3x.webp'), gives: [{ id: 'barnacle', name: 'Barnacle' }] },
   { id: 'jellisac', kind: 'Things to harvest', name: 'Jellisac Growth', plural: 'Jellisac Growths', unit: 'growth', units: 'growths', verb: 'Scoop it', words: 'jellisac clump scoop', icon: firstIcon('assets/sprites/icons/jellisac_clump@3x.webp', 'assets/sprites/icons/jellisac_mound@3x.webp', 'assets/sprites/icons/earth@3x.webp'), gives: [{ id: 'jellisac_clump', name: 'Clump of Jellisac' }] },
@@ -63,7 +63,7 @@ const NATURAL_DEFS = [
   { id: 'npc_chicken', kind: 'Animals', name: 'Chicken', plural: 'Chickens', unit: 'chicken', units: 'chickens', verb: 'Squeeze it', words: 'animal chicken grain squeeze', icon: firstIcon('assets/sprites/icons/grain@3x.webp'), gives: [{ id: 'grain', name: 'Grain' }] },
   { id: 'npc_butterfly', kind: 'Animals', name: 'Butterfly', plural: 'Butterflies', unit: 'butterfly', units: 'butterflies', verb: 'Milk it', words: 'animal butterfly milk', icon: firstIcon('assets/sprites/icons/milk_butterfly@3x.webp'), gives: [{ id: 'milk_butterfly', name: 'Butterfly Milk' }] },
   { id: 'npc_batterfly', kind: 'Animals', name: 'Batterfly', plural: 'Batterflies', unit: 'batterfly', units: 'batterflies', verb: 'Feed it', words: 'animal batterfly guano', icon: firstIcon('assets/sprites/icons/guano@3x.webp'), gives: [{ id: 'guano', name: 'Guano' }] },
-  { id: 'npc_firefly', kind: 'Animals', name: 'Firefly Swarm', plural: 'Firefly Swarms', unit: 'swarm', units: 'swarms', verb: 'Whistle for it', words: 'animal firefly fireflies jar', icon: firstIcon('assets/sprites/icons/firefly@3x.webp'), gives: [{ id: 'firefly', name: 'Firefly' }] },
+  { id: 'npc_firefly', kind: 'Animals', name: 'Firefly Swarm', plural: 'Firefly Swarms', unit: 'swarm', units: 'swarms', verb: 'Whistle for it', words: 'animal firefly fireflies jar', icon: firstIcon('assets/sprites/icons/firefly_jar_full@3x.webp', 'assets/sprites/encyclopedia/npc_firefly@3x.webp'), gives: [{ id: 'firefly', name: 'Firefly' }] },
   { id: 'npc_salmon', kind: 'Animals', name: 'Salmon', plural: 'Salmon', unit: 'salmon', units: 'salmon', verb: 'Catch it', words: 'animal salmon fish bubble', icon: firstIcon('assets/sprites/icons/salmon@3x.webp'), gives: [{ id: 'salmon', name: 'Salmon' }] },
   { id: 'npc_sloth', kind: 'Animals', name: 'Sloth', plural: 'Sloths', unit: 'sloth', units: 'sloths', verb: 'Knock for it', words: 'animal sloth snail snails', icon: firstIcon('assets/sprites/icons/snail@3x.webp'), gives: [{ id: 'snail', name: 'Snail' }] },
 
@@ -194,7 +194,7 @@ for (const vk of vKinds) {
 const items = {};
 for (const th of things) {
   for (const g of th.gives || []) {
-    if (!items[g.id]) items[g.id] = { name: g.name, icon: th.icon, sources: [] };
+    if (!items[g.id]) items[g.id] = { name: g.name, icon: firstIcon(`assets/sprites/icons/${g.id}@3x.webp`, th.icon), sources: [] };
     if (!items[g.id].sources.includes(th.id)) items[g.id].sources.push(th.id);
   }
 }
@@ -220,7 +220,7 @@ const made = {
   element_blue: { name: 'Blue Element', icon: firstIcon('assets/sprites/icons/element_blue@3x.webp'), how: 'crush Dullite with a Grinder', findId: 'rock_dullite_1' },
   element_shiny: { name: 'Shiny Element', icon: firstIcon('assets/sprites/icons/element_shiny@3x.webp'), how: 'crush Sparkly with a Grinder', findId: 'rock_sparkly_1' },
   board: { name: 'Board', icon: firstIcon('assets/sprites/icons/board@3x.webp'), how: 'plane Planks at a Woodworker', findId: 'wood_tree' },
-  butter: { name: 'Butterfly Butter', icon: firstIcon('assets/sprites/icons/butter@3x.webp'), how: 'churn Butterfly Milk in a Kitchen', findId: 'npc_butterfly' },
+  butter: { name: 'Butterfly Butter', icon: firstIcon('assets/sprites/icons/butterfly_butter@3x.webp'), how: 'churn Butterfly Milk in a Kitchen', findId: 'npc_butterfly' },
   cheese: { name: 'Cheese', icon: firstIcon('assets/sprites/icons/cheese@3x.webp'), how: 'make from Butterfly Milk', findId: 'npc_butterfly' },
 };
 

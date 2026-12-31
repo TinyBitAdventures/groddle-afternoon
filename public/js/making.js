@@ -1734,24 +1734,38 @@ function unitDuration(session) {
 }
 
 /**
+ * Split a batch's exact GSJS total duration uniformly across all n units (within 1 ms, exact sum)
+ * so the progress bar and "X of Y complete" / "Making X of Y" stay in 1:1 lockstep (#2226).
+ */
+function uniformUnitDurations(totalMs, n) {
+  const total = Math.max(n, Math.round(totalMs));
+  return Array.from({ length: n }, (_, i) => Math.round(((i + 1) * total) / n) - Math.round((i * total) / n));
+}
+
+/**
  * Per-unit visible durations for a batch, or null when every unit takes
- * craftDurationFor: transmogrifiers follow making_get_transmogrification_time
- * (doubled unskilled) and machines add MACHINE_EXTRA_WAIT_MS to the first unit.
+ * craftDurationFor: verb batches (#507), transmogrifiers (making_get_transmogrification_time,
+ * doubled unskilled), and pack machines (+MACHINE_EXTRA_WAIT_MS once) keep their exact GSJS
+ * total batch time, distributed uniformly across all n units (#2226).
  */
 export function craftUnitDurations(recipe, qty, learned, upgrades = []) {
   const n = Math.max(1, Math.floor(Number(qty) || 1));
   if (isVerbBatchRecipe(recipe)) {
-    // #507: the verb's one run, the package's duration then its add_duration, laid over the units.
-    const base = craftDurationFor(recipe, learned, upgrades);
-    return Array.from({ length: n }, (_, i) => (i === 0 ? base : 0) + verbUnitAddMs(recipe, i + 1, upgrades));
+    // #507: the verb's one run, the package's duration then its add_duration, spread evenly across units (#2226).
+    let totalMs = craftDurationFor(recipe, learned, upgrades);
+    for (let i = 1; i <= n; i += 1) totalMs += verbUnitAddMs(recipe, i, upgrades);
+    return uniformUnitDurations(totalMs, n);
   }
   const adjust = makingSkillAdjustments(recipe, learned, upgrades);
   if (adjust.makingType === 'transmogrification') {
-    return Array.from({ length: n }, (_, i) => Math.round(transmogUnitSeconds(i + 1) * 1000 * adjust.waitMultiplier));
+    let totalMs = 0;
+    for (let i = 1; i <= n; i += 1) totalMs += Math.round(transmogUnitSeconds(i) * 1000 * adjust.waitMultiplier);
+    return uniformUnitDurations(totalMs, n);
   }
   if (adjust.makingType === 'machine') {
     const each = craftDurationFor(recipe, learned, upgrades);
-    return Array.from({ length: n }, (_, i) => each + (i === 0 ? MACHINE_EXTRA_WAIT_MS : 0));
+    const totalMs = each * n + MACHINE_EXTRA_WAIT_MS;
+    return uniformUnitDurations(totalMs, n);
   }
   return null;
 }

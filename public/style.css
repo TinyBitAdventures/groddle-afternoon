@@ -6314,6 +6314,7 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
 .buff-chip.pending {
   border-color: color-mix(in srgb, var(--c-plum-49) 55%, transparent);
   color: var(--c-plum-46b);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--c-plum-43) 32%, transparent);
   animation: buff-breathe 1.25s ease-in-out infinite alternate;
 }
 .chrome-btn.has-active-buffs {
@@ -6356,8 +6357,8 @@ body.buff-purple-pulse::after {
   animation: purple-junk-pulse 1.8s ease-out both;
 }
 @keyframes buff-breathe {
-  from { transform: translateY(0); box-shadow: var(--shadow-2); }
-  to { transform: translateY(-2px); box-shadow: 0 4px 12px color-mix(in srgb, var(--c-plum-43) 32%, transparent); }
+  from { transform: translateY(0); opacity: 0.82; }
+  to { transform: translateY(-2px); opacity: 1; }
 }
 @keyframes purple-junk-pulse {
   0% { opacity: 0; }
@@ -13117,13 +13118,13 @@ html:not(.stage-pinned) #game-root[data-stage-bordered] > canvas[role="applicati
 .meta-pill[data-vital="low"] { background: var(--status-warn-soft); box-shadow: 0 0 0 3px var(--status-warn-soft); }
 .meta-pill[data-vital="low"] .meta-num, .meta-pill[data-vital="low"] .meta-label { color: var(--c-brown-44b); }
 .meta-pill[data-vital="low"] .meta-fill { background: linear-gradient(90deg, var(--c-gold-81e), var(--c-orange-71b)); }
-.meta-pill[data-vital="critical"] { background: var(--status-danger-soft); box-shadow: 0 0 0 3px var(--status-danger-soft); animation: vital-pulse 1.8s ease-in-out infinite; }
+.meta-pill[data-vital="critical"] { background: var(--status-danger-soft); box-shadow: 0 0 0 3px var(--status-danger-soft), 0 0 0 5px color-mix(in srgb, var(--c-red-55b) 24%, transparent); will-change: transform, opacity; animation: vital-pulse 1.8s ease-in-out infinite; }
 .meta-pill[data-vital="critical"] .meta-num, .meta-pill[data-vital="critical"] .meta-label { color: var(--c-red-45); }
 .meta-pill[data-vital="critical"] .meta-fill { background: linear-gradient(90deg, var(--c-red-66), var(--c-red-55b)); }
 .meta-pill[data-vital="low"] .meta-num::before, .meta-pill[data-vital="critical"] .meta-num::before { content: "! "; }
 @keyframes vital-pulse {
-  0%, 100% { box-shadow: 0 0 0 3px var(--status-danger-soft); }
-  50% { box-shadow: 0 0 0 3px var(--status-danger-soft), 0 0 0 6px color-mix(in srgb, var(--c-red-55b) 28%, transparent); }
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.03); opacity: 0.84; }
 }
 @media (prefers-reduced-motion: reduce) { .meta-pill[data-vital="critical"] { animation: none; } }
 .vitals-menu {
@@ -13324,15 +13325,17 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] .top-bar .ring[data-vital="critical"] .ring-num { color: var(--danger); }
 [data-ui="modern"] .top-bar .ring[data-vital="critical"]::before {
   content: ""; position: absolute; inset: -1px; border-radius: var(--radius-round);
+  box-shadow: 0 0 0 2px var(--danger-fill); pointer-events: none;
+  will-change: transform, opacity;
   animation: hud-ring-pulse 1.6s ease-out infinite;
 }
 @keyframes hud-ring-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger-fill) 65%, transparent); }
-  70% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--danger-fill) 0%, transparent); }
-  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger-fill) 0%, transparent); }
+  0% { transform: scale(1); opacity: 0.72; }
+  70% { transform: scale(1.45); opacity: 0; }
+  100% { transform: scale(1.45); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-ui="modern"] .top-bar .ring[data-vital="critical"]::before { animation: none; box-shadow: 0 0 0 2px var(--danger-fill); }
+  [data-ui="modern"] .top-bar .ring[data-vital="critical"]::before { animation: none; transform: none; opacity: 1; box-shadow: 0 0 0 2px var(--danger-fill); }
   [data-ui="modern"] .top-bar .ring-fill { transition: none; }
 }
 [data-ui="modern"] .top-bar .hud-lowpill {
@@ -19590,19 +19593,21 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
 }
 [data-ui="modern"] .top-bar #favor-stat[data-ready]:focus-visible { box-shadow: 0 0 0 2px var(--focus); }
 @keyframes favor-ready-glow {
-  0%, 100% { box-shadow: 0 0 0 1px var(--c-gold-57), 0 0 6px 1px color-mix(in srgb, var(--c-gold-88b) 55%, transparent); }
-  50% { box-shadow: 0 0 0 1px var(--c-gold-57), 0 0 13px 4px color-mix(in srgb, var(--c-gold-88b) 85%, transparent); }
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.03); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { [data-ui="modern"] #favor-stat[data-ready]:not([hidden]) { animation: none; } }
 
 /* Low energy where you are looking (js/ui/low-energy.js): the edges under the HUD, the button over the pack. */
 .low-energy-edges {
   position: absolute; inset: 0; z-index: calc(var(--z-hud) - 1); pointer-events: none;
+  contain: strict; will-change: opacity;
   background: radial-gradient(ellipse 64% 68% at 50% 50%, transparent 66%, color-mix(in srgb, var(--danger-fill) 24%, transparent) 86%, color-mix(in srgb, var(--danger-fill) 52%, transparent) 100%);
   animation: low-energy-breathe 3.2s var(--ease-in-out, ease-in-out) infinite alternate;
 }
 @keyframes low-energy-breathe { from { opacity: 0.45; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .low-energy-edges { animation: none; opacity: 0.75; } }
+html[data-lite-memory="1"] .low-energy-edges { animation: none; opacity: 0.75; will-change: auto; }
 .low-energy-pill {
   position: absolute; z-index: calc(var(--z-panel) - 1); display: flex; align-items: center; gap: var(--sp-2);
   height: 34px; padding: 0 var(--sp-1) 0 var(--sp-4); border-radius: 999px;

@@ -61,31 +61,129 @@ export function mountLowEnergy({ root, eat, busy = () => false, mark = () => {},
   let at = 0;
   let last = [0, 0];
   let show = '';
-  let timer = 0;
+  let dismissTimer = 0;
+  let rafId = 0;
+  let watching = false;
+  let resizeObs = null;
+  let bagObs = null;
+  let lastBottom = '';
+  let lastLeft = '';
+  let lastInset = '';
+
+  const win = doc.defaultView || globalThis.window;
 
   /**
    * Over the right end of the pack row, or of the open bag's tray, whichever is higher: a slot's tip opens over the left. On a
    * phone in the middle, between the stick and Jump. The glow keeps to the world: Classic's frame round it stays clean.
+   *
+   * #2225: batch all DOM geometry reads before any style writes and cache written strings so unchanged layout never triggers
+   * forced synchronous layout or style invalidation.
    */
   function place() {
+    // Phase 1: batch all DOM reads before any style writes.
     const row = doc.getElementById('pack-row')?.getBoundingClientRect();
     const box = root.getBoundingClientRect();
     if (!row?.height || !box.height) return;
     const bag = doc.getElementById('pack-bag');
     const tray = bag && !bag.hidden ? bag.getBoundingClientRect() : null;
+    const isPhone = Boolean(doc.documentElement?.classList?.contains?.('touch-phone'));
+    const isClassic = doc.documentElement?.dataset?.ui === 'classic';
+    const stick = isPhone ? doc.querySelector('.touch-stick-base')?.getBoundingClientRect() : null;
+    const jump = isPhone ? doc.querySelector('.touch-jump')?.getBoundingClientRect() : null;
+    const pillWidth = pill.offsetWidth || 0;
+    const world = show === 'critical' ? root.querySelector('canvas')?.getBoundingClientRect() : null;
+
+    // Phase 2: compute target positions from the snapshot.
     const top = tray?.height ? Math.min(row.top, tray.top) : row.top;
-    pill.style.bottom = `${Math.round(box.bottom - top + 8)}px`;
+    const nextBottom = `${Math.round(box.bottom - top + 8)}px`;
     const under = tray?.height ? tray : row;
     // Between the stick's ring (its box is wider) and Jump.
-    const stick = doc.querySelector('.touch-stick-base')?.getBoundingClientRect();
-    const jump = doc.querySelector('.touch-jump')?.getBoundingClientRect();
     const mid = stick?.width && jump?.width ? (stick.right + jump.left) / 2 : box.left + box.width / 2;
-    const left = doc.documentElement.classList.contains('touch-phone') ? mid - pill.offsetWidth / 2 : under.right - 4 - pill.offsetWidth;
-    pill.style.left = `${Math.round(Math.max(8, Math.min(box.width - pill.offsetWidth - 8, left - box.left)))}px`;
-    const world = root.querySelector('canvas')?.getBoundingClientRect();
+    const left = isPhone ? mid - pillWidth / 2 : under.right - 4 - pillWidth;
+    const nextLeft = `${Math.round(Math.max(8, Math.min(box.width - pillWidth - 8, left - box.left)))}px`;
     // Classic's pack stands on a panel of its own, over the world's foot.
-    const foot = doc.documentElement.dataset.ui === 'classic' ? Math.min(world?.bottom ?? 0, top - 6) : world?.bottom;
-    if (world?.width) edges.style.inset = `${Math.round(world.top - box.top)}px ${Math.round(box.right - world.right)}px ${Math.round(box.bottom - foot)}px ${Math.round(world.left - box.left)}px`;
+    const foot = isClassic ? Math.min(world?.bottom ?? 0, top - 6) : world?.bottom;
+    const nextInset = world?.width
+      ? `${Math.round(world.top - box.top)}px ${Math.round(box.right - world.right)}px ${Math.round(box.bottom - foot)}px ${Math.round(world.left - box.left)}px`
+      : '';
+
+    // Phase 3: write only changed style values.
+    if (nextBottom !== lastBottom) {
+      lastBottom = nextBottom;
+      pill.style.bottom = nextBottom;
+    }
+    if (nextLeft !== lastLeft) {
+      lastLeft = nextLeft;
+      pill.style.left = nextLeft;
+    }
+    if (nextInset && nextInset !== lastInset) {
+      lastInset = nextInset;
+      edges.style.inset = nextInset;
+    }
+  }
+
+  function schedulePlace() {
+    if (!show || rafId) return;
+    if (typeof globalThis.requestAnimationFrame === 'function') {
+      rafId = globalThis.requestAnimationFrame(() => {
+        rafId = 0;
+        if (show) place();
+      });
+    } else {
+      place();
+    }
+  }
+
+  function startWatchers() {
+    if (watching) return;
+    watching = true;
+    win?.addEventListener?.('resize', schedulePlace);
+    const RO = win?.ResizeObserver || globalThis.ResizeObserver;
+    if (typeof RO === 'function') {
+      resizeObs = new RO(schedulePlace);
+      for (const target of [root, doc.getElementById('pack-row'), doc.getElementById('pack-bag'), pill]) {
+        if (target) resizeObs.observe(target);
+      }
+    }
+    const MO = win?.MutationObserver || globalThis.MutationObserver;
+    const bag = doc.getElementById('pack-bag');
+    if (typeof MO === 'function' && bag) {
+      bagObs = new MO(schedulePlace);
+      bagObs.observe(bag, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
+
+  function stopWatchers() {
+    if (!watching) return;
+    watching = false;
+    win?.removeEventListener?.('resize', schedulePlace);
+    resizeObs?.disconnect();
+    resizeObs = null;
+    bagObs?.disconnect();
+    bagObs = null;
+    if (rafId && typeof globalThis.cancelAnimationFrame === 'function') {
+      globalThis.cancelAnimationFrame(rafId);
+    }
+    rafId = 0;
+  }
+
+  function clearDismissTimer() {
+    if (dismissTimer) {
+      clearTimeout(dismissTimer);
+      dismissTimer = 0;
+    }
+  }
+
+  function armDismissTimer() {
+    clearDismissTimer();
+    const wait = Math.max(50, LOW_STAYS_MS - shown);
+    dismissTimer = setTimeout(() => {
+      dismissTimer = 0;
+      if (show === 'low') {
+        shown = LOW_STAYS_MS;
+        sync(...last);
+      }
+    }, wait);
   }
 
   function draw(next) {
@@ -98,9 +196,10 @@ export function mountLowEnergy({ root, eat, busy = () => false, mark = () => {},
       } else delete doc.documentElement.dataset.lowEnergy;
       pill.hidden = !next;
       edges.hidden = next !== 'critical';
-      clearInterval(timer);
-      // A bag opens and closes, the window changes size: it keeps its place while it shows.
-      timer = next ? setInterval(() => sync(...last), 250) : 0;
+      if (next) startWatchers();
+      else stopWatchers();
+      if (next === 'low') armDismissTimer();
+      else clearDismissTimer();
     }
     if (next) place();
     mark(next || (away != null || said ? 'away' : ''));
@@ -109,7 +208,7 @@ export function mountLowEnergy({ root, eat, busy = () => false, mark = () => {},
   function sync(now, max) {
     last = [Number(now) || 0, Number(max) || 0];
     const t = Date.now();
-    if (show === 'low') shown += Math.min(1000, t - at);
+    if (show === 'low') shown += Math.min(1000, Math.max(0, t - at));
     at = t;
     if (shown >= LOW_STAYS_MS) said = true;
     const s = lowEnergyState({ now: last[0], max: last[1], busy: Boolean(busy()), away, said });

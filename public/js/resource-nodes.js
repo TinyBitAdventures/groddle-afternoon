@@ -1375,6 +1375,24 @@ function toolMissingMessage(def, verb) {
   return 'You need the right tool.';
 }
 
+function resolveVerbPackageCosts(verb, skills, pc, ctx = {}) {
+  const pkg = verb.skillPackage ? resolveResourceSkillPackage(verb.skillPackage, skills, ctx.upgrades, {
+    noImgUpgrades: pc?.partyScraping === true && PARTY_SCRAPING_PACKAGES.includes(verb.skillPackage),
+  }) : null;
+  const wear = pkg?.tool_wear ?? verb.toolWear ?? 0;
+  return {
+    pkg,
+    wear,
+    costs: {
+      energy: pkg ? (pkg.energy_cost || 0) : verb.energy,
+      mood: pkg ? (pkg.mood_bonus || 0) : verb.mood,
+      xp: pkg ? (pkg.xp_bonus || 0) : verb.xp,
+      toolWear: wear,
+    },
+    durationMs: pkg ? pkg.duration : verb.durationMs,
+  };
+}
+
 /**
  * Evaluate a verb without mutating anything. Returns { ok, ... } with the
  * resolved package details, tool, and costs, or a failure object.
@@ -1401,17 +1419,8 @@ function gateVerb(node, inv, pc, ctx = {}) {
     return fail('achievement', 'You need the Firefly Whisperer achievement.', { achievement: verb.achievement });
   }
 
-  const pkg = verb.skillPackage ? resolveResourceSkillPackage(verb.skillPackage, skills, ctx.upgrades, {
-    noImgUpgrades: pc?.partyScraping === true && PARTY_SCRAPING_PACKAGES.includes(verb.skillPackage),
-  }) : null;
-  const wear = pkg?.tool_wear ?? verb.toolWear ?? 0;
-  let costs = {
-    energy: pkg ? (pkg.energy_cost || 0) : verb.energy,
-    mood: pkg ? (pkg.mood_bonus || 0) : verb.mood,
-    xp: pkg ? (pkg.xp_bonus || 0) : verb.xp,
-    toolWear: wear,
-  };
-  let durationMs = pkg ? pkg.duration : verb.durationMs;
+  const { pkg, wear, costs, durationMs: resolvedDurationMs } = resolveVerbPackageCosts(verb, skills, pc, ctx);
+  let durationMs = resolvedDurationMs;
 
   // dirt_pile.js conditions 103-110: the shovel before the dirt.
   if (def.classTsid === 'dirt_pile' && verb.tools.length && !findTool(verb, inv, ctx.toolState, 1, ctx).tool) {
@@ -1520,12 +1529,15 @@ export function resourceNodeVerbs(node, inv, pc, ctx = {}) {
   const verbs = def.verbs.map((verb, i) => ({ verb, i }))
     .sort((a, b) => (a.verb.sort ?? 50) - (b.verb.sort ?? 50) || a.i - b.i)
     .map(({ verb }) => verb);
+  const skills = learnedSkills(ctx);
   for (const verb of verbs) {
     if (verb.auto && !ctx.includeAuto) continue;
     // G891: Knock stays on the Knocker while the Sloth is out, greyed with sloth_knocker.js's reason
     // ("The Sloth is already here", 41-43). #649: Feed shows on the Sloth up in its tree too, greyed
     // (npc_sloth.js feed conditions), as Glitch's menu had it: never an empty menu.
     const gate = gateVerb(node, inv, pc, { ...ctx, verbId: verb.id });
+    // #2232: keep the player's skill-package-resolved energy/duration even when disabled.
+    const resolved = gate.ok ? gate : resolveVerbPackageCosts(verb, skills, pc, ctx);
     out.push({
       id: verb.id,
       label: verb.label,
@@ -1534,8 +1546,8 @@ export function resourceNodeVerbs(node, inv, pc, ctx = {}) {
       reason: gate.ok ? null : gate.reason,
       message: gate.ok ? '' : gate.message,
       ...(gate.ok || !gate.hint ? {} : { hint: gate.hint }),
-      durationMs: gate.ok ? gate.durationMs : verb.durationMs,
-      costs: gate.ok ? gate.costs : { energy: verb.energy, mood: verb.mood, xp: verb.xp, toolWear: verb.toolWear },
+      durationMs: resolved.durationMs,
+      costs: resolved.costs,
       tool: gate.ok ? gate.toolUsed : null,
       tools: [...verb.tools],
       auto: verb.auto === true,

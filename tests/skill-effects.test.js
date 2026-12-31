@@ -285,14 +285,17 @@ describe('making skill rules (players/inc_making.js)', () => {
     assert.equal(countItem(failInv, 'cherry'), 15);
   });
 
-  it('transmog time follows the sliding scale; machines add 2200 ms once', () => {
+  it('transmog time follows the sliding scale; machines add 2200 ms once, spread uniformly across the batch (#2226)', () => {
     const fruit = RECIPE_CATALOG.change_plum;
     const skilled = craftUnitDurations(fruit, 12, ['fruitchanging_1']);
-    assert.deepEqual(skilled, [2000, 2000, 2000, 2000, 2000, 1000, 1000, 1000, 1000, 1000, 500, 500]);
+    assert.equal(skilled.length, 12);
+    // Exact GSJS sliding-scale total: 5*2000 + 5*1000 + 2*500 = 16000 ms, distributed uniformly.
+    assert.equal(skilled.reduce((a, b) => a + b, 0), 16000);
+    assert.ok(Math.max(...skilled) - Math.min(...skilled) <= 1);
     assert.equal(craftUnitDurations(fruit, 1, [])[0], 4000);
     const board = RECIPE_CATALOG.board;
     const each = craftDurationFor(board, ['woodworking_1']);
-    assert.deepEqual(craftUnitDurations(board, 2, ['woodworking_1']), [each + MACHINE_EXTRA_WAIT_MS, each]);
+    assert.deepEqual(craftUnitDurations(board, 2, ['woodworking_1']), [each + MACHINE_EXTRA_WAIT_MS / 2, each + MACHINE_EXTRA_WAIT_MS / 2]);
     assert.equal(craftUnitDurations(RECIPE_CATALOG.basic_omelet, 2, ['cheffery_1']), null);
   });
 
