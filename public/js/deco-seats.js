@@ -84,15 +84,15 @@ export function mapSeat(deco) {
 
 /**
  * A seat painted into a bigger piece of art (the Groddle Meadow cottages, js/cottages.js: Glitch drew each house and its
- * furniture as one deco): a street's `seats` rows have no picture of their own, { kind, x, y, w, b, label?, face?, byDoor? } in the
+ * furniture as one deco): a street's `seats` rows have no picture of their own, { kind, x, y, w, b, label?, face?, byDoor?, back? } in the
  * street's screen px: x the seat's middle, y its height, w how wide it is, b the floor under it, and face the way a chair
  * drawn from the side seats you (1 right, -1 left); one with byDoor is only clicked, so Enter beside it takes the door. As the see-through deco (mapSeat's) the rest of this file reads, its
- * clickable box a little higher than the seat; null for a row that makes no sense.
+ * clickable box a little higher than the seat (`back` px, for one with a tall back); null for a row that makes no sense.
  */
 export const PAINTED_BACK = 36;
 export function paintedDeco(s) {
   if (!s || ![s.x, s.y, s.w, s.b].every((v) => typeof v === 'number' && Number.isFinite(v)) || s.w <= 0 || s.y >= s.b) return null;
-  const h = s.b - s.y + PAINTED_BACK;
+  const h = s.b - s.y + (within(s.back, 0, 200) ? s.back : PAINTED_BACK);
   const deco = { painted: true, x: s.x, y: s.b, w: s.w, h, seat: { kind: s.kind, x: 0, y: (s.b - s.y) / h, w: 1, label: s.label }, ...(s.face === 1 || s.face === -1 ? { face: s.face } : {}), ...(s.byDoor === true ? { byDoor: true } : {}) };
   return mapSeat(deco) ? deco : null;
 }

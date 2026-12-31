@@ -59,6 +59,13 @@
  * are greeted on arrival) and the stretch of floor in front of the chairs.
  * No placement of the signs survives either: they hang where the 2012
  * footage shows them (#734, HALL_DECOS).
+ *
+ * Sitting (ours, I1373, Austin 2026-12-31: Glitch had the chairs and no way to
+ * sit): the seven upright chairs are seats (HALL_SEATS). Walking over to one to
+ * sit, sitting down, turning round and staying seated are all part of the wait;
+ * getting up starts it over, as any step does. Whoever is still seated when a
+ * bureaucrat comes for them gets up first (standUp), so nobody is called or
+ * served sitting down.
  */
 import { sentenceLabel } from './pc-label.js?v=d54da634';
 import { STEWARD_FORM, STEWARD_STORE_ROW, STEWARD_TEXT, stewardFormOffered } from './stewards-qualification.js?v=235b4e02';
@@ -168,6 +175,15 @@ export const HALL_EXTRA_CHAIRS = Object.freeze({
   w: 179,
   h: 101,
 });
+
+/**
+ * I1373 (ours): the seven upright chairs to sit on, as seats painted into a scene's art (js/deco-seats.js paintedDeco):
+ * the five the backdrop paints upright, then the two of HALL_EXTRA_CHAIRS. The tipped one is left as it lies. x: the
+ * chair's middle; y: the middle of its seat; b: its feet; back: up to the top of its back. Drawn front on, so a sitter
+ * keeps the way they face.
+ */
+export const HALL_SEATS = Object.freeze([793, 884, 1020, 1106, 1194, ...HALL_EXTRA_CHAIRS.dx.map((dx) => 1194 + dx)]
+  .map((x) => Object.freeze({ kind: 'chair', label: 'Waiting room chair', x, y: 472, w: 74, b: 504, back: 64 })));
 
 /**
  * #734 (Austin 2026-11-27): where the hall's decos hang, read off the 2012 footage of the
@@ -650,6 +666,8 @@ export function createHallFlow(host, { script = null, start = null, shared = nul
 
   async function helpingArrived(c) {
     c.phase = 'talk';
+    // I1373: up from the waiting room chair before you are called.
+    host.standUp?.();
     face(c);
     if (v.step > 1) {
       // helping_onMsg 504-515: the second bureaucrat asks at once.
@@ -908,6 +926,11 @@ export function createHallFlow(host, { script = null, start = null, shared = nul
       if (v.ended) return;
       const t = now();
       const p = host.player();
+      // I1373: sitting down is no move; getting up is, wherever it leaves you.
+      const seated = Boolean(host.seated?.());
+      const satDown = seated && !v.seated;
+      const gotUp = !seated && v.seated;
+      v.seated = seated;
       // bureaucratic_hall_entered.
       if (!v.started && inEnteredBox(p.x)) {
         if (shared) {
@@ -949,9 +972,9 @@ export function createHallFlow(host, { script = null, start = null, shared = nul
         } else applyWait();
       }
       if (v.buffOn) {
-        const moved = v.lastPos && (Math.abs(p.x - v.lastPos.x) > 0.5 || Math.abs(p.y - v.lastPos.y) > 0.5);
+        const moved = gotUp || (!satDown && !host.goingToSit?.() && v.lastPos && (Math.abs(p.x - v.lastPos.x) > 0.5 || Math.abs(p.y - v.lastPos.y) > 0.5));
         // The avatar's coast after the key comes up is the walk into the area, not a new move.
-        if (t - v.buffAt > 500 && (moved || host.acting?.())) interrupt(moved ? 'move' : 'act');
+        if ((t - v.buffAt > 500 || gotUp) && (moved || host.acting?.())) interrupt(moved ? 'move' : 'act');
         else if (t - v.buffAt >= PLEASE_WAIT_MS) {
           // please_wait on_remove after its full 10 s: the nearest free bureaucrat helps.
           host.removeBuff();

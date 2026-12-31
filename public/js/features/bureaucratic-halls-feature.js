@@ -33,6 +33,10 @@
  * (script.onLeave). The quest's old private copy is gone; its id still
  * resolves here (reloadLocation).
  *
+ * The waiting room's seven upright chairs are seats (ours, I1373: js/bureaucratic-hall.js HALL_SEATS, the scene's
+ * `seats`): features/seats-feature.js puts Sit on them and tells the hall who sits where, as on a street's stools.
+ * Sitting down and turning round are part of Please Wait (seatWork); getting up starts it over.
+ *
  * Every hall has its Water Cooler (js/water-cooler.js: items/water_cooler.js
  * get_water, 2 energy for a Cup of Water). Drinking the cup (cup_of_water.js
  * drink: 5 mood) puts Being Watched (quests/stale_but_necessary.js) to the
@@ -78,7 +82,7 @@ import { acceptOffer, ensureQuestOfferState, markOffered, questMoveNote, questSt
 import { getQuestCatalog } from '../content-catalogs.js?v=eb639b49';
 import { parseQuestConversation } from '../quests.js?v=ea660ec1';
 import { CUP_CLASS, CUP_OF_WATER, WATER_COOLER, WATER_COOLER_CLASS, drinkCup, getWater, getWaterState } from '../water-cooler.js?v=1cf1b040';
-import { BUREAUCRAT_CLASS, HALL, HALL_BARRIERS, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=231943b8';
+import { BUREAUCRAT_CLASS, HALL, HALL_BARRIERS, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_SEATS, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=231943b8';
 import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=b2d64d71';
 import { HALL_MP_TEXT, HALL_POSE_MS, clerkAt, clerkRow, poseChanged } from '../halls-mp.js?v=044b5c5a';
 import { alsoHereLine } from '../map-also-here.js?v=91dd06c2';
@@ -237,6 +241,10 @@ function poseClerk(spr, pose) {
   }
 }
 
+/** I1373: a seat's target (features/seats-feature.js CLASS_SEAT). */
+const SEAT_CLASS = 'home_seat';
+const seatWork = (target) => target?.classId === SEAT_CLASS;
+
 /** The host js/bureaucratic-hall.js asks: the engine, the bureaucrats' targets and their sprites. */
 function hallHost(engine, targets, { label = 'Bureaucratic Hall', buy = null } = {}) {
   return {
@@ -261,7 +269,16 @@ function hallHost(engine, targets, { label = 'Bureaucratic Hall', buy = null } =
     removeBuff: () => {
       if (engine.hasBuff?.(PLEASE_WAIT_BUFF)) engine.removeBuff?.(PLEASE_WAIT_BUFF);
     },
-    acting: () => Boolean(engine.acting?.()),
+    // I1373: a chair's own menu (Sit, Turn around) is part of the wait.
+    acting: () => Boolean(engine.acting?.()) && !seatWork(engine.interactionTarget?.()),
+    seated: () => Boolean(engine.playerSeat?.()),
+    goingToSit: () => {
+      const walk = engine.walkingToDo?.();
+      return walk?.verbId === 'seat_sit' && seatWork(walk.target);
+    },
+    standUp: () => {
+      if (engine.playerSeat?.()) engine.standPlayer?.('walk');
+    },
     learned: () => engine.learnedSkills || [],
     achievements: () => engine.unlockedAchievements || [],
     buy: buy || ((item) => buyItem(engine, item)),
@@ -576,6 +593,7 @@ export function enterHall(engine, def, door = null) {
     background: layer,
     platforms: layer.platformsScreen,
     barriers: HALL_BARRIERS.map((b) => ({ ...b })),
+    seats: HALL_SEATS,
     walls: [],
     groundY: ROOM.ground,
     spawn: { x: ROOM.spawnX, y: ROOM.spawnY },
@@ -702,7 +720,7 @@ export const bureaucraticHallsFeature = {
 
   /** A verb, a pack use or a badge counter: Please Wait allows none of them (player.js 1886-1904). */
   onEvent(counter) {
-    if (flow?.state.buffOn && typeof counter === 'string' && !counter.startsWith('npc_bureaucrat:')) flow.noteAction(counter);
+    if (flow?.state.buffOn && typeof counter === 'string' && !counter.startsWith('npc_bureaucrat:') && !counter.startsWith(`${SEAT_CLASS}:`)) flow.noteAction(counter);
   },
 
   onStreetClear() {
@@ -764,7 +782,11 @@ export const bureaucraticHallsFeature = {
   runVerb(target, verbId, engine) {
     if (target?.classId === BUREAUCRAT_CLASS && verbId === TALK_VERB) {
       const i = flowTargets.indexOf(target);
-      if (flow && i >= 0 && flow.talkState(i).enabled) flow.talk(i);
+      if (flow && i >= 0 && flow.talkState(i).enabled) {
+        // I1373: sat down again after the call: on your feet to talk.
+        if (engine.playerSeat?.()) engine.standPlayer?.('walk');
+        flow.talk(i);
+      }
       else engine.toast?.(HALL_TEXT.approach);
       return true;
     }

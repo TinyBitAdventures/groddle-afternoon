@@ -19274,6 +19274,8 @@ const engine = {
   interactionTarget: () => currentAction?.target || menuTarget || null,
   /** A map's animal you are walking up to, to do something with it (stepBeside), or null: going up to it is not running at it. */
   walkingUpTo: () => (avatarWalk?.verbWalk?.target?.beside ? avatarWalk.verbWalk.target : null),
+  /** I1373: what the walk under way is for ({ target, verbId }: a thing clicked from too far), or null. */
+  walkingToDo: () => (avatarWalk?.verbWalk ? { target: avatarWalk.verbWalk.target, verbId: String(avatarWalk.verbWalk.verb?.id || '') } : null),
   /** #476: the verb menu open on this target, drawn again from its state now (a shared object's answer landed). */
   refreshVerbMenu: (target) => refreshVerbMenu(target),
   questDialogueOpen: () => isQuestDialogueOpen(),
@@ -20659,6 +20661,8 @@ const engine = {
       // #762: a scene's walls (stepAvatar's barriers): a visited house's keep the back yard out of its attic.
       barriers: Array.isArray(scene.barriers) ? scene.barriers : Array.isArray(scene.background?.barriers) ? scene.background.barriers : [],
       signposts: [],
+      // Seats painted into a scene's own art (js/deco-seats.js paintedDeco; I1373: the Bureaucratic Halls' chairs).
+      seats: Array.isArray(scene.seats) ? scene.seats : [],
       ownLight: Boolean(scene.ownLight),
       // #1188 (R6, Austin 2026-12-11): a scene with no music_file plays Glitch's default set, never the last place's.
       musicFile: arrivalMusicFile(scene.musicFile),
@@ -26141,8 +26145,8 @@ function legalizeRoomBase(name, width = 1600, height = 760, groundY = 620) {
  * CC0): the whole-room backdrop bureaucratic_hall_bg (desk room, the waiting
  * wall with its orange chairs, the counter opening), drawn 1:1 at its stage
  * size; js/bureaucratic-hall.js maps the source's x numbers onto it. The
- * chairs are painted into the backdrop: scenery, nothing to sit on (no chair
- * item or verb exists in the source). It paints six; the 2012 footage shows
+ * chairs are painted into the backdrop (no chair item or verb exists in the
+ * source; sitting on the upright ones is ours: HALL_SEATS). It paints six; the 2012 footage shows
  * eight, so the last two are its own chair copied (#734, HALL_EXTRA_CHAIRS).
  * The hall's location XML is lost, so where the signs, the TV and the lights
  * hang is read off that footage (#734, js/bureaucratic-hall.js HALL_DECOS).
