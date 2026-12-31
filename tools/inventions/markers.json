@@ -94,6 +94,7 @@
     "ours: * Ours: a content busy right now (a Gift Box being": "bag-busy-contents-stays",
     "ours: * WEATHER (#796, ours; solo preview only): the weather a page asked": "weather-796",
     "ours: * cardimg1203 (ours): the loading pictures of the streets you can": "loading-picture-prefetch",
+    "ours: * source; sitting on the upright ones is ours: HALL_SEATS). It paints six; the 2012 footage": "hall-waiting-chairs",
     "ours: /** Lane climblab (ours): a feature moving the avatar itself picks its": "climb-lab",
     "ours: /** Ours (/sit, /lie, /nap): a thing in reach for a verb": "sit-lie-nap-on-furniture",
     "ours: /** Ours (lane sitflip): sitting, turn to face the other": "sit-turns-round",
@@ -440,7 +441,9 @@
   },
   "public/js/bureaucratic-hall.js": {
     "ours: * 700 - 128 = 572. The two hitboxes are lost: ours are the desk room": "ours-bureaucratic-hall",
+    "ours: * I1373 (ours): the seven upright chairs to sit on, as seats": "hall-waiting-chairs",
     "ours: * Ours: the partitions carry on over the strip a wide": "ours-bureaucratic-hall",
+    "ours: * Sitting (ours, I1373, Austin 2026-12-31: Glitch had the chairs": "hall-waiting-chairs",
     "ours: * The room (ours, from Tiny Speck's art): the hall's location XML": "ours-bureaucratic-hall",
     "ours: * fell inside Glitch's waiting area; ours (#734) points at the area itself from either": "bureaucratic-hall-wait-prompt-follows-you",
     "ours: * once you held its badge; ours sells it to badge holders too (G1180, as": "bureaucracy-card-for-badge-holders",
@@ -725,6 +728,9 @@
     "invented: * Decor sizes (reports #2082 and #2086; ours, inventions decor-sizes): two more sizes of pieces Glitch": "decor-sizes",
     "ours: * Decor sizes (reports #2082 and #2086; ours, inventions decor-sizes): two more sizes of": "decor-sizes"
   },
+  "public/js/disco-light.js": {
+    "ours: ball turns, behind the furniture and the people. Ours: Glitch's": "disco-ball-light"
+  },
   "public/js/door-access.js": {
     "glitch-had-none: * Ours: Glitch had no lock toggle. A house was entered with a key or": "door-access-row",
     "ours: * Ours: Glitch had no lock toggle. A house was entered": "door-access-row"
@@ -874,7 +880,8 @@
     "ours: * is ours (the halls' geometry is lost): in the desk room": "ours-bureaucratic-halls",
     "ours: /** I343 (ours): the arrival card's \"Also here:\" line for a": "map-also-here",
     "ours: Ours: in the desk room, between the desk (x 254-548)": "ours-bureaucratic-halls",
-    "ours: opening, its left end at the helpers' limit (ours):": "ours-bureaucratic-halls"
+    "ours: opening, its left end at the helpers' limit (ours):": "ours-bureaucratic-halls",
+    "ours: waiting room's seven upright chairs are seats (ours, I1373: js/bureaucratic-hall.js HALL_SEATS, the": "hall-waiting-chairs"
   },
   "public/js/features/butler-feature.js": {
     "ours: on every idle2 at full volume; ours plays it on half of the idle2s, at half": "butler-idle2-croak-quiet",
@@ -2677,6 +2684,10 @@
     "ours: Rang In the New Ur (ours): achievements.json's shape, added by": "new-ur-party",
     "ours: Toast reaches the players within this many px (ours).": "new-ur-party",
     "ours: pc_overlay was (location.apiSendAnnouncementX). Ours: the Toy Vendor's is mixed colours, and": "new-ur-party"
+  },
+  "public/js/new-ur-table.js": {
+    "invented: * Ours (inventions register: new-ur-table): Glitch's new year was": "new-ur-table",
+    "ours: * Ours (inventions register: new-ur-table): Glitch's": "new-ur-table"
   },
   "public/js/new-ur.js": {
     "invented: * Ours (inventions register new-ur-countdown): the moment is a": "new-ur-countdown",

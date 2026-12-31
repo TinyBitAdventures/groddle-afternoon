@@ -20841,6 +20841,70 @@
       "rows": [
         "W383"
       ]
+    },
+    {
+      "id": "new-ur-table",
+      "title": "The party table at Unnu Slight while Happy New Ur is on: lay any cooked dish or mixed drink for everyone, and help yourself to three bites a dish, eleven bites a day",
+      "kind": "content",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/new-ur-table.js",
+          "symbol": "PARTY_TABLE_RULES"
+        },
+        {
+          "file": "public/js/features/new-ur-table-feature.js",
+          "symbol": "newUrTableFeature"
+        }
+      ],
+      "why": "Glitch's new year was two seconds of sparkles and a crowd at Unnu Slight, with no table and no food. It is Pot Luck Day's Harvest Table (its tables, its first dish of the day) with its own street, season and count, shared as Thanksgiving's feast is; the server keeps it online (new_ur_table.go).",
+      "ruling": "Austin 2026-12-31 (I1381)",
+      "rows": [
+        "W422"
+      ]
+    },
+    {
+      "id": "disco-ball-light",
+      "title": "The Disco Ball in a hosted event's room turns and throws soft spots of light over the wall and floor",
+      "kind": "visual",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/disco-light.js",
+          "symbol": "createDiscoLight"
+        },
+        {
+          "file": "public/js/features/host-event-feature.js",
+          "symbol": "lightDisco"
+        }
+      ],
+      "why": "Glitch's ball turned but lit nothing. The spots drift with the turn (a minute a turn), never flash, stand still under reduced motion and are a third as many on phones.",
+      "ruling": "Austin 2026-12-31 (I1312, I1362)",
+      "noCompare": "A moving light over a room; Glitch's ball lit nothing to put beside it.",
+      "rows": [
+        "W420"
+      ]
+    },
+    {
+      "id": "hall-waiting-chairs",
+      "title": "Sit on the seven upright waiting room chairs in the Bureaucratic Halls; sitting is part of Please Wait, getting up starts it over",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/bureaucratic-hall.js",
+          "symbol": "HALL_SEATS"
+        },
+        {
+          "file": "public/js/features/bureaucratic-halls-feature.js",
+          "symbol": "seatWork"
+        }
+      ],
+      "why": "Glitch painted the chairs on the wall and had no sit pose (entry sit-lie-nap-on-furniture). A seated player gets up before a bureaucrat calls them, so nobody is served sitting down, and the ten seconds are as long as before.",
+      "ruling": "Austin 2026-12-31 (I1373)",
+      "rows": [
+        "W423"
+      ]
     }
   ]
 }
