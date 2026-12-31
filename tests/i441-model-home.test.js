@@ -260,7 +260,7 @@ for (const home of EVERY_HOME) {
 
     /** A ledge no floor starts beside is a low roof, over the floor this gives: a triple jump reaches it, where a balcony's rim takes a plain one. */
     const lowRoof = (pts) => !Object.values(layout.floors).some((f) => f[0][0] > pts[0][0] && f[0][0] < pts.at(-1)[0]) && Object.values(layout.floors).find((f) => f[0][0] <= pts[0][0] && f.at(-1)[0] >= pts.at(-1)[0] && f[0][1] > pts[0][1]);
-    for (const [name, pts] of Object.entries(layout.ledges || {}).filter(([, q]) => lowRoof(q))) {
+    for (const [name, pts] of Object.entries(layout.ledges || {}).filter(([n, q]) => n !== 'roof_path' && lowRoof(q))) {
       it(`the ${name}, a low roof: a triple jump up onto it, along it both ways, and off its end to the floor under it (Austin 2026-12-25)`, () => {
         const id = `ledge ${name}`;
         const floor = lowRoof(pts);
@@ -272,6 +272,28 @@ for (const home of EVERY_HOME) {
         assert.ok(floorOf(far) === id && far.x > x2 - 12, `walked it only to ${far.x}`);
         const off = drive(on.x, on.y, () => ({ dir: -1 }), 900, (b) => Boolean(layout.floors[floorOf(b)]));
         assert.ok(off.done && off.x < x1 + 12, `came down at ${off.x}, ${off.y}`);
+      });
+    }
+    if (layout.ledges?.roof_path) {
+      it('the path between the roof beds: a plain jump onto it, up it and down it, off either end to the roof, and walking past never lifts you (I1352, Austin 2026-12-31)', () => {
+        const pts = layout.ledges.roof_path;
+        const [x1, x2] = [pts[0][0], pts[1][0]];
+        const { top } = layout.floors;
+        for (const dir of [1, -1]) {
+          const from = dir > 0 ? x1 - 60 : x2 + 60;
+          const seen = [];
+          const past = drive(from, floorAt(top, from), () => ({ dir }), 900, (b) => { if (floorOf(b)) seen.push(floorOf(b)); return dir > 0 ? b.x > x2 + 40 : b.x < x1 - 40; });
+          assert.ok(past.done && seen.every((f) => f === 'top'), `walking past ${dir}: ${[...new Set(seen)]}`);
+        }
+        const x = x1 + 25;
+        const on = drive(x, floorAt(top, x), (_, i) => ({ dir: 0, jump: i === 0 }), 300, (b) => b.onGround);
+        assert.equal(floorOf(on), 'ledge roof_path', `came down at ${on.x}, ${on.y}`);
+        for (const dir of [1, -1]) {
+          const seen = [];
+          const off = drive(on.x, on.y, () => ({ dir }), 900, (b) => { if (floorOf(b) === 'ledge roof_path') seen.push(b.x); return floorOf(b) === 'top'; });
+          assert.ok(off.done, `never came back to the roof: ${off.x}, ${off.y}`);
+          assert.ok(dir > 0 ? Math.max(...seen) > x2 - 12 : Math.min(...seen) < x1 + 12, `walked it only to ${seen.at(-1)}`);
+        }
       });
     }
     for (const [name, pts] of Object.entries(layout.ledges || {}).filter(([n, q]) => !lowRoof(q) && !(n === 'balcony' && layout.ledges.handrail))) {
