@@ -170,6 +170,7 @@ const STYLE = `
 @media (max-height: 780px) { .auc-win .item-picker-grid { max-height: 164px; } }
 .auc-sell p { margin: var(--sp-2) 0; }
 .auc-sell label { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; margin: var(--sp-3) 0; font-weight: var(--fw-heavy); color: var(--text-muted); font-size: var(--fs-sm); }
+.auc-sell label, .auc-sell input { scroll-margin-bottom: 76px; } /* past the bar that stays at the foot */
 .auc-sell input { width: 92px; height: 34px; box-sizing: border-box; padding: 0 var(--sp-5); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); text-align: right; font-size: var(--fs-base); font-weight: var(--fw-heavy); color: var(--text); }
 .auc-slip { grid-column: 2 / -1; min-width: 0; justify-self: start; box-sizing: border-box; max-width: 100%; margin-top: calc(-1 * var(--sp-2)); padding: var(--sp-2) var(--sp-4); border-left: 3px solid var(--border-strong); border-radius: var(--radius-xs); background: var(--surface); color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-snug); overflow: hidden; overflow-wrap: anywhere; }
 .auc-slip b { font-weight: var(--fw-heavy); color: var(--text-subtle); }
@@ -879,6 +880,7 @@ function createSession(engine) {
     pick = { c, n, cost: suggestedPrice(n, s.v), touched: false, slip: pick?.c === c ? pick.slip || '' : '', ...copy };
     lowest = null;
     render();
+    showPrice();
     const r = await call(() => account.auctions({ c, sort: 'unit' }));
     const best = r.ok ? (r.data?.auctions || []).map(normalizeListing).filter(Boolean).find((a) => !a.mine) : null;
     if (pick?.c === c) {
@@ -886,6 +888,9 @@ function createSession(engine) {
       render();
     }
   }
+
+  /** In a short window the price sits under the Post auction bar (style.css, W151): a pick brings it clear. */
+  const showPrice = () => sellRefs?.costIn.closest('label')?.scrollIntoView?.({ block: 'nearest' });
 
   /**
    * #141: the shared item picker (js/ui/item-picker.js): a tile grid with a search, and How many
