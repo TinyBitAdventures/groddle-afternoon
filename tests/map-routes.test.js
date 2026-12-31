@@ -1183,8 +1183,12 @@ describe('G192 the loading card first', () => {
     t.mock.timers.tick(1);
     assert.equal(engine.log.prompts.length, 2);
     // G230: text only (location.js 321-331 sends no title).
-    assert.deepEqual({ ...engine.log.prompts[1], text: '' }, { text: '', timeoutMs: 10000 });
-    assert.match(engine.log.prompts[1].text, /^Uh oh\. You croaked! Bummer!/);
+    const { parts, ...prompt } = engine.log.prompts[1];
+    assert.deepEqual({ ...prompt, text: '' }, { text: '', timeoutMs: 10000 });
+    assert.match(prompt.text, /^Uh oh\. You croaked! Bummer!/);
+    // I1385: and where the grave is, the street in bold.
+    assert.match(prompt.text, /Your grave is on Hechey Track in Groddle Forest\.$/);
+    assert.deepEqual(parts[2], { b: 'Hechey Track' });
     hellFeature.restore({});
   });
 

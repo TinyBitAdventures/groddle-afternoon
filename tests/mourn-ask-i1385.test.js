@@ -14,10 +14,10 @@ applyStreetIndex(index);
 const GRANGE = Object.keys(index.streets).find((k) => index.streets[k].label === 'Gregarious Grange');
 
 describe('the words', () => {
-  it('name the street in bold; a private place is not named; the button brings when it goes and what it does', () => {
+  it('name the street in bold; a private place is not named; the button brings what it does', () => {
     const p = croakPrompt('You croaked!', namedPlace(GRANGE), { asks: true });
     assert.deepEqual(p.parts[2], { b: 'Gregarious Grange' });
-    assert.equal(p.text, `You croaked!\n\nYour grave is on Gregarious Grange in Groddle Meadow. ${MOURN_TEXT.gone} ${MOURN_TEXT.says}`);
+    assert.equal(p.text, `You croaked!\n\nYour grave is on Gregarious Grange in Groddle Meadow. ${MOURN_TEXT.says}`);
     assert.equal(croakPrompt('You croaked!', namedPlace(GRANGE)).text, 'You croaked!\n\nYour grave is on Gregarious Grange in Groddle Meadow.');
     assert.deepEqual(croakPrompt('You croaked!', null, { asks: true }), { text: 'You croaked!' });
   });

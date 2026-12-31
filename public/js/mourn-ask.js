@@ -13,8 +13,7 @@ export const MOURN_ASK_WAIT_MS = 6000;
 export const MOURN_TEXT = Object.freeze({
   ask: 'Ask to be mourned',
   ok: 'OK',
-  gone: 'It goes when you get out, or after an hour.',
-  says: 'Asking says so in Global Chat, once.',
+  says: 'Ask to be mourned sends one message to Global Chat.',
   sent: 'You asked in Global Chat.',
   notSent: 'That was not sent to Global Chat. You can try again.',
   line: (link) => `I croaked on ${link}. Would anyone come and mourn me?`,
@@ -23,7 +22,7 @@ export const MOURN_TEXT = Object.freeze({
 /** PURE: the words after the croak's own, as engine.prompt parts; [] for a grave whose place is not named. */
 export function graveParts(place, { asks = false } = {}) {
   if (!place) return [];
-  return ['\n\nYour grave is on ', { b: place.label }, `${place.hubName ? ` in ${place.hubName}` : ''}.${asks ? ` ${MOURN_TEXT.gone} ${MOURN_TEXT.says}` : ''}`];
+  return ['\n\nYour grave is on ', { b: place.label }, `${place.hubName ? ` in ${place.hubName}` : ''}.${asks ? ` ${MOURN_TEXT.says}` : ''}`];
 }
 
 /** PURE: a croak's message as engine.prompt takes it: `parts` for the bold street, `text` the same in plain words. */
