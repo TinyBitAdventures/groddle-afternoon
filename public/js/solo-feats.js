@@ -25,14 +25,14 @@
  * Austin 2026-10-25: solo Feats are personal goals; each Feat a player
  * completes on their own gives one Small Petrified Rock.
  *
- * PERSONAL GOALS. World goals were millions (the only one that survives is
- * Groddlocritus's 11,113 minutes, glitch.com forum "The First Feat!!!",
- * staff post). The rule: a personal goal is about one sitting (10 to 20
+ * PERSONAL GOALS. World goals ran from thousands to millions (the players' wiki kept nearly all
+ * of them with the results: tools/encyclopedia/epics.mjs FEAT_RESULTS; Groddlocritus's 11,113
+ * minutes is also in the staff post "The First Feat!!!"). The rule: a personal goal is about one sitting (10 to 20
  * minutes) of that Feat's activity, counted with the source's own increment
  * weights, rounded to a friendly number; a unit the game rations (one qurazy
  * quoin per new street that has one, two hi signs a game day with your
  * Butler, a whole quest) gets a small goal that still takes more than one go.
- * Meditation keeps the one surviving world number at 1/1000 (11 minutes).
+ * Meditation keeps its world number at 1/1000 (11 minutes).
  *
  * ACTIVE FEATS. The source ran one Feat per 24 hours on fixed calendar days
  * (feats_get 15-35, feats_get_current 295-309), years apart. A solo save

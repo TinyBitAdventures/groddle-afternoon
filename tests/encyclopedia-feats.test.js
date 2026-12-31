@@ -17,6 +17,7 @@ import { SOLO_FEATS } from '../public/js/solo-feats.js?v=1c57d8b9';
 import { mpGoals } from '../public/js/feats-mp.js?v=1fcfc224';
 import { soloNeed } from '../public/js/street-jobs.js?v=a45bfb57';
 import { TOWER_JOBS } from '../public/js/home-tower.js?v=435573f9';
+import { EPICS } from '../tools/encyclopedia/epics.mjs';
 import { denied, pageText } from './player-copy-dev-refs.js';
 import { servedByMinn } from './minn-served.js';
 
@@ -46,7 +47,7 @@ function links(id) {
 describe('encyclopedia: Feats and street projects', { skip }, () => {
   it('has a page for every production Feat, playable project phase, group hall phase and home project, and no other', () => {
     const have = readdirSync(dir, { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => x.name).sort();
-    const want = [...SOLO_FEATS.map((f) => f.id), ...playable, ...halls, ...restores, ...towerJobs].sort();
+    const want = [...SOLO_FEATS.map((f) => f.id), ...Object.values(EPICS).map((x) => x.id), ...playable, ...halls, ...restores, ...towerJobs].sort();
     assert.deepEqual(have, want);
     assert.equal(SOLO_FEATS.length, 15);
     assert.ok(playable.length > 80, `${playable.length} project phases`);
@@ -73,7 +74,7 @@ describe('encyclopedia: Feats and street projects', { skip }, () => {
   it('marks each Feat solo, online only or not in the remake, and gives the goals of both', () => {
     for (const f of SOLO_FEATS) {
       const html = read(f.id);
-      const want = f.wired ? 'source' : f.mp ? 'multiplayer' : f.id === 'makeup_feat_1' ? 'lost' : 'missing';
+      const want = f.wired ? 'source' : f.mp ? 'multiplayer' : 'missing';
       assert.equal(pill(html), want, f.id);
       if (f.wired) assert.ok(html.includes(`Goal: ${f.goal.toLocaleString('en-US')} `), `${f.id}: solo goal`);
       else assert.ok(!html.includes('id="solo-h"'), `${f.id}: no solo goal`);
@@ -133,7 +134,7 @@ describe('encyclopedia: Feats and street projects', { skip }, () => {
     const rows = new Set(search.entries.filter((e) => e.s === 'feats').map((e) => e.id));
     for (const id of [...SOLO_FEATS.map((f) => f.id), ...playable, ...halls]) assert.ok(rows.has(id), id);
     const index = readFileSync(join(dir, 'index.html'), 'utf8');
-    for (const g of ['Feats', 'Street project phases', 'Group halls']) assert.ok(index.includes(`data-group="${g}"`), g);
+    for (const g of ['Feats', 'Epics', 'Street project phases', 'Group halls']) assert.ok(index.includes(`data-group="${g}"`), g);
     const bad = [];
     for (const id of readdirSync(dir).filter((x) => existsSync(join(dir, x, 'index.html')))) {
       for (const line of pageText(read(id)).split('\n')) { const d = denied(line); if (d) bad.push(`${id}: ${d.rule} ${d.match}`); }

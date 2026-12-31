@@ -202,7 +202,7 @@ function soundTiles(key, P, backOf, uniqBy, test = () => true) {
   return uniqBy(backOf(key, (b) => b.from.startsWith('sounds:') && test(b)), (b) => b.from).map((b) => P.tile(b.from));
 }
 
-function entryHead(e, P, { kickerExtra = '', subline = '', hero = '', frame = '' } = {}) {
+function entryHead(e, P, { kickerExtra = '', subline = '', hero = '', frame = '', pill = '' } = {}) {
   const sec = SECTION[e.section];
   const pic = hero || (e.icon ? P.img(e.icon, 'cat-hero-icon', 144) : '<span class="cat-hero-icon cat-ph" aria-hidden="true"></span>');
   const caption = e.icon?.caption || e.iconCaption || '';
@@ -220,7 +220,7 @@ function entryHead(e, P, { kickerExtra = '', subline = '', hero = '', frame = ''
         <div>
           <h1>${esc(e.name)}</h1>
           <p class="cat-plural">${subline || '&nbsp;'}</p>
-          <p class="cat-status">${unshippedChip(e.unshipped) ? `<span class="pill st-${esc(e.status)}">${esc(unshippedChip(e.unshipped))}</span>` : e.cantEarn ? `<span class="pill st-missing">${esc(CANT_EARN_PILL)}</span>` : badge(e.status)}${nr ? ` ${neverReleasedTag()}` : ''}${caption ? ` <span class="cat-register">${esc(caption)}</span>` : ''}</p>${nr ? `\n          ${neverReleasedNote(nr)}` : ''}
+          <p class="cat-status">${unshippedChip(e.unshipped) ? `<span class="pill st-${esc(e.status)}">${esc(unshippedChip(e.unshipped))}</span>` : e.cantEarn ? `<span class="pill st-missing">${esc(CANT_EARN_PILL)}</span>` : pill ? `<span class="pill st-${esc(e.status)}">${esc(pill)}</span>` : badge(e.status)}${nr ? ` ${neverReleasedTag()}` : ''}${caption ? ` <span class="cat-register">${esc(caption)}</span>` : ''}</p>${nr ? `\n          ${neverReleasedNote(nr)}` : ''}
         </div>
       </div>
     </div>
@@ -325,7 +325,7 @@ export async function buildEncyclopedia(data = null) {
         .replace(/<(section|nav) class="band(?: band-alt)?/g, (m, tag) => `<${tag} class="band${nth++ % 2 ? ' band-alt' : ''}`);
       const desc = plainText(e.quest?.desc || e.creature?.desc || e.skill?.description || e.ach?.desc || e.desc || e.sound?.moment || '').slice(0, 150);
       // A sound's page loads the encyclopedia's script for its synth stand-in and its players.
-      put(`${OUT}/${sec.key}/${e.id}/index.html`, shell({ p, title: `${e.name} · Groddle Encyclopedia`, description: `${desc ? `${desc} ` : ''}${statusLabel(e.status)}.`, body, script: sec.key === 'sounds', css: sec.css, module: sec.key === 'streets' && e.street.live ? 'encyclopedia/street-live.js' : null }));
+      put(`${OUT}/${sec.key}/${e.id}/index.html`, shell({ p, title: `${e.name} · Groddle Encyclopedia`, description: `${desc ? `${desc} ` : ''}${statusLabel(e.status)}.`, body, script: sec.key === 'sounds', css: e.css || sec.css, module: sec.key === 'streets' && e.street.live ? 'encyclopedia/street-live.js' : null }));
     });
     if (sec.key === 'sounds') {
       put(`${OUT}/sounds/index.html`, soundsIndex(sec, list, info, d.nameOf));

@@ -828,7 +828,7 @@ export const GUIDES = [
         'Home projects ask for the original amounts. For a Tower, see [[how:get-a-home]]. For a group\'s own hall, see [[how:build-a-group-hall]].',
       ] },
     ],
-    covers: (d) => [...d.entries.values()].filter((e) => e.section === 'feats' && !e.feat).map((e) => e.key),
+    covers: (d) => [...d.entries.values()].filter((e) => e.section === 'feats' && !e.feat && !e.epicOf).map((e) => e.key),
     facts: [
       { say: '"Project available" bubble', ok: () => says('js/job-indicator.js', "available: 'Project available',") },
       { say: 'has a Job Board instead', ok: () => says('js/features/street-jobs-feature.js', "const BOARD_CLASS = 'street_job_board';") },

@@ -7,6 +7,8 @@
  *  - public/js/solo-feats.js SOLO_FEATS: the fifteen production Feats (title
  *    and vog_text are Tiny Speck's; goal, unit and `what` are the remake's
  *    personal goals), the Small Petrified Rock and the weekly reopening.
+ *  - epics.mjs: the two Epics by name, each with a page of its own, and every Feat's world goals and
+ *    results in 2012 (I1359).
  *  - public/js/feats-mp.js: the shared Feat online (goals, MP_REWARD, the
  *    rock tiers by place, the turn order).
  *  - public/assets/content/street-jobs.json: the project phase classes
@@ -18,8 +20,8 @@
  *    the start ask less (js/street-jobs-solo.js SOLO_CURVE, report #425).
  *
  * Words about the remake are ours. Refs: 'needs' and 'tool' (what a project
- * asks for), 'rewards' (items a Feat or project can give), 'epic' (the other
- * Feats of a Feat's epic, shown both ways on the Feat pages).
+ * asks for), 'rewards' (items a Feat or project can give), 'epic' (a Feat's
+ * Epic and its other Feats, shown both ways on the Feat and Epic pages).
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,6 +30,7 @@ import { CIGAR_PLACES, LARGE_PLACES, MP_BONUS, MP_GOAL_SCALE, MP_ORDER, MP_REWAR
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, phaseName, soloNeed } from '../../public/js/street-jobs.js?v=a45bfb57';
 import { SOLO_CURVE } from '../../public/js/street-jobs-solo.js?v=60465b24';
 import { TOWER_JOB, TOWER_JOBS } from '../../public/js/home-tower.js?v=435573f9';
+import { EPICS, addEpics, epicPage, resultHtml } from './epics.mjs';
 import { andList, esc, fmt, tsHtml } from './parts.mjs';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');
@@ -39,11 +42,10 @@ const FEAT_WHY = {
   mihceal_conch: 'It counted Conch tunes played for other players. It is not wired for multiplayer yet.',
   graves_celebrating_mourning: 'It counted celebrating and mourning at other players’ graves. You can do both online, but nothing counts them for a Feat.',
   inviting_friends: 'It counted friends invited into the game, which the remake has no way to do yet.',
-  makeup_feat_1: 'What counted for it did not survive. The one incantation that did counts for The First Glimmer of the Giants’ Awakening instead.',
+  makeup_feat_1: 'It counted three lines said in turn by three Glitchen. The remake counts that chain for The First Glimmer of the Giants’ Awakening, whose lines were nearly the same.',
   visiting_stones: 'It counts packages left with a neighbour’s Butler, so it runs only in multiplayer, where neighbours have one.',
 };
-const FEAT_STATUS = { makeup_feat_1: 'lost' };
-const featStatus = (f) => (f.wired ? 'source' : f.mp ? 'multiplayer' : FEAT_STATUS[f.id] || 'missing');
+const featStatus = (f) => (f.wired ? 'source' : f.mp ? 'multiplayer' : 'missing');
 
 /** Achievements that count Feats (achievements.json conditions on feats and epics), in the order a player meets them. */
 const FEAT_BADGES = ['feat_first', 'five_feat_under', 'feater_of_glory', 'featist_of_renown', 'super_featy', 'famous_featologist', 'quick_on_your_feat', 'down_to_the_wire'];
@@ -97,7 +99,11 @@ const projectText = (s) => String(s || '')
 const gTsid = (t) => (String(t).startsWith('L') ? `G${t.slice(1)}` : t);
 const lTsid = (t) => (String(t).startsWith('G') ? `L${t.slice(1)}` : t);
 
-function add({ add: addEntry, entries, items }) {
+/** data.mjs picture, kept for the Epic pages' own pictures. */
+let pictureOf = () => null;
+
+function add({ add: addEntry, entries, items, picture }) {
+  pictureOf = picture;
   const has = (key) => (key.startsWith('item:') ? items.has(key.slice(5)) : entries.has(key));
   const refTo = (e, to, rel) => { if (to && has(to) && !e.refs.some((r) => r.to === to && r.rel === rel)) e.refs.push({ to, rel }); };
 
@@ -118,6 +124,8 @@ function add({ add: addEntry, entries, items }) {
     const e = entries.get(`feats:${f.id}`);
     for (const other of e?.feat.epic || []) if (other !== f.id) refTo(e, `feats:${other}`, 'epic');
   }
+  addEpics({ addEntry, epics, refTo });
+  for (const f of SOLO_FEATS) if (EPICS[f.epic_id]) refTo(entries.get(`feats:${f.id}`), `feats:${EPICS[f.epic_id].id}`, 'epic');
 
   /* Street projects: every playable phase class, then the group halls' own. */
   const catalog = JSON.parse(readFileSync(join(PUB, 'assets', 'content', 'street-jobs.json'), 'utf8'));
@@ -263,24 +271,26 @@ function featPage(e, P, { info, kit }) {
           <li>Goals: a minimum of ${fmt(goals.goal)} ${esc(f.unit)}, a bonus goal of ${fmt(goals.bonus)} and a supermegabonus goal of ${fmt(goals.super)}, counted from everyone’s contributions. A Feat that misses its minimum goal fails.</li>
           <li>When it meets its minimum, everyone who helped gets the rewards below, up to ${fmt(MP_SUPER)} times as much as more of the goals are met, and a Small Petrified Rock. The ${fmt(LARGE_PLACES)} biggest contributors also get a Large Petrified Rock, places ${fmt(LARGE_PLACES + 1)} to ${fmt(TOP_PLACES)} a Medium one, and places ${fmt(TOP_PLACES + 1)} to ${fmt(CIGAR_PLACES)} earn The Cigar.</li>
         </ul>${P.chips(rewardChips(P, info, MP_REWARD))}${P.tiles(tiles([`item:${REWARD_ITEM}`, `item:${ROCK_MEDIUM}`, `item:${ROCK_LARGE}`], (k) => (k.endsWith(REWARD_ITEM) ? 'everyone who helped' : k.endsWith(ROCK_LARGE) ? `places 1 to ${LARGE_PLACES}` : `places ${LARGE_PLACES + 1} to ${TOP_PLACES}`)))}` : '';
-  const epic = f.epic.length ? `<p>One of ${plural(f.epic.length, 'Feat')} in the same epic. Contribute to every one of them to complete the epic.</p>${P.tiles(f.epic.filter((id) => id !== f.id).map((id) => P.tile(`feats:${id}`)))}` : '';
+  const story = EPICS[f.epic_id];
+  const epic = story ? `<p>One of the ${plural(f.epic.length, 'Feat')} of <a href="${P.href(`feats:${story.id}`)}">${esc(story.name)}</a>, an Epic with a story of its own. Contribute to every one of them to finish it.</p>${P.tiles([P.tile(`feats:${story.id}`, { sub: 'the Epic' }), ...f.epic.filter((id) => id !== f.id).map((id) => P.tile(`feats:${id}`))])}` : '';
   const remake = e.status === 'source' ? 'In the remake: a personal goal in a solo game, and the shared Feat for everyone in multiplayer when its turn comes.'
     : e.status === 'multiplayer' ? `In multiplayer only. ${FEAT_WHY[f.id] || ''}`
       : `Not in the remake. ${FEAT_WHY[f.id] || ''}`;
-  return `${entryHead(e, P, { subline: esc(`Feat${f.epic.length ? ' · part of an epic' : ''}`) })}
+  return `${entryHead(e, P, { subline: esc(`Feat${story ? ` · part of ${story.name}` : ''}`) })}
   <main>
     <section class="band cat-original" aria-labelledby="orig-h">
       <div class="wrap">
         <h2 id="orig-h">In Tiny Speck’s game</h2>
         <p>A Feat was a goal the whole world worked toward together, for one day. Each time you added to it, the game told you so:</p>
         <div class="ency-talk">${vog}</div>
-        <p class="cat-source">From Tiny Speck’s game code. The goals did not survive: the remake sets its own.</p>
+        <p class="cat-source">From Tiny Speck’s game code.</p>
       </div>
     </section>
+${band('went-h', 'How it went in 2012', resultHtml(f.id, f.wired || f.mp), { alt: true })}
 ${band('solo-h', 'On your own', solo, { alt: true })}
 ${band('online-h', 'With other players', online)}
 ${band('epic-h', 'Epic', epic, { alt: true })}
-${band('ach-h', 'Achievements', [sub('For Feats', P.tiles(tiles(FEAT_BADGES.map((a) => `achievements:${a}`)))), f.epic.length ? sub('For epics', P.tiles(tiles(EPIC_BADGES.map((a) => `achievements:${a}`)))) : '', goals ? sub('For the top contributors', P.tiles(tiles(TOP_BADGES.map((a) => `achievements:${a}`)))) : ''].filter(Boolean).join('\n        '))}
+${band('ach-h', 'Achievements', [sub('For Feats', P.tiles(tiles(FEAT_BADGES.map((a) => `achievements:${a}`)))), f.epic.length ? sub('For Epics', P.tiles(tiles(EPIC_BADGES.map((a) => `achievements:${a}`)))) : '', goals ? sub('For the top contributors', P.tiles(tiles(TOP_BADGES.map((a) => `achievements:${a}`)))) : ''].filter(Boolean).join('\n        '))}
 ${band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-status-text">${esc(remake)}</p></div>`, { alt: true })}
   </main>`;
 }
@@ -421,10 +431,11 @@ ${band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-
   </main>`;
 }
 
-const page = (e, P, o) => (e.feat ? featPage(e, P, o) : e.home ? homeProjectPage(e, P, o) : projectPage(e, P, o));
+const inGame = (id) => SOLO_FEATS.some((f) => f.id === id && (f.wired || f.mp));
+const page = (e, P, o) => (e.epicOf ? epicPage(e, P, o, { picture: pictureOf, badges: EPIC_BADGES, inGame }) : e.feat ? featPage(e, P, o) : e.home ? homeProjectPage(e, P, o) : projectPage(e, P, o));
 
 export const SECTION = {
   key: 'feats', label: 'Feats and street projects', one: 'feat', groupWord: 'Kind', sample: 'feats:meditation_of_groddlocritus', css: '',
-  blurb: 'The Feats the whole world worked on together, and the street projects that build new streets: their goals, what they need and what they give.',
+  blurb: 'The Feats the whole world worked on together, the Epics they belonged to, and the street projects that build new streets: their goals, what they need and what they give.',
   add, page,
 };
