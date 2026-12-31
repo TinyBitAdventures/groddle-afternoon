@@ -22,7 +22,7 @@ import { QUARTERS } from '../quarter.js?v=d5034035';
 import { SOUND_FILES } from '../sound-keys.js?v=b4692b1e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { aptPieceUrl } from '../apartment-style.js?v=01485fb3';
-import { markHomeLight } from '../home-night.js?v=057fcede';
+import { markHomeLight } from '../home-night.js?v=3b95c056';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 
 export const TOWER_FLOORS_FEATURE_ID = 'tower-floors';

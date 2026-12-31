@@ -17,10 +17,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAR_BOUNDS, CAR_FLOOR, CAR_SEAT, CAR_TSID, STATIONS, carBenches, createRide, messageText, announce, nextStation, rideTiming } from '../public/js/subway.js?v=78cd4000';
-import { GET_OFF, subwayFeature } from '../public/js/features/subway-feature.js?v=0a542a5d';
-import { SEAT_CLASSES, hasSeat, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=0ef2f910';
-import { SUBWAY_BENCH, seatsFeature, subwayBenchSeats } from '../public/js/features/seats-feature.js?v=005d1776';
+import { CAR_BOUNDS, CAR_FLOOR, CAR_SEAT, CAR_TSID, STATIONS, carBenches, createRide, messageText, announce, nextStation, rideTiming } from '../public/js/subway.js?v=0e5cd8a5';
+import { GET_OFF, subwayFeature } from '../public/js/features/subway-feature.js?v=e4ac4249';
+import { SEAT_CLASSES, hasSeat, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=74da2089';
+import { SUBWAY_BENCH, seatsFeature, subwayBenchSeats } from '../public/js/features/seats-feature.js?v=912ead00';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { FakeEl, page } from './social-fake-dom.js';
 

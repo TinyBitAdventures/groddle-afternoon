@@ -24,7 +24,7 @@ import { wayFrom, closedArm } from '../public/js/map-real.js?v=e3329475';
 import { registerDraftStreets } from '../public/js/street-loader.js?v=d2ec8002';
 import { CONDITION, MAP_CONDITION, createVisit, inRound, plainWorld } from '../public/js/map-routines.js?v=10922ab7';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=882a5eec';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=0d9c6ce7';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=6a1ddb1c';
 import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=ae2102f9';
 import { playerRefusal } from '../public/js/builder/player-mode.js?v=e2114bb2';
 import { HAS_PHP, PHP } from './php.js';

@@ -41,8 +41,8 @@ import {
   craftRecipe,
   ensureMakingItems,
   TOOL_CATALOG,
-} from '../public/js/making.js?v=ae0187e4';
-import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=76377433';
+} from '../public/js/making.js?v=909c6639';
+import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=c10336b1';
 import { bindToolInventory, createToolConditionState, getToolCondition, toolCopies } from '../public/js/tools.js?v=4c56dd02';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

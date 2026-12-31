@@ -17,8 +17,8 @@ import {
   createAchievementState,
   getAchievementProgress,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=c9c7f5b1';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5b7dd544';
+} from '../public/js/achievements.js?v=4eaa3d19';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=eb639b49';
 import { BADGE_PART_BADGES, BADGE_PART_GROUPS } from '../public/js/badge-parts-data.js?v=7564461c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -40,7 +40,7 @@
  */
 
 import { asWritten } from '../html-text.js?v=4835aba1';
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0961ecd7';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1acc430c';
 import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=ce77f53d';
 import { nearestSurfaceY } from '../walk-surface.js?v=76abded5';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=fc8b14d5';
@@ -130,14 +130,14 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=78497bbd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=ca1c20e3';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=e73bfa0a';
 import { homeMusicFile } from '../homes.js?v=575ac368';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=8406cba4';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=5562deb4';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=1393e1f7';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { butlerApi } from './butler-feature.js?v=bf022140';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=73ce4ed4';
+import { butlerApi } from './butler-feature.js?v=61eef8fb';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=6f85e2a5';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=5629e4f6';

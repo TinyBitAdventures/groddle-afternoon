@@ -20,9 +20,9 @@
  */
 
 import { asWritten } from './html-text.js?v=4835aba1';
-import { packPickupRow } from './pickup-room.js?v=0961ecd7';
+import { packPickupRow } from './pickup-room.js?v=1acc430c';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=abfe097b';
+import { possessive } from './neighbours-mp.js?v=47a6a989';
 import { COPY_TAG_RULES, cleanCopyTagOf } from './copy-tags.js?v=4883dc8f';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 

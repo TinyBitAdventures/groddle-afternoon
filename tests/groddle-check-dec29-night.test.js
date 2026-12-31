@@ -15,10 +15,10 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { ROOF_HATCH_TEXT, houseHatchX, onInteriorRoof } from '../public/js/roof-hatch.js?v=5028f4fd';
-import { modelSpotAt, createModelYardState } from '../public/js/home-cultivation.js?v=848d2e41';
+import { modelSpotAt, createModelYardState } from '../public/js/home-cultivation.js?v=8a8bfdf1';
 import { keepModelHome } from '../public/js/model-home-rooms.js?v=417b734e';
 import { stuckPromptDue } from '../public/js/quest-instance.js?v=f80656d6';
-import { isShopBoxPowder, shopStockMax } from '../public/js/group-hall-social.js?v=829c4098';
+import { isShopBoxPowder, shopStockMax } from '../public/js/group-hall-social.js?v=f347d824';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
 
 const root = join(import.meta.dirname, '..');

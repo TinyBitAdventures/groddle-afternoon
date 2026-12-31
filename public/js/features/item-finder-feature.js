@@ -27,14 +27,14 @@
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createFinderWindow } from '../ui/finder-window.js?v=6a0a0804';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=7129d88f';
+import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=faee49b7';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { bagLookView } from '../bag-look.js?v=933fec04';
-import { pieceArt } from '../home-decor.js?v=8a520cba';
+import { pieceArt } from '../home-decor.js?v=4499a432';
 import { homeRoomKey as homeRoomStoreKey } from '../home-rooms.js?v=6bb87bd6';
 import { pieceLabel } from '../furniture-upgrades.js?v=14d3428c';
-import { openListDialog } from '../ui/storage-windows.js?v=76e0db60';
+import { openListDialog } from '../ui/storage-windows.js?v=fc4cc347';
 import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=87471188';
 
 export const ITEM_FINDER_ID = 'item-finder';

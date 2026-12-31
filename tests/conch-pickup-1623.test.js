@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 
 import { GROUND_RULE_TEXT, groundPickupRule } from '../public/js/ground-rules.js?v=c403ee77';
 import { groundRulesFeature } from '../public/js/features/ground-rules-feature.js?v=f5197503';
-import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=1e844685';
+import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=8df7a650';
 
 const QUEST = 'last_pilgrimage_of_esquibeth';
 const HOUSE = 'HOME_INTERIOR';

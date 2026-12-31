@@ -28,7 +28,7 @@ import {
   loadRecipeCatalogFromFile,
   recipeToolFor,
   recipeToolInUse,
-} from '../public/js/making.js?v=ae0187e4';
+} from '../public/js/making.js?v=909c6639';
 import { ITEM_CATALOG, countItem, createInventory, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
 import {
   GRINDER_TOOLS,
@@ -41,7 +41,7 @@ import {
   setToolRemaining,
 } from '../public/js/tools.js?v=4c56dd02';
 import { crushOre } from '../public/js/mining.js?v=a2e53372';
-import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=48d94802';
+import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=9387ac8e';
 import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
 import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=f3800e2d';
 import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=e1fe2fe3';

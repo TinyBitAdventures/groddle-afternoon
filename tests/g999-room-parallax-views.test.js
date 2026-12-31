@@ -22,7 +22,7 @@ import { after, before, describe, it } from 'node:test';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=a103a564';
 import { stageFor } from '../public/js/location-view.js?v=5a99fc17';
-import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=9e4bf130';
+import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=701da055';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 /** The rooms (js/quest-rooms/<file>.js) and stages whose scenes have parallax layers. */
@@ -91,7 +91,7 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
   });
 
   it("Esquibeth's three measured grottos are drawn whole by the street renderer, whose layers keep to a street's rule (tests/parallax-past-bottom.test.js)", async () => {
-    const { room } = await import('../public/js/quest-rooms/esquibeth.js?v=1e844685');
+    const { room } = await import('../public/js/quest-rooms/esquibeth.js?v=8df7a650');
     for (const stage of ['waterfall_01', 'waterfall_02', 'waterfall_03']) {
       const streets = [];
       const view = new fakePixi.Container();

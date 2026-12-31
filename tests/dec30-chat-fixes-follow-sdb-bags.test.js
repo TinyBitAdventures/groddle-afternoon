@@ -19,11 +19,11 @@ import {
   followArrival,
   snapFollowArrival,
 } from '../public/js/follow-mp.js?v=bdb120d3';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=4c6d591b';
-import { alignGuide, pieceBox } from '../public/js/home-arrange.js?v=61b98caa';
-import { createHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=8a520cba';
-import { fitGroupDelta, moveGroup } from '../public/js/home-steward.js?v=c5f7559e';
-import { bagGone, layoutPack } from '../public/js/pack-slots.js?v=7129d88f';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=f2b7cb45';
+import { alignGuide, pieceBox } from '../public/js/home-arrange.js?v=782f043c';
+import { createHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=4499a432';
+import { fitGroupDelta, moveGroup } from '../public/js/home-steward.js?v=25ccaa5a';
+import { bagGone, layoutPack } from '../public/js/pack-slots.js?v=faee49b7';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

@@ -19,7 +19,7 @@
  *   (1003-1023); `accelerationStopAt` keeps that pending timer.
  */
 
-import { getSkillCatalog } from './content-catalogs.js?v=5b7dd544';
+import { getSkillCatalog } from './content-catalogs.js?v=eb639b49';
 
 export const SKILL_POINTS_PER_SECOND = 10;
 

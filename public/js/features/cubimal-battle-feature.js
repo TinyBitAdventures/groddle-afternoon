@@ -29,7 +29,7 @@
  * cubiBattleWins, cubiBattleLevel (the last level a win left).
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0961ecd7';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1acc430c';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=4c56dd02';
@@ -49,7 +49,7 @@ import {
   cubimalTagWith,
 } from '../cubimal-battle.js?v=4679d820';
 import { standOnFeet } from '../sprite-feet.js?v=29899463';
-import { readVisitScene } from '../neighbours-mp.js?v=abfe097b';
+import { readVisitScene } from '../neighbours-mp.js?v=47a6a989';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';
 const SOLO_ID = 'solo';

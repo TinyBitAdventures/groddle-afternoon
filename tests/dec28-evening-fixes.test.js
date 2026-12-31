@@ -11,7 +11,7 @@ import { moodDecaySkip } from '../public/js/mood-decay.js?v=008bc3c6';
 import { sortPackRows } from '../public/js/pack-verb-order.js?v=19809155';
 import { parallaxLayerOffset } from '../public/js/street-render.js?v=1f394ea0';
 import { createTakeoffLog, noteLeaderSample, pruneTakeoffs, FOLLOW_TAKEOFF_REACH } from '../public/js/follow-mp.js?v=bdb120d3';
-import { narakaDrinksFeature } from '../public/js/features/naraka-drinks-feature.js?v=eac24d25';
+import { narakaDrinksFeature } from '../public/js/features/naraka-drinks-feature.js?v=89e7789b';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');

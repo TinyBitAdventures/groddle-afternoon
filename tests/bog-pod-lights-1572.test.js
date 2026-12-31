@@ -50,16 +50,16 @@ const {
   bogHiddenLightPods,
   bogLanternPods,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=f193ef0a');
+} = await import('../public/js/bog-apartment.js?v=aeb9db5e');
 const {
   BOG_APARTMENT_LAYOUTS,
   normalizeHomeDecorState,
   toggleBogPodLights,
   toggleBogStockFixture,
-} = await import('../public/js/home-decor.js?v=8a520cba');
-const { lightPickerRows, onlyThisWouldChange, roomLightState } = await import('../public/js/home-lights.js?v=4e652ca3');
-const { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_TEXT, flipSwitch, switchIsOn, switchWorks } = await import('../public/js/home-light-switch.js?v=2d9ee997');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=e0668788');
+} = await import('../public/js/home-decor.js?v=4499a432');
+const { lightPickerRows, onlyThisWouldChange, roomLightState } = await import('../public/js/home-lights.js?v=894acd18');
+const { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_TEXT, flipSwitch, switchIsOn, switchWorks } = await import('../public/js/home-light-switch.js?v=de80f563');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=5a2622e6');
 
 after(() => {
   setBogApartment(false);

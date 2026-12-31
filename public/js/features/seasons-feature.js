@@ -36,12 +36,12 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0961ecd7';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=1acc430c';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { gameNow, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=f3800e2d';
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=f3800e2d';
-import { setSeasonalRecipeCheck } from '../making.js?v=ae0187e4';
+import { setSeasonalRecipeCheck } from '../making.js?v=909c6639';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4c56dd02';
 import { cardAwaitsWords } from '../copy-tags.js?v=4883dc8f';
 import {
@@ -108,15 +108,15 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=76abded5';
 import { isStandable } from '../street-model.js?v=4ded635c';
-import { indoorReason } from '../indoors.js?v=b98ebb0d';
+import { indoorReason } from '../indoors.js?v=defdde9e';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=ba234d24';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=b2417be8';
+import { emblemCostFor } from '../shrines.js?v=4561ed45';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=8406cba4';
-import { payDrop } from './drops-feature.js?v=ee3ff10b';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=dc15d085';
+import { payDrop } from './drops-feature.js?v=6ba409ec';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=83f3fe7a';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { partySpaceForStreet } from '../party-spaces.js?v=d3bbc51d';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';

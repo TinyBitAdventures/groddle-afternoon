@@ -24,7 +24,7 @@
  *   createWalkMode(ctx) -> { active, toggle(), start(), stop({ here }), key(e), dropAt(p), tick(frames), state() }
  */
 import { frameSteps, stepAvatar, steerBody, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO } from '../avatar-step.js?v=bc7656c0';
-import { createJumpState, queueJump, resolveQueuedJump, noteGrounded, ladderMount, dampingAlpha } from '../movement.js?v=9e4bf130';
+import { createJumpState, queueJump, resolveQueuedJump, noteGrounded, ladderMount, dampingAlpha } from '../movement.js?v=701da055';
 import { findClimbWallNear, ladderTopDeck, platformsScreen, isStandable, streetWidth, streetHeight } from '../street-model.js?v=4ded635c';
 import { VECTOR_AVATAR } from '../avatar-vector-sheets.js?v=79e10294';
 import { SHEET_FRAMES, ANIMS } from '../avatar-anims.js?v=6f84ecbc';

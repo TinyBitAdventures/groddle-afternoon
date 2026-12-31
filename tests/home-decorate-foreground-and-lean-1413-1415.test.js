@@ -28,19 +28,19 @@ import {
   renderOrder,
   settleStacks,
   toggleForegroundFurniture,
-} from '../public/js/home-decor.js?v=8a520cba';
+} from '../public/js/home-decor.js?v=4499a432';
 import {
   FURNITURE_FIELDS,
   applySnapshot,
   createArrangeHistory,
   diffSnapshots,
   snapshotRows,
-} from '../public/js/home-arrange.js?v=61b98caa';
+} from '../public/js/home-arrange.js?v=782f043c';
 import {
   LAYOUT_FIELDS,
   saveLayout,
   useLayout,
-} from '../public/js/home-steward.js?v=c5f7559e';
+} from '../public/js/home-steward.js?v=25ccaa5a';
 import {
   STACK_ROTATION_PRESETS,
   cleanStackBand,
@@ -53,10 +53,10 @@ import {
   normalizeDroppedItemState,
   setDownStack,
   stackRotationLabel,
-} from '../public/js/world-items.js?v=48d94802';
+} from '../public/js/world-items.js?v=9387ac8e';
 import { changedHomeKinds, homeLiveParts, homeLivePrints } from '../public/js/home-live.js?v=40923b85';
-import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=abfe097b';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=e0668788';
+import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=47a6a989';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=5a2622e6';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=lean1413';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

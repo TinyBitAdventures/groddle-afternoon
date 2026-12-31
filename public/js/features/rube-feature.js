@@ -23,7 +23,7 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=f2b875a0';
-import { keptGives } from '../kept-items.js?v=7b2538ab';
+import { keptGives } from '../kept-items.js?v=83bb7337';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { hellFeature } from './hell-feature.js?v=40475224';
@@ -56,7 +56,7 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { standOnFeet } from '../sprite-feet.js?v=29899463';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { SOUND_FILES } from '../sound-keys.js?v=b4692b1e';
-import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight } from '../ui/enter-primary.js?v=b2611162';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight } from '../ui/enter-primary.js?v=498e0525';
 
 export const RUBE_FEATURE_ID = 'rube';
 /** RUBE_APPEARS: the server's own 1317492698-X_yappi_youpi.mp3 (tools/sound/sounds-zip-map.json). */

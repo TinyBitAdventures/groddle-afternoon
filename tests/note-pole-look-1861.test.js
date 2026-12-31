@@ -17,14 +17,14 @@ import { addItem, countItem, ensureItem, removeItem } from '../public/js/invento
 import { bindToolInventory, copyTags, createToolConditionState, isWearTool, leavingCopyTag, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, toolCopies } from '../public/js/tools.js?v=4c56dd02';
 import { COPY_TAG_RULES, poleLookText } from '../public/js/copy-tags.js?v=4883dc8f';
 import { copyPicks, copyWire, takeCopies } from '../public/js/copy-picks.js?v=0d63a9cd';
-import { arrivedCopies, leavingStack, ownCopiesBack } from '../public/js/box-copies.js?v=146152a7';
-import { NOTE_POLE_ITEM, POLE_DEFAULT, poleConfig, poleLook } from '../public/js/home-street-mp.js?v=8e4b39f1';
+import { arrivedCopies, leavingStack, ownCopiesBack } from '../public/js/box-copies.js?v=688381cf';
+import { NOTE_POLE_ITEM, POLE_DEFAULT, poleConfig, poleLook } from '../public/js/home-street-mp.js?v=89a28c23';
 import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=2365e9e0';
-import { normalizeItem } from '../public/js/drops-mp.js?v=d9236de7';
-import { normalizeGift } from '../public/js/gifts.js?v=b6fa6d25';
-import { normalizeListing } from '../public/js/auctions.js?v=ff55d19f';
-import { shopStockMax } from '../public/js/group-hall-social.js?v=829c4098';
-import { vendorSellUnitPrice } from '../public/js/vendor.js?v=76377433';
+import { normalizeItem } from '../public/js/drops-mp.js?v=bebd32a0';
+import { normalizeGift } from '../public/js/gifts.js?v=b0463387';
+import { normalizeListing } from '../public/js/auctions.js?v=cf2582a0';
+import { shopStockMax } from '../public/js/group-hall-social.js?v=f347d824';
+import { vendorSellUnitPrice } from '../public/js/vendor.js?v=c10336b1';
 
 const C = 'note_pole';
 const A = { size: 'Short', pole: '4', sign: '7', flip: true };

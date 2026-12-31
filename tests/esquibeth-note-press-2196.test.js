@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
-const mod = await import('../public/js/quest-rooms/esquibeth.js?v=1e844685');
+const mod = await import('../public/js/quest-rooms/esquibeth.js?v=8df7a650');
 let playwright = true;
 try { await import('../tools/qa/playwright-env.mjs'); await import('playwright'); } catch { playwright = false; }
 

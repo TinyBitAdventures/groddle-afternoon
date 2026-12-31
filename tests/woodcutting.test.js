@@ -20,7 +20,7 @@ import {
   getToolCondition,
   setToolRemaining,
 } from '../public/js/tools.js?v=4c56dd02';
-import { getVerbsFor, runVerb } from '../public/content.js?v=ddbfcdd9';
+import { getVerbsFor, runVerb } from '../public/content.js?v=f3ac60f2';
 import { actionDurationFor } from '../public/js/action-timing.js?v=f42d44c1';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

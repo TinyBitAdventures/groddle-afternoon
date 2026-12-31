@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { itemDiscoveryFeature, resetItemDiscoveryForTests } from '../public/js/features/item-discovery-feature.js?v=757f724d';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=e0668788';
-import { ensureMakingItems, setRecipeCatalog } from '../public/js/making.js?v=ae0187e4';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=5a2622e6';
+import { ensureMakingItems, setRecipeCatalog } from '../public/js/making.js?v=909c6639';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 

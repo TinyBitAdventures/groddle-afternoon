@@ -111,13 +111,13 @@ import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overla
 import { isInHell } from '../hell.js?v=500c9a3c';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
-import { animalStatusLabel } from '../animals.js?v=4315f7d5';
+import { animalStatusLabel } from '../animals.js?v=c2427d30';
 import { LOCAL_STATES } from '../shared-quoins.js?v=8c82ddbf';
 import { publicStreet } from '../shared-street.js?v=db8ffbbe';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=b2b7e50d';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=53e93b4b';
-import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey, namedAnimalLabel } from '../animal-husbandry.js?v=34791cb6';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=22efe09d';
+import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey, namedAnimalLabel } from '../animal-husbandry.js?v=b36d96bc';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=086bbaba';
 import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=336098c7';
 import {
   CHECK_ON_REMOVE,
@@ -165,7 +165,7 @@ import {
   satePiggy,
 } from '../animal-mood.js?v=c8cc8797';
 import { groundKey, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { wallBetween } from '../yard-wander.js?v=d176f00a';
+import { wallBetween } from '../yard-wander.js?v=ab007920';
 import { animalStretch, insideStretch, itemWalls, onStretch } from '../item-walls.js?v=d20f70c1';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';

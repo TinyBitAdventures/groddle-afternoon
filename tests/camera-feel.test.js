@@ -18,7 +18,7 @@ import {
   settleOnDevice,
   snapToDevice,
 } from '../public/js/camera-feel.js?v=b4da5b89';
-import { dampingAlpha } from '../public/js/movement.js?v=9e4bf130';
+import { dampingAlpha } from '../public/js/movement.js?v=701da055';
 import { parallaxLayerOffset } from '../public/js/street-render.js?v=1f394ea0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

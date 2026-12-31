@@ -26,7 +26,7 @@
  */
 import { DINO_DOOR_HUB } from './map-graph.js?v=b6ec567e';
 import { WORLD_MAP } from './map-views-data.js?v=07734585';
-import { LINE_COLOURS, STATIONS, SUBWAY_ART, SUBWAY_ART_BASE, cubicAt, lineName, lineText, subwayPoints, subwaySegments } from './subway.js?v=78cd4000';
+import { LINE_COLOURS, STATIONS, SUBWAY_ART, SUBWAY_ART_BASE, cubicAt, lineName, lineText, subwayPoints, subwaySegments } from './subway.js?v=0e5cd8a5';
 
 export const MAP_VIEWS = Object.freeze(['hub', 'world', 'subway']);
 

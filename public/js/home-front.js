@@ -25,7 +25,7 @@ import { CHIMNEYS, chimneySmoke, pictureName, WISP } from './chimney-smoke.js?v=
 import { furnitureAnimAllowed } from './furniture-anim-core.js?v=940ad4a7';
 import { daylightState } from './game-day.js?v=fbd5cf0d';
 import { composeHouse } from './home-house.js?v=2bd26d01';
-import { homeNightLevel } from './home-night.js?v=057fcede';
+import { homeNightLevel } from './home-night.js?v=3b95c056';
 import { groundLight, windowLight } from './house-windows.js?v=d997dde9';
 import { nightTintOn } from './night-tint.js?v=f9f7e5f2';
 

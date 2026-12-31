@@ -29,10 +29,10 @@ import {
   piecePlatRows,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=8a520cba';
+} from '../public/js/home-decor.js?v=4499a432';
 import { applyUpgrade } from '../public/js/furniture-upgrades.js?v=14d3428c';
-import { readVisitScene } from '../public/js/neighbours-mp.js?v=abfe097b';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=005d1776';
+import { readVisitScene } from '../public/js/neighbours-mp.js?v=47a6a989';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=912ead00';
 import {
   DOOR_KEEP_CLEAR,
   HALL_FIXTURE_PLATS,
@@ -49,14 +49,14 @@ import {
   hallRoomDoors,
   moveHallFixture,
   setHallRadioAway,
-} from '../public/js/group-hall-social.js?v=829c4098';
+} from '../public/js/group-hall-social.js?v=f347d824';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { setHallDemo } from '../public/js/hall-demo.js?v=f8f769fc';
+import { setHallDemo } from '../public/js/hall-demo.js?v=d9bfe6d8';
 import { setHallExtras } from '../public/js/hall-extras.js?v=e54c2720';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=5d10dd25';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=b37ebdc8';
-import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=272bafe0';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=3407feca';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=64adf541';
+import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=e08025a1';
 
 /* ------------------------------------------------------------------ */
 /* 1. #2170 & #2171: Multi-room visitor sitting                       */

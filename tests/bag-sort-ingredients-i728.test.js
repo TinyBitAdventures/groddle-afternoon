@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { BAG_SORTS, bagSort, bagSortText, layoutPack, magicSort, sortTakes, specializeBag } from '../public/js/pack-slots.js?v=7129d88f';
+import { BAG_SORTS, bagSort, bagSortText, layoutPack, magicSort, sortTakes, specializeBag } from '../public/js/pack-slots.js?v=faee49b7';
 import { FRIDGE_FOOD_CLASSES, SORT_TAG_CLASSES, SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=f8e7a16b';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
 import { GSJS, kitchenInputs } from '../tools/build-pack-slots.mjs';

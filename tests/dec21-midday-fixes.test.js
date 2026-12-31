@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { createJumpState, noteGrounded, queueJump, resolveQueuedJump } from '../public/js/movement.js?v=9e4bf130';
+import { createJumpState, noteGrounded, queueJump, resolveQueuedJump } from '../public/js/movement.js?v=701da055';
 import { paradiseCourseRuntime } from '../public/js/paradise-course-runtime.js?v=cc0a05a0';
 import { EXTRA_PARADISE_COURSES, PARADISE_BODY, stepParadiseBody } from '../public/js/paradise-courses.js?v=7cf720fa';
 

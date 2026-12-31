@@ -29,9 +29,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import * as HM from '../public/js/home-machines.js?v=9f4778ae';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=949cfca7';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=e0668788';
+import * as HM from '../public/js/home-machines.js?v=d79100ce';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=54f85981';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=5a2622e6';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

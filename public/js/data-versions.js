@@ -119,7 +119,7 @@
       "assets/content/buffs.json": "def7badc",
       "assets/content/craftybot-specs.json": "fee02d6c",
       "assets/content/deco-catalog.json": "ae70de96",
-      "assets/content/finder.json": "e9381f7e",
+      "assets/content/finder.json": "0f527d46",
       "assets/content/loading-images.json": "51a64d04",
       "assets/content/making-items.json": "e3e9ef38",
       "assets/content/map-places.json": "190b7f50",

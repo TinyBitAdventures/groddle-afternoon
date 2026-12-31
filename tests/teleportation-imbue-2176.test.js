@@ -27,7 +27,7 @@ import {
   scriptTag,
   useScript,
 } from '../public/js/teleportation.js?v=521a035b';
-import { teleportationFeature as feature } from '../public/js/features/teleportation-feature.js?v=a2085941';
+import { teleportationFeature as feature } from '../public/js/features/teleportation-feature.js?v=def3fe34';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const T1 = ['teleportation_1'];

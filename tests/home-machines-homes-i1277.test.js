@@ -13,14 +13,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import * as HM from '../public/js/home-machines.js?v=9f4778ae';
+import * as HM from '../public/js/home-machines.js?v=d79100ce';
 import { APARTMENT, apartmentWalls } from '../public/js/apartment.js?v=2623de98';
 import { TREEHOUSE, treehouseFloorLines } from '../public/js/treehouse.js?v=4d2864bf';
 import { TREEHOUSE_STORE } from '../public/js/treehouse-store.js?v=f6203f08';
-import { createBackYardState } from '../public/js/home-cultivation.js?v=848d2e41';
+import { createBackYardState } from '../public/js/home-cultivation.js?v=8a8bfdf1';
 import { homeSaleLines } from '../public/js/home-sale.js?v=c64933a4';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=949cfca7';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=e0668788';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=54f85981';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=5a2622e6';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

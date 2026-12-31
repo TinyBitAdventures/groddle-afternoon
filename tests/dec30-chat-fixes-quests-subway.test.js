@@ -10,8 +10,8 @@ import { before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=5b7dd544';
-import { createQuestState, listQuestLog } from '../public/js/quests.js?v=022b95e1';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=eb639b49';
+import { createQuestState, listQuestLog } from '../public/js/quests.js?v=ea660ec1';
 import {
   acceptOffer,
   ensureQuestOfferState,
@@ -20,8 +20,8 @@ import {
   releaseFailedQuest,
   routeQuestEvent,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=99f86445';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=34e7aad2';
+} from '../public/js/quest-offers.js?v=3265d7b3';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=a0e5d3ca';
 import { SUBWAY_LINE } from '../public/js/subway-line.js?v=d74b3ee0';
 import {
   listHubsFromIndex,

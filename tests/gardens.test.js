@@ -58,7 +58,7 @@ import {
   GARDEN_WATER_ALL_TIRED_LINE,
   waterAllPlan,
 } from '../public/js/garden.js?v=f3800e2d';
-import { getVerbsFor, runVerb } from '../public/content.js?v=ddbfcdd9';
+import { getVerbsFor, runVerb } from '../public/content.js?v=f3ac60f2';
 import { plotPieces } from '../public/js/garden-view.js?v=3b210982';
 import { plotsFor } from '../public/js/master-garden.js?v=d1ebfc0d';
 import {
@@ -68,7 +68,7 @@ import {
   listPackToolSlots,
   isToolItem,
 } from '../public/js/inventory.js?v=f2b875a0';
-import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=76377433';
+import { DEFAULT_VENDOR, vendorBuy } from '../public/js/vendor.js?v=c10336b1';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

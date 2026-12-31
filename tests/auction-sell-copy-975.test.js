@@ -144,7 +144,7 @@ describe('#975 Add to trade from a copy\'s own card', () => {
   });
 
   it('the copy given is that copy: the Drifa script\'s words ride with it', async () => {
-    const { draggedStack } = await import('../public/js/drag-stack.js?v=63a15dd9');
+    const { draggedStack } = await import('../public/js/drag-stack.js?v=21f5cbf8');
     const { bindToolInventory, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=4c56dd02');
     const { scriptTag } = await import('../public/js/teleportation.js?v=521a035b');
     const pack = {};

@@ -36,8 +36,8 @@ import {
 } from '../public/js/groups.js?v=adb697fb';
 import { createMinnAccount } from '../public/js/minn-account.js?v=f4cadf59';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=264b13c6';
-import { FEATURES } from '../public/js/features/index.js?v=4d74f71a';
-import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=162770bf';
+import { FEATURES } from '../public/js/features/index.js?v=14232fbc';
+import { moreButtonAriaLabel } from '../public/js/ui/topbar.js?v=85839e7e';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

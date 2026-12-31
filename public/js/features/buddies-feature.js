@@ -93,7 +93,7 @@ import {
   sortBuddies,
 } from '../buddies.js?v=b2348885';
 import { BUDDY_PIN_TEXT, BUDDY_PIN_VERBS, pinVerbs } from '../buddy-pins.js?v=c29bd31b';
-import { AUCTION_TEXT } from '../auctions.js?v=ff55d19f';
+import { AUCTION_TEXT } from '../auctions.js?v=cf2582a0';
 import { BUDDY_FIND_MAX, BUDDY_FIND_TEXT, createBuddyFind, nameHeld, wholeName } from '../buddy-find.js?v=c215dd65';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=d52afad8';

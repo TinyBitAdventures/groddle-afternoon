@@ -40,14 +40,14 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { KEY_RING_TEXT } from '../key-ring.js?v=80fc5f3b';
+import { KEY_RING_TEXT } from '../key-ring.js?v=83353557';
 import { countItem } from '../inventory.js?v=f2b875a0';
 import { isEditableTarget } from '../held-keys.js?v=2adae7f6';
-import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=27f4d8ca';
+import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=d4d0aa12';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=924ecd7a';
-import { doorsFeature } from './doors-feature.js?v=da915a34';
+import { doorsFeature } from './doors-feature.js?v=399f6052';
 import { createMapZoom } from '../map-zoom.js?v=6c8f6b2f';
-import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=6cd8bdf4';
+import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=7caee887';
 import { frameTexture, textureFromUrl } from '../textures.js?v=fd83a729';
 import {
   CAR_FLOOR,
@@ -100,8 +100,8 @@ import {
   stepRide,
   ticketOffer,
   SUBWAY_RIDE,
-} from '../subway.js?v=78cd4000';
-import { hangAdverts } from '../subway-adverts.js?v=6a3de51c';
+} from '../subway.js?v=0e5cd8a5';
+import { hangAdverts } from '../subway-adverts.js?v=df51aeb5';
 import { gameNow } from '../game-day.js?v=fbd5cf0d';
 import { parseSeasonDate } from '../seasons.js?v=69e99682';
 import { BOARD_ANSWER_MS, SUBWAY_MP_TEXT, applyTrain, riderChanges, trainOf } from '../subway-mp.js?v=ffd57d82';

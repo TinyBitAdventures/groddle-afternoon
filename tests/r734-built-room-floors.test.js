@@ -28,9 +28,9 @@ import { HALL, fillHallText } from '../public/js/bureaucratic-hall.js?v=231943b8
 import { ALLEY } from '../public/js/quest-rooms/back-alley-set.js?v=7697f284';
 import { ROOK_MUSEUM_WORLD } from '../public/js/rook-museum.js?v=cc091e1c';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=78497bbd';
-import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=ca1c20e3';
+import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=e73bfa0a';
 import { buildVoyageScene, VOYAGE_FLOOR, VOYAGE_H, VOYAGE_W } from '../public/js/purple-journey-scene.js?v=98cdd2e7';
-import { FLOOR as KIDS_ROOM_FLOOR, playroom } from '../public/js/quest-rooms/kids-room.js?v=d61a469b';
+import { FLOOR as KIDS_ROOM_FLOOR, playroom } from '../public/js/quest-rooms/kids-room.js?v=1202c0e6';
 import * as kit from '../public/js/quest-rooms/kit.js?v=a103a564';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { SOLO_PC_LABEL, pcLabel } from '../public/js/pc-label.js?v=d54da634';

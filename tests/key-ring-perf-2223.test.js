@@ -13,12 +13,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { layoutPack, ringCanTakeOut, ringPutOn, ringTakeOut, moveStack } from '../public/js/pack-slots.js?v=7129d88f';
-import { isRingClass, isRingTicket, cleanKeyRingSave, setKeyRingChoice } from '../public/js/key-ring.js?v=80fc5f3b';
+import { layoutPack, ringCanTakeOut, ringPutOn, ringTakeOut, moveStack } from '../public/js/pack-slots.js?v=faee49b7';
+import { isRingClass, isRingTicket, cleanKeyRingSave, setKeyRingChoice } from '../public/js/key-ring.js?v=83353557';
 import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=c1b914e3';
-import { bagsFeature, KEEP_VERB } from '../public/js/features/bags-feature.js?v=3efbf8f9';
-import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=80596faa';
-import { createWindowStack } from '../public/js/window-stack.js?v=27f4d8ca';
+import { bagsFeature, KEEP_VERB } from '../public/js/features/bags-feature.js?v=743399c3';
+import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=1db0e651';
+import { createWindowStack } from '../public/js/window-stack.js?v=d4d0aa12';
 
 const ring = (auto = true) => ({ takes: isRingClass, auto });
 const O = (extra = {}) => ({ capacity: 16, catalog: ITEM_CATALOG, packing: 'tight', ...extra });

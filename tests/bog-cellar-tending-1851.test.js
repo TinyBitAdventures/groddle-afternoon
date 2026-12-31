@@ -19,10 +19,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { apartmentFloorLines } from '../public/js/apartment.js?v=2623de98';
-import { BALCONY_BED } from '../public/js/home-cultivation.js?v=848d2e41';
+import { BALCONY_BED } from '../public/js/home-cultivation.js?v=8a8bfdf1';
 import { gardenHitBoxes, gardenLayout } from '../public/js/garden-view.js?v=3b210982';
 import { visitGardenPlots, visitSceneKey } from '../public/js/home-live.js?v=40923b85';
-import { mayTendYard, tendGardensFor } from '../public/js/neighbours-mp.js?v=abfe097b';
+import { mayTendYard, tendGardensFor } from '../public/js/neighbours-mp.js?v=47a6a989';
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=1cb48301';
 import { avatarHeadReach } from '../public/js/street-model.js?v=4ded635c';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';

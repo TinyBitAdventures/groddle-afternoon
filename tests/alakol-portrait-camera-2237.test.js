@@ -26,7 +26,7 @@ import {
   cameraHoldsStillY,
   cameraPinnedY,
   cameraTargetY,
-} from '../public/js/movement.js?v=9e4bf130';
+} from '../public/js/movement.js?v=701da055';
 
 const ROOT = join(import.meta.dirname, '..');
 let playwright = null;

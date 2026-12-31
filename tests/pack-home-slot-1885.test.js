@@ -13,11 +13,11 @@ import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { addItem, countItem, createInventory, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=4c56dd02';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
-import { putBack, unitPlaces } from '../public/js/pack-slots.js?v=7129d88f';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=cd13b5d2';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=2e5d5ae8';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=4ff5fe0e';
-import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=5d7d5a86';
+import { putBack, unitPlaces } from '../public/js/pack-slots.js?v=faee49b7';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=743399c3';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=f9f72e4e';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=7b281a16';
+import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=744ea354';
 
 ensureCubimalItems();
 const PICKLE = 'special_item_that_only_beta_testers_get';

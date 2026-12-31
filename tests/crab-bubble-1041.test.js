@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { inCrabTalkReach, inCrabHitBox, CRAB_HITBOX } from '../public/js/crabs.js?v=b830ce0f';
-import { isZoneDialog } from '../public/js/notify-view.js?v=29ba7fda';
+import { isZoneDialog } from '../public/js/notify-view.js?v=873e2fad';
 import { readFileSync } from 'node:fs';
 
 const root = join(import.meta.dirname, '..');

@@ -25,7 +25,7 @@ import {
 } from '../public/js/tower-rooms.js?v=e636bd28';
 import { ROOM_15_ART } from '../public/js/tower-room-15-art.js?v=f0e847e8';
 import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=435573f9';
-import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=1c079676';
+import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=3850847f';
 import {
   ALL_TOWER_ROOMS,
   CHALLENGE_ROOMS,

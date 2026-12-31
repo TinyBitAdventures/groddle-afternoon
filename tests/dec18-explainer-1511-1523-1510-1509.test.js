@@ -25,9 +25,9 @@ import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=edbddc43';
-import '../public/js/features/tester-lab-feature.js?v=c941fc2f';
+import '../public/js/features/tester-lab-feature.js?v=46f76822';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { itemInfoCard } from '../public/js/item-info.js?v=323fdfe9';
+import { itemInfoCard } from '../public/js/item-info.js?v=8b4f86e9';
 
 import {
   HAIR_AGE_ROWS,

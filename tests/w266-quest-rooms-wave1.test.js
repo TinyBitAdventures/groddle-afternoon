@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import * as cu from '../public/js/quest-rooms/color-unblocking.js?v=21238cde';
 import * as og from '../public/js/quest-rooms/operation-grow.js?v=f0910797';
-import * as esq from '../public/js/quest-rooms/esquibeth.js?v=1e844685';
+import * as esq from '../public/js/quest-rooms/esquibeth.js?v=8df7a650';
 import * as ww from '../public/js/winter-walk-streets.js?v=b00dd0c7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

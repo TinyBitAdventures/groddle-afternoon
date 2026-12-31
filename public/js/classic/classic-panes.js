@@ -30,7 +30,7 @@ import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=d93172fe';
 import { bindCommandList } from '../ui/command-list.js?v=80b4252b';
 import { bindChatPicker } from '../ui/chat-picker.js?v=3d4b04e5';
 import { knownNames } from '../chat-mentions.js?v=3adc784d';
-import { handleChatHoverFocus } from '../ui/social-drawer.js?v=16db611b';
+import { handleChatHoverFocus } from '../ui/social-drawer.js?v=f4f1b7d6';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */

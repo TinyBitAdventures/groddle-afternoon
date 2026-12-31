@@ -13,9 +13,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=droppointed';
-import { packToSharedFloor } from '../public/js/home-floor-share.js?v=aa4c7ab8';
+import { packToSharedFloor } from '../public/js/home-floor-share.js?v=5014e6cf';
 import { createToolConditionState, getToolCondition, toolCopies } from '../public/js/tools.js?v=4c56dd02';
-import { draggedStack } from '../public/js/drag-stack.js?v=63a15dd9';
+import { draggedStack } from '../public/js/drag-stack.js?v=21f5cbf8';
 import { pickRanks } from '../public/js/copy-picks.js?v=0d63a9cd';
 
 const root = join(import.meta.dirname, '..');

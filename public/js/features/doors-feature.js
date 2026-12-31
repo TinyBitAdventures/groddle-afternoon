@@ -32,7 +32,7 @@
  * doorKeyDrop.
  */
 
-import { KEY_RING_TEXT, ringDoorLine } from '../key-ring.js?v=80fc5f3b';
+import { KEY_RING_TEXT, ringDoorLine } from '../key-ring.js?v=83353557';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
 import { loadDecoManifest } from '../street-render.js?v=1f394ea0';

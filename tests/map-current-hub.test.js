@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MAP_TRAIL_MAX, findCurrentStreet, noteMapTrail, pickMapSpot } from '../public/js/map-graph.js?v=b6ec567e';
-import { CAR_TSID, STATIONS, stationById } from '../public/js/subway.js?v=78cd4000';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=0a542a5d';
+import { CAR_TSID, STATIONS, stationById } from '../public/js/subway.js?v=0e5cd8a5';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=e4ac4249';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const readJson = (rel) => JSON.parse(readFileSync(join(pub, rel), 'utf8'));

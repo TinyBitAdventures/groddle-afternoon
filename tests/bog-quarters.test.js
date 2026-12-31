@@ -15,10 +15,10 @@ import {
   BOTTLETREE_HOME_POL, QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, apartmentQuarterAt, blockLots, blockOf, homeKind, isOutdoorHomes, isQuarterTsid, judgeClaim, lotArrival, lotName, normalizeHeld, quarterById, sellBack, soonSignAt,
 } from '../public/js/quarter.js?v=d5034035';
 import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=1f5b2a60';
-import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=f193ef0a';
+import { defaultBogStyleForLot, resolveBogStyle } from '../public/js/bog-apartment.js?v=aeb9db5e';
 import { homeShape } from '../public/js/home-move.js?v=cd349362';
 import { arrivalInside, arrivalLine } from '../public/js/arrival-line.js?v=0690d234';
-import { indoorReason } from '../public/js/indoors.js?v=b98ebb0d';
+import { indoorReason } from '../public/js/indoors.js?v=defdde9e';
 import { buildingShotState } from '../public/js/home-shot.js?v=d093837b';
 import { doorGnomeSpot } from '../public/js/door-gnome.js?v=ed52ffa7';
 import { isStandable, ladderTopDeck, platformYAt, platformsScreen, signpostReachY, wallsScreen } from '../public/js/street-model.js?v=4ded635c';

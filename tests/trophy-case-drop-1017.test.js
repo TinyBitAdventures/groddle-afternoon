@@ -18,7 +18,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { createHomeDecorState, furnitureSize, placeFurniture } from '../public/js/home-decor.js?v=8a520cba';
+import { createHomeDecorState, furnitureSize, placeFurniture } from '../public/js/home-decor.js?v=4499a432';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, OLD_TROPHY_CASES, caseDropBox, caseDropPlan, caseDropRise, trophyCaseAtDrop, trophyCaseUnderDrop } from '../public/js/old-house-storage.js?v=6b1142ab';
 import { MADE_CASE } from '../public/js/trophy-case-styles.js?v=e411193a';
 
