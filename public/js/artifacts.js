@@ -77,8 +77,9 @@ export const CRACK_TOOLS = Object.freeze([
 ]);
 
 export const CRACK_COPY = Object.freeze({
-  // petrified_rock_base verbs.crack conditions / valid_items
-  noTool: "You don't have anything to crack it with.",
+  // petrified_rock_base verbs.crack conditions / valid_items said "You don't have anything to crack it with.";
+  // naming the tools is I1329 (Austin 2026-12-31): each kind covers its better one in CRACK_TOOLS.
+  noTool: 'You need a working Pick, Hatchet, Shovel, Hoe or Grinder to crack it.',
   tooltip: 'Crack it open',
   // inc_artifacts.js createArtifact / createArtifactNecklace overlay text
   combined: (label) => `You've combined all the artifact pieces to make a ${label}!`,

@@ -3,12 +3,26 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
+ * I1329 (Austin 2026-12-31): only the last words of a Petrified Rock's story say it can be cracked open, and
+ * nothing says how or with what, so its tips start with that. The tools are petrified_rock_base valid_tools
+ * (js/artifacts.js CRACK_TOOLS): each named kind covers its better one (Fancy Pick, Class Axe, Ace of Spades...).
+ */
+export const CRACK_TIP = 'Open its menu in your pack and choose Crack. Any working Pick, Hatchet, Shovel, Hoe or Grinder will do. Larger rocks hold more.';
+const crackTip = (type) => {
+  const feats = `out.push([${type}, "Petrified Rocks are awarded`;
+  return Object.freeze([Object.freeze([feats, `out.push([2, "${CRACK_TIP}"]);\n\t${feats}`])]);
+};
+
+/**
  * Tiny Speck's getDescExtras lines that disagree with their own game code, mended wherever the remake
  * shows them: the Get Info window (tools/item-info/build.mjs, item-info.json) and the item catalog and
  * encyclopedia pages (tools/catalog/build.mjs readExtras). Each row is [from, to] on the item's source
  * text; a row whose `from` is gone throws, so a re-import can't drop the mend silently.
  */
 export const EXTRA_FIXES = Object.freeze({
+  petrified_rock_small: crackTip(0),
+  petrified_rock_medium: crackTip(2),
+  petrified_rock_large: crackTip(2),
   // #908: getDescExtras (items/npc_smuggler.js 1448) says Level 12, but the give Smuggler lets level 11
   // through (onPlayerCollision 418, `pc.stats.level < 11`), as the remake does (js/smuggling.js SMUGGLER.minLevel).
   npc_smuggler: Object.freeze([

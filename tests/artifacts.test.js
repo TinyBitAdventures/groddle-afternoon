@@ -15,6 +15,7 @@ import {
   ALL_ARTIFACT_CLASSES,
   ARTIFACT_MAP,
   ARTIFACT_NECKLACES,
+  CRACK_COPY,
   CRACK_STEPS,
   CRACK_TOOLS,
   EXTRA_ITEMS,
@@ -284,7 +285,7 @@ describe('petrified rocks (petrified_rock_base crack, onCrack)', () => {
     const src = readFileSync(join(GSJS, 'items/petrified_rock_small.js'), 'utf8');
     const list = src.slice(src.indexOf('var valid_tools = ['), src.indexOf('];', src.indexOf('var valid_tools = [')));
     assert.deepEqual([...list.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]), [...CRACK_TOOLS]);
-    assert.deepEqual(canCrack({ petrified_rock_small: 1 }, 'petrified_rock_small'), { ok: false, msg: "You don't have anything to crack it with." });
+    assert.deepEqual(canCrack({ petrified_rock_small: 1 }, 'petrified_rock_small'), { ok: false, msg: CRACK_COPY.noTool });
     assert.deepEqual(canCrack({ petrified_rock_small: 1, hoe: 1, pick: 1 }, 'petrified_rock_small').tools, ['hoe', 'pick']);
     assert.deepEqual(canCrack({ petrified_rock_small: 1, hoe: 1, pick: 1 }, 'petrified_rock_small', (id) => id !== 'hoe').tools, ['pick']);
   });
@@ -347,7 +348,7 @@ describe('petrified rocks (petrified_rock_base crack, onCrack)', () => {
     assert.deepEqual(artifactsFeature.packVerbs('petrified_rock_small', engine).map((v) => v.label), ['Crack with Hoe', 'Crack with Shovel']);
     const bare = makeEngine({ petrified_rock_small: 1 }).engine;
     const [v] = artifactsFeature.packVerbs('petrified_rock_small', bare);
-    assert.deepEqual([v.enabled, v.reason], [false, "You don't have anything to crack it with."]);
+    assert.deepEqual([v.enabled, v.reason], [false, CRACK_COPY.noTool]);
     assert.deepEqual(artifactsFeature.packVerbs('artifact_wooden_apple', bare), []);
   });
 
