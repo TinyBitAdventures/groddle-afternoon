@@ -22,9 +22,9 @@ import { clipOf } from '../tools/release/picture.mjs';
 import { checkLists, pickOf, pictureSum, draftChanges, pageWithNews, withChanges, withHighlights, writtenChanges, writtenHighlights,
   ALL_FILE, FILE as RECENT_FILE, checkFile, draftFromBody, draftLines, handWritten, highlightOf, publishedDay, recentOf, tagsAt, withBackfill, withRelease,
 } from '../tools/release/whats-new.mjs';
-import { WHATS_NEW_MENU, installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=a2e31896';
+import { WHATS_NEW_MENU, installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=205cbcd2';
 import { CHANGES_FORMAT, CHANGES_PATH, HIGHLIGHTS_FORMAT, HIGHLIGHTS_PATH, validateChanges } from '../public/js/whats-new-days.js?v=85439e51';
-import { menuRowFor } from '../public/js/ui/topbar.js?v=e97294f7';
+import { menuRowFor } from '../public/js/ui/topbar.js?v=771dbb18';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');
@@ -398,6 +398,34 @@ describe('#745: the What\'s new window, opened only when asked', () => {
     await plain.open();
     assert.equal(other.doc.getElementById('whats-new-window').querySelectorAll('.wn-row').length, 0);
     assert.equal(other.doc.getElementById('whats-new-window').querySelector('.wn-lines').children[0].textContent, 'Eighty one.');
+  });
+
+  it('a highlight\'s page: Left and Right, or ‹ and ›, go to the next one and stop at the ends (Austin 2026-12-31)', async () => {
+    const { doc, fetch } = gamePage();
+    const lamp = (await (await fetch(HIGHLIGHTS_PATH)).json()).highlights[0];
+    const three = { highlights: ['a', 'b', 'c'].map((id, i) => ({ ...lamp, id, name: `Lamp ${id}`, size: 3 - i })) };
+    const win = installWhatsNewWindow({ doc, fetch: (url, ...rest) => (String(url).includes(HIGHLIGHTS_PATH) ? Promise.resolve({ ok: true, json: async () => three }) : fetch(url, ...rest)), ready: () => true });
+    await win.open();
+    const w = doc.getElementById('whats-new-window');
+    const title = () => doc.getElementById('whats-new-title').textContent;
+    const turn = w.querySelector('.wn-actions').querySelector('.wn-nav');
+    const [prev, next] = turn.querySelectorAll('button');
+    assert.equal(turn.hidden, true, 'only on a highlight\'s own page');
+    w.querySelectorAll('.wn-row')[0].click();
+    assert.equal(turn.hidden, false);
+    assert.equal(turn.querySelector('b').textContent, '1 of 3');
+    assert.equal(prev.disabled, true);
+    w.dispatch('keydown', { key: 'ArrowLeft' });
+    assert.equal(title(), 'Lamp a');
+    assert.equal(w.dispatch('keydown', { key: 'ArrowRight' }).stopped, true);
+    assert.equal(title(), 'Lamp b');
+    next.click();
+    assert.equal(title(), 'Lamp c');
+    assert.equal(next.disabled, true);
+    w.dispatch('keydown', { key: 'ArrowRight' });
+    assert.equal(title(), 'Lamp c');
+    w.dispatch('keydown', { key: 'ArrowLeft' });
+    assert.equal(title(), 'Lamp b');
   });
 
   it('Every day: a calendar, the picked day\'s whole list, and its versions', async () => {

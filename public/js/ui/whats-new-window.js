@@ -9,7 +9,7 @@
  *   requestWhatsNew), which waits for the game to be ready (no loading card, no start card). Never by itself.
  * - Highlights: the biggest news since the player last read the notes, five at most, a picture each where
  *   there is one and the release's own text line where there is not (js/whats-new-days.js pickHighlights).
- *   A picture opens its own page, with where to find the thing.
+ *   A picture opens its own page, with where to find the thing; ‹ and ›, or Left and Right, go to the next one (Austin 2026-12-31).
  * - Every day: a calendar shaded by how much changed, and the picked day's whole list by part of the game.
  * - Versions: every release with its date and count; the picked one's few lines, then all of its changes.
  *   ‹ and ›, or the arrow keys, step to the older and newer one (Austin 2026-11-27). Days link to their
@@ -88,6 +88,9 @@ export const WHATS_NEW_WINDOW_TEXT = Object.freeze({
   newer: (v) => (v ? `Newer version, ${shortVersion(v)} (Right arrow)` : 'Newer version (Right arrow)'),
   versionLabel: (v, day, n) => `${v}, ${longDay(day)}, ${countWords(n)}`,
   all: (n) => `All ${countWords(n)}`,
+  place: (n, of) => `${n} of ${of}`,
+  earlier: 'The highlight before',
+  later: 'The next highlight',
   readVersion: 'Read this version',
   readDay: 'Everything from this day',
   quietDay: 'Nothing here that day.',
@@ -195,7 +198,8 @@ button.wn-day:hover { box-shadow: 0 0 0 2px var(--text-heading); }
 .wn-group li > i[data-kind="new"] { color: var(--text-moss); }
 .wn-window mark { border-radius: var(--radius-xs); background: var(--c-gold-93b); color: inherit; }
 .wn-actions { display: flex; gap: var(--sp-4); justify-content: flex-end; align-items: center; margin-top: var(--sp-8); flex: 0 0 auto; }
-.wn-actions .wn-quiet { margin-right: auto; }
+.wn-actions :is(.wn-quiet, .wn-nav) { margin-right: auto; }
+.wn-actions .wn-nav b { font-size: var(--fs-base); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wn-btn { border: 0; border-radius: var(--radius-pill); padding: 10px 20px; font: inherit; font-size: var(--fs-base); font-weight: var(--fw-heavy); cursor: pointer; }
 .wn-btn.wn-primary { background: var(--accent); color: var(--accent-text); }
 .wn-btn.wn-quiet { background: transparent; color: var(--accent); padding-inline: 8px; }
@@ -349,7 +353,12 @@ export function createWhatsNewWindow(doc = globalThis.document, { fetch: fetchFn
     parts.all = button({ class: 'wn-btn wn-quiet', 'data-whats-new-all': '' }, T.seeAll(0));
     // ENTERKEY: Enter is Got it (js/ui/enter-primary.js), whatever has the focus but another button.
     parts.done = el(doc, 'button', { type: 'button', class: 'wn-btn wn-primary', 'data-whats-new-done': '', 'data-enter-primary': '' }, T.done);
-    actions.append(parts.back, parts.all, parts.done);
+    parts.turn = el(doc, 'div', { class: 'wn-nav', hidden: true });
+    parts.prevOne = button({ 'data-step': '-1', 'aria-label': T.earlier }, '‹');
+    parts.place = el(doc, 'b');
+    parts.nextOne = button({ 'data-step': '1', 'aria-label': T.later }, '›');
+    parts.turn.append(parts.prevOne, parts.place, parts.nextOne);
+    actions.append(parts.back, parts.all, parts.turn, parts.done);
     win.append(close, head, parts.sub, parts.note, parts.body, parts.one, parts.split, actions);
     shade.append(win);
     parts.win = win;
@@ -392,6 +401,7 @@ export function createWhatsNewWindow(doc = globalThis.document, { fetch: fetchFn
     parts.cal.hidden = tab !== 'days';
     parts.versions.hidden = tab !== 'versions';
     parts.back.hidden = !one;
+    parts.turn.hidden = !one || picks.pictures.length < 2;
     parts.all.hidden = tab !== 'highlights' || Boolean(one);
     if (tab !== 'versions') parts.win.removeAttribute('data-version');
     note('');
@@ -459,7 +469,12 @@ export function createWhatsNewWindow(doc = globalThis.document, { fetch: fetchFn
     }
     parts.one.replaceChildren(...kids);
     parts.one.scrollTop = 0;
-    parts.title.focus?.({ preventScroll: true });
+    const n = picks.pictures.indexOf(h);
+    parts.place.textContent = T.place(n + 1, picks.pictures.length);
+    parts.prevOne.disabled = n < 1;
+    parts.nextOne.disabled = n >= picks.pictures.length - 1;
+    // ‹ or › keeps the focus for the next press; at the end it goes to the title, never out of the window.
+    if (![parts.prevOne, parts.nextOne].some((b) => b === doc.activeElement && !b.disabled)) parts.title.focus?.({ preventScroll: true });
     return true;
   };
 
@@ -643,7 +658,7 @@ export function createWhatsNewWindow(doc = globalThis.document, { fetch: fetchFn
     return undefined;
   }
 
-  /** The arrows: Left and Right step a version (Up and Down too, in its list); in the calendar they walk the days; on the tabs they change tab. */
+  /** The arrows: Left and Right go to the highlight before or after; they step a version (Up and Down too, in its list); in the calendar they walk the days; on the tabs they change tab. */
   function onArrow(e) {
     if (e.altKey || e.ctrlKey || e.metaKey || !/^Arrow/.test(e.key || '') || e.target === parts.query || e.target === parts.area) return;
     const forward = e.key === 'ArrowRight' || e.key === 'ArrowDown';
@@ -660,6 +675,11 @@ export function createWhatsNewWindow(doc = globalThis.document, { fetch: fetchFn
       e.preventDefault();
       const to = addDays(day.getAttribute('data-day'), (sideways ? 1 : 7) * (forward ? 1 : -1));
       parts.cal.querySelector(`[data-day="${to}"]`)?.focus?.();
+    } else if (at.one) {
+      // A clip's own controls use the arrows to wind it.
+      if (!sideways || e.target?.closest?.('video')) return;
+      e.preventDefault();
+      api.step(forward ? 1 : -1);
     } else if (at.tab === 'versions' && (sideways || e.target?.closest?.('.wn-versions'))) {
       e.preventDefault();
       // Down the list is older; Left is older too, as before.
@@ -702,8 +722,12 @@ export function createWhatsNewWindow(doc = globalThis.document, { fetch: fetchFn
       await openList('versions', { version });
       return at.version === version;
     },
-    /** ‹ and ›: the month before (-1) or after (1); in Versions the older (-1) or newer (1) one. */
+    /** ‹ and ›: on a highlight's page the one before (-1) or after (1); the month before or after; in Versions the older (-1) or newer (1) one. */
     step(dir) {
+      if (at.one) {
+        const to = picks.pictures[picks.pictures.findIndex((h) => h.id === at.one) + Math.sign(dir)];
+        return to ? drawOne(to.id) : false;
+      }
       if (!list || at.tab === 'highlights') return false;
       if (at.tab === 'days') {
         const months = monthsOf(list.changes);
