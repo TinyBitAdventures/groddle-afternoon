@@ -45,7 +45,9 @@ import {
   normalizeGraveDone,
   normalizeGraveMourned,
 } from '../graves-mp.js?v=2466faca';
-import { HELL_SPRITES } from '../hell.js?v=500c9a3c';
+import { HELL_SPRITES, graveMarkerPhase } from '../hell.js?v=500c9a3c';
+import { MOURN_TEXT, createMournAsk } from '../mourn-ask.js?v=00000000';
+import { namedPlace } from '../named-place.js?v=00000000';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { standOnFeet } from '../sprite-feet.js?v=29899463';
@@ -74,6 +76,9 @@ let drawn = new Map();
 /** Your mourn / celebrate waiting on the server: owner -> sent at. */
 let pending = new Map();
 let last = '';
+/** I1385: Ask to be mourned (js/mourn-ask.js), and the message with its button: { uid, croak }. */
+let mourn = null;
+let askPrompt = null;
 
 function liveClient(engine) {
   return engine?.mode === 'multiplayer' ? engine.query?.('realtimeClient') || null : null;
@@ -131,6 +136,51 @@ function ownTick(engine, c, online) {
   if (!online) return;
   // Back online (a reconnect, a restarted server), or the grave's state changed here (a companion).
   if (!wasOnline || (hs.graveMarker.state || 'none') !== sentState) sendSet(engine, c);
+}
+
+/* —— Ask to be mourned (I1385) —— */
+
+/** Your grave's street while others may still mourn it there, or null. */
+function graveToMourn(engine) {
+  const g = hellFeature._state().graveMarker;
+  if (!mine.croak || !g || (g.state || 'none') !== 'none' || graveMarkerPhase(hellFeature._state()) === 'gone') return null;
+  return namedPlace(mine.street, engine);
+}
+
+function mournAskFor(engine) {
+  if (mourn) return mourn;
+  mourn = createMournAsk({
+    joined: () => client?.state === 'online' && Boolean(globalThis.groddleGroups?.chats?.get('global')?.joined),
+    open: () => engine.query?.('groupsOpenChat', 'global', engine),
+    say: (line) => client?.state === 'online' && engine.query?.('chatSayIn', 'global', line, engine) === true,
+    done: (sent, croak) => {
+      note(engine, `mourn-ask:${sent ? 'sent' : 'refused'}`);
+      if (sent) engine.toast?.(MOURN_TEXT.sent, 3200);
+      else if (croak === mine.croak && graveToMourn(engine)) showAsk(engine, { text: MOURN_TEXT.notSent });
+    },
+  });
+  return mourn;
+}
+
+/** The message with the button, there until it is answered or there is nothing to ask for. */
+function showAsk(engine, words) {
+  const croak = mine.croak;
+  const uid = engine.prompt({
+    ...words,
+    choices: [{ label: MOURN_TEXT.ask, value: 'mourn' }, { label: MOURN_TEXT.ok, value: 'ok' }],
+    onChoice: (v) => {
+      askPrompt = null;
+      const place = v === 'mourn' && croak === mine.croak ? graveToMourn(engine) : null;
+      if (place) mournAskFor(engine).ask(croak, MOURN_TEXT.line(place.link));
+    },
+  });
+  askPrompt = { uid, croak };
+}
+
+function askTick(engine) {
+  if (!askPrompt || (askPrompt.croak === mine.croak && graveToMourn(engine))) return;
+  engine.removePrompt?.(askPrompt.uid);
+  askPrompt = null;
 }
 
 /* —— Others' graves —— */
@@ -244,6 +294,8 @@ function watch(engine) {
   }));
   for (const kind of ['graves', 'grave', 'grave_gone']) offs.push(c.on(`msg:${kind}`, (msg) => take(engine, msg)));
   offs.push(c.on('msg:grave_done', (msg) => done(engine, msg)));
+  offs.push(c.on('msg:channel_joined', (msg) => { if (msg?.channel === 'global') mourn?.opened(); }));
+  offs.push(c.on('msg:channel_said', (msg) => { if (msg?.channel === 'global' && Number(msg.id) === Number(c.me?.id)) mourn?.heard(msg.text); }));
   offs.push(c.on('msg:grave_mourned', (msg) => mourned(engine, msg)));
   // R3: owed until saved (groddle-afternoon-server owe.go): a recognition reaches the next page too.
   offs.push(c.owed?.('grave_mourned', (msg) => mourned(engine, msg)));
@@ -268,6 +320,17 @@ export const gravesMpFeature = {
     const scene = typeof s.scene === 'string' ? s.scene.slice(0, 64) : '';
     mine = street ? { croak, street, scene: scene || street } : { croak: 0, street: '', scene: '' };
     sentState = '';
+  },
+
+  /** I1385, hell-feature's croak message: true when it may carry the button. */
+  canAskMourners(engine) {
+    return client?.state === 'online' && mine.croak > 0 && mournAskFor(engine).free(mine.croak) && Boolean(graveToMourn(engine));
+  },
+  /** That message ({ text, parts }) shown with the button; true when it was. */
+  askMourners(words, engine) {
+    if (!this.canAskMourners(engine)) return null;
+    showAsk(engine, words);
+    return true;
   },
 
   onEvent(counter, _amount, engine) {
@@ -299,6 +362,7 @@ export const gravesMpFeature = {
       dirty = true;
     }
     ownTick(engine, c, online);
+    askTick(engine);
     wasOnline = online;
     if (dirty) sync(engine);
     else fadeTick(now);
@@ -347,5 +411,7 @@ export const gravesMpFeature = {
     drawn = new Map();
     pending = new Map();
     last = '';
+    mourn = null;
+    askPrompt = null;
   },
 };

@@ -25,6 +25,7 @@ import {
   HELL_LOCATION,
   HELL_ONE_GRAPES,
   HELL_SPRITES,
+  HELL_ENTRY_PROMPT_DELAY_FIRST_MS,
   HELL_TEXT,
   checkLowEnergyWarning,
   checkPooped,
@@ -70,7 +71,9 @@ import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { standOnFeet } from '../sprite-feet.js?v=29899463';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=d647e174';
 import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=83b985c1';
-import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
+import { croakPrompt } from '../mourn-ask.js?v=00000000';
+import { namedPlace } from '../named-place.js?v=00000000';
+import { publicStreet, sharedStreet } from '../shared-street.js?v=db8ffbbe';
 
 const GRAPE_SCALE = 0.8;
 const GRAVE_GIANTS = new Set(HELL_SPRITES.graveside.giants);
@@ -80,6 +83,8 @@ let grapeTargets = [];
 let graveSprite = null;
 let lastEnergy = null;
 let promptTimers = [];
+/** I1385: the street others can share that you croaked on, '' for a place of your own or a party's. */
+let graveAt = '';
 let autoplayAt = 0;
 let holeDropping = false;
 /** &helldemo ran this page load (G198: one-shot). */
@@ -170,6 +175,13 @@ function applyEffects(effects, engine, { prompts = true } = {}) {
         // client's PromptView shows the text alone (PromptView.as 210-237; a
         // title only when one is sent, 462). Before G230 the card carried
         // invented "Naraka" / "Energy" kickers and a title (G192).
+        if (effect.isGrapeSquish) {
+          // I1385: the croak's message says where the grave is too, and online carries Ask to be mourned: then soon after
+          // you land, not Glitch's 30 s of a second visit, as the others have only as long as you stay.
+          const soon = engine.query?.('canAskMourners', engine) === true;
+          promptTimers.push(setTimeout(() => croakMessage(effect, engine), soon ? HELL_ENTRY_PROMPT_DELAY_FIRST_MS : Math.max(0, effect.delayMs || 0)));
+          break;
+        }
         const delay = Math.max(0, effect.delayMs || 0);
         // The source prompts' timeout: 10 (location.js 321-325, catalog_buffs.js 1706/2629);
         // timeout_value '' or none, so it just goes (G198, js/prompt-timeout.js).
@@ -186,6 +198,13 @@ function applyEffects(effects, engine, { prompts = true } = {}) {
         break;
     }
   }
+}
+
+/** Where you croaked, when that street has a name for others; the button, while others can mourn you there (graves-mp-feature). */
+function croakMessage(effect, engine) {
+  const place = state.graveMarker ? namedPlace(graveAt, engine) : null;
+  if (engine.query?.('askMourners', croakPrompt(effect.text, place, { asks: true }), engine) === true) return;
+  engine.prompt({ ...croakPrompt(effect.text, place), ...(effect.timeoutMs > 0 ? { timeoutMs: effect.timeoutMs } : {}) });
 }
 
 function teleportFrom(effects) {
@@ -235,6 +254,7 @@ function warnLowEnergy(engine, now, opts) {
 }
 
 function croakContext(engine) {
+  graveAt = publicStreet(engine);
   const home = engine.homeContext();
   const street = engine.street;
   const towerFloor = home.inHome && home.room === 'interior' ? engine.query?.('towerFloorIndex', engine) : null;
