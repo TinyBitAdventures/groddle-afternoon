@@ -49,7 +49,7 @@
  * the remake's centre card (game.js engine.prompt with modal: true).
  */
 
-import { armPromptTimeout, promptTimeoutMs } from './prompt-timeout.js?v=4601785a';
+import { armPromptTimeout, promptTimeoutMs } from './prompt-timeout.js?v=9beee481';
 
 export const PROMPT_WIDTH = 300; // PromptView.as 39 overall_w
 export const PROMPT_PAD = 7; // PromptView.as 38 padd
@@ -127,9 +127,10 @@ export function normalizePrompt(opts = {}, uid = '') {
   };
 }
 
+/** `--inset-r`: the open Social panel (or its rail) and its gap: "Get off train?" lay under it, and riders closed chat to find it. */
 export const PROMPT_STACK_CSS = `
-.prompt-stack { position: absolute; z-index: calc(var(--z-screen) + 15); right: ${PROMPT_DOCK}px; bottom: calc(var(--pack-live-height, 112px) + ${PROMPT_DOCK}px);
-  width: min(${PROMPT_WIDTH}px, calc(100% - 32px)); display: flex; flex-direction: column; gap: ${PROMPT_PAD}px; pointer-events: none; }
+.prompt-stack { position: absolute; z-index: calc(var(--z-screen) + 15); right: max(${PROMPT_DOCK}px, var(--inset-r, 0px)); bottom: calc(var(--pack-live-height, 112px) + ${PROMPT_DOCK}px);
+  width: min(${PROMPT_WIDTH}px, calc(100% - 16px - max(16px, var(--inset-r, 0px)))); display: flex; flex-direction: column; gap: ${PROMPT_PAD}px; pointer-events: none; }
 .prompt-stack:empty { display: none; }
 html[data-street-cards] .prompt-stack { visibility: hidden; }
 .prompt-stack .game-prompt { pointer-events: auto; box-sizing: border-box; width: 100%; padding: ${PROMPT_PAD}px; border-radius: var(--radius-sm);
@@ -152,7 +153,7 @@ html[data-street-cards] .prompt-stack { visibility: hidden; }
 .prompt-stack .game-prompt-choices.is-icons button { width: 24px; min-width: 24px; padding: 0; display: grid; place-items: center;
   border-color: var(--c-sand-75); background: linear-gradient(var(--c-cream-99b), var(--c-cream-91)); }
 .prompt-stack .game-prompt-choices.is-icons img { display: block; image-rendering: auto; }
-@media (max-width: 620px) { .prompt-stack { right: 16px; } }
+@media (max-width: 620px) { .prompt-stack { right: max(16px, var(--inset-r, 0px)); } }
 `;
 
 /** The stack's styles, once (js/ui/work-card.js docks in the same place). */

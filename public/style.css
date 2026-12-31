@@ -18372,7 +18372,7 @@ body.is-booting .touch-controls { display: none; }
 :root.touch-phone[data-ui="modern"] #game-root .homes-modes { top: calc(2 * var(--hud-h) + var(--space-2) + var(--space-3) + var(--safe-t)); }
 /* PROMPTS: a prompt (a Street Spirit's "set that as your destination?") sat over the stick and Jump;
    on a phone the stack starts above them (js/touch-controls.js: the stick's 132 px corner over the pack). */
-:root.touch-phone #game-root .prompt-stack { bottom: calc(var(--pack-live-height, 72px) + env(safe-area-inset-bottom, 0px) + 132px + var(--space-2)); right: max(30px, calc(var(--hud-inset) + var(--safe-r))); }
+:root.touch-phone #game-root .prompt-stack { bottom: calc(var(--pack-live-height, 72px) + env(safe-area-inset-bottom, 0px) + 132px + var(--space-2)); right: max(30px, calc(var(--hud-inset) + var(--safe-r)), var(--inset-r, 0px)); }
 /* end PHONE6 */
 /* G859 (#413, #421): upright, the open search box (150 px of field) and the bag buttons left the hits no
    room at all, on the street and in Decoration Mode's Pack tab. While searching there, the bags and the

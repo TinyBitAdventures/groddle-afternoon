@@ -20,7 +20,7 @@ import {
   promptChoices,
   promptStackHasRoom,
   usesIconButtons,
-} from '../public/js/prompt-stack.js?v=1494f8cf';
+} from '../public/js/prompt-stack.js?v=f2daf22d';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');
@@ -178,8 +178,8 @@ describe('the source prompt (inc_prompts.js, PromptView.as)', () => {
   });
 
   it('docks bottom right, 300 px, stacked 7 px apart, hidden under the street card', () => {
-    assert.match(resolveTokens(PROMPT_STACK_CSS), /\.prompt-stack \{ position: absolute; z-index: 95; right: 30px; bottom: calc\(var\(--pack-live-height, 112px\) \+ 30px\);/);
-    assert.match(PROMPT_STACK_CSS, /width: min\(300px, calc\(100% - 32px\)\); display: flex; flex-direction: column; gap: 7px;/);
+    assert.match(resolveTokens(PROMPT_STACK_CSS), /\.prompt-stack \{ position: absolute; z-index: 95; right: max\(30px, var\(--inset-r, 0px\)\); bottom: calc\(var\(--pack-live-height, 112px\) \+ 30px\);/);
+    assert.match(PROMPT_STACK_CSS, /width: min\(300px, calc\(100% - 16px - max\(16px, var\(--inset-r, 0px\)\)\)\); display: flex; flex-direction: column; gap: 7px;/);
     assert.match(PROMPT_STACK_CSS, /background: color-mix\(in srgb, var\(--c-sand-35\) 90%, transparent\)/, 'the dark card (was rgba(57,59,50,.9))');
     assert.match(PROMPT_STACK_CSS, /html\[data-street-cards\] \.prompt-stack \{ visibility: hidden; \}/);
   });
@@ -337,4 +337,10 @@ describe('engine.prompt and its callers', () => {
     assert.match(read('js/bureaucratic-hall.js'), /host\.prompt\(\{ text: HALL_TEXT\.endPrompt, choices: \[\{ label: 'OK', value: 'ok' \}\], timeout: 10 \}\);/);
     assert.match(read('js/features/bureaucratic-halls-feature.js'), /prompt: \(opts\) => engine\.prompt\?\.\(opts\),/);
   });
+});
+
+it('stands clear of the open Social panel (riders closed chat to find "Get off train?")', () => {
+  const right = PROMPT_STACK_CSS.match(/right: max\([^;]*var\(--inset-r, 0px\)\)/g) || [];
+  assert.equal(right.length, 2, 'on a wide screen and a narrow one');
+  assert.match(readFileSync(new URL('../public/style.css', import.meta.url), 'utf8'), /:root\.touch-phone #game-root \.prompt-stack \{[^}]*right: max\([^;]*var\(--inset-r, 0px\)\);/);
 });

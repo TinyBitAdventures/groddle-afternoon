@@ -54,6 +54,9 @@ export function tipTapped(rect, x, y, pad = 6) {
   return Boolean(rect) && x >= rect.left - pad && x <= rect.right + pad && y >= rect.top - pad && y <= rect.bottom + pad;
 }
 
+/** Under this (root px) a tip is looked at against the top bar; lower ones never meet it. */
+const TOP_REACH = 200;
+
 /**
  * The tip element in `root` (#game-root). update({ key, label, anchor, chipScale, alpha }) or
  * update(null) after each render; the canvas box is read at most every `rectMs` (and after a
@@ -78,6 +81,8 @@ export function createWorldTip({ root, canvas, doc = globalThis.document, win = 
   let size = null;
   let box = null;
   let boxAt = -Infinity;
+  let tops = [];
+  let topAt = -Infinity;
   let pos = '';
   let opacity = '';
   const onResize = () => { boxAt = -Infinity; size = null; };
@@ -90,6 +95,28 @@ export function createWorldTip({ root, canvas, doc = globalThis.document, win = 
     box = { left: c.left - r.left - (root.clientLeft || 0), top: c.top - r.top - (root.clientTop || 0), width: c.width, height: c.height };
     boxAt = now;
     return box;
+  };
+
+  /**
+   * #2210: the highest a tip with its middle at `mid` (root px) may stand: under the top bar, a phone's street name and a notice there. A
+   * sloth high in a tree had its "Enter Sloth" cut off by the top of the screen. (Glitch's tips stopped 2 px under it,
+   * TipDisplayManager.as 411-412; its location name was not up there.)
+   */
+  const topEdge = (now, mid) => {
+    if (now - topAt >= rectMs) {
+      const r = root.getBoundingClientRect();
+      const y = r.top + (root.clientTop || 0);
+      const x = r.left + (root.clientLeft || 0);
+      tops = ['.top-bar', '.street-nameplate', '#notify-notices > *'].flatMap((sel) => [...(doc.querySelectorAll?.(sel) || [])]).map((node) => node.getBoundingClientRect())
+        .filter((b) => b.width > 0 && b.height > 0).map((b) => ({ left: b.left - x, right: b.right - x, top: b.top - y, bottom: b.bottom - y }));
+      topAt = now;
+    }
+    const half = size.width / 2;
+    let y = 2;
+    for (const b of [...tops].sort((p, q) => p.top - q.top)) {
+      if (mid + half > b.left && mid - half < b.right && b.top < y + size.height + 4 && b.bottom + 4 > y) y = b.bottom + 4;
+    }
+    return y;
   };
 
   const hide = () => {
@@ -127,7 +154,8 @@ export function createWorldTip({ root, canvas, doc = globalThis.document, win = 
       }
       if (el.hidden) { el.hidden = false; size = null; }
       if (!size) size = { width: el.offsetWidth, height: el.offsetHeight };
-      const p = worldTipPlacement({ anchor: state.anchor, screen, canvas: cb, size, dpr: win?.devicePixelRatio || 1 });
+      let p = worldTipPlacement({ anchor: state.anchor, screen, canvas: cb, size, dpr: win?.devicePixelRatio || 1 });
+      if (p.y < TOP_REACH) p = { ...p, y: Math.max(p.y, Math.ceil(topEdge(now, p.x + size.width / 2))) };
       const t = `translate(${p.x}px, ${p.y}px)`;
       if (t !== pos) { pos = t; el.style.transform = t; }
       const o = state.alpha >= 1 ? '' : String(state.alpha);
