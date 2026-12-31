@@ -32947,7 +32947,7 @@ function renderHomePanel() {
   const multiAbodes = multiKinds(abodes);
   const places = [{
     id: 'home', pic: 'house', name: `Your ${style.label} home`, sub: houseLabel(shownHouse(homeState.house, homeState.lotHouse, homeState.style)),
-    here: atHome, action: 'teleport', go: 'Teleport home', tip: 'Teleport to your home street',
+    here: atHome, action: 'teleport', go: 'Teleport home', tip: 'Teleport to your home street', inside: !atHome,
   }];
   if ((apartment || inApartment) && !multiAbodes.has('apartment')) {
     places.push({
@@ -33057,7 +33057,8 @@ function renderHomePanel() {
     const sell = p.abode ? `<button type="button" class="home-place-sell" data-abode-sell="${escapeHtml(p.abode)}" title="${escapeHtml(p.sell)}">${escapeHtml(ABODE_TEXT.sell)}</button>` : '';
     const pencilTip = escapeHtml(p.ownName ? HOME_NAMES_TEXT.rename(p.ownName) : HOME_NAMES_TEXT.edit(p.address || ''));
     const pencil = p.own ? `<button type="button" class="home-pencil" data-home-name="${i}" aria-label="${pencilTip}" title="${pencilTip}">${PENCIL_SVG}</button>` : '';
-    return `<div class="home-place-row${p.here ? ' is-here' : ''}${p.abode ? ' is-abode' : ''}" role="listitem">${card}${pencil}${door}${sell}${p.here ? actionsBox : ''}</div>`;
+    const inside = p.inside ? `<span class="home-place-inside"><button type="button" data-home-action="house" title="${escapeHtml(HOME_PLACE_TEXT.goInsideTip)}">${escapeHtml(HOME_PLACE_TEXT.goInside)}</button></span>` : '';
+    return `<div class="home-place-row${p.here ? ' is-here' : ''}${p.abode ? ' is-abode' : ''}" role="listitem">${card}${inside}${pencil}${door}${sell}${p.here ? actionsBox : ''}</div>`;
   };
   // I502 (W13): the slot fold (base 1+1+1, the +1 and +2 deeds), once you hold an abode or a deed.
   const slotCards = features.query('abodeSlotCards', engine);
@@ -33173,6 +33174,8 @@ function renderHomePanel() {
       const action = button.dataset.homeAction;
       closeHomePanel();
       if (action === 'teleport') await teleportHome();
+      // I1380: /house itself (features/slash-commands-feature.js): its checks, its refusals, straight inside.
+      else if (action === 'house') await features.query('homeTripRun', '/house', {}, engine);
       else if (action === 'return') await returnFromHome();
       else if (action === 'shortcut-return') await features.query('abodeReturnWay', engine)?.go?.();
       else if (action === 'inside') await switchHomeRoom('interior');

@@ -331,6 +331,9 @@ export const HOME_PLACE_TEXT = Object.freeze({
   here: 'You are here',
   /** Austin 2026-12-02: the window as X then H's places picker out in the world, with a house and an apartment. */
   yourPlaces: 'Your places',
+  /** I1380 (Austin 2026-12-31): the trip of /house as a button on the house's own row, away from home. */
+  goInside: 'Go inside',
+  goInsideTip: 'Go straight inside your house',
   /** Map travel and signposts, by where you are. */
   leaveHome: 'Use the signpost by your house, or Back to Ur in the Imagination menu, to leave home.',
   leaveApartment: 'Use the door to leave your apartment, or teleport home.',

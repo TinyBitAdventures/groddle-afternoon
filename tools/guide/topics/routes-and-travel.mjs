@@ -141,6 +141,7 @@ export default {
       list: [
         'The Map does the same: **Teleport home** and **Back to Ur** are under Shortcuts.',
         'So does the signpost in front of your home. Its top arm says Back to Ur.',
+        'To land inside your house, open the Home window with `Shift` and `H`, then click **Go inside**.',
         'On a phone, open the Menu: **Back to Ur** is the first row while you are away from the street.',
       ],
       keys: [['X H', 'Go home. Press one, then the other'], ['X B', 'Back to the street you left']],

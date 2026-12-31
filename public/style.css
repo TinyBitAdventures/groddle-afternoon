@@ -10710,6 +10710,42 @@ header.top-bar + .sub { display: none; }
   padding-right: calc(32px + var(--home-place-door) + var(--home-place-go) + 3 * var(--home-place-gap));
 }
 
+/* I1380: Go inside on the house's row, by the pencil; with a door in the row (or on a phone) it goes under the name. */
+.home-place-inside {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: center;
+  justify-self: end;
+  margin-right: calc(32px + var(--home-place-go) + 2 * var(--home-place-gap) + var(--sp-6));
+}
+
+.home-place-inside > button {
+  padding: var(--sp-2) var(--sp-5);
+  border: 2px solid var(--c-gold-83);
+  border-radius: var(--radius-pill);
+  background: var(--surface-bright);
+  color: var(--c-mauve-39);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.home-place-inside > button:is(:hover, :focus-visible) {
+  border-color: var(--home-accent, var(--c-lime-68b));
+}
+
+.home-place-row:has(> .home-place-inside):not(:has(> .home-place-door)) .home-place-words {
+  padding-right: calc(32px + 100px + 2 * var(--home-place-gap));
+}
+
+.home-place-row:has(> .home-place-door) > .home-place-inside {
+  grid-row: 2;
+  justify-self: start;
+  margin: calc(-1 * var(--sp-2)) 0 var(--sp-4) calc(var(--home-place-pic) + var(--home-place-gap) + var(--sp-6));
+}
+
 /* The place you are in: its actions under its name. */
 .home-place-row > .home-owned-actions {
   grid-row: 3;
@@ -10893,6 +10929,17 @@ header.top-bar + .sub { display: none; }
   .home-place-row:has(> .home-place-door) .home-place .home-place-words,
   .home-place-row:has(> .home-place-door) .home-place.is-here .home-place-words {
     padding-right: 0;
+  }
+
+  .home-place-row > .home-place-inside,
+  .home-place-row:has(> .home-place-door) > .home-place-inside {
+    grid-row: 3;
+    justify-self: start;
+    margin: 0 0 var(--sp-5) calc(var(--home-place-pic) + var(--home-place-gap) + var(--sp-6));
+  }
+
+  .home-place-row:has(> .home-place-inside):not(:has(> .home-place-door)) .home-place-words {
+    padding-right: calc(32px + var(--home-place-gap));
   }
 
   .home-place-row > .home-pencil,
@@ -16521,6 +16568,8 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 @media (max-width: 680px) { [data-ui="modern"] #home-panel .home-place-row > .home-owned-actions { padding-left: var(--space-3); } }
 [data-ui="modern"] #home-panel .home-place-words small { color: var(--text-muted); font-size: var(--fs-s); }
 [data-ui="modern"] #home-panel .home-place-go { color: var(--accent); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
+:root.touch-phone #home-panel #home-body .home-place-inside > button { min-height: 44px; }
+[data-ui="modern"] #home-panel #home-body .home-place-inside > button { color: var(--accent); }
 [data-ui="modern"] #home-panel .home-place-door { border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface-raised); }
 [data-ui="modern"] #home-panel .home-door-opt { padding: var(--space-1) var(--space-2); border-left-color: var(--border-strong); color: var(--text); font-size: var(--fs-s); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
 [data-ui="modern"] #home-panel .home-door-opt:first-child { border-left: 0; }
