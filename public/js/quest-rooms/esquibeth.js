@@ -785,6 +785,9 @@ export function narrate(ctx, text, { width = 800 } = {}) {
   });
 }
 
+/** On a phone or a tablet: no keys to name. */
+const fingers = () => typeof document !== 'undefined' && /\btouch-(phone|tablet)\b/.test(document.documentElement?.className || '');
+
 /** The small line at the bottom of the screen ("Found 1 of 3 Notes"). */
 function bottomLine(ctx, text, ms = 3200, log = true) {
   if (log) ctx.activity(text);
@@ -1178,7 +1181,6 @@ function setupGrotto(ctx, stage, scene) {
     c.hitArea = new PIXI.Circle(0, 0, 18);
     c.eventMode = 'none';
     c.cursor = 'pointer';
-    c.on('pointertap', () => playNote(ctx, n));
     ctx.add(c, -5);
     d.sockets[n] = { c, plain, right, wrong, key, flashUntil: 0 };
   }
@@ -1409,6 +1411,21 @@ async function ghostPlayback(ctx) {
     d.entered = [];
     refreshSockets(ctx);
   }
+}
+
+/** How far from a note's middle a press still means it (world px): a finger is wider than a pointer. */
+export const NOTE_REACH = Object.freeze({ mouse: 20, touch: 34 });
+
+/** The found note nearest a press on the stone, or 0. */
+export function noteAt(sockets, found, { x, y, touch = false }) {
+  let best = 0;
+  let near = touch ? NOTE_REACH.touch : NOTE_REACH.mouse;
+  for (const n of found) {
+    const at = sockets?.[n]?.c || sockets?.[n];
+    const d = at ? Math.hypot(at.x - x, at.y - y) : Infinity;
+    if (d <= near) { near = d; best = n; }
+  }
+  return best;
 }
 
 /** The player plays one of the stone's notes. */
@@ -1831,6 +1848,19 @@ export const room = {
     return [];
   },
 
+  /**
+   * #2196: a press on a note plays it and nothing else. The stone's menu used to open as well, over the
+   * notes on a phone. While Esquibeth plays, the press waits rather than opening a menu of grey rows.
+   */
+  press(ctx, at) {
+    const d = ctx.data;
+    if (d?.phase !== 'song' || !d.layout) return false;
+    const n = noteAt(d.sockets, d.found, at);
+    if (!n) return false;
+    playNote(ctx, n);
+    return true;
+  },
+
   runVerb(ctx, target, verbId) {
     const d = ctx.data;
     if (target === d.button && verbId === 'press') {
@@ -1959,7 +1989,7 @@ export const room = {
     const found = d.found?.length || 0;
     const song = SONGS[stage] || [];
     let text = 'Find the notes.';
-    if (d.phase === 'song') text = d.ghostPlaying ? 'Listen to Esquibeth’s song.' : 'Play the song on the glyph (click the notes, or press 1-5 there).';
+    if (d.phase === 'song') text = d.ghostPlaying ? 'Listen to Esquibeth’s song.' : (fingers() ? 'Tap the notes on the glyph to play the song.' : 'Play the song on the glyph (click the notes, or press 1-5 there).');
     else if (d.phase === 'done') text = d.exitOpen ? 'Follow her path on through the rocks.' : 'The glyph wakes …';
     return {
       text,
@@ -2004,6 +2034,8 @@ export const room = {
     ctx.setData('esqRevealed', d.revealed ? '1' : '0');
     ctx.setData('esqConch', String(ctx.count('conch')));
     ctx.setData('esqMisses', String(d.misses || 0));
+    // Where the notes are in the drawn picture, for the check that taps them (#2196).
+    ctx.setData('esqSockets', d.phase === 'song' ? Object.entries(d.sockets || {}).map(([n, k]) => { const g = k.c.getGlobalPosition(); return `${n}:${Math.round(g.x)},${Math.round(g.y)}`; }).join(' ') : '');
     const gh = d.playbackGhost;
     ctx.setData('esqGhostSpr', gh && !gh.destroyed && gh.visible ? `${Math.round(gh.x)},${Math.round(gh.y)}` : '');
     ctx.setData('esqGiant', d.giant && !d.giant.destroyed ? `${d.giant.alpha.toFixed(2)}:${isLoaded(d.giant.texture) ? 'ok' : 'loading'}` : '');

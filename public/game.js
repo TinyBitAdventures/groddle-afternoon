@@ -13,14 +13,14 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=bf2eb133';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=17c498db';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=690496e3';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=7646fd5c';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=d491c4b6';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, ladderReach, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=1cb48301';
 import { createVogOverlay } from './js/vog-overlay.js?v=0d7f5039';
 import { createMovingOverlay } from './js/moving-overlay.js?v=dedb0cc5';
-import { createPromptStack } from './js/prompt-stack.js?v=542c7675';
+import { createPromptStack } from './js/prompt-stack.js?v=f2daf22d';
 import { createWindowStack } from './js/window-stack.js?v=27f4d8ca';
 import { installCanvasPointerGate } from './js/canvas-pointer-gate.js?v=77fe3b74';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, enterCardSummary, installEnterPrimary, questCardEnter, resetEnterHighlight, setEnterCancel } from './js/ui/enter-primary.js?v=b2611162';
@@ -676,7 +676,7 @@ import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v
 import { HOME_NAMES_TEXT } from './js/home-names.js?v=71835cad';
 import { PENCIL_SVG } from './js/features/home-names-feature.js?v=f3d83a79';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=a2a33831';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=ec64e495';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -1376,7 +1376,7 @@ import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, besideMenuX, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, hungMenuFloor, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=b15bc77b';
 import { sortPackRows } from './js/pack-verb-order.js?v=19809155';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
-import { createWorldTip, tipTapped } from './js/world-tip.js?v=211f6aca';
+import { createWorldTip, tipTapped } from './js/world-tip.js?v=97fdfaf4';
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=3392a3bc';
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=15666123';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
@@ -1385,7 +1385,7 @@ import { createItemInfoWindow } from './js/ui/item-info-window.js?v=5663eafc';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=323fdfe9';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=bd337c4f';
 import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=f204cb12';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=ff003b79';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=f8d8e97a';
 import { ticketPlayersLine } from './js/races.js?v=0e90e773'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
@@ -1403,7 +1403,7 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=d1379fcd';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=f627dbba';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=3e741e66';
 import * as textureUrls from './js/textures.js?v=fd83a729';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=fd83a729';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a1b0f089';
@@ -1427,7 +1427,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=8810a378';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=5eb2ef57';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -46313,6 +46313,12 @@ async function main() {
     // The press that closed a verb menu (VERBS) does nothing else, as the old shade's did; so does
     // the press that closed a signpost's arms menu (RIGHTCLICK R6).
     if (e.timeStamp === verbMenuClosedByPointerAt || e.timeStamp === worldCtxMenu?.closedByPressAt()) return;
+    const bounds = app.canvas.getBoundingClientRect();
+    const sx = (e.clientX - bounds.left) * (VIEW_W / bounds.width) + camTarget;
+    const sy = (e.clientY - bounds.top) * (VIEW_H / bounds.height) + (camY || 0);
+    // #2196: a quest room's own press comes first, before the label over the world and the street's things
+    // (Esquibeth's notes: a press plays one, even with "Tap" standing over it).
+    if (features.query('roomPress', { x: sx, y: sy, touch: e.pointerType === 'touch' }, engine) === true) return;
     // #1901: "Tap Conch" read as a button, but a finger on the words walked there instead. The label is
     // drawn over the world, so a tap on it is Act's press: the thing it names, or the chooser.
     if (e.pointerType === 'touch' && prompt?.promptEnter && tipTapped(worldTip?.rect(), e.clientX, e.clientY)) {
@@ -46320,9 +46326,6 @@ async function main() {
       pressAct();
       return;
     }
-    const bounds = app.canvas.getBoundingClientRect();
-    const sx = (e.clientX - bounds.left) * (VIEW_W / bounds.width) + camTarget;
-    const sy = (e.clientY - bounds.top) * (VIEW_H / bounds.height) + (camY || 0);
     // Chat 12-19: a finger's tap on a Glitchmas ornament names it (no hover on a phone), never the tree's
     // menu (glitchmas-tree-feature worldTap); x, y in the renderer's px, as the ornaments' bounds.
     if (e.pointerType === 'touch' && bounds.width && bounds.height) {

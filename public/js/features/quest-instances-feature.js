@@ -234,14 +234,14 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=d2dbc958'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=4affca01'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=a0d264a7'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=e52528d6'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=7d7825bd'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=be9836ea'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=80472d09'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=f0910797'),
   gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=d01ac289'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=f4ca9463'),
   penalty: () => import('../quest-rooms/penalty.js?v=75335f25'),
-  esquibeth: () => import('../quest-rooms/esquibeth.js?v=0b2e6ab9'),
+  esquibeth: () => import('../quest-rooms/esquibeth.js?v=a84d0b54'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=cc96a4ab'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=0c0fda6b'),
   firefly_whistle: () => import('../quest-rooms/firefly-whistle.js?v=744c96c0'),
@@ -2374,6 +2374,11 @@ export const questInstancesFeature = {
     const def = loaded.get(target.qiRoom);
     if (def?.world?.runVerb) return def.world.runVerb(worldContext(engine), target, verbId) === true;
     return false;
+  },
+
+  /** game.js worldPress: the room shown may take a press at a spot (world px) itself; null leaves it to the street. */
+  roomPress(at, engine) {
+    return run && room?.press?.(ctx, at) === true ? true : null;
   },
 
   /** World rooms may take over another feature's target (a subway door while a quest needs it). */
