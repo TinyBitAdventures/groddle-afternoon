@@ -89,8 +89,8 @@ const STYLE = `
 :root.touch-phone .idl-tools > :is(select, .combo) { flex: 1 1 40%; width: auto; min-width: 0; }
 `;
 
-/** The chip an idea's place wears: moss in the game, violet planned, quiet for the rest. */
-const CHIP = { built: 'on', planned: 'acc' };
+/** The chip an idea's place wears: moss in the game, quiet for the rest. */
+const CHIP = { built: 'on' };
 
 /** The words asked of the site: only what isn't its default, so the address stays short. */
 export function ideaQuery({ tab = '', area = '', q = '', sort = '', pics = false, built = false, page = 1 } = {}) {

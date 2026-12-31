@@ -49,7 +49,7 @@ describe('The Idea List: the store, the Yours join and the checks (php, throwawa
   });
 
   it('counts every idea and each status', () => {
-    assert.deepEqual(r.counts, { all: 4, built: 1, planned: 1, list: 1, glitch: 0, no: 1 });
+    assert.deepEqual(r.counts, { all: 4, built: 1, list: 2, glitch: 0, no: 1 }, 'what the Explainer calls planned is On the list');
   });
 
   it('Yours shows a player only the ideas from their own reports, never another player\'s', () => {
@@ -63,7 +63,7 @@ describe('The Idea List: the store, the Yours join and the checks (php, throwawa
 
   it('filters by status, area and words; a search is literal (% and _ are not wildcards)', () => {
     assert.deepEqual(r.all, [2, 3, 1, 4], 'the most asked for first, the newest first between equals');
-    assert.deepEqual(r.planned, [2]);
+    assert.deepEqual(r.list, [2, 3]);
     assert.deepEqual(r.map, [4]);
     assert.deepEqual(r.search, [2]);
     assert.deepEqual(r.searchLiteral, [2]);
@@ -124,7 +124,7 @@ describe('The Idea List: the store, the Yours join and the checks (php, throwawa
   it('refuses public words that read as private or break the house style', () => {
     const f = r.refusals;
     assert.equal(f.ok, null);
-    for (const k of ['dash', 'enDash', 'report', 'hash', 'gap', 'versionWords', 'path', 'link', 'team', 'status', 'area', 'versionNotBuilt', 'versionShape', 'reportsShape', 'shortTitle', 'longNote', 'num', 'picsOther', 'picsPath', 'picsShape']) {
+    for (const k of ['dash', 'enDash', 'report', 'hash', 'gap', 'versionWords', 'path', 'link', 'team', 'status', 'area', 'planned', 'versionNotBuilt', 'versionShape', 'reportsShape', 'shortTitle', 'longNote', 'num', 'picsOther', 'picsPath', 'picsShape']) {
       assert.equal(typeof f[k], 'string', `${k} is refused`);
     }
   });
@@ -245,10 +245,10 @@ describe('An idea\'s pictures open over the page, on the site and in the game (A
 describe('The Idea List in the game (Austin 2026-12-30)', () => {
   const read = (f) => readFileSync(join(root, f), 'utf8');
   it('asks for only what is not the list\'s usual, and links the same page on the site', async () => {
-    const { ideaQuery, ideaPageHref, isIdeaListLink } = await import('../public/js/ui/idea-list-window.js?v=3fad800e');
+    const { ideaQuery, ideaPageHref, isIdeaListLink } = await import('../public/js/ui/idea-list-window.js?v=1700e9bd');
     assert.equal(ideaQuery(), 'idea-list');
     assert.equal(ideaQuery({ tab: 'all', sort: 'asked', page: 1, q: '  ' }), 'idea-list?tab=all');
-    assert.equal(ideaQuery({ tab: 'planned', area: 'UI', q: ' a&b ', sort: 'new', pics: true, page: 3 }), 'idea-list?tab=planned&area=UI&q=a%26b&sort=new&pics=1&page=3');
+    assert.equal(ideaQuery({ tab: 'list', area: 'UI', q: ' a&b ', sort: 'new', pics: true, page: 3 }), 'idea-list?tab=list&area=UI&q=a%26b&sort=new&pics=1&page=3');
     assert.equal(ideaQuery({ tab: 'all', built: true }), 'idea-list?tab=all&built=1');
     assert.equal(ideaPageHref({ tab: 'built' }), '/chat/idea-list/?tab=built');
     const link = (href) => ({ getAttribute: () => href });

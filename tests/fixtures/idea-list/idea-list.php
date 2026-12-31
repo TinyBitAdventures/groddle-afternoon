@@ -54,7 +54,7 @@ try {
     $ticket(102, ADA);
     $ticket(201, BEA);
 
-    // Ada's two reports became ideas 1 (built) and 2 (planned); Bea's became 2 and 3; 4 came from chat only.
+    // Ada's two reports became ideas 1 (built) and 2 ('planned', from a list published before 12-30); Bea's became 2 and 3; 4 came from chat only.
     IdeaList::replaceAll($db, [
         $idea(1, 'built', [101]),
         $idea(2, 'planned', [102, 201], ['title' => 'A shared idea with 100% fun_stuff', 'pics' => ['2-0-before-aaaaaaaaaaaa.webp', '2-1-idea-bbbbbbbbbbbb.webp']]),
@@ -77,7 +77,7 @@ try {
     $out['hiddenWords'] = [IdeaListPages::hiddenWords(1), IdeaListPages::hiddenWords(1200)];
     $out['yoursAda'] = IdeaList::page($db, null, '', '', ADA, 1, 50)['rows'];
     $out['yoursBea'] = $ids(IdeaList::page($db, null, '', '', BEA, 1, 50));
-    $out['planned'] = $ids(IdeaList::page($db, 'planned', '', '', 0, 1, 50));
+    $out['list'] = $ids(IdeaList::page($db, 'list', '', '', 0, 1, 50));
     $out['map'] = $ids(IdeaList::page($db, null, 'map', '', 0, 1, 50));
     $out['search'] = $ids(IdeaList::page($db, null, '', 'shared', 0, 1, 50));
     $out['searchLiteral'] = $ids(IdeaList::page($db, null, '', '100%', 0, 1, 50));
@@ -115,7 +115,8 @@ try {
         'team' => IdeaList::refusal(['note' => 'Austin said yes'] + $ok),
         'status' => IdeaList::refusal(['status' => 'liked'] + $ok),
         'area' => IdeaList::refusal(['area' => 'secret'] + $ok),
-        'versionNotBuilt' => IdeaList::refusal(['status' => 'planned'] + $ok),
+        'versionNotBuilt' => IdeaList::refusal(['status' => 'list'] + $ok),
+        'planned' => IdeaList::refusal(['status' => 'planned', 'version' => ''] + $ok),
         'versionShape' => IdeaList::refusal(['version' => '0.100'] + $ok),
         'reportsShape' => IdeaList::refusal(['reports' => ['#5']] + $ok),
         'shortTitle' => IdeaList::refusal(['title' => 'Hi'] + $ok),
