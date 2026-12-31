@@ -12,4 +12,7 @@ it('Series 1, Series 2, then the Case, each once at its price', () => {
   assert.deepEqual(rows.slice(at, at + 3).map((o) => [o.classTsid, o.cost]), [['cubimal_package', 5500], ['cubimal_package_2', 5500], ['bag_cubimal_case', 550]]);
   assert.equal(rows.filter((o) => o.classTsid === 'cubimal_package_2').length, 1);
   assert.equal(rows.length, 25);
+  // The window shows four to a row, without the tongs (this remake sells none here): both boxes end the first.
+  assert.deepEqual(rows.slice(at - 2, at).map((o) => o.classTsid), ['dice', 'dice_12sided']);
+  assert.equal(rows[at + 3].classTsid, 'fortune_cookie');
 });

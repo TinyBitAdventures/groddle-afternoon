@@ -123,8 +123,12 @@ for (const [rawId, meta] of Object.entries(KEEP)) {
   if (Number(rawId) === 6 || Number(rawId) === 12) moveAfter('seed_parsnip', 'seed_onion');
   if (Number(rawId) === 12) moveAfter('parsnip', 'onion');
   // I1377 (Austin 2026-12-31): the Toy Vendor's two Cubimal boxes stand side by side, the Cubimal Case after
-  // them. Tiny Speck's list has Series 2 among the party packs (catalog_stores.js 1435); nothing else moves.
-  if (Number(rawId) === 19) moveAfter('cubimal_package_2', 'cubimal_package');
+  // them. Tiny Speck's list has Series 2 among the party packs (catalog_stores.js 1435). The Fortune Cookie goes
+  // after the Case, so both boxes are on the window's first row of four; nothing else moves.
+  if (Number(rawId) === 19) {
+    moveAfter('cubimal_package_2', 'cubimal_package');
+    moveAfter('fortune_cookie', 'bag_cubimal_case');
+  }
   stores.push({
     storeId: Number(rawId),
     ...meta,

@@ -1917,12 +1917,6 @@ export const STORE_CATALOG = Object.freeze([
         "desc": "This die has 12 sides. One for every Giant, plus a mystery guest."
       },
       {
-        "classTsid": "fortune_cookie",
-        "label": "Fortune Cookie",
-        "cost": 220,
-        "desc": "Comes with or without a note inside. Add your own and give it to a friend!"
-      },
-      {
         "classTsid": "cubimal_package",
         "label": "Cubimal Series 1 Box",
         "cost": 5500,
@@ -1939,6 +1933,12 @@ export const STORE_CATALOG = Object.freeze([
         "label": "Cubimal Case",
         "cost": 550,
         "desc": "For keeping your Cubimals in peak condition."
+      },
+      {
+        "classTsid": "fortune_cookie",
+        "label": "Fortune Cookie",
+        "cost": 220,
+        "desc": "Comes with or without a note inside. Add your own and give it to a friend!"
       },
       {
         "classTsid": "emotional_bear",
