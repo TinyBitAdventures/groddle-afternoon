@@ -100,7 +100,7 @@ export const HOME_STREET_TEXT = Object.freeze({
   // SignpostDialog.as 85, 37, 541; main.js 6974, 6979, 6987.
   signpost: 'Signpost',
   editTitle: 'Edit your signpost',
-  emptyArm: 'Click to add a friend',
+  emptyArm: 'Add a friend',
   removeConfirm: (name) => `Are you sure you want to remove ${name} from your signpost?`,
   notAtHome: 'You are not at home',
   couldNotAdd: 'Could not add neighbor',
@@ -112,6 +112,11 @@ export const HOME_STREET_TEXT = Object.freeze({
   editTip: "Put your friends' homes on your signpost",
   chooseFriend: 'Choose a friend for this arm:',
   noFriends: 'Add some friends first (Menu, Buddies), then you can put their homes on your signpost.',
+  // I1113: the post itself in that window (js/ui/friends-signpost.js).
+  signHow: 'Press a sign to change it',
+  changeSign: (name) => `${name}. Change this sign`,
+  removeSign: (name) => `Take ${name} off your signpost`,
+  chooseInstead: (name) => `Choose a friend to take ${possessive(name)} place:`,
   remove: 'Remove',
   done: 'Done',
   noArms: "Nobody's home is on this signpost yet.",

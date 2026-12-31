@@ -140,6 +140,7 @@ import {
   signpostCandidates,
   signpostFaces,
 } from '../home-street-mp.js?v=8fd96027';
+import { FRIENDS_SIGNPOST_STYLE, friendsSignpost } from '../ui/friends-signpost.js?v=00000000';
 import { standOnFeet } from '../sprite-feet.js?v=29899463';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=6b274150';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -244,7 +245,7 @@ const STYLE = `
 .hs-shade { position: fixed; inset: 0; z-index: calc(var(--z-screen) + 2); display: grid; place-items: center; padding: var(--sp-8); background: color-mix(in srgb, var(--c-sage-23) 45%, transparent); }
 .hs-shade[hidden] { display: none; }
 .hs-panel { width: min(26rem, 100%); max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow: auto; overscroll-behavior: contain; border-radius: var(--radius-2xl); padding: var(--sp-8) var(--sp-9) var(--sp-9);
-  background: var(--surface-card); color: var(--c-sand-28); box-shadow: var(--shadow-3); font: var(--fs-base)/var(--lh-loose) var(--font-system); }
+  background: var(--surface-card); color: var(--c-sand-28); box-shadow: var(--shadow-3); font: var(--fs-base)/var(--lh-loose) var(--font-ui); }
 .hs-shade.is-beside { background: none; }
 .hs-shade.is-beside .hs-panel { position: fixed; width: 15rem; }
 .hs-shade.is-beside.is-row .hs-panel { width: min(26rem, calc(100vw - 2 * var(--sp-4))); padding: var(--sp-5) var(--sp-7); }
@@ -1462,7 +1463,7 @@ function createSession(engine, client) {
 
   // —— The signpost dialog (SignpostDialog.as) ——
   const style = el('style', { id: 'hs-css' });
-  style.textContent = STYLE;
+  style.textContent = STYLE + FRIENDS_SIGNPOST_STYLE;
   document.head.append(style);
   const shade = el('div', { class: 'hs-shade', hidden: true, 'data-hs-shade': '' });
   const panel = el('div', { class: 'hs-panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'hs-title', 'data-hs-panel': '' });
@@ -1511,12 +1512,13 @@ function createSession(engine, client) {
     n.textContent = text || '';
   }
 
-  function openSignpost(choosingFor = null) {
+  /** The arms, or (`choosingFor`) the friends one can hold. `at`: the arm the keyboard is put on, the one just seen to. */
+  function openSignpost(choosingFor = null, at = 0) {
     if (where() !== 'street') return notice(T.notAtHome, 2600);
     const arms = signpostArms(own.neighbors || []);
     openPanel('signpost', T.editTitle, (p) => {
       if (choosingFor != null) {
-        p.append(el('p', {}, T.chooseFriend));
+        p.append(el('p', {}, arms[choosingFor] ? T.chooseInstead(arms[choosingFor].name) : T.chooseFriend));
         const friends = signpostCandidates(globalThis.groddleBuddies?.list?.buddies || [], own.neighbors || []);
         if (!friends.length) p.append(el('p', {}, T.noFriends));
         const ul = el('ul', { 'data-hs-friends': '' });
@@ -1531,31 +1533,22 @@ function createSession(engine, client) {
         p.append(ul);
         const actions = el('div', { class: 'hs-actions' });
         const back = el('button', { type: 'button', class: 'hs-act' }, 'Back');
-        back.addEventListener('click', () => openSignpost());
+        back.addEventListener('click', () => openSignpost(null, choosingFor));
         actions.append(back);
         p.append(actions);
         return;
       }
-      const ul = el('ul', { 'data-hs-arms': '' });
-      arms.forEach((n, i) => {
-        const li = el('li', { 'data-hs-arm': String(i) });
-        li.append(el('span', { class: `hs-what${n ? '' : ' is-empty'}` }, n ? n.name : T.emptyArm));
-        const b = el('button', { type: 'button', class: 'hs-act', [`data-hs-${n ? 'remove' : 'add'}`]: String(i) }, n ? T.remove : 'Add');
-        b.disabled = busy;
-        b.addEventListener('click', () => (n ? confirmRemove(n) : openSignpost(i)));
-        li.append(b);
-        ul.append(li);
-      });
-      p.append(ul);
+      p.append(el('p', { class: 'hs-post-how' }, T.signHow), friendsSignpost(el, { arms, busy, T, onSign: (i) => openSignpost(i), onRemove: confirmRemove }));
       const actions = el('div', { class: 'hs-actions' });
       const done = el('button', { type: 'button', class: 'hs-act' }, T.done);
       done.addEventListener('click', closePanel);
       actions.append(done);
       p.append(actions);
     });
+    if (choosingFor == null) panel.querySelector(`[data-hs-arm="${at}"] .hs-sign`)?.focus();
   }
 
-  async function signpostChange(run, ok) {
+  async function signpostChange(run, ok, at) {
     if (busy) return;
     busy = true;
     let changed = false;
@@ -1575,18 +1568,18 @@ function createSession(engine, client) {
     }
     // Ticket 56: back to the arms once the change is done, so their Add and Remove buttons are live
     // (drawn while still busy, they stayed disabled until the panel was closed and opened again).
-    if (changed) openSignpost();
+    if (changed) openSignpost(null, at);
   }
 
   function addNeighbor(position, friend) {
-    return signpostChange(() => site.addNeighbor(position, friend.id), () => engine.pushActivity?.(`You put ${homeStreetName(friend.name)} on your signpost.`));
+    return signpostChange(() => site.addNeighbor(position, friend.id), () => engine.pushActivity?.(`You put ${homeStreetName(friend.name)} on your signpost.`), position);
   }
 
   function confirmRemove(n) {
-    const yes = () => signpostChange(() => site.removeNeighbor(n.position), () => engine.pushActivity?.(`You took ${homeStreetName(n.name)} off your signpost.`));
+    const yes = () => signpostChange(() => site.removeNeighbor(n.position), () => engine.pushActivity?.(`You took ${homeStreetName(n.name)} off your signpost.`), n.position);
     if (!engine.prompt) return yes();
     closePanel();
-    engine.prompt({ modal: true, text: T.removeConfirm(n.name), choices: [{ label: T.yes, value: true }, { label: T.no, value: false }], onChoice: (v) => (v === true ? yes() : openSignpost()) });
+    engine.prompt({ modal: true, text: T.removeConfirm(n.name), choices: [{ label: T.yes, value: true }, { label: T.no, value: false }], onChoice: (v) => (v === true ? yes() : openSignpost(null, n.position)) });
     return true;
   }
 

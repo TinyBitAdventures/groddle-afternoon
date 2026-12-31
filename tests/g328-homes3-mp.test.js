@@ -76,7 +76,7 @@ describe('the signpost: friends\' homes on its arms (locations/home.js)', () => 
   });
   it('uses the client\'s words (SignpostDialog.as) and the server\'s (main.js)', () => {
     assert.equal(T.editTitle, 'Edit your signpost');
-    assert.equal(T.emptyArm, 'Click to add a friend');
+    assert.equal(T.emptyArm, 'Add a friend'); // I1113: SignpostDialog.as 37 said 'Click to add a friend'
     assert.equal(T.removeConfirm('Bo'), 'Are you sure you want to remove Bo from your signpost?');
     assert.equal(T.couldNotAdd, 'Could not add neighbor');
   });
