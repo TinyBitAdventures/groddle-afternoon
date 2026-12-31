@@ -95,6 +95,10 @@ import { hellFeature } from './hell-feature.js?v=40475224';
 import { postReachY } from '../street-model.js?v=4ded635c';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
 import { offMapStreet } from '../map-graph.js?v=b6ec567e';
+import { routeChatLink } from '../chat-game-links.js?v=da4855c4';
+import { setRouteStreetNames } from '../chat-links.js?v=abc82c0a';
+import { namedPlace } from '../named-place.js?v=00000000';
+import { ROUTE_CARD_TEXT, openRouteCard } from '../ui/route-card.js?v=00000000';
 import {
   ROUTE_COLOR,
   ROUTE_COLOR_CSS,
@@ -115,6 +119,7 @@ import {
   graphKey,
   hopsText,
   legText,
+  cleanRouteName,
   cleanSavedRoutes,
   loadSavedRoutes,
   hubRouteDrawing,
@@ -763,7 +768,75 @@ function shareRouteData(engine, opts = {}) {
       });
     }
   } catch { /* ignore */ }
-  return { ok: true, code, url, stops, name };
+  // I1371: what Share copies: a link for chat, its name in plain words (js/chat-game-links.js).
+  const known = stops.filter((t) => namedPlace(t, engine));
+  const link = routeChatLink(known, name || endsName(known, engine))?.markup || '';
+  return { ok: true, code, url, link, stops, name };
+}
+
+/** "Estevan Hummock to Gregarious Grange": a route with no name of its own. */
+function endsName(stops, engine) {
+  const ends = [stops[0], stops.at(-1)].map((t) => namedPlace(t, engine)?.label || '');
+  return ends[0] ? ROUTE_CARD_TEXT.between(...ends) : '';
+}
+
+/** Share: the route's link on the clipboard, or its words in the toast where the clipboard is shut. */
+function shareRoute(engine, opts = {}) {
+  const shared = shareRouteData(engine, opts);
+  if (!shared.ok) {
+    engine.toast?.(shared.error || 'Could not share route.', 2600);
+    return;
+  }
+  const words = shared.link || shared.code;
+  copyShareText(words).then((copied) => {
+    engine.toast?.(copied ? ROUTE_TEXT.shared : `Share code: ${words}`, 3400);
+  });
+}
+
+/** Who said the line a link stands in, as the line names them ('You' for your own), or ''. */
+function sharerOf(link) {
+  const who = link?.closest?.('.social-msg, li')?.firstElementChild;
+  return who && !who.contains(link) && /^(?:B|STRONG)$/.test(who.tagName) ? String(who.textContent || '').replace(/:\s*$/, '').trim().slice(0, 40) : '';
+}
+
+/**
+ * I1371: the card of a route another player shared: only streets everybody finds on the Map, by the game's names. Your own
+ * route stays until Start route. True when it opened.
+ */
+function openSharedRoute(engine, { stops = [], name = '', link = null, keys = false } = {}) {
+  const known = stops.map((t) => namedPlace(t, engine)).filter(Boolean);
+  if (!known.length) {
+    engine.toast?.(ROUTE_TEXT.importNoValidStops, 3200);
+    return false;
+  }
+  const tsids = known.map((p) => p.tsid);
+  const say = (words) => {
+    engine.toast?.(words, 3400);
+    engine.pushActivity?.(words);
+  };
+  const title = cleanRouteName(name);
+  openRouteCard({
+    name: title,
+    by: sharerOf(link),
+    stops: known,
+    replaces: Boolean(state.route && !state.route.arrivedAt),
+    link,
+    keys,
+    onStart: () => {
+      loadGraph().then(() => {
+        const res = setStops(engine, tsids, { name: title || endsName(tsids, engine), source: 'player' });
+        if (!res.ok) engine.toast?.(res.error || ROUTE_TEXT.importInvalid, res.gated ? 6000 : 3200);
+        else say(`Route started: ${res.route?.routeName || title} (${res.stopCount} ${res.stopCount === 1 ? 'stop' : 'stops'}).`);
+      });
+    },
+    onSave: () => {
+      const res = saveCurrentOrGivenRoute(engine, { name: title || endsName(tsids, engine), stops: tsids });
+      if (res.ok) say(ROUTE_TEXT.kept(res.route.name));
+      else engine.toast?.(res.error || ROUTE_TEXT.importInvalid, 3400);
+      return Boolean(res.ok);
+    },
+  });
+  return true;
 }
 
 async function copyShareText(text) {
@@ -1745,14 +1818,7 @@ function ensureGps(engine) {
     });
   }
   el.querySelector('[data-route-gps-share]').addEventListener('click', () => {
-    const shared = shareRouteData(engine);
-    if (!shared.ok) {
-      engine.toast?.(shared.error || 'Could not share route.', 2600);
-      return;
-    }
-    copyShareText(shared.code).then((copied) => {
-      engine.toast?.(copied ? 'Route code copied to clipboard.' : `Share code: ${shared.code}`, 3400);
-    });
+    shareRoute(engine);
   });
   el.querySelector('.route-gps-fold').addEventListener('click', () => {
     setLegsOpen(engine, false);
@@ -2593,16 +2659,9 @@ function buildRoutePlanner(engine) {
     shareBtn.type = 'button';
     shareBtn.dataset.routeShareActive = '';
     shareBtn.textContent = 'Share';
-    shareBtn.title = 'Copy a shareable route code';
+    shareBtn.title = ROUTE_TEXT.shareTip;
     shareBtn.addEventListener('click', () => {
-      const shared = shareRouteData(engine);
-      if (!shared.ok) {
-        engine.toast?.(shared.error || 'Could not share route.', 2600);
-        return;
-      }
-      copyShareText(shared.code).then((copied) => {
-        engine.toast?.(copied ? 'Route code copied to clipboard.' : `Share code: ${shared.code}`, 3400);
-      });
+      shareRoute(engine);
     });
     qActs.appendChild(shareBtn);
   }
@@ -2747,11 +2806,7 @@ function buildRoutePlanner(engine) {
       shareBtn.textContent = 'Share';
       shareBtn.dataset.savedRouteShare = item.id;
       shareBtn.addEventListener('click', () => {
-        const shared = shareRouteData(engine, { id: item.id });
-        if (!shared.ok) return;
-        copyShareText(shared.code).then((copied) => {
-          engine.toast?.(copied ? `Copied route code for ${item.name}.` : `Share code: ${shared.code}`, 3400);
-        });
+        shareRoute(engine, { id: item.id });
       });
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
@@ -3105,13 +3160,11 @@ function urlRouteSetup(engine) {
   } catch { /* ignore */ }
   if (!candidate) return;
   urlRouteDone = true;
-  loadGraph().then(() => {
-    const res = importRouteFromText(engine, { input: candidate });
-    if (res?.ok) {
-      const msg = `Loaded shared route${res.route?.routeName ? `: ${res.route.routeName}` : ''} (${res.stopCount} ${res.stopCount === 1 ? 'stop' : 'stops'}).`;
-      engine.toast?.(msg, 3600);
-      engine.pushActivity?.(msg);
-    }
+  // I1371: it shows its card, and your own route stays until you say so. Its name is not shown: no word filter has read an address.
+  loadGraph().then(() => engine.afterStreetCard?.()).then(() => {
+    const decoded = decodeRouteShare(candidate, { validStreet: (t) => validKnownStreet(engine, t) });
+    if (decoded.ok) openSharedRoute(engine, { stops: decoded.stops });
+    else engine.toast?.(decoded.error, 3600);
   });
 }
 
@@ -3269,7 +3322,13 @@ export const mapRoutesFeature = {
     demoTries = 0;
     canvasBound = false;
     auto = { at: 0, key: '' };
+    setRouteStreetNames((t) => namedPlace(t, engine)?.label || '');
     loadGraph().then(() => refresh(engine));
+  },
+
+  /** I1371, a route's link clicked in chat (chat-game-links-feature): its card. */
+  openSharedRoute(what, engine) {
+    return openSharedRoute(engine, what);
   },
 
   save() {

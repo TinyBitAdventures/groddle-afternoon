@@ -12,7 +12,7 @@
  * - A click on a link in chat (js/chat-links.js bindChatLinks sends groddle:chat-game-link): an item
  *   opens its Get Info window (engine.openItemInfo, or a feature answering showItemInfo), else its Encyclopedia
  *   page; a place opens the Map on its region with the street found (game.js openLocationLink, as a
- *   quest's place link does: TSLinkedTextField.as 141-162).
+ *   quest's place link does: TSLinkedTextField.as 141-162); a route shows its card (I1371, map-routes-feature openSharedRoute).
  *
  * QA: canvas chatLinkMade (the last link put in the box: kind:id), chatLinkSent (links in the last line
  * sent), chatLinkOpened (kind:id of the last one clicked).
@@ -22,13 +22,16 @@ import { ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { IM_PREFIX } from '../player-im.js?v=3c7b9619';
 import {
   GAME_LINK_TEXT,
+  GAME_LINK_WRAP,
   expandChatLinks,
   forgetChatLinks,
+  gameLinkSegments,
   itemChatLink,
   locationChatLink,
   pendingChatLinks,
   readGameLink,
   rememberChatLink,
+  routeChatLink,
 } from '../chat-game-links.js?v=da4855c4';
 import { CHAT_MAX_CHARS } from '../ui/chat-input.js?v=d93172fe';
 import { GAME_LINK_EVENT } from '../chat-links.js?v=abc82c0a';
@@ -84,6 +87,24 @@ export function expandForSend(text, social = engineRef?.social) {
   return expandChatLinks(text, pendingChatLinks(), { max: CHAT_MAX_CHARS });
 }
 
+/** I1371: a copied link pasted in the chat box reads "[Route: Meadow round]" there, as one the game put there itself; an IM keeps what was pasted. */
+export function onPaste(e, social = engineRef?.social) {
+  const box = e?.target?.closest?.(CHAT_BOXES);
+  const text = e?.clipboardData?.getData?.('text/plain') || '';
+  if (!box || !text.includes(GAME_LINK_WRAP) || showingIm(social) || typeof box.setRangeText !== 'function') return;
+  const links = [];
+  const words = gameLinkSegments(text).map((seg) => {
+    const link = seg.link?.kind === 'route' && seg.name ? routeChatLink(seg.link.stops, seg.name) : null;
+    if (link) links.push(link);
+    return link?.display || (seg.link ? null : seg.text);
+  });
+  if (!links.length || words.includes(null)) return;
+  e.preventDefault();
+  box.setRangeText(words.join(''), box.selectionStart ?? box.value.length, box.selectionEnd ?? box.value.length, 'end');
+  for (const link of links) rememberChatLink(link);
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 function onSubmit(e) {
   const form = e?.target;
   if (!form || form.id !== 'local-chat-form') return;
@@ -114,6 +135,10 @@ export function followChatLink(engine, detail) {
     engine.openEncyclopedia?.({ id: link.id, name });
     return true;
   }
+  if (link.kind === 'route') {
+    // I1371: the route's card; nothing of yours changes until a button in it is pressed.
+    return Boolean(engine.query?.('openSharedRoute', { stops: link.stops, name: detail?.name || '', link: detail?.link || null, keys: detail?.keys === true }, engine));
+  }
   if (link.kind === 'race_accept') {
     return Boolean(engine.query?.('acceptRaceChallenge', Number(link.id), engine));
   }
@@ -125,6 +150,7 @@ function bind(engine) {
   bound = true;
   // In the capture phase on the window: before the drawer, the groups, the party and the game read the box.
   window.addEventListener('submit', onSubmit, true);
+  window.addEventListener('paste', (e) => onPaste(e), true);
   window.addEventListener(GAME_LINK_EVENT, (e) => followChatLink(engineRef || engine, e.detail));
   // The box emptied by hand: the links asked for go too (InputField.as 388-392).
   globalThis.document?.addEventListener?.('input', (e) => {

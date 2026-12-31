@@ -50,7 +50,7 @@ export default {
       h: 'Shortest, or streets only',
       p: [
         'A route is the shortest there is, and that can mean a subway ride. If you would rather walk and see the sights, press **Streets only**.',
-        '**Routes** opens the planner: up to 8 stops in a row, and routes you can save, name and share with a code.',
+        '**Routes** opens the planner: up to 8 stops in a row, and routes you can save and name. **Share** copies a link for chat: whoever clicks it sees the streets first, then starts the route or saves it.',
       ],
       demo: {
         q: 'routedemo=GLI23TBNDHD19F2',

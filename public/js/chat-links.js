@@ -29,7 +29,7 @@
  * draws a line; bindChatLinks(root) answers clicks on the links under root.
  */
 
-import { gameLinkSegments, hasGameLink } from './chat-game-links.js?v=da4855c4';
+import { gameLinkSegments, hasGameLink, routeLinkText } from './chat-game-links.js?v=da4855c4';
 import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=f26b0728';
 import { mentionSegments } from './chat-mentions.js?v=3adc784d';
 import { OPAQUE, chatBlocks, styleRanges } from './chat-style.js?v=ca497465';
@@ -199,7 +199,11 @@ const restIsSnaps = (segs, i, hosts) => segs.slice(i).every((s) => !s.game && (s
 /** A line's pieces in order: words, addresses (linkSegments) and links to an item or a place ({ text, game }). */
 function linePieces(text, homeHosts) {
   if (!hasGameLink(text)) return linkSegments(text, { homeHosts });
-  return gameLinkSegments(text).flatMap((seg) => (seg.link ? [{ text: seg.text, game: seg }] : linkSegments(seg.text, { homeHosts })));
+  return gameLinkSegments(text).flatMap((seg) => {
+    if (!seg.link) return linkSegments(seg.text, { homeHosts });
+    const game = seg.link.kind === 'route' ? knownRoute(seg) : seg;
+    return [game ? { text: game.text, game } : { text: seg.typed }];
+  });
 }
 
 /** I1336: [words](address), as the boards have it: the link reads the words. An address as the words stays as typed, so none hides another. */
@@ -431,6 +435,24 @@ function gameLinkLabel(link, fallback) {
   }
 }
 
+/**
+ * I1371: which of a route's streets the game can name (set once by features/map-routes-feature.js); the website's chat has
+ * no streets to look in and draws the route as it came.
+ */
+let streetNamer = null;
+export function setRouteStreetNames(fn) {
+  streetNamer = typeof fn === 'function' ? fn : null;
+}
+/** A route's piece with the streets the game knows, an old code named by its first and last; null when it knows none. */
+function knownRoute(seg) {
+  if (!streetNamer) return seg;
+  const known = seg.link.stops.map((t) => [t, streetNamer(t)]).filter(([, label]) => label);
+  if (!known.length) return null;
+  const stops = known.map(([t]) => t);
+  const ends = [...new Set([known[0][1], known.at(-1)[1]])].join(' to ');
+  return { ...seg, link: { kind: 'route', id: stops.join(','), stops }, text: routeLinkText(seg.name || ends, stops.length) };
+}
+
 /** A link to an item or a place: an <a> the game follows (bindChatLinks), never the browser. */
 function gameLinkElement(doc, seg, gameLabel) {
   const a = doc.createElement('a');
@@ -440,12 +462,13 @@ function gameLinkElement(doc, seg, gameLabel) {
   a.setAttribute('data-game-link', seg.link.kind);
   a.setAttribute('data-game-id', seg.link.id);
   a.setAttribute('title', GAME_LINK_TIPS[seg.link.kind] || '');
-  a.textContent = gameLabel(seg.link, seg.text);
+  if (seg.link.kind === 'route') a.setAttribute('data-game-name', seg.name);
+  a.textContent = seg.link.kind === 'route' ? seg.text : gameLabel(seg.link, seg.text);
   return a;
 }
 
 /** The tips on links to items and places (ours: what a click does). */
-export const GAME_LINK_TIPS = Object.freeze({ item: 'Get info', location: 'Show on the map', race_accept: 'Accept race challenge' });
+export const GAME_LINK_TIPS = Object.freeze({ item: 'Get info', location: 'Show on the map', race_accept: 'Accept race challenge', route: 'See the route' });
 
 /**
  * Makes the addresses in `root`'s text links, in place (an Activity entry that repeats what someone
@@ -626,7 +649,7 @@ export function bindChatLinks(root, { doc = globalThis.document, win = globalThi
       e.preventDefault();
       e.stopPropagation();
       if (e.type === 'click') {
-        const detail = { kind: g.getAttribute('data-game-link'), id: g.getAttribute('data-game-id'), label: g.textContent };
+        const detail = { kind: g.getAttribute('data-game-link'), id: g.getAttribute('data-game-id'), label: g.textContent, name: g.getAttribute('data-game-name') || '', link: g, keys: e.detail === 0 };
         win.dispatchEvent?.(new (win.CustomEvent || globalThis.CustomEvent)(GAME_LINK_EVENT, { detail }));
       }
       return;

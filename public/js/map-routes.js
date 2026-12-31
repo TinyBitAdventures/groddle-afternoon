@@ -62,6 +62,7 @@
 import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, noWayThere, roadsInto, roadsOut, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=f8e1e050';
 import { DOOR_KEYS, DOOR_TEXT } from './doors.js?v=c68aff30';
 import { normalizeGoal } from './map-errand.js?v=cc62870c';
+import { GAME_LINK_WRAP, gameLinkSegments } from './chat-game-links.js?v=da4855c4';
 
 /**
  * R11 (G969): the graph and its walks live in js/street-graph.js, closed roads included; these
@@ -132,6 +133,9 @@ export const ROUTE_TEXT = Object.freeze({
   savedFull: 'You already have 20 saved routes. Delete one to save another.',
   savedEmpty: 'No saved routes yet. Add stops and save your favorite runs.',
   saveNeedRoute: 'Set a destination or add stops before saving a route.',
+  shared: 'Route link copied. Paste it in chat.',
+  shareTip: 'Copy a link to this route for chat',
+  kept: (name) => `Saved for later: ${name}. Find it in Routes on the Map.`,
   importTooLong: 'That route code is too long to import.',
   importInvalid: 'That does not look like a valid route code or link.',
   importNoValidStops: 'No valid streets were found in that route code.',
@@ -364,7 +368,7 @@ export function createRouteState() {
   return { route: null, previous: null, reached: 0, lastCleared: '' };
 }
 
-function cleanRouteName(name) {
+export function cleanRouteName(name) {
   return String(name ?? '')
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/[—–]/g, '-')
@@ -1661,7 +1665,12 @@ export function decodeRouteShare(raw, { validStreet = null, maxLength = ROUTE_SH
   let rawStopPart = '';
   let rawNamePart = '';
 
-  if (text.toLowerCase().startsWith(ROUTE_SHARE_PREFIX)) {
+  // I1371: the link Share copies, pasted in the box; its name is plain words already.
+  const chat = text.startsWith(GAME_LINK_WRAP) ? gameLinkSegments(text)[0] : null;
+  if (chat?.link?.kind === 'route') {
+    rawStopPart = chat.link.id;
+    rawNamePart = encodeURIComponent(chat.name);
+  } else if (text.toLowerCase().startsWith(ROUTE_SHARE_PREFIX)) {
     let body = text.slice(ROUTE_SHARE_PREFIX.length);
     if (/^v1:/i.test(body)) body = body.slice(3);
     const pipe = body.indexOf('|');
