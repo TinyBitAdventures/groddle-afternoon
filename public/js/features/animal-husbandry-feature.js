@@ -85,8 +85,8 @@ import { isItemSolid } from '../street-model.js?v=4ded635c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=2d1236e3';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=89913fb2';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=4315f7d5';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=29899463';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
   BABY_ANIMALS,
@@ -160,7 +160,7 @@ import { flightGroundFor } from '../street-ecology.js?v=336098c7';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=88712f6a';
+import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=51022202';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=d20f70c1';

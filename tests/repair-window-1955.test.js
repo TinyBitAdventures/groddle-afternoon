@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { bindToolInventory, createToolConditionState, finishToolRepair, moveToolCopy, repairToolCondition, setToolRemaining, startToolRepair, tickToolRepair, toolCopies } from '../public/js/tools.js?v=80a326a2';
-import { REPAIR_TEXT, createRepairRunner, repairOpts, repairRows, saysToolBroke, wearTone } from '../public/js/tool-repairs.js?v=12d12e4a';
-import { repairRowView, repairSummary } from '../public/js/ui/repair-window.js?v=21c76e9e';
+import { bindToolInventory, createToolConditionState, finishToolRepair, moveToolCopy, repairToolCondition, setToolRemaining, startToolRepair, tickToolRepair, toolCopies } from '../public/js/tools.js?v=4c56dd02';
+import { REPAIR_TEXT, createRepairRunner, repairOpts, repairRows, saysToolBroke, wearTone } from '../public/js/tool-repairs.js?v=dff36d3a';
+import { repairRowView, repairSummary } from '../public/js/ui/repair-window.js?v=80ddefa0';
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 

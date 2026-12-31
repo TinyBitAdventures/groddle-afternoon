@@ -2680,7 +2680,7 @@
       "play/whats-new/tablet.webp": "0e1e0059",
       "play/whats-new/winter-haven.webp": "49360925",
       "restoration/animations/data.json": "042056a6",
-      "restoration/gaps.json": "37b7b504",
+      "restoration/gaps.json": "96d11bd4",
       "restoration/made.json": "be3ea78b",
       "world/data.json": "d2a8d2d0",
       "world/preview.webp": "6c0f58fd",

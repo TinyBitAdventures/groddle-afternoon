@@ -43,7 +43,7 @@
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
-import { sceneAnim } from '../deco-anim.js?v=f852b7e9';
+import { sceneAnim } from '../deco-anim.js?v=0aa147b3';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { FEELING_ROOM, WOOD } from './an-autumn-day-art.js?v=1b2e5dd0';
 

@@ -29,7 +29,7 @@
  */
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { chatLines } from './chat-lines.js?v=1b7abda1';
-import { setCopyTagSelf } from './copy-tags.js?v=feb6da36';
+import { setCopyTagSelf } from './copy-tags.js?v=4883dc8f';
 import { OID_RE } from './owed-book.js?v=fbbefb52';
 import { POSE_STATES } from './avatar-anims.js?v=6f84ecbc';
 

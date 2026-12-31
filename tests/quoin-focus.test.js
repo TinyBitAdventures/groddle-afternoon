@@ -13,9 +13,9 @@ import { IMAGINATION_UPGRADES as SOURCE } from '../public/js/imagination-data.js
 import { REMAKE_CARDS } from '../public/js/imagination-remake-cards.js?v=8c645e6a';
 import { QUOIN_TYPES } from '../public/js/quoins.js?v=42ba405b';
 import * as QF from '../public/js/quoin-focus.js?v=7d5916ba';
-import { MODERN_MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=cb2db0ea';
+import { MODERN_MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=162770bf';
 import { WINDOW_BUTTONS } from '../public/js/window-gate.js?v=15666123';
-import { QUOIN_FOCUS_MENU_ID, quoinFocusFeature as feature } from '../public/js/features/quoin-focus-feature.js?v=3afda59f';
+import { QUOIN_FOCUS_MENU_ID, quoinFocusFeature as feature } from '../public/js/features/quoin-focus-feature.js?v=339caf3f';
 
 const root = join(import.meta.dirname, '..');
 const none = QF.normalizeQuoinFocus();

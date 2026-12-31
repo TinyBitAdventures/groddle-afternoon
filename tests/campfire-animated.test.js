@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isAnimatedDeco } from '../public/js/deco-anim.js?v=f852b7e9';
+import { isAnimatedDeco } from '../public/js/deco-anim.js?v=0aa147b3';
 import { SNOWED_IN_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 import { WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=b00dd0c7';
 import { LAYOUT as CAMP_ART } from '../public/js/quest-rooms/juju-hideout-art.js?v=a7b1c5ae';

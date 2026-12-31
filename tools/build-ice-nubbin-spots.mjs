@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { iceMaskSprites, iceNubbinReach, iceNubbinWallSpots } from '../public/js/ice-nubbin-walls.js?v=19f6e6f5';
-import { DECO_TWINS, SIGN_ARM_H, SIGN_POST_H, SIGN_SCALE } from '../public/js/street-render.js?v=d19b7340';
+import { DECO_TWINS, SIGN_ARM_H, SIGN_POST_H, SIGN_SCALE } from '../public/js/street-render.js?v=1f394ea0';
 import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=336098c7';
 import { worldToScreen } from '../public/js/street-model.js?v=4ded635c';
 import { fixedPictureBoxes } from './build-barnacle-wall-spots.mjs';

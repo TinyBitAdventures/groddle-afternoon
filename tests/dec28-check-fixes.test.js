@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createUserPath, stepUserPath, PATH_STALL_FRAMES } from '../public/js/user-path.js?v=fd8d03b8';
 import { stepAvatar } from '../public/js/avatar-step.js?v=bc7656c0';
 import { WORLD_DROP_RULES, dropFor } from '../public/js/world-drop.js?v=97e65ea4';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=bbb0b9a4';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=86d0e97e';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');

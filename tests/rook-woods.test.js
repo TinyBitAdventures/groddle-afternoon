@@ -39,11 +39,11 @@ import {
   recordCrusherHit,
   rookEggStateForProgress,
   rookWoodsGroundY,
-} from '../public/js/rook-woods.js?v=38cb5d45';
+} from '../public/js/rook-woods.js?v=3ec8f1fc';
 import {
   createToolConditionState,
   setToolRemaining,
-} from '../public/js/tools.js?v=80a326a2';
+} from '../public/js/tools.js?v=4c56dd02';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

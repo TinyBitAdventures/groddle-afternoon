@@ -28,12 +28,12 @@ import {
   bogApartmentBuildingFor,
   isBogApartmentStreet,
 } from '../public/js/bog-apartments.js?v=1f5b2a60';
-import { apartmentQuarterField, blockOf, isApartmentStreet, lotLabel, quarterOfStreet } from '../public/js/quarter.js?v=b9a3a827';
+import { apartmentQuarterField, blockOf, isApartmentStreet, lotLabel, quarterOfStreet } from '../public/js/quarter.js?v=d5034035';
 import { APARTMENT_TOWER_LOOKS, towerLook } from '../public/js/apartment-tower-look.js?v=3f16e591';
-import { blockMapStreet, offMapStreet } from '../public/js/map-graph.js?v=c0139a28';
+import { blockMapStreet, offMapStreet } from '../public/js/map-graph.js?v=b6ec567e';
 import { DOOR_PLATES, doorPlateDigits } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
-import { furnishingsFor } from '../public/js/old-house-storage.js?v=e5c0b2a0';
+import { furnishingsFor } from '../public/js/old-house-storage.js?v=6b1142ab';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

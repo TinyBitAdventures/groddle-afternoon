@@ -49,7 +49,7 @@ import { ROOM_15_TSID, TOWER_ROOM_HUB } from '../tower-rooms.js?v=e636bd28';
 import { GLITCH_RUN } from '../races/measured.js?v=f3cf137f';
 import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=5c0a53a8';
 import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=05f3576a';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 const anyTowerRoomByTsid = (tsid) => baseRoomByTsid(tsid) || midTowerRoomByTsid(tsid);

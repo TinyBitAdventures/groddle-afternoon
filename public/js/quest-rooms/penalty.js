@@ -31,13 +31,13 @@
  * groddle1.swf decos; their placement is read off the Snap.
  */
 
-import { createPlot, performPlotVerb, plotArtPath, plotVerbs, soilResponse } from '../patches.js?v=2eeae0b4';
-import { getQuestCatalog } from '../content-catalogs.js?v=446b96d8';
+import { createPlot, performPlotVerb, plotArtPath, plotVerbs, soilResponse } from '../patches.js?v=5f74b821';
+import { getQuestCatalog } from '../content-catalogs.js?v=5b7dd544';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { ensureItem } from '../inventory.js?v=f2b875a0';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
+import { standOnFeet } from '../sprite-feet.js?v=29899463';
 
 export const PART_1 = 'smuggle_the_smuggler_part1';
 export const PART_2 = 'smuggle_the_smuggler_part2';

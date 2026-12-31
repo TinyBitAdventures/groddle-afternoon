@@ -24,14 +24,14 @@ globalThis.window ||= { addEventListener: (t, fn) => { (listeners[t] ||= []).pus
 
 const holds = await import('../public/js/instance-holds.js?v=42271e32');
 const { cameraModeFeature: F } = await import('../public/js/features/camera-mode-feature.js?fresh=1242');
-const { FEATURES } = await import('../public/js/features/index.js?v=07450919');
+const { FEATURES } = await import('../public/js/features/index.js?v=4d74f71a');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
 const { PARTY_SPACES, startParty } = await import('../public/js/party-spaces.js?v=d3bbc51d');
-const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=076c820c');
-const { birthdayPartyFeature } = await import('../public/js/features/birthday-party-feature.js?v=29c7011e');
+const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=711fab6a');
+const { birthdayPartyFeature } = await import('../public/js/features/birthday-party-feature.js?v=c890e1dc');
 const { CROWNS_ID } = await import('../public/js/game-of-crowns.js?v=44ed32e6');
 const { MAYHEM_ID } = await import('../public/js/math-mayhem.js?v=c2e47788');
-const { QUEST_INSTANCES_FEATURE_ID } = await import('../public/js/features/quest-instances-feature.js?v=8b859891');
+const { QUEST_INSTANCES_FEATURE_ID } = await import('../public/js/features/quest-instances-feature.js?v=aef35ff3');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FEATURE_DIR = join(ROOT, 'public/js/features');

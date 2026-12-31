@@ -11,9 +11,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { buildHubMapView, drawnStreetsOf, offMapStreet, unlistedStreet } from '../public/js/map-graph.js?v=c0139a28';
-import { rankFinderStreets, searchFinder } from '../public/js/finder.js?v=46670fac';
-import { ensureFinderCatalog, finderFeature } from '../public/js/features/finder-feature.js?v=2d90677f';
+import { buildHubMapView, drawnStreetsOf, offMapStreet, unlistedStreet } from '../public/js/map-graph.js?v=b6ec567e';
+import { rankFinderStreets, searchFinder } from '../public/js/finder.js?v=dcd6cfd5';
+import { ensureFinderCatalog, finderFeature } from '../public/js/features/finder-feature.js?v=7c830f8c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

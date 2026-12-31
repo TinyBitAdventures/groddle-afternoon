@@ -12,12 +12,12 @@ import { join } from 'node:path';
 import { fakeClock, fakeRoomCtx } from './room-autoplay-harness.js';
 import { Display } from './fake-scene.js';
 import { EVERY_QUOIN_ROOMS } from '../public/js/quoin-focus.js?v=7d5916ba';
-import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js?v=3afda59f';
-import { room as light } from '../public/js/quest-rooms/light-perspective.js?v=be9836ea';
-import { room as tile } from '../public/js/quest-rooms/tile-puzzle.js?v=80472d09';
-import { room as mental } from '../public/js/quest-rooms/mental-block.js?v=f4ca9463';
-import { room as color } from '../public/js/quest-rooms/color-unblocking.js?v=b8ee89bd';
-import { room as radiant } from '../public/js/quest-rooms/radiant-glare.js?v=256a388a';
+import { quoinFocusFeature } from '../public/js/features/quoin-focus-feature.js?v=339caf3f';
+import { room as light } from '../public/js/quest-rooms/light-perspective.js?v=b864f293';
+import { room as tile } from '../public/js/quest-rooms/tile-puzzle.js?v=78eb4825';
+import { room as mental } from '../public/js/quest-rooms/mental-block.js?v=9ae2e9af';
+import { room as color } from '../public/js/quest-rooms/color-unblocking.js?v=21238cde';
+import { room as radiant } from '../public/js/quest-rooms/radiant-glare.js?v=d733b6d7';
 import { room as tree } from '../public/js/quest-rooms/top-of-tree.js?v=0af83931';
 
 const js = join(import.meta.dirname, '../public/js');

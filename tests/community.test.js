@@ -22,7 +22,7 @@ import { linkSegments } from '../public/js/chat-links.js?v=abc82c0a';
 import { NAMES_SHOWN, PICKER_COLUMNS, REACTIONS, pickerMove } from '../public/js/chat-reactions.js?v=e2534d9c';
 import { NOTICE_MAX, communityNoticeHtml, communityNoticesFrom, normalCommunityNotice } from '../public/js/community-notices.js?v=f676c372';
 import { EARLIER_MAX, chatLine, historyKey, mergeEarlier, oldestLid } from '../public/js/groups.js?v=adb697fb';
-import { WEB_MARK, webMark } from '../public/js/name-marks.js?v=afec3a32';
+import { WEB_MARK, webMark } from '../public/js/name-marks.js?v=67512463';
 import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=3c7b9619';
 import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=6b13a4c1';
 import { HAS_PHP, PHP } from './php.js';

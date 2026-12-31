@@ -22,9 +22,9 @@ import {
   withCraftyBotQuests,
 } from '../public/js/crafty-bot-quests.js?v=b3122661';
 // The hashed URLs the quest modules share their catalog through (as tests/vine-radio.test.js imports them).
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=446b96d8';
-import { createQuestState } from '../public/js/quests.js?v=d6f49b84';
-import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=57eb1283';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5b7dd544';
+import { createQuestState } from '../public/js/quests.js?v=022b95e1';
+import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=99f86445';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

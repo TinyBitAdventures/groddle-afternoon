@@ -79,7 +79,7 @@
  */
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=80a326a2';
+import { copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4c56dd02';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=76abded5';
 import { playPoofIn, poofInAlpha } from '../overlay-art.js?v=2d1236e3';
@@ -104,11 +104,11 @@ import {
   nameCubimal,
   rollCubimalRace,
 } from '../cubimals.js?v=82649e36';
-import { cleanCopyTagOf } from '../copy-tags.js?v=feb6da36';
+import { cleanCopyTagOf } from '../copy-tags.js?v=4883dc8f';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=4679d820';
-import { readVisitScene } from '../neighbours-mp.js?v=cbf4c490';
-import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
+import { readVisitScene } from '../neighbours-mp.js?v=abfe097b';
+import { standOnFeet } from '../sprite-feet.js?v=29899463';
 import { OBJECT_NAME_NEEDS_MSG, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 
 export const CUBIMAL_RACE_FEATURE_ID = 'cubimal-race';

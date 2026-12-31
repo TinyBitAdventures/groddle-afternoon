@@ -8,13 +8,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { BOOK_CLASS, bindBook } from '../public/js/books.js?v=f2ac25be';
+import { BOOK_CLASS, bindBook } from '../public/js/books.js?v=c0896b3d';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { unitPlaces } from '../public/js/pack-slots.js?v=7129d88f';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=80a326a2';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=0c660d15';
-import { giveBook, hallBooksFeature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=ff24718f';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature, takeCarriedNote } from '../public/js/features/street-furniture-feature.js?v=93bfe254';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=cd13b5d2';
+import { giveBook, hallBooksFeature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=81f8d284';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature, takeCarriedNote } from '../public/js/features/street-furniture-feature.js?v=4474b8f6';
 import { fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;

@@ -15,9 +15,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=8616f611';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=0227ab63';
 import { ENCHANTED_FORESTS, hollowTreeSpots } from '../public/js/enchanted-forests.js?v=f280df86';
-import { treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=4d40e986';
+import { treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=3378ce86';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (tsid) => JSON.parse(readFileSync(join(spike, 'public/assets/streets', `${tsid}.json`), 'utf8'));

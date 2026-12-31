@@ -13,7 +13,7 @@
  * switch is on (`making` on its row). People put things in a cabinet that they mean to keep.
  */
 import { REFRIGERATOR_CLASS } from './refrigerator.js?v=80989f10';
-import { SDB_CLASS, isCabinetClass, isFoodOnlyCabinet, sdbSelling } from './home-storage.js?v=a15fcda0';
+import { SDB_CLASS, isCabinetClass, isFoodOnlyCabinet, sdbSelling } from './home-storage.js?v=2365e9e0';
 
 const whole = (n) => Math.max(0, Math.floor(Number(n) || 0));
 

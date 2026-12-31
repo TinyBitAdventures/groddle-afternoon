@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PACK_BUFF_ITEMS } from '../public/js/buffs.js?v=3900fec7';
-import { SHORT_BUFF_MS, buffStartedAt, clearsPackFor, runQuickBuff, shortBuffStarted } from '../public/js/ui/quick-buff.js?v=2acb8835';
+import { PACK_BUFF_ITEMS } from '../public/js/buffs.js?v=eb5fe1af';
+import { SHORT_BUFF_MS, buffStartedAt, clearsPackFor, runQuickBuff, shortBuffStarted } from '../public/js/ui/quick-buff.js?v=d595eed6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

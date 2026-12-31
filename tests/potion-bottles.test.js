@@ -22,10 +22,10 @@ import {
 } from '../public/js/potion-bottles.js?v=d3914cfb';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedDurationMs, packedFrameAt } from '../public/js/packed-sheets.js?v=04c1565a';
-import { KEEP_SHEETS, itemOverlayPlacement, pcOverlayPoint } from '../public/js/item-overlay.js?v=64dd3ee4';
+import { KEEP_SHEETS, itemOverlayPlacement, pcOverlayPoint } from '../public/js/item-overlay.js?v=52575347';
 import { POTIONS } from '../public/js/potions.js?v=ddd367ee';
-import { GARDEN_POTIONS } from '../public/js/master-garden.js?v=9742802b';
-import { TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=cedc5f11';
+import { GARDEN_POTIONS } from '../public/js/master-garden.js?v=d1ebfc0d';
+import { TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=52fb465f';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -32,13 +32,13 @@
  * Canvas data: data-energy-loss-tick (period ms), -ticks, -last (energy lost
  * on the last tick), -skip, -energy.
  */
-import { lyingOnGround } from '../sit-lie.js?v=dc7cabc7';
+import { lyingOnGround } from '../sit-lie.js?v=0ef2f910';
 import { createEnergyLossClock, ENERGY_LOSS_TICK_MS, energyLossSkip, periodicEnergyLoss } from '../energy-decay.js?v=99298048';
 import { energyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { isNewxpSceneTsid } from '../newxp.js?v=83b985c1';
-import { homesFeature } from './homes-feature.js?v=90586b71';
-import { meditationFeature } from './meditation-feature.js?v=7873f510';
-import { newxpFeature } from './newxp-feature.js?v=9c518590';
+import { homesFeature } from './homes-feature.js?v=e0668788';
+import { meditationFeature } from './meditation-feature.js?v=e643a935';
+import { newxpFeature } from './newxp-feature.js?v=218b18ad';
 
 export const ENERGY_DECAY_FEATURE_ID = 'energy-decay';
 const BEAM_ME_DOWN_TSID = 'PUZZLESCENE_BEAM_ME_DOWN';

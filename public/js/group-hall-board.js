@@ -10,8 +10,8 @@
  * PURE: no engine, no DOM. Places are world px (the street's own coordinates, bounds l -3000).
  */
 import { HALL_STREET_JOBS, hallUpgradePins } from './group-hall-street.js?v=22ed396c';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from './group-hall-books.js?v=4c98974c';
-import { LIBRARY_ANNEX, libraryAnnexX } from './group-hall-library.js?v=5196478a';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from './group-hall-books.js?v=68ae5b33';
+import { LIBRARY_ANNEX, libraryAnnexX } from './group-hall-library.js?v=e9205f36';
 import { GOAL_PLACES_BY_HAND, SEED_KIND_IDS, SEED_PLOT_ART, SEED_READY, boardArt, goalPlacesFrom, seedArt } from './hall-goals.js?v=6f2fb5d8';
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=67b64d35';
 import { HALL_GROUND, walkY } from './group-hall-template.js?v=b27cd498';

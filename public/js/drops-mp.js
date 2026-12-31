@@ -75,12 +75,12 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
-import { cleanCopyTag } from './tools.js?v=80a326a2';
-import { pileMaxOf } from './world-items.js?v=3a3a4c68';
+import { cleanCopyTag } from './tools.js?v=4c56dd02';
+import { pileMaxOf } from './world-items.js?v=48d94802';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
-import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=88f2cb2c';
+import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=b6fa6d25';
 import { HOME_KINDS } from './home-kinds.js?v=c82a73fb';
 import { readRoomStreet, readRoomVisit } from './home-rooms.js?v=6bb87bd6';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=1393e1f7';

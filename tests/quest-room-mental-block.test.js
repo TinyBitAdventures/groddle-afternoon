@@ -41,7 +41,7 @@ import {
   solidRects,
   solvingPlans,
   staticPlatforms,
-} from '../public/js/quest-rooms/mental-block.js?v=f4ca9463';
+} from '../public/js/quest-rooms/mental-block.js?v=9ae2e9af';
 import { LAYOUT as MB1_LAYOUT } from '../public/js/quest-rooms/mental-block-art.js?v=fe54a92d';
 import { LAYOUT as MB2_LAYOUT } from '../public/js/quest-rooms/mental-block-2-art.js?v=3db30074';
 import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=bc7656c0';

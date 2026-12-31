@@ -90,11 +90,11 @@ import {
   machineRoomPlace,
   machineRoomSlug,
   normalizeFixedMachine,
-} from '../machine-rooms.js?v=68d8919b';
-import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=1059f56c';
-import { setToolRemaining } from '../tools.js?v=80a326a2';
-import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=8e40f440';
-import { RECIPE_CATALOG } from '../making.js?v=9442d65e';
+} from '../machine-rooms.js?v=34ffecb7';
+import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=f3abc367';
+import { setToolRemaining } from '../tools.js?v=4c56dd02';
+import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=9f4778ae';
+import { RECIPE_CATALOG } from '../making.js?v=ae0187e4';
 import { playMachineOutputOverlay } from '../overlays.js?v=924ecd7a';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { saveStore } from '../save-store.js?v=26cb01ad';
@@ -103,7 +103,7 @@ import { characterOf } from '../character-guard.js?v=510034a7';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { getSkillCatalog } from '../content-catalogs.js?v=446b96d8';
+import { getSkillCatalog } from '../content-catalogs.js?v=5b7dd544';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../walk-surface.js?v=76abded5';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
@@ -119,9 +119,9 @@ import {
   roomMachineState,
 } from '../machine-art.js?v=5369b0fa';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
+import { standOnFeet } from '../sprite-feet.js?v=29899463';
 import { hallRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { markStreetEntity } from '../street-render.js?v=d19b7340';
+import { markStreetEntity } from '../street-render.js?v=1f394ea0';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';

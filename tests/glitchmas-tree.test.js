@@ -274,8 +274,8 @@ describe('the lights and the notices', () => {
 
 describe('#1405 finished Glitchmas Tree hides project sign and Help with verb', () => {
   it('hides boardSprite/labelBox, unregisters board, falls back hooks.target to look, and removes Help with at stage >= 3 (and restores on QA reset < 3)', async () => {
-    const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=44f3430b');
-    const { glitchmasTreeFeature } = await import('../public/js/features/glitchmas-tree-feature.js?v=6ec04287');
+    const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=571c2c0f');
+    const { glitchmasTreeFeature } = await import('../public/js/features/glitchmas-tree-feature.js?v=7f0b3243');
     const saved = {};
     for (const k of ['catalog', 'register', 'unregister', 'status', 'percent', 'row', 'open', 'ready']) saved[k] = projectApi[k];
     const savedDoc = globalThis.document;

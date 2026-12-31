@@ -35,16 +35,16 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { STACK_FIELDS, isWholeBag, stackUnits, wholeStack, wholeStacks } = await import('../public/js/whole-stack.js?v=e0d42ac2');
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=1b6b2718');
-const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=c0acd870');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=90586b71');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=e5bdd098');
-const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await import('../public/js/old-house-storage.js?v=e5c0b2a0');
+const { STACK_FIELDS, isWholeBag, stackUnits, wholeStack, wholeStacks } = await import('../public/js/whole-stack.js?v=504c2e5e');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=2623de98');
+const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=575ac368');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=e0668788');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=25078507');
+const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await import('../public/js/old-house-storage.js?v=6b1142ab');
 const {
   createDroppedItemState, likeStackAt, mergeDroppedStacks, normalizeDroppedItemState, placeDroppedBag, placeWholeStack, takeDroppedRecord,
-} = await import('../public/js/world-items.js?v=3a3a4c68');
-const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=a15fcda0');
+} = await import('../public/js/world-items.js?v=48d94802');
+const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=2365e9e0');
 const { giveBag, takeBag } = await import('../public/js/pack-slots.js?v=7129d88f');
 
 after(() => {

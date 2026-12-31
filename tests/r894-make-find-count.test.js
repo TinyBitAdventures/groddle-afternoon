@@ -9,12 +9,12 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=b2943142';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=ad87b204';
+import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=50e78d32';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=ae1e0af4';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=336098c7';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=bcbf4899';
-import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=9442d65e';
+import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=ae0187e4';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

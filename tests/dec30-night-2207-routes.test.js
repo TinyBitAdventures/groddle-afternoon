@@ -17,9 +17,9 @@ import { join } from 'node:path';
 
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=a45bfb57';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=44f3430b';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=d68a1588';
-import { createToolConditionState } from '../public/js/tools.js?v=80a326a2';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=571c2c0f';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=56e960aa';
+import { createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const ROOT = join(import.meta.dirname, '..');

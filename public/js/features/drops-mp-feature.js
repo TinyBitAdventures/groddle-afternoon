@@ -79,19 +79,19 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=80a326a2';
-import { GIFT_WRAPPED } from '../gifts.js?v=88f2cb2c';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4c56dd02';
+import { GIFT_WRAPPED } from '../gifts.js?v=b6fa6d25';
 import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../ground-notes.js?v=1393e1f7';
 import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { HOME_KINDS } from '../home-kinds.js?v=c82a73fb';
 import { homeRoomKey, homeRoomNo, readRoomStreet, readRoomVisit } from '../home-rooms.js?v=6bb87bd6';
-import { stackUnits } from '../whole-stack.js?v=e0d42ac2';
-import { pileMaxOf } from '../world-items.js?v=3a3a4c68';
+import { stackUnits } from '../whole-stack.js?v=504c2e5e';
+import { pileMaxOf } from '../world-items.js?v=48d94802';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropLockedNow, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isOwnerOnlyStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=ad8b45ea';
-import { greyPickup, rarePickupRule } from '../ground-rules.js?v=db8377ba';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropLockedNow, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isOwnerOnlyStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=d9236de7';
+import { greyPickup, rarePickupRule } from '../ground-rules.js?v=c403ee77';
 import { TREEHOUSE_STORE_TEXT, inTreehouseStore } from '../treehouse-store.js?v=f6203f08';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';

@@ -7,11 +7,11 @@
 import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { REFRIGERATOR_CLASS } from '../public/js/refrigerator.js?v=80989f10';
-import { SDB_CLASS } from '../public/js/home-storage.js?v=a15fcda0';
-import { larderCounts, larderLine, larderPlan } from '../public/js/making-larder.js?v=cfa4b8fd';
-import { LARDER_TEXT, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=5560a88b';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=90586b71';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=a0e444d4';
+import { SDB_CLASS } from '../public/js/home-storage.js?v=2365e9e0';
+import { larderCounts, larderLine, larderPlan } from '../public/js/making-larder.js?v=2edce6e6';
+import { LARDER_TEXT, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=549f511b';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=e0668788';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=8a520cba';
 import { HAS_SITE } from '../tools/repos.mjs';
 import { HAS_PHP } from './php.js';
 import { runPhpHarness } from './crafty-storage-harness.js';

@@ -161,8 +161,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=e6e123db';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=d6f49b84';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=57eb1283';
+import { assignQuest, completeQuest } from '../quests.js?v=022b95e1';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=99f86445';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -174,15 +174,15 @@ import {
   replaySkill,
   replayStage,
 } from '../newxp-replay.js?v=4692b12a';
-import { getQuestCatalog } from '../content-catalogs.js?v=446b96d8';
+import { getQuestCatalog } from '../content-catalogs.js?v=5b7dd544';
 import { locationEventsApi } from './location-events-feature.js?v=7a57d758';
-import * as kit from '../quest-rooms/kit.js?v=9551ffc3';
+import * as kit from '../quest-rooms/kit.js?v=a103a564';
 import { forgetTexture, frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=fd83a729';
 import { upgradeSource } from '../sprite-hires.js?v=96f7e608';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=2d1236e3';
-import { HOME_MACHINE } from '../home-ticket.js?v=61c3d60b';
-import { createAnimalState } from '../animals.js?v=89913fb2';
+import { HOME_MACHINE } from '../home-ticket.js?v=c836d2c6';
+import { createAnimalState } from '../animals.js?v=4315f7d5';
 import {
   AK_ANIMALS,
   AK_BUBBLE,
@@ -202,7 +202,7 @@ import {
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { hasTouchControls, isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=c7f6f301';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const NEWXP_FEATURE_ID = 'newxp';

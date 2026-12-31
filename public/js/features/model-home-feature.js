@@ -8,7 +8,7 @@
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
 import { lightFor, markHomeLight } from '../home-night.js?v=057fcede';
-import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight } from '../model-home.js?v=3fbd9241';
+import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight } from '../model-home.js?v=709e6e0a';
 import { ESTATE_CLOSET_TEXT } from '../estate-closet.js?v=74c92728';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 

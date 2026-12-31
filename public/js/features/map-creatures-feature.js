@@ -22,18 +22,18 @@
  */
 import { SCREEN_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=27f4d8ca';
 import { SWOOP_REACH, swoopAim } from '../map-swoop.js?v=6d79f4f5';
-import { tossPath } from '../map-gadgets.js?v=3b5ab266';
+import { tossPath } from '../map-gadgets.js?v=3a382968';
 import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=bb569e9b';
-import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=8c20d2ff';
-import { groundSeat, groundSitBlock } from '../sit-lie.js?v=dc7cabc7';
+import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=b2214edb';
+import { groundSeat, groundSitBlock } from '../sit-lie.js?v=0ef2f910';
 import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
 import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
 import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=7ad2381f';
-import { wayFrom } from '../map-real.js?v=a90603f2';
+import { wayFrom } from '../map-real.js?v=e3329475';
 import { createMapBook } from '../map-journal.js?v=461f38ba';
-import { layItems, offerMapQuest, openMapShop, openStation, pay, peck, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=59d2719d';
+import { layItems, offerMapQuest, openMapShop, openStation, pay, peck, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=5263b27b';
 import { ROUTINE_COPY } from '../map-routines.js?v=10922ab7';
-import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=8b484094';
+import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=47b6a1f2';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
 import { isSolo, resolveGameMode } from '../game-mode.js?v=3c344dd8';
 

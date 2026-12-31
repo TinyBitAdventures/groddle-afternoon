@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GLITCH_ONE_CLICK_DOORS, isOneClick, isOneClickDoor, oneClickChoice, oneClickVerbId, worldContextAction } from '../public/js/world-context-menu.js?v=d1379fcd';
-import { doorsFeature } from '../public/js/features/doors-feature.js?v=3cbe2309';
+import { doorsFeature } from '../public/js/features/doors-feature.js?v=da915a34';
 import { STATIONS, stationStreet } from '../public/js/subway.js?v=78cd4000';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

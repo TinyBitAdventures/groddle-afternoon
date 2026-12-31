@@ -48,13 +48,13 @@
 import { getAmbientMusicConfig } from '../ambient-music.js?v=e3e11f77';
 import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=738a59f1';
 import { musicblocksInPack } from '../crabs.js?v=b830ce0f';
-import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
+import { standOnFeet } from '../sprite-feet.js?v=29899463';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { sharedPoint } from '../hall-radio.js?v=04fb95d2';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=a6c63bd6';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=cbf4c490';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=90586b71';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=abfe097b';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=e0668788';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -79,7 +79,7 @@ import {
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import { WHERE_LOOK_MS, WHERE_PICK, WHERE_TEXT, createWhereSender, knownListenTracks, ownerListenTrack, readListenNow, wherePlaylist } from '../play-where.js?v=c711f8d4';
 import { homeRoomOfKey } from '../home-rooms.js?v=6bb87bd6';
-import { HOME_TREEHOUSE_TSID } from '../homes.js?v=c0acd870';
+import { HOME_TREEHOUSE_TSID } from '../homes.js?v=575ac368';
 import {
   HOUSE_RADIO_ART,
   HOUSE_RADIO_CLASS,

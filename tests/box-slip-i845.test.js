@@ -11,9 +11,9 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { BOX_SLIP_MAX, BOX_SLIP_TEXT, boxSlip, reportBoxSlip } from '../public/js/box-slip.js?v=122a4c3f';
-import { sdbCheckEmpty, setSdbPrice } from '../public/js/home-storage.js?v=a15fcda0';
-import { normalizeBox } from '../public/js/group-hall-social.js?v=7991657f';
+import { BOX_SLIP_MAX, BOX_SLIP_TEXT, boxSlip, reportBoxSlip } from '../public/js/box-slip.js?v=8db84309';
+import { sdbCheckEmpty, setSdbPrice } from '../public/js/home-storage.js?v=2365e9e0';
+import { normalizeBox } from '../public/js/group-hall-social.js?v=829c4098';
 
 const root = join(import.meta.dirname, '..');
 const engine = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');

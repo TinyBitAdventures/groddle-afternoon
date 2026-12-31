@@ -25,12 +25,12 @@ import {
   createRumbleClock, rumbleShare, rumbleEnvelope, createStreetEffects, seededRandom,
 } from '../public/js/street-effects.js?v=aeb40207';
 import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=918b919e';
-import { useDraftArt } from '../public/js/builder/draft-play.js?v=3e8b78d4';
+import { useDraftArt } from '../public/js/builder/draft-play.js?v=675eaca9';
 import { run, effectOps, rumbleOps, effectsReport, placeOps, ladderTiling, LADDER_TILINGS } from '../tools/builder/cli.mjs';
 import * as textures from '../public/js/textures.js?v=fd83a729';
 import { installNewArt } from '../public/js/builder/new-art.js?v=3e6eb835';
 import { newStreet } from '../public/js/builder/templates.js?v=ddef5953';
-import { kindChange, costWords } from '../public/js/builder/editor-effects.js?v=668c70cd';
+import { kindChange, costWords } from '../public/js/builder/editor-effects.js?v=d4b1bda3';
 import { HAS_PHP, PHP } from './php.js';
 
 const json = (p) => JSON.parse(readFileSync(join(GAME_DIR, p), 'utf8'));

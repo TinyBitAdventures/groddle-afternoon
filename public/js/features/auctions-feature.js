@@ -60,15 +60,15 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptLeaves } from '../kept-items.js?v=1d6b22d9';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=405aecf4';
-import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=80a326a2';
+import { keptLeaves } from '../kept-items.js?v=7b2538ab';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=521a035b';
+import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=4c56dd02';
 import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=cb2f4484';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=0d63a9cd';
 import {
   AUCTIONS_HANDOFF_CHANNEL,
   AUCTION_TEXT as T,
@@ -100,14 +100,14 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=e55905b2';
+} from '../auctions.js?v=ff55d19f';
 import { receiptCopy } from '../player-mail.js?v=98f9fcf9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=1393e1f7';
 import { openReportView } from '../note-view.js?v=8406cba4';
-import { readNoteWords } from './street-furniture-feature.js?v=93bfe254';
+import { readNoteWords } from './street-furniture-feature.js?v=4474b8f6';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
-import { copyIcon } from '../books.js?v=f2ac25be';
+import { copyIcon } from '../books.js?v=c0896b3d';
 
 /** The currants ledger's words for a move that names no item: l listed, b bought, p a sale paid. */
 const AUCTION_NOTES = { l: 'Listing fees', b: 'Bought', p: 'Sold' };

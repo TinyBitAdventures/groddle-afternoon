@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DANCE_POSE, DANCE_TEXT, danceSeat, danceStep, danceStill } from '../public/js/dance.js?v=3984a4c4';
 import { POSE_STATES, animForState, idleSheetFor, seatedPoseFor } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=3b7722aa';
-import { groundSeat } from '../public/js/sit-lie.js?v=dc7cabc7';
+import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=bdc5789c';
+import { groundSeat } from '../public/js/sit-lie.js?v=0ef2f910';
 import { slashPlan } from '../public/js/slash-commands.js?v=9bec2ec9';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=e6c7da98';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=005d1776';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

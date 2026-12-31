@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { jumpArc, runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=8616f611';
+import { jumpArc, runArc, streetWorld } from '../public/js/builder/reach-graph.js?v=0227ab63';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=bc7656c0';
 import { WINTER_HOME_FADE_PX, WINTER_WALK_BOUNDS, WINTER_WALK_LEDGES, WINTER_WALK_PILLARS, WINTER_WALK_TSID, WINTER_WAY_HOME_X, inWinterBlizzard, winterWalkFloorAt, winterWayOut } from '../public/js/winter-walk-streets.js?v=b00dd0c7';
 import { WINTER_BLIZZARD_EARLY_NOTICE, createWinterWalkState, enterWinterHaven, returnToWinterWalk, winterBlizzardEarlyNotice, winterWalkObjective } from '../public/js/winter-walk.js?v=42d94f39';

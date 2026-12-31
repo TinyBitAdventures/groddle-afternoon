@@ -8,10 +8,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=9551ffc3';
-import { BLOCKS, FLOOR, LEDGES, MR_BLOCK, SPAWN, TEA, TEA_PARTY, room } from '../public/js/quest-rooms/kids-room.js?v=418aad2c';
+import * as kit from '../public/js/quest-rooms/kit.js?v=a103a564';
+import { BLOCKS, FLOOR, LEDGES, MR_BLOCK, SPAWN, TEA, TEA_PARTY, room } from '../public/js/quest-rooms/kids-room.js?v=d61a469b';
 import { KIDS_ROOM } from '../public/js/quest-rooms/kids-room-art.js?v=d414f3b5';
-import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=8616f611';
+import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=0227ab63';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=bc7656c0';
 import { fakePixi } from './fake-scene.js';
 

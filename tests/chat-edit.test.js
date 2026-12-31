@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { EDIT_TEXT, applyLineEdit, cleanEditText, editableChannel, editableIm, formatRevisionTime, imLineIdOf, mayEdit } from '../public/js/chat-edit.js?v=061dd4a0';
 import { createMinnAccount } from '../public/js/minn-account.js?v=f4cadf59';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b69e6ca0';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=16db611b';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { chatLine } from '../public/js/groups.js?v=adb697fb';
 import { drawerLine as imDrawerLine, normalLine as imNormalLine } from '../public/js/player-im.js?v=3c7b9619';

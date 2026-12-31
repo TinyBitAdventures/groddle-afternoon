@@ -24,10 +24,10 @@ import { join, relative } from 'node:path';
 
 import * as T from '../public/js/textures.js?v=fd83a729';
 import { createKeptCache, KEPT_ART_WAITS_MS } from '../public/js/late-art.js?v=4b9015ba';
-import { CODE_ART, CODE_FX } from '../public/js/code-mode.js?v=f50b69f4';
-import { codeModeFeature, _resetCodeMode } from '../public/js/features/code-mode-feature.js?v=c4a42d67';
+import { CODE_ART, CODE_FX } from '../public/js/code-mode.js?v=e6daf73c';
+import { codeModeFeature, _resetCodeMode } from '../public/js/features/code-mode-feature.js?v=f3e87556';
 import { towerMark } from '../public/js/apartment-tower-look.js?v=3f16e591';
-import { attachAnim } from '../public/js/deco-anim.js?v=f852b7e9';
+import { attachAnim } from '../public/js/deco-anim.js?v=0aa147b3';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

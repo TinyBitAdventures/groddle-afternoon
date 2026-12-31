@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { chatSearchUrl } from '../public/js/features/chat-search-feature.js?v=52bcc7d7';
-import { chatSearchKey, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=b69e6ca0';
+import { chatSearchKey, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=16db611b';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { memoryStore, page } from './social-fake-dom.js';
 import { dbSkip, engineDir, runFixture } from './php-db.js';

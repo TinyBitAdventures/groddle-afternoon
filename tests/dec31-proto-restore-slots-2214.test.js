@@ -57,11 +57,11 @@ globalThis.document = {
 };
 
 const { CULTIVATION_CLASSES } = await import('../public/js/homes-catalog.js?v=b0793a8f');
-const { TOWER_PROTO, cultivationDef, restoreJobId } = await import('../public/js/home-cultivation.js?v=78d2e3e0');
-const { streetJobsFeature, projectApi } = await import('../public/js/features/street-jobs-feature.js?v=44f3430b');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=90586b71');
-const { quarterFeature, getAbodeSlots, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=9f9fc702');
-const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=33a59181');
+const { TOWER_PROTO, cultivationDef, restoreJobId } = await import('../public/js/home-cultivation.js?v=848d2e41');
+const { streetJobsFeature, projectApi } = await import('../public/js/features/street-jobs-feature.js?v=571c2c0f');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=e0668788');
+const { quarterFeature, getAbodeSlots, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=55d8dcfb');
+const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=7bac90f7');
 
 after(() => {
   for (const [k, v] of Object.entries(savedGlobals)) {

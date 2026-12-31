@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyChanges, changeCount, changesLine, originalOf, streetChanges } from '../public/js/street-changes.js?v=13cfb06f';
 import { copyStreetOps, forkStreet } from '../public/js/builder/zone.js?v=bb61c8d6';
-import { applyOps } from '../public/js/builder/ops.js?v=bcabeff5';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=a6a250d9';
+import { applyOps } from '../public/js/builder/ops.js?v=d00051b7';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=e2114bb2';
 
 const root = join(import.meta.dirname, '../public/assets');
 const read = (f) => JSON.parse(readFileSync(join(root, f), 'utf8'));

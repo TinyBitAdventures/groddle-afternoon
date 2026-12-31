@@ -7,7 +7,7 @@
 import {
   ensureAnimalKinshipState,
   resetAnimalKinshipDay,
-} from './animal-kinship.js?v=8bb10e48';
+} from './animal-kinship.js?v=b2b7e50d';
 import {
   PIGGY_FEED,
   itemBaseCost,

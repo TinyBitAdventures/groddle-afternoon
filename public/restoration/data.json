@@ -2883,9 +2883,14 @@
   "deployed": "2026-12-30"
  },
  "git": {
-  "commits": 8172,
+  "commits": 8175,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-31",
+    "kind": "fix",
+    "text": "Gate fixes (home-swap verb override, Snap hover bar, Dev badge, #2219 crab revert, #2218 tooltip, ledgerReceipt) and test updates"
+   },
    {
     "date": "2026-12-31",
     "kind": "fix",
@@ -3000,11 +3005,6 @@
     "date": "2026-12-30",
     "kind": "new",
     "text": "Change, Season, Tune and Gassify on the things those tools start from (#2107)"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "new",
-    "text": "A What's New picture of the Idea List"
    }
   ]
  },

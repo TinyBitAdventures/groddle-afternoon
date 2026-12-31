@@ -22,8 +22,8 @@ import {
 } from '../public/js/hall-goals.js?v=6f2fb5d8';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
-import { hallGoalsFeature as feature, demoGoalsClient, openBoard } from '../public/js/features/hall-goals-feature.js?v=fbf89278';
-import { setHallDemo } from '../public/js/hall-demo.js?v=da55a3e9';
+import { hallGoalsFeature as feature, demoGoalsClient, openBoard } from '../public/js/features/hall-goals-feature.js?v=2e95cf1b';
+import { setHallDemo } from '../public/js/hall-demo.js?v=f8f769fc';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { untag } from '../public/js/html-text.js?v=4835aba1';
-import { cleanNoteText } from '../public/js/copy-tags.js?v=feb6da36';
+import { cleanNoteText } from '../public/js/copy-tags.js?v=4883dc8f';
 import { cleanEventText } from '../public/js/host-event.js?v=e8970bb3';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';

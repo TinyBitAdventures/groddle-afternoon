@@ -42,9 +42,9 @@ import {
   machineIntervalMs,
   rowFloor,
 } from '../public/js/animal-husbandry.js?v=34791cb6';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=bbb0b9a4';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=88712f6a';
-import { bareBackYardAnswer, normalizeYardView } from '../public/js/yard-verbs-mp.js?v=51178ebc';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=86d0e97e';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=51022202';
+import { bareBackYardAnswer, normalizeYardView } from '../public/js/yard-verbs-mp.js?v=356a01ec';
 import { yardFixtureRows } from '../public/js/yard-fixtures-mp.js?v=779efe3d';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';

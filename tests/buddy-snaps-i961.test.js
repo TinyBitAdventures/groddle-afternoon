@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { BUDDY_SNAPS_TEXT as BT, buddySnaps, joinSnaps, sharedDay } from '../public/js/buddy-snaps.js?v=acc0e309';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=2206d8c0';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=b466dd2d';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 
