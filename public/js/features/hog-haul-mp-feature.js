@@ -33,7 +33,7 @@ import {
   pigPose,
   touches,
 } from '../hog-haul-mp.js?v=67f873fe';
-import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=9a0808f6';
+import { HOG_HAUL_SPLASH, splashFor } from '../game-splash.js?v=8ff442bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { playCountdownArt } from '../overlays.js?v=924ecd7a';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
@@ -231,7 +231,8 @@ function drawCarry(engine) {
       if (!spr) continue;
       spr.zIndex = 100;
       spr.eventMode = 'none';
-      engine.entityLayer.addChild(spr);
+      // Over the street's front rock and roots, as the solo haul's (a pig held up by the tunnel's roof went into it).
+      (engine.fxLayer || engine.entityLayer).addChild(spr);
       sprites.carry.set(id, spr);
     }
     const at = where.get(id);

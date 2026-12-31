@@ -21,10 +21,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=389d8afa';
-import { FRONT_FURNITURE_SLOTS, furnitureDrawsInFront } from '../public/js/home-decor.js?v=db15f807';
+import { remoteAvatarZ } from '../public/js/features/realtime-feature.js?v=99225113';
+import { FRONT_FURNITURE_SLOTS, furnitureDrawsInFront } from '../public/js/home-decor.js?v=f55ea2ac';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
-import { typingElsewhere } from '../public/js/screen-fx.js?v=77a52322';
+import { typingElsewhere } from '../public/js/screen-fx.js?v=036db9f4';
 import { SCREEN_SELECTOR, WINDOW_SELECTOR, isTopWindow, stackZ } from '../public/js/window-stack.js?v=27f4d8ca';
 import * as itemBands from '../public/js/item-bands.js?v=ef8603a4';
 import { BAND_Z, bandClass, itemBand, itemZ, knownItemClass } from '../public/js/item-bands.js?v=ef8603a4';
@@ -110,6 +110,9 @@ describe('worn, carried and foremost things draw over the player', () => {
   it('the hog-tied piggy you carry in the Hog Haul', () => {
     assert.match(game, /hogHaulCarrySprite\.zIndex = 100;/);
     assert.match(read('public/js/features/hog-haul-mp-feature.js'), /spr\.zIndex = 100;/);
+    // Both over the street's front art too (Austin 2026-12-30: the pig went into the tunnel's roof).
+    assert.match(game, /fxLayer\.addChild\(hogHaulCarrySprite\);/);
+    assert.match(read('public/js/features/hog-haul-mp-feature.js'), /\(engine\.fxLayer \|\| engine\.entityLayer\)\.addChild\(spr\);\n\s*sprites\.carry\.set/);
   });
   it('the Game of Crowns crown over its holder', () => {
     const crowns = read('public/js/features/crowns-feature.js');

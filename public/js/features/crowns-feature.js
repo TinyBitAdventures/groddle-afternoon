@@ -26,7 +26,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { pluralize } from '../words.js?v=274023af';
-import { crowdScaleX } from '../avatar-anims.js?v=7fe9e3ff';
+import { crowdScaleX } from '../avatar-anims.js?v=6f84ecbc';
 import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=924ecd7a';
 import {
   CROWNS_ID,
@@ -67,7 +67,7 @@ import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { CROWNS_SPLASH, splashFor } from '../game-splash.js?v=9a0808f6';
+import { CROWNS_SPLASH, splashFor } from '../game-splash.js?v=8ff442bf';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   CROWNS_MP_TEXT,
@@ -254,7 +254,7 @@ function setupArena(street, engine) {
   standOnFeet(crownSprite);
   crownSprite.scale.set(0.8);
   crownSprite.zIndex = 60;
-  engine.entityLayer.addChild(crownSprite);
+  (engine.fxLayer || engine.entityLayer).addChild(crownSprite); // over the street's front art, whoever wears it
   const player = engine.player;
   player.x = START_POINTS[0].x;
   player.y = START_POINTS[0].y;
@@ -1278,7 +1278,7 @@ function mpSetupArena(street, engine) {
   crownSprite.scale.set(0.8);
   crownSprite.zIndex = 60;
   crownSprite.visible = false;
-  engine.entityLayer.addChild(crownSprite);
+  (engine.fxLayer || engine.entityLayer).addChild(crownSprite);
   const spawn = mp.spawn || START_POINTS[0];
   engine.player.x = spawn.x;
   engine.player.y = spawn.y;
