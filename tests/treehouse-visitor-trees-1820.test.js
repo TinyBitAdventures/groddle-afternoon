@@ -149,16 +149,18 @@ describe('#1820 a visitor in someone\'s treehouse', () => {
     yard = answer();
   });
 
-  it('a Seedling takes a pet, as on the street; the Patches are not a visitor\'s to dig, tend or plant', async () => {
+  it('a Seedling takes a pet, and bare Patches take dig, tend and plant as on the street (#2241)', async () => {
     const visit = await visitAt(visitSceneTsid(7, 'treehouse'));
     const s = visit.plots.get('patch:1').target;
     const p = visit.plots.get('patch:2').target;
     assert.deepEqual(yardVerbsMpFeature.verbsFor(s).map((v) => v.id), ['pet']);
-    assert.deepEqual(yardVerbsMpFeature.verbsFor(p), []);
-    assert.equal(p.emptyMenuGrowl, 'That belongs to Kit.');
+    const bareIds = yardVerbsMpFeature.verbsFor(p).map((v) => v.id.split(':')[0]);
+    assert.ok(bareIds.includes('dig'), `bare patch should offer dig: ${bareIds}`);
+    assert.ok(bareIds.includes('plant'), `bare patch should offer plant: ${bareIds}`);
+    assert.equal(p.emptyMenuGrowl, undefined);
     sent.length = 0;
-    for (const verb of ['dig', 'tend', 'plant:bean_plain']) yardVerbsMpFeature.runVerb(p, verb);
-    assert.deepEqual(asks(), [], 'nothing asked');
+    yardVerbsMpFeature.runVerb(p, 'dig');
+    assert.deepEqual(asks(), ['plot:t:patch:2:dig']);
     assert.equal(engine.inv.bean_plain, 1);
   });
 
@@ -216,10 +218,10 @@ describe('#1820 the owner\'s game', () => {
     assert.equal(slots['patches:RH_HOME_EXT'].plots['patch:0'].tree.state.fruitCount, 12, 'the street\'s tree is another');
     assert.equal(globalThis.groddleYard.state().lastLine, 'Bo petted your Seedling.');
   });
-  it('takes no Patch work on a treehouse Patch, whatever is sent', () => {
+  it('applies bare Patch work on a treehouse or apartment Patch (#2241), and drops missing Patches', () => {
     const row = (kind, target, verb, extra = {}) => ({ id: 'yd-00000000000000c1', kind, target, verb, at: 1, ...extra });
-    for (const bad of [row('plot', 't:patch:0', 'dig'), row('plot', 't:patch:0', 'tend'), row('plot', 't:patch:0', 'plant', { what: 'bean_plain' }), row('plot', 'p:patch:0', 'dig')]) {
-      assert.deepEqual(normalizeYardActs([bad]), [], `${bad.kind} ${bad.target} ${bad.verb}`);
+    for (const ok of [row('plot', 't:patch:0', 'dig'), row('plot', 't:patch:0', 'tend'), row('plot', 't:patch:0', 'plant', { what: 'bean_plain' }), row('plot', 'p:patch:0', 'dig')]) {
+      assert.equal(normalizeYardActs([ok]).length, 1, `${ok.kind} ${ok.target} ${ok.verb}`);
     }
     // #1851 (2026-12-27): its yard's rocks and nodes are a visitor's too, as the street's are.
     assert.deepEqual(normalizeYardActs([row('rock', 't:rock:0', 'mine')]).map((a) => [a.kind, a.target, a.place]), [['rock', 'rock:0', 'treehouse']]);
@@ -266,8 +268,10 @@ describe('#1820 the site: a treehouse\'s trees by the home street\'s rules', { s
     assert.equal(judge('tree', 't:patch:0', 'harvest', [], { 'harvest:t:patch:0': 99 }).why, 'limit');
   });
 
-  it('nothing more: no dig, tend, plant, poison or removal, and a rock or node not in there is gone', () => {
-    for (const verb of ['dig', 'tend', 'plant']) assert.equal(judge('plot', 't:patch:2', verb).text, 'You can\'t do that here.', verb);
+  it('allows bare Patch dig/plant (#2241), refuses poison/remove and doubled prefixes, and a rock or node not in there is gone', () => {
+    assert.equal(judge('plot', 't:patch:2', 'dig').pool, 'patch:dig');
+    assert.equal(judge('plot', 't:patch:2', 'plant').pool, 'patch:plant');
+    assert.equal(judge('plot', 't:patch:2', 'tend').why, 'stage');
     for (const verb of ['poison', 'remove', 'trantsform']) assert.equal(judge('tree', 't:patch:0', verb).why, 'gone', verb);
     for (const [kind, id] of [['tree', 't:t:patch:0'], ['tree', 'p:t:patch:0'], ['tree', 't:b:patch:0']]) assert.equal(judge(kind, id, 'pet').why, 'invalid', id);
     for (const [kind, id] of [['rock', 't:rock:0'], ['node', 't:node:peat_1:0']]) assert.equal(judge(kind, id, 'pet').why, 'gone', id); // #1851

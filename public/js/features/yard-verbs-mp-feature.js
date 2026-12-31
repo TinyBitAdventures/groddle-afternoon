@@ -491,7 +491,7 @@ function createSession(engine, client) {
     sprite.y = patchY(x) + 2;
     sprite.zIndex = patchZ(sprite.zIndex, x);
     engine.entityLayer.addChild(sprite);
-    const target = engine.register({ classId: CLASS_PLOT, featureId: YARD_VERBS_MP_ID, label: plotLabel(plot), subtitle: plotStatusLabel(plot, Date.now()), sprite, yardVisit: { kind: 'plot', id: p.key }, ...(isRoomPlace(visit.place) && !String(visit.place).startsWith('lot:') ? { emptyMenuGrowl: T.notYours(visit.name) } : {}) });
+    const target = engine.register({ classId: CLASS_PLOT, featureId: YARD_VERBS_MP_ID, label: plotLabel(plot), subtitle: plotStatusLabel(plot, Date.now()), sprite, yardVisit: { kind: 'plot', id: p.key } });
     visit.plots.set(p.key, { key: p.key, x, i, plot, sprite, target });
   }
 

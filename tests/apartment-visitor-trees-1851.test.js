@@ -137,15 +137,18 @@ describe('W148 a visitor in someone\'s apartment', () => {
     assert.deepEqual(ran, ['patch:0:harvest'], 'the harvest comes once, the same answer twice or not');
   });
 
-  it('a bare Patch is the owner\'s; a Seedling takes a pet; a further apartment\'s are its own', async () => {
+  it('a bare Patch takes dig, tend and plant; a Seedling takes a pet; a further apartment\'s are its own', async () => {
     const visit = await visitAt(HERE);
     const p = visit.plots.get('patch:2').target;
-    assert.deepEqual(yardVerbsMpFeature.verbsFor(p), []);
-    assert.equal(p.emptyMenuGrowl, 'That belongs to Kit.');
+    const bareIds = yardVerbsMpFeature.verbsFor(p).map((v) => v.id.split(':')[0]);
+    assert.ok(bareIds.includes('dig'), `bare patch should offer dig: ${bareIds}`);
+    assert.ok(bareIds.includes('plant'), `bare patch should offer plant: ${bareIds}`);
+    assert.equal(p.emptyMenuGrowl, undefined);
     assert.deepEqual(yardVerbsMpFeature.verbsFor(visit.plots.get('patch:1').target).map((v) => v.id), ['pet']);
     sent.length = 0;
-    for (const verb of ['dig', 'tend', 'plant:bean_plain']) yardVerbsMpFeature.runVerb(p, verb);
-    assert.deepEqual(asks(), []);
+    yardVerbsMpFeature.runVerb(p, 'dig');
+    assert.deepEqual(asks(), ['plot:p:patch:2:dig']);
+    sent.length = 0;
     yard = answer(BALCONY, 'apartment:1', 'p1:');
     const second = await visitAt(visitSceneTsid(7, 'apartment', 1));
     yardVerbsMpFeature.runVerbOverride(second.trees.get('patch:0').target, 'water', engine);
@@ -191,7 +194,10 @@ describe('W148 the owner\'s game', () => {
     assert.equal(slots['patches:RH_HOME_APT'].plots['patch:0'].tree.state.fruitCount, 7, 'once');
     assert.equal(slots['patches:RH_HOME_TREE'].plots['patch:0'].tree.state.fruitCount, 12, 'the treehouse\'s tree is another');
     const row = (kind, target, verb, extra = {}) => ({ id: 'yd-00000000000000c1', kind, target, verb, at: 1, ...extra });
-    for (const bad of [row('plot', 'p:patch:0', 'dig'), row('plot', 'p:patch:0', 'tend'), row('plot', 'p:patch:0', 'plant', { what: 'bean_plain' })]) assert.deepEqual(normalizeYardActs([bad]), []);
+    // #2241: bare Patch verbs (dig, tend, plant) in an apartment reach the owner as that apartment's.
+    for (const ok of [row('plot', 'p:patch:0', 'dig'), row('plot', 'p:patch:0', 'tend'), row('plot', 'p:patch:0', 'plant', { what: 'bean_plain' })]) {
+      assert.deepEqual(normalizeYardActs([ok]).map((a) => [a.kind, a.target, a.verb, a.place]), [['plot', 'patch:0', ok.verb, 'apartment']]);
+    }
     // #1851 (2026-12-27): its cellar's rocks and nodes are a visitor's too, as the street's are.
     assert.deepEqual(normalizeYardActs([row('node', 'p:node:peat_1:0', 'harvest')]).map((a) => [a.kind, a.target, a.place]), [['node', 'node:peat_1:0', 'apartment']]);
     assert.deepEqual(normalizeYardActs([row('tree', 'p2:patch:0', 'water')]).map((a) => [a.target, a.place]), [['patch:0', 'apartment:2']]);
@@ -221,8 +227,10 @@ describe('W148 the site: an apartment\'s trees by the treehouse\'s rules', { ski
     assert.equal(judge('tree', 'p1:patch:0', 'harvest', { bog: false }).pool, 'trant:harvest');
   });
 
-  it('a bare Patch is refused whatever is asked, and a rock or node not in there is gone', () => {
-    for (const verb of ['dig', 'tend', 'plant']) assert.deepEqual(judge('plot', 'p:patch:2', verb), { why: 'owner', text: 'You can\'t do that here.' }, verb);
+  it('a bare Patch accepts dig and plant (#2241), owner-only tree verbs are refused, and a rock or node not in there is gone', () => {
+    assert.equal(judge('plot', 'p:patch:2', 'dig').pool, 'patch:dig');
+    assert.equal(judge('plot', 'p:patch:2', 'plant').pool, 'patch:plant');
+    assert.equal(judge('plot', 'p:patch:2', 'tend').why, 'stage', 'already clean');
     assert.equal(judge('tree', 'p:patch:2', 'harvest').why, 'gone', 'no tree in it');
     for (const verb of ['poison', 'remove']) assert.equal(judge('tree', 'p:patch:0', verb).why, 'gone');
     for (const [kind, id] of [['rock', 'p:rock:0'], ['node', 'p:node:peat_1:0']]) assert.equal(judge(kind, id, 'pet').why, 'gone', id); // #1851: none in this cellar

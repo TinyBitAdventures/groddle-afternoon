@@ -106,7 +106,7 @@ describe('#1258 the visitor\'s copy and the owner\'s game (js)', () => {
     assert.ok(normalizeYardView(many).animals.length >= 20, 'no street width caps an apartment\'s herd');
   });
 
-  it('acts: each place\'s animal reaches the owner as that place\'s; digging a Patch in the treehouse is dropped', () => {
+  it('acts: each place\'s animal and Patch dig (#2241) reaches the owner as that place\'s', () => {
     const acts = normalizeYardActs([
       { id: 'yd-0000000000000001', kind: 'animal', target: 't:a1', verb: 'squeeze' },
       { id: 'yd-0000000000000002', kind: 'animal', target: 'p:a3', verb: 'massage' },
@@ -114,7 +114,7 @@ describe('#1258 the visitor\'s copy and the owner\'s game (js)', () => {
       { id: 'yd-0000000000000004', kind: 'plot', target: 't:patch:0', verb: 'dig' },
       { id: 'yd-0000000000000005', kind: 'animal', target: 'a1', verb: 'pet' },
     ]);
-    assert.deepEqual(acts.map((a) => [a.target, a.place ?? 'street']), [['a1', 'treehouse'], ['a3', 'apartment'], ['a2', 'yard'], ['a1', 'street']]);
+    assert.deepEqual(acts.map((a) => [a.target, a.place ?? 'street']), [['a1', 'treehouse'], ['a3', 'apartment'], ['a2', 'yard'], ['patch:0', 'treehouse'], ['a1', 'street']]);
     assert.deepEqual(PLACE_STREET, { street: 'RH_HOME_EXT', yard: 'RH_HOME_INT', treehouse: 'RH_HOME_TREE', apartment: 'RH_HOME_APT' });
     assert.deepEqual(placeOfId('p:a3'), { place: 'apartment', id: 'a3' });
     assert.equal(PLACE_PREFIX.yard, 'b:');

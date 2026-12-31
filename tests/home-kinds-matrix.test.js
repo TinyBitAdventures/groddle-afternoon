@@ -261,8 +261,8 @@ describe('every home has names of its own, in the game', () => {
       const act = (over) => ({ id: 'yd-0123456789abcdef', kind: 'animal', target: `${prefix}a3`, verb: 'pet', from: { id: 9 }, at: 1, ...over });
       assert.deepEqual(
         Y.normalizeYardActs([act(), act({ kind: 'plot', target: `${prefix}patch:0`, verb: 'dig' })]).map((a) => [a.place, a.target]),
-        h.kind === 'lot' ? [[h.place, 'a3'], [h.place, 'patch:0']] : [[h.place, 'a3']],
-        'digging a Patch in an apt/treehouse/model is the owner\'s; a Quarter lot back yard allows full patch verbs',
+        [[h.place, 'a3'], [h.place, 'patch:0']],
+        '#2241: digging a Patch is allowed in all room places (apartments, treehouses, estates, Quarter lots)',
       );
       assert.equal(Y.barePlaceAnswer({ place: h.place, animals: [{ id: `${prefix}a3` }, { id: 'a4' }, { id: 'x1:a5' }] }).animals.length, 1);
     }

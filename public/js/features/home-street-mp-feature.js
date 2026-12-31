@@ -70,7 +70,10 @@ import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../makin
 import { PLAT_DEPTH, floorBandOfY, furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=4499a432';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=2365e9e0';
 import { pieceLabel } from '../furniture-upgrades.js?v=14d3428c';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=8a8bfdf1';
+import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=8a8bfdf1';
+import { treehouseYard } from '../treehouse.js?v=4d2864bf';
+import { placeName } from '../home-rooms.js?v=6bb87bd6';
+import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
@@ -130,6 +133,7 @@ import {
   polesIn,
   readWireId,
   restoreWireId,
+  restoreYardMatchesPlace,
   saleHitBox,
   saleVerbs,
   signpostArms,
@@ -313,8 +317,10 @@ function createSite() {
     throw new Error(T.failed);
   }
   return {
-    // G1018: the house's Note Poles come to those let in with the realtime server's proof (?in=).
-    street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
+    // G1018 / #2241: the house's Note Poles and any room home's restorations come to those let in with the realtime server's proof (?in=).
+    street: (owner, place = '') => askHome(owner, (id) => (place && place !== 'street' && place !== 'house'
+      ? call(`homes/${id}/street?place=${encodeURIComponent(place)}${insideQuery(id, '&', Date.now(), place)}`)
+      : call(`homes/${id}/street${insideQuery(id)}`))),
     places: (owner, at) => askHome(owner, (id) => call(`homes/${id}/places?at=${encodeURIComponent(at)}`)),
     towerGuestbook: (owner, path, opts) => askHome(owner, (id) => call(`homes/${id}/tower/guestbook${path}`, opts)),
     // I1328: two players swap homes (features/home-swap-feature.js).
@@ -352,6 +358,9 @@ function createSession(engine, client) {
   let restoreAskAt = 0;
   /** The home I visit now: { owner, name, room, key, view, data, listed, pieces, roomX, houseX }. */
   let visit = null;
+  /** #2241: a visited room home (apartment, treehouse, estate, extra Quarter lot) whose worn-out protos can be restored. */
+  const ROOM_RESTORE_KINDS = new Set(['apartment', 'treehouse', 'model', 'lot']);
+  let roomVisit = null;
   /** What this feature drew in the scene now (the engine clears sprites and targets with the scene). */
   let drawn = { where: '', signpost: null, aptMark: null, poles: new Map(), sales: new Map(), piles: new Map(), protos: new Map() };
   /** The homes-feature scene my own home's things were drawn in (a new one means draw again). */
@@ -1225,24 +1234,56 @@ function createSession(engine, client) {
     drawn.aptMark = { box, apt, target };
   }
 
-  /** A friend's worn-out cultivations here: their shared Restore project (quest.js type 5). */
-  function drawVisitProtos() {
-    const restores = normalizeRestores(visit.data?.restores).filter((r) => (visit.room === 'interior' ? r.yard === 'back' : r.yard === 'street'));
+  /** #2241: locate the proto container drawn by homes-feature drawVisitorYard so our hit box matches its exact (x, y, depth). */
+  function findDrawnProto(id, protoClass) {
+    for (const child of engine.entityLayer?.children || []) {
+      const vp = child?._visitProto;
+      if (vp && Number(vp.id) === Number(id) && vp.protoClass === protoClass && !child.destroyed) return vp;
+    }
+    return null;
+  }
+
+  /** #2241: fallback ground Y for a proto when drawVisitorYard's container is absent (e.g., unit tests). */
+  function fallbackProtoY(yard, rx, defaultY) {
+    const base = String(yard || '').split(':')[0];
+    if (base === 'bog_cellar') return BOG_CELLAR_BED.groundY;
+    if (base === 'balcony') return balconySpotY(rx);
+    if (base === 'tree') return treehouseYard().floorY;
+    if (base === 'back' || base === 'lot') return BACK_YARD_GROUND_Y;
+    return defaultY;
+  }
+
+  /** A friend's worn-out cultivations here: their shared Restore project (quest.js type 5), across all home types (#2241). */
+  function drawProtosFor({ data, room, floor = 0, name = 'Someone', cult = null, houseX = 0, groundY = STREET_GROUND_Y }) {
+    for (const e of drawn.protos.values()) drop(e);
+    drawn.protos = new Map();
+    const restores = normalizeRestores(data?.restores).filter((r) => restoreYardMatchesPlace(r.yard, room, floor));
     if (!restores.length || !engine.PIXI) return;
     const { PIXI } = engine;
-    const st = visit.room === 'interior' ? visit.state.backCult : visit.state.cult;
-    const houseX = visit.room === 'interior' ? visit.yardHouseX : visit.houseX;
-    const groundY = visit.room === 'interior' ? BACK_YARD_GROUND_Y : STREET_GROUND_Y;
     for (const r of restores) {
-      const item = (st.items || []).find((row) => Number(row.id) === r.item && row.depleted);
-      if (!item) continue;
-      if (!registerVisitRestore(r)) continue;
+      const vp = findDrawnProto(r.item, r.proto);
+      let x;
+      let y;
+      let depth = null;
+      if (vp) {
+        x = vp.x;
+        y = vp.y;
+        depth = vp.depth ?? null;
+      } else {
+        const item = (cult?.items || []).find((row) => Number(row.id) === r.item && row.depleted);
+        const rx = item ? Number(item.rx) : (Number.isFinite(r.rx) ? r.rx : null);
+        if (rx == null) continue;
+        x = houseX + rx;
+        y = fallbackProtoY(r.yard, rx, groundY);
+        depth = r.yard === 'balcony' || r.yard.startsWith('balcony:') ? balconySpotDepth(rx) : null;
+      }
+      if (!registerVisitRestore(r, name)) continue;
       const art = PROTO_DEPLETED_ART[r.proto];
       const [, ox, oy, w, h] = art || ['', 40, 60, 80, 60];
       const box = new PIXI.Container();
-      box.x = Math.round(houseX + item.rx);
-      box.y = groundY + 6;
-      box.zIndex = 15;
+      box.x = Math.round(x);
+      box.y = y + 6;
+      box.zIndex = depthZ(15, depth);
       box.addChild(hitBox(PIXI, -ox, -oy, w, h));
       box._worldHitW = w;
       box._worldHitH = h;
@@ -1256,14 +1297,54 @@ function createSession(engine, client) {
     sendTokens(restores);
   }
 
+  function drawVisitProtos() {
+    if (!visit?.data) return;
+    drawProtosFor({
+      data: visit.data,
+      room: visit.room,
+      floor: visit.floor,
+      name: visit.name,
+      cult: visit.room === 'interior' ? visit.state.backCult : visit.state.cult,
+      houseX: visit.room === 'interior' ? visit.yardHouseX : visit.houseX,
+      groundY: visit.room === 'interior' ? BACK_YARD_GROUND_Y : STREET_GROUND_Y,
+    });
+  }
+
+  function drawRoomVisitProtos() {
+    if (!roomVisit?.data) return;
+    drawProtosFor({
+      data: roomVisit.data,
+      room: roomVisit.room,
+      floor: roomVisit.floor,
+      name: roomVisit.name,
+      groundY: roomVisit.room === 'lot' ? BACK_YARD_GROUND_Y : STREET_GROUND_Y,
+    });
+  }
+
+  async function loadRoomVisit(seen, tsid) {
+    const place = placeName(seen.room, seen.floor);
+    if (!place) return;
+    roomVisit = { owner: seen.owner, name: '', room: seen.room, floor: seen.floor, place, tsid, data: null };
+    try {
+      const data = await site.street(seen.owner, place);
+      if (!roomVisit || roomVisit.tsid !== tsid || engine.streetTsid !== tsid) return;
+      roomVisit.data = data;
+      roomVisit.name = data?.owner?.name || engine.query?.('homeVisitHere', engine)?.name || 'Someone';
+      drawRoomVisitProtos();
+      publish();
+    } catch (err) {
+      console.warn('[home-street]', err?.message || err);
+    }
+  }
+
   /** projectApi: the friend's restoration under the server's id, so the board's shared path runs it. */
-  function registerVisitRestore(r) {
+  function registerVisitRestore(r, ownerName = visit?.name || roomVisit?.name || 'Someone') {
     if (projectApi.registered(r.job)) return true;
     const cat = projectApi.catalog?.();
     const rest = cat?.restorations?.[r.proto];
     if (!rest) return false;
     const first = cat.classes[rest.phases[0].classTsid];
-    const name = visit.name;
+    const name = ownerName;
     const job = {
       kind: 'restore',
       title: first?.title || rest.label,
@@ -1884,6 +1965,18 @@ function createSession(engine, client) {
     if (visit && Number(msg.owner) === visit.owner) gone(Number(msg.uid));
   });
   client.on('msg:home_refresh', async (msg) => {
+    if (roomVisit && Number(msg.owner) === roomVisit.owner && engine.streetTsid === roomVisit.tsid) {
+      try {
+        const data = await site.street(roomVisit.owner, roomVisit.place);
+        if (!roomVisit || Number(msg.owner) !== roomVisit.owner || engine.streetTsid !== roomVisit.tsid) return;
+        roomVisit.data = data;
+        drawRoomVisitProtos();
+        publish();
+      } catch (err) {
+        console.warn('[home-street]', err?.message || err);
+      }
+      return;
+    }
     if (!visit || Number(msg.owner) !== visit.owner || where() !== 'visit') return;
     try {
       const data = await site.street(visit.owner);
@@ -1920,6 +2013,20 @@ function createSession(engine, client) {
     flush(engine).catch(() => {}).finally(() => client.send('project_ack', { id }));
   });
 
+  function ownCultForYard(st, yardName) {
+    if (!st || !yardName) return null;
+    if (yardName === 'street') return st.cult;
+    if (yardName === 'back') return st.backCult;
+    const [base, roomStr] = String(yardName).split(':', 2);
+    const room = roomStr ? Number(roomStr) || 0 : 0;
+    if (base === 'balcony') return st.roomParts?.('apartment', room)?.cult || null;
+    if (base === 'bog_cellar') return st.roomParts?.('apartment', room)?.bog || null;
+    if (base === 'tree') return st.roomParts?.('treehouse', room)?.cult || null;
+    if (base === 'model') return st.roomParts?.('model', room)?.cult || null;
+    if (base === 'lot') return st.roomParts?.('lot', room)?.cult || null;
+    return null;
+  }
+
   client.on('msg:home_restored', (msg) => {
     const id = String(msg.id || '');
     // doJobEffects type 5: my item comes back through its Restore project's own hook; acked once it took.
@@ -1934,7 +2041,7 @@ function createSession(engine, client) {
     // Not registered here yet (away from home): it comes again on a later sync. A proto that is already gone is acked.
     const parsed = readWireId(msg.job);
     const st = homesFeature._state?.();
-    const yard = parsed?.yard === 'back' ? st?.backCult : st?.cult;
+    const yard = ownCultForYard(st, parsed?.yard);
     const item = yard?.items?.find((row) => Number(row.id) === parsed?.item);
     if (!item?.depleted || (item.cycle || 1) !== parsed.cycle) client.send('project_ack', { id });
   });
@@ -1951,7 +2058,7 @@ function createSession(engine, client) {
     restoreAsked.delete(job);
     restoreAskAt = 0;
     const w = where();
-    if (w === 'street' || w === 'house') ensureRestoreTokens(Date.now());
+    if (w === 'street' || w === 'house' || engine.homeContext?.()?.owned) ensureRestoreTokens(Date.now());
   });
 
   savedSlice = null;
@@ -2011,6 +2118,11 @@ function createSession(engine, client) {
         closePanel();
       }
       if (visit && !readVisitScene(engine.streetTsid)) visit = null;
+      if (roomVisit) {
+        for (const e of drawn.protos.values()) drop(e);
+        drawn.protos = new Map();
+        roomVisit = null;
+      }
     },
     restoreWire(item, yard) {
       return restoreWireId(me(), item, yard) || null;
@@ -2081,7 +2193,16 @@ function createSession(engine, client) {
       } else if (!w && lastSceneKey) {
         lastSceneKey = '';
       }
+      const seenRoom = readVisitScene(engine.streetTsid);
+      if (seenRoom && ROOM_RESTORE_KINDS.has(seenRoom.room)) {
+        if (!roomVisit || roomVisit.tsid !== engine.streetTsid) loadRoomVisit(seenRoom, engine.streetTsid);
+      } else if (roomVisit) {
+        for (const e of drawn.protos.values()) drop(e);
+        drawn.protos = new Map();
+        roomVisit = null;
+      }
       if (w === 'street' || w === 'house') ensureRestoreTokens(now);
+      else if (engine.homeContext?.()?.inHome && engine.homeContext?.()?.owned) ensureRestoreTokens(now);
       syncEditHover();
 
       // Ticket 55: a piece moved (or restyled) in the house or Tower takes its price tag and hit box along.

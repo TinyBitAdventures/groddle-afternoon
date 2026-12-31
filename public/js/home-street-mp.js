@@ -25,6 +25,7 @@ import { priceText } from './price.js?v=35cd2331';
 import { possessive } from './neighbours-mp.js?v=47a6a989';
 import { COPY_TAG_RULES, cleanCopyTagOf } from './copy-tags.js?v=4883dc8f';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
+import { HOME_KINDS, ROOM_KINDS, isRoomOf } from './home-kinds.js?v=c82a73fb';
 
 export const HOME_STREET_MP_ID = 'home-street-mp';
 
@@ -183,9 +184,25 @@ export const HOME_STREET_TEXT = Object.freeze({
   pileCollected: (n, source) => `You collected ${currants(n)}.${source ? ` (From ${source})` : ''}`,
   pileBump: (n, source) => `I have ${currants(n)}${source ? ` from ${source}` : ''}!`,
   ok: 'OK',
-  // players/inc_jobs.js 444-457: where a restoration is.
-  restorePlace: (name, yard) => (yard === 'back' ? `in ${possessive(name)} yard` : `on ${possessive(name)} home street`),
-  restoreKicker: (name, yard) => (yard === 'back' ? `${possessive(name)} yard` : `${possessive(name)} home street`),
+  // players/inc_jobs.js 444-457: where a restoration is (#2241: all home yards).
+  restorePlace: (name, yard) => {
+    const base = String(yard || 'street').split(':')[0];
+    if (base === 'back' || base === 'lot') return `in ${possessive(name)} yard`;
+    if (base === 'balcony') return `on ${possessive(name)} balcony`;
+    if (base === 'bog_cellar') return `in ${possessive(name)} root cellar`;
+    if (base === 'tree') return `in ${possessive(name)} treehouse yard`;
+    if (base === 'model') return `at ${possessive(name)} estate`;
+    return `on ${possessive(name)} home street`;
+  },
+  restoreKicker: (name, yard) => {
+    const base = String(yard || 'street').split(':')[0];
+    if (base === 'back' || base === 'lot') return `${possessive(name)} yard`;
+    if (base === 'balcony') return `${possessive(name)} balcony`;
+    if (base === 'bog_cellar') return `${possessive(name)} root cellar`;
+    if (base === 'tree') return `${possessive(name)} treehouse yard`;
+    if (base === 'model') return `${possessive(name)} estate`;
+    return `${possessive(name)} home street`;
+  },
   restoreVerb: 'restore',
   restoreTip: 'Start a project to restore it',
   wornOut: 'Worn out · help restore it',
@@ -553,29 +570,78 @@ export function normalizePiles(list) {
 
 // —— Restorations ——
 
-/** HomeStreet.php restore: h (the home street) or y (the back yard), the owner, the item, its cycle, base 36. */
+/** #2241: wire prefix letter and room number for a restoration yard name, or null if invalid. */
+function restoreYardSpec(yard = 'street') {
+  const s = String(yard || 'street');
+  if (s === 'street') return { letter: 'h', room: 0, yard: 'street' };
+  if (s === 'back') return { letter: 'y', room: 0, yard: 'back' };
+  const m = /^([a-z_]+)(?::([1-9][0-9]?))?$/.exec(s);
+  if (!m) return null;
+  const name = m[1];
+  const room = m[2] ? Number(m[2]) : 0;
+  for (const kind of ROOM_KINDS) {
+    const yards = HOME_KINDS[kind].yards;
+    if (Object.hasOwn(yards, name)) {
+      if (!isRoomOf(kind, room)) return null;
+      return { letter: yards[name], room, kind, yard: room > 0 ? `${name}:${room}` : name };
+    }
+  }
+  return null;
+}
+
+/** HomeStreet.php restore: h street, y back yard, or room yard letter (p/c/t/m/l), owner, item, cycle (base 36), optional -<room>. */
 export function restoreWireId(ownerId, item, yard = 'street') {
   const o = whole(ownerId);
   const id = whole(item?.id);
   const cycle = Math.max(1, whole(item?.cycle, 1));
-  if (o <= 0 || id <= 0) return '';
-  const wire = `${yard === 'back' ? 'y' : 'h'}${o.toString(36)}-${id.toString(36)}-${cycle.toString(36)}`;
+  const spec = restoreYardSpec(yard);
+  if (o <= 0 || id <= 0 || !spec) return '';
+  const suf = spec.room > 0 ? `-${spec.room}` : '';
+  const wire = `${spec.letter}${o.toString(36)}-${id.toString(36)}-${cycle.toString(36)}${suf}`;
   return wire.length <= 16 ? wire : '';
 }
 
+/** #2241: canonical restoration yard name for a cultivation state object, or ''. */
+function cultYardName(st) {
+  if (!st || typeof st !== 'object') return '';
+  const room = Number(st.homeRoom) > 0 ? Math.floor(Number(st.homeRoom)) : 0;
+  const suf = room > 0 ? `:${room}` : '';
+  if (st.yard === 'bog_cellar') return `bog_cellar${suf}`;
+  if (st.yard === 'balcony') return `balcony${suf}`;
+  if (st.yard === 'tree') return `tree${suf}`;
+  if (st.yard === 'model') return room > 0 ? `model:${room}` : '';
+  if (st.yard === 'back') return room > 0 ? `lot:${room}` : 'back';
+  return 'street';
+}
+
 /**
- * G778 (#360): my worn-out cultivations (home street and back yard) whose restoration the realtime
- * server has no token for yet. A rock or garden that wears out now is in my save on this page only;
- * the site signs its token (HomeStreet.php restores) once the save that holds it is stored.
- * `tokens` is the Map or Set of wire ids already sent.
+ * G778 (#360) / #2241: my worn-out cultivations (home street, back yard, and every room yard) whose
+ * restoration the realtime server has no token for yet. A rock, patch or garden that wears out now is
+ * in my save on this page only; the site signs its token (HomeStreet.php restores) once the save that
+ * holds it is stored. `tokens` is the Map or Set of wire ids already sent.
  */
 export function missingRestoreWires(homes, ownerId, tokens) {
   const out = [];
-  for (const [yard, cult] of [['street', homes?.cult], ['back', homes?.backCult]]) {
+  const seen = new Set();
+  const pairs = [['street', homes?.cult], ['back', homes?.backCult]];
+  for (const st of [homes?.aptCult, homes?.bogCult, homes?.treeCult]) {
+    if (st) pairs.push([cultYardName(st), st]);
+  }
+  for (const map of [homes?.otherRooms?.apartment, homes?.otherRooms?.treehouse, homes?.modelRooms, homes?.lotRooms]) {
+    if (!(map instanceof Map)) continue;
+    for (const row of map.values()) {
+      for (const st of [row?.cult, row?.bog]) if (st) pairs.push([cultYardName(st), st]);
+    }
+  }
+  for (const [yard, cult] of pairs) {
+    if (!yard) continue;
     for (const item of Array.isArray(cult?.items) ? cult.items : []) {
       if (!item?.depleted) continue;
       const wire = restoreWireId(ownerId, item, yard);
-      if (wire && !tokens?.has?.(wire)) out.push(wire);
+      if (wire && !seen.has(wire) && !tokens?.has?.(wire)) {
+        seen.add(wire);
+        out.push(wire);
+      }
     }
   }
   return out;
@@ -586,20 +652,47 @@ export const RESTORE_RETRY_MS = 5000;
 export const RESTORE_RETRIES = 6;
 
 /** { owner, item, cycle, yard } a wire id names, or null. */
-
 export function readWireId(wire) {
-  const m = /^([hy])([0-9a-z]{1,8})-([0-9a-z]{1,4})-([0-9a-z]{1,2})$/.exec(String(wire || ''));
+  const m = /^([hypctml])([0-9a-z]{1,8})-([0-9a-z]{1,4})-([0-9a-z]{1,2})(?:-([1-9][0-9]?))?$/.exec(String(wire || ''));
   if (!m) return null;
-  return { owner: parseInt(m[2], 36), item: parseInt(m[3], 36), cycle: parseInt(m[4], 36), yard: m[1] === 'y' ? 'back' : 'street' };
+  const room = m[5] ? Number(m[5]) : 0;
+  let yard = '';
+  if (m[1] === 'h' || m[1] === 'y') {
+    if (room !== 0) return null;
+    yard = m[1] === 'y' ? 'back' : 'street';
+  } else {
+    for (const kind of ROOM_KINDS) {
+      for (const [yname, code] of Object.entries(HOME_KINDS[kind].yards)) {
+        if (code === m[1]) {
+          if (!isRoomOf(kind, room)) return null;
+          yard = room > 0 ? `${yname}:${room}` : yname;
+        }
+      }
+    }
+    if (!yard) return null;
+  }
+  return { owner: parseInt(m[2], 36), item: parseInt(m[3], 36), cycle: parseInt(m[4], 36), yard };
 }
 
-/** The site's restorations, cleaned: { job, proto, yard, item, cycle, mult, token }. */
+/** #2241: whether a restoration's canonical yard belongs to the visited room/floor. */
+export function restoreYardMatchesPlace(yard, room, floor = 0) {
+  const n = Math.max(0, whole(floor));
+  if (room === 'street') return yard === 'street';
+  if (room === 'interior') return n === 0 && yard === 'back';
+  const kind = HOME_KINDS[room];
+  if (!kind?.rooms || !isRoomOf(room, n)) return false;
+  const suf = n > 0 ? `:${n}` : '';
+  return Object.keys(kind.yards).some((yname) => yard === `${yname}${suf}`);
+}
+
+/** The site's restorations, cleaned: { job, proto, yard, item, cycle, mult, token, rx? }. */
 export function normalizeRestores(list) {
   const out = [];
   for (const r of Array.isArray(list) ? list : []) {
     const parsed = readWireId(r?.job);
     if (!parsed || typeof r.token !== 'string' || !/^proto_[a-z_]+$/.test(String(r.proto || ''))) continue;
-    out.push({ job: String(r.job), proto: String(r.proto), yard: parsed.yard, item: parsed.item, cycle: parsed.cycle, mult: Number(r.mult) || 1, token: r.token });
+    const rx = r.rx != null && Number.isFinite(Number(r.rx)) ? Number(r.rx) : null;
+    out.push({ job: String(r.job), proto: String(r.proto), yard: parsed.yard, item: parsed.item, cycle: parsed.cycle, mult: Number(r.mult) || 1, token: r.token, ...(rx != null ? { rx } : {}) });
   }
   return out;
 }

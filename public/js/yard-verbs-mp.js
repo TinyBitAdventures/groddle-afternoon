@@ -154,8 +154,8 @@ export const LOCAL_ANIMAL_VERBS = Object.freeze({
   npc_chicken: Object.freeze(['butter_up']),
 });
 export const PLOT_VERBS = Object.freeze(['tend', 'dig', 'pet', 'plant']);
-/** #1820, W148: a visitor's verbs on a Patch in a treehouse's yard, an apartment or a model home: a Seedling's pet; digging, tending and planting it are the owner's. */
-export const ROOM_PLOT_VERBS = Object.freeze(['pet']);
+/** #1820, W148, #2241: a visitor's verbs on a Patch in a treehouse's yard, an apartment or a model home match the home street's and back yard's. */
+export const ROOM_PLOT_VERBS = PLOT_VERBS;
 export const TREE_VERBS = Object.freeze(['pet', 'water', 'harvest']);
 export const WOOD_VERBS = Object.freeze(['pet', 'water', 'harvest']);
 /** A planting act's `what`: the bean, and the planter's grow card if any ("bean_fruit" or "bean_fruit:soil_appreciation_bean_grow_1"). */
@@ -221,9 +221,8 @@ export function isRoomPlace(place) {
 }
 
 /** The verbs a visitor may use on a Patch of that place's ('street', 'yard', 'lot:1', 'treehouse', ...). */
-export function placePlotVerbs(place) {
-  const at = readPlaceName(place);
-  return at && at.kind !== 'lot' ? ROOM_PLOT_VERBS : PLOT_VERBS;
+export function placePlotVerbs() {
+  return PLOT_VERBS;
 }
 
 /** The start of the game day a time falls on (js/game-day.js; the site's HomePool::dayOf). */

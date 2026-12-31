@@ -6498,6 +6498,17 @@ function protoIcon(protoClass) {
   return `assets/sprites/cultivation/proto/${PROTO_DEPLETED_ART[protoClass]?.[0] || `${protoClass}.webp`}`;
 }
 
+function cultRestoreYard(st) {
+  const room = Number(st?.homeRoom) > 0 ? Math.floor(Number(st.homeRoom)) : 0;
+  const suf = room > 0 ? `:${room}` : '';
+  if (isBogCellar(st)) return `bog_cellar${suf}`;
+  if (isBalcony(st)) return `balcony${suf}`;
+  if (isTreeYard(st)) return `tree${suf}`;
+  if (isModelYard(st)) return room > 0 ? `model:${room}` : '';
+  if (isBackYard(st)) return room > 0 ? `lot:${room}` : 'back';
+  return 'street';
+}
+
 function registerRestore(engine, item, st = cult) {
   const jobId = restoreJobId(item, st);
   const job = restoreJob(item);
@@ -6506,10 +6517,11 @@ function registerRestore(engine, item, st = cult) {
   const balcony = isBalcony(st);
   const tree = isTreeYard(st);
   const bog = isBogCellar(st);
-  // HOMES3 (multiplayer): the realtime server's id makes the project one everyone at your home shares.
-  // The balcony's, bog root cellar's, and treehouse yard's are yours alone.
+  // HOMES3 / #2241 (multiplayer): the realtime server's id makes the project one everyone at your home shares,
+  // across the home street, back yard, apartment balcony/root cellar, treehouse, estate and extra Quarter lots.
   const model = isModelYard(st);
-  const wire = balcony || tree || bog || model ? null : engine.query?.('homeRestoreWire', item, back ? 'back' : 'street', engine);
+  const yardName = cultRestoreYard(st);
+  const wire = yardName ? engine.query?.('homeRestoreWire', item, yardName, engine) : null;
   if (typeof wire === 'string' && wire) job.wire = wire;
   return projectApi.register(jobId, job, {
     kicker: model ? MODEL_CULT_TEXT.kicker : bog ? 'Your root cellar' : balcony ? 'Your balcony' : tree ? TREEHOUSE_TEXT.yardKicker : back ? 'Your yard' : 'Your home street',
@@ -6524,7 +6536,7 @@ function registerRestore(engine, item, st = cult) {
 /** Register every proto's project, in both yards (the street-jobs catalog loads asynchronously). */
 function registerRestores(engine) {
   return projectApi.ready().then(() => {
-    for (const st of [cult, backCult, ...(aptCult ? [aptCult] : []), ...(bogCult ? [bogCult] : []), ...(treeCult ? [treeCult] : []), ...otherRoomCults(), ...modelCults()]) {
+    for (const st of [cult, backCult, ...(aptCult ? [aptCult] : []), ...(bogCult ? [bogCult] : []), ...(treeCult ? [treeCult] : []), ...otherRoomCults(), ...modelCults(), ...lotCults()]) {
       for (const item of st.items) if (item.depleted && !projectApi.registered(restoreJobId(item, st))) registerRestore(engine, item, st);
     }
     if (inYard()) {
@@ -6584,7 +6596,7 @@ function depleteItem(engine, id, { wotd = false } = {}, st = activeCult()) {
 function finishRestore(engine, id, jobId, st = cult, { byMe = true, endClass = '' } = {}) {
   // #860: times_restored is one counter across the yards (the best item), and counts only
   // when this player finished this restore and the one before (quest.js 1897-1904).
-  const timesBest = Math.max(0, ...[cult, backCult, aptCult, bogCult, treeCult, ...otherRoomCults(), ...modelCults()].map((y) => Number(y?.timesRestored) || 0));
+  const timesBest = Math.max(0, ...[cult, backCult, aptCult, bogCult, treeCult, ...otherRoomCults(), ...modelCults(), ...lotCults()].map((y) => Number(y?.timesRestored) || 0));
   const result = withRekey(engine, () => restoreCultivation(st, id, { now: Date.now(), byMe, timesBest, endClass }), st);
   if (!result?.ok) return '';
   if (result.timesGain) engine.achievement('cultivation:times_restored', result.timesGain);
@@ -16898,6 +16910,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
       shown = opts.towerSpot.box;
     } else if (p.part === 'proto') {
       shown = drawProtoBox(engine, item, x, gy, depth);
+      shown._visitProto = { id: item.id, protoClass: item.protoClass, x, y: gy, depth };
     } else if (opts.live && (p.part === 'rock' || p.part === 'node' || p.part === 'patch')) {
       // MPVISIT: the home street's rocks, nodes and Patches are yard-verbs-mp-feature's, to use on a visit.
       continue;
@@ -22817,7 +22830,7 @@ export const homesFeature = {
 
   /** QA / tests. */
   _state() {
-    return { modelRooms, modelAt, lotRooms, lotAt, rooms: homeRooms(), roomParts: homeRoomParts, buyback, decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, bogCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
+    return { modelRooms, modelAt, lotRooms, lotAt, otherRooms, rooms: homeRooms(), roomParts: homeRoomParts, buyback, decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, bogCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
   },
   _runFurnitureAction(engine, action, arg) {
     return runFurnitureAction(engine, action, arg);
