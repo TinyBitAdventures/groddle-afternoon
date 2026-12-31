@@ -13,6 +13,12 @@ describe('W391: a chat line\'s buttons', () => {
     assert.match(bar, /position: absolute;/);
     assert.match(bar, /opacity: 0;\s*pointer-events: none;/);
   });
+  it('bare icons on the line\'s own last row: no box, only the panel\'s paper behind words that reach them', () => {
+    const bar = /\n\.line-tools \{([\s\S]*?)\}/.exec(css)[1];
+    assert.doesNotMatch(bar, /^\s*(border|box-shadow|border-radius|top|bottom):/m);
+    assert.match(bar, /background: linear-gradient\(to right, transparent, var\(--chat-paper\)/);
+    assert.match(read('public/css/classic.css'), /\.line-tools \{ --chat-paper: var\(--c-classic-panel\)/);
+  });
   it('every button a line can have goes in it; none has a place of its own in the line', () => {
     const order = /TOOL_ORDER = \[([^\]]*)\]/.exec(js)[1];
     for (const a of ['data-react-add', 'data-thread-reply', 'data-line-quote', 'data-line-edit', 'data-line-pin', 'data-line-delete']) assert.ok(order.includes(`'${a}'`), a);
