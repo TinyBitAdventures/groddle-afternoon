@@ -18,6 +18,7 @@
  *
  * QA: canvas data presenceCount, presenceOff; window.groddlePresence.
  */
+import { chatSwears } from '../chat-swears.js?v=962f0bb4';
 import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 
 export const PRESENCE_MP_FEATURE_ID = 'presence-mp';
@@ -105,6 +106,13 @@ function createSession(engine, client, { account = null } = {}) {
   };
   watch();
   publish();
+  // I922: the account's other setting the realtime server keeps, swear words in chat (js/chat-swears.js).
+  chatSwears.connect({
+    client,
+    social,
+    setData: (k, v) => engine.setData?.(k, v),
+    change: (on) => (account ||= createMinnAccount({ baseUri: document.baseURI })).setChatSwears(on),
+  });
   return api;
 }
 

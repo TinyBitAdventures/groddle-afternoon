@@ -42,6 +42,7 @@ import {
   simpleGraphics,
 } from '../simple-graphics.js?v=e9076e8c';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
+import { CHAT_SWEARS_CHOICES, CHAT_SWEARS_FAILED, CHAT_SWEARS_HINT, CHAT_SWEARS_LABEL, CHAT_SWEARS_NOTE, chatSwears } from '../chat-swears.js?v=962f0bb4';
 import { RACE_CALLS_HINT, RACE_CALLS_LABEL, raceCalls } from '../race-calls.js?v=280f679d';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.js?v=3db01881';
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=f795781f';
@@ -507,6 +508,30 @@ export function createSettingsWindow(doc, opts = {}) {
       setting.onChange?.(draw);
       for (const b of s.buttons) b.addEventListener('click', draw);
       draws.push(draw);
+      draw();
+      box.append(row);
+    }
+    // I922 (Austin 2026-12-30): swear words in chat, Hidden or Shown (js/chat-swears.js), only where a server has it.
+    {
+      const setting = opts.chatSwears || chatSwears;
+      const hint = el(doc, 'small', { class: 'set-hint', role: 'status' });
+      let failed = false;
+      const s = segmented(doc, CHAT_SWEARS_LABEL, CHAT_SWEARS_CHOICES.map((c) => [c.value, c.label]), {
+        get: () => setting.get(),
+        set: async (v) => {
+          failed = !(await setting.set(v));
+          draw();
+        },
+      });
+      const row = settingRow(doc, { title: CHAT_SWEARS_LABEL, control: s.box, data: { chatSwearsControl: 'settings' } });
+      row.querySelector('.set-title').after(hint);
+      const draw = () => {
+        row.hidden = !setting.offered();
+        s.draw();
+        hint.textContent = failed ? CHAT_SWEARS_FAILED : `${CHAT_SWEARS_HINT} ${CHAT_SWEARS_NOTE}`;
+      };
+      setting.onChange?.(() => { failed = false; draw(); });
+      draws.push(() => { failed = false; draw(); });
       draw();
       box.append(row);
     }

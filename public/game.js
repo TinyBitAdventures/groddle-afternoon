@@ -11977,6 +11977,10 @@ function withoutHighlights(fn) {
   const lit = hoveredSignBoard?.view && !hoveredSignBoard.view.destroyed ? hoveredSignBoard : null;
   if (lit) setSignpostHover(lit.view, false);
   if (app?.canvas) app.canvas.dataset.snapHighlightsHidden = String(hidden.length + (lit ? 1 : 0));
+  // I922: a Snap can be shown to anybody, so swear words this player alone sees are covered in it (js/chat-swears.js).
+  const worded = speechBubbles.map((b) => b._speechFx).filter((fx) => fx?.body && !fx.body.destroyed && filterText(fx.body.text) !== fx.body.text)
+    .map((fx) => ({ body: fx.body, text: fx.body.text }));
+  for (const w of worded) w.body.text = filterText(w.text);
   try {
     // #1255: nor the names and other words drawn over the street (js/world-text.js markWorldLabel:
     // the vendors', the garden beds', the Glitchmas Tree's board), as Glitch's names were hover tips
@@ -11988,6 +11992,7 @@ function withoutHighlights(fn) {
     });
   } finally {
     for (const node of hidden) if (!node.destroyed) node.visible = true;
+    for (const w of worded) if (!w.body.destroyed) w.body.text = w.text;
     if (lit && hoveredSignBoard === lit && !lit.view.destroyed) setSignpostHover(lit.view, true, lit.index);
   }
 }
@@ -12456,6 +12461,7 @@ function showSpeechBubble(target, speech) {
   bubble._speechFx = {
     target,
     text,
+    body,
     width,
     height,
     bg,
@@ -20760,6 +20766,12 @@ const engine = {
    */
   say(target, text, durationMs = 4000, extra = null) {
     return showSpeechBubble(target, { ...(extra || {}), text, durationMs });
+  },
+  /** I922: your own Local line's bubble, while it is up, in the words your chat shows (js/chat-swears.js). */
+  resayOwn(text) {
+    if (engine.closeSay(playerSpeechTarget, { now: true })) {
+      showSpeechBubble(playerSpeechTarget, { speaker: features.query('playerChatName', engine) || 'Ur', text: chatBubbleText(text), durationMs: 7_200 });
+    }
   },
   /**
    * G253: close a target's speech bubble (or the bubble say() returned): it

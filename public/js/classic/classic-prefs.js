@@ -32,6 +32,7 @@ import { installClassicChrome } from './classic-chrome.js?v=65bc4a44';
 import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=eb181164';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
+import { CHAT_SWEARS_CHOICES, CHAT_SWEARS_FAILED, CHAT_SWEARS_HINT, CHAT_SWEARS_LABEL, CHAT_SWEARS_NOTE, chatSwears } from '../chat-swears.js?v=962f0bb4';
 import { RACE_CALLS_HINT, RACE_CALLS_LABEL, raceCalls } from '../race-calls.js?v=280f679d';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, onRoutePrefChange, routePrefNow, setRoutePref } from '../route-pref.js?v=3db01881';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL, nightTintOn, onNightTintChange, setNightTint } from '../night-tint.js?v=f9f7e5f2';
@@ -94,7 +95,7 @@ export const PREFS_STYLE = `
 .prefs-window .prefs-choice small { display: block; color: var(--text-muted); }
 .prefs-window .prefs-note { margin: var(--sp-2) 0 0; color: var(--text-muted); font-size: var(--fs-sm); }
 .prefs-window .prefs-reload-btn { margin-left: var(--sp-2); font: inherit; font-weight: 700; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--sp-1) var(--sp-3); background: var(--surface-raised); color: var(--text); cursor: pointer; }
-.prefs-window .prefs-note[hidden], .prefs-window .prefs-choice[hidden] { display: none; }
+.prefs-window .prefs-note[hidden], .prefs-window .prefs-choice[hidden], .prefs-window fieldset[hidden] { display: none; }
 .prefs-window .prefs-foot { display: flex; justify-content: flex-end; margin-top: var(--sp-6); }
 .prefs-window .prefs-done { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-8); cursor: pointer;
   color: var(--text-inverse); background: linear-gradient(180deg, var(--c-orange-76), var(--c-orange-68)); box-shadow: 0 2px 0 var(--c-orange-57); }
@@ -127,6 +128,13 @@ export function createPreferences(doc) {
   let returnFocus = null;
   const parts = {};
 
+  /** I922: the account's own choice; gone on a server without it. */
+  const drawSwears = (failed = false) => {
+    parts.swearsBox.hidden = !chatSwears.offered();
+    for (const r of parts.swears) r.checked = r.value === chatSwears.get();
+    parts.swearsHint.textContent = failed ? CHAT_SWEARS_FAILED : `${CHAT_SWEARS_HINT} ${CHAT_SWEARS_NOTE}`;
+  };
+
   const sync = () => {
     if (!shade) return;
     const s = uiState();
@@ -150,6 +158,7 @@ export function createPreferences(doc) {
     parts.zoomKeysSwitch.checked = zoomKeysOn();
     parts.zoomKeys.textContent = zoomKeysHint(zoomKeysOn());
     parts.focusFollowsMouse.checked = focusFollowsMouseOn();
+    drawSwears();
     parts.raceCalls.checked = raceCalls.get();
     parts.raceCallsRow.hidden = !raceCalls.offered();
     for (const r of parts.packing) r.checked = r.value === bagPackingMode();
@@ -243,6 +252,21 @@ export function createPreferences(doc) {
       routesBox.append(choice);
       parts.routes.push(input);
     }
+    // I922 (Austin 2026-12-30): swear words in chat, the same choice as Modern's Settings (js/chat-swears.js).
+    parts.swearsBox = el(doc, 'fieldset', { class: 'prefs-routes', 'data-chat-swears-control': 'prefs' });
+    parts.swearsBox.append(el(doc, 'legend', {}, CHAT_SWEARS_LABEL));
+    parts.swears = CHAT_SWEARS_CHOICES.map((c) => {
+      const choice = el(doc, 'label', { class: 'prefs-choice', 'data-prefs-swears': c.value });
+      const input = el(doc, 'input', { type: 'radio', name: 'prefs-swears', value: c.value });
+      input.addEventListener('change', async () => {
+        if (input.checked) drawSwears(!(await chatSwears.set(c.value)));
+      });
+      choice.append(input, el(doc, 'span', {}, c.label));
+      parts.swearsBox.append(choice);
+      return input;
+    });
+    parts.swearsHint = el(doc, 'small', { role: 'status' });
+    parts.swearsBox.append(parts.swearsHint);
     // I19 (Austin 2026-12-23): Pop-ups stay, the same choice as Modern's Settings (js/notice-time.js).
     const timeBox = el(doc, 'fieldset', { class: 'prefs-notice-time', 'data-notice-time-control': 'prefs' });
     timeBox.append(el(doc, 'legend', {}, NOTICE_TIME_LABEL));
@@ -348,7 +372,7 @@ export function createPreferences(doc) {
     const foot = el(doc, 'div', { class: 'prefs-foot' });
     const done = el(doc, 'button', { type: 'button', class: 'prefs-done' }, 'Done');
     foot.append(done);
-    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, orbRow, mapRow, needRow, bgRow, packBox, routesBox, timeBox, focusFollowsRow, parts.raceCallsRow, liteBox, safeRow, parts.safeReload, simpleRow, parts.simpleReload, foot);
+    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, orbRow, mapRow, needRow, bgRow, packBox, routesBox, parts.swearsBox, timeBox, focusFollowsRow, parts.raceCallsRow, liteBox, safeRow, parts.safeReload, simpleRow, parts.simpleReload, foot);
     shade.append(win);
     doc.body.append(shade);
     close.addEventListener('click', () => api.close());
@@ -363,6 +387,7 @@ export function createPreferences(doc) {
       }
     });
     noticeTime.onChange(sync);
+    chatSwears.onChange(sync);
     onUiModeChange(sync);
     onZoomChange(sync);
     onNightTintChange(sync);

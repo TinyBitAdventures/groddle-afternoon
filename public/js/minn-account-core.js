@@ -495,6 +495,11 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
       return buddyCall('Changing how you show', 'account/presence', { method: 'PUT', body: { off: Boolean(off) } });
     },
 
+    /** Switches "Swear words in chat" (I922, site ChatSwears.php): { on, live }. */
+    async setChatSwears(on) {
+      return buddyCall('Changing your chat', 'account/swears', { method: 'PUT', body: { on: Boolean(on) } });
+    },
+
     /** The profile (G338, site Profiles.php): { id, name, url, about, aboutMax, avatar, home }; #636: the phone writes it too. */
     async profile() {
       return buddyCall('Loading your profile', 'profile');

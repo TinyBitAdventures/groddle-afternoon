@@ -16,6 +16,7 @@
  *
  * QA: canvas data socialReactions (how many lines have reactions); window.groddleReactions.
  */
+import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { imKey, lineKey, normalReactions, reactFrame } from '../chat-reactions.js?v=e2534d9c';
 
 export const CHAT_REACTIONS_FEATURE_ID = 'chat-reactions';
@@ -54,7 +55,10 @@ function createSession(engine, client) {
 
   // Your own Local line, said back with its id.
   client.on('said', ({ mine, lid, text }) => {
-    if (mine && lid) social.claimLine?.('local', text, lineKey(lid));
+    // I922: it was drawn covered; the words this player may see come back with it (js/chat-swears.js).
+    const covered = filterText(text);
+    if (mine && lid) social.claimLine?.('local', covered, lineKey(lid), text);
+    if (mine && covered !== text) engine.resayOwn?.(text);
   });
   client.on('msg:reacted', (m) => set(lineKey(m?.line), m?.r));
   client.on('msg:im_reacted', (m) => set(imKey(m?.with, m?.line), m?.r));

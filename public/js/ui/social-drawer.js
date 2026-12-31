@@ -3478,16 +3478,27 @@ export function mountSocialDrawer({
     /**
      * REACTIONS: your own line said on Local comes back from the server with its id (the drawer showed
      * it as you said it): the oldest of your last lines there without a key and with these words gets
-     * `rk`. True when one did.
+     * `rk`, and the words `said` when they are not the same (I922). True when one did.
      */
-    claimLine(id, text, rk) {
+    claimLine(id, text, rk, said = text) {
       const t = tabs.get(id);
       if (!t || t.kind !== 'chat' || !rk || t.lines.some((l) => l.rk === rk)) return false;
       const l = t.lines.slice(-20).find((x) => x.mine && !x.rk && !x.note && sameWords(x.text, text));
       if (!l) return false;
       l.rk = String(rk);
+      if (said !== text) l.text = String(said);
       render();
       return true;
+    },
+    /** I922: every player's line in every chat and thread again through `fn` (js/chat-swears.js covers them so). */
+    reword(fn) {
+      const again = (l) => { if (!l.note) l.text = String(fn(l.text)); };
+      for (const t of tabs.values()) if (t.kind === 'chat') t.lines.forEach(again);
+      for (const st of threadStore.values()) {
+        st.replies.forEach(again);
+        if (st.parent) st.parent = { ...st.parent, text: String(fn(st.parent.text || '')) };
+      }
+      render();
     },
     /**
      * MODERATION: online only (null solo). connect({ can(chat, line) -> bool, remove(chat, line) }) (null

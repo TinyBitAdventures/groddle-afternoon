@@ -18,6 +18,7 @@
 import { lineLidOf } from './chat-delete.js?v=c13de035';
 import { parseKey } from './chat-reactions.js?v=e2534d9c';
 import { chatLines } from './chat-lines.js?v=1b7abda1';
+import { filterText } from './word-filter.js?v=bbb92ee0';
 import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=d93172fe';
 
 /** Plain copy (no em-dashes or en-dashes). */
@@ -118,10 +119,12 @@ export function applyLineEdit(lines, { lid = 0, id = 0, text = '', edited = 0, r
   }
   if (idx < 0) return lines;
   const cur = lines[idx];
+  const at = Math.max(1, Math.floor(Number(edited)) || Date.now());
   const updated = {
     ...cur,
-    text: nextText,
-    edited: Math.max(1, Math.floor(Number(edited)) || Date.now()),
+    // I922: the site answers your own edit covered; the same edit from the server keeps the words you may see (js/chat-swears.js).
+    text: at === cur.edited && filterText(cur.text) === nextText ? cur.text : nextText,
+    edited: at,
     ...(Array.isArray(revisions) ? { revisions } : {}),
   };
   const out = lines.slice();

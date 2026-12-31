@@ -336,7 +336,7 @@ describe('street map: the setting', () => {
     assert.match(read('public/game.js'), /streetMap: streetMapSetting,/);
     const prefs = read('public/js/classic/classic-prefs.js');
     assert.match(prefs, /parts\.streetMap\.addEventListener\('change', \(\) => setStreetMap\(parts\.streetMap\.checked\)\);/);
-    assert.match(prefs, /win\.append\([^)]*tintRow, (orbRow, )?mapRow, (needRow, )?(bgRow, )?(packBox, )?(routesBox, )?(timeBox, )?(focusFollowsRow, )?(liteBox, )?(safeRow, parts\.safeReload, )?(simpleRow, parts\.simpleReload, )?foot\);/);
+    assert.match(prefs, /win\.append\([^)]*tintRow, (orbRow, )?mapRow, (needRow, )?(bgRow, )?(packBox, )?(routesBox, )?(parts\.swearsBox, )?(timeBox, )?(focusFollowsRow, )?(parts\.raceCallsRow, )?(liteBox, )?(safeRow, parts\.safeReload, )?(simpleRow, parts\.simpleReload, )?foot\);/);
     const mod = read('public/js/ui/street-minimap.js');
     assert.match(mod, /class="smm-hide" aria-label="Hide the street map \(Shift\+M\)"/);
     assert.match(mod, /showBtn\.id = 'street-minimap-show';/);
