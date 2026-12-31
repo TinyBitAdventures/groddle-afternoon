@@ -18,7 +18,7 @@
  *     clip: [left, top, width] the part of the 1280 x 800 screen to keep, two thirds as tall (whole width),
  *   }] }
  * With no --out the picture is also copied to the local site, where /explainer/release shows it to pick.
- * window.__shot = { app, world, player } in the page. Look at every picture before it goes in the draft.
+ * window.__shot = { app, world, player, engine } in the page. Look at every picture before it goes in the draft.
  */
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -57,7 +57,7 @@ async function main() {
       const res = await route.fetch();
       const code = await res.text();
       if (!code.includes(HOOK)) throw new Error('game.js no longer adds the world where picture.mjs looks');
-      await route.fulfill({ response: res, body: code.replace(HOOK, `${HOOK} window.__shot = { app, world, get player() { return player; } };`) });
+      await route.fulfill({ response: res, body: code.replace(HOOK, `${HOOK} window.__shot = { app, world, get player() { return player; }, get engine() { return engine; } };`) });
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/public/play/?${PLAY}&${q}`);
     await page.waitForFunction(() => window.groddlePack?.grant && window.__shot && !document.body.classList.contains('is-booting'), null, { timeout: 90000 });

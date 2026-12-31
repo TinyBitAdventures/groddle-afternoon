@@ -52,6 +52,14 @@
         "👌 IMPROVE: Snowfall Quarter's model homes let testers in where the street is laid (I1315)",
         "👌 IMPROVE: Snowfall Quarter leads off Stenina Jora, in the ice caves (I1315)"
       ]
+    },
+    {
+      "id": "april-first",
+      "switch": "the date: js/april-first.js, April 1 on Pacific time only",
+      "ruling": "Austin 2026-12-31 (I1310): a real April 1 surprise. No note, What's new or history names it. Keep this row after the release.",
+      "subjects": [
+        "📦 NEW: April 1 vendors (I1310)"
+      ]
     }
   ]
 }
