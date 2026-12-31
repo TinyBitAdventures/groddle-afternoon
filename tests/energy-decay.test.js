@@ -132,6 +132,25 @@ describe('energy decay feature', () => {
     assert.equal(engine.data.energyLossTick, '250');
   });
 
+  it('stands still while you rest in the large Social, and goes on from there once you move (I1392)', () => {
+    const engine = fakeEngine();
+    let rests = false;
+    engine.socialRests = () => rests;
+    energyDecayFeature._reset();
+    energyDecayFeature.init(engine);
+    energyDecayFeature.onTick(60000, 0, engine);
+    rests = true;
+    energyDecayFeature.onTick(900000, 0, engine);
+    assert.equal(engine.pc.energy, 100);
+    assert.equal(engine.data.energyLossRests, 'social');
+    rests = false;
+    energyDecayFeature.onTick(29000, 0, engine);
+    assert.equal(engine.pc.energy, 100);
+    energyDecayFeature.onTick(1000, 0, engine);
+    assert.equal(engine.pc.energy, 99, 'the 60 s before still count: hopping in and out saves nothing extra');
+    assert.equal(engine.data.energyLossRests, '');
+  });
+
   it('does not tick before the game starts', () => {
     const engine = fakeEngine({ started: false });
     energyDecayFeature._reset();

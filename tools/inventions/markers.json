@@ -565,8 +565,10 @@
     "stand-in: alone where there is none (art_brain is the stand-in).": "ours-skills"
   },
   "public/js/client-hotkeys.js": {
+    "invented: // Ours (I1392, inventions large-social):": "large-social",
     "ours: // I1266 (Austin 2026-12-30): ours, the client had no": "auctions-key-o",
     "ours: // Ours (Austin 2026-12-12, simplified Nudgery plan):": "nudgery-2-fine-touch",
+    "ours: // Ours (I1392, inventions large-social):": "large-social",
     "remake-own: * client's sheet had none (hotkeys.png): the remake's own.": "hotkeys-of-ours",
     "remake-own: // Ticket 62: F is the remake's own eat key (the client had none); it opens Eat": "hotkeys-of-ours"
   },
@@ -982,8 +984,11 @@
   },
   "public/js/features/energy-decay-feature.js": {
     "invented: // Ours (#1980, Austin 2026-12-28, inventions afk-decay-pause): /afk or auto-snooze pauses": "afk-decay-pause",
+    "invented: // Ours (I1392, Austin 2026-12-31, inventions large-social): in the large Social, staying put,": "large-social",
+    "ours: * (large Social) ours (I1392, Austin 2026-12-31): the clock itself": "large-social",
     "ours: * resting ours (Austin 2026-12-10): lying down or napping on a": "nap-mood",
     "ours: // Ours (#1980, Austin 2026-12-28, inventions": "afk-decay-pause",
+    "ours: // Ours (I1392, Austin 2026-12-31, inventions": "large-social",
     "ours: // Ours: lying down or napping": "nap-mood"
   },
   "public/js/features/familiar-dialog-feature.js": {

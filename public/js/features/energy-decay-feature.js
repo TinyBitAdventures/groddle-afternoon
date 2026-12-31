@@ -20,6 +20,7 @@
  *                     happens between real players in multiplayer only (G330)
  *   before the intro  loss only above 50% and never in the three tutorial
  *                     scenes (newxp_intro / training1 / training2)
+ *   (large Social)    ours (I1392, Austin 2026-12-31): the clock itself stands still while you talk and stay put
  *   resting           ours (Austin 2026-12-10): lying down or napping on a sofa or a bed
  *                     (js/sit-lie.js; the nap's energy is features/seats-feature.js's)
  * engine.metabolicGate('energy', 'loss') also stops it while dead in Naraka
@@ -46,6 +47,8 @@ const MIN_QA_TICK_MS = 250;
 
 let clock = createEnergyLossClock(ENERGY_LOSS_TICK_MS);
 let ticks = 0;
+/** I1392: the clock stands still now. */
+let resting = false;
 
 function introDone() {
   return newxpFeature.save?.()?.status !== 'active';
@@ -109,6 +112,14 @@ export const energyDecayFeature = {
     // On purpose (Austin 2026-11-12, kept): a hidden tab drains nothing, so a forgotten background
     // tab never runs you down; Glitch (players/player.js onPeriodicEnergyLoss 2358-2359 drained whenever isOnline()). Known gaps P6.
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    // Ours (I1392, Austin 2026-12-31, inventions large-social): in the large Social, staying put, the clock stands
+    // still, so talking costs nothing; it goes on from where it was once you walk or do something (js/ui/social-big.js).
+    const rests = engine.socialRests?.() === true;
+    if (rests !== resting) {
+      resting = rests;
+      engine.setData('energyLossRests', rests ? 'social' : '');
+    }
+    if (rests) return;
     const due = clock.advance(dtMs);
     for (let i = 0; i < due; i++) {
       ticks += 1;
@@ -120,5 +131,6 @@ export const energyDecayFeature = {
   _reset() {
     clock = createEnergyLossClock(ENERGY_LOSS_TICK_MS);
     ticks = 0;
+    resting = false;
   },
 };

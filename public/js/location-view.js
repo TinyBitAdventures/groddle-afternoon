@@ -839,6 +839,28 @@ export function dockedStage(free, { width, height, packReserve = MIN_PACK_HEIGHT
   };
 }
 
+/** LARGE SOCIAL: world px of the canvas's foot that hang under the street's box (part of the pack reserve; no pack shows there). */
+export const SOCIAL_STAGE_CUT = 100;
+
+/**
+ * PURE (LARGE SOCIAL, I1392, js/ui/social-big.js): the stage of the street while Social has the rest of the window, a
+ * wide band or a small corner `width` x `height` CSS px. The usual rules would shrink the whole 960 x 540 view into it
+ * and nobody could read a bubble, so it comes close instead: about 400 world px of the street from top to bottom, down to
+ * about 230 in the smallest strip, and as wide as that leaves (never wider than the scene). The pack row is put away, so
+ * most of the room the canvas keeps for it hangs under the box, cut off (`over`: the canvas is taller than its box).
+ */
+export function socialStage({ width, height, packReserve = MIN_PACK_HEIGHT, sceneWidth } = {}) {
+  const W = Math.max(1, finite(width, 1));
+  const H = Math.max(1, finite(height, 1));
+  const pack = finite(packReserve, MIN_PACK_HEIGHT);
+  const see = Math.min(400, Math.max(230, 230 + (H - 116) * 0.87));
+  const wide = Math.min(VIEW_MAX_W, finite(sceneWidth) > 0 ? finite(sceneWidth) : VIEW_MAX_W);
+  const scale = Math.max(H / see, W / wide);
+  const viewW = Math.round(W / scale);
+  const canvasH = Math.round(H / scale) + SOCIAL_STAGE_CUT;
+  return { scale, viewW, viewH: Math.max(1, canvasH - pack), canvasH, cssWidth: W, cssHeight: canvasH * scale, pinned: false, over: true };
+}
+
 /**
  * The least share of a sideways phone's usual scale the house fit (G796) may zoom out to: 0.72x
  * on a 844x390 phone would fall to 0.38x for the Firebog House, the avatar about 45 CSS px tall;

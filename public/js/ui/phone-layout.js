@@ -617,7 +617,8 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
     let kind = '';
     let task = false;
     for (const id of ids) {
-      if (!sheets[id].isOpen()) continue;
+      // LARGE SOCIAL: a sheet under the street, not over it (js/ui/social-big.js lays both out).
+      if (!sheets[id].isOpen() || sheets[id].beside?.()) continue;
       kind = kind === 'map' ? 'map' : sheets[id].kind;
       if (TASK_SHEETS.includes(sheets[id].panel)) task = true;
     }

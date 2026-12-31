@@ -17417,6 +17417,29 @@
       "rows": []
     },
     {
+      "id": "large-social",
+      "title": "Social as big as the window with your street in it (J), your Glitch sitting down as you switch, energy resting while you stay put",
+      "kind": "feature",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/ui/social-big.js",
+          "symbol": "mountSocialBig, bigLayout, restsNow"
+        },
+        {
+          "file": "public/js/location-view.js",
+          "symbol": "socialStage"
+        },
+        {
+          "file": "public/js/features/energy-decay-feature.js",
+          "symbol": "energyDecayFeature"
+        }
+      ],
+      "why": "I1392: some players come to talk more than to play. The website's chat page has no street, so in the game the street stays on the screen beside the chats.",
+      "ruling": "Austin 2026-12-31: yes to the mix of 'Across the top' and 'In a corner', on phones too; the Glitchen sits down on switching, and energy stops falling while Social fills the screen, unless the player moves about on the small street.",
+      "rows": []
+    },
+    {
       "id": "extra-abode-slots",
       "title": "Hard-earned extra abode slots (+1 and +2 additional homes of any kind via deed quests and 25,000 / 75,000 currant purchases)",
       "kind": "feature",

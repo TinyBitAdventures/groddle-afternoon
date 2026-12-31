@@ -142,6 +142,8 @@ export function hotkeySections({ keyring = false, hub = false, reports = false, 
         ['Eat', [['F']], '(Eat what? with the best food chosen)'],
         // KeyBeacon.as 31-32: / put the keyboard in the chat box. RightSideView.as 107-168 (#2014): Tab went to the chats and back.
         ['Chat', [['Tab'], ['/']], '(Tab: your chat, your other chat, the game; / starts a command)'],
+        // Ours (I1392, inventions large-social): js/ui/social-big.js.
+        ['Large Social', [['J']], '(online: the chat fills the screen and your street stays; J again goes back)'],
         // Ticket 62: Report a bug had no key in the client (GameHeaderUI.as 47-69 was a button); R is free here.
         ...(reports ? [['Report a Bug', [['R']]]] : []),
         // G791 (#216, #281): a picture of the game now, for the next report or reply (features/bug-report-feature.js).

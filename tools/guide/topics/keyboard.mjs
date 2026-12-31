@@ -34,7 +34,7 @@ export default {
       list: [
         '`Esc` leaves the box at once, wherever you are.',
         '`↑` and `↓` in the box bring back things you said before.',
-        'For a third chat, press `Shift Tab` from the box until you are on the tabs. `←` and `→` move along them, and in **Chats** `↑`, `↓` and `Enter` open one. When your chats are a list at the side, `↑`, `↓` and `Enter` pick one there, and `Delete` closes it.',
+        'For a third chat, press `Shift Tab` from the box until you are on the tabs. `←` and `→` move along them, and in **Chats** `↑`, `↓` and `Enter` open one. Online, `J` makes the chat fill the screen with your street still in it, and `J` again goes back.',
         '`/` goes straight to Local with a command begun.',
       ],
     },

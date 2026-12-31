@@ -28,6 +28,25 @@ export default {
       keys: [['Tab', 'Go to your chat, then your other chat, then back to the street'], ['/', 'Open the drawer at Local, ready for a command'], ['Esc', 'Leave the chat box, so your keys walk again']],
     },
     {
+      id: 'fill-the-screen',
+      h: 'Let the chat fill the screen',
+      p: [
+        'Here to talk more than to play? Press `J`, or the button beside the arrow. Every chat is in a list at the left, a second chat stands beside the one you are in, and your street stays on the screen the whole time: large when you talk on it, small in the corner for any other chat.',
+        'Your Glitch sits down as you switch, and your energy stops falling while you stay put. Click the street to walk about, and it falls as usual until you are still again. **Back to the game**, or `J` again, brings everything back.',
+        'On a phone this is how the chat opens: your street on top, the chat under it. Drag the edge between them, or tap **Game**, to go back.',
+      ],
+      demo: {
+        online: true,
+        alt: 'The chat fills the screen: a list of chats at the left, the street across the top with players on it, and two chats under it.',
+        steps: [
+          { say: 'Press `J`.', act: [{ key: 'j' }], done: { see: '[data-social-big-back]' } },
+          { say: 'Click **Global Chat** in the list. The street makes room for it.', point: '.big-row[data-social-chat="global"]', done: { see: '.big-row[data-social-chat="global"].is-on' } },
+          { say: 'Now click **Back to the game**.', point: '[data-social-big-back]', done: { gone: '[data-social-big-back]' } },
+        ],
+      },
+      keys: [['J', 'The chat fills the screen, or back to the game'], ['Esc', 'Back to the game, once you have left the box']],
+    },
+    {
       id: 'say-something',
       h: 'Say something to your street',
       p: ['**Local** reaches everyone on the street you are on. Your words also float over your head for a moment. Walk to another street and you are talking to the people there instead.'],

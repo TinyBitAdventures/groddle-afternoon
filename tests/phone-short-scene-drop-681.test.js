@@ -61,7 +61,7 @@ describe('#681: a short scene upright shows whole', () => {
     assert.equal(phoneSceneDrop({ stage: { ...held, phone: false }, height: 874, sceneBottom: 581, cameraWorldH: 900 }), 0, 'a computer');
   });
   it('game.js measures the drop for the stage it is about to take', () => {
-    const body = game.slice(game.indexOf('function measureStage('), game.indexOf('function measureStage(') + 900);
+    const body = game.slice(game.indexOf('function measureStage('), game.indexOf('function measureStage(') + 1100);
     assert.match(body, /phoneSceneDrop\(\{/);
     assert.match(body, /sceneBottom: sceneBottomLine\(bgLayer\)/);
     assert.match(body, /activeCameraWorldHeight\(streetCameraAnchor\(\{ viewH: stage\.viewH, scale: stage\.scale \}\), \{ viewH: stage\.viewH, scale: stage\.scale \}\)/);

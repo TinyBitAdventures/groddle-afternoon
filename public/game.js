@@ -988,7 +988,7 @@ import { phoneZoomResolution, renderResolution, resolutionCap, RESOLUTION_STEP }
 import { createCanvasCover, createStageResize, splitStageResize } from './js/stage-resize.js?v=70c3cb79';
 // g458: low energy and mood turn amber and red, and a click offers something from the pack.
 import { makingNeeds, vitalMenuEmpty, vitalMenuHeading, vitalSnacks } from './js/vitals.js?v=5efac5f3';
-import { DEFAULT_VP_H, LOCATION_VIEW_W, VIEW_CEIL_H, houseZoomGroundLine, houseZoomStart, stageFor, sceneViewCap, sceneViewWidthCap, zoomMovesStage, phoneZoomSpan, phoneCameraAnchor, phoneFeetWorldHeight, phoneGroundWorldHeight, phoneSceneDrop, reachableFloorY, sceneBottomLine, sceneGroundLine, stageBandColour, stageEdgeColour, stageEdgeSampler, stageMarginFill, stageRoomBeside } from './js/location-view.js?v=2b3578f0';
+import { DEFAULT_VP_H, LOCATION_VIEW_W, VIEW_CEIL_H, houseZoomGroundLine, houseZoomStart, SOCIAL_STAGE_CUT, socialStage, stageFor, sceneViewCap, sceneViewWidthCap, zoomMovesStage, phoneZoomSpan, phoneCameraAnchor, phoneFeetWorldHeight, phoneGroundWorldHeight, phoneSceneDrop, reachableFloorY, sceneBottomLine, sceneGroundLine, stageBandColour, stageEdgeColour, stageEdgeSampler, stageMarginFill, stageRoomBeside } from './js/location-view.js?v=68229b53';
 import {
   levelInfoForXp,
   reconcilePlayerProgression,
@@ -1360,6 +1360,7 @@ import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { colorizeAmounts, mountNotifyView } from './js/notify-view.js?v=8bc5c9cd';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
 import { mountSocialDrawer } from './js/ui/social-drawer.js?v=5ff5ecd1';
+import { mountSocialBig } from './js/ui/social-big.js?v=f0a6f617';
 import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=5ff5ecd1';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=6cf9ac70';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=8564dce2';
@@ -1607,6 +1608,8 @@ const PACK_VIEW_RESERVE = 132;
 // VIEWHEIGHT = grow: the location view follows the window from 400 to 600 px
 // (LayoutModel.as 10, 13; TSMainView.as 1229-1257), set by
 // syncLocationViewHeight; the canvas is the view plus the pack allowance.
+/** LARGE SOCIAL (I1392, js/ui/social-big.js): mounted after the drawer; the stage asks for it before that. */
+let socialBig = null;
 let LOCATION_VIEW_H = DEFAULT_VP_H;
 let VIEW_H = LOCATION_VIEW_H + PACK_VIEW_RESERVE;
 /** The fixed canvas height authored scenes (home, fallback street) were drawn for. */
@@ -2037,7 +2040,7 @@ function installPhoneLayout() {
       map: { kind: 'map', isOpen: () => isMapOpen(), close: () => closeMap() },
       // A task window (phone-layout.js TASK_SHEETS: Quests, Make, a vendor) opens taller than Social and the Menu.
       quests: { kind: 'half', panel: 'quest-panel', isOpen: () => Boolean(isQuestOpen()), close: () => closeQuestPanel() },
-      social: { kind: 'half', isOpen: () => Boolean(socialDrawer?.isOpen()), close: () => socialDrawer?.close() },
+      social: { kind: 'half', isOpen: () => Boolean(socialDrawer?.isOpen()), beside: () => Boolean(socialBig?.shape()), close: () => socialDrawer?.close() },
       menu: { kind: 'half', isOpen: () => Boolean(moreList && !moreList.hidden), close: () => { if (moreList && !moreList.hidden) click('more-btn'); } },
     },
     // A side sheet opened from the Menu (Skills, Badges...) takes the same room; so do Make and a
@@ -3093,6 +3096,8 @@ function phoneGroundLine() {
 function measureStage() {
   // ZOOM (js/world-zoom.js): Wide (0) to Original (1), this device's choice.
   const args = stageArgs();
+  // LARGE SOCIAL: the street is a band or a corner of the window, drawn close.
+  if (socialBig?.shape() && !(PINNED_VIEW_H > 0)) return socialStage(args);
   // HOUSE ZOOM (#1854): a home street has a level of its own, starting where the whole house shows.
   setHouseZoom(args.fitZoom ? houseZoomStart(args, streetZoom()) : null);
   args.zoom = worldZoom();
@@ -3308,8 +3313,12 @@ function syncLocationViewHeight({ keepFraming = false } = {}) {
     // Only a view held under the window's height (a portrait phone) leaves a band above the canvas.
     // G1178: a docked canvas sits at the top, beside the window, with no band.
     const room = stageRoom(root, dock);
-    const band = dock ? 0 : root.clientHeight - stage.cssHeight;
-    if (band >= 1) {
+    const band = dock || stage.over ? 0 : root.clientHeight - stage.cssHeight;
+    if (stage.over) {
+      // LARGE SOCIAL: the canvas's foot hangs under the street's box, cut off.
+      root.style.setProperty('--stage-h', `${stage.cssHeight.toFixed(2)}px`);
+      root.style.removeProperty('--stage-gap');
+    } else if (band >= 1) {
       root.style.setProperty('--stage-h', `${stage.cssHeight.toFixed(2)}px`);
       root.style.setProperty('--stage-gap', `${band.toFixed(2)}px`);
     } else {
@@ -3998,7 +4007,7 @@ function activeCameraWorldHeight(anchorRatio = 0.75, { viewH = LOCATION_VIEW_H, 
     : world;
   // G1229 (#654): on the phone layout the feet on the deepest floor stay over the controls and the pack
   // row (the region model's free street area), past the street's bottom where both cannot hold.
-  return phoneFeetWorldHeight({ worldHeight: ground, floorY: deepest, packReserve: PACK_VIEW_RESERVE, floorCoverCss: cameraFloorCoverCss, scale, clearance: MIN_GROUND_CLEARANCE });
+  return phoneFeetWorldHeight({ worldHeight: ground, floorY: deepest, packReserve: PACK_VIEW_RESERVE, floorCoverCss: socialBig?.shape() ? SOCIAL_STAGE_CUT * scale : cameraFloorCoverCss, scale, clearance: MIN_GROUND_CLEARANCE });
 }
 
 /**
@@ -5340,6 +5349,41 @@ const socialDrawer = MODERN_UI
     },
   })
   : null;
+/**
+ * LARGE SOCIAL (I1392, js/ui/social-big.js): Social as big as the window, the street in it. It gives way while a window, a
+ * card, a loading screen or Decorate needs the whole window, and comes back after.
+ */
+socialBig = MODERN_UI && socialDrawer
+  ? mountSocialBig({
+    root: document.getElementById('game-root'),
+    drawer: socialDrawer,
+    storage: (() => { try { return localStorage; } catch { return null; } })(),
+    phone: TOUCH_PHONE,
+    modern: () => modernUi(),
+    started: () => Boolean(state.started && !document.body.classList.contains('nx-hide-chat') && !document.body.classList.contains('is-booting')),
+    busy: () => Boolean(panelOnScreen() || panelShell?.open() || isScreenViewOpen() || isScreenFxBlocking() || features.query('homeEditMode', engine) || app?.canvas?.dataset.cameraMode === '1'
+      // A race or a quest room has its own cards round the street; a hall or a party is a place to talk.
+      || (engine.transientInstance() && features.query('sharedInstance', engine) !== true)),
+    body: () => (player && !player.destroyed ? { x: player.x, y: player.y, seated: seat.active, acting: Boolean(currentAction) || climb.active } : null),
+    sit: () => {
+      // Only from standing about: never out of a jump, a climb, a walk, a follow or a job half done.
+      if (!player || seat.active || currentAction || climb.active || !player.onGround || Math.abs(player.vx) > 0.35 || avatarWalk || String(app?.canvas?.dataset.followMpState || '').startsWith('following:')) return;
+      features.query('seatCommand', 'sit', engine);
+    },
+    safeTop: () => phoneSafeTop(),
+    setData: setCanvasData,
+  })
+  : null;
+
+/** LARGE SOCIAL: a phone's status bar over the street, in CSS px (--safe-t is a calc(): a probe resolves it). */
+function phoneSafeTop() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;height:var(--safe-t,0px)';
+  document.body.appendChild(probe);
+  const h = probe.getBoundingClientRect().height;
+  probe.remove();
+  return h;
+}
 // LINKS (js/chat-links.js): an address in a chat line is a link; one to another site asks first.
 bindChatLinks(document.getElementById('game-root'));
 // Links to an item or a place in chat (js/chat-game-links.js) read as the game names them: the item's
@@ -5458,6 +5502,7 @@ function tickNotices() {
   keepOfferCardClear();
   socialDrawer?.frame();
   oneSheetOrDrawer();
+  socialBig?.frame();
   phoneLayout?.frame();
   syncPackCoverSoon();
   tickWaterAllButton();
@@ -18946,6 +18991,8 @@ const engine = {
   get playerAfk() {
     return afkState.afk === true;
   },
+  /** LARGE SOCIAL (I1392): energy rests while you talk there and stay put (energy-decay-feature). */
+  socialRests: () => socialBig?.rests() === true,
   /** #1977: whether Down (ArrowDown, S, or touch stick Down) is currently held. */
   get holdingDown() {
     return keys.has('ArrowDown') || keys.has('s') || keys.has('S');

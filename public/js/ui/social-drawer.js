@@ -106,6 +106,11 @@
  * "N buddies online · N here · N online") opens Local with the list open. QA: canvas data socialWhoNames
  * (the names listed, '' while shut).
  *
+ * LARGE (I1392, js/ui/social-big.js; Austin 2026-12-31): Social as big as the window, the street in it, a second chat
+ * open beside the one in front. That module lays it out; the drawer stays the one owner of the chats, the box and
+ * the keys: beside(id, box) names the second chat (its lines count as read, / and Tab go to its box), sayIn(id, text)
+ * says words there without leaving the chat in front.
+ *
  * QA: canvas data socialThread (chat|key of the thread open, or ''), socialThreadReplies (how many it
  * shows), socialOpen (open|rail), socialTab (the tab selected: activity, local, global,
  * buddies or chats), socialChat (the conversation open in Chats, or ''), socialTabs (the row),
@@ -1394,8 +1399,11 @@ export function mountSocialDrawer({
   }
 
   function visible(id) {
-    return open && tab === id && !document.hidden;
+    return open && (tab === id || beside.id === id) && !document.hidden;
   }
+
+  /** LARGE: the second chat open beside this one ('' for none) and its own box. */
+  let beside = { id: '', box: null };
 
   /**
    * Your own line always brings its log to the end (report #171): a line long enough to wrap the
@@ -1436,6 +1444,11 @@ export function mountSocialDrawer({
   function markSeen() {
     const t = current();
     if (!open || document.hidden) return;
+    const other = beside.id && beside.id !== tab ? tabs.get(beside.id) : null;
+    if (other?.unread > 0) {
+      other.unread = 0;
+      seenHook?.(other.id);
+    }
     if (t.kind === 'activity') notifier.markRead();
     else if (t.kind === 'buddies') {
       for (const id of buddyData()?.newAdds || []) seenAdds.add(id);
@@ -1791,7 +1804,7 @@ export function mountSocialDrawer({
       return note;
     }
     const yours = line.mine || line.own;
-    const p = el('p', { class: `social-msg${yours ? ' is-mine' : ''}${line.feat ? ' is-feat' : ''}` });
+    const p = el('p', { class: `social-msg${yours ? ' is-mine' : ''}${line.feat ? ' is-feat' : ''}`, 'data-by': String(line.playerId || 0) });
     // NAMES (#709, js/name-colours.js): another player's name wears their own colour, the one their bubble uses.
     const who = el('b', yours ? {} : { 'data-name-colour': String(playerNameSlot(line.playerId, line.name || 'Someone')) });
     if (yours && !line.feat && online && nameColours) who.append(ownNameButton(line, line.mine ? 'You' : line.name || 'You'));
@@ -2362,7 +2375,10 @@ export function mountSocialDrawer({
     if (keep && !dock.contains?.(document.activeElement)) dock.querySelector(keep)?.focus?.({ preventScroll: true });
   }
 
+  /** LARGE: held while words are said in the other chat (sayIn): drawn once, after. */
+  let held = false;
   function render() {
+    if (held) return;
     keepingFocus(renderNow);
     rendered();
   }
@@ -2430,6 +2446,58 @@ export function mountSocialDrawer({
       }
     }
     return true;
+  }
+
+  /**
+   * LARGE: `fn` with `id` as the chat in front, then the one that was, drawn once after. Who takes a typed line asks
+   * which chat is in front (groups-feature, player-im-feature, party), so the words go where they were typed.
+   */
+  function inFront(id, fn) {
+    const was = { tab, thread, otherChat };
+    const tell = (to) => {
+      for (const l of listeners) {
+        try {
+          l(to);
+        } catch (e) {
+          console.warn('social', e);
+        }
+      }
+    };
+    held = true;
+    const jump = log.dataset.jump;
+    let out = false;
+    try {
+      tab = id;
+      thread = null;
+      if (id !== was.tab) tell(id);
+      out = fn();
+    } finally {
+      // Something the words did (a command) may have opened another chat: that one stays.
+      if (tab === id && (tabs.has(was.tab) || was.tab === CHATS_TAB)) {
+        tab = was.tab;
+        thread = was.thread;
+        otherChat = was.otherChat;
+        if (id !== was.tab) tell(was.tab);
+        // Reading back in the chat in front, you stay where you were.
+        if (!jump) delete log.dataset.jump;
+      }
+      held = false;
+    }
+    render();
+    return out;
+  }
+
+  /** LARGE: says `text` in the chat `id`, open beside this one; true when somebody took the words. */
+  function sayIn(id, text) {
+    if (!form || !input || !canChat() || !typable(id) || !String(text || '').trim()) return false;
+    const draft = input.value;
+    return inFront(id, () => {
+      input.value = text;
+      form.requestSubmit();
+      const taken = input.value !== text;
+      input.value = draft;
+      return taken;
+    });
   }
 
   function trim(lines) {
@@ -2695,7 +2763,7 @@ export function mountSocialDrawer({
     const id = chatIdOf(row);
     const t = tabs.get(id);
     if (!t) return false;
-    const find = () => log.querySelector(`[data-social-chat="${CSS.escape(id)}"]`);
+    const find = () => (row.isConnected ? row : dock.querySelector(`[data-social-chat="${CSS.escape(id)}"]`));
     const openRow = {
       id: 'open',
       label: 'Open',
@@ -3001,7 +3069,10 @@ export function mountSocialDrawer({
   }
 
   /** A skin's own Local field for the / key (Classic's Local Chat / Activity pane under another chat), or null. */
-  let slashField = () => null;
+  let skinField = () => null;
+  /** LARGE: a chat's own box where it is the one beside this one, or null. */
+  const besideBox = (id) => (beside.id === id && beside.box?.isConnected && !beside.box.disabled && beside.box.getClientRects?.().length ? beside.box : null);
+  const slashField = () => skinField() || besideBox('local');
   /**
    * #1197: the / key opens Local with the keyboard in its box and the slash typed, ready for a
    * command, as the client did (RightSideView.as 120-133: local_chat.focus(), and the key's own
@@ -3047,7 +3118,7 @@ export function mountSocialDrawer({
   }
 
   function goToStop(id) {
-    let box = id === 'local-field' ? slashField() : null;
+    let box = id === 'local-field' ? slashField() : besideBox(id);
     if (!box) {
       if (online && tab !== id) select(tabs.has(id) ? id : 'local');
       if (!open) setOpen(true);
@@ -3130,6 +3201,7 @@ export function mountSocialDrawer({
 
   // Until the player chooses, the window's width decides.
   globalThis.addEventListener?.('resize', () => {
+    if (document.documentElement?.dataset?.socialBig) return; // LARGE: open, whatever the window's width says
     const want = choice === null ? startsOpen(width(), height(), null) : open;
     if (want !== open) setOpen(want);
   });
@@ -3262,7 +3334,32 @@ export function mountSocialDrawer({
     /** A skin's own Local field for the / key while it shows one (Classic under another chat): fn() -> field or null. */
     /** I1340: who may be called after an @ in the chat that shows (a skin's own box). */
     callable,
-    setSlashField: (fn) => { slashField = typeof fn === 'function' ? fn : () => null; },
+    setSlashField: (fn) => { skinField = typeof fn === 'function' ? fn : () => null; },
+    /** LARGE (js/ui/social-big.js): the chat open beside this one and its box; '' for none. */
+    beside(id = '', box = null) {
+      const was = beside.id;
+      beside = { id: tabs.has(id) ? id : '', box };
+      dock.classList.toggle('has-beside', Boolean(beside.id));
+      if (beside.id !== was) render();
+    },
+    sayIn,
+    /** LARGE: words are being said in the other chat, which stands in front only for them. */
+    get saying() { return held; },
+    /** LARGE: as picking the tab and coming straight back: Global Chat is joined so. */
+    join: (id) => tabs.has(id) && inFront(id, () => true),
+    /** LARGE: a chat you can type in now. */
+    typable,
+    /** LARGE: a chat's round picture, and a player's. */
+    chatPicture: (id) => (tabs.has(id) ? chatAvatar(tabs.get(id)) : null),
+    playerPicture: (o, opts) => buddyFaces.avatar({ ...o, face: o.id > 0 ? buddyFaceUrl(o.id) : '' }, opts),
+    /** LARGE: a player's menu from a row outside the log. */
+    openPlayer,
+    /** LARGE: a Chats row's menu on rows drawn elsewhere (`node`), as in the Chats list. */
+    bindChatRows: (node) => bindContextTrigger(node, chatMenuOf((t) => {
+      const b = t?.closest?.('[data-social-chat]');
+      return b && node.contains(b) && isConversation(b.getAttribute('data-social-chat')) ? b : null;
+    })),
+    presence: () => presenceData(),
     /** Opens the drawer on a tab with the input (the Feat panel's Gather fills it in), without keeping that as the player's choice. */
     revealInput: () => revealInput(),
     /** A tab's unread count (chats: the total of its conversations). */

@@ -20,7 +20,7 @@ export default {
           { at: '#hud-stats', edge: 'bottom', h: 'Your numbers', p: 'Energy, mood, level, iMG and currants. Tap a ring, as on a computer.' },
           { at: '#fullscreen-btn', edge: 'bottom', h: 'Full screen', p: 'Hides the browser’s own bars.' },
           { at: '#bug-btn', edge: 'bottom', h: 'Report a problem', p: 'Tell the game’s makers what went wrong.' },
-          { at: '#social-btn', edge: 'bottom', h: 'Chat and activity', p: 'What the game told you, and online, the chat.' },
+          { at: '#social-btn', edge: 'bottom', h: 'Chat and activity', p: 'What the game told you, and online, the chat, with your street above it.' },
           { at: '#more-btn', edge: 'bottom', h: 'The Menu', p: 'Quests, Make, Mail, the Map and everything else.' },
           { at: '#street-nameplate', edge: 'right', h: 'Where you are', p: 'Tap the little picture for the street map. Its **Map** button opens the big Map.' },
           { at: '[data-touch-stick] .touch-stick-base', edge: 'top', h: 'The stick', p: 'Slide it to walk, and up or down to climb.' },

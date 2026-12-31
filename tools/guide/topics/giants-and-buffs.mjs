@@ -12,7 +12,7 @@ export default {
     {
       id: 'energy-and-mood',
       h: 'Energy and mood',
-      p: ['The first ring is energy, the second is mood. Doing things uses energy, and mood slips away slowly by itself. A ring empties as the number goes down.'],
+      p: ['The first ring is energy, the second is mood. Doing things uses energy, and mood slips away slowly by itself. A ring empties as the number goes down.', 'Energy slips away slowly too, but not while the chat fills the screen (`J`) and you stay put.'],
       demo: {
         q: `${AT}&vitalsdemo=30,55`,
         setup: [{ click: '.meta-pill.energy' }],
