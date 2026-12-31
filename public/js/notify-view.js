@@ -203,6 +203,7 @@ export function mountActivityLog(notifier, { container, buttonHost = null, onOpe
       const text = document.createElement('span');
       text.className = 'activity-log-text';
       text.innerHTML = entryHtml(e);
+      if (e.more) text.append(Object.assign(document.createElement('span'), { className: 'activity-log-more', textContent: e.more }));
       row.append(when, text);
       if (e.count > 1) {
         const n = document.createElement('span');

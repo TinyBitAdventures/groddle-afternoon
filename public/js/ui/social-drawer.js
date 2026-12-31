@@ -294,7 +294,7 @@ export function activityMatches(entry, query) {
   const words = foldFind(query).split(' ').filter(Boolean);
   if (!words.length) return true;
   if (!entry || entry.sep) return false;
-  const hay = foldFind(`${entry.text ?? ''} ${entry.html ?? ''}`);
+  const hay = foldFind(`${entry.text ?? ''} ${entry.html ?? ''} ${entry.more ?? ''}`);
   return words.every((w) => hay.includes(w));
 }
 
@@ -1823,7 +1823,7 @@ export function mountSocialDrawer({
     return c;
   }
   const lineKey = (id, l) => JSON.stringify(['l', id, l.at, l.playerId, l.mine, l.feat, l.note, l.name, l.text, l.edited || 0, l.mine || l.own ? Boolean(nameColours) : playerNameSlot(l.playerId, l.name || 'Someone'), online && isTeam(l.playerId), Boolean(extras?.isPoll(l.rk))]);
-  const entryKey = (e) => JSON.stringify(['a', e.id ?? 0, e.kind, e.text, e.html || '', e.count || 1, e.at]);
+  const entryKey = (e) => JSON.stringify(['a', e.id ?? 0, e.kind, e.text, e.html || '', e.more || '', e.count || 1, e.at]);
 
   /**
    * The rows for `items` (oldest first) with their time lines, each row the one made before for the
@@ -1871,7 +1871,8 @@ export function mountSocialDrawer({
     const meta = el('div', { class: 'social-act-when' });
     meta.append(el('time', {}, clockLabel(e.at)));
     if (e.count > 1) meta.append(el('span', { class: 'sd-count' }, `×${e.count}`));
-    row.append(body, meta);
+    // I1303: what the rock said of a badge, under its name.
+    row.append(body, ...(e.more ? [el('div', { class: 'social-act-more' }, e.more)] : []), meta);
     return row;
   }
 

@@ -5972,7 +5972,8 @@ function announceAchievementUpdates(updates = []) {
       app.canvas.dataset.achievementUnlockedCount = String(achieveState.unlocked.length);
     }
     // NOTIFY: a big moment: its award screen says it; the log keeps the line.
-    logMoment(`Badge earned: ${update.def.name || update.def.title || 'Achievement'}.`);
+    // I1303: and under it what the rock says of the badge (inc_achievements.js 310, sendActivity(status)).
+    logMoment(`Badge earned: ${update.def.name || update.def.title || 'Achievement'}.`, update.def.statusText || update.def.status_text);
     enqueueAward({
       kind: 'achievement',
       classTsid: update.classTsid || update.def.classTsid,
@@ -6357,8 +6358,8 @@ function logGain(line) {
 }
 
 /** A big moment's line: logged; its screen is the screen queue's (enqueueAward). */
-function logMoment(line) {
-  if (line) notify.moment(wholeStatAmounts(line));
+function logMoment(line, more = '') {
+  if (line) notify.moment(wholeStatAmounts(line), { more });
 }
 
 // #562: an amount floating up wears its stat's colour, the top bar's and the bubble's (js/stat-icons.js).

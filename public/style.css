@@ -12020,6 +12020,7 @@ html.touch-phone .notify-card .notify-close { width: 36px; height: 36px; margin-
 .activity-log-text { flex: 1 1 auto; overflow-wrap: anywhere; }
 .activity-log-line.is-chat .activity-log-text { color: var(--c-violet-45); font-style: italic; }
 .activity-log-line.is-moment .activity-log-text { font-weight: 700; }
+.activity-log-more { display: block; font-weight: 400; }
 .activity-log-empty { margin: var(--sp-3) 0; color: var(--c-sand-60); font-size: var(--fs-sm); }
 html[data-street-cards] .notify-notices { visibility: hidden; }
 @media (max-width: 560px) {
@@ -12776,6 +12777,7 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .social-act[data-kind="gain"] { border-left-color: var(--status-good); }
 .social-act[data-kind="moment"] { border-left-color: var(--imagination); }
 .social-act[data-kind="moment"] .social-act-text { font-weight: 800; }
+.social-act-more { overflow-wrap: anywhere; }
 .social-act-when { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); color: var(--text-muted); }
 .sd-count { padding: 0 var(--sp-3); border-radius: var(--radius-pill); background: var(--surface-parchment); font-weight: 700; }
 .social-log .act-gain { color: var(--c-green-42); font-weight: 700; }

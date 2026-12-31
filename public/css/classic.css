@@ -1832,7 +1832,7 @@
   line-height: calc(18 * var(--cu));
   gap: calc(2 * var(--cu));
 }
-:root[data-ui="classic"] .social-drawer :is(.social-msg, .social-act-text) { font-size: calc(var(--fs-classic-chat) * var(--cu-n, 1)); line-height: calc(18 * var(--cu)); }
+:root[data-ui="classic"] .social-drawer :is(.social-msg, .social-act-text, .social-act-more) { font-size: calc(var(--fs-classic-chat) * var(--cu-n, 1)); line-height: calc(18 * var(--cu)); }
 :root[data-ui="classic"] .social-drawer .social-msg > b { font-weight: 700; color: var(--c-classic-name-0); margin-right: 0.35em; }
 :root[data-ui="classic"] .social-drawer .social-msg.is-mine > b { color: var(--c-classic-you); }
 :root[data-ui="classic"] .social-drawer .social-msg > b[data-classic-name="1"] { color: var(--c-classic-name-1); }

@@ -43,6 +43,7 @@ describe('#223: search Activity', () => {
     assert.equal(activityMatches({ html: 'Ada gave you a <b>Café</b> Latte' }, 'cafe latte'), true);
     assert.equal(activityMatches({ html: '<span class="x">b</span>' }, 'span'), false, 'tags are not words');
     assert.equal(activityMatches({ sep: '9:31 AM' }, '9'), false);
+    assert.equal(activityMatches({ text: 'Badge earned: 1-Star Cuisinartist.', more: 'Now you are cooking!' }, 'cooking'), true, 'I1303: what the rock said is found too');
     assert.equal(foldFind('Á&amp;B'), 'a&b');
     for (const w of [FIND_TEXT.open, FIND_TEXT.label, FIND_TEXT.placeholder, FIND_TEXT.none('x')]) assert.doesNotMatch(w, /[—–]/);
   });

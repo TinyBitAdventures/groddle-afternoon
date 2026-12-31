@@ -322,6 +322,14 @@ describe('moments and chat: logged, never a notice', () => {
     assert.equal(n.entries.at(-1).kind, 'moment');
   });
 
+  it('I1303: a badge keeps what the rock said of it under its name; one without words is the line as it was', () => {
+    const { n } = notifier();
+    n.moment('Badge earned: 1-Star Cuisinartist.', { more: "Now you're <b>cooking</b>!" });
+    n.moment('Badge earned: Quiet One.', { more: undefined });
+    assert.deepEqual(n.entries.map((e) => [e.text, e.more]), [['Badge earned: 1-Star Cuisinartist.', "Now you're cooking!"], ['Badge earned: Quiet One.', undefined]]);
+    assert.match(read('public/game.js'), /logMoment\(`Badge earned: [^\n]+, update\.def\.statusText \|\| update\.def\.status_text\);/);
+  });
+
   it('solo chat is in the log (scrollback, not unread); online chat stays in chat', () => {
     const { n } = notifier();
     n.chat('Ur: hello');

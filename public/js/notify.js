@@ -251,11 +251,12 @@ export function createNotifier({
   }
 
   /** Writes a line to the log (no notice). */
-  function log(text, { kind = 'info', html = null, mine = false } = {}) {
+  function log(text, { kind = 'info', html = null, mine = false, more = '' } = {}) {
     // I899: a chat line keeps its line breaks.
     const plain = kind === 'chat' ? String(text ?? '').split('\n').map(plainText).filter(Boolean).join('\n') : plainText(text);
     if (!plain) return null;
-    const entry = pushEntry({ id: ++seq, kind, text: plain, html, count: 1, at: clock(), ...(mine ? { mine: true } : {}) });
+    const under = plainText(more);
+    const entry = pushEntry({ id: ++seq, kind, text: plain, html, count: 1, at: clock(), ...(mine ? { mine: true } : {}), ...(under ? { more: under } : {}) });
     changed('log');
     return entry;
   }
@@ -378,8 +379,8 @@ export function createNotifier({
     return entry;
   }
 
-  /** A big moment's line: logged only; its screen is the screen queue's. */
-  function moment(text) {
+  /** A big moment's line: logged only; its screen is the screen queue's. `more`: words kept under it (I1303, what the rock said of a badge). */
+  function moment(text, { more = '' } = {}) {
     stats.moments += 1;
     // The words may already be on a notice (a feature's own toast): that card goes, the screen says it.
     const key = noticeKey(text);
@@ -387,7 +388,7 @@ export function createNotifier({
       const i = list.findIndex((n) => n.key === key);
       if (i >= 0) list.splice(i, 1);
     }
-    return log(text, { kind: 'moment' });
+    return log(text, { kind: 'moment', more });
   }
 
   /** A local chat line: the log in solo (scrollback), nothing in multiplayer (the chat log has it). `mine`: yours (#709: your name keeps your colour). */
