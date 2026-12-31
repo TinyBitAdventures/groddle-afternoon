@@ -41,9 +41,9 @@ import {
   questAwardPayload,
   routeQuestEvent,
   turnInQuest,
-} from '../quest-offers.js?v=f0bcdaa5';
+} from '../quest-offers.js?v=ec5f0ce4';
 import { addItem, removeItem, countItem } from '../inventory.js?v=f2b875a0';
-import { getQuestCatalog } from '../content-catalogs.js?v=102d746f';
+import { getQuestCatalog } from '../content-catalogs.js?v=4993c844';
 import {
   MEDITATE_TOGETHER,
   MP_FACTS,
@@ -228,10 +228,8 @@ function createSession(engine, client) {
         for (const row of giveCounters(give)) {
           if (!row.label) count(row.counter, row.amount, 'give');
           else if (row.counter === C.giveScript) {
-            // teleportation_script.js onGive 285-289: once per receiver, kept for good.
-            if (slice.scriptsGiven.includes(row.label)) continue;
-            slice.scriptsGiven = [...slice.scriptsGiven, row.label].slice(-200);
-            if (qs().active?.teleportation_make_and_hand_out_tp_scripts) count(row.counter, 1, `give:${row.label}`);
+            // Once per receiver while "The World Through Ur Eyes" is active, so pre-quest gives never poison credit.
+            countOnce('teleportation_make_and_hand_out_tp_scripts', row.counter, row.label, `give:${row.label}`);
           } else countOnce('kindly_randomness', row.counter, row.label, `give:${row.label}`);
         }
       }

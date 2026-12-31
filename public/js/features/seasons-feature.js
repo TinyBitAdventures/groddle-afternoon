@@ -36,13 +36,13 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a34d82e0';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0961ecd7';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { gameNow, getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=12f16acc';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=12f16acc';
-import { setSeasonalRecipeCheck } from '../making.js?v=221328fd';
-import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=efaa113d';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=2a5b8b6d';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=2a5b8b6d';
+import { setSeasonalRecipeCheck } from '../making.js?v=9442d65e';
+import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=80a326a2';
 import { cardAwaitsWords } from '../copy-tags.js?v=feb6da36';
 import {
   CARD_CLASS,
@@ -70,7 +70,7 @@ import {
   signedByMe,
 } from '../glitchmas-cards.js?v=c9a627c8';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 
 /*
@@ -108,15 +108,15 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=76abded5';
 import { isStandable } from '../street-model.js?v=4ded635c';
-import { indoorReason } from '../indoors.js?v=a44a7888';
+import { indoorReason } from '../indoors.js?v=74dcc24b';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=ba234d24';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=8db2a927';
+import { emblemCostFor } from '../shrines.js?v=34ceb135';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=8406cba4';
-import { payDrop } from './drops-feature.js?v=308722e0';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=524e5932';
+import { payDrop } from './drops-feature.js?v=3a8084d3';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=8ff5cea6';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { partySpaceForStreet } from '../party-spaces.js?v=d3bbc51d';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -173,14 +173,14 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=5792a38e';
+} from '../seasons.js?v=69e99682';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { playOverlay } from '../overlays.js?v=e70fb683';
+import { playOverlay } from '../overlays.js?v=924ecd7a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=5629e4f6';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
-import { modelHomeSnow } from '../model-home.js?v=ff4e6adb';
+import { modelHomeSnow } from '../model-home.js?v=24595e96';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';
 
 export const SEASONS_FEATURE_ID = 'seasons';
@@ -1323,6 +1323,7 @@ function stopWaiting(engine) {
   if (cracker?.online) engine.query?.('crackerMpStop', engine);
   cracker?.art?.stop();
   cracker = null;
+  engine.setData?.('crackerArt', 'none');
   say(engine, SOURCE_LINES.crackerAway);
   return true;
 }
@@ -1340,7 +1341,13 @@ function popCracker(engine, helper) {
 }
 
 function tickCracker(engine, now) {
-  if (!cracker || cracker.online) return;
+  if (!cracker) return;
+  const stillWaiting = cracker.online ? !cracker.grabbed : !cracker.helper;
+  if (stillWaiting && countItem(engine.inv, 'glitchmas_cracker') < 1) {
+    stopWaiting(engine);
+    return;
+  }
+  if (cracker.online) return;
   if (!cracker.helper) {
     const helper = nearestLover(engine, 150);
     if (helper) popCracker(engine, helper);
@@ -2013,6 +2020,12 @@ export const seasonsFeature = {
     return cracker?.online && !cracker.grabbed ? true : null;
   },
 
+  /** Cancel a waiting online cracker (e.g. clicking your own floating cracker when alone). */
+  crackerOnlineStop(engine) {
+    if (!cracker?.online || cracker.grabbed) return null;
+    return stopWaiting(engine);
+  },
+
   onStreetEnter(street, engine) {
     refreshSeason(engine, true);
     eatQaSetup(engine);
@@ -2200,7 +2213,7 @@ export const seasonsFeature = {
         tooltip: z ? 'Trick or treat! Give candy away for the Tricksy-Treater badges' : 'Give candy away',
       });
     } else if (classTsid === 'glitchmas_cracker') {
-      if (cracker) rows.push({ id: 'stop_waiting', label: 'Stop waiting', enabled: true, tooltip: '' });
+      if (cracker) rows.push({ id: 'stop_waiting', label: 'Stop waiting', enabled: true, tooltip: 'Put the cracker away.', primary: true });
       else rows.push({ id: 'pull', label: 'Pull', enabled: true, tooltip: 'Open the cracker!', primary: true });
     } else if (classTsid === 'glitchmas_card') {
       // The copy picked: Sign while nobody has signed it, then Read (glitchmas_card.js 169-177, 206-213).

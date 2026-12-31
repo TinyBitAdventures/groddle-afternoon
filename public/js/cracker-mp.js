@@ -19,8 +19,8 @@ export const CRACKER_ART_H = 92;
  */
 export const CRACKER_MINE_TEXT = 'Another player has to pull this.';
 export const crackerMineLine = (others) => (others > 0
-  ? 'Somebody else here has to click it to help you pull.'
-  : 'Nobody else is on this street to help you pull. Try a street with other players on it.');
+  ? 'Somebody else here has to click it to help you pull. Use Stop waiting on the cracker in your pack, or walk off the street, to cancel.'
+  : 'Nobody else is on this street to help you pull. Putting the cracker away. Try a street with other players on it.');
 /** glitchmas_cracker.js 186-187: the overlay stands 140 px over the puller (delta_y -140). */
 export const CRACKER_LIFT = 140;
 /** glitchmas_cracker.js:350: crackerPull 3167 ms after the click (the grab clip). */

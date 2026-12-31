@@ -24,7 +24,10 @@
  */
 
 import { COMPANION_FOLLOW_TRAIL_DISTANCE, STALKER_ACHIEVEMENT_ID, companionFollowVelocity } from './local-companions.js?v=188f756c';
-import { GRAVITY, JUMP_SPEED } from './avatar-step.js?v=a8bbd053';
+import { GRAVITY, JUMP_SPEED } from './avatar-step.js?v=bc7656c0';
+import { groundAt } from './street-arrival.js?v=1375e2f3';
+import { isStandable } from './street-model.js?v=4ded635c';
+import { walkSurfaceY } from './walk-surface.js?v=76abded5';
 
 export { STALKER_ACHIEVEMENT_ID };
 export const FOLLOW_VERB = 'mp_follow';
@@ -344,7 +347,45 @@ export function followArrival(go = {}) {
   const y = Number(go.y);
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
   const dir = Number(go.dir) < 0 ? -1 : 1;
-  return { x: x - dir * FOLLOW_TRAIL_DISTANCE, y };
+  const out = { x: x - dir * FOLLOW_TRAIL_DISTANCE, y };
+  Object.defineProperties(out, {
+    leaderX: { value: x, enumerable: false },
+    leaderY: { value: y, enumerable: false },
+  });
+  return out;
+}
+
+/**
+ * Snap a follow arrival spot ({ x, y, leaderX?, leaderY? }) onto the nearest standable platform
+ * surface, matching game.js placeFollower: try the trailing spot first, fall back to the leader's
+ * (x, y) if shifting ±FOLLOW_TRAIL_DISTANCE falls off a ledge, then to groundAt so followers on
+ * sloped or multi-tier streets never spawn under a one-way platform.
+ */
+export function snapFollowArrival(platforms, spot, { minX = 40, maxX = Infinity, tsid = '', up = 48, down = 48 } = {}) {
+  if (!spot || !Number.isFinite(Number(spot.x)) || !Number.isFinite(Number(spot.y))) return null;
+  const hi = Math.max(minX, Number.isFinite(maxX) ? maxX : Infinity);
+  const clampX = (v) => clampTo(Number(v), minX, hi);
+  const near = (x, y) => walkSurfaceY(platforms, x, y - 2, { up, down }, isStandable);
+
+  const tx = clampX(spot.x);
+  const ty = Number(spot.y);
+  const hitTrail = near(tx, ty);
+  if (Number.isFinite(hitTrail)) return { x: tx, y: hitTrail };
+
+  const hasLeader = Number.isFinite(Number(spot.leaderX)) && Number.isFinite(Number(spot.leaderY));
+  if (hasLeader) {
+    const lx = clampX(spot.leaderX);
+    const ly = Number(spot.leaderY);
+    const hitLeader = near(lx, ly);
+    if (Number.isFinite(hitLeader)) return { x: lx, y: hitLeader };
+    const gy = groundAt(platforms, lx, { tsid });
+    if (Number.isFinite(gy)) return { x: lx, y: gy };
+    return { x: lx, y: ly };
+  }
+
+  const gy = groundAt(platforms, tx, { tsid });
+  if (Number.isFinite(gy)) return { x: tx, y: gy };
+  return { x: tx, y: ty };
 }
 
 /**

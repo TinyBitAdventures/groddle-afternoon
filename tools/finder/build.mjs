@@ -12,9 +12,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { populationForStreet, setStreetEcologyCatalog } from '../../public/js/street-ecology.js?v=336098c7';
 import { STORE_CATALOG } from '../../public/js/store-catalog.js?v=0f856000';
-import { vendorKinds } from '../../public/js/vendor-finder.js?v=50f7d005';
-import { PUBLIC_HUBS, unlistedStreet } from '../../public/js/map-graph.js?v=4782bd97';
+import { vendorKinds } from '../../public/js/vendor-finder.js?v=a3205836';
+import { PUBLIC_HUBS, unlistedStreet } from '../../public/js/map-graph.js?v=241f5540';
 import { isPrivateStreet } from '../../public/js/private-streets.js?v=e0a38930';
+import { SUBWAY_LINE } from '../../public/js/subway-line.js?v=d74b3ee0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const pub = join(root, 'public');
@@ -73,6 +74,9 @@ const NATURAL_DEFS = [
 
   // Mailboxes (street furniture)
   { id: 'npc_mailbox', kind: 'Mailboxes', name: 'Mailbox', plural: 'Mailboxes', unit: 'mailbox', units: 'mailboxes', verb: 'Check mail', words: 'mailbox mail post postbox letter parcel send receive inbox', icon: firstIcon('assets/sprites/encyclopedia/npc_mailbox@3x.webp', 'assets/sprites/icons/proto_mailbox@3x.webp'), gives: [] },
+
+  // Subway stations (surface entrances from SUBWAY_LINE.stations)
+  { id: 'subway_station', kind: 'Subway', name: 'Subway Station', plural: 'Subway Stations', unit: 'station', units: 'stations', verb: 'Ride the subway', words: 'subway station train transit red line blue line underground travel', icon: firstIcon('assets/sprites/icons/subway_gate@3x.webp', 'assets/sprites/icons/subway_map@3x.webp'), gives: [] },
 ];
 
 const GIANTS = [
@@ -121,6 +125,15 @@ for (const [tsid, meta] of Object.entries(streetIndex.streets || {})) {
   // The Herb Gardens streets keep their beds in planter boxes (street-ecology gardenBoxes), not `gardens`.
   if (pop.gardenBoxes > 0) addSpot('herb_garden', tsid, pop.gardenBoxes);
   if (pop.shrine && pop.giantId) addSpot(`shrine_${pop.giantId}`, tsid, 1);
+}
+
+// Subway stations: map each stop to its public surface street entrance
+for (const st of SUBWAY_LINE.stations || []) {
+  const tsid = st?.surfaceStreetTsid || (st?.connects_to ? `G${String(st.connects_to).slice(1)}` : '');
+  const meta = streetIndex.streets?.[tsid];
+  const hubId = String(meta?.hubId || st?.surfaceHubId || '');
+  if (!tsid || !meta || meta.unlisted || !PUBLIC_HUBS.has(hubId) || unlistedStreet(tsid, hubId) || isPrivateStreet(tsid)) continue;
+  addSpot('subway_station', tsid, 1);
 }
 
 const things = [];

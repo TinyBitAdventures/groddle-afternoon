@@ -9,15 +9,15 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=102d746f';
-import { createQuestState } from '../public/js/quests.js?v=7defd68e';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=4993c844';
+import { createQuestState } from '../public/js/quests.js?v=e4b82ce2';
 import {
   acceptOffer,
   classifyQuests,
   ensureQuestOfferState,
   pendingQuestOffers,
   routeQuestEvent,
-} from '../public/js/quest-offers.js?v=f0bcdaa5';
+} from '../public/js/quest-offers.js?v=ec5f0ce4';
 import {
   MP_FACTS,
   MP_RACE_QUESTS,
@@ -30,8 +30,8 @@ import {
   offerableMultiplayerQuest,
   tradeHoochCount,
 } from '../public/js/quests-mp.js?v=8b71bb8c';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=32839756';
-import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=9fffd3cd';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=a6746f93';
+import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=b5ab2ada';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 
@@ -232,22 +232,21 @@ describe('G329: the counters', () => {
     assert.deepEqual(feature.save().trades, ['trade-1']);
   });
 
-  it('counts each script receiver once, for good, and kindly receivers once a run', async () => {
+  it('counts each script receiver once per active quest run (no pre-quest poisoning) and kindly receivers once a run', async () => {
     const feature = await freshFeature();
     const { engine } = engineWith(feature);
     engine.achievement('items_given:teleportation_script', 1, { to: 7 });
     const tp = 'teleportation_make_and_hand_out_tp_scripts';
     acceptOffer(engine.questState, tp, {});
     engine.achievement('items_given:teleportation_script', 1, { to: 7 });
-    assert.equal(engine.questState.active[tp].progress.give_teleportation_script, 0, 'given before the quest: never again (onGive 285-289)');
+    assert.equal(engine.questState.active[tp].progress.give_teleportation_script, 1, 'given before the quest must not poison credit once active');
     engine.achievement('items_given:teleportation_script', 1, { to: 8 });
     engine.achievement('items_given:teleportation_script_imbued', 1, { to: 8 });
     engine.achievement('items_given:teleportation_script', 1, { to: 9 });
-    assert.equal(engine.questState.active[tp].progress.give_teleportation_script, 2);
+    assert.equal(engine.questState.active[tp].progress.give_teleportation_script, 3);
     acceptOffer(engine.questState, 'kindly_randomness', {});
     for (const [to, lvl] of [[3, 3], [3, 3], [4, 5], [5, 6], [6, undefined]]) engine.achievement('items_given:cherry', 1, { to, toLevel: lvl });
     assert.equal(engine.questState.active.kindly_randomness.progress.give_player_level1, 2);
-    assert.deepEqual(normalizeQuestsMpSlice(JSON.parse(JSON.stringify(feature.save()))).scriptsGiven, ['7', '8', '9']);
   });
 
   it('counts a meditation with 10 others at once, and the radiation flag', async () => {

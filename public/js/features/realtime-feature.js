@@ -58,33 +58,33 @@
  * administrator sent you to, once there); window.groddleRealtime in multiplayer.
  */
 
-import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=7e69c961';
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=44d9ebaa';
-import { DANCE_POSE, danceStep, danceStill } from '../dance.js?v=00000000';
-import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=7fe9e3ff';
-import { redrawFrame } from '../avatar-pack.js?v=7216119d';
+import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=d93172fe';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=3b7722aa';
+import { DANCE_POSE, danceStep, danceStill } from '../dance.js?v=3984a4c4';
+import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
+import { redrawFrame } from '../avatar-pack.js?v=94cc2eaf';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
 import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBooted } from '../admin-console-mp.js?v=8d6c6e44';
 import { savedThrough, saveStore } from '../save-store.js?v=26cb01ad';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=517cec7b';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=17d5e934';
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=6bb87bd6';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=d0b54632';
-import { appendLinkedText } from '../chat-links.js?v=0f348f89';
+import { hallRoomJob } from '../group-hall-social.js?v=0b4d653e';
+import { appendLinkedText } from '../chat-links.js?v=abc82c0a';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
-import { playOverlay } from '../overlays.js?v=e70fb683';
+import { playOverlay } from '../overlays.js?v=924ecd7a';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
 import { anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=965e337a';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
-import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=6c322e26';
-import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=252637e0';
+import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=25b6a423';
+import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=7500780e';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */
 export { sharedStreet };
@@ -965,7 +965,7 @@ function createSession(engine) {
     tick(t) {
       // #1021: the save's own card came or went: the screen's card stands aside for it or comes back.
       if (prompt.open) syncPrompt();
-      if (teleporting) {
+      if (teleporting || engine.streetArriving) {
         drawRemotes(t);
         return;
       }
@@ -1014,7 +1014,7 @@ function createSession(engine) {
     },
     /** #1384 (TSMainView.as:548 stopAvatar(..., and_send_movexy=true)): flush pose now, bypassing MOVE_EVERY_MS. */
     flushMove(player = engine.player) {
-      if (teleporting || !player) return false;
+      if (teleporting || engine.streetArriving || !player) return false;
       const street = sharedStreet(engine);
       if (!street || street !== client.wanted) return false;
       return client.move(poseOf(player), { force: true });

@@ -31469,8 +31469,8 @@
  "rannacramble": {
   "classTsid": "rannacramble",
   "title": "Aranna Scramble",
-  "desc": "Take a hike through <a href=\"event:location|101\">Aranna</a> to care for the animals and trees. Nibble from 7 piggies, milk 11 Butterflies, pet and water 17 trees, squeeze 23 chickens, get at least 1 Super Harvest from them, and incubate 3 seasoned eggs in a game day.",
-  "offer": "Whoa there, I say whoa there! <split butt_txt=\"I'm not livestock- what can I do for you?\" /> There is a mountainous and forested region, that could use your loving touch. <split butt_txt=\"Like where?\" /> Aranna, my friend- Aranna needs you. <split butt_txt=\"How so?\" /> The trees and animals throughout Aranna need a friendly Glitch like you to give them your full attention. Are you game? Good. You have 1 game day to complete this task. <split butt_txt=\"Ready!\" /> Go!",
+  "desc": "Take a hike through <a href=\"event:location|101\">Aranna</a> to care for the animals and trees. Nibble meat from 7 piggies, milk 11 Butterflies, and water 17 trees.",
+  "offer": "Whoa there, I say whoa there! <split butt_txt=\"I'm not livestock- what can I do for you?\" /> There is a mountainous and forested region, that could use your loving touch. <split butt_txt=\"Like where?\" /> Aranna, my friend- Aranna needs you. <split butt_txt=\"How so?\" /> The trees and animals throughout Aranna need a friendly Glitch like you to give them your full attention. Are you game? Good. <split butt_txt=\"Ready!\" /> Go!",
   "completion": "You did it- you provided your loving touch to the residents of Aranna and for that, they thank you with this substantial reward. Huzzah!",
   "requirements": [
    {

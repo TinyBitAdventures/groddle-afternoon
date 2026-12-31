@@ -19,11 +19,11 @@
  * no:<code>, toy, note), crackerMpShown (others' crackers drawn), crackerMpHelpSent (the owner a click went to).
  */
 
-import { playOverlay } from '../overlays.js?v=e70fb683';
+import { playOverlay } from '../overlays.js?v=924ecd7a';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { CRACKER_ART_H, CRACKER_HELP_TEXT, CRACKER_HELP_TEXT_DY, CRACKER_LIFT, CRACKER_MINE_TEXT, crackerMineLine, crackerOwnerId, crackerRole, crackerWho } from '../cracker-mp.js?v=84a149d1';
+import { CRACKER_ART_H, CRACKER_HELP_TEXT, CRACKER_HELP_TEXT_DY, CRACKER_LIFT, CRACKER_MINE_TEXT, crackerMineLine, crackerOwnerId, crackerRole, crackerWho } from '../cracker-mp.js?v=b0382468';
 
 export const CRACKER_MP_FEATURE_ID = 'cracker-mp';
 
@@ -79,7 +79,15 @@ function clickable(engine, s, { text = CRACKER_HELP_TEXT, always = false, name =
   tip.addChild(box, words);
   const rest = always || engine.param?.('crackertip') === '1';
   tip.visible = rest;
-  tip.eventMode = 'none';
+  tip.eventMode = always ? 'static' : 'none';
+  if (always) {
+    tip.cursor = 'pointer';
+    tip.on?.('pointerdown', (ev) => {
+      ev?.stopPropagation?.();
+      ev?.nativeEvent?.stopImmediatePropagation?.();
+      onClick();
+    });
+  }
   tip.zIndex = 100002;
   hit.on('pointerover', () => { tip.visible = true; });
   hit.on('pointerout', () => { tip.visible = rest; });
@@ -264,7 +272,7 @@ export const crackerMpFeature = {
     dropMine();
   },
 
-  /** seasons-feature pullCracker (#1839): your own cracker is up; its words say who pulls it, and a click on it says who is here to. */
+  /** seasons-feature pullCracker (#1839): your own cracker is up; its words say who pulls it, and clicking it alone puts it away. */
   crackerMpMine(handle, engine) {
     if (engine.mode !== 'multiplayer' || !handle) return null;
     dropMine();
@@ -276,7 +284,12 @@ export const crackerMpFeature = {
       onClick: () => {
         const c = clientOf(engine);
         const me = Number(c?.me?.id) || 0;
-        engine.toast?.(crackerMineLine((c?.players || []).filter((p) => Number(p?.id) !== me).length), 4200);
+        const others = (c?.players || []).filter((p) => Number(p?.id) !== me).length;
+        if (others === 0) {
+          engine.query?.('crackerOnlineStop', engine);
+          dropMine();
+        }
+        engine.toast?.(crackerMineLine(others), 4200);
       },
     });
     place(mine);

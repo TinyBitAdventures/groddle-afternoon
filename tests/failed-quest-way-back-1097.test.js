@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=102d746f';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4993c844';
 import {
   ensureQuestOfferState,
   failedQuestHasNoWayBack,
@@ -26,8 +26,8 @@ import {
   releaseFailedQuest,
   releaseStuckFailedQuests,
   acceptOffer,
-} from '../public/js/quest-offers.js?v=f0bcdaa5';
-import { listQuestLog } from '../public/js/quests.js?v=7defd68e';
+} from '../public/js/quest-offers.js?v=ec5f0ce4';
+import { listQuestLog } from '../public/js/quests.js?v=e4b82ce2';
 
 const root = join(import.meta.dirname, '..');
 await loadContentCatalogsFromDir(join(root, 'public/assets/content'));
@@ -111,7 +111,7 @@ describe('#1097: a failed repeat leaves "active" and is offered again (inc_quest
       ensureQuestOfferState(qs).failed[repeat] = T0;
       assert.equal(failedQuestHasNoWayBack(qs, repeat), true);
       assert.equal(releaseFailedQuest(qs, repeat, T0), true);
-      assert.equal(questStatus(qs, repeat), 'none');
+      assert.equal(questStatus(qs, repeat), 'done');
       assert.ok(qs.completed.includes(part1), 'part 1 still done');
       assert.ok(offeredBy(qs, giver).includes(repeat), 'offered again');
     });

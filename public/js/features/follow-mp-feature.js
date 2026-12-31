@@ -77,10 +77,10 @@ import {
   teleportCounters,
   teleportKindOf,
   trailingX,
-} from '../follow-mp.js?v=c5c15879';
+} from '../follow-mp.js?v=bdb120d3';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
-import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=3a19710d';
+import { isHallClubOrLibStreet, readAnyHomeStreet } from '../neighbours-mp.js?v=8e31808f';
 
 export const FOLLOW_MP_FEATURE_ID = 'follow-mp';
 
@@ -185,11 +185,11 @@ function createSession(engine, client) {
     asking = null;
   }
 
-  function stopFollowing() {
+  function stopFollowing({ quiet = false } = {}) {
     if (!following) return false;
     client.send('follow_stop', {});
     // The walk stops now; the server's follow_ended says the line.
-    following = { ...following, stopping: true };
+    following = { ...following, stopping: true, quiet: quiet === true };
     queued = null;
     publish();
     return true;
@@ -287,12 +287,13 @@ function createSession(engine, client) {
   });
   client.on('msg:follow_ended', (msg) => {
     const name = String(msg?.name || following?.name || 'them');
+    const quiet = following?.quiet === true;
     clearTakeoffLog(takeoffs);
     following = null;
     travelling = null;
     queued = null;
     streets = 0;
-    line(endedText(msg?.why, name), msg?.why === 'stopped' ? 0 : 3400);
+    line(endedText(msg?.why, name), msg?.why === 'stopped' ? (quiet ? 0 : 2200) : 3400);
   });
   client.on('msg:follow_go', (msg) => {
     if (!following || following.stopping || Number(msg?.id) !== following.id) return;
@@ -364,13 +365,13 @@ function createSession(engine, client) {
       travelling = go;
       line(FOLLOW_TEXT.going(following.name));
       const req = hallRoom
-        ? engine.query?.('hallRoomDirectEnter', { street: go.street, x: go.x }, engine)
-        : engine.query?.('neighboursFollowed', { ...home, at: go.x }, engine);
+        ? engine.query?.('hallRoomDirectEnter', { street: go.street, x: go.arrive?.x, y: go.arrive?.y }, engine)
+        : engine.query?.('neighboursFollowed', { ...home, at: go.arrive?.x, y: go.arrive?.y }, engine);
       if (req !== true && !req?.then) {
         travelling = null;
         if (following) {
           line(FOLLOW_TEXT.private(following.name));
-          stopFollowing();
+          stopFollowing({ quiet: true });
         }
         pump();
         return;
@@ -380,7 +381,7 @@ function createSession(engine, client) {
           travelling = null;
           if (following && ok === false) {
             line(FOLLOW_TEXT.private(following.name));
-            stopFollowing();
+            stopFollowing({ quiet: true });
           }
           pump();
         })
@@ -392,7 +393,7 @@ function createSession(engine, client) {
     }
     if (!engine.streetExists?.(go.street)) {
       line(FOLLOW_TEXT.lost(following.name), 3400);
-      stopFollowing();
+      stopFollowing({ quiet: true });
       return;
     }
     travelling = go;
@@ -404,10 +405,10 @@ function createSession(engine, client) {
           // #549: the leader went where you may not go (a street still being built says the
           // signpost's line, game.js travelTo toasts it); the follow ends there.
           line(FOLLOW_TEXT.private(following.name));
-          stopFollowing();
+          stopFollowing({ quiet: true });
         } else if (following && plan && plan.ok === false && plan.reason !== 'already_here') {
           line(FOLLOW_TEXT.lost(following.name), 3400);
-          stopFollowing();
+          stopFollowing({ quiet: true });
         }
         pump();
       })
@@ -417,10 +418,13 @@ function createSession(engine, client) {
       });
   }
 
-  // Any input of yours stops it (AvatarController.as _endFollowing).
+  // Any input of yours stops it (AvatarController.as _endFollowing), unless a modal/card/overlay or Camera Mode owns the keyboard.
   window.addEventListener('keydown', (e) => {
-    if (!following || following.stopping || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!following || following.stopping || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (engine.query?.('cameraModeActive', engine) === true) return;
+    if (engine.busy?.({ ignoreHome: true, ignoreInstance: true, ignoreHold: true })) return;
     if (e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (e.target?.closest?.('[role="dialog"], [aria-modal="true"], dialog, .modal, .card, .prompt-card, .social-drawer, .hx-win')) return;
     if (isFollowInputKey(e.key)) stopFollowing();
   }, true);
 

@@ -10,7 +10,7 @@ import { asWritten } from '../html-text.js?v=4835aba1';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=8332fdd0';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 import { FURNITURE_PLATS } from '../furniture-plats-data.js?v=c15fdb7d';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
@@ -63,7 +63,7 @@ import {
   refreshmentRecordOver,
   saveTakenRefreshments,
   validateEventPlan,
-} from '../host-event.js?v=18b40915';
+} from '../host-event.js?v=e8970bb3';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';
@@ -1459,7 +1459,7 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
   if (decorPlats.length && Array.isArray(engine?.platforms)) {
     engine.platforms.push(...decorPlats);
   }
-  const doorX = (venueId === 'staff_room' ? -380 : -740) - b.l;
+  const doorX = (venueId === 'staff_room' ? -380 : b.l + 160) - b.l;
   doorTarget = makeRoomHitbox(engine, PIXI, {
     classId: DOOR_CLASS,
     label: 'Exit Door',

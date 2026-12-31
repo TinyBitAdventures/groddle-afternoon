@@ -56,14 +56,14 @@ import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { ensureQuestOfferState } from '../quest-offers.js?v=f0bcdaa5';
-import { getQuestCatalog } from '../content-catalogs.js?v=102d746f';
-import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=a224f761';
+import { ensureQuestOfferState } from '../quest-offers.js?v=ec5f0ce4';
+import { getQuestCatalog } from '../content-catalogs.js?v=4993c844';
+import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=738a59f1';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=fbd5cf0d';
-import { playSheetOverlay } from '../overlay-art.js?v=8e144d04';
-import { OVERLAY_USES, playOverlay, showRainbow, rainbowSound } from '../overlays.js?v=e70fb683';
-import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=f9e7c0c5';
+import { playSheetOverlay } from '../overlay-art.js?v=2d1236e3';
+import { OVERLAY_USES, playOverlay, showRainbow, rainbowSound } from '../overlays.js?v=924ecd7a';
+import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=3b92bba2';
 import {
   BEAR,
   CHARADES_BUFF,
@@ -74,6 +74,7 @@ import {
   GARLIC_BREATH,
   KINDNESS_AMOUNT,
   MENU_PREFIX,
+  PLANK,
   PLAYER_VERBS,
   RANDOM_KINDNESS,
   VERB_TEXT,
@@ -96,10 +97,24 @@ import { baconSmeltLine } from '../item-verbs-more.js?v=a6635aa4';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 
 export const PLAYER_VERBS_FEATURE_ID = 'player-verbs-mp';
+const PACK_SPLANK = 'pverb_splank';
 const PACK_SOAK = 'pverb_soak';
 const PACK_PLAY_FOR = 'pverb_play_for';
 const PACK_BESTOW = 'pverb_bestow';
 const INFLUENCE_EVERY_MS = 1000;
+
+function inNoSplankRoom(engine) {
+  const tsid = String(engine?.streetTsid || '');
+  const hold = String(engine?.instanceHold || '');
+  return isVerbRaceStreet(tsid)
+    || /^MAYHEM_/.test(tsid)
+    || tsid === 'GHFFV931FRF3TMS'
+    || hold === 'race'
+    || hold === 'it_game'
+    || hold === 'math_mayhem'
+    || hold === 'crowns'
+    || hold === 'mayhem';
+}
 /** The Plank's emote_animation as one animated picture: OGA 8 x 12 cells of 490 x 291, 90 frames (tools/emote-art/build.py). */
 export const SPLANK_ART = 'assets/sprites/emotes/plank.webp';
 
@@ -750,11 +765,15 @@ export const playerVerbsMpFeature = {
     return session.act(verb, { id: Number(target.playerId), name: cleanName(target.label || target.name) });
   },
 
-  /** The pack: Soak (Watering Can) and Play for (a musicblock) ask whom. */
+  /** The pack: Splank (Plank), Soak (Watering Can), Bestow (Random Kindness), and Play for (musicblocks/Conch) ask whom. */
   packVerbs(classTsid, engine) {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
     const c = String(classTsid || '');
     const anyone = session.here().length > 0;
+    if (c === PLANK) {
+      const reason = inNoSplankRoom(engine) ? VERB_TEXT.plankRace : !anyone ? VERB_TEXT.nobody : '';
+      return [{ id: PACK_SPLANK, label: PLAYER_VERBS.splank.label, enabled: !reason, reason, tooltip: PLAYER_VERBS.splank.tooltip }];
+    }
     if (isSoakCan(c)) {
       return [{ id: PACK_SOAK, label: PLAYER_VERBS.soak.label, enabled: anyone, reason: anyone ? '' : VERB_TEXT.nobody, tooltip: PLAYER_VERBS.soak.tooltip }];
     }
@@ -776,6 +795,14 @@ export const playerVerbsMpFeature = {
 
   runPackVerb(classTsid, verbId, engine, opts = {}) {
     if (!session) return false;
+    if (verbId === PACK_SPLANK && String(classTsid || '') === PLANK) {
+      const why = inNoSplankRoom(engine) ? VERB_TEXT.plankRace : !session.here().length ? VERB_TEXT.nobody : '';
+      if (why) {
+        engine.toast?.(why);
+        return true;
+      }
+      return session.pickPlayer('splank');
+    }
     if (verbId === PACK_BESTOW) return session.pickPlayer('bestow', Number.isInteger(opts?.copy) ? { copy: opts.copy } : {});
     if (verbId === PACK_SOAK) return session.pickPlayer('soak');
     if (verbId === PACK_PLAY_FOR && (isMusicblock(classTsid) || classTsid === CONCH_CLASS)) return session.pickPlayer('play_for', { block: String(classTsid) });

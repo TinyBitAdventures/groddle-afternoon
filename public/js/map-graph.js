@@ -9,12 +9,13 @@ import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=43529795';
 import { HUB_COLOURS } from './map-views-data.js?v=07734585';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
 import { towerFloorFor } from './tower-floors.js?v=8126f02d';
-import { quarterOfStreet } from './quarter.js?v=212c234b';
-import { treehouseQuarterOf } from './treehouse.js?v=28f43ad4';
-import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=ca6cca23';
-import { isLabHome } from './model-home.js?v=ff4e6adb';
+import { quarterOfStreet } from './quarter.js?v=022bc3fa';
+import { treehouseQuarterOf } from './treehouse.js?v=7074dfcb';
+import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=12c0b673';
+import { isLabHome } from './model-home.js?v=24595e96';
 import { hallUnlisted } from './group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
+import { SUBWAY_LINE } from './subway-line.js?v=d74b3ee0';
 
 /** Map catalog + per-hub files. */
 export const MAP_INDEX_URL = 'assets/maps/index.json';
@@ -132,7 +133,31 @@ export function blockMapStreet(tsid) {
  * or null for any other street. PURE.
  */
 export function offMapStreet(tsid) {
-  return towerMapStreet(tsid) || blockMapStreet(tsid) || hallRoomMapStreet(tsid);
+  return towerMapStreet(tsid) || blockMapStreet(tsid) || hallRoomMapStreet(tsid) || subwayStationMapStreet(tsid);
+}
+
+const SUBWAY_STATION_SURFACE = new Map();
+for (const st of SUBWAY_LINE.stations || []) {
+  const surface = st?.surfaceStreetTsid || (st?.connects_to ? String(st.connects_to).replace(/^L/, 'G') : '');
+  const hubId = String(st?.surfaceHubId ?? st?.hubId ?? '');
+  if (!surface || !hubId) continue;
+  const spot = Object.freeze({ tsid: surface, hubId });
+  for (const raw of [st.tsid, st.streetTsid]) {
+    if (!raw) continue;
+    const s = String(raw);
+    SUBWAY_STATION_SURFACE.set(s, spot);
+    SUBWAY_STATION_SURFACE.set(s.replace(/^L/, 'G'), spot);
+    SUBWAY_STATION_SURFACE.set(s.replace(/^G/, 'L'), spot);
+  }
+}
+
+/**
+ * An underground subway station (js/subway-line.js SUBWAY_LINE.stations) is drawn on no region map;
+ * its parent is the surface street its entrance sits on (surfaceStreetTsid), so Map street search
+ * finds stations by name and flashes their surface street. Returns { tsid, hubId }, or null. PURE.
+ */
+export function subwayStationMapStreet(tsid) {
+  return SUBWAY_STATION_SURFACE.get(String(tsid || '')) || null;
 }
 
 /**

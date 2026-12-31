@@ -22,12 +22,12 @@
  * keys (inventions entry nudgery-2-fine-touch).
  */
 
-import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom, renderOrder, standingSets } from './home-decor.js?v=db15f807';
-import { balconySpotAt, cultivationDef, footprint, isBalcony, isModelYard, modelSpotAt, placementCheck } from './home-cultivation.js?v=491aba5a';
-import { isYardPiece } from './home-campfire.js?v=a66888d7';
-import { isSdbClass } from './home-storage.js?v=f43eb34f';
+import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom, renderOrder, standingSets } from './home-decor.js?v=f55ea2ac';
+import { balconySpotAt, cultivationDef, footprint, isBalcony, isModelYard, modelSpotAt, placementCheck } from './home-cultivation.js?v=8312bb2a';
+import { isYardPiece } from './home-campfire.js?v=70227af3';
+import { isSdbClass } from './home-storage.js?v=b5fa52c5';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=a3bb1e8a';
-import { hallClearPiece } from './group-hall-social.js?v=d0b54632';
+import { hallClearPiece } from './group-hall-social.js?v=0b4d653e';
 
 /** How many moves undo remembers. */
 export const ARRANGE_HISTORY_LIMIT = 20;
@@ -218,9 +218,10 @@ export function boxHidden(state, ids = []) {
 /**
  * Alignment guides for a carried piece (`box`: pieceBox of it where it would go) against the room's
  * other pieces (`others`: their boxes). In x its left edge, centre and right edge each against the
- * others' left, centre and right; in y (only when `yFree`: a wall piece) its bottom and middle against
- * theirs. The nearest within `snap` px wins on each axis. Returns { dx, dy, lines }, where each line
- * is { axis: 'x'|'y', at, from, to, kind } in room px (a vertical line at x = at, from y to y).
+ * others' left, centre and right; in y (only when `yFree`: a wall piece) its bottom, middle and top
+ * against theirs (including stacking flush above or beneath another piece). The nearest within `snap`
+ * px wins on each axis. Returns { dx, dy, lines }, where each line is { axis: 'x'|'y', at, from, to,
+ * kind } in room px (a vertical line at x = at, from y to y).
  */
 export function alignGuide(box, others = [], { yFree = false, snap = GUIDE_SNAP } = {}) {
   let bestX = null;
@@ -233,7 +234,13 @@ export function alignGuide(box, others = [], { yFree = false, snap = GUIDE_SNAP 
       }
     }
     if (!yFree) continue;
-    for (const [mine, kind, theirs] of [[box.b, 'bottom', o.b], [box.m, 'middle', o.m], [box.b, 'bottom', o.t]]) {
+    for (const [mine, kind, theirs] of [
+      [box.b, 'bottom', o.b],
+      [box.m, 'middle', o.m],
+      [box.b, 'bottom', o.t],
+      [box.t, 'top', o.b],
+      [box.t, 'top', o.t],
+    ]) {
       const d = theirs - mine;
       if (Math.abs(d) <= snap && (!bestY || Math.abs(d) < Math.abs(bestY.d))) bestY = { d, at: theirs, kind, o };
     }

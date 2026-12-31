@@ -310,6 +310,19 @@ const TEXT_OVERRIDES = {
     ['<a href="event:location|120">Uralia</a>', '<a href="event:location|51">Uralia</a>'],
     ['<a href="event:location|120">Uralia</a>', '<a href="event:location|51">Uralia</a>'],
   ],
+  // Aranna Scramble (rannacramble): GSJS only wired three requirements (11 butterflies milked,
+  // 7 piggies nibbled, 17 trees watered) with no timer, while its text still asks for 23 chickens,
+  // Super Harvests, 3 seasoned eggs, tree petting, and a 1 game day limit.
+  rannacramble: [
+    [
+      'Nibble from 7 piggies, milk 11 Butterflies, pet and water 17 trees, squeeze 23 chickens, get at least 1 Super Harvest from them, and incubate 3 seasoned eggs in a game day.',
+      'Nibble meat from 7 piggies, milk 11 Butterflies, and water 17 trees.',
+    ],
+    [
+      'Are you game? Good. You have 1 game day to complete this task.',
+      'Are you game? Good.',
+    ],
+  ],
 };
 
 

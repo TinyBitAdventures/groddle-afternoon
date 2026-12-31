@@ -7,7 +7,7 @@
 
 import { getGameDayKey } from './game-day.js?v=fbd5cf0d';
 import { closedNow, routeDistances, streetGraph } from './street-graph.js?v=f8e1e050';
-import { offMapStreet, unlistedStreet } from './map-graph.js?v=4782bd97';
+import { offMapStreet, unlistedStreet } from './map-graph.js?v=241f5540';
 
 export const FINDER_FEATURE_ID = 'resource-finder';
 export const FINDER_HARVEST_KEY = 'groddle_finder_harvests_v1';
@@ -22,6 +22,7 @@ export const FINDER_KIND_ORDER = Object.freeze([
   'Shrines',
   'Vendors',
   'Mailboxes',
+  'Subway',
 ]);
 
 export const FINDER_HARVESTABLE_KINDS = Object.freeze([

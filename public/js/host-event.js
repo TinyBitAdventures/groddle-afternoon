@@ -20,11 +20,13 @@ export const EVENT_HALL_SOURCE_TSID = 'LIEVENTHALL0001';
 export const EVENT_STREET_PREFIX = 'PARTY_EV_';
 
 export const EVENT_STAFF_BOUNDS = Object.freeze({ l: -540, t: -1296, r: 540, b: 0 });
+export const EVENT_STAFF_CEILING_Y = INTERROGATION_FLOOR_Y - 480;
 export const EVENT_STAFF_ARRIVE = Object.freeze({ x: -340, y: INTERROGATION_FLOOR_Y });
 
 // Party Hall: 12 home-interior segments wide (12 * 150 = 1800 px), floor at y = -110.
 export const EVENT_HALL_BOUNDS = Object.freeze({ l: -900, t: -900, r: 900, b: 0 });
 export const EVENT_HALL_FLOOR_Y = -110;
+export const EVENT_HALL_CEILING_Y = EVENT_HALL_FLOOR_Y - 435;
 export const EVENT_HALL_ARRIVE = Object.freeze({ x: -660, y: EVENT_HALL_FLOOR_Y });
 // I1335 (Austin 2026-12-30): the wide Party Hall, half as long again. The same street, price and 30 guests; the event's
 // decor says so (decor.size 'wide'), fixed when it is planned, so an older page simply draws the usual hall.
@@ -883,7 +885,10 @@ export function eventStaffStreet() {
   const W = b.r - b.l;
   const H = b.b - b.t;
   const y = INTERROGATION_FLOOR_Y;
-  const platforms = [{ id: 'ev_staff_floor', x1: b.l, y1: y, x2: b.r, y2: y, pc_perm: -1, item_perm: -1 }];
+  const platforms = [
+    { id: 'ev_staff_floor', x1: b.l, y1: y, x2: b.r, y2: y, pc_perm: -1, item_perm: -1 },
+    { id: 'ev_staff_ceiling', x1: b.l, y1: EVENT_STAFF_CEILING_Y, x2: b.r, y2: EVENT_STAFF_CEILING_Y, pc_perm: 1, item_perm: 1 },
+  ];
   const barriers = [
     { id: 'ev_staff_wall_l', x: b.l + 40, y: b.t, h: y - b.t, pc_perm: null },
     { id: 'ev_staff_wall_r', x: b.r - 40, y: b.t, h: y - b.t, pc_perm: null },
@@ -957,7 +962,10 @@ export function eventHallStreet({ wide = false } = {}) {
   const W = b.r - b.l;
   const H = b.b - b.t;
   const y = EVENT_HALL_FLOOR_Y;
-  const platforms = [{ id: 'ev_hall_floor', x1: b.l + 50, y1: y, x2: b.r - 50, y2: y, pc_perm: -1, item_perm: -1 }];
+  const platforms = [
+    { id: 'ev_hall_floor', x1: b.l + 50, y1: y, x2: b.r - 50, y2: y, pc_perm: -1, item_perm: -1 },
+    { id: 'ev_hall_ceiling', x1: b.l, y1: EVENT_HALL_CEILING_Y, x2: b.r, y2: EVENT_HALL_CEILING_Y, pc_perm: 1, item_perm: 1 },
+  ];
   const barriers = [
     { id: 'ev_hall_wall_l', x: b.l + 60, y: b.t, h: y - b.t, pc_perm: null },
     { id: 'ev_hall_wall_r', x: b.r - 60, y: b.t, h: y - b.t, pc_perm: null },

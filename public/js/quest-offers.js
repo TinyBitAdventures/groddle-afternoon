@@ -73,9 +73,9 @@
  */
 
 import { VENDOR_NPCS, VENDOR_NPC_CLASSES } from './vendor-npcs.js?v=90b0c123';
-import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=102d746f';
+import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=4993c844';
 import { levelInfoForXp } from './progression.js?v=03407362';
-import { brokenToolCopies } from './tools.js?v=efaa113d';
+import { brokenToolCopies } from './tools.js?v=80a326a2';
 import { offerableMultiplayerQuest } from './quests-mp.js?v=8b71bb8c';
 import { ROOM_KINDS } from './home-kinds.js?v=c82a73fb';
 import { armedKey } from './quest-armed.js?v=08dee976';
@@ -87,7 +87,7 @@ import {
   parseQuestConversation,
   cleanQuestMarkup,
   eventToCounter,
-} from './quests.js?v=7defd68e';
+} from './quests.js?v=e4b82ce2';
 
 /** Original: only one offer every 5 minutes (quests_offer delay = 60 * 5). */
 export const OFFER_INTERVAL_MS = 5 * 60 * 1000;
@@ -901,14 +901,23 @@ export function acceptOffer(questState, classTsid, ctx = {}) {
   if (!def) return { ok: false, reason: 'unknown' };
   const now = Number(ctx.now ?? Date.now());
   const wasDone = (questState.completed || []).includes(classTsid);
+  if (wasDone && !def.isRepeatable) return { ok: false, reason: 'already_completed' };
+  let result;
   if (wasDone) {
-    if (!def.isRepeatable) return { ok: false, reason: 'already_completed' };
-    questState.completed = questState.completed.filter((id) => id !== classTsid);
-    offers.repeats[classTsid] = (offers.repeats[classTsid] || 0) + 1;
+    // Keep completed intact while the repeat runs so mid-run saves or abandons never drop the
+    // player's permanent quest total; assignQuest refuses completed ids, so mask only for its call.
+    const savedCompleted = questState.completed;
+    questState.completed = savedCompleted.filter((id) => id !== classTsid);
+    try {
+      result = assignQuest(questState, classTsid, { ignorePrereq: true });
+    } finally {
+      questState.completed = savedCompleted;
+    }
+    if (result.ok) offers.repeats[classTsid] = (offers.repeats[classTsid] || 0) + 1;
+  } else {
+    result = assignQuest(questState, classTsid, { ignorePrereq: true });
   }
-  const result = assignQuest(questState, classTsid, { ignorePrereq: true });
   if (!result.ok) {
-    if (wasDone) questState.completed.push(classTsid);
     return { ok: false, reason: result.reason };
   }
   delete offers.offered[classTsid];
