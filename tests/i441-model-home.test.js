@@ -23,10 +23,10 @@ import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462'
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { exemptForEveryone } from '../public/js/open-roads.js?v=47e24943';
 import { populationForStreet } from '../public/js/street-ecology.js?v=336098c7';
-import { isNonCountingStreet } from '../public/js/exploration.js?v=b9b9cd90';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=e3ab22b1';
 import { DECO_SEAT_FACES, decoSeatLabel, streetDecoSeats } from '../public/js/deco-seats.js?v=04999961';
-import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=dc7cabc7';
-import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome, SNOW_MODEL_HOMES } from '../public/js/model-home.js?v=3fbd9241';
+import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=0ef2f910';
+import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome } from '../public/js/model-home.js?v=709e6e0a';
 import { buildModelHomes, readLayout } from '../tools/model-home/build.mjs';
 import { ENTER_REACH, arriveSpot, doorId, doorSpot, floorAt, frontDoor } from '../tools/model-home/street.mjs';
 
@@ -121,7 +121,7 @@ describe('I441: the registry', () => {
     assert.equal(new Set(EVERY_HOME.map((h) => h.tsid)).size, EVERY_HOME.length);
     assert.equal(new Set(EVERY_HOME.map((h) => h.label)).size, EVERY_HOME.length);
     const layouts = readdirSync(join(root, 'tools/model-home/layouts')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
-    assert.deepEqual(layouts, [...new Set([...EVERY_HOME, ...SNOW_MODEL_HOMES].map((h) => h.layout))].sort()); // a size of cottage is one shell
+    assert.deepEqual(layouts, [...new Set(EVERY_HOME.map((h) => h.layout))].sort()); // a size of cottage is one shell
     const styles = Object.keys(JSON.parse(readFileSync(join(root, 'tools/model-home/cottage-styles.json'), 'utf8')));
     assert.deepEqual(styles.sort(), EVERY_HOME.filter((h) => h.style).map((h) => h.style).sort());
     for (const h of EVERY_HOME) {
@@ -187,7 +187,7 @@ for (const home of EVERY_HOME) {
     it('draws only art the game has', () => {
       const have = new Set(JSON.parse(readFileSync(join(root, 'public/assets/decos/manifest.json'), 'utf8')));
       for (const d of street.layers.flatMap((l) => l.decos)) assert.ok(d.src ? existsSync(join(root, 'public', d.src)) : have.has(d.sprite), d.sprite);
-      for (const d of street.doors) assert.ok(have.has(d.sprite), d.sprite);
+      for (const d of street.doors) assert.ok(d.src ? existsSync(join(root, 'public', d.src)) : have.has(d.sprite), d.sprite);
     });
 
     it('nothing spawns there: no plots, trees, animals or quoins, and no Completist counts it', () => {

@@ -13730,7 +13730,7 @@
       "file": "assets/streets/GIEVENTSTAFF001.json",
       "hubId": "67",
       "hubName": "",
-      "platforms": 1,
+      "platforms": 2,
       "decos": 1,
       "reconstructed": true
     },
@@ -13739,7 +13739,7 @@
       "file": "assets/streets/GIEVENTHALL0001.json",
       "hubId": "67",
       "hubName": "",
-      "platforms": 1,
+      "platforms": 2,
       "decos": 1,
       "reconstructed": true
     },
@@ -14109,6 +14109,46 @@
       "hubName": "Groddle Forest",
       "platforms": 84,
       "decos": 274,
+      "reconstructed": true
+    },
+    "GM5NOWHOME00001": {
+      "unlisted": true,
+      "label": "The Testers' Lab",
+      "file": "assets/streets/GM5NOWHOME00001.json",
+      "hubId": "67",
+      "hubName": "",
+      "platforms": 6,
+      "decos": 45,
+      "reconstructed": true
+    },
+    "GM5NOWHOME00002": {
+      "unlisted": true,
+      "label": "The Testers' Lab",
+      "file": "assets/streets/GM5NOWHOME00002.json",
+      "hubId": "67",
+      "hubName": "",
+      "platforms": 6,
+      "decos": 45,
+      "reconstructed": true
+    },
+    "GM5NOWHOME00003": {
+      "unlisted": true,
+      "label": "The Testers' Lab",
+      "file": "assets/streets/GM5NOWHOME00003.json",
+      "hubId": "67",
+      "hubName": "",
+      "platforms": 6,
+      "decos": 45,
+      "reconstructed": true
+    },
+    "GM5NOWSTREET001": {
+      "unlisted": true,
+      "label": "The Testers' Lab",
+      "file": "assets/streets/GM5NOWSTREET001.json",
+      "hubId": "67",
+      "hubName": "",
+      "platforms": 1,
+      "decos": 325,
       "reconstructed": true
     }
   }

@@ -912,8 +912,7 @@
     "ours: * coding happening\"; ours, inventions code-command): the team's laptop": "code-command"
   },
   "public/js/features/crabs-feature.js": {
-    "ours: * G1245 (ours, Austin 2026-11-24): every tune a crab hears": "ours-vine-radio",
-    "remake-own: // I668 (Austin 2026-12-21; the remake's own, Glitch's menu gave no hint): the tunes this": "crab-heard-tunes"
+    "ours: * G1245 (ours, Austin 2026-11-24): every tune a crab hears": "ours-vine-radio"
   },
   "public/js/features/craftybot-feature.js": {
     "glitch-had-none: Explainer dec-19-crafty-bot-polish call 3 (ours: Glitch had no quest for the": "crafty-bot-polish-dec19",

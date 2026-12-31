@@ -27,6 +27,10 @@
  * lots, the houses on them and a hand-made request for either. Only tools/waiting-streets.mjs --local lays it on a
  * development copy, which js/quarter.js streetLaidHere looks for.
  *
+ * Testers have a copy of it under construction (Austin 2026-12-31: "lab testers should see it in the lab's teleporter", "show
+ * them as under construction"): a street of its own, js/model-home.js LAB_STREET, with the same snow and houses and no lot
+ * at all, so nothing on it can be bought (tools/winter-block.mjs labWinterStreet).
+ *
  * A block: `floor` the walk line, `width`, `sky` { base, from }: the street its far layers are from, and where along it they
  * start; `lots` [the ## of its number (its place along the street in hundredths), x, the For Sale house]; `props` what else
  * stands on it: [layer, sprite, x, how far over the walk line its foot is (below 0: nearer you), w, h, more].

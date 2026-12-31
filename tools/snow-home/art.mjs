@@ -12,8 +12,7 @@
  * chimney k03_logcabin_01's, its quilt k03_backgroundcloud_03's, its icicles k03_iceland_01 and _03, its ornaments the ones
  * they hung on strings, its biscuit and icing k03_gingerbreadhouse_01's. The shapes they fill were drawn for this.
  *
- *   node tools/snow-home/art.mjs            writes art/*.webp here, art/cabin and art/ginger (one: --look=cabin). They are laid on a development site only, with the block
- *                                           (tools/waiting-streets.mjs): nothing under public/ holds them while it waits.
+ *   node tools/snow-home/art.mjs            writes public/assets/home-interiors/snow-home/*.webp, its cabin/ and its ginger/ (one: --look=cabin)
  * Px are the layout's own (tools/model-home/layouts/snow-home.json), drawn at 2x, in strips no graphics card refuses.
  */
 import { execFile, execFileSync } from 'node:child_process';
@@ -422,7 +421,7 @@ try {
   for (const [look, house] of Object.entries(HOUSES)) {
     if (only && only !== look) continue;
     seed = 7;
-    const to = join(here, 'art', house.dir);
+    const to = join(here, '..', '..', 'public', 'assets', 'home-interiors', 'snow-home', house.dir);
     mkdirSync(to, { recursive: true });
     for (const [name, svg, w, h] of [['shell', house.shell(), W, H], ['door', house.door(), 150, 250]]) {
       await page.setContent(`<body style="margin:0;background:transparent">${svg}`);

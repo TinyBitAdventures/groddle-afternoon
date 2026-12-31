@@ -38,8 +38,8 @@
  *   lab            for the Testers' Lab only: such a home is in LAB_HOMES, never in MODEL_HOMES
  */
 import { COTTAGES, LAB_COTTAGES } from './cottages.js?v=26835ce9';
-import { QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID } from './quarter.js?v=b9a3a827';
-import { SNOW_MODELS } from './snow-homes.js?v=5838ca08';
+import { QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID } from './quarter.js?v=d5034035';
+import { SNOW_MODELS } from './snow-homes.js?v=8f510a87';
 
 const home = (row) => Object.freeze({ ...row, way: Object.freeze(row.way), words: Object.freeze(row.words), openAir: Object.freeze(row.openAir), ...(row.night ? { night: Object.freeze(row.night) } : {}) });
 const TORPAN = { tsid: 'GCR241CP4Q129I1', label: 'Torpan Cleft', post: 'signpost_1' };
@@ -219,13 +219,22 @@ export const MODEL_HOMES = modelHomeRows();
  * The homes only the Testers' Lab leads to (Austin, 2026-12-25). Kept out of MODEL_HOMES so that nothing made from it can
  * name one; everything that lists streets asks isLabHome too (js/map-graph.js unlistedStreetWhy).
  */
-export const LAB_HOMES = Object.freeze(LAB_COTTAGES.map(home));
-/** The Lab's three snow homes, which wait with their street (js/snow-homes.js): laid on a development site by tools/waiting-streets.mjs. */
+export const ARCADE_COTTAGES = Object.freeze(LAB_COTTAGES.map(home));
 export const SNOW_MODEL_HOMES = Object.freeze(SNOW_MODELS.map(home));
+export const LAB_HOMES = Object.freeze([...ARCADE_COTTAGES, ...SNOW_MODEL_HOMES]);
+/**
+ * A street of the Lab's own, under the same rule as its homes: Snowfall Quarter under construction (js/winter-block.js),
+ * nothing on it for sale. Each front door leads into the furnished home like it, and its signpost back to the Lab.
+ */
+export const LAB_STREET = Object.freeze({ tsid: 'GM5NOWSTREET001', label: 'Snowfall Quarter', arrive: Object.freeze({ x: 410, y: 1090 }) });
 
-const BY_TSID = new Map([...MODEL_HOMES, ...LAB_HOMES, ...SNOW_MODEL_HOMES].map((h) => [h.tsid, h]));
+const BY_TSID = new Map([...MODEL_HOMES, ...LAB_HOMES].map((h) => [h.tsid, h]));
 const g = (tsid) => String(tsid || '').replace(/^L/, 'G');
-export const isLabHome = (tsid) => Boolean(BY_TSID.get(g(tsid))?.lab);
+export const isLabStreet = (tsid) => g(tsid) === LAB_STREET.tsid;
+/** One of the Lab's places: a home of LAB_HOMES or its street. */
+export const isLabHome = (tsid) => Boolean(BY_TSID.get(g(tsid))?.lab) || isLabStreet(tsid);
+/** What such a place is called and where the Teleporter sets you down in it. */
+export const labPlace = (tsid) => (isLabStreet(tsid) ? LAB_STREET : isLabHome(tsid) ? BY_TSID.get(g(tsid)) : null);
 
 /** The homes a home stands in a row with, itself included, in the order you walk them (`all`: the rows it is one of). */
 export const homeRow = (home, all = MODEL_HOMES) => (home.row ? all.filter((h) => h.row === home.row) : [home]);
@@ -240,7 +249,7 @@ export const isModelHome = (tsid) => BY_TSID.has(g(tsid));
 
 /** Exactly nothing spawns: outdoors (so day, night and weather reach it), with no plots, trees or animals. */
 export function modelHomeEcology(tsid) {
-  const h = modelHome(tsid);
+  const h = modelHome(tsid) || (isLabStreet(tsid) ? { label: LAB_STREET.label, source: `L${LAB_STREET.tsid.slice(1)}` } : null);
   return h && { label: h.label, sourceTsid: h.source, counts: {}, exact: true, companions: false, quoins: 0, reconstructed: true };
 }
 

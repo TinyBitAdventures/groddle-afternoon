@@ -6,8 +6,8 @@
  * an Igloo and a Snow Castle have rooms of snow, a Log Cabin rooms of logs and a Gingerbread House rooms of biscuit and icing
  * (Austin 2026-12-31: "slightly different artwork to better match their front design"; tools/snow-home/art.mjs).
  *
- * Their art and room file are on a development site only (tools/waiting-streets.mjs), and so are the three model homes the
- * Testers' Lab leads to: nothing made for the live game names one while the street waits (js/model-home.js SNOW_MODEL_HOMES).
+ * The empty home an owner gets waits with the street (tools/waiting-streets.mjs). The three furnished ones are the Testers'
+ * Lab's own (js/model-home.js LAB_HOMES), as is the street they stand behind (LAB_STREET).
  */
 export const SNOW_LAYOUT = 'snow-home';
 export const SNOW_ART = 'assets/home-interiors/snow-home/';
@@ -34,7 +34,7 @@ const model = (n, house, label, here) => ({
   source: `LM5NOWHOME0000${n}`,
   label,
   hubId: '101',
-  hubName: 'Aranna',
+  hubName: '',
   layout: SNOW_LAYOUT,
   house,
   lab: true,

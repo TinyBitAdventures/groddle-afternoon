@@ -5,8 +5,8 @@
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import {
   QUARTER_BLOCK_SIGN_ID, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockLabel, blockLots, groundYAt, quarterInfo, quarterPriceField, quarterSignpost,
-} from '../public/js/quarter.js?v=b9a3a827';
-import { QUARTER_HOUSES } from '../public/js/lot-houses.js?v=dd492347';
+} from '../public/js/quarter.js?v=d5034035';
+import { QUARTER_HOUSES, SNOW_HOUSE_PICKS } from '../public/js/lot-houses.js?v=dd492347';
 
 const VIEW_W = 1440; // tools/map-parity's stage: a far layer moves by its width less this over the street's
 const round = Math.round;
@@ -81,6 +81,51 @@ export function winterStreet(q, block, base) {
       name: `generate_label: '<Name>, <x><y>00 block'. ${q.had}.`,
       wayOut: `Every signpost on a block leads to the quarter exit (get_exit_position), here ${q.parentLabel} beside its QUARTER signpost, a few steps from the subway.`,
     },
+  };
+}
+
+/** Tiny Speck's sign for a plot with a building going up on it (a house, a hammer and a saw: tools/group-hall-lot-art), here a little larger, and how far left of a house's side it stands (an igloo's way in bulges over that side). */
+const PLOT_SIGN = { sprite: 'group_hall_lot_sign', src: 'assets/sprites/street-jobs/group_hall_lot_sign@3x.webp', w: 112, h: 141, off: 34, iglooOff: 72 };
+/** What stands on the snow in front, which a sign takes the place of. */
+const FRONT_PROPS = ['k03_snowman_01', 'k03_candycane_01', 'k03_treetrunk_01', 'k03_snowball_01'];
+
+/**
+ * The street as the Testers' Lab has it, under construction (`at`: js/model-home.js LAB_STREET): `room` with no lots, so
+ * nothing on it can be bought by anyone, whatever they send. Each house has a builder's sign beside it and is a front door
+ * into the Lab's furnished home of its kind (`models`, js/snow-homes.js SNOW_MODELS), and the signpost leads back to the Lab
+ * (`lab`: its tsid, label and arrival). PURE.
+ */
+export function labWinterStreet(room, { at, models, lab }) {
+  const { quarter, ...street } = JSON.parse(JSON.stringify(room));
+  const { l, t } = street.bounds;
+  const inside = (sprite) => {
+    const pick = Object.keys(SNOW_HOUSE_PICKS).find((id) => SNOW_HOUSE_PICKS[id].sprite === sprite);
+    return models.find((h) => h.house === (pick === 'castle' ? 'igloo' : pick)); // the two houses of snow have one inside
+  };
+  const doors = quarter.lots.map((lot) => {
+    const home = inside(lot.sprite);
+    if (!home) throw new Error(`the Lab has no home like ${lot.sprite}`);
+    return {
+      id: `door_snow_${lot.lot}`, label: `Under construction. Look inside the ${home.label}`, x: lot.x - l, y: lot.y - t, w: lot.w, h: lot.h, sprite: lot.sprite, key_id: 0, requires_level: 0, is_locked: false, hidden: false,
+      connect: { tsid: home.source, label: home.label, street: home.tsid, hub_id: home.hubId, arrive: { ...home.arrive } },
+    };
+  });
+  const mid = street.layers.find((q) => q.id === 'middleground');
+  const front = Math.max(...mid.decos.map((d) => d.z)) + 1;
+  const signs = quarter.lots.map((lot, i) => ({ sprite: PLOT_SIGN.sprite, src: PLOT_SIGN.src, x: Math.round(lot.x - lot.w / 2 - (/igloo/.test(lot.sprite) ? PLOT_SIGN.iglooOff : PLOT_SIGN.off)), y: lot.y + 6, w: PLOT_SIGN.w, h: PLOT_SIGN.h, r: 0, z: front + i }));
+  const kept = mid.decos.filter((d) => !FRONT_PROPS.includes(d.sprite) || signs.every((q) => Math.abs(q.x - d.x) >= (q.w + d.w) / 2));
+  const change = kept.length + signs.length - mid.decos.length;
+  mid.decos = [...kept, ...signs];
+  return {
+    ...street,
+    tsid: at.tsid,
+    label: at.label,
+    hubName: '',
+    source: street.source.replace(/, their For Sale sign .*$/, ''),
+    doors,
+    signposts: street.signposts.map((s) => ({ ...s, connects: [{ tsid: lab.source, label: lab.label, arrive: { ...lab.arrive } }] })),
+    stats: { ...street.stats, decoCount: street.stats.decoCount + change, doorCount: doors.length },
+    why: { ...street.why, lots: `${street.why.lots} Under construction in the Testers' Lab, where none is a lot: each has Tiny Speck's sign for a plot being built on (group_hall_lot_marker, CC0) and is a way into a furnished home.`, wayOut: "The signpost leads back to the Testers' Lab, the only way in." },
   };
 }
 

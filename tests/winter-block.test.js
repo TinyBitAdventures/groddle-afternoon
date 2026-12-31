@@ -1,7 +1,8 @@
 /**
  * The block of homes on a snowy street (I1315: js/winter-block.js, tools/winter-block.mjs). Austin 2026-12-30: "develop
  * locally". So first that it is off: nothing the game is sent with, the server or the site has it. Then that the street works
- * where it is laid on (a development site), and that it is where he asked for it: snow underfoot, a subway one sign away.
+ * where it is laid on (a development site), and that it is where he asked for it: snow underfoot, a subway one sign away. And
+ * that testers have a copy of it under construction (Austin 2026-12-31), for them alone, with nothing on it to buy.
  * Run: node --test tests/winter-block.test.js
  */
 import assert from 'node:assert/strict';
@@ -10,22 +11,27 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { WINTER_QUARTERS } from '../public/js/winter-block.js?v=b72dcc48';
-import { QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, blockLots, blockOf, homeKind, isSnowStreet, judgeClaim, lotArrival, modelHouseOf, normalizeHoldings, normalizeQuarterSlice, pickedHouse, quarterSliceSave, quarterTextFor, lotHouseOf, lotName, normalizeHeld, quarterById, sellBack, soonSignAt } from '../public/js/quarter.js?v=b9a3a827';
-import { indoorReason } from '../public/js/indoors.js?v=436565d4';
+import { WINTER_QUARTERS } from '../public/js/winter-block.js?v=1d79387b';
+import { QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, blockLots, blockOf, homeKind, isSnowStreet, judgeClaim, lotArrival, modelHouseOf, normalizeHoldings, normalizeQuarterSlice, pickedHouse, quarterSliceSave, quarterTextFor, lotHouseOf, lotName, normalizeHeld, quarterById, sellBack, soonSignAt } from '../public/js/quarter.js?v=d5034035';
+import { indoorReason } from '../public/js/indoors.js?v=b98ebb0d';
 import { platformYAt, platformsScreen, signpostReachY, wallsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { SNOW_HOUSES, SNOW_HOUSE_PICKS, LOT_HOUSE_MAX_W, MEADOW_HOUSES, isBlockOnlyHouse, lotHouseName } from '../public/js/lot-houses.js?v=dd492347';
 import { HOUSE_LAYOUT_LOT_STYLES, houseLines, houseLot, labQuarterHouseChoices, lotHouse } from '../public/js/home-house.js?v=2bd26d01';
-import { normalizeLotHouse } from '../public/js/homes.js?v=c0acd870';
-import { visitLotHouse } from '../public/js/neighbours-mp.js?v=cbf4c490';
-import { frontOf, lotHouseLines, pickedSpot } from '../public/js/features/quarter-feature.js?v=9f9fc702';
+import { normalizeLotHouse } from '../public/js/homes.js?v=575ac368';
+import { visitLotHouse } from '../public/js/neighbours-mp.js?v=abfe097b';
+import { frontOf, lotHouseLines, pickedSpot } from '../public/js/features/quarter-feature.js?v=55d8dcfb';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=bc7656c0';
-import { SNOW_ART, withSnowLook } from '../public/js/snow-homes.js?v=5838ca08';
-import { normalizeModelAt } from '../public/js/model-home-scene.js?v=56684330';
-import { LAB_HOMES, MODEL_HOMES, SNOW_MODEL_HOMES, isLabHome } from '../public/js/model-home.js?v=3fbd9241';
-import { TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=a0fdd613';
+import { SNOW_ART, withSnowLook } from '../public/js/snow-homes.js?v=8f510a87';
+import { normalizeModelAt } from '../public/js/model-home-scene.js?v=8ca0559b';
+import { LAB_HOMES, MODEL_HOMES, LAB_STREET, SNOW_MODEL_HOMES, isLabHome, modelHome, modelHomeEcology } from '../public/js/model-home.js?v=709e6e0a';
+import { TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID } from '../public/js/tester-lab.js?v=edbddc43';
 import { jumpChain, lineYAt, walk } from './jump-sweep.js';
+import { enterLabHome, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=c941fc2f';
+import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
+import { unlistedStreetWhy } from '../public/js/map-graph.js?v=b6ec567e';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=e3ab22b1';
+import { streetsData } from '../tools/build-realtime-streets.mjs';
 import { buildWaiting, realtimeWaiting } from '../tools/waiting-streets.mjs';
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -66,7 +72,8 @@ describe('switched off everywhere (the default)', () => {
 
   it('nothing the game is sent with names it but its own module, and no sign says it is coming', () => {
     const hits = execFileSync('git', ['grep', '-l', '--untracked', '-e', TAIL, '-e', Q.name, '--', 'public'], { cwd: GAME_DIR, encoding: 'utf8' }).trim().split('\n');
-    assert.deepEqual(hits, ['public/js/tester-lab.js', 'public/js/winter-block.js'], 'and the Lab\'s card, shown only where it is laid');
+    assert.deepEqual(hits, [...SNOW_MODEL_HOMES.map((h) => h.tsid), LAB_STREET.tsid].map((t) => `public/assets/streets/${t}.json`).concat('public/js/model-home.js', 'public/js/tester-lab.js', 'public/js/winter-block.js'), 'and the Lab\'s own copy of it, by name');
+    assert.deepEqual(execFileSync('git', ['grep', '-l', '--untracked', '-e', TAIL, '--', 'public'], { cwd: GAME_DIR, encoding: 'utf8' }).trim().split('\n'), ['public/js/winter-block.js']);
     assert.equal(existsSync(join(pub, 'assets/streets', `${BLOCK}.json`)), false);
     const crest = JSON.parse(readFileSync(join(pub, 'assets/streets', `${Q.parent}.json`), 'utf8'));
     assert.equal(crest.signposts.some((s) => s.quarter), false, 'no QUARTER signpost on Tallish Crest');
@@ -238,7 +245,7 @@ describe('inside: one plan, and rooms that match the house (Austin 2026-12-31)',
       assert.deepEqual(where(f), where(file), 'nothing in it moves');
       assert.deepEqual([f.platforms, f.ladders, f.home.rooms, f.home.gardens], [file.platforms, file.ladders, file.home.rooms, file.home.gardens]);
     }
-    for (const id of ['', 'cabin', 'ginger']) for (const s of art(withSnowLook(file, id))) assert.ok(existsSync(join(GAME_DIR, 'tools/snow-home/art', s.slice(SNOW_ART.length))), s);
+    for (const id of ['', 'cabin', 'ginger']) for (const s of art(withSnowLook(file, id))) assert.ok(existsSync(join(pub, s)), s);
   });
 
   it('its floors are on the walk line, its walls clear of the ladders, and both ladders can be climbed', () => {
@@ -262,23 +269,95 @@ describe('inside: one plan, and rooms that match the house (Austin 2026-12-31)',
     assert.equal(normalizeModelAt({ ...at, house: 'ginger', layout: 'snow-home' })?.house, undefined);
   });
 
-  it('the Testers\' Lab has a furnished one of each, only where the street is laid, and only testers may join them', () => {
+  it('the Testers\' Lab has a furnished one of each, and only testers may join them', () => {
     assert.deepEqual(SNOW_MODEL_HOMES.map((h) => [h.tsid, h.house, h.lab]), [['GM5NOWHOME00001', 'igloo', true], ['GM5NOWHOME00002', 'cabin', true], ['GM5NOWHOME00003', 'ginger', true]]);
-    assert.deepEqual(built.lab, SNOW_MODEL_HOMES.map((h) => h.tsid));
     for (const h of SNOW_MODEL_HOMES) {
       assert.ok(isLabHome(h.tsid));
-      assert.equal(LAB_HOMES.includes(h) || MODEL_HOMES.includes(h), false, 'nothing made for the live game lists it');
-      const s = built.streets[h.tsid];
+      assert.deepEqual([LAB_HOMES.includes(h), MODEL_HOMES.includes(h)], [true, false]);
+      const s = JSON.parse(readFileSync(join(pub, 'assets/streets', `${h.tsid}.json`), 'utf8'));
       assert.equal(s.doors[0].connect.label, TESTER_LAB_LABEL);
       assert.ok(s.layers.flatMap((l) => l.decos).length > file.layers.flatMap((l) => l.decos).length, 'it is furnished');
-      assert.equal(existsSync(join(pub, 'assets/streets', `${h.tsid}.json`)), false);
-      assert.deepEqual(realtimeWaiting(built).streets[h.tsid], { lab: true, entries: [] });
+      assert.equal(h.tsid in realtimeWaiting(built).streets, false, 'a development site needs no word of it');
     }
     const card = TESTER_LAB_PROTOTYPES.find((p) => p.id === 'snowfall-quarter');
-    assert.equal(card.laid, BLOCK);
-    assert.deepEqual(card.rooms.map((x) => x.tsid), [BLOCK, ...built.lab]);
+    assert.deepEqual(card.rooms.map((x) => x.tsid), [LAB_STREET.tsid, ...SNOW_MODEL_HOMES.map((h) => h.tsid)]);
     assert.doesNotMatch(JSON.stringify(card), /[–—]/);
-    assert.equal(existsSync(join(pub, 'assets/home-interiors/snow-home.json')), false);
+    assert.equal(existsSync(join(pub, 'assets/home-interiors/snow-home.json')), false, 'the empty one, an owner\'s, waits');
+  });
+});
+
+describe('the Testers\' Lab\'s copy of the street, under construction (Austin 2026-12-31)', () => {
+  const LAB = LAB_STREET.tsid;
+  const lab = JSON.parse(readFileSync(join(pub, 'assets/streets', `${LAB}.json`), 'utf8'));
+
+  it('the same snow and houses with a builder\'s sign by each, and nothing on it that is a lot, laid or not', () => {
+    assert.equal('quarter' in lab, false);
+    assert.doesNotMatch(JSON.stringify(lab), /for ?sale/i);
+    for (const on of [unlaid, laid, unlaid]) {
+      on();
+      assert.deepEqual([blockOf(LAB), isSnowStreet(LAB), normalizeHeld({ street: LAB, lot: 1118 }), modelHouseOf(LAB, 1118)], [null, false, null, '']);
+    }
+    assert.deepEqual(lab.platforms, street.platforms);
+    assert.deepEqual(lab.doors.map((d) => [d.sprite, d.x + lab.bounds.l, d.y + lab.bounds.t, d.w, d.h]), street.quarter.lots.map((l) => [l.sprite, l.x, l.y, l.w, l.h]));
+    const signs = lab.layers.flatMap((l) => l.decos).filter((d) => d.sprite === 'group_hall_lot_sign');
+    assert.equal(signs.length, 5);
+    for (const [i, d] of signs.entries()) {
+      assert.ok(existsSync(join(pub, d.src)));
+      assert.ok(d.x + d.w / 2 < street.quarter.lots[i].x, 'beside its house, not over the door');
+      assert.ok(d.x - d.w / 2 > lab.signposts[0].x + 75, 'clear of the signpost');
+    }
+  });
+
+  it('each front door says so and opens on the furnished home like it; the signpost leads back to the Lab', () => {
+    const like = { k03_igloo_01: 'igloo', k03_snowcastle_01: 'igloo', k03_logcabin_01: 'cabin', k03_gingerbreadhouse_01: 'ginger' };
+    for (const d of lab.doors) {
+      assert.match(d.label, /^Under construction\./);
+      assert.equal(modelHome(d.connect.tsid).house, like[d.sprite]);
+      assert.deepEqual(d.connect.arrive, modelHome(d.connect.tsid).arrive);
+    }
+    assert.deepEqual(lab.signposts.flatMap((s) => s.connects).map((c) => c.label), [TESTER_LAB_LABEL]);
+    const { x, y } = LAB_STREET.arrive;
+    assert.ok(platformsScreen(lab).some((p) => Math.abs(platformYAt(p, x) - y) <= 3), 'the Teleporter sets you down on the snow');
+  });
+
+  it('no map, search, badge or list names it, and nothing grows on it', () => {
+    const row = JSON.parse(readFileSync(join(pub, 'assets/streets/index.json'), 'utf8')).streets[LAB];
+    assert.deepEqual([row.unlisted, row.label, row.hubName], [true, TESTER_LAB_LABEL, '']);
+    for (const t of [LAB, `L${LAB.slice(1)}`]) {
+      assert.deepEqual([isLabHome(t), unlistedStreetWhy(t, '64'), isNonCountingStreet(t)], [true, 'members-only', true]);
+      assert.deepEqual(modelHomeEcology(t).counts, {});
+    }
+    const { refused, places } = streetsData();
+    for (const t of [LAB, ...SNOW_MODEL_HOMES.map((h) => h.tsid)]) assert.deepEqual([refused[t], t in places], ['lab_home', false], 'the realtime server lets testers in, and nobody else');
+    for (const f of readdirSync(join(pub, 'assets/streets'))) {
+      if (!f.startsWith('G') || f === `${LAB}.json`) continue;
+      assert.equal(readFileSync(join(pub, 'assets/streets', f), 'utf8').includes(LAB.slice(1)), false, f);
+    }
+  });
+
+  it('only a tester gets in, by the Lab alone, and comes back to it', async () => {
+    const page = (boot, streetTsid) => {
+      globalThis.GRODDLE_MP_BOOT = boot;
+      testerLabFeature._reset();
+      const host = createFeatureHost([testerLabFeature]);
+      const engine = { mode: 'multiplayer', streetTsid, street: { tsid: streetTsid }, player: { x: 0, y: 0 }, instanceHold: null, param: () => null, query: (...a) => host.query(...a), transientInstance: () => false, toast() {}, pushActivity() {}, playSound() {}, setData() {}, save() {}, async enter(t, o) { engine.streetTsid = t; engine.opts = o; return true; } };
+      return { host, engine };
+    };
+    const HOME = 'GLI2V0UN7RD1T2J';
+    const plain = page({ testerPoints: 25 }, HOME);
+    assert.equal(await enterLabHome(plain.engine, LAB), false);
+    for (const via of ['map', 'signpost', 'teleport', 'snap', 'summon', undefined]) assert.equal(plain.host.travelGate(LAB, plain.engine, { via })?.ok, false, via);
+    assert.equal(plain.host.travelGate(LAB, plain.engine, { bypassFeatureGates: true })?.ok, false);
+    assert.ok(![LAB, TESTER_LAB_TSID].includes(plain.host.enterGate(LAB, plain.engine).tsid));
+    const tester = page({ testerPoints: 26 }, TESTER_LAB_TSID);
+    assert.equal(await enterLabHome(tester.engine, LAB), true);
+    assert.deepEqual([tester.engine.opts.spawnX, tester.engine.opts.spawnY], [LAB_STREET.arrive.x, LAB_STREET.arrive.y]);
+    assert.notEqual(tester.host.travelGate(SNOW_MODEL_HOMES[1].tsid, tester.engine, { via: 'door' })?.ok, false, 'in at a front door');
+    assert.notEqual(tester.host.travelGate(TESTER_LAB_TSID, tester.engine, { via: 'signpost' })?.ok, false);
+    assert.equal(tester.host.travelGate(HOME, tester.engine, { via: 'map' })?.ok, false);
+    assert.equal(testerLabFeature.labelFor(LAB).street, TESTER_LAB_LABEL, 'what buddies are told');
+    delete globalThis.GRODDLE_MP_BOOT;
+    testerLabFeature._reset();
   });
 });
 
@@ -311,7 +390,7 @@ describe('one switch, for the street and its houses: off unless somebody turns i
   it('no street the game is sent with sells an ice house, and no page or list names one', () => {
     const dir = join(pub, 'assets/streets');
     for (const f of readdirSync(dir)) {
-      if (!f.endsWith('.json') || f === 'index.json') continue;
+      if (!f.endsWith('.json') || f === 'index.json' || f === `${LAB_STREET.tsid}.json`) continue; // the Lab's doors, below
       const s = JSON.parse(readFileSync(join(dir, f), 'utf8'));
       for (const l of [...(s.quarter?.lots || []), ...(s.doors || [])]) assert.equal(isBlockOnlyHouse(l.sprite), false, `${f} ${l.sprite}`);
     }

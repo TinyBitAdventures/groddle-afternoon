@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Write the model homes (js/model-home.js MODEL_HOMES and LAB_HOMES, I441): each one's street JSON from its layout, its row in
- * assets/streets/index.json and its arm on the signpost it is reached by, and the empty homes made from two of them
+ * assets/streets/index.json and its arm on the signpost it is reached by, the Lab's snowy street (labStreet), and the empty homes made from two of them
  * (interior.mjs, assets/home-interiors). Nothing else: tools/build-rebuilt-rooms.mjs
  * calls this too, for the streets. readme.md says how a layout is measured and written.
  *
@@ -11,11 +11,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { arrivalInTarget } from '../../public/js/location-navigation.js?v=68e6d462';
-import { LAB_HOMES, SNOW_MODEL_HOMES, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=3fbd9241';
-import { QUARTER_ENDS_OPEN } from '../../public/js/quarter.js?v=b9a3a827';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=a0fdd613';
+import { LAB_HOMES, LAB_STREET, SNOW_MODEL_HOMES, homeRow, leadsRow, modelHomeRows, nextHome } from '../../public/js/model-home.js?v=709e6e0a';
+import { QUARTER_ENDS_OPEN, quarterById } from '../../public/js/quarter.js?v=d5034035';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=edbddc43';
+import { buildWinterQuarter, labWinterStreet } from '../winter-block.mjs';
 import { cottageLayout } from './cottages.mjs';
-import { withSnowLook } from '../../public/js/snow-homes.js?v=5838ca08';
+import { withSnowLook } from '../../public/js/snow-homes.js?v=8f510a87';
 import { INTERIORS, WAITING_INTERIORS, homeInterior } from './interior.mjs';
 import { arriveSpot, boundsOf, modelHomeIndexEntry, modelHomeStreet, wayArm } from './street.mjs';
 
@@ -96,9 +97,19 @@ export function buildModelHomes({ dir = streetsDir, raw = (file) => readFileSync
     index.streets[h.home.tsid] = h.row;
     files[`${h.home.tsid}.json`] = `${JSON.stringify(h.street)}\n`;
   }
+  const street = labStreet(raw);
+  index.streets[street.tsid] = modelHomeIndexEntry({ lab: true, way: LAB_HOMES[0].way }, street);
+  files[`${street.tsid}.json`] = `${JSON.stringify(street)}\n`;
   for (const [tsid, way] of ways) files[`${tsid}.json`] = styled(way, raw(`${tsid}.json`));
   files['index.json'] = styled(index, raw('index.json'));
   return { homes, files };
+}
+
+/** The Lab's own street: Snowfall Quarter under construction (js/model-home.js LAB_STREET). */
+function labStreet(raw) {
+  const { tsid, label } = LAB_HOMES[0].way;
+  const { rooms } = buildWinterQuarter(quarterById('SF'), { read: (file) => JSON.parse(raw(file)) });
+  return labWinterStreet(rooms[0], { at: LAB_STREET, models: SNOW_MODEL_HOMES, lab: { source: `L${tsid.slice(1)}`, label, arrive: TESTER_LAB_ARRIVE_SCREEN } });
 }
 
 const labHome = (home) => {
@@ -107,14 +118,12 @@ const labHome = (home) => {
   return { home, layout, street: withSnowLook(street, home.house) };
 };
 
-/** What waits with the snow street (tools/waiting-streets.mjs): the Lab's three furnished homes with their index rows, and the empty one behind its doors. */
-export function buildSnowHomes() {
-  const homes = SNOW_MODEL_HOMES.map(labHome).map((h) => ({ ...h, row: modelHomeIndexEntry(h.home, h.street) }));
-  const interiors = Object.fromEntries(Object.entries(WAITING_INTERIORS).map(([name, file]) => {
-    const { home, layout } = homes.find((h) => h.home.layout === file);
-    return [`assets/home-interiors/${name}.json`, `${JSON.stringify(homeInterior(name, home, layout))}\n`];
+/** The empty home behind the snow street's doors, which waits with its lots (tools/waiting-streets.mjs), by its path under public/. */
+export function buildSnowInteriors() {
+  return Object.fromEntries(Object.entries(WAITING_INTERIORS).map(([name, file]) => {
+    const home = SNOW_MODEL_HOMES.find((h) => h.layout === file);
+    return [`assets/home-interiors/${name}.json`, `${JSON.stringify(homeInterior(name, home, readLayout(home)))}\n`];
   }));
-  return { homes, interiors };
 }
 
 /** The empty homes for sale (interior.mjs), by their path under public/. */

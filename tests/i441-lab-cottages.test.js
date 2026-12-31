@@ -1,6 +1,6 @@
 /**
  * I441: the two arcade cottages are for the Testers' Lab only (Austin, 2026-12-25: "wire in the arcade cottages for the
- * testing lab only"; js/cottages.js LAB_COTTAGES, js/model-home.js LAB_HOMES, features/tester-lab-feature.js).
+ * testing lab only"; js/cottages.js LAB_COTTAGES, js/model-home.js ARCADE_COTTAGES, features/tester-lab-feature.js).
  *
  * - Nothing leads to one but the Lab's Prototype Teleporter: no signpost, no door, no Map card, no list a player reads.
  * - A tester of any tier goes in and comes back to the Lab; anyone else is turned back at every way the game has in.
@@ -13,12 +13,12 @@ import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { LAB_HOMES, MODEL_HOMES, isLabHome, isModelHome, modelHomeCard, modelHomeEcology } from '../public/js/model-home.js?v=3fbd9241';
+import { ARCADE_COTTAGES, MODEL_HOMES, isLabHome, isModelHome, modelHomeCard, modelHomeEcology } from '../public/js/model-home.js?v=709e6e0a';
 import { LAB_ART } from '../public/js/cottages.js?v=26835ce9';
-import { TESTER_LAB_ARRIVE_SCREEN, TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID } from '../public/js/tester-lab.js?v=a0fdd613';
-import { enterLabHome, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=02ba748a';
-import { mapSearchStreets, unlistedStreetWhy } from '../public/js/map-graph.js?v=c0139a28';
-import { isNonCountingStreet } from '../public/js/exploration.js?v=b9b9cd90';
+import { TESTER_LAB_ARRIVE_SCREEN, TESTER_LAB_LABEL, TESTER_LAB_PROTOTYPES, TESTER_LAB_TSID } from '../public/js/tester-lab.js?v=edbddc43';
+import { enterLabHome, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } from '../public/js/features/tester-lab-feature.js?v=c941fc2f';
+import { mapSearchStreets, unlistedStreetWhy } from '../public/js/map-graph.js?v=b6ec567e';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=e3ab22b1';
 import { streetRows } from '../public/js/builder/api.js?v=86da755c';
 import { facetCounts, searchDecos } from '../public/js/builder/deco-search.js?v=9b6a7ce7';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
@@ -27,7 +27,7 @@ import { streetsData } from '../tools/build-realtime-streets.mjs';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'public/assets/streets');
-const IDS = LAB_HOMES.map((h) => h.tsid);
+const IDS = ARCADE_COTTAGES.map((h) => h.tsid);
 const built = buildModelHomes();
 const index = JSON.parse(built.files['index.json']);
 const HOME = 'GLI2V0UN7RD1T2J';
@@ -109,7 +109,7 @@ describe('I441: the arcade cottages are named nowhere a player looks', () => {
 
   it('its house decos are placed on no other street', () => {
     const drawn = (h) => built.homes.find((b) => b.home === h).street.layers.flatMap((l) => l.decos).map((d) => d.sprite);
-    assert.deepEqual(LAB_HOMES.map((h) => drawn(h).find((n) => LAB_ART.includes(n))), [...LAB_ART]);
+    assert.deepEqual(ARCADE_COTTAGES.map((h) => drawn(h).find((n) => LAB_ART.includes(n))), [...LAB_ART]);
     for (const h of MODEL_HOMES) assert.equal(drawn(h).some((n) => LAB_ART.includes(n)), false);
   });
 });
@@ -123,7 +123,7 @@ describe('I441: who gets into one', () => {
 
   it('a tester of the first tier goes in, is somewhere of the Lab\'s, and comes back to it', async () => {
     for (const how of [TIER1, { online: true, boot: { testerLab: true } }, { online: true, boot: { admin: true } }, { preview: true }]) {
-      for (const h of LAB_HOMES) {
+      for (const h of ARCADE_COTTAGES) {
         testerLabFeature._reset();
         const { engine, host } = page(how);
         assert.equal(await enterLabHome(engine, h.tsid), true);
