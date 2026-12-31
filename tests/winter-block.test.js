@@ -1,7 +1,7 @@
 /**
  * The block of homes on a snowy street (I1315: js/winter-block.js, tools/winter-block.mjs). Austin 2026-12-30: "develop
  * locally". So first that it is off: nothing the game is sent with, the server or the site has it. Then that the street works
- * where it is laid on (a development site), and that it is where he asked for it: snow underfoot, a subway one sign away. And
+ * where it is laid on (a development site), and that it is where he asked for it: snow underfoot, one sign from Stenina Jora in Nottis. And
  * that testers have a copy of it under construction (Austin 2026-12-31), for them alone, with nothing on it to buy.
  * Run: node --test tests/winter-block.test.js
  */
@@ -75,9 +75,9 @@ describe('switched off everywhere (the default)', () => {
     assert.deepEqual(hits, [...SNOW_MODEL_HOMES.map((h) => h.tsid), LAB_STREET.tsid].map((t) => `public/assets/streets/${t}.json`).concat('public/js/model-home.js', 'public/js/tester-lab.js', 'public/js/winter-block.js'), 'and the Lab\'s own copy of it, by name');
     assert.deepEqual(execFileSync('git', ['grep', '-l', '--untracked', '-e', TAIL, '--', 'public'], { cwd: GAME_DIR, encoding: 'utf8' }).trim().split('\n'), ['public/js/winter-block.js']);
     assert.equal(existsSync(join(pub, 'assets/streets', `${BLOCK}.json`)), false);
-    const crest = JSON.parse(readFileSync(join(pub, 'assets/streets', `${Q.parent}.json`), 'utf8'));
-    assert.equal(crest.signposts.some((s) => s.quarter), false, 'no QUARTER signpost on Tallish Crest');
-    assert.equal(soonSignAt(crest), null);
+    const jora = JSON.parse(readFileSync(join(pub, 'assets/streets', `${Q.parent}.json`), 'utf8'));
+    assert.equal(jora.signposts.some((s) => s.quarter), false, 'no QUARTER signpost on Stenina Jora');
+    assert.equal(soonSignAt(jora), null);
   });
 
   it('the realtime server has none of it, and a build run too early is marked', { skip: !HAS_SERVER && 'no groddle-afternoon-server checkout' }, () => {
@@ -127,16 +127,15 @@ describe('the block, where it is laid', () => {
     for (const l of street.quarter.lots) assert.ok(doorSaleArt(l.sprite), l.sprite);
   });
 
-  it('the way in and out: its QUARTER signpost is within a screen of Tallish Crest\'s subway stairs', () => {
+  it('the way in and out: its QUARTER signpost stands in the ice caves of Nottis, on Stenina Jora', () => {
     const land = (s, x, y) => Math.min(...platformsScreen(s).map((p) => platformYAt(p, x)).filter((v) => v != null && v >= y));
     const post = parent.signposts.find((s) => s.quarter);
-    const stairs = parent.doors.find((d) => /subway/.test(d.sprite));
-    assert.ok(Math.abs(post.x - (stairs.x + parent.bounds.l)) < 600);
+    assert.deepEqual([parent.label, parent.hubName, street.hubName], ['Stenina Jora', 'Nottis', 'Nottis']);
     for (const s of parent.signposts) if (s !== post) assert.ok(Math.abs(s.x - post.x) > 300, s.id);
     const inside = post.connects[0].arrive;
     assert.ok(Math.abs(land(street, inside.x, inside.y - 4) - inside.y) <= 3 && signpostReachY(street, street.signposts[0], inside.y));
     const back = street.signposts[0].connects[0];
-    assert.equal(back.label, 'Tallish Crest');
+    assert.equal(back.label, 'Stenina Jora');
     assert.ok(Math.abs(land(parent, back.arrive.x, back.arrive.y - 4) - back.arrive.y) <= 3);
     for (const { lot } of street.quarter.lots) assert.ok(lotArrival(street, lot));
     assert.equal(realtimeWaiting(built).streets[BLOCK].quarter.lots.length, 5);

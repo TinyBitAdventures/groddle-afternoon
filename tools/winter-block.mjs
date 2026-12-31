@@ -7,6 +7,7 @@ import {
   QUARTER_BLOCK_SIGN_ID, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockLabel, blockLots, groundYAt, quarterInfo, quarterPriceField, quarterSignpost,
 } from '../public/js/quarter.js?v=d5034035';
 import { QUARTER_HOUSES, SNOW_HOUSE_PICKS } from '../public/js/lot-houses.js?v=dd492347';
+import { LAB_HUB } from './model-home/street.mjs';
 
 const VIEW_W = 1440; // tools/map-parity's stage: a far layer moves by its width less this over the street's
 const round = Math.round;
@@ -79,7 +80,7 @@ export function winterStreet(q, block, base) {
       geometry: `One flat floor at y ${plan.floor}, ${plan.width} px wide, under Winter Wingding's sky and hills.`,
       lots: `Tiny Speck's own houses in the snow, as they drew them for Wintry Place's and Winter Wingding's scenery (Austin 2026-12-30): igloo, snow castle, log cabin, gingerbread house, igloo. Numbers ## are a house's place along the block in hundredths, as on the other quarters.`,
       name: `generate_label: '<Name>, <x><y>00 block'. ${q.had}.`,
-      wayOut: `Every signpost on a block leads to the quarter exit (get_exit_position), here ${q.parentLabel} beside its QUARTER signpost, a few steps from the subway.`,
+      wayOut: `Every signpost on a block leads to the quarter exit (get_exit_position), here ${q.parentLabel} beside its QUARTER signpost.`,
     },
   };
 }
@@ -120,6 +121,7 @@ export function labWinterStreet(room, { at, models, lab }) {
     ...street,
     tsid: at.tsid,
     label: at.label,
+    hubId: LAB_HUB,
     hubName: '',
     source: street.source.replace(/, their For Sale sign .*$/, ''),
     doors,

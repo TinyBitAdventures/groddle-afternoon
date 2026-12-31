@@ -1,5 +1,5 @@
 /**
- * A block of homes on a snowy street, one signpost from a subway station (I1315; Austin 2026-12-30: "Did Glitch ever sell houses
+ * A block of homes on a snowy street, one signpost from the ice caves of Nottis (I1315; Austin 2026-12-30: "Did Glitch ever sell houses
  * on a winter street? If not I'd be curious to develop locally, a single block of our own creation using Tiny Speck's own art
  * on a winter street close to a subway"). OURS, and for a development site only. No imports: every module may read it.
  *
@@ -15,7 +15,8 @@
  *   spec artworks not new ones"), as drawn, the cabin in the middle: js/lot-houses.js SNOW_HOUSES. No other block has them.
  *
  * The street is laid from Tiny Speck's Winter Wingding and Wintry Place (kukubee_misc, CC0): tools/winter-block.mjs. It leads
- * off Tallish Crest, a few steps right of its subway station. A lot here is a home of its own, as on the Alakol Estates
+ * off Stenina Jora, in the ice caves of Nottis (Austin 2026-12-31: "somewhere like Stenina Jora in Nottis"; it stood by the
+ * subway at Tallish Crest before). A lot here is a home of its own, as on the Alakol Estates
  * (js/quarter.js kind `model`): one more home, at a Quarter lot's price, sold back for half, with its own inside
  * (`layout`, tools/model-home/layouts/snow-home.json) and its own snowy yard. It stands as the house that was for sale
  * until its owner picks another of the four, and never as any other house (Austin 2026-12-30: "limit these styles to just
@@ -48,13 +49,13 @@ export const WINTER_QUARTERS = freeze([
     id: 'SF',
     open: false,
     name: 'Snowfall Quarter',
-    parent: 'GCR103T98QJ1SC9',
-    parentLabel: 'Tallish Crest',
-    hubId: '64',
-    hubName: 'Groddle Heights',
-    had: 'Ours: Glitch had no quarter on a street of snow with a subway near it',
-    // Tallish Crest's subway stairs are at 542.
-    parentSignX: 860,
+    parent: 'GHVPOOR1LTA3NJ2',
+    parentLabel: 'Stenina Jora',
+    hubId: '137',
+    hubName: 'Nottis',
+    had: 'Ours: Glitch had no quarter in Nottis or Drifa, its regions of deep winter',
+    // Clear snow in the middle of the cave, left of the two Ice Nubbins near 530.
+    parentSignX: 330,
     blocks: [
       {
         tsid: 'GQRSF1100BLOCK1',

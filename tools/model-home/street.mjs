@@ -118,7 +118,7 @@ export function modelHomeStreet(home, layout, { wayOut = null, sign = [] } = {})
     reconstructed: true,
     tsid: home.tsid,
     label: home.label,
-    hubId: home.hubId,
+    hubId: home.lab ? LAB_HUB : home.hubId,
     hubName: home.hubName,
     swf_file: layout.swfs,
     bounds,
@@ -138,7 +138,7 @@ export function modelHomeStreet(home, layout, { wayOut = null, sign = [] } = {})
 
 /** Its row in the street index. One for the Testers' Lab only goes by the Lab's name there, and is `unlisted`. */
 /** The region the Lab's own places are listed under, whatever region's music and sky they borrow. */
-const LAB_HUB = '67';
+export const LAB_HUB = '67';
 export function modelHomeIndexEntry(home, street) {
   return { ...(home.lab ? { unlisted: true } : {}), label: home.lab ? home.way.label : street.label, file: `assets/streets/${street.tsid}.json`, hubId: home.lab ? LAB_HUB : street.hubId, hubName: street.hubName, platforms: street.platforms.length, decos: street.stats.decoCount, reconstructed: true };
 }

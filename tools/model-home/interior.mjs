@@ -46,7 +46,7 @@ function closetOf(layout) {
 /** @param {string} name the interior's (INTERIORS); @param {object} home the model home's row; @param {object} layout its layout */
 export function homeInterior(name, home, layout) {
   const H = layout.home;
-  const { bounds, gradient, platforms, barriers, ladders, layers, doors, stats, hubId, hubName, source, swf_file } = modelHomeStreet(home, emptied(layout));
+  const { bounds, gradient, platforms, barriers, ladders, layers, doors, stats, hubName, source, swf_file } = modelHomeStreet(home, emptied(layout));
   const front = frontDoor(layout);
   const door = (key) => ({ id: doorId(key), ...doorSpot(layout, key), w: Math.round(layout.doors[key].w), h: Math.round(layout.doors[key].h) });
   const stairs = Object.entries(layout.doors).filter(([, d]) => d.to).map(([key, d]) => {
@@ -58,7 +58,7 @@ export function homeInterior(name, home, layout) {
     reconstructed: true,
     tsid: HOME_KINDS.model.scene,
     label: 'Model Home',
-    hubId,
+    hubId: home.hubId,
     hubName,
     swf_file,
     bounds,

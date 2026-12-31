@@ -30,8 +30,9 @@ const built = buildInteriors();
 it('there is one for each layout a model street sells, and no other', () => {
   const sold = [...QUARTERS, ...WAITING_QUARTERS].filter((q) => q.kind === 'model').flatMap((q) => q.blocks.map((b) => b.layout));
   assert.deepEqual([...new Set(sold)].sort(), Object.keys({ ...INTERIORS, ...WAITING_INTERIORS }).sort());
-  // The snow one is a development site's alone (tests/winter-block.test.js): nothing of it is under public/.
-  assert.deepEqual(readdirSync(join(root, 'public/assets/home-interiors')).sort(), Object.keys(INTERIORS).map((n) => `${n}.json`).sort());
+  // The snow one an owner would live in is a development site's alone (tests/winter-block.test.js): public/ has only the
+  // pictures of its walls, which the Testers' Lab's model homes stand in.
+  assert.deepEqual(readdirSync(join(root, 'public/assets/home-interiors')).filter((f) => f.endsWith('.json')).sort(), Object.keys(INTERIORS).map((n) => `${n}.json`).sort());
 });
 
 for (const [name, file] of Object.entries(INTERIORS)) {
