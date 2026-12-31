@@ -1758,6 +1758,8 @@
   background: url("../assets/classic/contact_add_friend.webp?v=41afad3f") calc(6 * var(--cu)) center / 36px 23px no-repeat;
 }
 :root[data-ui="classic"] .social-drawer .social-rail-btn[data-social-rail-tab="buddies"]::after { content: none; }
+/* Open, the strip names it: the word stands past its 36 px picture, not over it. */
+:root[data-ui="classic"][data-classic-strip="open"] .social-drawer .social-rail-btn[data-social-rail-tab="buddies"] { padding-left: calc(6 * var(--cu) + 29px); background-position: calc(6 * var(--cu)) center; }
 :root[data-ui="classic"] .social-drawer .social-rail { border-top: 0; }
 :root[data-ui="classic"] .social-drawer .social-sep { background: var(--c-classic-contact-divider); }
 /* The Chats tab's row on the strip (the drawer's list, js/ui/social-drawer.js) keeps its list icon,
