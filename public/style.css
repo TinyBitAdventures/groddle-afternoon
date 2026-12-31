@@ -2970,7 +2970,7 @@ body.nx-hide-mood.nx-hide-energy .meta-vitals { visibility: hidden; }
 .more-list .chrome-btn:focus-visible { border-color: var(--c-slate-78); }
 /* A Menu row that is a link (Support the game): sized and drawn as the button rows are. */
 .more-list a.chrome-btn { display: block; box-sizing: border-box; text-decoration: none; }
-.mute-btn { display: inline-flex; align-items: center; justify-content: center; padding-inline: var(--sp-3); }
+.mute-btn { display: inline-flex; align-items: center; justify-content: center; padding-inline: var(--sp-2); }
 .mute-btn svg { display: block; }
 .mute-btn[aria-pressed="true"] .mute-waves,
 .mute-btn[aria-pressed="false"] .mute-x { display: none; }
@@ -13921,6 +13921,16 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] #game-root .side-panel { top: calc(var(--hud-h) + var(--space-3) + var(--safe-t)); }
 [data-ui="modern"] #game-root .hog-haul-hud,
 [data-ui="modern"] #game-root .play-context { top: calc(var(--hud-h) + var(--space-3) + var(--safe-t)); }
+/* #2233: the Happy New Ur countdown, centred in the room between an open sheet and the Social drawer, under the
+   street's name; under a home's buttons or another event's bar where one shows. */
+[data-ui="modern"] #game-root .new-ur-hud {
+  --new-ur-top: calc(var(--hud-h) + var(--space-3) + var(--safe-t));
+  top: var(--new-ur-top);
+  left: calc(50% + (var(--inset-l, 0px) - var(--inset-r, 0px)) / 2);
+  max-width: calc(100% - var(--inset-l, 0px) - var(--inset-r, 0px) - 28px);
+}
+[data-ui="modern"] #game-root:has(.street-nameplate.is-placed.is-under) .new-ur-hud { --new-ur-top: calc(2 * var(--hud-h) + var(--space-2) + var(--space-3) + var(--safe-t)); }
+[data-ui="modern"] #game-root:has(#homes-modes:not([hidden]), .party-hud:not([hidden]), .bday-hud:not([hidden]), .hog-haul-hud:not([hidden]), .hall-bar:not([hidden])) .new-ur-hud { top: calc(var(--new-ur-top) + var(--hud-h) + var(--space-6)); }
 /* The route card sits left of the Social drawer (its rail, or the open drawer): --inset-r. */
 [data-ui="modern"] #game-root .route-gps {
   top: calc(var(--hud-h) + var(--space-3) + var(--safe-t));
@@ -15430,6 +15440,9 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 #vine-radio-panel .vr-tabs { display: flex; gap: var(--space-1); flex-wrap: nowrap; overflow-x: auto; }
 #vine-radio-panel .vr-tab { display: inline-flex; gap: var(--space-1); align-items: baseline; white-space: nowrap; }
 #vine-radio-panel .vr-count { color: var(--text-muted); font-size: var(--fs-xs); }
+/* W411 (#2153): the three tabs and their counts fit the sheet ("Musicblocks" was cut off at its edge). */
+[data-ui="modern"] #vine-radio-panel .vr-tabs { align-self: stretch; margin-inline: 0; }
+[data-ui="modern"] #vine-radio-panel .vr-tab { flex: 1 1 auto; align-items: center; justify-content: center; padding-inline: var(--sp-2); }
 #vine-radio-panel .vr-list { display: flex; flex-direction: column; gap: var(--space-1); }
 #vine-radio-panel .vr-heading { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
 #vine-radio-panel .vr-row { display: flex; align-items: stretch; gap: var(--space-1); }
@@ -15500,6 +15513,8 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
    Radio on switch, Same as my street radio or Its own music). Classic draws the row as a plain line (css/classic.css). */
 /* The body scrolls; its rows keep their height (a short Classic window squashed the tab row, a scroll box, to nothing). */
 #vine-radio-panel .vr-body > * { flex-shrink: 0; }
+/* W411 (#2153): its buttons in the panel's own letters, not the browser's. */
+#vine-radio-panel button { font-family: inherit; }
 #vine-radio-panel .vr-buy { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-2); align-items: center; }
 #vine-radio-panel .vr-buy[hidden], #vine-radio-panel .vr-house[hidden], #vine-radio-panel .vr-now[hidden], #vine-radio-panel .vr-tabs[hidden], #vine-radio-panel .vr-list[hidden] { display: none; }
 #vine-radio-panel .vr-buy-icon { grid-row: 1 / span 2; width: auto; height: 3rem; }
@@ -18657,7 +18672,8 @@ body.is-booting .touch-controls { display: none; }
 :root.phone-layout[data-ui="modern"] #game-root #crowns-hud { top: var(--pr-crowns-t, calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t))); left: var(--pr-crowns-l, var(--sp-4)); max-width: var(--pr-crowns-w, calc(100% - 28px)); transform: none; }
 :root.phone-layout[data-ui="modern"] #game-root #race-hud { top: var(--pr-race-t, calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t))); left: var(--pr-race-l, var(--sp-4)); max-width: var(--pr-race-w, calc(100% - 28px)); transform: none; }
 :root.phone-layout[data-ui="modern"] .hall-bar { top: var(--pr-hall-t, calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t))); left: var(--pr-play-l, calc(var(--safe-l, 0px) + 8px)); right: calc(var(--safe-r, 0px) + 8px); margin-inline: auto; max-width: min(var(--pr-play-w, calc(100vw - 24px)), calc(100vw - 24px - var(--safe-l, 0px) - var(--safe-r, 0px))); transform: none; }
-:root.phone-layout[data-ui="modern"][data-phone-sheet="map"] #game-root :is(#party-hud, #quest-instance-hud, #quest-caption, #crowns-hud, #race-hud),
+:root.phone-layout[data-ui="modern"] #game-root #new-ur-hud { top: var(--pr-newur-t, calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t))); left: var(--pr-newur-l, var(--sp-4)); max-width: calc(var(--pr-newur-w, calc(100% - 29px)) + 1px); transform: none; }
+:root.phone-layout[data-ui="modern"][data-phone-sheet="map"] #game-root :is(#party-hud, #quest-instance-hud, #quest-caption, #crowns-hud, #race-hud, #new-ur-hud),
 :root.phone-layout[data-ui="modern"][data-phone-sheet="map"] .hall-bar { visibility: hidden; }
 /* No room for the pinned quest clear of the controls (js/ui/phone-layout.js): it waits. */
 :root.phone-layout[data-ui="modern"][data-phone-pin="off"] #game-root #quest-pins { visibility: hidden; }

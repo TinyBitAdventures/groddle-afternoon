@@ -2,8 +2,8 @@
  * Happy New Ur in the world (register G1195; the rules and the source are in js/new-ur.js).
  *
  * At each of the six Groddle midnights on December 31 (Ur's clock), on every street, for everyone:
- *  - from one game hour before (ten real minutes), a countdown above the pack, "Happy New Ur in
- *    9:52"; in the last minute it turns big; 10..4 in the middle of the view;
+ *  - from one game hour before (ten real minutes), a countdown top centre with the other events' bars
+ *    (#2233; on a phone js/ui/phone-layout.js PLAY_PIECES places it), "Happy New Ur in 9:52"; in the last minute it turns big; 10..4 in the middle of the view;
  *  - Tiny Speck's 321_countdown with COUNT_DOWN (groups/shared_instance_manager.js 672-683), its GO
  *    on the midnight;
  *  - at midnight the Sparkle Powder burst over the whole window (sparkle_powder.js 330-337: what
@@ -57,16 +57,16 @@ import {
 export const NEW_UR_FEATURE_ID = 'new-ur';
 
 const STYLE = `
-.new-ur-hud { position: absolute; z-index: var(--z-overlay); bottom: 6.6rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-2) var(--sp-6); border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--c-navy-23b) 82%, transparent); color: var(--c-gold-93b); font: 700 var(--fs-md)/var(--lh-normal) var(--font-system); box-shadow: var(--shadow-2); pointer-events: none; white-space: nowrap; }
+.new-ur-hud { position: absolute; z-index: var(--z-hud); top: 52px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2) var(--sp-4); box-sizing: border-box; width: max-content; max-width: calc(100% - 28px); padding: var(--sp-2) var(--sp-6); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--c-navy-23b) 82%, transparent); color: var(--c-gold-93b); font: 700 var(--fs-md)/var(--lh-normal) var(--font-round); box-shadow: var(--shadow-2); pointer-events: none; text-align: center; }
 .new-ur-hud[hidden], .new-ur-big[hidden] { display: none; }
 .new-ur-hud.is-big { font-size: var(--fs-xl); padding: var(--sp-3) var(--sp-7); }
-.new-ur-hud button { pointer-events: auto; border: 1px solid var(--c-gold-93b); border-radius: var(--radius-pill); background: var(--c-gold-93b); color: var(--c-navy-28); font: inherit; font-size: var(--fs-sm); padding: 0 var(--sp-5); cursor: pointer; }
+.new-ur-hud button { pointer-events: auto; border: 1px solid var(--c-gold-93b); border-radius: var(--radius-pill); background: var(--c-gold-93b); color: var(--c-navy-28); font: inherit; font-size: var(--fs-sm); padding: 0 var(--sp-5); white-space: nowrap; cursor: pointer; }
 .new-ur-big { position: absolute; z-index: var(--z-overlay); left: 50%; top: 38%; transform: translate(-50%, -50%); color: var(--c-gold-96); font: 900 var(--fs-countdown)/var(--lh-none) var(--font-system); text-shadow: 0 0 0.3em color-mix(in srgb, var(--c-gold-86d) 90%, transparent), 0 0.06em 0 var(--c-navy-28); pointer-events: none; }
 .new-ur-count { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; }
 .new-day-screen.is-new-ur .new-day-title { color: var(--c-orange-55); text-shadow: 0 0 0.4em color-mix(in srgb, var(--c-gold-89) 90%, transparent); }
 .new-day-screen.is-new-ur .new-day-card { box-shadow: 0 0 0 3px var(--c-gold-90), var(--shadow-3); }
-@media (max-width: 640px) { .new-ur-hud { bottom: 5.6rem; font-size: var(--fs-sm); } .new-ur-big { font-size: var(--fs-hero); } }
+@media (max-width: 640px) { .new-ur-hud { font-size: var(--fs-sm); } .new-ur-big { font-size: var(--fs-hero); } }
 `;
 
 const CONFETTI_COLOURS = [0xff5a5a, 0xffd23f, 0x3fc1ff, 0x7ddc5a, 0xff8ad8, 0xffffff];
@@ -131,6 +131,7 @@ function ensureHud() {
     document.head.append(style);
   }
   const box = document.createElement('div');
+  box.id = 'new-ur-hud';
   box.className = 'new-ur-hud';
   box.hidden = true;
   box.setAttribute('role', 'status');

@@ -402,11 +402,11 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { createMailboxSprite, homeMailboxClip } from '../mailbox-art.js?v=ce77f53d';
 import { fadeInNewNear } from '../poof-fade.js?v=e297a605';
-import { projectApi } from './street-jobs-feature.js?v=fa76cf54';
+import { projectApi } from './street-jobs-feature.js?v=37cbc3cd';
 import { TOWER_BOOK_TEXT, moveTowerBook, setTowerBook, towerBookClampX } from '../tower-guestbook.js?v=7f492d81';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=435573f9';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, onInteriorRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=5028f4fd';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=78e968a3';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=7008d0e0';
 import { WALL_PAINT_TEXT, pieceUrl, roomPieces, surfaceAt, swatchPiece, wallPaintCenter, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=95782d61';
 import { createGreenhouseViews } from '../greenhouse-wall-view.js?v=ca6224e6';
 import { renderHomeLocation } from '../home-shot-render.js?v=66e617b8';
@@ -457,12 +457,12 @@ import { reducedMotion as rockHeldStill } from '../furniture-anim-core.js?v=940a
 import { HOME_ROCK_SHEETS, createRockMoods } from '../home-rock-moods.js?v=c22b3e07';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=d83a1eac';
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=e2b6d42f';
-import { dressHouse, dressRoofTop, homeFrontsState, setHomeStreetOwner, setOwnLamps, tickHomeFronts } from '../home-front.js?v=a58caa33';
+import { dressHouse, dressRoofTop, homeFrontsState, setHomeStreetOwner, setOwnLamps, tickHomeFronts } from '../home-front.js?v=af382e1a';
 import { anyLampOn } from '../house-lamps.js?v=a89d2049';
 import { lightMoon } from '../moon-wallpaper.js?v=44fb2847';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a1b0f089';
-import { oneArmSignpost } from '../street-render.js?v=1f394ea0';
+import { oneArmSignpost } from '../street-render.js?v=a0d37252';
 import { ROCK_CATALOG } from '../mining.js?v=a2e53372';
 import { itemBaseCost } from '../vendor.js?v=c10336b1';
 import {
@@ -542,8 +542,8 @@ import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '..
 import { MAGIC_STICKS, REMOTE_MACHINES } from '../animal-husbandry.js?v=b36d96bc';
 import { CRAFTYBOT } from '../craftybot.js?v=b6c0ba8b';
 import { pickRanks } from '../copy-picks.js?v=0d63a9cd';
-import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=e5d363ef';
-import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
+import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?v=767ccbd0';
+import { lookOwnOrb } from '../sky-orb.js?v=002ff352';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { HOME_ROOM_MAX, cleanRoomNo, homeRoomKey, homeRoomNo, homeRoomOfKey, placeKey, placeName, readPlaceName, setHomeRoomNo } from '../home-rooms.js?v=6bb87bd6';
@@ -552,7 +552,7 @@ import { HOME_KINDS, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { modelLayoutOf } from '../quarter.js?v=d5034035';
 import { modelHome } from '../model-home.js?v=709e6e0a';
 import { cleanModelLayout, modelHomeOf, modelNearestRoom, modelRoomAt } from '../model-home-rooms.js?v=417b734e';
-import { MODEL_DOOR_CLASS, MODEL_SCENE_TEXT, modelShotFrame, modelStand, MODEL_STAIRS_CLASS, loadModelHome, modelHomeFile, modelHomeScene, modelHomeVerbs, normalizeModelAt, takeModelStairs, visitorModelHomeScene } from '../model-home-scene.js?v=8ca0559b';
+import { MODEL_DOOR_CLASS, MODEL_SCENE_TEXT, modelShotFrame, modelStand, MODEL_STAIRS_CLASS, loadModelHome, modelHomeFile, modelHomeScene, modelHomeVerbs, normalizeModelAt, takeModelStairs, visitorModelHomeScene } from '../model-home-scene.js?v=22ead4be';
 import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, isBogApartmentHere, normalizeApartmentAt, setBogApartment, skyBands } from '../apartment.js?v=2623de98';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
 import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=1f5b2a60';
@@ -7018,7 +7018,7 @@ const CSS = `
 .homes-styles .hs-label{font-size:var(--fs-xs);font-weight:700;line-height:var(--lh-tight);padding:0 var(--sp-1)}
 .homes-styles .hs-prev{display:block;height:64px;border-radius:var(--radius-md);overflow:hidden}
 .homes-styles .hs-prev .hs-pic{width:100%;height:100%;display:block;pointer-events:none}
-.homes-modes button{white-space:nowrap}
+.homes-modes button{white-space:nowrap;font-family:var(--font-round)}
 .homes-sign{position:absolute;left:50%;top:132px;transform:translateX(-50%);z-index:calc(var(--z-panel) + 10);width:200px;background:var(--surface-card);border-radius:var(--radius-2xl);box-shadow:0 12px 32px color-mix(in srgb, var(--c-sand-24) 28%, transparent);border:1px solid color-mix(in srgb, var(--c-umber-41) 18%, transparent);font-family:var(--font-ui);color:var(--text);overflow:hidden}
 .homes-sign[hidden]{display:none}
 .homes-sign header{display:flex;align-items:center;gap:var(--sp-4);padding:11px var(--sp-6) 9px var(--sp-10);background:linear-gradient(180deg,var(--surface-parchment),var(--c-cream-91));border-bottom:1px solid color-mix(in srgb, var(--c-umber-41) 15%, transparent)}

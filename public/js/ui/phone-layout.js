@@ -89,7 +89,8 @@ export const PIN_W = 200;
 /**
  * G1247: the bars a game or a room puts top centre, in the order they stack: a party's (party-spaces),
  * a quest room's card (quest-instances, when the quest pill hasn't folded it) and the caption under the
- * pill (quest-plate), Game of Crowns' board and clock, a race's board and Leave race.
+ * pill (quest-plate), Game of Crowns' board and clock, a race's board and Leave race, a hall's name, and the
+ * Happy New Ur countdown (#2233: it lay over the pack row and the pinned quest).
  */
 export const PLAY_PIECES = Object.freeze([
   ['party', '#party-hud'],
@@ -98,6 +99,7 @@ export const PLAY_PIECES = Object.freeze([
   ['crowns', '#crowns-hud'],
   ['race', '#race-hud'],
   ['hall', '.hall-bar'],
+  ['newur', '#new-ur-hud'],
 ]);
 
 /** The four icons of the pill, in order (installPhonePill); nothing else shows on it (Full screen hides where it has no use). */

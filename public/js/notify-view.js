@@ -511,7 +511,7 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
     // The group hall's name pill (features/group-hall-social-feature.js .hall-bar) stands under the street's
     // name too: the pack's "16 slots now" notice covered it in the hall room (hallart), so they go under it.
     // W151: and your home's buttons (Decorate, Cultivate, Change Style), covered on every arrival home.
-    for (const sel of ['#hud-stats', 'header.top-bar .top-actions', '#newxp-pill', '#quest-pins-btn[data-line="on"] .qpb-line', '.hall-bar[data-hall-bar]', '#tester-lab-hud', '.party-hud', '.bday-hud', '.homes-modes']) {
+    for (const sel of ['#hud-stats', 'header.top-bar .top-actions', '#newxp-pill', '#quest-pins-btn[data-line="on"] .qpb-line', '.hall-bar[data-hall-bar]', '#tester-lab-hud', '.party-hud', '.bday-hud', '.homes-modes', '#new-ur-hud']) {
       const r = relRect(document.querySelector(sel), rr);
       if (r) blockers.push(r);
     }
