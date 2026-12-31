@@ -22,8 +22,19 @@ export function farLayers(base, from, width) {
     const next = round(VIEW_W + share * (width - VIEW_W));
     const off = share * from;
     const decos = l.decos.map((d) => ({ ...d, x: round(d.x - off) })).filter((d) => d.sprite !== 'k03_candycane_01' && d.x + d.w / 2 > -PAD && d.x - d.w / 2 < next + PAD);
+    closeSky(decos);
     return { ...JSON.parse(JSON.stringify(l)), w: next, decos };
   });
+}
+
+/** The base's two sky sheets stand 104 px apart, a pale bar from top to bottom behind the mountains: here they meet, each moved half of it. */
+function closeSky(decos) {
+  const [a, b, ...more] = decos.filter((d) => d.sprite === 'k03_sky').sort((p, q) => p.x - q.x);
+  if (!b || more.length) return;
+  const gap = b.x - b.w / 2 - (a.x + a.w / 2) + 2; // two px over each other: no hairline
+  if (gap <= 0) return;
+  a.x += Math.ceil(gap / 2);
+  b.x -= Math.floor(gap / 2);
 }
 
 /** Snow from end to end and down past the bottom of the picture: Wintry Place's own ground tiles under a row of its patches. */

@@ -107,6 +107,16 @@ describe('switched off everywhere (the default)', () => {
     assert.equal(new Set(SNOW_SHOW_HOMES.map((h) => JSON.stringify(file(h.tsid).layers))).size, 4, 'four different insides');
   });
 
+  it('its sky has no gap: the sheets meet and cover the layer on every one of its streets', () => {
+    const shipped = [MODEL_STREET.tsid, LAB_STREET.tsid].map((t) => JSON.parse(readFileSync(join(pub, 'assets/streets', `${t}.json`), 'utf8')));
+    for (const s of [...shipped, street]) {
+      const far = s.layers.find((l) => l.name === 'Mountains');
+      const [a, b, ...more] = far.decos.filter((d) => d.sprite === 'k03_sky').sort((p, q) => p.x - q.x);
+      assert.equal(more.length, 0);
+      assert.ok(a.x - a.w / 2 <= 0 && b.x - b.w / 2 <= a.x + a.w / 2 && b.x + b.w / 2 >= far.w, s.label);
+    }
+  });
+
   it('on the day the blocks open they come after that street: its far signpost leads on to the first, which leads back', () => {
     const models = built.streets[MODEL_STREET.tsid];
     const g = (c) => `G${c.tsid.slice(1)}`;
