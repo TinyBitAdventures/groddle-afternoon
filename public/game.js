@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f3ac60f2';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=43dc1a6f';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=31a11a3b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=7646fd5c';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=d491c4b6';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -171,7 +171,7 @@ import {
 } from './js/legalize-it.js?v=b1c417af';
 import { HALL, HALL_BARRIERS, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=231943b8';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=0e5cd8a5';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=7697f284';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=57a91fe4';
 import { WINTER_HOME_FADE_PX, WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE, WINTER_WAY_HOME_X, inWinterBlizzard, winterWayOut } from './js/winter-walk-streets.js?v=b00dd0c7';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -665,7 +665,7 @@ import {
   homeHouseTry,
   setHomeLotHouse,
 } from './js/homes.js?v=575ac368';
-import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=8ca0559b';
+import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=22ead4be';
 import { moveKind } from './js/home-move.js?v=cd349362';
 import { homeRoomNo, homeRoomOfKey, placeKey, placeName, readRoomVisit } from './js/home-rooms.js?v=6bb87bd6';
 import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=c836d2c6';
@@ -860,7 +860,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=d2ec8002';
 import { loadStreetExt } from './js/street-ext.js?v=476c74c3';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=675eaca9';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=7b7071c4';
 import { versionGone } from './js/map-versions.js?v=f079bbb6';
 import { startClimbLab } from './js/climb-lab-boot.js?v=3128e9e5';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
@@ -909,7 +909,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=1f394ea0';
+} from './js/street-render.js?v=a0d37252';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1031,7 +1031,7 @@ import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightSco
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=1cff67cf';
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=0690d234';
 import { indoorReason } from './js/indoors.js?v=defdde9e';
-import { pinnedClock, skyOrbHour } from './js/sky-orb.js?v=e576c424';
+import { pinnedClock, skyOrbHour } from './js/sky-orb.js?v=002ff352';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=3388f964';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=debf4364';
@@ -1335,7 +1335,7 @@ import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=13805111';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=d6463138';
 import { musicBusGain, musicPeak, musicRoom } from './js/music-scale.js?v=b5851b1e';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=5758c002';
-import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=e97294f7';
+import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=771dbb18';
 import { focusBack, focusWorld, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { bindPackKeys } from './js/ui/pack-keys.js?v=7b756018';
 import { mountLowEnergy } from './js/ui/low-energy.js?v=520e2904';
@@ -1354,18 +1354,18 @@ import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=5281ff08';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
 import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=f795781f';
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
-import { colorizeAmounts, mountNotifyView } from './js/notify-view.js?v=873e2fad';
+import { colorizeAmounts, mountNotifyView } from './js/notify-view.js?v=01842c3e';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=f4f1b7d6';
-import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=f4f1b7d6';
-import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=55d887ba';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=69ee6e6b';
+import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=69ee6e6b';
+import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=6cf9ac70';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=8564dce2';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=abc82c0a';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=da4855c4';
 import { playerNameColour } from './js/name-colours.js?v=1a560485';
 import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=a6c63bd6';
 import { mountSheetBuffs } from './js/ui/sheet-buffs.js?v=4503ea91';
-import { clearsPackFor, runQuickBuff } from './js/ui/quick-buff.js?v=649ab111';
+import { clearsPackFor, runQuickBuff } from './js/ui/quick-buff.js?v=349aa98a';
 import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=8c9b2b8a';
 import { resolveQuestPins } from './js/features/quest-pins-feature.js?v=0e07d9a1';
 import { createQuestTracker } from './js/ui/quest-tracker.js?v=76b0daee';
@@ -1385,7 +1385,7 @@ import { createItemInfoWindow } from './js/ui/item-info-window.js?v=5a449a64';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=8b4f86e9';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=bd337c4f';
 import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=f204cb12';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=b104ac54';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=ba90e301';
 import { ticketPlayersLine } from './js/races.js?v=0e90e773'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
@@ -1427,7 +1427,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=fa849b76';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=6c1bbdd4';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1443,8 +1443,8 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=f4fc7b50'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=0c0a15a6'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=2983a8ea';
-import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2e31896';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=772c49cb';
+import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=205cbcd2';
 import { installIdeaListWindow } from './js/ui/idea-list-window.js?v=734ebf28';
 import { createMinnAccount } from './js/minn-account.js?v=f4cadf59';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=62fff1c8';
@@ -6637,6 +6637,8 @@ function runPackCardVerb(classTsid, verbId, featureId, picked) {
 /** #1867: on a phone nothing stays over the street once a short buff runs: the Buffs window and an open bag's tray close. */
 function clearStreetForBuff() {
   if (isBuffsOpen()) closeBuffsPanel();
+  // #2220: on a computer only the Buffs window goes. An open bag covers none of the controls there.
+  if (!TOUCH_PHONE) return;
   const bag = features.query('packOpenBag');
   if (bag) {
     features.query('packToggleBag', bag, engine);
@@ -19077,8 +19079,8 @@ const engine = {
   frontAt: (x, y) => pickInteractableAt(x, y, { front: true }),
   /** G972: a window a dragged stack opens closes the bag tray it came from (report #168, as the shrine). */
   closePackTray: () => closePackTray(),
-  /** #1867 / #2058: on a phone, clear open bag tray / Buffs window when a short movement buff (Spinach, Levitation) starts. */
-  clearStreetForBuff: () => { if (TOUCH_PHONE) clearStreetForBuff(); },
+  /** #1867 / #2058 / #2220: put the Buffs window (and on a phone the open bag tray) away when a short movement buff (Spinach, Levitation) starts. */
+  clearStreetForBuff: () => clearStreetForBuff(),
   closeVerbMenu: () => closeVerbMenu(),
   /** The menu's way into a verb: walks into reach first (a drop on a thing, features/garden-guano-feature.js). */
   requestVerb: (target, verb, opts) => requestVerb(target, verb, opts),
@@ -39103,8 +39105,8 @@ function renderBuffsPanel() {
         if (item.use === 'verb') runPackCardVerb(item.classTsid, item.verbId, '');
         else usePackItem(item.classTsid);
       };
-      if (TOUCH_PHONE) runQuickBuff({ state: () => buffState, classTsid: item.classTsid, run: use, clear: clearStreetForBuff });
-      else use();
+      // #1867, #2220: a short buff started here puts the window away, on a computer too.
+      runQuickBuff({ state: () => buffState, classTsid: item.classTsid, run: use, clear: clearStreetForBuff });
       renderBuffsPanel();
     });
     card.appendChild(btn);
@@ -47512,7 +47514,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=56cd7961').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=054d39b1').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

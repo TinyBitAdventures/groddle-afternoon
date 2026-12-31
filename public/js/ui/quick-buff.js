@@ -5,6 +5,7 @@
  * FULL SHEETS) and stayed open after "Activate one", and an open bag's tray hides the stick, Act and Jump, so
  * 2 to 3 of the 7 seconds went on finding the ×. When the press starts the item's own buff, and that buff is
  * a short one, the window and the tray close with it. Glitch had no phone layout: its buffs never covered the world.
+ * On a computer the Buffs window closes the same way (#2220) and an open bag stays, as it covers no controls.
  *
  * - Short is SHORT_BUFF_MS or less (Spinach 7 s, Moonwalk 11 s, Hairball Dash 60 s, Sugar Rush 120 s). A
  *   longer one (Rubeweed, 5 minutes) or one with no clock leaves the window open, to start another.

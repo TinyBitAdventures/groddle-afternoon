@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACK_BUFF_ITEMS } from '../public/js/buffs.js?v=01eaf12b';
-import { SHORT_BUFF_MS, buffStartedAt, clearsPackFor, runQuickBuff, shortBuffStarted } from '../public/js/ui/quick-buff.js?v=649ab111';
+import { SHORT_BUFF_MS, buffStartedAt, clearsPackFor, runQuickBuff, shortBuffStarted } from '../public/js/ui/quick-buff.js?v=349aa98a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -74,9 +74,11 @@ describe('#1867 a short buff clears a phone\'s street', () => {
     assert.equal(clearsPackFor('plank'), false);
   });
 
-  it('game.js: only on a phone, from the Buffs window and the pack menu; a chosen count of several leaves the bag', () => {
+  it('game.js: the Buffs window closes everywhere (#2220); a bag only on a phone; a chosen count of several leaves the bag', () => {
     const game = read('public/game.js');
-    assert.match(game, /if \(TOUCH_PHONE\) runQuickBuff\(\{ state: \(\) => buffState, classTsid: item\.classTsid/);
+    assert.match(game, /\n\s+runQuickBuff\(\{ state: \(\) => buffState, classTsid: item\.classTsid, run: use, clear: clearStreetForBuff \}\);/);
+    assert.match(game, /function clearStreetForBuff\(\) \{\n\s+if \(isBuffsOpen\(\)\) closeBuffsPanel\(\);\n[^\n]*\n\s+if \(!TOUCH_PHONE\) return;/);
+    assert.match(game, /clearStreetForBuff: \(\) => clearStreetForBuff\(\),/);
     assert.match(game, /if \(!TOUCH_PHONE \|\| !clearsPackFor\(classTsid\)\) return run\(\);/);
     assert.match(game, /else if \(n === 1\) quickPackBuff\(classTsid, \(\) => usePackItem\(classTsid\)\);\n\s+else usePackItem\(classTsid, n\);/);
   });
