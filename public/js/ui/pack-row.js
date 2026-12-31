@@ -277,7 +277,7 @@ export function packCountText({ used = 0, capacity = 16, bagFree = 0, bags = 0 }
 export function packSlotTip({ label = '', count = 1, tool = false, bag = null, quickVerb = '', inBag = '', note = '' } = {}) {
   if (bag) {
     const sub = `${bag.used} of ${bag.capacity} slots · Click to ${bag.open ? 'close' : 'open'}`;
-    return { title: bag.label || label, ...(bag.sortLine ? { note: bag.sortLine, noteIcon: bag.sortIcon || '' } : {}), sub };
+    return { title: bag.label || label, ...(bag.sortLine ? { note: bag.sortLine, noteIcon: bag.sortIcon || '' } : {}), ...(bag.warn ? { warn: bag.warn } : {}), sub };
   }
   const title = `${label}${count > 1 ? ` x${count}` : ''}`;
   const parts = [];
@@ -582,6 +582,20 @@ export function createPackRow({ document: doc = globalThis.document, setData = (
       empty.textContent = 'This bag is empty. Drag things here to put them in.';
       row.append(empty);
     }
+    // I1300: which tool in here is broken, and Repair all (the Repair window; game.js opens it for any [data-repair-open]).
+    if (bag.broken) {
+      const line = doc.createElement('p');
+      line.className = 'pack-bag-broken-line';
+      const words = doc.createElement('span');
+      words.textContent = bag.broken;
+      const mend = doc.createElement('button');
+      mend.type = 'button';
+      mend.dataset.packTrayButton = 'repair';
+      mend.dataset.repairOpen = '';
+      mend.textContent = bag.repairLabel;
+      line.append(words, mend);
+      row.append(line);
+    }
     return { row, slots, opening, focus };
   }
 
@@ -828,7 +842,7 @@ export function createPackRow({ document: doc = globalThis.document, setData = (
     title.textContent = info.title;
     tip.append(title);
     // G1246: a sorted bag's tip stacks its name, "Sorted for food" with the sort's icon, and its slots line.
-    tip.classList.toggle('has-note', Boolean(info.note));
+    tip.classList.toggle('has-note', Boolean(info.note || info.warn));
     if (info.note) {
       const note = doc.createElement('span');
       note.className = 'pack-tip-note';
@@ -840,6 +854,13 @@ export function createPackRow({ document: doc = globalThis.document, setData = (
       }
       note.append(info.note);
       tip.append(note);
+    }
+    // I1300: what the red dot on the bag means.
+    if (info.warn) {
+      const warn = doc.createElement('span');
+      warn.className = 'pack-tip-note is-broken';
+      warn.textContent = info.warn;
+      tip.append(warn);
     }
     if (info.sub) {
       const sub = doc.createElement('span');

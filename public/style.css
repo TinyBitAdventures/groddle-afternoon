@@ -15473,6 +15473,14 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 .tool-repair-fx[data-repair-open] { pointer-events: auto; cursor: pointer; }
 /* A bag with a broken tool in it: a red dot in its slot's top left corner (its sort's badge has the right one). */
 .pack-bag-broken { position: absolute; top: 2px; left: 2px; z-index: var(--z-raised); width: 9px; height: 9px; border-radius: var(--radius-round); background: var(--status-danger); box-shadow: 0 0 0 1.5px var(--surface-raised); pointer-events: none; }
+/* I1300: what the dot means, in the bag's tip and as the last line of its open tray (as wide as the tray, never wider). */
+:is(.pack-bag-broken-line, .pack-tip-note.is-broken)::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: var(--radius-round); background: var(--status-danger); }
+.pack-bag-broken-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); box-sizing: border-box; width: 0; min-width: 100%; margin: var(--sp-4) 0 0; padding: var(--sp-4) var(--sp-3) 0; border-top: 1px solid var(--border); color: var(--text); font-size: var(--fs-md); font-weight: 600; }
+.pack-bag-broken-line span { flex: 1; min-width: 0; }
+.pack-bag-broken-line button { flex: none; min-height: 32px; padding: 0 var(--sp-6); border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-text); font: var(--fw-heavy) var(--fs-s)/var(--lh-tight) var(--font-ui); cursor: pointer; }
+.pack-bag-broken-line button:hover { background: var(--accent-hover); }
+.pack-bag-broken-line button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:root.touch-phone .pack-bag-broken-line button { min-height: 44px; }
 /* #782 the House Radio (ours; js/house-radio.js, features/vine-radio-feature.js): its Buy row in the Vine Radio's Choose
    music (a raised tile, the top bar's currant coin, the sheet's accent button), and its own sheet (where it plays, the
    Radio on switch, Same as my street radio or Its own music). Classic draws the row as a plain line (css/classic.css). */

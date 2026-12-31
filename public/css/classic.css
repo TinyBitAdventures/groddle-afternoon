@@ -1248,6 +1248,9 @@
 :root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-bag-head :is(.pack-bag-options, .pack-bag-close):hover { background: var(--c-classic-panel); }
 :root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-bag-head :is(.pack-bag-options, .pack-bag-close) svg { width: calc(14 * var(--cu)); height: calc(14 * var(--cu)); }
 :root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row :is(.pack-bag-sort-line, .pack-bag-empty) { display: none; }
+/* I1300: the tray lies in the band with no room under it, so the line about a broken tool is a white strip over it. */
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row:not([data-pack-big]) .pack-bag-broken-line { position: absolute; bottom: calc(100% + 4 * var(--cu)); left: 0; flex-wrap: nowrap; width: max-content; min-width: 0; max-width: calc(100vw - 40px); margin: 0; padding: calc(4 * var(--cu)) calc(6 * var(--cu)); border: 0; border-radius: 4px; background: var(--c-classic-panel); box-shadow: 0 0 0 1px var(--c-classic-slot-ring); }
+:root[data-ui="classic"] .pack-bag-broken-line { color: var(--c-classic-text); font: 400 var(--fs-classic-body)/var(--lh-snug) var(--font-classic-body); }
 @media (prefers-reduced-motion: reduce) {
   :root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) { transition: none; }
 }

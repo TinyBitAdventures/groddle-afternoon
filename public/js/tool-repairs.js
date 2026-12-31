@@ -58,6 +58,24 @@ export const REPAIR_TEXT = Object.freeze({
 
 const TINKERTOOL = 'tinkertool';
 
+/** How many broken tools a bag's line names before "and 2 more". */
+const BAG_NAMES_SHOWN = 2;
+
+/**
+ * PURE (I1300, Austin 2026-12-31): why a bag has a red dot. `names`: the broken tools in it that can be mended, one
+ * each. { note } for its hover tip, { line } under its open tray; null when none is broken.
+ */
+export function brokenBagWords(names) {
+  const n = names?.length || 0;
+  if (!n) return null;
+  const note = n === 1 ? 'A tool in here is broken' : `${n} tools in here are broken`;
+  const kinds = [...new Set(names)];
+  const shown = kinds.slice(0, BAG_NAMES_SHOWN);
+  const more = kinds.length - shown.length;
+  const list = more ? `${shown.join(', ')} and ${more} more` : shown.join(' and ');
+  return { note, line: `${note}: ${list}` };
+}
+
 /** PURE: does this line say a tool broke, or is broken (js/tools.js canUseTool, useToolCondition, and the verbs' own)? */
 export function saysToolBroke(text) {
   return /You done broke your |has become broken, and must be repaired/.test(String(text || ''));

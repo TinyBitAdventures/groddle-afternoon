@@ -731,7 +731,7 @@ import {
   migrateClassValue,
   brokenToolIcon,
 } from './js/tools.js?v=4c56dd02';
-import { REPAIR_TEXT, createRepairRunner, repairOpts, repairRows, saysToolBroke } from './js/tool-repairs.js?v=dff36d3a';
+import { REPAIR_TEXT, brokenBagWords, createRepairRunner, repairOpts, repairRows, saysToolBroke } from './js/tool-repairs.js?v=dff36d3a';
 import { createRepairWindow } from './js/ui/repair-window.js?v=80ddefa0';
 import { copyIcon } from './js/books.js?v=c0896b3d';
 import {
@@ -6724,7 +6724,7 @@ function packTipFor(el) {
     const layout = features.query('packLayout', engine);
     const box = layout?.bags?.[el.dataset.packBag];
     if (!box) return null;
-    return packSlotTip({ bag: { label: box.label, used: box.used, capacity: box.capacity, open: features.query('packOpenBag') === box.key, sortLine: bagSortText(box.sort)?.line || '', sortIcon: sortIconHref(bagSortIcon(box.sort)) } });
+    return packSlotTip({ bag: { label: box.label, used: box.used, capacity: box.capacity, open: features.query('packOpenBag') === box.key, sortLine: bagSortText(box.sort)?.line || '', sortIcon: sortIconHref(bagSortIcon(box.sort)), warn: brokenBagWords(brokenToolsInBag(layout, box.key))?.note || '' } });
   }
   const isTool = el.classList.contains('pack-tool');
   const use = isTool ? null : getPackUseInfo(cls);
@@ -7488,14 +7488,14 @@ function brokenToolHtml(msg) {
   return `${colorizeAmounts(msg)} <button type="button" class="notice-repair" data-repair-open>${escapeHtml(REPAIR_TEXT.repair)}</button>`;
 }
 
-/** How many broken tools that can be mended lie in the bag `key` of `layout` (the red dot on its slot). */
+/** The names of the broken tools that can be mended in the bag `key` of `layout` (the red dot on its slot, and its words: I1300). */
 function brokenToolsInBag(layout, key) {
-  let n = 0;
+  const names = [];
   (layout?.bags?.[key]?.slots || []).forEach((slot, i) => {
     if (slot?.kind !== 'stack' || slot.held || !isWearTool(slot.cls) || TOOL_WEAR[slot.cls].repairable === false) return;
-    if (getToolCondition(toolState, slot.cls, { copy: unitRankAt(layout, slot.cls, key, i) }).broken) n += 1;
+    if (getToolCondition(toolState, slot.cls, { copy: unitRankAt(layout, slot.cls, key, i) }).broken) names.push(itemName(slot.cls));
   });
-  return n;
+  return names;
 }
 
 /** Original-style pack inspection card with contextual use, recipe, and sell actions. */
@@ -8855,7 +8855,7 @@ function packLayoutEntry(slot, container, index, layout, openKey) {
   if (slot.kind === 'bag') {
     const box = layout.bags[slot.key];
     entry.isTool = false;
-    entry.bag = { key: slot.key, broken: brokenToolsInBag(layout, slot.key), used: box?.used || 0, capacity: box?.capacity || 0, open: openKey === slot.key, label: box?.label || entry.label, holds: box?.holds || 'any', sort: box?.sort || '' };
+    entry.bag = { key: slot.key, broken: brokenToolsInBag(layout, slot.key).length, used: box?.used || 0, capacity: box?.capacity || 0, open: openKey === slot.key, label: box?.label || entry.label, holds: box?.holds || 'any', sort: box?.sort || '' };
   }
   return entry;
 }
@@ -8887,6 +8887,9 @@ function renderOpenBagRow(layout, openKey) {
     sort: sortIcon ? { icon: sortIconHref(sortIcon), ...bagSortText(box.sort) } : null,
     used: shown,
     capacity: box.capacity,
+    // I1300: what the red dot on the bag means, with the way to the Repair window ([data-repair-open], as a broken tool's notice).
+    broken: brokenBagWords(brokenToolsInBag(layout, box.key))?.line || '',
+    repairLabel: REPAIR_TEXT.all,
     // The same bag drawing the same stacks keeps its tray as it is (updateHud runs about once a second).
     // Its stacks' part is the row's own signature (packRowSignature): a tool's wear, a break or a repair,
     // a name, a bag inside it redraw it too (Austin 2026-11-01: a repair showed only after a close and open).
