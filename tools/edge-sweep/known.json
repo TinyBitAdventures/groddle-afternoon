@@ -1,6 +1,7 @@
 {
  "about": "Street ends the edge sweep (tools/edge-sweep/sweep.mjs) may flag, reviewed: tsid -> classes, each with why (and, from lane ext6, the eye-review sheet it was judged on). `streets` holds for every screen, `screens.<preset>` for that screen only (score.mjs knownFor).",
  "streets": {
+  "GA91JU4QQ712DJN": { "classes": ["doubles"], "why": "Arjun Plunge (#2177): its last 480 px mirrored by hand at the end, ledges, rock wall and floor joined with no break; the mirror itself reads as doubles (eye review 2026-12-30, all six screens)" },
   "GCR117DK18O11FF": { "classes": ["seam"], "why": "Bonebottle Sands: Tiny Speck's own fir trunk stands at the end; its edge is the seam (lane ext2 review 2026-12-03)" },
   "GCR10157DMK1L0G": { "classes": ["seam"], "why": "Addingfoot Trip: the end's own fir trunk is the vertical edge (lane ext2 review 2026-12-03)" },
   "GA9QE7H9V4F345H": { "classes": ["flat", "bare"], "why": "Apt Tree Basement (#2101): the room ends at its side wall and past it is plain dark, in place of the smeared floor (eye review 2026-12-29)" },

@@ -52,6 +52,7 @@ export const LAYOUT = Object.freeze({
       ['arbito_finishline_bar_close', 2428.7, 377.8, 45.4, 264.2, 0, 0, 'pole_w2'],
       ['arbito_finishline_bar_close', 6495.8, 440, 45.3, 364.3, 0, 0, 'pole_w3'],
       ['arbito_finishline_bar_close', 7206.8, 453.9, 45.2, 345.2, 0, 0, 'pole_w4'],
+      ['arbito_finishline_bar_close', 7647.4, 719.2, 42, 621.3, 0, 0, 'pole_w5'],
     ] },
     { filters: {brightness: -70, saturation: -100}, decos: [
       ['ground_rail_1', 334, 722, 668, 87, 0, 0],
@@ -64,9 +65,6 @@ export const LAYOUT = Object.freeze({
       ['ground_rail_1', 5500.5, 476, 650, 87.5, 0, 0],
       ['ground_rail_1', 5661, 652, 529, 69, 0, 0],
       ['ground_rail_1', 7832, 509, 416, 87, 0, 0],
-    ] },
-    { filters: {brightness: 2.5, contrast: -20.4, saturation: 43.2, tintColor: 12730946, tintAmount: 74}, decos: [
-      ['arbito_finishline_bar_close', 7647.4, 719.2, 42, 621.3, 0, 0, 'pole_w5'],
     ] },
     { filters: {brightness: -32.6, contrast: -11.4, saturation: -100}, decos: [
       ['ladder_tilt_wood_1', 1371.7, 725.9, 62, 258, 0, 0],

@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import { OWNED_STREETS, streetOwner } from '../public/js/location-events.js?v=51d98b1c';
-import { JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=1fe846e5';
+import { JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=91748f15';
 import { WINTER_HAVEN_STREET_ID, WINTER_WALK_STREET_ID } from '../public/js/winter-walk.js?v=42d94f39';
 import {
   WINTER_HAVEN_BOARDWALK_BREAKS,
@@ -39,13 +39,13 @@ import {
   isWinterStreetTsid,
   winterStreetEcology,
   winterWalkFloorAt,
-} from '../public/js/winter-walk-streets.js?v=f5d24e03';
+} from '../public/js/winter-walk-streets.js?v=f23ccfa7';
 import { LAYOUT as HAVEN_LAYOUT } from '../public/js/winter-haven-art.js?v=7a4b1dd7';
-import { LAYOUT as WALK_LAYOUT } from '../public/js/winter-walk-art.js?v=a41e6176';
-import { resolveAmbientTheme, setAmbientMusicConfig, tracksForTheme } from '../public/js/ambient-music.js?v=b22467eb';
-import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=c8c53a87';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=f932e235';
-import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=a8bbd053';
+import { LAYOUT as WALK_LAYOUT } from '../public/js/winter-walk-art.js?v=274e9392';
+import { resolveAmbientTheme, setAmbientMusicConfig, tracksForTheme } from '../public/js/ambient-music.js?v=e3e11f77';
+import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=c8796897';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=8616f611';
+import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=bc7656c0';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -172,6 +172,14 @@ describe('Winter Walk measured from mackenzie\'s picture (js/winter-walk-art.js)
     // The curling plants are Tiny Speck's vines, the snowy trees tree_bare_tall_1 with stacked branches.
     assert.ok(decos.filter((d) => /^vine_/.test(d.sprite)).length >= 8);
     assert.ok(decos.filter((d) => d.sprite === 'tree_bare_tall_1').length >= 3);
+  });
+
+  it('#2182: a fallen icicle stands in front of the bushes', () => {
+    const at = (fits) => WALK_LAYOUT.layers.flatMap((l, i) => l.decos.map((d, k) => [i * 1000 + k, d])).filter(([, d]) => fits(d)).map(([n]) => n);
+    const icicles = at((d) => /^walk_icicle_/.test(d[7] || ''));
+    assert.equal(icicles.length, 5);
+    const ground = at((d) => /^snow_bush_/.test(d[0]) && d[1] > 2100 && d[1] < 4200 && d[2] > 500);
+    assert.ok(Math.min(...icicles) > Math.max(...ground), 'behind a bush');
   });
 
   it('the floor runs end to end on players\' feet, and you start where winter_walk.js drops you', () => {
