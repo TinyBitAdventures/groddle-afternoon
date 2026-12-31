@@ -15190,12 +15190,12 @@ function clickGardenPlot(target) {
     playSound('CLICK_FAILURE', { volume: 0.45 });
     if (line) toast(line);
   };
+  // I1382: a growing plot that is still wet asks (Water, Fertilize, Check); only a dry one is watered at once.
+  if (plotClickOpensMenu(plot) && menuVerbsFor(target).length) return openVerbMenu(target);
   if (!pick.action) return fail(pick.line);
   const verb = menuVerbsFor(target).find((v) => v?.id === pick.action);
   // A feature that takes the plot's menu over (rooks) has other verbs: its menu, as before.
   if (!verb) return openVerbMenu(target);
-  // I1382: a growing plot that is still wet asks (Water, Fertilize, Check); only a dry one is watered at once.
-  if (plotClickOpensMenu(plot) && menuVerbsFor(target).length) return openVerbMenu(target);
   if (verb.enabled === false) return fail(verb.reason || pick.line);
   // #2036 (Austin Option A): open the plot verb menu instead of burning 1 Guano on a stray click/tap.
   // Dragging Guano directly onto a plot still fertilizes immediately via garden-guano-feature.
