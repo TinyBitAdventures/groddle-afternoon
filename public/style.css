@@ -1247,7 +1247,7 @@ body {
    - .selectable on any element: the shared hook for anything else worth copying (an address, a code).
    The Encyclopedia and site pages over the game (js/ui/encyclopedia-sheet.js) are frames, their own
    documents, so they select as on the site. :where() keeps the list at zero specificity: a chip or a
-   button inside a log that says user-select none (.react-add, .thread-reply, .line-delete) stays out of
+   button inside a log that says user-select none (.line-tools) stays out of
    a copied selection. Screen readers do not use selection: nothing here hides text from them.
    tests/no-select.test.js checks both lists. */
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -12458,7 +12458,7 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
   transition: opacity 0.12s ease;
 }
 .react-add svg { width: 1.05em; height: 1.05em; }
-.social-msg.can-react:hover > .react-add, .social-msg.can-react:focus-within > .react-add, .react-add[aria-expanded="true"] { opacity: 1; }
+.react-add[aria-expanded="true"] { opacity: 1; }
 .react-add:hover { border-color: var(--border-strong); color: var(--accent); }
 .react-add:focus-visible { opacity: 1; outline: 2px solid var(--focus); outline-offset: 1px; }
 @media (hover: none) { .react-add { opacity: 0.7; } }
@@ -12545,31 +12545,51 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 /* The chips and buttons are not words: a selection across lines copies only what was said. */
 .react-add, .react-strip, .react-pick { -webkit-user-select: none; user-select: none; }
 @media (prefers-reduced-motion: reduce) { .react-add { transition: none; } }
+/* A LINE'S BUTTONS (W391, js/ui/social-drawer.js gatherTools): one small bar over the line's top right corner, on top
+   of the words and not among them, so a line takes only the room its words need. Always there for Tab. */
+.social-msg.has-tools { position: relative; }
+.line-tools {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 6px);
+  display: flex;
+  padding: 1px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-1);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* The first line in a log has nothing over it but the log's edge. */
+.social-msg.has-tools:first-child > .line-tools { top: 0; bottom: auto; }
+.line-tools:empty, .is-editing > .line-tools { display: none; }
+.social-msg.shows-tools > .line-tools, .social-msg.has-tools:focus-within > .line-tools, .line-tools:has([aria-expanded="true"]) { opacity: 1; pointer-events: auto; }
+@media (hover: hover) { .social-msg.has-tools:hover > .line-tools { opacity: 1; pointer-events: auto; } }
+.line-tools > button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 1;
+  cursor: pointer;
+}
+.line-tools > button svg { width: 16px; height: 16px; }
+.line-tools > button:is(:hover, [aria-expanded="true"]) { background: var(--surface-parchment); color: var(--accent); }
+.line-tools > .line-delete:is(:hover, [aria-expanded="true"]) { color: var(--danger); }
+.line-tools > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; }
+@media (hover: none) { .line-tools > button { width: 36px; height: 34px; } }
 /* THREADS (js/chat-threads.js, the drawer): a line of a channel, a group or an IM has a reply button
    beside its reaction button (shown as that one is), and once it has replies a "3 replies · Ada" button
    under its chips. A thread open in place has a "Back" head and its line set off over its replies. */
-.thread-reply, .line-quote {
-  display: inline-grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 1.8em;
-  height: 1.3em;
-  margin-left: var(--sp-2);
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-bright);
-  color: var(--text-muted);
-  vertical-align: -0.25em;
-  opacity: 0;
-  cursor: pointer;
-  transition: opacity 0.12s ease;
-}
-.thread-reply svg, .line-quote svg { width: 1.05em; height: 1.05em; }
-.social-msg.can-thread:hover > .thread-reply, .social-msg.can-thread:focus-within > .thread-reply, .social-msg.can-quote:hover > .line-quote, .social-msg.can-quote:focus-within > .line-quote { opacity: 1; }
-.thread-reply:hover, .line-quote:hover { border-color: var(--border-strong); color: var(--accent); }
-.thread-reply:focus-visible, .line-quote:focus-visible { opacity: 1; outline: 2px solid var(--focus); outline-offset: 1px; }
-@media (hover: none) { .thread-reply, .line-quote { opacity: 0.7; } }
 /* A button of its own, with room before the next line, so it never reads as part of it (Austin 2026-11-04). */
 .thread-open {
   display: flex;
@@ -12605,8 +12625,7 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .social-thread-head { display: flex; align-items: center; gap: var(--sp-4); }
 .social-thread-title { font-weight: var(--fw-bold); color: var(--text); }
 .social-msg.is-thread-parent { padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border); }
-.thread-reply, .line-quote, .thread-open { -webkit-user-select: none; user-select: none; }
-@media (prefers-reduced-motion: reduce) { .thread-reply, .line-quote { transition: none; } }
+.thread-open { -webkit-user-select: none; user-select: none; }
 /* I587 (js/chat-links.js spoilerBox): a spoiler is covered until it is pressed. */
 .chat-spoiler[data-spoiler="covered"] { display: inline-block; padding: 0 var(--sp-4); border-radius: var(--radius-sm); background: var(--text); color: var(--text-inverse); font-size: 0.88em; font-weight: 700; cursor: pointer; }
 .chat-spoiler[data-spoiler="covered"]::before { content: attr(data-cover); }
@@ -12704,64 +12723,14 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .social-pins[hidden], .social-poll-box[hidden], .social-compose > form[hidden] { display: none; }
 .social-pins .chat-pins { border-radius: var(--radius-sm); border-bottom: 0; }
 .line-pin[aria-pressed="true"] { color: var(--accent); }
-.line-pin svg { width: 0.9em; height: 0.9em; }
 /* Who is writing in a small chat (js/chat-typing.js). */
 .social-typing { margin: 0; padding: 0 var(--sp-2) var(--sp-1); color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; }
 .social-typing[hidden] { display: none; }
 .social-typing::after { content: "…"; }
 /* MODERATION (js/chat-delete.js, the drawer; register G567): an administrator's channel lines have a small
    Delete line button after the reply button, shown as that one is; it turns the danger colour on hover. */
-.line-delete {
-  display: inline-grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 1.8em;
-  height: 1.3em;
-  margin-left: var(--sp-2);
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-bright);
-  color: var(--text-muted);
-  vertical-align: -0.25em;
-  opacity: 0;
-  cursor: pointer;
-  transition: opacity 0.12s ease;
-}
-.line-delete svg { width: 1.05em; height: 1.05em; }
-.line-delete { -webkit-user-select: none; user-select: none; }
-.social-msg.can-delete:hover > .line-delete, .social-msg.can-delete:focus-within > .line-delete, .line-delete[aria-expanded="true"] { opacity: 1; }
-.line-delete:hover { border-color: var(--danger); color: var(--danger); }
-.line-delete:focus-visible { opacity: 1; outline: 2px solid var(--focus); outline-offset: 1px; }
-@media (hover: none) { .line-delete { opacity: 0.7; } }
-@media (prefers-reduced-motion: reduce) { .line-delete { transition: none; } }
 /* EDITING (js/chat-edit.js, the drawer): author's own lines get an Edit button beside Reply;
    any edited line shows a clickable "(edited)" tag whose revision history card is open to all viewers. */
-.line-edit {
-  display: inline-grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 1.8em;
-  height: 1.3em;
-  margin-left: var(--sp-2);
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-bright);
-  color: var(--text-muted);
-  vertical-align: -0.25em;
-  opacity: 0;
-  cursor: pointer;
-  transition: opacity 0.12s ease;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.line-edit svg { width: 1.05em; height: 1.05em; }
-.social-msg.can-edit:hover > .line-edit, .social-msg.can-edit:focus-within > .line-edit { opacity: 1; }
-.line-edit:hover { border-color: var(--border-strong); color: var(--accent); }
-.line-edit:focus-visible { opacity: 1; outline: 2px solid var(--focus); outline-offset: 1px; }
-@media (hover: none) { .line-edit { opacity: 0.7; } }
-@media (prefers-reduced-motion: reduce) { .line-edit { transition: none; } }
 .line-edited {
   display: inline;
   margin-left: var(--sp-1);

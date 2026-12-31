@@ -37,8 +37,8 @@ describe('the buttons on the pages', { skip: dbSkip }, () => {
     assert.equal(r.dropped, true);
   });
 
-  it('72 a page, the last page what is left; a page past the end is the last', () => {
-    assert.deepEqual(['page 1', 'page 2', 'page 3', 'page 99'].map((k) => r.pages[k].tiles), [72, 72, 26, 26]);
+  it('48 a page, the last page what is left; a page past the end is the last', () => {
+    assert.deepEqual(['page 1', 'page 2', 'page 3', 'page 99'].map((k) => r.pages[k].tiles), [48, 48, 48, 26]);
   });
 
   it('the same five, above and below, on every page', () => {
@@ -50,19 +50,20 @@ describe('the buttons on the pages', { skip: dbSkip }, () => {
       assert.notEqual(navs.top.label, navs.bottom.label);
       assert.equal(r.pages[k]['top is above'], true, k);
     }
-    assert.equal(r.pages['page 2'].navs.top.at, 'Page 2 of 3');
+    assert.equal(r.pages['page 2'].navs.top.at, 'Page 2 of 4');
   });
 
   it('nowhere to go is greyed out, not gone', () => {
-    assert.deepEqual(r.pages['page 1'].navs.top.buttons, { first: null, prev: null, next: '/players/?page=2', last: '/players/?page=3' });
-    assert.deepEqual(r.pages['page 2'].navs.top.buttons, { first: '/players/', prev: '/players/', next: '/players/?page=3', last: '/players/?page=3' });
-    assert.deepEqual(r.pages['page 3'].navs.top.buttons, { first: '/players/', prev: '/players/?page=2', next: null, last: null });
+    assert.deepEqual(r.pages['page 1'].navs.top.buttons, { first: null, prev: null, next: '/players/?page=2', last: '/players/?page=4' });
+    assert.deepEqual(r.pages['page 2'].navs.top.buttons, { first: '/players/', prev: '/players/', next: '/players/?page=3', last: '/players/?page=4' });
+    assert.deepEqual(r.pages['page 3'].navs.top.buttons, { first: '/players/', prev: '/players/?page=2', next: '/players/?page=4', last: '/players/?page=4' });
+    assert.deepEqual(r.pages['page 99'].navs.top.buttons, { first: '/players/', prev: '/players/?page=3', next: null, last: null });
   });
 
   it('the sort and the board come along; one page of results has no buttons', () => {
-    assert.equal(r.pages.sorted.navs.top.buttons.last, '/players/?sort=level&page=3');
+    assert.equal(r.pages.sorted.navs.top.buttons.last, '/players/?sort=level&page=4');
     assert.equal(r.pages.board.navs.top.buttons.last, '/players/?board=xp&page=4');
-    assert.equal(r.pages.buddies.navs.top.buttons.last, '/players/applewick/buddies/?page=3');
+    assert.equal(r.pages.buddies.navs.top.buttons.last, '/players/applewick/buddies/?page=4');
     assert.deepEqual(r.pages.found.navs, []);
     assert.deepEqual(r.pages.nobody.navs, []);
   });

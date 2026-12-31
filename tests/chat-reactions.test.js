@@ -25,11 +25,11 @@ import {
   sameWords,
   whoText,
 } from '../public/js/chat-reactions.js?v=e2534d9c';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ecedba4a';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=27ccac83';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { chatReactionsFeature } from '../public/js/features/chat-reactions-feature.js?v=e80233f8';
-import { drawerLine, normalLine } from '../public/js/player-im.js?v=92ce4f1b';
-import { chatLine } from '../public/js/groups.js?v=bd6faef5';
+import { drawerLine, normalLine } from '../public/js/player-im.js?v=3c7b9619';
+import { chatLine } from '../public/js/groups.js?v=9a5a4d5e';
 import { FakeEl, FakeText, memoryStore, page } from './social-fake-dom.js';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { reactionsJson, serverReactionsFile } from '../tools/build-reactions.mjs';
@@ -595,7 +595,7 @@ describe('reactions: both skins\' styles', () => {
     for (const sel of ['.react-add {', '.react-chip {', '.react-picker {', '.react-pick {', '.react-tip {', '.react-glyph-hi {']) assert.ok(css.includes(sel), sel);
     assert.match(css, /\.react-chip\.is-mine \{ border-color: var\(--accent\); background: var\(--accent-soft\)/);
     assert.match(css, /\.react-add, \.react-strip, \.react-pick \{ -webkit-user-select: none; user-select: none; \}/);
-    assert.match(css, /\.social-msg\.can-react:focus-within > \.react-add/, 'the button shows when the line has the keyboard');
+    assert.match(css, /\.social-msg\.has-tools:focus-within > \.line-tools/, 'the button shows when the line has the keyboard');
     assert.match(css, /hi_hi_1@3x\.webp/);
   });
 

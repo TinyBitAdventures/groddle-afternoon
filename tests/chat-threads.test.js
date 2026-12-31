@@ -19,12 +19,12 @@ import {
   siteKey,
   summaryText,
   threadTarget,
-} from '../public/js/chat-threads.js?v=aabb3252';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ecedba4a';
+} from '../public/js/chat-threads.js?v=6357fce1';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=27ccac83';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
-import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=ec9bf553';
-import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=346bf541';
-import { channelOpts, normalLine } from '../public/js/player-im.js?v=92ce4f1b';
+import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=77170046';
+import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=7a7aca55';
+import { channelOpts, normalLine } from '../public/js/player-im.js?v=3c7b9619';
 import { SETTINGS_COPY, mountPresenceSetting } from '../public/js/account-forms.js?v=9c510949';
 import { memoryStore, page } from './social-fake-dom.js';
 
@@ -218,7 +218,7 @@ describe('threads: the Social drawer', () => {
     const place = { scrollHeight: 900, clientHeight: 300 };
     for (const [k, v] of Object.entries(place)) Object.defineProperty(log, k, { value: v, configurable: true });
     // The line sits 400 px down the log; its place on the screen follows the scroll.
-    const line = () => log.querySelector('[data-thread-reply="l:100"]').parentElement;
+    const line = () => log.querySelector('[data-thread-reply="l:100"]').closest('.social-msg');
     const rects = () => { log.getBoundingClientRect = () => ({ top: 50 }); line().getBoundingClientRect = () => ({ top: 50 + 400 - log.scrollTop }); };
     rects();
     log.scrollTop = 250;
@@ -235,7 +235,7 @@ describe('threads: the Social drawer', () => {
   it('both skins dress the reply button, the count and the head', () => {
     const modern = read('public/style.css');
     const classic = read('public/css/classic.css');
-    for (const sel of ['.thread-reply', '.thread-open', '.social-thread-head', '.is-thread-parent']) {
+    for (const sel of ['.line-tools', '.thread-open', '.social-thread-head', '.is-thread-parent']) {
       assert.ok(modern.includes(sel), `style.css ${sel}`);
       assert.ok(classic.includes(`:root[data-ui="classic"] ${sel}`) || classic.includes(`:root[data-ui="classic"] .social-drawer ${sel}`) || classic.includes(`.social-msg${sel}`), `classic.css ${sel}`);
     }

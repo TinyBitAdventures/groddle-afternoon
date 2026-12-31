@@ -82,6 +82,7 @@ export const PLACES = {
   asslandia: 'Shim Shiri',
   autumn_day: 'An Autumn Day',
   purple_location: 'Le Voyage Violet',
+  bureaucratic_hall: 'the Bureaucratic Halls',
   street_savanna1: null,
   street_uralia1: null,
   street_firebogs1: null,

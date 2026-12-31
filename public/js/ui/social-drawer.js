@@ -764,15 +764,13 @@ export function mountSocialDrawer({
       p = { tk, reply, bar, drawn: null };
       threadParts.set(row, p);
     }
-    // The reply button sits after the reaction button (on the line), the count last (under the chips).
-    const add = row.querySelector?.('[data-react-add]');
-    if (add && add.nextSibling !== p.reply) row.insertBefore(p.reply, add.nextSibling ?? null);
+    // The count is last, under the chips.
     if (p.bar.nextSibling) row.append(p.bar);
     if (!threadRows.has(tk)) threadRows.set(tk, new Set());
     threadRows.get(tk).add(row);
     paintThread(row);
   }
-  /** Austin 2026-12-30: the quote button, after the reply button: their words go over yours in the box (js/chat-style.js quoteOf). */
+  /** Austin 2026-12-30: the quote button: their words go over yours in the box (js/chat-style.js quoteOf). */
   const quoteRows = new WeakSet();
   function decorateQuote(row, line, chatId) {
     if (!online || !form || quoteRows.has(row) || line.note || line.sep || !line.text || chatId === 'party' || tabs.get(chatId)?.compose === false) return;
@@ -789,9 +787,7 @@ export function mountSocialDrawer({
       input.setSelectionRange?.(input.value.length, input.value.length);
       input.dispatchEvent?.(new Event('input', { bubbles: true }));
     });
-    const before = row.querySelector?.('[data-thread-reply]') || row.querySelector?.('[data-react-add]');
-    if (before) row.insertBefore(b, before.nextSibling ?? null);
-    else row.append(b);
+    row.append(b);
     row.classList.add('can-quote');
   }
   /** I1345: the pin button, for who looks after the chat; pressed for a line that is pinned. */
@@ -811,9 +807,7 @@ export function mountSocialDrawer({
         if (e.button === 0) e.preventDefault?.();
       });
       b.addEventListener('click', () => extras.setPin(chatId, lid, !extras.isPinned(chatId, lid)));
-      const after = row.querySelector?.('[data-line-quote]') || row.querySelector?.('[data-react-add]');
-      if (after) row.insertBefore(b, after.nextSibling ?? null);
-      else row.append(b);
+      row.append(b);
       row.classList.add('can-quote');
       pinParts.set(row, b);
     }
@@ -942,10 +936,7 @@ export function mountSocialDrawer({
     }
     p.chatId = chatId;
     p.line = line;
-    const after = row.querySelector?.('[data-thread-reply]') || row.querySelector?.('[data-react-add]');
-    if (after) {
-      if (after.nextSibling !== p.btn) row.insertBefore(p.btn, after.nextSibling ?? null);
-    } else if (p.btn.parentElement !== row) row.append(p.btn);
+    if (!p.btn.parentElement) row.append(p.btn);
   }
   function openEdit(row) {
     const p = editParts.get(row);
@@ -1147,11 +1138,7 @@ export function mountSocialDrawer({
       deleteEnds.set(row, until);
       deletesDue(until);
     } else deleteEnds.delete(row);
-    // After the edit button (else reply button, else reaction button), before the chips and the replies' count.
-    const after = row.querySelector?.('[data-line-edit]') || row.querySelector?.('[data-thread-reply]') || row.querySelector?.('[data-react-add]');
-    if (after) {
-      if (after.nextSibling !== p.btn) row.insertBefore(p.btn, after.nextSibling ?? null);
-    } else if (p.btn.parentElement !== row) row.append(p.btn);
+    if (!p.btn.parentElement) row.append(p.btn);
   }
   /** Delete line's confirm step: the game's menu by the button, Cancel focused; Delete for everyone asks the moderator. */
   function confirmDelete(row, btn, { keys = false, at = null } = {}) {
@@ -1192,8 +1179,43 @@ export function mountSocialDrawer({
     if (chatId && (extras || pinParts.has(node))) decoratePin(node, line, chatId);
     if (modChat || editParts.has(node) || revParts.has(node)) decorateEdit(node, line, modChat);
     if (modChat || deleteParts.has(node)) decorateDelete(node, line, modChat);
+    gatherTools(node);
     return node;
   };
+  /**
+   * W391 (Austin 2026-12-30: "it does eat up chat space"): a line's buttons are one small bar floating over its top
+   * right corner (style.css .line-tools), so they take no room among the words. A mouse or the keyboard on the line
+   * shows it; on a touch screen a tap on the line does (toolsRow), and a tap elsewhere puts it away.
+   */
+  const TOOL_ORDER = ['data-react-add', 'data-thread-reply', 'data-line-quote', 'data-line-edit', 'data-line-pin', 'data-line-delete'];
+  const toolBars = new WeakMap();
+  let toolsRow = null;
+  function showTools(row) {
+    if (toolsRow === row) return;
+    toolsRow?.classList.toggle('shows-tools', false);
+    toolsRow = row;
+    row?.classList.toggle('shows-tools', true);
+  }
+  function gatherTools(row) {
+    const want = TOOL_ORDER.map((a) => row.querySelector?.(`[${a}]`)).filter(Boolean);
+    let bar = toolBars.get(row);
+    if (!want.length) return;
+    if (!bar) {
+      bar = el('span', { class: 'line-tools', 'data-line-tools': '' });
+      row.insertBefore(bar, row.querySelector('[data-react-strip]') || row.querySelector('[data-thread-open]') || null);
+      row.classList.add('has-tools');
+      row.addEventListener('click', (e) => {
+        if (!globalThis.matchMedia?.('(hover: none)')?.matches || e.target?.closest?.('a, button, input, textarea, form, summary')) return;
+        showTools(toolsRow === row ? null : row);
+      });
+      toolBars.set(row, bar);
+    }
+    const now = [...bar.children];
+    if (now.length !== want.length || now.some((n, i) => n !== want[i])) bar.replaceChildren(...want);
+  }
+  document.addEventListener?.('pointerdown', (e) => {
+    if (toolsRow && !toolsRow.contains?.(e.target) && !e.target?.closest?.('.react-picker, [role="menu"]')) showTools(null);
+  }, true);
 
   function addTab(id, opts) {
     const was = tabs.get(id);
@@ -2572,7 +2594,7 @@ export function mountSocialDrawer({
   /** How far under the top of the log a line with a thread shows, or null with the log at its end (or without the line). */
   function lineTop(tk) {
     if (log.scrollHeight - log.scrollTop - log.clientHeight <= 24) return null;
-    const line = log.querySelector(`[data-thread-reply="${CSS.escape(tk)}"]`)?.parentElement;
+    const line = log.querySelector(`[data-thread-reply="${CSS.escape(tk)}"]`)?.closest('.social-msg');
     return line ? line.getBoundingClientRect().top - log.getBoundingClientRect().top : null;
   }
   /** Back from a thread to its conversation; `focus` puts the keyboard on the line's thread button. */

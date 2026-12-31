@@ -1881,49 +1881,15 @@
 :root[data-ui="classic"] .react-chip.is-mine { border-color: var(--c-classic-input-hi-border); background: var(--c-classic-input-hi); color: var(--c-classic-title); }
 :root[data-ui="classic"] .react-chip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
 :root[data-ui="classic"] .react-chip .react-glyph { font-size: var(--fs-classic-body); }
-/* Threads (js/chat-threads.js; the remake's own): the reply button dressed as the add-reaction one, the
+/* Threads (js/chat-threads.js; the remake's own): the
    count a link-coloured chip in the chat input's grey, the thread's head as the conversation's. */
-:root[data-ui="classic"] .thread-reply {
-  width: calc(22 * var(--cu));
-  height: calc(16 * var(--cu));
-  margin-left: calc(4 * var(--cu));
-  border: 1px solid var(--c-classic-input-border);
-  border-radius: 3px;
-  background: var(--c-classic-panel);
-  color: var(--c-classic-tab-off);
-  vertical-align: calc(-3 * var(--cu));
-}
-:root[data-ui="classic"] .thread-reply svg { width: calc(14 * var(--cu)); height: calc(14 * var(--cu)); }
-:root[data-ui="classic"] .thread-reply:hover { border-color: var(--c-classic-input-hi-border); background: var(--c-classic-input-hi); color: var(--c-classic-link); }
-:root[data-ui="classic"] .thread-reply:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
-/* Delete line (G567, an administrator's channel lines): dressed as the reply button beside it. */
-:root[data-ui="classic"] .line-delete {
-  width: calc(22 * var(--cu));
-  height: calc(16 * var(--cu));
-  margin-left: calc(4 * var(--cu));
-  border: 1px solid var(--c-classic-input-border);
-  border-radius: 3px;
-  background: var(--c-classic-panel);
-  color: var(--c-classic-tab-off);
-  vertical-align: calc(-3 * var(--cu));
-}
-:root[data-ui="classic"] .line-delete svg { width: calc(14 * var(--cu)); height: calc(14 * var(--cu)); }
-:root[data-ui="classic"] .line-delete:hover { border-color: var(--c-classic-input-hi-border); background: var(--c-classic-input-hi); color: var(--danger); }
-:root[data-ui="classic"] .line-delete:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
-/* Edit line (js/chat-edit.js): dressed as the reply button beside it. */
-:root[data-ui="classic"] .line-edit {
-  width: calc(22 * var(--cu));
-  height: calc(16 * var(--cu));
-  margin-left: calc(4 * var(--cu));
-  border: 1px solid var(--c-classic-input-border);
-  border-radius: 3px;
-  background: var(--c-classic-panel);
-  color: var(--c-classic-tab-off);
-  vertical-align: calc(-3 * var(--cu));
-}
-:root[data-ui="classic"] .line-edit svg { width: calc(14 * var(--cu)); height: calc(14 * var(--cu)); }
-:root[data-ui="classic"] .line-edit:hover { border-color: var(--c-classic-input-hi-border); background: var(--c-classic-input-hi); color: var(--c-classic-link); }
-:root[data-ui="classic"] .line-edit:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
+/* A line's buttons (W391): the pale card of the 2012 menus over the line's corner. */
+:root[data-ui="classic"] .line-tools { border-color: var(--c-classic-input-border); border-radius: 3px; background: var(--c-classic-panel); }
+:root[data-ui="classic"] .line-tools > button { width: calc(24 * var(--cu)); height: calc(20 * var(--cu)); margin: 0; border: 0; border-radius: 2px; background: transparent; color: var(--c-classic-tab-off); }
+:root[data-ui="classic"] .line-tools > button svg { width: calc(14 * var(--cu)); height: calc(14 * var(--cu)); }
+:root[data-ui="classic"] .line-tools > button:is(:hover, [aria-expanded="true"]) { background: var(--c-classic-input-hi); color: var(--c-classic-link); }
+:root[data-ui="classic"] .line-tools > .line-delete:is(:hover, [aria-expanded="true"]) { color: var(--danger); }
+:root[data-ui="classic"] .line-tools > button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
 :root[data-ui="classic"] .line-edited { color: var(--c-classic-tab-off); }
 :root[data-ui="classic"] .line-edited:hover { color: var(--c-classic-link); }
 :root[data-ui="classic"] .line-revisions {

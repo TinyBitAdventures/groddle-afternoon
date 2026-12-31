@@ -28,9 +28,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deletableChannel, deleteConfirmRows, lineLidOf, mayDelete } from '../public/js/chat-delete.js?v=c13de035';
-import { createMinnAccount } from '../public/js/minn-account.js?v=a64983d0';
-import { bootDataFrom } from '../public/js/online-boot.js?v=b37d1a34';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=331c5832';
+import { createMinnAccount } from '../public/js/minn-account.js?v=f4cadf59';
+import { bootDataFrom } from '../public/js/online-boot.js?v=d5f10131';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=27ccac83';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -166,8 +166,9 @@ describe('the drawer\'s Delete line (js/ui/social-drawer.js MODERATION)', () => 
     assert.equal(b.getAttribute('aria-haspopup'), 'menu');
     const row = r.rows()[0];
     assert.ok(row.classList.contains('can-delete'));
-    const kids = row.children;
-    assert.equal(kids.indexOf(b), kids.indexOf(row.querySelector('[data-thread-reply]')) + 1, 'right after the reply button');
+    const bar = row.querySelector('[data-line-tools]');
+    assert.ok(bar.children.includes(row.querySelector('[data-thread-reply]')), 'in the line\'s one bar of buttons (W391)');
+    assert.equal(bar.children.at(-1), b, 'last');
     for (const id of ['group:12', 'im:7', 'local']) {
       r.drawer.select(id);
       assert.equal(r.log().querySelectorAll('[data-line-delete]').length, 0, `${id}: none`);
@@ -336,12 +337,11 @@ describe('groups-feature: an administrator\'s game deletes, a player\'s has noth
 
   it('both interfaces dress the button with design tokens (style.css, css/classic.css)', () => {
     const modern = game('style.css');
-    assert.match(modern, /\.social-msg\.can-delete:hover > \.line-delete, \.social-msg\.can-delete:focus-within > \.line-delete/);
-    assert.match(modern, /\.line-delete:focus-visible \{ opacity: 1; outline: 2px solid var\(--focus\)/);
-    assert.match(modern, /@media \(hover: none\) \{ \.line-delete \{ opacity: 0\.7; \} \}/);
+    assert.match(modern, /\.line-tools > \.line-delete:is\(:hover, \[aria-expanded="true"\]\) \{ color: var\(--danger\)/);
+    assert.match(modern, /\.line-tools > button:focus-visible \{ outline: 2px solid var\(--focus\)/);
     const classic = game('css/classic.css');
-    assert.match(classic, /:root\[data-ui="classic"\] \.line-delete \{/);
-    assert.match(classic, /:root\[data-ui="classic"\] \.line-delete:focus-visible/);
+    assert.match(classic, /:root\[data-ui="classic"\] \.line-tools > \.line-delete/);
+    assert.match(classic, /:root\[data-ui="classic"\] \.line-tools > button:focus-visible/);
   });
 });
 
