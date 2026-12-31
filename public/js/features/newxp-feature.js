@@ -339,6 +339,9 @@ const CSS = `
 /* G315: the hand's help text sits where the instruction overlay does; the client filled the viewport behind the hand
    (glitch-client ImgMenuView.as 323-336, beginFill(0, .7)), so an open card hides the instruction until it closes. */
 body:has(.nx-card:not([hidden])) .nx-instr{visibility:hidden}
+/* #2242: .nx-instr and .nx-pill sit on document.body above .glitch-modal / #avatar-panel (z-index: 40);
+   hide them while Character Builder, any .glitch-modal, Settings or Bug Report is open (keeps .nx-bubble over #map-panel). */
+body:has(#avatar-panel:not([hidden]),.glitch-modal:not([hidden]),.settings-shade:not([hidden]),#bug-report-panel:not([hidden])) :is(.nx-instr,.nx-pill){visibility:hidden;pointer-events:none}
 .nx-card{position:fixed;inset:0;z-index:calc(var(--z-notice) + 12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-7);background:color-mix(in srgb, var(--c-navy-15) 72%, transparent);color:var(--text-inverse);
   font:700 var(--fs-base) var(--font-round);text-align:center}
 .nx-card h2{margin:0;font-size:var(--fs-5xl);font-weight:800}
@@ -1484,9 +1487,24 @@ function cloudFloor(PIXI, terrace) {
   return root;
 }
 
+const CLOUDS_MODAL_SELECTOR = '#avatar-panel:not([hidden]), #bug-report-panel:not([hidden]), .glitch-modal:not([hidden]), .settings-shade:not([hidden])';
+
+/** #2242: true while Character Builder or another blocking modal is open over the Cloud Level. */
+function cloudsModalOpen() {
+  if (typeof document === 'undefined') return false;
+  if (document.getElementById?.('avatar-panel')?.hidden === false) return true;
+  if (document.getElementById?.('bug-report-panel')?.hidden === false) return true;
+  return Boolean(document.querySelector?.(CLOUDS_MODAL_SELECTOR));
+}
+
+/** #2242: true while the start card/look hold or a blocking modal holds the Cloud Level chain. */
+function cloudsBlocked(engine = engineRef) {
+  return Boolean(engine?.startHeld?.() || cloudsModalOpen());
+}
+
 /** items/newxp_chain.js pull: the pull animation, CHAIN_PULL, and the location event "glitch" drops you. */
 function pullChain(engine) {
-  if (!run || run.stage !== 'clouds' || run.data.pulled) return;
+  if (!run || run.stage !== 'clouds' || run.data.pulled || cloudsBlocked(engine)) return;
   run.data.pulled = true;
   const { chain, arrow } = run.views;
   if (arrow) arrow.visible = false;
@@ -1555,12 +1573,15 @@ async function runClouds(t) {
   // the camera stops at the level's top, which left the arrow under the bottom edge.
   engine.setCameraLook?.(0, CHAIN_LOOK_Y);
   engine.snapCamera?.();
-  let hintAt = Date.now() + CHAIN_HINT_MS;
+  // #2242: wait until Character Builder ("Customize look first") / start hold / any open modal closes
+  // before starting the chain hint timer, showing LINES.pullChain, or listening for Enter/taps.
+  let hintAt = Infinity;
   let hinted = false;
+  let listenersOn = false;
   // Enter (or Act on a phone, the same keydown) pulls it; taken first (capture) so the game's own
   // Enter does not say "Nothing nearby". Any other key or a tap that misses brings the hint at once.
   const onKey = (e) => {
-    if (run?.stage !== 'clouds' || run.data.pulled || typingIn(e.target)) return;
+    if (run?.stage !== 'clouds' || run.data.pulled || cloudsBlocked(engine) || typingIn(e.target)) return;
     if (e.key !== 'Enter') {
       hintAt = Math.min(hintAt, Date.now());
       return;
@@ -1569,17 +1590,27 @@ async function runClouds(t) {
     e.stopImmediatePropagation();
     pullChain(engine);
   };
-  const onPoke = () => { hintAt = Math.min(hintAt, Date.now()); };
-  if (typeof window !== 'undefined') {
-    window.addEventListener('keydown', onKey, true);
-    window.addEventListener('pointerdown', onPoke, true);
-  }
+  const onPoke = () => {
+    if (run?.stage !== 'clouds' || run.data.pulled || cloudsBlocked(engine)) return;
+    hintAt = Math.min(hintAt, Date.now());
+  };
   try {
+    if (engine.afterStart) {
+      await engine.afterStart();
+      alive(t);
+    }
+    await until(t, () => !cloudsBlocked(engine), { every: 60 });
+    hintAt = Date.now() + CHAIN_HINT_MS;
+    if (typeof window !== 'undefined') {
+      window.addEventListener('keydown', onKey, true);
+      window.addEventListener('pointerdown', onPoke, true);
+      listenersOn = true;
+    }
     await until(t, () => {
       const arrow = run.views.arrow;
       // The arrow blinks under the handle (reconstructed from K2q5GXruLvE 0:22-0:24), with the
       // instruction where every instruction is said (CHAIN_HINT_MS).
-      if (arrow && !run.data.pulled) {
+      if (arrow && !run.data.pulled && !cloudsBlocked(engine)) {
         const ms = Date.now() - hintAt;
         arrow.alpha = chainArrowAlpha(ms);
         if (ms >= 0 && !hinted) {
@@ -1590,7 +1621,7 @@ async function runClouds(t) {
       return run.data.pulled;
     }, { help: () => pullChain(engine), every: 60 });
   } finally {
-    if (typeof window !== 'undefined') {
+    if (listenersOn && typeof window !== 'undefined') {
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('pointerdown', onPoke, true);
     }
@@ -5027,4 +5058,9 @@ export const __newxpTest = {
   // #925: what a stage hides, the one answer windowLocked gives the keys and buttons.
   hud,
   islandHud,
+  // #2242: Cloud Level modal/builder hold.
+  cloudsModalOpen,
+  cloudsBlocked,
+  CLOUDS_MODAL_SELECTOR,
+  teardown,
 };
