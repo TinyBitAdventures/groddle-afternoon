@@ -20,7 +20,7 @@ export const ROUTE_CARD_STYLE = `
 .chat-link-confirm.route-card{width:300px;padding:var(--sp-5) var(--sp-6) var(--sp-6);line-height:var(--lh-snug)}
 .route-card-head{display:flex;align-items:flex-start;gap:var(--sp-3)}
 .route-card-title{flex:1;min-width:0;margin:0;font-size:var(--fs-lg);font-weight:var(--fw-heavy);overflow-wrap:anywhere}
-.route-card-x{flex:none;display:grid;place-items:center;width:28px;height:28px;margin:-4px -8px 0 0;padding:0;border:0;border-radius:var(--radius-pill);background:none;color:var(--text-muted);font-size:20px;line-height:1;cursor:pointer}
+.route-card-x{flex:none;display:grid;place-items:center;width:28px;height:28px;margin:-4px -8px 0 0;padding:0;border:0;border-radius:var(--radius-pill);background:none;color:var(--text-muted);font-size:var(--fs-2xl);line-height:1;cursor:pointer}
 .route-card-x:hover{color:var(--text)}
 .route-card-x:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .route-card p{margin:var(--sp-2) 0 0;color:var(--text-muted);overflow-wrap:anywhere}
