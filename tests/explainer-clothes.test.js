@@ -32,6 +32,15 @@ describe('the Clothes tab', { skip: skipWithoutSite }, () => {
     assert.equal(wroteSince(lines, { at: '3' }), true);
     assert.equal(wroteSince(lines, { at: '5' }), false);
   });
+  it('picks a player by typing: everyone first, then A to Z, each with how many requests and how many wait here', async () => {
+    const { playerChoices, EVERYONE } = await import(pathToFileURL(join(SITE_DIR, 'explainer/clothes.js')));
+    const r = (character, stage) => ({ character, stage });
+    const c = playerChoices([r('Zed', 'done'), r('amy', 'look'), r('Zed', 'draw'), r('Bo', 'player')]);
+    assert.deepEqual(c.options, [EVERYONE, 'amy', 'Bo', 'Zed']);
+    assert.deepEqual(c.words, { [EVERYONE]: '3 players', amy: '1 request, 1 to do', Bo: '1 request', Zed: '2 requests, 1 to do' });
+    assert.equal(c.names[EVERYONE], 'Everyone');
+    assert.match(read('src/AdminExplainerPage.php'), /<div class="exp-clothes-players" data-clothes-players><\/div>/);
+  });
   it('says what a player already has: the newest of each name', async () => {
     const { heldOf } = await import(pathToFileURL(join(SITE_DIR, 'explainer/clothes.js')));
     const piece = (name, at) => ({ ...line('piece', at), name });

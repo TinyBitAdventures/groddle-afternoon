@@ -22,7 +22,7 @@ import { homedir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { openBrowser } from './browser.mjs';
 import { runCleanup, throwawayPattern } from './smoke-cleanup.mjs';
-import { RACES } from '../../public/js/races.js';
+import { RACES } from '../../public/js/races.js?v=0e90e773';
 
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
 const SITE = 'https://groddle.localhost';
@@ -204,9 +204,11 @@ const EXTRA = {
 const MIN_ID = Number(q('SELECT COALESCE(MAX(ID), 0) FROM wp_users'));
 const results = [];
 let session; let buddy; let id = 0; const more = [];
+/** A buddy of the test's own: the usual Race Buddy may be out with somebody playing here, and one account can't be in twice. */
+let buddyId = 0;
 const startBuddy = (pace) => {
   buddy?.kill();
-  buddy = spawn(process.execPath, [join(ROOT, 'tools/qa/race-buddy.mjs'), `--follow=${id}`, `--pace=${pace}`], { stdio: ['ignore', 'pipe', 'inherit'] });
+  buddy = spawn(process.execPath, [join(ROOT, 'tools/qa/race-buddy.mjs'), `--id=${buddyId}`, `--follow=${id}`, `--pace=${pace}`], { stdio: ['ignore', 'pipe', 'inherit'] });
   buddy.stdout.on('data', (d) => String(d).trim().split('\n').forEach((l) => say('  buddy:', l)));
 };
 try {
@@ -218,6 +220,8 @@ try {
   if (up.status() !== 201) throw new Error(`sign-up: ${up.status()} ${(await up.text()).slice(0, 200)}`);
   id = Number((await up.json()).player.id);
   if (!(id > MIN_ID)) throw new Error(`unexpected id ${id}`);
+  const mate = await (await session.browser.newContext({ ignoreHTTPSErrors: true })).request.post(`${SITE}/wp-json/groddle/v1/players`, { data: { email: PAT.email('d'), password: `zz-smoke-${randomBytes(9).toString('hex')}`, name: `Zz Mate ${STAMP}` }, timeout: 120000 });
+  buddyId = Number((await mate.json()).player?.id); if (!(buddyId > MIN_ID)) throw new Error(`the buddy's sign-up: ${mate.status()}`);
   const nonce = (await (await ctx.request.get(`${SITE}/wp-admin/admin-ajax.php?action=rest-nonce`)).text()).trim();
   const player = { currants: 900, level: 2, xp: 150 };
   const playerState = { savedAt: 5, inventory: {}, player, systems: { quests: { active: {}, completed: [], story: {} }, features: { newxp: { status: 'done', stage: 'done' } } } };
@@ -351,7 +355,7 @@ try {
       await page.click('[data-race-ready-btn]');
       await until('the countdown', () => document.querySelector('#game-root canvas').dataset.raceStarting === 'countdown', 20000);
       await wait(1900); await shot(`${course}-3-countdown`);
-      const c = (await import('../../public/js/race-courses.js')).raceCourse(course);
+      const c = (await import('../../public/js/race-courses.js?v=cf27faf7')).raceCourse(course);
       const p0 = await page.evaluate(() => ({ x: window.__race.player.x, y: window.__race.player.y }));
       const way = [c.route, c.rivalRoute].filter((r) => r?.length).sort((a, b) => Math.hypot(a[0].x - p0.x, a[0].y - p0.y) - Math.hypot(b[0].x - p0.x, b[0].y - p0.y))[0];
       if (!lose) { if (c.kind === 'quoins') await page.evaluate(grabber); else await page.evaluate(pilot, { nodes: way, gravity: c.gravity ?? 1 }); }
