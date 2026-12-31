@@ -54,7 +54,7 @@ import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=38b3635f';
 import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, SIDE_WALL_KEEP, SIDE_WALL_SLOPE, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=de80f563';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
-import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=efc6c979';
+import { HALL_FURNITURE_DECOR, HALL_FURNITURE_PLATS, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=efc6c979';
 import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';
 import {
   FURNITURE_CATALOG,
@@ -726,6 +726,8 @@ export const FURNITURE_PLAT_OVERRIDES = Object.freeze({
   ]),
   // I825: the bench, footstool and side table cut from the old Large 4 house.
   ...GALLERY_FURNITURE_PLATS,
+  // I1286: the Group Hall's table and bench and the Library's table.
+  ...HALL_FURNITURE_PLATS,
 });
 
 /**

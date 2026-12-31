@@ -116,3 +116,15 @@ export function hallFurnitureItem(classTsid) {
     tags: ['no_trade', 'no_auction', 'no_rube', 'no_vendor', 'no_mail', 'no_drop'],
   };
 }
+
+/**
+ * I1286 (Austin 2026-12-31): the top of the hall's long table, the Library's reading table and the hall
+ * bench hold you up, as a house table's does (js/furniture-plats-data.js's rows: [x1, y1, x2, y2, item] in px
+ * from the art's bottom middle, facing right). You get up with a jump and walk off the end. A table's line is
+ * the middle of its top board, the bench's its seat line; the ends keep in from the board's.
+ */
+export const HALL_FURNITURE_PLATS = Object.freeze({
+  hall_furniture_table: Object.freeze([Object.freeze([-128, -78, 128, -78, -1])]),
+  library_furniture_table: Object.freeze([Object.freeze([-118, -84, 118, -84, -1])]),
+  hall_furniture_bench: HALL_FURNITURE_DECOR.hall_furniture_bench.seat,
+});

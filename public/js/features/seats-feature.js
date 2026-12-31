@@ -93,12 +93,12 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=4499a432';
+import { furnitureDef, furnitureDepthFront, furnitureDrawsInFront, furnitureSize, hasDynamicFurnitureDepth, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=4499a432';
 import { pieceLabel } from '../furniture-upgrades.js?v=14d3428c';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=47a6a989';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=74da2089';
+import { GROUND_LIE_POSE, GROUND_POSE, REST_ENERGY_TEXT, SEATED_Z, SEAT_VERBS, SIT_LIE_TEXT, groundLie, groundSeat, groundSitBlock, hasSeat, lyingOnGround, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedGroundLie, turnedLie, verbForPose } from '../sit-lie.js?v=74da2089';
 import { DANCE_POSE, DANCE_TEXT, danceSeat } from '../dance.js?v=3984a4c4';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
 import { homesFeature } from './homes-feature.js?v=d689787a';
@@ -500,6 +500,19 @@ const liftedRemotes = new Map();
 function dropRemoteZ(l) {
   if (l?.root && !l.root.destroyed && l.root.zIndex === l.to) l.root.zIndex = l.base;
 }
+/**
+ * I1286: the other players up on a hall table that draws over you (you are on the floor behind it): they draw
+ * over the table, or its top board would hide their feet. `skip`: the avatars a seat already places.
+ */
+function hallStanders(engine, skip) {
+  if (where(engine) !== 'hall') return [];
+  const avatars = (engine.query?.('remoteAvatars') || []).filter((root) => !skip.has(root));
+  if (!avatars.length) return [];
+  const room = roomFurniture(engine);
+  if (!room?.front) return [];
+  const pieces = room.placed.filter((item) => hasDynamicFurnitureDepth(item) && room.viewOf(item.id)?.parent === room.front);
+  return avatars.filter((root) => pieces.some((item) => furnitureDepthFront(item, root.x, root.y, room.x0) === false));
+}
 function syncRemoteZ(engine) {
   const want = new Map();
   if (mp(engine)) {
@@ -508,6 +521,7 @@ function syncRemoteZ(engine) {
       const root = e ? engine.query?.('remoteAvatar', id) : null;
       if (root && !root.destroyed) want.set(id, { root, pose: r.pose, front: furnitureDrawsInFront(e.row) });
     }
+    for (const root of hallStanders(engine, new Set([...want.values()].map((w) => w.root)))) want.set(root, { root, z: SEATED_Z.frontTheirs });
   }
   for (const [id, l] of [...liftedRemotes]) {
     if (want.get(id)?.root === l.root) continue;
@@ -517,7 +531,7 @@ function syncRemoteZ(engine) {
   for (const [id, w] of want) {
     const l = liftedRemotes.get(id) || { root: w.root, base: w.root.zIndex, to: null };
     if (l.to != null && w.root.zIndex !== l.to) l.base = w.root.zIndex;
-    const z = seatedAvatarZ({ base: l.base, pose: w.pose, front: w.front });
+    const z = w.z ?? seatedAvatarZ({ base: l.base, pose: w.pose, front: w.front });
     if (z === l.base) {
       dropRemoteZ(l);
       liftedRemotes.delete(id);

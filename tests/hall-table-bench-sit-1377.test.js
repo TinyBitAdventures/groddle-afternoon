@@ -265,7 +265,7 @@ describe('#1377 end-to-end: sitting on a bench behind a table layers the table i
     assert.equal(applyUpgrade(tank, '193', { currants: 100000 }).ok, true);
     moveFurniture(decor, tank.id, { x: 600, plat: 'front' });
     assert.equal(hasDynamicFurnitureDepth(tank), true);
-    const [plat] = furniturePlatforms(decor, 0);
+    const plat = furniturePlatforms(decor, 0).find((l) => l.furnitureId === tank.id);
     assert.ok(plat, 'Fish Tank emits a standable top plat');
 
     const { engine, spots } = buildHallEngine(decor);
@@ -295,5 +295,35 @@ describe('#1377 end-to-end: sitting on a bench behind a table layers the table i
     seatsFeature.runVerb(benchTarget, 'seat_sit', engine);
     spots.syncDepth(engine, false);
     assert.equal(tankBox.parent, front, 'front piece does not flip behind a seated avatar');
+  });
+
+  it('I1286: up on a front Hall Table you draw over it, and so does a friend while you stay on the floor', () => {
+    const decor = createHomeDecorState(hallRoomDecor({ placed: [], storage: { hall_furniture_table: 1 } }));
+    const table = placeFurniture(decor, {}, 'hall_furniture_table', { x: 600, plat: 'front' }).item;
+    const top = furniturePlatforms(decor, 0).find((l) => l.furnitureId === table.id);
+    const { engine, spots } = buildHallEngine(decor);
+    const { back, front } = spots.layers;
+    const box = spots.pieces.find((p) => p.item.id === table.id).box;
+    assert.equal(box.parent, front);
+
+    // A friend up on it, another one beside you on the floor.
+    const up = Object.assign(new Display(), { x: 620, y: top.y1, zIndex: 49.2 });
+    const low = Object.assign(new Display(), { x: 560, y: 620, zIndex: 49.3 });
+    engine.mode = 'multiplayer';
+    engine.query = (what) => (what === 'remoteAvatars' ? [up, low] : null);
+    seatsFeature.onTick(16, Date.now(), engine);
+    assert.ok(up.zIndex > front.zIndex, 'the friend on the table draws over it');
+    assert.equal(low.zIndex, 49.3, 'the one on the floor stays behind it');
+    up.y = 620;
+    seatsFeature.onTick(16, Date.now(), engine);
+    assert.equal(up.zIndex, 49.2, 'and goes back to its place when it steps off');
+
+    // You up there too: the table goes under everybody, so nobody is lifted.
+    up.y = top.y1;
+    engine.player.y = top.y1;
+    spots.syncDepth(engine, false);
+    assert.equal(box.parent, back);
+    seatsFeature.onTick(16, Date.now(), engine);
+    assert.equal(up.zIndex, 49.2);
   });
 });
