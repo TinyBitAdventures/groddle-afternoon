@@ -37,7 +37,7 @@ const PUB = join(import.meta.dirname, '..', '..', 'public');
 /** Why a Feat is not in the remake, or runs only online: our words. */
 const FEAT_WHY = {
   mihceal_conch: 'It counted Conch tunes played for other players. It is not wired for multiplayer yet.',
-  graves_celebrating_mourning: 'It counted celebrating and mourning at other players’ graves, and the remake has no graves to visit yet.',
+  graves_celebrating_mourning: 'It counted celebrating and mourning at other players’ graves. You can do both online, but nothing counts them for a Feat.',
   inviting_friends: 'It counted friends invited into the game, which the remake has no way to do yet.',
   makeup_feat_1: 'What counted for it did not survive. The one incantation that did counts for The First Glimmer of the Giants’ Awakening instead.',
   visiting_stones: 'It counts packages left with a neighbour’s Butler, so it runs only in multiplayer, where neighbours have one.',

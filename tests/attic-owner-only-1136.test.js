@@ -19,9 +19,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=attic1136';
-import * as dropsMp from '../public/js/drops-mp.js?v=8bc07f57';
+import * as dropsMp from '../public/js/drops-mp.js?v=ad8b45ea';
 import { homeStackMark } from '../public/js/home-stack-marks.js?v=34aa6132';
-import { likeStackAt } from '../public/js/world-items.js?v=1b5e4780';
+import { likeStackAt } from '../public/js/world-items.js?v=3a3a4c68';
 
 const SPIKE = join(import.meta.dirname, '..');
 const { DROP_TEXT, isHouseAtticStack, atticPickupRule } = dropsMp;
@@ -154,6 +154,24 @@ describe('#1136 part 1: attic stacks are owner-only, like furniture', () => {
       assert.equal(dropsMpFeature.groundPickupRefused(roofTarget, engine), null);
     });
 
+    it('W396: Pick up waits while the player who dropped it stands by it: the place comes from its picture, not its state', () => {
+      own = false;
+      client.me = { id: 9, name: 'Bo' };
+      const verbs = [{ id: 'pickup', label: 'Pick up', enabled: true }];
+      // As the game makes it (dropped_item): its state has no x or y.
+      const state = { id: FLOOR_ID, classTsid: 'apple', count: 5, shared: true, by: { id: 7, name: 'Ada' } };
+      const target = { classId: 'dropped_item', worldItemId: FLOOR_ID, state, sprite: { x: 2140, y: 830 } };
+      const says = DROP_TEXT.lockedBeside('Ada');
+      try {
+        globalThis.groddleRealtime = { remotes: new Map([[7, { root: { x: 2200, y: 904 } }]]) };
+        const [pick] = dropsMpFeature.decorateVerbs(target, verbs, engine);
+        assert.deepEqual([pick.enabled, pick.reason], [false, says]);
+        assert.equal(dropsMpFeature.groundPickupRefused(target, engine), says);
+        globalThis.groddleRealtime.remotes.get(7).root.x = 2300;
+        assert.equal(dropsMpFeature.groundPickupRefused(target, engine), null, 'they walked off');
+      } finally { delete globalThis.groddleRealtime; }
+    });
+
     it('owner can pick up their own attic stack and sees it marked as locked (decor), not shared', () => {
       own = true;
       client.me = { id: 7, name: 'Ada' };
@@ -183,7 +201,7 @@ describe('#1136 part 1: attic stacks are owner-only, like furniture', () => {
     const claim = homes.slice(homes.indexOf('function claimShared('), homes.indexOf('function moveSharedOnFloor('));
     assert.match(claim, /if \(target\.on == null && !target\.attic(?: && !target\.builtInShelf)?(?: && !posed)?\) return moveSharedOnFloor\(engine, row, target\);/);
     const mv = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function shareOwnStack('));
-    assert.match(mv, /const locked = target\.on != null \|\| Boolean\(target\.attic\) \|\| Boolean\(target\.builtInShelf\) \|\| posed \|\| row\.float === true;/);
+    assert.match(mv, /const locked = target\.on != null \|\| Boolean\(target\.attic\) \|\| Boolean\(target\.builtInShelf\) \|\| posed \|\| floating;/);
 
     // Attic stack at y=153 does not merge with a floor stack at y=620 at the same x, and does merge with another attic stack.
     const rows = [

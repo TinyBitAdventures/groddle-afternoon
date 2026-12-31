@@ -10,9 +10,9 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { MODEL_TEXT } from '../public/js/quarter.js?v=212c234b';
-import { drawnHouse, frontOf, quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9ba2f59f';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=4a7b375e';
+import { MODEL_TEXT } from '../public/js/quarter.js?v=28d9e1c8';
+import { drawnHouse, frontOf, quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f9ba53c4';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=e40ed389';
 import { buildWaiting } from '../tools/waiting-streets.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 
@@ -116,12 +116,13 @@ describe('the front is always the lot\'s own house (the style is locked)', () =>
   it('for sale it says so with its price, and the question says what half back means before a currant moves', () => {
     const engine = start(fakeEngine({ currants: 200000, dialogue: true }), { bonusUnlocked: 1 });
     const [buy] = verbs(engine, 1116);
-    assert.deepEqual([buy.id, buy.label, buy.enabled, buy.tooltip], ['quarter_claim', 'Buy this home', true, 'Purchase location for 200,000 currants. Selling it later gives you half back.']);
+    assert.deepEqual([buy.id, buy.label, buy.enabled, buy.tooltip], ['quarter_claim', 'Buy this home', true, 'Purchase location for 200,000 currants. Its size is fixed, and selling it later gives you half back.']);
     assert.equal(verbs(engine, 1116).some((v) => v.id.startsWith('quarter_move')), false, 'nobody moves house into one');
     run(engine, 1116, 'quarter_claim');
     const ask = engine.log.asks.at(-1);
     assert.match(ask.beats[0].text, /200,000 currants/);
     assert.match(ask.beats[0].text, /half back: 100,000 currants/);
+    assert.match(ask.beats[0].text, /this large home[\s\S]*can't be made bigger later[\s\S]*doesn't replace your house or your Quarter lot/);
     assert.equal(engine.pc.currants, 200000);
     assert.deepEqual(quarterFeature.save(), { bonusUnlocked: 1 });
   });

@@ -25,19 +25,19 @@
  */
 
 import { normalizeButlerRounds } from './butler-rounds.js?v=cf36217e';
-import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=12f16acc';
+import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=2a5b8b6d';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=ec3aad02';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=733de726';
-import { normalizeVisitIcons } from './giant-icons.js?v=d7981b1d';
-import { GIFT_WRAPPED } from './gifts.js?v=aee49910';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=8bc07f57';
-import { housePlace, isHousePlace } from './home-floors.js?v=5dafc3ac';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=5aba0a65';
+import { normalizeVisitIcons } from './giant-icons.js?v=03686628';
+import { GIFT_WRAPPED } from './gifts.js?v=88f2cb2c';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=ad8b45ea';
+import { housePlace, isHousePlace } from './home-floors.js?v=4baa7ffc';
 import { placeName, readPlaceName, readRoomStreet, readRoomVisit, readRoomYard, roomStreet, roomVisitScene } from './home-rooms.js?v=6bb87bd6';
 import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, placeOf } from './home-kinds.js?v=c82a73fb';
-import { blockOf, lotHouseOf } from './quarter.js?v=212c234b';
-import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
-import { cleanCopyTag } from './tools.js?v=efaa113d';
-import { cleanHome, homeKind, homeNoun, keyPlace } from './home-keys.js?v=6f3127b0';
+import { blockOf, lotHouseOf } from './quarter.js?v=28d9e1c8';
+import { isLotHouseSprite } from './lot-houses.js?v=fafcf468';
+import { cleanCopyTag } from './tools.js?v=80a326a2';
+import { cleanHome, homeKind, homeNoun, keyPlace } from './home-keys.js?v=553bc04e';
 
 export { keyPlace };
 
@@ -774,7 +774,7 @@ export function normalizeHomeView(raw, place = '') {
  * house_lock (takeable.js 33-36, 179-198), and Pick up said "You are not allowed to pick this up."
  * (takeable.js:34). What the owner's save keeps there is what they set down in Decoration Mode
  * and what they dropped before G1190 (a plain drop there is everyone's now, drops-mp-feature):
- * both are shown, locked to the owner. Ours: the second were not locked in the original (left on
+ * both are shown, locked to the owner, and so is what they set down on their home street (2026-12-30). Ours: the second were not locked in the original (left on
  * the floor they were anyone's), but they live in the owner's save, which no visitor's pickup moves.
  */
 export const OWNER_STACK_PREFIX = 'home-own-';
@@ -791,7 +791,7 @@ export function ownerStackLock(classTsid) {
   return classTsid === GIFT_WRAPPED ? OWNER_STACK_TEXT.giftBox : OWNER_STACK_TEXT.locked;
 }
 
-/** The site's rows, checked: [{ id, place: 'house' | 'house:<1|2>' | 'tower:<n>', c, n, x, y, on?, t? }] (t: a Book's key). */
+/** The site's rows, checked: [{ id, place: 'street' | 'house' | 'house:<1|2>' | 'tower:<n>', c, n, x, y, on?, t? }] (t: a Book's key). */
 export function normalizeOwnerStacks(rows) {
   if (!Array.isArray(rows)) return [];
   const out = [];
@@ -802,7 +802,7 @@ export function normalizeOwnerStacks(rows) {
     const x = Number(r?.x);
     const y = Number(r?.y);
     const place = String(r?.place ?? '');
-    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || !/^[a-z0-9_]{1,64}$/.test(c) || !(n >= 1 && n <= 9999) || !Number.isFinite(x) || !Number.isFinite(y) || !(/^tower:[0-9]$/.test(place) || isHousePlace(place))) continue;
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || !/^[a-z0-9_]{1,64}$/.test(c) || !(n >= 1 && n <= 9999) || !Number.isFinite(x) || !Number.isFinite(y) || !(place === 'street' || /^tower:[0-9]$/.test(place) || isHousePlace(place))) continue;
     // A Book's key (Austin 2026-12-12: the site's Neighbours::stackRows sends it, as a Book travels), so a
     // visitor sees its cover and reads it (features/hall-books-feature.js reads its words from the site).
     const t = n === 1 && c === 'book' && r?.t != null ? cleanCopyTag(c, r.t) : null;
@@ -822,8 +822,8 @@ export function normalizeOwnerStacks(rows) {
       ...(band ? { band } : {}),
       ...(t != null ? { t } : {}),
     });
-    // The site's STACKS_MAX (1000) for each of 13 rooms: the house's 3 floors and the Tower's 10.
-    if (out.length >= 13000) break;
+    // The site's STACKS_MAX (1000) for each of 14 places: the home street, the house's 3 floors and the Tower's 10.
+    if (out.length >= 14000) break;
   }
   return out;
 }
@@ -840,7 +840,7 @@ export function isOwnerStackId(id) {
  */
 export function ownerStacksFor(view, room, { floor = 0, roomX = 0, tsid = '' } = {}) {
   const upper = room === 'interior' ? houseFloorOf(floor) : 0;
-  const place = room === 'interior' ? housePlace(upper) : room === 'tower' ? `tower:${towerFloorOf(floor)}` : '';
+  const place = room === 'interior' ? housePlace(upper) : room === 'tower' ? `tower:${towerFloorOf(floor)}` : room === 'street' ? 'street' : '';
   if (!place) return [];
   const owner = positiveId(view?.owner?.id);
   const name = String(view?.owner?.name || 'Someone');

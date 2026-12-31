@@ -35,7 +35,7 @@ import { requireServer, serverPath } from './repos.mjs';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=51d98b1c';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { LAB_HOMES } from '../public/js/model-home.js?v=ff4e6adb';
+import { LAB_HOMES } from '../public/js/model-home.js?v=30bd2ebb';
 import { isZoneRow } from '../public/js/zone-streets.js?v=b40010d5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -69,9 +69,12 @@ export function streetsData(index = JSON.parse(readFileSync(indexPath, 'utf8')))
   // Where a player tells others to come (crowd_quests.go, I787): "Hechey Track in Groddle Forest". A street
   // with no region is an instance's copy, which nobody can walk to.
   const places = {};
+  const hubs = {}; // the region's id: the link in that line
   for (const tsid of Object.keys(rows).sort()) {
-    const { label, hubName } = rows[tsid];
-    if (label && hubName && !refused[gKey(tsid)]) places[gKey(tsid)] = `${label} in ${hubName}`;
+    const { label, hubName, hubId } = rows[tsid];
+    if (!label || !hubName || refused[gKey(tsid)]) continue;
+    places[gKey(tsid)] = `${label} in ${hubName}`;
+    if (/^\d{1,4}$/.test(String(hubId ?? ''))) hubs[gKey(tsid)] = String(hubId);
   }
   const sortedRefused = Object.fromEntries(Object.entries(refused).sort(([a], [b]) => a.localeCompare(b)));
   return {
@@ -80,6 +83,7 @@ export function streetsData(index = JSON.parse(readFileSync(indexPath, 'utf8')))
     streets: Object.keys(rows).map(gKey).sort(),
     refused: sortedRefused,
     places,
+    hubs,
   };
 }
 

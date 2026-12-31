@@ -23,11 +23,11 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homePlaceOf, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=8bc07f57';
+import { homePlaceOf, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=ad8b45ea';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=housedrops';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=8c675ff2';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=72476f6b';
-import { OWNER_STACK_TEXT, isOwnerStackId, normalizeHomeView, normalizeOwnerStacks, ownerStackLock, ownerStacksFor, sharedHomeStreet } from '../public/js/neighbours-mp.js?v=3a19710d';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=6312a69a';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=56d351f0';
+import { OWNER_STACK_TEXT, isOwnerStackId, normalizeHomeView, normalizeOwnerStacks, ownerStackLock, ownerStacksFor, sharedHomeStreet } from '../public/js/neighbours-mp.js?v=a2a33831';
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -215,7 +215,7 @@ describe('what the owner keeps in their own save, seen by a visitor', () => {
       { id: 'world-item-5', place: 'house', c: 'cherry', n: 1, x: -300, y: 500, on: 3 },
       { id: 'world-item-6', place: 'tower:2', c: 'cherry', n: 4, x: 500, y: 620 },
       { id: 'bad id', place: 'house', c: 'cherry', n: 1, x: 1, y: 1 },
-      { id: 'w7', place: 'street', c: 'cherry', n: 1, x: 1, y: 1 },
+      { id: 'w7', place: 'yard', c: 'cherry', n: 1, x: 1, y: 1 },
       { id: 'w8', place: 'house', c: 'cherry', n: 0, x: 1, y: 1 },
     ],
   });
@@ -234,7 +234,9 @@ describe('what the owner keeps in their own save, seen by a visitor', () => {
     const floor = ownerStacksFor(view, 'tower', { floor: 2, roomX: 1050 });
     assert.deepEqual(floor.map((s) => [s.classTsid, s.x]), [['cherry', 500]]);
     assert.deepEqual(ownerStacksFor(view, 'tower', { floor: 1 }), []);
-    assert.deepEqual(ownerStacksFor(view, 'street'), [], 'the home street is not this list\'s');
+    const out = normalizeOwnerStacks([{ id: 'w9', place: 'street', c: 'cherry', n: 2, x: 400, y: -60 }]);
+    assert.deepEqual(ownerStacksFor({ ...view, stacks: out }, 'street', { roomX: 1050 }).map((s) => [s.classTsid, s.x, s.ownerLocked]), [['cherry', 400, true]], 'the home street\'s, its own x');
+    assert.deepEqual(ownerStacksFor(view, 'street'), []);
   });
 
   it('Pick up is greyed with the source\'s line, and no other way takes it', () => {
@@ -306,6 +308,7 @@ describe('the server and the site', () => {
     const code = `foreach (["WordFilter", "Neighbours"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; echo json_encode(Groddle\\Minn\\Neighbours::stackRows(json_decode(${JSON.stringify(JSON.stringify(dropped))}), json_decode('{"houseX":750}')));`;
     const rows = JSON.parse(execFileSync(PHP, ['-r', code]).toString());
     assert.deepEqual(rows, [
+      { id: 'world-item-9', place: 'street', c: 'cherry', n: 1, x: 1, y: 1 },
       { id: 'world-item-1', place: 'house', c: MB, n: 2, x: 150, y: 620 },
       { id: 'world-item-2', place: 'house', c: 'cherry', n: 1, x: 50, y: 500, on: 3 },
       // R5 (G1313): an upper floor's, its own x.

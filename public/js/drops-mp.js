@@ -75,12 +75,12 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
-import { cleanCopyTag } from './tools.js?v=efaa113d';
-import { pileMaxOf } from './world-items.js?v=1b5e4780';
+import { cleanCopyTag } from './tools.js?v=80a326a2';
+import { pileMaxOf } from './world-items.js?v=3a3a4c68';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
-import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=aee49910';
+import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=88f2cb2c';
 import { HOME_KINDS } from './home-kinds.js?v=c82a73fb';
 import { readRoomStreet, readRoomVisit } from './home-rooms.js?v=6bb87bd6';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=1393e1f7';
@@ -94,6 +94,8 @@ export const DROP_REACH = 800;
 
 /** drops.go dropLockRadius (takeable.js:38). */
 export const DROP_LOCK_RADIUS = 100;
+/** drops.go dropLockHeight: how far above or below still counts as beside it. */
+export const DROP_LOCK_HEIGHT = 200;
 
 export const DROP_TEXT = Object.freeze({
   dropped: (n, label) => `You dropped ${n}× ${label}.`, // the game's own drop line (game.js dropPackItem)
@@ -121,6 +123,7 @@ export const DROP_TEXT = Object.freeze({
   full: (place) => `This ${place} can't hold any more dropped things.`,
   gone: 'That stack has already been picked up.', // the game's own
   locked: 'You are not allowed to pick this up.', // takeable.js:39
+  lockedBeside: (name) => `You are not allowed to pick this up while ${name} is standing by it.`, // ours: the same rule, said before you try
   // G1306: a drop or pickup refused offline says js/online-request.js offlineLine ("Reconnecting...").
   // The drop verb's tooltip on every item (e.g. items/apple.js:84): the pack's drop prompt when the
   // stack is dropped for everyone (on a street those never merge; a house floor's do: drops.go).
@@ -443,6 +446,17 @@ export function stackAt(stack, ox = 0) {
 function finite(v, d = 0) {
   const n = Number(v);
   return Number.isFinite(n) ? n : d;
+}
+
+/**
+ * PURE: drops.go pickup, takeable.js 29-44: whether a stack someone else dropped is still theirs, as they stand beside
+ * it. `at` is where they are drawn here (null: not on this street), in the same place's px as the stack. The server
+ * has the last word: a stack its dropper has once left stays anyone's, which only it knows.
+ */
+export function dropLockedNow(stack, me, at) {
+  const by = Number(stack?.by?.id) || 0;
+  if (!by || by === Number(me) || !at) return false;
+  return Math.abs(finite(stack.x) - finite(at.x)) < DROP_LOCK_RADIUS && Math.abs(finite(stack.y) - finite(at.y)) <= DROP_LOCK_HEIGHT;
 }
 
 /** One stack as the server sends it, as game.js's dropped-stack path draws it; null when it is not one. */

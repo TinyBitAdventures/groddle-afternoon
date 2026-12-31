@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import { pickTarget, resetPickMasks } from '../public/js/pick.js?v=61202858';
-import { isGroundWork, wanders, workReady } from '../public/js/pick-work.js?v=7dd533c8';
+import { isGroundWork, wanders, workReady } from '../public/js/pick-work.js?v=9be0b8a0';
 import { buildEnterChoices } from '../public/js/enter-chooser.js?v=d491c4b6';
 import { nearestPlotIndex } from '../public/js/garden-view.js?v=3b210982';
 
@@ -36,7 +36,7 @@ const fresh = () => { layer.children.length = 0; resetPickMasks(); };
 
 describe('#1848 a wandering animal over a Dirt Pile, a bog or a plot', () => {
   it('each of the three animals over a pile or a bog: the ground first where both are drawn, the animal where only it is', () => {
-    for (const animal of ['npc_piggy', 'npc_chicken', 'npc_butterfly']) {
+    for (const animal of ['npc_piggy', 'npc_chicken', 'npc_butterfly', 'pc_remote']) {
       for (const [cls, verb] of [['dirt_pile', 'dig'], ['peat_1', 'harvest'], ['peat_2', 'harvest'], ['peat_3', 'harvest']]) {
         fresh();
         const pile = thing(cls, 100, 100, 120, 30, 14, { verbs: [{ id: verb, enabled: true }] });
@@ -85,8 +85,8 @@ describe('#1848 a wandering animal over a Dirt Pile, a bog or a plot', () => {
     assert.equal(pick(all, 100, 60), hen);
   });
 
-  it('only animals that wander give way: a tree, a player or a dropped stack in front is still picked', () => {
-    for (const cls of ['trant_fruit', 'pc_remote', 'dropped_item', 'npc_sloth']) {
+  it('only animals that wander and other players give way: a tree or a dropped stack in front is still picked', () => {
+    for (const cls of ['trant_fruit', 'dropped_item', 'npc_sloth']) {
       fresh();
       const pile = thing('dirt_pile', 100, 100, 120, 30, 14, { verbs: dig() });
       const front = thing(cls, 100, 100, 60, 60, 20);

@@ -12,11 +12,13 @@
  *
  * QA: canvas data crowdQuests ("<id>:<n>,…|<why>"), window.groddleCrowdQuests.
  */
-import { BLOCKS_THAT_ROCK_HINT, BLOCKS_THAT_ROCK_QUEST, CROWD_TEXT, crowdPanel, crowdQuestsIn, readCrowdAnswer } from '../crowd-quests.js?v=b7fb826d';
+import { BLOCKS_THAT_ROCK_HINT, BLOCKS_THAT_ROCK_QUEST, CROWD_TEXT, crowdPanel, crowdQuestsIn, readCrowdAnswer } from '../crowd-quests.js?v=915e26a6';
 
 export const CROWD_QUESTS_FEATURE_ID = 'crowd-quests';
 const LOOK_MS = 500;
 const RECOUNT_MS = 15_000;
+/** I1363: Send it takes no press this soon after Ask in Global Chat, so a double press sends nothing. */
+export const SURE_MS = 600;
 
 let session = null;
 
@@ -29,6 +31,8 @@ function createSession(engine, client) {
   let wasOpen = false;
   let busy = false;
   let refocus = '';
+  /** I1363: the quest whose Ask was pressed and waits on Send it or Not now ({ id, at }). */
+  let sure = null;
 
   const live = () => client.state === 'online' && client.me?.crowd === true;
   const windowOpen = () => {
@@ -71,6 +75,7 @@ function createSession(engine, client) {
     const list = quests.join(',');
     const open = windowOpen();
     const opened = open && !wasOpen;
+    if (!open) sure = null;
     wasOpen = open;
     const look = open && quests.length > 0 && (opened || list !== told || now - askedAt >= RECOUNT_MS);
     if (look || list !== (told ?? '')) send(quests, look, now);
@@ -111,6 +116,7 @@ function createSession(engine, client) {
         return el;
       };
       add('q-crowd-count', p.count);
+      const asking = sure?.id === questId && p.button.id === 'ask' && !p.button.off;
       if (p.line) {
         const line = add('q-crowd-line', `${CROWD_TEXT.says} `);
         const words = doc.createElement('q');
@@ -118,10 +124,35 @@ function createSession(engine, client) {
         line.appendChild(words);
       }
       if (p.note) add('q-crowd-line', p.note);
-      const btn = doc.createElement('button');
-      btn.type = 'button';
-      btn.className = 'content-action-btn';
-      btn.textContent = p.button.label;
+      const button = (label) => {
+        const b = doc.createElement('button');
+        b.type = 'button';
+        b.className = 'content-action-btn';
+        b.textContent = label;
+        return b;
+      };
+      if (asking) {
+        add('q-crowd-line', CROWD_TEXT.sure);
+        const row = doc.createElement('div');
+        row.className = 'q-crowd-sure';
+        const no = button(CROWD_TEXT.notNow);
+        no.addEventListener('click', () => { sure = null; refocus = questId; redraw(); });
+        const yes = button(CROWD_TEXT.send);
+        yes.addEventListener('click', () => {
+          if (busy || Date.now() - sure.at < SURE_MS) return;
+          sure = null;
+          busy = true;
+          // An answer that never comes (a dropped line) must not leave the button dead.
+          setTimeout(() => { busy = false; }, 5000);
+          client.send('crowd_call', { quest: questId });
+          redraw();
+        });
+        row.appendChild(no);
+        row.appendChild(yes);
+        box.appendChild(row);
+        return box;
+      }
+      const btn = button(p.button.label);
       if (p.button.off) {
         btn.setAttribute('aria-disabled', 'true');
         btn.title = p.note;
@@ -138,10 +169,10 @@ function createSession(engine, client) {
           return;
         }
         if (busy) return;
-        busy = true;
-        // An answer that never comes (a dropped line) must not leave the button dead.
-        setTimeout(() => { busy = false; }, 5000);
-        client.send('crowd_call', { quest: questId });
+        // I1363: two players sent this by accident, so it asks first.
+        sure = { id: questId, at: Date.now() };
+        refocus = questId;
+        redraw();
       });
       box.appendChild(btn);
       return box;

@@ -23,8 +23,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=b0793a8f';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
-import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=db15f807';
-import { normalizeDroppedItemState } from '../public/js/world-items.js?v=1b5e4780';
+import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=65137335';
+import { normalizeDroppedItemState } from '../public/js/world-items.js?v=3a3a4c68';
 import { isStandable } from '../public/js/street-model.js?v=4ded635c';
 import { BUILDER_TEXT } from '../public/js/ui/home-builder.js?v=51e69495';
 import { hasMagick, itemBottoms } from '../tools/furniture-upgrades/tops.mjs';
@@ -303,7 +303,7 @@ describe('Decoration Mode moves and takes back what is set down', () => {
     assert.match(end.slice(0, 1200), /const p = toRoom\([\s\S]{0,120}rawP[\s\S]{0,120}\);[\s\S]{0,120}(?:return|const res =) moveStack\(engine, was\.id, p\);/);
     const move = homes.slice(homes.indexOf('function moveStack('));
     // tests/yard-drag-place.test.js: the back yard's ground first. #2084: one floated with Nudgery goes where it is let go instead.
-    assert.match(move.slice(0, 1000), /const target = row\.float === true\n\s+\? floatSpotAt\(p, engine\)\n\s+: stackSpotAt\(/);
+    assert.match(move.slice(0, 1200), /const floating = isFloatingStack\(row\);[\s\S]{0,300}const target = floating\n\s+\? floatSpotAt\(p, engine\)\n\s+: stackSpotAt\(/);
   });
 
   it('Pick up is the item\'s own pickup (the pack and the ledger see one move), and a moved piece takes its stacks', () => {

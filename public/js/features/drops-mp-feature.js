@@ -79,19 +79,19 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=efaa113d';
-import { GIFT_WRAPPED } from '../gifts.js?v=aee49910';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=80a326a2';
+import { GIFT_WRAPPED } from '../gifts.js?v=88f2cb2c';
 import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../ground-notes.js?v=1393e1f7';
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { HOME_KINDS } from '../home-kinds.js?v=c82a73fb';
 import { homeRoomKey, homeRoomNo, readRoomStreet, readRoomVisit } from '../home-rooms.js?v=6bb87bd6';
 import { stackUnits } from '../whole-stack.js?v=e0d42ac2';
-import { pileMaxOf } from '../world-items.js?v=1b5e4780';
+import { pileMaxOf } from '../world-items.js?v=3a3a4c68';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isOwnerOnlyStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=8bc07f57';
-import { greyPickup, rarePickupRule } from '../ground-rules.js?v=d6d33297';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropLockedNow, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHallClubStreet, isOwnerOnlyStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=ad8b45ea';
+import { greyPickup, rarePickupRule } from '../ground-rules.js?v=6c34fd9d';
 import { TREEHOUSE_STORE_TEXT, inTreehouseStore } from '../treehouse-store.js?v=f6203f08';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -1925,6 +1925,19 @@ function atticRefusal(target, engine) {
   return atticPickupRule(p.street, s.x, s.y, session.client.me?.id);
 }
 
+/** takeable.js 29-44 (drops.go dropLockRadius): why Pick up waits while the player who dropped it stands by it, or ''. */
+function besideRefusal(target, engine) {
+  if (!multiplayer || !session || engine?.mode !== 'multiplayer' || target?.classId !== 'dropped_item' || !target.state?.shared) return '';
+  const s = target.state;
+  if (!DROP_OP.test(String(s.id || ''))) return '';
+  const root = globalThis.groddleRealtime?.remotes?.get?.(Number(s.by?.id))?.root;
+  const at = root && !root.destroyed ? { x: root.x, y: root.y } : null;
+  // The item's state says whose it is, not where it lies: its picture and the player's stand in the same px.
+  const pic = target.sprite;
+  if (!pic || pic.destroyed) return '';
+  return dropLockedNow({ by: s.by, x: pic.x, y: pic.y }, session.client.me?.id, at) ? DROP_TEXT.lockedBeside(s.by.name) : '';
+}
+
 function ensure(engine) {
   if (session) return session;
   if (engine?.mode !== 'multiplayer' || typeof document === 'undefined') return null;
@@ -2023,16 +2036,16 @@ export const dropsMpFeature = {
    * R64, rare_item canPickup (antique_spigot.js 326-334): a rare item on the shared ground comes up only
    * for its owner, the player who dropped it ("This does not belong to you!"). #1136: a shared stack in
    * someone else's attic is locked to the house's owner too. Pick up is greyed with that line; the
-   * realtime server (drops.go) refuses the take as well.
+   * realtime server (drops.go) refuses the take as well. The same while its dropper stands by it (besideRefusal).
    */
   decorateVerbs(target, verbs, engine) {
-    const why = rareRefusal(target, engine) || atticRefusal(target, engine);
+    const why = rareRefusal(target, engine) || atticRefusal(target, engine) || besideRefusal(target, engine);
     return why ? greyPickup(verbs, why) : null;
   },
 
   /** R64 / #1136: and no other way up (game.js pickupDroppedWorldItem) takes it either. */
   groundPickupRefused(target, engine) {
-    return rareRefusal(target, engine) || atticRefusal(target, engine) || null;
+    return rareRefusal(target, engine) || atticRefusal(target, engine) || besideRefusal(target, engine) || null;
   },
 
   /** game.js packDropBlockReason: in a friend's apartment, treehouse or model home, what the shared floor can't take stays in the pack. */

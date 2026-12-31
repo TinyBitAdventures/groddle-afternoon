@@ -72,11 +72,11 @@ import { cleanRoomNo } from './home-rooms.js?v=6bb87bd6';
 import { homeKindRow, isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
-import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';
-import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=7c8e1d0e';
+import { doorSaleArt } from './door-sign-art.js?v=f981394f';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=fafcf468';
 import { BOG_QUARTERS } from './bog-quarters.js?v=8857e634';
-import { WINTER_QUARTERS } from './winter-block.js?v=00000000';
-import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=04c70932';
+import { WINTER_QUARTERS } from './winter-block.js?v=502a0cbd';
+import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=225f037f';
 import {
   BOG_APARTMENT_BUILDINGS,
   BOTTLETREE_APARTMENT_DOOR,
@@ -795,9 +795,10 @@ export const MODEL_TEXT = Object.freeze({
   none: "You don't have an estate here.",
   claimed: (label, paid = 0) => `${label} is yours!${paid > 0 ? ` You paid ${currantsText(paid)} currants.` : ''} Its door leads inside.`,
   claimVerb: 'Buy this home',
-  claimTip: (price) => (price > 0 ? `Purchase location for ${currantsText(price)} currants. Selling it later gives you ${sellBackWords('model')} back.` : 'This location is for sale!'),
-  buyAsk: (price) => [
-    `Buy this home for ${currantsText(price)} currants?`,
+  claimTip: (price) => (price > 0 ? `Purchase location for ${currantsText(price)} currants. Its size is fixed, and selling it later gives you ${sellBackWords('model')} back.` : 'This location is for sale!'),
+  buyAsk: (price, { size = '' } = {}) => [
+    `Buy this ${size ? `${size} ` : ''}home for ${currantsText(price)} currants?`,
+    "It stays the size you see: it can't be made bigger later, or swapped for another size. It's one more home, so it doesn't replace your house or your Quarter lot.",
     "It comes empty: every room and the yard are yours to fill. Its look can't be changed. It counts as a house and uses an extra abode slot.",
     `If you sell it, you get only ${sellBackWords('model')} back: ${currantsText(sellBack(price, 'model'))} currants.`,
   ].join('<br><br>'),
@@ -826,6 +827,9 @@ export function isModelStreet(tsid) {
 
 /** The empty home behind a model street's doors ('alakol-large': assets/home-interiors/<layout>.json), or ''. */
 export const modelLayoutOf = (tsid) => (isModelStreet(tsid) ? blockOf(tsid).layout : '');
+
+/** PURE: how big the homes of a model street are, for the question before you buy: 'large', 'medium' or ''. */
+export const modelSizeOf = (tsid) => /-(large|medium)$/.exec(modelLayoutOf(tsid))?.[1] || '';
 
 /** True on an apartment floor (either tsid prefix). */
 export function isApartmentStreet(tsid) {

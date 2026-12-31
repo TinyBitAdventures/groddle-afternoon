@@ -9,10 +9,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import {
+import { dropLockedNow,
   DROP_LOCK_RADIUS,
   DROP_REACH,
   DROP_TEXT,
@@ -22,9 +22,9 @@ import {
   normalizeGroundStack,
   normalizeMine,
   shareReason,
-} from '../public/js/drops-mp.js?v=8bc07f57';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=8928da4a';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=796b7f7b';
+} from '../public/js/drops-mp.js?v=ad8b45ea';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=e1d29090';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=c09e7f37';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -155,5 +155,24 @@ describe('the server says the source\'s words', { skip: HAS_SERVER ? false : 'no
     ]) assert.ok(go.includes(line), line);
     assert.match(go, /dropLockRadius\s+= 100\.0/);
     assert.match(go, /dropReach\s+= 800\.0/);
+  });
+});
+
+describe('a stack is its dropper\'s while they stand by it (takeable.js 29-44, drops.go dropLockRadius)', () => {
+  const s = { x: 500, y: 100, by: { id: 7, name: 'Ada' } };
+  it('locked within 100 px across, free further off, on another street, or your own', () => {
+    assert.equal(dropLockedNow(s, 1, { x: 599, y: 174 }), true);
+    assert.equal(dropLockedNow(s, 1, { x: 600, y: 174 }), false);
+    assert.equal(dropLockedNow(s, 1, { x: 500, y: 301 }), false, 'a storey down');
+    assert.equal(dropLockedNow(s, 1, null), false);
+    assert.equal(dropLockedNow(s, 7, { x: 500, y: 100 }), false);
+    assert.equal(dropLockedNow({ ...s, by: { id: 0 } }, 1, { x: 500, y: 100 }), false, 'a present says no name');
+  });
+  it('has the server\'s numbers', () => {
+    const go = join(import.meta.dirname, '..', '..', 'groddle-afternoon-server', 'drops.go');
+    if (!existsSync(go)) return;
+    const src = readFileSync(go, 'utf8');
+    assert.match(src, /dropLockRadius = 100\.0/);
+    assert.match(src, /dropLockHeight = 200\.0/);
   });
 });

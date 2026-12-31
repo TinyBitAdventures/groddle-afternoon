@@ -30,41 +30,41 @@ import { HERB_SEEDS } from '../../public/js/item-transforms.js?v=70f9f909';
 import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c696dc0a';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=dd98b77c';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=453e7c14';
-import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=500c9a3c';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=a2ea4ef0';
+import { GRAPES_REQUIRED, GRAVE_MARKER_FADE_MS, GRAVE_MARKER_RECOGNITION_FAVOR, HELL_QUESTS } from '../../public/js/hell.js?v=500c9a3c';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=4baa7ffc';
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=b0793a8f';
-import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=f55ea2ac';
+import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=65137335';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=e6e123db';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=c7437193';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=e50ebd4b';
 import { esc } from './parts.mjs';
-import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=022bc3fa';
-import { HOME_STYLES } from '../../public/js/homes.js?v=17d5e934';
-import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=6a11848d';
+import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=28d9e1c8';
+import { HOME_STYLES } from '../../public/js/homes.js?v=a97872b0';
+import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=6918ec2d';
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=7a8a172f';
 import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=ebdfb7df';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=435573f9';
-import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=c93eab1e';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=c60635be';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=e5c0b2a0';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=c64933a4';
 import { ABODE_DEED_TIERS } from '../../public/js/abode-deed-quests.js?v=0d391900';
-import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=9be6e7e9';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=7074dfcb';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=6a5d63b1';
-import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=870a43fd';
-import { MACHINE_ROOM_LAYOUTS, MACHINE_SKILLS, altarBonusTable } from '../../public/js/machine-rooms.js?v=a217010c';
+import { MOVING_FEE, moveCost } from '../../public/js/home-move.js?v=251ed677';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=3de1d836';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=96b796a8';
+import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=25a1d3a3';
+import { MACHINE_ROOM_LAYOUTS, MACHINE_SKILLS, altarBonusTable } from '../../public/js/machine-rooms.js?v=2f17f358';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=a45bfb57';
 import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=60465b24';
 import { PROJECTS_TEXT } from '../../public/js/projects-tracker.js?v=3475891c';
 import { HALL_CLAIM_TEXT, MP_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=0ca1646d';
-import { FARE, STATIONS, TEXT as SUBWAY_TEXT, lineName } from '../../public/js/subway.js?v=a5efa28d';
-import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../public/js/teleportation.js?v=658488bc';
+import { FARE, STATIONS, TEXT as SUBWAY_TEXT, lineName } from '../../public/js/subway.js?v=78cd4000';
+import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../public/js/teleportation.js?v=405aecf4';
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=eab08cb5';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=c522e5ba';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=e6d6155f';
-import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=1a3ec63f';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=caf810fd';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=8c9b2b8a';
 import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=e39aa723';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=97efb054';
@@ -76,7 +76,7 @@ import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=88f2cb2c';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=e330dd67';
 import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=4e652ca3';
 import { CABINETS } from '../../public/js/home-storage.js?v=b5fa52c5';
-import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=032ae1ca';
+import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=fe30f0fe';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
 import { homeCostsGuide, towerCostsGuide } from './cost-guides.mjs';
@@ -379,6 +379,44 @@ export const GUIDES = [
       { say: 'squish 11 bunches', ok: () => GRAPES_REQUIRED === 11 },
       { say: '250 iMG and 150 currants', ok: () => HELL_QUESTS.hell_quest.rewards.xp === 250 && HELL_QUESTS.hell_quest.rewards.currants === 150 && HELL_QUESTS.hell_quest.requirements.map((r) => r.flag).join() === 'buy_wotd,drink_wotd' },
       { say: 'pouring it on something you cultivated wears it out', ok: () => says('js/features/homes-feature.js', '"pour" works on your home street, on the nearest cultivated item') },
+    ],
+  },
+
+  /*
+   * 3b. Graves (2026-12-30: players asked in chat whether mourning needs a level or a badge). Glitch:
+   * items/graveside_marker.js celebrate 37-86 and mourn 88-137, onCreate 199-202, onFade 211-213; players/player.js
+   * resurrect 1338. The remake: js/graves-mp.js and the server's graves.go (graveFade 45 minutes, graveLife 60).
+   */
+  {
+    slug: 'mourn-a-grave',
+    question: 'How do I mourn or celebrate a grave?',
+    short: 'Graves',
+    answer: "Online, click another player's Graveside Marker and choose Mourn or Celebrate. Anyone can: it needs no level, skill or badge. Each grave takes one, from whoever is first.",
+    icon: 'item:graveside_marker',
+    words: 'mourn mourning grave graves gravestone tombstone celebrate dead died death graveside marker respects',
+    queries: ['mourn', 'mourning', 'mourn a grave', 'tombstone'],
+    parts: [
+      { h: 'The rules', list: [
+        "The grave must be another player's, and they must still be dead: a croak sends them to [[streets:hell-one]] in [[places:naraka]]. You can't mourn your own.",
+        'One Mourn or one Celebrate for each grave. After that it says someone else has already recognized it.',
+        'You get 5 favor with the Giant on the grave. A plain grave with no Giant gives none.',
+        'The player who died hears of it, and it can bring them a [[item:drink_ticket]]. See [[how:wine-of-the-dead]].',
+      ] },
+      { h: 'How long a grave stays', list: [
+        'It starts to fade after 45 minutes and is gone an hour after the croak.',
+        'It goes at once when its owner comes back to life.',
+      ] },
+    ],
+    covers: () => ['item:graveside_marker'],
+    facts: [
+      { say: 'choose Mourn or Celebrate', ok: () => says('js/graves-mp.js', "{ id: 'mourn', label: 'mourn'", "id: 'celebrate'") },
+      { say: 'it needs no level, skill or badge', ok: () => says('js/graves-mp.js', '(any player there, once per grave, the first wins') },
+      { say: "someone else has already recognized it", ok: () => says('js/graves-mp.js', 'Someone else has already recognized the passing of this Glitch.') },
+      { say: '5 favor with the Giant on the grave', ok: () => GRAVE_MARKER_RECOGNITION_FAVOR === 5 },
+      { say: 'with no Giant gives none', ok: () => says('js/graves-mp.js', "giant === 'generic' ? 0") },
+      { say: 'fade after 45 minutes', ok: () => GRAVE_MARKER_FADE_MS === 45 * 60 * 1000 },
+      { say: 'gone an hour after the croak', ok: () => says('js/graves-mp.js', 'after 45 minutes, gone 15 minutes later') },
+      { say: 'when its owner comes back to life', ok: () => says('js/graves-mp.js', "{t:'grave_clear'}                                            the owner resurrected") },
     ],
   },
 

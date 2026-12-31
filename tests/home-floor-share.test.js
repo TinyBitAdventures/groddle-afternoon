@@ -24,12 +24,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=floorshare';
-import { ownRowToSharedFloor, packToSharedFloor } from '../public/js/home-floor-share.js?v=180506c3';
-import { FLOOR_PILE_MAX, createDroppedItemState, dropInventoryStack, likeStackAt, mergeDroppedStacks, pickupDroppedStack, pileMaxOf, setDownStack } from '../public/js/world-items.js?v=1b5e4780';
+import { ownRowToSharedFloor, packToSharedFloor } from '../public/js/home-floor-share.js?v=e596fd24';
+import { FLOOR_PILE_MAX, createDroppedItemState, dropInventoryStack, likeStackAt, mergeDroppedStacks, pickupDroppedStack, pileMaxOf, setDownStack } from '../public/js/world-items.js?v=3a3a4c68';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { layoutPack } from '../public/js/pack-slots.js?v=72edcf38';
-import { TOOL_CONDITION_CATALOG, keepsOwnStack } from '../public/js/tools.js?v=efaa113d';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=8bc07f57';
+import { layoutPack } from '../public/js/pack-slots.js?v=7129d88f';
+import { TOOL_CONDITION_CATALOG, keepsOwnStack } from '../public/js/tools.js?v=80a326a2';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=ad8b45ea';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const TABLE = { items: { honey: { max: 40 }, emblem_mab: { max: 1 }, gem_moonstone: { max: 3 } }, untradeable: {} };
@@ -182,7 +182,7 @@ describe('Decoration Mode at your own house online: the floor is shared, furnitu
     const homes = readFileSync(join(GAME_DIR, 'public/js/features/homes-feature.js'), 'utf8');
     const mv = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function claimShared('));
     // #2084: one floated with Nudgery stays locked too, or sharing it would set it back on the floor.
-    assert.match(mv, /const locked = target\.on != null \|\| Boolean\(target\.attic\) \|\| Boolean\(target\.builtInShelf\) \|\| posed \|\| row\.float === true;\s+if \(!locked\) \{\s+const shared = shareOwnStack\(engine, row, target, sharedLikeAt\(engine, row, target\)\);\s+if \(shared\) return shared;\s+\}/);
+    assert.match(mv, /const locked = target\.on != null \|\| Boolean\(target\.attic\) \|\| Boolean\(target\.builtInShelf\) \|\| posed \|\| floating;\s+if \(!locked\) \{\s+const shared = shareOwnStack\(engine, row, target, sharedLikeAt\(engine, row, target\)\);\s+if \(shared\) return shared;\s+\}/);
     assert.match(mv, /if \(locked\) row\.decor = true;\s+else delete row\.decor;/);
     assert.doesNotMatch(mv, /^\s+row\.decor = true;$/m, 'never locked on the floor');
   });

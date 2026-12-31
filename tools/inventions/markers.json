@@ -54,7 +54,7 @@
     "reimagined: #avatar-panel .avatar-tile .avatar-reimagined-tag { border-radius: 0 0 3px 3px;": "ours-classic-css",
     "remake-own: Reactions (js/ui/reaction-strip.js; the remake's own, the client had none): in the chat": "chat-reactions",
     "remake-own: The route card's hops and legs (the remake's own, Austin 2026-12-11; GpsUI.as had only To and": "route-card-hops",
-    "remake-own: Threads (js/chat-threads.js; the remake's own): the reply button dressed as the add-reaction": "chat-threads"
+    "remake-own: Threads (js/chat-threads.js; the remake's own):": "chat-threads"
   },
   "public/game.js": {
     "glitch-had-none: // G1246 (ours, Austin 2026-11-24: Glitch never showed a bag's sort): a sorted bag carries its": "ours-bag-sort-badge",
@@ -762,7 +762,8 @@
     "ours: by: (name) => `Dropped by ${name}`, // ours": "remake-copy",
     "ours: moment, you are still bemoaning a sno cone.', // ours, #1023: one bemoan at a": "shared-sno-cone-bemoan-lines",
     "ours: moment, you are still picking something up.', // ours, one pickup at a time": "home-stack-marks",
-    "ours: onlyYou: 'Only you can see it here.', // ours (#1828): a drop the shared ground does not": "ours-drops"
+    "ours: onlyYou: 'Only you can see it here.', // ours (#1828): a drop the shared ground does not": "ours-drops",
+    "ours: this up while ${name} is standing by it.`, // ours: the same rule, said before you": "ours-drops"
   },
   "public/js/eat-pick.js": {
     "remake-own: * list none); F was the remake's own and ate an apple. Now F opens the": "hotkeys-of-ours"
@@ -1675,8 +1676,8 @@
   },
   "public/js/features/teleportation-feature.js": {
     "glitch-had-none: * arrival, which Glitch never": "ours-teleportation",
-    "ours: * free-text note is not collected. I476 (ours): a saved point has a note of its own on the": "teleport-point-notes",
-    "ours: // Ours: a script is handed to others, and RH_HOME_EXT": "ours-teleportation"
+    "ours: // Ours: a script is handed to others, and RH_HOME_EXT": "ours-teleportation",
+    "ours: free-text note is collected when writing. I476 (ours): a saved point has a note of its own on the": "teleport-point-notes"
   },
   "public/js/features/tester-lab-feature.js": {
     "ours: * The Testers' Lab (ours): permanent gated dark-room hangout for testers": "tester-lab"
@@ -2621,7 +2622,8 @@
     "ours: * Ours (Austin 2026-11-26, #709): one fixed colour per": "name-colours-per-player"
   },
   "public/js/name-marks.js": {
-    "ours: * Ours: Glitch had neither. Words are drawn as text,": "chat-name-marks-colours"
+    "glitch-had-none: * Ours: Glitch had none of them. Words are drawn as text, never as": "chat-name-marks-colours",
+    "ours: * Ours: Glitch had none of them. Words are drawn as": "chat-name-marks-colours"
   },
   "public/js/naraka-drinks.js": {
     "invented: * Ours, from that footage (inventions": "naraka-ledge-drinks",
@@ -2636,7 +2638,6 @@
   "public/js/neighbours-mp.js": {
     "glitch-had-none: * on their home street to do that.\" Ours (Glitch had no pass: pols_canEnter read the": "visit-pass-renewal",
     "ours: \"apartment\". The place choice and its labels are ours (one keyring, two": "apartment-keys",
-    "ours: * both are shown, locked to the owner. Ours: the second were not locked in the original": "ours-neighbours",
     "ours: * on their home street to do that.\" Ours (Glitch had no pass: pols_canEnter read the": "visit-pass-renewal",
     "ours: /** Ours (own-a-model-home): the same two at a model": "own-a-model-home",
     "ours: /** Ours (place doors, 2026-12-13): an apartment's own": "place-doors",
@@ -2655,6 +2656,7 @@
     "ours: owner reads when a friend tended their gardens (ours).": "ours-neighbours",
     "ours: project is still on its way from the site (ours).": "ours-neighbours",
     "ours: the person who set it down can pick it up.', // ours (#1073, Austin": "remake-copy",
+    "ours: they set down on their home street (2026-12-30). Ours: the second were not locked in the original": "ours-home-street",
     "ours: visit pass, or the server kept refusing it (ours).": "visit-pass-renewal",
     "reimagined: * (neighbors_resources_tended, reimagined: \"Tend 11 Resources\"),": "ours-neighbours",
     "reimagined: * give_bag_butler, reimagined (\"Leave 5 gifts of at least one item to": "ours-neighbours",
@@ -3561,7 +3563,7 @@
     "ours: js/bureaucratic-hall.js), with one difference of ours: in place of": "stewards-qualification"
   },
   "public/js/stick-radius.js": {
-    "ours: askStickRadius). Ours: the size it has now": "stick-radius-now"
+    "ours: to four times; then it asked in a talk bubble. Ours": "stick-radius-now"
   },
   "public/js/store-icons.js": {
     "remake-own: * The remake's own: Glitch gave a store no picture of its own (the": "store-icons"
@@ -3691,6 +3693,7 @@
     "ours: * PURE (#538, our own touch; Glitch's star stayed on the station it": "subway-line-star-slides",
     "ours: // #839 (ours, Austin 2026-11-30): \"Red Line (50₡)\" in the": "subway-ticket-buttons",
     "ours: reference only), each piece found by matching our own CC0 subway1.swf": "ours-subway",
+    "ours: the Map while you ride to pick your stop.', // ours (I433): once a ride until you have picked": "ours-subway",
     "remake-adds: * current_tsid / next_tsid / is_moving). The remake adds the stops in order and the stop": "ours-subway",
     "remake-own: G1139: /stuck off a train car with no ride (the remake's own words).": "stuck-command",
     "stand-in: * is lost, and the subway stand-in theme played under the recovered": "ours-subway"

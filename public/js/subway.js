@@ -550,6 +550,7 @@ export const lineText = Object.freeze({
   between: (from, to) => stationMessage('The train is between {name} and {name2}.', from, to),
   next: 'Next stop:',
   pick: 'Pick a stop to mark where you get off. The train still asks at every stop.',
+  tip: 'Open the Map while you ride to pick your stop.', // ours (I433): once a ride until you have picked one
   getOffAt: (st, away) => stationMessage(away === 0 ? 'You get off here, at {name}.' : `You get off at {name}, ${away} ${away === 1 ? 'stop' : 'stops'} from here.`, st),
   yourStop: 'Your stop',
   mark: (name) => `Get off at ${name}`,

@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BLOCKS_THAT_ROCK_HINT, CROWD_QUESTS, CROWD_TEXT, crowdCountText, crowdPanel, crowdQuestsIn, crowdWaitText, readCrowdAnswer } from '../public/js/crowd-quests.js?v=b7fb826d';
-import { crowdQuestsFeature, resetCrowdQuests } from '../public/js/features/crowd-quests-feature.js?v=01ba148e';
+import { BLOCKS_THAT_ROCK_HINT, CROWD_QUESTS, CROWD_TEXT, crowdCountText, crowdPanel, crowdQuestsIn, crowdWaitText, readCrowdAnswer } from '../public/js/crowd-quests.js?v=915e26a6';
+import { crowdQuestsFeature, resetCrowdQuests } from '../public/js/features/crowd-quests-feature.js?v=95c6f489';
 import { multiplayerQuest } from '../public/js/quests-mp.js?v=8b71bb8c';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -166,5 +166,41 @@ describe('I787 talking to the server', () => {
   it('the hello carries it, and the card asks for the panel', () => {
     assert.match(read('public/js/realtime-client.js'), /crowd: msg\.crowd === true/);
     assert.match(read('public/game.js'), /p\.active \? features\.query\('questLogPanel', p\.def\.classTsid, engine\) : null/);
+  });
+});
+
+describe('I1363 asking first', () => {
+  /** Just enough of a page for the panel: elements with children, text and a click. */
+  const page = () => ({
+    createElement: () => ({ dataset: {}, kids: [], on: null, title: '', appendChild(k) { this.kids.push(k); }, setAttribute(k, v) { this[k] = v; }, getAttribute(k) { return this[k] ?? null; }, addEventListener(_, fn) { this.on = fn; } }),
+    getElementById: () => null,
+    querySelector: () => null,
+  });
+  const all = (el) => [el, ...(el.kids || []).flatMap(all)];
+  it('one press sends nothing, nor does a double press; Send it a moment later does, once', () => {
+    resetCrowdQuests();
+    const sent = [];
+    const on = {};
+    const client = { state: 'online', me: { id: 1, crowd: true }, send: (t, d) => sent.push([t, d]), on: (k, fn) => { on[k] = fn; } };
+    const engine = { mode: 'multiplayer', started: true, questState: { active: { [OM]: {} } }, query: (n) => (n === 'realtimeClient' ? client : null), setData() {} };
+    const real = Date.now;
+    let clock = real();
+    Date.now = () => clock;
+    try {
+      const doc = page();
+      crowdQuestsFeature.questLogPanel(OM, engine);
+      on['msg:crowd_quests']({ quests: { [OM]: { n: 2, line: 'Come along.' } }, why: '', wait: 0 });
+      const session = globalThis.groddleCrowdQuests;
+      const press = (label) => all(session.panel(OM, doc)).find((e) => e.textContent === label)?.on();
+      press('Ask in Global Chat');
+      press('Send it');
+      assert.deepEqual(sent, []);
+      press('Not now');
+      assert.equal(all(session.panel(OM, doc)).some((e) => e.textContent === 'Send it'), false);
+      press('Ask in Global Chat');
+      clock += 700;
+      press('Send it');
+      assert.deepEqual(sent, [['crowd_call', { quest: OM }]]);
+    } finally { Date.now = real; resetCrowdQuests(); }
   });
 });

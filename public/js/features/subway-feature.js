@@ -40,14 +40,14 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { KEY_RING_TEXT } from '../key-ring.js?v=e30c444a';
+import { KEY_RING_TEXT } from '../key-ring.js?v=80fc5f3b';
 import { countItem } from '../inventory.js?v=f2b875a0';
 import { isEditableTarget } from '../held-keys.js?v=2adae7f6';
 import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=27f4d8ca';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=e70fb683';
-import { doorsFeature } from './doors-feature.js?v=f8d11142';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=924ecd7a';
+import { doorsFeature } from './doors-feature.js?v=79f7b884';
 import { createMapZoom } from '../map-zoom.js?v=6c8f6b2f';
-import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=102ba740';
+import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=c0a47710';
 import { frameTexture, textureFromUrl } from '../textures.js?v=fd83a729';
 import {
   CAR_FLOOR,
@@ -100,10 +100,10 @@ import {
   stepRide,
   ticketOffer,
   SUBWAY_RIDE,
-} from '../subway.js?v=a5efa28d';
-import { hangAdverts } from '../subway-adverts.js?v=db099350';
+} from '../subway.js?v=78cd4000';
+import { hangAdverts } from '../subway-adverts.js?v=6a3de51c';
 import { gameNow } from '../game-day.js?v=fbd5cf0d';
-import { parseSeasonDate } from '../seasons.js?v=5792a38e';
+import { parseSeasonDate } from '../seasons.js?v=69e99682';
 import { BOARD_ANSWER_MS, SUBWAY_MP_TEXT, applyTrain, riderChanges, trainOf } from '../subway-mp.js?v=ffd57d82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 
@@ -617,6 +617,7 @@ function closeLineMap(engine) {
 
 function chooseStop(engine, id) {
   chosenStop = chosenStop === id ? null : id;
+  if (chosenStop) state = { ...state, picked: true };
   engine.setData('subwayChosen', chosenStop || '');
   if (lineMap) drawLineMap(engine, { focus: id });
 }
@@ -712,7 +713,7 @@ function openLineMap(engine) {
   const list = document.createElement('ol');
   list.className = 'subway-line-stops';
   list.setAttribute('aria-label', 'Stops in order');
-  side.append(now, next, list, mine);
+  side.append(now, next, mine, list);
   body.append(svg, side);
   card.append(head, body);
   el.appendChild(card);
@@ -1020,6 +1021,7 @@ function board(engine) {
   engine.achievement(RIDE_COUNTER, 1);
   if (train && ride.initial && ride.need) announceWaiting(engine);
   else showAnnouncement(engine, announce.boarding(Math.max(1, Math.round((ride.departAt - Date.now()) / 1000))), 5000);
+  if (!state.picked) engine.toast?.(lineText.tip, 6000);
   engine.setData('subwayRiders', train ? train.riders.length : '');
   engine.save();
 }
@@ -1291,6 +1293,7 @@ export const subwayFeature = {
       stop: stationById(s.stop) ? Number(s.stop) : null,
       direction: s.direction === 'backwards' ? 'backwards' : 'forwards',
       inCar: !!s.inCar,
+      ...(s.picked === true ? { picked: true } : {}),
     };
   },
 
