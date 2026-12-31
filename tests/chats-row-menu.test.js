@@ -9,10 +9,10 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=ecedba4a';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=6b9dc212';
 import { createNotifier } from '../public/js/notify.js?v=93a427f6';
-import { MORE_KEYS_LABEL } from '../public/js/ui/context-menu.js?v=e863aa8c';
-import { IM_VERB_ID } from '../public/js/player-im.js?v=92ce4f1b';
+import { MORE_KEYS_LABEL } from '../public/js/ui/context-menu.js?v=b9bc25fb';
+import { IM_VERB_ID } from '../public/js/player-im.js?v=3c7b9619';
 
 function head(buttons) {
   const h = new FakeEl('div');
@@ -99,6 +99,30 @@ describe('a Chats row\'s menu (js/ui/social-drawer.js)', () => {
     assert.equal(m.title, 'Zebra Club');
     assert.deepEqual(m.at, { x: 1200, y: 260 });
     assert.deepEqual(m.rows.map((r) => r.label), ['Open', 'Who is here', 'Manage', 'Close']);
+  });
+
+  it('the "…" of a head: its less used buttons as a menu, each row pressing its button; a hidden one is left out', () => {
+    const pressed = [];
+    const h = t.doc.createElement('div');
+    for (const [id, label, hidden] of [['', 'Who is here'], ['slow', 'Slow mode', true], ['mute', 'Mute'], ['close', 'Close']]) {
+      const b = t.doc.createElement('button');
+      b.textContent = label;
+      if (id) b.setAttribute('data-head-more', id);
+      if (hidden) b.hidden = true;
+      b.click = () => pressed.push(label);
+      h.append(b);
+    }
+    drawer.channel('group:31', { label: 'Yak Club', header: h, section: 'groups' });
+    const more = t.doc.createElement('button');
+    assert.equal(drawer.headMenu('group:31', more), true);
+    const m = menus.at(-1);
+    assert.equal(m.owner, 'head:group:31');
+    assert.equal(m.opener, more);
+    assert.deepEqual(m.rows.map((r) => [r.id, r.label]), [['mute', 'Mute'], ['close', 'Close']]);
+    m.onPick('mute', { row: m.rows[0] });
+    assert.deepEqual(pressed, ['Mute']);
+    assert.equal(drawer.headMenu('group:nobody', more), false);
+    menus.pop();
   });
 
   it('Open opens the conversation (the left click); Close presses its Close; Who is here opens it and asks', () => {

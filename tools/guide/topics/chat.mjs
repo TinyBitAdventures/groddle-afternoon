@@ -161,15 +161,17 @@ export default {
     {
       id: 'peace-and-quiet',
       h: 'Mute, close, block and report',
-      p: ['Too much going on? Every conversation has buttons at its top.'],
+      p: ['Too much going on? Every conversation has buttons at its top, and the three dots there hold the rest.'],
       demo: {
         online: true,
         q: 'pretendstate=global-now',
-        alt: 'A group chat open in the drawer, with the buttons Earlier messages, Who is here, Manage, Mute and Close over it.',
+        alt: 'A group chat open in the drawer, with the buttons Earlier messages and Who is here and three dots over it.',
         setup: [{ click: RAIL('chats') }, { click: '[data-social-chat="group:9901"]' }],
         steps: [
-          { say: 'This is a group\'s chat. Click **Mute**. Its lines still come in, but it stops counting them in red.', point: '[data-groups-mute="group:9901"]', done: { see: '[data-groups-mute="group:9901"][aria-pressed="true"]' } },
-          { say: 'Click **Unmute** to put it back.', point: '[data-groups-mute="group:9901"]', done: { see: '[data-groups-mute="group:9901"][aria-pressed="false"]' } },
+          { say: 'This is a group\'s chat. Click the three dots for more.', point: '[data-groups-more="group:9901"]', done: { see: '[data-player-row="mute"]' } },
+          { say: 'Click **Mute**. Its lines still come in, but it stops counting them in red.', point: '[data-player-row="mute"]', done: { see: '[data-groups-more="group:9901"][data-muted="1"]' } },
+          { say: 'Click the three dots again.', point: '[data-groups-more="group:9901"]', done: { see: '[data-player-row="mute"]' } },
+          { say: 'Click **Unmute** to put it back.', point: '[data-player-row="mute"]', done: { see: '[data-groups-more="group:9901"][data-muted="0"]' } },
           { say: 'Now a name. Click any player\'s name in the chat for their menu. **Block** and **Report** are near the end of it.', point: '[data-social-log="group:9901"] button.social-name', done: { see: '.vm-row[data-vm-tip^="Report "]' } },
         ],
       },

@@ -12886,6 +12886,9 @@ button.social-buddy-what { margin: 0; padding: 0; border: 0; background: none; c
 /* #596: a channel's buttons (Earlier messages, Who is here, Close) wrap whole, never a word inside one, and
    never wider than the head: the head scrolls up and down only (overflow-x above), so no sideways bar. */
 .social-chan-head button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The "…" (Austin 2026-12-30): one line of buttons over the chat; the rest are its menu (js/ui/social-drawer.js openHeadMenu). */
+.social-chan-head [data-head-more] { display: none; }
+.social-chan-head .social-head-more { display: grid; place-items: center; width: 34px; padding: 0; }
 /* The input */
 .social-compose { flex: none; padding: var(--sp-4); border-top: 1px solid var(--border); }
 .social-drawer #local-chat-form { display: flex; align-items: flex-end; gap: var(--sp-2); opacity: 1; }

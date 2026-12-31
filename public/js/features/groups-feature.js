@@ -76,9 +76,9 @@
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fc87e4ae';
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
-import { askWithTick } from '../ui/ask-tick.js?v=00000000';
-import { BUDDY_CHAT_TEXT, buddyChatLabel, isBuddyChat, openBuddyChat } from '../buddy-chats.js?v=00000000';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
+import { askWithTick } from '../ui/ask-tick.js?v=787e4448';
+import { BUDDY_CHAT_TEXT, buddyChatLabel, isBuddyChat, openBuddyChat } from '../buddy-chats.js?v=74ceb18c';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 import {
   CHANNELS,
@@ -120,14 +120,14 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=bd6faef5';
+} from '../groups.js?v=a5a88483';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
-import { appendLinkedText } from '../chat-links.js?v=0f348f89';
+import { appendLinkedText } from '../chat-links.js?v=abc82c0a';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=4f5ec913';
-import { HELPER_TEXT, dressSlow, mayHide, slowOf, slowUntil } from '../chat-helpers.js?v=00000000';
-import { createPlaces } from '../chat-places.js?v=00000000';
+import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=061dd4a0';
+import { HELPER_TEXT, dressSlow, mayHide, slowOf, slowUntil } from '../chat-helpers.js?v=531880be';
+import { createPlaces } from '../chat-places.js?v=529a564d';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
 
@@ -329,6 +329,26 @@ function createSession(engine, client) {
       // #910: Connecting / Reconnecting while the server has not opened this chat on this connection.
       const st = el('small', { class: 'social-chat-note', 'data-groups-state': channel, hidden: true });
       h.append(st, ...(isBuddyChat(gid) ? [] : [w]), ...(mg ? [mg] : []), mu, c);
+      // Austin 2026-12-30: the row over the lines keeps one line; what is pressed now and then is in the "…" (social.headMenu).
+      if (social?.headMenu) {
+        if (mg && !isBuddyChat(gid)) mg.setAttribute('data-head-more', 'manage');
+        mu.setAttribute('data-head-more', 'mute');
+        c.setAttribute('data-head-more', 'close');
+        const more = el('button', { type: 'button', class: 'social-head-more', 'data-groups-more': channel, 'aria-haspopup': 'menu', 'aria-label': GROUP_TEXT.more, title: GROUP_TEXT.more });
+        more.innerHTML = SW_ICON.more;
+        // A press never takes the keyboard from the world, and the press that shuts the menu doesn't open it again.
+        let shut = false;
+        more.addEventListener('pointerdown', (e) => {
+          if (e.button === 0) e.preventDefault?.();
+          shut = social.menuShutBy?.(e.timeStamp) === true;
+        });
+        more.addEventListener('click', (e) => {
+          const keys = e.detail === 0;
+          if (keys || !shut) social.headMenu(channel, more, { keys });
+          shut = false;
+        });
+        h.append(more);
+      }
       if (historyKey(channel)) {
         // The site keeps every line: scroll back past the server's last CHAT_LINES (ChatHistory).
         const e = el('button', { type: 'button', 'data-groups-earlier': channel }, EARLIER_TEXT.more);
@@ -338,6 +358,7 @@ function createSession(engine, client) {
       // I922: slow mode, for the team and its chat helpers.
       if (deletableChannel(channel)) {
         const sl = el('button', { type: 'button', 'data-groups-slow': channel, hidden: true }, HELPER_TEXT.slow);
+        if (social?.headMenu) sl.setAttribute('data-head-more', 'slow');
         sl.addEventListener('click', () => slowPress(channel, sl));
         h.insertBefore(sl, mu);
       }
@@ -496,6 +517,7 @@ function createSession(engine, client) {
         mu.textContent = muted ? GROUP_TEXT.unmute : GROUP_TEXT.mute;
         mu.setAttribute('aria-pressed', String(muted));
       }
+      head.querySelector?.('[data-groups-more]')?.setAttribute('data-muted', muted ? '1' : '0');
       const sl = head.querySelector?.('[data-groups-slow]');
       if (sl) dressSlow(sl, list?.chatHelp, ch);
       if (handed.get(ch) === sig && social.has(ch)) return;

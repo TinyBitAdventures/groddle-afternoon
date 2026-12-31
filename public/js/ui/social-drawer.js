@@ -2742,6 +2742,34 @@ export function mountSocialDrawer({
     if (opened) drawerMenu = `chat:${id}`;
     return opened;
   }
+  /**
+   * The "…" of a conversation's head (Austin 2026-12-30: Slow mode, Mute and Close took a second row over the chat): a menu of the
+   * head's buttons marked data-head-more, which style.css keeps out of the row. Each row presses its button, so a button's words,
+   * its tip and whether it is there at all stay the button's own.
+   */
+  function openHeadMenu(id, opener, { keys = false } = {}) {
+    const t = tabs.get(id);
+    const menu = contextMenu?.();
+    if (!t || !menu) return false;
+    const rows = [...(t.header?.querySelectorAll?.('[data-head-more]') || [])]
+      .filter((b) => !b.hidden && !b.disabled)
+      .map((b) => ({ id: b.getAttribute('data-head-more'), label: String(b.textContent || '').trim(), tip: b.title || '', focusBack: false, run: () => b.click() }));
+    if (!rows.length) return false;
+    // Under the button, so it and the row's other buttons stay in sight.
+    const r = opener.getBoundingClientRect?.();
+    const opened = menu.open({
+      title: t.label,
+      rows,
+      anchor: r ? { right: r.left - 6, top: r.bottom + 4 } : opener,
+      keys,
+      opener,
+      findOpener: () => (opener.isConnected ? opener : null),
+      owner: `head:${id}`,
+      onPick: (rowId, { row: picked }) => picked?.run?.(),
+    });
+    if (opened) drawerMenu = `head:${id}`;
+    return opened;
+  }
   const chatMenuOf = (rowOf) => ({
     rowOf,
     isOpenFor: (row) => {
@@ -3433,6 +3461,10 @@ export function mountSocialDrawer({
       },
     } : null,
     /** A tab's lines all at once (a channel's history on joining). */
+    /** The "…" of a channel's head: its less used buttons as a menu (openHeadMenu). */
+    headMenu: openHeadMenu,
+    /** Whether this press just shut the drawer's menu (its opener then leaves it shut). */
+    menuShutBy: (at) => contextMenu?.()?.closedByPressAt?.() === at,
     setLines(id, lines = []) {
       const t = tabs.get(id);
       if (!t || t.kind !== 'chat') return false;

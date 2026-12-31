@@ -12,10 +12,10 @@
 
 import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=bbb92ee0';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=7e69c961';
+import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=d93172fe';
 import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=69600f67';
-import { buddyChatLabel, isBuddyChat, normalizeBuddyChats } from './buddy-chats.js?v=00000000';
-import { helpOf } from './chat-helpers.js?v=00000000';
+import { buddyChatLabel, isBuddyChat, normalizeBuddyChats } from './buddy-chats.js?v=74ceb18c';
+import { helpOf } from './chat-helpers.js?v=531880be';
 import { groupMode } from './group-privacy.js?v=fc87e4ae';
 
 /** config_prod.js:39 max_groups. */
@@ -135,6 +135,7 @@ export const GROUP_TEXT = Object.freeze({
   // Mute (Austin 2026-12-02): a muted chat stays open and keeps its lines, without counting on the Chats button.
   mute: 'Mute',
   unmute: 'Unmute',
+  more: 'More for this chat',
   muted: 'Muted',
   declined: (group) => `You declined ${group}.`,
   // hallux #3: an administrator leaving names who takes over (Groups::heirOf, group.js get_promote_candidate);
