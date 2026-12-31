@@ -169,7 +169,7 @@ describe('G808: the rings, as pure rules', () => {
     for (const v of Object.values(MARK_TEXT)) assert.doesNotMatch(typeof v === 'function' ? v(2, 'top left') : v, /—/);
     assert.equal(MARK_TEXT.help, 'Drag around the problem to circle it, or tap to drop a ring. Up to 3.');
     assert.equal(MARK_TEXT.helpKeys, 'Keys: arrows move it, Shift+arrows size it.');
-    assert.equal(MARK_TEXT.title, 'Circle the spot');
+    assert.equal(MARK_TEXT.title, 'Mark the spot');
     assert.equal(MARK_TEXT.count(2), '2 of 3');
   });
 });
@@ -259,7 +259,7 @@ describe('G808: marking in the big picture view', () => {
     return { doc, host, box, saved, layer: byData(box.root, 'pictureMarksLayer'), bar: byData(box.root, 'pictureMarks') };
   }
 
-  it('shows the bar under the picture, marking on: Circle the spot, Circle, N of 3, Undo, Clear, Done and the help line', () => {
+  it('shows the bar under the picture, marking on: Mark the spot, Circle, Box, Draw, N of 3, Undo, Clear, Done and the help line', () => {
     const { box, bar, layer } = stage();
     assert.ok('markable' in box.root.dataset && 'marking' in box.root.dataset);
     assert.equal(bar.hidden, false);
@@ -270,7 +270,7 @@ describe('G808: marking in the big picture view', () => {
     assert.equal(byData(bar, 'pictureMarksCount').textContent, '0 of 3');
     assert.equal(byData(bar, 'pictureMarksUndo').disabled, true);
     assert.equal(byData(bar, 'pictureMarksClear').disabled, true);
-    assert.match(bar.textContent, /Circle the spot.*Circle.*0 of 3.*Undo.*Clear.*Done.*Drag around the problem to circle it, or tap to drop a ring\. Up to 3\. Keys: arrows move it, Shift\+arrows size it\./);
+    assert.match(bar.textContent, /Mark the spot.*Circle.*Box.*Draw.*0 of 3.*Undo.*Clear.*Done.*Drag around the problem to circle it, or tap to drop a ring\. Up to 3\. Keys: arrows move it, Shift\+arrows size it\./);
     assert.equal(layer.getAttribute('role'), 'application');
     assert.equal(layer.getAttribute('tabindex'), '0');
     assert.equal(layer.getAttribute('viewBox'), '0 0 1280 720');

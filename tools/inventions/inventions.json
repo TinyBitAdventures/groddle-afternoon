@@ -6494,7 +6494,7 @@
     },
     {
       "id": "report-picture-rings",
-      "title": "Circle the spot: a report's picture can carry up to three red rings, drawn in its big view with a drag or a tap (or the keys), drawn into the JPEG that is sent and shown on its thumbnail, in the game in both skins and in the phone companion (#49).",
+      "title": "Mark the spot: a report's picture can carry up to three red marks (rings; since I1319, 2026-12-31, boxes pulled by their corners and drawn lines too), made in its big view with a drag or a tap (or the keys), drawn into the JPEG that is sent and shown on its thumbnail, in the game in both skins and in the phone companion (#49).",
       "kind": "UI",
       "status": "kept",
       "where": [

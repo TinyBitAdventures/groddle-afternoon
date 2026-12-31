@@ -312,6 +312,8 @@ p { margin: 0; }
 .picture-marks-btn:disabled { opacity: 0.5; cursor: default; }
 .picture-marks-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .picture-marks-icon { display: inline-block; width: 0.85em; height: 0.85em; box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; }
+.picture-marks-icon.is-box { border-radius: 2px; }
+.picture-marks-squiggle { display: block; width: 0.95em; height: 0.95em; }
 .picture-marks-count, .picture-marks-help { font-weight: 600; opacity: 0.8; }
 .picture-marks-help { flex: 1 0 100%; margin: 0; text-align: center; font-size: 0.9em; }
 .picture-marks-keys { display: none; }

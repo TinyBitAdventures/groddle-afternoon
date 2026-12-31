@@ -1239,6 +1239,8 @@ const STYLE = `
 .picture-marks { position: absolute; left: 50%; bottom: var(--lb-b); transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); width: max-content; max-width: calc(100vw - var(--lb-l) - var(--lb-r)); box-sizing: border-box; margin: 0; padding: var(--space-2) var(--space-4); animation: picture-marks-in var(--motion-med) var(--ease-out); }
 .picture-marks-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); margin: 0; }
 .picture-marks-icon { display: inline-block; width: 0.85em; height: 0.85em; box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; }
+.picture-marks-icon.is-box { border-radius: 2px; }
+.picture-marks-squiggle { display: block; width: 0.95em; height: 0.95em; }
 .picture-marks-help { flex: 1 0 100%; margin: 0; text-align: center; }
 .picture-marks-live { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @keyframes picture-marks-in { from { opacity: 0; } to { opacity: 1; } }

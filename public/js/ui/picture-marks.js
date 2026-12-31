@@ -11,6 +11,11 @@
  *   Keys on the picture: Enter or Space drops a ring in the middle, the arrows move the chosen ring,
  *   Shift+arrows size it, Tab goes to the next ring (and on out after the last), Delete removes it,
  *   Ctrl+Z (Cmd+Z) undoes. A polite live line says where the ring is ("Ring 1, top left.").
+ * - I1319 (Austin 2026-12-31): beside Circle, Box and Draw. A mark is a ring unless it has a `kind`:
+ *   'box' (the same x, y, rx, ry, its outline drawn) or 'line' (`pts`, the drawn points as shares, its
+ *   x, y, rx, ry the box round them). A box is dragged out, then pulled by its corners; a line follows the
+ *   mouse or finger, is smoothed (smoothLine) and stops at MARKS.lineMost. The keys move and size all
+ *   three the same way. Three marks a picture in all.
  * - Rings are kept as shares of the picture (x, y the middle, rx, ry the half width and height),
  *   beside the untouched picture (createMarkBook). Done draws them into a JPEG (bakeMarks, through
  *   paintRings, a pure pixel painter) which the thumbnail shows and Send sends, so the site, the
@@ -45,6 +50,13 @@ export const MARKS = Object.freeze({
   grow: 0.12,
   /** A press that moves less than this (screen px) is a tap. */
   slop: 6,
+  /** I1319: how long a drawn line may get, in lengths of the picture's shorter side (it cannot cover the picture). */
+  lineMost: 3.5,
+  /** The points of a drawn line stand this far apart, a share of the shorter side. */
+  lineStep: 0.012,
+  /** How near a box's corner (screen px) a press takes hold of it: a mouse, a finger. */
+  grab: 12,
+  grabTouch: 24,
   /** How many changes Undo goes back through. */
   undo: 30,
 });
@@ -54,26 +66,35 @@ export const MARK_COLOURS = Object.freeze({ ring: '#ee2222', edge: '#ffffff' });
 
 /** The words (plain, no dashes). */
 export const MARK_TEXT = Object.freeze({
-  title: 'Circle the spot',
+  title: 'Mark the spot',
   circle: 'Circle',
   circleLabel: 'Circle the spot on the picture',
+  box: 'Box',
+  boxLabel: 'Draw a box on the picture',
+  line: 'Draw',
+  lineLabel: 'Draw a line on the picture',
   count: (n, of = MARKS.max) => `${n} of ${of}`,
   undo: 'Undo',
   undoLabel: 'Undo the last change (Ctrl+Z)',
   clear: 'Clear',
-  clearLabel: 'Take every ring off',
+  clearLabel: 'Take every mark off',
   done: 'Done',
-  doneLabel: 'Done: keep the rings and go back',
+  doneLabel: 'Done: keep the marks and go back',
   help: 'Drag around the problem to circle it, or tap to drop a ring. Up to 3.',
+  helpBox: 'Drag a box over the problem, then pull its corners to fit. Up to 3 marks.',
+  helpLine: 'Hold and draw: the line follows your mouse or finger. Up to 3 marks.',
   helpKeys: 'Keys: arrows move it, Shift+arrows size it.',
-  layer: 'The picture. Enter drops a ring in the middle, the arrows move it, Shift and the arrows size it, Tab goes to the next ring, Delete removes it.',
+  layer: 'The picture. Enter drops a ring or a box in the middle, the arrows move it, Shift and the arrows size it, Tab goes to the next mark, Delete removes it.',
   ring: (n, where) => `Ring ${n}, ${where}.`,
-  removed: (left) => (left ? `Ring removed. ${left} left.` : 'Ring removed.'),
-  cleared: 'Every ring is off.',
+  mark: (kind, n, where) => `${{ box: 'Box', line: 'Line' }[kind] || 'Ring'} ${n}, ${where}.`,
+  removed: (left) => (left ? `Mark removed. ${left} left.` : 'Mark removed.'),
+  cleared: 'Every mark is off.',
   undone: 'Undone.',
-  full: 'That is 3 rings, the most a picture takes. Undo or Clear to draw another.',
+  full: 'That is 3 marks, the most a picture takes. Undo or Clear to draw another.',
+  lineTap: 'Hold and move to draw a line.',
+  lineKeys: 'A line needs a mouse or a finger. Circle and Box work with the keys.',
   tag: (n) => (n === 1 ? '1 mark' : `${n} marks`),
-  uiCleared: 'The picture changed, so its rings were cleared.',
+  uiCleared: 'The picture changed, so its marks were cleared.',
 });
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -109,6 +130,80 @@ export function dragRing(x0, y0, x1, y1, w, h) {
   return clampRing({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, rx: Math.abs(b.x - a.x) / 2, ry: Math.abs(b.y - a.y) / 2 }, w, h);
 }
 
+const lineOf = (ring) => (ring?.kind === 'line' && Array.isArray(ring.pts) && ring.pts.length > 1 ? ring.pts : null);
+
+/** PURE (I1319): a mark kept on the picture. A ring or a box as clampRing; a line slides back on, its points with it. */
+export function clampMark(mark, w = 1, h = 1) {
+  const pts = lineOf(mark);
+  if (!pts) return { ...clampRing(mark, w, h), ...(mark?.kind === 'box' ? { kind: 'box' } : {}) };
+  const xs = pts.map((p) => num(p[0]));
+  const ys = pts.map((p) => num(p[1]));
+  const span = (v) => [Math.min(...v), Math.max(...v)];
+  const slide = ([lo, hi]) => (hi - lo > 1 ? 0.5 - (lo + hi) / 2 : lo < 0 ? -lo : hi > 1 ? 1 - hi : 0);
+  const [x0, x1] = span(xs);
+  const [y0, y1] = span(ys);
+  const dx = slide([x0, x1]);
+  const dy = slide([y0, y1]);
+  return {
+    x: (x0 + x1) / 2 + dx, y: (y0 + y1) / 2 + dy, rx: (x1 - x0) / 2, ry: (y1 - y0) / 2,
+    kind: 'line', pts: pts.map((p, i) => [clamp(xs[i] + dx, 0, 1), clamp(ys[i] + dy, 0, 1)]),
+  };
+}
+
+/** PURE (I1319): a box, from one corner to the other (shares): dragRing's, with `kind`. */
+export function dragBox(x0, y0, x1, y1, w, h) {
+  return { ...dragRing(x0, y0, x1, y1, w, h), kind: 'box' };
+}
+
+/** PURE: a box's corners in shares, clockwise from the top left (a pull keeps the opposite one, (i + 2) % 4). */
+export function boxCorners(b) {
+  return [[b.x - b.rx, b.y - b.ry], [b.x + b.rx, b.y - b.ry], [b.x + b.rx, b.y + b.ry], [b.x - b.rx, b.y + b.ry]];
+}
+
+/** PURE: a drawn line's length, in lengths of the picture's shorter side. */
+export function lineLength(pts, w, h) {
+  const short = Math.max(1, Math.min(num(w, 1), num(h, 1)));
+  let sum = 0;
+  for (let i = 1; i < (pts?.length || 0); i++) sum += Math.hypot((pts[i][0] - pts[i - 1][0]) * w, (pts[i][1] - pts[i - 1][1]) * h);
+  return sum / short;
+}
+
+/**
+ * PURE (I1319): a drawn line made easy to read: cut at MARKS.lineMost, its points set evenly
+ * (MARKS.lineStep apart) and each averaged with its neighbours, so a shaky hand still reads. The two
+ * ends stay where they were drawn. Shares in, shares out.
+ */
+export function smoothLine(pts, w = 1, h = 1) {
+  const src = (pts || []).map((p) => [clamp(num(p[0]), 0, 1) * w, clamp(num(p[1]), 0, 1) * h]);
+  if (src.length < 2) return src.map(([x, y]) => [x / w, y / h]);
+  const short = Math.max(1, Math.min(w, h));
+  const gap = MARKS.lineStep * short;
+  const most = MARKS.lineMost * short;
+  const out = [src[0]];
+  let last = src[0];
+  let gone = 0;
+  let since = 0;
+  for (let i = 1; i < src.length && gone < most; i++) {
+    let left = Math.hypot(src[i][0] - last[0], src[i][1] - last[1]);
+    while (since + left >= gap && gone < most) {
+      const k = (gap - since) / left;
+      last = [last[0] + (src[i][0] - last[0]) * k, last[1] + (src[i][1] - last[1]) * k];
+      left -= gap - since;
+      since = 0;
+      gone += gap;
+      out.push(last);
+    }
+    since += left;
+    last = src[i];
+  }
+  if (gone < most && since > 0) out.push(last);
+  let even = out;
+  for (let pass = 0; pass < 3; pass++) {
+    even = even.map((p, i) => (i === 0 || i === even.length - 1 ? p : [0, 1].map((c) => (even[i - 1][c] + 2 * p[c] + even[i + 1][c]) / 4)));
+  }
+  return even.map(([x, y]) => [x / w, y / h]);
+}
+
 /** PURE: whether a press that moved dx, dy screen px is a tap (not a drag). */
 export function isTap(dx, dy, slop = MARKS.slop) {
   return Math.hypot(num(dx), num(dy)) < slop;
@@ -137,8 +232,8 @@ export function ringStroke(w, h) {
 export function tidyRings(rings, w = 1, h = 1) {
   const r4 = (v) => Math.round(v * 10000) / 10000;
   return (Array.isArray(rings) ? rings : []).slice(0, MARKS.max).map((r) => {
-    const c = clampRing(r, w, h);
-    return { x: r4(c.x), y: r4(c.y), rx: r4(c.rx), ry: r4(c.ry) };
+    const c = clampMark(r, w, h);
+    return { x: r4(c.x), y: r4(c.y), rx: r4(c.rx), ry: r4(c.ry), ...(c.kind ? { kind: c.kind } : {}), ...(c.pts ? { pts: c.pts.map((p) => p.map(r4)) } : {}) };
   });
 }
 
@@ -151,7 +246,8 @@ export function sameRings(a, b) {
  * PURE: what a key on the picture does. `state` { rings, sel } (sel: the chosen ring, -1 none),
  * `key` the KeyboardEvent key, `mods` { shift, ctrl, meta }, the picture's w x h. Returns
  * { rings, sel, handled, change } with change one of add, move, size, select, remove, undo, full
- * or '' (not handled: the key goes on, as Tab does after the last ring).
+ * or '' (not handled: the key goes on, as Tab does after the last ring). `state.tool` ('box', 'line',
+ * else a ring) is what Enter drops; a line cannot be drawn with the keys ('noline').
  */
 export function ringKey(state, key, mods = {}, w = 1, h = 1) {
   const rings = (state?.rings || []).map((r) => ({ ...r }));
@@ -164,7 +260,8 @@ export function ringKey(state, key, mods = {}, w = 1, h = 1) {
   if (ctrl || meta) return none;
   if (key === 'Enter' || key === ' ') {
     if (rings.length >= MARKS.max) return out('full');
-    rings.push(tapRing(0.5, 0.5, w, h));
+    if (state?.tool === 'line') return out('noline');
+    rings.push({ ...tapRing(0.5, 0.5, w, h), ...(state?.tool === 'box' ? { kind: 'box' } : {}) });
     sel = rings.length - 1;
     return out('add');
   }
@@ -188,16 +285,26 @@ export function ringKey(state, key, mods = {}, w = 1, h = 1) {
     sel = 0;
   }
   const r = rings[sel];
+  const pts = lineOf(r);
+  if (pts) {
+    const grow = (d) => (d > 0 ? 1 + MARKS.grow : 1 / (1 + MARKS.grow));
+    const kx = shift && dir[0] ? grow(dir[0]) : 1;
+    const ky = shift && dir[1] ? grow(-dir[1]) : 1;
+    // As long as it may get, a line grows no more.
+    const next = pts.map(([x, y]) => (shift ? [r.x + (x - r.x) * kx, r.y + (y - r.y) * ky] : [x + dir[0] * MARKS.step, y + dir[1] * MARKS.step]));
+    if (!shift || kx < 1 || ky < 1 || lineLength(next, w, h) <= MARKS.lineMost) rings[sel] = clampMark({ ...r, pts: next }, w, h);
+    return out(shift ? 'size' : 'move');
+  }
   if (shift) {
     // Right and Up make it bigger; Left and Down smaller (across for Left and Right, up and down for the others).
     if (dir[0]) r.rx *= dir[0] > 0 ? 1 + MARKS.grow : 1 / (1 + MARKS.grow);
     else r.ry *= dir[1] < 0 ? 1 + MARKS.grow : 1 / (1 + MARKS.grow);
-    rings[sel] = clampRing(r, w, h);
+    rings[sel] = clampMark(r, w, h);
     return out('size');
   }
   r.x += dir[0] * MARKS.step;
   r.y += dir[1] * MARKS.step;
-  rings[sel] = clampRing(r, w, h);
+  rings[sel] = clampMark(r, w, h);
   return out('move');
 }
 
@@ -217,7 +324,58 @@ export function paintRings(data, w, h, rings, colours = MARK_COLOURS) {
   const half = core / 2;
   const outer = half + edge;
   let painted = 0;
+  /** One pixel, `dist` from the middle of the stroke: its white edge, then its red. */
+  const paint = (px, py, dist) => {
+    const all = clamp(outer + 0.5 - dist, 0, 1);
+    if (all <= 0) return;
+    const mid = clamp(half + 0.5 - dist, 0, 1);
+    const i = (py * W + px) * 4;
+    for (let c = 0; c < 3; c++) {
+      let p = data[i + c];
+      p = p + (white[c] - p) * all;
+      p = p + (red[c] - p) * mid;
+      data[i + c] = Math.round(p);
+    }
+    data[i + 3] = 255;
+    painted += 1;
+  };
+  /** I1319: a stroke along points (a drawn line, a box's outline): each pixel by its nearest piece, painted once. */
+  const paintPath = (pts) => {
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const reach = outer + 1;
+    const x0 = Math.max(0, Math.floor(Math.min(...xs) - reach));
+    const x1 = Math.min(W - 1, Math.ceil(Math.max(...xs) + reach));
+    const y0 = Math.max(0, Math.floor(Math.min(...ys) - reach));
+    const y1 = Math.min(H - 1, Math.ceil(Math.max(...ys) + reach));
+    if (x1 < x0 || y1 < y0) return;
+    const wide = x1 - x0 + 1;
+    const near = new Float32Array(wide * (y1 - y0 + 1)).fill(Infinity);
+    for (let s = 1; s < pts.length; s++) {
+      const [ax, ay] = pts[s - 1];
+      const [bx, by] = pts[s];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const len2 = dx * dx + dy * dy || 1;
+      for (let py = Math.max(y0, Math.floor(Math.min(ay, by) - reach)); py <= Math.min(y1, Math.ceil(Math.max(ay, by) + reach)); py++) {
+        for (let px = Math.max(x0, Math.floor(Math.min(ax, bx) - reach)); px <= Math.min(x1, Math.ceil(Math.max(ax, bx) + reach)); px++) {
+          const ux = px + 0.5 - ax;
+          const uy = py + 0.5 - ay;
+          const t = clamp((ux * dx + uy * dy) / len2, 0, 1);
+          const dist = Math.hypot(ux - t * dx, uy - t * dy);
+          const at = (py - y0) * wide + px - x0;
+          if (dist < near[at]) near[at] = dist;
+        }
+      }
+    }
+    for (let at = 0; at < near.length; at++) if (near[at] <= reach) paint(x0 + (at % wide), y0 + Math.floor(at / wide), near[at]);
+  };
   for (const ring of tidyRings(rings, W, H)) {
+    if (ring.kind) {
+      const path = ring.kind === 'line' ? ring.pts : [...boxCorners(ring), boxCorners(ring)[0]];
+      paintPath(path.map(([x, y]) => [x * W, y * H]));
+      continue;
+    }
     const cx = ring.x * W;
     const cy = ring.y * H;
     const rx = Math.max(1, ring.rx * W);
@@ -234,19 +392,7 @@ export function paintRings(data, w, h, rings, colours = MARK_COLOURS) {
         if (d < 1e-6) continue;
         // The distance to the ellipse in pixels, near enough for a stroke: (d - 1) over the gradient of d.
         const grad = Math.hypot(u / rx, v / ry) / d;
-        const dist = Math.abs((d - 1) / grad);
-        const all = clamp(outer + 0.5 - dist, 0, 1);
-        if (all <= 0) continue;
-        const mid = clamp(half + 0.5 - dist, 0, 1);
-        const i = (py * W + px) * 4;
-        for (let c = 0; c < 3; c++) {
-          let p = data[i + c];
-          p = p + (white[c] - p) * all;
-          p = p + (red[c] - p) * mid;
-          data[i + c] = Math.round(p);
-        }
-        data[i + 3] = 255;
-        painted += 1;
+        paint(px, py, Math.abs((d - 1) / grad));
       }
     }
   }
@@ -392,14 +538,22 @@ export function createMarker({ doc, root, frame, size = () => ({ w: 1, h: 1 }), 
   const title = e('strong', { class: 'picture-marks-title' }, T.title);
   const circle = e('button', { type: 'button', class: 'picture-marks-btn picture-marks-circle', 'aria-pressed': 'false', 'aria-label': T.circleLabel, title: T.circleLabel, 'data-picture-marks-circle': '' });
   circle.append(e('span', { class: 'picture-marks-icon', 'aria-hidden': 'true' }), doc.createTextNode(T.circle));
+  const boxBtn = e('button', { type: 'button', class: 'picture-marks-btn', 'aria-pressed': 'false', 'aria-label': T.boxLabel, title: T.boxLabel, 'data-picture-marks-box': '' });
+  boxBtn.append(e('span', { class: 'picture-marks-icon is-box', 'aria-hidden': 'true' }), doc.createTextNode(T.box));
+  const lineBtn = e('button', { type: 'button', class: 'picture-marks-btn', 'aria-pressed': 'false', 'aria-label': T.lineLabel, title: T.lineLabel, 'data-picture-marks-line': '' });
+  const squiggle = svgEl(doc, 'svg', { class: 'picture-marks-squiggle', viewBox: '0 0 16 16', width: 14, height: 14, 'aria-hidden': 'true', focusable: 'false' });
+  squiggle.append(svgEl(doc, 'path', { d: 'M1.5 12 C4 1 7 3 8 8 S12 15 14.5 4', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+  lineBtn.append(squiggle, doc.createTextNode(T.line));
+  const TOOLS = { ring: circle, box: boxBtn, line: lineBtn };
   const count = e('span', { class: 'picture-marks-count', 'data-picture-marks-count': '' });
   const undo = e('button', { type: 'button', class: 'picture-marks-btn', 'aria-label': T.undoLabel, title: T.undoLabel, 'data-picture-marks-undo': '' }, T.undo);
   const clear = e('button', { type: 'button', class: 'picture-marks-btn', 'aria-label': T.clearLabel, title: T.clearLabel, 'data-picture-marks-clear': '' }, T.clear);
   const doneBtn = e('button', { type: 'button', class: 'picture-marks-btn is-go', title: T.doneLabel, 'data-picture-marks-done': '' }, T.done);
   const help = e('p', { id: `${id}-help`, class: 'picture-marks-help' });
-  help.append(doc.createTextNode(`${T.help} `), e('span', { class: 'picture-marks-keys' }, T.helpKeys));
+  const helpWords = e('span', {}, T.help);
+  help.append(helpWords, doc.createTextNode(' '), e('span', { class: 'picture-marks-keys' }, T.helpKeys));
   const liveLine = e('p', { class: 'picture-marks-live', role: 'status', 'aria-live': 'polite', 'data-picture-marks-live': '' });
-  bar.append(title, circle, count, undo, clear, doneBtn, help, liveLine);
+  bar.append(title, circle, boxBtn, lineBtn, count, undo, clear, doneBtn, help, liveLine);
   layer.hidden = true;
   frame.append(layer);
   root.append(bar);
@@ -409,6 +563,7 @@ export function createMarker({ doc, root, frame, size = () => ({ w: 1, h: 1 }), 
   let history = [];
   let sel = -1;
   let marking = false;
+  let tool = 'ring';
   let lastChange = '';
   let press = null;
   let draft = null;
@@ -418,7 +573,7 @@ export function createMarker({ doc, root, frame, size = () => ({ w: 1, h: 1 }), 
     return { w: Math.max(1, num(s.w, 1)), h: Math.max(1, num(s.h, 1)) };
   };
   const say = (line) => { liveLine.textContent = line || ''; };
-  const placeWords = (i) => T.ring(i + 1, ringPlace(rings[i]));
+  const placeWords = (i) => T.mark(rings[i].kind, i + 1, ringPlace(rings[i]));
 
   function ringNode(r, i, { w, h }, extra = '') {
     const { core, edge } = ringStroke(w, h);
@@ -429,6 +584,26 @@ export function createMarker({ doc, root, frame, size = () => ({ w: 1, h: 1 }), 
     const g = svgEl(doc, 'g', { class: `picture-mark${extra}`, 'data-picture-mark': extra ? null : String(i) });
     if (!extra && i === sel) g.setAttribute('data-selected', '');
     const gap = core / 2 + edge + Math.max(3, core);
+    if (r.kind) {
+      const pts = lineOf(r);
+      const shape = (more, grow = 0) => (pts
+        ? svgEl(doc, 'polyline', { points: pts.map(([x, y]) => `${Math.round(x * w * 10) / 10},${Math.round(y * h * 10) / 10}`).join(' '), fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...more })
+        : svgEl(doc, 'rect', { x: cx - rx - grow, y: cy - ry - grow, width: (rx + grow) * 2, height: (ry + grow) * 2, fill: 'none', 'stroke-linejoin': 'round', ...more }));
+      // The chosen line's dashes run round the box it fills, as a ring's run round the ring.
+      const around = svgEl(doc, 'rect', { class: 'picture-mark-focus', x: cx - rx - gap, y: cy - ry - gap, width: (rx + gap) * 2, height: (ry + gap) * 2, fill: 'none', 'stroke-width': Math.max(2, core * 0.6) });
+      g.append(
+        around,
+        shape({ class: 'picture-mark-edge', stroke: MARK_COLOURS.edge, 'stroke-width': core + edge * 2 }),
+        shape({ class: 'picture-mark-core', stroke: MARK_COLOURS.ring, 'stroke-width': core }),
+      );
+      // A box's corners, to pull: the same size on screen however far the picture is shrunk.
+      if (!pts && marking) {
+        const shown = layer.getBoundingClientRect?.()?.width;
+        const knob = Math.max(core * 1.2, shown > 0 ? (7 * w) / shown : core * 2);
+        for (const [x, y] of boxCorners(r)) g.append(svgEl(doc, 'circle', { class: 'picture-mark-corner', cx: x * w, cy: y * h, r: knob, fill: MARK_COLOURS.edge, stroke: MARK_COLOURS.ring, 'stroke-width': knob * 0.4 }));
+      }
+      return g;
+    }
     g.append(
       svgEl(doc, 'ellipse', { class: 'picture-mark-focus', cx, cy, rx: rx + gap, ry: ry + gap, fill: 'none', 'stroke-width': Math.max(2, core * 0.6) }),
       svgEl(doc, 'ellipse', { class: 'picture-mark-edge', cx, cy, rx, ry, fill: 'none', stroke: MARK_COLOURS.edge, 'stroke-width': core + edge * 2 }),
@@ -441,8 +616,8 @@ export function createMarker({ doc, root, frame, size = () => ({ w: 1, h: 1 }), 
     const d = dims();
     layer.setAttribute('viewBox', `0 0 ${d.w} ${d.h}`);
     layer.setAttribute('data-count', String(rings.length));
-    const nodes = rings.map((r, i) => ringNode(r, i, d));
-    if (draft) nodes.push(ringNode(draft, -1, d, ' is-draft'));
+    const nodes = rings.map((r, i) => ringNode(draft && press?.pull?.i === i ? draft : r, i, d));
+    if (draft && !press?.pull) nodes.push(ringNode(draft, -1, d, ' is-draft'));
     layer.replaceChildren(...nodes);
     count.textContent = T.count(rings.length);
     undo.disabled = !history.length;
@@ -462,7 +637,7 @@ export function createMarker({ doc, root, frame, size = () => ({ w: 1, h: 1 }), 
   function add(ring) {
     if (rings.length >= MARKS.max) { say(T.full); return false; }
     const { w, h } = dims();
-    change([...rings, clampRing(ring, w, h)], rings.length, 'add');
+    change([...rings, clampMark(ring, w, h)], rings.length, 'add');
     say(placeWords(sel));
     return true;
   }
@@ -487,10 +662,42 @@ export function createMarker({ doc, root, frame, size = () => ({ w: 1, h: 1 }), 
     const want = Boolean(on) && Boolean(holder);
     marking = want;
     setFlag(root, 'data-marking', want);
-    circle.setAttribute('aria-pressed', want ? 'true' : 'false');
+    for (const [k, b] of Object.entries(TOOLS)) b.setAttribute('aria-pressed', want && k === tool ? 'true' : 'false');
+    helpWords.textContent = { box: T.helpBox, line: T.helpLine }[tool] || T.help;
     if (want) layer.setAttribute('tabindex', '0');
     else layer.removeAttribute?.('tabindex');
     setMode(want);
+  }
+
+  /** A tool's button: that tool, or marking off when it was already the one in hand (the picture is a picture again). */
+  function pickTool(next) {
+    const same = marking && tool === next;
+    tool = next;
+    setMarking(!same);
+    draw();
+  }
+
+  /** The box corner under a press ({ i, away: the corner that stays }), the chosen box's first. */
+  function cornerAt(ev) {
+    const r = layer.getBoundingClientRect?.();
+    if (!r?.width || !r?.height) return null;
+    const reach = ev.pointerType === 'touch' ? MARKS.grabTouch : MARKS.grab;
+    let best = null;
+    rings.forEach((b, i) => {
+      if (b.kind !== 'box') return;
+      const corners = boxCorners(b);
+      corners.forEach(([x, y], c) => {
+        const far = Math.hypot(r.left + x * r.width - ev.clientX, r.top + y * r.height - ev.clientY) - (i === sel ? 1 : 0);
+        if (far < reach && (!best || far < best.far)) best = { i, c, far, away: corners[(c + 2) % 4] };
+      });
+    });
+    return best;
+  }
+
+  /** The box a corner pulled to p makes: the far corner stays where it is. */
+  function pulled({ away }, p) {
+    const { w, h } = dims();
+    return { ...clampRing({ x: (away[0] + p.x) / 2, y: (away[1] + p.y) / 2, rx: Math.abs(p.x - away[0]) / 2, ry: Math.abs(p.y - away[1]) / 2 }, w, h), kind: 'box' };
   }
 
   function show(next) {
@@ -526,16 +733,34 @@ export function createMarker({ doc, root, frame, size = () => ({ w: 1, h: 1 }), 
     ev.preventDefault?.();
     ev.stopPropagation?.();
     layer.setPointerCapture?.(ev.pointerId);
-    press = { id: ev.pointerId, cx: ev.clientX, cy: ev.clientY, ...at(ev) };
+    press = { id: ev.pointerId, cx: ev.clientX, cy: ev.clientY, ...at(ev), pull: cornerAt(ev) };
+    press.pts = tool === 'line' && !press.pull ? [[press.x, press.y]] : null;
     draft = null;
+    if (press.pull) { sel = press.pull.i; draw(); }
     layer.focus?.({ preventScroll: true });
   });
   layer.addEventListener('pointermove', (ev) => {
-    if (!press || ev.pointerId !== press.id) return;
+    if (!press) {
+      const c = marking && ev.pointerType !== 'touch' ? cornerAt(ev) : null;
+      layer.style.cursor = c ? (c.c % 2 ? 'nesw-resize' : 'nwse-resize') : '';
+      return;
+    }
+    if (ev.pointerId !== press.id) return;
+    if (press.pts && rings.length < MARKS.max) {
+      // Every spot the hand went through, not only the last of a frame.
+      const { w, h } = dims();
+      const spots = ev.getCoalescedEvents?.() || [];
+      for (const s of spots.length ? spots : [ev]) {
+        const q = at(s);
+        if (lineLength(press.pts, w, h) < MARKS.lineMost) press.pts.push([q.x, q.y]);
+      }
+    }
     if (!draft && isTap(ev.clientX - press.cx, ev.clientY - press.cy)) return;
     const p = at(ev);
     const { w, h } = dims();
-    draft = dragRing(press.x, press.y, p.x, p.y, w, h);
+    if (press.pull) draft = pulled(press.pull, p);
+    else if (tool === 'line') draft = rings.length < MARKS.max ? clampMark({ kind: 'line', pts: smoothLine(press.pts, w, h) }, w, h) : null;
+    else draft = (tool === 'box' ? dragBox : dragRing)(press.x, press.y, p.x, p.y, w, h);
     draw();
   });
   const endPress = (ev, cancel = false) => {
@@ -547,8 +772,12 @@ export function createMarker({ doc, root, frame, size = () => ({ w: 1, h: 1 }), 
     draft = null;
     if (cancel) { draw(); return; }
     const { w, h } = dims();
-    if (ring) add(ring);
-    else add(tapRing(p.x, p.y, w, h));
+    if (p.pull) {
+      if (ring) change(rings.map((r, i) => (i === p.pull.i ? ring : r)), p.pull.i, 'pull');
+      say(placeWords(p.pull.i));
+    } else if (ring) add(ring);
+    else if (p.pts) say(rings.length < MARKS.max ? T.lineTap : T.full);
+    else add({ ...tapRing(p.x, p.y, w, h), ...(tool === 'box' ? { kind: 'box' } : {}) });
     draw();
   };
   layer.addEventListener('pointerup', (ev) => { ev.stopPropagation?.(); endPress(ev); });
@@ -561,18 +790,19 @@ export function createMarker({ doc, root, frame, size = () => ({ w: 1, h: 1 }), 
   layer.addEventListener('keydown', (ev) => {
     if (!marking) return;
     const { w, h } = dims();
-    const r = ringKey({ rings, sel }, ev.key, { shift: ev.shiftKey, ctrl: ev.ctrlKey, meta: ev.metaKey }, w, h);
+    const r = ringKey({ rings, sel, tool }, ev.key, { shift: ev.shiftKey, ctrl: ev.ctrlKey, meta: ev.metaKey }, w, h);
     if (!r.handled) return;
     ev.preventDefault?.();
     ev.stopPropagation?.();
     if (r.change === 'undo') { undoOne(); return; }
     if (r.change === 'full') { say(T.full); return; }
+    if (r.change === 'noline') { say(T.lineKeys); return; }
     if (r.change === 'select') { sel = r.sel; lastChange = ''; draw(); say(placeWords(sel)); return; }
     change(r.rings, r.sel, r.change);
     say(r.change === 'remove' ? T.removed(rings.length) : placeWords(sel));
   });
 
-  circle.addEventListener('click', (ev) => { ev.stopPropagation?.(); setMarking(!marking); });
+  for (const [k, b] of Object.entries(TOOLS)) b.addEventListener('click', (ev) => { ev.stopPropagation?.(); pickTool(k); });
   undo.addEventListener('click', (ev) => { ev.stopPropagation?.(); undoOne(); });
   clear.addEventListener('click', (ev) => { ev.stopPropagation?.(); clearAll(); });
   doneBtn.addEventListener('click', (ev) => { ev.stopPropagation?.(); done(); });
@@ -588,12 +818,13 @@ export function createMarker({ doc, root, frame, size = () => ({ w: 1, h: 1 }), 
     get rings() { return rings.map((r) => ({ ...r })); },
     get selected() { return sel; },
     get marking() { return marking; },
+    get tool() { return tool; },
     get markable() { return Boolean(holder); },
     setMarking,
     add,
     undo: undoOne,
     clear: clearAll,
     /** The parts Tab goes through, in order. */
-    focusables: () => (holder ? [...(marking ? [layer] : []), circle, undo, clear, doneBtn].filter((n) => !n.disabled) : []),
+    focusables: () => (holder ? [...(marking ? [layer] : []), circle, boxBtn, lineBtn, undo, clear, doneBtn].filter((n) => !n.disabled) : []),
   };
 }
