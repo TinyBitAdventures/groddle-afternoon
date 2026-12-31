@@ -63,9 +63,8 @@ describe('#1120 a counted quest on a repeat Questing run', () => {
     client.deliver({ t: 'feat_run_first', feat: 'reminscequests', run: 6460, remaining: 49 });
     client.deliver({ t: 'feat_counted', feat: 'reminscequests', run: 6460, n: 1, total: 231, mine: 4, place: 20, id: add.id, done: 1, want: 1 });
     assert.ok(lines.some((l) => /Questing and Contesting/.test(l) && /49/.test(l)), `nothing told the player; lines: ${JSON.stringify(lines)}`);
-    // Past the goal the vog_text is not said (inc_feats.js 76-79), and another run's line is not this one's.
+    // Another run's line is not this one's. Past the goal see feat-past-goal-i1243.test.js.
     lines.length = 0;
-    client.deliver({ t: 'feat_run_first', feat: 'reminscequests', run: 6460, remaining: -1 });
     client.deliver({ t: 'feat_run_first', feat: 'reminscequests', run: 6449, remaining: 10 });
     assert.deepEqual(lines, []);
   });

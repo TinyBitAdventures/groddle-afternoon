@@ -176,6 +176,7 @@ import {
   runAt,
   runFromServer,
   topRowsFromServer,
+  pastGoalLine,
   vogFor,
   youLine,
   PLACE_BANDS,
@@ -1037,9 +1038,10 @@ function createMp(engine, client) {
   // those came with feat_first, once ever). Glitch ran each Feat once, so its first was each run's first.
   client.on('msg:feat_run_first', (msg) => {
     const remaining = Number(msg.remaining);
-    if (!FEAT_BY_ID[msg.feat] || !Number.isFinite(remaining) || remaining < 0) return;
+    if (!FEAT_BY_ID[msg.feat] || !Number.isFinite(remaining)) return;
     if (s.run && Number(msg.run) !== s.run.run) return;
-    const text = vogFor(msg.feat, remaining);
+    const text = firstLine(s, msg, remaining);
+    if (!text) return;
     engine.pushActivity?.(text);
     engine.toast?.(text, 5200);
     seen('feat_run_first');
@@ -1078,6 +1080,12 @@ function releaseHeldMp(engine) {
   return list.length;
 }
 
+/** A first contribution's line: the vog_text up to the minimum goal, and past it (remaining -1) what it counts toward now (I1243). */
+function firstLine(s, msg, remaining) {
+  if (remaining >= 0) return vogFor(msg.feat, remaining);
+  return s.run && Number(msg.run) === s.run.run ? pastGoalLine(msg.feat, s.run) : '';
+}
+
 /** feat_first (inc_feats.js 53-84): the first contribution's badges and the vog_text, applied once. */
 async function applyFirst(engine, s, msg) {
   const id = String(msg.id || '');
@@ -1090,8 +1098,8 @@ async function applyFirst(engine, s, msg) {
   s.applying.add(id);
   const parts = rewardParts({ counters: msg.counters, grants: msg.grants });
   const remaining = Number(msg.remaining);
-  if (FEAT_BY_ID[msg.feat] && Number.isFinite(remaining) && remaining >= 0) {
-    const text = vogFor(msg.feat, remaining);
+  const text = FEAT_BY_ID[msg.feat] && Number.isFinite(remaining) ? firstLine(s, msg, remaining) : '';
+  if (text) {
     engine.pushActivity?.(text);
     engine.toast?.(text, 5200);
   }

@@ -450,6 +450,22 @@ export function goalLine(run) {
   return `${met}${g.remaining.toLocaleString()} more to meet the ${g.label.toLowerCase()}.`;
 }
 
+/**
+ * I1243 (Austin 2026-12-31): the first contribution's line once the minimum goal is met, where Glitch said
+ * nothing (inc_feats.js 76-79): what it counts toward now. '' for a run that is not `run`, whose goals
+ * this player no longer adds to.
+ */
+export function pastGoalLine(featId, run) {
+  const f = FEAT_BY_ID[featId];
+  if (!f || !run || run.feat !== featId) return '';
+  const g = goalStatus(run);
+  const start = `Your help counts toward the Feat "${f.title}"!`;
+  if (g.tier >= 3) return `${start} Every goal is met, and yours still counts toward your place.`;
+  // The server has the newer total: it said the minimum is met, so a total a moment behind never says otherwise.
+  if (g.tier < 1) return `${start} The minimum goal is met, and yours goes toward the bonus goal.`;
+  return `${start} The ${[MP_TEXT.goal, MP_TEXT.bonus][g.tier - 1].toLowerCase()} is met, and yours goes toward the ${g.label.toLowerCase()}: ${g.remaining.toLocaleString()} more to go.`;
+}
+
 /** The first contribution's vog_text, its {remaining} toward the minimum goal (inc_feats.js 76-79). */
 export function vogFor(featId, remaining) {
   return vogTextFor(featId, Math.max(0, whole(remaining)));
