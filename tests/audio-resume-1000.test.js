@@ -112,7 +112,7 @@ describe('G1000 the audio resume state machine', () => {
   it('#504: a voice whose loop runs from its buffer is never played as an element by the resume path', async () => {
     const doc = Object.assign(target(), { visibilityState: 'visible' });
     const win = target();
-    const ctx = Object.assign(ctxIn('interrupted'), {
+    const ctx = Object.assign(ctxIn('running'), {
       currentTime: 10,
       createBufferSource: () => ({ connect() {}, start() {}, stop() {} }),
     });
@@ -121,6 +121,7 @@ describe('G1000 the audio resume state machine', () => {
     const voice = createMusicVoice({ url: 'rook.mp3', el, node: { disconnect() {} }, gain: { disconnect() {} }, ctx, win });
     voice.play();
     voice.handOver({ duration: 9 });
+    ctx.state = 'interrupted';
     el.paused = true; // Safari paused it with the interruption
     createAudioResumer({ getCtx: () => ctx, getVoice: () => voice, isMuted: () => false, doc, win });
     win.fire('focus');

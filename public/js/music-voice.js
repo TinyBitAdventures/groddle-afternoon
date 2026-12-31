@@ -92,10 +92,12 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
     },
     /**
      * #504: the buffer takes over at the element's point and the element goes for good. False when
-     * the voice is stopped or already handed over (nothing changes).
+     * the voice is stopped, already handed over, or the AudioContext is not running (#2238: never
+     * tear down a working <audio> stream onto a suspended/interrupted context).
      */
     handOver(buffer, { loop = true, onEnded = null } = {}) {
       if (voice.stopped || voice.looper || !buffer) return false;
+      if (ctx?.state && ctx.state !== 'running') return false;
       clearRetries();
       const src = ctx.createBufferSource();
       src.buffer = buffer;

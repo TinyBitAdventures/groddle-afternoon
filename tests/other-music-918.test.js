@@ -98,12 +98,12 @@ describe('G918 "Let other apps\' music keep playing"', () => {
     assert.doesNotThrow(() => saveOtherMusic(true, blocked));
   });
 
-  it('asks for an ambient audio session where the API exists, auto when off, nothing elsewhere', () => {
+  it('asks for an ambient audio session where the API exists, playback when off, nothing elsewhere', () => {
     const nav = { audioSession: { type: 'auto' } };
     assert.equal(applyAudioSession(true, nav), 'ambient');
     assert.equal(nav.audioSession.type, 'ambient');
-    assert.equal(applyAudioSession(false, nav), 'auto');
-    assert.equal(nav.audioSession.type, 'auto');
+    assert.equal(applyAudioSession(false, nav), 'playback');
+    assert.equal(nav.audioSession.type, 'playback');
     assert.equal(applyAudioSession(true, {}), null);
     assert.equal(applyAudioSession(true, undefined), null);
     const broken = { audioSession: { get type() { return 'auto'; }, set type(_) { throw new Error('nope'); } } };
