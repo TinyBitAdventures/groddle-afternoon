@@ -7,6 +7,10 @@
  */
 
 import { asWritten } from '../html-text.js?v=4835aba1';
+import { createDiscoLight } from '../disco-light.js?v=00000000';
+import { bindEventDrag } from '../host-event-drag.js?v=00000000';
+import { attachFurnitureAnim } from '../furniture-anim.js?v=d83a1eac';
+import { reducedMotion } from '../furniture-anim-core.js?v=940ad4a7';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -101,7 +105,10 @@ let pendingEnter = null; // #1508: { ev, arrived, refused } until the server ans
 
 let roomLayer = null;
 let decorSprites = [];
+let discoLight = null; // js/disco-light.js: the Disco Ball's spots, while the room is lit
 let slotOverlays = [];
+let decorDrag = null; // js/host-event-drag.js, bound while the decor boxes are up
+let dragged = null; // { idx, slot, piece, x, outline }: the piece in hand
 let atmTarget = null;
 let doorTarget = null;
 let gameTargets = [];
@@ -1146,6 +1153,7 @@ function clearRoomViews(engine, { keepPopovers = false } = {}) {
     roomLayer.destroy?.({ children: true });
     roomLayer = null;
   }
+  discoLight = null;
   decorSprites = [];
   slotOverlays = [];
   if (atmTarget) { engine?.unregister?.(atmTarget); atmTarget = null; }
@@ -1310,6 +1318,125 @@ function fitEventSprite(sp, tex, maxW, maxH) {
   }
 }
 
+/** How far down the Disco Ball's picture its ball's middle is (the chain is above it). */
+const DISCO_BALL_MIDDLE = 0.714;
+
+/** I1312, I1362: the ball's spots of light over the wall and floor drawRoomShell drew, behind every piece and person. */
+function lightDisco(engine, PIXI, ev, x, y) {
+  if (discoLight || (ev.venue !== 'party_hall' && ev.venue !== 'staff_room')) return;
+  const { bounds: b, floorY } = eventRoom(ev);
+  const W = b.r - b.l;
+  const floor = floorY - b.t;
+  const hall = ev.venue === 'party_hall';
+  const side = hall ? 50 : 24;
+  const room = { x, y, l: side, r: W - side, top: floor - (hall ? 435 : 480), floor, bottom: floor + (hall ? 74 : 66) };
+  const light = createDiscoLight(PIXI, room, { lite: engine?.canvas?.dataset?.liteMemory === '1', pale: hall && ev.decor?.swatches?.wall === 'cream_stripes' });
+  if (!light) return;
+  light.view.zIndex = 5;
+  light.tick(0, { still: reducedMotion() });
+  roomLayer.addChild(light.view);
+  discoLight = light;
+}
+
+/** A piece's box while the room is made ready, from its holder: what is drawn round it and what a press takes hold of. */
+function handleRect(def, pos) {
+  const top = pos.anchorY === 0 ? 0 : pos.anchorY === 0.5 ? -def.h / 2 : -def.h;
+  return { x: -def.w / 2 - 6, y: top - 4, w: def.w + 12, h: def.h + 8 };
+}
+
+/* I1318: drag a piece left or right along its own height. */
+
+const mayDrag = (engine) => Boolean(activeEv && activeEv.phase === 'prep' && prepEditing && here(engine) && isHost(engine) && !activeModal && slotOverlays.length);
+
+/** A pointer's place in the room's px (features/group-hall-social-feature.js hallWorldPoint). */
+function roomPoint(engine, e) {
+  const rect = engine?.canvas?.getBoundingClientRect?.();
+  if (!rect?.width || !engine.entityLayer?.toLocal || !engine.PIXI?.Point) return null;
+  const k = (engine.camera?.w || 960) / rect.width;
+  const p = engine.entityLayer.toLocal(new engine.PIXI.Point((e.clientX - rect.left) * k, (e.clientY - rect.top) * k));
+  return { x: p.x, y: p.y };
+}
+
+/** The piece in hand is still the one that was taken hold of (the server's word may have changed the room meanwhile). */
+function draggedRow() {
+  const row = dragged && activeEv?.decor?.pieces?.[dragged.idx];
+  return row && row.slot === dragged.slot && row.piece === dragged.piece ? row : null;
+}
+
+/** Draw the piece in hand where it is, and a dashed outline where it was. */
+function showDragged(engine) {
+  const row = draggedRow();
+  const item = row && decorSprites.find((d) => d.idx === dragged.idx);
+  if (!item || !roomLayer) return;
+  item.holder.x = item.baseX + dragged.x - row.x;
+  item.holder.alpha = 0.92;
+  item.holder.cursor = 'grabbing';
+  if (dragged.outline && !dragged.outline.destroyed) return;
+  const PIXI = engine?.PIXI || globalThis.PIXI;
+  const r = handleRect(item.def, piecePosition(item.def, row, activeEv));
+  const g = new PIXI.Graphics();
+  const dash = (x1, y1, x2, y2) => {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    for (let d = 0; d < len; d += 16) {
+      const e = Math.min(len, d + 9);
+      g.moveTo(x1 + ((x2 - x1) * d) / len, y1 + ((y2 - y1) * d) / len).lineTo(x1 + ((x2 - x1) * e) / len, y1 + ((y2 - y1) * e) / len);
+    }
+  };
+  dash(r.x, r.y, r.x + r.w, r.y);
+  dash(r.x + r.w, r.y, r.x + r.w, r.y + r.h);
+  dash(r.x + r.w, r.y + r.h, r.x, r.y + r.h);
+  dash(r.x, r.y + r.h, r.x, r.y);
+  g.stroke({ color: 0xffe8a3, width: 2.5, alpha: 0.95 });
+  g.x = item.baseX;
+  g.y = item.holder.y;
+  g.zIndex = 47;
+  roomLayer.addChild(g);
+  dragged.outline = g;
+}
+
+function bindDecorDrag(engine) {
+  if (decorDrag || typeof document === 'undefined') return;
+  const root = document.getElementById('game-root') || document.body;
+  if (!root?.addEventListener || typeof window === 'undefined') return;
+  const at = (dx) => clampDecorX((draggedRow()?.x || 0) + dx, activeEv);
+  decorDrag = bindEventDrag(root, {
+    active: () => mayDrag(engine) && (!dragged || Boolean(draggedRow())),
+    boxes: () => slotOverlays,
+    point: (e) => roomPoint(engine, e),
+    start(idx) {
+      const row = activeEv.decor.pieces[idx];
+      closePopovers();
+      selectedIdx = -1;
+      dragged = { idx, slot: row.slot, piece: row.piece, x: row.x, outline: null };
+      showDragged(engine);
+    },
+    move(idx, dx) {
+      if (!dragged) return;
+      dragged.x = at(dx);
+      showDragged(engine);
+    },
+    drop(idx, dx) {
+      const row = draggedRow();
+      const x = at(dx);
+      dragged = null;
+      if (!row || x === row.x) return drawRoomDecor(engine);
+      pushUndo();
+      row.x = x;
+      return commitDecor(engine);
+    },
+    cancel() {
+      dragged = null;
+      if (activeEv && here(engine)) drawRoomDecor(engine);
+    },
+    click(idx) {
+      if (!activeEv?.decor?.pieces?.[idx]) return;
+      selectedIdx = idx;
+      drawRoomDecor(engine, { keepPopovers: true });
+      openSwapCard(engine, idx);
+    },
+  });
+}
+
 function drawRoomDecor(engine, { keepPopovers = false } = {}) {
   const PIXI = engine?.PIXI || globalThis.PIXI;
   const parent = engine?.entityLayer;
@@ -1389,28 +1516,25 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
       fitEventSprite(sp, tex, def.w, def.h);
       holder.addChild(sp);
       if (def.id === 'disco_ball') {
-        const glow = new PIXI.Graphics();
-        glow.circle(0, def.h * 0.72, 78).fill({ color: 0xa4e2ff, alpha: 0.14 });
-        holder.addChildAt(glow, 0);
+        // Its own turning pictures (the homes feature's tick plays every loop; the still under reduced motion and lite graphics).
+        attachFurnitureAnim(PIXI, holder, sp, def.furClass, def.furId);
+        // The host sees a plain room while the decor boxes are up; it lights once they are hidden or the invites are out.
+        if (!showHandles) lightDisco(engine, PIXI, ev, pos.x, pos.y + def.h * DISCO_BALL_MIDDLE);
       }
     }
 
     if (showHandles) {
       const box = new PIXI.Graphics();
-      const topY = pos.anchorY === 0 ? 0 : pos.anchorY === 0.5 ? -def.h / 2 : -def.h;
+      const r = handleRect(def, pos);
       const isSel = idx === selectedIdx;
-      box.roundRect(-def.w / 2 - 6, topY - 4, def.w + 12, def.h + 8, 10)
+      box.roundRect(r.x, r.y, r.w, r.h, 10)
         .fill({ color: 0xffd97a, alpha: isSel ? 0.14 : 0.04 })
         .stroke({ color: isSel ? 0xffd97a : 0xffe8a3, width: isSel ? 3 : 2, alpha: isSel ? 0.98 : 0.65 });
       holder.addChild(box);
       holder.eventMode = 'static';
-      holder.cursor = 'pointer';
-      holder.on('pointertap', () => {
-        selectedIdx = idx;
-        drawRoomDecor(engine, { keepPopovers: true });
-        openSwapCard(engine, idx);
-      });
-      slotOverlays.push(holder);
+      holder.cursor = 'grab';
+      // A press goes to js/host-event-drag.js (bindDecorDrag): a click opens the swap window, a drag moves the piece.
+      slotOverlays.push({ idx, x: pos.x + r.x, y: pos.y + r.y, w: r.w, h: r.h, z: pos.z });
     }
 
     roomLayer.addChild(holder);
@@ -1495,6 +1619,9 @@ function drawRoomDecor(engine, { keepPopovers = false } = {}) {
   if (ev.solo && (ev.phase === 'gathering' || ev.phase === 'running')) {
     spawnSoloPracticeGuests(engine, PIXI, floorY, b);
   }
+
+  if (showHandles) bindDecorDrag(engine);
+  if (dragged) showDragged(engine); // The room was drawn again (a word from the server) with a piece in hand.
 
   if (keepPopovers && swapCard) {
     const selRow = ev.decor?.pieces?.[selectedIdx];
@@ -1725,7 +1852,7 @@ function renderTray(engine) {
       text: t,
       onclick: () => { activeTab = t; renderTray(engine); },
     })),
-    el('span', { class: 'hev-tray-meta', text: `${count} of ${EVENT_MAX_DECOR} pieces · click a spot to swap or move` }),
+    el('span', { class: 'hev-tray-meta', text: `${count} of ${EVENT_MAX_DECOR} pieces · drag a piece to move it, click it to swap it` }),
     el('button', {
       type: 'button',
       class: 'hev-tray-tab',
@@ -2579,6 +2706,8 @@ export const hostEventFeature = {
   },
 
   onStreetClear(engine) {
+    decorDrag?.stop();
+    decorDrag = null;
     clearRoomViews(engine);
     hideTray();
   },
@@ -2627,14 +2756,12 @@ export const hostEventFeature = {
     }
     if (engine.started) startQaDemo(engine);
     if (here(engine) && activeEv) {
-      // Gentle disco ball shimmer & sway for animated ceiling pieces
+      const still = reducedMotion();
+      discoLight?.tick(now, { still });
+      // A gentle sway for the animated ceiling pieces; the Disco Ball turns instead (drawRoomDecor).
       const t = now * 0.002;
       for (const item of decorSprites) {
-        if (item.def.id === 'disco_ball') {
-          item.holder.rotation = Math.sin(t) * 0.04;
-        } else if (item.def.animated) {
-          item.holder.rotation = Math.sin(t * 0.8 + item.idx) * 0.03;
-        }
+        if (item.def.animated && item.def.id !== 'disco_ball') item.holder.rotation = still ? 0 : Math.sin(t * 0.8 + item.idx) * 0.03;
       }
       if (activeEv.solo && activeEv.phase === 'running' && activeEv.endsAt > 0 && now >= activeEv.endsAt) {
         handleEventOver(engine, { why: 'ended', title: activeEv.title, style: activeEv.style });
