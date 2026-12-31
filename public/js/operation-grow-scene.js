@@ -8,14 +8,17 @@
  *   quarter at the room's foot (BEFORE over AFTER, row by row), with only the four stalks in front of it: so the shade
  *   is two of Tiny Speck's own pieces, sky_square_black and top_gradient_et1 (`dark_0`, `dark_1`), and the change from
  *   dark to lit is their alpha. The trunk that shuts the tunnel is in the dark picture only: two
- *   jethimadh_int_frame_wall_left and a background_wallpaper_test between them (`pillar_*`).
+ *   jethimadh_int_frame_wall_left, two ground_generic_2_spotless on end over their inner edges, and a
+ *   background_wallpaper_dirt_01 squeezed thin down the middle (`pillar_*`). It stands in front of the floor and the
+ *   ceiling's lip, its foot behind the rim of the front ground. A pot is two backhill1_blue turned over (`pot_0`,
+ *   `pot_0b`), and the lip (midground, turned over) is in front of all three, so a knocked one goes up behind it.
  * - Four Snaps of the room solved (research/wayback/raw/snaps/where_the_blue_grew/) and cleops' of the start
  *   (Flickr 8417913604): how tall a stalk gets, how each one bends as it grows, the pots pushed up into the ceiling,
  *   and where feet stand in the tunnel.
  */
 
-import { measuredView } from './measured-room.js?v=a07d7042';
-import { LAYOUT } from './quest-rooms/operation-grow-art.js?v=459ae7dd';
+import { measuredView } from './measured-room.js?v=7f9b2b6e';
+import { LAYOUT } from './quest-rooms/operation-grow-art.js?v=35041766';
 
 /** A stalk is one piece, plants2, stacked: every segment as large, foot on the last one's tip. */
 export const SEGMENT = Object.freeze({ sprite: 'plants2', w: 84, h: 96, step: 82 });
@@ -59,9 +62,12 @@ export const STALK_FILTERS = Object.freeze({
   green: Object.freeze({}),
 });
 
+/** The sky's glow hangs 247 px under the floor, and a phone sees that low (#2198): the ground covers it. */
+export const GROUND_MORE = 160;
+
 /** The room's view: `dark` (the shade), `pots`, `pillar` and `stalks` are its moving pieces. */
 export function buildGrowView(engine) {
-  const view = measuredView(engine, growLayout(), { tsid: 'operation_grow', label: 'Operation: Grow' });
+  const view = measuredView(engine, growLayout(), { tsid: 'operation_grow', label: 'Operation: Grow', groundMore: GROUND_MORE });
   // A scene built without the street renderer (the trap sweep's test engine) has no named pieces.
   const ids = view.decoViews instanceof Map ? view.decoViews : new Map();
   const all = [...ids];

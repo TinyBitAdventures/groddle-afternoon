@@ -317,6 +317,7 @@ export function stageFor(args = {}) {
     minViewW,
     sceneDrop,
     wholeViewH,
+    fitWhole = false,
     undocked,
   } = args;
   const W = finite(width);
@@ -332,7 +333,7 @@ export function stageFor(args = {}) {
   }
   if (phone && !(pinned > 0) && W > 0 && H > W) return phoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, closeup, groundLine, topBand, minViewW, sceneDrop, wholeViewH });
   if (phone && !(pinned > 0) && W > 0 && H > 0) return landscapePhoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, zoom, closeup, fitViewH, fillNarrow: args.fillNarrow });
-  return computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders: sceneBorders, fitViewH, fitZoom, groundFit, fillNarrow: args.fillNarrow, fillWidth: args.fillWidth, sideMargins: true });
+  return computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders: sceneBorders, fitViewH, fitWhole, fitZoom, groundFit, fillNarrow: args.fillNarrow, fillWidth: args.fillWidth, sideMargins: true });
 }
 
 /**
@@ -360,7 +361,7 @@ export function stageFor(args = {}) {
  * (the zoom the player chose) with side margins instead of jumping closer. `sideMargins` false (a
  * sideways phone) keeps the old uncapped fill.
  */
-function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders = false, fitViewH, fitZoom = false, fitMinShare = 0, groundFit, fillNarrow = false, fillWidth, sideMargins = false }) {
+function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders = false, fitViewH, fitWhole = false, fitZoom = false, fitMinShare = 0, groundFit, fillNarrow = false, fillWidth, sideMargins = false }) {
   if (pinned > 0 || !(W > 0) || !(H > 0)) {
     const viewW = LOCATION_VIEW_W;
     const viewH = locationViewHeightFor({ forced: pinned > 0 ? pinned : NaN, sceneHeight });
@@ -395,7 +396,9 @@ function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sce
   const zoomIn = (s) => (z > 0 ? s * (Math.max(s, ruleScale(ORIGINAL_VIEW_W, ORIGINAL_VIEW_H)) / s) ** z : s);
   if (!fitZoom) scale = zoomIn(scale);
   // HOUSE FIT: out until the view holds `fitViewH`, never past the scene's own height or width.
-  const fit = Math.min(finite(fitViewH), sh, VIEW_HOLD_H);
+  // WHOLE VIEW (#2198): a room that must be seen whole (`fitWhole`) is held at its own height instead.
+  const hold = fitWhole && finite(fitViewH) > 0 ? Math.max(VIEW_HOLD_H, Math.min(finite(fitViewH), sh)) : VIEW_HOLD_H;
+  const fit = Math.min(finite(fitViewH), sh, hold);
   // fitMinShare (a sideways phone): the fit may zoom out to that share of the usual scale and no
   // further, so the player stays a size you can see (Austin 2026-11-22: cap it); a tall house's top
   // may then run off a short screen.
@@ -420,7 +423,7 @@ function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sce
   // A scene a few px shorter than the floors leave shows its ground skirt (the camera frames it);
   // only a portrait window, where the width floor wins, is held (VIEW_HOLD_H). A filled narrow
   // street's view is the room the window leaves, under the floor if need be (the 2012 viewport kept no floor).
-  const viewH = filled ? Math.max(1, Math.min(room, VIEW_HOLD_H)) : Math.max(VIEW_FLOOR_H, Math.min(room, VIEW_HOLD_H));
+  const viewH = filled ? Math.max(1, Math.min(room, hold)) : Math.max(VIEW_FLOOR_H, Math.min(room, hold));
   const heldH = viewH < room;
   return {
     scale,

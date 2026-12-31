@@ -21,7 +21,7 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { buildGrowView, showStalk } from '../operation-grow-scene.js?v=79aa9c6d';
+import { buildGrowView, showStalk } from '../operation-grow-scene.js?v=30850986';
 
 export const W = 2600;
 export const H = 1500;
@@ -52,7 +52,7 @@ export const START_HEIGHTS = Object.freeze([1, 3, 1]);
 export const TARGET_HEIGHTS = Object.freeze([4, 2, 2]);
 export const GREEN = Object.freeze({ start: 1, grown: 3 });
 /** How far out the view stands (js/location-view.js computerStage): the tallest stalk and the tunnel floor in one view. */
-export const FIT_VIEW_H = 1000;
+export const FIT_VIEW_H = 1200;
 /** The same on an upright phone (location-view.js phoneStage `wholeViewH`), whose controls take the room under the floor. */
 export const PHONE_VIEW_H = 1450;
 
@@ -100,6 +100,7 @@ export const room = {
   build(ctx) {
     const { view, parts } = buildGrowView(ctx.engine);
     view.fitViewH = FIT_VIEW_H;
+    view.fitWhole = true;
     view.phoneWholeViewH = PHONE_VIEW_H;
     Object.assign(ctx.data, { view, parts, state: startState(), green: GREEN.start, shown: [...START_HEIGHTS, GREEN.start], phase: 'play', up: [0, 0, 0], lift: [0, 0, 0], knocks: [], trunk: 0, dark: 1, armed: true });
     parts.stalks.forEach((s, i) => showStalk(s, ctx.data.shown[i]));

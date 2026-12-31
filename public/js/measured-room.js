@@ -33,8 +33,8 @@ export function measuredStreet(layout, { tsid = 'measured', label = '' } = {}) {
 
 /**
  * The layout as a scene background (engine.enterScene, a quest room's build). The game keeps its front layers
- * (`frontView`) before players by itself. A quest room adds what moves or changes to it with `view.addChild`.
+ * (`frontView`) before players by itself. `opts.groundMore`: px of mirrored ground past the usual, for a room whose view stands far back. A quest room adds what moves or changes to it with `view.addChild`.
  */
 export function measuredView(engine, layout, opts) {
-  return engine.buildStreetScene(measuredStreet(layout, opts), {});
+  return engine.buildStreetScene(measuredStreet(layout, opts), { groundMore: opts?.groundMore });
 }

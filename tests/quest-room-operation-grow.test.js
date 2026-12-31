@@ -8,14 +8,19 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/operation-grow.js?v=86f7b43c';
-import * as scene from '../public/js/operation-grow-scene.js?v=79aa9c6d';
-import { LAYOUT } from '../public/js/quest-rooms/operation-grow-art.js?v=459ae7dd';
+import * as mod from '../public/js/quest-rooms/operation-grow.js?v=f0910797';
+import * as scene from '../public/js/operation-grow-scene.js?v=30850986';
+import { stageFor, VIEW_HOLD_H } from '../public/js/location-view.js?v=5a99fc17';
+import { LAYOUT } from '../public/js/quest-rooms/operation-grow-art.js?v=35041766';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');
 const src = (f) => readFileSync(join(root, 'public/js', f), 'utf8');
 const pieces = (layout) => layout.layers.flatMap((l) => l.decos);
+
+/** What the camera is told of the room: its shortest and narrowest layer (location-view.js sceneViewCap), never just its own size. */
+const sized = LAYOUT.layers.map((l) => l.size).filter(Boolean);
+const SCENE = { sceneWidth: Math.min(mod.W, ...sized.map((s) => s[0])), sceneHeight: Math.min(mod.H, ...sized.map((s) => s[1])) };
 
 describe('Operation: Grow source facts', () => {
   it('keeps the 5-minute exit prompt and the leave flag', () => {
@@ -92,6 +97,34 @@ describe('Operation: Grow geometry', () => {
     });
   });
 
+  it('#2198: a computer stands back past the usual hold too, and only for a room that asks', () => {
+    for (const [width, height] of [[1280, 720], [1390, 832], [1920, 1080]]) {
+      const args = { width, height, packReserve: 112, ...SCENE, zoom: 0, fitViewH: mod.FIT_VIEW_H };
+      const usual = stageFor(args);
+      const whole = stageFor({ ...args, fitWhole: true });
+      assert.ok(usual.viewH <= VIEW_HOLD_H);
+      assert.ok(whole.viewH > VIEW_HOLD_H && whole.viewH <= mod.H, `${width}x${height}: ${whole.viewH}`);
+      assert.ok(whole.scale < usual.scale);
+      assert.deepEqual(stageFor({ ...args, fitWhole: false }), usual);
+    }
+    assert.match(readFileSync(join(root, 'public/game.js'), 'utf8'), /fitWhole: bgLayer\?\.fitWhole === true,/);
+  });
+
+  it('#2198: an upright phone stands back far enough to see the stalks you grow, and only this room asks', () => {
+    // The tallest stalk of the answer, four segments, with the tip of its last.
+    const top = Math.min(...mod.TARGET_HEIGHTS.map((n, i) => scene.segmentsOf(scene.STALKS[i])[n - 1][1])) - scene.SEGMENT.h * 0.7;
+    for (const [width, height] of [[384, 741], [390, 844], [360, 640], [430, 932]]) {
+      const args = { width, height, phone: true, ...SCENE };
+      const stage = stageFor({ ...args, wholeViewH: mod.PHONE_VIEW_H });
+      // The stick, Act, Jump and the pack take about 270 px under the feet, the top bar and the quest's pill about 85 over.
+      assert.ok((height - 270 - 85) / stage.scale > mod.FLOOR - top, `${width} x ${height}: ${stage.scale}`);
+      assert.ok(stage.cssHeight <= height + 1 && stage.viewW <= mod.W);
+      assert.deepEqual(stageFor({ ...args, wholeViewH: undefined }), stageFor(args));
+      assert.ok(stageFor(args).scale > stage.scale);
+    }
+    assert.match(readFileSync(join(root, 'public/game.js'), 'utf8'), /wholeViewH: bgLayer\?\.phoneWholeViewH,/);
+  });
+
   it('on foot from the start to the way out once the trunk is gone, no jump asked', () => {
     assert.ok(mod.SPAWN.x < mod.TRUNK.x && mod.EXIT.x > mod.TRUNK.x);
     assert.equal(mod.floorAt(mod.EXIT.x), mod.EXIT.y);
@@ -149,16 +182,20 @@ describe('Operation: Grow is built of Tiny Speck\'s own pieces', () => {
     }
   });
 
-  it('the trunk is three pieces standing between the pots and the way out, behind the tunnel roof', () => {
+  it('the trunk is five pieces standing between the pots and the way out, behind the tunnel roof, in front of the floor and the lip', () => {
     const all = pieces(LAYOUT);
     const at = (id) => all.findIndex((d) => d[7] === id);
     const trunk = all.filter((d) => String(d[7]).startsWith('pillar'));
-    assert.equal(trunk.length, 3);
+    assert.equal(trunk.length, 5);
     for (const d of trunk) assert.ok(d[1] > mod.POTS[2].x + 60 && d[1] < mod.EXIT.x, d[0]);
     // The roof's lumps and the roots are before and behind it as in the dark picture: its top is hidden.
     const roof = all.findIndex((d, i) => i > at('pillar_1') && d[2] > 1000 && d[2] < 1130 && d[1] > 1400 && d[1] < 1800);
     assert.ok(roof > at('pillar_1'), 'a roof piece in front of the trunk');
     assert.ok(all.findLastIndex((d) => d[0].startsWith('treetop_noflowers') && d[2] > 1300) < at('pillar_2'), 'roots behind the trunk');
+    // The ceiling's lip hides the pots' tops and runs behind the trunk, whose foot is behind the rim of the ground in front.
+    const lip = all.findIndex((d) => d[0] === 'midground' && d[5] === 180);
+    assert.ok(all.findLastIndex((d) => String(d[7]).startsWith('pot_')) < lip && lip < at('pillar_0'), 'pots, lip, trunk');
+    assert.ok(all.findIndex((d, i) => i > at('pillar_4') && d[0] === 'front_ground_3') > 0, 'the rim in front of its foot');
   });
 
   it('the sky and its clouds are far layers of their own size, behind everything, covering their layer', () => {
@@ -173,8 +210,13 @@ describe('Operation: Grow is built of Tiny Speck\'s own pieces', () => {
     }
     for (const d of [far[0].decos[0], far[1].decos[0]]) {
       assert.ok(d[1] - d[3] / 2 <= 0 && d[1] + d[3] / 2 >= lw, 'full width');
-      assert.ok(d[2] - d[4] <= 0 && d[2] >= lh, 'full height');
+      assert.ok(d[2] >= lh, 'to the foot');
     }
+    // The flat colour covers the layer; the glow over it starts where the 850 px layer began, 600 further down now.
+    assert.ok(far[0].decos[0][2] - far[0].decos[0][4] <= 0, 'full height');
+    assert.ok(lh >= mod.PHONE_VIEW_H && lh >= mod.FIT_VIEW_H, 'no far layer holds the camera closer than the room asks');
+    // What hangs under the floor stays behind the mirrored ground (132 px under the view, 40 of padding, and the room's own more).
+    assert.ok(far[1].decos[0][2] - lh < 132 + 40 + scene.GROUND_MORE, 'the glow never shows under the ground');
   });
 
   it('from the tunnel the upper cloud streak shows just above the far hills', () => {
