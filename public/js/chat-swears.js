@@ -61,6 +61,11 @@ export function createChatSwears() {
         return false;
       }
     },
+    /**
+     * Earlier lines a chat keeps when the server sends its newest ones again (groups-feature, player-im-feature): as
+     * they are on Shown, covered on Hidden.
+     */
+    held: (lines) => (on ? lines : lines.map((l) => (l.note || !l.text ? l : { ...l, text: filterText(l.text) }))),
     onChange(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);

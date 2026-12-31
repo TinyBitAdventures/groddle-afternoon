@@ -127,6 +127,7 @@ import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v
 import { appendLinkedText } from '../chat-links.js?v=f75aaa2a';
 import { lineKey as reactKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
+import { chatSwears } from '../chat-swears.js?v=962f0bb4';
 import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=be7d9768';
 import { HELPER_TEXT, dressSlow, mayHide, slowOf, slowUntil } from '../chat-helpers.js?v=531880be';
 import { createPlaces } from '../chat-places.js?v=529a564d';
@@ -2062,7 +2063,7 @@ function createSession(engine, client) {
     allowed?.open.add(ch);
     const chat = chatOf(ch);
     const before = chat.mark;
-    const held = chat.earlier ? chat.lines : [];
+    const held = chat.earlier ? chatSwears.held(chat.lines) : [];
     chat.lines = [];
     for (const raw of Array.isArray(msg.history) ? msg.history : []) {
       // G656: the server's own notices (channels.go notice: the featured street project) are kept as notes.

@@ -57,6 +57,15 @@ describe('the choice (js/chat-swears.js)', () => {
     assert.equal(r.s.get(), 'hidden');
     assert.deepEqual(r.covers, ['oh #!@$'], 'the lines drawn are covered');
   });
+  it('earlier lines a chat still holds are covered on Hidden, kept on Shown; a note is never touched', async () => {
+    const r = rig();
+    const lines = [{ lid: 1, text: 'oh shit' }, { note: true, text: 'shit' }];
+    assert.deepEqual(r.s.held(lines), [{ lid: 1, text: 'oh #!@$' }, { note: true, text: 'shit' }]);
+    await r.s.set('shown');
+    assert.equal(r.s.held(lines), lines);
+    assert.match(read('public/js/features/groups-feature.js'), /const held = chat\.earlier \? chatSwears\.held\(chat\.lines\)/);
+    assert.match(read('public/js/features/player-im-feature.js'), /mergeEarlierIms\(s\.lines, chatSwears\.held\(/);
+  });
   it('goes back when the site refuses, and a slow first answer never undoes a later press', async () => {
     const r = rig();
     r.answer(async () => { throw new Error('no'); });

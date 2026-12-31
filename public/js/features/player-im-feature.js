@@ -52,6 +52,7 @@ import { EARLIER_MAX, EARLIER_PAGE, EARLIER_TEXT } from '../groups.js?v=e27abd07
 import { imKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { chatLines } from '../chat-lines.js?v=1b7abda1';
 import { withoutBoldMarks } from '../chat-style.js?v=ca497465';
+import { chatSwears } from '../chat-swears.js?v=962f0bb4';
 import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=be7d9768';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { openReportView } from '../note-view.js?v=8406cba4';
@@ -252,7 +253,7 @@ function createSession(engine, client) {
       const from = oldestAt(s.lines);
       const meet = c.earlier && from && c.lines.some((l) => l.at >= from);
       if (!meet) forgetEarlier(c);
-      c.lines = meet ? mergeEarlierIms(s.lines, c.lines.filter((l) => l.at < from)) : s.lines;
+      c.lines = meet ? mergeEarlierIms(s.lines, chatSwears.held(c.lines.filter((l) => l.at < from))) : s.lines;
       c.online = s.online;
       c.unread = s.unread;
       handOver(c);
