@@ -95,6 +95,8 @@ import {
 } from '../player-verbs-mp.js?v=679277c4';
 import { baconSmeltLine } from '../item-verbs-more.js?v=a6635aa4';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
+import { madeFor } from '../made-for-you.js?v=7500780e';
+import { PICK_STYLE, createPlayerGrid } from '../ui/player-pick.js?v=00000000';
 
 export const PLAYER_VERBS_FEATURE_ID = 'player-verbs-mp';
 const PACK_SPLANK = 'pverb_splank';
@@ -124,11 +126,8 @@ const STYLE = `
 .pverb-fx img { width: min(46vw, 260px); height: auto; filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--c-black) 35%, transparent)); }
 .pverb-fx.is-splank img { width: min(92vw, 490px); filter: none; }
 .pverb-fx p { margin: 0; padding: var(--sp-3) 0.8rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--surface-dark) 82%, transparent); color: var(--text-inverse); font: 600 var(--fs-base)/var(--lh-snug) var(--font-system); }
-.pverb-pick-list { display: grid; gap: var(--sp-3); padding: 0.2rem var(--sp-7) var(--sp-7); }
-.pverb-pick-list button { font: inherit; text-align: left; border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--sp-3) 0.7rem; background: var(--surface-bright); cursor: pointer; }
-.pverb-pick-list button:hover, .pverb-pick-list button:focus-visible { background: var(--surface-parchment); }
-.pverb-pick-list .pverb-none { opacity: 0.75; font-style: italic; }
-`;
+.pverb-body .pverb-none { margin: 0; padding: 0.2rem var(--sp-7) var(--sp-7); opacity: 0.75; font-style: italic; }
+${PICK_STYLE}`;
 
 let multiplayer = false;
 let session = null;
@@ -167,6 +166,7 @@ function createSession(engine, client) {
   let nextInfluence = 0;
   let fxTimer = 0;
   let modal = null;
+  let grid = null; // the open picker's faces
 
   const me = () => Number(client.me?.id) || 0;
   const pc = () => engine.pc;
@@ -240,6 +240,8 @@ function createSession(engine, client) {
   // —— Pickers ——
 
   function closeModal() {
+    grid?.stop();
+    grid = null;
     modal?.remove();
     modal = null;
   }
@@ -266,19 +268,22 @@ function createSession(engine, client) {
     const v = PLAYER_VERBS[verbId];
     const body = card(VERB_TEXT.pickTitle(v.label));
     if (!body) return false;
-    const list = el('div', { class: 'pverb-pick-list' });
-    const players = here();
-    if (!players.length) list.append(el('p', { class: 'pverb-none' }, VERB_TEXT.nobody));
-    for (const p of players) {
-      const b = el('button', { type: 'button', 'data-pverb-to': String(p.id) }, cleanName(p.name));
-      b.addEventListener('click', () => {
-        closeModal();
-        act(verbId, { id: Number(p.id), name: cleanName(p.name) }, extra);
-      });
-      list.append(b);
+    const players = here().map((p) => ({ id: Number(p.id), name: cleanName(p.name), look: p.look }));
+    if (!players.length) {
+      body.append(el('p', { class: 'pverb-none' }, VERB_TEXT.nobody));
+      return true;
     }
-    body.append(list);
-    requestAnimationFrame(() => list.querySelector('button')?.focus());
+    // I968: by their faces, in the look they wear here (engine.lookPortrait; a Made for you piece only on its own player).
+    grid = createPlayerGrid({
+      players,
+      pick: (p) => {
+        closeModal();
+        act(verbId, { id: p.id, name: p.name }, extra);
+      },
+      portrait: (p, size, pad) => (p.look?.vector ? engine.lookPortrait?.(p.look.vector, size, pad, madeFor(p.look.made, p.id)) : null),
+    });
+    body.append(grid.node);
+    requestAnimationFrame(() => body.querySelector('button')?.focus());
     return true;
   }
 
