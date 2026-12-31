@@ -2879,13 +2879,18 @@
   ]
  },
  "release": {
-  "game": "0.130.0",
-  "deployed": "2026-12-30"
+  "game": "0.131.0",
+  "deployed": "2026-12-31"
  },
  "git": {
-  "commits": 8175,
+  "commits": 8177,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-31",
+    "kind": "fix",
+    "text": "Align Snowfall Lab street hub metadata, door label schema, and deco catalog"
+   },
    {
     "date": "2026-12-31",
     "kind": "fix",
@@ -3000,11 +3005,6 @@
     "date": "2026-12-30",
     "kind": "fix",
     "text": "Three small ones: imbuing never spends the last of your energy, a spelling, the crest's None mark"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "new",
-    "text": "Change, Season, Tune and Gassify on the things those tools start from (#2107)"
    }
   ]
  },
