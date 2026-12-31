@@ -16,7 +16,7 @@ import {
   applySyncedPrefs,
   readSyncedPrefs,
   syncedPrefsFeature,
-} from '../public/js/synced-prefs.js?v=8a80caab';
+} from '../public/js/synced-prefs.js?v=eb00fe3b';
 import { createFeatureHost, normalizeFeatureSlices } from '../public/js/feature-host.js?v=b970334f';
 
 const PUB = join(import.meta.dirname, '..', 'public');

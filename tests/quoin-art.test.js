@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { QUOIN_SHEET, QUOIN_TYPES } from '../public/js/quoins.js?v=42ba405b';
+import { QUOIN_SHEET, QUOIN_TYPES } from '../public/js/quoins.js?v=73c94511';
 import { FIRST_DRAW_SPRITES, HIRES_SPRITES, hiresSpriteUrl } from '../public/js/sprite-hires.js?v=96f7e608';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

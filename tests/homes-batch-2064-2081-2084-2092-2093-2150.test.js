@@ -28,13 +28,13 @@ globalThis.PIXI = fakePixi;
 globalThis.Image ??= class { set src(_) {} };
 
 const root = join(import.meta.dirname, '..');
-const homes = await import('../public/js/features/homes-feature.js?v=d689787a');
-const { drawRoofHatch } = await import('../public/js/features/home-tower-feature.js?v=7008d0e0');
+const homes = await import('../public/js/features/homes-feature.js?v=f11ed419');
+const { drawRoofHatch } = await import('../public/js/features/home-tower-feature.js?v=dcc743cf');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=95782d61');
 const { ROOF_TOP_STYLES } = await import('../public/js/house-roof-top.js?v=f4dee98d');
 const { ROOF_TOP_ART } = await import('../public/js/house-roof-top-art.js?v=b3646164');
-const { INTERIOR, PLAT_UNDER_ALLOWANCE, stackSurfaceAt, createHomeDecorState, interiorWidth } = await import('../public/js/home-decor.js?v=4499a432');
-const { createModelYardState, freeModelSpots, listCultivationClasses } = await import('../public/js/home-cultivation.js?v=8a8bfdf1');
+const { INTERIOR, PLAT_UNDER_ALLOWANCE, stackSurfaceAt, createHomeDecorState, interiorWidth } = await import('../public/js/home-decor.js?v=5f46d8b6');
+const { createModelYardState, freeModelSpots, listCultivationClasses } = await import('../public/js/home-cultivation.js?v=51290121');
 const { keepModelHome } = await import('../public/js/model-home-rooms.js?v=417b734e');
 const { createDroppedItemState, setDownStack } = await import('../public/js/world-items.js?v=9387ac8e');
 const { ATTIC_BAND } = await import('../public/js/drops-mp.js?v=bebd32a0');

@@ -8,7 +8,7 @@
  *
  * The look is .social-av / .social-face in style.css (the head fitted to the circle, report #229).
  */
-import { createFaceMemory } from '../buddy-list.js?v=b418f3f2';
+import { createFaceMemory } from '../buddy-list.js?v=cf1b1f9d';
 
 /** A name's initial and a colour slot (0-7) for the round avatar. */
 export function avatarOf(name) {

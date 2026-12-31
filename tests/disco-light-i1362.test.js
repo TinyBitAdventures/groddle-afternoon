@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, it } from 'node:test';
-import { DISCO_TURN_S, createDiscoLight, discoSpots, spotAt } from '../public/js/disco-light.js?v=00000000';
+import { DISCO_TURN_S, createDiscoLight, discoSpots, spotAt } from '../public/js/disco-light.js?v=c86cd5ad';
 
 const ROOM = { x: 800, y: 180, l: 50, r: 1550, top: 60, floor: 495, bottom: 569 };
 const at = (spot, s) => ({ ...spotAt(spot, (s / DISCO_TURN_S) * Math.PI * 2, ROOM, {}) });

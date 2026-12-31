@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { labMapWords, labMapsRule, mapsYouMadeCard, readLabMaps } from '../public/js/tester-lab-maps.js?v=be0e7b3f';
-import { testerLabPlaceSubtitle, testerLabPoints } from '../public/js/tester-lab.js?v=edbddc43';
+import { testerLabPlaceSubtitle, testerLabPoints } from '../public/js/tester-lab.js?v=4f1e4046';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 
 describe('the points a map adds, on the site', { skip: dbSkip }, () => {

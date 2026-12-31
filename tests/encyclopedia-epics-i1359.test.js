@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { INVENTORY_DB } from '../tools/catalog/build.mjs';
 import { EPICS, FEAT_RESULTS, howFar } from '../tools/encyclopedia/epics.mjs';
-import { SOLO_FEATS } from '../public/js/solo-feats.js?v=1c57d8b9';
+import { SOLO_FEATS } from '../public/js/solo-feats.js?v=59e4ffba';
 import { denied, pageText } from './player-copy-dev-refs.js';
 
 const root = join(import.meta.dirname, '..');

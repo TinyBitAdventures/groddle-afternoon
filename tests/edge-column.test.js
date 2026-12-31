@@ -29,7 +29,7 @@ import {
   edgeMirrorWidths,
   layerDrawsInFront,
   layerIsDrawn,
-} from '../public/js/street-render.js?v=a0d37252';
+} from '../public/js/street-render.js?v=d98169cf';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

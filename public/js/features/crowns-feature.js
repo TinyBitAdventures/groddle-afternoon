@@ -60,8 +60,8 @@ import {
   tagCrowns,
   tickCrowns,
 } from '../game-of-crowns.js?v=44ed32e6';
-import { RACE_RIVALS } from '../races.js?v=0e90e773';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=add83487';
+import { RACE_RIVALS } from '../races.js?v=060fe935';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=64ea446c';
 import { wallsScreen } from '../street-model.js?v=4ded635c';
 import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';

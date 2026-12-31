@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=4883dc8f';
-import { createScript, createTeleportState, scriptFromTag, scriptTag } from '../public/js/teleportation.js?v=521a035b';
+import { createScript, createTeleportState, scriptFromTag, scriptTag } from '../public/js/teleportation.js?v=f2b7d6a2';
 
 const read = (p) => readFileSync(new URL(`../public/js/${p}`, import.meta.url), 'utf8');
 const place = { tsid: 'GA5101HF7F429V5', x: 10, y: -20, label: 'Hechey Track', hubId: '58', hubName: 'Groddle Forest' };

@@ -9,7 +9,7 @@
  * were logged); window.groddleCommunity.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
+import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { NOTICE_FIRST_MS, NOTICE_POLL_MS, communityNoticeHtml, communityNoticesFrom } from '../community-notices.js?v=f676c372';
 
 export const COMMUNITY_MP_FEATURE_ID = 'community-mp';

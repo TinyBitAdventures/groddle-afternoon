@@ -56,8 +56,8 @@ import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { ensureQuestOfferState } from '../quest-offers.js?v=3265d7b3';
-import { getQuestCatalog } from '../content-catalogs.js?v=eb639b49';
+import { ensureQuestOfferState } from '../quest-offers.js?v=baad3769';
+import { getQuestCatalog } from '../content-catalogs.js?v=a98a51da';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=738a59f1';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=fbd5cf0d';
@@ -96,7 +96,7 @@ import {
 import { baconSmeltLine } from '../item-verbs-more.js?v=a6635aa4';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { madeFor } from '../made-for-you.js?v=7500780e';
-import { PICK_STYLE, createPlayerGrid } from '../ui/player-pick.js?v=00000000';
+import { PICK_STYLE, createPlayerGrid } from '../ui/player-pick.js?v=e2f3a034';
 
 export const PLAYER_VERBS_FEATURE_ID = 'player-verbs-mp';
 const PACK_SPLANK = 'pverb_splank';

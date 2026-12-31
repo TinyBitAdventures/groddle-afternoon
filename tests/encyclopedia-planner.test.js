@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=c10336b1';
-import { plan, planHtml, queryFor, readQuery } from '../public/encyclopedia/planner-core.js?v=56b3b2f2';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=0e29202e';
+import { plan, planHtml, queryFor, readQuery } from '../public/encyclopedia/planner-core.js?v=5dc16046';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (rel) => readFileSync(join(pub, rel), 'utf8');

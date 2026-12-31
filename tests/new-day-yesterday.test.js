@@ -29,7 +29,7 @@ import {
   _resetDailyHistoryForTest,
   dailyHistoryFeature,
   sampleDailyHistory,
-} from '../public/js/features/daily-history-feature.js?v=3846a00d';
+} from '../public/js/features/daily-history-feature.js?v=c11a64ea';
 import { getGameDayKey } from '../public/js/game-day.js?v=fbd5cf0d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

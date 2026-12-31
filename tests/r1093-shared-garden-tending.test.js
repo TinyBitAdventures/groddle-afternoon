@@ -21,10 +21,10 @@ import {
   plantPlot,
   plotNeedsWater,
   waterPlot,
-} from '../public/js/garden.js?v=f3800e2d';
+} from '../public/js/garden.js?v=61c570c5';
 import { SHARED_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=df1563ef';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=1cb9a12f';
-import { DROP_SNAP_PX, dropPlot } from '../public/js/features/garden-guano-feature.js?v=565c786e';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=1d2875dd';
+import { DROP_SNAP_PX, dropPlot } from '../public/js/features/garden-guano-feature.js?v=702cfbe2';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const CHAKRA = 'GA95U14319524O9';

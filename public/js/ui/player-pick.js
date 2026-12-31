@@ -9,8 +9,8 @@
  *
  * Keys: Left and Right go through everybody, Up and Down a row, Home and End to the ends, Enter picks, Tab still works.
  */
-import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
-import { createBuddyFaces } from './buddy-face.js?v=cb11f179';
+import { buddyFaceUrl } from '../buddy-list.js?v=cf1b1f9d';
+import { createBuddyFaces } from './buddy-face.js?v=21ab86ac';
 
 export const PICK_COLUMNS = 3;
 /** The site's tile picture, in CSS px (100 x 144): a look painted here is framed the same. */

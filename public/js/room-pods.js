@@ -7,7 +7,7 @@
  * roomPodsFor answers null or { kind, style, main(), at(x, y), nearest(x, y, fit), all() }, each room in the shape
  * bogAllPodBounds gives. Every x and y is room px.
  */
-import { BOG_APARTMENT_STYLES, bogAllPodBounds, bogFurnitureBounds, bogNearestPod, bogPodAt } from './bog-apartment.js?v=aeb9db5e';
+import { BOG_APARTMENT_STYLES, bogAllPodBounds, bogFurnitureBounds, bogNearestPod, bogPodAt } from './bog-apartment.js?v=b84a8307';
 import { modelHomeOf, modelNearestRoom, modelRoomAt, modelRoomX } from './model-home-rooms.js?v=417b734e';
 
 /** A model home's decor (home-decor.js normalizeHomeDecorState): `place: 'model'`, its `layout` the home's. */

@@ -2883,131 +2883,131 @@
   "deployed": "2026-12-31"
  },
  "git": {
-  "commits": 8177,
+  "commits": 8247,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-31",
     "kind": "fix",
-    "text": "Align Snowfall Lab street hub metadata, door label schema, and deco catalog"
+    "text": "Earlier chat lines are covered too when swear words go back to Hidden (I922)"
    },
    {
     "date": "2026-12-31",
-    "kind": "fix",
-    "text": "Gate fixes (home-swap verb override, Snap hover bar, Dev badge, #2219 crab revert, #2218 tooltip, ledgerReceipt) and test updates"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "fix",
-    "text": "Neighbor resource tending (#2212), proto restore verb (#2214), minimap sky line (#2216), New Ur party hats/confetti (#2217), and abode slot refresh"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "fix",
-    "text": "A tap on one of Esquibeth's notes plays it, and no menu opens over the song"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "fix",
-    "text": "Labels over tall things stay on the screen, and Get off train? stays clear of Social"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "fix",
-    "text": "Esquibeth phone GPU OOM (#2196), Camera snap travel in visited homes (#2204), visitor floated bags (#2205), and Kajuu route reload sync (#2207)"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "fix",
-    "text": "A lot's own house stays what was bought, and can be saved or cancelled"
-   },
-   {
-    "date": "2026-12-30",
     "kind": "new",
-    "text": "A What's New picture of chat"
+    "text": "Swear words in chat, Hidden or Shown (I922)"
    },
    {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "kind": "improve",
-    "text": "The Project menu has larger rows with drawings"
+    "text": "Three pictures for the next What's New, and the picture tool hands a shot the game's engine"
    },
    {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "Scroll back through a chat's whole history (W454)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Track what you need to gather to make something (I1357)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "A race challenge can ask everybody online"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Open a trophy case and see inside it (I1134)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "A page for each Epic in the Encyclopedia (I1359)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "Edit your signpost shows the signpost itself (I1113)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "The route card's cross takes its size from the type scale (I1371)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "A Petrified Rock says how to crack it and with what (I1329)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "The Toy Vendor's Cubimal boxes share a row, and the quoin icon has room (I1377)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "A home's loading card shows who lives there and their neighbours (I1220)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "A party table at Unnu Slight while Happy New Ur is on (I1381)"
+   },
+   {
+    "date": "2026-12-31",
     "kind": "fix",
-    "text": "Repair on one of two Tinkertools is done by the other, which wears"
+    "text": "A route link that opens the game is read from the # part and only once (I1371)"
    },
    {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "A route shared in chat is a link, and a click shows its streets first (I1371)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Pick a player by their picture (I968)"
+   },
+   {
+    "date": "2026-12-31",
     "kind": "improve",
-    "text": "Drop lock, quest ask, train hint, estate card and a mourning guide"
+    "text": "The croak message says plainly what Ask to be mourned does (I1385)"
    },
    {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Draw a box or a line on a report's picture (I1319)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "The clock's window says the time to the new day and what today came to (I971)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Sit on the waiting room chairs in the Bureaucratic Halls (I1373)"
+   },
+   {
+    "date": "2026-12-31",
     "kind": "improve",
-    "text": "A line said on the website shows a small globe, not (web)"
+    "text": "The Disco Ball's light is softer on pale walls and its beams drift slower (I1362)"
    },
    {
-    "date": "2026-12-30",
-    "kind": "improve",
-    "text": "A Magic Stick's radius is picked in its own menu, not a popup"
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Go inside your house from the Home window (I1380)"
    },
    {
-    "date": "2026-12-30",
-    "kind": "improve",
-    "text": "Classic's chat buttons stay on one line too"
-   },
-   {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "kind": "fix",
-    "text": "Dec 30 chat bugs — Party Hall ceiling/door, Follow snap, Subway Find, Quests, Cracker, Splank, SDB nudge (#2199) & empty bags"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "fix",
-    "text": "The Piggy or crown over a player's head is drawn over the street's front art"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "improve",
-    "text": "A chat's buttons keep to one line, with the rest behind three dots"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "fix",
-    "text": "Operation: Grow shows every stalk whole, over a tunnel like the original's (#2198)"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "improve",
-    "text": "The Idea List no longer says what is planned"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "improve",
-    "text": "A chat line's buttons are bare icons on its own last row"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "improve",
-    "text": "Rooms and race courses drawn from pictures take sharp copies of their pieces"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "fix",
-    "text": "Arjun Plunge's right end, Winter Walk's icicles and the last pole of Walk Toward the Light"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "fix",
-    "text": "No reach glow on a tablet with touch controls; Operation: Grow stands back on a phone (#2154, #2198)"
-   },
-   {
-    "date": "2026-12-30",
-    "kind": "fix",
-    "text": "Three small ones: imbuing never spends the last of your energy, a spelling, the crest's None mark"
+    "text": "Buddies on the classic contact strip stands beside its picture, not over it"
    }
   ]
  },
- "tests": 3193,
+ "tests": 3236,
  "generatedAt": "2026-12-31"
 }

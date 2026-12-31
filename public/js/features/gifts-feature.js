@@ -51,14 +51,14 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptLeaves, keptWhy } from '../kept-items.js?v=83bb7337';
 import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4c56dd02';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=521a035b';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=0d63a9cd';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
+import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=5a2fa2e7';
 import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=faee49b7';
-import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
-import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
+import { createMinnAccount } from '../minn-account.js?v=ff61d470';
+import { createItemPicker } from '../ui/item-picker.js?v=73cbc8bb';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=5e83e294';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=5e7ffba5';
 import { noteDropWire } from '../ground-notes.js?v=1393e1f7';
 import {
   BOX_KEEP,
@@ -93,7 +93,7 @@ import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=ccad6d32';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=21f5cbf8';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=12df1003';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
 import { copyIcon } from '../books.js?v=c0896b3d';
 

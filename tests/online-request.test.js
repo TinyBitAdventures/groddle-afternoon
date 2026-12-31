@@ -192,6 +192,10 @@ const NOT_YET_MOVED = Object.freeze([
 
 /** Waits with the same kind of name that are not a request to the realtime server. */
 const NOT_A_REQUEST = Object.freeze([
+  // I1360: how long a "left" line waits to hear which street a buddy went to before it says the plain one; it asks for nothing.
+  'public/js/buddy-trail.js TRAIL_WAIT_MS',
+  // I1385: how long the grave's button waits for its own Global Chat line to come back, as SEND_WAIT_MS below.
+  'public/js/mourn-ask.js MOURN_ASK_WAIT_MS',
   // Waits for the street's project list to load before the start card opens one (#1873); it asks for nothing itself.
   'public/js/features/start-today-feature.js START_THEN_WAIT_MS',
   // I197: how long sending a Snap waits to see its own IM line come back; an IM has no answer to ask for.

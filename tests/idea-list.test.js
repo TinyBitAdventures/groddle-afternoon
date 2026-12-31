@@ -245,7 +245,7 @@ describe('An idea\'s pictures open over the page, on the site and in the game (A
 describe('The Idea List in the game (Austin 2026-12-30)', () => {
   const read = (f) => readFileSync(join(root, f), 'utf8');
   it('asks for only what is not the list\'s usual, and links the same page on the site', async () => {
-    const { ideaQuery, ideaPageHref, isIdeaListLink } = await import('../public/js/ui/idea-list-window.js?v=734ebf28');
+    const { ideaQuery, ideaPageHref, isIdeaListLink } = await import('../public/js/ui/idea-list-window.js?v=2665a8b6');
     assert.equal(ideaQuery(), 'idea-list');
     assert.equal(ideaQuery({ tab: 'all', sort: 'asked', page: 1, q: '  ' }), 'idea-list?tab=all');
     assert.equal(ideaQuery({ tab: 'list', area: 'UI', q: ' a&b ', sort: 'new', pics: true, page: 3 }), 'idea-list?tab=list&area=UI&q=a%26b&sort=new&pics=1&page=3');

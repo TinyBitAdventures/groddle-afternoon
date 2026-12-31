@@ -19,7 +19,7 @@ import { join } from 'node:path';
 
 import { MAIL_FULL_BAGS, MAIL_RESTRICTED, NO_MAIL, mailJson, mailTable } from '../tools/build-mail.mjs';
 import { playerMailCost } from '../public/js/player-mail.js?v=98f9fcf9';
-import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=0f856000';
+import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=45414817';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

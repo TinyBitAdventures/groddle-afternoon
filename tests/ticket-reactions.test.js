@@ -17,9 +17,9 @@ import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { reactionsJson } from '../tools/build-reactions.mjs';
 import { NAMES_SHOWN, REACTIONS } from '../public/js/chat-reactions.js?v=e2534d9c';
-import { REPORT_TEXT, createReportsApi } from '../public/js/reports.js?v=b392eeb9';
+import { REPORT_TEXT, createReportsApi } from '../public/js/reports.js?v=97de2026';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../public/js/report-reactions.js?v=4aeb3c54';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=bd5557cd';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=0436784f';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const root = join(import.meta.dirname, '..');

@@ -35,11 +35,11 @@
  * photo that is sent and shown on its thumbnail ("1 mark", [data-phone-photo-marks]).
  */
 
-import { createMinnAccountCore } from '../minn-account-core.js?v=c2f80783';
+import { createMinnAccountCore } from '../minn-account-core.js?v=c79f653a';
 import { mountAccountForms, resetLinkFrom, verifyLinkFrom } from '../account-forms.js?v=9c510949';
 import { gateFor, quietSession, suspendedNow } from '../online-session.js?v=6f1348c8';
-import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=b392eeb9';
-import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=98fcef27';
+import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=97de2026';
+import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=4cd0c9cd';
 
 const doc = globalThis.document;
 // #653: the iOS Home Screen app (navigator.standalone is iOS only) clears the status bar's fade (phone.css --safe-t).
@@ -585,7 +585,7 @@ function editFirst(t, m, li, body, edit) {
  * with its addresses as links (text nodes only; a link to another site asks first).
  */
 let chatLinksModule = null;
-const loadChatLinks = () => (chatLinksModule ||= import('../chat-links.js?v=abc82c0a').catch((err) => { chatLinksModule = null; throw err; }));
+const loadChatLinks = () => (chatLinksModule ||= import('../chat-links.js?v=f75aaa2a').catch((err) => { chatLinksModule = null; throw err; }));
 function linkMessages(list, bodies) {
   if (!bodies.length) return;
   loadChatLinks().then(({ appendLinkedText, bindChatLinks }) => {
@@ -599,7 +599,7 @@ function linkMessages(list, bodies) {
 }
 /** The pictures over the page (js/ui/picture-lightbox.js, plain DOM), loaded at the first tap on a picture. */
 let lightboxModule = null;
-const loadLightbox = () => (lightboxModule ||= import('../ui/picture-lightbox.js?v=fc03b7e4').catch((err) => { lightboxModule = null; throw err; }));
+const loadLightbox = () => (lightboxModule ||= import('../ui/picture-lightbox.js?v=abac309d').catch((err) => { lightboxModule = null; throw err; }));
 /**
  * The photo tools (js/report-pictures.js: any picture read into the report's JPEG, the tray's words), loaded when
  * the Reports panel opens or a form's picker is made, not with the page (tests/phone-companion.test.js budget).
@@ -607,10 +607,10 @@ const loadLightbox = () => (lightboxModule ||= import('../ui/picture-lightbox.js
  */
 let picsModule = null;
 let pics = null;
-const loadPictures = () => (picsModule ||= import('../report-pictures.js?v=a05ec4ab').then((m) => (pics = m)).catch((err) => { picsModule = null; throw err; }));
+const loadPictures = () => (picsModule ||= import('../report-pictures.js?v=b2a8ac68').then((m) => (pics = m)).catch((err) => { picsModule = null; throw err; }));
 /** G808: the rings module, loaded with the lightbox at the first tap on a photo about to go. */
 let marksModule = null;
-const loadMarks = () => (marksModule ||= import('../ui/picture-marks.js?v=2fff9057').catch((err) => { marksModule = null; throw err; }));
+const loadMarks = () => (marksModule ||= import('../ui/picture-marks.js?v=a804bc6e').catch((err) => { marksModule = null; throw err; }));
 
 /**
  * A picture link that opens `gallery` (each { src, width, height, alt }) at `index` over the page on

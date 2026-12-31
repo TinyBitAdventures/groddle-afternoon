@@ -11,10 +11,10 @@
 import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=eb639b49';
-import { createSkillState, getStudyStatus, listStudyQueue, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=c1faa676';
-import { skillTitle } from '../public/js/skill-tree.js?v=396035ed';
-import { patchChildren, studyQueueCards } from '../public/js/skills-panel.js?v=5c091bfc';
+import { getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a98a51da';
+import { createSkillState, getStudyStatus, listStudyQueue, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=c29b96c5';
+import { skillTitle } from '../public/js/skill-tree.js?v=84ee2c2e';
+import { patchChildren, studyQueueCards } from '../public/js/skills-panel.js?v=b5a4502e';
 
 const root = join(import.meta.dirname, '..', 'public');
 

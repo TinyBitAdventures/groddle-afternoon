@@ -1,7 +1,7 @@
 /** I968: choosing whom shows faces in rows of three: the look worn here over the site's picture over the first letter, by mouse or keys. */
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { PICK_COLUMNS, createPlayerGrid, gridStep } from '../public/js/ui/player-pick.js?v=00000000';
+import { PICK_COLUMNS, createPlayerGrid, gridStep } from '../public/js/ui/player-pick.js?v=e2f3a034';
 import { page } from './social-fake-dom.js';
 
 const real = globalThis.document;

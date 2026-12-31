@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYardWalls, treehouseBackGate } from '../public/js/treehouse.js?v=4d2864bf';
+import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYardWalls, treehouseBackGate } from '../public/js/treehouse.js?v=6c566401';
 import { walkOverGoals, DEFAULT_VERB_RANGE } from '../public/js/walk-over.js?v=b560d9bb';
 import { createUserPath, stepUserPath } from '../public/js/user-path.js?v=fd8d03b8';
 import { NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=bc7656c0';

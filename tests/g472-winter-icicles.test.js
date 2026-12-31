@@ -26,7 +26,7 @@ import {
   stepIcicles,
   underIcicle,
 } from '../public/js/winter-icicles.js?v=5d9616ef';
-import { GLITCH_ONE_CLICK, oneClickChoice } from '../public/js/world-context-menu.js?v=d1379fcd';
+import { GLITCH_ONE_CLICK, oneClickChoice } from '../public/js/world-context-menu.js?v=d1719b0d';
 import { rebuiltRoomsFeature, tapIcicle } from '../public/js/features/rebuilt-rooms-feature.js?v=2e88958b';
 import { WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_PILLARS, winterWalkFloorAt, winterWalkStreet } from '../public/js/winter-walk-streets.js?v=b00dd0c7';
 

@@ -127,8 +127,8 @@ import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v
 import { appendLinkedText } from '../chat-links.js?v=f75aaa2a';
 import { lineKey as reactKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
-import { chatSwears } from '../chat-swears.js?v=962f0bb4';
-import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=be7d9768';
+import { chatSwears } from '../chat-swears.js?v=fd38a349';
+import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=39f55233';
 import { HELPER_TEXT, dressSlow, mayHide, slowOf, slowUntil } from '../chat-helpers.js?v=531880be';
 import { createPlaces } from '../chat-places.js?v=529a564d';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';

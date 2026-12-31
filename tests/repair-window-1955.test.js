@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { bindToolInventory, createToolConditionState, finishToolRepair, moveToolCopy, repairToolCondition, setToolRemaining, startToolRepair, tickToolRepair, toolCopies } from '../public/js/tools.js?v=4c56dd02';
-import { REPAIR_TEXT, createRepairRunner, repairOpts, repairRows, saysToolBroke, wearTone } from '../public/js/tool-repairs.js?v=dff36d3a';
-import { repairRowView, repairSummary } from '../public/js/ui/repair-window.js?v=80ddefa0';
+import { REPAIR_TEXT, createRepairRunner, repairOpts, repairRows, saysToolBroke, wearTone } from '../public/js/tool-repairs.js?v=1ab67e29';
+import { repairRowView, repairSummary } from '../public/js/ui/repair-window.js?v=37127db1';
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 

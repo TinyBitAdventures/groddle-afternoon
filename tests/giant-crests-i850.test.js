@@ -1,12 +1,12 @@
 // #1881 (I850): a Giant's Wall Crest over the Tower's door, and that Giant's Icon in a crest.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, crestWarp, doorCrestSpan } from '../public/js/giant-crests.js?v=87de60e1';
-import { TESTER_LAB_EXTRA_UPGRADES } from '../public/js/furniture-upgrades.js?v=14d3428c';
-import { INTERIOR, WALL_FOOT_Y, canFlipPiece, createHomeDecorState, furnitureSize, moveFurniture, normalizeHomeDecorState, pickUpFurniture, snapPlacement, switchRoundCorner, syncSwitchSides } from '../public/js/home-decor.js?v=4499a432';
-import { GIANT_ICON_IDS, createIconState, normalizeVisitIcons, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=0ac48542';
+import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, crestWarp, doorCrestSpan } from '../public/js/giant-crests.js?v=cb553a6a';
+import { TESTER_LAB_EXTRA_UPGRADES } from '../public/js/furniture-upgrades.js?v=d01e2951';
+import { INTERIOR, WALL_FOOT_Y, canFlipPiece, createHomeDecorState, furnitureSize, moveFurniture, normalizeHomeDecorState, pickUpFurniture, snapPlacement, switchRoundCorner, syncSwitchSides } from '../public/js/home-decor.js?v=5f46d8b6';
+import { GIANT_ICON_IDS, createIconState, normalizeVisitIcons, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=0aa6031a';
 import { storageHasContents } from '../public/js/home-storage.js?v=2365e9e0';
-import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=0c9b4427';
+import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=30c54bd8';
 
 const DECO = 'furniture_walldeco';
 const crests = TESTER_LAB_EXTRA_UPGRADES.filter((u) => /^lab_crest_/.test(u.id));

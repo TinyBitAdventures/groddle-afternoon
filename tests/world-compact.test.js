@@ -8,8 +8,8 @@ import {
   parsePlayerSave,
   serializePlayerSave,
   stringifyCreatedSave,
-} from '../public/js/player-save.js?v=6e0ed17f';
-import { resetStreetQuoinsForNewDay } from '../public/js/quoins.js?v=42ba405b';
+} from '../public/js/player-save.js?v=2484b7af';
+import { resetStreetQuoinsForNewDay } from '../public/js/quoins.js?v=73c94511';
 
 describe('world-compact: lossless playerState.world compaction', () => {
   it('preserves RH_HOME_* homes, current street, all visited street keys, personal features, jarFlies, player pets, and today daily limits in multiplayer', () => {

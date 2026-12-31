@@ -20931,6 +20931,92 @@
       "rows": [
         "W452"
       ]
+    },
+    {
+      "id": "set-free-own-piggy",
+      "title": "Set free on a Piggy of your own, at home, for the same cost as your other animals",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/animal-set-free.js",
+          "symbol": "canSetFree"
+        }
+      ],
+      "why": "Glitch's Piggy could only be captured with bait (npc_piggy.js 361), so one you no longer wanted stayed for good.",
+      "ruling": "Austin 2026-12-31 (I1263)",
+      "rows": [
+        "W424"
+      ]
+    },
+    {
+      "id": "route-shared-in-chat",
+      "title": "A route from the Map shared in chat as a link; a click shows its streets before it starts or saves",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/chat-game-links.js",
+          "symbol": "GAME_LINK_KINDS"
+        }
+      ],
+      "why": "Glitch shared a street in chat, never a route; its GPS line went to one place.",
+      "ruling": "Austin 2026-12-31 (I1371)",
+      "rows": [
+        "W435"
+      ]
+    },
+    {
+      "id": "eat-max-every-stack",
+      "title": "Max in Eat more counts every stack of the food you carry",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/eat-many.js",
+          "symbol": "consumeCountCap"
+        }
+      ],
+      "why": "Glitch stopped at the stack you clicked, so a player with four stacks of the same food had to ask four times.",
+      "ruling": "Austin 2026-12-31 (I1304)",
+      "rows": [
+        "W436"
+      ]
+    },
+    {
+      "id": "roof-bed-covers",
+      "title": "Meadow, Boards or Cobbles over the soil of a large Alakol estate's two roof beds",
+      "kind": "visual",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/roof-beds.js",
+          "symbol": "ROOF_COVERS"
+        }
+      ],
+      "why": "Glitch's roof beds were soil only, and the players who fill part of one asked for something nicer than bare earth.",
+      "ruling": "Austin 2026-12-31 (I1366)",
+      "rows": [
+        "W438"
+      ],
+      "noCompare": "Tiny Speck's own ground pieces laid over the beds: nothing is drawn by us to set beside an original."
+    },
+    {
+      "id": "quoins-today-panel",
+      "title": "A panel of today's quoins by kind, opened from the quoin count",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/ui/quoin-panel.js",
+          "symbol": "quoinPanelView"
+        }
+      ],
+      "why": "Glitch's clock window showed only the day's total (DateTimeDialog.as 240).",
+      "ruling": "Austin 2026-12-31 (I1316)",
+      "rows": [
+        "W432"
+      ]
     }
   ]
 }

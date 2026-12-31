@@ -21,8 +21,8 @@ import {
   canTeleport,
   createTeleportState,
   useScript,
-} from '../public/js/teleportation.js?v=521a035b';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=def3fe34';
+} from '../public/js/teleportation.js?v=f2b7d6a2';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=17544605';
 
 const T5 = ['teleportation_1', 'teleportation_2', 'teleportation_3', 'teleportation_4', 'teleportation_5'];
 const target = { tsid: 'GA9TARGET', label: 'Somewhere', hubId: '27' };

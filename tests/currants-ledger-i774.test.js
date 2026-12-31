@@ -3,8 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { itemIcon } from '../public/js/inventory.js?v=f2b875a0';
-import { applyRewards } from '../public/js/quests.js?v=ea660ec1';
-import { creditQuoinStat } from '../public/js/quoins.js?v=42ba405b';
+import { applyRewards } from '../public/js/quests.js?v=f425a8c9';
+import { creditQuoinStat } from '../public/js/quoins.js?v=73c94511';
 import { SUBWAY_RIDE, payFare } from '../public/js/subway.js?v=0e5cd8a5';
 
 // The game's own copy of the ledger (its cache key makes it another module), so what the rules note lands in it.

@@ -9,9 +9,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MARKS, MARK_COLOURS, MARK_TEXT, clampRing, createMarkBook, dragRing, isTap, paintRings, ringKey, ringPlace, ringStroke, tapRing } from '../public/js/ui/picture-marks.js?v=2fff9057';
-import { openLightbox } from '../public/js/ui/picture-lightbox.js?v=fc03b7e4';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=bd5557cd';
+import { MARKS, MARK_COLOURS, MARK_TEXT, clampRing, createMarkBook, dragRing, isTap, paintRings, ringKey, ringPlace, ringStroke, tapRing } from '../public/js/ui/picture-marks.js?v=a804bc6e';
+import { openLightbox } from '../public/js/ui/picture-lightbox.js?v=abac309d';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=0436784f';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

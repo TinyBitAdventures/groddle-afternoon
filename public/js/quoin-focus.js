@@ -16,7 +16,7 @@
  *   energy quoins are left while your energy is full and mood quoins while your mood is, each by its own
  *   meter (meterFull). A mystery quoin is never left by it: nobody knows what it holds.
  */
-import { QUOIN_TYPES } from './quoins.js?v=42ba405b';
+import { QUOIN_TYPES } from './quoins.js?v=73c94511';
 
 export const QUOIN_FOCUS_CARD = 'quoin_focus';
 

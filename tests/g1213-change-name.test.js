@@ -21,8 +21,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { CHANGE_NAME_COPY, RENAME_COST, RENAME_DAYS, applyRename, mountChangeName, renameDate, renameProblem } from '../public/js/change-name.js?v=76d5d800';
-import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=c2f80783';
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=bdc5789c';
+import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=c79f653a';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=bc203f39';
 import { PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

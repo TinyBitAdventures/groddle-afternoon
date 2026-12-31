@@ -18,8 +18,8 @@
  *
  * QA: canvas data presenceCount, presenceOff; window.groddlePresence.
  */
-import { chatSwears } from '../chat-swears.js?v=962f0bb4';
-import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
+import { chatSwears } from '../chat-swears.js?v=fd38a349';
+import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 
 export const PRESENCE_MP_FEATURE_ID = 'presence-mp';
 

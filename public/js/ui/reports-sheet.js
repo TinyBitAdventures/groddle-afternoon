@@ -120,14 +120,14 @@
  * [data-react-add], [data-react-chip], [data-react-picker], [data-react-pick]; canvas data reportReact.
  */
 
-import { CREDIT_HOW_PATH, IDEA_LIST_PATH, creditPoints, creditTotal, creditWords, REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=b392eeb9';
+import { CREDIT_HOW_PATH, IDEA_LIST_PATH, creditPoints, creditTotal, creditWords, REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=97de2026';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=4aeb3c54';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=a05ec4ab';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=b2a8ac68';
 import { focusBack } from './focus-return.js?v=da190597';
-import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=abc82c0a';
-import { lightboxLink } from './picture-lightbox.js?v=fc03b7e4';
-import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=2fff9057';
+import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=f75aaa2a';
+import { lightboxLink } from './picture-lightbox.js?v=abac309d';
+import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=a804bc6e';
 import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=8a33242f';
 
 /**

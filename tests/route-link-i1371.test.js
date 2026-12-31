@@ -2,14 +2,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ROUTE_LINK_NAME_MAX, ROUTE_LINK_STOPS, gameLinkSegments, plainGameLinks, readGameLink, routeChatLink } from '../public/js/chat-game-links.js?v=da4855c4';
-import { appendLinkedText, bindChatLinks, setRouteStreetNames } from '../public/js/chat-links.js?v=abc82c0a';
-import { ROUTE_MAX_STOPS, ROUTE_NAME_MAX_LEN, decodeRouteShare, encodeRouteShare } from '../public/js/map-routes.js?v=eab08cb5';
-import { chatGameLinksFeature, followChatLink, onPaste } from '../public/js/features/chat-game-links-feature.js?v=147660d4';
-import { pendingChatLinks } from '../public/js/chat-game-links.js?v=da4855c4';
-import { namedPlace } from '../public/js/named-place.js?v=00000000';
-import { ROUTE_CARD_TEXT, closeRouteCard, openRouteCard } from '../public/js/ui/route-card.js?v=00000000';
-import { LAB_STREET } from '../public/js/model-home.js?v=709e6e0a';
+import { ROUTE_LINK_NAME_MAX, ROUTE_LINK_STOPS, gameLinkSegments, plainGameLinks, readGameLink, routeChatLink } from '../public/js/chat-game-links.js?v=458cf8ed';
+import { appendLinkedText, bindChatLinks, setRouteStreetNames } from '../public/js/chat-links.js?v=f75aaa2a';
+import { ROUTE_MAX_STOPS, ROUTE_NAME_MAX_LEN, decodeRouteShare, encodeRouteShare } from '../public/js/map-routes.js?v=980e90b2';
+import { chatGameLinksFeature, followChatLink, onPaste } from '../public/js/features/chat-game-links-feature.js?v=e292995a';
+import { pendingChatLinks } from '../public/js/chat-game-links.js?v=458cf8ed';
+import { namedPlace } from '../public/js/named-place.js?v=fd569973';
+import { ROUTE_CARD_TEXT, closeRouteCard, openRouteCard } from '../public/js/ui/route-card.js?v=17630c46';
+import { LAB_STREET } from '../public/js/model-home.js?v=91f15f89';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const STREETS = JSON.parse(read('public/assets/streets/index.json')).streets;

@@ -16,11 +16,11 @@ import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { HALL_GOALS_TEXT, hallMotionResultSummary, normalizeHallMotions, setHallGoals } from '../public/js/hall-goals.js?v=6f2fb5d8';
-import { createMinnAccount } from '../public/js/minn-account.js?v=f4cadf59';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=f714d18b';
+import { createMinnAccount } from '../public/js/minn-account.js?v=ff61d470';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=7cd03a08';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=d9bfe6d8';
+import { setHallDemo } from '../public/js/hall-demo.js?v=82dca749';
 import { closeNoteView } from '../public/js/note-view.js?v=8406cba4';
 
 function mysql() {

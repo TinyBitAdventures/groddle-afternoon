@@ -25,7 +25,7 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=76abded5';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { openListDialog } from '../ui/storage-windows.js?v=fc4cc347';
+import { openListDialog } from '../ui/storage-windows.js?v=a41d23a4';
 import { DISH_BOX, TABLE_AT as BOARD, TABLE_DECO, TABLE_RULES, dishSpots, shownRows } from '../pot-luck-feast.js?v=971888be';
 import {
   PARTY_TABLE_AT,
@@ -42,7 +42,7 @@ import {
   layDish,
   partyClasses,
   setBites,
-} from '../new-ur-table.js?v=00000000';
+} from '../new-ur-table.js?v=16940fde';
 
 export const NEW_UR_TABLE_ID = 'new-ur-table';
 /** The server has this long to answer before another lay or bite may be asked for. */

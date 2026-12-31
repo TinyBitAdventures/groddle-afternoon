@@ -13,11 +13,11 @@ import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=eb639b49';
-import { createQuestState } from '../public/js/quests.js?v=ea660ec1';
-import { markOffered, offerCanWait } from '../public/js/quest-offers.js?v=3265d7b3';
-import { questCountToast, questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=a0e5d3ca';
-import { questCardTab } from '../public/js/ui/quest-sheet.js?v=8c9b2b8a';
+import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a98a51da';
+import { createQuestState } from '../public/js/quests.js?v=f425a8c9';
+import { markOffered, offerCanWait } from '../public/js/quest-offers.js?v=baad3769';
+import { questCountToast, questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=e8780805';
+import { questCardTab } from '../public/js/ui/quest-sheet.js?v=58711285';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

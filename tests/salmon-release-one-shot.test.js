@@ -19,7 +19,7 @@ import {
   swimmingSalmonCount,
   tickResourceNode,
 } from '../public/js/resource-nodes.js?v=d10e661e';
-import { SOLO_FEATS, eventIncrements } from '../public/js/solo-feats.js?v=1c57d8b9';
+import { SOLO_FEATS, eventIncrements } from '../public/js/solo-feats.js?v=59e4ffba';
 
 const ROOT = join(import.meta.dirname, '..');
 const pocket = (node, now) => harvestResourceNode(node, {}, { energy: 50 }, { now, dayKey: 'd', rng: () => 0.5 });

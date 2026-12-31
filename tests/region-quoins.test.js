@@ -22,7 +22,7 @@ import {
   quoinRespawnMs,
   regionQuoinType,
   streetQuoinClass,
-} from '../public/js/quoins.js?v=42ba405b';
+} from '../public/js/quoins.js?v=73c94511';
 import { QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=f23a39a6';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

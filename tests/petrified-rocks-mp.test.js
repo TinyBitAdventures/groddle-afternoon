@@ -12,9 +12,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
-import { LARGE_PLACES, ROCK_LARGE, ROCK_MEDIUM, TOP_PLACES } from '../public/js/feats-mp.js?v=1fcfc224';
+import { LARGE_PLACES, ROCK_LARGE, ROCK_MEDIUM, TOP_PLACES } from '../public/js/feats-mp.js?v=093ab495';
 import { featTable } from '../tools/build-realtime-feats.mjs';
-import { CRACK_STEPS } from '../public/js/artifacts.js?v=d42f7c62';
+import { CRACK_STEPS } from '../public/js/artifacts.js?v=5bc0ceb9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');

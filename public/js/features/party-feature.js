@@ -47,7 +47,7 @@ import {
   partiersLine,
   partyCommand,
 } from '../party.js?v=99127950';
-import { appendLinkedText } from '../chat-links.js?v=abc82c0a';
+import { appendLinkedText } from '../chat-links.js?v=f75aaa2a';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { playerClickBox } from '../reach.js?v=1cb48301';

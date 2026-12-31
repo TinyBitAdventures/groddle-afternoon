@@ -29,7 +29,7 @@
  * draws a line; bindChatLinks(root) answers clicks on the links under root.
  */
 
-import { gameLinkSegments, hasGameLink, routeLinkText } from './chat-game-links.js?v=da4855c4';
+import { gameLinkSegments, hasGameLink, routeLinkText } from './chat-game-links.js?v=458cf8ed';
 import { appendEmojiText, hasChatEmoji } from './chat-emojis.js?v=f26b0728';
 import { mentionSegments } from './chat-mentions.js?v=3adc784d';
 import { OPAQUE, chatBlocks, styleRanges } from './chat-style.js?v=ca497465';

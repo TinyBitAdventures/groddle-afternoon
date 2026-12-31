@@ -13,12 +13,12 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { hostEventFeature, enterEventRoom } from '../public/js/features/host-event-feature.js?v=68765932';
-import { racesFeature } from '../public/js/features/races-feature.js?v=2d32d860';
-import { gameTeleporterFeature, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=90373766';
-import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=add83487';
+import { hostEventFeature, enterEventRoom } from '../public/js/features/host-event-feature.js?v=cf46c808';
+import { racesFeature } from '../public/js/features/races-feature.js?v=401dbc9f';
+import { gameTeleporterFeature, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=e9592e4e';
+import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=64ea446c';
 import { MAYHEM_TEXT } from '../public/js/math-mayhem.js?v=c2e47788';
-import { EVENT_HALL_BOUNDS, EVENT_HALL_FLOOR_Y, EVENT_HALL_TSID } from '../public/js/host-event.js?v=e8970bb3';
+import { EVENT_HALL_BOUNDS, EVENT_HALL_FLOOR_Y, EVENT_HALL_TSID } from '../public/js/host-event.js?v=7ed84861';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
 import { isItemSolid, isSolidFromBelow, isStandable, resolveGround } from '../public/js/street-model.js?v=4ded635c';
 import { FakeEl, page } from './social-fake-dom.js';

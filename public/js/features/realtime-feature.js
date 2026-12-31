@@ -58,9 +58,9 @@
  * administrator sent you to, once there); window.groddleRealtime in multiplayer.
  */
 
-import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=d93172fe';
-import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=bdc5789c';
+import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=d0290b56';
+import { createMinnAccount } from '../minn-account.js?v=ff61d470';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=bc203f39';
 import { DANCE_POSE, danceStep, danceStill } from '../dance.js?v=3984a4c4';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
 import { redrawFrame } from '../avatar-pack.js?v=94cc2eaf';
@@ -69,11 +69,11 @@ import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBoo
 import { savedThrough, saveStore } from '../save-store.js?v=26cb01ad';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=575ac368';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=a5bd901e';
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=6bb87bd6';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=f347d824';
-import { appendLinkedText } from '../chat-links.js?v=abc82c0a';
+import { hallRoomJob } from '../group-hall-social.js?v=eb3e76e1';
+import { appendLinkedText } from '../chat-links.js?v=f75aaa2a';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
 import { playOverlay } from '../overlays.js?v=924ecd7a';

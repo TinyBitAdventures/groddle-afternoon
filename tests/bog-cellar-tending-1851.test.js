@@ -18,11 +18,11 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { apartmentFloorLines } from '../public/js/apartment.js?v=2623de98';
-import { BALCONY_BED } from '../public/js/home-cultivation.js?v=8a8bfdf1';
+import { apartmentFloorLines } from '../public/js/apartment.js?v=e4fdee87';
+import { BALCONY_BED } from '../public/js/home-cultivation.js?v=51290121';
 import { gardenHitBoxes, gardenLayout } from '../public/js/garden-view.js?v=3b210982';
 import { visitGardenPlots, visitSceneKey } from '../public/js/home-live.js?v=40923b85';
-import { mayTendYard, tendGardensFor } from '../public/js/neighbours-mp.js?v=47a6a989';
+import { mayTendYard, tendGardensFor } from '../public/js/neighbours-mp.js?v=f6d00f69';
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=1cb48301';
 import { avatarHeadReach } from '../public/js/street-model.js?v=4ded635c';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';

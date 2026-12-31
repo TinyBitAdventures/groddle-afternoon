@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 
-import { PAGE_RETURN_STATES, bindPageLifecycle, createRealtimeClient } from '../public/js/realtime-client.js?v=bdc5789c';
+import { PAGE_RETURN_STATES, bindPageLifecycle, createRealtimeClient } from '../public/js/realtime-client.js?v=bc203f39';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -18,11 +18,11 @@ import {
   setMetabolicLossGate,
   shiftMetabolic,
 } from '../public/js/metabolics.js?v=48f784bf';
-import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=01eaf12b';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=eb639b49';
+import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=63b8606e';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a98a51da';
 import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=500c9a3c';
 import { BUTTER_UP, butterUpChicken } from '../public/js/animal-flattery.js?v=00eec4db';
-import { SET_FREE, applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
+import { SET_FREE, applySetFree } from '../public/js/animal-set-free.js?v=80b4607c';
 import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=10618d62';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { startAssembly, startDisassembly } from '../public/js/machines.js?v=f3abc367';

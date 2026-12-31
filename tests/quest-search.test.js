@@ -23,7 +23,7 @@ import {
   QUEST_SEARCH_MIN,
   QUEST_SORT_KEY,
   QUEST_SORTS,
-} from '../public/js/ui/quest-sheet.js?v=8c9b2b8a';
+} from '../public/js/ui/quest-sheet.js?v=58711285';
 import { makeVerbRow } from '../public/js/ui/verb-menu.js?v=b15bc77b';
 
 const pub = join(import.meta.dirname, '../public');

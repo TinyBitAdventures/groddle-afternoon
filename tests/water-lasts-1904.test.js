@@ -20,8 +20,8 @@ import {
   sowPlot,
   tickGarden,
   wetPlot,
-} from '../public/js/garden.js?v=f3800e2d';
-import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=6e0ed17f';
+} from '../public/js/garden.js?v=61c570c5';
+import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=2484b7af';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

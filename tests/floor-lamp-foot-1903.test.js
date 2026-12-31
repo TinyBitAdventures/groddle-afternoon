@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { pieceArt, platLineY, restY } from '../public/js/home-decor.js?v=4499a432';
+import { pieceArt, platLineY, restY } from '../public/js/home-decor.js?v=5f46d8b6';
 
 const art = JSON.parse(readFileSync(join(import.meta.dirname, '../tools/furniture-upgrades/art.json'), 'utf8'));
 // The placed frames' solid bottoms (px over the stage bottom), measured apart from the builder.

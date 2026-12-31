@@ -74,7 +74,7 @@
  * snapCropShape, snapDarkroom ('closed', 'open:<id>:<mode>', 'saving', 'saved').
  */
 
-import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
+import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createKeptCache } from '../late-art.js?v=4b9015ba';
 import { worldCanvasFont } from '../world-text.js?v=965e337a';
@@ -93,13 +93,13 @@ import {
 } from '../snap-darkroom.js?v=ab86f36b';
 import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=d093837b';
 import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=66e617b8';
-import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=67f683d7';
+import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=7c6b4c8e';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=4cfc3d46';
 
 import { BUDDY_SNAPS_TEXT as BT, buddySnaps, joinSnaps } from '../buddy-snaps.js?v=acc0e309';
 import { openReportView } from '../note-view.js?v=8406cba4';
 import { SNAP_FRAME_TEXT, reportAnswerText } from '../snap-frame.js?v=6b274150';
-import { readVisitScene } from '../neighbours-mp.js?v=47a6a989';
+import { readVisitScene } from '../neighbours-mp.js?v=f6d00f69';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';

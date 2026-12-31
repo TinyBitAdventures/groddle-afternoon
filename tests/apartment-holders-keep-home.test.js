@@ -46,15 +46,15 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { normalizePlayerSave } = await import('../public/js/player-save.js?v=6e0ed17f');
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=2623de98');
-const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=4499a432');
-const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=8a8bfdf1');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=c42b4e04');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=d689787a');
-const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=7008d0e0');
-const { createGarden } = await import('../public/js/garden.js?v=f3800e2d');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=81a5e26b');
+const { normalizePlayerSave } = await import('../public/js/player-save.js?v=2484b7af');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=e4fdee87');
+const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=5f46d8b6');
+const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=51290121');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=d37f4543');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=f11ed419');
+const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=dcc743cf');
+const { createGarden } = await import('../public/js/garden.js?v=61c570c5');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=26a2151f');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

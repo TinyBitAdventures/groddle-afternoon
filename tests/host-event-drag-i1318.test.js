@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { bindEventDrag, pieceAt } from '../public/js/host-event-drag.js?v=00000000';
+import { bindEventDrag, pieceAt } from '../public/js/host-event-drag.js?v=2c23ec31';
 
 const listeners = () => {
   const map = new Map();

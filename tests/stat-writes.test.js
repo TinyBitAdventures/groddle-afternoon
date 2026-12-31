@@ -25,10 +25,10 @@ import { metabolicGate, normalizeHellState } from '../public/js/hell.js?v=500c9a
 import { applyDropResult } from '../public/js/drop-tables.js?v=e2bd83de';
 import { performEmotionalBearAction, normalizeEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
 import { createInventory, useItem } from '../public/js/inventory.js?v=f2b875a0';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=eb639b49';
-import { applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a98a51da';
+import { applySetFree } from '../public/js/animal-set-free.js?v=80b4607c';
 import { butterUpChicken } from '../public/js/animal-flattery.js?v=00eec4db';
-import { creditQuoinStat } from '../public/js/quoins.js?v=42ba405b';
+import { creditQuoinStat } from '../public/js/quoins.js?v=73c94511';
 import { ITEM_VERBS, runItemVerb } from '../public/js/item-verbs.js?v=d503a7dd';
 import { reconcilePlayerProgression } from '../public/js/progression.js?v=03407362';
 

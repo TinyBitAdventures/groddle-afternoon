@@ -9,11 +9,11 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=eb7e73e5';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=5ff5ecd1';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
-import { applyLineEdit } from '../public/js/chat-edit.js?v=be7d9768';
+import { applyLineEdit } from '../public/js/chat-edit.js?v=39f55233';
 import { filterText } from '../public/js/word-filter.js?v=bbb92ee0';
-import * as words from '../public/js/chat-swears.js?v=00000000';
+import * as words from '../public/js/chat-swears.js?v=fd38a349';
 import { memoryStore, page } from './social-fake-dom.js';
 import { serverPath, sitePath, skipWithoutServer } from '../tools/repos.mjs';
 

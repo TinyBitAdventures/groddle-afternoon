@@ -4,8 +4,8 @@
  * multiplier, the total, and Quoin Focus for a player with its card. The words and the drawing; the counts are
  * js/quoins.js (dailyByType, dailyAmounts). Ours: Glitch's clock window showed only the day's total (DateTimeDialog.as 240).
  */
-import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=42ba405b';
-import { kindLabel, QUOIN_FOCUS_TEXT } from '../quoin-focus.js?v=7d5916ba';
+import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
+import { kindLabel, QUOIN_FOCUS_TEXT } from '../quoin-focus.js?v=bbaa46fd';
 
 export const QUOIN_PANEL_TEXT = Object.freeze({
   title: 'Quoins today',

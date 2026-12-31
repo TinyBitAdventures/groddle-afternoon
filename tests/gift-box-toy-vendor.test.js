@@ -9,8 +9,8 @@ import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GIFT_BOX_OFFER, withGiftBox } from '../public/js/gifts.js?v=b0463387';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=ef70bc58';
-import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=0d65eeb5';
+import { STORE_CATALOG } from '../public/js/store-catalog.js?v=45414817';
 
 const root = join(import.meta.dirname, '..');
 const stores = join(root, '..', 'glitch-GameServerJS', 'items', 'catalog_stores.js');

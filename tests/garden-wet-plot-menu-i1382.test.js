@@ -6,9 +6,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getVerbsFor } from '../public/content.js?v=f3ac60f2';
-import { GARDEN_HOUR_MS, createGarden, plotClickAction, plotClickOpensMenu, plotWaterMs, sowPlot, wetPlot } from '../public/js/garden.js?v=f3800e2d';
-import { plotCardInfo } from '../public/js/garden-plot-card.js?v=017599b2';
+import { getVerbsFor } from '../public/content.js?v=2c3a3d20';
+import { GARDEN_HOUR_MS, createGarden, plotClickAction, plotClickOpensMenu, plotWaterMs, sowPlot, wetPlot } from '../public/js/garden.js?v=61c570c5';
+import { plotCardInfo } from '../public/js/garden-plot-card.js?v=b5d817fd';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 
 const NOW = Date.now();

@@ -14,7 +14,7 @@
  */
 import { CROWD_CARDS, CROWD_CLASSES, POPULATION_CONTROLS } from '../../public/js/animal-crowding.js?v=e19b67ed';
 import { BABY_ANIMALS, HUSBANDRY_ITEMS } from '../../public/js/animal-husbandry.js?v=b36d96bc';
-import { SET_FREE } from '../../public/js/animal-set-free.js?v=6fcd8355';
+import { SET_FREE } from '../../public/js/animal-set-free.js?v=80b4607c';
 import { andList, esc, fmt } from './parts.mjs';
 
 /** The places the full limit holds in (animal-mood-feature ownsPlace). */

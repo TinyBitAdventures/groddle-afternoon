@@ -14,14 +14,14 @@
  * Canvas data: quoinFocus (the ignored kinds, "" for none), quoinFocusGrey (how many are drawn grey),
  * quoinFocusFull (the full meters whose quoins are left now, "" for none).
  */
-import { flashColorMatrixFilter } from '../street-render.js?v=a0d37252';
+import { flashColorMatrixFilter } from '../street-render.js?v=d98169cf';
 import { energyMax, moodMax } from '../metabolics.js?v=48f784bf';
-import { QUOIN_TOUCH } from '../quoins.js?v=42ba405b';
+import { QUOIN_TOUCH } from '../quoins.js?v=73c94511';
 import { isPartyStreet } from '../party-spaces.js?v=d3bbc51d';
 import {
   GREY_ALPHA, GREY_MATRIX, QUOIN_FOCUS_CARD, QUOIN_FOCUS_TEXT, TOUCH_PAD, applyQuoinRow, collectEveryKind, focusOn, focusWorksHere, kindLabel, leavesAny, leftWhileFull, meterFull, normalizeQuoinFocus, quoinIgnored, quoinMenuRows, setIgnored, setLeaveFull,
-} from '../quoin-focus.js?v=7d5916ba';
-import { createQuoinFocusWindow } from '../ui/quoin-focus-window.js?v=10bb41cd';
+} from '../quoin-focus.js?v=bbaa46fd';
+import { createQuoinFocusWindow } from '../ui/quoin-focus-window.js?v=6d9e339d';
 
 export const QUOIN_FOCUS_FEATURE_ID = 'quoin-focus';
 export const QUOIN_FOCUS_MENU_ID = 'quoin-focus-btn';

@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MARKS, MARK_TEXT, boxCorners, clampMark, createMarker, dragBox, lineLength, paintRings, ringKey, smoothLine, tidyRings } from '../public/js/ui/picture-marks.js';
+import { MARKS, MARK_TEXT, boxCorners, clampMark, createMarker, dragBox, lineLength, paintRings, ringKey, smoothLine, tidyRings } from '../public/js/ui/picture-marks.js?v=a804bc6e';
 
 const W = 1000;
 const H = 500;

@@ -43,7 +43,7 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=4d2864bf');
+const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=6c566401');
 const {
   TREE_YARD,
   TREE_YARD_BED,
@@ -60,12 +60,12 @@ const {
   placementCheck,
   quoteYardExpansion,
   treeYardGarden,
-} = await import('../public/js/home-cultivation.js?v=8a8bfdf1');
-const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=d689787a');
-const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=ed054e53');
-const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=47a6a989');
+} = await import('../public/js/home-cultivation.js?v=51290121');
+const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f11ed419');
+const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=97ea531d');
+const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=f6d00f69');
 const { visitGardenPlots, visitSceneKey } = await import('../public/js/home-live.js?v=40923b85');
-const { createGarden } = await import('../public/js/garden.js?v=f3800e2d');
+const { createGarden } = await import('../public/js/garden.js?v=61c570c5');
 const { createPlot, growTree } = await import('../public/js/patches.js?v=5f74b821');
 
 const Y = TREEHOUSE.yard;

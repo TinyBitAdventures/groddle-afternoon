@@ -29,7 +29,7 @@ import { loadStreetDataFromFs } from '../public/js/street-loader.js?v=d2ec8002';
 import { isStandable, platformYAt, platformsScreen, resolveGround, streetWidth, worldToScreen } from '../public/js/street-model.js?v=4ded635c';
 import { planStreetPlacements } from '../public/js/street-ecology.js?v=336098c7';
 import { HOG_HAUL_GOAL, HOG_HAUL_STREET_ID } from '../public/js/hog-haul.js?v=50d2e072';
-import { HOG_HAUL_TICKET } from '../public/js/races.js?v=0e90e773';
+import { HOG_HAUL_TICKET } from '../public/js/races.js?v=060fe935';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

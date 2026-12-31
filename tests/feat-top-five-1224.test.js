@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MP_TEXT, lastFromServer, topRowsFromServer } from '../public/js/feats-mp.js?v=1fcfc224';
+import { MP_TEXT, lastFromServer, topRowsFromServer } from '../public/js/feats-mp.js?v=093ab495';
 
 function fakeEl(tag) {
   const node = {
@@ -123,7 +123,7 @@ globalThis.document = {
   },
 };
 
-const { soloFeatsFeature } = await import('../public/js/features/solo-feats-feature.js?v=a9498e66');
+const { soloFeatsFeature } = await import('../public/js/features/solo-feats-feature.js?v=28bbda6e');
 
 describe('#1224 top 5 featsters in previous day feat results', () => {
   it('topRowsFromServer and lastFromServer normalize up to 5 top featsters cleanly', () => {

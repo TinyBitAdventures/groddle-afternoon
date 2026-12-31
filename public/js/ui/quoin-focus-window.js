@@ -6,8 +6,8 @@
  * QA hooks: [data-quoin-focus-window], [data-quoin-kind], [data-quoin-only], [data-quoin-all], [data-quoin-full].
  */
 import { focusBack } from './focus-return.js?v=da190597';
-import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=42ba405b';
-import { FOCUS_KINDS, QUOIN_FOCUS_TEXT as T, isFocusedOn, isIgnored, kindLabel, kindWord, leftWhileFull } from '../quoin-focus.js?v=7d5916ba';
+import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
+import { FOCUS_KINDS, QUOIN_FOCUS_TEXT as T, isFocusedOn, isIgnored, kindLabel, kindWord, leftWhileFull } from '../quoin-focus.js?v=bbaa46fd';
 
 const STYLE = `
 .qf-shade { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 4); background: color-mix(in srgb, var(--c-mauve-23) 28%, transparent); display: flex; align-items: center; justify-content: center; padding: calc(var(--sp-8) + var(--safe-t, 0px)) var(--sp-8) calc(var(--sp-8) + var(--safe-b, 0px)); pointer-events: auto; }
@@ -40,9 +40,6 @@ const STYLE = `
 .qf-win :is(.qf-x, .qf-only, .qf-all, .qf-switch):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .qf-foot { padding: var(--sp-4) var(--sp-7) var(--sp-6); border-top: 1px solid var(--c-cream-93); text-align: center; }
 .qf-win .qf-all:disabled { opacity: 0.5; cursor: default; }
-:root[data-ui="classic"] .qf-full { border-radius: var(--radius-xs); background: var(--c-classic-well); }
-:root[data-ui="classic"] .qf-full label { color: var(--c-classic-title); }
-:root[data-ui="classic"] :is(.qf-full small, .qf-now) { color: var(--c-classic-text); }
 `;
 
 /**

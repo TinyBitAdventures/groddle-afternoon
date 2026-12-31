@@ -28,9 +28,9 @@ import {
   bogApartmentBuildingFor,
   isBogApartmentStreet,
 } from '../public/js/bog-apartments.js?v=1f5b2a60';
-import { apartmentQuarterField, blockOf, isApartmentStreet, lotLabel, quarterOfStreet } from '../public/js/quarter.js?v=d5034035';
+import { apartmentQuarterField, blockOf, isApartmentStreet, lotLabel, quarterOfStreet } from '../public/js/quarter.js?v=7849f73a';
 import { APARTMENT_TOWER_LOOKS, towerLook } from '../public/js/apartment-tower-look.js?v=3f16e591';
-import { blockMapStreet, offMapStreet } from '../public/js/map-graph.js?v=b6ec567e';
+import { blockMapStreet, offMapStreet } from '../public/js/map-graph.js?v=ea1552ec';
 import { DOOR_PLATES, doorPlateDigits } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=e9759562';
 import { furnishingsFor } from '../public/js/old-house-storage.js?v=6b1142ab';

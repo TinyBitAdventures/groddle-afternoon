@@ -5,7 +5,7 @@
  * tagged with their Testers' Lab tier badge.
  * Prices are styleCurrants: a style's credits_cost at CURRANTS_PER_CREDIT (G358, lane FURNSELL).
  */
-import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=14d3428c';
+import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=d01e2951';
 import { FURNITURE_ANIM as SWF_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
 import { FURNITURE_ANIM_MADE } from '../../public/js/furniture-anim-made.js?v=f0681c48';
 import { MADE_CASE, TROPHY_CASE_CLASSES } from '../../public/js/trophy-case-styles.js?v=e411193a';

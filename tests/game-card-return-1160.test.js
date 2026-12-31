@@ -20,15 +20,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as sharedStreetModule from '../public/js/shared-street.js?v=db8ffbbe';
 import * as instanceHolds from '../public/js/instance-holds.js?v=42271e32';
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=bdc5789c';
-import { streetRefused } from '../public/js/features/realtime-feature.js?v=b9b71c9b';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=bc203f39';
+import { streetRefused } from '../public/js/features/realtime-feature.js?v=9d5ca39b';
 import { loadStreetIndexObject, resolveIndexTsid, STREET_INDEX } from '../public/js/street-loader.js?v=d2ec8002';
 import { streetIdsData } from '../tools/build-realtime-street-ids.mjs';
 import { GREEDY_STREET_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
-import { SUMMERS_DAY_BONUS_ID } from '../public/js/summers-day.js?v=232a6188';
+import { SUMMERS_DAY_BONUS_ID } from '../public/js/summers-day.js?v=25cfadf3';
 import { ROOK_MUSEUM_STREET_ID } from '../public/js/rook-museum.js?v=cc091e1c';
 import { FOUR_LETTER_ROOM_ID } from '../public/js/four-letter-quest.js?v=1f99ccdd';
-import { LEGALIZE_BACK_ALLEY_TSID } from '../public/js/legalize-it.js?v=b1c417af';
+import { LEGALIZE_BACK_ALLEY_TSID } from '../public/js/legalize-it.js?v=873e24c1';
 import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=3ec8f1fc';
 
 const root = join(import.meta.dirname, '..');
@@ -187,7 +187,7 @@ describe('#1160 (c): the Paradise way out sends no PARADISE_ join', () => {
 
   it('the realtime tick names its street through sharedStreet', () => {
     const src = readFileSync(join(root, 'public/js/features/realtime-feature.js'), 'utf8');
-    assert.match(src, /const street = sharedStreet\(engine\);\n\s+if \(street !== client\.wanted\) \{\n\s+if \(street\) \{/);
+    assert.match(src, /const street = sharedStreet\(engine\);\n\s+if \(street !== client\.wanted\) \{\n\s+engine\.query\?\.\('buddyLeftSaid'\);\n\s+if \(street\) \{/);
   });
 });
 

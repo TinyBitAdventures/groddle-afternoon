@@ -56,7 +56,7 @@ import {
   settleRace,
   startDelayMessage,
   tickRace,
-} from '../public/js/races.js?v=0e90e773';
+} from '../public/js/races.js?v=060fe935';
 import { RACE_COURSE_IDS, platformUnder, raceCourse } from '../public/js/race-courses.js?v=cf27faf7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

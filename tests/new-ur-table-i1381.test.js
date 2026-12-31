@@ -10,7 +10,7 @@ import vm from 'node:vm';
 import { page } from './social-fake-dom.js';
 import {
   PARTY_TABLE_LINES as LINES, PARTY_TABLE_RULES as RULES, PARTY_TABLE_STREET, biteDish, bitesLeft, createPartyTable, eatenOn, kindsOn, layDish, partyClasses, setBites,
-} from '../public/js/new-ur-table.js?v=00000000';
+} from '../public/js/new-ur-table.js?v=16940fde';
 import { seasonYearKey } from '../public/js/seasons.js?v=69e99682';
 
 const GO = new URL('../../groddle-afternoon-server/new_ur_table.go', import.meta.url);
@@ -91,7 +91,7 @@ const PIXI = g.PIXI;
 globalThis.PIXI = PIXI;
 const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=61fd7b8a');
 installPixiFixes(PIXI);
-const { newUrTableFeature: feature } = await import('../public/js/features/new-ur-table-feature.js?v=00000000');
+const { newUrTableFeature: feature } = await import('../public/js/features/new-ur-table-feature.js?v=23194eff');
 
 function rig({ mode = 'solo', date = '2026-12-31', street = PARTY_TABLE_STREET } = {}) {
   const heard = {};

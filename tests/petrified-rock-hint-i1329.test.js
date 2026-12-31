@@ -6,7 +6,7 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CRACK_COPY, CRACK_STEPS, CRACK_TOOLS, ROCK_IDS, canCrack } from '../public/js/artifacts.js?v=00000000';
+import { CRACK_COPY, CRACK_STEPS, CRACK_TOOLS, ROCK_IDS, canCrack } from '../public/js/artifacts.js?v=5bc0ceb9';
 import { CRACK_TIP } from '../tools/item-info/fixes.mjs';
 
 const root = join(import.meta.dirname, '..');

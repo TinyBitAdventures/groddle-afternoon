@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { THINGS } from '../../public/js/thing-info.js';
+import { THINGS } from '../../public/js/thing-info.js?v=5b546eee';
 
 /** [from, to] on a description: words that do not suit the card today. A row whose `from` is gone throws. */
 const DESC_FIXES = Object.freeze({

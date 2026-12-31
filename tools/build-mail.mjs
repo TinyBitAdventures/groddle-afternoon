@@ -41,7 +41,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireSite, sitePath } from './repos.mjs';
-import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=0f856000';
+import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=45414817';
 import { MAIL_RETIRED, MAIL_UNOBTAINABLE } from '../public/js/mailbox.js?v=5629e4f6';
 
 export { MAIL_RETIRED, MAIL_UNOBTAINABLE };

@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { NAME_COLOUR_NAMES, NAME_PALETTE, YOU_MODERN, nameColourOfRow, nameColourRows, namePick, onNamePicks, playerNameColour, playerNameSlot, setNamePick, setNamePicks } from '../public/js/name-colours.js?v=1a560485';
-import { createNameColours } from '../public/js/features/name-colour-feature.js?v=c0adf5e7';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=69ee6e6b';
-import { createNotifier } from '../public/js/notify.js?v=93a427f6';
+import { createNameColours } from '../public/js/features/name-colour-feature.js?v=705f90e1';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=5ff5ecd1';
+import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
@@ -146,8 +146,8 @@ describe('the site (src/NameColour.php)', { skip: dbSkip }, () => {
     for (const [body, status] of Object.entries(r.bad)) assert.equal(status, 400, body);
     assert.equal(r['still none'][1].mine, null);
     assert.equal(r.pick[1].c, 3);
-    assert.deepEqual(r['seen by bo'][1], { picks: { 7: 3, 8: 0 }, mine: 0, team: [] }, 'a player named in the body changes nothing');
-    assert.deepEqual(r.after[1], { picks: { 8: 0 }, mine: null, team: [] });
+    assert.deepEqual(r['seen by bo'][1], { picks: { 7: 3, 8: 0 }, mine: 0, team: [], teamLabels: [] }, 'a player named in the body changes nothing');
+    assert.deepEqual(r.after[1], { picks: { 8: 0 }, mine: null, team: [], teamLabels: [] });
   });
 
   it('signed in with a character only; never kept by a cache; a dozen changes a minute', () => {

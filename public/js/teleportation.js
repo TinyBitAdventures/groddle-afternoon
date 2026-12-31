@@ -28,7 +28,7 @@
  */
 
 import { cleanCopyTagOf } from './copy-tags.js?v=4883dc8f';
-import { cleanErrand } from './map-errand.js?v=cc62870c';
+import { cleanErrand } from './map-errand.js?v=8262edbc';
 
 export const TELEPORT_SKILLS = Object.freeze([
   'teleportation_1',

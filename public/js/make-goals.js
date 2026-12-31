@@ -13,7 +13,7 @@
  *   - from a project (`src`: { job, phase, rid, label, need, got }): what the project still wants. What is
  *     already put in counts, so the goal is over when the project has it all.
  */
-import { cheapest, fmt, plan, recipeOf } from '../encyclopedia/planner-core.js?v=00000000';
+import { cheapest, fmt, plan, recipeOf } from '../encyclopedia/planner-core.js?v=5dc16046';
 
 /** How many goals at once (Austin's pick, I1357). */
 export const MAX_MAKE_GOALS = 3;

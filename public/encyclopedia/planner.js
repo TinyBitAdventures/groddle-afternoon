@@ -6,7 +6,7 @@
  * and the plan is drawn again. The pages work without this script: the item pages keep their plan
  * for one, the planner page its form and lists.
  */
-import { MAX_COUNT, plan, planHtml, queryFor, readQuery } from './planner-core.js?v=56b3b2f2';
+import { MAX_COUNT, plan, planHtml, queryFor, readQuery } from './planner-core.js?v=5dc16046';
 
 const cache = new Map();
 const load = (url) => {

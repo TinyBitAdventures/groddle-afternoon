@@ -5,8 +5,8 @@
  */
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARTIFACT_MAP, MUSEUM_THANKS, museumThanks, pickMuseumThanks } from '../public/js/artifacts.js?v=d42f7c62';
-import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=f66d32cc';
+import { ARTIFACT_MAP, MUSEUM_THANKS, museumThanks, pickMuseumThanks } from '../public/js/artifacts.js?v=5bc0ceb9';
+import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=82348103';
 import { holdMs } from '../public/js/read-time.js?v=3151fb1a';
 import { DROP_ITEMS } from '../public/js/drop-tables-data.js?v=c696dc0a';
 

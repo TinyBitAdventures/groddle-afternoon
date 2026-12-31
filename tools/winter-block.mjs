@@ -5,7 +5,7 @@
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import {
   QUARTER_BLOCK_SIGN_ID, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockLabel, blockLots, groundYAt, quarterInfo, quarterPriceField, quarterSignpost,
-} from '../public/js/quarter.js?v=d5034035';
+} from '../public/js/quarter.js?v=7849f73a';
 import { QUARTER_HOUSES, SNOW_HOUSE_PICKS } from '../public/js/lot-houses.js?v=dd492347';
 import { LAB_HUB } from './model-home/street.mjs';
 

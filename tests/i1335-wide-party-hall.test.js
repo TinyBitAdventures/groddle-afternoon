@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import {
   EVENT_HALL_BOUNDS, EVENT_HALL_TSID, EVENT_HALL_WIDE_ARRIVE, EVENT_HALL_WIDE_BOUNDS, EVENT_STYLES, eventHallStreet, eventRoom, isWideHall,
   normalizeEventDecor, validateEventPlan,
-} from '../public/js/host-event.js?v=e8970bb3';
+} from '../public/js/host-event.js?v=7ed84861';
 
 const root = join(import.meta.dirname, '..');
 const site = join(root, '../groddle-afternoon-site');

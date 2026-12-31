@@ -12,16 +12,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { BLOCKED_PLAYER_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=16861c19';
+import { BLOCKED_PLAYER_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=815df9b7';
 import { BUDDY_VERBS } from '../public/js/buddies.js?v=b2348885';
 import { FOLLOW_EVADE_VERB, FOLLOW_STOP_VERB } from '../public/js/follow-mp.js?v=bdb120d3';
 import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=de7bfb6f';
-import { IM_VERB_ID } from '../public/js/player-im.js?v=3c7b9619';
-import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=47a6a989';
+import { IM_VERB_ID } from '../public/js/player-im.js?v=4735734c';
+import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=f6d00f69';
 import { PARTY_TEXT, inviteCandidates } from '../public/js/party.js?v=99127950';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=69ee6e6b';
-import { createNotifier } from '../public/js/notify.js?v=93a427f6';
-import { partyFeature } from '../public/js/features/party-feature.js?v=0a2ae158';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=5ff5ecd1';
+import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
+import { partyFeature } from '../public/js/features/party-feature.js?v=6db35d39';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 
 const PUB = join(import.meta.dirname, '../public');
@@ -196,8 +196,9 @@ describe('every other path a blocked player could reach you on (second line of d
 
   it('they come and go on your street unannounced; their Local lines, bubbles, typing and emotes are hidden', () => {
     const src = read('js/features/realtime-feature.js');
-    assert.match(src, /client\.on\('joined', \(p\) => \{ if \(!engine\.query\?\.\('realtimeHidden', p\.id\)\) addLog/);
-    assert.match(src, /if \(r && !engine\.query\?\.\('realtimeHidden', id\)\) addLog\(\{ note: true, text: `\$\{r\.name\} left\.` \}\);/);
+    assert.match(src, /client\.on\('joined', \(p\) => \{ engine\.query\?\.\('buddyLeftSaid', p\.id\); if \(!engine\.query\?\.\('realtimeHidden', p\.id\)\) addLog/);
+    // I1360: the line may say where a buddy went, but never for somebody you ignore.
+    assert.match(src, /client\.on\('left', \(\{ id \}\) => \{\n\s+const r = remotes\.get\(id\);\n\s+if \(!r \|\| engine\.query\?\.\('realtimeHidden', id\)\) return;/);
     const said = src.slice(src.indexOf("client.on('said'"), src.indexOf("client.on('typing'"));
     assert.ok(said.indexOf('realtimeHidden') < said.indexOf('engine.say?.('), 'the bubble over their Glitch too');
     assert.match(src, /client\.on\('typing', \(\{ id \}\) => \{\n\s+if \(engine\.query\?\.\('realtimeHidden', id\)\) return;/);

@@ -29,7 +29,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyOps } from '../../public/js/builder/ops.js?v=d00051b7';
+import { applyOps } from '../../public/js/builder/ops.js?v=970ca602';
 import { newHub, nextHubId } from '../../public/js/builder/templates.js?v=ddef5953';
 import { isStandable } from '../../public/js/street-model.js?v=4ded635c';
 

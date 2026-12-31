@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { signpostGlowParts } from '../public/js/street-render.js?v=a0d37252';
+import { signpostGlowParts } from '../public/js/street-render.js?v=d98169cf';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

@@ -81,7 +81,7 @@ import {
   startDelayMessage,
   tickRace,
   racePace,
-} from '../races.js?v=0e90e773';
+} from '../races.js?v=060fe935';
 import { platformUnder, raceCourse, RACE_COURSE_IDS } from '../race-courses.js?v=cf27faf7';
 import {
   drawCheckpointFlag,
@@ -94,15 +94,15 @@ import {
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { withArticle } from '../words.js?v=274023af';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
-import { runStreetTransition } from '../screen-fx.js?v=982e1ac5';
+import { runStreetTransition } from '../screen-fx.js?v=7e5ba1c9';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { GROUND_RULE_TEXT } from '../ground-rules.js?v=c403ee77';
+import { GROUND_RULE_TEXT } from '../ground-rules.js?v=86de000d';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=8ff442bf';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=a1cef651';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=c89d0bea';
 import { startHogHaulMp } from './hog-haul-mp-feature.js?v=04c9cbc8';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=42ba405b';
+import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { quoinShardGrabberSound, quoinShardSoundKey } from '../quoin-shards.js?v=121156a0';
@@ -120,7 +120,7 @@ import {
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=2e4746e3';
-import { raceAcceptChatLink } from '../chat-game-links.js?v=da4855c4';
+import { raceAcceptChatLink } from '../chat-game-links.js?v=458cf8ed';
 import { RACE_CALL_TEXT, farJoinBlock, raceCallLine, raceCalls } from '../race-calls.js?v=280f679d';
 import { openRaceTicketWindow } from '../ui/race-ticket-window.js?v=aab96a48';
 

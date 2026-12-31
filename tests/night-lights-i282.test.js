@@ -7,10 +7,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { daylightState } from '../public/js/game-day.js?v=fbd5cf0d';
-import { EVENT_FEATS, FEAT_BY_ID, NIGHT_LIGHTS, SOLO_FEATS, vogTextFor } from '../public/js/solo-feats.js?v=1c57d8b9';
-import { MP_ORDER, MP_PACE, NIGHT_WHISTLE_NOTE, RUN_EPOCH_MS, RUN_MS, eventFromServer, mpGoals, mpGoalsFor, nightAt, nightCounted, nightLine, nightReason, runAt, runFromServer } from '../public/js/feats-mp.js?v=1fcfc224';
-import { featTurns } from '../public/js/calendar.js?v=8629b85f';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=a9498e66';
+import { EVENT_FEATS, FEAT_BY_ID, NIGHT_LIGHTS, SOLO_FEATS, vogTextFor } from '../public/js/solo-feats.js?v=59e4ffba';
+import { MP_ORDER, MP_PACE, NIGHT_WHISTLE_NOTE, RUN_EPOCH_MS, RUN_MS, eventFromServer, mpGoals, mpGoalsFor, nightAt, nightCounted, nightLine, nightReason, runAt, runFromServer } from '../public/js/feats-mp.js?v=093ab495';
+import { featTurns } from '../public/js/calendar.js?v=4b19c471';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=28bbda6e';
 
 const DAY = Date.UTC(2027, 0, 6, 5); // the first run of 2027-01-06..2027-01-08
 const EVENT = { feat: NIGHT_LIGHTS, start: DAY, end: DAY + 3 * RUN_MS };

@@ -80,7 +80,7 @@ import {
   rollCrack,
   spareArtifactPieces,
   stackMaxFor,
-} from '../artifacts.js?v=d42f7c62';
+} from '../artifacts.js?v=5bc0ceb9';
 
 export const ARTIFACTS_FEATURE_ID = 'artifacts';
 const WATCH_MS = 250;

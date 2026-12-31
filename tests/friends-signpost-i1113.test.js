@@ -2,8 +2,8 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { FRIENDS_SIGNPOST_STYLE, FRIEND_SIGNS, friendsSignpost } from '../public/js/ui/friends-signpost.js';
-import { HOME_STREET_TEXT, SIGNPOST_ARMS, signpostArms } from '../public/js/home-street-mp.js';
+import { FRIENDS_SIGNPOST_STYLE, FRIEND_SIGNS, friendsSignpost } from '../public/js/ui/friends-signpost.js?v=ae2ce379';
+import { HOME_STREET_TEXT, SIGNPOST_ARMS, signpostArms } from '../public/js/home-street-mp.js?v=a245777f';
 
 const PUBLIC = new URL('../public/', import.meta.url);
 const el = (tag, attrs = {}, text = '') => ({ tag, attrs, text, kids: [], append(...k) { this.kids.push(...k); }, addEventListener(_, fn) { this.click = fn; } });

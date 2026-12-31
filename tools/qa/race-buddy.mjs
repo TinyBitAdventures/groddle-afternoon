@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { raceCourse } from '../../public/js/race-courses.js?v=cf27faf7';
 import { expandCatalog } from '../../public/js/avatar-looks.js?v=7acfdd8b';
 import { buildNpcLooks } from '../../public/js/npc-glitch-looks.js?v=f5c05059';
-import { racePace, routePoseAt, routeTimeline } from '../../public/js/races.js?v=0e90e773';
+import { racePace, routePoseAt, routeTimeline } from '../../public/js/races.js?v=060fe935';
 
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
 const COVE = join(homedir(), 'Cove', 'Sites', 'groddle.localhost');

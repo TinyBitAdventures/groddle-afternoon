@@ -31,10 +31,10 @@ import {
   pushSample,
   sampleTrack,
   socketUrl,
-} from '../public/js/realtime-client.js?v=bdc5789c';
-import { createMinnAccount } from '../public/js/minn-account.js?v=f4cadf59';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=b9b71c9b';
-import { FEATURES } from '../public/js/features/index.js?v=3f8c42ec';
+} from '../public/js/realtime-client.js?v=bc203f39';
+import { createMinnAccount } from '../public/js/minn-account.js?v=ff61d470';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=9d5ca39b';
+import { FEATURES } from '../public/js/features/index.js?v=2ca27158';
 import { mergeTowerRestores, setTowerProjects, towerProjectOn, towerProjectsOn } from '../public/js/apartment-tower-restore.js?v=a0b3924b';
 import { mergeUpkeep, setUpkeepRunning, upkeepRunning } from '../public/js/upkeep.js?v=47d3c0bc';
 

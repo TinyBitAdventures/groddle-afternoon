@@ -24,10 +24,10 @@ import {
   pendingChatLinks,
   plainGameLinks,
   readGameLink,
-} from '../public/js/chat-game-links.js?v=da4855c4';
-import { GAME_LINK_EVENT, appendLinkedText, bindChatLinks, setGameLinkLabels } from '../public/js/chat-links.js?v=abc82c0a';
-import { chatBubbleText } from '../public/js/ui/chat-input.js?v=d93172fe';
-import { chatGameLinksFeature, expandForSend, followChatLink, insertChatLink } from '../public/js/features/chat-game-links-feature.js?v=147660d4';
+} from '../public/js/chat-game-links.js?v=458cf8ed';
+import { GAME_LINK_EVENT, appendLinkedText, bindChatLinks, setGameLinkLabels } from '../public/js/chat-links.js?v=f75aaa2a';
+import { chatBubbleText } from '../public/js/ui/chat-input.js?v=d0290b56';
+import { chatGameLinksFeature, expandForSend, followChatLink, insertChatLink } from '../public/js/features/chat-game-links-feature.js?v=e292995a';
 import { page } from './social-fake-dom.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -21,8 +21,8 @@ import {
   tickResourceNode,
 } from '../public/js/resource-nodes.js?v=d10e661e';
 import { MOOD_XP_SOURCES } from '../public/js/mood-xp.js?v=ef83f02b';
-import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=83f3fe7a';
-import { eventIncrements } from '../public/js/solo-feats.js?v=1c57d8b9';
+import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=f0319048';
+import { eventIncrements } from '../public/js/solo-feats.js?v=59e4ffba';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

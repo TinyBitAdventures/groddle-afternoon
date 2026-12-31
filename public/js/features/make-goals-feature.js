@@ -17,8 +17,8 @@
 import { isSdbClass, sdbSelling } from '../home-storage.js?v=2365e9e0';
 import { itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
-import { GOAL_TEXT as T, MAX_GOAL_COUNT, PLANNER_DATA, addGoal, goalDoneLine, goalPinInfo, goalStock, goalViews, normalizeGoals, syncProject } from '../make-goals.js?v=00000000';
-import { fmt } from '../../encyclopedia/planner-core.js?v=00000000';
+import { GOAL_TEXT as T, MAX_GOAL_COUNT, PLANNER_DATA, addGoal, goalDoneLine, goalPinInfo, goalStock, goalViews, normalizeGoals, syncProject } from '../make-goals.js?v=6cee3053';
+import { fmt } from '../../encyclopedia/planner-core.js?v=5dc16046';
 import { questPinsFeature as pins } from './quest-pins-feature.js?v=0e07d9a1';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 

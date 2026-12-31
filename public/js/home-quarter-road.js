@@ -14,8 +14,8 @@
  * closedBlock, its text closedText). PURE.
  */
 
-import { TREEHOUSE_QUARTERS, treehouseQuarterOf } from './treehouse.js?v=4d2864bf';
-import { QUARTERS, quarterOfStreet } from './quarter.js?v=d5034035';
+import { TREEHOUSE_QUARTERS, treehouseQuarterOf } from './treehouse.js?v=6c566401';
+import { QUARTERS, quarterOfStreet } from './quarter.js?v=7849f73a';
 
 /** Every home quarter with a parent street: the treehouse quarters, then the Quarters (apartment towers too). */
 export const HOME_QUARTERS = Object.freeze([...TREEHOUSE_QUARTERS, ...QUARTERS]);

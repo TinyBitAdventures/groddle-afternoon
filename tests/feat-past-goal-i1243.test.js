@@ -5,8 +5,8 @@
  */
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { pastGoalLine } from '../public/js/feats-mp.js';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js';
+import { pastGoalLine } from '../public/js/feats-mp.js?v=093ab495';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=28bbda6e';
 
 const FEAT = 'reminscequests';
 const run = (total) => ({ run: 7, feat: FEAT, total, goal: 280, bonus: 560, super: 840 });

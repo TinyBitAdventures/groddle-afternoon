@@ -14,7 +14,7 @@
  */
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swSearch, swSeg } from './social-window.js?v=71429057';
 import { openIdeaPictures } from './idea-pictures.js?v=f83385d3';
-import { IDEA_LIST_PATH } from '../reports.js?v=b392eeb9';
+import { IDEA_LIST_PATH } from '../reports.js?v=97de2026';
 
 export const IDEA_WINDOW_TEXT = Object.freeze({
   title: 'Idea List',

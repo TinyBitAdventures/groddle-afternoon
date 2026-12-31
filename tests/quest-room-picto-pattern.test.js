@@ -25,7 +25,7 @@ import {
   room,
   solutionsFor,
   tallyStrokes,
-} from '../public/js/quest-rooms/picto-pattern.js?v=760be808';
+} from '../public/js/quest-rooms/picto-pattern.js?v=863d44a4';
 
 import { LAYOUT } from '../public/js/quest-rooms/picto-pattern-art.js?v=d9e53f57';
 import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=bc7656c0';

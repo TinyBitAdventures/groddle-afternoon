@@ -4,10 +4,10 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { HALL_FURNITURE_DECOR, HALL_FURNITURE_PLATS, LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { FRONT_STEP_CLEAR, INTERIOR, createHomeDecorState, furniturePlatforms, piecePlatRows, placeFurniture } from '../public/js/home-decor.js?v=4499a432';
-import { hallRoomDecor } from '../public/js/group-hall-social.js?v=f347d824';
-import { hasSeat, seatVerbs } from '../public/js/sit-lie.js?v=74da2089';
+import { HALL_FURNITURE_DECOR, HALL_FURNITURE_PLATS, LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=c772d853';
+import { FRONT_STEP_CLEAR, INTERIOR, createHomeDecorState, furniturePlatforms, piecePlatRows, placeFurniture } from '../public/js/home-decor.js?v=5f46d8b6';
+import { hallRoomDecor } from '../public/js/group-hall-social.js?v=eb3e76e1';
+import { hasSeat, seatVerbs } from '../public/js/sit-lie.js?v=9b668e42';
 
 const DEFS = { ...HALL_FURNITURE_DECOR, ...LIBRARY_FURNITURE_DECOR };
 const roomWith = (cls, plat) => {

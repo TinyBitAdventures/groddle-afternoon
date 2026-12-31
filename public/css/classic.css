@@ -5341,3 +5341,7 @@
   background: linear-gradient(var(--c-classic-btn-minor-top), var(--c-classic-btn-minor-bottom)); color: var(--c-classic-btn-minor-label);
   font: 700 var(--fs-classic-body)/1.2 var(--font-classic-body);
 }
+/* I1356: Quoin Focus, its switch for a full energy and mood (js/ui/quoin-focus-window.js). */
+:root[data-ui="classic"] .qf-full { border-radius: var(--radius-xs); background: var(--c-classic-well); }
+:root[data-ui="classic"] .qf-full label { color: var(--c-classic-title); }
+:root[data-ui="classic"] :is(.qf-full small, .qf-now) { color: var(--c-classic-text); }

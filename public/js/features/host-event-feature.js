@@ -7,21 +7,21 @@
  */
 
 import { asWritten } from '../html-text.js?v=4835aba1';
-import { createDiscoLight } from '../disco-light.js?v=00000000';
-import { bindEventDrag } from '../host-event-drag.js?v=00000000';
+import { createDiscoLight } from '../disco-light.js?v=c86cd5ad';
+import { bindEventDrag } from '../host-event-drag.js?v=2c23ec31';
 import { attachFurnitureAnim } from '../furniture-anim.js?v=d83a1eac';
 import { reducedMotion } from '../furniture-anim-core.js?v=940ad4a7';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
+import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=29899463';
 import { FURNITURE_PLATS } from '../furniture-plats-data.js?v=c15fdb7d';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=d3bbc51d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=edbddc43';
-import { EVENT_LINK_EVENT } from '../chat-links.js?v=abc82c0a';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=4f1e4046';
+import { EVENT_LINK_EVENT } from '../chat-links.js?v=f75aaa2a';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,
@@ -67,7 +67,7 @@ import {
   refreshmentRecordOver,
   saveTakenRefreshments,
   validateEventPlan,
-} from '../host-event.js?v=e8970bb3';
+} from '../host-event.js?v=7ed84861';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';

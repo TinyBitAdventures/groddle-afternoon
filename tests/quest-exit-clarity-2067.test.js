@@ -25,7 +25,7 @@ describe('#2067: quest completion exit clarity & stuck-prompt fixes', () => {
     const src = readFileSync(join(root, 'public/js/features/quest-instances-feature.js'), 'utf8');
     assert.match(
       src,
-      /solve:\s*\(\)\s*=>\s*\{\s*const ok = Boolean\(run && solveQuestInstance\(run\)\);\s*if \(ok\) cancelStuckPrompt\(\);\s*return ok;\s*\}/,
+      /solve:\s*\(\)\s*=>\s*\{\s*const ok = Boolean\(run && solveQuestInstance\(run\)\);\s*if \(ok\) \{\s*cancelStuckPrompt\(\);\s*pokeScreenQueue\(\);\s*\}\s*return ok;\s*\}/,
     );
   });
 

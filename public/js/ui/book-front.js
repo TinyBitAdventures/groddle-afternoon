@@ -9,7 +9,7 @@
 import { BOOK_PICTURES, BOOK_PICTURE_ART, BOOK_PICTURE_NAMES } from '../book-pictures-data.js?v=0422827c';
 import { BOOK_TEXT, bookCover, bookPic } from '../books.js?v=c0896b3d';
 import { itemName } from '../item-names.js?v=02574403';
-import { filterPickerItems, pickerGridMove } from './item-picker.js?v=6540e2e8';
+import { filterPickerItems, pickerGridMove } from './item-picker.js?v=73cbc8bb';
 
 /** Each cover's cloth and spine (tools/book-art/build.mjs COVER_COLOURS; blue from the book's own picture), and its gilt line. */
 export const BOOK_CLOTH = Object.freeze({

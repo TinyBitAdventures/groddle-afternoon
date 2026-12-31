@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { wordsOverNotices } from '../public/js/notify.js?v=93a427f6';
+import { wordsOverNotices } from '../public/js/notify.js?v=ad1a1b27';
 
 const root = join(import.meta.dirname, '..');
 

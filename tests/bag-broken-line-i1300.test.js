@@ -5,8 +5,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { brokenBagWords } from '../public/js/tool-repairs.js?v=dff36d3a';
-import { packSlotTip } from '../public/js/ui/pack-row.js?v=9b6b2ef9';
+import { brokenBagWords } from '../public/js/tool-repairs.js?v=1ab67e29';
+import { packSlotTip } from '../public/js/ui/pack-row.js?v=7ce7477c';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const row = readFileSync(new URL('../public/js/ui/pack-row.js', import.meta.url), 'utf8');

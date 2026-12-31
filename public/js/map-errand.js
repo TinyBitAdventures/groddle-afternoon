@@ -18,7 +18,7 @@
  * Pure: no DOM, no engine.
  */
 import { VENDOR_NPCS } from './vendor-npcs.js?v=90b0c123';
-import { STORE_CATALOG } from './store-catalog.js?v=0f856000';
+import { STORE_CATALOG } from './store-catalog.js?v=45414817';
 
 /** The most the player may type, and the most a line written by the game keeps. */
 export const ERRAND_MAX = 40;

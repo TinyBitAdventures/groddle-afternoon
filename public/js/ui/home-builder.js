@@ -24,7 +24,7 @@
  * floor's front edge over the tray); edgePan is maybeScrollVPByDragging's edge test.
  */
 
-import { mountPackClearance } from './pack-row.js?v=9b6b2ef9';
+import { mountPackClearance } from './pack-row.js?v=7ce7477c';
 import { markOff } from './why-off.js?v=98613a13';
 import { isTrophyDecor } from '../home-trophies.js?v=32b2753f';
 

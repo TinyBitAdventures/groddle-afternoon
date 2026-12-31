@@ -12,7 +12,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { untag } from '../public/js/html-text.js?v=4835aba1';
 import { cleanNoteText } from '../public/js/copy-tags.js?v=4883dc8f';
-import { cleanEventText } from '../public/js/host-event.js?v=e8970bb3';
+import { cleanEventText } from '../public/js/host-event.js?v=7ed84861';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -61,7 +61,7 @@ describe('a note\'s words', () => {
 describe('a notice says a player\'s words as they typed them', () => {
   it('through notify.js, which takes markup out of every line', async () => {
     const { asWritten } = await import('../public/js/html-text.js?v=4835aba1');
-    const { plainText } = await import('../public/js/notify.js?v=93a427f6');
+    const { plainText } = await import('../public/js/notify.js?v=ad1a1b27');
     const { BOARD_MP_TEXT } = await import('../public/js/boards-mp.js?v=5562deb4');
     for (const words of ['I <3 you all >:)', 'a <b>bold</b> note', 'x &lt;y&gt; & z', 'wo<i>rd']) {
       assert.equal(plainText(asWritten(words)), words);

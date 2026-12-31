@@ -42,7 +42,7 @@
  * (got:i:amount[:resolved] | taken:i:by | refused:i:why | back:i | shard:i:amount>actual).
  */
 
-import { QUOIN_TYPES, creditQuoinStat } from '../quoins.js?v=42ba405b';
+import { QUOIN_TYPES, creditQuoinStat } from '../quoins.js?v=73c94511';
 import { quoinShardGrabberSound, quoinShardSoundKey } from '../quoin-shards.js?v=121156a0';
 import { LOCAL_STATES, SHARD_STATS, createSharedQuoinBook, fxShards, normalizeGrab, shardFor, statusOf } from '../shared-quoins.js?v=8c82ddbf';
 import { publicStreet } from '../shared-street.js?v=db8ffbbe';

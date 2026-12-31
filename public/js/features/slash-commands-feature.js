@@ -80,25 +80,25 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=ec3aad02';
-import { butlerApi } from './butler-feature.js?v=d197a75c';
-import { hellFeature } from './hell-feature.js?v=40475224';
+import { butlerApi } from './butler-feature.js?v=98aae54e';
+import { hellFeature } from './hell-feature.js?v=34b3d67c';
 import { locationEventsApi } from './location-events-feature.js?v=7a57d758';
-import { towerApi } from './home-tower-feature.js?v=7008d0e0';
+import { towerApi } from './home-tower-feature.js?v=dcc743cf';
 import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=9bec2ec9';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { codeAllowed } from '../code-mode.js?v=54efa169';
-import { minnUrls } from '../minn-account.js?v=f4cadf59';
-import { readVisitScene } from '../neighbours-mp.js?v=47a6a989';
+import { codeAllowed } from '../code-mode.js?v=883567b4';
+import { minnUrls } from '../minn-account.js?v=ff61d470';
+import { readVisitScene } from '../neighbours-mp.js?v=f6d00f69';
 import { saveStore } from '../save-store.js?v=26cb01ad';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=3451e664';
-import { createReportsApi } from '../reports.js?v=b392eeb9';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=7c933aaf';
+import { createReportsApi } from '../reports.js?v=97de2026';
 import { retryFailedImages } from '../textures.js?v=fd83a729';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { openPickDialog } from '../ui/storage-windows.js?v=fc4cc347';
+import { openPickDialog } from '../ui/storage-windows.js?v=a41d23a4';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 

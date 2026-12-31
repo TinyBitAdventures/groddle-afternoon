@@ -19,14 +19,14 @@ import {
   createGarden,
   plantPlot,
   waterPlot,
-} from '../public/js/garden.js?v=f3800e2d';
+} from '../public/js/garden.js?v=61c570c5';
 import {
   createMineRock,
   mineRock,
   MINING_COSTS,
 } from '../public/js/mining.js?v=a2e53372';
 import { craftRecipe } from '../public/js/making.js?v=909c6639';
-import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=6e0ed17f';
+import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=2484b7af';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');

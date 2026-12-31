@@ -179,7 +179,7 @@ describe('OVERLAY_USES against GSJS', { skip: !hasGsjs && 'glitch-GameServerJS i
 
   it('I1110: the day\'s quoin limit shows an arc that names it: 100, 150, or "max quoins today!"', async () => {
     const { OVERLAY_USES, RAINBOW, quoinLimitRainbow } = await overlays();
-    const { quoinDailyLimitFor } = await import('../public/js/quoins.js?v=42ba405b');
+    const { quoinDailyLimitFor } = await import('../public/js/quoins.js?v=73c94511');
     assert.equal(quoinLimitRainbow(quoinDailyLimitFor([])), 'rainbow_100coinstoday');
     for (const tier of [1, 2, 3, 4]) assert.equal(quoinLimitRainbow(quoinDailyLimitFor([`daily_quoin_limit_${tier}`])), 'rainbow_maxQuoinsToday', `tier ${tier}`);
     assert.equal(quoinLimitRainbow(quoinDailyLimitFor(['daily_quoin_limit_5'])), 'rainbow_150coinstoday');

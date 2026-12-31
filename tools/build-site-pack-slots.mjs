@@ -27,7 +27,7 @@ import { requireSite, sitePath } from './repos.mjs';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
 import { BAG_DEFS, PACK_CAPACITY, isBagClass, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=faee49b7';
 import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=fe83c9fc';
-import { NO_VENDOR_ITEMS } from '../public/js/store-catalog.js?v=0f856000';
+import { NO_VENDOR_ITEMS } from '../public/js/store-catalog.js?v=45414817';
 import { COMPOUND_CLASSES, CUBIMAL_CLASSES, ELEMENT_CLASSES, FRIDGE_FOOD_CLASSES, NO_BAG_CLASSES, SPICE_CLASSES, TOOL_CLASSES } from '../public/js/pack-slots-data.js?v=f8e7a16b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

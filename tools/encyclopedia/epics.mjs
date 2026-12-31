@@ -12,7 +12,7 @@
  *    results, and what the first Epic's Feats were about. The legends themselves are not quoted (Austin's
  *    call: tell the story in new words).
  */
-import { REWARD_ITEM } from '../../public/js/solo-feats.js?v=1c57d8b9';
+import { REWARD_ITEM } from '../../public/js/solo-feats.js?v=59e4ffba';
 import { esc, fmt } from './parts.mjs';
 
 export const EPICS_GROUP = 'Epics';

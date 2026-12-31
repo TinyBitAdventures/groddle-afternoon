@@ -24,7 +24,7 @@
 import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=10922ab7';
 import { normaliseCreature } from './map-creatures.js?v=b2214edb';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
-import { ITEM_BASE_COSTS } from './store-catalog.js?v=0f856000';
+import { ITEM_BASE_COSTS } from './store-catalog.js?v=45414817';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
 import { worldToScreen } from './street-model.js?v=4ded635c';
 

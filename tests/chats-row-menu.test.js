@@ -9,10 +9,10 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=69ee6e6b';
-import { createNotifier } from '../public/js/notify.js?v=93a427f6';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=5ff5ecd1';
+import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { MORE_KEYS_LABEL } from '../public/js/ui/context-menu.js?v=b9bc25fb';
-import { IM_VERB_ID } from '../public/js/player-im.js?v=3c7b9619';
+import { IM_VERB_ID } from '../public/js/player-im.js?v=4735734c';
 
 function head(buttons) {
   const h = new FakeEl('div');

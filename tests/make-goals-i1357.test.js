@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { plan } from '../public/encyclopedia/planner-core.js?v=00000000';
-import { GOAL_TEXT, MAX_MAKE_GOALS, addGoal, goalDoneLine, goalId, goalPinInfo, goalStock, goalView, goalViews, normalizeGoal, normalizeGoals, syncProject } from '../public/js/make-goals.js?v=00000000';
+import { plan } from '../public/encyclopedia/planner-core.js?v=5dc16046';
+import { GOAL_TEXT, MAX_MAKE_GOALS, addGoal, goalDoneLine, goalId, goalPinInfo, goalStock, goalView, goalViews, normalizeGoal, normalizeGoals, syncProject } from '../public/js/make-goals.js?v=6cee3053';
 import { normalizeQuestPins } from '../public/js/features/quest-pins-feature.js?v=0e07d9a1';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -209,7 +209,7 @@ describe('the feature', () => {
   const setup = async ({ held = {}, cabinet = [], box = null } = {}) => {
     globalThis.document = { createElement: (t) => new El(t), querySelector: () => null, activeElement: null, documentElement: { dataset: { ui: 'modern' } } };
     globalThis.fetch = async () => ({ ok: true, json: async () => data });
-    const { makeGoalsFeature: f } = await import('../public/js/features/make-goals-feature.js?v=00000000');
+    const { makeGoalsFeature: f } = await import('../public/js/features/make-goals-feature.js?v=dff15839');
     const { questPinsFeature: pins } = await import('../public/js/features/quest-pins-feature.js?v=0e07d9a1');
     pins.restore(null);
     const said = [];

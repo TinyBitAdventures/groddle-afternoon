@@ -75,7 +75,7 @@ import { addItem, countItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
-import { patchesFeature } from './patches-feature.js?v=4af6ee67';
+import { patchesFeature } from './patches-feature.js?v=31d48d46';
 import { greyWaitingVerbs } from '../street-objects.js?v=bfbdd214';
 import {
   COPY,

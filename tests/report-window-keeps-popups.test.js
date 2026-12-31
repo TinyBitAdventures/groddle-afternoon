@@ -7,9 +7,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { isZoneDialog } from '../public/js/notify-view.js?v=01842c3e';
+import { isZoneDialog } from '../public/js/notify-view.js?v=8bc5c9cd';
 import { REPORT_WINDOW_SELECTOR } from '../public/js/window-stack.js?v=d4d0aa12';
-import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=3451e664';
+import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=7c933aaf';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

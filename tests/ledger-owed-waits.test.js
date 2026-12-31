@@ -20,7 +20,7 @@ import { before, describe, it } from 'node:test';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { runDbFixture, skipDb } from './fixtures/mail-inbox/run.mjs';
 import { FEAT_REWARDS, PROJECT_REWARD } from './fixtures/ledger-owed/messages.mjs';
-import { appliedFrom, rewardParts as featParts } from '../public/js/feats-mp.js?v=1fcfc224';
+import { appliedFrom, rewardParts as featParts } from '../public/js/feats-mp.js?v=093ab495';
 import { listsFrom, rewardParts as projectParts, rewardPlan } from '../public/js/street-jobs-mp.js?v=0ca1646d';
 
 describe('what a player is owed waits for them', { skip: skipDb }, () => {
@@ -74,7 +74,7 @@ describe('what a player is owed waits for them', { skip: skipDb }, () => {
 
   it('sixty at once: the page is told every id, for what the realtime server still tells of', async () => {
     assert.deepEqual([r.many.currants, r.many.applied, r.many.slice.stamp.length], [1060, 24, 60]);
-    const { tradeFeature } = await import('../public/js/features/trade-feature.js?v=fe167a49');
+    const { tradeFeature } = await import('../public/js/features/trade-feature.js?v=dbe84fa2');
     tradeFeature.restore(r.many.slice, { mode: 'multiplayer' });
     for (const id of r.many.slice.stamp) assert.equal(tradeFeature.ledgerReceipt(id, { mode: 'multiplayer' }), false, id);
     assert.equal(tradeFeature.save().applied.length, 60, 'and lists them all until a write lands');

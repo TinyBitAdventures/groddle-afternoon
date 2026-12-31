@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { planHtml } from '../public/encyclopedia/planner-core.js?v=56b3b2f2';
+import { planHtml } from '../public/encyclopedia/planner-core.js?v=5dc16046';
 import { STARTER_TOOL_IDS } from '../public/js/making.js?v=909c6639';
-import { starterGardenTools } from '../public/js/garden.js?v=f3800e2d';
+import { starterGardenTools } from '../public/js/garden.js?v=61c570c5';
 import { starterMiningTools } from '../public/js/mining.js?v=a2e53372';
 
 const pub = join(import.meta.dirname, '..', 'public');

@@ -6,8 +6,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { clockDayLines, dayLeftText, mountClockDay } from '../public/js/clock-day-lines.js';
-import { dailyHistoryFeature, sampleDailyHistory } from '../public/js/features/daily-history-feature.js';
+import { clockDayLines, dayLeftText, mountClockDay } from '../public/js/clock-day-lines.js?v=8be0f79e';
+import { dailyHistoryFeature, sampleDailyHistory } from '../public/js/features/daily-history-feature.js?v=c11a64ea';
 import { page } from './social-fake-dom.js';
 
 const MIN = 60_000;

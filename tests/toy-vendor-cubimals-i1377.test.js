@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { STORE_CATALOG } from '../public/js/store-catalog.js';
+import { STORE_CATALOG } from '../public/js/store-catalog.js?v=45414817';
 
 it('Series 1, Series 2, then the Case, each once at its price', () => {
   const rows = STORE_CATALOG.find((s) => s.key === 'toys').offers;

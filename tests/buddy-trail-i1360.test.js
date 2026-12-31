@@ -2,10 +2,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TRAIL_WAIT_MS, createBuddyTrail } from '../public/js/buddy-trail.js?v=00000000';
-import { namedPlace } from '../public/js/named-place.js?v=00000000';
-import { gameLinkSegments, plainGameLinks } from '../public/js/chat-game-links.js?v=da4855c4';
-import { ARCADE_COTTAGES, LAB_STREET } from '../public/js/model-home.js?v=709e6e0a';
+import { TRAIL_WAIT_MS, createBuddyTrail } from '../public/js/buddy-trail.js?v=8645fb32';
+import { namedPlace } from '../public/js/named-place.js?v=fd569973';
+import { gameLinkSegments, plainGameLinks } from '../public/js/chat-game-links.js?v=458cf8ed';
+import { ARCADE_COTTAGES, LAB_STREET } from '../public/js/model-home.js?v=91f15f89';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

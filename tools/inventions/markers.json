@@ -181,6 +181,10 @@
     "ours: * Ours for a stick: Glitch's stick drop was takeable's,": "magic-stick-drop-places",
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): a bad word is kept": "word-filter"
   },
+  "public/js/animal-set-free.js": {
+    "ours: // I1263 (Austin 2026-12-31): ours. Glitch's Piggy could only be captured with bait": "set-free-own-piggy",
+    "ours: of yours has it too, at the same cost (I1263, ours).": "set-free-own-piggy"
+  },
   "public/js/apartment-fixtures.js": {
     "ours: * ours: Glitch's apartments had no Decorate): the way": "bog-builtins",
     "ours: one list of the built-in things to show or hide (ours: Glitch's apartments had no": "bog-built-in-things"
@@ -514,6 +518,9 @@
   "public/js/chat-extras.js": {
     "ours: at once (chat_tell.go: chat_pins, chat_poll). Ours: Glitch's chat had": "chat-pins-polls-search"
   },
+  "public/js/chat-game-links.js": {
+    "ours: <name>!##TS##!` (I1371, ours) a route shared from the": "route-shared-in-chat"
+  },
   "public/js/chat-lines.js": {
     "ours: * Line breaks in chat (I899, Austin 2026-12-29; ours: Glitch's chat box was one line,": "chat-line-breaks"
   },
@@ -772,6 +779,9 @@
     "ours: moment, you are still picking something up.', // ours, one pickup at a time": "home-stack-marks",
     "ours: onlyYou: 'Only you can see it here.', // ours (#1828): a drop the shared ground does not": "ours-drops",
     "ours: this up while ${name} is standing by it.`, // ours: the same rule, said before you": "ours-drops"
+  },
+  "public/js/eat-many.js": {
+    "ours: * I1304 (Austin 2026-12-31; ours, Glitch stopped at the stack you clicked): how": "eat-max-every-stack"
   },
   "public/js/eat-pick.js": {
     "remake-own: * list none); F was the remake's own and ate an apple. Now F opens the": "hotkeys-of-ours"
@@ -3281,6 +3291,9 @@
   "public/js/rim-hard.js": {
     "ours: * A rim for art with a soft shadow in it (ours; the Large Alakol Model Home's sofa and lawn": "solid-rim"
   },
+  "public/js/roof-beds.js": {
+    "ours: two roof garden beds of a large Alakol estate. Ours:": "roof-bed-covers"
+  },
   "public/js/roof-hatch.js": {
     "invented: * PURE (#1081, ours, inventions house-roof-walk; Austin 2026-12-08: \"One-floor": "house-roof-walk",
     "invented: * The roof hatch (#1008 / #1009; ours, inventions roof-hatch). Austin 2026-12-05: \"The escape": "roof-hatch",
@@ -3950,6 +3963,9 @@
     "glitch-had-none: one, the window and the tray close with it. Glitch had no phone layout: its buffs never covered the": "phone-quick-buffs",
     "ours: * #1867 (a phone, 430 x 873; ours): a short buff started from the pack puts away": "phone-quick-buffs"
   },
+  "public/js/ui/quoin-panel.js": {
+    "ours: * js/quoins.js (dailyByType, dailyAmounts). Ours: Glitch's clock window showed only the day's": "quoins-today-panel"
+  },
   "public/js/ui/recipe-outputs.js": {
     "remake-own: have 4\"), [{ classTsid, name, have, text }]. The remake's own line: the Flash client said \"You have": "remake-copy"
   },
@@ -4098,7 +4114,7 @@
     "remake-own: copy of the bug icon is on top of them). The remake's own window: the client had no such": "ours-window-stack"
   },
   "public/js/winter-block.js": {
-    "glitch-had-none: had: 'Ours: Glitch had no quarter on a street of snow with a subway near": "winter-block",
+    "glitch-had-none: had: 'Ours: Glitch had no quarter in Nottis or Drifa, its regions of deep": "winter-block",
     "ours: * on a winter street close to a subway\"). OURS, and for a development site only. No imports:": "winter-block",
     "ours: be curious to develop locally, a single block of our own creation using Tiny Speck's own": "winter-block"
   },

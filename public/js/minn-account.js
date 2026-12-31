@@ -4,7 +4,7 @@
  * and start from it, so the phone (tests/phone-companion.test.js, 240 KB) never loads them.
  * createMinnAccount() answers one object with both.
  */
-import { accountParts, minnUrls } from './minn-account-core.js?v=c2f80783';
+import { accountParts, minnUrls } from './minn-account-core.js?v=c79f653a';
 import { askHome } from './home-route.js?v=c847a705';
 import { HOME_KINDS, readPlace } from './home-kinds.js?v=c82a73fb';
 

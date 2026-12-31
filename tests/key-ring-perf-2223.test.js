@@ -15,9 +15,9 @@ import assert from 'node:assert/strict';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { layoutPack, ringCanTakeOut, ringPutOn, ringTakeOut, moveStack } from '../public/js/pack-slots.js?v=faee49b7';
 import { isRingClass, isRingTicket, cleanKeyRingSave, setKeyRingChoice } from '../public/js/key-ring.js?v=83353557';
-import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=c1b914e3';
-import { bagsFeature, KEEP_VERB } from '../public/js/features/bags-feature.js?v=743399c3';
-import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=1db0e651';
+import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=e2929937';
+import { bagsFeature, KEEP_VERB } from '../public/js/features/bags-feature.js?v=df175fcd';
+import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=0e0d354a';
 import { createWindowStack } from '../public/js/window-stack.js?v=d4d0aa12';
 
 const ring = (auto = true) => ({ takes: isRingClass, auto });

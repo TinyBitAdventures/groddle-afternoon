@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { raceCourse } from '../public/js/race-courses.js?v=cf27faf7';
-import { RACES } from '../public/js/races.js?v=0e90e773';
+import { RACES } from '../public/js/races.js?v=060fe935';
 import { racerRun } from './race-run-sim.js';
 
 const c = raceCourse('canyon_run');

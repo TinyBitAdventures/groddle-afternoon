@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { SITE_DIR } from '../tools/repos.mjs';
-import { GROUP_TEXT } from '../public/js/groups.js?v=adb697fb';
+import { GROUP_TEXT } from '../public/js/groups.js?v=e27abd07';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 import { PHP, phpSkip } from './php.js';
 

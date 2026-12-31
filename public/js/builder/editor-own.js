@@ -5,11 +5,11 @@
  *
  * ctx: { el, btn, field, root, say, session(), arts(), words(name), artUrl(name), finder, commit(ops, label) }.
  */
-import { ANY, GIANTS, JOURNAL_NAME, MAP_EVENTS, REAL_KINDS, REAL_LIMITS, REAL_RANGES, REAL_WORDS, worthOf, BUY_BACK } from '../map-real.js?v=e3329475';
+import { ANY, GIANTS, JOURNAL_NAME, MAP_EVENTS, REAL_KINDS, REAL_LIMITS, REAL_RANGES, REAL_WORDS, worthOf, BUY_BACK } from '../map-real.js?v=c8cad93d';
 import { takesOf } from '../map-routines.js?v=10922ab7';
-import { itemButton, itemRows } from './editor-items.js?v=7e30cb32';
-import { newId, whenChips } from './editor-quests.js?v=04c511e9';
-import { parseSettings, settingWords } from './editor-routine.js?v=19dd5dc5';
+import { itemButton, itemRows } from './editor-items.js?v=532d4858';
+import { newId, whenChips } from './editor-quests.js?v=30db1f6f';
+import { parseSettings, settingWords } from './editor-routine.js?v=c0446892';
 
 /** The pages, in the order somebody would fill them in, and what each is for. */
 const PAGES = Object.freeze([
