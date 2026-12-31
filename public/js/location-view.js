@@ -32,7 +32,7 @@
  * skirt below them). `viewh` (QA) pins the window's share.
  */
 
-import { STREET_GROUND_LINES } from './street-ground-lines.js?v=07a8ee80';
+import { STREET_GROUND_LINES } from './street-ground-lines.js?v=5ef1fb43';
 
 export const MIN_VP_H = 400;
 export const MAX_VP_H = 600;
@@ -316,6 +316,7 @@ export function stageFor(args = {}) {
     topBand,
     minViewW,
     sceneDrop,
+    wholeViewH,
     undocked,
   } = args;
   const W = finite(width);
@@ -329,7 +330,7 @@ export function stageFor(args = {}) {
     const free = stageFor({ ...args, ...undocked, sceneDrop: 0, undocked: null });
     return dockedStage(free, { width: W, height: H, packReserve: pack, sceneDrop });
   }
-  if (phone && !(pinned > 0) && W > 0 && H > W) return phoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, closeup, groundLine, topBand, minViewW, sceneDrop });
+  if (phone && !(pinned > 0) && W > 0 && H > W) return phoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, closeup, groundLine, topBand, minViewW, sceneDrop, wholeViewH });
   if (phone && !(pinned > 0) && W > 0 && H > 0) return landscapePhoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, zoom, closeup, fitViewH, fillNarrow: args.fillNarrow });
   return computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders: sceneBorders, fitViewH, fitZoom, groundFit, fillNarrow: args.fillNarrow, fillWidth: args.fillWidth, sideMargins: true });
 }
@@ -718,8 +719,13 @@ export function stageEdgeSampler({ move = STAGE_EDGE_MOVE, gapMs = STAGE_EDGE_GA
  * SKY FILL (Austin's iPhone 2026-11-24): `minViewW` lowers the width floor for a home place (the
  * house and its yard, a Tower floor: PHONE_HOME_MIN_VIEW_W), so they reach up to the strip; it never
  * raises it. What band is left over a short scene shows the scene carried on up (stageBandColour).
+ *
+ * WHOLE VIEW (#2198): `wholeViewH` (world px) is the height a room needs in sight at once, past the usual
+ * hold: Operation: Grow's stalks stand up to 820 px over the floor you knock their pots from, and an
+ * upright phone cut them off under its top bar. The view stands back until it holds that much, never
+ * past the scene's own height; a pinch still comes closer. Only a room that asks gets it.
  */
-export function phoneStage({ width, height, packReserve = MIN_PACK_HEIGHT, sceneWidth, sceneHeight, closeup = 0, groundLine, topBand = 0, minViewW, sceneDrop = 0 } = {}) {
+export function phoneStage({ width, height, packReserve = MIN_PACK_HEIGHT, sceneWidth, sceneHeight, closeup = 0, groundLine, topBand = 0, minViewW, sceneDrop = 0, wholeViewH } = {}) {
   const W = finite(width);
   const H = finite(height);
   const pack = finite(packReserve, MIN_PACK_HEIGHT);
@@ -731,6 +737,9 @@ export function phoneStage({ width, height, packReserve = MIN_PACK_HEIGHT, scene
   // ground line, not past its bottom, so the scene magnifies a little to fill the screen.
   const line = finite(groundLine);
   if (line > 0) fitH = Math.min(fitH, Math.max(VIEW_FLOOR_H, Math.floor(line) - pack));
+  // WHOLE VIEW (#2198): a room that must be seen whole holds more than the usual, and the width follows.
+  const whole = Math.min(finite(wholeViewH, 0), sh > 0 ? Math.floor(sh) : Infinity);
+  if (whole > fitH) fitH = whole;
   const band = Math.min(H / 2, Math.max(0, finite(topBand, 0)));
   // SKY FILL: under a strip the home floor works only through the strip's rule below, so a home place
   // stops at the strip's bottom edge and is not magnified on past it, behind the strip.

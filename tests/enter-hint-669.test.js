@@ -70,7 +70,7 @@ describe('#669 point 3: no walk-past chip on a computer', () => {
 
   it('game.js: the reach glow is a computer\'s, in the hover\'s rim, every frame', () => {
     const game = read('public/game.js');
-    assert.match(game, /function reachGlowOff\(\) \{\s*if \(TOUCH_PHONE \|\| !state\.started \|\| menuTarget \|\| currentAction \|\| isScreenFxBlocking\(\)\) return true;/);
+    assert.match(game, /function reachGlowOff\(\) \{\s*if \(hasTouchControls\(window\) \|\| !state\.started \|\| menuTarget \|\| currentAction \|\| isScreenFxBlocking\(\)\) return true;/);
     assert.match(game, /function reachGlowWanted\(\) \{\s*if \(reachGlowOff\(\)\) return \[\];/);
     assert.match(game, /reachGlowTargets\(near, \{ hover: hoverTarget, climbing: climb\.active \}\)/);
     // #712: a target's rims, one per art part (a Container's art Sprites too).
