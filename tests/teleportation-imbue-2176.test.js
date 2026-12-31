@@ -115,10 +115,11 @@ describe('canImbueScript and imbueScript pure rules (#2176 / I1353)', () => {
     assert.equal(low4.ok, false);
     assert.equal(low4.hidden, false);
     assert.equal(low4.energyCost, 15);
-    assert.equal(low4.error, 'You need 15 energy to imbue this script.');
+    assert.equal(low4.error, 'You need more than 15 energy to imbue this script.');
     assert.doesNotMatch(low4.error, DASH_RE);
 
-    const exact4 = canImbueScript(state, plainTag, { skills: T4, energy: 15 });
+    assert.equal(canImbueScript(state, plainTag, { skills: T4, energy: 15 }).ok, false, 'never your last energy');
+    const exact4 = canImbueScript(state, plainTag, { skills: T4, energy: 16 });
     assert.equal(exact4.ok, true);
     assert.equal(exact4.hidden, false);
     assert.equal(exact4.energyCost, 15);
@@ -127,16 +128,16 @@ describe('canImbueScript and imbueScript pure rules (#2176 / I1353)', () => {
     assert.equal(low5.ok, false);
     assert.equal(low5.hidden, false);
     assert.equal(low5.energyCost, 10);
-    assert.equal(low5.error, 'You need 10 energy to imbue this script.');
+    assert.equal(low5.error, 'You need more than 10 energy to imbue this script.');
 
-    const exact5 = canImbueScript(state, plainTag, { learned: T5, energy: 10 });
+    const exact5 = canImbueScript(state, plainTag, { learned: T5, energy: 11 });
     assert.equal(exact5.ok, true);
     assert.equal(exact5.energyCost, 10);
 
     const upgradedTank = canImbueScript(state, plainTag, { learned: T4, energy: 25, tank: 200 });
     assert.equal(upgradedTank.ok, false);
     assert.equal(upgradedTank.energyCost, 30);
-    assert.equal(upgradedTank.error, 'You need 30 energy to imbue this script.');
+    assert.equal(upgradedTank.error, 'You need more than 30 energy to imbue this script.');
   });
 
   it('imbueScript preserves destination, note, and extra metadata without mutating input, and works for 0-skill/0-energy recipient', () => {
@@ -241,14 +242,14 @@ describe('teleportationFeature Imbue packVerb end-to-end (#2176 / I1353)', () =>
     const imbue = feature.packVerbs(SCRIPT_CLASS, lowEnergy, { copy: 0 }).find((v) => v.id === 'imbue');
     assert.ok(imbue);
     assert.equal(imbue.enabled, false);
-    assert.equal(imbue.reason, 'You need 15 energy to imbue this script.');
+    assert.equal(imbue.reason, 'You need more than 15 energy to imbue this script.');
     assert.doesNotMatch(imbue.reason, DASH_RE);
 
     // Attempting to run while short on energy leaves tag & energy untouched and toasts reason
     feature.runPackVerb(SCRIPT_CLASS, 'imbue', lowEnergy, { copy: 0 });
     assert.equal(lowEnergy.pc.energy, 10);
     assert.equal(copyTag(lowEnergy.toolState, SCRIPT_CLASS, 0).imbued, false);
-    assert.equal(lowEnergy.log.toasts[0], 'You need 15 energy to imbue this script.');
+    assert.equal(lowEnergy.log.toasts[0], 'You need more than 15 energy to imbue this script.');
     assert.equal(lowEnergy.log.saves, 0);
   });
 

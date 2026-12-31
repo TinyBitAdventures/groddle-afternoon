@@ -83,7 +83,7 @@ describe('#5 the claim window: what you get, the clock, phase 2 and the skills',
 });
 
 describe('#7 finishing, and the build\'s words', async () => {
-  const { HALL_TEXT: SOCIAL } = await import('../public/js/group-hall-social.js?v=d0b54632');
+  const { HALL_TEXT: SOCIAL } = await import('../public/js/group-hall-social.js?v=0b4d653e');
   const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=0ca1646d');
   const { stepCountsText } = await import('../public/js/street-jobs.js?v=a45bfb57');
   it('members get "Your hall is built!" with Go in now; leaders a What next list', () => {
@@ -107,7 +107,7 @@ describe('#7 finishing, and the build\'s words', async () => {
 });
 
 describe('arriving on a hall street names its group', async () => {
-  const { groupHallStreetFeature: F } = await import('../public/js/features/group-hall-street-feature.js?v=51e5e41f');
+  const { groupHallStreetFeature: F } = await import('../public/js/features/group-hall-street-feature.js?v=9b3b4ee0');
   const { setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
   const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=22ed396c');
   it('from the member\'s own groups list while the server\'s row is still on its way', () => {
@@ -125,9 +125,9 @@ describe('arriving on a hall street names its group', async () => {
 });
 
 describe('the hall\'s hints and confirms', async () => {
-  const { HALL_TEXT } = await import('../public/js/group-hall-social.js?v=d0b54632');
-  const { HALL_BOOKS_TEXT } = await import('../public/js/group-hall-books.js?v=2f043656').catch(() => ({}));
-  const { HALL_GOALS_TEXT } = await import('../public/js/hall-goals.js?v=caddfed2');
+  const { HALL_TEXT } = await import('../public/js/group-hall-social.js?v=0b4d653e');
+  const { HALL_BOOKS_TEXT } = await import('../public/js/group-hall-books.js?v=4c98974c').catch(() => ({}));
+  const { HALL_GOALS_TEXT } = await import('../public/js/hall-goals.js?v=6f2fb5d8');
   const feature = src('js/features/group-hall-social-feature.js');
   it('the open house asks first, and says Global chat is told', () => {
     assert.match(HALL_TEXT.openConfirm, /Global chat will be told/);
@@ -144,14 +144,14 @@ describe('the hall\'s hints and confirms', async () => {
   it('the bookcase says where binding happens; the request says its reward and when it ends', () => {
     const books = src('js/group-hall-books.js');
     assert.match(books, /pick Bind into a book/);
-    assert.match(HALL_GOALS_TEXT.reward('pot'), /^Fulfil it and everyone who helped gets favor with Pot/);
+    assert.match(HALL_GOALS_TEXT.reward('pot'), /^Fulfill it and everyone who helped gets favor with Pot/);
     assert.match(HALL_GOALS_TEXT.ends('in 8 hours'), /^This week's request ends in 8 hours/);
     void HALL_BOOKS_TEXT;
   });
 });
 
 describe('the members\' shop keeps to what Glitch could sell', async () => {
-  const { shopRefuses, HALL_TEXT } = await import('../public/js/group-hall-social.js?v=d0b54632');
+  const { shopRefuses, HALL_TEXT } = await import('../public/js/group-hall-social.js?v=0b4d653e');
   const feature = src('js/features/group-hall-social-feature.js');
   it('refuses trophies and no_vendor classes (the Emblem of Cosma), takes a plum or a trophy piece', () => {
     assert.equal(shopRefuses('emblem_cosma'), HALL_TEXT.shopNoSale);
@@ -182,7 +182,7 @@ describe('the claim window names phase 2\'s own asks', async () => {
 });
 
 describe('players can find the halls (#8)', async () => {
-  const { WHATS_NEW_GUIDES } = await import('../public/js/ui/whats-new-window.js?v=b493cc22');
+  const { WHATS_NEW_GUIDES } = await import('../public/js/ui/whats-new-window.js?v=a2e31896');
   const { readFileSync } = await import('node:fs');
   const pub = (rel) => readFileSync(new URL(`../public/${rel}`, import.meta.url), 'utf8');
   it('the Group Halls guide is built, and the hall street\'s page no longer says no road leads there', () => {
@@ -205,7 +205,7 @@ describe('players can find the halls (#8)', async () => {
 });
 
 describe('an invitation waits for an answer', async () => {
-  const { GROUP_TEXT } = await import('../public/js/groups.js?v=bd6faef5');
+  const { GROUP_TEXT } = await import('../public/js/groups.js?v=9a5a4d5e');
   it('a card with See invitation opens Groups', () => {
     const f = src('js/features/groups-feature.js');
     assert.match(f, /choices: \[\{ label: GROUP_TEXT\.inviteLater, value: false \}, \{ label: GROUP_TEXT\.seeInvite, value: true \}\]/);
@@ -215,7 +215,7 @@ describe('an invitation waits for an answer', async () => {
 });
 
 describe('hall windows hold the New Quest card, and the lot\'s sign says the open house\'s time', async () => {
-  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=923b5063');
+  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=af4b9efd');
   const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=0ca1646d');
   it('holds while a hall window shows', () => {
     const shown = { getClientRects: () => [1] };
@@ -238,14 +238,14 @@ describe('hall windows hold the New Quest card, and the lot\'s sign says the ope
 });
 
 describe('a fresh Hall Room stands its six pieces out', async () => {
-  const { hallRoomDecor } = await import('../public/js/group-hall-social.js?v=d0b54632');
+  const { hallRoomDecor } = await import('../public/js/group-hall-social.js?v=0b4d653e');
   const { HALL_FURNITURE_KIT } = await import('../public/js/group-hall-furniture.js?v=efc6c979');
   it('placed past the cabinet, none left in storage; a decorated room keeps what it has', async () => {
     const fresh = hallRoomDecor(null);
     assert.deepEqual(fresh.placed.map((p) => p.classTsid).sort(), Object.keys(HALL_FURNITURE_KIT).sort());
     // Past the cabinet (x 360, 142 wide) and, lane hallobby, clear of the room's three doors.
-    const { furnitureSize } = await import('../public/js/home-decor.js?v=db15f807');
-    const { hallDoorClearX } = await import('../public/js/group-hall-social.js?v=d0b54632');
+    const { furnitureSize } = await import('../public/js/home-decor.js?v=f55ea2ac');
+    const { hallDoorClearX } = await import('../public/js/group-hall-social.js?v=0b4d653e');
     for (const p of fresh.placed) {
       const half = Math.ceil(furnitureSize(p.classTsid).w / 2);
       assert.ok(p.x - half >= 360 + 71, `${p.classTsid} at ${p.x} is past the cabinet`);

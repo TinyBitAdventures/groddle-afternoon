@@ -20,25 +20,25 @@ import {
   CLOTH_COLOURS, CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, HOPPER_ART, HOPPER_WORLD_X, POOL_RULE,
   CLOTH_BOXES, crestHex, crestSvg, crestSymbolLabel, crestSymbolUrl, crestToSend, crestUrls, drawCrest, dyeCloth, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=070fd42f';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=9c6495fa';
+} from '../hall-extras.js?v=9cdaff9e';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=3f252957';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=2460db88';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=31698818';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptLeaves } from '../kept-items.js?v=2c76e80b';
-import { RECIPE_CATALOG } from '../making.js?v=221328fd';
+import { keptLeaves } from '../kept-items.js?v=1d6b22d9';
+import { RECIPE_CATALOG } from '../making.js?v=9442d65e';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../walk-surface.js?v=76abded5';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import { HALL_SHRINE_DAIS_ART } from '../group-hall-shrine.js?v=67b64d35';
-import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=d0b54632';
+import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=0b4d653e';
 import { BANNER_CREST, HALL_FURNITURE_DECOR } from '../group-hall-furniture.js?v=efc6c979';
-import { setChatAvatarHook } from '../ui/social-drawer.js?v=ecedba4a';
-import { markStreetEntity } from '../street-render.js?v=83bfc800';
+import { setChatAvatarHook } from '../ui/social-drawer.js?v=27ccac83';
+import { markStreetEntity } from '../street-render.js?v=4affbd14';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 
@@ -271,6 +271,7 @@ const CSS = `
 .hx-win .hx-picks button[aria-pressed=true] { outline: 3px solid var(--accent); outline-offset: 1px; }
 .hx-win .hx-swatch { display: inline-block; width: 22px; height: 22px; border-radius: var(--radius-sm); }
 .hx-win .hx-sym { width: 30px; height: 30px; display: block; object-fit: contain; }
+.hx-win span.hx-sym { display: grid; place-items: center; }
 .hx-win .hx-preview { display: flex; justify-content: center; margin: 0 0 var(--sp-3); }
 .hx-card { position: relative; width: 358px; height: 220px; margin: 0 auto; background: no-repeat 0 0 / 358px 220px; color: var(--c-brown-32); }
 @media (max-width: 430px) { .hx-card { zoom: 0.86; } }

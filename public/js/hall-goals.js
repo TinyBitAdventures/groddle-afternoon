@@ -396,7 +396,7 @@ export const HALL_GOALS_TEXT = Object.freeze({
   // hallux: the week's request ends with the week; said so, so "this week" and "in 8 hours" agree.
   ends: (when) => `This week's request ends ${when}, and a new one comes then.`,
   // hallux: what fulfilling it brings, said before it is done (the server's hall_goals.go reward).
-  reward: (giant) => `Fulfil it and everyone who helped gets favor with ${giantName(giant)}, some mood and a few things by mail.`,
+  reward: (giant) => `Fulfill it and everyone who helped gets favor with ${giantName(giant)}, some mood and a few things by mail.`,
   fulfilled: (n) => `Requests fulfilled: ${n}`,
   // #1548: a member's share for the week's first 12 hours (street projects' words, js/street-jobs-mp.js reqCapHint).
   capShare: (used, cap, liftsAt, now = Date.now()) => `Your share of this request: ${used} of ${cap} so far. The limit lifts in ${capLiftWaitText(liftsAt, now)} so others can join in.`,

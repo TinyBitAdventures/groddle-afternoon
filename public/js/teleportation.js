@@ -112,7 +112,7 @@ export const TELEPORT_TEXT = Object.freeze({
   needQuill: "You'll need a Quill first.",
   needPaper: 'You need some Paper to write on.',
   scriptImbued: 'You imbued a Teleportation Script.',
-  imbueNeedEnergy: (cost) => `You need ${cost} energy to imbue this script.`,
+  imbueNeedEnergy: (cost) => `You need more than ${cost} energy to imbue this script.`,
   imbueAlready: 'This Teleportation Script is already imbued.',
   imbueNeedSkill: 'You need Teleportation IV to imbue a script.',
   imbueTooltip: (cost) => `Pay ${cost} energy now so anyone can use this script for free`,
@@ -500,7 +500,8 @@ export function canImbueScript(state, tag, ctx = {}) {
   if (ctx.dead) {
     return { ok: false, hidden: false, error: TELEPORT_TEXT.dead, energyCost };
   }
-  if ((Number(ctx.energy) || 0) < energyCost) {
+  // As every teleport: the last of your energy is never spent (at 0 you croak, js/hell.js shouldCroak).
+  if ((Number(ctx.energy) || 0) <= energyCost) {
     return { ok: false, hidden: false, error: TELEPORT_TEXT.imbueNeedEnergy(energyCost), energyCost };
   }
   return { ok: true, hidden: false, energyCost };
