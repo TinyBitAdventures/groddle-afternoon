@@ -17,6 +17,7 @@ import { blocks, runner } from './add-gaps-link.mjs';
 export const WORDS = {
   '/restoration/': 'How much of the original is back',
   '/early-beginnings/': 'How it all got started',
+  '/team/': 'The people behind it',
   '/films/': 'Short comic book films',
   '/numbers/': 'The game month by month',
   '/code/': 'How it is built, and the source',

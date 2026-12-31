@@ -10,6 +10,7 @@ import { ICONS, ROWS, STYLESHEET, withIcons } from '../tools/site-nav/icons.mjs'
 import { dropMakerLinks } from '../tools/site-nav/drop-maker-links.mjs';
 import { WORDS, multiplayerMenu } from '../tools/site-nav/multiplayer-menu.mjs';
 import { COLUMN, WORDS as PROJECT_WORDS, projectMenu } from '../tools/site-nav/project-menu.mjs';
+import { addTeamLink } from '../tools/site-nav/add-team-link.mjs';
 import { theGameMenu } from '../tools/site-nav/the-game-menu.mjs';
 import { PHP } from './php.js';
 
@@ -449,4 +450,17 @@ ${link('Elsewhere', '/elsewhere/')}
       }
     }
   });
+});
+
+it('Team goes after Early beginnings, once, and every other byte stays (Austin 2026-12-31)', () => {
+  const link = (label, url) => `<!-- wp:navigation-link ${JSON.stringify({ label, url, kind: 'custom' })} /-->`;
+  const head = `<!-- wp:navigation-submenu {"label":"Project","url":"/project/","kind":"custom"} -->\n${link('Early beginnings', '/early-beginnings/')}`;
+  const tail = `\n\n${link('Films', '/films/')}\n<!-- /wp:navigation-submenu -->`;
+  const { markup, changed } = addTeamLink(head + tail);
+  assert.equal(changed, true);
+  assert.ok(markup.startsWith(head) && markup.endsWith(tail));
+  assert.match(markup.slice(head.length, -tail.length), /"label":"Team","url":"\/team\/","kind":"custom","description":"The people behind it"/);
+  assert.equal(addTeamLink(markup).changed, false);
+  assert.throws(() => addTeamLink(link('Code', '/code/')), /Early beginnings/);
+  assert.equal(ROWS['/team/'], 'team');
 });
