@@ -1938,6 +1938,7 @@ export const PLOT_CLICK_LINES = Object.freeze({
  * 6. seeds or shoots, not fertilized, Guano in the pack, 80% watered: fertilize.
  * 7. otherwise nothing (CLICK_FAILURE).
  * Glitch asked only for the tool in the pack (hasItemsFromList): a worn one is the verb's refusal.
+ * I1382: on a growing plot that is still wet the click opens the plot's menu instead (plotClickOpensMenu).
  * @returns {{ action: 'harvest'|'clear'|'plant'|'water'|'fertilize'|null, line: string }}
  */
 export function plotClickAction(plot, inv, { garden = null, gardenType = garden?.gardenType || 'default', now = Date.now() } = {}) {
@@ -1956,6 +1957,16 @@ export function plotClickAction(plot, inv, { garden = null, gardenType = garden?
     return { action: 'fertilize', line: '' };
   }
   return none();
+}
+
+/**
+ * I1382 (Austin 2026-12-31): a growing plot with any water left opens its menu on a click, whatever
+ * plotClickAction would have done, so a click never tops up a plot that is still wet. Glitch poured as
+ * soon as an hour of the watering was gone (GardenView.as 540-543); that is still when the menu offers
+ * Water. A fully dry plot is watered by the click, as ever.
+ */
+export function plotClickOpensMenu(plot, now = Date.now()) {
+  return (plot?.state === 'seeds' || plot?.state === 'shoots') && plotWaterLeftMs(plot, now) > 0;
 }
 
 /**

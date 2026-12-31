@@ -814,6 +814,7 @@ import {
   plotGrowProgress,
   suggestedPlotAction,
   plotClickAction,
+  plotClickOpensMenu,
   PLOT_CLICK_LINES,
   GARDEN_SLOW_DOWN_LINE,
   ensureGardenItems,
@@ -15165,7 +15166,7 @@ function gardenTendActMenu() {
 /**
  * G1305 (#695, Austin 2026-11-25): one click or tap on a plot (or Enter and Act on the lit plot while
  * tending) runs its best action, as Glitch's GardenView.as onPlotClick 454-538 (js/garden.js
- * plotClickAction): harvest, clear, water or fertilize at once; an empty wet plot asks what to plant
+ * plotClickAction): harvest, clear or water at once; a growing plot still wet opens its menu (I1382); an empty wet plot asks what to plant
  * (the seed menu, even for one kind of seed: InteractionMenuController.as startGardenPlotMenu 1531-1560).
  * Glitch's full plot menu was gone (its "old full menu", 1562-1600, never ran); here a right-click and
  * a long press still open it (RIGHTCLICK, js/world-context-menu.js), as for the one-click things.
@@ -15181,7 +15182,8 @@ function clickGardenPlot(target) {
     return;
   }
   const garden = target.state?.garden;
-  const pick = plotClickAction(getPlot(garden, target.state?.plotKey), inv, { garden });
+  const plot = getPlot(garden, target.state?.plotKey);
+  const pick = plotClickAction(plot, inv, { garden });
   setCanvasData('plotClick', `${target.state?.plotKey || ''}:${pick.action || 'none'}`);
   const fail = (line) => {
     playSound('CLICK_FAILURE', { volume: 0.45 });
@@ -15191,6 +15193,8 @@ function clickGardenPlot(target) {
   const verb = menuVerbsFor(target).find((v) => v?.id === pick.action);
   // A feature that takes the plot's menu over (rooks) has other verbs: its menu, as before.
   if (!verb) return openVerbMenu(target);
+  // I1382: a growing plot that is still wet asks (Water, Fertilize, Check); only a dry one is watered at once.
+  if (plotClickOpensMenu(plot) && menuVerbsFor(target).length) return openVerbMenu(target);
   if (verb.enabled === false) return fail(verb.reason || pick.line);
   // #2036 (Austin Option A): open the plot verb menu instead of burning 1 Guano on a stray click/tap.
   // Dragging Guano directly onto a plot still fertilizes immediately via garden-guano-feature.

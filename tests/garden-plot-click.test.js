@@ -125,7 +125,7 @@ describe('G1305: game.js runs a plot\'s best action on a click, a tap, Enter and
 
   it('clickGardenPlot: the choice, then the verb path (requestVerb), the seed menu for planting, the failure sound', () => {
     assert.ok(fn.length > 200, 'clickGardenPlot is there');
-    assert.match(fn, /plotClickAction\(getPlot\(garden, target\.state\?\.plotKey\), inv, \{ garden \}\)/);
+    assert.match(fn, /plotClickAction\(plot, inv, \{ garden \}\)/);
     assert.match(fn, /menuVerbsFor\(target\)\.find\(\(v\) => v\?\.id === pick\.action\)/);
     assert.match(fn, /if \(!verb\) return openVerbMenu\(target\);/);
     assert.match(fn, /if \(verb\.enabled === false\) return fail\(verb\.reason \|\| pick\.line\);/);

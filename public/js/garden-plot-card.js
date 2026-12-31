@@ -29,6 +29,7 @@ import {
   hasHoe,
   hasWateringCan,
   plantSeedChoices,
+  plotClickOpensMenu,
   plotNeedsWater,
   plotStageMs,
   plotWaterFraction,
@@ -46,6 +47,8 @@ export const PLOT_CARD_TEXT = Object.freeze({
   depleted: Object.freeze({ title: 'Depleted plot', tip: 'Nothing gonna grow' }),
   plant: Object.freeze({ title: 'Plant some seeds', tip: 'Make things grow' }),
   water: Object.freeze({ title: 'Water this plot', tip: 'Nourish the soil', error: 'Get a Watering Can!' }),
+  // I1382: a click on a growing plot that is still wet opens its menu (js/garden.js plotClickOpensMenu).
+  topUp: Object.freeze({ title: 'Still wet', tip: 'You can top it up' }),
   fertilize: Object.freeze({ title: FERTILIZE_TEXT.tipOk, tip: 'Uses 1 Guano to speed up the growing' }),
   none: Object.freeze({ title: 'All good', tip: 'Nothing to do' }),
 });
@@ -101,8 +104,8 @@ export function plotGrowthFraction(plot, now = Date.now()) {
  *   waterLeftMs: number, growth: number, label: string }}
  */
 export function plotCardInfo(plot, inv, { garden = null, gardenType = garden?.gardenType || 'default', now = Date.now() } = {}) {
-  const say = (action, error = '') => {
-    const text = PLOT_CARD_TEXT[action];
+  const say = (action, error = '', words = action) => {
+    const text = PLOT_CARD_TEXT[words];
     return {
       action,
       title: text.title,
@@ -122,7 +125,7 @@ export function plotCardInfo(plot, inv, { garden = null, gardenType = garden?.ga
     return say('plant', plantSeedChoices(inv, gardenType).length ? '' : plotCardSeedLine(gardenType));
   }
   if ((plot.state === 'clean' || plot.state === 'seeds' || plot.state === 'shoots') && plotNeedsWater(plot, now, garden)) {
-    return say('water', hasWateringCan(inv) ? '' : PLOT_CARD_TEXT.water.error);
+    return say('water', hasWateringCan(inv) ? '' : PLOT_CARD_TEXT.water.error, plotClickOpensMenu(plot, now) ? 'topUp' : 'water');
   }
   if ((plot.state === 'seeds' || plot.state === 'shoots') && !plot.fertilized
     && countItem(inv, GARDEN_FERTILIZER) > 0 && plotWaterFraction(plot, now) >= GARDEN_FERTILIZE_PERC) {

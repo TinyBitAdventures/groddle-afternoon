@@ -35,6 +35,7 @@ import {
   plotStatusLabel,
   gardenNeedsWater,
   plotNeedsWater,
+  plotWaterLeftMs,
   GARDEN_NO_DRY_PLOTS_LINE,
   GARDEN_FERTILIZER,
   GARDEN_FERTILIZE_MS,
@@ -919,7 +920,11 @@ export function getVerbsFor(target, ctx) {
         ...(refusedAtOnce('water', WATERING_CAN_TOOLS) ? { durationMs: 0 } : {}),
         enabled: hasWateringCan(inv),
         reason: hasWateringCan(inv) ? '' : 'Need a Watering Can',
-        tooltip: st === 'clean' ? 'Water this plot' : 'Water so this plot can grow',
+        tooltip: st === 'clean'
+          ? 'Water this plot'
+          : plotWaterLeftMs(plot) > 0
+            ? 'Still wet. This tops it up'
+            : 'Water so this plot can grow',
       });
     }
     if (st === 'crop') {

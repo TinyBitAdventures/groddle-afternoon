@@ -101,7 +101,7 @@ export default {
       id: 'water-all',
       h: 'Water a whole garden at once',
       p: [
-        'Clicking a plot does the next thing it needs: clear, plant, water or pick. For the whole bed, click the front edge of the bed, below the plots, or the bed’s name when it shows, and choose **Water all**. It waters every dry plot with one Watering Can.',
+        'Clicking a plot does the next thing it needs: clear, plant, water or pick. A growing plot that is still wet opens its menu instead, where you can top it up, use Guano or check on it. For the whole bed, click the front edge of the bed, below the plots, or the bed’s name when it shows, and choose **Water all**. It waters every dry plot with one Watering Can.',
         'On a phone, a round **Water all** button comes up beside Act when you stand by a bed with dry plots. The number on it is how many are dry.',
       ],
       demo: {
