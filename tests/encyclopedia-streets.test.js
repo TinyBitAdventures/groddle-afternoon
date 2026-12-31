@@ -172,7 +172,8 @@ describe('encyclopedia streets', () => {
     assert.ok(avg < 12000, `average street page ${Math.round(avg)} bytes`);
     // Chat 12-04: each street's project phases, linked to their pages (about 270 bytes on 690 pages).
     // I400: each street's On the map link, to its spot on its region's map (about 80 bytes on every page).
-    assert.ok(total < 16.85e6, `street pages ${total} bytes`);
+    // 2026-12-31: six more streets (the winter model houses, Gregarious Towers' floor 4), about 11 KB each.
+    assert.ok(total < 16.95e6, `street pages ${total} bytes`);
     assert.ok(statSync(join(pub, 'encyclopedia/streets/index.html')).size < 200e3);
   });
 });

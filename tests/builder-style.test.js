@@ -66,7 +66,8 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // The eight template halls' machine rooms (700 px high): 1000 before.
     // The four Apt Tree streets (642 px high, report #1203): 900 before.
     // The model homes (700 px cottages among them, I441): 2400 before.
-    assert.deepEqual(world.size.h.slice(0, 3), [850, 1000, 2250]);
+    // The four winter model houses and their street (850 px and less): 2250 before.
+    assert.deepEqual(world.size.h.slice(0, 3), [850, 1000, 2210]);
     // The Enchanted Forests draw their shelves on their own layers, so their middleground is nearly bare (28.2 before 2026-10-31).
     // The Interrogation room (G352) puts only its sign, bulb and door on its middleground: 86.7 before.
     // G682: the two practice streets (big lane planes on a wide middleground) move the median: 28 before.
@@ -81,7 +82,8 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // Room 15 at its real size (I826, 63 pieces on 2000 px): 27.5 before.
     // Tii Street Treehouses' 1400 block (2026-12-30): 84.5 before.
     // Isalan Interval 1500 and Egret Taun Towers' cleared floors (2026-12-30): 27.7 before.
-    assert.deepEqual(world.roles.middleground.density, [0.5, 27.5, 83.8]);
+    // The winter model houses (2026-12-31, a few big pieces each): 27.5 and 83.8 before.
+    assert.deepEqual(world.roles.middleground.density, [0.5, 27.3, 83.7]);
     // R5 rooms (Room 15, the Ventilation Room, Room 23): 86 before, 87 after; the missing floor's bulbs and Symphonious Maximus' eyes and spiral ferns (laid from their full-street templates, 2026-11-23): 86 again.
     // G1186: the Quarter's 1200 block (Herring Bone Hatch's decos on a second copy of its street): 703 before.
     // Apartments (2026-11-29): the seven reopened floors' doors, plaques and digits: 86 and 249 before.

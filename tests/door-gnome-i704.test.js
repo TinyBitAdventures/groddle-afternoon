@@ -33,7 +33,7 @@ const VILLA = 'GQF0100000001'; // Froughtful Villa Apartments
 
 describe('where it stands', () => {
   it('every door on every floor has a clear spot of its own, touching no door, ladder, lift or other gnome\'s ground', () => {
-    assert.equal(floors.length, 14, 'ten tower floors and four single-room buildings');
+    assert.equal(floors.length, 15, 'eleven tower floors and four single-room buildings');
     for (const s of floors) {
       const doors = hallDoorsOf(s);
       const taken = new Map();

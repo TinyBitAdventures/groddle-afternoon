@@ -62,8 +62,8 @@ describe('animated flags from the location XML (G435)', () => {
     const placed = animatedPlacements();
     const total = [...placed.values()].reduce((a, b) => a + b, 0);
     // The XML's 908, and the Juju campfire in two rooms we build (Snowed In, Winter Walk: snowedge).
-    // And the five glints on the ice of the Testers' Lab's Snowfall Quarter (2026-12-31).
-    assert.equal(total, 908 + 2 + 5);
+    // And the five glints on the ice of the Testers' Lab's Snowfall Quarter, and the five on the street of winter model houses (2026-12-31).
+    assert.equal(total, 908 + 2 + 5 + 5);
     assert.equal(placed.get('Glints_3'), 50);
     assert.equal(placed.get('bubble_test'), 6);
     assert.equal(placed.get('stars_fade'), 8);
