@@ -820,6 +820,7 @@ export function normalizeOwnerStacks(rows) {
       ...(rot ? { rot } : {}),
       ...(flip ? { flip: true } : {}),
       ...(band ? { band } : {}),
+      ...(r?.float === true ? { float: true } : {}),
       ...(t != null ? { t } : {}),
     });
     // The site's STACKS_MAX (1000) for each of 14 places: the home street, the house's 3 floors and the Tower's 10.

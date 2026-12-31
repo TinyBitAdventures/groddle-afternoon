@@ -74,7 +74,7 @@
  * snapCropShape, snapDarkroom ('closed', 'open:<id>:<mode>', 'saving', 'saved').
  */
 
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createKeptCache } from '../late-art.js?v=4b9015ba';
 import { worldCanvasFont } from '../world-text.js?v=965e337a';
@@ -92,13 +92,14 @@ import {
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=ab86f36b';
 import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=d093837b';
-import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=bb11ea6d';
-import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=aada6afe';
+import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=b8144d44';
+import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=67f683d7';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=4cfc3d46';
 
 import { BUDDY_SNAPS_TEXT as BT, buddySnaps, joinSnaps } from '../buddy-snaps.js?v=acc0e309';
 import { openReportView } from '../note-view.js?v=8406cba4';
 import { SNAP_FRAME_TEXT, reportAnswerText } from '../snap-frame.js?v=6b274150';
+import { readVisitScene } from '../neighbours-mp.js?v=a2a33831';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';
@@ -1986,6 +1987,15 @@ function closeTravel(engine, s) {
 }
 
 /**
+ * Whether random-snap travel is blocked where the player stands (#2204): transient instances
+ * (quest rooms, races, hosted events) refuse it, while visited neighbour homes (`readVisitScene`)
+ * and free-exit scenes (`sceneLeavesFree`, matching teleportation-feature.js) allow it.
+ */
+export function snapTravelBlocked(engine) {
+  return Boolean(engine?.transientInstance?.()) && readVisitScene(engine.streetTsid) == null && engine.sceneLeavesFree?.() !== true;
+}
+
+/**
  * Whether a teleport may start here (a quest room or the street's own gate says no); toasts why not.
  * Lane cmds: asked as a snap, so a street still being built is refused (street-jobs-feature
  * travelGate), as every teleport there is: a Snap taken there before its project closed the road
@@ -1993,8 +2003,13 @@ function closeTravel(engine, s) {
  */
 export function snapTravelGateOk(engine, target) {
   const gate = engine.transientInstance?.() ? { ok: false, msg: 'You cannot teleport right now.' } : engine.travelGate?.(target.tsid, { via: 'snap' }) || { ok: true };
-  if (gate.ok === false) {
-    engine.toast?.(gate.msg || 'You cannot teleport right now.', 2600);
+  // #2204: visited homes and free-exit scenes are transient scenes too, so re-check through
+  // travelGate when snapTravelBlocked allows leaving here.
+  const check = gate.ok === false && !snapTravelBlocked(engine) && engine.transientInstance?.()
+    ? engine.travelGate?.(target.tsid, { via: 'snap' }) || { ok: true }
+    : gate;
+  if (check.ok === false) {
+    engine.toast?.(check.msg || 'You cannot teleport right now.', 2600);
     return false;
   }
   return true;
@@ -2167,7 +2182,7 @@ export const snapsFeature = {
   packVerbs(classTsid, engine) {
     if (classTsid !== CAMERA_CLASS || !multiplayer(engine) || !sessionFor(engine)) return [];
     if (countItem(engine.inv, CAMERA_CLASS) < 1) return [];
-    if (engine.transientInstance?.()) {
+    if (snapTravelBlocked(engine)) {
       return [
         { id: CAMERA_MODE_VERB, label: T.cameraModeVerbLabel, enabled: true, reason: '', tooltip: T.cameraModeVerbTip, primary: true, sortOn: 54 },
       ];
@@ -2183,7 +2198,7 @@ export const snapsFeature = {
     if (classTsid !== CAMERA_CLASS || !multiplayer(engine) || !sessionFor(engine)) return false;
     if (countItem(engine.inv, CAMERA_CLASS) < 1) return false;
     if (verbId === VERB) {
-      if (engine.transientInstance?.()) {
+      if (snapTravelBlocked(engine)) {
         engine.query?.('openCameraMode', engine);
         return true;
       }

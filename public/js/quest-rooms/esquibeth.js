@@ -118,18 +118,18 @@
  *    never changes, as in Glitch.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=a34d82e0';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=0961ecd7';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
+import { frameTexture, holdSource, isLoaded, onFailed, onLoaded, releaseTexture, textureFromUrl } from '../textures.js?v=fd83a729';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from './esquibeth-art.js?v=69de54da';
 import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 import { CONCH, conchPlayReward, conchVerbsOpen } from '../conch.js?v=846ffad2';
-import { measuredView } from '../measured-room.js?v=a07d7042';
+import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { LAYOUT as EAST_ART } from './esquibeth-east-art.js?v=9e046b91';
 import { LAYOUT as WEST_ART } from './esquibeth-west-art.js?v=705bd4d1';
-import { LAYOUT as CLIMB_ART } from './esquibeth-climb-art.js';
+import { LAYOUT as CLIMB_ART } from './esquibeth-climb-art.js?v=6a7260b0';
 import { holdMoreOverlay, playOverlay } from '../overlays.js?v=924ecd7a';
 
 export const ROOM_ID = 'esquibeth';
@@ -890,19 +890,149 @@ export const GHOST_STAGE = Object.freeze({ dx: 3, dy: 10.75 });
 /** In the overlay each pose begins 8 frames before its bell, so her hand is out as the note glows. */
 export const POSE_LEAD_MS = 267;
 
-const GHOST_SHEETS = {
-  appear: [6, 7, 41], idle: [6, 6, 34], disappear: [6, 7, 36],
-  note1: [6, 5, 26], note2: [5, 5, 25], note3: [6, 5, 27], note4: [6, 5, 26], note5: [5, 5, 25],
-};
+export const GHOST_SHEETS = Object.freeze({
+  appear: Object.freeze([6, 7, 41]),
+  idle: Object.freeze([6, 6, 34]),
+  disappear: Object.freeze([6, 7, 36]),
+  note1: Object.freeze([6, 5, 26]),
+  note2: Object.freeze([5, 5, 25]),
+  note3: Object.freeze([6, 5, 27]),
+  note4: Object.freeze([6, 5, 26]),
+  note5: Object.freeze([5, 5, 25]),
+});
 
-function ghostSheets(ctx) {
-  if (!ctx.data.ghostSheets) {
-    ctx.data.ghostSheets = {};
-    for (const [name, [cols, rows, count]] of Object.entries(GHOST_SHEETS)) {
-      ctx.data.ghostSheets[name] = ctx.kit.sheetFrames(ctx.PIXI, `${ART}ghost_${name}.webp`, cols, rows, count);
+/** #2196: the exact ghost poses a stage's song playback can play (empty in Waterfall Hollow). */
+export function stageGhostPoses(stage) {
+  const song = SONGS[stage];
+  if (!song?.length) return [];
+  const poses = ['appear', 'idle', 'disappear'];
+  for (const n of song) {
+    const pose = GHOST_POSE[n];
+    if (pose && !poses.includes(pose)) poses.push(pose);
+  }
+  return poses;
+}
+
+/**
+ * #2196: hold a sprite sheet's TextureSource (R30: holdSource/releaseTexture) so its GPU copy
+ * and decoded pixels are freed when the pose, stage or pilgrimage ends instead of pinning all 8
+ * ghost sheets (31.9 MB @1x / 287 MB @3x) for the whole session.
+ */
+function heldSheetFrames(PIXI, url, cols, rows, count = cols * rows) {
+  const base = holdSource(url);
+  const frames = [];
+  const onRelease = new Set();
+  const sheet = {
+    url,
+    base,
+    frames,
+    released: false,
+    onRelease,
+    ready: () => !sheet.released && isLoaded(base) && frames.length > 0,
+    release() {
+      if (sheet.released) return;
+      sheet.released = true;
+      for (const fn of [...onRelease]) fn();
+      onRelease.clear();
+      for (const t of frames) if (t && !t.destroyed) t.destroy(false);
+      frames.length = 0;
+      releaseTexture(base);
+    },
+  };
+  const cut = () => {
+    if (sheet.released || base.destroyed) return;
+    const fw = Math.floor(base.width / cols);
+    const fh = Math.floor(base.height / rows);
+    for (const t of frames) if (t && !t.destroyed) t.destroy(false);
+    frames.length = 0;
+    for (let i = 0; i < count; i++) {
+      const cx = (i % cols) * fw;
+      const cy = Math.floor(i / cols) * fh;
+      frames.push(frameTexture(base, new PIXI.Rectangle(cx, cy, fw, fh)));
+    }
+  };
+  if (isLoaded(base)) cut();
+  else onLoaded(base, cut);
+  return sheet;
+}
+
+/** #2196: lazy-load only the single ghost sheet needed for `name` (never all 8 upfront). */
+export function ghostSheet(ctx, name) {
+  const spec = GHOST_SHEETS[name];
+  if (!spec) return null;
+  const map = (ctx.data.ghostSheets ||= {});
+  const existing = map[name];
+  if (existing && !existing.released && !existing.base?.destroyed) return existing;
+  const [cols, rows, count] = spec;
+  const sheet = heldSheetFrames(ctx.PIXI, `${ART}ghost_${name}.webp`, cols, rows, count);
+  map[name] = sheet;
+  return sheet;
+}
+
+function detachGhostSprite(ctx, sheet = null) {
+  const spr = ctx?.data?.playbackGhost;
+  if (!spr || spr.destroyed) return;
+  if (sheet && spr.textures !== sheet.frames) return;
+  spr.stop?.();
+  spr.textures = ctx?.PIXI?.Texture ? [ctx.PIXI.Texture.EMPTY] : [];
+}
+
+function releaseGhostSheet(ctx, name) {
+  const map = ctx?.data?.ghostSheets;
+  const sheet = map?.[name];
+  if (!sheet) return false;
+  delete map[name];
+  detachGhostSprite(ctx, sheet);
+  sheet.release();
+  return true;
+}
+
+/** #2196: detach the ghost sprite and release every loaded ghost sheet back to textures.js. */
+export function releaseGhostSheets(ctx) {
+  const map = ctx?.data?.ghostSheets;
+  if (!map) return 0;
+  detachGhostSprite(ctx);
+  let n = 0;
+  for (const [name, sheet] of Object.entries(map)) {
+    delete map[name];
+    if (sheet && !sheet.released) {
+      sheet.release();
+      n += 1;
     }
   }
-  return ctx.data.ghostSheets;
+  return n;
+}
+
+/** #2196: hold an overlays-more sheet and track it on ctx.data so stage change / leave always releases it. */
+function holdTrackedOverlay(ctx, key) {
+  const holds = (ctx.data.heldOverlays ||= new Set());
+  const sheet = holdMoreOverlay(key);
+  let done = false;
+  const entry = {
+    key,
+    release() {
+      if (done) return;
+      done = true;
+      holds.delete(entry);
+      sheet.release();
+    },
+  };
+  holds.add(entry);
+  return { ready: sheet.ready, release: entry.release };
+}
+
+/** #2196: release all held ghost sheets and tracked overlays (called on stage transition, onLeave and clear). */
+export function releaseEsquibethArt(ctx) {
+  if (!ctx?.data) return 0;
+  let released = releaseGhostSheets(ctx);
+  const holds = ctx.data.heldOverlays;
+  if (holds) {
+    for (const entry of [...holds]) {
+      entry.release();
+      released += 1;
+    }
+  }
+  return released;
 }
 
 function makeGhost(ctx, x, y) {
@@ -917,21 +1047,36 @@ function makeGhost(ctx, x, y) {
 }
 
 /** Play one ghost animation; resolves when a non-looping one ends (or after its frame time). */
-function ghostAnim(ctx, spr, name, { loop = false } = {}) {
-  const sheet = ghostSheets(ctx)[name];
+function ghostAnim(ctx, spr, name, { loop = false, onPlay = null } = {}) {
+  const sheet = ghostSheet(ctx, name);
+  if (!sheet) return Promise.resolve();
   return new Promise((resolve) => {
+    let settled = false;
+    let timer = 0;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      sheet.onRelease.delete(done);
+      resolve();
+    };
     const go = () => {
-      if (!spr || spr.destroyed) return resolve();
+      if (settled || !spr || spr.destroyed || sheet.released || sheet.base.destroyed) return done();
       spr.textures = sheet.frames.length ? sheet.frames : [ctx.PIXI.Texture.EMPTY];
       spr.loop = loop;
-      spr.onComplete = () => resolve();
+      spr.onComplete = done;
       spr.gotoAndPlay(0);
-      if (loop) resolve();
+      onPlay?.();
+      if (loop) done();
       // Headless frames are slow: never wait longer than the animation's real time.
-      else setTimeout(resolve, (GHOST_SHEETS[name][2] / 30) * 1000 + 120);
+      else timer = setTimeout(done, (GHOST_SHEETS[name][2] / 30) * 1000 + 120);
     };
+    sheet.onRelease.add(done);
     if (sheet.frames.length) go();
-    else onLoaded(sheet.base, () => setTimeout(go, 0));
+    else {
+      onLoaded(sheet.base, () => setTimeout(go, 0));
+      onFailed(sheet.base, done);
+    }
   });
 }
 
@@ -941,7 +1086,7 @@ function ghostAnim(ctx, spr, name, { loop = false } = {}) {
  */
 async function ownOverlay(ctx, key, opts) {
   const stage = ctx.stage;
-  const sheet = holdMoreOverlay(key);
+  const sheet = holdTrackedOverlay(ctx, key);
   try {
     const loaded = await Promise.race([sheet.ready, ctx.wait(8000).then(() => false)]);
     if (!loaded || ctx.stage !== stage || !ctx.engine?.entityLayer) return false;
@@ -955,8 +1100,19 @@ async function ownOverlay(ctx, key, opts) {
 
 async function ghostVanish(ctx, spr) {
   if (!spr || spr.destroyed) return;
-  await ghostAnim(ctx, spr, 'disappear');
-  if (!spr.destroyed) spr.visible = false;
+  await ghostAnim(ctx, spr, 'disappear', {
+    onPlay: () => {
+      for (const key of Object.keys(ctx.data.ghostSheets || {})) {
+        if (key !== 'disappear') releaseGhostSheet(ctx, key);
+      }
+    },
+  });
+  if (!spr.destroyed) {
+    spr.stop?.();
+    spr.textures = [ctx.PIXI.Texture.EMPTY];
+    spr.visible = false;
+  }
+  releaseGhostSheet(ctx, 'disappear');
 }
 
 /* ------------------------------------------------------------------ */
@@ -1148,7 +1304,16 @@ function collectNote(ctx, note) {
   const sock = d.sockets[note.n]?.c;
   const at = { x: spr.x, y: spr.y + OWN_OVERLAYS.collect.dy };
   if (ctx.PIXI && ctx.engine?.entityLayer) {
-    playOverlay(ctx.PIXI, OWN_OVERLAYS.collect.key, { layer: ctx.engine.fxLayer || ctx.engine.entityLayer, at: () => at, durationMs: OWN_OVERLAYS.collect.durationMs, loop: false, fade: NO_FADE });
+    const stage = ctx.stage;
+    const hold = holdTrackedOverlay(ctx, OWN_OVERLAYS.collect.key);
+    hold.ready.then((loaded) => {
+      if (!loaded || ctx.stage !== stage || !ctx.engine?.entityLayer) {
+        hold.release();
+        return;
+      }
+      const handle = playOverlay(ctx.PIXI, OWN_OVERLAYS.collect.key, { layer: ctx.engine.fxLayer || ctx.engine.entityLayer, at: () => at, durationMs: OWN_OVERLAYS.collect.durationMs, loop: false, fade: NO_FADE });
+      handle.done.finally(() => hold.release());
+    }, () => hold.release());
   }
   const t0 = Date.now();
   const fade = () => {
@@ -1191,11 +1356,12 @@ async function ghostPlayback(ctx) {
   const spr = d.playbackGhost && !d.playbackGhost.destroyed ? d.playbackGhost : (d.playbackGhost = makeGhost(ctx, gl.x, gl.y + 2));
   spr.visible = true;
   spr.alpha = 0.92;
-  const discs = holdMoreOverlay(OWN_OVERLAYS.notes.key);
+  const discs = holdTrackedOverlay(ctx, OWN_OVERLAYS.notes.key);
   try {
     await ghostAnim(ctx, spr, 'appear');
     if (ctx.stage !== stage) return;
-    ghostAnim(ctx, spr, 'idle', { loop: true });
+    await ghostAnim(ctx, spr, 'idle', { loop: true, onPlay: () => releaseGhostSheet(ctx, 'appear') });
+    if (ctx.stage !== stage || d.phase !== 'song') return;
     // The overlay's recorded take carries the song; the separate bells are
     // the fallback when it cannot load.
     const melody = PLAYBACK_SOUNDS[stage];
@@ -1229,9 +1395,12 @@ async function ghostPlayback(ctx) {
       noteDisc(ctx, spr, n);
     }
     await ctx.wait(1100);
+    d.ghostPose = -1;
     await ghostVanish(ctx, spr);
   } finally {
+    d.ghostPose = -1;
     discs.release();
+    releaseGhostSheets(ctx);
     if (ctx.stage !== stage) try { d.playbackHandle?.stop?.(); } catch { /* ended */ }
     d.playbackHandle = null;
     d.ghostPlaying = false;
@@ -1325,6 +1494,7 @@ async function leaveGrotto(ctx) {
   d.moving = true;
   const next = nextStage(ctx.stage);
   stopMusic(ctx);
+  releaseEsquibethArt(ctx);
   await ctx.gotoStage(next, { transition: ctx.fx() });
   d.moving = false;
 }
@@ -1612,6 +1782,7 @@ export const room = {
   },
 
   build(ctx, stage) {
+    releaseEsquibethArt(ctx);
     ownJump = Boolean(stageLayout(stage)?.measured);
     const scene = stage === 'waterfall_04_wider' ? buildHollow(ctx) : buildGrotto(ctx, stage);
     ctx.data.scene = scene;
@@ -1798,6 +1969,7 @@ export const room = {
 
   onLeave(ctx, outcome) {
     stopMusic(ctx);
+    releaseEsquibethArt(ctx);
     ctx.engine.setCameraLook?.(0, 0);
     detachKeys();
     clearScreenText();
@@ -1816,6 +1988,7 @@ export const room = {
     // #1188: a run dropped without onLeave (a street replaced the room) stops the waterfall too, as
     // Gwendolyn's clear does, so the street's music comes back.
     if (ctx?.data) stopMusic(ctx);
+    releaseEsquibethArt(ctx);
     detachKeys();
   },
 

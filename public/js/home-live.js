@@ -142,8 +142,10 @@ function stackLook(places) {
         const rot = Number(r.rot) || 0;
         const flip = Boolean(r.flip);
         const band = r.band || '';
+        const float = Boolean(r.float);
         const base = [r.id, r.classTsid, r.count, Math.round(Number(r.x) || 0), Math.round(Number(r.y) || 0), r.on ?? null];
-        return rot || flip || band ? [...base, rot, flip, band] : base;
+        const pose = rot || flip || band || float ? [...base, rot, flip, band] : base;
+        return float ? [...pose, true] : pose;
       });
     }
   }

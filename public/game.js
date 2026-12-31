@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=bf2eb133';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e4f00536';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=17c498db';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=7646fd5c';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=d491c4b6';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1385,7 +1385,7 @@ import { createItemInfoWindow } from './js/ui/item-info-window.js?v=5663eafc';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=323fdfe9';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=bd337c4f';
 import { createDiscoveryDeck } from './js/item-discovery-deck.js?v=f204cb12';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=62145cf6';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=ff003b79';
 import { ticketPlayersLine } from './js/races.js?v=0e90e773'; // I1255: a race ticket's players on its Get Info card
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
@@ -1427,7 +1427,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=8409e0e8';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=8810a378';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -6163,6 +6163,33 @@ function freeOldStreets(askedIn) {
   return released;
 }
 const streetKeep = { trips: 0, images: 0 };
+/** #2196: ask generation marked by releaseSceneGpu before the next feature scene builds. */
+let sceneAskedIn = null;
+
+/**
+ * #2196: free the outgoing street/scene's background, baked RenderTextures and GPU deco copies
+ * BEFORE the next feature scene allocates its own (e.g. Esquibeth's measured grottos), and mark
+ * the ask generation so enterScene can evict departed decoded images via freeLeftStreet/freeOldStreets.
+ */
+function releaseOutgoingSceneGpu({ markGeneration = true } = {}) {
+  dropSceneMirror();
+  if (bgLayer && world) {
+    if (!bgLayer.destroyed) {
+      world.removeChild(bgLayer);
+      bgLayer.destroy({ children: true });
+    } else if (bgLayer.parent === world) {
+      world.removeChild(bgLayer);
+    }
+    bgLayer = null;
+    syncStreetFront();
+    // #284: departed street/stage decos leave the GPU now, not 20 s into the next.
+    textureUrls.unloadGpuCopies({ match: STREET_ART_URL, managed: app?.renderer?.texture?.managedTextures });
+    // #1045 (R59e): sheets nothing has drawn since the departed street/stage began leave the GPU too.
+    if (Number.isFinite(leftStreetGpuStart)) gpuSheetsUnloaded += unloadUndrawnSince(app?.renderer, leftStreetGpuStart);
+  }
+  leftStreetGpuStart = gpuClock(app?.renderer) ?? NaN;
+  if (markGeneration && sceneAskedIn == null) sceneAskedIn = textureUrls.nextAskGeneration();
+}
 
 /** #478: each street's Home to: list as its card last showed it, this session. */
 const homeToSeen = new Map();
@@ -20529,17 +20556,29 @@ const engine = {
     const opts = streetViewOpts(data, { available });
     return buildStreetView(data, PIXI, { ...opts, skirtBelow: opts.skirtBelow + groundMore });
   },
+  /**
+   * #2196: free the outgoing street/scene's bgLayer, baked RenderTextures and departed GPU copies
+   * before building the next feature scene (e.g. quest-instances buildStage).
+   */
+  releaseSceneGpu: () => releaseOutgoingSceneGpu(),
   enterScene(scene) {
     // G944: a visited home rebuilt in place (the owner changed it) keeps its windows, as decorating does.
     clearWorldEntities({ keepWindows: scene.keepWindows === true });
     if (scene.avatarFilters) setAvatarTone(scene.avatarFilters);
-    if (bgLayer && world) {
-      world.removeChild(bgLayer);
-      bgLayer.destroy({ children: true });
+    const askedIn = sceneAskedIn;
+    sceneAskedIn = null;
+    if (bgLayer && bgLayer !== scene.background && world) {
+      releaseOutgoingSceneGpu({ markGeneration: false });
     }
     bgLayer = scene.background;
     bgLayer.worldH ||= scene.height;
     world.addChildAt(bgLayer, 0);
+    syncStreetFront();
+    if (askedIn != null) {
+      if (LITE_MEMORY) freeLeftStreet(askedIn);
+      else freeOldStreets(askedIn);
+      if (IMAGE_PIPE) textureUrls.uploadAskedArt({ match: STREET_ART_URL, generation: askedIn });
+    }
     WORLD_W = scene.width;
     GROUND_Y = Number.isFinite(scene.groundY) ? scene.groundY : scene.height - 80;
     streetPlatforms = scene.platforms || [];
@@ -34713,6 +34752,7 @@ async function enterStreet(tsid, opts = {}) {
     // #1045 (R59e): sheets nothing has drawn since the street left behind began leave the GPU too.
     if (Number.isFinite(leftStreetGpuStart)) gpuSheetsUnloaded += unloadUndrawnSince(app?.renderer, leftStreetGpuStart);
   }
+  sceneAskedIn = null;
   leftStreetGpuStart = gpuClock(app?.renderer) ?? NaN;
   // G663 (lite mode): this street's view asks for its art from here on (freeLeftStreet below);
   // #1045: a computer's too (freeOldStreets).

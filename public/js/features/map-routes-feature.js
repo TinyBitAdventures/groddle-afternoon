@@ -89,12 +89,12 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { isTouchDevice } from '../touch-controls.js?v=c7f6f301';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=a45bfb57';
-import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=a5efa28d';
+import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=78cd4000';
 import { countItem, itemIcon } from '../inventory.js?v=f2b875a0';
-import { hellFeature } from './hell-feature.js?v=b887b7ad';
+import { hellFeature } from './hell-feature.js?v=e16b3d37';
 import { postReachY } from '../street-model.js?v=4ded635c';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
-import { offMapStreet } from '../map-graph.js?v=4782bd97';
+import { offMapStreet } from '../map-graph.js?v=7cf96778';
 import {
   ROUTE_COLOR,
   ROUTE_COLOR_CSS,
@@ -144,9 +144,9 @@ import {
   upsertSavedRoute,
 } from '../map-routes.js?v=eab08cb5';
 import { ERRAND_MAX, ERRAND_TEXT, GOAL_NEAR_Y, besideGoal, errandOf, findGoal, goalElsewhere, goalOf, normalizeGoal, withErrand } from '../map-errand.js?v=cc62870c';
-import { getQuestCatalog } from '../content-catalogs.js?v=102d746f';
+import { getQuestCatalog } from '../content-catalogs.js?v=24ea470c';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
-import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
+import { _useStreetGraph, isClosed, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 
 export const MAP_ROUTES_FEATURE_ID = 'map-routes';
 /** One-way roads (player report 82, tools/routes/build-one-way.mjs); js/data-urls.js keys the URL. */
@@ -876,6 +876,9 @@ function findNearest(engine, opts = {}) {
   return path ? { destination: path[path.length - 1], hops: path.length - 1 } : null;
 }
 
+/** #2207: online, street-jobs knows the real closed roads only after the first msg:project_world. */
+const roadsReady = (engine) => engine?.query?.('roadsKnown', engine) !== false;
+
 /**
  * R24: plan the route again when the gate's answer changes: Your Papers came (or the dubious buff
  * went), so it may ride now; or the gate shut, so a route that rides plans again on foot, and when
@@ -883,7 +886,7 @@ function findNearest(engine, opts = {}) {
  * that rides without papers is planned again on load.
  */
 function checkGate(engine) {
-  if (!streetGraphLoaded()) return;
+  if (!streetGraphLoaded() || !roadsReady(engine)) return;
   const gate = gateFor(engine)?.code || '';
   if (gate === lastGate) return;
   const was = lastGate;
@@ -3175,12 +3178,89 @@ function autoplay(engine, now) {
 
 /* ------------------------------------------------------------ feature */
 
+function applyStreetEnter(engine) {
+  const from = state.route ? enterFrom(engine) : null;
+  if (from) {
+    const res = enterStreet(state, roads(engine) || {}, from.tsid, { offWorld: from.offWorld, rides: ridesNow(engine), allRides: rides, oneWay, startCut: cutHere(engine), onFoot: onFootFor(engine, effectiveRoutePref(state.route)) });
+    // #2207: before project_world arrives online, never discard a route as unreachable on unknown roads.
+    if (!roadsReady(engine) && res.events.includes('unreachable')) {
+      nearer = null;
+      refresh(engine);
+      return;
+    }
+    state = res.state;
+    // #1018: a saved route to a street no road reaches (a player's Axis Denyde) went on load or here: Glitch's line, once.
+    if (res.events.includes('unreachable')) engine.toast?.(ROUTE_TEXT.cantGetThere, 6000);
+    if (res.events.includes('stop-advanced')) {
+      engine.achievement?.('map_destination_reached', 1);
+      engine.playSound?.('COMPLETE_QUEST_REQUIREMENT', { volume: 0.35 });
+      const msg = ROUTE_TEXT.stopArrivedNext(label(res.arrivedStop), label(res.nextStop), res.stopIndex, res.stopCount);
+      engine.toast?.(msg, 4000);
+      engine.pushActivity?.(msg);
+    }
+    if (res.events.includes('arrived')) {
+      // locations/location.js 310-313: pc.quests_inc_counter('map_dest_reached', 1).
+      engine.achievement?.('map_destination_reached', 1);
+      engine.playSound?.('COMPLETE_QUEST_REQUIREMENT', { volume: 0.35 });
+      if (res.events.includes('route-complete')) {
+        const msg = ROUTE_TEXT.routeComplete(label(state.route?.destination || from.tsid));
+        engine.toast?.(msg, 4000);
+        engine.pushActivity?.(msg);
+      }
+    }
+    if (res.events.length) engine.save?.();
+  }
+  nearer = findNearer(engine);
+  refresh(engine);
+}
+
+/**
+ * #2207: called by street-jobs-feature when msg:project_world arrives (or street closures change).
+ * Recovers an active route that was off-path / reroute-failed before the world's roads were known,
+ * or replans around any street on the remaining path that turned out to be under construction,
+ * refreshing the GPS arrow, signpost glow, and open Map.
+ */
+function handleWorldReady(engine) {
+  const e = engine || engineRef;
+  if (!e) return false;
+  const run = () => {
+    const r = state.route;
+    if (r && !r.arrivedAt && e.streetTsid) {
+      const graph = roads(e) || {};
+      const step = currentStep(e);
+      const pathBlocked = step.status === 'on' && (step.remaining || []).slice(1).some((t) => isClosed(graph, t));
+      if (step.status === 'off' || !r.path?.length) {
+        clearHighlight();
+        applyStreetEnter(e);
+      } else if (pathBlocked) {
+        clearHighlight();
+        const res = replanCurrentLeg(e);
+        if (!res.ok) refresh(e);
+      } else {
+        nearer = findNearer(e);
+        refresh(e);
+      }
+      checkGate(e);
+      aimSign(e);
+      pointArrow(e);
+    } else if (r) {
+      refresh(e);
+    }
+    redrawOpenMap(e);
+    return true;
+  };
+  if (streetGraphLoaded()) return run();
+  loadGraph().then(run);
+  return true;
+}
+
 export const mapRoutesFeature = {
   id: MAP_ROUTES_FEATURE_ID,
 
   init(engine) {
     engineRef = engine;
     lastDead = null;
+    lastGate = null;
     pickMode = '';
     routePlannerOpen = false;
     urlRouteDone = false;
@@ -3264,6 +3344,11 @@ export const mapRoutesFeature = {
     return null;
   },
 
+  /** #2207: street-jobs calls this once msg:project_world arrives (or street closures change). */
+  mapRoutesWorldReady(engine) {
+    return handleWorldReady(engine);
+  },
+
   onStreetEnter(street, engine) {
     streetHere = street || null;
     airborne = false;
@@ -3278,35 +3363,7 @@ export const mapRoutesFeature = {
     auto = { at: 0, key: '' };
     demoSetup(engine);
     urlRouteSetup(engine);
-    const apply = () => {
-      const from = state.route ? enterFrom(engine) : null;
-      if (from) {
-        const res = enterStreet(state, roads(engine) || {}, from.tsid, { offWorld: from.offWorld, rides: ridesNow(engine), allRides: rides, oneWay, startCut: cutHere(engine), onFoot: onFootFor(engine, effectiveRoutePref(state.route)) });
-        state = res.state;
-        // #1018: a saved route to a street no road reaches (a player's Axis Denyde) went on load or here: Glitch's line, once.
-        if (res.events.includes('unreachable')) engine.toast?.(ROUTE_TEXT.cantGetThere, 6000);
-        if (res.events.includes('stop-advanced')) {
-          engine.achievement?.('map_destination_reached', 1);
-          engine.playSound?.('COMPLETE_QUEST_REQUIREMENT', { volume: 0.35 });
-          const msg = ROUTE_TEXT.stopArrivedNext(label(res.arrivedStop), label(res.nextStop), res.stopIndex, res.stopCount);
-          engine.toast?.(msg, 4000);
-          engine.pushActivity?.(msg);
-        }
-        if (res.events.includes('arrived')) {
-          // locations/location.js 310-313: pc.quests_inc_counter('map_dest_reached', 1).
-          engine.achievement?.('map_destination_reached', 1);
-          engine.playSound?.('COMPLETE_QUEST_REQUIREMENT', { volume: 0.35 });
-          if (res.events.includes('route-complete')) {
-            const msg = ROUTE_TEXT.routeComplete(label(state.route?.destination || from.tsid));
-            engine.toast?.(msg, 4000);
-            engine.pushActivity?.(msg);
-          }
-        }
-        if (res.events.length) engine.save?.();
-      }
-      nearer = findNearer(engine);
-      refresh(engine);
-    };
+    const apply = () => applyStreetEnter(engine);
     if (streetGraphLoaded()) apply();
     else loadGraph().then(apply);
   },

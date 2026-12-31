@@ -125,12 +125,12 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=f3a18
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=2a5b8b6d';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=56a84ad2';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=ec3aad02';
-import { butlerApi } from './butler-feature.js?v=49632c75';
+import { butlerApi } from './butler-feature.js?v=1c0b9780';
 import { BUTLER_FEAT, BUTLER_ROUNDS_TEXT, addGiven, butlerRoundRows, butlerRoundsFor, noteButler } from '../butler-rounds.js?v=cf36217e';
 import { ButlerTick } from '../butler-tick.js?v=f60379f2';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=e2d2a0a2';
 import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, onInteriorRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=b73020cb';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=e40ed389';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=955c5295';
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, chainFallCheck, cutFloorLines, fallCheck, fallCut, fallDone, holeUnder, landingX } from '../home-floor-holes.js?v=8091c12f';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=38b3635f';
@@ -647,8 +647,10 @@ function createSession(engine, client) {
     // realtime server's gate reads, blocks), landing on that floor by the elevator; with no such floor
     // standing now, the home street.
     const tw = Number.isInteger(tower) && tower >= 0 ? visitorHomeState(view).tower : null;
+    const here = visit;
     if (tw?.built && tower < (Number(tw.floors) || 0)) await show('tower', { floor: tower, via: tower > 0 ? 'elevator' : '' });
     else await show('street', { through });
+    if (visit !== here) return false;
     if (view.random) engine.achievement?.(`visit_random:${view.owner.id}`, 1);
     notice(T.visited(visit.name), 3200);
     return true;
