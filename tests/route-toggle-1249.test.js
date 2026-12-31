@@ -173,11 +173,10 @@ describe('#1249 per-route toggle in the browser', { skip: !chromium && 'no playw
         await page.goto(`http://127.0.0.1:${server.address().port}${play(BUNA_BELT, TEOBOCCI, extra)}`);
         await page.waitForFunction((sel) => /^\d+\+\d+=\d+$/.test(document.querySelector(sel)?.dataset.routeHops || '') && !document.getElementById('route-gps')?.hidden, canvas, { timeout: 25000 });
         if (isPhone) {
-          const d0 = await data(page);
-          if (d0.routeGpsChip === '1') {
-            await page.tap('#route-gps .route-gps-arrow');
-            await page.waitForFunction(() => document.getElementById('route-gps')?.dataset.chip !== 'on');
-          }
+          // The card folds to a chip on a phone a frame or more after the route is drawn: wait for it, or the tap is skipped.
+          await page.waitForFunction(() => document.getElementById('route-gps')?.dataset.chip === 'on');
+          await page.tap('#route-gps .route-gps-arrow');
+          await page.waitForFunction(() => document.getElementById('route-gps')?.dataset.chip !== 'on');
         }
         // Toggle is inside the expanded preview: hidden while collapsed.
         assert.equal(await page.locator('#route-gps-legs').isVisible(), false, `${name}: folded initially`);
