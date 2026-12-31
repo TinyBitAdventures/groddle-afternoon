@@ -37,10 +37,10 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=fcc21d48';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=fc8b14d5';
-import { VENDOR_PROFILES } from '../vendor.js?v=c10336b1';
+import { VENDOR_PROFILES } from '../vendor.js?v=0e29202e';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=ea660ec1';
-import { getQuestCatalog } from '../content-catalogs.js?v=eb639b49';
+import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=f425a8c9';
+import { getQuestCatalog } from '../content-catalogs.js?v=a98a51da';
 import {
   acceptOffer,
   declineOffer,
@@ -48,7 +48,7 @@ import {
   npcQuestOffers,
   questAwardPayload,
   turnInQuest,
-} from '../quest-offers.js?v=3265d7b3';
+} from '../quest-offers.js?v=baad3769';
 import {
   GOT_QUEST_TEXT,
   VENDOR_NPCS,
@@ -82,6 +82,7 @@ import {
   vendorPlan,
   vendorWalkAt,
 } from '../vendor-walk.js?v=5d9cda7c';
+import { APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, stepAprilTalk } from '../april-first.js?v=8f703a85';
 
 export const VENDOR_NPCS_FEATURE_ID = 'vendor-npcs';
 const ATTRACT_RADIUS = 200; // npc_gardening_vendor.js onPathing: players within 200px
@@ -180,6 +181,8 @@ function spawn(engine, classTsid, point) {
   const span = walkerSpan(engine.platforms, point.x, point.y, { worldW: Number(engine.worldW) || 0, ...VENDOR_REACH, height: crop.h, width: crop.w });
   const plan = vendorPlan(classTsid, { l: span.l, r: span.r, x0: point.x }, chickenSeed(npcs.length, point.x), clipsFor(classTsid));
   const from = Math.max(0, Number(engine.param?.('vendorwalkfrom')) || 0);
+  // I1310: one still picture cannot walk, so it stands at its spot that day, and its round starts there after.
+  const stands = Boolean(aprilFirstOn(engine) && aprilRole(classTsid, engine.streetTsid));
   const npc = {
     classTsid,
     sprite: spr,
@@ -194,11 +197,13 @@ function spawn(engine, classTsid, point) {
     // #494: where feetY was last found on its floor (followFloorY follows the line from there).
     floorX: point.x,
     // QA: &vendorwalkfrom starts the round that far in (the clock runs from the epoch otherwise).
-    hold: { lag: from && plan ? (((Date.now() - GAME_EPOCH_MS) % plan.ms) - (from % plan.ms) + plan.ms) % plan.ms : 0, since: 0, until: 0 },
+    hold: { lag: (from || stands) && plan ? (((Date.now() - GAME_EPOCH_MS) % plan.ms) - (from % plan.ms) + plan.ms) % plan.ms : 0, since: 0, until: 0 },
     facing: VENDOR_POSES[classTsid]?.rest || 1,
     pose: '',
     poseKey: '',
     attractUntil: 0,
+    april: null,
+    aprilTalk: createAprilTalk(),
   };
   npc.target = engine.register({
     classId: classTsid,
@@ -208,13 +213,43 @@ function spawn(engine, classTsid, point) {
     vendorNpc: classTsid,
   });
   npcs.push(npc);
+  tickAprilPicture(engine, npc, aprilFirstOn(engine));
   stepNpc(engine, npc, Date.now());
-  if (!npc.clip) setClip(engine, npc, 'idle');
+  if (!npc.clip && !npc.april) setClip(engine, npc, 'idle');
   return npc;
+}
+
+/**
+ * I1310 (js/april-first.js): on April 1 it is played by a drawing from the Hall of Rejected Concepts.
+ * Checked every frame, so it changes and changes back by itself, each time once the picture is there.
+ */
+function tickAprilPicture(engine, npc, on) {
+  const spr = npc.sprite;
+  const role = on ? aprilRole(npc.classTsid, engine.streetTsid) : null;
+  if (role === npc.april || !spr || spr.destroyed) return;
+  const frames = loader.clip(role ? role.sheet : vendorSheet(npc.classTsid, 'idle'));
+  if (!frames.length) return;
+  npc.april = role;
+  npc.aprilTalk = createAprilTalk();
+  const size = role || VENDOR_NPC_ART[npc.classTsid].states.idle.crop;
+  spr._worldHitW = Math.round(size.w * 0.8);
+  spr._worldHitH = Math.round(size.h * 0.9);
+  spr.scale.set(role ? role.scale : 1);
+  if (role) {
+    spr.anchor.set(role.anchor.x, role.anchor.y);
+    spr.textures = frames;
+    spr.gotoAndStop(0);
+    npc.target.artHeight = role.h;
+  } else {
+    delete npc.target.artHeight;
+    engine.closeSay?.(npc.target);
+    npc.poseKey = ''; // stepNpc shows its own strip again
+  }
 }
 
 /** Whether a player is at it now: its verb menu or a verb on it, its store, its talk, or its wave. */
 function busyWith(engine, npc, now) {
+  if (npc.april) return true; // it stands all day, and walks on from there
   if (talking === npc || (shopOpened && shopNpc === npc)) return true;
   if (engine.actingOn?.(npc.target)) return true;
   return now < npc.attractUntil;
@@ -252,6 +287,10 @@ function stepNpc(engine, npc, now) {
   }
   spr.y = npc.feetY + 2;
   npc.facing = dir;
+  if (npc.april) {
+    npc.pose = 'idle';
+    return;
+  }
   let clip = vendorClip(npc.classTsid, pose, dir);
   if (!clip || !vendorStrip(npc.classTsid, clip.state)) {
     pose = 'idle';
@@ -403,8 +442,14 @@ function tickAttract(engine, now) {
   if (!p) return;
   for (const npc of npcs) {
     const line = VENDOR_NPCS[npc.classTsid].attract;
-    if (!line) continue;
+    if (!line && !npc.april) continue;
     const near = Math.abs(npc.sprite.x - p.x) <= ATTRACT_RADIUS && Math.abs(npc.sprite.y - p.y) <= ATTRACT_RADIUS;
+    if (npc.april) {
+      const say = stepAprilTalk(npc.aprilTalk, { near, free: !engine.busy(), now, lines: npc.april.lines });
+      if (say) engine.say(npc.target, say, APRIL_TALK.lineMs);
+      npc.near = near;
+      continue;
+    }
     // onPlayerCollision -> attract(): once on approach, at most every 5 s.
     if (near && !npc.near && now - npc.lastAttract >= ATTRACT_GAP_MS && !engine.busy()) {
       npc.lastAttract = now;
@@ -518,7 +563,8 @@ export const vendorNpcsFeature = {
       const list = vendorNpcList(vendorNpcsFor(catalog, engine.streetTsid));
       const demo = engine.param('vendornpcdemo');
       const classes = new Set([...list, ...(VENDOR_NPCS[demo] ? [demo] : [])]);
-      return loader.loadAll([...classes].flatMap(sheetsFor)).then(() => {
+      const april = aprilFirstOn(engine) ? [...classes].map((c) => aprilRole(c, engine.streetTsid)).filter(Boolean) : [];
+      return Promise.all([loader.loadAll([...classes].flatMap(sheetsFor)), ...april.map((r) => loader.want(r.sheet))]).then(() => {
         if (mine !== generation) return;
         const points = engine.placement(VENDOR_PLACEMENT_KEY);
         list.forEach((classTsid, i) => {
@@ -552,6 +598,8 @@ export const vendorNpcsFeature = {
     if (npcs.length) {
       // Wall-clock ms, as the walks and holds count them.
       const t = Date.now();
+      const april = aprilFirstOn(engine);
+      for (const npc of npcs) tickAprilPicture(engine, npc, april);
       tickAttract(engine, t);
       tickSnoAttract(engine, t);
       for (const npc of npcs) stepNpc(engine, npc, t);

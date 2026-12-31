@@ -126,11 +126,12 @@ import {
   setCurrentState,
 } from '../conversations.js?v=8b5536cc';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=3265d7b3';
-import { getQuestCatalog } from '../content-catalogs.js?v=eb639b49';
-import { questRoomConverse } from './quest-instances-feature.js?v=b2d64d71';
-import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=cd836824';
-import { questDoneAt } from '../quests.js?v=ea660ec1';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=baad3769';
+import { getQuestCatalog } from '../content-catalogs.js?v=a98a51da';
+import { questRoomConverse } from './quest-instances-feature.js?v=1987a02c';
+import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=90ff77c6';
+import { questDoneAt } from '../quests.js?v=f425a8c9';
+import { APRIL_TALK, aprilFirstOn, aprilRole, createAprilTalk, stepAprilTalk } from '../april-first.js?v=8f703a85';
 
 export const STREET_SPIRITS_FEATURE_ID = 'street-spirits';
 const TALK_MS = 5000; // the remake's talk bubble; the source talks until the conversation ends
@@ -148,6 +149,8 @@ let talkVariant = '';
 let streetEnteredAt = 0;
 let wasNear = false;
 let nextCheckAt = 0;
+/** Until when its offer bubble is up (I1310: the April 1 greeting waits for it). */
+let offerUntil = 0;
 /** { id, variant, target } while a conversation is open. */
 let active = null;
 let lastTalk = '';
@@ -239,6 +242,7 @@ function tickOffer(engine, now) {
   }
   lastTalk = `offered:${res.id}`;
   engine.say(t, offerBubble(undefined, pcLabel(engine)), TALK_RULES.bubbleMs);
+  offerUntil = now + TALK_RULES.bubbleMs;
   engine.save();
 }
 
@@ -369,6 +373,7 @@ function setClip(s, clip, startMs = 0) {
   const a = def.anchor || spiritAnchor(s.variant, s.look);
   s.sprite.anchor.set(a.x, a.y);
   s.clip = clip;
+  if (s.april) return showAprilPicture(s, loader.frames(s.april.sheet)); // one still picture for every clip
   s.done = false;
   s.sprite.textures = frames;
   s.sprite.loop = !def.once;
@@ -412,10 +417,52 @@ export function dress(engine, target, variant, look) {
   if (def.dialogueKey !== 'street_spirit') target.state.spiritDialogue = def.dialogueKey;
   else delete target.state.spiritDialogue;
   // I362: the bob rides on the container over `baseY`, its ground (the pace moves baseY); its own start.
-  spirit = { target, variant, look, sprite: spr, clip: '', done: false, talkUntil: 0, near: false, pacer: null, groundY: g.y, baseY: g.y, bobPhase: Math.random() * 2 * SPIRIT_BOB.halfMs, bobWeight: 0, bobAt: 0 };
+  spirit = { target, variant, look, sprite: spr, clip: '', done: false, talkUntil: 0, near: false, pacer: null, groundY: g.y, baseY: g.y, bobPhase: Math.random() * 2 * SPIRIT_BOB.halfMs, bobWeight: 0, bobAt: 0, april: null, aprilTalk: createAprilTalk() };
   setClip(spirit, def.idle);
   spirit.pacer = makePacer(engine, spirit);
   return spirit;
+}
+
+/* ------------------------------------------------------------------ */
+/* I1310: April 1 (js/april-first.js)                                   */
+/* ------------------------------------------------------------------ */
+
+function showAprilPicture(s, frames) {
+  s.sprite.anchor.set(s.april.anchor.x, s.april.anchor.y);
+  s.sprite.textures = frames;
+  s.sprite.onComplete = null;
+  s.sprite.gotoAndStop(0);
+}
+
+/**
+ * On April 1 one Groddle spirit is played by an early drawing of it. Its pace, bob, talks and store go on
+ * under it. Checked every frame, so it changes and changes back by itself, once the picture is there.
+ */
+function tickApril(engine, s, now) {
+  const role = s.variant === 'groddle' && aprilFirstOn(engine) ? aprilRole('street_spirit', engine.streetTsid) : null;
+  if (role !== s.april) {
+    const frames = loader.clip(role ? role.sheet : clipDef(s, s.clip));
+    if (!frames.length) return;
+    s.april = role;
+    s.aprilTalk = createAprilTalk();
+    // Upright: a lean is measured on its own art's poses.
+    dropFade(s);
+    s.lean = null;
+    s.sprite.rotation = 0;
+    s.sprite.position.set(0, SPIRIT_SPRITE_Y);
+    const h = role ? role.h + role.lift : spiritCell(s.variant, s.look).crop.h;
+    const { label } = vendorStandInParts(s.target.sprite);
+    if (label) label.y = -h - 8;
+    s.target.artHeight = h - 2;
+    // Its face is high on the drawing: bubbles point at the top of it, not 60 px in.
+    s.target.speechOffset = role ? { x: 0, y: 0 } : STREET_SPIRIT_SPEECH_OFFSET;
+    if (!role) engine.closeSay?.(s.target);
+    setClip(s, s.clip);
+  }
+  if (!s.april) return;
+  const free = !engine.busy?.() && !active && now >= offerUntil && !engine.query?.('spiritLonelyHere', engine);
+  const line = stepAprilTalk(s.aprilTalk, { near: inSpiritBox(engine.player, s.target.sprite), free, now, lines: s.april.lines });
+  if (line) engine.say(s.target, line, APRIL_TALK.lineMs);
 }
 
 /* ------------------------------------------------------------------ */
@@ -503,6 +550,7 @@ function shownPose(s, own, now) {
  */
 function startLean(engine, s, now, next) {
   const old = s.sprite;
+  if (s.april) return;
   if (!old?.parent || !old.texture || old.texture === engine.PIXI.Texture.EMPTY) return;
   const own = ownPose(s);
   const from = shownPose(s, own, now);
@@ -810,6 +858,7 @@ export const streetSpiritsFeature = {
     engine.setData('spiritStreetHub', String(engine.street?.hubId || ''));
     streetEnteredAt = Date.now();
     wasNear = false;
+    offerUntil = 0;
     talkTarget = target || null;
     talkVariant = '';
     if (!target) {
@@ -826,11 +875,14 @@ export const streetSpiritsFeature = {
     // #1006: the spirit paces through its clips on this street, so they all load now (lite mode
     // loads a sheet on use: each turn showed the blank placeholder until its sheet landed).
     const sheets = spiritSheets(pick.variant, look);
-    Promise.all(sheets.map((def) => loader.want(def))).then(() => {
+    // I1310: the day's picture first, so its own is not seen before it.
+    const april = pick.variant === 'groddle' && aprilFirstOn(engine) ? aprilRole('street_spirit', engine.streetTsid) : null;
+    Promise.all([...sheets, ...(april ? [april.sheet] : [])].map((def) => loader.want(def))).then(() => {
       if (mine !== generation || target.sprite.destroyed) return;
       // Keep the stand-in if the art did not load.
       if (!sheets.every((def) => loader.ready(def))) return;
       dress(engine, target, pick.variant, look);
+      tickApril(engine, spirit, Date.now());
       autoplay(engine);
       publish(engine);
     });
@@ -875,6 +927,7 @@ export const streetSpiritsFeature = {
         else if (!cry && spirit.clip === 'cry') setClip(spirit, STREET_SPIRIT_VARIANTS[spirit.variant].idle);
       }
     }
+    tickApril(engine, spirit, wall);
     tickBob(spirit, now);
     tickLean(spirit, now);
     publish(engine);
