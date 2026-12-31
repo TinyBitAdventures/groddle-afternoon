@@ -44,7 +44,7 @@ import {
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.js?v=3db01881';
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=f795781f';
-import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
+import { OTHER_MUSIC_LABEL } from '../other-music.js?v=5758c002';
 import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=c7f6f301';
 import { focusBack } from './focus-return.js?v=da190597';
 import { BUTLER_VISITOR_SETTING } from '../butler-im.js?v=10b453f2';

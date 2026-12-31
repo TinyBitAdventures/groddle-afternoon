@@ -24,7 +24,7 @@ import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
 import { createHomeDecorState } from '../public/js/home-decor.js?v=4499a432';
 import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=5a2622e6';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=d2cbad0a';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=2d464925';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

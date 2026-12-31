@@ -39,7 +39,7 @@ const { homeRoomKey: finderKey } = await import('../public/js/features/item-find
 const { joinableStreet } = await import('../public/js/shared-street.js?v=db8ffbbe');
 const { arrivalInside } = await import('../public/js/arrival-line.js?v=0690d234');
 const { indoorReason } = await import('../public/js/indoors.js?v=defdde9e');
-const { visitHomeKey } = await import('../public/js/features/vine-radio-feature.js?v=d2cbad0a');
+const { visitHomeKey } = await import('../public/js/features/vine-radio-feature.js?v=2d464925');
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

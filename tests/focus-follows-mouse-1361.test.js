@@ -38,7 +38,7 @@ import {
   parseFocusFollowsMouse,
   setFocusFollowsMouse,
 } from '../public/js/ui/social-drawer.js?v=f4f1b7d6';
-import { SETTINGS_HINTS, createSettingsWindow } from '../public/js/ui/settings-window.js?v=050b0b1c';
+import { SETTINGS_HINTS, createSettingsWindow } from '../public/js/ui/settings-window.js?v=5de23bbb';
 import { createPreferences } from '../public/js/classic/classic-prefs.js?v=2983a8ea';
 import { bindChatInput } from '../public/js/ui/chat-input.js?v=d93172fe';
 import { FakeEl, page } from './social-fake-dom.js';

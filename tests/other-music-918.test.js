@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL, applyAudioSession, streetMusicWanted } from '../public/js/other-music.js?v=f58af5e6';
+import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL, applyAudioSession, streetMusicWanted } from '../public/js/other-music.js?v=5758c002';
 import { OTHER_MUSIC_KEY, loadOtherMusic, saveOtherMusic } from '../public/js/audio-pref.js?v=02e3771f';
-import { otherMusicToggle } from '../public/js/ui/topbar.js?v=85839e7e';
+import { otherMusicToggle } from '../public/js/ui/topbar.js?v=e97294f7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

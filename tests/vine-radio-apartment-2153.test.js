@@ -19,7 +19,7 @@ import { RADIO_PANEL_ID, RADIO_TEXT } from '../public/js/vine-radio.js?v=7398651
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=e3e11f77';
 import { createHomeDecorState } from '../public/js/home-decor.js?v=4499a432';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=5a2622e6';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=d2cbad0a';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=2d464925';
 import { page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');

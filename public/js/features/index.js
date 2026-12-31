@@ -36,7 +36,7 @@ import { questInstancesFeature } from './quest-instances-feature.js?v=fa849b76';
 import { partySpacesFeature } from './party-spaces-feature.js?v=a78a7a20';
 import { seasonsFeature } from './seasons-feature.js?v=939937a2';
 import { cameraModeFeature } from './camera-mode-feature.js?v=2ea83495';
-import { newxpFeature } from './newxp-feature.js?v=15258efc';
+import { newxpFeature } from './newxp-feature.js?v=39cc82f9';
 import { streetMinimapFeature } from './street-minimap-feature.js?v=ce6dbd22';
 
 export { questFlagsFeature };
@@ -88,7 +88,7 @@ import { treeDeathFeature } from './tree-death-feature.js?v=7806f691'; FEATURES.
 import { enchantedForestFeature } from './enchanted-forest-feature.js?v=3378ce86'; FEATURES.push(enchantedForestFeature);
 import { jujuBanditsFeature } from './juju-bandits-feature.js?v=f7e1a48f'; FEATURES.push(jujuBanditsFeature);
 import { craftybotFeature } from './craftybot-feature.js?v=4bdb00a0'; FEATURES.push(craftybotFeature);
-import { moodDecayFeature } from './mood-decay-feature.js?v=1f6de0cd'; FEATURES.push(moodDecayFeature);
+import { moodDecayFeature } from './mood-decay-feature.js?v=dbc548f2'; FEATURES.push(moodDecayFeature);
 import { animalMoodFeature } from './animal-mood-feature.js?v=435197a4'; FEATURES.push(animalMoodFeature);
 import { butlerFeature } from './butler-feature.js?v=61eef8fb'; FEATURES.push(butlerFeature);
 import { mailCourierFeature } from './mail-courier-feature.js?v=f9a26818'; FEATURES.push(mailCourierFeature);
@@ -149,7 +149,7 @@ import { purpleJourneyFeature } from './purple-journey-feature.js?v=1c0f7c27'; F
 import { smallItemsFeature } from './small-items-feature.js?v=b6601446'; FEATURES.push(smallItemsFeature);
 import { crabsFeature } from './crabs-feature.js?v=25c7d148'; FEATURES.push(crabsFeature);
 // G1245 (#661, ours): the Vine Radio on a home street, its Choose music sheet and its music.
-import { radioFeature } from './vine-radio-feature.js?v=d2cbad0a'; FEATURES.push(radioFeature);
+import { radioFeature } from './vine-radio-feature.js?v=2d464925'; FEATURES.push(radioFeature);
 import { fireDragonFeature } from './fire-dragon-feature.js?v=247e84e9'; FEATURES.push(fireDragonFeature);
 import { hellBarFeature } from './hell-bar-feature.js?v=af9a47d2'; FEATURES.push(hellBarFeature);
 import { machineRoomsFeature } from './machine-rooms-feature.js?v=1682f70b'; FEATURES.push(machineRoomsFeature);
@@ -174,7 +174,7 @@ import { familiarDialogFeature } from './familiar-dialog-feature.js?v=12472ae5';
 import { spiritLonelinessFeature } from './spirit-loneliness-feature.js?v=85838ff5'; FEATURES.push(spiritLonelinessFeature);
 import { funpickleFeature } from './funpickle-feature.js?v=744ea354'; FEATURES.push(funpickleFeature);
 import { qurazyFeature } from './qurazy-feature.js?v=ddc99fb0'; FEATURES.push(qurazyFeature);
-import { energyDecayFeature } from './energy-decay-feature.js?v=a6ccbf18'; FEATURES.push(energyDecayFeature);
+import { energyDecayFeature } from './energy-decay-feature.js?v=24702afd'; FEATURES.push(energyDecayFeature);
 import { partyFeature } from './party-feature.js?v=0a2ae158'; FEATURES.push(partyFeature);
 import { sharedQuoinsFeature } from './shared-quoins-feature.js?v=d4d871f1'; FEATURES.push(sharedQuoinsFeature);
 // #1710 (ours, idea I722): the Quoin Focus upgrade card: ignored kinds of quoin turn grey and stay on the street.
