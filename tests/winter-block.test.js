@@ -10,18 +10,18 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { WINTER_QUARTERS } from '../public/js/winter-block.js?v=00000000';
-import { QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, blockLots, blockOf, homeKind, judgeClaim, lotArrival, lotHouseOf, lotName, normalizeHeld, quarterById, sellBack, soonSignAt } from '../public/js/quarter.js?v=212c234b';
-import { indoorReason } from '../public/js/indoors.js?v=a44a7888';
+import { WINTER_QUARTERS } from '../public/js/winter-block.js?v=502a0cbd';
+import { QUARTERS, QUARTER_BLOCKS, QUARTER_POL, WAITING_QUARTERS, blockLots, blockOf, homeKind, judgeClaim, lotArrival, lotHouseOf, lotName, normalizeHeld, quarterById, sellBack, soonSignAt } from '../public/js/quarter.js?v=28d9e1c8';
+import { indoorReason } from '../public/js/indoors.js?v=4c7a9863';
 import { platformYAt, platformsScreen, signpostReachY } from '../public/js/street-model.js?v=4ded635c';
-import { SNOW_HOUSES, LOT_HOUSE_MAX_W, MEADOW_HOUSES, isBlockOnlyHouse, lotHouseName } from '../public/js/lot-houses.js?v=7c8e1d0e';
-import { houseLayoutStyle, houseLines, houseLot, labQuarterHouseChoices, lotHouse } from '../public/js/home-house.js?v=389e2c38';
-import { normalizeLotHouse } from '../public/js/homes.js?v=00000000';
-import { moveChangesHouse } from '../public/js/home-move.js?v=00000000';
-import { visitLotHouse } from '../public/js/neighbours-mp.js?v=00000000';
-import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=de3f17ae';
-import { doorSaleArt } from '../public/js/door-sign-art.js?v=00000000';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=a8bbd053';
+import { SNOW_HOUSES, LOT_HOUSE_MAX_W, MEADOW_HOUSES, isBlockOnlyHouse, lotHouseName } from '../public/js/lot-houses.js?v=fafcf468';
+import { houseLayoutStyle, houseLines, houseLot, labQuarterHouseChoices, lotHouse } from '../public/js/home-house.js?v=ebdfb7df';
+import { normalizeLotHouse } from '../public/js/homes.js?v=a97872b0';
+import { moveChangesHouse } from '../public/js/home-move.js?v=251ed677';
+import { visitLotHouse } from '../public/js/neighbours-mp.js?v=a2a33831';
+import { lotHouseLines, startsAsItself } from '../public/js/features/quarter-feature.js?v=7daafafa';
+import { doorSaleArt } from '../public/js/door-sign-art.js?v=f981394f';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=bc7656c0';
 import { jumpChain, lineYAt, walk } from './jump-sweep.js';
 import { buildWaiting, realtimeWaiting } from '../tools/waiting-streets.mjs';
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
@@ -184,6 +184,11 @@ describe('the ice houses are this block\'s alone', () => {
     }
   });
 
+  it('bought, it starts as the house that was for sale, and no other lot does', () => {
+    for (const lot of [1118, 1134, 1150, 1166, 1182]) assert.equal(startsAsItself(BLOCK, lot), true, String(lot));
+    for (const b of QUARTER_BLOCKS) for (const lot of blockLots(b)) assert.equal(startsAsItself(b.tsid, lot), false, `${b.tsid} ${lot}`);
+  });
+
   it('no other lot, no save and no list gives one', () => {
     for (const b of QUARTER_BLOCKS) for (const lot of blockLots(b)) assert.equal(isBlockOnlyHouse(lotHouseOf(b.tsid, lot)), false, `${b.tsid} ${lot}`);
     assert.equal(normalizeLotHouse({ street: 'GQRMM1100BLOCK1', lot: 1105, sprite: 'k03_igloo_01' }), null);
@@ -296,6 +301,7 @@ describe('one switch, for the street and its houses: off unless somebody turns i
       assert.deepEqual(v.see, [200, 0], 'the block, with nobody on it yet');
       assert.equal(v.buy[0], 200);
       assert.deepEqual(v.boughtSnow, [`${BLOCK}#1118`]);
+      assert.deepEqual([v.boughtAs, v.meadowAs], [[1], [0]], 'the ice house stays the house that was bought; any other lot starts as its owner\'s own');
       assert.deepEqual([v.move[0], v.move[2]], [200, [`${BLOCK}#1134`]]);
       assert.deepEqual(v.pick, [200, true]);
       assert.deepEqual(v.visitor, { street: BLOCK, lot: 1118, sprite: 'k03_igloo_01' });

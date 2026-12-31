@@ -59,7 +59,7 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { anchorBottomCentre } from '../sprite-feet.js?v=1f6b0bc4';
 import { doorSaleArt } from '../door-sign-art.js?v=f981394f';
-import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=fafcf468';
+import { isBlockOnlyHouse, lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=fafcf468';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
@@ -74,7 +74,7 @@ import { HOME_APARTMENT_TSID } from '../homes.js?v=a97872b0';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=ebdfb7df';
 import { dressDeco, dressHouse } from '../home-front.js?v=eb24067d';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=e40ed389';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=955c5295';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=1298788d';
 import { homeStreetLayout } from '../home-cultivation.js?v=f3a184d2';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -1092,12 +1092,15 @@ function ensureOnline(engine) {
       const others = holdingsOfKind(engine, kind).filter((h) => !(h.lot === lot && (blockOf(h.street)?.tsid || h.street) === blockTsid));
       const told = msg.room != null && (kind !== 'model' || cleanRoomNo(msg.room)) ? cleanRoomNo(msg.room) : null;
       const room = told ?? (released ? pendingRoom : (kind === 'lot' ? freeRoomNo(others.map((h) => h.room)) : freeRoomNo(others.map((h) => h.room), kind)));
-      // A new lot shows your house style as it is; its own house is yours only once you pick it (the site stores 0).
-      const bought = { street: blockTsid, lot, paid: currants, homeHouse: kind === 'lot' ? false : null, ...(room ? { room } : {}) };
+      // A new lot shows your house style as it is; its own house is yours only once you pick it (the site stores 0),
+      // but for a house only its block has (startsAsItself: the site stores 1).
+      const asItself = !released && kind === 'lot' && startsAsItself(street, lot);
+      const bought = { street: blockTsid, lot, paid: currants, homeHouse: kind === 'lot' ? asItself : null, ...(room ? { room } : {}) };
       const left = others[0];
       if (released) held[kind] = left ? { street: left.street, lot: left.lot, paid: left.paid || 0, homeHouse: kind === 'lot' ? left.homeHouse === true : null, ...(left.room ? { room: left.room } : {}) } : noHolding();
       else if (!others.length) held[kind] = bought;
-      holdings = [...holdingsList(engine).filter((h) => h.kind !== kind), ...others, ...(released ? [] : [{ ...bought, kind, homeHouse: false, showName: true, name: '', treeStyle: '' }])];
+      holdings = [...holdingsList(engine).filter((h) => h.kind !== kind), ...others, ...(released ? [] : [{ ...bought, kind, homeHouse: asItself, showName: true, name: '', treeStyle: '' }])];
+      if (asItself) wearLotHouse(engine, bought);
       syncLotHouse(engine);
       tell(engine, released ? T.released(name, currants) : T.claimed(name, currants, { room }));
       if (released && kind === 'lot' && !room) homesFeature.homeBuybackKeep?.(engine, { kind, ...keep });
@@ -1370,13 +1373,17 @@ function claim(engine, lot) {
     const usedRooms = holdingsOfKind(engine, kind).map((h) => h.room);
     const room = kind === 'lot' ? freeRoomNo(usedRooms) : ROOMS_OF_THEIR_OWN.includes(kind) ? freeRoomNo(usedRooms, kind) : 0;
     const entry = { street: blockOf(street).tsid, lot, paid: price, ...(room ? { room } : {}) };
+    const asItself = kind === 'lot' && startsAsItself(street, lot);
     if (slice[kind]?.lot) {
-      soloExtra = [...soloExtra, { ...entry, kind, homeHouse: false, showName: true, name: '', treeStyle: '' }];
+      soloExtra = [...soloExtra, { ...entry, kind, homeHouse: asItself, showName: true, name: '', treeStyle: '' }];
     } else {
       slice = { ...slice, [kind]: entry };
-      // A new lot shows your house style as it is (its own house is yours only once you pick it).
+      // A new lot shows your house style as it is (its own house is yours only once you pick it), but for a house
+      // only its block has (startsAsItself).
       clearSoloLook(kind);
+      if (asItself) soloHomeHouse = true;
     }
+    if (asItself) wearLotHouse(engine, entry);
     tell(engine, quarterTextFor(street).claimed(lotName(lot, street), price, { room: cleanRoomNo(entry.room) }));
     // #1123 part 2: the same home bought back within a game day comes back as it was, its sign or plaque too.
     boughtBack(engine, kind, entry);
@@ -1639,6 +1646,7 @@ async function boughtMissed(engine, msg, currants = 0, fresh = false) {
   const h = await freshHeld(engine) ? holdings.find((x) => x.lot === lot && cleanRoomNo(x.room) === cleanRoomNo(msg.room)) : null;
   if (!h) return tell(engine, LATE_TEXT.bought(currants));
   tell(engine, h.kind === 'treehouse' ? TREEHOUSE_TEXT.bought(treehouseLotName(h.lot, h.street), currants) : quarterTextFor(h.street).claimed(lotName(h.lot, h.street), currants, { room: cleanRoomNo(h.room) }));
+  if (h.kind === 'lot' && h.homeHouse === true) wearLotHouse(engine, h);
   if (fresh && QUARTER_KINDS.includes(h.kind)) boughtBack(engine, h.kind, h);
 }
 
@@ -1712,6 +1720,8 @@ function boughtBack(engine, kind, h) {
   const back = homesFeature.homeBuybackRestore?.(engine, { kind, street: h?.street, lot: h?.lot, room: h?.room || 0 });
   if (!back) return null;
   const s = back.settings || {};
+  // A house that starts as the lot's own, sold while it wore one of Glitch's: that one again.
+  if (kind === 'lot' && s.homeHouse !== true && startsAsItself(h?.street, h?.lot)) homesFeature.setLotRoomLotHouse?.(cleanRoomNo(h?.room), null, engine);
   if (!multiplayer(engine)) {
     if (ROOMS_OF_THEIR_OWN.includes(kind)) setSoloPlaque(h, s.showName !== false);
     else {
@@ -1729,7 +1739,7 @@ function boughtBack(engine, kind, h) {
     const signOk = { apartment: aptSignOk, model: modelSignOk }[kind] ?? true;
     if (s.showName === false && signOk) body.showName = false;
     if (kind === 'lot' && s.name) body.name = s.name;
-    if (kind === 'lot' && s.homeHouse === true) body.homeHouse = true;
+    if (kind === 'lot' && (s.homeHouse === true) !== startsAsItself(h?.street, h?.lot)) body.homeHouse = s.homeHouse === true;
     const says = Object.keys(body).some((k) => k !== 'kind');
     // Part 1 + #2071 fix: always pass { street, lot } when holding multiple homes of that kind (or model) so look updates target the bought-back home.
     if (h?.street && h?.lot && (kind === 'model' || holdingsOfKind(engine, kind).length > 1 || cleanRoomNo(h.room) > 0)) Object.assign(body, { street: h.street, lot: h.lot });
@@ -1843,6 +1853,23 @@ export function lotHouseWanted(engine) {
   if (on !== true) return null;
   const sprite = lotHouseOf(h.street, h.lot);
   return sprite ? { street: blockOf(h.street).tsid, lot: h.lot, sprite } : null;
+}
+
+/**
+ * PURE (Austin 2026-12-30: "When I purchase an igloos the style seen to randomly change"): whether a lot just bought
+ * stands as its own house from the start. One whose house only its block has (lot-houses.js isBlockOnlyHouse) does: that
+ * house is what was for sale. Any other starts as its owner's own (Austin 2026-12-04). Its owner may change either.
+ * The site stores the same (src/Quarter.php startsAsItself).
+ */
+export function startsAsItself(street, lot) {
+  return isBlockOnlyHouse(lotHouseOf(street, lot));
+}
+
+/** An extra lot's home (its own room) wears its lot's own house; the first lot's is your home's (syncLotHouse). */
+function wearLotHouse(engine, h) {
+  const room = cleanRoomNo(h?.room);
+  const sprite = room > 0 ? lotHouseOf(h.street, h.lot) : '';
+  if (sprite) homesFeature.setLotRoomLotHouse?.(room, { street: blockOf(h.street)?.tsid || h.street, lot: h.lot, sprite }, engine);
 }
 
 /** Keep the home's `lotHouse` in step with your lot and your pick (engine.setHomeLotHouse redraws the home street). */

@@ -16,9 +16,9 @@ import { after, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { shownHouse, HOUSE_STYLE_IDS } from '../public/js/home-house.js?v=389e2c38';
-import { createHomeState, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=517cec7b';
-import { lotHouseOf } from '../public/js/quarter.js?v=212c234b';
+import { shownHouse, HOUSE_STYLE_IDS } from '../public/js/home-house.js?v=ebdfb7df';
+import { createHomeState, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=a97872b0';
+import { lotHouseOf } from '../public/js/quarter.js?v=28d9e1c8';
 import { STYLE_TEXT } from '../public/js/home-styles.js?v=7a8a172f';
 import { Display, fakePixi } from './fake-scene.js';
 import { FakeEl } from './social-fake-dom.js';
@@ -69,9 +69,9 @@ const doc = {
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = doc;
-const { drawnHouse, quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=9ba2f59f');
-const { closeHousePicker, housePickerOpen } = await import('../public/js/ui/house-picker.js?v=93d1f6e5');
-const { homesFeature, openHouseCustomize } = await import('../public/js/features/homes-feature.js?v=4a7b375e');
+const { drawnHouse, quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=7daafafa');
+const { closeHousePicker, housePickerOpen } = await import('../public/js/ui/house-picker.js?v=bd84a4d4');
+const { homesFeature, openHouseCustomize } = await import('../public/js/features/homes-feature.js?v=955c5295');
 globalThis.window = { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false }) };
 after(() => {
   closeHousePicker();
@@ -197,6 +197,44 @@ describe('#1046: Change your house from your own Quarter lot', () => {
     // Leaving the block shuts the window.
     homesFeature.onStreetEnter({ tsid: 'LIF102FDNU11314' }, engine);
     assert.equal(housePickerOpen(), false);
+  });
+
+  it('Save changes wakes for the lot\'s house too, and Cancel puts back the one it opened on', async () => {
+    const block = street(II);
+    const engine = fakeEngine(block);
+    quarterFeature.restore(undefined, engine);
+    enter(engine, block);
+    quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_claim', engine);
+    const sprite = lotHouseOf(II, 1151);
+    const saveButton = () => picker().querySelector('[data-hp-save]');
+    const open = () => quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_house', engine);
+    open();
+    assert.equal(Boolean(saveButton().disabled), true, 'nothing changed yet');
+    card('lot').click();
+    await settle();
+    assert.equal(Boolean(saveButton().disabled), false, 'the lot\'s house picked');
+    closeHousePicker({ discard: true });
+    await settle();
+    assert.deepEqual([onLot(engine, 1151), atHome(engine)], [{ chassis: 'whimsy' }, { chassis: 'whimsy' }], 'Cancel');
+    open();
+    card('lot').click();
+    await settle();
+    closeHousePicker();
+    await settle();
+    assert.deepEqual([onLot(engine, 1151), atHome(engine)], [{ sprite }, { sprite }], 'Save changes');
+    // From the lot's house to a Glitch one: awake, back again: asleep, for that is the house it opened on.
+    open();
+    card('whimsy').click();
+    await settle();
+    assert.equal(Boolean(saveButton().disabled), false);
+    card('lot').click();
+    await settle();
+    assert.equal(Boolean(saveButton().disabled), true);
+    card('frog').click();
+    await settle();
+    closeHousePicker({ discard: true });
+    await settle();
+    assert.deepEqual([onLot(engine, 1151), atHome(engine)], [{ sprite }, { sprite }], 'Cancel, from the lot\'s house');
   });
 
   it('never on someone else\'s lot, a lot for sale, an apartment\'s door or a treehouse\'s door', () => {

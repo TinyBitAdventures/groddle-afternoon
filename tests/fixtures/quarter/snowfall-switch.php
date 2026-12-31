@@ -118,8 +118,10 @@ function ask(string $home, mysqli $root, array $argv, bool $opened = false): arr
         $a = $signed(Quarter::CLAIM, 'claimRoute', ['id' => ADA, 'street' => SNOW, 'lot' => 1118]);
         $out['buy'] = [$a['http'], $a['status'] ?? $a['code']];
         $out['boughtSnow'] = $held(ADA);
+        $out['boughtAs'] = array_map(static fn (array $r): int => (int) $r['home_house'], $db->rows("SELECT home_house FROM {$t} WHERE user_id = ?", [ADA]));
         $a = $signed(Quarter::CLAIM, 'claimRoute', ['id' => BO, 'street' => MEADOW, 'lot' => 1105]);
         $out['buyMeadow'] = [$a['http'], $a['status'] ?? $a['code']];
+        $out['meadowAs'] = array_map(static fn (array $r): int => (int) $r['home_house'], $db->rows("SELECT home_house FROM {$t} WHERE user_id = ?", [BO]));
         $a = $signed(Quarter::MOVE, 'moveRoute', ['id' => BO, 'street' => SNOW, 'lot' => 1134, 'fromStreet' => MEADOW, 'fromLot' => 1105]);
         $out['move'] = [$a['http'], $a['status'] ?? $a['code'], $held(BO)];
         $db->execute("UPDATE {$t} SET street = ?, lot = 1105 WHERE user_id = ?", [MEADOW, BO]);
