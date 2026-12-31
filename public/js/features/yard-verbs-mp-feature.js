@@ -112,20 +112,20 @@ import { placeKey, placeName, readPlaceName } from '../home-rooms.js?v=6bb87bd6'
 import { homeKindRow } from '../home-kinds.js?v=c82a73fb';
 import { itemGain } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=e03dd954';
+import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=2eeae0b4';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { trantStatusLabel } from '../trants.js?v=b9577da7';
-import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=08bfa215';
-import { animalStatusLabel } from '../animals.js?v=28ca9ed5';
-import { namedAnimalLabel } from '../animal-husbandry.js?v=ef359583';
+import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=ffd5c2ee';
+import { animalStatusLabel } from '../animals.js?v=89913fb2';
+import { namedAnimalLabel } from '../animal-husbandry.js?v=34791cb6';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createModelYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, isModelYard, modelSpotY, normalizeCultivationState } from '../home-cultivation.js?v=491aba5a';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=3a19710d';
+import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createModelYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, isModelYard, modelSpotY, normalizeCultivationState } from '../home-cultivation.js?v=78d2e3e0';
+import { INSIDE_HOUSE, NEIGHBOUR_COUNTERS, insideQuery, readVisitScene } from '../neighbours-mp.js?v=cbf4c490';
 import { savedThrough, saveStore } from '../save-store.js?v=26cb01ad';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=4a7b375e';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=32ee5f55';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=0a772769';
-import { greyWaitingVerbs } from '../street-objects.js?v=3c1514c0';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=9aeb1920';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=bbb0b9a4';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=c269ff03';
+import { greyWaitingVerbs } from '../street-objects.js?v=31090fc5';
 import {
   BACK_YARD_STREET,
   LOCAL_ANIMAL_VERBS,
@@ -152,23 +152,23 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=d60f733c';
+} from '../yard-verbs-mp.js?v=51178ebc';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=45b45e90';
-import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=ab7d60b3';
+import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=d176f00a';
+import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=f6c63c38';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=ae48ce34';
-import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=e1cfb341';
+import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=dbca9139';
+import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=771c0e11';
 import { getGameDayKey } from '../game-day.js?v=fbd5cf0d';
-import { rockReady, treeReady } from '../street-objects.js?v=3c1514c0';
-import { quoteTrantCare } from '../trant-care.js?v=9d2af8c3';
-import { quoteAnimalKinship } from '../animal-kinship.js?v=0206aea3';
+import { rockReady, treeReady } from '../street-objects.js?v=31090fc5';
+import { quoteTrantCare } from '../trant-care.js?v=b9bd281a';
+import { quoteAnimalKinship } from '../animal-kinship.js?v=8bb10e48';
 import { singToVerbState } from '../animal-flattery.js?v=00eec4db';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=524e5932';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=cc1766df';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -177,8 +177,8 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=defe2d47';
-import { treehouseYard } from '../treehouse.js?v=28f43ad4';
+} from '../yard-stock-mp.js?v=11197e09';
+import { treehouseYard } from '../treehouse.js?v=0433847c';
 import { standOnFeet } from '../sprite-feet.js?v=1f6b0bc4';
 import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=76abded5';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
@@ -1239,6 +1239,13 @@ function createSession(engine, client) {
 
   // —— The server's answers ——
 
+  function countNeighborTend(ask) {
+    if (!ask || !(ask.yard || ask.plot || ask.plant || ask.stock)) return;
+    const owner = Number(ask.owner) || 0;
+    if (!owner || owner === me()) return;
+    engine.achievement?.(NEIGHBOUR_COUNTERS.tended, 1);
+  }
+
   client.on('msg:home_yard_done', (msg) => {
     const ask = sent.get(Number(msg.req));
     sent.delete(Number(msg.req));
@@ -1247,6 +1254,7 @@ function createSession(engine, client) {
         sentOk += 1;
         last = `ok:plot:${ask.id}:plant`;
         planted(ask, msg);
+        countNeighborTend(ask);
       } else {
         last = `no:plot:${ask.id}:plant:${msg.why || ''}`;
         notice(msg.text || T.failed);
@@ -1265,6 +1273,7 @@ function createSession(engine, client) {
         } else {
           runGranted(ask, msg);
         }
+        countNeighborTend(ask);
         if (Number(msg.added) > 0 && ask.target?.sprite) engine.floatText?.(ask.target.sprite.x, ask.target.sprite.y - 130, T.pool(Number(msg.added)), 0xb388ff);
       } else {
         last = `no:${ask.kind}:${ask.id}:${ask.verb}:${msg.why || ''}`;
@@ -1284,10 +1293,13 @@ function createSession(engine, client) {
       sentOk += 1;
       last = `ok:${ask?.kind}:${ask?.id}:${ask?.verb}:${Number(msg.added) || 0}`;
       // yard1205: the verb asked first runs now, and pays; the site's word on the copy follows.
-      if (ask?.yard) runYardGranted(ask, msg);
-      else if (ask?.plot && visit && Number(msg.owner) === visit.owner) {
+      if (ask?.yard) {
+        runYardGranted(ask, msg);
+        countNeighborTend(ask);
+      } else if (ask?.plot && visit && Number(msg.owner) === visit.owner) {
         const pe = visit.plots.get(ask.id);
         if (pe) landPlot(pe, ask.verbId, ask.draws);
+        countNeighborTend(ask);
       }
       const e = visit && ask ? (visit.plots.get(ask.id) || visit.trees.get(ask.id) || visit.animals.get(ask.id)) : null;
       if (e?.sprite && !e.sprite.destroyed && Number(msg.added) > 0) engine.floatText?.(e.sprite.x, e.sprite.y - 120, T.pool(Number(msg.added)), 0xb388ff);

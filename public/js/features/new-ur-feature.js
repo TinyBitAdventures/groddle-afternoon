@@ -33,10 +33,10 @@
  * newUrClock (local | qa | server).
  */
 
-import { OVERLAY_USES, playCountdownArt, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=e70fb683';
+import { OVERLAY_USES, playCountdownArt, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=924ecd7a';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { parseSeasonDate } from '../seasons.js?v=5792a38e';
-import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=b695b792';
+import { parseSeasonDate } from '../seasons.js?v=69e99682';
+import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=85838ff5';
 import {
   DRAGON_AT,
   NEW_UR_TEXT,
@@ -52,7 +52,7 @@ import {
   qaClockOffset,
   recordMidnight,
   takeTrip,
-} from '../new-ur.js?v=b98c3379';
+} from '../new-ur.js?v=7b0d2987';
 
 export const NEW_UR_FEATURE_ID = 'new-ur';
 
@@ -278,8 +278,8 @@ function tickParty(engine, dtMs) {
   const t = clock();
   party.glow.alpha = 0.75 + 0.25 * Math.sin(t / 700);
   const cam = engine.camera || { x: 0, y: 0 };
-  const w = Number(engine.viewWidth) || 960;
-  const h = 620;
+  const w = Number(engine.viewWidth) || Number(cam.w) || 960;
+  const h = Math.max(Number(cam.viewH) || 0, Number(cam.h) || 0, Number(engine.viewHeight) || 0) || 620;
   const n = t < party.burstUntil ? CONFETTI_BURST : CONFETTI_CALM;
   const step = Math.min(50, Math.max(0, Number(dtMs) || 16)) / 16;
   party.bits.forEach((b, i) => {

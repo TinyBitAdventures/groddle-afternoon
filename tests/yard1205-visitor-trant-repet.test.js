@@ -26,9 +26,9 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 
-import { applyYardAct, gameDayStart, normalizeYardView, turnVisitorTreeDay, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=d60f733c';
+import { applyYardAct, gameDayStart, normalizeYardView, turnVisitorTreeDay, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=51178ebc';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
-import { quoteTrantCare } from '../public/js/trant-care.js?v=9d2af8c3';
+import { quoteTrantCare } from '../public/js/trant-care.js?v=b9bd281a';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -167,7 +167,7 @@ describe('a visit\'s tree, animal and Patch verbs ask first and pay only on the 
     const client = { state: 'online', me: { id: 9 }, on: (ev, fn) => { handlers[ev] = fn; }, send: (type, m) => sent.push({ t: type, ...m }) };
     const counted = [];
     const toasts = [];
-    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=609d64d1');
+    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=f760bac7');
     const engine = {
       mode: 'multiplayer',
       started: true,
@@ -226,7 +226,7 @@ describe('a visit\'s tree, animal and Patch verbs ask first and pay only on the 
     // Asked again, the site says yes: the verb runs once with the roll drawn before asking, and counts once.
     yardVerbsMpFeature.runVerbOverride(tree.target, 'pet', engine);
     handlers['msg:home_yard_done']({ req: asks()[1].req, owner: 7, status: 'settled', act: { kind: 'tree', target: 'patch:0', verb: 'pet', took: 0 }, added: 3 });
-    assert.deepEqual(counted, ['ran:pet:yard:0.2', 'trees_petted=1']);
+    assert.deepEqual(counted, ['ran:pet:yard:0.2', 'trees_petted=1', 'neighbors_resources_tended=1']);
     // The site has it: the copy's mark is not sent again.
     yardVerbsMpFeature.onTick(16, 10_000, engine);
     assert.equal(asks().length, 2, 'no second act from the scan');

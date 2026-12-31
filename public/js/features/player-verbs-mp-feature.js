@@ -56,8 +56,8 @@ import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { ensureQuestOfferState } from '../quest-offers.js?v=ec5f0ce4';
-import { getQuestCatalog } from '../content-catalogs.js?v=4993c844';
+import { ensureQuestOfferState } from '../quest-offers.js?v=57eb1283';
+import { getQuestCatalog } from '../content-catalogs.js?v=446b96d8';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=738a59f1';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=fbd5cf0d';
@@ -304,28 +304,30 @@ function createSession(engine, client) {
 
   function countOnce(quest, counter, label, perTarget) {
     const qs = engine.questState;
-    const run = qs?.active?.[quest];
-    if (!run) return false;
-    const offers = ensureQuestOfferState(qs);
+    if (!qs) return { ok: false, why: 'inactive' };
     // Chat #2: never burn targets when a timed quest (e.g. play_musicblocks) has already expired/failed.
-    if (offers.failed?.[quest]) return false;
+    if (qs.offers?.failed?.[quest]) return { ok: false, why: 'failed' };
+    const run = qs.active?.[quest];
+    if (!run) return { ok: false, why: qs.offers?.declined?.[quest] ? 'declined' : 'inactive' };
+    const offers = ensureQuestOfferState(qs);
+    if (offers.failed?.[quest]) return { ok: false, why: 'failed' };
     if (perTarget) {
       // Only count and consume this target when `counter` is a valid, uncompleted requirement on this quest
       // (avoids burning a fresh player with a non-series block or a block already checked off).
       const reqs = getQuestCatalog()?.[quest]?.requirements || [];
       if (reqs.length) {
         const req = reqs.find((r) => r.name === counter || r.event === counter || r.id === counter);
-        if (!req) return false;
+        if (!req) return { ok: false, why: 'not_req' };
         const done = Number(run.progress?.[req.name] ?? run.progress?.[req.id] ?? 0);
-        if (done >= (Number(req.num) || 1)) return false;
+        if (done >= (Number(req.num) || 1)) return { ok: false, why: 'already_checked' };
       }
     }
     const key = perTarget ? 'played_for' : counter; // musicblock canPlayFor: each player once in the whole quest
     const seenList = ((offers.distinct[quest] ||= {})[key] ||= []);
-    if (seenList.includes(label)) return false;
+    if (seenList.includes(label)) return { ok: false, why: 'repeat_listener' };
     seenList.push(label);
     engine.achievement?.(counter, 1);
-    return true;
+    return { ok: true, why: '' };
   }
 
   function onDone(m) {
@@ -340,7 +342,8 @@ function createSession(engine, client) {
     const to = { id: Number(m.to?.id) || p?.to || 0, name: cleanName(m.to?.name || p?.name) };
     const block = String(m.block || p?.block || '');
     const garlic = m.garlic === true;
-    const side = doerSide(verbId, { name: to.name, garlic, block, blockLabel: getMusicblock(block)?.label || '' });
+    const blockLabel = getMusicblock(block)?.label || '';
+    const side = doerSide(verbId, { name: to.name, garlic, block, blockLabel });
     if (!side || !to.id) return;
     const player = pc();
     if (verbId === 'bestow') bestowed(m, p);
@@ -351,7 +354,15 @@ function createSession(engine, client) {
     if (engine.player) engine.floatText?.(engine.player.x, engine.player.y - 88, PLAYER_VERBS[verbId].label, 0xf09ac1);
     const counted = doerCounters(verbId, { to: to.id, garlic, block });
     for (const c of counted.achievements) engine.achievement?.(c, 1);
-    for (const q of counted.quests) countOnce(q.quest, q.counter, q.label, q.perTarget);
+    for (const q of counted.quests) {
+      const res = countOnce(q.quest, q.counter, q.label, q.perTarget);
+      if (verbId === 'play_for' && q.quest === 'play_musicblocks' && !res.ok) {
+        if (res.why === 'failed') say('Blocks That Rock timed out. Open Quests and click Try again to restart it.', 4500);
+        else if (res.why === 'declined') say('Blocks That Rock has not started yet. Open Quests and click Try it first.', 4500);
+        else if (res.why === 'repeat_listener') say(`You already played a Musicblock for ${to.name} during this quest.`, 4200);
+        else if (res.why === 'already_checked') say(`You already checked off ${blockLabel || 'that Musicblock'} for Blocks That Rock.`, 4200);
+      }
+    }
     if (FEAT_VERBS.has(verbId)) {
       const key = `${verbId}:${to.id}`;
       if (!slice.feat.includes(key) && engine.featsIncrement?.(FEAT_ID, 1)) slice.feat = [...slice.feat, key].slice(-400);

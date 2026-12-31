@@ -101,7 +101,7 @@
  * streetMapWalk (the last click's kind:x, or "refused").
  */
 
-import { bindContextTrigger } from './context-menu.js?v=e863aa8c';
+import { bindContextTrigger } from './context-menu.js?v=b9bc25fb';
 import { canvasTransparent, readbackCanvas } from '../render-probe.js?v=a3ce655a';
 
 export const MAP_WIDTH = 160;
@@ -647,11 +647,12 @@ export function drawLinesPicture(canvas, street, platforms = []) {
     ctx.fillStyle = '#c9dce4';
   }
   ctx.fillRect(0, 0, cw, ch);
+  if (!platforms?.length) return true;
   ctx.strokeStyle = 'rgba(52, 40, 24, 0.75)';
   ctx.lineWidth = Math.max(1, cw / MAP_WIDTH);
   ctx.lineCap = 'round';
   ctx.beginPath();
-  for (const p of platforms || []) {
+  for (const p of platforms) {
     if (!p || p.pc_perm === 1 || p.pcPerm === 1) continue;
     ctx.moveTo(((p.x1 - x0) / W) * cw, (p.y1 / H) * ch);
     ctx.lineTo(((p.x2 - x0) / W) * cw, (p.y2 / H) * ch);
@@ -1374,7 +1375,7 @@ export function createStreetMinimap(doc, host, opts = {}) {
       picDensity = pictureDensity(dprNow());
       pic.width = px.width;
       pic.height = px.height;
-      drawLinesPicture(pic, street, platforms);
+      drawLinesPicture(pic, street, kept ? [] : platforms);
       if (kept) pic.getContext?.('2d')?.drawImage(kept, 0, 0, pic.width, pic.height);
       else snapPic = null;
       showPic();
@@ -1428,13 +1429,21 @@ export function createStreetMinimap(doc, host, opts = {}) {
     pictureSize() {
       return { width: pic.width, height: pic.height };
     },
-    /** Lay a snapshot (a canvas) over the lines picture. */
+    /** Update the fallback platform lines (only redrawn while still showing the lines picture). */
+    setPlatforms(platforms = []) {
+      api._platforms = Array.isArray(platforms) ? platforms : [];
+      if (street && root.dataset.picture === 'lines') {
+        drawLinesPicture(pic, street, api._platforms);
+        showPic();
+      }
+    },
+    /** Lay a snapshot (a canvas) over the sky backdrop (never fallback platform lines). */
     setPicture(canvas) {
       if (!canvas || !street) return false;
       const ctx = pic.getContext?.('2d');
       if (!ctx) return false;
       picToken += 1;
-      drawLinesPicture(pic, street, api._platforms || []);
+      drawLinesPicture(pic, street, []);
       ctx.drawImage(canvas, 0, 0, pic.width, pic.height);
       snapPic = canvas;
       snapTsid = String(street.tsid || '');

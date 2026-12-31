@@ -6592,6 +6592,7 @@ function finishRestore(engine, id, jobId, st = cult, { byMe = true, endClass = '
   restoreLast = `${result.item.protoClass.replace('proto_', '')}:${result.after.toFixed(2)}`;
   queueCultivationPoof(result.item, st);
   engine.setData('homeRestore', restoreLast);
+  engine.closeVerbMenu?.();
   // After the panel shows "Finished", drop the spent project and redraw the yard.
   setTimeout(() => {
     projectApi.unregister(jobId, { dropRow: true });
@@ -22251,7 +22252,15 @@ export const homesFeature = {
     }
     const id = target?.state?.cultivationId;
     const item = id != null ? activeCult().items.find((row) => row.id === id) : null;
-    if (!item?.depleted) return false;
+    if (!item?.depleted) {
+      if ((id != null || String(target?.classId || '').startsWith('proto_')) && (verbId === 'restore' || verbId === 'remove' || verbId === 'pour_wotd')) {
+        engine.closeVerbMenu?.();
+        const label = item ? cultivationDef(item.protoClass)?.label : '';
+        engine.toast?.(label ? `Your ${label} is already restored.` : 'That restoration project is already finished.');
+        return true;
+      }
+      return false;
+    }
     if (verbId === 'remove') {
       if (!confirmRemove(engine, item.id)) engine.toast('Nothing to remove.');
       return true;

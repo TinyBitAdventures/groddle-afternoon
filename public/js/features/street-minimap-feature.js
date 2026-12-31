@@ -72,10 +72,10 @@
  * refused). QA: &streetmapexpand=1 expands it on each street.
  */
 
-import { STREET_ENTITY_KINDS } from '../street-render.js?v=83bfc800';
-import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=89b9189e';
+import { STREET_ENTITY_KINDS } from '../street-render.js?v=d19b7340';
+import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=a4f1c49e';
 import { classicArtHd, classicArtUrl } from '../classic/classic-art.js?v=37201593';
-import { onUiModeChange } from '../classic/ui-mode.js?v=d42b6208';
+import { onUiModeChange } from '../classic/ui-mode.js?v=9bcf9946';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
 import { isFailed, isLoaded, onFailed, onLoaded } from '../textures.js?v=fd83a729';
@@ -530,6 +530,9 @@ function syncLiveScene(engine) {
 function sync(engine, force = false) {
   if (!view) return;
   if (engine.street !== street) enterStreet(engine);
+  else if (Array.isArray(engine.platforms) && engine.platforms.length && !view._platforms?.length) {
+    view.setPlatforms?.(engine.platforms);
+  }
   attachArt(engine);
   const state = stateFor(engine);
   if (state === 'shown') startArtCap(engine);
@@ -905,6 +908,13 @@ export const streetMinimapFeature = {
     }, 0));
     globalThis.addEventListener?.('resize', () => view?.relayout());
     engine.setData?.('streetMap', 'hidden');
+  },
+
+  onStreetEnter(_street, engine) {
+    if (!view || !street || engine.street !== street) return;
+    if (Array.isArray(engine.platforms) && engine.platforms !== view._platforms) {
+      view.setPlatforms?.(engine.platforms);
+    }
   },
 
   onStreetClear() {

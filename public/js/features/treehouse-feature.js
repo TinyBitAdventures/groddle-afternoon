@@ -36,19 +36,19 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { loadDecoManifest } from '../street-render.js?v=83bfc800';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=0daa9ee5';
+import { loadDecoManifest } from '../street-render.js?v=d19b7340';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=9b7d5867';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=98c7e1ef';
-import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=4373afb0';
-import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=54e02282';
+import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=02205595';
+import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=6ad67af7';
 import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=6bb87bd6';
-import { doorAccessVerb } from '../door-access.js?v=fc57dc2f';
-import { HOME_TREEHOUSE_TSID } from '../homes.js?v=517cec7b';
+import { doorAccessVerb } from '../door-access.js?v=aa12a113';
+import { HOME_TREEHOUSE_TSID } from '../homes.js?v=c0acd870';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=ff5f9dd0';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=b68baad8';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -68,16 +68,16 @@ import {
   treehouseQaAsk,
   treehouseQaSpot,
   treehouseSliceSave,
-} from '../treehouse.js?v=28f43ad4';
-import { abodeDeedHint } from '../ui/abode-slots.js?v=84e7b944';
+} from '../treehouse.js?v=0433847c';
+import { abodeDeedHint } from '../ui/abode-slots.js?v=6583e136';
 import { hallDoorsOf } from '../door-gnome.js?v=ed52ffa7';
-import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=0e23c77c';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=0c0f4c61';
+import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=0a03801a';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=b32b4081';
 import { homeSaleDialog } from '../home-sale.js?v=c64933a4';
-import { buybackLine } from '../home-buyback.js?v=3afbecb5';
-import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=6c58da1c';
-import { GAZETTE_TEXT } from '../gazette.js?v=eb122134';
-import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=62076a52';
+import { buybackLine } from '../home-buyback.js?v=9a827609';
+import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=eca7c4f0';
+import { GAZETTE_TEXT } from '../gazette.js?v=25213dbb';
+import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=cea00ab3';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -241,6 +241,8 @@ function ensureOnline(engine) {
     pending = '';
     if ((msg?.t === 'quarter_claimed') !== (was === 'claim')) return;
     if (msg?.status === 'settled') {
+      treeSlots = null;
+      heldAt = 0;
       engine.query?.('homeRoomsChanged', engine);
       const street = engine.street?.tsid;
       if (was === 'claim') {
@@ -304,6 +306,8 @@ function ensureOnline(engine) {
     const released = msg?.t === 'quarter_released';
     if (pending === (released ? 'release' : 'claim')) return answered(msg);
     if (msg?.status !== 'settled' || !treehouseBlockOf(engine.street?.tsid)) return;
+    treeSlots = null;
+    heldAt = 0;
     const seen = {};
     const currants = applyReceipt(engine, msg, released ? 1 : -1, seen);
     if (released) {
@@ -1151,6 +1155,7 @@ export const treehouseFeature = {
     }
     if (treehouseBlockOf(street?.tsid) && multiplayer(engine)) {
       // The owners and the listing, then the doors again.
+      treeSlots = null;
       refresh(engine);
       askListing(engine);
     }

@@ -438,10 +438,26 @@ function holdingAt(engine, street, lot) {
   return holdingsList(engine).find((h) => h.lot === lot && (blockOf(h.street)?.tsid || h.street) === b) || null;
 }
 
+function sameHoldingStreet(a, b) {
+  if (!a || !b) return false;
+  const ba = blockOf(a)?.tsid || a;
+  const bb = blockOf(b)?.tsid || b;
+  return ba === bb || ba.slice(1) === bb.slice(1);
+}
+
 /** R99: the room behind a door of yours: the block's own row says it, else your list of homes; 0 for the first. */
 function roomAt(engine, street, lot) {
   const row = blockOf(street) === blockOf(engine.street?.tsid) ? lots.get(lot) : null;
   return cleanRoomNo(row?.room) || cleanRoomNo(holdingAt(engine, street, lot)?.room);
+}
+
+/** Recompute `slots` locally from `holdings`, preserving unlocked bonus capacity and deed tiers. */
+function recomputeSlots() {
+  const unlockedTiers = Array.isArray(slots?.tiers)
+    ? slots.tiers.filter((t) => t?.unlocked === true).map((t) => Number(t.tier))
+    : null;
+  slots = abodeSlotSummary(holdings, Number(slots?.bonusUnlocked) || 0, unlockedTiers);
+  return slots;
 }
 
 /** I502: current slot summary (online from site `slots`, solo from local holdings + soloBonusUnlocked). */
@@ -1082,20 +1098,66 @@ function ensureOnline(engine) {
     const next = normalizeLots(msg.lots, blockLotNumbers(engine.street));
     if (lotsKey(next, true) !== lotsKey(lots, true)) refresh(engine, { force: true });
   });
+  /** Keep cached `holdings`/`slots` in sync when a treehouse claim or sale settles (owned by treehouse-feature.js). */
+  const syncTreehouseSettlement = (msg) => {
+    if (msg?.status !== 'settled') return;
+    roomsChanged();
+    const street = msg.street || engine.street?.tsid || '';
+    const lot = Number(msg.lot) || 0;
+    const released = msg.t === 'quarter_released';
+    const canonStreet = street ? `G${street.slice(1)}` : '';
+    if (released) {
+      holdings = holdings.filter((h) => !(h.kind === 'treehouse' && h.lot === lot && (!street || sameHoldingStreet(h.street, street))));
+    } else if (lot > 0) {
+      const existing = holdings.filter((h) => h.kind === 'treehouse');
+      const already = existing.some((h) => h.lot === lot && sameHoldingStreet(h.street, canonStreet));
+      if (!already) {
+        const room = msg.room != null ? cleanRoomNo(msg.room) : freeRoomNo(existing.map((h) => h.room));
+        holdings = [...holdings, { street: canonStreet, lot, kind: 'treehouse', paid: Math.max(0, Math.floor(Number(msg.currants) || 0)), homeHouse: false, showName: true, name: '', treeStyle: '', ...(room ? { room } : {}) }];
+      }
+    }
+    recomputeSlots();
+    heldAt = 0;
+  };
   const answered = (msg) => {
     // On a treehouse block a claim or sale is the treehouse's (features/treehouse-feature.js), answered on the
-    // same kinds: not this feature's unless it asked.
-    if (!pending && isTreehouseBlock(engine.street?.tsid)) return;
-    const street = pendingStreet || engine.street?.tsid;
+    // same kinds: not this feature's unless it asked, except keeping cached holdings/slots fresh.
+    if (!pending && isTreehouseBlock(engine.street?.tsid)) {
+      syncTreehouseSettlement(msg);
+      return;
+    }
+    const street = pendingStreet || msg?.street || engine.street?.tsid;
     const was = pending;
     pending = '';
     pendingStreet = '';
     if (msg?.status === 'settled') {
       roomsChanged();
       const lot = Number(msg.lot) || 0;
+      const released = msg.t === 'quarter_released';
+      if (!onBlock(engine) && !isQuarterTsid(street)) {
+        if (isTreehouseBlock(street)) {
+          syncTreehouseSettlement({ ...msg, street });
+          return;
+        }
+        if (released && lot > 0) {
+          const wantRoom = msg.room != null ? cleanRoomNo(msg.room) : null;
+          const matches = holdings.filter((h) => h.lot === lot && (wantRoom == null || cleanRoomNo(h.room) === wantRoom));
+          const drop = matches.length === 1 ? matches[0] : null;
+          if (drop) {
+            holdings = holdings.filter((h) => h !== drop);
+            if (QUARTER_KINDS.includes(drop.kind)) {
+              const left = holdings.find((h) => h.kind === drop.kind);
+              held[drop.kind] = left ? { street: left.street, lot: left.lot, paid: left.paid || 0, homeHouse: drop.kind === 'lot' ? left.homeHouse === true : null, ...(left.room ? { room: left.room } : {}) } : noHolding();
+            }
+          }
+        }
+        recomputeSlots();
+        syncLotHouse(engine);
+        heldAt = 0;
+        return;
+      }
       const name = lotName(lot, street);
       const T = quarterTextFor(street);
-      const released = msg.t === 'quarter_released';
       // The site's ledger moved these currants under this op: the purse follows, once (ledgerReceipt).
       const currants = applyReceipt(engine, msg, released ? 1 : -1);
       const kind = homeKind(street);
@@ -1112,7 +1174,9 @@ function ensureOnline(engine) {
       if (released) held[kind] = left ? { street: left.street, lot: left.lot, paid: left.paid || 0, homeHouse: kind === 'lot' ? left.homeHouse === true : null, ...(left.room ? { room: left.room } : {}) } : noHolding();
       else if (!others.length) held[kind] = bought;
       holdings = [...holdingsList(engine).filter((h) => h.kind !== kind), ...others, ...(released ? [] : [{ ...bought, kind, homeHouse: false, showName: true, name: '', treeStyle: '' }])];
+      recomputeSlots();
       syncLotHouse(engine);
+      if (!onBlock(engine)) heldAt = 0;
       tell(engine, released ? T.released(name, currants) : T.claimed(name, currants, { room }));
       if (released && kind === 'lot' && !room) homesFeature.homeBuybackKeep?.(engine, { kind, ...keep });
       // A model home or extra Quarter lot (room > 0) is packed by the give-up this page asked for, once: an answer heard
@@ -1152,7 +1216,8 @@ function ensureOnline(engine) {
   // ask is answered as above; one a reload, a dropped socket or another browser missed moves the purse
   // once (applyReceipt, by op) and the block is read again.
   const owedAnswer = (msg) => {
-    // On a treehouse block a claim or sale not asked here is the treehouse's (its own owed handler), as in answered.
+    // Treehouse block: sync holdings/slots and leave settlement to treehouse-feature.
+    if (!pending && isTreehouseBlock(engine.street?.tsid)) syncTreehouseSettlement(msg);
     if (!pending && isTreehouseBlock(engine.street?.tsid)) return;
     const released = msg?.t === 'quarter_released';
     if (pending === (released ? 'release' : 'claim')) return answered(msg);

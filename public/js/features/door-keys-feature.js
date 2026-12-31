@@ -175,8 +175,14 @@ function onKeys(engine, msg) {
 }
 
 function mark(engine, street, i, isHere, last) {
-  const here = book.get(street);
-  if (here && spotOf(street, i)) here.set(i, { here: isHere });
+  if (spotOf(street, i)) {
+    let here = book.get(street);
+    if (!here) {
+      here = new Map();
+      book.set(street, here);
+    }
+    here.set(i, { here: isHere });
+  }
   if (street === openStreet(engine)) redraw(engine);
   publish(engine, last);
 }

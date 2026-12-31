@@ -54,21 +54,21 @@
  * window.groddleAuctions in multiplayer.
  */
 
-import { isPlainKey } from '../client-hotkeys.js?v=4d12e5a3';
+import { isPlainKey } from '../client-hotkeys.js?v=3392a3bc';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { keptLeaves } from '../kept-items.js?v=2c76e80b';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=e1d74a64';
-import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=efaa113d';
-import { createMinnAccount } from '../minn-account.js?v=a64983d0';
+import { keptLeaves } from '../kept-items.js?v=1d6b22d9';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=405aecf4';
+import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=80a326a2';
+import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=54c7e80a';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=cb2f4484';
 import {
   AUCTIONS_HANDOFF_CHANNEL,
   AUCTION_TEXT as T,
@@ -100,19 +100,34 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=628fbb5d';
+} from '../auctions.js?v=e55905b2';
 import { receiptCopy } from '../player-mail.js?v=98f9fcf9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=1393e1f7';
 import { openReportView } from '../note-view.js?v=8406cba4';
-import { readNoteWords } from './street-furniture-feature.js?v=4aa2dfa1';
+import { readNoteWords } from './street-furniture-feature.js?v=89117533';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
-import { copyIcon } from '../books.js?v=36d137e2';
+import { copyIcon } from '../books.js?v=f2ac25be';
 
 /** The currants ledger's words for a move that names no item: l listed, b bought, p a sale paid. */
 const AUCTION_NOTES = { l: 'Listing fees', b: 'Bought', p: 'Sold' };
 
 export const AUCTIONS_FEATURE_ID = 'auctions';
+
+/**
+ * Convert a server delivery timestamp (`serverAt`, ms) into the local clock using the server's
+ * current time (`serverNow`, ms). Adds a small safety buffer when the delivery is still in the
+ * future so a player whose PC clock runs fast (or rounding/jitter) never spawns the red frog
+ * before the server's `deliver_at` has arrived.
+ */
+export function adjustDeliveryAt(serverAt, serverNow, localNow = Date.now(), bufferMs = 1500) {
+  const at = Math.floor(Number(serverAt) || 0);
+  if (at <= 0) return 0;
+  const sNow = Math.floor(Number(serverNow) || 0);
+  if (sNow <= 0) return at;
+  const offset = Math.floor(Number(localNow) || 0) - sNow;
+  return at > sNow ? at + offset + Math.max(0, Math.floor(Number(bufferMs) || 0)) : at + offset;
+}
 
 /**
  * #1110: what the Browse list shows (its search, filters, sort and page). The list keeps its scroll while this

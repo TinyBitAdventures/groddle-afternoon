@@ -332,9 +332,10 @@ export const potLuckFeature = {
       publish(engine);
     }
     // G1195: a season's costume beyond Pot Luck Day (new-ur-party-feature: the party hat, Dec 31 and Jan 1).
+    // #2217: seasonal costumes (party hats) dress home/yard Chickens too; Pot Luck Day costumes stay on street Chickens only.
     const seasonal = engine.query?.('chickenCostume', null, engine) || '';
     for (const t of engine.interactables || []) {
-      if (!isStreetChicken(t) || !t.sprite) continue;
+      if (t?.classId !== 'npc_chicken' || !t.sprite) continue;
       const c = (on ? costumeOf(engine, t) : '') || seasonal;
       const w = t.sprite[WRAP];
       if (!c && !w?.costume) continue;
