@@ -140,11 +140,8 @@ function beamTexture(PIXI) {
 
 const at = { x: 0, y: 0, s: 1, sy: 1, a: 0 };
 
-/**
- * The light of one ball: { view, tick(now) }. `room` as in spotAt. `pale` (a light wall) draws a little stronger,
- * or the spots would be lost on it. Null without a page to draw the picture on (tests).
- */
-export function createDiscoLight(PIXI, room, { lite = false, pale = false } = {}) {
+/** The light of one ball: { view, tick(now) }. `room` as in spotAt. Null without a page to draw the picture on (tests). */
+export function createDiscoLight(PIXI, room, { lite = false } = {}) {
   if (typeof document === 'undefined' || !PIXI?.Sprite || !PIXI.Texture?.from) return null;
   let tex;
   let beam;
@@ -157,7 +154,6 @@ export function createDiscoLight(PIXI, room, { lite = false, pale = false } = {}
   const view = new PIXI.Container();
   view.label = 'disco-light';
   view.eventMode = 'none';
-  const strong = DISCO_SPOT_ALPHA * (pale ? 1.6 : 1);
   const beams = [];
   for (let i = 0; i < (lite ? 0 : BEAMS); i += 1) {
     const sp = new PIXI.Sprite(beam);
@@ -195,15 +191,15 @@ export function createDiscoLight(PIXI, room, { lite = false, pale = false } = {}
         sp.y = at.y;
         sp.scale.set(0.62 * at.s, 0.62 * at.sy);
         sp.rotation = at.sy < at.s ? 0 : (at.x - room.x) * 0.0004;
-        sp.alpha = Math.min(1, at.a * strong);
+        sp.alpha = Math.min(1, at.a * DISCO_SPOT_ALPHA);
       }
       for (const { sp, turn } of beams) {
         // Leaning slowly from side to side, each in its own time: never a sweep over the room.
-        const lean = Math.sin(turn + angle * 2) * 1.05;
+        const lean = Math.sin(turn + angle) * 1.05;
         sp.rotation = -lean;
         const len = Math.min(640, (room.floor - room.y) / Math.max(0.35, Math.cos(lean)));
         sp.scale.set(1.5, len / 256);
-        sp.alpha = BEAM_ALPHA * strong * 2;
+        sp.alpha = BEAM_ALPHA;
       }
     },
   };

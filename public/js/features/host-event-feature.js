@@ -1330,7 +1330,7 @@ function lightDisco(engine, PIXI, ev, x, y) {
   const hall = ev.venue === 'party_hall';
   const side = hall ? 50 : 24;
   const room = { x, y, l: side, r: W - side, top: floor - (hall ? 435 : 480), floor, bottom: floor + (hall ? 74 : 66) };
-  const light = createDiscoLight(PIXI, room, { lite: engine?.canvas?.dataset?.liteMemory === '1', pale: hall && ev.decor?.swatches?.wall === 'cream_stripes' });
+  const light = createDiscoLight(PIXI, room, { lite: engine?.canvas?.dataset?.liteMemory === '1' });
   if (!light) return;
   light.view.zIndex = 5;
   light.tick(0, { still: reducedMotion() });
