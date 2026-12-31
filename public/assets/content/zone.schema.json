@@ -458,6 +458,7 @@
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string" },
+        "label": { "type": "string" },
         "x": { "type": "number" },
         "y": { "type": "number" },
         "w": { "type": "number" },
