@@ -14405,6 +14405,28 @@ function runVerbFinish(target, verbId) {
   if (result.starvingFed) result.starvingFed = starvingFeedCounts({ starvingFed: true, target, streetTsid: currentStreetTsid, online: engine.mode === 'multiplayer', grant: sharedGrant });
   // W147: a squeeze or a milking takes of the animal's life; its last says goodbye in place of its usual answer.
   if (result.ok) features.query('animalLifeUsed', target, baseVerb, result, sharedGrant, engine);
+  // #2236: sync critical world visuals (garden plots + tag, mine rocks, wood trees) and HUD right after
+  // runVerb() mutates logical state, before non-critical speech/float/log FX can throw and leave plot art
+  // or "Herbs · N ready" frozen out of sync.
+  if (result.ok) {
+    if (result.gardenChanged) {
+      const gEnt = result.gardenTarget || target.state?.gardenEntity || target;
+      refreshGardenVisual(gEnt);
+      updateHud();
+    }
+    if (result.miningChanged) {
+      // G207: the help bonus lands with your swing, before the rock is redrawn.
+      features.query('rockMined', target, result, engine);
+      refreshMineRockVisual(target);
+      updateHud();
+    }
+    if (result.woodTreeChanged) {
+      refreshWoodTreeVisual(target);
+    }
+  }
+  if (result.trantCareAttempted && target.classId === 'wood_tree') {
+    refreshWoodTreeVisual(target);
+  }
   if (baseVerb === 'feed' && app?.canvas) {
     app.canvas.dataset.feedPickerResult = result.ok ? 'success' : 'failed';
   }
@@ -14460,7 +14482,9 @@ function runVerbFinish(target, verbId) {
       return;
     }
     // #311: as long as the first line (life 110), so a three-line result is readable to the top.
-    floatText(target.sprite.x, resultFloatY(target, spoke || Boolean(reactionText)) - i * 16, m, 0xfff4d6, { life: 110 });
+    if (target.sprite && !target.sprite.destroyed) {
+      floatText(target.sprite.x, resultFloatY(target, spoke || Boolean(reactionText)) - i * 16, m, 0xfff4d6, { life: 110 });
+    }
   });
   // G953 (#436): a Super Harvest's own line ("Super Harvest! +6 Sprigs of Silvertongue", floated above)
   // is its own log entry, as the source's delayed grant sent it (players/inc_items.js 443-445).
@@ -14504,9 +14528,7 @@ function runVerbFinish(target, verbId) {
       emitGameEvent('trants_healed:wood_tree');
       if ((sharedMatured || target.state.maturity) === 6) engine.achievement('wood_tree:maxed', 1);
     }
-    if (target.classId === 'wood_tree') {
-      refreshWoodTreeVisual(target);
-    } else if (TRANT_META[target.classId] && target.state) {
+    if (target.classId !== 'wood_tree' && TRANT_META[target.classId] && target.state) {
       target.subtitle = trantStatusLabel(target.state, TRANT_META[target.classId]);
     }
     if (result.trantCare?.toolUse?.broke) {
@@ -14564,19 +14586,7 @@ function runVerbFinish(target, verbId) {
 
   if (result.ok) {
     if (result.openVendor) openVendor();
-    if (result.gardenChanged) {
-      const gEnt = result.gardenTarget || target.state?.gardenEntity || target;
-      refreshGardenVisual(gEnt);
-      updateHud();
-    }
-    if (result.miningChanged) {
-      // G207: the help bonus lands with your swing, before the rock is redrawn.
-      features.query('rockMined', target, result, engine);
-      refreshMineRockVisual(target);
-      updateHud();
-    }
     if (result.woodTreeChanged) {
-      refreshWoodTreeVisual(target);
       const woodTool = result.woodHarvest?.tool || 'hatchet';
       const condition = getToolCondition(toolState, woodTool);
       app.canvas.dataset.woodYield = String(result.woodHarvest?.plankYield || 0);
@@ -14703,7 +14713,7 @@ function runVerbFinish(target, verbId) {
   else if (recentInteractionTarget === target) recentInteractionTarget = null;
 
   // show item gains
-  if (result.effects?.items) {
+  if (result.effects?.items && target.sprite && !target.sprite.destroyed) {
     // G953: the ordinary yield; a Super Harvest's bonus floats in its own line.
     Object.entries(ordinaryItems(result.effects)).forEach(([id, n]) => {
       if (n > 0) floatText(target.sprite.x, target.sprite.y - 90, itemGain(id, n), 0x7dcea0);
@@ -23895,7 +23905,7 @@ const _stepAvatarOpts = {
 };
 const _cameraHoldOpts = { playerY: 0, onGround: true, climbing: false };
 const _cameraCeilOpts = { feetY: 0, ceilingY: NaN, headroom: CAMERA_PIN_HEADROOM };
-const _cameraPinOpts = { feetY: 0, pinFeetY: 0, worldHeight: 0, viewHeight: 0, topSlack: 0, feetMax: 0, headroom: 0, streetHeight: 0 };
+const _cameraPinOpts = { feetY: 0, pinFeetY: 0, worldHeight: 0, viewHeight: 0, topSlack: 0, feetMax: 0, headroom: 0, streetHeight: 0, anchor: NaN };
 const _camDataLast = { camY: NaN, holdStill: null, streetH: NaN, locH: NaN, pyScreen: NaN, clearance: NaN };
 
 /**
@@ -24235,6 +24245,7 @@ function physics(dt) {
     _cameraPinOpts.pinFeetY = deepestReachableFloorY();
     _cameraPinOpts.worldHeight = streetH;
     _cameraPinOpts.viewHeight = LOCATION_VIEW_H;
+    _cameraPinOpts.anchor = anchor;
     _cameraPinOpts.topSlack = topLimit;
     _cameraPinOpts.feetMax = cameraHoldFeetMaxScreenY();
     _cameraCeilOpts.feetY = cameraHoldY;
@@ -42976,7 +42987,7 @@ function gardenPiece(name, scale = GARDEN_SCALE) {
   const f = gardenFrame(name);
   if (!f) return null;
   let tex = gardenPieceTextures.get(name);
-  if (!tex || tex.destroyed) {
+  if (!tex || tex.destroyed || !tex.source || tex.source.destroyed) {
     tex = frameTexture(textureFromUrl(f.url), new PIXI.Rectangle(f.x, f.y, f.w, f.h));
     gardenPieceTextures.set(name, tex);
   }
@@ -43270,41 +43281,44 @@ function drawGardenPlots(target) {
   for (const key of listPlotKeys(garden)) {
     const plot = getPlot(garden, key);
     const cell = views[key];
-    if (!cell) continue;
-    // Keep plotTarget ref
-    const plotTarget = cell.plotTarget;
-    cell.removeChildren().forEach((c) => c.destroy());
-    cell.plotTarget = plotTarget;
+    if (!cell || cell.destroyed) continue;
+    try {
+      // Keep plotTarget ref
+      const plotTarget = cell.plotTarget;
+      cell.removeChildren().forEach((c) => { if (!c.destroyed) c.destroy(); });
+      cell.plotTarget = plotTarget;
 
-    // #1093: a shared plot drawn before the server's word (features/shared-gardens-feature.js) is dimmed.
-    cell.alpha = plot?.pending ? 0.62 : 1;
-    const seed = plot?.seed ? SEED_CATALOG[plot.seed] : null;
-    const pieces = plotPieces(plot, { gardenType: garden.gardenType, cropId: seed?.cropId, depleted: Boolean(garden.depleted) });
-    const m = root.gardenLayout;
-    for (const name of [pieces.base, pieces.grow]) {
-      const spr = name && gardenPiece(name, m.scale);
-      if (!spr) continue;
-      // Pieces sit at the plot's origin, the base's top-left; the cell's point is its bottom centre.
-      spr.x -= m.plotW / 2;
-      spr.y -= m.plotH;
-      cell.addChild(spr);
-    }
-    cell.gardenPieces = pieces;
-
-    if (plotTarget) {
-      plotTarget.state.plot = plot;
-      plotTarget.subtitle = plotStatusLabel(plot);
-      const cropLab = seed?.cropLabel || '';
-      plotTarget.label =
-        plot?.state === 'crop'
-          ? `${cropLab} (ready)`
-          : plot?.state === 'clean'
-            ? `Empty plot`
-            : plot?.state === 'dirty'
-              ? `Dirty plot`
-              : cropLab
-                ? `${cropLab} growing`
-                : `Plot ${key}`;
+      // #1093: a shared plot drawn before the server's word (features/shared-gardens-feature.js) is dimmed.
+      cell.alpha = plot?.pending ? 0.62 : 1;
+      const seed = plot?.seed ? SEED_CATALOG[plot.seed] : null;
+      if (plotTarget) {
+        plotTarget.state.plot = plot;
+        plotTarget.subtitle = plotStatusLabel(plot);
+        const cropLab = seed?.cropLabel || '';
+        plotTarget.label =
+          plot?.state === 'crop'
+            ? `${cropLab} (ready)`
+            : plot?.state === 'clean'
+              ? `Empty plot`
+              : plot?.state === 'dirty'
+                ? `Dirty plot`
+                : cropLab
+                  ? `${cropLab} growing`
+                  : `Plot ${key}`;
+      }
+      const pieces = plotPieces(plot, { gardenType: garden.gardenType, cropId: seed?.cropId, depleted: Boolean(garden.depleted) });
+      const m = root.gardenLayout;
+      for (const name of [pieces.base, pieces.grow]) {
+        const spr = name && gardenPiece(name, m.scale);
+        if (!spr) continue;
+        // Pieces sit at the plot's origin, the base's top-left; the cell's point is its bottom centre.
+        spr.x -= m.plotW / 2;
+        spr.y -= m.plotH;
+        cell.addChild(spr);
+      }
+      cell.gardenPieces = pieces;
+    } catch (err) {
+      console.warn('drawGardenPlots plot rebuild failed:', key, err);
     }
   }
 
@@ -47133,7 +47147,7 @@ async function main() {
         streetH: bgLayer?.sourceWorldH ?? null,
         viewH: LOCATION_VIEW_H,
         // #946: the pinned camera's inputs (cameraPinnedY).
-        pin: { holdY: cameraHoldY, floorY: deepestReachableFloorY(), feetMax: cameraHoldFeetMaxScreenY(), topLimit: cameraTopLimit(), worldH: activeCameraWorldHeight(streetCameraAnchor()) },
+        pin: { holdY: cameraHoldY, floorY: deepestReachableFloorY(), feetMax: cameraHoldFeetMaxScreenY(), topLimit: cameraTopLimit(), worldH: activeCameraWorldHeight(streetCameraAnchor()), anchor: streetCameraAnchor() },
       };
     },
     /** Street decos that play (js/deco-anim.js, G435): placed, strips in, playing, stopped off screen; `detail` adds each one's stage box. */

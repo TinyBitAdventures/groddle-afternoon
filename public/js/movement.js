@@ -387,6 +387,9 @@ export function cameraKeepOverY(target, { keepY, viewBottom, headY, topCover = 0
   return Math.max(t, Math.min(need, cap));
 }
 
+/** #2237: vertical rise (world px) above the deepest floor that marks a separate upper storey on a pinned street. */
+export const CAMERA_UPPER_STOREY_RISE = 350;
+
 /**
  * #946 (Austin's pick 2026-12-04, "pin"): the camera's height on a street that holds still
  * (cameraHoldsStillY). Glitch pinned it: CameraMan.as 449-452 bound the camera's centre to the
@@ -403,9 +406,13 @@ export function cameraKeepOverY(target, { keepY, viewBottom, headY, topCover = 0
  * #1178 (Austin 2026-12-11): on a street a little taller than the view (`streetHeight` over the view, held by
  * cameraHoldsStillY's margin) the pin never shows below the street's bottom; only the floor stood on takes
  * it lower, as far as its feet need to clear the controls (G1229), as the following camera framed it at rest.
+ * #2237: when `anchor` is supplied and the held floor sits on a separate upper storey (`pinFeetY - feetY >
+ * CAMERA_UPPER_STOREY_RISE`, e.g. 1100 px two-storey Medium Alakol/Kajuu homes on a 999 px portrait phone),
+ * lift the pinned camera target to `Math.min(y, cameraTargetY(feetY, worldHeight, viewHeight, anchor, topSlack))`
+ * so the upper storey's ceiling clears the top HUD and the floor frames naturally while jumps remain bob-free.
  * PURE.
  */
-export function cameraPinnedY({ feetY, pinFeetY, worldHeight, viewHeight, topSlack = 0, feetMax = 0, headroom = 0, streetHeight = 0 } = {}) {
+export function cameraPinnedY({ feetY, pinFeetY, worldHeight, viewHeight, topSlack = 0, feetMax = 0, headroom = 0, streetHeight = 0, anchor = NaN } = {}) {
   const view = Math.max(1, finite(viewHeight, 1));
   const world = Math.max(view, finite(worldHeight, view));
   const slack = Math.max(0, finite(topSlack));
@@ -416,6 +423,10 @@ export function cameraPinnedY({ feetY, pinFeetY, worldHeight, viewHeight, topSla
   let y = limit > 0 && Number.isFinite(Number(pinFeetY)) ? Math.max(top, Number(pinFeetY) - limit) : top;
   const street = finite(streetHeight);
   if (street > view + 2) y = Math.min(y, Math.max(top, street - view));
+  const a = Number(anchor);
+  if (Number.isFinite(a) && a > 0 && Number.isFinite(Number(pinFeetY)) && Number(pinFeetY) - feet > CAMERA_UPPER_STOREY_RISE) {
+    y = Math.min(y, cameraTargetY(feet, world, view, a, slack));
+  }
   // The head under the top bar (or, #1178, over the view's top on a street a little taller than the view):
   // up as far as it needs.
   y = Math.min(y, feet - slack - Math.max(0, finite(headroom)));

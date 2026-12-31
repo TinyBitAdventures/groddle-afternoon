@@ -956,7 +956,9 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
           if (!attached.has(o)) {
             text.attach(o);
             attached.add(o);
-            const sibs = o.parent?.children || [];
+            // #2236: a Text placed directly on a textRoot (e.g. #2187 gardenTag on entityLayer) has no
+            // sibling nameplate backing Graphics; only lift a preceding Graphics inside a label container.
+            const sibs = o.parent && o.parent !== root ? (o.parent.children || []) : [];
             const prev = sibs[sibs.indexOf(o) - 1];
             if (prev instanceof PIXI.Graphics && !attached.has(prev) && (!layerGroup || !prev.parentRenderGroup || prev.parentRenderGroup === layerGroup)) {
               text.detach?.(o);
