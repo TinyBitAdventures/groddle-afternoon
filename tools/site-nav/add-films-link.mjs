@@ -17,7 +17,7 @@ export function addFilmsLink(markup) {
   if (all.some((n) => n.attrs.url === '/films/')) return { markup, changed: false };
   const at = all.filter((n) => n.name === 'core/navigation-link' && n.attrs.url === '/early-beginnings/');
   if (at.length !== 1) throw new Error(`expected one Early beginnings link, found ${at.length}`);
-  const line = `<!-- wp:navigation-link ${JSON.stringify({ label: 'Films', url: '/films/', kind: 'custom' })} /-->`;
+  const line = `<!-- wp:navigation-link ${JSON.stringify({ label: 'Films', url: '/films/', kind: 'custom', description: 'Short comic book films' })} /-->`;
   return { markup: `${markup.slice(0, at[0].end)}\n\n${line}${markup.slice(at[0].end)}`, changed: true };
 }
 

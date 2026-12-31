@@ -13,7 +13,7 @@ describe('the films', () => {
   it('go after Early beginnings in the menu, once', () => {
     const menu = `${link('Early beginnings', '/early-beginnings/')}\n\n${link('Code', '/code/')}`;
     const out = addFilmsLink(menu);
-    assert.equal(out.markup, `${link('Early beginnings', '/early-beginnings/')}\n\n${link('Films', '/films/')}\n\n${link('Code', '/code/')}`);
+    assert.equal(out.markup, `${link('Early beginnings', '/early-beginnings/')}\n\n<!-- wp:navigation-link {"label":"Films","url":"/films/","kind":"custom","description":"Short comic book films"} /-->\n\n${link('Code', '/code/')}`);
     assert.equal(addFilmsLink(out.markup).changed, false);
     assert.throws(() => addFilmsLink(link('Code', '/code/')), /Early beginnings/);
   });

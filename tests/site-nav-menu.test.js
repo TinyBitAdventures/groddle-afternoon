@@ -9,6 +9,7 @@ import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { ICONS, ROWS, STYLESHEET, withIcons } from '../tools/site-nav/icons.mjs';
 import { dropMakerLinks } from '../tools/site-nav/drop-maker-links.mjs';
 import { WORDS, multiplayerMenu } from '../tools/site-nav/multiplayer-menu.mjs';
+import { COLUMN, WORDS as PROJECT_WORDS, projectMenu } from '../tools/site-nav/project-menu.mjs';
 import { theGameMenu } from '../tools/site-nav/the-game-menu.mjs';
 import { PHP } from './php.js';
 
@@ -368,7 +369,7 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     const css = readFileSync(STYLESHEET, 'utf8');
     assert.equal(withIcons(css), css, 'run node tools/site-nav/icons.mjs');
     const [game] = parseMenu(readFileSync(join(fixtures, 'the-game.html'), 'utf8'));
-    assert.deepEqual([...game.children.filter((c) => c.description).map((l) => l.href), ...Object.keys(WORDS)].sort(), Object.keys(ROWS).sort());
+    assert.deepEqual([...game.children.filter((c) => c.description).map((l) => l.href), ...Object.keys(WORDS), ...Object.keys(PROJECT_WORDS)].sort(), Object.keys(ROWS).sort());
     assert.deepEqual(Object.values(ROWS).sort(), Object.keys(ICONS).sort());
     const drawn = css.split('\n').filter((l) => l.includes('--nav-pic'));
     assert.ok(drawn.every((l) => l.startsWith('.site-nav-lead a')), 'no other link has one (Austin 2026-12-29: distracting)');
@@ -385,6 +386,35 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     assert.match(line, /<div class="site-nav-panel site-nav-panel-rows" id="site-nav-sub-1" hidden><div class="site-nav-lead">/);
     assert.match(line, /<a href="\/homes\/" aria-current="page">Homes <small>Every address, claimed or for sale<\/small><\/a>/);
     assert.equal(line.match(/aria-current/g).length, 2, 'the menu and its own row');
+  });
+
+  it('lays Project out as The Game: rows, and Restoration\'s pages in a column, once (tools/site-nav/project-menu.mjs)', () => {
+    const link = (label, url) => `<!-- wp:navigation-link ${JSON.stringify({ label, url, kind: 'custom' })} /-->`;
+    const before = `<!-- wp:navigation-submenu {"label":"Project","url":"/project/","kind":"custom"} -->
+<!-- wp:navigation-submenu {"label":"Restoration","url":"/restoration/","kind":"custom"} -->
+${link('Known gaps', '/restoration/gaps/')}
+
+${link('Compare', '/compare/')}
+<!-- /wp:navigation-submenu -->
+
+${link('Early beginnings', '/early-beginnings/')}
+
+${link('Code', '/code/')}
+
+${link('Elsewhere', '/elsewhere/')}
+<!-- /wp:navigation-submenu -->`;
+    const { markup, changed } = projectMenu(before);
+    assert.equal(changed, true);
+    assert.equal(projectMenu(markup).changed, false);
+    const [now] = parseMenu(markup);
+    const line = renderItem(now, 2, true, '/restoration/gaps/');
+    assert.match(line, /<div class="site-nav-panel site-nav-panel-groups site-nav-panel-lead" id="site-nav-sub-2" hidden><div class="site-nav-lead"><a href="\/restoration\/">Restoration <small>How much of the original is back<\/small><\/a><a href="\/early-beginnings\/">/);
+    assert.ok(line.includes(`>${COLUMN}</span><a href="/restoration/gaps/" aria-current="page">Known gaps</a><a href="/compare/">Compare</a></div>`));
+    assert.match(line, /site-nav-panel-foot"><a href="\/elsewhere\/">/, 'a link it has no words for is left alone');
+    // Films added later gets its words on another run.
+    const later = markup.replace(/\n\n<!-- wp:navigation-link \{"label":"Code"/, `\n\n${link('Films', '/films/')}$&`);
+    assert.match(projectMenu(later).markup, /"label":"Films","url":"\/films\/","kind":"custom","description":"Short comic book films"/);
+    assert.throws(() => projectMenu(link('Code', '/code/')), /Project/);
   });
 
   it('draws the same markup as the theme, and the chat app\'s layout of it (php: SiteNav::parse and nav)', { skip: (skipWithoutSite || (!existsSync(join(engine, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')) }, () => {
