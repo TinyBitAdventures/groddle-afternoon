@@ -30,7 +30,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
 let clock = 1000;
-function mount({ mode = 'online' } = {}) {
+function mount({ mode = 'online', storage = memoryStore() } = {}) {
   const p = page();
   globalThis.document = p.doc;
   globalThis.CSS ||= { escape: (v) => String(v) };
@@ -39,7 +39,7 @@ function mount({ mode = 'online' } = {}) {
   const notifier = createNotifier({ now: () => 0, clock: () => 0, onChange: () => drawer?.update() });
   const data = {};
   let drawer = null;
-  drawer = mountSocialDrawer({ root: p.game, dock: p.dock, notifier, mode, storage: memoryStore(), width: () => 1920, canChat: () => true, streetName: () => 'Hechey Track', setData: (k, v) => { data[k] = v; } });
+  drawer = mountSocialDrawer({ root: p.game, dock: p.dock, notifier, mode, storage, width: () => 1920, height: () => 1080, canChat: () => true, streetName: () => 'Hechey Track', setData: (k, v) => { data[k] = v; } });
   const winKey = (key) => {
     const e = { key, target: p.doc.body, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
     for (const fn of winListeners.keydown || []) fn(e);
@@ -326,6 +326,17 @@ describe('the Chats list: in the drawer', () => {
     const css = read('public/css/classic.css');
     assert.match(css, /:root\[data-ui="classic"\] \.social-drawer \.social-chat-row\[data-social-chat="trade"\] \.social-chat-av \{ background-image: url\("\.\.\/assets\/classic\/contact_trade\.webp/);
     assert.match(css, /:root\[data-ui="classic"\] \.social-drawer \.social-conv-who \{ display: none; \}/);
+  });
+
+  it('I1317 taken out (Austin 2026-12-31): a browser that had the list down the side saved has the tabs, at one width', () => {
+    const t = mount({ storage: memoryStore({ 'groddle.chatList': 'on' }) });
+    t.drawer.open();
+    assert.equal(t.dock.querySelector('[data-social-tabs]').hidden, false);
+    assert.equal(t.dock.classList.contains('has-side'), false);
+    assert.equal(t.dock.querySelector('#social-title').textContent, 'Social');
+    t.drawer.select('chats');
+    assert.equal(t.drawer.showing, 'chats', 'and Chats is a page again');
+    for (const f of ['public/style.css', 'public/js/ui/social-drawer.js', 'public/js/ui/settings-window.js']) assert.doesNotMatch(read(f), /has-side|sd-side|chatListOn|social-side/, f);
   });
 
   it('style.css: the five tabs share the row and never scroll; the list and the back pill are drawn', () => {

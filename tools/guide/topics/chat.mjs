@@ -57,7 +57,7 @@ export default {
     {
       id: 'the-tabs',
       h: 'What each tab is, and what the numbers mean',
-      p: ['In a wide window on a computer there are no tabs: every chat is a row down the left side of the drawer, each with its own number, and Live Help is under Global. Click the cross on a row to close a chat you added, and **Find a chat** to open another. On a phone, or in a narrower window, you have these tabs.'],
+      p: ['Five tabs run along the top of the drawer. A number on one says how many new lines are waiting there.'],
       shot: {
         file: 'chat-drawer',
         online: true,
@@ -80,7 +80,7 @@ export default {
     {
       id: 'live-help',
       h: 'Stuck? Ask in Live Help',
-      p: ['**Live Help** is a channel where players answer each other\'s questions. It is the first one in Chats, or under Global when your chats are a list at the side. New players share one of their own until level 11, so no question is too small.'],
+      p: ['**Live Help** is a channel where players answer each other\'s questions. It is the first one in Chats. New players share one of their own until level 11, so no question is too small.'],
       demo: {
         online: true,
         alt: 'The Chats list, with Live Help at the top.',

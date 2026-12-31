@@ -49,8 +49,7 @@ import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=c7f6f301';
 import { focusBack } from './focus-return.js?v=da190597';
 import { BUTLER_VISITOR_SETTING } from '../butler-im.js?v=10b453f2';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
-import { SIDE_HINT, SIDE_LABEL } from './social-side.js?v=aae29a64';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, chatList, focusFollowsMouse } from './social-drawer.js?v=69ee6e6b';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=69ee6e6b';
 
 export const SETTINGS_TITLE = 'Settings';
 
@@ -70,7 +69,6 @@ export const SETTINGS_HINTS = Object.freeze({
   keepAwake: 'The screen stays on. It always does while meditating.',
   needBubbles: 'What the nearest animals and trees need, without pointing.',
   streetMap: 'A small map in the corner. Shift+M.',
-  chatList: SIDE_HINT,
   noticeTime: Object.freeze(Object.fromEntries(NOTICE_TIME_CHOICES.map((c) => [c.value, c.hint]))),
   zoomKeys: 'The - = and 0 keys zoom the world.',
   focusFollowsMouse: FOCUS_FOLLOWS_MOUSE_SHORT_HINT,
@@ -324,12 +322,6 @@ export function createSettingsWindow(doc, opts = {}) {
       const s = switchInput(doc, 'settings-street-map', STREET_MAP_LABEL, opts.streetMap);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: STREET_MAP_LABEL, hint: SETTINGS_HINTS.streetMap, control: s.input, data: { streetMapControl: 'settings' } }));
-    }
-    // I1317: only online has the chats, and only a computer has the room.
-    if (!phone && (opts.chatList || doc.documentElement?.dataset?.mode === 'multiplayer')) {
-      const s = switchInput(doc, 'settings-chat-list', SIDE_LABEL, opts.chatList || chatList);
-      draws.push(s.draw);
-      box.append(settingRow(doc, { title: SIDE_LABEL, hint: SETTINGS_HINTS.chatList, control: s.input, data: { chatListControl: 'settings' } }));
     }
     // I19 (ours, Austin 2026-12-23): Pop-ups stay, how long a notice is up (js/notice-time.js).
     {
