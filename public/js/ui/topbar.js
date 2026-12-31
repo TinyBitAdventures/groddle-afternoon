@@ -34,6 +34,7 @@ import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=debf436
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
 import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=50e78d32';
+import { QUOIN_PANEL_TEXT, drawQuoinPanel, quoinPanelView } from './quoin-panel.js?v=00000000';
 import { createSettingsWindow } from './settings-window.js?v=2ed6c1b4';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
@@ -522,6 +523,7 @@ export function renderTopBar(doc, state = {}) {
   favorPanel?.sync();
   // The open vendor finder follows you from street to street.
   currantsPanel?.sync();
+  quoinPanel?.sync();
   if ('unread' in state) {
     const mail = doc.getElementById('mail-btn');
     const m = mailText(state.unread, state.parcels);
@@ -786,6 +788,59 @@ function installCurrants(doc, finder) {
       if (!p.isOpen()) return;
       draw();
       p.place();
+    },
+  };
+}
+
+/** The installed quoin panel (installQuoins), for renderTopBar: { sync() } or null. */
+let quoinPanel = null;
+
+/**
+ * I1316: a click on the quoin count (or Enter or Space) opens today's quoins under it (js/ui/quoin-panel.js). On a phone
+ * the count beside the street's name does. Classic's bar has no quoin count (its calendar shows the day's).
+ * `quoins`: { state(), hasFocus(), openFocus() }.
+ */
+function installQuoins(doc, quoins) {
+  const chip = doc.getElementById('quoin-stat');
+  const bar = chip?.closest('header.top-bar');
+  if (!chip || !bar || !quoins?.state || doc.getElementById('quoin-pop')) return null;
+  const pop = doc.createElement('div');
+  pop.id = 'quoin-pop';
+  pop.className = 'hud-pop quoin-pop';
+  pop.hidden = true;
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-label', QUOIN_PANEL_TEXT.title);
+  bar.append(pop);
+  chip.setAttribute('role', 'button');
+  chip.setAttribute('aria-haspopup', 'dialog');
+  chip.setAttribute('aria-controls', 'quoin-pop');
+  chip.setAttribute('aria-expanded', 'false');
+  const draw = () => drawQuoinPanel(doc, pop, quoinPanelView(quoins.state()), { focus: quoins.hasFocus?.() === true });
+  const edge = fadeWhileMoreBelow(doc, pop);
+  const p = popover(doc, chip, pop, { onOpen: () => { draw(); edge(); }, clear: true });
+  pop.addEventListener('click', (e) => {
+    if (!e.target?.closest?.('[data-quoin-panel-focus]')) return;
+    e.stopPropagation();
+    p.close();
+    quoins.openFocus?.();
+  });
+  chip.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    // Not the game's Enter (verbs) or Space (jump).
+    e.preventDefault();
+    e.stopPropagation();
+    chip.click();
+  });
+  return {
+    sync() {
+      if (!p.isOpen()) return;
+      if (!chip.getClientRects().length) {
+        p.close(); // a narrower window or Classic took the count away
+        return;
+      }
+      draw();
+      p.place();
+      edge();
     },
   };
 }
@@ -2025,6 +2080,7 @@ function installBagPacking(doc, setting) {
  *   bagPacking: { get(), set('fixed'|'tight'), onChange(fn) } (js/bag-packing.js)
  *   favor: { rows() } the favor panel's eleven Giants (js/shrines.js favorPanelRows)
  *   currants: { rows(), find(key), ledger() } the vendor finder (G774, features/vendor-finder-feature.js); ledger opens the currants ledger while it is on (I774)
+ *   quoins: { state(), hasFocus(), openFocus() } today's quoins (I1316, js/ui/quoin-panel.js)
  *   onImagination(), onMail(), onPlayerCard(): what those controls open.
  */
 export function installTopBar(doc, opts = {}) {
@@ -2047,6 +2103,7 @@ export function installTopBar(doc, opts = {}) {
   installBagPacking(doc, opts.bagPacking);
   favorPanel = installFavor(doc, opts.favor);
   currantsPanel = installCurrants(doc, opts.currants);
+  quoinPanel = installQuoins(doc, opts.quoins);
   const tips = installTooltips(doc, [bar, doc.getElementById('street-nameplate')]);
   adoptTitles(bar);
   shapeStreetName(doc);

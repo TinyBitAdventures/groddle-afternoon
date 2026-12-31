@@ -233,6 +233,9 @@ export const quoinFocusFeature = {
     return ownsCard(engine) && worksHere(engine) && Boolean(quoinAt(engine, { x, y })) ? true : null;
   },
 
+  /** I1316: the button on today's quoins (js/ui/topbar.js installQuoins). */
+  quoinFocusOpen: (engine) => openWindow(engine) || null,
+
   /** QA and tests. */
   open: () => openWindow(engineRef),
   _state: () => state,

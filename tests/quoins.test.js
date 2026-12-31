@@ -142,6 +142,7 @@ describe('official quoin economy', () => {
       bestLimitStreak: 0,
       byType: { mood: 2 },
       dailyByType: {},
+      dailyAmounts: {},
     });
   });
 });

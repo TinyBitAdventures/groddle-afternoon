@@ -9942,7 +9942,7 @@ function updateHud() {
         'aria-label',
         `${quoinState.collectedToday} of ${quoinState.dailyLimit} quoins collected today. Multiplier ${multiplier}.`
       );
-      quoinEl.dataset.sub = `${quoinState.totalCollected} collected in all`;
+      quoinEl.dataset.sub = `${statAmount(quoinState.totalCollected)} collected in all`;
       quoinEl.classList.toggle('at-limit', quoinState.collectedToday >= quoinState.dailyLimit);
     }
   }
@@ -47604,6 +47604,8 @@ async function main() {
     favor: { rows: () => favorPanelRows(shrineState, favorGiantHere()?.id || null, emblemSkillOf), find: (giant) => findNearestShrine(giant) },
     // G774 (#351): the currants open the vendor finder (features/vendor-finder-feature.js).
     currants: { rows: () => features.query('vendorFinderRows', engine) || [], find: (key) => features.query('vendorFinderFind', key, engine), ledger: { words: () => features.query('currantsLedgerRow', engine) || '', open: () => features.query('currantsLedgerToggle', engine), close: () => features.query('currantsLedgerClose', engine) } },
+    // I1316: the quoin count opens today's quoins, with Quoin Focus for a player with its card (features/quoin-focus-feature.js).
+    quoins: { state: () => quoinState, hasFocus: () => (pc.imaginationUpgrades || []).includes('quoin_focus'), openFocus: () => features.query('quoinFocusOpen', engine) },
     onImagination: () => (modernUi() && imaginationHub ? imaginationHub.toggle() : document.getElementById('img-btn')?.click()),
     onMail: () => { if (state.started) openMailboxPanel(); },
     // I1281: the phone Menu's Back to Ur row: Back to world's trip, or the tutorial's own words for its island.

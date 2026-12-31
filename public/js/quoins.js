@@ -139,6 +139,16 @@ function cleanTypeCounts(seed = {}) {
   return out;
 }
 
+/** I1316: what each kind came to today. A kind collected for nothing (a full meter) stays, at 0. */
+function cleanAmounts(seed = {}) {
+  const out = {};
+  for (const id of Object.keys(QUOIN_TYPES)) {
+    const amount = seed?.[id];
+    if (Number.isFinite(amount)) out[id] = Math.max(0, Math.floor(amount));
+  }
+  return out;
+}
+
 function stableHash(value) {
   let hash = 2166136261;
   for (const char of String(value || '')) {
@@ -169,6 +179,7 @@ export function normalizeQuoinState(seed = {}) {
     bestLimitStreak: Math.max(0, Math.floor(finite(seed?.bestLimitStreak, 0))),
     byType: cleanTypeCounts(seed?.byType),
     dailyByType: cleanTypeCounts(seed?.dailyByType),
+    dailyAmounts: cleanAmounts(seed?.dailyAmounts),
   };
 }
 
@@ -318,6 +329,7 @@ export function resetQuoinDay(state, upgrades = []) {
   normalized.collectedToday = 0;
   normalized.dailyLimit = quoinDailyLimitFor(upgrades);
   normalized.dailyByType = {};
+  normalized.dailyAmounts = {};
   Object.assign(state, normalized);
   return { hitLimit, limitStreak: state.limitStreak, dailyLimit: state.dailyLimit };
 }
@@ -526,6 +538,8 @@ export function collectQuoin(state, typeId, pc, opts = {}) {
   } else if (!opts.uncounted) {
     state.collectedToday += 1;
     state.dailyByType[resolvedType] = (state.dailyByType[resolvedType] || 0) + 1;
+    // I1316: and what it really gave (js/ui/quoin-panel.js).
+    state.dailyAmounts[resolvedType] = (state.dailyAmounts[resolvedType] || 0) + Math.max(0, actual);
   }
 
   return {

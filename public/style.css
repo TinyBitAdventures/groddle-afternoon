@@ -14712,6 +14712,35 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 }
 /* —— end HUB —— */
 
+/* I1316: today's quoins open from the quoin count (js/ui/quoin-panel.js). */
+[data-ui="modern"] #quoin-stat[role="button"] { cursor: pointer; }
+[data-ui="modern"] .top-bar #quoin-stat[aria-expanded="true"] { background: var(--surface-hover); }
+[data-ui="modern"] #quoin-stat:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus); }
+[data-ui="modern"] .quoin-pop {
+  width: 330px; max-width: calc(100vw - 2 * var(--hud-inset)); padding: var(--space-2) var(--space-4) var(--space-3);
+  max-height: calc(100dvh - var(--hud-h) - 96px - var(--safe-t)); overflow-y: auto; overscroll-behavior: contain;
+}
+[data-ui="modern"] .quoin-pop[data-more-below] {
+  -webkit-mask-image: linear-gradient(to bottom, var(--c-black) calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to bottom, var(--c-black) calc(100% - 48px), transparent);
+}
+[data-ui="modern"] .quoin-pop .hud-pop-title { margin: var(--space-1) 0; }
+.qp-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+:is(.qp-left, .qp-came, .qp-total, .qp-note) { color: var(--text-muted); }
+.qp-bar { display: block; height: 6px; margin: var(--space-2) 0; overflow: hidden; border-radius: var(--radius-pill); background: var(--track); }
+.qp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.qp-note { margin: var(--space-2) 0; }
+.qp-list { list-style: none; margin: 0; padding: 0; }
+.qp-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 40px 128px; align-items: center; gap: var(--space-2); min-height: 32px; font-variant-numeric: tabular-nums; }
+.qp-coin { flex: none; justify-self: center; margin: -6px 0; transform: scale(0.8); }
+.qp-name { font-weight: var(--fw-bold); }
+.qp-count, .qp-came { text-align: right; }
+.qp-mult { margin-top: var(--space-2); padding: var(--space-3) 0 var(--space-2); border-top: 1px solid var(--border); }
+.qp-focus { flex: none; min-height: 32px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--accent); font-weight: var(--fw-heavy); cursor: pointer; }
+[data-ui="modern"] .quoin-pop .qp-focus { color: var(--accent-text); font: var(--fw-heavy) var(--fs-m)/var(--lh-tight) var(--font-ui); }
+.qp-focus:hover { background: var(--accent-hover); }
+:root.touch-phone .qp-focus { min-height: 44px; }
+:root.touch-phone[data-ui="modern"] .top-bar .quoin-pop[role="dialog"] { max-width: calc(100% - 8px); }
 /* —— HUB: top bar popovers over the Social drawer and the side sheets (both skins) —— */
 /* The top bar is its own stacking layer (--z-hud), under the open Social drawer or Classic's chat
    column (--z-hud + 14) and under every side sheet (--z-panel): the Menu and the Sound popover
@@ -14721,14 +14750,14 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
    the eat menu, the player card, favor) is open, the bar lifts to --z-hud-pop, over the drawer,
    the sheets, the vendor, the Map and the pack; menus, windows and award screens (--z-notice and
    up) still cover it. The rest of the time it stays under them all. */
-#wrap > header.top-bar:has(#more-list:not([hidden]), #sound-pop:not([hidden]), #vitals-menu:not([hidden]), #player-menu:not([hidden]), #favor-pop:not([hidden]), #vendor-finder-pop:not([hidden])) {
+#wrap > header.top-bar:has(#more-list:not([hidden]), #sound-pop:not([hidden]), #vitals-menu:not([hidden]), #player-menu:not([hidden]), #quoin-pop:not([hidden]), #favor-pop:not([hidden]), #vendor-finder-pop:not([hidden])) {
   z-index: var(--z-hud-pop);
 }
 /* G637: for the seconds they show, a notice (--z-notice) drew over an open popover of the bar and
    its card took the popover's clicks. While one of the bar's popovers is open the notices drop to
    one under the lifted bar (--z-hud-pop-under), still over every sheet, and go back when it closes.
    A world announcement (the Qurazy banner, --z-overlay) is under the lifted bar already. */
-#wrap:has(> header.top-bar :is(#more-list, #sound-pop, #vitals-menu, #player-menu, #favor-pop, #vendor-finder-pop):not([hidden])) > #game-root .notify-notices {
+#wrap:has(> header.top-bar :is(#more-list, #sound-pop, #vitals-menu, #player-menu, #quoin-pop, #favor-pop, #vendor-finder-pop):not([hidden])) > #game-root .notify-notices {
   z-index: var(--z-hud-pop-under);
 }
 /* —— end HUB top bar layer —— */
@@ -18499,13 +18528,13 @@ body.is-booting .touch-controls { display: none; }
 }
 /* The caption lets taps through to the street (pointer-events: none on the plate); favor and the street
    map's button take theirs, each with a hit area 44 px tall (the thumb's least target). */
-:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > :is(#favor-stat, .smm-phone-btn) { position: relative; pointer-events: auto; touch-action: manipulation; }
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > :is(#favor-stat, #quoin-stat, .smm-phone-btn) { position: relative; pointer-events: auto; touch-action: manipulation; }
 /* The plate's overflow is visible so the hit areas reach past its 26 px (a clipped box clips its taps too);
    the street's name keeps its own ellipsis. */
 :root.phone-layout[data-ui="modern"] #game-root #street-nameplate { overflow: visible; }
-:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #favor-stat::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 44px; margin-top: -22px; }
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > :is(#favor-stat, #quoin-stat)::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 44px; margin-top: -22px; }
 :root.phone-layout[data-ui="modern"] #game-root #street-nameplate > .smm-phone-btn::before { top: -11px; bottom: -11px; }
-:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #favor-stat[aria-expanded="true"] { background: color-mix(in srgb, var(--c-black) 30%, transparent); }
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > :is(#favor-stat, #quoin-stat)[aria-expanded="true"] { background: color-mix(in srgb, var(--c-black) 30%, transparent); }
 :root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #favor-stat[data-neutral] strong { display: none; }
 /* The tutorial's hidden stats (newxp nx-hide-meta) take favor with them, as when it sat in the stats. */
 :root.phone-layout[data-ui="modern"] body.nx-hide-meta #game-root #street-nameplate > #favor-stat { display: none; }
@@ -18525,7 +18554,7 @@ body.is-booting .touch-controls { display: none; }
 :root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #quoin-stat {
   display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; height: 20px; margin: 0; padding: 0 var(--sp-2);
   border: 0; border-radius: var(--radius-pill); background: none; box-shadow: none; color: inherit; font: inherit; line-height: var(--lh-none);
-  font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 :root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #quoin-stat > span {
   flex: none; width: 14px; height: 14px; margin-right: 2px; border-radius: var(--radius-round); font-size: 0;
