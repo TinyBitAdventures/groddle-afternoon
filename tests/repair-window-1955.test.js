@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { bindToolInventory, createToolConditionState, finishToolRepair, moveToolCopy, repairToolCondition, setToolRemaining, startToolRepair, tickToolRepair, toolCopies } from '../public/js/tools.js?v=efaa113d';
-import { REPAIR_TEXT, createRepairRunner, repairRows, saysToolBroke, wearTone } from '../public/js/tool-repairs.js?v=e1b835c5';
-import { repairRowView, repairSummary } from '../public/js/ui/repair-window.js?v=ec39e7b9';
+import { bindToolInventory, createToolConditionState, finishToolRepair, moveToolCopy, repairToolCondition, setToolRemaining, startToolRepair, tickToolRepair, toolCopies } from '../public/js/tools.js?v=80a326a2';
+import { REPAIR_TEXT, createRepairRunner, repairOpts, repairRows, saysToolBroke, wearTone } from '../public/js/tool-repairs.js?v=12d12e4a';
+import { repairRowView, repairSummary } from '../public/js/ui/repair-window.js?v=21c76e9e';
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 
@@ -82,6 +82,37 @@ describe('the list', () => {
     assert.deepEqual(kit({ tinkertool: [100] }).rows(), []);
     assert.equal(kit({ tinkertool: [0] }).rows()[0].reason, REPAIR_TEXT.selfSkill);
     assert.equal(kit({ tinkertool: [100, 200] }).rows()[0].reason, '');
+  });
+
+  it('with two Tinkertools the other one does it and wears, at any rank; alone it mends itself (W403)', () => {
+    for (const rank of ['tinkering_1', 'tinkering_3', 'tinkering_5']) {
+      const k = kit({ tinkertool: [199, 200] }, { learned: [rank] });
+      assert.deepEqual(repairOpts(k.state, 'tinkertool', 0), { copy: 0, by: 1 });
+      repairToolCondition(k.state, 'tinkertool', k.pc, { ...repairOpts(k.state, 'tinkertool', 0), learned: k.learned, hasTinkertool: true });
+      assert.deepEqual(left(k, 'tinkertool'), [200, 199], rank);
+      // Now the other is a point short: not on the list, or the two would take turns for good.
+      assert.deepEqual(k.rows(), [], rank);
+    }
+    const k = kit({ tinkertool: [50, 0, 120, 180] });
+    assert.deepEqual(repairOpts(k.state, 'tinkertool', 0), { copy: 0, by: 3 }, 'the least worn');
+    assert.deepEqual(repairOpts(k.state, 'tinkertool', 3), { copy: 3, by: 2 });
+    assert.deepEqual(repairOpts(kit({ tinkertool: [50, 0] }).state, 'tinkertool', 0), { copy: 0 }, 'a broken one mends nothing');
+    assert.deepEqual(repairOpts(kit({ hoe: [5], tinkertool: [9, 50] }).state, 'hoe', 0), { copy: 0 }, 'other tools as before');
+    // Every way to start one asks the same: the pack's menu too.
+    const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
+    assert.match(game, /repairingTinkertool\(toolState, classTsid, repairQuote, repairWith\)/);
+  });
+
+  it('Repair all with worn Tinkertools comes to an end', () => {
+    for (const rank of ['tinkering_1', 'tinkering_5']) {
+      const k = kit({ tinkertool: [20, 130, 0] }, { learned: [rank], energy: 100000 });
+      let n = 0;
+      for (let [row] = k.rows(); row && n < 50; [row] = k.rows(), n += 1) {
+        repairToolCondition(k.state, 'tinkertool', k.pc, { ...repairOpts(k.state, 'tinkertool', row.copy), learned: k.learned, hasTinkertool: true });
+      }
+      assert.ok(n < 15, `${rank}: ${n} repairs`);
+      assert.ok(left(k, 'tinkertool').every((p) => p >= 195), String(left(k, 'tinkertool')));
+    }
   });
 });
 

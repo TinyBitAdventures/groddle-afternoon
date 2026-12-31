@@ -3738,7 +3738,8 @@
     "stand-in: originally shipped this lost artifact as a rock stand-in in 2012, and we kept the authentic": "tester-lab"
   },
   "public/js/tool-repairs.js": {
-    "ours: Repairing tools one after another (#1955, I872; ours: Glitch repaired one tool from its own menu).": "repair-window"
+    "ours: Repairing tools one after another (#1955, I872; ours: Glitch repaired one tool from its own menu).": "repair-window",
+    "ours: it mends itself, which takes Tinkering III. Ours: Glitch's Repair on a": "repair-window"
   },
   "public/js/tools.js": {
     "ours: 'Pocket-Size Potion', 5), // ours (I1292,": "pocket-size-potion",

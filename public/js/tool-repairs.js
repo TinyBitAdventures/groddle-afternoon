@@ -20,7 +20,7 @@ import {
   tinkertoolRefusal,
   toolCopies,
   toolRepairPlan,
-} from './tools.js?v=efaa113d';
+} from './tools.js?v=80a326a2';
 import { energyMax } from './metabolics.js?v=48f784bf';
 import { LOW_ENERGY_WARNING_PERCENT } from './hell.js?v=500c9a3c';
 
@@ -41,6 +41,7 @@ export const REPAIR_TEXT = Object.freeze({
   none: 'Nothing needs repairing.',
   noSkill: 'You need to know Tinkering I to repair tools.',
   noTinkertool: 'You need a working Tinkertool to repair these.',
+  byOther: 'Your other Tinkertool does the work.',
   selfSkill: 'Needs Tinkering III, or another Tinkertool',
   busyMaking: 'You are too busy making something.',
   energy: (n) => `${n} energy`,
@@ -62,10 +63,17 @@ export function saysToolBroke(text) {
   return /You done broke your |has become broken, and must be repaired/.test(String(text || ''));
 }
 
-/** The options a repair of this tool takes: a Tinkertool below Tinkering III is mended by another that works (G794). */
-function repairOpts(state, cls, copy, learned) {
-  if (cls !== TINKERTOOL || (learned || []).some((s) => ['tinkering_3', 'tinkering_4', 'tinkering_5'].includes(s))) return { copy };
-  const by = toolCopies(state, TINKERTOOL).findIndex((c, i) => i !== copy && c.remaining >= 1);
+/**
+ * The options a repair of this tool takes. A Tinkertool is mended by another that works, the least worn one, which pays
+ * for it (Austin 2026-12-30); alone it mends itself, which takes Tinkering III. Ours: Glitch's Repair on a Tinkertool
+ * was always its own (tinkertool.js handler 302-306), and the other did it only when dropped on it (G794).
+ */
+export function repairOpts(state, cls, copy) {
+  if (cls !== TINKERTOOL) return { copy };
+  let by = -1;
+  toolCopies(state, TINKERTOOL).forEach((c, i, all) => {
+    if (i !== copy && c.remaining >= 1 && (by < 0 || c.remaining > all[by].remaining)) by = i;
+  });
   return by >= 0 ? { copy, by } : { copy };
 }
 
@@ -91,7 +99,7 @@ export function repairRows(state, stacks, { learned = [], pc = null, making = fa
     if (!cls || !Number.isInteger(copy)) continue;
     const c = getToolCondition(state, cls, { copy });
     if (!c.tracked || !c.needsRepair || !c.repairable || c.copy !== copy) continue;
-    const opts = repairOpts(state, cls, copy, learned);
+    const opts = repairOpts(state, cls, copy);
     const quote = quoteToolRepair(state, cls, learned, opts);
     // Every repair wears the Tinkertool, and with no way to mend it that would be on the list for good: only once it breaks.
     if (quote.reason === 'self_skill' && !c.broken) continue;
@@ -99,7 +107,8 @@ export function repairRows(state, stacks, { learned = [], pc = null, making = fa
     // With all the energy and wear it could want. A Tinkertool that repairs itself ends a point short of full
     // (tinkertool.js onTick), so one there already has nothing to gain.
     const whole = quote.ok ? toolRepairPlan(quote, Infinity, { self }) : null;
-    if (whole && whole.points <= 0) continue;
+    // One mended by another is left alone once it would gain no more than the other wears, or the two would take turns.
+    if (whole && whole.points <= (opts.by != null ? whole.ticks : 0)) continue;
     rows.push({
       key: `${cls}:${copy}`,
       classTsid: cls,
@@ -156,7 +165,7 @@ export function createRepairRunner(game, { now = () => Date.now(), later = (fn, 
 
   function begin(cls, copy, by = null) {
     if (game.making?.()) return { ok: false, reason: 'making', msg: REPAIR_TEXT.busyMaking };
-    const opts = by != null ? { copy, by } : repairOpts(game.state(), cls, copy, game.learned());
+    const opts = by != null ? { copy, by } : repairOpts(game.state(), cls, copy);
     const out = startToolRepair(game.state(), cls, game.pc(), { ...opts, learned: game.learned(), hasTinkertool: game.hasTinkertool() });
     if (!out.ok) return out;
     live = { run: out.run, above: !low(0), startedAt: now(), stepMs: out.plan.durationMs / Math.max(1, out.plan.ticks), ticked: 0 };
