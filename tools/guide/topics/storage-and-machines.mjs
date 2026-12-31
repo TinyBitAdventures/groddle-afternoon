@@ -73,8 +73,8 @@ export default {
       id: 'trophy-cases',
       h: 'Trophy cases',
       p: [
-        'Trophies you earn wait in your furniture storage. A trophy case puts them on show. Click the case and choose **Open**: the top row is what everyone sees, and **Private Trophy Storage** below holds the rest.',
-        'Click a trophy below to put it in the case, and click one in the case to take it down. While decorating you can also drag a trophy from the tray and drop it right on the case.',
+        'Trophies you earn wait in your furniture storage. A trophy case puts them on show. Click the case and choose **Open**: the trophies on top are what everyone sees, and **Private Trophy Storage** inside holds the rest.',
+        'Click a trophy inside to put it on show, and click one on top to put it away. While decorating you can also drag a trophy from the tray and drop it right on the case.',
       ],
       tip: 'Take every trophy out before you pick the case up.',
     },

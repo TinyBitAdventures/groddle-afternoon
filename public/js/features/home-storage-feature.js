@@ -51,21 +51,21 @@ import { announceCharacterChanged, characterHeaders, characterOf, isCharacterCha
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptWhy } from '../kept-items.js?v=83bb7337';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=4499a432';
-import { copyNote } from '../copy-picks.js?v=0d63a9cd';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=688381cf';
-import { pieceLabel } from '../furniture-upgrades.js?v=14d3428c';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=5f46d8b6';
+import { copyNote } from '../copy-picks.js?v=5a2fa2e7';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=6e827e40';
+import { pieceLabel } from '../furniture-upgrades.js?v=d01e2951';
 import { animateStyleImg } from '../furniture-anim-img.js?v=119062cd';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
 import { BAG_SORTS, ownBagLabel, sortTakes, stackMaxOf, isBagClass } from '../pack-slots.js?v=faee49b7';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=f8e7a16b';
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, keepsOnlyLook, pickToolCopies, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4c56dd02';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=21f5cbf8';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=521a035b';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=12df1003';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=f2b7d6a2';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=47a6a989';
-import { homesFeature } from './homes-feature.js?v=d689787a';
-import { pieceSentOn } from '../home-piece-floor.js?v=6dba95ab';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=f6d00f69';
+import { homesFeature } from './homes-feature.js?v=d0bef05a';
+import { pieceSentOn } from '../home-piece-floor.js?v=2757a8a4';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {
   SDB_PRICE_MAX,
@@ -130,16 +130,18 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=fc4cc347';
+} from '../ui/storage-windows.js?v=a41d23a4';
 import { sdbHoverLabel } from '../enter-chooser.js?v=d491c4b6';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
+import { TROPHY_CASE_OPEN } from '../trophy-case-open.js?v=5fdec0e3';
+import { caseLookOf } from '../trophy-case-styles.js?v=e411193a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=b0463387';
 import { copyIcon } from '../books.js?v=c0896b3d';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=a8ddeeab';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=1609fa9c';
 import { BOX_SLIP_MAX, boxSlip, reportBoxSlip } from '../box-slip.js?v=a43d6b58';
 import { openReportView } from '../note-view.js?v=8406cba4';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
@@ -876,6 +878,7 @@ function openTrophyCase(engine, uid) {
   const handle = openTrophyCaseWindow({
     title: pieceLabel(row, furnitureDef(row.classTsid)?.label) || furnitureDef(row.classTsid)?.label || 'Trophy Case',
     art: pieceArt(row.classTsid, row.upgradeId)?.path || '',
+    open: TROPHY_CASE_OPEN[caseLookOf(row.classTsid, row.upgradeId)] || null, // I1134
     ...state(),
     item: caseView,
     text: OLD_STORAGE_TEXT,
