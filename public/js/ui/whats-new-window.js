@@ -31,7 +31,7 @@ import {
 import {
   AREAS, CHANGES_PATH, HIGHLIGHTS_PATH, PICTURES_PATH, addDays, changesOf, countWords, filterChanges, groupChanges, highlightsOf, kindName, longDay, markHits, monthCells, monthName, monthsOf, pickHighlights, shades, shortDay, shortToo, sinceWords, tally,
 } from '../whats-new-days.js?v=85439e51';
-import { mountStartNews } from './whats-new-line.js?v=79aa5394';
+import { mountStartNews } from './whats-new-line.js?v=b6486544';
 import { focusBack } from './focus-return.js?v=da190597';
 
 /**
@@ -774,7 +774,7 @@ export function installWhatsNewWindow({ doc = globalThis.document, fetch: fetchF
   };
   doc.addEventListener?.(WHATS_NEW_REQUEST_EVENT, serve);
   serve();
-  // I967: the welcome card's "New since ..." line, when there is something this browser has not read about.
+  // I967, W392: the welcome card's line: "New since ...", or "What's new" with all of it read.
   mountStartNews(doc, notes);
   // #745 fallback: the quiet "What's new in vX.Y" link in an Activity line opens it at that version.
   (doc.body || doc).addEventListener?.('click', (e) => {

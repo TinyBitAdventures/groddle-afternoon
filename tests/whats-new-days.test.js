@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as D from '../public/js/whats-new-days.js?v=85439e51';
 import { READ_KEY, SEEN_KEY, markWhatsNewRead, startWhatsNew, unreadSince, whatsNewSince } from '../public/js/whats-new.js?v=62fff1c8';
-import { START_NEWS_ID, mountStartNews, startNewsLine } from '../public/js/ui/whats-new-line.js?v=79aa5394';
+import { START_NEWS_ID, mountStartNews, startNewsLine } from '../public/js/ui/whats-new-line.js?v=b6486544';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');
@@ -97,8 +97,12 @@ describe('the welcome card has one line', () => {
     const text = startNewsLine(doc, news([], [{ text: 'Four a.', version: 'v0.4.0' }]), NOW);
     assert.equal(text.querySelector('img'), null);
     assert.equal(text.querySelector('small').textContent, 'Four a.');
-    assert.equal(startNewsLine(doc, null), null);
-    assert.equal(startNewsLine(doc, news([])), null);
+    for (const none of [null, news([])]) { // W392: with nothing new, the plain way in
+      const plain = startNewsLine(doc, none);
+      assert.equal(plain.querySelector('b').textContent, "What's new");
+      assert.equal(plain.querySelector('small').textContent, 'Every change, day by day');
+      assert.equal(plain.querySelector('img'), null);
+    }
   });
 
   it('goes under the goal, opens the window only on a press, and is not there without a start card', async () => {
@@ -121,7 +125,13 @@ describe('the welcome card has one line', () => {
     assert.equal(opened, 0);
     doc.getElementById(START_NEWS_ID).click();
     assert.equal(opened, 1);
-    assert.equal(await mountStartNews(doc, { news: async () => { throw new Error('x'); } }), null, 'a failed fetch leaves the card alone');
+    for (const none of [async () => { throw new Error('x'); }, async () => null]) { // W392: always a way in
+      const line = await mountStartNews(doc, { ...notes, news: none });
+      assert.equal(line.querySelector('b').textContent, "What's new");
+      assert.equal(main.children.filter((c) => c.id === START_NEWS_ID).length, 1);
+      line.click();
+    }
+    assert.equal(opened, 3);
   });
 });
 
