@@ -2554,6 +2554,13 @@ function askGetLink(engine, subject) {
   return a;
 }
 
+/** I1357: what is put in counts for a goal that follows this project (features/make-goals-feature.js). */
+function goalsSeen(engine, jobId) {
+  const row = state.jobs[jobId];
+  if (!row || !catalog || !jobDef(catalog, jobId)) return;
+  engine?.query?.('projectSeen', { job: wireOf(jobId), phase: row.phase || 0, over: Boolean(row.doneAt), rows: phaseRequirements(state, catalog, jobId).map((r) => ({ rid: r.id, need: r.need, got: r.got })) }, engine);
+}
+
 function renderPanel(engine) {
   if (!panel || panel.hidden || !panelJobId || !catalog) return;
   if (!jobDef(catalog, panelJobId)) {
@@ -2655,6 +2662,7 @@ function renderPanel(engine) {
   const counts = job.kind === 'hall' && status.status !== 'done' ? stepCountsText(reqs) : '';
   q('[data-sj-perc]').textContent = counts ? `${percentCompleteText(perc)} · ${counts}` : percentCompleteText(perc);
 
+  goalsSeen(engine, jobId);
   const list = q('[data-sj-reqs]');
   list.replaceChildren();
   const open = (status.status === 'active' || status.status === 'open') && !unclaimed;
@@ -2701,6 +2709,9 @@ function renderPanel(engine) {
     // G1073: where an item comes from: its Encyclopedia page's How to get it (the item card's link).
     const getLink = askGetLink(engine, itemAskSubject(r, itemLabel));
     if (getLink) text.append(getLink);
+    // I1357 (ours): Track this lists everything the item takes, in Quests.
+    const track = r.type === 'item' && !r.done ? engine.query?.('trackThis', { cls: r.classId, src: { job: wireOf(jobId), phase: row.phase || 0, rid: r.id, label: job.title, need: r.need, got: r.got } }, engine) : null;
+    if (track) text.append(track);
     const acts = el('div', { class: 'sj-acts' });
     // JobDetailsUI.as 63-75, 131, 216: "How many?", from 1 to what you have and the step still needs, 1 to start, Max.
     const capInfo = shared(jobId) && !r.done ? reqCapInfo(row, r.id, now) : null;
@@ -3400,6 +3411,7 @@ function createMp(engine, client) {
       return;
     }
     state.jobs[jobId] = rowFromServer(msg.row, offset);
+    goalsSeen(engine, jobId);
     // Ticket 81: the Projects panel follows the board for a project of yours.
     if (mineRows.has(jobId) || mineTotal(state.jobs[jobId]) > 0) mineRows.set(jobId, state.jobs[jobId]);
     // Someone else finished the step you work on: the next open one for your tool, else a quiet stop (retargetWork).

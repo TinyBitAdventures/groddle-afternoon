@@ -357,10 +357,11 @@ export function createQuestSheet({ document: doc = globalThis.document, questInf
     titleEl.className = 'q-title qc-title';
     titleEl.textContent = title ? title.textContent.replace(/\s*✓$/, '') : id;
     head.appendChild(titleEl);
-    const step = info ? questStep(info.requirements) : null;
+    // I1357: a goal's head counts the thing itself (`count`: "7/16"), not the steps done.
+    const step = info ? { ...questStep(info.requirements), ...(info.count ? { count: info.count } : {}) } : null;
     if (step?.count) {
       const count = doc.createElement('span');
-      count.className = step.steps ? 'qc-count qc-steps' : 'qc-count';
+      count.className = step.steps && !info.count ? 'qc-count qc-steps' : 'qc-count';
       count.textContent = step.count;
       // #397: several steps count steps done; the tip says so.
       if (step.steps) count.title = `${step.done} of ${step.steps.length} steps done`;
@@ -442,7 +443,7 @@ export function createQuestSheet({ document: doc = globalThis.document, questInf
     // RIGHTCLICK: the card has a menu of ours (js/ui/context-guard.js stops the browser's over it).
     card.dataset.ctx = 'quest-card';
     head.setAttribute('aria-keyshortcuts', 'Shift+F10');
-    head.setAttribute('aria-label', `${[titleEl.textContent, (step?.steps ? `${step.done} of ${step.steps.length} steps done` : step?.count) || (which === 'done' ? 'Done' : ''), head.querySelector('.qc-step')?.textContent || ''].filter(Boolean).join(', ')}. ${MORE_KEYS_LABEL}`);
+    head.setAttribute('aria-label', `${[titleEl.textContent, (step?.steps && !info?.count ? `${step.done} of ${step.steps.length} steps done` : step?.count) || (which === 'done' ? 'Done' : ''), head.querySelector('.qc-step')?.textContent || ''].filter(Boolean).join(', ')}. ${MORE_KEYS_LABEL}`);
     head.addEventListener('click', () => {
       const now = !card.classList.contains('is-open');
       card.classList.toggle('is-open', now);

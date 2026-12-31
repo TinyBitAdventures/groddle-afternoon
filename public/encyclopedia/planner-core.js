@@ -62,7 +62,9 @@ export function recipeOf(data, id, choices = {}) {
   if (!it?.r?.length) return null;
   const choice = choices[id];
   if (choice === 'buy') return null;
-  if (choice !== 'make' && !it.mk) return null;
+  // 'make:<recipe key>': one certain way, for a thing with several (the game's own goals, js/make-goals.js).
+  if (typeof choice === 'string' && choice.startsWith('make:') && it.r.includes(choice.slice(5))) return choice.slice(5);
+  if (!String(choice || '').startsWith('make') && !it.mk) return null;
   return it.r[0];
 }
 
@@ -78,8 +80,13 @@ const yieldOf = (r, id) => r.o.find(([o]) => o === id)?.[1] || 1;
  *   energy, ms                               the whole plan's energy and time
  *   cost  { known, unsold }                  the cheapest currants for what a vendor sells, and how many raw items none does
  *   tree                                     the steps for showing: { id, n, key, runs, left, kids }
+ *
+ * `have` (I1357, the game's goals): (id) => how many of an item you hold. What you hold comes off each
+ * step before what it is made from is counted, so boards you have need no planks. The plan then also has
+ *   stock { id: { need, used } }   how many of each the plan wants, and how many of those you hold
+ * (an item whose makers are all held is not in it). The tree stays the whole recipe.
  */
-export function plan(data, targets, choices = {}) {
+export function plan(data, targets, choices = {}, { have = null } = {}) {
   const rec = (id) => recipeOf(data, id, choices);
   // A depth-first order of what is made; an edge back into the path is a recipe loop.
   const state = new Map();
@@ -109,9 +116,16 @@ export function plan(data, targets, choices = {}) {
   let ms = 0;
   const tools = new Set();
   const skills = new Set();
+  const stock = {};
   for (const id of post.slice().reverse()) {
-    const need = demand.get(id) || 0;
+    let need = demand.get(id) || 0;
     if (!need) continue;
+    if (have) {
+      const used = Math.min(need, Math.max(0, Math.floor(Number(have(id))) || 0));
+      stock[id] = { need, used };
+      need -= used;
+      if (!need) continue;
+    }
     const key = rec(id);
     if (!key || back.has(`${id}>${id}`)) { add(raw, id, need); continue; }
     const r = data.recipes[key];
@@ -147,6 +161,7 @@ export function plan(data, targets, choices = {}) {
     tools: [...tools].sort((a, b) => (data.items[a]?.n || a).localeCompare(data.items[b]?.n || b)),
     skills: [...skills].sort((a, b) => (data.skills[a]?.n || a).localeCompare(data.skills[b]?.n || b)),
     energy, ms, cost: { known, unsold }, tree: targets.map((t) => node(t.id, t.n, [])),
+    ...(have ? { stock } : {}),
   };
 }
 

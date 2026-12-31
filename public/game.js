@@ -9315,7 +9315,7 @@ const questSheet = createQuestSheet({
     if (p) return { requirements: p.requirements, desc: p.def.desc, rewards: p.def.rewards };
     // A quest a feature owns (Pot Luck Day's): its steps head its card as a runner quest's do.
     const f = featureQuestPinInfo(classTsid);
-    return f ? { requirements: f.requirements } : null;
+    return f ? { requirements: f.requirements, count: f.count } : null;
   },
   renderText: (el, markup) => renderQuestText(el, markup),
   setData: (key, value) => { if (app?.canvas) app.canvas.dataset[key] = value; },
@@ -9750,7 +9750,7 @@ function renderPinnedQuests() {
     // A quest a feature owns (Pot Luck Day's): its title and the step it is on, from the feature.
     featureRow: (classTsid) => {
       const f = featureQuestPinInfo(classTsid);
-      return f ? { classTsid, title: f.title || classTsid, ...questStep(f.requirements) } : null;
+      return f ? { classTsid, title: f.title || classTsid, ...questStep(f.requirements), ...(f.count ? { count: f.count } : {}) } : null;
     },
   });
   // A pinned quest that finished (or was given up, or its season ended) leaves the tracker.
@@ -19624,6 +19624,11 @@ const engine = {
   toast,
   pushActivity,
   updateHud,
+  /** I1357: the Quests window on one card (features/make-goals-feature.js), as a pinned row opens it. */
+  openQuestCard: (id) => {
+    questSheet.reveal(id, 'active');
+    openQuestPanel();
+  },
   playSfx,
   playSynth: playSynthSfx,
   /** Play a sound-key catalog entry (file if recovered, else synth recipe). */
@@ -40698,6 +40703,9 @@ function renderMakePanel() {
         </div>`;
       // restructure to match grid CSS (back spans full)
       detail.style.display = 'block';
+      // I1357 (ours): Track this, for the number chosen (features/make-goals-feature.js).
+      const track = outId ? features.query('trackThis', { cls: outId, key, count: () => makeQty * Math.max(1, Number(outRows[0].qty) || 1), className: 'mg-track-make' }, engine) : null;
+      if (track) detail.querySelector('.make-detail-body')?.append(track);
       // #894: the ingredient rows follow the count (amounts, short rows, Find).
       const bindIngredients = () => {
         for (const btn of detail.querySelectorAll('[data-make-ingredient-make]')) btn.addEventListener('click', (e) => makeIngredient(e.currentTarget.dataset.makeIngredientMake, e));

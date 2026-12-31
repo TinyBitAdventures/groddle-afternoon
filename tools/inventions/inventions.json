@@ -20905,6 +20905,32 @@
       "rows": [
         "W423"
       ]
+    },
+    {
+      "id": "make-goals",
+      "title": "Track this: what a project's part or a recipe takes, counted down as a goal in Quests",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/make-goals.js",
+          "symbol": "goalView"
+        },
+        {
+          "file": "public/js/features/make-goals-feature.js",
+          "symbol": "trackThis, questLogCards, questPinInfo"
+        },
+        {
+          "file": "public/encyclopedia/planner-core.js",
+          "symbol": "plan (have)"
+        }
+      ],
+      "why": "Glitch's job window and Make window each showed one step (JobDetailsUI.as, MakingComponentUI.as), so 16 Wall Segments never said they take 2,816 Planks. The list only counts what you hold: it gives, takes and unlocks nothing.",
+      "ruling": "Austin 2026-12-31 (I1357): three goals at once, sharing the two pins with quests, the list to the bottom with a small Buy instead",
+      "noCompare": "A card in the Quests window; Glitch's quest log had nothing like it to show.",
+      "rows": [
+        "W452"
+      ]
     }
   ]
 }

@@ -844,6 +844,7 @@ function contribute(engine, classId, n) {
   engine.playSound?.('ITEM_GIVE', { volume: 0.55 });
   engine.updateHud();
   engine.refreshPack();
+  goalsSeen(engine, project);
   if (res.complete) completeProject(engine);
   else refreshProtoArt(engine);
   engine.save();
@@ -901,8 +902,11 @@ function completeProject(engine) {
  * Tower is not building that floor (already applied).
  */
 function finishShared(engine, floor) {
+  const project = activeProject(tower);
+  const wasJob = project ? goalJob(project) : '';
   const res = finishSharedExpansion(tower, floor);
   if (!res.ok) return false;
+  if (wasJob) engine.query?.('projectSeen', { job: wasJob, over: true }, engine); // I1357
   if (work) stopWork(engine, '');
   engine.pushActivity(`Your Tower now has ${tower.floors} floors.`);
   closePanel();
@@ -1397,6 +1401,7 @@ function renderProject(engine, q, body) {
   body.append(phase);
   const list = el('ul', { class: 'ht-list' });
   const ctx = workCtx(engine);
+  goalsSeen(engine, project);
   for (const r of projectRequirements(project.jobId, project.got)) {
     const li = el('li', { class: `ht-row${r.done ? ' is-done' : ''}${!r.done && !r.open ? ' is-locked' : ''}`, dataset: { htReq: r.id } });
     const img = el('img', { src: itemIcon(r.type === 'work' ? r.classIds[0] : r.classId), alt: '' });
@@ -1416,6 +1421,9 @@ function renderProject(engine, q, body) {
     if (make) text.append(el('small', { class: `ht-make${make.missing.length ? ' is-missing' : ''}`, dataset: { htMake: r.classId } }, make.text));
     const getLink = getItLink(engine, itemAskSubject(r, itemLabel));
     if (getLink) text.append(getLink);
+    // I1357 (ours): Track this lists everything the part takes, in Quests.
+    const track = r.type === 'item' && !r.done ? engine.query?.('trackThis', { cls: r.classId, src: { job: goalJob(project), rid: r.id, label: 'your Tower', need: r.need, got: r.got } }, engine) : null;
+    if (track) text.append(track);
     const acts = el('div');
     // #904 (R60), as a street project's row: a part you can't add to yet says why on a tap.
     const check = r.open && r.type === 'work' ? workCheck(project.jobId, project.got, r.id, ctx) : null;
@@ -1453,6 +1461,14 @@ function renderProject(engine, q, body) {
   b.addEventListener('click', () => confirmCancel(engine));
   foot.append(note, b);
   body.append(foot);
+}
+
+/** I1357: the project a goal follows: a floor's own, so the next floor's asks are new ones. */
+const goalJob = (project) => (project.key === 'project' ? project.jobId : `${project.jobId}:${tower.floors}`);
+
+/** I1357: what is put in counts for a goal that follows this project (features/make-goals-feature.js). */
+function goalsSeen(engine, project) {
+  engine.query?.('projectSeen', { job: goalJob(project), phase: 0, rows: projectRequirements(project.jobId, project.got).map((r) => ({ rid: r.id, need: r.need, got: r.got })) }, engine);
 }
 
 /** An item ask's "Where to get it": its Encyclopedia page at How to get it (street-jobs-feature askGetLink). */

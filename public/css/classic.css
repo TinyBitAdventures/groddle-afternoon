@@ -3800,6 +3800,9 @@
 /* #397: a quest of several steps counts steps in its head, so Classic says "(2/3 steps)" after the step. */
 :root[data-ui="classic"] #game-root #quest-panel .qc-head .qc-step + .qc-count.qc-steps::after,
 :root[data-ui="classic"] #game-root #quest-panel .qc-head .qc-count.qc-steps:has(+ .qc-step)::after { content: " steps)"; }
+/* I1357 (ours): a goal's card in Classic's own colours. */
+:root[data-ui="classic"] #game-root #quest-panel .mg-card .mg-h { color: var(--c-classic-title); }
+:root[data-ui="classic"] #game-root #quest-panel .mg-card .mg-text small { color: var(--c-classic-text); }
 /* === end chk13b === */
 
 /* === build16a (lane) === */

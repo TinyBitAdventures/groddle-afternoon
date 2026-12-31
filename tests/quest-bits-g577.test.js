@@ -121,7 +121,7 @@ describe('#397 a quest of several steps shows them all', () => {
     assert.match(sheet, /if \(step\.stepCount\) \{[\s\S]*?n\.className = 'qc-step-n';\s*n\.textContent = step\.stepCount;/);
     assert.match(sheet, /fill\.style\.width = `\$\{step\.percent\}%`;/);
     // Classic draws the head count in brackets after the step, so it says what it counts.
-    assert.match(sheet, /count\.className = step\.steps \? 'qc-count qc-steps' : 'qc-count';/);
+    assert.match(sheet, /count\.className = step\.steps && !info\.count \? 'qc-count qc-steps' : 'qc-count';/);
     assert.match(readFileSync(join(root, 'public/css/classic.css'), 'utf8'), /\.qc-count\.qc-steps:has\(\+ \.qc-step\)::after \{ content: " steps\)"; \}/);
   });
 

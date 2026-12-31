@@ -15415,6 +15415,37 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 #quest .q-crowd .q-crowd-line { color: var(--text-muted); overflow-wrap: anywhere; }
 #quest .q-crowd .content-action-btn { margin-top: var(--space-1, 4px); }
 #quest .q-crowd .q-crowd-sure { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); }
+/* I1357: a goal's card (js/features/make-goals-feature.js): what to gather and make, each line with its count; and its Track this button. */
+#quest .mg-card p { margin: 0 0 var(--space-1, 4px); font-size: var(--fs-s, 13px); line-height: var(--lh-body, 1.4); overflow-wrap: anywhere; }
+#quest .mg-card :is(.mg-note, .mg-where) { color: var(--text-muted); }
+#quest .mg-card .mg-h { margin: var(--space-3, 12px) 0 var(--space-1, 4px); color: var(--accent); font-weight: var(--fw-heavy, 700); }
+#quest .mg-card :is(.mg-done, .mg-ready) { color: var(--good); font-weight: var(--fw-bold, 700); }
+#quest .mg-card .mg-why { color: var(--warn); font-weight: var(--fw-bold, 700); }
+#quest .mg-list { margin: 0; padding: 0; list-style: none; }
+#quest .mg-line { padding: var(--space-1, 4px) 0 6px; }
+#quest .mg-line > p { margin: 4px 0 0 34px; }
+#quest .mg-go { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 32px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-s, 4px); background: none; box-shadow: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#quest .mg-go:hover { background: var(--surface-hover); }
+#quest :is(.mg-go, .mg-way):focus-visible, .mg-track:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+#quest .mg-go img { width: 26px; height: 26px; object-fit: contain; }
+#quest .mg-text { min-width: 0; line-height: 1.25; }
+#quest .mg-text b { font-size: var(--fs-m, 14px); font-weight: var(--fw-bold, 700); }
+#quest .mg-text small { display: block; color: var(--text-muted); font-size: var(--fs-xs, 12px); font-weight: 400; }
+#quest .mg-n { font-size: var(--fs-s, 13px); font-weight: var(--fw-bold, 700); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#quest .mg-bar { display: block; height: 4px; margin: 4px 0 0 34px; border-radius: 2px; background: var(--track, var(--border)); overflow: hidden; }
+#quest .mg-bar i { display: block; height: 100%; background: var(--good); }
+#quest .mg-way, .mg-track { padding: 2px 0; border: 0; background: none; box-shadow: none; color: var(--accent); font: inherit; font-size: var(--fs-s, 13px); font-weight: var(--fw-bold, 700); text-decoration: underline; cursor: pointer; }
+#quest .mg-line .mg-way { margin-left: 34px; }
+#quest .mg-edit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); margin: var(--space-2, 8px) 0; }
+#quest .mg-edit input { width: 84px; min-height: 32px; padding: 0 var(--space-2, 8px); border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius-s, 4px); background: var(--surface-raised, var(--surface-card)); color: var(--text); font: inherit; font-size: var(--fs-lg); }
+:is(.sj-req, .ht-row) button.mg-track[data-track-this] { display: inline-block; min-width: 0; margin: 0 0 0 var(--space-3, 12px); padding: 0; border: 0; background: none; box-shadow: none; font-size: var(--fs-sm); }
+[data-ui="modern"] #quest .mg-acts { display: inline; }
+[data-ui="modern"] #quest .mg-card :is(.mg-acts .content-action-btn, .qc-pin) { vertical-align: middle; }
+[data-ui="modern"] #quest .qc-body .mg-acts .content-action-btn { border-color: var(--border-strong); background: var(--surface-raised); color: var(--text); }
+[data-ui="modern"] #quest .qc-body .mg-acts .content-action-btn:hover { background: var(--surface-hover); }
+.mg-track-make { display: block; min-height: 32px; margin: var(--space-2, 8px) auto 0; }
+:root.touch-phone #quest .mg-go { min-height: 44px; }
+:root.touch-phone :is(#quest .mg-way, .mg-track) { min-height: 32px; }
 [data-ui="modern"] #quest .qc-empty { margin: 0; padding: var(--space-6) var(--space-2); text-align: center; color: var(--text-muted); font-size: var(--fs-m); }
 /* #585: the browser hides the list (an ad blocker's rule): said above it (js/ui/quest-sheet.js markStyledOut). */
 #quest-panel .qc-styled-out { margin: 0 0 var(--space-2, 8px); padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-m, 8px); background: var(--surface-sunken); color: var(--warn); font-size: var(--fs-s, 13px); font-weight: var(--fw-bold, 700); line-height: var(--lh-body, 1.4); }

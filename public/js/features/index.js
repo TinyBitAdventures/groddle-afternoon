@@ -226,6 +226,8 @@ import { itemVerbsMoreFeature } from './item-verbs-more-feature.js?v=6b190136'; 
 import { yourLooksFeature } from './your-looks-feature.js?v=a87ebd60'; FEATURES.push(yourLooksFeature);
 import { clothingSetsFeature } from './clothing-sets-feature.js?v=f6795d0d'; FEATURES.push(clothingSetsFeature);
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.push(questPinsFeature);
+// I1357 (ours): Track this: what a project's part or a recipe takes, as a goal in Quests (js/make-goals.js).
+import { makeGoalsFeature } from './make-goals-feature.js?v=00000000'; FEATURES.push(makeGoalsFeature);
 // Settings that follow the character (Austin 2026-12-19): Settings' switches, Decorate's grid, list sorts.
 import { syncedPrefsFeature } from '../synced-prefs.js?v=8a80caab'; FEATURES.push(syncedPrefsFeature);
 // A community map's own items, badges, recipes and quests in the game's systems: before the features that ask them.

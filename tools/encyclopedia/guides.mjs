@@ -1054,6 +1054,12 @@ export const GUIDES = [
         `Once you have ${QUEST_SEARCH_MIN} quests, a search box and sorting turn up: ${QUEST_SORTS.map((x) => x.label).join(', ')}.`,
         'Click a quest\'s menu to Pin to screen. You can pin two, and pinned quests show their steps over the game.',
       ] },
+      { h: 'Tracking what you need to make something', steps: [
+        'Press Track this in the Make window, for the number you chose, or beside an item a street, home or Tower project asks for.',
+        'The list turns up in Active: what to gather, what to make and in which order, with how many you have. Press a line to see where yours are.',
+        'It counts your pack, your bags and the storage in your own homes, and what you have already put into the project.',
+        'You can track three things at once, and they share the two pins with your quests. A list goes by itself once you have everything.',
+      ] },
       { h: 'How quests come to you', list: [
         'The [[people:magic_rock]] brings new quests one at a time, and "New Quest Added!" tells you one is waiting in the log.',
         `At most one new quest arrives every ${OFFER_INTERVAL_MS / 60000} minutes; an urgent one can skip the wait.`,
@@ -1084,6 +1090,9 @@ export const GUIDES = [
       { say: `Once you have ${QUEST_SEARCH_MIN} quests`, ok: () => QUEST_SEARCH_MIN === 8 },
       { say: QUEST_SORTS.map((x) => x.label).join(', '), ok: () => QUEST_SORTS.length === 4 },
       { say: 'Pin to screen. You can pin two', ok: () => says('js/ui/quest-sheet.js', "label: pinned ? 'Unpin' : 'Pin to screen',") && says('js/features/quest-pins-feature.js', 'export const MAX_QUEST_PINS = 2;') },
+      { say: 'Press Track this in the Make window', ok: () => says('js/make-goals.js', "track: 'Track this',") && says('js/features/street-jobs-feature.js', "query?.('trackThis'") && says('js/features/home-tower-feature.js', "query?.('trackThis'") },
+      { say: 'You can track three things at once', ok: () => says('js/make-goals.js', 'export const MAX_MAKE_GOALS = 3;') },
+      { say: 'It counts your pack, your bags and the storage in your own homes', ok: () => says('js/make-goals.js', "counts: 'Counts your pack, bags and home storage.',") },
       { say: 'brings new quests one at a time', ok: () => says('js/quest-offers.js', 'The Magic Rock familiar delivers offers one at a time.') },
       { say: '"New Quest Added!"', ok: () => says('js/features/quest-offers-feature.js', "notice.textContent = 'New Quest Added!';") },
       { say: `every ${OFFER_INTERVAL_MS / 60000} minutes; an urgent one can skip the wait`, ok: () => OFFER_INTERVAL_MS === 5 * 60 * 1000 && says('js/quest-offers.js', 'is_emergency quests skip the wait.') },

@@ -46,6 +46,7 @@
     "ours: == What's new (#745, js/ui/whats-new-window.js; ours: the 2012 client had none) in the same dialog": "whats-new-loading-card",
     "ours: ARRANGE (ours): the readout in the client's small face, the": "nudgery-2-fine-touch",
     "ours: G1246 (ours): a sorted bag's strip shows its sort's icon at": "ours-bag-sort-badge",
+    "ours: I1357 (ours): a goal's card in Classic's own colours.": "make-goals",
     "ours: I699 (ours): the Big Toolbox's 32 slots. A bag of up to 16": "big-toolbox",
     "ours: Snap cards in chat lines (js/snap-links.js, ours): the chat column's panel and rule, its link": "chat-snap-cards",
     "ours: link (js/whats-new.js offerWhatsNewFallback, ours): the": "whats-new-fast-boot-link",
@@ -104,6 +105,7 @@
     "ours: // #894 (I329, ours): Find routes to the nearest vendor that sells": "make-find-vendor",
     "ours: // #894 (I330, ours): the count goes past what you can make now, up": "make-count-over-have",
     "ours: // G1246 (ours, Austin 2026-11-24: Glitch never showed a bag's": "ours-bag-sort-badge",
+    "ours: // I1357 (ours): Track this, for the number chosen": "make-goals",
     "ours: // Lane climblab (ours): a feature that moves the avatar itself (the": "climb-lab",
     "ours: // Lane climblab (ours): the climb lab's street, built on this page": "climb-lab",
     "ours: // Only ours (important): Pixi's own inline size stays, under": "not-an-invention",
@@ -1171,6 +1173,7 @@
     "ours: * nobody could drop), so this is ours (inventions tower-floor-cancel). Starting takes": "tower-floor-cancel",
     "ours: / #1009 (Austin 2026-12-05, js/roof-hatch.js; ours, inventions roof-hatch): the small roof hatch in": "roof-hatch",
     "ours: /** Ours (Austin 2026-12-05): the owner's Cancel on a": "tower-floor-cancel",
+    "ours: // I1357 (ours): Track this lists everything the part takes, in": "make-goals",
     "ours: // Ours (Austin 2026-12-05): the owner may give a": "tower-floor-cancel",
     "ours: // Ours (tower-floor-cancel): the owner's Cancel, on the": "tower-floor-cancel",
     "ours: Cancelling a floor (ours, Austin 2026-12-05)": "tower-floor-cancel",
@@ -1267,6 +1270,7 @@
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
     "ours: I1226 (ours): the hall's sign outside says who the group is": "hall-sign-about",
     "ours: I1328 (ours, Austin 2026-12-30): two players swap homes; a": "home-swap",
+    "ours: I1357 (ours): Track this: what a project's part or a recipe": "make-goals",
     "ours: I414 (ours): the hall's guestbook on its stand in the Hall": "hall-guestbook",
     "ours: I465, I574 (ours): break a compound down, and cook with what is": "hall-guestbook",
     "ours: I699 (ours): the Big Toolbox and its quest, Every Tool in": "hall-guestbook",
@@ -1325,6 +1329,9 @@
     "reimagined: * arms, clear of every fixture there (reimagined placement;": "ours-mail-courier",
     "reimagined: * item letter sent from the station (reimagined trigger, source": "ours-mail-courier",
     "stand-in: * them 999 times; their stand-ins are synth ribbits); one-shot": "synth-stand-in-sounds"
+  },
+  "public/js/features/make-goals-feature.js": {
+    "ours: * I1357 (ours, Austin 2026-12-30): Track this. A goal for a": "make-goals"
   },
   "public/js/features/make-it-yours-feature.js": {
     "ours: * house, and its accept. Ours: Austin 2026-12-19, Explainer": "make-it-yours-quest"
@@ -1637,6 +1644,7 @@
     "ours: // #833 follow-up (ours, inventions project-ask-make): the Make window's": "project-ask-make",
     "ours: // A hall's upgrade (js/group-hall-upgrades.js, ours): no script, no road; the hall street is": "group-hall-upgrades",
     "ours: // Chat 12-04 (ours, inventions project-phase-ency): the page of the": "project-phase-ency",
+    "ours: // I1357 (ours): Track this lists everything the item takes, in": "make-goals",
     "ours: // Lane apttower (ours): a restored tower is no archived upgrade tree;": "apt-tower-restore",
     "ours: // Lane apttower (ours): the apartment towers' restorations, street": "apt-tower-restore",
     "ours: // The hall's name sign on its posts (ours, Grok Bot's hall pack): the @3x file draws at": "group-hall-interior-art",
@@ -2480,6 +2488,9 @@
   "public/js/make-filter-pref.js": {
     "glitch-had-none: * \"Can make now\" box is ours (Glitch had no filter: MakingDialog.as 166 listed every known": "make-can-make-now-filter",
     "ours: * \"Can make now\" box is ours (Glitch had no filter: MakingDialog.as 166": "make-can-make-now-filter"
+  },
+  "public/js/make-goals.js": {
+    "ours: * I1357 (ours, Austin 2026-12-30: \"Three goals at once,": "make-goals"
   },
   "public/js/make-ingredients.js": {
     "invented: * #833 follow-up (ours, inventions project-ask-make): a recipe opened from a street": "project-ask-make",
