@@ -12830,6 +12830,13 @@ html[data-street-cards] .notify-notices { visibility: hidden; }
 .social-log .act-gain { color: var(--c-green-42); font-weight: 700; }
 .social-log .act-loss { color: var(--c-red-45); font-weight: 700; }
 .social-log .act-base { font-weight: 700; }
+.social-earlier { display: flex; justify-content: center; margin: 0 0 var(--sp-2); }
+.social-earlier button {
+  padding: var(--sp-1) var(--sp-4); border: 0; background: none; color: var(--text-muted);
+  font: 700 var(--fs-sm)/var(--lh-snug) var(--font-ui); cursor: pointer;
+}
+.social-earlier button:hover:not(:disabled) { color: var(--text); text-decoration: underline; }
+.social-earlier button:disabled { cursor: default; font-weight: 500; }
 .social-empty, .social-note { margin: var(--sp-3) 0; font-size: var(--fs-sm); color: var(--text-muted); }
 .social-chip {
   min-height: 28px;
@@ -12899,7 +12906,7 @@ button.social-buddy-what { margin: 0; padding: 0; border: 0; background: none; c
   cursor: pointer;
 }
 .social-view-head .mp-emotes, .social-chan-head { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); margin: 0; }
-/* #596: a channel's buttons (Earlier messages, Who is here, Close) wrap whole, never a word inside one, and
+/* #596: a channel's buttons (Who is here, Close) wrap whole, never a word inside one, and
    never wider than the head: the head scrolls up and down only (overflow-x above), so no sideways bar. */
 .social-chan-head button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The "…" (Austin 2026-12-30): one line of buttons over the chat; the rest are its menu (js/ui/social-drawer.js openHeadMenu). */

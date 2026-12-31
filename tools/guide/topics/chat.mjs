@@ -165,7 +165,7 @@ export default {
       demo: {
         online: true,
         q: 'pretendstate=global-now',
-        alt: 'A group chat open in the drawer, with the buttons Earlier messages and Who is here and three dots over it.',
+        alt: 'A group chat open in the drawer, with the button Who is here and three dots over it.',
         setup: [{ click: RAIL('chats') }, { click: '[data-social-chat="group:9901"]' }],
         steps: [
           { say: 'This is a group\'s chat. Click the three dots for more.', point: '[data-groups-more="group:9901"]', done: { see: '[data-player-row="mute"]' } },

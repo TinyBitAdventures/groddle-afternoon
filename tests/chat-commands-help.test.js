@@ -25,10 +25,10 @@ import {
   strayLetterCommand,
 } from '../public/js/slash-commands.js?v=9bec2ec9';
 import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=3392a3bc';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=891f6811';
-import { FEATURES } from '../public/js/features/index.js?v=3f8c42ec';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=0a66b632';
+import { FEATURES } from '../public/js/features/index.js?v=20ab63c9';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=adb697fb';
+import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=e27abd07';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
@@ -272,6 +272,6 @@ describe('G563: a command with a stray letter in front runs', () => {
 describe('Live Help welcome (js/groups.js CHANNEL_WELCOME)', () => {
   it('ends with where to find the commands, and groups-feature adds it on joining', () => {
     assert.equal(CHANNEL_WELCOME.help, 'Ask and answer questions about the game here. Type / in chat for commands.');
-    assert.ok(read('public/js/features/groups-feature.js').includes('if (CHANNEL_WELCOME[ch]) pushLine(chat.lines, { note: true, text: CHANNEL_WELCOME[ch] });'));
+    assert.ok(read('public/js/features/groups-feature.js').includes('if (CHANNEL_WELCOME[ch]) pushLine(chat.lines, { note: true, text: CHANNEL_WELCOME[ch] }, Infinity);'));
   });
 });

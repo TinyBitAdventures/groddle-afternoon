@@ -46,14 +46,14 @@ import {
   oldestAt,
   normalState,
   refusalText,
-} from '../player-im.js?v=3c7b9619';
+} from '../player-im.js?v=4735734c';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { EARLIER_TEXT } from '../groups.js?v=adb697fb';
-import { imKey } from '../chat-reactions.js?v=e2534d9c';
+import { EARLIER_MAX, EARLIER_PAGE, EARLIER_TEXT } from '../groups.js?v=e27abd07';
+import { imKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { chatLines } from '../chat-lines.js?v=1b7abda1';
 import { withoutBoldMarks } from '../chat-style.js?v=ca497465';
-import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=061dd4a0';
-import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
+import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=be7d9768';
+import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { openReportView } from '../note-view.js?v=8406cba4';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=d52afad8';
 
@@ -107,9 +107,6 @@ function createSession(engine, client) {
       h = el('div', { class: 'social-chan-head', 'data-im-head': String(id) });
       const close = el('button', { type: 'button', 'data-im-close': String(id) }, IM_TEXT.close);
       close.addEventListener('click', () => closeConv(id));
-      // The site keeps the conversation for the two of you: scroll back past the server's last lines.
-      const back = el('button', { type: 'button', 'data-im-earlier': String(id) }, EARLIER_TEXT.more);
-      back.addEventListener('click', () => earlier(id, back));
       // Flag / report this IM conversation (participant-consented snapshot sent to administrators).
       const reportBtn = el('button', { type: 'button', 'data-im-report': String(id) }, PLAYER_REPORT_TEXT.verb);
       reportBtn.addEventListener('click', () => {
@@ -125,12 +122,33 @@ function createSession(engine, client) {
         });
         if (view) openReportView(view);
       });
-      h.append(back, reportBtn, close);
+      h.append(reportBtn, close);
       heads.set(id, h);
     }
     h.querySelector('[data-im-report]')?.setAttribute('aria-label', PLAYER_REPORT_TEXT.tip(nameOf(id)));
     h.querySelector('[data-im-close]')?.setAttribute('aria-label', IM_TEXT.closeLabel(nameOf(id)));
     return h;
+  }
+
+  /** The button over a conversation's oldest line, as groups-feature.js topFor: the site keeps it all for the two of you. */
+  const tops = new Map(); // player id -> its button
+  function topFor(id) {
+    let b = tops.get(id);
+    if (!b) {
+      b = el('button', { type: 'button', 'data-im-earlier': String(id) }, EARLIER_TEXT.more);
+      b.addEventListener('click', () => earlier(id, b));
+      tops.set(id, b);
+    }
+    return b;
+  }
+  /** Only the newest lines are held again: the earlier ones can be asked for once more. */
+  function forgetEarlier(c) {
+    c.earlier = false;
+    const b = tops.get(c.id);
+    if (!b) return;
+    b.disabled = false;
+    b.textContent = EARLIER_TEXT.more;
+    delete b.dataset.failed;
   }
 
   function pushNote(c, text) {
@@ -155,24 +173,28 @@ function createSession(engine, client) {
     button.textContent = EARLIER_TEXT.loading;
     let r = null;
     try {
-      r = await getAccount().imEarlier(id, oldestAt(c.lines) || Date.now() + 1);
+      r = await getAccount().imEarlier(id, oldestAt(c.lines) || Date.now() + 1, EARLIER_PAGE);
     } catch {
+      // Said on the button itself, which then waits for a click: scrolling does not ask again by itself.
       button.disabled = false;
-      button.textContent = EARLIER_TEXT.more;
-      pushNote(c, EARLIER_TEXT.failed);
+      button.dataset.failed = '1';
+      button.textContent = EARLIER_TEXT.failed;
       return;
     }
+    if (convs.get(id) !== c) return;
+    delete button.dataset.failed;
+    c.earlier = true;
     c.lines = mergeEarlierIms(c.lines, r?.lines);
     // THREADS: the site's lines say how many replies each has.
     for (const l of c.lines) if (l.th) social?.threads?.summary(imKey(id, l.id), l.th);
-    const done = !r?.more || c.lines.length >= 200;
-    button.disabled = done;
-    button.textContent = done ? EARLIER_TEXT.none : EARLIER_TEXT.more;
+    for (const l of Array.isArray(r?.lines) ? r.lines : []) if (l?.r?.length) social?.reactions?.set(imKey(id, l.id), normalReactions(l.r));
+    button.disabled = !r?.more;
+    button.textContent = r?.more ? EARLIER_TEXT.more : EARLIER_TEXT.none;
     engine.setData?.('imEarlier', `${id}:${c.lines.length}`);
     // #1298: keep local system/refusal notes visible when older history loads (or is empty).
     const existingNotes = (social?.lines?.(imId(id)) || []).filter((l) => l.note);
     const notes = existingNotes.length ? existingNotes : c.notes;
-    social?.setLines(imId(id), [...linesFor(c), ...notes]);
+    social?.setLines(imId(id), [...linesFor(c), ...notes], { all: true });
   }
 
   function conv(id, name = '') {
@@ -192,7 +214,7 @@ function createSession(engine, client) {
     if (!social) return false;
     const cid = imId(c.id);
     const fresh = !social.has(cid);
-    social.channel(cid, channelOpts(c.name, { buddy: isBuddy(c.id), header: headFor(c.id) }));
+    social.channel(cid, channelOpts(c.name, { buddy: isBuddy(c.id), header: headFor(c.id), top: topFor(c.id) }));
     return fresh;
   }
 
@@ -226,11 +248,15 @@ function createSession(engine, client) {
     const keep = new Set(list.map((c) => c.id));
     for (const s of list) {
       const c = conv(s.id, s.name);
-      c.lines = s.lines;
+      // A new connection keeps the earlier lines you were reading, when they still meet the newest ones.
+      const from = oldestAt(s.lines);
+      const meet = c.earlier && from && c.lines.some((l) => l.at >= from);
+      if (!meet) forgetEarlier(c);
+      c.lines = meet ? mergeEarlierIms(s.lines, c.lines.filter((l) => l.at < from)) : s.lines;
       c.online = s.online;
       c.unread = s.unread;
       handOver(c);
-      social?.setLines(imId(c.id), c.notes.length ? [...linesFor(c), ...c.notes] : linesFor(c));
+      social?.setLines(imId(c.id), c.notes.length ? [...linesFor(c), ...c.notes] : linesFor(c), { all: c.earlier === true });
       threadsFor(c);
       social?.setUnread?.(imId(c.id), s.unread);
       if (s.unread && s.lines.some((l) => l.from === c.id)) countTalk(c.id);
@@ -240,6 +266,7 @@ function createSession(engine, client) {
       if (keep.has(id) || (social?.showing === imId(id) && !convs.get(id).lines.length)) continue;
       convs.delete(id);
       heads.delete(id);
+      tops.delete(id);
       social?.drop(imId(id));
     }
     note(`state:${list.length}`);
@@ -253,7 +280,8 @@ function createSession(engine, client) {
     const c = conv(id, msg.with.name);
     if (c.lines.some((l) => l.id === line.id)) return;
     c.lines.push(line);
-    while (c.lines.length > 200) c.lines.shift();
+    if (c.earlier && !social?.readingBack?.(imId(id)) && c.lines.length > EARLIER_MAX) forgetEarlier(c);
+    while (!c.earlier && c.lines.length > EARLIER_MAX) c.lines.shift();
     c.online = msg.with.online === true;
     const mine = line.from === me();
     const fresh = handOver(c);

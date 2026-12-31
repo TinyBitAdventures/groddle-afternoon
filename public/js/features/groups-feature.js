@@ -76,7 +76,7 @@
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fc87e4ae';
-import { createMinnAccount } from '../minn-account.js?v=f4cadf59';
+import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { askWithTick } from '../ui/ask-tick.js?v=787e4448';
 import { BUDDY_CHAT_TEXT, buddyChatLabel, isBuddyChat, openBuddyChat } from '../buddy-chats.js?v=74ceb18c';
 import { saveStore } from '../save-store.js?v=26cb01ad';
@@ -113,23 +113,25 @@ import {
   drawerChat,
   tabCommand,
   EARLIER_MAX,
+  EARLIER_PAGE,
   EARLIER_TEXT,
   historyKey,
   mergeEarlier,
+  keepEarlier,
   oldestLid,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=adb697fb';
+} from '../groups.js?v=e27abd07';
 import { webMark } from '../name-marks.js?v=67512463';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
-import { appendLinkedText } from '../chat-links.js?v=abc82c0a';
-import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
+import { appendLinkedText } from '../chat-links.js?v=f75aaa2a';
+import { lineKey as reactKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=061dd4a0';
+import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=be7d9768';
 import { HELPER_TEXT, dressSlow, mayHide, slowOf, slowUntil } from '../chat-helpers.js?v=531880be';
 import { createPlaces } from '../chat-places.js?v=529a564d';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
+import { avatarOf } from '../ui/buddy-face.js?v=21ab86ac';
 
 /** hallux #8: the empty list's way to the Group Halls guide (only while halls are on). */
 function hallGuideLink() {
@@ -349,12 +351,6 @@ function createSession(engine, client) {
         });
         h.append(more);
       }
-      if (historyKey(channel)) {
-        // The site keeps every line: scroll back past the server's last CHAT_LINES (ChatHistory).
-        const e = el('button', { type: 'button', 'data-groups-earlier': channel }, EARLIER_TEXT.more);
-        e.addEventListener('click', () => earlier(channel, e));
-        h.prepend(e);
-      }
       // I922: slow mode, for the team and its chat helpers.
       if (deletableChannel(channel)) {
         const sl = el('button', { type: 'button', 'data-groups-slow': channel, hidden: true }, HELPER_TEXT.slow);
@@ -461,6 +457,30 @@ function createSession(engine, client) {
       },
     });
   }
+  /**
+   * The button over a chat's oldest line: the site keeps every line (ChatHistory), so scrolling up to it brings in the
+   * ones before (social-drawer.js `top`), all the way to the chat's first.
+   */
+  const tops = new Map(); // channel -> its button
+  function topFor(channel) {
+    if (!historyKey(channel)) return null;
+    let b = tops.get(channel);
+    if (!b) {
+      b = el('button', { type: 'button', 'data-groups-earlier': channel }, EARLIER_TEXT.more);
+      b.addEventListener('click', () => earlier(channel, b));
+      tops.set(channel, b);
+    }
+    return b;
+  }
+  /** Only the newest lines are held again: the earlier ones can be asked for once more. */
+  function forgetEarlier(channel, chat) {
+    chat.earlier = false;
+    const b = tops.get(channel);
+    if (!b) return;
+    b.disabled = false;
+    b.textContent = EARLIER_TEXT.more;
+    delete b.dataset.failed;
+  }
   /** Brings in the lines before the oldest one shown, from the site's kept history. */
   async function earlier(channel, button) {
     const chat = chats.get(channel);
@@ -469,23 +489,29 @@ function createSession(engine, client) {
     button.textContent = EARLIER_TEXT.loading;
     let r = null;
     try {
-      r = await account.chatEarlier(historyKey(channel), oldestLid(chat.lines) || Number.MAX_SAFE_INTEGER);
+      r = await account.chatEarlier(historyKey(channel), oldestLid(chat.lines) || Number.MAX_SAFE_INTEGER, EARLIER_PAGE);
     } catch {
+      // Said on the button itself, which then waits for a click: scrolling does not ask again by itself.
       button.disabled = false;
-      button.textContent = EARLIER_TEXT.more;
-      addNote(channel, EARLIER_TEXT.failed);
+      button.dataset.failed = '1';
+      button.textContent = EARLIER_TEXT.failed;
       return;
     }
+    if (chats.get(channel) !== chat) return;
+    delete button.dataset.failed;
     chat.earlier = true;
-    // THREADS: the site's lines say how many replies each has.
-    for (const raw of Array.isArray(r?.lines) ? r.lines : []) if (raw?.th) social?.threads?.summary(reactKey(raw.lid), raw.th);
-    chat.lines = mergeEarlier(chat.lines, r?.lines, { hidden: (id) => id !== userId() && Boolean(engine.query?.('realtimeHidden', id)) });
-    const done = !r?.more || chat.lines.length >= EARLIER_MAX;
-    button.disabled = done;
-    button.textContent = done ? EARLIER_TEXT.none : EARLIER_TEXT.more;
+    const hidden = (id) => id !== userId() && Boolean(engine.query?.('realtimeHidden', id));
+    for (const raw of Array.isArray(r?.lines) ? r.lines : []) {
+      // THREADS: the site's lines say how many replies each has; REACTIONS: and who reacted.
+      if (raw?.th) social?.threads?.summary(reactKey(raw.lid), raw.th);
+      if (raw?.r?.length) social?.reactions?.set(reactKey(raw.lid), normalReactions(raw.r, { hidden }));
+    }
+    chat.lines = mergeEarlier(chat.lines, r?.lines, { hidden });
+    button.disabled = !r?.more;
+    button.textContent = r?.more ? EARLIER_TEXT.more : EARLIER_TEXT.none;
     engine.setData?.('groupsEarlier', `${channel}:${chat.lines.length}`);
     if (channel === tab) renderBox();
-    social?.setLines(channel, chat.lines.map(drawerLine));
+    social?.setLines(channel, chat.lines.map(drawerLine), { all: true });
   }
   /** A group's member count, for the note by its name in the drawer's Chats list. */
   function membersNote(ch) {
@@ -523,7 +549,7 @@ function createSession(engine, client) {
       if (handed.get(ch) === sig && social.has(ch)) return;
       handed.set(ch, sig);
       // THREADS: every channel and group line takes replies (features/chat-threads-feature.js).
-      social.channel(ch, { label, header: head, placeholder: state ? `${state} to ${label}` : chatPlaceholder(ch, label), inputLabel: label, order: 30 + i, empty: 'Nobody has said anything here yet.', note, threads: true, muted, ...(isBuddyChat(groupIdOf(ch)) ? { section: 'private' } : {}), ...(ch === 'help' ? { initial: '?' } : {}) });
+      social.channel(ch, { label, header: head, top: topFor(ch), placeholder: state ? `${state} to ${label}` : chatPlaceholder(ch, label), inputLabel: label, order: 30 + i, empty: 'Nobody has said anything here yet.', note, threads: true, muted, ...(isBuddyChat(groupIdOf(ch)) ? { section: 'private' } : {}), ...(ch === 'help' ? { initial: '?' } : {}) });
       social.setLines(ch, (chats.get(ch)?.lines || []).map(drawerLine));
     });
     for (const ch of [...handed.keys()]) {
@@ -2036,8 +2062,8 @@ function createSession(engine, client) {
     allowed?.open.add(ch);
     const chat = chatOf(ch);
     const before = chat.mark;
+    const held = chat.earlier ? chat.lines : [];
     chat.lines = [];
-    chat.earlier = false;
     for (const raw of Array.isArray(msg.history) ? msg.history : []) {
       // G656: the server's own notices (channels.go notice: the featured street project) are kept as notes.
       if (raw?.note === true && raw.text) {
@@ -2048,8 +2074,13 @@ function createSession(engine, client) {
       const line = chatLine(raw);
       if (line && !engine.query?.('realtimeHidden', line.id)) pushLine(chat.lines, line);
     }
+    // A new connection keeps the earlier lines you were reading, when they still meet the newest ones.
+    const kept = keepEarlier(held, chat.lines);
+    if (kept === chat.lines) forgetEarlier(ch, chat);
+    else chat.lines = kept;
+    const all = { all: chat.earlier === true };
     // CMDHELP: Live Help's welcome, after its history (groups.js CHANNEL_WELCOME).
-    if (CHANNEL_WELCOME[ch]) pushLine(chat.lines, { note: true, text: CHANNEL_WELCOME[ch] });
+    if (CHANNEL_WELCOME[ch]) pushLine(chat.lines, { note: true, text: CHANNEL_WELCOME[ch] }, Infinity);
     // #910: lines said while you were away (asleep, offline, reloading) are news, as lines said now are.
     // I1341: counted from the place on the account when there is one, else from the last line held here.
     const lid = placesIn ? placeOf(ch) : 0;
@@ -2061,7 +2092,7 @@ function createSession(engine, client) {
     renderTabs();
     if (lid) {
       social?.newSince?.(ch, 0);
-      social?.setLines(ch, chat.lines.map(drawerLine));
+      social?.setLines(ch, chat.lines.map(drawerLine), all);
       const n = Math.max(fresh, counted.get(ch) || 0);
       counted.delete(ch);
       chat.unread = ch === tab ? 0 : n;
@@ -2069,7 +2100,7 @@ function createSession(engine, client) {
       renderTabs();
       return;
     }
-    social?.setLines(ch, chat.lines.map(drawerLine));
+    social?.setLines(ch, chat.lines.map(drawerLine), all);
     if (fresh && social?.unread) social.setUnread?.(ch, social.unread(ch) + fresh);
   });
   client.on('msg:channel_left', (msg) => {
@@ -2091,8 +2122,9 @@ function createSession(engine, client) {
     // The original's client drops an ignored player's lines (RightSideManager.as:218-223).
     if (line.id !== userId() && engine.query?.('realtimeHidden', line.id)) return;
     const chat = chats.get(ch);
-    // Earlier lines brought in stay while the chat is open (up to EARLIER_MAX).
-    pushLine(chat.lines, line, chat.earlier ? EARLIER_MAX : undefined);
+    // Earlier lines brought in stay while you read back; at the newest line again, only the last EARLIER_MAX do.
+    if (chat.earlier && !social?.readingBack?.(ch) && chat.lines.length >= EARLIER_MAX) forgetEarlier(ch, chat);
+    pushLine(chat.lines, line, chat.earlier ? Infinity : EARLIER_MAX);
     chat.mark = lineMark([line], chat.mark);
     rememberSoon();
     lastSaid = `${ch}|${line.name}|${line.text}`;

@@ -12,7 +12,7 @@
 
 import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=bbb92ee0';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=d93172fe';
+import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=d0290b56';
 import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=69600f67';
 import { buddyChatLabel, isBuddyChat, normalizeBuddyChats } from './buddy-chats.js?v=74ceb18c';
 import { helpOf } from './chat-helpers.js?v=531880be';
@@ -559,8 +559,15 @@ export function newerThan(lines, mark, me = 0) {
  */
 export const EARLIER_TEXT = Object.freeze({ more: 'Earlier messages', loading: 'Loading', none: 'No earlier messages', failed: 'Earlier messages did not load. Try again.' });
 
-/** How many lines a chat holds once earlier ones are brought in (the drawer's LINE_LIMIT). */
+/**
+ * How many lines a chat holds while you follow it (the drawer's LINE_LIMIT). Scrolling back has no limit (Austin
+ * 2026-12-31: "I'd like folks to have full historical access"): the earlier lines stay while you read them, and go
+ * once you are back at the newest one.
+ */
 export const EARLIER_MAX = 200;
+
+/** How many earlier lines one ask brings (the site's most, ChatHistory PAGE_MAX). */
+export const EARLIER_PAGE = 100;
 
 /** PURE: the site's word for a chat ('global', 'help', 'trade', 'group-12'), or '' (Local, party). */
 export function historyKey(channel) {
@@ -573,7 +580,7 @@ export function historyKey(channel) {
  * PURE: older lines from the site (newest first, as it answers) put before a chat's lines, oldest
  * first: each line once (by lid), none `hidden(id)` says you block, at most max (the newest kept).
  */
-export function mergeEarlier(lines, older, { max = EARLIER_MAX, hidden = () => false } = {}) {
+export function mergeEarlier(lines, older, { max = Infinity, hidden = () => false } = {}) {
   const have = new Set(lines.filter((l) => l.lid).map((l) => l.lid));
   const add = [];
   for (const raw of Array.isArray(older) ? older : []) {
@@ -585,6 +592,16 @@ export function mergeEarlier(lines, older, { max = EARLIER_MAX, hidden = () => f
   add.sort((a, b) => a.lid - b.lid);
   const out = [...add, ...lines];
   return out.length > max ? out.slice(out.length - max) : out;
+}
+
+/**
+ * PURE: the earlier lines still held (`held`) put back before a chat's newest ones (`lines`, as the server sends them
+ * on a new connection), when the two meet: with a gap between them, only the newest ones.
+ */
+export function keepEarlier(held, lines) {
+  const from = oldestLid(lines);
+  if (!from || !held.some((l) => l.lid >= from)) return lines;
+  return [...held.filter((l) => l.lid && l.lid < from), ...lines];
 }
 
 /** PURE: the lid to ask before: the oldest line's, 0 when there is none. */

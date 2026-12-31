@@ -112,15 +112,15 @@
  * socialChats (the list's ids in order), socialUnread (id:n,... for every tab and conversation with
  * news, chats:n the Chats total); window.groddleSocial.
  */
-import { colorizeAmounts } from '../notify-view.js?v=01842c3e';
+import { colorizeAmounts } from '../notify-view.js?v=8bc5c9cd';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=b9bc25fb';
-import { IM_VERB_ID } from '../player-im.js?v=3c7b9619';
+import { IM_VERB_ID } from '../player-im.js?v=4735734c';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
-import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=abc82c0a';
+import { appendLinkedText, linkifyTextNodes, quoteOf, spoilerCommand, withoutBoldMarks } from '../chat-links.js?v=f75aaa2a';
 import { EXTRAS_TEXT } from '../chat-extras.js?v=7918266b';
 import { isTeam, onNameMarks, statusControl, statusNode, teamMark, webMark } from '../name-marks.js?v=67512463';
 import { NAME_COLOUR_TEXT, nameColourOfRow, nameColourRows, onNamePicks, playerNameSlot } from '../name-colours.js?v=1a560485';
-import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=d93172fe';
+import { bindChatInput, newLineButton, putSlash } from './chat-input.js?v=d0290b56';
 import { bindCommandList } from './command-list.js?v=80b4252b';
 import { bindChatPicker } from './chat-picker.js?v=3d4b04e5';
 import { callsMe, knownNames, myName, noteName, setMyName } from '../chat-mentions.js?v=3adc784d';
@@ -129,11 +129,11 @@ import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from 
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { sameWords } from '../chat-reactions.js?v=e2534d9c';
 import { THREAD_TEXT, mergeReplies, normalSummary, summaryText } from '../chat-threads.js?v=6357fce1';
-import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
-import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
+import { buddyFaceUrl } from '../buddy-list.js?v=cf1b1f9d';
+import { avatarOf, createBuddyFaces } from './buddy-face.js?v=21ab86ac';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=061dd4a0';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=be7d9768';
 import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=b2348885';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
@@ -1225,6 +1225,10 @@ export function mountSocialDrawer({
       lines: was?.lines || [],
       unread: was?.unread || 0,
       header: opts.header === undefined ? was?.header || null : opts.header,
+      /** A button over its oldest line that brings in the ones before; scrolling up to it presses it. */
+      top: opts.top === undefined ? was?.top || null : opts.top,
+      /** Every line is kept: you are reading back (setLines all), until a new line finds you at the end again. */
+      all: was?.all || false,
       prefix: opts.prefix ?? was?.prefix ?? '',
       placeholder: opts.placeholder ?? was?.placeholder ?? '',
       inputLabel: opts.inputLabel ?? was?.inputLabel ?? opts.label ?? was?.label ?? id,
@@ -2168,6 +2172,45 @@ export function mountSocialDrawer({
     keepLogEnd();
   }
 
+  /** The row a chat's own button for its earlier lines stands in, the first in the log. */
+  const topRows = new WeakMap();
+  function topRow(button) {
+    let row = topRows.get(button);
+    if (!row) {
+      row = el('div', { class: 'social-earlier' });
+      row.append(button);
+      topRows.set(button, row);
+    }
+    return row;
+  }
+  /** The first line you can see in the log, and where it stands. */
+  function firstShown() {
+    if (typeof log.getBoundingClientRect !== 'function') return null;
+    const edge = log.getBoundingClientRect().top;
+    let lo = 0;
+    const rows = log.children;
+    let hi = rows.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (rows[mid].getBoundingClientRect().bottom > edge) hi = mid;
+      else lo = mid + 1;
+    }
+    // A line somebody said: a time line over it may go when earlier ones come in, and the button moves up.
+    while (rows[lo + 1] && !rows[lo].classList.contains('social-msg')) lo += 1;
+    return rows[lo] ? { node: rows[lo], top: rows[lo].getBoundingClientRect().top } : null;
+  }
+  /** Whether a chat is on show with its newest line out of sight (or one of its threads open). */
+  function readingBack(id) {
+    if (!open || tab !== id) return false;
+    return Boolean(thread && thread.chat === id) || log.scrollHeight - log.scrollTop - log.clientHeight >= 24;
+  }
+  /** Near the top of what a chat holds: bring in the lines before. A button that failed waits for a click. */
+  function askEarlier() {
+    const t = current();
+    if (!t?.top || t.top.disabled || t.top.dataset?.failed || thread || log.scrollTop > log.clientHeight || !log.contains(t.top)) return;
+    t.top.click();
+  }
+
   function renderView() {
     const t = current();
     drawTyping();
@@ -2228,6 +2271,7 @@ export function mountSocialDrawer({
             return row;
           } })
         : t.empty ? [el('p', { class: 'social-empty' }, t.empty)] : [];
+      if (t.top && t.lines.length) nodes.unshift(topRow(t.top));
       log.setAttribute('aria-live', 'polite');
     }
     // #646: the buddy list keeps its place while it redraws (people coming and going).
@@ -2238,8 +2282,14 @@ export function mountSocialDrawer({
       if (i > 0 && nodes[i - 1].dataset?.socialTime !== undefined) i -= 1;
       nodes.splice(i, 0, newLine);
     }
+    // Reading back, the line at the top of the log stays there when earlier ones come in above it.
+    const hold = !atEnd && !log.dataset.jump && log.dataset.socialLog === t.id && log.firstElementChild ? firstShown() : null;
     // Only the rows that changed are touched: a selection in the others stays (Cmd+C copies it).
     reconcileChildren(log, nodes);
+    if (hold?.node.isConnected) {
+      const moved = hold.node.getBoundingClientRect().top - hold.top;
+      if (Math.abs(moved) >= 1) log.scrollTop += moved;
+    }
     log.setAttribute('aria-label', th ? `${THREAD_TEXT.head} in ${t.label}` : t.kind === 'activity' ? 'Activity log' : t.kind === 'buddies' ? 'Buddies' : t.kind === 'chats' ? 'Chats' : `${t.label} chat`);
     log.setAttribute('role', t.kind === 'chats' ? 'region' : 'log');
     // The list's rows take the keyboard themselves: Tab from the row of tabs lands on the first.
@@ -2840,6 +2890,7 @@ export function mountSocialDrawer({
       return;
     }
     logAtEnd = atEnd;
+    if (!atEnd) askEarlier();
   });
   if (typeof globalThis.ResizeObserver === 'function') new globalThis.ResizeObserver(keepLogEnd).observe(log);
   globalThis.visualViewport?.addEventListener?.('resize', keepLogEnd);
@@ -3250,7 +3301,8 @@ export function mountSocialDrawer({
       if (!t || t.kind !== 'chat') return false;
       const l = normal(line);
       t.lines.push(l);
-      trim(t.lines);
+      if (t.lines.length > LINE_LIMIT && !readingBack(id)) t.all = false;
+      if (!t.all) trim(t.lines);
       // A server note (the roster line on joining, "X has joined") is not news: only a player's line counts.
       if (!l.mine && !l.note && !visible(id)) t.unread += 1;
       called(l, t, visible(id));
@@ -3388,14 +3440,16 @@ export function mountSocialDrawer({
     headMenu: openHeadMenu,
     /** Whether this press just shut the drawer's menu (its opener then leaves it shut). */
     menuShutBy: (at) => contextMenu?.()?.closedByPressAt?.() === at,
-    setLines(id, lines = []) {
+    setLines(id, lines = [], { all } = {}) {
       const t = tabs.get(id);
       if (!t || t.kind !== 'chat') return false;
+      if (all !== undefined) t.all = all;
       t.lines = lines.map(normal);
-      trim(t.lines);
+      if (!t.all) trim(t.lines);
       render();
       return true;
     },
+    readingBack,
     /** A conversation's unread count as its owner knows it (an IM's kept on the server); none while it shows. */
     setUnread(id, n) {
       const t = tabs.get(id);

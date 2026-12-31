@@ -1795,7 +1795,7 @@
 :root[data-ui="classic"] .social-drawer .social-chat-row[data-section="private"]:not([data-social-chat="party"]) .social-chat-av { width: calc(16 * var(--cu)); height: calc(16 * var(--cu)); font: 700 var(--fs-classic-count)/var(--lh-none) var(--font-classic-body); }
 :root[data-ui="classic"] .social-drawer .social-chat-name { color: var(--c-classic-online-text); font: 700 calc(var(--fs-classic-contact) * var(--cu-n, 1))/calc(18 * var(--cu)) var(--font-classic-count); }
 :root[data-ui="classic"] .social-drawer .social-chat-row.is-unread .social-chat-label { color: var(--c-classic-link); }
-/* Classic's chat column is 230 px inside: Earlier messages, Who is here and the "…" stay on one line. */
+/* Classic's chat column is 230 px inside: Who is here and the "…" stay on one line. */
 :root[data-ui="classic"] .social-drawer .social-chan-head { gap: var(--sp-1); }
 :root[data-ui="classic"] .social-drawer .social-chan-head button { padding: 0 var(--sp-3); }
 :root[data-ui="classic"] .social-drawer .social-chan-head .social-head-more { width: 28px; padding: 0; }

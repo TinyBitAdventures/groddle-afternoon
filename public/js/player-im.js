@@ -24,7 +24,7 @@
  */
 
 import { imKey } from './chat-reactions.js?v=e2534d9c';
-import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=d93172fe';
+import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=d0290b56';
 
 /** A conversation's id in the Social drawer: im:<player id>. */
 export const IM_PREFIX = 'im:';
@@ -173,7 +173,7 @@ export function imVerb({ id, blocked = false } = {}) {
 }
 
 /** PURE: the drawer's options for a conversation (social.channel). */
-export function channelOpts(name, { buddy = false, header = null } = {}) {
+export function channelOpts(name, { buddy = false, header = null, top = null } = {}) {
   const n = cleanName(name) || IM_TEXT.someone;
   return {
     label: n,
@@ -186,18 +186,16 @@ export function channelOpts(name, { buddy = false, header = null } = {}) {
     // THREADS: a line of the conversation takes replies, the two of you only.
     threads: true,
     ...(header ? { header } : {}),
+    ...(top ? { top } : {}),
   };
 }
-
-/** How many lines a conversation holds once earlier ones are brought in (the drawer's LINE_LIMIT). */
-export const IM_EARLIER_MAX = 200;
 
 /**
  * PURE: older IM lines from the site (groddle-afternoon-site src/ChatHistory.php, GET chat/ims/<with>,
  * newest first) put before a conversation's lines, oldest first: each line once (by id and time),
  * at most max (the newest kept).
  */
-export function mergeEarlierIms(lines, older, max = IM_EARLIER_MAX) {
+export function mergeEarlierIms(lines, older, max = Infinity) {
   const key = (l) => `${l.id}:${l.at}`;
   const have = new Set(lines.map(key));
   const add = [];

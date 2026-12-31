@@ -18,13 +18,13 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { HAS_SITE, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { reactionsFile, reactionsJson } from '../tools/build-reactions.mjs';
-import { linkSegments } from '../public/js/chat-links.js?v=abc82c0a';
+import { linkSegments } from '../public/js/chat-links.js?v=f75aaa2a';
 import { NAMES_SHOWN, PICKER_COLUMNS, REACTIONS, pickerMove } from '../public/js/chat-reactions.js?v=e2534d9c';
 import { NOTICE_MAX, communityNoticeHtml, communityNoticesFrom, normalCommunityNotice } from '../public/js/community-notices.js?v=f676c372';
-import { EARLIER_MAX, chatLine, historyKey, mergeEarlier, oldestLid } from '../public/js/groups.js?v=adb697fb';
+import { chatLine, historyKey, keepEarlier, mergeEarlier, oldestLid } from '../public/js/groups.js?v=e27abd07';
 import { WEB_MARK, webMark } from '../public/js/name-marks.js?v=67512463';
-import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=3c7b9619';
-import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=6b13a4c1';
+import { mergeEarlierIms, oldestAt } from '../public/js/player-im.js?v=4735734c';
+import { communityMpFeature, createCommunitySession } from '../public/js/features/community-mp-feature.js?v=b35829e3';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -326,10 +326,13 @@ describe('the game\'s chat kept for good, on the website and in the drawer (Chat
     assert.deepEqual(mergeEarlier(have, site).map((l) => l.lid), [10, 20, 30, 40]);
     assert.deepEqual(mergeEarlier(have, site, { hidden: (id) => id === 11 }).map((l) => l.lid), [10, 30, 40]);
     const many = Array.from({ length: 300 }, (_, i) => ({ lid: i + 1, id: 7, name: 'Ada', text: 'x', at: i }));
-    assert.equal(mergeEarlier([], many).length, EARLIER_MAX);
+    assert.equal(mergeEarlier([], many).length, 300, 'no limit on how far back you read');
+    const was = mergeEarlier(have, site);
+    assert.deepEqual(keepEarlier(was, have).map((l) => l.lid), [10, 20, 30, 40], 'a new connection keeps what you were reading');
+    assert.deepEqual(keepEarlier(was, [{ lid: 50 }]).map((l) => l.lid), [50], 'but never with a gap in it');
     const feature = read('public/js/features/groups-feature.js');
     assert.match(feature, /account\.chatEarlier\(historyKey\(channel\), oldestLid\(chat\.lines\)/);
-    assert.match(feature, /pushLine\(chat\.lines, line, chat\.earlier \? EARLIER_MAX : undefined\)/, 'new lines do not push the earlier ones out at once');
+    assert.match(feature, /pushLine\(chat\.lines, line, chat\.earlier \? Infinity : EARLIER_MAX\)/, 'new lines do not push the earlier ones out while you read them');
   });
 
   it('earlier IM lines come from the site for the conversation, by id and time', () => {
