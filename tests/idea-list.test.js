@@ -79,6 +79,14 @@ describe('The Idea List: the store, the Yours join and the checks (php, throwawa
     assert.deepEqual(r.asked, ['', 'Asked by 1 player', 'Asked by 1,400 players']);
   });
 
+  it('All leaves out what is already in the game until asked, and a search says how many it left out (Austin 2026-12-30)', () => {
+    assert.deepEqual(r.notInGame, { nums: [4, 3, 2], total: 3 });
+    assert.deepEqual(r.hiddenWords, ['1 more match is already in the game.', '1,200 more matches are already in the game.']);
+    const page = src('src/IdeaListPages.php');
+    assert.ok(page.includes("$unbuilt = $tab === 'all' && !$built;"), 'In the game and Yours always show it');
+    assert.ok(page.includes('name="built" value="1" data-idea-built=""'));
+  });
+
   it('an idea shows today and then the idea, from the list\'s own folder only', () => {
     assert.deepEqual(r.picturesOf.map((p) => p.label), ['Today', 'The idea']);
     assert.deepEqual(r.picturesOfBuilt, ['Before', 'The idea']);
@@ -237,10 +245,11 @@ describe('An idea\'s pictures open over the page, on the site and in the game (A
 describe('The Idea List in the game (Austin 2026-12-30)', () => {
   const read = (f) => readFileSync(join(root, f), 'utf8');
   it('asks for only what is not the list\'s usual, and links the same page on the site', async () => {
-    const { ideaQuery, ideaPageHref, isIdeaListLink } = await import('../public/js/ui/idea-list-window.js?v=bb30fbf9');
+    const { ideaQuery, ideaPageHref, isIdeaListLink } = await import('../public/js/ui/idea-list-window.js?v=3fad800e');
     assert.equal(ideaQuery(), 'idea-list');
     assert.equal(ideaQuery({ tab: 'all', sort: 'asked', page: 1, q: '  ' }), 'idea-list?tab=all');
     assert.equal(ideaQuery({ tab: 'planned', area: 'UI', q: ' a&b ', sort: 'new', pics: true, page: 3 }), 'idea-list?tab=planned&area=UI&q=a%26b&sort=new&pics=1&page=3');
+    assert.equal(ideaQuery({ tab: 'all', built: true }), 'idea-list?tab=all&built=1');
     assert.equal(ideaPageHref({ tab: 'built' }), '/chat/idea-list/?tab=built');
     const link = (href) => ({ getAttribute: () => href });
     const base = 'https://groddle.localhost/';

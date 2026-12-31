@@ -2,8 +2,8 @@
  * The Idea List in the game (Austin 2026-12-30: "Allow folks to access the idea list in-game through a large model
  * popup (maybe not covering the chat/social features)"). Ours: Glitch had no such list. The same list as the
  * website's /chat/idea-list/, from the same query (groddle-afternoon-site src/IdeaListPages.php,
- * GET groddle/v1/idea-list): the tabs by where an idea stands, search, area, order, With pictures, how many players
- * asked, and each idea's sketches in the same viewer (js/ui/idea-pictures.js).
+ * GET groddle/v1/idea-list): the tabs by where an idea stands, search, area, order, With pictures, In the game too (All
+ * leaves out what is already in the game until it is ticked), how many players asked, and each idea's sketches in the same viewer (js/ui/idea-pictures.js).
  *
  * It is the social windows' shell (js/ui/social-window.js), larger, laid over the street only: it ends where the
  * Social drawer (or its rail) starts, --inset-r, and it is not modal, so nothing dims and chat can be read and
@@ -24,6 +24,9 @@ export const IDEA_WINDOW_TEXT = Object.freeze({
   everyArea: 'Every area',
   sort: 'Sort by',
   pics: 'With pictures',
+  built: 'In the game too',
+  builtTip: 'Also show the ideas already in the game',
+  showBuilt: 'Show them',
   send: 'Send a report',
   sendTip: 'Every idea sent in a report is added to this list',
   loading: 'Loading the ideas',
@@ -42,12 +45,16 @@ export const IDEA_WINDOW_TEXT = Object.freeze({
 
 const STYLE = `
 :root:not(.touch-phone) .idl-shade.sw-shade { position: absolute; inset: 0 var(--inset-r, 0px) 0 0; background: none; pointer-events: none; }
-:root[data-ui]:not(.touch-phone) .idl-shade .idl-win { width: min(900px, 100%); height: min(780px, 100%); pointer-events: auto; }
+:root[data-ui]:not(.touch-phone) .idl-shade .idl-win { width: min(960px, 100%); height: min(780px, 100%); pointer-events: auto; }
 .idl-win .idl-tabs { overflow-x: auto; scrollbar-width: thin; }
 .idl-win .idl-tabs button { flex: 1 0 auto; }
 .idl-win .idl-body { container-type: inline-size; padding: 0 var(--sp-6) var(--sp-6); }
+.idl-tools .sw-search { flex: 1 1 150px; min-width: 0; }
+.idl-win .idl-tools .sw-search input:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
 .idl-tools > .combo { flex: 0 0 148px; width: 148px; max-width: none; }
 .idl-check { display: inline-flex; align-items: center; gap: var(--sp-3); height: 34px; box-sizing: border-box; padding: 0 var(--sp-6); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); font-size: var(--fs-md); font-weight: var(--fw-bold); cursor: pointer; white-space: nowrap; }
+.idl-check[hidden] { display: none; }
+.idl-hidden { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5); margin: 0; padding: var(--sp-4) var(--sp-2); color: var(--text-muted); font-size: var(--fs-md); }
 .idl-check input { margin: 0; accent-color: var(--accent); }
 .idl-check:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .idl-list { list-style: none; margin: 0; padding: 0; }
@@ -86,13 +93,14 @@ const STYLE = `
 const CHIP = { built: 'on', planned: 'acc' };
 
 /** The words asked of the site: only what isn't its default, so the address stays short. */
-export function ideaQuery({ tab = '', area = '', q = '', sort = '', pics = false, page = 1 } = {}) {
+export function ideaQuery({ tab = '', area = '', q = '', sort = '', pics = false, built = false, page = 1 } = {}) {
   const p = new URLSearchParams();
   if (tab) p.set('tab', tab);
   if (area) p.set('area', area);
   if (q.trim()) p.set('q', q.trim().slice(0, 80));
   if (sort && sort !== 'asked') p.set('sort', sort);
   if (pics) p.set('pics', '1');
+  if (built) p.set('built', '1');
   if (page > 1) p.set('page', String(page));
   const s = p.toString();
   return `idea-list${s ? `?${s}` : ''}`;
@@ -119,7 +127,7 @@ export function isIdeaListLink(a, base = globalThis.document?.baseURI) {
  */
 export function createIdeaListWindow({ load, report = null, doc = globalThis.document } = {}) {
   const T = IDEA_WINDOW_TEXT;
-  const at = { tab: '', area: '', q: '', sort: 'asked', pics: false, page: 1 };
+  const at = { tab: '', area: '', q: '', sort: 'asked', pics: false, built: false, page: 1 };
   let sw = null;
   let seg = null;
   let asked = 0;
@@ -168,8 +176,8 @@ export function createIdeaListWindow({ load, report = null, doc = globalThis.doc
     fill(parts.area, data.areas, data.area);
     fill(parts.sort, data.sorts, data.sort);
     Object.assign(at, { tab: data.tab, page: data.page });
-    const count = (id) => Number(data.tabs.find((t) => t.id === id)?.count) || 0;
-    sw.setMeta(T.meta(count('all'), count('built')));
+    sw.setMeta(T.meta(Number(data.every) || 0, Number(data.inGame) || 0));
+    parts.built.hidden = data.tab !== 'all';
     const rows = data.ideas.map(row);
     parts.more?.remove();
     parts.more = null;
@@ -181,6 +189,11 @@ export function createIdeaListWindow({ load, report = null, doc = globalThis.doc
       parts.list = swEl('ul', { class: 'idl-list' });
       parts.list.append(...rows);
       parts.body.replaceChildren(rows.length ? parts.list : swEmpty('search', T.none, T.noneLine, null, { 'data-idea-none': '' }));
+      if (data.hiddenWords) {
+        const line = swEl('p', { class: 'idl-hidden', 'data-idea-hidden': '' }, `${data.hiddenWords} `);
+        line.append(swBtn(T.showBuilt, { run: () => { parts.built.querySelector('input').checked = true; pick({ built: true }); } }));
+        parts.body.prepend(line);
+      }
       parts.body.scrollTop = 0;
     }
     sw.say('main', data.total ? T.shown(shown, data.total) : '');
@@ -271,11 +284,16 @@ export function createIdeaListWindow({ load, report = null, doc = globalThis.doc
     parts.area.addEventListener('change', () => pick({ area: parts.area.value }));
     parts.sort = swEl('select', { 'aria-label': T.sort, 'data-idea-sort': '' });
     parts.sort.addEventListener('change', () => pick({ sort: parts.sort.value }));
-    const only = swEl('label', { class: 'idl-check' });
-    const box = swEl('input', { type: 'checkbox', 'data-idea-pics-only': '' });
-    box.addEventListener('change', () => pick({ pics: box.checked }));
-    only.append(box, doc.createTextNode(T.pics));
-    tools.append(find.el, parts.area, parts.sort, only);
+    const check = (words, attr, run, title = false) => {
+      const label = swEl('label', { class: 'idl-check', title });
+      const box = swEl('input', { type: 'checkbox', [attr]: '' });
+      box.addEventListener('change', () => run(box.checked));
+      label.append(box, doc.createTextNode(words));
+      return label;
+    };
+    const only = check(T.pics, 'data-idea-pics-only', (on) => pick({ pics: on }));
+    parts.built = check(T.built, 'data-idea-built', (on) => pick({ built: on }), T.builtTip);
+    tools.append(find.el, parts.area, parts.sort, only, parts.built);
     if (report) tools.append(swBtn(T.send, { kind: 'primary', cls: 'idl-send', attrs: { title: T.sendTip, 'data-idea-report': '' }, run: () => { opener = null; close(); report(); } }));
   };
 

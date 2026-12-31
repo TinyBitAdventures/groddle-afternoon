@@ -72,6 +72,9 @@ try {
         $out['orders'][$sort] = $ids(IdeaList::page($db, null, '', '', 0, 1, 50, $sort));
     }
     $out['withPictures'] = $ids(IdeaList::page($db, null, '', '', 0, 1, 50, 'new', true));
+    $out['notInGame'] = IdeaList::page($db, null, '', '', 0, 1, 50, 'new', false, true);
+    $out['notInGame'] = ['nums' => $ids($out['notInGame']), 'total' => $out['notInGame']['total']];
+    $out['hiddenWords'] = [IdeaListPages::hiddenWords(1), IdeaListPages::hiddenWords(1200)];
     $out['yoursAda'] = IdeaList::page($db, null, '', '', ADA, 1, 50)['rows'];
     $out['yoursBea'] = $ids(IdeaList::page($db, null, '', '', BEA, 1, 50));
     $out['planned'] = $ids(IdeaList::page($db, 'planned', '', '', 0, 1, 50));

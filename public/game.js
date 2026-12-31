@@ -1444,7 +1444,7 @@ import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=60108df2';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=14e404d8';
-import { installIdeaListWindow } from './js/ui/idea-list-window.js?v=bb30fbf9';
+import { installIdeaListWindow } from './js/ui/idea-list-window.js?v=3fad800e';
 import { createMinnAccount } from './js/minn-account.js?v=f4cadf59';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=62fff1c8';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=1f6b0bc4';
