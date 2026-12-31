@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VILLA_STEPS } from '../public/js/bog-apartments.js?v=1f5b2a60';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=bc7656c0';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=7d051e08';
 import { walk } from './jump-sweep.js';
 
 const root = join(import.meta.dirname, '..');

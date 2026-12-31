@@ -9,10 +9,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=70df0d33';
-import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=0227ab63';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=bc7656c0';
-import { barriersScreen } from '../public/js/street-model.js?v=4ded635c';
+import * as mod from '../public/js/quest-rooms/tile-puzzle.js?v=c8f4a6df';
+import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=238541e5';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=7d051e08';
+import { barriersScreen } from '../public/js/street-model.js?v=d92cdb5d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS/quests');

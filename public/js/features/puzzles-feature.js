@@ -73,7 +73,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { locationEventsApi } from './location-events-feature.js?v=7a57d758';
+import { locationEventsApi } from './location-events-feature.js?v=204cc6ff';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c7f6f301';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=73c94511';
 import {

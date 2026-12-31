@@ -16,36 +16,37 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=99c3907d';
-import { HOME_SWAP_TEXT, homeSwapChoice } from '../home-swap.js?v=de9d9c69';
-import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=e8bbb3ff';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=30004215';
+import { HOME_SWAP_TEXT, homeSwapChoice } from '../home-swap.js?v=041beccc';
+import { PLACES_SIGN_TEXT, placesSignChoice } from '../places-signpost.js?v=5df5724f';
 import { madeChoice } from '../made-for-you.js?v=7500780e';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
-import { MADE_TEXT } from './made-for-you-feature.js?v=f8381ac1';
+import { MADE_TEXT } from './made-for-you-feature.js?v=1adb2f48';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=56eddc23';
-import { isLabHome, labPlace } from '../model-home.js?v=a21769f4';
-import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
+import { offMapStreet } from '../map-graph.js?v=e30c320d';
+import { MODEL_STREET, isLabHome, modelHome } from '../model-home.js?v=2026cc31';
+import { isRetiredSnowPlace } from '../snow-homes.js?v=efcb809c';
+import { STREET_INDEX } from '../street-loader.js?v=af8c5e02';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=29899463';
 import { sceneAnim } from '../deco-anim.js?v=0aa147b3';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=e3e11f77';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=6ca0b584';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=d903fb06';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=01485fb3';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
-import { labQuarterHouseChoices } from '../home-house.js?v=2bd26d01';
-import { lotHouseArt } from '../lot-houses.js?v=dd492347';
-import { ownStaffPlaque } from '../staff-plaque.js?v=88c136ec';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=3eb8ce06';
+import { labQuarterHouseChoices } from '../home-house.js?v=e884a5db';
+import { lotHouseArt } from '../lot-houses.js?v=54249699';
+import { ownStaffPlaque } from '../staff-plaque.js?v=8a9d0ee5';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=93f85e81';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=9ba2a38f';
-import { libraryJob } from '../group-hall-library.js?v=d94002e9';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=6dc4a4b1';
+import { libraryJob } from '../group-hall-library.js?v=6e2dc641';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import { mapsYouMadeCard } from '../tester-lab-maps.js?v=be0e7b3f';
 import {
@@ -91,7 +92,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=64b7fbce';
+} from '../tester-lab.js?v=572b5022';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -174,7 +175,7 @@ let activeModal = null; // { kind, engine }
 const isMp = (engine) => engine?.mode === 'multiplayer';
 const here = (engine) => isTesterLabTsid(engine?.streetTsid);
 const inWeirdRoom = (engine) => weirdRoomFromLab && isWeirdRoomTsid(engine?.streetTsid);
-/** The Lab's own homes and street (js/model-home.js isLabHome): only the Lab leads to them, so standing in one is a Lab visit. */
+/** The Lab's own homes (js/model-home.js isLabHome): only the Lab leads to them, so standing in one is a Lab visit. */
 const inLabHome = (engine) => isLabHome(engine?.streetTsid);
 /** Somewhere the Lab sent you: a Weird Door room or one of its homes. */
 const inSideRoom = (engine) => inWeirdRoom(engine) || inLabHome(engine);
@@ -530,7 +531,7 @@ function renderHud(engine, now = Date.now()) {
   if (!showBar) return;
   if (insideWeird) {
     const rm = weirdRoomByTsid(engine?.streetTsid);
-    setTextIfChanged(hud.title, inLabHome(engine) ? labPlace(engine.streetTsid).label : rm ? `Weird Door · ${rm.name}` : 'Weird Door');
+    setTextIfChanged(hud.title, inLabHome(engine) ? modelHome(engine.streetTsid).label : rm ? `Weird Door · ${rm.name}` : 'Weird Door');
     setHiddenIfChanged(hud.tierBadge, true);
     setHiddenIfChanged(hud.gravBadge, true);
     setHiddenIfChanged(hud.hostEvBtn, true);
@@ -708,6 +709,8 @@ export function openTeleporterModal(engine) {
         text: rm.label,
         onclick: () => enterLabHome(engine, rm.tsid),
       }));
+    } else if (p.action === 'ride') {
+      actions = [el('button', { type: 'button', class: 'tlab-btn primary', 'data-tlab-ride': p.to.tsid, text: p.to.label, onclick: () => rideFromLab(engine, p.to) })];
     } else if (p.action === 'host-event') {
       actions = isOnline
         ? [
@@ -2399,7 +2402,31 @@ export async function enterWeirdRoom(engine, tsid) {
   return true;
 }
 
-/** The Teleporter's homes and the snowy street: any tester, any tier. Nothing else in the game leads to one. */
+/** A free ride out of the Lab to a street everybody may walk (js/tester-lab.js, a card's `to`): the Lab is left as by its door. */
+export async function rideFromLab(engine, { tsid, x, y }) {
+  if (!engine || leaving || !here(engine)) return false;
+  leaving = true;
+  const direct = directReturn;
+  directReturn = null;
+  closeModal();
+  clearLowGravity();
+  try {
+    if (engine.instanceHold === HOLD) engine.instanceHold = null;
+    engine.save?.();
+    const ok = (await engine.enter(tsid, { spawnX: x, spawnY: y, bypassFeatureGates: true, teleport: true })) !== false;
+    if (!ok) {
+      // Still in the Lab: held there again, its way back as it was.
+      directReturn = direct;
+      if (here(engine)) engine.instanceHold = HOLD;
+    }
+    note(engine, ok ? `ride:${tsid}` : 'ride:failed');
+    return ok;
+  } finally {
+    leaving = false;
+  }
+}
+
+/** The Teleporter's homes: any tester, any tier. Nothing else in the game leads to one. */
 export async function enterLabHome(engine, tsid) {
   if (!engine || !isLabHome(tsid)) return false;
   if (!testerLabAllowed(engine)) {
@@ -2413,7 +2440,7 @@ export async function enterLabHome(engine, tsid) {
   weirdRoomFromLab = false;
   engine.instanceHold = null;
   note(engine, `home:${tsid}`);
-  const { arrive } = labPlace(tsid);
+  const { arrive } = modelHome(tsid);
   const entered = await engine.enter(tsid, { spawnX: arrive.x, spawnY: arrive.y, bypassFeatureGates: true, teleport: true });
   if (entered === false) {
     note(engine, 'home:failed');
@@ -2621,6 +2648,8 @@ export const testerLabFeature = {
       const back = returnTo || INTERROGATION_FALLBACK;
       return { tsid: back.tsid, x: back.x, y: back.y };
     }
+    // Saved in the snowy street or homes the Lab once had: the street of model houses everybody has now (js/snow-homes.js).
+    if (isRetiredSnowPlace(saved?.tsid)) return { tsid: MODEL_STREET.tsid, ...MODEL_STREET.arrive };
     // Saved in one of the Lab's homes: a tester starts in the Lab, by the Teleporter.
     if (isLabHome(saved?.tsid) && testerLabAllowed(engine)) return { tsid: TESTER_LAB_TSID, ...TESTER_LAB_ARRIVE_SCREEN };
     if (!isTesterLabTsid(saved?.tsid) && !isLabHome(saved?.tsid)) return null;

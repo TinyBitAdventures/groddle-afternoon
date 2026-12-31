@@ -5,7 +5,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SWOOP_MERCY, divePoint, diveSecs, peckCost, swoopAim } from '../public/js/map-swoop.js?v=6d79f4f5';
-import { createCreatureMind, normaliseCreature } from '../public/js/map-creatures.js?v=b2214edb';
+import { createCreatureMind, normaliseCreature } from '../public/js/map-creatures.js?v=f9348b1c';
 import { MAP_CONDITION, createVisit, plainWorld, routineProblems } from '../public/js/map-routines.js?v=10922ab7';
 
 const bird = (more = {}, swoop = {}) => ({ id: 'creature_1', sprite: 'gz_u1_x', name: 'Buzzard', x: 100, y: -400, w: 80, h: 70, clips: { idle: { from: 0, count: 1 }, dive: { from: 0, count: 1 } }, swoop: { range: 700, clip: 'dive', mood: -3, ...swoop }, ...more });

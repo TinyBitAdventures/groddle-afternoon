@@ -18,9 +18,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE, setTreehouseGround, treehouseFloorLines } from '../public/js/treehouse.js?v=65f44f3c';
-import { landingSurface, restingStackYAt, settleStackY, underFloorRestY } from '../public/js/walk-surface.js?v=76abded5';
-import { isItemSolid, isStandable } from '../public/js/street-model.js?v=4ded635c';
+import { TREEHOUSE, setTreehouseGround, treehouseFloorLines } from '../public/js/treehouse.js?v=73e714ac';
+import { landingSurface, restingStackYAt, settleStackY, underFloorRestY } from '../public/js/walk-surface.js?v=e5eacad7';
+import { isItemSolid, isStandable } from '../public/js/street-model.js?v=d92cdb5d';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

@@ -27,9 +27,9 @@ globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
 const { TOWER_CHASSIS, TOWER_GEO, towerRoofLines, extraFloors } = await import('../public/js/home-tower.js?v=435573f9');
-const { towerHatchX, towerNeedsHatch, towerRoofEntryFloor, towerRoofEntryX } = await import('../public/js/roof-hatch.js?v=5028f4fd');
-const { homeTowerFeature, standsOnTowerRoof, towerApi, towerRoofSpot } = await import('../public/js/features/home-tower-feature.js?v=383f51ab');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c92ad94e');
+const { towerHatchX, towerNeedsHatch, towerRoofEntryFloor, towerRoofEntryX } = await import('../public/js/roof-hatch.js?v=f522bd64');
+const { homeTowerFeature, standsOnTowerRoof, towerApi, towerRoofSpot } = await import('../public/js/features/home-tower-feature.js?v=eef92f25');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=abdb792f');
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const TOWER_X = 1000;

@@ -4,7 +4,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { LATELY_MAX, agoText, latelyVisited, mapSearchStreets } from '../public/js/map-graph.js?v=56eddc23';
+import { LATELY_MAX, agoText, latelyVisited, mapSearchStreets } from '../public/js/map-graph.js?v=e30c320d';
 import { shownOptions } from '../public/js/combobox.js?v=b23026af';
 
 const MIN = 60000;

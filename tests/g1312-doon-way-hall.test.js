@@ -22,10 +22,10 @@ import { join } from 'node:path';
 import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=22ed396c';
 import { LOT_CLASS, LOT_PLACEMENT, OWNED_TEXT, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=0ca1646d';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=33a99535';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=4391d1f1';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=d0dbc97a';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=3b92fdb3';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { ladderTopDeck } from '../public/js/street-model.js?v=4ded635c';
+import { ladderTopDeck } from '../public/js/street-model.js?v=d92cdb5d';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.

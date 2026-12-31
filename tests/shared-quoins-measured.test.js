@@ -14,8 +14,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=f759c3ef';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
-import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=336098c7';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=af8c5e02';
+import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f53b39f5';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

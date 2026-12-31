@@ -20322,6 +20322,53 @@
       "rows": []
     },
     {
+      "id": "roof-slide",
+      "title": "Hold Down on the slope of the gingerbread house's or the log cabin's roof and you slide off it into the snow",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/roof-slide.js",
+          "symbol": "ROOF_SLIDE, slideUnder, stepSlide"
+        },
+        {
+          "file": "public/js/features/roof-slide-feature.js",
+          "symbol": "roofSlideFeature (ownsAvatarMove, onTick)"
+        },
+        {
+          "file": "public/js/lot-houses.js",
+          "symbol": "SLIDE_ROOFS"
+        }
+      ],
+      "why": "Idea I1391. Glitch's houses had no roofs to stand on (flat-roof-lines) and no sliding. Only asked for by holding Down, only on those two roofs; walking on them is as before.",
+      "noCompare": "Glitch had nothing like it.",
+      "ruling": "Austin 2026-12-31 (I1391): \"Yes go ahead and try building Sliding down the gingerbread and cabin roofs.\"",
+      "rows": []
+    },
+    {
+      "id": "snow-castle-hatch",
+      "title": "The Snow Castle's loft has a roof hatch out onto its battlements, and one there back in",
+      "kind": "behaviour",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/snow-hatch.js"
+        },
+        {
+          "file": "public/js/features/model-home-feature.js",
+          "symbol": "hangHatch, throughHatch"
+        },
+        {
+          "file": "public/js/features/quarter-feature.js",
+          "symbol": "snowRoofOut, climbOnRoof"
+        }
+      ],
+      "why": "Idea I1390. The castle is ours to walk into (winter-block); its hatch follows the one every flat-roofed house has (roof-hatch).",
+      "noCompare": "Glitch had no such house.",
+      "ruling": "Austin 2026-12-31 (I1390): \"Yes, add a hatch from the Snow Castle's top room to its roof.\"",
+      "rows": []
+    },
+    {
       "id": "ours-measured-rooms",
       "title": "Quest rooms measured from players' pictures: what no picture shows",
       "kind": "placement",

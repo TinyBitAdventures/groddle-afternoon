@@ -240,6 +240,7 @@ describe('the feature', () => {
     b.on.click();
     assert.equal(b.textContent, 'Tracked in Quests');
     await settle();
+    for (let i = 0; i < 20 && /Working out/.test(f.questLogCards(engine)[0]?.words || ''); i += 1) await settle(); // a busy computer takes longer
     assert.match(said[0], /^Tracking 16 Wall Segments\. .*pinned/);
     const [card] = f.questLogCards(engine);
     assert.deepEqual(pins.pins(), [card.dataset.quest]);

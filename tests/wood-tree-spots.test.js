@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isStandable, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
+import { isStandable, platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
 import {
   ecologyForStreet,
   measuredTreeSlots,
@@ -19,7 +19,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   treePlacementRequest,
-} from '../public/js/street-ecology.js?v=336098c7';
+} from '../public/js/street-ecology.js?v=f53b39f5';
 import { WOOD_TREE_SPOTS } from '../public/js/wood-tree-spots.js?v=0c66fba4';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

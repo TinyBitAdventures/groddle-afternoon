@@ -10,9 +10,9 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { CRAB_GIFT, CRAB_COPY, crabCanPlayTune, crabHearBlock, giftToday, hadGiftToday, normalizeCrabMemory, withoutGift } from '../public/js/crabs.js?v=b830ce0f';
 import { getGameDayKey } from '../public/js/game-day.js?v=fbd5cf0d';
 import { resetServerClock, syncServerClock } from '../public/js/server-clock.js?v=ba574e50';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=8f413b43';
-import { crabsFeature } from '../public/js/features/crabs-feature.js?v=4e94cfe2';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=fc8b14d5';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c30c7233';
+import { crabsFeature } from '../public/js/features/crabs-feature.js?v=5f7018fc';
+import { setWildlifeCatalog } from '../public/js/wildlife.js?v=d43f64c7';
 import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=738a59f1';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 

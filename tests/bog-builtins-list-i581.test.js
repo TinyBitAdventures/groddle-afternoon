@@ -45,11 +45,11 @@ globalThis.document = {
 };
 
 const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=1f5b2a60');
-const { setBogApartment } = await import('../public/js/apartment.js?v=2de14395');
+const { setBogApartment } = await import('../public/js/apartment.js?v=145ebd0a');
 const { FIXTURE_TEXT, fixtureBoxes } = await import('../public/js/apartment-fixtures.js?v=a7728a7d');
-const { BOG_APARTMENT, BOG_APARTMENT_STYLES, bogBuiltInShelves, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=67a3ebd5');
-const { bogShelvesShown, clearBogApartmentFields, normalizeHomeDecorState, settleStacks, snapPlacement, toggleBogStockFixture } = await import('../public/js/home-decor.js?v=88b6f21d');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c92ad94e');
+const { BOG_APARTMENT, BOG_APARTMENT_STYLES, bogBuiltInShelves, bogStyleSpec, setActiveBogStyle } = await import('../public/js/bog-apartment.js?v=71a875d3');
+const { bogShelvesShown, clearBogApartmentFields, normalizeHomeDecorState, settleStacks, snapPlacement, toggleBogStockFixture } = await import('../public/js/home-decor.js?v=4291f3fa');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=abdb792f');
 
 after(() => {
   setBogApartment(false);

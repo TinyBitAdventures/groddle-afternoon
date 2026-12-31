@@ -5,6 +5,7 @@
  * Glitch location coords: x left→right, y up is more negative (b≈0 ground, t≈-1000 top).
  * Screen: origin at street top-left (bounds.l, bounds.t), y increases downward.
  */
+import { laidRoofMarks } from './lot-houses.js?v=54249699';
 
 /**
  * @typedef {{ x1:number,y1:number,x2:number,y2:number,id?:string }} Platform
@@ -89,11 +90,13 @@ export function platformsScreen(street) {
     // The same for items (platform_item_perm; isItemSolid): -1 items rest on it, 1 an
     // underside items fall through, 0 soft both ways, null hard both ways.
     const itemPerm = Number.isFinite(p.item_perm) ? p.item_perm : p.item_perm === null ? null : undefined;
+    // A winter model house's roof, laid with its street (tools/winter-block.mjs): marked as js/lot-houses.js lotHouseRoofLines marks one.
+    const marks = laidRoofMarks(p.id);
     // ensure left→right for queries
     if (a.x <= b.x) {
-      return { id: p.id, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pcPerm, itemPerm };
+      return { id: p.id, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pcPerm, itemPerm, ...marks };
     }
-    return { id: p.id, x1: b.x, y1: b.y, x2: a.x, y2: a.y, pcPerm, itemPerm };
+    return { id: p.id, x1: b.x, y1: b.y, x2: a.x, y2: a.y, pcPerm, itemPerm, ...marks };
   });
 }
 

@@ -12,11 +12,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=9bec2ec9';
-import { STUCK_HINT_DWELL_MS, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=659b6b12';
+import { STUCK_HINT_DWELL_MS, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=57d4f75e';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=837015a2';
 import { TRAP_JUMPS, renderTraps, trapLinesOf } from '../tools/ecology/build-street-traps.mjs';
-import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=0227ab63';
-import { validateShippedStreet } from '../public/js/builder/validate.js?v=36cc2804';
+import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=238541e5';
+import { validateShippedStreet } from '../public/js/builder/validate.js?v=3e961c54';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LEVEL_3_WEST = 'GLI107JLRU11EM2';

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import * as mod from '../public/js/quest-rooms/top-of-tree.js?v=0af83931';
 import { LAYOUT } from '../public/js/quest-rooms/top-of-tree-art.js?v=72ebe229';
-import { NORMAL_BUFF, flatJump } from '../public/js/avatar-step.js?v=bc7656c0';
+import { NORMAL_BUFF, flatJump } from '../public/js/avatar-step.js?v=7d051e08';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = path.join(root, '..', 'glitch-GameServerJS');
@@ -93,7 +93,7 @@ test('the climb has no clock: the 2*60 exit delay is "Are you stuck?", and time 
 });
 
 test('G1148: on an upright phone the tree is in view and the camera stops 53 px under the ground', async () => {
-  const { MIN_PACK_HEIGHT, phoneGroundWorldHeight, sceneGroundLine, stageFor } = await import('../public/js/location-view.js?v=2b3578f0');
+  const { MIN_PACK_HEIGHT, phoneGroundWorldHeight, sceneGroundLine, stageFor } = await import('../public/js/location-view.js?v=68229b53');
   const { cameraTargetY, cameraWorldHeightForGround } = await import('../public/js/movement.js?v=701da055');
   // quests/high_jump.js 74: the player is set down at y -53, a floor 53 px over the location's bottom.
   if (fs.existsSync(path.join(gsjs, 'quests/high_jump.js'))) {

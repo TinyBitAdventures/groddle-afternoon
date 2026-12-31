@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOF_BED_ART, ROOF_BED_LAYOUT, ROOF_BED_TEXT, ROOF_BEDS, ROOF_COVERS, ROOF_SOIL, cleanRoofBeds, setRoofBed, withRoofBeds } from '../public/js/roof-beds.js?v=001fd706';
-import { createHomeDecorState, createModelHomeDecorState, normalizeHomeDecorState } from '../public/js/home-decor.js?v=88b6f21d';
+import { createHomeDecorState, createModelHomeDecorState, normalizeHomeDecorState } from '../public/js/home-decor.js?v=4291f3fa';
 import { visitSceneKey } from '../public/js/home-live.js?v=40923b85';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';

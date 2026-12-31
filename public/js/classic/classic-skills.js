@@ -34,10 +34,10 @@
  * The parts added here are hidden unless Classic is on (hidden attributes, kept in step with the
  * interface), and the rules for them are in css/classic.css's "Classic skills" block.
  */
-import { uiState, onUiModeChange } from './ui-mode.js?v=43ce4915';
-import { brainCapacityLine, focusSkillInPanel, openOnlySkillInPanel, skillPanelUiState } from '../skills-panel.js?v=114672fd';
-import { formatStudyTime } from '../skills.js?v=9d71e6cb';
-import { SKILL_CATEGORIES, SKILL_CATEGORY_ORDER } from '../skill-tree.js?v=00acd118';
+import { uiState, onUiModeChange } from './ui-mode.js?v=8a5a38e9';
+import { brainCapacityLine, focusSkillInPanel, openOnlySkillInPanel, skillPanelUiState } from '../skills-panel.js?v=2aa966f6';
+import { formatStudyTime } from '../skills.js?v=6bcc2510';
+import { SKILL_CATEGORIES, SKILL_CATEGORY_ORDER } from '../skill-tree.js?v=ba92f43a';
 import { skillArtFor } from '../familiar.js?v=3e8b85a8';
 import { CARD_ART_LAYERS } from '../imagination-data.js?v=97e742bd';
 import { WINDOW_SELECTOR } from '../window-stack.js?v=d4d0aa12';

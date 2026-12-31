@@ -23,7 +23,7 @@
  */
 
 import { asWritten } from './html-text.js?v=4835aba1';
-import { noteContent } from './street-furniture.js?v=dd98b77c';
+import { noteContent } from './street-furniture.js?v=7bfe078a';
 
 /** Where the site and server ids come from (boards.go boardOpRe, boardSeedRe). */
 export const BOARD_NOTE_ID = /^board-([0-9a-f]{16}|seed-[A-Z0-9]{1,32}-[0-9]{1,2})$/;

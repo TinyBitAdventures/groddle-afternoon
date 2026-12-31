@@ -20,7 +20,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodeLosslessWebp } from '../webp-lossless.mjs';
-import { SHRINE_SHEETS, shrineClassFor, shrineSheet } from '../../public/js/shrine-variants.js?v=ccf7c9d2';
+import { SHRINE_SHEETS, shrineClassFor, shrineSheet } from '../../public/js/shrine-variants.js?v=df1c65cd';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const spike = join(here, '../..');

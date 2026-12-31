@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { HOME_PLACE_TEXT } from '../public/js/homes.js?v=0bc59550';
+import { HOME_PLACE_TEXT } from '../public/js/homes.js?v=ba464e7b';
 import { SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=9bec2ec9';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');

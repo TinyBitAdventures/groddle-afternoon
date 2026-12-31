@@ -4,10 +4,10 @@
  */
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import {
-  QUARTER_BLOCK_SIGN_ID, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockLabel, blockLots, groundYAt, quarterInfo, quarterPriceField, quarterSignpost,
-} from '../public/js/quarter.js?v=bad597fd';
-import { QUARTER_HOUSES, SNOW_HOUSE_PICKS } from '../public/js/lot-houses.js?v=dd492347';
-import { LAB_HUB } from './model-home/street.mjs';
+  QUARTER_BLOCK_SIGN_ID, QUARTER_END_SIGN_IDS, QUARTER_PARENT_SIGN_ID, WAITING_QUARTERS, blockLabel, blockLots, groundYAt, quarterEnds, quarterInfo, quarterPriceField, quarterSignpost,
+} from '../public/js/quarter.js?v=ff72be2a';
+import { QUARTER_HOUSES, SNOW_HOUSE_PICKS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=54249699';
+import { SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=efcb809c';
 
 const VIEW_W = 1440; // tools/map-parity's stage: a far layer moves by its width less this over the street's
 const round = Math.round;
@@ -16,15 +16,30 @@ const round = Math.round;
 export function farLayers(base, from, width) {
   const W = base.bounds.r - base.bounds.l;
   const PAD = 700;
-  return base.layers.filter((l) => !['middleground', 'middleplus', 'Snowman Stuff'].includes(l.name)).map((l) => {
+  return base.layers.map(longer).filter((l) => !['middleground', 'middleplus', 'Snowman Stuff'].includes(l.name)).map((l) => {
     const w = Number(l.w) || W;
     const share = (w - VIEW_W) / (W - VIEW_W);
     const next = round(VIEW_W + share * (width - VIEW_W));
     const off = share * from;
-    const decos = l.decos.map((d) => ({ ...d, x: round(d.x - off) })).filter((d) => d.sprite !== 'k03_candycane_01' && d.x + d.w / 2 > -PAD && d.x - d.w / 2 < next + PAD);
-    closeSky(decos);
-    return { ...JSON.parse(JSON.stringify(l)), w: next, decos };
+    const decos = l.far(next + PAD + off).map((d) => ({ ...d, x: round(d.x - off) })).filter((d) => d.sprite !== 'k03_candycane_01' && d.x + d.w / 2 > -PAD && d.x - d.w / 2 < next + PAD);
+    const { far, ...rest } = l;
+    return { ...JSON.parse(JSON.stringify(rest)), w: next, decos };
   });
+}
+
+/**
+ * A far layer for a street longer than the one it is from: `far(to)` is its decos as they are while they reach `to`, and past
+ * its last one the same again as in a mirror, so that the hills and the sky go on from where they stopped. PURE.
+ */
+function longer(layer) {
+  const own = layer.decos.map((d) => ({ ...d }));
+  closeSky(own);
+  // The mirror stands where the sky's last sheet ends (a px in: no hairline), else at the layer's own end.
+  const sky = own.filter((d) => d.sprite === 'k03_sky').map((d) => d.x + d.w / 2);
+  const at = sky.length ? Math.max(...sky) - 1 : Number(layer.w);
+  const top = Math.max(...own.map((d) => d.z)) + 1;
+  const far = (to) => (to <= at + 700 ? own : [...own, ...own.map((d) => ({ ...d, x: 2 * at - d.x, z: d.z + top, r: d.r ? -d.r : 0, flip: !d.flip }))]);
+  return { ...layer, far };
 }
 
 /** The base's two sky sheets stand 104 px apart, a pale bar from top to bottom behind the mountains: here they meet, each moved half of it. */
@@ -91,57 +106,13 @@ export function winterStreet(q, block, base) {
       geometry: `One flat floor at y ${plan.floor}, ${plan.width} px wide, under Winter Wingding's sky and hills.`,
       lots: `Tiny Speck's own houses in the snow, as they drew them for Wintry Place's and Winter Wingding's scenery (Austin 2026-12-30): igloo, snow castle, log cabin, gingerbread house, igloo. Numbers ## are a house's place along the block in hundredths, as on the other quarters.`,
       name: `generate_label: '<Name>, <x><y>00 block'. ${q.had}.`,
-      wayOut: `Every signpost on a block leads to the quarter exit (get_exit_position), here ${q.parentLabel} beside its QUARTER signpost.`,
+      wayOut: `The middle signpost leads to the quarter exit (get_exit_position), here ${q.parentLabel} beside its QUARTER signpost; the ones at the ends to the block before and after, or out where there is none (ours, as the Alakol Estates').`,
     },
   };
 }
 
-/** Tiny Speck's sign for a plot with a building going up on it (a house, a hammer and a saw: tools/group-hall-lot-art), here a little larger, and how far left of a house's side it stands (an igloo's way in bulges over that side). */
-const PLOT_SIGN = { sprite: 'group_hall_lot_sign', src: 'assets/sprites/street-jobs/group_hall_lot_sign@3x.webp', w: 112, h: 141, off: 34, iglooOff: 72 };
-/** What stands on the snow in front, which a sign takes the place of. */
-const FRONT_PROPS = ['k03_snowman_01', 'k03_candycane_01', 'k03_treetrunk_01', 'k03_snowball_01'];
-
-/**
- * The street as the Testers' Lab has it, under construction (`at`: js/model-home.js LAB_STREET): `room` with no lots, so
- * nothing on it can be bought by anyone, whatever they send. Each house has a builder's sign beside it and is a front door
- * into the Lab's furnished home of its kind (`models`, js/snow-homes.js SNOW_MODELS), and the signpost leads back to the Lab
- * (`lab`: its tsid, label and arrival). PURE.
- */
-export function labWinterStreet(room, { at, models, lab }) {
-  const { quarter, ...street } = JSON.parse(JSON.stringify(room));
-  const { l, t } = street.bounds;
-  const inside = (sprite) => {
-    const pick = Object.keys(SNOW_HOUSE_PICKS).find((id) => SNOW_HOUSE_PICKS[id].sprite === sprite);
-    return models.find((h) => h.house === (pick === 'castle' ? 'igloo' : pick)); // the two houses of snow have one inside
-  };
-  const doors = quarter.lots.map((lot) => {
-    const home = inside(lot.sprite);
-    if (!home) throw new Error(`the Lab has no home like ${lot.sprite}`);
-    return {
-      id: `door_snow_${lot.lot}`, label: `Under construction. Look inside the ${home.label}`, x: lot.x - l, y: lot.y - t, w: lot.w, h: lot.h, sprite: lot.sprite, key_id: 0, requires_level: 0, is_locked: false, hidden: false,
-      connect: { tsid: home.source, label: home.label, street: home.tsid, hub_id: home.hubId, arrive: { ...home.arrive } },
-    };
-  });
-  const mid = street.layers.find((q) => q.id === 'middleground');
-  const front = Math.max(...mid.decos.map((d) => d.z)) + 1;
-  const signs = quarter.lots.map((lot, i) => ({ sprite: PLOT_SIGN.sprite, src: PLOT_SIGN.src, x: Math.round(lot.x - lot.w / 2 - (/igloo/.test(lot.sprite) ? PLOT_SIGN.iglooOff : PLOT_SIGN.off)), y: lot.y + 6, w: PLOT_SIGN.w, h: PLOT_SIGN.h, r: 0, z: front + i }));
-  const kept = mid.decos.filter((d) => !FRONT_PROPS.includes(d.sprite) || signs.every((q) => Math.abs(q.x - d.x) >= (q.w + d.w) / 2));
-  const change = kept.length + signs.length - mid.decos.length;
-  mid.decos = [...kept, ...signs];
-  return {
-    ...street,
-    tsid: at.tsid,
-    label: at.label,
-    hubId: LAB_HUB,
-    hubName: '',
-    source: street.source.replace(/, their For Sale sign .*$/, ''),
-    doors,
-    signposts: street.signposts.map((s) => ({ ...s, connects: [{ tsid: lab.source, label: lab.label, arrive: { ...lab.arrive } }] })),
-    stats: { ...street.stats, decoCount: street.stats.decoCount + change, doorCount: doors.length },
-    why: { ...street.why, lots: `${street.why.lots} Under construction in the Testers' Lab, where none is a lot: each has Tiny Speck's sign for a plot being built on (group_hall_lot_marker, CC0) and is a way into a furnished home.`, wayOut: "The signpost leads back to the Testers' Lab, the only way in." },
-  };
-}
-
+/** Tiny Speck's sign for a plot with a building going up on it (a house, a hammer and a saw: tools/group-hall-lot-art), here a little larger. */
+const PLOT_SIGN = { sprite: 'group_hall_lot_sign', src: 'assets/sprites/street-jobs/group_hall_lot_sign@3x.webp', w: 112, h: 141 };
 /**
  * The street of model houses everyone may walk (`at`: js/snow-homes.js SNOW_MODEL_STREET), laid as a block of `q` is from its
  * plan (js/winter-block.js `models`) and with no lot on it: each house is a front door into the furnished home like it
@@ -165,17 +136,25 @@ export function modelWinterStreet(q, plan, base, { at, homes, out, on = null }) 
     const { decos } = street.layers.find((q2) => q2.id === 'middleground');
     decos.push({ sprite: PLOT_SIGN.sprite, src: PLOT_SIGN.src, x: plan.onX, y: plan.floor + 6, w: PLOT_SIGN.w, h: PLOT_SIGN.h, z: Math.max(...decos.map((d) => d.z)) + 1, r: 0 });
   }
+  // Their roofs hold you, as those of the houses for sale do (features/quarter-feature.js lotHouseLines).
+  const roofs = quarter.lots.flatMap((lot) => {
+    const { house } = homes.find((h) => SNOW_HOUSE_PICKS[h.house].sprite === lot.sprite);
+    return lotHouseRoofLines(lot.sprite, lot.w, lot.h, { x: lot.x, y: lot.y, prefix: `${SNOW_ROOF_PREFIX}${house}_` }).map(({ reachOpen, roof, slide, ...line }) => line); // js/street-model.js platformsScreen says these by the id
+  });
+  const platforms = [...street.platforms, ...roofs];
   return {
     ...street,
     label: at.label,
+    platforms,
     source: street.source.replace(/^ours: [^.]*\./, `ours: ${at.label}.`).replace(/, their For Sale sign .*$/, ''),
     doors,
     signposts,
-    stats: { ...street.stats, decoCount: street.layers.reduce((n, y) => n + y.decos.length, 0), doorCount: doors.length, signpostCount: signposts.length },
+    stats: { ...street.stats, platformCount: platforms.length, decoCount: street.layers.reduce((n, y) => n + y.decos.length, 0), doorCount: doors.length, signpostCount: signposts.length },
     why: {
       ...street.why,
       lots: "None is a lot: one of each of Tiny Speck's own houses in the snow, a way into a furnished home (Austin 2026-12-31: \"a street with 4 different models they can view and explore\").",
       name: `The quarter's name and what stands here. ${q.had}.`,
+      wayOut: `Every signpost on a block leads to the quarter exit (get_exit_position), here ${q.parentLabel} beside its QUARTER signpost.`,
     },
   };
 }
@@ -194,11 +173,28 @@ export function buildWinterQuarter(q, { read }) {
   if (footY == null) throw new Error(`no floor under ${q.parentLabel}'s QUARTER signpost`);
   const out = beside(parent, { x: q.parentSignX, y: footY }, 90, `${q.parentLabel}'s QUARTER signpost`);
   const rooms = q.blocks.map((block) => winterStreet(q, block, read(`${block.winter.sky.base}.json`)));
-  const arrives = rooms.map((room, i) => {
-    const sign = { id: QUARTER_BLOCK_SIGN_ID, x: q.blocks[i].signX, y: groundYAt(room.platforms, q.blocks[i].signX), w: 150, h: 200 };
-    room.signposts = [{ ...sign, connects: [{ tsid: `L${q.parent.slice(1)}`, label: q.parentLabel, hub_id: q.hubId, arrive: { ...out } }] }];
-    return beside(room, sign, 100, `${room.label}'s signpost`);
+  // A signpost in the middle of each block, out to the parent street, and one at either end: on to the block before and the block
+  // after, or out as well where there is none (Austin 2026-12-31: "at the ends of each block it should flow to the next/previous
+  // blocks"). The first block's left end leads out though the model houses stand before it: the middle post has their arm.
+  const spot = (id, x, room) => ({ id, x, y: groundYAt(room.platforms, x), w: 150, h: 200 });
+  const posts = rooms.map((room, i) => {
+    const { signX, winter: { endX } } = q.blocks[i];
+    return { middle: spot(QUARTER_BLOCK_SIGN_ID, signX, room), left: spot(QUARTER_END_SIGN_IDS.left, -endX, room), right: spot(QUARTER_END_SIGN_IDS.right, endX, room) };
   });
+  const arm = (tsid, label, arrive) => ({ tsid: `L${tsid.slice(1)}`, label, hub_id: q.hubId, arrive: { ...arrive } });
+  const home = () => arm(q.parent, q.parentLabel, out);
+  const at = (b) => q.blocks.findIndex((x) => x.tsid === b.tsid);
+  rooms.forEach((room, i) => {
+    const { before, after } = quarterEnds(q.blocks[i], q);
+    const next = (b, side, dx) => arm(b.tsid, `${b.x}${b.y}00 block`, beside(rooms[at(b)], posts[at(b)][side], dx, `${b.tsid}'s ${side} signpost`));
+    room.signposts = [
+      { ...posts[i].middle, connects: [home()] },
+      { ...posts[i].left, connects: [before ? next(before, 'right', -100) : home()] },
+      { ...posts[i].right, connects: [after ? next(after, 'left', 100) : home()] },
+    ];
+    room.stats.signpostCount = room.signposts.length;
+  });
+  const arrives = rooms.map((room, i) => beside(room, posts[i].middle, 100, `${room.label}'s signpost`));
   parent.signposts = [...parent.signposts.filter((p) => p.id !== QUARTER_PARENT_SIGN_ID), quarterSignpost({ y: footY, arrives, quarter: q })];
   parent.stats.signpostCount = parent.signposts.length;
   return { rooms, parent };

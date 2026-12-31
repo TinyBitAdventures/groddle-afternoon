@@ -11,12 +11,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as races from '../public/js/races.js?v=060fe935';
-import * as floors from '../public/js/hidden-floors.js?v=a7cefd21';
+import * as floors from '../public/js/hidden-floors.js?v=b6c6ff5c';
 import * as places from '../public/js/map-places.js?v=0c0a15a6';
-import { isNonCountingStreet } from '../public/js/exploration.js?v=4ac51529';
-import { MENU_ROWS, MODERN_MENU_ROWS, backRowFor } from '../public/js/ui/topbar.js?v=4966a5bb';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=c5e017c1';
+import { MENU_ROWS, MODERN_MENU_ROWS, backRowFor } from '../public/js/ui/topbar.js?v=7a386f67';
 import { SHRINE_CHOICE_MIN_SEC, shrineAsks, shrineChoiceRows } from '../public/js/ui/shrine-choice.js?v=084c28b7';
-import { syncWorkCard, workCardWords } from '../public/js/ui/work-card.js?v=75bcaa50';
+import { syncWorkCard, workCardWords } from '../public/js/ui/work-card.js?v=b359f4a0';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

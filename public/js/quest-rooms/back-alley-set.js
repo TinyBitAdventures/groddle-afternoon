@@ -20,9 +20,9 @@
  * shows beside the drawer.
  */
 
-import * as kit from './kit.js?v=b71a4b37';
+import * as kit from './kit.js?v=62868608';
 import { measuredStreet } from '../measured-room.js?v=7f9b2b6e';
-import { buildStreetView } from '../street-render.js?v=db42dee3';
+import { buildStreetView } from '../street-render.js?v=37b1e828';
 import { BACK_ALLEY } from './back-alley-room-art.js?v=e2640fa3';
 
 export const BACK_ALLEY_TSID = 'LIF177DTS6T1KFG';

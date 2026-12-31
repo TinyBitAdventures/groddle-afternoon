@@ -10,9 +10,9 @@ import {
   PLACEMENT_FOOTPRINTS,
   branchFreeGroup,
   planStreetPlacements,
-} from '../public/js/street-ecology.js?v=336098c7';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
-import { WALKER_REACH, walkerSpan } from '../public/js/street-creatures.js?v=ee7321f3';
+} from '../public/js/street-ecology.js?v=f53b39f5';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=d92cdb5d';
+import { WALKER_REACH, walkerSpan } from '../public/js/street-creatures.js?v=799c3d0d';
 import { HAS_SERVER, SERVER_DIR } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

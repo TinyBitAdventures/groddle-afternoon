@@ -9,11 +9,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=4ded635c';
+import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=d92cdb5d';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { populationForStreet } from '../public/js/street-ecology.js?v=336098c7';
+import { populationForStreet } from '../public/js/street-ecology.js?v=f53b39f5';
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c68aff30';
-import { eventCounters, SEAM_STREETS } from '../public/js/quest-offers.js?v=95780235';
+import { eventCounters, SEAM_STREETS } from '../public/js/quest-offers.js?v=f4fd6cb0';
 import {
   ABBASID_JAIL_DOOR,
   ABBASID_JAIL_TSID,
@@ -53,7 +53,7 @@ import {
   rebuiltRoomEcology,
 } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=2e88958b';
-import { FEATURES } from '../public/js/features/index.js?v=3a15605b';
+import { FEATURES } from '../public/js/features/index.js?v=6ef0efad';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

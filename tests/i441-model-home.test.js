@@ -17,16 +17,16 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, jumpApex, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=bc7656c0';
-import { assertStreetGeometry, barriersScreen, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, jumpApex, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=7d051e08';
+import { assertStreetGeometry, barriersScreen, platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { exemptForEveryone } from '../public/js/open-roads.js?v=47e24943';
-import { populationForStreet } from '../public/js/street-ecology.js?v=336098c7';
-import { isNonCountingStreet } from '../public/js/exploration.js?v=4ac51529';
-import { DECO_SEAT_FACES, decoSeatLabel, streetDecoSeats } from '../public/js/deco-seats.js?v=8ba07561';
-import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=4f7c842d';
-import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome } from '../public/js/model-home.js?v=a21769f4';
+import { populationForStreet } from '../public/js/street-ecology.js?v=f53b39f5';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=c5e017c1';
+import { DECO_SEAT_FACES, decoSeatLabel, streetDecoSeats } from '../public/js/deco-seats.js?v=df7bc42c';
+import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=8af034e8';
+import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, MODEL_STREET, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome } from '../public/js/model-home.js?v=2026cc31';
 import { buildModelHomes, readLayout } from '../tools/model-home/build.mjs';
 import { ENTER_REACH, arriveSpot, doorId, doorSpot, floorAt, frontDoor } from '../tools/model-home/street.mjs';
 
@@ -187,7 +187,7 @@ for (const home of EVERY_HOME) {
       assert.equal(street.reconstructed, true);
       for (const k of ['street', 'bounds', 'floors', 'guessed']) assert.ok(street.why[k], k);
       assert.doesNotThrow(() => assertStreetGeometry(street));
-      assert.equal(street.signposts.length, home.row ? 1 : 0);
+      assert.equal(street.signposts.length, home.row || home.street ? 1 : 0);
       assert.equal(street.layers.flatMap((l) => l.decos).length, street.stats.decoCount);
     });
 

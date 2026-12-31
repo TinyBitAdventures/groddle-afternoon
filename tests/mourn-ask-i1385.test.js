@@ -3,10 +3,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MOURN_ASK_WAIT_MS, MOURN_TEXT, createMournAsk, croakPrompt } from '../public/js/mourn-ask.js?v=f03f9dd1';
-import { namedPlace } from '../public/js/named-place.js?v=9567a5a9';
-import { gravesMpFeature } from '../public/js/features/graves-mp-feature.js?v=5e323a69';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=5b8f703a';
-import { STREET_INDEX, applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
+import { namedPlace } from '../public/js/named-place.js?v=1c80416e';
+import { gravesMpFeature } from '../public/js/features/graves-mp-feature.js?v=1149c165';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=de0374b0';
+import { STREET_INDEX, applyStreetIndex } from '../public/js/street-loader.js?v=af8c5e02';
 import { gameLinkSegments } from '../public/js/chat-game-links.js?v=458cf8ed';
 
 const index = JSON.parse(readFileSync(new URL('../public/assets/streets/index.json', import.meta.url), 'utf8'));

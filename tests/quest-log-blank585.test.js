@@ -13,10 +13,10 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bc07e055';
-import { createQuestState, getQuestProgress, listQuestLogNewestFirst, listQuests } from '../public/js/quests.js?v=44d538fd';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=289bb045';
+import { createQuestState, getQuestProgress, listQuestLogNewestFirst, listQuests } from '../public/js/quests.js?v=6c201188';
 import { createQuestSheet, questLogNeedsSwap, questProgress, questStep, visibleRowCount, styledOutRowCount, QUEST_STYLED_OUT_TEXT } from '../public/js/ui/quest-sheet.js?v=58711285';
-import { questLogDetail } from '../public/js/features/bug-report-feature.js?v=0078e32e';
+import { questLogDetail } from '../public/js/features/bug-report-feature.js?v=03893a48';
 import { FakeEl, matches } from './social-fake-dom.js';
 
 const pub = join(import.meta.dirname, '../public');

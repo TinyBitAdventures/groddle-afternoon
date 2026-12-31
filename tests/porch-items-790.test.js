@@ -16,12 +16,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=c15fdb7d';
-import { houseLines } from '../public/js/home-house.js?v=2bd26d01';
-import { landingY, restingStackYAt, settleStackY, stackRestY } from '../public/js/walk-surface.js?v=76abded5';
-import { normalizeGroundStack } from '../public/js/drops-mp.js?v=bebd32a0';
-import { QUARTER_TSID } from '../public/js/quarter.js?v=bad597fd';
-import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=541983bf';
+import { houseLines } from '../public/js/home-house.js?v=e884a5db';
+import { landingY, restingStackYAt, settleStackY, stackRestY } from '../public/js/walk-surface.js?v=e5eacad7';
+import { normalizeGroundStack } from '../public/js/drops-mp.js?v=54c87f81';
+import { QUARTER_TSID } from '../public/js/quarter.js?v=ff72be2a';
+import { platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
+import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=803943ea';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

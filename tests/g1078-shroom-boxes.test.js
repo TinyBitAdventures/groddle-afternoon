@@ -12,8 +12,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { SHROOM_CAP_ART, inEventBox, shroomCapBox } from '../public/js/location-events.js?v=51d98b1c';
-import { NORMAL_BUFF, avatarGround, coastX, stepAvatar } from '../public/js/avatar-step.js?v=bc7656c0';
-import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
+import { NORMAL_BUFF, avatarGround, coastX, stepAvatar } from '../public/js/avatar-step.js?v=7d051e08';
+import { platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

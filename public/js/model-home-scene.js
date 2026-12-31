@@ -16,17 +16,19 @@ import { cleanRoomNo, homeRoomKey } from './home-rooms.js?v=6bb87bd6';
 import { isRoomOf } from './home-kinds.js?v=c82a73fb';
 import { cleanModelLayout, keepModelHome, modelHomeOf, modelRoomAt } from './model-home-rooms.js?v=417b734e';
 import { buildDoorSprite } from './door-view.js?v=34cb628f';
-import { loadDecoManifest } from './street-render.js?v=db42dee3';
+import { loadDecoManifest } from './street-render.js?v=37b1e828';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { snowHouseId } from './lot-houses.js?v=dd492347';
-import { withSnowLook } from './snow-homes.js?v=90c10ccc';
+import { snowHouseId } from './lot-houses.js?v=54249699';
+import { hasSnowHatch, withSnowLook } from './snow-homes.js?v=efcb809c';
+import { SNOW_HATCH_TEXT, drawLoftHatch, snowHatchVerb } from './snow-hatch.js?v=bdd672c2';
 import { withRoofBeds } from './roof-beds.js?v=001fd706';
-import { wallsScreen } from './street-model.js?v=4ded635c';
-import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterOfStreet } from './quarter.js?v=bad597fd';
+import { wallsScreen } from './street-model.js?v=d92cdb5d';
+import { blockLabel, blockOf, modelHouseOf, modelLayoutOf, pickedHouse, quarterOfStreet } from './quarter.js?v=ff72be2a';
 
 export const MODEL_HOME_DIR = 'assets/home-interiors/';
 export const MODEL_DOOR_CLASS = 'model_home_door';
 export const MODEL_STAIRS_CLASS = 'model_home_stairs';
+export const MODEL_HATCH_CLASS = 'model_home_roof_hatch';
 /** You are set down this far inside the front door. */
 const ARRIVE_IN = 70;
 
@@ -295,6 +297,7 @@ export function modelHomeScene(engine, deps) {
         target.firstVerb = true;
         if (!stair) front = target;
       }
+      if (hasSnowHatch(at.house)) engine.register({ classId: MODEL_HATCH_CLASS, featureId, label: SNOW_HATCH_TEXT.label, subtitle: SNOW_HATCH_TEXT.out, sprite: drawLoftHatch(engine), state: { room: 'model' } }).firstVerb = true;
       return { door: front };
     },
     enter() {
@@ -312,13 +315,14 @@ export function modelHomeScene(engine, deps) {
 }
 
 /** PURE: the front door or a stair of a model home of yours: Enter goes through it as through a street's door. */
-export const isModelHomeDoor = (target) => target?.classId === MODEL_DOOR_CLASS || target?.classId === MODEL_STAIRS_CLASS;
+export const isModelHomeDoor = (target) => [MODEL_DOOR_CLASS, MODEL_STAIRS_CLASS, MODEL_HATCH_CLASS].includes(target?.classId);
 
 /** The verbs of its door and stairs, or null for any other target. PURE. */
 export function modelHomeVerbs(target, layout) {
   if (target?.classId === MODEL_DOOR_CLASS) {
     return [{ id: 'model_leave', label: MODEL_SCENE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
   }
+  if (target?.classId === MODEL_HATCH_CLASS) return [snowHatchVerb('model_roof')];
   if (target?.classId === MODEL_STAIRS_CLASS) {
     const file = modelHomeFile(layout);
     const stair = modelStair(layout, target.state?.stairs);
@@ -376,6 +380,7 @@ export function visitorModelHomeScene(engine, { layout, room, house = '', parts,
       const gardens = parts.drawYard(eng, parts.cult, home.entry.y, 0, { drawn, plots: parts.plots, livePatches: parts.livePatches });
       return {
         exit: doors.find((d) => !d.stair)?.sprite || null,
+        hatch: hasSnowHatch(house) ? drawLoftHatch(eng) : null,
         stairs: doors.filter((d) => d.stair).map(({ stair, sprite }) => ({ stair, sprite, words: stairWords(home, stair) })),
         gardens,
         pieces,

@@ -31,18 +31,18 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c92ad94e');
-const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=88b6f21d');
+const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=abdb792f');
+const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=4291f3fa');
 const { roomPieces, pieceUrl, HOUSE_ROOF_INSET, LAYERS } = await import('../public/js/home-wallpaper.js?v=95782d61');
 const { ROOF_TOP, ROOF_TOP_STYLES, isRoofTopPiece, roofTopRows, roofTopStyle, roofTopUrl } = await import('../public/js/house-roof-top.js?v=f4dee98d');
 const { ROOF_TOP_ART } = await import('../public/js/house-roof-top-art.js?v=b3646164');
-const { HOUSE_STYLE_IDS } = await import('../public/js/home-house.js?v=2bd26d01');
-const { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=dd492347');
+const { HOUSE_STYLE_IDS } = await import('../public/js/home-house.js?v=e884a5db');
+const { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=54249699');
 const { homePlaceAt } = await import('../public/js/sky-clock.js?v=1cff67cf');
-const { houseHatchX, interiorRoofExit } = await import('../public/js/roof-hatch.js?v=5028f4fd');
+const { houseHatchX, interiorRoofExit } = await import('../public/js/roof-hatch.js?v=f522bd64');
 const { roofJumpStep } = await import('../public/js/rooftop.js?v=b2264ed0');
-const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=bc7656c0');
-const { barriersScreen } = await import('../public/js/street-model.js?v=4ded635c');
+const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=7d051e08');
+const { barriersScreen } = await import('../public/js/street-model.js?v=d92cdb5d');
 
 const root = join(import.meta.dirname, '..');
 const FLOOR = INTERIOR.floorY;

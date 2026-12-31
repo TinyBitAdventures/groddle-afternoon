@@ -54,7 +54,7 @@
  * window.groddleAuctions in multiplayer.
  */
 
-import { isPlainKey } from '../client-hotkeys.js?v=3392a3bc';
+import { isPlainKey } from '../client-hotkeys.js?v=5e913829';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
@@ -68,7 +68,7 @@ import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { createItemPicker } from '../ui/item-picker.js?v=73cbc8bb';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=5a2fa2e7';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=446e3fee';
 import {
   AUCTIONS_HANDOFF_CHANNEL,
   AUCTION_TEXT as T,
@@ -100,14 +100,14 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=cf2582a0';
+} from '../auctions.js?v=059abcbb';
 import { receiptCopy } from '../player-mail.js?v=98f9fcf9';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=1393e1f7';
+import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=da5c54e3';
 import { openReportView } from '../note-view.js?v=8406cba4';
-import { readNoteWords } from './street-furniture-feature.js?v=52de251c';
+import { readNoteWords } from './street-furniture-feature.js?v=6b19d347';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=71429057';
-import { copyIcon } from '../books.js?v=c0896b3d';
+import { copyIcon } from '../books.js?v=14c92705';
 
 /** The currants ledger's words for a move that names no item: l listed, b bought, p a sale paid. */
 const AUCTION_NOTES = { l: 'Listing fees', b: 'Bought', p: 'Sold' };

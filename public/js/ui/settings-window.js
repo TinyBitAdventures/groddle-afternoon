@@ -15,8 +15,8 @@
  * Esc, `,` and Done close it and focus goes back where it was. Its look is style.css's SETTINGS block.
  */
 import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=13805111';
-import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=43ce4915';
-import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=49659bbc';
+import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=8a5a38e9';
+import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=d5706790';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
 import { SIDE_PANELS_HINT, SIDE_PANELS_LABEL, sidePanels } from '../side-panels.js?v=dd3595cb';
@@ -51,7 +51,7 @@ import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=c7f6f301';
 import { focusBack } from './focus-return.js?v=da190597';
 import { BUTLER_VISITOR_SETTING } from '../butler-im.js?v=10b453f2';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=5ff5ecd1';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=e65806e5';
 
 export const SETTINGS_TITLE = 'Settings';
 

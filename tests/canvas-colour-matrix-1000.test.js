@@ -17,7 +17,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { colourMatrixKey, colourMatrixOf, composeMatrices, installCanvasColourTint, isIdentityMatrix, mixMatrixAlpha, tintPixels } from '../public/js/canvas-colour-matrix.js?v=7d97eb14';
-import { flashColorMatrixPixel, glitchLayerMatrix } from '../public/js/street-render.js?v=db42dee3';
+import { flashColorMatrixPixel, glitchLayerMatrix } from '../public/js/street-render.js?v=37b1e828';
 
 const root = join(import.meta.dirname, '..');
 let pw = null;

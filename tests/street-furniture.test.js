@@ -47,12 +47,12 @@ import {
   streetNoteSeeds,
   takePinnedNote,
   writePaperNote,
-} from '../public/js/street-furniture.js?v=dd98b77c';
-import { REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, normalizeNote as normalizeNoteRow } from '../public/js/street-furniture.js?v=dd98b77c';
-import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=52de251c';
-import { FEATURES } from '../public/js/features/index.js?v=3a15605b';
+} from '../public/js/street-furniture.js?v=7bfe078a';
+import { REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, normalizeNote as normalizeNoteRow } from '../public/js/street-furniture.js?v=7bfe078a';
+import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=6b19d347';
+import { FEATURES } from '../public/js/features/index.js?v=6ef0efad';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { setWildlifeCatalog } from '../public/js/wildlife.js?v=fc8b14d5';
+import { setWildlifeCatalog } from '../public/js/wildlife.js?v=d43f64c7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const catalog = JSON.parse(readFileSync(join(root, 'assets/content/street-ecology.json'), 'utf8'));

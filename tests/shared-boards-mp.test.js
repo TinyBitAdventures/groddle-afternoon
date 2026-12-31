@@ -26,10 +26,10 @@ import {
   normalizeMineBoard,
   pinPayload,
   sameWords,
-} from '../public/js/boards-mp.js?v=5562deb4';
-import { BOARD_PINS, NOTE_LIMITS, REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, noteContent, normalizeNote, noteWriteVerb } from '../public/js/street-furniture.js?v=dd98b77c';
-import { boardsMpFeature, createBoardsSession } from '../public/js/features/boards-mp-feature.js?v=e33da041';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=52de251c';
+} from '../public/js/boards-mp.js?v=01b991b5';
+import { BOARD_PINS, NOTE_LIMITS, REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, noteContent, normalizeNote, noteWriteVerb } from '../public/js/street-furniture.js?v=7bfe078a';
+import { boardsMpFeature, createBoardsSession } from '../public/js/features/boards-mp-feature.js?v=3a2691d2';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=6b19d347';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 import { HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

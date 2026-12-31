@@ -2883,9 +2883,24 @@
   "deployed": "2026-12-31"
  },
  "git": {
-  "commits": 8248,
+  "commits": 8253,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Social fills the screen with your street still in it (I1392)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "fix",
+    "text": "The sky over the winter model houses has no pale bar in it"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "A street of winter model houses in Nottis, and a fourth floor for Gregarious Towers"
+   },
    {
     "date": "2026-12-31",
     "kind": "fix",
@@ -2990,24 +3005,9 @@
     "date": "2026-12-31",
     "kind": "new",
     "text": "Sit on the waiting room chairs in the Bureaucratic Halls (I1373)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "improve",
-    "text": "The Disco Ball's light is softer on pale walls and its beams drift slower (I1362)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "Go inside your house from the Home window (I1380)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "fix",
-    "text": "Buddies on the classic contact strip stands beside its picture, not over it"
    }
   ]
  },
- "tests": 3236,
+ "tests": 3238,
  "generatedAt": "2026-12-31"
 }

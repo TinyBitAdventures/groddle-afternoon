@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FIND_TEXT, activityMatches, foldFind, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=5ff5ecd1';
+import { FIND_TEXT, activityMatches, foldFind, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e65806e5';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { memoryStore, page } from './social-fake-dom.js';
 

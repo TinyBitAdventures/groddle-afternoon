@@ -22,8 +22,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { cleanGroundNote, noteCopyWords, noteDropWire } from '../public/js/ground-notes.js?v=1393e1f7';
-import { copyByline, copyNote, noteFromWords } from '../public/js/street-furniture.js?v=dd98b77c';
+import { cleanGroundNote, noteCopyWords, noteDropWire } from '../public/js/ground-notes.js?v=da5c54e3';
+import { copyByline, copyNote, noteFromWords } from '../public/js/street-furniture.js?v=7bfe078a';
 
 const root = join(import.meta.dirname, '..');
 const engine = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');

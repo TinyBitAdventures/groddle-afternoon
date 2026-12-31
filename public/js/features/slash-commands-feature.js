@@ -80,25 +80,25 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=ec3aad02';
-import { butlerApi } from './butler-feature.js?v=434f2e06';
-import { hellFeature } from './hell-feature.js?v=5b8f703a';
-import { locationEventsApi } from './location-events-feature.js?v=7a57d758';
-import { towerApi } from './home-tower-feature.js?v=383f51ab';
-import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
+import { butlerApi } from './butler-feature.js?v=1aaf316a';
+import { hellFeature } from './hell-feature.js?v=de0374b0';
+import { locationEventsApi } from './location-events-feature.js?v=204cc6ff';
+import { towerApi } from './home-tower-feature.js?v=eef92f25';
+import { platformYAt, platformsScreen } from '../street-model.js?v=d92cdb5d';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=9bec2ec9';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { codeAllowed } from '../code-mode.js?v=db496690';
+import { codeAllowed } from '../code-mode.js?v=415069e4';
 import { minnUrls } from '../minn-account.js?v=ff61d470';
-import { readVisitScene } from '../neighbours-mp.js?v=bb18dd25';
+import { readVisitScene } from '../neighbours-mp.js?v=95582ca3';
 import { saveStore } from '../save-store.js?v=26cb01ad';
-import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
+import { STREET_INDEX } from '../street-loader.js?v=af8c5e02';
 import { hasTouchControls } from '../touch-controls.js?v=c7f6f301';
-import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=0078e32e';
+import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=36ce05b2';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=03893a48';
 import { createReportsApi } from '../reports.js?v=97de2026';
 import { retryFailedImages } from '../textures.js?v=fd83a729';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { openPickDialog } from '../ui/storage-windows.js?v=a41d23a4';
+import { openPickDialog } from '../ui/storage-windows.js?v=9ddf98ec';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 

@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { guanoRestY } from '../public/js/features/animal-husbandry-feature.js?v=037da711';
-import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { stackRestY } from '../public/js/walk-surface.js?v=76abded5';
+import { guanoRestY } from '../public/js/features/animal-husbandry-feature.js?v=8864a259';
+import { platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
+import { stackRestY } from '../public/js/walk-surface.js?v=e5eacad7';
 
 const root = join(import.meta.dirname, '..');
 

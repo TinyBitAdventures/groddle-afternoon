@@ -13,11 +13,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 import { seatedPoseFor } from '../public/js/avatar-anims.js?v=6f84ecbc';
-import { lyingPose, restKind } from '../public/js/sit-lie.js?v=4f7c842d';
-import { dressTower, homeFrontsState, resetHomeFrontsForTests, setHomeStreetOwner, tickHomeFronts } from '../public/js/home-front.js?v=af382e1a';
+import { lyingPose, restKind } from '../public/js/sit-lie.js?v=8af034e8';
+import { dressTower, homeFrontsState, resetHomeFrontsForTests, setHomeStreetOwner, tickHomeFronts } from '../public/js/home-front.js?v=382d3455';
 import { composeTower } from '../public/js/home-tower.js?v=435573f9';
-import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=0b5e4878';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=64b7fbce';
+import { keyRingFeature } from '../public/js/features/key-ring-feature.js?v=b8813e4d';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=572b5022';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

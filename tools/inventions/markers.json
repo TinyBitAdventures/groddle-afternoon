@@ -804,7 +804,8 @@
     "invented: * Act's choices are found (the inventions register: enter-walk-past-chip). A target with": "enter-walk-past-chip",
     "invented: * thing's name; the inventions register: chooser-lock-counts): which of a": "chooser-lock-counts",
     "ours: * CHOOSERLOCK (Austin 2026-12-05, ours: Glitch's disambiguator showed no verbs, only": "chooser-lock-counts",
-    "ours: // #1055 (ours): the copies' own words after it, the first": "sdb-copy-words"
+    "ours: // #1055 (ours): the copies' own words after it, the first": "sdb-copy-words",
+    "ours: // Ours: on a roof hatch (js/snow-hatch.js `enterFirst`)": "snow-castle-hatch"
   },
   "public/js/estate-closet.js": {
     "invented: 'items/bag_cabinet_alakol_4_4.js (built in: inventions": "estate-closet",
@@ -2468,9 +2469,11 @@
   "public/js/lot-houses.js": {
     "invented: * #1008 / #1009 (ours, inventions: flat-roof-lines): the flat roofs a player": "flat-roof-lines",
     "invented: * I367 (ours, inventions pitched-roof-lines; Austin 2026-12-10: \"Allow": "pitched-roof-lines",
+    "invented: in the snow you can slide down (I1391; ours, inventions roof-slide; js/roof-slide.js):": "roof-slide",
     "ours: * #1008 / #1009 (ours, inventions: flat-roof-lines): the flat roofs a": "flat-roof-lines",
     "ours: * I367 (ours, inventions pitched-roof-lines; Austin": "pitched-roof-lines",
-    "ours: The name a lot's house goes by (ours: the style the decos come in, as Glitch named": "quarter-lot-home-house"
+    "ours: The name a lot's house goes by (ours: the style the decos come in, as Glitch named": "quarter-lot-home-house",
+    "ours: two roofs in the snow you can slide down (I1391; ours, inventions roof-slide; js/roof-slide.js):": "roof-slide"
   },
   "public/js/louise-pasture-villa.js": {
     "ours: // Ours: the hall art covers the whole view; a sky in": "ours-louise-pasture-villa",
@@ -3040,6 +3043,7 @@
     "ours: homeVerb: 'Go to your home street', // ours": "shared-quarter-lots",
     "ours: house door leads to their apartment too (ours). `whose`: \"Ada's\",": "friend-apartment-door",
     "ours: houseVerb: 'Change your house', // ours": "lot-change-house",
+    "ours: houses were its Aranna ones, 5,000 to 10,000; ours": "winter-block",
     "ours: it up brings (pols_sellHouse, factor 0.8): ours.": "housing-prices",
     "ours: lift: 'coming soon', // ours": "apartment-floor-coming-soon",
     "ours: lot for ${currantsText(price)} currants?`, // ours": "housing-prices",
@@ -3311,6 +3315,10 @@
     "invented: * The view from a roof (#2089, ours, inventions roof-horizon). Osprey: \"when I climb out on my": "roof-horizon",
     "ours: * The view from a roof (#2089, ours, inventions roof-horizon). Osprey: \"when I climb": "roof-horizon"
   },
+  "public/js/roof-slide.js": {
+    "invented: * Sliding down a snowy roof (I1391; ours, inventions roof-slide). Austin 2026-12-31: \"Yes go ahead": "roof-slide",
+    "ours: * Sliding down a snowy roof (I1391; ours, inventions roof-slide). Austin 2026-12-31: \"Yes": "roof-slide"
+  },
   "public/js/rooftop.js": {
     "invented: * Rooftops (#1008 / #1009; ours, inventions flat-roof-lines, tower-flat-top-line,": "rooftop-jump-off",
     "invented: * Stargazing (ours, inventions rooftop-stargazing; Austin 2026-12-05: \"The idea": "rooftop-stargazing",
@@ -3535,6 +3543,10 @@
   },
   "public/js/sno-cones.js": {
     "ours: \"You can't bemoan that right now.\", // ours (#1023): a shared cone with no server to": "shared-sno-cone-bemoan-lines"
+  },
+  "public/js/snow-homes.js": {
+    "invented: The hatch in a Snow Castle's loft (I1390; ours, inventions snow-castle-hatch), in the layout's px: `x`": "snow-castle-hatch",
+    "ours: * The hatch in a Snow Castle's loft (I1390; ours, inventions snow-castle-hatch), in the layout's": "snow-castle-hatch"
   },
   "public/js/snow-spells.js": {
     "glitch-had-none: * Glitch had no snow to copy: GSJS and glitch-client have no": "glitchmas-snow-spells",
@@ -3997,6 +4009,9 @@
   },
   "public/js/ui/shrine-choice.js": {
     "ours: or faster learning of the skill being studied. Ours: Glitch gave the Emblem": "shrine-choice"
+  },
+  "public/js/ui/social-big.js": {
+    "ours: // The drawer's own drawing brings ours (onRender); the rest, who is about and the": "large-social"
   },
   "public/js/ui/social-drawer.js": {
     "ours: * Ours: Glitch's chat had no threads (the register's": "thread-reply-send-global"

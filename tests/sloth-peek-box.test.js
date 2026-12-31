@@ -6,10 +6,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SLOTH_COLLISION, slothGeometry, slothPeekBox, touchesSloth } from '../public/js/features/resource-nodes-feature.js?v=578083ef';
+import { SLOTH_COLLISION, slothGeometry, slothPeekBox, touchesSloth } from '../public/js/features/resource-nodes-feature.js?v=a4abcf14';
 import { SLOTH_SPOTS } from '../public/js/sloth-spots-data.js?v=0fb481e0';
 import { slothSpotFromRow } from '../public/js/sloth-trees.js?v=775bef07';
-import { platformsScreen, platformYAt } from '../public/js/street-model.js?v=4ded635c';
+import { platformsScreen, platformYAt } from '../public/js/street-model.js?v=d92cdb5d';
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=1cb48301';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

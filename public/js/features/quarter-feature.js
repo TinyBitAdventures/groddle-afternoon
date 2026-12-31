@@ -59,37 +59,39 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { doorSaleArt } from '../door-sign-art.js?v=e9759562';
-import { SNOW_HOUSES, SNOW_HOUSE_PICKS, lotHouseName, lotHouseRoofLines, snowHouseId, snowHouseSprite } from '../lot-houses.js?v=dd492347';
+import { hasSnowHatch } from '../snow-homes.js?v=efcb809c';
+import { SNOW_HATCH_TEXT, battlementsAt, drawBattlementHatch, snowHatchVerb } from '../snow-hatch.js?v=bdd672c2';
+import { SNOW_HOUSES, SNOW_HOUSE_PICKS, lotHouseName, lotHouseRoofLines, snowHouseId, snowHouseSprite } from '../lot-houses.js?v=54249699';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
 import { hallDoorsOf } from '../door-gnome.js?v=ed52ffa7';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=0b08fd81';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=ce3bdcf1';
 import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=6bb87bd6';
-import { doorAccessVerb } from '../door-access.js?v=19c6c499';
-import { HOME_APARTMENT_TSID } from '../homes.js?v=0bc59550';
+import { doorAccessVerb } from '../door-access.js?v=32f3ae3f';
+import { HOME_APARTMENT_TSID } from '../homes.js?v=ba464e7b';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
-import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=2bd26d01';
-import { dressDeco, dressHouse } from '../home-front.js?v=af382e1a';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=c92ad94e';
-import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=db42dee3';
-import { homeStreetLayout } from '../home-cultivation.js?v=152cf9d0';
+import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=e884a5db';
+import { dressDeco, dressHouse } from '../home-front.js?v=382d3455';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=abdb792f';
+import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=37b1e828';
+import { homeStreetLayout } from '../home-cultivation.js?v=11b98c0e';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
-import { loadStreetData } from '../street-loader.js?v=d2ec8002';
+import { loadStreetData } from '../street-loader.js?v=af8c5e02';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=6b1142ab';
-import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=2de14395';
+import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=145ebd0a';
 import { aptPieceUrl } from '../apartment-style.js?v=01485fb3';
 import { wantsHiresDecos } from '../deco-hires.js?v=1781825f';
 import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=1f5b2a60';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=d2ccc93d';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=88c136ec';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=e79e590c';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8a9d0ee5';
 import { walkFloorAt } from '../group-hall-lot.js?v=69600f67';
-import { openTreehousePicker } from '../ui/treehouse-picker.js?v=b393d3ea';
-import { refreshHousePicker } from '../ui/house-picker.js?v=ad3ed900';
+import { openTreehousePicker } from '../ui/treehouse-picker.js?v=3a44054a';
+import { refreshHousePicker } from '../ui/house-picker.js?v=6a1ec3b1';
 import {
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
@@ -151,7 +153,7 @@ import {
   abodeSlotSummary,
   normalizeHoldings,
   normalizeSlots,
-} from '../quarter.js?v=bad597fd';
+} from '../quarter.js?v=ff72be2a';
 import {
   ABODE_DEED_EVENTS,
   ABODE_DEED_TIERS,
@@ -159,14 +161,14 @@ import {
   REAL_ESTATE_DEED_2,
   abodeDeedOfferFor,
 } from '../abode-deed-quests.js?v=0d391900';
-import { acceptOffer, declineOffer } from '../quest-offers.js?v=95780235';
-import { parseQuestConversation } from '../quests.js?v=44d538fd';
-import { towerApi } from './home-tower-feature.js?v=383f51ab';
-import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=65f44f3c';
+import { acceptOffer, declineOffer } from '../quest-offers.js?v=f4fd6cb0';
+import { parseQuestConversation } from '../quests.js?v=6c201188';
+import { towerApi } from './home-tower-feature.js?v=eef92f25';
+import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=73e714ac';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=6583e136';
 import { homeSaleDialog } from '../home-sale.js?v=c64933a4';
-import { buybackLine } from '../home-buyback.js?v=f4b60dd8';
-import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=3c18f8f9';
+import { buybackLine } from '../home-buyback.js?v=4b80e23a';
+import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=f5ca4647';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -746,7 +748,35 @@ function lotView(engine, at, pre = null) {
     quarterLot: spot.lot,
   });
   views.push(view);
+  // I1390: your own Snow Castle's hatch, on its battlements (js/snow-hatch.js); a visitor climbs down and knocks.
+  const battlements = row?.owner?.id === myId(engine) && hasSnowHatch(snowHouseId(spot.sprite)) ? battlementsAt(lotHouseLines(spot, own, row)) : null;
+  if (battlements) {
+    const art2 = drawBattlementHatch(engine, battlements);
+    const target = engine.register({ classId: 'quarter_roof_hatch', featureId: QUARTER_FEATURE_ID, label: SNOW_HATCH_TEXT.label, subtitle: SNOW_HATCH_TEXT.back, sprite: art2, quarterHatch: spot.lot });
+    Object.assign(target, { firstVerb: true, enterFirst: true });
+    views.push({ spot: at, row, art: art2, plate: null, target });
+  }
   return view;
+}
+
+/**
+ * I1390: out through a Snow Castle's hatch: the lot whose battlements you are to stand on once its street has drawn it
+ * ({ street, lot, until }), or null.
+ */
+let roofWanted = null;
+const ROOF_WANTED_MS = 15000;
+
+/** On this street with the castle drawn: up on it, wherever the way out set you down. */
+function climbOnRoof(engine) {
+  if (!roofWanted || !engine.player) return;
+  if (Date.now() > roofWanted.until) roofWanted = null;
+  if (roofWanted?.street !== engine.street?.tsid) return;
+  const at = battlementsAt(engine.platforms.filter((l) => String(l?.id || '').startsWith(`${QUARTER_HOUSE_LINE_PREFIX}${roofWanted.lot}-`)));
+  if (!at || !views.some((v) => v.spot?.lot === roofWanted.lot && v.row)) return;
+  roofWanted = null;
+  Object.assign(engine.player, { x: at.x, y: at.y, vx: 0, vy: 0, onGround: true });
+  engine.snapCamera?.();
+  engine.setData?.('roofHatchOut', `${at.x},${at.y}`);
 }
 
 /**
@@ -988,6 +1018,7 @@ function draw(engine) {
   }
   setHouseLines(engine, houseLinesNow);
   houseLinesNow = [];
+  climbOnRoof(engine);
   if (apartment) {
     engine.setData?.('quarterDoors', doorsKey(engine));
     // #854 QA: the plaques as drawn, "<lot>:<words>" (canvas data quarterPlates).
@@ -2178,7 +2209,7 @@ function enterApartmentDoor(engine, row, lot) {
  * A model home's front door: your own goes in (homes-feature enterModelHome, this street its way back), by the room
  * its lot has; someone else's lets you in with a key to that very home, else knocks (neighbours-mp-feature visitModelHome).
  */
-function enterModelDoor(engine, row, lot) {
+function enterModelDoor(engine, row, lot, { hatch = false } = {}) {
   if (!row) return false;
   const tsid = engine.street?.tsid;
   const label = lotName(lot, tsid);
@@ -2188,7 +2219,7 @@ function enterModelDoor(engine, row, lot) {
     // Never another home's rooms: without its number, or without the page's part that draws it, the door stays shut.
     if (!(room > 0) || !homesFeature.enterModelHome) return tell(engine, QUARTER_TEXT.off) || true;
     engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
-    homesFeature.enterModelHome({ street: block?.tsid || tsid, lot, label, hall: engine.street?.label || block?.label || '', room, layout: modelLayoutOf(tsid) }, engine);
+    homesFeature.enterModelHome({ street: block?.tsid || tsid, lot, label, hall: engine.street?.label || block?.label || '', room, layout: modelLayoutOf(tsid), ...(hatch ? { hatch } : {}) }, engine);
     return true;
   }
   const roomNo = cleanRoomNo(row.room);
@@ -2933,6 +2964,12 @@ export const quarterFeature = {
     return holdingsOfKind(engine, 'model').map((h) => ({ street: h.street, lot: h.lot, room: cleanRoomNo(h.room), label: lotName(h.lot, h.street), layout: modelLayoutOf(h.street) }));
   },
 
+  /** I1390: out through the hatch of the Snow Castle at (street, lot), before the way out is taken. */
+  snowRoofOut({ street = '', lot = 0 } = {}) {
+    roofWanted = street && lot ? { street, lot, until: Date.now() + ROOF_WANTED_MS } : null;
+    return true;
+  },
+
   /** Which of the winter houses your home at (street, lot) is, by its word: its rooms go by it (js/snow-homes.js). '' for a home that is none; null while the site has not said. */
   modelHomeHouse(street, lot, engine) {
     if (!isSnowStreet(street)) return '';
@@ -3151,6 +3188,7 @@ export const quarterFeature = {
   },
 
   verbsFor(target, engine) {
+    if (target?.quarterHatch) return [snowHatchVerb('quarter_hatch_in', true)];
     if (target?.quarterArm) {
       const arm = homeArm(target.quarterArm);
       return arm ? [{ id: 'quarter_arm_go', label: QUARTER_TEXT.armVerb(arm.label), tooltip: QUARTER_TEXT.armVerb(arm.label), enabled: true, durationMs: 0 }] : [];
@@ -3220,6 +3258,7 @@ export const quarterFeature = {
   },
 
   runVerb(target, verbId, engine) {
+    if (target?.quarterHatch && verbId === 'quarter_hatch_in') return enterModelDoor(engine, lots.get(target.quarterHatch), target.quarterHatch, { hatch: true });
     if (verbId === 'quarter_arm_go' && target?.quarterArm) {
       goToLot(engine, target.quarterArm);
       return true;

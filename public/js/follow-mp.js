@@ -24,10 +24,10 @@
  */
 
 import { COMPANION_FOLLOW_TRAIL_DISTANCE, STALKER_ACHIEVEMENT_ID, companionFollowVelocity } from './local-companions.js?v=188f756c';
-import { GRAVITY, JUMP_SPEED } from './avatar-step.js?v=bc7656c0';
-import { groundAt } from './street-arrival.js?v=1375e2f3';
-import { isStandable } from './street-model.js?v=4ded635c';
-import { walkSurfaceY } from './walk-surface.js?v=76abded5';
+import { GRAVITY, JUMP_SPEED } from './avatar-step.js?v=7d051e08';
+import { groundAt } from './street-arrival.js?v=44536117';
+import { isStandable } from './street-model.js?v=d92cdb5d';
+import { walkSurfaceY } from './walk-surface.js?v=e5eacad7';
 
 export { STALKER_ACHIEVEMENT_ID };
 export const FOLLOW_VERB = 'mp_follow';

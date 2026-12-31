@@ -15,12 +15,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUARTERS } from '../public/js/quarter.js?v=bad597fd';
-import { SNOW_HOUSES, QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=dd492347';
-import { houseLines, lotHouse as homeLotHouse } from '../public/js/home-house.js?v=2bd26d01';
-import { lotHouse, lotHouseLines } from '../public/js/features/quarter-feature.js?v=541983bf';
-import { isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=bc7656c0';
+import { QUARTERS } from '../public/js/quarter.js?v=ff72be2a';
+import { SNOW_HOUSES, QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=54249699';
+import { houseLines, lotHouse as homeLotHouse } from '../public/js/home-house.js?v=e884a5db';
+import { lotHouse, lotHouseLines } from '../public/js/features/quarter-feature.js?v=803943ea';
+import { isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=7d051e08';
 import { jumpChain, lineYAt, strandedRuns, sweepJumps, walk } from './jump-sweep.js';
 
 const root = join(import.meta.dirname, '..');

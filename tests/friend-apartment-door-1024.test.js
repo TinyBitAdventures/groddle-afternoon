@@ -24,7 +24,7 @@
  * Run: node --test tests/friend-apartment-door-1024.test.js
  */
 import assert from 'node:assert/strict';
-import { houseLot, normalizeHouse } from '../public/js/home-house.js?v=2bd26d01';
+import { houseLot, normalizeHouse } from '../public/js/home-house.js?v=e884a5db';
 import { after, before, describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -33,13 +33,13 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=106d63e9';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=c92ad94e';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=541983bf';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=bb18dd25';
-import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=bad597fd';
+import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=2581dc48';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=abdb792f';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=803943ea';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=95582ca3';
+import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=ff72be2a';
 import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=3f16e591';
-import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
+import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=af8c5e02';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

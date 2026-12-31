@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JAR_ARRIVALS, JAR_BOXES, JAR_DECOS, JAR_FLIES, countArrival, inJarBox, isKoulatoCluster, litJars, normalizeJarSave } from '../public/js/koulato-jars.js?v=384a33e3';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=51d98b1c';
-import { koulatoJarsFeature } from '../public/js/features/koulato-jars-feature.js?v=c2dbac75';
+import { koulatoJarsFeature } from '../public/js/features/koulato-jars-feature.js?v=efcc5afa';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = () => JSON.parse(readFileSync(join(root, 'public/assets/streets/GIF10RP1DBU11NU.json'), 'utf8'));

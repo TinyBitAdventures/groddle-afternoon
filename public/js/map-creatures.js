@@ -53,11 +53,11 @@
 import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine, readSets } from './map-routines.js?v=10922ab7';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
 import { anchorBottomCentre } from './sprite-feet.js?v=29899463';
-import { worldToScreen } from './street-model.js?v=4ded635c';
+import { worldToScreen } from './street-model.js?v=d92cdb5d';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=fd83a729';
 import { SWOOP_AIMS, divePoint, diveSecs } from './map-swoop.js?v=6d79f4f5';
 import { createLongView, normaliseLong } from './map-long.js?v=dbdf1f02';
-import { seededRandom, prefersReducedMotion } from './street-effects.js?v=aeb40207';
+import { seededRandom, prefersReducedMotion } from './street-effects.js?v=69d4f120';
 
 export const MOVE_KINDS = Object.freeze(['walk', 'float', 'pass', 'path']);
 /** A path's points, and how it goes on at its last one. */

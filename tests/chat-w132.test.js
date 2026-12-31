@@ -18,12 +18,12 @@ import { pathToFileURL } from 'node:url';
 import { GAME_DIR, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { DELETE_TEXT, deleteConfirmRows } from '../public/js/chat-delete.js?v=c13de035';
 import { DELETE_OWN_MS, deleteOwnUntil, mayDeleteOwn } from '../public/js/chat-edit.js?v=39f55233';
-import { sayOnLocal } from '../public/js/classic/classic-panes.js?v=669d3087';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=659b6b12';
+import { sayOnLocal } from '../public/js/classic/classic-panes.js?v=b0398090';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=57d4f75e';
 import { createMinnAccount } from '../public/js/minn-account.js?v=ff61d470';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
 import { slipCommand } from '../public/js/slash-commands.js?v=9bec2ec9';
-import { createHistory, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=5ff5ecd1';
+import { createHistory, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e65806e5';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { memoryStore, page } from './social-fake-dom.js';
 

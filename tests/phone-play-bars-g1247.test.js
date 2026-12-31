@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GAP, PLAY_PIECES, TAP_H, boxesOverlap, layoutProblems, phoneRegions } from '../public/js/ui/phone-layout.js?v=6cf9ac70';
+import { GAP, PLAY_PIECES, TAP_H, boxesOverlap, layoutProblems, phoneRegions } from '../public/js/ui/phone-layout.js?v=c75764c1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');

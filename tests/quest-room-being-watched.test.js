@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=b71a4b37';
+import * as kit from '../public/js/quest-rooms/kit.js?v=62868608';
 import {
   DRINK_TEXT,
   FLAGS,
@@ -39,7 +39,7 @@ import {
   napPlatforms,
   room,
   watching,
-} from '../public/js/quest-rooms/being-watched.js?v=fd888493';
+} from '../public/js/quest-rooms/being-watched.js?v=8b8517a6';
 import { CLIFF_PIECES, PIECE_SIZE } from '../public/js/quest-rooms/being-watched-art.js?v=94421bbb';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 

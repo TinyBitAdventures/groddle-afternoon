@@ -34,8 +34,8 @@ import {
   spiritSheet,
   spiritStateBox,
   stepPacer,
-} from '../public/js/street-spirits.js?v=7646fd5c';
-import { floorRun } from '../public/js/features/street-spirits-feature.js?v=65c4aa39';
+} from '../public/js/street-spirits.js?v=9b6ee505';
+import { floorRun } from '../public/js/features/street-spirits-feature.js?v=da7003dd';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS/items/street_spirit_groddle.js');

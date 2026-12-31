@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOME_STYLES, createHomeState, homeMusicFile, imagineHome } from '../public/js/homes.js?v=0bc59550';
+import { HOME_STYLES, createHomeState, homeMusicFile, imagineHome } from '../public/js/homes.js?v=ba464e7b';
 import { HUB_DEFAULT_MUSIC, resolveAmbientTheme, setAmbientMusicConfig, tracksForTheme } from '../public/js/ambient-music.js?v=e3e11f77';
 import { EXTERIOR_STYLES, streetStyleFor, switchStreetStyle } from '../public/js/home-styles.js?v=7a8a172f';
 

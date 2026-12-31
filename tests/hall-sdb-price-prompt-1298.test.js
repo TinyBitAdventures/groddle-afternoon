@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import { shouldPromptShopPrice } from '../public/js/group-hall-social.js?v=9ba2a38f';
+import { shouldPromptShopPrice } from '../public/js/group-hall-social.js?v=6dc4a4b1';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { groupHallSocialFeature as F, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=107f0d71';
-import { hallDemoClient, hallDemoGroups, hallDemoSite, setHallDemo } from '../public/js/hall-demo.js?v=2db7914a';
-import { closeStorageWindow, storageWindowKind } from '../public/js/ui/storage-windows.js?v=a41d23a4';
+import { groupHallSocialFeature as F, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=d4cec7ab';
+import { hallDemoClient, hallDemoGroups, hallDemoSite, setHallDemo } from '../public/js/hall-demo.js?v=1975e809';
+import { closeStorageWindow, storageWindowKind } from '../public/js/ui/storage-windows.js?v=9ddf98ec';
 import { FakeEl } from './social-fake-dom.js';
 
 setHallFeatures(true);

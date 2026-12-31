@@ -115,34 +115,35 @@ import { cleanRoomNo, homeRoomNo, homeRoomOfKey, placeName, readPlaceName, readR
 import { homeKindRow, isRoomOf } from '../home-kinds.js?v=c82a73fb';
 import { itemName } from '../item-names.js?v=02574403';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
-import { runStreetTransition } from '../screen-fx.js?v=64d54782';
+import { runStreetTransition } from '../screen-fx.js?v=80fd2ac4';
 import { waitForSceneTextures } from '../start-backdrop.js?v=e69844d6';
 import { isFailed, isLoaded, whenLoaded } from '../textures.js?v=fd83a729';
-import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
+import { STREET_INDEX } from '../street-loader.js?v=af8c5e02';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
 import { keptLeaves, keptWhy } from '../kept-items.js?v=83bb7337';
-import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=5a2fa2e7';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=152cf9d0';
+import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=446e3fee';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=11b98c0e';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=61c570c5';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=56a84ad2';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=ec3aad02';
-import { butlerApi } from './butler-feature.js?v=434f2e06';
+import { butlerApi } from './butler-feature.js?v=1aaf316a';
 import { BUTLER_FEAT, BUTLER_ROUNDS_TEXT, addGiven, butlerRoundRows, butlerRoundsFor, noteButler } from '../butler-rounds.js?v=cf36217e';
 import { ButlerTick } from '../butler-tick.js?v=f60379f2';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=383f51ab';
-import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, onInteriorRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=5028f4fd';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=c92ad94e';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=eef92f25';
+import { SNOW_HATCH_TEXT, snowHatchVerb } from '../snow-hatch.js?v=bdd672c2';
+import { ROOF_FALL, ROOF_HATCH_TEXT, offUpperRoof, onInteriorRoof, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=f522bd64';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbDownHouseHatch, climbOntoHouseRoof, roofFallSpot } from './homes-feature.js?v=abdb792f';
 import { FALL_ARRIVE_ABOVE, FALL_CHAIN_MAX_MS, FALL_MAX_MS, chainFallCheck, cutFloorLines, fallCheck, fallCut, fallDone, holeUnder, landingX } from '../home-floor-holes.js?v=8091c12f';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=38b3635f';
-import { homeMusicFile } from '../homes.js?v=0bc59550';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=2de14395';
+import { homeMusicFile } from '../homes.js?v=ba464e7b';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=145ebd0a';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=1f5b2a60';
-import { TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseLotName } from '../treehouse.js?v=65f44f3c';
+import { TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseLotName } from '../treehouse.js?v=73e714ac';
 import { treehouseStoreStep, treehouseStoreVerbs } from '../treehouse-store.js?v=f6203f08';
 import { registerTreehouseStore } from '../treehouse-store-view.js?v=624114f2';
-import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=2b0d44b6';
-import { modelLayoutOf } from '../quarter.js?v=bad597fd';
+import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=d58acf9c';
+import { modelLayoutOf } from '../quarter.js?v=ff72be2a';
 import { LOCATION_NAME_EVENT } from '../location-name.js?v=6c24fd9d';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=02205595';
 import { streetStyleFor } from '../home-styles.js?v=7a8a172f';
@@ -220,17 +221,17 @@ import {
   rememberInside,
   normalizePlaceAccess,
   placeLockedText,
-} from '../neighbours-mp.js?v=bb18dd25';
-import { homeKind, homeShown, keyHomes, receivedWords, yourHome } from '../home-keys.js?v=9f8aa112';
+} from '../neighbours-mp.js?v=95582ca3';
+import { homeKind, homeShown, keyHomes, receivedWords, yourHome } from '../home-keys.js?v=8b743193';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=8a631537';
-import { takeDragged } from '../drag-stack.js?v=12df1003';
-import { worldPoint } from './world-drop-feature.js?v=7d2c8164';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=1047412d';
+import { takeDragged } from '../drag-stack.js?v=a8183bf8';
+import { worldPoint } from './world-drop-feature.js?v=12f1b3bd';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=435573f9';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
-import { copyIcon } from '../books.js?v=c0896b3d';
+import { copyIcon } from '../books.js?v=14c92705';
 
 export const NEIGHBOURS_MP_FEATURE_ID = 'neighbours-mp';
 const OWN_VERBS = new Set([VISIT_VERB.id, KEY_VERB.id, 'neighbour_noop']);
@@ -270,6 +271,7 @@ const CLASS_TREE_EXIT = 'mp_home_treehouse_door';
 const CLASS_TREE_GATE = 'mp_home_treehouse_gate';
 /** A model home's front door, back out to its street (js/model-home-scene.js), and the stairs between its floors. */
 const CLASS_MODEL_EXIT = 'mp_home_model_door';
+const CLASS_MODEL_HATCH = 'mp_home_model_hatch';
 const CLASS_MODEL_STAIRS = 'mp_home_model_stairs';
 /** #2071: an extra Quarter lot house's front door, back out to its Quarter block. */
 const CLASS_LOT_EXIT = 'mp_home_lot_door';
@@ -897,6 +899,7 @@ function createSession(engine, client) {
     } else if (room === 'model') {
       // The owner's model home (js/model-home-scene.js): its front door back out to its street, and the stairs in it.
       if (spots.exit) t.exit = engine.register({ classId: CLASS_MODEL_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: MODEL_SCENE_TEXT.doorLabel, subtitle: MODEL_SCENE_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.exit, state: { owner: visit.owner } });
+      if (spots.hatch) t.hatch = engine.register({ classId: CLASS_MODEL_HATCH, featureId: NEIGHBOURS_MP_FEATURE_ID, label: SNOW_HATCH_TEXT.label, subtitle: SNOW_HATCH_TEXT.out, sprite: spots.hatch, state: { owner: visit.owner } });
       t.stairs = (spots.stairs || []).map(({ stair, sprite, words }) => engine.register({ classId: CLASS_MODEL_STAIRS, featureId: NEIGHBOURS_MP_FEATURE_ID, label: stair.label, subtitle: words.tip, sprite, state: { owner: visit.owner, stairs: stair.id, verb: words.verb } }));
     } else if (room === 'lot') {
       // #2071: The owner's extra Quarter lot house: its front door back out to its Quarter block.
@@ -3528,6 +3531,7 @@ function createSession(engine, client) {
       if (target.classId === CLASS_TREE_EXIT || target.classId === CLASS_TREE_GATE) return [{ id: 'go_back', label: TREEHOUSE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
       const storeVerbs = treehouseStoreVerbs(target);
       if (storeVerbs) return storeVerbs;
+      if (target.classId === CLASS_MODEL_HATCH) return [snowHatchVerb('model_roof')];
       if (target.classId === CLASS_MODEL_EXIT) return [{ id: 'go_back', label: MODEL_SCENE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_LOT_EXIT) return [{ id: 'go_back', label: 'Leave house', tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_MODEL_STAIRS) return [{ id: 'model_stairs', label: target.state?.verb || MODEL_SCENE_TEXT.goUp, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
@@ -3564,7 +3568,11 @@ function createSession(engine, client) {
       }
       else if (verbId === 'enter') goInside();
       else if (verbId === 'knock') knock();
-      else if (verbId === 'go_back') goBack();
+      else if (verbId === 'model_roof') {
+        engine.query?.('snowRoofOut', { street: visit?.returnTo?.tsid, lot: visit?.lot }, engine);
+        engine.playSound?.('DOOR_OPEN', { volume: 0.35 });
+        goBack();
+      } else if (verbId === 'go_back') goBack();
       else if (verbId === 'go_outside') goOutside();
       else if (verbId === 'model_stairs' && target.classId === CLASS_MODEL_STAIRS) takeModelStairs(engine, visitLayout(), target.state?.stairs);
       else if (treehouseStoreStep(target, verbId)) {

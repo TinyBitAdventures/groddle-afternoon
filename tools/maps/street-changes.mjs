@@ -13,7 +13,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { applyChanges, changesLine, originalOf, streetChanges } from '../../public/js/street-changes.js?v=13cfb06f';
-import { forkGapList } from '../../public/js/builder/zone.js?v=bb61c8d6';
+import { forkGapList } from '../../public/js/builder/zone.js?v=65a45e1d';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--write');

@@ -10,13 +10,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as st from '../public/js/avatar-step.js?v=bc7656c0';
-import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
+import * as st from '../public/js/avatar-step.js?v=7d051e08';
+import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
 import { QURAZY_DAILY_MAX, createQurazyState, eventQurazy, qurazyDayIndex, qurazyFoundToday } from '../public/js/qurazy.js?v=f5bb6554';
 import { quoinTouches } from '../public/js/quoins.js?v=73c94511';
-import { qurazyFeature, qurazyFeatureState, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=ddc99fb0';
+import { qurazyFeature, qurazyFeatureState, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=78f7ea76';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=fbd5cf0d';
-import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=7a57d758';
+import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=204cc6ff';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = JSON.parse(readFileSync(join(root, 'public/assets/streets/GHVECS766MC3LHP.json'), 'utf8'));

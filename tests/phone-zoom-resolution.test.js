@@ -12,8 +12,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PHONE_RENDER_RESOLUTION, PHONE_ZOOM_RESOLUTION_CAP, RESOLUTION_STEP, phoneZoomResolution, renderResolution, resolutionCap } from '../public/js/render-density.js?v=4f1e6e0a';
-import { MIN_PACK_HEIGHT, stageFor } from '../public/js/location-view.js?v=2b3578f0';
-import { recolourBakeResolution, streetBakeResolution } from '../public/js/street-render.js?v=db42dee3';
+import { MIN_PACK_HEIGHT, stageFor } from '../public/js/location-view.js?v=68229b53';
+import { recolourBakeResolution, streetBakeResolution } from '../public/js/street-render.js?v=37b1e828';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

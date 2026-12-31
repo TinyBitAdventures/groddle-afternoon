@@ -7,10 +7,10 @@ import { after, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ERRAND_TEXT, goalElsewhere, normalizeGoal } from '../public/js/map-errand.js?v=8262edbc';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=478ced82';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=797640af';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=336098c7';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=40dd96b2';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=f2029e9e';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f53b39f5';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=af8c5e02';
 
 const json = (rel) => JSON.parse(readFileSync(new URL(`../public/${rel}`, import.meta.url), 'utf8'));
 const INDEX = json('assets/streets/index.json');

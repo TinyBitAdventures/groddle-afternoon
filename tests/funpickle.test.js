@@ -40,8 +40,8 @@ import {
   recordPower,
   shouldPlaceFind,
 } from '../public/js/funpickle.js?v=95796317';
-import { funpickleFeature, endComedian } from '../public/js/features/funpickle-feature.js?v=e8e2d983';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
+import { funpickleFeature, endComedian } from '../public/js/features/funpickle-feature.js?v=88faeab8';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=af8c5e02';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const spike = join(here, '..');

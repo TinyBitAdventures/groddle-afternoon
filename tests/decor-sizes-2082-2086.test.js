@@ -10,8 +10,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { FURNITURE_UPGRADES as CATALOG } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
-import { FURNITURE_UPGRADES, applyUpgrade, classUpgrades, cleanUpgradeId, currantsText, styleCurrants } from '../public/js/furniture-upgrades.js?v=6ca0b584';
-import { createHomeDecorState, furnitureDrawsInFront, furnitureSize, normalizeHomeDecorState, placeFurniture, surfaceHeight } from '../public/js/home-decor.js?v=88b6f21d';
+import { FURNITURE_UPGRADES, applyUpgrade, classUpgrades, cleanUpgradeId, currantsText, styleCurrants } from '../public/js/furniture-upgrades.js?v=d903fb06';
+import { createHomeDecorState, furnitureDrawsInFront, furnitureSize, normalizeHomeDecorState, placeFurniture, surfaceHeight } from '../public/js/home-decor.js?v=4291f3fa';
 import { DECOR_SIZES } from '../public/js/decor-sizes.js?v=9c0bc1b3';
 
 const webpSize = (path) => {

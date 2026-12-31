@@ -39,19 +39,19 @@ globalThis.fetch = async (url) => {
   }
 };
 
-const { TREEHOUSE_QUARTER, TREEHOUSE_LOTS: ALL_LOTS } = await import('../public/js/treehouse.js?v=65f44f3c');
+const { TREEHOUSE_QUARTER, TREEHOUSE_LOTS: ALL_LOTS } = await import('../public/js/treehouse.js?v=73e714ac');
 // Lane treeq: Doon Way's three blocks (the other quarters' have tests of their own, treehouse-quarters-treeq).
 const TREEHOUSE_BLOCKS = TREEHOUSE_QUARTER.blocks;
 const TREEHOUSE_LOTS = ALL_LOTS.filter((l) => TREEHOUSE_BLOCKS.some((b) => b.tsid === l.street));
-const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=c8d158b5');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=82885d3b');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=da60173a');
-const { loadStreetData } = await import('../public/js/street-loader.js?v=d2ec8002');
-const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=b563c9bb');
-const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=3a751d5a');
+const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=0961d14f');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=d21763a0');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=1222ba76');
+const { loadStreetData } = await import('../public/js/street-loader.js?v=af8c5e02');
+const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=1f681d46');
+const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=bb03fa45');
 const { addItem, countItem } = await import('../public/js/inventory.js?v=f2b875a0');
 const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=4c56dd02');
-const { ladderTopDeck } = await import('../public/js/street-model.js?v=4ded635c');
+const { ladderTopDeck } = await import('../public/js/street-model.js?v=d92cdb5d');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

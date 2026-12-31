@@ -12,9 +12,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { ensureItem } from '../public/js/inventory.js?v=f2b875a0';
-import { butlerCarries } from '../public/js/butler-drop.js?v=8a631537';
+import { butlerCarries } from '../public/js/butler-drop.js?v=1047412d';
 import { canBeTraded, tradeRefusal } from '../public/js/tradeable.js?v=74913b08';
-import { shopRefuses } from '../public/js/group-hall-social.js?v=9ba2a38f';
+import { shopRefuses } from '../public/js/group-hall-social.js?v=6dc4a4b1';
 import { BUBBLY, KEEPSAKE, NEW_UR_ITEMS, POPPERS } from '../public/js/new-ur-party.js?v=fe83c9fc';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -19,9 +19,9 @@ import {
   rewardChips,
   rewardIcon,
 } from '../public/js/ui/moment-card.js?v=92b9682f';
-import { awardRewardTokens, awardTokens } from '../public/js/screen-fx.js?v=64d54782';
-import { questRewardSummary } from '../public/js/quests.js?v=44d538fd';
-import { questAwardPayload } from '../public/js/quest-offers.js?v=95780235';
+import { awardRewardTokens, awardTokens } from '../public/js/screen-fx.js?v=80fd2ac4';
+import { questRewardSummary } from '../public/js/quests.js?v=6c201188';
+import { questAwardPayload } from '../public/js/quest-offers.js?v=f4fd6cb0';
 import { readTokens } from '../tools/tokens/css-sources.mjs';
 import { statIconUrl } from '../public/js/stat-icons.js?v=bda12122';
 

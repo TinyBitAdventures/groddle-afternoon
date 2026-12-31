@@ -6,12 +6,12 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR } from '../repos.mjs';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=db42dee3';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=37b1e828';
 import { ANIM_DECOS } from '../../public/js/deco-anim-list.js?v=7361aedb';
 import { SHARP_DECOS } from '../../public/js/deco-sharp-list.js?v=9cd2a17f';
 import { compileSchema } from '../../public/js/builder/schema-check.js?v=cc9d1af4';
 import { isZoneTsid, withoutZoneConnects, withoutZoneRows } from '../../public/js/zone-streets.js?v=b40010d5';
-import { setStreetEcologyCatalog } from '../../public/js/street-ecology.js?v=336098c7';
+import { setStreetEcologyCatalog } from '../../public/js/street-ecology.js?v=f53b39f5';
 
 const pub = (p) => join(GAME_DIR, 'public', p);
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));

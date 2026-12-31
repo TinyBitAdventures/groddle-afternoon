@@ -10,9 +10,11 @@
  *
  * The empty home an owner gets waits with the street (tools/waiting-streets.mjs). Four furnished ones are open to everyone, on
  * a street of their own (SNOW_MODEL_STREET, SNOW_SHOW_HOMES, in js/model-home.js MODEL_HOMES; Austin 2026-12-31: "Folks should
- * be able to see the model homes but not see anything else"). The Testers' Lab has three (SNOW_MODELS, in LAB_HOMES), whose
- * front doors lead back to the Lab, behind the doors of its street (LAB_STREET).
+ * be able to see the model homes but not see anything else"). The Testers' Lab had a street and three homes of its own for a
+ * day; its card now takes a tester to that street (Austin 2026-12-31: "just direct the Testers' Lab with a free transport to
+ * the new public snowy street"), and a save left in one of them opens there too (RETIRED_SNOW_PLACES).
  */
+import { LAID_ROOF_PREFIX } from './lot-houses.js?v=54249699';
 export const SNOW_LAYOUT = 'snow-home';
 export const SNOW_ART = 'assets/home-interiors/snow-home/';
 
@@ -32,18 +34,8 @@ export function withSnowLook(file, house) {
   };
 }
 
-const LAB = Object.freeze({ tsid: 'GIFTESTERSLAB01', label: "The Testers' Lab" });
-const model = (n, house, label, here) => ({
-  tsid: `GM5NOWHOME0000${n}`,
-  source: `LM5NOWHOME0000${n}`,
-  label,
-  hubId: '101',
-  hubName: '',
-  layout: SNOW_LAYOUT,
-  house,
-  lab: true,
-  way: LAB,
-  words: { way: "The Testers' Lab's Prototype Teleporter leads to it.", here },
+/** What the four have in common: the yard you come in by, and the rooms their lamps light. */
+const PLAN = Object.freeze({
   openAir: [[-750, -1600, 1700, 2000], [1700, -1600, 2262, 560]], // the yard, and the balcony over the way in
   night: {
     rooms: [
@@ -54,12 +46,20 @@ const model = (n, house, label, here) => ({
   },
   arrive: { x: 760, y: 985 },
 });
-/** The Lab's three furnished ones, a row of js/model-home.js each. */
-export const SNOW_MODELS = Object.freeze([
-  model(1, 'igloo', 'Snow Home', 'You are here. An Igloo and a Snow Castle look like this inside.'),
-  model(2, 'cabin', 'Log Cabin', 'You are here. A Log Cabin looks like this inside.'),
-  model(3, 'ginger', 'Gingerbread House', 'You are here. A Gingerbread House looks like this inside.'),
-]);
+
+/** The street and three homes the Lab had to itself in v0.131.0, gone from the game: whoever's save says one is set down on SNOW_MODEL_STREET. */
+const RETIRED = new Set(['M5NOWSTREET001', 'M5NOWHOME00001', 'M5NOWHOME00002', 'M5NOWHOME00003']);
+export const isRetiredSnowPlace = (tsid) => RETIRED.has(String(tsid || '').slice(1));
+
+/**
+ * The hatch in a Snow Castle's loft (I1390; ours, inventions snow-castle-hatch), in the layout's px: `x` along the
+ * ceiling, clear of the ladder and the bed, `y` the ceiling's lower edge there and `floor` the boards under it. It climbs out on
+ * the castle's battlements, on its street. The other three have no flat roof, so none has a hatch (js/roof-hatch.js).
+ */
+export const SNOW_HATCH = Object.freeze({ house: 'castle', x: 2680, y: 256, floor: 570 });
+/** The roofs of the houses on SNOW_MODEL_STREET, laid with it (tools/winter-block.mjs): `<prefix><house>_<n>`. */
+export const SNOW_ROOF_PREFIX = LAID_ROOF_PREFIX;
+export const hasSnowHatch = (house) => house === SNOW_HATCH.house;
 
 /**
  * The street of model houses everyone may walk (Austin 2026-12-31: "When clicking on Snowfall quarter there should be one open for
@@ -76,18 +76,19 @@ export const SNOW_MODEL_STREET = Object.freeze({
   arm: 'Model Houses',
   hubId: '137',
   hubName: 'Nottis',
+  /** Where you are set down beside its signpost, for whoever comes by no sign (the Testers' Lab's card): tools/model-home/build.mjs checks it. */
+  arrive: Object.freeze({ x: 400, y: 1090 }),
   way: Object.freeze({ tsid: 'GHV7EKEL4MA3L56', label: 'Snullin Ballin', post: 'signpost_quarter' }),
   words: Object.freeze({ way: 'A snowy street with four model houses to walk through. Follow the Snowfall Quarter sign on Snullin Ballin.', here: 'You are here. Go in at any of the four doors.' }),
 });
-const show = (n, like, house, label, here) => {
-  const { lab, ...rest } = SNOW_MODELS[like - 1];
+const show = (n, house, label, here) => {
   const { tsid, label: street, hubId, hubName, words } = SNOW_MODEL_STREET;
-  return { ...rest, tsid: `GM5NOWMODEL000${n}`, source: `LM5NOWMODEL000${n}`, label, house, hubId, hubName, street: tsid, way: { tsid, label: street }, words: { way: words.way, here } };
+  return { tsid: `GM5NOWMODEL000${n}`, source: `LM5NOWMODEL000${n}`, label, layout: SNOW_LAYOUT, house, hubId, hubName, street: tsid, way: { tsid, label: street }, words: { way: words.way, here }, ...PLAN };
 };
-/** The four on it, in the order they stand: each is a house's door, and its own front door leads back out in front of that house. */
+/** The four on it, in the order they stand: each is a house's door, and its own front door, and the signpost in its yard, lead back out in front of that house. */
 export const SNOW_SHOW_HOMES = Object.freeze([
-  show(1, 1, 'igloo', 'Igloo Model Home', 'You are here. An Igloo looks like this inside.'),
-  show(2, 1, 'castle', 'Snow Castle Model Home', 'You are here. A Snow Castle looks like this inside.'),
-  show(3, 2, 'cabin', 'Log Cabin Model Home', 'You are here. A Log Cabin looks like this inside.'),
-  show(4, 3, 'ginger', 'Gingerbread Model Home', 'You are here. A Gingerbread House looks like this inside.'),
+  show(1, 'igloo', 'Igloo Model Home', 'You are here. An Igloo looks like this inside.'),
+  show(2, 'castle', 'Snow Castle Model Home', 'You are here. A Snow Castle looks like this inside.'),
+  show(3, 'cabin', 'Log Cabin Model Home', 'You are here. A Log Cabin looks like this inside.'),
+  show(4, 'ginger', 'Gingerbread Model Home', 'You are here. A Gingerbread House looks like this inside.'),
 ]);

@@ -83,7 +83,7 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // Tii Street Treehouses' 1400 block (2026-12-30): 84.5 before.
     // Isalan Interval 1500 and Egret Taun Towers' cleared floors (2026-12-30): 27.7 before.
     // The winter model houses (2026-12-31, a few big pieces each): 27.5 and 83.8 before.
-    assert.deepEqual(world.roles.middleground.density, [0.5, 27.3, 83.7]);
+    assert.deepEqual(world.roles.middleground.density, [0.5, 27.5, 83.8]);
     // R5 rooms (Room 15, the Ventilation Room, Room 23): 86 before, 87 after; the missing floor's bulbs and Symphonious Maximus' eyes and spiral ferns (laid from their full-street templates, 2026-11-23): 86 again.
     // G1186: the Quarter's 1200 block (Herring Bone Hatch's decos on a second copy of its street): 703 before.
     // Apartments (2026-11-29): the seven reopened floors' doors, plaques and digits: 86 and 249 before.

@@ -10,9 +10,9 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=5ff5ecd1';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e65806e5';
 import { createNotifier } from '../public/js/notify.js?v=ad1a1b27';
-import { partyFeature } from '../public/js/features/party-feature.js?v=6db35d39';
+import { partyFeature } from '../public/js/features/party-feature.js?v=7093321e';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=5d25d82c';
 
 const ANSWER = {

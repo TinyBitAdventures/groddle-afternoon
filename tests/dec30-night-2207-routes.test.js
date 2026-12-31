@@ -15,10 +15,10 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=af8c5e02';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=a45bfb57';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=33a99535';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=478ced82';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=d0dbc97a';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=40dd96b2';
 import { createToolConditionState } from '../public/js/tools.js?v=4c56dd02';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

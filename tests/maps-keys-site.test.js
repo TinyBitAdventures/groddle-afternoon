@@ -25,8 +25,8 @@ import { join } from 'node:path';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { ID_COLUMN_REGEXP } from '../tools/qa/smoke-cleanup.mjs';
-import { TEMPLATES } from '../public/js/builder/templates.js?v=ddef5953';
-import { OP_NAMES } from '../public/js/builder/ops.js?v=970ca602';
+import { TEMPLATES } from '../public/js/builder/templates.js?v=328dd7b7';
+import { OP_NAMES } from '../public/js/builder/ops.js?v=636eba53';
 import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=05ead113';
 
 const HAS_KEYS = existsSync(join(SITE_DIR, 'src/MapKeys.php'));

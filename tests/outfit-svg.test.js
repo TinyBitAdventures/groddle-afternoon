@@ -14,7 +14,7 @@ import { slotAssignments, SLOT_PARTS } from '../public/js/avatar-rig.js?v=c3559f
 import { parseDesignPack, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=a82d53d4';
 import { mapOutfit, outfitLook, setMapWardrobe, wearOutfit, wornOutfit } from '../public/js/map-wardrobe.js?v=bb569e9b';
 import { outfitId, outfitRefusal } from '../public/js/outfit-rules.js?v=4cd223b2';
-import { creatureAnswer, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=b2214edb';
+import { creatureAnswer, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=f9348b1c';
 import { keptDrawings, wardrobeOp } from '../public/js/builder/editor-wardrobe.js?v=d27ab697';
 import { claudeLine, OUTFIT_EXAMPLES, outfitRecords } from '../public/clothing-maker/claude-panel.js?v=013853da';
 

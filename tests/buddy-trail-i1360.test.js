@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TRAIL_WAIT_MS, createBuddyTrail } from '../public/js/buddy-trail.js?v=8645fb32';
-import { namedPlace } from '../public/js/named-place.js?v=9567a5a9';
+import { namedPlace } from '../public/js/named-place.js?v=1c80416e';
 import { gameLinkSegments, plainGameLinks } from '../public/js/chat-game-links.js?v=458cf8ed';
-import { ARCADE_COTTAGES, LAB_STREET } from '../public/js/model-home.js?v=a21769f4';
+import { ARCADE_COTTAGES } from '../public/js/model-home.js?v=2026cc31';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -80,7 +80,7 @@ describe('a place that may be named', () => {
   it('never a home, a party, a race, a hall, a one-player room or anywhere in the Lab', () => {
     const lab = Object.keys(STREETS).filter((t) => /^The Testers' Lab$/.test(STREETS[t].label));
     assert.ok(lab.length >= 3);
-    const never = ['', 'HOME_7', 'HOUSE_7_1', 'APT_7', 'PARTY_ABC', 'RACE_12', 'HALLCLUB_3', 'TRAIN_1', 'RH_HOME_EXT', 'GNOTASTREET01', '__proto__', LAB_STREET.tsid, ...ARCADE_COTTAGES.map((h) => h.tsid), ...PRIVATE_STREETS, ...lab];
+    const never = ['', 'HOME_7', 'HOUSE_7_1', 'APT_7', 'PARTY_ABC', 'RACE_12', 'HALLCLUB_3', 'TRAIN_1', 'RH_HOME_EXT', 'GNOTASTREET01', '__proto__', ...ARCADE_COTTAGES.map((h) => h.tsid), ...PRIVATE_STREETS, ...lab];
     for (const t of never) assert.equal(namedPlace(t, null, STREETS), null, t);
   });
   it('nor a street still under construction', () => {

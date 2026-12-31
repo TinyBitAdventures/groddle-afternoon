@@ -14111,46 +14111,6 @@
       "decos": 274,
       "reconstructed": true
     },
-    "GM5NOWHOME00001": {
-      "unlisted": true,
-      "label": "The Testers' Lab",
-      "file": "assets/streets/GM5NOWHOME00001.json",
-      "hubId": "67",
-      "hubName": "",
-      "platforms": 6,
-      "decos": 45,
-      "reconstructed": true
-    },
-    "GM5NOWHOME00002": {
-      "unlisted": true,
-      "label": "The Testers' Lab",
-      "file": "assets/streets/GM5NOWHOME00002.json",
-      "hubId": "67",
-      "hubName": "",
-      "platforms": 6,
-      "decos": 45,
-      "reconstructed": true
-    },
-    "GM5NOWHOME00003": {
-      "unlisted": true,
-      "label": "The Testers' Lab",
-      "file": "assets/streets/GM5NOWHOME00003.json",
-      "hubId": "67",
-      "hubName": "",
-      "platforms": 6,
-      "decos": 45,
-      "reconstructed": true
-    },
-    "GM5NOWSTREET001": {
-      "unlisted": true,
-      "label": "The Testers' Lab",
-      "file": "assets/streets/GM5NOWSTREET001.json",
-      "hubId": "67",
-      "hubName": "",
-      "platforms": 1,
-      "decos": 325,
-      "reconstructed": true
-    },
     "GM5NOWMODEL0001": {
       "label": "Igloo Model Home",
       "file": "assets/streets/GM5NOWMODEL0001.json",
@@ -14183,7 +14143,7 @@
       "file": "assets/streets/GM5NOWMODELST01.json",
       "hubId": "137",
       "hubName": "Nottis",
-      "platforms": 1,
+      "platforms": 23,
       "decos": 299,
       "reconstructed": true
     },

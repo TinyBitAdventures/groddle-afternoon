@@ -83,7 +83,7 @@ import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
 import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=b0463387';
 import { HOME_KINDS } from './home-kinds.js?v=c82a73fb';
 import { readRoomStreet, readRoomVisit } from './home-rooms.js?v=6bb87bd6';
-import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=1393e1f7';
+import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=da5c54e3';
 import { inTreehouseStore } from './treehouse-store.js?v=f6203f08';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */

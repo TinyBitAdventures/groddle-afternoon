@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=8b7f48ed';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=a00a6477';
 import { MP_ROOK_TEXT } from '../public/js/rook-mp.js?v=e6d6155f';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=00acd118';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=ba92f43a';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'LIF12PMQ5121D68';

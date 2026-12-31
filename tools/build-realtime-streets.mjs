@@ -13,7 +13,7 @@
  *  - quest: a quest room's street (js/quest-rooms/catalog.js ROOM_STREETS), entered only as the held
  *    instance of a quest run (features/quest-instances-feature.js), which the server has no part in;
  *  - lab: a Testers' Lab Weird Door room (tester_lab.go labWeirdDoorStreets, Tier 4 and up);
- *  - lab_home: a home or street only the Testers' Lab leads to (js/model-home.js LAB_HOMES, LAB_STREET), let in for a tester of any tier;
+ *  - lab_home: a home only the Testers' Lab leads to (js/model-home.js LAB_HOMES), let in for a tester of any tier;
  *  - held: a Level Builder zone's street (js/zone-streets.js), which a multiplayer page drops.
  *
  * Streets still being built (a street project's street) are never refused here: a player who stood
@@ -35,7 +35,7 @@ import { requireServer, serverPath } from './repos.mjs';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=51d98b1c';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { LAB_HOMES, LAB_STREET } from '../public/js/model-home.js?v=a21769f4';
+import { LAB_HOMES } from '../public/js/model-home.js?v=2026cc31';
 import { isZoneRow } from '../public/js/zone-streets.js?v=b40010d5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,7 +65,7 @@ export function streetsData(index = JSON.parse(readFileSync(indexPath, 'utf8')))
   for (const t of PRIVATE_STREETS) mark(t, 'template');
   for (const [t, owner] of Object.entries(OWNED_STREETS)) if (owner !== 'party') mark(t, 'template');
   for (const t of LAB_WEIRD_DOOR_STREETS) mark(t, 'lab');
-  for (const h of [...LAB_HOMES, LAB_STREET]) mark(h.tsid, 'lab_home');
+  for (const h of LAB_HOMES) mark(h.tsid, 'lab_home');
   // Where a player tells others to come (crowd_quests.go, I787): "Hechey Track in Groddle Forest". A street
   // with no region is an instance's copy, which nobody can walk to.
   const places = {};

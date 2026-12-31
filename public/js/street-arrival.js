@@ -20,8 +20,8 @@
  * (EVERY_ROAD_ARRIVALS), so a Map teleport to The Other Drop lands at its top.
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { inUnreachedRun, unreachedFloorsFor } from './street-ecology.js?v=336098c7';
-import { isStandable, platformYAt, platformsScreen, stuckWay } from './street-model.js?v=4ded635c';
+import { inUnreachedRun, unreachedFloorsFor } from './street-ecology.js?v=f53b39f5';
+import { isStandable, platformYAt, platformsScreen, stuckWay } from './street-model.js?v=d92cdb5d';
 
 export const STREET_ARRIVALS_URL = 'assets/content/street-arrivals.json';
 

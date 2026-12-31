@@ -9,11 +9,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=4ded635c';
+import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=d92cdb5d';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { populationForStreet } from '../public/js/street-ecology.js?v=336098c7';
+import { populationForStreet } from '../public/js/street-ecology.js?v=f53b39f5';
 import { pickAwayConnection, pickConnection, planSignpostTravel, resolveLoadedTsid } from '../public/js/travel.js?v=7fd6e363';
-import { validateShippedStreet } from '../public/js/builder/validate.js?v=36cc2804';
+import { validateShippedStreet } from '../public/js/builder/validate.js?v=3e961c54';
 import {
   HAUKI_FLOOR_1,
   HAUKI_FLOOR_2,
@@ -34,8 +34,8 @@ import {
   towerFloorLayout,
   towerForLobby,
 } from '../public/js/tower-floors.js?v=f3c6975a';
-import { towerFloorsFeature } from '../public/js/features/tower-floors-feature.js?v=03fd7eca';
-import { FEATURES } from '../public/js/features/index.js?v=3a15605b';
+import { towerFloorsFeature } from '../public/js/features/tower-floors-feature.js?v=2a9fea97';
+import { FEATURES } from '../public/js/features/index.js?v=6ef0efad';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

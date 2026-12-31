@@ -13,8 +13,8 @@
  * anchor is bottom-centre. "Art under a line" is any middleground deco box in its column; the
  * pictures' own transparency is not looked at (a box is what the zone knows).
  */
-import { isStandable } from '../street-model.js?v=4ded635c';
-import { nextDecoId } from './ops.js?v=970ca602';
+import { isStandable } from '../street-model.js?v=d92cdb5d';
+import { nextDecoId } from './ops.js?v=636eba53';
 
 /**
  * A walkable line this close to the surface below it (px) is low: it should stand on something.

@@ -118,14 +118,14 @@ import {
   roomMachineVerbs,
   secondsToString,
   tankFuel,
-} from './machine-rooms.js?v=a06c069d';
+} from './machine-rooms.js?v=7fa4924f';
 import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine, FRESH_FUEL } from './machines.js?v=f3abc367';
 import { hasMasterExploder, machinePartInstallMs, hasMasterAssembler } from './imagination-effects.js?v=97efb054';
-import { INTERIOR, interiorBounds } from './home-decor.js?v=88b6f21d';
-import { machineRoomLayout } from './machine-rooms.js?v=a06c069d';
-import { housePlace, isHousePlace } from './home-floors.js?v=1a901cef';
+import { INTERIOR, interiorBounds } from './home-decor.js?v=4291f3fa';
+import { machineRoomLayout } from './machine-rooms.js?v=7fa4924f';
+import { housePlace, isHousePlace } from './home-floors.js?v=1fd6b9bb';
 import { readPlaceName } from './home-rooms.js?v=6bb87bd6';
-import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=152cf9d0';
+import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=11b98c0e';
 
 export const HOME_MACHINES_ID = 'home-machines';
 

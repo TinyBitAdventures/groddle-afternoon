@@ -22,8 +22,8 @@ import {
   portraitSheet,
   spiritCrySheet,
   spiritSheet,
-} from '../public/js/street-spirits.js?v=7646fd5c';
-import { STREET_SPIRIT_VARIANTS } from '../public/js/street-spirits.js?v=7646fd5c';
+} from '../public/js/street-spirits.js?v=9b6ee505';
+import { STREET_SPIRIT_VARIANTS } from '../public/js/street-spirits.js?v=9b6ee505';
 import { inviteBox } from '../public/js/spirit-loneliness.js?v=9259917d';
 import { PORTRAIT_DENSITY, portraitManifest, streetManifest } from '../tools/vector-sprites/street-spirit-manifests.mjs';
 

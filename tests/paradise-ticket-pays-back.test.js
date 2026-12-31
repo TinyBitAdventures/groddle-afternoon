@@ -11,7 +11,7 @@ import {
   createParadiseRun,
   paradisePickupTouches,
   paradiseTicketCost,
-} from '../public/js/paradise-flight.js?v=e2929937';
+} from '../public/js/paradise-flight.js?v=02162aed';
 import { QUOIN_MULTIPLIER_LIMIT } from '../public/js/imagination.js?v=e6e123db';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
 

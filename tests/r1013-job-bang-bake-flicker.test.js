@@ -21,7 +21,7 @@ import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { createJobIndicator } from '../public/js/job-indicator.js?v=2e3a3f90';
-import { rimArtParts } from '../public/js/enter-chooser.js?v=d491c4b6';
+import { rimArtParts } from '../public/js/enter-chooser.js?v=c2da94a1';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

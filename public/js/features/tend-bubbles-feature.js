@@ -59,7 +59,7 @@ import {
   tendBubbleWidth,
   tendTouchBox,
 } from '../tend-status.js?v=7d5653b7';
-import { homesFeature } from './homes-feature.js?v=c92ad94e';
+import { homesFeature } from './homes-feature.js?v=abdb792f';
 
 export const TEND_BUBBLES_FEATURE_ID = 'tend-bubbles';
 

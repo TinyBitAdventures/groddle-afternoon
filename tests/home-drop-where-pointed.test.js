@@ -15,8 +15,8 @@ import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=droppointed';
 import { packToSharedFloor } from '../public/js/home-floor-share.js?v=5014e6cf';
 import { createToolConditionState, getToolCondition, toolCopies } from '../public/js/tools.js?v=4c56dd02';
-import { draggedStack } from '../public/js/drag-stack.js?v=12df1003';
-import { pickRanks } from '../public/js/copy-picks.js?v=5a2fa2e7';
+import { draggedStack } from '../public/js/drag-stack.js?v=a8183bf8';
+import { pickRanks } from '../public/js/copy-picks.js?v=446e3fee';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

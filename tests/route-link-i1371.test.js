@@ -7,9 +7,9 @@ import { appendLinkedText, bindChatLinks, setRouteStreetNames } from '../public/
 import { ROUTE_MAX_STOPS, ROUTE_NAME_MAX_LEN, decodeRouteShare, encodeRouteShare } from '../public/js/map-routes.js?v=980e90b2';
 import { chatGameLinksFeature, followChatLink, onPaste } from '../public/js/features/chat-game-links-feature.js?v=e292995a';
 import { pendingChatLinks } from '../public/js/chat-game-links.js?v=458cf8ed';
-import { namedPlace } from '../public/js/named-place.js?v=9567a5a9';
+import { namedPlace } from '../public/js/named-place.js?v=1c80416e';
 import { ROUTE_CARD_TEXT, closeRouteCard, openRouteCard } from '../public/js/ui/route-card.js?v=17630c46';
-import { LAB_STREET } from '../public/js/model-home.js?v=a21769f4';
+import { ARCADE_COTTAGES } from '../public/js/model-home.js?v=2026cc31';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const STREETS = JSON.parse(read('public/assets/streets/index.json')).streets;
@@ -71,11 +71,11 @@ describe('the link', () => {
   });
   it('untrusted: unknown, hidden and forged streets are left out; none left means no link; words stay text', () => {
     setRouteStreetNames(names);
-    const a = linkOf(draw(`!##TS##!route|${HUMMOCK},GNOSUCHSTREET1,${LAB_STREET.tsid},<img>,${GRANGE}|Route: <img src=x onerror=alert(1)>!##TS##!`));
+    const a = linkOf(draw(`!##TS##!route|${HUMMOCK},GNOSUCHSTREET1,${ARCADE_COTTAGES[0].tsid},<img>,${GRANGE}|Route: <img src=x onerror=alert(1)>!##TS##!`));
     assert.equal(a.textContent, 'Route: <img src=x onerror=alert(1)> (2 stops)');
     assert.equal(a.attrs['data-game-id'], `${HUMMOCK},${GRANGE}`);
     assert.equal(a.kids.length, 0, 'text, not elements');
-    const lab = draw(`!##TS##!route|${LAB_STREET.tsid}|Route: Secret!##TS##!`);
+    const lab = draw(`!##TS##!route|${ARCADE_COTTAGES[0].tsid}|Route: Secret!##TS##!`);
     assert.equal(linkOf(lab), undefined);
     assert.equal(lab.textContent, 'Route: Secret');
     const junk = `groddle-route:v1:GNOSUCHSTREET1`;

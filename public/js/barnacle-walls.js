@@ -36,7 +36,7 @@
  * does not sit whole, or has grass, plants or a front layer drawn over it, moves to the nearest seat
  * that does (or is dropped), keeping its place in the order so its key (and mined state) stays.
  */
-import { platformsScreen, isStandable } from './street-model.js?v=4ded635c';
+import { platformsScreen, isStandable } from './street-model.js?v=d92cdb5d';
 
 /** The wall art barnacles sat on in the measured streets (sprite stems). */
 export const BARNACLE_WALL_DECO = /^(background_)?bottletree|^legs_|^ground_rootpipe|^sprout/;

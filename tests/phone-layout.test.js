@@ -28,7 +28,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   CHOOSER_MIN_W, GAP, PILL_IDS, STICK, TAP_H, boxesOverlap, chooserRoomOf, fullScreenWay, layoutProblems, menuRoomOf, phoneRegions, pillBadge, socialPillCount, stickRegionOf, streetFloorOf,
-} from '../public/js/ui/phone-layout.js?v=6cf9ac70';
+} from '../public/js/ui/phone-layout.js?v=c75764c1';
 import { phonePins } from '../public/js/ui/quest-pin-button.js?v=d7554c74';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,7 +74,7 @@ describe('phone layout: the regions (pure)', () => {
         assert.ok(r.notices.top - 4 >= taps, `${width}x${height} ${sheet || 'street'}: notices at ${r.notices.top}, taps to ${taps}`);
       }
     }
-    assert.match(css, /#street-nameplate > #favor-stat::before \{ content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 44px; margin-top: -22px; \}/, 'favor\'s hit area is TAP_H tall');
+    assert.match(css, /#street-nameplate > :is\(#favor-stat, #quoin-stat\)::before \{ content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 44px; margin-top: -22px; \}/, 'favor\'s hit area is TAP_H tall');
     assert.equal(TAP_H, 44);
   });
 

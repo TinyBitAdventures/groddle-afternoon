@@ -24,8 +24,8 @@ import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { rainbowSound, showRainbow } from '../overlays.js?v=924ecd7a';
 import { measuredView } from '../measured-room.js?v=7f9b2b6e';
 import { LAYOUT } from './rainbow-run-layout.js?v=750848bd';
-import { H, SPAWN, W, rainbowCoins, rainbowLadders, rainbowPlatforms } from './rainbow-run-scene.js?v=b648e462';
-import { touchesQuoin } from './kit.js?v=b71a4b37';
+import { H, SPAWN, W, rainbowCoins, rainbowLadders, rainbowPlatforms } from './rainbow-run-scene.js?v=cc354edf';
+import { touchesQuoin } from './kit.js?v=62868608';
 
 export { rainbowCoins, rainbowPlatforms };
 export const RUN_MS = 30_000;

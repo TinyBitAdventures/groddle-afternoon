@@ -107,9 +107,12 @@ export function groupHead(target) {
  */
 export function buildEnterChoices({ near = [], signpost = null } = {}) {
   const groups = new Map();
+  // Ours: on a roof hatch (js/snow-hatch.js `enterFirst`) the front door of the house under your feet is no choice.
+  const onHatch = near.some((row) => row?.target?.enterFirst === true);
   for (const row of near) {
     const target = row?.target;
     if (!target) continue;
+    if (onHatch && target.enterFirst !== true && (choiceKind(target) === 'door' || target.quarterLot)) continue;
     if (choiceKind(target) === 'ladder') continue;
     const head = groupHead(target);
     const have = groups.get(head);

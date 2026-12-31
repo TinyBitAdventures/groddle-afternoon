@@ -209,6 +209,22 @@ export const LOT_HOUSE_PITCHED_ROOFS = deepFreeze({
 });
 
 /**
+ * The two roofs in the snow you can slide down (I1391; ours, inventions roof-slide; js/roof-slide.js): the
+ * gingerbread house's iced one and the log cabin's under its snow. The igloo's dome and the castle's battlements are for standing on.
+ */
+export const SLIDE_ROOFS = Object.freeze(['k03_gingerbreadhouse_01', 'k03_logcabin_01']);
+
+/** A roof laid in its street's own file (the winter model houses): `<this><house>_<n>`, the house a SNOW_HOUSE_PICKS word. */
+export const LAID_ROOF_PREFIX = 'plat_snowroof_';
+
+/** PURE: what lotHouseRoofLines would mark such a line with, by its id; null for any other line. */
+export function laidRoofMarks(id) {
+  const word = String(id || '').startsWith(LAID_ROOF_PREFIX) ? String(id).slice(LAID_ROOF_PREFIX.length).replace(/_\d+$/, '') : '';
+  const pick = Object.prototype.hasOwnProperty.call(SNOW_HOUSE_PICKS, word) ? SNOW_HOUSE_PICKS[word] : null;
+  return pick && { roof: true, reachOpen: true, ...(SLIDE_ROOFS.includes(pick.sprite) ? { slide: true } : {}) };
+}
+
+/**
  * True for a lot house whose art has a flat roof (LOT_HOUSE_ROOFS): the roof a hatch climbs out onto
  * (roof-hatch.js). A pitched roof (LOT_HOUSE_PITCHED_ROOFS) has lines too, but no hatch.
  */
@@ -241,7 +257,8 @@ export function lotHouseRoofLines(sprite, w, h, { x = 0, y = 0, mirrored = false
   const fy = Number(y) || 0;
   const px = (s) => Math.round(fx + ((mirrored ? 1 - s : s) - 0.5) * W);
   const py = (t) => Math.round(fy - (1 - t) * H);
-  const line = (i, x1, y1, x2, y2) => ({ id: `${prefix}${i}`, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true });
+  const slide = SLIDE_ROOFS.includes(sprite) ? { slide: true } : {};
+  const line = (i, x1, y1, x2, y2) => ({ id: `${prefix}${i}`, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true, ...slide });
   if (flat) {
     return flat.map(([a, b, top], i) => {
       const xs = [px(a), px(b)].sort((m, n) => m - n);

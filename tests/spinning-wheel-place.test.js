@@ -10,8 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { wheelSpawnPoint } from '../public/js/spinning-wheel.js?v=a59a2152';
-import { platformsScreen, platformYAt, isStandable } from '../public/js/street-model.js?v=4ded635c';
-import { streetBottomY } from '../public/js/avatar-step.js?v=bc7656c0';
+import { platformsScreen, platformYAt, isStandable } from '../public/js/street-model.js?v=d92cdb5d';
+import { streetBottomY } from '../public/js/avatar-step.js?v=7d051e08';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = path.join(root, 'public/assets/streets');

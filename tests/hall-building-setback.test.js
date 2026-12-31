@@ -16,8 +16,8 @@ import { join } from 'node:path';
 import { LOT_BUILDINGS, LOT_BUILDING_SETBACK, LOT_FIT_SCALES, lotBuilding, lotBuildingTop, lotLayout } from '../public/js/group-hall-lot.js?v=69600f67';
 import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_SETBACK, MEADOW_HALL_BUILDINGS, hallBuildingFor, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=76abded5';
+import { platformsScreen } from '../public/js/street-model.js?v=d92cdb5d';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=e5eacad7';
 
 // Tiny Speck's range (px the drawn base stands behind the walk line).
 const BEHIND = { min: 16, max: 45 };

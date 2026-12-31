@@ -13,7 +13,7 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
-import { ARCADE_COTTAGES, LAB_STREET, SNOW_MODEL_HOMES } from './model-home.js?v=a21769f4';
+import { ARCADE_COTTAGES, MODEL_STREET } from './model-home.js?v=2026cc31';
 import { physicsMultipliers } from './location-events.js?v=51d98b1c';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';
@@ -305,15 +305,15 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     rooms: Object.freeze(ARCADE_COTTAGES.map((h) => Object.freeze({ tsid: h.tsid, label: h.label }))),
     tag: 'Lab only',
   }),
-  // Under construction: a street to look at, with nothing for sale (js/model-home.js LAB_STREET).
+  // Everybody's street of model houses, and a free ride to it (Austin 2026-12-31). Nothing on it is for sale.
   Object.freeze({
     id: 'snowfall-quarter',
     name: 'Snowfall Quarter',
-    desc: 'A street of homes in the snow: an igloo, a snow castle, a log cabin and a gingerbread house. It is still under construction, so nothing is for sale yet. Walk the street and look in at any front door, or step straight inside a furnished home.',
+    desc: 'A free ride to the four winter model houses in Nottis: an igloo, a snow castle, a log cabin and a gingerbread house. Go in at any door and look around. Homes there are not for sale yet. The ride leaves the Lab, and the signpost on the street leads on into Ur.',
     href: '/play/online/',
-    action: 'lab-homes',
-    rooms: Object.freeze([Object.freeze({ tsid: LAB_STREET.tsid, label: 'Walk the street' }), ...SNOW_MODEL_HOMES.map((h) => Object.freeze({ tsid: h.tsid, label: h.label }))]),
-    tag: 'Lab only',
+    action: 'ride',
+    to: Object.freeze({ tsid: MODEL_STREET.tsid, label: 'Take me there', ...MODEL_STREET.arrive }),
+    tag: 'Free ride',
   }),
   Object.freeze({
     id: 'host-event',

@@ -7,16 +7,16 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import * as kit from '../public/js/quest-rooms/kit.js?v=b71a4b37';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=98f07805';
+import * as kit from '../public/js/quest-rooms/kit.js?v=62868608';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=0e739699';
 import {
   JUMP_SPEED,
   NORMAL_BUFF,
   avatarGround,
   stepAvatar,
   steerBody,
-} from '../public/js/avatar-step.js?v=bc7656c0';
-import { avatarHeadReach, barriersScreen } from '../public/js/street-model.js?v=4ded635c';
+} from '../public/js/avatar-step.js?v=7d051e08';
+import { avatarHeadReach, barriersScreen } from '../public/js/street-model.js?v=d92cdb5d';
 
 const { CLUBHOUSE, CLUB_H, CLUB_UNDERSIDE_Y, CLUB_W, DECKS, DOOR_LOCKED_LINE, FLOOR, FRAMES, PART_1, REMINISCE, SIGNPOST, room } = club;
 
