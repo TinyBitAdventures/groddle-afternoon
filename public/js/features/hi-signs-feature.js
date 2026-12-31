@@ -124,6 +124,7 @@ import {
 // The Butler's "Oh, thank you <label>." (butler_emotes.js respondToHi pc.getLabel()): your name online.
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
+import { clockDayLinesFor, mountClockDay } from '../clock-day-lines.js?v=00000000';
 import { gameNow } from '../game-day.js?v=fbd5cf0d';
 import { UR_CALENDAR_TEXT, urDateLine } from '../ur-calendar.js?v=313f506c';
 
@@ -860,7 +861,7 @@ function onHiBonus(engine, m) {
 
 const BOARD_STYLE = `
 .hi-board { position: fixed; z-index: var(--z-dialog); top: calc(3.2rem + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%); width: min(27rem, calc(100vw - 2rem)); max-height: calc(100vh - 5rem - var(--safe-t, 0px) - var(--safe-b, 0px)); overflow: auto;
-  border-radius: var(--radius-xl); padding: 0.8rem 0.95rem var(--sp-7); background: var(--surface-card); color: var(--c-sand-28); box-shadow: var(--shadow-3); font: var(--fs-md)/var(--lh-normal) var(--font-system); }
+  border-radius: var(--radius-xl); padding: 0.8rem 0.95rem var(--sp-7); background: var(--surface-card); color: var(--c-sand-28); box-shadow: var(--shadow-3); font: var(--fs-md)/var(--lh-normal) var(--font-ui); }
 .hi-board[hidden] { display: none; }
 .hi-board h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); }
 .hi-board .hi-calendar { float: right; margin: 0 var(--sp-4) 0 0; border: 1px solid var(--c-gold-84b); border-radius: var(--radius-pill); padding: 0 var(--sp-5); background: var(--c-cream-99b); color: var(--c-brown-46); font: inherit; font-weight: 700; cursor: pointer; }
@@ -1025,7 +1026,10 @@ function renderBoard(engine) {
   // DateTimeDialog.as 76-105, 240-258: the daily quoin limit (and meditation) bars under the title.
   if (!board.limits) board.limits = mountDailyLimits(document, () => dailyLimitRowsFor(engine));
   else board.limits.refresh();
-  const parts = [close, calendar, el('h2', '', BOARD_TEXT.title), board.limits, urDate, you, el('p', '', boardInstruct(engine)), more];
+  // I971: DateTimeDialog.as 229-232, 262-267: the real time left in the day and what today came to, under the date.
+  if (!board.day) board.day = mountClockDay(document, () => clockDayLinesFor(engine));
+  else board.day.refresh();
+  const parts = [close, calendar, el('h2', '', BOARD_TEXT.title), board.limits, urDate, board.day, you, el('p', '', boardInstruct(engine)), more];
   if (board.more) parts.push(el('p', 'hi-desc', BOARD_TEXT.desc));
   const list = el('ol');
   list.setAttribute('aria-label', 'Signs today');
@@ -1330,6 +1334,7 @@ export const hiSignsFeature = {
     }
     // The clock window's daily limit bars follow the quoins grabbed while it is open (DateTimeDialog onStatsChanged).
     if (board?.open && board.limits) board.limits.tick(performance.now());
+    if (board?.open && board.day) board.day.tick(performance.now());
     if (!demoDone) demoSetup(engine);
     runTimers();
     if (effects.length) {

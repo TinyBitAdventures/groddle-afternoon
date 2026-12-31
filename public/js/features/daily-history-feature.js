@@ -127,6 +127,13 @@ export const dailyHistoryFeature = {
     return recap;
   },
 
+  /** I971: what the game day now under way came to so far, for the clock's window (js/clock-day-lines.js). */
+  dayTotals(engine) {
+    if (!engine?.pc) return null;
+    const day = history.days[currentDayKey()] || {};
+    return { energy: Number(day.energy_consumed) || 0, imagination: Number(day.imagination) || 0 };
+  },
+
   save() {
     return normalizeDailyHistory(history);
   },

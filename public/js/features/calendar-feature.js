@@ -78,6 +78,7 @@ import {
 import { MONTH_LENGTHS, MONTH_NAMES, gameNow, newDayPending } from '../game-day.js?v=fbd5cf0d';
 import { newUrMoment } from '../new-ur.js?v=7b0d2987';
 import { buddyUrDaysSoon, ownerImagined, urBirthdayFacts } from '../ur-birthday.js?v=87467f5d';
+import { clockDayLinesFor, mountClockDay } from '../clock-day-lines.js?v=00000000';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
 
 export const CALENDAR_FEATURE_ID = 'calendar';
@@ -92,7 +93,7 @@ export const MONTHS_ON = 12;
 
 const STYLE = `
 .ur-calendar { position: fixed; z-index: var(--z-dialog); top: calc(3rem + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%); width: min(44rem, calc(100vw - 1rem)); max-height: calc(100vh - 4rem - var(--safe-t, 0px) - var(--safe-b, 0px)); overflow: auto; box-sizing: border-box;
-  border-radius: var(--radius-xl); padding: 0.8rem 0.9rem var(--sp-7); background: var(--surface-card); color: var(--c-sand-28); box-shadow: var(--shadow-3); font: var(--fs-md)/var(--lh-normal) var(--font-system); }
+  border-radius: var(--radius-xl); padding: 0.8rem 0.9rem var(--sp-7); background: var(--surface-card); color: var(--c-sand-28); box-shadow: var(--shadow-3); font: var(--fs-md)/var(--lh-normal) var(--font-ui); }
 .ur-calendar[hidden] { display: none; }
 .ur-calendar h2 { margin: 0; font-size: var(--fs-lg); }
 .ur-calendar h3 { margin: var(--sp-6) 0 var(--sp-3); font-size: var(--fs-base); }
@@ -190,6 +191,8 @@ let urShown = null;
 /** The clock window's daily limit bars (js/daily-limits.js), solo, where the clock opens this window. */
 let limits = null;
 let limitsEngine = null;
+/** I971: the real time left in the day and what today came to (js/clock-day-lines.js), beside the bars. */
+let dayLines = null;
 /** #1457: the converter's fields (kept while the window is open) and the real span it found, marked on the year. */
 let fields = null;
 let found = null;
@@ -300,7 +303,9 @@ function render(engine, t) {
     limitsEngine = engine || engineRef;
     if (!limits || limits.ownerDocument !== document) limits = mountDailyLimits(document, () => dailyLimitRowsFor(limitsEngine));
     else limits.refresh();
-    parts.push(limits);
+    if (!dayLines || dayLines.ownerDocument !== document) dayLines = mountClockDay(document, () => clockDayLinesFor(limitsEngine));
+    else dayLines.refresh();
+    parts.push(dayLines, limits);
   }
 
   // #838: the real calendar and Ur's, as two tabs.
@@ -890,6 +895,7 @@ export const calendarFeature = {
       greetNewYear(engine);
     }
     if (limits && box && !box.hidden && engine?.mode !== 'multiplayer') limits.tick(performance.now());
+    if (dayLines && box && !box.hidden && engine?.mode !== 'multiplayer') dayLines.tick(performance.now());
   },
 
   onStreetEnter(_street, engine) {
