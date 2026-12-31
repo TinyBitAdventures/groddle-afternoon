@@ -7,16 +7,19 @@
  *   the server and the daily count hear nothing of it.
  * - A click or tap on a coin (`quoinPress`), or a right-click, offers Focus on, Ignore and Choose kinds
  *   in the world's own small menu; the Menu's Quoin Focus row opens the window anywhere, phones too.
- * - The setting is the save slice 'quoin-focus' ({ ignored: [kinds] }), so it follows the character.
+ * - I1356: with its switch on, energy and mood quoins are left the same way while that meter is full.
+ * - The setting is the save slice 'quoin-focus' ({ ignored: [kinds], leaveFull? }), so it follows the character.
  *   Without the card the slice does nothing.
  *
- * Canvas data: quoinFocus (the ignored kinds, "" for none), quoinFocusGrey (how many are drawn grey).
+ * Canvas data: quoinFocus (the ignored kinds, "" for none), quoinFocusGrey (how many are drawn grey),
+ * quoinFocusFull (the full meters whose quoins are left now, "" for none).
  */
 import { flashColorMatrixFilter } from '../street-render.js?v=a0d37252';
+import { energyMax, moodMax } from '../metabolics.js?v=48f784bf';
 import { QUOIN_TOUCH } from '../quoins.js?v=42ba405b';
 import { isPartyStreet } from '../party-spaces.js?v=d3bbc51d';
 import {
-  GREY_ALPHA, GREY_MATRIX, QUOIN_FOCUS_CARD, QUOIN_FOCUS_TEXT, TOUCH_PAD, applyQuoinRow, collectEveryKind, focusOn, focusWorksHere, kindLabel, normalizeQuoinFocus, quoinIgnored, quoinMenuRows, setIgnored,
+  GREY_ALPHA, GREY_MATRIX, QUOIN_FOCUS_CARD, QUOIN_FOCUS_TEXT, TOUCH_PAD, applyQuoinRow, collectEveryKind, focusOn, focusWorksHere, kindLabel, leavesAny, leftWhileFull, meterFull, normalizeQuoinFocus, quoinIgnored, quoinMenuRows, setIgnored, setLeaveFull,
 } from '../quoin-focus.js?v=7d5916ba';
 import { createQuoinFocusWindow } from '../ui/quoin-focus-window.js?v=10bb41cd';
 
@@ -33,6 +36,9 @@ let grey = null;
 let active = false;
 let placeAt = 0;
 let greyCount = 0;
+/** I1356: which meters count as full, kept between looks so a coin does not flicker (js/quoin-focus.js meterFull). */
+let full = { mood: false, energy: false };
+let fullSaid = '';
 
 const ownsCard = (engine) => Boolean(engine?.pc?.imaginationUpgrades?.includes?.(QUOIN_FOCUS_CARD));
 
@@ -49,8 +55,21 @@ function worksHere(engine) {
   });
 }
 
+/** Look at the two meters again; the window's rows and the canvas data follow. */
+function readMeters(engine) {
+  const pc = engine.pc || {};
+  full.energy = meterFull(pc.energy, energyMax(pc), full.energy);
+  full.mood = meterFull(pc.mood, moodMax(pc), full.mood);
+  const said = ['mood', 'energy'].filter((kind) => leftWhileFull(state, kind, full)).join(',');
+  if (said === fullSaid) return full;
+  fullSaid = said;
+  engine.setData?.('quoinFocusFull', said);
+  if (win?.isOpen()) win.render();
+  return full;
+}
+
 function filterOn(engine) {
-  return state.ignored.length > 0 && ownsCard(engine) && worksHere(engine);
+  return leavesAny(state) && ownsCard(engine) && worksHere(engine);
 }
 
 /** Draw this quoin grey, or as it was. */
@@ -67,6 +86,7 @@ function paint(engine, q, off) {
 function change(engine, next) {
   state = next;
   placeAt = 0;
+  readMeters(engine);
   engine.setData?.('quoinFocus', state.ignored.join(','));
   engine.save?.();
   if (win?.isOpen()) win.render();
@@ -76,12 +96,15 @@ function openWindow(engine) {
   if (!ownsCard(engine)) return false;
   win ||= createQuoinFocusWindow({
     get: () => state,
+    full: () => full,
     here: () => worksHere(engineRef),
     onSet: (kind, ignored) => change(engineRef, setIgnored(state, kind, ignored)),
     onOnly: (kind) => change(engineRef, focusOn(state, kind)),
-    onAll: () => change(engineRef, collectEveryKind()),
+    onAll: () => change(engineRef, collectEveryKind(state)),
+    onFull: (on) => change(engineRef, setLeaveFull(state, on)),
   });
   const dialog = win;
+  readMeters(engine);
   dialog.open();
   return true;
 }
@@ -143,18 +166,20 @@ export const quoinFocusFeature = {
   },
 
   save() {
-    return { ignored: [...state.ignored] };
+    return normalizeQuoinFocus(state);
   },
 
   restore(slice) {
     state = normalizeQuoinFocus(slice);
     placeAt = 0;
+    full = { mood: false, energy: false };
   },
 
   onTick(_dtMs, now, engine) {
     if (now >= placeAt || placeAt - now > PLACE_EVERY_MS) {
       placeAt = now + PLACE_EVERY_MS;
       active = filterOn(engine);
+      readMeters(engine);
       syncMenuRow(engine);
     }
     if (!active && !greyCount) return;
@@ -162,7 +187,7 @@ export const quoinFocusFeature = {
     const list = engine.quoins;
     for (let i = 0; i < list.length; i += 1) {
       const q = list[i];
-      const off = active && quoinIgnored(state, q, { owned: true });
+      const off = active && quoinIgnored(state, q, { owned: true, full });
       if (Boolean(q.quoinFocusGrey) !== off) paint(engine, q, off);
       if (off) n += 1;
     }
@@ -172,13 +197,14 @@ export const quoinFocusFeature = {
 
   /** game.js quoin pickup, before anything asks for the quoin: true leaves it where it is. */
   quoinIgnored(q, engine) {
-    return quoinIgnored(state, q, { owned: ownsCard(engine), here: state.ignored.length > 0 && worksHere(engine) }) || null;
+    if (!leavesAny(state)) return null;
+    return quoinIgnored(state, q, { owned: ownsCard(engine), here: worksHere(engine), full: readMeters(engine) }) || null;
   },
 
   /** #2119: paint a non-street quoin sprite (puzzle/quest rooms) grey when ignored, or clear when collected. Returns true when greyed. */
   quoinTint(sprite, typeId, engine) {
     if (!sprite || sprite.destroyed) return null;
-    const off = filterOn(engine) && quoinIgnored(state, { typeId }, { owned: true });
+    const off = filterOn(engine) && quoinIgnored(state, { typeId }, { owned: true, full: readMeters(engine) });
     if (Boolean(sprite.quoinFocusGrey) !== off) paint(engine, sprite, off);
     return off || null;
   },
@@ -191,7 +217,7 @@ export const quoinFocusFeature = {
     if (!q || drawnOver(thing, q)) return null;
     const kind = q.typeId;
     return engine.openWorldMenu({
-      title: `${kindLabel(kind)} quoin`,
+      title: `${kindLabel(kind)} quoin${leftWhileFull(state, kind, readMeters(engine)) ? ` (${QUOIN_FOCUS_TEXT.fullNow})` : ''}`,
       rows: quoinMenuRows(state, kind),
       at,
       owner: `quoin:${kind}`,

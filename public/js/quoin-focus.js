@@ -12,6 +12,9 @@
  *   the quoins are the point, so all of them are collected there (focusWorksHere), as in the quest
  *   rooms whose goal is their quoins (EVERY_QUOIN_ROOMS).
  * - Qurazy is a kind of its own: Focus on another kind never ignores it.
+ * - "Leave energy and mood when full" (I1356, Austin 2026-12-31) is one more switch, off to begin with:
+ *   energy quoins are left while your energy is full and mood quoins while your mood is, each by its own
+ *   meter (meterFull). A mystery quoin is never left by it: nobody knows what it holds.
  */
 import { QUOIN_TYPES } from './quoins.js?v=42ba405b';
 
@@ -32,6 +35,9 @@ export const QUOIN_FOCUS_TEXT = Object.freeze({
   all: 'Collect every kind',
   choose: 'Choose kinds',
   only: 'Focus',
+  full: 'Leave energy and mood when full',
+  fullTip: 'They turn grey until you can use them.',
+  fullNow: 'full now',
   close: 'Close',
 });
 
@@ -39,23 +45,49 @@ export const QUOIN_FOCUS_TEXT = Object.freeze({
 export const kindLabel = (kind) => LABELS[kind] || '';
 export const kindWord = (kind) => (kind === 'xp' || kind === 'qurazy' ? kindLabel(kind) : kindLabel(kind).toLowerCase());
 
-/** The saved slice: { ignored: [kind, ...] }, known kinds only, once each, in FOCUS_KINDS order. */
+/**
+ * I1356: the share of a meter that counts as full (energy drops every 90 seconds and high mood every
+ * minute, so exactly full lasts moments), and the share it must fall below before its quoins count
+ * again, so a coin does not flicker.
+ */
+export const FULL_AT = 0.95;
+export const FULL_UNTIL = 0.9;
+/** The kinds that fill a meter. */
+export const METER_KINDS = Object.freeze(['mood', 'energy']);
+
+/** Whether a meter counts as full now. `was`: whether it did a moment ago. */
+export function meterFull(value, max, was = false) {
+  const share = Number(value) / Number(max);
+  return share >= (was ? FULL_UNTIL : FULL_AT);
+}
+
+/** The saved slice: { ignored: [kind, ...] }, known kinds only, once each, in FOCUS_KINDS order; leaveFull: true while that switch is on. */
 export function normalizeQuoinFocus(raw) {
   const list = Array.isArray(raw?.ignored) ? raw.ignored : [];
-  return { ignored: FOCUS_KINDS.filter((kind) => list.includes(kind)) };
+  return { ignored: FOCUS_KINDS.filter((kind) => list.includes(kind)), ...(raw?.leaveFull === true ? { leaveFull: true } : {}) };
 }
+
+/** Whether the setting leaves any quoin at all. */
+export const leavesAny = (state) => state.ignored.length > 0 || state.leaveFull === true;
+
+/** The state with "Leave energy and mood when full" on or off. */
+export const setLeaveFull = (state, on) => normalizeQuoinFocus({ ...state, leaveFull: on === true });
+
+/** Whether this kind is left because its meter is full. `full`: { energy: boolean, mood: boolean }. */
+export const leftWhileFull = (state, kind, full) => state.leaveFull === true && METER_KINDS.includes(kind) && full?.[kind] === true;
 
 export const isIgnored = (state, kind) => state.ignored.includes(kind);
 
 /** The state with one kind ignored or collected. */
 export function setIgnored(state, kind, ignored) {
-  return normalizeQuoinFocus({ ignored: ignored ? [...state.ignored, kind] : state.ignored.filter((k) => k !== kind) });
+  return normalizeQuoinFocus({ ...state, ignored: ignored ? [...state.ignored, kind] : state.ignored.filter((k) => k !== kind) });
 }
 
 /** The state that collects this kind and ignores the others. Qurazy keeps its own setting unless it is the kind. */
 export function focusOn(state, kind) {
   if (!FOCUS_KINDS.includes(kind)) return state;
   return normalizeQuoinFocus({
+    ...state,
     ignored: FOCUS_KINDS.filter((k) => k !== kind && (k !== 'qurazy' || isIgnored(state, k))),
   });
 }
@@ -65,7 +97,8 @@ export function isFocusedOn(state, kind) {
   return !isIgnored(state, kind) && focusOn(state, kind).ignored.length === state.ignored.length;
 }
 
-export const collectEveryKind = () => ({ ignored: [] });
+/** Ignore no kind. The switch for full meters is its own, so it stays as it is. */
+export const collectEveryKind = (state = null) => normalizeQuoinFocus({ ...state, ignored: [] });
 
 /**
  * The quest rooms where every quoin counts, by room id (js/features/quest-instances-feature.js ROOM_MODULES), and why:
@@ -85,10 +118,10 @@ export function focusWorksHere({ instance = false, party = false } = {}) {
  * Whether touching this quoin does nothing. `quoin`: { typeId, summersDayRewardIndex }:
  * the post-completion reward Qurazies on the return street are always collected.
  */
-export function quoinIgnored(state, quoin, { owned = false, here = true } = {}) {
-  if (!owned || !here || !quoin || !state.ignored.length) return false;
+export function quoinIgnored(state, quoin, { owned = false, here = true, full = null } = {}) {
+  if (!owned || !here || !quoin || !leavesAny(state)) return false;
   if (Number.isInteger(quoin.summersDayRewardIndex)) return false;
-  return isIgnored(state, quoin.typeId);
+  return isIgnored(state, quoin.typeId) || leftWhileFull(state, quoin.typeId, full);
 }
 
 /** The rows a click on a quoin of this kind offers (js/ui/context-menu.js). */
@@ -110,7 +143,7 @@ export function applyQuoinRow(state, kind, id) {
   if (id === 'focus') return focusOn(state, kind);
   if (id === 'ignore') return setIgnored(state, kind, true);
   if (id === 'collect') return setIgnored(state, kind, false);
-  if (id === 'all') return collectEveryKind();
+  if (id === 'all') return collectEveryKind(state);
   return state;
 }
 
