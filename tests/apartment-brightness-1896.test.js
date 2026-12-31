@@ -46,7 +46,7 @@ const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=4
 const { LIGHT_STEPS, LIGHT_TEXT, bulbLevel, bulbSetting, lightPickerRows, lightStepRows } = await import('../public/js/home-lights.js?v=894acd18');
 const { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_TEXT } = await import('../public/js/home-light-switch.js?v=de80f563');
 const { enableHomeNight } = await import('../public/js/home-night.js?v=3b95c056');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8180ab3c');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=d689787a');
 
 after(() => {
   setBogApartment(false);

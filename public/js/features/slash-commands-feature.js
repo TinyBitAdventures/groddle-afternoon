@@ -80,7 +80,7 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=ec3aad02';
-import { butlerApi } from './butler-feature.js?v=52cc4663';
+import { butlerApi } from './butler-feature.js?v=d197a75c';
 import { hellFeature } from './hell-feature.js?v=40475224';
 import { locationEventsApi } from './location-events-feature.js?v=7a57d758';
 import { towerApi } from './home-tower-feature.js?v=7008d0e0';

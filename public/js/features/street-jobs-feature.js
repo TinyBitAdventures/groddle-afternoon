@@ -208,7 +208,7 @@ import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=a0b3924b';
 import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=47d3c0bc';
-import { readWireId } from '../home-street-mp.js?v=89a28c23';
+import { readWireId } from '../home-street-mp.js?v=8fd96027';
 import { readTowerFloorWire, towerFloorClass, towerFloorProject } from '../home-tower.js?v=435573f9';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';

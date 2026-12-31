@@ -64,7 +64,7 @@ import { draggedStack, takeDragged } from '../drag-stack.js?v=21f5cbf8';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=521a035b';
 import { placeName } from '../home-rooms.js?v=6bb87bd6';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=47a6a989';
-import { homesFeature } from './homes-feature.js?v=8180ab3c';
+import { homesFeature } from './homes-feature.js?v=d689787a';
 import { pieceSentOn } from '../home-piece-floor.js?v=6dba95ab';
 import { saveStore, savedThrough } from '../save-store.js?v=26cb01ad';
 import {

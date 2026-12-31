@@ -13,9 +13,9 @@ import { addItem, countItem, ensureItem } from '../public/js/inventory.js?v=f2b8
 import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState, keepsOnlyLook, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=4c56dd02';
 import { readFileSync } from 'node:fs';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { NOTE_POLE_ITEM } from '../public/js/home-street-mp.js?v=89a28c23';
+import { NOTE_POLE_ITEM } from '../public/js/home-street-mp.js?v=8fd96027';
 import { applyOwnerOp } from '../public/js/home-storage.js?v=2365e9e0';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=2e015df4';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=ca626d9b';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=47a6a989';
 import { chain, fakePixi } from './fake-scene.js';
 

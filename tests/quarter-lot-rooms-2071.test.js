@@ -29,8 +29,8 @@ globalThis.Image ??= class { set src(_) {} };
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const R = await import('../public/js/home-rooms.js?v=6bb87bd6');
-const { homesFeature, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=8180ab3c');
-const { quarterFeature, _resetQuarter, _quarterState } = await import('../public/js/features/quarter-feature.js?v=39a64ba7');
+const { homesFeature, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=d689787a');
+const { quarterFeature, _resetQuarter, _quarterState } = await import('../public/js/features/quarter-feature.js?v=c42b4e04');
 const { abodeSlotSummary, QUARTER_TSID } = await import('../public/js/quarter.js?v=d5034035');
 const { homeSaleLines } = await import('../public/js/home-sale.js?v=c64933a4');
 const { buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } = await import('../public/js/home-buyback.js?v=342f5bf9');
@@ -38,7 +38,7 @@ const { boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=
 const { isHouseAtticStack, ledgerFloorOf } = await import('../public/js/drops-mp.js?v=bebd32a0');
 const { depleteCultivation, restoreJobId } = await import('../public/js/home-cultivation.js?v=8a8bfdf1');
 const N = await import('../public/js/neighbours-mp.js?v=47a6a989');
-const mb = await import('../public/js/features/moving-box-feature.js?v=5a660ad5');
+const mb = await import('../public/js/features/moving-box-feature.js?v=81a5e26b');
 
 const root = join(import.meta.dirname, '..');
 const streetJson = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

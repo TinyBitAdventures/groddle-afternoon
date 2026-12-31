@@ -22,7 +22,7 @@ import {
 } from '../street-render.js?v=a0d37252';
 import { anchorBottomCentre } from '../sprite-feet.js?v=29899463';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { HOME_DOOR_PICTURE } from './homes-feature.js?v=8180ab3c';
+import { HOME_DOOR_PICTURE } from './homes-feature.js?v=d689787a';
 
 const CLASS = 'places_signpost';
 const LOOK_MS = 300;

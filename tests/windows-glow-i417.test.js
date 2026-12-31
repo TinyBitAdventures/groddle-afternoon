@@ -16,7 +16,7 @@ import { panesOf, windowBoxes, windowLight } from '../public/js/house-windows.js
 import { composeHouse } from '../public/js/home-house.js?v=2bd26d01';
 import { LOT_HOUSE_CHASSIS } from '../public/js/lot-houses.js?v=dd492347';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=8180ab3c';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=d689787a';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

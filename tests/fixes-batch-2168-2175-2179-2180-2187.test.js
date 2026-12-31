@@ -13,7 +13,7 @@ import { join } from 'node:path';
 
 import { SIGN_WORDS_ELSEWHERE, signWords, signWordsElsewhere } from '../public/js/deco-sign.js?v=457c4e93';
 import * as tilePuzzle from '../public/js/quest-rooms/tile-puzzle.js?v=78eb4825';
-import { roomPcScale } from '../public/js/features/quest-instances-feature.js?v=6c1bbdd4';
+import { roomPcScale } from '../public/js/features/quest-instances-feature.js?v=b2d64d71';
 import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=0227ab63';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=bc7656c0';
 import { avatarHeadReach } from '../public/js/street-model.js?v=4ded635c';

@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { fakePixi, FakeEl } from './fake-scene.js';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=eb639b49';
-import * as feature from '../public/js/features/purple-journey-feature.js?v=fe42fb8a';
+import * as feature from '../public/js/features/purple-journey-feature.js?v=cc8eccb9';
 import * as ambient from '../public/js/ambient-music.js?v=e3e11f77';
 
 const SPIKE = join(import.meta.dirname, '..');

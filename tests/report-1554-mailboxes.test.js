@@ -23,7 +23,7 @@ import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=2bd26d01';
 import { LOT_HOUSE_DOORS } from '../public/js/lot-houses.js?v=dd492347';
 import { LOT_MAILBOX, lotMailboxAt } from '../public/js/quarter-lot-look.js?v=02205595';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { QUARTER_HOUSE_LINE_PREFIX, lotMailboxFootY } from '../public/js/features/quarter-feature.js?v=39a64ba7';
+import { QUARTER_HOUSE_LINE_PREFIX, lotMailboxFootY } from '../public/js/features/quarter-feature.js?v=c42b4e04';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

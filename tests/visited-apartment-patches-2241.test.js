@@ -41,7 +41,7 @@ globalThis.document ??= {
   addEventListener() {},
 };
 
-const { PLOT_VERBS, ROOM_PLOT_VERBS, placePlotVerbs, normalizeYardActs } = await import('../public/js/yard-verbs-mp.js?v=56c16efc');
+const { PLOT_VERBS, ROOM_PLOT_VERBS, placePlotVerbs, normalizeYardActs } = await import('../public/js/yard-verbs-mp.js?v=016c9248');
 const {
   HOME_STREET_TEXT,
   missingRestoreWires,
@@ -49,10 +49,10 @@ const {
   readWireId,
   restoreWireId,
   restoreYardMatchesPlace,
-} = await import('../public/js/home-street-mp.js?v=89a28c23');
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8180ab3c');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=50f7f29e');
-const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=37cbc3cd');
+} = await import('../public/js/home-street-mp.js?v=8fd96027');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=d689787a');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=2d1d7df1');
+const { projectApi } = await import('../public/js/features/street-jobs-feature.js?v=4733f682');
 const { visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=47a6a989');
 const { BOG_CELLAR_BED } = await import('../public/js/home-cultivation.js?v=8a8bfdf1');
 
