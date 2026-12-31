@@ -57,14 +57,14 @@ export default {
       id: 'doors-and-floors',
       h: 'Go upstairs',
       p: [
-        'A house can have three floors. A Door with stairs and an arrow on it leads to the next one: click it and choose **Go up**. A matching Door upstairs brings you back down.',
+        'A house can have three floors. A Door with stairs and an arrow on it leads to the next one: click it and you go straight up. A matching Door upstairs brings you back down.',
+        'To give a Door another look, open **Decorate**, click the Door and choose **Change style**. A right-click on the Door, or a long press on some phones, has it too.',
       ],
       demo: {
         q: 'homedemo=interior&homefloordemo=built',
         alt: 'A room with a wooden door in the middle of the back wall. The door has stairs and an arrow pointing up on it.',
         steps: [
-          { say: 'Click the Door with the stairs on it.', point: [48, 48], done: { see: '[data-verb="door_go"]' } },
-          { say: 'Choose **Go up**.', point: '[data-verb="door_go"]', done: { canvas: ['homeFloor', '^1$'] } },
+          { say: 'Click the Door with the stairs on it.', point: [48, 48], done: { canvas: ['homeFloor', '^1$'] } },
         ],
       },
     },
