@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHIMNEYS, PUFFS, STILL_AT, WISP, chimneySmoke, pictureName, puffAt, puffsAt } from '../public/js/chimney-smoke.js?v=e20fb410';
-import { dressDeco, dressHouse, dressRoofTop, dressTower, hearSmoke, homeFrontsState, lampLit, resetHomeFrontsForTests, setHomeStreetOwner, setOwnLamps, smokes, tickHomeFronts } from '../public/js/home-front.js?v=a58caa33';
+import { CHIMNEYS, PUFFS, STILL_AT, WISP, chimneySmoke, pictureName, puffAt, puffsAt } from '../public/js/chimney-smoke.js?v=9ad3039c';
+import { dressDeco, dressHouse, dressRoofTop, dressTower, hearSmoke, homeFrontsState, lampLit, resetHomeFrontsForTests, setHomeStreetOwner, setOwnLamps, smokes, tickHomeFronts } from '../public/js/home-front.js?v=af382e1a';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
 import { composeTower } from '../public/js/home-tower.js?v=435573f9';
 import { roofTopRows } from '../public/js/house-roof-top.js?v=f4dee98d';
@@ -55,7 +55,8 @@ describe('the chimneys', () => {
     const names = Object.keys(CHIMNEYS);
     assert.equal(names.filter((n) => n.startsWith('cottage_chimney_')).length, 5);
     assert.equal(names.filter((n) => n.startsWith('door_asset_treehouse_')).length, 3);
-    assert.equal(names.filter((n) => n.startsWith('door_asset_house_')).length, 7);
+    // The large houses' arch is a dormer window, not a chimney (Austin 2026-12-31).
+    assert.deepEqual(names.filter((n) => n.startsWith('door_asset_house_')), ['door_asset_house_medium_04', 'door_asset_house_small_01']);
     assert.deepEqual(names.filter((n) => /floor_top/.test(n)).sort(), ['adobe_floor_top_2', 'base_floor_top_3', 'base_floor_top_4', 'base_floor_top_7']);
     const art = HOUSE_ART.cottage.layers.find((l) => l.part === 'chimney').art;
     for (const a of art.filter(Boolean)) {
