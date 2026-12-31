@@ -398,6 +398,42 @@ export function orbInSky(
 }
 
 /**
+ * #2222: high ground lifts the horizon. On a street or a home many screens tall (the large Alakol house's roof garden)
+ * the far hills stand still behind you, so from the top the sun and moon crossed the sky under your feet. Osprey: "the
+ * far horizon should be tied to the level of the platform I am standing on".
+ *
+ * So the arc's horizon is never lower than `clear` px over the floor you last stood on. A jump does not move that
+ * floor (#1402: no bob); landing somewhere more than `step` px away does, a climb does as it goes, and so does a fall,
+ * and the sun or moon glides there (`easeMs`). Where the street's own horizon is already above your head nothing changes.
+ */
+export const ORB_FLOOR = Object.freeze({ clear: 40, step: 96, easeMs: 700 });
+
+/**
+ * PURE: the floor the horizon goes by, one tick on. `state` { at, y } (`at` the floor last stood on, `y` the eased one
+ * the sky uses; null before the first) is changed in place and returned; `feet` the player's { y, onGround, climbing }.
+ */
+export function orbFloorStep(state, feet, dtMs = 16) {
+  const y = Number(feet?.y);
+  if (!Number.isFinite(y)) return state;
+  if (state.at === null || state.y === null) {
+    state.at = y;
+    state.y = y;
+    return state;
+  }
+  const settled = feet.onGround === true || feet.climbing === true;
+  if ((settled && Math.abs(y - state.at) > ORB_FLOOR.step) || y - state.at > ORB_FLOOR.step) state.at = y;
+  const left = state.at - state.y;
+  state.y = Math.abs(left) < 0.5 ? state.at : state.y + left * (1 - Math.exp(-Math.max(0, Number(dtMs) || 0) / ORB_FLOOR.easeMs));
+  return state;
+}
+
+/** PURE: how far up (px) the sun and moon go for a floor at `floorY`, the street's own horizon at `horizonY` (one space, y down). */
+export function orbFloorLift(horizonY, floorY) {
+  const lift = Number(horizonY) - (Number(floorY) - ORB_FLOOR.clear);
+  return Number.isFinite(lift) ? Math.max(0, lift) : 0;
+}
+
+/**
  * PURE: the sun or moon deco a street paints in its own art (OWN_ORB_DECOS), or null. A street file's layers carry
  * their decos; a home scene (the home street, a neighbour's street) carries no layers, so game.js homeSkyFields
  * gives it `ownOrb` from its landscape (lookOwnOrb): Takia Taken and Whimsical Way paint Tiny Speck's crescent

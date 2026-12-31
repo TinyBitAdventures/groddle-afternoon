@@ -18,6 +18,9 @@ import {
   SUN_HOURS,
   moonPhaseForDay,
   orbArtFor,
+  ORB_FLOOR,
+  orbFloorLift,
+  orbFloorStep,
   orbInSky,
   ORB_DEPTH,
   ORB_SPAN,
@@ -36,15 +39,15 @@ import {
   OWN_ORB_DECOS,
   ORB_SKY_H,
   ORB_TOP,
-} from '../public/js/sky-orb.js?v=e576c424';
+} from '../public/js/sky-orb.js?v=002ff352';
 import { EXTERIOR_STYLES, INTERIOR_STYLES } from '../public/js/home-styles-data.js?v=3059a358';
 import { yardLook } from '../public/js/home-styles.js?v=7a8a172f';
-import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=e73bfa0a';
+import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=ee78d588';
 import { indoorReason } from '../public/js/indoors.js?v=defdde9e';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=1cff67cf';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=85bf37d6';
-import { clockSkyView, farOrbLayer, homeSkyHorizon } from '../public/js/sky-clock-view.js?v=e5d363ef';
-import { parallaxLayerOffset, skyGradientLayerIndex } from '../public/js/street-render.js?v=1f394ea0';
+import { clockSkyView, farOrbLayer, homeSkyHorizon } from '../public/js/sky-clock-view.js?v=767ccbd0';
+import { parallaxLayerOffset, skyGradientLayerIndex } from '../public/js/street-render.js?v=a0d37252';
 import {
   CLEAR_SUN_ATMOSPHERE,
   HUB_SUN_ATMOSPHERE,
@@ -52,7 +55,7 @@ import {
   skyOrbFeature,
   skyOrbRun,
   sunAtmosphereForHub,
-} from '../public/js/features/sky-orb-feature.js?v=7aea1674';
+} from '../public/js/features/sky-orb-feature.js?v=5dcb75a1';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -811,5 +814,40 @@ describe('sky orb: per-hub atmospheric sun softening on misty & overcast hubs (#
       assert.equal(night.moonVisible, true, `${tsid} moon visible at midnight`);
       assert.ok(Math.abs(night.moonAlpha - moonSpecAlpha) < 1e-6, `${tsid} moon alpha untouched`);
     }
+  });
+});
+
+describe('#2222: from high ground the sun and moon cross the sky over you, not under your feet', () => {
+  const floor = (y) => ({ at: y, y });
+  const run = (state, feet, ms) => { for (let t = 0; t < ms; t += 16) orbFloorStep(state, feet, 16); return state; };
+
+  it('the large Alakol house: on the roof garden the whole arc is over the feet; in the yard nothing changes', () => {
+    const home = JSON.parse(readFileSync(join(root, 'public/assets/home-interiors/alakol-large.json'), 'utf8'));
+    const far = home.layers.find((l) => l.id === 'bg_2' || l.name === 'bg_2') || home.layers[0];
+    const horizon = streetSkyHorizon(far, far.h);
+    const lineY = (id) => { const p = home.platforms.find((l) => l.id === id); return Math.max(p.y1, p.y2) - home.bounds.t; };
+    const roof = lineY('plat_model_home_top_4');
+    assert.ok(horizon > roof, 'the street\'s own horizon is under the roof garden');
+    assert.equal(horizon - orbFloorLift(horizon, roof), roof - ORB_FLOOR.clear);
+    assert.equal(orbFloorLift(horizon, lineY('plat_model_home_yard_8')), 0);
+  });
+
+  it('a jump moves nothing, small steps move nothing; a landing, a climb and a fall do, by a glide', () => {
+    const s = orbFloorStep({ at: null, y: null }, { y: 1300, onGround: true }, 16);
+    assert.deepEqual(s, floor(1300), 'the first look is there at once');
+    run(s, { y: 1100, onGround: false }, 600);
+    assert.deepEqual(s, floor(1300), 'in the air');
+    run(s, { y: 1230, onGround: true }, 600);
+    assert.deepEqual(s, floor(1300), 'a step up');
+    orbFloorStep(s, { y: 900, onGround: true }, 16);
+    assert.equal(s.at, 900);
+    assert.ok(s.y < 1300 && s.y > 1285, 'it glides');
+    run(s, { y: 900, onGround: true }, 8000);
+    assert.equal(s.y, 900);
+    orbFloorStep(s, { y: 700, onGround: false, climbing: true }, 16);
+    assert.equal(s.at, 700, 'a ladder');
+    orbFloorStep(s, { y: 1250, onGround: false }, 16);
+    assert.equal(s.at, 1250, 'a fall');
+    assert.equal(orbFloorStep(s, null).at, 1250);
   });
 });

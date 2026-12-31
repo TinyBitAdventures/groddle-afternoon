@@ -32,13 +32,15 @@ import {
   SKY_ORB_STYLES,
   moonPhaseForDay,
   orbArtFor,
+  orbFloorLift,
+  orbFloorStep,
   orbInSky,
   sceneOrbDepth,
   skyOrbOptions,
   skyOrbReason,
   skyOrbsAt,
   streetOwnOrb,
-} from '../sky-orb.js?v=e576c424';
+} from '../sky-orb.js?v=002ff352';
 
 export const SKY_ORB_FEATURE_ID = 'sky-orb';
 
@@ -58,6 +60,8 @@ const run = {
   at: { sun: null, moon: null }, // each body's arc place from `up`, or null while it is down
   out: { sun: { x: 0, y: 0 }, moon: { x: 0, y: 0 } }, // orbInSky's answer, kept per body
   skyIn: { layerX: 0, layerY: 0, layerW: 0, layerH: 0, horizonY: 0, skyBandH: 0, vpW: 0, vpH: 0, camX: 0, streetW: 0, depth: ORB_DEPTH },
+  floor: { at: null, y: null }, // #2222: the floor the horizon goes by (sky-orb.js orbFloorStep)
+  lift: 0, // how far up the sun and moon go for it, this frame
   reason: 'off',
   last: '',
   panel: null,
@@ -338,6 +342,8 @@ function readLayer(layer) {
   k.streetW = layer.streetW || 0;
   // #1627: a home landscape's own drift (its layer's orbDepth), unless a QA ?skyorbdepth= asks for another.
   k.depth = sceneOrbDepth(run.options?.depth, layer.orbDepth);
+  // #2222: the horizon and the floor, both in the view (the layer's 0,0 is the camera's).
+  run.lift = k.horizonY > 0 && run.floor.y !== null ? orbFloorLift(k.layerY + k.horizonY, run.floor.y - (layer.camY || 0)) : 0;
   return true;
 }
 
@@ -363,7 +369,7 @@ function settle(layer) {
     }
     const px = orbInSky(at, run.skyIn, run.out[name]);
     c.x = Math.round(px.x);
-    c.y = Math.round(px.y);
+    c.y = Math.round(px.y - run.lift);
     shown.push({ ...at, px: c.x, py: c.y });
   }
   syncMoonOccult(layer, run.bodies.moon, run.at.moon);
@@ -380,7 +386,7 @@ function follow(layer) {
     if (!c.visible || !at) continue;
     const px = orbInSky(at, run.skyIn, run.out[name]);
     c.x = Math.round(px.x);
-    c.y = Math.round(px.y);
+    c.y = Math.round(px.y - run.lift);
   }
   syncMoonOccult(layer, run.bodies.moon, run.at.moon);
 }
@@ -480,6 +486,8 @@ export const skyOrbFeature = {
         sky: run.sky && { hour: run.sky.hour, followsClock: run.sky.followsClock, indoor: run.sky.indoor },
         sunAtmosphere: run.sky?.sunAtm || CLEAR_SUN_ATMOSPHERE,
         shown: run.shown,
+        lift: Math.round(run.lift),
+        floor: run.floor.at,
         built: run.built,
         ownOrb: run.ownOrb.deco,
       }),
@@ -492,10 +500,14 @@ export const skyOrbFeature = {
     run.layer = null;
     run.sky = null;
     run.askedAt = -Infinity;
+    run.floor.at = null;
+    run.floor.y = null;
+    run.lift = 0;
   },
 
-  onTick(_dtMs, _now, engine) {
+  onTick(dtMs, _now, engine) {
     if (!engine?.started) return;
+    orbFloorStep(run.floor, engine.player, dtMs);
     const now = globalThis.performance?.now?.() ?? Date.now();
     if (now - run.askedAt >= ASK_MS) {
       run.askedAt = now;
@@ -538,7 +550,7 @@ export const skyOrbFeature = {
 /** Tests: the run state back to a fresh page. */
 export function resetSkyOrbRun() {
   clearBodies();
-  Object.assign(run, { layer: null, ownOrb: { street: null, deco: null }, askedAt: -Infinity, sky: null, options: null, up: [], at: { sun: null, moon: null }, reason: 'off', last: '', panel: null, shown: [] });
+  Object.assign(run, { layer: null, ownOrb: { street: null, deco: null }, askedAt: -Infinity, sky: null, options: null, up: [], at: { sun: null, moon: null }, floor: { at: null, y: null }, lift: 0, reason: 'off', last: '', panel: null, shown: [] });
 }
 
 /** Tests: the run state. */
