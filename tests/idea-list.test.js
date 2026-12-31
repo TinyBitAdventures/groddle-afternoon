@@ -229,6 +229,7 @@ describe('An idea\'s pictures open over the page, on the site and in the game (A
     const wire = src('community/community.js').split('function wirePage()')[1];
     assert.match(wire, /import\('\/js\/ui\/idea-pictures\.js'\)[\s\S]{0,120}wireIdeaPictures\(ideaPictures\)/);
     assert.match(wire, /data-idea-sort[\s\S]{0,300}requestSubmit\(\)/);
+    assert.match(src('community/area-combo.js'), /select:is\(\[data-idea-area\], \[data-idea-sort\]\):not\(\[hidden\]\)/, 'both pickers are autocompletes');
     assert.ok(src('src/Extension.php').includes("'/js/ui/idea-pictures.js',"));
   });
 });
