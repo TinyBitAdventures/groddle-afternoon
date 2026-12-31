@@ -88,6 +88,7 @@ import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { findRoute, loadStreetGraph, openRoads, roadsFor, streetGraphLoaded } from '../street-graph.js?v=f8e1e050';
 import { standOnFeet } from '../sprite-feet.js?v=29899463';
 import { SUMMONED_Z, itemZ } from '../item-bands.js?v=ef8603a4';
+import { pokeScreenQueue } from '../screen-queue.js?v=14576d36';
 
 export const SMUGGLING_FEATURE_ID = 'smuggling';
 const ART = 'assets/sprites/smuggling/';
@@ -389,6 +390,7 @@ function failRun(engine, text) {
   if (n > 0) removeItem(engine.inv, CONTRABAND, n);
   if (state.run) state.failed += 1;
   state.run = null;
+  pokeScreenQueue();
   // contraband.js drop 102 / npc_deimaginator.js finishCatch 258: clear_location_path (G177).
   engine.query?.('mapRoute', 'clear', { source: 'smuggling' }, engine);
   last = text;
@@ -455,6 +457,7 @@ function completeRun(engine) {
   }
   state.delivered += 1;
   state.run = null;
+  pokeScreenQueue();
   // npc_smuggler.js 525 / 884-885: clear_location_path once the package is handed over (G177).
   engine.query?.('mapRoute', 'clear', { source: 'smuggling' }, engine);
   engine.playSound?.('COMPLETE_QUEST_REQUIREMENT', { volume: 0.6 });
@@ -893,6 +896,7 @@ function deimGoAway(engine) {
     deim.target = null;
   }
   setClip(engine, deim, 'disappear', () => deim?.sprite && !deim.sprite.destroyed && (deim.sprite.visible = false));
+  pokeScreenQueue();
   publish(engine);
 }
 
@@ -981,6 +985,7 @@ function clearStreet(engine) {
   deim = null;
   if (dropped?.sprite && !dropped.sprite.destroyed) dropped.sprite.destroy();
   dropped = null;
+  if (!state.run) pokeScreenQueue();
 }
 
 /** Repair a run that lost its package or quest (reloads, the quest log). */
@@ -990,6 +995,7 @@ function reconcile(engine) {
     // The quest left the log: the package goes with it.
     if (n > 0) removeItem(engine.inv, CONTRABAND, n);
     state.run = null;
+    pokeScreenQueue();
     engine.refreshPack?.();
   } else if (state.run && n < 1) {
     failRun(engine, TEXT.lostFail);
@@ -1228,6 +1234,16 @@ export const smugglingFeature = {
     if (state.run && !talking && countItem(engine.inv, CONTRABAND) < 1 && !receiver?.received && deim?.state !== 'caught') {
       failRun(engine, TEXT.lostFail);
     }
+  },
+
+  /**
+   * #2185 (W415): hold Level-Up and project-complete modals during an active smuggling run or
+   * while a Deimaginator is spawned/chasing on the street. Returns null when not holding so
+   * features.query('holdsScreens', engine) continues checking later features.
+   */
+  holdsScreens() {
+    const deimActive = Boolean(deim && deim.state !== 'gone' && deim.state !== 'caught');
+    return state.run || deimActive ? true : null;
   },
 
   /** No teleporting or Map travel with the package; signposts and doors are fine. */

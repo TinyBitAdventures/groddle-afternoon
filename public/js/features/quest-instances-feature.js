@@ -149,6 +149,7 @@ import { parseQuestConversation } from '../quests.js?v=ea660ec1';
 import { getQuestCatalog } from '../content-catalogs.js?v=eb639b49';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { runStreetTransition } from '../screen-fx.js?v=982e1ac5';
+import { pokeScreenQueue } from '../screen-queue.js?v=14576d36';
 import { tripSound } from '../street-trip.js?v=4ec34cee';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=575ac368';
 import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=7c0c6e81';
@@ -188,6 +189,7 @@ let run = null; // js/quest-instance.js run
 let room = null; // loaded room module for `run`
 let ctx = null; // room context for `run`
 let entering = false;
+let turningIn = 0; // >0 while turnIn() awaits engine.award() so in-room reward screens never deadlock holdsScreens()
 let hud = null;
 let dialog = null;
 const loaded = new Map(); // roomId -> room module (or null on failure)
@@ -364,7 +366,13 @@ async function turnIn(engine, questId, opts = {}) {
   engine.updateHud();
   engine.save();
   const payload = { ...questAwardPayload(done.def, done.rewards || {}), ...(opts.payload || {}) };
-  await engine.award(payload);
+  turningIn += 1;
+  pokeScreenQueue();
+  try {
+    await engine.award(payload);
+  } finally {
+    turningIn = Math.max(0, turningIn - 1);
+  }
   return true;
 }
 
@@ -893,7 +901,10 @@ function makeContext(engine) {
     hasFlag: (name) => runFlag(run, name),
     solve: () => {
       const ok = Boolean(run && solveQuestInstance(run));
-      if (ok) cancelStuckPrompt();
+      if (ok) {
+        cancelStuckPrompt();
+        pokeScreenQueue();
+      }
       return ok;
     },
     extend: (ms) => (run ? extendQuestInstance(run, ms) : 0),
@@ -1393,6 +1404,7 @@ function dropReplacedRun(engine) {
   engine.save();
   engine.setData('qiStatus', 'left');
   engine.setData('qiOutcome', 'replaced');
+  pokeScreenQueue();
   publish(engine, true);
 }
 
@@ -1474,6 +1486,7 @@ async function leaveInstance(engine, opts = {}) {
   } finally {
     leavingRun = false;
   }
+  pokeScreenQueue();
   publish(engine, true);
   if (activeQuest(engine, questId) && requirementsMet(engine, questId) && !hook.noTurnIn) {
     await turnIn(engine, questId);
@@ -1512,6 +1525,7 @@ function departForParty(engine) {
   save.away = heldRunSave(run, spot);
   if (hud) hud.bar.hidden = true;
   engine.setData('qiAway', run.questId);
+  pokeScreenQueue();
   const out = liveBack(run.returnTo) || strayExit(engine);
   return { hold: QUEST_INSTANCES_FEATURE_ID, tsid: out.tsid, x: out.x, y: out.y, label: room?.title || '', at: { x: spot.x, y: spot.y } };
 }
@@ -2111,6 +2125,19 @@ export const questInstancesFeature = {
 
   holdQuestOffers() {
     return run || entering || save.away ? true : null;
+  },
+
+  /**
+   * #2185 (W415): hold Level-Up and project-complete modals while the player is actively inside
+   * a quest instance room (e.g. Rainbow Run, Top of the Tree, Word Up, Rube's Yard, puzzle rooms)
+   * until the run is solved, expired, left, held for a party trip, or showing its own in-room
+   * turn-in reward screen. Returns null when not holding so features.query('holdsScreens', engine)
+   * continues checking later features.
+   */
+  holdsScreens() {
+    if (!run || heldNow() || turningIn > 0) return null;
+    if (run.status !== 'active' || ctx?.data?._leaving) return null;
+    return true;
   },
 
   /**
