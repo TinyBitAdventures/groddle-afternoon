@@ -64,14 +64,47 @@ export default {
       },
       list: [
         '`Shift Enter` starts a new line, up to eight, for a poem or a list. On a phone or tablet, press the arrow beside **Send**.',
-        'One star at each end of a word makes it italic, two make it bold, and two waves (~~) cross it out. A line that is all one action, with a star at each end, keeps its stars.',
-        'Two or more lines that start with a dash or a number make a list, and a line that starts with `>` and a space is a quote. The same marks work on the boards.',
         'Type `@` and a name to call a player. Their name stands out in the line, and they get a notice when they were not looking at that chat. It works in Local, Global, groups and channels, and a list of names opens as you type.',
         'Type `:` and the start of a word for little pictures, such as `:heart:`, `:shrug:` or `:piggy:`. Pick one from the list with the arrow keys and `Enter`, or click it.',
         'The camera beside **Send** shows your Snaps. Pick one and its link goes into your line, where everyone sees the picture. A private Snap asks you first.',
         '`Up` and `Down` in the box bring back things you said before.',
         'Three small dots over a player mean they are typing.',
         '**Away** dozes your character off, so people know you have stepped out. Walk to wake up.',
+      ],
+    },
+    {
+      id: 'make-words-stand-out',
+      h: 'Make words stand out',
+      p: [
+        'Marks round your words change how they look. They work in every chat, in IMs, on the website and on its boards, and they work inside each other.',
+        'A mark has to touch the words it is round, and a mark with no partner stays as you typed it. So a sum, a face or one lonely star is safe.',
+      ],
+      typed: [
+        ['*one star*, or _a line_'],
+        ['**two stars**'],
+        ['***three stars***'],
+        ['~~two waves~~'],
+        ['**all of this, and *this* too**'],
+        ['`exactly *as* typed`'],
+        ['||who did it||', 'A bar that says Spoiler. Each reader clicks it to see. In chat only.'],
+        ['> somebody\'s words'],
+        ['- jam\n- more jam'],
+        ['1. wake up\n2. eat jam'],
+        ['[the map](https://groddleafternoon.com/maps/)', 'The words **the map**, as a link.'],
+      ],
+      demo: {
+        online: true,
+        alt: 'The Social drawer open at Local, with a box to type in at the bottom.',
+        setup: [{ click: RAIL('local') }, { key: 'Esc' }],
+        steps: [
+          { say: 'Click the box. Type a word with two stars at each end, such as `**jam**`, and press `Enter`.', point: BOX, act: say('I love **jam**'), done: { see: '[data-social-log="local"] .social-msg strong' } },
+          { say: 'Now three stars at each end, for both at once.', point: BOX, act: say('I ***really*** do'), done: { see: '[data-social-log="local"] .social-msg strong em' } },
+        ],
+      },
+      list: [
+        'A list needs two lines or more. `Shift Enter` starts the next one.',
+        'A line that is all one action, with one star at each end, keeps its stars: that is how players wave, hop and sigh.',
+        'Three back ticks alone on a line, before and after, keep a whole block exactly as typed.',
       ],
     },
     {
@@ -136,7 +169,7 @@ export default {
       h: 'React, reply, or fix a slip',
       p: [
         'Rest your pointer on a line and small buttons appear at its end: a smiley to react, and an arrow to reply in a thread. On a phone they are always there.',
-        'A thread keeps a side conversation together. The line shows how many replies it has, and the replies stay out of everyone\'s way. Your own lines also get a pencil, to correct them. Anyone can see that a line was edited, and what it said before.',
+        'A thread keeps a side conversation together. The line shows how many replies it has, and the replies stay out of everyone\'s way. Your own lines also get a pencil, to correct them. Anyone can see that a line was edited, and what it said before. For ten minutes you can delete one too.',
         'The quote button puts somebody\'s words in your box, so it is plain what you are answering. Start a line with **/spoiler** to cover it until each reader clicks it. When you come back to a channel or a group, a line across the chat says what is new since you were there.',
         'In a group\'s chat or a chat with buddies you can also ask a poll, with the chart button at the top of the drawer. Lines worth keeping can be pinned to the top: by a group\'s officers, or by anyone in a chat with buddies.',
         'Looking for something that was said? The magnifier at the top of Global, Live Help, the Trade Channel and your groups searches them by a word, a player\'s name or both. IMs, chats with buddies, Local and party chat are never searched.',
@@ -200,6 +233,20 @@ export default {
         '**Block** hides everything that player says. They cannot message you, trade with you or invite you to a party. Your blocked list is in Menu, **Buddies**, where you can un-block them.',
         '**Report** sends what happened to the people who run the game. Use it when someone is unkind, not when they are only annoying.',
         '**Slow mode** is on when a channel says so: one line every 30 seconds each, for up to an hour. The team or one of its chat helpers starts it when a chat runs too hot. A chat helper can also hide a line until the team has looked at it.',
+      ],
+    },
+    {
+      id: 'on-the-website',
+      h: 'Chat on the website',
+      p: [
+        'You can talk without opening the game. Under **Multiplayer** in the website\'s menu, [Community](/chat/) has Global Chat, Live Help, the Trade Channel, your IMs, your groups\' chats and your chats with buddies. They are the same conversations, so what you say there shows in the game, with a small globe beside your name. Local and party chat stay in the game.',
+        'Reactions, threads, quotes, polls, pins, search and the marks above all work there as they do here. Right-click a line for **Copy link to this line**: whoever opens the link lands on that very line.',
+        'The bell at the top of every page tells you when somebody calls you by name, replies to you, sends you an IM or adds you as a buddy. Click one and the chat opens at that message, lit up so you can spot it.',
+      ],
+      list: [
+        'The **boards** are for what should still be there next week: ideas, bugs, trades and talk. Everyone can read them, and the search looks through them all.',
+        'A YouTube link alone on a line of a post becomes a video to play. From level 5 a post can carry up to four pictures.',
+        '**Appear offline**, over the list of who is around, hides you from everyone, buddies too. You can still chat.',
       ],
     },
     {

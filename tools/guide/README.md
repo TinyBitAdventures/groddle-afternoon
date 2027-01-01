@@ -24,6 +24,7 @@ export default {
       p: ['Short paragraphs. `B` in backticks is drawn as a key. **Bold** and [links](/encyclopedia/items/) work.'],
       list: ['optional bullets'],
       keys: [['B', 'Open or close the pack'], ['Shift F', 'Search it']],   // optional table of keys
+      typed: [['**two stars**'], ['[words](https://...)', 'a link that reads **words**']],   // optional: chat marks, drawn by the chat's own rule (or by the words given)
       tip: 'optional one-line tip',
       lab: true,                        // optional: marks it "In the Testers' Lab"
       demo: {                           // optional: the live game

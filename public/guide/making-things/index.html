@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../../changelog/changelog.css?v=098c7f3a" />
   <link rel="stylesheet" href="../../site/site-nav.css?v=04c427f2" />
   <script src="../../site/theme.js?v=54f24660"></script>
-  <link rel="stylesheet" href="../../guide/guide.css?v=d4b54844" />
+  <link rel="stylesheet" href="../../guide/guide.css?v=eb2fd386" />
   <link rel="icon" href="../../favicon.svg?v=arch" type="image/svg+xml" />
   <link rel="icon" href="../../favicon.ico?v=arch" sizes="32x32" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=arch" />
@@ -54,6 +54,7 @@
         <p>Press <kbd>N</kbd>, or click the hammer at the top of the screen. Each tile is a tool, with how many of its recipes you can make right now. Greyed tiles are tools you do not have.</p>
         <p>You can also click a tool in your pack and choose <strong>Make with</strong> it. Making takes a moment each. Close the window and it carries on without you, or click <strong>Cancel</strong> to stop. What is already made is yours.</p>
         
+        
         <div class="gd-demo" data-demo="making-things-make-something" data-key="2d5e2f59">
           <div class="gd-stage">
             <img src="../../guide/pics/making-things-make-something.webp?v=e14cb918" alt="The Make window beside the street, with tiles for each tool in groups: Food, Drinks, Changing and seasoning, Mining and metal." width="960" height="561" loading="lazy" decoding="async" />
@@ -70,6 +71,7 @@
         <p>A recipe tells you everything before you spend anything.</p>
         
         
+        
         <figure class="gd-shot is-narrow">
           <div class="gd-shot-pic"><img src="../../guide/pics/making-things-recipe.webp?v=e14efb36" alt="The recipe for a Bun: a Flour you do not have, a Pinch of Salt you do, a number to set, and the Make button." width="776" height="1215" loading="lazy" decoding="async" /><button type="button" class="gd-mark" style="left:33.3%;top:13.2%" aria-label="1: Back">1</button><button type="button" class="gd-mark" style="left:89.5%;top:62.3%" aria-label="2: What is wrong">2</button><button type="button" class="gd-mark" style="left:17.3%;top:70.5%" aria-label="3: An ingredient">3</button><button type="button" class="gd-mark" style="left:74.4%;top:70%" aria-label="4: Make that first">4</button><button type="button" class="gd-mark" style="left:55.2%;top:88.7%" aria-label="5: How many">5</button><button type="button" class="gd-mark" style="left:89.5%;top:85.9%" aria-label="6: Make">6</button><button type="button" class="gd-mark" style="left:6.5%;top:94.8%" aria-label="7: Energy">7</button></div>
           <ol class="gd-marks"><li><strong>Back</strong> One step back: to the recipes, then to the tools. <kbd>Backspace</kbd> does the same.</li><li><strong>What is wrong</strong> If you cannot make it now, a red line says why.</li><li><strong>An ingredient</strong> How many it takes, and how many you have. Click its name for its card, which says where to find it.</li><li><strong>Make that first</strong> You can make this ingredient yourself. The picture is the tool it needs.</li><li><strong>How many</strong> Type a number, or click <strong>Max</strong> for as many as you can make now. Set it higher than that to see what you would need.</li><li><strong>Make</strong> Pale until you have everything. Rest your pointer on it, or tap it, to hear why.</li><li><strong>Energy</strong> What it takes, and what you have.</li></ol>
@@ -81,6 +83,7 @@
         <h2 id="missing-ingredients-h">Something is missing</h2>
         <p>When an ingredient is one you can make, there is a <strong>Make</strong> button beside it. It takes you to that recipe, and back again when you are done.</p>
         <p>When a vendor sells it, there is a <strong>Find</strong> button. That sets your route to the nearest one, and the Make window stays open.</p>
+        
         
         <div class="gd-demo" data-demo="making-things-missing-ingredients" data-key="6d3bca8d">
           <div class="gd-stage">
@@ -97,6 +100,7 @@
         <h2 id="search-recipes-h">Find a recipe, or see what you can make now</h2>
         <p>Type in the box at the top of the Make window to search every tool at once, by what it makes or by what goes in. Inside a tool, the box searches only that tool.</p>
         <p>Tick <strong>Can make now</strong> to hide everything you are missing something for. It stays ticked until you untick it, so look there first if recipes seem to have gone.</p>
+        
         <ul><li>A line at the end, such as <strong>21 recipes you haven't learned yet</strong>, folds away the ones you do not know. Click it to see them, and what each one needs.</li></ul>
         <div class="gd-demo" data-demo="making-things-search-recipes" data-key="fed5a62d">
           <div class="gd-stage">
@@ -112,6 +116,7 @@
       <section class="gd-part" id="why-not" aria-labelledby="why-not-h">
         <h2 id="why-not-h">When you cannot make it</h2>
         <p>The lines on the recipe, and the <strong>Make</strong> button itself, say what is in the way:</p>
+        
         <ul><li><strong>You're missing an ingredient!</strong> Look down the list for the red ones.</li><li><strong>You need a Saucepan to make this</strong>, or whichever tool it is. You have to own one, but it can be in any bag.</li><li><strong>You need a working Frying Pan to make this.</strong> Yours is worn out. <a href="../../guide/menus-and-items/#tools">Repair it</a>.</li><li><strong>You need</strong> and the name of a skill. Click the name to see it in your Skills.</li><li><strong>You don't know how to make this.</strong> You will learn it later, from a quest or by finding it out.</li><li><strong>Unskilled</strong> means it is slower, takes more energy and may not work. Learning the skill for that tool puts that right.</li><li><strong>You need more energy!</strong> Eat something, or make fewer.</li><li><strong>You can make up to 3 now.</strong> The number you asked for is too high.</li></ul>
         
         
@@ -122,6 +127,7 @@
         <h2 id="machines-h">Machines</h2>
         <p>A few things, such as metal rods and fuel cells, are made in big machines that stand on the floor. There are some in the <a href="../../encyclopedia/how/community-machine-rooms/">Community Machine Rooms</a> that anyone can use, and you can have your own at home.</p>
         <p>Walk up to one and choose <strong>Use</strong>. It is the same Make window with one difference: the machine works on its own while you do something else, and you come back to <strong>Collect</strong> what it made. The window also says how much fuel is in it.</p>
+        
         
         <div class="gd-demo" data-demo="making-things-machines" data-key="635783f3">
           <div class="gd-stage">

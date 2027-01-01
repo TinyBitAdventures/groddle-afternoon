@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { siteNav } from '../changelog/build.mjs';
 import { keyOf, sharedLink } from '../module-keys/build.mjs';
 import { imageDims } from '../image-size.mjs';
+import { chatBlocks, styleRanges } from '../../public/js/chat-style.js?v=c40a8c13';
 import { GROUPS, loadTopics } from './topics/index.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -21,11 +22,32 @@ export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '
 const keysHtml = (s) => esc(s).split(/\s+/).map((k) => `<kbd>${k}</kbd>`).join(' ');
 /** `key`, **bold** and [words](/link/) in a line; `p` is the page's way back to the site's root. */
 export function line(text, p) {
-  return esc(text)
-    .replace(/`([^`]+)`/g, (_, k) => keysHtml(k.replace(/&amp;/g, '&')))
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, href) => `<a href="${href.startsWith('/') ? `${p}${href.slice(1)}` : href}">${t}</a>`);
+  // What stands in backticks is taken as it is: `**jam**` shows its stars.
+  return esc(text).split(/(`[^`]+`)/).map((x) => (/^`[^`]+`$/.test(x)
+    ? keysHtml(x.slice(1, -1).replace(/&amp;/g, '&'))
+    : x.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, href) => `<a href="${href.startsWith('/') ? `${p}${href.slice(1)}` : href}">${t}</a>`))).join('');
 }
+
+/** Chat words as the chat draws them: its own rule (public/js/chat-style.js) decides, so a row here cannot say what chat does not do. */
+export function chatHtml(text) {
+  const inline = (s) => (styleRanges(s) || [{ from: 0, to: s.length }]).map((r) => {
+    let out = esc(s.slice(r.from, r.to));
+    for (const [on, tag] of [[r.code, 'code'], [r.struck, 'del'], [r.italic, 'em'], [r.bold, 'strong']]) if (on) out = `<${tag}>${out}</${tag}>`;
+    return r.spoiler != null ? `<span class="gd-spoiler">${out}</span>` : out;
+  }).join('');
+  const blocks = chatBlocks(text);
+  if (!blocks) return inline(text);
+  return blocks.map(({ kind, lines }) => {
+    const rows = lines.map((l) => text.slice(l.from, l.to));
+    if (kind === 'ul' || kind === 'ol') return `<${kind}>${rows.map((r) => `<li>${inline(r)}</li>`).join('')}</${kind}>`;
+    if (kind === 'quote') return `<blockquote>${rows.map(inline).join('<br />')}</blockquote>`;
+    return kind === 'code' ? `<pre><code>${esc(rows.join('\n'))}</code></pre>` : rows.map(inline).join('<br />');
+  }).join('');
+}
+
+/** A part's `typed` rows: [what you type, what it does]. */
+const typedHtml = (rows) => `<table class="gd-typed"><thead><tr><th scope="col">Type this</th><th scope="col">And it reads</th></tr></thead><tbody>${rows.map(([typed, drawn]) => `<tr><td><code>${esc(typed).replace(/\n/g, '<br />')}</code></td><td>${drawn ? line(drawn, '../../') : chatHtml(typed)}</td></tr>`).join('')}</tbody></table>`;
 
 /** Every demo of a topic: { key: '<slug>-<part id>', part, demo }. */
 export const demosOf = (t) => t.parts.filter((x) => x.demo).map((part) => ({ key: `${t.slug}-${part.id}`, part, demo: part.demo }));
@@ -77,6 +99,7 @@ function partHtml(t, part, p) {
   return `<section class="gd-part" id="${esc(part.id)}" aria-labelledby="${esc(part.id)}-h">
         <h2 id="${esc(part.id)}-h">${esc(part.h)}${part.lab ? ' <span class="gd-lab">Testers’ Lab</span>' : ''}</h2>
         ${(part.p || []).map((x) => `<p>${line(x, p)}</p>`).join('\n        ')}
+        ${part.typed ? typedHtml(part.typed) : ''}
         ${part.list ? `<ul>${part.list.map((x) => `<li>${line(x, p)}</li>`).join('')}</ul>` : ''}
         ${part.demo ? demoHtml(`${t.slug}-${part.id}`, part.demo, p) : ''}
         ${part.shot ? shotHtml(part.shot, p) : ''}
