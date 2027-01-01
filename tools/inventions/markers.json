@@ -1283,6 +1283,8 @@
     "ours: * #828 (ours, Austin 2026-11-30): the cards still waiting on": "upgrade-card-badge-locks",
     "ours: * I859 (#1906, ours): every other card you don't have yet, by what": "upgrades-not-yet",
     "ours: // #1172 (ours): newest first (the list's own order) or A to Z,": "ours-upgrades-sort",
+    "ours: 74-97); \"You can do it once a day\" is ours, from its button.": "upgrade-ask",
+    "ours: I1417, ours: an upgrade that costs this much asks first.": "upgrade-ask",
     "remake-own: * Where a card jump under x1 counts as x1: the remake's own layouts, built for the": "ours-imagination"
   },
   "public/js/features/index.js": {

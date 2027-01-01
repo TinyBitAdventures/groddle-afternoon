@@ -12,6 +12,8 @@
  * The card flips to its back for the description and Get Upgrade button,
  * like ImgCardUI.as.
  *
+ * The free re-deal of the day, and an upgrade of ASK_COST iMG or more, ask first (I1417).
+ *
  * Owns: pc.imaginationUpgrades (owned ids, read by quoins/food/movement/
  * trants/garden/patches/skills), the save slice (hand, history, brain
  * capacity, energy tank bonus, daily re-deal), movement physics for the
@@ -63,14 +65,14 @@ import {
 } from '../imagination.js?v=e6e123db';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=97efb054';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
-import { rescaleStudiesForLearningModifier } from '../skills.js?v=d76bb2f4';
+import { rescaleStudiesForLearningModifier } from '../skills.js?v=20bdbe67';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=6355d529';
-import { hellFeature } from './hell-feature.js?v=791fedba';
+import { hellFeature } from './hell-feature.js?v=ff0e267d';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=72b4f344';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=14027ced';
-import { skillTitle } from '../skill-tree.js?v=13bfc837';
-import { getSkillCatalog } from '../content-catalogs.js?v=3a47804e';
+import { cardBadgeLine, cardQuestLine, lockedBadgeCards, lockedQuestCards } from '../upgrade-badge-locks.js?v=c8af21e9';
+import { skillTitle } from '../skill-tree.js?v=49188474';
+import { getSkillCatalog } from '../content-catalogs.js?v=90492a91';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
 import { statAmount, statIconSvg } from '../stat-icons.js?v=bda12122';
@@ -299,6 +301,55 @@ function buySlot(slot, engine = engineRef) {
   celebrate(slot, result, notes);
   publish(engine);
   return result;
+}
+
+/** I1417, ours: an upgrade that costs this much asks first. Glitch asked for every one (ImgCardUI.as 229-234, 480). */
+export const ASK_COST = 1000;
+
+/** PURE (I1417): the question before a card is bought, { title, text, yes, no }, or null when it is cheap. */
+export function upgradeAsk(card, name) {
+  if (!card || !(card.cost >= ASK_COST)) return null;
+  return { title: 'Please Confirm!', text: `Are you sure you want to get the ${name} upgrade?`, yes: 'Yes, upgrade me!', no: 'Nevermind' };
+}
+/** The question before the free re-deal (ImaginationRedealUI.as 74-97); "You can do it once a day" is ours, from its button. */
+export const REDEAL_ASK = Object.freeze({ title: 'Re-deal?', text: 'Are you sure you want to re-deal? You can do it once a day.', yes: 'Yes, re-deal!', no: 'Nevermind' });
+
+const askCard = () => document.getElementById('quest-dialogue');
+
+/** Ask over the cards, on the game's own yes or no card, with the focus on Nevermind (it goes back where it was after). */
+function ask(words, art, onYes, engine) {
+  const from = document.activeElement;
+  engine.prompt({
+    modal: true,
+    title: words.title,
+    text: words.text,
+    choices: [{ label: words.yes, value: true }, { label: words.no, value: false }],
+    card: art ? { art } : null,
+    onChoice: (v) => {
+      if (v === true) onYes();
+      else if (from?.isConnected && panel && !panel.hidden) from.focus({ preventScroll: true });
+    },
+  });
+  if (askCard()?.hidden === false) document.getElementById('quest-dialogue-cancel')?.focus({ preventScroll: true });
+}
+
+/** Get Upgrade, as the player presses it: a costly one asks; one that can't be bought says why at once. */
+function askBuy(slot, engine = engineRef) {
+  const card = state.hand[slot];
+  const text = card && !busyAnim && (Number(engine?.pc?.imagination) || 0) >= card.cost ? cardText(card, ctxFor(engine)) : null;
+  const words = text && upgradeAsk(card, text.name);
+  if (!words) {
+    buySlot(slot, engine);
+    return;
+  }
+  // Only the card that was asked about: a hand dealt again meanwhile buys nothing.
+  ask(words, '', () => { if (state.hand[slot] === card) buySlot(slot, engine); }, engine);
+}
+
+/** Re-deal cards, as the player presses it. */
+function askRedeal(engine = engineRef) {
+  if (!canFreeReshuffle(state, dayKey())) freeRedeal(engine);
+  else ask(REDEAL_ASK, `assets/sprites/icons/${RESHUFFLE_CARD}@3x.webp`, () => freeRedeal(engine), engine);
 }
 
 function freeRedeal(engine = engineRef) {
@@ -601,7 +652,7 @@ function onPanelClick(e) {
   const buy = e.target.closest('[data-buy]');
   if (buy) {
     e.stopPropagation();
-    buySlot(Number(buy.dataset.buy));
+    askBuy(Number(buy.dataset.buy));
     return;
   }
   const pin = e.target.closest('[data-img-pin]');
@@ -611,7 +662,7 @@ function onPanelClick(e) {
     return;
   }
   if (e.target.closest('[data-img-redeal]')) {
-    freeRedeal();
+    askRedeal();
     return;
   }
   if (e.target.closest('[data-img-reshuffle-card]')) {
@@ -657,6 +708,8 @@ function onKeyDown(e) {
     }
     return;
   }
+  // I1417: the question over the cards has the keys.
+  if (askCard()?.hidden === false) return;
   // Report 135: Your upgrades' search box and kind list keep their keys (game.js and the features
   // leave a text field's keys alone). Esc still closes the window, unless it is closing the kind list.
   if (e.target?.closest?.('.img-owned-bar') && (e.key !== 'Escape' || e.target.getAttribute('aria-expanded') === 'true')) return;
@@ -687,7 +740,7 @@ function onKeyDown(e) {
     render();
   } else if (e.key === 'Enter' && flipped >= 0 && !busyAnim && !e.target?.closest?.('summary')) { // Enter on a list opens it
     e.preventDefault();
-    buySlot(flipped);
+    askBuy(flipped);
   }
 }
 

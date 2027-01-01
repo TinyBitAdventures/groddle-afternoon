@@ -21169,6 +21169,21 @@
       "why": "Glitch asked in its dark panels and bubbles over the speaker, which the rock's looks and Classic still draw. The Modern look had a plain white card with the speaker's name twice. Pictures are Glitch's own art (tests/dialog-card-w465.test.js).",
       "ruling": "Austin 2026-12-31: picked B of three drafts, \"Let's go with B\"",
       "rows": []
+    },
+    {
+      "id": "upgrade-ask",
+      "title": "Only a costly upgrade card (1,000 iMG or more) asks before it is bought; the re-deal question adds that it is once a day",
+      "kind": "UI",
+      "status": "kept",
+      "where": [
+        {
+          "file": "public/js/features/imagination-feature.js",
+          "symbol": "ASK_COST, upgradeAsk, REDEAL_ASK"
+        }
+      ],
+      "why": "Glitch asked before every card (ImgCardUI.as 229-234, 480) and before the re-deal (ImaginationRedealUI.as 74-97). Players here buy many cheap cards, so those skip the question; the words and answers are Glitch's.",
+      "ruling": "Austin 2026-12-31 (I1417)",
+      "rows": []
     }
   ]
 }
