@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APPLE_A_DAY, APPLE_A_DAY_STARTED, DOCTOR_AWAY, DOCTOR_AWAY_COUNT } from '../public/js/apple-a-day.js?v=d71ae341';
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=1aaedcd1';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=cd7e3fd7';
-import { applyAchievementProgress, createAchievementState, getAchievementProgress } from '../public/js/achievements.js?v=11d2eba5';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ba5d10d9';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=4255cff2';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=c387ad35';
+import { applyAchievementProgress, createAchievementState, getAchievementProgress } from '../public/js/achievements.js?v=cbe2c075';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3a47804e';
 
 const pub = join(import.meta.dirname, '../public');
 before(async () => { await loadContentCatalogsFromDir(join(pub, 'assets/content')); });

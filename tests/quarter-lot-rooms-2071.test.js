@@ -29,16 +29,16 @@ globalThis.Image ??= class { set src(_) {} };
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const R = await import('../public/js/home-rooms.js?v=6bb87bd6');
-const { homesFeature, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=b1c9e0a4');
-const { quarterFeature, _resetQuarter, _quarterState } = await import('../public/js/features/quarter-feature.js?v=09e989c5');
+const { homesFeature, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=63b1087e');
+const { quarterFeature, _resetQuarter, _quarterState } = await import('../public/js/features/quarter-feature.js?v=f6796761');
 const { abodeSlotSummary, QUARTER_TSID } = await import('../public/js/quarter.js?v=9277bcdc');
 const { homeSaleLines } = await import('../public/js/home-sale.js?v=6590b348');
-const { buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } = await import('../public/js/home-buyback.js?v=308e3ded');
+const { buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } = await import('../public/js/home-buyback.js?v=7fe027e2');
 const { boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=2365e9e0');
 const { isHouseAtticStack, ledgerFloorOf } = await import('../public/js/drops-mp.js?v=00aec2c5');
 const { depleteCultivation, restoreJobId } = await import('../public/js/home-cultivation.js?v=91c473f1');
-const N = await import('../public/js/neighbours-mp.js?v=778f2e8f');
-const mb = await import('../public/js/features/moving-box-feature.js?v=15ed2d11');
+const N = await import('../public/js/neighbours-mp.js?v=f218e2cb');
+const mb = await import('../public/js/features/moving-box-feature.js?v=bc798d0f');
 
 const root = join(import.meta.dirname, '..');
 const streetJson = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

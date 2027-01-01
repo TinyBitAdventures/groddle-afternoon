@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import { createStuckAsker } from '../public/js/stuck-prompt.js?v=5b3b8fec';
 import { FOUR_LETTER_EXIT_PROMPT_MS } from '../public/js/four-letter-quest.js?v=1f99ccdd';
-import { LEGALIZE_ALLEY_EXIT_PROMPT_MS } from '../public/js/legalize-it.js?v=e1f4ba30';
+import { LEGALIZE_ALLEY_EXIT_PROMPT_MS } from '../public/js/legalize-it.js?v=f2b57673';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MIN = 60 * 1000;

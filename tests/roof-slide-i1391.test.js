@@ -6,13 +6,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { SLIDE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=7cf712c4';
-import { ROOF_SLIDE, slideHeading, slideUnder, startSlide, stepSlide } from '../public/js/roof-slide.js?v=f454d860';
+import { ROOF_SLIDE, slideHeading, slideUnder, startSlide, stepSlide } from '../public/js/roof-slide.js?v=38ea1833';
 import { buildEnterChoices } from '../public/js/enter-chooser.js?v=c2da94a1';
-import { castleRoofSpot } from '../public/js/features/model-home-feature.js?v=a71d91e9';
-import { roofSlideFeature } from '../public/js/features/roof-slide-feature.js?v=e13bfc11';
-import { SNOW_HATCH, SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=0ee076bf';
-import { platformYAt, platformsScreen } from '../public/js/street-model.js?v=df7f514c';
-import { MODEL_HOMES, MODEL_STREET } from '../public/js/model-home.js?v=0d774d68';
+import { castleRoofSpot } from '../public/js/features/model-home-feature.js?v=50fb4452';
+import { roofSlideFeature } from '../public/js/features/roof-slide-feature.js?v=14ace6a7';
+import { SNOW_HATCH, SNOW_ROOF_PREFIX } from '../public/js/snow-homes.js?v=d68e2dac';
+import { barriersScreen, platformYAt, platformsScreen } from '../public/js/street-model.js?v=df7f514c';
+import { MODEL_HOMES, MODEL_STREET } from '../public/js/model-home.js?v=9696b0ba';
 
 const file = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
 const street = file(MODEL_STREET.tsid);
@@ -79,6 +79,39 @@ describe('sliding down a snowy roof (I1391)', () => {
     assert.equal(roofSlideFeature.ownsAvatarMove(engine), null);
     roofSlideFeature.onStreetClear(engine);
   });
+});
+
+describe('over the rooms of a pitched winter home', () => {
+  for (const house of ['cabin', 'ginger']) {
+    it(`${house}: a slide down the far side stops on the roof and does not start again there; down the near side it goes over the eave`, () => {
+      const home = file(MODEL_HOMES.find((h) => h.house === house && h.street).tsid);
+      const platforms = platformsScreen(home);
+      const barriers = barriersScreen(home);
+      const wall = barriers.find((b) => b.id.includes('far_side'));
+      const slideFrom = (x) => {
+        const over = platforms.filter((l) => l.slide === true && x >= l.x1 && x <= l.x2);
+        const player = { x, y: Math.min(...over.map((l) => platformYAt(l, x))), vx: 0, vy: 0, onGround: true, rotation: 0 };
+        const said = [];
+        const engine = { platforms, barriers, holdingDown: true, player, acting: () => false, setData: (k, v) => said.push(v), setPlayerAnim() {}, setPlayerGlitchState() {}, applyPlayerFacing() {} };
+        for (let i = 0; i < 900; i += 1) {
+          const owner = roofSlideFeature.ownsAvatarMove(engine);
+          if (!owner) break;
+          owner.physics(1, engine);
+          if (player.onGround === false) break;
+        }
+        roofSlideFeature.onStreetClear(engine);
+        return { ...player, said };
+      };
+      for (const x of [3230, 3320, 3460]) {
+        const end = slideFrom(x);
+        assert.deepEqual(end.said, ['on', 'stopped'], `from ${x}`);
+        assert.ok(end.onGround && end.x < wall.x && end.x > wall.x - 20 && end.rotation === 0);
+        assert.ok(platforms.some((l) => Math.abs((platformYAt(l, end.x) ?? 1e9) - end.y) < 1), 'on the roof');
+      }
+      const near = slideFrom(2340);
+      assert.ok(near.said.at(-1).startsWith('off:') && near.x < 2200, JSON.stringify(near));
+    });
+  }
 });
 
 describe('the Snow Castle\'s hatch (I1390)', () => {

@@ -7,9 +7,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { achievementOutOfReach, browseAchievementLog } from '../public/js/achievements.js?v=11d2eba5';
-import { badgeProgress, sortBadgeRows } from '../public/js/badge-sort.js?v=e23aeba3';
-import { setContentCatalogs } from '../public/js/content-catalogs.js?v=ba5d10d9';
+import { achievementOutOfReach, browseAchievementLog } from '../public/js/achievements.js?v=cbe2c075';
+import { badgeProgress, sortBadgeRows } from '../public/js/badge-sort.js?v=6de187d7';
+import { setContentCatalogs } from '../public/js/content-catalogs.js?v=3a47804e';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { dbSkip, engineDir, runFixture } from './php-db.js';
 

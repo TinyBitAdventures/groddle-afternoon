@@ -4,11 +4,11 @@
  * while it lasts (game.js `ownsAvatarMove`), seated as on the ground and tipped to the roof, and lets go over the eave: from
  * there it is an ordinary fall. Snow comes up behind and where you land. The other players see where you are, as ever.
  *
- * QA: canvas data roofSlide ('on', 'off:<px a second>' at the eave, 'jump', 'landed').
+ * QA: canvas data roofSlide ('on', 'off:<px a second>' at the eave, 'jump', 'stopped' at a wall, 'landed').
  */
-import { GROUND_POSE } from '../sit-lie.js?v=590b082b';
+import { GROUND_POSE } from '../sit-lie.js?v=f8035975';
 import { poseSheetFor } from '../avatar-anims.js?v=6f84ecbc';
-import { slideHeading, slideUnder, startSlide, stepSlide } from '../roof-slide.js?v=f454d860';
+import { shortOf, slideHeading, slideUnder, startSlide, stepSlide, wallAhead } from '../roof-slide.js?v=38ea1833';
 
 export const ROOF_SLIDE_FEATURE_ID = 'roof-slide';
 
@@ -82,7 +82,16 @@ const owner = {
   physics(dt, engine) {
     const p = engine.player;
     if (!slide || !p) return;
+    const from = { x: slide.x, y: slide.y, dir: slide.dir };
     stepSlide(slide, engine.platforms, dt);
+    const wall = wallAhead(engine.barriers, from, Math.abs(slide.x - from.x));
+    if (wall) {
+      // Stopped on the roof: on your feet there, a step short of it.
+      const x = shortOf(wall, from.dir);
+      letGo(engine, 'stopped');
+      Object.assign(p, { x, y: engine.platforms.reduce((y, l) => (l.slide === true && x >= l.x1 && x <= l.x2 ? l.y1 + ((l.y2 - l.y1) * (x - l.x1)) / (l.x2 - l.x1) : y), from.y), vx: 0, vy: 0, onGround: true });
+      return;
+    }
     const { vx, vy, angle } = slideHeading(slide);
     Object.assign(p, { x: slide.x, y: slide.y, vx, vy: 0, onGround: true, facing: slide.dir < 0 ? 'left' : 'right' });
     if (slide.off) {
@@ -122,7 +131,7 @@ export const roofSlideFeature = {
     const p = engine.player;
     if (engine.holdingDown !== true || !p || p.climbing || !(p.vy >= 0) || engine.acting?.()) return null;
     const under = slideUnder(engine.platforms, p.x, p.y);
-    if (!under) return null;
+    if (!under || wallAhead(engine.barriers, { x: p.x, y: p.y, dir: under.dir }, 2)) return null;
     slide = startSlide(under, p.x);
     falling = false;
     sprayIn = 0;

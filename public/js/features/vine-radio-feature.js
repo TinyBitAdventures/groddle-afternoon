@@ -53,8 +53,8 @@ import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { sharedPoint } from '../hall-radio.js?v=04fb95d2';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=a6c63bd6';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=778f2e8f';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=b1c9e0a4';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=f218e2cb';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=63b1087e';
 import {
   PREVIEW_MS,
   RADIO_ART,

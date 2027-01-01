@@ -23,7 +23,7 @@ import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=5cef8922';
 import { RUBE_TEXT } from '../public/js/rube.js?v=a09bd964';
 import { imgBubbleText } from '../public/js/magic-rock-home.js?v=11f070be';
 import { rockTicketBeats } from '../public/js/home-ticket.js?v=cd402f5c';
-import { cleanQuestMarkup } from '../public/js/quests.js?v=88d338c2';
+import { cleanQuestMarkup } from '../public/js/quests.js?v=df9f9583';
 import { questTextPlain } from '../public/js/quest-text.js?v=3e50b508';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

@@ -36,7 +36,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { loadDecoManifest } from '../street-render.js?v=b39d2546';
+import { loadDecoManifest } from '../street-render.js?v=a3f45870';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=f43e2928';
 import { loadStreetData } from '../street-loader.js?v=40f3b4b8';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
@@ -45,7 +45,7 @@ import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=02205595';
 import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=463ea900';
 import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=6bb87bd6';
-import { doorAccessVerb } from '../door-access.js?v=fb724978';
+import { doorAccessVerb } from '../door-access.js?v=349f2bd5';
 import { HOME_TREEHOUSE_TSID } from '../homes.js?v=739f72ec';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=fa83c2e0';
@@ -76,7 +76,7 @@ import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lot
 import { homeSaleDialog } from '../home-sale.js?v=6590b348';
 import { buyButton } from '../quarter.js?v=9277bcdc';
 import { doorSaleArt } from '../door-sign-art.js?v=e9759562';
-import { buybackLine } from '../home-buyback.js?v=308e3ded';
+import { buybackLine } from '../home-buyback.js?v=7fe027e2';
 import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=96a2a21b';
 import { GAZETTE_TEXT } from '../gazette.js?v=b37caf07';
 import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=5b6aa1db';

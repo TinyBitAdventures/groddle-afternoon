@@ -9,7 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=f59f3d22';
-import { BLOCKS, FLOOR, LEDGES, MR_BLOCK, SPAWN, TEA, TEA_PARTY, room } from '../public/js/quest-rooms/kids-room.js?v=ebf2078a';
+import { BLOCKS, FLOOR, LEDGES, MR_BLOCK, SPAWN, TEA, TEA_PARTY, room } from '../public/js/quest-rooms/kids-room.js?v=c5cf8b3c';
 import { KIDS_ROOM } from '../public/js/quest-rooms/kids-room-art.js?v=d414f3b5';
 import { buildReachGraph } from '../public/js/builder/reach-graph.js?v=9a6c3272';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=256ba8e8';

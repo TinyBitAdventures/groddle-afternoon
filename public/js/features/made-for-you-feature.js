@@ -25,7 +25,7 @@
 import { MADE_TEXT_MAX, MADE_TEXT_MIN, askMade, bindMade, madeChoice, madeFor, madeId, madeLook, normalizeMade, ownMade, setMadeChoice } from '../made-for-you.js?v=e58aa93b';
 import { LAB_COATS, labCoat } from '../lab-coats.js?v=96930e6d';
 import { createMinnAccount } from '../minn-account.js?v=ff61d470';
-import { testerLabAllowed } from '../tester-lab.js?v=740c7481';
+import { testerLabAllowed } from '../tester-lab.js?v=6df5b1a1';
 
 export const MADE_FOR_YOU_FEATURE_ID = 'made-for-you';
 const LOOK_MS = 10 * 60_000;

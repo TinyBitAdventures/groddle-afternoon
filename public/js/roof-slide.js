@@ -70,3 +70,12 @@ export function stepSlide(s, lines, dt = 1) {
   }
   return s;
 }
+
+/** How far short of a wall a slide stops, px; nearer than this, one does not start towards it. */
+const WALL_GAP = 12;
+/** The wall ({ x, yTop, yBot }) a body at height y meets going `dir` from x within `reach` px, or null: a winter home's far eave (js/snow-homes.js). */
+export function wallAhead(walls, { x, y, dir }, reach = 0) {
+  return (walls || []).find((w) => (w.x - x) * dir >= 0 && (w.x - x) * dir <= reach + WALL_GAP && y >= w.yTop && y <= w.yBot) || null;
+}
+/** Where a slide the way of `dir` stops for wall `w`. */
+export const shortOf = (w, dir) => w.x - dir * WALL_GAP;

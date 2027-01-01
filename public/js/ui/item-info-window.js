@@ -18,7 +18,7 @@ import { DISCOVERY_TEXT } from '../item-discovery.js?v=e17e3c1c';
 import { DECK_DOTS_MAX, deckCountText } from '../item-discovery-deck.js?v=f204cb12';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import { armEnterCard, isEnterCardArming } from './enter-primary.js?v=498e0525';
-import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=e2d0cb67';
+import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=726f97ff';
 import { artFit, sharpestArtUrl } from '../sharp-art.js?v=22a26a75';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

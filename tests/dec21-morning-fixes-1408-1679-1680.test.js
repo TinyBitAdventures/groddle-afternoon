@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { cameraLeftEdge } from '../public/js/features/camera-mode-feature.js?v=e58460f6';
-import { capturePicture } from '../public/js/features/bug-report-feature.js?v=7137bb84';
+import { capturePicture } from '../public/js/features/bug-report-feature.js?v=12603951';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');

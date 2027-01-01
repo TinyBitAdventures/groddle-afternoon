@@ -2379,9 +2379,9 @@
   ]
  },
  "badges": {
-  "total": 674,
+  "total": 675,
   "officialArt": 661,
-  "reimaginedArt": 13
+  "reimaginedArt": 14
  },
  "skills": {
   "total": 112,
@@ -2883,9 +2883,49 @@
   "deployed": "2026-12-31"
  },
  "git": {
-  "commits": 8257,
+  "commits": 8267,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "What's New picture and clip for the dialog cards, before and after (W465)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "Dialog cards draw item pictures from their sharp renders (W471)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Play fetch with the giant cat in the Giant Living Room (I1393, W467)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "fix",
+    "text": "The Happy New Ur day screen has no empty gold box round its words (W470)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "One picture card for questions, talks and choices (W465, W466)"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "fix",
+    "text": "Lite invisible players, Greyving void, Library lamp flash, vendor glow clip, Glatour deco, loading strips, and Unnu dragon overhang"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "improve",
+    "text": "Smooth crowd performance, pooled confetti, serialized avatar baking and profile lookup throttling"
+   },
+   {
+    "date": "2026-12-31",
+    "kind": "new",
+    "text": "Walk the winter model homes' roofs, with a gate, a far ladder and chimney smoke (I1315, W464)"
+   },
    {
     "date": "2026-12-31",
     "kind": "fix",
@@ -2965,49 +3005,9 @@
     "date": "2026-12-31",
     "kind": "improve",
     "text": "The route card's cross takes its size from the type scale (I1371)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "improve",
-    "text": "A Petrified Rock says how to crack it and with what (I1329)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "improve",
-    "text": "The Toy Vendor's Cubimal boxes share a row, and the quoin icon has room (I1377)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "A home's loading card shows who lives there and their neighbours (I1220)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "A party table at Unnu Slight while Happy New Ur is on (I1381)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "fix",
-    "text": "A route link that opens the game is read from the # part and only once (I1371)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "A route shared in chat is a link, and a click shows its streets first (I1371)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "new",
-    "text": "Pick a player by their picture (I968)"
-   },
-   {
-    "date": "2026-12-31",
-    "kind": "improve",
-    "text": "The croak message says plainly what Ask to be mourned does (I1385)"
    }
   ]
  },
- "tests": 3240,
+ "tests": 3244,
  "generatedAt": "2026-12-31"
 }

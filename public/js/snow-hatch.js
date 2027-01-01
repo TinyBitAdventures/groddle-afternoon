@@ -4,7 +4,7 @@
  * (js/model-home-scene.js), a visited one (features/neighbours-mp-feature.js) and its lot (features/quarter-feature.js).
  */
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl } from './roof-hatch.js?v=a530557a';
-import { SNOW_HATCH } from './snow-homes.js?v=0ee076bf';
+import { SNOW_HATCH } from './snow-homes.js?v=d68e2dac';
 import { anchorBottomCentre } from './sprite-feet.js?v=71ae6b18';
 import { textureFromUrl } from './textures.js?v=fd83a729';
 

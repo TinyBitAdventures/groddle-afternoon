@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL, applyAudioSession, streetMusicWanted } from '../public/js/other-music.js?v=5758c002';
 import { OTHER_MUSIC_KEY, loadOtherMusic, saveOtherMusic } from '../public/js/audio-pref.js?v=02e3771f';
-import { otherMusicToggle } from '../public/js/ui/topbar.js?v=eb2c387d';
+import { otherMusicToggle } from '../public/js/ui/topbar.js?v=b60a83aa';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

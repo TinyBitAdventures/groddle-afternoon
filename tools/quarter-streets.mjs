@@ -15,7 +15,7 @@ import {
 } from '../public/js/quarter.js?v=9277bcdc';
 import { buildBogQuarter } from './bog-quarter.mjs';
 import { buildWinterQuarter } from './winter-block.mjs';
-import { modelHomeRows } from '../public/js/model-home.js?v=0d774d68';
+import { modelHomeRows } from '../public/js/model-home.js?v=9696b0ba';
 import { readLayout } from './model-home/build.mjs';
 import { wayArm } from './model-home/street.mjs';
 

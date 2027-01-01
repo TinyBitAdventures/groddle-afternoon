@@ -13,8 +13,8 @@ import { GREENHOUSE_PIECES, GREENHOUSE_TEXTURES, GREENHOUSE_WALL, GREENHOUSE_WAL
 import { createGreenhouseViews } from '../public/js/greenhouse-wall-view.js?v=ca6224e6';
 import { hasPiece, pieceUrl, roomPieces, swatchPiece, textureHash } from '../public/js/home-wallpaper.js?v=95782d61';
 import { apartmentRoom } from '../public/js/apartment-style.js?v=01485fb3';
-import { createHomeDecorState, listTextures, setHomeTexture, textureConfig } from '../public/js/home-decor.js?v=e3a293f4';
-import { greenhouseSkyPalette } from '../public/js/features/homes-feature.js?v=b1c9e0a4';
+import { createHomeDecorState, listTextures, setHomeTexture, textureConfig } from '../public/js/home-decor.js?v=2843760e';
+import { greenhouseSkyPalette } from '../public/js/features/homes-feature.js?v=63b1087e';
 import { APARTMENT } from '../public/js/apartment.js?v=7c202b70';
 import { fakePixi } from './fake-scene.js';
 

@@ -8,12 +8,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=256ba8e8';
+import { TRIPLE_JUMP_UPGRADES, rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=701da055';
 import { barriersScreen, platformsScreen, wallsScreen } from '../public/js/street-model.js?v=df7f514c';
-import { modelChimneys } from '../public/js/features/model-home-feature.js?v=a71d91e9';
-import { SNOW_ROOFS, SNOW_SHOW_HOMES, SNOW_MODEL_STREET, snowChimney, withSnowHome } from '../public/js/snow-homes.js?v=0ee076bf';
+import { modelChimneys } from '../public/js/features/model-home-feature.js?v=50fb4452';
+import { SNOW_ROOFS, SNOW_SHOW_HOMES, SNOW_MODEL_STREET, snowChimney, withSnowHome } from '../public/js/snow-homes.js?v=d68e2dac';
 import { buildSnowInteriors } from '../tools/model-home/build.mjs';
-import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=8fb0ee2e';
-import { slideUnder } from '../public/js/roof-slide.js?v=f454d860';
+import { MODEL_GATE_CLASS, isModelHomeDoor, modelHomeBarriers, modelHomeVerbs } from '../public/js/model-home-scene.js?v=b51df5dd';
+import { slideUnder } from '../public/js/roof-slide.js?v=38ea1833';
 import { CHIMNEYS } from '../public/js/chimney-smoke.js?v=6c2d53f1';
 
 const read = (tsid) => JSON.parse(readFileSync(join(import.meta.dirname, `../public/assets/streets/${tsid}.json`), 'utf8'));
@@ -37,7 +38,7 @@ for (const { tsid, house, label } of SNOW_SHOW_HOMES) {
       for (let i = 0; i < frames; i += 1) {
         const k = keys(body, i);
         steerBody(body, k.dir || 0, NORMAL_BUFF);
-        if (k.jump && body.onGround) Object.assign(body, { vy: JUMP_SPEED * Number(k.jump), onGround: false });
+        if (k.jump && body.onGround) Object.assign(body, { vy: JUMP_SPEED * Number(k.jump), onGround: false, tripleJumping: Number(k.jump) > 1 });
         stepAvatar(body, { platforms, barriers, worldW: W, worldH: H, ground });
         trail.push({ x: body.x, y: body.y, on: body.onGround });
         if (until(body)) return { ...body, trail, done: true };
@@ -54,33 +55,35 @@ for (const { tsid, house, label } of SNOW_SHOW_HOMES) {
       assert.ok(back.done, `could not walk back up: ${back.x}, ${back.y}`);
     });
 
-    for (const [who, high] of [['High Jumper I', 0.9], ['High Jumper II', 1]]) {
-      it(`with ${who} you jump up on the block of snow, up on the smaller one, and from there up on the roof`, () => {
-        const hop = (x, y, dir) => drive(x, y, (_, i) => ({ dir, jump: i === 0 && high }), 300, (b) => b.onGround);
-        assert.equal(Math.round(hop(2205, 866, 0).y), 773);
-        assert.equal(Math.round(hop(2140, 773, 0).y), 713);
-        const starts = [];
-        for (let x = 2100; x <= 2170; x += 10) {
-          const up = hop(x, 713, 1);
-          if (up.y < 700 && Math.abs(up.y - yOn(roofs.up, up.x)) < 3) starts.push(x);
-        }
-        assert.ok(starts.length >= 5, `only from ${starts}`);
-      });
-    }
+    // Austin 2026-12-31: "We don't need to extra artwork for steps. I want to keep it an easter egg that you can jump on the roof."
+    it('with High Jumper II a quick third jump of the smallest Triple Jump upgrade gets you up on the roof, a plain jump never does, and nothing there says so', () => {
+      const hop = (x, high) => drive(x, 866, (_, i) => ({ dir: 1, jump: i === 0 && high }), 400, (b) => b.onGround);
+      const third = scaledTripleJumpMultiplier(rawTripleJumpMultiplier(50, 1), TRIPLE_JUMP_UPGRADES[0].multiplier);
+      const starts = [];
+      for (let x = 2030; x <= 2250; x += 10) {
+        assert.ok(hop(x, 1).y >= 860, `a plain jump from ${x}`);
+        const up = hop(x, third);
+        if (up.y < 700 && Math.abs(up.y - yOn(roofs.up, up.x)) < 3) starts.push(x);
+      }
+      assert.ok(starts.length >= 5, `only from ${starts}`);
+      assert.ok(!street.layers.some((l) => (l.decos || []).some((d) => /snowcube/.test(d.sprite) && d.y - street.bounds.t < 1000)), 'no blocks of snow on the balcony');
+      assert.equal(platforms.some((p) => /step/.test(p.id)), false);
+    });
 
-    it('along the roof to its far end and back, and nobody is ever stuck up there', () => {
+    it('along the roof to its far end and back: a pitched one stops you before its eave, at a walk or the highest jump', () => {
       const [x, y] = roofs.up[2];
-      const far = drive(x, y, () => ({ dir: 1 }), 1500, (b) => (roofs.bank ? b.onGround && b.y > 1000 : b.x > W - 26));
-      assert.ok(far.done, `stopped at ${far.x}, ${far.y}`);
+      const end = roofs.end || W - 26;
+      const far = drive(x, y, () => ({ dir: 1 }), 900);
+      assert.ok(Math.abs(far.x - end) < 30 && far.onGround && Math.abs(far.y - yOn(roofs.up, far.x)) < 4, `stopped at ${far.x}, ${far.y}`);
+      if (roofs.end) {
+        for (let from = 2700; from < 3480; from += 60) {
+          const over = drive(from, yOn(roofs.up, from), (b, i) => ({ dir: 1, jump: i === 0 && 1.8 }), 500);
+          assert.ok(over.x <= end && over.y < 660, `a triple jump from ${from} came down at ${over.x}, ${over.y}`);
+        }
+        assert.equal(wallsScreen(street).some((w) => w.id.includes('far_side')), false, 'no ladder on the far side');
+      }
       const back = drive(3300, yOn(roofs.up, 3300), () => ({ dir: -1 }), 1500, (b) => b.onGround && b.y === 1285);
       assert.ok(back.done, `never came down in the yard: ${back.x}, ${back.y}`);
-      if (!roofs.bank) return;
-      // Down on the snow beside the house: held there, with a ladder that comes out on the roof.
-      assert.ok(far.x > 3400 && Math.abs(far.y - yOn(roofs.bank, far.x)) < 3, `${far.x}, ${far.y}`);
-      const house2 = drive(far.x, far.y, () => ({ dir: -1 }), 300);
-      assert.ok(house2.x >= 3399 && house2.y < 1100, `into the house: ${house2.x}, ${house2.y}`);
-      const ladder = wallsScreen(street).find((w) => w.id.includes('far_side'));
-      assert.ok(Math.abs(ladder.yTop - yOn(roofs.up, ladder.x)) <= 4 && Math.abs(ladder.yBot - yOn(roofs.bank, ladder.x)) <= 4, JSON.stringify(ladder));
     });
 
     it('a plain jump in the loft stays under the roof, and its end walls reach it', () => {

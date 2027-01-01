@@ -10,8 +10,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { closestTarget } from '../public/js/powders.js?v=e41aff0a';
 import { OVERLAY_USES } from '../public/js/overlays.js?v=924ecd7a';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=f440c313';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ba5d10d9';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=e3863b6a';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3a47804e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

@@ -107,7 +107,7 @@ import {
 import { cleanCopyTagOf } from '../copy-tags.js?v=4883dc8f';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=4679d820';
-import { readVisitScene } from '../neighbours-mp.js?v=778f2e8f';
+import { readVisitScene } from '../neighbours-mp.js?v=f218e2cb';
 import { standOnFeet } from '../sprite-feet.js?v=71ae6b18';
 import { OBJECT_NAME_NEEDS_MSG, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 

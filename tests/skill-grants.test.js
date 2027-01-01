@@ -4,8 +4,8 @@
  */
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ba5d10d9';
-import { createSkillState, grantSkillWithPrereqs } from '../public/js/skills.js?v=f9a200ab';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3a47804e';
+import { createSkillState, grantSkillWithPrereqs } from '../public/js/skills.js?v=d76bb2f4';
 
 before(async () => {
   await loadContentCatalogsFromDir(new URL('../public/assets/content', import.meta.url).pathname);

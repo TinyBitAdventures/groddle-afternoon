@@ -15,8 +15,8 @@ import { join } from 'node:path';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { BUTLER_ROUNDS_TEXT, addGiven, butlerRoundRows, butlerRoundsFor, fullAgo, normalizeButlerRounds, noteButler } from '../public/js/butler-rounds.js?v=cf36217e';
-import { normalizeNeighboursSlice } from '../public/js/neighbours-mp.js?v=778f2e8f';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=96cee725';
+import { normalizeNeighboursSlice } from '../public/js/neighbours-mp.js?v=f218e2cb';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=78d854df';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 function mysql() {

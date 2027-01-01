@@ -21,14 +21,14 @@ import {
   TESTER_LAB_TSID,
   TESTER_LAB_WEIRD_ROOMS,
   WEIRD_ROOM_IGNORED_WALLS,
-} from '../public/js/tester-lab.js?v=740c7481';
-import { availableHubStreets, hasNoWayIn } from '../public/js/exploration.js?v=5a610e8b';
+} from '../public/js/tester-lab.js?v=6df5b1a1';
+import { availableHubStreets, hasNoWayIn } from '../public/js/exploration.js?v=a0d0b0a0';
 import {
   enterWeirdRoom,
   leaveTesterLab,
   returnFromWeirdRoom,
   testerLabFeature,
-} from '../public/js/features/tester-lab-feature.js?v=64c8bdee';
+} from '../public/js/features/tester-lab-feature.js?v=3aebeb94';
 import { deadEndActive } from '../public/js/features/dead-ends-feature.js?v=8354804b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=df7f514c';

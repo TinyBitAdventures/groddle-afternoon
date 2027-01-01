@@ -39,37 +39,32 @@ export function withSnowLook(file, house) {
 /**
  * The roofs you stand on (Austin 2026-12-31: "I would expect to be able to jump up on to the roof from here" and "to walk down
  * here"), each read off its house's own picture (tools/snow-home/art.mjs), in the layout's px: `low` from the end of the
- * balcony down over the way in, off its eave to the yard; `up` over the loft, a jump from the blocks of snow on the
- * balcony. The snowy ones' `up` runs on into the hill at the street's end. The two pitched ones end at an eave there: `bank` is
- * the snow under it, with a wall to the house's side and a ladder back up. Lines go by js/lot-houses.js LAID_ROOF_PREFIX, so
- * the two pitched roofs are slid down as on their street (js/roof-slide.js).
+ * balcony down over the way in, off its eave to the yard; `up` over the loft. Nothing leads up to that one (his "I want to keep
+ * it an easter egg that you can jump on the roof"): a quick Triple Jump (with High Jumper II) from the balcony reaches its eave, and a plain jump does
+ * not. The snowy ones' `up` runs on into the hill at the street's end. The two pitched ones end at an eave there, and `end` is
+ * where you are stopped before it ("prevent a player from falling off that other side"). Lines go by js/lot-houses.js
+ * LAID_ROOF_PREFIX, so the two pitched roofs are slid down as on their street (js/roof-slide.js).
  */
 const SNOWY = Object.freeze({
   low: [[1700, 1113], [1740, 1042], [1780, 1015], [1820, 1001], [1900, 989], [1940, 922], [1980, 884], [2020, 866]],
   up: [[2280, 661], [2330, 571], [2380, 525], [2420, 501], [2500, 469], [2580, 452], [2620, 448], [2780, 439], [2860, 438], [2940, 441], [3020, 447], [3100, 458], [3180, 478], [3260, 507], [3340, 540], [3420, 573], [3500, 601], [3600, 629]],
 });
-const BANK = Object.freeze([[3400, 1082], [3460, 1062], [3500, 1051], [3540, 1044], [3600, 1038]]);
+/** Where a pitched roof stops you, a step short of its far eave. */
+const FAR_END = 3486;
 export const SNOW_ROOFS = Object.freeze({
   igloo: SNOWY,
   castle: SNOWY,
   cabin: Object.freeze({
     low: [[1660, 1096], [1700, 1069], [1780, 1016], [1860, 964], [1940, 911], [2020, 866]],
     up: [[2180, 666], [2220, 625], [2300, 574], [2380, 527], [2460, 484], [2540, 444], [2620, 409], [2700, 379], [2780, 356], [2820, 348], [2860, 347], [2900, 354], [2980, 376], [3060, 405], [3140, 440], [3220, 479], [3300, 522], [3380, 569], [3460, 618], [3500, 644]],
-    bank: BANK,
+    end: FAR_END,
   }),
   ginger: Object.freeze({
     low: [[1660, 1092], [1700, 1066], [1780, 1013], [1860, 960], [1940, 908], [2020, 866]],
     up: [[2190, 685], [2230, 620], [2300, 581], [2380, 537], [2460, 495], [2540, 456], [2620, 419], [2700, 387], [2780, 359], [2820, 348], [2860, 346], [2900, 356], [2980, 383], [3060, 415], [3140, 452], [3220, 490], [3300, 532], [3380, 575], [3460, 621], [3500, 644]],
-    bank: BANK,
+    end: FAR_END,
   }),
 });
-/** By the eave at the far end of a pitched roof: what keeps the bank out of the house, and the way back up (ladder_interior_4steps, as inside). */
-const FAR_SIDE = Object.freeze({
-  wall: { x: 3399, y: 590, h: 500 },
-  ladder: { x: 3450, b: 1066, w: 58, h: 454 },
-  steps: [['ladder_interior_4steps', 1068, 158], ['ladder_interior_4steps', 912, 158], ['ladder_interior_4steps', 756, 158]],
-});
-
 const roofsOf = (house) => (Object.hasOwn(SNOW_ROOFS, String(house)) ? [house, SNOW_ROOFS[house]] : ['igloo', SNOW_ROOFS.igloo]);
 
 /** PURE: a street file of the layout as the home of `house`: its roofs to stand on, and its rooms' art (withSnowLook). A file of another layout as it is. */
@@ -77,16 +72,14 @@ export function withSnowHome(file, house) {
   if (!isSnowFile(file)) return file;
   const { l, t } = file.bounds;
   const [name, roofs] = roofsOf(house);
-  const lines = [roofs.low, roofs.up, roofs.bank || []].flatMap((pts) => pts.slice(1).map(([x2, y2], i) => [...pts[i], x2, y2]))
+  const lines = [roofs.low, roofs.up].flatMap((pts) => pts.slice(1).map(([x2, y2], i) => [...pts[i], x2, y2]))
     .map(([x1, y1, x2, y2], i) => ({ id: `${SNOW_ROOF_PREFIX}${name}_${i}`, x1: x1 + l, y1: y1 + t, x2: x2 + l, y2: y2 + t, pc_perm: -1, item_perm: 0 }));
-  const { wall, ladder, steps } = FAR_SIDE;
-  const far = Boolean(roofs.bank);
   const platforms = [...file.platforms, ...lines];
-  const barriers = far ? [...file.barriers, { id: 'wall_model_home_far_side', x: wall.x + l, y: wall.y + t, h: wall.h, pc_perm: null }] : file.barriers;
-  const ladders = far ? [...file.ladders, { id: 'ladder_model_home_far_side', x: ladder.x + l, y: ladder.b + t, w: ladder.w, h: ladder.h }] : file.ladders;
-  const layers = far ? file.layers.map((y) => (y.id !== 'middleground' ? y : { ...y, decos: [...y.decos, ...steps.map(([sprite, b, h], i) => ({ sprite, x: ladder.x + l, y: b + t, w: ladder.w, h, z: y.decos.length + i + 1, r: 0 }))] })) : file.layers;
-  const stats = { ...file.stats, platformCount: platforms.length, barrierCount: barriers.length, ladderCount: ladders.length, decoCount: layers.reduce((n, y) => n + y.decos.length, 0) };
-  return withSnowLook({ ...file, platforms, barriers, ladders, layers, stats }, house);
+  // From the sky down to the far eave: no jump on the roof clears it.
+  const eave = roofs.up.at(-1)[1];
+  const barriers = roofs.end ? [...file.barriers, { id: 'wall_model_home_far_side', x: roofs.end + l, y: t, h: eave, pc_perm: null }] : file.barriers;
+  const stats = { ...file.stats, platformCount: platforms.length, barrierCount: barriers.length };
+  return withSnowLook({ ...file, platforms, barriers, stats }, house);
 }
 const isSnowFile = (file) => (file?.layers || []).some((y) => y.decos?.some((d) => d.src?.startsWith(SNOW_ART)));
 

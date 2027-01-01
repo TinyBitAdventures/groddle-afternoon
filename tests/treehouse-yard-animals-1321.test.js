@@ -45,10 +45,10 @@ const {
   yardWanderAt,
   yardWindow,
 } = await import('../public/js/yard-wander.js?v=9ffb0b1e');
-const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=b1c9e0a4');
-const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=38c809f8');
+const { homeAnimalBoundsFor, homeAnimalWallFor } = await import('../public/js/features/homes-feature.js?v=63b1087e');
+const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=4eec7a30');
 const { setLazySheets } = await import('../public/js/sprite-sheets.js?v=fcc21d48');
-const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=8bad373d');
+const { crowdLimit } = await import('../public/js/features/animal-mood-feature.js?v=d77a2df6');
 const { normalizeYardView } = await import('../public/js/yard-verbs-mp.js?v=541bdc4b');
 
 const read = (rel) => readFileSync(join(GAME_DIR, rel), 'utf8');

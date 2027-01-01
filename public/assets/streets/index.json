@@ -14116,8 +14116,8 @@
       "file": "assets/streets/GM5NOWMODEL0001.json",
       "hubId": "137",
       "hubName": "Nottis",
-      "platforms": 31,
-      "decos": 48,
+      "platforms": 29,
+      "decos": 46,
       "reconstructed": true
     },
     "GM5NOWMODEL0002": {
@@ -14125,8 +14125,8 @@
       "file": "assets/streets/GM5NOWMODEL0002.json",
       "hubId": "137",
       "hubName": "Nottis",
-      "platforms": 31,
-      "decos": 48,
+      "platforms": 29,
+      "decos": 46,
       "reconstructed": true
     },
     "GM5NOWMODEL0003": {
@@ -14134,8 +14134,8 @@
       "file": "assets/streets/GM5NOWMODEL0003.json",
       "hubId": "137",
       "hubName": "Nottis",
-      "platforms": 35,
-      "decos": 51,
+      "platforms": 29,
+      "decos": 46,
       "reconstructed": true
     },
     "GM5NOWMODELST01": {
@@ -14152,8 +14152,8 @@
       "file": "assets/streets/GM5NOWMODEL0004.json",
       "hubId": "137",
       "hubName": "Nottis",
-      "platforms": 35,
-      "decos": 51,
+      "platforms": 29,
+      "decos": 46,
       "reconstructed": true
     },
     "GGTOWERSFLOOR04": {
