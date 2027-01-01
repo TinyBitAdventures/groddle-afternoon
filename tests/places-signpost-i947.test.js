@@ -5,31 +5,64 @@
  */
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { OUTSIDE_DX, PLACE_DOORS, PLACES_SIGN_MAX, outsideDoor, placePlanks, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=ea5331ed';
+import { OUTSIDE_DX, PLACE_DOORS, outsideDoor, placeList, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=ea5331ed';
 import { placesSignpostFeature as feature } from '../public/js/features/places-signpost-feature.js?v=baa86200';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { SIGN_MARK, boardFile, markFile, signLayout } from '../public/js/places-marks.js?v=0';
+import { layoutPlaces } from '../public/js/ui/places-map.js?v=0';
+import { WORLD_MAP } from '../public/js/map-views-data.js?v=0';
 import { frontDoorsOf } from '../public/js/door-gnome.js?v=0';
-import { Display, fakePixi } from './fake-scene.js';
+import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;
 const APT = { kind: 'apartment', street: 'GDOBRNDMU2V2Q34', lot: 240, room: 0, label: '240 Gregarious Towers', name: '', here: false, tower: '', sprite: '' };
 const TREE = { kind: 'treehouse', street: 'GTREE', lot: 1125, room: 0, label: '1125 Tii Street', name: '', here: false, tower: '', sprite: 'door_asset_treehouse_02' };
 const ESTATE = { kind: 'model', street: 'GQRAM1100BLOCK1', lot: 1116, room: 1, label: '1116 Alakol Estates', name: '', here: false, tower: '', sprite: 'x' };
 
-describe('the planks', () => {
-  it('one for each other place, the house first, none for the place you are in', () => {
-    assert.deepEqual(placePlanks([TREE, APT, ESTATE], { at: 'house' }).map((p) => p.words), ['Apartment', 'Treehouse', 'Estate']);
-    assert.deepEqual(placePlanks([TREE, { ...APT, here: true }, ESTATE], { at: 'apartment' }).map((p) => p.words), ['House', 'Treehouse', 'Estate']);
-    assert.deepEqual(placePlanks([], { at: 'house' }), []);
+describe('the homes', () => {
+  it('the house first, then each other place, the one you are at marked', () => {
+    assert.deepEqual(placeList([TREE, APT, ESTATE], { at: 'house' }).map((p) => [p.words, p.here]), [['House', true], ['Apartment', false], ['Treehouse', false], ['Estate', false]]);
+    assert.deepEqual(placeList([TREE, { ...APT, here: true }], { at: 'apartment' }).filter((p) => p.here).map((p) => p.words), ['Apartment']);
+    assert.deepEqual(placeList([APT], { house: false }).map((p) => p.words), ['Apartment']);
   });
 
   it('several of a kind are numbered by address, and a place goes by the name it was given', () => {
     const two = { ...APT, lot: 303, room: 1, label: '303 Froughtful Villa Apartments' };
-    assert.deepEqual(placePlanks([two, APT]).map((p) => [p.words, p.tip]), [['Apartment 1', '240 Gregarious Towers'], ['Apartment 2', '303 Froughtful Villa Apartments']]);
-    assert.deepEqual(placePlanks([{ ...APT, here: true }, two], { at: 'apartment' }).map((p) => p.words), ['House', 'Apartment 2']);
-    assert.equal(placePlanks([{ ...APT, name: 'The Den' }])[0].words, 'The Den');
-    assert.ok(placePlanks([{ ...APT, name: 'A very long name for a flat' }])[0].words.length <= 18);
-    assert.equal(placePlanks(Array.from({ length: 9 }, (_, i) => ({ ...ESTATE, lot: i }))).length, PLACES_SIGN_MAX);
+    assert.deepEqual(placeList([two, APT]).slice(1).map((p) => [p.words, p.tip]), [['Apartment 1', '240 Gregarious Towers'], ['Apartment 2', '303 Froughtful Villa Apartments']]);
+    assert.equal(placeList([{ ...APT, name: 'The Den' }])[1].words, 'The Den');
+  });
+});
+
+describe('the sign and the map', () => {
+  it('the board grows with the homes, every outline inside it and clear of the next', () => {
+    for (let n = 2; n <= 15; n += 1) {
+      const { board, spots } = signLayout(n);
+      assert.equal(spots.length, Math.min(n, 12));
+      assert.ok(board.cols * board.rows - spots.length < board.cols || n < 4, `${n}: no empty row`);
+      for (const [i, a] of spots.entries()) {
+        assert.ok(Math.abs(a.x) + SIGN_MARK.w / 2 <= board.w / 2 - 6);
+        for (const b of spots.slice(i + 1)) assert.ok(Math.abs(a.x - b.x) >= SIGN_MARK.w || Math.abs(a.y - b.y) >= SIGN_MARK.h);
+      }
+      assert.ok(existsSync(new URL(`../public/${boardFile(board.id)}`, import.meta.url)));
+    }
+    for (const kind of ['house', 'apartment', 'treehouse', 'model', 'lot']) assert.ok(existsSync(new URL(`../public/${markFile(kind)}`, import.meta.url)));
+  });
+
+  it('every kind of home is at a region of the map, and no pin or name covers another', () => {
+    const homes = (n) => Array.from({ length: n }, (_, i) => ({ id: i, kind: 'apartment', words: `Apartment ${i}`, tip: '240 Gregarious Towers', hub: ['76', '58', '63', '72', '98', '76', '76'][i % 7] }));
+    for (const hub of ['76', '58', '63']) assert.ok(WORLD_MAP.regions[hub]);
+    for (let n = 1; n <= 7; n += 1) {
+      const at = layoutPlaces([{ id: 'house', kind: 'house', words: 'House', tip: 'Home street', hub: '', here: true }, ...homes(n)]);
+      const boxes = at.map((p) => [p.tag.x, p.tag.y, p.tag.w, 32]);
+      for (const [i, a] of at.entries()) {
+        for (const b of at.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 38, `${n}: pins ${a.id} and ${b.id}`);
+        for (const [x, y, w, h] of boxes.slice(i + 1)) {
+          const [X, Y, W, H] = boxes[i];
+          const shared = Math.max(0, Math.min(x + w, X + W) - Math.max(x, X)) * Math.max(0, Math.min(y + h, Y + H) - Math.max(y, Y));
+          assert.ok(shared < (n < 5 ? 1 : 700), `${n}: names, ${shared}`);
+        }
+      }
+    }
   });
 });
 
@@ -115,6 +148,21 @@ describe('the post', () => {
     assert.equal(placesSignEnabled({ mode: 'solo', param: (k) => (k === 'placesign' ? '1' : null) }), true);
   });
 
+  /** Click the sign, then a home in the window it opens; the homes there. */
+  const press = (place) => {
+    assert.deepEqual(feature.verbsFor(post()).map((v) => v.label), ['See the map']);
+    assert.equal(post().firstVerb, true, 'a click opens it');
+    const body = new FakeEl('body');
+    const make = (tag) => Object.assign(new FakeEl(tag), { showModal() {}, close() { this.fire('close'); } });
+    globalThis.document = { body, activeElement: null, createElement: make, createElementNS: (_, tag) => make(tag), querySelector: () => null };
+    feature.runVerb(post(), 'places_map', engine);
+    const pins = body.all().filter((e) => e.attrs['data-place']);
+    const pin = pins.find((e) => e.attrs['data-place'].startsWith(place));
+    assert.ok(!pin.disabled);
+    pin.fire('click');
+    globalThis.document = saved;
+    return pins.map((e) => e.attrs['aria-label']);
+  };
   const solo = () => { engine.mode = 'solo'; engine.param = (k) => (k === 'placesign' ? '1' : null); };
 
   it('stands outside the house and outside each other place, never in a room, and leads to the rest', () => {
@@ -126,11 +174,7 @@ describe('the post', () => {
     tick();
     assert.equal(post().label, 'Your places');
     assert.equal(post().sprite.x, 1400 + PLACE_DOORS.home_door.dx);
-    assert.equal(post().sprite.signBoards.length, 2);
-    const verbs = feature.verbsFor(post());
-    assert.deepEqual(verbs.map((v) => v.label), ['Go to Apartment', 'Go to Treehouse']);
-    assert.deepEqual(post().sprite.signBoards.map((b) => b.verbId), verbs.map((v) => v.id), 'a click on a plank is that plank');
-    feature.runVerb(post(), verbs[1].id, engine);
+    assert.deepEqual(press('treehouse'), ['House. You are here', 'Go to Apartment, 240 Gregarious Towers', 'Go to Treehouse, 1125 Tii Street']);
     assert.deepEqual(went, [['treehouse', 1125, true]]);
 
     door('apartment_door');
@@ -139,8 +183,10 @@ describe('the post', () => {
     engine.street = streetOf(APT.street);
     door('quarter_lot');
     tick();
-    assert.deepEqual(feature.verbsFor(post()).map((v) => v.label), ['Go to House', 'Go to Treehouse']);
-    feature.runVerb(post(), 'house', engine);
+    engine.here = 'apartment';
+    door('quarter_lot');
+    tick();
+    assert.deepEqual(press('house'), ['Go to House, Home street', 'Apartment. You are here', 'Go to Treehouse, 1125 Tii Street']);
     assert.equal(went.at(-1), 'teleport');
   });
 
@@ -158,8 +204,7 @@ describe('the post', () => {
     await new Promise((r) => setTimeout(r, 1));
     tick();
     assert.equal(post().label, "Bess's places");
-    assert.deepEqual(feature.verbsFor(post()).map((v) => v.label), ['Go to Apartment']);
-    feature.runVerb(post(), feature.verbsFor(post())[0].id, engine);
+    assert.deepEqual(press('apartment'), ['House. You are here', 'Go to Apartment, 260']);
     assert.deepEqual(went.at(-1), ['apartment', 260, false]);
 
     visit = { ...visit, owner: 8, hidden: true };

@@ -165,7 +165,7 @@ import {
 import { acceptOffer, declineOffer } from '../quest-offers.js?v=dd67011d';
 import { parseQuestConversation } from '../quests.js?v=66012263';
 import { towerApi } from './home-tower-feature.js?v=e0f2672f';
-import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=51237b2f';
+import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName, treehouseQuarterOf } from '../treehouse.js?v=51237b2f';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=6583e136';
 import { homeSaleDialog } from '../home-sale.js?v=6590b348';
 import { buybackLine } from '../home-buyback.js?v=f2270612';
@@ -2491,8 +2491,9 @@ function abodePlaces(engine) {
 
 /** I947: a place's small picture: its tower, or its own house's deco (js/places-signpost.js). */
 function placePicture({ kind, street, lot, treeStyle = '' }) {
-  if (kind === 'apartment') return { tower: quarterOfStreet(blockOf(street)?.tsid || street)?.tower || '', sprite: '' };
-  return { tower: '', sprite: kind === 'treehouse' ? treeSprite(treeStyle) : kind === 'model' ? modelHouseOf(street, lot, treeStyle) : lotHouseOf(street, lot) };
+  const hub = String((kind === 'treehouse' ? treehouseQuarterOf(street) : quarterOfStreet(blockOf(street)?.tsid || street))?.hubId || '');
+  if (kind === 'apartment') return { tower: quarterOfStreet(blockOf(street)?.tsid || street)?.tower || '', sprite: '', hub };
+  return { hub, tower: '', sprite: kind === 'treehouse' ? treeSprite(treeStyle) : kind === 'model' ? modelHouseOf(street, lot, treeStyle) : lotHouseOf(street, lot) };
 }
 
 function treeSprite(style) {

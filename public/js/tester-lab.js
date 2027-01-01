@@ -347,13 +347,13 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
   }),
   Object.freeze({
     id: 'places-signpost',
-    name: 'Signpost to Your Places',
-    desc: 'A small signpost outside the front door of every place you own: house, apartment, treehouse and estate. Each plank leads to another of your places. You see one on your friends\' home streets too, without the places they keep hidden.',
+    name: 'Sign for Your Places',
+    desc: 'A small wooden sign outside the front door of every place you own, with a picture for each home. Click it to see them all on a map, and press one to go there. You see one on your friends\' home streets too, without the places they keep hidden.',
     href: '/play/online/',
     action: 'places-signpost',
     flag: true,
     icon: 'home_sign',
-    how: 'Go to any of your places and look beside the front door. Click a plank to go there.',
+    how: 'Go to any of your places and look beside the front door. Click the sign to open the map.',
     tag: 'Lab Beta',
   }),
   Object.freeze({
