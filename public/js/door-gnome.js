@@ -74,16 +74,20 @@ export const ESTATE_DOOR_W = 110;
 
 /** The apartment, treehouse or estate doors of a street in world px, left to right: { lot, x, w, ground }. None on any other street. */
 export function hallDoorsOf(street) {
+  return street?.quarter?.style === 'treehouse' || street?.quarter?.style === 'apartment' || street?.quarter?.kind === 'model' ? frontDoorsOf(street) : [];
+}
+
+/** Every home's front door on a street, a Quarter lot's too (#2261). */
+export function frontDoorsOf(street) {
   const tree = street?.quarter?.style === 'treehouse';
-  const estate = street?.quarter?.kind === 'model';
-  if (!tree && !estate && street?.quarter?.style !== 'apartment') return [];
+  const house = !tree && Boolean(street?.quarter) && street.quarter.style !== 'apartment';
   const o = originOf(street);
-  return (street.quarter.lots || [])
+  return (street?.quarter?.lots || [])
     .filter((d) => Number.isInteger(d?.lot))
     .map((d) => ({
       lot: d.lot,
-      x: Math.round(num(d.x) - o.l + (estate ? ((LOT_HOUSE_DOORS[d.sprite]?.[0] ?? 0.5) - 0.5) * num(d.w) : 0)),
-      w: estate ? ESTATE_DOOR_W : num(d.w) || (tree ? TREE_DOOR_W : 0),
+      x: Math.round(num(d.x) - o.l + (house ? ((LOT_HOUSE_DOORS[d.sprite]?.[0] ?? 0.5) - 0.5) * num(d.w) : 0)),
+      w: house ? ESTATE_DOOR_W : num(d.w) || (tree ? TREE_DOOR_W : 0),
       ground: num(d.ground ?? d.y) - o.t,
     }))
     .sort((a, b) => a.x - b.x);
@@ -117,8 +121,7 @@ function floorBy(lines, x, y, slope = DOOR_GNOME.floorSlope) {
  * PURE: where a gnome set down at `nearX` (world px) stands by door `lot`: the nearest clear spot within
  * DOOR_REACH of the door, { x, y }, or null when the street has no such door or no room by it.
  */
-export function doorGnomeSpot(street, lot, nearX) {
-  const doors = hallDoorsOf(street);
+export function doorGnomeSpot(street, lot, nearX, doors = hallDoorsOf(street)) {
   const door = doors.find((d) => d.lot === lot);
   if (!door) return null;
   const o = originOf(street);

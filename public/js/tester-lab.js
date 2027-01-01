@@ -13,7 +13,7 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
-import { ARCADE_COTTAGES, MODEL_STREET } from './model-home.js?v=9696b0ba';
+import { ARCADE_COTTAGES, MODEL_STREET } from './model-home.js?v=d7faf7f3';
 import { physicsMultipliers } from './location-events.js?v=51d98b1c';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';
@@ -348,7 +348,7 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
   Object.freeze({
     id: 'places-signpost',
     name: 'Signpost to Your Places',
-    desc: 'A small signpost beside the door of every place you own: house, apartment, treehouse and estate. Each plank leads to another of your places. You see one at your friends\' places too, without the places they keep hidden.',
+    desc: 'A small signpost outside the front door of every place you own: house, apartment, treehouse and estate. Each plank leads to another of your places. You see one on your friends\' home streets too, without the places they keep hidden.',
     href: '/play/online/',
     action: 'places-signpost',
     flag: true,

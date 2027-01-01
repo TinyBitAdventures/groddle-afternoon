@@ -5,8 +5,10 @@
  */
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { PLACE_DOORS, PLACES_SIGN_MAX, placePlanks, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=16308126';
-import { placesSignpostFeature as feature } from '../public/js/features/places-signpost-feature.js?v=2deeb959';
+import { OUTSIDE_DX, PLACE_DOORS, PLACES_SIGN_MAX, outsideDoor, placePlanks, placesSignEnabled, setPlacesSignChoice } from '../public/js/places-signpost.js?v=ea5331ed';
+import { placesSignpostFeature as feature } from '../public/js/features/places-signpost-feature.js?v=baa86200';
+import { readFileSync } from 'node:fs';
+import { frontDoorsOf } from '../public/js/door-gnome.js?v=0';
 import { Display, fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;
@@ -28,6 +30,32 @@ describe('the planks', () => {
     assert.equal(placePlanks([{ ...APT, name: 'The Den' }])[0].words, 'The Den');
     assert.ok(placePlanks([{ ...APT, name: 'A very long name for a flat' }])[0].words.length <= 18);
     assert.equal(placePlanks(Array.from({ length: 9 }, (_, i) => ({ ...ESTATE, lot: i }))).length, PLACES_SIGN_MAX);
+  });
+});
+
+const streetOf = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
+
+describe('outside (#2261)', () => {
+  it('stands a few steps from a front door of yours: a hallway, an estate and a Quarter lot', () => {
+    for (const tsid of ['GDOBRNDMU2V2Q34', 'GQRAM1100BLOCK1', 'GQRMM1100BLOCK1']) {
+      const s = streetOf(tsid);
+      for (const d of frontDoorsOf(s)) {
+        const at = outsideDoor(s, [{ kind: 'apartment', street: tsid, lot: d.lot }], d.x);
+        assert.equal(at?.lot, d.lot, `${tsid} ${d.lot}`);
+        assert.ok(Math.abs(at.x - d.x) > d.w / 2 && Math.abs(at.x - d.x) <= 300);
+      }
+    }
+  });
+
+  it('by the one of yours nearest you, never by a door that is not yours, on the side no gnome has', () => {
+    const s = streetOf('GQRAM1100BLOCK1');
+    const [a, b] = frontDoorsOf(s);
+    const mine = [a, b].map((d) => ({ ...ESTATE, lot: d.lot }));
+    assert.equal(outsideDoor(s, mine, b.x).lot, b.lot);
+    assert.equal(outsideDoor(s, [mine[0]], b.x).lot, a.lot);
+    assert.equal(outsideDoor(s, [APT], a.x), null);
+    assert.equal(outsideDoor(s, mine, a.x).x, a.x + OUTSIDE_DX);
+    assert.equal(outsideDoor(s, mine, a.x, [a.x + 110]).x, a.x - OUTSIDE_DX);
   });
 });
 
@@ -89,7 +117,7 @@ describe('the post', () => {
 
   const solo = () => { engine.mode = 'solo'; engine.param = (k) => (k === 'placesign' ? '1' : null); };
 
-  it('stands outside the house and inside each other place, and leads to the rest', () => {
+  it('stands outside the house and outside each other place, never in a room, and leads to the rest', () => {
     solo();
     door('home_door', { room: 'interior' });
     tick();
@@ -105,8 +133,11 @@ describe('the post', () => {
     feature.runVerb(post(), verbs[1].id, engine);
     assert.deepEqual(went, [['treehouse', 1125, true]]);
 
-    engine.here = 'apartment';
     door('apartment_door');
+    tick();
+    assert.equal(post(), undefined, 'not inside the apartment');
+    engine.street = streetOf(APT.street);
+    door('quarter_lot');
     tick();
     assert.deepEqual(feature.verbsFor(post()).map((v) => v.label), ['Go to House', 'Go to Treehouse']);
     feature.runVerb(post(), 'house', engine);
@@ -115,18 +146,21 @@ describe('the post', () => {
 
   it('at a friend\'s, only what the site tells; none where the home names nobody', async () => {
     solo();
-    visit = { owner: 7, name: 'Bess', room: 'apartment', floor: 0 };
+    visit = { owner: 7, name: 'Bess', room: 'street', floor: 0 };
     site = [{ kind: 'house', room: 0 }, { kind: 'apartment', room: 0, street: 'GDOBRNDMU2V2Q34', lot: 260 }];
     door('mp_home_apartment_door');
     tick();
-    assert.deepEqual(went, [['ask', 7, 'apartment']]);
+    assert.deepEqual(went, [], 'nothing in a room');
+    door('mp_home_door');
+    tick();
+    assert.deepEqual(went, [['ask', 7, 'house']]);
     assert.equal(post(), undefined, 'nothing until the site has said');
     await new Promise((r) => setTimeout(r, 1));
     tick();
     assert.equal(post().label, "Bess's places");
-    assert.deepEqual(feature.verbsFor(post()).map((v) => v.label), ['Go to House']);
-    feature.runVerb(post(), 'house', engine);
-    assert.deepEqual(went.at(-1), ['visit', 7]);
+    assert.deepEqual(feature.verbsFor(post()).map((v) => v.label), ['Go to Apartment']);
+    feature.runVerb(post(), feature.verbsFor(post())[0].id, engine);
+    assert.deepEqual(went.at(-1), ['apartment', 260, false]);
 
     visit = { ...visit, owner: 8, hidden: true };
     door('mp_home_door');

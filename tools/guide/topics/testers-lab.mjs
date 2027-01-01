@@ -62,7 +62,7 @@ export default {
       },
       list: [
         '[Currants Ledger](/guide/currants-ledger/): where your currants went.',
-        '**Signpost to Your Places**: a small signpost beside the door of every place you own, with a plank to each of the others.',
+        '**Signpost to Your Places**: a small signpost outside the front door of every place you own, with a plank to each of the others.',
       ],
       tip: 'When something new arrives, the Lab asks you about it once, the next time you visit.',
     },

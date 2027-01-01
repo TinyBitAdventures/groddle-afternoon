@@ -2,7 +2,7 @@
  * Signpost to your places (I947, Austin 2026-12-30, ours; a Testers' Lab opt-in). The rules and words are
  * js/places-signpost.js.
  *
- *  - Beside the front door of every place you have (PLACE_DOORS), a small copy of a street's signpost (Tiny Speck's
+ *  - Outside the front door of every place you have (PLACE_DOORS, outsideDoor; never in a room, #2261), a small copy of a street's signpost (Tiny Speck's
  *    post and arm) with a plank to each of your other places and a small picture of its building. A click on a
  *    plank, its number at the post, or the post's menu goes to that place's door, by the trip the Home window makes.
  *  - At a friend's place the planks are the ones the site tells (home-street-mp-feature homePlacesAsk): a place whose
@@ -12,17 +12,16 @@
  * QA (solo): ?placesign=1 turns it on. Canvas data placesSign: the planks' words, or 'off'.
  */
 import {
-  PLACES_SIGNPOST_ID, PLACES_SIGN_SCALE, PLACES_SIGN_TEXT as T, PLACE_DOORS, placePlanks, placesSignChoice, placesSignEnabled, setPlacesSignChoice,
-} from '../places-signpost.js?v=16308126';
+  PLACES_SIGNPOST_ID, PLACES_SIGN_SCALE, PLACES_SIGN_TEXT as T, PLACE_DOORS, outsideDoor, placePlanks, placesSignChoice, placesSignEnabled, setPlacesSignChoice,
+} from '../places-signpost.js?v=ea5331ed';
 import { towerMark } from '../apartment-tower-look.js?v=3f16e591';
 import { HOUSE_ART_DIR, housePicture } from '../home-house.js?v=3beb44b2';
-import { placeName } from '../home-rooms.js?v=6bb87bd6';
 import {
   SIGNPOST, SIGN_ARM_H, SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel,
-} from '../street-render.js?v=a3f45870';
+} from '../street-render.js?v=6c21cd61';
 import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { HOME_DOOR_PICTURE } from './homes-feature.js?v=63b1087e';
+import { HOME_DOOR_PICTURE } from './homes-feature.js?v=b07961dd';
 
 const CLASS = 'places_signpost';
 const LOOK_MS = 300;
@@ -56,17 +55,23 @@ function doorHere(engine) {
     if (!at || !target.sprite || target.sprite.destroyed) continue;
     // Your house's door has the same class inside and out: the post stands outside.
     if (target.classId === 'home_door' && target.state?.room !== 'street') continue;
-    return { target, ...at };
+    return { target, ...at, x: target.sprite.x + at.dx, y: engine.groundY || target.sprite.y };
   }
-  return null;
+  // Your other places, from the street outside.
+  if (!engine.street?.quarter) return null;
+  const at = outsideDoor(engine.street, engine.query?.('placesMine', engine), engine.player?.x ?? 0, gnomesAt(engine));
+  return at && { ...at, mine: true };
 }
+
+/** Where the Garden Gnomes here stand. */
+const gnomesAt = (engine) => (engine.interactables || []).filter((t) => t?.classId === 'npc_garden_gnome' && t.sprite && !t.sprite.destroyed).map((t) => t.sprite.x);
 
 /** A friend's planks, from the site's answer; [] until it comes, and where their home names nobody. */
 function theirPlanks(engine, door) {
   const visit = engine.query?.('homeVisitHere', engine);
   if (!visit?.owner || visit.hidden) return { planks: [], name: '' };
-  const at = door.kind === 'house' ? 'house' : placeName(door.kind, visit.floor);
-  const key = `${visit.owner}|${at}`;
+  const at = 'house';
+  const key = String(visit.owner);
   if (theirs?.key !== key || Date.now() - theirs.at > ASK_MS) {
     const ask = { key, at: Date.now(), rows: theirs?.key === key ? theirs.rows : null };
     theirs = ask;
@@ -74,9 +79,8 @@ function theirPlanks(engine, door) {
   }
   const rows = theirs.rows || [];
   const homes = engine.query?.('placesTheirs', rows.filter((r) => r.street), engine) || [];
-  const here = (r) => r.kind === door.kind && (Number(r.room) || 0) === (Number(visit.floor) || 0);
   return {
-    planks: placePlanks(homes.map((r) => ({ ...r, here: here(r) })), { house: rows.some((r) => r.kind === 'house'), at: door.kind }),
+    planks: placePlanks(homes, { house: rows.some((r) => r.kind === 'house'), at }),
     name: visit.name,
     owner: visit.owner,
   };
@@ -84,7 +88,7 @@ function theirPlanks(engine, door) {
 
 function planksHere(engine, door) {
   if (!door.mine) return theirPlanks(engine, door);
-  const mine = (engine.query?.('placesMine', engine) || []).map((r) => ({ ...r, mine: true }));
+  const mine = (engine.query?.('placesMine', engine) || []).map((r) => ({ ...r, mine: true, here: r.kind === door.kind && r.lot === door.lot && r.street.slice(1) === engine.street?.tsid?.slice(1) }));
   return { planks: placePlanks(mine, { at: door.kind }), name: '' };
 }
 
@@ -181,10 +185,8 @@ function draw(engine, door, { planks, name, owner = 0 }) {
   // The hit test and hover read the post's own scale (street-render.js signpostBoardAt).
   box.signScale = PLACES_SIGN_SCALE;
   const top = Math.round(246 * PLACES_SIGN_SCALE);
-  const x = Math.round(door.target.sprite.x + door.dx);
-  box.x = x;
-  // An estate stands on more than one level: its post keeps the front door's.
-  box.y = Math.round((door.kind === 'model' ? door.target.sprite.y : engine.groundY) || door.target.sprite.y) + 2;
+  box.x = Math.round(door.x);
+  box.y = Math.round(door.y) + 2;
   box.zIndex = 10;
   box.label = 'places-signpost';
   box._worldHitW = 50;
@@ -199,18 +201,18 @@ function draw(engine, door, { planks, name, owner = 0 }) {
     sprite: box,
     state: { owner },
   });
-  drawn = { key: '', target, box, planks, marks, owner, name, door: door.target };
+  drawn = { key: '', target, box, planks, marks, owner, name, door: door.target || null };
   engine.setData?.('placesSign', planks.map((p) => p.words).join('|'));
 }
 
-const boardsKey = (door, { planks, owner = 0 }) => `${door.target.classId}:${door.target.sprite.x}:${owner}:${planks.map((p) => `${p.id}=${p.words}`).join(',')}`;
+const boardsKey = (door, { planks, owner = 0 }) => `${door.kind}:${door.lot || ''}:${Math.round(door.x)}:${owner}:${planks.map((p) => `${p.id}=${p.words}`).join(',')}`;
 
 function look(engine) {
   const door = placesSignEnabled(engine) && engine.started && engine.PIXI && engine.entityLayer ? doorHere(engine) : null;
   const here = door ? planksHere(engine, door) : null;
   if (!here?.planks.length) return drop(engine);
   const key = boardsKey(door, here);
-  if (drawn && (drawn.key !== key || drawn.door !== door.target || drawn.box.destroyed)) drop(engine);
+  if (drawn && (drawn.key !== key || drawn.door !== (door.target || null) || drawn.box.destroyed)) drop(engine);
   if (!drawn) {
     draw(engine, door, here);
     drawn.key = key;

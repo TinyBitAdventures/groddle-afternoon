@@ -25,7 +25,7 @@ export default {
     {
       id: 'display',
       h: 'Display: how the game looks',
-      p: ['The biggest change is **Zoom**: slide it towards Wide to see more of the street at once.'],
+      p: ['The biggest change is **Zoom**: slide it towards Wide to see more of the street at once, or all the way to Farthest on a computer to fit a crowd in.'],
       demo: {
         q: STREET,
         storage: { 'groddle.zoom': '0.4' },
