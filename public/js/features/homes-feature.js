@@ -470,6 +470,7 @@ import {
   HOUSE_SIGN,
   IMG_BUBBLE_MS,
   houseSignArt,
+  houseSignButtons,
   cultivateLandCheck,
   cultivationModeEnded,
   dailyImgCounters,
@@ -3358,8 +3359,10 @@ function openHouseSign(engine) {
     expand: () => openExpandDialog(engine),
     change_style: () => openStyleDialog(engine),
     cultivate: () => setMode(engine, 'cultivate'),
+    // I1411: HouseManager.openChassisChanger('furniture_chassis'), the window the house's own customize opens.
+    change_house: () => openHouseCustomize(engine),
   };
-  const buttons = HOUSE_SIGN.buttons.map((row) => {
+  const buttons = houseSignButtons(scene.room === 'street' ? 'street' : 'yard').map((row) => {
     const off = row.id === 'expand' && !canExpand;
     return el('button', {
       type: 'button',
@@ -3461,6 +3464,7 @@ function runRockVerb(target, verbId, engine) {
     return true;
   }
   if (verbId === 'change_style') return openStyleDialog(engine) || true;
+  if (verbId === 'customize') return openHouseCustomize(engine) || true;
   if (verbId === 'expand') return openExpandDialog(engine);
   if (verbId === 'cultivate_land') {
     const check = cultivateLandCheck(rockFlags, room);

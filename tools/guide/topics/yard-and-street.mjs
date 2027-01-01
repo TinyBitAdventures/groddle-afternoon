@@ -63,7 +63,7 @@ export default {
       id: 'your-house',
       h: 'Change the house itself',
       p: [
-        'Click your house and choose **Customize**. Pick a style, then step through its parts one at a time: roof, door, windows and more. The house on the street changes as you click.',
+        'Click your house and choose **Customize**, or click the Magic Rock on your street and choose **Change house**. Pick a style, then step through its parts one at a time: roof, door, windows and more. The house on the street changes as you click.',
         'Every house and every part is free. **Save changes** keeps the house, and **Cancel** puts it back as it was. Closing the window or pressing `Esc` keeps your changes too.',
       ],
       demo: {

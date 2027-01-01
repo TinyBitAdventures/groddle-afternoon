@@ -75,7 +75,7 @@ describe('Magic Rock home verbs (magic_rock.js)', () => {
     const flags = { expand: HOWTO_SHOWN };
     assert.equal(rockVerbs(flags, { room: 'yard' }).find((v) => v.id === 'expand').tooltip, 'Expand your yard');
     assert.equal(rockVerbs(flags, { room: 'street' }).find((v) => v.id === 'expand').tooltip, 'Expand your street');
-    assert.deepEqual(ROCK_VERB_IDS, ['howto_changestyle', 'howto_expand', 'howto_cultivate', 'change_style', 'expand', 'cultivate_land']);
+    assert.deepEqual(ROCK_VERB_IDS, ['howto_changestyle', 'howto_expand', 'howto_cultivate', 'customize', 'change_style', 'expand', 'cultivate_land']);
   });
 });
 
@@ -156,11 +156,11 @@ describe('source wording', { skip: !existsSync(ROCK_JS) }, () => {
  * shiftCKeyHandler 816-828; HouseManager.as startCultivation 102-118).
  */
 describe('the home street rock (G231)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=63b1087e');
-  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=c23bbdda');
-  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=f5667152');
-  const { homeEditing } = await import('../public/js/features/camera-mode-feature.js?v=e58460f6');
-  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=75ddfa41');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=b07961dd');
+  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=e0f2672f');
+  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=914cee66');
+  const { homeEditing } = await import('../public/js/features/camera-mode-feature.js?v=35c722c7');
+  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=2e1964eb');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const towerQuest = { active: { build_a_tower: { started: 1 } }, completed: [], offers: {} };
@@ -184,11 +184,11 @@ describe('the home street rock (G231)', async () => {
     const engine = { pc: { level: 20 }, questState: towerQuest };
     assert.equal(towerApi.rockTalk(engine), null);
     assert.equal(towerApi.rockSubtitle(engine), 'Build a Tower', 'the hover line still names the quest');
-    assert.deepEqual(ids(homesFeature.verbsFor(street, engine)), ['change_style', 'expand', 'cultivate_land']);
+    assert.deepEqual(ids(homesFeature.verbsFor(street, engine)), ['customize', 'change_style', 'expand', 'cultivate_land']);
     assert.deepEqual(ids(homesFeature.verbsFor(yard, engine)), ['change_style', 'expand', 'cultivate_land']);
     const quiet = { pc: { level: 3 }, questState: { active: {}, completed: [], offers: {} } };
     assert.equal(towerApi.rockTalk(quiet), null, 'nothing to give: no talk to');
-    assert.deepEqual(ids(homesFeature.verbsFor(street, quiet)), ['change_style', 'expand', 'cultivate_land']);
+    assert.deepEqual(ids(homesFeature.verbsFor(street, quiet)), ['customize', 'change_style', 'expand', 'cultivate_land']);
   });
 
   it('talk to is not offered while the quest runs, so neither rock says the quest line (#1057)', () => {
@@ -286,7 +286,7 @@ describe('the home street rock (G231)', async () => {
  * (NCMsgHandler.as 3093-3096). Solo: no visitors, so only the stipend.
  */
 describe('the rock’s daily iMG and the house sign (G232)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=63b1087e');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=b07961dd');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const quiet = { active: {}, completed: [], offers: {} };
@@ -342,7 +342,7 @@ describe('the rock’s daily iMG and the house sign (G232)', async () => {
       homeContext: () => ({ inHome: false }),
     };
     assert.deepEqual(ids(homesFeature.verbsFor(yard, engine)), ['change_style', 'expand', 'cultivate_land', 'talk_to']);
-    assert.deepEqual(ids(homesFeature.verbsFor(street, engine)), ['change_style', 'expand', 'cultivate_land', 'talk_to']);
+    assert.deepEqual(ids(homesFeature.verbsFor(street, engine)), ['customize', 'change_style', 'expand', 'cultivate_land', 'talk_to']);
     assert.equal(homesFeature.runVerb(yard, 'talk_to', engine), true);
     assert.equal(pc.imagination, 100 + 515);
     assert.equal(pc.xp, 1000 + 515);
@@ -371,7 +371,7 @@ describe('the rock’s daily iMG and the house sign (G232)', async () => {
 
   it('the house sign has the client’s title, buttons and Expand rule', () => {
     assert.equal(HOUSE_SIGN.title, 'Your street');
-    assert.deepEqual(HOUSE_SIGN.buttons.map((b) => b.label), ['Expand', 'Change Style', 'Cultivate Land']);
+    assert.deepEqual(HOUSE_SIGN.buttons.map((b) => b.label), ['Expand', 'Change Style', 'Cultivate Land', 'Change House']);
     assert.equal(HOUSE_SIGN.expandTip, 'Your street is already sooo big!');
     assert.equal(houseSignCanExpand({ room: 'street', countLeft: 0, countRight: 2 }), true);
     assert.equal(houseSignCanExpand({ room: 'street', countLeft: 0, countRight: 0 }), false);
@@ -387,7 +387,7 @@ describe('the rock’s daily iMG and the house sign (G232)', async () => {
   });
 
   it('G253: the house sign buttons carry the client’s street_* icons (buildButton 146-193)', () => {
-    assert.deepEqual(HOUSE_SIGN.buttons.map((b) => b.art), ['expand', 'style', 'cultivate']);
+    assert.deepEqual(HOUSE_SIGN.buttons.map((b) => b.art), ['expand', 'style', 'cultivate', 'house_exterior']);
     assert.equal(houseSignArt('expand'), 'assets/ui/house-sign/street_expand.webp');
     assert.equal(houseSignArt('style', 'hover'), 'assets/ui/house-sign/street_style_hover.webp');
     assert.equal(houseSignArt('cultivate', 'disabled'), 'assets/ui/house-sign/street_cultivate_disabled.webp');

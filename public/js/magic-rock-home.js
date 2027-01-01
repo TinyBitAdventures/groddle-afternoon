@@ -42,7 +42,7 @@
  * cultivation_img_rewards, reset by player.js doNewDay 1052).
  *
  * Left out: How To: House Keys / house keys (keys are for other players),
- * How To: Customize / customize (the house chassis, street only, credits),
+ * How To: Customize (customize itself is offered from the start, I1411),
  * Whatcha Reading? (is_god only).
  */
 
@@ -82,11 +82,17 @@ export const ROCK_LINES = Object.freeze({
   ],
 });
 
-/** The verbs, in sort_on order (magic_rock.js 139-338). */
+/**
+ * The verbs, in sort_on order (magic_rock.js 139-338). customize (243-270) is the home street's rock only
+ * (homes_get_type 'exterior'; it sent houses_change_chassis_start). I1411: it is named as the Your street
+ * window's Change House is (HouseSignDialog.as) and offered from the start (`always`), as the house's own
+ * customize is here; the source asked for its How To first.
+ */
 const VERBS = Object.freeze([
   { id: 'howto_changestyle', key: 'changestyle', howto: true, sort: 53, label: 'How To: Change Styles', tooltip: 'Learn how to change your street style' },
   { id: 'howto_expand', key: 'expand', howto: true, sort: 54, label: 'How To: Expand', tooltip: 'Learn how to expand your street and yard' },
   { id: 'howto_cultivate', key: 'cultivate', howto: true, sort: 55, label: 'How To: Cultivate', tooltip: 'Learn how to cultivate land' },
+  { id: 'customize', always: true, room: 'street', sort: 57, label: 'change house', tooltip: 'Customize your house' },
   { id: 'change_style', key: 'changestyle', sort: 58, label: 'change style', tooltip: 'Change your street style' },
   { id: 'expand', key: 'expand', sort: 59, label: 'expand', tooltip: '' },
   { id: 'cultivate_land', key: 'cultivate', sort: 60, label: 'cultivate land', tooltip: 'Cultivate your land' },
@@ -123,7 +129,8 @@ export function rockVerbs(flags, { level = 1, room = 'yard' } = {}) {
   applyLevelCap(flags, level);
   const rows = [];
   for (const v of VERBS) {
-    const shown = Boolean(flags[v.key]);
+    if (v.room && v.room !== room) continue;
+    const shown = v.always || Boolean(flags[v.key]);
     if (v.howto ? shown : !shown) continue;
     const tooltip = v.id === 'expand' ? (room === 'street' ? 'Expand your street' : 'Expand your yard') : v.tooltip;
     rows.push({ id: v.id, label: v.label, enabled: true, tooltip, durationMs: 0 });
@@ -238,8 +245,9 @@ export function imgBubbleText(name = 'friend') {
 /**
  * HouseSignDialog.as (opened by houses_upgrade_start): the title, the
  * buttons in their order (buildBase 50-75, showButtons 91-151) and the
- * Expand tip. Change House (the exterior's chassis changer) and House Keys
- * (the key ACL, for other players) are not built here; Change Tower is
+ * Expand tip. Change House (the exterior's chassis changer, I1411) shows on
+ * the home street only (change_house_bt.visible = is_exterior). House Keys
+ * (the key ACL, for other players) is not built here; Change Tower is
  * always hidden in the client (147).
  *
  * G253: each button's icon (buildButton 146-193): AssetManager
@@ -255,9 +263,15 @@ export const HOUSE_SIGN = Object.freeze({
     Object.freeze({ id: 'expand', label: 'Expand', art: 'expand' }),
     Object.freeze({ id: 'change_style', label: 'Change Style', art: 'style' }),
     Object.freeze({ id: 'cultivate', label: 'Cultivate Land', art: 'cultivate' }),
+    Object.freeze({ id: 'change_house', label: 'Change House', art: 'house_exterior', room: 'street' }),
   ]),
   expandTip: 'Your street is already sooo big!',
 });
+
+/** The sign's buttons in this room ('street' or 'yard'): showButtons 91-151. */
+export function houseSignButtons(room = 'yard') {
+  return HOUSE_SIGN.buttons.filter((row) => !row.room || row.room === room);
+}
 
 /** A sign button's icon: 'street_<art>' plus '' | '_hover' | '_disabled'. */
 export function houseSignArt(art, state = '') {
