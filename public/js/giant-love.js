@@ -219,3 +219,26 @@ export function giantLoveResponse(text, { shrines = [], x = 0, y = 0, label = LO
     },
   };
 }
+
+// —— An administrator speaks as a Giant to everyone online (I928, ours) ——————————————————————————————————
+
+/** The words' cap in characters (the site's AdminGiantSays::MAX, the server's giant_says.go). */
+export const GIANT_SAYS_MAX = 140;
+/** How long a page keeps a Giant's words for a player who is busy; the line in Global Chat stays. */
+export const GIANT_SAYS_KEEP_MS = 30 * 60_000;
+/** A click this soon after the screen opens was meant for the street. */
+export const GIANT_SAYS_CLICK_MS = 1200;
+
+/** The server's { t: 'giant_says', id, giant, text } as a Giant screen: { id, giant, screen }, or null when it makes no sense. */
+export function giantSaysScreen(msg) {
+  const giant = msg?.giant;
+  const text = typeof msg?.text === 'string' ? [...msg.text.replace(/\s+/g, ' ').trim()].slice(0, GIANT_SAYS_MAX).join('') : '';
+  if (!LOVE_GIANTS.includes(giant) || !text) return null;
+  const tsid = giant === 'ti' ? 'tii' : giant;
+  const info = GIANT_SCREEN[tsid];
+  return {
+    id: String(msg.id ?? ''),
+    giant,
+    screen: { tsid, art: giantCutArt(giant), title: `${info.label} says...`, tipTitle: LOVE_TIP_TITLE, tipBody: text, sound: LOVE_SOUND, startWithTip: true, bg: info.bg, alpha: GIANT_SCREEN_ALPHA, early: true },
+  };
+}

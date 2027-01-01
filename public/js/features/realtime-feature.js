@@ -54,7 +54,7 @@
  *
  * QA: canvas data realtimeState, realtimeHere, realtimePlayers,
  * realtimeStreet, realtimeLastSaid, realtimeTypingSent (marks sent),
- * realtimeTyping (ids showing the mark), realtimeTeleport (the street an
+ * realtimeTyping (ids showing the mark), realtimeNames (ids whose names are drawn, I1479), realtimeTeleport (the street an
  * administrator sent you to, once there); window.groddleRealtime in multiplayer.
  */
 
@@ -71,15 +71,16 @@ import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=59ab0eb2';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=d576373e';
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=6bb87bd6';
-import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=2edc4c48';
+import { HALL_STREET_JOBS } from '../group-hall-street.js?v=e3313d1f';
+import { hallRoomJob } from '../group-hall-social.js?v=2e9193d9';
 import { appendLinkedText } from '../chat-links.js?v=b227b1a5';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';
-import { playOverlay } from '../overlays.js?v=2689b768';
+import { playOverlay } from '../overlays.js?v=fdf747d6';
 import { sharedStreet } from '../shared-street.js?v=db8ffbbe';
-import { anchorBottomCentre } from '../sprite-feet.js?v=71ae6b18';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c11b1587';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=965e337a';
+import { createCrowdNames, NAME_RANK } from '../crowd-names.js?v=7050029d';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
@@ -344,6 +345,9 @@ export function remoteAvatarZ(order) {
   return 49 + n / 10000;
 }
 
+/** I1479: the player pointed at stands before the other players (still under you), so their name shows whole. */
+const POINTED_Z = 49.95;
+
 const STYLE = `
 .mp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0 0 0.3rem; pointer-events: auto; font: 600 var(--fs-xs)/var(--lh-snug) var(--font-system); }
 .mp-state { display: inline-flex; align-items: center; gap: var(--sp-3); padding: 0.2rem 0.55rem; border-radius: var(--radius-pill); color: var(--c-green-34); background: color-mix(in srgb, var(--surface-moss) 94%, transparent); box-shadow: var(--shadow-1); }
@@ -588,6 +592,8 @@ function createSession(engine) {
     anchorBottomCentre(name, 'text');
     name.y = PLATE_Y;
     const plate = new PIXI.Graphics();
+    // I1479: the name's box, measured here once (js/crowd-names.js).
+    const nameBox = { w: Math.ceil(name.width) + 14, h: Math.ceil(name.height) + 7, top: name.y - name.height - 4 };
     plate.roundRect(-Math.ceil(name.width / 2) - 7, name.y - name.height - 4, Math.ceil(name.width) + 14, Math.ceil(name.height) + 7, 7)
       .fill({ color: 0xfffdf5, alpha: 0.86 }).stroke({ width: 1, color: 0x5fa83a, alpha: 0.7 });
     root.addChild(body, plate, name);
@@ -614,6 +620,8 @@ function createSession(engine) {
       target: { name: p.name, label: p.name, classId: 'pc_remote', sprite: root, artHeight: -PLATE_Y + 4 },
       plate,
       nameText: name,
+      nameBox,
+      baseZ: root.zIndex,
       plateDrop: 0,
     };
     return r;
@@ -753,6 +761,46 @@ function createSession(engine) {
     }
   }
 
+  // —— Names in a crowd (I1479, js/crowd-names.js) ——
+  const crowdNames = createCrowdNames();
+  let namesShown = null;
+
+  /** The player pointed at (or tapped: their menu is open), or null. */
+  function pointedPlayer() {
+    const at = engine.interactionTarget?.() || engine.hoverInfo?.().target;
+    return at?.classId === 'pc_remote' && remotes.has(at.playerId) ? at.playerId : null;
+  }
+
+  function nameRows() {
+    const party = new Set(engine.query?.('partyMemberIds') || []);
+    const buddies = new Set((engine.query?.('buddyNames') || []).map((b) => Number(b.id)));
+    const rows = [];
+    for (const r of remotes.values()) {
+      if (r.root.destroyed) continue;
+      const { x, y } = r.root;
+      const rank = party.has(r.id) ? NAME_RANK.party : buddies.has(Number(r.id)) ? NAME_RANK.buddy : NAME_RANK.other;
+      rows.push({ id: r.id, x, y: y + r.nameBox.top + r.plateDrop, w: r.nameBox.w, h: r.nameBox.h, px: x, py: y, rank });
+    }
+    return rows;
+  }
+
+  function drawNames(t) {
+    const point = pointedPlayer();
+    const shown = crowdNames.step(t, nameRows, { me: engine.player, point });
+    for (const r of remotes.values()) {
+      if (r.root.destroyed) continue;
+      const on = shown.has(r.id);
+      if (r.plate.visible !== on) r.plate.visible = r.nameText.visible = on;
+      // A seat sets its own depth (seats-feature.js), so somebody sitting is left where they are.
+      if (r.id === point && !r.plateDrop) {
+        if (r.root.zIndex === r.baseZ) r.root.zIndex = POINTED_Z;
+      } else if (r.root.zIndex === POINTED_Z) r.root.zIndex = r.baseZ;
+    }
+    if (shown === namesShown) return;
+    namesShown = shown;
+    engine.setData?.('realtimeNames', [...shown].join(','));
+  }
+
   function drawRemotes(t) {
     const layer = engine.entityLayer;
     const wall = Date.now();
@@ -837,6 +885,7 @@ function createSession(engine) {
       engine.setData?.('realtimeTyping', [...remotes.values()].filter((r) => r.typing).map((r) => r.id).join(','));
     }
     if (swapped) holdPacks();
+    drawNames(t);
   }
 
   // —— The cone of silence in Local chat (G480, main.js doLocalChat 1708-1710, doLocalChatStart 1679) ——
@@ -1028,6 +1077,8 @@ function createSession(engine) {
   client.on('msg:admin_message', (msg) => {
     if (showAdminMessage(engine, msg)) addLog({ note: true, text: `${ADMIN_TEXT.messageTitle}: ${msg.text}` });
   });
+  // I928: an administrator speaks as a Giant to everyone online (shrine-hint-feature.js shows it once you are free).
+  client.on('msg:giant_says', (msg) => engine.query?.('giantSays', msg, engine));
   client.on('msg:booted', (msg) => {
     bootedSaid = true;
     addLog({ note: true, text: showBooted(engine, msg) });

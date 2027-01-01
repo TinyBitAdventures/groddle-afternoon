@@ -304,7 +304,7 @@ describe('the Giant screen (GiantView.as)', () => {
     const src = read('js/features/shrine-hint-feature.js');
     assert.doesNotMatch(src, /\['Enter', 'Escape', ' '\]/);
     assert.match(src, /const input = screenInput\(el, \{ button: el \}\);/);
-    assert.match(src, /import \{ screenInput \} from '\.\.\/screen-fx\.js\?v=[0-9a-f]{8}';/);
+    assert.match(src, /import \{ screenInput, typingElsewhere \} from '\.\.\/screen-fx\.js\?v=[0-9a-f]{8}';/);
     assert.match(src, /engine\.queueScreen\(run\)/);
     assert.match(read('js/features/index.js'), /shrine-hint-feature\.js\?v=[0-9a-f]{8}'/);
   });

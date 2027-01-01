@@ -3,7 +3,8 @@
 
 Flash drew a filter at its own size in screen px: a deco drawn at w x h scaled its art (DecoRenderer.as
 syncRendererWithModel: decoAsset.scaleX = w / the SWF stage width) but never the BlurFilter on a
-child, so a squashed deco kept its soft edge. build.py renders each deco once at its stage size, so
+child, so a squashed deco kept its soft edge. build.py renders each deco once at its stage size (with the
+blur as wide as Flash's there since I1608; files older than that hold less, see its `blur` rows), so
 its blur is baked in at the stage's scale and a deco squashed to a fraction of its stage drew a hard
 edge (Egret Taun Towers Basement's box_blur_1 under the ceiling: 255 px of a 633 px stage, a 75 px
 blur drawn 30 px wide). js/deco-blur.js adds the blur the squash took away.
@@ -16,7 +17,7 @@ Usage:
   python3.11 -I tools/deco-pipeline/deco-blurs.py --work <scratch dir>
   python3.11 -I tools/deco-pipeline/deco-blurs.py --work <scratch dir> --check   (exit 1 when stale)
 """
-import argparse, json, os, struct, sys
+import argparse, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
@@ -26,50 +27,12 @@ import swfinfo  # noqa: E402  (build.py puts tools/icon-hires on the path)
 import audit  # noqa: E402
 
 OUT_JS = os.path.join(build.PUBLIC, 'js', 'deco-blur-data.js')
-MIN_BLUR = 4
+MIN_BLUR = build.MIN_BLUR
 
 
 def place_blurs(body, q):
-    """[(blurX, blurY)] of the BlurFilters (id 1) on the PlaceObject3 whose data starts at q."""
-    f1, f2 = body[q], body[q + 1]
-    if not f2 & 0x01:
-        return []
-    p = q + 4
-    if f2 & 0x08 or (f2 & 0x10 and f1 & 0x02):
-        p = body.index(0, p) + 1
-    if f1 & 0x02:
-        p += 2
-    if f1 & 0x04:
-        r = swfinfo._Bits(body, p)
-        if r.u(1): n = r.u(5); r.u(2 * n)
-        if r.u(1): n = r.u(5); r.u(2 * n)
-        n = r.u(5); r.u(2 * n)
-        p = r.end()
-    if f1 & 0x08:
-        r = swfinfo._Bits(body, p)
-        add, mult, n = r.u(1), r.u(1), r.u(4)
-        r.u(4 * n * (add + mult))
-        p = r.end()
-    if f1 & 0x10:
-        p += 2
-    if f1 & 0x20:
-        p = body.index(0, p) + 1
-    if f1 & 0x40:
-        p += 2
-    out = []
-    count = body[p]; p += 1
-    sizes = {0: 23, 2: 15, 3: 27}
-    for _ in range(count):
-        fid = body[p]; p += 1
-        if fid == 1:
-            bx, by = struct.unpack_from('<ii', body, p)
-            out.append((bx / 65536, by / 65536))
-            p += 9
-        elif fid in sizes:
-            p += sizes[fid]
-        else:
-            break  # convolution, colour matrix, gradient filters: variable length, no blur after them we can read
-    return out
+    """[(blurX, blurY)] of the BlurFilters on the PlaceObject3 whose data starts at q."""
+    return [b[:2] for b in build.place_filters(body, q)['blurs']]
 
 
 def swf_blur(path):

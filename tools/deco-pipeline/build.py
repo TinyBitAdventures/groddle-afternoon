@@ -27,6 +27,12 @@ it. BLEEDS (bleeds.json) lists them: they are rendered with a wider page and the
 drawing (`bleed` in the row; size2, size3 and every measure stay the page's), and --write-js writes
 js/deco-bleed-data.js, which js/street-render.js places them by.
 
+Blurs (I1608): Flash drew a BlurFilter a fixed number of px wide, and FFDec draws that same number of
+render px, so at zoom 3 the blur came out a third as soft (and with Flash's quality 3 weaker still). So a
+deco whose blurs sit on its own timeline is taken apart (blur_layers): each child is rendered without its
+filter on a wider page, blurred here at blur x zoom (box_blur) and laid over the ones under it. The row
+records `blur`; a row with none keeps the file it has until --force --only asks for it. A blur inside a child, or under a mask or a blend mode, is still FFDec's.
+
 Default state: a static render shows every child on the deco's stage, but some decos hide one
 from their code. HIDDEN_BY_DEFAULT names those (the POL houses' For Sale `sign`): they are taken
 off the root timeline before rendering (swfinfo.drop_root_places), the row records `hidden`, and
@@ -543,6 +549,190 @@ def file_size(n, size, size2):
     return [size[0] + round((l + r) * k), size[1] + round((t + b) * k)]
 
 
+# ---------- a deco's own blur (I1608) ----------
+
+# The least blur worth taking a deco apart for, stage px (deco-blurs.py lists the same ones).
+MIN_BLUR = 4
+
+
+def place_filters(body, q):
+    """The filters of the PlaceObject3 whose data starts at q: { at, end: the filter list's bytes (end None when
+    a filter in it has a length we can't read), blurs: [(blurX, blurY, passes)], others: any other filter,
+    clip: it masks what is over it, blend: its blend mode }."""
+    f1, f2 = body[q], body[q + 1]
+    p = q + 4
+    if f2 & 0x08 or (f2 & 0x10 and f1 & 0x02):
+        p = body.index(0, p) + 1
+    if f1 & 0x02:
+        p += 2
+    if f1 & 0x04:
+        r = swfinfo._Bits(body, p)
+        if r.u(1): n = r.u(5); r.u(2 * n)
+        if r.u(1): n = r.u(5); r.u(2 * n)
+        n = r.u(5); r.u(2 * n)
+        p = r.end()
+    if f1 & 0x08:
+        r = swfinfo._Bits(body, p)
+        add, mult, n = r.u(1), r.u(1), r.u(4)
+        r.u(4 * n * (add + mult))
+        p = r.end()
+    if f1 & 0x10:
+        p += 2
+    if f1 & 0x20:
+        p = body.index(0, p) + 1
+    clip = bool(f1 & 0x40)
+    if clip:
+        p += 2
+    at, blurs, others = p, [], False
+    if f2 & 0x01:
+        count = body[p]; p += 1
+        sizes = {0: 23, 2: 15, 3: 27}
+        for _ in range(count):
+            fid = body[p]; p += 1
+            if fid == 1:
+                bx, by = struct.unpack_from('<ii', body, p)
+                blurs.append((bx / 65536, by / 65536, body[p + 8] >> 3))
+                p += 9
+                continue
+            others = True
+            if fid not in sizes:
+                p = None  # convolution, colour matrix, gradient filters: variable length
+                break
+            p += sizes[fid]
+    blend = body[p] if p is not None and f2 & 0x02 else 0
+    return {'at': at, 'end': p, 'blurs': blurs, 'others': others, 'clip': clip, 'blend': blend}
+
+
+def blur_layers(name, swf):
+    """The deco's first frame from the back, as layers to render on their own: [(root places, blur)], where
+    `places` are the tags' offsets in the SWF body and `blur` is (blurX, blurY, passes) in stage px or None.
+    None: no blur of its own worth it, or one that can't be taken apart (FFDec draws that as it always did)."""
+    if name in BLEEDS or name in SCRIPT_MASKS or name in OVERLAY_AS_NORMAL:
+        return None
+    body, _ = swfinfo.swf_body(swf)
+    start = swfinfo.rect_len(body) + 4
+    places, inside = [], 0
+    for code, q, n in swfinfo.tags(body, start, len(body)):
+        if q < inside:
+            if code == 70 and place_filters(body, q)['blurs']:
+                return None  # a blur inside a child
+            continue
+        if code == 39:
+            inside = q + n
+        elif code == 1:
+            break
+        elif code in (4, 5, 28):
+            return None  # an old placement or a removal: none of our blurred decos has one
+        elif code == 26:
+            if body[q] & 0x40:
+                return None
+            places.append((struct.unpack_from('<H', body, q + 1)[0], q, None))
+        elif code == 70:
+            f = place_filters(body, q)
+            if f['clip'] or f['blend'] > 1 or f['end'] is None or f['blurs'] and (f['others'] or len(f['blurs']) > 1):
+                return None
+            places.append((struct.unpack_from('<H', body, q + 2)[0], q, f['blurs'][0] if f['blurs'] else None))
+    if max([max(b[:2]) for _, _, b in places if b] or [0]) < MIN_BLUR:
+        return None
+    out = []
+    for _, q, blur in sorted(places):
+        if blur is None and out and out[-1][1] is None:
+            out[-1][0].append(q)
+        else:
+            out.append(([q], blur))
+    return out
+
+
+def blur_pad(layers):
+    """Whole stage px to widen the page by, so art outside it still blurs into it."""
+    return [math.ceil(max([b[i] * b[2] / 2 for _, b in layers if b])) + 2 for i in (0, 1)]
+
+
+def layer_swfs(name, swf, layers, work):
+    """One SWF a layer, with only its places, without their blur, on the wider page."""
+    body, ver = swfinfo.swf_body(swf)
+    base = os.path.join(work, 'blur-layers', name)
+    os.makedirs(base, exist_ok=True)
+    every = {q for places, _ in layers for q in places}
+    out = []
+    for i, (places, blur) in enumerate(layers):
+        parts, p = [body[:swfinfo.rect_len(body) + 4]], swfinfo.rect_len(body) + 4
+        while p < len(body):
+            tag = p
+            h = struct.unpack_from('<H', body, p)[0]; p += 2
+            code, ln = h >> 6, h & 0x3f
+            if ln == 0x3f: ln = struct.unpack_from('<I', body, p)[0]; p += 4
+            q, p = p, p + ln
+            if q in every and q not in places:
+                continue
+            if q in places and blur:
+                f = place_filters(body, q)
+                data = bytearray(body[q:f['at']] + body[f['end']:p])
+                data[1] &= 0xfe
+                parts.append(struct.pack('<HI', (70 << 6) | 0x3f, len(data)) + bytes(data))
+            else:
+                parts.append(body[tag:p])
+            if code == 0:
+                parts.append(body[p:])
+                break
+        new = b''.join(parts)
+        bare = os.path.join(base, f'{i}-page.swf')
+        open(bare, 'wb').write(b'FWS' + bytes([ver]) + struct.pack('<I', len(new) + 8) + new)
+        out.append(os.path.join(base, f'{i}.swf'))
+        swfinfo.rewrite(bare, out[-1], pad_px=blur_pad(layers))
+    return out
+
+
+def box_blur(a, width, passes, axis):
+    """`passes` running box blurs of `width` px (fractions count) along an axis of premultiplied float pixels,
+    clear outside: Flash's BlurFilter, whose quality is the number of passes."""
+    if width <= 1 or passes < 1:
+        return a
+    a = np.moveaxis(a, axis, 0)
+    half = (width - 1) / 2
+    k = int(half)
+    n = len(a)
+    for _ in range(passes):
+        pad = np.zeros((n + 2 * k + 3, *a.shape[1:]), np.float64)
+        pad[k + 2:k + 2 + n] = a
+        run = np.cumsum(pad, axis=0)
+        whole = run[2 * k + 2:2 * k + 2 + n] - run[1:1 + n]
+        # The box's two part pixels: one before its first whole pixel, one after its last.
+        a = (whole + (half - k) * (pad[1:1 + n] + np.concatenate([pad, np.zeros((1, *a.shape[1:]))])[2 * k + 3:2 * k + 3 + n])) / width
+    return np.moveaxis(a, 0, axis)
+
+
+def premult_float(img):
+    a = np.asarray(img.convert('RGBA'), dtype=np.float64)
+    return np.dstack([a[..., :3] * a[..., 3:4] / 255, a[..., 3]])
+
+
+def unpremult(a):
+    al = a[..., 3:4]
+    rgb = np.where(al > 0, a[..., :3] * 255 / np.maximum(al, 1e-9), 0)
+    return Image.fromarray(np.clip(np.rint(np.dstack([rgb, al[..., 0]])), 0, 255).astype(np.uint8), 'RGBA')
+
+
+def blurred_page(renders, layers, stage, zoom):
+    """The deco's page with every layer's blur at blur x zoom, from layer_swfs' renders (back to front).
+    FFDec's seams are sealed in each layer before it is blurred (render_sealed's job otherwise)."""
+    out = None
+    for png, (_, blur) in zip(renders, layers):
+        a = premult_float(seal_seams(load(png), None)[0])
+        if blur:
+            a = box_blur(box_blur(a, blur[0] * zoom, blur[2], 1), blur[1] * zoom, blur[2], 0)
+        out = a if out is None else a + out * (1 - a[..., 3:4] / 255)
+    px, py = (v * zoom for v in blur_pad(layers))
+    return unpremult(out[py:py + math.ceil(stage[1] * zoom), px:px + math.ceil(stage[0] * zoom)])
+
+
+def softened(img, blur, stage):
+    """img with the deco's widest blur over it: two copies whose blurs differ then compare by their art."""
+    a = premult_float(img)
+    a = box_blur(a, blur[0] * img.width / stage[0], blur[2], 1)
+    return unpremult(box_blur(a, blur[1] * img.height / stage[1], blur[2], 0))
+
+
 # ---------- WebP ----------
 
 def cwebp(src_png, dst, lossless=False, quality=None):
@@ -652,12 +842,13 @@ def expect_swf(row):
     return same_art(row['diff']) or bool(row.get('svg_ok')) or row.get('name') in SWF_WINS
 
 
-def inputs_key(name, mode, swf_sha, src_sha, svg_ok=None, hidden=None, script_mask=None):
+def inputs_key(name, mode, swf_sha, src_sha, svg_ok=None, hidden=None, script_mask=None, blur=None):
     keep = {k: SETTINGS[k] for k in SETTINGS if k not in DECISION}
     parts = [name, mode, swf_sha, src_sha, svg_ok, keep] + ([hidden] if hidden else [])
     parts += [['script_mask', script_mask]] if script_mask else []
     parts += [['overlay', OVERLAY_AS_NORMAL[name]]] if name in OVERLAY_AS_NORMAL else []
     parts += [['bleed', BLEEDS[name]]] if name in BLEEDS else []
+    parts += [['blur', blur]] if blur else []
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:20]
 
 
@@ -706,8 +897,9 @@ def render_zoom(d):
     return max(SETTINGS['zoom'], math.ceil(need - 0.02))
 
 
-def process(work, d, render_png, plan_row_extra):
-    """Make both WebPs for one SWF deco from its render; fall back to the PNG when they differ."""
+def process(work, d, render_png, soft=None):
+    """Make both WebPs for one SWF deco from its render; fall back to the PNG when they differ.
+    `soft`: the page with its own blur drawn here (blurred_page), used instead of the render."""
     n = d['name']
     src = load(src_png(n))
     ren = load(render_png)
@@ -716,8 +908,12 @@ def process(work, d, render_png, plan_row_extra):
     if wide:
         ren = page_render(n, wide, d['stage'], d['size2'], z)
         d['bleed'] = BLEEDS[n]
+    if soft:
+        ren = soft
     img2 = stage_resample(ren, d['stage'], z, d['size2'])
-    c, a = compare(img2, src)
+    # I1608: the PNG's blur is too narrow as well, so a blurred deco is compared with both softened.
+    wide_blur = max(d['blur'], key=lambda b: max(b[:2])) if soft else None
+    c, a = compare(*(softened(i, wide_blur, d['stage']) for i in (img2, src))) if soft else compare(img2, src)
     d['diff'] = [c, a]
     d['shift'] = best_shift(src, img2)
     same = same_art(d['diff'])
@@ -728,6 +924,7 @@ def process(work, d, render_png, plan_row_extra):
         d['no_hires'] = 'png'
         d['size3'] = None
         d.pop('bleed', None)
+        d.pop('blur', None)
         return emit_png(work, d, src)
     if not same and n in SWF_WINS and not d.get('svg_ok'):
         d['reason'] = 'corrected: ' + SWF_WINS[n]
@@ -736,7 +933,8 @@ def process(work, d, render_png, plan_row_extra):
     else:
         d['reason'] = 'swf'
     # Both sizes come from the render with FFDec's seams sealed (G1162).
-    ren = render_sealed(n, d, ren, d['stage'], z)
+    if not soft:
+        ren = render_sealed(n, d, ren, d['stage'], z)
     img2 = stage_resample(ren, d['stage'], z, d['size2'])
     d['seam'] = seam_gaps(img2, src, d['shift'])
     at = lambda size, img: whole_resample(n, wide, ren, d['stage'], d['size2'], z, size) if wide else img
@@ -810,6 +1008,10 @@ def cmd_build(args):
                 d['script_mask'] = list(SCRIPT_MASKS[n])
             if n in OVERLAY_AS_NORMAL:
                 d['overlay'] = OVERLAY_AS_NORMAL[n]
+            layers = blur_layers(n, d['_swf_path'])
+            if layers:
+                d['_layers'] = layers
+                d['blur'] = [[round(v, 2) for v in b] for _, b in layers if b]
             d['_swf_path'] = wide_page(n, d['_swf_path'], d['stage'], d['size2'], work)
         old = plan['decos'].get(n) or {}
         if old.get('hires'):
@@ -820,8 +1022,12 @@ def cmd_build(args):
         d['svg_ok'] = old.get('svg_ok') if old.get('swf_sha') == swf_sha else None
         if d['svg_ok'] is None:
             d.pop('svg_ok')
-        d['key'] = inputs_key(n, d['mode'], swf_sha, src_sha, d.get('svg_ok'), d.get('hidden'), d.get('script_mask'))
-        done = (old.get('key') == d['key'] and os.path.exists(os.path.join(OUT, n + '.webp'))
+        d['key'] = inputs_key(n, d['mode'], swf_sha, src_sha, d.get('svg_ok'), d.get('hidden'), d.get('script_mask'), d.get('blur'))
+        keys = {d['key']}
+        if d.get('blur') and not old.get('blur'):
+            # I1608: a file made before this tool drew blurs itself stays until it is asked for (--force --only).
+            keys.add(inputs_key(n, d['mode'], swf_sha, src_sha, d.get('svg_ok'), d.get('hidden'), d.get('script_mask')))
+        done = (old.get('key') in keys and os.path.exists(os.path.join(OUT, n + '.webp'))
                 and (not old.get('hires') or os.path.exists(os.path.join(OUT, n + '@1.5x.webp'))))
         if done and old.get('mode') == 'swf' and expect_swf(old) is False:
             done = False  # thresholds moved: now kept as its PNG
@@ -837,6 +1043,7 @@ def cmd_build(args):
             d.pop('_swf_path', None)
             d.pop('_had3', None)
             d.pop('_mask_path', None)
+            d.pop('_layers', None)
             plan['decos'][d['name']] = d
     if todo_png:
         write_plan(plan)
@@ -858,6 +1065,9 @@ def cmd_build(args):
             t = time.time()
             items = [(d['name'], d['_swf_path']) for d in batch]
             items += [(d['name'] + '__mask', d['_mask_path']) for d in batch if d.get('_mask_path')]
+            for d in batch:
+                if d.get('_layers'):
+                    items += [(f'{d["name"]}__blur{k}', p) for k, p in enumerate(layer_swfs(d['name'], d['_swf_path'], d['_layers'], work))]
             found, tmp = render_batch(work, zoom, items)
             def one(d):
                 if d.get('_mask_path') and d['name'] in found and d['name'] + '__mask' in found:
@@ -869,12 +1079,20 @@ def cmd_build(args):
                     d['no_hires'] = 'png'
                     d['size3'] = None
                     return emit_png(work, d)
-                return process(work, d, found[d['name']], None)
+                soft = None
+                if d.get('_layers'):
+                    drawn = [found.get(f'{d["name"]}__blur{k}') for k in range(len(d['_layers']))]
+                    if all(drawn):
+                        soft = blurred_page(drawn, d['_layers'], d['stage'], d['zoom'])
+                    else:
+                        d.pop('blur', None)
+                return process(work, d, found[d['name']], soft)
             with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
                 for d in pool.map(one, batch):
                     d.pop('_swf_path', None)
                     d.pop('_had3', None)
                     d.pop('_mask_path', None)
+                    d.pop('_layers', None)
                     plan['decos'][d['name']] = d
             for p in tmp:
                 shutil.rmtree(p, ignore_errors=True)

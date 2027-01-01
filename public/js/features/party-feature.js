@@ -506,6 +506,11 @@ export const partyFeature = {
     session?.clear();
   },
 
+  /** I1479: the ids in your party, or null: their names come first in a crowd (realtime-feature.js). */
+  partyMemberIds() {
+    return session?.party?.members.map((m) => m.id) || null;
+  },
+
   verbsFor(target) {
     return session ? session.verbs(target) : null;
   },

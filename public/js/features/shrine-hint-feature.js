@@ -27,13 +27,16 @@
  *   instead). Canvas: giantLove (screen:<giant> | no-shrine:<giant> |
  *   wrong-shrine:<giant>), giantLoveScreen (open | ready | closed),
  *   giantLoveLine, giantLoveSound, giantLoveArt, giantLoveLayout.
+ * - I928 (ours): an administrator speaks as a Giant to everyone online (the server's giant_says): the same
+ *   screen, once what the player is doing is over. Canvas: giantSays (waiting:<why> | showing | '').
  */
-import { questStatus } from '../quest-offers.js?v=86ea986d';
-import { GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, giantCutArt, giantLoveResponse, giantScreenLayout, giantScreenScale } from '../giant-love.js?v=abed6d7d';
+import { questStatus } from '../quest-offers.js?v=438a1411';
+import { GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, GIANT_SAYS_CLICK_MS, GIANT_SAYS_KEEP_MS, giantCutArt, giantLoveResponse, giantSaysScreen, giantScreenLayout, giantScreenScale } from '../giant-love.js?v=550457af';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { GIANTS, inEmblemHitbox } from '../shrines.js?v=69475054';
+import { GIANTS, inEmblemHitbox } from '../shrines.js?v=a24efe7c';
 import { vogPages } from '../newxp.js?v=b19ee811';
-import { screenInput } from '../screen-fx.js?v=8d667a67';
+import { screenInput, typingElsewhere } from '../screen-fx.js?v=d2984d00';
+import { communityMap } from '../community-map.js?v=d452f4a4';
 
 export const SHRINE_HINT_FEATURE_ID = 'shrine-hint';
 export const SHRINES_TO_PASS = 3;
@@ -43,6 +46,8 @@ let inside = false;
 let ui = null;
 let eng = null;
 let love = { ui: null, open: false, ready: false, queued: false, autoAt: 0, autoDone: false, timers: [], anims: [], giant: '', layout: null };
+/** I928: a Giant's words to everyone online, waiting for this player: [{ id, giant, screen, at }], and the last ids had. */
+let says = { waiting: [], seen: [], going: false, checkAt: 0 };
 
 export function shrineHintText(giantName) {
   return `Lo, a shrine to ${giantName}//Try donating something.`;
@@ -131,6 +136,56 @@ function queueGiantScreen(engine, screen, giantId) {
   const shown = typeof engine?.queueScreen === 'function' ? engine.queueScreen(run) : run();
   Promise.resolve(shown).finally(() => {
     love.queued = false;
+  });
+}
+
+// —— A Giant speaks to everyone online (I928) ————————————————————————————————
+
+/** What the player is in the middle of, in a word, or '': a Giant's words wait until it is over and never end it. */
+export function giantSaysHold(engine) {
+  if (!engine?.started) return 'loading';
+  if (love.open || love.queued) return 'giant';
+  const shared = engine.query?.('realtimeStreet', engine);
+  if (engine.query?.('holdsScreens', engine) || /^(RACE|CROWNS|MAYHEM)_/.test(String(shared || ''))) return 'race';
+  if (engine.canvas?.dataset?.meditationActive === '1') return 'meditation';
+  if (engine.makingNow?.()) return 'making';
+  if (engine.acting?.()) return 'acting';
+  // The Rook's attack, a quest room, a familiar's talk, the tutorial. A community map holds quest offers all the time.
+  if (!communityMap() && engine.questOffersHeld?.()) return 'held';
+  return engine.busy?.({ ignoreHome: true, ignoreInstance: true, ignoreHold: true }) ? 'busy' : '';
+}
+
+/** The server's giant_says: kept until the player is free (giantSaysStep). */
+function hearGiant(engine, msg) {
+  const said = giantSaysScreen(msg);
+  if (!said || says.seen.includes(said.id)) return false;
+  says.seen = [...says.seen, said.id].slice(-10);
+  says.waiting = [...says.waiting, { ...said, at: Date.now() }].slice(-3);
+  says.checkAt = 0;
+  return true;
+}
+
+/** Twice a second while a Giant waits: shown when nothing holds it. */
+function giantSaysStep(engine, t = Date.now()) {
+  if (!says.waiting.length || says.going || t < says.checkAt) return;
+  says.checkAt = t + 500;
+  says.waiting = says.waiting.filter((w) => t - w.at < GIANT_SAYS_KEEP_MS);
+  const hold = says.waiting.length ? giantSaysHold(engine) : '';
+  engine.setData?.('giantSays', hold ? `waiting:${hold}` : '');
+  const next = says.waiting[0];
+  if (hold || !next) return;
+  says.going = true;
+  const run = () => {
+    // The screen queue may have kept it a while: something may have begun since.
+    if (giantSaysHold(engine)) return null;
+    says.waiting = says.waiting.filter((w) => w !== next);
+    engine.setData?.('giantSays', 'showing');
+    return showGiantScreen(engine, next.screen, next.giant);
+  };
+  const shown = typeof engine.queueScreen === 'function' ? engine.queueScreen(run) : run();
+  Promise.resolve(shown).catch(() => {}).finally(() => {
+    says.going = false;
+    engine.setData?.('giantSays', '');
   });
 }
 
@@ -305,15 +360,33 @@ function showGiantScreen(engine, screen, giantId) {
     engine.setData('giantLoveSound', screen.sound);
   }, GIANT_SCREEN_FADE_MS));
   // A click anywhere on it (GiantView.as 128), Enter or Escape (BaseScreenView.as 224-226).
+  // I928: nobody asked for this one, so a click before its words are up brings them at once; the next closes it.
+  const opened = Date.now();
+  const hurry = (event) => {
+    if (love.ready || !love.open || Date.now() - opened < GIANT_SAYS_CLICK_MS) return;
+    if (event.type === 'keydown' && (event.repeat || typingElsewhere(event, el) || (event.key !== 'Enter' && event.key !== 'Escape'))) return;
+    placeGiantScreen(true);
+    love.timers.push(setTimeout(ready, 0));
+  };
+  if (screen.early) {
+    el.addEventListener('click', hurry);
+    window.addEventListener('keydown', hurry, true);
+  }
   const input = screenInput(el, { button: el });
-  // GiantView: input waits for the text to finish (onAnimateTextComplete 454-459).
-  love.timers.push(setTimeout(() => {
+  const ready = () => {
+    if (love.ready || !love.open) return;
     love.ready = true;
     input.ready();
     el.classList.add('ready');
     engine.setData('giantLoveScreen', 'ready');
-  }, still ? T.growAt + T.growMs + T.textMs : T.readyAt));
-  return input.done.then((how) => closeGiantScreen(how)).finally(() => input.release());
+  };
+  // GiantView: input waits for the text to finish (onAnimateTextComplete 454-459).
+  love.timers.push(setTimeout(ready, still ? T.growAt + T.growMs + T.textMs : T.readyAt));
+  return input.done.then((how) => closeGiantScreen(how)).finally(() => {
+    input.release();
+    el.removeEventListener('click', hurry);
+    window.removeEventListener('keydown', hurry, true);
+  });
 }
 
 function closeGiantScreen(how = '') {
@@ -375,8 +448,14 @@ export const shrineHintFeature = {
     }
   },
 
+  /** I928: js/features/realtime-feature.js passes the server's giant_says on. */
+  giantSays(msg, engine) {
+    return hearGiant(engine || eng, msg) ? true : null;
+  },
+
   onTick(dtMs, now, engine) {
     loveAutoplay(engine);
+    giantSaysStep(engine);
     const target = shrineTarget(engine);
     const player = engine.player;
     const now_inside = Boolean(target && player) && inEmblemHitbox(target.sprite, player.x, player.y);
@@ -402,6 +481,7 @@ export const shrineHintFeature = {
   _reset() {
     state = { passed: {}, announced: false };
     inside = false;
+    says = { waiting: [], seen: [], going: false, checkAt: 0 };
   },
 
   /** Tests: the Giant screen state. */

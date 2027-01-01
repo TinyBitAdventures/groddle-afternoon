@@ -69,13 +69,13 @@ describe('the console\'s addresses (console/console.js)', { skip: skipWithoutSit
     assert.match(js, /go\(id === 'reports' \? \{ tab: id, id: tickets\.view === 'report' \? tickets\.open : 0, q: tickets\.q \} : \{ tab: id \}\);/);
     assert.match(js, /async function openTicket\(id, focus = true, \{ push = true \} = \{\}\) \{\n(?:    \/\/.*\n)*    go\(\{ tab: 'reports', id \}, \{ push,/);
     assert.doesNotMatch(js, /history\.replaceState\(null, '', '#/, 'no tab writes a hash any more');
-    for (const f of ['moderation', 'server', 'ledger', 'analytics', 'stuck', 'races']) assert.doesNotMatch(src(`console/${f}.js`), /location\.hash/, `${f}.js leaves the address to console.js`);
+    for (const f of ['moderation', 'server', 'ledger', 'analytics', 'stuck', 'races', 'giants']) assert.doesNotMatch(src(`console/${f}.js`), /location\.hash/, `${f}.js leaves the address to console.js`);
     assert.match(readFileSync(join(root, 'public/js/builder/editor.js'), 'utf8'), /href: '\/console\/drafts\/', class: 'builder-back'/);
   });
 
   it('the site serves every address as the page, a bare one with its slash, and signs in back to it', () => {
     const page = src('src/AdminConsolePage.php');
-    assert.match(page, /public const TABS = 'reports\|stuck\|chat\|credits\|boards\|community\|moderation\|server\|analytics\|races\|ledger\|contribute\|drafts';/);
+    assert.match(page, /public const TABS = 'reports\|stuck\|chat\|credits\|boards\|community\|moderation\|server\|analytics\|races\|giants\|ledger\|contribute\|drafts';/);
     const tabs = page.match(/TABS = '([^']+)'/)[1].split('|').sort();
     assert.deepEqual(tabs, Object.values(mod.TAB_PATHS).sort(), 'the site and the page name the same tabs');
     assert.match(page, /#\[Route\(Method::Get, self::PATH \. '\{tab:' \. self::TABS \. '\}\/', policy: new Policy\(Access::Public\)\)\]\n    public function tab\(Request \$request\): Response\n    \{\n        return \$this->page\(\$request\);/);
