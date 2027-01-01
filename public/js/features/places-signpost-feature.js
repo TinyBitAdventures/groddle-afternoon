@@ -12,7 +12,7 @@
  * QA (solo): ?placesign=1 turns it on. Canvas data placesSign: the homes' words, or 'off'.
  */
 import {
-  PLACES_SIGNPOST_ID, PLACES_SIGN_TEXT as T, PLACE_DOORS, outsideDoor, placeList, placesSignChoice, placesSignEnabled, setPlacesSignChoice,
+  PLACES_SIGNPOST_ID, PLACES_SIGN_LOOK, PLACES_SIGN_TEXT as T, PLACE_DOORS, outsideDoor, placeList, placesSignChoice, placesSignEnabled, setPlacesSignChoice,
 } from '../places-signpost.js?v=3d27f481';
 import { HUNG_BOARDS, HUNG_SCALE, OVER_DOOR, SIGN_MARK, SIGN_SCALE, SIGN_TILT, boardFile, markFile, overDoorLayout, signLayout } from '../places-marks.js?v=0626b16c';
 import { openPlacesMap } from '../ui/places-map.js?v=3277da9f';
@@ -25,6 +25,8 @@ const ASK_MS = 60000;
 
 let lookAt = 0;
 let drawn = null;
+/** On since before the sign got small, and not told of it yet. */
+let untold = false;
 /** The friend's places last asked for: { key, at, rows } (rows null while the site has not said). */
 let theirs = null;
 
@@ -173,6 +175,11 @@ function look(engine) {
   if (!drawn) {
     draw(engine, door, here);
     drawn.key = key;
+    if (untold) {
+      untold = false;
+      engine.toast?.(T.newLook, 7000);
+      engine.save?.();
+    }
   }
   return undefined;
 }
@@ -216,6 +223,7 @@ export const placesSignpostFeature = {
 
   placesSignpostFlag(next, engine) {
     setPlacesSignChoice(next);
+    untold = false;
     lookAt = 0;
     look(engine);
     engine.save?.();
@@ -223,10 +231,11 @@ export const placesSignpostFeature = {
   },
 
   save() {
-    return placesSignChoice().on ? { on: true } : undefined;
+    return placesSignChoice().on ? { on: true, ...(untold ? {} : { look: PLACES_SIGN_LOOK }) } : undefined;
   },
 
   restore(saved) {
     setPlacesSignChoice(saved?.on === true);
+    untold = saved?.on === true && saved.look !== PLACES_SIGN_LOOK;
   },
 };

@@ -33,8 +33,10 @@ export const PLACES_SIGN_TEXT = Object.freeze({
   close: 'Close',
   go: (words) => `Go to ${words}`,
   off: 'That place cannot be reached right now.',
-  enabledToast: 'Signpost to your places enabled! Look outside the front door of any place you own.',
-  disabledToast: 'Signpost to your places disabled.',
+  // Once, to somebody who had it on before it got small (Austin 2027-01-01: "mention the changes to anyone who tried" it).
+  newLook: 'Your signpost to your places has a new look: a little picture for each of your homes. Click it to see them on a map.',
+  enabledToast: 'Sign for your places enabled! Look by the front door of any place you own.',
+  disabledToast: 'Sign for your places disabled.',
 });
 
 /**
@@ -82,6 +84,9 @@ function doorTop(street, lot) {
   const at = street.quarter.lots.find((l) => l.lot === lot);
   return at.y - (Number(at.h) || 0) - (Number(street.bounds?.t) || 0);
 }
+
+/** The look a tester has been told of; a save from before it has none. */
+export const PLACES_SIGN_LOOK = 2;
 
 let on = false;
 

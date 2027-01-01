@@ -171,6 +171,25 @@ describe('the post', () => {
     assert.equal(placesSignEnabled({ mode: 'solo', param: (k) => (k === 'placesign' ? '1' : null) }), true);
   });
 
+  it('tells somebody who had it on before it got small, once', () => {
+    solo();
+    const said = [];
+    engine.toast = (words) => said.push(words);
+    feature.restore({ on: true });
+    assert.deepEqual(feature.save(), { on: true }, 'not told yet');
+    door('home_door', { room: 'street' });
+    tick();
+    assert.equal(said.length, 1);
+    assert.deepEqual(feature.save(), { on: true, look: 2 });
+    for (const before of [feature.save(), undefined]) {
+      feature.restore(before);
+      if (!before) feature.placesSignpostFlag(true, engine);
+      door('home_door', { room: 'street' });
+      tick();
+    }
+    assert.equal(said.length, 1, 'not again, nor to somebody who turns it on now');
+  });
+
   /** Click the sign, then a home in the window it opens; the homes there. */
   const press = (place) => {
     assert.deepEqual(feature.verbsFor(post()).map((v) => v.label), ['See the map']);
